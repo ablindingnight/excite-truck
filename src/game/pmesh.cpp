@@ -37,8 +37,6 @@ struct PTri {
 
 
 
-extern "C" {
-
 static inline ValVec3* TriNormal(PTri* triangle) {
     return &triangle->n;
 }
@@ -278,5 +276,3 @@ void DrawPMeshWireframe(PMesh* mesh, const ValMatrix* xf) {
         DrawLineSegment(&v[2], &v[0], 0x80FFFF00, 0.2f);
     }
 }
-
-}  // extern "C"

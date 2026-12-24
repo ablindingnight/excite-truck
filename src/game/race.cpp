@@ -177,7 +177,7 @@ const char* GetTrackEnviron(const char* name) {
 }
 
 // The event's lap count, or 200 when the options' flags & 1 is set.
-extern "C" s32 GetEventLaps(const RaceOpts* obj) {
+s32 GetEventLaps(const RaceOpts* obj) {
     if ((obj->flags & 1) == 0) {
         return GetEvent(obj->event)->laps;
     } else {
@@ -186,7 +186,7 @@ extern "C" s32 GetEventLaps(const RaceOpts* obj) {
 }
 
 // Sets the event to -1 and the type, flags, level and difficulty to 0.
-extern "C" void ClearEventRef(RaceOpts* obj) {
+void ClearEventRef(RaceOpts* obj) {
     obj->event = -1;
     obj->type = 0;
     obj->flags = 0;
@@ -195,7 +195,7 @@ extern "C" void ClearEventRef(RaceOpts* obj) {
 }
 
 // Clears the reference, then copies the id and type of event id.
-extern "C" void SetEventRefFromId(RaceOpts* obj, s32 id) {
+void SetEventRefFromId(RaceOpts* obj, s32 id) {
     ClearEventRef(obj);
     EventInfo* src = GetEvent(id);
     obj->event = src->id;

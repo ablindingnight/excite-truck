@@ -5,10 +5,8 @@
 
 class CollVolume;
 
-extern "C" {
 void SampleFenceRopes(void);
 void InitObstacleParticles(void);
 CollVolume* CreateTrackObstacle(void);
-}
 
 #endif

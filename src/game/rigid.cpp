@@ -375,7 +375,7 @@ void RigidBody::UpdateCell(void) {
     }
 }
 
-extern "C" void copy_replay_velocity_bytes(void* dst, const void* src, int n) { CopyBytesForward((u8*)dst, (const u8*)src, n); }
+void copy_replay_velocity_bytes(void* dst, const void* src, int n) { CopyBytesForward((u8*)dst, (const u8*)src, n); }
 
 // Clears the impulse count and applies the volume's part of the packets; the velocity is the blend of the two
 // packets' velocities by t and the acceleration their difference over 6 / 59.94. Both sizes used are 0x20.
@@ -405,7 +405,7 @@ void RigidBody::OnHit(const RVec3* applied_force, const RVec3* at, int kind, voi
     AddForceAt(*applied_force, *at);
 }
 
-extern "C" void AllocExternalImpulseTable(int n) {
+void AllocExternalImpulseTable(int n) {
     gMaxExternalImpulses = n;
     gExternalImpulseCount = 0;
     gExternalImpulses = new ("ext_imp_tab") ImpRec[n];
@@ -413,7 +413,7 @@ extern "C" void AllocExternalImpulseTable(int n) {
 
 ImpRec::ImpRec(void) {}
 
-extern "C" void FreeExternalImpulseTable(void) {
+void FreeExternalImpulseTable(void) {
     gExternalImpulseCount = 0;
     gMaxExternalImpulses = 0;
     delete[] gExternalImpulses;

@@ -5,7 +5,6 @@
 
 class CardTask;
 
-extern "C" {
 void InitializeMemoryCard(void);
 void EndMemoryCardOperation(void);
 int IsMemCardPresent(void);
@@ -20,6 +19,5 @@ void MemCardSetOutOfRoomCallback(int (*callback)(void));
 void MemCardSetCorruptSettingsCallback(void (*callback)(void));
 int ReadMemoryCardFile(const char* name, void* dst, s32 size);
 int SaveGameFile(const char* name, const void* data, s32 size);
-}
 
 #endif

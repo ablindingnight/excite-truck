@@ -70,16 +70,14 @@ struct ModeEntry {
     s32 count;  // offset 0x8
 };
 
-extern "C" {
 void ShowBootLogoLayout(const char* lyt);
 void DisplayThankYouScreen(void);
-}
 
 
-extern "C" const ModeEntry gMainMenuModes[5];  // defined inside the extern "C" block below
+extern const ModeEntry gMainMenuModes[5];  // defined below
 
-extern "C" s32 gChallengeMenuMode;
-extern "C" s32 gMainMenuLastSlot;
+extern s32 gChallengeMenuMode;
+extern s32 gMainMenuLastSlot;
 
 s32 gKioskMenuStartTime;
 u8 gCareerModeActive;  // career mode active
@@ -158,8 +156,6 @@ public:
     f32 timer; // offset 0x20
 };
 
-extern "C" {
-
 // "Wrong controller type" warning, repeated while the bad controller stays connected.
 int DisplayControllerTypeWarning(int) {
     int chan = GetLastKeyChannel();
@@ -181,8 +177,6 @@ int DisplayControllerTypeWarning(int) {
     }
     return 1;
 }
-
-}  // extern "C"
 
 
 char gKioskVersionText[0x40];  // version text buffer
@@ -213,7 +207,6 @@ struct PopWarnValue {
 
 PopWarnValue gPopWarnValue;
 
-extern "C" {
 int BlinkKioskGroup(int*);
 
 int RunKioskMenu(void) {
@@ -418,8 +411,6 @@ void ShowWiiStrap(void) {
     UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
-}  // extern "C"
-
 
 
 // The E3 track picker: cup tiles, track images and their names.
@@ -487,8 +478,6 @@ public:
     GTextStyle* text;   // offset 0x30
 };
 
-extern "C" {
-
 // E3 demo track select; returns the chosen track or -1.
 int HandleE3TrackSelection(void) {
     int r;
@@ -527,14 +516,8 @@ void FadeOutMenuMusic(void) {
     SetMenuMusicScale(1.0f);
 }
 
-}  // extern "C"
 
-
-extern "C" {
 int ShowKioskMenuScreen(void);
-}  // extern "C"
-
-extern "C" {
 
 // Kiosk attract loop: logos, idle menu (or the attract movie), then the E3 track picker; loads the
 // chosen demo track with its song.
@@ -609,13 +592,10 @@ void ShowWiiConfig(int type) {
 
 int PollFrontEndSelectionMenu(int* item) { return 0; }
 
-}  // extern "C"
-
 class LocString;
 
 
 
-extern "C" {
 int ShowMainMenu(void);
 int ShowCareerDifficultyMenu(void);
 int ShowChallengeDifficultyMenu(void);
@@ -719,15 +699,11 @@ void MenuDoDemo(void) {
     gCareerModeActive = 0;
 }
 
-}  // extern "C"
-
 s32 gMainMenuMode;
 u8 gInCareerDifficultyMenu;
 u8 gInChallengeDifficultyMenu;
 s32 gThankYouStartTime;
 LogoMover* gThankYouLogo;
-
-extern "C" {
 
 // Never called: other demo menu entries.
 void ShowUnavailable(void) { ShowOkDialog("Unavailable", "This option is not available in this demo."); }
@@ -910,8 +886,6 @@ int ShowChallengeDifficultyMenu(void) {
     return UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
-}  // extern "C"
-
 /* Class name unproven */
 // The demo menu's mode buttons list: up to 10 {id, locked} entries.
 class ModeList : public MenuState {
@@ -938,8 +912,6 @@ public:
     }
     FixedSimpleArray<Entry, 10> list;  // offset 0x18
 };
-
-extern "C" {
 
 // The demo main menu: works out which modes are open, then runs the menu (career and challenge go
 // through their difficulty popups). Returns the chosen entry.
@@ -1030,9 +1002,6 @@ int ShowMainMenu(void) {
     }
 }
 
-
-}  // extern "C"
-
 // y of the drift curve at x, scaled by the remaining ease u.
 static inline f32 BobCurve(f32 x, f32 y, f32 u) {
     V2 pts[9] = {
@@ -1048,8 +1017,6 @@ static inline f32 BobCurve(f32 x, f32 y, f32 u) {
     return y + u * LerpRange(pts[i - 1].x, pts[i].x, pts[i - 1].y, pts[i].y, x);
 }
 
-extern "C" {
-
 // Attract-mode cursor drift: x eases in with a sway 1.5 s after gThankYouStartTime; y follows a fixed curve over x.
 void CalculateAttractModeCursorDrift(f32 x, f32 y, f32* outX, f32* outY) {
     int ms = GetMilliseconds() - gThankYouStartTime - 1500;
@@ -1060,15 +1027,11 @@ void CalculateAttractModeCursorDrift(f32 x, f32 y, f32* outX, f32* outY) {
     *outY = BobCurve(x, y, u);
 }
 
-}  // extern "C"
-
 
 // Initial horizontal displacement of the thank-you logo.
 s32 gThankYouSlideOffset = 0x352;
 f32 gThankYouLogoTime = 0.7f;
 
-
-extern "C" {
 
 void RestartThankYouLogo(void) {
     if (gThankYouLogo) {
@@ -1111,10 +1074,6 @@ int CheckKioskKeys(int*) {
     return 0;
 }
 
-}  // extern "C"
-
-
-extern "C" {
 
 int ShowKioskMenuScreen(void) {
     if (!IsMusicTrackPlaying()) {
@@ -1129,5 +1088,3 @@ int ShowKioskMenuScreen(void) {
     desc.items = items;
     return UIDoMappedDialog(&desc, -999, -999, 1);
 }
-
-}  // extern "C"

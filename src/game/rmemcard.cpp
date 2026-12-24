@@ -55,9 +55,9 @@ enum SaveTaskState {
 #include "game/strcopy.h"
 
 extern u8 gSavingDisabled;
-extern "C" int ShowNandDialog(int which);
+int ShowNandDialog(int which);
 struct Writer;
-extern "C" void SetWriteResult(s32 result, void* block);
+void SetWriteResult(s32 result, void* block);
 inline void ReportNandFailure(const char* what, s32 err);
 
 // Starts one NAND call; a refused call ends the write. The game keeps the call's name twice at each of these five
@@ -273,8 +273,6 @@ struct FileNameGuard {
     ~FileNameGuard(void) { g_filename = 0; }
 };
 
-extern "C" {
-
 void ProcessSaveTask(void);
 int BlockOnSaveTask(const char* what, void (*poll)(void));
 
@@ -476,11 +474,7 @@ void SetNandDialogHost(IMcDialog* h) { gNandDialogHost = h; }
 
 int IsMemCardPresent(void) { return 1; }
 
-}  // extern "C"
-
 bool gFirstMemcardRead = true;
-
-extern "C" {
 
 int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
     NANDFileInfo file;
@@ -631,5 +625,3 @@ void MemCardSetNotFoundCallback(int (*callback)(void)) {}
 void MemCardSetOutOfRoomCallback(int (*callback)(void)) {}
 
 void MemCardSetCorruptSettingsCallback(void (*callback)(void)) {}
-
-}  // extern "C"

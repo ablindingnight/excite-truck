@@ -27,10 +27,8 @@ struct Hitch {
     RigidBody* owner;  // offset 0x34
 };
 
-extern "C" {
 void AttachHitchToBody(Hitch* hitch, const RVec3* at, RigidBody* body, f32 k, f32 len);
 void AttachHitch(Hitch* hitch, const RVec3* at, RigidBody* car, const RVec3* carAt, f32 k, f32 len);
 void ApplyJointSpringDamping(Hitch* hitch);
-}
 
 #endif

@@ -185,17 +185,13 @@ struct NodeSetPlacer : SetPlacer {
 
 }  // namespace
 
-extern "C" {
 bool HasChildNode(ValueNode* node, const char* name);
-}
 
 u32 gGroundObjectTriangleCount;  // triangles drawn
 u32 gGroundObjectsDrawn;  // objects drawn
 s32 gObjectsDropped;  // instances dropped
 ObjAllocator* gObjLocAllocator;
 FixedSimpleArray<SetPlacer*, 16> gSetPlacers;
-
-extern "C" {
 
 // Only its string survives in the game.
 void ObjDebug(void) { DebugPrint("gmat_set"); }
@@ -224,8 +220,6 @@ void InitGroundObjects(void) {
     AddTedashStat("gobject-tris", &gGroundObjectTriangleCount);
     gObjLocAllocator = new ("objloc-allocator") ObjAllocator(0x60);
 }
-
-}  // extern "C"
 
 // Loads the node's model (the name "nul" means none) and the texture its first element names; a missing model or
 // texture, or a model without a surface, is a fatal error.
@@ -364,8 +358,6 @@ inline void MatPlacer::GetTweakers(SimpleArray<ObjItem>* out, u8** clumpyOut) {
     }
 }
 
-extern "C" {
-
 // Deletes the instance block pool and every set.
 void FreeObjectPlacerSets(void) {
     SafeDelete(gObjLocAllocator);
@@ -398,19 +390,11 @@ void AddSetPlacer(ValueNode* node) {
     *gSetPlacers.Add() = set;
 }
 
-}  // extern "C"
-
-extern "C" {
-
 ModelInfo* LoadModelWithLoader(ModelLoader load, const char* name) { return load(name); }
 
 bool HasChildNode(ValueNode* node, const char* name) { return node->FindChild(name) != 0; }
 
-}  // extern "C"
-
 SetPlacer::SetPlacer(void) {}
-
-extern "C" {
 
 SetPlacer* FindSetPlacerByName(const char* name) {
     SetPlacer* set = 0;
@@ -450,8 +434,6 @@ void DrawSetPlacer(SetPlacer* placer) {
         (*layers.At(i))->Draw();
     }
 }
-
-}  // extern "C"
 
 int LayerList::Count(void) {
     return this->count;
@@ -512,7 +494,6 @@ MatPlacer** LayerList::At(int i) {
     return &this->data[i];
 }
 
-extern "C" {
 void ExtractTweakersFromLayer(SimpleArray<ObjItem>* out, u8** clumpy, SetPlacer* set, int layer) {
     if (layer >= 0 && layer < set->layers.count) {
         set->layers.data[layer]->GetTweakers(out, clumpy);
@@ -527,8 +508,6 @@ void UpdateSetPlacer(SetPlacer* placer) {
         (*layers.At(i))->Update();
     }
 }
-
-}  // extern "C"
 
 // Rebuilds the slots; if clumping did not change, objects that stay keep their old slots.
 inline void MatPlacer::Update(void) {
@@ -569,8 +548,6 @@ inline void MatPlacer::Update(void) {
     wasClumpy = clumpy;
 }
 
-extern "C" {
-
 ObjList* GetPlacedObjectList(SetPlacer* set, u16 id, int layer) {
     ObjList* r = 0;
     if (layer >= 0 && layer < set->layers.count) {
@@ -597,6 +574,4 @@ void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 kind, f32 scale) {
     }
 }
 
-}  // extern "C"
-
-extern "C" int GetGroundObjectLayerCount(SetPlacer* v) { return v->layers.count; }
+int GetGroundObjectLayerCount(SetPlacer* v) { return v->layers.count; }

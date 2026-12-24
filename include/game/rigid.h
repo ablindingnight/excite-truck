@@ -79,9 +79,9 @@ public:
 
 extern "C" {
 Corner* AllocateCornerFromPool(void);
+}
 void AllocExternalImpulseTable(int n);
 void FreeExternalImpulseTable(void);
-}
 
 extern s32 gExternalImpulseCount;
 

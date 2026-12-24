@@ -54,7 +54,7 @@ struct RPacket;
 namespace {
 class Obstacle;
 }
-extern "C" void WakeObstacle(Obstacle* ob);
+void WakeObstacle(Obstacle* ob);
 
 namespace {
 
@@ -128,11 +128,9 @@ public:
 
 }  // namespace
 
-extern "C" {
 void WakeObstacle(Obstacle* ob);
 void VisitObstacleChain(Obstacle* ob, VVisit* visitor);
 void SampleFenceRopePoints(void);
-}
 
 
 FencePole* gFencePoles[64];
@@ -144,8 +142,6 @@ u32 gLastObstacleChainGroup;
 s32 gFencePoleCount;
 PSysObj* gFenceRopeSystem;
 
-
-extern "C" {
 
 Obstacle* CreateDynamicObstacle(void);
 
@@ -171,12 +167,8 @@ CollVolume* CreateTrackObstacle(void) {
     }
 }
 
-}  // extern "C"
-
 Obstacle::Obstacle(void) {}
 
-
-extern "C" {
 
 // Puts a contact corner at each of the eight corners of a box with half extents (x, y, z).
 void CreateBoxCollisionCorners(RigidBody* body, f32 x, f32 y, f32 z, f32 spring) {
@@ -189,8 +181,6 @@ void CreateBoxCollisionCorners(RigidBody* body, f32 x, f32 y, f32 z, f32 spring)
     AddBodyCorner(body, RVec3(-x, -y, z), spring);
     AddBodyCorner(body, RVec3(x, -y, z), spring);
 }
-
-}  // extern "C"
 
 
 
@@ -523,8 +513,6 @@ void Obstacle::Init(BodyDesc* d) {
 }
 
 
-extern "C" {
-
 void ApplyObstacleSpinFriction(Obstacle* ob) {
     f32 d = PSVECDotProduct(&ob->avel, &ob->mtx.rot.z);
     f32 imp = 0.0f;
@@ -540,11 +528,7 @@ void ApplyObstacleSpinFriction(Obstacle* ob) {
     AddScaledVec3(&ob->avel, ob->avel, ob->mtx.rot.z, imp);
 }
 
-}  // extern "C"
-
-extern "C" {
 void SleepObstacle(Obstacle* ob);
-}  // extern "C"
 
 // One frame of a sleeping/settled obstacle (rest pose at 0x1EC, rest timer at 0x21C).
 void Obstacle::Update(void) {
@@ -605,8 +589,6 @@ void Obstacle::Update(void) {
 
 void Obstacle::PostUpdate(void) { CollVolume::PostUpdate(); }
 
-extern "C" {
-
 void VisitObstacleChain(Obstacle* ob, VVisit* visitor) {
     Obstacle* chain_obstacle = ob->chain;
     if (chain_obstacle && ob->chainArmed && gPhysicsFrame > 1) {
@@ -619,8 +601,6 @@ void VisitObstacleChain(Obstacle* ob, VVisit* visitor) {
     }
     WakeObstacle(ob);
 }
-
-}  // extern "C"
 
 // Visitor handed to the linked obstacles when this one is hit hard.
 namespace {
@@ -730,8 +710,6 @@ void Obstacle::Reset(void) {
     upright = report_hit_point;
 }
 
-extern "C" {
-
 void WakeObstacle(Obstacle* ob) {
     ob->awake = 1;
     ob->wakeTime = gPhysicsTime;
@@ -743,15 +721,9 @@ void SleepObstacle(Obstacle* ob) {
     }
 }
 
-}  // extern "C"
-
 inline Obstacle::~Obstacle(void) { gLastChainedObstacle = 0; }
 
-extern "C" {
-
 Obstacle* CreateDynamicObstacle(void) { return new ("DynamicObstacle") DynamicObstacle; }
-
-}  // extern "C"
 
 FencePole::FencePole(void) {
     if (!gFencePoleCount) {
@@ -788,8 +760,6 @@ void FencePole::Init(BodyDesc* d) {
     }
 }
 
-extern "C" {
-
 void CreateObstacleParticles(void) {
     s32 n = gFencePoleCount;
     if (n > 0) {
@@ -797,8 +767,6 @@ void CreateObstacleParticles(void) {
         gFenceRopeSystem = CreatePSysObj(t, t - 1, n);
     }
 }
-
-}  // extern "C"
 
 
 // Cloth setup records for ppsys.
@@ -895,8 +863,6 @@ void FencePole::FillDrawState(u8* buf) {
         ToWorld(&b, &prev->anchor, &prev->mtx);
     }
 }
-
-extern "C" {
 
 // Samples the fence rope and sends each linked post pair its span of points.
 void SampleFenceRopePoints(void) {
@@ -1036,8 +1002,6 @@ void ApplyJointSpringDamping(Hitch* hitch) {
 void InitObstacleParticles(void) { CreateObstacleParticles(); }
 
 void SampleFenceRopes(void) { SampleFenceRopePoints(); }
-
-}  // extern "C"
 
 
 void HitVisit::Visit(Obstacle* obstacle) {

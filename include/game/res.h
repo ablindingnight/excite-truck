@@ -12,7 +12,6 @@ class ResourceSet;
 
 struct StreamBuf;
 
-extern "C" {
 int InitializeTocLib(void);
 void LoadResourceSetNow(const char* name);
 void ResourceSetForget(const char* name);
@@ -37,6 +36,5 @@ s32 GetStreamBufPosition(StreamBuf* stream);
 void UpdateStreamBuf(StreamBuf* stream);
 int ReadStreamBuf(StreamBuf* stream, void* dst, s32 bytes);
 const char* GetResourceName(void* data);
-}
 
 #endif

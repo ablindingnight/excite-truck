@@ -397,7 +397,6 @@ public:
     ValueNode* node;         // offset 0x48: its parameters (0: built from file data)
 };
 
-extern "C" {
 void FindSphereMeshContacts(PMesh* mesh, const ValVec3* pos, RVec3* out, int* count, const ValMatrix* mesh_frame,
                             f32 radius);
 int RaycastPMesh(PMesh* mesh, const ValVec3* org, const ValVec3* dir, f32* t, ValVec3* nrm);
@@ -405,6 +404,7 @@ void SwapPMesh(PMesh* mesh);
 PMesh* LoadPMesh(const char* name);
 void ReleasePMesh(PMesh* mesh);
 void DrawPMeshWireframe(PMesh* mesh, const ValMatrix* xf);
+extern "C" {
 void AddSpherePart(CollShape* grp, const RVec3& center, const RVec3& mat, f32 sphere_radius, f32 stiffness, f32 skin,
                    f32 m, f32 im); // adds a sphere to a group
 void SetSphereGroupBox(CollShape* grp, OrientedBoxShape* box);  // sets the group's box

@@ -57,8 +57,6 @@ inline RoadSound::RoadSound(CarBody* car) {
 }
 
 
-extern "C" {
-
 void RoadSoundInit(void) {}
 
 void RoadSoundShutdown(void) {}
@@ -66,8 +64,6 @@ void RoadSoundShutdown(void) {}
 void RoadSoundRaceLoad(void) {}
 
 RoadSound* CreateRoadSound(CarBody* car) { return new ("roadsnd") RoadSound(car); }
-
-}  // extern "C"
 
 // Deletes the entries' voices.
 RoadSound::~RoadSound(void) {

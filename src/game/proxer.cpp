@@ -180,8 +180,6 @@ void Proxer::UpdateAll(void) {
     }
 }
 
-extern "C" {
-
 // True when both values point the same way (zero counts as either).
 bool HasSameSign(f32 a, f32 b) { return a * b >= 0.0f; }
 
@@ -206,8 +204,6 @@ int DoCarsOverlap(int i, int j) {
     return WillBeAhead(&car->mtx, &cb->mtx, info->box[5], mb->box[4]) &&
         WillBeAhead(&cb->mtx, &car->mtx, mb->box[5], info->box[4]);
 }
-
-}  // extern "C"
 
 
 /* Helper name unproven */
@@ -374,8 +370,6 @@ void Proxer::Sort(Pair** list, PairCmp cmp, int k) {
 
 void Pair::UpdateDist(void) { dist2 = Len2(dpos.x, dpos.y); }
 
-extern "C" {
-
 // Flips a pair vector (the pair seen from the other car); locals in first-use order. Name unproven.
 static inline void ReversePairVector(V2* o, const V2& v) {
     f32 x = v.x;
@@ -427,7 +421,5 @@ void DestroyProxer(void) {
 }
 
 void BuildProxer(void) { gProxer->Build(); }
-
-}  // extern "C"
 
 PairCmp lbl_8042F778 = 0;

@@ -45,9 +45,7 @@ struct TextElem;
 struct ArtElem;
 struct GartElem;
 struct GartSet;
-extern "C" {
 void ParseGartSet(GartSet* gart_set, ValueNode* node);
-}
 
 // Gart set (0xC): a named art resource.
 struct GartSet {
@@ -91,8 +89,6 @@ static inline void StrCat(char* dest, int capacity, const char* src) {
         SafeStrCopy(dest, src, capacity);
     }
 }
-
-extern "C" {
 
 // ORs the flag of each table name that occurs in the text.
 u32 ParseFlagNames(const char* text, const FlagName* tbl) {
@@ -369,8 +365,6 @@ void DrawGartElemPart(const GartElem* elem, gArtSet* art, int part) {
                        ScaleOverlayWidth(elem->w, elem->elemJust), elem->h, part, elem->color);
 }
 
-}  // extern "C"
-
 
 
 namespace { class Layout; }
@@ -511,13 +505,13 @@ struct EditContext {
     f32 lastY;                  // offset 0x14
 };
 
-extern "C" void copy_overlay_layout_name(char* dest, const char* src, int capacity, int pad);
+void copy_overlay_layout_name(char* dest, const char* src, int capacity, int pad);
 
 extern FixedSimpleArray<Layout*, 40> gEditorLayouts;
 
-extern "C" void AddEditorLayout(Layout* layout);
-extern "C" void RemoveLayoutFromContainer(Layout* layout);
-extern "C" Layout* CheckOverlayLayout(Layout* layout);
+void AddEditorLayout(Layout* layout);
+void RemoveLayoutFromContainer(Layout* layout);
+Layout* CheckOverlayLayout(Layout* layout);
 
 template <typename T>
 DynamicSimpleArray<T>* LoadElems(ValueTable* table, const char* name) {
@@ -757,8 +751,6 @@ public:
 }  // namespace
 
 
-extern "C" {
-
 // Adds the layout to the editor's list; too many is only reported.
 void AddEditorLayout(Layout* layout) {
     if (gEditorLayouts.HasRoom()) {
@@ -778,10 +770,6 @@ void RemoveLayoutFromContainer(Layout* layout) {
 
 ILayout* LoadOverlayLayout(const char* name) { return CheckOverlayLayout(new ("OverlayLayout") Layout(name)); }
 
-}  // extern "C"
-
-
-extern "C" {
 
 // Deletes the layout and gives NULL when it has no table.
 Layout* CheckOverlayLayout(Layout* layout) {
@@ -791,8 +779,6 @@ Layout* CheckOverlayLayout(Layout* layout) {
     }
     return layout;
 }
-
-}  // extern "C"
 
 // Removes it from the editor's list and frees the table, the edit context, the rects and its other arrays.
 Layout::~Layout(void) {
@@ -871,7 +857,7 @@ void Layout::BuildEditRects(void) {
     edit_rect->r.h = 15.0f;
 }
 
-extern "C" void copy_overlay_layout_name(char* dest, const char* src, int capacity, int pad) {
+void copy_overlay_layout_name(char* dest, const char* src, int capacity, int pad) {
     SafeStrCopy(dest, src, capacity);
 }
 
@@ -987,14 +973,14 @@ inline OverlayCmd::OverlayCmd(ILayout* source_layout, ValueNode* node) {
     boxes = ReadCommandArray<BoxCmd>(node, "box_cmd");
 }
 
-extern "C" IOverlayCmd* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc) {
+IOverlayCmd* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc) {
     return new ("OverlayLayoutCmd") OverlayCmd(layout, desc);
 }
 
 extern "C" {
-
 // Stripped by the linker; only its warning string survives in .data.
 void fn_ovlayout_DrawTexturedRect(void) { GamePanic("warning: OVDrawTexturedRect is not widescreen-safe"); }
+}
 
 void DrawOverlayQuad(f32 x, f32 y, f32 w, f32 h, u32 color, s32 tex, int just, f32 u0, f32 v0, f32 u1, f32 v1) {
     BeginTexturedDrawWorld(tex);
@@ -1246,8 +1232,6 @@ void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, int just) {
     }
 }
 
-}  // extern "C"
-
 LayoutOffset::LayoutOffset(f32 dx, f32 dy) {
     ox = gOverlayOffsetX;
     oy = gOverlayOffsetY;
@@ -1260,15 +1244,15 @@ LayoutOffset::~LayoutOffset(void) {
     gOverlayOffsetY = oy;
 }
 
-extern "C" void OvEditModeDraw(void) {}
+void OvEditModeDraw(void) {}
 
-extern "C" int OvEditModeKey(int key) { return 0; }
+int OvEditModeKey(int key) { return 0; }
 
-extern "C" void OvEditModeUpdate(void) {}
+void OvEditModeUpdate(void) {}
 
-extern "C" void OvEditModeEnter(void) {}
+void OvEditModeEnter(void) {}
 
-extern "C" void OvEditModeLeave(void) {}
+void OvEditModeLeave(void) {}
 
 inline void OverlayCmd::Draw(void) {
     BoxCmd* c;

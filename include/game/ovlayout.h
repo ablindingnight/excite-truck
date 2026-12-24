@@ -5,7 +5,6 @@
 
 #include "game/ilayout.h"
 
-extern "C" {
 ILayout* LoadOverlayLayout(const char* name);
 IOverlayCmd* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc);
 f32 GetTextElemWidth(const TextElem* item, const char* text);
@@ -32,6 +31,5 @@ int OvEditModeKey(int key);
 void OvEditModeUpdate(void);
 void OvEditModeEnter(void);
 void OvEditModeLeave(void);
-}
 
 #endif

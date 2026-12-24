@@ -7,8 +7,10 @@ struct RaceOpts;
 
 extern "C" {
 void SetPlayerBoostFlag(int car, int on);
+}
 s32 GetEventLaps(const RaceOpts* obj);
 void SetEventRefFromId(RaceOpts* obj, s32 id);
+extern "C" {
 void SetZoneLiteFreeLaps(u8 on);
 }
 

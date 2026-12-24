@@ -4,11 +4,9 @@
 #include "game/common.h"
 #include "game/ilayout.h"
 
-extern "C" {
 void LoadArtElementDimensions(ArtElem* art_elem, ValueNode* node);   // ovlayout: reads an art element
 void ParseGartElem(GartElem* elem, ValueNode* node);  // ovlayout: reads a gart element
 void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int part);
-}
 
 // Art element (0x28): a textured quad.
 struct ArtElem : BoxElem {

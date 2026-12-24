@@ -73,12 +73,10 @@ public:
     f32 lapLen;   // offset 0x14
 };
 
-extern "C" {
 f32 GetPredictedLineX(const NearCar* nearby_car);
 void CreateProxer(s32 n);
 void DestroyProxer(void);
 void BuildProxer(void);
-}
 
 extern Proxer* gProxerPtr;
 extern Proxer* gProxer;

@@ -8,7 +8,6 @@
 struct SetPlacer;
 struct ObjList;
 
-extern "C" {
 void InitGroundObjects(void);
 void FreeObjectPlacerSets(void);
 void AddSetPlacer(ValueNode* node);
@@ -20,6 +19,5 @@ ObjList* GetPlacedObjectList(SetPlacer* set, u16 id, int layer);
 void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 kind, f32 scale);
 int GetGroundObjectLayerCount(SetPlacer* v);
 void ExtractTweakersFromLayer(SimpleArray<ObjItem>* out, u8** clumpy, SetPlacer* set, int layer);
-}
 
 #endif

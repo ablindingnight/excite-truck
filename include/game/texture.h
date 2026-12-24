@@ -5,9 +5,9 @@ struct TTHeader;
 // texture.cpp: textures by id in the texture list. Names are guesses.
 #include <types.h>
 
-extern "C" {
 // Defined in res.cpp. achview and betarace use it to check for optional resources.
 int ResourceExists(const char* name);
+extern "C" {
 void InitializeTextureList(void);
 void ReleaseTextureCache(void);
 struct GXTex* GetGxTexture(s32 id);

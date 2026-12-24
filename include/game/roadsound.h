@@ -44,11 +44,9 @@ public:
     RoadSound* road;    // offset 0xC
 };
 
-extern "C" {
 void RoadSoundInit(void);
 void RoadSoundShutdown(void);
 void RoadSoundRaceLoad(void);
 RoadSound* CreateRoadSound(CarBody* car);
-}
 
 #endif

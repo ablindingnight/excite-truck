@@ -53,7 +53,6 @@ class TocLib* gTocLibrary;
 ResourceSet* gLoadedResourceSets;  // loaded sets
 const char* gResourcePathPrefix = "\\";
 
-extern "C" {
 void CheckResourceData(void* p, const char* what);
 void NoteResourceReadError(void);
 void FixResourceEntryHeader(ResEntry* entry);
@@ -66,7 +65,6 @@ void ValidateResourceSetReferences(ResourceSet* set);
 void RemoveResourceSetFromList(ResourceSet** list, ResourceSet* set);
 ResourceSet* FindResourceByName(ResourceSet* list, const char* name);
 void CheckPendingResourceGet(const char* name);
-}
 
 /* Helper name unproven: the header swap uses a byte-swap loop (the target's code), unlike Swap4 . */
 // Turns a four-character type code into a printable string (for messages).
@@ -228,8 +226,6 @@ inline s32 AsyncResource::Start(void) const { return entry->offset + set->hdr.ba
 s32 gAsyncResourcePoolUsers;  // AsyncResource count
 Pool* gAsyncResourcePool;
 
-extern "C" {
-
 // Byte-swaps one table entry (the file stores them the other way round) and clears its runtime counters and flags.
 void FixResourceEntryHeader(ResEntry* entry) {
     SwapWord(&entry->type);
@@ -265,8 +261,6 @@ int ValidateResourceChecksum(ResourceSet* set, int idx, ResEntry* entry, u8* bas
     return ok;
 }
 
-}  // extern "C"
-
 // AsyncResource objects come from a shared pool, created with the first one and freed with the last.
 void* AsyncResource::operator new(size_t size, const char* name) {
     void* p;
@@ -288,8 +282,6 @@ void AsyncResource::operator delete(void* p) {
         gAsyncResourcePool = 0;
     }
 }
-
-extern "C" {
 
 void CreateResourcePool(void) {
     void* p = AsyncResource::operator new(sizeof(AsyncResource), "baz");  // creates the pool first
@@ -930,8 +922,6 @@ AsyncResource* ResourceGetStream(const char* name, u32 type, u32* info) {
     return r;
 }
 
-}  // extern "C"
-
 // Bytes to read to cover the resource, counted in 2048-byte sectors.
 s32 AsyncResource::Span(void) {
     s32 start = entry->offset + set->hdr.baseOffset;
@@ -987,7 +977,7 @@ void AsyncResource::Cancel(void) {
     }
 }
 
-extern "C" void DeleteAsyncResource(AsyncResource* resource) {
+void DeleteAsyncResource(AsyncResource* resource) {
     if (resource->handle != -1) {
         resource->Cancel();
     }
@@ -1163,19 +1153,19 @@ void AsyncResourceSet::operator delete(void* p) {
     }
 }
 
-extern "C" AsyncResourceSet* CreateAsyncResourceSet(s32 size, const char* name) {
+AsyncResourceSet* CreateAsyncResourceSet(s32 size, const char* name) {
     return new ("arsb") AsyncResourceSet(size, name);
 }
 
-extern "C" int RestartAsyncResourceSet(AsyncResourceSet* resource_set, const char* name) {
+int RestartAsyncResourceSet(AsyncResourceSet* resource_set, const char* name) {
     return resource_set->Reload(name);
 }
 
-extern "C" void FinishAsyncResourceSet(AsyncResourceSet* resource_set) { resource_set->Finish(); }
+void FinishAsyncResourceSet(AsyncResourceSet* resource_set) { resource_set->Finish(); }
 
-extern "C" int GetAsyncResourceSetStatus(AsyncResourceSet* resource_set) { return resource_set->Status(); }
+int GetAsyncResourceSetStatus(AsyncResourceSet* resource_set) { return resource_set->Status(); }
 
-extern "C" void DeleteAsyncResourceSet(AsyncResourceSet* resource_set) { delete resource_set; }
+void DeleteAsyncResourceSet(AsyncResourceSet* resource_set) { delete resource_set; }
 
 struct QueueNode {
     QueueNode* link;          // offset 0x0 (pool lists)
@@ -1466,27 +1456,27 @@ public:
 
 AsyncSetQueue* gAsyncSetQueuePtr;
 
-extern "C" void CheckPendingResourceGet(const char* name) {
+void CheckPendingResourceGet(const char* name) {
     AsyncSetQueue* q = gAsyncSetQueuePtr;
     if (q) {
         q->CheckGet(name);
     }
 }
 
-extern "C" void CreateAsyncSetQueue(void) {
+void CreateAsyncSetQueue(void) {
     if (gTocLibrary) {
         gAsyncSetQueuePtr = new ("AsyncSetQ") AsyncSetQueue;
     }
 }
 
-extern "C" void DeleteAsyncSetQueue(void) {
+void DeleteAsyncSetQueue(void) {
     if (gAsyncSetQueuePtr) {
         delete gAsyncSetQueuePtr;
         gAsyncSetQueuePtr = 0;
     }
 }
 
-extern "C" void QueueResourceSet(const char* name) {
+void QueueResourceSet(const char* name) {
     AsyncSetQueue* q;
     if (!FindResourceByName(gLoadedResourceSets, name) && (q = gAsyncSetQueuePtr) != 0) {
         if (q->Add(name)) {
@@ -1496,7 +1486,7 @@ extern "C" void QueueResourceSet(const char* name) {
     get_resource_set(name, &gLoadedResourceSets);
 }
 
-extern "C" void ReleaseResourceSet(const char* name) {
+void ReleaseResourceSet(const char* name) {
     WaitForResourceSet(name);
     ResourceSet* set = FindResourceByName(gLoadedResourceSets, name);
     if (set && --set->refs == 0) {
@@ -1508,16 +1498,16 @@ extern "C" void ReleaseResourceSet(const char* name) {
     }
 }
 
-extern "C" void WaitForResourceSet(const char* name) {
+void WaitForResourceSet(const char* name) {
     AsyncSetQueue* q = gAsyncSetQueuePtr;
     if (q) {
         q->Wait(name);
     }
 }
 
-extern "C" int IsResourceSetLoaded(const char* name) { return FindResourceByName(gLoadedResourceSets, name) != 0; }
+int IsResourceSetLoaded(const char* name) { return FindResourceByName(gLoadedResourceSets, name) != 0; }
 
-extern "C" void WaitForAsyncResourceSet(const char* name) {
+void WaitForAsyncResourceSet(const char* name) {
     AsyncSetQueue* q = gAsyncSetQueuePtr;
     if (q) {
         q->WaitForResource(name);
@@ -1539,7 +1529,7 @@ struct StreamBuf {
     s32 pos;              // offset 0x28
 };
 
-extern "C" StreamBuf* CreateResourceStreamBuf(s32 size) {
+StreamBuf* CreateResourceStreamBuf(s32 size) {
     StreamBuf* b = new ("resbuf") StreamBuf;
     u8* data;
     memset(b, 0, sizeof(StreamBuf));
@@ -1557,7 +1547,7 @@ extern "C" StreamBuf* CreateResourceStreamBuf(s32 size) {
     return b;
 }
 
-extern "C" void FreeResourceStreamBuf(StreamBuf* stream) {
+void FreeResourceStreamBuf(StreamBuf* stream) {
     StreamSlot* slot = stream->Slots();
     int i;
     for (i = 0; i < 2; i++, slot++) {
@@ -1571,7 +1561,7 @@ extern "C" void FreeResourceStreamBuf(StreamBuf* stream) {
     delete stream;
 }
 
-extern "C" int OpenStreamBuf(StreamBuf* stream, const char* name, u32 type, u32* info) {
+int OpenStreamBuf(StreamBuf* stream, const char* name, u32 type, u32* info) {
     StreamSlot* s;
     StreamSlot* slots = stream->slots;
     int j;
@@ -1596,9 +1586,9 @@ extern "C" int OpenStreamBuf(StreamBuf* stream, const char* name, u32 type, u32*
     return 1;
 }
 
-extern "C" s32 GetStreamBufPosition(StreamBuf* stream) { return stream->pos; }
+s32 GetStreamBufPosition(StreamBuf* stream) { return stream->pos; }
 
-extern "C" void UpdateStreamBuf(StreamBuf* stream) {
+void UpdateStreamBuf(StreamBuf* stream) {
     StreamSlot* s;
     StreamSlot* slots = stream->Slots();
     s = slots;
@@ -1636,7 +1626,7 @@ extern "C" void UpdateStreamBuf(StreamBuf* stream) {
     }
 }
 
-extern "C" int ReadStreamBuf(StreamBuf* stream, void* dst, s32 bytes) {
+int ReadStreamBuf(StreamBuf* stream, void* dst, s32 bytes) {
     int i;
     if (stream->pos + bytes >= stream->total) {
         return 0;
