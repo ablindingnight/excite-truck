@@ -71,7 +71,6 @@
 // GXRenderModeObj: the SDK's.
 
 extern "C" {
-int memcmp(const void* a, const void* b, size_t n);
 
 
 extern GXRenderModeObj GXNtsc480IntDf;

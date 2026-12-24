@@ -31,10 +31,7 @@
 #include "game/v2ops.h"
 #include "game/sortwrap.h"
 #include "game/aiobst.h"
-
-extern "C" {
-f32 PSVECDotProduct(const Vec* a, const Vec* b);
-}
+#include <revolution/MTX/vec.h>
 
 // Returns the racer's transform matrix (CarBody declared in carbody.h).
 inline ValMatrix* CarBody::Mtx(void) { return &mtx; }
