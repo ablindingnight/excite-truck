@@ -19,4 +19,5 @@ void RegisterModuleTag(ModuleTag* tag) {
     gModuleTags = tag;
 }
 
+// C name: still an address name (fn_XXXXXXXX); it can switch once it has a real name.
 extern "C" void fn_8000D878(void) {}

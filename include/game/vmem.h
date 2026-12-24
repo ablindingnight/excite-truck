@@ -19,6 +19,7 @@ public:
 
 VirtualMemory* AllocateVirtualMemory(int n);
 VirtualMemory* VirtualMemoryCreate(int n);
+// C name: still address names (fn_XXXXXXXX); they can switch once they have real names.
 extern "C" {
 void fn_802E4C18(int);
 void fn_802E4C14(int);

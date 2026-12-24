@@ -43,8 +43,6 @@ public:
 
 StrmBank* gStreamBank;
 
-extern "C" {
-
 StrmBank* CreateNullStreamBank(void);
 
 void InitStreamBanks(void) { gStreamBank = CreateNullStreamBank(); }
@@ -66,12 +64,11 @@ void UnloadAudioBank(s32 bank) {
 
 void StrmPlayBankSample(s32 a, s32 b, s32 c) { gStreamBank->PlaySample(a, b, c); }
 
-void StrmSetBankPauseVolume(s32 a) { gStreamBank->SetPauseVolume(a); }
+// C name: spubank.cpp calls it with a float and it takes an int, which links only under C: the original was C here.
+extern "C" void StrmSetBankPauseVolume(s32 a) { gStreamBank->SetPauseVolume(a); }
 
 StrmBank* CreateNullStreamBank(void) {
     OSGetConsoleType();
     DebugPrint("StrmBank: creating 'null' manager");
     return new ("NullStrmBank") NullStrmBank;
 }
-
-}  // extern "C"

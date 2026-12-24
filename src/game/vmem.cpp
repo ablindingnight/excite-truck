@@ -13,6 +13,7 @@ inline VirtualMemory::VirtualMemory(int n) {
     DebugPrint("VirtualMemory: %d K", n / 1024);
 }
 
+// C name: still address names (fn_XXXXXXXX); they can switch once they have real names.
 extern "C" {
 void fn_802E4C14(int) {}
 

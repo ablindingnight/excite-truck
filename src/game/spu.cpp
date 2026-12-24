@@ -534,9 +534,11 @@ void SpuShutdown(void) {
     }
 }
 
+// C name: still an address name (fn_XXXXXXXX); it can switch once it has a real name.
 extern "C" void fn_802E5824(void) {
 }
 
+// C name: still an address name (fn_XXXXXXXX); it can switch once it has a real name.
 extern "C" void fn_802E5828(void) {
 }
 

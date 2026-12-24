@@ -9,6 +9,7 @@
 #include "game/spubank.h"
 #include "game/strmbank.h"
 
+// C name: strmbank.cpp defines it with an int; this float call links only under C, so the original was C here.
 extern "C" {
 #ifdef __MWERKS__
 void StrmSetBankPauseVolume(f32 volume);
@@ -19,8 +20,6 @@ void StrmSetBankPauseVolume(s32 a);  // strmbank.cpp's definition: an int
 }
 
 s32 gSpuBank;
-
-extern "C" {
 
 s32 SpuQueueLoadBank(const char* name) {
     char buf[32];
@@ -51,5 +50,3 @@ void SpuSetBankPauseVolume(int mode, int on) {
     StrmSetBankPauseVolume(mode);  // what the callee actually receives
 #endif
 }
-
-}  // extern "C"

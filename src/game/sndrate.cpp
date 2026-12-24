@@ -4,6 +4,7 @@
 #include "game/sndrate.h"
 
 
+// C name: still an address name (fn_XXXXXXXX); it can switch once it has a real name.
 extern "C" {
 
 s32 fn_801293A4(void) { return 12000; }

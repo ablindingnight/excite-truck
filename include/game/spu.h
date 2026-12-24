@@ -50,6 +50,7 @@ void InitDtk(void);
 void DtkEnd(void);
 void SpuFormatVoiceStatus(int arg0, char* arg1);
 void SpuNotifyRemoteConnection(int channel, int result);
+// C name: still address names (fn_XXXXXXXX); they can switch once they have real names.
 extern "C" {
 void fn_802E5824(void);
 void fn_802E5828(void);
