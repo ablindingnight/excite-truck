@@ -166,7 +166,6 @@ typedef char SolverRowLaneCheck[
 #define DOT_XYZ_PRODUCTS(a, b) dotScratch.x = a.x * b.x; dotScratch.y = a.y * b.y; dotScratch.z = a.z * b.z
 #define BASIS_Z_SUM(o, c, v) SolverVector o; o.x = vectorScratch.x + c.x * v.z; o.y = vectorScratch.y + c.y * v.z; o.z = vectorScratch.z + c.z * v.z
 #define ADD_XYZ_LOCAL(o, a, b) SolverVector o; o.x = a.x + b.x; o.y = a.y + b.y; o.z = a.z + b.z
-#define LOAD_XYZW_LOCAL(o, p) SolverVector o; o.x = (p).x; o.y = (p).y; o.z = (p).z; o.w = (p).w
 #define SCALE_XYZ_LOCAL(o, a, s) SolverVector o; o.x = a.x * (s); o.y = a.y * (s); o.z = a.z * (s)
 #define SUBTRACT_XYZ_LOCAL(o, a, b) SolverVector o; o.x = a.x - b.x; o.y = a.y - b.y; o.z = a.z - b.z
 #define SET_XYZ(d, s) d.x = s.x; d.y = s.y; d.z = s.z

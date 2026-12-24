@@ -85,15 +85,6 @@ void GXSetGPMetric(int a, int b);
 }
 
 
-union WGPipe {
-    u8 uc;
-    u16 us;
-    u32 u;
-    f32 f;
-};
-
-#define WGPIPE (*(volatile WGPipe*)0xCC008000)
-
 struct Capture {
     u8 pending;     // offset 0x0
     u8 active;      // offset 0x1
@@ -205,6 +196,7 @@ struct PointLight {
 
 #include "game/gxtex.h"
 #include "game/simpletga.h"
+#include <revolution/GX/GXHardware.h>
 
 f32 gGxPositionMatrix[4][4];      // loaded position matrix
 ValMatrix gGxModelMatrix;           // view
@@ -496,22 +488,22 @@ void SetGpHangMetrics(int on) {
     if (on) {
         GXSetGPMetric(0x23, 0x16);
         WGPIPE.uc = 0x61;
-        WGPIPE.u = 0x2402C004;
+        WGPIPE.ui = 0x2402C004;
         WGPIPE.uc = 0x61;
-        WGPIPE.u = 0x23000020;
+        WGPIPE.ui = 0x23000020;
         WGPIPE.uc = 0x10;
         WGPIPE.us = 0;
         WGPIPE.us = 0x1006;
-        WGPIPE.u = 0x84400;
+        WGPIPE.ui = 0x84400;
     } else {
         WGPIPE.uc = 0x61;
-        WGPIPE.u = 0x24000000;
+        WGPIPE.ui = 0x24000000;
         WGPIPE.uc = 0x61;
-        WGPIPE.u = 0x23000000;
+        WGPIPE.ui = 0x23000000;
         WGPIPE.uc = 0x10;
         WGPIPE.us = 0;
         WGPIPE.us = 0x1006;
-        WGPIPE.u = 0;
+        WGPIPE.ui = 0;
     }
 }
 

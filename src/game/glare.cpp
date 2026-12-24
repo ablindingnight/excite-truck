@@ -19,12 +19,12 @@
 #include <revolution/GX/GXTexture.h>
 #include <revolution/GX/GXTransform.h>
 #include "game/glare.h"
+#include <revolution/GX/GXHardware.h>
 
 extern "C" {
 }
 
 
-#define WGPIPE (*(volatile u8*)0xCC008000)
 
 struct BlurTex {
     BlurTex(int fw, int fh, u8 half) {
@@ -237,9 +237,9 @@ void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k) {
     GXSetArray(GX_VA_CLR0, &buf->color, 0x18);
     GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 0x18);
     for (int i = 0; i < n; ++i) {
-        WGPIPE = i;
-        WGPIPE = i;
-        WGPIPE = i;
+        WGPIPE.uc = i;
+        WGPIPE.uc = i;
+        WGPIPE.uc = i;
     }
 }
 

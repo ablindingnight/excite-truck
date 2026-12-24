@@ -42,21 +42,13 @@ extern "C" {
 
 }
 
-// The GX write-gather pipe: vertex and index data written here goes straight to the GPU.
-union WGPipe {
-    u8 uc;
-    u16 us;
-    f32 f;
-};
-
-#define WGPIPE (*(volatile WGPipe*)0xCC008000)
-
 
 
 
 
 #include "game/simplearray.h"
 #include "game/round.h"
+#include <revolution/GX/GXHardware.h>
 
 namespace {
 

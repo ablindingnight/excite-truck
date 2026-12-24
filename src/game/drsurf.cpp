@@ -36,6 +36,7 @@
 #include "game/mathutil.h"
 #include "game/v2.h"
 #include "game/vec3_inl.h"
+#include <revolution/GX/GXHardware.h>
 
 // GXVtxDescList: the SDK's.
 
@@ -43,14 +44,6 @@ extern "C" {
   // light direction
 }
 
-
-union WGPipe {
-    u8 uc;
-    u32 u;
-    f32 f;
-};
-
-#define WGPIPE (*(volatile WGPipe*)0xCC008000)
 
 // Two-bone weighted vertex.
 struct SkinVtx {
@@ -1029,7 +1022,7 @@ void DrawColVtxTriangles(const void* vertices, int unused, const u16* idx, int n
         WGPIPE.f = x;
         WGPIPE.f = y;
         WGPIPE.f = z;
-        WGPIPE.u = (v.color << 8) | (v.color >> 24);
+        WGPIPE.ui = (v.color << 8) | (v.color >> 24);
         WGPIPE.f = v.u;
         WGPIPE.f = v.v;
     }
