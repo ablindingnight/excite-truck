@@ -34,13 +34,6 @@
 #include "game/mathutil.h"
 #include <math.h>
 
-extern "C" {
-
-// GXTexObj: the SDK's.
-
-// GXColor: the SDK's.
-
-}
 
 
 

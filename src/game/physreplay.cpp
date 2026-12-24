@@ -16,9 +16,6 @@
 #include "game/collvol.h"
 #include "game/vmem.h"
 
-extern "C" {
-                   // racer count
-}
 
 
 // One recorded frame (0xC), an element of FramePool::mFrames (its allocation tag). Was "Frame", a name other units use for

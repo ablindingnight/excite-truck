@@ -26,9 +26,6 @@
 #include "game/mathutil.h"
 #include "game/units.h"
 
-extern "C" {
-  // still on the ground
-}
 
 
 

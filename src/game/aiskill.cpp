@@ -131,7 +131,6 @@ f32 InterpolateFloatValue(ValueNode* node, const char* key, int lvl, f32 frac) {
                 frac);
 }
 
-void ParseAIStrength(s32* lvl, f32* frac, s32 strength);
 
 int GetSkillRangeValues(V2* out, ValueNode* node, RaceOpts* race_opts, const char* table) {
     int r = node->Has("easy_skill_range");

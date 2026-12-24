@@ -26,10 +26,6 @@ struct TutorialChoice {
     int slot;
 };
 
-extern "C" {
-       // lessons passed
-       // set count
-}
 
 int gNextLessonSet;  // set holding the next lesson
 TutorialChoice gTutorialChoice;

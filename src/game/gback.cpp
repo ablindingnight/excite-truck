@@ -61,7 +61,6 @@ Background gSavedBackground;    // the state of the last freed background
 
 extern "C" {
 
-void FreeBackground(Background* bg);
 int CountBackNodes(void);
 void InitializeBackgroundMatrix(Background* bg);
 

@@ -17,11 +17,6 @@
 #include "game/pool.h"
 #include <revolution/MTX/vec.h>
 
-extern "C" {
-   // music init
-   // music shutdown
-}
-
 #include "game/listener.h"
 #include "game/mathutil.h"
 #include "game/vec3_inl.h"

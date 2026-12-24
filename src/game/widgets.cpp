@@ -132,10 +132,6 @@ void UpdateWidgetBounds(UILabel* self);
 }
 
 
-extern "C" {
-// Opaque method identities only; held bodies are not reconstructed.
-
-}
 
 
 
@@ -206,10 +202,6 @@ extern "C" {
 int MakeWidgetToken(int x, int y);
 }
 
-extern "C" {
-
-// Initialize a widget resource from its kind, name and style options.
-}
 
 struct RotatingChoiceDescriptorNew {
     u32 first;
@@ -252,9 +244,6 @@ typedef UIContext CircularPoseTypedNew;
 
 extern "C" {
 u32 GetSelectionColor(BottomBar* self, int index);
-}
-extern "C" {
-// Selection half widths use ordinary load-before-product locals.
 }
 
 void RefreshNavSelection(UIWidget*);
@@ -534,10 +523,6 @@ extern "C" {
 void UpdateViewportDimensions(ModelWidget* widget, float dt);
 }
 
-extern "C" {
-// Shared UIDraw declarations use one consistent source contract.
-// Remaining opaque graphics imports are bounded views, not recovered original headers.
-}
 
 
 

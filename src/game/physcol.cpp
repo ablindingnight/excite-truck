@@ -37,9 +37,6 @@ struct RayQuery {
     RayFilter filter;  // offset 0x20
 };
 
-extern "C" {
-  // terrain
-}
 
 u8 gTrackCollisionActive;      // collision active
 SolGroup* gTrackSolGroup;  // track.sol

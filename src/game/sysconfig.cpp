@@ -24,7 +24,6 @@ extern "C" {
 // Always returns NULL.
 FileSystem* CreateSdFileSystem(void) { return 0; }
 
-void UpdateWpadSettings(void);
 
 // Starts the system configuration and waits while its status is 1; status 2 is a fatal error. Reads the aspect ratio
 // (wide, else standard), the sound mode (mono or surround, else stereo) and whether progressive scan is on, then the

@@ -66,9 +66,6 @@ inline int NearZero(f32 x) {
     return 0;
 }
 
-extern "C" {
-  // format a score
-}
 
 
 const char* gStuntNames[15] = {

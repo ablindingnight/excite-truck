@@ -95,11 +95,6 @@ struct IngameText {
 
 typedef void (*DrawFn)(const char* s, GTextFont* f, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs, f32 spacing);
 
-extern "C" {
-
-  // width
-  // height
-}
 
 // Decodes one character of UTF-8 (1 to 3 bytes) and gives where the next starts.
 static inline u16 DecodeUTF8(const char* text, const char** next) {

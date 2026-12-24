@@ -43,7 +43,6 @@ DmgCar* gDamageCarInfo;
 
 extern "C" {
 
-void InitializeDamageSlots(void);
 
 void InitializeDamageInfo(void) {
     gDamageCarInfo = new ("dmg_car_info") DmgCar[kRaceCarSlots];

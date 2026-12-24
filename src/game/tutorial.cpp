@@ -686,7 +686,6 @@ void DrawTutorialPopup(const char* title, const char* msg) {
     }
 }
 
-int CountEventChallenges(int event);
 
 // The number of challenges in the first n tutorial events.
 int CountChallengesBeforeSet(int n) {

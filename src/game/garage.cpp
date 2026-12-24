@@ -86,10 +86,6 @@ struct GarageFlags {
     GaragePair pairs[4];   // offset 0x8
 };
 
-extern "C" {
-
-  // menu fade-in (0..1)
-}
 
 static GarageFlags gGarageSelections;
 static char
@@ -877,14 +873,11 @@ static inline u32 TintColor(u32 color, u32 tint) {
                 (int)(color & 0xFF) * b * b / 256 / 256);
 }
 
-extern "C" {
-
-// Draws car slot `i`: its frame (greyed when locked), the two pulsing extreme stars, and the car icon painted
-// with its colour.
-}  // extern "C"
 
 // v mapped from a..b to 0..1 and clamped (as in ring.cpp).
 
+// Draws car slot `i`: its frame (greyed when locked), the two pulsing extreme stars, and the car icon painted
+// with its colour.
 void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha) {
     f32 s, pw;           // the star pulse and its width
     f32 v2, u2, v1, u1;  // the icon's texture rectangle

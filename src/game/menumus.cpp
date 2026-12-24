@@ -22,9 +22,6 @@
 #include "game/mathutil.h"
 
 
-extern "C" {
-   // race over
-}
 
 // Unit-local (port ODR: other units define a different MusicTrack).
 namespace {

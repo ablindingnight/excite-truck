@@ -28,9 +28,6 @@ struct PathFile;
 struct ValMatrix;
 struct RVec3;
 
-extern "C" {
-  // ground height
-}
 
 
 #include "game/pathmover.h"

@@ -607,6 +607,7 @@ CarSel::CarSel(s32* slot, u8* car) {
 }
 
 
+// Car picker constructor: starts on the car whose id is *idOut (the first car if none matches).
 CarPicker::CarPicker(s32* carClassOut, s32* idOut, ColorPick* colors, StatPanel* stats, CarUIScreen* screen) {
     this->carClassOut = carClassOut;
     this->idOut = idOut;
@@ -627,12 +628,6 @@ CarPicker::CarPicker(s32* carClassOut, s32* idOut, ColorPick* colors, StatPanel*
     this->Select();
 }
 
-extern "C" {
-
-// Car picker constructor: starts on the car whose id is *idOut (the first car if none matches).
-
-
-}  // extern "C"
 
 // Clears the stats and the five text strings.
 StatPanel::StatPanel(void) {
@@ -690,11 +685,6 @@ void StatBarRefresh(StatBar* stat_bar) {
 }
 
 
-extern "C" {
-
-
-// Draws the text for one car stat at its level ("UICar:STAT_%i_TEXT_%i").
-}  // extern "C"
 
 
 extern "C" {
@@ -969,8 +959,3 @@ int JoinLeaveWidget::Key(int key) {
     return 1;
 }
 
-extern "C" {
-
-// .sdata2 constants owned by this unit (0x80563750-0x80563798), in address order.
-
-}  // extern "C"

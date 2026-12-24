@@ -763,10 +763,6 @@ struct Puddle {
 
 class Body;
 
-extern "C" {
-void AwardBetaCar(int id, int kind, f32 v);
-
-}
 
 extern f32 gAiMeterFillScale;
 extern s32 gBetaTurboMode;

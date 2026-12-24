@@ -241,7 +241,6 @@ void ClearOmlList(OmlList** head) {
     *head = NULL;
 }
 
-void SetMorphGroupPosition(MorphGroup* group, f32 t);
 
 void ResetAllMorphGroups(void) {
     for (MorphGroup* g = gMorphGroups; g; g = g->next) {

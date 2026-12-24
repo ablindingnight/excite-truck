@@ -22,19 +22,11 @@
 #include "game/physics.h"
 #include "game/vec3_inl.h"
 
-extern "C" {
-      // sequence by name
-                  // car count
-
-}
 
 
 #include "game/bound.h"
 
 
-extern "C" {
-  // inside bound
-}
 
 #include "game/physlistener.h"
 #include "game/techdemo.h"

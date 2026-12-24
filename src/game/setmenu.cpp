@@ -56,9 +56,6 @@ public:
     int* value;           // offset 0x18
 };
 
-extern "C" {
-                     // widescreen mode
-}
 
 int gMenuSoundMode;  // sound mode
 int gMenuDisplayType;  // widescreen mode

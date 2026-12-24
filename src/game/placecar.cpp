@@ -32,11 +32,6 @@
 #include "game/v2ops.h"
 
 // Respawn, CarPlace: game/respawn.h.
-extern "C" {
-
-void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir);
-void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
-}
 
 
 extern "C" {

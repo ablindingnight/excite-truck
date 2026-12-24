@@ -75,9 +75,6 @@ struct ArtXform;  // artanim.cpp
 class GameSound;
 
 // JoyStatus: game/joy.h.
-extern "C" {
-  // button mapping
-}
 
 struct BoundSet;
 
@@ -652,9 +649,6 @@ inline int CrushMaster::IsPlayerDriving(int car) { return AliveAI() != 0; }
 
 
 
-extern "C" {
-  // race time
-}  // extern "C"
 
 inline s32 CrushCar::Score(void) { return bonus + gCrushTuningValues.pointsPerKill * (awesome_kills + kill_count); }
 

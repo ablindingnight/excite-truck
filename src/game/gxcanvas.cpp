@@ -64,7 +64,6 @@ CanvasDefault gCanvasDefaultFormat = {3};
 extern "C" {
 
 void InitializeCanvasBuffer(gxCanvas* c, int w, int h, s8 fmt);
-void ResetCanvasClip(gxCanvas* c);
 void DrawDebugTextCharacter(int x, int y, int ch, u32 color);
 
 // Expand a 555 pixel to opaque 8888 (the low bits of each channel are left zero).

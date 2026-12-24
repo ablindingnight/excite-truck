@@ -84,10 +84,6 @@ CrossQueue gCrossingQueue;
 s32 gCarsByPlace[kRaceCarSlots];  // cars by place
 
 extern "C" {
-  // physics.cpp: the race seed
-
-}  // extern "C"
-extern "C" {
 
 int IsDeityCarPlayer(int i);
 

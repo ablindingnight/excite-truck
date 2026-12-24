@@ -40,9 +40,6 @@
 
 // GXVtxDescList: the SDK's.
 
-extern "C" {
-  // light direction
-}
 
 
 // Two-bone weighted vertex.

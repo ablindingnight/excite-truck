@@ -35,9 +35,6 @@
 #include "game/eventtype.h"
 #include "game/cartypes.h"
 
-extern "C" {
-                // laps
-}  // extern "C"
 
 
 

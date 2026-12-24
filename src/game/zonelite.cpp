@@ -66,7 +66,6 @@ static LapState gLapDisplays[2];
 
 extern "C" {
 
-void ResetLapStates(void);
 
 RVec3 GetBannerGroundPoint(const V2& position) {
     return RVec3(position.x, GetGroundHeightNoHint(position.x, position.y), position.y);

@@ -32,10 +32,6 @@
 #include "game/trackmod.h"
 #include "game/gmat.h"
 
-extern "C" {
-                  // camera facing matrix
-}
-
 namespace {
 
 // One queued instance.

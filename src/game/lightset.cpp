@@ -13,7 +13,6 @@ PlayerTires gPlayerTires[4];
 
 extern "C" {
 
-void ResetPlayerTires(int i);
 
 void ResetAllPlayerTires(void) {
     for (int i = 0; i < 4; i++) {

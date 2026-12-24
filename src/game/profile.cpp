@@ -210,12 +210,6 @@ void SetNameText(void* w, const char* fmt, ...);
 
 
 
-extern "C" {
-
-
-// Achievement result is retained as an opaque register-sized word: both this
-// build's producer and consumer are four-byte stubs, so no pointee type is inferred.
-}
 
 extern "C" {
 

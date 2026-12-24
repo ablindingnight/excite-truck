@@ -34,10 +34,6 @@
 #include "game/safedelete.h"
 #include "game/layoutoffset.h"
 
-extern "C" {
-  // screen height
-  // screen width
-}
 
 
 struct FlagName {

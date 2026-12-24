@@ -41,9 +41,6 @@ struct RVec3;
 struct RPacket;
 struct BodyDesc;
 
-extern "C" {
-// Kept private until tutorial's TCar view shares CarBody's type.
-}
 
 class Trailer : public CarBody {
 public:

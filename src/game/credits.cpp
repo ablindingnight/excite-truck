@@ -199,11 +199,6 @@ inline CreditFontGroupFields::CreditFontGroupFields(const CreditTextDescFields& 
     glyphs.Clear();
     elapsed = (0.0f);
 }
-extern "C" {
-
-// Imported calls only; no reconstruction in the held AX/SPU range.
-
-}
 // Ages each glyph of the group by delta, removing those whose time has run out; the others get the group's
 // acceleration added to their velocity, then move by it and turn by their angular velocity.
 static inline void CreditUpdateGroup(CreditFontGroupFields* self, f32 delta) {

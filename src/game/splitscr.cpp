@@ -25,9 +25,6 @@
 #include "game/splitscr.h"
 
 // CarInfo: game/carinfo.h; its draw state: game/carbody.h (0x2C8 = distance along this lap).
-extern "C" {
-   // car is racing
-}
 
 s32 gSplitScreenCarTexture;  // car icon texture
 

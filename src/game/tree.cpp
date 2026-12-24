@@ -48,9 +48,6 @@
 // Query cell scale. The name is unproven.
 const f32 kTreeCellScale = 2;
 
-extern "C" {
-       // resource exists
-}
 
 
 // A fan-grid draw cell (0x10): which placed trees it covers.

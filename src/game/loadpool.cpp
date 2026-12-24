@@ -10,10 +10,6 @@
 #include "game/loadpool.h"
 
 
-extern "C" {
-  // ResourceGetStream
-                                 // ResourceStreamClose
-}
 
 
 struct LoadSlot {

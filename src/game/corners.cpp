@@ -21,10 +21,6 @@
 #include "game/vec3_inl.h"
 #include "game/corners.h"
 
-extern "C" {
-  // ground contact under a point
-  // contact impulse
-}
 
 
 

@@ -45,9 +45,6 @@
 #include "game/vec3_inl.h"
 
 
-extern "C" {
-  // racer count
-}
 
 
 
@@ -629,15 +626,7 @@ inline void Obstacle_ASE::Added(Body* body) {
 
 }  // namespace
 
-extern "C" {
-  // load a bound volume
-  // car inside bound
-}
 
-extern "C" {
-  // switch a ring set on
-  // switch a ring set off
-}
 
 namespace {
 

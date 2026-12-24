@@ -189,7 +189,6 @@ Shake* GetNextTreeShake(void) {
     return s;
 }
 
-void ResetTreeHitState(void);
 
 void InitializeTreeHitSystem(void) {
     gTreeCount = 0;
