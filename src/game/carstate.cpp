@@ -22,8 +22,6 @@ struct CarStateBlock {
 CarStateBlock* gCarStateBlocks;
 s32 gCarStateBlockCount;
 
-extern "C" {
-
 // Clears the whole 0x2B4 byte state, then sets bytes 0 to 2 of all 164 colour entries to 0x80.
 void ResetCarStateStruct(CarState* s) {
     memset(s, 0, sizeof(CarState));
@@ -126,5 +124,3 @@ void StoreCarState(CarStateBlock* state, const CarState* in) {
 }
 
 void CarStateReset(CarState* s) { ResetCarStateStruct(s); }
-
-}  // extern "C"

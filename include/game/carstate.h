@@ -26,7 +26,6 @@ typedef char CarStateSize[sizeof(CarState) == 0x2B4 ? 1 : -1];
 
 struct CarStateBlock;
 
-extern "C" {
 void InitializeCarStateBlocks(const s32* ids, int n);
 void FreeCarStates(void);
 CarStateBlock* FindVehicleBlockById(s32 id);
@@ -35,6 +34,5 @@ void FadeCarStateColors(CarStateBlock* state, f32 dt);
 void CopyCarStateBlock(const CarStateBlock* block, CarState* out);
 void StoreCarState(CarStateBlock* state, const CarState* in);
 void CarStateReset(CarState* s);
-}
 
 #endif

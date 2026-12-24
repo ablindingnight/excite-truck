@@ -12,8 +12,6 @@
 FixedSimpleArray<IHitListener*, 16> gCarListeners;
 FixedSimpleArray<IPickupListener*, 16> gRaceListeners;
 
-extern "C" {
-
 void AddCarListener(IHitListener* l) { gCarListeners.Push(l); }
 
 void RemoveCarListener(IHitListener* l) { gCarListeners.Remove(l); }
@@ -72,5 +70,3 @@ void NotifyObstacleImpulse(Body* a, const RVec3* b) {
         gRaceListeners[i]->Impulse(a, b);
     }
 }
-
-}  // extern "C"

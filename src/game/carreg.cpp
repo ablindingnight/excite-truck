@@ -7,8 +7,6 @@
 // RegPair: game/carreg.h.
 RegTable gCarRegTable;
 
-extern "C" {
-
 RegUser* FindRegEntryById(RegTable* table, s32 id);
 
 RegUser* FindCarRegEntry(s32 id) { return FindRegEntryById(&gCarRegTable, id); }
@@ -35,5 +33,3 @@ RegUser* FindRegEntryById(RegTable* table, s32 id) {
     }
     return 0;
 }
-
-}  // extern "C"

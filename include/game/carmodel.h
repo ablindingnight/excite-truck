@@ -119,13 +119,11 @@ public:
     WheelMod* wheels[4];        // offset 0x4D4
 };
 
-extern "C" {
 CarTint* GetCarLighting(void);
 u32* GetCarDiffuseLightColor(void);
 s32 GetCarSecondLodModel(CarModel* m);
 f32 GetWheelTireRadius(CarModel* m, int wheel_index);
 void InitAllDashboardGauges(void);
-}
 
 extern CarModel* gCarModels[kRaceCarSlots];  // the race's cars
 

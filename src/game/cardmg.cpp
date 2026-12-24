@@ -94,8 +94,6 @@ LightPart gDamagePointHelpers[13] = {
 
 
 
-extern "C" {
-
 // Rotates frame a by b's rotation about b's position: out = a * b, keeping b's pivot where a puts it.
 void ComposeFrameTransform(ValMatrix* resultFrame, const ValMatrix* parentFrame, const ValMatrix* childFrame) {
     f32 tempVector[3];
@@ -129,12 +127,8 @@ int FindNearestDamagePoint(CarBody* car, const ValVec3* pos) {
     return idx;
 }
 
-}  // extern "C"
-
 // The car's paint/flag state block (carstate.cpp).
 
-
-extern "C" {
 
 // Sets the car's damage up: finds each part's bone and the body points it rides on (its anchor and its
 // origin), the dent stiffness from the car's mass and bounce (scaled by the event's player_damage_tweak),
@@ -195,15 +189,9 @@ void InitializeCarDamage(CarBody* car, CarDesc* desc) {
     }
 }
 
-}  // extern "C"
-
 
 
 struct RVec3;
-
-
-
-extern "C" {
 
 
 
@@ -456,11 +444,6 @@ void DentBodyPoint(CarBody* car, int i, const ValVec3* push, int from, int depth
         }
     }
 }
-
-}  // extern "C"
-
-extern "C" {
-
 
 void CrashCar(CarBody* car) {
     GetGameMode()->OnCarCrash(car);
@@ -811,9 +794,6 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
 }
 
 
-}  // extern "C"
-
-
 // A dent offset (-0.508..0.508) packed into a byte.
 static inline u8 PackDent(f32 v) {
     return LerpRange(-In(20.0f), In(20.0f), 0.0f, 255.0f, v) + 0.5f;
@@ -824,8 +804,6 @@ static inline f32 UnpackDent(u32 b, f32 span, f32 lo, f32 hi) {
     f32 t = Clamp((b - lo) / (hi - lo), lo, 1.0f);
     return -In(20.0f) + t * span;
 }
-
-extern "C" {
 
 // Restores the damage state saved by SaveDamageState.
 void RestoreDamageState(CarBody* car, const CarState* q) {
@@ -847,10 +825,6 @@ void RestoreDamageState(CarBody* car, const CarState* q) {
     }
     car->broken_parts = q->broken_parts;
 }
-
-}  // extern "C"
-
-extern "C" {
 
 // Saves the damage state (dents packed to bytes, part states) into a snapshot.
 void SaveDamageState(CarBody* car, CarState* q) {
@@ -882,10 +856,6 @@ void StartCarWipers(CarBody* car) {
         w++;
     }
 }
-
-}  // extern "C"
-
-extern "C" {
 
 // Knocks wheel i off the car: shrinks its radius in the solver to 15%, then launches it from
 // the hub with the car's velocity plus its own spin.
@@ -932,8 +902,6 @@ void BreakOffDetachedParts(CarBody* car) {
         part_desc++;
     }
 }
-
-}  // extern "C"
 
 // The class name and ownership are unproven.
 // The base registers the real tag; the same initializer fills the hinge and mirror angles.

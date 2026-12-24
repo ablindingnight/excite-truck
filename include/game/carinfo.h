@@ -23,7 +23,6 @@ struct CarInfo {
 
 // carinfo.cpp's functions, as it defines them.
 
-extern "C" {
 void InitializeCarManager(void);
 void FreeCarInfo(void);
 void InitializeCarInfo(int idx, CarDrawState* draw, const CarDef* setup);
@@ -34,6 +33,5 @@ CarInfo* GetCarInfoByIndex(int i);  // the same record without the range check
 void SetCarParamsAndOrder(int idx, const DState* p);
 void SetCarSetupType(int idx, s32 type);
 void SetCarDrawState(int idx, CarDrawState* draw);
-}
 
 #endif

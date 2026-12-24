@@ -10,7 +10,6 @@ struct CarDesc;
 struct CarDrawState;
 struct CarState;
 
-extern "C" {
 void CarDamageBegin(void);
 void CarDamageEnd(void);
 void InitializeCarDamage(CarBody* car, CarDesc* desc);
@@ -24,7 +23,6 @@ void DetachWheelFromCar(CarBody* car, int wheel_index);
 void BreakOffDetachedParts(CarBody* car);
 void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, int flip, s32 other, int kind, u8*,
                           PtrInt);
-}
 int ShedPanel(CarBody* car, s32 part, const ValVec3* off, const ValVec3* lo, const ValVec3* hi, int n, const s32* ids);
 
 #endif

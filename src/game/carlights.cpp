@@ -57,8 +57,6 @@ s32 gCarLightsTexture = -1;  // flare texture
 s32 gCarGlowTexture = -1;  // glow texture
 LightSet gCarLightSets[kRaceCarSlots];
 
-extern "C" {
-
 void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color, int unused, ValVec3 off, f32 rad);
 
 void InitializeCarLights(void) {
@@ -277,5 +275,3 @@ void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color
         AddCarLight(s, frame, &off, w, h, packed_color, type);
     }
 }
-
-}  // extern "C"

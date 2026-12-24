@@ -37,8 +37,6 @@ static inline int IsDriven(int car, s32 type) {
 CarMgr* gCarManager;
 s32 gCarManagerInitialized;
 
-extern "C" {
-
 // Allocates the table, zeroed, with the race order starting as slot 0, 1, 2, ...
 void InitializeCarManager(void) {
     gCarManagerInitialized = 1;
@@ -104,5 +102,3 @@ void SetCarSetupType(int idx, s32 type) {
 }
 
 void SetCarDrawState(int idx, CarDrawState* draw) { gCarManager->cars[idx].draw = draw; }
-
-}  // extern "C"

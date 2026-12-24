@@ -116,13 +116,11 @@ typedef char CarIconNameSize32[(sizeof(IconName<32>) == 32) ? 1 : -1];
 
 
 
-extern "C" CarIconTable* LoadCarIconTable(void);
-extern "C" int SelectNextRecordsCup(int);
-extern "C" int SelectPreviousRecordsCup(int);
-extern "C" void HideUnavailableCups(void);
-extern "C" void FillTimeRecordRows(CarPickScreen* s);
-
-extern "C" {
+CarIconTable* LoadCarIconTable(void);
+int SelectNextRecordsCup(int);
+int SelectPreviousRecordsCup(int);
+void HideUnavailableCups(void);
+void FillTimeRecordRows(CarPickScreen* s);
 
 // The records screen ("times.lyt"): the best time of each event, one cup at a time, browsed with left/right.
 // The screen registers itself, then gets the career lists and the icon table; its destructor gives them back.
@@ -205,8 +203,6 @@ void RunTimeRecordsScreen(void) {
     }
 }
 
-}  // extern "C"
-
 CarIconWidget::~CarIconWidget(void) { gArtForget(art); }
 
 // Sets the car model and colour displayed for a record entry.
@@ -217,9 +213,6 @@ inline void CarIconWidget::SetChoice(StatChoice choice) {
     index = set->Find(v->chassis);
     tint = v->colors[color];
 }
-
-extern "C" {
-
 
 // Written callee first; the compiler emits these functions in reverse order.
 #pragma defer_codegen on
@@ -332,8 +325,6 @@ int SelectNextRecordsCup(int) {
 }
 #pragma defer_codegen reset
 
-}  // extern "C"
-
 void CarIconWidget::SetTable(CarIconTable* t) { set = t; }
 
 CarIconWidget::CarIconWidget(void) {
@@ -344,12 +335,8 @@ CarIconWidget::CarIconWidget(void) {
 
 
 
-extern "C" {
-
 // Loads the car icon table on first use; reference counted.
 CarIconTable* LoadCarIconTable(void) { return CarIconTable::Acquire(); }
-
-}  // extern "C"
 
 
 // The chosen car icon in a frame, the overlay tinted with the player's colour.

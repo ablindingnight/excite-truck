@@ -27,8 +27,6 @@ u8 gUseFixedNearFar;
 u8 gRaceProjectionActive;
 ProjState gRaceCameraProjection;
 
-extern "C" {
-
 // Sets the default field of view, 61.5 degrees, as radians.
 void SetDefaultProjectionFov(void) {
     f32 degrees = kDefaultFovDegrees;
@@ -108,6 +106,4 @@ void DrawSkyAndTrack(const ValMatrix* unused, int arg) {
 int IsFixedNearFar(void) { return gUseFixedNearFar; }
 
 void SetupViewProjection(int cam) { SetupViewProjectionWithFov(cam, GetViewFov(cam)); }
-
-}  // extern "C"
 

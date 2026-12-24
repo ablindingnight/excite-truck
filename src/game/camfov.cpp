@@ -33,8 +33,6 @@ extern f32 gCamLiftParams[];
 
 extern CamRect gCamRects[kWorldViewSlots];
 
-extern "C" {
-
 // Places the camera at `pos` looking at `target` with `up` as the up hint; nothing changes the frame
 // when the target is too close or straight above/below.
 void SetupCameraLookAt(const ValVec3& pos, const ValVec3& target, CamRec* cr, const RVec3& up) {
@@ -105,9 +103,6 @@ f32 ScaleFovForSplitScreen(f32 fov) {
     }
     return fov;
 }
-
-}  // extern "C"
-extern "C" {
 extern f32 gLowSpeedFov;  // fov range by speed
 extern f32 gReferenceFov;
 extern f32 gBoostFov;  // boost fov
@@ -615,8 +610,6 @@ void UpdateChaseCameraView(CamRec* c) {
     SetupCameraLookAt(eye, target, c, RVec3(0.0f, 1.0f, 0.0f));
     c->view_direction_state = on;
 }
-
-}  // extern "C"
 
 // The four view angles are set by the static initialiser in retail (not constant data): 75, 95, 125 and 110 degrees.
 f32 gLowSpeedFov = DegToRad(75.0f);

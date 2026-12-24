@@ -87,8 +87,6 @@ CarModel* gPlayerCarModel;  // the player's own car
 
 u8 gAnimateCockpit = 1;      // draw the cockpit
 
-extern "C" {
-
 // Default ambient (c0) and diffuse (c1) light colors for car models.
 void SetDefaultCarLighting(void) {
     gCarLighting.c0 = 0x00555766;
@@ -140,15 +138,11 @@ void ParseGaugeDefinition(Gauge* g, ValueNode* node, s32 model, const char* name
     g->max = g->pairs[last].val;
 }
 
-}  // extern "C"
-
 Gauge::~Gauge(void) {
     if (bone) {
         FreeJoint(bone);
     }
 }
-
-extern "C" {
 
 // Draws the needle: clamps the source value to the gauge's range, finds the two keys around it and turns the needle
 // by interpolating their angles.
@@ -205,15 +199,11 @@ void CalculateSliderPosition(NeedleSlider* s, f32* y, f32* z) {
     *z = s->bz + *s->src * s->kz;
 }
 
-}  // extern "C"
-
-extern "C" {
 void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const char* dir);
 void CreateCarWheels(CarModel* m, CarDesc* r);
 void LoadXrayModelData(CarModel* m, CarDesc* r, const char* name, const char* dir);
 void UnloadXrayModel(CarModel* m);
 void DrawCarModels(CarModel* m, u32 pass);
-}
 
 // Builds the car's models from "<car>.car": waits for the resource set, loads the LODs and details, wheels and xray
 // mesh, and takes the driver's color. Car 0 also sets the default lighting. The player's wheel follows the
@@ -281,8 +271,6 @@ CarModel::~CarModel(void) {
         gPlayerCarModel = 0;
     }
 }
-
-extern "C" {
 
 int IsCarModelBoosting(CarModel* m) { return m->car->turbo_time_left > FLT_EPSILON; }
 
@@ -512,8 +500,6 @@ void DrawCarXrayMesh(CarModel* m) {
     }
 }
 
-}  // extern "C"
-
 void CarModel::Draw(void) {
     DrawCarModels(this, 1);
 }
@@ -522,7 +508,7 @@ void CarModel::DrawSecondPass(void) {
     DrawCarModels(this, 0);
 }
 
-extern "C" void DrawDashboardOverlay(CarModel* m);
+void DrawDashboardOverlay(CarModel* m);
 
 // For the car being viewed from the dashboard view, draws the dashboard on top of the scene.
 void CarModel::PostDraw(void) {
@@ -550,8 +536,6 @@ static inline void SetVtx(DashVtx* out, f32 x, f32 y, f32 s, f32 t) {
     vtx.uv.y = t;
     *out = vtx;
 }
-
-extern "C" {
 
 // Moves the frame to where the dashboard sits in the car, by an offset given in the car's own axes.
 static inline void OffsetDashboardFrame(ValMatrix& f) {
@@ -630,8 +614,6 @@ void DrawDashboardOverlay(CarModel* m) {
 
 void DrawCarXraySusp(CarModel* m) { DrawXraySusp(m->xraySusp, m->car, m->wheels); }
 
-}  // extern "C"
-
 // Takes the car's pose, scales it by the car's scale, and poses the four wheels.
 void CarModel::Set(const AnimSlot* s) {
     f32 k;
@@ -690,8 +672,6 @@ void CarModel::DrawShadow(void) {
         DrawWheelShadowLod(wheels[j], s, h * k);
     }
 }
-
-extern "C" {
 
 s32 GetCarSecondLodModel(CarModel* m) { return m->lodModels[1]; }
 
@@ -912,8 +892,6 @@ void InitAllDashboardGauges(void) {
         InitializeDashboardGauges(m, data);
     }
 }
-
-}  // extern "C"
 
 // The player car's draw state ends with the car it looks like. Name unproven.
 struct PlayerCarDrawState : CarDrawState {
