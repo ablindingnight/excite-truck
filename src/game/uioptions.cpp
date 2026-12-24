@@ -8,6 +8,7 @@
 #include "game/mrender.h"
 #include "game/mem.h"
 #include "game/common.h"
+#include "game/nameent.h"
 #include "game/profile.h"
 #include "game/pathcareer.h"
 #include "game/gtext.h"
@@ -41,7 +42,6 @@
 #include "game/controls.h"
 
 extern "C" {
-void EditDefaultPlayerName(int slot);
 void ShowSoundOptions(void);
 void LoadDisplayLayout(void);
 void LoadAudioLayout(void);

@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/nameent.h"
 #include "game/profile.h"
 #include "game/gtext.h"
 #include "game/uidraw.h"
@@ -164,7 +165,6 @@ typedef char CheckProfileKeyboardSize[sizeof(ProfileKeyboardState) == 0x8C ? 1 :
 
 
 extern "C" {
-int RunNameEntryMenu(char* name, int maxLen);
 
 // Forward declarations for bodies defined below.
 void UpdateSlotLabels(void);

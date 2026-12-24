@@ -10,6 +10,7 @@
 #include "game/phystask.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/pgfx.h"
 #include "game/mixer.h"
 #include "game/csreplay.h"
 #include "game/recordmgr.h"
@@ -35,8 +36,6 @@
 extern "C" {
 void OnPhysicsInit(void);
 void OnPhysicsShutdown(void);
-void InstallPgfxHandler(void);
-void UninstallPgfxHandler(void);
 void ResetAssocEntries(void);
 void ShutdownAssocTable(void);
 }

@@ -4,6 +4,7 @@
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/nameent.h"
 #include "game/uiapi.h"
 #include "game/ident.h"
 #include "game/uianime.h"

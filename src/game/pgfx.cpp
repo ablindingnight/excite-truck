@@ -4,6 +4,7 @@
 #include "game/event.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/pgfx.h"
 #include "game/dbgdraw.h"
 #include "game/log.h"
 #include "game/moduletag.h"

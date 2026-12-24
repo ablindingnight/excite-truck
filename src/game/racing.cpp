@@ -8,6 +8,7 @@
 #include <string.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/records.h"
 #include "game/ease.h"
 #include "game/layoutart.h"
 #include "game/options.h"
@@ -59,8 +60,6 @@ int DrawBoostGauge(int view);
 }  // extern "C"
 extern "C" {
 
-int IsScoreShown(void);
-int RecordsGetScore(int view, int team, u8* out);
 extern u8 gDriverWarningShown;
 }
 

@@ -2,6 +2,7 @@
 // holds the level's best. The table pointer and flag are never set by any other unit.
 // Called by: racing. Names are guesses.
 #include "game/common.h"
+#include "game/records.h"
 #include "game/moduletag.h"
 
 struct Records {
