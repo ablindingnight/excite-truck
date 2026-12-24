@@ -421,6 +421,9 @@ void FreeTextureMemory(void) {
     gGxTextureList = 0;
 }
 
+// The three offsets at the start of a texture image, in their stored order: palette, texels, alpha. Names unproven.
+enum TexPlane { kPlanePal, kPlaneTex, kPlaneAlpha, kPlaneCount };
+
 static inline void Fix(u8** p, TexImage* img) {
     SwapWord(p);
     if (*p) {
@@ -429,11 +432,10 @@ static inline void Fix(u8** p, TexImage* img) {
 }
 
 // Copies the 32-byte texture header name and populates the texture image descriptor.
-#pragma push
-#pragma opt_propagation off
 void SwizzlePalettedTexture(GXTexDesc* d, const char* name) {
     TexImage* img = d->data;
-    for (int i = 0; i < 3; i++) {
+    TexPlane first = kPlanePal, last = kPlaneCount;
+    for (int i = first; i < last; i++) {
         Fix((u8**)img + i, img);
     }
     u32 fmt = d->format;
@@ -443,7 +445,6 @@ void SwizzlePalettedTexture(GXTexDesc* d, const char* name) {
         SwizzlePal8Texture(d, name);
     }
 }
-#pragma pop
 
 void FlushTextureData(GXTex* t);
 
