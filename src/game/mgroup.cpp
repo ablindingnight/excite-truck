@@ -43,8 +43,8 @@ struct OmlList;
 
 struct MorphGroup;
 
-extern "C" void AddMorphRegions(MorphRegion** head, ValueNode* node, const char* key, ValueTable* regions);
-extern "C" void ClearMorphRegions(MorphRegion** head);
+void AddMorphRegions(MorphRegion** head, ValueNode* node, const char* key, ValueTable* regions);
+void ClearMorphRegions(MorphRegion** head);
 
 struct MorphGroup {
     MorphGroup(ValueNode* node, ValueTable* regionTable) {
@@ -63,7 +63,7 @@ struct MorphGroup {
     MorphGroup* next;      // offset 0x54
 };
 
-extern "C" MorphGroup* GetMorphGroup(int i);
+MorphGroup* GetMorphGroup(int i);
 
 namespace {
 // Models blended by the states of up to two morph groups.
@@ -108,8 +108,6 @@ MorphGroup* gMorphGroups;    // morph groups
 // The game keeps these strings from the morph-group debug commands.
 static char kLockedMessage[] = "mgroups are maxed and locked.";
 static char kUnlockedMessage[] = "mgroups are zeroed and unlocked.";
-
-extern "C" {
 
 // Splits scale over the 2^n combinations of n group weights.
 void SplitMorphWeights(f32* out, const f32* w, int n, f32 scale) {
@@ -197,10 +195,6 @@ void LoadOmlLists(OmlList** head, ValueNode* node, const char* key, int unused) 
         }
     }
 }
-
-}  // extern "C"
-
-extern "C" {
 
 void DeleteMorphGroups(MorphGroup** head);
 void ClearOmlList(OmlList** head);
@@ -304,5 +298,3 @@ void DrawMorphGroups(void) {
     }
     ResetTevAlpha();
 }
-
-}  // extern "C"

@@ -10,7 +10,6 @@ struct MovieInfo {
     BinkMovie* handle;       // offset 0x40
 };
 
-extern "C" {
 int PopSingleMovie(void);
 void ReplaceWithSingleMovie(void);
 int HasPushedMovie(void);
@@ -22,6 +21,5 @@ void UpdateMovie(MovieInfo* movie);
 void FreeMovieInfo(MovieInfo* movie);
 void RenderMovieInfo(MovieInfo* movie, f32 x, f32 y, f32 w, f32 h);
 int IsMoviePlaybackFinished(MovieInfo* movie);
-}
 
 #endif

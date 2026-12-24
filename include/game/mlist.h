@@ -6,7 +6,6 @@
 class MList;  // the batched render list
 class TrackInst;
 
-extern "C" {
 void SortAndInitializeRenderBatches(MList* list);
 void ReleaseMList(MList* list);
 void AddMListObject(MList* m, TrackInst* o);
@@ -18,6 +17,5 @@ void HideMListPiece(MList* list, int piece_index);
 int IsMListPieceVisible(MList* list, int piece_index);
 void FlushRenderQueue(int pri);
 void SwapAndRelocateMList(MList* list, u32 base);
-}
 
 #endif

@@ -59,8 +59,6 @@ JumpState gJumpCamStates[kRaceCarSlots];
 
 CameraRacerSlot::CameraRacerSlot(void) {}
 
-extern "C" {
-
 void LoadSoundWithVolume(GameSound** out, const char* name) {
     *out = CreateSound2D(name, kSndClassUi);
     if (*out) {
@@ -169,9 +167,6 @@ void HandleJumpCameraActivation(int player) {
     }
 }
 
-
-}  // extern "C"
-
 // Debug dump; unreferenced, so the linker strips it, but its strings stay in .data.
 void JumpCamDump(void) {
     DebugPrint("JumpCam Dump:");
@@ -179,8 +174,6 @@ void JumpCamDump(void) {
         DebugPrint("%d: (%0.3f,%0.3f), %0.2fm", i, gJumpCamPoints[i].x, gJumpCamPoints[i].z, gJumpCamPoints[i].rad);
     }
 }
-
-extern "C" {
 
 void InitializeSoundEffects(void) {
     LoadJumpCameraData();
@@ -222,5 +215,3 @@ int SelectJumpCam(int player, int cam) {
 }
 
 int IsPlayerActive(int player) { return gJumpCamStates[player].active; }
-
-}  // extern "C"

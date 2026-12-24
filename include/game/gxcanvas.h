@@ -25,7 +25,6 @@ struct CanvasDefault {
     s8 rest[7];  // offset 0x1
 };
 
-extern "C" {
 gxCanvas* gxCanvasGet(const char* name);
 gxCanvas* SetCurrentCanvas(gxCanvas* c);
 void gxPoint(int x, int y, u32 color);
@@ -55,7 +54,6 @@ void SetCanvasSize(gxCanvas* canvas, int w, int h);
 void FreeCanvasPixels(gxCanvas* canvas);
 extern const u32 gColorYellow;
 extern const u32 gColorBlue;
-}
 
 extern CanvasDefault gCanvasDefaultFormat;
 

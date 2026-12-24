@@ -85,8 +85,6 @@ GXTex* gGroundTextures[6];
 #endif
 Batch gGroundModelBatch;
 
-extern "C" {
-
 // Alpha test from the first ground texture's alpha reference.
 void SetupTextureAlphaTest(void) {
     gGroundTwoPass = 0;
@@ -470,7 +468,9 @@ void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n) {
     }
 }
 
+extern "C" {
 Surf* fn_802DC628(Surf* m) { return m; }
+}
 
 // Takes the texel data of the first ground texture for CPU lighting; panics unless it is 512 wide and in format 6.
 void SetCpuLightTexture(void) {
@@ -723,5 +723,3 @@ void DrawWaterGeometry(TVtx* verts, int n, const u16* idx, int count) {
 }
 
 void* GroundAllocDrawData(u32 size) { return AllocDynData(size); }
-
-}  // extern "C"

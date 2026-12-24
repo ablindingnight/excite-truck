@@ -8,7 +8,6 @@ struct GXTex;
 
 struct Surf;
 
-extern "C" {
 void SetGroundTextureSlot(int i, GXTex* t);
 void BeginGroundDraw(void);
 void EndGroundDraw(void);
@@ -31,7 +30,6 @@ void* GroundAllocDrawData(u32 size);
 void BeginWaterMaterial(s32 target, s32 ind, f32 scale, f32 uvScale, s32 tex, u32 color);
 void DrawXLObjectFans(void* verts, int nverts, const u16* idx, int n);
 void DrawVertexStrip(void* verts, int nverts, const u16* idx, int n);
-}
 
 #endif
 

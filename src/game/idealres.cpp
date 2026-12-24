@@ -24,8 +24,6 @@
 
 enum { FALSE_, TRUE_ };
 
-extern "C" {
-
 // Byte-swap one point's fields (the four position and direction words first).
 void SwapIdealPointData(IdealPoint* point, IdealLineRes* res) {
     SwapWords(point, 4);
@@ -385,7 +383,3 @@ void MapRacingLineToCenterLine(IdealLineRes* a, IdealLineRes* b) {
     }
     UpdateIdealLineFollower(a, b);
 }
-
-}  // extern "C"
-
-

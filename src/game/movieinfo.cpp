@@ -7,14 +7,10 @@
 #include "game/movieinfo.h"
 #include "game/moduletag.h"
 
-extern "C" {
   // open movie
                       // close movie
 
 struct BinkMovie;
-
-
-}
 
 
 
@@ -24,8 +20,6 @@ struct MovieStackEntry : MovieInfo {
 
 const char* gSingleMovieName = "uisingle";
 MovieStackEntry* gMovieStack;
-
-extern "C" {
 
 // Copies src without its extension, at most n characters including the end mark.
 void CopyMovieBaseName(char* dst, const char* src, int n) {
@@ -126,5 +120,3 @@ void FreeMovieInfo(MovieInfo* movie) {
 void RenderMovieInfo(MovieInfo* movie, f32 x, f32 y, f32 w, f32 h) { RenderBinkMovie(movie->handle, x, y, w, h); }
 
 int IsMoviePlaybackFinished(MovieInfo* movie) { return IsBinkPlaybackFinished(movie->handle); }
-
-}  // extern "C"

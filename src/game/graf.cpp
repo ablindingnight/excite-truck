@@ -88,8 +88,8 @@ TrackMod* CreateLinearDroneTMH(void);
 TrackMod* CreateHermitePathTMH(void);
 TrackMod* CreateHermiteDroneTMH(void);
 TrackMod* CreateFabricTMH(void);
-TrackMod* CreateSanityTMH(void);
 }
+TrackMod* CreateSanityTMH(void);
 
 // By TObj::type. Only the first 24 are ever made (gModelHandlers); "Sanity" is in the table but out of reach.
 // "Animation" and "Unknown" share a factory whose handler draws nothing; a type out of range becomes "Unknown" (8).
@@ -144,8 +144,6 @@ void FixupGrafPointer(T*& p, u32 base) {
         p = (T*)((u8*)p + base);
     }
 }
-
-extern "C" {
 
 void fixup_display_list(GNode* root, u32 base);
 void init_display_list(GNode* root);
@@ -539,8 +537,6 @@ void LoadTrackTrees(void) {
         LoadGroundTrees();
     }
 }
-
-}  // extern "C"
 
 // Frees the model's primitives and the model, if it has one; for a kind 1 object also lets its model handler release
 // it.

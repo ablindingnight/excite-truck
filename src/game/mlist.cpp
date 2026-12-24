@@ -163,8 +163,6 @@ static inline u8 Cull(const MLSphere* sphere) {
     return CullPoint(s.c, s.r);
 }
 
-extern "C" {
-
 void DebugDrawMListBox(const Mtx33* r, RVec4 a, RVec4 b, RVec4 c) {}
 
 u8 CheckBoxFrustumCull(const MLBox* box, ValVec4 eye, f32 a, f32 b) {
@@ -511,5 +509,3 @@ void SwapAndRelocateMList(MList* list, u32 base) {
     }
     list->flags |= 1;
 }
-
-}  // extern "C"

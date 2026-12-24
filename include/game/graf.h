@@ -3,7 +3,6 @@
 // Loads track scenery and draws changing outdoor backgrounds.
 #include "game/common.h"
 
-extern "C" {
 int LoadGrafResource(const char* name);
 void UnloadGrafResource(void);
 void PrepareTrackRenderResources(void);
@@ -16,6 +15,5 @@ void SetGrafCullDistanceBias(f32 distance_bias);
 void DrawSkyAndLightning(void);
 f32 GetSkyParallaxScale(void);
 void LoadTrackTrees(void);
-}
 
 #endif

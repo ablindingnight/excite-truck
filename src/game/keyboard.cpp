@@ -46,8 +46,6 @@ int gKeyboardMovedColumn = -1;  // the column it was moved to
 
 
 
-extern "C" {
-
 // Number of keys in a row (a NULL label ends the row).
 int CountKeyboardEntries(int row) {
     KeyDef* k = gKeyboardKeys[row];
@@ -155,8 +153,6 @@ void AppendUnderscoreIfNeeded(char* text, int max) {
         StrNCat(text, "_", max);
     }
 }
-
-}  // extern "C"
 
 // Edit buf in place; names are limited to 10 characters (max is capped at 11).
 NameChooser::NameChooser(char* buf, int max) {

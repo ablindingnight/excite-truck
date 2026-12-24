@@ -59,7 +59,7 @@ static const int gStatsTableWidths[2] = {20, 20};
 
 // Shows the records screen (mstats.lyt) until it is left; in career mode the career events are loaded while it is up
 // and the arcade events are loaded again afterwards.
-extern "C" void ShowStatsMenu(void) {
+void ShowStatsMenu(void) {
     if (IsCareerModeActive()) {
         UnloadEves();
         LoadCareerEves();

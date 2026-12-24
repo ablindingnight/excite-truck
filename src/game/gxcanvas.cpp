@@ -61,8 +61,6 @@ gxCanvas* gCurrentCanvas;
 
 CanvasDefault gCanvasDefaultFormat = {3};
 
-extern "C" {
-
 void InitializeCanvasBuffer(gxCanvas* c, int w, int h, s8 fmt);
 void DrawDebugTextCharacter(int x, int y, int ch, u32 color);
 
@@ -950,5 +948,3 @@ int GetDebugTextWidth(const char* str) { return strlen(str) * 8; }
 int GetDebugTextHeight(void) { return 8; }
 
 void DrawDebugTextCharacter(int x, int y, int ch, u32 color) {}
-
-}  // extern "C"
