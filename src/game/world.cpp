@@ -159,7 +159,6 @@ StatePacket* PhysicsGetStatePacked(void);
 void UpdateManualFabric(void);
 void RequestTerChunkPrefetch(const ValVec3* pos);
 void UpdateTerrainChunkStreaming(void);
-void UpdateRaceAi(void);
 void OnWorldUpdate(void);
 void ApplyWeatherFog(void);
 void OnTrackMapFrame(void);

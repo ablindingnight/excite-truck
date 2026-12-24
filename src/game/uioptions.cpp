@@ -31,6 +31,7 @@
 #include <stdarg.h>
 #include "game/menuwidget.h"
 #include "game/menuwidget_inl.h"
+#include "game/carlayout.h"
 
 #include "game/menustate.h"
 
@@ -44,7 +45,6 @@ void ShowSoundOptions(void);
 void LoadDisplayLayout(void);
 void LoadAudioLayout(void);
 void ShowAdjustMenu(void);
-void ShowOptionsCredits(void);
 void ShowUnlockMenu(void);
 void ShowUnitsMenu(void);
 void ShowSoundtrackMenu(void);

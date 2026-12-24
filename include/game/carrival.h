@@ -8,4 +8,6 @@ int AreRivalsEnabled(void);
 void AssignRivalCars(void);
 }
 
+extern u8 gInterludeOption;
+
 #endif

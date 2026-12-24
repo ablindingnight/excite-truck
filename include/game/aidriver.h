@@ -25,6 +25,7 @@ IDriver* GetArenaDriverByType(u32 type);
 IDriver* CreateParkDriver(void);
 s32 GetRacingCarCount(void);
 CollVolume* CreateAICar(void);
+void UpdateRaceAi(void);
 }
 
 #endif

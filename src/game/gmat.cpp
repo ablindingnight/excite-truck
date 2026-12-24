@@ -13,6 +13,7 @@
 #include <string.h>
 #include "game/common.h"
 #include "game/vidsetup.h"
+#include "game/gx.h"
 
 #include "game/tedash.h"
 #include "game/groundvis.h"
@@ -31,7 +32,6 @@
 
 extern "C" {
                       
-void* AllocFrameData(u32 size);  // frame allocation
 // BeginGroundMaterial accepts IsCrystalMode's word result; gndtex stores it in a byte.
 s32 GetWeightTexture(int i);
 }

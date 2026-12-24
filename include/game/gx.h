@@ -84,6 +84,7 @@ VisTest* AllocateVisibilityTest(void*, f32 rate);
 void DrawVisibilityTest(void*);
 void SetGxVideoModeIndex(u32);
 void ShutdownGxVideo(void);
+void* AllocFrameData(u32 size);
 }
 
 extern u8 gGxAlphaRef;

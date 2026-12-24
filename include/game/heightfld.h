@@ -19,6 +19,8 @@ void ApplyHeightDeforms(void);
 f32 GetUndeformedGroundHeight(f32 x, f32 z);
 f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z);
 void QueueTrackHeightfield(void);
+int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 min_height, int capacity);
+void OnHeightfieldFallback(int );
 }
 
 #endif

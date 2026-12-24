@@ -6,6 +6,7 @@
 // Main type: Window, built from a .lyt layout. Talks to: widgets, uiapi, uianime, uictx, image, res.
 #include <stdlib.h>
 #include "game/uianime.h"
+#include "game/gxcanvas.h"
 
 class UIWidget;
 #include <string.h>
@@ -33,8 +34,6 @@ class Window;
 extern "C" {
 u32 GetWidgetGroupMask(int group);
 void AllowKeySound(void);
-void SetCanvasSize(gxCanvas* canvas, int w, int h);
-void FreeCanvasPixels(gxCanvas* canvas);
 int FindWidgetAtPosition(Window* win, s32 x, s32 y);
 void PlayWindowKeySound(Window* win, int key);
 int FindWindowWidgetIndex(Window* win, UIWidget* widget);

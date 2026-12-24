@@ -48,6 +48,7 @@
 #include "game/carlayout.h"
 #include "game/roadsound.h"
 #include "game/flagguard.h"
+#include "game/carrival.h"
 
 void FlagsInit(void);
 void FlagsShutdown(void);
@@ -78,8 +79,6 @@ void NetworkShutdown(void);
 
 void GameDoEve(int track, int eve);
 }
-
-extern u8 gInterludeOption;
 
 int gInitialVideoMode = 2;
 const char* gLanguageResPlaceholder = "winky";

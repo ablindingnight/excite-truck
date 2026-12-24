@@ -54,6 +54,7 @@ struct CarLayout {
 extern "C" {
 int PlayMovieFile(const char*);
 CarLayout* GetCarLayout(const char* car);
+void ShowOptionsCredits(void);
 }
 
 #endif

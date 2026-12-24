@@ -49,6 +49,10 @@ extern const u32 gColorBlack;  // debug text shadow color (fonttext)
 extern const u32 gColorWhite;  // debug text color (fonttext)
 extern const u32 gColorGray;
 extern const u32 gColorDarkGray;
+void ResetCanvasClip(gxCanvas*);
+void SetCanvasClip(gxCanvas*, int, int, int, int);
+void SetCanvasSize(gxCanvas* canvas, int w, int h);
+void FreeCanvasPixels(gxCanvas* canvas);
 }
 
 extern CanvasDefault gCanvasDefaultFormat;

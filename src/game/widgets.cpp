@@ -352,9 +352,7 @@ extern "C" {
 
 extern "C" {
 
-void SetCanvasClip(gxCanvas*, int, int, int, int);
 void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int width, int);
-void ResetCanvasClip(gxCanvas*);
 extern const u32 gColorYellow;
 }
 

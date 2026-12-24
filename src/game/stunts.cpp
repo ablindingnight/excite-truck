@@ -885,12 +885,6 @@ inline void CloseCallTracker::Bump(const CarBody* race_car, int kind, void* othe
     }
 }
 
-extern "C" {
-int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 min_height, int capacity);
-}  // extern "C"
-extern "C" {
-}
-
 // One-shot stunts reported with a value (crashes).
 struct ThrowTarget {
     ThrowTarget(void) {

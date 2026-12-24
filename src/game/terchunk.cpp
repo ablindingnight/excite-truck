@@ -23,11 +23,11 @@
 #include <revolution/MTX/vec.h>
 #include <math.h>
 #include "game/vec3_inl.h"
+#include "game/heightfld.h"
 
 struct BoneCmd;
 extern "C" {
 BoneCmd* mrCreateTextureScrollCommand(f32 a, f32 b, f32 c);
-void OnHeightfieldFallback(int );
 }
 
 struct ModelPool;
