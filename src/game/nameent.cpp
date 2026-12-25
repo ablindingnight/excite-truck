@@ -39,7 +39,7 @@ int CheckIfDone(int* result) {
 void ShowNameEntryWarning(void) {
     UIHideGroup(12);
     ShowWirelessWarning();
-    UIHideGroup(31);
+    UIHideGroup(kUIGroupBehindPopup);
     UIShowGroup(12);
 }
 
@@ -58,11 +58,11 @@ int RunNameEntryMenu(char* name, int maxLen) {
         MenuItem("namechooser", 5, gNameChooserPtr, 0, 0),
         MenuItem("circle_list", 10, &list, 0, 0),
         MenuItem(UiAnimeTick),
-        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEscape, kUIDialogBack),
         sMenuEnd,
     };
     MenuDesc desc = {"namenter.lyt", items, CheckIfDone, 0, 0};
-    int ok = UIDoMappedDialog(&desc, -999, -999, 1) != -1;
+    int ok = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1) != kUIDialogBack;
     delete gNameChooserPtr;
     gNameChooserPtr = NULL;
     return ok;

@@ -76,7 +76,7 @@ void ShowKioskLoadScreen(int track, int eve, int difficulty) {
         sMenuEnd,
     };
     MenuDesc desc = {"loadksk_gc.lyt", items, NULL, 0, 0};
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
 void FinishLoadingScreen(void) {

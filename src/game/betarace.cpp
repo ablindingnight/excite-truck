@@ -3276,8 +3276,7 @@ inline void BetaMaster::Impulse(Body* unused_body, const RVec3* unused_point) {}
 inline void BetaMaster::Step(void) {}
 
 
-// Where a car's sound plays: shared mix (0) or routed to that player's own output (2); sound.cpp tests it as a flag.
-enum SoundRoute { SOUND_ROUTE_MIX = 0, SOUND_ROUTE_PLAYER = 2 };
+// SoundRoute: game/sound.h.
 
 
 // HighScore: game/highscore.h.

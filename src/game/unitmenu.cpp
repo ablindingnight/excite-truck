@@ -60,11 +60,11 @@ void ShowUnitsMenu(void) {
     MenuItem items[] = {
         MenuItem("units", 16, NULL, (MenuArg)&multi, 0),
         MenuItem(UiAnimeTick),
-        MenuItem(kKeyEscape, -2),
+        MenuItem(kKeyEscape, kUIDialogOk),  // the result is not read: Escape just closes
         sMenuEnd,
     };
     MenuDesc desc = {"units.lyt", items, NULL, 0, 0};
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     kph = units == 1;
     SetOptionBooleanValue(5, "units", kph);
 }

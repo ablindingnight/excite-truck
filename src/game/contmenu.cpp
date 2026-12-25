@@ -269,11 +269,11 @@ void MenuDoControlUnified(void) {
         MenuItem(kKeyUp, 0, PreviousControlPage),
         MenuItem(kKeyDown, 0, SelectNextControllerRow),
         MenuItem(kKeyEnter, -2, IsLastControllerRow),
-        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEscape, kUIDialogBack),
         sMenuEnd,
     };
     MenuDesc desc = {"contunified.lyt", items, NULL, 0, 0};
-    switch (UIDoMappedDialog(&desc, -999, -999, 1)) {
+    switch (UIDoMappedDialog(&desc, kUICentred, kUICentred, 1)) {
     case -2:
         for (int i = 0; i < 2; i++) {
             rumble[i].Save();

@@ -227,7 +227,7 @@ void ShowControlsMenu(int controller) {
         MenuItem(kKeyDown, 0, SelectNextControl),
         MenuItem(kKeyUp, 0, SelectPrevControl),
         MenuItem(kKeyEnter, 0, ShowControlPopup),
-        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEscape, kUIDialogBack),
         MenuItem(0x6F, 0, HandleResetControls),
         CaptionItem("#controller_name", GetControllerSocketName(controller), 0),
         CaptionItem("#profile_name", IdentGetSlotName(IdentGetCurrentSlot()), 0),
@@ -236,7 +236,7 @@ void ShowControlsMenu(int controller) {
     MenuDesc desc = {"controltab.lyt", items, 0, 0, 0};
     gSelectedControl = 0;
     HighlightControlsRow(gControlsTable, 0);
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     FreePhysDrivers();
     RestoreControllerAssignments();
 }
@@ -397,12 +397,12 @@ int ShowControlPopup(int) {
     MenuItem items[] = {
         MenuItem("#title", 3, gControlsTable->Get(gSelectedControl, 0, 0), 0, 0),
         MenuItem("#input", 16, 0, (MenuArg)&choice, 0),
-        MenuItem(kKeyEscape, -1),
-        MenuItem(kKeyEnter, -2),
+        MenuItem(kKeyEscape, kUIDialogBack),
+        MenuItem(kKeyEnter, kUIDialogOk),
         sMenuEnd
     };
     MenuDesc desc = {"controlpop.lyt", items, 0, 0, 0};
-    if (UIDoMappedDialog(&desc, -999, -999, 1) != -1) {
+    if (UIDoMappedDialog(&desc, kUICentred, kUICentred, 1) != kUIDialogBack) {
         Binding selected;
         selected.pad = gControlsController;
         selected.latched = 0;

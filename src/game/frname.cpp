@@ -141,11 +141,11 @@ void RunStuntRecordsScreen(void) {
         CaptionItem("stunt_record_7", lines[6].value, 0),
         CaptionItem("stunt_location_7", lines[6].text, 0),
         MenuItem("car_icon_7", 5, &lines[6].widget, 0, 0),
-        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEscape, kUIDialogBack),
         sMenuEnd,
     };
     MenuDesc desc = {"tricks.lyt", items, NULL, 0, 0};
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     if (--gCarIconsRefCount == 0) {
         delete gCarIcons;
         gCarIcons = 0;

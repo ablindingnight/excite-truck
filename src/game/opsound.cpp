@@ -141,13 +141,13 @@ static const MenuDesc gImageTestMenu = {"imgtest.lyt", 0, 0, 0, 0};
 
 void InitializeSoundMenu(void) {
     MenuItem items[] = {
-        MenuItem(kKeyEscape, -1),
-        MenuItem(kKeyEnter, -2),
+        MenuItem(kKeyEscape, kUIDialogBack),
+        MenuItem(kKeyEnter, kUIDialogOk),
         sMenuEnd,
     };
     MenuDesc desc = gImageTestMenu;
     desc.items = items;
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
 // Loads the audio settings and shows the sound menu: sliders for video, effects, announcer, music and tire volume,
@@ -194,7 +194,7 @@ void ShowSoundMenu(const char* layout) {
         sMenuEnd,
     };
     MenuDesc desc = {layout, items, 0, 0, 0};
-    if (UIDoMappedDialog(&desc, -999, -999, 1) == -2) {
+    if (UIDoMappedDialog(&desc, kUICentred, kUICentred, 1) == kUIDialogOk) {
         InitializeSoundMenu();
     }
     gOptionsMusicEnabled = gOptionsMusicVolume > 0.01f;

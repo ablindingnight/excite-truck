@@ -120,7 +120,7 @@ void ShowAdjustMenu(void) {
         sMenuEnd,
     };
     MenuDesc desc = {"s_adjust.lyt", items, NULL, 0, 0};
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
 // Runs the display and audio menu on the given layout, with the cyclers starting at the current display type
@@ -145,7 +145,7 @@ void SetupDisplayAudioMenu(const char* layout) {
     MenuDesc desc = {layout, items, UpdateDisplayAudioMenu, 0, 0};
     for (;;) {
         gDisplayMenuSlide = 0;
-        if (UIDoMappedDialog(&desc, -999, -999, 1) != 3) {
+        if (UIDoMappedDialog(&desc, kUICentred, kUICentred, 1) != 3) {
             break;
         }
         ShowAdjustMenu();

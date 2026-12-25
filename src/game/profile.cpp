@@ -177,7 +177,7 @@ public:
         if (entering && gProfileMenuTransitionInEnabled) {
             UIPlayTransitionIn(desc.layout);
         }
-        int result = UIDoMappedDialog(&desc, -999, -999, 1);
+        int result = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
         if (result == -1) {
             entering = true;
             UIPlayTransitionOut(desc.layout);
@@ -321,7 +321,7 @@ int DisplayProfileMenu(void) {
         MenuItem("icon_4",2,&gProfileMenuIcons[3],0,0),
         MenuItem("load",0,0,4,0),
         MenuItem("save",0,0,5,0),
-        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEscape, kUIDialogBack),
         sMenuEnd
     };
     MenuDesc desc={"demoprofile.lyt",0,0,0,0};
@@ -403,13 +403,13 @@ int ShowProfileSelectionMenu(int* slot, int (*confirm)(int), int create) {
         MenuItem("slot_4", confirm, 3),
         MenuItem("load",0,0,4,0),
         MenuItem("save",0,0,5,0),
-        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEscape, kUIDialogBack),
         sMenuEnd
     };
     MenuDesc desc={"demoprofile.lyt",0,0,0,0};
     desc.items = items;
     InitializePlayerProfiles(create);
-    int result = UIDoMappedDialog(&desc, -999, -999, 1);
+    int result = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     if (result == -1) return 0;
     if (slot) *slot = result;
     return 1;

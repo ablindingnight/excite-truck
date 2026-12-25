@@ -394,12 +394,13 @@ void CarSound::Update() {
 
 
 
-// Applies the current mode (0 while IsReplayScreenActive is set, otherwise 2) to the three optional parts.
+// Applies the current route (SOUND_ROUTE_MIX while IsReplayScreenActive is set, otherwise SOUND_ROUTE_PLAYER) to the
+// three optional parts.
 void CarSound::Reset() {
     int owner = vehicle->index;
     int busy = IsReplayScreenActive();
-    int mode = 2;
-    if (busy) mode = 0;
+    int mode = SOUND_ROUTE_PLAYER;
+    if (busy) mode = SOUND_ROUTE_MIX;
     if (heatBeep != 0)
         RouteSoundToPlayer(heatBeep, owner, mode);
     if (overheat != 0)

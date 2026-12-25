@@ -90,14 +90,14 @@ void HandleTutorialMenu(void) {
         MenuItem("set2", 0, NULL, 1, 0),
         MenuItem("set3", 0, NULL, 2, 0),
         MenuItem("set4", 0, NULL, 3, 0),
-        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEscape, kUIDialogBack),
         MenuItem(UiAnimeTick),
         sMenuEnd,
     };
     MenuDesc desc = {"tutorial.lyt", items, SaveTutorialMenuIndex, 0, 0};
     int result;
     do {
-        result = UIDoMappedDialog(&desc, -999, -999, 1);
+        result = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
         int before = GetCurrentLessonSet();
         if (result != -1) {
             RunTutorialEvent(result);

@@ -72,12 +72,12 @@ void ShowStatsMenu(void) {
         MenuItem("record", 13, &state.stats, 0, 0),
         MenuItem("value", 13, &state.stats, 1, 0),
         CaptionItem("#profile_name", IdentGetSlotName(IdentGetCurrentSlot()), 0),
-        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEscape, kUIDialogBack),
         MenuItem(UiAnimeTick),
         sMenuEnd,
     };
     MenuDesc desc = {"mstats.lyt", items, NULL, 0, 0};
-    while (UIDoMappedDialog(&desc, -999, -999, 1) != -1) {
+    while (UIDoMappedDialog(&desc, kUICentred, kUICentred, 1) != kUIDialogBack) {
     }
     if (IsCareerModeActive()) {
         UnloadEves();

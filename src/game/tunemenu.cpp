@@ -36,10 +36,10 @@ void ShowCarTuneMenu(const char* chassis) {
         MenuItem("grip", 2, &steps, 0, 0),
         SliderRow("slip", &t->slip, lo, hi),
         MenuItem("slip", 2, &steps, 0, 0),
-        MenuItem(kKeyEscape, -1),
-        MenuItem(kKeyEnter, -2),
+        MenuItem(kKeyEscape, kUIDialogBack),
+        MenuItem(kKeyEnter, kUIDialogOk),
         sMenuEnd,
     };
     MenuDesc desc = {"$garage.lyt", items, NULL, 0, 0};
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }

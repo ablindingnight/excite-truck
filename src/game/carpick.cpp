@@ -193,11 +193,11 @@ void RunTimeRecordsScreen(void) {
         MenuItem("car_icon_5", 5, screen.icons[4], 0, 0),
         MenuItem(kKeyLeft, 0, SelectPreviousRecordsCup),
         MenuItem(kKeyRight, 0, SelectNextRecordsCup),
-        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEscape, kUIDialogBack),
         sMenuEnd,
     };
     MenuDesc desc = {"times.lyt", items, NULL, 0, 0};
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     if (mode != kEveCareer) {
         UnloadEves();
         LoadModeEves(mode);

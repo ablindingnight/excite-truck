@@ -243,12 +243,12 @@ void ShowEventUnlockedMessage(const char* title, const char* message) {
     MenuItem items[] = {
         CaptionItem("#title", title, 0),
         CaptionItem("#message", message, 0),
-        MenuItem(kKeyEnter, -2),
+        MenuItem(kKeyEnter, kUIDialogOk),
         sMenuEnd,
     };
     MenuDesc desc = {"ep_unlock.lyt", 0, 0, 0, 0};
     desc.items = items;
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
 void EvPathTick(int x, f32* out, f32 t) {
@@ -302,7 +302,7 @@ void ShowCareerDifficultyUnlocked(int level) {
         MenuItem(0, 5, &gEventUnlockFx, 0, 0),
         CaptionItem("title", GetLocalizedString("EventPath:CONGRATULATIONS"), 0),
         CaptionItem("message", GetLocalizedString(buf), 0),
-        MenuItem(kKeyEnter, -2),
+        MenuItem(kKeyEnter, kUIDialogOk),
         MenuItem(EvPathTick),
         sMenuEnd,
     };
@@ -312,7 +312,7 @@ void ShowCareerDifficultyUnlocked(int level) {
     desc.items = items;
     gEvPathScreenShown = 0;
     gCareerUnlockSoundPlayed = 0;
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
 struct ScoreTally {
@@ -413,13 +413,13 @@ void ShowCareerDifficultyUnlockMessage(int difficulty) {
         MenuItem(0, 5, &gEventUnlockFx, 0, 0),
         CaptionItem("title", GetLocalizedString("EventPath:CHALLENGE"), 0),
         CaptionItem("message", GetLocalizedString(buf), 0),
-        MenuItem(kKeyEnter, -2),
+        MenuItem(kKeyEnter, kUIDialogOk),
         sMenuEnd,
     };
     MenuDesc desc = {"unlock_crr_chal.lyt", 0, 0, 0, 0};
     desc.items = items;
     GetUIObjects()->PlaySound("passed_career");
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
 s32 gEvPathTrackMapEvent = -1;  // the browsed event's id (trackmap), -1 for none
@@ -463,7 +463,7 @@ void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
     }
     Window* shown = GetActiveWidgetWindow();
     if (shown) {
-        UIHideGroup(0x1F);
+        UIHideGroup(kUIGroupBehindPopup);
     }
     EvCupBar bar;
     if (next) {
@@ -487,15 +487,15 @@ void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
         MenuItem("cup_icon", 2, &bar.frame, 0, 0),
         CaptionItem("title", GetLocalizedString("EventPath:CONGRATULATIONS"), 0),
         CaptionItem("message", GetLocalizedString(msg), 0),
-        MenuItem(kKeyEnter, -2),
+        MenuItem(kKeyEnter, kUIDialogOk),
         sMenuEnd,
     };
     MenuDesc desc = {"ep_completecup.lyt", 0, 0, 0, 0};
     desc.items = items;
     gEventPathObjects->PlaySound("passed_cup");
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     if (shown) {
-        UIShowGroup(0x1F);
+        UIShowGroup(kUIGroupBehindPopup);
     }
 }
 
@@ -568,7 +568,7 @@ int ShowCupSelectionScreen(s32* sel, IPath* path) {
     } else {
         SelectEvent(*sel);
     }
-    int picked = UIDoMappedDialog(&desc, -999, -999, 1) == -2;
+    int picked = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1) == kUIDialogOk;
     if (picked) {
         *sel = gCupBars.Find(gSelectedCupBar);
     }
@@ -1008,7 +1008,7 @@ int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath*
     } else {
         SelectBar(cur);
     }
-    int picked = UIDoMappedDialog(&desc, -999, -999, 1) == -2;
+    int picked = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1) == kUIDialogOk;
     *event = gEventBars.Find(gSelectedEventBar);
     gSelectedEventBar = 0;
     gEventBars.count = 0;

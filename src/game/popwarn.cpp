@@ -160,7 +160,7 @@ public:
 int DisplayControllerTypeWarning(int) {
     int chan = GetLastKeyChannel();
     if (chan >= 0 && chan < 4) {
-        UIHideGroup(0x1F);
+        UIHideGroup(kUIGroupBehindPopup);
         while (HasNunchuk(chan)) {
             PadWait w(chan);
             MenuItem items[] = {
@@ -171,9 +171,9 @@ int DisplayControllerTypeWarning(int) {
             };
             MenuDesc desc = {"pop_warn.lyt", 0, 0, 0, 0};
             desc.items = items;
-            UIDoMappedDialog(&desc, -999, -999, 1);
+            UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
         }
-        UIShowGroup(0x1F);
+        UIShowGroup(kUIGroupBehindPopup);
     }
     return 1;
 }
@@ -222,7 +222,7 @@ int RunKioskMenu(void) {
     };
     MenuDesc desc = {"kiosk.lyt", 0, BlinkKioskGroup, 0, 0};
     desc.items = items;
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 
     return 1;
 }
@@ -275,15 +275,16 @@ public:
             }
         }
         if (now > start + dur) {
+            // The demo's ending type says what the dialog returns when the time is up.
             switch (kind) {
             case 1:
-                Finish(-234);
+                Finish(kUIDialogTimedOut);
                 break;
             case 4:
-                Finish(-1);
+                Finish(kUIDialogBack);
                 break;
             case 2:
-                Finish(-2);
+                Finish(kUIDialogOk);
                 break;
             default:
                 GamePanic("mdemo: unhandled ending type %d", kind);
@@ -375,7 +376,7 @@ void ShowBootLogoLayout(const char* lyt) {
     MenuDesc desc = {lyt, 0, 0, 0, 0};
     desc.items = items;
     SkipWindowCloseSound();
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
 
@@ -407,7 +408,7 @@ void ShowWiiStrap(void) {
     desc.foreLayout = 0;
     desc.backLayout = 0;
     SkipWindowCloseSound();
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
 
@@ -491,10 +492,10 @@ int HandleE3TrackSelection(void) {
     };
     MenuDesc desc = {"e3_track.lyt", 0, 0, 0, 0};
     desc.items = items;
-    int ret = UIDoMappedDialog(&desc, -999, -999, 1);
-    if (ret == -2) {
+    int ret = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
+    if (ret == kUIDialogOk) {
         r = w.sel;
-    } else if (ret == -234) {
+    } else if (ret == kUIDialogTimedOut) {
         DisplayThankYouScreen();
         r = -1;
     } else {
@@ -539,7 +540,7 @@ void HandleKioskAttractLoop(void) {
             ShowMonsterLogo();
             ShowDolbyLogo();
         }
-        if (ShowKioskMenuScreen() == -234) {
+        if (ShowKioskMenuScreen() == kUIDialogTimedOut) {
             if (!PlayMovieFile("attract.avi")) {
                 skip = 1;
             }
@@ -719,7 +720,7 @@ int ShowTechDemo(void) {
     desc.poll = 0;
     desc.foreLayout = 0;
     desc.backLayout = 0;
-    return UIDoMappedDialog(&desc, -999, -999, 1);
+    return UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
 void ShowHome(void) { ShowBootLogoLayout("home.lyt"); }
@@ -741,7 +742,7 @@ int ShowMultiMenu(void) {
     desc.poll = 0;
     desc.foreLayout = 0;
     desc.backLayout = 0;
-    return UIDoMappedDialog(&desc, -999, -999, 1);
+    return UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
 // The main menu for each unlock tier (gMainMenuMode 0..3, set by ShowMainMenu): the menu index to start on, the
@@ -835,12 +836,12 @@ int ShowCareerDifficultyMenu(void) {
         MenuItem("career_0", 0, 0, 3, 0),
         MenuItem("career_1", 0, 0, 4, 0),
         MenuItem("career_2", 0, 0, 5, 0),
-        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEscape, kUIDialogBack),
         sMenuEnd,
     };
     MenuDesc desc = {"excite_diff.lyt", 0, 0, 0, 0};
     desc.items = items;
-    return UIDoMappedDialog(&desc, -999, -999, 1);
+    return UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
 // When the challenge difficulty menu opens: selects gChallengeDifficultyIndex, first reset (1 in mode 5, else 0)
@@ -882,12 +883,12 @@ int ShowChallengeDifficultyMenu(void) {
         MenuItem(SaveChallengeDifficulty),
         MenuItem("challenge_0", 0, 0, 6, 0),
         MenuItem("challenge_1", 0, 0, 7, 0),
-        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEscape, kUIDialogBack),
         sMenuEnd,
     };
     MenuDesc desc = {"chaldiff.lyt", 0, 0, 0, 0};
     desc.items = items;
-    return UIDoMappedDialog(&desc, -999, -999, 1);
+    return UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
 /* Class name unproven */
@@ -960,7 +961,7 @@ int ShowMainMenu(void) {
         MenuItem(0, 5, &list, 0, 0),
         MenuItem(SetUpMainMenu),
         MenuItem(SaveMainMenuIndex),
-        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEscape, kUIDialogBack),
         MenuItem("new_game", 0, 0, 1, 0),
         MenuItem("load", 0, 0, 2, 0),
         MenuItem("career_0", 0, 0, 3, 0),
@@ -984,7 +985,7 @@ int ShowMainMenu(void) {
             MenuDesc desc = {0, 0, UpdateMultiplayerOption, 0, 0};
             desc.layout = mode->lyt;
             desc.items = items;
-            r = UIDoMappedDialog(&desc, -999, -999, 1);
+            r = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
         }
         if (r == 3) {
             int d = ShowCareerDifficultyMenu();
@@ -1063,7 +1064,7 @@ void DisplayThankYouScreen(void) {
     MenuDesc desc = {"thankyou.lyt", 0, 0, 0, 0};
     desc.items = items;
     SetTextTransform(CalculateAttractModeCursorDrift);
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     SetTextTransform(0);
     gThankYouLogo = 0;
 }
@@ -1090,5 +1091,5 @@ int ShowKioskMenuScreen(void) {
     };
     MenuDesc desc = {"kiosk.lyt", 0, CheckKioskKeys, 0, 0};
     desc.items = items;
-    return UIDoMappedDialog(&desc, -999, -999, 1);
+    return UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }

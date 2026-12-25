@@ -1144,10 +1144,10 @@ void OpenMappedWindow(Window** out, const UIMapping* map, int x, int y, int flag
         }
         ReleaseImage(image);
     }
-    if (x == -999) {
+    if (x == kUICentred) {
         x = (gScreenWidth - w) / 2;
     }
-    if (y == -999) {
+    if (y == kUICentred) {
         y = (gScreenHeight - h) / 2;
     }
     Window* win;
@@ -1278,11 +1278,11 @@ void UIPlayVideo(const char* movie) {
         DebugPrint("UI: playing video '%s' in a layout", movie);
         MenuItem items[] = {
             MenuItem("#movie_file", 3, movie, 0, 0),
-            MenuItem(kKeyEnter, -2),
+            MenuItem(kKeyEnter, kUIDialogOk),
             sMenuEnd,
         };
         MenuDesc desc = {"playvid.lyt", items, NULL, 0, 0};
-        UIDoMappedDialog(&desc, -999, -999, 1);
+        UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
         DebugPrint("UI: finished playing video '%s'", movie);
     }
 }
@@ -1431,13 +1431,13 @@ void ShowOkDialogWithPoll(const char* title, const char* message, int (*poll)(in
     const char* caption = "Button - OK";
     Window* active = GetActiveWidgetWindow();
     if (active) {
-        UIHideGroup(0x1F);
+        UIHideGroup(kUIGroupBehindPopup);
     }
     MenuItem items[] = {
         MenuItem("ok", 2, &result, 0, 0),
-        MenuItem("ok", 0, NULL, -2, 0),
-        MenuItem(kKeyEscape, -1),
-        MenuItem(kKeyEnter, -2),
+        MenuItem("ok", 0, NULL, kUIDialogOk, 0),
+        MenuItem(kKeyEscape, kUIDialogBack),
+        MenuItem(kKeyEnter, kUIDialogOk),
         CaptionItem("buttonok", caption, 4),
         CaptionItem("title", title, 0x20),
         MenuItem("message", message, 4),
@@ -1448,9 +1448,9 @@ void ShowOkDialogWithPoll(const char* title, const char* message, int (*poll)(in
         poll = default_ok_dialog_poll;
     }
     desc.poll = poll;
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     if (active) {
-        UIShowGroup(0x1F);
+        UIShowGroup(kUIGroupBehindPopup);
     }
 }
 
@@ -1472,22 +1472,22 @@ public:
 int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), int defaultYes) {
     Window* active = GetActiveWidgetWindow();
     if (active) {
-        UIHideGroup(0x1F);
+        UIHideGroup(kUIGroupBehindPopup);
     }
     UIYesNoHandler handler(defaultYes);
     MenuItem items[] = {
         MenuItem("__first", 5, &handler, 0, 0),
         CaptionItem("title", title, 4),
         MenuItem("message", message, 4),
-        MenuItem("yes", 0, NULL, -2, 0),
-        MenuItem("no", 0, NULL, -3, 0),
-        MenuItem(kKeyEscape, -3),
+        MenuItem("yes", 0, NULL, kUIDialogYes, 0),
+        MenuItem("no", 0, NULL, kUIDialogNo, 0),
+        MenuItem(kKeyEscape, kUIDialogNo),
         sMenuEnd,
     };
     MenuDesc desc = {"yesno.lyt", items, poll, 0, 0};
-    int yes = UIDoMappedDialog(&desc, -999, -999, 1) == -2;
+    int yes = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1) == kUIDialogYes;
     if (active) {
-        UIShowGroup(0x1F);
+        UIShowGroup(kUIGroupBehindPopup);
     }
     return yes;
 }

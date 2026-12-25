@@ -476,8 +476,8 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
         MenuItem("#track", 0x10, 0, (MenuArg)&loc, 0),
         MenuItem("#event_count", 0x10, 0, (MenuArg)&events, 0),
         MenuItem("#ai_strength", 0x10, 0, (MenuArg)&level, 0),
-        MenuItem(kKeyEscape, -1),
-        MenuItem(kKeyEnter, -2),
+        MenuItem(kKeyEscape, kUIDialogBack),
+        MenuItem(kKeyEnter, kUIDialogOk),
         CaptionItem("#title", statsText, sizeof(statsText)),
         CaptionItem("#course_name", tex.name, 0),
         MenuItem("#trackmap", 0x12, &tex, 0, 0),
@@ -492,7 +492,7 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     };
     const char* lyt = testing ? "multi_evt.lyt" : "track1.lyt";
     MenuDesc desc = {lyt, items, (int (*)(int*))UpdateMultiplayerEventMenu, 0, 0};
-    int r = UIDoMappedDialog(&desc, -999, -999, 3);
+    int r = UIDoMappedDialog(&desc, kUICentred, kUICentred, 3);
     *track = events.ents[events.cur].track;
     *eve = events.ents[events.cur].eve;
     *diff = gMultiDifficultyNames[level.cur].id;
@@ -599,11 +599,11 @@ int SelectLocationMenu(const char** sel, PathEventList* list) {
         CaptionItem("#cup_5", screen.Cup(4), 0),
         CaptionItem("#course_5", screen.Course(4), 0),
         MenuItem("#lock_5", 2, screen.Lock(4), 0, 0),
-        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEscape, kUIDialogBack),
         sMenuEnd,
     };
     MenuDesc desc = {"multi_country.lyt", items, (int (*)(int*))ExitIfControllerMissing, 0, 0};
-    int r = UIDoMappedDialog(&desc, -999, -999, 1);
+    int r = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     if (r != -1) {
         *sel = screen.Name(r - 1);
         return 1;
@@ -634,11 +634,11 @@ int DisplayCourseSelectionMenu(s32* key, const char* sel, PathEventList* list) {
         MenuItem("#trackmap", 0x12, screen.Tex(), 0, 0),
         MenuItem("#trackmap", 2, screen.IdPtr(), 0, 0),
         CaptionItem("#course_name", screen.Name(), 0),
-        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEscape, kUIDialogBack),
         sMenuEnd,
     };
     MenuDesc desc = {"multi_course.lyt", items, (int (*)(int*))ExitIfControllerMissing, 0, 0};
-    int r = UIDoMappedDialog(&desc, -999, -999, 1);
+    int r = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     if (r != -1) {
         *key = r;
         return 1;

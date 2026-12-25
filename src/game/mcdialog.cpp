@@ -71,7 +71,7 @@ void InitializeSaveMenu(CardTask* task) {
         sMenuEnd,
     };
     MenuDesc desc = {"msaving.lyt", items, UpdateSavingDialog, 0, 0};
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     delete list;
 }
 
@@ -216,7 +216,7 @@ void ShowMemCardStatus(int status) {
         break;
     }
     if (show) {
-        UIDoMappedDialog(&desc, -999, -999, 1);
+        UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     }
 }
 
@@ -244,7 +244,7 @@ void ShowSettingsCorruptDialog(void) {
     const char* tA = "A - Continue";
     const char* b8 = "";
     MenuItem items[] = {
-        MenuItem(kKeyEnter, -2),
+        MenuItem(kKeyEnter, kUIDialogOk),
         CaptionItem("title", tTitle, 4),
         CaptionItem("line1", tLine1, 4),
         CaptionItem("line2", tLine2, 4),
@@ -259,7 +259,7 @@ void ShowSettingsCorruptDialog(void) {
     MenuDesc desc = {NULL, NULL, PollMemCardReinserted, 0, 0};
     desc.layout = GetMemoryLayoutFile();
     desc.items = items;
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
 // Shows the "Out of Room" box (its text names an Xbox); returns 1 for kKeyEnter or a card put back, 0 for kKeyEscape.
@@ -274,8 +274,8 @@ int ShowOutOfRoomDialog(void) {
     const char* freeMore = "B - Free More Blocks";
     const char* blank = "";
     MenuItem items[] = {
-        MenuItem(kKeyEnter, -2),
-        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEnter, kUIDialogOk),
+        MenuItem(kKeyEscape, kUIDialogBack),
         CaptionItem("title", outOfRoom, 4),
         CaptionItem("line1", notEnough, 4),
         CaptionItem("line2", freeBlocks, 4),
@@ -290,7 +290,7 @@ int ShowOutOfRoomDialog(void) {
     MenuDesc desc = {NULL, NULL, PollMemCardReinserted, 0, 0};
     desc.layout = GetMemoryLayoutFile();
     desc.items = items;
-    return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
+    return UIDoMappedDialog(&desc, kUICentred, kUICentred, 1) == kUIDialogOk;
 }
 
 // Asks whether to format the memory card; returns 1 for kKeyEnter, or 0 for kKeyEscape once ConfirmDontEverSave gets a
@@ -305,7 +305,7 @@ int ShowFormatMemCardDialog(void) {
     const char* tR = "FORMAT";
     const char* tL = "DON'T SAVE";
     MenuItem items[] = {
-        MenuItem(kKeyEnter, -2),
+        MenuItem(kKeyEnter, kUIDialogOk),
         MenuItem(kKeyEscape, -1, ConfirmDontEverSave),
         CaptionItem("title", tTitle, 4),
         CaptionItem("line1", tLine1, 4),
@@ -320,7 +320,7 @@ int ShowFormatMemCardDialog(void) {
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
     desc.layout = GetMemoryLayoutFile();
     desc.items = items;
-    return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
+    return UIDoMappedDialog(&desc, kUICentred, kUICentred, 1) == kUIDialogOk;
 }
 
 // Shows "Memory Card Not Found" (RETRY / DON'T SAVE); returns 1 when kKeyEnter or PollMemCardInserted closes it with
@@ -335,7 +335,7 @@ int ShowMemoryCardNotFoundDialog(void) {
     const char* retry = "RETRY";
     const char* dontSave = "DON'T SAVE";
     MenuItem items[] = {
-        MenuItem(kKeyEnter, -2),
+        MenuItem(kKeyEnter, kUIDialogOk),
         MenuItem(kKeyEscape, -1, ConfirmDontEverSave),
         CaptionItem("title", notFound, 4),
         CaptionItem("line1", insertCard, 4),
@@ -350,7 +350,7 @@ int ShowMemoryCardNotFoundDialog(void) {
     MenuDesc desc = {NULL, NULL, PollMemCardInserted, 0, 0};
     desc.layout = GetMemoryLayoutFile();
     desc.items = items;
-    return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
+    return UIDoMappedDialog(&desc, kUICentred, kUICentred, 1) == kUIDialogOk;
 }
 
 // Asks whether to save to the memory card ("Save Here?"); returns 1 for kKeyEnter, or 0 for kKeyEscape once
@@ -365,7 +365,7 @@ int ShowSaveToCardPrompt(void) {
     const char* yes = "YES";
     const char* dontSave = "DON'T SAVE";
     MenuItem items[] = {
-        MenuItem(kKeyEnter, -2),
+        MenuItem(kKeyEnter, kUIDialogOk),
         MenuItem(kKeyEscape, -1, ConfirmDontEverSave),
         CaptionItem("title", save, 4),
         CaptionItem("line1", askSave, 4),
@@ -380,7 +380,7 @@ int ShowSaveToCardPrompt(void) {
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
     desc.layout = GetMemoryLayoutFile();
     desc.items = items;
-    return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
+    return UIDoMappedDialog(&desc, kUICentred, kUICentred, 1) == kUIDialogOk;
 }
 
 // Asks whether to overwrite the saved game ("Overwrite Old Game?"); returns 1 for kKeyEnter, or 0 for kKeyEscape once
@@ -395,7 +395,7 @@ int ShowOverwriteSaveDialog(void) {
     const char* saveText = "SAVE";
     const char* dontSave = "DON'T SAVE";
     MenuItem items[] = {
-        MenuItem(kKeyEnter, -2),
+        MenuItem(kKeyEnter, kUIDialogOk),
         MenuItem(kKeyEscape, -1, ConfirmDontEverSave),
         CaptionItem("title", overwrite, 4),
         CaptionItem("line1", savedGame, 4),
@@ -410,7 +410,7 @@ int ShowOverwriteSaveDialog(void) {
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
     desc.layout = GetMemoryLayoutFile();
     desc.items = items;
-    return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
+    return UIDoMappedDialog(&desc, kUICentred, kUICentred, 1) == kUIDialogOk;
 }
 
 void saving_dialog_exit(struct Window*) {}

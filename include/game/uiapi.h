@@ -119,6 +119,9 @@ void UpdateUIFrameTime(void);
 void UIPlayTransitionIn(const char* filename);
 void UIPlayTransitionOut(const char* filename);
 s32 UIGroupIsVisible(s32 group);
+// The UI group hidden while an OK or yes/no box shows (not the box's own group). Layouts also use group 0x1F
+// for their own things (setmenu's rivals option, evpath's cup bar, garage's unlock reveal); there it stays 0x1F.
+enum UIGroupId { kUIGroupBehindPopup = 0x1F };
 void UIHideGroup(s32 group);
 void UIShowGroup(s32 group);
 void UIDisableGroup(s32 group);

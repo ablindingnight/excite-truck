@@ -2285,12 +2285,12 @@ void CDetect::ReleasePrimary(int, int) {
     KeyDetect* file = &gKeyDetect;
     file->binding = value;
     MenuItem items[] = {CaptionItem("title", "Set Control", 128), MenuItem("message", 3, action, 128, 0),
-                        MenuItem("no", 0, 0, -1, 0), MenuItem(kKeyEscape, -1), sMenuEnd};
+                        MenuItem("no", 0, 0, -1, 0), MenuItem(kKeyEscape, kUIDialogBack), sMenuEnd};
 
 
     MenuDesc desc = {"cancel.lyt", 0, UpdateKeyDetect, 0, 0};
     desc.items = items;
-    if ((-2) == UIDoMappedDialog(&desc, -999, -999, 1)) {
+    if (kUIDialogOk == UIDoMappedDialog(&desc, kUICentred, kUICentred, 1)) {
         strcpy(buffer, file->label);
         UpdateWidgetBounds(this);
     }

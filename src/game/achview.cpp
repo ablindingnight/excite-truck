@@ -623,14 +623,14 @@ int DrawAchievementTrophyView(AchView* av) {
         CaptionItem("cnt3", counts[2], 0),
         CaptionItem("cnt4", counts[3], 0),
         CaptionItem("cnt5", counts[4], 0),
-        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEscape, kUIDialogBack),
         sMenuEnd,
     };
     MenuDesc desc = gTrophyPopupMenu;
     desc.items = items;
     SetPendingUiAnimeReverse();
     SkipWindowCloseSound();
-    int dialog_result = UIDoMappedDialog(&desc, -999, -999, 1);
+    int dialog_result = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     delete ctl;
     return dialog_result;
 }
@@ -737,7 +737,7 @@ int RenderAchievementViewer(AchView* av) {
         SkipWindowCloseSound();
     }
     // On result -2, wait for a level-up tally to reach 1.5 before returning.
-    int dialog_result = UIDoMappedDialog(&desc, -999, -999, 1);
+    int dialog_result = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     int wait = 1;
     while (wait) {
         switch (dialog_result) {

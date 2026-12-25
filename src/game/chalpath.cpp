@@ -402,12 +402,12 @@ struct PathScreenBuf {
             MenuItem(0, &sUnlockAnim),
             CaptionItem("title", GetLocalizedString("EventPath:CONGRATULATIONS"), 0),
             CaptionItem("message", GetLocalizedString(buf), 0),
-            MenuItem(kKeyEnter, -2),
+            MenuItem(kKeyEnter, kUIDialogOk),
             MenuItem(Fade),
             sMenuEnd,
         };
         MenuDesc desc = {"newmode1.lyt", items, ResetPathFlags, 0, 0};
-        UIDoMappedDialog(&desc, -999, -999, 1);
+        UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     }
 
     // Shows the map's menu; returns -1 when backed out, -2 when an event was picked.
@@ -444,7 +444,7 @@ struct PathScreenBuf {
         };
         MenuDesc desc = {"challengemode.lyt", items, 0, 0, 0};
         for (;;) {
-            switch (UIDoMappedDialog(&desc, -999, -999, 1)) {
+            switch (UIDoMappedDialog(&desc, kUICentred, kUICentred, 1)) {
             case -2:
                 return -2;
             case -1:

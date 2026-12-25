@@ -131,6 +131,17 @@ static MenuItem sMenuEnd;  // the end row
 
 int MenuDoRollCall(int flag);
 
+// What UIDoMappedDialog and the OK / yes-no boxes return. The keys give these by custom: Escape backs out,
+// Enter accepts. A dialog built with its own items can return other numbers.
+enum UIDialogResult {
+    kUIDialogBack = -1,       // Escape in most dialogs
+    kUIDialogOk = -2,         // Enter, the "ok" button
+    kUIDialogYes = -2,        // the "yes" button
+    kUIDialogNo = -3,         // the "no" button, and Escape in the yes/no box
+    kUIDialogTimedOut = -234  // popwarn's demo timer ran out
+};
+// A window position (x or y) that centres the window on the screen.
+enum UIWindowPos { kUICentred = -999 };
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal);
 
 #endif

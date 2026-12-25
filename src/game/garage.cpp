@@ -416,14 +416,14 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
                     CaptionItem("#aaa", cars.aaaText, 0),
                     MenuItem(0, 5, &cars, 0, 0),
                     MenuItem(0x72, 0, PickRandomGarageCar),
-                    MenuItem(kKeyEscape, -1),
+                    MenuItem(kKeyEscape, kUIDialogBack),
                     MenuItem(kKeyEnter, -2, ConfirmGarageCar),
                     sMenuEnd,
                 };
                 const char* lyt = gWidescreenDisplay ? "carchoose2a_w.lyt" : "carchoose2a.lyt";
                 MenuDesc desc = {lyt, items, CarChooseMenuCallback, 0, 0};
                 HeapMark mark("choosevehicle1");
-                dialog_result = UIDoMappedDialog(&desc, -999, -999, 1);
+                dialog_result = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
             }
             // Open the paint picker directly for a single chassis, or after confirming a car.
             if (gGarageSelections.alt || dialog_result == -2) {
@@ -445,12 +445,12 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
                     CaptionItem("#car_bar_color", BarArt(bar), 0),
                     CaptionItem("#races_run", cars.racesText, 0),
                     CaptionItem("#aaa", cars.aaaText, 0),
-                    MenuItem(kKeyEscape, -1),
-                    MenuItem(kKeyEnter, -2),
+                    MenuItem(kKeyEscape, kUIDialogBack),
+                    MenuItem(kKeyEnter, kUIDialogOk),
                     sMenuEnd,
                 };
                 MenuDesc desc = {"carchoose2b.lyt", items, CarChoose2bMenuCallback, 0, 0};
-                int color_result = UIDoMappedDialog(&desc, -999, -999, 1);
+                int color_result = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
                 if (color_result == -2 && gGarageSelections.alt) {
                     dialog_result = color_result;
                 } else if (color_result == -1 && !gGarageSelections.alt) {
@@ -729,7 +729,7 @@ void DisplayCarUnlockScreen(SessionScreen* list, u32* color) {
     MenuDesc desc = {"carunlock.lyt", items, 0, 0, 0};
     for (int i = 0; i < list->Count(); i++) {
         screen.index = i;
-        UIDoMappedDialog(&desc, -999, -999, 1);
+        UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     }
     CarStatsShutdown();
     FreeCarClassFile();

@@ -203,7 +203,9 @@ Sound2D* CreateSound2D(const char* name, int cls);
 Sound2D* CreateSound2DInPlace(const char* name, int cls, void* mem, int );
 void DestroyGameSound(GameSound* sound);
 void LogSoundGrabFailure(const char* name);
-void RouteSoundToPlayer(GameSound* sound, s32 player, int on);
+// Where a car's sound plays: shared mix (0) or routed to that player's own output (2); sound.cpp tests it as a flag.
+enum SoundRoute { SOUND_ROUTE_MIX = 0, SOUND_ROUTE_PLAYER = 2 };
+void RouteSoundToPlayer(GameSound* sound, s32 player, int on);  // on: a SoundRoute
 void LoadSoundSamples(const char* name);
 
 #endif

@@ -137,7 +137,7 @@ void ShowUnlockMenu(void) {
         sMenuEnd,
     };
     MenuDesc desc = {"unlock.lyt", items, NULL, 0, 0};
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
 // Loads the car classes (for the class names) while the menu is up.

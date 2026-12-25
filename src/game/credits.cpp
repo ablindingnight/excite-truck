@@ -543,7 +543,7 @@ int ShowCreditsPage(ValueNode* node) {
     desc.layout = node->GetValue("layout");
     desc.items = items;
     SetUiAnimFile("a_credits.val");
-    int result = UIDoMappedDialog(&desc, -999, -999, 1);
+    int result = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     delete[] items;
     for(int i=0;i<gCreditStates.count;i++)delete gCreditStates[i];
     gCreditStates.Clear();
@@ -567,7 +567,7 @@ void FadeInCredits(void) {
       sMenuEnd
     };
     MenuDesc desc={"credits_fade.lyt",0,0,0,0};desc.items=items;
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
 void StartCreditsFadeOut(void) { StartSpecialUiAnime("fade_out"); }
@@ -587,7 +587,7 @@ void FadeOutCredits(void) {
       sMenuEnd
     };
     MenuDesc desc={"credits_fade.lyt",0,0,0,0};desc.items=items;
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
 int CanSkipCredits(void) {

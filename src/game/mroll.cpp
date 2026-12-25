@@ -533,7 +533,7 @@ int MenuDoRollCall(int flag) {
     SetInputChannel(-1);
     int run = 1;
     while (run) {
-        int r = UIDoMappedDialog(&desc, -999, -999, 1);
+        int r = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
         switch (r) {
         case 0:
             result = 1;

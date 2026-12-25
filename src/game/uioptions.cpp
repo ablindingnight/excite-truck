@@ -430,7 +430,7 @@ void RunOptionsScreen(void) {
         MenuItem items[] = {
             MenuItem(RestoreOptionsMenuIndex),
             MenuItem(SaveOptionsMenuIndex),
-            MenuItem(kKeyEscape, -1),
+            MenuItem(kKeyEscape, kUIDialogBack),
             MenuItem("volume", 0, 0, 0, 0),
             MenuItem("screen", 0, 0, 8, 0),
             MenuItem("controller", 0, 0, 3, 0),
@@ -448,7 +448,7 @@ void RunOptionsScreen(void) {
         MenuDesc desc = {"options.lyt", 0, 0, 0, 0};
         desc.items = items;
         // Dispatch the selected submenu, exiting on cancel (-1/-2) or save erase (6).
-        switch (UIDoMappedDialog(&desc, -999, -999, 1)) {
+        switch (UIDoMappedDialog(&desc, kUICentred, kUICentred, 1)) {
         case 15:
             EditDefaultPlayerName(IdentGetCurrentSlot());
             break;
@@ -589,7 +589,7 @@ void ShowOptionsMenu(void) {
     run = 1;
     // Keep the menu open for adjustments, controls and credits. Exit on save or profile erase.
     while (run) {
-        switch (UIDoMappedDialog(&desc, -999, -999, 1)) {
+        switch (UIDoMappedDialog(&desc, kUICentred, kUICentred, 1)) {
         case -2:
         case -1:
             SetOptionFloatValue(4, "music_volume", sCur.music);

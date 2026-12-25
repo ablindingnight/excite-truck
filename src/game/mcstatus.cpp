@@ -438,7 +438,7 @@ public:
         if (cfg->layout) {
             PlayUISound(5);
         }
-        int result = UIDoMappedDialog(&desc, -999, -999, 1);
+        int result = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
         this->cfg = 0;
         return result;
     }
@@ -459,7 +459,7 @@ public:
         MenuDesc desc = {"mc_status.lyt", 0, CheckMemCardRetries, 0, 0};
         desc.items = items;
         SkipWindowCloseSound();
-        UIDoMappedDialog(&desc, -999, -999, 1);
+        UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     }
     virtual ~MemCardDialogMgr(void) { gMemCardDialogMgr = 0; }
 

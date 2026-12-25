@@ -59,14 +59,14 @@ void HandleRecordsMenu(void) {
         MenuItem("achievements", 0, 0, 0, 0),
         MenuItem("tricks", 0, 0, 1, 0),
         MenuItem("times", 0, 0, 2, 0),
-        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEscape, kUIDialogBack),
         sMenuEnd,
     };
     MenuDesc desc = {"records.lyt", 0, 0, 0, 0};
     desc.items = items;
     int run = 1;
     while (run) {
-        switch (UIDoMappedDialog(&desc, -999, -999, 1)) {
+        switch (UIDoMappedDialog(&desc, kUICentred, kUICentred, 1)) {
         case 0:
             MenuDoAchievementsViewer();
             break;
@@ -180,17 +180,17 @@ void ShowEventRecordsMenu(int event, int difficulty) {
         CaptionItem("#grade_5", rows[4].grade, 0),
         CaptionItem("#time_5", rows[4].time, 0),
         MenuItem("car_icon_5", 5, &icons[4], 0, 0),
-        MenuItem(kKeyEscape, -2),
+        MenuItem(kKeyEscape, kUIDialogOk),  // the result is not read: Escape just closes
         sMenuEnd,
     };
     MenuDesc desc = {"ep_records.lyt", items, NULL, 0, 0};
     Window* music = GetActiveWidgetWindow();
     if (music) {
-        UIHideGroup(0x1F);
+        UIHideGroup(kUIGroupBehindPopup);
     }
-    UIDoMappedDialog(&desc, -999, -999, 1);
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     if (music) {
-        UIShowGroup(0x1F);
+        UIShowGroup(kUIGroupBehindPopup);
     }
     if (--gCarIconsRefCount == 0) {
         delete gCarIcons;
