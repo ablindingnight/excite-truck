@@ -128,8 +128,6 @@ extern int gUIStartMemory;
 
 extern int gUIBegun;
 extern int lbl_8055EF3C;
-extern StringList* gGenericList;
-extern StringList* gGenericMenuList;
 extern int gUIWidgetAnimIndex;
 
 static inline void SetSound(UISoundSlot* slot, const char* bank, float volume) {
