@@ -363,7 +363,7 @@ void CarUIModel::DrawEfx(void) {
 }
 
 
-// The custom view: the zero-filled copy of its table is the 0x28 bytes after MenuState's.
+// The custom view: the zero-filled copy of its table is the 0x28 bytes after UICustomControl's.
 // Declared first: the compiler emits a unit's weak vtables in reverse declaration order.
 
 // A named async resource set shared between car views.

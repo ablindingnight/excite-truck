@@ -32,7 +32,7 @@ inline MenuItem::MenuItem(const char* label, f32* volume, const MenuRange& range
 }
 
 // GameSound options state behind the menu items.
-class SoundOptions : public MenuState {
+class SoundOptions : public UICustomControl {
 public:
     SoundOptions(f32* fx, f32* music, s32* quality, s32* mixer, char* mixerName, f32* announcer, f32* tire,
                  f32* video) {

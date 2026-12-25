@@ -32,7 +32,7 @@ const f32 kProfileTextDepth = 1;
 // the deferred phase (an inline method reached only through the vtable). Names unproven.
 namespace {
 // The name text being edited: text with a cursor, drawn in a font; active is set by the first edit or cursor move.
-class ProfileTextState : public MenuState {
+class ProfileTextState : public UICustomControl {
 public:
     virtual ~ProfileTextState(void) {}
     virtual void Enter(void);
@@ -47,7 +47,7 @@ public:
 // An on-screen keyboard of 4 rows by 10 columns: digits then letters (the top row is !@#$%^&*() with the upper case
 // set), then '.' and space; the last two cells of the bottom row are BS (backspace) and OK. The name holds up to 16
 // characters.
-class ProfileKeyboardState : public MenuState {
+class ProfileKeyboardState : public UICustomControl {
 public:
     virtual ~ProfileKeyboardState(void);
     virtual void Enter(void);
@@ -225,8 +225,9 @@ void ShowSoundtrackMenu(void) {}
 ProfileKeyboardState::~ProfileKeyboardState(void) {}
 
 // Unused (stripped by the linker); defined here, after the destructor, because retail's weak ~ProfileTextState follows
-// ~ProfileKeyboardState and its strings open .data. It constructs a keyboard state: retail's .data keeps a zero-filled
-// MenuState table copy (FACTS 2026-11-17 08:29/13:25), which the unit emits only when it builds a MenuState.
+// ~ProfileKeyboardState and its strings open .data. It constructs a keyboard state: retail's .data keeps a
+// zero-filled UICustomControl table copy (FACTS 2026-11-17 08:29/13:25), which the unit emits only when it builds a
+// UICustomControl.
 // NOTE (legitimate source: invented name and body, linker-stripped in retail; AIDS_VERDICTS row).
 static void SetupNameEntry(int upper, const char* name, int len) {
     void* lyt = LoadNameLayout("profile_name.lyt");

@@ -8,7 +8,7 @@ struct gArtSet;
 
 struct GTextFont;
 
-class NameChooser : public MenuState {
+class NameChooser : public UICustomControl {
 public:
     NameChooser(char* buf, int max);
     virtual ~NameChooser(void);

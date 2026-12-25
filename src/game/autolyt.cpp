@@ -44,9 +44,9 @@ UILayout* LoadLayoutFile(const char* name) {
                 SwapWord(&elem->field84);
                 SwapWord(&elem->window);
                 SwapWord(&elem->group);
-                SwapWord(&elem->field90);
-                SwapWord(&elem->field94);
-                SwapWord(&elem->field98);
+                SwapWord(&elem->offColor);
+                SwapWord(&elem->onColor);
+                SwapWord(&elem->highlightColor);
                 SwapWord(&elem->field9c);
                 SwapWord(&elem->fielda0);
                 SwapWord(&elem->fielda4);
@@ -100,7 +100,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
     elem->flags = 12;
     elem->scale = 40.0f;
     strcpy(elem->style, "uifnt.gtx");
-    elem->field90 = -1;
+    elem->offColor = -1;
     elem->field9c = 0xFF000000;
     elem->fieldb0 = 26;
     elem->field84 = 2;
@@ -132,7 +132,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
             elem->flags = 12;
             elem->scale = 20.0f;
             strcpy(elem->style, "uifnt.gtx");
-            elem->field90 = -1;
+            elem->offColor = -1;
             elem->field9c = 0xFF000000;
             elem->fieldb0 = 26;
             elem->field84 = 2;
@@ -210,7 +210,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
             elem->flags = 12;
             elem->scale = 20.0f;
             strcpy(elem->style, "uifnt.gtx");
-            elem->field90 = -1;
+            elem->offColor = -1;
             elem->field9c = 0xFF000000;
             elem->fieldb0 = 26;
             elem->field84 = 2;

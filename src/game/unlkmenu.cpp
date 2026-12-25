@@ -29,7 +29,7 @@
 
 namespace {
 
-class UnlockList : public MenuState {
+class UnlockList : public UICustomControl {
 public:
     UnlockList(void) {
         font = gTextGetFont("uifnt.gtx");

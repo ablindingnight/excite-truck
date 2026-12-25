@@ -68,7 +68,7 @@ struct UIDesc {
     int field80, field84;
     int window;         // 0x88
     int group;          // 0x8C
-    int field90, field94, field98;
+    int offColor, onColor, highlightColor;
     u32 field9c;        // 0x9C
     int fielda0;        // 0xA0
     int fielda4, fielda8, fieldac, fieldb0;

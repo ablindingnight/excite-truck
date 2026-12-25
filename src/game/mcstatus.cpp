@@ -44,7 +44,7 @@ namespace {
 /* Class name unproven */
 // The choice dialog's focus state: accept is focused first; without a custom layout the alternative choice
 // starts focused too.
-class McChoiceState : public MenuState {
+class McChoiceState : public UICustomControl {
 public:
     McChoiceState(void) {
         accept = 1;
@@ -98,7 +98,7 @@ public:
 };
 
 // The save progress bar ("mem_bar.art").
-class MemBar : public MenuState {
+class MemBar : public UICustomControl {
 public:
     MemBar(f32 fraction) {
         frac = fraction;

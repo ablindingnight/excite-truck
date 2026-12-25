@@ -134,8 +134,8 @@ static inline s32 Min(s32 a, s32 b) { return b < a ? b : a; }
 
 
 // The body colour chooser of the car picker: a menu value widget (MenuWidgetBase at +0) that is also a menu
-// state (MenuState at +0x10).
-class ColorPick : public MenuWidgetBase, public MenuState {  /* Class name unproven */
+// state (UICustomControl at +0x10).
+class ColorPick : public MenuWidgetBase, public UICustomControl {  /* Class name unproven */
 public:
     ColorPick(u32* rgb, s32* sel, CarUIScreen* scr);
     virtual ~ColorPick(void) {
@@ -206,7 +206,7 @@ public:
 // File-local: the "" in SetSlot is one of the file's pooled strings.
 namespace {
 // A player's car choice list: a menu state over the rows (class name unproven).
-class CarSel : public MenuState {
+class CarSel : public UICustomControl {
 public:
     CarSel(s32* slot, u8* car);
     virtual ~CarSel(void) {}
@@ -327,7 +327,7 @@ struct FocusGroup {
 extern s32 gJoinLeaveFrames;
 
 
-class JoinLeaveWidget : public MenuState {
+class JoinLeaveWidget : public UICustomControl {
 public:
     JoinLeaveWidget(void) { memset(groups, 0, sizeof(groups)); }
     virtual ~JoinLeaveWidget(void) {}
@@ -493,7 +493,7 @@ int MenuDoRollCall(int flag) {
         MenuItem("#carmodel_1", 0x13, &pp.p1.screen, 0, 0),
         MenuItem("#carmodel_1", pp.p1.picker.chassis, NoCaption()),
         MenuItem("#model_1", 0x10, NULL, (MenuArg)&pp.p1.picker, 0),
-        MenuItem("#color_1", 5, static_cast<MenuState*>(&pp.p1.color), 0, 0),
+        MenuItem("#color_1", 5, static_cast<UICustomControl*>(&pp.p1.color), 0, 0),
         MenuItem("#locker_1", 2, &pp.p1.picker.unlocked, 0, 0),
         MenuItem("#controller_1", pp.p1.sel.name, NoCaption()),
         MenuItem("#car_position_1", 5, &pp.p1.screen.state, 0, 0),
@@ -511,7 +511,7 @@ int MenuDoRollCall(int flag) {
         MenuItem("#carmodel_2", 0x13, &pp.p2.screen, 0, 0),
         MenuItem("#carmodel_2", pp.p2.picker.chassis, NoCaption()),
         MenuItem("#model_2", 0x10, NULL, (MenuArg)&pp.p2.picker, 0),
-        MenuItem("#color_2", 5, static_cast<MenuState*>(&pp.p2.color), 0, 0),
+        MenuItem("#color_2", 5, static_cast<UICustomControl*>(&pp.p2.color), 0, 0),
         MenuItem("#locker_2", 2, &pp.p2.picker.unlocked, 0, 0),
         MenuItem("#controller_2", pp.p2.sel.name, NoCaption()),
         MenuItem("#car_position_2", 5, &pp.p2.screen.state, 0, 0),

@@ -63,7 +63,7 @@ struct CarIconTable;
 
 // The HUD groups the stunt-records screen hides, a menu state built and torn down on the screen's stack
 // (gFriendlyNames points at it).
-class FriendlyNames : public MenuState {
+class FriendlyNames : public UICustomControl {
 public:
     FriendlyNames(void) {
         gFriendlyNames = this;

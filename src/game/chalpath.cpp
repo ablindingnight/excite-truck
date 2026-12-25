@@ -62,7 +62,7 @@ namespace {
 
 /* Class name unproven */
 // An event marker on the challenge map ("eventcontrol").
-class EventNode : public MenuState {
+class EventNode : public UICustomControl {
 public:
     EventNode(IContest* e) {
         event = e;
@@ -104,7 +104,7 @@ public:
 
 /* Class name unproven */
 // A difficulty marker ("pathcontrol").
-class LevelNode : public MenuState {
+class LevelNode : public UICustomControl {
 public:
     LevelNode(IBracket* l, int i) {
         index = i;
@@ -161,7 +161,7 @@ public:
 /* Class name unproven */
 // The unlock animation shown in the challenge unlock box: it flashes briefly, then lets the box continue. Its
 // members (and its table) come out after the unit's __sinit, which builds the static instance.
-class UnlockAnim : public MenuState {
+class UnlockAnim : public UICustomControl {
 public:
     virtual ~UnlockAnim(void) {}
     virtual void Enter(void) {

@@ -10,7 +10,7 @@
 
 // Each unit that includes this gets its own copy (frname and recscreen each have one).
 namespace {
-class RecordIcon : public MenuState {
+class RecordIcon : public UICustomControl {
 public:
     RecordIcon(void) {
         icons = 0;

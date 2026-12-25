@@ -88,7 +88,7 @@ u8 gMenuMusicVolumeSaved;
 inline void KioskLoadLog(void) { GamePanic("MenuShowKioskLoadIntoGame!"); }
 
 // A scrolling menu art widget that owns its image ("extruck.art").
-class MenuArt : public MenuState {
+class MenuArt : public UICustomControl {
 public:
     MenuArt(void) { image = gArtGet("extruck.art"); }
     virtual ~MenuArt(void) { gArtForget(image); }
@@ -122,7 +122,7 @@ public:
 
 /* Class name unproven */
 // Waits on a controller channel (or card) while a warning is shown, then counts down before closing.
-class PadWait : public MenuState {
+class PadWait : public UICustomControl {
 public:
     PadWait(s32 channel) { chan = channel; }
     virtual ~PadWait(void) {}
@@ -234,7 +234,7 @@ void SetMenuMusicScale(f32 scale) { SetMusicPlayerVolume(scale * gMenuMusicBaseV
 
 // Timed menu widget: closes the menu after dur ms.
 namespace {
-class MenuTimer : public MenuState {
+class MenuTimer : public UICustomControl {
 public:
     MenuTimer(s32 ms, s32 timer_mode) {
         dur = ms;
@@ -337,7 +337,7 @@ public:
 
 /* Class name unproven */
 // The wrist strap notice: leaves by itself after 15 s, or on any key after 1.5 s.
-class StrapScreen : public MenuState {
+class StrapScreen : public UICustomControl {
 public:
     virtual ~StrapScreen(void) {}
     virtual void Enter(void) {
@@ -414,7 +414,7 @@ void ShowWiiStrap(void) {
 
 
 // The E3 track picker: cup tiles, track images and their names.
-class CupSelect : public MenuState {
+class CupSelect : public UICustomControl {
 public:
     CupSelect(int selection) {
         tileSel = gArtGet("tile_cup_s.art");
@@ -888,7 +888,7 @@ int ShowChallengeDifficultyMenu(void) {
 
 /* Class name unproven */
 // The demo menu's mode buttons list: up to 10 {id, locked} entries.
-class ModeList : public MenuState {
+class ModeList : public UICustomControl {
 public:
     struct Entry {
         s32 id;  // offset 0x0

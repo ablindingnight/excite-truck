@@ -31,7 +31,7 @@
 #include "game/menustate.h"
 #include "game/keycode.h"
 
-class RecordsState : public MenuState {
+class RecordsState : public UICustomControl {
 public:
 public:
     RecordsState(void);

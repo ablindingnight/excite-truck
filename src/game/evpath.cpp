@@ -65,7 +65,7 @@ struct AnimName {
 
 
 // The "cup unlocked" flash shown in the unlock message box (menu item type 5).
-class EventUnlockFx : public MenuState {
+class EventUnlockFx : public UICustomControl {
 public:
     virtual void Enter(void);
     virtual void Update(void);
@@ -339,7 +339,7 @@ struct ScoreTally {
 };
 
 namespace {
-class ScoreAccumulator : public IContest, public MenuState {
+class ScoreAccumulator : public IContest, public UICustomControl {
 public:
     ScoreAccumulator(void) {
         gScoreAccumulator = this;
@@ -771,7 +771,7 @@ static inline void SelectBar(int i, bool select = true) {
 namespace {
 
 // The finished event's score while it counts up (vtable __vt__ScoreAccumulator; menu item type 5 through its
-// MenuState part at +4). It stands in for the event on the bracket screen, reporting the counted value
+// UICustomControl part at +4). It stands in for the event on the bracket screen, reporting the counted value
 // as the best; queued animations (add_anim_to_wait_for) are waited for before the follow-up boxes.
 
 // The bar's caption without animations: "best/pass", whether it is passed, its best grade.
@@ -949,7 +949,7 @@ int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath*
     EvCupBar cup;
     cup.SetCup(&view, 1);
     MenuItem items[] = {
-        MenuItem(0, 5, (MenuState*)&acc, 0, 0),
+        MenuItem(0, 5, (UICustomControl*)&acc, 0, 0),
         MenuItem("path_1", 5, &cup, 0, 0),
         CaptionItem("cup_name_1", cup.cup ? cup.cup->Name() : "", 0),
         CaptionItem("cup_events_passed_1", cup.progress, 0),

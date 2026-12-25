@@ -9,10 +9,10 @@
 struct gxCanvas;
 struct gArtSet;
 
-class MenuState;
+class UICustomControl;
 class UIWidget;
 
-void MarkParentWidgetDirty(MenuState* self);
+void MarkParentWidgetDirty(UICustomControl* self);
 
 // A menu widget's handler state. Menu items of type 5 point at one; derived handlers override the slots they need.
 // The whole class is header-inline: every unit that builds a derived handler emits its own weak copy of this table
@@ -20,10 +20,11 @@ void MarkParentWidgetDirty(MenuState* self);
 // at 0x8033D618 and the functions at 0x802153A0 / 0x80215CA0..); the later units' copies of the table stay
 // zero-filled.
 // The constructor clears the widget before each derived constructor stores its vptr.
-class MenuState {
+// The class name is the game's own: GetControlGroup's panic text calls it UICustomControl::GetGroup.
+class UICustomControl {
 public:
-    MenuState(void) { widget = 0; }
-    virtual ~MenuState(void) {}
+    UICustomControl(void) { widget = 0; }
+    virtual ~UICustomControl(void) {}
     virtual void Enter(void) {}   // 0x0C
     virtual void Exit(void) {}    // 0x10
     virtual void OnAddedToWindow(void) {}
@@ -62,7 +63,7 @@ public:
 };
 
 // Draws a localized string in the state's rectangle, offset by dx, dy (contmenu, uioptions).
-static inline void DrawText(const MenuState& menu, int style, int dx, int dy, const char* key, int color) {
+static inline void DrawText(const UICustomControl& menu, int style, int dx, int dy, const char* key, int color) {
     DrawStyledText(style, menu.X() + dx, menu.Y() + dy, 0, menu.W(), menu.H(), GetLocalizedString(key), color, 0, 1.0f);
 }
 

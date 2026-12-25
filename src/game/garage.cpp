@@ -162,7 +162,7 @@ int PickRandomGarageCar(int);
 namespace {
 
 // The slot strip: one animated slot per entry of a garage list, plus the icon frame art.
-class SlotStrip : public MenuState {
+class SlotStrip : public UICustomControl {
 public:
     SlotStrip(int n) {
         count = n;
@@ -583,7 +583,7 @@ CarSlotList::CarSlotList(SessionScreen* list, s32* color, s32* car, StatPanel* p
 // trophy cue.
 
 
-class UnlockScreen : public MenuState {
+class UnlockScreen : public UICustomControl {
 public:
     UnlockScreen(SessionScreen* list, CarUIScreen* ui, StatPanel* panel, u32* color) {
         this->list = list;

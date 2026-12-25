@@ -159,12 +159,12 @@ struct RollingRow;
 class UIContext;
 struct GTextFont;
 
-// widgets.cpp's image drawers. uiapi's make_image builds AnimationPrefix and ImagePrefix.
-// The declaration order matters.
-class ResourcePrefix : public UIImage {
+// widgets.cpp's image drawers. uiapi's make_image builds ImgImage and ArtImage. The names follow their allocation tags:
+// "gTextImage", "aimg" for .art files and "iimg" for .img files. The declaration order matters.
+class gTextImage : public UIImage {
 public:
-    ResourcePrefix(const char* path, const char* label);
-    virtual ~ResourcePrefix(void);
+    gTextImage(const char* path, const char* label);
+    virtual ~gTextImage(void);
     virtual void Draw(int x, int y, int , unsigned int );
     virtual void Rect(int first, int second, int* left, int* top, int* right, int* bottom);
     virtual void Extra(void) {}
@@ -174,10 +174,10 @@ public:
     const char* text;     // 0x8
 };
 
-class ImagePrefix : public UIImage {
+class ArtImage : public UIImage {
 public:
-    ImagePrefix(const char* path);  // "aimg"
-    virtual ~ImagePrefix(void);
+    ArtImage(const char* path);  // "aimg"
+    virtual ~ArtImage(void);
     virtual void Draw(int x, int y, int unused, unsigned int p_frame);
     virtual void Rect(int first, int second, int* left, int* top, int* right, int* bottom);
     virtual void Extra(void) {}
@@ -186,10 +186,10 @@ public:
     gArtSet* image;  // 0x4
 };
 
-class AnimationPrefix : public UIImage {
+class ImgImage : public UIImage {
 public:
-    AnimationPrefix(const char* path, int w, int h);  // "iimg"
-    virtual ~AnimationPrefix(void);
+    ImgImage(const char* path, int w, int h);  // "iimg"
+    virtual ~ImgImage(void);
     virtual void Draw(int x, int y, int unused, unsigned int p_frame);
     virtual void Rect(int first, int second, int* left, int* top, int* right, int* bottom);
     virtual int Hit(int x, int y, int testX, int testY);
@@ -1036,9 +1036,9 @@ public:
 };
 
 // widgets.cpp's functions that other files use, as it defines them.
-class MenuState;
+class UICustomControl;
 void FadeInWidget(UIWidget* self, float duration);
 void AnimateWidgetFadeOut(UIWidget* self, float duration);
-void MenuStateWatchValue(MenuState* self, int key, void* value, int size);
+void MenuStateWatchValue(UICustomControl* self, int key, void* value, int size);
 
 #endif

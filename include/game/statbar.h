@@ -20,7 +20,7 @@ CarStats* CarStatsLookup(const char* chassis);
 
 // One stat bar: a menu state that draws one stat's caption. Every member is inline:
 // Stat bar widget shared by car select (mroll.cpp) and garage (garage.cpp).
-class StatBar : public MenuState {
+class StatBar : public UICustomControl {
 public:
     StatBar(void) {
         index = -1;

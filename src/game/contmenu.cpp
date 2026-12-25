@@ -31,7 +31,7 @@ int gControllerRow;      // the selected row
 int gLastControllerRow = 4;  // the last row
 
 // The "decide" row: confirms the menu.
-class DecideItem : public MenuState {
+class DecideItem : public UICustomControl {
 public:
     DecideItem(void) { selected = 0; }
     virtual ~DecideItem(void) {}
@@ -49,7 +49,7 @@ public:
 };
 
 // An on/off option row.
-class OptionItem : public MenuState {
+class OptionItem : public UICustomControl {
 public:
     OptionItem(void) {
         selected = 0;

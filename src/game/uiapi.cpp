@@ -413,10 +413,10 @@ UIImage* make_image(char *path, s32 arg1, s32 width, s32 height) {
         return new ("cimg") CvsImage(path, arg1);
     }
     if (strcasecmp(name + 1, "img") == 0) {
-        return new ("iimg") AnimationPrefix(path, width, height);
+        return new ("iimg") ImgImage(path, width, height);
     }
     if (strcasecmp(name + 1, "art") == 0) {
-        return new ("aimg") ImagePrefix(path);
+        return new ("aimg") ArtImage(path);
     }
     GamePanic("make_image: unknown extension %s", name + 1);
     return 0;
@@ -507,7 +507,7 @@ public:
 // Handler state a "Custom" widget reports its rectangle to: x, y, w, h, with the associated widget.
 // Its DrawCanvas fills that rectangle on the canvas in the custom-widget colour.
 
-class UICustomHandler : public MenuState {
+class UICustomHandler : public UICustomControl {
 public:
     UICustomHandler(void) {}
     virtual ~UICustomHandler(void) {}
@@ -543,7 +543,7 @@ public:
     virtual void Slot30(void);
     virtual void MoveTo(int x, int y);
 
-    MenuState* handler;  // 0x244
+    UICustomControl* handler;  // 0x244
     UICustom(int x, int y, int dx, int dy, int kind, UICustomHandler* h) : UIWidget(x, y, x + dx, y + dy, kind) {
         handler = h;
         h->widget = this;
@@ -650,7 +650,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
             widgets[count++] = p;
             break;
         }
-        UIImage* image = new ("gTextImage") ResourcePrefix(desc->style, (const char*)text->value);
+        UIImage* image = new ("gTextImage") gTextImage(desc->style, (const char*)text->value);
         p = new ("gText") gText(desc->x, desc->y, desc->kind, image, 0);
         widgets[count++] = p;
         break;
@@ -710,7 +710,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         void* watched = useStyle ? desc->style : (value ? value->value : 0);
         if (strstr(path, ".img")) {
             p = new ("imgstamproll")
-                gText(desc->x, desc->y, desc->kind, new ("imgimg") AnimationPrefix(path, desc->dx, desc->dy), watched);
+                gText(desc->x, desc->y, desc->kind, new ("imgimg") ImgImage(path, desc->dx, desc->dy), watched);
             widgets[count++] = p;
             break;
         }
@@ -1461,7 +1461,7 @@ void ShowOkDialog(const char* title, const char* message) {
 }
 
 // Custom handler of the yes/no box: remembers which answer starts selected.
-class UIYesNoHandler : public MenuState {  /* Class name unproven */
+class UIYesNoHandler : public UICustomControl {  /* Class name unproven */
 public:
     UIYesNoHandler(u8 default_no) { defaultNo = default_no; }
     virtual ~UIYesNoHandler(void) {}
@@ -1543,7 +1543,7 @@ int default_ok_dialog_poll(int*) {
 
 // ---- Deferred inline code (0x802152F0 - 0x80215CF4) ----
 // From here to __sinit nothing is an ordinary definition: these are the implicit destructors and the header-inline
-// defaults of MenuState (menustate.h), UIWidget and UIImage (uiwidget.h). The order in which the classes below
+// defaults of UICustomControl (menustate.h), UIWidget and UIImage (uiwidget.h). The order in which the classes below
 // declare their members matters; the order of the definitions that follow them does not.
 inline int UIHotKey::HandleKey(int pressed) {
     if ((u32)pressed == key) {

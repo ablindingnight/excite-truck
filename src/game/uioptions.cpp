@@ -66,7 +66,7 @@ struct OptValues {
 };
 
 // A choice list drawn with its own font (the aspect ratio).
-class VideoList : public MenuState {
+class VideoList : public UICustomControl {
 public:
     VideoList(s32* selection, const char* label, ...) {
         va_list ap;
@@ -182,7 +182,7 @@ public:
 };
 
 // The erase-data button: armed while the layout's cursor is on it.
-class EraseButton : public MenuState {
+class EraseButton : public UICustomControl {
 public:
     EraseButton(void) {
         sel = 0;
@@ -230,7 +230,7 @@ s32 gOptionsMenuIndex = -1;
 EraseButton* gEraseButton;
 
 // The music/sound/icon caption widgets share this base.
-class OptCaption : public MenuState {
+class OptCaption : public UICustomControl {
 public:
     OptCaption(void) { sel = 0; }
     virtual void Enter(void) {}
@@ -312,7 +312,7 @@ public:
 };
 
 // The race music caption: hides the track music choice while custom soundtracks are off.
-class TrackCaption : public MenuState {
+class TrackCaption : public UICustomControl {
 public:
     TrackCaption(ChoiceListVar* choices) {
         list = choices;
@@ -370,7 +370,7 @@ class SoundCaption;
 SoundCaption* gSoundCaption;
 
 // Plays the "sound on" cue on entry; Dolby when the audio mode allows it.
-class SoundCaption : public MenuState {
+class SoundCaption : public UICustomControl {
 public:
     SoundCaption(void) {
         gSoundCaption = this;

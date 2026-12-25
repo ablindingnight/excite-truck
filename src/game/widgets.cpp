@@ -432,7 +432,7 @@ void InitColumnWidget(Column* self, int width, int height, UITable* list, int co
 
 
 
-int GetControlGroup(MenuState* self);
+int GetControlGroup(UICustomControl* self);
 
 // A menu bar: the drop-down menus side by side, each with its label.
 struct MenuHitEntryNew {
@@ -1229,8 +1229,8 @@ void CustomText::Draw(void) {
 }
 // One column of a table widget: reads cells from the provider.
 Column::Column(UIDesc* desc, UITable* provider, int column) : UIWidget(desc) {
-    InitColumnWidget(this, desc->dx, desc->dy, provider, column, desc->style, desc->flags, desc->field90,
-                     desc->fielda4, desc->field94, desc->field98, (int)desc->scale, desc->field84);
+    InitColumnWidget(this, desc->dx, desc->dy, provider, column, desc->style, desc->flags, desc->offColor,
+                     desc->fielda4, desc->onColor, desc->highlightColor, (int)desc->scale, desc->field84);
 }
 
 void InitColumnWidget(Column* self, int width, int height, UITable* list, int column, const char* font, int flags,
@@ -2862,15 +2862,16 @@ void ScrollBar::Draw(void) {
         }
     }
 }
-void MarkParentWidgetDirty(MenuState* self) {
+void MarkParentWidgetDirty(UICustomControl* self) {
     UIWidget* parent = self->widget;
     if (parent) WidgetMarkDirty(parent);
 }
-void MenuStateWatchValue(MenuState* self, int key, void* value, int size) {
+void MenuStateWatchValue(UICustomControl* self, int key, void* value, int size) {
     AddWidgetNotify(self->widget, key, value, size);
 }
-// The number of the widget's group (the index of its one set bit); anything else is a fatal error.
-int GetControlGroup(MenuState* self) {
+// The number of the widget's group (the index of its one set bit); anything else is a fatal error. The panic text gives
+// the game's own name for it, UICustomControl::GetGroup.
+int GetControlGroup(UICustomControl* self) {
     unsigned int group = self->widget->group;
     for (int index = 0; index < 32; index++) {
         if (group == (1u << index)) return index;
@@ -2879,10 +2880,10 @@ int GetControlGroup(MenuState* self) {
     return 0;
 }
 
-// MenuState::Finish (loadscrn and the menu states call it as a member): ends the running menu with result r.
+// UICustomControl::Finish (loadscrn and the menu states call it as a member): ends the running menu with result r.
 // Its shared class declaration is in game/menustate.h.
 
-void MenuState::Finish(int result) { SetWidgetWindowResult(result); }
+void UICustomControl::Finish(int result) { SetWidgetWindowResult(result); }
 
 // Draws the menu grid cells, selection cursor, and item text onto the active canvas.
 // Menu grid (pull-down menu bar): a header bar, each column's label and, for the selected column, its list of entries.
@@ -3000,35 +3001,35 @@ IButton::IButton(void* context, int x, int y, int dx, int dy, UIImage* child, in
     unknown255 = 0;
     active = 0;
 }
-ResourcePrefix::ResourcePrefix(const char* path, const char* label) {
+gTextImage::gTextImage(const char* path, const char* label) {
     resource = gTextGetFont(path);
     text = label;
 }
 inline UIImage::~UIImage(void) {}
-ResourcePrefix::~ResourcePrefix(void) {
+gTextImage::~gTextImage(void) {
     ReleaseGTextFont(resource);
 }
 // Draws the text in the prefix's font at (x, y).
-void ResourcePrefix::Draw(int x, int y, int, unsigned int) {
+void gTextImage::Draw(int x, int y, int, unsigned int) {
     float screen_x, screen_y;
     CalculateScreenPosition(&screen_x, &screen_y, x, y);
     float zero = (0.0f);
     PrintfGText(resource, -1, 9, screen_x, screen_y, zero, "%s", text);
 }
-void ResourcePrefix::Rect(int first, int second, int* left, int* top, int* right, int* bottom) {
+void gTextImage::Rect(int first, int second, int* left, int* top, int* right, int* bottom) {
     *left = first;
     *top = second;
     *right = first + (int)CalculateTextWidth(resource, text, (1.0f));
     *bottom = first + GetGTextFontHeight(resource);
 }
-ImagePrefix::ImagePrefix(const char* path) {
+ArtImage::ArtImage(const char* path) {
     image = gArtGet(path);
 }
-ImagePrefix::~ImagePrefix(void) {
+ArtImage::~ArtImage(void) {
     if (image) gArtForget(image);
 }
 // Draws the given picture of the image at (x, y), if there is an image.
-void ImagePrefix::Draw(int x, int y, int unused, unsigned int p_frame) {
+void ArtImage::Draw(int x, int y, int unused, unsigned int p_frame) {
     int frame = p_frame;
     if (image) {
         float zero = (0.0f);
@@ -3038,7 +3039,7 @@ void ImagePrefix::Draw(int x, int y, int unused, unsigned int p_frame) {
     }
 }
 // The rectangle starts at (first, second); without an image it is 10 by 10, else as wide as the first picture.
-void ImagePrefix::Rect(int first, int second, int* left, int* top, int* right, int* bottom) {
+void ArtImage::Rect(int first, int second, int* left, int* top, int* right, int* bottom) {
     *left = first;
     *top = second;
     if (!image) {
@@ -3050,7 +3051,7 @@ void ImagePrefix::Rect(int first, int second, int* left, int* top, int* right, i
     }
 }
 // Loads the image; the size is w by h when both are above 0, else the image's own size.
-AnimationPrefix::AnimationPrefix(const char* path, int w, int h) {
+ImgImage::ImgImage(const char* path, int w, int h) {
     handle = gxGetImage(path);
     if (w > 0 && h > 0) {
         width = (float)w;
@@ -3060,18 +3061,18 @@ AnimationPrefix::AnimationPrefix(const char* path, int w, int h) {
         height = (float)GetImageHeight(handle);
     }
 }
-AnimationPrefix::~AnimationPrefix(void) {
+ImgImage::~ImgImage(void) {
     ReleaseImage(handle);
 }
 // The number of pictures in the image.
-int AnimationPrefix::PictureCount(void) {
+int ImgImage::PictureCount(void) {
     int result = GetImagePictureCount(handle);
     if (result) result = GetImagePictureCount(handle);
     return result;
 }
 // Draws picture (frame modulo the picture count) at (x, y), stretched to width by height; nothing for frame
 // 0xFFFFFFFF.
-void AnimationPrefix::Draw(int x, int y, int unused, unsigned int p_frame) {
+void ImgImage::Draw(int x, int y, int unused, unsigned int p_frame) {
     u32 frame = p_frame;
     if (GetImagePictureCount(handle)) {
         float zero = (0.0f);
@@ -3084,19 +3085,19 @@ void AnimationPrefix::Draw(int x, int y, int unused, unsigned int p_frame) {
     }
 }
 // The rectangle at (first, second) of width by height.
-void AnimationPrefix::Rect(int first, int second, int* left, int* top, int* right, int* bottom) {
+void ImgImage::Rect(int first, int second, int* left, int* top, int* right, int* bottom) {
     *left = first;
     *top = second;
     *right = *left + (int)width;
     *bottom = *top + (int)height;
 }
 // Whether the test point is inside the rectangle at (x, y).
-int AnimationPrefix::Hit(int x, int y, int testX, int testY) {
+int ImgImage::Hit(int x, int y, int testX, int testY) {
     int bottom, right, top, left;
     Rect(x, y, &left, &top, &right, &bottom);
     return testX >= left && testX < right && testY >= top && testY < bottom;
 }
-int AnimationPrefix::Frames(void) {
+int ImgImage::Frames(void) {
     return GetImagePictureCount(handle);
 }
 // A list of strings drawn on a circle (radius from the layout); the layout names the font, and a missing font panics.
@@ -3646,7 +3647,7 @@ TextBox::TextBox(const char* context, UIDesc* desc) : UIWidget(desc) {
     else
         this->context = GetLocalizedString(desc->style);
     font = gTextGetFont(desc->name);
-    style = desc->field90;
+    style = desc->offColor;
     flags = desc->flags;
     scale = desc->scale / (float)GetGTextFontHeight(font);
     owned = 0;

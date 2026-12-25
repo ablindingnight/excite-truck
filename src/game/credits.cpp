@@ -68,7 +68,7 @@ void FadeInCredits(void);
 void FadeOutCredits(void);
 
 // The actual startup stores identify a 20-byte sentinel, rather than 24.
-FixedSimpleArray<MenuState*, 50> gCreditStates;
+FixedSimpleArray<UICustomControl*, 50> gCreditStates;
 CreditsFade* gCreditsFade;
 CreditBackgroundFields* gCreditBackground;
 CreditsKeyEnabler* gCreditsKeyEnabler;
@@ -105,7 +105,7 @@ struct CreditFontGroupFields {
 };
 // The credits' menu states: menu items of type 5 point at one. Their declaration order matters.
 // The fade that times the whole credits run; one lives on ShowCredits's stack (gCreditsFade points at it).
-class CreditsFade : public MenuState {
+class CreditsFade : public UICustomControl {
 public:
     CreditsFade(void);
     virtual ~CreditsFade(void);
@@ -118,7 +118,7 @@ public:
 };
 
 // The credits' background: fire and smoke glyph sprays (gCreditBackground points at it).
-class CreditBackgroundFields : public MenuState {
+class CreditBackgroundFields : public UICustomControl {
 public:
     CreditBackgroundFields(void);
     virtual ~CreditBackgroundFields(void);
@@ -131,7 +131,7 @@ public:
 };
 
 // "firetext" item ("TextWoot"): types its text out, with sparks at the caret.
-class CreditsFireText : public MenuState {
+class CreditsFireText : public UICustomControl {
 public:
     CreditsFireText(void);
     virtual void Draw(void);
@@ -147,7 +147,7 @@ typedef char CreditsFireTextSize[sizeof(CreditsFireText) == 0xBC ? 1 : -1];
 #endif
 
 // "ExtraDelay" item: swaps the text-hold time gCreditsHoldTime while its page is shown.
-class CreditsExtraDelay : public MenuState {
+class CreditsExtraDelay : public UICustomControl {
 public:
     CreditsExtraDelay(void);
     virtual void Enter(void);
@@ -159,7 +159,7 @@ public:
 };
 
 // "KeyEnabler" item: keys are allowed once its timer runs out (gCreditsKeyEnabler points at it).
-class CreditsKeyEnabler : public MenuState {
+class CreditsKeyEnabler : public UICustomControl {
 public:
     CreditsKeyEnabler(void);
     virtual ~CreditsKeyEnabler(void);
@@ -173,7 +173,7 @@ public:
 };
 
 // "QuitHotkey" item: any key ends the credits once keys are enabled.
-class CreditsQuitHotkey : public MenuState {
+class CreditsQuitHotkey : public UICustomControl {
 public:
     CreditsQuitHotkey(void) {}
     virtual int Key(int key);

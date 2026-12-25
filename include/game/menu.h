@@ -53,7 +53,7 @@ struct MenuItem {
         arg1 = 0;
     }
     // A control (type 5).
-    MenuItem(const char* n, class MenuState* s) {
+    MenuItem(const char* n, class UICustomControl* s) {
         name = n;
         type = 5;
         data = s;

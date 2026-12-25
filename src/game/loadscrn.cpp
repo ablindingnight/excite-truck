@@ -21,7 +21,7 @@
 #include "game/menustate.h"
 #include "game/mathutil.h"
 
-class LoadScreenState : public MenuState {
+class LoadScreenState : public UICustomControl {
 public:
     LoadScreenState(EventInfo* event, int difficulty) {
         this->event = event;

@@ -290,7 +290,7 @@ public:
 
 /* Class name unproven */
 // Stats page: the StatsTable of the chosen course.
-class StatsPage : public StatsTable, public MenuState {
+class StatsPage : public StatsTable, public UICustomControl {
 public:
     EvPicker* picker;  // offset 0x4C
     StatsPage(EvPicker* p) { picker = p; }
@@ -305,7 +305,7 @@ public:
 
 /* Class name unproven */
 // Course texture page: a DynoTex of the event pictures plus the chosen course.
-class CourseTex : public DynoTex, public MenuState {
+class CourseTex : public DynoTex, public UICustomControl {
 public:
     CourseTex(const PathEventList* unlocks) : DynoTex(unlocks->count, 0) {
         for (int i = 0; i < unlocks->count; i++) {
@@ -360,7 +360,7 @@ struct GroupEntry {
 
 /* Class name unproven */
 // Location (country) screen of the multiplayer course choice ("multi_country.lyt").
-class CountryScreen : public MenuState {
+class CountryScreen : public UICustomControl {
 public:
     CountryScreen(PathEventList* events);
     virtual ~CountryScreen(void) {}
@@ -382,7 +382,7 @@ public:
 
 /* Class name unproven */
 // Course screen of one location ("multi_course.lyt").
-class CourseScreen : public MenuState {
+class CourseScreen : public UICustomControl {
 public:
     CourseScreen(const char* group, PathEventList* l);
     virtual ~CourseScreen(void) {}
@@ -482,11 +482,11 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
         CaptionItem("#course_name", tex.name, 0),
         MenuItem("#trackmap", 0x12, &tex, 0, 0),
         MenuItem("#trackmap", 2, &tex.id, 0, 0),
-        MenuItem(0, 5, (MenuState*)&tex, 0, 0),
+        MenuItem(0, 5, (UICustomControl*)&tex, 0, 0),
         CaptionItem("#track_movie", loc.movie, 0x20),
         MenuItem("Stat", 0xD, &stats, 0, 0),
         MenuItem("Value", 0xD, &stats, 1, 0),
-        MenuItem(0, 5, (MenuState*)&stats, 0, 0),
+        MenuItem(0, 5, (UICustomControl*)&stats, 0, 0),
         MenuItem(UiAnimeTick),
         sMenuEnd,
     };

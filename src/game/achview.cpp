@@ -298,7 +298,7 @@ static inline void SetTrophy(AchievementTrophyModel* m, s32 cat, s32 level) {
 }
 
 // The trophy's menu widget: the viewer, the level and its caption.
-class TrophyController : public MenuState {
+class TrophyController : public UICustomControl {
 public:
     TrophyController(AchievementTrophyModel* v, s32 cat, s32 lvl) {
         view = v;
@@ -363,7 +363,7 @@ public:
 };
 
 // One achievement category shown in the viewer.
-class AchView : public MenuState {
+class AchView : public UICustomControl {
 public:
     AchView(int idx, int cat, f32 rate) {
         index = idx;
@@ -563,7 +563,7 @@ public:
 };
 
 // The two-sided trophy's menu widget: a view and the row it shows.
-class TrophyFace : public MenuState {
+class TrophyFace : public UICustomControl {
 public:
     TrophyFace(AchievementTrophyModel* v, AchView* row) {
         view = v;

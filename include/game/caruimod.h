@@ -7,7 +7,7 @@
 
 class CarUIModel;
 
-class CarUIState : public MenuState {
+class CarUIState : public UICustomControl {
 public:
     CarUIState(void) { active = 0; }
     virtual ~CarUIState(void) {}

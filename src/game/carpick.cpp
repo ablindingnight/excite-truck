@@ -42,14 +42,14 @@ struct EventRecordRow {
 // "car_icon" widget beside each event row: the car and colour its record was set with.
 // One car icon on the pick screen: a menu state (menu items "car_icon_N" point at it) that draws the chosen car's
 // icon in a frame. Its vtable is lbl_80345A30 (__vt__13CarIconWidget), followed in .data by the zero-filled space
-// of this unit's weak MenuState copy.
+// of this unit's weak UICustomControl copy.
 #include "game/statchoice.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 #include "game/statistic.h"
 #include "game/keycode.h"
 class Statistic;
-class CarIconWidget : public MenuState {
+class CarIconWidget : public UICustomControl {
 public:
     CarIconWidget(void);
     virtual ~CarIconWidget(void);
