@@ -47,12 +47,9 @@ struct RaceSetup;
 #include "game/math_types.h"
 #include "game/plainvec.h"
 #include <stdarg.h>
+#include <stdlib.h>
 #include "game/byteswap.h"
 
-
-extern "C" {
-void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-}
 
 #include "game/strcopy.h"
 

@@ -23,6 +23,7 @@
 #include "game/shapes.h"
 #include "game/phobconfig.h"
 #include <revolution/MTX/vec.h>
+#include <stdlib.h>
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 #include "game/floatops.h"
@@ -31,7 +32,6 @@
 #include "game/soevent.h"
 
 extern "C" {
-void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 void* search_sorted_array(const void* key, const void* base, u32 count, u32 size,
                           int (*compare)(const void*, const void*));  // bsearch
 }

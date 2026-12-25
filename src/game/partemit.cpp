@@ -27,6 +27,7 @@ struct PartSys;
 #include "game/rvec.h"
 #include "game/partemit.h"
 #include <revolution/MTX/vec.h>
+#include <stdlib.h>
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 #include "game/vec3_inl.h"
@@ -99,7 +100,6 @@ struct SpawnParams {
 
 
 extern "C" {
-void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 void* search_sorted_array(const void* key, const void* base, u32 count, u32 size,
                           int (*compare)(const void*, const void*));  // bsearch
 }

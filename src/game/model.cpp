@@ -23,10 +23,6 @@
 #include "game/byteswap.h"
 
 
-extern "C" {
-void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-}
-
 struct MSphere {
     ValVec3 c;  // offset 0x0
     f32 r;    // offset 0xC
@@ -36,6 +32,7 @@ struct MSphere {
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 #include <revolution/OS/OSCache.h>
+#include <stdlib.h>
 #include "game/stub15.h"
 
 // One render request: a prim queued on a texture node (0x14).

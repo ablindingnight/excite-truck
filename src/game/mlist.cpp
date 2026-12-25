@@ -18,10 +18,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/byteswap.h"
 #include <math.h>
-
-extern "C" {
-void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-}
+#include <stdlib.h>
 
 
 #include "game/mtx33.h"

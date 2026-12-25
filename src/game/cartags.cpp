@@ -18,6 +18,7 @@
 #include "game/raceopts.h"
 #include "game/mathutil.h"
 #include <revolution/MTX/vec.h>
+#include <stdlib.h>
 #include "macros.h"
 #include "game/eventtype.h"
 #include "game/dashhelper.h"
@@ -28,10 +29,6 @@ struct TagSlot {
     TagSlot(void) {}
     u8 data[0x1C];
 };
-
-extern "C" {
-void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-}
 
 GTextFont* gCarTagFont;    // font
 gArtSet* gCarTagGemArt;  // gem art

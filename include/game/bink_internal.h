@@ -525,10 +525,6 @@ typedef struct BinkInfo8011 {
 } BinkInfo8011;
 
 extern void *AXAcquireVoice(u32 prio, void *callback, u32 context);
-extern void AXSetVoiceSrcType(void *vpb, u32 type);
-extern void AXSetVoiceSrc(void *vpb, AXPBSRC *src);
-extern void AXSetVoiceSrcRatio(void *vpb, f32 ratio);
-extern void AXSetVoiceAdpcm(void *vpb, AXPBADPCM *adpcm);
 s32 NullTrackGetBuffer(void);
 s32 NullTrackCommit(void);
 

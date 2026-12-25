@@ -16,10 +16,6 @@
 #include <ctype.h>
 #include "game/mcchunk.h"
 
-extern "C" {
-void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-}
-
 #define OPT_SECTION_NONE 18
 #define OPT_MAX_ITEMS 500
 #define OPT_MAX_CALLBACKS 8

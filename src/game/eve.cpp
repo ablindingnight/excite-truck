@@ -20,10 +20,6 @@
 #include "game/strcopy.h"
 #include "game/strlist.h"
 
-extern "C" {
-void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const void*));
-}
-
 #include "game/league.h"
 #include "game/evemode.h"
 

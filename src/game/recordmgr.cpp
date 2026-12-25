@@ -8,6 +8,7 @@
 #include "game/amaster.h"
 #include "game/mem.h"
 #include <string.h>
+#include <stdlib.h>
 #include "game/common.h"
 #include "game/floatops.h"
 #include "game/gamelistener.h"
@@ -20,13 +21,6 @@
 #include "game/raceopts.h"
 #include "game/deity.h"
 #include "game/league.h"
-
-extern "C" {
-void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-           // racer count
-          // racer id
-           // total laps
-}
 
 
 // A car's race result (0x1C).

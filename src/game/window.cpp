@@ -21,10 +21,6 @@ class UIWidget;
 #include "game/menu.h"
 #include "game/halfblack.h"
 
-extern "C" {
-void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-}
-
 #include "game/uiwidget.h"
 #include "game/window.h"
 #include "game/keycode.h"

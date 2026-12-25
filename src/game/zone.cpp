@@ -61,6 +61,7 @@
 #include "game/gamedb.h"
 #include "game/nearzero.h"
 #include <revolution/MTX/vec.h>
+#include <stdlib.h>
 #include "game/floatops.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
@@ -1913,10 +1914,6 @@ int ZoneHud::Update(ZoneCar* zone_car) {
     }
     layout->Update();
     return state != 4;
-}
-
-extern "C" {
-void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 }
 
 void ZoneInit(void) {}

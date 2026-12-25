@@ -52,6 +52,7 @@ void OnStuntPartTrackDraw(void);
 #include <revolution/MTX.h>
 #include "game/mathutil.h"
 #include <math.h>
+#include <stdlib.h>
 #include "game/vec3_inl.h"
 #include "game/skid.h"
 #include "game/smoke.h"
@@ -70,11 +71,6 @@ struct EfxGlobals {
 };
 
 // CarInfo: game/carinfo.h (GetCarInfo; was a local CarDef view).
-
-extern "C" {
-void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-
-}
 
 
 

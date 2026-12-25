@@ -3,6 +3,7 @@
 #include "game/bink_internal.h"
 #include "game/ptrint.h"
 #include <math.h>
+#include <stdlib.h>
 
 /* .data owned by this unit (0x80329DA8-0x80329E2C): the Huffman table pointers; the switch jump tables of
    ExpandPlane follow them. */
@@ -1750,8 +1751,6 @@ void RADSetMemory(void *malloc_callback, void *free_callback) {
 extern void *gRadUserMalloc;
 extern void *gRadUserFree;
 extern u32 gPushedCount;
-extern void *malloc(size_t);
-extern void free(void *);
 extern void *radmalloc(s32);
 void *radmalloc(s32 bytes) {
     PtrInt base;

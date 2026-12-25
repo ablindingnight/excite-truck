@@ -18,10 +18,6 @@
 #include "game/eventtype.h"
 #include "game/cartypes.h"
 
-extern "C" {
-void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const void*));
-}
-
 struct EventType {
     u32 id;
     const char* name;

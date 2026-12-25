@@ -34,6 +34,7 @@
 #include "game/rotvec.h"
 #include <string.h>
 #include <math.h>
+#include <stdlib.h>
 #include "game/mathutil.h"
 
 
@@ -297,10 +298,6 @@ void MeetAdjacentAngleWindows(AngleRef* a, AngleRef* b, f32 wrap) {
     }
     *AngleHi(a) = v;
     *AngleLo(b) = v;
-}
-
-extern "C" {
-void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 }
 
 // Collects the usable regions for `line` (PrepareCameraRegions), then (when id bit 8 is set) makes each camera group's

@@ -183,7 +183,6 @@ extern void SpuHandleWpadConnect(int channel, int result);
 extern float gRemoteSpeakerVolumes[];
 
 int gSpuAppliedOutputMode = kSpuOutputModeUnapplied;  // output mode last applied
-extern "C" void AXQuit(void);
 
 extern void SpuRemotePlayCallback(s32 channel, s32 result);
 void MarkRemoteSpeakerReady(s32 chan, s32 result);
@@ -436,8 +435,6 @@ extern void *gSpuAramAllocation;
 extern void *gSpuAramBase;
 extern PtrInt gSpuZeroAram;  // ARAM address of the zero area
 
-extern "C" void AXSetVoiceType(AXVPB *vpb, u16 type);
-
 extern "C" long long OSGetTime(void);
 
 extern void RefillStreamingVoiceBuffers(void);
@@ -498,8 +495,6 @@ void SpuBegin(void) {
 
 extern unsigned char gSpuRunning;
 
-extern "C" void AXQuit(void);
-extern "C" void AIReset(void);
 // Shuts the Spu down: stops its alarm, frees the 32 voices (reporting any still playing), reports samples still
 // referenced, frees the tables and quits AX.
 void SpuShutdown(void) {
@@ -848,14 +843,6 @@ void SetSpuOutputMode(int mode) {
 extern int gSpuAppliedOutputMode;  // output mode last applied
 extern int gSpuRemotesUsedIndex;
 extern unsigned int gSpuRemotesUsed[10];  // remotes used in each of the last 10 updates
-extern "C" void AXSetVoiceVe(AXVPB *vpb, AXPBVE *ve);
-extern "C" void AXSetVoiceAdpcm(AXVPB *vpb, AXPBADPCM *adpcm);
-extern "C" void AXSetVoiceSrcType(AXVPB *vpb, u32 type);
-extern "C" void AXSetVoiceSrc(AXVPB *vpb, AXPBSRC *src);
-extern "C" void AXSetVoiceSrcRatio(AXVPB *vpb, float ratio);
-extern "C" void AXSetVoiceMix(AXVPB *vpb, AXPBMIX *mix);
-extern "C" void AXSetVoiceRmtOn(AXVPB *vpb, u16 on);
-extern "C" void AXSetVoiceRmtMix(AXVPB *vpb, AXPBRMTMIX *mix);
 
 // Per-frame voice update (from the AX callback): applies output-mode changes, stops and starts voices (setting up
 // their addresses for in-memory or streaming PCM16/ADPCM samples), and sets pitch, volume, pan and remote-speaker

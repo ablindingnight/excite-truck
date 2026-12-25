@@ -10,6 +10,7 @@
 struct RaceSetup;
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include "game/common.h"
 #include "game/idealres.h"
 #include "game/carrival.h"
@@ -24,10 +25,6 @@ struct RaceSetup;
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 #include "game/mathutil.h"
-
-extern "C" {
-void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-}
 
 
 

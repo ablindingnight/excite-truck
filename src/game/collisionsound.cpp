@@ -8,6 +8,7 @@
 #include "game/physics.h"
 #include <revolution/MTX/vec.h>
 #include <string.h>
+#include <stdlib.h>
 #include "game/common.h"
 #include "game/vec3_inl.h"
 #include "game/trailevent.h"
@@ -74,9 +75,6 @@ struct KeyInfo {
 };
 
 extern const KeyInfo gCollisionKeyInfo[43];
-extern "C" {
-void qsort(void*, size_t, size_t, int (*)(const void*, const void*));
-}
 extern int gCollisionEffectFrames[kRaceCarSlots];
 extern CollisionSoundManager* gCollisionSoundManagerPtr;
 

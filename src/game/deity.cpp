@@ -10,6 +10,7 @@
 #include "game/mem.h"
 #include "game/bound.h"
 #include <string.h>
+#include <stdlib.h>
 #include "game/common.h"
 #include "game/placecar.h"
 #include "game/nearzero.h"
@@ -46,10 +47,6 @@
 #include "game/aiskill.h"
 #include "game/stubs.h"
 #include "game/subtask.h"
-
-extern "C" {
-void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-}
 
 struct Crossing {
     s32 car;

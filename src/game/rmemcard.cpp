@@ -23,12 +23,6 @@
 #include <revolution/NAND/nand.h>
 #include "game/mcsys.h"
 
-extern "C" {
-
-
-s32 NANDCreateAsync(const char* path, u8 perm, u8 attr, NANDAsyncCallback cb, NANDCommandBlock* block);
-}
-
 
 // One asynchronous file write.
 // Writer::state: one NAND file write (create, open, write, close). Each NAND_START names the next
