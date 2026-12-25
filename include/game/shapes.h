@@ -138,6 +138,8 @@ public:
     virtual void SetCarFrictionFlags(u32 v);
     virtual void InvalidatePosition(void) { last_update_frame = -1; }
     virtual void DrawDebug(void);
+    void Update(void);
+    void Scale(f32 s);
     CollShape* vols[16];  // offset 0x24: the spheres
     SpherePart parts[16];  // offset 0x64: each sphere, unscaled
     ValVec3 box_half;   // offset 0x164
@@ -253,6 +255,7 @@ public:
     f32 HalfZ(void) const { return half.z; }
     f32 Rad(void) const { return radius; }
     RVec3 HalfSize(void) const { return RVec3(HalfX(), HalfY(), HalfZ()); }
+    RVec3 GetPosition(void);
     RVec3 half;  // offset 0x24
     f32 radius;  // offset 0x30
     s32 linked_ends;     // offset 0x34
@@ -277,6 +280,7 @@ public:
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void) { return radius; }
     virtual void DrawDebug(void);
+    void SetParams(f32 r, u32 a, u32 b);
     f32 radius;  // offset 0x24
     s32 first_particle;     // offset 0x28
     s32 particle_end;     // offset 0x2C
@@ -385,6 +389,8 @@ public:
     }
     virtual u32 GetEventId(void) { return event_id; }
     virtual void SetEventId(u32 id) { event_id = id; }
+    void DropToGround(void);
+    void OnCarHit(const RVec3* contact_point, void* car, const RVec3* impulse);
     ValMatrix pose;     // offset 0x4
     s32 event_id;            // offset 0x34, the scripted event it starts when hit (soevent)
     u32 id;                 // offset 0x38

@@ -47,7 +47,7 @@ CollVolume::CollVolume(void) {
     ResetGroundHint(hint);
 }
 
-void SetPhobStatePacketOffset(CollVolume* v, s32 offset) { v->draw_state_offset = offset; }
+void CollVolume::SetStatePacketOffset(s32 packet_offset) { draw_state_offset = packet_offset; }
 
 void CollVolume::Init(BodyDesc* d) {
     desc = d;

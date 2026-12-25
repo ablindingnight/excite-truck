@@ -53,11 +53,7 @@ static inline RVec3 VMax(const ValVec3& a, const ValVec3& b) {
     return RVec3(MaxF(a.x, b.x), MaxF(a.y, b.y), MaxF(a.z, b.z));
 }
 
-void OnCarHitStaticObject(StaticCollObject* p, const RVec3* contact_point, void* f, const RVec3* impulse);
-
 // A bounding plane: unit normal plus distance.
-
-void DropAttachedVolumeToGround(StaticCollObject* obj);
 
 
 int CollideSphereWithPoint(CollShape* shape, const RVec3* sphere_center, const RVec3* contact_point, int surface,
@@ -423,7 +419,7 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
                 int now = tree->IsEnabled();
                 if (was && !now) {
                     tree->SetEnabled(was);
-                    OnCarHitStaticObject((StaticCollObject*)other_shape->data, contact_point, pb, &J);
+                    ((StaticCollObject*)other_shape->data)->OnCarHit(contact_point, pb, &J);
                     tree->SetEnabled(now);
                 }
             }
@@ -1017,11 +1013,9 @@ void CollideTubeFlatSphere(TubeShape* tube, FlatSphereShape* flat_sphere) {
     SphereCollideTube(flat_sphere, tube);
 }
 
-RVec3 GetShapePosition(BoxShape* box);
-
 // Sets flat sphere p's radius from how edge-on it is to box q, then collides them.
 void CollideFlatSphereBox(FlatSphereShape* flat_sphere, BoxShape* box, const RVec3* off, const RVec3* dir) {
-    RVec3 c = GetShapePosition(box);
+    RVec3 c = box->GetPosition();
     RVec3 d;
     SubtractVec3(&d, c, flat_sphere->world_center);
     f32 distance_squared = PSVECSquareDistance(&c, &flat_sphere->world_center);
@@ -1496,7 +1490,7 @@ void CollShape::Push(void* by, const RVec3& impulse, const RVec3& at, int kind, 
     if (owner) {
         Body()->Push(this, by, &impulse, &at, kind, at2, c, weight);
     } else if (data) {
-        OnCarHitStaticObject((StaticCollObject*)data, &at, c, &impulse);
+        ((StaticCollObject*)data)->OnCarHit(&at, c, &impulse);
     }
 }
 
@@ -1886,11 +1880,11 @@ SphereGroup::~SphereGroup(void) {
 void SphereGroup::UpdatePosition(void) {
     this->child->UpdatePosition(); }
 
-void UpdateSphereGroup(SphereGroup* group) {
-    if (gPhysicsFrame != group->last_update_frame) {
-        group->last_update_frame = gPhysicsFrame;
-        for (int i = 0; i < group->count; i++) {
-            group->vols[i]->UpdatePosition();
+void SphereGroup::Update(void) {
+    if (gPhysicsFrame != last_update_frame) {
+        last_update_frame = gPhysicsFrame;
+        for (int i = 0; i < count; i++) {
+            vols[i]->UpdatePosition();
         }
     }
 }
@@ -1951,7 +1945,7 @@ static inline f32 DistSq(const RVec3* a, const RVec3* b) {
 
 // d = p's frame centre relative to box q's centre.
 static inline void FromBoxCentre(RVec3* d, SphereGroup* group, BoxShape* box) {
-    RVec3 c = GetShapePosition(box);
+    RVec3 c = box->GetPosition();
     const ValMatrix* fp = group->frame;
     SubtractVec3(d, fp->pos, c);
 }
@@ -1971,7 +1965,7 @@ static inline void HitGroup(SphereGroup* group, SphereGroup* other_group) {
     f32 dd = DistSq(&group->frame->pos, &other_group->frame->pos);
     f32 r = group->radius + other_group->radius;
     if (dd < Sq(r)) {
-        UpdateSphereGroup(other_group);
+        other_group->Update();
         for (int i = 0; i < other_group->count; i++) {
             CollideSphereWithBox((SphereShape*)other_group->vols[i], group->child, 0, 0);
         }
@@ -2007,7 +2001,7 @@ void SphereGroup::Collide(CollShape* other) {
             l.x = x;
             l.y = y;
             l.z = z;
-            UpdateSphereGroup(this);
+            Update();
             for (int i = 0; i < this->count; i++) {
                 CollideSphereWithBox((SphereShape*)this->vols[i], (BoxShape*)other, 0, &l);
             }
@@ -2062,7 +2056,7 @@ void SphereGroup::Collide(CollShape* other) {
     } else if (type == 'TUBE') {
         CollideTubeBox((TubeShape*)other, this->child);
     } else if (type == 'RING') {
-        UpdateSphereGroup(this);
+        Update();
         for (int i = 0; i < this->count; i++) {
             CollideSphereRing((SphereShape*)this->vols[i], (RingVol*)other);
         }
@@ -2072,7 +2066,7 @@ void SphereGroup::Collide(CollShape* other) {
         // Collide sphere volumes and car wheels against convex polyhedra or triangle meshes.
         int id;
         CarBody* car;
-        UpdateSphereGroup(this);
+        Update();
         for (int i = 0; i < this->count; i++) {
             other->Collide(this->vols[i]);
         }
@@ -2094,7 +2088,7 @@ void SphereGroup::Collide(CollShape* other) {
         }
     } else if (type == 'PMSH') {
         CarBody* car;
-        UpdateSphereGroup(this);
+        Update();
         for (int i = 0; i < this->count; i++) {
             other->Collide(this->vols[i]);
         }
@@ -2131,7 +2125,7 @@ void SphereGroup::CollideGround(void) {
     RVec3 hits[64];
     ValVec3 wp;
     CarBody* car;
-    UpdateSphereGroup(this);
+    Update();
     for (int i = 0; i < this->count; i++) {
         this->vols[i]->CollideGround();
     }
@@ -2169,7 +2163,7 @@ int SphereGroup::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3
     f32 proj = PSVECDotProduct(&d, dir);
     f32 rad = this->radius;
     if (proj >= -rad && proj < *t + rad) {
-        UpdateSphereGroup(this);
+        Update();
         int hit = 0;
         for (int i = 0; i < this->count; i++) {
             SphereShape* sphere = (SphereShape*)this->vols[i];
@@ -2216,19 +2210,19 @@ void SphereGroup::DrawDebug(void) {
 }
 
 // Scales the group and its members by s.
-void ScaleSphereGroup(SphereGroup* group, f32 s) {
-    group->radius = group->base_radius * s;
-    for (int i = 0; i < group->count; i++) {
-        SpherePart* e = &group->parts[i];
+void SphereGroup::Scale(f32 s) {
+    radius = base_radius * s;
+    for (int i = 0; i < count; i++) {
+        SpherePart* e = &parts[i];
         RVec3 t;
         ScaleVector(&t, e->center, s);
-        ((SphereShape*)group->vols[i])->center = t;
-        ((SphereShape*)group->vols[i])->radius = e->radius * s;
+        ((SphereShape*)vols[i])->center = t;
+        ((SphereShape*)vols[i])->radius = e->radius * s;
     }
-    f32 x = group->box_half.x * s;
-    f32 y = group->box_half.y * s;
-    f32 z = group->box_half.z * s;
-    BoxShape* b = group->child;
+    f32 x = box_half.x * s;
+    f32 y = box_half.y * s;
+    f32 z = box_half.z * s;
+    BoxShape* b = child;
     b->half.x = x;
     b->half.y = y;
     b->half.z = z;
@@ -2394,8 +2388,8 @@ int BoxShape::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n
     return 0;
 }
 
-RVec3 GetShapePosition(BoxShape* box) {
-    const ValMatrix* o = box->GetFrame();
+RVec3 BoxShape::GetPosition(void) {
+    const ValMatrix* o = GetFrame();
     return o->pos;
 }
 
@@ -2447,13 +2441,13 @@ void OrientedBoxShape::UpdatePosition(void) {
 RagdollShape::RagdollShape(const ValMatrix* frame, PSys* strip, CollVolume* owner, f32 r)
     : CollShape(frame, owner, 'RAGD', 1.0f, 1.0f) {
     this->particle_system = strip;
-    SetRagdollShapeParams(this, r, 0, -1);
+    SetParams(r, 0, -1);
 }
 
-void SetRagdollShapeParams(RagdollShape* ragdoll, f32 r, u32 a, u32 b) {
-    ragdoll->radius = r;
-    ragdoll->first_particle = a;
-    ragdoll->particle_end = b;
+void RagdollShape::SetParams(f32 r, u32 a, u32 b) {
+    radius = r;
+    first_particle = a;
+    particle_end = b;
 }
 
 void RagdollShape::GetBounds(RVec3* lo, RVec3* hi) const {
@@ -2905,23 +2899,23 @@ void SetStaticCollEnabled(StaticCollObject* obj, u32 enabled) {
 const char* StaticCollObject::DynoName(void) { return node->GetString("dyno", "unknown"); }
 
 // Refreshes the attached volume and drops it (and the anchor) onto the ground.
-void DropAttachedVolumeToGround(StaticCollObject* obj) {
-    obj->enabled = 1;
-    obj->shape->UpdatePosition();
-    CollShape* shape = obj->shape;
-    s32 type = shape->type;
+void StaticCollObject::DropToGround(void) {
+    enabled = 1;
+    shape->UpdatePosition();
+    CollShape* s = shape;
+    s32 type = s->type;
     if (type == 'SPHR') {
-        GetGroundHeightAt(((SphereShape*)shape)->world_center.x, ((SphereShape*)shape)->world_center.z,
-                          &((SphereShape*)shape)->world_center.y, 0);
-        GetGroundHeightAt(obj->pose.pos.x, obj->pose.pos.z, &obj->pose.pos.y, 0);
+        GetGroundHeightAt(((SphereShape*)s)->world_center.x, ((SphereShape*)s)->world_center.z,
+                          &((SphereShape*)s)->world_center.y, 0);
+        GetGroundHeightAt(pose.pos.x, pose.pos.z, &pose.pos.y, 0);
     }
     if (type == 'TUBE') {
-        f32 dir = obj->pose.rot.z.y > 0.0f ? -1.0f : 1.0f;
-        f32 len = ((TubeShape*)obj->shape)->half;
+        f32 dir = pose.rot.z.y > 0.0f ? -1.0f : 1.0f;
+        f32 len = ((TubeShape*)shape)->half;
         f32 r = dir * len;
         ValVec3 end;
-        AddScaledVec3(&end, obj->pose.pos, obj->pose.rot.z, r);
-        GetGroundHeightAt(end.x, end.z, &obj->pose.pos.y, 0);
+        AddScaledVec3(&end, pose.pos, pose.rot.z, r);
+        GetGroundHeightAt(end.x, end.z, &pose.pos.y, 0);
     }
 }
 
@@ -2937,11 +2931,11 @@ void NotifyStaticObjectRemoved(StaticCollObject* obj) {
     }
 }
 
-void OnCarHitStaticObject(StaticCollObject* p, const RVec3* contact_point, void* f, const RVec3* impulse) {
-    if (p->enabled) {
-        HandleCarHitSObj(p, contact_point, (CarBody*)f);
-        if (p->node) {
-            ProcessCarEvent(p, contact_point, (CollVolume*)f, impulse);
+void StaticCollObject::OnCarHit(const RVec3* contact_point, void* car, const RVec3* impulse) {
+    if (enabled) {
+        HandleCarHitSObj(this, contact_point, (CarBody*)car);
+        if (node) {
+            ProcessCarEvent(this, contact_point, (CollVolume*)car, impulse);
         }
     }
 }
@@ -2953,7 +2947,7 @@ StaticCollObject::StaticCollObject(u32 a, u32 b, CollShape* s, const ValMatrix* 
     shape = s;
     pose = *f;
     s->SetData((u8*)this);
-    DropAttachedVolumeToGround(this);
+    DropToGround();
 }
 
 // Static object from file data (byte-swapped when `swap`); its collision volume is built in place at
@@ -2989,7 +2983,7 @@ StaticCollObject::StaticCollObject(bool swap, u8* vol) {
         this->shape = 0;
         break;
     }
-    DropAttachedVolumeToGround(this);
+    DropToGround();
 }
 
 void LoadTrackMesh(void) { gTrackCollisionMesh = LoadPMesh("track.msh"); }

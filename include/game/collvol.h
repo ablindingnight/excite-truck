@@ -57,6 +57,7 @@ public:
     void Transform(void);  // the worker Update calls
     void AddShape(CollShape* shape);
     void Xform(RVec3* out, const RVec3* in);
+    void SetStatePacketOffset(s32 packet_offset);
     // World is inline, defined in ball.cpp.
     const s16* Hint(void) { return hint; }
     void SetHint(int ground_hint) { hint[0] = ground_hint; }
@@ -92,6 +93,5 @@ static inline int IsCar(const CollVolume* o) {
     return t == 'CAR ' || t == 'PCAR' || t == 'ACAR' || t == 'NCAR';
 }
 
-void SetPhobStatePacketOffset(CollVolume* p, s32 offset);
 
 #endif

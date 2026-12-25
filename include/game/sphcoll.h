@@ -11,8 +11,6 @@ class StaticCollObject;
 
 f32 CalculateContactImpulse(const RVec3* com, const RVec3* contact_velocity, const Mat3* iinv,
                             const RVec3* contact_point, const RVec3* normal, f32 mass, f32 restitution);
-void ScaleSphereGroup(SphereGroup* group, f32 s);
-void SetRagdollShapeParams(RagdollShape* ragdoll, f32 r, u32 a, u32 b);
 SolGroup* LoadSolFile(const char* name);
 void EnableAllStaticColl(SolGroup* group);
 void NotifySolGroupAdded(SolGroup* group);

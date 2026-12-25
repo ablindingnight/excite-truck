@@ -473,7 +473,7 @@ CollVolume* CreatePhobOfType(BodyDesc* message, s32 pos) {
         if (t->create) {
             p = t->create();
             if (p) {
-                SetPhobStatePacketOffset(p, pos);
+                p->SetStatePacketOffset(pos);
                 p->Init(message);
             } else {
                 GamePanic("Can't create phobtype %s", FourCCToString(message->kind));

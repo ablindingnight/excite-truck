@@ -783,7 +783,7 @@ void FencePole::Reset(void) {
             if (o->prev) {
                 f32 r = 0.5f + 1.1f * PSVECDistance(&o->restPose.pos, &o->prev->restPose.pos);
                 if (o->ragdoll_shape) {
-                    SetRagdollShapeParams(o->ragdoll_shape, r, nv, nv + 5);
+                    o->ragdoll_shape->SetParams(r, nv, nv + 5);
                 }
                 ValVec3 b;
                 TransformPointByMtx(&b, o->prev->anchor, &o->prev->restPose);
