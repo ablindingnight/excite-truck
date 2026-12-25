@@ -624,7 +624,7 @@ Shuffle<Ul,50>__FP23FixedSimpleArray<Ul,50>_v = .text:0x80017D5C; // type:functi
 BuildAIMap__FP6DAVMapiP6DAVMap = .text:0x80017DD4; // type:function size:0x16C
 IsSinglePlayer__Fv = .text:0x80017F40; // type:function size:0x2C
 GetNumRacers__Fl = .text:0x80017F6C; // type:function size:0xC4
-ApplyForceChassis__FP6DAVMapl = .text:0x80018030; // type:function size:0xCC
+ApplyForceChassis__6DAVMapFl = .text:0x80018030; // type:function size:0xCC
 ApplyVehicleMap__6DAVMapFl = .text:0x800180FC; // type:function size:0x1A4
 Append__6DAVMapFP6DAVMap = .text:0x800182A0; // type:function size:0x78
 Build__6DAVMapFl = .text:0x80018318; // type:function size:0xA8
@@ -7031,7 +7031,7 @@ DispatchSphereContact__FP9CollShapeP9CollShapePC5RVec3PC5RVec3P9CollShapeP9CollS
 CollideSphereWithPoint__FP9CollShapePC5RVec3PC5RVec3iP9CollShapef = .text:0x8019A820; // type:function size:0x1F8
 SphereCollidePoint__FP11SphereShapePC5RVec3iP9CollShape = .text:0x8019AA18; // type:function size:0x1C
 CollideSpheresAt__FP9CollShapePC5RVec3P9CollShapePC5RVec3P9CollShapeP9CollShapeff = .text:0x8019AA34; // type:function size:0x210
-ResolveSphereGroundCollision__FP9CollShapePC5RVec3P5RVec3f = .text:0x8019AC44; // type:function size:0x424
+ResolveSphereGroundCollision__9CollShapeFPC5RVec3P5RVec3f = .text:0x8019AC44; // type:function size:0x424
 CollideSphereSphere__FP11SphereShapeP11SphereShapeP9CollShapeP9CollShape = .text:0x8019B068; // type:function size:0x24
 CollideSphereTubeSide__FP9CollShapePC5RVec3P9TubeShapef = .text:0x8019B08C; // type:function size:0x44C
 collide_explicit_sphere_box__FP9CollShapeP8BoxShapePC5RVec3Ulf = .text:0x8019B4D8; // type:function size:0x874

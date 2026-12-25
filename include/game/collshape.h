@@ -59,6 +59,7 @@ public:
     virtual void SetCarFrictionFlags(u32 v);
     virtual void InvalidatePosition(void) {}
     virtual void DrawDebug(void);
+    void ResolveSphereGroundCollision(const RVec3* sphere_center, RVec3* slip, f32 sphere_radius);
     CollVolume* owner;  // 0x04
     u8* data;           // 0x08
     const ValMatrix* frame;  // 0x0C

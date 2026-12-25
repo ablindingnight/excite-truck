@@ -9,6 +9,7 @@ class DAVMap {
 public:
     void Add(s32 driver, s32 vehicle);
     void Append(DAVMap* other);
+    void ApplyForceChassis(s32 track);
     void ApplyVehicleMap(s32 track);
     void Build(s32 track);
 

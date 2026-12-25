@@ -61,7 +61,6 @@ int CollideSphereWithPoint(CollShape* shape, const RVec3* sphere_center, const R
 int CollideSpheresAt(CollShape* shape, const RVec3* sphere_center, CollShape* other_shape, const RVec3* other_center,
                      CollShape* a, CollShape* b, f32 sphere_radius, f32 other_radius);
 int CollideSphereCapsule(CollShape* shape, const RVec3* sphere_center, TubeShape* tube, f32 sphere_radius);
-void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, RVec3* slip, f32 sphere_radius);
 int IntersectRaySphere(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal, const RVec3* sphere_center,
                        f32 sphere_radius);
 
@@ -528,7 +527,7 @@ int CollideSpheresAt(CollShape* shape, const RVec3* sphere_center, CollShape* ot
 // Sphere (centre c, radius r) on the ground: every track-mesh hit pushes via CollideSphereWithPoint; then the
 // ground contact gives a spring impulse, a clamped friction force (with d, the slip accumulator, nudged
 // by the tangential velocity), a spin damping torque and the bounce/sound events. Off the ground d is cleared.
-void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, RVec3* slip, f32 sphere_radius) {
+void CollShape::ResolveSphereGroundCollision(const RVec3* sphere_center, RVec3* slip, f32 sphere_radius) {
     RVec3 hits[64];
     RVec3 pt;
     RVec3 nrm;
@@ -541,14 +540,14 @@ void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, 
     RVec3 fr;
     int n;
     s32 surf;
-    RigidBody* o = (RigidBody*)shape->owner;
+    RigidBody* o = (RigidBody*)owner;
     // Resolve contacts against the track collision mesh before testing the heightfield ground.
     if (gTrackCollisionMesh) {
         n = 64;
         FindSphereMeshContacts(gTrackCollisionMesh, sphere_center, hits, &n, 0, sphere_radius);
         RVec3* h = hits;
         for (int i = 0; i < n; h++, i++) {
-            CollideSphereWithPoint(shape, sphere_center, h, 0x6E, 0, sphere_radius);
+            CollideSphereWithPoint(this, sphere_center, h, 0x6E, 0, sphere_radius);
         }
     }
     // Project onto the ground plane, compute spring, slip friction, and spin damping, and apply impulse.
@@ -556,7 +555,7 @@ void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, 
         SubtractVec3(&dv, *sphere_center, pt);
         f32 depth = sphere_radius - PSVECDotProduct(&nrm, &dv);
         o->VelAt(&v, &pt);
-        f32 k = depth * shape->Stiff();
+        f32 k = depth * Stiff();
         f32 vn = PSVECDotProduct(&v, &nrm);
         ScaleVector(&imp, nrm, k);
         AddScaledVec3(&tangent_velocity, v, nrm, -vn);
@@ -570,7 +569,7 @@ void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, 
         f32 m = -2400.0f * o->Mass();
         AddScaledVec3(&f, f, *slip, m);
         f32 fm = PSVECMag(&f);
-        f32 lim = k * shape->Skin();
+        f32 lim = k * Skin();
         lim = MaxF(lim, 0.02f);
         if (fm > lim) {
             f32 s = lim / fm;
@@ -581,13 +580,13 @@ void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, 
         w = 0.1f * (w * k);
         ScaleVector(&t, nrm, w);
         o->AddTorque(t);
-        shape->OnHit(imp, pt, surf, 0);
+        OnHit(imp, pt, surf, 0);
         f32 e = 0.33f * CalculateContactImpulse(&o->mtx.pos, &v, &o->worldInvI, &pt, &nrm, o->mass, 0.0f);
         if (e > 0.0f) {
             ScaleVector(&fr, nrm, e);
             f32 ww = MaxF(0.001f, depth);
-            shape->Push(0, fr, pt, surf, 0, 0, ww);
-            ProcessCollisionResponse(shape, 0, pt, fr, nrm, surf);
+            Push(0, fr, pt, surf, 0, 0, ww);
+            ProcessCollisionResponse(this, 0, pt, fr, nrm, surf);
         }
     } else {
         slip->x = 0.0f;
@@ -1600,7 +1599,7 @@ void SphereShape::Collide(CollShape* other) {
 }
 
 void SphereShape::CollideGround(void) {
-    ResolveSphereGroundCollision(this, &this->world_center, &this->ground_slip, this->radius); }
+    ResolveSphereGroundCollision(&world_center, &ground_slip, radius); }
 
 int SphereShape::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal) {
     return IntersectRaySphere(from, dir, t, normal, &this->world_center, this->radius);
@@ -2337,8 +2336,8 @@ void TubeShape::CollideGround(void) {
     AddScaledVec3(&b, mid, dir, -h);
     f32 r = this->rad;
     zero.Set(0.0f, 0.0f, 0.0f);
-    ResolveSphereGroundCollision(this, &a, &zero, r);
-    ResolveSphereGroundCollision(this, &b, &zero, r);
+    ResolveSphereGroundCollision(&a, &zero, r);
+    ResolveSphereGroundCollision(&b, &zero, r);
 }
 
 void TubeShape::DrawDebug(void) {

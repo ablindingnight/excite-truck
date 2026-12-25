@@ -206,13 +206,13 @@ int GetNumRacers(s32 track) {
 }
 
 // If the track's force_chassis (or the command line chassis) is set, every vehicle in the map becomes that chassis.
-void ApplyForceChassis(DAVMap* map, s32 track) {
+void DAVMap::ApplyForceChassis(s32 track) {
     const char* chassis = GetTrack(track)->node->GetString("force_chassis", gForceChassis);
 
     if (chassis != NULL && *chassis != '\0') {
         DebugPrint("davmap: using force_chassis \"%s\"", chassis);
-        for (int i = 0; i < map->num_vehicles; i++) {
-            map->vehicles[i] = FindVehicleNamed(chassis, 0)->id;
+        for (int i = 0; i < num_vehicles; i++) {
+            vehicles[i] = FindVehicleNamed(chassis, 0)->id;
         }
     }
 }
@@ -286,7 +286,7 @@ void DAVMap::Build(s32 track) {
     memset(this, 0, sizeof(DAVMap));
     Append(&ai);
     Append(&players);
-    ApplyForceChassis(this, track);
+    ApplyForceChassis(track);
     ApplyVehicleMap(track);
     FreeCarClassFile();
 }
