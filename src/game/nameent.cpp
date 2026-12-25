@@ -23,6 +23,9 @@
 #include "game/keycode.h"
 #include "game/menucaption.h"
 
+// The "Back" button of "namenter.lyt", as it numbers it.
+enum NameEntryGroup { kNameGroupBack = 12 };
+
 NameChooser* gNameChooserPtr;
 
 // Ends the dialog with result -2 once the name chooser is done.
@@ -37,10 +40,10 @@ int CheckIfDone(int* result) {
 // Hides layout group 12, shows the wireless warning (a dialog only when a controller reports it), hides group 31 and
 // shows group 12 again.
 void ShowNameEntryWarning(void) {
-    UIHideGroup(12);
+    UIHideGroup(kNameGroupBack);
     ShowWirelessWarning();
     UIHideGroup(kUIGroupBehindPopup);
-    UIShowGroup(12);
+    UIShowGroup(kNameGroupBack);
 }
 
 // Runs the keyboard dialog (namenter.lyt) on name, after appending a '_' to it; returns whether the dialog ended with

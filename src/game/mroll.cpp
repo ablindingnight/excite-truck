@@ -50,6 +50,9 @@ struct gArtSet;
 #include "game/keycode.h"
 #include "game/caruimod.h"
 
+// The "UIMulti:PRESS_TO_RACE" lines of "rollcall2.lyt", as it numbers their group.
+enum RollCallGroup { kRollGroupPressToRace = 0x1E };
+
 // A stat bar shows one more level at each of these values (statbar.h reads them).
 extern const s32 kStatLevelThresholds[3] = {0, 4, 7};
 
@@ -411,8 +414,9 @@ public:
                 g->prev = g->state;
             }
         }
-        (ready ? UIShowGroup : UIHideGroup)(0x1E);
+        (ready ? UIShowGroup : UIHideGroup)(kRollGroupPressToRace);
         if (ready) {
+            // both players' Back and Continue prompts
             for (int j = 7; j <= 10; j++) {
                 UIHideGroup(j);
             }

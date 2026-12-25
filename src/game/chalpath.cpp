@@ -44,6 +44,12 @@
 #include "game/pathcareer.h"
 #include "game/chalpath.h"
 
+// Widget groups this file shows and hides, as the layouts number them.
+enum ChalPathGroup {
+    kChalGroupContinue = 0x1D,      // the "Generic:CONTINUE" prompt of "newmode1.lyt"
+    kChalGroupRecordsPrompt = 0x1E  // the "Generic:RECORDS_PROMPT" prompt of "challengemode.lyt"
+};
+
 
 
 
@@ -162,11 +168,11 @@ public:
     virtual ~UnlockAnim(void) {}
     virtual void Enter(void) {
         flash.Begin();
-        UIHideGroup(0x1D);
+        UIHideGroup(kChalGroupContinue);
     }
     virtual void Update(void) {
         if (flash.Update()) {
-            UIShowGroup(0x1D);
+            UIShowGroup(kChalGroupContinue);
         }
     }
     virtual int Key(int key) { return flash.done == 0; }
@@ -367,10 +373,10 @@ struct PathScreenBuf {
     static int ShowRecords(int) {
         if (gChallengePickingEvent) {
             gShowingChallengeRecords = 1;
-            UIHideGroup(0x1E);
+            UIHideGroup(kChalGroupRecordsPrompt);
             s32 difficulty = gChallengeScreen->evObjs[gChallengeScreen->event]->Difficulty();
             ShowEventRecordsMenu(gChallengeScreen->evObjs[gChallengeScreen->event]->EventId(), difficulty);
-            UIShowGroup(0x1E);
+            UIShowGroup(kChalGroupRecordsPrompt);
             UpdateUIPulse(0);
             gShowingChallengeRecords = 0;
         }
@@ -603,9 +609,9 @@ void EventNode::Update(void) {
         pulse_pending = 0;
     }
     if (gChallengePickingEvent && !gShowingChallengeRecords) {
-        UIShowGroup(0x1E);
+        UIShowGroup(kChalGroupRecordsPrompt);
     } else {
-        UIHideGroup(0x1E);
+        UIHideGroup(kChalGroupRecordsPrompt);
     }
 }
 

@@ -47,6 +47,14 @@
 #include "game/unitmenu.h"
 #include "game/unlkmenu.h"
 
+// Widget groups of "options_uni.lyt", as it numbers them.
+enum OptionsGroup {
+    kOptGroupAudio = 3,             // the "audio" option ("ascustom")
+    kOptGroupIconSet = 6,           // the icon set option ("iconcustom", "iconset")
+    kOptGroupCreditsPrompt = 0x1D,  // the "UIOptions:CREDITS_PROMPT" prompt
+    kOptGroupContinue = 0x1E        // the "Generic:CONTINUE" prompt
+};
+
 int ConfirmEraseBody(int unused);
 int AreSpecialIconsUnlocked(void);
 
@@ -284,11 +292,11 @@ public:
     IconCaption(void) { special = 0; }
     virtual void Enter(void) {
         if (AreSpecialIconsUnlocked() || special) {
-            UIEnableGroup(6);
-            UIShowGroup(6);
+            UIEnableGroup(kOptGroupIconSet);
+            UIShowGroup(kOptGroupIconSet);
         } else {
-            UIDisableGroup(6);
-            UIHideGroup(6);
+            UIDisableGroup(kOptGroupIconSet);
+            UIHideGroup(kOptGroupIconSet);
         }
     }
     virtual void Update(void) {
@@ -331,13 +339,13 @@ public:
     virtual void Update(void) {
         u32 en = HasMp3Tracks();
         if (en == 1) {
-            UIEnableGroup(3);
+            UIEnableGroup(kOptGroupAudio);
         } else {
             list->Set(kTrackMusicAllOff);
             if (UIGetMenuIndex() == 2) {
                 UISetMenuIndex(1);
             }
-            UIDisableGroup(3);
+            UIDisableGroup(kOptGroupAudio);
         }
         if (en == 0) {
             sel = 4;
@@ -378,9 +386,9 @@ public:
     virtual ~SoundCaption(void) { gSoundCaption = 0; }
     virtual void Enter(void) {
         if (dolby) {
-            UIShowGroup(0x1D);
+            UIShowGroup(kOptGroupCreditsPrompt);
         } else {
-            UIHideGroup(0x1D);
+            UIHideGroup(kOptGroupCreditsPrompt);
         }
     }
     static int Dolby(int) {
@@ -398,22 +406,22 @@ int AreSpecialIconsUnlocked(void) { return IsChallengePathDone(1) != 0; }
 // Shows the yes/no dialog for erasing the current slot (titled with its name, text "UIOptions:CONFIRM_ERASE_BODY"),
 // hiding UI groups 0x1E and 0x1D while it is up if they were visible, and returns the answer.
 int ConfirmEraseBody(int unused) {
-    int a = UIGroupIsVisible(0x1E);
-    int b = UIGroupIsVisible(0x1D);
+    int a = UIGroupIsVisible(kOptGroupContinue);
+    int b = UIGroupIsVisible(kOptGroupCreditsPrompt);
     int r;
     if (a) {
-        UIHideGroup(0x1E);
+        UIHideGroup(kOptGroupContinue);
     }
     if (b) {
-        UIHideGroup(0x1D);
+        UIHideGroup(kOptGroupCreditsPrompt);
     }
     r = ShowYesNoDialogSimple(IdentGetSlotName(IdentGetCurrentSlot()),
                               GetLocalizedString("UIOptions:CONFIRM_ERASE_BODY"), 0);
     if (b) {
-        UIShowGroup(0x1D);
+        UIShowGroup(kOptGroupCreditsPrompt);
     }
     if (a) {
-        UIShowGroup(0x1E);
+        UIShowGroup(kOptGroupContinue);
     }
     return r;
 }
@@ -531,9 +539,9 @@ int UpdateOptionsScreen(int* result) {
     sCur.aspectOld = sCur.aspect;
     sCur.audioOld = sCur.audio;
     if (gEraseButton->Armed()) {
-        UIShowGroup(0x1E);
+        UIShowGroup(kOptGroupContinue);
     } else {
-        UIHideGroup(0x1E);
+        UIHideGroup(kOptGroupContinue);
     }
     return 0;
 }

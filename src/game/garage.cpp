@@ -58,6 +58,9 @@
 #include "game/tunemenu.h"
 #include "game/unlocks.h"
 
+// The "Generic:CONTINUE" prompt of "carchoose2a.lyt", as it numbers it.
+enum GarageGroup { kGarageGroupContinue = 2 };
+
 
 // Two (0, 2) value pairs built by the constructor.
 struct GaragePair {
@@ -991,9 +994,9 @@ void CarSlotList::Update(void) {
     }
     UpdateAnims();
     if (list->Unlocked(sel) == 0) {
-        UIHideGroup(2);
+        UIHideGroup(kGarageGroupContinue);
     } else {
-        UIShowGroup(2);
+        UIShowGroup(kGarageGroupContinue);
     }
 }
 

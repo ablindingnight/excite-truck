@@ -61,6 +61,14 @@
 #include "game/unlocks.h"
 #include "game/chalpath.h"
 
+// Widget groups this file shows and hides, as the layouts number them.
+enum PopWarnGroup {
+    kStrapGroupArt = 1,           // "WiiStrap.img" of "WiiStrap.lyt" (hidden in widescreen)
+    kStrapGroupWideArt = 2,       // "WiiStrap_ws.img" (hidden otherwise)
+    kMainGroupDebugTrack = 0x14,  // the "DEBUG TRACK" item of "main_2.lyt"
+    kWarnGroupContinue = 0x1E     // the "Generic:CONTINUE" prompt of "pop_warn.lyt"
+};
+
 struct gArtSet;
 
 
@@ -130,10 +138,10 @@ public:
         nunchukAttached = HasNunchuk(chan);
         if (nunchukAttached) {
             timer = 2.0f;
-            UIHideGroup(0x1E);
+            UIHideGroup(kWarnGroupContinue);
         } else {
             timer -= GetUIFrameTime();
-            UIShowGroup(0x1E);
+            UIShowGroup(kWarnGroupContinue);
         }
         if (timer < FLT_EPSILON) {
             Finish(0);
@@ -341,9 +349,9 @@ public:
         left = 0;
         start = GetMilliseconds();
         if (IsWidescreen()) {
-            UIHideGroup(1);
+            UIHideGroup(kStrapGroupArt);
         } else {
-            UIHideGroup(2);
+            UIHideGroup(kStrapGroupWideArt);
         }
     }
     virtual void Update(void) {
@@ -775,7 +783,7 @@ void SetUpMainMenu(void) {
     for (int i = 1; i < gMainMenuModes[gMainMenuMode].count; i++) {
         UIDisableGroup(i);
     }
-    UIHideGroup(0x14);
+    UIHideGroup(kMainGroupDebugTrack);
 }
 
 int UpdateMultiplayerOption(int*) {

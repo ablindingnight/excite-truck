@@ -54,6 +54,17 @@
 #include "game/menucustomview.h"
 #include "game/viewport.h"
 
+// Widget groups of the achievement screens, as "ach_viewer.lyt" and "ep_achieve.lyt" number them.
+enum AchViewGroup {
+    kAchGroupContinue = 0xD,       // the "Generic:CONTINUE" prompt (ep_achieve.lyt)
+    kAchGroupBack = 0xE,           // the "Generic:BACK" prompt
+    kAchGroupBackTrophy = 0xF,     // the "#back_trophy" model
+    kAchGroupTrophy = 0x10,        // the trophy panel: a rectangle, the "#trophy" model, a "Generic:CONTINUE" prompt
+    kAchGroupViewTrophies = 0x11,  // the "Achievements2:VIEW_TROPHIES" prompt
+    kAchGroupValueOfNext = 0x14,   // "#achievement_value / #next_level_value"
+    kAchGroupValueOnly = 0x15      // "#achievement_value" alone
+};
+
 extern UIObjectsImpl* gAchievementViewObjects;
 extern bool gAchViewShown;
 extern f32 gAchViewFade;
@@ -390,8 +401,8 @@ public:
             gAchievementViewObjects->SetSoundVolume("achieve_tally", 0.0f);
             gAchievementViewObjects->PlaySound("achieve_tally");
         }
-        UIHideGroup(0x10);
-        UIHideGroup(0xD);
+        UIHideGroup(kAchGroupTrophy);
+        UIHideGroup(kAchGroupContinue);
         previousModelName.CopyFrom(modelName);
     }
     virtual void Exit(void) {}
@@ -418,7 +429,7 @@ public:
             gAchievementViewObjects->StopSound("achieve_tally");
             if (counting && levelUp) {
                 gAchievementViewObjects->PlaySound("achieve_trophy");
-                UIShowGroup(0x10);
+                UIShowGroup(kAchGroupTrophy);
                 tally = 0.0f;
             }
         }
@@ -428,31 +439,31 @@ public:
         }
         ShowValue();
         if (level >= AchievementsGetLevelCount(q.category)) {
-            UIShowGroup(0x15);
-            UIHideGroup(0x14);
+            UIShowGroup(kAchGroupValueOnly);
+            UIHideGroup(kAchGroupValueOfNext);
         } else {
-            UIShowGroup(0x14);
-            UIHideGroup(0x15);
+            UIShowGroup(kAchGroupValueOfNext);
+            UIHideGroup(kAchGroupValueOnly);
         }
         if (level == 0 || counting) {
-            UIHideGroup(0xF);
+            UIHideGroup(kAchGroupBackTrophy);
         } else {
-            UIShowGroup(0xF);
+            UIShowGroup(kAchGroupBackTrophy);
         }
         if (counting) {
-            UIHideGroup(0xE);
+            UIHideGroup(kAchGroupBack);
         } else {
-            UIShowGroup(0xE);
+            UIShowGroup(kAchGroupBack);
         }
         if (level < 2 || counting) {
-            UIHideGroup(0x11);
+            UIHideGroup(kAchGroupViewTrophies);
         } else {
-            UIShowGroup(0x11);
+            UIShowGroup(kAchGroupViewTrophies);
         }
         if (started || Flashing()) {
-            UIHideGroup(0xD);
+            UIHideGroup(kAchGroupContinue);
         } else {
-            UIShowGroup(0xD);
+            UIShowGroup(kAchGroupContinue);
         }
     }
     virtual int Key(int key) {

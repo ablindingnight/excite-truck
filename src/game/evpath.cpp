@@ -54,6 +54,10 @@ class Window;
 #include "game/sessionscreen.h"
 #include "game/unlocks.h"
 
+// The "Generic:CONTINUE" prompt of the unlock and completion layouts ("newmode1.lyt" to "newmode3.lyt",
+// "ep_completecup.lyt", "unlock_crr_chal.lyt"), as they number it.
+enum EvPathGroup { kPathGroupContinue = 0x1D };
+
 void LoadScreenAssets(void);
 
 
@@ -1561,12 +1565,12 @@ inline void ScoreAccumulator::Enter(void) {
 
 inline void EventUnlockFx::Enter(void) {
     flash.Begin();
-    UIHideGroup(0x1D);
+    UIHideGroup(kPathGroupContinue);
 }
 
 inline void EventUnlockFx::Update(void) {
     if (flash.Update()) {
-        UIShowGroup(0x1D);
+        UIShowGroup(kPathGroupContinue);
     }
 }
 
