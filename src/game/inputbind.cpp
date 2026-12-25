@@ -49,6 +49,20 @@ extern const NamePair gBindingNameAliases[21] = {
 #include "dumpdata/gBindingNameAliases.inc"
 };
 
+// Pad axis codes (a Binding's code when its type is kBindPadAxis), named as gBindEntries names its rows
+// ("JoyALeft", "JoyAXPlus"...). A to D are the pad's four sticks: A reads x and y, B ax3 and ax2, C ax4 and ax5,
+// D ax6 and ax7.
+enum PadAxisCode {
+    kJoyALeft = 0, kJoyARight = 1, kJoyAUp = 2, kJoyADown = 3,
+    kJoyBLeft = 4, kJoyBRight = 5, kJoyBUp = 6, kJoyBDown = 7,
+    kJoyCLeft = 8, kJoyCRight = 9, kJoyCUp = 10, kJoyCDown = 11,
+    kJoyDLeft = 12, kJoyDRight = 13, kJoyDUp = 14, kJoyDDown = 15,
+    kJoyAXPlus = 16, kJoyAYPlus = 17, kJoyBXPlus = 18, kJoyBYPlus = 19,
+    kJoyCXPlus = 20, kJoyCYPlus = 21, kJoyDXPlus = 22, kJoyDYPlus = 23,
+    kJoyAXMinus = 24, kJoyAYMinus = 25, kJoyBXMinus = 26, kJoyBYMinus = 27,
+    kJoyCXMinus = 28, kJoyCYMinus = 29, kJoyDXMinus = 30, kJoyDYMinus = 31
+};
+
 u8 gKeyboardBindingsDisabled;          // keyboard disabled
 BindEntry* gBindableControls;  // the bindable controls
 s32 gBindEntryCount;         // how many
@@ -266,69 +280,69 @@ f32 GetJoystickAxisValue(const Binding* binding) {
     // Pad axes use split directions for codes 0-15, inverted full range for 16-23 and full range for 24-31.
     case kBindPadAxis:
         switch (binding->code) {
-        case 0:
+        case kJoyALeft:
             return MaxF(0.0f, -pad_state->x);
-        case 1:
+        case kJoyARight:
             return MaxF(0.0f, pad_state->x);
-        case 2:
+        case kJoyAUp:
             return MaxF(0.0f, -pad_state->y);
-        case 3:
+        case kJoyADown:
             return MaxF(0.0f, pad_state->y);
-        case 4:
+        case kJoyBLeft:
             return MaxF(0.0f, -pad_state->ax3);
-        case 5:
+        case kJoyBRight:
             return MaxF(0.0f, pad_state->ax3);
-        case 6:
+        case kJoyBUp:
             return MaxF(0.0f, -pad_state->ax2);
-        case 7:
+        case kJoyBDown:
             return MaxF(0.0f, pad_state->ax2);
-        case 8:
+        case kJoyCLeft:
             return MaxF(0.0f, -pad_state->ax4);
-        case 9:
+        case kJoyCRight:
             return MaxF(0.0f, pad_state->ax4);
-        case 10:
+        case kJoyCUp:
             return MaxF(0.0f, -pad_state->ax5);
-        case 11:
+        case kJoyCDown:
             return MaxF(0.0f, pad_state->ax5);
-        case 12:
+        case kJoyDLeft:
             return MaxF(0.0f, -pad_state->ax6);
-        case 13:
+        case kJoyDRight:
             return MaxF(0.0f, pad_state->ax6);
-        case 14:
+        case kJoyDUp:
             return MaxF(0.0f, -pad_state->ax7);
-        case 15:
+        case kJoyDDown:
             return MaxF(0.0f, pad_state->ax7);
-        case 16:
+        case kJoyAXPlus:
             return 0.5f * (1.0f - pad_state->x);
-        case 17:
+        case kJoyAYPlus:
             return 0.5f * (1.0f - pad_state->y);
-        case 18:
+        case kJoyBXPlus:
             return 0.5f * (1.0f - pad_state->ax3);
-        case 19:
+        case kJoyBYPlus:
             return 0.5f * (1.0f - pad_state->ax2);
-        case 20:
+        case kJoyCXPlus:
             return 0.5f * (1.0f - pad_state->ax4);
-        case 21:
+        case kJoyCYPlus:
             return 0.5f * (1.0f - pad_state->ax5);
-        case 22:
+        case kJoyDXPlus:
             return 0.5f * (1.0f - pad_state->ax6);
-        case 23:
+        case kJoyDYPlus:
             return 0.5f * (1.0f - pad_state->ax7);
-        case 24:
+        case kJoyAXMinus:
             return 0.5f * (1.0f + pad_state->x);
-        case 25:
+        case kJoyAYMinus:
             return 0.5f * (1.0f + pad_state->y);
-        case 26:
+        case kJoyBXMinus:
             return 0.5f * (1.0f + pad_state->ax3);
-        case 27:
+        case kJoyBYMinus:
             return 0.5f * (1.0f + pad_state->ax2);
-        case 28:
+        case kJoyCXMinus:
             return 0.5f * (1.0f + pad_state->ax4);
-        case 29:
+        case kJoyCYMinus:
             return 0.5f * (1.0f + pad_state->ax5);
-        case 30:
+        case kJoyDXMinus:
             return 0.5f * (1.0f + pad_state->ax6);
-        case 31:
+        case kJoyDYMinus:
             return 0.5f * (1.0f + pad_state->ax7);
         }
         break;
@@ -459,45 +473,45 @@ int ControlExists(const Binding* binding) {
     }
     if (type == kBindPadAxis) {
         switch (binding->code) {
-        case 0:
-        case 1:
-        case 16:
-        case 24:
+        case kJoyALeft:
+        case kJoyARight:
+        case kJoyAXPlus:
+        case kJoyAXMinus:
             return (info.hold >> 0) & 1;
-        case 2:
-        case 3:
-        case 17:
-        case 25:
+        case kJoyAUp:
+        case kJoyADown:
+        case kJoyAYPlus:
+        case kJoyAYMinus:
             return (info.hold >> 1) & 1;
-        case 4:
-        case 5:
-        case 18:
-        case 26:
+        case kJoyBLeft:
+        case kJoyBRight:
+        case kJoyBXPlus:
+        case kJoyBXMinus:
             return (info.hold >> 3) & 1;
-        case 6:
-        case 7:
-        case 19:
-        case 27:
+        case kJoyBUp:
+        case kJoyBDown:
+        case kJoyBYPlus:
+        case kJoyBYMinus:
             return (info.hold >> 2) & 1;
-        case 8:
-        case 9:
-        case 20:
-        case 28:
+        case kJoyCLeft:
+        case kJoyCRight:
+        case kJoyCXPlus:
+        case kJoyCXMinus:
             return (info.hold >> 4) & 1;
-        case 10:
-        case 11:
-        case 21:
-        case 29:
+        case kJoyCUp:
+        case kJoyCDown:
+        case kJoyCYPlus:
+        case kJoyCYMinus:
             return (info.hold >> 5) & 1;
-        case 12:
-        case 13:
-        case 22:
-        case 30:
+        case kJoyDLeft:
+        case kJoyDRight:
+        case kJoyDXPlus:
+        case kJoyDXMinus:
             return (info.hold >> 6) & 1;
-        case 14:
-        case 15:
-        case 23:
-        case 31:
+        case kJoyDUp:
+        case kJoyDDown:
+        case kJoyDYPlus:
+        case kJoyDYMinus:
             return (info.hold >> 7) & 1;
         default:
             GamePanic("ControlExists: unhandled axis %d", binding->code);
