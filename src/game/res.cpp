@@ -9,7 +9,7 @@
 #include <string.h>
 #include "game/common.h"
 #include <stddef.h>
-#include "game/unk_80127398.h"
+#include "game/sysupdate.h"
 #include "game/file.h"
 #include "game/kernel.h"
 #include "game/mem.h"

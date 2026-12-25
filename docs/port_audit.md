@@ -15,9 +15,9 @@ removed, so they are not exactly comparable with the old ones.
 
 ## Byte-offset pointer arithmetic ((u8*)p + 0xNN): 91 uses in 10 files
 
-- `src/game/unk_80119214.c`: 37
-- `src/game/unk_80116BD4.c`: 34
-- `src/game/unk_8011C3A8.c`: 8
+- `src/game/binkax.c`: 37
+- `src/game/binkcore.c`: 34
+- `src/game/binkdec.c`: 8
 - `src/game/uiapi.cpp`: 4
 - `src/game/deity.cpp`: 2
 - `src/game/garage.cpp`: 2
@@ -33,7 +33,7 @@ The 2026-11-13 count was 210 uses in 47 files; this simple pattern finds none no
 
 ## Priorities
 
-1. **Bink (unk_80116BD4, unk_80119214, unk_8011C3A8)**: byte-offset arithmetic and `u32` pointer fields in the decoder state
+1. **Bink (binkcore, binkax, binkdec)**: byte-offset arithmetic and `u32` pointer fields in the decoder state
    need real structs with pointer-sized fields.
 2. **widgets / evpath**: pointers carried in `int`/`s32` (window context, bar handles) are known 64-bit bugs.
 3. Byte-swapping loaders (sphcoll Swap32, path, drtex Fix): keep them, but mark them as big-endian data readers.

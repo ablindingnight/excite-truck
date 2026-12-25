@@ -4,7 +4,7 @@
 // CarBody is 0x2700 bytes. Each tick StepCarBodies runs the AI drivers, then every car's pre-step, the
 // mass lists and the rigid-body integrator, then applies drag, boost and air control; the player's truck
 // (type tag PCAR) gets its own steering response and speed limiting.
-// Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
+// Talks to: rigid, masslist, cardyn (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
 #include "game/cardmg.h"
 #include "game/sphcoll.h"
 #include "game/amaster.h"

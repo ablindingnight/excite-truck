@@ -10,7 +10,7 @@
 #include "game/mcdialog.h"
 #include "game/res.h"
 #include "game/rmemcard.h"
-#include "game/unk_80127398.h"
+#include "game/sysupdate.h"
 #include "game/kernel.h"
 #include "game/mem.h"
 #include "game/homebtn.h"

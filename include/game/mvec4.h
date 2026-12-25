@@ -1,6 +1,6 @@
 #ifndef GAME_MVEC4_H
 #define GAME_MVEC4_H
-// A 4-float vector (masslist, mlist and unk_801BD620's mass-point lists). Names unproven.
+// A 4-float vector (masslist, mlist and cardyn's mass-point lists). Names unproven.
 #include "game/common.h"
 #include "game/valvec3.h"
 #include "game/floatval.h"

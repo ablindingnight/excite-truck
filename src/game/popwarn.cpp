@@ -27,7 +27,7 @@
 #include "game/mcsys.h"
 #include "game/musicplr.h"
 #include "game/joy.h"
-#include "game/unk_80127398.h"
+#include "game/sysupdate.h"
 #include "game/kernel.h"
 #include "game/movieinfo.h"
 #include "game/widgetwin.h"

@@ -41,9 +41,9 @@ tools. Instead each site gets one public reason, chosen by this rule from its de
 3. **the shipped game does it** (776): everything else. The shipped code itself does the odd thing (stores a value
    nothing reads, tests the same value twice, keeps an unused function for its constants), so the source has to
    say it too. Four of these are marked **(nothing plainer to build)**: every plainer form was built and none gives
-   the same code. One is the car physics solver (`unk_801BD620.cpp`, line 241 now), whose hand-expanded statements
-   for each lane look like a matching aid; helper and macro versions were built and measured, and only the flat
-   statements give the shipped code.
+   the same code. One is the car physics solver (`cardyn.cpp`, listed under its old name `unk_801BD620.cpp`; line
+   241 now), whose hand-expanded statements for each lane look like a matching aid; helper and macro versions were
+   built and measured, and only the flat statements give the shipped code.
 
 The rule is applied in that order. It is mechanical, so a few sites could fit a second reason as well.
 

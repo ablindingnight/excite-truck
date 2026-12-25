@@ -1,4 +1,4 @@
-// Code 0x80116BD4-0x80119214 (the rest of Bink is game/unk_80119214.c, game/unk_8011AE18.c and game/unk_8011C3A8.c).
+// Code 0x80116BD4-0x80119214 (the rest of Bink is game/binkax.c, game/binkaudio.c and game/binkdec.c).
 // Bink video player core imported from github.com/orangedude27/excite-truck (CC0).
 // File name unproven.
 #include <types.h>

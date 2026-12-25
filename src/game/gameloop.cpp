@@ -20,7 +20,7 @@
 #include "game/tutorial.h"
 #include "game/awards.h"
 #include "game/popup.h"
-#include "game/unk_80127398.h"
+#include "game/sysupdate.h"
 #include "game/recordmgr.h"
 #include "game/tedash.h"
 #include "game/ovlayout.h"

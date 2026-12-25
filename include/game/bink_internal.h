@@ -1,5 +1,5 @@
-// Declarations shared by the Bink units (game/unk_80116BD4.c, game/unk_8011C3A8.c): types, bit-reader macros, externs.
-// Generated from the declarations of unk_80116BD4.c when the unit was split (2026-11-16, Bink session).
+// Declarations shared by the Bink units (game/binkcore.c, game/binkdec.c): types, bit-reader macros, externs.
+// Generated from the declarations of binkcore.c when the unit was split (2026-11-16, Bink session).
 #ifndef GAME_BINK_INTERNAL_H
 #define GAME_BINK_INTERNAL_H
 // Shared internal Bink player structures imported from github.com/orangedude27/excite-truck (CC0).

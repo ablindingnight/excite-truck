@@ -21,7 +21,7 @@
 #include "game/trackobj.h"
 #include "game/mrender.h"
 #include "game/gndtex.h"
-#include "game/unk_80127398.h"
+#include "game/sysupdate.h"
 #include "game/tedash.h"
 #include "game/surftype.h"
 #include "game/groundvis.h"

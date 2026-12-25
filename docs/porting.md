@@ -74,7 +74,7 @@ The Wii is big-endian with 32-bit pointers; typical PC targets are little-endian
   - Graphics: GX calls recorded and replayed on a modern API (Vulkan or OpenGL), TEV stages turned into shaders.
   - Audio: AX/DSP voices mixed on the CPU and played through SDL; the game's own MP3 (TMCC) and Bink audio decoders
     are part of the decompiled code and run natively.
-  - Video: RAD Bink 1 decoder is in the decompiled source (unk_80116BD4) and runs natively.
+  - Video: RAD Bink 1 decoder is in the decompiled source (binkcore) and runs natively.
   - Input: WPAD (Wii Remote tilt steering, buttons) mapped to controllers through SDL - tilt from a gamepad stick or
     gyro, plus keyboard. Tilt steering is the central control, so its mapping needs real playtesting.
   - Files: DVD reads served from the extracted disc folder; NAND saves stored in a per-user folder.

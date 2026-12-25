@@ -279,7 +279,7 @@ MSL/locale.c:
 MSL/arith.c:
 	.text       start:0x800241CC end:0x800241DC
 
-game/unk_800241DC.c:
+game/bsearch.c:
 	extab       start:0x800045A0 end:0x800045A8
 	extabindex  start:0x800047C0 end:0x800047CC
 	.text       start:0x800241DC end:0x800242CC
@@ -2095,7 +2095,7 @@ RVL_SDK/arc/arc.c:
 	.data       start:0x80329B28 end:0x80329B4A
 	.sdata      start:0x80559930 end:0x80559936
 
-game/unk_80116BD4.c:
+game/binkcore.c:
 	.text       start:0x80116BD4 end:0x80119214
 	.rodata     start:0x802F6528 end:0x802F65C0
 	.bss        start:0x8041D508 end:0x8041D628
@@ -2103,17 +2103,17 @@ game/unk_80116BD4.c:
 	.sbss       start:0x8055DEC0 end:0x8055DEE0
 	.sdata2     start:0x80561190 end:0x80561198
 
-game/unk_80119214.c:
+game/binkax.c:
 	.text       start:0x80119214 end:0x8011AE18
 	.sbss       start:0x8055DEE0 end:0x8055DEF0
 	.sdata2     start:0x80561198 end:0x805611D8
 
-game/unk_8011AE18.c:
+game/binkaudio.c:
 	.text       start:0x8011AE18 end:0x8011C3A8
 	.data       start:0x80329B50 end:0x80329DA8
 	.sdata2     start:0x805611D8 end:0x80561208
 
-game/unk_8011C3A8.c:
+game/binkdec.c:
 	.text       start:0x8011C3A8 end:0x80127398
 	.rodata     start:0x802F65C0 end:0x802F8E40
 	.data       start:0x80329DA8 end:0x80329E2C
@@ -2122,7 +2122,7 @@ game/unk_8011C3A8.c:
 	.sbss       start:0x8055DEF0 end:0x8055DF00
 	.sdata2     start:0x80561208 end:0x80561238
 
-game/unk_80127398.cpp:
+game/sysupdate.cpp:
 	.text       start:0x80127398 end:0x801274C8
 	.ctors      start:0x802ED11C end:0x802ED120
 	.bss        start:0x8041D728 end:0x8041D78C
@@ -2826,7 +2826,7 @@ game/trailer.cpp:
 	.sbss       start:0x8055E768 end:0x8055E778
 	.sdata2     start:0x80562750 end:0x805627A8
 
-game/unk_801BD620.cpp:
+game/cardyn.cpp:
 	.text       start:0x801BA088 end:0x801BD628
 	.ctors      start:0x802ED280 end:0x802ED284
 	.sbss       start:0x8055E778 end:0x8055E780
@@ -3423,7 +3423,7 @@ game/carsnd.cpp:
 	.sbss       start:0x8055EEA8 end:0x8055EEB0
 	.sdata2     start:0x80563368 end:0x80563400
 
-game/unk_8020F3B4.cpp:
+game/trackmusic.cpp:
 	.text       start:0x8020F3B4 end:0x8021165C
 	.ctors      start:0x802ED3A8 end:0x802ED3AC
 	.data       start:0x8033C940 end:0x8033CAE8

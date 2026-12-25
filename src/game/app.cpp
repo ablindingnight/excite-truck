@@ -27,7 +27,7 @@
 #include "game/musicplr.h"
 #include "game/keybd.h"
 #include "game/random.h"
-#include "game/unk_80127398.h"
+#include "game/sysupdate.h"
 #include "game/cmdline.h"
 #include "game/kernel.h"
 #include "game/loadtimer.h"

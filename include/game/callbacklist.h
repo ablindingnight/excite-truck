@@ -1,6 +1,6 @@
 #ifndef GAME_CALLBACKLIST_H
 #define GAME_CALLBACKLIST_H
-// Small fixed-size lifecycle callback lists owned by unk_80127398.cpp (run on system exit/reset). Names are guesses.
+// Small fixed-size lifecycle callback lists owned by sysupdate.cpp (run on system exit/reset). Names are guesses.
 #include "types.h"
 
 #ifdef __cplusplus

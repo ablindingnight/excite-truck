@@ -3,7 +3,7 @@
 // 4-float records. Names are guesses apart
 // from the strings.
 // The contact lists feed the rigid-body integrator each tick.
-// Talks to: carbody (StepCarBodies), carsetup, ground, unk_801BD620 (integrator).
+// Talks to: carbody (StepCarBodies), carsetup, ground, cardyn (integrator).
 #include "game/mem.h"
 #include "game/quat.h"
 #include <string.h>
@@ -44,7 +44,7 @@ MVec4 gMassListWork[0x100];
 
 #include "game/carsetup.h"
 #include "game/mathutil.h"
-#include "game/unk_801BD620.h"
+#include "game/cardyn.h"
 
 s32 gMassListUpdatingCar = -1;
 

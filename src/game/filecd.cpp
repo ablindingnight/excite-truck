@@ -5,7 +5,7 @@
 #include "game/file.h"
 #include <string.h>
 #include "game/common.h"
-#include "game/unk_80127398.h"
+#include "game/sysupdate.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include <revolution/DVD/dvd.h>

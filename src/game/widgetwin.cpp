@@ -4,7 +4,7 @@
 // runs it until it reports a result and fades it out again. Names are guesses apart from the strings.
 // RunWindow is the modal loop. Talks to: window, uianime, mrender, uidraw, eventq, keybd.
 #include "game/gtime.h"
-#include "game/unk_80127398.h"
+#include "game/sysupdate.h"
 #include "game/rmemcard.h"
 #include "game/vec3_inl.h"
 

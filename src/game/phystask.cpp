@@ -62,7 +62,7 @@ struct StatePacket;
 #include "game/phystask.h"
 #include "game/physics.h"
 #include "game/rjoy.h"
-#include "game/unk_80127398.h"
+#include "game/sysupdate.h"
 #include "game/stub16.h"
 #include "game/cmdline.h"
 #include "game/kernel.h"

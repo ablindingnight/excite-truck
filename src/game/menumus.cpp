@@ -2,7 +2,7 @@
 // three sounds, which one plays depending on loading and race state, the goal-line sting after a race,
 // and the master volume fade. Names are guesses apart from the file names.
 // The pre-race song is "mus_prerace.sng".
-// Talks to: sound, unk_8020F3B4 (track music choices), loading, world.
+// Talks to: sound, trackmusic (music choices per track), loading, world.
 #include "game/menumus.h"
 #include "game/racesetup.h"
 #include "game/trackmusic.h"

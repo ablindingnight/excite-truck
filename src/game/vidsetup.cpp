@@ -1,7 +1,7 @@
 // Video setup: picks the video mode, brings up and tears down the
 // graphics modules, and keeps the clear color. Names are guesses.
 // Also the fog range, and FinishVideoFrame, which shows the frame and runs the HOME menu logic and the
-// background tasks (UpdateSystemNow). Talks to: gx, mrender, texture, glare, unk_80127398, bg.
+// background tasks (UpdateSystemNow). Talks to: gx, mrender, texture, glare, sysupdate, bg.
 #include "game/prof.h"
 #include "game/joint.h"
 #include "game/common.h"
@@ -16,7 +16,7 @@
 #include "game/unkstatics16.h"
 #include "game/gx.h"
 #include "game/texture.h"
-#include "game/unk_80127398.h"
+#include "game/sysupdate.h"
 #include "game/vmem.h"
 #include "game/vidmode.h"
 
