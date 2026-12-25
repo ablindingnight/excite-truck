@@ -82,6 +82,8 @@ struct PartSys : PartParams {
     void Draw(void);
     s32 Tex(void) const { return tex; }
     void Add(const ValVec3* pos, const ValVec3* vel, f32 angVel, f32 size);
+    void EmitSized(const ValVec3* pos, const ValVec3* dir, f32 size);
+    void EmitSpinning(const ValVec3* pos, const ValVec3* dir, f32 angVel);
     void Integrate(ValVec3* out, const Particle* particle, f32 age);
     void DrawSprites(Particle* particle, int n);
     void DrawAnimated(Particle* particle, int n);
@@ -131,6 +133,9 @@ struct PartTweak2 {
 
 struct TypeTable {
     TypeTable(void) { count = 0; }
+    void ResetCount(void);
+    void Clear(void);
+    int FindByName(const char* name, s32* idx);
     TypeEntry e[64];  // offset 0x0
     s32 count;        // offset 0x600
     virtual void Add(PartSys* sys, const char* name);
@@ -158,22 +163,16 @@ void ClearPartSysList(SysList* systems);
 void ClearSysList(SysList* systems);
 void AddToPartSysList(SysList* systems, PartSys* sys);
 int RemoveParticleSystem(SysList* systems, PartSys* sys);
-void ResetTypeTableCount(TypeTable* types);
-void ClearTypeTable(TypeTable* types);
-int FindPartTypeByName(TypeTable* types, const char* name, s32* idx);
 void SortPartSysByPriority(SysList* all);
 void OnPartSysCreated(const char* name, PartSys* s);
 void OnParticleManagerInit(void);
-void EmitSizedParticle(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 size);
 void EmitParticleEffect(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 scale);
-void EmitSpinningParticle(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel);
-void LoadParticleParams(PartParams* params, ValueNode* node);
 
 // Empties the particle system lists and the type table, and marks the systems as needing a sort.
 void ResetParticleGlobals(void) {
     ClearPartSysList(&gPartSysList);
     ClearPartSysList(&gParamPartSysList);
-    ResetTypeTableCount(&gPartTypes);
+    gPartTypes.ResetCount();
     gFirstPartSys = 0;
     gPartSysNeedsSort = 1;
     lbl_8055F748 = 0;
@@ -217,7 +216,7 @@ void UpdateAllItems(void) {
 // Clears the type table and both system lists.
 void InitParticleManager(void) {
     OnParticleManagerInit();
-    ClearTypeTable(&gPartTypes);
+    gPartTypes.Clear();
     ClearSysList(&gParamPartSysList);
     ClearSysList(&gPartSysList);
 }
@@ -286,7 +285,7 @@ void DestroyParticleSystem(PartSys* sys) {
 // system list.
 PartSys* LoadParticleSystem(const char* name) {
     s32 idx = -1;
-    if (FindPartTypeByName(&gPartTypes, name, &idx)) {
+    if (gPartTypes.FindByName(name, &idx)) {
         TypeEntry* entry = &gPartTypes.e[idx];
         entry->refs++;
         return entry->sys;
@@ -296,7 +295,7 @@ PartSys* LoadParticleSystem(const char* name) {
     if (!node) {
         GamePanic("particle: could not find table %s", name);
     }
-    LoadParticleParams(&params, node);
+    params.Load(node);
     PartSys* sys = new ("partman") PartSys(&params, node->GetValue("texture"));
     gPartTypes.Add(sys, name);
     AddToPartSysList(&gPartSysList, sys);
@@ -315,11 +314,11 @@ void ProcessPartSystemRelease(PartSys* sys) {
 void EmitParticles(PartSys* sys, const ValVec3* pos, const ValVec3* dir) { EmitParticleEffect(sys, pos, dir, 1.0f); }
 
 void EmitDustTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 size) {
-    EmitSizedParticle(sys, pos, dir, size);
+    sys->EmitSized(pos, dir, size);
 }
 
 void EmitParticleTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel) {
-    EmitSpinningParticle(sys, pos, dir, angVel);
+    sys->EmitSpinning(pos, dir, angVel);
 }
 
 // The index of the particle type name (of 3); an unknown name is fatal.
@@ -335,69 +334,69 @@ int FindParticleTypeIndex(const char* name) {
 
 PartParams::PartParams(void) { memset(this, 0, sizeof(PartParams)); }
 
-// Fills params from a track effect node: "Type" (an unknown name is fatal), the count, life, spew, spread, motion,
-// size, alpha and angle settings, the colour (one Bright_ ramp, Start_color to End_color, or one ramp per channel;
-// tint_override fixes it), then the animation frames.
-void LoadParticleParams(PartParams* params, ValueNode* node) {
-    memset(params, 0, sizeof(PartParams));
-    params->type = FindParticleTypeIndex(node->GetValue("Type"));
-    params->maxParticles = node->GetIntValue("Max_particles");
-    params->maxLife = node->GetFloat("Max_life");
-    params->spewRate = node->GetFloat("Spew_rate");
+// Fills these params from a track effect node: "Type" (an unknown name is fatal), the count, life, spew, spread,
+// motion, size, alpha and angle settings, the colour (one Bright_ ramp, Start_color to End_color, or one ramp per
+// channel; tint_override fixes it), then the animation frames.
+void PartParams::Load(ValueNode* node) {
+    memset(this, 0, sizeof(PartParams));
+    type = FindParticleTypeIndex(node->GetValue("Type"));
+    maxParticles = node->GetIntValue("Max_particles");
+    maxLife = node->GetFloat("Max_life");
+    spewRate = node->GetFloat("Spew_rate");
     f32 xz = node->GetFloat("Random_spread_(xz)", 0.0f);
     f32 y = node->GetFloat("Random_spread_(y)", 0.0f);
-    params->spread = ValV3(xz, y, xz);
+    spread = ValV3(xz, y, xz);
     xz = node->GetFloat("Velocity_scale_(xz)", 0.0f);
     y = node->GetFloat("Velocity_scale_(y)", 0.0f);
-    params->velScale = ValV3(xz, y, xz);
-    params->upKick = node->GetFloat("Upwards_kick", 0.0f);
-    params->angSpread = node->GetFloat("Angular_spread", 0.0f);
-    params->priority = node->GetInt("Priority", 5);
-    params->shading = node->GetFloat("Shading", 0.0f);
-    params->gravity = node->GetFloat("Gravity", 0.0f);
-    params->drag = node->GetFloat("Drag", 0.0f);
-    params->randomRot = node->GetBool("Random_init_rot", 1);
-    params->sizeAccel = node->GetFloat("Size_acceleration", 0.0f);
-    params->sizeRamp = node->GetFloat("Size_ramp", 0.0f);
-    params->sizeConst = node->GetFloat("Size_constant", 0.0f);
-    params->alphaRamp = node->GetFloat("Alpha_ramp", 0.0f);
-    params->alphaConst = node->GetFloat("Alpha_constant", 0.0f);
-    params->angRamp = node->GetFloat("Angular_ramp", 0.0f);
-    params->angConst = node->GetFloat("Angular_constant", 0.0f);
-    params->farDist = node->GetFloat("Far_distance", 1.0f);
-    params->nearAlpha = node->GetFloat("Near_alpha", 0.0f);
+    velScale = ValV3(xz, y, xz);
+    upKick = node->GetFloat("Upwards_kick", 0.0f);
+    angSpread = node->GetFloat("Angular_spread", 0.0f);
+    priority = node->GetInt("Priority", 5);
+    shading = node->GetFloat("Shading", 0.0f);
+    gravity = node->GetFloat("Gravity", 0.0f);
+    drag = node->GetFloat("Drag", 0.0f);
+    randomRot = node->GetBool("Random_init_rot", 1);
+    sizeAccel = node->GetFloat("Size_acceleration", 0.0f);
+    sizeRamp = node->GetFloat("Size_ramp", 0.0f);
+    sizeConst = node->GetFloat("Size_constant", 0.0f);
+    alphaRamp = node->GetFloat("Alpha_ramp", 0.0f);
+    alphaConst = node->GetFloat("Alpha_constant", 0.0f);
+    angRamp = node->GetFloat("Angular_ramp", 0.0f);
+    angConst = node->GetFloat("Angular_constant", 0.0f);
+    farDist = node->GetFloat("Far_distance", 1.0f);
+    nearAlpha = node->GetFloat("Near_alpha", 0.0f);
     if (node->Has("Bright_ramp") || node->Has("Bright_constant")) {
-        params->redRamp = params->greenRamp = params->blueRamp = node->GetFloat("Bright_ramp", 0.0f);
-        params->redConst = params->greenConst = params->blueConst = node->GetFloat("Bright_constant", 0.0f);
+        redRamp = greenRamp = blueRamp = node->GetFloat("Bright_ramp", 0.0f);
+        redConst = greenConst = blueConst = node->GetFloat("Bright_constant", 0.0f);
     } else if (node->Has("Start_color") || node->Has("End_color")) {
         ValVec3 start = node->GetVec3Or("Start_color", ValV3(0.0f, 0.0f, 0.0f));
         ValVec3 end = node->GetVec3Or("End_color", ValV3(0.0f, 0.0f, 0.0f));
-        params->redRamp = end.x - start.x;
-        params->redConst = start.x;
-        params->greenRamp = end.y - start.y;
-        params->greenConst = start.y;
-        params->blueRamp = end.z - start.z;
-        params->blueConst = start.z;
+        redRamp = end.x - start.x;
+        redConst = start.x;
+        greenRamp = end.y - start.y;
+        greenConst = start.y;
+        blueRamp = end.z - start.z;
+        blueConst = start.z;
     } else {
-        params->redRamp = node->GetFloat("Red_ramp", 0.0f);
-        params->redConst = node->GetFloat("Red_constant", 0.0f);
-        params->greenRamp = node->GetFloat("Green_ramp", 0.0f);
-        params->greenConst = node->GetFloat("Green_constant", 0.0f);
-        params->blueRamp = node->GetFloat("Blue_ramp", 0.0f);
-        params->blueConst = node->GetFloat("Blue_constant", 0.0f);
+        redRamp = node->GetFloat("Red_ramp", 0.0f);
+        redConst = node->GetFloat("Red_constant", 0.0f);
+        greenRamp = node->GetFloat("Green_ramp", 0.0f);
+        greenConst = node->GetFloat("Green_constant", 0.0f);
+        blueRamp = node->GetFloat("Blue_ramp", 0.0f);
+        blueConst = node->GetFloat("Blue_constant", 0.0f);
     }
     if (node->Has("tint_override")) {
         ValVec3 tint = node->GetVec3Or("tint_override", ValV3(0.0f, 0.0f, 0.0f));
-        params->redRamp = 0.0f;
-        params->redConst = tint.x;
-        params->greenRamp = 0.0f;
-        params->greenConst = tint.y;
-        params->blueRamp = 0.0f;
-        params->blueConst = tint.z;
+        redRamp = 0.0f;
+        redConst = tint.x;
+        greenRamp = 0.0f;
+        greenConst = tint.y;
+        blueRamp = 0.0f;
+        blueConst = tint.z;
     }
-    params->animRamp = node->GetFloat("Animation_ramp", 0.0f);
-    params->frames = node->GetInt("#Frames", 1);
-    params->randomFrame = node->GetBool("Random_initial_frame", 0);
+    animRamp = node->GetFloat("Animation_ramp", 0.0f);
+    frames = node->GetInt("#Frames", 1);
+    randomFrame = node->GetBool("Random_initial_frame", 0);
 }
 
 void ClearPartSysList(SysList* systems) { systems->count = 0; }
@@ -421,15 +420,15 @@ int RemoveParticleSystem(SysList* systems, PartSys* sys) {
     return 0;
 }
 
-void ResetTypeTableCount(TypeTable* types) { types->count = 0; }
+void TypeTable::ResetCount(void) { count = 0; }
 
-void ClearTypeTable(TypeTable* types) { types->count = 0; }
+void TypeTable::Clear(void) { count = 0; }
 
 // Finds the type by its name (the first 15 characters, case ignored) and gives its index; returns whether it found
 // one.
-int FindPartTypeByName(TypeTable* types, const char* name, s32* idx) {
-    for (int i = 0; i < types->count; i++) {
-        if (strncasecmp(name, types->e[i].name, 15) == 0) {
+int TypeTable::FindByName(const char* name, s32* idx) {
+    for (int i = 0; i < count; i++) {
+        if (strncasecmp(name, e[i].name, 15) == 0) {
             *idx = i;
             return 1;
         }
@@ -619,6 +618,7 @@ struct PartTweak : TweakBase {
     virtual void Enable(void);
     virtual void Disable(void);
     virtual u8 IsEnabled(void);
+    void Release(void);
 
     s32 f4;               // offset 0x4
     u8 pad8[0x118 - 0x8];
@@ -626,9 +626,8 @@ struct PartTweak : TweakBase {
     u8 on;                // offset 0x11C: set by Enable, cleared by Disable
 };
 
-void ReleasePartTweak(PartTweak* t);
 
-PartTweak::~PartTweak(void) { ReleasePartTweak(this); }
+PartTweak::~PartTweak(void) { Release(); }
 
 static inline f32 Wave(f32 a) {
     f32 x = (f32)fmod(a, 2.0f * M_PI) - M_PI;
@@ -733,11 +732,11 @@ void PartSys::Draw(void) {
 
 // When the system can emit, adds a particle at the position with a velocity worked out from the direction and the
 // system's velocity scale, spread and upward kick, and the given size (no spin).
-void EmitSizedParticle(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 size) {
-    if (sys->CanEmit()) {
+void PartSys::EmitSized(const ValVec3* pos, const ValVec3* dir, f32 size) {
+    if (CanEmit()) {
         ValVec3 velocity;
-        CalcParticleVelocity(&velocity, dir, &sys->spread, &sys->velScale, sys->upKick, 1.0f);
-        sys->Add(pos, &velocity, 0.0f, size);
+        CalcParticleVelocity(&velocity, dir, &spread, &velScale, upKick, 1.0f);
+        Add(pos, &velocity, 0.0f, size);
     }
 }
 
@@ -749,13 +748,13 @@ void EmitParticleEffect(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f3
     }
 }
 
-// When the system can emit, adds a particle like EmitSizedParticle (size 1) with the spin angVel plus a random amount
+// When the system can emit, adds a particle like EmitSized (size 1) with the spin angVel plus a random amount
 // within the system's angSpread.
-void EmitSpinningParticle(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel) {
-    if (sys->CanEmit()) {
+void PartSys::EmitSpinning(const ValVec3* pos, const ValVec3* dir, f32 angVel) {
+    if (CanEmit()) {
         ValVec3 velocity;
-        CalcParticleVelocity(&velocity, dir, &sys->spread, &sys->velScale, sys->upKick, 1.0f);
-        sys->Add(pos, &velocity, angVel + EfxRandomFloat(-sys->angSpread, sys->angSpread), 1.0f);
+        CalcParticleVelocity(&velocity, dir, &spread, &velScale, upKick, 1.0f);
+        Add(pos, &velocity, angVel + EfxRandomFloat(-angSpread, angSpread), 1.0f);
     }
 }
 
@@ -1020,7 +1019,7 @@ PartTweak2::~PartTweak2(void) {}
 
 int PartTweak::vf14(void) { return 0; }
 
-void ReleasePartTweak(PartTweak* t) {}
+void PartTweak::Release(void) {}
 
 void TweakBase::vf18(void) {}
 

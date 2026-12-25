@@ -6,6 +6,7 @@
 
 struct PartParams {
     PartParams(void);
+    void Load(ValueNode* node);
     s32 type;          // offset 0x0
     s32 maxParticles;  // offset 0x4
     f32 maxLife;       // offset 0x8
