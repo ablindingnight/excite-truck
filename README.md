@@ -28,14 +28,14 @@ bytes. Examples: a variable copied only to move registers, a statement that does
 bytes with casts, an optimisation `#pragma` around one function. Ordinary code is not a trick, even when it looks
 odd: an unused function, a real helper, a `volatile` for hardware.
 
-**2,437** such sites have been found so far. As of 2026-12-23, **1,539 are fixed, 0 are open** and 898 were cleared after a second look.
+**2,437** such sites have been found so far. As of 2026-12-25, **1,541 are fixed, 0 are open** and 896 were cleared after a second look.
 No site is open now. The hardest one we cleared is in the physics solver (`cardyn.cpp`).
 The list is not final: each fresh reading of the code has found more, so the total has grown over time. Leftover tricks in
 library code (the Nintendo SDK, MSL, other projects' code) are on a separate list and are not counted here.
 
-The 898 cleared sites are not tricks: 105 are real functions (the shipped code, or a failed attempt to write it any ordinary way
+The 896 cleared sites are not tricks: 105 are real functions (the shipped code, or a failed attempt to write it any ordinary way
 without them, shows that a separate function was there; their names are ours), 17 are ordinary code that only looked odd, and
-at 776 places the shipped game itself does something odd, such as storing a value that nothing reads or testing the same value twice.
+at 774 places the shipped game itself does something odd, such as storing a value that nothing reads or testing the same value twice.
 
 Our count has been wrong before, so treat it as our best figure. How it grew, and what we corrected, is in the
 [count history](docs/count_history.md). Every site and what became of it is in the [audit list](docs/audit.md).
