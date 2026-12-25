@@ -512,7 +512,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
     if (gTvCameraCount > 1) {
         int fresh = 0;
         int idx;
-        if (mode == 11) {
+        if (mode == kCamTv) {
             idx = find_best_region(r->car, group);
             if (idx >= 0) {
                 r->region_index = idx;

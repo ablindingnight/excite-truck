@@ -346,7 +346,7 @@ void AdjustCameraNearPlane(CamView* p) {
         f32 d = GetGroundHeightNoHint(world_corner.x, world_corner.z) - world_corner.y;
         lift = MaxF(lift, d);
     }
-    if (p->modeB != 0x11 && p->modeB != 0x15) {
+    if (p->modeB != kCamBlimp && p->modeB != kCamSavedPose) {
         p->pose.pos.y = p->pose.pos.y + lift;
     }
 }
@@ -367,8 +367,8 @@ void InitializeCameraManager(int nViews) {
         c->blendTime = 0.0f;
         c->nextTarget = 0;
         c->target = 0;
-        c->nextMode = 10;
-        c->mode = 10;
+        c->nextMode = kCamOverhead;
+        c->mode = kCamOverhead;
         c->smoothed_up.x = 0.0f;
         c->smoothed_up.y = 1.0f;
         c->smoothed_up.z = 0.0f;
@@ -779,7 +779,7 @@ void ResetCameraMountSelection(s32 mount_index) {
 }
 
 int IsPushShakeCamMode(int mode) {
-    return mode == 4 || mode == 5 || mode == 6 || mode == 8 || mode == 9 || mode == 23;
+    return mode == 4 || mode == 5 || mode == 6 || mode == 8 || mode == kCamChaseView || mode == 23;
 }
 
 // Builds a fixed camera frame (rows right/up/forward + position) beside the track at path position
@@ -895,7 +895,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     MulVecM(&d, off, &c->carFrame.rot);
     AddVec3(&c->carFrame.pos, c->carFrame.pos, d);
     // Detect mode or car switches, reset ground hints, and smooth speed rumble.
-    if (c->mode != c->prevMode && !(c->mode == 4 && c->prevMode == 0x19) && !(c->prevMode == 4 && c->mode == 0x19)) {
+    if (c->mode != c->prevMode && !(c->mode == 4 && c->prevMode == kCamAnimation) && !(c->prevMode == 4 && c->mode == kCamAnimation)) {
         c->reset = 1;
     }
     AdvanceCameraCycle(c);
@@ -921,25 +921,25 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     // Dispatch the active camera mode (crash orbit overrides the normal mode switch).
     if (!UpdateCrashOrbitCamera(c, idx)) {
         switch (c->mode) {
-        case 0:
+        case kCamCarPose:
             CalculateCameraPoseFromCar(c);
             break;
-        case 1:
+        case kCamCarMounted:
             UpdateCarMountedCamera(c);
             break;
-        case 2:
+        case kCamFrame:
             UpdateCameraFrame(c);
             break;
-        case 3:
+        case kCamFrameFromCar:
             UpdateCameraFrameFromCar(c);
             break;
-        case 0x19:
+        case kCamAnimation:
             InterpolateCameraAnimation(c);
             break;
         case 4:
         case 5:
         case 6:
-        case 7:
+        case kCamDown:
         case 8:
         case 0x17:
             UpdateChaseCameraUsingPreviousMode(c->mode, c);
@@ -947,22 +947,22 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
                 HandleCrashCameraEffect(c);
             }
             break;
-        case 9:
+        case kCamChaseView:
             UpdateChaseCameraView(c);
             break;
-        case 0xA:
-        case 0x10:
+        case kCamOverhead:
+        case kCamOverhead2:
             UpdateOverheadCamera(c->mode, c);
             break;
-        case 0x11:
+        case kCamBlimp:
             UpdateBlimpCamera(c);
             *own = 1;
             break;
-        case 0x12:
+        case kCamFree:
             ApplyFreeCamPose(c);
             *own = 1;
             break;
-        case 0x15:
+        case kCamSavedPose:
         {
             RestoreSavedCameraPose(c);
             c->vel.x = 0.0f;
@@ -971,61 +971,61 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             *own = 1;
             break;
         }
-        case 0x21:
+        case kCamNamed:
             UpdateNamedCameraView(c);
             *own = 1;
             break;
-        case 0x16:
+        case kCamChaseFromPrevious:
             UpdateChaseCameraFromPreviousMode(c);
             break;
-        case 0x18:
+        case kCamIdealLine:
             if ((GetPhysicsFlags() >> 8) & 1) {
                 UpdateIdealLineCamera(c);
             } else {
                 UpdateCarMountedCamera(c);
             }
             break;
-        case 0xB:
+        case kCamTv:
             UpdateTvCameraMode(c->mode, c);
             *own = 1;
             break;
-        case 0xC:
+        case kCamLeft:
             camera_car(c, 1);
             break;
-        case 0xD:
+        case kCamRight:
             camera_car(c, 2);
             break;
-        case 0xE:
+        case kCamUp:
             camera_car(c, 3);
             break;
         case 0xF:
             camera_car(c, 4);
             break;
-        case 0x13:
+        case kCamFixed:
             c->pose = gFixedCameraFrame;
             break;
-        case 0x14:
+        case kCamTrackside:
             c->pose = gTracksideCamFrame;
             break;
-        case 0x1A:
+        case kCamOrbit8:
             OrbitCameraAroundCar(c, 8.0f, 1.6f, 0.9f);
             break;
-        case 0x1E:
+        case kCamFarOrbit:
         {
             f32 t = 0.0f;
             OrbitCameraAroundCar(c, Lerp(20.0f, 5.0f, t), Lerp(300.0f, 5.0f, t), Lerp(4.0f, 1.0f, t));
             break;
         }
         case 0x1B:
-            UpdateChaseCameraUsingPreviousMode(7, c);
+            UpdateChaseCameraUsingPreviousMode(kCamDown, c);
             break;
-        case 0x1C:
+        case kCamOrbit9:
             OrbitCameraAroundCar(c, 9.0f, 2.6f, 0.9f);
             break;
         case 0x1D:
-            UpdateChaseCameraUsingPreviousMode(7, c);
+            UpdateChaseCameraUsingPreviousMode(kCamDown, c);
             break;
-        case 0x20:
+        case kCamNamedBlend:
             CalculateNamedCameraBlend(c, idx);
             break;
         default:

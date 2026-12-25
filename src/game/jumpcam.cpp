@@ -213,7 +213,7 @@ int GetJumpCamBlend(int player, f32* out) {
 
 int SelectJumpCam(int player, int cam) {
     if (gJumpCamStates[player].active) {
-        SetCameraNextMode(11, cam, 0);
+        SetCameraNextMode(kCamTv, cam, 0);
         return 1;
     }
     return 0;

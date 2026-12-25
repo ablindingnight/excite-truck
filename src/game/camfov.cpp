@@ -269,7 +269,7 @@ static inline f32 CarScale(CarBody* car) { return car->scale; }  /* Helper name 
 void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     int wide = GetPhysViewCount() > 1;
     f32 off = BackOffset(mode, wide);
-    int seven = mode == 7;
+    int seven = mode == kCamDown;
     f32 carDistance = c->car->chase_camera_dist;
     f32 dist = carDistance + off;
     f32 lift = c->car->chase_camera_height;

@@ -226,22 +226,22 @@ void DrawReplayPrompts(int camera) {
             DrawLayoutTextF(gReplayLayout, "title", "%s", s_playTitle.Get());
         }
         if (camera != 4) {
-            if (camera == 13 && IsMirrorMode()) {
-                camera = 12;
-            } else if (camera == 12 && IsMirrorMode()) {
-                camera = 13;
+            if (camera == kCamRight && IsMirrorMode()) {
+                camera = kCamLeft;
+            } else if (camera == kCamLeft && IsMirrorMode()) {
+                camera = kCamRight;
             }
             switch (camera) {
-            case 13:
+            case kCamRight:
                 DrawLayoutTextF(gReplayLayout, "camera_type", "%s", GetLocalizedString("Replay:CAMERA_RIGHT"));
                 break;
-            case 12:
+            case kCamLeft:
                 DrawLayoutTextF(gReplayLayout, "camera_type", "%s", GetLocalizedString("Replay:CAMERA_LEFT"));
                 break;
-            case 14:
+            case kCamUp:
                 DrawLayoutTextF(gReplayLayout, "camera_type", "%s", GetLocalizedString("Replay:CAMERA_UP"));
                 break;
-            case 7:
+            case kCamDown:
                 DrawLayoutTextF(gReplayLayout, "camera_type", "%s", GetLocalizedString("Replay:CAMERA_DOWN"));
                 break;
             default:
@@ -257,7 +257,7 @@ void DrawReplayPrompts(int camera) {
 f32 gReplayCameraModeTime;
 s32 gReplayMovieCount;
 
-enum { CAM_LEFT = 12, CAM_RIGHT = 13 };
+// CamMode: game/cammgr.h.
 
 // Reads the d-pad to pick a camera: left, right, down and up give the camera modes 12, 13, 7 and 14, and releasing
 // goes back to default mode 4. A change is only accepted after the current mode has lasted a second.
@@ -269,13 +269,13 @@ int GetReplayCameraInput(void) {
     if (!gReplayResultsUp && !IsHomeButtonActive() && ReadJoyStatus(&pad, 0)) {
         u32 dir = pad.dir;
         if (dir == kJoyLeft) {
-            camMode = IsMirrorMode() ? CAM_RIGHT : CAM_LEFT;
+            camMode = IsMirrorMode() ? kCamRight : kCamLeft;
         } else if (dir == kJoyRight) {
-            camMode = IsMirrorMode() ? CAM_LEFT : CAM_RIGHT;
+            camMode = IsMirrorMode() ? kCamLeft : kCamRight;
         } else if (dir == kJoyDown) {
-            camMode = 7;
+            camMode = kCamDown;
         } else if (dir == kJoyUp) {
-            camMode = 14;
+            camMode = kCamUp;
         }
         int any = pad.dir == 1 || pad.dir == 2 || pad.dir == 4 || pad.dir == 8;
         if (!any && gReplayCameraModeTime > 1.0f && camMode != 4) {
@@ -459,7 +459,7 @@ void RunDebugReplay(void) {
                 } else {
                     DebugPrint("replay: previewing movie");
                 }
-                SetCameraNextMode(0x19, 0, 1);
+                SetCameraNextMode(kCamAnimation, 0, 1);
                 break;
             case 'r':
                 PausePhysics();
@@ -502,23 +502,23 @@ void RunDebugReplay(void) {
                 SetCameraNextMode(4, 0, 0);
                 break;
             case kKeyF2:
-                SetCameraNextMode(0x11, 0, 0);
+                SetCameraNextMode(kCamBlimp, 0, 0);
                 SetDebugCameraMode(0);
                 break;
             case kKeyF3:
-                SetCameraNextMode(0x11, 0, 0);
+                SetCameraNextMode(kCamBlimp, 0, 0);
                 SetDebugCameraMode(1);
                 break;
             case kKeyF4:
-                SetCameraNextMode(0x11, 0, 0);
+                SetCameraNextMode(kCamBlimp, 0, 0);
                 SetDebugCameraMode(2);
                 break;
             case kKeyF5:
-                SetCameraNextMode(0x11, 0, 0);
+                SetCameraNextMode(kCamBlimp, 0, 0);
                 SetDebugCameraMode(3);
                 break;
             case kKeyF6:
-                SetCameraNextMode(0x11, 0, 0);
+                SetCameraNextMode(kCamBlimp, 0, 0);
                 SetDebugCameraMode(4);
                 break;
             }

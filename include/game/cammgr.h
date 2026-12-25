@@ -20,7 +20,36 @@ void CleanupCameraManager(void);
 ValMatrix* GetCameraPose(int i);
 CamRec* GetCameraRec(int i);
 void SetCameraShake(CarBody* car, f32 strength);
-void SetCameraNextMode(s32 mode, int view_index, u8 cycle_request);
+// A camera's mode (CamRec::mode): what UpdateCamera does with it each frame. 4 to 6, 8, 0x17, 0x1B and 0x1D are
+// chase cameras that follow on from the previous mode, and 0xF the fourth car camera; they stay numbers so far.
+enum CamMode {
+    kCamCarPose = 0,             // CalculateCameraPoseFromCar
+    kCamCarMounted = 1,          // UpdateCarMountedCamera
+    kCamFrame = 2,               // UpdateCameraFrame
+    kCamFrameFromCar = 3,        // UpdateCameraFrameFromCar
+    kCamDown = 7,                // a chase camera; replay's "down" (Replay:CAMERA_DOWN)
+    kCamChaseView = 9,           // UpdateChaseCameraView
+    kCamOverhead = 0xA,          // UpdateOverheadCamera
+    kCamTv = 0xB,                // UpdateTvCameraMode
+    kCamLeft = 0xC,              // car camera 1, replay's "left" (Replay:CAMERA_LEFT)
+    kCamRight = 0xD,             // car camera 2, replay's "right"
+    kCamUp = 0xE,                // car camera 3, replay's "up"
+    kCamOverhead2 = 0x10,        // UpdateOverheadCamera too
+    kCamBlimp = 0x11,            // UpdateBlimpCamera
+    kCamFree = 0x12,             // ApplyFreeCamPose
+    kCamFixed = 0x13,            // gFixedCameraFrame
+    kCamTrackside = 0x14,        // gTracksideCamFrame
+    kCamSavedPose = 0x15,        // RestoreSavedCameraPose, held still
+    kCamChaseFromPrevious = 0x16,  // UpdateChaseCameraFromPreviousMode
+    kCamIdealLine = 0x18,        // UpdateIdealLineCamera (car-mounted unless physics flag bit 8)
+    kCamAnimation = 0x19,        // InterpolateCameraAnimation
+    kCamOrbit8 = 0x1A,           // orbits the car at 8 m
+    kCamOrbit9 = 0x1C,           // orbits the car at 9 m
+    kCamFarOrbit = 0x1E,         // orbits from 20 m out
+    kCamNamedBlend = 0x20,       // CalculateNamedCameraBlend
+    kCamNamed = 0x21             // UpdateNamedCameraView
+};
+void SetCameraNextMode(s32 mode, int view_index, u8 cycle_request);  // mode: a CamMode
 void SetCameraNextTarget(s32 target, int view_index);
 s32 TakePendingCameraOffset(int i);
 void QueuePrevCameraTarget(int i);
