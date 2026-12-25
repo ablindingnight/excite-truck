@@ -51,6 +51,10 @@ struct CollisionSoundSlot { Entry value; };
 struct CollisionSoundManager {
     CollisionSoundManager(void);
     ~CollisionSoundManager(void);
+    void ResetHistory(void);
+    void InitializePools(void);
+    void BuildTree(void);
+    void InitializeSounds(void);
     SndPool pools[6];
     Node nodes[43];
     Node* root;
@@ -79,10 +83,6 @@ extern int gCollisionEffectFrames[kRaceCarSlots];
 extern CollisionSoundManager* gCollisionSoundManagerPtr;
 
 
-void ResetCollisionSoundHistory(CollisionSoundManager* self);
-void InitializeSoundPools(CollisionSoundManager* self);
-void BuildCollisionSoundTree(CollisionSoundManager* self);
-void InitializeCollisionSounds(CollisionSoundManager* self);
 void ClearCollisionEntries(CollisionSoundManager* self);
 Node* FindNodeByKey(CollisionSoundManager* self, Node* node, u32 key);
 
@@ -158,7 +158,7 @@ void InitializeCollisionSoundManager() {
 }
 
 void ResetCollisionSounds() {
-    ResetCollisionSoundHistory(gCollisionSoundManagerPtr);
+    gCollisionSoundManagerPtr->ResetHistory();
     memset(gCollisionEffectFrames, 0, sizeof(gCollisionEffectFrames));
 }
 
@@ -294,9 +294,9 @@ inline Entry::~Entry(void) {
 
 // Builds the sound pools, the lookup tree over material pairs, and the 16 reusable sound slots.
 CollisionSoundManager::CollisionSoundManager(void) {
-    InitializeSoundPools(this);
-    BuildCollisionSoundTree(this);
-    InitializeCollisionSounds(this);
+    InitializePools();
+    BuildTree();
+    InitializeSounds();
 }
 
 
@@ -305,8 +305,8 @@ CollisionSoundManager::~CollisionSoundManager(void) {
         delete[] pools[i].items;
 }
 
-void ResetCollisionSoundHistory(CollisionSoundManager* self) {
-    ClearCollisionEntries(self);
+void CollisionSoundManager::ResetHistory(void) {
+    ClearCollisionEntries(this);
 }
 
 // True if the same pair of shapes already played a sound within the last 0.5 s.
@@ -355,7 +355,7 @@ void PlayCollisionSound(CollisionSoundManager* self, const RVec3* position, Coll
 }
 
 // Splits the sound table into 6 pools of consecutive entries that share a pool number; every pool must have a sound.
-void InitializeSoundPools(CollisionSoundManager* self) {
+void CollisionSoundManager::InitializePools(void) {
     int pool = 0;
     unsigned int at = 0;
     for (; pool < 6; pool++) {
@@ -364,11 +364,11 @@ void InitializeSoundPools(CollisionSoundManager* self) {
             at++;
         int count = at - first;
         if (count < 1) GamePanic("collide: sound pool %d is empty!", pool);
-        self->pools[pool].items = new ("sound pool") SoundTuple[count];
-        self->pools[pool].count = count;
-        self->pools[pool].index = 0;
+        pools[pool].items = new ("sound pool") SoundTuple[count];
+        pools[pool].count = count;
+        pools[pool].index = 0;
         for (int i = 0; i < count; i++) {
-            SoundTuple* item = self->pools[pool].items + i;
+            SoundTuple* item = pools[pool].items + i;
             item->name = gCollisionSoundInfo[first + i].name;
             item->gain = gCollisionSoundInfo[first + i].gain;
         }
@@ -376,28 +376,28 @@ void InitializeSoundPools(CollisionSoundManager* self) {
 }
 
 // Sorts the 43 material-pair entries by key and links them into a balanced binary search tree.
-void BuildCollisionSoundTree(CollisionSoundManager* self) {
+void CollisionSoundManager::BuildTree(void) {
     for (int i = 0; i < 43; i++) {
-        self->nodes[i].key = PairKey(gCollisionKeyInfo[i].first, gCollisionKeyInfo[i].second);
-        self->nodes[i].pool = self->pools + gCollisionKeyInfo[i].pool;
-        self->nodes[i].left = 0;
-        self->nodes[i].right = 0;
+        nodes[i].key = PairKey(gCollisionKeyInfo[i].first, gCollisionKeyInfo[i].second);
+        nodes[i].pool = pools + gCollisionKeyInfo[i].pool;
+        nodes[i].left = 0;
+        nodes[i].right = 0;
     }
-    qsort(self->nodes, 43, sizeof(Node), (int (*)(const void*, const void*))CompareNodeKeys);
-    self->root = BuildCollisionSoundSubtree(self, self->nodes, 43);
+    qsort(nodes, 43, sizeof(Node), (int (*)(const void*, const void*))CompareNodeKeys);
+    root = BuildCollisionSoundSubtree(this, nodes, 43);
 }
 
 // Creates the 16 3D sound slots with no pair assigned (time -5 so nothing counts as recent).
-void InitializeCollisionSounds(CollisionSoundManager* self) {
+void CollisionSoundManager::InitializeSounds(void) {
     const char* name = gCollisionSoundInfo[0].name;
     for (int i = 0; i < 16; i++) {
-        Entry* entry = &self->entries[i].value;
+        Entry* entry = &entries[i].value;
         entry->sound = Create3DSound(name, kSndClassCrash, &entry->vel, &entry->pos);
         entry->key1 = 0;
         entry->key2 = 0;
         entry->time = -5.0f;
     }
-    self->next = 0;
+    next = 0;
 }
 
 // Sets key1 and key2 of the 16 entries to 0 and their time to -5 (position, velocity and sounds are kept).
