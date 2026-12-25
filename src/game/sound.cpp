@@ -135,78 +135,78 @@ GameSound::~GameSound(void) {
 }
 
 // Sets the sound's mask to 1 << the player's index (sent with SetRemotes); an unknown player or off clears the mask.
-void RouteSoundToPlayer(GameSound* sound, s32 player, int on) {
+void GameSound::RouteToPlayer(s32 id, int on) {
     int idx = -1;
     for (int i = 0; i < gSoundPlayerCount; i++) {
-        if (player == gSoundPlayerIds[i]) {
+        if (id == gSoundPlayerIds[i]) {
             idx = i;
             break;
         }
     }
     if (idx >= 0 && on) {
-        sound->SetMask(1 << idx);
+        SetMask(1 << idx);
     } else {
-        sound->SetMask(0);
+        SetMask(0);
     }
 }
 
 // A playing sound is active if its volume is above 0.05 (class 0 is always); an active sound then runs its PreUpdate.
-void UpdateSoundActive(GameSound* sound, Listener* listeners, int n) {
-    int music = sound->cls == 0;
-    int on = sound->playing && (sound->volume > 0.05f || music);
-    sound->active = on;
+void GameSound::Cull(Listener* listeners, int n) {
+    int music = cls == 0;
+    int on = playing && (volume > 0.05f || music);
+    active = on;
     if (on) {
-        sound->PreUpdate(listeners, n);
+        PreUpdate(listeners, n);
     }
 }
 
 // Brings the device sound in step with the requested state (stop, pause, restart, start, resume) by the device state
 // it reports, passes on any event, and updates the sound unless paused.
-void UpdateGameSound(GameSound* sound, Listener* listeners, int n) {
-    int state = sound->dev->State();
-    sound->playing = 1;
+void GameSound::Step(Listener* listeners, int n) {
+    int state = dev->State();
+    playing = 1;
     switch (state) {
     case 1:
-        if (sound->stop) {
-            sound->dev->Stop();
-        } else if (sound->paused) {
-            sound->dev->Pause();
-        } else if (sound->restart) {
-            sound->restart = 0;
-            sound->dev->Stop();
+        if (stop) {
+            dev->Stop();
+        } else if (paused) {
+            dev->Pause();
+        } else if (restart) {
+            restart = 0;
+            dev->Stop();
         }
         break;
     case 3:
-        if (sound->start && (!DbgFlag(0x200) || sound->cls == 0)) {
-            sound->start = 0;
-            if (sound->loop) {
-                sound->dev->PlayLooped();
+        if (start && (!DbgFlag(0x200) || cls == 0)) {
+            start = 0;
+            if (loop) {
+                dev->PlayLooped();
             } else {
-                sound->dev->Play();
+                dev->Play();
             }
         } else {
-            sound->playing = 0;
+            playing = 0;
         }
-        if (sound->paused) {
-            sound->dev->Pause();
+        if (paused) {
+            dev->Pause();
         }
         break;
     case 2:
-        if (!sound->paused) {
-            if (sound->stop) {
-                sound->dev->Stop();
+        if (!paused) {
+            if (stop) {
+                dev->Stop();
             } else {
-                sound->dev->Resume();
+                dev->Resume();
             }
         }
         break;
     }
-    if (sound->event) {
-        sound->dev->Event(&sound->event);
-        sound->event = 0;
+    if (event) {
+        dev->Event(&event);
+        event = 0;
     }
-    if (!sound->paused) {
-        sound->Update(listeners, n);
+    if (!paused) {
+        Update(listeners, n);
     }
 }
 
@@ -380,7 +380,7 @@ void Sound2D::Update(Listener* listeners, int n) {
 
 SoundDash::SoundDash(const char* name, int cls, s32 player, int on) : Sound2D(name, cls) {
     this->player = player;
-    RouteSoundToPlayer(this, player, on);
+    RouteToPlayer(player, on);
 }
 
 // Stays active only if one of the listeners is the player it belongs to.

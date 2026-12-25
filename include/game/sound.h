@@ -47,8 +47,9 @@ public:
     virtual void Apply(Listener* l, int n);
     virtual void PreUpdate(const Listener* l, int n) {}
 
-    void Cull(Listener* l, int n);
-    void Step(Listener* l, int n);
+    void Cull(Listener* listeners, int n);
+    void Step(Listener* listeners, int n);
+    void RouteToPlayer(s32 id, int on);  // on: a SoundRoute (below)
 
     void Play(void) {
         start = 1;
@@ -195,8 +196,6 @@ void LoadSoundPackage(const char* package);
 void ReleaseSoundSamples(void);
 void SetSoundListenerCount(s32 n);
 const char* GetSoundClassName(int cls);
-void UpdateSoundActive(GameSound* sound, Listener* listeners, int n);
-void UpdateGameSound(GameSound* sound, Listener* listeners, int n);
 SoundDash* CreateSoundDash(const char* name, int cls, s32 player, int on);
 Sound3D* Create3DSound(const char* name, int cls, ValVec3* vel, ValVec3* pos);
 Sound2D* CreateSound2D(const char* name, int cls);
@@ -205,7 +204,6 @@ void DestroyGameSound(GameSound* sound);
 void LogSoundGrabFailure(const char* name);
 // Where a car's sound plays: shared mix (0) or routed to that player's own output (2); sound.cpp tests it as a flag.
 enum SoundRoute { SOUND_ROUTE_MIX = 0, SOUND_ROUTE_PLAYER = 2 };
-void RouteSoundToPlayer(GameSound* sound, s32 player, int on);  // on: a SoundRoute
 void LoadSoundSamples(const char* name);
 
 #endif

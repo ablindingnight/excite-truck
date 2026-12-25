@@ -3340,14 +3340,14 @@ inline void BetaCar::Reset(void) {
     }
     pan = IsReplayScreenActive() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER;
     if (car_hud->bigSnd) {
-        RouteSoundToPlayer(car_hud->bigSnd, car_hud->racer, pan);
+        car_hud->bigSnd->RouteToPlayer(car_hud->racer, pan);
     }
     crash_affects_meter = 0;
     crash_penalty_enabled = 1;
     meter_fill_disabled = 0;
     pan = IsReplayScreenActive() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER;
     if (starSnd) {
-        RouteSoundToPlayer(starSnd, id, pan);
+        starSnd->RouteToPlayer(id, pan);
     }
 }
 
@@ -3597,7 +3597,7 @@ inline void BetaMaster::Hit(Body* body, int car) {
             f32 pts = bumps[i]->TakePoints(body);
             if (pts > 0.5f) {
                 if (coinSnd) {
-                    RouteSoundToPlayer(coinSnd, car, SOUND_ROUTE_MIX);
+                    coinSnd->RouteToPlayer(car, SOUND_ROUTE_MIX);
                     coinSnd->Play();
                 }
                 cars[car].score += pts;
@@ -3607,7 +3607,7 @@ inline void BetaMaster::Hit(Body* body, int car) {
         for (j = 0; j < bumps2.count; j++) {
             if (bumps2[j]->TakeInv(body, car)) {
                 if (starSnd) {
-                    RouteSoundToPlayer(starSnd, car, IsReplayScreenActive() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER);
+                    starSnd->RouteToPlayer(car, IsReplayScreenActive() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER);
                     starSnd->Play();
                 }
                 StartCarTurbo(race_car);

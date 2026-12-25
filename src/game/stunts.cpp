@@ -1254,7 +1254,7 @@ public:
             pan = 0;
         }
         if (snd) {
-            RouteSoundToPlayer(snd, car2, pan);
+            snd->RouteToPlayer(car2, pan);
         }
     }
     virtual f32 Rate(const CarBody* race_car);

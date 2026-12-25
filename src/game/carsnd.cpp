@@ -402,11 +402,11 @@ void CarSound::Reset() {
     int mode = SOUND_ROUTE_PLAYER;
     if (busy) mode = SOUND_ROUTE_MIX;
     if (heatBeep != 0)
-        RouteSoundToPlayer(heatBeep, owner, mode);
+        heatBeep->RouteToPlayer(owner, mode);
     if (overheat != 0)
-        RouteSoundToPlayer(overheat, owner, mode);
+        overheat->RouteToPlayer(owner, mode);
     if (overheatStart != 0)
-        RouteSoundToPlayer(overheatStart, owner, mode);
+        overheatStart->RouteToPlayer(owner, mode);
 }
 
 void CarSound::PlayOverheatStart() {

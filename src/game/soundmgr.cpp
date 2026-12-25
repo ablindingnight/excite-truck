@@ -119,12 +119,12 @@ void Mixer::StopAll(void) {}
 void SoundManager::Process(void) {
     int i;
     for (i = 0; i < all.count; i++) {
-        UpdateSoundActive(all.first[i], listeners, numListeners);
+        all.first[i]->Cull(listeners, numListeners);
     }
     SortClasses();
     Allocate();
     for (i = 0; i < all.count; i++) {
-        UpdateGameSound(all.first[i], listeners, numListeners);
+        all.first[i]->Step(listeners, numListeners);
     }
     CheckPlaying();
     ReapOneShots();
