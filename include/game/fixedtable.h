@@ -2,7 +2,7 @@
 #define GAME_FIXEDTABLE_H
 #include "game/common.h"
 
-// A fixed-size aggregate table indexed by u32 (shared by unitmenu and sphcoll). Name unproven.
+// A fixed-size aggregate table indexed by u32 (shared by unitmenu and sphcoll).
 template <class T, int N>
 struct FixedTable {
     T entries[N];

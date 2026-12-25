@@ -46,7 +46,7 @@ struct CarSetup;
 #include "game/strcopy.h"
 #include <math.h>
 #include "game/groundvis.h"
-// Name unproven; stripped by the linker. 2250.0f is the far clip CarUIScreen::Draw passes.
+// Stripped by the linker. 2250.0f is the far clip CarUIScreen::Draw passes.
 static f32 FarClip(void) { return 2250.0f; }
 
 // Mtx33: mtx33.h.
@@ -999,7 +999,7 @@ void CarUIScreen::DrawLights(void) {
     }
 }
 
-// Writes one position and vertex color into the preview floor mesh. Name unproven.
+// Writes one position and vertex color into the preview floor mesh.
 static inline void SetFloorVertex(TVtx* dst, f32 x, f32 y, f32 z, u32 color) {
     dst->pos.x = x;
     dst->pos.y = y;

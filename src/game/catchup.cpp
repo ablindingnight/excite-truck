@@ -49,7 +49,7 @@ int SolveQuadraticMotion(const Motion* m, f32* t, f32* miss) {
     return 0;
 }
 
-enum CatchupCase { CU_NONE = -1, CU_DECEL = -2, CU_BRAKE = -3, CU_MISS = -4, CU_HIT = -5 };  /* Enum names unproven */
+enum CatchupCase { CU_NONE = -1, CU_DECEL = -2, CU_BRAKE = -3, CU_MISS = -4, CU_HIT = -5 };
 
 f32 ComputeCatchupAcceleration(const Motion* m) {
     f32 r;

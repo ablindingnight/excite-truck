@@ -143,7 +143,7 @@ static inline void RecordCrossing(s32 car, f32 crossing_time) {
 
 // After a teleport from line point from to to: passing an ilpos 0 point going back (the shorter way) takes a lap off,
 // going forward queues a crossing (RecordCrossing) just before now.
-inline void DeityCar::CountCrossing(IdealPoint* from, IdealPoint* to) {  /* Name unproven */
+inline void DeityCar::CountCrossing(IdealPoint* from, IdealPoint* to) {
     u32 forward_length;
     s32 idx;
     u32 back_length;
@@ -793,7 +793,7 @@ int CompareCarQualities(const void* pa, const void* pb) {
     return a > b;
 }
 
-inline void DeityCar::SetQual(void) { /* Name unproven */
+inline void DeityCar::SetQual(void) {
     f32 v = -1.0f;
     if (car->def.type == kCarComputer) {
         v = GetAiQualifyValue(index);
@@ -969,7 +969,6 @@ int GetCarIdByPlace(int place) { return gCarsByPlace[place]; }
 
 u32 GetDeityCarLap(int i) { return gDeityProxyList[i].State()->lap; }
 
-/* Helper name unproven */
 #pragma push
 #pragma opt_dead_assignments off
 // The gap between cars a and b: 500 per lap the better-placed car is ahead (one less when the other's rank is higher),

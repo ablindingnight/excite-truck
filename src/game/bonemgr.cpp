@@ -169,7 +169,6 @@ void ResetBoneMgr(void) {
     m->dirty = 0;
 }
 
-/* Helper NewWords unproven */
 inline BoneWords* BoneMgr::NewWords(int start, const u32* w, int n) {
     int bytes = n * 4;
     s32 total = sizeof(BoneWords) - 4 + bytes;

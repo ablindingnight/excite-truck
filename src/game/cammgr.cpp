@@ -480,7 +480,6 @@ CamRec* GetCameraRec(int i) { return GetCameraRecord(i); }
 void UpdateCameraMode(CamRec* c, u8* own, int idx);
 void UpdateChaseCameraShake(CamRec* c, int idx);
 
-/* Helper name unproven */
 static inline f32 CameraRumble(CamRec* c) {
     f32 rumble;
     if (!IsPhysicsPaused()) {

@@ -1,5 +1,5 @@
 // Free-flying blimp/debug camera: manual camera fly-through, pad input, and pose update.
-// Originally imported from github.com/orangedude27/excite-truck (CC0); now typed C++. Names unproven.
+// Originally imported from github.com/orangedude27/excite-truck (CC0); now typed C++.
 // Talks to: cammgr, camframe, camrec, carbody, joy, keybd, eventq, vidsetup.
 #include "game/vidsetup.h"
 #include "game/valmatrix_mul.h"
@@ -185,9 +185,9 @@ static __inline int CamIsZero(const ValVec3* v) {
 }
 
 
-// Helper name unproven: the orbit camera's two keyboard axes from the d-pad bits. Forward/back (z) tests its plus
+// The orbit camera's two keyboard axes from the d-pad bits. Forward/back (z) tests its plus
 // key first, strafe (x) its minus key first. Strafe is returned, forward/back goes out through z.
-static inline f32 OrbitKeys(JoyStatus& pad, f32 speed, f32& z) {  // name unproven
+static inline f32 OrbitKeys(JoyStatus& pad, f32 speed, f32& z) {
     f32 x = 0.0f;
     z = 0.0f;
     if (pad.dir & 1) {
@@ -204,7 +204,7 @@ static inline f32 OrbitKeys(JoyStatus& pad, f32 speed, f32& z) {  // name unprov
 }
 
 
-/* Helper name unproven: a row of four rates */
+/* A row of four rates */
 struct Rate4 {
     f32 v[4];
 };
@@ -212,7 +212,7 @@ struct Rate4 {
 static const Rate4 mr0 = {{1.0f, 0.1f, 10.0f, 0.01f}};
 static const Rate4 tr0 = {{0.05f, 0.0125f, 0.15f, 0.0025f}};
 
-// Helper name unproven: a level move vector, x and z with no height.
+// A level move vector, x and z with no height.
 static __inline void SetFlat(ValVec3* v, f32 x, f32 z) {
     f32 y = 0.0f;
     v->Set(x, y, z);

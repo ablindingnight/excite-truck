@@ -3,7 +3,6 @@
 #ifndef GAME_BINK_INTERNAL_H
 #define GAME_BINK_INTERNAL_H
 // Shared internal Bink player structures imported from github.com/orangedude27/excite-truck (CC0).
-// File name unproven.
 #include "game/bg.h"
 #include "game/bink.h"
 #include "game/homebtn.h"
@@ -177,7 +176,7 @@ typedef struct StreamTrack {
     u8 padD4[0x17C - 0xD4];
 } StreamTrack;
 
-// An audio track's type word in the Bink header (StreamPlayer::audioFlags). Macro names unproven.
+// An audio track's type word in the Bink header (StreamPlayer::audioFlags).
 #define AUDIO_VALID(type) ((type) >> 31)
 #define AUDIO_16BIT(type) (((type) >> 30) & 1)
 #define AUDIO_STEREO(type) (((type) >> 29) & 1)

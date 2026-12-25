@@ -1,7 +1,7 @@
 #ifndef GAME_CARELEM_H
 #define GAME_CARELEM_H
 // A car's engine curve (carelem.cpp; gCarElems holds one per car): carelem fills it from the tuned setup,
-// cargear reads the torque. Names unproven.
+// cargear reads the torque.
 #include "game/common.h"
 #include "game/mathutil.h"
 

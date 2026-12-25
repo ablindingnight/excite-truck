@@ -12,7 +12,9 @@ struct ArtList;   // artanim.cpp
 struct ValueBinding;
 
 // A player for a set of named art animations (artanim.cpp): add by name, start/pause/resume, update and draw
-// through an optional art transform. awards, betarace, crushmaster, ringchal and zone own one. Names are guesses.
+// through an optional art transform. awards, betarace, crushmaster, ringchal and zone own one. The class name is
+// the game's (artanim.cpp prints "ArtAnimManager: PauseAnim(%d) called, but %d is not running!"); the others
+// are guesses.
 class ArtAnimManager {
 public:
     ArtAnimManager(int n);

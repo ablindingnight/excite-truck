@@ -61,7 +61,6 @@ void CarElem::Fetch(int car) {
 void CarElem::Clear(int car) { engine_torque = 0.0f; }
 
 // Evaluates the element curve at x (two quadratic pieces) scaled by k.
-// Name unproven.
 inline void CarElem::ApplyCurve(f32 x, f32 k) {
     f32 t;
     if (x > curve.peak) {

@@ -14,7 +14,7 @@ public:
     virtual void PostDraw(void) {}  // 0x14
 };
 
-// An animated object's pose matrix, initialized to identity on construction. Name unproven.
+// An animated object's pose matrix, initialized to identity on construction.
 struct AnimFrame : ValMatrix {
     AnimFrame(void) { Identity(); }
     AnimFrame& operator=(const ValMatrix& m) {

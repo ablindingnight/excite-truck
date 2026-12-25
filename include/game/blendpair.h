@@ -4,7 +4,6 @@
 #include <revolution/GX/GXTypes.h>
 #include "types.h"
 
-/* Helper name unproven */
 static inline u16 BlendPair(int src, int dst) { return (src << 8) | dst; }
 
 static const u16 kBlendNone = BlendPair(GX_BL_ONE, GX_BL_ZERO);

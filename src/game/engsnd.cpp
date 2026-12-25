@@ -29,7 +29,6 @@
 #include "game/maxf.h"
 
 
-/* Helper name unproven */
 static inline void LoadWindow(FadeWindow* w, ValueNode* node) {
     w->Init(node->GetFloat("t1", -110000.0f), node->GetFloat("t2", -100000.0f), node->GetFloat("t3", 100000.0f),
             node->GetFloat("t4", 110000.0f), node->GetFloat("gain", 1.0f));
@@ -96,7 +95,6 @@ inline EngineSound::EngineSound(CarBody* car) {
     fadeIn = 0.0f;
 }
 
-/* Helper name unproven */
 inline void EngineSound::StartFadeTask(void) {
     gEngineSoundFade = 0.0f;
     RegisterBackgroundTask(UpdateEngineSoundFade, "engsnd");
@@ -127,7 +125,7 @@ EngineSound::~EngineSound(void) {
 }
 
 
-// Level of x in a fade window (name unproven).
+// Level of x in a fade window.
 static inline f32 RangeGain(const FadeWindow& w, f32 x) {
     f32 a = 1.0f;
     if (x < w.lo) {
@@ -141,7 +139,6 @@ static inline f32 RangeGain(const FadeWindow& w, f32 x) {
     return s * w.gain;
 }
 
-/* Helper name unproven */
 inline void EngineSound::UpdateSample(f32 engine_rpm, EngineSample* sample, f32 t, f32 vol) {
     f32 level = gEngineSoundFade * RangeGain(sample->rpm, engine_rpm) * RangeGain(sample->throttle, t);
     sample->snd->PlayLoop();

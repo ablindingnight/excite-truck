@@ -5,7 +5,6 @@
 #include "game/gtime.h"
 
 // Career contest/bracket interfaces shared with pathcareer and the event-path screen.
-// Existing slot names are unproven.
 class IContest {
 public:
     virtual ~IContest(void) {}

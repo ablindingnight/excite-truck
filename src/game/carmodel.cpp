@@ -63,7 +63,7 @@ struct CarDrawState;
 
 struct Joint;
 
-// The car lighting colours (two packed colours and an alpha). Name unproven.
+// The car lighting colours (two packed colours and an alpha).
 struct CarTint {
     u32 c0;     // offset 0x0
     u32 c1;     // offset 0x4
@@ -519,7 +519,7 @@ void CarModel::PostDraw(void) {
     }
 }
 
-// A dashboard corner pairs a colored point with its texture coordinates. Name unproven.
+// A dashboard corner pairs a colored point with its texture coordinates.
 struct DashVtx {
     struct ColoredPoint {
         ValVec3 pos;
@@ -881,7 +881,7 @@ void InitializeDashboardGauges(CarModel* m, u8* data) {
     ParseGaugeDefinition(&m->fuel, node, m->chassis, "fuel_gauge", 1.0f, 0.0f, &m->car->fuel);
 }
 
-/* Helper name unproven: unused, so the linker strips its code, while the object keeps its strings in .data */
+/* Unused, so the linker strips its code, while the object keeps its strings in .data */
 static void CarTexName(char* buf, const char* name, int i) {
     SafeSprintf(buf, 64, "white.tex");
     SafeSprintf(buf, 64, "%s%2.2d.tga", name, i);
@@ -895,7 +895,7 @@ void InitAllDashboardGauges(void) {
     }
 }
 
-// The player car's draw state ends with the car it looks like. Name unproven.
+// The player car's draw state ends with the car it looks like.
 struct PlayerCarDrawState : CarDrawState {
     s32 carIndex;  // offset 0xFA8
 };

@@ -106,6 +106,7 @@ void HandleDVDStatus(u32 count) {
 
 // Background task: carries out a pending reset or power press, and shows gDiscState's error message while there is
 // one (on a private GX if no frame buffer is current); a reset request resets now, or next call mid GX frame.
+// The name is the game's: gx.cpp registers it as the background task "drIdle".
 void drIdle(void) {
     if (gSpuRefilling) {
         return;
@@ -174,7 +175,7 @@ void SetupSystemCallbacks(void) {
 }
 
 // The disc-error reset request: never called in this build (the linker strips its code, while the object keeps its string).
-static void QueueReset(void) {  /* Helper name unproven */
+static void QueueReset(void) {
     OSReport("drQueueReset!");
 }
 

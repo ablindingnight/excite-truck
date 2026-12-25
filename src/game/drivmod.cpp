@@ -72,7 +72,7 @@ struct DriverModel {
 };
 
 
-// Midpoint of two points, halves added lane by lane (name unproven).
+// Midpoint of two points, halves added lane by lane.
 static inline void MidPoint(ValVec3* out, const ValVec3* a, const ValVec3* b) {
     out->x = a->x / 2.0f;
     out->y = a->y / 2.0f;
@@ -82,7 +82,7 @@ static inline void MidPoint(ValVec3* out, const ValVec3* a, const ValVec3* b) {
     out->z += b->z / 2.0f;
 }
 
-// The componentwise vector lerp: it works out z, y, x and stores x, y, z (names unproven).
+// The componentwise vector lerp: it works out z, y, x and stores x, y, z.
 static inline void LerpS(ValVec3* out, const ValVec3& a, const ValVec3& b, f32 t) {
     out->Set(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t), Lerp(a.z, b.z, t));
 }
@@ -326,7 +326,7 @@ struct RiderLinks {
 
 extern const RiderLinks gRiderLinks;
 
-// Moves m's origin by p taken through m's rotation (name unproven).
+// Moves m's origin by p taken through m's rotation.
 static inline void OffsetOrigin(ValMatrix* m, const ValVec3* p) {
     ValVec3 off;
     MulVecM(&off, p, &m->rot);

@@ -158,7 +158,6 @@ void ApplyCameraZoomOffsets(s32* cam, f32 lift, ValVec3* pos, ValVec3* target) {
 int IsCamGroundType(s32 n);
 
 // The ground height at (x, z), raised to any obstacle top found there.
-/* Helper name unproven */
 static inline f32 GroundAt(const s16* hint, f32 x, f32 y, f32 z) {
     f32 h = GetGroundHeightKeepHint(hint, x, z);
     RVec3 q;
@@ -170,7 +169,7 @@ static inline f32 GroundAt(const s16* hint, f32 x, f32 y, f32 z) {
     return h;
 }
 
-// Average ground height at the four corners 10 units from this point in x/z. Name unproven.
+// Average ground height at the four corners 10 units from this point in x/z.
 static inline f32 GroundAvg(const s16* hint, f32 x, f32 y, f32 z) {
     f32 h0 = GroundAt(hint, x + 10.0f, y, z + 10.0f);
     f32 h1 = GroundAt(hint, x - 10.0f, y, z + 10.0f);
@@ -264,8 +263,8 @@ static inline f32 BackOffset(int mode, int wide) {
 // Places a follow camera (mode, previous mode): resets the trailing frame on a mode change or in the air,
 // blends the target height and the eye distance between the two modes, side-steps the eye when the car
 // moves sideways, keeps it above the ground and aims it.
-static inline f32 CarHeight(CarBody* car) { return car->chase_camera_height; }  /* Helper name unproven */
-static inline f32 CarScale(CarBody* car) { return car->scale; }  /* Helper name unproven */
+static inline f32 CarHeight(CarBody* car) { return car->chase_camera_height; }
+static inline f32 CarScale(CarBody* car) { return car->scale; }
 void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     int wide = GetPhysViewCount() > 1;
     f32 off = BackOffset(mode, wide);

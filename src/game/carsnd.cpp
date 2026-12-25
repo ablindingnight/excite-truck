@@ -1,6 +1,6 @@
 // Per-car audio: boost, overheat, water splash/sink, backfire, landing, and invulnerability
 // sound cues driven by CarBody through CarSoundBase. Originally imported from github.com/orangedude27/excite-truck
-// (CC0); now typed C++. Remaining helper and slot names are unproven.
+// (CC0); now typed C++.
 // Talks to: sound, soundmgr, trackmusic, menumus, carbody, ground, water.
 #include "game/menumus.h"
 #include "game/trackmusic.h"
@@ -29,7 +29,7 @@
 // Free exports use C linkage; CarSound members and the unit's ModuleTag static initializer use C++ linkage.
 
 namespace {  // private to this file: CarBody reaches it only through CreateCarSound and CarSoundBase
-class CarSound : public CarSoundBase {  /* Helper name unproven */
+class CarSound : public CarSoundBase {
 public:
     CarSound(CarBody *vehicle);
     virtual ~CarSound();        // 0x08

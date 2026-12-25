@@ -2,7 +2,7 @@
 #define GAME_EFXCAR_H
 
 // Existing effects-manager snapshot shared with its real effect consumers.
-// Field names unproven: they come from the effect files that read them.
+// The field names come from the effect files that read them.
 #include "game/common.h"
 
 struct EfxWheel {

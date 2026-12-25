@@ -184,7 +184,6 @@ void ActivateAiCars(void) {
     }
 }
 
-// The selector and case names are unproven.
 // The local is always 1, so only case 1 runs; the game still contains the other cases. kBuildDebug only supplies
 // that value, this is not a debug feature. The order of the cases matters.
 int EvaluateBuildQueryCase(int i) {

@@ -198,7 +198,6 @@ public:
         SetRenderLightColor(oldDiff);
         SetRenderAmbientColor(oldAmb);
     }
-    // Name unproven.
     // Turns the trophy: the +/- buttons spin it, the stick or pointer tilts it, then the orientation basis
     // (right, up, forward) is rebuilt around the tilted up vector.
     void Turn(f32 dt) {
@@ -243,7 +242,6 @@ public:
         Mat3Mul(&rot, &spin, &rot);
         Mat3Mul(&rot, &rot, &GetCameraMatrix()->rot);
     }
-    // Name unproven.
     // Places the trophy: scaled to the view and moved in front of the camera so its size class fills the screen.
     void Place(void) {
         Mat3 scale;
@@ -380,7 +378,7 @@ public:
         Refresh();
     }
     virtual ~AchView(void) {}
-    s32 Category(void) const { return q.category; }  // Names of the getters unproven
+    s32 Category(void) const { return q.category; }
     s32 Level(void) const { return level; }
     // An achievement row: its value, level, next threshold and trophy model name.
     virtual void Enter(void) {

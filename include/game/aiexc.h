@@ -2,7 +2,7 @@
 #define GAME_AIEXC_H
 // AI push/pass tuning (pushpass.cpp): the event's default tuning and per-track exception ranges (on_lon..off_lon)
 // that override it. LineInfo (lineinfo.cpp) holds one at 0x40; aicar looks up the tuning for a lap position.
-// Names unproven apart from the value keys ("exception", on_lon/off_lon).
+// The value keys ("exception", on_lon/off_lon) are the game's.
 #include "game/common.h"
 
 struct AITune {
@@ -33,8 +33,8 @@ public:
     AITune tune;        // offset 0x4
 };
 
-// A track's line tuning (lineinfo.cpp fills it from lineinfo.val; IdealLineRes::blips points at it). Names unproven apart
-// from the value keys.
+// A track's line tuning (lineinfo.cpp fills it from lineinfo.val; IdealLineRes::blips points at it). The value keys are
+// the game's.
 struct LineParams {
     f32 minT;      // offset 0x0
     f32 maxT;      // offset 0x4

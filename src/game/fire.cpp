@@ -166,7 +166,7 @@ struct BoostEntry {
 
 class BoostFireMan {
 public:
-    BoostEntry* Entry(int i) { return &entries[i]; }  /* Helper name unproven */
+    BoostEntry* Entry(int i) { return &entries[i]; }
     BoostFireMan(void);
     ~BoostFireMan(void);
     void SetT(int car_index);
@@ -268,7 +268,7 @@ const char* gFireTextureName = "firefull.tex";
 const char* gBigFireFaceTexture = "bfface.tex";
 const char* gBigFireEdgeTexture = "bfedge.tex";
 // Unused in ET: only its texture name survives in .data.
-static const char* FireBaseTex(void) { return "firebase.tex"; }  /* Helper name unproven */
+static const char* FireBaseTex(void) { return "firebase.tex"; }
 const char* gBoostFireTextureName = "fireboost.tex";
 
 static const int gBackfireFrameOrder[8] = {0, 7, 3, 2, 5, 4, 6, 1};
@@ -668,7 +668,7 @@ void EngineFireMan::Emit(EngineEntry* engine) {
     EmitParticles(emitter, &emit_pos, &car->vel);
 }
 
-// Helper unproven: a function that nothing calls; the game keeps its constants 0.1f and 0.05f.
+// A function that nothing calls; the game keeps its constants 0.1f and 0.05f.
 static f32 SparkFade(f32 a) {
     f32 d = 0.1f * a;
     return d + 0.05f;
@@ -1182,7 +1182,6 @@ void ExhaustTorchMan::Draw(void) {
     }
 }
 
-/* Helper name unproven */
 inline void ExhaustTorchMan::TransformTorchPart(int car_index, const ValMatrix* part) {
     const EfxCar* car = GetEfxCar(car_index);
     TransformPointByMtx(&entries[car_index].pose.pos, part->pos, &car->m);

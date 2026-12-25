@@ -405,7 +405,7 @@ inline int MinI(int a, int b) { return b < a ? b : a; }
 inline IdealFollower* GetTrack(CarBody* rc) { return rc->src->Ideal(); }
 
 // Looks ahead of the car for a gap between the obstacles and the player cars. Returns 1 when it has to steer into one,
-// and then puts the point to aim for in *steer. vel is the caller's local; why it is lent is not known. Name unproven.
+// and then puts the point to aim for in *steer. vel is the caller's local; why it is lent is not known.
 static inline int FindGap(ValMatrix& f, Opts& opts, Obst* obstacle, const ValVec3* vel,
                           V2* steer, int flatten, f32 range) {
     Bins bins;

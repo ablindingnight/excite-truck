@@ -1,6 +1,6 @@
 #ifndef GAME_FIXEDSTR_H
 #define GAME_FIXEDSTR_H
-// Fixed-capacity character buffer template (used by awards and betarace). Names unproven.
+// Fixed-capacity character buffer template (used by awards and betarace).
 #include "game/common.h"
 #include "game/strcopy.h"
 

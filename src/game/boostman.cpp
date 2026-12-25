@@ -73,7 +73,7 @@ struct BoostArea {
     Spot center;      // offset 0x10
 };
 
-// Fixed-capacity array of active boost areas (Count() and At() are defined below near RenderBoostArea). Name unproven.
+// Fixed-capacity array of active boost areas (Count() and At() are defined below near RenderBoostArea).
 struct BoostAreaArray : SimpleArray<BoostArea> {
     BoostAreaArray(void) : SimpleArray<BoostArea>(storage, 100) {}
     int Count(void) const;
@@ -160,7 +160,6 @@ public:
     s32 cars[4];                        // offset 0x6C
     BoostAreaArray areas;  // offset 0x7C
 };
-/* Helper name unproven */
 inline int BoostMan::AddArea(ValueNode* node) {
     BoostArea* area;
     Bound* b;

@@ -221,7 +221,7 @@ u8 gZoneLimiterShown;  // the zone-mode limiter message was shown
 // The low side fits 30% of peak torque at idle. The high side fits the power point.
 // Both sides add back the linear drag term. Extra falloff starts at the power rpm.
 void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
-    f32 powerPointTorque, highB, lin, peakRpm, idleRpm;  // names unproven
+    f32 powerPointTorque, highB, lin, peakRpm, idleRpm;
     f32 torqueRpm, peak, hp, d, a, slope, con, low, peak2, b;
     curve->falloffStart = v[1];
     curve->drag = 1.3515152f * (v[5]);
@@ -260,7 +260,7 @@ void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
     curve->loB = curve->drag + -2.0f * b * peakRpm;
     curve->loC = peak2 + b * Sq(peakRpm);
 }
-// Not called. Helper name unproven.
+// Not called.
 static f32 RpmFromRad(f32 angular_speed) { return angular_speed / (2.0f * M_PI / 60.0f); }
 
 void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 power_scale, f32 torque_rpm_scale,
@@ -274,7 +274,7 @@ void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 pow
     v[5] = cfg->drag;
     BuildEngineTorqueCurve(curve, v);
 }
-static f32 SafeInv(f32 x) { return 1.0f / MaxF(x, 0.01f); } /* Helper name unproven */
+static f32 SafeInv(f32 x) { return 1.0f / MaxF(x, 0.01f); }
 
 f32 GetCarBoostStrength(CarBody* car) {
     f32 boost_strength;
@@ -845,12 +845,12 @@ f32 GetLandingAirTimeBoostFactor(void);
 f32 GetLandingBoostTime(void);
 int HasCarReachedJumpAirTime(CarBody* car);
 
-// Current simulation time; helper name unproven.
+// Current simulation time.
 static inline f32 PhysicsTime() { return gPhysicsTime; }
 
-// Computes desired nose pitch error from target pitch and current nose angle. Name unproven.
+// Computes desired nose pitch error from target pitch and current nose angle.
 static inline f32 DesiredNose(f32 pitch, f32 nose) { return 0.25f * pitch - nose; }
-/* Helper name unproven: the car's right axis, the first row of its matrix. */
+/* The car's right axis, the first row of its matrix. */
 static inline const Vec* RightOf(CarBody* car) {
     const ValMatrix* m = &car->mtx;
     return &m->rot.x;
@@ -1809,7 +1809,7 @@ void StepCarBodies(void) {
         ReadWheelVector(w3, x->toe_offsets);
         GVec4 w5(x->camber_angles);
         GVec4 ctl(
-            c->controls);  // never read; name unproven
+            c->controls);  // never read.
         GVec4 rpm(c->engine_state);
         GVec4 w6(x->wheel_radii);
         car->engineRpm = rpm.x / (2.0f * M_PI / 60.0f);
@@ -2599,7 +2599,7 @@ f32 GetTreeHitImpulseScale(CarBody* car) {
 void CarBody::Lap(void) {
     }
 
-// Clears a wheel's detached flag and returns its saved radius. /* Helper name unproven */
+// Clears a wheel's detached flag and returns its saved radius.
 static inline f32 CbReattach(CbWheel* w) {
     w->flags &= ~8;
     return w->radius;

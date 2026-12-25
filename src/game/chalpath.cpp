@@ -60,7 +60,6 @@ extern PathScreenBuf* gChallengeScreen;
 
 namespace {
 
-/* Class name unproven */
 // An event marker on the challenge map ("eventcontrol").
 class EventNode : public UICustomControl {
 public:
@@ -102,7 +101,6 @@ public:
     GTextFont* font;   // offset 0x24
 };
 
-/* Class name unproven */
 // A difficulty marker ("pathcontrol").
 class LevelNode : public UICustomControl {
 public:
@@ -158,7 +156,6 @@ public:
 
 
 
-/* Class name unproven */
 // The unlock animation shown in the challenge unlock box: it flashes briefly, then lets the box continue. Its
 // members (and its table) come out after the unit's __sinit, which builds the static instance.
 class UnlockAnim : public UICustomControl {
@@ -192,7 +189,7 @@ int gLevelNodePictures[3] = {10, 6, 8};
 
 namespace {
 
-// The map's bars, coloured by difficulty. Class and method names unproven.
+// The map's bars, coloured by difficulty.
 class ChallengeBars {
 public:
     ChallengeBars(int d) { difficulty = d; }
@@ -209,7 +206,7 @@ public:
     int difficulty;
 };
 
-// The challenge map screen (gChallengeScreen). Method names unproven.
+// The challenge map screen (gChallengeScreen).
 struct PathScreenBuf {
     PathScreenBuf(int a) {
         gChallengeScreen = this;
@@ -247,7 +244,7 @@ struct PathScreenBuf {
         return true;
     }
     // Shows the event nodes of the selected difficulty (or all dimmed while picking a difficulty).
-    // Name unproven: one event node of RedrawNodes.
+    // One event node of RedrawNodes.
     static void RedrawEventNode(int i) {
         if (!gChallengePickingEvent) {
             (*gChallengeScreen->events.At(i))->Dim();
@@ -262,7 +259,7 @@ struct PathScreenBuf {
         }
     }
 
-    // Name unproven: one difficulty node of RedrawNodes.
+    // One difficulty node of RedrawNodes.
     static void RedrawLevelNode(int i) {
         if (!gChallengePickingEvent) {
             if (i == gChallengeScreen->level) {
@@ -467,7 +464,7 @@ struct PathScreenBuf {
 
 }  // namespace
 
-// Name unproven: switches the loaded eves to a mode for a scope and restores the previous mode after.
+// Switches the loaded eves to a mode for a scope and restores the previous mode after.
 class EveModeScope {
 public:
     EveModeScope(int m) {

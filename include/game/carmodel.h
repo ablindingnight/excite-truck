@@ -4,8 +4,7 @@
 struct CarTint;
 // A race car as the world draws it (carmodel.cpp): its LOD models, the dashboard gauges and needle sliders, the
 // shadow LODs and the deform/x-ray state; gCarModels holds the eight. One declaration for every unit (port ODR
-// work, 2026-11-16). NeedleSlider was carmodel.cpp's Slider (uiwidget.h's UI Slider owns that name). Names
-// unproven apart from the mangled CarModel/PlayerCarModel/Gauge.
+// work, 2026-11-16). NeedleSlider was carmodel.cpp's Slider (uiwidget.h's UI Slider owns that name).
 #include "game/raceopts.h"
 #include "game/common.h"
 #include "game/animobj.h"
@@ -99,7 +98,7 @@ public:
     Gauge fuel;             // offset 0x330
     Gauge volts;            // offset 0x384
     NeedleSlider speedoSlider;    // offset 0x3D8
-    u32 GetColor(void) const { return color; }  // name unproven
+    u32 GetColor(void) const { return color; }
     s32 color;              // offset 0x3EC
     struct XraySusp* xraySusp;  // offset 0x3F0
     bool drawWheel;           // offset 0x3F4
@@ -135,7 +134,7 @@ public:
     virtual int vf28(void);
 };
 
-// Car i's model, or 0 past the last one. Helper name unproven
+// Car i's model, or 0 past the last one.
 inline CarModel* CarAt(int i) { return (u32)i < kRaceCarSlots ? gCarModels[i] : 0; }
 
 #endif

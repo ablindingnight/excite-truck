@@ -4,7 +4,7 @@
 // caruimod, loading, mroll, betarace, chalpath, ringchal and zone). Twelve more files call it.
 #include "types.h"
 
-// modeinl.cpp holds the copy the linker kept. Helper name unproven
+// modeinl.cpp holds the copy the linker kept.
 inline f32 Ease(f32 x) {
     if (x < -1.0f) {
         return -1.0f;

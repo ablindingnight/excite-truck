@@ -1,5 +1,4 @@
 // Bink video decoder: bundle and plane expansion, FFT/DCT transforms, IDCT, and residue readers.
-// File name unproven.
 #include "game/bink_internal.h"
 #include "game/ptrint.h"
 #include <math.h>
@@ -556,7 +555,6 @@ void NewCheckReadHuff8Bundle(Bundle8011 *bundle, BitReader8011 *bits, BinkColorT
 
 // Refills an exhausted bundle of unsigned bytes: reads the count, then either that many Huffman-coded values or one
 // 4-bit value repeated.
-/* Helper name unproven */
 
 void CheckReadHuff4Bundle(Bundle8011 *bundle, BitReader8011 *bits) {
     u32 *next;

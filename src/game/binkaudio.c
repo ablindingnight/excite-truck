@@ -1,4 +1,4 @@
-// Bink audio decoder and RAD audio/video callback handlers. File name unproven.
+// Bink audio decoder and RAD audio/video callback handlers.
 #include "game/bink_internal.h"
 #include "game/ptrint.h"
 #include <revolution/OS/OSTime.h>
@@ -424,7 +424,7 @@ void close_audio_decoder(PtrInt decoder) {
     radfree((void *)decoder);
 }
 
-// RAD's callback handler: a periodic alarm that ticks a list of registered requests (0x40 bytes). Names unproven.
+// RAD's callback handler: a periodic alarm that ticks a list of registered requests (0x40 bytes).
 typedef struct RadCbNode RadCbNode;
 typedef s32 (*RadCbTick)(RadCbNode *n, s32 tick);
 typedef void (*RadCbDone)(RadCbNode *n, s32 tick);

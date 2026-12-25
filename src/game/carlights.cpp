@@ -43,7 +43,7 @@ struct QuadIdx {
 
 
 
-// Rotates a local light offset (x, y, z) by the car's 3x3 orientation matrix. Name unproven.
+// Rotates a local light offset (x, y, z) by the car's 3x3 orientation matrix.
 static inline void Rotate(ValVec3* out, const Mat3* axes, f32 x, f32 y, f32 z) {
     ValVec3 v;
     SetVec(&v, x, y, z);

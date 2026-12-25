@@ -186,7 +186,7 @@ struct CrushTarget {
     void PickTarget(int car, f32 base, f32 max_angle, f32 min_angle);
     void PickSide(int i);
     void Retarget(int i);
-    void Step(int i, const V2& pos);  // name unproven
+    void Step(int i, const V2& pos);
 
     u8 b0;        // offset 0x0
     u8 pad1[0xF];
@@ -532,7 +532,7 @@ inline CrushMaster::~CrushMaster(void) {
     gxForgetTexture(radarTex);
 }
 
-// Helper name unproven: a table of the config file by (hashed) name.
+// A table of the config file by (hashed) name.
 static inline ValueNode* FindTable(const char* name) {
     const char* key = GetDifficultyTuningString(name);
     return GetRaceEventInfo()->node->FindChild(key);
@@ -761,7 +761,7 @@ inline int CrushMaster::IsDone(void) const { return finishTime > 0.0f; }
 
 inline int CrushMaster::GetOverlayFlags(int p) { return 8; }
 
-// Helper name unproven: a free spot near position, dropped onto the ground.
+// A free spot near position, dropped onto the ground.
 static inline void SpotDst(ValVec3* dst, const ValVec3* position) {
     V2C c;
     c.SetXZ(*position);
@@ -896,7 +896,7 @@ inline int CrushMaster::GetStartPosition(Respawn* out, int idx, int c) {
 static inline void UpdateTextElementFormat(ILayout* layout, const char* from, const char* to, f32 t, const char* fmt,
                                            ...);
 
-// Helper name unproven: the kill icon column (its locals colour as an inlined body).
+// The kill icon column (its locals colour as an inlined body).
 inline void CrushMaster::DrawKills(int car) const {
     const CrushCar* cc = &cars[car];
     int n = nCars - 1;
@@ -1173,7 +1173,7 @@ inline int CrushSubTaskMgr::GetGridTarget(V2* pos, f32* speed, int car, s32* ai,
     return 1;
 }
 
-// Name unproven: picks the left or right angle range for this car.
+// Picks the left or right angle range for this car.
 inline void CrushTarget::PickSide(int i) {
     f32 a0;
     f32 a1;

@@ -1,7 +1,6 @@
 #ifndef GAME_FLAGGUARD_H
 #define GAME_FLAGGUARD_H
 // Scoped RAII guard that sets bit 0 of gGameFlags and restores it on exit (used by app and popwarn).
-// Names unproven.
 #include "game/dbgflag.h"
 #include "game/common.h"
 

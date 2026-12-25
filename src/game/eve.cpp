@@ -47,7 +47,7 @@ struct MyoTrack {
     s32 num_contests;     // offset 0x84
 };
 
-// An entry of the last eve array, which nothing in ET refers to (names unproven).
+// An entry of the last eve array, which nothing in ET refers to.
 struct UnkEve {
     MyoTrack myo;  // offset 0x0
     s32 unk88;     // offset 0x88

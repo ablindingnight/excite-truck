@@ -15,7 +15,7 @@ class CollVolume;
 class RigidBody;
 class StaticCollObject;
 
-// The root of the shapes: only a virtual destructor. Class name unproven.
+// The root of the shapes: only a virtual destructor.
 class CollShapeBase {
 public:
     virtual ~CollShapeBase(void) {}
@@ -24,7 +24,7 @@ public:
 class CollShape : public CollShapeBase {
 public:
     RigidBody* Body(void) { return (RigidBody*)owner; }
-    f32 Stiff(void) const { return stiff; }  // Names of the getters unproven
+    f32 Stiff(void) const { return stiff; }
     f32 Skin(void) const { return skin; }
     CollShape(void) {}  // fields set by the builder (betarace's spin box)
     CollShape(StaticCollObject* obj, u32 swap);  // from file data, byte-swapped when `swap`

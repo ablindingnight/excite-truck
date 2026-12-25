@@ -198,6 +198,7 @@ void FillDefaultFanCells(void) {
 
 // Without a loaded file, stores each cell's height index (the heightfield height plus 12, rounded) in bits 14 to 22
 // and sets the 4 bit field in bits 10 to 13 to 1.
+// The name is the game's: groundvis.cpp times the call as "FanInfoSetVisibilityMasks".
 void FanInfoSetVisibilityMasks(void) {
     if (!gFanInfoLoaded) {
         for (short s = 4; s <= 0x40; s *= 2) {

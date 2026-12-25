@@ -2871,7 +2871,7 @@ inline void BetaMaster::DrawEffects(void) {
     UpdateRingSet();
 }
 
-// Name unproven: the bubble models (spinning question mark or morph gadget) share one drawing helper.
+// The bubble models (spinning question mark or morph gadget) share one drawing helper.
 inline void Pickup::DrawModel(Color col, bool spin) {
     if (spin) {
         UseColor(col);

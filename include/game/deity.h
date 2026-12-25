@@ -1,7 +1,7 @@
 #ifndef GAME_DEITY_H
 #define GAME_DEITY_H
 // The race director's per-car record (deity.cpp's DeityCar): race state (DState, via State()),
-// ideal/racing line positions, followers, and car pointer. Names unproven.
+// ideal/racing line positions, followers, and car pointer.
 #include "game/common.h"
 #include "game/centerline.h"
 #include "game/ilpos.h"
@@ -24,7 +24,7 @@ struct DGridSlot {
 
 // A car's race state (0x38), DeityCar's bytes 0x4-0x3B.
 struct DState {
-    int PlaceIndex(void) const { return place - 1; }  /* Helper name unproven: the place counted from 0 */
+    int PlaceIndex(void) const { return place - 1; }  /* The place counted from 0 */
     u32 flags;   // offset 0x0
     s32 place;   // offset 0x4
     s32 score;   // offset 0x8, the overlay lists it when flags & 1
@@ -42,7 +42,6 @@ struct DState {
 
 // The race director's per-car interface (CarBody::src, GetDeityCarByIndex), DeityCar's abstract base: its 0x40 table
 // follows DeityCar's in .data (zero slots = pure virtuals). Its six default implementations are tiny inline stubs.
-// Class and member names unproven.
 struct DeityBlob {
     virtual void Reset(void) = 0;             // 0x08
     virtual void Update(void) = 0;            // 0x0C

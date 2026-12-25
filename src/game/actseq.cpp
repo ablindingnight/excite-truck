@@ -213,7 +213,6 @@ int ActSeqOutsideActiveLaps(ActionSequence* s) { return IsActionSequenceOutsideA
 
 int ActSeqFindHandle(ActionSequence* s, const int* ids, int n) { return FindActionSequenceHandle(s, ids, n); }
 
-// Method name unproven.
 inline void ASText::Draw(void) {
     f32 now = gPhysicsTime;
     if (now < start + duration) {
@@ -1024,7 +1023,7 @@ struct SurfEntry {
     s32 event_id;   // offset 0x8
 };
 
-// Adds a body with its saved surface and event id. Helper name unproven.
+// Adds a body with its saved surface and event id.
 static inline void AppendSurfaceEntry(FixedSimpleArray<SurfEntry, 32>& entries, SurfBody* body,
                                       const SurfEntry* const state) {
     SurfEntry* p = &entries.data[entries.count++];

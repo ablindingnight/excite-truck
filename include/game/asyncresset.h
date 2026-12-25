@@ -87,6 +87,7 @@ public:
 };
 
 // Background-streamed .res archive loader polled by AsyncSetQueue (res.cpp).
+// The name is the game's: res.cpp's pool tag "AsyncResourceSet::pool".
 class AsyncResourceSet {
 public:
     inline AsyncResourceSet(s32 size, const char* name);

@@ -54,7 +54,7 @@ typedef Mat3 MatRows;
 // pose passed by value as 12 straight words, and a Mat3 alone a row at a time.
 struct ValMatrix {
     ValMatrix(void) {}
-    // The x row. Name unproven; aiobst's gap search calls it.
+    // The x row. aiobst's gap search calls it.
     ValVec3* Right(void) { return &rot.x; }
     Mat3 rot;   // offset 0x0
     RVec3 pos;  // offset 0x24

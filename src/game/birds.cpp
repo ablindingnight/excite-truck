@@ -71,7 +71,7 @@ FixedSimpleArray<Flock*, 10> gBirdFlocks;
 f32 gBirdFrameTime;  // frame time
 f32 gBirdLastTime;  // last time
 
-// Helper signature/name unproven: independent configuration and position input.
+// Helper signature unproven: independent configuration and position input.
 static inline void InitBoid(Boid* bird, const BoidDesc* d, const RVec3& pos) {
     memcpy(&bird->desc, d, sizeof(bird->desc));
     bird->pos.x = pos.x;

@@ -4,7 +4,6 @@
 #include "game/common.h"
 
 // A car's damage snapshot (carstate keeps a pool of them; CarBody holds the live one and a saved copy).
-// Field names unproven.
 struct CarColors {
     u8 c[164][4];  // packed dents: one byte per axis (SaveDamageState)
 };

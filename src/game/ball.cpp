@@ -419,7 +419,7 @@ void Ball::Update(void) {
     RigidBody::Update();
 }
 
-// The ball's draw state in the frame buffer (Ball::FillDrawState writes it). Name unproven.
+// The ball's draw state in the frame buffer (Ball::FillDrawState writes it).
 struct BallPose : PhobPose {
     u8 active;  // offset 0x32
 };

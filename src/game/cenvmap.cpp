@@ -117,8 +117,6 @@ void SelectSkyTextureByElevation(ValVec3 dir) {
     SetBoundEnvMapTex(result);
 }
 
-/* Helper name unproven */
-
 // Draws the car environment texture as a quad turned to the light's heading. Unless the camera frame's z axis is
 // nearly vertical (|f->rot.z.y| of 0.999 or more), it picks the sky band for the direction from f to the position v
 // and uses a level frame whose z axis points from v back toward f; otherwise it picks the band for a level direction
@@ -178,7 +176,6 @@ void DrawEnvMapSky(const ValVec3* v, const ValMatrix* f, ValMatrix* out) {
     EndTexturedDraw();
 }
 
-/* Helper name unproven */
 // Projects a world point onto the map: the direction from the frame's origin, normalised in the frame's space (length
 // at least 0.01), then x / (1 + y) and z / (1 + y), scaled by 256 / 3.46.
 static inline void EnvProject(const ValMatrix* m, const ValVec3& w, ValVec3& d, f32& sx, f32& sy) {

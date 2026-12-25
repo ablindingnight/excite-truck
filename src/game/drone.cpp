@@ -65,7 +65,7 @@ struct HermiteKey {
 };
 
 // The key at an index on a path that runs forward and then back (mirrored at the ends), over a key array and its count.
-// HermitePathData::Ping uses it, and UpdateReverse calls it on its own keys/count locals. Name unproven.
+// HermitePathData::Ping uses it, and UpdateReverse calls it on its own keys/count locals.
 static inline HermiteKey* PingK(HermiteKey* keys, int count, int i) {
     if (i >= count && i < count * 2) {
         return &keys[count * 2 - i - 1];

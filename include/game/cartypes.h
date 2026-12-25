@@ -6,7 +6,7 @@
 enum CarType {
     kCarPlayer = 'P',    // a human player
     kCarComputer = 'Q',  // a computer driver (raceload's default)
-    kCarRemote = 'R', // a remote car (name unproven: carinfo's IsRemote is its only use, and its other test is a stub)
+    kCarRemote = 'R', // a remote car (carinfo's IsRemote is its only use, and its other test is a stub)
     kCarExtra = 'S', // a trailing grid slot, not counted as racing; real only with RaceOpts flag 1
     kCarTrailer = 'T' // a trailer ("Trailer" driver)
 };

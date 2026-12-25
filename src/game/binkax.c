@@ -1,4 +1,4 @@
-// Bink Wii AX sound output and DVD streaming file reader. File name unproven.
+// Bink Wii AX sound output and DVD streaming file reader.
 #include "game/bink_internal.h"
 #include <revolution/AX/AXVPB.h>
 #include <revolution/OS/OSAddress.h>
@@ -460,7 +460,7 @@ void *BinkOpenAX(StreamAllocator *allocator) {
     return (void *)Open;
 }
 
-// Helper name unproven. The byte-reversed load is inline asm, as in the GameCube Bink's intelendian
+// The byte-reversed load is inline asm, as in the GameCube Bink's intelendian
 // (cross-checked against n100f, reference only).
 static inline u32 Swap32(register u32 *p) {
     register u32 v;

@@ -147,7 +147,7 @@ inline CarBody* Car(int i) { return gCarBodies[i]; }
 
 void InitializeCrashMode(void) { new ("crashmode") CrashMode(); }
 
-// Stripped helper (name unproven): the game has 3.0f as this unit's first constant, so a never-called function
+// Stripped helper: the game has 3.0f as this unit's first constant, so a never-called function
 // used it here. DrawWhiteout and Update compute the same window inline.
 static f32 PumpWindow(void) { return gCrashRecoveryWindow / 3.0f; }
 

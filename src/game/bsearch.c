@@ -1,4 +1,4 @@
-// Binary search helper imported from github.com/orangedude27/excite-truck (CC0). File name unproven.
+// Binary search helper imported from github.com/orangedude27/excite-truck (CC0).
 #include <types.h>
 
 // A binary search (bsearch-shaped: key, base, count, element size, compare), library-style code: built with the

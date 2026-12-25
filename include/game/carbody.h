@@ -29,7 +29,7 @@ struct EngineCurve;
 
 // The car body (0x2700 bytes): the rigid body every car, net car and trailer is.
 // One declaration for carbody, netcar, springcar and trailer. carbody.cpp reaches the body through these fields (a few
-// raw offsets remain); from 0x1EC an fXXXX name is the field's offset where its role is not known yet. Names unproven.
+// raw offsets remain); from 0x1EC an fXXXX name is the field's offset where its role is not known yet.
 
 struct DeityBlob;  // deity.h: the car's AI/race controller interface (CarBody::src; DeityCar implements it)
 // carstate.cpp: saved per-vehicle damage state
@@ -94,7 +94,7 @@ struct CarDrawPart {
 };
 
 // The car's draw state: what CarBody::FillDrawState writes into the frame buffer at its a8 offset (0xFA8 bytes) for the
-// renderer and damage code. Field names unproven.
+// renderer and damage code.
 struct CarDrawState : public AnimSlot {
     f32 engine_rpm;                  // offset 0x34
     f32 drive_throttle;                  // offset 0x38
@@ -125,7 +125,7 @@ struct CarDrawState : public AnimSlot {
     u8 pad2B4[0x2B8 - 0x2B4];
     f32 fuel;                 // offset 0x2B8
     u8 pad2BC[0x2C0 - 0x2BC];
-    u32 raceFlags;            // offset 0x2C0: bits 0x10/0x20 read by overlay/racing /* Helper name unproven */
+    u32 raceFlags;            // offset 0x2C0: bits 0x10/0x20 read by overlay/racing
     f32 overheat;             // offset 0x2C4
     f32 lapDist;              // offset 0x2C8: distance along this lap
     f32 alpha;                // offset 0x2CC
@@ -162,9 +162,9 @@ public:
     virtual void Lap(void);           // 0x58: the car completed a lap
     virtual void PostStep(void);          // 0x5C
 
-    bool IsBoosting(void) const { return boostTime > 0.001f; }  // Name unproven
-    bool OnGas(void) const { return throttleInput > 0.5f; }  // Name unproven
-    bool IsTurboOn(void) const { return turboTimeLeft > FLT_EPSILON; }  // Name unproven
+    bool IsBoosting(void) const { return boostTime > 0.001f; }
+    bool OnGas(void) const { return throttleInput > 0.5f; }
+    bool IsTurboOn(void) const { return turboTimeLeft > FLT_EPSILON; }
     void ListDamageParts(CarDrawState* draw_state);
 
     s32 index;                   // offset 0x1EC
@@ -198,7 +198,7 @@ public:
     f32 damage_factor;                    // offset 0x5F4
     s32 nPoints;                    // offset 0x5F8
     ValVec3 goal[162];           // offset 0x5FC: spring goals (cardmg)
-    ValVec3 ease[162];           // offset 0xD94: eased points (names unproven)
+    ValVec3 ease[162];           // offset 0xD94: eased points
     CbJoint joints[18];          // offset 0x152C
     u8 pad1E2C[kDamageHelperSlots];
     s32 broken_parts;                   // offset 0x1E3C
@@ -301,7 +301,7 @@ public:
     RVec3 squish_velocity;                 // offset 0x26F0
     f32 squish_pitch_input;                   // offset 0x26FC
 
-    f32 GetSpeed(void) const { return speed; }  // Names of the getters unproven
+    f32 GetSpeed(void) const { return speed; }
     f32 RollInput(void) const { return rollInput; }
     f32 SteerAmount(void) const { return steerAmount; }
 
@@ -315,7 +315,7 @@ public:
 
 inline f32 CarBody::Damage(void) { return damage; }
 
-// Takes the car's tunables one by one (AddCarTuningEntries; garagetweak's Collector). Name unproven.
+// Takes the car's tunables one by one (AddCarTuningEntries; garagetweak's Collector).
 class TweakVisitor {
 public:
     virtual void Add(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step) = 0;

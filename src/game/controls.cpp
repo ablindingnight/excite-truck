@@ -107,7 +107,7 @@ extern const ControlKeyDefaultFields gDefaultControlOptions[8] = {
 };
 
 typedef int ControlValueTableHandle;
-// The controls screen's table: a UITable (18 rows, 2 columns) plus the controller it edits. Names unproven.
+// The controls screen's table: a UITable (18 rows, 2 columns) plus the controller it edits.
 class ControlsTable : public UITable {
 public:
     ControlsTable(int controller);

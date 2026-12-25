@@ -114,7 +114,7 @@ struct ArtAnimEntry {
     f32 tp;          // offset 0x70
 };
 
-// A manager's animations. A class of its own: its delete has one more level than the shared array's (class name unproven).
+// A manager's animations. A class of its own: its delete has one more level than the shared array's.
 struct ArtList : DynamicSimpleArray<ArtAnimEntry> {
     ArtList(int n) : DynamicSimpleArray<ArtAnimEntry>(n) {}
 };
@@ -222,7 +222,7 @@ void ResetArtTiming(void) {
 
 void ClearArtAnims(void) { gArtAnimCount = 0; }
 
-// Quaternion from a rotation vector (angle = its length). Name unproven.
+// Quaternion from a rotation vector (angle = its length).
 static inline void AxisQuat(Quat* q, const ValVec3& axis) {
     f32 d = PSVECDotProduct(&axis, &axis);
     if (!(FAbs(d) <= FLT_EPSILON)) {

@@ -301,7 +301,7 @@ void UpdateHingedParts(CarBody* car) {
 
 
 
-/* Name unproven: hides the parts that are gone (state 3) and lists the flying ones (states 2, 4) with their frame
+/* Hides the parts that are gone (state 3) and lists the flying ones (states 2, 4) with their frame
    interpolated to the tick. */
 // Fills the draw state's part list: for each of the 17 joints that is on and neither intact nor staying attached, a
 // gone part clears its model flag bit, and a hanging or swinging one is listed with its frame (blended between its
@@ -485,7 +485,7 @@ static inline int HitCorner(const ValVec3* at) {
     return corner;
 }
 
-// Breaks part t off at the centre of its bone box (helper name unproven).
+// Breaks part t off at the centre of its bone box.
 static inline void BreakAtBox(CarBody* car, DamagePart* part_desc) {
     LayoutBounds* b = &car->layout->bounds[part_desc->bit];
     ValVec3 center_offset;
@@ -577,7 +577,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
         }
         CrashCar(car);
     }
-    // This local is never read, but the game stores it. Name and form unproven.
+    // This local is never read, but the game stores it. Form unproven.
     RVec3 bp(0.0f, 0.0f, 0.0f);
     // Find the closest unwelded body point within range of the impact location.
     const LayoutBone* best = 0;
@@ -903,7 +903,7 @@ void BreakOffDetachedParts(CarBody* car) {
     }
 }
 
-// The class name and ownership are unproven.
+// The ownership is unproven.
 // The base registers the real tag; the same initializer fills the hinge and mirror angles.
 class CarDamageModuleTag : public ModuleTag {
 public:

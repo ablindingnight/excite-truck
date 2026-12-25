@@ -73,8 +73,8 @@ UILayout* LoadLayoutFile(const char* name) {
 void ReleaseLytFile(UILayout* f) { ReleaseResource(f); }
 
 // From layout functions the linker stripped: only their messages survive in .data.
-static const char* CantWriteMsg(void) { return "Can't write %s"; }        /* Helper name unproven */
-static const char* CorruptLayoutMsg(void) { return "Corrupt layout %s"; }  /* Helper name unproven */
+static const char* CantWriteMsg(void) { return "Can't write %s"; }
+static const char* CorruptLayoutMsg(void) { return "Corrupt layout %s"; }
 
 // Builds a plain column of labels and widgets for a menu that has no layout file.
 UILayout* BuildMenuLayout(const UIMapping* desc) {

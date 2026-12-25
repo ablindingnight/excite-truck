@@ -315,7 +315,7 @@ void DrawMorphSurf(Surf* s) {
     }
 }
 
-// Two-target Y-axis displacement shared by plain and skinned Y-morph vertices. Name unproven.
+// Two-target Y-axis displacement shared by plain and skinned Y-morph vertices.
 template <class Vertex>
 static inline void ApplyYMorph(ValVec3* o, const ValVec3& p, const Vertex* v) {
     f32 wa = gGxMorphWeights[v->ia];
@@ -382,7 +382,7 @@ void DrawSkinMorphSurf(Surf* s) {
     }
 }
 
-// Evaluates a two-bone skinned vertex with Y-axis morphing. Name unproven.
+// Evaluates a two-bone skinned vertex with Y-axis morphing.
 static inline void SkinYMorphVertex(ValVec3* o, const SkinYMorphVtx* v) {
     const ValVec3* ba = &gBoneVectors[v->bone_vector_index_a];
     const ValVec3* bb = &gBoneVectors[v->bone_vector_index_b];
@@ -557,7 +557,7 @@ union FogColor {
 };
 
 // Fills the colours and texture coordinates of a surface that fades out with distance: the low byte of each colour falls
-// with the distance to the camera, and the texture coordinates are moved by a common offset. Helper name unproven.
+// with the distance to the camera, and the texture coordinates are moved by a common offset.
 static inline void SurfFog(Surf* s, int n, u32* col, f32* uv) {
     int i;
     f32* t;
@@ -1090,7 +1090,7 @@ void ResetVertexFormatState(void) {
 
 #define LC_BUF(i) ((u8*)OS_CACHE_BASE + ((i) << 13))
 
-// Skins one two-bone deform job from j->src into j->dst. Helper name unproven.
+// Skins one two-bone deform job from j->src into j->dst.
 static inline void SkinJob(DeformJob* j) {
     int n = j->n;
     for (int i = 0; i < n; i++) {
@@ -1105,7 +1105,7 @@ static inline void SkinJob(DeformJob* j) {
     }
 }
 
-// Helper name unproven: copies pc vertices' xyz into 12-byte output slots.
+// Copies pc vertices' xyz into 12-byte output slots.
 static inline void CopyXYZ(f32* pout, u8* in, int pc, int stride) {
     f32* out = pout;
     for (int i = 0; i < pc; i++) {

@@ -1,7 +1,7 @@
 #ifndef GAME_BUILDQUERY_H
 #define GAME_BUILDQUERY_H
 
-// Which build this is. Name unproven.
+// Which build this is.
 //
 // The game is compiled as if it tested the build kind at a few places, so those places read it into a local and test it:
 //

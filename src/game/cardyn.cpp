@@ -190,13 +190,13 @@ float abs_float_value(double x);  // fabsf wrapper
 float sqrt_float_value(double x);  // sqrtf wrapper (out of line in the original)
 }
 
-// Absolute value through a by-value f32 parameter (helper name unproven).
+// Absolute value through a by-value f32 parameter.
 static inline f32 ScalarAbs(f32 v) {
     return abs_float_value(v);
-}  // a by-value wrapper the game needs; name unproven
+}  // a by-value wrapper the game needs.
 static inline f32 SolverSqrt(f32 v) {
     return sqrt_float_value(v);
-}  // same shape (name unproven); NOT game/sqrtf.h's SqrtF ((f32)sqrt) - port trap
+}  // same shape; NOT game/sqrtf.h's SqrtF ((f32)sqrt) - port trap
 // Row bases index the shared 16-byte scratch table.
 // Advance one car by one physics step. solverData is the shared table of 16-byte rows; the three starts say where
 // the body, wheel-contact and wheel-parameter rows begin (masslist.cpp passes 0, 0xB and 0x2A). The step is split into
@@ -465,7 +465,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         f32 quaternionDiagonalOne =
             zero +
             zeroAndOne
-                .w; // a second "one" for half of the diagonal (the game computes every diagonal term twice); name unproven
+                .w; // a second "one" for half of the diagonal (the game computes every diagonal term twice).
         quaternionInvLength = zeroAndOne.w / SolverSqrt(quaternionAndNormScratch.x);
         SolverVector doubledQuaternionSquares;
         SolverVector diagonalOneValues;

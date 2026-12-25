@@ -29,7 +29,7 @@ struct CamPrev {
 };
 
 // Two small state blocks inside the record (camera shake at 0x160, the pulsing field of view at 0x178). Each is a
-// class with a constructor, which changes how a record is copied. Their users take the address and pass it on. Names unproven.
+// class with a constructor, which changes how a record is copied. Their users take the address and pass it on.
 // Camera shake: walks the random shake table (gCamShakeTable), easing between consecutive entries.
 struct CamShake {
     CamShake(void) {}

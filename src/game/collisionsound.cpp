@@ -26,7 +26,7 @@
 #include "game/sound.h"
 #include "game/deity.h"
 
-// A collision-sound value (class name unproven).
+// A collision-sound value.
 struct Entry {
     inline Entry(void);  // inline member constructor
     virtual inline ~Entry(void);
@@ -46,7 +46,7 @@ struct Node {
     Node* left;
     Node* right;
 };
-// Wrapper slot for one collision-sound table entry. Name unproven.
+// Wrapper slot for one collision-sound table entry.
 struct CollisionSoundSlot { Entry value; };
 struct CollisionSoundManager {
     CollisionSoundManager(void);

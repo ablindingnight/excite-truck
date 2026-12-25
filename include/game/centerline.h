@@ -10,7 +10,7 @@ struct LineInfo;  // aiexc.h
 struct ResExt;  // idealres.cpp: an extension block chained after the points
 
 struct IdealPoint {
-    // Point and heading at fraction t of the way to the next point (names unproven).
+    // Point and heading at fraction t of the way to the next point.
     void PosAt(f32 t, V2* o) const {
         o->x = Lerp(pos.x, next->pos.x, t);
         o->y = Lerp(pos.y, next->pos.y, t);
@@ -45,7 +45,7 @@ struct ResHeader {
 struct IdealLineRes {
     f32 Length(int type) const { return len[type]; }
     int Count(void) const { return total >> 16; }  // points in the ring (total = count << 16)
-    IdealPoint* Points(void) const { return points; }  // the ring's first point; name of the getter unproven
+    IdealPoint* Points(void) const { return points; }  // the ring's first point.
 
     ResHeader hdr;       // offset 0x0
     f32 len[4];          // offset 0x8 (per point type)

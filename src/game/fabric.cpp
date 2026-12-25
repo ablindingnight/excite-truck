@@ -266,7 +266,7 @@ void ValidateAndSetupQuadCorners(Quad* quad, ValueNode* node, const ValMatrix* f
     }
 }
 
-// Helper name unproven: one distance constraint between two particles.
+// One distance constraint between two particles.
 static inline void SetStick(Stick* stick, const RVec3* vertices, int a, int b) {
     stick->a = a;
     stick->b = b;
@@ -301,7 +301,6 @@ static inline void SetAnchor(Anchor* anchor, const RVec3* vertices, int vertex_i
     anchor->pos = vertices[vertex_index];
 }
 
-/* Name unproven */
 inline int Fabric::AnchorCount(int style) {
     int rows = this->rows;
     int cols = this->cols;
@@ -369,7 +368,7 @@ void InitializeFabricAnchors(Fabric* f, int style) {
 Anchor::Anchor(void) {}
 
 
-// Linearly blends two packed 32-bit RGBA colors per byte channel. Name unproven.
+// Linearly blends two packed 32-bit RGBA colors per byte channel.
 static inline u32 LerpColor(u32 a, u32 b, f32 t) {
     u32 c;
     u8* pa = (u8*)&a;
@@ -574,7 +573,7 @@ void GenerateFabricForces(ValVec3* out, int n, f32 gravity, f32 wind, const ValV
     }
 }
 
-// Helper name unproven. Submit one vertex of the strip.
+// Submit one vertex of the strip.
 static inline void SubmitVertex(const DrawVert& vertex, const RVec3& position, int column) {
     AddStripDrawVertex(position, vertex.u, vertex.v, vertex.color, column > 0);
 }

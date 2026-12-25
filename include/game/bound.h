@@ -21,7 +21,7 @@ BoundSet* LoadBoundSet(const char* name);
 void DeleteBoundSet(BoundSet* s);
 int IsPointInBoundSet(BoundSet* s, f32 x, f32 y);
 
-// Allocates an outline with room for n points and marks all of them as used. Name unproven.
+// Allocates an outline with room for n points and marks all of them as used.
 inline Bound* NewBound(s32 n) {
     Bound* bound = (Bound*)MemAlloc("arenabnd", n * sizeof(bound->pts[0]) + 8);
     bound->cap = n;

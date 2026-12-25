@@ -291,7 +291,7 @@ static inline const char* BarTop(int difficulty) {
     return names[difficulty];
 }
 
-enum CareerLevel { CAREER_EXCITE, CAREER_SUPER, CAREER_MIRROR };  /* Names unproven */
+enum CareerLevel { CAREER_EXCITE, CAREER_SUPER, CAREER_MIRROR };
 
 // "Career difficulty N unlocked" box; the layout depends on the new difficulty.
 void ShowCareerDifficultyUnlocked(int level) {
@@ -401,7 +401,7 @@ public:
     FixedSimpleArray<AnimName, 10> anims;  // offset 0x40
     f32 wait;                  // offset 0x178
     s32 next;                  // offset 0x17C: event to select afterwards
-    int AnimsBusy(void);       // name unproven
+    int AnimsBusy(void);
 };
 }
 
@@ -727,7 +727,7 @@ void PlaySlotUnlockAnimation(void) {
 
 
 
-// Fills in the track title, description and best time of an event bar, or clears them for 0 (name unproven).
+// Fills in the track title, description and best time of an event bar, or clears them for 0.
 static inline void ShowBar(EvEventBar* bar) {
     if (bar) {
         SafeStrCopy(sBrowseTitle, bar->contest->TrackName(), 32);
@@ -870,7 +870,7 @@ int SelectPreviousEventBar(int);
 // The bracket's event screen: a bar per event (at most five) with best/pass and grade, the bracket's cup
 // marker, the selected event's title, best time and map; after a result the improved event's score counts
 // up first. Returns 1 when an event was picked (its index in *event).
-// The improved event counts up from its old best (helper name unproven).
+// The improved event counts up from its old best.
 static inline void StartTally(ScoreAccumulator& acc, IContest* contest, int delta) {
     if (delta > 0) {
         int best = contest->Best();
@@ -1471,7 +1471,7 @@ inline int ScoreAccumulator::AnimsBusy(void) {
 }
 void ShowEventUnlockedMessage(const char* title, const char* message);
 
-// Pops up every unlockable the count passed (name unproven).
+// Pops up every unlockable the count passed.
 static inline void ShowPassedUnlocks(ScoreTally* t, s32 lo) {
     s32 hi = t->Value();
     if (t->unlocks) {

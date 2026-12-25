@@ -1,6 +1,6 @@
 #ifndef GAME_CARSOUND_H
 #define GAME_CARSOUND_H
-// A car's sounds (carsnd.cpp): CarBody owns one at 0x2584 and drives it through this interface. Names unproven.
+// A car's sounds (carsnd.cpp): CarBody owns one at 0x2584 and drives it through this interface.
 #include "game/common.h"
 
 class CarSoundBase {

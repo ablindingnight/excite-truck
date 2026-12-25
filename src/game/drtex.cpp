@@ -422,7 +422,7 @@ void FreeTextureMemory(void) {
     gGxTextureList = 0;
 }
 
-// The three offsets at the start of a texture image, in their stored order: palette, texels, alpha. Names unproven.
+// The three offsets at the start of a texture image, in their stored order: palette, texels, alpha.
 enum TexPlane { kPlanePal, kPlaneTex, kPlaneAlpha, kPlaneCount };
 
 static inline void Fix(u8** p, TexImage* img) {
@@ -618,7 +618,7 @@ void CopyEfbToRenderTarget(void) {
 
 GXTex* GetBoundBaseTexture(void) { return gBoundBaseTex; }
 
-// One pixel of the blend: each of the four channels is (a * ka + b * kb) / 256. Name unproven.
+// One pixel of the blend: each of the four channels is (a * ka + b * kb) / 256.
 static inline u32 BlendPixel(const u32* pa, const u32* pb, u32 ka, u32 kb) {
     // Blend four 8-bit channels of two packed pixels using weights ka and kb.
     u32 out = 0;

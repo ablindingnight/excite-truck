@@ -1,7 +1,7 @@
 #ifndef GAME_ACHQUERY_H
 #define GAME_ACHQUERY_H
 // An achievement total query (achieve.cpp's AchievementsQuery): the category asked for, then the profile's total
-// and the overall total (profile + session + race). Names from achieve.cpp; unproven.
+// and the overall total (profile + session + race). Names from achieve.cpp.
 #include "game/common.h"
 
 struct AchQuery {

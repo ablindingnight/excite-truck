@@ -14,7 +14,7 @@ extern f32 gPhysicsTickAlpha;  // phystask.cpp
 class CollShape;
 class RigidBody;
 // The head of a physics object description (file data): its kind and byte size; the kind-specific data follows
-// (RigidDesc in rigid.h, collvol.cpp's box volume). Names unproven.
+// (RigidDesc in rigid.h, collvol.cpp's box volume).
 struct BodyDesc {
     s32 kind;  // offset 0x0
     s32 size;  // offset 0x4
@@ -22,7 +22,7 @@ struct BodyDesc {
 struct RPacket;
 
 // A volume's draw state in the frame buffer (CollVolume::FillDrawState writes it); the
-// kinds that draw more add to it. Name unproven.
+// kinds that draw more add to it.
 struct PhobPose {
     ValMatrix mtx;  // offset 0x0
     s16 hint;       // offset 0x30
@@ -50,7 +50,7 @@ public:
     virtual s32 FillPacket(RPacket* p);    // 0x34
     virtual void vf38(u8* out) { *out = 0; }      // 0x38
     // 0x3C: the volume as a rigid body: 0 in the base, `this` in RigidBody (compiles to a bare blr; phob
-    // clears RigidBody +0x1E4 through the result). Name unproven.
+    // clears RigidBody +0x1E4 through the result).
     virtual RigidBody* GetRigidBody(void) { return 0; }
     virtual int IsRigidBody(void) { return 0; }  // 0x40
     virtual int IsActive(void) { return 1; }     // 0x44
@@ -86,7 +86,7 @@ public:
     ValMatrix prev;          // offset 0xA0
 };
 
-// Is the volume a car of any kind (generic, player, AI or network)? Name unproven.
+// Is the volume a car of any kind (generic, player, AI or network)?
 static inline int IsCar(const CollVolume* o) {
     u32 t = o->type;
     return t == 'CAR ' || t == 'PCAR' || t == 'ACAR' || t == 'NCAR';

@@ -661,7 +661,7 @@ inline void SetGameSoundVolume(GameSound* sound, f32 volume) {
     }
 }
 
-// Empties the popups and the race result (name unproven).
+// Empties the popups and the race result.
 inline void StatsModule::Reset(void) {
     if (!paused) {
         for (int i = 0; i < handlers.count; i++) {

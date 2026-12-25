@@ -115,22 +115,21 @@ f32 gAiMaxOverheatTime;
 AIVec lbl_80434A10;
 
 // How far v is along the ramp that starts at lo and is range long (0 at lo, 1 at lo + range). Three users: the two
-// line-switch blends and the steering scale. Name unproven.
+// line-switch blends and the steering scale.
 static inline f32 AiRamp(f32 v, f32 lo, f32 range) { return (v - lo) / range; }
 
 #include "game/idriver_inl.h"
 
-/* Class name unproven */
 // A driver that keeps itself in gAiDriverList: its out-of-line destructor unregisters it. IDriver's Init, Connect and
 // Stop stay pure, as does v48.
 class ListedDriver : public IDriver {
 public:
     virtual ~ListedDriver(void);
-    virtual void v48(void) = 0;  // called on every listed driver (slot 0x48); name unproven
+    virtual void v48(void) = 0;  // called on every listed driver (slot 0x48).
 };
 
 
-// The AI driver (aidriver.cpp's new AIDriver). Field names unproven; fXX names are offsets.
+// The AI driver (aidriver.cpp's new AIDriver). fXX names are offsets.
 #include "game/aicar.h"
 #include "game/floatops.h"
 #include "game/aiflags.h"
@@ -459,7 +458,6 @@ f32 PickAiOverheatTime(void) { return GetRandomFloatInRange(3, gAiMinOverheatTim
 
 void UpdateAiLinePosition(AIDriver* driver, f32 at_time);
 
-// Helper name unproven.
 static inline void ResetAvoidanceSides(AIDriver::Avoid& avoid) {
     avoid.left.count = 0;
     avoid.left.best = -1000.0f;
@@ -844,7 +842,7 @@ class LineFollower;
 void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t);
 
 
-// The speed bonus toward another car: n . (a - b). A template (name unproven).
+// The speed bonus toward another car: n . (a - b). A template.
 template <class V>
 f32 DotDiff(const V* n, const V* a, const V* b) {
     V v;
@@ -912,7 +910,7 @@ f32 GetAiSideOffset(AIDriver* driver, f32 t, int steer);
 f32 GetAiDriverSkill(AIDriver* driver);
 
 
-// The line point after a position. Name unproven.
+// The line point after a position.
 static inline const IdealPoint* NextPoint(const ILPos* position) { return position->seg->next; }
 
 // Samples track curvature ahead of the car on its current ideal line.
@@ -2088,7 +2086,7 @@ void SteerAroundFollowedCar(AIDriver* driver, AITarget* target) {
 
 void SetAiPassTarget(AIDriver* driver, const NearCar* nearby_car, f32 distance, f32 predicted_distance);
 
-/* Helper name unproven: the other car has no AI driver or one that is not asleep. */
+/* The other car has no AI driver or one that is not asleep. */
 static inline bool IsAwake(int car) { return !gAiDrivers[car] || !gAiDrivers[car]->asleep; }
 
 int ConsiderPassTarget(AIDriver* driver, const NearCar* nearby_car) {

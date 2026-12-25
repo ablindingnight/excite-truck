@@ -5,7 +5,7 @@
 #include "game/rvec.h"
 #include "game/rmtx.h"
 
-// Class and slot names unproven. The object listeners (carlisten.cpp) hand it out.
+// The object listeners (carlisten.cpp) hand it out.
 // A movable obstacle of the track (obstacles.cpp's DynamicObstacle), seen through an all-pure interface.
 class Body {
 public:
@@ -21,7 +21,7 @@ public:
     virtual void Respawn(void) = 0;            // 0x2C
 };
 
-// Class and slot names unproven. The object listeners (carlisten.cpp) hand it out.
+// The object listeners (carlisten.cpp) hand it out.
 // A fixed object of the track (sphcoll.cpp's StaticCollObject), seen through an all-pure interface.
 class SurfBody {
 public:
