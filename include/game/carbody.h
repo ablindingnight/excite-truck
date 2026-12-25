@@ -146,7 +146,7 @@ typedef char CarDrawStateSize[sizeof(CarDrawState) == 0xFA8 ? 1 : -1];
 class CarBody : public RigidBody {
 public:
     CarBody(void);
-    // Destructor and body initialization virtual hooks (slots 0x0C and 0x08).
+    // The virtual slots (offsets on the right).
     virtual ~CarBody(void);           // 0x0C
     virtual void Init(BodyDesc* d);   // 0x08
     virtual void Reset(void);         // 0x10
@@ -167,7 +167,7 @@ public:
     bool IsBoosting(void) const { return boostTime > 0.001f; }
     bool OnGas(void) const { return throttleInput > 0.5f; }
     bool IsTurboOn(void) const { return turboTimeLeft > FLT_EPSILON; }
-    void ListDamageParts(CarDrawState* draw_state);
+    void ListDamageParts(CarDrawState* draw_state);  // cardmg.cpp
     void BuildCollision(CarDesc* desc);
     void OnInit(CarDesc* desc);
     void ResetBody(void);

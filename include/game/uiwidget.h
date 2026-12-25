@@ -118,7 +118,7 @@ public:
     virtual void Draw(void);
     virtual int Frame(void);                 // frame
     virtual const char* Text(void) = 0;     // text
-    void UpdateWidgetBounds(void);
+    void FitToText(void);
     int textX, textY, background_depth, textStyle;   // 0x244: text x/y offsets, background depth, style ID
 };
 
@@ -500,7 +500,7 @@ public:
             int style_id);
     virtual void PropertyChanged(int, void*);
     virtual const char* Text(void) { return text; }
-    void UpdateFloatWidgetText(void);
+    void UpdateText(void);
     float scale, bias;           // 0x254
     float* value;                // 0x25C
     const char* format;          // 0x260
@@ -534,7 +534,7 @@ public:
     virtual void PropertyChanged(int, void*);
     virtual int Frame(void);
     virtual const char* Text(void) { return text; }
-    void UpdateFormatWidgetText(void);
+    void UpdateText(void);
     char text[80];               // 0x254
     OptionValue* target;  // 0x2A4
     int* focus;                  // 0x2A8
@@ -612,7 +612,7 @@ public:
     virtual void PropertyChanged(int, void*);
     virtual int Frame(void);
     virtual const char* Text(void) { return text; }
-    void UpdateChoiceWidgetText(void);
+    void UpdateText(void);
     int* value;                  // 0x254
     int count;                   // 0x258
     int first, second, arrow_y;    // 0x25C
@@ -727,7 +727,7 @@ public:
         hovered = 0;
     }
     virtual int HandleKey(int key);
-    int CheckHitAreaBounds(int x, int y);
+    int InDragArea(int x, int y);
     bool dragging;               // 0x244
     unsigned char gap245[3];
     float minimum, maximum;      // 0x248
@@ -837,20 +837,20 @@ public:
     virtual void Draw(void);
     virtual int HandleKey(int key);
     virtual void Update(void);
-    void SelectNextNavItem(void);
-    void UpdateNavigationSelection(void);
+    void SelectNext(void);
+    void SelectPrev(void);
     u32 GetSelectionColor(int index);
-    void LockSelectionPrefix(void);
-    void UnlockSelectionPrefix(void);
+    void Lock(void);
+    void Unlock(void);
     void RefreshNavSelection(void);
-    int GetSelectionCount(void);
-    int GetSelectionGroup(int index);
+    int Count(void);
+    int GetGroup(int index);
     const char* labels[33];        // 0x244
     int count;                     // 0x2C8
     int* selected;                 // 0x2CC
     bool available[33];            // 0x2D0
     float widths[33];              // 0x2F4
-    int icons[33];                 // 0x378
+    int groups[33];                 // 0x378
     GTextFont* font;               // 0x3FC
     float period, scale, speed;    // 0x400
     float first, second, pulse;    // 0x40C
@@ -959,8 +959,8 @@ public:
     virtual int HandleKey(int key);
     virtual int WantsKey(int key);
     virtual void Update(void);
-    void UpdateRollingRows(void);
-    void ScrollRollingRows(int delta);
+    void UpdateRows(void);
+    void ScrollRows(int delta);
     CycleList* list;       // 0x244
     GTextFont* font;             // 0x248
     int count;                   // 0x24C
@@ -988,7 +988,7 @@ public:
     ControlButton(struct UIDesc* desc);
     virtual ~ControlButton(void);
     virtual void Draw(void);
-    void SetAssetRotation(float xDeg, float yDeg, float zDeg);
+    void SetRotation(float xDeg, float yDeg, float zDeg);
     gArtSet* image;              // 0x244
     float x, y, height, width;   // 0x248
     int mode;                    // 0x258

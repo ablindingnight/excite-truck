@@ -117,7 +117,7 @@ void TickOpenWindows(int all) {
 void RenderWidgetWindows(void) {
     for (int i = 0; i < 16; i++) {
         if (gOpenWindows[i]) {
-            gOpenWindows[i]->DrawVisibleWidgets();
+            gOpenWindows[i]->PreDrawWidgets();
         }
     }
     if (gWindowDrawCallback) {

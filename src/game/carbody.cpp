@@ -2264,6 +2264,8 @@ void CarBody::OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other
     }
 }
 
+// No damage while this car's driver is on the grid or finished (trailers excepted); otherwise the game mode
+// decides (CanCarBeDamaged, 1 unless a mode overrides it).
 int CarBody::CanBeDamaged(void) {
     if (type != 'TRLR') {
         DState* o = src->State();
@@ -2539,6 +2541,8 @@ void CarBody::FillFlappingParts(CarDrawState* draw_state) {
     draw_state->nMeshPoints = mesh->nPoints;
 }
 
+// Two setters with the same body, both in the game: SetSteering is called by the player, trailer, net car,
+// tutorial and parked drivers; SetSteerInput by the AI (aicar) and the interludes.
 void CarBody::SetSteering(f32 steer) { steerInput = steer; }
 
 void CarBody::SetSteerInput(f32 steer) { steerInput = steer; }

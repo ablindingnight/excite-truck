@@ -119,9 +119,9 @@ struct Proj {
     s32 vy;        // offset 0x20
     s32 vw;        // offset 0x24
     s32 vh;        // offset 0x28
-    u8 overlayZ;   // offset 0x2C
-    u8 overlayC;   // offset 0x2D
-    GXColor overlay;  // offset 0x2E
+    u8 clearDepthOn;     // offset 0x2C
+    u8 clearColorOn;     // offset 0x2D
+    GXColor clearColor;  // offset 0x2E
     u8 pad32[6];
 };
 
@@ -964,9 +964,9 @@ void SetGxViewport(s32 x, s32 y, s32 w, s32 h) {
 
 // Sets the screen clear color and whether the color is cleared (on); the depth is always cleared.
 void ClearGxScreen(u32 color, u8 on) {
-    gGxViewSetup.overlayC = on;
-    gGxViewSetup.overlayZ = 1;
-    gGxViewSetup.overlay = ConvertArgbToGxColor(color);
+    gGxViewSetup.clearColorOn = on;
+    gGxViewSetup.clearDepthOn = 1;
+    gGxViewSetup.clearColor = ConvertArgbToGxColor(color);
 }
 
 // Sets the near and far planes, the field of view and the zoom (and the fog's near and far to the same planes).
@@ -1558,10 +1558,10 @@ void UpdateModelViewMatrix(void) {
     }
 }
 
-// Does the clear ClearGxScreen asked for, if any: a viewport-sized quad near the far plane in the overlay colour,
-// writing colour (overlayC) and z (overlayZ); then clears the flags and marks the GX state dirty.
+// Does the clear ClearGxScreen asked for, if any: a viewport-sized quad near the far plane in the clear colour,
+// writing colour (clearColorOn) and z (clearDepthOn); then clears the flags and marks the GX state dirty.
 void DrawGxClearQuad(void) {
-    if (!gGxViewSetup.overlayC && !gGxViewSetup.overlayZ) {
+    if (!gGxViewSetup.clearColorOn && !gGxViewSetup.clearDepthOn) {
         return;
     }
     UpdateViewportSettings();
@@ -1577,13 +1577,13 @@ void DrawGxClearQuad(void) {
     GXSetProjection(o, GX_ORTHOGRAPHIC);
     GXSetDstAlpha(GX_FALSE, 0);
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
-    GXSetColorUpdate(gGxViewSetup.overlayC);
-    GXSetAlphaUpdate(gGxViewSetup.overlayC);
-    GXSetZMode(GX_TRUE, GX_ALWAYS, gGxViewSetup.overlayZ);
+    GXSetColorUpdate(gGxViewSetup.clearColorOn);
+    GXSetAlphaUpdate(gGxViewSetup.clearColorOn);
+    GXSetZMode(GX_TRUE, GX_ALWAYS, gGxViewSetup.clearDepthOn);
     GXSetFog(GX_FOG_NONE, gGxFog.color, 0.0f, 0.0f, 0.0f, 0.0f);
     GXSetNumTevStages(1);
     GXSetNumTexGens(0);
-    GXSetTevColor(GX_TEVREG0, gGxViewSetup.overlay);
+    GXSetTevColor(GX_TEVREG0, gGxViewSetup.clearColor);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR_NULL);
     GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_C0);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
@@ -1608,8 +1608,8 @@ void DrawGxClearQuad(void) {
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
     GXSetDstAlpha(GX_TRUE, gGxDestinationAlpha);
-    gGxViewSetup.overlayZ = 0;
-    gGxViewSetup.overlayC = 0;
+    gGxViewSetup.clearDepthOn = 0;
+    gGxViewSetup.clearColorOn = 0;
     DirtyAllGxState();
     gGxViewSetup.dirty = 1;
     UpdateGxProjection();

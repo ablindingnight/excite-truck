@@ -332,7 +332,7 @@ void Window::FocusPrevWidget(void) {
 int CompareMenuEntryIds(const void* a, const void* b) { return *(const s32*)a - *(const s32*)b; }
 
 // Add a menu item, keep the list sorted by id, put the cursor on the lowest id, and return the cursor's address.
-int* Window::UpdateMenuEntries(s32 id, UIWidget* widget) {
+int* Window::AddMenuEntry(s32 id, UIWidget* widget) {
     menu[menuCount].id = id;
     menu[menuCount].w = widget;
     menuCount++;
@@ -342,7 +342,7 @@ int* Window::UpdateMenuEntries(s32 id, UIWidget* widget) {
 }
 
 // Step the menu cursor forward to the next shown, enabled entry; it stays put if that wraps with 3 or fewer shown.
-void Window::UpdateMenuSelection(void) {
+void Window::MenuCursorNext(void) {
     int n = menuCount;
     int next;
     int i;
@@ -380,8 +380,8 @@ void Window::UpdateMenuSelection(void) {
     menuCur = menu[next].id;
 }
 
-// Same as UpdateMenuSelection but steps backward.
-void Window::UpdateMenuSelectionBack(void) {
+// Same as MenuCursorNext but steps backward.
+void Window::MenuCursorPrev(void) {
     UIWidget* widget;
     int n = menuCount;
     if (n < 1) {
@@ -572,7 +572,7 @@ void Window::UpdateWidgets(void) {
         }
     }
     if (!found) {
-        UpdateMenuSelectionBack();
+        MenuCursorPrev();
     }
 }
 
@@ -584,7 +584,7 @@ void Window::TickWidgets(void) {
 }
 
 // Calls PreDraw on every visible widget.
-void Window::DrawVisibleWidgets(void) {
+void Window::PreDrawWidgets(void) {
     for (int i = 0; i < count; i++) {
         if (Visible(widgets[i])) {
             widgets[i]->PreDraw();

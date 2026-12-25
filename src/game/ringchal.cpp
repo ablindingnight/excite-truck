@@ -408,7 +408,7 @@ inline Arena::Arena(void) {
     initial_difficulty = GetDifficultyLevel();
 }
 
-// Starts with no layout and no sounds, and fills each text buffer, countText through complete, with "000".
+// Starts with no layout and no sounds, and fills each text buffer, countText through outOfTimeText, with "000".
 inline RingResults::RingResults(void) {
     layout = 0;
     sBonus = 0;
@@ -435,8 +435,8 @@ inline RingResults::RingResults(void) {
     challenge_complete_1[3] = 0;
     memset(challenge_complete_2, '0', 3);
     challenge_complete_2[3] = 0;
-    memset(complete, '0', 3);
-    complete[3] = 0;
+    memset(outOfTimeText, '0', 3);
+    outOfTimeText[3] = 0;
 }
 
 inline PlayerData::PlayerData(int i) {
@@ -1188,7 +1188,7 @@ inline void RingResults::Load(void) {
         CreateCommandWithText("time_left", timeLeft),
         CreateCommandWithText("challenge_complete_1", challenge_complete_1),
         CreateCommandWithText("challenge_complete_2", challenge_complete_2),
-        CreateCommandWithText("out_of_time_message", complete),
+        CreateCommandWithText("out_of_time_message", outOfTimeText),
         MakeModelIntCmd("difficulty_level", &difficulty_level),
         gBindingEnd,
     };
@@ -1746,9 +1746,9 @@ inline void RingChalMaster::Update(void) {
                                 0x14);
                     SafeStrCopy(results.challenge_complete_2, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_2"),
                                 0x14);
-                    SafeStrCopy(results.complete, "", 0x14);
+                    SafeStrCopy(results.outOfTimeText, "", 0x14);
                 } else {
-                    SafeStrCopy(results.complete, GetLocalizedString("ResultsOverlay:TIMED_OUT"), 0x14);
+                    SafeStrCopy(results.outOfTimeText, GetLocalizedString("ResultsOverlay:TIMED_OUT"), 0x14);
                     SafeStrCopy(results.challenge_complete_1, "", 0x14);
                     SafeStrCopy(results.challenge_complete_2, "", 0x14);
                 }

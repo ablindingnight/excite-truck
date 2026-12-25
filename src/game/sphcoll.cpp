@@ -536,7 +536,7 @@ int CollideSpheresAt(CollShape* shape, const RVec3* sphere_center, CollShape* ot
 // Sphere (centre c, radius r) on the ground: every track-mesh hit pushes via CollideSphereWithPoint; then the
 // ground contact gives a spring impulse, a clamped friction force (with d, the slip accumulator, nudged
 // by the tangential velocity), a spin damping torque and the bounce/sound events. Off the ground d is cleared.
-void CollShape::ResolveSphereGroundCollision(const RVec3* sphere_center, RVec3* slip, f32 sphere_radius) {
+void CollShape::CollideSphereWithGround(const RVec3* sphere_center, RVec3* slip, f32 sphere_radius) {
     RVec3 hits[64];
     RVec3 pt;
     RVec3 nrm;
@@ -1558,7 +1558,7 @@ void SphereShape::Collide(CollShape* other) {
 }
 
 void SphereShape::CollideGround(void) {
-    ResolveSphereGroundCollision(&world_center, &ground_slip, radius); }
+    CollideSphereWithGround(&world_center, &ground_slip, radius); }
 
 int SphereShape::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal) {
     return IntersectRaySphere(from, dir, t, normal, &this->world_center, this->radius);
@@ -2302,8 +2302,8 @@ void TubeShape::CollideGround(void) {
     AddScaledVec3(&b, mid, dir, -h);
     f32 r = this->rad;
     zero.Set(0.0f, 0.0f, 0.0f);
-    ResolveSphereGroundCollision(&a, &zero, r);
-    ResolveSphereGroundCollision(&b, &zero, r);
+    CollideSphereWithGround(&a, &zero, r);
+    CollideSphereWithGround(&b, &zero, r);
 }
 
 // Draws the debug frame scaled to (rad, rad, half): colour 0x40FFFF00 when surface is below 1000, else 0x4000FF80.

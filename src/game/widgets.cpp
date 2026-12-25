@@ -458,7 +458,7 @@ void UILabel::Draw(void) {
                    1.0f);
 }
 // Grows the label's rectangle to fit its text and moves the text position to match.
-void UILabel::UpdateWidgetBounds(void) {
+void UILabel::FitToText(void) {
     int newLeft, newTop, newRight, newBottom;
     const char* text = Text();
     ConvertTextRect(textStyle, text, textX + left, textY + top, &newLeft, &newTop, &newRight,
@@ -478,7 +478,7 @@ CheckBox::CheckBox(int x, int y, const char* text, bool* flag, int style_id)
     strcpy(this->text, text);
     this->flag = flag;
     AddNotify(0, flag, 1);
-    UpdateWidgetBounds();
+    FitToText();
 }
 
 int CheckBox::HandleKey(int key) {
@@ -938,7 +938,7 @@ StaticText::StaticText(int x, int y, const char* label, int style_id, int* value
     this->label = label;
     strcpy(text, label);
     this->value = value;
-    UpdateWidgetBounds();
+    FitToText();
 }
 // Copy the label when its text changes, and resize the widget to fit.
 void StaticText::Update(void) {
@@ -946,7 +946,7 @@ void StaticText::Update(void) {
     const char* label = this->label;
     if (strcmp(label, text) != 0) {
         strcpy(text, label);
-        UpdateWidgetBounds();
+        FitToText();
         WidgetMarkDirty(this);
     }
 }
@@ -982,7 +982,7 @@ CustomText::CustomText(UIDesc* desc, const char* label, int* value)
     int resource = AllocUIStyle(&spec);
     this->resource = resource;
     textStyle = resource;
-    UpdateWidgetBounds();
+    FitToText();
     ValMatrix pose;
     pose.Identity();
     Vec input = {(float)desc->x - (320.0f), (240.0f) - (float)desc->y, 0.0f};
@@ -1107,17 +1107,17 @@ Numeric::Numeric(int x, int y, float* value, float scale, const char* format, fl
     this->format = format;
     text[0] = 0;
     AddNotify(0, value, 4);
-    UpdateFloatWidgetText();
+    UpdateText();
 }
 // Formats value * scale + bias with the format, puts the locale's decimal separator in place of the periods, and
 // resizes the widget to the text.
-void Numeric::UpdateFloatWidgetText(void) {
+void Numeric::UpdateText(void) {
     sprintf(text, format, *value * scale + bias);
     ReplacePeriodsWithSeparator(text);
-    UpdateWidgetBounds();
+    FitToText();
     WidgetMarkDirty(this);
 }
-void Numeric::PropertyChanged(int, void*) {UpdateFloatWidgetText();}
+void Numeric::PropertyChanged(int, void*) {UpdateText();}
 SpinCtl::SpinCtl(int x, int y, OptionValue* target, int style_id, int left, int right, int lineY)
     : UILabel(x, y, 0, style_id, 0, 0), target(target) {
     this->left = left;
@@ -1135,7 +1135,7 @@ SpinCtl::SpinCtl(int x, int y, OptionValue* target, int style_id, int left, int 
 // pointer, and the widget is selected while the cursor equals its token.
 void SpinCtl::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
-        focus = window->UpdateMenuEntries(token, this);
+        focus = window->AddMenuEntry(token, this);
         AddNotify(1, focus, 4);
     }
 }
@@ -1160,7 +1160,7 @@ void SpinCtl::PropertyChanged(int, void*) {RefreshText();}
 // Formats the target's value into the text and resizes the widget.
 void SpinCtl::RefreshText(void) {
     target->Format(text, 80);
-    UpdateWidgetBounds();
+    FitToText();
     WidgetMarkDirty(this);
 }
 // Only while focused: Right increases and Left decreases the target (the key sound is muted when the value did not
@@ -1180,13 +1180,13 @@ int SpinCtl::HandleKey(int key) {
             return 1;
         case kKeyUp:
             if (window->menuCount > 1) {
-                window->UpdateMenuSelectionBack();
+                window->MenuCursorPrev();
                 return 1;
             }
             break;
         case kKeyDown:
             if (window->menuCount > 1) {
-                window->UpdateMenuSelection();
+                window->MenuCursorNext();
                 return 1;
             }
             break;
@@ -1216,14 +1216,14 @@ SpinText::SpinText(int x, int y, OptionValue* target, int style_id, int left, in
     int size;
     target->GetPtr(&buffer, &size);
     if (size > 0) AddNotify(0, buffer, size);
-    UpdateFormatWidgetText();
+    UpdateText();
     focus = 0;
     token = MakeWidgetToken(x, y);
 }
 // When the pads use menu focus, adds itself to the window's menu entries.
 void SpinText::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
-        focus = window->UpdateMenuEntries(token, this);
+        focus = window->AddMenuEntry(token, this);
         AddNotify(1, focus, 4);
     }
 }
@@ -1249,11 +1249,11 @@ void SpinText::Draw(void) {
         if (target->CanInc()) DrawImageFrame(right, selected, x, y, (0.0f));
     }
 }
-void SpinText::PropertyChanged(int, void*) {UpdateFormatWidgetText();}
+void SpinText::PropertyChanged(int, void*) {UpdateText();}
 // Formats the target's value into the text and resizes the widget.
-void SpinText::UpdateFormatWidgetText(void) {
+void SpinText::UpdateText(void) {
     target->Format(text, 80);
-    UpdateWidgetBounds();
+    FitToText();
     WidgetMarkDirty(this);
 }
 // Only while focused. With the arrows showing, Right increases and Left decreases the target (the key sound is muted
@@ -1396,7 +1396,7 @@ void IntNumeric::UpdateDisplay(void) {
     float number = bias + (float)*value * scale;
     sprintf(text, format, (int)((0.5f) + number));
     ReplacePeriodsWithSeparator(text);
-    UpdateWidgetBounds();
+    FitToText();
     WidgetMarkDirty(this);
 }
 void IntNumeric::PropertyChanged(int, void*) {UpdateDisplay();}
@@ -1413,7 +1413,7 @@ Multi::Multi(int x, int y, int* value, const char* list, int style_id, int first
         list += strlen(list) + 1;
     }
     AddNotify(0, value, 4);
-    UpdateChoiceWidgetText();
+    UpdateText();
     focus = 0;
     token = MakeWidgetToken(x, y);
 }
@@ -1421,7 +1421,7 @@ Multi::Multi(int x, int y, int* value, const char* list, int style_id, int first
 void Multi::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
 
-        focus = window->UpdateMenuEntries(token, this);
+        focus = window->AddMenuEntry(token, this);
         AddNotify(1, focus, 4);
     }
 }
@@ -1453,13 +1453,13 @@ int Multi::HandleKey(int key) {
             return 1;
         case kKeyUp:
             if (window->menuCount > 1) {
-                window->UpdateMenuSelectionBack();
+                window->MenuCursorPrev();
                 return 1;
             }
             break;
         case kKeyDown:
             if (window->menuCount > 1) {
-                window->UpdateMenuSelection();
+                window->MenuCursorNext();
                 return 1;
             }
             break;
@@ -1512,15 +1512,15 @@ void Multi::DrawCanvas(void* context) {
     UILabel::DrawCanvas(context);
 }
 void Multi::PressPrimary(int, int) {}
-void Multi::PropertyChanged(int, void*) {UpdateChoiceWidgetText();}
+void Multi::PropertyChanged(int, void*) {UpdateText();}
 // Sets the text to the current choice ("???" when the value is out of range) and resizes the widget.
-void Multi::UpdateChoiceWidgetText(void) {
+void Multi::UpdateText(void) {
     int choice = *value;
     if (choice >= 0 && choice < count)
         strcpy(text, choices[choice]);
     else
         strcpy(text, "???");
-    UpdateWidgetBounds();
+    FitToText();
     WidgetMarkDirty(this);
 }
 CustomMulti::CustomMulti(int x, int y, int* value, const char* list, const char* first, int second, int third,
@@ -1538,7 +1538,7 @@ CustomMulti::CustomMulti(int x, int y, int* value, const char* list, const char*
     int resource = AllocUIStyle(&spec);
     this->resource = resource;
     textStyle = resource;
-    UpdateWidgetBounds();
+    FitToText();
 }
 CustomMulti::~CustomMulti(void) {ReleaseUIStyleRecord(resource);}
 MutableMulti::MutableMulti(int x, int y, int dx, int dy, int text_style_id, MenuWidget* provider)
@@ -1555,7 +1555,7 @@ const char* MutableMulti::Text(void) {return provider->Current();}
 // When the pads use menu focus, adds itself to the window's menu entries.
 void MutableMulti::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
-        focus = window->UpdateMenuEntries(token, this);
+        focus = window->AddMenuEntry(token, this);
         AddNotify(1, focus, 4);
     }
 }
@@ -1602,14 +1602,14 @@ int MutableMulti::HandleKey(int key) {
             return 1;
         case kKeyUp:
             if (!provider->UsesOwnSelection() && window->menuCount > 1) {
-                window->UpdateMenuSelectionBack();
+                window->MenuCursorPrev();
                 UpdateUIPulse(0);
                 return 1;
             }
             break;
         case kKeyDown:
             if (!provider->UsesOwnSelection() && window->menuCount > 1) {
-                window->UpdateMenuSelection();
+                window->MenuCursorNext();
                 UpdateUIPulse(0);
                 return 1;
             }
@@ -2052,7 +2052,7 @@ CDetect::CDetect(int x, int y, const char* action, Binding* value, int style_id)
     this->value = value;
     GetBindingText(buffer, 24, value);
     AddNotify(0, value, 16);
-    UpdateWidgetBounds();
+    FitToText();
 }
 // Control-detect field: shows the text of the binding being set.
 void CDetect::PropertyChanged(int, void*) {
@@ -2089,7 +2089,7 @@ void CDetect::ReleasePrimary(int, int) {
     desc.items = items;
     if (kUIDialogOk == UIDoMappedDialog(&desc, kUICentred, kUICentred, 1)) {
         strcpy(buffer, file->label);
-        UpdateWidgetBounds();
+        FitToText();
     }
     ClearWindowFocus();
     WidgetMarkDirty(this);
@@ -2118,7 +2118,7 @@ Slider::Slider(int x, int y, int width, int height, float* value, float minimum,
 // When the pads use menu focus, adds itself to the window's menu entries.
 void Slider::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
-        focus = window->UpdateMenuEntries(token, this);
+        focus = window->AddMenuEntry(token, this);
         AddNotify(1, focus, 4);
     }
 }
@@ -2149,13 +2149,13 @@ int Slider::HandleKey(int key) {
         }
         case kKeyUp:
             if (window->menuCount > 1) {
-                window->UpdateMenuSelectionBack();
+                window->MenuCursorPrev();
                 return 1;
             }
             break;
         case kKeyDown:
             if (window->menuCount > 1) {
-                window->UpdateMenuSelection();
+                window->MenuCursorNext();
                 return 1;
             }
             break;
@@ -2165,7 +2165,7 @@ int Slider::HandleKey(int key) {
 // While dragging and within 20 pixels of the slider, sets the value from the pointer's x relative to the slider's
 // left edge (oldX), snapped to rate - 1 steps between minimum and maximum.
 void Slider::PointerMove(int x, int y) {
-    if (dragging && CheckHitAreaBounds(x, y)) {
+    if (dragging && InDragArea(x, y)) {
         float raw = minimum + ((((float)(x - oldX)) * (maximum - minimum)) / ((float)(oldWidth - (oldWidth / rate))));
         int steps = rate - 1;
         float snapped = (float)(int)((0.005f) + (float)steps * (raw - minimum) / (maximum - minimum));
@@ -2179,7 +2179,7 @@ void Slider::PointerMove(int x, int y) {
         *this->value = value;
     }
 }
-int Slider::CheckHitAreaBounds(int x, int y) {
+int Slider::InDragArea(int x, int y) {
     return x >= oldX - 20 && x < oldX + oldWidth + 20 && y >= oldY - 20 &&
            y < oldY + oldHeight + 20;
 }
@@ -2313,14 +2313,14 @@ int SimpleSlider::HandleKey(int key) {
             break;
         case kKeyUp:
             if (window->menuCount > 1) {
-                window->UpdateMenuSelectionBack();
+                window->MenuCursorPrev();
                 UpdateUIPulse(0);
             } else
                 return 0;
             break;
         case kKeyDown:
             if (window->menuCount > 1) {
-                window->UpdateMenuSelection();
+                window->MenuCursorNext();
                 UpdateUIPulse(0);
             } else
                 return 0;
@@ -2333,7 +2333,7 @@ int SimpleSlider::HandleKey(int key) {
 // When the pads use menu focus, adds itself to the window's menu entries.
 void SimpleSlider::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
-        focus = window->UpdateMenuEntries(token, this);
+        focus = window->AddMenuEntry(token, this);
         AddNotify(1, focus, 4);
     }
 }
@@ -2358,7 +2358,7 @@ IntSlider::~IntSlider(void) {
 // When the pads use menu focus, adds itself to the window's menu entries.
 void IntSlider::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
-        focus = window->UpdateMenuEntries(token, this);
+        focus = window->AddMenuEntry(token, this);
         AddNotify(1, focus, 4);
     }
 }
@@ -2382,13 +2382,13 @@ int IntSlider::HandleKey(int key) {
             return 1;
         case kKeyUp:
             if (window->menuCount > 1) {
-                window->UpdateMenuSelectionBack();
+                window->MenuCursorPrev();
                 return 1;
             }
             break;
         case kKeyDown:
             if (window->menuCount > 1) {
-                window->UpdateMenuSelection();
+                window->MenuCursorNext();
                 return 1;
             }
             break;
@@ -2646,7 +2646,7 @@ void ScrollBar::Draw(void) {
         }
     }
 }
-void UICustomControl::MarkParentWidgetDirty(void) {
+void UICustomControl::MarkDirty(void) {
     UIWidget* parent = widget;
     if (parent) WidgetMarkDirty(parent);
 }
@@ -2958,13 +2958,13 @@ BottomBar::BottomBar(int x, int y, const StringList* list, int* selectedInput)
             if ((flags & 3) != 1) {
                 available[i] = true;
             }
-            icons[i] = (flags >> 2) & 63;
+            groups[i] = (flags >> 2) & 63;
             widths[i] = scale * CalculateTextWidth(font, label, 1.0f);
             labels[i] = label;
         } else {
             labels[i] = 0;
             widths[i] = 0.0f;
-            icons[i] = -1;
+            groups[i] = -1;
         }
     }
     pulse = 0.0f;
@@ -3032,7 +3032,7 @@ void BottomBar::Draw(void) {
 }
 // Moves the selection to the next available item to the right, or if there is none, to the first available one from
 // the left.
-void BottomBar::SelectNextNavItem(void) {
+void BottomBar::SelectNext(void) {
     int current = *selected;
     int i = current + 1;
     int itemCount = count;
@@ -3051,7 +3051,7 @@ void BottomBar::SelectNextNavItem(void) {
 }
 // Moves the selection to the next available item to the left, or if there is none, to the last available one from the
 // right.
-void BottomBar::UpdateNavigationSelection(void) {
+void BottomBar::SelectPrev(void) {
     int current = *selected;
     for (int step = 1; current - step >= 0; step++) {
         if (available[*selected - step]) {
@@ -3087,25 +3087,25 @@ int BottomBar::HandleKey(int key) {
     if (locked) return 0;
     switch (key) {
         case kKeyLeft:
-            UpdateNavigationSelection();
+            SelectPrev();
             return 1;
         case kKeyRight:
-            SelectNextNavItem();
+            SelectNext();
             return 1;
     }
     return 0;
 }
-void BottomBar::LockSelectionPrefix(void) {
+void BottomBar::Lock(void) {
     locked = 1;
 }
-void BottomBar::UnlockSelectionPrefix(void) {
+void BottomBar::Unlock(void) {
     locked = 0;
 }
-int BottomBar::GetSelectionCount(void) {
+int BottomBar::Count(void) {
     return count;
 }
-int BottomBar::GetSelectionGroup(int index) {
-    return icons[index];
+int BottomBar::GetGroup(int index) {
+    return groups[index];
 }
 BarTab::BarTab(int x, int y, void* model, int* watched)
     : BottomBar(x, y, (const StringList*)model, watched), watched(watched) {
@@ -3115,22 +3115,22 @@ BarTab::BarTab(int x, int y, void* model, int* watched)
 // Shows or hides the window groups at once (PropertyChanged(2, 0)), unlocks the selection and resets the menu cursor.
 void BarTab::Open(void) {
     PropertyChanged(2, 0);
-    UnlockSelectionPrefix();
+    Unlock();
     window->ResetMenuCursor();
 }
 // Show the window group of the selected tab and hide the others; mode 2 does it at once, otherwise over 0.3 s.
 void BarTab::PropertyChanged(int mode, void*) {
     Window* window;
-    for (int i = 0; i < GetSelectionCount(); i++) {
+    for (int i = 0; i < Count(); i++) {
         if (i == *watched) {
             float duration = mode == 2 ? (0.0f) : (0.3f);
             window = this->window;
-            int item = GetSelectionGroup(i);
+            int item = GetGroup(i);
             window->ShowGroup(item, duration);
         } else {
             float duration = mode == 2 ? (0.0f) : (0.3f);
             window = this->window;
-            int item = GetSelectionGroup(i);
+            int item = GetGroup(i);
             window->HideGroup(item, duration);
         }
     }
@@ -3141,10 +3141,10 @@ int BarTab::HandleKey(int key) {
     if (*GetUiWindowOpenedFlag()) {
         switch (key) {
             case kKeyRight:
-                SelectNextNavItem();
+                SelectNext();
                 return 1;
             case kKeyLeft:
-                UpdateNavigationSelection();
+                SelectPrev();
                 return 1;
         }
     }
@@ -3153,9 +3153,9 @@ int BarTab::HandleKey(int key) {
 // Unlocks the selection once the window has opened, else locks it, then draws the bar.
 void BarTab::Draw(void) {
     if (*GetUiWindowOpenedFlag())
-        UnlockSelectionPrefix();
+        Unlock();
     else
-        LockSelectionPrefix();
+        Lock();
     BottomBar::Draw();
 }
 int BarTab::CanFocus(void) {return 1;}
@@ -3318,7 +3318,7 @@ FadeButton::~FadeButton(void) {
 }
 // Adds itself to the window's menu entries and watches the focus.
 void FadeButton::OnAddedToWindow(void) {
-    focus = window->UpdateMenuEntries(token, this);
+    focus = window->AddMenuEntry(token, this);
     AddNotify(0, focus, 4);
     PropertyChanged(0, 0);
 }
@@ -3396,10 +3396,10 @@ int FadeButton::HandleKey(int key) {
             SetWidgetWindowResult((int)reinterpret_cast<PtrInt>(context));
             return 1;
         case kKeyUp:
-            window->UpdateMenuSelectionBack();
+            window->MenuCursorPrev();
             return 1;
         case kKeyDown:
-            window->UpdateMenuSelection();
+            window->MenuCursorNext();
             return 1;
     }
     return 0;
@@ -3615,13 +3615,13 @@ ButtonList::~ButtonList(void) {
     list = 0;
 }
 void ButtonList::OnAddedToWindow(void) {
-    focus = window->UpdateMenuEntries(token, this);
+    focus = window->AddMenuEntry(token, this);
     AddNotify(1, focus, 4);
 }
 void ButtonList::Update(void) {UIWidget::Update();}
 // Moves the rows of a rolling button list toward their target positions over 0.2 s. Direction 1 rolls rows toward
 // lower positions and 2 toward higher ones; a row that leaves the lower or upper bound wraps around by one period.
-void ButtonList::UpdateRollingRows(void) {
+void ButtonList::UpdateRows(void) {
     if (direction) {
         float now = GetElapsedSeconds();
         if (stamp > now) stamp = now - 0.2f;
@@ -3714,7 +3714,7 @@ void ButtonList::Draw(void) {
     float falling_raw;
 
 
-    UpdateRollingRows();
+    UpdateRows();
     // Advance focus fade timer and build the 9 vertical alpha/gray interpolation bands.
     if ((int) this->enabled == 0) {
         if ((FAbs(this->elapsed) <= FLT_EPSILON) || (GetElapsedSeconds() < this->nextStamp)) {
@@ -3829,25 +3829,25 @@ int ButtonList::HandleKey(int key) {
     switch (key) {
         case kKeyRight:
             if (list->vertical) {
-                window->UpdateMenuSelection();
+                window->MenuCursorNext();
                 return 1;
             }
             break;
         case kKeyLeft:
             if (list->vertical) {
-                window->UpdateMenuSelectionBack();
+                window->MenuCursorPrev();
                 return 1;
             }
             break;
         case kKeyDown:
             list->Next();
-            ScrollRollingRows(-1);
+            ScrollRows(-1);
             direction = 2;
             stamp = GetElapsedSeconds();
             return 1;
         case kKeyUp:
             list->Prev();
-            ScrollRollingRows(1);
+            ScrollRows(1);
             direction = 1;
             stamp = GetElapsedSeconds();
             return 1;
@@ -3867,7 +3867,7 @@ int ButtonList::WantsKey(int key) {
 }
 // Moves every row's target by delta lines, wrapping it by the period when it leaves the lower to upper range, and
 // keeps the old position for the roll.
-void ButtonList::ScrollRollingRows(int delta) {
+void ButtonList::ScrollRows(int delta) {
     for (int i = 0; i < list->rows; i++) {
         rows[i].previous = rows[i].current;
         rows[i].target -= lineHeight * (float)delta;
@@ -3883,7 +3883,7 @@ MenuBtn::MenuBtn(void* context, int x, int y, int dx, int dy, UIImage* child, in
 
 // A button that is a menu entry: pressing selects it; releasing over it runs the callback and sets the window result.
 void MenuBtn::OnAddedToWindow(void) {
-    focus = window->UpdateMenuEntries(token, this);
+    focus = window->AddMenuEntry(token, this);
     AddNotify(1, focus, 4);
 }
 void MenuBtn::PressPrimary(int, int) {
@@ -3905,11 +3905,11 @@ int MenuBtn::HandleKey(int key) {
             if (!callback || callback(context)) SetWidgetWindowResult((int)reinterpret_cast<PtrInt>(context));
             return 1;
         case kKeyUp:
-            window->UpdateMenuSelectionBack();
+            window->MenuCursorPrev();
             UpdateUIPulse(0);
             return 1;
         case kKeyDown:
-            window->UpdateMenuSelection();
+            window->MenuCursorNext();
             UpdateUIPulse(0);
             return 1;
     }
@@ -4002,7 +4002,7 @@ ControlButton::ControlButton(UIDesc* desc) : UIWidget(desc) {
     memcpy(&y, &desc->param3, 4);
     memcpy(&z, &desc->param4, 4);
     if (!(FAbs(x) <= FLT_EPSILON && FAbs(y) <= FLT_EPSILON && FAbs(z) <= FLT_EPSILON))
-        SetAssetRotation(x, y, z);
+        SetRotation(x, y, z);
  }
  ControlButton::~ControlButton(void) {
      if (owned) DeleteUIContext(matrix);
@@ -4022,7 +4022,7 @@ void ControlButton::Draw(void) {
     if (owned) PopUIContext();
 }
 // Gives the button its own context turned by the three angles (in degrees).
-void ControlButton::SetAssetRotation(float xDeg, float yDeg, float zDeg) {
+void ControlButton::SetRotation(float xDeg, float yDeg, float zDeg) {
     owned = 1;
     matrix = CreateIdentityUIContext();
     ValVec3 rotation;

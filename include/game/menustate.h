@@ -23,7 +23,7 @@ public:
     virtual void Exit(void) {}    // 0x10
     virtual void OnAddedToWindow(void) {}
     virtual void Changed(int key, void* value) {
-        MarkParentWidgetDirty();
+        MarkDirty();
     }  // 0x18: a property changed (UICustom::PropertyChanged forwards here)
     virtual void Update(void) {}  // 0x1C
     virtual void UpdateBackground(void) {}
@@ -47,7 +47,7 @@ public:
 
     void WatchValue(int key, void* value, int size);
     int GetGroup(void);  // the game's own name (its panic text)
-    void MarkParentWidgetDirty(void);
+    void MarkDirty(void);
     s32 x;      // offset 0x4
     s32 y;      // offset 0x8
     s32 w;      // offset 0xC

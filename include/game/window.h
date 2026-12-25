@@ -21,7 +21,7 @@ class Window {
 public:
     Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f);
     ~Window(void);
-    // window.cpp's members, in the order it defines them.
+    // window.cpp's members.
     void PlayKeySound(int key);
     int FindWidgetIndex(UIWidget* widget);
     void MoveMenuCursor(int horizontal, int negative);
@@ -39,9 +39,9 @@ public:
     void ProcessInput(u16 key);
     void FocusNextWidget(void);
     void FocusPrevWidget(void);
-    int* UpdateMenuEntries(s32 id, UIWidget* widget);
-    void UpdateMenuSelection(void);
-    void UpdateMenuSelectionBack(void);
+    int* AddMenuEntry(s32 id, UIWidget* widget);
+    void MenuCursorNext(void);
+    void MenuCursorPrev(void);
     void SetMenuIndex(int i);
     int GetMenuIndex(void);
     void ResetMenuCursor(void);
@@ -49,7 +49,7 @@ public:
     gArtSet* GetCursor(void);
     void UpdateWidgets(void);
     void TickWidgets(void);
-    void DrawVisibleWidgets(void);
+    void PreDrawWidgets(void);
     void DrawContent(void);
     int IsGroupVisible(int group);
     void HideGroup(int group, f32 t);
@@ -97,6 +97,7 @@ public:
 // window.cpp's functions, as it defines them.
 
 void SuppressKeySound(void);
+// One-line wrappers the game keeps; each calls Window::MoveMenuCursor.
 void MoveMenuHorizontal(Window* win);
 void MoveMenuHorizontalBack(Window* win);
 void MoveMenuVertical(Window* win);

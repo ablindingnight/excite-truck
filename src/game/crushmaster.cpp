@@ -158,8 +158,8 @@ public:
         challenge_complete_1[3] = 0;
         memset(challenge_complete_2, '0', 3);
         challenge_complete_2[3] = 0;
-        memset(complete, '0', 3);
-        complete[3] = 0;
+        memset(outOfTimeText, '0', 3);
+        outOfTimeText[3] = 0;
     }
     ~CrushResults(void) { Unload(); }
     void Update(int score, int kills, int bonus);
@@ -625,7 +625,7 @@ inline void CrushResults::Load(void) {
         CreateCommandWithText("time_left", timeLeft),
         CreateCommandWithText("challenge_complete_1", challenge_complete_1),
         CreateCommandWithText("challenge_complete_2", challenge_complete_2),
-        CreateCommandWithText("out_of_time_message", complete),
+        CreateCommandWithText("out_of_time_message", outOfTimeText),
         MakeModelIntCmd("difficulty_level", &difficulty_level),
         gBindingEnd,
     };
@@ -718,13 +718,13 @@ inline void CrushMaster::Update(void) {
             complete = 1;
             SafeStrCopy(results.challenge_complete_1, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_1"), 0x14);
             SafeStrCopy(results.challenge_complete_2, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_2"), 0x14);
-            SafeStrCopy(results.complete, "", 0x14);
+            SafeStrCopy(results.outOfTimeText, "", 0x14);
         }
         f32 left = endTime - now;
         left = MaxF(0.0f, left);
         f32 mag = __fabs(left);
         if (mag <= FLT_EPSILON && AliveAI() > 0) {
-            SafeStrCopy(results.complete, GetLocalizedString("ResultsOverlay:TIMED_OUT"), 0x14);
+            SafeStrCopy(results.outOfTimeText, GetLocalizedString("ResultsOverlay:TIMED_OUT"), 0x14);
             SafeStrCopy(results.challenge_complete_1, "", 0x14);
             SafeStrCopy(results.challenge_complete_2, "", 0x14);
             Finish(now);

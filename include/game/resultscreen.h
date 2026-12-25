@@ -49,7 +49,7 @@ struct ChallengeResults : ResultsScreen {
     char timeLeft[0x14];    // offset 0x9E
     char challenge_complete_1[0x14];         // offset 0xB2
     char challenge_complete_2[0x14];         // offset 0xC6
-    char complete[0x14];    // offset 0xDA
+    char outOfTimeText[0x14];  // offset 0xDA
     u8 padEE[2];
     s32 difficulty_level;   // offset 0xF0
     s32 finish_animation;   // offset 0xF4
@@ -148,7 +148,7 @@ struct ChallengeResults : ResultsScreen {
         switch (state) {
         case 0:
             layout->Start(finish_animation);
-            if (strlen(complete)) {
+            if (strlen(outOfTimeText)) {
                 PlayIdle(timeout_sound);
             } else {
                 PlayIdle(levelup_sound);

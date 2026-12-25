@@ -368,17 +368,17 @@ struct ZoneHud : public ResultsScreen {
     void Open(void);
     ZoneHud(void) {
         layout = 0;
-        timeBonusAnim = 0;
-        noTimeBonusAnim = 0;
-        ringAnim = 0;
-        outro = 0;
-        complete1 = 0;
-        complete2 = 0;
+        timeBonusSound = 0;
+        noTimeBonusSound = 0;
+        resultSound = 0;
+        transitionSound = 0;
+        levelupSound = 0;
+        timeoutSound = 0;
         InitText(score);
         InitText(bonus);
         InitText(bonusTitle);
-        InitText(finalText);
-        InitText(totalText);
+        InitText(ringBonusText);
+        InitText(finalScoreText);
         InitText(grade);
         InitText(noBonusText);
         InitText(timeLeft);
@@ -392,29 +392,29 @@ struct ZoneHud : public ResultsScreen {
             delete layout;
             layout = 0;
         }
-        if (timeBonusAnim) {
-            delete timeBonusAnim;
-            timeBonusAnim = 0;
+        if (timeBonusSound) {
+            delete timeBonusSound;
+            timeBonusSound = 0;
         }
-        if (noTimeBonusAnim) {
-            delete noTimeBonusAnim;
-            noTimeBonusAnim = 0;
+        if (noTimeBonusSound) {
+            delete noTimeBonusSound;
+            noTimeBonusSound = 0;
         }
-        if (ringAnim) {
-            delete ringAnim;
-            ringAnim = 0;
+        if (resultSound) {
+            delete resultSound;
+            resultSound = 0;
         }
-        if (outro) {
-            delete outro;
-            outro = 0;
+        if (transitionSound) {
+            delete transitionSound;
+            transitionSound = 0;
         }
-        if (complete1) {
-            delete complete1;
-            complete1 = 0;
+        if (levelupSound) {
+            delete levelupSound;
+            levelupSound = 0;
         }
-        if (complete2) {
-            delete complete2;
-            complete2 = 0;
+        if (timeoutSound) {
+            delete timeoutSound;
+            timeoutSound = 0;
         }
     }
     static void Play(GameSound* it) {
@@ -455,13 +455,13 @@ struct ZoneHud : public ResultsScreen {
         if (layout) {
             layout->StopAll();
         }
-        StopSound(timeBonusAnim);
-        StopSound(noTimeBonusAnim);
-        StopSound(ringAnim);
-        ringShown = 0;
-        StopSound(outro);
-        StopSound(complete1);
-        StopSound(complete2);
+        StopSound(timeBonusSound);
+        StopSound(noTimeBonusSound);
+        StopSound(resultSound);
+        resultSoundPlayed = 0;
+        StopSound(transitionSound);
+        StopSound(levelupSound);
+        StopSound(timeoutSound);
     }
     void Reset(void);
     void Init(void);
@@ -469,19 +469,19 @@ struct ZoneHud : public ResultsScreen {
     // A reader: HandleKey re-reads the state through it after testing it directly.
     int State(void) const { return state; }
 
-    GameSound* timeBonusAnim;    // offset 0x14
-    GameSound* noTimeBonusAnim;  // offset 0x18
-    GameSound* ringAnim;         // offset 0x1C
-    u8 ringShown;               // offset 0x20
+    GameSound* timeBonusSound;    // offset 0x14
+    GameSound* noTimeBonusSound;  // offset 0x18
+    GameSound* resultSound;       // offset 0x1C
+    u8 resultSoundPlayed;         // offset 0x20
     u8 pad21[0x3];
-    GameSound* outro;      // offset 0x24
-    GameSound* complete1;  // offset 0x28
-    GameSound* complete2;  // offset 0x2C
+    GameSound* transitionSound;  // offset 0x24
+    GameSound* levelupSound;     // offset 0x28
+    GameSound* timeoutSound;     // offset 0x2C
     char score[0x14];        // offset 0x30
     char bonus[0x14];        // offset 0x44
     char bonusTitle[0x14];   // offset 0x58
-    char finalText[0x14];    // offset 0x6C
-    char totalText[0x14];    // offset 0x80
+    char ringBonusText[0x14];   // offset 0x6C
+    char finalScoreText[0x14];  // offset 0x80
     char grade[0xA];         // offset 0x94
     char noBonusText[0x14];  // offset 0x9E
     char timeLeft[0x14];     // offset 0xB2
@@ -1867,7 +1867,7 @@ class LocString;
 int ZoneHud::Update(ZoneCar* zone_car) {
     int shown;
     int left;
-    int final;
+    int ring_bonus;
     int total;
     int time_bonus;
     if (!layout) {
@@ -1875,7 +1875,7 @@ int ZoneHud::Update(ZoneCar* zone_car) {
     }
     time_bonus = zone_car->timeBonus;
     shown = 0;
-    final = zone_car->ringBonus;
+    ring_bonus = zone_car->ringBonus;
     left = time_bonus;
     total = zone_car->total;
     // Sum gate hits, animate the time-bonus countdown, and format total score and grade strings.
@@ -1898,8 +1898,8 @@ int ZoneHud::Update(ZoneCar* zone_car) {
         FormatTime(timeLeft, 0x14, 2, left);
         SafeStrCopy(bonusTitle, caps.Get(), 0x14);
     }
-    SafeSprintf(finalText, 0x14, "%d", final);
-    FormatIntegerBuffer(totalText, 0x14, total);
+    SafeSprintf(ringBonusText, 0x14, "%d", ring_bonus);
+    FormatIntegerBuffer(finalScoreText, 0x14, total);
     FormatIntegerBuffer(noBonusText, 0x14, total - time_bonus);
     int grade_index = FindGradeForScore(total);
     if (grade_index != -1) {
@@ -1915,14 +1915,14 @@ int ZoneHud::Update(ZoneCar* zone_car) {
     case 0:
         layout->Start(animId);
         if (strlen(failText)) {
-            Show(complete2);
+            Show(timeoutSound);
         } else {
-            Show(complete1);
+            Show(levelupSound);
         }
         if (time_bonus > 0) {
-            Play(timeBonusAnim);
+            Play(timeBonusSound);
         } else {
-            Play(noTimeBonusAnim);
+            Play(noTimeBonusSound);
         }
         state = 1;
         break;
@@ -1930,9 +1930,9 @@ int ZoneHud::Update(ZoneCar* zone_car) {
         if (show_time_bonus && start < 0.0f) {
             start = gPhysicsTime;
         }
-        if (show_time_bonus == 2 && !ringShown) {
-            ringShown = 1;
-            Play(ringAnim);
+        if (show_time_bonus == 2 && !resultSoundPlayed) {
+            resultSoundPlayed = 1;
+            Play(resultSound);
         }
         if (show_grade) {
             layout->PauseAnim(animId);
@@ -1942,7 +1942,7 @@ int ZoneHud::Update(ZoneCar* zone_car) {
     case 2:
         if (continue_pressed) {
             layout->Resume(animId);
-            Play(outro);
+            Play(transitionSound);
             state = 3;
         }
         break;
@@ -2074,8 +2074,9 @@ inline void ZoneMaster::UpdateCars(void) {
                     }
                     }
                 }
-                // Tick down the clock and drain the time bar if sudden death is on; outside sudden death, empty the
-                // time bar when the clock reaches 0. Then pop expired ring bonuses.
+                // Tick down the clock, never below 0.5 s while the truck is crashing (IsCrashing), so the time can't
+                // run out in a crash; drain the time bar if sudden death is on; outside sudden death, empty the time
+                // bar when the clock reaches 0. Then pop expired ring bonuses.
                 zone_car->clock = MaxF(IsCrashing(GetRaceCarRec(i)) ? 0.5f : 0.0f, zone_car->clock - kFrameTime);
                 if (!zone_car->AddTime(-kFrameTime) && !missflag->Playing()) {
                     missflag->Play();
@@ -2293,10 +2294,10 @@ inline int ZoneMaster::HandleKey(int p, int key) {
                 if (hud.layout) {
                     hud.layout->SkipToEnd();
                 }
-                StopSound(hud.timeBonusAnim);
-                StopSound(hud.noTimeBonusAnim);
-                StopSound(hud.complete1);
-                StopSound(hud.complete2);
+                StopSound(hud.timeBonusSound);
+                StopSound(hud.noTimeBonusSound);
+                StopSound(hud.levelupSound);
+                StopSound(hud.timeoutSound);
                 hud.start = gPhysicsTime - 1.0f;
                 hud.accept_skip = 0;
             }
@@ -2385,8 +2386,8 @@ inline void ZoneHud::Init(void) {
         CreateCommandWithText("gate_count", score),
         CreateCommandWithText("time_bonus", bonus),
         CreateCommandWithText("time_bonus_title_caps", bonusTitle),
-        CreateCommandWithText("ring_bonus", finalText),
-        CreateCommandWithText("final_score", totalText),
+        CreateCommandWithText("ring_bonus", ringBonusText),
+        CreateCommandWithText("final_score", finalScoreText),
         CreateCommandWithText("grade", grade),
         CreateCommandWithText("final_score_no_time_bonus", noBonusText),
         CreateCommandWithText("time_left", timeLeft),
@@ -2398,16 +2399,16 @@ inline void ZoneHud::Init(void) {
     };
     SafeStrCopy(noBonusText, "100", 0x14);
     SafeStrCopy(bonus, "50", 0x14);
-    SafeStrCopy(totalText, "150", 0x14);
+    SafeStrCopy(finalScoreText, "150", 0x14);
     FormatTime(timeLeft, 0x14, 2, 15.0f);
     level = GetDifficultyLevel() + 1;
     animId = layout->Add("a_zone_finish.val", b);
-    timeBonusAnim = CreateSound2D("pr_gatechal1.sfx", kSndClassCountdown);
-    noTimeBonusAnim = CreateSound2D("pr_gatechal1_nobonus.sfx", kSndClassCountdown);
-    ringAnim = CreateSound2D("pr_gatechal2.sfx", kSndClassCountdown);
-    outro = CreateSound2D("pr_transition.sfx", kSndClassCountdown);
-    complete1 = CreateSound2D("levelup.sfx", kSndClassCountdown);
-    complete2 = CreateSound2D("timeout.sfx", kSndClassCountdown);
+    timeBonusSound = CreateSound2D("pr_gatechal1.sfx", kSndClassCountdown);
+    noTimeBonusSound = CreateSound2D("pr_gatechal1_nobonus.sfx", kSndClassCountdown);
+    resultSound = CreateSound2D("pr_gatechal2.sfx", kSndClassCountdown);
+    transitionSound = CreateSound2D("pr_transition.sfx", kSndClassCountdown);
+    levelupSound = CreateSound2D("levelup.sfx", kSndClassCountdown);
+    timeoutSound = CreateSound2D("timeout.sfx", kSndClassCountdown);
 }
 
 inline void ZoneMaster::UnloadOverlays(void) { hud.Clear(); }
