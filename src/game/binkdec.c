@@ -1019,8 +1019,10 @@ void ExpandBundleSizes(void* sizes, u32 width) {
 
 extern const u8 gBinkRunPatterns[16][64];
 // Huffman lookup table 0: bytes (a u32 initialiser would byte-reverse on a little-endian host).
+// ALIGN(32) makes this unit's read-only data start on a 32-byte boundary, as it does in the game. Which of the
+// unit's tables carried the mark in the original source is not known.
 // DUMP_DATA gBinkHuffLookup0 u8
-const u8 gBinkHuffLookup0[16] = {
+ALIGN(32) const u8 gBinkHuffLookup0[16] = {
 #include "dumpdata/gBinkHuffLookup0.inc"
 };
 // DUMP_DATA gBinkHuffLookup1 u8

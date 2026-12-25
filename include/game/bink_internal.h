@@ -483,7 +483,6 @@ typedef struct BinkHeader8011 {
     u32 numAudio;      // 0x28
 } BinkHeader8011;
 
-extern const char gBinkErrorStrings[];
 extern s32 gBinkFrameRateNum;     // frame rate override (-1 = none)
 extern s32 gBinkFrameRateDen;
 extern s32 gBinkReadBufferSize;     // read buffer size override (-1 = none)

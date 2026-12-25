@@ -410,7 +410,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
         gBinkOpenReader = 0;
         if (!open(&local.reader, name, flags)) {
             if ((s8)gBinkError[0] == 0) {
-                BinkSetError((u8 *)gBinkErrorStrings);
+                BinkSetError((u8 *)"Error opening file.");
             }
             return 0;
         }
@@ -418,7 +418,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     }
     if ((hdr.magic != 'fKIB' && hdr.magic != 'gKIB' && hdr.magic != 'hKIB' && hdr.magic != 'iKIB') ||
         local.reader.readError != 0) {
-        BinkSetError((u8 *)gBinkErrorStrings + 0x14);
+        BinkSetError((u8 *)"Not a Bink file.");
     close:  // the shared failure exit
         if (!(flags & 0x04000000)) {
             local.reader.close(&local.reader);
@@ -426,7 +426,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
         return 0;
     }
     if (hdr.frames == 0) {
-        BinkSetError((u8 *)gBinkErrorStrings + 0x25);
+        BinkSetError((u8 *)"The file doesn't contain any compressed frames yet.");
         goto close;
     }
     // Configure video dimensions, scaling/version flags, frame rate, and history size.
@@ -517,7 +517,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     p = bpopmalloc(&local, sizeof(StreamPlayer));
     if (p == 0) {
     nomem:  // also reached from freeplayer below
-        BinkSetError((u8 *)gBinkErrorStrings + 0x59);
+        BinkSetError((u8 *)"Out of memory.");
         goto close;
     }
     memcpy(p, &local, sizeof(StreamPlayer));
@@ -539,7 +539,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
         p->reader.readHeader(&p->reader, -1, p->audioIds, p->numAudio * 4);
         p->reader.readHeader(&p->reader, -1, p->setIndex, (p->numIndex + 1) * 4);
         if (p->reader.readError) {
-            BinkSetError((u8 *)gBinkErrorStrings + 0x68);
+            BinkSetError((u8 *)"Error reading Bink header.");
             goto close;
         }
     }
@@ -1090,12 +1090,6 @@ s32 gBinkFrameRateNum = -1;
 s32 gBinkReadBufferSize = -1;
 s32 gBinkReaderStartArgOverride = -1;
 s32 gBinkSoundTrackCount = 1;
-
-/* .rodata owned by this unit (0x802F6528-0x802F65C0): BinkOpen's error strings. */
-// DUMP_DATA gBinkErrorStrings char
-const char gBinkErrorStrings[152] = {
-#include "dumpdata/gBinkErrorStrings.inc"
-};
 
 /* .bss owned by this unit (0x8041D508-0x8041D628), in REVERSE address order: this C unit emits globals last-defined first. */
 s32 gBinkSoundTrackIds[8];
