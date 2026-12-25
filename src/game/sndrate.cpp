@@ -1,4 +1,5 @@
-// Sound sample rate accessor (returns 12000). Called by: playcar.
+// One function that returns 12000. Its only caller scales it by 0.001 and stores the result where nothing reads it, so
+// what the number measures is not shown; the file's name is a guess. Called by: playcar.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/sndrate.h"
