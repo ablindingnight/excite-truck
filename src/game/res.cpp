@@ -57,7 +57,6 @@ void CheckResourceData(void* p, const char* what);
 void NoteResourceReadError(void);
 void FixResourceEntryHeader(ResEntry* entry);
 void SwapResSetHeader(ResSetHeader* h);
-int ValidateResourceChecksum(ResourceSet* set, int idx, ResEntry* entry, u8* base);
 int ValidateResourceToc(ResourceSet* set, u8* base, s32 size);
 int FindResSector(const char* name);
 void RemoveResourceSetFromList(ResourceSet** list, ResourceSet* set);
@@ -239,7 +238,7 @@ void FixResourceEntryHeader(ResEntry* entry) {
 void CheckResourceData(void* p, const char* what) {}
 
 // Points the entry at its data inside the loaded set and checks its CRC. On success it is marked resident (flag 8).
-int ValidateResourceChecksum(ResourceSet* set, int idx, ResEntry* entry, u8* base) {
+int ResourceSet::ValidateChecksum(int idx, ResEntry* entry, u8* base) {
     int ok;
     entry->data = (ResData*)(base + entry->offset - offsetof(ResData, body));
     CheckResourceData(entry->data->body, "toc fixup");
@@ -250,11 +249,11 @@ int ValidateResourceChecksum(ResourceSet* set, int idx, ResEntry* entry, u8* bas
             DebugPrint("** DID YOU KNOW? Only non-resident **");
             DebugPrint("**   resources may be extracted!   **");
             DebugPrint("*************************************");
-            GamePanic("%s[%d]/%s was already resident!", set, idx, entry);
+            GamePanic("%s[%d]/%s was already resident!", this, idx, entry);
         }
         entry->flags |= 8;
     } else {
-        DebugPrint("res: crc failure on %s[%d]/%s", set, idx, entry);
+        DebugPrint("res: crc failure on %s[%d]/%s", this, idx, entry);
     }
     return ok;
 }
@@ -349,7 +348,7 @@ int ResourceSet::Validate(s32 size) {
         int i;
         for (i = 0; i < count; e++, i++) {
             FixResourceEntryHeader(e);
-            if (e->offset + e->size <= size && !ValidateResourceChecksum(this, i, e, base)) {
+            if (e->offset + e->size <= size && !ValidateChecksum(i, e, base)) {
                 ok = 0;
                 break;
             }
@@ -426,7 +425,7 @@ int ValidateResourceToc(ResourceSet* set, u8* base, s32 size) {
     e = entries;
     ok = 1;
     for (i = 0; i < toc->count; e++, i++) {
-        if (e->offset + e->size <= size && !ValidateResourceChecksum(set, i, e, base)) {
+        if (e->offset + e->size <= size && !set->ValidateChecksum(i, e, base)) {
             ok = 0;
             break;
         }

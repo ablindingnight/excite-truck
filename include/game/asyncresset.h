@@ -73,6 +73,7 @@ public:
 
     inline void Unload(void);
     int Validate(s32 size);
+    int ValidateChecksum(int idx, ResEntry* entry, u8* base);
     void ValidateReferences(void);
     int CanUnload(void);
 

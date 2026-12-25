@@ -74,6 +74,9 @@ public:
     void Draw(void);
     void AddHeight(int x, int y, f32 amount);
     int ContainsPoint(const ValVec3* position);
+    void CalculateNormal(ValVec3* normal, int x, int y);
+    void SetVertex(PoolVtx* vertex, int x, int y);
+    void UpdateSimulation(void);
 
     s16* buf;          // offset 0x0
     s16* cur;          // offset 0x4
@@ -559,9 +562,6 @@ void WaterPool::GetSphere(ValVec3* out_center, f32* out_radius) {
     *out_radius = radius;
 }
 
-void UpdateWaterSimulation(WaterPool* pool);
-void SetPoolVertex(WaterPool* pool, PoolVtx* vertex, int x, int y);
-
 // Each time the timer reaches 1, adds a random ripple (up to ripple_amplitude) at a random inner point and takes 1
 // off the timer; the timer grows by the pool's amount each call. Then runs the water simulation.
 void WaterPool::Update(void) {
@@ -574,13 +574,13 @@ void WaterPool::Update(void) {
     } else {
         timer = timer + desc.amount;
     }
-    UpdateWaterSimulation(this);
+    UpdateSimulation();
 }
 
 static inline void DrawVertex(const PoolVtx& v, int idx) { AddStripDrawVertex(v.pos, v.s, v.t, v.color, idx); }
 
 // Saves the camera position in eye, then draws the height grid with the pool's texture as strips between each pair
-// of rows, filling the two-row vertex cache row by row with SetPoolVertex (position, reflection mapping and alpha).
+// of rows, filling the two-row vertex cache row by row with SetVertex (position, reflection mapping and alpha).
 void WaterPool::Draw(void) {
     int n = (ny - 1) * (nx * 2);
     int i;
@@ -594,11 +594,11 @@ void WaterPool::Draw(void) {
         rows[0] = verts;
         rows[1] = verts + nx;
         for (i = 0; i < nx; i++) {
-            SetPoolVertex(this, &rows[0][i], i, 0);
+            SetVertex(&rows[0][i], i, 0);
         }
         for (int j = 1; j < ny; j++) {
             for (i = 0; i < nx; i++) {
-                SetPoolVertex(this, &rows[j & 1][i], i, j);
+                SetVertex(&rows[j & 1][i], i, j);
                 DrawVertex(rows[1 - (j & 1)][i], i > 0);
                 DrawVertex(rows[j & 1][i], i > 0);
             }
@@ -629,31 +629,31 @@ void SplashCarInPool(WaterPool* pool, const EfxEntry* car_entry) {
     SplashBodyInPool(pool, &c, &car_entry->car->vel, 0.8f * info->radius);
 }
 
-void CalculateWaterNormal(WaterPool* pool, ValVec3* normal, int x, int y) {
-    if (x == 0 || x == pool->nx - 1 || y == 0 || y == pool->ny - 1) {
+void WaterPool::CalculateNormal(ValVec3* normal, int x, int y) {
+    if (x == 0 || x == nx - 1 || y == 0 || y == ny - 1) {
         normal->x = 0.0f;
         normal->y = 1.0f;
         normal->z = 0.0f;
         return;
     }
-    int i = x + y * pool->nx;
-    s16* h = pool->cur;
+    int i = x + y * nx;
+    s16* h = cur;
     f32 gx = (1.0f / 65535.0f) * (0.5f * (h[i - 1] - h[i + 1]));
-    f32 gy = (1.0f / 65535.0f) * (0.5f * (h[x + (y - 1) * pool->nx] - h[x + (y + 1) * pool->nx]));
-    normal->x = gx * pool->dxx + gy * pool->dyx;
+    f32 gy = (1.0f / 65535.0f) * (0.5f * (h[x + (y - 1) * nx] - h[x + (y + 1) * nx]));
+    normal->x = gx * dxx + gy * dyx;
     normal->y = (1.0f - Sq(gx)) + (1.0f - Sq(gy));
-    normal->z = gx * pool->dxz + gy * pool->dyz;
+    normal->z = gx * dxz + gy * dyz;
     PSVECNormalize(normal, normal);
 }
 
-void SetPoolVertex(WaterPool* pool, PoolVtx* vertex, int x, int y) {
-    s16 h = pool->cur[x + y * pool->nx];
-    SetVec(&vertex->pos, pool->origin.x + x * pool->dxx + y * pool->dyx,
-           pool->origin.y + (1.0f / 65535.0f) * (pool->desc.scale * h), pool->origin.z + x * pool->dxz + y * pool->dyz);
+void WaterPool::SetVertex(PoolVtx* vertex, int x, int y) {
+    s16 h = cur[x + y * nx];
+    SetVec(&vertex->pos, origin.x + x * dxx + y * dyx,
+           origin.y + (1.0f / 65535.0f) * (desc.scale * h), origin.z + x * dxz + y * dyz);
     ValVec3 n ;
-    CalculateWaterNormal(pool, &n, x, y);
+    CalculateNormal(&n, x, y);
     ValVec3 d ;
-    SubVec(&d, &vertex->pos, &pool->eye);
+    SubVec(&d, &vertex->pos, &eye);
     f32 k = -2.0f * PSVECDotProduct(&n, &d);
     ValVec3 r ;
     AddScaledVec3(&r, d, n, k);
@@ -661,39 +661,39 @@ void SetPoolVertex(WaterPool* pool, PoolVtx* vertex, int x, int y) {
     f32 m = 0.5f / (f32)sqrt(Sq(1.0f + r.y) + (Sq(r.x) + Sq(r.z)));
     vertex->s = 0.5f + r.x * m;
     vertex->t = 0.5f + r.z * m;
-    vertex->color = pool->desc.color |
-                    (pool->desc.minAlpha + (int)((pool->desc.maxAlpha - pool->desc.minAlpha) * (1.0f - Sq(r.y)))) << 24;
+    vertex->color = desc.color |
+                    (desc.minAlpha + (int)((desc.maxAlpha - desc.minAlpha) * (1.0f - Sq(r.y)))) << 24;
 }
 
 // Steps the wave heights once: for each inner cell, writes damp * (a * h + c * (sum of its 4 neighbours) - prev) into
 // prev, clamped to s16, with c = (4.5 * (1 - rate) * GetWorldFrameTime())^2, a = 2 - 4c and damp = 0.9 + 0.1 *
 // damping; then swaps cur and prev.
-void UpdateWaterSimulation(WaterPool* pool) {
-    f32 damp = 0.9f + 0.1f * pool->desc.damping;
-    f32 c = 4.5f * (1.0f - pool->desc.rate) * GetWorldFrameTime();
+void WaterPool::UpdateSimulation(void) {
+    f32 damp = 0.9f + 0.1f * desc.damping;
+    f32 c = 4.5f * (1.0f - desc.rate) * GetWorldFrameTime();
     c = Sq(c);
     f32 a = 2.0f - 4.0f * c;
-    for (int y = 1; y < pool->ny - 1; y++) {
-        for (int x = 1; x < pool->nx - 1; x++) {
-            int i = x + y * pool->nx;
-            s16* h = pool->cur;
-            s16* previous_heights = pool->prev;
-            const s16* center = &h[i];
+    for (int y = 1; y < ny - 1; y++) {
+        for (int x = 1; x < nx - 1; x++) {
+            int i = x + y * nx;
+            s16* h = cur;
+            s16* previous_heights = prev;
+            const s16* cell = &h[i];
             const s16 previous = previous_heights[i];
-            const s16 height = *center;
-            const s16 left = center[-1];
-            const s16 right = center[1];
-            const s16 aboveHeight = h[x + (y - 1) * pool->nx];
-            const s16 belowHeight = h[x + (y + 1) * pool->nx];
+            const s16 height = *cell;
+            const s16 left = cell[-1];
+            const s16 right = cell[1];
+            const s16 aboveHeight = h[x + (y - 1) * nx];
+            const s16 belowHeight = h[x + (y + 1) * nx];
             int sum = aboveHeight + left + right + belowHeight;
             f32 f = damp * (a * height + c * sum - previous);
             int v = MAX((int)f, -32768);
             previous_heights[i] = MIN(v, 32767);
         }
     }
-    s16* t = pool->prev;
-    pool->prev = pool->cur;
-    pool->cur = t;
+    s16* t = prev;
+    prev = cur;
+    cur = t;
 }
 
 void WaterPool::AddHeight(int x, int y, f32 amount) {

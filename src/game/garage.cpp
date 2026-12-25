@@ -219,6 +219,7 @@ public:
     }
     virtual void Update(void);
     virtual void DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha);
+    void SetSelection(s32 selection, int set);
     char* Chassis(void) { return chassis; }
     char* Name(void) { return name; }
     // Selected paint index of the current vehicle.
@@ -306,6 +307,7 @@ public:
     virtual ~ColorPick(void) { delete colors; }
     virtual int Key(int key);
     virtual void DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha);
+    void ShowSelectionColor(void);
 
     SessionScreen* colors;  // offset 0xD4
     CarUIScreen* ui2;   // offset 0xD8
@@ -315,10 +317,8 @@ public:
 
 }  // namespace
 
-void ShowSelectionColor(ColorPick* picker);
 s32 GetCarSlotCount(CarSlotList* slots);
 CarEntry* GetCarSlotEntry(CarSlotList* slots, int entry_index);
-void SetCarSlotSelection(CarSlotList* slots, s32 selection, int set);
 u32 GetGarageSelectedColor(CarSlotList* slots);
 
 
@@ -358,13 +358,13 @@ inline ColorPick::ColorPick(SessionScreen* list, s32* color, s32* car, StatPanel
     ui2 = ui;
     colors = list;
     this->out = out;
-    SetCarSlotSelection(this, GetGarageSelectedColor(this), 1);
+    SetSelection(GetGarageSelectedColor(this), 1);
     SlotIter it(this);
     for (int i = 0; i < it.Count(); i++) {
         it.Set(i);
         it->value = it->vehicle->colors[i];
     }
-    ShowSelectionColor(this);
+    ShowSelectionColor();
 }
 
 // Runs the garage: the car dialog (carchoose2a.lyt) when there is more than one car, then the paint dialog
@@ -478,24 +478,24 @@ static inline void DisplaySelectedColor(ColorPick* cp, VehicleInfo* vehicle) {
     GetColorName(cp->colorText, sizeof(cp->colorText), cp->sel);
 }
 
-void ShowSelectionColor(ColorPick* picker) {
-    VehicleInfo* vehicle = FindVehicleNamed(picker->chassis, 0);
+void ColorPick::ShowSelectionColor(void) {
+    VehicleInfo* vehicle = FindVehicleNamed(chassis, 0);
     if (gGarageSelections.alt) {
-        GetVehicleColor(vehicle, 0)->body = picker->sel;
+        GetVehicleColor(vehicle, 0)->body = sel;
     } else {
-        GetVehicleColor(vehicle, 0)->trim = picker->sel;
+        GetVehicleColor(vehicle, 0)->trim = sel;
     }
-    DisplaySelectedColor(picker, vehicle);
+    DisplaySelectedColor(this, vehicle);
 }
 
 s32 GetCarSlotCount(CarSlotList* slots) { return slots->count; }
 
 CarEntry* GetCarSlotEntry(CarSlotList* slots, int entry_index) { return &slots->entries[entry_index]; }
 
-void SetCarSlotSelection(CarSlotList* slots, s32 selection, int set) {
-    slots->sel = selection;
+void CarSlotList::SetSelection(s32 selection, int set) {
+    sel = selection;
     if (set) {
-        slots->pos = (f32)selection;
+        pos = (f32)selection;
     }
 }
 
