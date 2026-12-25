@@ -55,8 +55,7 @@ struct ModelPool {
     ModelPool(s32 n, s32 max_loads, s32 slotSize) {
         count = n;
         max = max_loads;
-        LoadPool* lp = (LoadPool*)operator new(sizeof(LoadPool), kLoadPoolTag);
-        loads = lp ? InitializeLoadPool(lp, max, slotSize) : lp;
+        loads = new (kLoadPoolTag) LoadPool(max, slotSize);
         slots = new (kModelPoolTag) ModelSlot[count];
         time = 0;
     }
@@ -101,7 +100,7 @@ inline void ModelPool::Update(void) {
     oldestAge = -1;
     for (i = 0; i < count; i++) {
         ModelSlot* s = &slots[i];
-        if (s->state == 3 && FreeLoadPoolSlot(loads, s->handle)) {
+        if (s->state == 3 && loads->FreeSlot(s->handle)) {
             s->state = 0;
             s->handle = -1;
         }
@@ -123,7 +122,7 @@ inline void ModelPool::Update(void) {
             DebugPrint("modpool: oldest_model is NULL (%d)", time);
         }
     }
-    PollLoadPool(loads);
+    loads->Poll();
 }
 
 void UpdateModelPool(ModelPool* pool) { pool->Update(); }
@@ -165,7 +164,7 @@ void RequestModelSlot(ModelSlot* slot, int) {
     slot->stamp = pool->time++;
     if (slot->state == 0) {
         u32 info = 0;
-        int h = StartPoolLoad(pool->loads, slot->name, 'MODL', &info, OnModelSlotLoaded, slot, 0, -1);
+        int h = pool->loads->StartLoad(slot->name, 'MODL', &info, OnModelSlotLoaded, slot, 0, -1);
         if (h >= 0) {
             slot->handle = h;
             slot->state = 1;

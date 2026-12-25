@@ -22,20 +22,18 @@ struct LoadSlot {
 };
 
 
-// Allocates one buffer of count * slotSize bytes and count slots; every slot is free and owns its slotSize bytes of
-// the buffer.
-LoadPool* InitializeLoadPool(LoadPool* pool, s32 count, s32 slotSize) {
-    pool->count = count;
-    pool->slotSize = slotSize;
-    pool->buf = new ("loadbuf") u8[count * slotSize];
-    pool->slots = new ("loadlost") LoadSlot[pool->count];
-    for (int i = 0; i < pool->count; i++) {
-        LoadSlot* s = &pool->slots[i];
-        s->buf = pool->buf + i * pool->slotSize;
+// Allocates one buffer of n * size bytes and n slots; every slot is free and owns its size bytes of the buffer.
+LoadPool::LoadPool(s32 n, s32 size) {
+    count = n;
+    slotSize = size;
+    buf = new ("loadbuf") u8[n * size];
+    slots = new ("loadlost") LoadSlot[count];
+    for (int i = 0; i < count; i++) {
+        LoadSlot* s = &slots[i];
+        s->buf = buf + i * slotSize;
         s->state = 0;
         s->res = 0;
     }
-    return pool;
 }
 
 // Cancels every slot that is still loading, then frees the slots and the buffer.
@@ -57,10 +55,10 @@ LoadPool::~LoadPool(void) {
 
 // For each loading slot, checks its stream; once the data is in, the slot becomes done, the stream is deleted and the
 // callback (if any) is called with the data, its size and the slot's argument. A done slot stays taken until
-// FreeLoadPoolSlot.
-void PollLoadPool(LoadPool* pool) {
-    for (int i = 0; i < pool->count; i++) {
-        LoadSlot* s = &pool->slots[i];
+// FreeSlot.
+void LoadPool::Poll(void) {
+    for (int i = 0; i < count; i++) {
+        LoadSlot* s = &slots[i];
         if (s->state == 1) {
             s32 size = 0;
             u8* data = s->res->Poll(&size);
@@ -80,20 +78,19 @@ void PollLoadPool(LoadPool* pool) {
 // -1 when 3 slots are already loading or none is free. A size of 0 or less means the resource's full length, so it is
 // the whole resource only for offset 0 (with an offset above 0 that is a fatal error). A missing resource, a size
 // above the slot size, or a range past the end of the resource is a fatal error.
-int StartPoolLoad(LoadPool* pool, const char* name, u32 type, u32* info, LoadCallback cb, void* arg, s32 offset,
-                s32 size) {
+int LoadPool::StartLoad(const char* name, u32 type, u32* info, LoadCallback cb, void* arg, s32 offset, s32 size) {
     int i;
     int active = 0;
-    for (i = 0; i < pool->count; i++) {
-        if (pool->slots[i].state == 1) {
+    for (i = 0; i < count; i++) {
+        if (slots[i].state == 1) {
             active++;
         }
     }
     if (active >= 3) {
         return -1;
     }
-    for (i = 0; i < pool->count; i++) {
-        LoadSlot* s = &pool->slots[i];
+    for (i = 0; i < count; i++) {
+        LoadSlot* s = &slots[i];
         if (s->state == 0) {
             s32 total;
             s->state = 1;
@@ -107,8 +104,8 @@ int StartPoolLoad(LoadPool* pool, const char* name, u32 type, u32* info, LoadCal
             if (size <= 0) {
                 size = total;
             }
-            if (size > pool->slotSize) {
-                GamePanic("loadpool: resource %s too big (%d > %d)", name, size, pool->slotSize);
+            if (size > slotSize) {
+                GamePanic("loadpool: resource %s too big (%d > %d)", name, size, slotSize);
             }
             if (offset + size > total) {
                 GamePanic("loadpool: requesting more than %d bytes at %d+%d", total, offset, size);
@@ -122,10 +119,10 @@ int StartPoolLoad(LoadPool* pool, const char* name, u32 type, u32* info, LoadCal
 }
 
 // Frees slot i and returns 1; returns 0 and leaves it alone while it is still loading.
-int FreeLoadPoolSlot(LoadPool* pool, int i) {
-    if (pool->slots[i].state == 1) {
+int LoadPool::FreeSlot(int i) {
+    if (slots[i].state == 1) {
         return 0;
     }
-    pool->slots[i].state = 0;
+    slots[i].state = 0;
     return 1;
 }
