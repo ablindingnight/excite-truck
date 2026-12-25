@@ -70,9 +70,11 @@ struct UIDesc {
     int window;         // 0x88 the widget's group in its window: the number UIHideGroup and UIShowGroup take
     int group;          // 0x8C becomes the widget's style slot (UIWidget::style)
     int offColor, onColor, highlightColor;
-    u32 field9c;        // 0x9C
-    int fielda0;        // 0xA0
-    int fielda4, fielda8, fieldac, fieldb0;
+    // Six words whose meaning depends on the widget kind: a colour, a count, a mode, a speed... TextBox,
+    // ControlButton and CustomText read param2..param4 as a rotation (x, y, z, floats).
+    u32 param0;         // 0x9C
+    int param1;         // 0xA0
+    int param2, param3, param4, param5;
     u8 rest[0x80];      // 0xB4 (descriptor stride 0x134)
 };
 

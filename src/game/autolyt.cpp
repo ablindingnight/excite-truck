@@ -48,12 +48,12 @@ UILayout* LoadLayoutFile(const char* name) {
                 SwapWord(&elem->offColor);
                 SwapWord(&elem->onColor);
                 SwapWord(&elem->highlightColor);
-                SwapWord(&elem->field9c);
-                SwapWord(&elem->fielda0);
-                SwapWord(&elem->fielda4);
-                SwapWord(&elem->fielda8);
-                SwapWord(&elem->fieldac);
-                SwapWord(&elem->fieldb0);
+                SwapWord(&elem->param0);
+                SwapWord(&elem->param1);
+                SwapWord(&elem->param2);
+                SwapWord(&elem->param3);
+                SwapWord(&elem->param4);
+                SwapWord(&elem->param5);
                 if (elem->type == kWidgetEnd) {
                     break;
                 }
@@ -102,8 +102,8 @@ UILayout* BuildMenuLayout(const MenuDesc* desc) {
     elem->scale = 40.0f;
     strcpy(elem->style, "uifnt.gtx");
     elem->offColor = -1;
-    elem->field9c = 0xFF000000;
-    elem->fieldb0 = 26;
+    elem->param0 = 0xFF000000;
+    elem->param5 = 26;
     elem->field84 = 2;
     int y = 90;
     // Map each menu style entry to its matching widget descriptor (slider, choice, button, etc.).
@@ -134,8 +134,8 @@ UILayout* BuildMenuLayout(const MenuDesc* desc) {
             elem->scale = 20.0f;
             strcpy(elem->style, "uifnt.gtx");
             elem->offColor = -1;
-            elem->field9c = 0xFF000000;
-            elem->fieldb0 = 26;
+            elem->param0 = 0xFF000000;
+            elem->param5 = 26;
             elem->field84 = 2;
         } else if (t == 16 || t == UIMAP_CHOICES) {
             elem = &f->descs[n++];
@@ -212,8 +212,8 @@ UILayout* BuildMenuLayout(const MenuDesc* desc) {
             elem->scale = 20.0f;
             strcpy(elem->style, "uifnt.gtx");
             elem->offColor = -1;
-            elem->field9c = 0xFF000000;
-            elem->fieldb0 = 26;
+            elem->param0 = 0xFF000000;
+            elem->param5 = 26;
             elem->field84 = 2;
         }
         y += row_step;

@@ -279,7 +279,7 @@ public:
         angle = (0.0f);
         speed = (0.0f);
         if (ResourceExists(desc->name)) resource = mrModelLoad(desc->name, 0, 0);
-        if (desc->field9c) speed = (2.0f * M_PI) / (float)desc->field9c;
+        if (desc->param0) speed = (2.0f * M_PI) / (float)desc->param0;
         matrix.Identity();
     }
     virtual ~ModelView(void) {
@@ -607,7 +607,7 @@ gText::gText(int x, int y, int width, UIImage* value, void* watched) : UIImageBu
 }
 gText::~gText(void) {}
 ArtWidget::ArtWidget(UIDesc* desc, const char* text, void* value) : UIWidget(desc) {
-    Initialize(desc->flags, text, desc->field9c, value, desc->fielda0, desc->fielda4 != 0);
+    Initialize(desc->flags, text, desc->param0, value, desc->param1, desc->param2 != 0);
 }
 void ArtWidget::Initialize(int initMode, const char* initText, int initIndex, void* value, int initColor,
                            bool initNativeSize) {
@@ -1105,9 +1105,9 @@ CustomText::CustomText(UIDesc* desc, const char* label, int* value)
     Vec input = {(float)desc->x - (320.0f), (240.0f) - (float)desc->y, 0.0f};
     ChoiceApplyOffsetNew(&pose, &input);
     float x, y, z;
-    memcpy(&x, &desc->fielda4, 4);
-    memcpy(&y, &desc->fielda8, 4);
-    memcpy(&z, &desc->fieldac, 4);
+    memcpy(&x, &desc->param2, 4);
+    memcpy(&y, &desc->param3, 4);
+    memcpy(&z, &desc->param4, 4);
     if ((0.0f) == x && (0.0f) == y && (0.0f) == z)
         this->pose = 0;
     else {
@@ -1143,7 +1143,7 @@ void CustomText::Draw(void) {
 }
 // One column of a table widget: reads cells from the provider.
 Column::Column(UIDesc* desc, UITable* provider, int column) : UIWidget(desc) {
-    InitWidget(desc->dx, desc->dy, provider, column, desc->style, desc->flags, desc->offColor, desc->fielda4,
+    InitWidget(desc->dx, desc->dy, provider, column, desc->style, desc->flags, desc->offColor, desc->param2,
                desc->onColor, desc->highlightColor, (int)desc->scale, desc->field84);
 }
 
@@ -3018,8 +3018,8 @@ int ImgImage::Frames(void) {
 CircleList::CircleList(UIDesc* desc, void* list) : UIWidget(desc), list((StringList*)list) {
     font = gTextGetFont(desc->name);
     if (!font) GamePanic("Widget CircleList: Invalid font %s", desc->name);
-    color = desc->fielda0;
-    radius = (float)desc->field9c;
+    color = desc->param1;
+    radius = (float)desc->param0;
     rate = (0.2094f);
 }
 CircleList::~CircleList(void) {ReleaseGTextFont(font);}
@@ -3290,10 +3290,10 @@ void BarTab::Draw(void) {
 }
 int BarTab::CanFocus(void) {return 1;}
 // Loads the image named in the description (if any) and takes its screen position; width and height are both the
-// description's dx, and field9c is the index to match against the list (the context).
+// description's dx, and param0 is the index to match against the list (the context).
 MenuImage::MenuImage(UIDesc* desc, void* context) : UIWidget(desc) {
     CalculateScreenPosition(&x, &y, desc->x, desc->y);
-    selected = desc->field9c;
+    selected = desc->param0;
     const char* name = desc->name;
     if (name)
         image = gxGetImage(name);
@@ -3356,7 +3356,7 @@ MovieWidget::MovieWidget(UIDesc* desc, const char* name) : UIWidget(desc) {
         this->name = name;
     else
         this->name = desc->name;
-    bool flag = desc->fielda4 != 0;
+    bool flag = desc->param2 != 0;
     movie = 0;
     notify = flag;
 }
@@ -3410,14 +3410,14 @@ DynamicLoadBackground::~DynamicLoadBackground(void) {
 void DynamicLoadBackground::Draw(void) {
     if (image) DrawImageWithParams(image, 0, x, y, (0.0f), width, height);
 }
-// A button that fades; the top bit of the layout's field9c picks the mode. It takes a callback and a frame pointer.
+// A button that fades; the top bit of the layout's param0 picks the mode. It takes a callback and a frame pointer.
 FadeButton::FadeButton(void* context, UIDesc* desc, int (*callback)(void*), int* frame) : UIWidget(desc) {
     CalculateScreenPosition(&this->x, &this->y, desc->x, desc->y);
     this->width = (float)desc->dx;
     this->height = (float)desc->dy;
     this->active = 0;
     this->pressed = 0;
-    this->mode = desc->field9c >> 31;
+    this->mode = desc->param0 >> 31;
     float alpha;
     if (this->mode == 0)
         alpha = (0.0f);
@@ -3429,7 +3429,7 @@ FadeButton::FadeButton(void* context, UIDesc* desc, int (*callback)(void*), int*
     this->focus = 0;
     this->callback = callback;
     this->context = context;
-    this->speed = InlineWidgetAbsolute(desc->field9c);
+    this->speed = InlineWidgetAbsolute(desc->param0);
     this->asset = CreateIdentityUIContext();
     this->scope = CreateIdentityUIContext();
     this->elapsed = (0.0f);
@@ -3539,11 +3539,11 @@ int FadeButton::WantsKey(int key) {
     if (focus && token != *focus) return 0;
     return key == kKeyEnter || key == kKeyUp || key == kKeyDown;
 }
-// A block of text from the layout; fielda0 picks its source (0 a localized string, 1 a random "Continued on" code).
+// A block of text from the layout; param1 picks its source (0 a localized string, 1 a random "Continued on" code).
 TextBox::TextBox(const char* context, UIDesc* desc) : UIWidget(desc) {
     strcpy(text, "");
     localized = 0;
-    switch (desc->fielda0) {
+    switch (desc->param1) {
         case 0:
             localized = 1;
             strcpy(text, "");
@@ -3566,9 +3566,9 @@ TextBox::TextBox(const char* context, UIDesc* desc) : UIWidget(desc) {
     owned = 0;
     asset = 0;
     float x, y, z;
-    memcpy(&x, &desc->fielda4, 4);
-    memcpy(&y, &desc->fielda8, 4);
-    memcpy(&z, &desc->fieldac, 4);
+    memcpy(&x, &desc->param2, 4);
+    memcpy(&y, &desc->param3, 4);
+    memcpy(&z, &desc->param4, 4);
     if (!(FAbs(x) <= FLT_EPSILON && FAbs(y) <= FLT_EPSILON && FAbs(z) <= FLT_EPSILON))
         InitRotation(x, y, z);
 }
@@ -3703,7 +3703,7 @@ void TextBox::Draw(void) {
 // A rolling list of buttons: the count (1 to 3) comes from the layout, and lines are the font height plus 5 apart.
 ButtonList::ButtonList(CycleList* list, UIDesc* desc) : UIWidget(desc), list(list) {
     font = gTextGetFont("uifnt.gtx");
-    count = MinI(MaxI(desc->field9c, 1), 3);
+    count = MinI(MaxI(desc->param0, 1), 3);
     x = (float)gLayoutWidth / (-2.0f);
     x += (float)left;
     y = (float)gLayoutHeight / 2.0f - (float)top;
@@ -4074,7 +4074,7 @@ RotImage::RotImage(UIDesc* desc) : UIWidget(desc) {
     width = (float)Width();
     asset->xf.pos.x = x + width / 2.0f;
     asset->xf.pos.y = y - height / 2.0f;
-    value = desc->field9c;
+    value = desc->param0;
 }
 // Deletes the context and releases the image.
 RotImage::~RotImage(void) {
@@ -4105,7 +4105,7 @@ void RotImage::Draw(void) {
 ControlButton::ControlButton(UIDesc* desc) : UIWidget(desc) {
     height = (float)(bottom - top);
     width = (float)Width();
-    mode = desc->field9c;
+    mode = desc->param0;
     if (!(mode >= 0 && mode <= 15)) DebugPrint("Invalid type for ControlButtonImg! %d", mode);
     if (!mode || mode == 1) {
         if (!gControlButtonHackWarned) {
@@ -4128,9 +4128,9 @@ ControlButton::ControlButton(UIDesc* desc) : UIWidget(desc) {
     owned = 0;
     matrix = 0;
     float x, y, z;
-    memcpy(&x, &desc->fielda4, 4);
-    memcpy(&y, &desc->fielda8, 4);
-    memcpy(&z, &desc->fieldac, 4);
+    memcpy(&x, &desc->param2, 4);
+    memcpy(&y, &desc->param3, 4);
+    memcpy(&z, &desc->param4, 4);
     if (!(FAbs(x) <= FLT_EPSILON && FAbs(y) <= FLT_EPSILON && FAbs(z) <= FLT_EPSILON))
         SetAssetRotation(x, y, z);
  }
@@ -4161,7 +4161,7 @@ void ControlButton::SetAssetRotation(float xDeg, float yDeg, float zDeg) {
     rotation.z = DegToRad(zDeg);
     TurnEuler(&matrix->xf.rot, rotation);
 }
-// Loads the named texture (a missing one is reported); the layout's field9c / 10 is the seconds one fade between the
+// Loads the named texture (a missing one is reported); the layout's param0 / 10 is the seconds one fade between the
 // layers takes.
 ColorBackground::ColorBackground(UIDesc* desc) : UIWidget(desc) {
     CalculateScreenPosition(&x, &y, left, top);
@@ -4171,13 +4171,13 @@ ColorBackground::ColorBackground(UIDesc* desc) : UIWidget(desc) {
     texture = -1;
     if (name) texture = LoadTextureByName(name, 0);
     if (!(texture != -2 && texture != -1)) DebugPrint("Widget: ColorBackground can't find texture");
-    rate = (float)desc->field9c / (10.0f);
+    rate = (float)desc->param0 / (10.0f);
     stamp = GetElapsedSeconds();
     asset = CreateIdentityUIContext();
     increasing = 1;
     blend = (0.0f);
     angle = (0.0f);
-    if (desc->fieldb0)
+    if (desc->param5)
         reverse = 1;
     else
         reverse = 0;
@@ -4339,7 +4339,7 @@ void TabBox::Draw(void) {
 // Loads the font uifnt.gtx and the art top_tab.art and tab_box.art, with a message for each that is missing.
 TopTabDisplay::TopTabDisplay(void* list, UIDesc* desc, void* title) : UIWidget(desc), list((NameList*)list) {
     this->title = (const char*)title;
-    fixedOrigin = desc->fieldb0 == 1;
+    fixedOrigin = desc->param5 == 1;
     font = gTextGetFont("uifnt.gtx");
     if (!font) DebugPrint("TopTabDisplay: unable to load font");
     frame = gArtGet("top_tab.art");

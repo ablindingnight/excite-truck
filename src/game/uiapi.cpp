@@ -633,8 +633,8 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
             if (!text) {
                 text = FindStyle(styles, desc->name + 1, UIMAP_CHOICES);
                 if (text) {
-                    int first = UICopyArgumentWord(desc->field9c);
-                    int second = UICopyArgumentWord(desc->fielda0);
+                    int first = UICopyArgumentWord(desc->param0);
+                    int second = UICopyArgumentWord(desc->param1);
                     p = new ("CustomMulti") CustomMulti(desc->x, desc->y, (int*)text->data, (const char*)text->arg0,
                                                         desc->style, desc->flags, first, second);
                     widgets[count++] = p;
@@ -673,9 +673,9 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         const char* label = text ? (const char*)text->data : desc->name;
         void* handler = button ? button->data : (void*)default_button_action;
         UIImage* ref = new ("StyleImage") UIImageRef(label, desc->flags);
-        if (desc->field9c == 1 || !JoyUsesMenuFocus()) {
+        if (desc->param0 == 1 || !JoyUsesMenuFocus()) {
             p = new ("IButton") IButton(context, desc->x, desc->y, desc->dx, desc->dy, ref, (int (*)(void*))handler, 0,
-                                        desc->field9c != 0);
+                                        desc->param0 != 0);
             widgets[count++] = p;
             break;
         }
@@ -729,7 +729,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
     }
     case kWidgetRadioButton: {
         MenuItem* style = FindStyle(styles, desc->style, UIMAP_INT);
-        p = new ("RadioButton") RadioButton(desc->x, desc->y, desc->field9c, style ? style->data : &gUIDefaultIntValue,
+        p = new ("RadioButton") RadioButton(desc->x, desc->y, desc->param0, style ? style->data : &gUIDefaultIntValue,
                                             new ("rimg") UIImageRef(desc->name, desc->flags));
         widgets[count++] = p;
         break;
@@ -737,7 +737,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
     case kWidgetBRadioButton: {
         MenuItem* style = FindStyle(styles, desc->style, UIMAP_INT);
         p = new ("BRadioButton")
-            RadioButton(desc->x, desc->y, desc->field9c, style ? style->data : &gUIDefaultIntValue,
+            RadioButton(desc->x, desc->y, desc->param0, style ? style->data : &gUIDefaultIntValue,
                         make_image(desc->name, 2, -1, -1));
         widgets[count++] = p;
         break;
@@ -788,20 +788,20 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         if (FAbs(low - high) <= FLT_EPSILON) {
             break;
         }
-        if (!desc->field9c) {
+        if (!desc->param0) {
             break;
         }
         if (desc->dx - 37 > 10) {
             p = new ("Slider") Slider(desc->x + 21, desc->y, desc->dx - 37, desc->dy,
-                                   range ? range->FloatValue() : &gUIDefaultFloatValue, low, desc->field9c, high);
+                                   range ? range->FloatValue() : &gUIDefaultFloatValue, low, desc->param0, high);
             widgets[count++] = p;
         }
         p = new ("ArrowBtn") ArrowBtn(desc->x, desc->y + 1, range ? range->FloatValue() : &gUIDefaultFloatValue,
-                                                       abs((int)desc->field9c), -1, GetUIArrowImage(0, 1), low, high);
+                                                       abs((int)desc->param0), -1, GetUIArrowImage(0, 1), low, high);
         widgets[count++] = p;
         p = new ("ArrowBtn")
             ArrowBtn(desc->x + desc->dx - 14, desc->y + 1, range ? range->FloatValue() : &gUIDefaultFloatValue,
-                     abs((int)desc->field9c), 1, GetUIArrowImage(1, 1), low, high);
+                     abs((int)desc->param0), 1, GetUIArrowImage(1, 1), low, high);
         widgets[count++] = p;
         break;
     }
@@ -848,7 +848,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         case 5:
             GetSpinCtlLayout(&left, &x, &right, &line, desc->x, desc->y, desc->dx);
             p = new ("SpinText")
-                SpinText(x, desc->y, (OptionValue*)target, 15, left, right, line, desc->name, desc->field9c);
+                SpinText(x, desc->y, (OptionValue*)target, 15, left, right, line, desc->name, desc->param0);
             widgets[count++] = p;
             break;
         }
@@ -888,7 +888,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
     }
     case kWidgetTabButton: {
         MenuItem* style = FindStyle(styles, desc->style, UIMAP_INT);
-        p = new ("TabButton") TabButton(desc->x, desc->y, desc->field9c,
+        p = new ("TabButton") TabButton(desc->x, desc->y, desc->param0,
                                            style ? style->data : &gUIDefaultTabValue,
                                             new ("timg") UIImageRef(desc->name, desc->flags));
         widgets[count++] = p;
@@ -896,7 +896,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
     }
     case kWidgetBTabButton: {
         MenuItem* style = FindStyle(styles, desc->style, UIMAP_INT);
-        p = new ("BTabButton") TabButton(desc->x, desc->y, desc->field9c,
+        p = new ("BTabButton") TabButton(desc->x, desc->y, desc->param0,
                                            style ? style->data : &gUIDefaultTabValue,
                                                          make_image(desc->name, 1, -1, -1));
         widgets[count++] = p;
