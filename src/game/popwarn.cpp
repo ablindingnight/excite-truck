@@ -76,9 +76,6 @@ void DisplayThankYouScreen(void);
 
 extern const ModeEntry gMainMenuModes[5];  // defined below
 
-extern s32 gChallengeMenuMode;
-extern s32 gMainMenuLastSlot;
-
 s32 gKioskMenuStartTime;
 u8 gCareerModeActive;  // career mode active
 f32 gMenuMusicBaseVolume;

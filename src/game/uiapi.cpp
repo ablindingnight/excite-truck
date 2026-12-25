@@ -72,12 +72,9 @@ class Window;
 gArtSet* GetUIArrowImage(int dir, int set);
 s32 StartsWithDollar(u8* text);
 // Name of the last layout UIBegin saw (first .data object of the unit).
-extern char gLastLayoutName[100];
 char gLastLayoutName[100] = "__OOPS_NO_LAST_LAYOUT__";
 // Layout names that are copied and compared: the first layout and the "no layout" name.
-extern char* gFirstLayoutName;
 char* gFirstLayoutName = "__first";
-extern const char* gNullLayoutName;
 const char* gNullLayoutName = "__null";
 void ShowOkDialogWithPoll(const char* title, const char* message, int (*poll)(int*));
 int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), int defaultYes);
@@ -485,7 +482,6 @@ extern float gUIDefaultFloatValue;
 extern int gUIDefaultTabValue;
 extern int gUICustomHandlerIndex;
 // Default option list (NUL-separated) for Multi widgets without a style.
-extern const char* gUIDefaultChoices;
 const char* gUIDefaultChoices = "MIN\0LOW\0MEDIUM\0HIGH\0MAX\0";
 
 gArtSet* GetUIArrowImage(int dir, int set);

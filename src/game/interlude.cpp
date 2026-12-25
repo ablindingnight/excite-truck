@@ -314,7 +314,6 @@ struct CarHeadings {
     ValVec3 heading[4];
     CarHeadings(void) {}
 };
-extern u8 gInterludeEditorKeys[];
 
 static const char* const gInterludeEventTypeNames = "debug\0camera\0effect\0sound\0teleport\0think\0wait\0text\0\0\0\0";
 static const char* const gInterludeWhereNames = "world_pt\0entry\0start";
