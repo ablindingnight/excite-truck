@@ -106,7 +106,7 @@ void CalculateCarPositionAndDirection(CarPlace* placement, const ILPos* line_pos
 }
 
 // Places the car dist along the line (as an ilpos distance when byIlpos is set, otherwise in meters).
-void PlaceCarAlongLine(CarPlace* placement, LineFollower* follower, int byIlpos, f32 side, f32 dist, f32 angle) {
+void PlaceCarAlongLine(CarPlace* placement, CenterLine* follower, int byIlpos, f32 side, f32 dist, f32 angle) {
     ILPos p;
     if (byIlpos) {
         p = follower->GetILPosAtDistance(dist);
@@ -123,7 +123,7 @@ f32 GetLeagueCarLength(void) { return GetLeague(-1)->carLen; }
 // 100 units before the line's furthest ilpos point. When the respawn mode is 1 the car starts moving forward at the
 // pit speed. Race option flag 1 skips that base.
 void PlaceCarOnGrid(Respawn* respawn, int car, int mode) {
-    LineFollower* f = GetDeityCar(car)->Line();
+    CenterLine* f = GetDeityCar(car)->Line();
     f32 row = GetAiCarHalfLength();
     f32 len = GetLeagueCarLength();
     row = 0.61f + (len + row);
@@ -261,11 +261,11 @@ void PlaceCarAtLinePos(CarPlace* placement, const ILPos* line_pos, f32 side) {
     CalculateCarPositionAndDirection(placement, line_pos, side, 0.0f);
 }
 
-void PlaceCarAtLineOffset(CarPlace* placement, LineFollower* follower, f32 side, f32 dist) {
+void PlaceCarAtLineOffset(CarPlace* placement, CenterLine* follower, f32 side, f32 dist) {
     PlaceCarAlongLine(placement, follower, 0, side, dist, 0.0f);
 }
 
-void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 dist) {
+void PlaceCarOnLine(CarPlace* placement, CenterLine* follower, f32 side, f32 dist) {
     PlaceCarAlongLine(placement, follower, 1, side, dist, 0.0f);
 }
 

@@ -344,7 +344,7 @@ f32 GetOrbitDistanceToPlayer(DeityCar* car) {
 
 // The player's driven wheel speed over the top speed of its line segment (at least 1), but not below 0.7.
 f32 GetPlayerSpeedRatio(void) {
-    LineFollower* line = GetDeityCarByIndex(GetPlayerCarIndex(-1))->Line();
+    CenterLine* line = GetDeityCarByIndex(GetPlayerCarIndex(-1))->Line();
     CarBody* rec = GetRaceCarRec(GetPlayerCarIndex(-1));
     f32 top = line->il.seg->speed;
     f32 speed = rec->driven_wheel_speed;

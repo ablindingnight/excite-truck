@@ -653,10 +653,10 @@ void UpdateAiLostTime(AIDriver* driver) {
             f32 dt = driver->now.time - driver->lines.switchTime;
             f32 v;
             int blend = dt < 1.5f;
-            const LineFollower& cur = driver->lines.cur;
+            const CenterLine& cur = driver->lines.cur;
             if (blend) {
                 f32 fraction = dt / 1.5f;
-                const LineFollower& prev = driver->lines.prev;
+                const CenterLine& prev = driver->lines.prev;
                 f32 current = SumProd(cur.dir.y, cur.off.x, -cur.dir.x, cur.off.y);
                 f32 previous = SumProd(prev.dir.y, prev.off.x, -prev.dir.x, prev.off.y);
                 v = Lerp(previous, current, fraction);
@@ -837,7 +837,7 @@ f32 PingPongSmoothStep(f32 a, f32 b, f32 p, f32 x) {
 }
 
 
-class LineFollower;
+class CenterLine;
 
 void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t);
 
@@ -932,7 +932,7 @@ static inline f32 InitialTargetDistance(AIDriver* driver, AITarget* target) {
 }
 // Samples line position, speed and lateral offset without a transition blend; helper boundaries unproven.
 
-static inline void QueryLinePositionSpeedAndOffset(LineFollower* follower, f32 ahead, V2* pos, f32* speed,
+static inline void QueryLinePositionSpeedAndOffset(CenterLine* follower, f32 ahead, V2* pos, f32* speed,
                                                    f32* lateral_offset) {
     ILPos point;
     follower->SampleAhead(ahead, pos, 0, speed, &point);
@@ -1271,7 +1271,7 @@ static inline bool SegChanged(AIDriver* driver, IdealLineRes* seg) {
 // Copies deity->Line() into lines.cur (and line, line_length, turn); on a line change the old one goes to
 // lines.prev, which keeps following the car's front for 1.5 s.
 void UpdateAiLinePosition(AIDriver* driver, f32 at_time) {
-    LineFollower* pos = driver->deity->Line();
+    CenterLine* pos = driver->deity->Line();
     driver->line_length = pos->line->Length(3);
     driver->line = pos->line->blips;
     driver->turn = IdealPointTurnsCounterclockwise(pos->il.seg);

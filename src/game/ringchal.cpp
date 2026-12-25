@@ -1439,7 +1439,7 @@ inline int RingChalMaster::GetStartPosition(Respawn* out, int idx, int c) {
             Sub(dir, pts[(k + 2) % 3], mid);
             Normalize(dir);
             if (node->GetBool("on_racingline", 1)) {
-                LineFollower lf;
+                CenterLine lf;
                 lf.SetLine(GetRacingLines()->GetRacingLine(0));
                 ILPos pos;
                 pos.seg = 0;

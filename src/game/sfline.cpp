@@ -109,7 +109,7 @@ void GetStartLine(V2* pos, V2* dir) {
     IdealLineRes* path = GetRacingLines()->GetLine(0);
     IdealPoint* f = path->points;
     *dir = f->dir;
-    LineFollower it;
+    CenterLine it;
     IdealLineRes* line = GetRacingLines()->GetRacingLine(0);
     it.SetLine(line);
     ILPos h;

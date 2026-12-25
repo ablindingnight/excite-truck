@@ -1,7 +1,7 @@
 // Ideal-line followers: track a position along the track's center line ("ilpos"
 // = segment + fraction, or 16.16 fixed point), project world positions onto it, step forward/backward
 // across segments, look ahead, and keep per-segment pass times to compute gaps between cars.
-// Main types: IdealFollower, LineFollower.
+// Main types: IdealFollower, CenterLine.
 // Talks to: ilresmgr and idealres (line data); used by aicar, deity, aiobst.
 #include "game/mem.h"
 #include "game/common.h"
@@ -35,13 +35,13 @@ f32 DotFromOrigin2D(const V2* dir, const V2* p, const V2* origin) {
     return Dot2D(dir->x, dir->y, d.x, d.y);
 }
 
-LineFollower::LineFollower(void) { Init(); }
+CenterLine::CenterLine(void) { Init(); }
 
-LineFollower::~LineFollower(void) { line = 0; }
+CenterLine::~CenterLine(void) { line = 0; }
 
 // Forgets the line position: il.t, il.mode and the segment to 0, position and offset at 0, direction (1, 0), the wide
 // flag cleared and no line.
-void LineFollower::Clear(void) {
+void CenterLine::Clear(void) {
     il.t = 0.0f;
     il.seg = 0;
     il.mode = 0;
@@ -55,15 +55,15 @@ void LineFollower::Clear(void) {
     line = 0;
 }
 
-void LineFollower::Init(void) {
+void CenterLine::Init(void) {
     Clear();
     link = 0;
 }
 
-int LineFollower::Update(V2* position) { return Step(position); }
+int CenterLine::Update(V2* position) { return Step(position); }
 
 // Put the follower at a world position, starting the search from start when it is given, then take one step.
-void LineFollower::SetPosition(V2* position, V2* input_dir, IdealPoint* start) {
+void CenterLine::SetPosition(V2* position, V2* input_dir, IdealPoint* start) {
     il.seg = start;
     il.t = 0.0f;
     Locate(position, input_dir, &il, 0);
@@ -113,12 +113,12 @@ IdealPoint* FindClosestIdealPoint(V2* position, V2* d, IdealLineRes* line) {
     return found;
 }
 
-int LineFollower::TryLocate(const V2* position, IdealPoint** seg, f32* t) const { return 0; }
+int CenterLine::TryLocate(const V2* position, IdealPoint** seg, f32* t) const { return 0; }
 
 
 // Fill out with the position's place on the line: start from the nearest segment when out is not valid, then
 // refine up to 10 times by projecting onto the segment and moving along the ring.
-void LineFollower::Locate(V2* position, V2* input_dir, ILPos* out, int unused) const {
+void CenterLine::Locate(V2* position, V2* input_dir, ILPos* out, int unused) const {
     out->mode = il.mode;
     if (TryLocate(position, &out->seg, &out->t)) {
         return;
@@ -157,7 +157,7 @@ void LineFollower::Locate(V2* position, V2* input_dir, ILPos* out, int unused) c
 
 // Set pos, dir, off and wide for fraction t of a segment; returns how far ahead of it (in segment lengths) the
 // position is.
-inline f32 LineFollower::Project(IdealPoint* segment, f32 t, const V2* position) {
+inline f32 CenterLine::Project(IdealPoint* segment, f32 t, const V2* position) {
     segment->PosAt(t, &pos);
     segment->DirAt(t, &dir);
     f32 invLen = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
@@ -174,7 +174,7 @@ inline f32 LineFollower::Project(IdealPoint* segment, f32 t, const V2* position)
 
 // Move il to the position, searching forward up to 1000 segments or back up to 10. Returns 2 for an ordinary step,
 // 0 when it crossed the line's first point going forward, 3 when it moved back, 1 when it moved back across it.
-int LineFollower::Step(const V2* position) {
+int CenterLine::Step(const V2* position) {
 #ifndef __MWERKS__
     if (!il.seg) {  // PORT: no line near the car, nothing to step along (the Wii reads address 0 and survives)
         return 0;
@@ -246,7 +246,7 @@ int LineFollower::Step(const V2* position) {
 
 
 // The position at a distance from the start of the line, walking only through type 3 segments.
-ILPos LineFollower::GetILPosAtDistance(f32 distance) const {
+ILPos CenterLine::GetILPosAtDistance(f32 distance) const {
     ILPos r;
     r.seg = line->start;
     if (r.seg) {
@@ -264,7 +264,7 @@ ILPos LineFollower::GetILPosAtDistance(f32 distance) const {
 
 // Look ahead by distance along the line from the follower: position, unit direction, the line's speed value and place,
 // each optional. With no current segment it returns a default direction (0, 1) and position (0, 0).
-void LineFollower::SampleAhead(f32 distance, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl) {
+void CenterLine::SampleAhead(f32 distance, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl) {
     IdealPoint* segment = il.seg;
     if (!segment) {
         if (outDir) {
@@ -312,7 +312,7 @@ void LineFollower::SampleAhead(f32 distance, V2* outPos, V2* outDir, f32* outSpe
 }
 
 // Switch lines (clearing the follower). Returns 1 on a new line, 0 for none, 2 when it was already that line.
-int LineFollower::SetLine(IdealLineRes* centerline) {
+int CenterLine::SetLine(IdealLineRes* centerline) {
     int result;
     if (centerline != line) {
         Clear();
@@ -355,7 +355,7 @@ void TimeArray::Init(s32 count, s32 extra) {
 // Sets the line; when that works (1) the base and last are cleared and the times count is the line's total >> 16
 // (when there is a times array).
 int IdealFollower::SetLine(IdealLineRes* centerline) {
-    int r = LineFollower::SetLine(centerline);
+    int r = CenterLine::SetLine(centerline);
     if (r == 1) {
         base = 0;
         last = 0;
@@ -454,7 +454,7 @@ int IdealFollower::Track(V2* position, f32* progress) {
 }
 
 // The 16.16 ilpos of a position (the segment's own ilpos plus the fraction of the way to the next one).
-u32 LineFollower::GetAbsoluteIlpos(const ILPos* position) {
+u32 CenterLine::GetAbsoluteIlpos(const ILPos* position) {
     u32 a = position->seg->ilpos;
     u32 b = position->seg->next->ilpos;
     if (b == 0) {
@@ -464,14 +464,14 @@ u32 LineFollower::GetAbsoluteIlpos(const ILPos* position) {
 }
 
 // Unpack a position stored as segment index in the upper 16 bits and the fraction in the lower 16 (65535 = 1).
-ILPos LineFollower::DecodePackedPosition(u32 packed_position) const {
+ILPos CenterLine::DecodePackedPosition(u32 packed_position) const {
     IdealPoint* segment = &line->points[packed_position >> 16];
     f32 t = (packed_position & 0xFFFF) / 65535.0f;
     return ILPos(segment, t, 0);
 }
 
 // The developers' CenterLine::convert_meters_to_ilpos (its message, also in Excitebike).
-ILPos LineFollower::convert_meters_to_ilpos(f32 distance) {
+ILPos CenterLine::convert_meters_to_ilpos(f32 distance) {
     IdealLineRes* centerline = line;
     const f32* len;
     IdealPoint* n;
@@ -510,7 +510,7 @@ ILPos LineFollower::convert_meters_to_ilpos(f32 distance) {
 }
 
 // Finds the position's place on the follower's line.
-ILPos LocateOnRacingLine(LineFollower* follower, V2* position) {
+ILPos LocateOnRacingLine(CenterLine* follower, V2* position) {
     ILPos r;
     follower->Locate(position, 0, &r, 0);
     return r;
@@ -553,7 +553,7 @@ f32 CalculateTimeDifference(const IdealFollower* follower, const IdealFollower* 
 }
 
 // Whether the velocity (x, z) along the line direction is below -threshold; 0 when there is no segment or no points.
-int LineFollower::IsMovingBackward(ValVec3* velocity, f32 threshold) {
+int CenterLine::IsMovingBackward(ValVec3* velocity, f32 threshold) {
     if (!il.seg || !line->points) {
         return 0;
     }

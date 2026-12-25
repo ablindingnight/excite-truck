@@ -517,7 +517,7 @@ static inline void NodeAt(const IdealPoint* segment, f32 t, V2* position, V2* di
 // Draws line as a strip width wide through every 4th point of its loop, the texture repeating about once per width
 // along it. Returns at once if the line cannot be followed. DrawRacingLinesOnMap calls it for each racing line.
 void DrawIdealLineStrip(IdealLineRes* line, f32 width) {
-    LineFollower it;
+    CenterLine it;
     V2 p;
     V2 d;
     V2 v;

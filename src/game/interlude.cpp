@@ -13,7 +13,7 @@
 #include "game/v2ops.h"
 
 struct ILPos;
-class LineFollower;
+class CenterLine;
 #include "game/valmatrix_mul.h"
 #include "game/matrixutil.h"
 #include "game/mat3_inl.h"
@@ -1055,7 +1055,7 @@ void UpdateInterludeAiOrders(void) {
             car->SetClutchEngagement(1.0f);
             car->RequestAutoShift();
             car->SetSteerInput(0.0f);
-            LineFollower* line = GetDeityCar(i)->Ideal();
+            CenterLine* line = GetDeityCar(i)->Ideal();
             IV2 pos;
             pos.x = car->mtx.pos.x;
             pos.y = car->mtx.pos.z;

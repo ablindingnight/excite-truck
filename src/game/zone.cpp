@@ -2189,7 +2189,7 @@ inline int ZoneMaster::GetOverlayFlags(int p) { return 0x1008; }
 inline CSubTaskMgr* ZoneMaster::CreateDeityTaskMgr(void) { return CreateZoneSubTask(); }
 
 inline int ZoneMaster::GetStartPosition(Respawn* respawn, int idx, int c) {
-    LineFollower it;
+    CenterLine it;
     IdealLineRes* path;
     it.SetLine(GetRacingLines()->GetRacingLine(0));
     path = it.line;

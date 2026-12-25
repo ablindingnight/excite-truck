@@ -10,10 +10,11 @@ struct ILPos;
 
 // Track ideal/centre-line followers (idealline.cpp; used by deity, AI drivers, and race modes).
 
-class LineFollower {
+// The developers' name: the game's message says "CenterLine::convert_meters_to_ilpos" (idealline.cpp).
+class CenterLine {
 public:
-    LineFollower(void);
-    virtual ~LineFollower(void);
+    CenterLine(void);
+    virtual ~CenterLine(void);
     virtual int SetLine(IdealLineRes* centerline);
     virtual void Attach(IdealLineRes* line, V2* pos, V2* dir) {
         if (SetLine(line) == 1) {
@@ -43,7 +44,7 @@ public:
     V2 pos;        // offset 0x20: the line point at il
     u8 wide;       // offset 0x28: set when the position is more than 15 ft plus half the width off the line
     IdealLineRes* line;  // offset 0x2C: the line being followed
-    LineFollower* link;  // offset 0x30
+    CenterLine* link;    // offset 0x30
 };
 
 struct TimeArray {
@@ -65,7 +66,7 @@ struct TimeArray {
     s32 cap;    // offset 0x8
 };
 
-class IdealFollower : public LineFollower {
+class IdealFollower : public CenterLine {
 public:
     IdealFollower(int withTimes, IdealLineRes* centerline);
     // No user destructor: the implicit one is what the game has.
@@ -104,7 +105,7 @@ public:
 
 // idealline.cpp's functions, as it defines them.
 
-ILPos LocateOnRacingLine(LineFollower* follower, V2* position);
+ILPos LocateOnRacingLine(CenterLine* follower, V2* position);
 f32 CalculateTimeDifference(const IdealFollower* follower, const IdealFollower* other_follower);
 f32 GetCenterLineLength(void);
 void BeginRacingLines(void);

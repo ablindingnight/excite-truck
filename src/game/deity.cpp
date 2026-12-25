@@ -196,7 +196,7 @@ CarBody* DeityCar::Car(void) { return car; }
 IdealFollower* DeityCar::Ideal(void) { return follower; }
 
 // Where the follower is on its line, moved back when that is too close to the finish line.
-ILPos GetSafeLinePlace(LineFollower* follower) {
+ILPos GetSafeLinePlace(CenterLine* follower) {
     ILPos place = follower->il;
     f32 max_distance = follower->line->len[0] - 100.0f;
     if (place.seg->dist > max_distance) {
@@ -244,7 +244,7 @@ void TeleportCarToTrack(int car_index) {
     TeleportDeityCar(c, &teleport);
 }
 
-LineFollower* DeityCar::Line(void) { return line; }
+CenterLine* DeityCar::Line(void) { return line; }
 
 DState* DeityCar::State(void) { return &state; }
 
@@ -491,7 +491,7 @@ void InitializeDeityCar(DeityCar* c, int index, CarBody* car) {
     c->state.place = index + 1;
     PathSet* ps = GetRacingLines();
     c->follower = new ("Deity:center_line") IdealFollower(1, ps->CenterFor(index));
-    c->line = new ("Deity:racing_line") LineFollower;
+    c->line = new ("Deity:racing_line") CenterLine;
     c->line->link = c->follower;
     c->line->SetLine(ps->LineFor(index));
     if (car->type == 'PCAR') {
@@ -539,7 +539,7 @@ void AttachDeityCarToLines(DeityCar* c) {
         }
     }
 #endif
-    LineFollower* l = c->line;
+    CenterLine* l = c->line;
     c->racing.seg = l->il.seg;
     c->racing.t = l->il.t;
     c->racing.mode = l->il.mode;
@@ -550,7 +550,7 @@ void UpdateCarPathData(DeityCar* c) {
     c->follower->SetLine(ps->CenterFor(c->index));
     c->line->SetLine(ps->LineFor(c->index));
     c->follower->Reset();
-    LineFollower* l = c->line;
+    CenterLine* l = c->line;
     IdealFollower* f = c->follower;
     c->ideal.seg = f->il.seg;
     c->ideal.t = f->il.t;
@@ -584,7 +584,7 @@ void DeityCar::Update(void) {
         }
     }
     if (r == 2 || r == 0) {
-        LineFollower* l = line;
+        CenterLine* l = line;
         IdealFollower* f = follower;
         ideal.seg = f->il.seg;
         ideal.t = f->il.t;
@@ -1022,7 +1022,7 @@ void AttachCarToLines(int i) { AttachDeityCarToLines(&gDeityProxyList[i]); }
 // whose ilpos is nearest ideal.seg's.
 void ResetLineFollowerPosition(int car_index) {
     DeityCar* c = &gDeityProxyList[car_index];
-    LineFollower* l = c->Line();
+    CenterLine* l = c->Line();
     IdealPoint* best;
     if (c->ideal.seg) {
         u32 want = c->ideal.seg->ilpos;

@@ -12,7 +12,7 @@ struct EventDesc;
 struct RaceStandings;
 struct StatePacket;
 
-class LineFollower;
+class CenterLine;
 class IdealFollower;
 class CarBody;
 
@@ -48,7 +48,7 @@ struct DeityBlob {
     virtual DState* State(void) = 0;          // 0x10
     virtual int v14(void) { return 0; }       // 0x14
     virtual IdealFollower* Ideal(void) = 0;   // 0x18
-    virtual LineFollower* Line(void) = 0;     // 0x1C
+    virtual CenterLine* Line(void) = 0;       // 0x1C
     virtual CarBody* Car(void) = 0;              // 0x20
     virtual void v24(void) = 0;               // 0x24
     virtual void GetDriveTarget(V2* pos, f32* speed, u32* flags) {}  // 0x28
@@ -67,7 +67,7 @@ public:
     virtual DState* State(void);          // 0x10
     virtual int v14(void);                // 0x14
     virtual IdealFollower* Ideal(void);   // 0x18
-    virtual LineFollower* Line(void);     // 0x1C
+    virtual CenterLine* Line(void);       // 0x1C
     virtual CarBody* Car(void);              // 0x20
     virtual void v24(void);               // 0x24
     virtual void GetDriveTarget(V2* pos, f32* speed, u32* flags);  // 0x28
@@ -85,7 +85,7 @@ public:
     void CountCrossing(IdealPoint* from, IdealPoint* to);
     void SetQual(void);
     DState state;          // offset 0x4
-    LineFollower* line;    // offset 0x3C
+    CenterLine* line;      // offset 0x3C
     ILPos ideal;           // offset 0x40
     ILPos racing;          // offset 0x4C
     IdealFollower* follower;  // offset 0x58

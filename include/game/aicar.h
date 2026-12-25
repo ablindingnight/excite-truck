@@ -91,8 +91,8 @@ public:
     CarBody* Body(void) const { return body; }
     // The lines blend over 1.5 s when the car changes line.
     struct Followers {
-        LineFollower prev;
-        LineFollower cur;
+        CenterLine prev;
+        CenterLine cur;
         f32 switchTime;
     };
     // The sub-blocks below are the ones Reset clears one by one.

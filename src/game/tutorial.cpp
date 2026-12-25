@@ -1563,7 +1563,7 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
             ScaleVector2f(&dir, &dir, inv);
             // Optionally snap to racing line 0, drop onto the ground, and apply the configured launch speed.
             if (place->GetBool("on_racingline", 1)) {
-                LineFollower it;
+                CenterLine it;
                 f32 inv;
                 it.SetLine(GetRacingLines()->GetRacingLine(0));
                 ILPos h;

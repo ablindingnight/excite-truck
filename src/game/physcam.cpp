@@ -44,7 +44,7 @@
 #include "game/v2ops.h"
 #include "game/floatops.h"
 
-void TileCamRegionLongitudes(LineFollower* line, u32 id);
+void TileCamRegionLongitudes(CenterLine* line, u32 id);
 void LoadCameraFile(const char* path);
 void UpdateTvCamera(int mode, CamRec* r);
 
@@ -122,7 +122,7 @@ public:
     CamRegion(void) { cam = 0; }
     virtual ~CamRegion(void) {}  // vptr at 0x18
     virtual int Weight(CarBody* car, f32* weight, int type);
-    virtual void Prepare(LineFollower* line);
+    virtual void Prepare(CenterLine* line);
 };
 
 // Original source representation unproven; exact physical extent required.
@@ -207,7 +207,7 @@ void ResetCamRegions(void) {
 
 
 // Collects the camera regions usable for this event; falls back to region 0.
-void PrepareCameraRegions(LineFollower* line, u32 flags) {
+void PrepareCameraRegions(CenterLine* line, u32 flags) {
     ResetCamRegions();
     if (gCamRegionSphereCount) {
         RegionSphere* cam;
@@ -302,7 +302,7 @@ void MeetAdjacentAngleWindows(AngleRef* a, AngleRef* b, f32 wrap) {
 
 // Collects the usable regions for `line` (PrepareCameraRegions), then (when id bit 8 is set) makes each camera group's
 // heading windows tile the full circle: sorted by start, neighbours meet halfway.
-void TileCamRegionLongitudes(LineFollower* line, u32 id) {
+void TileCamRegionLongitudes(CenterLine* line, u32 id) {
     AngleRef refs[64];
     PrepareCameraRegions(line, id);
     if (id & 0x100) {
@@ -461,7 +461,7 @@ void LoadCamera3Val(void) { LoadCameraFile("camera3.val"); }
 
 void ReloadCameraStats(void) {
     u32 keep;
-    LineFollower* f = GetUtilCenterline();
+    CenterLine* f = GetUtilCenterline();
     keep = f->il.mode;
     TileCamRegionLongitudes(f, GetCurrentEventType());
     f->il.mode = keep;
@@ -478,7 +478,7 @@ f32 GetTvCameraFov(TvCamera* tv) {
 #include "game/ease.h"
 
 // The track's pit/route mode (3 = none).
-static inline int PitMode(LineFollower* track) {
+static inline int PitMode(CenterLine* track) {
     IdealPoint* r = track->il.seg;
     return r ? r->type : 3;
 }
@@ -791,7 +791,7 @@ void RegionSphere::Reset(void) {
     group = 2;
 }
 
-void GetLinePointAt(LineFollower* src, f32* out, f32 at) {
+void GetLinePointAt(CenterLine* src, f32* out, f32 at) {
     ILPos pos = src->convert_meters_to_ilpos(at);
     f32 t = pos.t;
     IdealPoint* q = pos.seg;
@@ -805,7 +805,7 @@ void GetLinePointAt(LineFollower* src, f32* out, f32 at) {
 // Finds where the looping path `track` crosses the circle of squared radius `r2` around `c`, between
 // path positions a and b (b may have wrapped past the loop end), by bisection.
 
-f32 FindTrackCircleIntersection(LineFollower* track, const f32* center, f32 a, f32 b, f32 radius_squared) {
+f32 FindTrackCircleIntersection(CenterLine* track, const f32* center, f32 a, f32 b, f32 radius_squared) {
     V2 qa;
     V2 qb;
     f32 wrap = track->line->Length(0);
@@ -849,7 +849,7 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* center, f32 a, f
     return FindTrackCircleIntersection(track, center, mid, b, radius_squared);
 }
 
-void LogCamLongitude(const char* name, LineFollower* src, f32 x) {
+void LogCamLongitude(const char* name, CenterLine* src, f32 x) {
     f32 v[2];
     GetLinePointAt(src, v, x);
     CamRegionPrint("  %s: %.3f  (%.3f, %.3f)", name, x, v[0], v[1]);
@@ -865,15 +865,15 @@ int IsStrictlyBetween(f32 x, f32 a, f32 b) {
 int IsBetweenInclusive(f32 x, f32 a, f32 b) {
     return x == a || x == b || IsStrictlyBetween(x, a, b);
 }
-// V2, ILPos and LineFollower: game/idealline.h.
+// V2, ILPos and CenterLine: game/idealline.h.
 
 int IsBetweenInclusive(f32 x, f32 a, f32 b);
-void GetLinePointAt(LineFollower* src, f32* out, f32 at);
-void LogCamLongitude(const char* name, LineFollower* src, f32 x);
+void GetLinePointAt(CenterLine* src, f32* out, f32 at);
+void LogCamLongitude(const char* name, CenterLine* src, f32 x);
 
 // Works out this region's heading windows on `line`: where the sphere's circle crosses the line
 // (two crossings = one window, four = two), falling back to the nearest line point +- radius.
-void CamRegion::Prepare(LineFollower* line) {
+void CamRegion::Prepare(CenterLine* line) {
     V2C center(cam->pos.x, cam->pos.z);
     V2 s;
     V2 e;
