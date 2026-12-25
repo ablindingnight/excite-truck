@@ -2,7 +2,7 @@
 #define GAME_RACER_H
 // What a car is built from (0x11C): world.cpp's CreateRaceCars builds one per car on the stack and hands it to
 // CarModel/PlayerCarModel (carmodel.cpp), which fill in the tail and send it to the physics (AnimObj::Bind). There
-// CarBody::Init gets it as its BodyDesc. Names unproven.
+// CarBody::Init gets it as its BodyDesc.
 #include "game/common.h"
 #include "game/racesetup.h"
 #include "game/respawn.h"

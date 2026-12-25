@@ -255,7 +255,7 @@ void ParseGartSet(GartSet* gart_set, ValueNode* node) {
     gart_set->handle = gArtGet(gart_set->resource);
 }
 
-// One row of the tabular text layout: element i of the list (name unproven).
+// One row of the tabular text layout: element i of the list.
 static inline void WriteElemLine(SimpleArray<TextElem>* elements, int i, char* text_buf, char* just, int file) {
     TextElem* elem = &elements->data[i];
     const char* default_text = LocaleUnXlator(text_buf, elem->defText);
@@ -610,7 +610,7 @@ public:
     }
     virtual void ToggleEdit(void) { editing = !editing; }
     virtual int IsEditing(void) { return editing; }
-    // Renders the active Gart element overlay in layout edit mode. Name unproven.
+    // Renders the active Gart element overlay in layout edit mode.
     inline void DrawGartEditor(void) {
         u32 col;
         EditContext* edit_context;
@@ -633,7 +633,7 @@ public:
             }
         }
     }
-    // Renders editable Art elements in layout edit mode. Name unproven.
+    // Renders editable Art elements in layout edit mode.
     inline void DrawArtEditor(void) {
         ArtElem* elem;
         EditContext* edit_context;
@@ -652,7 +652,7 @@ public:
             }
         }
     }
-    // Renders editable layout rectangles and selection highlights. Name unproven.
+    // Renders editable layout rectangles and selection highlights.
     inline void DrawRectangleEditor(void) {
         const char* label;
         EditRect* selected;
@@ -929,7 +929,7 @@ static inline int CountChildAt(ValueNode* node, const char* name) {
     return child_count;
 }
 
-// One record of each command list, read from its table (helper names unproven).
+// One record of each command list, read from its table.
 static inline void ReadCmd(TextCmd* command, ValueNode* node) {
     command->elem = node->GetValue("elem");
     command->text = node->GetValue("text");

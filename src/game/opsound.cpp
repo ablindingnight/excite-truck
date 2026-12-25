@@ -259,5 +259,5 @@ void SoundOptions::Changed(int item, void* value) {
     }
 }
 
-/* Helper name unproven: unused, so the linker strips its code, while the object keeps its string */
+/* Unused, so the linker strips its code, while the object keeps its string */
 static const char* OpSoundLayout(void) { return "opsound.lyt"; }

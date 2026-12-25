@@ -1,7 +1,6 @@
 #ifndef GAME_OPTIONVALUE_H
 #define GAME_OPTIONVALUE_H
 // Abstract interface for editable menu option values (implemented in uitable.cpp; driven by uiapi.cpp).
-// Names unproven.
 #include "game/common.h"
 
 class OptionValue {

@@ -175,7 +175,7 @@ void DisplayMessageCentered(const char* msg) {
 
 // The boot screen (date/time stamp, version check and the progressive/interlaced dialog): never called in this
 // build, so the linker strips its code, while the object keeps its strings. Body reconstructed from the strings only.
-static void BootScreenUnused(const char* name, int a, int b, int t[6], int dtv, int pro) {  /* Helper name unproven */
+static void BootScreenUnused(const char* name, int a, int b, int t[6], int dtv, int pro) {
     DebugPrint("%s %d %d", name, a, b);
     DebugPrint("%d:%d:%d", t[3], t[4], t[5]);
     DebugPrint("%04d/%02d/%02d   %02d:%02d:%02d", t[0], t[1], t[2], t[3], t[4], t[5]);

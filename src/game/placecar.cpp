@@ -182,11 +182,10 @@ void BuildOrthonormalBasis(ValMatrix* m, const ValVec3* up, const V2* direction)
     m->rot.z.y = f.y;
     m->rot.z.z = f.z;
 }
-// Distance from the start mark to the first start slot (half the 20-unit slot spacing; name unproven). A whole
+// Distance from the start mark to the first start slot (half the 20-unit slot spacing). A whole
 // number, so it is loaded, not folded.
 const f32 kFirstSlotOffset = 10;
 
-/* Helper name unproven */
 static inline void Add2(V2* o, const V2* a, const V2* v, f32 k) {
     o->x = a->x + v->x * k;
     o->y = a->y + v->y * k;

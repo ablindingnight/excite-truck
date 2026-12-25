@@ -1,7 +1,7 @@
 #ifndef GAME_PHOBNODE_H
 #define GAME_PHOBNODE_H
 // The physics-object grid (phoblist.cpp): each cell heads a list of nodes, one per object in it; physcol walks
-// the cells around a position. The objects are collision volumes. Names unproven.
+// the cells around a position. The objects are collision volumes.
 
 class CollVolume;
 
@@ -20,7 +20,7 @@ struct PhobCell {
 };
 
 // Walk over the objects of a set of grid cells (physcol, ball): the object, its list node and the cell.
-struct PhobIter {  /* Helper name unproven */
+struct PhobIter {
     CollVolume* p;
     PhobNode* nd;
     PhobCell** w;

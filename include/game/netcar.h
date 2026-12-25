@@ -1,7 +1,7 @@
 #ifndef GAME_NETCAR_H
 #define GAME_NETCAR_H
 // A network-driven car (netcar.cpp; phob creates them): it extrapolates and blends toward the packets it
-// receives. Names unproven.
+// receives.
 #include "game/common.h"
 #include "game/carbody.h"
 
@@ -13,6 +13,7 @@ struct ZVec : ValVec3 {
     ZVec(void);
 };
 
+// The name is the game's allocation tag "NetCar" (phystask.cpp).
 class NetCar : public CarBody {
 public:
     NetCar(void);

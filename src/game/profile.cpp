@@ -24,11 +24,10 @@
 #include "game/keycode.h"
 #include "game/eventpath.h"
 
-// Depth value used when drawing profile menu text. Name unproven.
+// Depth value used when drawing profile menu text.
 const f32 kProfileTextDepth = 1;
 
 // Both states are file-local (unnamed namespace).
-// Names unproven.
 namespace {
 // The name text being edited: text with a cursor, drawn in a font; active is set by the first edit or cursor move.
 class ProfileTextState : public UICustomControl {
@@ -193,7 +192,6 @@ private:
 
 
 // The name entry screen's setup (dead in the shipped build; only its strings remain).
-/* Helper names unproven */
 void* LoadNameLayout(const char* name);
 int LoadNameFont(const char* name);
 void* FindNameWidget(void* lyt, const char* name);

@@ -8,7 +8,7 @@
 struct Records {
     u8 pad0[0x1514];
     s32 score[1][8];  // offset 0x1514
-    s32 GetScore(int i, int level, u8* best);  // Name unproven
+    s32 GetScore(int i, int level, u8* best);
 };
 
 u8 gShowScore;

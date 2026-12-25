@@ -1,7 +1,7 @@
 #ifndef GAME_READBOUND_H
 #define GAME_READBOUND_H
 // Reads the point "bound<k>" of a config node (the corners of an arena or tutorial boundary). ringchal and tutorial
-// each carried a copy. Name unproven.
+// each carried a copy.
 #include "game/common.h"
 #include "game/v2ops.h"
 #include "game/lerpv2.h"

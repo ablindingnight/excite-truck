@@ -1100,7 +1100,7 @@ inline void RingChalMaster::FillResults(RaceStandings* out_results) {
     }
 }
 
-// Opens the ring-challenge results overlay and loads its ArtAnim layout. Name unproven.
+// Opens the ring-challenge results overlay and loads its ArtAnim layout.
 inline void RingResults::Open(void) {
     layout = new ("ArtAnimManager") ArtAnimManager(1);
     Load();

@@ -2,7 +2,7 @@
 #define GAME_PRELOAD_H
 // Preloaders (preload.cpp): objects that link themselves into a list; a pass totals their sizes, reserves the
 // memory and has each one load. Its table has three slots (Size, Load pure; the destructor), as the
-// tree and ringchal arena tables show (the 4th word after it is alignment). Names unproven.
+// tree and ringchal arena tables show (the 4th word after it is alignment).
 #include "game/common.h"
 
 class Preloader {

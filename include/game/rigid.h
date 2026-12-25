@@ -12,7 +12,7 @@ enum SurfaceKind { kSurfaceCar = 109 };  // 0x6D: a car body
 // volume with mass, inertia, velocities, accumulated forces and the impulses other shapes pushed on it this
 // step. The trivial virtuals (vf18, GetPacketSize, IsRigidBody, GetRigidBody, OnImpulse, OnImpulses) are
 // inline. NotifyAll is an inline member
-// whose body sits in rigid.cpp; other units do not call it. Field and method names unproven unless a string names them.
+// whose body sits in rigid.cpp; other units do not call it.
 
 struct Corner;  // a contact point (corners.cpp)
 struct ImpRec;  // one pending impulse (rigid.cpp)

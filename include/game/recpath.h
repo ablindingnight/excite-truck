@@ -1,7 +1,7 @@
 #ifndef GAME_RECPATH_H
 #define GAME_RECPATH_H
 // Recorded keyframe paths (path.cpp "PPth" files and pathman.cpp PathFollower; distinct from
-// eventpath.cpp's career Path). Names unproven.
+// eventpath.cpp's career Path).
 #include "game/common.h"
 
 struct PathKey;  // path.cpp: time, position, rotation (0x20)

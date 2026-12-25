@@ -120,7 +120,6 @@ public:
     f32 scroll; // offset 0x1C
 };
 
-/* Class name unproven */
 // Waits on a controller channel (or card) while a warning is shown, then counts down before closing.
 class PadWait : public UICustomControl {
 public:
@@ -335,7 +334,6 @@ public:
 };
 }
 
-/* Class name unproven */
 // The wrist strap notice: leaves by itself after 15 s, or on any key after 1.5 s.
 class StrapScreen : public UICustomControl {
 public:
@@ -891,7 +889,6 @@ int ShowChallengeDifficultyMenu(void) {
     return UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
-/* Class name unproven */
 // The demo menu's mode buttons list: up to 10 {id, locked} entries.
 class ModeList : public UICustomControl {
 public:

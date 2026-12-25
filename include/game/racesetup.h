@@ -2,7 +2,7 @@
 #define GAME_RACESETUP_H
 // The race setup (0x3F8; world.cpp keeps the current one, GetWorldRaceSetup): the track, the eight racers and the race
 // options (GetWorldRaceOpts returns &opts). CarDef keeps its name: it is in the mangled
-// __ct__8CarModelFP5RacerPC6CarDef. Names unproven.
+// __ct__8CarModelFP5RacerPC6CarDef.
 #include "game/common.h"
 #include "game/raceopts.h"
 

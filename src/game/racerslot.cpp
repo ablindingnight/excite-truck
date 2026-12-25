@@ -24,7 +24,7 @@
 #include "game/ease.h"
 #include "game/vec3_inl.h"
 #include "game/vecmul.h"
-// Passed to SetSlowMotionScale (name unproven).
+// Passed to SetSlowMotionScale.
 const f32 kRacerSlotSlowMotionScale = 3;
 
 
@@ -40,7 +40,6 @@ f32 DistanceAlongAxis(const ValVec3* a, const ValVec3* b, const ValVec3* axis) {
     return PSVECDotProduct(&d, axis);
 }
 
-// name unproven
 static inline void AddRotated(ValVec3* o, const Mat3& m, const ValVec3& v) {
     ValVec3 off;
     MulVecM(&off, &v, &m);

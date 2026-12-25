@@ -47,7 +47,7 @@ struct ObjList : BlockList<ObjLoc, 64> {};
 
 namespace {
 
-// Helper name unproven (invented): swaps two elements by unsigned index.
+// Swaps two elements by unsigned index.
 template <class T>
 inline void SwapAt(T* a, u32 i, u32 j) {
     T t = a[i];

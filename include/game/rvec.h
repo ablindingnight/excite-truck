@@ -5,5 +5,4 @@
 
 // RVec3 adds constructors to plain ValVec3 storage; both definitions are in valvec3.h.
 // Use plain storage for plain-vector arrays and RVec3(x, y, z) to construct values.
-// Original names are unproven.
 #endif

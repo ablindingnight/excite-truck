@@ -19,7 +19,7 @@
 
 
 // One recorded frame (0xC), an element of FramePool::mFrames (its allocation tag). Was "Frame", a name other units use for
-// 0x30 poses (port ODR). /* Helper name unproven */
+// 0x30 poses (port ODR).
 struct ReplayFrame {
     s32 time;    // offset 0x0
     s32 unk4;    // offset 0x4

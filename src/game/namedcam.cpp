@@ -362,22 +362,22 @@ int GetNamedCameraPose(const char* name, ValMatrix* out, f32* fov) {
     return 0;
 }
 
-// Moves a camera by a step along its own axes. Helper name unproven.
+// Moves a camera by a step along its own axes.
 static inline void MoveCamLocal(ValMatrix* cam, const ValVec3* step) {
     ValVec3 offset;
     MulVecM(&offset, step, &cam->rot);
     AddVec3(&cam->pos, cam->pos, offset);
 }
 
-// Points a camera at a target, level with the ground. Helper name unproven.
+// Points a camera at a target, level with the ground.
 static inline void AimCam(ValMatrix* cam, const ValVec3& eye, const ValVec3& target) {
     CalculateCameraMatrix(cam, eye, target, RVec3(0.0f, 1.0f, 0.0f));
 }
 
-// Turns a level matrix to face along (x, z). Name unproven.
+// Turns a level matrix to face along (x, z).
 static inline void FaceAlong(Mat3* m, f32 x, f32 z) { m->SetRotY((f32)atan2(x, z)); }
 
-// Moves the camera back along its own axis and lowers it for a falling car. Name unproven.
+// Moves the camera back along its own axis and lowers it for a falling car.
 static inline void DropBehind(CamRec* camera, int slot, ValMatrix* frame) {
     ValVec3 back;
     back.x = 0.0f;
@@ -430,7 +430,7 @@ void CalculateNamedCameraBlend(CamRec* camera, int slot) {
     camera->fov = fov;
 }
 
-/* Helper name unproven: the camera-table writer is unused, so the linker strips its code, while the object keeps its strings. */
+/* The camera-table writer is unused, so the linker strips its code, while the object keeps its strings. */
 static void NamedCamWrite(const NamedCam* camera) {
     DebugPrint("table namedcam\r\n");
     DebugPrint("\tname\t%s\r\n", camera->name);

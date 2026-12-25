@@ -125,7 +125,7 @@ public:
     virtual void Prepare(LineFollower* line);
 };
 
-// Array name/original source representation unproven; exact physical extent required.
+// Original source representation unproven; exact physical extent required.
 #ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
 typedef char RegionLongitudeExtentMustRemain28[(sizeof(CamRegion) == 0x1C) ? 1 : -1];
 #endif
@@ -247,7 +247,7 @@ int camera_group_to_line_mode(int x) {
     }
 }
 
-// View name unproven; layout follows the actual 8-byte stack records passed to qsort.
+// The layout follows the actual 8-byte stack records passed to qsort.
 // A view into a camera track's angle window; `alt` selects the second window.
 struct AngleRef {
     CamRegion* track;  // actual owner of the four heading-window fields
@@ -758,7 +758,6 @@ int RegionSphere::Load(ValueNode* node) {
     return 1;
 }
 // The region writer behind the region file (dead in the shipped build; only its strings remain).
-/* Helper names unproven */
 void WriteText(void* f, const char* fmt, ...);
 const char* EventTypeName(int type);
 
@@ -1110,7 +1109,6 @@ int TvCamera::Load(ValueNode* node) {
     return 0;
 }
 
-/* Helper names unproven */
 const char* CamTypeName(int type);
 const char* BoolName(int v);
 
@@ -1285,7 +1283,6 @@ void camera_car(CamRec* camera, int ci) {
     }
 }
 // Saving the edited camera set (dead in the shipped build; only its strings remain).
-/* Helper names unproven */
 void SaveCameraFiles(const char* qrs, const char* val, const char* txt);
 
 static void SaveCameras(void) {

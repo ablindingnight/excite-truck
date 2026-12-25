@@ -2,7 +2,7 @@
 #define GAME_NAMECHOOSER_H
 
 struct gArtSet;
-// The on-screen keyboard that edits a name (keyboard.cpp; nameent runs it). Names unproven.
+// The on-screen keyboard that edits a name (keyboard.cpp; nameent runs it).
 #include "game/common.h"
 #include "game/menustate.h"
 

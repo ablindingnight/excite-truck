@@ -58,7 +58,6 @@ void WakeObstacle(Obstacle* ob);
 
 namespace {
 
-/* Class name unproven */
 // A rigid body with no network state: the packet slots report nothing.
 class ObstacleBody : public RigidBody {
 public:
@@ -96,7 +95,6 @@ public:
     f32 spin_friction_limit;           // offset 0x238
 };
 
-/* Class name unproven */
 // A fence pole ("fencepst"): an obstacle tied to its neighbour by a rope cloth.
 class FencePole : public Obstacle {
 public:
@@ -119,7 +117,6 @@ public:
     virtual void Visit(Obstacle* o) = 0;
 };
 
-/* Class name unproven */
 // Wakes each obstacle of a chain.
 class WakeVisit : public VVisit {
 public:
@@ -851,7 +848,7 @@ void FencePole::Update(void) {
 
 
 
-// A fence pole's draw state in the frame buffer (FencePole::FillDrawState writes it). Name unproven.
+// A fence pole's draw state in the frame buffer (FencePole::FillDrawState writes it).
 // Writes this obstacle's draw state into the frame buffer: its pose (blended from the previous one when the
 // draw falls between physics steps) and part id; links also work out both anchor points.
 void FencePole::FillDrawState(u8* buf) {

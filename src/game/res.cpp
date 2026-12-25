@@ -66,7 +66,7 @@ void RemoveResourceSetFromList(ResourceSet** list, ResourceSet* set);
 ResourceSet* FindResourceByName(ResourceSet* list, const char* name);
 void CheckPendingResourceGet(const char* name);
 
-/* Helper name unproven: the header swap uses a byte-swap loop, unlike Swap4 . */
+/* The header swap uses a byte-swap loop, unlike Swap4 . */
 // Turns a four-character type code into a printable string (for messages).
 static inline void FourCC(char* text, u32 type) {
     *(u32*)text = type;
@@ -1522,7 +1522,7 @@ struct StreamSlot {
 };
 
 struct StreamBuf {
-    StreamSlot* Slots(void) { return slots; }  // name unproven
+    StreamSlot* Slots(void) { return slots; }
     s32 size;             // offset 0x0
     StreamSlot slots[2];  // offset 0x4
     s32 total;            // offset 0x24

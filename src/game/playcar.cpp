@@ -78,13 +78,13 @@ struct ReplayPkt {
 };
 
 // The race-start lead time (seconds), read by racing (RacingOverlay::ChooseCamera). It is the first object of this
-// file. Name unproven (ours).
+// file.
 extern const f32 kRaceStartLeadTime = 3.0f;
 
 f32 lbl_8055A468 = 7.5f;
 f32 lbl_8055A46C = 12.5f;
 
-// A raw pad value mapped from [inLo, inHi] onto [outLo, outHi], clamped (helper name unproven).
+// A raw pad value mapped from [inLo, inHi] onto [outLo, outHi], clamped.
 static inline f32 PadRange(u32 v, f32 inLo, f32 inHi, f32 outLo, f32 outHi) {
     return LerpRange(inLo, inHi, outLo, outHi, (f32)v);
 }
@@ -125,7 +125,6 @@ u8 gAirliftEnabled;
 u8 gAirliftHeld;
 
 
-/* Class name unproven */
 // What the replay Recorder is built on: the slots of physdriver.h's DriverInterface, in the same order and with the
 // same types, every one pure, destructor last (0x80). It has no constructor and no defaults of its own.
 class RecorderIface {
@@ -169,7 +168,7 @@ inline RecorderIface::~RecorderIface(void) {}
 
 class FieldSaver;
 
-/* Class name unproven ("Hybrid" new tag) */
+/* Its allocation tag is "Hybrid". */
 // The local player's controller: forwards to the ai and player drivers (active is the one in use).
 class HybridDriver : public IDriver {
 public:
@@ -289,7 +288,7 @@ int IsPlaybackFinished(void) {
     return gPhysicsFrame + 1 >= gRecordedFrameCount || HasArenaFinishDelayElapsed();
 }
 
-// Nothing calls this. Name unproven.
+// Nothing calls this.
 static f32 TickCountAsFloat(s32 ticks) { return (f32)ticks; }
 
 // Registers the driver in gHybridDrivers (allocating the replay buffers for the first), clears the driver warning

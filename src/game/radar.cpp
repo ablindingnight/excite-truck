@@ -41,7 +41,6 @@
 f32 RadarClampStub(f32 t) { return Clamp(t, 0.0f, 1.0f); }
 
 // A point around the camera (within range) to its place in the radar rectangle lo..hi; z runs up the screen.
-// Helper name unproven.
 static inline void RadarScreenPos(V2& out, const ValVec3& p, f32 range, const V2& lo, const V2& hi) {
     out.x = LerpRange(-range, range, lo.x, hi.x, p.x);
     out.y = LerpRange(range, -range, lo.y, hi.y, p.z);

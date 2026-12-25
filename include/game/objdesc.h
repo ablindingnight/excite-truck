@@ -1,7 +1,7 @@
 #ifndef GAME_OBJDESC_H
 #define GAME_OBJDESC_H
 // A track object class read from a value table (trackobj.cpp; terrpick.cpp defines the empty Props/Draw
-// defaults) and its shadow description. Names unproven.
+// defaults) and its shadow description.
 #include "game/common.h"
 #include "game/plainvec.h"
 

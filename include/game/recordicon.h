@@ -1,6 +1,6 @@
 #ifndef GAME_RECORDICON_H
 #define GAME_RECORDICON_H
-// Vehicle icon preview widget for time-record screens (used by frname and recscreen). Names unproven.
+// Vehicle icon preview widget for time-record screens (used by frname and recscreen).
 #include "game/common.h"
 #include "game/caricontable.h"
 #include "game/gart.h"
@@ -28,7 +28,7 @@ public:
     u8 valid;         // offset 0x2C
 };
 
-// Apply the saved vehicle/color choice without copying it. Names unproven.
+// Apply the saved vehicle/color choice without copying it.
 extern "C" {
 static inline void ConfigureRecordChoice(RecordIcon* icon, const VehicleChoice& c) {
     int color = c.color;

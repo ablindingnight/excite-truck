@@ -49,7 +49,7 @@ public:
     virtual void Update(void);
     virtual void FillDrawState(u8* buf);
     virtual int IsActive(void);
-    // The radius of the panel's collision shape (names unproven).
+    // The radius of the panel's collision shape.
     static const f32 kShapeRadius;
     static f32 ShapeRadius(void) { return kShapeRadius; }
     CollShape* NewShape(void) { return new ("panelvol") RagdollShape(&mtx, strip, this, ShapeRadius()); }

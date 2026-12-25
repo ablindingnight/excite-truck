@@ -81,7 +81,7 @@ struct PartSys : PartParams {
     void Reset(void);
     void Update(f32 time);
     void Draw(void);
-    s32 Tex(void) const { return tex; }  // Name of the getter unproven
+    s32 Tex(void) const { return tex; }
     void Add(const ValVec3* pos, const ValVec3* vel, f32 angVel, f32 size);
     void Integrate(ValVec3* out, const Particle* particle, f32 age);
     void DrawSprites(Particle* particle, int n);
@@ -112,7 +112,7 @@ struct TypeEntry {
     s32 refs;       // offset 0x14
 };
 
-// PartTweak's base, the editing interface (names unproven). Every slot is pure.
+// PartTweak's base, the editing interface. Every slot is pure.
 // vf18/vf1C still have bodies: empty functions that PartTweak's
 // overrides call.
 struct TweakBase {
@@ -141,7 +141,7 @@ struct TypeTable {
 typedef void (PartSys::*DrawFn)(Particle*, int);
 
 f32 gParticleTime;  // particle clock
-u8 allow_particle_add;   // between pre- and post-update
+u8 allow_particle_add;   // between pre- and post-update; the game's name (partemit.cpp's "allow_particle_add is false")
 u8 lbl_8055F73D;
 PartSys* gFirstPartSys;  // first system in draw order
 u8 gPartSysNeedsSort;     // needs sorting
@@ -818,7 +818,7 @@ void PartSys::Add(const ValVec3* pos, const ValVec3* vel, f32 angVel, f32 size) 
     }
 }
 
-// The particle editor hook (name and parameter unproven). The game never calls it, so the linker strips it; what
+// The particle editor hook. The game never calls it, so the linker strips it; what
 // remains is its warning string and TweakBase's table.
 // Do not remove the construction: without it the table is missing from the linked game.
 TweakBase* CreateEditInterface(int editMode) {
@@ -950,7 +950,6 @@ void PartSys::DrawAnimated(Particle* particle, int n) {
 }
 
 
-// Name unproven.
 static inline f32 ParticleLightFraction(const ValVec3& v, const ValVec3& origin, f32 inv, f32 shade) {
     return 1.0f - shade * (1.0f - inv * (v.y - origin.y));
 }

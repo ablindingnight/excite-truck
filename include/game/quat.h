@@ -61,8 +61,7 @@ template <class Q> static inline void LerpQ(Q* q, const Q* a, const Q* b, f32 f)
     q->w = a->w * g + b->w * f;
 }
 
-// The rotation of a matrix as a quaternion; the largest diagonal picks the axis when the trace is not positive
-// (names unproven).
+// The rotation of a matrix as a quaternion; the largest diagonal picks the axis when the trace is not positive.
 template <class Q> static inline void MtxToQuat(const Mat3& r, Q* q) {
     // The classic m[i][j] form: the matrix is read through a plain float view beside the const Trace().
     f32 (*m)[3] = (f32(*)[3])&r;
@@ -94,7 +93,7 @@ template <class Q> static inline void MtxToQuat(const Mat3& r, Q* q) {
     }
 }
 
-// A rotation as axis * angle (the inverse of rotvec.h's SetRotVec; names unproven).
+// A rotation as axis * angle (the inverse of rotvec.h's SetRotVec).
 template <class Q> static inline void QuatToRotVec(const Q& q, ValVec3* out) {
     f32 ang = acos(q.w);
     f32 sn = sin(ang);

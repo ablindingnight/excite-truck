@@ -346,7 +346,7 @@ int CountPlayerRingEffects(int player) {
     return 0;
 }
 
-/* Helper name unproven: updates the rings of one set, last first. */
+/* Updates the rings of one set, last first. */
 // Draws the set's rings, last first, fading each in or out over 0.25 s by scaling its model and its alpha
 // (SetDrawAlpha): a passed ring is drawn with mask 4, others with mask 2, and a ring that is drawn (alpha above 0.01)
 // and was passed goes inactive 0.5 s after it was passed.

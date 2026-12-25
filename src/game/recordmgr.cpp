@@ -139,7 +139,7 @@ Lap2 gRaceBestLaps[kRaceCarSlots];
 RaceCars gRaceEntries;
 // Sorted entry indices.
 static s32 sRaceOrder[kRaceCarSlots];
-// Four 16-byte per-slot race scratch buffers cleared at race start. Name unproven.
+// Four 16-byte per-slot race scratch buffers cleared at race start.
 static u8 sRaceScratch[4][0x10];
 
 struct Leaders {
@@ -227,7 +227,7 @@ void MarkResultFinished(u16* flags, int b) {
     }
 }
 
-// Helper unproven: the game has 86400.0f (a day, "no time yet") before the constants of CalculateRaceRate, although
+// The game has 86400.0f (a day, "no time yet") before the constants of CalculateRaceRate, although
 // its first user is the later GetRaceBestLap, so this unused function used it here.
 static f32 NoTime(void) { return 86400.0f; }
 

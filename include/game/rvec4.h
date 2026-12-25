@@ -4,7 +4,7 @@
 #include "game/valvec4.h"
 #include "game/gvec4.h"
 
-// A constructed four-component value (animation keys and world/body solver records). Name unproven.
+// A constructed four-component value (animation keys and world/body solver records).
 // The default and three-component constructors leave w unspecified.
 struct RVec4 : ValVec4 {
     RVec4(void) {}

@@ -116,7 +116,7 @@ struct PickupObjMan {
             }
         }
     }
-    int GroupSize(int i) const { return groups.data[i].count; }  /* Helper name unproven */
+    int GroupSize(int i) const { return groups.data[i].count; }
     Pickup* GroupPickup(int i, int j) { return &objs[groups[i].first + j]; }
     void UpdateGroups(void);
     void Add(int type, const V2& pos, f32 hover);
@@ -510,7 +510,6 @@ void ResetPickups(void) {
     }
 }
 
-/* Name unproven */
 inline void Pickup::Draw(void) {
     if (type && type->handle && !taken) {
         u32 col = type ? type->color : 0xFFFFFFFF;
@@ -557,7 +556,7 @@ void DrawPickups(void) {
     }
 }
 
-// Marks the groups whose pickups are all gone (name unproven).
+// Marks the groups whose pickups are all gone.
 inline void PickupObjMan::UpdateGroups(void) {
     UpdatePickupSpinFrames();
     for (int i = 0; i < groups.count; i++) {

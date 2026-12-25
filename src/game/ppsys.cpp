@@ -128,7 +128,7 @@ static inline void AddAnchor(PSys* sys, s32 part_index, const ValMatrix* anchor_
     sys->free[part_index] = 0;
 }
 
-// The name and the split into a helper are unproven.
+// The split into a helper is unproven.
 static inline void AddLink(PSys* sys, s32 part_a, s32 part_b, f32 c, const RVec3* axis, const ValMatrix* g) {
     PLink* link = &sys->links[sys->nLink++];
     link->a = part_a;
@@ -140,7 +140,7 @@ static inline void AddLink(PSys* sys, s32 part_a, s32 part_b, f32 c, const RVec3
     link->g = g;
 }
 
-// The name and the split into a helper are unproven.
+// The split into a helper is unproven.
 // Anchors particle idx to frame m where it now is (at, in world space).
 static inline void AddAnchorAt(PSys* sys, s32 part_index, const ValMatrix* anchor_frame, const ValVec3* world_point) {
     RVec3 d;
@@ -338,7 +338,6 @@ void InitPSysFromDesc(PSys* sys, const PSysDesc* desc, const void* owner) {
 }
 
 // Gives every particle the velocity of a body moving with 'vel' and spinning with 'avel' about 'at'.
-// Helper name unproven.
 static inline void SetBodyVelocity(PSys* sys, const RVec3* vel, const RVec3* center, const RVec3* avel) {
     for (int i = 0; i < sys->nPart; i++) {
         RVec3 r;
@@ -354,7 +353,6 @@ void SetPanelVelocity(PSys* sys, const RVec3* vel, const RVec3* center, const RV
     SetBodyVelocity(sys, vel, center, avel);
 }
 
-/* Helper name unproven. */
 static inline void ApplyAcceleration(PSys* sys, const RVec3* acceleration) {
     for (int i = 0; i < sys->nPart; i++) {
         AddTo(&sys->acc[i], acceleration);
@@ -389,7 +387,7 @@ void StepPSysWithForce(PSys* sys, const RVec3& org, const RVec3& up, const RVec3
 // Keeps particles [first, last) out of a box (frame m, half extents half): a particle that ends the step inside
 // is pushed back out through the face it came in by. Optionally returns the weighted mean of the pushed
 // particles (center) and their accumulated push (push).
-// Inline implementation of PushPSysFromBox. Helper name unproven.
+// Inline implementation of PushPSysFromBox.
 static inline void BoxPush(PSys* sys, const ValMatrix* box_frame, const RVec3& half, const RVec3& vel, int first,
                            int last, RVec3* center, RVec3* push) {
     if (last < 0) {

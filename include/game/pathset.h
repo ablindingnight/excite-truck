@@ -15,7 +15,7 @@ public:
     virtual IdealLineRes* LineFor(int car) = 0;            // 0x14
     virtual void Snap(int car, const f32* pos) = 0;        // 0x18
     // 0x1C: moves `car` to another racing line. orbit passes a second flag (crazy driving on/off) that
-    // RacingLines ignores. Parameter name unproven.
+    // RacingLines ignores.
     virtual void Switch(int car, int on) = 0;
     virtual void Reset(void) {}                            // 0x20
     virtual void Assign(void) = 0;                         // 0x24

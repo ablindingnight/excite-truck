@@ -1,6 +1,6 @@
 #ifndef GAME_RACINGOVERLAY_H
 #define GAME_RACINGOVERLAY_H
-// The in-race HUD overlay (racing.cpp; overlay.cpp creates one per player). Names unproven.
+// The in-race HUD overlay (racing.cpp; overlay.cpp creates one per player).
 #include "game/common.h"
 #include "game/gameoverlay.h"
 

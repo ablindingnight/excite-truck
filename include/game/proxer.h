@@ -1,7 +1,6 @@
 #ifndef GAME_PROXER_H
 #define GAME_PROXER_H
 // Car proximity tracker (proxer.cpp): per-car records and closeness-sorted car pairs for AI.
-// Names unproven.
 #include "game/common.h"
 #include "game/v2.h"
 

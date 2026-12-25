@@ -206,7 +206,6 @@ int DoCarsOverlap(int i, int j) {
 }
 
 
-/* Helper name unproven */
 // The per-frame pair pass. For each pair: relative velocity, relative position (lap-wrapped), whether the cars
 // are close, and the time until one reaches the other. time starts at 123 (close pairs keep it); 8 is a stand-in for
 // within 5 car lengths and not closing faster than 2 mph, and a stored
@@ -370,7 +369,7 @@ void Proxer::Sort(Pair** list, PairCmp cmp, int k) {
 
 void Pair::UpdateDist(void) { dist2 = Len2(dpos.x, dpos.y); }
 
-// Flips a pair vector (the pair seen from the other car); locals in first-use order. Name unproven.
+// Flips a pair vector (the pair seen from the other car); locals in first-use order.
 static inline void ReversePairVector(V2* o, const V2& v) {
     f32 x = v.x;
     f32 sign = -1.0f;

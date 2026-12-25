@@ -1,7 +1,6 @@
 #ifndef GAME_RACERESULTENTRY_H
 #define GAME_RACERESULTENTRY_H
 // Per-car finish record and RaceStandings table (filled by race modes; consumed by gamedo and gameloop).
-// Names unproven.
 #include "game/raceopts.h"
 #include "game/common.h"
 

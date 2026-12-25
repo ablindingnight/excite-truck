@@ -1,6 +1,6 @@
 #ifndef GAME_PATHMOVER_H
 #define GAME_PATHMOVER_H
-// A path follower made by the path manager (pathman.cpp; actseq starts and resets them). Names unproven.
+// A path follower made by the path manager (pathman.cpp; actseq starts and resets them).
 #include "game/common.h"
 
 class PathMover {

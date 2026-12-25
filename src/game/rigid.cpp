@@ -207,7 +207,7 @@ void RigidBody::AccelAt(RVec3* out, const RVec3* point) {
     AddVec3(out, *out, accel);
 }
 
-/* Helper name unproven: hands each pending impulse, scaled by the total weight, to its object. */
+/* Hands each pending impulse, scaled by the total weight, to its object. */
 inline void RigidBody::NotifyAll(void) {
     int i;
     for (i = 0; i < nImp; i++) {

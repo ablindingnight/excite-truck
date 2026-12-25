@@ -12,7 +12,7 @@ class PSys {
 public:
     PSys(int nPart, int nStick, int nAnchor, int nLink);
     ~PSys(void);
-    const RVec3& Pos(int i) const { return pos[i]; }  /* Helper name unproven */
+    const RVec3& Pos(int i) const { return pos[i]; }
     s32 Count(void) const { return nPart; }
     u8* mem;            // offset 0x0
     s32 maxPart;        // offset 0x4
@@ -68,7 +68,7 @@ struct PPinDesc {
     const ValVec3* at;
 };
 
-// Two particles pulled together along an axis of a moving frame. Names unproven.
+// Two particles pulled together along an axis of a moving frame.
 struct PLink {
     s32 a;      // offset 0x0
     s32 b;      // offset 0x4

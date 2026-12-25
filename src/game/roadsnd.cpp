@@ -19,7 +19,7 @@
 
 #include "game/roadsound.h"
 
-// Adds the voice one "sound" node of roadsnd.val describes. Name unproven.
+// Adds the voice one "sound" node of roadsnd.val describes.
 inline void RoadSound::AddSound(ValueNode* node) {
     RoadSoundEntry* e;
     const char* name;

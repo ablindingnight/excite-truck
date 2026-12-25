@@ -1,7 +1,6 @@
 #ifndef GAME_RACEPROG_H
 #define GAME_RACEPROG_H
 // The race's progress (in the StatePacket at 0x560, after the eight per-racer records; GetRaceProgress returns it).
-// Names unproven.
 #include "game/common.h"
 
 struct RaceProgress {

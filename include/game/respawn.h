@@ -7,7 +7,7 @@ struct IdealPoint;
 
 // Where a car is put (placecar.cpp): frame, velocity, optional ideal-line point and signed surface flags. The place-only
 // functions (PlaceCarOnGround, CalculateCarPositionAndDirection, PlaceCarAtTeleport, ...) fill just this part.
-struct CarPlace {  /* Helper name unproven */
+struct CarPlace {
     ValMatrix place;       // offset 0x0
     ValVec3 vel;      // offset 0x30
     IdealPoint* line_start_point;        // offset 0x3C

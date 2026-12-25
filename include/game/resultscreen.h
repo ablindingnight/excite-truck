@@ -24,7 +24,7 @@ struct ResultsScreen {
     u8 noBonus;              // offset 0x10
     u8 pad11[3];
 
-    // Accessor name unproven. The key handler reads the state through it once and directly afterwards,
+    // The key handler reads the state through it once and directly afterwards,
     // so the field is loaded twice.
     int Active(void) const { return state != 0; }
     int CanContinue(void) const { return state == 2; }

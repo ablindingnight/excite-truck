@@ -2,7 +2,6 @@
 #define GAME_ROTVEC_H
 // The rotation of |v| radians about v (Rodrigues' formula), identity for a tiny angle. The physics step, the
 // cameras, the interludes, the network packets and the rider's bones all build their rotations with it.
-// Names unproven.
 #include <revolution/MTX/vec.h>
 #include "game/rmtx.h"
 #include "game/mathutil.h"

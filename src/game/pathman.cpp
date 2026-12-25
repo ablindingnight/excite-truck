@@ -145,7 +145,6 @@ void RegisterPathClient(RigidBody* obj, const char* name, const char* file) {
     AttachEffectEmitter(name, obj);
 }
 
-// Method name unproven.
 inline PathMover* PathMan::CreateGroup(const char* object, const char* path) {
     PathClient* found[0x200];
     int n = 0;

@@ -154,7 +154,7 @@ ActionPrompt gReplayPrompts[7] = {
 // in use, with left and right swapped when the race is mirrored.
 void DrawReplayPrompts(int camera) {
     // The prompt being listed and its action.
-    struct PromptIter {  /* Helper name unproven */
+    struct PromptIter {
         s32 action;
         ActionPrompt* prompt;
     };

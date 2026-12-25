@@ -2,7 +2,7 @@
 #define GAME_ROADSOUND_H
 // A car's road-surface sounds (roadsnd.cpp; tiresnd owns one per car and updates it): one voice per surface,
 // with speed/volume/pitch curves from roadsnd.val. The constructor and AddSound are inline in
-// roadsnd.cpp. Names unproven.
+// roadsnd.cpp.
 #include "game/common.h"
 
 class GameSound;
@@ -25,7 +25,7 @@ public:
     RoadSound(CarBody* car);  // inline in roadsnd.cpp
     virtual ~RoadSound(void);
     virtual void Update(void);
-    void AddSound(ValueNode* node);  // inline in roadsnd.cpp; name unproven
+    void AddSound(ValueNode* node);  // inline in roadsnd.cpp.
 
     CarBody* car;                 // offset 0x4
     int count;                    // offset 0x8

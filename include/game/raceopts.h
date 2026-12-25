@@ -1,7 +1,6 @@
 #ifndef GAME_RACEOPTS_H
 #define GAME_RACEOPTS_H
 // The current race's options: the 0x14-byte tail of world.cpp's RaceSetup (at 0x3E4), which GetWorldRaceOpts returns.
-// Names unproven.
 #include "game/common.h"
 
 // Only proved race-slot bounds use this limit.
