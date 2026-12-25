@@ -1,6 +1,6 @@
 // In-race pause ("escape") menu: resume/restart/options/quit, the
 // confirmation dialog and the "missing controller" popup, drawn from esclyt.val. "escape:" in its
-// debug message suggests escape.cpp;
+// debug message suggests escape.cpp.
 // Talks to: gameloop, overlay, ovlayout, dashhelper, locale, mixer.
 #include "game/overlay.h"
 #include "game/common.h"

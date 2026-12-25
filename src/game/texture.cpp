@@ -1086,7 +1086,7 @@ static inline void RankVisibleTexture(int i) {
     }
 }
 
-// Discards the first state-2 resident slot; ok tells whether a discard record was free. Name unconfirmed.
+// Discards the first state-2 resident slot; ok tells whether a discard record was free.
 static inline void DiscardOneResident(TexCache* cache, int& ok) {
     for (MipSlot* slot = cache->resident; slot; slot = slot->next) {
         if (slot->state == 2) {

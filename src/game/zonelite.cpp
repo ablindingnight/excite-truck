@@ -146,7 +146,7 @@ void UnloadLapModels(void) {
     }
 }
 
-// The helper's original structure and name are unconfirmed.
+// The helper's original structure is unconfirmed.
 static inline s32 LapShown(int view) {
     return gLapDisplays[view].shown;
 }

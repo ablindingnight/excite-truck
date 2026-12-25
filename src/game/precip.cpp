@@ -858,7 +858,7 @@ void RainSystem::Spawn(void) {
     }
 }
 
-// The helper's original structure and name are unconfirmed.
+// The helper's original structure is unconfirmed.
 static inline u32 MistColorV(const ValVec3& c) { return ARGB(0xFF, Alpha(c.x), Alpha(c.y), Alpha(c.z)); }
 
 Mist::Mist(ValueNode* node) {

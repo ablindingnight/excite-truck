@@ -75,9 +75,10 @@ Issues are welcome too. If you are not ready to write a change, [open an issue](
   developers wrote, or a call it feeds. Put the evidence in your change.
 - **Placeholder names are fine.** `unk_80123456`, `lbl_...` and `field80` are honest. A wrong name is worse than
   a placeholder, because it misleads the next reader.
-- **Every name is ours unless its source is shown.** A name is the developers' when a comment or a string in its
-  own code spells it (an error message, an allocation tag, a timer label, a data key). When the string is in another
-  file, say so in a one-line comment at the definition. SDK, Bink and MP3 names come from those libraries.
+- **Every name is ours unless its source is shown.** A name is the developers' when a string in its own code spells
+  it (an error message, an allocation tag, a timer label, a data key), or a comment quotes such a string. When the
+  string is in another file, say so in a one-line comment at the definition. SDK, Bink and MP3 names come from those
+  libraries.
 - If you are not sure, say so in a comment and keep what is there.
 - New real names get an extra look, and the project owner (one of the maintainers) has the last word.
 - Keep the offset comment on a field whose layout is proven.

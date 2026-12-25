@@ -1,6 +1,6 @@
 // Replay viewer: the playback loop with its key/action handling, the
 // on-screen prompt legend (replaylyt.val), camera switching and the "debug replay" A/B-point and
-// movie tool. Names come from the "Replay:" / "replay:" strings;
+// movie tool. The "Replay:" / "replay:" strings give the subject.
 // Replays re-run the physics (RestartPhysics) on the recorded input (playcar's Recorder).
 // Talks to: gameloop (caller), physics, playcar, world, cscript, blimpcam.
 #include "game/overlay.h"

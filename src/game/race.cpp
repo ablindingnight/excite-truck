@@ -1,6 +1,6 @@
 // Race/track registry: reads the track list from tracks.val, maps event
 // type ids to names, and holds the camera-name strings. The "race:" prefix of its messages
-// suggests race.cpp;
+// suggests race.cpp.
 // Event types: zone, excite, freestyle, crush.
 // Talks to: eve, cartype; used by the menus, arenabnd and the results screens.
 #include <string.h>

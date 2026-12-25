@@ -558,7 +558,7 @@ Shadow* AddTreeShadow(ValueNode* node, const V2* pos, f32 scale) {
 }
 
 // Allocate and fill a shadow, then link it into its texture list.
-// This out-of-line operation is also called by ringchal.cpp. Original name unconfirmed.
+// This out-of-line operation is also called by ringchal.cpp.
 Shadow* CreateShadowEntry(ValueNode* node, const ValMatrix* object_frame) {
     Shadow* shadow = gTreeShadowList->Add();
     FillA(shadow, node, object_frame);

@@ -538,7 +538,7 @@ static inline ValueNode* FindTable(const char* name) {
     return GetRaceEventInfo()->node->FindChild(key);
 }
 
-// Original helper structure and name unconfirmed.
+// Original helper structure unconfirmed.
 inline void CrushResults::Init(void) {
     layout = new ("ArtAnimManager") ArtAnimManager(1);
     Load();
@@ -1239,7 +1239,7 @@ inline int CrushSubTaskMgr::CanCountLaps(int car, s32 ai) { return 0; }
 inline int CrushSubTaskMgr::vf1C(int x) { return 0; }
 
 // An awesome kill throws the victim ahead of the killer.
-// Original helper structure and name unconfirmed.
+// Original helper structure unconfirmed.
 static inline void Punt(int attacker, int victim) {
     ValVec3 tgt;
     RVec3 imp;

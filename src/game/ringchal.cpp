@@ -816,7 +816,7 @@ inline RingChalMaster::~RingChalMaster(void) {
 
 
 // Advances ring-challenge timers, ring sets, gem pickups, and car progress each frame.
-// Original helper structure and name unconfirmed.
+// Original helper structure unconfirmed.
 inline void Arena::Step(PlayerData* player) {
     char name[0x1E];
     SetName(name, 0x1E);

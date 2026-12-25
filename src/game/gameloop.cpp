@@ -1,6 +1,6 @@
 // Main game loop: the table of game modes (draw / key / update / enter /
 // leave hooks), mode switching, key routing, per-viewport racing cameras, the idle timeout and the
-// race run loop with its post-race bookkeeping. "gameloop" strings name the unit;
+// race run loop with its post-race bookkeeping. "gameloop" strings name the unit.
 // RunRace has the retry, replay and restart loops; game_loop is one frame of update and DrawRaceFrame
 // draws it. The 25-entry screen-mode table (gGameModeTable, SetGameMode) is unrelated to the GameMode
 // race-rules class.

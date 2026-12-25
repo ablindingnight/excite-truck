@@ -3,7 +3,7 @@
 
 // AIDriver::flags: cleared at the start of each ComputeAiDriveTarget, then set by the step's rules and by the deity's
 // GetDriveTarget / GetGridTarget. 0x100 and 0x1000 are only seen inside the masks 0x1150 (a full stop: steer 0,
-// brake 1) and 0x140 (handbrake), so they stay numbers. Names ours.
+// brake 1) and 0x140 (handbrake), so they stay numbers.
 enum AiFlag {
     kAiNoDodge = 0x1,         // skip the near-car dodge
     kAiNoFollow = 0x2,        // CheckFollowTarget does nothing

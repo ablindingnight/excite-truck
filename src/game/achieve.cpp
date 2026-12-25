@@ -1,6 +1,6 @@
 // Achievements: eight categories with level schedules from
 // achievements.val, per-profile totals saved under 'ACHV', and race/session accumulators with
-// per-model stats. The "Achievements"/"AchievementsGetValue" prefixes come from its messages;
+// per-model stats. The "Achievements"/"AchievementsGetValue" prefixes come from its messages.
 // Totals are committed after a finished race (AchievementsCommitRace / CommitSession).
 // Talks to: ident (profiles), mcsys (save chunk), locale (category names), driver and unlocks.
 #include "game/driver.h"

@@ -521,7 +521,7 @@ static inline bool ChannelsOk(const MP3Info* info) { return info->channelCount =
 static inline bool PcmOk(const MP3Info* info) { return info->pcmSize != 0 && (u32)info->pcmSize <= 0x1200; }
 
 // Returns 1 when the decoder's info is usable: 1 or 2 channels, a sample rate of 8000 to 60000 (and only 11025, 22050
-// or 44100 when strict) and pcmBytes from 1 to 0x1200; otherwise 0.
+// or 44100 when strict) and pcmSize from 1 to 0x1200; otherwise 0.
 int ValidateMp3Format(MP3Info* info, int strict) {
     if (strict) {
         switch (info->sampleRate) {

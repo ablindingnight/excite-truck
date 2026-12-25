@@ -2,7 +2,7 @@
 #define GAME_COMMON_H
 // Things every Excite Truck / Monster Games engine unit seems to share. Each unit's .sbss starts with
 // an 8-byte object whose inline constructor links it into a global list, which
-// suggests a header-level static; the real names are unknown.
+// suggests a header-level static.
 #include <types.h>
 #include <float.h>
 #include "game/argb.h"

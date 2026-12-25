@@ -1272,9 +1272,9 @@ public:
 };
 }  // namespace
 
-// Counts time with wheels down (airborne > 0). When jumped is set (Award kind 6) bumps jumps and effects, then adds
-// jumps counts, each restarting the window; jumps drops to 1 at the top rank and to 0 after 0.8 s down, when effects
-// go to the kStatJumpCombo stat. Ends with CountTracker::Rate.
+// Counts time with wheels down (groundedWheels > 0). When jumped is set (Award kind 6) bumps jumps and effects, then
+// adds jumps counts, each restarting the window; jumps drops to 1 at the top rank and to 0 after 0.8 s down, when
+// effects go to the kStatJumpCombo stat. Ends with CountTracker::Rate.
 inline f32 JumpComboTracker::Rate(const CarBody* race_car) {
     f32 r;
     int n;

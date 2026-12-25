@@ -1,7 +1,7 @@
 // Race flow screens: the per-player "overlay" state machine that picks
 // which screen each viewport shows (intro, pre-race, racing, closure, post-race, results...),
 // creates and destroys those screens, and drives the per-frame draw and key routing. Class names
-// come from the screens' GetName strings;
+// come from the screens' GetName strings.
 // Screens include IntroOverlay, ClosureOverlay and ResultsOverlay.
 // Talks to: gameloop, amaster (race rules), racing, stdoverlay, dashhelper, ovlayout, loading.
 // Overlay screen classes are defined below alongside their per-frame update and draw hooks.
