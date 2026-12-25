@@ -283,7 +283,7 @@ static inline f32 MapTextureV(const V2& origin, f32 size, f32 y, f32 halfScale) 
     return 1.0f - (0.5f + halfScale * y) + origin.y / size;
 }
 
-// Prepare the actual truck-icon output, including relative heading.
+// Prepares the actual truck-icon output, including relative heading.
 static inline void PrepareTruckIcons(TruckDraw* draw, int me, int view) {
     int i;
     memset(draw->icons, 0, sizeof(draw->icons));

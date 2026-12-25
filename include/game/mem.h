@@ -54,8 +54,7 @@ struct HeapBlock {
     SimpleHeap* heap;  // offset 0xC
 };
 
-// A best-fit heap in memory that the owner provides (textures, movies). The class name is in the game's strings;
-// the names of the members and of every method except Dump and the destructor are guesses.
+// A best-fit heap in memory that the owner provides (textures, movies). The class name is in the game's strings.
 struct SimpleHeap {
     SimpleHeap(void* mem, s32 size, u32 alignment) {
         used = 0;

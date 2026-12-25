@@ -66,7 +66,7 @@ void RemoveResourceSetFromList(ResourceSet** list, ResourceSet* set);
 ResourceSet* FindResourceByName(ResourceSet* list, const char* name);
 void CheckPendingResourceGet(const char* name);
 
-/* The header swap uses a byte-swap loop, unlike Swap4 . */
+/* The header swap uses a byte-swap loop, unlike Swap4. */
 // Turns a four-character type code into a printable string (for messages).
 static inline void FourCC(char* text, u32 type) {
     *(u32*)text = type;
