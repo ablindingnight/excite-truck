@@ -286,13 +286,10 @@ void SpringCar::Lap(void) {
 
 // Places the car (sets dead), tells the controller, and drops all spring walls.
 void SpringCar::SetState(const CarPlace* body_state) {
-    int i;
     CarBody::SetState(body_state);
     dead = 1;
     ctl->OnPlaced();
-    for (i = 0; i < 8; i++) {
-        walls[i].owner = 0;
-    }
+    ClearWalls();
 }
 
 // Replay packets are the car body's packet followed by the controller's own data.

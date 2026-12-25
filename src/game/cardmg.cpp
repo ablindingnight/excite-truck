@@ -195,6 +195,18 @@ struct RVec3;
 
 
 
+// Builds a hinged part's frame: the joint position plus the hub offset, turned by the part's axis times its angle.
+static inline void BuildPartFrame(ValMatrix& m, const CarBody& car, const CbJoint& joint, const DamagePart& desc) {
+    m.pos = joint.on->pos;
+    const ValVec3* hub = car.ease + joint.hub;
+    AddVec3(&m.pos, m.pos, *hub);
+    ValVec3 er;
+    ValVec3 e;
+    ScaleVec(&e, &desc.axis, joint.angle);
+    MulVecM(&er, &e, &joint.on->rot);
+    m.rot.SetEuler(er.y, er.x, er.z);
+}
+
 // Swings the hinged parts (hood, decklid, ...). A hanging part (2) is driven by the torque of the
 // wind and car motion about its hinge, damped and limited, and may snap shut and reattach; a bouncing
 // part (4) swings freely between its stops. Both rebuild the part frame on the car each tick.
@@ -252,14 +264,7 @@ void UpdateHingedParts(CarBody* car) {
             joint_state->angle = joint_state->angle + kFrameTime * joint_state->spin;
             joint_state->angle = MaxF(joint_state->angle, -(0.9f * 0.05f));
             ValMatrix m;
-            m.pos = joint_state->on->pos;
-            ValVec3* hub = car->ease + joint_state->hub;
-            AddVec3(&m.pos, m.pos, *hub);
-            ValVec3 e;
-            ScaleVec(&e, &part_desc->axis, joint_state->angle);
-            ValVec3 er;
-            MulVecM(&er, &e, &joint_state->on->rot);
-            m.rot.SetEuler(er.y, er.x, er.z);
+            BuildPartFrame(m, *car, *joint_state, *part_desc);
             joint_state->prev = joint_state->cur;
             ComposeFrameTransform(&joint_state->cur, &car->world, &m);
             if (!joint_state->valid) {
@@ -274,14 +279,7 @@ void UpdateHingedParts(CarBody* car) {
                 joint_state->spin = -joint_state->spin;
             }
             ValMatrix m;
-            m.pos = joint_state->on->pos;
-            ValVec3* hub = car->ease + joint_state->hub;
-            AddVec3(&m.pos, m.pos, *hub);
-            ValVec3 e;
-            ScaleVec(&e, &part_desc->axis, joint_state->angle);
-            ValVec3 er;
-            MulVecM(&er, &e, &joint_state->on->rot);
-            m.rot.SetEuler(er.y, er.x, er.z);
+            BuildPartFrame(m, *car, *joint_state, *part_desc);
             joint_state->prev = joint_state->cur;
             if (GetPhysicsRaceOpts()->flags & 2) {
                 ValMatrix cf = car->world;

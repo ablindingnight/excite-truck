@@ -257,6 +257,10 @@ void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
     curve->loB = curve->drag + -2.0f * b * peakRpm;
     curve->loC = peak2 + b * Sq(peakRpm);
 }
+// Whether the car is boosting by timer or by flag.
+static inline int IsBoostActive(const CarBody* car) {
+    return car->IsBoosting() || car->usingBoost;
+}
 // Not called.
 static f32 RpmFromRad(f32 angular_speed) { return angular_speed / (2.0f * M_PI / 60.0f); }
 
@@ -852,6 +856,14 @@ static inline const Vec* RightOf(CarBody* car) {
     return &m->rot.x;
 }
 
+// Fills a backfire event for this car's exhaust at the current engine rpm.
+static inline void FillBackfire(BackfireEvt* ev, CarBody* car) {
+    ev->car = car->index;
+    ev->x = 1.0f;
+    ev->engineRpm = car->engineRpm;
+    ev->mode = -1;
+}
+
 // Before a physics step: copy the solver's wheel ground points/normals in, run the timers (stun, wheelie, air,
 // boost, heat, spin), apply the self-righting, stunt, landing, ramp, water, slope and steering forces/torques,
 // track boost/overheat state and tricks (flips and spins counted while airborne), and drive the sound/FX hooks.
@@ -902,10 +914,7 @@ void CarBody::PreStep(void) {
     }
     if (boostTime > 0.01f || usingBoost) {
         BackfireEvt ev;
-        ev.car = index;
-        ev.x = 1.0f;
-        ev.engineRpm = engineRpm;
-        ev.mode = -1;
+        FillBackfire(&ev, this);
         AppendPhysMsg(kPhysMsgBackfire, &ev, sizeof(ev));
     }
     if (smoothed_throttle - throttleInput > 0.2f) {
@@ -913,10 +922,7 @@ void CarBody::PreStep(void) {
         if (RandomInt(4, 10) < 3) {
             car_sound->PlayBackfire();
             BackfireEvt ev;
-            ev.car = index;
-            ev.x = 1.0f;
-            ev.engineRpm = engineRpm;
-            ev.mode = -1;
+            FillBackfire(&ev, this);
             AppendPhysMsg(kPhysMsgBackfire, &ev, sizeof(ev));
         }
     }
@@ -1369,10 +1375,7 @@ void CarBody::PreStep(void) {
             usingBoost = 1;
         }
         if (groundedWheels >= 3) {
-            int boosting = 1;
-            if (!IsBoosting() && !usingBoost) {
-                boosting = 0;
-            }
+            int boosting = IsBoostActive(this);
             if (!boosting || !OnGas()) {
                 if (speed > speed_limit) {
                     f32 over = LerpRange(speed_limit, Mph(5.0f) + speed_limit, 0.0f, 1.0f, speed);
@@ -1956,12 +1959,9 @@ void StepCarBodies(void) {
             clutch = 0.0f;
         }
         // Enforce surface/boost top-speed cap, push solver controls, and post-step.
-        boosting = 1;
         car->requested_drive_throttle = throttle;
         vmax = car->speed_limit;
-        if (!car->IsBoosting() && !car->usingBoost) {
-            boosting = 0;
-        }
+        boosting = IsBoostActive(car);
         if (boosting && car->OnGas()) {
             vmax = Mph(car->GetTopSpeed()) - Mph(10.0f);
         }
@@ -1984,10 +1984,7 @@ void StepCarBodies(void) {
             if (throttle < out) {
                 out = throttle;
             }
-            boosting = 1;
-            if (!car->IsBoosting() && !car->usingBoost) {
-                boosting = 0;
-            }
+            boosting = IsBoostActive(car);
             if (!boosting) {
                 throttle = LerpClamped(out, throttle, 1.0f + car->boostTime);
             } else {

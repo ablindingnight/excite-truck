@@ -53,6 +53,15 @@ static inline RVec3 VMax(const ValVec3& a, const ValVec3& b) {
     return RVec3(MaxF(a.x, b.x), MaxF(a.y, b.y), MaxF(a.z, b.z));
 }
 
+// Grows the box lo..hi to include point p.
+static inline void GrowBounds(RVec3* lo, RVec3* hi, const RVec3& p) {
+    lo->x = MinF(lo->x, p.x);
+    lo->y = MinF(lo->y, p.y);
+    lo->z = MinF(lo->z, p.z);
+    hi->x = MaxF(hi->x, p.x);
+    hi->y = MaxF(hi->y, p.y);
+    hi->z = MaxF(hi->z, p.z);
+}
 
 int CollideSphereWithPoint(CollShape* shape, const RVec3* sphere_center, const RVec3* contact_point, int surface,
                            CollShape* other_shape, f32 sphere_radius);
@@ -973,63 +982,6 @@ void SphereCollideTube(SphereShape* sphere, TubeShape* tube) {
     CollideSphereCapsule(sphere, &sphere->world_center, tube, sphere->radius);
 }
 
-// Sets flat sphere q's radius from how edge-on it is to sphere p, then collides them.
-void CollideSphereFlatSphere(SphereShape* sphere, FlatSphereShape* flat_sphere) {
-    RVec3* c = &sphere->world_center;
-    RVec3 d;
-    SubtractVec3(&d, *c, flat_sphere->world_center);
-    f32 distance_squared = PSVECSquareDistance(c, &flat_sphere->world_center);
-    f32 r;
-    if (distance_squared > 0.1f) {
-        f32 inv = 1.0f / (f32)sqrt(distance_squared);
-        ScaleVector(&d, d, inv);
-        f32 k = FAbs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
-        r = Lerp(flat_sphere->across, flat_sphere->along, k);
-    } else {
-        r = MaxF(flat_sphere->across, flat_sphere->along);
-    }
-    flat_sphere->radius = r;
-    CollideSphereSphere(sphere, flat_sphere, 0, 0);
-}
-
-// Sets flat sphere q's radius from how edge-on it is to p, then collides them.
-void CollideTubeFlatSphere(TubeShape* tube, FlatSphereShape* flat_sphere) {
-    const ValMatrix* f = tube->frame;
-    RVec3 d;
-    SubtractVec3(&d, f->pos, flat_sphere->world_center);
-    f32 distance_squared = PSVECSquareDistance(&f->pos, &flat_sphere->world_center);
-    f32 r;
-    if (distance_squared > 0.1f) {
-        f32 inv = 1.0f / (f32)sqrt(distance_squared);
-        ScaleVector(&d, d, inv);
-        f32 c = FAbs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
-        r = Lerp(flat_sphere->across, flat_sphere->along, c);
-    } else {
-        r = MaxF(flat_sphere->across, flat_sphere->along);
-    }
-    flat_sphere->radius = r;
-    SphereCollideTube(flat_sphere, tube);
-}
-
-// Sets flat sphere p's radius from how edge-on it is to box q, then collides them.
-void CollideFlatSphereBox(FlatSphereShape* flat_sphere, BoxShape* box, const RVec3* off, const RVec3* dir) {
-    RVec3 c = box->GetPosition();
-    RVec3 d;
-    SubtractVec3(&d, c, flat_sphere->world_center);
-    f32 distance_squared = PSVECSquareDistance(&c, &flat_sphere->world_center);
-    f32 r;
-    if (distance_squared > 0.1f) {
-        f32 inv = 1.0f / (f32)sqrt(distance_squared);
-        ScaleVector(&d, d, inv);
-        f32 k = FAbs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
-        r = Lerp(flat_sphere->across, flat_sphere->along, k);
-    } else {
-        r = MaxF(flat_sphere->across, flat_sphere->along);
-    }
-    flat_sphere->radius = r;
-    CollideSphereWithBox(flat_sphere, box, off, dir);
-}
-
 // Sets the flat sphere's radius for a target at contact_point: `across` when the target is level with it, moving to
 // `along` as the target lines up with its axis (frame y). Very close in, the larger of the two.
 static inline void FlatRadius(FlatSphereShape* flat_sphere, const RVec3* contact_point) {
@@ -1049,6 +1001,26 @@ static inline void FlatRadius(FlatSphereShape* flat_sphere, const RVec3* contact
     flat_sphere->radius = r;
 }
 
+// Sets flat sphere q's radius from how edge-on it is to sphere p, then collides them.
+void CollideSphereFlatSphere(SphereShape* sphere, FlatSphereShape* flat_sphere) {
+    FlatRadius(flat_sphere, &sphere->world_center);
+    CollideSphereSphere(sphere, flat_sphere, 0, 0);
+}
+
+// Sets flat sphere q's radius from how edge-on it is to p, then collides them.
+void CollideTubeFlatSphere(TubeShape* tube, FlatSphereShape* flat_sphere) {
+    const ValMatrix* f = tube->frame;
+    FlatRadius(flat_sphere, &f->pos);
+    SphereCollideTube(flat_sphere, tube);
+}
+
+// Sets flat sphere p's radius from how edge-on it is to box q, then collides them.
+void CollideFlatSphereBox(FlatSphereShape* flat_sphere, BoxShape* box, const RVec3* off, const RVec3* dir) {
+    RVec3 c = box->GetPosition();
+    FlatRadius(flat_sphere, &c);
+    CollideSphereWithBox(flat_sphere, box, off, dir);
+}
+
 // Sets both flat spheres' radii from how edge-on they are to each other, then collides them.
 void CollideFlatSpheres(FlatSphereShape* flat_sphere, FlatSphereShape* other_flat_sphere) {
     FlatRadius(flat_sphere, &other_flat_sphere->world_center);
@@ -1058,20 +1030,7 @@ void CollideFlatSpheres(FlatSphereShape* flat_sphere, FlatSphereShape* other_fla
 
 // Sets flat sphere p's radius from how edge-on it is to ring q, then collides them.
 void CollideFlatSphereRing(FlatSphereShape* flat_sphere, RingVol* ring) {
-    const RVec3* c = &ring->frame->pos;
-    RVec3 d;
-    SubtractVec3(&d, *c, flat_sphere->world_center);
-    f32 distance_squared = PSVECSquareDistance(c, &flat_sphere->world_center);
-    f32 r;
-    if (distance_squared > 0.1f) {
-        f32 inv = 1.0f / (f32)sqrt(distance_squared);
-        ScaleVector(&d, d, inv);
-        f32 k = FAbs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
-        r = Lerp(flat_sphere->across, flat_sphere->along, k);
-    } else {
-        r = MaxF(flat_sphere->across, flat_sphere->along);
-    }
-    flat_sphere->radius = r;
+    FlatRadius(flat_sphere, &ring->frame->pos);
     CollideSphereRing(flat_sphere, ring);
 }
 
@@ -2417,12 +2376,7 @@ void BoxShape::GetBounds(RVec3* lo, RVec3* hi) const {
         const ValMatrix* m = GetFrame();
         MulVecM(&w, &corners[i], &m->rot);
         AddVec3(&w, w, m->pos);
-        lo->x = MinF(lo->x, w.x);
-        lo->y = MinF(lo->y, w.y);
-        lo->z = MinF(lo->z, w.z);
-        hi->x = MaxF(hi->x, w.x);
-        hi->y = MaxF(hi->y, w.y);
-        hi->z = MaxF(hi->z, w.z);
+        GrowBounds(lo, hi, w);
     }
 }
 
@@ -2618,12 +2572,7 @@ void RingVol::GetBounds(RVec3* lo, RVec3* hi) const {
         const ValMatrix* m = this->frame;
         MulVecM(&w, &corners[i], &m->rot);
         AddVec3(&w, w, m->pos);
-        lo->x = MinF(lo->x, w.x);
-        lo->y = MinF(lo->y, w.y);
-        lo->z = MinF(lo->z, w.z);
-        hi->x = MaxF(hi->x, w.x);
-        hi->y = MaxF(hi->y, w.y);
-        hi->z = MaxF(hi->z, w.z);
+        GrowBounds(lo, hi, w);
     }
 }
 
@@ -2683,12 +2632,7 @@ void PolyShape::GetBounds(RVec3* lo, RVec3* hi) const {
     TransformPointByMtx(&pts[1], this->hi, this->frame);
     *lo = *hi = pts[0];
     for (u32 i = 1; i < ARRAY_SIZE(pts); i++) {
-        lo->x = MinF(lo->x, pts[i].x);
-        lo->y = MinF(lo->y, pts[i].y);
-        lo->z = MinF(lo->z, pts[i].z);
-        hi->x = MaxF(hi->x, pts[i].x);
-        hi->y = MaxF(hi->y, pts[i].y);
-        hi->z = MaxF(hi->z, pts[i].z);
+        GrowBounds(lo, hi, pts[i]);
     }
     hi->x += 1.5f;
     hi->z += 1.5f;
