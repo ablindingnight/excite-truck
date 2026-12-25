@@ -2462,8 +2462,8 @@ void RagdollShape::Collide(CollShape* other) {
             Shift(&x, &c);
             RVec3 at;
             RVec3 push;
-            PushPSysFromBox(this->particle_system, &x, box->HalfSize(), vel, spin, this->first_particle,
-                            this->particle_end, &at, &push);
+            this->particle_system->PushFromBox(&x, box->HalfSize(), vel, spin, this->first_particle,
+                                               this->particle_end, &at, &push);
             if (PSVECDotProduct(&push, &push) > 10.0f) {
                 ProcessCollisionResponse(other, 0, at, push, RVec3(0.0f, 1.0f, 0.0f), this->surface);
             }
@@ -2485,14 +2485,14 @@ void RagdollShape::Collide(CollShape* other) {
                 vel = body->vel;
                 spin = body->avel;
             }
-            PushPSysFromBox(this->particle_system, ((BoxShape*)other)->GetFrame(), ((BoxShape*)other)->HalfSize(), vel,
-                            spin, 0, -1, 0, 0);
+            this->particle_system->PushFromBox(((BoxShape*)other)->GetFrame(), ((BoxShape*)other)->HalfSize(), vel,
+                                               spin, 0, -1, 0, 0);
         }
     } else if (other->type == 'POLY') {
         s32 n = 0;
         RVec3* pts;
         RVec3* old;
-        GetPSysParticles(this->particle_system, &n, &pts, &old);
+        this->particle_system->GetParticles(&n, &pts, &old);
         for (int i = 0; i < n; i++) {
             RVec3 hit;
             f32 depth;

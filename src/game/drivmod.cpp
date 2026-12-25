@@ -175,7 +175,7 @@ DriverModel* CreateFullBodyDriverModel(const char* name, int skel, int inst) {
         {6, &driver_model->body, 0},
     };
     PSysObj* sys = CreatePSysObj(7, 6, 5);
-    InitPSys(sys, 7, verts, 6, edges, 5, pins);
+    sys->Init(7, verts, 6, edges, 5, pins);
     driver_model->sys = sys;
     driver_model->fC4 = 0.0f;
     driver_model->gear_gate_y = 0.0f;
@@ -245,7 +245,7 @@ DriverModel* CreateDriverModel(const char* name, int skel, int inst) {
         {5, &driver_model->wheelMtx, 0}, {6, &driver_model->body, 0},
     };
     PSysObj* sys = CreatePSysObj(7, 6, 5);
-    InitPSys(sys, 7, verts, 6, edges, 5, pins);
+    sys->Init(7, verts, 6, edges, 5, pins);
     driver_model->sys = sys;
     driver_model->fC4 = 0.0f;
     driver_model->gear_gate_y = 0.0f;
@@ -409,8 +409,8 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     Mat3Mul(&d->rest.rot, &rot, &d->body.rot);
     d->rest.pos = d->body.pos;
     ComputeJointWorldMatrix(&d->wheelMtx, d->wheel, &m);
-    StepPSysAndGetPoints(d->sys, pts, &cnt, RVec3(0.0f, -1000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f),
-                         RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+    d->sys->StepAndGetPoints(pts, &cnt, RVec3(0.0f, -1000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f),
+                             RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
     n = 32;
     CopyBoneSet(d->skel, bones, &n);
     // The game builds this pose and never reads it (its user was stripped). The loop reads rot.

@@ -35,13 +35,6 @@ struct PAnchor {
     u8 on;            // offset 0x14
 };
 
-
-
-void IntegratePSys(PSys* sys);
-void RelaxPhysicsConstraints(PSys* sys);
-void ResetPSysAccel(PSys* sys);
-void StepPSys(PSys* sys);
-
 // Makes one "psys_mem" block for nPart particles (pos, old, acc, collision_radii, particle_masses, free), nStick
 // sticks, nAnchor anchors and nLink links (links 0 if none), all empty; dt is 1/60 s, gravity -9.81 in y, up +y, org 0.
 PSys::PSys(int nPart, int nStick, int nAnchor, int nLink) {
@@ -151,25 +144,25 @@ static inline void AddAnchorAt(PSys* sys, s32 part_index, const ValMatrix* ancho
 }
 
 // Verlet step for each of the nPart particles: pos = 1.995f * pos - 0.995f * old + acc * dt * dt, and old takes the
-// previous pos. StepPSys runs it before the constraint relaxation and the acceleration reset.
-void IntegratePSys(PSys* sys) {
-    for (int i = 0; i < sys->nPart; i++) {
-        RVec3* position = &sys->pos[i];
-        RVec3* previous_position = &sys->old[i];
-        RVec3* acceleration = &sys->acc[i];
+// previous pos. PSys::Step runs it before the constraint relaxation and the acceleration reset.
+void PSys::Integrate(void) {
+    for (int i = 0; i < nPart; i++) {
+        RVec3* position = &pos[i];
+        RVec3* previous_position = &old[i];
+        RVec3* acceleration = &acc[i];
         RVec3 t = *position;
         ScaleVector(position, *position, 1.995f);
         position->AddScaled(*previous_position, -0.995f);
-        f32 dt = sys->dt;
-        f32 dt2 = dt * dt;
+        f32 step_dt = dt;
+        f32 dt2 = step_dt * step_dt;
         position->AddScaled(*acceleration, dt2);
         *previous_position = t;
     }
 }
 
-void ResetPSysAccel(PSys* sys) {
-    for (int i = 0; i < sys->nPart; i++) {
-        CopyVec(&sys->acc[i], &sys->gravity);
+void PSys::ResetAccel(void) {
+    for (int i = 0; i < nPart; i++) {
+        CopyVec(&acc[i], &gravity);
     }
 }
 
@@ -178,7 +171,7 @@ void ResetPSysAccel(PSys* sys) {
 // along the link's frame axis, sticks restore their rest length (slack sticks only resist stretching), and
 // particles below the ground plane are pushed back out, losing their normal velocity and some of the rest
 // to friction.
-void RelaxPhysicsConstraints(PSys* sys) {
+void PSys::RelaxConstraints(void) {
     int pass;
     int i;
     RVec3 axis;
@@ -189,22 +182,22 @@ void RelaxPhysicsConstraints(PSys* sys) {
     RVec3 r;
     for (pass = 0; pass < 2; pass++) {
         // Snap active anchors to their world transforms, then project directional link constraints.
-        for (i = 0; i < sys->nAnchor; i++) {
-            PAnchor* a = &sys->anchors[i];
+        for (i = 0; i < nAnchor; i++) {
+            PAnchor* a = &anchors[i];
             if (a->on) {
-                TransformPointByMtx(&sys->pos[a->idx], a->local, a->mtx);
+                TransformPointByMtx(&pos[a->idx], a->local, a->mtx);
             }
         }
-        for (i = 0; i < sys->nLink; i++) {
-            PLink* link = &sys->links[i];
-            RVec3* pa = &sys->pos[link->a];
-            RVec3* pb = &sys->pos[link->b];
-            f32 wb = sys->particle_masses[link->b];
-            f32 wa = sys->particle_masses[link->a];
-            if (!sys->free[link->a]) {
+        for (i = 0; i < nLink; i++) {
+            PLink* link = &links[i];
+            RVec3* pa = &pos[link->a];
+            RVec3* pb = &pos[link->b];
+            f32 wb = particle_masses[link->b];
+            f32 wa = particle_masses[link->a];
+            if (!free[link->a]) {
                 wb = 0.01f;
             }
-            if (!sys->free[link->b]) {
+            if (!free[link->b]) {
                 wa = 0.01f;
             }
             MulVecM(&axis, &link->d, &link->g->rot);
@@ -219,16 +212,16 @@ void RelaxPhysicsConstraints(PSys* sys) {
             AddScaledVec3(pb, *pb, proj, -wa * k);
         }
         // Enforce stick distance constraints weighted by inverse particle masses.
-        for (i = 0; i < sys->nStick; i++) {
-            PStick* st = &sys->sticks[i];
-            RVec3* pa = &sys->pos[st->a];
-            RVec3* pb = &sys->pos[st->b];
-            f32 wb = sys->particle_masses[st->b];
-            f32 wa = sys->particle_masses[st->a];
-            if (!sys->free[st->a]) {
+        for (i = 0; i < nStick; i++) {
+            PStick* st = &sticks[i];
+            RVec3* pa = &pos[st->a];
+            RVec3* pb = &pos[st->b];
+            f32 wb = particle_masses[st->b];
+            f32 wa = particle_masses[st->a];
+            if (!free[st->a]) {
                 wb = 0.01f;
             }
-            if (!sys->free[st->b]) {
+            if (!free[st->b]) {
                 wa = 0.01f;
             }
             SubVec(&d2, pb, pa);
@@ -242,14 +235,14 @@ void RelaxPhysicsConstraints(PSys* sys) {
             }
         }
         // Push particles out of the ground plane and damp tangential sliding motion.
-        for (i = 0; i < sys->nPart; i++) {
-            RVec3* p = &sys->pos[i];
-            SubVec(&v, p, &sys->old[i]);
-            SubVec(&r, p, &sys->org);
-            f32 h = PSVECDotProduct(&r, &sys->up) - sys->collision_radii[i];
+        for (i = 0; i < nPart; i++) {
+            RVec3* p = &pos[i];
+            SubVec(&v, p, &old[i]);
+            SubVec(&r, p, &org);
+            f32 h = PSVECDotProduct(&r, &up) - collision_radii[i];
             if (h < 0.0f) {
-                AddScaledVec3(p, *p, sys->up, -h);
-                AddScaledVec3(&v, v, sys->up, -PSVECDotProduct(&sys->up, &v));
+                AddScaledVec3(p, *p, up, -h);
+                AddScaledVec3(&v, v, up, -PSVECDotProduct(&up, &v));
                 f32 vv = PSVECDotProduct(&v, &v);
                 if (vv > 0.00001f * 0.00001f) {
                     f32 f = (0.1f * 0.05f) / (f32)sqrt(vv);
@@ -263,10 +256,10 @@ void RelaxPhysicsConstraints(PSys* sys) {
     }
 }
 
-void StepPSys(PSys* sys) {
-    IntegratePSys(sys);
-    RelaxPhysicsConstraints(sys);
-    ResetPSysAccel(sys);
+void PSys::Step(void) {
+    Integrate();
+    RelaxConstraints();
+    ResetAccel();
 }
 
 void PSysBegin(void) {}
@@ -283,61 +276,61 @@ PSysObj* CreatePSysObjFromDesc(const PSysDesc* desc) {
 
 void DeletePSysObj(PSysObj* sys) { delete sys; }
 
-void InitPSys(PSys* sys, int vertex_count, const PanelVert* vertices, int edge_count, const PEdgeDesc* edges,
-              int pin_count, const PPinDesc* pins) {
+void PSys::Init(int vertex_count, const PanelVert* vertices, int edge_count, const PEdgeDesc* edges, int pin_count,
+                const PPinDesc* pins) {
     int i;
-    sys->nPart = 0;
-    sys->nStick = 0;
-    sys->nAnchor = 0;
-    sys->nLink = 0;
+    nPart = 0;
+    nStick = 0;
+    nAnchor = 0;
+    nLink = 0;
     for (i = 0; i < vertex_count; i++, vertices++) {
-        AddPart(sys, &vertices->pos, vertices->mass, vertices->collision_radius);
+        AddPart(this, &vertices->pos, vertices->mass, vertices->collision_radius);
     }
     for (i = 0; i < edge_count; i++) {
         f32 stiff = edges[i].stiff;
         if (FAbs(stiff) <= FLT_EPSILON) {
             stiff = 1.0f;
         }
-        AddStick(sys, edges[i].a, edges[i].b, edges[i].extra, stiff);
+        AddStick(this, edges[i].a, edges[i].b, edges[i].extra, stiff);
     }
     for (i = 0; i < pin_count; i++, pins++) {
         if (pins->at) {
             const ValMatrix* matrix = pins->mtx;
-            AddAnchorAt(sys, pins->idx, matrix, pins->at);
+            AddAnchorAt(this, pins->idx, matrix, pins->at);
         } else {
             const s32 index = pins->idx;
             const ValMatrix* matrix = pins->mtx;
-            const RVec3* point = &sys->pos[index];
-            AddAnchorAt(sys, index, matrix, point);
+            const RVec3* point = &pos[index];
+            AddAnchorAt(this, index, matrix, point);
         }
     }
 }
 
 // Refills the system from a PSysDesc with owner as the frame (a ValMatrix): a particle per vertex at its position
 // moved by owner, a stick per edge (stiff as given), each pin anchored to owner at its point, each link set on owner.
-void InitPSysFromDesc(PSys* sys, const PSysDesc* desc, const void* owner) {
+void PSys::InitFromDesc(const PSysDesc* desc, const void* owner) {
     int i;
-    sys->nPart = 0;
-    sys->nStick = 0;
-    sys->nAnchor = 0;
-    sys->nLink = 0;
+    nPart = 0;
+    nStick = 0;
+    nAnchor = 0;
+    nLink = 0;
     for (i = 0; i < desc->nVerts; i++) {
         const PanelVert* vertex = &desc->verts[i];
         const ValMatrix* m = (const ValMatrix*)owner;
         RVec3 p;
         TransformPointByMtx(&p, vertex->pos, m);
-        AddPart(sys, &p, vertex->mass, vertex->collision_radius);
+        AddPart(this, &p, vertex->mass, vertex->collision_radius);
     }
     for (i = 0; i < desc->nEdges; i++) {
         const PEdgeDesc* edge = &desc->edges[i];
-        AddStick(sys, edge->a, edge->b, edge->extra, edge->stiff);
+        AddStick(this, edge->a, edge->b, edge->extra, edge->stiff);
     }
     for (i = 0; i < desc->nPins; i++) {
-        AddAnchor(sys, desc->pins[i].idx, (const ValMatrix*)owner, desc->pins[i].at);
+        AddAnchor(this, desc->pins[i].idx, (const ValMatrix*)owner, desc->pins[i].at);
     }
     for (i = 0; i < desc->nLinks; i++) {
         const PLink* link = &desc->links[i];
-        AddLink(sys, link->a, link->b, link->c, &link->d, (const ValMatrix*)owner);
+        AddLink(this, link->a, link->b, link->c, &link->d, (const ValMatrix*)owner);
     }
 }
 
@@ -363,35 +356,35 @@ static inline void ApplyAcceleration(PSys* sys, const RVec3* acceleration) {
     }
 }
 
-void StepPSysAndGetPoints(PSys* sys, RVec3* out, s32* point_count, const RVec3& org, const RVec3& up, const RVec3& push,
-                          const RVec3&) {
-    sys->org = org;
-    sys->up = up;
+void PSys::StepAndGetPoints(RVec3* out, s32* point_count, const RVec3& ground_org, const RVec3& ground_up,
+                            const RVec3& push, const RVec3&) {
+    org = ground_org;
+    up = ground_up;
     RVec3 acceleration;
     ScaleVector(&acceleration, push, 1.0f / Lb(200.0f));
-    ApplyAcceleration(sys, &acceleration);
-    StepPSys(sys);
-    s32 k = sys->Count();
-    for (int j = 0; j < sys->nPart; j++) {
-        CopyVec(out, &sys->Pos(j));
+    ApplyAcceleration(this, &acceleration);
+    Step();
+    s32 k = Count();
+    for (int j = 0; j < nPart; j++) {
+        CopyVec(out, &Pos(j));
         out++;
     }
     *point_count = k;
 }
 
-void StepPSysWithForce(PSys* sys, const RVec3& org, const RVec3& up, const RVec3& push, const RVec3&) {
-    sys->org = org;
-    sys->up = up;
+void PSys::StepWithForce(const RVec3& ground_org, const RVec3& ground_up, const RVec3& push, const RVec3&) {
+    org = ground_org;
+    up = ground_up;
     RVec3 acceleration;
     ScaleVector(&acceleration, push, 1.0f / Lb(200.0f));
-    ApplyAcceleration(sys, &acceleration);
-    StepPSys(sys);
+    ApplyAcceleration(this, &acceleration);
+    Step();
 }
 
 // Keeps particles [first, last) out of a box (frame m, half extents half): a particle that ends the step inside
 // is pushed back out through the face it came in by. Optionally returns the weighted mean of the pushed
 // particles (center) and their accumulated push (push).
-// Inline implementation of PushPSysFromBox.
+// Inline implementation of PSys::PushFromBox.
 static inline void BoxPush(PSys* sys, const ValMatrix* box_frame, const RVec3& half, const RVec3& vel, int first,
                            int last, RVec3* center, RVec3* push) {
     if (last < 0) {
@@ -451,30 +444,30 @@ static inline void BoxPush(PSys* sys, const ValMatrix* box_frame, const RVec3& h
     }
 }
 
-void PushPSysFromBox(PSys* sys, const ValMatrix* box_frame, const RVec3& half, const RVec3& vel, const RVec3& spin,
-                     int first, int last, RVec3* center, RVec3* push) {
-    BoxPush(sys, box_frame, half, vel, first, last, center, push);
+void PSys::PushFromBox(const ValMatrix* box_frame, const RVec3& half, const RVec3& vel, const RVec3& spin, int first,
+                       int last, RVec3* center, RVec3* push) {
+    BoxPush(this, box_frame, half, vel, first, last, center, push);
 }
 
-void GetPSysParticles(PSys* sys, s32* part_count, RVec3** pos, RVec3** old) {
-    *part_count = sys->nPart;
-    *pos = sys->pos;
-    *old = sys->old;
+void PSys::GetParticles(s32* part_count, RVec3** out_pos, RVec3** out_old) {
+    *part_count = nPart;
+    *out_pos = pos;
+    *out_old = old;
 }
 
 // Debug draw: each stick as a line between its two particles, carried into the frame m.
-void DrawPSysSticks(PSys* sys, const ValMatrix* draw_frame) {
+void PSys::DrawSticks(const ValMatrix* draw_frame) {
     u32 col;
-    int n = sys->nStick;
+    int n = nStick;
     int i = 0;
     if (n > 0) {
         col = kRed;
         for (; i < n; i++) {
-            PStick* st = &sys->sticks[i];
+            PStick* st = &sticks[i];
             int ia = st->a;
             int ib = st->b;
-            RVec3 a = sys->pos[ia];
-            RVec3 b = sys->pos[ib];
+            RVec3 a = pos[ia];
+            RVec3 b = pos[ib];
             RVec3 wa;
             RVec3 wb;
             TransformPointByMtx(&wa, a, draw_frame);

@@ -7,6 +7,10 @@
 struct PStick;
 struct PAnchor;
 struct PLink;
+struct PanelVert;
+struct PEdgeDesc;
+struct PPinDesc;
+struct PSysDesc;
 
 class PSys {
 public:
@@ -14,6 +18,24 @@ public:
     ~PSys(void);
     const RVec3& Pos(int i) const { return pos[i]; }
     s32 Count(void) const { return nPart; }
+    void Integrate(void);
+    void ResetAccel(void);
+    void RelaxConstraints(void);
+    void Step(void);
+    void Init(int vertex_count, const PanelVert* vertices, int edge_count, const PEdgeDesc* edges, int pin_count,
+              const PPinDesc* pins);
+    void InitFromDesc(const PSysDesc* desc, const void* owner);
+    // One step under gravity and a push, with the ground plane at ground_org facing ground_up; the last vector is
+    // unused. The first one also copies the points out.
+    void StepAndGetPoints(RVec3* out, s32* point_count, const RVec3& ground_org, const RVec3& ground_up,
+                          const RVec3& push, const RVec3&);
+    void StepWithForce(const RVec3& ground_org, const RVec3& ground_up, const RVec3& push, const RVec3&);
+    // Pushes particles [first, last) out of a moving box.
+    void PushFromBox(const ValMatrix* box_frame, const RVec3& half, const RVec3& vel, const RVec3& spin, int first,
+                     int last, RVec3* center, RVec3* push);
+    void GetParticles(s32* part_count, RVec3** out_pos, RVec3** out_old);
+    void DrawSticks(const ValMatrix* draw_frame);
+
     u8* mem;            // offset 0x0
     s32 maxPart;        // offset 0x4
     s32 maxStick;       // offset 0x8
@@ -44,7 +66,7 @@ public:
     ~PSysObj(void) {}
 };
 
-// A distance constraint between two particles in an InitPSys mesh.
+// A distance constraint between two particles in a PSys::Init mesh.
 struct PEdgeDesc {
     s32 a;      // offset 0x0
     s32 b;      // offset 0x4
@@ -94,18 +116,6 @@ void PSysEnd(void);
 PSysObj* CreatePSysObj(int nPart, int nStick, int nAnchor);
 PSysObj* CreatePSysObjFromDesc(const PSysDesc* desc);
 void DeletePSysObj(PSysObj* sys);
-void InitPSys(PSys* sys, int vertex_count, const PanelVert* vertices, int edge_count, const PEdgeDesc* edges,
-              int pin_count, const PPinDesc* pins);
-void InitPSysFromDesc(PSys* sys, const PSysDesc* desc, const void* owner);
 void SetPanelVelocity(PSys* sys, const RVec3* vel, const RVec3* center, const RVec3* avel);
-// One step under gravity and a push; the last vector is unused. The first one also copies the points out.
-void StepPSysAndGetPoints(PSys* sys, RVec3* out, s32* point_count, const RVec3& org, const RVec3& up, const RVec3& push,
-                          const RVec3&);
-void StepPSysWithForce(PSys* sys, const RVec3& org, const RVec3& up, const RVec3& push, const RVec3& );
-// Pushes particles [first, last) out of a moving box.
-void PushPSysFromBox(PSys* sys, const ValMatrix* box_frame, const RVec3& half, const RVec3& vel, const RVec3& spin,
-                     int first, int last, RVec3* center, RVec3* push);
-void GetPSysParticles(PSys* sys, s32* part_count, RVec3** pos, RVec3** old);
-void DrawPSysSticks(PSys* sys, const ValMatrix* draw_frame);
 
 #endif

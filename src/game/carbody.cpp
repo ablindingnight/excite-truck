@@ -2455,7 +2455,7 @@ void CarBody::FreeFlappingParts(void) {
 // Builds the body's spring system: per attachment point a pinned particle and a free one, joined by an edge.
 void CarBody::BuildSpringSystem(void) {
     if (body_particle_system) {
-        InitPSysFromDesc(body_particle_system, mesh, &world);
+        body_particle_system->InitFromDesc(mesh, &world);
     }
     if (aerialSys) {
         PanelVert verts[8];
@@ -2480,7 +2480,7 @@ void CarBody::BuildSpringSystem(void) {
             pins[i].mtx = &world;
             pins[i].at = 0;
         }
-        InitPSys(aerialSys, vertex_count, verts, edge_count, edges, pin_count, pins);
+        aerialSys->Init(vertex_count, verts, edge_count, edges, pin_count, pins);
     }
 }
 
@@ -2494,12 +2494,12 @@ void CarBody::UpdateFlappingParts(void) {
         f32 t = PhysicsTime();
         RVec3 wind(1681.65f * (fmodf(t, 0.16f) - 0.08f), 1954.35f * (fmodf(t, 0.14f) - 0.07f),
                   1363.5f * (fmodf(t, 0.2f) - 0.1f));
-        StepPSysWithForce(body_particle_system, gravity, up, wind, zero);
+        body_particle_system->StepWithForce(gravity, up, wind, zero);
     }
     if (aerialSys) {
         RVec3 v;
         ScaleVector(&v, vel, -227.25f);
-        StepPSysWithForce(aerialSys, gravity, up, v, zero);
+        aerialSys->StepWithForce(gravity, up, v, zero);
     }
 }
 
@@ -2510,7 +2510,7 @@ void CarBody::FillFlappingParts(CarDrawState* draw_state) {
         RVec3* pos = 0;
         RVec3* old = 0;
         s32 n = 0;
-        GetPSysParticles(body_particle_system, &n, &pos, &old);
+        body_particle_system->GetParticles(&n, &pos, &old);
         for (int i = 0; i < mesh->count; i++) {
             CarMesh* d = mesh;
             const ValMatrix& frame = world;
@@ -2521,7 +2521,7 @@ void CarBody::FillFlappingParts(CarDrawState* draw_state) {
         RVec3* pos = 0;
         RVec3* old = 0;
         s32 n = 0;
-        GetPSysParticles(aerialSys, &n, &pos, &old);
+        aerialSys->GetParticles(&n, &pos, &old);
         for (int i = 0; i < mesh->nAerials; i++) {
             CarMesh* d = mesh;
             const ValMatrix& frame = world;
@@ -2789,7 +2789,7 @@ void CarBody::Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* b
     ValMatrix m;
     m.Identity();
     if (body_particle_system) {
-        DrawPSysSticks(body_particle_system, &m);
+        body_particle_system->DrawSticks(&m);
     }
 }
 

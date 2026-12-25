@@ -830,7 +830,7 @@ void FencePole::Reset(void) {
             PSVECDistance(&verts[edges[i].a].pos, &verts[edges[i].b].pos);
             edges[i].extra = 0.0f;
         }
-        InitPSys(gFenceRopeSystem, nv, verts, ne, edges, np, pins);
+        gFenceRopeSystem->Init(nv, verts, ne, edges, np, pins);
     }
 }
 
@@ -873,8 +873,8 @@ void SampleFenceRopePoints(void) {
         RVec3 out[0x13C];
         Fence m;
         s32 n = 0x13C;
-        StepPSysAndGetPoints(gFenceRopeSystem, out, &n, RVec3(0.0f, -10000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f),
-                             RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+        gFenceRopeSystem->StepAndGetPoints(out, &n, RVec3(0.0f, -10000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f),
+                                           RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
         for (int i = 0; i < gFencePoleCount; i++) {
             FencePole* next;
             FencePole* post;

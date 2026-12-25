@@ -241,7 +241,7 @@ static inline void SetupPanel(PanelVol* panel, CarBody* car, s32 part, const Val
         links[i].mtx = car->Mtx();
         links[i].at = 0;
     }
-    InitPSys(panel->strip, 4, verts, 6, edges, n, links);
+    panel->strip->Init(4, verts, 6, edges, n, links);
     av = GetBodyAngVel(car);
     const ValMatrix* cm = car->Mtx();
     SetPanelVelocity(panel->strip, car->Vel(), &cm->pos, av);
@@ -380,7 +380,7 @@ void PanelVol::Update(void) {
     pos = p;
     dir = nrm;
     RVec3 pts[8];
-    StepPSysAndGetPoints(strip, pts, &n, p, nrm, f, t);
+    strip->StepAndGetPoints(pts, &n, p, nrm, f, t);
     int i;
     for (i = 0; i < n; i++) {
         RVec3 a = pts[i];
