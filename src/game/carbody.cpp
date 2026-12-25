@@ -203,7 +203,7 @@ f32 gCarGlideLiftGain = 1.5f;
 u8 gEnableAirSpin = 1;
 
 s32 gCarBodyCount;
-s32 lbl_8055E4D4;
+s32 lbl_8055E4D4;  // written, never read
 f32 gAirGravityScale;
 F32Pair gTurboTimes;
 f32 gExtraSpeedBoostTuning[2];

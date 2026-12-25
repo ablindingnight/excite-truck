@@ -12,7 +12,7 @@
 #include "game/aiutil.h"
 
 
-FixedSimpleArray<void*, 20> lbl_8042FD84;
+FixedSimpleArray<void*, 20> lbl_8042FD84;  // never used
 
 void FreeArenaBound(void* p) { MemFreeType1(p); }
 

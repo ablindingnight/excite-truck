@@ -168,7 +168,7 @@ WaterShallow* gWaterShallows[16];
 s32 gWaterPoolCount;           // pool count
 s32 gShallowWaterCount;           // shallow count
 PartSys* gSplashParticles;         // splash emitter
-s32 lbl_8055F7FC;
+s32 lbl_8055F7FC;  // written, never read
 
 // Editing interface hooks; dead-stripped from the game but their strings remain.
 void LoadFlatWaterSettings(ValueNode* node, WaterIface* w) {

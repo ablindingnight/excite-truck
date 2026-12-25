@@ -75,7 +75,7 @@ s32 gLoadedTrackCount;
 s32 gLoadedEventCount;
 ValueNode* gVideotestVehicleMap;   // videotest_e3_vehicle_map
 s32 gMakeYourOwnTrackCount;          // make-your-own tracks
-s32 lbl_8055D51C;
+s32 lbl_8055D51C;  // written, never read
 
 ValFiles gEveTables;
 Track gTrackTable[MAX_TRACKS];

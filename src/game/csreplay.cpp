@@ -10,7 +10,7 @@
 
 u8 gReplayRecording = 1;
 u8 gReplayPlaying;
-u8 lbl_8055E8A1;
+u8 lbl_8055E8A1;  // written, never read
 
 void InitReplayFlags(void) {
     gReplayRecording = 1;

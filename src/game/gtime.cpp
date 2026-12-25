@@ -11,7 +11,7 @@
 #include "game/halfblack.h"
 
 
-u8 lbl_8055BA00 = 1;
+u8 lbl_8055BA00 = 1;  // written, never read
 s32 gTimeBase;  // base tick
 s32 gGameTimePrevTick;  // previous tick
 s32 gTimeNow;  // current tick

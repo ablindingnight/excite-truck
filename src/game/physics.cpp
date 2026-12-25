@@ -74,7 +74,7 @@ f32 gPhysicsTime;  // time
 s32 gPhysMessageSize;
 f32 gPhysicsWaitTime;
 u8 gRaceEndPending;
-s32 lbl_8055E3D8;
+s32 lbl_8055E3D8;  // written, never read
 MemBuffer* gPhysicsInitBuffer;
 MemStream* gPhysicsInitStream;
 u8 gPhysicsInitialized;

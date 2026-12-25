@@ -178,8 +178,8 @@ static void DrawPressTwo(void) {
 
 ViewCam gRacingCams[4];
 s32 racing_camera_tab[8];  // allowed racing cameras
-ValVec3 lbl_8034F5F8;
-ValVec3 lbl_8034F604;
+ValVec3 lbl_8034F5F8;  // written, never read
+ValVec3 lbl_8034F604;  // written, never read
 
 GameModeEntry* gCurrentGameMode;  // current mode
 u8 gRaceRunning;         // race running

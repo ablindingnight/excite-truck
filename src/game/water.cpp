@@ -164,7 +164,7 @@ f32 gWaterHeight;
 f32 gSurfWavePhase;
 s32 gWaterSkyboxUsers;
 Skybox* gWaterSkybox;
-f32 lbl_8055FB04;
+f32 lbl_8055FB04;  // written, never read
 WaterBase* gWaterSystems[4];
 
 u32 ParseWaterColor(const char* text, u32 def) {

@@ -75,7 +75,7 @@ struct ReplayClock {
 FixedSimpleArray<s32, 28> gReplayActionList;
 PromptTimes gReplayPromptTimes;
 
-u8 lbl_8055D36C;
+u8 lbl_8055D36C;  // written, never read
 u8 gReplayScreenActive;  // replay running
 s32 gReplayAdvancedActions;
 ILayout* gReplayLayout;

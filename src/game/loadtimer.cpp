@@ -24,7 +24,7 @@ struct LoadTimer {
 };
 
 u8 gLoadTimerInitialized;
-u8 lbl_80558AD0 = 1;
+u8 lbl_80558AD0 = 1;  // written, never read
 LoadTimer gLoadTimer;
 
 // Covers the whole layout (and 20 beyond its edges) with black at the given opacity, 0 to 1.

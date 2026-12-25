@@ -107,12 +107,12 @@ f32 gAiYellowMoveoutFactor;
 f32 gAiMoveoutTimerFactor;
 f32 gAiPushLatSensitivity;
 bool gAiPackOffTrackMode;
-s32 lbl_8055E578;
+s32 lbl_8055E578;  // written, never read
 f32 gAiDistanceAccumulator;
-u8 lbl_8055E580;
+u8 lbl_8055E580;  // written, never read
 f32 gAiMinOverheatTime;
 f32 gAiMaxOverheatTime;
-AIVec lbl_80434A10;
+AIVec lbl_80434A10;  // never used
 
 // How far v is along the ramp that starts at lo and is range long (0 at lo, 1 at lo + range). Three users: the two
 // line-switch blends and the steering scale.

@@ -115,7 +115,7 @@ u8 gModelQueueing;   // queueing (draw later)
 u8 gTexNodesChanged;
 
 u32 gModelElementMask = 0xFFFFFFFF;  // element mask
-s32 lbl_8055D00C = 1;
+s32 lbl_8055D00C = 1;  // written, never read
 
 
 // The four surface types that are never drawn through texture nodes.

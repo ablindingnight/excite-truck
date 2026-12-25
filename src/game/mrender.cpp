@@ -56,7 +56,7 @@ struct DrawListWrapper {
 
 
 s32 gRenderDepthMode;  // depth mode
-u8 lbl_8055FC34;
+u8 lbl_8055FC34;  // written, never read
 u8 gRenderCameraSaved;  // camera saved
 f32 gCameraNear;  // near
 f32 gCameraFar;  // far

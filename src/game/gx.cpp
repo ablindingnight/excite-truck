@@ -265,8 +265,8 @@ void* gGxFifoBuffer;  // fifo buffer
 GXFifoObj* gGxFifo;
 u8 gGxModelViewDirty;    // camera dirty
 u32 gGxLastFlags;   // flags last applied
-u8 lbl_8055FD78;
-s32 lbl_8055FD7C;
+u8 lbl_8055FD78;  // written, never read
+s32 lbl_8055FD7C;  // written, never read
 void (*gTevCleanup)(void);  // tev cleanup
 u8 gGxLightingDirty;
 u8 gGxAppliedLighting;

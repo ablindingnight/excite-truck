@@ -420,4 +420,4 @@ void DestroyProxer(void) {
 
 void BuildProxer(void) { gProxer->Build(); }
 
-PairCmp lbl_8042F778 = 0;
+PairCmp lbl_8042F778 = 0;  // never used

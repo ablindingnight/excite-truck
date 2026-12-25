@@ -324,7 +324,7 @@ StaticOb* gStaticObjects;
 StaticOb** gSortedStaticObjects;
 s32 gStaticObjectCount;
 TrackAnimObj* gTrackAnimObjects;
-TrackAnimObj* lbl_8055EC60;
+TrackAnimObj* lbl_8055EC60;  // a second list; only ever cleared
 s32 gStreamedAnimCount;
 ValueNode* gAnimObjectProperties;
 EWSound* gEWSounds;

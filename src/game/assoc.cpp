@@ -12,7 +12,7 @@ struct AssocEntry {
 
 static AssocEntry gAssocEntries[16];
 s32 gAssocEntryCount;
-s32 lbl_8055E8DC;
+s32 lbl_8055E8DC;  // written, never read
 
 void ResetAssocEntries(void) {
     gAssocEntryCount = 0;

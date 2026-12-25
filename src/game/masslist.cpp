@@ -38,7 +38,7 @@ ContactSet* gContactSetLists;   // per car
 CrossSet* gCrossContactLists;     // per car
 u8* gMassListFlags;           // per-car flags
 CxEntry* gCxLists;      // per car
-u8 lbl_8055E7A8;
+u8 lbl_8055E7A8;  // written, never read
 MVec4 gMassListWork[0x100];
 
 #include "game/carsetup.h"

@@ -158,7 +158,7 @@ struct MutSlot {
 
 
 StatePacket* gWorld;  // the world being run
-u8 lbl_8055EB08;
+u8 lbl_8055EB08;  // written, never read
 s32 gLastWorldSerial;
 u8 gWorldRunning;
 u8 gSkipWorldLifecycleHooks;

@@ -67,12 +67,12 @@ ProfTraceBuffer gProfileTraceBuffer;
 
 u64 gProfTotalTime;  // total time
 u64 gProfLastTime;  // last time
-s32 lbl_8055DF28;
-s32 lbl_8055DF2C;
+s32 lbl_8055DF28;  // written, never read
+s32 lbl_8055DF2C;  // written, never read
 s32 gPhysicsTickCounter;
 s32 gProfFrameCount;
-s32 lbl_8055DF38;
-s32 lbl_8055DF3C;
+s32 lbl_8055DF38;  // written, never read
+s32 lbl_8055DF3C;  // written, never read
 u32 gProfFrameStart;  // frame start time
 s32 gProfileTraceCount;  // trace count
 

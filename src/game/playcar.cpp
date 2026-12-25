@@ -80,8 +80,8 @@ struct ReplayPkt {
 // file.
 extern const f32 kRaceStartLeadTime = 3.0f;
 
-f32 lbl_8055A468 = 7.5f;
-f32 lbl_8055A46C = 12.5f;
+f32 lbl_8055A468 = 7.5f;  // written, never read
+f32 lbl_8055A46C = 12.5f;  // written, never read
 
 // A raw pad value mapped from [inLo, inHi] onto [outLo, outHi], clamped.
 static inline f32 PadRange(u32 v, f32 inLo, f32 inHi, f32 outLo, f32 outHi) {
@@ -109,7 +109,7 @@ HybridDriver* gHybridDrivers[kLocalPlayerSlots];
 ReplayPkt* gReplayPacketBuffers[kLocalPlayerSlots];
 
 s32 gHybridDriverCount;
-f32 lbl_8055E51C;
+f32 lbl_8055E51C;  // written, never read
 u8 gDriverWarningShown;
 u8 gHideHybridRider;
 u8 gCheckCarProgress;

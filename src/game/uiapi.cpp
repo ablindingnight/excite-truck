@@ -1751,7 +1751,7 @@ UITable* gGenericUITable;
 CycleList* gGenericButtonList;
 NameList* gGenericTabList;
 int gUIWidgetGroup;
-int lbl_8055EF3C;
+int lbl_8055EF3C;  // written, never read
 int gUIMode;
 const char* gLastMappedLayoutName;
 int gUIDefaultCheckValue;

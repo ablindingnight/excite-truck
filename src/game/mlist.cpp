@@ -131,7 +131,7 @@ void DrawSurfWithState(Surf* p);
 u8 gMListScratch[0x4000];
 f32 gMListCullDistances[100];     // on-screen size per visibility slot
 ValMatrix gMListCamera;         // camera of the last calc
-u8 lbl_804C5640[0x10];
+u8 lbl_804C5640[0x10];  // never used
 
 f32 gMListTanHalfFov = tan(DegToRad(37.5f));  // tan(fov / 2)
 MList* gDrawnMList;   // list being drawn

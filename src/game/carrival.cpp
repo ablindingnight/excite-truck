@@ -23,10 +23,10 @@ struct RivalRace {
     u8 pad404[0x450 - 0x404];
 };
 
-u8 lbl_804A2200[0x580];
-RegTable lbl_804A278C;
-RegTable lbl_804A27CC;
-u8 lbl_804A2800[0x16E0];
+u8 lbl_804A2200[0x580];  // never used
+RegTable lbl_804A278C;  // never used
+RegTable lbl_804A27CC;  // never used
+u8 lbl_804A2800[0x16E0];  // never used
 RivalRace gRivalRace;
 u8 gRivalsEnabled;   // rivals enabled
 s32 gRivalRatingThreshold;  // rating threshold

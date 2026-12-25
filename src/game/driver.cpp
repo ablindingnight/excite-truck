@@ -50,7 +50,7 @@ void SetDefaultPlayerLook(PlayerLook* p);
 
 DriverInfo gPlayerDrivers[MAX_PLAYERS];
 VehicleInfo gPlayerVehicles[MAX_PLAYERS];
-PlayerUnk8 lbl_80357C00[MAX_PLAYERS];
+PlayerUnk8 lbl_80357C00[MAX_PLAYERS];  // written, never read
 PlayerLookSlot gPlayerLooks[MAX_PLAYERS];
 
 ValueTable* gDirtTable;

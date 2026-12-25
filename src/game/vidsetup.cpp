@@ -35,7 +35,7 @@ u32 gScreenStride;
 s32 gLayoutWidth;
 s32 gLayoutHeight;
 s32 gVideoMode;
-u8 lbl_8055FBA8;
+u8 lbl_8055FBA8;  // written, never read
 ClearColor gFogSettings;
 
 // Stores the mode and takes the screen size, canvas format and row stride (bytes a pixel times width) from its info;

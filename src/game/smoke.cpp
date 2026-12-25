@@ -118,8 +118,8 @@ EngineSmokeMan* gEngineSmokeManager;
 ExhaustSmokeMan* gExhaustSmokeManager;
 MiscSmokeMan* gMiscSmokeManager;
 RadiatorSmokeMan* gRadiatorSmokeManager;
-ValV3 lbl_804B3220(0.0f, 0.0f, 0.0f);
-ValV3 lbl_804B322C(0.0f, 0.0f, 0.0f);
+ValV3 lbl_804B3220(0.0f, 0.0f, 0.0f);  // never used
+ValV3 lbl_804B322C(0.0f, 0.0f, 0.0f);  // never used
 
 const char* gSmokeTextureName = "smoke.tex";
 

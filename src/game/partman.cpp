@@ -147,10 +147,10 @@ typedef void (PartSys::*DrawFn)(Particle*, int);
 
 f32 gParticleTime;  // particle clock
 u8 allow_particle_add;   // between pre- and post-update; the game's name (partemit.cpp's "allow_particle_add is false")
-u8 lbl_8055F73D;
+u8 lbl_8055F73D;  // written, never read
 PartSys* gFirstPartSys;  // first system in draw order
 u8 gPartSysNeedsSort;     // needs sorting
-s32 lbl_8055F748;
+s32 lbl_8055F748;  // written, never read
 u8 gParticleAddWarned;
 
 SysList gPartSysList;    // every system, in draw order

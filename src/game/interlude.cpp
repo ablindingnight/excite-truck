@@ -1282,7 +1282,7 @@ ValMatrix gInterludeCameraEnd;
 ValVec3 gInterludeSavedCursor;
 ValVec3 gInterludeLastTeleportPoint;
 ValVec3 gInterludeCursor;            // cursor
-ValVec3 lbl_80438274;
+ValVec3 lbl_80438274;  // never used
 char gInterludeWaitWho[0x100];      // wait: who
 char gInterludeWaitExcept[0x100];      // wait: except
 ValVec3 gInterludeTeleportPoint;

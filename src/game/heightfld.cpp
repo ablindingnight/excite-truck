@@ -94,7 +94,7 @@ Deform gHeightDeforms[0x2000];
 
 GroundHeader* gTrackGround;
 void (*gReleaseHeightHeader)(void*);   // releases the header
-s32 lbl_8055E998;
+s32 lbl_8055E998;  // written, never read
 s32 gGroundTileOriginX;              // tile origin x
 s32 gGroundTileOriginZ;              // tile origin z
 u8 gHeightFieldLoaded;               // loaded

@@ -42,8 +42,8 @@ struct MemCardHeader {
 };
 
 s32 gMemCardChunkCount;  // chunks
-u8 lbl_8055FFC4;
-u8 lbl_8055FFC5;
+u8 lbl_8055FFC4;  // written, never read
+u8 lbl_8055FFC5;  // written, never read
 char gCookieText[8];  // cookie as text
 const char* gSaveFileName[2] = {"foo.bar", NULL};  // save file
 MemCardChunk gMemCardChunks[10];
