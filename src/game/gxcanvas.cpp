@@ -42,7 +42,7 @@ static inline u16 gxPack555(int r, int g, int b) { return ((r >> 3) << 10) | ((g
 static inline u16 gxPack565(int r, int g, int b) { return ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | ((b & 0xF8) >> 3); }
 static inline u32 gxColor(u32 r, u32 g, u32 b) { return (gxPack565(r, g, b) << 16) | gxPack555(r, g, b); }
 extern const u32 gColorBlack = gxColor(0, 0, 0);
-extern const u32 lbl_8055FBC4 = gxColor(0, 0, 0xFF);
+extern const u32 gColorDarkBlue = gxColor(0, 0, 0xFF);  // second, the dark blue place; full blue like gColorBlue
 extern const u32 gColorDarkGreen = gxColor(0, 0x7F, 0);
 extern const u32 gColorDarkCyan = gxColor(0, 0x7F, 0x7F);
 extern const u32 gColorDarkRed = gxColor(0x7F, 0, 0);

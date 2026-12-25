@@ -981,11 +981,9 @@ IOverlayCmd* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc) {
     return new ("OverlayLayoutCmd") OverlayCmd(layout, desc);
 }
 
-// C name: still a placeholder name for a stripped function; it can switch once it has a real name.
-extern "C" {
-// Stripped by the linker; only its warning string survives in .data.
-void fn_ovlayout_DrawTexturedRect(void) { GamePanic("warning: OVDrawTexturedRect is not widescreen-safe"); }
-}
+// Stripped by the linker; only its warning string survives in .data, and gives the name. The signature is the
+// stand-in's own; the real one is not known.
+void OVDrawTexturedRect(void) { GamePanic("warning: OVDrawTexturedRect is not widescreen-safe"); }
 
 void DrawOverlayQuad(f32 x, f32 y, f32 w, f32 h, u32 color, s32 tex, int just, f32 u0, f32 v0, f32 u1, f32 v1) {
     BeginTexturedDrawWorld(tex);
