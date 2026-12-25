@@ -98,12 +98,9 @@ inline PanelVol::PanelVol(void) {
     strip = CreatePSysObj(4, 6, 2);
 }
 
-// C name: still a placeholder name for a stripped function; it can switch once it has a real name.
-extern "C" {
 // Stands in for a function the linker stripped.
 // What it did is unknown.
 int fn_panelvol_Consts(f32 x) { return (x == 0.0f) + (x == 1.0f); }
-}
 
 CollVolume* CreatePanelVolume(void) { return new ("panel") PanelVol; }
 

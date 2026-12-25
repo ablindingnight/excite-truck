@@ -450,13 +450,10 @@ void SpawnFireAt(const ValVec3* pos) {
     SpawnLargeFireSmoke(pos, &velocity);
 }
 
-// C name: still a placeholder name for a stripped function; it can switch once it has a real name.
-extern "C" {
 // Ground fire manager setup; dead-stripped from the game but its name remains.
 void fn_ground_dead(RingFireMan* m) {
     PartParams e;
     m->emitter = CreateParticleSystem(&e, "ground fire", gFireTextureName);
-}
 }
 
 RingFireMan::~RingFireMan(void) { DestroyParticleSystem(emitter); }

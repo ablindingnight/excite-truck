@@ -55,8 +55,7 @@ ShortImpl::ShortImpl(void) {}
 #endif
 
 // Stripped by the linker.
-// C name: still a placeholder name for a stripped function; it can switch once it has a real name.
-extern "C" int fn_modeinl_Consts(f32 x) {
+int fn_modeinl_Consts(f32 x) {
     return (x == -1.0f) + (x == -2.0f) + (x == 3.0f) + (x == 0.5f) + (x == 0.0f) + (x == 1.0f);
 }
 

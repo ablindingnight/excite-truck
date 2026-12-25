@@ -1415,8 +1415,7 @@ void ZoneMaster::DrawEffects(void) {
 }
 
 // Stripped by the linker.
-// C name: still a placeholder name for a stripped function; it can switch once it has a real name.
-extern "C" f32 fn_zone_StubM2(f32 x) { return x * -2.0f; }
+f32 fn_zone_StubM2(f32 x) { return x * -2.0f; }
 
 f32 ScreenToCenteredX(f32 x) { return x - 320.0f; }
 
@@ -1444,14 +1443,12 @@ int ZoneMaster::CanContinue(void) const { return hud.CanContinue(); }
 void ZoneMaster::DrawOverlay(int view) const { DrawHud(view); }
 
 // Stripped by the linker.
-// C name: still a placeholder name for a stripped function; it can switch once it has a real name.
-extern "C" void fn_zone_TextElem(int len, const char* fmt) {
+void fn_zone_TextElem(int len, const char* fmt) {
     GamePanic(" oversized text elem (len %d, fmt \"%s\")", len, fmt);
 }
 
 // Stripped by the linker.
-// C name: still a placeholder name for a stripped function; it can switch once it has a real name.
-extern "C" void fn_zone_WideOpen(ILayout* layout, int mode, int mult, f32* out) {
+void fn_zone_WideOpen(ILayout* layout, int mode, int mult, f32* out) {
     out[0] = out[1] * 0.25f;
     out[2] = out[3] * 255.0f;
     const char* msg;
@@ -1522,8 +1519,7 @@ void GetZoneGateEnds(f32 t, V2* from, V2* to) {
 }
 
 // Stripped by the linker.
-// C name: still a placeholder name for a stripped function; it can switch once it has a real name.
-extern "C" void fn_zone_LevelTitle(ILayout* layout) {
+void fn_zone_LevelTitle(ILayout* layout) {
     layout->Find("level_title");
     layout->Find("level_fade_in");
     layout->Find("level_number");
