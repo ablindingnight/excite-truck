@@ -351,7 +351,7 @@ void CrashMode::Update(void) {
                     }
                 }
                 if (crash_state->score >= 0) {
-                    AwardBetaCar(i, 4, scores[crash_state->score].score);
+                    AwardBetaCar(i, kAwardCrashScore, scores[crash_state->score].score);
                 }
                 crash_state->scored = 1;
             }

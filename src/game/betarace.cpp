@@ -1614,7 +1614,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
             TryShowPopup(3, 1);
         }
         StartActionSequenceWithRumble(star, 1, 1, &lastPos);
-        AwardBetaCar(id, 3, *(f32*)&star);
+        AwardBetaCar(id, kAwardStarSequence, *(f32*)&star);
         star = 0;
         boosts++;
         maxBoosts = MaxI(boosts, maxBoosts);
@@ -2040,7 +2040,8 @@ GameMode* CreateBetaMaster(const RaceSetup*) { return new ("betamaster") BetaMas
 
 
 // When gBetaMaster exists, passes v and kind to car id's meterObj->Award, first setting flash[3], flash[1] or
-// flash[2] to 1.5 for kind 8, 1 or 6 (kind 1 also calls TryShowPopup(1, 1) for a kCarPlayer car).
+// flash[2] to 1.5 for a terrain launch, a good landing or a jump boost (a good landing also calls TryShowPopup(1, 1)
+// for a kCarPlayer car).
 void AwardBetaCar(int id, int kind, f32 v) {
     BetaMaster* master = gBetaMaster;
     if (master) {
@@ -2048,7 +2049,7 @@ void AwardBetaCar(int id, int kind, f32 v) {
         if (beta_car) {
             f32 amount = v;
             switch (kind) {
-            case 8:
+            case kAwardTerrainLaunch:
                 beta_car->flash[3] = 1.5f;
                 break;
             case kAwardGoodLanding:
@@ -2057,16 +2058,16 @@ void AwardBetaCar(int id, int kind, f32 v) {
                     TryShowPopup(1, 1);
                 }
                 break;
-            case 6:
+            case kAwardJumpBoost:
                 beta_car->flash[2] = 1.5f;
                 break;
             case kAwardBoostAreaJump:
             case kAwardBadLanding:
-            case 3:
-            case 4:
-            case 5:
-            case 7:
-            case 9:
+            case kAwardStarSequence:
+            case kAwardCrashScore:
+            case kAwardRings:
+            case kAwardAirSpins:
+            case kAwardAirSpinProgress:
                 break;
             }
             beta_car->meterObj->Award(amount, GetRaceCarRec(id), kind);
@@ -2694,7 +2695,7 @@ inline void BetaMaster::Update(void) {
                 }
                 n = CountPlayerRingEffects(i);
                 if (n > 0) {
-                    AwardBetaCar(i, 5, n);
+                    AwardBetaCar(i, kAwardRings, n);
                 }
             }
         } else if (GetRaceCarRec(i)->def.type == kCarPlayer) {

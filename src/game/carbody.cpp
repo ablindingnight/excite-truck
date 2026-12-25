@@ -1186,7 +1186,7 @@ void CarBody::PreStep(void) {
                 s32 id = index;
                 AppendPhysEvent(13, &id, 4);
                 car_sound->PlayTurboTap();
-                AwardBetaCar(index, 6, 0.0f);
+                AwardBetaCar(index, kAwardJumpBoost, 0.0f);
                 TutorialEvent(1, index, 0);
                 AddImpulse(1.0f, RVec3(0.0f, 10.0f * Mass(), 0.0f), mtx.pos);
             }
@@ -1250,7 +1250,7 @@ void CarBody::PreStep(void) {
                 DebugPrint("%d: terrain morph pants-kick: %.2f MPH, terr %.2f MPH", gPhysicsFrame, push / Mph(1.0f),
                            floor / Mph(1.0f));
                 if (FAbs(terrain_launch_time) <= FLT_EPSILON) {
-                    AwardBetaCar(index, 8, 0.0f);
+                    AwardBetaCar(index, kAwardTerrainLaunch, 0.0f);
                 }
                 terrain_launch_time = 1.0f;
             }
@@ -1427,7 +1427,7 @@ void CarBody::PreStep(void) {
         f32 now = PhysicsTime();
         if (air_spin_direction == 0 && air_spin_count > 0 &&
             (now - spin_end_time > 0.6f || airTime < 0.1f)) {
-            AwardBetaCar(index, 7, (f32)air_spin_count);
+            AwardBetaCar(index, kAwardAirSpins, (f32)air_spin_count);
             air_spin_count = 0;
             trick = 1;
         }
@@ -1436,7 +1436,7 @@ void CarBody::PreStep(void) {
             if (air_spin_direction) {
                 air_spin_direction = 0;
                 if (air_spin_count > 1) {
-                    AwardBetaCar(index, 7, (f32)(air_spin_count - 1));
+                    AwardBetaCar(index, kAwardAirSpins, (f32)(air_spin_count - 1));
                     trick = 1;
                 }
             }
@@ -1517,7 +1517,7 @@ void CarBody::PreStep(void) {
     }
     int spins = air_spin_count - (air_spin_direction != 0);
     if (spins > 0 && !trick) {
-        AwardBetaCar(index, 9, (f32)spins);
+        AwardBetaCar(index, kAwardAirSpinProgress, (f32)spins);
     }
     if (groundedWheels < 3) {
         f32 grav = gravity_boost;

@@ -915,7 +915,7 @@ public:
     }
     virtual f32 Rate(const CarBody* race_car);
     virtual void Award(f32 v, CarBody* race_car, int kind) {
-        if (kind == 3) {
+        if (kind == kAwardStarSequence) {
             int i;
             // The sequence handle arrives in the float argument; the union reads its bits back.
             union {
@@ -970,7 +970,7 @@ public:
         effects = 0;
     }
     virtual void Award(f32 v, CarBody* rc, int kind) {
-        if (kind == 6) {
+        if (kind == kAwardJumpBoost) {
             jumped = 1;
         }
     }
@@ -1178,9 +1178,9 @@ public:
     }
     virtual f32 Rate(const CarBody* race_car);
     virtual void Award(f32 rotation, CarBody* race_car, int kind) {
-        if (car2 == race_car->index && (kind == 7 || kind == 9)) {
+        if (car2 == race_car->index && (kind == kAwardAirSpins || kind == kAwardAirSpinProgress)) {
             angle = rotation;
-            if (kind == 7) {
+            if (kind == kAwardAirSpins) {
                 rolls = Round(angle);
             }
         }
@@ -1211,7 +1211,7 @@ namespace {
 class CrashTracker : public ValueTracker {
 public:
     CrashTracker(StuntFactory* h, int c);
-    virtual int Kind(void) const { return 4; }
+    virtual int Kind(void) const { return kAwardCrashScore; }
     virtual s32 Type(void) const { return kStuntCrash; }
     virtual void Refresh(void) {
         ValueTracker::Refresh();
@@ -1262,7 +1262,7 @@ public:
     virtual f32 Rate(const CarBody* race_car);
     virtual void Stop(const CarBody* race_car);
     virtual void Award(f32 v, CarBody* rc, int kind) {
-        if (kind == 5) {
+        if (kind == kAwardRings) {
             pending += Round(v);
         }
     }
