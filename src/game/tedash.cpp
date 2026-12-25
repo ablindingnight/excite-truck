@@ -537,7 +537,6 @@ s16 GetBrushGridX(s16 base, int i, u32 n) { return base + (i - n / 2) * (s16)Get
 
 s16 GetBrushGridZ(s16 base, int i, u32 n) { return base + (i - n / 2) * (s16)GetBrushGridSpacing(); }
 
-extern const f32 lbl_80564C88;
 s32 gTedashBrushScale = 1;  // brush scale (.sdata: defined after the brush-list strings)
 
 // The brush value for cell (i, j) of the brush drawn k times as large, blended between its four neighbours.
