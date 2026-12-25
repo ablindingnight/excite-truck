@@ -90,6 +90,7 @@ void StartTrackCollision(void) {
     InitAiObstacles(group, 2);
 }
 
+// Clears gTrackCollisionActive and releases the track and game SolGroups (each when set), setting both to 0.
 void ReleaseSolGroups(void) {
     gTrackCollisionActive = 0;
     if (gTrackSolGroup) {

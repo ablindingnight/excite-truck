@@ -96,6 +96,7 @@ inline void ActZone::Check(int car) {
     }
 }
 
+// For each racer, checks every zone in zones against that car (ActZone::Check).
 inline void TechDemoMaster::Step(void) {
     int n = GetRacerCount();
     int c;

@@ -116,6 +116,8 @@ void SetZoneLine(const V2* pos, const V2* dir) {
     }
 }
 
+// For race events other than freestyle and crush: takes the start line, loads whichever of start.mod, lap2.mod,
+// lap3.mod and finish.mod exist, sets the banner line, clears free laps, loads "zonelite.tex", resets the lap displays.
 void InitLapBanner(void) {
     if ((gLapBannerOn = ShouldShowLapBanner()) != 0) {
         GetStartLine(&gZoneLinePos, &gZoneLineDir);
@@ -133,6 +135,7 @@ void InitLapBanner(void) {
     }
 }
 
+// When the lap banner is on, unloads each lap model that is loaded and forgets "zonelite.tex" (texture id back to -2).
 void UnloadLapModels(void) {
     if (gLapBannerOn) {
         for (u32 i = 0; i < 4; i++) {

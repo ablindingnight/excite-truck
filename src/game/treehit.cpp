@@ -158,6 +158,8 @@ public:
 
 TreeHit gTreeHitListener;
 
+// Returns the tree class whose first to last id range holds id; panics with "treehit: can't find class for tree %d" if
+// none does.
 TreeClass* FindTreeClassById(int id) {
     for (int i = 0; i < gTreeClassCount; i++) {
         TreeClass* c = &gTreeClasses[i];
@@ -185,6 +187,8 @@ Shake* GetNextTreeShake(void) {
 }
 
 
+// Zeroes the tree and class counts and gTreeShakeTime, takes 8000 object handles and an 8000-tree gTreesById, adds
+// gTreeHitListener as car and race listener, clears the 16 classes ("???INVALID???") and 8 shakes, and resets the hits.
 void InitializeTreeHitSystem(void) {
     gTreeCount = 0;
     gTreeClassCount = 0;
@@ -205,6 +209,8 @@ void InitializeTreeHitSystem(void) {
     ResetTreeHitState();
 }
 
+// Removes gTreeHitListener as car and race listener, frees the drops array of each class that has one, frees gTreesById
+// and zeroes the tree and class counts. FreeTrees calls it.
 void CleanUpTreeData(void) {
     RemoveCarListener(&gTreeHitListener);
     RemoveRaceListener(&gTreeHitListener);
@@ -220,6 +226,8 @@ void CleanUpTreeData(void) {
     gTreeClassCount = 0;
 }
 
+// Adds the next entry of gTreeClasses with first -1, wobble 1 and config cfg, and reads its 8 events from
+// "efx_event_id1" to "efx_event_id8" (default -1; all -1 when cfg is 0). Returns the class index.
 int InitializeTreeClass(ValueNode* cfg) {
     int n = gTreeClassCount;
     TreeClass* c = &gTreeClasses[n];
@@ -239,6 +247,8 @@ int InitializeTreeClass(ValueNode* cfg) {
     return n;
 }
 
+// Takes the next tree id, stores t for it in gTreesById and widens the first to last id range of class cls to include
+// it. Returns gTreeHandleBase plus the id.
 s32 RegisterTreeHit(ValMatrix* t, int cls) {
     TreeClass* c = &gTreeClasses[cls];
     int id = gTreeCount++;
@@ -312,6 +322,8 @@ void UpdateTreeShakeAnimations(f32 time) {
     }
 }
 
+// Sets each car slot's last tree hit time to -1000.0f, ends all 8 shakes, and moves each tree below y -2000.0f up by
+// 9000 and turns its shadow on.
 void ResetTreeHits(void) {
     for (int i = 0; i < kRaceCarSlots; i++) {
         gLastTreeHits[i].time = -1000.0f;

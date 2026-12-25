@@ -199,6 +199,8 @@ SwfAnim::SwfAnim() { Reset(); }
 
 SwfAnim::~SwfAnim() {}
 
+// When data is loaded and playing and at least 1000 / data->fps ms have passed since lastTime, steps frame and sets
+// lastTime: past last it goes to first if loop is set, else stays at last; below first it becomes first.
 void SwfAnim::Update() {
     if (data && playing) {
         u32 now = GetMilliseconds();
@@ -224,6 +226,8 @@ void SwfAnim::Draw() {
     }
 }
 
+// Resets and loads the "SWF2" resource called name; with no data it prints "SWF: Error loading SW2 animation %s!".
+// Otherwise sets first 0 and last numFrames - 1 and loads each texture by name (handle -1 when its name is empty).
 void SwfAnim::Load(const char* name) {
     Reset();
     LoadFile(name);
@@ -242,6 +246,7 @@ void SwfAnim::Load(const char* name) {
     }
 }
 
+// If data is loaded, forgets each texture whose handle is not -2 (setting it to -2), releases data and clears it.
 void SwfAnim::Unload() {
     if (data) {
         for (u32 i = 0; i < data->numTextures; i++) {

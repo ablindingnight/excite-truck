@@ -47,6 +47,8 @@ void SaveRoadOpacityTga(void) {
     }
 }
 
+// When gRoadOpacityImage exists, writes grey opacity (opacity in all four ARGB bytes) at the pixel for world x and z,
+// both into the image (rows stored bottom row first) and into the road opacity texture.
 void SetRoadOpacityPixel(int x, int z, u32 opacity) {
     if (gRoadOpacityImage) {
         u32 c = ARGB(opacity, opacity, opacity, opacity);

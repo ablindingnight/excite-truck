@@ -150,6 +150,8 @@ void FramePool::Initialize(u32 frame_count, s32 heap_size) {
     Reset();
 }
 
+// Resets the pool: every frame gets time -1 and zero unk4 and handle, unk8 and unk14 go to 0, unkC and unk10 to size,
+// head and tail to 0, and the data heap is reset.
 void FramePool::Reset(void) {
     for (u32 i = 0; i < count; i++) {
         frames[i].time = -1;
@@ -210,6 +212,8 @@ Replay::~Replay(void) {}
 
 void Replay::Enable(void) { enabled = 1; }
 
+// Returns 0 unless HasFrames (a nonzero frame count and enabled); else locks the data of the frame at time into
+// *frame_before and of the next into *frame_after (the same at the end), sets *t to the fraction into it, returns 1.
 int Replay::LockFrames(u8** frame_before, u8** frame_after, f32* t, s32 time) {
     if (!HasFrames()) {
         return 0;

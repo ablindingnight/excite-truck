@@ -98,6 +98,8 @@ s32 LoadXLObjTexture(const char* name);
 
 static inline s32 LoadTex(const char* name) { return *name ? LoadTextureWithLoader(LoadXLObjTexture, name) : -2; }
 
+// Fills the 2 x 4 mtx (x and z in columns 0 and 2) so that for a point origin + u * side + v * along, row 0 gives u
+// and row 1 gives 1 - v.
 inline void Shadow::SetMatrix(const V2* side, const V2* along, const V2* origin) {
     f32 ax = origin->x;
     f32 ay = origin->y;
@@ -297,6 +299,8 @@ TexEntry* GetRacingLineTexEntry(int slot, const XScale* tex_scale) {
 // A function nothing calls, with an int-to-float conversion; the game keeps its constant here.
 f32 ShadowCellSize(int n) { return (f32)n; }
 
+// Adds an XScale to gRoadScales with u 0.5f, v 0.04857316f and prio 0 and returns it; v and prio take "tex_scale_v"
+// and "prio" from the umat global params' "road<i + 1>" node, else its "road" node, when one exists.
 XScale* AddRoadScale(int i) {
     XScale* e = gRoadScales.Add();
     e->prio = 0;
@@ -451,6 +455,8 @@ static inline void FreeTexEntry(TexEntry* entry) {
     }
 }
 
+// Frees gTreeShadowList and gRoadObjects, frees each texture entry (clearing gXLTexEntries and gRoadScales), then
+// frees gFanCellItems, zeroes gRacingLineTexEntries and frees gXlObjFanAllocator.
 void ShutdownXLObjects(void) {
     SafeDelete(gTreeShadowList);
     SafeDelete(gRoadObjects);
@@ -546,6 +552,8 @@ void XLAddRacingLines(void) {
 
 void RotateV2By90(V2* v);
 
+// Adds a type 1 Shadow (FillB from node, pos and scale) to gTreeShadowList, links it at the head of the texture entry
+// for the node's "texture" (made with prio 999 if new), counts it and returns it.
 Shadow* AddTreeShadow(ValueNode* node, const V2* pos, f32 scale) {
     Shadow* s = gTreeShadowList->Add();
     FillB(s, node, pos, scale);
@@ -572,6 +580,8 @@ Shadow* CreateShadowEntry(ValueNode* node, const ValMatrix* object_frame) {
 
 void AllocTreeShadowList(int n) { gTreeShadowList = new ("treeshdwlst") DynamicSimpleArray<Shadow>(n, "treeshdwlst"); }
 
+// Allocates gFanCellItems for the fan cell sizes 4 to 0x40 (doubling), fills it with FillFanCellItems for each size,
+// shrinks it and sorts gXLTexEntries with CompareTexEntryPrio; timed with a ScopeTimer.
 void XLEndAddObjects(void) {
     ScopeTimer timer("XLEndAddObjects");
     int total = 0;

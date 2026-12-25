@@ -337,6 +337,8 @@ void UpdateUIFrameTime(void) {
     gUILastFrameTime = now;
 }
 
+// The update of a mapped dialog's window: calls the gUIDialogPoll callback when set, with result starting at -2, and
+// when it returns non-zero sets the widget window's result to the value it stored.
 void PollMappedDialog(Window*) {
     s32 result;
     s32 (*cb)(s32 *);
@@ -400,6 +402,8 @@ public:
     s32 divisor;  // 0xC
 };
 
+// Makes the image for the extension of path (compared ignoring case): "stp" StpImage, "cvs" CvsImage (with div), "img"
+// ImgImage (width, height), "art" ArtImage; any other extension panics.
 UIImage* make_image(char *path, s32 div, s32 width, s32 height) {
     char *name = strrchr(path, 0x2e);
     static char canvasSuffix[] = "cvs";
@@ -434,6 +438,8 @@ float IntBitsToFloat(s32 bits) {
     return value;
 }
 
+// Walks the MenuItem array at entry up to its UIMAP_END item and returns the first item of the given type whose name
+// matches name, with or without a leading "#" (ignoring case); returns 0 when none does.
 void *FindMenuItemByName(void *entry, const char *name, s32 type) {
     char buf[0x100];
     if (*name == '#') {
@@ -450,6 +456,8 @@ void *FindMenuItemByName(void *entry, const char *name, s32 type) {
 
 s32 default_button_action(void) { return 0; }
 
+// Releases the mapping's back layout when set and clears it. When the mapping has a name, frees its layout (FreeLytFile
+// when the name starts with '$', else ReleaseLytFile) and clears it.
 void FreeMappedLayouts(const UIMapping* map) {
     if (map->back) {
         ReleaseLytFile(map->back);
@@ -1404,6 +1412,8 @@ f32 GetUIFrameTime(void) {
     return gUIFrameTime;
 }
 
+// Does nothing when IsSoundActive() is 0. Otherwise steps gUISoundVoiceIndex through 0 to 3 and plays that voice of
+// slot sound_index (when loaded) at the slot's volume times GetEffectsVolume().
 void PlayUISound(s32 sound_index) {
     s32 index;
     GameSound *obj;
@@ -1719,6 +1729,8 @@ inline void UIYesNoHandler::Enter(void) {
     UISetMenuIndex(defaultYes == 0);
 }
 
+// Left selects menu item 0 and right item 1 (UISetMenuIndex, then UpdateUIPulse(0)) and returns 1; up and down return 1
+// with no change; any other key returns 0.
 inline int UIYesNoHandler::Key(int key) {
     switch (key) {
     case kKeyLeft:

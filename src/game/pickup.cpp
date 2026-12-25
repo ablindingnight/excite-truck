@@ -486,6 +486,8 @@ inline PickupObjMan::~PickupObjMan(void) {
 
 void FreePickupObjMan(void) { delete gPickupObjManager; }
 
+// For each pickup, snaps its position to the ground, raises it by its type's yoff and its hover and clears taken; then
+// clears done on every group.
 inline void PickupObjMan::Reset(void) {
     int groupIndex;
     Pickup* pickup;
@@ -510,6 +512,8 @@ void ResetPickups(void) {
     }
 }
 
+// Draws an untaken pickup whose type has a nonzero model handle: lights it with the type's colour (ambient at half),
+// sets the alpha from the colour's top byte, and draws the model at pos in one of the 16 spin frames.
 inline void Pickup::Draw(void) {
     if (type && type->handle && !taken) {
         u32 col = type ? type->color : 0xFFFFFFFF;
@@ -818,6 +822,8 @@ inline int PoopPickupMaker::Match(const char* name) {
     return strncasecmp(name, p, strlen(p)) == 0;
 }
 
+// Reads the group id from a "poop_%d" table name (-1 when absent), starts a group with no bound and adds a type 1
+// pickup at each child's "loc" with its "hit" as the hover; returns 1.
 inline int PoopPickupMaker::Make(ValueNode* node, PickupObjMan* manager, const f32* params) {
     int id = -1;
     int i;

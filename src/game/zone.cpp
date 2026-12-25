@@ -861,6 +861,8 @@ int CheckGateCrossing(ZoneCar* zone_car, int car) {
 
 
 
+// Returns 1 when the gate's centre is under 525 units from car_frame's pos and the offset to the centre, or else to
+// post b, dotted with rot.z is above -0.1; then sets *distance_squared (if given) to the centre's squared distance.
 int CheckGateProximity(const Gate* gate, const ValMatrix* car_frame, f32* distance_squared) {
     ZoneVec3 mid = gate->Center();
     ZoneVec3 d;
@@ -880,6 +882,8 @@ int CheckGateProximity(const Gate* gate, const ValMatrix* car_frame, f32* distan
     return r;
 }
 
+// Returns the gate before the level's first gate whose t is above path_distance, or the level's last gate when that
+// is the first gate or no gate's t is above it.
 Gate* FindGateBefore(ZoneLevel* level_data, f32 path_distance) {
     Gate* previous_gate = level_data->gates + level_data->n - 1;
     int i;
@@ -1066,6 +1070,8 @@ inline void ZoneLevel::Build(ZoneLevel* prev, ValueNode* child) {
     mult = 1;
     score = 10;
 }
+// Sets mult and score from the scoring node's "m" (default lvl + 1) and "flag" (default 10), or lvl + 1 and 10 when
+// there is no node; then multiplies score by the "score_scale" difficulty value.
 inline void ZoneLevel::ReadScore(ValueNode* node, int lvl) {
     if (node) {
         mult = node->GetInt("m", lvl + 1);
@@ -1103,6 +1109,7 @@ ZoneLevels::ZoneLevels(ValueTable* table) {
     }
 }
 
+// Returns how many children of the table have the given name.
 int CountMatchingChildren(ValueTable* table, const char* name) {
     int n = 0;
     int i;
@@ -1114,6 +1121,7 @@ int CountMatchingChildren(ValueTable* table, const char* name) {
     return n;
 }
 
+// Returns how many children of the node have the given name.
 int CountZoneChildren(ValueNode* node, const char* name) {
     int n = 0;
     int i;
@@ -1163,6 +1171,8 @@ void Gate::ProjectOntoLine(Gate* prev, Gate* next) {
     }
 }
 
+// Puts post b at "center" + width * the quarter-turned "tan" and post a at "center" minus that, both at height 0.
+// Resets the ground hint; ring is whether the node has "ring_y", which then sets ringY.
 void Gate::Init(ValueNode* node, f32 width) {
     V2C center = node->GetPoint("center");
     V2C tangent = node->GetPoint("tan");
@@ -1183,6 +1193,8 @@ void Gate::Init(ValueNode* node, f32 width) {
     }
 }
 
+// Sets both posts to height 0 and moves each toward or away from the gate's centre so the distance between them is
+// factor.
 void Gate::Scale(f32 factor) {
     f32 d;
     b.y = 0.0f;
@@ -1213,6 +1225,8 @@ ZoneLevel::~ZoneLevel(void) {
     gates = 0;
 }
 
+// Fills the tuning from the keys of node (each with a default, used for all of them when node is 0), takes gatePenalty
+// from "zone_gate_penalty" and scales basePerfectScore by "score_scale". Ends by setting timeBonusStartT to -100.0f.
 void LoadZoneTuneParams(Tune* tuning, ValueNode* node) {
     tuning->awesomeComboX = node ? node->GetInt("awesome_combo_x", 25) : 25;
     tuning->levelupGates = node ? node->GetInt("levelup_gates", 10) : 10;
@@ -1416,6 +1430,8 @@ f32 ScreenToCenteredX(f32 x) { return x - 320.0f; }
 
 f32 ScreenToCenteredY(f32 y) { return 240.0f - y; }
 
+// When results_delay is 0 (within FLT_EPSILON), runs DrawOverlay if hud.accept_skip and then draws the hud layout (if
+// any); otherwise only DrawOverlay. Then DrawContinueOverlay when CanContinue; returns 0 when hud.state is 4, else 1.
 int ZoneMaster::DrawClosure(int view) const {
     if (FAbs(results_delay) <= FLT_EPSILON) {
         if (hud.accept_skip) {
@@ -1494,6 +1510,8 @@ void ZoneMaster::DrawNothing(int p, ZoneCar* c) const {}
 
 int GetMissedTextAlpha(f32 t) { return LerpRange(0.2f, 0.8f, 200.0f, 0.0f, t); }
 
+// Sets from and to to the ends of a slanted line centred at x 0: half width s falls from 150 to 50 and centre y rises
+// from 0 to 50 (by t * t) as t goes 0 to 1; from is (-s, y + s / 4) and to is (s, y - s / 4).
 void GetZoneGateEnds(f32 t, V2* from, V2* to) {
     f32 s = LerpRange(0.0f, 1.0f, 150.0f, 50.0f, t);
     f32 h = s / 4;
@@ -1563,6 +1581,8 @@ void ZoneMaster::DrawLevel(int p, ZoneCar* zone_car) const {
 }
 
 
+// While the car's time_missed_timer runs, draws "TIME MISSED" in orange (0xFF7F00) with fading alpha, its y following
+// GetZoneGateEnds; when timeLeft is under lowTimeWarnT, draws an arc at (320, 160) whose alpha rises as time falls.
 void ZoneMaster::DrawMissed(int p, ZoneCar* zone_car) const {
     if (zone_car->time_missed_timer.Active()) {
         f32 t = zone_car->time_missed_timer.Progress();
@@ -1584,6 +1604,8 @@ void ZoneMaster::DrawMissed(int p, ZoneCar* zone_car) const {
 // Full segment count for the time-warning arc.
 const f32 ZoneMaster::kArcFullSegments = 100.0f;
 
+// For a car with a gate, while IsDone() is 0: draws "gate_star_art" (if the layout has it) centred and scaled around
+// its centre by BonusScale, then draws "next_gate" with DrawTextElemDefault.
 void ZoneMaster::DrawGateStar(int p, ZoneCar* zone_car) const {
     if (zone_car->gate && !IsDone()) {
         f32 k = zone_car->BonusScale();
@@ -1599,6 +1621,7 @@ void ZoneMaster::DrawGateStar(int p, ZoneCar* zone_car) const {
     }
 }
 
+// Returns 1 once the number of human cars that are not active has reached nHumans, else 0.
 int ZoneMaster::IsDone(void) const {
     int n = 0;
     int i;
@@ -1612,6 +1635,7 @@ int ZoneMaster::IsDone(void) const {
     return 0;
 }
 
+// Returns 0 for a car whose done flag is set while perfect_level_timer is not running; otherwise 1.
 int ZoneMaster::IsCarActive(int car) const {
     ZoneCar* zone_car = &cars[car];
     int r = 1;
@@ -1784,6 +1808,8 @@ void ZoneMaster::DrawHud(int view) const {
     }
 }
 
+// Draws ringModel (mask c) at the gate's centre at height ringY, its x axis pointing from post b to post a and y up,
+// all scaled by the distance between the posts divided by 20.
 void ZoneMaster::DrawRing(const Gate* gate, int c) const {
     ValMatrix m;
     f32 s;
@@ -2095,6 +2121,8 @@ inline void ZoneMaster::UpdateCars(void) {
     }
 }
 
+// Starts the prerace sound once GetTimeToGreenFlag is under 6.75 (unless the replay screen is active). Then runs
+// UpdateCars, or once done counts results_delay down to 0 and, at 0, updates the hud for player car 0.
 inline void ZoneMaster::Update(void) {
     f32 t = GetTimeToGreenFlag();
     if (!prerace_started && t < 6.75f) {
@@ -2159,6 +2187,8 @@ inline void ZoneMaster::Reset(void) {
 
 inline void ZoneMaster::DrawReplayOverlay(int view) { DrawOverlay(view); }
 
+// Sets the standings' count to nCars, player_count to nHumans, leader_done to IsDone() and isRingChallenge to 0; each
+// car's entry gets status 0, its place from the deity car state and its zone score.
 inline void ZoneMaster::FillResults(RaceStandings* results) {
     int i;
     results->count = nCars;
@@ -2181,6 +2211,8 @@ inline int ZoneMaster::GetOverlayFlags(int p) { return 0x1008; }
 
 inline CSubTaskMgr* ZoneMaster::CreateDeityTaskMgr(void) { return CreateZoneSubTask(); }
 
+// Puts respawn on racing line 0 at len[0] - 25.0f - 35.0f along it, with velocity Mph(10.0f) along its facing and
+// mode 1; returns 1. idx and c are not used.
 inline int ZoneMaster::GetStartPosition(Respawn* respawn, int idx, int c) {
     CenterLine it;
     IdealLineRes* path;

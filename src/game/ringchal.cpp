@@ -790,6 +790,8 @@ inline void Arena::ShowSetGems(void) {
     }
 }
 
+// Does nothing without gRingChalMaster or when b is not 0; otherwise makes set the arena's curSet, activates that
+// set's objects and ring set and moves the track map marker to that set's ring (ShowSetGems).
 void StartRingChalSet(int a, int b, int set) {
     RingChalMaster* m = gRingChalMaster;
     if (!m || b != 0) {
@@ -1277,6 +1279,8 @@ inline int RingChalMaster::CanContinue(void) const {
 
 inline int RingChalMaster::HasClosure(void) { return 1; }
 
+// Draws DrawOverlay for 2.25 s after finish_time, then only while results.accept_skip is set, plus the results layout
+// if there is one; adds DrawContinueOverlay when CanContinue(). Returns 0 once results.state is 4.
 inline int RingChalMaster::DrawClosure(int view) const {
     if (gPhysicsTime - finish_time < 2.25f) {
         DrawOverlay(view);
@@ -1294,6 +1298,8 @@ inline int RingChalMaster::DrawClosure(int view) const {
     return results.state != 4;
 }
 
+// Key 'X' while CanContinue() sets results.continue_pressed and returns 1; otherwise, while the results are active
+// (state not 0), it calls results.SkipTimeBonus and returns 1; else it returns 0.
 inline int RingChalMaster::HandleKey(int p, int key) {
     if (CanContinue() && key == 'X') {
         if (results.state == 2) {
@@ -1312,6 +1318,8 @@ inline int RingChalMaster::IsPlayerDriving(int car) { return !arena.done; }
 
 inline void RingChalMaster::RespawnCarNearPlace(int car, int b) { TeleportCarToTrack(car); }
 
+// Clears players[car]'s stuck state. If the current set's teleport at teleport_index is triggered, fills respawn at the
+// next teleport (the same one if it is the last), Mph(60.0f) along its rot.z and Ft(25.0f) up, and returns 1; else 0.
 inline int RingChalMaster::GetRespawn(int car, Respawn* respawn, int c) {
     PlayerData* p = players[car];
     p->ClearStuck();
@@ -1389,6 +1397,8 @@ inline void RingChalMaster::PadStuck(int car, CarBody* race_car) {
     }
 }
 
+// Returns 0 unless gPhysicsTime is past GetIntroTime(), arena.complete is clear and the car's damage is near zero;
+// then returns TeleCheck's result (*out is set only when it is 1), and when that is 0 for a 'PCAR' car runs PadStuck.
 inline int RingChalMaster::CheckCarStuck(int car, u8* out) {
     int r = 0;
     f32 now = gPhysicsTime;

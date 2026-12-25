@@ -87,6 +87,8 @@ SoundManager::SoundManager(Mixer* mixer) {
     enabled = mixer->Begin();
 }
 
+// Clears the one-shot sounds, prints "undestroyed sound: %s" for each sound still in the table, frees the table, ends
+// the mixer if there is one, removes itself from the background objects and clears enabled.
 SoundManager::~SoundManager(void) {
     ClearOneShots();
     for (int i = 0; i < all.count; i++) {

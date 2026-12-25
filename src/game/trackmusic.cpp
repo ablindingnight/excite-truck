@@ -125,6 +125,7 @@ TrackMusicEntry* GetTrackMusicEntries(long identity) {
     return gTrackMusicSaveData + offset;
 }
 
+// Zeroes the identity's 64 saved entries, then sets the mode of each to mode.
 void SetAllTrackMusic(long mode, long identity) {
     long i;
     TrackMusicEntry* ptr;
@@ -154,6 +155,8 @@ long NextRandomSong(void) {
 }
 
 
+// Fills gTrackMusicShuffle with 0 to count-1 for the songs in gTrackMusicSongs, shuffles it by swapping each slot with
+// a random one, then sets gTrackMusicShuffleIndex to 0. With no songs it leaves the list empty and returns.
 void ShuffleTrackMusic(void) {
     long count = gTrackMusicSongs.count;
     long i;
@@ -171,6 +174,7 @@ void ShuffleTrackMusic(void) {
     gTrackMusicShuffleIndex = 0;
 }
 
+// Refills gTrackMusicSongs with the names of the MP3 tracks (as many as it can hold), then calls ShuffleTrackMusic.
 void LoadTrackMusicSongs(void) {
     long cap = gTrackMusicSongs.cap;
     long n;
@@ -185,6 +189,7 @@ void LoadTrackMusicSongs(void) {
     }
     ShuffleTrackMusic();
 }
+// Returns the index of the first entry of the current identity whose contest_name is empty, or 0 when none is.
 long FindFreeTrackMusicEntry(void) {
     TrackMusicEntry* e = GetTrackMusicEntries(IdentGetCurrentSlot());
     long i;
@@ -196,6 +201,8 @@ long FindFreeTrackMusicEntry(void) {
     return 0;
 }
 
+// Returns the current identity's entry whose contest_name equals name (ignoring case), else its first entry with an
+// empty contest_name (the first entry when none is empty).
 TrackMusicEntry* FindTrackMusicEntry(const char *name) {
     TrackMusicEntry* e;
     TrackMusicEntry* base = GetTrackMusicEntries(IdentGetCurrentSlot());
@@ -233,6 +240,8 @@ const char *GetContestSongName(const char *name) {
     return 0;
 }
 
+// Returns the index in gTrackMusicSongs of the song set for the contest name (a random one when it is shuffled), or
+// GetTrackMusicPresetIndex(0) when there are no songs, the contest is off or the song is not in the list.
 long GetContestSongIndex(const char *name) {
     const char *found;
     if (gTrackMusicSongs.count == 0) {
@@ -248,6 +257,8 @@ extern long gTrackMusicSongCount;
 extern long gTrackMusicSelection;
 extern long gTrackMusicPage;
 extern long gTrackMusicPageCount;
+// Sets gTrackMusicIndex to GetContestSongIndex for the current event's "name" ("invalid_contest" if absent), keeping a
+// current preset 1 or 2 over a preset 0 result; requests an MP3 abort first when that changes a set index (not -1).
 void SelectEventTrackMusic(void) {
     ValueNode *object = GetEvent(GetPhysicsRaceOpts()->event)->node;
     const char *name = object->GetString("name", "invalid_contest");
@@ -274,6 +285,8 @@ void SetTrackMusicEntry(long mode, const char *label, const char *name) {
     SafeStrCopy(e->contest_name, name, 0x20);
 }
 
+// Clears the MP3 track request and requests an abort, then sets gTrackMusicIndex from gTrackMusicSelection: -2 gives
+// preset 0, -1 the next random song, otherwise the selected row plus 10 times gTrackMusicPage.
 void ApplyTrackMusicSelection(void) {
     ClearMp3TrackRequest();
     RequestMp3Abort();
@@ -323,6 +336,8 @@ void ChangeTrackMusicPage(long dir) {
     }
 }
 
+// Moves gTrackMusicSelection by step (up -1, down 1), or sets it to -2 with no songs. From -2 or -1 only step 1 acts
+// (to row 0); otherwise below row 0 gives -2 and it stops at the page's last row. Applies the selection if it changed.
 void ChangeTrackMusicSelection(long step) {
     long old = gTrackMusicSelection;
     long value = gTrackMusicSongCount;
@@ -409,6 +424,8 @@ void MarkRaceMusicReady(RaceSetup* setup) {
     MarkRaceMusicLoaded();
 }
 
+// Sets the MP3 volume to 0.0f, clears the track request, waits for the abort, deletes gTrackMusicLayout, sets
+// gTrackMusicIndex to -1, clears the race music loaded flags and deletes the goal line sound. FreeRaceMusic calls it.
 void ShutdownTrackMusic(void) {
     SetMp3Volume(0.0f);
     ClearMp3TrackRequest();
@@ -423,6 +440,8 @@ void ShutdownTrackMusic(void) {
 extern unsigned char gTrackMusicSongCountChanged;
 extern unsigned char gTrackMusicRequestSuppressionEnabled;
 extern long gTrackMusicRequestWindowStartTime;
+// Sets gTrackMusicMuted to 1 and clears the song count changed and request suppression flags and the window start.
+// Unless the replay screen is active or the arena done, a preset 1 gTrackMusicIndex returns to preset 0 with an abort.
 void ResetTrackMusic(void) {
     gTrackMusicMuted = 1;
     gTrackMusicSongCountChanged = 0;

@@ -94,6 +94,8 @@ XraySusp::XraySusp(const char* model) {
     ctx->sides[1].springLen = GetModelHeight(GetJointInstance(ctx->sides[1].spring));
 }
 
+// Frees both sides' joints (mountU, mountL, shaft, spring, shock, springEnd) and unloads their hub models, then unloads
+// the chassis model and deletes ctx.
 XraySusp::~XraySusp(void) {
     FreeJoint(ctx->sides[0].mountU);
     FreeJoint(ctx->sides[0].mountL);

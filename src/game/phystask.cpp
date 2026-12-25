@@ -200,6 +200,7 @@ MsgBuf2 gPhysicsTickMessageBuffer;
 HistEntry gPhysMessageHistory[8];
 CollVolume* gActivePhobs[0x200];
 
+// Rebuilds gActivePhobs from gPhobArray with the phobs that are active rigid bodies, counting them in gActivePhobCount.
 void CollectActivePhobs(void) {
     int i;
     gActivePhobCount = 0;
@@ -228,6 +229,8 @@ void StopAllRumble(void) {
     }
 }
 
+// Applies gPhysicsPauseRequest: a pause stops all rumble (if not already paused) and sets gPhysicsPaused, a resume
+// clears it, except a resume during replay playback that has finished is dropped. The request is cleared.
 void ApplyPhysicsPauseRequest(void) {
     if (gPhysicsPauseRequest == kPauseReqResume && IsReplayPlaying() && IsPlaybackFinished()) {
         gPhysicsPauseRequest = kPauseReqNone;
@@ -246,6 +249,8 @@ void ApplyPhysicsPauseRequest(void) {
     gPhysicsPauseRequest = kPauseReqNone;
 }
 
+// When entry 0 has a name, drops it (shifts the rest of gPhysMessageHistory down, clears the last) if gPhysicsTime is
+// more than 5.0f past its time or before it, or when force is set and the last slot is in use.
 void ExpireOldestHistEntry(int force) {
     if (gPhysMessageHistory[0].name[0]) {
         if (gPhysicsTime > gPhysMessageHistory[0].time + 5.0f || gPhysicsTime < gPhysMessageHistory[0].time ||
@@ -284,6 +289,8 @@ void NormalizeNextPhob(void) {
     gNextPhob++;
 }
 
+// Outside packet playback, samples the fence ropes, steps the car bodies and updatables, updates each active phob and
+// records the phobs for the replay; in playback, processes the replay data instead. Then calls PostUpdate on each.
 void UpdatePhobs(void) {
     int i;
     if (!IsPhysicsPacketPlayback()) {
@@ -302,6 +309,8 @@ void UpdatePhobs(void) {
     }
 }
 
+// When gCarSetupsPending is set, applies the car setup (ApplySetup) to each race car record that exists, then clears
+// the flag.
 void ApplyPendingCarSetups(void) {
     if (gCarSetupsPending) {
         int i;
@@ -405,6 +414,7 @@ void UpdatePhysicsTick(void) {
     }
 }
 
+// Returns 1 for camera modes 0x13, 0x15, 0x18, 0x1A and 0x1F, else 0; PackPhysicsState tests view 0's mode with it.
 int IsSingleViewCameraMode(s32 x) {
     switch (x) {
     case 0x13:
@@ -493,6 +503,8 @@ int CheckRayActivePhobs(const RVec3* from, const RVec3* to, RVec3* hit, RVec3* n
     return PhysCollideCheckRay(from, to, hit, n, tri, body, gActivePhobs, gActivePhobCount, filter);
 }
 
+// Casts a ray from pos straight down 1000.0f against the active phobs and the static collision (filter may skip
+// surfaces); on a hit writes the hit y to *outY and the normal and surface to outN and outTri when not null, returns 1.
 int GetGroundHeightAndNormal(const RVec3* pos, f32* outY, RVec3* outN, s32* outTri, int (*filter)(s32)) {
     RVec3 below;
     RVec3 hit;
@@ -520,6 +532,8 @@ void AddPhob(CollVolume* p) {
     }
 }
 
+// Sorts a phob description into a creation pass: 0 for the car kinds ('CAR ', 'PCAR', 'ACAR', 'NCAR'), 2 for an 'OBST'
+// of type kObstPhysMesh, 1 for the rest.
 int HandlePhobMessageType(BodyDesc* message) {
     u32 t = message->kind;
     int car = t == 'CAR ' || t == 'PCAR' || t == 'ACAR' || t == 'NCAR';

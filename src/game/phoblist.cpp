@@ -33,6 +33,7 @@ PhobCell* gPhobGrid;  // grid
 PhobNode* gFreePhobNodes;  // free nodes
 PhobCell* gBigPhobList;  // large objects
 
+// Takes a node off the free list (gFreePhobNodes), next cleared; none left is a fatal error ("PhobList: out of nodes").
 PhobNode* AllocPhobNode(void) {
     if (gFreePhobNodes) {
         PhobNode* n = gFreePhobNodes;

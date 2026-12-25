@@ -457,6 +457,8 @@ void ResumePhysicsAndFadeIn(void) {
     FadeIn();
 }
 
+// Unless the next mode is a restart, unlocks the race results (locking them again when the next mode's flags have
+// 0x200); sets the physics frame to 0 when not recording a replay; then applies the next mode.
 void ResetPhysicsForMode(void) {
     if (gNextPhysicsMode.mode != kPhysModeRestart) {
         UnlockRaceResults();
@@ -617,6 +619,8 @@ void RegisterPhysicsListener(IRaceListener* listener) {
     gPhysicsListenerCount++;
 }
 
+// Removes the listener from gPhysicsListeners, moving the later ones down a place; a listener that is not registered is
+// a fatal error ("Physics: tried to unregister a state listener that was not registered!").
 void UnregisterPhysicsListener(IRaceListener* listener) {
     int n = gPhysicsListenerCount;
     for (int i = 0; i < n; i++) {

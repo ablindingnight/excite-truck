@@ -247,6 +247,7 @@ static inline ValPoint Lerp2(const ValPoint& a, const ValPoint& b, f32 f) {
     return V2C(Lerp(a.x, b.x, f), Lerp(a.y, b.y, f));
 }
 
+// Makes a UIContext at position (z 0, identity rotation) with the given alpha, then sets its scale.
 static inline UIContext* MakeObj(ValPoint position, f32 scale, f32 alpha) {
     ValMatrix pose;
     pose.pos.y = position.y;
@@ -339,6 +340,8 @@ void PushUiAnimeState(void) {
     gPendingSpecialAnims = 0;
 }
 
+// Frees the current AnimState and makes the one before it current with its next cleared, or, when it was the first,
+// clears both the first and current pointers. RunWindow calls it as its window closes.
 void PopAnimState(void) {
     AnimState* cur = gCurrentUiAnimeState;
     if (gFirstUiAnimeState == cur) {
@@ -475,6 +478,7 @@ void UiAnimeWindowCallback(int which, f32* out, f32 t) {
     }
 }
 
+// Allocates an AnimState (tag "AnimeSetStack") with its 33 flags cleared and present, unpresent and next set to 0.
 AnimState* CreateAnimSetState(void) {
     AnimState* s = new ("AnimeSetStack") AnimState;
     for (int i = 0; i < 33; i++) {
@@ -486,6 +490,7 @@ AnimState* CreateAnimSetState(void) {
     return s;
 }
 
+// Deletes the state's present, unpresent and special lists when set, then the state.
 void FreeAnimationState(AnimState* state) {
     if (state->present) {
         delete state->present;
@@ -589,6 +594,8 @@ UiSpecialList::~UiSpecialList(void) {
 
 f32 UiSpecialList::Length(void) { return 0.0f; }
 
+// For each active item, applies its track at the time since its start (t is unused); an item with autoEnd set is made
+// inactive once that time passes the track's last key.
 void UiSpecialList::Apply(f32 t) {
     f32 now = GetElapsedSeconds();
     for (int i = 0; i < n; i++) {

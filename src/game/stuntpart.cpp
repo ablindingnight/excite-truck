@@ -201,6 +201,7 @@ int HandleStuntSparkEvent(const void* ev) {
     return 8;
 }
 
+// Zeroes the 16 trail points and the phase, trig, alpha, grow, facing, power and hold fields of the stunt part.
 void ResetStuntPartData(StuntPart* stunt_part) {
     for (int i = 0; i < 16; i++) {
         stunt_part->pts[i].x = 0.0f;
@@ -371,6 +372,8 @@ void UpdateStuntReentry(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
     }
 }
 
+// If spark is set, clears it and raises sparkAmt by 2.0f * dt up to 1.0f; else sets it to 0.0f when wheels[2] has
+// contact, or lowers it by 2.0f * dt down to 0.0f. Then zeroes sparkAmt if car->flags & 8.
 void UpdateSparkAmount(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
     GetViewTargetCar(0);
     if (stunt_part->spark) {
@@ -452,6 +455,8 @@ void DrawStuntSparks(void* cam, const StuntPart* stunt_part, const EfxCar* car) 
 }
 
 
+// Allocates gStuntParts (kRaceCarSlots) and the emitters, resets the parts, loads "airstrm.tex" and "entrypuff.tex",
+// registers the power, reentry (16) and spark handlers, and sets gStuntForceTurboFog to (race type == kEventCrush).
 void InitializeStuntEffects(void) {
     gStuntParts = new ("efxstuntcar") StuntPart[kRaceCarSlots];
     gStuntEmittersPtr = new ("stuntpart") StuntEmitters;
@@ -466,6 +471,8 @@ void InitializeStuntEffects(void) {
 
 StuntPart::StuntPart(void) {}
 
+// Clears gStuntForceTurboFog, uninstalls the three stunt event handlers, deletes the emitters and gStuntParts, and
+// forgets both stunt textures (handles set to -2).
 void FreeStuntParts(void) {
     gStuntForceTurboFog = 0;
     EventUnInstallHandler(HandleStuntPowerEvent);
@@ -491,6 +498,7 @@ void ResetStuntParts(void) {
     }
 }
 
+// For each efx car, runs MeasureStuntPart, UpdateStuntTrail, UpdateStuntReentry and UpdateSparkAmount for its part.
 void UpdateStuntParts(f32 dt) {
     int n = GetEfxCarCount();
     for (int i = 0; i < n; i++) {
@@ -505,6 +513,7 @@ void UpdateStuntParts(f32 dt) {
 
 void OnStuntPartTrackDraw(void) {}
 
+// For each efx car, calls DrawStuntTrail, DrawStuntReentry (empty) and DrawStuntSparks for its stunt part.
 void DrawAllStuntParts(void) {
     int n = GetEfxCarCount();
     void* cam = GetCameraMatrix();

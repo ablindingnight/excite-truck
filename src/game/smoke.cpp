@@ -136,6 +136,7 @@ void InitializeSmokeSystems(void) {
     RegisterEfxCallback(UpdateSmokeEffects);
 }
 
+// Deletes the radiator, misc, exhaust and engine smoke managers, setting each pointer to 0.
 void CleanUpSmokeEffects(void) {
     delete gRadiatorSmokeManager;
     gRadiatorSmokeManager = 0;

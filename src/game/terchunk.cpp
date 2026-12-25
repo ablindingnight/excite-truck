@@ -70,6 +70,7 @@ s32 CreateFarModelInstance(const char* name) {
 
 void UnloadTerChunkModel(s32* inst) { UnloadModelHandle(inst); }
 
+// Returns the index of the chunk whose position is nearest to pos (by squared distance, under 1e8); 0 if none is.
 int FindNearestTerChunk(const ValVec3* pos) {
     f32 best = 1e8f;
     int nearest = 0;
@@ -144,6 +145,8 @@ void InitTerrainChunks(void) {
     gVisibleTerChunks.count = 0;
 }
 
+// Unloads the two far models, releases every chunk's model slot, deletes the chunk model pool and the chunk array (when
+// there are chunks), and sets the chunk count and drawn list to 0.
 void FreeTerChunks(void) {
     UnloadTerChunkModel(&gFarModel2);
     UnloadTerChunkModel(&gFarModel);
@@ -229,6 +232,8 @@ void DrawTerChunks(void) {
     DrawTerrainFarModels();
 }
 
+// With chunks, if a prefetch was requested, requests the model slots of the chunk window round the chunk nearest the
+// prefetch position (recording it in gTerChunkPrefetch, else -1); then clears the request and updates the model pool.
 void UpdateTerrainChunkStreaming(void) {
     if (gTerrainChunkCount > 0) {
         gTerChunkPrefetch = -1;
@@ -262,6 +267,7 @@ void RequestTerChunkPrefetch(const ValVec3* pos) {
     gTerChunkPrefetchRequested = 1;
 }
 
+// Returns how many chunk model slots are in state 1 (loading); 0 when there are no chunks.
 int CountLoadingTerChunks(void) {
     if (gTerrainChunkCount > 0) {
         int n = 0;

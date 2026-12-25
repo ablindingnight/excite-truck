@@ -91,6 +91,7 @@ void StoreAndSetFogRange(f32 r, f32 g, f32 b) {
     SetFogRange(gFogSettings.r, gFogSettings.g, gFogSettings.on ? gFogSettings.b : 0.0f);
 }
 
+// Copies the stored fog range values (as kept by StoreAndSetFogRange) into r, g and b, skipping any that is null.
 void GetFogRange(f32* r, f32* g, f32* b) {
     if (r) {
         *r = gFogSettings.r;

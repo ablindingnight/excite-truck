@@ -733,6 +733,8 @@ int ObstacleDesc::ParseData(ValueNode* settings) {
 
 ObstacleDesc::ObstacleDesc(void) {}
 
+// Sets the defaults: no shadow model, shadow extend, cutoff and count 0, no sibling or next, drop -10.0f, hasFrame 1,
+// name and model filled with 'a' and handle -1.
 ObjDesc::ObjDesc(void) {
     shadow.model = 0;
     shadow.extend = 0.0f;
@@ -1116,6 +1118,8 @@ void ClearSoundList(EWSound** list) {
     *list = 0;
 }
 
+// Makes every StaticOb in gStaticObList and gStaticObjects visible again and restarts each animated object that has
+// streams (count > 0). ResetWorldState calls it.
 void ResetTrackObjects(void) {
     StaticOb* object;
     TrackAnimObj* anim_obj;
@@ -1195,6 +1199,8 @@ void UpdateTrackAnimsAndSounds(void) {
     OnTrackAnimsAndSoundsUpdated();
 }
 
+// When IsTrackObjDrawEnabled, draws the visible StaticObs of gStaticObjects that are not one_sided (at vol, else frame)
+// and the animated objects whose tag is gTrackObjectViewTags.view. DrawWorldObjects calls it after the effects.
 void DrawTrackObjects(void) {
     StaticOb* object;
     TrackAnimObj* anim_obj;
@@ -1210,6 +1216,8 @@ void DrawTrackObjects(void) {
     }
 }
 
+// Draws the one_sided StaticObjects of gStaticObjectList (when IsTrackObjDrawEnabled) at their frames with cull mode 2,
+// or 1 when GetWorldRaceOpts()->flags & 2, then draws the texture priorities and restores the cull mode.
 void DrawOneSidedAnimObjects(void) {
     u32 flags = GetWorldRaceOpts()->flags;
     int mode = 2;
@@ -1238,6 +1246,8 @@ void DrawStaticObList(void) {
     }
 }
 
+// Draws the visible one_sided StaticObs of gStaticObList (when IsTrackObjDrawEnabled), at vol, else frame, with cull
+// mode 2, or 1 when GetWorldRaceOpts()->flags & 2, then draws the texture priorities and restores the cull mode.
 void DrawOneSidedStaticObjects(void) {
     u32 flags = GetWorldRaceOpts()->flags;
     int mode = 2;
@@ -1266,6 +1276,8 @@ void PlaceObjectWithLift(const char* name, const ValMatrix* placement_frame, Val
     CreatePlacedObject(object_desc, &placed_obj, 2);
 }
 
+// Makes a solid with the next id from gNextSolObjectId, the event, the shape and the frame, puts it at the head of
+// gTrackSolBuilder's list and returns its pose.
 ValMatrix* AddSolObj(CollShape* shape, const ValMatrix* placement_frame, s32 event) {
     s32 id = gNextSolObjectId++;
     SolBuilder* builder;
@@ -1700,6 +1712,8 @@ inline void AnimDesc::Create(const PlacedObj* placed_obj) {
     PushObject(&gTrackAnimObjects, anim_obj);
 }
 
+// Makes a kSndClassWind 3D sound at the object's frame position from the node's "sound", sets its "volume" (both
+// defaulting to gObstacleSoundProps) and radius "near_distance" if made, and sets tag to gTrackObjectViewTags.cur.
 inline EWSound::EWSound(const PlacedObj* o) : pos(o->frame.pos) {
     f32 vol;
     const char* name;
@@ -1729,6 +1743,7 @@ inline void ObjDesc::vf20(void) {}
 
 inline void ObjDesc::vf24(void) {}
 
+// Removes object from the singly linked list that starts at *pp; the list is left as it was if object is not in it.
 static inline void Unlink(StaticObject** pp, StaticObject* object) {
     StaticObject* cursor;
     while ((cursor = *pp) != 0) {

@@ -634,6 +634,8 @@ int GetOrbitLowGravity(int i) {
     return 0;
 }
 
+// Takes the time left. If turtle mode is off and that is under turtleTime, works out the time the player needs to cover
+// the rest of the race at turtleSpeed; if it is more than the time left, prints two lines and sets gOrbitTurtle.
 void CheckTurtleEnabled(f32 left) {
     if (!gOrbitTurtle && left < gOrbitConfigParams.turtleTime) {
         f32 need = (gOrbitRaceLength - GetOrbitPlayerTotalLon()) / gOrbitConfigParams.turtleSpeed;

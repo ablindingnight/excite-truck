@@ -228,6 +228,8 @@ void NextTedashMode(const char* s) {
     gTedashBrushes.count = 0;
 }
 
+// Takes a file handle and, with memory allowed while disabled, calls WriteRacingLine on the racing line at index 0
+// up to 10 times (stopping if there is none).
 void SaveRacingLines(int fd) {
     MemAllowWhenDisabled();
     for (int i = 0; i < 10; i++) {
@@ -284,6 +286,8 @@ void TedashGenerateWmap(const char* name) {
     MemForbidWhenDisabled();
 }
 
+// The "save_matmap" command: saves the material map TGAs in the material-map mode and the road opacity TGA in the
+// road-opacity mode; does nothing in other modes. name is not used.
 void TedashSaveMatmap(const char* name) {
     switch (gTedashMode) {
     case kTedashMaterialMap:
@@ -310,6 +314,8 @@ static DashCmd gTedashHoverCommands[4] = {
     {0, IsBrushItemName, OpenBrushDropdown},
 };
 
+// Looks through the 4 hover commands for the first whose name equals the element's name or whose predicate accepts it,
+// and calls its function with that name.
 void RunTedashCommand(TextElem* text_elem) {
     const DashCmd* command = gTedashHoverCommands;
     for (u32 i = 0; i < 4; i++, command++) {
@@ -335,6 +341,8 @@ static DashCmd gTedashCommands[11] = {
     {0, IsBrushItemName, SelectTedashBrush},
 };
 
+// Looks through the 11 click commands for the first whose name equals the element's name or whose predicate accepts it,
+// and calls its function with that name.
 void ProcessCommandElement(TextElem* text_elem) {
     const DashCmd* command = gTedashCommands;
     for (u32 i = 0; i < 11; i++, command++) {
@@ -346,6 +354,8 @@ void ProcessCommandElement(TextElem* text_elem) {
     }
 }
 
+// Returns 1 when the cursor is inside the text's box: its width and height from pos, moved left by 0 when just & 1,
+// by the whole width when just & 2, otherwise by half of it.
 int CheckTextElementHover(const TextElem* text_elem, const char* text) {
     f32 w = CalculateDashTextWidth(text, text_elem->scale);
     f32 h = GetDashTextHeight(text_elem->scale);
@@ -405,6 +415,8 @@ void DrawTedashBox(const char* name) {
     b->DrawBox(b->color);
 }
 
+// Draws "stats_box" and a row per stat, stepped by the "stats_col" box height: its value (its peak if gTedashShowPeaks
+// is set) in "stats_colnumber" and its name in "stats_colname"; each peak first rises to its value.
 void DrawTedashStats(void) {
     Stat* stat;
     DrawTedashBox("stats_box");
@@ -501,6 +513,8 @@ static inline void LoadBrushFiles(char* name, char* path, const char* dir, int f
     FileFindClose(find_handle);
 }
 
+// Unless gBrushRescanCooldown (5 s) is still waiting, restarts it, empties the brush list and loads the .tga files of
+// the current mode's brush directory into it; leaves it empty when none are found.
 void RescanBrushes(void) {
     char name[0x20];
     char pat[0x40];
@@ -521,6 +535,7 @@ void RescanBrushes(void) {
 
 int IsOutsideTerrainGrid(int x, int z) { return x < -0x200 || x > 0x200 || z < -0x200 || z > 0x200; }
 
+// The brush grid spacing for the current gTedashMode: 2 for the material map, 4 for road opacity, 1 for mode 5, else 0.
 int GetBrushGridSpacing(void) {
     switch (gTedashMode) {
     case kTedashMaterialMap:
@@ -622,6 +637,8 @@ void ApplyTerrainBrush(ValVec3* pos, Brush* b, void (*cb)(s16, s16, int)) {
 // Centre of cell c in world units.
 static inline f32 CellCentre(int c, f32 scale) { return lbl_80564C88 + c * scale; }
 
+// Draws a vertical line of height h at brush cell (x, z), 0.5 above the heightfield there, in the given colour and
+// alpha (alpha 0 gives black at alpha 0x20), with width 2.0f times the brush grid spacing.
 void DrawBrushCellLine(int x, int z, int alpha, u32 color, f32 h) {
     ValVec3 p;
     p.x = CellCentre(x, 2.0f);
@@ -643,6 +660,8 @@ const f32 lbl_80564C88 = 2.0f;
 
 void DrawBrushCell(s16 x, s16 z, int alpha) { DrawBrushCellLine(x, z, alpha, 0xFFFFFFFF, 0.2f); }
 
+// On the material-map page only: for each square size s of 4, 8, 16, 32 and 64 and each cell stepping 2 * s across the
+// grid, calls ComputeFanCellMaterial for those whose box (+-s) overlaps gTedashDirtyRect.
 void RefreshPaintedFanCells(void) {
     if (gTedashMode != kTedashMaterialMap) {
         return;
@@ -858,6 +877,8 @@ void UpdateObjectStatistics(void) {
     DrawTedashText(gTedashLayout->Find("objects"), "Object layer: %d", gTedashObjectLayer + 1);
 }
 
+// Drag command for "object:<i>" items: adds drag_delta / 2 to that object's density in the current object layer, kept
+// between 0 and 0x80; when it changes, runs UpdateSetPlacer and ResolveSkagGrids and returns 1.
 int AdjustItemDensity(int drag_delta, const char* name) {
     int changed = 0;
     int idx = ParseObjectIndex(name);
@@ -933,6 +954,8 @@ static Cmd2 gTedashDragCommands[3] = {
     {"obj_scale_max", 0, AdjustObjScaleMax},
 };
 
+// When an element is clicked and the cursor x has moved from prev, finds the first of the 3 drag commands matching the
+// clicked name and calls it with the x movement; if it returns non-zero, prev becomes the current cursor.
 void HandleTedashDrag(void) {
     if (!gTedashCursor.clicked[0]) {
         return;
@@ -984,6 +1007,8 @@ static inline void RotateBrushSized(Brush* brush, const Brush& tmp, int op, u32 
     }
 }
 
+// For op 6 or 7 (the cursor's op, or 6 from the 'e' key), with a brush chosen, swaps the current brush's width and
+// height and rewrites its pixels a quarter turn (op 6 one way, op 7 the other).
 void RotateCurrentBrush(int op) {
     if ((u32)(op - 6) > 1) {
         return;
@@ -1011,6 +1036,8 @@ void UpdateTedashCursor(CursorState* cursor) {
     }
 }
 
+// Unless the layout is being edited, takes one queued cursor event and passes it to UpdateTedashCursor, or passes
+// 0 when there is none.
 void PollTedashCursor(void) {
     if (gTedashLayout->IsEditing() == 0) {
         CursorState cursor;
@@ -1142,6 +1169,8 @@ int HandleTedashKey(int key) {
     return 0;
 }
 
+// Adds a stat to the dash's list: name (copied to 0x20 bytes), a pointer to the counter and a peak of 0; adds nothing
+// when HasSwlmap returns non-zero.
 void AddTedashStat(const char* name, u32* value) {
     if (HasSwlmap()) {
         return;

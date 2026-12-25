@@ -181,6 +181,7 @@ int HandleTuneInput(u32 key) {
     return 0;
 }
 
+// Adds a float item (name, pointer, min, max, step) to the tune dashboard's list unless it already holds 0x40 items.
 void AddTuneFloat(const char* name, f32* value, f32 min, f32 max, f32 step) {
     if (gTuneDashItemCount < 0x40) {
         TuneItem* it = &gTuneDashItems[gTuneDashItemCount++];

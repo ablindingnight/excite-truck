@@ -63,6 +63,7 @@ void RenderSwlMap(void) {
     }
 }
 
+// Destroys the render target gSwlMapTarget and forgets gSwlMapTexture, each only if not -2, then sets it to -2.
 void FreeSwlMap(void) {
     if (gSwlMapTarget != -2) {
         DestroyTextureEntry(gSwlMapTarget);

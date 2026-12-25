@@ -510,6 +510,8 @@ int ConfirmTrackMusicChange(int) {
     return 1;
 }
 
+// Sets the effects volume to sfx and the music player volume to music, the display type (logging "WSM: %d") when aspect
+// differs from aspectOld and the mixer sound mode when audio differs from audioOld; force sets both regardless.
 void ApplyOptionValues(const OptValues* settings, int force) {
     SetEffectsVolume(settings->sfx);
     SetMusicPlayerVolume(settings->music);
@@ -522,6 +524,8 @@ void ApplyOptionValues(const OptValues* settings, int force) {
     }
 }
 
+// The poll of the options_uni.lyt dialog: applies sCur without force, stores aspect and audio as their Old values, and
+// shows group 0x1E while gEraseButton is armed, else hides it. Returns 0.
 int UpdateOptionsScreen(int* result) {
     ApplyOptionValues(&sCur, 0);
     sCur.aspectOld = sCur.aspect;

@@ -570,6 +570,8 @@ void SortPartSysByTexture(SysList* systems, s32 first, s32 last) {
     memcpy(systems->items, out, systems->count * sizeof(PartSys*));
 }
 
+// Sorts the list by priority: puts the systems into 9 buckets (priority - 1), orders each bucket by texture (first the
+// one it shares with the previous bucket, last the one it shares with the next) and copies the buckets back in order.
 void SortPartSysByPriority(SysList* all) {
     SysList buckets[9];
     BucketPartSystems(buckets, all);
@@ -629,6 +631,8 @@ struct PartTweak : TweakBase {
 
 PartTweak::~PartTweak(void) { Release(); }
 
+// About -sin(a) for a >= 0, from parabola pieces: with x = (a mod 2 pi) - pi, returns 1 - t * t for t = 2x / pi - 1
+// when x >= 0, else minus the same for -x (0 at x = 0 and +/- pi, +/- 1 at x = +/- pi / 2).
 static inline f32 Wave(f32 a) {
     f32 x = (f32)fmod(a, 2.0f * M_PI) - M_PI;
     if (!(*(u32*)&x & 0x80000000)) {
@@ -640,6 +644,8 @@ static inline f32 Wave(f32 a) {
     return -(1.0f - t * t);
 }
 
+// Sets right_axis = c * x + s * y and up_axis = c * y - s * x (x and y: the camera frame's axes), s = Wave(angle) and
+// c = Wave(angle + pi / 2): about -sin and -cos of angle for angle >= 0, so a turn by angle plus a half turn.
 void RotateParticleAxes(ValVec3* right_axis, ValVec3* up_axis, f32 angle, const ValMatrix* camera_frame) {
     f32 s = Wave(angle);
     f32 c = Wave(M_PI / 2.0f + angle);
@@ -758,6 +764,8 @@ void PartSys::EmitSpinning(const ValVec3* pos, const ValVec3* dir, f32 angVel) {
     }
 }
 
+// Copies the PartParams into the system, sets invLife to 1 / maxLife, for type 1 sets grid (PowerOf4Sqrt(frames)) and
+// cell (1 / grid), clamps drag to 0..1 and resets the ring (Reset).
 void PartSys::SetParams(const PartParams* params) {
     *(PartParams*)this = *params;
     invLife = 1.0f / params->maxLife;
@@ -827,6 +835,8 @@ TweakBase* CreateEditInterface(int editMode) {
     return new ("partman") PartTweak;
 }
 
+// Writes the particle's position at age to out: pos + age * v, with v = vel * damp less kGravity * gravity * fall in y;
+// damp is a polynomial in drag and a = age * invLife, and fall is 0.5 * age times another such polynomial.
 void PartSys::Integrate(ValVec3* out, const Particle* particle, f32 age) {
     f32 damp;
     f32 a;

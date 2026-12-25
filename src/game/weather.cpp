@@ -123,6 +123,7 @@ void InitializeWeatherSounds(void) {
     }
 }
 
+// Deletes the thunder sound, then the rain sound, each only if it exists, and clears the pointers.
 void ClearWeatherEffects(void) {
     if (gWeatherStateData.thunder) {
         delete gWeatherStateData.thunder;

@@ -139,6 +139,8 @@ int SoundMenuForward(int) { return AdvanceMenu(); }
 
 static const MenuDesc gImageTestMenu = {"imgtest.lyt", 0, 0, 0, 0};
 
+// Opens the "imgtest.lyt" dialog, centred, with Escape giving kUIDialogBack and Enter giving kUIDialogOk.
+// ShowSoundMenu calls it when its own dialog returns kUIDialogOk.
 void InitializeSoundMenu(void) {
     MenuItem items[] = {
         MenuItem(kKeyEscape, kUIDialogBack),
@@ -214,6 +216,8 @@ void ShowSoundOptions(void) {
 
 void SoundOptions::DrawCanvas(gxCanvas*) {}
 
+// Watches (4 bytes each) the mixer index (key 2), effects volume (0), sound quality (1), music (3), announcer (4),
+// tire (5) and video (6) values the menu edits, then fills mixerName for the current mixer.
 void SoundOptions::Enter(void) {
     WatchValue(2, mixer, 4);
     WatchValue(0, fx, 4);

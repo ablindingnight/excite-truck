@@ -107,6 +107,8 @@ void RigidBody::ResetState(void) {
     }
 }
 
+// Takes the mass in pounds and the three inertia values in pounds and feet squared, stores them in kg and kg m^2 (mass,
+// inertia), and sets invMass, invInertia and the diagonal matrix invI to their reciprocals and worldInvI to invI.
 void RigidBody::SetMass(f32 mass_lb, f32 ix, f32 iy, f32 iz) {
     f32 siZ;
     f32 siY;
@@ -181,6 +183,7 @@ void RigidBody::Push(CollShape* obj, void* by, const RVec3* impulse, const RVec3
     AddImpulse(weight, *impulse, *at);
 }
 
+// Forgets the pending impulses: zeroes nImp, the weighted sums impF (impulse) and impT (torque) and their weight impW.
 void RigidBody::ClearImpulses(void) {
     nImp = 0;
     impF.x = 0.0f;
@@ -369,6 +372,8 @@ void RigidBody::SetState(const ValMatrix* pose, const RVec3& linear_velocity, co
     avel = angular_velocity;
 }
 
+// Looks up the collision grid cell for mtx.pos and radius; if it differs from cell, removes the body from the old cell
+// (if any) and adds it to the new one (if any).
 void RigidBody::UpdateCell(void) {
     PhobCell* c = GetPhobCell(&mtx.pos, radius);
     if (c != cell) {

@@ -232,6 +232,8 @@ void LoadWheelShadowModels(WheelShadow* shadow, ValueNode* node) {
     }
 }
 
+// Copies the name into the class and fills it from "<name>.val" (panicking "wheelmod: invalid wheel class '%s'" if
+// missing): its "dimensions", "lod" and "model" children, then the "shadow" child's models, or shadow count 0 without.
 void LoadWheelClassData(WheelClass* wheel_class, const char* name) {
     strncpy(wheel_class->name, name, 0x10);
     wheel_class->name[0xF] = 0;
@@ -252,6 +254,7 @@ void LoadWheelClassData(WheelClass* wheel_class, const char* name) {
     FreeValueTable(t);
 }
 
+// Returns the loaded wheel class whose name matches (ignoring case), else loads one into the next gWheelClasses slot.
 WheelClass* FindOrCreateWheel(const char* name) {
     for (int i = 0; i < gWheelClassCount; i++) {
         if (!strcasecmp(gWheelClasses[i].name, name)) {
@@ -314,6 +317,8 @@ void UnloadWheelLodModels(void) {
     gWheelClassCount = 0;
 }
 
+// Finds or loads the named class, sets side 0 for wheel indices 0 and 2 (else 1), clears detached, sets an identity
+// mtx and registers in gWheelMods by car and wheel index (panics on a duplicate).
 WheelMod::WheelMod(const char* name, s32 car_index, s32 i) {
     cls = FindOrCreateWheel(name);
     int left = 0;
@@ -392,6 +397,8 @@ void WheelMod::DrawModel(const ValMatrix* wheel_frame) {
     DrawModelMasked(cls->lods[0].slow[side], wheel_frame, 0, CreateModelMaskFromState(0));
 }
 
+// Draws the wheel's shadow volume, of length baseLen + height, at mtx with the model of the highest lod whose dist is
+// at most d2. Draws nothing when d2 exceeds offDist2, the wheel's state is 3, or no lod qualifies.
 void WheelMod::DrawShadowLod(f32 d2, f32 height) {
     WheelShadow* shadow = &cls->shadow;
     if (d2 > shadow->offDist2 || state == 3) {
@@ -413,6 +420,9 @@ void WheelMod::DrawShadow(const ValMatrix* wheel_frame, f32 height) {
 }
 
 
+// Picks the highest shadow lod whose dist is at most the wheel's squared camera distance (times the squared view
+// aspect scale); under offDist2, if wheel_frame is above the ground found with hint, draws its volume there, of
+// length baseLen + that height.
 void WheelMod::DrawGroundShadow(const ValMatrix* wheel_frame, s16 hint) {
     WheelShadow* s = &cls->shadow;
     f32 zoom = GetViewAspectScale(-1);
@@ -432,6 +442,8 @@ void WheelMod::DrawGroundShadow(const ValMatrix* wheel_frame, s16 hint) {
 
 f32 WheelMod::GetTireRadius(void) { return cls->tireRadius; }
 
+// Returns the first lod whose dist2 is above the squared camera distance of pos (times the squared view aspect scale),
+// or numLods - 1 when none is.
 int WheelMod::GetLODFromDistance(const ValVec3* pos) {
     f32 zoom = GetViewAspectScale(-1);
     zoom = Sq(zoom);
@@ -445,6 +457,8 @@ int WheelMod::GetLODFromDistance(const ValVec3* pos) {
     return cls->numLods - 1;
 }
 
+// Draws lod's slow or fast (bit 0x10 of state) model for the wheel's side at a copy of mtx, turned about x by
+// spin_angle (negated except for wheel indices 0 and 2) when the lod has spin, with rot.x scaled by the class scale.
 void WheelMod::RotateForSpin(int lod, f32 spin_angle) {
     int left = index == 0 || index == 2;
     u32 fast = (state >> 4) & 1;

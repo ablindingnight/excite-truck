@@ -75,6 +75,8 @@ int IsLinkableStaticBox(CollShape* shape) {
     return shape->type == 'BOX ' && shape->surface == 0x6E;
 }
 
+// Gives the two ends of a box shape on the ground: its frame position plus and minus half.z along the frame's rot.z
+// into a and b, with y set to 0 for both.
 void GetBoxEndsOnGround(CollShape* shape, RVec3* a, RVec3* b) {
     const BoxShape* box = (const BoxShape*)shape;
     const ValMatrix* m = shape->frame;
@@ -215,6 +217,8 @@ void ResetSolTables(void) {
     memset(&gSolFlatten, 0, sizeof(gSolFlatten));
 }
 
+// For each of the n objects in list, sets gSolObjectBounds to its shape's bounds widened by 4.0f in x and z and calls
+// add_object with the object, its list index, t and a root square of -4000000.0f to 4000000.0f.
 void InsertSolObjects(QuadTree* t, StaticCollObject** list, int n) {
     for (int i = 0; i < n; i++) {
         RVec3 min;

@@ -41,6 +41,7 @@ void FreeTrackEffectTables(void) {
     gTrackEffectsInitialized = 0;
 }
 
+// Loads the effect tables on first use, then returns the node called name from the first table that has it, or 0.
 ValueNode* FindTrackEffectNode(const char* name) {
     if (!gTrackEffectsLoaded) {
         LoadEffectFiles();

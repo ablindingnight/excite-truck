@@ -157,6 +157,8 @@ s32 gTrackMapRefCount;
 
 void RenderTrackMapTexture(TrackMap* map);
 
+// Fills gTrackMapCircle: points 0 to 19 at (cos a, sin a, 0) for a stepping 2 * pi / 20 from 0, and point 20 at
+// (0, 0, 0).
 void InitTrackMapCircle(void) {
     f32 a = 0.0f;
     for (int i = 0; i < 20; i++) {

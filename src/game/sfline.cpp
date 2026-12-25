@@ -159,6 +159,8 @@ void InitSFLine(void) {
     }
 }
 
+// Forgets the square texture if one is loaded (sets it to -2), deletes the draw list if there is one, and unloads
+// the lap models.
 void FreeSFLine(void) {
     if (gSFLineSquareTexture != -2) {
         gxForgetTexture(gSFLineSquareTexture);

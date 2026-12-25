@@ -196,6 +196,8 @@ void SplashCarInWater(EfxCar* car);
 void SplashCars(const EfxEntry* car_entry, int n);
 void OnWaterPoolsFreed(void);
 
+// Loads the flat water model, the 3D pools and the shallows, creates the splash particles and checks the pool spacing.
+// Registers SplashCars as an efx callback when HasWater() or there is any pool or shallow.
 void InitWaterPools(void) {
     lbl_8055F7FC = 0;
     LoadFlatWaterModel();
@@ -270,6 +272,8 @@ static f32 RippleDamp(f32 a, f32 b) {
     return d + 0.1f;
 }
 
+// Unless the world frame time is 0, for each of the n entries with dist under 2500.0f, car speed over 2.5f and active
+// set: calls WaterPool::SplashCar per pool, WaterShallow::SplashCar per shallow, then SplashCarInWater if HasWater().
 void SplashCars(const EfxEntry* car_entry, int n) {
     f32 far = 2500.0f;
     if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
@@ -290,6 +294,8 @@ void SplashCars(const EfxEntry* car_entry, int n) {
     }
 }
 
+// Loads "flatwtr.mod" into gFlatWaterModel (-1 when the resource is missing). Sets the water wave period and amplitude
+// to 2.0f and 0.025f, or to the "flat_water" track effect node's "period" and "amplitude" when that node exists.
 void LoadFlatWaterModel(void) {
     f32 period = 2.0f;
     f32 amplitude = 0.025f;
@@ -315,6 +321,7 @@ void UnloadFlatWaterModel(void) {
     }
 }
 
+// Panics "water: pools are too close" when two 3D pools' sphere centres are less than 250.0f plus both radii apart.
 void CheckWaterPoolSpacing(void) {
     for (int i = 0; i < gWaterPoolCount; i++) {
         ValVec3 c ;
@@ -611,6 +618,8 @@ void WaterPool::Draw(void) {
     EndTexturedDraw();
 }
 
+// Unless the car is farther from the pool centre (in x and z) than the radius, calls SplashWheel for each wheel
+// without flag 8, then SplashBody at the centre of the car's second LOD model with 0.8f * its radius.
 void WaterPool::SplashCar(const EfxEntry* car_entry) {
     if (Sq(car_entry->car->m.pos.x - center.x) + Sq(car_entry->car->m.pos.z - center.z) > Sq(radius)) {
         return;
@@ -628,6 +637,8 @@ void WaterPool::SplashCar(const EfxEntry* car_entry) {
     SplashBody(&c, &car_entry->car->vel, 0.8f * info->radius);
 }
 
+// Writes the surface normal of grid cell (x, y) into normal: (0, 1, 0) on the border cells, otherwise built from the
+// height differences of the neighbouring cells in cur and the pool's dxx, dyx, dxz and dyz, then normalized.
 void WaterPool::CalculateNormal(ValVec3* normal, int x, int y) {
     if (x == 0 || x == nx - 1 || y == 0 || y == ny - 1) {
         normal->x = 0.0f;
@@ -645,6 +656,8 @@ void WaterPool::CalculateNormal(ValVec3* normal, int x, int y) {
     PSVECNormalize(normal, normal);
 }
 
+// Fills grid cell (x, y)'s vertex: position from origin, the cell steps and the cur height times desc.scale; s and t
+// from the eye-to-vertex vector reflected off the CalculateNormal normal; alpha from minAlpha to maxAlpha.
 void WaterPool::SetVertex(PoolVtx* vertex, int x, int y) {
     s16 h = cur[x + y * nx];
     SetVec(&vertex->pos, origin.x + x * dxx + y * dyx,
@@ -704,6 +717,8 @@ void WaterPool::AddHeight(int x, int y, f32 amount) {
 }
 
 
+// Returns 1 when the dots of the point's x/z offset from origin with (dxx, dxz) and (dyx, dyz) are within 0.5 to
+// nx - 1.5 and 0.5 to ny - 1.5 and its y is below origin.y - 0.1f; else 0.
 int WaterPool::ContainsPoint(const ValVec3* position) {
     int in = 0;
     V2C d;
@@ -772,6 +787,8 @@ void WaterPool::SplashBody(const ValVec3* position, const ValVec3* vel, f32 body
     }
 }
 
+// When the wheel's world position is in the pool, emits one splash particle 0.5 above it, based on the car velocity
+// plus kicks along rot.x and rot.y (at most 5.0f), with a random spin of 0 to M_PI, negative for wheels at x > 0.
 void WaterPool::SplashWheel(EfxCar* car, int wheel) {
     const ValVec3* wheel_pos = &car->wheels[wheel].pos;
     ValVec3 at ;
@@ -790,6 +807,8 @@ void WaterPool::SplashWheel(EfxCar* car, int wheel) {
     }
 }
 
+// Sets corners 0 to 3 to origin, origin + right, origin + up and origin + right + up (right and up laid flat at y 0),
+// center to the midpoint of corners 0 and 3, radius to its distance from corner 0, and loads the texture.
 WaterShallow::WaterShallow(const PoolGeom* geometry, const char* texName) {
     ValVec3 r ;
     FromGround(&r, &geometry->right);
@@ -811,6 +830,8 @@ WaterShallow::WaterShallow(const PoolGeom* geometry, const char* texName) {
 
 WaterShallow::~WaterShallow(void) { gxForgetTexture(tex); }
 
+// Draws the shallow's texture as a 4 vertex strip over its corners, with s and t from the camera-to-corner vector (y
+// negated) mapped as in WaterPool::SetVertex and colour -1.
 void WaterShallow::Draw(void) {
     BeginTexturedDrawWorld(tex);
     if (BeginStripDraw(4)) {
@@ -830,6 +851,8 @@ void WaterShallow::Draw(void) {
     EndTexturedDraw();
 }
 
+// Does nothing when the car is farther from the shallow's center (in x and z) than its radius; otherwise calls
+// SplashWheel for each wheel without flag 8.
 void WaterShallow::SplashCar(const EfxEntry* car_entry) {
     if (Sq(car_entry->car->m.pos.x - center.x) + Sq(car_entry->car->m.pos.z - center.z) > Sq(radius)) {
         return;
@@ -846,6 +869,8 @@ int WaterShallow::IsVisible(void) {
     return GetSquaredDistanceToCamera(&center) < far && IsSphereOnScreen(&center, radius);
 }
 
+// Returns 1 when the point's x and z lie within the x and z extent of corners 0 and 3 and its y is below
+// corners[0].y - 0.1f; else 0.
 int WaterShallow::ContainsPoint(const ValVec3* position) {
     int in = 0;
     int inside = 0;
@@ -861,6 +886,8 @@ int WaterShallow::ContainsPoint(const ValVec3* position) {
     return in;
 }
 
+// When the wheel's world position is in the shallow, emits one splash particle 0.5 above it, based on the car velocity
+// plus kicks along rot.x and rot.y (at most 5.0f), with a random spin of 0 to M_PI, negative for wheels at x > 0.
 void WaterShallow::SplashWheel(EfxCar* car, int wheel) {
     const ValVec3* wheel_pos = &car->wheels[wheel].pos;
     ValVec3 at ;

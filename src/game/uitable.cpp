@@ -79,6 +79,8 @@ void StringList::Add(const char* text, int flag) {
     }
 }
 
+// Returns item i, or 0 when i is outside 0 to used - 1. Stores the item's flag byte (the one after its text) through
+// flag when flag is non-null (0 when i is out of range).
 char* StringList::Get(int i, int* flag) const {
     if (i >= 0 && i < used) {
         if (flag) {
@@ -328,6 +330,7 @@ void IntValue::Inc(void) {
     *p = lo;
 }
 
+// Steps down by 1, kept within min and max.
 void IntValue::Dec(void) {
     int cur;
     int hi;

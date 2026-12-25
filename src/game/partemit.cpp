@@ -125,6 +125,8 @@ int HandleEmitterFxEvent(const void* ev);
 void FireEmitterInst(EmitterInst* instance);
 s32 FindParticleIdFromName(const char* name);
 
+// Clears the emitter definition and name tables, loads the track definitions and the placed emitters, and installs the
+// handlers for event types 10 and 11; allocates gFullScreenTints ("fsrecttab"), one entry per player of the world.
 void InitializeParticleEffects(void) {
     gEmitterDefCount = 0;
     gEmitterNameCount = 0;
@@ -138,6 +140,8 @@ void InitializeParticleEffects(void) {
     gFullScreenTints = new ("fsrecttab") u32[GetWorldNumPlayers()];
 }
 
+// Frees gFullScreenTints, uninstalls the two event handlers, clears the placed emitter instances and releases the
+// particle and chunk systems of the emitter definitions.
 void CleanupParticleEffects(void) {
     if (gFullScreenTints) {
         delete[] gFullScreenTints;
@@ -190,6 +194,8 @@ void UpdateParticleEmitters(void) {
     }
 }
 
+// Draws the terrain chunks, then for each view: with exactly one view and a nonzero alpha (top byte) in
+// gFullScreenTints[i], fills the view rectangle with that colour in 2D; the tint of every view is then reset to 0.
 void DrawScreenTints(void) {
     DrawVisibleTerChunks();
     for (int i = 0; i < GetViewCount(); i++) {
@@ -331,6 +337,8 @@ void ReadEmitterInstance(ValueNode* node) {
     }
 }
 
+// Empties gEmitterInsts, then reads "partemit.val" (if it loads) and calls ReadEmitterInstance for each child named
+// "emitter" (compared without case).
 void LoadParticleEmitters(void) {
     gEmitterInsts.count = 0;
     ValueTable* table = TryLoadValueTable("partemit.val");
@@ -369,6 +377,8 @@ s32 FindParticleIdFromName(const char* name) {
     return -1;
 }
 
+// For each track effect table (GetTrackEffectTable(0, 1, ...)), parses every child whose name starts with "trkeffect"
+// as an emitter definition.
 void ProcessTrackEffects(void) {
     ValueTable* table;
     for (int i = 0; (table = GetTrackEffectTable(i)) != 0; i++) {
@@ -381,6 +391,7 @@ void ProcessTrackEffects(void) {
     }
 }
 
+// For each of the gEmitterDefCount emitter definitions, releases its particle system and its chunk system when set.
 void ReleaseEmitterDefSystems(void) {
     EmitterDef* d = gEmitterDefs;
     for (int i = 0; i < gEmitterDefCount; d++, i++) {
@@ -403,6 +414,8 @@ void ResetEmitterSystems(void) {
 }
 
 
+// Fills params: with k = min(1, speedScale * the spawn's speed), count = spewK + spewM * k, pos = spawn pos + offset,
+// vel = spawn vel scaled by vScale (x and z by vScale.x, y by vScale.y), spreads pt and v = ptK + ptM * k, vK + vM * k.
 void CalculateSpawnParameters(SpawnParams* params, const EmitterDef* emitter, const Spawn* spawn) {
     f32 k = emitter->speedScale * PSVECMag(&spawn->vel);
     k = MinF(1.0f, k);
@@ -418,6 +431,8 @@ void CalculateSpawnParameters(SpawnParams* params, const EmitterDef* emitter, co
 
 static inline f32 Rand(f32 r) { return EfxRandomFloat(-r, r); }
 
+// Computes the spawn parameters, then for each of count particles picks a random position and velocity within the
+// spreads pt and v and emits it: EmitParticleTrail with angVel 5.0f when part.rotating, else EmitParticles.
 void SpawnParticleEffects(const EmitterDef* emitter, const Spawn* spawn) {
     SpawnParams params;
     CalculateSpawnParameters(&params, emitter, spawn);
@@ -432,6 +447,8 @@ void SpawnParticleEffects(const EmitterDef* emitter, const Spawn* spawn) {
     }
 }
 
+// Computes the spawn parameters, adds chunk.upwards to the velocity's y, then for each of count chunks picks a random
+// position and velocity within the spreads and spawns it from chunk.sys with the spawn's slot and -1.
 void SpawnParticleChunks(const EmitterDef* emitter, const Spawn* spawn) {
     SpawnParams params;
     CalculateSpawnParameters(&params, emitter, spawn);
@@ -470,6 +487,8 @@ void ApplyEmitterFog(const EmitterDef* emitter, const Spawn* spawn) {
     }
 }
 
+// Handler for event type 10 (payload a Spawn): looks up the emitter definition by the spawn's id and, repeat times,
+// spawns its particles and chunks (each when enabled), moving the spawn position by dpos each time. Returns 0x20.
 int HandleEmitterSpawnEvent(const void* ev) {
     const Spawn* event = (const Spawn*)ev;
     EmitterDef* d = GetEmitterDefinition(event->id);
@@ -488,6 +507,7 @@ int HandleEmitterSpawnEvent(const void* ev) {
     return 0x20;
 }
 
+// Handler for event type 11 (payload an s32 effect id): fires every placed emitter whose fx matches it. Returns 4.
 int HandleEmitterFxEvent(const void* ev) {
     const s32* effect_id = (const s32*)ev;
     for (int i = 0; i < gEmitterInsts.count; i++) {

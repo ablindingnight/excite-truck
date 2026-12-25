@@ -47,6 +47,8 @@ static inline void AddTri(int n) {
     }
 }
 
+// When the buffer holds more than 2 vertices, draws it with DrawColVtxTriangles if it has more than 2 indices, then
+// keeps the last two vertices as the first two and clears the indices.
 void FlushTriStrip(void) {
     if (gTriStripVertexCount > 2) {
         if (gTriStripIndexCount > 2) {
@@ -66,6 +68,8 @@ int BeginTriStrip(int) {
     return 1;
 }
 
+// Appends a vertex (position, u, v, color); when strip is nonzero and there are 3 or more, also adds the triangle of
+// the last three vertices. Flushes when the buffer reaches 60 vertices or 174 indices. Returns 0.
 int AddStripVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int strip) {
     TVtx* p = &gTriStripVertices[gTriStripVertexCount];
     p->pos.Set(x, y, z);
@@ -87,6 +91,8 @@ void EndTriStrip(void) {
     gTriStripMode = 0;
 }
 
+// Starts mode 2: clears the counts, sets the color of all 60 buffer vertices to (alpha << 24) | 0xFFFFFF, and stores
+// dir and half of width in gPrecipStripQuad. Returns 1; the first argument is not used.
 int BeginPrecipStrip(int unused, const ValVec3* dir, f32 width, u8 alpha) {
     gTriStripVertexCount = 0;
     gTriStripIndexCount = 0;
@@ -135,6 +141,8 @@ void EndTriStripSprites(void) {
     gTriStripMode = 0;
 }
 
+// Starts mode 3: clears the counts and sets the ribbon's max, subdiv (the argument plus 1) and scale, with no edge yet
+// (count 0). Returns 1.
 int InitSkidSpline(int max, int subdiv, f32 scale) {
     SkidSpline* s = &gSkidTriStrip;
     gTriStripVertexCount = 0;

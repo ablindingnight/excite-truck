@@ -208,6 +208,7 @@ void FreeSkidBuffers(void) {
     gSkidPointPool = 0;
 }
 
+// Sets the point count of every wheel strip of every skid type to 0 and gives every wheel slot type -1 and time 0.0f.
 void ResetSkidSlots(void) {
     int i;
     for (i = 0; i < gSkidTypeCount; i++) {
@@ -246,6 +247,8 @@ void CompactSkidStrip(SkidStrip* strip) {
     strip->n = out - strip->pts;
 }
 
+// For each skid type, compacts each wheel strip with CompactSkidStrip and sets the type's total to the sum of the
+// strips' point counts.
 void CompactSkidStrips(void) {
     for (int i = 0; i < gSkidTypeCount; i++) {
         gSkidTypes[i].total = 0;
@@ -270,6 +273,8 @@ void DrawSkidType(int i) {
 }
 
 
+// Fills point at the wheel's world position: d1 is the car velocity times 0.1f and d2 the cross of the car dir and the
+// wheel normal times 0.225f (0.025f when wheel flag 8 is set); alpha comes from compression, clamped to 0..0xFFFF.
 static inline void FillPoint(SkidPt* point, const EfxCar* car, const EfxWheel* wheel, const SkidType* skid_type) {
     ValVec3 side;
     point->pos.x = wheel->world.x;
@@ -310,6 +315,8 @@ inline void SkidType::Update(int idx, EfxCar* car, EfxWheel* w) {
     FillPoint(p, car, w, this);
 }
 
+// Begins a mark in strip idx: an off point (on 0) filled from the car and wheel, then a copy of it with on 1, so n and
+// total each grow by 2.
 inline void SkidType::Start(int idx, EfxCar* car, EfxWheel* w) {
     SkidStrip* s = &strips[idx];
     SkidPt* p = &s->pts[s->n];

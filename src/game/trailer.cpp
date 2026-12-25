@@ -172,6 +172,8 @@ Trailer::~Trailer(void) {
     gTrailerCount--;
 }
 
+// Sets low from race type bit 12 and runs CarBody::Init; hitchLocal is the "hitch" joint (default 0, 0, 3.0f), or with
+// low 0, 0, box z max - In(8.0f), and hitchCar the car's "hitch" joint (default from its box) plus In(5.0f) in y.
 void Trailer::Init(BodyDesc* desc) {
     low = (GetPhysicsRaceOpts()->type >> 12) & 1;
     CarBody::Init(desc);

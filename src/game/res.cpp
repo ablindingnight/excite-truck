@@ -1483,6 +1483,8 @@ void QueueResourceSet(const char* name) {
     get_resource_set(name, &gLoadedResourceSets);
 }
 
+// Waits for the named set to finish loading, then drops one reference; at 0 it frees the async queue's entry for the
+// set if there is one, else unloads the set from gLoadedResourceSets.
 void ReleaseResourceSet(const char* name) {
     WaitForResourceSet(name);
     ResourceSet* set = FindResourceByName(gLoadedResourceSets, name);
@@ -1526,6 +1528,8 @@ struct StreamBuf {
     s32 pos;              // offset 0x28
 };
 
+// Makes a stream buffer for reads of size bytes: one zeroed "resbuf" StreamBuf and a 0x80-aligned "resbufb" block of
+// 2 * size bytes split into its two slots (no read, state 0), with pos and total 0.
 StreamBuf* CreateResourceStreamBuf(s32 size) {
     StreamBuf* b = new ("resbuf") StreamBuf;
     u8* data;
@@ -1544,6 +1548,7 @@ StreamBuf* CreateResourceStreamBuf(s32 size) {
     return b;
 }
 
+// Cancels and deletes the async resource of each slot that has one, then frees the buffer block and the StreamBuf.
 void FreeResourceStreamBuf(StreamBuf* stream) {
     StreamSlot* slot = stream->Slots();
     int i;
@@ -1628,6 +1633,8 @@ void UpdateStreamBuf(StreamBuf* stream) {
     }
 }
 
+// Copies bytes from the stream's current pos into dst and advances pos, returning 1, when a ready slot (state 2) holds
+// pos. Returns 0 when pos + bytes reaches total or no ready slot holds pos.
 int ReadStreamBuf(StreamBuf* stream, void* dst, s32 bytes) {
     int i;
     if (stream->pos + bytes >= stream->total) {

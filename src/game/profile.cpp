@@ -477,6 +477,8 @@ int ProfileTextState::Key(int key) {
     return 1;
 }
 
+// Draws displayed in font at the control's position: white text while active, else black text over a white quad as
+// wide as text; then a 0xFFFFD03F cursor quad after the first cursor characters of text.
 void ProfileTextState::Draw(void) {
     f32 x, y;
     CalculateScreenPosition(&x, &y, this->x, this->y);
@@ -486,8 +488,6 @@ void ProfileTextState::Draw(void) {
         DrawColoredQuad(0xFFFFFFFF, x, y, x + font.Width(text), y - (f32)H(), 0.0f);
     }
     font.Draw(displayed, x, y, kProfileTextDepth);
-    // Original prefix starts at sp+0x10; capacity 18 is inferred from slot names,
-    // not independently recoverable from the non-bounds-checked sprintf call.
     char prefix[18];
     sprintf(prefix, "%*.*s", cursor, cursor, text);
     f32 width = font.Width(prefix);
@@ -496,6 +496,8 @@ void ProfileTextState::Draw(void) {
                y - (f32)h, 0.0f);
 }
 
+// Sets font.scale to the smaller of (h / 4 - 5.5) / the font height and (w / 10 - 5.5) / the width of "BS" at the
+// current scale, then clears upper and toggles shift: upper ends set, with shiftLabel from "UIKeyboard:SHIFT_UPPER".
 void ProfileKeyboardState::Enter(void) {
     f32 cellWidth;
     f32 width = (f32)w;

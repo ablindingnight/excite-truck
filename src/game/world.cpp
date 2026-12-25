@@ -809,6 +809,9 @@ void InitRandomWind(void) {
 
 static inline f32 Sign(f32 x) { return x > 0.0f ? 1.0f : -1.0f; }
 
+// Adds random -0.05f to 0.05f amounts to the wind direction's x, y and z, clamps y to -0.33f to 0.33f (adding half the
+// excess to x and z, away from 0, or negative at 0) and normalizes it, then moves the strength by -0.2f to 0.2f,
+// within 0.0f to 3.0f.
 void UpdateWind(void) {
     gWind[0] += GetRandomFloatInRange(0, -0.05f, 0.05f);
     gWind[1] += GetRandomFloatInRange(0, -0.05f, 0.05f);

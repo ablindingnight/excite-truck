@@ -23,6 +23,8 @@
 s32 gSoundDashPage;  // page
 s32 gSoundDashSelection;  // selection
 
+// Writes sounds.txt as a "tabular samples" table with a name and volume (%1.2f) row for each sound sample; prints
+// "can't write to sounds.txt" if the file cannot be created.
 void SaveSoundSampleData(void) {
     int fd = CreateFileFromName("sounds.txt");
     if (fd != -1) {

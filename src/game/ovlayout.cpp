@@ -120,6 +120,7 @@ u8 InterpolateAndClampValue(u32 a, u32 b, f32 t) {
     return ClampByte(Round(f));
 }
 
+// Counts the children of the table whose name matches name, ignoring case.
 int CountNamedChildren(ValueTable* table, const char* name) {
     int n = 0;
     int i = 0;
@@ -512,6 +513,8 @@ extern FixedSimpleArray<Layout*, 40> gEditorLayouts;
 
 Layout* CheckOverlayLayout(Layout* layout);
 
+// Makes an array of T (allocated as "overlay_dsa") with room for each child of the table called name, and Reads each
+// such child into a new element, in order.
 template <typename T>
 DynamicSimpleArray<T>* LoadElems(ValueTable* table, const char* name) {
     int n = CountNamedChildren(table, name);
@@ -912,6 +915,7 @@ public:
 };
 }  // namespace
 
+// Counts the children of node, reached with GetChildAt, whose name matches name, ignoring case.
 static inline int CountChildAt(ValueNode* node, const char* name) {
     int child_count = 0;
     int i;
@@ -966,6 +970,8 @@ static inline DynamicSimpleArray<T>* ReadCommandArray(ValueNode* node, const cha
 }
 
 
+// Keeps the layout without owning it and reads the node's "text_cmd", "gart_cmd" and "box_cmd" children into
+// the texts, garts and boxes lists. CreateOverlayLayoutCmd makes one of these.
 inline OverlayCmd::OverlayCmd(ILayout* source_layout, ValueNode* node) {
     ownsLayout = 0;
     layout = source_layout;
@@ -985,6 +991,8 @@ IOverlayCmd* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc) {
 // stand-in's own; the real one is not known.
 void OVDrawTexturedRect(void) { GamePanic("warning: OVDrawTexturedRect is not widescreen-safe"); }
 
+// Draws a textured rectangle (tex) of size w by h at (x, y), with the given colour, justification just and corner
+// texture coordinates (u0, v0) to (u1, v1), as a 4 vertex strip placed with OverlayToScreenX and OverlayToScreenY.
 void DrawOverlayQuad(f32 x, f32 y, f32 w, f32 h, u32 color, s32 tex, int just, f32 u0, f32 v0, f32 u1, f32 v1) {
     BeginTexturedDrawWorld(tex);
     if (BeginStripDraw(4)) {
@@ -1007,6 +1015,8 @@ f32 GetTextElemWidth(const TextElem* item, const char* text) {
     return 0.0f;
 }
 
+// Formats the text like printf and draws it with DrawElement; does nothing if item is 0. Panics when the result
+// is 0x200 characters or longer.
 void DrawTextElementf(TextElem* item, const char* fmt, ...) {
     if (item) {
         va_list args;
@@ -1021,6 +1031,8 @@ void DrawTextElementf(TextElem* item, const char* fmt, ...) {
     }
 }
 
+// Formats the text like printf and draws it with DrawColored; does nothing if text_elem is 0. Panics when the
+// result is 0x200 characters or longer.
 void DrawColoredTextElementf(TextElem* text_elem, const char* fmt, ...) {
     if (text_elem) {
         va_list args;
@@ -1035,6 +1047,8 @@ void DrawColoredTextElementf(TextElem* text_elem, const char* fmt, ...) {
     }
 }
 
+// Finds the text element called name in the layout, formats the text like printf and draws it with DrawElement;
+// does nothing if there is none. Panics when the result is 0x200 characters or longer.
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...) {
     TextElem* text_elem = layout->Find(name);
     if (text_elem) {
@@ -1050,6 +1064,8 @@ void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...) {
     }
 }
 
+// Formats the text like printf and draws it with DrawString (the digit font); does nothing if item is 0.
+// Panics when the result is 0x200 characters or longer.
 void PrintTextElem(TextElem* item, const char* fmt, ...) {
     if (item) {
         va_list args;
@@ -1064,6 +1080,8 @@ void PrintTextElem(TextElem* item, const char* fmt, ...) {
     }
 }
 
+// Finds the text element called name in the layout and draws the printf style text with DrawString (the digit
+// font); does nothing if there is none. Panics when the result is 0x200 characters or longer.
 void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...) {
     TextElem* text_elem = layout->Find(name);
     if (text_elem) {
@@ -1085,6 +1103,8 @@ void DrawTextElemDefault(TextElem* item) {
     }
 }
 
+// If art is given, draws it as a textured rectangle (tex) with its own texture coordinates and the given colour, at its
+// position and size with its justification elemJust (the width through ScaleOverlayWidth).
 void DrawArtElem(const ArtElem* art, u32 color, s32 tex) {
     if (art) {
         BeginTexturedDrawWorld(tex);
@@ -1132,6 +1152,8 @@ static inline V2 MakeLayoutPoint(f32 x, f32 y) {
 }
 
 
+// Formats the text like printf (panicking at 0x200 characters or more), blends this element toward item by t (position,
+// scale and colour; the rest comes from this element) and draws the text with that element through DrawTextElementf.
 void TextElem::DrawBlendedElement(const TextElem* item, f32 t, const char* fmt, ...) const {
     va_list args;
     char buf[0x200];
@@ -1146,6 +1168,8 @@ void TextElem::DrawBlendedElement(const TextElem* item, f32 t, const char* fmt, 
     DrawTextElementf(&blended_elem, "%s", buf);
 }
 
+// Like DrawBlendedElement, but draws the blended element through DrawColoredTextElementf (the big text font, drawn
+// at once). The text is printf style and panics at 0x200 characters or more.
 void TextElem::DrawBlendedColoredElement(const TextElem* item, f32 t, const char* fmt, ...) const {
     va_list args;
     char buf[0x200];

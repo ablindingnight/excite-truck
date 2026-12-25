@@ -157,6 +157,8 @@ int SetTriggerMinSpeed(SoTrigger* trigger, ValueNode* node) {
     return trigger->enabled;
 }
 
+// With a node: enables the trigger with its min_speed, sets effect 0 to id -1, then reads effect1 to effect3 ("id",
+// "dur") until one is missing; count is 1 plus the number read. Without a node the trigger is disabled.
 void ParseEffectParameters(SoEffects* effects, ValueNode* node) {
     if (SetTriggerMinSpeed(effects, node)) {
         effects->count = 0;
@@ -230,6 +232,8 @@ void ProcessEventElement(ValueNode* node) {
     gSoEventCount++;
 }
 
+// Loads the value table in file if it exists and passes each child whose name starts with "soevent" to
+// ProcessEventElement, which adds an event to gSoEvents; then frees the table.
 void ProcessSoEventEntries(const char* file) {
     ValueTable* table = TryLoadValueTable(file);
     if (table) {

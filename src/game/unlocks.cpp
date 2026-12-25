@@ -82,6 +82,7 @@ void LoadUnlockables(void) {
     SortArray(gUnlockables.data, gUnlockables.count, sizeof(Unlockable), CompareUnlockables);
 }
 
+// Returns the index of the first gChassisUnlocks entry whose name equals name (ignoring case), or -1.
 static inline int FindChassisUnlock(const char* name) {
     int i;
 
@@ -227,6 +228,8 @@ BOOL IsSpecialChassisUnlocked(const char* name) {
     return FALSE;
 }
 
+// Looks up the chassis name's unlock requirement; when found, stores its races_run and aaas and returns TRUE,
+// otherwise returns FALSE and leaves both unchanged.
 BOOL GetUnlockReq(const char* name, s32* races_run, s32* aaas) {
     UnlockReq* req = FindUnlockReq(name);
 

@@ -27,6 +27,7 @@ public:
 
 
 
+// Returns a new CSubTaskMgr when type is 0 (the value both callers pass).
 CSubTaskMgr* CreateSubTaskManager(int type) {
     if (type == 0) {
         return new ("csubtasktmgr") CSubTaskMgr;

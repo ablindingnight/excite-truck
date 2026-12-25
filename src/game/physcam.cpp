@@ -236,6 +236,7 @@ void PrepareCameraRegions(CenterLine* line, u32 flags) {
     }
 }
 
+// Maps a camera group to a line mode: group 0 gives 1, group 1 gives 2, any other group 0.
 int camera_group_to_line_mode(int x) {
     switch (x) {
     case 0:
@@ -254,6 +255,8 @@ struct AngleRef {
     u8 alt;     // offset 0x4
 };
 
+// qsort comparison of two AngleRefs by the start of their window (longitudes[0], or longitudes[2] when alt is set):
+// returns the difference left - right truncated to an integer, so ascending by start.
 int CompareAngleRefs(const void* a, const void* b) {
     const AngleRef* left = (const AngleRef*)a;
     const AngleRef* right = (const AngleRef*)b;
@@ -757,10 +760,12 @@ int RegionSphere::Load(ValueNode* node) {
     }
     return 1;
 }
-// The region writer behind the region file (dead in the shipped build; only its strings remain).
 void WriteText(void* f, const char* fmt, ...);
 const char* EventTypeName(int type);
 
+// Writes a "table region_sphere" block: location_x/y/z, radius and group, an "event<n>" line per set event bit (by
+// EventTypeName), event_type_sanity (both words in hex), camera_count and a "camera<j>" line per camera. Nothing calls
+// it, so the linker strips it; only its strings remain in the game.
 static void SaveRegionSphere(void* file, const RegionSphere* region) {
     WriteText(file, "table region_sphere\r\n");
     WriteText(file, "\tlocation_x\t%.3f\r\n", region->pos.x);
@@ -993,6 +998,8 @@ void CamRegion::Prepare(CenterLine* line) {
     }
 }
 
+// Tests whether x is in the window from a to b on a loop of length m: a window with a above b wraps past m, and a equal
+// to b counts as the whole loop.
 int IsInWrappedRange(f32 x, f32 a, f32 b, f32 m) {
     if (a == b) {
         return 1;
@@ -1141,6 +1148,8 @@ static void SaveTvCamera(void* file, const TvCamera* camera) {
     WriteText(file, "NICE_CAMERA_NAME");
 }
 
+// Zeroes gCamCycles and sets the first view and count of cycles 1 to 4 (0/1, 1/1, 2/3, 5/3), then loads the camera
+// file (LoadCamera3Val).
 void InitCamCycles(void) {
     memset(gCamCycles, 0, sizeof(gCamCycles));
     gCamCycles[1].first = 0;
@@ -1161,6 +1170,8 @@ void ResetTvCamera(void) {
 
 void PhysCameraEnd(void) {}
 
+// When a cycle request is pending and the camera is not resetting, moves the current view of the camera's cycle to the
+// next (back to 0 at the end), and resets the camera if the cycle has more than one view. Always clears the request.
 void AdvanceCameraCycle(CamRec* camera) {
     if (!camera->reset && gCameraCycleRequested) {
         int t = CameraModeToCycleIndex(camera->mode);
@@ -1179,6 +1190,7 @@ void AdvanceCameraCycle(CamRec* camera) {
 
 void UpdateTvCameraMode(int mode, CamRec* camera) { UpdateTvCamera(mode, camera); }
 
+// Maps camera modes 0xB to 0xF to camera cycles 0 to 4; any other mode gives 6.
 int CameraModeToCycleIndex(int x) {
     switch (x) {
     case 0xB:

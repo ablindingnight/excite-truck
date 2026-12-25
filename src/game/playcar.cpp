@@ -381,6 +381,8 @@ struct Recorder : public RecorderIface {
 };
 
 
+// Ends the spotter if it was started, deletes and clears rec, ai and player, and frees the replay packet buffers when
+// the last HybridDriver is gone (gHybridDriverCount reaches 0).
 HybridDriver::~HybridDriver(void) {
     if (IsSpotterStarted()) {
         SpotterEnd();
@@ -397,6 +399,8 @@ HybridDriver::~HybridDriver(void) {
 }
 
 
+// Takes playerIndex from the low 2 bits of the car's flags, makes the "repl_di" Recorder as the player driver's input,
+// sets manualStart or handedToAi from start.mode, inits ai and player, and sets gForceAiDriver under OptProfile().
 void HybridDriver::Init(CarBody* car, CarDesc* desc) {
     playerIndex = car->def.flags & 3;
     Recorder* recorder = new ("repl_di") Recorder(playerIndex);
@@ -422,6 +426,8 @@ void HybridDriver::SetCar(CarBody* car) {
     player->SetCar(car);
 }
 
+// Returns 0 in packet playback. Otherwise sets the recorder's rumble to 0 if physics is paused and returns 4 with no
+// active driver, else active->Flags() plus 0x10 if can_progress is clear and 0x100 if gHideHybridRider is set.
 u32 HybridDriver::Flags(void) {
     if (!IsPhysicsPacketPlayback()) {
         if (rec && IsPhysicsPaused()) {
@@ -445,6 +451,8 @@ u32 HybridDriver::Flags(void) {
 void Recorder::SetRumble(u8 a) {
     src->SetRumble(a); }
 
+// Clears the active driver, gives the spotter the car, and switches to ai and then to the player driver; the first time
+// (reset_tires_on_connect) it calls ResetPlayerTires(playerIndex). Ends with Reset().
 void HybridDriver::Connect(void) {
     SwitchActive(0);
     SpotterSetCar(body);
@@ -705,6 +713,8 @@ void HybridDriver::PostRace(void) {
 void HybridDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
     active->OnHit(dir, b, kind, other); }
 
+// Does nothing with no active driver. When the player driver is active, gShowDriverWarnings is set, no warning has been
+// shown and c is not 1, prints "Hit object!" for playerIndex (setting gDriverWarningShown); then forwards to active.
 void HybridDriver::OnImpulse(const RVec3* a_, const RVec3* b_, int c, u8* d_) {
     if (!active) {
         return;
@@ -747,6 +757,8 @@ int HybridDriver::GetPacketSize(const u8* packet) {
     return size + ai->GetPacketSize(packet + size);
 }
 
+// Applies the player driver's packet, then the ai driver's packet that follows it; *size_a and *size_b are the two
+// drivers' sizes added up. Then calls SpotterOnApplyPackets and clears body->look_back.
 void HybridDriver::ApplyPackets(const u8* a, const u8* b, f32 t, int* size_a, int* size_b) {
     int ax;
     int ay;
@@ -842,6 +854,8 @@ void PlayerDriver::Stop(void) {
     padIndex = -1;
 }
 
+// Stores the car and its index, calls Connect, zeroes jolt and joltHist, and sets joltScale to 1.0f unless input's
+// "ff_jolt" option already has a value, which is then used (otherwise the option is created from 1.0f).
 void PlayerDriver::Init(CarBody* car, CarDesc* desc) {
     body = car;
     index = car->index;

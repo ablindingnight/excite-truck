@@ -50,6 +50,8 @@ public:
     int* out;                   // offset 0x20
 };
 
+// Reads the "units" boolean option (kph), shows the "units.lyt" dialog (Escape closes it) with an MPH/KPH cycler
+// (values 0 and 1), then stores whether the value is 1 back into the "units" option.
 void ShowUnitsMenu(void) {
     bool kph = false;
     SyncOptionBool(5, "units", &kph);

@@ -145,6 +145,8 @@ void RegisterPathClient(RigidBody* obj, const char* name, const char* file) {
     AttachEffectEmitter(name, obj);
 }
 
+// Collects the clients named object ("*" matches every client) whose path file has the path; returns a new PathGroup of
+// them, or 0 when there are none.
 inline PathMover* PathMan::CreateGroup(const char* object, const char* path) {
     PathClient* found[0x200];
     int n = 0;
@@ -186,6 +188,8 @@ inline f32 PathGroup::Time(void) {
     return r;
 }
 
+// Starts every client of the group on the group's path at speed, at time 0 (or at the group's Length() when speed is
+// negative); prints "pathman: client %d already active (%s)" for a client that was already active.
 inline void PathGroup::Start(f32 speed) {
     f32 t = (speed >= 0.0f) ? 0.0f : Length();
     for (int i = 0; i < count; i++) {
@@ -275,6 +279,8 @@ inline void PathMan::Update(void) {
     }
 }
 
+// For each client named object ("*" matches all) that has a path called path, selects it, sets time 0, speed 1.0f and
+// active; returns 1 if any client was started, else 0.
 static inline int Trigger(PathMan* manager, const char* object, const char* path) {
     bool any = strcmp(object, "*") == 0;
     int found = 0;
@@ -290,6 +296,8 @@ static inline int Trigger(PathMan* manager, const char* object, const char* path
     return found;
 }
 
+// Console command: "<object> <path>" triggers that path on that object's clients, "<path>" on all clients; prints
+// "pathman: triggered ..." or "... not found" and returns 1.
 inline int PathMan::Run(const char* args) {
     char object[0x40];
     char path[0x40];

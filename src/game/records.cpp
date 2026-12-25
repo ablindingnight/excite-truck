@@ -14,6 +14,8 @@ struct Records {
 u8 gShowScore;
 Records* gRecords;
 
+// Returns score[level][i]. When best is not null it is set to 1, or to 0 if any of the 8 scores of that level is higher
+// than score[level][i]. Reached through RecordsGetScore.
 inline s32 Records::GetScore(int i, int level, u8* best) {
     if (best) {
         *best = 1;

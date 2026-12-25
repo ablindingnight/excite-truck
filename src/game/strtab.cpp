@@ -18,6 +18,8 @@ struct StringTable {
 
 
 
+// Gets the 'STAB' resource called name, panicking if it is missing or its version is not 0. When it needs swapping,
+// byte-swaps count, unk4, the 16 column words and stride. Returns the table.
 StringTable* LoadStringTable(const char* name) {
     bool swap;
     u32 version;

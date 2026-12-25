@@ -626,6 +626,8 @@ namespace {
 
 int GetTutorialLevelInEvent(void) { return gTutorialLevel - gTutorialFirstLevel; }
 
+// Clears gCurrentTutorialTask, pushes a ChalList, then for each "challenge" child of the race event's node pushes a
+// StuntChallenge (type "stunt") or a FreestyleChallenge (type "freestyle"); other types add nothing.
 void CreateTutorialChallenges(void) {
     int i;
     EventInfo* e = GetEvent(GetPhysicsRaceOpts()->event);
@@ -645,6 +647,8 @@ void CreateTutorialChallenges(void) {
     }
 }
 
+// For escape menu choice 3 while a tutorial task is active: sets gTutorialChallengeIndex to 0, restarts the physics
+// and returns 1. Returns 0 otherwise.
 int handle_tutorial_restart_key(int key) {
     if (IsTutorialTaskActive()) {
         switch (key) {
@@ -747,6 +751,8 @@ void LoadTutorialAssets(void) {
     }
 }
 
+// Forgets the five tutorial textures (bar top and bottom, pass, fail, timer) and the box art, deletes the challenge
+// list and overlay layouts when they are set, and calls Unload on each challenge.
 void UnloadTutorialAssets(void) {
     int i;
     gxForgetTexture(gTutorialBarTopTexture);
@@ -810,6 +816,8 @@ void DrawTutorial3D(void) {
     }
 }
 
+// Gives key to the current task's Key (the first argument is unused). When it handles the key, plays PlayDashSounds
+// unless gTutorialSkipRequested is set, clears that flag and returns 1; returns 0 when there is no task or it declines.
 int HandleTutorialKey(int unused, int key) {
     if (gCurrentTutorialTask && gCurrentTutorialTask->Key(key)) {
         if (!gTutorialSkipRequested) {
@@ -1206,6 +1214,8 @@ inline void Challenge::Shutdown(void) {
     mrModelUnload(model);
 }
 
+// Once the challenge is done: more than 4.0f after resultTime, saves the tips camera pose and calls
+// SetRacingCamera(0x15, -1); before that, SetRacingCamera(0x20, -1).
 inline void Challenge::Camera(void) {
     if (IsDone()) {
         if (gPhysicsTime - resultTime > 4.0f) {
@@ -1220,6 +1230,8 @@ inline void Challenge::Camera(void) {
     }
 }
 
+// Sets the render ambient color to -0x100 and the light color to 0, restoring both after. When model is not -1 and
+// pillars is set, draws a light wall (2 points, color, tex) through the ends of each active token that has a path.
 inline void Challenge::Draw3D(void) {
     s32 z = SetRenderAmbientColor(-0x100);
     s32 c = SetRenderLightColor(0);
@@ -1269,6 +1281,8 @@ inline void Challenge::DrawResultsText(const char* body) {
 
 inline int StuntChallenge::Draw(int a) { return Challenge::Draw(a); }
 
+// Draws the bars and the passed head with "Tutorial:PASSED_BODY", or the failed head with "Tutorial:FAILED_BODY_STUNT"
+// (result 4), "Tutorial:FAILED_BODY_CRASH" (result 2), else "Tutorial:FAILED_BODY_TIME". Returns 1.
 inline int StuntChallenge::DrawResults(int a) {
     const char* body;
     DrawBars();
@@ -1289,6 +1303,8 @@ inline int StuntChallenge::DrawResults(int a) {
     return 1;
 }
 
+// Draws the bars and the passed head with "Tutorial:PASSED_BODY", or the failed head with "Tutorial:FAILED_BODY_TIME"
+// when out of time, else "Tutorial:FAILED_BODY_CRASH" when crashed, else "Tutorial:FAILED_BODY_STUNT". Returns 1.
 inline int FreestyleChallenge::DrawResults(int a) {
     const char* body;
     DrawBars();
@@ -1482,6 +1498,8 @@ static inline void DrawEntry(ChalList* list, TextElem* el, int i, TextElem* e1, 
     }
 }
 
+// When e1 and e2 are set, draws entries 1 to gTutorialChallenges.count (the last is the exit entry) at layout elements
+// "elem1", "elem2", ...; a missing one logs "Challenge: ran out of elems, ..." once (gChallengeElemsWarned).
 inline void ChalList::DrawEntries(TextElem* e1, TextElem* e2, GartElem* but, GartElem* star) {
     if (e1 && e2) {
         for (int i = 1; i <= gTutorialChallenges.count; i++) {

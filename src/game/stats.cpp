@@ -237,6 +237,8 @@ void Statistic::SetRaw(u32 v) {
     dirty = 1;
 }
 
+// If event has a contest name, gets or creates the identity's stat of this type for it and looks up its default;
+// otherwise uses gNullStatEntry with no default. Starts with the entry's value for slot, and dirty cleared.
 Statistic::Statistic(int identity, u32 type, s32 event, int slot) {
     const char* name;
 
@@ -280,6 +282,8 @@ BOOL Statistic::IsBetterThan(const Statistic* other) const {
     return CompareStatValues(entry, slot, other->entry, other->slot) < 0;
 }
 
+// When dirty and not on gNullStatEntry, writes value into the entry's slot, marks it set, stores the player 0 vehicle
+// choice (index, trim, extreme) and calls MarkIdentityUsed. Clears dirty either way.
 void Statistic::Commit(void) {
     if (dirty && entry != &gNullStatEntry) {
         VehicleInfo* v;
@@ -560,6 +564,8 @@ char* FormatStatValue(u32 type, s32 value, char* buf, int size) {
     return buf;
 }
 
+// Returns the gStatTypes type whose low byte (type & 0xFF) equals index; panics with "Stats: get_from_index called with
+// invalid index %d" when there is none.
 StatType GetStatTypeFromIndex(u32 index) {
     const StatTypeInfo* info;
 
@@ -590,6 +596,7 @@ void StatsInitImpl(void) {
     gStatsFirstLoad = 1;
 }
 
+// Frees the stats.val table, the string pool, each identity's stat list and the memory card chunk (set to NULL).
 void StatsShutdownImpl(void) {
     int i;
 
@@ -645,6 +652,7 @@ BOOL GetDefaultStat(u32 type, const char* name, u32* out) {
     return 1;
 }
 
+// Returns the identity's stat of this type and contest name, creating it with CreateStat when FindStat finds none.
 StatEntry* GetOrCreateStat(int identity, u32 type, const char* name) {
     StatEntry* e;
 
@@ -656,6 +664,8 @@ StatEntry* GetOrCreateStat(int identity, u32 type, const char* name) {
     return e;
 }
 
+// Returns the value in slot of the identity's stat of this type and contest name, or def when there is no such stat or
+// the slot is not set. Does not create a stat.
 u32 GetStatValue(int identity, u32 type, const char* name, int slot, u32 def) {
     StatEntry* e;
 
@@ -832,6 +842,7 @@ u32 PoolPtrToOffset(u32 ptr) {
 
 typedef u32 (*NameFixup)(u32 name);
 
+// For each used list of the n, replaces its name and the name of each of its entries (up to count) with fix(name).
 void FixupHighScoreLists(HighScoreList* lists, int n, NameFixup fix) {
     int i;
 
@@ -847,6 +858,8 @@ void FixupHighScoreLists(HighScoreList* lists, int n, NameFixup fix) {
     }
 }
 
+// Replaces names in the chunk with fix(name): for each identity its stat names (up to count) and, through
+// FixupHighScoreLists, its high score lists; then the chunk's own lists.
 void FixupNames(NameFixup fix) {
     int i;
 

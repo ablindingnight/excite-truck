@@ -210,6 +210,8 @@ void GameSound::Step(Listener* listeners, int n) {
     }
 }
 
+// For each of the three parameters whose dirty flag is set, clears the flag and sends param[i] to the device sound
+// (SetParam0, SetParam1, SetParam2).
 void GameSound::Apply(Listener* l, int n) {
     if (paramDirty[0]) {
         paramDirty[0] = 0;
@@ -242,6 +244,8 @@ void GameSound::Update(Listener* listeners, int n) {
     Apply(listeners, n);
 }
 
+// Allocates a Sound3D from gSound3DPool, making the pool (0xC0 entries) when there are no users yet and counting each
+// successful allocation in gSound3DPoolUsers; tag is not used.
 void* Sound3D::operator new(size_t size, const char* tag) {
     if (gSound3DPoolUsers == 0) {
         gSound3DPool = new ("Sound3D::pool") Pool("Sound3D::pool", 0xC0, sizeof(Sound3D));
@@ -341,6 +345,8 @@ void Sound3D::Update(Listener* listeners, int n) {
     }
 }
 
+// Starts with gain 0.0f, radius 4.5f and audible set, keeps the vel and pos pointers, creates the device sound with
+// Create3 and adds this to the sound manager when that works; length is the device's, or 0.0f without one.
 Sound3D::Sound3D(const char* name, int cls, ValVec3* vel, ValVec3* pos) : GameSound(name, cls) {
     gain = 0.0f;
     radius = 4.5f;
@@ -354,6 +360,8 @@ Sound3D::Sound3D(const char* name, int cls, ValVec3* vel, ValVec3* pos) : GameSo
     length = dev ? dev->GetLength() : 0.0f;
 }
 
+// Starts with pan 0.0f and depth 1.0f (both marked changed), creates the device sound with Create2 and adds this to
+// the sound manager when that works; length is the device's, or 0.0f without one.
 Sound2D::Sound2D(const char* name, int cls) : GameSound(name, cls) {
     pan = 0.0f;
     panDirty = 1;
@@ -366,6 +374,7 @@ Sound2D::Sound2D(const char* name, int cls) : GameSound(name, cls) {
     length = dev ? dev->GetLength() : 0.0f;
 }
 
+// Runs GameSound::Update, then sends pan and depth to the device sound if they changed.
 void Sound2D::Update(Listener* listeners, int n) {
     GameSound::Update(listeners, n);
     if (panDirty) {

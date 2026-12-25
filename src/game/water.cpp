@@ -167,6 +167,8 @@ Skybox* gWaterSkybox;
 f32 lbl_8055FB04;  // written, never read
 WaterBase* gWaterSystems[4];
 
+// Reads text as "r,g,b,a" decimals into a color packed as r, g, b, a (each masked with 0xFF, r in the top byte); else
+// as "0x" hex; returns def when neither matches.
 u32 ParseWaterColor(const char* text, u32 def) {
     int r = 0;
     int g = 0;
@@ -218,6 +220,8 @@ f32 GetWaterSpeedScale(void) {
     return LerpRange(Mph(50.0f), Mph(150.0f), 0.7f, 2.0f, h);
 }
 
+// Interpolates linearly between 7 (x, alpha) points from 0 to 2 pi: 0.6 at 0, 0.4 at 0.2 pi, 0 from 0.4 pi to pi,
+// 1 from 1.7 pi to 1.9 pi, 0.6 at 2 pi; returns the last point's alpha (0.6) for x at or past 2 pi.
 f32 get_surface_wave_alpha(f32 x) {
     PtTable t = {{
         {0.0f, 0.6f}, {0.2f * M_PI, 0.4f}, {0.4f * M_PI, 0.0f}, {M_PI, 0.0f},
@@ -266,6 +270,8 @@ void DrawSurfWaves(void) {
 
 WaterBase* CreateWaterSystem(void);
 
+// Loads the water graphics settings, makes one water system per world player (logging "water: system is active" when
+// the first was made), and loads "gen_surf.mod" as gSurfWaveModel when it exists (else -1).
 void InitWater(void) {
     LoadWaterGraphicsSettings();
     gWaterSystemCount = GetWorldNumPlayers();
@@ -278,6 +284,8 @@ void InitWater(void) {
     gSurfWaveModel = ResourceExists(gSurfWaveModelName) ? mrModelLoad(gSurfWaveModelName, 0, 0) : -1;
 }
 
+// Deletes each water system that exists and clears its slot, sets gWaterSystemCount to 0, and unloads gSurfWaveModel
+// when it is loaded (back to -1).
 void FreeWaterSystems(void) {
     for (int i = 0; i < gWaterSystemCount; i++) {
         if (gWaterSystems[i]) {
@@ -424,6 +432,8 @@ inline Skybox::Skybox(const char* sunTex) {
     drawn = 0;
 }
 
+// Makes the 0x100 by 0x100 render target, loads "worldmodel.mod" (world) and "wenv_mod.mod" (envModel) when present
+// (else -1), shares the "env_sun.tex" skybox (made by its first user, counted in gWaterSkyboxUsers), sets scale 1.0f.
 WaterEnvMap::WaterEnvMap(void) {
     target = CreateRenderTargetTexture(0x100, 0x100, 0, 0);
     const char* name = "worldmodel.mod";
@@ -614,6 +624,7 @@ WaterSystem::WaterSystem(void) {
     valid = 1;
 }
 
+// Forgets the mask and deep textures when loaded (not -2) and deletes env when set.
 WaterSystem::~WaterSystem(void) {
     if (mask != -2) {
         gxForgetTexture(mask);

@@ -82,6 +82,8 @@ Wheel::Wheel(void) {
 
 Wheel::~Wheel(void) {}
 
+// Runs RigidBody::Init, puts the wheel at (0, -200, 0) and adds a "wheel-volume" SphereShape with the desc's radius,
+// stiff (times stiffK squared) and skin; turns ground collision on, sets time 0 and appends it to gLooseWheels.
 void Wheel::Init(BodyDesc* bd) {
     WheelDesc* d = (WheelDesc*)bd;
     SphereShape* sphere;
@@ -135,6 +137,8 @@ void Wheel::PostUpdate(void) {
     SetActive(live && now >= time + 0.3f);
 }
 
+// Runs RigidBody::Reset, sets time and live to 0, parks the wheel at y -500, resets its shape (sphere radius 1.0f),
+// sets gNextLooseWheel to 0 and leaves the wheel inactive.
 void Wheel::Reset(void) {
     RigidBody::Reset();
     time = 0.0f;
@@ -213,6 +217,8 @@ s32 Wheel::FillPacket(RPacket* packet) {
     return 1;
 }
 
+// Sets *na and *nb to the packet sizes. When both packets start with a nonzero live byte, the wheel becomes live and
+// RigidBody::ApplyPackets runs on the data after it with t; otherwise it is not live, at y -500.5f with zero vel.
 void Wheel::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {
     *na = GetPacketSize(a);
     *nb = GetPacketSize(b);

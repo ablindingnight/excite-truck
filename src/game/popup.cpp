@@ -71,6 +71,8 @@ s64 gPopupStartTime = -1;     // when the current popup came up
 static inline int Prefs(void) { return IdentGetCurrentSlot() + 0xC; }
 
 
+// For popup 1 loads the overlay layout "betalyt.val"; for popup 2 the same layout and the texture "zonetex.tex" into
+// tex. Other ids do nothing. LoadPopupDefinitions calls it for ids 0 to 8.
 void LoadPopupLayouts(int id) {
     switch (id) {
     case 1:
@@ -113,6 +115,8 @@ void DrawBuiltinPopup(int id) {
     }
 }
 
+// Makes popup id current (id 8 first takes the next queued popup, and does nothing if none is left), sets its bit in
+// gPopupsSeen, records the start time and, when sound is set, plays "levelup.sfx" at the "effects_volume" option.
 void StartPopup(int id, int sound) {
     if (id != 8 || gNextQueuedPopup < gQueuedPopups.count) {
         if (id == 8) {
@@ -141,6 +145,8 @@ void DismissPopup(void) {
     gPopupStartTime = GetMicroseconds();
 }
 
+// Returns the position of name (ignoring case) in "none", "nice_landing", "morph_enabled", "morph_activated",
+// "excite_turbo", "excite_jump", "excite_overheat" (0 to 6), or 0 when it matches none. LoadPopupDefinitions calls it.
 int FindPopupIndex(const char* name) {
     const char* names[7] = {"none", "nice_landing", "morph_enabled", "morph_activated", "excite_turbo", "excite_jump",
                             "excite_overheat"};
@@ -236,6 +242,8 @@ void SavePopupSeenFlags(void) {
     gQueuedPopups.count = 0;
 }
 
+// While a popup is current, pauses physics and sets the "Popup" volume handle to 0. Once none is and gPopupStartTime is
+// set (not negative), resumes physics, sets the handle to 1.0f and resets gPopupStartTime to -1.
 void UpdatePopupPause(void) {
     if (gCurrentPopup) {
         PausePhysics();

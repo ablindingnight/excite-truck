@@ -604,6 +604,8 @@ void SnowSystem::Wobble(void) {
     }
 }
 
+// Refits the volume to the view: tanHalf = tan(fov / 2), near = 0.3f + the view's near plane, and far the larger root
+// of a quadratic in the view's near and far planes and its width. SnowSystem::Update calls it each frame.
 void SnowSystem::Frustum(void) {
     f32 half = 0.5f * GetViewFov(view);
     f32 n = GetViewNearPlane(view);
@@ -679,6 +681,8 @@ void SnowSystem::Fill(void) {
     }
 }
 
+// Tops the flakes up to max: each at a random depth fraction r from near to far, at a random spot in view shifted along
+// grav by 0.5 - 0.5r.
 void SnowSystem::Spawn(void) {
     f32 asp = GetWidescreenScale();
     f32 ty = tanHalf;
@@ -712,6 +716,7 @@ RainSystem::~RainSystem(void) {
     delete[] pts;
 }
 
+// Back to defaults: tanHalf 1, near 0.5, far 5, lastPos zero and dir (0, 1, 0); then refills the volume with Fill.
 void RainSystem::Reset(void) {
     tanHalf = 1.0f;
     near = 0.5f;
@@ -755,6 +760,8 @@ void RainSystem::Update(void) {
     lastPos = cam->pos;
 }
 
+// Draws the count points as tri strip quads of tex shaped by vel (BeginPrecipStrip with 0.015f and alpha 0xFF), with
+// the texture LOD bias at gRainTexLodBias meanwhile. Draws nothing when count is under 1.
 void RainSystem::Draw(void) {
     if (count < 1) {
         return;
@@ -771,6 +778,8 @@ void RainSystem::Draw(void) {
     SwapTexLodBias(old);
 }
 
+// Refits the volume to the view like SnowSystem::Frustum but with other constants: tanHalf = tan(fov / 2), near =
+// 1.0f + the view's near plane, far from a quadratic in the view's near and far planes and its width.
 void RainSystem::Frustum(void) {
     f32 half = 0.5f * GetViewFov(view);
     f32 n = GetViewNearPlane(view);
@@ -786,6 +795,8 @@ void RainSystem::Frustum(void) {
     far = (-b + (f32)sqrt(Sq(b) - 4.0f * s * c)) / (2.0f * s);
 }
 
+// Moves each point by d plus dir times -10 times the frame time and keeps only those with z between near and far and x
+// and y inside the view at that depth plus a 0.25 margin; pts is packed and count set to the number kept.
 void RainSystem::Move(const ValVec3* d) {
     f32 tx = tanHalf / GetWidescreenScale();
     f32 ty = tanHalf;
@@ -811,6 +822,8 @@ void RainSystem::Add(const ValVec3* p) {
     count++;
 }
 
+// Restarts the volume: count 0, then adds max points at a random z between near and far, each at a random x and y
+// within tanHalf * z of the centre.
 void RainSystem::Fill(void) {
     count = 0;
     while (count < max) {
@@ -861,6 +874,8 @@ void RainSystem::Spawn(void) {
 // The helper's original structure is unconfirmed.
 static inline u32 MistColorV(const ValVec3& c) { return ARGB(0xFF, Alpha(c.x), Alpha(c.y), Alpha(c.z)); }
 
+// Reads a mist node: "max" points, "size", "center", "rad", "hit", "v", "density", "texture" and "color" (each channel
+// clamped to 0-255, alpha 0xFF), sets pointScale to log2(0.5f / size), and snaps center to the ground or panics.
 Mist::Mist(ValueNode* node) {
     count = node->GetIntValue("max");
     pts = new ("mist pts") RVec3[count];

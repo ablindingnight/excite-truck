@@ -74,6 +74,8 @@ static f32 CursorCoord(int n) {
 }
 
 
+// Takes the active window's cursor art, else gDefaultWindowCursor; when there is one, sets up a camera with
+// DegToRad(kDefaultFovDeg) and draws its frame 0 at (gPointerX - 320.0f, 240.0f - gPointerY).
 void DrawWindowCursor(void) {
     gArtSet* cursor = gActiveWindow ? gActiveWindow->GetCursor() : 0;
     if (cursor || gDefaultWindowCursor) {
@@ -211,6 +213,8 @@ void RunWidgetWindowFrame(void) {
     }
 }
 
+// Runs one display frame: BeginRenderFrame, RenderWidgetWindows, DrawWindowCursor, then FinishRenderFrame and
+// FinishVideoFrame (UIDrawStrippedOverlay is called before them when lbl_8055F024 is set).
 void ProcessWidgetWindowUpdate(void) {
     BeginRenderFrame();
     RenderWidgetWindows();
@@ -227,6 +231,7 @@ void ProcessWidgetWindowUpdate(void) {
 
 u8* GetUiWindowOpenedFlag(void) { return &gUiWindowOpened; }
 
+// Clears gActiveWindow, the 16 open window slots, gDefaultWindowCursor and the window draw and update callbacks.
 void InitWidgetWindows(void) {
     int i;
     gActiveWindow = 0;
@@ -240,6 +245,8 @@ void InitWidgetWindows(void) {
 
 void WidgetWindowsEnd(void) {}
 
+// Makes a Window from the background, position, size and f, stores it in the first free of the 16 open window slots
+// and returns it; panics "Can't allocate another window (increase MAX_WINDOWS)" when none is free.
 Window* CreateWidgetWindow(const char* background, s32 x, s32 y, s32 width, s32 height, s32 f) {
     Window* window = new ("WidgetWindow") Window(background, x, y, width, height, f);
     int i;
@@ -253,6 +260,7 @@ Window* CreateWidgetWindow(const char* background, s32 x, s32 y, s32 width, s32 
     return 0;
 }
 
+// Deletes the window and clears its slot in the 16 open windows; panics "Deleting unmanaged window" if it is not there.
 void DeleteUnmanagedWindow(Window* w) {
     int i;
     for (i = 0; i < 16; i++) {

@@ -144,6 +144,7 @@ inline void SetCollVolumeMatrix(CollVolume* volume, const ValMatrix* m) {
 
 inline s16* GetVolumeGroundHint(CollVolume* volume) { return volume->hint; }
 
+// Rebuilds the rows of m as unit, perpendicular vectors: x is normalised, y is z cross x normalised, z is x cross y.
 inline void OrthonormalizeMatrix(Mat3* m) {
     Mat3 basis;
     basis.x.Set(m->x.x, m->x.y, m->x.z);
@@ -159,6 +160,8 @@ inline void OrthonormalizeMatrix(Mat3* m) {
 
 inline void ResetMat3Scale(Mat3* m) { m->SetScale(1.0f); }
 
+// Builds a frame from the corner points pts: origin pts[org], x axis pts[e0b] - pts[e0a], y axis pts[e1b] - pts[e1a],
+// z their cross product (orthonormalised, or the identity when z is shorter than 0.01f); out is rest placed in it.
 inline void CalculatePanelMatrix(PanelVol* panel, ValMatrix* out, const RVec3* pts) {
     ValMatrix m;
     m.pos = pts[panel->org];

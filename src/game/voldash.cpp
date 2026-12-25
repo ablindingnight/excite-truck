@@ -71,6 +71,8 @@ void IncreaseVolumeDashValue(int row) {
     }
 }
 
+// Steps row down: row 0 lowers gVolumeDashMusicVolume by 0.1f (not below 0.0f) and applies it with SetMenuMusicVolume,
+// row 1 lowers gVolumeDashEffectsVolume the same way but does not apply it, row 4 calls PrevEditMode.
 void DecreaseVolumeDashValue(int row) {
     switch (row) {
     case 0:
@@ -122,6 +124,8 @@ void FreeVolumeDash(void) {
     gVolumeDashKeyCallback = 0;
     gVolumeDashDrawCallback = 0;
 }
+// Sets gVolumeDashOpen, takes the effects and menu music volumes as start and working values, pauses the physics unless
+// a network session is active, calls SetPrimaryOnlyFlag, sets gVolumeDashHandle's volume to 0.0f and selects row 0.
 void OpenVolumeDash(void) {
     gVolumeDashOpen = 1;
     gVolumeDashStartEffectsVolume = gVolumeDashEffectsVolume = GetEffectsVolume();

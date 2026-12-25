@@ -138,6 +138,8 @@ void AppendNodeToUIList(UIContext* ctx) {
     }
 }
 
+// Removes node n, which the callers pass as the top of the stack: the node below becomes the top with its next cleared,
+// or the stack is emptied when none is below. Deletes n but not its context.
 void PopUIContextNode(cnode* n) {
     cnode* prev = GetNodeBelowTop();
     if (!prev) {

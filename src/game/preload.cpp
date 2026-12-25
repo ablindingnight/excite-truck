@@ -16,6 +16,7 @@ Preloader::Preloader(void) {
     gPreloadList = this;
 }
 
+// Unlinks this preloader from the gPreloadList chain.
 Preloader::~Preloader(void) {
     Preloader* p;
     Preloader** pp = &gPreloadList;
@@ -27,6 +28,8 @@ Preloader::~Preloader(void) {
     }
 }
 
+// Adds up Size() over gPreloadList, calls AllocTreeShadowList with the total, calls Load() on each preloader and sets
+// gPreloadersLoaded. LoadXLObjects calls it.
 void LoadAllPreloaders(void) {
     int total = 0;
     for (Preloader* p = gPreloadList; p; p = p->next) {

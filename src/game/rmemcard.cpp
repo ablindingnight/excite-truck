@@ -280,6 +280,8 @@ void CloseNandDialogHost(void) {
     gNandDialogHostOpen = 0;
 }
 
+// Copies the dialog, replaces its text and each of its four entry titles that is set with GetLocalizedString of it,
+// runs the copy on gNandDialogHost and returns the result.
 int RunTranslatedNandDialog(const McDialogCfg* dialog) {
     McDialogCfg translated_dialog = *dialog;
     translated_dialog.text = GetLocalizedString(translated_dialog.text);
@@ -416,6 +418,8 @@ void DeleteMemCardFiles(void) {
     }
 }
 
+// Shows the NAND:CORRUPTED dialog until it ends: choosing "NAND:DELETE_FILE" runs DeleteMemCardFiles and returns 1;
+// the other choice goes to ConfirmDisableSaving: if saving is turned off it returns 0, else the dialog shows again.
 int PromptDeleteCorruptSave(void) {
     for (;;) {
         if (ShowNandDialog(1)) {
@@ -428,6 +432,8 @@ int PromptDeleteCorruptSave(void) {
     }
 }
 
+// Shows the NAND:WEAR_CORRUPT dialog until it ends: "NAND:RETURN_TO_MENU" calls ReturnToWiiMenu; the other choice
+// goes to ConfirmDisableSaving, and if that does not turn saving off the dialog shows again.
 void PromptNandWearCorrupt(void) {
     for (;;) {
         if (ShowNandDialog(4)) {
@@ -447,6 +453,8 @@ int NandResetHandler(int phase, int mode) {
     return 0;
 }
 
+// Runs NANDInit (a nonzero result is fatal), makes the 0x55730-byte "mc_async" buffer in MEM2 aligned to 0x80, resets
+// the memory card chunks and registers ProcessSaveTask as the "memcard" background task and NandResetHandler as "NAND".
 void InitializeMemoryCard(void) {
     s32 r = NANDInit();
     if (r != 0) {
@@ -547,6 +555,8 @@ inline void SetWriteResult(s32 result, void* block) {
     w->done = 1;
 }
 
+// Calls poll until gMemcardSaveTask.state is below kSaveStart; returns 1 then, or 0 (printing what and the wait) if
+// GetMilliseconds goes backwards or more than 4000 ms pass.
 int BlockOnSaveTask(const char* what, void (*poll)(void)) {
     s32 start = GetMilliseconds();
     while (gMemcardSaveTask.state >= kSaveStart) {
@@ -566,6 +576,8 @@ inline void* LoadBanner(s32* size) {
     return ResourceGet("out\\banner.bin", 'RVBN', &version, size, 0, 0);
 }
 
+// Waits for the previous save task (returns 0 on timeout or when gSavingDisabled), then copies size bytes of data into
+// gMemcardAsyncBuffer and starts a save task (kSaveStart) with the banner, that data and name; returns 1.
 int SaveGameFile(const char* name, const void* data, s32 size) {
     if (!BlockOnSaveTask("MemCardWriteFile", MemCardEndCallback)) {
         DebugPrint("rmemcard: block_for_ready fails on writefile!");

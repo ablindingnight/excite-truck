@@ -507,6 +507,8 @@ void Obstacle::Init(BodyDesc* d) {
 }
 
 
+// Slows the spin about the obstacle's own z axis: takes d = avel . rot.z, then adds to avel along rot.z a change of
+// -sign(d) * spin_friction_limit when |d| is above the limit, or of -d / 2 when |d| is above 0.01f (nothing below).
 void Obstacle::ApplySpinFriction(void) {
     f32 d = PSVECDotProduct(&avel, &mtx.rot.z);
     f32 imp = 0.0f;
@@ -581,6 +583,8 @@ void Obstacle::Update(void) {
 
 void Obstacle::PostUpdate(void) { CollVolume::PostUpdate(); }
 
+// If the obstacle is in a chain, armed (chainArmed) and past physics frame 1, disarms each other obstacle of the chain
+// in turn and hands it to the visitor, then disarms this one. The obstacle itself is then woken, whichever way it went.
 void Obstacle::VisitChain(VVisit* visitor) {
     Obstacle* chain_obstacle = chain;
     if (chain_obstacle && chainArmed && gPhysicsFrame > 1) {
@@ -682,6 +686,8 @@ public:
 }  // namespace
 
 
+// A hit of force 100 or more on a sleeping obstacle (awake is 0) with v . v above Sq(Mph(4.0f) * mass) first goes to
+// VisitChain with a HitVisit. Every hit then goes on to RigidBody::OnHit, with extra given as 0.
 void Obstacle::OnHit(const RVec3* v_, const RVec3* at_, int force, void* extra_) {
     if (force >= 100 && !awake) {
         f32 m = mass;
@@ -733,6 +739,8 @@ FencePole::~FencePole(void) {
     }
 }
 
+// Runs Obstacle::Init, puts anchor at (0, the descriptor's shape.f[1], 0), and binds prev to the pole before it in
+// gFencePoles (printing "fencepole: binding to %p") when its squared distance from this pole is under 16.0f.
 void FencePole::Init(BodyDesc* d) {
     this->prev = 0;
     ragdoll_shape = 0;
@@ -825,6 +833,8 @@ void FencePole::Reset(void) {
     }
 }
 
+// Runs Obstacle::Update; while the pole is awake it zeroes vel, scales avel by 0.9f, adds 0.1f times (mtx.rot.y x
+// restPose.rot.y) to avel when mtx.rot.y.y is under 0.92f, and keeps mtx.pos at the rest position.
 void FencePole::Update(void) {
     Obstacle::Update();
     if (awake) {
@@ -884,6 +894,8 @@ void SampleFenceRopePoints(void) {
     }
 }
 
+// Sets up the joint: the other body and the point on it (other_point), the point on the owner (local_point), k = x,
+// limit = y and damp = 0.1f * 0.02f * x, with stretch and load cleared. Owner and horizontal_length are left alone.
 void InitHitch(Hitch* hitch, const RVec3* other_point, RigidBody* other, const RVec3* local_point, f32 x, f32 y) {
     f32 t = 0.02f * x;
     hitch->other = 0;
@@ -995,6 +1007,8 @@ void InitObstacleParticles(void) { CreateObstacleParticles(); }
 void SampleFenceRopes(void) { SampleFenceRopePoints(); }
 
 
+// Passes the hit on to a linked obstacle: the velocity scaled by 5.0f, applied at a point 0.8f of the way from the hit
+// point toward that obstacle's position, with the same force and extra.
 void HitVisit::Visit(Obstacle* obstacle) {
 
     RVec3 push;

@@ -148,6 +148,8 @@ void* AllocateWpadMemory(u32 size) {
     return p;
 }
 
+// Allocator callback for the Wiimote library: frees allocation with MemFreeType1 and replaces its entry in gWpadAllocs
+// with the last entry; returns 1.
 int FreeWpadMemory(void* allocation) {
     int k = -1;
     for (int i = 0; i < gWpadAllocCount; i++) {
@@ -160,6 +162,8 @@ int FreeWpadMemory(void* allocation) {
     return 1;
 }
 
+// Reset callback registered as "Joy": in phase 1 it calls __WPADReconnect (__WPADShutdown when mode is 2) and waits
+// while WPADGetStatus() is 4. Returns 0 in every case.
 int HandleWPADShutdown(int phase, int mode) {
     if (phase == 1) {
         MemAllowWhenDisabled();
@@ -176,6 +180,8 @@ int HandleWPADShutdown(int phase, int mode) {
     return 0;
 }
 
+// Connect callback for channels 0 to 3: passes the call to the callback that was set before, sets gRemoteControllers'
+// present flag (0 for result -1, 1 for result 0) and tells SpuNotifyRemoteConnection.
 void HandleWpadConnect(s32 chan, s32 result) {
     if (chan < 0 || chan >= 4) {
         return;
@@ -200,6 +206,8 @@ void OnRemoteInfoDone(s32 chan, s32 result) {
 
 void UpdateRumbleAllowed(void) { gRumbleAllowed = IsRumbleEnabled(); }
 
+// Registers the WPAD allocator, runs PADInit and KPADInit, waits for WPADGetStatus() to be 3, hooks HandleWpadConnect
+// on channels 0 to 3 (keeping the old callbacks), registers the "Joy" reset callback and updates gRumbleAllowed.
 void InitializeWiiControllers(void) {
     WPADRegisterAllocator(AllocateWpadMemory, FreeWpadMemory);
     PADInit();
@@ -214,6 +222,8 @@ void InitializeWiiControllers(void) {
     gRumbleLastPause = 1;
 }
 
+// Puts back the old connect callbacks on channels 0 to 3, disconnects them, calls __WPADShutdown and waits while
+// WPADGetStatus() is 4, then frees every block in gWpadAllocs and sets gWpadAllocCount to 0.
 void ShutdownWpadControllers(void) {
     for (int i = 0; i < 4; i++) {
         WPADSetConnectCallback(i, gOldWpadConnectCallbacks[i]);
@@ -382,6 +392,8 @@ void UpdateRemoteControllerStatus(void) {
     HandleHomeButtonActivation();
 }
 
+// Fills button_map (key slot -> button index): slots 0 to 6 get 3, 0, 2, 1, 7, 5, 6, slot 12 gets 4, and slots 9, 10,
+// 11 and 13 get -1; slots 7 and 8 are left as they were.
 void InitJoyButtonMap(s32* button_map) {
     button_map[0] = 3;
     button_map[1] = 0;

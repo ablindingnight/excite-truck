@@ -148,13 +148,14 @@ inline void SkagPoint::Place(const f32* pt, f32 size, f32 mid) {
     y = Dot2D(v[0], v[1], s.x, s.y);
 }
 
-// Inverse of Place: back into a size x size square.
 // out += a * k for a 2D pair.
 static inline void AddScaled(f32* o, const f32* a, f32 k) {
     o[0] += a[0] * k;
     o[1] += a[1] * k;
 }
 
+// Writes the point back as a position in a size x size square: starts at (size / 2, size / 2) and adds x and y, each
+// scaled by size / 2, along the kAxes entries quad and (quad + 1) & 3.
 inline void SkagPoint::Unplace(f32* out, f32 size) const {
     f32 sx = x * size;
     f32 hx = sx / 2;

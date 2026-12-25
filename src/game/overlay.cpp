@@ -313,6 +313,8 @@ static inline RaceInfo* GetRaceInfo(void) { return &gRaceInfoData; }
 RaceInfo* gRaceInfo = GetRaceInfo();
 VolumeHandle* gDashboardVolumeHandle;
 
+// When ReadJoyStatus succeeds for controller 0, queues a 10 by 10 rectangle of colour 0x800000FF at (300 * stick x,
+// 200 * stick y). DrawRaceOverlay calls it when GetControllerConfig() is 3.
 static void DrawStickDebug(void) {
     JoyStatus v;
     if (ReadJoyStatus(&v, 0)) {
@@ -513,6 +515,8 @@ void fn_80005B6C(void) {}
 
 void fn_80005B70(int unk) {}
 
+// With OptPaTest(), compares gRaceInfo->time with the event's "pa_sample_request_t": up to that time it draws
+// "%.1f seconds til grab" (the time to go), then "Please trigger PA" for 2.0f seconds, in DrawPlayerNameBox.
 void DrawPaTestPrompt(void) {
     char buf[32];
     f32 t;
@@ -645,6 +649,8 @@ void EndRaceFromResults(bool restart, bool retry) {
     FadeOutAndEndRaceIfIdle();
 }
 
+// Until Finished(), draws the player's active overlay unless there is an arena overlay. Once finished, with an arena
+// overlay and a HasClosure game mode, done is whether DrawClosure returns 0; otherwise done is 1 and ShowMessage runs.
 void ClosureOverlay::Draw(void) {
     if (!Finished()) {
         if (!HasArenaOverlay()) {
@@ -931,6 +937,8 @@ void KioskDeadDriverOverlay::Draw(void) {
 }
 
 
+// Enables keyboard bindings, loads the tips sequence, "uifnt_o.gtx" dash fonts and dashboard assets, creates the dash
+// sound player, fills gRaceInfoData, then makes the overlays (with the game mode's) and calls ResetRaceOverlays.
 void InitRaceOverlays(void) {
     LoadTipsSequence();
     EnableKeyboardBindings();
@@ -1058,6 +1066,8 @@ void DrawRaceOverlay(void) {
     LoadingFadeOut();
 }
 
+// Sets a ResetTransformMatrix camera and projection, points gRaceInfoData at player 0 and view 0's car (view, racer,
+// truck, stats) and the world time, then draws gOverlaySet.replay and the UI hook and flushes the dash drawing.
 void DrawReplayOverlay(int) {
     ValMatrix cam;
     UpdateOverlayFrameTime();
@@ -1076,6 +1086,8 @@ void DrawReplayOverlay(int) {
     ResetTevAlpha();
 }
 
+// Puts the results overlay on its menu page, sets its selection to 0, 1 or 2 (any other value leaves it as it was),
+// draws the menu and flushes the dash drawing.
 void DrawReplayResultsMenu(int selection) {
     ResultsOverlay* results;
     UpdateOverlayFrameTime();
@@ -1168,6 +1180,8 @@ inline ResultsOverlay::~ResultsOverlay(void) {
     gArtForget(art);
 }
 
+// Resets and picks the first page: the menu with more than one player, else the second page for Excite, Freestyle,
+// Crush and Zone events, else the times. selection is 1 without an earned grade, else 0; gResultsChoice.active is 1.
 inline void ResultsOverlay::Enter(void) {
     u32 id;
     Reset();

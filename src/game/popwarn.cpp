@@ -207,6 +207,8 @@ PopWarnValue gPopWarnValue;
 
 int BlinkKioskGroup(int*);
 
+// Records gKioskMenuStartTime and shows "kiosk.lyt" with the "excite_truck" MenuArt, a "version" caption of the emptied
+// gKioskVersionText, Enter running DisplayControllerTypeWarning and BlinkKioskGroup as the poll. Returns 1.
 int RunKioskMenu(void) {
     gKioskMenuStartTime = GetMilliseconds();
     MenuArt logo;
@@ -706,6 +708,7 @@ LogoMover* gThankYouLogo;
 // Never called: other demo menu entries.
 void ShowUnavailable(void) { ShowOkDialog("Unavailable", "This option is not available in this demo."); }
 
+// Shows "techdemo.lyt" with two buttons, "invalid1" and "invalid2", and returns the dialog result.
 int ShowTechDemo(void) {
     MenuDesc desc;
     desc.layout = "techdemo.lyt";
@@ -725,6 +728,8 @@ void ShowHome(void) { ShowBootLogoLayout("home.lyt"); }
 
 void ShowNeedControllers(void) { ShowOkDialog("", "Please plug in more controllers for Multi-Player"); }
 
+// Needs two controllers: if AreFirstTwoControllersConnected() fails it shows the "Please plug in more controllers for
+// Multi-Player" dialog and returns -1; otherwise shows "main_2.lyt" with one "multi" button and returns the result.
 int ShowMultiMenu(void) {
     if (!AreFirstTwoControllersConnected()) {
         ShowNeedControllers();
@@ -1077,6 +1082,8 @@ int CheckKioskKeys(int*) {
 }
 
 
+// Starts the music track if none is playing, then shows "kiosk.lyt" with a 30000 ms MenuTimer and CheckKioskKeys as the
+// poll, and returns the dialog result (HandleKioskAttractLoop tests it against kUIDialogTimedOut).
 int ShowKioskMenuScreen(void) {
     if (!IsMusicTrackPlaying()) {
         PlayMusicTrack();

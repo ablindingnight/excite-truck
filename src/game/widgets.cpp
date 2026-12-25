@@ -4570,6 +4570,8 @@ int ModelWidget::HandleKey(int) {
 void ModelWidget::Close(void) {
     target->Close();
 }
+// Makes the canvas current, narrows its clip bounds to the left half (x to x + width / 2), then the right half, of the
+// image-tall strip from (x, y), restoring the saved bounds after each; draws nothing itself.
 void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int width, int) {
     SetCurrentCanvas(context);
     gxClipRect saved;
@@ -4583,6 +4585,8 @@ void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int widt
     ClampBoundsToRegion(context, middle, y, x + width, bottom);
     SetBoundsFromRect(context, &saved);
 }
+// Makes the canvas current and, saving its clip bounds, narrows them to the top half (y to y + height / 2) and then the
+// bottom half of the column at x, restoring the saved bounds after each; draws nothing itself.
 void DrawClippedImageV(gxCanvas* context, gArtSet* image, int x, int y, int height, int) {
     SetCurrentCanvas(context);
     gxClipRect saved;

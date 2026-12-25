@@ -57,6 +57,8 @@ void FreeShadowVolumes(void) {
     gShadowCasterCount = 0;
 }
 
+// If BeginShadowAlphaDraw(gShadowColor) succeeds, sets model mirroring from bit 1 of the world race flags, draws the
+// static shadows and the shadow casters, then CopyScreenTexture; if not, prints "shadow: shadow volumes failed!" once.
 void DrawShadowVolumePass(int) {
     if (BeginShadowAlphaDraw(gShadowColor)) {
         SetModelMirrored((GetWorldRaceOpts()->flags >> 1) & 1);
@@ -135,6 +137,8 @@ void DrawStaticShadows(void) {
     }
 }
 
+// While fewer than 128 are stored, loads model with mrModelLoad and keeps it with a copy of mtx, color, alpha and
+// radius as the next entry of gStaticShadows; otherwise does nothing.
 void StoreStaticShadow(const char* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius) {
     if (gStaticShadowCount < 128) {
         StaticShadow* s = &gStaticShadows[gStaticShadowCount];

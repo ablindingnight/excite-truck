@@ -343,6 +343,8 @@ inline void MatPlacer::Rebuild(void) {
     }
 }
 
+// If out is given, adds an ObjItem for each placer while out has room: its name and pointers to its weight (density)
+// and scale. If clumpyOut is given, sets it to point at the layer's clumpy flag.
 inline void MatPlacer::GetTweakers(SimpleArray<ObjItem>* out, u8** clumpyOut) {
     if (out) {
         for (int k = 0; k < placers.count && out->HasRoom(); k++) {
@@ -396,6 +398,7 @@ bool HasChildNode(ValueNode* node, const char* name) { return node->FindChild(na
 
 SetPlacer::SetPlacer(void) {}
 
+// Returns the first set placer in gSetPlacers whose name matches, ignoring case, or 0 when none does.
 SetPlacer* FindSetPlacerByName(const char* name) {
     SetPlacer* set = 0;
     for (int i = 0; i < gSetPlacers.count; i++) {
@@ -551,6 +554,8 @@ inline void MatPlacer::Update(void) {
     wasClumpy = clumpy;
 }
 
+// Returns the instance list of the placer in the set's slot id & 127 for the given layer, or 0 when the layer is out of
+// range, the slot is empty or that placer has no model loaded.
 ObjList* GetPlacedObjectList(SetPlacer* set, u16 id, int layer) {
     ObjList* r = 0;
     if (layer >= 0 && layer < set->layers.count) {
@@ -566,6 +571,8 @@ ObjList* GetPlacedObjectList(SetPlacer* set, u16 id, int layer) {
     return r;
 }
 
+// Adds an instance (pos, kind, scale) to the list from gObjLocAllocator; when no entry can be added it counts the
+// instance in gObjectsDropped instead.
 void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 kind, f32 scale) {
     ObjLoc* l = list->Add(gObjLocAllocator);
     if (l) {

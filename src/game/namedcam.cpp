@@ -161,6 +161,7 @@ void InterpolateCameraPose(ValMatrix* out, f32* fov, int slot) {
     *fov = Lerp(s->fov0, s->fov1, e);
 }
 
+// Returns the first of the gNamedCamCount named cameras whose name matches, ignoring case, or 0 when none does.
 NamedCam* FindNamedCamera(const char* name) {
     NamedCam* c = gNamedCams;
     for (int i = 0; i < gNamedCamCount; i++) {
@@ -202,6 +203,8 @@ void GetCurrentNamedCamPose(ValMatrix* out, f32* fov) {
     *fov = gLiveNamedCam.fov;
 }
 
+// Finds the camera called name (the default camera gDefaultCam if there is none). With blend, starts a 1.0f transition
+// from the live camera pose and fov to it; without, copies it into gLiveNamedCam and clears transition slot 0's active.
 void SetNamedCamera(const char* name, int blend) {
     NamedCam* c = FindNamedCamera(name);
     if (!c) {
@@ -215,6 +218,8 @@ void SetNamedCamera(const char* name, int blend) {
     }
 }
 
+// Finds the camera called name. With mode 1, starts a 2.0f transition to it from the current camera pose and fov
+// (GetCameraPoseAndFov(0)); with any other mode, copies it into gLiveNamedCam and clears transition slot 0's active.
 void ActivateNamedCamera(const char* name, int mode) {
     NamedCam* c = FindNamedCamera(name);
     if (mode == 1) {
@@ -448,6 +453,8 @@ static void NamedCamWrite(const NamedCam* camera) {
     DebugPrint("\tfov\t%1.3f\r\n", camera->fov);
 }
 
+// Reads a camera from reader: location_x/y/z, the nine basis_x_x .. basis_z_z values and fov, then copies "name"
+// (empty if missing, 0x10 characters at most) and sets valid to 1. The argument n is not used.
 void LoadCameraPose(NamedCam* camera, ValueNode* reader, int n) {
     camera->pose.pos.x = reader->GetFloat("location_x");
     camera->pose.pos.y = reader->GetFloat("location_y");

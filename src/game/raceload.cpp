@@ -123,6 +123,8 @@ void CheckWeatherResource(void) {
     }
 }
 
+// Queues the track's resource sets: gRaceTrackResource if gHasTrackResource, gTrackFileName, gTrackWeatherFileName if
+// gHasTrackWeather, then QueueTrackHeightfield().
 void QueueTrackResources(void) {
     if (gHasTrackResource) {
         QueueResourceSet(gRaceTrackResource);
@@ -134,6 +136,8 @@ void QueueTrackResources(void) {
     QueueTrackHeightfield();
 }
 
+// Frees the track heightfield, then releases gTrackFileName, gRaceTrackResource if gHasTrackResource and
+// gTrackWeatherFileName if gHasTrackWeather.
 void ReleaseTrackResources(void) {
     FreeTrackHeightfield();
     ReleaseResourceSet(gTrackFileName);
@@ -182,6 +186,8 @@ void PreloadTrack(RaceSetup* setup) {
     LoadTimerProgress();
 }
 
+// Unloads gRaceSpeechBank and zeroes it, calls ReleaseSoundSamples and RoadSoundRaceLoad, and clears gRaceEventInfo,
+// gHasTrackResource, gHasTrackWeather and the three track file name strings. rs is not used.
 void UnloadTrackData(RaceSetup* rs) {
     UnloadAudioBankQueue(gRaceSpeechBank);
     gRaceSpeechBank = 0;

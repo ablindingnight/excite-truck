@@ -97,6 +97,8 @@ static inline void AddTo(RVec3* out, const RVec3* v) {
     AddVec3(out, *out, *v);
 }
 
+// Appends a particle at position: copies it to pos and old, zeroes acc, stores collision_radius and b (particle_masses)
+// and marks it free.
 static inline void AddPart(PSys* sys, const RVec3* position, f32 b, f32 collision_radius) {
     int i = sys->nPart++;
     CopyVec(&sys->pos[i], position);
@@ -148,6 +150,8 @@ static inline void AddAnchorAt(PSys* sys, s32 part_index, const ValMatrix* ancho
     AddAnchor(sys, part_index, anchor_frame, &d);
 }
 
+// Verlet step for each of the nPart particles: pos = 1.995f * pos - 0.995f * old + acc * dt * dt, and old takes the
+// previous pos. StepPSys runs it before the constraint relaxation and the acceleration reset.
 void IntegratePSys(PSys* sys) {
     for (int i = 0; i < sys->nPart; i++) {
         RVec3* position = &sys->pos[i];

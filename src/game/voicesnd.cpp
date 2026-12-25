@@ -327,6 +327,7 @@ int VoiceSoundMixer::Begin(void) {
     return 1;
 }
 
+// Calls DtkEnd, panics if any of the 0x200 voice slots is still set, frees the voices table, clears gVoiceSoundMixer.
 void VoiceSoundMixer::End(void) {
     DtkEnd();
     for (int i = 0; i < 0x200; i++) {

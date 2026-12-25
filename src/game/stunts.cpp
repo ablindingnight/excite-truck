@@ -1527,6 +1527,8 @@ struct CountSound {
 // The tracker constructors and the per-tracker setup are inlines; CreateTrackerArray calls them.
 inline void Unused2(f32** p) {}
 
+// Builds a count tracker with a 2.0f window and kStatNone for car c, remembering car2 = c. For a car that is not AI it
+// creates snd with CreateSoundDash("ringhit.sfx", kSndClassCountdown, c, 2); for an AI car snd is 0.
 inline RingTracker::RingTracker(StuntFactory* h, int c) : CountTracker(h, c, 2.0f, kStatNone) {
     int ok;
     car2 = c;
@@ -1540,6 +1542,7 @@ inline RingTracker::RingTracker(StuntFactory* h, int c) : CountTracker(h, c, 2.0
 
 inline CrashTracker::CrashTracker(StuntFactory* h, int c) : ValueTracker(h, c) {}
 
+// Builds a tracker for car c with car2 = c, both hit magnitudes 0.0f, wrecked 0 and every hits[] timer set to 0.0f.
 inline CarHitTracker::CarHitTracker(StuntFactory* h, int c) : Tracker(h, c) {
     int i;
     car2 = c;
@@ -1581,6 +1584,8 @@ inline AirTracker::AirTracker(StuntFactory* h, int c, CountSound* cs) : TimedTra
     car2 = c;
 }
 
+// Starts with no sounds; for a car that is not AI it creates count_loop from loop_name and count_end from end_name
+// (kSndClassCountdown), each at pitch 1.2f and volume 1.0f when created. Sets on to 1.
 inline CountSound::CountSound(const char* loop_name, const char* end_name, int car) {
     int ok = !IsAiCar(car);
     count_end = 0;

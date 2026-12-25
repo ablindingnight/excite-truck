@@ -334,6 +334,8 @@ void LoadTreeClassData(void) {
     }
 }
 
+// For each tree type, deletes its tree set and releases its far and near models, then empties gTreeTypes and frees
+// gTreeClassTable (treeclass.val). FreeTrees calls it.
 void FreeTreeTypeList(void) {
     for (int i = 0; i < gTreeTypes.count; i++) {
         TreeType& t = gTreeTypes[i];
@@ -356,6 +358,8 @@ s32 CountTreeShadows(TreeType* t) {
     return n;
 }
 
+// For a type with a "tree_shadow" node and a tree set, adds a tree shadow at each tree's x and z (scale mtx.rot.y.y)
+// and keeps it in the tree's hit. TreePreloader::Load calls it for every type.
 void AddTreeShadowsOfType(TreeType* t) {
     TreeRec* tr;
     if (t->shadow && t->set) {
@@ -552,6 +556,8 @@ static inline void DrawTreeBillboards(TreeType* t, SimpleArray<TreeRec>* trees, 
     }
 }
 
+// Zeroes gTreeTriangleCount and gTreesDrawn, then for each tree type with a set draws its frames cells with the near
+// model and its near cells as camera-facing far-model pictures (when the far model has at most 10 triangles).
 void DrawAllTrees(void) {
     gTreeTriangleCount = 0;
     gTreesDrawn = 0;
@@ -564,6 +570,8 @@ void DrawAllTrees(void) {
     }
 }
 
+// Starts the tree hit system, loads the tree classes, registers the "tree-count" and "tree-tri-count" stats, sets
+// gTreesCollide to !HasSwlmap(), loads the tree list file when HasSwlmap() and makes gTreePreloaderPtr.
 void InitTrees(void) {
     InitializeTreeHitSystem();
     LoadTreeClassData();
@@ -650,6 +658,8 @@ static inline void DrawFarBillboards(TreeType* t, SimpleArray<TreeRec>* trees, S
     }
 }
 
+// When AreTreesEnabled (inside BeginGroundDraw/EndGroundDraw), zeroes the tree counters and draws each type's live
+// frames cells within range of view camera -1 as far-model pictures fading over the last 50 (far model <= 10 tris).
 void RenderFarTreeBatch(f32 range) {
     BeginGroundDraw();
     if (AreTreesEnabled()) {
@@ -665,6 +675,8 @@ void RenderFarTreeBatch(f32 range) {
     EndGroundDraw();
 }
 
+// Sets the fade of every tree cell in the fan cell's list to 1.0f when lod is below 8, to blend when it is 8 and to
+// 0.0f above 8.
 void SetFanCellTreeFade(FanCell* fan_cell, s16 lod, f32 blend) {
     f32 v;
     if (lod < 8) {
@@ -686,6 +698,7 @@ void SetTreeShadowOn(ValMatrix* m, u8 on) {
     }
 }
 
+// Returns the tree type whose set's near cell array holds cell (by address), or 0 when no type does.
 TreeType* FindTreeForCell(TCell* cell) {
     int in;
     TreeType* t = gTreeTypes.data;
@@ -704,6 +717,8 @@ TreeType* FindTreeForCell(TCell* cell) {
     return 0;
 }
 
+// For each tree cell in the nine fan cells around pos / kTreeCellScale whose type has a set and a far model of at most
+// 10 triangles, calls cb with the far texture, first tree position, sizeof(TreeRec), tree count, half width and height.
 void ForEachNearbyTree(const ValVec3* pos, TreeQuery cb) {
     s16 bx = ((s16)(pos->x / kTreeCellScale) / 128) * 128 + 0x40;
     s16 bz = ((s16)(pos->z / kTreeCellScale) / 128) * 128 + 0x40;

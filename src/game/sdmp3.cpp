@@ -306,6 +306,8 @@ void ReportSdCardRemoval(int drive) {
     gSdChangedSignal.Raise();
 }
 
+// Sets up gSdDriveCache (buffers, 4, 4, 1) for gSdDrive, then calls VFInit(0x20000), registers the SD card insert and
+// remove callbacks and attaches the drive (each nonzero result is fatal) and sets gSdInserted from the drive's flags.
 void InitSdDrive(void) {
     DriveCache* c = &gSdDriveCache;
     c->buf = gSdDriveCacheBuffer;
@@ -335,6 +337,8 @@ void ShutdownSdDrive(void) {
     }
 }
 
+// Copies src into dst, at most n - 1 characters plus a 0; a byte of 0x80 or more is replaced, together with the byte
+// after it, by one '?'.
 void CopyAsciiString(char* dst, const char* src, int n) {
     while (n > 1 && *src) {
         if ((u8)*src < 0x80) {
@@ -616,6 +620,7 @@ static inline void CopyMp3Field(char* dest, const char* text, int count) {
     dest[count] = 0;
 }
 
+// Copies the first length characters of an ID3v2.3 text frame into dest, at most 0x1F, and ends dest with a 0.
 static inline void CopyMp3Text(char* dest, const char* text, int length) {
     ++length;  // Include the terminator.
     int size;
@@ -997,6 +1002,8 @@ int ReadMp3ChannelSamples(void* dst, int n, int channel) {
     return n;
 }
 
+// Clears gMp3ThreadRunning and sleeps in 5 ms steps until the thread sets gMp3ThreadFinished, giving up once the
+// steps add up to more than 1000.
 void WaitForMp3Thread(void) {
     gMp3ThreadRunning = 0;
     DebugPrint("mp3: waiting for thread to end");
@@ -1116,6 +1123,7 @@ void SetMp3Volume(f32 vol) {
 
 void RequestMp3Abort(void) { gMp3AbortRequested = 1; }
 
+// Sets gMp3AbortRequested and sleeps in 5 ms steps until the MP3 thread clears it, giving up after 3000 ms.
 void WaitForMp3TrackAbort(void) {
     RequestMp3Abort();
     DebugPrint("mp3: blocking until track aborted");
@@ -1129,6 +1137,8 @@ void WaitForMp3TrackAbort(void) {
     }
 }
 
+// Looks up resource name of type 'MMP3' and stores its data and size in gMp3Resources[slot]; prints "mp3: can't open
+// resource %s" if it is not found.
 void LoadMp3Resource(int slot, const char* name) {
     Res* res = &gMp3Resources[slot];
     u32 ver = 0;

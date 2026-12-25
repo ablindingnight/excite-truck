@@ -217,6 +217,7 @@ void NotifyCarHitWall(CollVolume* car, CollShape* wall) {
     }
 }
 
+// Returns 1 when obj is not NULL and its type tag is 'ACAR', 'CAR ', 'NCAR' or 'PCAR', otherwise 0.
 static inline int IsCarObj(const CollVolume* obj) {
     if (obj) {
         switch (obj->type) {
@@ -1460,6 +1461,8 @@ int CollideTubeBox(TubeShape* tube, BoxShape* box) {
     return hit;
 }
 
+// Byte-swaps the four 16-bit fields of quadtree node i; if its child is not 0, does the same for the 4 nodes
+// starting at tree[child], recursively.
 void SwapQuadtreeNodeBytes(QuadNode* tree, int i) {
 #if !defined(__MWERKS__) && !defined(GAME_FILE_DATA_NEEDS_SWAP)
     return;  // PC: the little-endian quadtree is already native (see byteswap.h)
@@ -1602,6 +1605,7 @@ int SphereShape::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3
     return IntersectRaySphere(from, dir, t, normal, &this->world_center, this->radius);
 }
 
+// Writes the box around the sphere: lo is world_center minus radius and hi is world_center plus radius on each axis.
 void SphereShape::GetBounds(RVec3* lo, RVec3* hi) const {
     RVec3 c;
     RVec3 e;
@@ -1886,6 +1890,7 @@ void SphereGroup::Update(void) {
     }
 }
 
+// Writes the box around the group: lo is the frame position minus radius, hi the frame position plus radius, per axis.
 void SphereGroup::GetBounds(RVec3* lo, RVec3* hi) const {
     RVec3 c;
     RVec3 e;
@@ -1911,6 +1916,8 @@ void AddSpherePart(CollShape* grp, const RVec3& center, const RVec3&, f32 sphere
     AddSphereToGroup(grp, sphere);
 }
 
+// Appends sphere at index count (in vols, its center and radius in parts), gives it the group's surface, raises
+// radius and base_radius to 0.5f + (length of its center + its radius) when larger, and increments count.
 void AddSphereToGroup(CollShape* shape, SphereShape* sphere) {
     SphereGroup* group = (SphereGroup*)shape;
     group->vols[group->count] = sphere;
@@ -1947,11 +1954,9 @@ static inline void FromBoxCentre(RVec3* d, SphereGroup* group, BoxShape* box) {
     SubtractVec3(d, fp->pos, c);
 }
 
-// Collides a sphere group against another shape by that shape's type tag: groups (the heavier side drives), boxes (each member
-// in box space, then the owning car's wheels clamped onto the box), spheres, tubes, rings, ragdolls, polygon
-// volumes and polygon meshes (each member, then the car's wheels against the volume or mesh).
-
 static inline f32 GroupBodyMass(const CollVolume* body) { return ((const RigidBody*)body)->mass; }
+// If both groups have owners and group's owner has less mass, hands over to other_group->Collide(group); else, if
+// the frame positions are closer than the summed radii, collides each sphere of other_group with the box group->child.
 static inline void HitGroup(SphereGroup* group, SphereGroup* other_group) {
     CollVolume* pb;
     CollVolume* qb = other_group->owner;
@@ -1969,6 +1974,9 @@ static inline void HitGroup(SphereGroup* group, SphereGroup* other_group) {
     }
 }
 
+// Collides a sphere group against another shape by that shape's type tag: groups (the heavier side drives), boxes (each
+// member in box space, then the owning car's wheels clamped onto the box), spheres, tubes, rings, ragdolls, polygon
+// volumes and polygon meshes (each member, then the car's wheels against the volume or mesh).
 void SphereGroup::Collide(CollShape* other) {
     s32 type = other->type;
     // Dispatch against another sphere group or an oriented box (including car wheel contacts).
@@ -2339,6 +2347,7 @@ void TubeShape::CollideGround(void) {
     ResolveSphereGroundCollision(&b, &zero, r);
 }
 
+// Draws the debug frame scaled to (rad, rad, half): colour 0x40FFFF00 when surface is below 1000, else 0x4000FF80.
 void TubeShape::DrawDebug(void) {
     if (this->surface < 1000) {
         f32 x = this->rad;
@@ -2361,6 +2370,8 @@ BoxShape::BoxShape(StaticCollObject* obj, u32 swap) : CollShape(obj, swap) {
     }
 }
 
+// Dispatches on the other shape's type: 'FLSR' goes to CollideFlatSphereBox, 'SPHR' to CollideSphereWithBox, 'TUBE' to
+// CollideTubeBox and 'GRUP' to other->Collide(this); other types do nothing.
 void BoxShape::Collide(CollShape* other) {
     switch (other->type) {
     case 'FLSR':
@@ -2448,6 +2459,7 @@ void RagdollShape::SetParams(f32 r, u32 a, u32 b) {
     particle_end = b;
 }
 
+// Writes the box around the ragdoll: lo is the frame position minus radius and hi is the frame position plus radius.
 void RagdollShape::GetBounds(RVec3* lo, RVec3* hi) const {
     f32 r = this->radius;
     const ValMatrix* o = this->frame;
@@ -2776,6 +2788,8 @@ MeshShape::~MeshShape(void) {
     ReleasePMesh(this->mesh);
 }
 
+// 'GRUP' goes to other->Collide(this); for 'SPHR' it finds up to 64 mesh contacts near the sphere (range 2.0f * radius)
+// and calls SphereCollidePoint on each with 0x6E and this shape; other types do nothing.
 void MeshShape::Collide(CollShape* other) {
     if (other->type == 'GRUP') {
         other->Collide(this);
