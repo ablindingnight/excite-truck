@@ -63,12 +63,12 @@ static void clear(void *arg0, u32 arg1, u32 arg2) {
     }
 }
 
-static void set_both_state(void *arg0, u16 state) {
+static void set_both_state(void **voices, u16 state) {
     void *v;
-    if ((v = ((void **)arg0)[0]) != NULL) {
+    if ((v = voices[0]) != NULL) {
         AXSetVoiceState(v, state);
     }
-    if ((v = ((void **)arg0)[1]) != NULL) {
+    if ((v = voices[1]) != NULL) {
         AXSetVoiceState(v, state);
     }
 }
@@ -82,17 +82,17 @@ static s32 get_pos(void* arg0) {
  return ((AXVPB *)arg0)->pb.addr.currentAddressLo + (((AXVPB *)arg0)->pb.addr.currentAddressHi<<16);
 }
 
-static s32 GoodGetCurrentPosition(void *arg0) {
+static s32 GoodGetCurrentPosition(void **voices) {
     s32 first;
     s32 current;
     s32 result;
     do {
-        first = get_pos(((void **)arg0)[0]);
-        get_pos(((void **)arg0)[0]);
-        result = get_pos(((void **)arg0)[0]);
+        first = get_pos(voices[0]);
+        get_pos(voices[0]);
+        result = get_pos(voices[0]);
     } while ((u32)(result - first) >= 0x400);
-    current = result * 2 - ((StreamTrack *)((u8 *)arg0 - offsetof(StreamTrack, voices)))->physL;
-    if (((void **)arg0)[1] != 0)
+    current = result * 2 - ((StreamTrack *)((u8 *)voices - offsetof(StreamTrack, voices)))->physL;
+    if (voices[1] != 0)
         current *= 2;
     return current;
 }
