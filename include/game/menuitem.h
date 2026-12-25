@@ -50,7 +50,7 @@ enum UIMapKind {
     UIMAP_SWF = 0x11,
     UIMAP_DYNO_TEXTURE = 0x12,
     UIMAP_MODEL_VIEW = 0x13,
-    UIMAP_GROUP_STYLE = 0x14,
+    UIMAP_ANIM_INDEX = 0x14,   // a number that replaces the widget's animation index
     UIMAP_END = 0x7B           // ends the list (MenuItem(void))
 };
 

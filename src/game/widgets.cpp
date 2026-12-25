@@ -275,15 +275,15 @@ void ClampBoundsToRegion(gxCanvas* self, int left, int top, int right, int botto
 // Base of every menu widget: a rectangle, shown and enabled flags, fade timers, and a list of watched values.
 UIWidget::UIWidget(int l, int t, int r, int b, int k) {
     InitializeFragment(l, t, r, b, k);
-    style = GetUIWidgetAnimIndex();
-    stylePtr = 0;
+    animIndex = GetUIWidgetAnimIndex();
+    animIndexPtr = 0;
 }
 // Sets the widget's rectangle and kind from the description and takes the current animation index (the one
-// CreateWidgetFromDesc set) as its style, with no style pointer.
+// CreateWidgetFromDesc set), with no override pointer.
 UIWidget::UIWidget(UIDesc* desc) {
     InitializeFragment(desc->x, desc->y, desc->x + desc->dx, desc->y + desc->dy, desc->kind);
-    style = GetUIWidgetAnimIndex();
-    stylePtr = 0;
+    animIndex = GetUIWidgetAnimIndex();
+    animIndexPtr = 0;
 }
 // A new widget is shown and enabled, needs a first draw, and has no fade running (-1).
 void UIWidget::InitializeFragment(int newLeft, int newTop, int newRight, int newBottom, int newKind) {

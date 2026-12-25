@@ -359,7 +359,7 @@ void PopAnimState(void) {
     }
 }
 
-void UiAnimeMarkWidgetStyle(int i) {
+void UiAnimeMarkAnimIndex(int i) {
     if (!gCurrentUiAnimeState->flags[i]) {
         gCurrentUiAnimeState->flags[i] = 1;
     }

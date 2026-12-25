@@ -57,7 +57,7 @@ public:
     void EnableGroup(int group);
     void DisableGroup(int group);
     void MoveGroup(int group, int a, int b);
-    void SetStyle(int style_index, const UIContext* style);
+    void SetAnimContext(int animIndex, const UIContext* context);
     void AddWidget(UIWidget* widget, int group);
     void FocusWidgetById(int id);
     int FindWidgetAtPosition(s32 px, s32 py);
@@ -90,7 +90,7 @@ public:
     int menuCur;             // offset 0x498
     u8 pad49C[0x4A0 - 0x49C];
     MenuEntry menu[64];      // offset 0x4A0
-    UIContext styles[31];        // offset 0x6A0
+    UIContext animContexts[31];  // offset 0x6A0
     u8 noSound;              // offset 0xDE4
 };
 

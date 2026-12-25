@@ -137,7 +137,7 @@ int ShowYesNoDialogSimple(const char* title, const char* message, int defaultYes
 int IsFirstLayout(void);
 int GetUIWidgetAnimIndex(void);
 const char* GetLastLayoutName(void);
-void UIUpdateAnimeContext(s32 style_index, const UIContext* style);
+void UIUpdateAnimeContext(s32 animIndex, const UIContext* context);
 
 extern "C++" gArtSet* GetBlinkerArt(s32 side);
 

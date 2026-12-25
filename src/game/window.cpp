@@ -1,7 +1,7 @@
 // Menu window: a window holds up to 256 widgets, its background (".img" or
-// the plain "dialog" frame), 31 text styles, the pointer press/release/move routing with hover,
+// the plain "dialog" frame), 31 animation contexts, the pointer press/release/move routing with hover,
 // press and keyboard focus, the menu cursor over registered menu items (next/previous/spatial
-// moves), widget groups that fade or disable together, and drawing the widgets with their styles.
+// moves), widget groups that fade or disable together, and drawing the widgets in their animation contexts.
 // Main type: Window, built from a .lyt layout. Talks to: widgets, uiapi, uianime, uictx, image, res.
 #include <stdlib.h>
 #include "game/uianime.h"
@@ -40,8 +40,10 @@ static inline BOOL Visible(const UIWidget* widget) {
     return r;
 }
 
-// Style slot of a widget: read through stylePtr when it has one, else its own style number.
-static inline s32 StyleOf(const UIWidget* widget) { return widget->stylePtr ? *(int*)widget->stylePtr : widget->style; }
+// Animation index of a widget: read through animIndexPtr when it has one, else its own number.
+static inline s32 AnimIndexOf(const UIWidget* widget) {
+    return widget->animIndexPtr ? *(int*)widget->animIndexPtr : widget->animIndex;
+}
 
 // Draw opacity: rises 0 to 1 while fading in, falls to 0 while fading out, else 1 when shown.
 static inline f32 Alpha(const UIWidget* widget) {
@@ -112,7 +114,7 @@ Window::Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f) {
     menuCur = -1;
     s = CreateIdentityUIContext();
     for (int i = 0; i < 31; i++) {
-        styles[i] = *s;
+        animContexts[i] = *s;
     }
     DeleteUIContext(s);
 }
@@ -134,13 +136,13 @@ Window::~Window(void) {
     }
 }
 
-// Opens every widget (when the window has a fade callback it also marks the widget's style in the UI animation
-// state), then calls the window's open callback if it has one.
+// Opens every widget (when the window has a fade callback it also marks the widget's animation index in the UI
+// animation state), then calls the window's open callback if it has one.
 void Window::OpenWidgets(void) {
     for (int i = 0; i < count; i++) {
         widgets[i]->Open();
         if (fade) {
-            UiAnimeMarkWidgetStyle(StyleOf(widgets[i]));
+            UiAnimeMarkAnimIndex(AnimIndexOf(widgets[i]));
         }
     }
     if (open) {
@@ -591,8 +593,7 @@ void Window::DrawVisibleWidgets(void) {
 }
 
 // Draw the background (image, or a black clear for the first layout unless it is a dialog window), then each visible
-// widget under its style
-// context; a widget with alpha under 0.9 also gets the window's fadeStyle callback.
+// widget under its animation context; a widget with alpha under 0.9 also gets the window's fadeStyle callback.
 void Window::DrawContent(void) {
     if (image) {
         f32 screenX;
@@ -603,19 +604,19 @@ void Window::DrawContent(void) {
         SetRenderClearColor(0xFF000000);
         ClearRenderScreen(3);
     }
-    int style = -1;
+    int current = -1;
     for (int i = 0; i < count; i++) {
         UIWidget* widget = widgets[i];
         if (!Visible(widget)) {
             continue;
         }
-        int s = StyleOf(widget);
-        if (s != style) {
-            if (style != -1) {
+        int s = AnimIndexOf(widget);
+        if (s != current) {
+            if (current != -1) {
                 PopUIContext();
             }
-            style = s;
-            AppendNodeToUIList(&styles[s]);
+            current = s;
+            AppendNodeToUIList(&animContexts[s]);
         }
         f32 alpha = Alpha(widget);
         BOOL pushed = 0;
@@ -638,7 +639,7 @@ void Window::DrawContent(void) {
             PopUIContext();
         }
     }
-    if (style != -1) {
+    if (current != -1) {
         PopUIContext();
     }
 }
@@ -723,7 +724,7 @@ void Window::MoveGroup(int group, int a, int b) {
     }
 }
 
-void Window::SetStyle(int style_index, const UIContext* style) { styles[style_index] = *style; }
+void Window::SetAnimContext(int animIndex, const UIContext* context) { animContexts[animIndex] = *context; }
 
 // Append the widget and tag it with its group mask; in a "dialog" window the first focusable widget takes focus.
 void Window::AddWidget(UIWidget* widget, int group) {

@@ -666,20 +666,20 @@ int RenderAchievementViewer(AchView* av) {
     SetTrophy(&back, av->q.category, av->level);
     char toNext[0x20];
     SafeSprintf(toNext, 0x20, "%d %s", av->q.total - av->q.profile, GetLocalizedString("Achievements:UP") + 1);
-    // Populate per-category highlight colors and level pointers (active category uses live tallying level).
-    s32 iconColor[7];
-    s32 barColor[7];
+    // Populate per-category animation indexes and level pointers (active category uses live tallying level).
+    s32 iconAnim[7];
+    s32 barAnim[7];
     s32 levels[7];
     const s32* vals[7];
     for (u32 i = 0; i < 7; i++) {
         s32 cat = gAchievementCategories[i].category;
         if (cat == av->q.category) {
-            iconColor[i] = 9;
-            barColor[i] = 8;
+            iconAnim[i] = 9;
+            barAnim[i] = 8;
             vals[i] = &av->level;
         } else {
-            iconColor[i] = 10;
-            barColor[i] = 11;
+            iconAnim[i] = 10;
+            barAnim[i] = 11;
             AchQuery q;
             q.category = cat;
             AchievementsQuery(&q);
@@ -705,38 +705,38 @@ int RenderAchievementViewer(AchView* av) {
         CaptionItem("achievement_value", av->valueText, 0),
         CaptionItem("next_level_value", av->nextText, 0),
         CaptionItem("increment_amt", toNext, 0),
-        MenuItem("back_1", UIMAP_GROUP_STYLE, &barColor[0], 0, 0),
-        MenuItem("icon_1", UIMAP_GROUP_STYLE, &iconColor[0], 0, 0),
+        MenuItem("back_1", UIMAP_ANIM_INDEX, &barAnim[0], 0, 0),
+        MenuItem("icon_1", UIMAP_ANIM_INDEX, &iconAnim[0], 0, 0),
         MenuItem("bars_1", UIMAP_INT, vals[0], 0, 0),
         CaptionItem("icon_1", gAchievementCategories[0].name, 0),
         CaptionItem("title_1", AchievementsGetCategoryName(gAchievementCategories[0].category), 0),
-        MenuItem("back_2", UIMAP_GROUP_STYLE, &barColor[1], 0, 0),
-        MenuItem("icon_2", UIMAP_GROUP_STYLE, &iconColor[1], 0, 0),
+        MenuItem("back_2", UIMAP_ANIM_INDEX, &barAnim[1], 0, 0),
+        MenuItem("icon_2", UIMAP_ANIM_INDEX, &iconAnim[1], 0, 0),
         MenuItem("bars_2", UIMAP_INT, vals[1], 0, 0),
         CaptionItem("icon_2", gAchievementCategories[1].name, 0),
         CaptionItem("title_2", AchievementsGetCategoryName(gAchievementCategories[1].category), 0),
-        MenuItem("back_3", UIMAP_GROUP_STYLE, &barColor[2], 0, 0),
-        MenuItem("icon_3", UIMAP_GROUP_STYLE, &iconColor[2], 0, 0),
+        MenuItem("back_3", UIMAP_ANIM_INDEX, &barAnim[2], 0, 0),
+        MenuItem("icon_3", UIMAP_ANIM_INDEX, &iconAnim[2], 0, 0),
         MenuItem("bars_3", UIMAP_INT, vals[2], 0, 0),
         CaptionItem("icon_3", gAchievementCategories[2].name, 0),
         CaptionItem("title_3", AchievementsGetCategoryName(gAchievementCategories[2].category), 0),
-        MenuItem("back_4", UIMAP_GROUP_STYLE, &barColor[3], 0, 0),
-        MenuItem("icon_4", UIMAP_GROUP_STYLE, &iconColor[3], 0, 0),
+        MenuItem("back_4", UIMAP_ANIM_INDEX, &barAnim[3], 0, 0),
+        MenuItem("icon_4", UIMAP_ANIM_INDEX, &iconAnim[3], 0, 0),
         MenuItem("bars_4", UIMAP_INT, vals[3], 0, 0),
         CaptionItem("icon_4", gAchievementCategories[3].name, 0),
         CaptionItem("title_4", AchievementsGetCategoryName(gAchievementCategories[3].category), 0),
-        MenuItem("back_5", UIMAP_GROUP_STYLE, &barColor[4], 0, 0),
-        MenuItem("icon_5", UIMAP_GROUP_STYLE, &iconColor[4], 0, 0),
+        MenuItem("back_5", UIMAP_ANIM_INDEX, &barAnim[4], 0, 0),
+        MenuItem("icon_5", UIMAP_ANIM_INDEX, &iconAnim[4], 0, 0),
         MenuItem("bars_5", UIMAP_INT, vals[4], 0, 0),
         CaptionItem("icon_5", gAchievementCategories[4].name, 0),
         CaptionItem("title_5", AchievementsGetCategoryName(gAchievementCategories[4].category), 0),
-        MenuItem("back_6", UIMAP_GROUP_STYLE, &barColor[5], 0, 0),
-        MenuItem("icon_6", UIMAP_GROUP_STYLE, &iconColor[5], 0, 0),
+        MenuItem("back_6", UIMAP_ANIM_INDEX, &barAnim[5], 0, 0),
+        MenuItem("icon_6", UIMAP_ANIM_INDEX, &iconAnim[5], 0, 0),
         MenuItem("bars_6", UIMAP_INT, vals[5], 0, 0),
         CaptionItem("icon_6", gAchievementCategories[5].name, 0),
         CaptionItem("title_6", AchievementsGetCategoryName(gAchievementCategories[5].category), 0),
-        MenuItem("back_7", UIMAP_GROUP_STYLE, &barColor[6], 0, 0),
-        MenuItem("icon_7", UIMAP_GROUP_STYLE, &iconColor[6], 0, 0),
+        MenuItem("back_7", UIMAP_ANIM_INDEX, &barAnim[6], 0, 0),
+        MenuItem("icon_7", UIMAP_ANIM_INDEX, &iconAnim[6], 0, 0),
         MenuItem("bars_7", UIMAP_INT, vals[6], 0, 0),
         CaptionItem("icon_7", gAchievementCategories[6].name, 0),
         CaptionItem("title_7", AchievementsGetCategoryName(gAchievementCategories[6].category), 0),

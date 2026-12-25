@@ -589,7 +589,7 @@ static inline MenuItem* FindStyle(void* styles, const char* name, s32 kind) {
 
 // Makes the widget for one layout entry by desc->type (up to three for ranges, spin controls and scroll bars), with
 // values from the styles named by desc->style or desc->name and defaults where one is missing; an unknown type panics.
-// Each widget gets the group style (kind 0x14) found the same way, if any, and is added to the window.
+// Each widget gets the animation index override (kind 0x14) found the same way, if any, and is added to the window.
 void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
     MenuItem* value = 0;
     int count = 0;
@@ -1089,14 +1089,14 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         GamePanic("Unknown type: %d", desc->type);
         break;
     }
-    // Bind optional group style and register all created widgets with the window.
-    MenuItem* animOverride = FindStyle(styles, desc->style, UIMAP_GROUP_STYLE);
+    // Bind the optional animation index override and add every created widget to the window.
+    MenuItem* animOverride = FindStyle(styles, desc->style, UIMAP_ANIM_INDEX);
     if (!animOverride) {
-        animOverride = FindStyle(styles, desc->name, UIMAP_GROUP_STYLE);
+        animOverride = FindStyle(styles, desc->name, UIMAP_ANIM_INDEX);
     }
     for (int i = 0; i < count; i++) {
         if (animOverride) {
-            widgets[i]->stylePtr = animOverride->data;
+            widgets[i]->animIndexPtr = animOverride->data;
         }
         WidgetWindowAddWidget(window, widgets[i], desc->group);
     }
@@ -1371,10 +1371,10 @@ static void UIRefocus(void) {
     }
 }
 
-void UIUpdateAnimeContext(s32 style_index, const UIContext* style) {
+void UIUpdateAnimeContext(s32 animIndex, const UIContext* context) {
     Window* w = GetActiveWidgetWindow();
     if (w != 0) {
-        w->SetStyle(style_index, style);
+        w->SetAnimContext(animIndex, context);
     } else {
         GamePanic("UIUpdateAnimeContext: No active Window");
     }

@@ -7,7 +7,7 @@ void InitUiAnime(void);
 void ResetUiAnime(void);
 void PushUiAnimeState(void);
 void PopAnimState(void);
-void UiAnimeMarkWidgetStyle(int i);
+void UiAnimeMarkAnimIndex(int i);
 void SetUiAnimeReverse(void);
 void SetPendingUiAnimeReverse(void);
 int IsUiAnimeForward(void);

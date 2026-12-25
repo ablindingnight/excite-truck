@@ -94,8 +94,8 @@ public:
     int propertyCount;                            // 0x230
     unsigned char dirty, pad235[3];                          // 0x234: needs redrawing
     unsigned int group;                                    // 0x238: the window group mask this widget belongs to
-    int style;                                    // 0x23C: UI style slot; stylePtr, when set, points at the number to use instead
-    void* stylePtr;                               // 0x240
+    int animIndex;                                // 0x23C: which of the window's animation contexts it is drawn in
+    void* animIndexPtr;                           // 0x240: when set, points at the number to use instead
 };
 
 // A widget that drags its window by its stored offset.
