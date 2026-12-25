@@ -87,14 +87,14 @@ static inline PathKey* Last(RecPath* path) { return &path->keys[path->count - 1]
 
 
 // Starts at time 0 on the file's first path (none when the file has no paths).
-void InitializePathFollower(PathFollower* follower, PathFile* path_file) {
-    follower->file = path_file;
-    follower->idx = 0;
-    follower->t = 0.0f;
+void PathFollower::Initialize(PathFile* path_file) {
+    file = path_file;
+    idx = 0;
+    t = 0.0f;
     if (path_file && path_file->count > 0) {
-        follower->path = &path_file->paths[0];
+        path = &path_file->paths[0];
     } else {
-        follower->path = 0;
+        path = 0;
     }
 }
 
@@ -136,46 +136,45 @@ int SelectPathByName(PathFollower* follower, const char* name) {
 }
 
 // Adds dt to the time and moves the key index forward (or back, for a negative dt) to the keys around the new time.
-void StepPathFollower(PathFollower* follower, f32 dt) {
-    if (follower->path) {
-        follower->t += dt;
+void PathFollower::Step(f32 dt) {
+    if (path) {
+        t += dt;
         if (dt >= 0.0f) {
-            while (follower->idx + 1 < follower->path->count &&
-                   follower->t > follower->path->keys[follower->idx + 1].t) {
-                follower->idx++;
+            while (idx + 1 < path->count && t > path->keys[idx + 1].t) {
+                idx++;
             }
         } else {
-            while (follower->idx > 0 && follower->path->keys[follower->idx].t > follower->t) {
-                follower->idx--;
+            while (idx > 0 && path->keys[idx].t > t) {
+                idx--;
             }
         }
     }
 }
 
 // Sets the time and searches the key index from the start.
-void SetPathFollowerTime(PathFollower* follower, f32 t) {
-    follower->t = t;
-    follower->idx = 0;
-    if (follower->path) {
-        while (follower->idx + 1 < follower->path->count) {
-            if (follower->path->keys[follower->idx + 1].t > follower->t) {
+void PathFollower::SetTime(f32 time) {
+    t = time;
+    idx = 0;
+    if (path) {
+        while (idx + 1 < path->count) {
+            if (path->keys[idx + 1].t > t) {
                 return;
             }
-            follower->idx++;
+            idx++;
         }
     }
 }
 
 // Gives the two keys around the time (the last pair once past the end) and the fraction of the way between them, with
 // the time capped at the second key's.
-int GetPathFollowerSegment(PathFollower* follower, PathKey** from, PathKey** to, f32* frac) {
-    if (follower->path) {
-        int i = MinI(follower->path->count - 2, follower->idx);
-        PathKey* k0 = &follower->path->keys[i];
-        PathKey* k1 = &follower->path->keys[i + 1];
-        f32 t = MinF(follower->t, k1->t);
+int PathFollower::GetSegment(PathKey** from, PathKey** to, f32* frac) {
+    if (path) {
+        int i = MinI(path->count - 2, idx);
+        PathKey* k0 = &path->keys[i];
+        PathKey* k1 = &path->keys[i + 1];
+        f32 now = MinF(t, k1->t);
         f32 len = MaxF(k1->t - k0->t, 0.0001f);
-        f32 d = t - k0->t;
+        f32 d = now - k0->t;
         *from = k0;
         *to = k1;
         *frac = d / len;
@@ -192,11 +191,11 @@ static inline void LerpPos(ValMatrix* m, const PathKey* a, const PathKey* b, f32
 // The pose interpolates position and rotation (renormalised) between the two keys; the velocity is the position
 // difference over the segment's duration (at least 0.00001), and the angular velocity is the rotation vector of the
 // difference of the two rotations over that duration.
-int EvalPathFollower(PathFollower* follower, ValMatrix* pose, ValVec3* vel, ValVec3* angvel) {
+int PathFollower::Eval(ValMatrix* pose, ValVec3* vel, ValVec3* angvel) {
     PathKey* a = 0;
     PathKey* b = 0;
     f32 f = 0.0f;
-    if (GetPathFollowerSegment(follower, &a, &b, &f)) {
+    if (GetSegment(&a, &b, &f)) {
         LerpPos(pose, a, b, f);
         Quat q;
         LerpQ(&q, &a->rot, &b->rot, f);
@@ -223,24 +222,24 @@ int EvalPathFollower(PathFollower* follower, ValMatrix* pose, ValVec3* vel, ValV
 }
 
 // True when the time has reached the last key's time.
-int IsPathFollowerAtEnd(PathFollower* follower) {
-    if (follower->path) {
-        return follower->t >= Last(follower->path)->t;
+int PathFollower::IsAtEnd(void) {
+    if (path) {
+        return t >= Last(path)->t;
     }
     return 0;
 }
 
-int IsPathFollowerAtStart(PathFollower* follower) {
-    if (follower->path) {
-        return follower->t <= 0.0f;
+int PathFollower::IsAtStart(void) {
+    if (path) {
+        return t <= 0.0f;
     }
     return 0;
 }
 
 // The last key's time.
-f32 GetPathFollowerLength(PathFollower* follower) {
-    if (follower->path) {
-        return Last(follower->path)->t;
+f32 PathFollower::GetLength(void) {
+    if (path) {
+        return Last(path)->t;
     }
     return 0.0f;
 }

@@ -23,6 +23,16 @@ class PathFollower {
 public:
     PathFollower(void);
     ~PathFollower(void);
+
+    void Initialize(PathFile* path_file);
+    void Step(f32 dt);
+    void SetTime(f32 time);
+    int GetSegment(PathKey** from, PathKey** to, f32* frac);
+    int Eval(ValMatrix* pose, ValVec3* vel, ValVec3* angvel);
+    int IsAtEnd(void);
+    int IsAtStart(void);
+    f32 GetLength(void);
+
     PathFile* file;  // offset 0x0
     RecPath* path;   // offset 0x4
     s32 idx;         // offset 0x8

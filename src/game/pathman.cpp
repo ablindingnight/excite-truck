@@ -118,7 +118,7 @@ void RegisterPathClient(RigidBody* obj, const char* name, const char* file) {
     c->obj = obj;
     c->follower = new ("node") PathFollower();
     c->file = LoadPathFile(file);
-    InitializePathFollower(c->follower, c->file);
+    c->follower->Initialize(c->file);
     c->loop = 0;
     i = 0;
     for (;;) {
@@ -173,7 +173,7 @@ inline PathGroup::~PathGroup(void) { delete[] data; }
 inline f32 PathGroup::Length(void) {
     f32 r = 0.0f;
     for (int i = 0; i < count; i++) {
-        r = MaxF(r, GetPathFollowerLength(data[i]->follower));
+        r = MaxF(r, data[i]->follower->GetLength());
     }
     return r;
 }
@@ -196,7 +196,7 @@ inline void PathGroup::Start(f32 speed) {
         c->active = 1;
         c->speed = speed;
         SelectPathByName(c->follower, name);
-        SetPathFollowerTime(c->follower, t);
+        c->follower->SetTime(t);
     }
 }
 
@@ -211,7 +211,7 @@ inline int PathGroup::Done(void) {
 
 inline void PathGroup::Reset(void) {
     for (int i = 0; i < count; i++) {
-        SetPathFollowerTime(data[i]->follower, 0.0f);
+        data[i]->follower->SetTime(0.0f);
     }
 }
 
@@ -232,7 +232,7 @@ inline void PathMan::Reset(void) {
     for (int i = 0; i < count; i++) {
         PathClient* c = &clients[i];
         c->active = c->loop;
-        SetPathFollowerTime(c->follower, 0.0f);
+        c->follower->SetTime(0.0f);
     }
 }
 
@@ -244,12 +244,12 @@ inline void PathMan::Update(void) {
         PathClient* c = &clients[i];
         if (c->active || c->grounded) {
             if (c->active) {
-                StepPathFollower(c->follower, kFrameTime * c->speed);
+                c->follower->Step(kFrameTime * c->speed);
             }
             ValMatrix mtx;
             RVec3 vel;
             RVec3 spin;
-            if (EvalPathFollower(c->follower, &mtx, &vel, &spin)) {
+            if (c->follower->Eval(&mtx, &vel, &spin)) {
                 ScaleVector(&vel, vel, kFramesPerSecond);
                 ScaleVector(&spin, spin, kFramesPerSecond);
                 if (c->grounded) {
@@ -261,14 +261,14 @@ inline void PathMan::Update(void) {
                 DebugPrint("%s", "pathman: would have used uninitialized memory before");
             }
             if (c->speed >= 0.0f) {
-                if (IsPathFollowerAtEnd(c->follower)) {
+                if (c->follower->IsAtEnd()) {
                     if (c->loop) {
-                        SetPathFollowerTime(c->follower, 0.0f);
+                        c->follower->SetTime(0.0f);
                     } else {
                         c->active = 0;
                     }
                 }
-            } else if (IsPathFollowerAtStart(c->follower) && !c->loop) {
+            } else if (c->follower->IsAtStart() && !c->loop) {
                 c->active = 0;
             }
         }
@@ -281,7 +281,7 @@ static inline int Trigger(PathMan* manager, const char* object, const char* path
     for (int i = 0; i < manager->count; i++) {
         PathClient* c = &manager->clients[i];
         if ((any || strcmp(c->name, object) == 0) && SelectPathByName(c->follower, path)) {
-            SetPathFollowerTime(c->follower, 0.0f);
+            c->follower->SetTime(0.0f);
             c->active = 1;
             found = 1;
             c->speed = 1.0f;
