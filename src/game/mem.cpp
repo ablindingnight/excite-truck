@@ -21,6 +21,18 @@ static const u32 kLightStackHeadMark = 0xAAAA5555;   // in front of each block
 static const u32 kLightStackTailMark = 0xFEEDFACE;   // behind each block
 static const u32 kLightStackFreedMark = 0x06630216;  // written over the head mark of a freed block
 
+// The 0x10 bytes in front of a light stack block's data, and the 0x10 behind it.
+struct LightStackHead {
+    u32 mark;      // offset 0x0
+    s32 type;      // offset 0x4
+    u8 pad8[0x8];
+};
+struct LightStackTail {
+    u32 mark;      // offset 0x0
+    u32 size;      // offset 0x4: the data size, rounded up to 16
+    u8 pad8[0x8];
+};
+
 struct StackBlock {
     u32 cookie;          // offset 0x0
     char name[0x20];     // offset 0x4
@@ -500,7 +512,7 @@ void LightStack::Align(s32 align) {
     }
     b = base;
     Alloc(pad - 0x30, "internal", 3);
-    *(u32*)(b + old) = kLightStackFreedMark;
+    ((LightStackHead*)(b + old))->mark = kLightStackFreedMark;
 }
 
 void LightStack::Shutdown(void) { DebugPrint("LightStackAllocator: Max alloc %dK/%dK", peak / 1024, size / 1024); }
@@ -518,13 +530,16 @@ void* LightStack::Alloc(s32 s, const char* name, int type) {
         GamePanic("LightStackAlloc: Out of room for %s:%dK", name, aligned / 1024);
     }
     u8* blk = Top();
-    *(u32*)blk = kLightStackHeadMark;
-    ((s32*)blk)[1] = type;
-    u8* data = blk + 0x10;
+    LightStackHead* head = (LightStackHead*)blk;
+    head->mark = kLightStackHeadMark;
+    head->type = type;
+    u8* data = blk + sizeof(LightStackHead);
     u8* end = Top();
     end += aligned;
-    ((u32*)end)[4] = kLightStackTailMark;
-    ((u32*)end)[5] = aligned;
+    // end is blk + aligned, so the tail is one head past it: right after the data.
+    LightStackTail* tail = (LightStackTail*)(end + sizeof(LightStackHead));
+    tail->mark = kLightStackTailMark;
+    tail->size = aligned;
     used += total;
     memset(data, FILL_BYTE, aligned);
     peak = MaxI(used, peak);
@@ -536,8 +551,8 @@ void* LightStack::Alloc(s32 s, const char* name, int type) {
 void LightStack::Collapse(void) {
     while (Used() > 0) {
         u8* blk = Top();
-        blk = blk - 0x20 - *(u32*)(blk - 0xC);
-        if (*(u32*)blk == kLightStackHeadMark) {
+        blk = blk - 0x20 - ((LightStackTail*)blk - 1)->size;
+        if (((LightStackHead*)blk)->mark == kLightStackHeadMark) {
             return;
         }
         used = blk - base;
@@ -545,7 +560,7 @@ void LightStack::Collapse(void) {
 }
 
 void LightStack::Free(void* p, int type) {
-    *(u32*)((u8*)p - 0x10) = kLightStackFreedMark;
+    ((LightStackHead*)p - 1)->mark = kLightStackFreedMark;
     Collapse();
 }
 
