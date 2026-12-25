@@ -625,7 +625,7 @@ public:
         title[0] = 0;
         wait = 0.0f;
         hold = 20.0f;
-        UIHideGroup(0x1F);
+        UIHideGroup(kUIGroupPrompts);
         revealed = 0;
     }
     virtual void Update(void) {
@@ -669,12 +669,12 @@ public:
         f32 t = wait - GetUIFrameTime();
         wait = MaxF(0.0f, t);
         if (AbsFloat(wait) <= FLT_EPSILON) {
-            UIShowGroup(0x1F);
+            UIShowGroup(kUIGroupPrompts);
         }
         t = hold - GetUIFrameTime();
         hold = MaxF(0.0f, t);
         if (AbsFloat(hold) <= FLT_EPSILON) {
-            UIShowGroup(0x1F);
+            UIShowGroup(kUIGroupPrompts);
         }
     }
     virtual int Key(int key) {

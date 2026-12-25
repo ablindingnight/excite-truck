@@ -1296,9 +1296,9 @@ inline void EvCupBar::Update(void) {
     if (Slot() == 0) {
         EvCupBar* cur = gSelectedCupBar;
         if (cur && Selectable(cur)) {
-            UIShowGroup(0x1F);
+            UIShowGroup(kUIGroupPrompts);
         } else {
-            UIHideGroup(0x1F);
+            UIHideGroup(kUIGroupPrompts);
         }
     }
 }
@@ -1514,7 +1514,7 @@ inline void ScoreAccumulator::Update(void) {
         }
     } else {
         if (!shown && !AnimsBusy()) {
-            UIShowGroup(0x1F);
+            UIShowGroup(kUIGroupPrompts);
             if (next >= 0) {
                 SelectBar(next);
             } else {
@@ -1553,7 +1553,7 @@ inline void ScoreAccumulator::Enter(void) {
         shown = 0;
         perfect = Unlocked();
         GetUIObjects()->PlaySound("scoreup_tally");
-        UIHideGroup(0x1F);
+        UIHideGroup(kUIGroupPrompts);
         wait = 1.0f;
     } else {
         counted = 1;
