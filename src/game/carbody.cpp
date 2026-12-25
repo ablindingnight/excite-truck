@@ -109,52 +109,83 @@ void ResetCarBody(CarBody* car);
 
 // The car body's tuning: the live bodies, then the landing, drive and heat (boost) tunables.
 struct LandingTune {
-    f32 v[10];
+    f32 maxBoostTime;            // 0x0: "OK Landing Max Boost Time"
+    f32 minAirTime;              // 0x4: "OK-Landing Min Air-time Required"
+    f32 boostTimePerAirTime;     // 0x8: "OK-Landing Boost Time += (Air-time X"
+    f32 boostTime;               // 0xC: "OK-Landing Boost Time ="
+    f32 tiltLimitLong;           // 0x10: the landing tilt limit after 3 s in the air
+    f32 tiltLimitShort;          // 0x14: the landing tilt limit up to 2.9 s in the air
+    f32 boostStrength;           // 0x18: "OK-Landing Boost Strength"
+    f32 maxSpeed;                // 0x1C: "OK-Landing Max Speed" (added to the truck's boost top speed)
+    f32 maxSink;                 // 0x20: an OK landing needs a sink speed under this
+    f32 unused24;                // 0x24: never used
     void Reset(void) {
-        v[0] = 2.5f;
-        v[1] = 2.0f;
-        v[2] = 0.5f;
-        v[3] = 1.0f;
-        v[6] = 2.0f;
-        v[7] = 180.0f;
-        v[8] = 100.0f;
-        v[4] = 0.975f;
-        v[5] = 0.975f;
+        maxBoostTime = 2.5f;
+        minAirTime = 2.0f;
+        boostTimePerAirTime = 0.5f;
+        boostTime = 1.0f;
+        boostStrength = 2.0f;
+        maxSpeed = 180.0f;
+        maxSink = 100.0f;
+        tiltLimitLong = 0.975f;
+        tiltLimitShort = 0.975f;
     }
 };
 
 struct DriveTune {
-    f32 v[8];
+    f32 fullBoostTime;      // 0x0: the drive boost's time at full duration
+    f32 minJumpAirTime;     // 0x4: the air time a jump needs (HasCarReachedJumpAirTime)
+    f32 unused08;           // 0x8: set, never read
+    f32 boostScale;         // 0xC: GetDriveBoostScale
+    f32 tiltLimit;          // 0x10: the landing tilt limit on a jump
+    f32 unused14;           // 0x14: never used
+    f32 boostStrength;      // 0x18: the boost strength during a drive boost
+    f32 maxSpeed;           // 0x1C: added to the boost top speed during a drive boost
     void Reset(void) {
-        v[0] = 6.0f;
-        v[1] = 1.0f;
-        v[2] = 2.0f;
-        v[3] = 1.0f;
-        v[6] = 1.5f;
-        v[7] = 180.0f;
-        v[4] = 0.975f;
+        fullBoostTime = 6.0f;
+        minJumpAirTime = 1.0f;
+        unused08 = 2.0f;
+        boostScale = 1.0f;
+        boostStrength = 1.5f;
+        maxSpeed = 180.0f;
+        tiltLimit = 0.975f;
     }
 };
 
 struct HeatTune {
-    f32 v[16];
+    f32 fadeRateGround;          // 0x0: "TEMP fade rate (ground)"
+    f32 fadeRateAir;             // 0x4: "TEMP fade rate (air)"
+    f32 fadeRateSunk;            // 0x8: the fade rate while sunk in water
+    f32 burnRate;                // 0xC: "TEMP burn rate"
+    f32 airDragScale;            // 0x10: scales the drag after 0.25 s in the air
+    f32 boostStrength;           // 0x14: "Boost strength"
+    f32 heatAfterOverheat;       // 0x18: the engine heat once an overheat starts
+    f32 damagedHeatCap;          // 0x1C: the heat cap of a damaged player truck
+    f32 overheatTime;            // 0x20: "Overheat time"
+    f32 overheatThrottle;        // 0x24: "Overheat throttle"
+    f32 overheatBraking;         // 0x28: "Overheat braking"
+    f32 overheatTargetSpeed;     // 0x2C: "Overheat target speed" (mph)
+    f32 nonboostSlowdown;        // 0x30: "Nonboost slowdown"
+    f32 maxSpeed;                // 0x34: added to the boost top speed in heat mode
+    f32 boostTimePerAirTime;     // 0x38: the landing boost time per second of air time, in heat mode
+    f32 boostTime;               // 0x3C: the landing boost time, in heat mode
     void Reset(f32 burn, int e3) {
-        v[0] = 0.05f * (e3 ? 1.5f : 1.0f);
-        v[1] = 0.1f * (e3 ? 1.5f : 1.0f);
-        v[2] = 2.0f;
-        v[3] = burn;
-        v[4] = 1.0f;
-        v[5] = 3.7f;
-        v[6] = 0.625f;
-        v[7] = 0.0f;
-        v[8] = 6.25f;
-        v[10] = 0.5f;
-        v[9] = 1.0f;
-        v[11] = 145.0f;
-        v[12] = 1.0f;
-        v[14] = 1.0f;
-        v[15] = 0.5f;
-        v[13] = 170.0f;
+        fadeRateGround = 0.05f * (e3 ? 1.5f : 1.0f);
+        fadeRateAir = 0.1f * (e3 ? 1.5f : 1.0f);
+        fadeRateSunk = 2.0f;
+        burnRate = burn;
+        airDragScale = 1.0f;
+        boostStrength = 3.7f;
+        heatAfterOverheat = 0.625f;
+        damagedHeatCap = 0.0f;
+        overheatTime = 6.25f;
+        overheatBraking = 0.5f;
+        overheatThrottle = 1.0f;
+        overheatTargetSpeed = 145.0f;
+        nonboostSlowdown = 1.0f;
+        boostTimePerAirTime = 1.0f;
+        boostTime = 0.5f;
+        maxSpeed = 170.0f;
     }
 };
 
@@ -248,9 +279,9 @@ static f32 SafeInv(f32 x) { return 1.0f / MaxF(x, 0.01f); } /* Helper name unpro
 f32 GetCarBoostStrength(CarBody* car) {
     f32 boost_strength;
     if (car->driveBoostActive) {
-        boost_strength = driveTune.v[6];
+        boost_strength = driveTune.boostStrength;
     } else {
-        boost_strength = landingTune.v[6];
+        boost_strength = landingTune.boostStrength;
     }
     return car->look.boost_strength_factor * boost_strength;
 }
@@ -258,30 +289,30 @@ f32 GetCarBoostStrength(CarBody* car) {
 f32 GetCarTopSpeed(CarBody* car) {
     f32 speed_offset;
     if (car->driveBoostActive) {
-        speed_offset = driveTune.v[7];
+        speed_offset = driveTune.maxSpeed;
     } else if (gHeatMode) {
-        speed_offset = heatTune.v[13];
+        speed_offset = heatTune.maxSpeed;
     } else {
-        speed_offset = landingTune.v[7];
+        speed_offset = landingTune.maxSpeed;
     }
     return car->look.boost_top_speed + speed_offset;
 }
 
 f32 GetLandingAirTimeBoostFactor(void) {
     if (gHeatMode) {
-        return heatTune.v[14];
+        return heatTune.boostTimePerAirTime;
     }
-    return landingTune.v[2];
+    return landingTune.boostTimePerAirTime;
 }
 
 f32 GetLandingBoostTime(void) {
     if (gHeatMode) {
-        return heatTune.v[15];
+        return heatTune.boostTime;
     }
-    return landingTune.v[3];
+    return landingTune.boostTime;
 }
 
-f32 GetDriveBoostScale(void) { return driveTune.v[3]; }
+f32 GetDriveBoostScale(void) { return driveTune.boostScale; }
 
 // Resets the car body tunables (when asked) and registers them with the debug tuner.
 void RegisterCarBodyTunables(void) {
@@ -302,28 +333,28 @@ void RegisterCarBodyTunables(void) {
         gAirGravityScale = 1.7f;
     }
     if (GetPhysicsRaceOpts()->type & kEventOkLandingBoost) {
-        AddTuneFloat("OK-Landing Min Air-time Required", &landingTune.v[1], 0.0f, 1.5f, 0.1f);
-        AddTuneFloat("OK-Landing Max Speed", &landingTune.v[7], 140.0f, 200.0f, 5.0f);
-        AddTuneFloat("OK-Landing Boost Strength", &landingTune.v[6], 0.25f, 6.0f, 0.25f);
-        AddTuneFloat("OK-Landing Boost Time =", &landingTune.v[3], 0.0f, 4.0f, 0.25f);
-        AddTuneFloat("OK-Landing Boost Time += (Air-time X", &landingTune.v[2], 0.0f, 4.0f, 0.25f);
-        AddTuneFloat("OK Landing Max Boost Time", &landingTune.v[0], 1.0f, 12.0f, 1.0f);
+        AddTuneFloat("OK-Landing Min Air-time Required", &landingTune.minAirTime, 0.0f, 1.5f, 0.1f);
+        AddTuneFloat("OK-Landing Max Speed", &landingTune.maxSpeed, 140.0f, 200.0f, 5.0f);
+        AddTuneFloat("OK-Landing Boost Strength", &landingTune.boostStrength, 0.25f, 6.0f, 0.25f);
+        AddTuneFloat("OK-Landing Boost Time =", &landingTune.boostTime, 0.0f, 4.0f, 0.25f);
+        AddTuneFloat("OK-Landing Boost Time += (Air-time X", &landingTune.boostTimePerAirTime, 0.0f, 4.0f, 0.25f);
+        AddTuneFloat("OK Landing Max Boost Time", &landingTune.maxBoostTime, 1.0f, 12.0f, 1.0f);
     }
     if (GetPhysicsRaceOpts()->type & kEventEngineHeat) {
-        AddTuneFloat("TEMP fade rate (ground)", &heatTune.v[0], 0.0f, 2.0f, 0.05f);
-        AddTuneFloat("TEMP fade rate (air)", &heatTune.v[1], 0.0f, 2.0f, 0.05f);
-        AddTuneFloat("TEMP burn rate", &heatTune.v[3], 0.0f, 2.0f, 0.05f);
-        AddTuneFloat("Boost strength", &heatTune.v[5], 0.25f, 6.0f, 0.25f);
-        AddTuneFloat("Overheat time", &heatTune.v[8], 0.0f, 10.0f, 0.25f);
-        AddTuneFloat("Overheat braking", &heatTune.v[10], 0.0f, 1.0f, 0.1f);
-        AddTuneFloat("Overheat throttle", &heatTune.v[9], 0.0f, 1.0f, 0.1f);
-        AddTuneFloat("Overheat target speed", &heatTune.v[11], 0.0f, 180.0f, 5.0f);
-        AddTuneFloat("Nonboost slowdown", &heatTune.v[12], 0.0f, 10.0f, 0.25f);
+        AddTuneFloat("TEMP fade rate (ground)", &heatTune.fadeRateGround, 0.0f, 2.0f, 0.05f);
+        AddTuneFloat("TEMP fade rate (air)", &heatTune.fadeRateAir, 0.0f, 2.0f, 0.05f);
+        AddTuneFloat("TEMP burn rate", &heatTune.burnRate, 0.0f, 2.0f, 0.05f);
+        AddTuneFloat("Boost strength", &heatTune.boostStrength, 0.25f, 6.0f, 0.25f);
+        AddTuneFloat("Overheat time", &heatTune.overheatTime, 0.0f, 10.0f, 0.25f);
+        AddTuneFloat("Overheat braking", &heatTune.overheatBraking, 0.0f, 1.0f, 0.1f);
+        AddTuneFloat("Overheat throttle", &heatTune.overheatThrottle, 0.0f, 1.0f, 0.1f);
+        AddTuneFloat("Overheat target speed", &heatTune.overheatTargetSpeed, 0.0f, 180.0f, 5.0f);
+        AddTuneFloat("Nonboost slowdown", &heatTune.nonboostSlowdown, 0.0f, 10.0f, 0.25f);
     }
     if (GetDifficultyTuningBool("unlimited_turbo")) {
-        heatTune.v[3] = 0.0f;
+        heatTune.burnRate = 0.0f;
     } else {
-        heatTune.v[3] = burn;
+        heatTune.burnRate = burn;
     }
     firstTime = false;
 }
@@ -994,9 +1025,9 @@ void PreStepCarBody(CarBody* car) {
     bool stunt = ramp || jump;
     if (stunt && car->groundedWheels && car->airTime > 0.35f) {
         f32 sink = -PSVECDotProduct(&car->ground_normal, &car->vel);
-        f32 lim = LerpRange(2.9f, 3.0f, landingTune.v[5], landingTune.v[4], car->airTime);
+        f32 lim = LerpRange(2.9f, 3.0f, landingTune.tiltLimitShort, landingTune.tiltLimitLong, car->airTime);
         if (jump) {
-            lim = driveTune.v[4];
+            lim = driveTune.tiltLimit;
         }
         ValVec3 dir = car->vel;
         f32 inv = 1.0f / MaxF(1.0f, PSVECMag(&car->vel));
@@ -1020,10 +1051,10 @@ void PreStepCarBody(CarBody* car) {
         f32 tilt = PSVECDotProduct(&car->ground_normal, &car->mtx.rot.y);
         bad = 0;
         hard = 0;
-        if (!smooth && tilt > lim && car->airTime > landingTune.v[1]) {
+        if (!smooth && tilt > lim && car->airTime > landingTune.minAirTime) {
             hard = 1;
         }
-        if (hard && sink < landingTune.v[8]) {
+        if (hard && sink < landingTune.maxSink) {
             bad = 1;
         }
         if (!IsOverWater(car->mtx.pos)) {
@@ -1037,7 +1068,7 @@ void PreStepCarBody(CarBody* car) {
                 } else if (bad && NearZero(car->damage)) {
                     car->driveBoostActive = 0;
                     f32 b2;
-                    f32 boost = landingTune.v[0];
+                    f32 boost = landingTune.maxBoostTime;
                     b2 = car->look.boost_duration_factor * GetLandingBoostTime() +
                          car->airTime * GetLandingAirTimeBoostFactor();
                     boost = MinF(b2, boost);
@@ -1317,25 +1348,25 @@ void PreStepCarBody(CarBody* car) {
     f32 cool;
     if (car->airTime < 0.4f) {
         if (sunk) {
-            cool = heatTune.v[2];
+            cool = heatTune.fadeRateSunk;
         } else {
-            cool = heatTune.v[0];
+            cool = heatTune.fadeRateGround;
         }
     } else {
-        cool = heatTune.v[1];
+        cool = heatTune.fadeRateAir;
     }
     car->engineHeat = MaxF(0.0f, car->engineHeat - kFrameTime * cool);
     car->usingBoost = 0;
     if (gHeatMode) {
         if (!NearZero(car->damage) && car->type == 'PCAR') {
-            car->engineHeat = MinF(car->engineHeat, heatTune.v[7]);
+            car->engineHeat = MinF(car->engineHeat, heatTune.damagedHeatCap);
         }
         if (car->boostTime < 0.1f && car->boostHeld && car->airTime < 0.2f &&
             car->engineHeat < 1.001f && car->overheatTime < 0.001f &&
             NearZero(car->damage)) {
             car->engineHeat =
                 MinF(1.0f, car->engineHeat +
-                               kFrameTime * (car->setupA.ebHeat * (heatTune.v[3] * car->look.boost_heat_factor)));
+                               kFrameTime * (car->setupA.ebHeat * (heatTune.burnRate * car->look.boost_heat_factor)));
             car->usingBoost = 1;
         }
         if (car->groundedWheels >= 3) {
@@ -1346,7 +1377,7 @@ void PreStepCarBody(CarBody* car) {
             if (!boosting || !car->OnGas()) {
                 if (car->speed > car->speed_limit) {
                     f32 over = LerpRange(car->speed_limit, Mph(5.0f) + car->speed_limit, 0.0f, 1.0f, car->speed);
-                    f32 k = heatTune.v[12] * (kGravity * (-over * car->Mass())) / car->speed;
+                    f32 k = heatTune.nonboostSlowdown * (kGravity * (-over * car->Mass())) / car->speed;
                     RVec3 f;
                     ScaleVector(&f, car->vel, k);
                     if (car->type == 'PCAR') {
@@ -1356,8 +1387,8 @@ void PreStepCarBody(CarBody* car) {
             }
         }
         if (car->engineHeat > 0.99f && car->overheatTime < 0.01f) {
-            car->engineHeat = heatTune.v[6];
-            car->overheatTime = heatTune.v[8];
+            car->engineHeat = heatTune.heatAfterOverheat;
+            car->overheatTime = heatTune.overheatTime;
             TryShowPopup(6, 1);
             car->car_sound->PlayOverheatStart();
         }
@@ -1702,7 +1733,7 @@ void StepCarBodies(void) {
             ScaleVector(&dv, car->vel, k);
             AddVec3(&force, force, dv);
             if (car->usingBoost && car->speed < top) {
-                f32 boost = heatTune.v[5] * car->look.boost_strength_factor;
+                f32 boost = heatTune.boostStrength * car->look.boost_strength_factor;
                 boost = boost * car->setupA.ebStrength * kGravity;
                 f32 hi = 0.6f * boost;
                 f32 lo = 2.4f * boost;
@@ -1716,7 +1747,7 @@ void StepCarBodies(void) {
         GVec4 v = GVec4(x->drag_and_height);
         f32 brake;
         if (car->airTime > 0.25f) {
-            s6 = v.w * heatTune.v[4];
+            s6 = v.w * heatTune.airDragScale;
         } else {
             s6 = v.w;
         }
@@ -1857,9 +1888,9 @@ void StepCarBodies(void) {
         }
         if (car->overheatTime > 0.001f) {
             car->damage_state = 10;
-            if (car->speed > Mph(heatTune.v[11])) {
-                car->brake_input = MaxF(car->brake_input, heatTune.v[10]);
-                throttle = MinF(car->throttleInput, heatTune.v[9]);
+            if (car->speed > Mph(heatTune.overheatTargetSpeed)) {
+                car->brake_input = MaxF(car->brake_input, heatTune.overheatBraking);
+                throttle = MinF(car->throttleInput, heatTune.overheatThrottle);
             }
         } else if ((GetPhysicsRaceOpts()->type & kEventEngineHeat) && car->engineHeat > 0.625f) {
             car->damage_state = 6;
@@ -2322,10 +2353,10 @@ void MarkCarPlacementTime(CarBody* car) { car->placement_time = PhysicsTime(); }
 void StartCarDriveBoost(CarBody* car, f32 duration) {
     car->driveBoostActive = 1;
     f32 m = car->look.boost_duration_factor * GetDriveBoostScale();
-    car->boostTime = car->setupA.jbTime * Lerp(m, driveTune.v[0], duration);
+    car->boostTime = car->setupA.jbTime * Lerp(m, driveTune.fullBoostTime, duration);
 }
 
-int HasCarReachedJumpAirTime(CarBody* car) { return car->airTime > driveTune.v[1]; }
+int HasCarReachedJumpAirTime(CarBody* car) { return car->airTime > driveTune.minJumpAirTime; }
 
 void StartCarTurbo(CarBody* car) {
     if (!IsCarFinished(car->index)) {
