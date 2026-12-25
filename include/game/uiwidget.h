@@ -81,6 +81,7 @@ public:
     void UpdateFadeAnimation(void);
     void SetSize(int width, int height);
     void FadeIn(float duration);
+    void FadeOut(float duration);
     int AddNotify(int key, void* value, int bytes);
     void FocusNext(void);
     void ClearWindowFocus(void);
@@ -1062,8 +1063,6 @@ public:
     int viewX, viewY, viewWidth, viewHeight;  // 0x270: the widget's place in screen pixels
 };
 
-// widgets.cpp's functions that other files use, as it defines them.
 class UICustomControl;
-void AnimateWidgetFadeOut(UIWidget* self, float duration);
 
 #endif

@@ -272,9 +272,9 @@ void Window::ScrollHoverUp(s32 px, s32 py) {
 }
 
 // Scrolls the hovered widget down.
-void ForwardPointerToHover(Window* win, s32 x, s32 y) {
-    if (win->hover) {
-        win->hover->ScrollDown(x, y);
+void Window::ScrollHoverDown(s32 px, s32 py) {
+    if (hover) {
+        hover->ScrollDown(px, py);
     }
 }
 
@@ -297,14 +297,14 @@ void Window::ProcessInput(u16 key) {
 }
 
 // Move focus to the next shown, enabled, focusable widget after the current one, wrapping around.
-void FocusNextWidget(Window* win) {
-    int i = win->focus ? win->FindWidgetIndex(win->focus) : 0;
+void Window::FocusNextWidget(void) {
+    int i = focus ? FindWidgetIndex(focus) : 0;
     if (i >= 0) {
-        for (int n = 0; n < win->count - 1; n++) {
+        for (int n = 0; n < count - 1; n++) {
             i++;
-            UIWidget* widget = win->widgets[i % win->count];
+            UIWidget* widget = widgets[i % count];
             if (Visible(widget) && widget->CanFocus() && widget->enabled) {
-                win->UpdateFocus(widget);
+                UpdateFocus(widget);
                 return;
             }
         }
@@ -314,13 +314,13 @@ void FocusNextWidget(Window* win) {
 }
 
 // Like FocusNextWidget, but goes backward from the focused widget.
-void FocusPrevWidget(Window* win) {
-    int i = win->focus ? win->FindWidgetIndex(win->focus) : 0;
-    for (int n = 0; n < win->count - 1; n++) {
+void Window::FocusPrevWidget(void) {
+    int i = focus ? FindWidgetIndex(focus) : 0;
+    for (int n = 0; n < count - 1; n++) {
         i--;
-        UIWidget* widget = win->widgets[(i + win->count) % win->count];
+        UIWidget* widget = widgets[(i + count) % count];
         if (Visible(widget) && widget->CanFocus() && widget->enabled) {
-            win->UpdateFocus(widget);
+            UpdateFocus(widget);
             return;
         }
     }
@@ -330,18 +330,18 @@ void FocusPrevWidget(Window* win) {
 int CompareMenuEntryIds(const void* a, const void* b) { return *(const s32*)a - *(const s32*)b; }
 
 // Add a menu item, keep the list sorted by id, put the cursor on the lowest id, and return the cursor's address.
-int* UpdateMenuEntries(Window* win, s32 id, UIWidget* widget) {
-    win->menu[win->menuCount].id = id;
-    win->menu[win->menuCount].w = widget;
-    win->menuCount++;
-    qsort(win->menu, win->menuCount, sizeof(MenuEntry), CompareMenuEntryIds);
-    win->menuCur = win->menu[0].id;
-    return &win->menuCur;
+int* Window::UpdateMenuEntries(s32 id, UIWidget* widget) {
+    menu[menuCount].id = id;
+    menu[menuCount].w = widget;
+    menuCount++;
+    qsort(menu, menuCount, sizeof(MenuEntry), CompareMenuEntryIds);
+    menuCur = menu[0].id;
+    return &menuCur;
 }
 
 // Step the menu cursor forward to the next shown, enabled entry; it stays put if that wraps with 3 or fewer shown.
-void UpdateMenuSelection(Window* win) {
-    int n = win->menuCount;
+void Window::UpdateMenuSelection(void) {
+    int n = menuCount;
     int next;
     int i;
     int cur;
@@ -352,10 +352,10 @@ void UpdateMenuSelection(Window* win) {
     cur = -1;
     int vis = 0;
     for (int j = 0; j < n; j++) {
-        if (win->menuCur == win->menu[j].id) {
+        if (menuCur == menu[j].id) {
             cur = j;
         }
-        widget = win->menu[j].w;
+        widget = menu[j].w;
         if (Visible(widget) && widget->enabled) {
             vis++;
         }
@@ -363,7 +363,7 @@ void UpdateMenuSelection(Window* win) {
     next = -1;
     for (i = 1; i < n; i++) {
         int idx = (cur + i) % n;
-        UIWidget* widget = win->menu[idx].w;
+        UIWidget* widget = menu[idx].w;
         if (Visible(widget) && widget->enabled) {
             next = idx;
             break;
@@ -375,7 +375,7 @@ void UpdateMenuSelection(Window* win) {
     if (next <= cur && vis <= 3) {
         return;
     }
-    win->menuCur = win->menu[next].id;
+    menuCur = menu[next].id;
 }
 
 // Same as UpdateMenuSelection but steps backward.
@@ -485,12 +485,12 @@ void MoveMenuVertical(Window* win) { win->MoveMenuCursor(0, 0); }
 void MoveMenuVerticalBack(Window* win) { win->MoveMenuCursor(0, 1); }
 
 // Put the cursor on the i-th menu entry (list position, not id).
-void SetMenuIndex(Window* win, int i) {
-    if (i < 0 || i >= win->menuCount) {
-        DebugPrint("SetMenuIndex(%d) out of range (%d)", i, win->menuCount);
+void Window::SetMenuIndex(int i) {
+    if (i < 0 || i >= menuCount) {
+        DebugPrint("SetMenuIndex(%d) out of range (%d)", i, menuCount);
         return;
     }
-    win->menuCur = win->menu[i].id;
+    menuCur = menu[i].id;
 }
 
 // The position in the menu list of the entry the cursor is on (0, with a message, if it is not found).
@@ -505,7 +505,7 @@ int Window::GetMenuIndex(void) {
 }
 
 // Clear the menu cursor (menuCur = -1: none selected).
-void ResetMenuCursor(Window* win) { win->menuCur = -1; }
+void Window::ResetMenuCursor(void) { menuCur = -1; }
 
 // Moves focus to the widget (or none): blurs the old one and focuses the new one; nothing happens when it is the
 // same.
@@ -582,10 +582,10 @@ void Window::TickWidgets(void) {
 }
 
 // Calls PreDraw on every visible widget.
-void DrawVisibleWidgets(Window* win) {
-    for (int i = 0; i < win->count; i++) {
-        if (Visible(win->widgets[i])) {
-            win->widgets[i]->PreDraw();
+void Window::DrawVisibleWidgets(void) {
+    for (int i = 0; i < count; i++) {
+        if (Visible(widgets[i])) {
+            widgets[i]->PreDraw();
         }
     }
 }
@@ -643,7 +643,7 @@ void Window::DrawContent(void) {
     }
 }
 
-int IsWidgetGroupVisible(Window* win, int group) { return (win->hiddenGroups & GetWidgetGroupMask(group)) == 0; }
+int Window::IsGroupVisible(int group) { return (hiddenGroups & GetWidgetGroupMask(group)) == 0; }
 
 // Mark the group hidden and fade out every widget in a hidden group over t.
 void Window::HideGroup(int group, f32 t) {
@@ -652,7 +652,7 @@ void Window::HideGroup(int group, f32 t) {
         int n = 0;
         for (int i = 0; i < count; i++) {
             if (hiddenGroups & widgets[i]->group) {
-                AnimateWidgetFadeOut(widgets[i], t);
+                widgets[i]->FadeOut(t);
                 n++;
             }
         }
@@ -680,13 +680,13 @@ void Window::ShowGroup(int group, f32 t) {
 }
 
 // Re-enable the group's widgets (those left in no disabled group) and mark shown ones dirty for a redraw.
-void EnableWidgetGroup(Window* win, int group) {
-    if (win->disabledGroups & GetWidgetGroupMask(group)) {
+void Window::EnableGroup(int group) {
+    if (disabledGroups & GetWidgetGroupMask(group)) {
         UIWidget* widget;
-        win->disabledGroups &= ~GetWidgetGroupMask(group);
-        for (int i = 0; i < win->count; i++) {
-            widget = win->widgets[i];
-            if (!(win->disabledGroups & widget->group)) {
+        disabledGroups &= ~GetWidgetGroupMask(group);
+        for (int i = 0; i < count; i++) {
+            widget = widgets[i];
+            if (!(disabledGroups & widget->group)) {
                 widget->enabled = 1;
                 if (widget->shown) {
                     widget->dirty = 1;
@@ -697,13 +697,13 @@ void EnableWidgetGroup(Window* win, int group) {
 }
 
 // Disable every widget in the group and mark shown ones dirty for a redraw.
-void DisableWidgetGroup(Window* win, int group) {
-    if (!(win->disabledGroups & GetWidgetGroupMask(group))) {
+void Window::DisableGroup(int group) {
+    if (!(disabledGroups & GetWidgetGroupMask(group))) {
         UIWidget* widget;
-        win->disabledGroups |= GetWidgetGroupMask(group);
-        for (int i = 0; i < win->count; i++) {
-            widget = win->widgets[i];
-            if (win->disabledGroups & widget->group) {
+        disabledGroups |= GetWidgetGroupMask(group);
+        for (int i = 0; i < count; i++) {
+            widget = widgets[i];
+            if (disabledGroups & widget->group) {
                 widget->enabled = 0;
                 if (widget->shown) {
                     widget->dirty = 1;

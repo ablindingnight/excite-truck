@@ -115,7 +115,7 @@ void TickOpenWindows(int all) {
 void RenderWidgetWindows(void) {
     for (int i = 0; i < 16; i++) {
         if (gOpenWindows[i]) {
-            DrawVisibleWidgets(gOpenWindows[i]);
+            gOpenWindows[i]->DrawVisibleWidgets();
         }
     }
     if (gWindowDrawCallback) {
@@ -173,7 +173,7 @@ void PollWindowInput(void) {
                 gActiveWindow->ScrollHoverUp(gPointerX, gPointerY);
                 break;
             case 7:
-                ForwardPointerToHover(gActiveWindow, gPointerX, gPointerY);
+                gActiveWindow->ScrollHoverDown(gPointerX, gPointerY);
                 break;
             }
         }
@@ -274,11 +274,11 @@ void HideWidgetGroup(Window* window, int group, f32 t) { window->HideGroup(group
 
 void ShowWidgetGroup(Window* window, int group, f32 t) { window->ShowGroup(group, t); }
 
-int WidgetWindowIsGroupVisible(Window* window, int group) { return IsWidgetGroupVisible(window, group); }
+int WidgetWindowIsGroupVisible(Window* window, int group) { return window->IsGroupVisible(group); }
 
-void WidgetWindowEnableGroup(Window* window, int group) { EnableWidgetGroup(window, group); }
+void WidgetWindowEnableGroup(Window* window, int group) { window->EnableGroup(group); }
 
-void WidgetWindowDisableGroup(Window* window, int group) { DisableWidgetGroup(window, group); }
+void WidgetWindowDisableGroup(Window* window, int group) { window->DisableGroup(group); }
 
 void WidgetWindowMoveGroup(Window* window, int group, int a, int b) { window->MoveGroup(group, a, b); }
 

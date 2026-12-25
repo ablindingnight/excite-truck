@@ -35,16 +35,27 @@ public:
     void HandleRelease(s32 px, s32 py);
     void UpdatePointer(s32 px, s32 py);
     void ScrollHoverUp(s32 px, s32 py);
+    void ScrollHoverDown(s32 px, s32 py);
     void ProcessInput(u16 key);
+    void FocusNextWidget(void);
+    void FocusPrevWidget(void);
+    int* UpdateMenuEntries(s32 id, UIWidget* widget);
+    void UpdateMenuSelection(void);
     void UpdateMenuSelectionBack(void);
+    void SetMenuIndex(int i);
     int GetMenuIndex(void);
+    void ResetMenuCursor(void);
     void UpdateFocus(UIWidget* widget);
     gArtSet* GetCursor(void);
     void UpdateWidgets(void);
     void TickWidgets(void);
+    void DrawVisibleWidgets(void);
     void DrawContent(void);
+    int IsGroupVisible(int group);
     void HideGroup(int group, f32 t);
     void ShowGroup(int group, f32 t);
+    void EnableGroup(int group);
+    void DisableGroup(int group);
     void MoveGroup(int group, int a, int b);
     void SetStyle(int style_index, const UIContext* style);
     void AddWidget(UIWidget* widget, int group);
@@ -86,20 +97,9 @@ public:
 // window.cpp's functions, as it defines them.
 
 void SuppressKeySound(void);
-void ForwardPointerToHover(Window* win, s32 x, s32 y);
-void FocusNextWidget(Window* win);
-void FocusPrevWidget(Window* win);
-int* UpdateMenuEntries(Window* win, s32 id, UIWidget* widget);
-void UpdateMenuSelection(Window* win);
 void MoveMenuHorizontal(Window* win);
 void MoveMenuHorizontalBack(Window* win);
 void MoveMenuVertical(Window* win);
 void MoveMenuVerticalBack(Window* win);
-void SetMenuIndex(Window* win, int i);
-void ResetMenuCursor(Window* win);
-void DrawVisibleWidgets(Window* win);
-int IsWidgetGroupVisible(Window* win, int group);
-void EnableWidgetGroup(Window* win, int group);
-void DisableWidgetGroup(Window* win, int group);
 
 #endif

@@ -508,18 +508,18 @@ void UIWidget::FadeIn(float duration) {
     }
     fade_out_remaining = (-1.0f);
 }
-// Same as UIWidget::FadeIn, for hiding.
-void AnimateWidgetFadeOut(UIWidget* self, float duration) {
+// Same as FadeIn, for hiding.
+void UIWidget::FadeOut(float duration) {
     if (duration < (0.1f)) {
-        WidgetHide(self);
+        WidgetHide(this);
         return;
     }
-    if (self->shown && self->fade_out_remaining < (-0.1f)) {
-        self->fade_out_remaining = (1.0f);
+    if (shown && fade_out_remaining < (-0.1f)) {
+        fade_out_remaining = (1.0f);
         duration = duration > (0.1f) ? duration : (0.1f);
-        self->fade_out_rate = (1.0f) / duration;
+        fade_out_rate = (1.0f) / duration;
     }
-    self->fade_in_remaining = (-1.0f);
+    fade_in_remaining = (-1.0f);
 }
 // Watch bytes at value: keep a copy under a key. UIWidget::Update calls PropertyChanged(key, value) when they differ.
 int UIWidget::AddNotify(int key, void* value, int bytes) {
@@ -535,13 +535,13 @@ int UIWidget::AddNotify(int key, void* value, int bytes) {
 void WidgetNotifyRemoveUnknown(void) { GamePanic("Widget: Removing unknown notification"); }
 
 void UIWidget::FocusNext(void) {
-    FocusNextWidget(window);
+    window->FocusNextWidget();
 }
 void UIWidget::ClearWindowFocus(void) {
     window->UpdateFocus(0);
 }
 void UIWidget::FocusPrev(void) {
-    FocusPrevWidget(window);
+    window->FocusPrevWidget();
 }
 // Remembers the press point and starts dragging.
 void UIDragArea::PressPrimary(int x, int y) {
@@ -909,7 +909,7 @@ TabButton::TabButton(int x, int y, int kind, void* watched, UIImage* child) : UI
 // when it is the selected one.
 void TabButton::Open(void) {
     PropertyChanged(2, 0);
-    ResetMenuCursor(window);
+    window->ResetMenuCursor();
 
     if (*watched == value) window->UpdateFocus(this);
 }
@@ -952,10 +952,10 @@ int TabButton::HandleKey(int key) {
     if (*GetUiWindowOpenedFlag()) {
         switch (key) {
             case kKeyUp:
-                FocusPrevWidget(window);
+                window->FocusPrevWidget();
                 return 1;
             case kKeyDown:
-                FocusNextWidget(window);
+                window->FocusNextWidget();
                 return 1;
         }
     }
@@ -1267,7 +1267,7 @@ SpinCtl::SpinCtl(int x, int y, OptionValue* target, int style_id, int left, int 
 // pointer, and the widget is selected while the cursor equals its token.
 void SpinCtl::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
-        focus = UpdateMenuEntries(window, token, this);
+        focus = window->UpdateMenuEntries(token, this);
         AddNotify(1, focus, 4);
     }
 }
@@ -1318,7 +1318,7 @@ int SpinCtl::HandleKey(int key) {
             break;
         case kKeyDown:
             if (window->menuCount > 1) {
-                UpdateMenuSelection(window);
+                window->UpdateMenuSelection();
                 return 1;
             }
             break;
@@ -1355,7 +1355,7 @@ SpinText::SpinText(int x, int y, OptionValue* target, int style_id, int left, in
 // When the pads use menu focus, adds itself to the window's menu entries.
 void SpinText::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
-        focus = UpdateMenuEntries(window, token, this);
+        focus = window->UpdateMenuEntries(token, this);
         AddNotify(1, focus, 4);
     }
 }
@@ -1553,7 +1553,7 @@ Multi::Multi(int x, int y, int* value, const char* list, int style_id, int first
 void Multi::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
 
-        focus = UpdateMenuEntries(window, token, this);
+        focus = window->UpdateMenuEntries(token, this);
         AddNotify(1, focus, 4);
     }
 }
@@ -1591,7 +1591,7 @@ int Multi::HandleKey(int key) {
             break;
         case kKeyDown:
             if (window->menuCount > 1) {
-                UpdateMenuSelection(window);
+                window->UpdateMenuSelection();
                 return 1;
             }
             break;
@@ -1687,7 +1687,7 @@ const char* MutableMulti::Text(void) {return provider->Current();}
 // When the pads use menu focus, adds itself to the window's menu entries.
 void MutableMulti::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
-        focus = UpdateMenuEntries(window, token, this);
+        focus = window->UpdateMenuEntries(token, this);
         AddNotify(1, focus, 4);
     }
 }
@@ -1741,7 +1741,7 @@ int MutableMulti::HandleKey(int key) {
             break;
         case kKeyDown:
             if (!provider->UsesOwnSelection() && window->menuCount > 1) {
-                UpdateMenuSelection(window);
+                window->UpdateMenuSelection();
                 UpdateUIPulse(0);
                 return 1;
             }
@@ -2250,7 +2250,7 @@ Slider::Slider(int x, int y, int width, int height, float* value, float minimum,
 // When the pads use menu focus, adds itself to the window's menu entries.
 void Slider::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
-        focus = UpdateMenuEntries(window, token, this);
+        focus = window->UpdateMenuEntries(token, this);
         AddNotify(1, focus, 4);
     }
 }
@@ -2286,7 +2286,7 @@ int Slider::HandleKey(int key) {
             break;
         case kKeyDown:
             if (window->menuCount > 1) {
-                UpdateMenuSelection(window);
+                window->UpdateMenuSelection();
                 return 1;
             }
             break;
@@ -2451,7 +2451,7 @@ int SimpleSlider::HandleKey(int key) {
             break;
         case kKeyDown:
             if (window->menuCount > 1) {
-                UpdateMenuSelection(window);
+                window->UpdateMenuSelection();
                 UpdateUIPulse(0);
             } else
                 return 0;
@@ -2464,7 +2464,7 @@ int SimpleSlider::HandleKey(int key) {
 // When the pads use menu focus, adds itself to the window's menu entries.
 void SimpleSlider::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
-        focus = UpdateMenuEntries(window, token, this);
+        focus = window->UpdateMenuEntries(token, this);
         AddNotify(1, focus, 4);
     }
 }
@@ -2489,7 +2489,7 @@ IntSlider::~IntSlider(void) {
 // When the pads use menu focus, adds itself to the window's menu entries.
 void IntSlider::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
-        focus = UpdateMenuEntries(window, token, this);
+        focus = window->UpdateMenuEntries(token, this);
         AddNotify(1, focus, 4);
     }
 }
@@ -2519,7 +2519,7 @@ int IntSlider::HandleKey(int key) {
             break;
         case kKeyDown:
             if (window->menuCount > 1) {
-                UpdateMenuSelection(window);
+                window->UpdateMenuSelection();
                 return 1;
             }
             break;
@@ -3261,7 +3261,7 @@ BarTab::BarTab(int x, int y, void* model, int* watched)
 void BarTab::Open(void) {
     PropertyChanged(2, 0);
     UnlockSelectionPrefix();
-    ResetMenuCursor(window);
+    window->ResetMenuCursor();
 }
 // Show the window group of the selected tab and hide the others; mode 2 does it at once, otherwise over 0.3 s.
 void BarTab::PropertyChanged(int mode, void*) {
@@ -3463,7 +3463,7 @@ FadeButton::~FadeButton(void) {
 }
 // Adds itself to the window's menu entries and watches the focus.
 void FadeButton::OnAddedToWindow(void) {
-    focus = UpdateMenuEntries(window, token, this);
+    focus = window->UpdateMenuEntries(token, this);
     AddNotify(0, focus, 4);
     PropertyChanged(0, 0);
 }
@@ -3544,7 +3544,7 @@ int FadeButton::HandleKey(int key) {
             window->UpdateMenuSelectionBack();
             return 1;
         case kKeyDown:
-            UpdateMenuSelection(window);
+            window->UpdateMenuSelection();
             return 1;
     }
     return 0;
@@ -3760,7 +3760,7 @@ ButtonList::~ButtonList(void) {
     list = 0;
 }
 void ButtonList::OnAddedToWindow(void) {
-    focus = UpdateMenuEntries(window, token, this);
+    focus = window->UpdateMenuEntries(token, this);
     AddNotify(1, focus, 4);
 }
 void ButtonList::Update(void) {UIWidget::Update();}
@@ -3974,7 +3974,7 @@ int ButtonList::HandleKey(int key) {
     switch (key) {
         case kKeyRight:
             if (list->vertical) {
-                UpdateMenuSelection(window);
+                window->UpdateMenuSelection();
                 return 1;
             }
             break;
@@ -4028,7 +4028,7 @@ MenuBtn::MenuBtn(void* context, int x, int y, int dx, int dy, UIImage* child, in
 
 // A button that is a menu entry: pressing selects it; releasing over it runs the callback and sets the window result.
 void MenuBtn::OnAddedToWindow(void) {
-    focus = UpdateMenuEntries(window, token, this);
+    focus = window->UpdateMenuEntries(token, this);
     AddNotify(1, focus, 4);
 }
 void MenuBtn::PressPrimary(int, int) {
@@ -4054,7 +4054,7 @@ int MenuBtn::HandleKey(int key) {
             UpdateUIPulse(0);
             return 1;
         case kKeyDown:
-            UpdateMenuSelection(window);
+            window->UpdateMenuSelection();
             UpdateUIPulse(0);
             return 1;
     }

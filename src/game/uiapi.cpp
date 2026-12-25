@@ -1385,7 +1385,7 @@ void UIUpdateAnimeContext(s32 style_index, const UIContext* style) {
 void UISetMenuIndex(s32 menu_index) {
     Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {
-        SetMenuIndex(temp, menu_index);
+        temp->SetMenuIndex(menu_index);
     } else {
         GamePanic("UISetMenuIndex: No active window");
     }
