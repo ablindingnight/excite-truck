@@ -1655,7 +1655,7 @@ void StepCarBodies(void) {
         int surf;
         f32 s6;
         int justHit;
-        int wet2;
+        int inWater;
         f32 cut;
         f32 s;
         x = &cross[i];
@@ -1958,11 +1958,11 @@ void StepCarBodies(void) {
         }
         vmax += Mph(Mul(gExtraSpeedBoostTuning[0], car->boost));
         off = IsPositionOffRoad(&car->mtx.pos);
-        wet2 = 0;
+        inWater = 0;
         if (HasWater() && car->wheels[3].plane.ground.y < GetWaterHeight()) {
-            wet2 = 1;
+            inWater = 1;
         }
-        if (wet2) {
+        if (inWater) {
             vmax = vmax * gWaterSpeedFactor;
         } else if (off) {
             vmax = vmax * gOffroadSpeedFactor;
