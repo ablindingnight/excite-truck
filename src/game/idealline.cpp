@@ -454,32 +454,32 @@ int IdealFollower::Track(V2* position, f32* progress) {
 }
 
 // The 16.16 ilpos of a position (the segment's own ilpos plus the fraction of the way to the next one).
-u32 GetAbsoluteIlpos(LineFollower* follower, const ILPos* position) {
+u32 LineFollower::GetAbsoluteIlpos(const ILPos* position) {
     u32 a = position->seg->ilpos;
     u32 b = position->seg->next->ilpos;
     if (b == 0) {
-        b = follower->line->total;
+        b = line->total;
     }
     return a + (u32)(position->t * (s32)(b - a));
 }
 
 // Unpack a position stored as segment index in the upper 16 bits and the fraction in the lower 16 (65535 = 1).
-ILPos DecodePackedLinePosition(const LineFollower* follower, u32 packed_position) {
-    IdealPoint* segment = &follower->line->points[packed_position >> 16];
+ILPos LineFollower::DecodePackedPosition(u32 packed_position) const {
+    IdealPoint* segment = &line->points[packed_position >> 16];
     f32 t = (packed_position & 0xFFFF) / 65535.0f;
     return ILPos(segment, t, 0);
 }
 
-// The developers' CenterLine::convert_meters_to_ilpos (its message, also in Excitebike); kept a free function here. Was ConvertMetersToIdealLinePos.
-ILPos convert_meters_to_ilpos(LineFollower* follower, f32 distance) {
-    IdealLineRes* centerline = follower->line;
+// The developers' CenterLine::convert_meters_to_ilpos (its message, also in Excitebike).
+ILPos LineFollower::convert_meters_to_ilpos(f32 distance) {
+    IdealLineRes* centerline = line;
     const f32* len;
     IdealPoint* n;
     f32 t;
     if (!centerline) {
         return ILPos();
     }
-    s32 mode = follower->il.mode;
+    s32 mode = il.mode;
     if (distance > 0.0f) {
         len = &centerline->len[0];
         distance = fmod(distance, *len);
@@ -490,13 +490,13 @@ ILPos convert_meters_to_ilpos(LineFollower* follower, f32 distance) {
     IdealPoint* s = centerline->points;
     for (int i = 10000;;) {
         n = s->next;
-        if (n == follower->line->points || n->dist >= distance) {
+        if (n == line->points || n->dist >= distance) {
             break;
         }
         s = n;
         if (--i <= 0) {
             DebugPrint("CenterLine::convert_meters_to_ilpos(%f/%f) mode %d: INSANE", distance, *len, mode);
-            s = follower->line->points;
+            s = line->points;
             distance = 0.0f;
             break;
         }
@@ -553,11 +553,11 @@ f32 CalculateTimeDifference(const IdealFollower* follower, const IdealFollower* 
 }
 
 // Whether the velocity (x, z) along the line direction is below -threshold; 0 when there is no segment or no points.
-int IsMovingBackward(LineFollower* follower, ValVec3* velocity, f32 threshold) {
-    if (!follower->il.seg || !follower->line->points) {
+int LineFollower::IsMovingBackward(ValVec3* velocity, f32 threshold) {
+    if (!il.seg || !line->points) {
         return 0;
     }
-    return velocity->x * follower->dir.x + velocity->z * follower->dir.y < -threshold;
+    return velocity->x * dir.x + velocity->z * dir.y < -threshold;
 }
 
 void IdealFollower::UpdatePerp(void) {

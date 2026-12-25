@@ -829,7 +829,7 @@ void InitFixedCameraFrame(void) {
 void UpdateIdealFollower(void) {
     IdealFollower f(0, 0);
     // The start longitude on the ideal line (a negative argument selects the default lead time).
-    ILPos pos = convert_meters_to_ilpos(&f, GetGridStartLongitude(-1.0f));
+    ILPos pos = f.convert_meters_to_ilpos(GetGridStartLongitude(-1.0f));
     if (!pos.seg) {
         pos.seg = f.line->Points();
     }

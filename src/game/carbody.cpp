@@ -2749,7 +2749,7 @@ s32 CarBody::FillPacket(RPacket* pk_) {
     int packed_boost = 0.5f + Lerp(0.0f, 255.0f, boost);
     pk->boost = packed_boost;
     IdealFollower* follower = this->src->Ideal();
-    pk->ilpos = GetAbsoluteIlpos(follower, &follower->il);
+    pk->ilpos = follower->GetAbsoluteIlpos(&follower->il);
     if (pk->boost == 0) {
         pk->boost = 1;
     }

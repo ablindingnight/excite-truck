@@ -415,7 +415,7 @@ void SetFlagBit(u32* flags, u32 bit, int on) {
 // Counts the calls in a row in which the car moves backward along its line (IsMovingBackward at 16 / 3.6); flag 4 of
 // the state is set while that count is above 29.97.
 void UpdateStuckTimer(DeityCar* c) {
-    if (IsMovingBackward(c->follower, &c->car->vel, 16.0f / 3.6f)) {
+    if (c->follower->IsMovingBackward(&c->car->vel, 16.0f / 3.6f)) {
         c->stuck++;
     } else {
         c->stuck = 0;
@@ -598,7 +598,7 @@ void DeityCar::Update(void) {
     if (f->flag) {
         SetRank(index);
     } else {
-        SetRank(GetAbsoluteIlpos(f, &f->il));
+        SetRank(f->GetAbsoluteIlpos(&f->il));
     }
     int cross = r == 0;
     if (gForcePlayerCrossing && car->type == 'PCAR' && !gWaitingForGreenFlag && !(gPhysicsFrame & 0x3F)) {

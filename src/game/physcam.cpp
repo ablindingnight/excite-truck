@@ -359,10 +359,10 @@ int find_best_region(CarBody* car, int type) {
         IdealFollower* track = car->src->Ideal();
         f32* heading = &gCamRegionLongitude;
         if (IsPhysicsPacketPlayback()) {
-            ILPos pos = DecodePackedLinePosition(track, car->ilpos);
+            ILPos pos = track->DecodePackedPosition(car->ilpos);
             *heading = pos.Dist();
         } else {
-            ILPos pos = DecodePackedLinePosition(track, GetAbsoluteIlpos(track, &track->il));
+            ILPos pos = track->DecodePackedPosition(track->GetAbsoluteIlpos(&track->il));
             *heading = pos.Dist();
         }
     }
@@ -792,7 +792,7 @@ void RegionSphere::Reset(void) {
 }
 
 void GetLinePointAt(LineFollower* src, f32* out, f32 at) {
-    ILPos pos = convert_meters_to_ilpos(src, at);
+    ILPos pos = src->convert_meters_to_ilpos(at);
     f32 t = pos.t;
     IdealPoint* q = pos.seg;
     f32 x = q->pos.x;
@@ -820,14 +820,14 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* center, f32 a, f
             return a;
         }
     }
-    ILPos pa = convert_meters_to_ilpos(track, a);
+    ILPos pa = track->convert_meters_to_ilpos(a);
     pa.Pos(&qa);
     V2C da(qa.x - center[0], qa.y - center[1]);
     f32 ea = (f32)AbsD(radius_squared - Len2(da.x, da.y));
     if (ea < kRegionEpsilonSq) {
         return a;
     }
-    ILPos pb = convert_meters_to_ilpos(track, b);
+    ILPos pb = track->convert_meters_to_ilpos(b);
     pb.Pos(&qb);
     V2C db(qb.x - center[0], qb.y - center[1]);
     f32 eb = (f32)AbsD(radius_squared - Len2(db.x, db.y));

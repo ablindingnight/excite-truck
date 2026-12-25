@@ -391,7 +391,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     scale = 1.0f / (map->width / 2.0f);
     f32 radius = LerpRange(map->minSpeed, map->maxSpeed, map->minWidth, map->maxWidth,
                            GetCarInfo(view)->draw->speedXZ / Mph(1.0f));
-    ILPos path = convert_meters_to_ilpos(GetUtilCenterline(), dist);  // unused
+    ILPos path = GetUtilCenterline()->convert_meters_to_ilpos(dist);  // unused
     CarBody* tr = GetRaceCarRec(view);
     CamRec* cam = GetCameraRec(map->player);
     dir.SetXZ(cam->pose.rot.z);

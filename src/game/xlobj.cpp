@@ -488,7 +488,7 @@ void AddRacingLine(IdealLineRes* line, int idx) {
             if (te) {
                 pt = s->pts;
                 for (int k = 0; k < s->count; k++, pt++) {
-                    const ILPos& smp = DecodePackedLinePosition(&it, pt->idx);
+                    const ILPos& smp = it.DecodePackedPosition(pt->idx);
                     o = gRoadObjects->Add();
                     o->Init(pt->x, pt->y, sc);
                     smp.Pos(&o->pos);
