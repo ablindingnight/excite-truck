@@ -16,8 +16,6 @@ void exit(int code);
 
 int gLogFile = -1;
 
-extern "C" {
-
 void DebugVPrint(const char* fmt, va_list args, const char* prefix) {}
 
 
@@ -58,5 +56,3 @@ void GamePanic(const char* fmt, ...) {
     exit(-1);
     va_end(args);
 }
-
-}  // extern "C"

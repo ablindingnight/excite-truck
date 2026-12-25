@@ -40,7 +40,6 @@ struct KDate {
     s32 wday;   // offset 0x10
 };
 
-extern "C" {
 void FreeVideoMemory(Video* video);
 int AllocateVideoFrames(Video* video);
 void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 alpha);
@@ -53,6 +52,5 @@ void BusyWaitMilliseconds(int ms);
 void RegisterResetCallback(int (*cb)(int phase, int mode), const char* name);
 void ResetSystem(int mode);
 void PlatExitProcess(int code);
-}
 
 #endif

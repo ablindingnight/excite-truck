@@ -134,8 +134,6 @@ s32 gMemoryInitialized;
 void* gMem1HeapBase;
 void* gNewDisabledReturn;
 
-extern "C" {
-
 // The name of the allocation type (0 "new[]", 1 "MemAlloc", 2 "MemAllocPhys", 3 "new"), or "unknown".
 const char* GetAllocationTypeName(int type) {
     const char* table[4] = {"new[]", "MemAlloc", "MemAllocPhys", "new"};
@@ -228,8 +226,6 @@ void* MemAlloc(const char* name, u32 size) { return MemAllocTyped(name, size, 1)
 
 void* MemAllocPhys(const char* name, u32 size) { return MemAllocTyped(name, size, 2); }
 
-}  // extern "C"
-
 void* operator new(size_t size, const char* name) { return MemAllocTyped(name, size, 3); }
 
 void* operator new[](size_t size, const char* name) { return MemAllocTyped(name, size, 0); }
@@ -241,8 +237,6 @@ void* operator new(size_t size) {
     GamePanic("new called with no name! (size == %d", size);
     return gNewDisabledReturn;
 }
-
-extern "C" {
 
 // Frees the block in the first heap when it contains it, else in the second; a null pointer is ignored while memory is
 // enabled.
@@ -265,13 +259,9 @@ void MemFreeType1(void* p) { MemFree(p, 1); }
 
 void MemFreeType2(void* p) { MemFree(p, 2); }
 
-}  // extern "C"
-
 void operator delete(void* p) { MemFree(p, 3); }
 
 void operator delete[](void* p) { MemFree(p, 0); }
-
-extern "C" {
 
 // Stripped from ET; only their strings remain.
 void* MemStrippedMalloc(size_t size) {
@@ -300,8 +290,6 @@ void ShrinkStackBlock(void* p, u32 amount) {
 }
 
 void VerifyHeap(void* p) {}
-
-}  // extern "C"
 
 // Starts the heap empty over s bytes at b (InitializeMemorySystem does MEM1 and MEM2); a null b is fatal unless s is 0.
 void StackHeap::Init(void* b, u32 s) {

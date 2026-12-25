@@ -5,12 +5,10 @@
 
 struct RaceStandings;
 
-extern "C" {
 void RunPlayerRace(void);
 void StartHeadToHeadMode(void);
 void RunEventByIndex(int index, RaceStandings* out);
 void ValidatePlayerCount(const char* arg);
 void GameDoEve(int track, int eve);
-}
 
 #endif

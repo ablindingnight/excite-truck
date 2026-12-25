@@ -117,8 +117,6 @@ static inline void ReadUnit(ValueNode* node, Unit* unit) {
     unit->precis = node->GetInt("precis", unit->precis);
 }
 
-extern "C" {
-
 // Sets the abbreviations of the metric and imperial units from their strings; then, with a file name, reads the
 // custom units (distances, speed, liquid volume, engine displacement, mass, UI width) from its table.
 void LoadUnitAbbreviations(const char* valName) {
@@ -487,15 +485,11 @@ char* LocaleUnXlator(char* dst, const char* src) {
     return dst;
 }
 
-}  // extern "C"
-
 LocString::LocString(const char* k) {
     key = k;
     text = 0;
     version = ~gLocaleVersion;
 }
-
-extern "C" {
 
 void BumpLocaleVersion(void) { gLocaleVersion++; }
 
@@ -523,5 +517,3 @@ void SetLanguageFromString(const char* language) {
         }
     }
 }
-
-}  // extern "C"

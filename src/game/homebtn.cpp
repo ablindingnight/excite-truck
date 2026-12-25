@@ -90,8 +90,6 @@ static HBMDataInfo gHomeButtonData;
 static HBMController gHomeButtonControllers[4];
 static void* gHomeButtonCallbacks[8];  // callbacks
 
-extern "C" {
-
 // Whether the console's aspect ratio setting is 1 (widescreen).
 bool IsSystemWidescreen(void) { return GetSystemAspectRatio() == 1; }
 
@@ -337,5 +335,3 @@ void RunHomeMenu(void) {
     }
     gHomeMenuInLoop = 0;
 }
-
-}  // extern "C"

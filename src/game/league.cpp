@@ -21,8 +21,6 @@ s32 gCurrentLeagueIndex = -1;
 League* gLeagues[4];
 s32 gPlayerControllers[4];
 
-extern "C" {
-
 // Name of league 0 to 3: Dirt, Modified, Truck, Cup; any other number is a fatal error.
 const char* GetLeagueName(int i) {
     switch (i) {
@@ -139,5 +137,3 @@ void ResetPlayerPads(void) {
         SetPlayerController(i, i);
     }
 }
-
-}  // extern "C"

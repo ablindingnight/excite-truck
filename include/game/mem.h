@@ -4,7 +4,6 @@
 #include "game/common.h"
 #include "game/log.h"
 
-extern "C" {
 int InitializeMemorySystem(u32 unused);
 void ShutdownMemorySystems(void);
 void SetMemAlignment(s32 align);
@@ -19,7 +18,6 @@ void MemAllowWhenDisabled(void);
 int IsMemAllowedWhenDisabled(void);
 void ShrinkStackBlock(void* p, u32 amount);
 void OnWindowOpened(void);
-}
 
 void* operator new[](size_t size, const char* name);
 void operator delete(void* p);

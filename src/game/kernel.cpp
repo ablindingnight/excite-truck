@@ -97,8 +97,6 @@ static KStack gStackCheckState;
 static int (*gResetCallbacks[16])(int, int);
 static const char* gResetCallbackNames[16];
 
-extern "C" {
-
 void FreeVideoMemory(Video* video) {
     if (video->mem) {
         radfree(video->mem);
@@ -653,8 +651,6 @@ void ResetSystem(int mode) {
 }
 
 void PlatExitProcess(int code) { GamePanic("PlatExitProcess(%d)", code); }
-
-}  // extern "C"
 
 // The indirect-texture matrix, then the texture matrix (16-byte aligned).
 namespace {

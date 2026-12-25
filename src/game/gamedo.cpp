@@ -75,8 +75,6 @@ void EndRaceCarStates(RaceSetup* rs, DAVMap* dav);
 
 int gDirectToTrackPlayers = 1;  // players for direct-to-track starts
 
-extern "C" {
-
 // Reads the mirror_mode setting for a difficulty level and event (the parameters are named track and eve).
 int GetMirrorModeSetting(int track, int eve) { return GetDifficultyBool("mirror_mode", track, eve); }
 
@@ -315,5 +313,3 @@ void SetRaceTrackFromEvent(RaceSetup* setup, int track, int eve) {
     }
     SetEventRefFromId(&setup->opts, event_info->id);
 }
-
-}  // extern "C"

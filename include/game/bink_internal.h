@@ -5,7 +5,6 @@
 // Shared internal Bink player structures imported from github.com/orangedude27/excite-truck (CC0).
 #include "game/bg.h"
 #include "game/bink.h"
-#include "game/homebtn.h"
 #include <string.h>
 #include <types.h>
 #include "game/ptrint.h"  // PtrInt in the declarations below
@@ -575,13 +574,5 @@ extern u8 gBinkAudioRunLengths[];
 extern u32 gBinkCriticalBands[];  // critical band frequencies (Hz)
 
 void RADCB_free_handler(void *handler);
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-void PlatExitProcess(int code);
-#ifdef __cplusplus
-}
-#endif
 
 #endif

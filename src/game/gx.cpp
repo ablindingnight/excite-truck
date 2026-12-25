@@ -291,8 +291,6 @@ s32 gScreenshotStartTime;   // screenshot start
 s32 gGxPointLightCount;   // point lights
 s32 gGxLightCount;
 
-extern "C" {
-
 void InitializeGraphicsContext(void);
 void CheckGpHangState(void);
 void ResolveVisTests(void);
@@ -1077,7 +1075,10 @@ void SetScreenshotTiles(s32 tx, s32 ty, u8 raw) {
     gScreenshotTilesY = ty;
 }
 
+// C name: still an address name (fn_XXXXXXXX); it can switch once it has a real name.
+extern "C" {
 void fn_802D08C4(u8 on) { lbl_8055FD78 = on; }
+}
 
 // Sets GX culling for mode 1 (GX_CULL_FRONT) or 2 (GX_CULL_BACK), else none; SwapCullMode calls it.
 void SetCullMode(int mode) {
@@ -2141,8 +2142,6 @@ void SetScanlineEffect(u8 on) {
 int IsTakingScreenshot(void) { return gScreenshotTile >= 0; }
 
 void SetGxBlendMode(u16 blend) { gGxBlendMode = blend; }
-
-}  // extern "C"
 
 // Two unused functions that use the SimpleHeap class (as tevbink.cpp does): the game keeps the
 // strings of their inline methods although the functions themselves are stripped.

@@ -13,7 +13,6 @@ struct League {
 
 // league.cpp's functions, as it defines them.
 
-extern "C" {
 void InitializeLeagueData(void);
 void FreeLeagues(void);
 s32 GetLeagueIndex(void);
@@ -26,6 +25,5 @@ void SetPlayerController(int player, int driver);
 int FindDriverIndex(int driver);
 s32 GetPlayerController(int player);
 void ResetPlayerPads(void);
-}
 
 #endif

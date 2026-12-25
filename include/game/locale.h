@@ -27,7 +27,6 @@ struct CurUnits {
     UnitSystem sys;  // offset 0x8
 };
 
-extern "C" {
 // Language and units.
 void LoadUnitAbbreviations(const char* valName);
 void LocaleLoadGenesis(const char* name);
@@ -56,7 +55,6 @@ const char* LocaleGetString(const char* key);
 char* LocaleUnXlator(char* dst, const char* src);
 void BumpLocaleVersion(void);
 void SetLanguageFromString(const char* language);
-}
 
 extern CurUnits& gCurrentUnits;
 

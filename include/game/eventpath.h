@@ -96,8 +96,6 @@ int IsCareerPathDone(int i);
 int IsChallengePathDoneInSlot(int i, int slot);
 int IsChallengePathDone(int i);
 int BrowseCareerEvent(s32* sel, IPath* path, const CareerResult* res);
-extern "C" {
 void RunEventStart(CareerRun* s);
-}
 
 #endif
