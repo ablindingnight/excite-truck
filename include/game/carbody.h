@@ -35,6 +35,7 @@ struct DeityBlob;  // deity.h: the car's AI/race controller interface (CarBody::
 // carstate.cpp: saved per-vehicle damage state
 class SphereGroup;
 struct CarLayout;
+struct CarDesc;
 struct CarMesh;  // carmesh.h
 class EngineSound;   // engsnd.h
 class TireSound;     // roadsound.h
@@ -136,7 +137,7 @@ struct CarDrawState : public AnimSlot {
     ValVec3 dents[162];       // offset 0x2E0: the body points, eased toward their dented places
     s32 nParts;               // offset 0xA78
     CarDrawPart parts[18];    // offset 0xA7C
-    RVec3 meshPoints[32];     // offset 0xE24: the flapping parts (carbody FillCarFlappingParts)
+    RVec3 meshPoints[32];     // offset 0xE24: the flapping parts (CarBody::FillFlappingParts)
     s32 nMeshPoints;          // offset 0xFA4
 };
 typedef char CarDrawStateSize[sizeof(CarDrawState) == 0xFA8 ? 1 : -1];
@@ -166,6 +167,15 @@ public:
     bool OnGas(void) const { return throttleInput > 0.5f; }
     bool IsTurboOn(void) const { return turboTimeLeft > FLT_EPSILON; }
     void ListDamageParts(CarDrawState* draw_state);
+    void BuildCollision(CarDesc* desc);
+    void OnInit(CarDesc* desc);
+    void ResetBody(void);
+    void PreStep(void);
+    void LoadMesh(const CarDesc* cfg);
+    void FreeFlappingParts(void);
+    void BuildSpringSystem(void);
+    void FillFlappingParts(CarDrawState* draw_state);
+    void SetScale(f32 new_scale);
 
     s32 index;                   // offset 0x1EC
     CarDef def;                  // offset 0x1F0: who drives what (copied from the CarDesc)
