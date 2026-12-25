@@ -316,14 +316,16 @@ public:
 };
 
 
-// One player's focus group in the join/leave widget.
+// One player's focus group in the join/leave widget. join to continuePrompt are widget groups of "rollcall2.lyt": its
+// "UIMulti:PRESS_TO_JOIN" line, the car and colour pickers ("#model_1", "#color_1"), its "UIMulti:READY" label, and
+// its "Generic:BACK" and "Generic:CONTINUE" prompts.
 struct FocusGroup {
     CarSel* sel;  // offset 0x0
     int join;     // offset 0x4
     int car;      // offset 0x8
-    int leave;    // offset 0xC
-    int start;    // offset 0x10
-    int ready;    // offset 0x14
+    int readyLabel;      // offset 0xC
+    int backPrompt;      // offset 0x10
+    int continuePrompt;  // offset 0x14
     s32 prev;     // offset 0x18
     s32 state;    // offset 0x1C
 };
@@ -384,27 +386,27 @@ public:
                 case 1:
                     UIShowGroup(g->join);
                     UIHideGroup(g->car);
-                    UIHideGroup(g->leave);
+                    UIHideGroup(g->readyLabel);
                     break;
                 case 2:
                 case 3:
                     UIHideGroup(g->join);
                     UIShowGroup(g->car);
-                    UIHideGroup(g->leave);
-                    UIShowGroup(g->ready);
+                    UIHideGroup(g->readyLabel);
+                    UIShowGroup(g->continuePrompt);
                     if (i != 0 && g->state == 2) {
-                        UIHideGroup(g->start);
+                        UIHideGroup(g->backPrompt);
                     } else {
-                        UIShowGroup(g->start);
+                        UIShowGroup(g->backPrompt);
                     }
                     g->sel->SetActive(1);
                     break;
                 case 4:
                     UIHideGroup(g->join);
                     UIShowGroup(g->car);
-                    UIShowGroup(g->leave);
-                    UIHideGroup(g->ready);
-                    UIShowGroup(g->start);
+                    UIShowGroup(g->readyLabel);
+                    UIHideGroup(g->continuePrompt);
+                    UIShowGroup(g->backPrompt);
                     g->sel->SetActive(0);
                     break;
                 default:
@@ -426,16 +428,17 @@ public:
 };
 
 // Gives the next free focus group choice list s and its widget ids.
-static inline void AddFocus(JoinLeaveWidget* w, CarSel* s, int join, int car, int leave, int start, int ready) {
+static inline void AddFocus(JoinLeaveWidget* w, CarSel* s, int join, int car, int readyLabel, int backPrompt,
+                            int continuePrompt) {
     for (int i = 0; i < 2; i++) {
         FocusGroup* g = &w->groups[i];
         if (!g->sel) {
             g->sel = s;
             g->car = car;
             g->join = join;
-            g->leave = leave;
-            g->start = start;
-            g->ready = ready;
+            g->readyLabel = readyLabel;
+            g->backPrompt = backPrompt;
+            g->continuePrompt = continuePrompt;
             g->prev = 0;
             if (*s->slot < 0) {
                 g->state = 1;
