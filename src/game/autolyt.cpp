@@ -43,8 +43,8 @@ UILayout* LoadLayoutFile(const char* name) {
                 SwapWord(&elem->scale);
                 SwapWord(&elem->field80);
                 SwapWord(&elem->field84);
-                SwapWord(&elem->window);
                 SwapWord(&elem->group);
+                SwapWord(&elem->animIndex);
                 SwapWord(&elem->offColor);
                 SwapWord(&elem->onColor);
                 SwapWord(&elem->highlightColor);

@@ -130,7 +130,7 @@ extern int gUIBegun;
 extern int lbl_8055EF3C;
 extern StringList* gGenericList;
 extern StringList* gGenericMenuList;
-extern int gUIWidgetGroup;
+extern int gUIWidgetAnimIndex;
 
 static inline void SetSound(UISoundSlot* slot, const char* bank, float volume) {
     slot->bank = bank;
@@ -247,7 +247,7 @@ void UIBeginMode(int mode) {
         }
     }
     lbl_8055EF3C = -1;
-    gUIWidgetGroup = -1;
+    gUIWidgetAnimIndex = -1;
     if (timer) {
         LoadTimerEnd("-UIBegin", 0);
     }
@@ -469,7 +469,7 @@ void FreeMappedLayouts(const MenuDesc* map) {
 // in the window's style table (FindMenuItemByName). Cross-checked against the PS2 Test Drive: Eve of Destruction twin.
 extern StringList* gGenericList;
 extern StringList* gGenericMenuList;
-extern int gUIWidgetGroup;
+extern int gUIWidgetAnimIndex;
 extern int gUIDefaultCheckValue;
 extern int gUIDefaultIntValue;
 extern float gUIDefaultFloatValue;
@@ -595,7 +595,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
     int count = 0;
     UIWidget* widgets[4] = {0, 0, 0, 0};
     UIWidget* p;
-    gUIWidgetGroup = desc->group;
+    gUIWidgetAnimIndex = desc->animIndex;
     switch (desc->type) {
     // Text labels, styled text/images, and table columns.
     case kWidgetStaticText: {
@@ -1090,17 +1090,17 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         break;
     }
     // Bind optional group style and register all created widgets with the window.
-    MenuItem* group = FindStyle(styles, desc->style, UIMAP_GROUP_STYLE);
-    if (!group) {
-        group = FindStyle(styles, desc->name, UIMAP_GROUP_STYLE);
+    MenuItem* animOverride = FindStyle(styles, desc->style, UIMAP_GROUP_STYLE);
+    if (!animOverride) {
+        animOverride = FindStyle(styles, desc->name, UIMAP_GROUP_STYLE);
     }
     for (int i = 0; i < count; i++) {
-        if (group) {
-            widgets[i]->stylePtr = group->data;
+        if (animOverride) {
+            widgets[i]->stylePtr = animOverride->data;
         }
-        WidgetWindowAddWidget(window, widgets[i], desc->window);
+        WidgetWindowAddWidget(window, widgets[i], desc->group);
     }
-    gUIWidgetGroup = -1;
+    gUIWidgetAnimIndex = -1;
 }
 
 extern const char* gLastMappedLayoutName;
@@ -1170,10 +1170,10 @@ void OpenMappedWindow(Window** out, const MenuDesc* map, int x, int y, int flags
         switch (s->type) {
         case UIMAP_CONTROL:
             if (s->name && !strcmp(s->name, "__first")) {
-                gUIWidgetGroup = 0;
+                gUIWidgetAnimIndex = 0;
                 UICustom* custom = new ("Custom") UICustom(0, 0, 0, 0, 0, (UICustomHandler*)s->data);
                 WidgetWindowAddWidget(win, custom, -1);
-                gUIWidgetGroup = -1;
+                gUIWidgetAnimIndex = -1;
             }
             break;
         }
@@ -1192,10 +1192,10 @@ void OpenMappedWindow(Window** out, const MenuDesc* map, int x, int y, int flags
         MenuItem* s = &styles[i];
         switch (s->type) {
         case UIMAP_KEY: {
-            gUIWidgetGroup = 0;
+            gUIWidgetAnimIndex = 0;
             UIHotKey* key = new ("HotKey") UIHotKey((void*)s->arg0, (u16)s->arg1, s->data);
             WidgetWindowAddWidget(win, key, -1);
-            gUIWidgetGroup = -1;
+            gUIWidgetAnimIndex = -1;
             break;
         }
         case UIMAP_FUNC:
@@ -1220,10 +1220,10 @@ void OpenMappedWindow(Window** out, const MenuDesc* map, int x, int y, int flags
             break;
         case UIMAP_CONTROL:
             if (!s->name) {
-                gUIWidgetGroup = 0;
+                gUIWidgetAnimIndex = 0;
                 UICustom* custom = new ("Custom") UICustom(0, 0, 0, 0, 0, (UICustomHandler*)s->data);
                 WidgetWindowAddWidget(win, custom, -1);
-                gUIWidgetGroup = -1;
+                gUIWidgetAnimIndex = -1;
             }
             break;
         case UIMAP_CHOICES:
@@ -1505,9 +1505,9 @@ int ShowYesNoDialogSimple(const char* title, const char* message, int defaultYes
 // Returns nonzero if gLastLayoutName still equals gFirstLayoutName ("__first", before any dialog layout).
 int IsFirstLayout(void) { return strcasecmp(gLastLayoutName, gFirstLayoutName) == 0; }
 
-extern int gUIWidgetGroup;
-int GetUIWidgetGroup(void) {
-    return gUIWidgetGroup;
+extern int gUIWidgetAnimIndex;
+int GetUIWidgetAnimIndex(void) {
+    return gUIWidgetAnimIndex;
 }
 
 const char* GetLastLayoutName(void) {
@@ -1752,7 +1752,7 @@ StringList* gGenericMenuList;
 UITable* gGenericUITable;
 CycleList* gGenericButtonList;
 NameList* gGenericTabList;
-int gUIWidgetGroup;
+int gUIWidgetAnimIndex;
 int lbl_8055EF3C;  // written, never read
 int gUIMode;
 const char* gLastMappedLayoutName;

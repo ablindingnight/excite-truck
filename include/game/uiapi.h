@@ -67,8 +67,8 @@ struct UIDesc {
     char style[0x20];   // 0x20 style name
     char name[0x40];    // 0x40 text / resource name ('#' = style reference)
     int field80, field84;
-    int window;         // 0x88 the widget's group in its window: the number UIHideGroup and UIShowGroup take
-    int group;          // 0x8C becomes the widget's style slot (UIWidget::style)
+    int group;          // 0x88 the widget's group in its window: the number UIHideGroup and UIShowGroup take
+    int animIndex;      // 0x8C the "anim_index" of the screen's animation file that moves and fades this widget
     int offColor, onColor, highlightColor;
     // Six words whose meaning depends on the widget kind: a colour, a count, a mode, a speed... TextBox,
     // ControlButton and CustomText read param2..param4 as a rotation (x, y, z, floats).
@@ -135,7 +135,7 @@ void ShowOkDialog(const char* title, const char* message);
 int ShowYesNoDialogWithPoll(const char* title, const char* message, int (*poll)(int*));
 int ShowYesNoDialogSimple(const char* title, const char* message, int defaultYes);
 int IsFirstLayout(void);
-int GetUIWidgetGroup(void);
+int GetUIWidgetAnimIndex(void);
 const char* GetLastLayoutName(void);
 void UIUpdateAnimeContext(s32 style_index, const UIContext* style);
 
