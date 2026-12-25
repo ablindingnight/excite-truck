@@ -942,7 +942,7 @@ public:
     virtual void End(void);
     virtual void Start(void);
     virtual void Restart(void);
-    virtual void Pause(void);
+    virtual void Step(void);
     virtual void Added(SurfBody* unused_body);
     virtual void Removed(SurfBody* unused_body);
     virtual void Hit(SurfBody* event, int car, const RVec3* unused_impulse);
@@ -3273,7 +3273,7 @@ inline void BetaMaster::Removed(Body* unused_body) {}
 
 inline void BetaMaster::Impulse(Body* unused_body, const RVec3* unused_point) {}
 
-inline void BetaMaster::Pause(void) {}
+inline void BetaMaster::Step(void) {}
 
 
 // Where a car's sound plays: shared mix (0) or routed to that player's own output (2); sound.cpp tests it as a flag.

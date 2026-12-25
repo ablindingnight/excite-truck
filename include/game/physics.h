@@ -41,7 +41,7 @@ void SetPhysicsFrame(s32 frame);
 void PhysicsUpdateFade(void);
 void UpdatePhysicsDeltaTime(void);
 void RestartPhysListeners(void);
-void NotifyPhysicsPaused(void);
+void NotifyPhysicsStep(void);
 void AddPhysicsListener(IRaceListener* l);
 void RemovePhysicsListener(IRaceListener* listener);
 void FormatRaceTimes(void);

@@ -9,7 +9,7 @@ public:
     virtual void Init(void) = 0;  // Init in physics.cpp's dispatch
     virtual void Start(void) = 0;  // Start in physics.cpp's dispatch
     virtual void Restart(void) = 0;  // Restart in physics.cpp's dispatch
-    virtual void Pause(void) = 0;  // Pause in physics.cpp's dispatch
+    virtual void Step(void) = 0;  // each physics step while the game is not paused (NotifyPhysicsStep)
     virtual void End(void) = 0;  // End in physics.cpp's dispatch
 };
 

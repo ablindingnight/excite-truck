@@ -37,7 +37,7 @@ public:
     virtual void Init(void);
     virtual void Start(void);
     virtual void Restart(void);
-    virtual void Pause(void);
+    virtual void Step(void);
     virtual void End(void);
 };
 

@@ -327,7 +327,7 @@ void InitSdDrive(void) {
     gSdInserted = (gSdDrive.flags >> 4) & 1;
 }
 
-void HandleDriveRemovalErrors(void) {
+void ShutdownSdDrive(void) {
     if (VFUnmountDrive(gSdDrive.letter, 1)) {
         DebugPrint("FAUnmount fails");
     }
@@ -1074,7 +1074,7 @@ void Mp3Shutdown(void) {
     }
     RemoveBackgroundFunction(UpdateMp3);
     WaitForMp3Thread();
-    HandleDriveRemovalErrors();
+    ShutdownSdDrive();
     delete[] gMp3DecoderHeap;
     gMp3DecoderHeap = 0;
     delete[] gPcmBuffer;

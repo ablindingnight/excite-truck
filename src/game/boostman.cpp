@@ -144,7 +144,7 @@ public:
     virtual void Init(void);
     virtual void Start(void);
     virtual void Restart(void);
-    virtual void Pause(void);
+    virtual void Step(void);
     virtual void End(void);
     virtual ~BoostMan(void);
     void Clear(void) {
@@ -404,7 +404,7 @@ static inline int Boosting(const CarBody* rec) {
 // risen the timer is set to 1, else it falls by 1 / 59.94 / 1.5; then, for a slot with a car, color1 is -1 and color0
 // 0xFFFFFF00 while the timer is above 0; color1 -1 and color0 0xFFFF0000 when flag is set; else color1 0xFF7F7F7F and
 // color0 0.
-void BoostMan::Pause(void) {
+void BoostMan::Step(void) {
     int i;
     for (i = 0; i < GetViewCount(); i++) {
         int car = cars[i];

@@ -397,7 +397,7 @@ void UpdatePhysicsTick(void) {
     ProcessLapCrossings();
     NetworkPhysicsPostStep();
     if (!paused) {
-        NotifyPhysicsPaused();
+        NotifyPhysicsStep();
         SetPhysicsFrame(gPhysicsFrame + 1);
     }
     ProfAdvancePhysicsTick();

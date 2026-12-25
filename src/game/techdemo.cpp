@@ -56,7 +56,7 @@ public:
     virtual void End(void);
     virtual void Start(void);
     virtual void Restart(void);
-    virtual void Pause(void);
+    virtual void Step(void);
     FixedSimpleArray<ActZone, 64> zones;  // offset 0x8
     Glow glow;                    // offset 0xA14
 };
@@ -96,7 +96,7 @@ inline void ActZone::Check(int car) {
     }
 }
 
-inline void TechDemoMaster::Pause(void) {
+inline void TechDemoMaster::Step(void) {
     int n = GetRacerCount();
     int c;
     for (c = 0; c < n; c++) {

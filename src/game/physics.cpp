@@ -594,7 +594,7 @@ void StartPhysListener(IRaceListener* listener) { listener->Start(); }
 
 void RestartPhysListener(IRaceListener* listener) { listener->Restart(); }
 
-void PausePhysicsListener(IRaceListener* listener) { listener->Pause(); }
+void StepPhysicsListener(IRaceListener* listener) { listener->Step(); }
 
 void EndPhysListener(IRaceListener* listener) { listener->End(); }
 
@@ -636,7 +636,7 @@ void StartPhysListeners(void) { InvokePhysicsListeners(StartPhysListener); }
 
 void RestartPhysListeners(void) { InvokePhysicsListeners(RestartPhysListener); }
 
-void NotifyPhysicsPaused(void) { InvokePhysicsListeners(PausePhysicsListener); }
+void NotifyPhysicsStep(void) { InvokePhysicsListeners(StepPhysicsListener); }
 
 void EndPhysListeners(void) { InvokePhysicsListeners(EndPhysListener); }
 

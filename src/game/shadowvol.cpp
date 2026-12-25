@@ -41,9 +41,9 @@ AnimObj* gShadowCasters[64];
 
 void ClearShadowVolumes(void);
 void InitializeStaticShadows(void);
-void UnloadModelInstances(void);
-void UpdateShadowAlpha(void);
-void DrawShadowVolumes(void);
+void FreeStaticShadows(void);
+void DrawStaticShadows(void);
+void DrawShadowCasters(void);
 void AddShadowCaster(AnimObj* c);
 void StoreStaticShadow(const char* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius);
 
@@ -54,15 +54,15 @@ void InitShadowVolumes(RaceSetup*) {
 }
 
 void FreeShadowVolumes(void) {
-    UnloadModelInstances();
+    FreeStaticShadows();
     gShadowCasterCount = 0;
 }
 
 void DrawShadowVolumePass(int) {
     if (BeginShadowAlphaDraw(gShadowColor)) {
         SetModelMirrored((GetWorldRaceOpts()->flags >> 1) & 1);
-        UpdateShadowAlpha();
-        DrawShadowVolumes();
+        DrawStaticShadows();
+        DrawShadowCasters();
         CopyScreenTexture();
     } else if (!gShadowVolumesFailed) {
         gShadowVolumesFailed = 1;
@@ -84,8 +84,8 @@ void SetShadowColor(u32 color) { gShadowColor = color; }
 
 void ClearShadowVolumes(void) { gShadowCasterCount = 0; }
 
-// Draws the registered shadow casters (the static shadows are drawn by UpdateShadowAlpha).
-void DrawShadowVolumes(void) {
+// Draws the registered shadow casters (the static shadows are drawn by DrawStaticShadows).
+void DrawShadowCasters(void) {
     for (int i = 0; i < gShadowCasterCount; i++) {
         gShadowCasters[i]->DrawShadow();
     }
@@ -104,7 +104,7 @@ void InitializeStaticShadows(void) {
 }
 
 // Frees the static shadows: unloads each one's model, then the list.
-void UnloadModelInstances(void) {
+void FreeStaticShadows(void) {
     for (int i = 0; i < gStaticShadowCount; i++) {
         mrModelUnload(gStaticShadows[i].inst);
     }
@@ -115,7 +115,7 @@ void UnloadModelInstances(void) {
 
 // Draws each static shadow volume: its alpha is its own within its radius of the camera (distance scaled by the view
 // aspect) and fades to 0 over the next 5; nothing is drawn at 0.
-void UpdateShadowAlpha(void) {
+void DrawStaticShadows(void) {
     ValVec3 camPos = GetCameraMatrix()->pos;
     for (int i = 0; i < gStaticShadowCount; i++) {
         StaticShadow* s = &gStaticShadows[i];
