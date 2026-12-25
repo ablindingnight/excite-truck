@@ -520,10 +520,10 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     *p->reader_idle_time_history = 0;
     *p->reader_thread_time_history = 0;
     if (fromMemory) {
-        p->audioMaxSize = (u32 *)((u8 *)name + 0x2C);
-        p->audioFlags = (u32 *)((u8 *)name + p->numAudio * 4 + 0x2C);
-        p->audioIds = (s32 *)((u8 *)name + p->numAudio * 8 + 0x2C);
-        p->setIndex = (s32 *)((u8 *)name + p->numAudio * 12 + 0x2C);
+        p->audioMaxSize = (u32 *)((u8 *)name + sizeof(hdr));
+        p->audioFlags = (u32 *)((u8 *)name + p->numAudio * 4 + sizeof(hdr));
+        p->audioIds = (s32 *)((u8 *)name + p->numAudio * 8 + sizeof(hdr));
+        p->setIndex = (s32 *)((u8 *)name + p->numAudio * 12 + sizeof(hdr));
     } else {
         p->reader.readHeader(&p->reader, -1, p->audioMaxSize, p->numAudio * 4);
         p->reader.readHeader(&p->reader, -1, p->audioFlags, p->numAudio * 4);
