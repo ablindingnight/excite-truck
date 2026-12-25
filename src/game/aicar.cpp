@@ -1456,9 +1456,9 @@ void UpdateAiTruckAttitude(AIDriver* driver) {
     GetGroundPointAndNormal(&pos, &up, 0);
     f32 h = MaxF(0.0f, driver->body->mtx.pos.y - pos.y);
     f32 vy = MinF(driver->body->vel.y, -0.01f);
-    bool air = -h / vy < 1.0f;
+    bool landingSoon = -h / vy < 1.0f;
     f32 gain = 5.0f;
-    if (air) {
+    if (landingSoon) {
         f32 a = gain * PSVECDotProduct(&up, &driver->body->mtx.rot.z);
         a = MinF(1.0f, a);
         driver->body->SetPitchInput(MaxF(a, -1.0f));
@@ -1644,13 +1644,13 @@ int ConsiderPassTarget(AIDriver* driver, const NearCar* nearby_car);
 // How many nearby cars each check may react to per frame.
 struct NearBudget {
     s32 avoid;
-    s32 block;
-    s32 draft;
+    s32 follow;
+    s32 pass;
 };
 
 static const NearBudget kNearBudget = {4, 0, 8};
 
-// Resets the avoidance state and runs the nearby cars (closest first) through the avoid / block / draft
+// Resets the avoidance state and runs the nearby cars (closest first) through the avoid / pass / follow
 // checks, each with its own budget.
 void ScanAiNearbyCars(AIDriver* driver) {
     DecayAiPassNudge(driver);
@@ -1683,11 +1683,11 @@ void ScanAiNearbyCars(AIDriver* driver) {
                 budget.avoid--;
             }
         } else {
-            if (budget.draft > 0 && ConsiderPassTarget(driver, &nearby_car)) {
-                budget.draft--;
+            if (budget.pass > 0 && ConsiderPassTarget(driver, &nearby_car)) {
+                budget.pass--;
             }
-            if (budget.block > 0 && CheckFollowTarget(driver, &nearby_car)) {
-                budget.block--;
+            if (budget.follow > 0 && CheckFollowTarget(driver, &nearby_car)) {
+                budget.follow--;
             }
         }
     }
@@ -1951,7 +1951,7 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
 void ConsiderFollowTarget(AIDriver* driver, s32 id, f32 prediction_time, f32 predicted_side, f32 relative_speed);
 
 // Unless flags & 2, passes a fast car (-vel.y over 10 mph, 5 for tail.car) near the lane, not rival, to
-// ConsiderFollowTarget. Its one caller's block budget (kNearBudget) is 0, so it never runs.
+// ConsiderFollowTarget. Its one caller's follow budget (kNearBudget) is 0, so it never runs.
 int CheckFollowTarget(AIDriver* driver, const NearCar* nearby_car) {
     int id;
     int r = 0;
@@ -2198,13 +2198,13 @@ void CheckAiCrowdedSides(AIDriver* driver) {
 // throttle/brake/gear from CalculateThrottleBrakeSplit with speed caps, launch and pit overrides, the reverse-out push, the
 // turbo decision and an extra downhill push along the ground when the car is over the turbo speed.
 void UpdateAiCarControls(AIDriver* d) {
-    f32 stopped;
+    f32 zero;
     f32 throttle = 1.0f;
-    stopped = 0.0f;
+    zero = 0.0f;
     f32 brake = 0.0f;
     f32 steer;
     // Choose steering (wide recovery vs target line) and split throttle, brake, and gear.
-    int rev = d->drive.target.speed < stopped;
+    int rev = d->drive.target.speed < zero;
     int wide = rev ? d->drive.target.y < -1.0f : d->drive.target.y > 1.0f;
     if (wide) {
         V2 v;
@@ -2212,7 +2212,7 @@ void UpdateAiCarControls(AIDriver* d) {
         v.y = 1.0f;
         f32 lat = SumProd(v.y, d->drive.dir.x, -v.x, d->drive.dir.y);
         if (rev) {
-            throttle = LerpRange(0.0f, 0.05f, 1.0f, 0.0f, FAbs(stopped));
+            throttle = LerpRange(0.0f, 0.05f, 1.0f, 0.0f, FAbs(zero));
             steer = (lat + 0.9f * d->body->avel.y) / d->wheel_lock;
             steer = Clamp(steer, -1.0f, 1.0f);
         } else {
@@ -2235,12 +2235,12 @@ void UpdateAiCarControls(AIDriver* d) {
     CarBody* car = d->body;
     CalculateThrottleBrakeSplit(&throttle, &brake, &sign, d->drive.target.speed,
                                 PSVECDotProduct(&car->mtx.rot.z, &car->vel), d->drive.target.k);
-    f32 grip = 0.0f;
+    f32 handbrake = 0.0f;
     if (d->mode == kAiModeGrid && GetGreenFlagTime() < d->now.time) {
         brake = 0.0f;
         CarBody* c = d->body;
         f32 speed = PSVECDotProduct(&c->mtx.rot.z, &c->vel);
-        grip = LerpRange(Mph(3.0f) + d->drive.target.speed, Mph(8.0f) + d->drive.target.speed, 0.0f, 1.0f, speed);
+        handbrake = LerpRange(Mph(3.0f) + d->drive.target.speed, Mph(8.0f) + d->drive.target.speed, 0.0f, 1.0f, speed);
         if (AbsFloat(d->drive.target.speed) <= FLT_EPSILON) {
             brake = 1.0f;
         }
@@ -2305,7 +2305,7 @@ void UpdateAiCarControls(AIDriver* d) {
         SetAiSteerDamping(d, 0);
         d->body->SetHandbrake(1.0f);
     } else {
-        d->body->SetHandbrake(grip);
+        d->body->SetHandbrake(handbrake);
     }
     int recentlyPlaced = 0;
     if (d->body->def.type == kCarPlayer) {

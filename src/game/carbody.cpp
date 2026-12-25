@@ -1005,8 +1005,8 @@ void CarBody::PreStep(void) {
 
     // Stunt landings: a level, gentle landing is an "OK landing", the tuner's word (boost and the good-landing award);
     // on a ramp a tilted one is a bad landing. The sunk-in-water flag is worked out further down.
-    int bad;
-    int hard;
+    int okLanding;
+    int levelLanding;
     int sunk;
     u32 jump;
     u32 ramp;
@@ -1039,13 +1039,13 @@ void CarBody::PreStep(void) {
             smooth = 1;
         }
         f32 tilt = PSVECDotProduct(&ground_normal, &mtx.rot.y);
-        bad = 0;
-        hard = 0;
+        okLanding = 0;
+        levelLanding = 0;
         if (!smooth && tilt > lim && airTime > landingTune.minAirTime) {
-            hard = 1;
+            levelLanding = 1;
         }
-        if (hard && sink < landingTune.maxSink) {
-            bad = 1;
+        if (levelLanding && sink < landingTune.maxSink) {
+            okLanding = 1;
         }
         if (!IsOverWater(mtx.pos)) {
             if (ramp) {
@@ -1055,7 +1055,7 @@ void CarBody::PreStep(void) {
                     }
                     bad_landing_bounce_time = gBadLandingBounceTime;
                     AwardBetaCar(index, kAwardBadLanding, 0.9f - tilt);
-                } else if (bad && NearZero(damage)) {
+                } else if (okLanding && NearZero(damage)) {
                     driveBoostActive = 0;
                     f32 b2;
                     f32 boost = landingTune.maxBoostTime;
@@ -1072,7 +1072,7 @@ void CarBody::PreStep(void) {
             }
             if (jump && HasReachedJumpAirTime() && IsCarInBoostArea(index)) {
                 AwardBetaCar(index, kAwardBoostAreaJump, 0.0f);
-                if (bad) {
+                if (okLanding) {
                     AwardBetaCar(index, kAwardGoodLanding, sink);
                 }
             }
@@ -1654,7 +1654,7 @@ void StepCarBodies(void) {
         f32 slide;
         int surf;
         f32 s6;
-        int landing;
+        int justHit;
         int wet2;
         f32 cut;
         f32 s;
@@ -1671,25 +1671,25 @@ void StepCarBodies(void) {
         for (int k = 0; k < 4; k++) {
             surf = e->surface[k] > surf ? e->surface[k] : surf;
         }
-        f32 wet;
+        f32 spinGrip;
         f32 hb;
         st = GetSurfType(surf);
         f32 bk;
         if (!NearZero(car->spinout_time_left)) {
-            wet = LerpRange(0.25f, 0.5f, 0.1f, 1.0f, 4.0f - car->spinout_time_left);
+            spinGrip = LerpRange(0.25f, 0.5f, 0.1f, 1.0f, 4.0f - car->spinout_time_left);
         } else {
-            wet = 1.0f;
+            spinGrip = 1.0f;
         }
         f32 slip;
-        grip = st->grip * wet;
-        slip = st->slip * wet;
+        grip = st->grip * spinGrip;
+        slip = st->slip * spinGrip;
         f32 gas;
         f32 steerK;
-        landing = 0;
+        justHit = 0;
         if (PhysicsTime() - car->last_hit_time < 0.5f && car->speed < Mph(20.0f)) {
-            landing = 1;
+            justHit = 1;
         }
-        if (car->groundedWheels >= 3 && !landing) {
+        if (car->groundedWheels >= 3 && !justHit) {
             f32 k;
             f32 drag;
             f32 speed = PSVECMag(&car->vel);
@@ -1735,7 +1735,7 @@ void StepCarBodies(void) {
         }
         // Write updated drag, tyre force fit, and damaged-wheel wobble to the solver.
         GVec4 v = GVec4(x->drag_and_height);
-        f32 brake;
+        f32 clutch;
         if (car->airTime > 0.25f) {
             s6 = v.w * heatTune.airDragScale;
         } else {
@@ -1929,14 +1929,14 @@ void StepCarBodies(void) {
         if (slide > 0.0f && down) {
             gas = throttle < 1.0f - cut ? throttle : 1.0f - cut;
         }
-        brake = car->clutch_engagement;
+        clutch = car->clutch_engagement;
         throttle = MaxF(gas, (1.0f / 600.0f) * (1800.0f - rpmT));
         if (rpmT > elem->redline) {
             throttle = 0.0f;
         }
         hold = car->handbrake_input;
         bk = Clamp((rpmT - 1000.0f - 2000.0f * throttle) / 2000.0f, 0.0f, 1.0f);
-        brake = MinF(bk, brake);
+        clutch = MinF(bk, clutch);
         if (car->speed > Mph(10.0f) && car->driven_wheel_speed > Mph(10.0f) + 1.6f * car->speed) {
             throttle = 0.0f;
         }
@@ -1944,7 +1944,7 @@ void StepCarBodies(void) {
             throttle = 0.0f;
         }
         if ((f32)!NearZero(gear->shiftTime)) {  // a bool converted to float
-            brake = 0.0f;
+            clutch = 0.0f;
         }
         // Enforce surface/boost top-speed cap, push solver controls, and post-step.
         boosting = 1;
@@ -1967,7 +1967,7 @@ void StepCarBodies(void) {
         } else if (off) {
             vmax = vmax * gOffroadSpeedFactor;
         }
-        if (car->speed > vmax && brake > 0.5f && car->type == 'PCAR') {
+        if (car->speed > vmax && clutch > 0.5f && car->type == 'PCAR') {
             out = 1.0f - 0.225f * (car->speed - vmax);
             if (0.0f > out) {
                 out = 0.0f;
@@ -1987,7 +1987,7 @@ void StepCarBodies(void) {
         }
         out = throttle;
         car->drive_throttle = out;
-        car->drive_brake = brake;
+        car->drive_brake = clutch;
         GVec4 a = GVec4(x->drag_and_height);
         a.w = car->setupA.collideCmHeight - car->setupA.cmHeight;
         f32 zeroMagnitude = FAbs(car->spinout_time_left);
@@ -2008,7 +2008,7 @@ void StepCarBodies(void) {
         rpm.w = gw;
         c->engine_state = MVec4(rpm.x, rpm.y, rpm.z, rpm.w);
         wa = gear->drive_ratio;
-        c->controls = MVec4(steerK, rpmT < 9500.0f ? out : 0.0f, brake, wa);
+        c->controls = MVec4(steerK, rpmT < 9500.0f ? out : 0.0f, clutch, wa);
         bk2 = car->brake_input;
         hb = 8.0f * hold;
         if (bk2 > hb) {
