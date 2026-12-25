@@ -2,7 +2,7 @@
 // players come first, then randomly shuffled AI drivers, vehicles and body colours, optionally
 // overridden by the track's "force_chassis" or an event's explicit "vehicle_map". The "DAVMap" /
 // "davmap:" messages give the name.
-// Built by gamedo's SetupGameDo (BuildDAVMap) before a race.
+// Built by gamedo's SetupGameDo (DAVMap::Build) before a race.
 // Talks to: driver, carclass, eve, random.
 #include <string.h>
 #include <stdlib.h>
@@ -219,25 +219,25 @@ void ApplyForceChassis(DAVMap* map, s32 track) {
 
 // If the track has a vehicle_map node, sets vehicles from it: player_vehicle for the players, otherwise carN (N is
 // the map slot, from 1) or default_vehicle. A name of "*" leaves the vehicle as it was.
-void ApplyVehicleMap(DAVMap* map, s32 track) {
+void DAVMap::ApplyVehicleMap(s32 track) {
     ValueNode* node = GetTrack(track)->node->FindChild("vehicle_map");
 
     if (node != NULL) {
         DebugPrint("davmap: eve contains explicit vehicle map");
         const char* def = node->GetString("default_vehicle", NULL);
         const char* player = node->GetString("player_vehicle", NULL);
-        for (int i = 0; i < map->num_vehicles; i++) {
+        for (int i = 0; i < num_vehicles; i++) {
             BOOL is_player = 0;
 
             for (int j = 0; j < GetNumPlayers(); j++) {
-                if (map->drivers[i] == GetPlayerDriver(j)->id) {
+                if (drivers[i] == GetPlayerDriver(j)->id) {
                     is_player = 1;
                     break;
                 }
             }
             if (player != NULL && is_player) {
                 if (strcasecmp(player, "*") != 0) {
-                    map->vehicles[i] = FindVehicleNamed(player, 0)->id;
+                    vehicles[i] = FindVehicleNamed(player, 0)->id;
                 }
             } else {
                 char key[0x20];
@@ -245,7 +245,7 @@ void ApplyVehicleMap(DAVMap* map, s32 track) {
                 SafeSprintf(key, sizeof(key), "car%d", i + 1);
                 const char* name = node->GetString(key, def);
                 if (strcasecmp(name, "*") != 0) {
-                    map->vehicles[i] = FindVehicleNamed(name, 0)->id;
+                    vehicles[i] = FindVehicleNamed(name, 0)->id;
                 }
             }
         }
@@ -275,7 +275,7 @@ void DAVMap::Append(DAVMap* other) {
 
 // Builds the map for a race: the AI racers (filling up to the racer count) first, then the players;
 // then the forced chassis and the vehicle map are applied.
-void BuildDAVMap(DAVMap* out, s32 track) {
+void DAVMap::Build(s32 track) {
     DAVMap players;
     DAVMap ai;
 
@@ -283,11 +283,11 @@ void BuildDAVMap(DAVMap* out, s32 track) {
     AddPlayers(&players);
     int n = GetNumRacers(track) - players.num_drivers;
     BuildAIMap(&ai, n < 0 ? 0 : n, &players);
-    memset(out, 0, sizeof(DAVMap));
-    out->Append(&ai);
-    out->Append(&players);
-    ApplyForceChassis(out, track);
-    ApplyVehicleMap(out, track);
+    memset(this, 0, sizeof(DAVMap));
+    Append(&ai);
+    Append(&players);
+    ApplyForceChassis(this, track);
+    ApplyVehicleMap(track);
     FreeCarClassFile();
 }
 

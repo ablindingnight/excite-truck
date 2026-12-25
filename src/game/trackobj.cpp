@@ -534,7 +534,6 @@ ObjDesc* CreateAnimDesc(ValueNode* node) { return new ("AnimDI") AnimDesc(node);
 ObjDesc* CreateSoundDescriptor(ValueNode* vn) { return new ("SoundDI") SoundDesc; }
 
 int IsTypeInSkipList(ValueNode* node);
-int ParseObstacleData(ObstacleDesc* obstacle_desc, ValueNode* node);
 
 
 // Reads phys with ParseObstacleData and sets flags from the node: 4 unless the type is "floater" or "gfx", then 1,
@@ -543,7 +542,7 @@ int ParseObstacleData(ObstacleDesc* obstacle_desc, ValueNode* node);
 inline ObstacleObjDesc::ObstacleObjDesc(ValueNode* node) {
     flags = 0;
     phys.kind = 0;
-    ParseObstacleData(&phys, node);
+    phys.ParseData(node);
     if (!IsTypeInSkipList(node)) {
         flags |= 4;
     }
@@ -706,29 +705,29 @@ static inline void ReadShape(ObstacleDesc* obstacle_desc, ValueNode* node) {
 // Unless the node's type is "floater" or "gfx" (kind 0, returns 0), fills an 'OBST' description and returns 1:
 // collide_ground sets flag 4 (true) or 8 (false); mass (default 1000), mx, my, mz (10000, into ix, iy, iz), surf_type
 // (surface 100 when absent) and friction (1), then the shape from ReadShape.
-int ParseObstacleData(ObstacleDesc* obstacle_desc, ValueNode* node) {
-    if (!IsSkipType(node)) {
-        obstacle_desc->kind = 'OBST';
-        obstacle_desc->size = sizeof(ObstacleDesc);
-        obstacle_desc->flags = 0;
-        if (node->Has("collide_ground")) {
-            if (node->GetBoolValue("collide_ground")) {
-                obstacle_desc->flags |= 4;
+int ObstacleDesc::ParseData(ValueNode* settings) {
+    if (!IsSkipType(settings)) {
+        kind = 'OBST';
+        size = sizeof(ObstacleDesc);
+        flags = 0;
+        if (settings->Has("collide_ground")) {
+            if (settings->GetBoolValue("collide_ground")) {
+                flags |= 4;
             } else {
-                obstacle_desc->flags |= 8;
+                flags |= 8;
             }
         }
-        obstacle_desc->node = 0;
-        obstacle_desc->mass = node->GetFloat("mass", 1000.0f);
-        obstacle_desc->ix = node->GetFloat("mx", 10000.0f);
-        obstacle_desc->iy = node->GetFloat("my", 10000.0f);
-        obstacle_desc->iz = node->GetFloat("mz", 10000.0f);
-        obstacle_desc->surface = node->Has("surf_type") ? GetSurfaceTypeId(node->GetValue("surf_type")) : 100;
-        obstacle_desc->friction = node->GetFloat("friction", 1.0f);
-        ReadShape(obstacle_desc, node);
+        node = 0;
+        mass = settings->GetFloat("mass", 1000.0f);
+        ix = settings->GetFloat("mx", 10000.0f);
+        iy = settings->GetFloat("my", 10000.0f);
+        iz = settings->GetFloat("mz", 10000.0f);
+        surface = settings->Has("surf_type") ? GetSurfaceTypeId(settings->GetValue("surf_type")) : 100;
+        friction = settings->GetFloat("friction", 1.0f);
+        ReadShape(this, settings);
         return 1;
     }
-    obstacle_desc->kind = 0;
+    kind = 0;
     return 0;
 }
 

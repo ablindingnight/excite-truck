@@ -103,7 +103,7 @@ void SetupGameDo(GameDoSetup* setup, int track, int eve, int difficulty) {
     UnloadAllSlotPaths();
     UIEnd();
     SetRaceTrackFromEvent(setup, track, eve);
-    BuildDAVMap(&setup->dav, track);
+    setup->dav.Build(track);
     BeginRaceCarStates(setup, &setup->dav, 0, 1);
     DAVMap rev;
     BuildReversedMap(&rev, setup->opts.event, &setup->dav);

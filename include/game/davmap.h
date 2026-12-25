@@ -9,6 +9,8 @@ class DAVMap {
 public:
     void Add(s32 driver, s32 vehicle);
     void Append(DAVMap* other);
+    void ApplyVehicleMap(s32 track);
+    void Build(s32 track);
 
     s32 num_drivers;   // offset 0x0
     s32 drivers[kRaceCarSlots];    // offset 0x4
@@ -16,7 +18,6 @@ public:
     s32 vehicles[kRaceCarSlots];   // offset 0x28
 };
 
-void BuildDAVMap(DAVMap* out, s32 track);
 void BuildReversedMap(DAVMap* out, s32 event, const DAVMap* src);
 void SetForcedRacers(const char* arg);
 void SetForceChassis(const char* arg);

@@ -40,6 +40,7 @@ enum ObstacleShape {
 // gets it as its BodyDesc.
 struct ObstacleDesc : RigidDesc {  // kind: 'OBST'
     ObstacleDesc(void);
+    int ParseData(ValueNode* settings);
     ValMatrix frame;  // offset 0x18
     s32 surface;      // offset 0x48
     f32 friction;     // offset 0x4C
