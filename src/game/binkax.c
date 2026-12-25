@@ -200,7 +200,7 @@ static s32 Ready(StreamTrack *track) {
             goto silence;
         }
         track->lastTime = now;
-    compute:
+    compute:  // the first turn enters here when the position was read a moment ago
         if (pos < track->writePos) {
             space = pos + track->bufSize - track->writePos;
         } else {
@@ -213,7 +213,7 @@ static s32 Ready(StreamTrack *track) {
         if (space < track->threshold) {
             break;
         }
-    silence:
+    silence:  // the voices have outrun the data, or a whole interval has passed
         track->dirty = 1;
         clear(track->voices, track->writePos, track->chunk * 2);
         track->writePos += track->chunk * 2;
@@ -223,7 +223,7 @@ static s32 Ready(StreamTrack *track) {
     }
     track->pending = space;
     try_a_mix(track);
-done:
+done:  // also the way out when there is not yet room for a chunk
     return 0;
 }
 
@@ -503,7 +503,7 @@ void intelendian(u32 *data, u32 size) {
 // Returns the bytes read, or 0 when the drive reports an error.
 u32 radreadngc(void *file, u32 offset, u8 *dest, u32 bytes) {
     u8 buf[0x400 + 31];
-    u8 *aligned = (u8 *)(((UPtrInt)buf + 31) & ~31);
+    u8 *aligned = (u8 *)(((UPtrInt)buf + 31) & ~31);  // the first 32-byte boundary in buf
     u32 cap = ((UPtrInt)(buf + sizeof(buf)) - (UPtrInt)aligned) & ~31;
     u32 total = 0;
     u32 chunk;
@@ -530,7 +530,7 @@ u32 radreadngc(void *file, u32 offset, u8 *dest, u32 bytes) {
                 return 0;
             }
         }
-    done:
+    done:  // the read has finished
         if (chunk > bytes) {
             chunk = bytes;
         }

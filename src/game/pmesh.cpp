@@ -144,7 +144,7 @@ void FindSphereMeshContacts(PMesh* mesh, const ValVec3* pos, RVec3* out, int* co
                     out[n++] = w;
                 }
             }
-        next:;
+        next:;  // the edge loop jumps here when the sphere is more than its radius outside an edge
         }
     }
     *count = n;
@@ -209,7 +209,7 @@ int RaycastPMesh(PMesh* mesh, const ValVec3* org, const ValVec3* dir, f32* t, Va
 void SwapPMesh(PMesh* mesh) {
     int i;
     SwapWords(mesh, sizeof(PMesh) / sizeof(u32));
-    u8* tableCursor = (u8*)(mesh + 1);
+    u8* tableCursor = (u8*)(mesh + 1);  // the tables start right after the header
     mesh->cells = (PCell*)tableCursor;
     tableCursor += mesh->numCells * sizeof(PCell);
     mesh->verts = (ValVec3*)tableCursor;

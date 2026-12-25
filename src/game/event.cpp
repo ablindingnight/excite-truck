@@ -39,7 +39,7 @@ void EventUnInstallHandler(EventHandler h) {
             }
         }
     }
-done:
+done:  // also reached from inside both loops, once the handler is removed
     if (!found) {
         GamePanic("EventUnInstallHandler: Can't find handler!");
     }

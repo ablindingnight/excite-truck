@@ -222,11 +222,13 @@ s32 Wheel::FillPacket(RPacket* packet) {
 void Wheel::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {
     *na = GetPacketSize(a);
     *nb = GetPacketSize(b);
-    if (*(const u8*)a && *(const u8*)b) {
+    const u8* pa = (const u8*)a;  // a wheel's packet is its live byte, then the body's packet if it is live
+    const u8* pb = (const u8*)b;
+    if (pa[0] && pb[0]) {
         s32 sa;
         s32 sb;
         live = 1;
-        RigidBody::ApplyPackets((const RPacket*)((const u8*)a + 1), (const RPacket*)((const u8*)b + 1), t, &sa, &sb);
+        RigidBody::ApplyPackets((const RPacket*)(pa + 1), (const RPacket*)(pb + 1), t, &sa, &sb);
     } else {
         live = 0;
         mtx.pos.y = -500.5f;

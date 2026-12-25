@@ -74,6 +74,7 @@ struct SimpleHeap {
         GamePanic("SimpleHeap: out of memory for %d byte allocation.", size);
     }
     s32 RoundUp(s32 size) { return (size + align) & ~align; }
+    // A block's data starts one alignment step past the block's own start (align holds the alignment - 1).
     void* Data(HeapBlock* block) { return (u8*)block + align + 1; }
     void* End(HeapBlock* block) { return (u8*)Data(block) + block->size; }
     void InitBlock(HeapBlock* block, s32 size) {
@@ -141,7 +142,7 @@ struct SimpleHeap {
         DebugPrint("\t%dK total", nfree >> 10);
     }
     void Free(void* p) {
-        HeapBlock* block = (HeapBlock*)((u8*)p - (align + 1));
+        HeapBlock* block = (HeapBlock*)((u8*)p - (align + 1));  // back from the data to its block (see Data)
         HeapBlock** link;  // one cursor for both loops
         for (link = &used; *link; link = &(*link)->next) {
             if (*link == block) {

@@ -546,7 +546,7 @@ static inline void FixBones(MBoneTable* bones) {
             t = b[1];
             b[1] = b[2];
             b[2] = t;
-            b = (u8*)(w + 1);
+            b = (u8*)(w + 1);  // the pair's second word
             t = b[0];
             b[0] = b[3];
             b[3] = t;

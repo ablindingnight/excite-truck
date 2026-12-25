@@ -239,7 +239,7 @@ int AllocateVideoFrames(Video* video) {
     void* mem = radmalloc(ramps + frame * video->info.count + 0x7F);
     if (mem) {
         video->mem = mem;
-        u8* p = (u8*)(((UPtrInt)mem + 0x7F) & ~0x7F);
+        u8* p = (u8*)(((UPtrInt)mem + 0x7F) & ~0x7F);  // the first 128-byte boundary in the block
         for (int k = 0; k < video->info.count; k++) {
             if (video->info.frames[k].y.wanted) {
                 video->info.frames[k].y.buffer = p;
@@ -275,7 +275,7 @@ int AllocateVideoFrames(Video* video) {
         BuildVideoRampTextures(video, p);
         return 1;
     }
-fail:
+fail:  // no memory, or a plane's texture object could not be made
     FreeVideoMemory(video);
     return 0;
 }

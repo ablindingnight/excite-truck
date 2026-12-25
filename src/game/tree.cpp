@@ -426,7 +426,7 @@ void LoadTreeListFile(void) {
     if (gTreeListFile) {
         if (version == 2) {
             if (swapped) {
-                LoadListFile(gTreeListFile, (u8*)(gTreeListFile + 1));
+                LoadListFile(gTreeListFile, (u8*)(gTreeListFile + 1));  // offsets count from the header's end
             }
             for (int i = 0; i < gTreeTypes.count; i++) {
                 TreeType* t = &gTreeTypes[i];

@@ -682,6 +682,7 @@ s64 GetPhysClockDeviation(PhysClock* clock) {
 
 s32 GetPhysicsTickDeviation(PhysClock* clock) { return GetPhysClockDeviation(clock) / 16683; }
 
+// Replay handler for a print event: a 16-bit length, a second 16-bit word, then the text. Returns the length + 4.
 s32 HandlePhobPrintEvent(u8* data, s32) {
     const u16* message = (const u16*)data;
     PhobPrint((const char*)(message + 2));

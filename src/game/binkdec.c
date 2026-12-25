@@ -1786,7 +1786,7 @@ void *radmalloc(s32 bytes) {
     result = (PtrInt)malloc(bytes + 0x40);
     if (result == 0) return 0;
     mode = 0;
-got_memory:
+got_memory:  // the block is from the game's own malloc function (mode 3) or from malloc (mode 0)
     base = result;
     offset = 0x40 - (base & 0x1F);
     result += offset;
@@ -4396,7 +4396,7 @@ void ReadBPLossless(s16 *block, BitReader8011 *bits) {
                         *p = 0;
                         e = e >> 2;
                         p++;
-                    group4:
+                    group4:  // case 0 jumps here too
                         BINK_GETESC(esc, v, width);
                         if (esc) {
                             *--start = ((e) << 2) + 3;
@@ -4467,7 +4467,7 @@ void ReadBPLossless(s16 *block, BitReader8011 *bits) {
                         *p = 0;
                         e = e >> 2;
                         p++;
-                    group4s:
+                    group4s:  // case 0 jumps here too
                         BINK_GETBIT(bit);
                         if (bit & 1) {
                             *--start = ((e) << 2) + 3;
@@ -4651,7 +4651,7 @@ void readlossy(s8* block, BitReader8011* bits, u32 limit) {
                             *p = 0;
                             e = e >> 2;
                             p++;
-                            group4:
+                            group4:  // case 0 jumps here too
                         // Decode 4 entries (e..e+3): defer zeros, read signs for non-zeros.
                         if (avail == 0) {
                             bit = *next;
@@ -4813,7 +4813,7 @@ void readlossy(s8* block, BitReader8011* bits, u32 limit) {
     }
 
     // Write updated bit-reader cursor and buffered bits back to the caller.
-    done:
+    done:  // also reached from inside the loops when the limit is reached
     bits->next = next;
 
     bits->value = value;

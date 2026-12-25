@@ -102,8 +102,8 @@ public:
     virtual void Align(s32 align) {
         if (align > 64) {
             UPtrInt top = (UPtrInt)base + used;
-            if ((top + 64) & (align - 1)) {
-                u8* p = (u8*)Alloc((align - ((top + 128) & (align - 1))) & (align - 1), "internal", 3);
+            if ((top + sizeof(StackBlock)) & (align - 1)) {
+                void* p = Alloc((align - ((top + 2 * sizeof(StackBlock)) & (align - 1))) & (align - 1), "internal", 3);
                 ((StackBlock*)p - 1)->inUse = 0;
             }
         }
@@ -348,7 +348,7 @@ void* StackHeap::Alloc(s32 size, const char* name, int type) {
         b->inUse = 1;
         return b->data;
     }
-    if (size + used + 64 >= this->size) {
+    if (size + used + (int)sizeof(StackBlock) >= this->size) {
         Dump(1);
         GamePanic("MemAlloc(%s, %d): exceeded stack", name, size);
     }
@@ -369,7 +369,7 @@ void* StackHeap::Alloc(s32 size, const char* name, int type) {
     for (q = data + b->request; q < data + MemAlignUp(b->request, 4); q++) {
         *q = FILL_BYTE;
     }
-    used += size + 64;
+    used += size + sizeof(StackBlock);
     if (used < this->size) {
         u32* c = (u32*)&b->data[MemAlignUp(b->request, 4)];
         *c = STACK_COOKIE;
@@ -422,7 +422,7 @@ void StackHeap::Free(void* p, int type) {
         t->prev = 0;
     }
     if (top) {
-        used = ((u8*)top - base) + (top->size + 64);
+        used = ((u8*)top - base) + (top->size + sizeof(StackBlock));
     } else {
         used = 0;
     }
@@ -444,10 +444,10 @@ void StackHeap::Dump(int flags) {
             bool internal = strcmp(b->name, "internal") == 0;
             DebugPrint("%s%-16.16s  %10d bytes  %10x", b->inUse && !internal ? "" : "!", b->name, b->size, b);
             if (!b->inUse) {
-                wasted += b->size + 64;
+                wasted += b->size + sizeof(StackBlock);
             }
             count++;
-            off += b->size + 64;
+            off += b->size + sizeof(StackBlock);
             if (!(off & 31)) {
                 BusyWaitMilliseconds(1);
             }
@@ -468,7 +468,7 @@ void StackHeap::Verify(void) {
         if (b->cookie != STACK_COOKIE) {
             GamePanic("MemVerifyAll fails %x", b);
         }
-        off += b->size + 64;
+        off += b->size + sizeof(StackBlock);
     }
 }
 

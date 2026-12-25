@@ -419,7 +419,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     if ((hdr.magic != 'fKIB' && hdr.magic != 'gKIB' && hdr.magic != 'hKIB' && hdr.magic != 'iKIB') ||
         local.reader.readError != 0) {
         BinkSetError((u8 *)gBinkErrorStrings + 0x14);
-    close:
+    close:  // the shared failure exit
         if (!(flags & 0x04000000)) {
             local.reader.close(&local.reader);
         }
@@ -516,7 +516,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     }
     p = bpopmalloc(&local, sizeof(StreamPlayer));
     if (p == 0) {
-    nomem:
+    nomem:  // also reached from freeplayer below
         BinkSetError((u8 *)gBinkErrorStrings + 0x59);
         goto close;
     }
@@ -579,7 +579,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
         if (any) {
             p->extra = buf = bpopmalloc(p, sizeof(fb));
             if (buf == 0) {
-            freeplayer:
+            freeplayer:  // frees the player, then reports no memory
                 radfree(p);
                 goto nomem;
             }
@@ -814,7 +814,7 @@ s32 BinkDoFrame(StreamPlayer *player) {
             }
         }
         j = -1;
-    found:
+    found:  // j is the output track that plays sound i, or -1
         if (j != -1 && size != 0) {
             src = data;
             remaining = *(u32 *)src;
