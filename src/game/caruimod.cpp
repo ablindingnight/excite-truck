@@ -341,9 +341,9 @@ void CarUIModel::DrawShadow(void) {
     DrawModelShadowVolume(shadow, &frame, -1, 40.0f);
     for (int i = 0; i < 4; i++) {
         if (IsFront(i)) {
-            DrawWheelShadow(fwheels, &wheels[i], 40.0f);
+            fwheels->DrawShadow(&wheels[i], 40.0f);
         } else {
-            DrawWheelShadow(rwheels, &wheels[i], 40.0f);
+            rwheels->DrawShadow(&wheels[i], 40.0f);
         }
     }
 }

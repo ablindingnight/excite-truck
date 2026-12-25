@@ -13,7 +13,14 @@ struct WheelMod {
     WheelMod(const char* name);
     ~WheelMod(void);
     void PoseFromState(const CarDrawWheel* wheel_state, const ValMatrix* car_frame, f32 scale);
+    void DrawSpinning(f32 unused, int lod0);
+    void UpdateSpin(f32 unused);
     void DrawModel(const ValMatrix* wheel_frame);
+    void DrawShadowLod(f32 d2, f32 height);
+    void DrawShadow(const ValMatrix* wheel_frame, f32 height);
+    void DrawGroundShadow(const ValMatrix* wheel_frame, s16 hint);
+    int GetLODFromDistance(const ValVec3* pos);
+    void RotateForSpin(int lod, f32 spin_angle);
     void CheckEntryDuplicate(void);
     void ValidateEntry(void);
     f32 GetTireRadius(void);
@@ -35,12 +42,7 @@ void DeleteWheelMod(WheelMod* w);
 void UnloadWheelMod(WheelMod* w);
 s32 GetWheelModSize(void);
 WheelMod* CreateWheelModIn(const char* cls, void* mem);
-void DrawSpinningWheel(WheelMod* w, f32 unused, int lod0);
-void UpdateWheelSpin(WheelMod* w, f32 unused);
 WheelMod* GetWheelMod(s32 car, s32 index);
-void DrawWheelGroundShadow(WheelMod* wheel, const ValMatrix* wheel_frame, s16 hint);
-void DrawWheelShadowLod(WheelMod* wheel, f32 d2, f32 height);
-void DrawWheelShadow(WheelMod* wheel, const ValMatrix* wheel_frame, f32 height);
 
 // A loose wheel as the world draws it.
 class WheelAnim : public AnimObj {
@@ -53,7 +55,7 @@ public:
     }
     virtual void DrawShadow(void) {
         if (wheel) {
-            DrawWheelGroundShadow(wheel, &frame, Flags());
+            wheel->DrawGroundShadow(&frame, Flags());
         }
     }
     virtual void Set(const AnimSlot* anim_slot) {

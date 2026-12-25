@@ -82,8 +82,6 @@ void UnloadWheelLodModels(void);
 void ClearWheelModTable(void);
 void CheckWheelsFreed(void);
 WheelClass* FindOrCreateWheel(const char* name);
-int GetWheelLODFromDistance(WheelMod* w, const ValVec3* pos);
-void RotateWheelForSpin(WheelMod* w, int lod, f32 spin);
 s32 GetWheelSlotIndex(s32 car, s32 index);
 u32 CreateModelMaskFromState(u32 state);
 
@@ -378,15 +376,15 @@ void WheelMod::PoseFromState(const CarDrawWheel* wheel_state, const ValMatrix* c
     }
 }
 
-void DrawSpinningWheel(WheelMod* w, f32 unused, int lod0) {
-    if (w->state != 3) {
-        RotateWheelForSpin(w, lod0 ? 0 : GetWheelLODFromDistance(w, &w->mtx.pos), w->spin);
+void WheelMod::DrawSpinning(f32 unused, int lod0) {
+    if (state != 3) {
+        RotateForSpin(lod0 ? 0 : GetLODFromDistance(&mtx.pos), spin);
     }
 }
 
-void UpdateWheelSpin(WheelMod* w, f32 unused) {
-    if (w->state != 3) {
-        RotateWheelForSpin(w, 0, w->spin);
+void WheelMod::UpdateSpin(f32 unused) {
+    if (state != 3) {
+        RotateForSpin(0, spin);
     }
 }
 
@@ -394,9 +392,9 @@ void WheelMod::DrawModel(const ValMatrix* wheel_frame) {
     DrawModelMasked(cls->lods[0].slow[side], wheel_frame, 0, CreateModelMaskFromState(0));
 }
 
-void DrawWheelShadowLod(WheelMod* wheel, f32 d2, f32 height) {
-    WheelShadow* shadow = &wheel->cls->shadow;
-    if (d2 > shadow->offDist2 || wheel->state == 3) {
+void WheelMod::DrawShadowLod(f32 d2, f32 height) {
+    WheelShadow* shadow = &cls->shadow;
+    if (d2 > shadow->offDist2 || state == 3) {
         return;
     }
     int i;
@@ -405,21 +403,21 @@ void DrawWheelShadowLod(WheelMod* wheel, f32 d2, f32 height) {
     if (i < 0) {
         return;
     }
-    DrawModelShadowVolume(shadow->lods[i].model, &wheel->mtx, -1, shadow->baseLen + height);
+    DrawModelShadowVolume(shadow->lods[i].model, &mtx, -1, shadow->baseLen + height);
 }
 
-void DrawWheelShadow(WheelMod* wheel, const ValMatrix* wheel_frame, f32 height) {
-    if (wheel->cls->shadow.count > 0) {
-        DrawModelShadowVolume(wheel->cls->shadow.lods[0].model, wheel_frame, -1, height);
+void WheelMod::DrawShadow(const ValMatrix* wheel_frame, f32 height) {
+    if (cls->shadow.count > 0) {
+        DrawModelShadowVolume(cls->shadow.lods[0].model, wheel_frame, -1, height);
     }
 }
 
 
-void DrawWheelGroundShadow(WheelMod* wheel, const ValMatrix* wheel_frame, s16 hint) {
-    WheelShadow* s = &wheel->cls->shadow;
+void WheelMod::DrawGroundShadow(const ValMatrix* wheel_frame, s16 hint) {
+    WheelShadow* s = &cls->shadow;
     f32 zoom = GetViewAspectScale(-1);
     zoom = Sq(zoom);
-    f32 d2 = GetSquaredDistanceToCamera(&wheel->mtx.pos);
+    f32 d2 = GetSquaredDistanceToCamera(&mtx.pos);
     d2 *= zoom;
     int i;
     for (i = s->count - 1; i >= 0 && d2 < s->lods[i].dist; i--) {
@@ -434,36 +432,36 @@ void DrawWheelGroundShadow(WheelMod* wheel, const ValMatrix* wheel_frame, s16 hi
 
 f32 WheelMod::GetTireRadius(void) { return cls->tireRadius; }
 
-int GetWheelLODFromDistance(WheelMod* w, const ValVec3* pos) {
+int WheelMod::GetLODFromDistance(const ValVec3* pos) {
     f32 zoom = GetViewAspectScale(-1);
     zoom = Sq(zoom);
     f32 d2 = GetSquaredDistanceToCamera(pos);
     d2 *= zoom;
-    for (int i = 0; i < w->cls->numLods; i++) {
-        if (d2 < w->cls->lods[i].dist2) {
+    for (int i = 0; i < cls->numLods; i++) {
+        if (d2 < cls->lods[i].dist2) {
             return i;
         }
     }
-    return w->cls->numLods - 1;
+    return cls->numLods - 1;
 }
 
-void RotateWheelForSpin(WheelMod* w, int lod, f32 spin) {
-    int left = w->index == 0 || w->index == 2;
-    u32 fast = (w->state >> 4) & 1;
-    WheelLod* l = &w->cls->lods[lod];
-    ValMatrix m = w->mtx;
+void WheelMod::RotateForSpin(int lod, f32 spin_angle) {
+    int left = index == 0 || index == 2;
+    u32 fast = (state >> 4) & 1;
+    WheelLod* l = &cls->lods[lod];
+    ValMatrix m = mtx;
     if (l->spin) {
-        TurnEuler(&m.rot, RVec3(spin * (left ? 1.0f : -1.0f), 0.0f, 0.0f));
+        TurnEuler(&m.rot, RVec3(spin_angle * (left ? 1.0f : -1.0f), 0.0f, 0.0f));
     }
-    f32 k = w->cls->scale;
+    f32 k = cls->scale;
     ScaleVector(&m.rot.x, m.rot.x, k);
     int model;
     if (fast) {
-        model = l->fast[w->side];
+        model = l->fast[side];
     } else {
-        model = l->slow[w->side];
+        model = l->slow[side];
     }
-    DrawModelMasked(model, &m, 0, CreateModelMaskFromState(w->state));
+    DrawModelMasked(model, &m, 0, CreateModelMaskFromState(state));
 }
 
 void ClearWheelModTable(void) { memset(gWheelMods, 0, sizeof(gWheelMods)); }
