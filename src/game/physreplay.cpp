@@ -30,6 +30,12 @@ struct FramePool {
     ~FramePool(void);
     void Initialize(u32 frame_count, s32 heap_size);
     void Reset(void);
+    ReplayFrame* GetFrame(u32 i);
+    u32 GetFirstIndex(void);
+    u32 GetLastIndex(void);
+    u32 GetNextIndex(u32 i);
+    u32 GetPrevIndex(u32 i);
+    u32 GetCount(void);
 
     VirtualMemory* heap;  // offset 0x0
     s32 size;          // offset 0x4
@@ -159,27 +165,25 @@ void FramePool::Reset(void) {
     heap->Reset();
 }
 
-ReplayFrame* GetReplayFrameAt(FramePool* pool, u32 i) { return &pool->frames[i]; }
+ReplayFrame* FramePool::GetFrame(u32 i) { return &frames[i]; }
 
-u32 GetFirstReplayFrameIndex(FramePool* pool) { return pool->head; }
+u32 FramePool::GetFirstIndex(void) { return head; }
 
-u32 GetPrevReplayFrameIndex(FramePool* pool, u32 i);
+u32 FramePool::GetLastIndex(void) { return GetPrevIndex(tail); }
 
-u32 GetLastReplayFrameIndex(FramePool* pool) { return GetPrevReplayFrameIndex(pool, pool->tail); }
-
-u32 GetNextReplayFrame(FramePool* pool, u32 i) {
-    return (i + 1 < pool->count) ? i + 1 : 0;
+u32 FramePool::GetNextIndex(u32 i) {
+    return (i + 1 < count) ? i + 1 : 0;
 }
 
-u32 GetPrevReplayFrameIndex(FramePool* pool, u32 i) {
-    return (i != 0) ? i - 1 : pool->count - 1;
+u32 FramePool::GetPrevIndex(u32 i) {
+    return (i != 0) ? i - 1 : count - 1;
 }
 
-u32 GetReplayFrameCount(FramePool* pool) {
-    if (pool->head < pool->tail) {
-        return pool->tail - pool->head;
+u32 FramePool::GetCount(void) {
+    if (head < tail) {
+        return tail - head;
     }
-    return pool->tail + (pool->count - pool->head);
+    return tail + (count - head);
 }
 
 s32 Replay::GetMaxSize(void) { return 0x100000; }
@@ -232,31 +236,31 @@ void Replay::UnlockHandles(s32 time) {
 }
 
 int Replay::HasFrames(void) {
-    return GetReplayFrameCount(&pool) && enabled;
+    return pool.GetCount() && enabled;
 }
 
 s32 Replay::GetStartTime(void) {
-    return GetReplayFrameAt(&pool, GetFirstReplayFrameIndex(&pool))->time;
+    return pool.GetFrame(pool.GetFirstIndex())->time;
 }
 
 s32 Replay::GetEndTime(void) {
-    return GetReplayFrameAt(&pool, GetLastReplayFrameIndex(&pool))->time;
+    return pool.GetFrame(pool.GetLastIndex())->time;
 }
 
 int Replay::IsAtEnd(s32 time) { return time >= GetEndTime(); }
 
-ReplayFrame* Replay::GetFrame(u32 i) { return GetReplayFrameAt(&pool, i); }
+ReplayFrame* Replay::GetFrame(u32 i) { return pool.GetFrame(i); }
 
 ReplayFrame* Replay::GetFrameAfter(u32 i) {
-    return GetReplayFrameAt(&pool, GetNextReplayFrame(&pool, i));
+    return pool.GetFrame(pool.GetNextIndex(i));
 }
 
 u32 Replay::GetFrameIndexAt(s32 time) {
     int elapsed_frames = time - GetStartTime();
-    u32 i = GetFirstReplayFrameIndex(&pool);
+    u32 i = pool.GetFirstIndex();
     int n = elapsed_frames / 6;
     while (n--) {
-        i = GetNextReplayFrame(&pool, i);
+        i = pool.GetNextIndex(i);
     }
     return i;
 }
