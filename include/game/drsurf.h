@@ -4,6 +4,30 @@
 
 #include "game/common.h"
 
+// Surf::fmt, the vertex format: it picks the draw function (DrawSurfByFormat) and the vertex struct. The game's
+// prefix is VF_ (its panic string names VF_DXL_NMATRIX_LMSURF); these are the game's formats, not
+// revolution/VF.h's VF_OK / VF_ERROR_*. The other names are ours, from the draw functions. 0x10 and 0x12 (skinned
+// normals, two texture modes) and 0x1A / 0x1B (colour-facing surfaces) stay numbers for now.
+enum VertexFormat {
+    VF_NRM_TEX = 0xA,
+    VF_CLR16_TEX = 0xB,
+    VF_TWO_TEX = 0xC,
+    VF_SKIN_TWO_TEX = 0xD,
+    VF_SKIN_NRM_TEX = 0xE,
+    VF_MATRIX_SKIN = 0xF,
+    VF_SHADOW_VOLUME = 0x11,
+    VF_SKIN_CLR_TEX = 0x13,
+    VF_OFFSET_MATRIX = 0x14,
+    VF_MORPH = 0x15,
+    VF_SKIN_MORPH = 0x16,
+    VF_DISTANCE_FADE = 0x17,
+    VF_YMORPH = 0x18,
+    VF_SKIN_YMORPH = 0x19,
+    VF_CLR32_TEX = 0x1C,
+    VF_DXL_NMATRIX_LMSURF = 0x1D,
+    VF_TEX = 0x1E
+};
+
 union MPrim;
 struct Surf;
 

@@ -97,11 +97,11 @@ inline void Trailer::Reglue(void) {
     if (!low) {
         RVec3 at;
         AddVec3(&at, hitchLocal, offset);
-        AttachHitchToBody(&hitch, &at, car, Lbf(1000.0f) / 0.0254f, Ft(10.0f));
+        AttachHitchToBody(&hitch, &at, car, Lbf(1000.0f) / kInch, Ft(10.0f));
     } else {
         RVec3 at;
         AddVec3(&at, hitchLocal, offset);
-        AttachHitch(&hitch, &at, car, &hitchCar, Lbf(1000.0f) / 0.0254f, 10.0f);
+        AttachHitch(&hitch, &at, car, &hitchCar, Lbf(1000.0f) / kInch, 10.0f);
     }
 }
 

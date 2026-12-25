@@ -133,6 +133,7 @@ public:
 // The AI driver (aidriver.cpp's new AIDriver). Field names unproven; fXX names are offsets.
 #include "game/aicar.h"
 #include "game/floatops.h"
+#include "game/aiflags.h"
 
 int RequestAIYield(AIDriver* driver, int car, int v) {
     AIDriver* other_driver = gAiDrivers[car];
@@ -626,7 +627,7 @@ void SetAiBrakeInput(AIDriver* driver, f32 brake) {
 }
 
 void SetAiSteerDamping(AIDriver* driver, int on) {
-    if ((driver->flags & 0x20) || on) {
+    if ((driver->flags & kAiSteerDamp) || on) {
         driver->body->steerYawDamping = 1;
     } else {
         driver->body->steerYawDamping = 0;
@@ -636,19 +637,19 @@ void SetAiSteerDamping(AIDriver* driver, int on) {
 
 
 
-// Keeps the driver's lost time. While loading is active flag 0x10 is set (it is not cleared here; with it set the car
-// counts as on track). Without flag 0x10 the driver is on track when its speed is over 15 mph and its distance from
+// Keeps the driver's lost time. While loading is active kAiNoLostTime is set (it is not cleared here; with it set the car
+// counts as on track). Without kAiNoLostTime the driver is on track when its speed is over 15 mph and its distance from
 // the line (blended from the previous line over 1.5 s after a line switch) is under 60; when it is not and the lost
 // time is 8 or more, the car is respawned and the time cleared. The lost time grows by 254 / 59.94 per call when not
 // on track, else shrinks by that (not below 0).
 void UpdateAiLostTime(AIDriver* driver) {
     if (IsLoadingActive()) {
-        driver->flags |= 0x10;
+        driver->flags |= kAiNoLostTime;
     }
     int ok = 1;
     f32 lateral_limit = 60.0f;
     f32 lost_limit = 8.0f;
-    if (!(driver->flags & 0x10)) {
+    if (!(driver->flags & kAiNoLostTime)) {
         ok = driver->body->speed > Mph(15.0f);
         if (ok) {
             f32 dt = driver->now.time - driver->lines.switchTime;
@@ -696,7 +697,7 @@ void UpdateAiDisabledState(AIDriver* driver) {
             RestoreCarDamage(driver->body);
             break;
         case 1:
-            if (!(driver->flags & 0x200)) {
+            if (!(driver->flags & kAiNoPit)) {
                 TryPitAiCar(driver, "disabled");
             }
             break;
@@ -897,10 +898,10 @@ void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 t) {
     target->k = 0.7f;
     if (driver->body->link == 0) {
         target->speed = 0.0f;
-        driver->flags |= 0x10;
+        driver->flags |= kAiNoLostTime;
     }
     driver->deity->GetGridTarget(target, &target->speed, &driver->flags);
-    driver->flags |= 0x826;
+    driver->flags |= kAiNoTurbo | kAiSteerDamp | kAiNoPass | kAiNoFollow;
 }
 
 
@@ -1093,7 +1094,7 @@ void ComputeAiDriveTarget(AIDriver* driver, AITarget* target) {
     SteerAroundFollowedCar(driver, target);
     SteerAIAroundObstacles(driver, target);
     if (GetOrbitPark(driver->index)) {
-        driver->flags |= 0x50;
+        driver->flags |= kAiNoThrottle | kAiNoLostTime;
     }
 }
 
@@ -1177,7 +1178,7 @@ void UpdateAIDrivingConditions(AIDriver* driver) {
         }
         break;
     }
-    if ((f32)__fabs(driver->now.lateral) > 1.0f + driver->now.trackHalf && !(driver->flags & 8)) {
+    if ((f32)__fabs(driver->now.lateral) > 1.0f + driver->now.trackHalf && !(driver->flags & kAiNoOffroadLog)) {
         LogAiDriverEvent(driver, "offroad");
     }
     int z = driver->body->groundedWheels == 0;
@@ -1713,7 +1714,7 @@ int ConsiderAvoidTarget(AIDriver* driver, const NearCar* nearby_car) {
     int fast = driver->now.speed > Mph(5.0f);
     ax = (f32)__fabs(x);
     bool near = ax < gAiCarWidth + 1.1f * gAiCarWidth;
-    if (!(driver->flags & 1) && fast && near) {
+    if (!(driver->flags & kAiNoDodge) && fast && near) {
         if (x > 0.0f) {
             f32 v = driver->now.lateral + x;
             if (v < driver->avoid.right.best) {
@@ -1788,9 +1789,9 @@ void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos) {
             driver->obstacle_offset = DotVec2Difference(&dir, &hit, target_pos);
             *target_pos = hit;
             if (driver->now.speed > 40.0f) {
-                driver->flags |= 0x40;
+                driver->flags |= kAiNoThrottle;
             }
-            driver->flags |= 0x800;
+            driver->flags |= kAiNoTurbo;
         } else {
             f32 dt = driver->now.time - driver->times.last_obstacle_time;
             if (dt < 0.9f) {
@@ -1893,7 +1894,7 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
         if (blocked) {
             f32 room = side->rel.y;
             if (driver->talk.f1 || room < Ft(2.0f)) {
-                driver->flags |= 0x40;
+                driver->flags |= kAiNoThrottle;
             }
         }
         f32 pos = driver->now.lateral + 0.5f * driver->now.latSpeed;
@@ -1904,7 +1905,7 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
         }
         if (FAbs(diff) > 0.01f) {
             if (IsAiCarDisconnected(driver->avoid.car)) {
-                driver->flags |= 0x40;
+                driver->flags |= kAiNoThrottle;
                 target->speed -= Mph(5.0f);
             }
             driver->avoid.line = driver->now.lateral + diff;
@@ -1960,7 +1961,7 @@ int CheckFollowTarget(AIDriver* driver, const NearCar* nearby_car) {
     f32 dist;
     f32 lim;
     f32 w;
-    if (driver->flags & 2) {
+    if (driver->flags & kAiNoFollow) {
         return 0;
     }
     ok = 1;
@@ -2092,7 +2093,7 @@ static inline bool IsAwake(int car) { return !gAiDrivers[car] || !gAiDrivers[car
 
 int ConsiderPassTarget(AIDriver* driver, const NearCar* nearby_car) {
     int r = 0;
-    if (!(driver->flags & 4)) {
+    if (!(driver->flags & kAiNoPass)) {
         f32 hi = 1.2f * gAiCarWidth;
         f32 lim = gAiCarLength + 5.0f * gAiCarLength;
         f32 k = driver->mode == 0 || driver->mode == kAiModeFinished ? 0.5f : 1.0f;
@@ -2224,7 +2225,7 @@ void UpdateAiCarControls(AIDriver* d) {
         if (d->now.lateral > 0.0f) {
             d->times.f1E0 = -1000.0f;
         }
-        d->flags |= 0x800;
+        d->flags |= kAiNoTurbo;
     }
     ApplyAiRaceSpeedPolicy(d);
     if (d->pass.speed != 0.0f) {
@@ -2253,7 +2254,7 @@ void UpdateAiCarControls(AIDriver* d) {
             }
         }
     }
-    if (d->flags & 0x40) {
+    if (d->flags & kAiNoThrottle) {
         throttle = 0.0f;
     }
     if ((d->flags & 0x1150) == 0x1150) {
@@ -2315,10 +2316,10 @@ void UpdateAiCarControls(AIDriver* d) {
         }
     }
     if (recentlyPlaced) {
-        d->flags |= 0x800;
+        d->flags |= kAiNoTurbo;
     }
     // Decide turbo and overheat timing, orbit flags, and high-speed downhill push.
-    if (!(d->flags & 0x800)) {
+    if (!(d->flags & kAiNoTurbo)) {
         if (HasOrbitInfTurbo(d->index)) {
             d->body->engineHeat = 0.0f;
         }
@@ -2333,7 +2334,7 @@ void UpdateAiCarControls(AIDriver* d) {
             int heat = d->body->engineHeat >= 0.55f;
             if (go) {
                 if (!heat || late) {
-                    d->flags |= 0x400;
+                    d->flags |= kAiTurboHeld;
                     d->times.turbo = -1000.0f;
                 } else if (d->times.turbo < 0.0f) {
                     d->times.turbo = d->now.time;

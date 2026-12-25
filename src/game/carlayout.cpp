@@ -22,7 +22,7 @@ CarLayout* gCarLayouts;  // loaded layouts
 
 static inline void SetInches(ValVec3* dst, const ValVec3& v) {
     *dst = v;
-    ScaleVector(dst, *dst, 0.0254f);
+    ScaleVector(dst, *dst, kInch);
 }
 
 int PlayMovieFile(const char*) { return 0; }

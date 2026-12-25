@@ -91,7 +91,7 @@ void Wheel::Init(BodyDesc* bd) {
     RigidBody::Init(bd);
     f32 kk = d->stiffK;
     f32 r = In(d->radius);
-    f32 k = Lbf(d->stiff) / 0.0254f;
+    f32 k = Lbf(d->stiff) / kInch;
     f32 stiff = k * (Sq(kk));
     RVec3 c(0.0f, 0.0f, 0.0f);
     f32 skin = d->skin;

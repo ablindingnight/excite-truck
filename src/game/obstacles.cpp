@@ -398,17 +398,17 @@ void Obstacle::Init(BodyDesc* d) {
     case 11: {
         f32 hx = (q->shape.f[1] - q->shape.f[0]) / 2.0f;
         f32 hy = (q->shape.f[3] - q->shape.f[2]) / 2.0f;
-        RVec3 c(origin.x, 0.305f + q->shape.f[2], q->shape.f[5] - 0.305f);
-        CollShape* ball = new ("barrier-sphere") SphereShape(this, ObFrameOf(this), k, skin, 0.305f, c);
+        RVec3 c(origin.x, kFoot + q->shape.f[2], q->shape.f[5] - kFoot);
+        CollShape* ball = new ("barrier-sphere") SphereShape(this, ObFrameOf(this), k, skin, kFoot, c);
         AddShape(ball);
         shape = new ("barrier-wall") OrientedBoxShape(
-            &mtx, RVec3(hx - q->shape.f[0], hy - q->shape.f[2], q->shape.f[5] - 0.305f), this, k, skin, hx, hy, 0.61f);
-        AddBodyCorner(this, RVec3(q->shape.f[0], q->shape.f[2] - 0.0254f, q->shape.f[4]), spring);
-        AddBodyCorner(this, RVec3(q->shape.f[1], q->shape.f[2] - 0.0254f, q->shape.f[4]), spring);
-        AddBodyCorner(this, RVec3(q->shape.f[0], q->shape.f[2] - 0.0254f, q->shape.f[5]), spring);
-        AddBodyCorner(this, RVec3(q->shape.f[1], q->shape.f[2] - 0.0254f, q->shape.f[5]), spring);
-        AddBodyCorner(this, RVec3(q->shape.f[0], q->shape.f[3] - 0.0254f, q->shape.f[5] + q->shape.f[6]), spring);
-        AddBodyCorner(this, RVec3(q->shape.f[1], q->shape.f[3] - 0.0254f, q->shape.f[5] + q->shape.f[6]), spring);
+            &mtx, RVec3(hx - q->shape.f[0], hy - q->shape.f[2], q->shape.f[5] - kFoot), this, k, skin, hx, hy, 0.61f);
+        AddBodyCorner(this, RVec3(q->shape.f[0], q->shape.f[2] - kInch, q->shape.f[4]), spring);
+        AddBodyCorner(this, RVec3(q->shape.f[1], q->shape.f[2] - kInch, q->shape.f[4]), spring);
+        AddBodyCorner(this, RVec3(q->shape.f[0], q->shape.f[2] - kInch, q->shape.f[5]), spring);
+        AddBodyCorner(this, RVec3(q->shape.f[1], q->shape.f[2] - kInch, q->shape.f[5]), spring);
+        AddBodyCorner(this, RVec3(q->shape.f[0], q->shape.f[3] - kInch, q->shape.f[5] + q->shape.f[6]), spring);
+        AddBodyCorner(this, RVec3(q->shape.f[1], q->shape.f[3] - kInch, q->shape.f[5] + q->shape.f[6]), spring);
         corners = 0;
         break;
     }

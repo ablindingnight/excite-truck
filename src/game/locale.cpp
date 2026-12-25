@@ -18,6 +18,7 @@
 #include "game/byteswap.h"
 #include "game/strcopy.h"
 #include "game/strcat.h"
+#include "game/units.h"
 
 
 
@@ -80,12 +81,12 @@ UnitSystem gMetricUnits = {
 };
 
 UnitSystem gImperialUnits = {
-    {"Feet", "'", 1.0f / 0.305f, 2},
+    {"Feet", "'", 1.0f / kFoot, 2},
     {"Miles", "mi", 1.0f / 1600.0f, 1},
     {"MPH", "MPH", 2.25f, 0},
     {"Gallons", "gal", 0.264f, 2},
     {"Cubic Inches", "ci", 1.0f / (2.54f * 2.54f * 2.54f), 2},
-    {"Pounds", "lbs", 1.0f / 0.4545f, 2},
+    {"Pounds", "lbs", 1.0f / kPound, 2},
     {"UI_UNITS", "uiW", 0.0f, 0},
     false,
 };

@@ -267,7 +267,7 @@ void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 pow
                                 f32 power_rpm_scale) {
     f32 v[6];
     v[0] = cfg->powerMax * power_scale / 746.0f;
-    v[2] = cfg->torqueMax * power_scale / (4.45f * 0.305f);
+    v[2] = cfg->torqueMax * power_scale / (4.45f * kFoot);
     v[1] = cfg->powerRpm * power_rpm_scale;
     v[3] = cfg->torqueRpm * torque_rpm_scale;
     v[4] = cfg->idleSpeed;
@@ -472,10 +472,10 @@ void CarBody::Init(BodyDesc* d) {
         setup.wheels[i].radius = wheels[i].radius;
     }
     // Convert the setup mass back to lb and the moments of inertia to lb*ft^2 for the rigid body.
-    cd->mass = setup.mass / 0.4545f;
-    cd->ix = setup.mx / (0.4545f * 0.305f * 0.305f);
-    cd->iy = setup.my / (0.4545f * 0.305f * 0.305f);
-    cd->iz = setup.mz / (0.4545f * 0.305f * 0.305f);
+    cd->mass = setup.mass / kPound;
+    cd->ix = setup.mx / (kPound * kFoot * kFoot);
+    cd->iy = setup.my / (kPound * kFoot * kFoot);
+    cd->iz = setup.mz / (kPound * kFoot * kFoot);
     RigidBody::Init(d);
     src = InitDeityCarSlot(index, this);
     RegisterRaceCar(this, index);
@@ -2382,8 +2382,8 @@ void ApplyCarSetup(CarBody* car) {
     car->offset.y = car->setupA.modelOffset.y;
     car->offset.z = car->setupA.modelOffset.z;
     car->CollVolume::PostUpdate();
-    car->SetMass(car->setupA.mass / 0.4545f, car->setupA.mx / (0.4545f * 0.305f * 0.305f),
-                 car->setupA.my / (0.4545f * 0.305f * 0.305f), car->setupA.mz / (0.4545f * 0.305f * 0.305f));
+    car->SetMass(car->setupA.mass / kPound, car->setupA.mx / (kPound * kFoot * kFoot),
+                 car->setupA.my / (kPound * kFoot * kFoot), car->setupA.mz / (kPound * kFoot * kFoot));
     car->mass = car->setupA.mass;
     car->invMass = 1.0f / car->setupA.mass;
     ApplyCarSetupToPhysics(car->index, &car->setupA);

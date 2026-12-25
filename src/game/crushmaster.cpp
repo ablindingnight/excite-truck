@@ -99,6 +99,7 @@ struct BoundSet;
 #include "game/textelem.h"
 #include "game/vec3_inl.h"
 #include "game/ease.h"
+#include "game/aiflags.h"
 
 // Scales the vector to the given length (unless it is nearly zero).
 static inline void SetLen(ValVec3* v, f32 len) {
@@ -1154,7 +1155,7 @@ inline void CrushTarget::PickTarget(int car, f32 base, f32 max_angle, f32 min_an
 
 inline int CrushSubTaskMgr::GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) {
     CrushTarget* t = &targets[car];
-    *flags = 0x21F;
+    *flags = kAiNoPit | kAiNoLostTime | kAiNoOffroadLog | kAiNoPass | kAiNoFollow | kAiNoDodge;
     pos->x = t->x;
     pos->y = t->y;
     *speed = t->speed;
@@ -1167,7 +1168,7 @@ inline int CrushSubTaskMgr::GetGridTarget(V2* pos, f32* speed, int car, s32* ai,
     AddScaledVec3(&p, rec->mtx.pos, rec->mtx.rot.z, 50.0f);
     pos->x = p.x;
     pos->y = p.z;
-    *flags = 0x21F;
+    *flags = kAiNoPit | kAiNoLostTime | kAiNoOffroadLog | kAiNoPass | kAiNoFollow | kAiNoDodge;
     *speed = Mph(22.0f);
     return 1;
 }

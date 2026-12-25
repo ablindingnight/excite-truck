@@ -63,8 +63,8 @@ void InitializeVehiclePhysicsParams(CarSetup* s) {
     s->collideCmHeight = In(10.0f);
     s->cmHeight = In(10.0f);
     s->airDrag = Ft(Ft(6.0f));
-    s->fsway = Lbf(120.0f) / 0.0254f;
-    s->rsway = Lbf(60.0f) / 0.0254f;
+    s->fsway = Lbf(120.0f) / kInch;
+    s->rsway = Lbf(60.0f) / kInch;
     s->torqueMax = Ft(Lbf(250.0f));
     s->powerMax = Hp(300.0f);
     s->torqueRpm = 4800.0f;
@@ -80,13 +80,13 @@ void InitializeVehiclePhysicsParams(CarSetup* s) {
         WheelSetup* w = &s->wheels[i];
         int front = (i & 2) == 0;
         w->rideHeight = In(5.0f);
-        w->spring = front ? Lbf(400.0f) / 0.0254f : Lbf(250.0f) / 0.0254f;
-        w->bump = front ? Lbf(130.0f) / 0.305f : Lbf(130.0f) / 0.305f;
-        w->rebound = front ? Lbf(420.0f) / 0.305f : Lbf(420.0f) / 0.305f;
+        w->spring = front ? Lbf(400.0f) / kInch : Lbf(250.0f) / kInch;
+        w->bump = front ? Lbf(130.0f) / kFoot : Lbf(130.0f) / kFoot;
+        w->rebound = front ? Lbf(420.0f) / kFoot : Lbf(420.0f) / kFoot;
         w->bumpstopHeight = In(11.0f);
-        w->bumpstopRate = Lbf(600.0f) / 0.0254f;
-        w->contact_stiffness = Lbf(2000.0f) / 0.0254f;
-        w->contact_damping = Lbf(600.0f / 0.305f);
+        w->bumpstopRate = Lbf(600.0f) / kInch;
+        w->contact_stiffness = Lbf(2000.0f) / kInch;
+        w->contact_damping = Lbf(600.0f / kFoot);
         w->radius = In(14.0f);
     }
     s->grip = 1.0f;
@@ -113,7 +113,7 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* table) {
     s->rtrack = In(node->GetFloat("rtrack"));
     s->balance = 0.5f;
     s->cmHeight = In(node->GetFloat("cm_height"));
-    s->collideCmHeight = In(node->GetFloat("collide_cm_height", In(30.0f) / 0.0254f));
+    s->collideCmHeight = In(node->GetFloat("collide_cm_height", In(30.0f) / kInch));
     f32 drag = node->GetFloat("air_drag", 6.0f);
     drag *= Ft(Ft(1.0f));
     s->airDrag = drag;
@@ -143,8 +143,8 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* table) {
     s->slip = 2.0f * node->GetFloat("slip", 1.0f);
     s->loadFactor = node->GetFloat("load_factor", 1.0f);
     s->brake *= node->GetFloat("brake_factor", 1.0f);
-    s->fsway = Lbf(node->GetFloat("fsway", 120.0f)) / 0.0254f;
-    s->rsway = Lbf(node->GetFloat("rsway", 60.0f)) / 0.0254f;
+    s->fsway = Lbf(node->GetFloat("fsway", 120.0f)) / kInch;
+    s->rsway = Lbf(node->GetFloat("rsway", 60.0f)) / kInch;
     f32 ride = In(node->GetFloat("ride_height", 5.0f));
     s->modelOffset.Set(0.0f, -s->collideCmHeight, -(s->balance - 0.5f) * s->wheelbase);
     if (node->Has("model_offset")) {
@@ -167,7 +167,7 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* table) {
         w->rebound *= rebound;
         w->rideHeight = ride;
         w->bumpstopHeight = In(node->GetFloat("bumpstop_height", 11.0f));
-        w->bumpstopRate = Lbf(node->GetFloat("bumpstop_rate", 0.0f)) / 0.0254f;
+        w->bumpstopRate = Lbf(node->GetFloat("bumpstop_rate", 0.0f)) / kInch;
     }
     s->speedSteering = node->GetFloat("speed_sensitive_steering", 0.65f);
     s->wheelLock = DegToRad(node->GetFloat("wheel_lock", 27.5f));

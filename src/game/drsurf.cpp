@@ -688,17 +688,17 @@ void ApplySurfVertexDesc(const Surf* s) {
 void DrawSurfByFormat(Surf* s) {
     ApplySurfVertexDesc(s);
     switch (s->fmt) {
-    case 0xA:
+    case VF_NRM_TEX:
         DrawSurfNrmTex(s);
         break;
-    case 0xE:
+    case VF_SKIN_NRM_TEX:
         if (BoneMgrUsesUnskinnedSurfaces()) {
             DrawUnskinnedSurfNrmTex(s);
         } else {
             DrawSkinnedSurfNrmTex(s);
         }
         break;
-    case 0x13:
+    case VF_SKIN_CLR_TEX:
         DrawSkinnedSurfClrTex(s);
         break;
     case 0x1A:
@@ -707,19 +707,19 @@ void DrawSurfByFormat(Surf* s) {
     case 0x1B:
         DrawDirYMorphSurf(s);
         break;
-    case 0xF:
+    case VF_MATRIX_SKIN:
         DrawMatrixSkinnedSurf(s);
         break;
-    case 0xB:
+    case VF_CLR16_TEX:
         DrawSurfClr16Tex(s);
         break;
-    case 0x1C:
+    case VF_CLR32_TEX:
         DrawSurfClr32Tex(s);
         break;
-    case 0xC:
+    case VF_TWO_TEX:
         DrawSurfTwoTex(s);
         break;
-    case 0xD:
+    case VF_SKIN_TWO_TEX:
         DrawSkinnedSurfTwoTex(s);
         break;
     case 0x10:
@@ -730,31 +730,31 @@ void DrawSurfByFormat(Surf* s) {
             DrawSkinnedSurfNrm(s);
         }
         break;
-    case 0x11:
+    case VF_SHADOW_VOLUME:
         DrawShadowVolumeSurf(s);
         break;
-    case 0x14:
+    case VF_OFFSET_MATRIX:
         DrawOffsetMatrixSurf(s);
         break;
-    case 0x15:
+    case VF_MORPH:
         DrawMorphSurf(s);
         break;
-    case 0x18:
+    case VF_YMORPH:
         DrawYMorphSurf(s);
         break;
-    case 0x16:
+    case VF_SKIN_MORPH:
         DrawSkinMorphSurf(s);
         break;
-    case 0x19:
+    case VF_SKIN_YMORPH:
         DrawSkinYMorphSurf(s);
         break;
-    case 0x17:
+    case VF_DISTANCE_FADE:
         DrawDistanceFadedSurface(s);
         break;
-    case 0x1D:
+    case VF_DXL_NMATRIX_LMSURF:
         GamePanic("drgc/surf: Can't draw VF_DXL_NMATRIX_LMSURF conventionally.");
         break;
-    case 0x1E:
+    case VF_TEX:
         DrawSurfTex(s);
         break;
     default:
@@ -874,22 +874,22 @@ static void PortHostOrderVerts(Surf* s, int stride, int nf, int so, int ns) {
 // (PortHostOrderVerts); other formats are left alone.
 static void PortHostOrderSurf(Surf* s) {
     switch (s->fmt) {
-    case 0xD: case 0xE: case 0xF: case 0x10: case 0x12: case 0x13:
+    case VF_SKIN_TWO_TEX: case VF_SKIN_NRM_TEX: case VF_MATRIX_SKIN: case 0x10: case 0x12: case VF_SKIN_CLR_TEX:
         PortHostOrderVerts(s, sizeof(SkinVtx), 3, 0, 0);
         break;
     case 0x1A:
         PortHostOrderVerts(s, sizeof(DirVtx), 4, 0, 0);
         break;
-    case 0x15:
+    case VF_MORPH:
         PortHostOrderVerts(s, sizeof(MorphVtx), 3, 0xC, 6);
         break;
-    case 0x18:
+    case VF_YMORPH:
         PortHostOrderVerts(s, sizeof(YMorphVtx), 3, 0xC, 2);
         break;
-    case 0x16:
+    case VF_SKIN_MORPH:
         PortHostOrderVerts(s, sizeof(SkinMorphVtx), 3, 0x10, 6);
         break;
-    case 0x19:
+    case VF_SKIN_YMORPH:
         PortHostOrderVerts(s, sizeof(SkinYMorphVtx), 3, 0x10, 2);
         break;
     case 0x1B:
@@ -942,7 +942,7 @@ void FixupVertexSurf(Surf* s, u32 base, const char* name) {
     if ((int)s->fmt == 0x1A) {
         SwapSurfaceFacingData(s);
     }
-    if (s->fmt == 0x13) {
+    if (s->fmt == VF_SKIN_CLR_TEX) {
         SkinVtx* v = (SkinVtx*)s->verts;
         for (int i = s->nverts; i > 0; i--) {
             if (v->bone_vector_index_a != 0x4C && v->bone_vector_index_a != 0x4D) {
@@ -967,7 +967,7 @@ void FixupVertexSurf(Surf* s, u32 base, const char* name) {
             v++;
         }
     }
-    if (s->fmt == 0x19) {
+    if (s->fmt == VF_SKIN_YMORPH) {
         SkinYMorphVtx* v = (SkinYMorphVtx*)s->verts;
         for (int i = s->nverts; i > 0; i--) {
             if (v->bone_vector_index_a != 0x4C && v->bone_vector_index_a != 0x4D) {

@@ -317,7 +317,7 @@ void Ball::Init(BodyDesc* desc) {
     f32 kk = ball_desc->stiffK;
     f32 skin = ball_desc->skin;
     f32 radius = In(ball_desc->radius);
-    f32 k = Lbf(ball_desc->stiff) / 0.0254f;
+    f32 k = Lbf(ball_desc->stiff) / kInch;
     f32 stiff = k * Sq(kk);
     RVec3 c(0.0f, 0.0f, 0.0f);
     car = ball_desc->car;
