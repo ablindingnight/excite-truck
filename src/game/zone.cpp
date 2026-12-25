@@ -268,7 +268,7 @@ struct ZoneCar {
         b90 = 0;
         done = 0;
         score = 0;
-        finalScore = 0;
+        ringBonus = 0;
         timeBonus = 0;
         lives = 3;
         doneT = -999.9f;
@@ -340,7 +340,7 @@ struct ZoneCar {
     Gate* gate;  // offset 0x104
     f32 clock;   // offset 0x108
     s32 score;   // offset 0x10C
-    s32 finalScore;  // offset 0x110
+    s32 ringBonus;  // offset 0x110
     s32 timeBonus;   // offset 0x114
     bool human;  // offset 0x118
     s32 done;    // offset 0x11C
@@ -564,7 +564,7 @@ u32 GetZoneLevelColor(u32 i);
 // Ideal-path walker from the track map unit.
 struct IdealLineRes;
 
-static inline int Boosting(CarBody* truck) { return !NearZero(truck->damage); }
+static inline int IsCrashing(CarBody* truck) { return !NearZero(truck->damage); }
 
 namespace {
 class ZoneMaster : public GameMode {
@@ -1875,7 +1875,7 @@ int ZoneHud::Update(ZoneCar* zone_car) {
     }
     time_bonus = zone_car->timeBonus;
     shown = 0;
-    final = zone_car->finalScore;
+    final = zone_car->ringBonus;
     left = time_bonus;
     total = zone_car->total;
     // Sum gate hits, animate the time-bonus countdown, and format total score and grade strings.
@@ -2006,7 +2006,7 @@ inline void ZoneMaster::UpdateCars(void) {
                         e->bonus = gZoneTuning.ringTimeBonus;
                         e->time = now;
                         e->gate = zone_car->gate;
-                        zone_car->finalScore++;
+                        zone_car->ringBonus++;
                         zone_car->score++;
                         zone_car->gate = NextGate(zone_car->gate);
                         int k = ClampI(events.a.Count() - 1, 0, 4);
@@ -2076,7 +2076,7 @@ inline void ZoneMaster::UpdateCars(void) {
                 }
                 // Tick down the clock and drain the time bar if sudden death is on; outside sudden death, empty the
                 // time bar when the clock reaches 0. Then pop expired ring bonuses.
-                zone_car->clock = MaxF(Boosting(GetRaceCarRec(i)) ? 0.5f : 0.0f, zone_car->clock - kFrameTime);
+                zone_car->clock = MaxF(IsCrashing(GetRaceCarRec(i)) ? 0.5f : 0.0f, zone_car->clock - kFrameTime);
                 if (!zone_car->AddTime(-kFrameTime) && !missflag->Playing()) {
                     missflag->Play();
                 }

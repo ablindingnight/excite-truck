@@ -2325,7 +2325,7 @@ void CarBody::SetState(const CarPlace* state) {
     gCarGears[index].Clear(index);
     f32 speed = driven_wheel_speed;
     ResetMassListCar(index, &frame, speed);
-    ResetCarLineFollowers(index, 0, state->line_start_point);
+    ResetCarCenterLines(index, 0, state->line_start_point);
     for (int i = 0; i < nAdded; i++) {
         Shape(i)->InvalidatePosition();
     }

@@ -182,7 +182,7 @@ IdealPoint* FindLowestIdealPoint(IdealPoint* start) {
 
 // Give every point of line an ilpos and lateral offset by driving an IdealFollower along ref, then make the
 // ilpos values never decrease going around the ring from the lowest point.
-void UpdateIdealLineFollower(IdealLineRes* line, IdealLineRes* ref) {
+void UpdateIdealCenterLine(IdealLineRes* line, IdealLineRes* ref) {
     IdealFollower f(1, ref);
     IdealPoint* p;
     IdealPoint* lo;
@@ -380,5 +380,5 @@ void MapRacingLineToCenterLine(IdealLineRes* a, IdealLineRes* b) {
     if (a == b) {
         return;
     }
-    UpdateIdealLineFollower(a, b);
+    UpdateIdealCenterLine(a, b);
 }

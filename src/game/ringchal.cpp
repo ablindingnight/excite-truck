@@ -825,18 +825,18 @@ inline void Arena::Step(PlayerData* player) {
     if (!player->Stuck() && !done) {
         CarBody* car = player->Car();
         int hit;
-        int left;
+        int passed;
         stats->At(curSet)->score = timer.Get();
         hit = CountPlayerRingEffects(car->Rings());
-        left = CountRingsPassedByPlayer(name, car->Rings());
-        if (left == 0 && !ringSetActive) {
+        passed = CountRingsPassedByPlayer(name, car->Rings());
+        if (passed == 0 && !ringSetActive) {
             ringSetActive = 1;
             ActivateRingSet();
         }
         if (ringSetActive && map_marker == -1) {
             ShowSetGems();
         }
-        if ((hit > 0 || left == CountRingsNamed(name) || (left > 0 && car->Air() > 1)) && ringSetActive) {
+        if ((hit > 0 || passed == CountRingsNamed(name) || (passed > 0 && car->Air() > 1)) && ringSetActive) {
             stats->At(curSet)->time = Time();
             Deactivate(curSet);
             if (hit > 0) {

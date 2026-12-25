@@ -593,7 +593,7 @@ void AIDriver::Reset(void) {
         }
         if (take) {
             DebugPrint("aicar: new player-takeover racingline zip performed!");
-            ResetLineFollowerPosition(index);
+            ResetCenterLinePosition(index);
         }
     }
     lines.switchTime = -999.0f;

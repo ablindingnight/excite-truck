@@ -741,7 +741,7 @@ struct Pickup {
     f32 angle;             // offset 0xBC
     s32 object_handle;               // offset 0xC0
     u8 hit[kRaceCarSlots];             // offset 0xC4
-    u8 big;                // offset 0xCC
+    u8 visible;            // offset 0xCC
     const char* name;      // offset 0xD0
 };
 }
@@ -803,7 +803,7 @@ public:
     f32 shown;           // offset 0x18
     f32 meter;           // offset 0x1C
     f32 meterSmooth;     // offset 0x20
-    s32 shownInt;        // offset 0x24
+    s32 highScore;       // offset 0x24
     u8 moving;           // offset 0x28
     f32 fade;            // offset 0x2C
     f32 fullTime;        // offset 0x30
@@ -975,8 +975,8 @@ public:
     f32 skipAt;                      // offset 0x10
     FixedSimpleArray<Pickup*, 0x80> stars;  // offset 0x14
     FixedSimpleArray<Puddle*, 0x40> puddles;  // offset 0x220
-    FixedSimpleArray<Token*, 0x20> bumps;   // offset 0x32C
-    FixedSimpleArray<Token*, 0x20> bumps2;  // offset 0x3B8
+    FixedSimpleArray<Token*, 0x20> pointTokens;  // offset 0x32C
+    FixedSimpleArray<Token*, 0x20> invTokens;  // offset 0x3B8
     GameSound* coinSnd;                  // offset 0x444
     GameSound* starSnd;                  // offset 0x448
     GameSound* preraceSnd;               // offset 0x44C
@@ -1484,7 +1484,7 @@ inline int Pickup::Take(const CarBody* race_car) {
         if (FAbs(respawn) <= FLT_EPSILON) {
             int index = race_car->index;
             if (hit[index]) {
-                if (big) {
+                if (visible) {
                     SpawnEffect(pos, race_car, 0x97);
                 }
                 respawn = ActSeqGetResetTime(objs[which]);
@@ -1535,7 +1535,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
         d = 1000.0f * kFrameTime + 0.5f * (d - 1000.0f * kFrameTime);
     }
     shown += d;
-    if (Round(shown) > shownInt) {
+    if (Round(shown) > highScore) {
         countUp += kFrameTime;
     }
     StopSound(fullSnd);
@@ -1595,7 +1595,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
         for (i = 0; i < stars->count; i++) {
             Pickup* pickup = stars->data[i];
             if (pickup->Take(race_car)) {
-                if (pickup->big) {
+                if (pickup->visible) {
                     if (starSnd) {
                         starSnd->Play();
                     }
@@ -1755,7 +1755,7 @@ void BetaCar::DrawHud(ILayout* layout, int view) const {
     s32 pts = Round(shown);
     int grade = FindGradeForScore(pts);
     int pal;
-    if (!IsTutorialTaskActive() && gCarBodyCount > 1 && pts > shownInt && grade <= GetPassingGrade() && grade >= 0) {
+    if (!IsTutorialTaskActive() && gCarBodyCount > 1 && pts > highScore && grade <= GetPassingGrade() && grade >= 0) {
         TextElem* t = layout->Find("high_score_title");
         if (t) {
             f32 phase = 2.0f * M_PI * countUp / 0.5f;
@@ -2131,7 +2131,7 @@ f32 CalculateTimeLimit(int event, int difficulty) {
     return event_info->node->GetFloat(key);
 }
 
-// Frees what the mode holds (font, layouts, sounds, each car's meter, HUD and textures, stars, puddles, bumps), leaves
+// Frees what the mode holds (font, layouts, sounds, each car's meter, HUD and textures, stars, puddles, tokens), leaves
 // the listeners, clears gBetaMaster, then calls OnBetaMasterShutdown and ShutdownRings.
 inline BetaMaster::~BetaMaster(void) {
     ReleaseGTextFont(gBetaDigitFont);
@@ -2167,11 +2167,11 @@ inline BetaMaster::~BetaMaster(void) {
     for (int i = 0; i < puddles.count; i++) {
         delete puddles[i];
     }
-    for (int i = 0; i < bumps.count; i++) {
-        delete bumps[i];
+    for (int i = 0; i < pointTokens.count; i++) {
+        delete pointTokens[i];
     }
-    for (int i = 0; i < bumps2.count; i++) {
-        delete bumps2[i];
+    for (int i = 0; i < invTokens.count; i++) {
+        delete invTokens[i];
     }
     if (preraceSnd) {
         delete preraceSnd;
@@ -2436,7 +2436,7 @@ inline Pickup::Pickup(ValueNode* node) {
     objs[0] = LoadActionSequence(node->GetName());
     const char* types = "bank\0jump\0misc\0spin\0multi";
     kind = GetEnumOr(node, "type", types, 2);
-    big = node->GetBool("visible", 1);
+    visible = node->GetBool("visible", 1);
     kind = kPickupSpin;
     if (kind == kPickupMulti) {
         if (node->Has("second_actseq")) {
@@ -2571,14 +2571,14 @@ inline void BetaMaster::Reset(void) {
 extern f32 gSpinTriggerWobbleSpeed;  // spin trigger wobble speed
 
 
-static inline void LaunchBump(Token* token) {
+static inline void LaunchToken(Token* token) {
     token->active = 1;
     token->Show();
 }
 
 // Spins a live token in place. A taken invincibility token (the only kind whose Ready() is 1) is launched again once
 // `start` has passed.
-static inline void UpdateBump(Token* token) {
+static inline void UpdateToken(Token* token) {
     if (token->active) {
         ValMatrix frame;
         f32 angle;
@@ -2607,7 +2607,7 @@ static inline void UpdateBump(Token* token) {
         }
         token->body->SetState(&frame, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
     } else if (token->Ready() && gPhysicsTime > token->start) {
-        LaunchBump(token);
+        LaunchToken(token);
     }
 }
 
@@ -2649,7 +2649,7 @@ inline void Pickup::Update(void) {
 
 // Steps the stunt race each frame: the stars, the pre-race sound 8 s before the green flag and the clock at it, each
 // car (retired when out of time; coins turned on at grade 0; ring effects scored; a finished car's finish animation),
-// the bumps, then the clock (stopped when no player is racing) and its sounds.
+// the tokens, then the clock (stopped when no player is racing) and its sounds.
 inline void BetaMaster::Update(void) {
     int found;
     f32 lead;
@@ -2716,11 +2716,11 @@ inline void BetaMaster::Update(void) {
             }
         }
     }
-    for (int k = 0; k < bumps.count; k++) {
-        UpdateBump(bumps[k]);
+    for (int k = 0; k < pointTokens.count; k++) {
+        UpdateToken(pointTokens[k]);
     }
-    for (int k = 0; k < bumps2.count; k++) {
-        UpdateBump(bumps2[k]);
+    for (int k = 0; k < invTokens.count; k++) {
+        UpdateToken(invTokens[k]);
     }
     if (skipAt > 0.0f && gPhysicsTime > skipAt) {
         timer.running = 1;
@@ -2865,15 +2865,15 @@ inline void DrawMorph(const RVec3& pos, int tex, int realClock);
 inline void DrawSpin(const RVec3& pos, const ValMatrix* src);
 
 
-// Draws a big pickup while the player's meter is full.
+// Draws a visible pickup while the player's meter is full.
 inline void BetaMaster::DrawBig(Pickup* pickup, int on) {
-    if (NearZero(pickup->respawn) && on && pickup->big) {
+    if (NearZero(pickup->respawn) && on && pickup->visible) {
         pickup->Draw(LerpColor(pickup->GetPalette()->c[1], pickup->GetPalette()->c[0], GetPickupColorPulse()));
     }
 }
 
-// Draws the current view's effects: while its car is still active and its meter full, each pickup in stars with big
-// ("visible") set that is not respawning (DrawBig); then the ring sets (UpdateRingSet). DrawArenaEffects calls it.
+// Draws the current view's effects: while its car is still active and its meter full, each pickup in stars with visible
+// set that is not respawning (DrawBig); then the ring sets (UpdateRingSet). DrawArenaEffects calls it.
 inline void BetaMaster::DrawEffects(void) {
     int car = GetViewCar(GetCurrentViewIndex());
     if (IsCarActive(car)) {
@@ -3310,7 +3310,7 @@ inline void BetaMaster::Step(void) {}
 
 extern f32 gAcarStartMeter;  // starting meter of the ACAR
 
-// Clears the result and the race state (score, star, meter, boosts, flashes); shownInt takes the event's saved high
+// Clears the result and the race state (score, star, meter, boosts, flashes); highScore takes the event's saved high
 // score (0 if none) and the meter starts at gAcarStartMeter for an 'ACAR' body. The HUD's pending stunts and its
 // current one go back to the free list and the stunt and star sounds are routed to the player (to the mix in a
 // replay).
@@ -3339,9 +3339,9 @@ inline void BetaCar::Reset(void) {
     f60 = 0.0f;
     HighScore* high_score = StatsGetHighScore(IdentGetCurrentSlot(), GetPhysicsRaceOpts()->event, GetPhysicsRaceOpts()->difficulty, 0);
     if (high_score) {
-        shownInt = high_score->score;
+        highScore = high_score->score;
     } else {
-        shownInt = 0;
+        highScore = 0;
     }
     meterSmooth = 0.0f;
     meter = 0.0f;
@@ -3397,14 +3397,14 @@ inline void BetaMaster::Restart(void) {
             t->switchLeft = t->switchTime;
         }
     }
-    for (i = 0; i < bumps.count; i++) {
-        Token* t = bumps[i];
+    for (i = 0; i < pointTokens.count; i++) {
+        Token* t = pointTokens[i];
         t->active = 1;
         t->start = -999.0f;
         t->Show();
     }
-    for (i = 0; i < bumps2.count; i++) {
-        Token* t = bumps2[i];
+    for (i = 0; i < invTokens.count; i++) {
+        Token* t = invTokens[i];
         t->active = 1;
         t->start = -999.0f;
         t->Show();
@@ -3521,12 +3521,12 @@ inline void BetaMaster::Start(void) {
     for (; i < nCars; i++) {
         InitCar(i);
     }
-    for (i = 0; i < bumps.count; i++) {
-        Token* t = bumps[i];
+    for (i = 0; i < pointTokens.count; i++) {
+        Token* t = pointTokens[i];
         GetGroundHeightAt(t->pos.x, t->pos.z, &t->pos.y, 1);
     }
-    for (i = 0; i < bumps2.count; i++) {
-        Token* t = bumps2[i];
+    for (i = 0; i < invTokens.count; i++) {
+        Token* t = invTokens[i];
         GetGroundHeightAt(t->pos.x, t->pos.z, &t->pos.y, 1);
     }
     EventDesc* d = GetPhysicsRaceOpts();
@@ -3600,7 +3600,7 @@ inline f32 Token::TakePoints(Body* collider) {
 }
 
 // Takes this invincibility token when collider is its live body: spawns effect 0x96 there with car's motion, hides
-// it for UpdateBump to relaunch later and returns 1; else 0. BetaMaster::Hit calls it for the bumps2 tokens.
+// it for UpdateToken to relaunch later and returns 1; else 0. BetaMaster::Hit calls it for the invTokens.
 inline int Token::TakeInv(Body* collider, int car) {
     if (collider == body && active) {
         CarBody* race_car = GetRaceCarRec(car);
@@ -3623,8 +3623,8 @@ inline void BetaMaster::Hit(Body* body, int car) {
     CarBody* race_car = GetRaceCarRec(car);
     if (race_car && FAbs(race_car->damage) <= FLT_EPSILON && IsCarActive(car) && !IsTutorialDone() &&
         race_car->def.type == kCarPlayer) {
-        for (i = 0; i < bumps.count; i++) {
-            f32 pts = bumps[i]->TakePoints(body);
+        for (i = 0; i < pointTokens.count; i++) {
+            f32 pts = pointTokens[i]->TakePoints(body);
             if (pts > 0.5f) {
                 if (coinSnd) {
                     coinSnd->RouteToPlayer(car, SOUND_ROUTE_MIX);
@@ -3634,8 +3634,8 @@ inline void BetaMaster::Hit(Body* body, int car) {
             }
         }
         int j;
-        for (j = 0; j < bumps2.count; j++) {
-            if (bumps2[j]->TakeInv(body, car)) {
+        for (j = 0; j < invTokens.count; j++) {
+            if (invTokens[j]->TakeInv(body, car)) {
                 if (starSnd) {
                     starSnd->RouteToPlayer(car, IsReplayScreenActive() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER);
                     starSnd->Play();
@@ -3649,9 +3649,9 @@ inline void BetaMaster::Hit(Body* body, int car) {
 
 inline void BetaMaster::Added(Body* body) {
     if (body->Desc()->Has("points")) {
-        bumps.Push(new ("pointtoken") PointToken(body));
+        pointTokens.Push(new ("pointtoken") PointToken(body));
     } else if (body->Desc()->Has("invincibility")) {
-        bumps2.Push(new ("inv_token") InvToken(body));
+        invTokens.Push(new ("inv_token") InvToken(body));
     }
 }
 

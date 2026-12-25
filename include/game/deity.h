@@ -89,7 +89,7 @@ public:
     void UpdateStuck(void);
     void RecordLapCrossing(f32 t);
     void Initialize(int car_index, CarBody* body);
-    void ResetLineFollowers(int reset, IdealPoint* start_point);
+    void ResetCenterLines(int reset, IdealPoint* start_point);
     void AttachToLines(void);
     void UpdatePathData(void);
     DState state;          // offset 0x4
@@ -132,9 +132,9 @@ f32 CalculateRankDifference(int a, int b);
 s32 GetCarStartSlot(int i);
 f32 GetGreenFlagTime(void);
 f32 GetTimeToGreenFlag(void);
-void ResetCarLineFollowers(int i, int reset, IdealPoint* start);
+void ResetCarCenterLines(int i, int reset, IdealPoint* start);
 void AttachCarToLines(int i);
-void ResetLineFollowerPosition(int car_index);
+void ResetCenterLinePosition(int car_index);
 void UpdateQualifyInfo(int i, s32 start, f32 qual);
 int DeityModeKey(int );
 void DeityModeDraw(void);

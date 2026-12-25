@@ -235,7 +235,7 @@ void TeleportCarToTrack(int car_index) {
     bool isPlayer = c->Car()->type == 'PCAR';
     if (isPlayer) {
         AttachCarToLines(car_index);
-        ResetLineFollowerPosition(car_index);
+        ResetCenterLinePosition(car_index);
     }
     if (!GetMasterRespawn(car_index, &teleport, 0)) {
         if (!gDeityAI || !gDeityAI->GetRespawn(&teleport, car_index, gDeityProxyList->ai, 0)) {
@@ -297,7 +297,7 @@ void TeleportCarNearPlace(int car_index, s32 place) {
     ILPos p(0, 0.0f, 10000);
     if (isPlayer) {
         AttachCarToLines(car_index);
-        ResetLineFollowerPosition(car_index);
+        ResetCenterLinePosition(car_index);
         p = GetSafeLinePlace(c->Line());
     } else {
         p = c->racing;
@@ -514,8 +514,8 @@ void DeityCar::Initialize(int car_index, CarBody* body) {
 }
 
 // Starts the centre-line follower at the car's front point and heading (reset and start_point passed to Start) and
-// puts its racing-line follower there (CarBody::SetState, through ResetCarLineFollowers).
-void DeityCar::ResetLineFollowers(int reset, IdealPoint* start_point) {
+// puts its racing-line follower there (CarBody::SetState, through ResetCarCenterLines).
+void DeityCar::ResetCenterLines(int reset, IdealPoint* start_point) {
     CarBody* body = car;
     ValVec3 p;
     AddScaledVec3(&p, body->world.pos, body->mtx.rot.z, body->front_extent_z);
@@ -1039,15 +1039,15 @@ void NotifyDeityCarContact(CarBody* a, CarBody* b, const RVec3* point, const RVe
     }
 }
 
-void ResetCarLineFollowers(int i, int reset, IdealPoint* start) {
-    gDeityProxyList[i].ResetLineFollowers(reset, start);
+void ResetCarCenterLines(int i, int reset, IdealPoint* start) {
+    gDeityProxyList[i].ResetCenterLines(reset, start);
 }
 
 void AttachCarToLines(int i) { gDeityProxyList[i].AttachToLines(); }
 
 // Re-places the car's racing line follower at the point front_extent_z ahead of the car, searching from the line point
 // whose ilpos is nearest ideal.seg's.
-void ResetLineFollowerPosition(int car_index) {
+void ResetCenterLinePosition(int car_index) {
     DeityCar* c = &gDeityProxyList[car_index];
     CenterLine* l = c->Line();
     IdealPoint* best;
