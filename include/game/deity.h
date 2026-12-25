@@ -11,6 +11,7 @@ struct EventDesc;
 
 struct RaceStandings;
 struct StatePacket;
+struct CarPlace;
 
 class CenterLine;
 class IdealFollower;
@@ -84,6 +85,13 @@ public:
     }
     void CountCrossing(IdealPoint* from, IdealPoint* to);
     void SetQual(void);
+    void Teleport(CarPlace* t);
+    void UpdateStuck(void);
+    void RecordLapCrossing(f32 t);
+    void Initialize(int car_index, CarBody* body);
+    void ResetLineFollowers(int reset, IdealPoint* start_point);
+    void AttachToLines(void);
+    void UpdatePathData(void);
     DState state;          // offset 0x4
     CenterLine* line;      // offset 0x3C
     ILPos ideal;           // offset 0x40

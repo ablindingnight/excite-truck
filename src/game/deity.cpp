@@ -177,20 +177,20 @@ inline void DeityCar::CountCrossing(IdealPoint* from, IdealPoint* to) {
     }
 }
 
-// Puts c's car at t; a start/finish line jumped over queues a crossing, or takes a lap off when the shorter way is
+// Puts the car at t; a start/finish line jumped over queues a crossing, or takes a lap off when the shorter way is
 // back (CountCrossing). Unless race opts type has 0x4000, repairs it and clears impaired. Clears stuck and flag 4.
-void TeleportDeityCar(DeityCar* c, CarPlace* t) {
-    IdealPoint* from = c->Ideal()->il.seg;
-    c->Car()->SetState(t);
-    c->Car()->MarkPlacementTime();
-    IdealPoint* to = c->Ideal()->il.seg;
-    c->CountCrossing(from, to);
+void DeityCar::Teleport(CarPlace* t) {
+    IdealPoint* from = Ideal()->il.seg;
+    Car()->SetState(t);
+    Car()->MarkPlacementTime();
+    IdealPoint* to = Ideal()->il.seg;
+    CountCrossing(from, to);
     if (!(GetPhysicsRaceOpts()->type & 0x4000)) {
-        c->Car()->RestoreDamage();
-        c->ClearImpaired();
+        Car()->RestoreDamage();
+        ClearImpaired();
     }
-    c->stuck = 0;
-    c->state.flags &= ~4;
+    stuck = 0;
+    state.flags &= ~4;
 }
 
 void DeityCar::ClearImpaired(void) {
@@ -227,7 +227,7 @@ ILPos GetSafeLinePlace(CenterLine* follower) {
 }
 
 // Respawns the car (a player car re-attached to its lines first) at GetMasterRespawn's spot, else gDeityAI's, else
-// the first clear spot from its safe line place (player) or racing; then TeleportDeityCar.
+// the first clear spot from its safe line place (player) or racing; then DeityCar::Teleport.
 void TeleportCarToTrack(int car_index) {
     DeityCar* c = &gDeityProxyList[car_index];
     Respawn teleport;
@@ -248,7 +248,7 @@ void TeleportCarToTrack(int car_index) {
             GetTeleportSpot(&teleport, &line_place);
         }
     }
-    TeleportDeityCar(c, &teleport);
+    c->Teleport(&teleport);
 }
 
 CenterLine* DeityCar::Line(void) { return line; }
@@ -331,7 +331,7 @@ void TeleportCarNearPlace(int car_index, s32 place) {
         CarPlace t;
         t.surface_flags = -1;
         GetTeleportSpot(&t, &p);
-        TeleportDeityCar(c, &t);
+        c->Teleport(&t);
     }
 }
 
@@ -426,14 +426,14 @@ void SetFlagBit(u32* flags, u32 bit, int on) {
 
 // Counts the calls in a row in which the car moves backward along its line (IsMovingBackward at 16 / 3.6); flag 4 of
 // the state is set while that count is above 29.97.
-void UpdateStuckTimer(DeityCar* c) {
-    if (c->follower->IsMovingBackward(&c->car->vel, 16.0f / 3.6f)) {
-        c->stuck++;
+void DeityCar::UpdateStuck(void) {
+    if (follower->IsMovingBackward(&car->vel, 16.0f / 3.6f)) {
+        stuck++;
     } else {
-        c->stuck = 0;
+        stuck = 0;
     }
-    bool over = (f32)c->stuck > 29.97f;
-    SetFlagBit(&c->state.flags, 4, over);
+    bool over = (f32)stuck > 29.97f;
+    SetFlagBit(&state.flags, 4, over);
 }
 
 void DeityCar::Impair(int who) {
@@ -446,42 +446,42 @@ void DeityCar::Impair(int who) {
 
 // Counts a start/finish crossing at t for an unlocked, unfinished car: a new lap (lap times after lap 0, leader lap,
 // the finish at gTotalLaps + 1) when lap equals finishLap, else only lap + 1.
-void RecordLapCrossing(DeityCar* c, f32 t) {
-    if (!c->locked && !c->finished) {
-        s32 lap = c->state.lap;
-        if (lap == c->finishLap) {
+void DeityCar::RecordLapCrossing(f32 t) {
+    if (!locked && !finished) {
+        s32 lap = state.lap;
+        if (lap == finishLap) {
             if (lap > 0) {
-                f32 dt = t - c->finishTime;
-                f32 best = c->state.best;
-                c->state.last = dt;
+                f32 dt = t - finishTime;
+                f32 best = state.best;
+                state.last = dt;
                 if (best > 0.1f) {
-                    c->state.best = MinF(best, dt);
+                    state.best = MinF(best, dt);
                 } else {
-                    c->state.best = dt;
+                    state.best = dt;
                 }
-                c->finishTime = t;
-                c->car->Lap();
-                OnDeityCarUpdate(c->index, dt);
+                finishTime = t;
+                car->Lap();
+                OnDeityCarUpdate(index, dt);
             }
-            s32 l = c->state.lap + 1;
-            c->state.lap = l;
+            s32 l = state.lap + 1;
+            state.lap = l;
             if (l > gLeaderLap) {
                 gLeaderLap = l;
                 if (l == gTotalLaps + 1) {
                     gLeaderDone = 1;
                 }
             }
-            s32 nl = c->state.lap;
-            c->finishLap = nl;
+            s32 nl = state.lap;
+            finishLap = nl;
             if (nl == gTotalLaps + 1) {
-                DebugPrint("deity: car %d finishes at %1.2f on lap %d", c->index, t, nl);
-                c->finished = 1;
-                c->state.mode = 3;
-                c->car->SetLink(3);
-                GetGameMode()->OnCarFinish(c->car, c->state.place);
-                RecordFinishPlace(c->index, c->state.place);
-                DisableAwardsForCar(c->index);
-                if (c->car->type == 'PCAR') {
+                DebugPrint("deity: car %d finishes at %1.2f on lap %d", index, t, nl);
+                finished = 1;
+                state.mode = 3;
+                car->SetLink(3);
+                GetGameMode()->OnCarFinish(car, state.place);
+                RecordFinishPlace(index, state.place);
+                DisableAwardsForCar(index);
+                if (car->type == 'PCAR') {
                     if (++gPlayerCarsFinished == gDeityPlayerCount) {
                         DebugPrint("deity: locking current finish order");
                         for (int i = 0; i < gDeityCarCount; i++) {
@@ -491,91 +491,91 @@ void RecordLapCrossing(DeityCar* c, f32 t) {
                 }
             }
         } else {
-            c->state.lap = lap + 1;
+            state.lap = lap + 1;
         }
     }
 }
 
-// Sets up c for car (CarBody::Init, through InitDeityCarSlot): index, start slot and place from index, and its
-// centre-line IdealFollower and racing-line CenterLine on that car's lines; counts player cars.
-void InitializeDeityCar(DeityCar* c, int index, CarBody* car) {
-    c->index = index;
-    c->car = car;
-    c->start = index;
-    c->state.place = index + 1;
+// Sets up the slot for body (CarBody::Init, through InitDeityCarSlot): index, start slot and place from car_index,
+// and its centre-line IdealFollower and racing-line CenterLine on that car's lines; counts player cars.
+void DeityCar::Initialize(int car_index, CarBody* body) {
+    index = car_index;
+    car = body;
+    start = car_index;
+    state.place = car_index + 1;
     PathSet* ps = GetRacingLines();
-    c->follower = new ("Deity:center_line") IdealFollower(1, ps->CenterFor(index));
-    c->line = new ("Deity:racing_line") CenterLine;
-    c->line->link = c->follower;
-    c->line->SetLine(ps->LineFor(index));
-    if (car->type == 'PCAR') {
+    follower = new ("Deity:center_line") IdealFollower(1, ps->CenterFor(car_index));
+    line = new ("Deity:racing_line") CenterLine;
+    line->link = follower;
+    line->SetLine(ps->LineFor(car_index));
+    if (body->type == 'PCAR') {
         gDeityPlayerCount++;
     }
 }
 
-// Starts c's centre-line follower at the car's front point and heading (reset and start passed to Start) and puts its
-// racing-line follower there (CarBody::SetState, through ResetCarLineFollowers).
-void ResetDeityLineFollowers(DeityCar* c, int reset, IdealPoint* start) {
-    CarBody* car = c->car;
+// Starts the centre-line follower at the car's front point and heading (reset and start_point passed to Start) and
+// puts its racing-line follower there (CarBody::SetState, through ResetCarLineFollowers).
+void DeityCar::ResetLineFollowers(int reset, IdealPoint* start_point) {
+    CarBody* body = car;
     ValVec3 p;
-    AddScaledVec3(&p, car->world.pos, car->mtx.rot.z, car->front_extent_z);
+    AddScaledVec3(&p, body->world.pos, body->mtx.rot.z, body->front_extent_z);
     V2C pos;
     pos.SetXZ(p);
     V2C dir;
-    dir.SetXZ(c->car->mtx.rot.z);
+    dir.SetXZ(car->mtx.rot.z);
 #ifndef __MWERKS__
     // PORT: a follower that was never positioned has a null segment, which Start would read (a fault on the PC).
-    if (!start && !c->follower->il.seg && c->follower->line) {
-        start = c->follower->line->points;
+    if (!start_point && !follower->il.seg && follower->line) {
+        start_point = follower->line->points;
     }
 #endif
-    c->follower->Start(&pos, &dir, reset, start);
-    c->line->SetPosition(&pos, &dir, 0);
+    follower->Start(&pos, &dir, reset, start_point);
+    line->SetPosition(&pos, &dir, 0);
 }
 
 // Calls GetRacingLines()->Snap at the car's position, attaches its line follower to LineFor(index), and copies the
 // follower's il into racing.
-void AttachDeityCarToLines(DeityCar* c) {
-    CarBody* car = c->car;
-    GetRacingLines()->Snap(car->index, &car->mtx.pos.x);
+void DeityCar::AttachToLines(void) {
+    CarBody* body = car;
+    GetRacingLines()->Snap(body->index, &body->mtx.pos.x);
     ValVec3 q;
-    AddScaledVec3(&q, c->car->world.pos, c->car->mtx.rot.z, c->car->front_extent_z);
+    AddScaledVec3(&q, car->world.pos, car->mtx.rot.z, car->front_extent_z);
     V2C p;
     p.SetXZ(q);
-    c->line->Attach(GetRacingLines()->LineFor(c->index), &p, 0);
+    line->Attach(GetRacingLines()->LineFor(index), &p, 0);
 #ifndef __MWERKS__
     // PORT: Attach leaves the follower unpositioned when the line did not change; the first reset then reads a null
     // segment. Before the grid placement the car's position can be uninitialised: start at the line's first point.
-    if (!c->line->il.seg) {
-        IdealLineRes* rl = GetRacingLines()->LineFor(c->index);
-        c->line->SetPosition(
-            &p, 0, (c->car->world.pos.x == c->car->world.pos.x && __fabs(c->car->world.pos.x) < 1e6f) ? 0 : (rl ? rl->points : 0));
-        if (!c->line->il.seg && rl) {
-            c->line->SetPosition(&p, 0, rl->points);
+    if (!line->il.seg) {
+        IdealLineRes* rl = GetRacingLines()->LineFor(index);
+        line->SetPosition(
+            &p, 0, (car->world.pos.x == car->world.pos.x && __fabs(car->world.pos.x) < 1e6f) ? 0 : (rl ? rl->points : 0));
+        if (!line->il.seg && rl) {
+            line->SetPosition(&p, 0, rl->points);
         }
     }
 #endif
-    CenterLine* l = c->line;
-    c->racing.seg = l->il.seg;
-    c->racing.t = l->il.t;
-    c->racing.mode = l->il.mode;
+    CenterLine* l = line;
+    racing.seg = l->il.seg;
+    racing.t = l->il.t;
+    racing.mode = l->il.mode;
 }
 
-// Gives c's followers its current centre and racing lines, resets the centre one and copies both positions into
+// Gives the followers the car's current centre and racing lines, resets the centre one and copies both positions into
 // ideal and racing (ResetDeity calls it).
-void UpdateCarPathData(DeityCar* c) {
+void DeityCar::UpdatePathData(void) {
     PathSet* ps = GetRacingLines();
-    c->follower->SetLine(ps->CenterFor(c->index));
-    c->line->SetLine(ps->LineFor(c->index));
-    c->follower->Reset();
-    CenterLine* l = c->line;
-    IdealFollower* f = c->follower;
-    c->ideal.seg = f->il.seg;
-    c->ideal.t = f->il.t;
-    c->ideal.mode = f->il.mode;
-    c->racing.seg = l->il.seg;
-    c->racing.t = l->il.t;
-    c->racing.mode = l->il.mode;
+    follower->SetLine(ps->CenterFor(index));
+    line->SetLine(ps->LineFor(index));
+    follower->Reset();
+    CenterLine* l = line;
+    IdealFollower* f = follower;
+    ideal.seg = f->il.seg;
+    ideal.t = f->il.t;
+    ideal.mode = f->il.mode;
+    racing.seg = l->il.seg;
+    racing.t = l->il.t;
+    racing.mode = l->il.mode;
 }
 
 // Per-car update: tracks the car along the centre and racing lines from a point just ahead of it, keeps the last
@@ -631,7 +631,7 @@ void DeityCar::Update(void) {
         state.lap = MaxI(l, 0);
     }
     if (GetGameMode()->UsesStuckTimer()) {
-        UpdateStuckTimer(this);
+        UpdateStuck();
     }
     if (gDeityPlayerCount > 1 && Car()->type == 'PCAR') {
         f32 lead = 0.0f;
@@ -772,7 +772,7 @@ void ProcessGreenFlagActivation(void) {
 }
 
 // Unpaused: ranks the queued crossings' unlocked cars by queue order, re-sorts the places, records each crossing
-// (RecordLapCrossing), empties the queue and updates gDeityAI.
+// (DeityCar::RecordLapCrossing), empties the queue and updates gDeityAI.
 void ProcessLapCrossings(void) {
     if (IsPhysicsPaused()) {
         return;
@@ -788,7 +788,7 @@ void ProcessLapCrossings(void) {
     SortAndAssignPlaces();
     for (int i = 0; i < gCrossingQueue.n; i++) {
         Crossing* crossing = &queue->e[i];
-        RecordLapCrossing(&gDeityProxyList[crossing->car], crossing->time);
+        gDeityProxyList[crossing->car].RecordLapCrossing(crossing->time);
     }
     gCrossingQueue.n = 0;
     if (gDeityAI) {
@@ -852,7 +852,7 @@ void ResetDeity(void) {
     memset(gCarsByPlace, -1, sizeof(gCarsByPlace));
     GetRacingLines()->Reset();
     for (int i = 0; i < gDeityCarCount; i++) {
-        UpdateCarPathData(&gDeityProxyList[i]);
+        gDeityProxyList[i].UpdatePathData();
     }
     for (int i = 0; i < gDeityCarCount; i++) {
         gDeityProxyList[i].SetQual();
@@ -984,7 +984,7 @@ s32 GetTotalLaps(void) { return gTotalLaps; }
 
 DeityCar* InitDeityCarSlot(int car_index, CarBody* car) {
     DeityCar* c = &gDeityProxyList[car_index];
-    InitializeDeityCar(c, car_index, car);
+    c->Initialize(car_index, car);
     return c;
 }
 
@@ -1040,10 +1040,10 @@ void NotifyDeityCarContact(CarBody* a, CarBody* b, const RVec3* point, const RVe
 }
 
 void ResetCarLineFollowers(int i, int reset, IdealPoint* start) {
-    ResetDeityLineFollowers(&gDeityProxyList[i], reset, start);
+    gDeityProxyList[i].ResetLineFollowers(reset, start);
 }
 
-void AttachCarToLines(int i) { AttachDeityCarToLines(&gDeityProxyList[i]); }
+void AttachCarToLines(int i) { gDeityProxyList[i].AttachToLines(); }
 
 // Re-places the car's racing line follower at the point front_extent_z ahead of the car, searching from the line point
 // whose ilpos is nearest ideal.seg's.
