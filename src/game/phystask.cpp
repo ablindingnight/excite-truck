@@ -682,11 +682,19 @@ s64 GetPhysClockDeviation(PhysClock* clock) {
 
 s32 GetPhysicsTickDeviation(PhysClock* clock) { return GetPhysClockDeviation(clock) / 16683; }
 
+// A replayed print event. Nothing in the game records one (PhobPrint and PhysReplayRecordMessage are empty), so the
+// second word is never seen in use; `pad` says only that.
+struct PhobPrintMessage {
+    u16 length;    // offset 0x0: bytes of text
+    u16 pad;
+    char text[1];  // offset 0x4
+};
+
 // Replay handler for a print event: a 16-bit length, a second 16-bit word, then the text. Returns the length + 4.
 s32 HandlePhobPrintEvent(u8* data, s32) {
-    const u16* message = (const u16*)data;
-    PhobPrint((const char*)(message + 2));
-    return message[0] + 4;
+    const PhobPrintMessage* message = (const PhobPrintMessage*)data;
+    PhobPrint(message->text);
+    return message->length + 4;
 }
 
 // CollShape::DrawDebug (slot 0x4C of the sphcoll shape tables) is empty in the game; the debug format string below
