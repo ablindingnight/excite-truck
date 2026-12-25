@@ -126,24 +126,24 @@ void BinkSetError(const u8 *message) {
         src++;
     } while (1);
 }
-s32 BinkSetSoundSystem(PtrInt (*arg0)(PtrInt), PtrInt arg1) {
+s32 BinkSetSoundSystem(PtrInt (*open)(PtrInt), PtrInt param) {
     PtrInt (*func)(PtrInt);
     PtrInt result;
-    if (arg0 == 0)
+    if (open == 0)
         return 0;
     func = gBinkSoundSystemOpen;
     if (func == 0) {
-        func = arg0;
-        gBinkSoundSystemOpen = arg0;
+        func = open;
+        gBinkSoundSystemOpen = open;
     }
-    if (func != arg0) {
+    if (func != open) {
         if (gBinkOpenCount == 0) {
-            gBinkSoundSystemOpen = arg0;
+            gBinkSoundSystemOpen = open;
         } else {
             return 0;
         }
     }
-    result = gBinkSoundSystemOpen(arg1);
+    result = gBinkSoundSystemOpen(param);
     if (result != 0)
         gBinkSoundTrackOpen = result;
     return gBinkSoundTrackOpen != 0;
@@ -316,18 +316,18 @@ u32 high1secrate(s32 count, u32 *values, s32 offset, s32 *outIndex, s32 *outFlag
     return maxDiff;
 }
 
-s32 bink_get_priority_sound(PtrInt arg0, s32 arg1) {
-    StreamPlayer *p = (StreamPlayer *)((u8 *)arg0 - ((u8 *)((StreamPlayer *)arg0)->queue - (u8 *)arg0));
+s32 bink_get_priority_sound(PtrInt entry, s32 tick) {
+    StreamPlayer *p = (StreamPlayer *)((u8 *)entry - ((u8 *)((StreamPlayer *)entry)->queue - (u8 *)entry));
     s32 v = p->tick;
-    return v != arg1 ? -1 - v : 0;
+    return v != tick ? -1 - v : 0;
 }
 
-// Queue callback: `arg0` is the player's queue entry; feeds the player's tracks and stores the tick.
-void bink_sound_callback(PtrInt arg0, s32 arg1) {
+// Queue callback: `entry` is the player's queue entry; feeds the player's tracks and stores the tick.
+void bink_sound_callback(PtrInt entry, s32 tick) {
     // container-of: the player that owns this queue entry
-    StreamPlayer *p = (StreamPlayer *)((u8 *)arg0 - ((u8 *)((StreamPlayer *)arg0)->queue - (u8 *)arg0));
+    StreamPlayer *p = (StreamPlayer *)((u8 *)entry - ((u8 *)((StreamPlayer *)entry)->queue - (u8 *)entry));
     if (p->numTracks) checksound(p);
-    p->tick = arg1;
+    p->tick = tick;
 }
 
 void BinkGetFrameBuffersInfo(void *player, void *frame_buffers) {
@@ -888,11 +888,11 @@ s32 BinkDoFrame(StreamPlayer *player) {
     return 0;
 }
 
-void timeframe(StreamPlayer *p, s32 arg1) {
+void timeframe(StreamPlayer *p, s32 now) {
     s32 lastEnd = p->frameEnd;
     if (lastEnd != 0) {
         s32 total = p->between_frame_time;
-        p->between_frame_time = total + (arg1 - lastEnd);
+        p->between_frame_time = total + (now - lastEnd);
         p->frameEnd = 0;
     }
 }
@@ -977,11 +977,11 @@ void BinkClose(StreamPlayer *player) {
     }
 }
 
-void endframe(StreamPlayer *p, s32 arg1) {
+void endframe(StreamPlayer *p, s32 now) {
     s32 start = p->frame_profile_start;
     if (start != 0) {
         u32 longest = p->slowest_frame_time;
-        u32 duration = arg1 - start;
+        u32 duration = now - start;
         p->frame_profile_start = 0;
         if (duration > longest) {
             p->slowest2_frame_time = longest;
@@ -995,8 +995,7 @@ void endframe(StreamPlayer *p, s32 arg1) {
     }
 }
 
-// Pauses (arg1 != 0) or resumes a stream player and all its tracks; returns the new paused state.
-// Pauses (arg1 != 0) or resumes a stream player and all its tracks; returns the new paused state.
+// Pauses (paused != 0) or resumes a stream player and all its tracks; returns the new paused state.
 s32 BinkPause(StreamPlayer *player, s32 paused) {
     s32 now;
     u32 i;
@@ -1033,7 +1032,7 @@ s32 BinkPause(StreamPlayer *player, s32 paused) {
     return player->paused;
 }
 
-// Stops (arg1 == 0) or restarts every track; when a stop empties the tracks their rings are reset.
+// Stops (enabled == 0) or restarts every track; when a stop empties the tracks their rings are reset.
 s32 BinkSetSoundOnOff(StreamPlayer *player, s32 enabled) {
     s32 any = 0;
     s32 locked;

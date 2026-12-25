@@ -12,35 +12,35 @@ const u8* gBinkHuffLookups[16] = {
 #include "dumpdata/gBinkHuffLookups.inc"
 };
 
-void OpenReadBundle(u8 *data, Bundle8011 *bundle, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    bundle->countBits = 0x20 - __cntlzw((u16)(arg2 + ((arg3 >> 3) * arg5) - 1));
+void OpenReadBundle(u8 *data, Bundle8011 *bundle, s32 minCount, u32 width, s32 valueBits, s32 perBlock, s32 isSigned) {
+    bundle->countBits = 0x20 - __cntlzw((u16)(minCount + ((width >> 3) * perBlock) - 1));
     bundle->cur = 0;
     bundle->end = 0;
-    bundle->valueBits = arg4;
-    if (arg6)
-        bundle->signMask = 1 << (arg4 - 1);
+    bundle->valueBits = valueBits;
+    if (isSigned)
+        bundle->signMask = 1 << (valueBits - 1);
     else
         bundle->signMask = 0;
     bundle->data = data;
 }
 
-s32 simpmergesort(u32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4) {
-    s32 leftCount = arg4;
-    s32 rightCount = arg4;
+s32 simpmergesort(u32 bits, u8 *dest, u8 *src1, u8 *src2, s32 count) {
+    s32 leftCount = count;
+    s32 rightCount = count;
     s32 bitsUsed = 0;
-    u8 *out = arg1;
-    u8 *left = arg2;
-    u8 *right = arg3;
+    u8 *out = dest;
+    u8 *left = src1;
+    u8 *right = src2;
     do {
         bitsUsed++;
-        if (arg0 & 1) {
+        if (bits & 1) {
             *out++ = *right++;
             rightCount--;
         } else {
             *out++ = *left++;
             leftCount--;
         }
-        arg0 >>= 1;
+        bits >>= 1;
     } while (leftCount != 0 && rightCount != 0);
     if (leftCount != 0) {
         do { *out++ = *left++; leftCount--; } while (leftCount != 0);
@@ -981,26 +981,26 @@ void CheckReadDelta16Bundle(Bundle8011 *bundle, BitReader8011 *reader) {
     reader->count = bitCount;
 }
 
-s32 getbunsize(s32 arg0, u32 arg1, u32 arg2, u32 arg3) {
-    u32 bitsPerValue = arg2;
+s32 getbunsize(s32 minCount, u32 width, u32 valueBits, u32 perBlock) {
+    u32 bitsPerValue = valueBits;
     u32 temp;
     if (bitsPerValue <= 8U) bitsPerValue = 8;
     else if (bitsPerValue < 0x10U) bitsPerValue = 0x10;
-    temp = bitsPerValue * arg3;
-    return (((u32)(arg0 * bitsPerValue) >> 3) + ((temp * (arg1 >> 3)) >> 3) + 3) & 0xFFFFFFFC;
+    temp = bitsPerValue * perBlock;
+    return (((u32)(minCount * bitsPerValue) >> 3) + ((temp * (width >> 3)) >> 3) + 3) & 0xFFFFFFFC;
 }
 
-void ExpandBundleSizes(void* arg0, u32 arg1) {
-    PtrInt* out = (PtrInt*)arg0;
-    out[0] = getbunsize(0x200, arg1, 4, 1);
-    out[1] = getbunsize(0x200, arg1 >> 1, 4, 1);
-    out[2] = getbunsize(0x200, arg1, 8, 0x40);
-    out[3] = getbunsize(0x200, arg1, 8, 8);
-    out[4] = getbunsize(0x200, arg1, 5, 1);
-    out[5] = getbunsize(0x200, arg1, 5, 1);
-    out[6] = getbunsize(0x200, arg1, 0xB, 1);
-    out[7] = getbunsize(0x200, arg1, 0xB, 1);
-    out[8] = getbunsize(0x200, arg1, 4, 0x30);
+void ExpandBundleSizes(void* sizes, u32 width) {
+    PtrInt* out = (PtrInt*)sizes;
+    out[0] = getbunsize(0x200, width, 4, 1);
+    out[1] = getbunsize(0x200, width >> 1, 4, 1);
+    out[2] = getbunsize(0x200, width, 8, 0x40);
+    out[3] = getbunsize(0x200, width, 8, 8);
+    out[4] = getbunsize(0x200, width, 5, 1);
+    out[5] = getbunsize(0x200, width, 5, 1);
+    out[6] = getbunsize(0x200, width, 0xB, 1);
+    out[7] = getbunsize(0x200, width, 0xB, 1);
+    out[8] = getbunsize(0x200, width, 4, 0x30);
 }
 
 extern const u8 gBinkRunPatterns[16][64];

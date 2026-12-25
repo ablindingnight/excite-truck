@@ -21,8 +21,8 @@ f32 gBinkFxpScales[24] = {
 #include "dumpdata/gBinkFxpScales.inc"
 };
 
-f32 fxptof(s32 arg0) {
-    u32 bits = (u32)arg0;
+f32 fxptof(s32 packed) {
+    u32 bits = (u32)packed;
     s32 magnitude = (bits & ~0x10000000U) >> 5;
     f32 temp = (f32)magnitude * gBinkFxpScales[bits & 31U];
     if (bits & 0x10000000U) {
@@ -47,7 +47,7 @@ void quanttos16s(s16 *samples, f32 *input_samples, u32 sample_count, f32 scale) 
     }
 }
 
-// Interleaves two float channels (left at arg1, right after it) into clamped 16-bit stereo PCM.
+// Interleaves two float channels (left at input_samples, right after it) into clamped 16-bit stereo PCM.
 void quanttos16chans2(s16 *samples, f32 *input_samples, u32 sample_count, f32 scale) {
     register u32 l;
     register f32 *right;
@@ -71,7 +71,7 @@ void quanttos16chans2(s16 *samples, f32 *input_samples, u32 sample_count, f32 sc
     }
 }
 
-void read_rle_samples(f32 *arg0, s32 arg1, void *reader, f32 *arg3, PtrInt arg4) {
+void read_rle_samples(f32 *samples, s32 count, void *reader, f32 *bandScales, PtrInt bandEdges) {
     u32 runEnd;
     s32 bandIndex;
     f32 *out;
@@ -104,15 +104,15 @@ void read_rle_samples(f32 *arg0, s32 arg1, void *reader, f32 *arg3, PtrInt arg4)
     bits = ((BitReader8011 *)reader)->value;
     bitsLeft = ((BitReader8011 *)reader)->count;
     bandIndex = 0;
-    while (((u32 *)arg4)[bandIndex] * 2 < 2) {
-        scale = arg3[bandIndex];
+    while (((u32 *)bandEdges)[bandIndex] * 2 < 2) {
+        scale = bandScales[bandIndex];
         bandIndex++;
         negativeScale = -scale;
     }
 
-    out = arg0 + 2;
+    out = samples + 2;
     sampleIndex = 2U;
-    while (sampleIndex < (u32)arg1) {
+    while (sampleIndex < (u32)count) {
         if (bitsLeft == 0) {
             flagBits = *nextWord;
             bitsLeft = 0x1F;
@@ -142,7 +142,7 @@ void read_rle_samples(f32 *arg0, s32 arg1, void *reader, f32 *arg3, PtrInt arg4)
         } else {
             runEnd = sampleIndex + 8U;
         }
-        if (runEnd > (u32)arg1) runEnd = arg1;
+        if (runEnd > (u32)count) runEnd = count;
 
         if (bitsLeft < 4U) {
             widthWord = *nextWord;
@@ -164,14 +164,14 @@ void read_rle_samples(f32 *arg0, s32 arg1, void *reader, f32 *arg3, PtrInt arg4)
             memset(out, 0, runSize * 4);
             sampleIndex = runEnd;
             out += runSize;
-            while (runEnd > (u32)(((u32 *)arg4)[bandIndex] * 2)) {
-                scale = arg3[bandIndex];
+            while (runEnd > (u32)(((u32 *)bandEdges)[bandIndex] * 2)) {
+                scale = bandScales[bandIndex];
                 bandIndex++;
                 negativeScale = -scale;
             }
         } else {
-            bandEdge = (u32 *)arg4 + bandIndex;
-            nextScale = arg3 + bandIndex;
+            bandEdge = (u32 *)bandEdges + bandIndex;
+            nextScale = bandScales + bandIndex;
             magnitudeMask = -1U >> (0x20 - sampleWidth);
             runSize = runEnd - sampleIndex;
             while (sampleIndex < runEnd) {
@@ -222,7 +222,7 @@ void read_rle_samples(f32 *arg0, s32 arg1, void *reader, f32 *arg3, PtrInt arg4)
     ((BitReader8011 *)reader)->count = bitsLeft;
 }
 
-s32 Unquant(s32 size, f32 gain, u32 channels, s32 flags, PtrInt arg3, PtrInt arg4, PtrInt output, u32 *input, u32 bands, PtrInt arg8) {
+s32 Unquant(s32 size, f32 gain, u32 channels, s32 flags, PtrInt fftWork, PtrInt fftTable, PtrInt output, u32 *input, u32 bands, PtrInt bandEdges) {
     f32 buffer[4096];
     f32 factors[26];
     BitReader8011 bits;
@@ -296,9 +296,9 @@ s32 Unquant(s32 size, f32 gain, u32 channels, s32 flags, PtrInt arg3, PtrInt arg
             if (index > 95) index = 95;
             *q++ = gBinkAudioBandScales[index];
         }
-        read_rle_samples(p, size, &bits, factors, arg8);
-        if (mode) ddct(size, 1, p, (int *)arg3, (f32 *)arg4);
-        else rdft(size, -1, p, (int *)arg3, (f32 *)arg4);
+        read_rle_samples(p, size, &bits, factors, bandEdges);
+        if (mode) ddct(size, 1, p, (int *)fftWork, (f32 *)fftTable);
+        else rdft(size, -1, p, (int *)fftWork, (f32 *)fftTable);
         p += size;
     }
     if (channels == 1) quanttos16s((s16 *)output, buffer, size, gain);
@@ -548,7 +548,7 @@ void *RADCB_allocate_handler(s32 count) {
     return q;
 }
 
-// Queues request `arg1` (callbacks arg2/arg3) on `arg0` with interrupts disabled.
+// Queues request `node` (callbacks tick_callback/done_callback) on `handler` with interrupts disabled.
 void RADCB_register_callback(void *handler, void *node, PtrInt tick_callback, PtrInt done_callback) {
     RadCbHandler *h = (RadCbHandler *)handler;
     RadCbNode *n = (RadCbNode *)node;
@@ -582,9 +582,9 @@ s32 RADCB_unregister_callback(void *handler, void *callback_node, s32 flags) {
     return result;
 }
 
-s32 RADCB_unregister_2_callbacks(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4) {
-    s32 temp = RADCB_unregister_callback(arg2, arg3, arg4) << 1;
-    s32 result = RADCB_unregister_callback(arg0, arg1, arg4);
+s32 RADCB_unregister_2_callbacks(void *handler1, void *node1, void *handler2, void *node2, s32 flags) {
+    s32 temp = RADCB_unregister_callback(handler2, node2, flags) << 1;
+    s32 result = RADCB_unregister_callback(handler1, node1, flags);
     return result | temp;
 }
 

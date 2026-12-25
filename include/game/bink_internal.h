@@ -30,7 +30,7 @@ extern const u8 gBinkHuffLookup13[];
 extern const u8 gBinkHuffLookup14[];
 extern const u8 gBinkHuffLookup15[];
 
-extern void read_rle_samples(f32 * arg0, s32 arg1, void * reader, f32 * arg3, PtrInt arg4);
+extern void read_rle_samples(f32 * samples, s32 count, void * reader, f32 * bandScales, PtrInt bandEdges);
 typedef struct {
     u32 value;
     u32 *next;
@@ -370,13 +370,13 @@ void BinkNextFrame(StreamPlayer *player);
 void BinkClose(StreamPlayer *player);
 s32 BinkPause(StreamPlayer *player, s32 paused);
 s32 BinkSetSoundOnOff(StreamPlayer *player, s32 enabled);
-void timeframe(StreamPlayer *p, s32 arg1);
-void endframe(StreamPlayer *p, s32 arg1);
+void timeframe(StreamPlayer *p, s32 now);
+void endframe(StreamPlayer *p, s32 now);
 void GotoFrame(struct StreamPlayer *player, s32 next);
 u32 dosilence(struct StreamTrack *track);
 s32 RADTimerRead(void);
 void close_audio_decoder(PtrInt decoder);
-s32 RADCB_unregister_2_callbacks(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4);
+s32 RADCB_unregister_2_callbacks(void *handler1, void *node1, void *handler2, void *node2, s32 flags);
 void RADCB_suspend_callback(void *handler, void *callback_node);
 void radfree(void *allocation);
 #ifndef __cplusplus  /* PORT: C++ units get the C library's void* memset */
@@ -464,7 +464,7 @@ struct BinkIO8011;
 s32 BinkFileOpen(struct BinkIO8011 *io, const char *name, u32 flags);
 BinkAudio8011 *BinkAudioDecompressOpen(u32 rate, u32 channels, u32 flags);
 void pushmalloc(void **slot, u32 amount);
-void ExpandBundleSizes(void *arg0, u32 arg1);
+void ExpandBundleSizes(void *sizes, u32 width);
 void *RADCB_allocate_handler(s32 count);
 void RADCB_resume_handler(void *handler);
 void RADCB_register_callback(void *handler, void *node, PtrInt tick_callback, PtrInt done_callback);
@@ -533,7 +533,7 @@ typedef struct StreamAllocator {
 
 
 extern u32 radreadngc(void *file, u32 offset, u8 *dest, u32 bytes);
-extern void dosimulate(void * arg0, s32 arg1, s32 arg2);
+extern void dosimulate(void * io, s32 bytes, s32 startTime);
 extern void intelendian(u32 * data, u32 size);
 
 extern f32 gBinkFxpScales[];
@@ -544,7 +544,7 @@ extern u32 BinkFileGetBufferSize(BinkIO8011 *io, u32 size);
 extern void BinkFileSetInfo(BinkIO8011 *io, void *buf, u32 size, u32 fileSize, u32 simulate);
 extern u32 BinkFileIdle(BinkIO8011 *io);
 extern void BinkFileClose(BinkIO8011 *io);
-extern s32 BinkFileBGControl(void* arg0, s32 arg1);
+extern s32 BinkFileBGControl(void* file, s32 control);
 
 // RAD's branch-free clamp of v to 16 bits (lo = 0x7FFF8000, hi = 0x80007FFF, d is scratch), in assembly: subfc/subfe
 // turn each bound's borrow into a mask. The C form is the same arithmetic for other compilers.

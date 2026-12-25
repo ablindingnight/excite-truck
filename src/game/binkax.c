@@ -7,20 +7,20 @@ void BinkSetMemory(void *malloc_callback, void *free_callback) {
     RADSetMemory(malloc_callback, free_callback);
 }
 
-static void SetStreamVolumePan(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    AXVPB *voice = (AXVPB *)arg0;
+static void SetStreamVolumePan(void *vpb, s32 volume, s32 left, s32 right) {
+    AXVPB *voice = (AXVPB *)vpb;
     AXPBMIX *mix = &voice->pb.mix;
     memset(mix, 0, sizeof(AXPBMIX));
-    mix->vL = arg2;
-    mix->vR = arg3;
-    voice->pb.ve.currentVolume = arg1;
+    mix->vL = left;
+    mix->vR = right;
+    voice->pb.ve.currentVolume = volume;
     voice->pb.ve.currentDelta = 0;
     voice->pb.mixerCtrl = 3;
     voice->sync |= 0x212;
 }
 
-static void set_rate_volume_and_pan(void *arg0) {
-    StreamTrack *track = (StreamTrack *)arg0;
+static void set_rate_volume_and_pan(void *streamTrack) {
+    StreamTrack *track = (StreamTrack *)streamTrack;
     if (track->voices[0] != 0) {
         SetStreamVolumePan(track->voices[0], track->volume, track->panL,
                     track->channels == 1 ? track->panR : 0);
@@ -30,33 +30,33 @@ static void set_rate_volume_and_pan(void *arg0) {
     }
 }
 
-static void clear(void *arg0, u32 arg1, u32 arg2) {
+static void clear(void *voices, u32 offset, u32 size) {
     u32 len;
     u32 n;
-    StreamTrack *track = (StreamTrack *)((u8 *)arg0 - offsetof(StreamTrack, voices));
-    len = arg2;
-    if (arg2 + arg1 > track->bufSize) {
-        len = track->bufSize - arg1;
+    StreamTrack *track = (StreamTrack *)((u8 *)voices - offsetof(StreamTrack, voices));
+    len = size;
+    if (size + offset > track->bufSize) {
+        len = track->bufSize - offset;
     }
     if (track->voices[1] != 0) {
-        arg1 >>= 1;
+        offset >>= 1;
         n = len >> 1;
-        memset((u8 *)track->bufL + arg1, 0, n);
-        DCFlushRange((u8 *)track->bufL + arg1, n);
-        memset((u8 *)track->bufR + arg1, 0, n);
-        DCFlushRange((u8 *)track->bufR + arg1, n);
-        if (len < arg2) {
-            n = (arg2 - len) >> 1;
+        memset((u8 *)track->bufL + offset, 0, n);
+        DCFlushRange((u8 *)track->bufL + offset, n);
+        memset((u8 *)track->bufR + offset, 0, n);
+        DCFlushRange((u8 *)track->bufR + offset, n);
+        if (len < size) {
+            n = (size - len) >> 1;
             memset((u8 *)track->bufL, 0, n);
             DCFlushRange((u8 *)track->bufL, n);
             memset((u8 *)track->bufR, 0, n);
             DCFlushRange((u8 *)track->bufR, n);
         }
     } else {
-        memset((u8 *)track->bufL + arg1, 0, len);
-        DCFlushRange((u8 *)track->bufL + arg1, len);
-        if (len < arg2) {
-            n = arg2 - len;
+        memset((u8 *)track->bufL + offset, 0, len);
+        DCFlushRange((u8 *)track->bufL + offset, len);
+        if (len < size) {
+            n = size - len;
             memset((u8 *)track->bufL, 0, n);
             DCFlushRange((u8 *)track->bufL, n);
         }
@@ -73,13 +73,13 @@ static void set_both_state(void **voices, u16 state) {
     }
 }
 
-static void resume_stream_voices(void *arg0) {
-    set_both_state(arg0, 1);
-    ((StreamTrack *)((u8 *)arg0 - offsetof(StreamTrack, voices)))->stopping = 0;
+static void resume_stream_voices(void *voices) {
+    set_both_state(voices, 1);
+    ((StreamTrack *)((u8 *)voices - offsetof(StreamTrack, voices)))->stopping = 0;
 }
 
-static s32 get_pos(void* arg0) {
- return ((AXVPB *)arg0)->pb.addr.currentAddressLo + (((AXVPB *)arg0)->pb.addr.currentAddressHi<<16);
+static s32 get_pos(void* voice) {
+ return ((AXVPB *)voice)->pb.addr.currentAddressLo + (((AXVPB *)voice)->pb.addr.currentAddressHi<<16);
 }
 
 static s32 GoodGetCurrentPosition(void **voices) {
@@ -97,17 +97,17 @@ static s32 GoodGetCurrentPosition(void **voices) {
     return current;
 }
 
-static void start_streaming(void *arg0) {
-    StreamTrack *track = (StreamTrack *)((u8 *)arg0 - offsetof(StreamTrack, voices));
+static void start_streaming(void *voices) {
+    StreamTrack *track = (StreamTrack *)((u8 *)voices - offsetof(StreamTrack, voices));
     track->ending = 1;
-    resume_stream_voices(arg0);
-    track->lastPos = GoodGetCurrentPosition(arg0);
+    resume_stream_voices(voices);
+    track->lastPos = GoodGetCurrentPosition(voices);
     track->lastTime = RADTimerRead();
 }
 
-static void pause_stream_voices(void *arg0) {
-    set_both_state(arg0, 0);
-    ((StreamTrack *)((u8 *)arg0 - offsetof(StreamTrack, voices)))->stopping = 1;
+static void pause_stream_voices(void *voices) {
+    set_both_state(voices, 0);
+    ((StreamTrack *)((u8 *)voices - offsetof(StreamTrack, voices)))->stopping = 1;
 }
 
 // Moves buffered data from a track's ring into its voice buffers, splitting interleaved stereo into the left and
@@ -328,8 +328,8 @@ static s32 Pause(StreamTrack *track, s32 paused) {
 }
 
 // Stops and releases the voices of a channel, then frees its sample buffer.
-static void Close(void *arg0) {
-    StreamChannel *ch = arg0;
+static void Close(void *channel) {
+    StreamChannel *ch = channel;
     if (ch->voices[0] != 0) {
         ch->stopping = 1;
         set_both_state(ch->voices, 0);
@@ -558,13 +558,13 @@ u32 BinkFileReadHeader(BinkIO8011 *io, s32 offset, void *dest, u32 bytes) {
     return result;
 }
 
-void dosimulate(void *arg0, s32 arg1, s32 arg2) {
+void dosimulate(void *io, s32 bytes, s32 startTime) {
     s32 remaining, targetTime, readEnd, now, elapsed, waitStart;
-    s32 *counter = &((BinkIO8011 *)arg0)->iodata.file.simTime;
-    targetTime = mult64anddiv(arg1, 0x3E8, ((BinkIO8011 *)arg0)->iodata.file.simulate);
+    s32 *counter = &((BinkIO8011 *)io)->iodata.file.simTime;
+    targetTime = mult64anddiv(bytes, 0x3E8, ((BinkIO8011 *)io)->iodata.file.simulate);
     readEnd = RADTimerRead();
     waitStart = readEnd;
-    *counter = *counter + (targetTime - (readEnd - arg2));
+    *counter = *counter + (targetTime - (readEnd - startTime));
     while (*counter > 0) {
         do {
             now = RADTimerRead();
@@ -696,20 +696,20 @@ u32 BinkFileIdle(BinkIO8011 *io) {
     return io->doingRead;
 }
 
-s32 BinkFileBGControl(void *arg0, s32 arg1) {
-    BinkIO8011 *io = (BinkIO8011 *)arg0;
-    if (arg1 & 1) {
+s32 BinkFileBGControl(void *file, s32 control) {
+    BinkIO8011 *io = (BinkIO8011 *)file;
+    if (control & 1) {
         if (io->background_suspended == 0)
             io->background_suspended = 1;
-        if (arg1 & 0x80000000) {
+        if (control & 0x80000000) {
             // busy-wait until the flag is cleared elsewhere (volatile: re-read every pass)
             while (io->doingRead != 0) {
             }
         }
-    } else if (arg1 & 2) {
+    } else if (control & 2) {
         if (io->background_suspended == 1)
             io->background_suspended = 0;
-        if (arg1 & 0x80000000)
+        if (control & 0x80000000)
             BinkFileIdle(io);
     }
     return io->background_suspended;
