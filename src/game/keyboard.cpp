@@ -210,7 +210,7 @@ void NameChooser::Exit(void) {
 
 NameChooser::~NameChooser(void) {}
 
-void NameChooser::Changed(int key, void* value) { MarkParentWidgetDirty(this); }
+void NameChooser::Changed(int key, void* value) { MarkParentWidgetDirty(); }
 
 // Draw the key grid (table capacity 5 rows of 16; the data has up to 10 keys a row) (each key 32 units wide per unit
 // of width, 38 high), then the name with a blinking cursor.

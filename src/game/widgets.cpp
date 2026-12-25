@@ -86,14 +86,6 @@ struct gxCanvas;
 // String storage starts at +0x268; its declared capacity and the unknown fields remain unproved.
 void DrawTabBoxBackground(float x, float y, float width, float height);
 
-
-
-
-int AddWidgetNotify(UIWidget* self, int key, void* value, int bytes);
-void FocusNextFromWidget(UIWidget* self);
-void ClearWidgetWindowFocus(UIWidget* self);
-void FocusPrevFromWidget(UIWidget* self);
-
 inline void WidgetMarkDirty(UIWidget* self) {
     if (self->shown) self->dirty = 1;
 }
@@ -202,12 +194,6 @@ void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int widt
 
 typedef UIContext CircularPoseTypedNew;
 
-
-
-void RefreshNavSelection(UIWidget*);
-
-
-
 struct RollingRow;
 #ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
 typedef char CycleListSize28_391[sizeof(CycleList) == 28 ? 1 : -1];
@@ -245,24 +231,6 @@ inline float ModelFitBoundsNew::RadiusNew() const {
 
 
 void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int width, int);
-
-
-
-
-
-
-
-void UnlockSelectionPrefix(BottomBar* self);
-int GetSelectionCount(BottomBar* self);
-int GetSelectionGroup(BottomBar* self, int index);
-
-
-
-
-
-
-
-
 
 struct KeyDetect {
     char label[24];
@@ -554,26 +522,26 @@ void AnimateWidgetFadeOut(UIWidget* self, float duration) {
     self->fade_in_remaining = (-1.0f);
 }
 // Watch bytes at value: keep a copy under a key. UIWidget::Update calls PropertyChanged(key, value) when they differ.
-int AddWidgetNotify(UIWidget* self, int key, void* value, int bytes) {
+int UIWidget::AddNotify(int key, void* value, int bytes) {
     void* previous = operator new[](bytes, "WidgetNotify::old_data");
-    self->properties[self->propertyCount].key = key;
-    self->properties[self->propertyCount].value = value;
-    self->properties[self->propertyCount].bytes = bytes;
-    self->properties[self->propertyCount].buffer = previous;
+    properties[propertyCount].key = key;
+    properties[propertyCount].value = value;
+    properties[propertyCount].bytes = bytes;
+    properties[propertyCount].buffer = previous;
     memcpy(previous, value, bytes);
-    return self->propertyCount++;
+    return propertyCount++;
 }
 // Never called (stripped from the game); kept because the game has its message. Its body is unproven.
 void WidgetNotifyRemoveUnknown(void) { GamePanic("Widget: Removing unknown notification"); }
 
-void FocusNextFromWidget(UIWidget* self) {
-    FocusNextWidget(self->window);
+void UIWidget::FocusNext(void) {
+    FocusNextWidget(window);
 }
-void ClearWidgetWindowFocus(UIWidget* self) {
-    self->window->UpdateFocus(0);
+void UIWidget::ClearWindowFocus(void) {
+    window->UpdateFocus(0);
 }
-void FocusPrevFromWidget(UIWidget* self) {
-    FocusPrevWidget(self->window);
+void UIWidget::FocusPrev(void) {
+    FocusPrevWidget(window);
 }
 // Remembers the press point and starts dragging.
 void UIDragArea::PressPrimary(int x, int y) {
@@ -635,7 +603,7 @@ CheckBox::CheckBox(int x, int y, const char* text, bool* flag, int style_id)
     : UILabel(x, y, 0, style_id, 0, 0) {
     strcpy(this->text, text);
     this->flag = flag;
-    AddWidgetNotify(this, 0, flag, 1);
+    AddNotify(0, flag, 1);
     UpdateWidgetBounds();
 }
 
@@ -644,7 +612,7 @@ int CheckBox::HandleKey(int key) {
 }
 gText::gText(int x, int y, int width, UIImage* value, void* watched) : UIImageButton(x, y, width, 0, 0, value) {
     this->watched = (int*)watched;
-    if (watched) AddWidgetNotify(this, 0, watched, 4);
+    if (watched) AddNotify(0, watched, 4);
 }
 gText::~gText(void) {}
 ArtWidget::ArtWidget(UIDesc* desc, const char* text, void* value) : UIWidget(desc) {
@@ -699,7 +667,7 @@ void ArtWidget::Initialize(int initMode, const char* initText, int initIndex, vo
         case 6:
         case 8:
             image = gArtGet(initText);
-            if (value) AddWidgetNotify(this, 0, value, 4);
+            if (value) AddNotify(0, value, 4);
             break;
         case 5:
             if (fontName) {
@@ -927,15 +895,15 @@ void BackWidget::Close(void) {
 RadioButton::RadioButton(int x, int y, int kind, void* watched, UIImage* child) : UIImageButton(x, y, 0, 0, 0, child) {
     this->watched = (int*)watched;
     value = kind;
-    if (watched) AddWidgetNotify(this, 0, watched, 4);
+    if (watched) AddNotify(0, watched, 4);
 }
 int RadioButton::HandleKey(int key) {return UIWidget::HandleKey(key);}
 // Like RadioButton; the tab whose value equals the watched int shows its window group and the other tabs hide theirs.
 TabButton::TabButton(int x, int y, int kind, void* watched, UIImage* child) : UIImageButton(x, y, 0, 0, 0, child) {
     this->watched = (int*)watched;
     value = kind;
-    if (watched) AddWidgetNotify(this, 0, watched, 4);
-    AddWidgetNotify(this, 1, GetUiWindowOpenedFlag(), 1);
+    if (watched) AddNotify(0, watched, 4);
+    AddNotify(1, GetUiWindowOpenedFlag(), 1);
 }
 // PropertyChanged(2, 0) shows or hides the window groups at once; then resets the menu cursor and focuses the tab
 // when it is the selected one.
@@ -1226,7 +1194,7 @@ void Column::InitWidget(int width, int height, UITable* table, int columnIndex, 
     spec.on.text_effect = vertical;
     style_id = AllocUIStyle(&spec);
     iconOffset = (CalculateStyleTextHeight(style_id, "Foo") - 23) / 2;
-    AddWidgetNotify(this, 0, &table->changes, 4);
+    AddNotify(0, &table->changes, 4);
     table->SetVisible(height / lineHeight);
 }
 Column::~Column(void) {
@@ -1270,7 +1238,7 @@ Numeric::Numeric(int x, int y, float* value, float scale, const char* format, fl
     this->bias = bias;
     this->format = format;
     text[0] = 0;
-    AddWidgetNotify(this, 0, value, 4);
+    AddNotify(0, value, 4);
     UpdateFloatWidgetText();
 }
 // Formats value * scale + bias with the format, puts the locale's decimal separator in place of the periods, and
@@ -1290,7 +1258,7 @@ SpinCtl::SpinCtl(int x, int y, OptionValue* target, int style_id, int left, int 
     void* buffer;
     int size;
     target->GetPtr(&buffer, &size);
-    if (size > 0) AddWidgetNotify(this, 0, buffer, size);
+    if (size > 0) AddNotify(0, buffer, size);
     RefreshText();
     focus = 0;
     token = MakeWidgetToken(x, y);
@@ -1300,7 +1268,7 @@ SpinCtl::SpinCtl(int x, int y, OptionValue* target, int style_id, int left, int 
 void SpinCtl::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
         focus = UpdateMenuEntries(window, token, this);
-        AddWidgetNotify(this, 1, focus, 4);
+        AddNotify(1, focus, 4);
     }
 }
 // Draws the label and, if the widget has any width, an arrow at each end, each only when the target can still go that
@@ -1379,7 +1347,7 @@ SpinText::SpinText(int x, int y, OptionValue* target, int style_id, int left, in
     void* buffer;
     int size;
     target->GetPtr(&buffer, &size);
-    if (size > 0) AddWidgetNotify(this, 0, buffer, size);
+    if (size > 0) AddNotify(0, buffer, size);
     UpdateFormatWidgetText();
     focus = 0;
     token = MakeWidgetToken(x, y);
@@ -1388,7 +1356,7 @@ SpinText::SpinText(int x, int y, OptionValue* target, int style_id, int left, in
 void SpinText::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
         focus = UpdateMenuEntries(window, token, this);
-        AddWidgetNotify(this, 1, focus, 4);
+        AddNotify(1, focus, 4);
     }
 }
 // Draws the text, the label on its side (0 left, 1 right) and, with showArrows, the arrows at each end like SpinCtl.
@@ -1491,7 +1459,7 @@ SpinSldr::SpinSldr(int x, int y, int dx, int dy, OptionValue* provider) : UIWidg
     void* value;
     int bytes;
     provider->GetPtr(&value, &bytes);
-    if (bytes > 0) AddWidgetNotify(this, 0, value, bytes);
+    if (bytes > 0) AddNotify(0, value, bytes);
     background = gxGetImage("HGSlider.img");
     marker = gxGetImage("HGTab.img");
     markerWidth = GetImageWidth(marker);
@@ -1551,7 +1519,7 @@ IntNumeric::IntNumeric(int x, int y, int* value, float scale, const char* format
     this->bias = bias;
     this->format = format;
     text[0] = 0;
-    AddWidgetNotify(this, 0, value, 4);
+    AddNotify(0, value, 4);
     UpdateDisplay();
 }
 // Formats bias + value * scale, rounded to an integer, puts the locale's decimal separator in place of the periods,
@@ -1576,7 +1544,7 @@ Multi::Multi(int x, int y, int* value, const char* list, int style_id, int first
         choices[count++] = list;
         list += strlen(list) + 1;
     }
-    AddWidgetNotify(this, 0, value, 4);
+    AddNotify(0, value, 4);
     UpdateChoiceWidgetText();
     focus = 0;
     token = MakeWidgetToken(x, y);
@@ -1586,7 +1554,7 @@ void Multi::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
 
         focus = UpdateMenuEntries(window, token, this);
-        AddWidgetNotify(this, 1, focus, 4);
+        AddNotify(1, focus, 4);
     }
 }
 // Picture frame: 0 without focus, 1 when selected, 4 when disabled (with menu focus).
@@ -1720,7 +1688,7 @@ const char* MutableMulti::Text(void) {return provider->Current();}
 void MutableMulti::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
         focus = UpdateMenuEntries(window, token, this);
-        AddWidgetNotify(this, 1, focus, 4);
+        AddNotify(1, focus, 4);
     }
 }
 // 0 without focus info; 4 when disabled; else 1 when selected (by the provider's own selection if it has one, else by
@@ -1868,11 +1836,11 @@ ListBox::ListBox(int x, int y, int width, int height, StringList* list, int* sel
     if (view) {
         view->total = list->used;
         view->page = rows;
-        AddWidgetNotify(this, 0, view, 12);
+        AddNotify(0, view, 12);
         UpdateSelection();
     }
-    AddWidgetNotify(this, 0, selected, 4);
-    AddWidgetNotify(this, 0, &list->added, 4);
+    AddNotify(0, selected, 4);
+    AddNotify(0, &list->added, 4);
 }
 // The row under the pointer is the first visible row plus (y - top - 2) / rowHeight.
 void ListBox::PointerMove(int unusedX, int y) {
@@ -2068,7 +2036,7 @@ Input::Input(int x, int y, int width, int height, char* buffer, int capacity, in
     state = 0;
     first = gxGetImage("ibeam.img");
     cursor = strlen(buffer);
-    AddWidgetNotify(this, 0, buffer, this->capacity * this->stride);
+    AddNotify(0, buffer, this->capacity * this->stride);
     if (second) {
         SetSize(Width(), GetImageHeight(second));
     }
@@ -2189,9 +2157,9 @@ int Input::HandleKey(int key) {
             break;
         case kKeyTab:
             if (!IsKeyDown(0xfd))
-                FocusNextFromWidget(this);
+                FocusNext();
             else
-                FocusPrevFromWidget(this);
+                FocusPrev();
             break;
         default:
             if (!(key & 0x100) && key > 31u) {
@@ -2215,7 +2183,7 @@ CDetect::CDetect(int x, int y, const char* action, Binding* value, int style_id)
     : UILabel(x, y, 0, style_id, 0, 0), action(action) {
     this->value = value;
     GetBindingText(buffer, 24, value);
-    AddWidgetNotify(this, 0, value, 16);
+    AddNotify(0, value, 16);
     UpdateWidgetBounds();
 }
 // Control-detect field: shows the text of the binding being set.
@@ -2255,7 +2223,7 @@ void CDetect::ReleasePrimary(int, int) {
         strcpy(buffer, file->label);
         UpdateWidgetBounds();
     }
-    ClearWidgetWindowFocus(this);
+    ClearWindowFocus();
     WidgetMarkDirty(this);
 }
 Slider::Slider(int x, int y, int width, int height, float* value, float minimum, int rate, float maximum)
@@ -2275,7 +2243,7 @@ Slider::Slider(int x, int y, int width, int height, float* value, float minimum,
     int newHeight = GetImageHeight(background);
     if (bottom - top > newHeight) newHeight = bottom - top;
     SetSize(Width() - 1, newHeight);
-    AddWidgetNotify(this, 0, value, 4);
+    AddNotify(0, value, 4);
     focus = 0;
     token = MakeWidgetToken(x, y);
 }
@@ -2283,7 +2251,7 @@ Slider::Slider(int x, int y, int width, int height, float* value, float minimum,
 void Slider::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
         focus = UpdateMenuEntries(window, token, this);
-        AddWidgetNotify(this, 1, focus, 4);
+        AddNotify(1, focus, 4);
     }
 }
 // Handles keys only while selected; they step between rate evenly spaced values from minimum to maximum.
@@ -2497,14 +2465,14 @@ int SimpleSlider::HandleKey(int key) {
 void SimpleSlider::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
         focus = UpdateMenuEntries(window, token, this);
-        AddWidgetNotify(this, 1, focus, 4);
+        AddNotify(1, focus, 4);
     }
 }
 IntSlider::IntSlider(int x, int y, int width, int height, int* value, int minimum, int maximum)
     : UIWidget(x, y, x + width, y + height, 0), value(value) {
     this->minimum = minimum;
     this->maximum = maximum;
-    AddWidgetNotify(this, 0, value, 4);
+    AddNotify(0, value, 4);
     background = gxGetImage("slider1.img");
     marker = gxGetImage("slider2.img");
     if (background) {
@@ -2522,7 +2490,7 @@ IntSlider::~IntSlider(void) {
 void IntSlider::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
         focus = UpdateMenuEntries(window, token, this);
-        AddWidgetNotify(this, 1, focus, 4);
+        AddNotify(1, focus, 4);
     }
 }
 // Only while focused: Right adds 1 up to maximum - 1 and Left subtracts 1 down to minimum (the key sound is muted at
@@ -2628,7 +2596,7 @@ ScrollBar::ScrollBar(int x, int y, int width, int height, ListViewport* view, in
     }
     this->view = view;
     this->horizontal = horizontal;
-    AddWidgetNotify(this, 0, view, 12);
+    AddNotify(0, view, 12);
     this->dragging = 0;
 }
 // Start dragging: pressing the thumb keeps the grab offset, pressing the track outside it pages toward the press.
@@ -2823,12 +2791,12 @@ void ScrollBar::Draw(void) {
         }
     }
 }
-void MarkParentWidgetDirty(UICustomControl* self) {
-    UIWidget* parent = self->widget;
+void UICustomControl::MarkParentWidgetDirty(void) {
+    UIWidget* parent = widget;
     if (parent) WidgetMarkDirty(parent);
 }
 void UICustomControl::WatchValue(int key, void* value, int size) {
-    AddWidgetNotify(widget, key, value, size);
+    widget->AddNotify(key, value, size);
 }
 // The number of the widget's group (the index of its one set bit); anything else is a fatal error. The name is the
 // game's own (its panic text).
@@ -3121,7 +3089,6 @@ void CircleList::Draw(void) {
         DeleteUIContext(dst);
     }
 }
-void RefreshNavSelection(UIWidget*);
 BottomBar::BottomBar(int x, int y, const StringList* list, int* selectedInput)
     : UIWidget(x, y, 0, 0, 0), selected(selectedInput) {
     count = list->used;
@@ -3150,7 +3117,7 @@ BottomBar::BottomBar(int x, int y, const StringList* list, int* selectedInput)
     first = 0.0f;
     speed = -240.0f;
     locked = false;
-    RefreshNavSelection(this);
+    RefreshNavSelection();
 }
 BottomBar::~BottomBar(void) {
     ReleaseGTextFont(font);
@@ -3217,13 +3184,13 @@ void BottomBar::SelectNextNavItem(void) {
     for (int step = 1; i < itemCount; i++, step++) {
         if (available[*selected + step]) {
             *selected += step;
-            return RefreshNavSelection(this);
+            return RefreshNavSelection();
         }
     }
     for (int step = current; step > 0; step--) {
         if (available[*selected - step]) {
             *selected -= step;
-            return RefreshNavSelection(this);
+            return RefreshNavSelection();
         }
     }
 }
@@ -3234,14 +3201,14 @@ void BottomBar::UpdateNavigationSelection(void) {
     for (int step = 1; current - step >= 0; step++) {
         if (available[*selected - step]) {
             *selected -= step;
-            RefreshNavSelection(this);
+            RefreshNavSelection();
             return;
         }
     }
     for (int step = count - current - 1; step > 0; step--) {
         if (available[*selected + step]) {
             *selected += step;
-            RefreshNavSelection(this);
+            RefreshNavSelection();
             return;
         }
     }
@@ -3259,7 +3226,7 @@ void BottomBar::Update(void) {
     UIWidget::Update();
     pulse = (1.0f);
 }
-void RefreshNavSelection(UIWidget*) {}
+void BottomBar::RefreshNavSelection(void) {}
 // Unless locked: Left selects the previous available item and Right the next.
 int BottomBar::HandleKey(int key) {
     if (locked) return 0;
@@ -3276,39 +3243,39 @@ int BottomBar::HandleKey(int key) {
 void BottomBar::LockSelectionPrefix(void) {
     locked = 1;
 }
-void UnlockSelectionPrefix(BottomBar* self) {
-    self->locked = 0;
+void BottomBar::UnlockSelectionPrefix(void) {
+    locked = 0;
 }
-int GetSelectionCount(BottomBar* self) {
-    return self->count;
+int BottomBar::GetSelectionCount(void) {
+    return count;
 }
-int GetSelectionGroup(BottomBar* self, int index) {
-    return self->icons[index];
+int BottomBar::GetSelectionGroup(int index) {
+    return icons[index];
 }
 BarTab::BarTab(int x, int y, void* model, int* watched)
     : BottomBar(x, y, (const StringList*)model, watched), watched(watched) {
-    if (watched) AddWidgetNotify(this, 0, watched, 4);
-    AddWidgetNotify(this, 1, GetUiWindowOpenedFlag(), 1);
+    if (watched) AddNotify(0, watched, 4);
+    AddNotify(1, GetUiWindowOpenedFlag(), 1);
 }
 // Shows or hides the window groups at once (PropertyChanged(2, 0)), unlocks the selection and resets the menu cursor.
 void BarTab::Open(void) {
     PropertyChanged(2, 0);
-    UnlockSelectionPrefix(this);
+    UnlockSelectionPrefix();
     ResetMenuCursor(window);
 }
 // Show the window group of the selected tab and hide the others; mode 2 does it at once, otherwise over 0.3 s.
 void BarTab::PropertyChanged(int mode, void*) {
     Window* window;
-    for (int i = 0; i < GetSelectionCount(this); i++) {
+    for (int i = 0; i < GetSelectionCount(); i++) {
         if (i == *watched) {
             float duration = mode == 2 ? (0.0f) : (0.3f);
             window = this->window;
-            int item = GetSelectionGroup(this, i);
+            int item = GetSelectionGroup(i);
             window->ShowGroup(item, duration);
         } else {
             float duration = mode == 2 ? (0.0f) : (0.3f);
             window = this->window;
-            int item = GetSelectionGroup(this, i);
+            int item = GetSelectionGroup(i);
             window->HideGroup(item, duration);
         }
     }
@@ -3331,7 +3298,7 @@ int BarTab::HandleKey(int key) {
 // Unlocks the selection once the window has opened, else locks it, then draws the bar.
 void BarTab::Draw(void) {
     if (*GetUiWindowOpenedFlag())
-        UnlockSelectionPrefix(this);
+        UnlockSelectionPrefix();
     else
         LockSelectionPrefix();
     BottomBar::Draw();
@@ -3497,7 +3464,7 @@ FadeButton::~FadeButton(void) {
 // Adds itself to the window's menu entries and watches the focus.
 void FadeButton::OnAddedToWindow(void) {
     focus = UpdateMenuEntries(window, token, this);
-    AddWidgetNotify(this, 0, focus, 4);
+    AddNotify(0, focus, 4);
     PropertyChanged(0, 0);
 }
 // Drives alpha (the opacity used when drawing): it rises, pulsing, while the button is active, and falls back after
@@ -3794,7 +3761,7 @@ ButtonList::~ButtonList(void) {
 }
 void ButtonList::OnAddedToWindow(void) {
     focus = UpdateMenuEntries(window, token, this);
-    AddWidgetNotify(this, 1, focus, 4);
+    AddNotify(1, focus, 4);
 }
 void ButtonList::Update(void) {UIWidget::Update();}
 // Moves the rows of a rolling button list toward their target positions over 0.2 s. Direction 1 rolls rows toward
@@ -4062,7 +4029,7 @@ MenuBtn::MenuBtn(void* context, int x, int y, int dx, int dy, UIImage* child, in
 // A button that is a menu entry: pressing selects it; releasing over it runs the callback and sets the window result.
 void MenuBtn::OnAddedToWindow(void) {
     focus = UpdateMenuEntries(window, token, this);
-    AddWidgetNotify(this, 1, focus, 4);
+    AddNotify(1, focus, 4);
 }
 void MenuBtn::PressPrimary(int, int) {
     *focus = token;

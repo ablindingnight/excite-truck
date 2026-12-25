@@ -49,6 +49,7 @@ public:
     void SetStyle(int style_index, const UIContext* style);
     void AddWidget(UIWidget* widget, int group);
     void FocusWidgetById(int id);
+    int FindWidgetAtPosition(s32 px, s32 py);
 
     gxStamp* stamp;                // offset 0x0
     gxCanvas* canvas;                // offset 0x4

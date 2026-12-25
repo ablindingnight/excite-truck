@@ -12,8 +12,6 @@ struct gArtSet;
 class UICustomControl;
 class UIWidget;
 
-void MarkParentWidgetDirty(UICustomControl* self);
-
 // A menu widget's handler state. Menu items of type 5 point at one; derived handlers override the slots they need.
 // The constructor clears the widget before each derived constructor stores its vptr.
 // The class name is the game's own: GetGroup's panic text calls it UICustomControl::GetGroup.
@@ -25,7 +23,7 @@ public:
     virtual void Exit(void) {}    // 0x10
     virtual void OnAddedToWindow(void) {}
     virtual void Changed(int key, void* value) {
-        MarkParentWidgetDirty(this);
+        MarkParentWidgetDirty();
     }  // 0x18: a property changed (UICustom::PropertyChanged forwards here)
     virtual void Update(void) {}  // 0x1C
     virtual void UpdateBackground(void) {}
@@ -49,6 +47,7 @@ public:
 
     void WatchValue(int key, void* value, int size);
     int GetGroup(void);  // the game's own name (its panic text)
+    void MarkParentWidgetDirty(void);
     s32 x;      // offset 0x4
     s32 y;      // offset 0x8
     s32 w;      // offset 0xC

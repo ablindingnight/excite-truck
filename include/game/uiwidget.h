@@ -81,11 +81,15 @@ public:
     void UpdateFadeAnimation(void);
     void SetSize(int width, int height);
     void FadeIn(float duration);
+    int AddNotify(int key, void* value, int bytes);
+    void FocusNext(void);
+    void ClearWindowFocus(void);
+    void FocusPrev(void);
     int left, top, right, bottom, kind;           // 0x04: bounds in layout pixels; kind is the constructor's last argument
     unsigned char hovered, focused, shown, enabled;           // 0x18: pointer over it, has keyboard focus, drawn, accepts input
     float fade_out_remaining, fade_in_remaining, fade_out_rate, fade_in_rate;       // 0x1C: fade timers run 1 to 0; -1 means no fade is running
     Window* window;                               // 0x2C
-    UIWidgetProperty properties[32];              // 0x30: values watched for change (AddWidgetNotify)
+    UIWidgetProperty properties[32];              // 0x30: values watched for change (AddNotify)
     int propertyCount;                            // 0x230
     unsigned char dirty, pad235[3];                          // 0x234: needs redrawing
     unsigned int group;                                    // 0x238: the window group mask this widget belongs to
@@ -825,6 +829,10 @@ public:
     void UpdateNavigationSelection(void);
     u32 GetSelectionColor(int index);
     void LockSelectionPrefix(void);
+    void UnlockSelectionPrefix(void);
+    void RefreshNavSelection(void);
+    int GetSelectionCount(void);
+    int GetSelectionGroup(int index);
     const char* labels[33];        // 0x244
     int count;                     // 0x2C8
     int* selected;                 // 0x2CC

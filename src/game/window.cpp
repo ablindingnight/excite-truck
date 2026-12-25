@@ -28,7 +28,6 @@ class Window;
 
 u32 GetWidgetGroupMask(int group);
 void AllowKeySound(void);
-int FindWidgetAtPosition(Window* win, s32 x, s32 y);
 
 u8 gKeySoundSuppressed;  // keys muted
 
@@ -175,7 +174,7 @@ void Window::HandlePress(s32 px, s32 py) {
     if (!pressed) {
         s32 lx = px - x;
         s32 ly = py - y;
-        int i = FindWidgetAtPosition(this, lx, ly);
+        int i = FindWidgetAtPosition(lx, ly);
         UIWidget* pressed_widget = 0;
         if (i >= 0) {
             pressed_widget = widgets[i];
@@ -210,7 +209,7 @@ void Window::PressB(s32 px, s32 py) {
     if (!pressed) {
         s32 lx = px - x;
         s32 ly = py - y;
-        int i = FindWidgetAtPosition(this, lx, ly);
+        int i = FindWidgetAtPosition(lx, ly);
         UIWidget* pressed_widget = 0;
         if (i >= 0) {
             pressed_widget = widgets[i];
@@ -240,7 +239,7 @@ void Window::HandleRelease(s32 px, s32 py) {
 void Window::UpdatePointer(s32 px, s32 py) {
     s32 lx = px - x;
     s32 ly = py - y;
-    int i = FindWidgetAtPosition(this, lx, ly);
+    int i = FindWidgetAtPosition(lx, ly);
     UIWidget* hover_widget = 0;
     if (i >= 0) {
         hover_widget = widgets[i];
@@ -523,10 +522,10 @@ void Window::UpdateFocus(UIWidget* widget) {
 }
 
 // Index of the last (topmost) enabled, visible widget that the point hits, or -1.
-int FindWidgetAtPosition(Window* win, s32 x, s32 y) {
-    for (int i = win->count - 1; i >= 0; i--) {
-        UIWidget* widget = win->widgets[i];
-        if (widget->enabled && Visible(widget) && widget->HitTest(x, y)) {
+int Window::FindWidgetAtPosition(s32 px, s32 py) {
+    for (int i = count - 1; i >= 0; i--) {
+        UIWidget* widget = widgets[i];
+        if (widget->enabled && Visible(widget) && widget->HitTest(px, py)) {
             return i;
         }
     }
