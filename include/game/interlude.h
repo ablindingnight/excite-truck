@@ -5,7 +5,6 @@
 
 struct CamView;
 
-extern "C" {
 void ClearInterludeState(void);
 void InitInterlude(void);
 void FreeInterludeActionList(void);
@@ -18,6 +17,5 @@ void ApplyInterludeFade(s32* alpha);
 void UpdateInterludeMessage(void);
 void DrawInterludeEditor(void);
 int HandleInterludeKey(int key);
-}
 
 #endif

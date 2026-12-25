@@ -318,7 +318,7 @@ struct CarHeadings {
     ValVec3 heading[4];
     CarHeadings(void) {}
 };
-extern "C" u8 gInterludeEditorKeys[];
+extern u8 gInterludeEditorKeys[];
 
 static const char* const gInterludeEventTypeNames = "debug\0camera\0effect\0sound\0teleport\0think\0wait\0text\0\0\0\0";
 static const char* const gInterludeWhereNames = "world_pt\0entry\0start";
@@ -375,8 +375,6 @@ enum InterludeInterpType {
     kInterpHermite = 1
 };
 
-
-extern "C" {
 
 int CompareInterludeEvents(const void* pa, const void* pb);
 f32 TruncateToHundredths(f32 t);
@@ -2708,8 +2706,6 @@ int HandleInterludeKey(int key) {
     }
     return 0;
 }
-
-}  // extern "C"
 
 s32 gInterludeMenuIndex;    // current menu
 s32 gInterludeMenuItemIndex;    // current item
