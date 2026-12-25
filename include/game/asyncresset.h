@@ -72,6 +72,9 @@ public:
     inline void Init(const char* set_name, const char* set_path, ResSetHeader* header, int file);
 
     inline void Unload(void);
+    int Validate(s32 size);
+    void ValidateReferences(void);
+    int CanUnload(void);
 
     char name[0x20];     // offset 0x0
     char path[0x40];     // offset 0x20

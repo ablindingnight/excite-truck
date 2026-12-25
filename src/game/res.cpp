@@ -58,10 +58,8 @@ void NoteResourceReadError(void);
 void FixResourceEntryHeader(ResEntry* entry);
 void SwapResSetHeader(ResSetHeader* h);
 int ValidateResourceChecksum(ResourceSet* set, int idx, ResEntry* entry, u8* base);
-int ValidateResourceSet(ResourceSet* set, s32 size);
 int ValidateResourceToc(ResourceSet* set, u8* base, s32 size);
 int FindResSector(const char* name);
-void ValidateResourceSetReferences(ResourceSet* set);
 void RemoveResourceSetFromList(ResourceSet** list, ResourceSet* set);
 ResourceSet* FindResourceByName(ResourceSet* list, const char* name);
 void CheckPendingResourceGet(const char* name);
@@ -341,23 +339,23 @@ void SwapResSetHeader(ResSetHeader* h) {
 
 // For a set with its own table of contents: checks the table's CRC, then each entry that lies within the loaded
 // size.
-int ValidateResourceSet(ResourceSet* set, s32 size) {
-    ResEntry* e = set->entries;
-    s32 count = set->hdr.resCount;
+int ResourceSet::Validate(s32 size) {
+    ResEntry* e = entries;
+    s32 count = hdr.resCount;
     u8* base = (u8*)e;
-    u32 crc = set->hdr.tocCrc;
+    u32 crc = hdr.tocCrc;
     int ok = crc == ComputeCrc32(e, count * sizeof(ResEntry));
     if (ok) {
         int i;
         for (i = 0; i < count; e++, i++) {
             FixResourceEntryHeader(e);
-            if (e->offset + e->size <= size && !ValidateResourceChecksum(set, i, e, base)) {
+            if (e->offset + e->size <= size && !ValidateResourceChecksum(this, i, e, base)) {
                 ok = 0;
                 break;
             }
         }
     } else {
-        DebugPrint("res: Bad TOC crc on %s", set);
+        DebugPrint("res: Bad TOC crc on %s", name);
     }
     return ok;
 }
@@ -462,7 +460,7 @@ ResourceSet* LoadResourceSet(const char* path, const char* name) {
             ok = ValidateResourceToc(set, (u8*)mem, size);
         } else {
             set->entries = (ResEntry*)set->mem;
-            ok = ValidateResourceSet(set, size);
+            ok = set->Validate(size);
         }
         if (!ok) {
             NoteResourceReadError();
@@ -686,31 +684,31 @@ void* LoadResourceData(const char* name, u32 type, u32* info, s32* sizeOut, bool
 }
 
 // Before a set is unloaded, reports resources still in use and, for track sets, resources never referenced.
-void ValidateResourceSetReferences(ResourceSet* set) {
+void ResourceSet::ValidateReferences(void) {
     int i;
-    for (i = 0; i < set->hdr.resCount; i++) {
-        ResEntry* e = &set->entries[i];
+    for (i = 0; i < hdr.resCount; i++) {
+        ResEntry* e = &entries[i];
         if (e->refs > 0) {
-            DebugPrint("ResourceSetUnload(\"%s\"): \"%s\" still used by %d", set, e, e->refs);
+            DebugPrint("ResourceSetUnload(\"%s\"): \"%s\" still used by %d", name, e, e->refs);
         }
     }
-    if (strstr(set->name, sTrackExtension) && strcasecmp(set->name, "uitrack.trk")) {
-        for (i = 0; i < set->hdr.resCount; i++) {
-            ResEntry* e = &set->entries[i];
+    if (strstr(name, sTrackExtension) && strcasecmp(name, "uitrack.trk")) {
+        for (i = 0; i < hdr.resCount; i++) {
+            ResEntry* e = &entries[i];
             if ((e->flags & 0xA) == 8) {
-                DebugPrint("res: %s: never referenced %s", set, e);
+                DebugPrint("res: %s: never referenced %s", name, e);
             }
         }
     }
 }
 
-int CanUnloadResourceSet(ResourceSet* set) { return 1; }
+int ResourceSet::CanUnload(void) { return 1; }
 
 // Checks the set's references, takes it out of the list and, if there is a set, unloads it when loaded and deletes it
-// (CanUnloadResourceSet always says yes).
+// (ResourceSet::CanUnload always says yes).
 void UnloadResourceSet(ResourceSet** list, ResourceSet* set) {
-    if (CanUnloadResourceSet(set)) {
-        ValidateResourceSetReferences(set);
+    if (set->CanUnload()) {
+        set->ValidateReferences();
         RemoveResourceSetFromList(list, set);
         delete set;
     }
@@ -1008,7 +1006,7 @@ inline void AsyncResourceSet::Reset(void) {
         set.Unload();
         break;
     case 3:
-        ValidateResourceSetReferences(&set);
+        set.ValidateReferences();
         RemoveResourceSetFromList(&gLoadedResourceSets, &set);
         set.Unload();
         break;
@@ -1073,7 +1071,7 @@ inline void AsyncResourceSet::Update(void) {
             ok = ValidateResourceToc(&set, buf + set.hdr.baseOffset, fileSize - set.hdr.baseOffset);
         } else {
             set.entries = (ResEntry*)(buf + set.hdr.baseOffset);
-            ok = ValidateResourceSet(&set, fileSize - set.hdr.baseOffset);
+            ok = set.Validate(fileSize - set.hdr.baseOffset);
         }
         if (ok) {
             OnResSetOpened(&set);
