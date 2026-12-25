@@ -100,9 +100,7 @@ class PlayerDriver;
 class RecorderIface;
 struct Recorder;
 
-void SwitchActiveDriver(HybridDriver* driver, IDriver* next);
 void InitPlayerTires(HybridDriver* driver);
-IDriver* GetHybridPlayerDriver(HybridDriver* driver);
 
 
 
@@ -189,6 +187,8 @@ public:
     virtual void Lap(void);
     virtual void OnPlaced(void);
     virtual void UpdateControls(void);
+    void SwitchActive(IDriver* next);
+    IDriver* GetPlayerDriver(void);
     Recorder* rec;          // offset 0x4
     IDriver* ai;            // offset 0x8 (whoever drives when the player does not)
     PlayerDriver* player;   // offset 0xC
@@ -227,6 +227,7 @@ public:
     virtual void ReadControls(void);
     virtual void SaveOptions(FieldSaver* saver);
     virtual void vf50(void);
+    void UpdateAutoReverse(void);
     bool autoShift;    // offset 0x4
     bool autoClutch;   // offset 0x5
     s32 padIndex;      // offset 0x8
@@ -328,6 +329,8 @@ struct Recorder : public RecorderIface {
     ReplayPkt* start;
     s32 cap;
     s32 id;
+
+    ReplayPkt* GetPacket(void);
 
     virtual void SetMaxGear(int gear);
     virtual f32 Steer(f32 speed);
@@ -443,15 +446,15 @@ void Recorder::SetRumble(u8 a) {
     src->SetRumble(a); }
 
 void HybridDriver::Connect(void) {
-    SwitchActiveDriver(this, 0);
+    SwitchActive(0);
     SpotterSetCar(body);
-    IDriver* cur = GetHybridPlayerDriver(this);
+    IDriver* cur = GetPlayerDriver();
     if (cur != ai) {
-        SwitchActiveDriver(this, ai);
+        SwitchActive(ai);
     } else {
-        SwitchActiveDriver(this, player);
+        SwitchActive(player);
     }
-    SwitchActiveDriver(this, cur);
+    SwitchActive(cur);
     if (reset_tires_on_connect) {
         reset_tires_on_connect = 0;
         ResetPlayerTires(playerIndex);
@@ -460,7 +463,7 @@ void HybridDriver::Connect(void) {
 }
 
 void HybridDriver::Stop(void) {
-    SwitchActiveDriver(this, 0); }
+    SwitchActive(0); }
 
 // Ground surface types 0 and 1 count as road: they suppress the off-road driver warning.
 enum RoadSurface { kRoadSurface0, kRoadSurface1 };
@@ -469,9 +472,7 @@ int is_road_surface(int surface) {
     return surface == kRoadSurface1 || surface == kRoadSurface0;
 }
 
-ReplayPkt* GetRecorderPacket(Recorder* recorder);
-
-static inline ReplayPkt& CurPkt(Recorder* recorder) { return *GetRecorderPacket(recorder); }
+static inline ReplayPkt& CurPkt(Recorder* recorder) { return *recorder->GetPacket(); }
 static inline void SetSteer(Recorder* recorder, int steer) { CurPkt(recorder).steer = steer; }
 static inline void SetThrottle(Recorder* recorder, int throttle_input) { CurPkt(recorder).throttle = throttle_input; }
 static inline void SetBrake(Recorder* recorder, int brake) { CurPkt(recorder).brake = brake; }
@@ -539,22 +540,22 @@ void HybridDriver::UpdateControls(void) {
     if (!gForcePlayerDriver) {
         bool late = gPhysicsTime - body->placement_time < 0.4f;
         if (info->mode == 3 || gForceAiDriver || OptPaTest() || late) {
-            SwitchActiveDriver(this, ai);
+            SwitchActive(ai);
         } else if (manualStart) {
             if (!handedToAi) {
-                SwitchActiveDriver(this, player);
+                SwitchActive(player);
             } else {
-                SwitchActiveDriver(this, ai);
+                SwitchActive(ai);
             }
         } else if (info->mode == 1) {
-            SwitchActiveDriver(this, ai);
+            SwitchActive(ai);
         } else if (!IsPlayerDrivingCar(index) || IsPlayerActive(index)) {
-            SwitchActiveDriver(this, ai);
+            SwitchActive(ai);
         } else {
-            SwitchActiveDriver(this, player);
+            SwitchActive(player);
         }
     } else {
-        SwitchActiveDriver(this, player);
+        SwitchActive(player);
     }
     if (active == player) {
         player->ReadControls();
@@ -653,7 +654,7 @@ int ConvertRangeToByte(f32 x, f32 lo, f32 hi) { return (int)(0.5f + LerpRange(lo
 
 int QuantizeTo16Bits(f32 x, f32 lo, f32 hi) { return (int)(0.5f + LerpRange(lo, hi, 0.0f, 65535.0f, x)); }
 
-ReplayPkt* GetRecorderPacket(Recorder* recorder) { return recorder->buf; }
+ReplayPkt* Recorder::GetPacket(void) { return buf; }
 
 void UpdateHybridDriverControls(void) {
     HybridDriver** driver_slot = gHybridDrivers;
@@ -689,8 +690,8 @@ void HybridDriver::Reset(void) {
     recorder->buf = recorder->start;
     ai->Reset();
     player->Reset();
-    SwitchActiveDriver(this, 0);
-    SwitchActiveDriver(this, GetHybridPlayerDriver(this));
+    SwitchActive(0);
+    SwitchActive(GetPlayerDriver());
     SpotterReset();
     can_progress = 0;
     progress_distance = 0.0f;
@@ -726,20 +727,20 @@ void HybridDriver::OnPlaced(void) {
 }
 
 // Makes `next` the active driver (offset 0x10): the old one stops, the new one connects.
-void SwitchActiveDriver(HybridDriver* driver, IDriver* next) {
-    IDriver* cur = driver->active;
+void HybridDriver::SwitchActive(IDriver* next) {
+    IDriver* cur = active;
     if (next != cur) {
         if (cur) {
             cur->Stop();
         }
-        driver->active = next;
+        active = next;
         if (next) {
             next->Connect();
         }
     }
 }
 
-IDriver* GetHybridPlayerDriver(HybridDriver* driver) { return driver->player; }
+IDriver* HybridDriver::GetPlayerDriver(void) { return player; }
 
 int HybridDriver::GetPacketSize(const u8* packet) {
     int size = player->GetPacketSize(packet);
@@ -918,35 +919,35 @@ void PlayerDriver::SaveOptions(FieldSaver* saver) {
 // With auto reverse on (auto_reverse_state not 0): holding Brake past 0.1 with forward speed under 2 mph (6 mph once
 // counting or reversing) counts up from 5 and goes to reversing (3) 29 ticks later or once rolling back over 3 mph;
 // otherwise, or with Horn or airTime over 1 s, it goes back to driving (4).
-void UpdatePlayerAutoReverse(PlayerDriver* driver) {
-    if (driver->auto_reverse_state == 0) {
+void PlayerDriver::UpdateAutoReverse(void) {
+    if (auto_reverse_state == 0) {
         return;
     }
-    CarBody* body = driver->body;
-    if (body->airTime > 1.0f) {
-        driver->auto_reverse_state = 4;
+    CarBody* car = body;
+    if (car->airTime > 1.0f) {
+        auto_reverse_state = 4;
         return;
     }
-    f32 brake = driver->input->Brake();
-    int horn = driver->input->Horn();
+    f32 brake = input->Brake();
+    int horn = input->Horn();
     bool moving = brake > 0.1f;
-    f32 d = PSVECDotProduct(&driver->body->mtx.rot.z, &driver->body->vel);
+    f32 d = PSVECDotProduct(&body->mtx.rot.z, &body->vel);
     int steady;
-    if (driver->auto_reverse_state == 4) {
+    if (auto_reverse_state == 4) {
         steady = moving && d < Mph(2.0f);
     } else {
         steady = moving && d < Mph(6.0f);
     }
     if (!steady || horn) {
-        driver->auto_reverse_state = 4;
-    } else if (driver->auto_reverse_state == 4) {
-        driver->auto_reverse_state = 5;
-    } else if (driver->auto_reverse_state >= 5) {
-        if (++driver->auto_reverse_state - 5 == 29) {
-            driver->auto_reverse_state = 3;
+        auto_reverse_state = 4;
+    } else if (auto_reverse_state == 4) {
+        auto_reverse_state = 5;
+    } else if (auto_reverse_state >= 5) {
+        if (++auto_reverse_state - 5 == 29) {
+            auto_reverse_state = 3;
         }
         if (d < -Mph(3.0f)) {
-            driver->auto_reverse_state = 3;
+            auto_reverse_state = 3;
         }
     }
 }
@@ -998,7 +999,7 @@ void PlayerDriver::ReadControls(void) {
     int hold;
     f32 yaw;
     // Update auto-reverse and forward player steering and throttle inputs to the car.
-    UpdatePlayerAutoReverse(this);
+    UpdateAutoReverse();
     f32 fwd;
     V2 target;
     lbl_8055E51C = PSVECMag(fn_8018AE5C(body));
