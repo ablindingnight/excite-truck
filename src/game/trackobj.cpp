@@ -418,7 +418,7 @@ void ObjDesc::Read(PlacedObj* placed_obj, ValueNode* node) {
     placed_obj->node = node;
 }
 
-// Sets the drop: 0.0254 plus the model's box bottom (0 with no model), unless the node gives drop_height.
+// Sets the drop: one inch (0.0254) minus the model's box bottom (0 with no model), unless the node gives drop_height.
 void CalculateDropHeight(ValueNode* node, ObjDesc* object_desc) {
     if (object_desc->model[0]) {
         ModelInfo* info = LoadModelInfo(object_desc->model);
@@ -1750,8 +1750,8 @@ inline void StaticObject::Draw(void) {
 
 
 
-// Draws the shadow volume with the alpha shadow.extend within shadow.cutoff of the camera (distance scaled by the
-// view aspect), fading to 0 over the next 5; nothing is drawn at 0.
+// Draws the shadow volume extruded by shadow.extend within shadow.cutoff of the camera (distance scaled by the
+// view aspect), with the extrusion shrinking to 0 over the next 5; nothing is drawn at 0.
 inline void StaticObject::DrawShadow(void) {
     f32 s = GetViewAspectScale(-1);
     f32 s2 = Sq(s);

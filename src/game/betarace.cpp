@@ -309,7 +309,8 @@ struct CarResult {
 class StuntLine;
 class StuntList;
 
-// A point or invincibility token placed by the pickup system; spins once it is live.
+// A point or invincibility token: a track body whose desc has "points" or "invincibility" (BetaMaster::Added). It
+// spins once it is live.
 
 namespace {
 class Token {
@@ -1674,7 +1675,8 @@ static inline int TimeArtIndex(void) {
 
 namespace {
 
-// Draws the "bonanza" coin counter and the three stars that fly into it.
+// Draws the "bonanza" coin title and count. For each of the car's coin flashes it draws one star per point of the
+// coin's value, flying from star_0 through star_1 to star_2 over the flash's 0.6 s.
 inline void DrawBonanza(BetaMaster* master, int id) {
     Coins* coins = &master->coins;
     if (!coins->enabled || !coins->obj) {
@@ -2565,7 +2567,8 @@ static inline void LaunchBump(Token* token) {
     token->Show();
 }
 
-// Advances one active bump token's animation and collision check.
+// Spins a live token in place. A taken invincibility token (the only kind whose Ready() is 1) is launched again once
+// `start` has passed.
 static inline void UpdateBump(Token* token) {
     if (token->active) {
         ValMatrix frame;
@@ -3012,7 +3015,7 @@ inline void DrawSpin(const RVec3& pos, const ValMatrix* src) {
     AddVec3(&b.pos, b.pos, c);
     b.pos.y += lift;
     a.pos.y += lift;
-    // Normalize rotation scale on both pickup display transforms.
+    // Scale both pickup display rotations by 1 (this changes nothing, like the lift of 0 above).
     f32 rotationScale = 1.0f;
     ScaleRot(&b.rot, rotationScale);
     ScaleRot(&a.rot, rotationScale);

@@ -191,7 +191,7 @@ struct Stats {
 // A car's gate-run state in the zone mode (0x12C). Was named CarState here, the name of
 // carstate.cpp's 0x2B4 physics state.
 struct ZoneCar {
-    static const f32 kGateTimeBonus;  // 5.0: seconds a gate adds
+    static const f32 kGateTimeBonus;  // 5.0: seconds in a full sudden-death time bar
     ZoneCar(void);
     f32 BonusScale(void) {
         if (gate_time_scale_timer.Active()) {
@@ -349,15 +349,12 @@ struct ZoneCar {
     f32 gateWidth;  // offset 0x128
 };
 
-// The map's triggers (techdemo.cpp).
-
 
 struct GateHit {
     Gate* gate;
     f32 dist;
 };
 
-// Plays a list of art animations (artanim.cpp); allocated with the "ArtAnimManager" tag.
 struct ArtXform;  // artanim.cpp
 
 static inline void InitText(char* text) {
@@ -560,8 +557,6 @@ struct Wrap {
     T a;
 };
 
-
-  // amaster.cpp: nonzero while the race is running
 
 Gate* FindGateBefore(ZoneLevel* level_data, f32 path_distance);
 u32 GetZoneLevelColor(u32 i);
@@ -782,16 +777,16 @@ static inline void Offset(V2& q, const V2& p, const V2& d, f32 s) {
     q.x = p.x + d.x * s;
     q.y = p.y + d.y * s;
 }
-/* The point a little behind the truck along its heading. */
+/* The point 5 frames of the truck's velocity behind p. */
 static inline void TailPoint(V2& q, const V2& p, CarBody* truck) {
     V2C dir(truck->vel.x, truck->vel.z);
     Offset(q, p, dir, -5.0f * kFrameTime);
 }
 
-// Seconds a gate adds.
+// Seconds in a full sudden-death time bar: timeLeft runs 0..1 over this, and AddTime(kGateTimeBonus) refills it.
 const f32 ZoneCar::kGateTimeBonus = 5.0f;
 
-// Did the truck's step (p = predicted position, q = a little behind it) cross the car's gate line?
+// Did the truck cross the car's gate line between q (5 frames back along its velocity) and p (its nose now)?
 // 0 = no, 1 = crossed the line outside the posts (or missed the ring), 2 = through the gate.
 int CheckGateCrossing(ZoneCar* zone_car, int car) {
     Gate* gate = zone_car->gate;
@@ -2053,7 +2048,8 @@ inline void ZoneMaster::UpdateCars(void) {
                     }
                     }
                 }
-                // Tick down the remaining clock, check sudden-death timeout, and pop expired ring bonuses.
+                // Tick down the clock and drain the time bar if sudden death is on; outside sudden death, empty the
+                // time bar when the clock reaches 0. Then pop expired ring bonuses.
                 zone_car->clock = MaxF(Boosting(GetRaceCarRec(i)) ? 0.5f : 0.0f, zone_car->clock - kFrameTime);
                 if (!zone_car->AddTime(-kFrameTime) && !missflag->Playing()) {
                     missflag->Play();
@@ -2076,7 +2072,8 @@ inline void ZoneMaster::UpdateCars(void) {
             if (perfect_level_timer.Active() && level_timer.Active()) {
                 level_timer.Start();
             }
-            // Finish the run on final level, timeout, or zero lives and bank the remaining-time bonus.
+            // Finish the run on final level or timeout and bank the remaining-time bonus. (The lives test never
+            // fires: lives is set to 3 and never lowered.)
             if (finished || NearZero(zone_car->timeLeft) || gZoneTuning.highestLevel == level || zone_car->lives < 0) {
                 if (NearZero(zone_car->timeLeft)) {
                     hud.SetTimedOut();
@@ -2345,8 +2342,6 @@ inline void ZoneHud::Open(void) {
 inline void ZoneMaster::LoadOverlays(void) { hud.Open(); }
 
 inline void ZoneHud::Reset(void) { ResetState(); }
-
-// A HUD value binding for ArtAnimManager::Add, built by value: the array is zero-filled and each entry copied in.
 
 
 inline void ZoneHud::Init(void) {

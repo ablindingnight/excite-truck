@@ -751,7 +751,7 @@ public:
 
 namespace {
 
-// Runs an object along a path; cars inside the kill bound at the start are respawned.
+// Runs an object along a path; player cars inside the kill bound at the start are respawned.
 class PhysPath_ASE : public ActionSequenceEvent {
 public:
     PhysPath_ASE(void) { state = 0; }
@@ -797,7 +797,7 @@ public:
                     inside = IsCarInBound(GetRaceCarRec(car), killBound);
                     if (inside) {
                         car_place = GetDeityCarByIndex(car)->State()->place;
-                        GetGameMode()->RespawnCarNearPlace(car, car_place);  // respawn the car at checkpoint cp
+                        GetGameMode()->RespawnCarNearPlace(car, car_place);  // respawn the car near its race place
                     }
                     DebugPrint("Car %d was %s the kill bound.", car, inside ? "inside" : "outside");
                 }
@@ -875,7 +875,8 @@ public:
 
 namespace {
 
-// Sends a track effect message (position, velocity, effect id) once "delay" has passed.
+// Sends a track effect message (position, velocity, effect id) every physics frame from "delay" until "length" has
+// passed.
 class TrackEffect_ASE : public ActionSequenceEvent {
 public:
     TrackEffect_ASE(void);
@@ -905,7 +906,7 @@ public:
 
 namespace {
 
-// Fires an embedded track effect once "delay" has passed.
+// Fires an embedded track effect every physics frame from "delay" until "length" has passed.
 class EmbeddedTrackEffect_ASE : public ActionSequenceEvent {
 public:
     EmbeddedTrackEffect_ASE(void) { state = 0; }
@@ -1126,7 +1127,8 @@ inline void SurfaceChange_ASE::Added(SurfBody* body) {
 
 namespace {
 
-// Switches a named ring set on after "delay" seconds, and off again after "length" (if not negative).
+// Switches a named ring set on. With a negative "length" it goes on at once and stays on until the event stops;
+// otherwise it goes on after "delay" seconds and off again after "length".
 class RingMaster_ASE : public ActionSequenceEvent {
 public:
     RingMaster_ASE(void);

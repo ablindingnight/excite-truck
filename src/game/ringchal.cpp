@@ -1378,7 +1378,8 @@ static inline int TeleCheck(Arena& arena, PlayerData* player, u8* out) {
 }
 
 
-// A parked player car: holding pad button 0x10 starts the player's stuck timer, letting go clears it.
+// The driver's "cannot progress" flag (Flags() bit 0x10, set by HybridDriver::Flags in playcar.cpp) starts the
+// player's stuck timer; when the flag goes away the timer is cleared.
 inline void RingChalMaster::PadStuck(int car, CarBody* race_car) {
     SpringCar* s = (SpringCar*)race_car;
     if ((s->ctl->Flags() & 0x10) && !players[car]->Stuck()) {

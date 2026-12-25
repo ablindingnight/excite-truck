@@ -53,8 +53,6 @@ static inline RVec3 VMax(const ValVec3& a, const ValVec3& b) {
     return RVec3(MaxF(a.x, b.x), MaxF(a.y, b.y), MaxF(a.z, b.z));
 }
 
-// A bounding plane: unit normal plus distance.
-
 
 int CollideSphereWithPoint(CollShape* shape, const RVec3* sphere_center, const RVec3* contact_point, int surface,
                            CollShape* other_shape, f32 sphere_radius);
@@ -452,7 +450,9 @@ void DispatchSphereContact(CollShape* shape, CollShape* other_shape, const RVec3
     }
 }
 
-// Sphere (c, r) of p against the point at: a spring push along the normal, then friction from the body.
+// Sphere (sphere_center, sphere_radius) of shape against one contact point: a spring push along the normal, then, if
+// the point is moving inward, a bounce impulse along the same normal (CalculateContactImpulse, restitution 0.3). No
+// friction is applied here.
 int CollideSphereWithPoint(CollShape* shape, const RVec3* sphere_center, const RVec3* contact_point, int surface,
                            CollShape* other_shape, f32 sphere_radius) {
     RVec3 d;
@@ -947,9 +947,8 @@ int CollideSphereRing(SphereShape* sphere, RingVol* ring) {
     return 0;
 }
 
-// Capsule (q: frame at 0xC with axis at 0x18 and centre at 0x24, half length 0x28, radius 0x24):
+// Capsule `tube` (axis = its frame's z through the frame's position, half length `half`, radius `rad`):
 // the cylinder test, then a sphere test at each end.
-
 int CollideSphereCapsule(CollShape* shape, const RVec3* sphere_center, TubeShape* tube, f32 sphere_radius) {
     if (CollideSphereTubeSide(shape, sphere_center, tube, sphere_radius)) {
         return 1;
@@ -1030,7 +1029,8 @@ void CollideFlatSphereBox(FlatSphereShape* flat_sphere, BoxShape* box, const RVe
     CollideSphereWithBox(flat_sphere, box, off, dir);
 }
 
-// Flat sphere s takes a radius between its min (0x54) and max (0x58) by how edge-on it is to c.
+// Sets the flat sphere's radius for a target at contact_point: `across` when the target is level with it, moving to
+// `along` as the target lines up with its axis (frame y). Very close in, the larger of the two.
 static inline void FlatRadius(FlatSphereShape* flat_sphere, const RVec3* contact_point) {
     const RVec3* c = contact_point;
     RVec3 d;
@@ -1337,8 +1337,6 @@ int ClipRayToSlab(f32* tmin, f32* tmax, f32 origin, f32 direction, f32 half_exte
     }
     return !(*tmax < 0.0f);
 }
-
-// out = rotation^T * in (into the frame's space).
 
 // Ray from + t*dir against the box (frame m, half sizes hx, hy, hz): slab test in box space; the entry
 // distance replaces *t when nearer.
@@ -1698,7 +1696,8 @@ void AttachedSphereShape::OnImpulse(const RVec3* impulse, const RVec3* contact_p
 void AttachedSphereShape::CollideGround(void) {
     SphereShape::CollideGround(); }
 
-// Box volume (half sizes hx, hy, hz): a sphere bounding the largest half size, then the box fields.
+// Box volume from full sizes hx, hy, hz (stored halved): its sphere's radius is half the largest size; a is the
+// friction.
 BoxSphereShape::BoxSphereShape(const ValMatrix* m, const RVec3* c, CollVolume* o, f32 k, f32 skin, f32 a, f32 hx,
                                f32 hy, f32 hz)
     : SphereShape(o, m, k, skin, 0.5f * MaxF(hx, MaxF(hy, hz)), *c) {
@@ -2040,7 +2039,7 @@ void SphereGroup::Collide(CollShape* other) {
             }
         }
     } else if (type == 'SPHR' || type == 'FLSR') {
-        // Handle spheres, tubes, rings, and ragdoll shapes.
+        // A sphere or a flat sphere (tubes, rings and ragdolls have their own branches below).
         RVec3 c = this->child->centre;
         CollVolume* pb = this->owner;
         if (pb) {
@@ -2061,7 +2060,7 @@ void SphereGroup::Collide(CollShape* other) {
     } else if (type == 'RAGD') {
         other->Collide(this);
     } else if (type == 'POLY') {
-        // Collide sphere volumes and car wheels against convex polyhedra or triangle meshes.
+        // Collide sphere volumes and car wheels against a convex polyhedron (meshes are the PMSH branch).
         int id;
         CarBody* car;
         Update();
@@ -2117,8 +2116,9 @@ void SphereGroup::Collide(CollShape* other) {
     }
 }
 
-// Per-frame update of the sphere group; with a track mesh loaded and a car owner, each of its 4 wheels
-// (moved by the car's velocity) is tested against the mesh and every hit reported to the car.
+// Ground pass for the sphere group: each member collides with the ground. Then, with a track mesh loaded and a car
+// owner, each of its 4 wheel points (raised 1 along the car's up axis) is tested against the mesh as a sphere of
+// radius 2, and every hit is reported to the car.
 void SphereGroup::CollideGround(void) {
     RVec3 hits[64];
     ValVec3 wp;
@@ -2735,7 +2735,7 @@ void PolyShape::Collide(CollShape* other) {
     }
 }
 
-// Debug draw: a line from the frame origin along each of the volume's rays (direction * length, frame space).
+// Debug draw: a line from the frame origin to the foot of each face plane (normal * distance, frame space).
 void PolyShape::DrawDebug(void) {
     u32 color = kRed;
     RVec3 o = this->frame->pos;

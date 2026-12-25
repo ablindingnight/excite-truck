@@ -173,8 +173,8 @@ inline ResourceSet::ResourceSet(const char* set_name, const char* set_path, ResS
     Init(set_name, set_path, header, file);
 }
 
-// Sets the name and path, copies the header (or zeroes it), starts with 1 reference, loaded, and keeps the file
-// number.
+// Sets the name and path, copies the header (or zeroes it), starts with 1 reference, loaded, and keeps the set
+// file's first disc sector (`file`, stored in fd; single resources are streamed from it).
 inline void ResourceSet::Init(const char* set_name, const char* set_path, ResSetHeader* header, int file) {
     SafeStrCopy(name, set_name, sizeof(name));
     SafeStrCopy(path, set_path, sizeof(path));

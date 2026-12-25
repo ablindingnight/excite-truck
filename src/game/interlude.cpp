@@ -116,7 +116,7 @@ struct SoundEvent {
     f32 time;
     s32 order;
     s32 type;
-    s32 sample;   // offset 0xC: -1 = random
+    s32 sample;   // offset 0xC: -1 = random; for music, -1 stops the song
     s32 soundType;  // offset 0x10: speech, music
     u8 overlap;     // offset 0x14
     u8 imm;         // offset 0x15: immediate
@@ -244,7 +244,7 @@ extern s32 gInterludeMenuIndex;    // current menu
 extern s32 gInterludeMenuItemIndex;    // current item
 extern s32 gInterludeEditorKeySlot;    // editor key slot
 extern s32 gSelectedInterludeEvent;    // selected event
-extern s32 gInterludeListPage;    // first listed event
+extern s32 gInterludeListPage;    // page of the event list (10 events a page)
 extern f32 gInterludeCamTransitionTime;  // editor camera transition time
 extern f32 gInterludeCameraFov;
 extern u8 gInterludeTextInputOn;     // editing
@@ -407,7 +407,7 @@ void BlendInterludeCameras(ValMatrix* out, const ValMatrix* a, const ValMatrix* 
     out->pos = pos;
 }
 
-// Rounds to hundredths.
+// Cuts t to hundredths, toward zero (1.239 gives 1.23). PowInt(2, 10.0f) is 10 squared.
 f32 TruncateToHundredths(f32 t) {
     f32 d = PowInt(2, 10.0f);
     return (int)(t * PowInt(2, 10.0f)) / d;
@@ -422,7 +422,7 @@ int IsInterludeCarInMask(u32 mask, int car) { return (mask & (1 << car)) != 0; }
 f32 gInterludeDuration = 30.0f;  // interlude duration
 
 // A "who" name to a car mask: nobody, all, last, first, player, the eve leader, even or odd lineup
-// slots, or a lineup index (counted from the end when negative).
+// slots, or a lineup index. A negative index n gives bit (car count - n), which is past the last car.
 u32 ParseWhoName(const char* who) {
     if (strcmp(who, "nobody") == 0) {
         return 0;
@@ -570,7 +570,6 @@ ValueNode* GetInterludeEventNode(void) { return GetEvent(GetPhysicsRaceOpts()->e
 
 // Loads the interlude for this event (or the override name) from the .val file: its duration and its
 // "action" tables.
-// Default vector, a temporary built in place.
 
 void LoadInterlude(const char* name) {
     memset(gInterludeActionList, 0, 64 * sizeof(InterludeEvent));
@@ -2722,7 +2721,7 @@ s32 gInterludeMenuIndex;    // current menu
 s32 gInterludeMenuItemIndex;    // current item
 s32 gInterludeEditorKeySlot;    // editor key slot
 s32 gSelectedInterludeEvent;    // selected event
-s32 gInterludeListPage;    // first listed event
+s32 gInterludeListPage;    // page of the event list (10 events a page)
 f32 gInterludeCamTransitionTime;  // editor camera transition time
 f32 gInterludeCameraFov;
 u8 gInterludeTextInputOn;     // editing

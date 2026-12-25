@@ -2115,7 +2115,7 @@ void SetIndirectTexture(GXTex* tex, f32 u, f32 v, int scale) {
 
 void ClearIndirectTexture(void) { gGxTexState.ind = 0; }
 
-// Sets the scanline effect, and clears the blink and the frames since the flip.
+// Sets the scanline effect, and clears the blink and the retraces since the flip.
 void SetScanlineEffect(u8 on) {
     gScanlineEffect = on;
     gGxRetracesSinceFlip = 0;
@@ -2129,7 +2129,7 @@ void SetGxBlendMode(u16 blend) { gGxBlendMode = blend; }
 
 }  // extern "C"
 
-// The SimpleHeap class (as in tevbink.cpp) and two unused functions: the game keeps the
+// Two unused functions that use the SimpleHeap class (as tevbink.cpp does): the game keeps the
 // strings of their inline methods although the functions themselves are stripped.
 static void HeapDelete(SimpleHeap* h) { delete h; }
 static void* HeapAlloc(SimpleHeap* h, u32 n) { return h->Alloc(n); }
