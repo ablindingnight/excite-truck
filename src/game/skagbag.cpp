@@ -17,7 +17,7 @@
 #include "game/v2.h"
 #include "game/safedelete.h"
 
-// Quadrant tables: four separate arrays; names unproven.
+// Quadrant tables: four separate arrays.
 static const s32 kDx[4] = {0, 1, 1, 0};
 static const s32 kDy[4] = {0, 0, 1, 1};
 static const f32 kAxes[4][2] = {{1.0f, 1.0f}, {-1.0f, 1.0f}, {-1.0f, -1.0f}, {1.0f, -1.0f}};
@@ -74,7 +74,7 @@ inline SkagBag::SkagBag(ValueNode* node)
         }
         for (int k = 0; k < count; k++) {
             SkagPoint* point = At(k);
-            point->Place(&data[k].x, kSkagRootSpan, 0.5f);  // centre as a fraction of the size (parameter unproven)
+            point->Place(&data[k].x, kSkagRootSpan, 0.5f);  // centre as a fraction of the size
         }
     }
 
@@ -122,7 +122,7 @@ DynamicSimpleArray<SkagBag*>* gSkagBagTable;  // root bags
 SkagGrid* gSkagGrids[128];      // by radius
 
 // Moves a point of a size x size square into the frame of its quadrant.
-// An ordinary 2D dot helper (name unproven), as in the GameCube's JGeometry.h.
+// An ordinary 2D dot helper, as in the GameCube's JGeometry.h.
 inline void SkagPoint::Place(const f32* pt, f32 size, f32 mid) {
     V2C s;
     f32 dx = pt[0] - size * mid;
@@ -149,7 +149,7 @@ inline void SkagPoint::Place(const f32* pt, f32 size, f32 mid) {
 }
 
 // Inverse of Place: back into a size x size square.
-// out += a * k for a 2D pair (name and helper unproven).
+// out += a * k for a 2D pair.
 static inline void AddScaled(f32* o, const f32* a, f32 k) {
     o[0] += a[0] * k;
     o[1] += a[1] * k;
@@ -218,7 +218,7 @@ SkagGrid* GetSkagGrid(int rad, int owner) {
 }
 
 // Debug round trip of one point through Place and Unplace; stripped from the game, only its strings survive
-// (body and name unproven).
+// .
 void SkagDebug(SkagPoint* point) {
     DebugPrint("%.2f,%.2f", point->x, point->y);
     point->Place(&point->x, kSkagRootSpan, 0.5f);

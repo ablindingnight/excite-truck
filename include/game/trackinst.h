@@ -2,7 +2,7 @@
 #define GAME_TRACKINST_H
 // A per-scene track-model instance (trackmod.cpp's lists, fabric's fabric instances, drone's drone managers):
 // slot 0x0C steps it (the drone managers advance their pools, the fabric instances forward to their manager's
-// Update), 0x14 draws it. Names unproven.
+// Update), 0x14 draws it.
 
 class MList;  // mlist.cpp: the batched render list
 

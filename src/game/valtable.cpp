@@ -169,7 +169,7 @@ public:
         return Has(key) ? GetMatrix(key) : def;
     }
     virtual f32 GetRealOr(const char* key, f32 def) { return Has(key) ? GetReal(key) : def; }
-    // Names unproven: const reads of pair i.
+    // Const reads of pair i.
     const char* Key(int i) const { return pairs[i].key; }
     const char* Value(int i) const { return pairs[i].value; }
     const char* name;          // offset 0x4

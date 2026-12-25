@@ -146,7 +146,7 @@ public:
     f32 iconScale;        // offset 0x40
     s32 player;           // offset 0x44
 
-    TruckDraw* Trucks(void) { return trucks; }  // Name unproven
+    TruckDraw* Trucks(void) { return trucks; }
 };
 
 RVec3 gTrackMapCircle[21];
@@ -283,7 +283,7 @@ static inline f32 MapTextureV(const V2& origin, f32 size, f32 y, f32 halfScale) 
     return 1.0f - (0.5f + halfScale * y) + origin.y / size;
 }
 
-// Name unproven: prepare the actual truck-icon output, including relative heading.
+// Prepare the actual truck-icon output, including relative heading.
 static inline void PrepareTruckIcons(TruckDraw* draw, int me, int view) {
     int i;
     memset(draw->icons, 0, sizeof(draw->icons));
@@ -303,7 +303,7 @@ static inline void PrepareTruckIcons(TruckDraw* draw, int me, int view) {
     draw->self = view;
 }
 
-// Draws one placed marker, kept inside the edge of the round map. Name unproven.
+// Draws one placed marker, kept inside the edge of the round map.
 static inline void DrawPlacedMarker(const MapMarker& marker, ValMatrix* basis, f32 x, f32 y, f32 w, f32 h, f32 radius) {
     V2 c;
     c.x = x + w / 2.0f;
@@ -327,7 +327,7 @@ static inline void DrawPlacedMarker(const MapMarker& marker, ValMatrix* basis, f
     }
 }
 
-// Draws the start/finish marker, fading out towards the edge of the round map. tp: where the viewed truck is. Name unproven.
+// Draws the start/finish marker, fading out towards the edge of the round map. tp: where the viewed truck is.
 static inline void DrawFinalMarker(SFMarker* marker, ValMatrix* basis, const V2& tp, f32 x, f32 y, f32 w, f32 h,
                                    f32 radius) {
     V2 delta;
@@ -353,7 +353,7 @@ static inline void DrawFinalMarker(SFMarker* marker, ValMatrix* basis, const V2&
     }
 }
 
-// Draws truck i with its heading; the viewing truck has its own picture. Name unproven.
+// Draws truck i with its heading; the viewing truck has its own picture.
 inline void TruckDraw::DrawIcon(int i, f32 x, f32 y, f32 scale) {
     int part = i == self ? 1 : 3;
     f32 size = scale * GetPictureWidth(art, part);
@@ -505,8 +505,8 @@ int AddTrackMapIcon(const V2* pos, gArtSet* art, int part) {
 void ResetTrackMapMarker(int index) { gTrackMapMarkers[index].Reset(); }
 
 
-// Point and heading on the path, t of the way from node n to the next (name unproven).
-// Squared length (name unproven).
+// Point and heading on the path, t of the way from node n to the next.
+// Squared length.
 static inline void NodeAt(const IdealPoint* segment, f32 t, V2* position, V2* direction) {
     position->x = Lerp(segment->pos.x, segment->next->pos.x, t);
     position->y = Lerp(segment->pos.y, segment->next->pos.y, t);

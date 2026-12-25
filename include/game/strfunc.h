@@ -4,7 +4,7 @@
 
 #include <string.h>
 
-// Whether two names are the same, ignoring case. Helper name unproven
+// Whether two names are the same, ignoring case.
 inline int SameName(const char* a, const char* b) { return strcasecmp(a, b) == 0; }
 
 // Formats with vsprintf, then panics if the result overflows size bytes.

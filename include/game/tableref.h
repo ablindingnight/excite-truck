@@ -1,6 +1,6 @@
 #ifndef GAME_TABLEREF_H
 #define GAME_TABLEREF_H
-// RAII reference to a loaded ValueNode table (used by arenabnd, trackobj, and betarace). Names unproven.
+// RAII reference to a loaded ValueNode table (used by arenabnd, trackobj, and betarace).
 #include "game/common.h"
 
 struct TableRef {

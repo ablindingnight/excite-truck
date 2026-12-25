@@ -24,7 +24,7 @@
 #include "game/mathutil.h"
 #include <math.h>
 struct UIStyleRecordFields {
-    GTextFont* TextFont(void) const { return text_font; } // Name of the getter unproven.
+    GTextFont* TextFont(void) const { return text_font; }
     u8 active; // Three bytes of natural alignment, not semantic fields.
     BitmapFont* bitmap_font;
     GTextFont* text_font;

@@ -289,7 +289,7 @@ static inline void FillPoint(SkidPt* point, const EfxCar* car, const EfxWheel* w
     point->alpha = MIN(a, 0xFFFF);
 }
 
-// Appends a new skid-mark quad segment for a wheel onto the active strip. Name unproven.
+// Appends a new skid-mark quad segment for a wheel onto the active strip.
 inline void SkidType::Append(int idx, EfxCar* car, EfxWheel* w) {
     SkidStrip* s;
     SkidPt* p;
@@ -301,7 +301,7 @@ inline void SkidType::Append(int idx, EfxCar* car, EfxWheel* w) {
     total++;
 }
 
-// Moves the newest point of strip idx with the wheel. Name unproven.
+// Moves the newest point of strip idx with the wheel.
 inline void SkidType::Update(int idx, EfxCar* car, EfxWheel* w) {
     SkidStrip* s;
     SkidPt* p;
@@ -310,7 +310,6 @@ inline void SkidType::Update(int idx, EfxCar* car, EfxWheel* w) {
     FillPoint(p, car, w, this);
 }
 
-/* Name unproven */
 inline void SkidType::Start(int idx, EfxCar* car, EfxWheel* w) {
     SkidStrip* s = &strips[idx];
     SkidPt* p = &s->pts[s->n];

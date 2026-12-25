@@ -2,7 +2,7 @@
 #define GAME_VALMATRIX_MUL_H
 
 // Poses placed in frames, as header inlines: panelvol.cpp holds the copies the linker kept, and no function before
-// it calls them. Names unproven.
+// it calls them.
 #include "game/common.h"
 #include "game/math_types.h"
 #include "game/mathutil.h"
@@ -24,7 +24,7 @@ inline void CalculateRelativeTransform(ValMatrix* out, const ValMatrix& a, const
     InverseTransformPoint(&out->pos, a.pos, b);
 }
 
-// A rotation from three angles: about y, then x, then z. Names unproven.
+// A rotation from three angles: about y, then x, then z.
 inline void Mat3SetEulerOuter(Mat3* m, f32 x, f32 y, f32 z) {
     Mat3 t;
     Mat3RotY(m, y);
@@ -36,14 +36,14 @@ inline void Mat3SetEulerOuter(Mat3* m, f32 x, f32 y, f32 z) {
 
 inline void ApplyEulerAngles(Mat3* out, const ValVec3* a) { Mat3SetEulerOuter(out, a->x, a->y, a->z); }
 
-// Turns m by the angles a around the outer axes (TurnEuler turns around m's own). Name unproven.
+// Turns m by the angles a around the outer axes (TurnEuler turns around m's own).
 inline void TurnOuter(Mat3* m, const ValVec3& a) {
     Mat3 r;
     ApplyEulerAngles(&r, &a);
     Mat3Mul(m, m, &r);
 }
 
-// The inverse of a pose: the rotation turned over, the position carried back. Name unproven.
+// The inverse of a pose: the rotation turned over, the position carried back.
 // Input and output must be distinct: translation reads the input rotation after the output transpose.
 static inline void Invert(ValMatrix* out, const ValMatrix* m) {
     out->rot = m->rot;

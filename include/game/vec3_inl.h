@@ -1,7 +1,7 @@
 #ifndef GAME_VEC3_INL_H
 #define GAME_VEC3_INL_H
 
-// The vector and frame helpers as header inlines. The linker keeps the first copy of each. Names unproven.
+// The vector and frame helpers as header inlines. The linker keeps the first copy of each.
 #include <revolution/MTX/vec.h>
 #include "game/common.h"
 #include "game/math_types.h"

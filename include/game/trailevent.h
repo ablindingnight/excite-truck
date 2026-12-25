@@ -32,7 +32,7 @@ struct BackfireEvt {
     f32 x;          // offset 0x4
     f32 engineRpm;  // offset 0x8
     s32 mode;       // offset 0xC
-    int Car(void) const { return car; }  /* Helper name unproven */
+    int Car(void) const { return car; }
 };
 
 // Message 5, emitted by collision response and read by terrain trails.

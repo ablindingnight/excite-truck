@@ -1,7 +1,7 @@
 #ifndef GAME_TRIGF_H
 #define GAME_TRIGF_H
 // Float sine, cosine and arc tangent through the double functions. Apart from rotvec.h so that units which
-// cannot take the SDK vector types (xlobj, carmodel) share them too. Names unproven.
+// cannot take the SDK vector types (xlobj, carmodel) share them too.
 #include <math.h>
 #include "types.h"
 

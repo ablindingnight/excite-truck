@@ -59,7 +59,7 @@ static inline void EmitCopySpin(PartSys* emitter, ValVec3 position, ValVec3 velo
 // One car's stunt effects.
 struct StuntPart {
     StuntPart(void);
-    void ApplyFog(const EfxCar* car);  // name unproven
+    void ApplyFog(const EfxCar* car);
     ValVec3 pts[16];      // offset 0x0
     f32 phase;        // offset 0xC0
     u8 trig;          // offset 0xC4
@@ -247,7 +247,7 @@ void MeasureStuntPart(int idx) {
     p->sizeY = box[3] - box[2];
     p->sizeZ = box[5] - box[4];
 }
-// Helper unproven: a function nothing calls, known only by its constants (-1, 1, 3, 2). The body (clamp to -1..1,
+// A function nothing calls, known only by its constants (-1, 1, 3, 2). The body (clamp to -1..1,
 // then the 3 - 2t smoothing) is a guess.
 static f32 Smooth(f32 t) {
     t = MIN(MAX(t, -1.0f), 1.0f);
@@ -334,7 +334,6 @@ void UpdateStuntTrail(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
     }
 }
 
-/* Helper name unproven. */
 static inline RVec3 MtxEllipsePoint(const ValMatrix* m, f32 ang, f32 rx, f32 rz) {
     ValVec3 x = m->rot.x;
     ValVec3 z = m->rot.z;
@@ -520,10 +519,10 @@ void DrawAllStuntParts(void) {
 
 
 
-// Whether the fog shows in this quarter of a second. Name unproven.
+// Whether the fog shows in this quarter of a second.
 static inline bool FogBlinkOn(f32 turbo_left) { return (f32)fmod(turbo_left, 0.5) > 0.25f; }
 
-// Moves the turbo fog on by dt and returns where it starts. In the last 3 seconds of the turbo it blinks. Name unproven.
+// Moves the turbo fog on by dt and returns where it starts. In the last 3 seconds of the turbo it blinks.
 static inline f32 StepStuntFog(f32* fog_time, f32 turbo_left, f32 dt) {
     if (gStuntForceTurboFog) {
         turbo_left = 10.0f;

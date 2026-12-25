@@ -6,7 +6,7 @@
 #include "game/collshape.h"
 
 // Player/AI-driven CarBody subclass steered by an IDriver with track spring walls and lift
-// (springcar.cpp). Names unproven.
+// (springcar.cpp).
 
 class SpringCar;
 class IDriver;  // idriver.h

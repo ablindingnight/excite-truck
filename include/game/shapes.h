@@ -11,7 +11,6 @@
 
 // Collision shape hierarchy (defined in sphcoll.cpp; used by carbody, wheel, obstacles,
 // trackobj, pmesh and world).
-// Class and field names unproven unless noted.
 
 class PSys;
 
@@ -56,7 +55,7 @@ public:
     virtual f32 Radius(void) { return radius; }
     virtual void DrawDebug(void);
     virtual ~SphereShape(void) {}
-    f32 Rad(void) const { return radius; }  // Name of the getter unproven
+    f32 Rad(void) const { return radius; }
     f32 radius;    // offset 0x24
     RVec3 center;  // offset 0x28
     RVec3 world_center;     // offset 0x34: world centre
@@ -170,7 +169,7 @@ public:
     virtual f32 Radius(void);
     virtual void DrawDebug(void);
     virtual ~TubeBase(void) {}
-    f32 Rad(void) const { return rad; }    // Names of the getters unproven
+    f32 Rad(void) const { return rad; }
     f32 Half(void) const { return half; }
     f32 rad;   // offset 0x24
     f32 half;  // offset 0x28: half the length between the end spheres
@@ -249,7 +248,7 @@ public:
     virtual void DrawDebug(void);
     virtual ~BoxShape(void) {}
     virtual const ValMatrix* GetFrame(void) const;  // the frame it collides in
-    f32 HalfX(void) const { return half.x; }  // Names of the getters unproven
+    f32 HalfX(void) const { return half.x; }
     f32 HalfY(void) const { return half.y; }
     f32 HalfZ(void) const { return half.z; }
     f32 Rad(void) const { return radius; }

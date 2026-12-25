@@ -116,7 +116,6 @@ struct Rank {
 void NotifyAllRacers(s32 type, int car, int rank);
 
 // Excitebots keeps these rank operations in one class with its own vtable (Score, the two sums and Dump among them).
-// Method names unproven.
 namespace {
 struct RankTable : FixedSimpleArray<struct Rank, 10> {
     void Score(int rank_index, f32 points) {
@@ -504,7 +503,7 @@ inline f32 AirTracker::Rate(const CarBody* race_car) {
     return r;
 }
 
-// Ends the stunt, then adds its best rank to an achievement. Function name unproven.
+// Ends the stunt, then adds its best rank to an achievement.
 inline void TimedTracker::StopTimed(const CarBody* race_car, int achievement) {
     s32 n;
     const CarBody* p = race_car;
@@ -1319,7 +1318,7 @@ inline f32 JumpComboTracker::Rate(const CarBody* race_car) {
 }
 
 // Moves this car one step through being thrown: contact, lift-off, time aloft, counted.
-// Returns whether the throw still runs. Method name unproven.
+// Returns whether the throw still runs.
 inline int ThrowTarget::Update(ActionSequence* seq, int alive) {
     prev = state;
     if (state == 0) {

@@ -227,7 +227,7 @@ public:
     MultiFacingTMH(void) { tex = LoadTextureByName("turn.tex", 0); }
     virtual ~MultiFacingTMH(void);
     virtual void Draw(TObj* list);
-    // One sprite, showing whichever of the atlas's 32 facings looks at the camera. Name unproven.
+    // One sprite, showing whichever of the atlas's 32 facings looks at the camera.
     void DrawFacing(TObj* track_obj) {
         ValMatrix* cam = GetCameraMatrix();
         RVec3 dir;
@@ -882,8 +882,4 @@ void SunTMH::Init(TObj* track_obj) {
     color = *(u32*)d;
     dir = *(ValVec3*)(d + 4);
 }
-
-/* Helper name unproven */
-
-/* Helper name unproven */
 

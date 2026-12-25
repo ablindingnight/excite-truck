@@ -1,7 +1,7 @@
 #ifndef GAME_SOUND_H
 #define GAME_SOUND_H
 // A device sound: one voice a Mixer creates (mixer.cpp's NullSound, voicesnd's VoiceSound). sound.cpp's game
-// sounds drive one through this interface. The vfXX names are unproven; Rebind moves the voice to another sample
+// sounds drive one through this interface. Rebind moves the voice to another sample
 // (VoiceSound's "voicesnd: Can't rebind to %s"). The defaults are written here: each file that calls one gets a copy.
 //
 // A game sound (sound.cpp): the named, class-filtered sound the game code holds, driving a device Sound each frame
@@ -85,8 +85,8 @@ public:
         maskDirty = 1;
     }
     int Playing(void) { return playing; }
-    int GetClass(void) const { return cls; }  // Name unproven.
-    // Sets device parameter 0 (sent through Sound::SetParam0 by Apply); name unproven.
+    int GetClass(void) const { return cls; }
+    // Sets device parameter 0 (sent through Sound::SetParam0 by Apply).
     void SetParam0(f32 v) {
         paramDirty[0] = 1;
         param[0] = v;

@@ -1,7 +1,7 @@
 #ifndef GAME_SURFTYPE_H
 #define GAME_SURFTYPE_H
 // A ground surface type (surftype.cpp's table, GetSurfType): grip, slip and drag, its sound and effect. carbody
-// reads the first four fields. Names unproven.
+// reads the first four fields.
 #include "game/common.h"
 
 struct SurfType {

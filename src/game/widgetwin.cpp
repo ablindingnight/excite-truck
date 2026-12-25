@@ -66,7 +66,7 @@ f32 gWidgetWindowFade;  // fade
 u8 gUiWindowOpened;
 u8 gSkipWindowCloseSound;
 
-// Helper unproven: the game has 0.0f and the int-to-float bias before the other constants of DrawWindowCursor, so
+// The game has 0.0f and the int-to-float bias before the other constants of DrawWindowCursor, so
 // this unused function used them here.
 static f32 CursorCoord(int n) {
     if (n < 0) return 0.0f;

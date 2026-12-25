@@ -875,7 +875,7 @@ void CreateWheelAnim(void) {
     RegisterAnimObj(new ("wheel") WheelAnim(&w));
 }
 
-/* Helper names unproven: unused, so the linker strips their code, while the object keeps their strings in .data */
+/* Unused, so the linker strips their code, while the object keeps their strings in .data */
 static void EwobPlacementFailed(f32 x, f32 z) {
     DebugPrint("world: terrain failure at ewob placement (%0.2f, %0.2f)", x, z);
 }

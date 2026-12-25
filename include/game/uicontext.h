@@ -3,6 +3,7 @@
 // The UI draw context (produced by uictx.cpp; read by widgets, gtext, uidraw, and widgetwin).
 #include "game/common.h"
 #include "game/math_types.h"
+// The name is the game's: uictx.cpp's pool tag "UIContext::pool".
 class UIContext {
 public:
     static void* operator new(unsigned long size, const char* tag);

@@ -295,7 +295,7 @@ TexEntry* GetRacingLineTexEntry(int slot, const XScale* tex_scale) {
     return gRacingLineTexEntries[slot];
 }
 
-// Helper unproven: a function nothing calls, with an int-to-float conversion; the game keeps its constant here.
+// A function nothing calls, with an int-to-float conversion; the game keeps its constant here.
 f32 ShadowCellSize(int n) { return (f32)n; }
 
 XScale* AddRoadScale(int i) {
@@ -332,7 +332,7 @@ inline s16 LowBit(s16 v) {
     return gLowBitTable[v];
 }
 
-// Put a texture's shadows, or its road objects of this cell size, in the grid. Name unproven.
+// Put a texture's shadows, or its road objects of this cell size, in the grid.
 inline void AddTexItems(Grid& grid, TexEntry* te) {
     switch (te->head->Type()) {
     case 0:
@@ -366,7 +366,7 @@ inline void AddTexItems(Grid& grid, TexEntry* te) {
     }
 }
 
-// A coarser grid also gets the items of the four cells one size down around each of its cells. Name unproven.
+// A coarser grid also gets the items of the four cells one size down around each of its cells.
 inline void Grid::FillCoarse(void) {
     if (size > 4 && size <= 8) {
         int cell_size = size;
@@ -617,7 +617,7 @@ static inline void AddStripTriangles(int count) {
     gXlObjTriangleCount += Tris(count);
 }
 
-/* Helper name unproven: draws every strip of a list of items. */
+/* Draws every strip of a list of items. */
 static inline void DrawEntryStrips(Item* it, void* verts, int nverts) {
     u16*st;
     int j;

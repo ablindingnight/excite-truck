@@ -148,7 +148,7 @@ public:
 
 const char* gSurfWaveModelName = "gen_surf.mod";
 // Unused in ET: only its texture name survives in .data.
-static const char* SurfTex(void) { return "gen_surf.tex"; }  /* Helper name unproven */
+static const char* SurfTex(void) { return "gen_surf.tex"; }
 s32 gSurfWaveModel = -1;
 u8 gWaterDrawEnabled = 1;
 u8 gWaterReflectEnabled = 1;
@@ -492,7 +492,7 @@ inline void DrawEnvMapSun(const Skybox* skybox, const ValMatrix* view, f32 scale
     EndTexturedDraw();
 }
 
-/* Helper name unproven: renders the six cube faces of the environment map. */
+/* Renders the six cube faces of the environment map. */
 inline void WaterEnvMap::RenderFaces(f32 h, const ValMatrix& m) {
     int i;
     f32 hf = h;
@@ -510,7 +510,7 @@ inline void WaterEnvMap::RenderFaces(f32 h, const ValMatrix& m) {
     DrawEnvMapSun(k, &m, 1.0f);
 }
 
-/* Helper name and boundary unproven: draws the six sky faces into their textures, once. */
+/* Draws the six sky faces into their textures, once. */
 inline void Skybox::RenderSides(void) {
     if (!drawn) {
         for (int i = 0; i < 6; i++) {
@@ -570,12 +570,12 @@ WaterBase* CreateWaterSystem(void) {
     return w;
 }
 
-/* Helper names and scoped auto-inline setting unproven. */
+/* Scoped auto-inline setting unproven. */
 static double WaterScrollOffset(f32 ticks) { return fmod(0.04f * 10.0f * ticks, 1.0); }
 // Which of the four viewport conversions in Draw went through WaterCoordinate is unknown.
 static f32 WaterCoordinate(int index) { return (f32)index; }
 
-// The number of a vertex in the grid, 16 to a row. Name unproven.
+// The number of a vertex in the grid, 16 to a row.
 static inline u16 VertexAt(int row, int column) { return row * 16 + column; }
 
 // Stays invalid unless "gen_water.tex" exists; then loads "watermsk.tex" (mask) and "gen_waterd.tex" (deep) when
@@ -717,7 +717,7 @@ void WaterSystem::Draw(void) {
             v->v = 0.5f + 0.75f * ((v->v - 0.5f) * k);
         }
     }
-    // Built and never read, as in the game. Name unproven.
+    // Built and never read, as in the game.
     RVec3 anchor(cam.pos.x, 0.0f, cam.pos.z);
     BeginGroundDraw();
     TexMtx m = {{{0.04f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.04f, 0.0f}}};

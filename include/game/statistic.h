@@ -36,6 +36,7 @@ public:
     u8 dirty;           // offset 0x20
 };
 
+// The name is the game's: stats.cpp panics with "RealStatistic: stat type %x has invalid compare type %x!".
 class RealStatistic : public Statistic {
 public:
     RealStatistic(int identity, u32 type, s32 event, int slot);
@@ -45,6 +46,7 @@ public:
     BOOL IsNewRecord(f32 v);
 };
 
+// The name is the game's: stats.cpp panics with "IntStatistic: stat type %x has invalid compare type %x!".
 class IntStatistic : public Statistic {
 public:
     IntStatistic(int identity, u32 type, s32 event, int slot);

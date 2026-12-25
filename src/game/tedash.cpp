@@ -82,7 +82,6 @@ struct Cursor {
 };
 
 // A rate limiter on the wall clock: waits period seconds after each Reset (not timer.h's one-shot Timer).
-// Name unproven.
 struct Cooldown {
     Cooldown(f32 interval) {
         last = -100.0f;
@@ -207,7 +206,7 @@ int IsOtherLayerItemName(const char* name) {
     return r;
 }
 
-// Helper unproven: a function nothing calls; the game keeps its constant 2.0f before the -100.0f below.
+// A function nothing calls; the game keeps its constant 2.0f before the -100.0f below.
 static f32 CellToWorld(f32 c) { return c * 2.0f; }
 
 void LoadLayerData(const char* name) {
@@ -444,7 +443,7 @@ const char* GetBrushPath(int mode) {
     return "";
 }
 
-// The strongest of a pixel's four channels; the image is stored bottom row first. /* Helper name unproven */
+// The strongest of a pixel's four channels; the image is stored bottom row first.
 static inline u32 BrushLevel(SimpleTGA* img, u32 x, u32 y) {
     u32 row = img->height - 1 - y;
     u32 px = img->pixels[row * img->width + x];
@@ -542,7 +541,7 @@ s16 GetBrushGridZ(s16 base, int i, u32 n) { return base + (i - n / 2) * (s16)Get
 extern const f32 lbl_80564C88;
 s32 gTedashBrushScale = 1;  // brush scale (.sdata: defined after the brush-list strings)
 
-// The brush value for cell (i, j) of the brush drawn k times as large, blended between its four neighbours. Name unproven.
+// The brush value for cell (i, j) of the brush drawn k times as large, blended between its four neighbours.
 inline int Brush::Sample(u32 i, u32 j, u32 k) const {
     u32 bi = i / k;
     u32 bj = j / k;

@@ -1,7 +1,7 @@
 #ifndef GAME_STATTYPE_H
 #define GAME_STATTYPE_H
 
-// The kinds of statistic (stats.cpp). Names unproven; most come from the text keys.
+// The kinds of statistic (stats.cpp). Most names come from the text keys.
 enum StatType {
     kStatNone = 0,
     kStatJump = 0x40901,

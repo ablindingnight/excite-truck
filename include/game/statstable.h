@@ -1,6 +1,6 @@
 #ifndef GAME_STATSTABLE_H
 #define GAME_STATSTABLE_H
-// The course stats table (mstats.cpp; multievt shows one). Names unproven.
+// The course stats table (mstats.cpp; multievt shows one).
 #include "game/common.h"
 #include "game/uitable.h"
 

@@ -45,7 +45,7 @@
 #include "game/umat.h"
 #include "game/floatops.h"
 
-// Query cell scale. The name is unproven.
+// Query cell scale.
 const f32 kTreeCellScale = 2;
 
 
@@ -383,7 +383,7 @@ TListEntry* FindListEntryByName(TListFile* list_file, const char* name) {
 void LoadListFile(TListFile* list_file, u8* base);
 void InitTreeRec(TreeRec* tr, const TRot* placement, const TreeType* tree_type);
 
-// Makes the tree set of one list entry. Name unproven.
+// Makes the tree set of one list entry.
 static inline TreeSet* CreateTreeSet(TListEntry* entry, TreeType* tree_type) {
     TreeRec* tr;
     TreeSet* s = new ("treelist") TreeSet;
@@ -458,7 +458,7 @@ void LoadListFile(TListFile* list_file, u8* base) {
     }
 }
 
-/* Helper name unproven: byte-swaps one cell read from the file and clears its fade. */
+/* Byte-swaps one cell read from the file and clears its fade. */
 inline void TCell::Swap() {
     SwapHalf(&x);
     SwapHalf(&z);
@@ -493,7 +493,7 @@ static inline void Settle(TreeRec* tr) {
     }
 }
 
-// The trees of one type close to the camera, drawn as models; the cells are marked as drawn (fade -1). Name unproven.
+// The trees of one type close to the camera, drawn as models; the cells are marked as drawn (fade -1).
 static inline void DrawTreeModels(TreeType* t, SimpleArray<TreeRec>* trees, SimpleArray<TCell>* cells) {
     BeginTexturedDrawWorld(GetSwlMapTexture());
     BeginGroundModelBatch(&t->near.prim->surface, t->near.texture);
@@ -517,7 +517,7 @@ static inline void DrawTreeModels(TreeType* t, SimpleArray<TreeRec>* trees, Simp
     EndTexturedDraw();
 }
 
-// The same for the trees further away, drawn as flat pictures that face the camera. Name unproven.
+// The same for the trees further away, drawn as flat pictures that face the camera.
 static inline void DrawTreeBillboards(TreeType* t, SimpleArray<TreeRec>* trees, SimpleArray<TCell>* cells) {
     if (t->far.tris <= 10) {
         BeginTexturedDrawWorld(GetSwlMapTexture());
@@ -613,7 +613,7 @@ void UpdateAndDrawTrees(void) {
     }
 }
 
-// The trees of one type out to `range`, as flat pictures that fade out over the last 50 m. Name unproven.
+// The trees of one type out to `range`, as flat pictures that fade out over the last 50 m.
 static inline void DrawFarBillboards(TreeType* t, SimpleArray<TreeRec>* trees, SimpleArray<TCell>* cells, f32 range) {
     if (t->far.tris <= 10) {
         BeginTexturedDrawWorld(GetSwlMapTexture());

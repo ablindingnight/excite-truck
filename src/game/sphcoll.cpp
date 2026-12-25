@@ -46,8 +46,6 @@
 #include "game/floatops.h"
 #include "game/soevent.h"
 
-// Names unproven.
-
 static inline RVec3 VMin(const ValVec3& a, const ValVec3& b) {
     return RVec3(MinF(a.x, b.x), MinF(a.y, b.y), MinF(a.z, b.z));
 }
@@ -2699,7 +2697,7 @@ f32 PolyShape::Radius(void) {
     return (f32)sqrt(MaxF(PSVECDotProduct(&this->lo, &this->lo), PSVECDotProduct(&this->hi, &this->hi)));
 }
 
-/* Helper name unproven: the radius a flat sphere shows to what is below it. */
+/* The radius a flat sphere shows to what is below it. */
 static inline void SetFlatRadiusDown(FlatSphereShape* flat_sphere) {
     RVec3 down(0.0f, -1.0f, 0.0f);
     f32 k = FAbs(PSVECDotProduct(&down, &flat_sphere->frame->rot.y));

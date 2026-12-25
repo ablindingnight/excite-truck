@@ -350,14 +350,14 @@ void PollMappedDialog(Window*) {
 }
 
 // Image/text reference handed to buttons ("StyleImage", "rimg", "timg").
-class UIImageRef : public UIImage {  /* Class name unproven */
+class UIImageRef : public UIImage {
 public:
     UIImageRef(const char* resource_name, int text_style) {
         flags = text_style;
         name = resource_name;
     }
     virtual ~UIImageRef(void);
-    virtual void Extra(void);  /* Helper name unproven */
+    virtual void Extra(void);
     virtual void Draw(int x, int y, int kind, int width, int height, int frame);
     virtual void Rect(int x, int y, int* left, int* top, int* right, int* bottom);
     virtual int Frames(void);
@@ -366,7 +366,7 @@ public:
     int flags;         // 0x8
 };
 
-// make_image's drawers (class names unproven): "stp" sprite tables and "cvs" canvases.
+// make_image's drawers: "stp" sprite tables and "cvs" canvases.
 class StpImage : public UIImage {
 public:
     StpImage(const char* name) { value = LoadStampWithVersionCheck(name); }
@@ -513,7 +513,7 @@ public:
     }
 };
 
-class UICustom : public UIWidget {  /* Class name unproven */
+class UICustom : public UIWidget {
 public:
     virtual void Open(void);
     virtual void Close(void);
@@ -1459,7 +1459,7 @@ void ShowOkDialog(const char* title, const char* message) {
 }
 
 // Custom handler of the yes/no box: remembers which answer starts selected.
-class UIYesNoHandler : public UICustomControl {  /* Class name unproven */
+class UIYesNoHandler : public UICustomControl {
 public:
     UIYesNoHandler(u8 default_yes) { defaultYes = default_yes; }
     virtual ~UIYesNoHandler(void) {}

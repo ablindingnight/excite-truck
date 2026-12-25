@@ -1,8 +1,7 @@
 #ifndef GAME_SIMPLEARRAY_H
 #define GAME_SIMPLEARRAY_H
 // The game's small array family: one view class and the arrays built on it. The game tags the storage of one of them
-// "MechaSimpleArray_tab" (ring.cpp); the tags "dsa_buf", "overlay_dsa" and "overlaycmd_dsa" belong to the heap one. The other
-// class names and the member names are unproven.
+// "MechaSimpleArray_tab" (ring.cpp); the tags "dsa_buf", "overlay_dsa" and "overlaycmd_dsa" belong to the heap one.
 #include "game/common.h"
 #include "game/mem.h"
 
@@ -66,7 +65,7 @@ struct SimpleArray {
             count--;
         }
     }
-    void RemoveLast(void) { RemoveAt(Count() - 1); }  // name unproven
+    void RemoveLast(void) { RemoveAt(Count() - 1); }
     void Remove(const T& v) {
         int i = Find(v);
         if (i != -1) {

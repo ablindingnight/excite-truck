@@ -7,7 +7,6 @@ extern "C" {
 double sqrt(double x);
 }
 
-/* Helper name unproven */
 static inline f32 SqrtF(f32 v) { return (f32)sqrt(v); }
 
 #endif

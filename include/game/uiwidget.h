@@ -9,7 +9,7 @@
 // The game's mangled names use unsigned int (Ui). The u32 in types.h is unsigned long (Ul).
 
 // The menu widget framework shared by uiapi.cpp and widgets.cpp.
-// Class, helper and slot names are unproven, apart from the allocation tags noted below; the slot names follow the
+// The allocation tags noted below are the game's; the slot names follow the
 // calls in widgets.cpp. Every widget vtable in the two units derives from UIWidget. The default slots are in-class
 // inlines; slots 1C/20/24/64/7C/80, the constructors and the destructor are ordinary functions of widgets.cpp.
 
@@ -726,6 +726,7 @@ public:
     float previousTime, nextTime;  // 0x260
 };
 
+// The name is the game's: widgets.cpp prints "_wid: ScrollBar, no slider(thumb), using 2D Draw".
 class ScrollBar
     : public UIWidget {  // allocation tags "VScrollBar"/"HScrollBar"
 public:

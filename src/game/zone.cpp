@@ -107,7 +107,7 @@ struct GateSeg {
     ZoneVec3 a;     // offset 0x0
     ZoneVec3 b;     // offset 0xC
 
-    void Settle(s16* ground_hint);  // name unproven: both posts onto the ground, half a unit up
+    void Settle(s16* ground_hint);  // Both posts onto the ground, half a unit up
 };
 
 class Gate : public GateSeg {
@@ -188,7 +188,7 @@ struct Stats {
 
 
 
-// A car's gate-run state in the zone mode (0x12C); class name unproven. Was named CarState here, the name of
+// A car's gate-run state in the zone mode (0x12C). Was named CarState here, the name of
 // carstate.cpp's 0x2B4 physics state.
 struct ZoneCar {
     static const f32 kGateTimeBonus;  // 5.0: seconds a gate adds
@@ -546,7 +546,7 @@ struct EventRing {
     Entry storage[8];
 };
 
-// Owned list of HUD layouts (name unproven).
+// Owned list of HUD layouts.
 struct LayoutList : FixedSimpleArray<ILayout*, 16> {
     void DeleteAll(void) {
         for (int i = 0; i < count; i++) {
@@ -626,7 +626,7 @@ public:
     void DrawGateBonus(int p, ZoneCar* zone_car) const;
     void DrawRing(const Gate* gate, int c) const;
     ZoneCar* GetCar(int i) { return &cars[i]; }
-    void UpdateCars(void);  /* Helper name unproven */
+    void UpdateCars(void);
     int Paused(f32 now) { return 0; }
     ZoneLevel* CurLevel(void) const { return &levels->levels[level]; }
     Gate* FirstGate(int car) const {
@@ -764,7 +764,7 @@ void CenterArtElem(ArtElem* art_elem) {
 }
 
 
-/* The 2D helpers below are invented (names unproven). */
+/* The 2D helpers below are invented. */
 
 static inline f32 Dot(const V2& a, const V2& b) { return SumProd(a.x, b.x, a.y, b.y); }
 /* Dot of a turned a quarter (a.y, -a.x) with b. */
@@ -1013,10 +1013,8 @@ int CountZoneChildren(ValueNode* node, const char* name);
 void ProjectGateOntoLine(Gate* gate, Gate* prev, Gate* next);
 f32 V2Length(const V2* v);
 
-/* Helper name unproven */
 
-
-/* Names unproven (Build, ReadScore). Their texts are shared with the rest of the file, so the class stands in the
+/* The texts of Build and ReadScore are shared with the rest of the file, so the class stands in the
    unnamed namespace, like ZoneMaster. */
 inline void ZoneLevel::Build(ZoneLevel* prev, ValueNode* child) {
     if (prev) {
@@ -1285,7 +1283,7 @@ void ZoneSetHumanRating(ZoneMaster* master, int car) {
 }
 
 
-/* Helper name unproven: puts both posts on the ground, half a unit up. */
+/* Puts both posts on the ground, half a unit up. */
 inline void GateSeg::Settle(s16* ground_hint) {
     for (u32 k = 0; k < 2; k++) {
         ZoneVec3* p = &a + k;
@@ -1294,7 +1292,7 @@ inline void GateSeg::Settle(s16* ground_hint) {
     }
 }
 
-/* Helper name unproven: the bar drawn above the next gate. */
+/* The bar drawn above the next gate. */
 // Draws a gate bar between the two points, 10 above the higher one, with rows 0 to 0x48 of the bar texture (0x48 to
 // 0x72 for the last level) and fade t.
 inline void ZoneMaster::DrawGateBar(const ValVec3& from, const ValVec3& to, f32 t) {
@@ -1343,7 +1341,7 @@ void ZoneMaster::DrawNextGate(void) {
 }
 
 
-/* Helper name unproven: handles the gates hit this frame. */
+/* Handles the gates hit this frame. */
 // Unless the world frame time is 0, sets fire at both ends of each hit gate that is not a ring.
 inline void ZoneMaster::MarkHitGates(FixedSimpleArray<GateHit, 8>& hits) {
     Gate* hit_gate;
@@ -2344,7 +2342,7 @@ inline f32 ZoneMaster::GetIntroTime(void) { return 7.75f; }
 
 inline int ZoneMaster::HasClosure(void) { return 1; }
 
-// Opens the gate-challenge HUD overlay and loads its ArtAnim layout. Name unproven.
+// Opens the gate-challenge HUD overlay and loads its ArtAnim layout.
 inline void ZoneHud::Open(void) {
     layout = new ("ArtAnimManager") ArtAnimManager(1);
     Init();
@@ -2356,7 +2354,6 @@ inline void ZoneMaster::LoadOverlays(void) { hud.Open(); }
 inline void ZoneHud::Reset(void) { ResetState(); }
 
 // A HUD value binding for ArtAnimManager::Add, built by value: the array is zero-filled and each entry copied in.
-/* Helper name unproven. */
 
 
 inline void ZoneHud::Init(void) {

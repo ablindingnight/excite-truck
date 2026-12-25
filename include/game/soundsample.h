@@ -1,6 +1,6 @@
 #ifndef GAME_SOUNDSAMPLE_H
 #define GAME_SOUNDSAMPLE_H
-// Named audio sample descriptor with playback volume (used by sounddash and voicesnd). Names unproven.
+// Named audio sample descriptor with playback volume (used by sounddash and voicesnd).
 #include "game/common.h"
 
 struct SoundSample {

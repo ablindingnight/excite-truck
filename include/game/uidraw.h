@@ -18,7 +18,7 @@ void DrawTextScrollingY(const char* text, GTextFont* font, float x, float y, flo
 void DrawColoredQuad(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 z);
 void DrawLoadingScreenElements(const ValMatrix* camera_frame);
 void FinishUIFrame(void);
-// The menus' fixed camera: 365 in front of the screen plane, looking at it. Name unproven.
+// The menus' fixed camera: 365 in front of the screen plane, looking at it.
 void ResetTransformMatrix(ValMatrix* xform);
 u32 ApplyTopUIAlpha(u32 color);
 // Base text/font/placement/scale/color/alignment, followed by scroll speed/time/margin.

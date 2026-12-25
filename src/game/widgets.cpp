@@ -342,9 +342,9 @@ void UpdateRollingRows(ButtonList* self);
 
 
 
-// The default "def_ui_model" view a ModelWidget builds when its style names no model (class name unproven): spins a
+// The default "def_ui_model" view a ModelWidget builds when its style names no model: spins a
 // model about Y and fits it to the widget's rectangle. Every member is inline, so the copies follow the TU's code.
-class ModelView : public MenuCustomView { // Class name unproven (allocation tag "def_ui_model")
+class ModelView : public MenuCustomView { // allocation tag "def_ui_model"
 public:
     ModelView(UIDesc* desc) {
         resource = -1;
@@ -602,7 +602,7 @@ int AddWidgetNotify(UIWidget* self, int key, void* value, int bytes) {
     memcpy(previous, value, bytes);
     return self->propertyCount++;
 }
-// Never called (stripped from the game); kept because the game has its message. Helper name and body unproven.
+// Never called (stripped from the game); kept because the game has its message. Its body is unproven.
 void WidgetNotifyRemoveUnknown(void) { GamePanic("Widget: Removing unknown notification"); }
 
 void FocusNextFromWidget(UIWidget* self) {
@@ -2112,7 +2112,7 @@ Input::Input(int x, int y, int width, int height, char* buffer, int capacity, in
         SetWidgetSize(this, Width(), GetImageHeight(second));
     }
 }
-// Never called (stripped from the game); kept because the game has its message. Helper name and body unproven.
+// Never called (stripped from the game); kept because the game has its message. Its body is unproven.
 void WidgetGetLineBadRow(int row) { GamePanic("GetLine: bad row %d", row); }
 
 Input::~Input(void) {
@@ -3684,7 +3684,7 @@ static inline const char* NextResourceTextGlyphNew(const char* text) {
     if ((*utf8 & 0xe0) == 0xc0) return text + 2;
     return text + 1;
 }
-// The text box's top edge, kept in a one-float struct. Name unproven.
+// The text box's top edge, kept in a one-float struct.
 struct ResourceOrigin{float y;};
 // Word-wraps the text to the box width and draws it one line per row. Flag 16 centers the block vertically, flag 4
 // centers each line and flag 2 justifies it. A '^' in the text is drawn as a space.

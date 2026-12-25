@@ -2,7 +2,7 @@
 #define GAME_UNITS_H
 
 // Units the game's numbers were written in, converted to metres, kilograms, seconds, newtons and watts. The factors are
-// the game's own (4/9 for mph, 0.305 for a foot). Macro names unproven.
+// the game's own (4/9 for mph, 0.305 for a foot).
 #define kFoot 0.305f    // a foot in metres (the game's factor)
 #define kInch 0.0254f   // an inch in metres
 #define kPound 0.4545f  // a pound in kilograms (the game's factor)

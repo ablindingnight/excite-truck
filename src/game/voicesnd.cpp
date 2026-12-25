@@ -106,7 +106,7 @@ public:
         state = 3;
         paused = 0;
     }
-    // Accessor name unproven: State() tests through it and then returns the field directly.
+    // State() tests through it and then returns the field directly.
     int Playing(void) const { return state == 1; }
     virtual int State(void) {
         if (Playing() && paused != 0) return 2;
@@ -159,7 +159,6 @@ public:
     }
 
     // Stops both handles and closes them.
-    /* Helper name unproven */
     void Release(void) {
         if (handle0 != 0) {
             SpuStopVoice(handle0);
@@ -169,7 +168,6 @@ public:
     }
 
     // Opens a handle for each stream that does not have one yet.
-    /* Helper name unproven */
     void Open(void) {
         if (stream0 != 0 && handle0 == 0) {
             handle0 = SpuAllocVoice(stream0);
@@ -186,7 +184,6 @@ public:
     }
 
     // Applies volume, pan and effect parameters to the open handles, then plays or pauses them.
-    /* Helper name unproven */
     void Apply(void) {
         int i;
         f32 gain;
@@ -233,7 +230,6 @@ public:
     }
 
     // Opens the voice and starts it (once or looped).
-    /* Helper name unproven */
     void Begin(void) {
         Open();
         if (handle0 != 0) {

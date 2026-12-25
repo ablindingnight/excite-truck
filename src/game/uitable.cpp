@@ -353,5 +353,5 @@ f32 IntValue::GetFrac(void) { return (f32)(*value - min) / (f32)(max - min); }
 
 void IntValue::SetFrac(f32 fraction) { *value = min + (int)(fraction * (max - min)); }
 
-/* Helper name unproven: unused, so the linker strips its code, while the object keeps its string */
+/* Unused, so the linker strips its code, while the object keeps its string */
 static const char* SubmenuItemName(void) { return "submenu_item"; }

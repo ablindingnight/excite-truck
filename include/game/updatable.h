@@ -1,7 +1,7 @@
 #ifndef GAME_UPDATABLE_H
 #define GAME_UPDATABLE_H
 // An object updated every frame (updlist.cpp keeps the list): constructing one registers it, the destructor
-// unregisters it. Slot names unproven.
+// unregisters it.
 #include "game/updlist.h"
 #include "game/common.h"
 

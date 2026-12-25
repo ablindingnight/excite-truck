@@ -1511,7 +1511,7 @@ template <class T> void PushObject(T** list, T* object) {
     object->next = *list;
     *list = object;
 }
-/* Helper name unproven: creates the static obstacle for a placed object. */
+/* Creates the static obstacle for a placed object. */
 static inline StaticOb* CreateWallGob(ObstacleObjDesc* desc, const ValMatrix* frame, ValMatrix* solid, s32 id) {
     return new ("wall-gob") StaticOb(desc, frame, solid, id);
 }
@@ -1652,7 +1652,7 @@ static inline CollShape* CreateWallCollisionShape(const ObstacleDesc* obstacle_d
 }
 
 // The release build compiles this destructor's debug report out, as in JSystem's JSUInputStream::~JSUInputStream; the
-// test that is left has to stay. Accessor name and the reported condition are unproven.
+// test that is left has to stay. The reported condition is unproven.
 inline AnimDesc::~AnimDesc(void) {
     if (!HasModel()) {
         // OS_REPORT(...): compiled out in the release build

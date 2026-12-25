@@ -146,7 +146,7 @@ struct TexCache {
     s32 loadedBytes;         // offset 0x18
     u32 startTime;           // offset 0x1C
     MipHeap mip;             // offset 0x20
-    SimpleHeap* Heap(void) const { return heapRef->heap; }  // Name of the getter unproven
+    SimpleHeap* Heap(void) const { return heapRef->heap; }
     MipHeap* heapRef;        // offset 0x38
     MipSlot slots[512];      // offset 0x3C
     MipSlot* resident;       // offset 0x283C
@@ -766,7 +766,7 @@ void DestroyTextureCache(void) {
     gTextureCache = 0;
 }
 
-// Cancels a pending mip load for this texture and detaches its discard entries. Name unproven.
+// Cancels a pending mip load for this texture and detaches its discard entries.
 static inline void ForgetMipLoadInDiscards(TexCache* cache, MipLoad* load) {
     for (MipDiscard* discard = cache->discards; discard; discard = discard->next) {
         if (discard->load == load) {
@@ -887,7 +887,7 @@ static inline int QueueTextureMipDiscard(TexCache* cache, s32 id, s32 frame, Mip
 static inline int ScoreLess(const MipSlot* a, const MipSlot* b) { return a->score < b->score; }
 
 // Starts loading mip0 for texture id, evicting resident textures from victim on if the heap is
-// full. Returns non-zero if the load started. Name unproven.
+// full. Returns non-zero if the load started.
 static inline int StartMipLoad(TexCache* cache, s32 id, MipSlot* victim) {
     int started = 0;
     MipLoad* load = cache->freeLoads;

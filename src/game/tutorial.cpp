@@ -147,7 +147,7 @@ struct HelpPage {
 struct TutorialToken {
     TutorialToken(void) {}
     void SetLine(Bound* p, const V2* points);
-    // Puts the token on the ground and arms it (name unproven).
+    // Puts the token on the ground and arms it.
     void Place(void) {
         SnapToGround(&pos);
         pos.y += bob;
@@ -997,7 +997,7 @@ int HandleTutorialMenuChoice(int key) { return handle_tutorial_restart_key(key);
 
 namespace {
 
-// Takes the tokens the player's car touches (name unproven).
+// Takes the tokens the player's car touches.
 inline void Challenge::Collect(void) {
     int n;
     CarBody* car;
@@ -1080,12 +1080,12 @@ inline void Challenge::Update(void) {
     }
 }
 
-// Name unproven: wrapped boundary index (index modulo the point count).
+// Wrapped boundary index (index modulo the point count).
 static inline int InitWrappedBoundaryIndex(const Bound* boundary, int index) {
     return index % boundary->n;
 }
 
-// Name unproven: squared length of the boundary edge ending at point index (wrapped).
+// Squared length of the boundary edge ending at point index (wrapped).
 static inline f32 InitBoundaryEdgeSquaredLength(const V2* pts, const Bound* boundary, int index) {
     return CalculateDistanceSquared(&pts[InitWrappedBoundaryIndex(boundary, index - 1)],
                                     &pts[InitWrappedBoundaryIndex(boundary, index)]);

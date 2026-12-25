@@ -1,7 +1,7 @@
 #ifndef GAME_V2OPS_H
 #define GAME_V2OPS_H
 // 2D vector arithmetic through pointers (boostman, xlobj). The linker kept aiutil's copies of the first five and
-// boostman's of AddScaled and Dot. Names unproven.
+// boostman's of AddScaled and Dot.
 #include "game/v2.h"
 #include "game/dot3.h"
 

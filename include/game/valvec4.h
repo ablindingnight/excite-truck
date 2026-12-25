@@ -3,7 +3,7 @@
 
 #include "game/common.h"
 
-// A plain four-component value (render culling, animation scales and whole solver records). Name unproven.
+// A plain four-component value (render culling, animation scales and whole solver records).
 struct ValVec4 {
     void Set(f32 nx, f32 ny, f32 nz, f32 nw) {
         x = nx;

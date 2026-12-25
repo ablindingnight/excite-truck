@@ -1,6 +1,6 @@
 #ifndef GAME_SCOLOR_H
 #define GAME_SCOLOR_H
-// Floating-point RGB colour triple for particle systems. Names unproven.
+// Floating-point RGB colour triple for particle systems.
 #include "game/common.h"
 
 struct SColor {

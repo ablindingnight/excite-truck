@@ -18,7 +18,7 @@
 #include "game/strfunc.h"
 
 
-// A named image resource (not uiwidget.h's UIImage widget). Name unproven.
+// A named image resource (not uiwidget.h's UIImage widget).
 
 
 

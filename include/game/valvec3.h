@@ -5,7 +5,7 @@
 #include "types.h"
 
 // Canonical plain 3-vector built on Revolution SDK Vec (no constructor; used by common.h and
-// math_types.h). Name unproven.
+// math_types.h).
 
 extern "C" {
 double cos(double x);
@@ -60,7 +60,7 @@ struct RVec3 : ValVec3 {
     }
 };
 
-// 3x3 rotation/basis matrix stored as three row vectors (x, y, z). Names unproven.
+// 3x3 rotation/basis matrix stored as three row vectors (x, y, z).
 struct Mat3 {
     // The sum of the diagonal (x.x + y.y + z.z).
     float Trace(void) const {

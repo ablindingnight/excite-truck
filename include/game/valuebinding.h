@@ -12,7 +12,7 @@ struct ValueBinding {
     const void* ptr;         // offset 0x8
 };
 
-// One function for each type of value. Names unproven.
+// One function for each type of value.
 inline ValueBinding CreateCommandWithText(const char* name, const char* text) {
     ValueBinding command;
     command.type = 1;

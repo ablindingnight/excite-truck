@@ -4,7 +4,7 @@
 struct CarDrawState;
 struct WheelMod;
 
-// The car's x-ray suspension view (xraysusp.cpp; carmodel's "xray_model"). Names unproven.
+// The car's x-ray suspension view (xraysusp.cpp; carmodel's "xray_model").
 struct XrayContext;
 
 struct XraySusp {

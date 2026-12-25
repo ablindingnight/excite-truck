@@ -1,6 +1,6 @@
 #ifndef GAME_SCOPETIMER_H
 #define GAME_SCOPETIMER_H
-// Scoped diagnostic timer that logs slow blocks (used by groundvis and xlobj). Names unproven.
+// Scoped diagnostic timer that logs slow blocks (used by groundvis and xlobj).
 #include "game/common.h"
 #include "game/kernel.h"
 #include "game/log.h"

@@ -49,7 +49,7 @@ struct UiAnimTrack {
         n = 0;
         keys = 0;
     }
-    void Apply(f32 time);  /* Helper name unproven: per-track inline (UiAnimList::Apply EXACT) */
+    void Apply(f32 time);  /* Per-track inline (UiAnimList::Apply EXACT) */
     s32 id;     // offset 0x0
     UiAnimKey* keys;  // offset 0x4
     s32 n;      // offset 0x8

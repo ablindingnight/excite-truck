@@ -254,7 +254,7 @@ void OnWaterPoolsFreed(void) {}
 
 WaterIface::~WaterIface(void) { Close(); }
 
-// Helper unproven: the game has 0.9f, 0.05f and 0.1f among this unit's constants before those of SplashCars, although
+// The game has 0.9f, 0.05f and 0.1f among this unit's constants before those of SplashCars, although
 // their first users are three later functions, so this unused function used them here.
 static f32 RippleDamp(f32 a, f32 b) {
     f32 d = 0.9f * a;
@@ -885,7 +885,6 @@ void SplashWheelInShallow(WaterShallow* shallow, EfxCar* car, int wheel) {
 }
 
 // Creates the editing interface. Stripped from the game, but it is why the abstract base's vtable is there.
-// Helper name unproven.
 int WaterCreateEditIface(void) {
     WaterIface* w = new WaterIface;
     return w->Unk14();

@@ -160,8 +160,6 @@ void UpdateSoundActive(GameSound* sound, Listener* listeners, int n) {
     }
 }
 
-/* Helper name unproven */
-
 // Brings the device sound in step with the requested state (stop, pause, restart, start, resume) by the device state
 // it reports, passes on any event, and updates the sound unless paused.
 void UpdateGameSound(GameSound* sound, Listener* listeners, int n) {

@@ -3,6 +3,7 @@
 #include "game/ptrint.h"
 // Actual producer fields. count is capacity; used+8 is live entries.
 // added+12 keeps the existing producer name; no new initialization guarantee.
+// The name is the game's allocation tag "StringList" (uitable.cpp).
 class StringList {
 public:
     StringList(int capacity, int item_length);

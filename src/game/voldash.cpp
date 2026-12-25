@@ -143,12 +143,10 @@ void CloseVolumeDash(void) {
     ResumePhysics();
 }
 
-/* Helper name unproven */
 static inline unsigned long HalveAlpha(unsigned long color) {
     return ARGB((color >> 24) >> 1, (color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
 }
 
-/* Helper name unproven */
 static inline float Ramp(float now, float start, float delay, float len) {
     float t = (now - start - delay) / len;
     return Clamp(t, 0.0f, 1.0f);

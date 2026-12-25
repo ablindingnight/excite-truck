@@ -1,7 +1,7 @@
 #ifndef GAME_TOBJ_H
 #define GAME_TOBJ_H
 // A placed track object: graf's display nodes point at them, trackmod keeps them in lists, and TrackMod handlers get one
-// per slot call. Names unproven. The handler's own data starts at 0x2C.
+// per slot call. The handler's own data starts at 0x2C.
 #include "game/common.h"
 #include "game/math_types.h"
 #include "game/rvec.h"

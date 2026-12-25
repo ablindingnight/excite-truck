@@ -588,7 +588,6 @@ void SetTrackMusicCallbacks(int (*key_callback)(int), void (*draw_callback)(void
 
 // Draws the custom-course menu: a page of 10 names with their numbers, the cursor, the option buttons,
 // the page counter and the page arrows.
-/* Helper name unproven */
 void DrawTrackMusicMenu(void) {
     ValMatrix camera;
 

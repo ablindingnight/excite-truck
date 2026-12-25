@@ -1,7 +1,7 @@
 #ifndef GAME_SHADOWLOD_H
 #define GAME_SHADOWLOD_H
 // Shadow LOD entry: model handle and cutoff distance (squared in wheelmod.cpp; used by carmodel and
-// wheelmod). Names unproven.
+// wheelmod).
 #include "game/common.h"
 
 struct ShadowLod {

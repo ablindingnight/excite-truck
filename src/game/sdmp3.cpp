@@ -553,12 +553,12 @@ int ValidateMp3Format(MP3Info* info, int strict) {
 }
 
 // The smaller of two ints.
-static inline int Min(int a, int b) {  // name unproven
+static inline int Min(int a, int b) {
     if (a < b) return a;
     return b;
 }
 
-/* Helper name unproven */ // complete decode loop. Sets the caller's progress flag when a frame is used;
+// The complete decode loop. Sets the caller's progress flag when a frame is used;
 // the scan scratch (skip, i) is still the caller's.
 static inline void PumpMp3Frames(int n, s32 pcm, const MP3Info& info, int off, int& pos, int& errs, int& done,
                                  bool& decoded, s32 read_position, int& skip, int& i) {
@@ -628,7 +628,7 @@ static inline void CopyMp3Text(char* dest, const char* text, int length) {
     CopyMp3Field(dest, text, size - 1);
 }
 
-/* Helper name unproven */ // complete ID3v2.2 frame reader.
+// The complete ID3v2.2 frame reader.
 static inline void ReadMp3V22Frames(int n, int& position) {
     while (position + 6 < n) {
         if (!gMp3Buffer[position]) {
@@ -763,7 +763,6 @@ void* Mp3ThreadMain(void* arg) {
                                 if (!gMp3Buffer[p]) {
                                     break;
                                 }
-                                // Partial-sum names unproven.
                                 int shiftedLow;
                                 int lowThreeBytes;
                                 const int shiftedMiddle = gMp3Buffer[p + 5] << 14;

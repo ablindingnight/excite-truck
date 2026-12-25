@@ -2,7 +2,7 @@
 #define GAME_TEXTELEM_H
 // A layout's elements (ovlayout.cpp reads them from .val tables): the element base (name, position,
 // justification); text elements add scale, justification, colour and default text; art (textured quad) and gart
-// (coloured box) elements add a size, then UVs or a colour. The type names are the game's; field names unproven.
+// (coloured box) elements add a size, then UVs or a colour. The type names are the game's.
 #include "game/common.h"
 #include "game/ilayout.h"
 #include "game/v2.h"

@@ -6,7 +6,6 @@
 #include "game/mathutil.h"
 #include "game/valvec3.h"
 
-/* Helper name unproven */
 template <class O, class I, class M> static inline void MulVec(O* out, const I* in, const M* m) {
     if (out == in) {
         f32 x = Dot3(in->x, m[0].x, in->y, m[1].x, in->z, m[2].x);
@@ -24,7 +23,6 @@ template <class O, class I, class M> static inline void MulVec(O* out, const I* 
 
 // The same product for a matrix whose rows are the members x, y, z (Mat3, Mtx33, RMat33 and the units' own
 // frames). Eleven units carried identical copies, each under the name MulVec (night lane B, 2026-12-09).
-/* Helper name unproven */
 template <class O, class I, class M> static inline void MulVecM(O* out, const I* in, const M* m) {
     if (out == in) {
         f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
@@ -40,7 +38,6 @@ template <class O, class I, class M> static inline void MulVecM(O* out, const I*
     }
 }
 // The same product with the matrix by reference, used for text and background placement in widgets.cpp.
-/* Helper name unproven */
 template <class O, class I> static inline void MulVecM(O* out, const I* in, const Mat3& m) {
     if (out == in) {
         f32 x = Dot3(in->x, m.x.x, in->y, m.y.x, in->z, m.z.x);
@@ -57,7 +54,6 @@ template <class O, class I> static inline void MulVecM(O* out, const I* in, cons
 }
 
 // The product with the transposed matrix (out = m * in), same matrix form.
-/* Helper name unproven */
 template <class O, class I, class M> static inline void MulVecT(O* out, const I* in, const M* m) {
     const Vec* r = &m->x;
     if (out == in) {
@@ -73,7 +69,6 @@ template <class O, class I, class M> static inline void MulVecT(O* out, const I*
         out->z = Dot3(in->x, r[2].x, in->y, r[2].y, in->z, r[2].z);
     }
 }
-/* Helper name unproven */
 static inline void SetVec(Vec* v, f32 x, f32 y, f32 z) {
     v->x = x;
     v->y = y;

@@ -23,7 +23,7 @@ struct V2C : V2 {
     }
 };
 
-// betarace.cpp holds the copy the linker kept. Helper name unproven
+// betarace.cpp holds the copy the linker kept.
 inline void SetV2(V2& d, const V2& s) {
     d.x = s.x;
     d.y = s.y;
@@ -56,7 +56,7 @@ static inline f32 Distance2D(const V2* a, const V2* b) {
     return sqrt(d.x * d.x + d.y * d.y);
 }
 
-// The ground-plane point v as a 3D point at height 0 (minworld and placecar carried copies). Helper name unproven
+// The ground-plane point v as a 3D point at height 0 (minworld and placecar carried copies).
 template <class O> inline void FromGround(O* o, const V2* v) {
     o->x = v->x;
     o->y = 0.0f;

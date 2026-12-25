@@ -347,7 +347,7 @@ void RefillStreamingVoiceBuffers(void) {
     }
 }
 
-// Never called (stripped from the game): the game has 1.0, 0.0 and 32768 together here. Helper name and body unproven.
+// Never called (stripped from the game): the game has 1.0, 0.0 and 32768 together here. Its body is unproven.
 float SpuClampVolume(float volume) { return volume > 1.0f ? 1.0f : (volume < 0.0f ? 0.0f : volume); }
 // Converts a 0..1 volume to a remote-speaker mix level (0..0x8000), rounding to nearest.
 unsigned short ConvertVolumeToSpeakerMix(float volume) {

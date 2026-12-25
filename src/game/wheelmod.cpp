@@ -71,7 +71,7 @@ struct WheelClass {
     WheelShadow shadow;  // offset 0xEC
 };
 
-// The wheel model this unit builds and draws (0x4C, alloc tag "wheel"); class name unproven. Was named Wheel, the name of wheel.cpp's 0x1FC physics wheel.
+// The wheel model this unit builds and draws (0x4C, alloc tag "wheel"). Was named Wheel, the name of wheel.cpp's 0x1FC physics wheel.
 
 
 WheelClass* gWheelClasses;  // class table
