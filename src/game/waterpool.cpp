@@ -621,7 +621,7 @@ void SplashCarInPool(WaterPool* pool, const EfxEntry* car_entry) {
             SplashWheelInPool(pool, car_entry->car, w);
         }
     }
-    ModelInfo* info = GetModelInfo(GetCarSecondLodModel(CarAt(car_entry->index)));
+    ModelInfo* info = GetModelInfo(CarAt(car_entry->index)->GetSecondLodModel());
     EfxCar* car = car_entry->car;
     ValVec3 c ;
     MulVecM(&c, &info->center, &car->m.rot);

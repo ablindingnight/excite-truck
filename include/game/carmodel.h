@@ -30,6 +30,8 @@ struct Gauge {
         src = 0;
     }
     ~Gauge(void);
+    void ParseDefinition(ValueNode* node, s32 model, const char* name, f32 scale, f32 offset, const f32* source);
+    void Draw(const ValMatrix* f);
 
     Joint* bone;           // offset 0x0
     f32 min;               // offset 0x4
@@ -71,6 +73,17 @@ public:
     virtual void DrawShadow(void);
     virtual void Set(const AnimSlot* s);
     virtual void DrawSecondPass(void);
+    int IsBoosting(void);
+    int GetDrawPass(void);
+    void DrawModels(u32 pass);
+    void DrawXrayMesh(void);
+    void DrawDashboardOverlay(void);
+    void DrawXraySusp(void);
+    s32 GetSecondLodModel(void);
+    void LoadDetails(const char* name, s32 x, s32 inst, const char* dir);
+    void CreateWheels(CarDesc* r);
+    void LoadXrayData(CarDesc* r, const char* name, const char* dir);
+    void UnloadXray(void);
 
     CarDrawState* car;          // offset 0x3C
     s32 index;              // offset 0x40
@@ -120,7 +133,6 @@ public:
 
 CarTint* GetCarLighting(void);
 u32* GetCarDiffuseLightColor(void);
-s32 GetCarSecondLodModel(CarModel* m);
 f32 GetWheelTireRadius(CarModel* m, int wheel_index);
 void InitAllDashboardGauges(void);
 

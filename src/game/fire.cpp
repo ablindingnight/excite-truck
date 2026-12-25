@@ -987,7 +987,7 @@ void GroundFire::Corners(ValVec3* center, ValVec3* e1, ValVec3* e2) {
 void GroundFire::Start(int idx) {
     f32 box[6];
     const EfxCar* c = GetEfxCar(idx);
-    GetModelBox(GetCarSecondLodModel(CarAt(idx)), box);
+    GetModelBox(CarAt(idx)->GetSecondLodModel(), box);
     m = c->m;
     off = ValV3(box[0], box[2], box[4]);
     car = idx;

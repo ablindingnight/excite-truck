@@ -242,7 +242,7 @@ void ProjectVectorOntoPlane(ValVec3* out, const ValVec3* v, const ValVec3* a, co
 void MeasureStuntPart(int idx) {
     StuntPart* p = &gStuntParts[idx];
     f32 box[6];
-    GetModelBox(GetCarSecondLodModel(CarAt(idx)), box);
+    GetModelBox(CarAt(idx)->GetSecondLodModel(), box);
     p->sizeX = box[1] - box[0];
     p->sizeY = box[3] - box[2];
     p->sizeZ = box[5] - box[4];

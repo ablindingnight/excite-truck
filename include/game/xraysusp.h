@@ -10,10 +10,9 @@ struct XrayContext;
 struct XraySusp {
     XraySusp(const char* model);
     ~XraySusp(void);
+    void Draw(const CarDrawState* car, WheelMod* const* wheels);
 
     XrayContext* ctx;  // offset 0x0
 };
-
-void DrawXraySusp(XraySusp* x, const CarDrawState* car, WheelMod* const* wheels);
 
 #endif

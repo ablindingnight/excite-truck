@@ -176,8 +176,8 @@ void DrawXraySuspensionSide(XraySide* suspension_side, const ValMatrix* root, co
 // Moves the car pose by (wheel 1's z - 55 in) along its z and (wheel 1's tire radius - 14 in) along its y and draws the
 // x-ray chassis there with bone vectors (half, 0, 0) and (-half, 0, 0), half being wheel 1's x - 30.25 in; then draws
 // each side's suspension half to the left and right, against wheels 0 and 1.
-void DrawXraySusp(XraySusp* x, const CarDrawState* car, WheelMod* const* wheels) {
-    XrayContext*& ctx = x->ctx;
+void XraySusp::Draw(const CarDrawState* car, WheelMod* const* wheels) {
+    XrayContext*& context = ctx;
     f32 back = car->wheels[1].pos.z - In(55.0f);
     ValMatrix m = car->pose;
     f32 up = GetTireRadius(wheels[1]) - In(14.0f);
@@ -195,7 +195,7 @@ void DrawXraySusp(XraySusp* x, const CarDrawState* car, WheelMod* const* wheels)
     ends[1].x = -half;
     ends[1].y = 0.0f;
     ends[1].z = 0.0f;
-    DrawModelMasked(ctx->model, &m, (u32)mrCreateBoneVectorCommand(1, ends, 2), -1);
-    DrawXraySuspensionSide(&ctx->sides[0], &left, &wheels[0]->mtx);
-    DrawXraySuspensionSide(&ctx->sides[1], &right, &wheels[1]->mtx);
+    DrawModelMasked(context->model, &m, (u32)mrCreateBoneVectorCommand(1, ends, 2), -1);
+    DrawXraySuspensionSide(&context->sides[0], &left, &wheels[0]->mtx);
+    DrawXraySuspensionSide(&context->sides[1], &right, &wheels[1]->mtx);
 }

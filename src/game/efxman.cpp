@@ -359,7 +359,7 @@ ValMatrix* GetCarExhaustFrame(EfxInfo* model, int exhaust_index) { return model-
 
 int FindEfxCarJoint(EfxInfo* model, const char* name, ValMatrix** out) {
     u32 idx = model - gEfxCarTable;
-    return FindJointMatrixByName(GetCarSecondLodModel(CarAt(idx)), name, out);
+    return FindJointMatrixByName(CarAt(idx)->GetSecondLodModel(), name, out);
 }
 
 // Loads the efx data of each human player's car.
@@ -368,7 +368,7 @@ void LoadPlayerCarEffects(void) {
     gEfxCarTable = new ("efx car tab") EfxInfo[n];
     for (int i = 0; i < GetHumanPlayerCount(); i++) {
         CarInfo* car_info = GetCarInfo(i);
-        s32 model = GetCarSecondLodModel(CarAt(i));
+        s32 model = CarAt(i)->GetSecondLodModel();
         LoadEffectFile(&gEfxCarTable[i], car_info->setup.vehicleName, model, car_info->setup.vehicle_groups);
     }
 }
