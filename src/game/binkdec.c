@@ -23,6 +23,9 @@ void OpenReadBundle(u8 *data, Bundle8011 *bundle, s32 minCount, u32 width, s32 v
     bundle->data = data;
 }
 
+// Merges two runs of count bytes (src1, src2) into dest, steered by the low bits of bits: a 1 bit takes the next byte
+// of src2, a 0 bit the next byte of src1. Stops steering when either run is used up, copies the rest of the other,
+// and returns the number of bits consumed.
 s32 simpmergesort(u32 bits, u8 *dest, u8 *src1, u8 *src2, s32 count) {
     s32 leftCount = count;
     s32 rightCount = count;
@@ -207,6 +210,9 @@ typedef struct BitWin8011 {
     u32 mask;
 } BitWin8011;
 
+// Refills an exhausted bundle (nothing happens while cur != end) with a run-length coded byte list: reads the count,
+// then a mode bit. Mode 0 decodes Huffman symbols: one below 12 is stored as a value, 12..15 repeat the last stored
+// value (0 until one is stored) for 4, 8, 12 or 32 bytes; mode 1 reads one 4-bit value and fills count bytes with it.
 void CheckReadRLEHuff4Bundle(Bundle8011 *bundle, BitReader8011 *reader) {
     u32 *bits;
     u32 fill;
@@ -268,8 +274,8 @@ void CheckReadRLEHuff4Bundle(Bundle8011 *bundle, BitReader8011 *reader) {
                     w = fill | (fill << 8);
                     count -= rl;
                     w |= w << 16;
-                    /* Run fill as the target has it: a byte loop over the whole run when dst is unaligned (the word and
-                     * tail loops after it never run), whole words when aligned (runs are multiples of 4 bytes). */
+                    /* Run fill: a byte loop over the whole run when dst is unaligned (the word and tail loops after
+                     * it then do nothing), whole words when aligned (runs are multiples of 4 bytes). */
                     if ((UPtrInt)dst & 3) {
                         do {
                             *dst++ = w;
@@ -737,6 +743,9 @@ void CheckReadHuff4PairBundle(Bundle8011 *bundle, BitReader8011 *bits) {
     bits->count = count;
 }
 
+// Refills an exhausted bundle (nothing happens while cur != end) of signed bytes: reads the count, then a mode bit.
+// Mode 0 reads that many Huffman-coded values; mode 1 reads one 4-bit value and repeats it. Each value other than
+// 0 is followed by a sign bit, and a set sign bit negates it.
 void CheckReadHuff4SBundle(Bundle8011 *bundle, BitReader8011 *bits) {
     u32 *next;
     u32 value;
@@ -864,6 +873,9 @@ void CheckReadHuff4SBundle(Bundle8011 *bundle, BitReader8011 *bits) {
     bits->count = count;
 }
 
+// Refills an exhausted bundle of 16-bit values: reads the count, then the first value (valueBits bits, or valueBits - 1
+// bits and a sign bit if not 0 when signMask is set). The rest come in groups of up to 8: a 4-bit width, then per value
+// a delta of that width, with a sign bit if not 0, added to the running value; a width of 0 repeats the running value.
 void CheckReadDelta16Bundle(Bundle8011 *bundle, BitReader8011 *reader) {
     s32 n;
     u32 count;
@@ -1750,6 +1762,9 @@ extern void *gRadUserMalloc;
 extern void *gRadUserFree;
 extern u32 gPushedCount;
 extern void *radmalloc(s32);
+// Returns 0 for a size of 0 or 0xFFFFFFFF. Else allocates bytes + 0x40 from gRadUserMalloc, or from malloc when it is
+// unset or returns 0 (a result of -1 returns 0), and returns a 32-byte-aligned pointer inside the block. The byte
+// before it holds the offset, the one before that the mode (3 callback, 0 malloc); mode 3 also stores gRadUserFree.
 void *radmalloc(s32 bytes) {
     PtrInt base;
     u8 offset;
@@ -1785,6 +1800,9 @@ void radfree(void *allocation) {
     else free(ptr - ptr[-1]);
 }
 
+// In-place real-data transform of n floats in a, forward when isgn >= 0; builds the weights in w when n > ip[0] * 4,
+// the cosines at w + nw when n > ip[1] * 4. Forward: cftfsub, rftfsub, then a[0], a[1] become their sum and difference.
+// Backward: a[0], a[1] become half those, then rftbsub, cftbsub. rft*sub needs n > 4, cft*sub n >= 4.
 void rdft(int n, int isgn, f32 *a, int *ip, f32 *w)
 {
     void makewt(int nw, int *ip, f32 *w);
@@ -1828,6 +1846,9 @@ void rdft(int n, int isgn, f32 *a, int *ip, f32 *w)
     }
 }
 
+// In-place cosine transform of n floats in a (isgn >= 0 forward, else backward), with tables as in rdft but n cosine
+// entries. Backward folds neighbouring pairs of a, then runs rftbsub, cftbsub, dctsub; forward runs dctsub, cftfsub,
+// rftfsub, then a pair fold that puts a[0] - a[1] in a[n - 1] (rft*sub only for n > 4, cft*sub for n >= 4).
 void ddct(int n, int isgn, f32 *a, int *ip, f32 *w)
 {
     void makewt(int nw, int *ip, f32 *w);
@@ -2002,6 +2023,9 @@ void cftfsub(int n, f32 *a, int *ip, int nw, f32 *w)
     }
 }
 
+// For n > 32: a first pass (cftb1st) with &w[nw - n/4], then the four quarters of a (cftrec1/cftrec2 above 512, else
+// cftexp1 or cftfx41), then bitrv2conj. For n of 9 to 32 it runs cftf161 with bitrv216neg (n == 32) or cftf081 with
+// bitrv208neg; n == 8 runs cftb040, n == 4 runs cftx020. Same shape as cftfsub, but with the b/neg/conj variants.
 void cftbsub(int n, f32 *a, int *ip, int nw, f32 *w)
 {
     void bitrv2conj(int n, int *ip, f32 *a);
@@ -2047,6 +2071,9 @@ void cftbsub(int n, f32 *a, int *ip, int nw, f32 *w)
     }
 }
 
+// Builds the index table ip (ip[0] = 0; while (m << 3) < l it halves l and sets ip[m + j] = ip[j] + l, doubling m),
+// then uses it to swap complex values (float pairs a[j1], a[j1 + 1] and a[k1], a[k1 + 1]) into bit-reversed order.
+// Does 4 swaps per (j, k) pair, j < k, when (m << 3) == l (plus one extra swap per k), else 2 per pair.
 void bitrv2(int n, int *ip, f32 *a) {
     int j, j1, k, k1, l, m, m2;
     f32 xr, xi, yr, yi;
@@ -2145,6 +2172,8 @@ void bitrv2(int n, int *ip, f32 *a) {
     }
 }
 
+// Same table and same pair swaps as bitrv2, but every moved complex value has its imaginary part negated, and the
+// imaginary part of the values that are not swapped is negated in place, so a is permuted and conjugated.
 void bitrv2conj(int n, int *ip, f32 *a) {
     int j, j1, k, k1, l, m, m2;
     f32 xr, xi, yr, yi;
@@ -2252,6 +2281,8 @@ void bitrv2conj(int n, int *ip, f32 *a) {
     }
 }
 
+// Permutes the 16 complex values (32 floats) of a in place; the values at complex positions 0, 6, 9 and 15 stay
+// where they are and the other 12 move to fixed positions.
 void bitrv216(f32 *a)
 {
     f32 x1r, x1i, x2r, x2i, x3r, x3i, x4r, x4i, 
@@ -2308,6 +2339,8 @@ void bitrv216(f32 *a)
     a[29] = x7i;
 }
 
+// Permutes the 16 complex values (32 floats) of a in place; only position 0 stays, the other 15 move to fixed
+// positions (a different permutation from bitrv216). No values are negated.
 void bitrv216neg(f32 *a)
 {
     f32 x1r, x1i, x2r, x2i, x3r, x3i, x4r, x4i, 
@@ -2377,6 +2410,8 @@ void bitrv216neg(f32 *a)
     a[31] = x8i;
 }
 
+// Permutes the 8 complex values (16 floats) of a in place: positions 1 and 4 swap, positions 3 and 6 swap, and the
+// others stay.
 void bitrv208(f32 *a)
 {
     f32 x1r, x1i, x3r, x3i, x4r, x4i, x6r, x6i;
@@ -2399,6 +2434,8 @@ void bitrv208(f32 *a)
     a[13] = x3i;
 }
 
+// Permutes the 8 complex values (16 floats) of a in place; only position 0 stays, the other 7 move to fixed
+// positions (a different permutation from bitrv208). No values are negated.
 void bitrv208neg(f32 *a)
 {
     f32 x1r, x1i, x2r, x2i, x3r, x3i, x4r, x4i, 
@@ -2434,6 +2471,9 @@ void bitrv208neg(f32 *a)
     a[15] = x4i;
 }
 
+// A radix-4 butterfly pass over the four quarters of a (spaced m = 2 * (n >> 3) floats apart, complex pairs), with
+// twiddles from w. Does index 0 first, then walks j up from 2 and m - j down in steps of 4 floats, then finishes
+// the middle with the constant wn4r = w[1] (csc1 = w[2], csc3 = w[3]).
 void cftf1st(int n, f32 *a, f32 *w)
 {
     int j, j0, j1, j2, j3, k, m, mh;
@@ -2639,6 +2679,9 @@ void cftf1st(int n, f32 *a, f32 *w)
     a[j3 + 3] = wk3i * x0i - wk3r * x0r;
 }
 
+// First radix-4 pass of cftbsub (n > 32): combines the strips a[j], a[j+m], a[j+2m], a[j+3m] (m = n/4) in place with
+// twiddles from w, taking each j together with its mirror m - j. Twin of cftf1st, except that the imaginary parts of
+// the a[j] and a[j+2m] terms are negated on input and the x2i/y2i and x3i/y3i terms change sign in the outputs.
 void cftb1st(int n, f32 *a, f32 *w)
 {
     int j, j0, j1, j2, j3, k, m, mh;
@@ -2884,6 +2927,9 @@ void cftrec2(int n, f32 *a, int nw, f32 *w)
     }
 }
 
+// While l > 128 (l starts at n >> 2, then l >>= 2), applies cftmdl1, cftmdl2, cftmdl1 to a[j], a[k+j], a[2*k+j] for
+// k = l, 4l, ... < n and j = k - l stepping by 4k (< n), then cftmdl1 to a[n - l]. The last pass, with l <= 128, does
+// the same but runs cftfx41 after each cftmdl1 and cftfx42 after each cftmdl2.
 void cftexp1(int n, f32 *a, int nw, f32 *w)
 {
     void cftmdl1(int n, f32 *a, f32 *w);
@@ -2918,6 +2964,9 @@ void cftexp1(int n, f32 *a, int nw, f32 *w)
     cftfx41(l, &a[n - l], nw, w);
 }
 
+// Like cftexp1 but runs over each half of a (a[j] and a[m + j], m = n / 2): cftmdl1 at j = k - l, j += 2k, then cftmdl2
+// at j = 2k - l, j += 4k, for k = l, 4l, ... < m, with l = n / 4 divided by 4 while l > 128. Once l <= 128 each cftmdl1
+// is followed by cftfx41 and each cftmdl2 by cftfx42. Called by cftrec2.
 void cftexp2(int n, f32 *a, int nw, f32 *w)
 {
     void cftmdl1(int n, f32 *a, f32 *w);
@@ -2957,6 +3006,8 @@ void cftexp2(int n, f32 *a, int nw, f32 *w)
     }
 }
 
+// A radix-4 pass over the n floats of a, combining a[j], a[j+m], a[j+2m], a[j+3m] (m = n/4) in place: j = 0, then each
+// j with its mirror m - j using twiddles wk1 and wk3 read from w[k..k+3], then the point at mh = n/8 using wn4r = w[1].
 void cftmdl1(int n, f32 *a, f32 *w)
 {
     int j, j0, j1, j2, j3, k, m, mh;
@@ -3066,6 +3117,9 @@ void cftmdl1(int n, f32 *a, f32 *w)
     a[j3 + 1] = -wn4r * (x0i - x0r);
 }
 
+// Like cftmdl1 (m = n/4 strips, each j with its mirror m - j) but pairs a[j] with a[j+2m] and a[j+m] with a[j+3m] as
+// the first plus or minus i times the second, and uses two twiddle sets: wk1/wk3 read forward from w[k] and wd1/wd3
+// read backward from w[kr]. The point at mh = n/8 uses wk1r = w[m], wk1i = w[m + 1].
 void cftmdl2(int n, f32 *a, f32 *w)
 {
     int j, j0, j1, j2, j3, k, kr, m, mh;
@@ -3239,6 +3293,8 @@ void cftfx42(int n, f32 *a, int nw, f32 *w)
     }
 }
 
+// In place on the 16 complex values a[0..31]: four radix-4 butterflies over a[i], a[i+8], a[i+16], a[i+24],
+// some outputs rotated by wn4r = w[1], wk1i = wn4r * w[2] and wk1r = wk1i + w[2], then four more radix-4 butterflies.
 void cftf161(f32 *a, f32 *w)
 {
     f32 wn4r, wk1r, wk1i, 
@@ -3397,6 +3453,9 @@ void cftf161(f32 *a, f32 *w)
     a[7] = x1i - x3r;
 }
 
+// Variant of cftf161 for 32 floats a[0..31], with twiddles wn4r = w[1], wk1 = w[4..5], wk3 = w[6..7], wk2 = w[8..9]:
+// forms a[k] + i*a[k+16] and a[k] - i*a[k+16] for k = 0, 2, ..., 14 and combines them using those twiddles, writing
+// sums and differences back. Called by cftfx41 and cftfx42 for the block at a + 32 (cftfx42 also for a + 96).
 void cftf162(f32 *a, f32 *w)
 {
     f32 wn4r, wk1r, wk1i, wk2r, wk2i, wk3r, wk3i, 
@@ -3579,6 +3638,8 @@ void cftf162(f32 *a, f32 *w)
     a[31] = x1i - x2r;
 }
 
+// In place on the 8 complex values a[0..15]: radix-4 butterflies over a[i], a[i+4], a[i+8], a[i+12] for i = 0, 2,
+// two outputs rotated by wn4r = w[1], then sums and differences of the butterflies' outputs written back to a.
 void cftf081(f32 *a, f32 *w)
 {
     f32 wn4r, x0r, x0i, x1r, x1i, x2r, x2i, x3r, x3i, 
@@ -3640,6 +3701,9 @@ void cftf081(f32 *a, f32 *w)
     a[7] = y2i - y6r;
 }
 
+// Variant of cftf081 for the 8 complex values a[0..15], with wn4r = w[1], wk1r = w[4], wk1i = w[5]: forms
+// a[k] + i*a[k+8] and a[k] - i*a[k+8] for k = 0, 2, 4, 6, rotates those for k = 2, 6 using wk1r, wk1i and those for
+// k = 4 using wn4r, then writes sums and differences back to a.
 void cftf082(f32 *a, f32 *w)
 {
     f32 wn4r, wk1r, wk1i, x0r, x0i, x1r, x1i, 
@@ -3711,6 +3775,7 @@ void cftf082(f32 *a, f32 *w)
     a[15] = x0i - x1r;
 }
 
+// Radix-4 butterfly in place on the 4 complex values a[0..7]. Called by cftfsub when n == 8.
 void cftf040(f32 *a) {
     f32 x0r, x0i, x1r, x1i, x2r, x2i, x3r, x3i;
 
@@ -3732,6 +3797,7 @@ void cftf040(f32 *a) {
     a[7] = x1i - x3r;
 }
 
+// Same as cftf040 but with the signs of the x3 terms swapped in a[2], a[3], a[6], a[7]. Called by cftbsub when n == 8.
 void cftb040(f32 *a) {
     f32 x0r, x0i, x1r, x1i, x2r, x2i, x3r, x3i;
 
@@ -3764,6 +3830,9 @@ void cftx020(f32 *a) {
     a[3] = x0i;
 }
 
+// For j = 2, 4, ... < n/2 and k = n - j: multiplies xr = a[j] - a[k], xi = a[j+1] + a[k+1] by wkr + i*wki, with
+// wkr = 0.5f - c[nc - kk], wki = c[kk] and kk stepping by 2 * nc / (n/2), giving yr, yi; then subtracts yr, yi from
+// a[j], a[j+1], adds yr to a[k] and subtracts yi from a[k+1].
 void rftfsub(int n, f32 *a, int nc, f32 *c)
 {
     int j, k, kk, ks, m;
@@ -3788,6 +3857,8 @@ void rftfsub(int n, f32 *a, int nc, f32 *c)
     }
 }
 
+// Same as rftfsub but with the signs of the wki terms flipped in yr and yi (yr = wkr * xr + wki * xi,
+// yi = wkr * xi - wki * xr). Called by rdft and ddct when isgn < 0 and n > 4, before cftbsub.
 void rftbsub(int n, f32 *a, int nc, f32 *c)
 {
     int j, k, kk, ks, m;

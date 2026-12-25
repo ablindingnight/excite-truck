@@ -80,7 +80,7 @@ u32 mult64anddiv(register u32 a, register u32 b, u32 d) {
     return (q1 << 16) | q0;
 }
 
-// Fills `size` bytes at dst with the 16-bit value v.
+// Fills `size` 16-bit values at dst with v: size / 2 words of two copies, then one more value when size is odd.
 void radmemset16(u32 *dst, u16 v, u32 size) {
     u32 n = size >> 1;
     u32 val = v | (v << 16);
@@ -125,6 +125,9 @@ void BinkSetError(const u8 *message) {
         src++;
     } while (1);
 }
+// Registers open as the sound system's open function (returns 0 if it is null), then calls it with param; a nonzero
+// result becomes gBinkSoundTrackOpen. A different open than the one registered replaces it only while gBinkOpenCount
+// is 0 (BinkOpen raises it per sound track it opens), else it returns 0. Returns whether gBinkSoundTrackOpen is set.
 s32 BinkSetSoundSystem(PtrInt (*open)(PtrInt), PtrInt param) {
     PtrInt (*func)(PtrInt);
     PtrInt result;
@@ -288,6 +291,9 @@ void GotoFrame(StreamPlayer *player, s32 next) {
 }
 
 u32 mult64anddiv(u32 a, u32 b, u32 d);
+// Over values[0..count], finds the largest values[i + offset] - values[i] (i < count - offset; the first largest wins),
+// stores that i in *outIndex and returns the difference; if every difference is 0, returns (values[count] - values[0])
+// * offset / count. Sets *outFlag to 1 when bit 0 is set in every values[0..count), else 0.
 u32 high1secrate(s32 count, u32 *values, s32 offset, s32 *outIndex, s32 *outFlag) {
     s32 i;
     u32 maxDiff = 0;
@@ -329,6 +335,9 @@ void bink_sound_callback(PtrInt entry, s32 tick) {
     p->tick = tick;
 }
 
+// Fills the frame buffer description for the player: width and height rounded up to a multiple of 8, the chroma size
+// (half, rounded up, then to a multiple of 8), wanted flags for y, cr and cb (and a, from bit 20 of flags), null
+// buffers and 0 pitches. count is 1 when all_keyframes is set, else 2 frames described alike.
 void BinkGetFrameBuffersInfo(void *player, void *frame_buffers) {
     StreamPlayer *p = (StreamPlayer *)player;
     BinkFrameBuffers8011 *out = (BinkFrameBuffers8011 *)frame_buffers;

@@ -71,6 +71,9 @@ void quanttos16chans2(s16 *samples, f32 *input_samples, u32 sample_count, f32 sc
     }
 }
 
+// Fills samples[2..count) from the bit reader in runs: a flag bit (set: a 4-bit code picks the run length from
+// gBinkAudioRunLengths, times 8; clear: 8 samples), then a 4-bit width. Width 0 zeroes the run; otherwise each sample
+// is a width-bit magnitude (then a sign bit if nonzero) times its band's scale; bands change at bandEdges[k] * 2.
 void read_rle_samples(f32 *samples, s32 count, void *reader, f32 *bandScales, PtrInt bandEdges) {
     u32 runEnd;
     s32 bandIndex;
@@ -222,6 +225,9 @@ void read_rle_samples(f32 *samples, s32 count, void *reader, f32 *bandScales, Pt
     ((BitReader8011 *)reader)->count = bitsLeft;
 }
 
+// Decodes one frame of size samples per channel from input; with flags bit 0 set it first skips 2 bits. Per channel:
+// two 29-bit values via fxptof, bands 8-bit indexes (capped at 95) into gBinkAudioBandScales, read_rle_samples, then
+// ddct (flags bit 0 set) or rdft. Writes 16-bit PCM scaled by gain to output; returns the input bytes read.
 s32 Unquant(s32 size, f32 gain, u32 channels, s32 flags, PtrInt fftWork, PtrInt fftTable, PtrInt output, u32 *input, u32 bands, PtrInt bandEdges) {
     f32 buffer[4096];
     f32 factors[26];
@@ -466,6 +472,8 @@ s32 remove_cb_from_list(RadCbHandler *owner, RadCbNode *node) {
     return 0;
 }
 
+// Inserts node into the singly linked list at *head, linked through doneNext and ordered by result, highest first
+// (compared as unsigned); a node whose result equals others is placed before them.
 void add_sorted(RadCbNode **head, RadCbNode *node) {
     u32 key;
     RadCbNode *cur = *head;

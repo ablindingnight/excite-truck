@@ -30,6 +30,8 @@ static void set_rate_volume_and_pan(void *streamTrack) {
     }
 }
 
+// Zeroes size bytes of a track's voice buffers starting at offset, wrapping to the start of the buffers when the
+// range runs past bufSize, and flushes the cache over each cleared range. Two voices: bufL and bufR each get half.
 static void clear(void *voices, u32 offset, u32 size) {
     u32 len;
     u32 n;
@@ -305,6 +307,9 @@ static s32 SetOnOff(StreamTrack *track, s32 run) {
     return track->playing;
 }
 
+// Pauses (paused != 0) or resumes the track and returns the new stopping flag. Pausing stops its voices when
+// ending is set; resuming restarts them, or starts streaming when ending is 0 and pending is 0.
+// Sets stopping to 1 or 0 to match.
 static s32 Pause(StreamTrack *track, s32 paused) {
     s32 *stoppingFlag;
     if (paused != 0) {
@@ -672,6 +677,8 @@ void ReadKickoff(BinkIO8011 *io) {
     }
 }
 
+// The file reader's idle call: returns 0 at once after a read error or while background reading is suspended.
+// Otherwise reads the DVD drive status: status 0 calls ReadKickoff; -1, 3-9 and 11 set readError. Returns doingRead.
 u32 BinkFileIdle(BinkIO8011 *io) {
     s32 status;
     if (io->readError != 0) return 0;
