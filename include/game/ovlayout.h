@@ -17,7 +17,6 @@ void DrawLayoutArt(ILayout* layout, const char* box, gArtSet* art, int part);
 u32 LerpPackedColor(u32 a, u32 b, f32 t);
 void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
                  f32 v0, f32 u1, f32 v1);
-void DrawOverlayBox(const GartElem* elem, u32 color, gArtSet* art);
 void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, int just);
 void OvEditModeDraw(void);
 int OvEditModeKey(int key);

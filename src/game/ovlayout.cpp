@@ -1216,10 +1216,9 @@ void GartElem::DrawBox(u32 boxColor) const {
     DrawNiceBox(boxColor, OverlayToScreenX(pos.x, elemJust), OverlayToScreenY(pos.y), width, h);
 }
 
-void DrawOverlayBox(const GartElem* elem, u32 color, gArtSet* art) {
-    f32 w = ScaleOverlayWidth(elem->w, elem->elemJust);
-    DrawNineSliceBox(color, OverlayToScreenX(elem->pos.x, elem->elemJust), OverlayToScreenY(elem->pos.y), w, elem->h,
-                     art);
+void GartElem::DrawOverlayBox(u32 boxColor, gArtSet* art) const {
+    f32 width = ScaleOverlayWidth(w, elemJust);
+    DrawNineSliceBox(boxColor, OverlayToScreenX(pos.x, elemJust), OverlayToScreenY(pos.y), width, h, art);
 }
 
 void GartElem::DrawSolid(void) const {
@@ -1272,7 +1271,7 @@ inline void OverlayCmd::Draw(void) {
         gArtSet* art = layout->FindSet(c->art);
         GartElem* b = layout->FindBox(c->elem);
         if (b && art) {
-            DrawOverlayBox(b, c->color, art);
+            b->DrawOverlayBox(c->color, art);
         }
     }
     for (i = 0; i < garts->count; i++) {

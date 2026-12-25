@@ -1056,7 +1056,7 @@ void DrawLivePopup(int car) {
         GartElem draw_box;
         draw_box = *box;
         draw_box.pos.x += slide;
-        DrawOverlayBox(&draw_box, -1, m->art);
+        draw_box.DrawOverlayBox(-1, m->art);
     }
     TextElem* msg = m->layout->Find("live_update_message");
     TextElem* val = m->layout->Find(LiveValueName());

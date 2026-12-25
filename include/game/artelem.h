@@ -24,6 +24,7 @@ struct GartElem : BoxElem {
     void Read(ValueNode* n) { Parse(n); }
     void Parse(ValueNode* node);  // ovlayout: reads a gart element
     void DrawBox(u32 boxColor) const;
+    void DrawOverlayBox(u32 boxColor, gArtSet* art) const;
     void DrawSolid(void) const;
     u32 color;  // offset 0x18
 };

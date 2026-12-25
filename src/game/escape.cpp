@@ -175,7 +175,7 @@ static void DrawMissingControllerPopup(void) {
     if (gEscapeLayout) {
         GartElem* box = gEscapeLayout->FindBox("popup_box");
         if (box) {
-            DrawOverlayBox(box, 0x96FFFFFF, gEscapeLayout->FindSet("popup_box_art"));
+            box->DrawOverlayBox(0x96FFFFFF, gEscapeLayout->FindSet("popup_box_art"));
         }
         DrawTextElemDefault(gEscapeLayout->Find("missing_ctrl_title"));
         TextElem* msg = gEscapeLayout->Find("missing_ctrl_msg");

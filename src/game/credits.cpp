@@ -43,6 +43,10 @@ struct CreditItemFields : MenuItem {
     CreditItemFields(void);
     void SetType(int kind);
     void Parse(ValueNode* node);
+    void SetupAnime(void);
+    void SetupBackground(void);
+    void SetupFade(void);
+    void AddQuitHotkey(void);
 };
 
 // Unsized address view reproduces original absolute access to the known 4-byte object.
@@ -52,9 +56,6 @@ int CanSkipCredits(void);
 
 CreditsFade* GetCreditsFade(void);
 CreditBackgroundFields* GetCreditBackground(void);
-void SetupCreditAnimeItem(CreditItemFields* self);
-void SetupCreditBackgroundItem(CreditItemFields* self);
-void SetupCreditFadeItem(CreditItemFields* self);
 int IsCreditsTextDelayOver(void);
 f32 GetCreditsTextElapsedTime(void);
 void ResetCreditsPageHoldTime(void);
@@ -64,7 +65,6 @@ void StartCreditsFadeOut(void);
 void CreditsFadeOutTick(int which, f32* out, f32 t);
 int CanSkipCredits(void);
 
-void AddCreditsQuitHotkey(CreditItemFields* self);
 void FadeInCredits(void);
 void FadeOutCredits(void);
 
@@ -317,31 +317,31 @@ void CreditItemFields::Parse(ValueNode* node) {
         GamePanic("ValTable_UIDialogMapping: can't handle item type '%s'", typeName);
 }
 
-void SetupCreditAnimeItem(CreditItemFields* self) {
-    self->name = "";
-    self->SetType(8);
-    self->data = (void*)UiAnimeTick;
-    self->arg0 = kMenuCallbackFade;
+void CreditItemFields::SetupAnime(void) {
+    name = "";
+    SetType(8);
+    data = (void*)UiAnimeTick;
+    arg0 = kMenuCallbackFade;
 }
 
-void SetupCreditBackgroundItem(CreditItemFields* self) {
-    self->name = 0;
-    self->SetType(5);
-    self->data = GetCreditBackground();
+void CreditItemFields::SetupBackground(void) {
+    name = 0;
+    SetType(5);
+    data = GetCreditBackground();
 }
 
-void SetupCreditFadeItem(CreditItemFields* self) {
-    self->name = 0;
-    self->SetType(5);
-    self->data = GetCreditsFade();
+void CreditItemFields::SetupFade(void) {
+    name = 0;
+    SetType(5);
+    data = GetCreditsFade();
 }
 
-void AddCreditsQuitHotkey(CreditItemFields* self) {
+void CreditItemFields::AddQuitHotkey(void) {
     CreditsQuitHotkey* state = new ("QuitHotkey") CreditsQuitHotkey;
     gCreditStates.Push(state);
-    self->name = 0;
-    self->SetType(5);
-    self->data = state;
+    name = 0;
+    SetType(5);
+    data = state;
 }
 
 CreditsFade::CreditsFade(void) { gCreditsFade = this; }
@@ -534,10 +534,10 @@ int ShowCreditsPage(ValueNode* node) {
         if (!strcasecmp(child->GetName(), "item")) items[index++].Parse(child);
         secondIndex++;
     }
-    SetupCreditAnimeItem(&items[index++]);
-    SetupCreditBackgroundItem(&items[index++]);
-    SetupCreditFadeItem(&items[index++]);
-    AddCreditsQuitHotkey(&items[index]);
+    items[index++].SetupAnime();
+    items[index++].SetupBackground();
+    items[index++].SetupFade();
+    items[index].AddQuitHotkey();
     MenuDesc desc={0,0,0,0,0};
     desc.layout = node->GetValue("layout");
     desc.items = items;

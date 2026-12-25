@@ -114,6 +114,7 @@ public:
     ~ControlsTable(void) {}
     void Fill(void);
     void HighlightRow(int selectedRow);
+    void UnhighlightRow(int selectedRow);
     int controller;     // offset 0x30
     PhysDriver* inputConfig;  // offset 0x34
 };
@@ -124,7 +125,6 @@ extern const char* gControllerConfigNames[];
 
 
 void ResetControls(int controller, int reset, int write);
-void UnhighlightControlsRow(ControlsTable* self, int selectedRow);
 
 
 void SetOrSyncOptionBool(ControlValueTableHandle object, const char* key, bool value, int write);
@@ -156,11 +156,6 @@ public:
 #ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
 typedef char CheckChoiceSize[sizeof(ControlsChoiceFields) == 0x28 ? 1 : -1];
 #endif
-
-
-
-void UnhighlightControlsRow(ControlsTable* self, int selectedRow);
-
 
 extern const ControlActionDescriptorFields gDefaultControls[17];
 ControlActionInfoFields* get_control_info(const char* key);
@@ -420,7 +415,7 @@ int HandleResetControls(int) {
 
 // Moves the selected row up, wrapping at the start of the table.
 int SelectPrevControl(int) {
-    UnhighlightControlsRow(gControlsTable, gSelectedControl);
+    gControlsTable->UnhighlightRow(gSelectedControl);
     int columns = gControlsTable->used;
     gSelectedControl = (columns + gSelectedControl - 1) % columns;
     gControlsTable->HighlightRow(gSelectedControl);
@@ -429,7 +424,7 @@ int SelectPrevControl(int) {
 
 // Moves the selected row down, wrapping at the end of the table.
 int SelectNextControl(int) {
-    UnhighlightControlsRow(gControlsTable, gSelectedControl);
+    gControlsTable->UnhighlightRow(gSelectedControl);
     gSelectedControl = (gSelectedControl + 1) % gControlsTable->used;
     gControlsTable->HighlightRow(gSelectedControl);
     return 0;
@@ -451,12 +446,12 @@ void ControlsTable::HighlightRow(int selectedRow) {
     }
 }
 
-void UnhighlightControlsRow(ControlsTable* self, int selectedRow) {
-    if (selectedRow >= 0 && selectedRow < self->used) {
-        int column = self->cols;
+void ControlsTable::UnhighlightRow(int selectedRow) {
+    if (selectedRow >= 0 && selectedRow < used) {
+        int column = cols;
         while (column-- > 0) {
-            const char* text = self->Get(selectedRow, column, 0);
-            self->Set(selectedRow, column, text, 0);
+            const char* text = Get(selectedRow, column, 0);
+            Set(selectedRow, column, text, 0);
         }
     }
 }

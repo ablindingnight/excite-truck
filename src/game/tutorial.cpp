@@ -667,11 +667,11 @@ void DrawTutorialPopup(const char* title, const char* msg) {
         f32 x;
         f32 y;
         if (box) {
-            DrawOverlayBox(box, 0x96FFFFFF, gChallengeListLayout->FindSet("popup_box_art"));
+            box->DrawOverlayBox(0x96FFFFFF, gChallengeListLayout->FindSet("popup_box_art"));
         }
         head = gChallengeListLayout->FindBox("popup_title");
         if (head) {
-            DrawOverlayBox(head, -1, gChallengeListLayout->FindSet("popup_box_art"));
+            head->DrawOverlayBox(-1, gChallengeListLayout->FindSet("popup_box_art"));
         }
         t = gChallengeListLayout->Find("popup_msg");
         LayoutToScreenPos(&x, &y, t->pos.x, t->pos.y, t->elemJust);
