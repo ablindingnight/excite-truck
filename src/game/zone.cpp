@@ -116,6 +116,7 @@ public:
     void Scale(f32 factor);
     void Settle(void) { GateSeg::Settle(&h); }
     Gate& operator=(const Gate& gate);
+    void ProjectOntoLine(Gate* prev, Gate* next);
     ZoneVec3 Center(void) const { return ZoneVec3(Lerp(a.x, b.x, 0.5f), Lerp(a.y, b.y, 0.5f), Lerp(a.z, b.z, 0.5f)); }
 
     f32 t;      // offset 0x18
@@ -575,6 +576,7 @@ class ZoneMaster : public GameMode {
 public:
     static const f32 kArcFullSegments;  // 100: segments of the full low-time arc
     void MarkHitGates(FixedSimpleArray<GateHit, 8>& hits);
+    void SetHumanRating(int car);
 public:
     ZoneMaster(const RaceSetup* race);
     virtual ~ZoneMaster(void);
@@ -1009,7 +1011,6 @@ ZoneMaster::ZoneMaster(const RaceSetup* race)
 
 int CountMatchingChildren(ValueTable* table, const char* name);
 int CountZoneChildren(ValueNode* node, const char* name);
-void ProjectGateOntoLine(Gate* gate, Gate* prev, Gate* next);
 f32 V2Length(const V2* v);
 
 
@@ -1063,7 +1064,7 @@ inline void ZoneLevel::Build(ZoneLevel* prev, ValueNode* child) {
                     break;
                 }
             }
-            ProjectGateOntoLine(gate, a, b);
+            gate->ProjectOntoLine(a, b);
         }
     }
     timeScale = GetDifficultyFloat("zone_time_scale");
@@ -1131,10 +1132,10 @@ int CountZoneChildren(ValueNode* node, const char* name) {
 
 // Moves each post of the gate (a, then b) onto the line through the same post of prev and next, projecting in x/z and
 // setting the height to 0. ZoneLevel::Build calls it for each ring gate, with the nearest non-ring gates around it.
-void ProjectGateOntoLine(Gate* gate, Gate* prev, Gate* next) {
-    ZoneVec3* a = &prev->a;
-    ZoneVec3* b = &next->a;
-    ZoneVec3* p = &gate->a;
+void Gate::ProjectOntoLine(Gate* prev, Gate* next) {
+    ZoneVec3* from = &prev->a;
+    ZoneVec3* to = &next->a;
+    ZoneVec3* p = &a;
     u32 i;
     for (i = 0; i < 2; i++) {
         V2 pa;
@@ -1144,10 +1145,10 @@ void ProjectGateOntoLine(Gate* gate, Gate* prev, Gate* next) {
         V2 e;
         f32 len;
         f32 inv;
-        f32 t;
-        pa.x = a->x;
-        pa.y = a->z;
-        pb.SetXZ(*b);
+        f32 along;
+        pa.x = from->x;
+        pa.y = from->z;
+        pb.SetXZ(*to);
 
         d.x = pb.x - pa.x;
         d.y = pb.y - pa.y;
@@ -1157,13 +1158,13 @@ void ProjectGateOntoLine(Gate* gate, Gate* prev, Gate* next) {
         r.SetXZ(*p);
         e.x = r.x - pa.x;
         e.y = r.y - pa.y;
-        t = Dot2D(d.x, d.y, e.x, e.y);
-        r.x = pa.x + d.x * t;
-        r.y = pa.y + d.y * t;
+        along = Dot2D(d.x, d.y, e.x, e.y);
+        r.x = pa.x + d.x * along;
+        r.y = pa.y + d.y * along;
         FromGround(p, &r);
         p++;
-        a++;
-        b++;
+        from++;
+        to++;
     }
 }
 
@@ -1274,8 +1275,8 @@ ZoneMaster::~ZoneMaster(void) {
     gZoneMaster = 0;
 }
 
-void ZoneSetHumanRating(ZoneMaster* master, int car) {
-    ZoneCar* zone_car = &master->cars[car];
+void ZoneMaster::SetHumanRating(int car) {
+    ZoneCar* zone_car = &cars[car];
     if (zone_car->human) {
         zone_car->rating = 1;
     }
@@ -2099,7 +2100,7 @@ inline void ZoneMaster::UpdateCars(void) {
                 }
             }
         }
-        ZoneSetHumanRating(this, i);
+        SetHumanRating(i);
     }
 }
 
