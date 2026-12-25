@@ -364,15 +364,21 @@ void DrawYMorphSurf(Surf* s) {
 }
 
 // Sets o to v skinned by its two gBoneVectors offsets (weights / 255), then moved by its morph targets (ApplyMorph).
-static inline void SkinMorphVertex(ValVec3* o, const SkinMorphVtx* v) {
-
+// Blends a vertex position by its two bone vectors, each weighted by its byte weight / 255.
+template <class Vertex>
+static inline void BlendBoneVectors(ValVec3* p, const Vertex* v) {
     const ValVec3* ba = &gBoneVectors[v->bone_vector_index_a];
     const ValVec3* bb = &gBoneVectors[v->bone_vector_index_b];
     f32 w0 = (1.0f / 255) * v->bone_weight_a;
     f32 w1 = (1.0f / 255) * v->bone_weight_b;
+    AddScaledVec3(p, v->pos, *ba, w0);
+    AddScaledVec3(p, *p, *bb, w1);
+}
+
+static inline void SkinMorphVertex(ValVec3* o, const SkinMorphVtx* v) {
+
     ValVec3 p;
-    AddScaledVec3(&p, v->pos, *ba, w0);
-    AddScaledVec3(&p, p, *bb, w1);
+    BlendBoneVectors(&p, v);
     ApplyMorph(o, p, v);
 
 }
@@ -399,13 +405,8 @@ void DrawSkinMorphSurf(Surf* s) {
 
 // Evaluates a two-bone skinned vertex with Y-axis morphing.
 static inline void SkinYMorphVertex(ValVec3* o, const SkinYMorphVtx* v) {
-    const ValVec3* ba = &gBoneVectors[v->bone_vector_index_a];
-    const ValVec3* bb = &gBoneVectors[v->bone_vector_index_b];
-    f32 w0 = (1.0f / 255) * v->bone_weight_a;
-    f32 w1 = (1.0f / 255) * v->bone_weight_b;
     ValVec3 p;
-    AddScaledVec3(&p, v->pos, *ba, w0);
-    AddScaledVec3(&p, p, *bb, w1);
+    BlendBoneVectors(&p, v);
     ApplyYMorph(o, p, v);
 }
 

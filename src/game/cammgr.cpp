@@ -488,6 +488,11 @@ CamRec* GetCameraRec(int i) { return GetCameraRecord(i); }
 void UpdateCameraMode(CamRec* c, u8* own, int idx);
 void UpdateChaseCameraShake(CamRec* c, int idx);
 
+// Chase-camera modes: the ten follow modes and 0xE.
+static inline bool IsChaseCamMode(int m) {
+    return (m >= 0 && m < 10) || m == 0xE;
+}
+
 // The rumble UpdateCameraTracking puts in view->rumble: 0 while paused; the target's jump-camera blend while active;
 // in modes 0-9 and 0xE, GetCarRumbleLevel(target), down to half as the camera's z axis turns off the car's; else 0.
 static inline f32 CameraRumble(CamRec* c) {
@@ -496,9 +501,7 @@ static inline f32 CameraRumble(CamRec* c) {
         if (GetJumpCamBlend(c->target, &rumble)) {
             return rumble;
         }
-        int m = c->mode;
-        bool chase = (m >= 0 && m < 10) || m == 0xE;
-        if (chase) {
+        if (IsChaseCamMode(c->mode)) {
             rumble = GetCarRumbleLevel(c->target);
             return rumble * LerpRange(0.97f, 0.87f, 1.0f, 0.5f,
                                       FAbs(PSVECDotProduct(&c->pose.rot.z, &c->carFrame.rot.z)));
@@ -855,9 +858,7 @@ void UpdateIdealFollower(void) {
 void UpdateChaseCameraShake(CamRec* c, int idx) {
     f32 t, amp, cycles;
     if (!IsCameraRacerSlotActive(idx) && !IsPhysicsPaused()) {
-        int m = c->mode;
-        bool chase = (m >= 0 && m < 10) || m == 0xE;
-        if (chase) {
+        if (IsChaseCamMode(c->mode)) {
             t = gPhysicsTime - c->shakeStartTime;
             if (t < 0.5f) {
                 amp = c->shake_strength * Ease((0.5f - t) / 0.5f);

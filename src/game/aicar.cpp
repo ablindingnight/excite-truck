@@ -196,6 +196,19 @@ f32 GetAITemperance(f32 t, f32 len) {
     return Clamp(x, lo, 1.0f);
 }
 
+// Normalize a 3D vector in place, never dividing by less than 0.01.
+static inline void SafeNormalizeVector(RVec3* v) {
+    f32 m = PSVECMag(v);
+    m = MaxF(0.01f, m);
+    f32 inv = 1.0f / m;
+    ScaleVector(v, *v, inv);
+}
+
+// True for the two calm driving modes: 0 and finished.
+static inline int IsCalm(AIDriver* driver) {
+    return driver->mode == 0 || driver->mode == kAiModeFinished;
+}
+
 // Turns in (x across, y ahead along frame's z axis flattened to x-z) into a world x-z point about frame->pos.
 void TransformPoint2DToWorld(V2* out, const V2* in, const ValMatrix* frame) {
     V2C org;
@@ -317,10 +330,7 @@ void AIDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
     }
     if (kind < 1000 && PSVECDotProduct(dir, &body->world.rot.z) < 0.0f) {
         RVec3 n = *dir;
-        f32 m = PSVECMag(&n);
-        m = MaxF(0.01f, m);
-        f32 inv = 1.0f / m;
-        ScaleVector(&n, n, inv);
+        SafeNormalizeVector(&n);
         if (FAbs(PSVECDotProduct(&n, &body->world.rot.z)) > 0.5f) {
             f32 v = now.speed;
             if (v < Mph(50.0f)) {
@@ -797,7 +807,7 @@ f32 GetAiSideOffset(AIDriver* driver, f32 t, int steer) {
     f32 slow = gAiMoveoutFactor * (5.0f * gAiCarWidth * driver->tuning.cur.moveout);
     f32 fast = 1.5f * gAiCarWidth * gAiYellowMoveoutFactor;
     f32 resp = GetAITemperance(t, driver->line_length);
-    int calm = driver->mode == 0 || driver->mode == kAiModeFinished;
+    int calm = IsCalm(driver);
     f32 gain;
     if (calm) {
         gain = resp * slow;
@@ -1328,7 +1338,7 @@ void UpdateAiLineState(AIDriver* driver) {
     }
     driver->now.trackHalf = 0.5f * w;
     driver->now.laneHalf = 0.5f * (w - gAiCarWidth) - Ft(1.0f);
-    int calm = driver->mode == 0 || driver->mode == kAiModeFinished;
+    int calm = IsCalm(driver);
     if (!calm) {
         driver->now.laneHalf = driver->now.laneHalf - Ft(2.0f);
     }
@@ -1779,8 +1789,7 @@ void BlendAiToPitLine(AIDriver* driver, V2* target_pos) {
         f32 k = driver->pitBlend;
         f32 off = driver->pitLine;
         V2 tgt;
-        tgt.x = driver->drive.linePos.x + driver->drive.lineSide.x * off;
-        tgt.y = driver->drive.linePos.y + driver->drive.lineSide.y * off;
+        AddScaled(&tgt, &driver->drive.linePos, off, &driver->drive.lineSide);
         *target_pos = LerpV2(*target_pos, tgt, k);
     }
 }
@@ -1962,8 +1971,7 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
         driver->onOffsetLine = 1;
         V2 ex;
         V2 tgt;
-        tgt.x = line->drive.linePos.x + line->drive.lineSide.x * at;
-        tgt.y = line->drive.linePos.y + line->drive.lineSide.y * at;
+        AddScaled(&tgt, &line->drive.linePos, at, &line->drive.lineSide);
         // The game copies the point here and never reads the copy (perhaps left from the blend tested above).
         ex = tgt;
         static_cast<V2&>(*target) = LerpV2(*target, tgt, driver->avoid.weight);
@@ -2102,8 +2110,7 @@ void SteerAroundFollowedCar(AIDriver* driver, AITarget* target) {
         f32 at = driver->tail.line;
         driver->onOffsetLine = 1;
         V2 tgt;
-        tgt.x = driver->drive.linePos.x + driver->drive.lineSide.x * at;
-        tgt.y = driver->drive.linePos.y + driver->drive.lineSide.y * at;
+        AddScaled(&tgt, &driver->drive.linePos, at, &driver->drive.lineSide);
         *(V2*)target = LerpV2(*target, tgt, driver->tail.weight);
     }
     if (fade) {
@@ -2124,7 +2131,7 @@ int ConsiderPassTarget(AIDriver* driver, const NearCar* nearby_car) {
     if (!(driver->flags & kAiNoPass)) {
         f32 hi = 1.2f * gAiCarWidth;
         f32 lim = gAiCarLength + 5.0f * gAiCarLength;
-        f32 k = driver->mode == 0 || driver->mode == kAiModeFinished ? 0.5f : 1.0f;
+        f32 k = IsCalm(driver) ? 0.5f : 1.0f;
         f32 lateralVelocity = nearby_car->vel.x;
         f32 z = AddScaledF(nearby_car->rel.x, lateralVelocity, k);
         driver->pass.prediction_time = k;
@@ -2404,10 +2411,7 @@ void UpdateAiCarControls(AIDriver* d) {
             RVec3 side;
             PSVECCrossProduct(&n, &dir, &side);
             PSVECCrossProduct(&side, &n, &dir);
-            f32 m = PSVECMag(&dir);
-            m = MaxF(0.01f, m);
-            f32 inv = 1.0f / m;
-            ScaleVector(&dir, dir, inv);
+            SafeNormalizeVector(&dir);
             dir.y *= 1.1f;
             f32 k = over * d->Body()->mass / kFrameTime;
             ScaleVector(&dir, dir, k);
