@@ -630,11 +630,11 @@ void ArtWidget::Initialize(int initMode, const char* initText, int initIndex, vo
     font = 0;
     scale = (1.0f);
     const char* fontName = 0;
-    if (initMode != 6 && initMode != 3) fontName = (const char*)value;
+    if (initMode != 6 && initMode != kArtImage) fontName = (const char*)value;
     float sharedWidth;
     switch (initMode) {
-        case 0:case 1:case 7:break;
-        case 4:
+        case kArtStripsY:case kArtStripsX:case kArtFill:break;
+        case kArtMarquee:
             if (fontName) {
                 font = gTextGetFont(fontName);
                 int height = GetGTextFontHeight(font);
@@ -646,7 +646,7 @@ void ArtWidget::Initialize(int initMode, const char* initText, int initIndex, vo
                 scale = MinF(sharedWidth, other);
             }
             break;
-        case 2:
+        case kArtTextX:
             if (fontName) {
                 font = gTextGetFont(fontName);
                 int h = GetGTextFontHeight(font);
@@ -660,16 +660,16 @@ void ArtWidget::Initialize(int initMode, const char* initText, int initIndex, vo
                 scale = MinF(fitScale, other);
             }
             break;
-        case 9:
+        case kArtBar:
             image = gArtGet(initText);
             break;
-        case 3:
+        case kArtImage:
         case 6:
-        case 8:
+        case kArtPulse:
             image = gArtGet(initText);
             if (value) AddNotify(0, value, 4);
             break;
-        case 5:
+        case kArtTextY:
             if (fontName) {
                 font = gTextGetFont(fontName);
                 int h = GetGTextFontHeight(font);
@@ -710,10 +710,10 @@ ArtWidget::~ArtWidget(void) {
 void ArtWidget::Update(void) {
     UIWidget::Update();
     switch (mode) {
-        case 3:
+        case kArtImage:
         case 6:
-        case 8:
-        case 9:
+        case kArtPulse:
+        case kArtBar:
             if (strncasecmp(cached, text, 31) != 0) {
                 if (image) gArtForget(image);
                 image = gArtGet(text);
@@ -758,17 +758,17 @@ void ArtWidget::Draw(void) {
     // Modes 0 and 1 scroll solid strips. Mode 9 draws a bar with optional end caps and mode 8 pulses icons.
     // Modes 3 and 6 draw static art, modes 2, 4 and 5 draw text, and mode 7 fills a rectangle.
     switch (mode) {
-    case 0:
-    case 1:
+    case kArtStripsY:
+    case kArtStripsX:
         solidFlags = 2;
-        if (mode == 0) {
+        if (mode == kArtStripsY) {
             solidFlags = 1;
         }
         solidHeight = bottom - top;
         DrawScrollingRect(x, color, solidFlags | 8, y - (float)solidHeight, zero, (float)Width(),
                           (float)solidHeight, (float)index, time, (60.0f));
         return;
-    case 9:
+    case kArtBar:
         borderImage = this->image;
         if (borderImage != 0) {
             borderWidth = gCurrentUnits.sys.ui.conv + (float) Width();
@@ -788,7 +788,7 @@ void ArtWidget::Draw(void) {
             }
         }
         break;
-    case 8:
+    case kArtPulse:
         // Even frame indices pulse gently in size on a 1-second sine cycle.
         pulseImage = this->image;
         if (pulseImage != 0) {
@@ -812,7 +812,7 @@ void ArtWidget::Draw(void) {
             return;
         }
         break;
-    case 3:
+    case kArtImage:
     case 6:
         image = this->image;
         if (image != 0) {
@@ -832,26 +832,26 @@ void ArtWidget::Draw(void) {
             return;
         }
         break;
-    case 2:
+    case kArtTextX:
         // The remaining modes scroll text along either axis, draw a marquee or fill a rectangle.
         if (font != 0) {
             DrawTextScrollingX(text, font, x, y, zero, scale, color, 9, (float) index, time, (60.0f));
             return;
         }
         break;
-    case 4:
+    case kArtMarquee:
         if (font != 0) {
             DrawMarqueeText(text, font, x, y, zero, scale, color, 0x41, (float) index, time, (40.0f));
             return;
         }
         break;
-    case 5:
+    case kArtTextY:
         if (font != 0) {
             DrawTextScrollingY(text, font, x, y, zero, scale, color, 9, (float) index, time, (5.0f));
             return;
         }
         break;
-    case 7:
+    case kArtFill:
         DrawColoredQuad(color, x, y, x + (float) Width(), y - (float) (bottom - top), zero);
         break;
     }

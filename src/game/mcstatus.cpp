@@ -312,18 +312,18 @@ public:
                 switch (key) {
                 case kKeyUp:
                     if (sel > 0) {
-                        PlayUISound(0);
+                        PlayUISound(kUISoundPress);
                         sel--;
                     }
                     break;
                 case kKeyDown:
                     if (sel + 1 < cfg->count) {
-                        PlayUISound(0);
+                        PlayUISound(kUISoundPress);
                         sel++;
                     }
                     break;
                 case kKeyEnter:
-                    PlayUISound(2);
+                    PlayUISound(kUISoundAccept);
                     return cfg->entries[sel].result;
                 }
             }
@@ -394,7 +394,7 @@ public:
         if (!layout) {
             bg.Close();
         }
-        PlayUISound(4);
+        PlayUISound(kUISoundUnprsnt);
     }
     // Runs a memory card choice dialog (up to four options) on the layout, or on the plain background.
     virtual int Run(const McDialogCfg* cfg) {
@@ -435,7 +435,7 @@ public:
         desc.items = items;
         SkipWindowCloseSound();
         if (cfg->layout) {
-            PlayUISound(5);
+            PlayUISound(kUISoundPopup);
         }
         int result = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
         this->cfg = 0;

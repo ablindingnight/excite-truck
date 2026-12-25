@@ -338,7 +338,7 @@ public:
             SafeSprintf(text, 0x50, "%s", AchievementsGetLevelModel(category, shownLevel));
         } else {
             SuppressKeySound();
-            PlayUISound(1);
+            PlayUISound(kUISoundError);
         }
     }
     virtual int Key(int key) {
@@ -472,7 +472,7 @@ public:
                 result = 3;
                 closing = 1;
             } else {
-                PlayUISound(1);
+                PlayUISound(kUISoundError);
                 return 0;
             }
             break;

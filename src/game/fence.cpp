@@ -11,6 +11,7 @@
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/rvec.h"
+#include "game/physmsg.h"
 
 s32 gFencePoleTexture = -2;  // fence texture
 
@@ -36,7 +37,7 @@ void InitializeFenceArray(void) {
         gChainLinkFences[i].count = 0;
     }
     gFencePoleTexture = LoadTextureByName("fencepol.tex", 0);
-    RegisterEventHandler(HandleFenceEvent, 6);
+    RegisterEventHandler(HandleFenceEvent, kPhysMsgFence);
 }
 
 void CleanupFenceResources(void) {

@@ -25,6 +25,7 @@
 #include "game/collshape.h"
 #include "game/sound.h"
 #include "game/deity.h"
+#include "game/physmsg.h"
 
 // A collision-sound value.
 struct Entry {
@@ -140,7 +141,7 @@ s32 SkipCollisionSoundEvent(u8*, s32) {
 // Replay handler for recorded collisions: queues the message again and skips its bytes.
 int SendCollisionMessage(const CollisionMessage* input) {
     CollisionMessage message = *input;
-    AppendPhysMsg(1, &message, sizeof(message));
+    AppendPhysMsg(kPhysMsgImpact, &message, sizeof(message));
     return sizeof(message);
 }
 
@@ -208,13 +209,13 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
         message.vectorB = vectorB;
         message.kind = kind;
         message.car = firstCar->index;
-        AppendPhysMsg(1, &message, sizeof(message));
+        AppendPhysMsg(kPhysMsgImpact, &message, sizeof(message));
         CollisionMessage queued = message;
         PhysReplayRecordMessage(kReplayCollision, &queued, sizeof(queued));
         if (secondCar) {
             ScaleVector(&message.velocity, message.velocity, -1.0f);
             message.car = secondCar->index;
-            AppendPhysMsg(1, &message, sizeof(message));
+            AppendPhysMsg(kPhysMsgImpact, &message, sizeof(message));
             CollisionMessage queuedOther = message;
             PhysReplayRecordMessage(kReplayCollision, &queuedOther, sizeof(queuedOther));
         }
@@ -225,7 +226,7 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
         surface.velocity = firstVelocity;
         surface.material = first->owner->hint[0];
         surface.car = firstCar ? firstCar->index : -1;
-        AppendPhysMsg(0, &surface, sizeof(surface));
+        AppendPhysMsg(kPhysMsgSpark, &surface, sizeof(surface));
     }
     if (firstCar && kind < 8 && gCollisionEffectFrames[firstCar->index] < gPhysicsFrame) {
         TrailEvent effect;
@@ -235,7 +236,7 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
         effect.force = impact;
         effect.who = firstCar->index;
         effect.surface = kind;
-        AppendPhysMsg(5, &effect, sizeof(effect));
+        AppendPhysMsg(kPhysMsgTrailSurface, &effect, sizeof(effect));
         gCollisionEffectFrames[firstCar->index] = gPhysicsFrame;
     }
     if (firstCar && kind == kSurfaceCar) {

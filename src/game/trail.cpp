@@ -39,6 +39,7 @@ struct PartSys;
 #include "game/vec3_inl.h"
 #include "game/mat3_inl.h"
 #include "game/trail.h"
+#include "game/physmsg.h"
 
 // Ground-mark particle system description.
 struct PaintDesc {
@@ -281,7 +282,7 @@ void InitializeTerrainTrails(void) {
     }
     RegisterEfxCallback(EmitWheelTrails);
     CreatePaintTrailEffects();
-    RegisterEventHandler(HandleTrailSurfaceInteraction, 5);
+    RegisterEventHandler(HandleTrailSurfaceInteraction, kPhysMsgTrailSurface);
 }
 
 // Removes the surface event handler, frees the paint trail particles and deletes each terrain trail system.

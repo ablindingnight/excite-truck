@@ -11,6 +11,7 @@
 #include "game/red.h"
 #include "game/dashhelper.h"
 #include "game/mrender.h"
+#include "game/physmsg.h"
 
 
 struct PGfxEvent {
@@ -78,6 +79,6 @@ int pgfx_handler(const void* event_data) {
 }
 
 // Registers pgfx_handler for queued events whose leading type byte is 3 (the payload has its own pgfx type).
-void InstallPgfxHandler(void) { RegisterEventHandler(pgfx_handler, 3); }
+void InstallPgfxHandler(void) { RegisterEventHandler(pgfx_handler, kPhysMsgPgfx); }
 
 void UninstallPgfxHandler(void) { EventUnInstallHandler(pgfx_handler); }

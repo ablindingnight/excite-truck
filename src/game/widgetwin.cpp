@@ -312,7 +312,7 @@ s32 RunWindow(Window* w) {
         return -1;
     }
     if (w->noSound) {
-        PlayUISound(5);
+        PlayUISound(kUISoundPopup);
     } else {
         ResumeGameTime();
     }
@@ -384,7 +384,7 @@ s32 RunWindow(Window* w) {
     }
     gWidgetWindowFade = tOut;
     if (!gSkipWindowCloseSound) {
-        PlayUISound(4);
+        PlayUISound(kUISoundUnprsnt);
     } else {
         gSkipWindowCloseSound = 0;
     }

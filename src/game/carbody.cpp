@@ -91,6 +91,7 @@
 #include "game/idriver.h"
 #include "game/ptrint.h"
 #include "game/tiresnd.h"
+#include "game/physmsg.h"
 
 // Two tuning values set together.
 struct F32Pair {
@@ -367,7 +368,7 @@ void FadePostRaceCarState(CarStateBlock* state) {
 void InitCarBodyModule(void) {
     static bool firstInit = true;
     u32 flags = GetPhysicsRaceOpts()->type;
-    gHeatMode = (flags >> 19) & 1;
+    gHeatMode = (flags & kEventEngineHeat) != 0;
     gCarBodyCount = 0;
     AllocMassLists(8);
     ResetLooseWheels();
@@ -1004,15 +1005,16 @@ void CarBody::PreStep(void) {
     }
 
     // Stunt landings: a level, gentle landing is an "OK landing", the tuner's word (boost and the good-landing award);
-    // on a ramp a tilted one is a bad landing. The sunk-in-water flag is worked out further down.
+    // in an event with the OK-landing boost, a tilted one is a bad landing. The sunk-in-water flag is worked out
+    // further down.
     int okLanding;
     int levelLanding;
     int sunk;
     u32 jump;
-    u32 ramp;
-    ramp = (GetPhysicsRaceOpts()->type >> 20) & 1;
+    u32 okLandingBoost;
+    okLandingBoost = (GetPhysicsRaceOpts()->type >> 20) & 1;
     jump = (GetPhysicsRaceOpts()->type >> 21) & 1;
-    bool stunt = ramp || jump;
+    bool stunt = okLandingBoost || jump;
     if (stunt && groundedWheels && airTime > 0.35f) {
         f32 sink = -PSVECDotProduct(&ground_normal, &vel);
         f32 lim = LerpRange(2.9f, 3.0f, landingTune.tiltLimitShort, landingTune.tiltLimitLong, airTime);
@@ -1048,7 +1050,7 @@ void CarBody::PreStep(void) {
             okLanding = 1;
         }
         if (!IsOverWater(mtx.pos)) {
-            if (ramp) {
+            if (okLandingBoost) {
                 if (tilt < 0.9f && airTime > 0.5f) {
                     if (!(FAbs(gBadLandingBounceTime) <= FLT_EPSILON)) {
                         car_sound->PlayBadLand();
@@ -1254,7 +1256,7 @@ void CarBody::PreStep(void) {
     if (boostTime > FLT_EPSILON && !driveBoostActive && airTime < 0.1f &&
         speed > Mph(10.0f)) {
         s32 id = index;
-        AppendPhysMsg(14, &id, 4);
+        AppendPhysMsg(kPhysMsgBoostFire, &id, 4);
     }
     overheatTime = MaxF(0.0f, overheatTime - kFrameTime);
     bad_landing_bounce_time = MaxF(0.0f, bad_landing_bounce_time - kFrameTime);
@@ -1264,7 +1266,7 @@ void CarBody::PreStep(void) {
         turboTimeLeft = MaxF(turboTimeLeft - kFrameTime, 0.0f);
         if (!GetBetaMeterTotal(index)) {
             s32 id = index;
-            AppendPhysMsg(16, &id, 4);
+            AppendPhysMsg(kPhysMsgStuntReentry, &id, 4);
         }
     }
     if (groundedWheels > 0 && airTime > 0.75f && gHeatMode && def.type == kCarPlayer) {
@@ -2261,7 +2263,7 @@ void CarBody::OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other
 int CarBody::CanBeDamaged(void) {
     if (type != 'TRLR') {
         DState* o = src->State();
-        if (o && (o->mode == 1 || o->mode == 3)) {
+        if (o && (o->mode == kAiModeGrid || o->mode == kAiModeFinished)) {
             return 0;
         }
     }

@@ -507,7 +507,7 @@ int ConfirmGarageCar(int) {
         return 1;
     }
     SuppressKeySound();
-    PlayUISound(1);
+    PlayUISound(kUISoundError);
     return 0;
 }
 
@@ -806,7 +806,7 @@ int CarPick::Key(int key) {
             ShowCar(n);
         } else {
             SuppressKeySound();
-            PlayUISound(1);
+            PlayUISound(kUISoundError);
         }
         return 1;
     case kKeyRight: {
@@ -816,7 +816,7 @@ int CarPick::Key(int key) {
             ShowCar(n);
         } else {
             SuppressKeySound();
-            PlayUISound(1);
+            PlayUISound(kUISoundError);
         }
         return 1;
     }
@@ -834,7 +834,7 @@ int CarPick::Key(int key) {
             }
         } else {
             SuppressKeySound();
-            PlayUISound(1);
+            PlayUISound(kUISoundError);
         }
         return 1;
     }
@@ -950,7 +950,7 @@ int ColorPick::Key(int key) {
             ShowChangedColor(this);
         } else {
             SuppressKeySound();
-            PlayUISound(1);
+            PlayUISound(kUISoundError);
         }
         return 1;
     case kKeyRight:
@@ -966,7 +966,7 @@ int ColorPick::Key(int key) {
             ShowChangedColor(this);
         } else {
             SuppressKeySound();
-            PlayUISound(1);
+            PlayUISound(kUISoundError);
         }
         return 1;
     }

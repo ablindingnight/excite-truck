@@ -451,18 +451,18 @@ public:
         switch (key) {
         case kKeyLeft:
             if (sel > 0) {
-                PlayUISound(0);
+                PlayUISound(kUISoundPress);
                 sel--;
             } else {
-                PlayUISound(1);
+                PlayUISound(kUISoundError);
             }
             break;
         case kKeyRight:
             if (sel + 1 < count) {
-                PlayUISound(0);
+                PlayUISound(kUISoundPress);
                 sel++;
             } else {
-                PlayUISound(1);
+                PlayUISound(kUISoundError);
             }
             break;
         }

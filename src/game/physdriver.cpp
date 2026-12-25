@@ -731,7 +731,7 @@ void PhysDriver::SetRumble(u8 on) {
 
 // Feed the Wii Remote tilt history, except in camera mode 0x11.
 void PhysDriver::PushTiltHistory(void) {
-    if (ch >= 0 && GetCameraMode(car) != 0x11) {
+    if (ch >= 0 && GetCameraMode(car) != kCamBlimp) {
         PushRemoteTiltHistory(ch);
     }
 }

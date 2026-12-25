@@ -29,6 +29,7 @@
 #include "game/deity.h"
 #include "game/vec3_inl.h"
 #include "game/soevent.h"
+#include "game/physmsg.h"
 
 extern "C" {
 void* search_sorted_array(const void* key, const void* base, u32 count, u32 size,
@@ -122,7 +123,7 @@ void ReplayHeldEffects(void) {
                 m.vel = car->vel;
                 m.slot = car->hint[0];
                 m.id = h->effect;
-                AppendPhysMsg(10, &m, sizeof(m));
+                AppendPhysMsg(kPhysMsgEmitterSpawn, &m, sizeof(m));
             }
         }
     }
@@ -278,7 +279,7 @@ void PlayHitEffects(const SoEffects* effects, const RVec3* pos, CarBody* car, in
             effect = id;
         }
         m.id = effect;
-        AppendPhysMsg(10, &m, sizeof(m));
+        AppendPhysMsg(kPhysMsgEmitterSpawn, &m, sizeof(m));
         if (IsCar(car)) {
             HeldEffect* held = &gHeldEffects[car->index];
             f32 now = gPhysicsTime;

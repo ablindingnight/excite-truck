@@ -354,6 +354,18 @@ public:
     int* watched;                // 0x254
 };
 
+// ArtWidget::mode: how the widget draws (ArtWidget::Draw). Mode 6 draws as kArtImage does and stays a number.
+enum ArtMode {
+    kArtStripsY = 0,     // solid strips scrolling in y
+    kArtStripsX = 1,     // solid strips scrolling in x
+    kArtTextX = 2,       // text scrolling in x
+    kArtImage = 3,       // static art
+    kArtMarquee = 4,     // marquee text
+    kArtTextY = 5,       // text scrolling in y
+    kArtFill = 7,        // a filled rectangle
+    kArtPulse = 8,       // icons pulsing in size
+    kArtBar = 9          // a bar with end caps
+};
 class ArtWidget : public UIWidget {  // allocation tag "ArtWidget"
 public:
     ArtWidget(struct UIDesc* desc, const char* text, void* value);

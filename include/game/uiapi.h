@@ -130,6 +130,16 @@ void UIMoveGroup(s32 group, s32 x, s32 y);
 void UISetMenuIndex(s32 menu_index);
 s32 UIGetMenuIndex(void);
 f32 GetUIFrameTime(void);
+// PlayUISound's slot (gUISounds), named after the sound UIBeginMode(1) loads into it; UIBegin, its only caller, uses
+// mode 1. Another mode would load rd_press, rd_accept (slots 1-3), rd_unprsnt, nothing, repair.sfx and register.sfx.
+enum UISoundId {
+    kUISoundPress = 0,     // a_press.sfx
+    kUISoundError = 1,     // a_error.sfx
+    kUISoundAccept = 2,    // a_accept.sfx
+    kUISoundBack = 3,      // a_back.sfx
+    kUISoundUnprsnt = 4,   // a_unprsnt.sfx
+    kUISoundPopup = 5      // a_popup.sfx
+};
 void PlayUISound(s32 sound_index);
 void ShowOkDialog(const char* title, const char* message);
 int ShowYesNoDialogWithPoll(const char* title, const char* message, int (*poll)(int*));

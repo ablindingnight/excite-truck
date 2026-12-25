@@ -67,6 +67,7 @@ struct IdealLineRes;
 #include "game/ease.h"
 #include "game/dot.h"
 #include "game/v2.h"
+#include "game/physmsg.h"
 
 void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 angle);
 
@@ -387,7 +388,7 @@ void InitializeCameraManager(int nViews) {
         c->carFrame.Identity();
         c->car = 0;
         c->lastCar = 0;
-        c->prevMode = 10;
+        c->prevMode = kCamOverhead;
         c->w1C = 10;
         c->saved.Identity();
         c->saved_fov = DegToRad(67.5f);
@@ -401,7 +402,7 @@ void InitializeCameraManager(int nViews) {
     ResetCameraHeightParameters();
     gCrashVolumeHandle = AllocateVolumeHandle("crash_vol");
     gCameraCheerSound = CreateSound2D("cheer3.sfx", kSndClassUi);
-    RegisterEventHandler(HandleCameraZoomEvent, 13);
+    RegisterEventHandler(HandleCameraZoomEvent, kPhysMsgCameraZoom);
     ResetCameraManager();
 }
 
@@ -536,7 +537,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
     UpdateChaseCameraShake(c, idx);
     Listener listener = {c->target, &c->pose, &c->vel};
     SetSoundListener(listener, idx);
-    if (c->mode != 0x11) {
+    if (c->mode != kCamBlimp) {
         const f32 alpha = gPhysicsTickAlpha;
         ValMatrix blend;
         LerpMtx(&blend, &c->lastPose, &c->pose, alpha);
@@ -1064,25 +1065,25 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
 // returns the pose and fov, leaving the live camera alone.
 void CalculateCameraPose(int idx, int type, ValMatrix* pose, f32* fov) {
     CamRec c = gCameraRecords[idx];
-    c.prevMode = 0x15;
+    c.prevMode = kCamSavedPose;
     c.mode = type;
     c.reset = 1;
     switch (type) {
-    case 1:
+    case kCamCarMounted:
         UpdateCarMountedCamera(&c);
         break;
-    case 0:
+    case kCamCarPose:
         CalculateCameraPoseFromCar(&c);
         break;
     case 4:
     case 5:
         UpdateChaseCameraUsingPreviousMode(type, &c);
         break;
-    case 2:
+    case kCamFrame:
         UpdateCameraFrame(&c);
         break;
-    case 0xB:
-    case 0x11:
+    case kCamTv:
+    case kCamBlimp:
         DebugPrint("Physcam: get_camera_frame: Unsupported camera to live transition to %d", type);
         break;
     }

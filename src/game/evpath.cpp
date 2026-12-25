@@ -603,7 +603,7 @@ int ConfirmCup(int) {
             return 1;
         }
         SuppressKeySound();
-        PlayUISound(1);
+        PlayUISound(kUISoundError);
         return 0;
     }
     SuppressKeySound();

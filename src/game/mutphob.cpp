@@ -46,6 +46,7 @@ struct MutPose : PhobPose {
 
 #include "game/mutphob.h"
 #include "game/vec3_inl.h"
+#include "game/physmsg.h"
 
 s32 gMutPhobCount;  // chunks in the pool
 MutPhob* gMutPhobs[64];
@@ -255,7 +256,7 @@ void MutPhob::OnHit(const RVec3* f, const RVec3* at, int hit_kind, void* c) {
         m.vel = o->vel;
         m.slot = o->hint[0];
         m.id = effect;
-        AppendPhysMsg(10, &m, sizeof(m));
+        AppendPhysMsg(kPhysMsgEmitterSpawn, &m, sizeof(m));
     }
     if (kind == MP_HINGED && car != o && o && IsCar(o)) {
         car = o;

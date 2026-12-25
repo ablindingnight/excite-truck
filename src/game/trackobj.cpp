@@ -79,6 +79,7 @@ struct PlacedObj {
 #include "game/units.h"
 #include "game/phystask.h"
 #include "game/sol.h"
+#include "game/physmsg.h"
 
 class ObjDesc;
 namespace {
@@ -1046,7 +1047,7 @@ void InitTrackObjects(RaceSetup* race) {
     gAnimObjectProperties = FindObjectPropertiesNode("anim");
     gObstacleSoundProps = FindObjectPropertiesNode("sound");
     TerrainPickBeginObjects(race);
-    RegisterEventHandler(UpdateStaticObjectVisibility, 0xC);
+    RegisterEventHandler(UpdateStaticObjectVisibility, kPhysMsgStaticObjectVisibility);
 }
 
 void DeleteStaticObList(StaticOb** list);

@@ -12,6 +12,22 @@ struct TexImage {
     u8 padC[0x14];  // romfont clears 0x20 bytes
 };
 
+// GXTexDesc::format: the texture header's format code. 0x40-0x4B each reach one GX format (drCreateTexture);
+// the codes below 0x40 (0-3, 0x10, 0x11, 0x17) reach the same ones in another way and stay numbers.
+enum TexFormat {
+    kTexC4 = 0x40,           // GX_TF_C4 with an RGB565 and an IA8 palette
+    kTexC8 = 0x41,           // GX_TF_C8, the same
+    kTexCmpr = 0x42,         // GX_TF_CMPR
+    kTexCmprAlpha = 0x43,    // GX_TF_CMPR; TextureFormatUsesAlpha counts it as alpha
+    kTexCmprI4Alpha = 0x44,  // GX_TF_CMPR; its alpha comes from a second, GX_TF_I4 texture, so not counted as alpha
+    kTexRGB565 = 0x45,       // GX_TF_RGB565
+    kTexRGB5A3 = 0x46,       // GX_TF_RGB5A3
+    kTexRGBA8 = 0x47,        // GX_TF_RGBA8
+    kTexI4 = 0x48,           // GX_TF_I4
+    kTexI8 = 0x49,           // GX_TF_I8
+    kTexIA4 = 0x4A,          // GX_TF_IA4
+    kTexIA8 = 0x4B           // GX_TF_IA8
+};
 struct GXTexDesc {
     u32 format;      // offset 0x0
     u32 mode;        // offset 0x4

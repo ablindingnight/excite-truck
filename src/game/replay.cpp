@@ -49,6 +49,17 @@
 
 int IsPlaybackFinished(void);
 
+// The replay viewer's actions (ActionPrompt::action, RunReplay's switch). The named ones are the actions the prompts
+// list, named by their labels (Replay:CAMERAS ...); the d-pad camera actions (2-5) and the others stay numbers.
+enum ReplayAction {
+    kReplayCameras = 0x1,           // Replay:CAMERAS, the d-pad; it lets in the d-pad actions 2-5
+    kReplayChangeCar = 0xF,         // Replay:CHANGE_CAR, with more than one player
+    kReplayBasicOverlay = 0x10,     // Replay:BASIC_OVERLAY
+    kReplayAdvancedOverlay = 0x11,  // Replay:ADVANCED_OVERLAY
+    kReplayExit = 0x13,             // Replay:EXIT: brings up the results
+    kReplayRestart = 0x14,          // Replay:RESTART
+    kReplayPause = 0x15             // Replay:PAUSE, pause or resume
+};
 struct ActionPrompt {
     s32 action;         // offset 0x0
     const char* glyph;  // offset 0x4
@@ -89,9 +100,9 @@ bool gReplayAdvancedOverlay = 1;  // advanced overlay
 // Rebuilds the list of actions the viewer accepts now: change car (with more than one player), then the basic or
 // advanced set, then the d-pad camera actions whenever action 1 is in the list.
 void BuildReplayActions(void) {
-    static const s32 multi[] = {0xF};
-    static const s32 basic[] = {0x1, 0x15, 0x14, 0x13};
-    static const s32 advanced[] = {0x1, 0x15, 0x14, 0x13, 0x10};
+    static const s32 multi[] = {kReplayChangeCar};
+    static const s32 basic[] = {kReplayCameras, kReplayPause, kReplayRestart, kReplayExit};
+    static const s32 advanced[] = {kReplayCameras, kReplayPause, kReplayRestart, kReplayExit, kReplayBasicOverlay};
     // The D-pad actions, then the remaining replay action IDs, which nothing here pushes.
     static const s32 dpad[] = {0x2, 0x3, 0x4, 0x5};
     static const s32 other[] = {0xE, 7, 8, 9, 0xA, 0xB, 0xC, 0xD, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B};
@@ -112,7 +123,7 @@ void BuildReplayActions(void) {
         }
     }
     for (int j = 0; j < gReplayActionList.count; j++) {
-        if (gReplayActionList[j] == 1) {
+        if (gReplayActionList[j] == kReplayCameras) {
             for (s32 i = 0; i < sizeof(dpad) / sizeof(dpad[0]); i++) {
                 gReplayActionList.Push(dpad[i]);
             }
@@ -141,13 +152,13 @@ int IsMirrorMode(void) { return (GetWorldRaceOpts()->flags >> 1) & 1; }
 
 
 ActionPrompt gReplayPrompts[7] = {
-    {0x1, "\\dpad", NULL},
-    {0xF, "\\minus", NULL},
-    {0x15, "\\plus", NULL},
-    {0x14, "\\A", NULL},
-    {0x13, "\\2", NULL},
-    {0x10, "\\1", NULL},
-    {0x11, "\\1", NULL},
+    {kReplayCameras, "\\dpad", NULL},
+    {kReplayChangeCar, "\\minus", NULL},
+    {kReplayPause, "\\plus", NULL},
+    {kReplayRestart, "\\A", NULL},
+    {kReplayExit, "\\2", NULL},
+    {kReplayBasicOverlay, "\\1", NULL},
+    {kReplayAdvancedOverlay, "\\1", NULL},
 };
 // Draws the button legend from replaylyt.val: the prompts for the allowed actions slide in over 600 ms and slide out
 // again 3 seconds after the last key press. Also draws the title (the paused title blinks) and the name of the camera
@@ -351,7 +362,7 @@ int ReplayActionBypassesPrompts(int action) {
     case 3:
     case 4:
     case 5:
-    case 0x15:
+    case kReplayPause:
         return 1;
     }
     return 0;
@@ -686,9 +697,9 @@ void RunReplay(void) {
                     cmd = 0;
                 }
                 if (cmd == 0x12) {
-                    cmd = 0x10;
+                    cmd = kReplayBasicOverlay;
                     if (!gReplayAdvancedActions) {
-                        cmd = 0x11;
+                        cmd = kReplayAdvancedOverlay;
                     }
                 }
                 if (!IsReplayActionAllowed(cmd)) {
@@ -736,21 +747,21 @@ void RunReplay(void) {
                     break;
                 case 0xE:
                     break;
-                case 0xF:
+                case kReplayChangeCar:
                     if (GetNumPlayers() > 1) {
                         SelectNextViewCar(0);
                     }
                     break;
-                case 0x13:
+                case kReplayExit:
                     gReplayResultsUp = 1;
                     break;
-                case 0x14:
+                case kReplayRestart:
                     lbl_8055D36C = 0;
                     idle = GetMilliseconds();
                     PausePhysics();
                     RestartPhysics();
                     break;
-                case 0x15:
+                case kReplayPause:
                     if (IsPhysicsPaused()) {
                         MarkWorldResumed();
                         ResumePhysics();
@@ -761,10 +772,10 @@ void RunReplay(void) {
                 case 0x12:
                     gReplayAdvancedOverlay = !gReplayAdvancedOverlay;
                     break;
-                case 0x10:
+                case kReplayBasicOverlay:
                     gReplayAdvancedActions = 0;
                     break;
-                case 0x11:
+                case kReplayAdvancedOverlay:
                     gReplayAdvancedActions = 1;
                     break;
                 case 0x16:

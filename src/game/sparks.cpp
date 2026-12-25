@@ -36,6 +36,7 @@
 #include "game/mat3_inl.h"
 #include "game/vec3_inl.h"
 #include "game/sparks.h"
+#include "game/physmsg.h"
 
 struct Spark {
     Spark(void);
@@ -145,11 +146,11 @@ void InitializeSparkEffects(void) {
     gExplosions.count = 0;
     LoadTerrainChunkData();
     CreatePaintSplashEffect();
-    RegisterEventHandler(HandleSparkEvent, 0);
-    RegisterEventHandler(ProcessImpactEffects, 1);
-    RegisterEventHandler(HandleExplosionEvent, 2);
-    RegisterEventHandler(HandleGlassShardEvent, 7);
-    RegisterEventHandler(HandlePaintSplatEvent, 8);
+    RegisterEventHandler(HandleSparkEvent, kPhysMsgSpark);
+    RegisterEventHandler(ProcessImpactEffects, kPhysMsgImpact);
+    RegisterEventHandler(HandleExplosionEvent, kPhysMsgExplosion);
+    RegisterEventHandler(HandleGlassShardEvent, kPhysMsgGlassShard);
+    RegisterEventHandler(HandlePaintSplatEvent, kPhysMsgPaintSplat);
 }
 
 // Removes the event handlers, frees the paint splat emitter, the terrain chunk systems, the explosion sequence and

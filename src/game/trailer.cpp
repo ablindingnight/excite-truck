@@ -26,6 +26,7 @@
 #include "game/units.h"
 #include "game/vec3_inl.h"
 #include "game/trailer.h"
+#include "game/physmsg.h"
 
 
                    
@@ -246,7 +247,7 @@ inline void Trailer::Update(void) {
         m.count = 2;
         m.posts[0] = a;
         m.posts[1] = b;
-        AppendPhysMsg(6, &m, sizeof(m));
+        AppendPhysMsg(kPhysMsgFence, &m, sizeof(m));
         ClearStuck();
         car->ClearStuck();
     }

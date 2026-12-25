@@ -43,6 +43,7 @@ struct EfxInfo;
 #include "game/mat3_inl.h"
 #include "game/eventtype.h"
 #include "game/raceopts.h"
+#include "game/physmsg.h"
 
 // Ground fire patches: a parallelogram of flames snapped to the ground.
 struct FireRing {
@@ -1053,8 +1054,8 @@ BoostFireMan::BoostFireMan(void) {
     particles.randomFrame = 1;
     particles.unk89 = 1;
     emitter = CreateParticleSystem(&particles, "boost fire", gBoostFireTextureName);
-    RegisterEventHandler(HandleBoostFireEvent, 14);
-    RegisterEventHandler(HandleEventSetT, 13);
+    RegisterEventHandler(HandleBoostFireEvent, kPhysMsgBoostFire);
+    RegisterEventHandler(HandleEventSetT, kPhysMsgCameraZoom);
 }
 
 // Removes the two event handlers and destroys the particle system.
@@ -1414,7 +1415,7 @@ void BackfireMan::Tick(int car_index, int on) {
 // Makes the torch fire particle system and hooks up the fire events (type 9).
 TorchFireMan::TorchFireMan(void) {
     InitEmitter();
-    RegisterEventHandler(HandleFireEvent, 9);
+    RegisterEventHandler(HandleFireEvent, kPhysMsgFire);
 }
 
 // Removes the fire event handler and destroys the particle system.

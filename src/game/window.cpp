@@ -752,10 +752,10 @@ void Window::PlayKeySound(int key) {
         return;
     }
     if (key == kKeyEnter || key == kKeyPause) {
-        PlayUISound(2);
+        PlayUISound(kUISoundAccept);
     } else if (key == kKeyEscape) {
-        PlayUISound(3);
+        PlayUISound(kUISoundBack);
     } else {
-        PlayUISound(0);
+        PlayUISound(kUISoundPress);
     }
 }

@@ -2349,7 +2349,7 @@ void UpdateAiCarControls(AIDriver* d) {
             }
         }
     }
-    d->body->SetBoostHeld((d->flags >> 10) & 1);
+    d->body->SetBoostHeld((d->flags & kAiTurboHeld) != 0);
     if (HasOrbitTree(d->index)) {
         d->body->nAdded = 0;
     } else {

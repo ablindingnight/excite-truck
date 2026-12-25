@@ -35,6 +35,7 @@
 #include "game/nearzero.h"
 #include "game/eventtype.h"
 #include "game/vec3_inl.h"
+#include "game/physmsg.h"
 
 // The stunt effects hand the emitters copies of the position and velocity (the Wii passes them as
 // by-value aggregates); partman takes const pointers.
@@ -464,7 +465,7 @@ void InitializeStuntEffects(void) {
     gStuntAirstreamTexture = LoadTextureByName("airstrm.tex", 0);
     gStuntEntryPuffTexture = LoadTextureByName("entrypuff.tex", 0);
     RegisterEventHandler(HandleStuntPowerEvent, kPhysMsgStuntPower);
-    RegisterEventHandler(StuntReentryHandler, 16);
+    RegisterEventHandler(StuntReentryHandler, kPhysMsgStuntReentry);
     RegisterEventHandler(HandleStuntSparkEvent, kPhysMsgStuntSpark);
     gStuntForceTurboFog = GetWorldRaceOpts()->type == kEventCrush;
 }

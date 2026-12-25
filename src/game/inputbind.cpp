@@ -258,7 +258,7 @@ f32 GetJoystickAxisValue(const Binding* binding) {
     JoyStatus* pad_state = &gCurrentPads[binding->pad];
     switch (binding->type) {
     // Pad axes use split directions for codes 0-15, inverted full range for 16-23 and full range for 24-31.
-    case 2:
+    case kBindPadAxis:
         switch (binding->code) {
         case 0:
             return MaxF(0.0f, -pad_state->x);
@@ -327,15 +327,15 @@ f32 GetJoystickAxisValue(const Binding* binding) {
         }
         break;
     // Test a numbered pad button or a direction mask.
-    case 3:
+    case kBindPadButton:
         if (binding->code >= 0 && (u32)binding->code < 32) {
             return pad_state->buttons[binding->code] ? 1.0f : 0.0f;
         }
         break;
-    case 4:
+    case kBindPov:
         return (pad_state->dir & binding->bits) ? 1.0f : 0.0f;
     // Read the mouse axes or buttons, or check a key if keyboard bindings are enabled.
-    case 5:
+    case kBindMouseAxis:
         switch (binding->code) {
         case 0:
             return MaxF(0.0f, -gMouse.x);
@@ -355,7 +355,7 @@ f32 GetJoystickAxisValue(const Binding* binding) {
             return 0.5f * (1.0f + gMouse.y);
         }
         break;
-    case 6:
+    case kBindMouseButton:
         // Binding codes 1 and 2 are crossed against the device's bits: code 2 reads bit 1, code 1 reads bit 2.
         switch (binding->code) {
         case 0:
@@ -366,7 +366,7 @@ f32 GetJoystickAxisValue(const Binding* binding) {
             return gMouse.button2_down ? 1.0f : 0.0f;
         }
         break;
-    case 1:
+    case kBindKey:
         if (!gKeyboardBindingsDisabled) {
             return IsKeyDown(binding->key) ? 1.0f : 0.0f;
         }
@@ -376,7 +376,7 @@ f32 GetJoystickAxisValue(const Binding* binding) {
 }
 
 f32 GetPrevBindingAxis(const Binding* binding) {
-    if (binding->type == 1) {
+    if (binding->type == kBindKey) {
         return 0.0f;
     }
 
@@ -392,7 +392,7 @@ f32 GetPrevBindingAxis(const Binding* binding) {
 }
 
 int WasBindingPressed(const Binding* binding) {
-    if (binding->type == 1) {
+    if (binding->type == kBindKey) {
         return 0;
     }
 
@@ -413,12 +413,12 @@ int IsBindingPressed(const Binding* binding) { return GetJoystickAxisValue(bindi
 // clears binding->latched; 0 for other types.
 int IsBindingJustPressed(Binding* binding) {
     switch (binding->type) {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
+    case kBindKey:
+    case kBindPadAxis:
+    case kBindPadButton:
+    case kBindPov:
+    case kBindMouseAxis:
+    case kBindMouseButton:
         if (IsBindingPressed(binding)) {
             if (!binding->latched) {
                 binding->latched = 1;
@@ -434,7 +434,8 @@ int IsBindingJustPressed(Binding* binding) {
 }
 
 int IsDigitalBinding(Binding* binding) {
-    return binding->type == 1 || binding->type == 3 || binding->type == 4 || binding->type == 6;
+    return binding->type == kBindKey || binding->type == kBindPadButton || binding->type == kBindPov ||
+           binding->type == kBindMouseButton;
 }
 
 // Whether the binding's control is present, from gCurrentPads[pad].info: hold bits for a direction (type 4) or an
@@ -442,13 +443,13 @@ int IsDigitalBinding(Binding* binding) {
 int ControlExists(const Binding* binding) {
     s32 type = binding->type;
     JoyInfo info = gCurrentPads[binding->pad].info;
-    if (type == 4) {
+    if (type == kBindPov) {
         return (info.hold >> 15) & 1;
     }
-    if (type == 3) {
+    if (type == kBindPadButton) {
         return (info.bits & (1 << binding->code)) != 0;
     }
-    if (type == 2) {
+    if (type == kBindPadAxis) {
         switch (binding->code) {
         case 0:
         case 1:
@@ -534,22 +535,22 @@ void BindInputToDevice(Binding* binding, const char* name) {
 void CopyBindingEntry(Binding* binding, BindEntry* entry) {
     binding->type = entry->type;
     switch (binding->type) {
-    case 2:
+    case kBindPadAxis:
         binding->code = entry->code;
         break;
-    case 3:
+    case kBindPadButton:
         binding->code = entry->code;
         break;
-    case 5:
+    case kBindMouseAxis:
         binding->code = entry->code;
         break;
-    case 6:
+    case kBindMouseButton:
         binding->code = entry->code;
         break;
-    case 4:
+    case kBindPov:
         binding->code = entry->code;
         break;
-    case 1:
+    case kBindKey:
         binding->key = entry->code;
         break;
     }
@@ -564,32 +565,32 @@ BindEntry* FindMatchingBindingEntry(Binding* binding) {
         BindEntry* e = &gBindableControls[i];
         if (binding->type == e->type) {
             switch (binding->type) {
-            case 2:
+            case kBindPadAxis:
                 if (binding->code == e->code) {
                     return &gBindableControls[i];
                 }
                 break;
-            case 4:
+            case kBindPov:
                 if (binding->code == e->code) {
                     return &gBindableControls[i];
                 }
                 break;
-            case 3:
+            case kBindPadButton:
                 if (binding->code == e->code) {
                     return &gBindableControls[i];
                 }
                 break;
-            case 5:
+            case kBindMouseAxis:
                 if (binding->code == e->code) {
                     return &gBindableControls[i];
                 }
                 break;
-            case 6:
+            case kBindMouseButton:
                 if (binding->code == e->code) {
                     return &gBindableControls[i];
                 }
                 break;
-            case 1:
+            case kBindKey:
                 if (binding->key == (u8)e->code) {
                     return &gBindableControls[i];
                 }

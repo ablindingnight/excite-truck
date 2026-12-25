@@ -64,6 +64,7 @@ class SurfBody;
 #include "game/pathmover.h"
 #include "game/gamemode.h"
 #include "game/round.h"
+#include "game/physmsg.h"
 
 // Told when pickup bodies appear, disappear or are hit.
 
@@ -937,7 +938,7 @@ public:
         int elapsed = gPhysicsFrame - (startFrame + delay);
         if (state == 2 && elapsed > 0) {
             s32 effect_id = effect;
-            AppendPhysMsg(11, &effect_id, 4);
+            AppendPhysMsg(kPhysMsgEmitterFx, &effect_id, 4);
             if (elapsed >= length) {
                 state = 3;
             }
@@ -1395,7 +1396,7 @@ void Obstacle_ASE::Impulse(Body* body, const RVec3* pos) {
                 return;
             }
             message.id = e->id;
-            AppendPhysMsg(10, &message, sizeof(message));
+            AppendPhysMsg(kPhysMsgEmitterSpawn, &message, sizeof(message));
         }
     }
 }
@@ -1518,7 +1519,7 @@ void TrackEffect_ASE::Update(void) {
         message.vel = v;
         ResetGroundHint(&message.slot);
         message.id = effectId;
-        AppendPhysMsg(10, &message, sizeof(message));
+        AppendPhysMsg(kPhysMsgEmitterSpawn, &message, sizeof(message));
         if (elapsed >= length) {
             state = 3;
         }

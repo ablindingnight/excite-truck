@@ -674,7 +674,7 @@ int ColorPick::Key(int key) {
             }
             if (end) {
                 SuppressKeySound();
-                PlayUISound(1);
+                PlayUISound(kUISoundError);
                 break;
             }
             this->SaveColor();
@@ -691,7 +691,7 @@ int ColorPick::Key(int key) {
             }
             if (end) {
                 SuppressKeySound();
-                PlayUISound(1);
+                PlayUISound(kUISoundError);
                 break;
             }
             this->SaveColor();
@@ -883,7 +883,7 @@ int JoinLeaveWidget::Key(int key) {
                     gRollCallResult = 0;
                 } else {
                     SuppressKeySound();
-                    PlayUISound(1);
+                    PlayUISound(kUISoundError);
                 }
                 g->state = 2;
             }
@@ -900,7 +900,7 @@ int JoinLeaveWidget::Key(int key) {
                 gRollCallResult = 2;
             } else {
                 SuppressKeySound();
-                PlayUISound(1);
+                PlayUISound(kUISoundError);
             }
         } else if (mine >= 0) {
             FocusGroup* g = &this->groups[mine];

@@ -39,6 +39,7 @@
 #include "game/obstshape.h"
 #include "game/trailevent.h"
 #include "game/vec3_inl.h"
+#include "game/physmsg.h"
 
 // A visitor called for each obstacle in a linked chain.
 
@@ -576,7 +577,7 @@ void Obstacle::Update(void) {
         TransformPointByMtx(&m.pos, hitOffset, &world);
         m.key = (UPtrInt)this;
         m.on = upright;
-        AppendPhysMsg(9, &m, sizeof(TorchFire));
+        AppendPhysMsg(kPhysMsgFire, &m, sizeof(TorchFire));
     }
     nImp = 0;
 }
@@ -888,7 +889,7 @@ void SampleFenceRopePoints(void) {
                 for (int k = 0; k < m.count; k++) {
                     m.posts[k] = out[first + k];
                 }
-                AppendPhysMsg(6, &m, sizeof(m));
+                AppendPhysMsg(kPhysMsgFence, &m, sizeof(m));
             }
         }
     }

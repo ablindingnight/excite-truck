@@ -85,20 +85,20 @@ void ReleaseTexture(GXTex* t) {
 int TextureFormatUsesAlpha(u32 fmt) {
     switch (fmt) {
     case 0x3:
-    case 0x40:
-    case 0x41:
-    case 0x43:
-    case 0x46:
-    case 0x47:
-    case 0x4A:
-    case 0x4B:
+    case kTexC4:
+    case kTexC8:
+    case kTexCmprAlpha:
+    case kTexRGB5A3:
+    case kTexRGBA8:
+    case kTexIA4:
+    case kTexIA8:
         return 1;
     case 0x2:
-    case 0x42:
-    case 0x44:
-    case 0x45:
-    case 0x48:
-    case 0x49:
+    case kTexCmpr:
+    case kTexCmprI4Alpha:
+    case kTexRGB565:
+    case kTexI4:
+    case kTexI8:
     case 0x4C:
         return 0;
     }
@@ -175,7 +175,7 @@ void ConvertPaletteTo565Alpha(u16* rgb, u16* alpha, const u32* pal, int n) {
 // Makes a 4-bit (formats 0 and 0x40) or 8-bit paletted texture with two TLUTs, a colour one (RGB565) and an alpha one
 // (IA8), and two texture objects that use them.
 GXTex* CreateTextureWithPalette(const GXTexDesc* d, const char* name) {
-    int ci4 = d->format == 0 || d->format == 0x40;
+    int ci4 = d->format == 0 || d->format == kTexC4;
     GXTex* t = d->user ? d->user : AllocateTextureSlot(name);
     SafeStrCopy(t->name, name, 32);
     int n = ci4 ? 16 : 256;
@@ -213,9 +213,9 @@ GXTex* CreateTextureWithPalette(const GXTexDesc* d, const char* name) {
 // 3 allocates its own buffer as a render target; mips are used when lods is above 2.
 GXTex* CreateTextureFromDescriptor(const GXTexDesc* d, const char* name) {
     int fmt = -1;
-    if (d->format == 0x47 || d->format == 3) {
+    if (d->format == kTexRGBA8 || d->format == 3) {
         fmt = 6;
-    } else if (d->format == 0x45 || d->format == 2) {
+    } else if (d->format == kTexRGB565 || d->format == 2) {
         fmt = 4;
     } else {
         GamePanic("gx: can't create raw texture %s in format 0x%x", name, d->format);
@@ -257,27 +257,27 @@ GXTex* create_generic_texture(const GXTexDesc* d, const char* name) {
     int fmt = -1;
     int bits = -1;
     switch (d->format) {
-    case 0x48:  // I4
+    case kTexI4:
         bits = 4;
         fmt = 0;
         break;
-    case 0x49:  // I8
+    case kTexI8:
         bits = 8;
         fmt = 1;
         break;
-    case 0x4A:  // IA4
+    case kTexIA4:
         bits = 8;
         fmt = 2;
         break;
-    case 0x4B:  // IA8
+    case kTexIA8:
         bits = 16;
         fmt = 3;
         break;
-    case 0x45:  // RGB565
+    case kTexRGB565:
         bits = 16;
         fmt = 4;
         break;
-    case 0x46:  // RGB5A3
+    case kTexRGB5A3:
         bits = 16;
         fmt = 5;
         break;
@@ -454,33 +454,33 @@ void FlushTextureData(GXTex* t);
 GXTex* drCreateTexture(const GXTexDesc* d, const char* name) {
     GXTex* t = 0;
     switch (d->format) {
-    case 0x45:
-    case 0x46:
-    case 0x48:
-    case 0x49:
-    case 0x4A:
-    case 0x4B:
+    case kTexRGB565:
+    case kTexRGB5A3:
+    case kTexI4:
+    case kTexI8:
+    case kTexIA4:
+    case kTexIA8:
         t = create_generic_texture(d, name);
         break;
     case 0:
     case 1:
-    case 0x40:
-    case 0x41:
+    case kTexC4:
+    case kTexC8:
         t = CreateTextureWithPalette(d, name);
         break;
     case 0x10:
     case 0x17:
-    case 0x42:
-    case 0x43:
+    case kTexCmpr:
+    case kTexCmprAlpha:
         t = InitializeTextureFromDescriptor(d, name);
         break;
     case 0x11:
-    case 0x44:
+    case kTexCmprI4Alpha:
         t = InitializeTextureWithAlpha(d, name);
         break;
     case 2:
     case 3:
-    case 0x47:
+    case kTexRGBA8:
         t = CreateTextureFromDescriptor(d, name);
         break;
     default:

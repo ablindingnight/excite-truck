@@ -43,6 +43,7 @@
 #include "game/deity.h"
 #include "game/ptrint.h"
 #include "game/crashmode.h"
+#include "game/physmsg.h"
 
 
 // One entry of the damageable part table.
@@ -697,7 +698,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
                         TransformPointByMtx(&msg.pos, q->center, &car->mtx);
                         car->VelAt(&msg.vel, &msg.pos);
                         msg.car = car->hint[0];
-                        AppendPhysMsg(7, &msg, sizeof(GlassMsg));
+                        AppendPhysMsg(kPhysMsgGlassShard, &msg, sizeof(GlassMsg));
                     }
                     if (idx >= 8 && idx <= 11 && RandomInt(4, 10) < 5) {
                         DetachWheelFromCar(car, idx - 8);

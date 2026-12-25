@@ -96,6 +96,7 @@ struct SpawnParams {
 
 #include "game/simplearray.h"
 #include "game/terchunk.h"
+#include "game/physmsg.h"
 
 
 
@@ -135,8 +136,8 @@ void InitializeParticleEffects(void) {
     ProcessTrackEffects();
     SortEmitterDefinitions();
     LoadParticleEmitters();
-    RegisterEventHandler(HandleEmitterSpawnEvent, 10);
-    RegisterEventHandler(HandleEmitterFxEvent, 11);
+    RegisterEventHandler(HandleEmitterSpawnEvent, kPhysMsgEmitterSpawn);
+    RegisterEventHandler(HandleEmitterFxEvent, kPhysMsgEmitterFx);
     gFullScreenTints = new ("fsrecttab") u32[GetWorldNumPlayers()];
 }
 

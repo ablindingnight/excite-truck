@@ -5,6 +5,16 @@
 
 // One control: kind (1 key, 2 stick axis, 3 button, 4 direction bit, 5 mouse axis, 6 mouse button), the
 // pad it reads and the control index.
+// Binding::type and BindEntry::type: what kind of control a binding reads. Named after gBindEntries' rows
+// (Key_*, Joy *, Button *, POV *, M *); no row has type 6, which reads gMouse's buttons.
+enum BindType {
+    kBindKey = 1,          // a keyboard key (Binding::key)
+    kBindPadAxis = 2,      // a pad axis, one direction or a full range (code 0-31)
+    kBindPadButton = 3,    // a numbered pad button (code 0-31)
+    kBindPov = 4,          // pad directions (Binding::bits)
+    kBindMouseAxis = 5,    // a mouse axis, one direction or a full range (code 0-7)
+    kBindMouseButton = 6   // a mouse button (code 0-2)
+};
 struct Binding {
     int type;  // offset 0x0
     int pad;   // offset 0x4
