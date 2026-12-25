@@ -110,7 +110,7 @@ s32 UIGroupIsVisible(s32 group);
 // there and say kUIGroupPrompts; setmenu's rivals option stays 0x1F.
 enum UIGroupId {
     kUIGroupBehindPopup = 0x1F,
-    kUIGroupPrompts = 0x1F  // the same group under the name of what layouts put in it: the Back and Continue prompts
+    kUIGroupPrompts = 0x1F  // the same group, named for what layouts keep in it: Back, Continue and Records prompts
 };
 void UIHideGroup(s32 group);
 void UIShowGroup(s32 group);
