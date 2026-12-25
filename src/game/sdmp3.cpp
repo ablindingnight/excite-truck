@@ -36,9 +36,11 @@ s32 VFSeekFile(void* fp, s32 pos, s32 origin);
 s32 VFReadFile(void* buf, u32 size, u32 n, void* fp);
 s32 VFFindFirst(const char* pattern, s32 attr, void* fd);
 s32 VFFindNext(void* fd);
+}
 // The MP3 library (src/sdk_mp3).
 struct MP3Decoder;
 struct MP3Info;
+extern "C" {
 MP3Decoder* TMCCMP3Init(u8* buf, u32 n, u8* heap, s32 size);
 void MP3_Delete(MP3Decoder* d);
 void TMCCMP3GetInfo(MP3Decoder* d, MP3Info* info);
@@ -222,8 +224,6 @@ struct FileReader : Mp3Reader {
 
 }  // namespace
 
-extern "C" {
-
 Mp3Reader* CreateMemoryReader(u8* data, int size) { return new MemReader(data, size); }
 
 Mp3Reader* LoadMp3File(const char* path) {
@@ -235,16 +235,12 @@ Mp3Reader* LoadMp3File(const char* path) {
     return 0;
 }
 
-}  // extern "C"
-
 FileReader::~FileReader(void) {
     if (fp) {
         VFCloseFile(fp);
         fp = 0;
     }
 }
-
-extern "C" {
 
 void DeleteMp3Reader(Mp3Reader* reader) { delete reader; }
 
@@ -1151,5 +1147,3 @@ void LoadMp3Resource(int slot, const char* name) {
         DebugPrint("mp3: can't open resource %s", name);
     }
 }
-
-}  // extern "C"

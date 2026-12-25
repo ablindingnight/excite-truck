@@ -4,7 +4,6 @@
 
 #include "game/common.h"
 
-extern "C" {
 void InitializeMp3Audio(void);
 void Mp3Shutdown(void);
 s32 GetMp3TrackCount(void);
@@ -18,6 +17,5 @@ void SetMp3Volume(f32 vol);
 void RequestMp3Abort(void);
 void WaitForMp3TrackAbort(void);
 void LoadMp3Resource(int slot, const char* name);
-}
 
 #endif
