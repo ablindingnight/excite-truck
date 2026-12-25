@@ -968,11 +968,12 @@ int GetCarIdByPlace(int place) { return gCarsByPlace[place]; }
 
 u32 GetDeityCarLap(int i) { return gDeityProxyList[i].State()->lap; }
 
-#pragma push
-#pragma opt_dead_assignments off
 // The gap between cars a and b: 500 per lap the better-placed car is ahead (one less when the other's rank is higher),
 // or when that is 0 the absolute CalculateTimeDifference of their centre-line followers.
 f32 CalculateRankDifference(int a, int b) {
+    s32 loLap;
+    s32 hiLap;
+    s32 d;
     DeityCar* ca = &gDeityProxyList[a];
     DeityCar* cb = &gDeityProxyList[b];
     DeityCar* hi;
@@ -984,16 +985,14 @@ f32 CalculateRankDifference(int a, int b) {
         hi = cb;
         lo = ca;
     }
-    s32 loLap = lo->state.lap;
-    s32 hiLap = hi->state.lap;
-    bool penalty = (u32)lo->rank > (u32)hi->rank;
-    s32 d = hiLap - loLap - penalty;
+    loLap = lo->state.lap;
+    hiLap = hi->state.lap;
+    d = hiLap - loLap - ((u32)hi->rank < (u32)lo->rank ? 1 : 0);
     if (d != 0) {
         return 500.0f * (f32)d;
     }
     return (f32)AbsD(CalculateTimeDifference(lo->follower, hi->follower));
 }
-#pragma pop
 
 s32 GetCarStartSlot(int i) { return gDeityProxyList[i].start; }
 
