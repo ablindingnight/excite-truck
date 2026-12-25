@@ -41,10 +41,11 @@ Our count has been wrong before, so treat it as our best figure. How it grew, an
 [count history](docs/count_history.md). Every site and what became of it is in the [audit list](docs/audit.md).
 
 Names: Excite Truck shipped without symbols, so most names are our best reading of the code, not the developers'
-own. We rename a thing only when the code shows what it is. About 1,460 functions that only had address names
-(`fn_XXXXXXXX`) were named from their code and callers, proposed by a local model and then reviewed. Comments say
-"name unproven" where a name is a guess. About 20 hook functions still have address names, and so do some unknown
-fields and globals (`unk_...`, `lbl_...`, `field80`). A placeholder is better than a wrong name.
+own. A name is the developers' only where a comment or a string in its own code spells it (an error message, an
+allocation tag, a data key); every other name is ours. We rename a thing only when the code shows what it is. About
+1,460 functions that only had address names (`fn_XXXXXXXX`) were named from their code and callers, proposed by a
+local model and then reviewed. About 20 hook functions still have address names, and so do some unknown fields and
+globals (`unk_...`, `lbl_...`, `field80`). A placeholder is better than a wrong name.
 
 PC port: [Nice Crash](https://github.com/ablindingnight/nice-crash) builds this source as a native Windows game
 (you supply your own disc). See its [latest release](https://github.com/ablindingnight/nice-crash/releases/latest).
