@@ -390,6 +390,8 @@ public:
     virtual u32 GetEventId(void) { return event_id; }
     virtual void SetEventId(u32 id) { event_id = id; }
     void DropToGround(void);
+    void NotifyAdded(void);
+    void NotifyRemoved(void);
     void OnCarHit(const RVec3* contact_point, void* car, const RVec3* impulse);
     ValMatrix pose;     // offset 0x4
     s32 event_id;            // offset 0x34, the scripted event it starts when hit (soevent)

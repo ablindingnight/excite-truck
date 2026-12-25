@@ -15,7 +15,6 @@ SolGroup* LoadSolFile(const char* name);
 void EnableAllStaticColl(SolGroup* group);
 void NotifySolGroupAdded(SolGroup* group);
 void SetStaticCollEnabled(StaticCollObject* obj, u32 enabled);
-void NotifyStaticObjectRemoved(StaticCollObject* obj);
 void LoadTrackMesh(void);
 void UnloadTrackMesh(void);
 int RaycastTrackMesh(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal, s32* out);

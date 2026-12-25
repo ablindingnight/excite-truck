@@ -237,7 +237,7 @@ void CopyStaticCollObjectList(StaticCollObject** obj, int n, StaticCollObject* o
 
 void FreeSolTable(SolGroup* t) {
     for (int i = 0; i < t->count; i++) {
-        NotifyStaticObjectRemoved(t->items[i]);
+        t->items[i]->NotifyRemoved();
         delete t->items[i]->shape;
         delete t->items[i];
     }

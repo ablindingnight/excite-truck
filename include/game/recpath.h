@@ -25,6 +25,9 @@ public:
     ~PathFollower(void);
 
     void Initialize(PathFile* path_file);
+    int HasPath(const char* name);
+    RecPath* GetPath(int i);
+    int SelectPath(const char* name);
     void Step(f32 dt);
     void SetTime(f32 time);
     int GetSegment(PathKey** from, PathKey** to, f32* frac);

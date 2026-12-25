@@ -65,7 +65,6 @@ int IntersectRaySphere(const RVec3* from, const RVec3* dir, f32* t, RVec3* norma
                        f32 sphere_radius);
 
 
-void NotifyStaticObjectAdded(StaticCollObject* obj);
 void NotifySolGroupRemoved(void* resource, void* user);
 
 
@@ -2829,7 +2828,7 @@ void MeshShape::DrawDebug(void) {
 void NotifySolGroupRemoved(void* resource, void* user) {
     SolGroup* group = (SolGroup*)resource;
     for (int i = 0; i < group->count; i++) {
-        NotifyStaticObjectRemoved(group->items[i]);
+        group->items[i]->NotifyRemoved();
     }
 }
 
@@ -2880,7 +2879,7 @@ void EnableAllStaticColl(SolGroup* group) {
 void NotifySolGroupAdded(SolGroup* group) {
     if (group) {
         for (int i = 0; i < group->count; i++) {
-            NotifyStaticObjectAdded(group->items[i]);
+            group->items[i]->NotifyAdded();
         }
     }
 }
@@ -2918,15 +2917,15 @@ void StaticCollObject::DropToGround(void) {
     }
 }
 
-void NotifyStaticObjectAdded(StaticCollObject* obj) {
-    if (obj->node) {
-        NotifyListenersObjectAdded(obj);
+void StaticCollObject::NotifyAdded(void) {
+    if (node) {
+        NotifyListenersObjectAdded(this);
     }
 }
 
-void NotifyStaticObjectRemoved(StaticCollObject* obj) {
-    if (obj->node) {
-        NotifyListenersObjectRemoved(obj);
+void StaticCollObject::NotifyRemoved(void) {
+    if (node) {
+        NotifyListenersObjectRemoved(this);
     }
 }
 

@@ -99,9 +99,9 @@ void PathFollower::Initialize(PathFile* path_file) {
 }
 
 // True if the file has a path of that name.
-int PathFileHasPath(PathFollower* follower, const char* name) {
+int PathFollower::HasPath(const char* name) {
     int n;
-    PathFile* path_file = follower->file;
+    PathFile* path_file = file;
     n = path_file->count;
     for (int i = 0; i < n; i++) {
         if (strcmp((char*)path_file + i * (int)sizeof(RecPath) + 4, name) ==
@@ -112,8 +112,8 @@ int PathFileHasPath(PathFollower* follower, const char* name) {
     return 0;
 }
 
-RecPath* GetFollowerPath(PathFollower* follower, int i) {
-    PathFile* path_file = follower->file;
+RecPath* PathFollower::GetPath(int i) {
+    PathFile* path_file = file;
     if (i < path_file->count) {
         return &path_file->paths[i];
     }
@@ -121,14 +121,14 @@ RecPath* GetFollowerPath(PathFollower* follower, int i) {
 }
 
 // Makes the path of that name the current one; returns 0 if there is none.
-int SelectPathByName(PathFollower* follower, const char* name) {
-    PathFile* path_file = follower->file;
+int PathFollower::SelectPath(const char* name) {
+    PathFile* path_file = file;
     int n = path_file->count;
     RecPath* paths = path_file->paths;
     for (int i = 0; i < n; i++) {
         if (strcmp((char*)paths + i * (int)sizeof(RecPath), name) ==
             0) {  // signed stride: a plain paths[i] walks a pointer instead of an offset
-            follower->path = &paths[i];
+            path = &paths[i];
             return 1;
         }
     }

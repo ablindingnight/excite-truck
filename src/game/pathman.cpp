@@ -122,7 +122,7 @@ void RegisterPathClient(RigidBody* obj, const char* name, const char* file) {
     c->loop = 0;
     i = 0;
     for (;;) {
-        RecPath* p = GetFollowerPath(c->follower, i++);
+        RecPath* p = c->follower->GetPath(i++);
         if (!p) {
             break;
         }
@@ -151,7 +151,7 @@ inline PathMover* PathMan::CreateGroup(const char* object, const char* path) {
     bool any = strcmp(object, "*") == 0;
     for (int i = 0; i < count; i++) {
         PathClient* c = &clients[i];
-        if ((any || strcmp(c->name, object) == 0) && PathFileHasPath(c->follower, path)) {
+        if ((any || strcmp(c->name, object) == 0) && c->follower->HasPath(path)) {
             found[n++] = c;
         }
     }
@@ -195,7 +195,7 @@ inline void PathGroup::Start(f32 speed) {
         }
         c->active = 1;
         c->speed = speed;
-        SelectPathByName(c->follower, name);
+        c->follower->SelectPath(name);
         c->follower->SetTime(t);
     }
 }
@@ -280,7 +280,7 @@ static inline int Trigger(PathMan* manager, const char* object, const char* path
     int found = 0;
     for (int i = 0; i < manager->count; i++) {
         PathClient* c = &manager->clients[i];
-        if ((any || strcmp(c->name, object) == 0) && SelectPathByName(c->follower, path)) {
+        if ((any || strcmp(c->name, object) == 0) && c->follower->SelectPath(path)) {
             c->follower->SetTime(0.0f);
             c->active = 1;
             found = 1;
