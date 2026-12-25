@@ -48,8 +48,6 @@ GXTex* gGxTextureList;  // texture table
 
 static inline u8 MipMapped(s32 n) { return n > 2; }
 
-extern "C" {
-
 void DumpTextureInfo(void) {
     DebugPrint(" === DUMPING TEXTURES ===");
     for (int i = 0; i < 450; i++) {
@@ -696,5 +694,3 @@ u32 ReadTexturePixel(GXTex* t, int x, int y) {
     }
     return 0;
 }
-
-}  // extern "C"
