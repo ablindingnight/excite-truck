@@ -219,6 +219,8 @@ public:
     }
     virtual void Update(void);
     virtual void DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha);
+    s32 GetCount(void);
+    CarEntry* GetEntry(int entry_index);
     void SetSelection(s32 selection, int set);
     char* Chassis(void) { return chassis; }
     char* Name(void) { return name; }
@@ -317,8 +319,6 @@ public:
 
 }  // namespace
 
-s32 GetCarSlotCount(CarSlotList* slots);
-CarEntry* GetCarSlotEntry(CarSlotList* slots, int entry_index);
 u32 GetGarageSelectedColor(CarSlotList* slots);
 
 
@@ -346,8 +346,8 @@ struct SlotIter {
         list = slots;
         Set(0);
     }
-    void Set(int i) { cur = GetCarSlotEntry(list, i); }
-    int Count(void) { return GetCarSlotCount(list); }
+    void Set(int i) { cur = list->GetEntry(i); }
+    int Count(void) { return list->GetCount(); }
     CarEntry* operator->(void) { return cur; }
     CarSlotList* list;
     CarEntry* cur;
@@ -488,9 +488,9 @@ void ColorPick::ShowSelectionColor(void) {
     DisplaySelectedColor(this, vehicle);
 }
 
-s32 GetCarSlotCount(CarSlotList* slots) { return slots->count; }
+s32 CarSlotList::GetCount(void) { return count; }
 
-CarEntry* GetCarSlotEntry(CarSlotList* slots, int entry_index) { return &slots->entries[entry_index]; }
+CarEntry* CarSlotList::GetEntry(int entry_index) { return &entries[entry_index]; }
 
 void CarSlotList::SetSelection(s32 selection, int set) {
     sel = selection;
