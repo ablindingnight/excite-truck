@@ -75,7 +75,7 @@ static f32 CursorCoord(int n) {
 
 
 void DrawWindowCursor(void) {
-    gArtSet* cursor = gActiveWindow ? GetWindowCursor(gActiveWindow) : 0;
+    gArtSet* cursor = gActiveWindow ? gActiveWindow->GetCursor() : 0;
     if (cursor || gDefaultWindowCursor) {
         ValMatrix m;
         f32 x;
@@ -104,7 +104,7 @@ void TickOpenWindows(int all) {
     int i;
     for (i = 0; i < 16; i++) {
         if (gOpenWindows[i] && (all || gOpenWindows[i] != gActiveWindow)) {
-            TickWindowWidgets(gOpenWindows[i]);
+            gOpenWindows[i]->TickWidgets();
         }
     }
 }
@@ -138,7 +138,7 @@ void RenderWidgetWindows(void) {
             AddVec3(&m.pos, m.pos, t);
             SetRenderCamera(&m);
             SetUIPulseEnabled(w == gActiveWindow);
-            DrawWindowContent(w);
+            w->DrawContent();
         }
     }
     SetUIPulseEnabled(1);
@@ -146,7 +146,7 @@ void RenderWidgetWindows(void) {
 
 // Takes one queued pointer event, scales it to 640x480 in gPointerX/gPointerY and passes it to the active window by
 // op (0 press, 1 release, 2 and 3 secondary press and release, 8 move, 6 and 7 scroll up and down); then reads one
-// waiting key and gives it to the active window (ProcessWindowInput).
+// waiting key and gives it to the active window (Window::ProcessInput).
 void PollWindowInput(void) {
     CursorState p;
     if (PollQueuedEvent(&p)) {
@@ -155,22 +155,22 @@ void PollWindowInput(void) {
         if (gActiveWindow) {
             switch (p.op) {
             case 1:
-                HandleWindowPressRelease(gActiveWindow, gPointerX, gPointerY);
+                gActiveWindow->HandlePressRelease(gPointerX, gPointerY);
                 break;
             case 3:
-                HandleWindowRelease(gActiveWindow, gPointerX, gPointerY);
+                gActiveWindow->HandleRelease(gPointerX, gPointerY);
                 break;
             case 0:
-                HandleWindowPress(gActiveWindow, gPointerX, gPointerY);
+                gActiveWindow->HandlePress(gPointerX, gPointerY);
                 break;
             case 2:
-                WindowPressB(gActiveWindow, gPointerX, gPointerY);
+                gActiveWindow->PressB(gPointerX, gPointerY);
                 break;
             case 8:
-                UpdateWindowPointer(gActiveWindow, gPointerX, gPointerY);
+                gActiveWindow->UpdatePointer(gPointerX, gPointerY);
                 break;
             case 6:
-                ScrollWindowHoverUp(gActiveWindow, gPointerX, gPointerY);
+                gActiveWindow->ScrollHoverUp(gPointerX, gPointerY);
                 break;
             case 7:
                 ForwardPointerToHover(gActiveWindow, gPointerX, gPointerY);
@@ -181,7 +181,7 @@ void PollWindowInput(void) {
     if (IsKeyWaiting()) {
         u32 key = ReadKey();
         if (gActiveWindow) {
-            ProcessWindowInput(gActiveWindow, key);
+            gActiveWindow->ProcessInput(key);
         }
     }
 }
@@ -201,7 +201,7 @@ void RunWidgetWindowFrame(void) {
     }
     TickOpenWindows(0);
     if (gActiveWindow) {
-        UpdateWindowWidgets(gActiveWindow);
+        gActiveWindow->UpdateWidgets();
     }
     if (depth == gWidgetWindowDepth) {
         if (!gWidgetWindowHasResult) {
@@ -270,9 +270,9 @@ void SetWidgetWindowResult(s32 result) {
     gWidgetWindowHasResult = 1;
 }
 
-void HideWidgetGroup(Window* window, int group, f32 t) { HideWindowGroup(window, group, t); }
+void HideWidgetGroup(Window* window, int group, f32 t) { window->HideGroup(group, t); }
 
-void ShowWidgetGroup(Window* window, int group, f32 t) { ShowWindowGroup(window, group, t); }
+void ShowWidgetGroup(Window* window, int group, f32 t) { window->ShowGroup(group, t); }
 
 int WidgetWindowIsGroupVisible(Window* window, int group) { return IsWidgetGroupVisible(window, group); }
 
@@ -280,11 +280,11 @@ void WidgetWindowEnableGroup(Window* window, int group) { EnableWidgetGroup(wind
 
 void WidgetWindowDisableGroup(Window* window, int group) { DisableWidgetGroup(window, group); }
 
-void WidgetWindowMoveGroup(Window* window, int group, int a, int b) { MoveWindowGroup(window, group, a, b); }
+void WidgetWindowMoveGroup(Window* window, int group, int a, int b) { window->MoveGroup(group, a, b); }
 
 Window* GetActiveWidgetWindow(void) { return gActiveWindow; }
 
-void WidgetWindowAddWidget(Window* w, UIWidget* widget, int group) { AddWidgetToWindow(w, widget, group); }
+void WidgetWindowAddWidget(Window* w, UIWidget* widget, int group) { w->AddWidget(widget, group); }
 
 // Runs window w until a widget sets a result: makes it the active window, fades it in, runs frames, then fades it out
 // (with UI sound 4 unless skipped), closes its widgets and restores the previous window. Returns the result, or -1
@@ -317,14 +317,14 @@ s32 RunWindow(Window* w) {
     gActiveWindow = w;
     fade[1] = 0.0f;
     PushUiAnimeState();
-    OpenWindowWidgets(w);
-    CallWindowFade(w, 0, fade, 0.0f);
+    w->OpenWidgets();
+    w->CallFade(0, fade, 0.0f);
     OnWindowOpened();
     gWidgetWindowHasResult = 0;
     if (prev) {
         gWidgetWindowResult = 0;
     }
-    UpdateWindowPointer(gActiveWindow, gPointerX, gPointerY);
+    gActiveWindow->UpdatePointer(gPointerX, gPointerY);
     UpdateUIFrameTime();
     UpdateUIFrameTime();
     rate = 1.0f / MaxF(fade[0], 0.01f);
@@ -339,13 +339,13 @@ s32 RunWindow(Window* w) {
                 gActiveWindow->update(gActiveWindow);
             }
             if (t < 1.0f) {
-                CallWindowFade(gActiveWindow, 1, fade, t);
+                gActiveWindow->CallFade(1, fade, t);
             } else {
                 if (!started) {
                     started = 1;
                     UpdateUIPulse(0);
                 }
-                CallWindowFade(gActiveWindow, 2, fade, 1.0f);
+                gActiveWindow->CallFade(2, fade, 1.0f);
             }
         }
         if (t < 0.65f) {
@@ -368,7 +368,7 @@ s32 RunWindow(Window* w) {
         SetUiAnimeReverse();
     }
     // Reverse UI animations, play the fade-out loop, then close widgets and restore the prior window.
-    CallWindowFade(w, 0, fade, 0.0f);
+    w->CallFade(0, fade, 0.0f);
     rateOut = 1.0f / MaxF(fade[1], 0.01f);
     tOut = 1.0f;
     if (FAbs(fade[1]) <= FLT_EPSILON) {
@@ -391,7 +391,7 @@ s32 RunWindow(Window* w) {
         if (fade[1] > zero) {
             UpdateGlobalTime();
             if (gActiveWindow) {
-                CallWindowFade(gActiveWindow, 3, fade, tOut);
+                gActiveWindow->CallFade(3, fade, tOut);
             }
         }
         TickOpenWindows(1);
@@ -404,12 +404,12 @@ s32 RunWindow(Window* w) {
     }
     PresentWindowCloseFrames();
     gWidgetWindowHasResult = 0;
-    CloseWindowWidgets(w);
+    w->CloseWidgets();
     gActiveWindow = prev;
     if (prev) {
-        UpdateWindowPointer(prev, gPointerX, gPointerY);
+        prev->UpdatePointer(gPointerX, gPointerY);
         if (!w->noSound) {
-            PlayWindowOpenSound(gActiveWindow);
+            gActiveWindow->PlayOpenSound();
         }
     }
     PopAnimState();

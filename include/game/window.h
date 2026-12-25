@@ -21,6 +21,34 @@ class Window {
 public:
     Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f);
     ~Window(void);
+    // window.cpp's members, in the order it defines them.
+    void PlayKeySound(int key);
+    int FindWidgetIndex(UIWidget* widget);
+    void MoveMenuCursor(int horizontal, int negative);
+    void OpenWidgets(void);
+    void CloseWidgets(void);
+    void PlayOpenSound(void);
+    void CallFade(int phase, f32* times, f32 t);
+    void HandlePress(s32 px, s32 py);
+    void HandlePressRelease(s32 px, s32 py);
+    void PressB(s32 px, s32 py);
+    void HandleRelease(s32 px, s32 py);
+    void UpdatePointer(s32 px, s32 py);
+    void ScrollHoverUp(s32 px, s32 py);
+    void ProcessInput(u16 key);
+    void UpdateMenuSelectionBack(void);
+    int GetMenuIndex(void);
+    void UpdateFocus(UIWidget* widget);
+    gArtSet* GetCursor(void);
+    void UpdateWidgets(void);
+    void TickWidgets(void);
+    void DrawContent(void);
+    void HideGroup(int group, f32 t);
+    void ShowGroup(int group, f32 t);
+    void MoveGroup(int group, int a, int b);
+    void SetStyle(int style_index, const UIContext* style);
+    void AddWidget(UIWidget* widget, int group);
+    void FocusWidgetById(int id);
 
     gxStamp* stamp;                // offset 0x0
     gxCanvas* canvas;                // offset 0x4
@@ -57,44 +85,20 @@ public:
 // window.cpp's functions, as it defines them.
 
 void SuppressKeySound(void);
-void OpenWindowWidgets(Window* win);
-void CloseWindowWidgets(Window* win);
-void CallWindowFade(Window* win, int phase, f32* times, f32 t);
-void HandleWindowPress(Window* win, s32 x, s32 y);
-void HandleWindowPressRelease(Window* win, s32 x, s32 y);
-void WindowPressB(Window* win, s32 x, s32 y);
-void HandleWindowRelease(Window* win, s32 x, s32 y);
-void UpdateWindowPointer(Window* win, s32 x, s32 y);
-void ScrollWindowHoverUp(Window* win, s32 x, s32 y);
 void ForwardPointerToHover(Window* win, s32 x, s32 y);
-void ProcessWindowInput(Window* win, u16 key);
 void FocusNextWidget(Window* win);
 void FocusPrevWidget(Window* win);
 int* UpdateMenuEntries(Window* win, s32 id, UIWidget* widget);
 void UpdateMenuSelection(Window* win);
-void UpdateWindowMenuSelection(Window* win);
 void MoveMenuHorizontal(Window* win);
 void MoveMenuHorizontalBack(Window* win);
 void MoveMenuVertical(Window* win);
 void MoveMenuVerticalBack(Window* win);
 void SetMenuIndex(Window* win, int i);
-int GetWindowMenuIndex(Window* win);
 void ResetMenuCursor(Window* win);
-void UpdateWindowFocus(Window* win, UIWidget* widget);
-gArtSet* GetWindowCursor(Window* win);
-void UpdateWindowWidgets(Window* win);
-void TickWindowWidgets(Window* win);
 void DrawVisibleWidgets(Window* win);
-void DrawWindowContent(Window* win);
 int IsWidgetGroupVisible(Window* win, int group);
-void HideWindowGroup(Window* win, int group, f32 t);
-void ShowWindowGroup(Window* win, int group, f32 t);
 void EnableWidgetGroup(Window* win, int group);
 void DisableWidgetGroup(Window* win, int group);
-void MoveWindowGroup(Window* win, int group, int a, int b);
-void AddWidgetToWindow(Window* win, UIWidget* widget, int group);
-void FocusWindowWidgetById(Window* win, int id);
-void PlayWindowOpenSound(Window* win);
-void SetWindowStyle(Window* win, int style_index, const UIContext* style);
 
 #endif

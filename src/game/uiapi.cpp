@@ -1250,7 +1250,7 @@ int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
     ResetEventQueue();
     ClearKeyQueue();
     s32 (*poll)(s32*) = gUIDialogPoll;
-    FocusWindowWidgetById(win, 0);
+    win->FocusWidgetById(0);
     gUIDialogPoll = (s32 (*)(s32*))desc->poll;
     const char* layout = desc->layout;
     win->update = PollMappedDialog;
@@ -1376,7 +1376,7 @@ static void UIRefocus(void) {
 void UIUpdateAnimeContext(s32 style_index, const UIContext* style) {
     Window* w = GetActiveWidgetWindow();
     if (w != 0) {
-        SetWindowStyle(w, style_index, style);
+        w->SetStyle(style_index, style);
     } else {
         GamePanic("UIUpdateAnimeContext: No active Window");
     }
@@ -1394,7 +1394,7 @@ void UISetMenuIndex(s32 menu_index) {
 s32 UIGetMenuIndex(void) {
     Window* w = GetActiveWidgetWindow();
     if (w != 0) {
-        return GetWindowMenuIndex(w);
+        return w->GetMenuIndex();
     }
     GamePanic("UIGetMenuIndex: No active window");
     return 0;

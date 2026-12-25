@@ -609,7 +609,7 @@ void FocusNextFromWidget(UIWidget* self) {
     FocusNextWidget(self->window);
 }
 void ClearWidgetWindowFocus(UIWidget* self) {
-    UpdateWindowFocus(self->window, 0);
+    self->window->UpdateFocus(0);
 }
 void FocusPrevFromWidget(UIWidget* self) {
     FocusPrevWidget(self->window);
@@ -982,16 +982,16 @@ void TabButton::Open(void) {
     PropertyChanged(2, 0);
     ResetMenuCursor(window);
 
-    if (*watched == value) UpdateWindowFocus(window, this);
+    if (*watched == value) window->UpdateFocus(this);
 }
 // Shows the window group of this tab when the watched value equals it, else hides it (over 0.3 seconds, at once for
 // mode 2).
 void TabButton::PropertyChanged(int mode, void*) {
 
     if (*watched == value)
-        ShowWindowGroup(window, value, mode == 2 ? (0.0f) : (0.3f));
+        window->ShowGroup(value, mode == 2 ? (0.0f) : (0.3f));
     else
-        HideWindowGroup(window, value, mode == 2 ? (0.0f) : (0.3f));
+        window->HideGroup(value, mode == 2 ? (0.0f) : (0.3f));
     Refresh();
 }
 // Bit 0 is set for the selected tab and bit 1 once the window has opened.
@@ -1383,7 +1383,7 @@ int SpinCtl::HandleKey(int key) {
             return 1;
         case kKeyUp:
             if (window->menuCount > 1) {
-                UpdateWindowMenuSelection(window);
+                window->UpdateMenuSelectionBack();
                 return 1;
             }
             break;
@@ -1656,7 +1656,7 @@ int Multi::HandleKey(int key) {
             return 1;
         case kKeyUp:
             if (window->menuCount > 1) {
-                UpdateWindowMenuSelection(window);
+                window->UpdateMenuSelectionBack();
                 return 1;
             }
             break;
@@ -1805,7 +1805,7 @@ int MutableMulti::HandleKey(int key) {
             return 1;
         case kKeyUp:
             if (!provider->UsesOwnSelection() && window->menuCount > 1) {
-                UpdateWindowMenuSelection(window);
+                window->UpdateMenuSelectionBack();
                 UpdateUIPulse(0);
                 return 1;
             }
@@ -2351,7 +2351,7 @@ int Slider::HandleKey(int key) {
         }
         case kKeyUp:
             if (window->menuCount > 1) {
-                UpdateWindowMenuSelection(window);
+                window->UpdateMenuSelectionBack();
                 return 1;
             }
             break;
@@ -2515,7 +2515,7 @@ int SimpleSlider::HandleKey(int key) {
             break;
         case kKeyUp:
             if (window->menuCount > 1) {
-                UpdateWindowMenuSelection(window);
+                window->UpdateMenuSelectionBack();
                 UpdateUIPulse(0);
             } else
                 return 0;
@@ -2584,7 +2584,7 @@ int IntSlider::HandleKey(int key) {
             return 1;
         case kKeyUp:
             if (window->menuCount > 1) {
-                UpdateWindowMenuSelection(window);
+                window->UpdateMenuSelectionBack();
                 return 1;
             }
             break;
@@ -3343,12 +3343,12 @@ void BarTab::PropertyChanged(int mode, void*) {
             float duration = mode == 2 ? (0.0f) : (0.3f);
             window = this->window;
             int item = GetSelectionGroup(this, i);
-            ShowWindowGroup(window, item, duration);
+            window->ShowGroup(item, duration);
         } else {
             float duration = mode == 2 ? (0.0f) : (0.3f);
             window = this->window;
             int item = GetSelectionGroup(this, i);
-            HideWindowGroup(window, item, duration);
+            window->HideGroup(item, duration);
         }
     }
     WidgetMarkDirty(this);
@@ -3613,7 +3613,7 @@ int FadeButton::HandleKey(int key) {
             SetWidgetWindowResult((int)reinterpret_cast<PtrInt>(context));
             return 1;
         case kKeyUp:
-            UpdateWindowMenuSelection(window);
+            window->UpdateMenuSelectionBack();
             return 1;
         case kKeyDown:
             UpdateMenuSelection(window);
@@ -4052,7 +4052,7 @@ int ButtonList::HandleKey(int key) {
             break;
         case kKeyLeft:
             if (list->vertical) {
-                UpdateWindowMenuSelection(window);
+                window->UpdateMenuSelectionBack();
                 return 1;
             }
             break;
@@ -4122,7 +4122,7 @@ int MenuBtn::HandleKey(int key) {
             if (!callback || callback(context)) SetWidgetWindowResult((int)reinterpret_cast<PtrInt>(context));
             return 1;
         case kKeyUp:
-            UpdateWindowMenuSelection(window);
+            window->UpdateMenuSelectionBack();
             UpdateUIPulse(0);
             return 1;
         case kKeyDown:
