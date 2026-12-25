@@ -17,6 +17,7 @@ class CarBody;
 #include "game/red.h"
 #include <revolution/MTX/vec.h>
 #include "game/collvol.h"
+#include "game/rpacket.h"
 #include "game/rigid.h"
 #include "game/springcar.h"
 #include "game/idriver.h"
@@ -298,8 +299,8 @@ void SpringCar::SetState(const CarPlace* body_state) {
     }
 }
 
-// Replay packets are the car body's 0x44 bytes followed by the controller's own data.
-s32 SpringCar::GetPacketSize(const RPacket* packet) { return ctl->GetPacketSize((const u8*)packet + 0x44) + 0x44; }
+// Replay packets are the car body's packet followed by the controller's own data.
+s32 SpringCar::GetPacketSize(const RPacket* packet) { return ctl->GetPacketSize((const u8*)packet + sizeof(CbPacket)) + sizeof(CbPacket); }
 
 // Applies the body's part of the two packets, then the controller's part that follows it; the sizes used add up.
 void SpringCar::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {

@@ -2609,20 +2609,6 @@ void CarBody::OnHit(const RVec3* a, const RVec3* b, int c, void* d) {
 
 void SetCarLink(CarBody* car, u32 v) { car->link = v; }
 
-// A car's network/replay state packet (quantized).
-struct CbPacket : RPacket {
-    u16 rpm;       // 0x20
-    u8 steer;      // 0x22
-    u8 throttle;   // 0x23
-    u8 brake;      // 0x24
-    s8 gear;       // 0x25
-    u8 wheel[4][5];  // 0x26 per wheel: spin, slip, suspension, skid, flags
-    u16 flags;     // 0x3A
-    u8 boost;      // 0x3C
-    u8 pad3D[3];
-    s32 ilpos;       // 0x40
-};
-
 // A quantized value v (0..q) back to lo..hi.
 static inline f32 PkUnpack(u32 v, f32 q, f32 lo, f32 hi) { return LerpRange(0.0f, q, lo, hi, v); }
 
@@ -2811,4 +2797,4 @@ void CarBodyModeDraw(void) {}
 void CarBody::Update(void) {
     }
 
-s32 CarBody::GetPacketSize(const RPacket* pk) { return 0x44; }
+s32 CarBody::GetPacketSize(const RPacket* pk) { return sizeof(CbPacket); }
