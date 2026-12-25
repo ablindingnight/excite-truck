@@ -48,12 +48,17 @@ struct EventRecordRow {
 #include "game/statistic.h"
 #include "game/keycode.h"
 class Statistic;
+namespace {
 class CarIconWidget : public UICustomControl {
 public:
-    CarIconWidget(void);
-    virtual ~CarIconWidget(void);
+    CarIconWidget(void) {
+        set = 0;
+        visible = 0;
+        art = gArtGet("caricona.art");
+    }
+    virtual ~CarIconWidget(void) { gArtForget(art); }
     virtual void Draw(void);
-    void SetTable(CarIconTable* t);
+    void SetTable(CarIconTable* t) { set = t; }
     void SetChoice(StatChoice choice);
 
     CarIconTable* set;  // offset 0x18
@@ -78,6 +83,7 @@ struct CarPickScreen {
     EventRecordRow rows[6];   // offset 0xF0
     CarIconWidget* icons[6];  // offset 0x300
 };
+}  // namespace
 
 CarPickScreen* gCarPickScreen;
 
@@ -117,98 +123,6 @@ typedef char CarIconNameSize32[(sizeof(IconName<32>) == 32) ? 1 : -1];
 
 
 
-CarIconTable* LoadCarIconTable(void);
-int SelectNextRecordsCup(int);
-int SelectPreviousRecordsCup(int);
-void HideUnavailableCups(void);
-void FillTimeRecordRows(CarPickScreen* s);
-
-// The records screen ("times.lyt"): the best time of each event, one cup at a time, browsed with left/right.
-// The screen registers itself, then gets the career lists and the icon table; its destructor gives them back.
-inline CarPickScreen::CarPickScreen(void) {
-    gCarPickScreen = this;
-    for (int i = 0; i < 3; i++) {
-        lists[i] = GetCareerPath(i);
-    }
-    set = LoadCarIconTable();
-}
-
-// Unregisters the screen, deletes its six icon widgets and drops a gCarIcons reference, deleting the table at zero.
-inline CarPickScreen::~CarPickScreen(void) {
-    gCarPickScreen = 0;
-    for (int k = 0; k < 6; k++) {
-        delete icons[k];
-    }
-    if (--gCarIconsRefCount == 0) {
-        delete gCarIcons;
-        gCarIcons = 0;
-    }
-}
-
-// Runs the "times.lyt" records dialog: a cup's best event times and cars, left/right to change cup. It loads the
-// career eves for it when another mode's are loaded, and puts those back after.
-void RunTimeRecordsScreen(void) {
-    int mode = GetEveMode();
-    if (mode != kEveCareer) {
-        UnloadEves();
-        LoadModeEves(kEveCareer);
-    }
-    CarPickScreen screen;
-    for (int k = 0; k < 6; k++) {
-        CarIconWidget* w = new ("car_icon") CarIconWidget;
-        screen.icons[k] = w;
-        w->SetTable(screen.set);
-    }
-    screen.cur = 0;
-    screen.all = screen.lists[2];
-    FillTimeRecordRows(&screen);
-    MenuItem items[] = {
-        MenuItem(HideUnavailableCups),
-        CaptionItem("#cup_name_1", screen.names[0].name, 0),
-        MenuItem("#cup_select_1", UIMAP_INT, &screen.names[0].state, 0, 0),
-        CaptionItem("#cup_name_2", screen.names[1].name, 0),
-        MenuItem("#cup_select_2", UIMAP_INT, &screen.names[1].state, 0, 0),
-        CaptionItem("#cup_name_3", screen.names[2].name, 0),
-        MenuItem("#cup_select_3", UIMAP_INT, &screen.names[2].state, 0, 0),
-        CaptionItem("#cup_name_4", screen.names[3].name, 0),
-        MenuItem("#cup_select_4", UIMAP_INT, &screen.names[3].state, 0, 0),
-        CaptionItem("#cup_name_5", screen.names[4].name, 0),
-        MenuItem("#cup_select_5", UIMAP_INT, &screen.names[4].state, 0, 0),
-        CaptionItem("#event_location_1", screen.rows[0].name, 0),
-        CaptionItem("#event_course_1", screen.rows[0].course, 0),
-        CaptionItem("#event_time_1", screen.rows[0].value, 0),
-        CaptionItem("#event_location_2", screen.rows[1].name, 0),
-        CaptionItem("#event_course_2", screen.rows[1].course, 0),
-        CaptionItem("#event_time_2", screen.rows[1].value, 0),
-        CaptionItem("#event_location_3", screen.rows[2].name, 0),
-        CaptionItem("#event_course_3", screen.rows[2].course, 0),
-        CaptionItem("#event_time_3", screen.rows[2].value, 0),
-        CaptionItem("#event_location_4", screen.rows[3].name, 0),
-        CaptionItem("#event_course_4", screen.rows[3].course, 0),
-        CaptionItem("#event_time_4", screen.rows[3].value, 0),
-        CaptionItem("#event_location_5", screen.rows[4].name, 0),
-        CaptionItem("#event_course_5", screen.rows[4].course, 0),
-        CaptionItem("#event_time_5", screen.rows[4].value, 0),
-        MenuItem("car_icon_1", UIMAP_CONTROL, screen.icons[0], 0, 0),
-        MenuItem("car_icon_2", UIMAP_CONTROL, screen.icons[1], 0, 0),
-        MenuItem("car_icon_3", UIMAP_CONTROL, screen.icons[2], 0, 0),
-        MenuItem("car_icon_4", UIMAP_CONTROL, screen.icons[3], 0, 0),
-        MenuItem("car_icon_5", UIMAP_CONTROL, screen.icons[4], 0, 0),
-        MenuItem(kKeyLeft, 0, SelectPreviousRecordsCup),
-        MenuItem(kKeyRight, 0, SelectNextRecordsCup),
-        MenuItem(kKeyEscape, kUIDialogBack),
-        sMenuEnd,
-    };
-    MenuDesc desc = {"times.lyt", items, NULL, 0, 0};
-    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
-    if (mode != kEveCareer) {
-        UnloadEves();
-        LoadModeEves(mode);
-    }
-}
-
-CarIconWidget::~CarIconWidget(void) { gArtForget(art); }
-
 // Sets the car model and colour displayed for a record entry.
 inline void CarIconWidget::SetChoice(StatChoice choice) {
     color = choice.color;
@@ -218,7 +132,6 @@ inline void CarIconWidget::SetChoice(StatChoice choice) {
     tint = v->colors[color];
 }
 
-#pragma defer_codegen on
 // Refills the records screen for the current cup: the cup name header and, per event, the best time over
 // the three difficulties with the car/colour it was set with.
 inline void FillTimeRecordRows(CarPickScreen* s) {
@@ -297,7 +210,7 @@ static inline void HighlightBest(void) {
 
 // Runs as the records dialog opens: for each cup i, hides group 0x10 + i when no career list shows it (open or not
 // gated) and group 0x1A + i when none has it open, then highlights each row's best difficulty.
-void HideUnavailableCups(void) {
+inline void HideUnavailableCups(void) {
     for (int i = 0; i < gCarPickScreen->all->Count(); i++) {
         if (!AnyShown(i)) {
             UIHideGroup(i + 0x10);
@@ -310,7 +223,7 @@ void HideUnavailableCups(void) {
 }
 
 // "Previous cup" on the records screen.
-int SelectPreviousRecordsCup(int) {
+inline int SelectPreviousRecordsCup(int) {
     if (gCarPickScreen->cur > 0) {
         gCarPickScreen->cur--;
         FillTimeRecordRows(gCarPickScreen);
@@ -320,7 +233,7 @@ int SelectPreviousRecordsCup(int) {
 }
 
 // "Next cup" on the records screen: moves to the next cup any list has unlocked.
-int SelectNextRecordsCup(int) {
+inline int SelectNextRecordsCup(int) {
     if (AnyOpen(gCarPickScreen->cur + 1)) {
         gCarPickScreen->cur++;
         FillTimeRecordRows(gCarPickScreen);
@@ -328,20 +241,95 @@ int SelectNextRecordsCup(int) {
     }
     return 0;
 }
-#pragma defer_codegen reset
-
-void CarIconWidget::SetTable(CarIconTable* t) { set = t; }
-
-CarIconWidget::CarIconWidget(void) {
-    set = 0;
-    visible = 0;
-    art = gArtGet("caricona.art");
-}
-
-
 
 // Loads the car icon table on first use; reference counted.
-CarIconTable* LoadCarIconTable(void) { return CarIconTable::Acquire(); }
+inline CarIconTable* LoadCarIconTable(void) { return CarIconTable::Acquire(); }
+
+// The records screen ("times.lyt"): the best time of each event, one cup at a time, browsed with left/right.
+// The screen registers itself, gets the career lists and the icon table, makes the six car icons and fills in
+// the rows of the first cup; its destructor gives them back.
+inline CarPickScreen::CarPickScreen(void) {
+    int i;
+    gCarPickScreen = this;
+    for (i = 0; i < 3; i++) {
+        lists[i] = GetCareerPath(i);
+    }
+    set = LoadCarIconTable();
+    for (i = 0; i < 6; i++) {
+        CarIconWidget* w = new ("car_icon") CarIconWidget;
+        icons[i] = w;
+        w->SetTable(set);
+    }
+    cur = 0;
+    all = lists[2];
+    FillTimeRecordRows(this);
+}
+
+// Unregisters the screen, deletes its six icon widgets and drops a gCarIcons reference, deleting the table at zero.
+inline CarPickScreen::~CarPickScreen(void) {
+    gCarPickScreen = 0;
+    for (int k = 0; k < 6; k++) {
+        delete icons[k];
+    }
+    if (--gCarIconsRefCount == 0) {
+        delete gCarIcons;
+        gCarIcons = 0;
+    }
+}
+
+// Runs the "times.lyt" records dialog: a cup's best event times and cars, left/right to change cup. It loads the
+// career eves for it when another mode's are loaded, and puts those back after.
+void RunTimeRecordsScreen(void) {
+    int mode = GetEveMode();
+    if (mode != kEveCareer) {
+        UnloadEves();
+        LoadModeEves(kEveCareer);
+    }
+    CarPickScreen screen;
+    MenuItem items[] = {
+        MenuItem(HideUnavailableCups),
+        CaptionItem("#cup_name_1", screen.names[0].name, 0),
+        MenuItem("#cup_select_1", UIMAP_INT, &screen.names[0].state, 0, 0),
+        CaptionItem("#cup_name_2", screen.names[1].name, 0),
+        MenuItem("#cup_select_2", UIMAP_INT, &screen.names[1].state, 0, 0),
+        CaptionItem("#cup_name_3", screen.names[2].name, 0),
+        MenuItem("#cup_select_3", UIMAP_INT, &screen.names[2].state, 0, 0),
+        CaptionItem("#cup_name_4", screen.names[3].name, 0),
+        MenuItem("#cup_select_4", UIMAP_INT, &screen.names[3].state, 0, 0),
+        CaptionItem("#cup_name_5", screen.names[4].name, 0),
+        MenuItem("#cup_select_5", UIMAP_INT, &screen.names[4].state, 0, 0),
+        CaptionItem("#event_location_1", screen.rows[0].name, 0),
+        CaptionItem("#event_course_1", screen.rows[0].course, 0),
+        CaptionItem("#event_time_1", screen.rows[0].value, 0),
+        CaptionItem("#event_location_2", screen.rows[1].name, 0),
+        CaptionItem("#event_course_2", screen.rows[1].course, 0),
+        CaptionItem("#event_time_2", screen.rows[1].value, 0),
+        CaptionItem("#event_location_3", screen.rows[2].name, 0),
+        CaptionItem("#event_course_3", screen.rows[2].course, 0),
+        CaptionItem("#event_time_3", screen.rows[2].value, 0),
+        CaptionItem("#event_location_4", screen.rows[3].name, 0),
+        CaptionItem("#event_course_4", screen.rows[3].course, 0),
+        CaptionItem("#event_time_4", screen.rows[3].value, 0),
+        CaptionItem("#event_location_5", screen.rows[4].name, 0),
+        CaptionItem("#event_course_5", screen.rows[4].course, 0),
+        CaptionItem("#event_time_5", screen.rows[4].value, 0),
+        MenuItem("car_icon_1", UIMAP_CONTROL, screen.icons[0], 0, 0),
+        MenuItem("car_icon_2", UIMAP_CONTROL, screen.icons[1], 0, 0),
+        MenuItem("car_icon_3", UIMAP_CONTROL, screen.icons[2], 0, 0),
+        MenuItem("car_icon_4", UIMAP_CONTROL, screen.icons[3], 0, 0),
+        MenuItem("car_icon_5", UIMAP_CONTROL, screen.icons[4], 0, 0),
+        MenuItem(kKeyLeft, 0, SelectPreviousRecordsCup),
+        MenuItem(kKeyRight, 0, SelectNextRecordsCup),
+        MenuItem(kKeyEscape, kUIDialogBack),
+        sMenuEnd,
+    };
+    MenuDesc desc = {"times.lyt", items, NULL, 0, 0};
+    UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
+    if (mode != kEveCareer) {
+        UnloadEves();
+        LoadModeEves(mode);
+    }
+}
 
 
 // The chosen car icon in a frame, the overlay tinted with the player's colour.
