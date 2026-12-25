@@ -66,8 +66,8 @@ struct UIDesc {
     char style[0x20];   // 0x20 style name
     char name[0x40];    // 0x40 text / resource name ('#' = style reference)
     int field80, field84;
-    int window;         // 0x88
-    int group;          // 0x8C
+    int window;         // 0x88 the widget's group in its window: the number UIHideGroup and UIShowGroup take
+    int group;          // 0x8C becomes the widget's style slot (UIWidget::style)
     int offColor, onColor, highlightColor;
     u32 field9c;        // 0x9C
     int fielda0;        // 0xA0
