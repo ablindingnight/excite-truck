@@ -136,6 +136,8 @@ struct CarEntry {
 
 
 // The stat panel: the car's stats, one bar and caption per stat.
+// mroll.cpp has the same panel with its own constructor. The game was built from both copies: one shared type
+// would make this file call that constructor instead of building the panel here and calling Clear().
 struct StatPanel {
     CarStats stats;        // offset 0x0
     StatBar bars[5];       // offset 0x2C

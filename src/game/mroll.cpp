@@ -263,6 +263,7 @@ inline void CarSel::SetSlot(s32 controller_slot) {
 }  // namespace
 
 // The stat panel of the car picker: the car's stats, one bar and caption per stat.
+// garage.cpp has the same panel without the constructor (it calls Clear()); the game was built from both copies.
 struct StatPanel {
     CarStats stats;        // offset 0x0
     StatBar bars[5];       // offset 0x2C

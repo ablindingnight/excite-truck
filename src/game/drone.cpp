@@ -157,10 +157,10 @@ public:
 };
 
 
-// The Linear/Hermite twins are class templates. Template, parameter and member names (Pools, DroneMan, DroneTMH,
+// The Linear/Hermite twins are class templates. Template, parameter and member names (DronePools, DroneMan, DroneTMH,
 // Restock, Take, sInst) are invented.
 // A named pool of drones.
-template <class D, int N> struct Pool {
+template <class D, int N> struct DronePool {
     char name[0x10];
     D* unused[N];
     D* inUse[N];
@@ -168,10 +168,10 @@ template <class D, int N> struct Pool {
     s32 inUseCount;
 };
 
-template <class D, class E, int N> struct Pools {
-    typedef Pool<D, N> PoolT;
-    Pools(void);
-    ~Pools(void);
+template <class D, class E, int N> struct DronePools {
+    typedef DronePool<D, N> PoolT;
+    DronePools(void);
+    ~DronePools(void);
     void Update(f32 dt);
     void Draw(void);
     void Add(D* d);
@@ -191,7 +191,7 @@ template <class D, class E, int N> struct Pools {
 
     PoolT pools[8];
     s32 count;
-    static Pools* sInst;
+    static DronePools* sInst;
 };
 
 template <class D, class P, class PL, int M> class DroneMan : public TrackInst {
@@ -208,8 +208,8 @@ public:
     PL pools;
 };
 
-typedef Pools<LinearDrone, LinearPathData, 16> LinearPools;
-typedef Pools<HermiteDrone, HermiteEntry, 8> HermitePools;
+typedef DronePools<LinearDrone, LinearPathData, 16> LinearPools;
+typedef DronePools<HermiteDrone, HermiteEntry, 8> HermitePools;
 typedef DroneMan<LinearDrone, LinearPathData, LinearPools, 64> LinearDroneMan;
 typedef DroneMan<HermiteDrone, HermitePathData, HermitePools, 32> HermiteDroneMan;
 struct LinearPathSlot {
@@ -684,7 +684,7 @@ void HermitePathTMH::ReadEntry(HermiteEntry* e) {
 HermitePathTMH::~HermitePathTMH(void) {}
 
 // Moves the drone from its pool's inUse list (order kept) to unused; panics when the pool or the drone is not found.
-template <class D, class E, int N> void Pools<D, E, N>::Restock(D* drone) {
+template <class D, class E, int N> void DronePools<D, E, N>::Restock(D* drone) {
     PoolT* pool = sInst->Find(drone->name);
     if (!pool) {
         GamePanic("path: restocking object with invalid pool %s", drone->name);
@@ -706,7 +706,7 @@ template <class D, class E, int N> void Pools<D, E, N>::Restock(D* drone) {
     pool->unused[pool->unusedCount++] = drone;
 }
 
-template <class D, class E, int N> void Pools<D, E, N>::Take(E* data) {
+template <class D, class E, int N> void DronePools<D, E, N>::Take(E* data) {
     PoolT* pool = sInst->Find(data->name);
     if (!pool) {
         GamePanic("path: could not find pool %s", data->name);
@@ -774,26 +774,26 @@ template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::AddDron
     count++;
 }
 
-template <class D, class E, int N> Pools<D, E, N>::Pools(void) {
+template <class D, class E, int N> DronePools<D, E, N>::DronePools(void) {
     sInst = this;
     count = 0;
 }
 
-template <class D, class E, int N> Pools<D, E, N>::~Pools(void) { sInst = 0; }
+template <class D, class E, int N> DronePools<D, E, N>::~DronePools(void) { sInst = 0; }
 
-template <class D, class E, int N> void Pools<D, E, N>::Update(f32 dt) {
+template <class D, class E, int N> void DronePools<D, E, N>::Update(f32 dt) {
     for (int i = 0; i < count; i++) {
         UpdatePool(&pools[i], dt);
     }
 }
 
-template <class D, class E, int N> void Pools<D, E, N>::Draw(void) {
+template <class D, class E, int N> void DronePools<D, E, N>::Draw(void) {
     for (int i = 0; i < count; i++) {
         DrawPool(&pools[i]);
     }
 }
 
-template <class D, class E, int N> void Pools<D, E, N>::Add(D* drone) {
+template <class D, class E, int N> void DronePools<D, E, N>::Add(D* drone) {
     PoolT* pool = Find(drone->name);
     if (!pool) {
         if (count >= 8) {
@@ -809,20 +809,20 @@ template <class D, class E, int N> void Pools<D, E, N>::Add(D* drone) {
     pool->unused[pool->unusedCount++] = drone;
 }
 
-template <class D, class E, int N> void Pools<D, E, N>::InitPool(PoolT* pool, const char* n) {
+template <class D, class E, int N> void DronePools<D, E, N>::InitPool(PoolT* pool, const char* n) {
     strncpy(pool->name, n, 0x10);
     pool->name[15] = 0;
     pool->unusedCount = 0;
     pool->inUseCount = 0;
 }
 
-template <class D, class E, int N> void Pools<D, E, N>::UpdatePool(PoolT* pool, f32 dt) {
+template <class D, class E, int N> void DronePools<D, E, N>::UpdatePool(PoolT* pool, f32 dt) {
     for (int i = 0; i < pool->inUseCount; i++) {
         pool->inUse[i]->Update(dt);
     }
 }
 
-template <class D, class E, int N> void Pools<D, E, N>::DrawPool(PoolT* pool) {
+template <class D, class E, int N> void DronePools<D, E, N>::DrawPool(PoolT* pool) {
     for (int i = 0; i < pool->inUseCount; i++) {
         pool->inUse[i]->Draw();
     }

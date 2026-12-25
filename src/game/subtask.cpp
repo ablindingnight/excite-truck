@@ -12,6 +12,7 @@
 #include "game/subtask.h"
 
 // The same class as in game/gamemode.h, but with its destructor defined here.
+// It also has no ISubTaskMgr base: with the base, this file would get that class's destructor and data too.
 class CSubTaskMgr {
 public:
     virtual ~CSubTaskMgr(void);
