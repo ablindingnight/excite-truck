@@ -37,9 +37,9 @@ struct Packet {
     s32 sent;     // offset 0x0
     s32 frame;    // offset 0x4
     u8 b8;        // offset 0x8
-    f32 steer;    // offset 0x9
-    f32 throttle; // offset 0xD
-    f32 brake;    // offset 0x11
+    f32 brake;    // offset 0x9
+    f32 steer;    // offset 0xD
+    f32 throttle; // offset 0x11
     s32 gear;     // offset 0x15
     f32 f19;      // offset 0x19
     // The packet copy groups the state byte, position, and orientation.
@@ -187,14 +187,14 @@ void NetCar::Update(void) {
     // Not waiting and in state 3: apply the packet's controls and gear, re-sort this car in the Proxer, and Predict()
     // unless the link is 0 or just went from 0 to 2.
     if (!waiting && state == 3) {
-        SetSteering(ptab[0].throttle);
+        SetSteering(ptab[0].steer);
         SetHandbrake(0.0f);
         if (ptab[0].gear != -1) {
             RequestGear(ptab[0].gear);
         }
         SetClutchEngagement(0.0f);
-        SetBrake(ptab[0].steer);
-        SetThrottle(ptab[0].brake);
+        SetBrake(ptab[0].brake);
+        SetThrottle(ptab[0].throttle);
         gProxerPtr->SortCar(index);
         if ((l != 2 || lastLink != 0) && l != 0) {
             Predict();
