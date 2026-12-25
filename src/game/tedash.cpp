@@ -402,7 +402,7 @@ void UpdateTedashMaterialText(void) {
 
 void DrawTedashBox(const char* name) {
     GartElem* b = gTedashLayout->FindBox(name);
-    DrawGartElemBox(b, b->color);
+    b->DrawBox(b->color);
 }
 
 void DrawTedashStats(void) {

@@ -1106,7 +1106,7 @@ inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
                         for (j = 0.0f; j <= it->Value(); j += 1.0f) {
                             f32 f = Clamp(it->Value() - j, 0.0f, 1.0f);
                             ArtElem s = e;
-                            ScaleArtElemAroundCenter(&s, LerpRange(0.0f, 1.0f, 3.0f, 1.0f, f));
+                            s.ScaleAroundCenter(LerpRange(0.0f, 1.0f, 3.0f, 1.0f, f));
                             s.elemJust = 2;
                             LerpPackedColor(0x00FFFFFF, 0x7FFFFFFF, f);
                             if (NearEq(f, 1.0f)) {
@@ -1229,7 +1229,7 @@ inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
                         ArtElem b2 = base;
                         f32 red;
                         u32 c2;
-                        ScaleArtElemAroundCenter(&b2, 1.0f + 6.0f * r);
+                        b2.ScaleAroundCenter(1.0f + 6.0f * r);
                         red = (1.0f - r) * ColR(col);
                         c2 = PackRgba(red, ColG(col), ColB(col), ColA(col));
                         b2.pos.x = b2.pos.x + 0.5f * ((i - 2) * (b2.w - base.w));

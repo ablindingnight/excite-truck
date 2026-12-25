@@ -44,7 +44,6 @@ struct TextElem;
 struct ArtElem;
 struct GartElem;
 struct GartSet;
-void ParseGartSet(GartSet* gart_set, ValueNode* node);
 
 // Gart set (0xC): a named art resource.
 struct GartSet {
@@ -58,7 +57,8 @@ struct GartSet {
             gArtForget(handle);
         }
     }
-    void Read(ValueNode* node) { ParseGartSet(this, node); }
+    void Read(ValueNode* node) { Parse(node); }
+    void Parse(ValueNode* node);
     const char* name;      // offset 0x0
     const char* resource;  // offset 0x4
     gArtSet* handle;            // offset 0x8
@@ -211,14 +211,14 @@ void ParseElementPosition(ElemBase* elem, ValueNode* node) {
 }
 
 // Reads an art element's position, size (wid, hit) and texture coordinates (u0, u1, v0, v1; fractions allowed).
-void LoadArtElementDimensions(ArtElem* art_elem, ValueNode* node) {
-    ParseElementPosition(art_elem, node);
-    art_elem->w = node->GetFloat("wid");
-    art_elem->h = node->GetFloat("hit");
-    art_elem->u0 = ParseFraction(node, "u0");
-    art_elem->u1 = ParseFraction(node, "u1");
-    art_elem->v0 = ParseFraction(node, "v0");
-    art_elem->v1 = ParseFraction(node, "v1");
+void ArtElem::LoadElementDimensions(ValueNode* node) {
+    ParseElementPosition(this, node);
+    w = node->GetFloat("wid");
+    h = node->GetFloat("hit");
+    u0 = ParseFraction(node, "u0");
+    u1 = ParseFraction(node, "u1");
+    v0 = ParseFraction(node, "v0");
+    v1 = ParseFraction(node, "v1");
 }
 
 // Reads a "#" hex number (written with 8 digits, so alpha included) as the color, or 0xFFFFFFFF when it does not parse.
@@ -231,11 +231,11 @@ u32 ParseColorHexValue(ValueNode* node, const char* key) {
 }
 
 // Reads a gart element's position, size and color.
-void ParseGartElem(GartElem* elem, ValueNode* node) {
-    ParseElementPosition(elem, node);
-    elem->w = node->GetFloat("wid");
-    elem->h = node->GetFloat("hit");
-    elem->color = ParseColorHexValue(node, "color");
+void GartElem::Parse(ValueNode* node) {
+    ParseElementPosition(this, node);
+    w = node->GetFloat("wid");
+    h = node->GetFloat("hit");
+    color = ParseColorHexValue(node, "color");
 }
 
 // Reads a text element's position, justification, scale, color and default text.
@@ -248,10 +248,10 @@ void TextElem::Parse(ValueNode* node) {
 }
 
 // Reads the set's name and resource name and loads the art.
-void ParseGartSet(GartSet* gart_set, ValueNode* node) {
-    gart_set->name = node->GetValue("name");
-    gart_set->resource = node->GetValue("resource_name");
-    gart_set->handle = gArtGet(gart_set->resource);
+void GartSet::Parse(ValueNode* node) {
+    name = node->GetValue("name");
+    resource = node->GetValue("resource_name");
+    handle = gArtGet(resource);
 }
 
 // One row of the tabular text layout: element i of the list.
@@ -510,8 +510,6 @@ void copy_overlay_layout_name(char* dest, const char* src, int capacity, int pad
 
 extern FixedSimpleArray<Layout*, 40> gEditorLayouts;
 
-void AddEditorLayout(Layout* layout);
-void RemoveLayoutFromContainer(Layout* layout);
 Layout* CheckOverlayLayout(Layout* layout);
 
 template <typename T>
@@ -572,7 +570,7 @@ public:
             sets = LoadElems<GartSet>(table, "gart_set");
             BuildEditRects();
         }
-        AddEditorLayout(this);
+        AddEditor();
     }
     virtual ~Layout(void);
     virtual TextElem* Find(const char* name) { return FindIn(name, texts); }
@@ -736,6 +734,8 @@ public:
         }
     }
     void BuildEditRects(void);
+    void AddEditor(void);
+    void RemoveFromContainer(void);
 
     bool editing;                  // offset 0x4
     char name[0x23];               // offset 0x5
@@ -753,17 +753,17 @@ public:
 
 
 // Adds the layout to the editor's list; too many is only reported.
-void AddEditorLayout(Layout* layout) {
+void Layout::AddEditor(void) {
     if (gEditorLayouts.HasRoom()) {
-        gEditorLayouts.Push(layout);
+        gEditorLayouts.Push(this);
     } else {
         DebugPrint("OVEdit: too many layouts!");
     }
 }
 
 // Removes the layout from the editor's list.
-void RemoveLayoutFromContainer(Layout* layout) {
-    int i = gEditorLayouts.Find(layout);
+void Layout::RemoveFromContainer(void) {
+    int i = gEditorLayouts.Find(this);
     if (i >= 0) {
         gEditorLayouts.RemoveAt(i);
     }
@@ -783,7 +783,7 @@ Layout* CheckOverlayLayout(Layout* layout) {
 
 // Removes it from the editor's list and frees the table, the edit context, the rects and its other arrays.
 Layout::~Layout(void) {
-    RemoveLayoutFromContainer(this);
+    RemoveFromContainer();
     if (table) {
         FreeValueTable(table);
         table = 0;
@@ -1133,7 +1133,6 @@ static inline V2 MakeLayoutPoint(f32 x, f32 y) {
     return p;
 }
 
-void InterpolateArtElement(ArtElem* out, const ArtElem* from, const ArtElem* to, f32 t);
 
 void TextElem::DrawBlendedElement(const TextElem* item, f32 t, const char* fmt, ...) const {
     va_list args;
@@ -1163,9 +1162,9 @@ void TextElem::DrawBlendedColoredElement(const TextElem* item, f32 t, const char
     DrawColoredTextElementf(&blended_elem, "%s", buf);
 }
 
-void DrawLerpedArtElem(const ArtElem* from, const ArtElem* to, u32 c0, u32 c1, s32 tex, f32 t) {
+void ArtElem::DrawLerped(const ArtElem* to, u32 c0, u32 c1, s32 tex, f32 t) const {
     ArtElem blended_elem;
-    InterpolateArtElement(&blended_elem, from, to, t);
+    blended_elem.InterpolateElement(this, to, t);
     DrawArtElem(&blended_elem, LerpPackedColor(c0, c1, t), tex);
 }
 
@@ -1187,24 +1186,24 @@ void TextElem::InterpolateElement(const TextElem* from, const TextElem* to, f32 
 }
 
 // Copies from, then blends its position, texture coordinates and size toward to by t.
-void InterpolateArtElement(ArtElem* out, const ArtElem* from, const ArtElem* to, f32 t) {
-    *out = *from;
-    out->pos = LerpV2(from->pos, to->pos, t);
-    out->u0 = Lerp(from->u0, to->u0, t);
-    out->u1 = Lerp(from->u1, to->u1, t);
-    out->v0 = Lerp(from->v0, to->v0, t);
-    out->v1 = Lerp(from->v1, to->v1, t);
-    out->w = Lerp(from->w, to->w, t);
-    out->h = Lerp(from->h, to->h, t);
+void ArtElem::InterpolateElement(const ArtElem* from, const ArtElem* to, f32 t) {
+    *this = *from;
+    pos = LerpV2(from->pos, to->pos, t);
+    u0 = Lerp(from->u0, to->u0, t);
+    u1 = Lerp(from->u1, to->u1, t);
+    v0 = Lerp(from->v0, to->v0, t);
+    v1 = Lerp(from->v1, to->v1, t);
+    w = Lerp(from->w, to->w, t);
+    h = Lerp(from->h, to->h, t);
 }
 
-void ScaleArtElemAroundCenter(ArtElem* art_elem, f32 scale) {
-    f32 cx = art_elem->pos.x + art_elem->w / 2.0f;
-    f32 cy = art_elem->pos.y + art_elem->h / 2.0f;
-    art_elem->w *= scale;
-    art_elem->h *= scale;
-    art_elem->pos.x = cx - art_elem->w / 2.0f;
-    art_elem->pos.y = cy - art_elem->h / 2.0f;
+void ArtElem::ScaleAroundCenter(f32 scale) {
+    f32 cx = pos.x + w / 2.0f;
+    f32 cy = pos.y + h / 2.0f;
+    w *= scale;
+    h *= scale;
+    pos.x = cx - w / 2.0f;
+    pos.y = cy - h / 2.0f;
 }
 
 void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
@@ -1212,9 +1211,9 @@ void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, 
     DrawArcSegment(color, segs, tex, OverlayToScreenX(x, 0), OverlayToScreenY(y), w, h, start, step, u0, v0, u1, v1);
 }
 
-void DrawGartElemBox(const GartElem* elem, u32 color) {
-    f32 w = ScaleOverlayWidth(elem->w, elem->elemJust);
-    DrawNiceBox(color, OverlayToScreenX(elem->pos.x, elem->elemJust), OverlayToScreenY(elem->pos.y), w, elem->h);
+void GartElem::DrawBox(u32 boxColor) const {
+    f32 width = ScaleOverlayWidth(w, elemJust);
+    DrawNiceBox(boxColor, OverlayToScreenX(pos.x, elemJust), OverlayToScreenY(pos.y), width, h);
 }
 
 void DrawOverlayBox(const GartElem* elem, u32 color, gArtSet* art) {
@@ -1223,8 +1222,8 @@ void DrawOverlayBox(const GartElem* elem, u32 color, gArtSet* art) {
                      art);
 }
 
-void DrawGartElemSolid(const GartElem* elem) {
-    DrawOverlayQuad(elem->pos.x, elem->pos.y, elem->w, elem->h, elem->color, -1, elem->elemJust, 0.0f, 0.0f, 0.0f,
+void GartElem::DrawSolid(void) const {
+    DrawOverlayQuad(pos.x, pos.y, w, h, color, -1, elemJust, 0.0f, 0.0f, 0.0f,
                     0.0f);
 }
 

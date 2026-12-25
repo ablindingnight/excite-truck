@@ -1492,7 +1492,7 @@ void ZoneMaster::DrawBonus(int p, ZoneCar* zone_car) const {
         star = *mainLyt->FindArt("bonus_star_art");
         star.pos = pie->pos;
         CenterArtElem(&star);
-        ScaleArtElemAroundCenter(&star, k);
+        star.ScaleAroundCenter(k);
         DrawArtElem(&star, LerpPackedColor(0xFFFFFF, 0xFFFFFFFF, LerpRange(0.2f, 0.0f, 1.0f, 0.0f, a)),
                     tex[3]);
     }
@@ -1553,7 +1553,7 @@ void ZoneMaster::DrawLevel(int p, ZoneCar* zone_car) const {
                 s = *star;
                 s.pos.x -= s.w / 2 * zone_car->prev.perfect;
                 for (i = 0; i < zone_car->prev.perfect; i++) {
-                    DrawLerpedArtElem(&s, score, -1, -1, tex[3], a);
+                    s.DrawLerped(score, -1, -1, tex[3], a);
                     s.pos.x += s.w;
                 }
             }
@@ -1601,7 +1601,7 @@ void ZoneMaster::DrawGateStar(int p, ZoneCar* zone_car) const {
             ArtElem star;
             star = *art_elem;
             CenterArtElem(&star);
-            ScaleArtElemAroundCenter(&star, k);
+            star.ScaleAroundCenter(k);
             DrawArtElem(&star, -1, tex[3]);
         }
         DrawTextElemDefault(mainLyt->Find("next_gate"));
@@ -1711,8 +1711,7 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* zone_car) const {
             if (k == 2) {
                 col = 0xFFFFFF;
             }
-            DrawLerpedArtElem(arts[k - 1], arts[k], -1, col, tex[3],
-                              Ease(LerpRange(keys[k - 1], keys[k], 0.0f, 1.0f, age)));
+            arts[k - 1]->DrawLerped(arts[k], -1, col, tex[3], Ease(LerpRange(keys[k - 1], keys[k], 0.0f, 1.0f, age)));
         }
     }
 }
@@ -1757,15 +1756,14 @@ void ZoneMaster::DrawGateBonus(int p, ZoneCar* zone_car) const {
             CenterArtElem(&s1);
             CenterArtElem(&s0);
             if (zone_car->stats.bonus > 0) {
-                DrawLerpedArtElem(&s0, &s2, -1, 0xFFFFFF, tex[3],
-                                  LerpRange(0.0f, zone_car->score_star_timer.len / 2, 0.0f, 1.0f,
+                s0.DrawLerped(&s2, -1, 0xFFFFFF, tex[3], LerpRange(0.0f, zone_car->score_star_timer.len / 2, 0.0f, 1.0f,
                                             GetZonePhysicsTime() - zone_car->score_star_timer.start));
-                DrawLerpedArtElem(&s1, &s2, -1, 0xFFFFFF, tex[3],
-                                  LerpRange(zone_car->score_star_timer.len / 2, zone_car->score_star_timer.len, 0.0f,
-                                            1.0f, GetZonePhysicsTime() - zone_car->score_star_timer.start));
+                s1.DrawLerped(&s2, -1, 0xFFFFFF, tex[3],
+                              LerpRange(zone_car->score_star_timer.len / 2, zone_car->score_star_timer.len, 0.0f,
+                                        1.0f, GetZonePhysicsTime() - zone_car->score_star_timer.start));
             } else {
-                DrawLerpedArtElem(&s1, &s2, -1, 0xFFFFFF, tex[3],
-                                  Clamp(zone_car->score_star_timer.Progress() * 2.0f, 0.0f, 1.0f));
+                s1.DrawLerped(&s2, -1, 0xFFFFFF, tex[3],
+                              Clamp(zone_car->score_star_timer.Progress() * 2.0f, 0.0f, 1.0f));
             }
         }
     }

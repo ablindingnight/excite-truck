@@ -4,13 +4,15 @@
 #include "game/common.h"
 #include "game/ilayout.h"
 
-void LoadArtElementDimensions(ArtElem* art_elem, ValueNode* node);   // ovlayout: reads an art element
-void ParseGartElem(GartElem* elem, ValueNode* node);  // ovlayout: reads a gart element
 void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int part);
 
 // Art element (0x28): a textured quad.
 struct ArtElem : BoxElem {
-    void Read(ValueNode* n) { LoadArtElementDimensions(this, n); }
+    void Read(ValueNode* n) { LoadElementDimensions(n); }
+    void LoadElementDimensions(ValueNode* node);  // ovlayout: reads an art element
+    void DrawLerped(const ArtElem* to, u32 c0, u32 c1, s32 tex, f32 t) const;
+    void InterpolateElement(const ArtElem* from, const ArtElem* to, f32 t);
+    void ScaleAroundCenter(f32 scale);
     f32 u0;  // offset 0x18
     f32 v0;  // offset 0x1C
     f32 u1;  // offset 0x20
@@ -19,7 +21,10 @@ struct ArtElem : BoxElem {
 
 // Gart element (0x1C): a coloured box.
 struct GartElem : BoxElem {
-    void Read(ValueNode* n) { ParseGartElem(this, n); }
+    void Read(ValueNode* n) { Parse(n); }
+    void Parse(ValueNode* node);  // ovlayout: reads a gart element
+    void DrawBox(u32 boxColor) const;
+    void DrawSolid(void) const;
     u32 color;  // offset 0x18
 };
 

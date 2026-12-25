@@ -14,14 +14,10 @@ void PrintTextElem(TextElem* item, const char* fmt, ...);
 void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int part);
 void DrawLayoutArt(ILayout* layout, const char* box, gArtSet* art, int part);
-void DrawLerpedArtElem(const ArtElem* from, const ArtElem* to, u32 c0, u32 c1, s32 tex, f32 t);
 u32 LerpPackedColor(u32 a, u32 b, f32 t);
-void ScaleArtElemAroundCenter(ArtElem* art_elem, f32 scale);
 void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
                  f32 v0, f32 u1, f32 v1);
-void DrawGartElemBox(const GartElem* elem, u32 color);
 void DrawOverlayBox(const GartElem* elem, u32 color, gArtSet* art);
-void DrawGartElemSolid(const GartElem* elem);
 void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, int just);
 void OvEditModeDraw(void);
 int OvEditModeKey(int key);

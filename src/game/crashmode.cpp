@@ -275,7 +275,7 @@ void DrawWhiteout(void) {
             f32 t = Clamp((left - dur / 2.0f) / (0.1f - dur / 2.0f), 0.0f, 1.0f);
             whiteout->color = ((int)Lerp(0.0f, 255.0f, t) << 24) | 0xFFFFFF;
             whiteout->w = gScreenWidth / GetWidescreenScale();
-            DrawGartElemSolid(whiteout);
+            whiteout->DrawSolid();
         }
     }
 }
