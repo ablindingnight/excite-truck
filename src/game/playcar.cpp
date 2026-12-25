@@ -1,4 +1,4 @@
-// Player car driver (0x8018FB18-0x8019309C): the PlayerDriver/LocalCar side of the car code - input
+// Player car driver: the PlayerDriver/LocalCar side of the car code - input
 // to throttle/steer/brake, replay packet recording ("replaypkt"), force-feedback jolts ("ff_jolt"),
 // the hybrid control mode, and the per-car wrapper objects that forward to the physics car. Names
 // are guesses apart from the strings.
@@ -205,7 +205,7 @@ public:
     s32 pad;                // offset 0x28
     f32 progress_time;                // offset 0x2C
     f32 progress_distance;                // offset 0x30
-    // Reset writes 0 and then 1 to this flag, and the shipped game keeps both stores.
+    // Reset writes 0 and then 1 to this flag.
     volatile bool can_progress;      // offset 0x34
     u8 pad35[3];
     u8 reset_tires_on_connect;                 // offset 0x38
@@ -495,6 +495,9 @@ int ConvertRangeToByte(f32 x, f32 lo, f32 hi);
 int QuantizeTo4Bits(f32 x, f32 lo, f32 hi);
 
 
+// Each tick: points the recorder at this frame's packet (storing the inputs in it while recording; pausing physics at
+// the end of playback), switches to the AI or player driver and reads the player's controls, and tracks can_progress,
+// respawning a stuck car on a new Help press; prints "Don't leave the road!" once when off the road.
 void HybridDriver::UpdateControls(void) {
     DState* info = deity->State();
     f32 now = gPhysicsTime;

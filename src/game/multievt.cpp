@@ -1,4 +1,4 @@
-// Multiplayer event menu (0x8024958C-0x8024BE04, "multi_evt.lyt" / "multi_country.lyt" /
+// Multiplayer event menu ("multi_evt.lyt" / "multi_country.lyt" /
 // "multi_course.lyt"): choosing the location, course, event and difficulty for a multiplayer race,
 // remembering the last choices ("last_mp_event_count", ...), and the stats table beside the course list.
 // The pickers and pages are classes (names unproven).

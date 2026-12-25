@@ -168,6 +168,9 @@ void ResetRaceMusic(void) {
     gMusicFollowsWorldFade = 0;
 }
 
+// Every physics tick: loads any missing song, then loops one of three and stops the others (none while the loading
+// screen fades): pre-race while loading and from then on, else post-race when the arena is done or on the replay
+// screen, else the track song. A race end plays gGoalLineSound; then the track song plays 4 s, faded out over 1 s.
 void UpdateMusicState(void) {
     if (!gTrackSongLoaded || !gPostRaceSongLoaded || !gPreRaceSongLoaded) {
         LoadMusicTracks();

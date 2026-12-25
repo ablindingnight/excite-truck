@@ -1,4 +1,4 @@
-// Menu window (0x80216D14-0x80218E98): a window holds up to 256 widgets, its background (".img" or
+// Menu window: a window holds up to 256 widgets, its background (".img" or
 // the plain "dialog" frame), 31 text styles, the pointer press/release/move routing with hover,
 // press and keyboard focus, the menu cursor over registered menu items (next/previous/spatial
 // moves), widget groups that fade or disable together, and drawing the widgets with their styles.

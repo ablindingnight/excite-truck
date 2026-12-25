@@ -1,4 +1,4 @@
-// Stunt trackers (0x80157278-0x8015EC50): every car's stunt meter is an array of trackers (air, drift, close
+// Stunt trackers: every car's stunt meter is an array of trackers (air, drift, close
 // call, 360, car throw, jump combo, car hit, crash, ring) that time or count a stunt, rank it against the
 // thresholds in stunts.val / stuntdef.val, award points and drive the HUD's stunt pop-up. Names are guesses
 // apart from the strings.
@@ -765,6 +765,9 @@ public:
 };
 }  // namespace
 
+// Each frame: ends the turbo state after 10 s or when the turbo is off; before the first close call, sets flag 2 when
+// the car is boosting or on the ground. A close call counts 0.1 s after it happens (at most one count per frame, with
+// sound, window and Show); flag 1 is set once they rank; then CountTracker::Rate runs, and the top rank clears flags.
 inline f32 CloseCallTracker::Rate(const CarBody* race_car) {
     f32 now = gPhysicsTime;
     f32 r;
@@ -910,7 +913,7 @@ public:
     virtual void Award(f32 v, CarBody* race_car, int kind) {
         if (kind == 3) {
             int i;
-            // The sequence handle arrives in the float argument; the union reads its bits back, as the shipped game does.
+            // The sequence handle arrives in the float argument; the union reads its bits back.
             union {
                 f32 value;
                 ActionSequence* sequence;

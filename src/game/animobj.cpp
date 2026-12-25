@@ -98,5 +98,4 @@ f32 AnimObj::Depth(void) {
 
 // (WObj::Update/PostDraw are defined in world.cpp; AnimObj only inherits them.)
 
-// .bss owned by this unit (0x80488228-0x804885E8).
 u8 gAnimPointColorTexBuffer[0x3C0];

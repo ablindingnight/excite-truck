@@ -44,7 +44,7 @@ struct NamePair {
 };
 
 
-// This unit's data, in the target's order (names from the symbol map).
+// This unit's data (names from the symbol map).
 // DUMP_DATA gBindingNameAliases {cstr,cstr}
 extern const NamePair gBindingNameAliases[21] = {
 #include "dumpdata/gBindingNameAliases.inc"
@@ -248,6 +248,8 @@ void GetBindingText(char* out, int len, Binding* binding) {
 
 void EnableKeyboardBindings(void) { gKeyboardBindingsDisabled = 0; }
 
+// The value of a binding from 0 to 1 (0 when its control does not exist): a pad axis (one direction, or the full range
+// either way), a pad button or direction, a mouse axis or button, or a key unless keyboard bindings are disabled.
 f32 GetJoystickAxisValue(const Binding* binding) {
     if (!ControlExists(binding)) {
         return 0.0f;

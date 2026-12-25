@@ -41,10 +41,8 @@ struct DState {
 };
 
 // The race director's per-car interface (CarBody::src, GetDeityCarByIndex), DeityCar's abstract base: its 0x40 table
-// follows DeityCar's in .data (zero slots = pure virtuals). Its six default implementations are tiny inline stubs;
-// the kept copies were emitted first by carbody (v14, IsImpaired, ClearImpaired), playcar (GetDriveTarget), aicar (v2C) and
-// crushmaster (Impair), each right after its first virtual caller through a DeityBlob* (weak, first definition wins). The inline
-// destructor's copy and the weak table come from DeityCar's constructor in deity.cpp. Class and member names unproven.
+// follows DeityCar's in .data (zero slots = pure virtuals). Its six default implementations are tiny inline stubs.
+// Class and member names unproven.
 struct DeityBlob {
     virtual void Reset(void) = 0;             // 0x08
     virtual void Update(void) = 0;            // 0x0C

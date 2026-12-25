@@ -67,6 +67,8 @@ void FreeTuneDash(void) {
     gTuneDashLayout = NULL;
 }
 
+// Draws the tune dashboard and returns whether it is active (input in the last 3.5 s): a page of items and values with
+// "^"/"v" for more, fading out after 2.5 s; when idle, inactivity_message until button 5 on pad 0 wakes it.
 int DrawTuneDash(void) {
     TextElem* text_elem;
     TextElem* n1;

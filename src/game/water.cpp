@@ -1,4 +1,4 @@
-// Water (0x802BECE4-0x802C0D70): the track's water plane. Colours and height come from the
+// Water: the track's water plane. Colours and height come from the
 // "Graphics" table of track.val. Each viewport gets a WaterSystem that draws a 64x16 vertex grid
 // from the camera out to the horizon, coloured between the near and far water colours and textured
 // with a reflection render target, plus a shimmer quad. The reflection is a WaterEnvMap that renders
@@ -337,6 +337,8 @@ static inline void LoadModel(s32* out, const char* name) {
     }
 }
 
+// Loads sunTex (sun is -2 when it does not exist), makes a 256x256 render target and a camera frame for each of the six
+// cube faces, and the quad that draws a face; drawn starts at 0, so RenderSides renders the faces when first used.
 inline Skybox::Skybox(const char* sunTex) {
     if (ResourceExists(sunTex)) {
         sun = LoadTextureByName(sunTex, 0);
@@ -623,6 +625,9 @@ u32 ArgbToRgba(u32 color) {
     return (g << 16 | b << 8) | (r << 24 | a);
 }
 
+// Draws the water: a 64 by 16 grid on the water plane along the camera's level heading, from the near plane to almost
+// the far plane, coloured from farWaterColor to nearWaterColor by view angle and mapped onto the env target, then a
+// shimWaterColor quad on the near plane below the water line.
 void WaterSystem::Draw(void) {
     ValMatrix cam;
     GetRenderCamera(&cam);

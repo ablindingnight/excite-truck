@@ -1,4 +1,4 @@
-// Stunt race ("betarace", 0x80149588-0x801561E8): BetaMaster is the GameMode behind the normal
+// Stunt race ("betarace"): BetaMaster is the GameMode behind the normal
 // excite races - per-car scores and stunts, coins and star pickups, the time limit, the place bonus
 // read from place_bonus.val, the HUD layouts (betalyt*.val), the pre-race overlay and the results
 // screen with its finish animation. Names are guesses apart from the allocation tags, keys and
@@ -1056,6 +1056,9 @@ s32 gPickupsAlive;  // pickups alive
 
 
 namespace {
+// Draws a car's stunt HUD: for the first pending stunt of each kind worth more than 0.5, its "stunt_<kind>" text and a
+// star per whole point (translucent while the racer slot camera is on); for the stunt being scored, its text between
+// hi_score_target and big_hi_score_target and its stars flying to hi_score_stars and then to score_star_art.
 inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
     int i;
     s32 tx = beta_car->tex[2];
@@ -1070,7 +1073,6 @@ inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
     static LocString sTurboTree("Stunt:TURBO_TREE_RUN");
     static LocString sRing("Stunt:RING");
     static LocString s360("Stunt:360");
-    // The stunt table is a static of this inline function: the target addresses it by its own symbol.
     static const StuntKind kinds[6] = {
         {kStuntAir, "air", 0}, {kStuntOffroad, "off", 0}, {kStuntDrift, "drift", 0},
         {kStuntTreeRun, "tree", 0}, {kStuntRing, "ring", 0}, {kStunt360, "360", 0},
@@ -1248,6 +1250,9 @@ namespace {
 static char kCleanRaceName[] = "Clean Race";
 }  // namespace
 
+// Fills the results strings (place, bonus, base and total score, time left, grades, stunt rows; the bonus counts up
+// over 1 s) and steps the finish animation: it starts with the bonus or no-bonus sound, signal 0 starts the count,
+// signal 1 pauses until go, signal 2 stops it. Returns 1 until it stops, or 0 with no animation.
 int FinishAnimation::Update(const CarResult* result, const StuntList* stunts, s32 coins) {
     const StuntLine* stunt_line;
     int i;
@@ -1491,6 +1496,9 @@ inline int Pickup::Take(const CarBody* race_car) {
     return 0;
 }
 
+// Steps a car each frame: adds coin and finished-stunt points to its score and moves the shown score toward it; after
+// the green flag an inactive car only works out its result. Otherwise fills the boost meter unless boosting (full for
+// 3 s it banks a boost when the race has no stars, else it takes a star); then sets popups, drive boost, turbo flags.
 void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles) {
     f32 add;
     int boosting;
@@ -1730,6 +1738,9 @@ inline void DrawBonanza(BetaMaster* master, int id) {
 
 }  // namespace
 
+// Draws a car's race HUD: high_score_title once the shown score beats the saved high score at a passing grade, the
+// score and the stunts; with the racer slot camera on, only the boost gauge (and the finish timer with 2+ players);
+// otherwise the finish timer, bonanza coins, landing messages and, outside tutorials, the time and lap HUD.
 void BetaCar::DrawHud(ILayout* layout, int view) const {
     CarBody* race_car = GetRaceCarRec(id);
     DState* info = race_car->src->State();
@@ -2176,6 +2187,9 @@ inline void BetaMaster::LoadOverlays(void) {
     coins.obj = LoadOverlayLayout("bonanza.val");
 }
 
+// Adds a_beta_finish.val to the animation manager with its bindings (the place_bonus, grade and total_score signals,
+// the results strings, background_box and difficulty_level), fills the strings with sample values and makes the
+// pr_score, pr_score_nobonus and pr_transition sounds.
 inline void FinishAnimation::Setup(void) {
     bool multi = GetPhysPlayerCount() > 1;
     int ws = IsWidescreen();
@@ -2386,6 +2400,9 @@ static inline void LoadPickupModels(void) {
     gPickupZDrawTexture = LoadTextureByName("zdraw.tex", 0);
 }
 
+// Builds a star trigger from node: trigglow.tex, the node's action sequence and "visible"; "type" is read but kind is
+// then set to kPickupSpin. Sits on the ground at the centre of the "boundN" points, with a "spinvol" solid box sized
+// from morph_bubble.mod (the first pickup loads it); keeps the racing line's heading in angle for Update to turn it by.
 inline Pickup::Pickup(ValueNode* node) {
     V2 c;
     V2 dir;
@@ -2607,6 +2624,9 @@ inline void Pickup::Update(void) {
     }
 }
 
+// Steps the stunt race each frame: the stars, the pre-race sound 8 s before the green flag and the clock at it, each
+// car (retired when out of time; coins turned on at grade 0; ring effects scored; a finished car's finish animation),
+// the bumps, then the clock (stopped when no player is racing) and its sounds.
 inline void BetaMaster::Update(void) {
     int found;
     f32 lead;
@@ -2806,8 +2826,7 @@ inline void BetaMaster::DrawGround(void) {
 
 // ---------------------------------------------------------------------------------------------------
 // Drawing the morph triggers: a spinning question mark in a bubble, a turning bar, or the full morph
-// gadget. The small colour/palette helpers are defined after their users, so the users call their weak
-// copies.
+// gadget.
 
 f32 GetPickupColorPulse(void);
 
@@ -2838,9 +2857,7 @@ inline void BetaMaster::DrawEffects(void) {
     UpdateRingSet();
 }
 
-// Name unproven: the bubble models (spinning question mark or morph gadget) share one drawing helper. With DrawMorph's
-// body its inline estimate is over the budget, so Draw expands it but keeps every call in it (UseColor, DrawSpin,
-// DrawMorph), and their weak copies follow Draw in reverse first-use order like the original.
+// Name unproven: the bubble models (spinning question mark or morph gadget) share one drawing helper.
 inline void Pickup::DrawModel(Color col, bool spin) {
     if (spin) {
         UseColor(col);

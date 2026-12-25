@@ -98,6 +98,9 @@ void InitializeVehiclePhysicsParams(CarSetup* s) {
     s->wheelLock = DegToRad(30.0f);
 }
 
+// Starts from the default car and reads the "Chassis", "Transmission" and "EngineNormal" nodes into the setup in metric
+// units: mass and size, gears, the engine, then from "Chassis" the grip, brakes, sway, ride height, steering and each
+// wheel's spring, shock and bump stop values. Every wheel radius is set to 2.
 void LoadCarChassisParams(CarSetup* s, ValueTable* table) {
     InitializeVehiclePhysicsParams(s);
     ValueNode* node = table->FindChild("Chassis");

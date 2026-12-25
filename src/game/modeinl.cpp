@@ -20,14 +20,14 @@
 // Their original header context is unproven.
 // Forward declaration for the weak Dot body; its inline header would define that body twice.
 
-// The race and tree-hit listener interfaces: this is the first unit that emits their weak all-pure (zeroed)
-// vtables, so boostman/treehit and the rest link to these copies. The constructors below are stripped by the linker.
+// The race and tree-hit listener interfaces.
+// The constructors below are stripped by the linker.
 #include "game/carlisten.h"
 
 #include "game/physlistener.h"
 #include "game/gamemode.h"
 
-// Wii only: unused constructors that make this unit emit the two interface tables, which the linker strips.
+// Wii only: unused constructors, which the linker strips.
 // LongImpl/ShortImpl are placeholders with no defined virtuals, so a PC build would need their vtables; it gets the
 // interface tables from boostman/treehit instead.
 #ifdef __MWERKS__
@@ -54,7 +54,7 @@ LongImpl::LongImpl(void) {}
 ShortImpl::ShortImpl(void) {}
 #endif
 
-// Stripped by the linker; keeps the constant pool in target order.
+// Stripped by the linker.
 // C name: still a placeholder name for a stripped function; it can switch once it has a real name.
 extern "C" int fn_modeinl_Consts(f32 x) {
     return (x == -1.0f) + (x == -2.0f) + (x == 3.0f) + (x == 0.5f) + (x == 0.0f) + (x == 1.0f);

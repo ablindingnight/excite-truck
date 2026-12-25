@@ -470,6 +470,9 @@ int IsMemCardPresent(void) { return 1; }
 
 bool gFirstMemcardRead = true;
 
+// Reads size bytes of the NAND file name into dst once any save in progress is done; returns 1 on success, else 0.
+// A bad banner.bin with no file means a new user (space is checked on the first read); only one of them, or a short
+// read, asks to delete the corrupt save (a -4 read shows the NAND wear dialog instead).
 int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
     NANDFileInfo file;
     FileNameGuard guard(name);

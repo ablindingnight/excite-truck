@@ -1,4 +1,4 @@
-// Main game loop (0x8000AC98-0x8000C7CC): the table of game modes (draw / key / update / enter /
+// Main game loop: the table of game modes (draw / key / update / enter /
 // leave hooks), mode switching, key routing, per-viewport racing cameras, the idle timeout and the
 // race run loop with its post-race bookkeeping. "gameloop" strings name the unit; function names
 // are guesses.

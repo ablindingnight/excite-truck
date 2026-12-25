@@ -1,4 +1,4 @@
-// Car UI model (0x80253258-0x80257284): the car shown in the menus (body, shadow, wheels and the
+// Car UI model: the car shown in the menus (body, shadow, wheels and the
 // efx bone mesh read from the car's .car folder), its resource loader and the menu state that
 // draws it. Names are guesses apart from the file names, value keys and messages.
 // Main types: CarUIModel, CarUIScreen; the resource loaders are asynchronous.
@@ -46,8 +46,7 @@ struct CarSetup;
 #include "game/strcopy.h"
 #include <math.h>
 #include "game/groundvis.h"
-// Helper unproven: the game has 2250.0f (the far clip passed in CarUIScreen::Draw) as the unit's first constant, so
-// this unused function compiled before any other code. The linker drops it; the constant stays.
+// Name unproven; stripped by the linker. 2250.0f is the far clip CarUIScreen::Draw passes.
 static f32 FarClip(void) { return 2250.0f; }
 
 // Mtx33: mtx33.h.
@@ -364,7 +363,6 @@ void CarUIModel::DrawEfx(void) {
 
 
 // The custom view: the zero-filled copy of its table is the 0x28 bytes after UICustomControl's.
-// Declared first: the compiler emits a unit's weak vtables in reverse declaration order.
 
 // A named async resource set shared between car views.
 struct ResourceLoader {
@@ -793,6 +791,9 @@ void CarUIScreen::Deactivate(void) {
 }
 
 
+// Each frame for the view at x, y, w, h: loads "<carName>.car" 0.45 s after Load asked (at once when none is loaded)
+// and swaps the model in when ready; fades the model colour to anim over 0.25 s; view 0 adds spin particles for the
+// shining views; after 2 s the camera turns once every 15 s. dt is 0 while taking a screenshot.
 void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
     gCarUIFrameTime = dt;
     if (IsTakingScreenshot()) {
@@ -987,6 +988,9 @@ static inline void SetFloorVertex(TVtx* dst, f32 x, f32 y, f32 z, u32 color) {
     dst->v = 1.333f * z;
     dst->color = color;
 }
+// Draws the showroom floor (Draw, mode 1): fills the screen white, draws the model's reflection through a camera
+// mirrored in y, washes it with translucent white, then draws a 150-segment disc of tex at the wheel bottoms that fades
+// out toward its edge.
 void CarUIScreen::DrawFloor(f32 a, u32 color) {
     FillScreen(-1);
     ValMatrix saved = *GetCameraMatrix();
@@ -1069,6 +1073,9 @@ struct ColorState {
     u8 alpha;   // offset 0x10
 };
 
+// Draws the car view: poses the model in its slot, sets the camera and lights (brighter ambient in mode 1), then the
+// floor (mode 1), background, ground, the shadow (mode 0; four, one per light direction, in mode 1), the model (black
+// fog when tinted, stunt fog when shining), the second background layer and the particles.
 void CarUIScreen::Draw(void) {
     ValMatrix saved;
     saved = *GetCameraMatrix();

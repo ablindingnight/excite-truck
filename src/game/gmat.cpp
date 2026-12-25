@@ -1,4 +1,4 @@
-// Ground materials (0x802B0628-0x802B1D38): "umat" ground materials from the world's material table. Each
+// Ground materials: "umat" ground materials from the world's material table. Each
 // material ("matN" with a "ground" subtable) is a layer of up to six blended textures with uv scales, a
 // detail texture and on/off-road surface types. Per frame the ground builder adds vertices and 24-index
 // triangle batches into 65 lists keyed by layer mask; drawing walks the layers and their lists, then draws

@@ -1,4 +1,4 @@
-// Minimal world (0x802526E0-0x80253258): a tiny rigid-body sandbox where trucks are dropped on a
+// Minimal world: a tiny rigid-body sandbox where trucks are dropped on a
 // ring of radius 325 around the origin and kept circling at a set speed. The slot table mirrors each
 // body for the caller. Names are guesses apart from the timeout message.
 #include "game/v2.h"

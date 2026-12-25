@@ -100,8 +100,8 @@ inline PanelVol::PanelVol(void) {
 
 // C name: still a placeholder name for a stripped function; it can switch once it has a real name.
 extern "C" {
-// Stands in for a function the linker stripped: the unit's constant pool starts with 0 and 1, which nothing before
-// ShedPanel's -1 uses. What it did is unknown.
+// Stands in for a function the linker stripped.
+// What it did is unknown.
 int fn_panelvol_Consts(f32 x) { return (x == 0.0f) + (x == 1.0f); }
 }
 

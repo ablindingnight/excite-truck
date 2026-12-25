@@ -259,6 +259,9 @@ BOOL IsEveAllowed(ValueNode* node) {
 
 void CheckNoField(const char* key, ValueNode* node, const char* what);
 
+// Fills a Track from an "eve" or "myo_eve" node: league, "track" (which must exist), title, car_class and
+// "chassis_allowed", panicking on bad values or contest-only keys; then adds each "contest" child to gEventTable
+// (event_type, laps, max_cars, terrain, rounds, purse). A track with no contests panics.
 void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
     char leagues[0x100];
     char title[0xC0];

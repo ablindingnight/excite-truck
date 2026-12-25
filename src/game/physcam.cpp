@@ -1,4 +1,4 @@
-// Physics camera (0x80270B00-0x80273B4C): the camera definitions file ("camera3.val") with its
+// Physics camera: the camera definitions file ("camera3.val") with its
 // cam/radius/group/event/fov/shakey/rumble fields, camera region lookup ("find_best_region"),
 // pit-mode checks and the angle/range helpers. Names are guesses apart from the strings.
 // Also the TV camera views. Talks to: cammgr, camstate, namedcam, idealline, ground, res.
@@ -357,7 +357,6 @@ int find_best_region(CarBody* car, int type) {
     int altIdx = -1;
     if (gCamRegionsUseLongitude) {
         IdealFollower* track = car->src->Ideal();
-        // The shipped game takes this global's address once, before the playback test; both branches store through it.
         f32* heading = &gCamRegionLongitude;
         if (IsPhysicsPacketPlayback()) {
             ILPos pos = DecodePackedLinePosition(track, car->ilpos);

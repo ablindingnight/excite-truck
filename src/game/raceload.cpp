@@ -1,4 +1,4 @@
-// Race resource loading (0x80009DC8-0x8000AC98): fills the racer slots from the chosen drivers and
+// Race resource loading: fills the racer slots from the chosen drivers and
 // vehicles (plus "Trailer" slots), builds the track/resource/weather .trk names for the event and
 // loads/unloads the track, car and overlay resources. Names are guesses.
 // PreloadRace is the entry point; it also queues the sound resources, then waits for and unloads them.

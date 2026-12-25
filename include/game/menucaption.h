@@ -5,7 +5,6 @@
 
 // A nonzero size gives the capacity of a text buffer the menu may rewrite. Helper name unproven.
 static inline MenuItem CaptionItem(const char* name, const char* text, size_t size) {
-    // The shipped game reads the buffer size back from memory as an int.
     return MenuItem(name, 3, text, *(int*)&size, 0);
 }
 

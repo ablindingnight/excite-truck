@@ -59,8 +59,7 @@ void ExitWithCallbacks(s32 exit_code) {
 }
 
 
-/* .bss owned by this unit (0x8041D728-0x8041D78C): callback lists -1..3. */
+/* Callback lists -1..3. */
 CallbackList gCallbackLists[5];
 
-/* .sbss owned by this unit (0x8055DF00-0x8055DF09). */
 u8 gRaceAbortRequested;

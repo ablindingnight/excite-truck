@@ -10,11 +10,8 @@
 
 // The menu widget framework shared by uiapi.cpp and widgets.cpp.
 // Class, helper and slot names are unproven, apart from the allocation tags noted below; the slot names follow the
-// calls in widgets.cpp. Every widget vtable in the
-// two units derives from UIWidget, whose own vtable is emitted by widgets.cpp (its destructor, the key function, is
-// defined there). The default slots are in-class inlines: every unit emits weak copies of the ones its tables need,
-// and the linker keeps the first in link order, which are uiapi's (0x80215414.. and 0x80215BAC..). Slots
-// 1C/20/24/64/7C/80, the constructors and the destructor are ordinary functions of widgets.cpp.
+// calls in widgets.cpp. Every widget vtable in the two units derives from UIWidget. The default slots are in-class
+// inlines; slots 1C/20/24/64/7C/80, the constructors and the destructor are ordinary functions of widgets.cpp.
 
 struct UIWidgetProperty {
     void* value;   // 0x0
@@ -92,8 +89,7 @@ public:
     void* stylePtr;                               // 0x240
 };
 
-// A widget that drags its window by its stored offset (no constructor in widgets.cpp, so the
-// table is emitted for its key function). Declared before UILabel (its vtable follows UILabel's).
+// A widget that drags its window by its stored offset.
 class UIDragArea : public UIWidget {
 public:
     virtual void PressPrimary(int x, int y);
@@ -116,9 +112,8 @@ public:
     int textX, textY, background_depth, textStyle;   // 0x244: text x/y offsets, background depth, style ID
 };
 
-// uiapi's key binding widget: calls its mapped action when the key is pressed. Declared before UIImage
-// because its vtable follows UIImage's (vtables come out in reverse declaration order).
-// No declared destructor (implicit: 0x80215348); HandleKey is an inline of uiapi.cpp.
+// uiapi's key binding widget: calls its mapped action when the key is pressed.
+// No declared destructor (implicit); HandleKey is an inline of uiapi.cpp.
 class UIHotKey : public UIWidget {
 public:
     virtual int HandleKey(int pressed);
@@ -132,16 +127,15 @@ public:
     }
 };
 
-// Abstract base of the image drawers, all in-class inlines. uiapi is the first unit in link order to need them, so
-// its weak copies are the ones kept; widgets' copy of the table is the zero-filled duplicate.
+// Abstract base of the image drawers, all in-class inlines.
 // The two draws are overloads of one name with the 6-argument one declared first, which decides their slots
 // (6-argument 0x0C, 4-argument 0x10).
 class UIImage {
 public:
     virtual inline ~UIImage(void);
 
-    virtual void Draw(int x, int y, int a, int b, int c, int frame) { Draw(x, y, a, frame); }  // 0x80215828
-    virtual void Draw(int x, int y, int a, unsigned int frame) {}              // 0x80215824
+    virtual void Draw(int x, int y, int a, int b, int c, int frame) { Draw(x, y, a, frame); }
+    virtual void Draw(int x, int y, int a, unsigned int frame) {}
     virtual void Rect(int x, int y, int* left, int* top, int* right, int* bottom) = 0;
 
     virtual int Hit(int x, int y, int testX, int testY) {                      // tests Rect

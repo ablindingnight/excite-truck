@@ -1,4 +1,4 @@
-// Low-level Wii AX/SPU audio layer (0x802E4D84-0x802E6B48): ARAM sample cache, voice channel pool, WPAD speaker
+// Low-level Wii AX/SPU audio layer: ARAM sample cache, voice channel pool, WPAD speaker
 // routing, and streaming audio playback. Originally imported from github.com/orangedude27/excite-truck (CC0); now
 // typed C++. Talks to: voicesnd, strmbank, spubank, res, mem, kernel, Revolution AX/WPAD SDK.
 #include "revolution/WPAD/WPAD.h"
@@ -34,9 +34,7 @@
 #include <revolution/AX/AXVPB.h>
 #include "game/sysconfig.h"
 
-// Compiled as C++ (2026-11-03): the unit owns a ModuleTag registered by its static initializer (the 8-byte function
-// after the code, formerly the separate split unk_802E6B48) and the globals after it (.sbss 0x8055FF70..0x8055FFB8,
-// definition order = address order).
+// The unit owns a ModuleTag registered by its static initializer.
 struct SpuSample;
 int gSpuPackageCount;
 void* gSpuAramAllocation;
@@ -881,7 +879,6 @@ void UpdateSpuVoices(void) {
         }
         bool muted = IsHomeButtonActive() || IsDiscErrorActive();
         level = OSDisableInterrupts();
-        // Walks the voices by byte offset, as the shipped game does.
         for (i = 0, off = 0; i < 0x20; i++, off += sizeof(SpuVoice)) {
             v = (SpuVoice *)((unsigned char *)SPU_VOICES + off);
             wasPlaying = v->wasPlaying;
@@ -1116,7 +1113,6 @@ void SpuNotifyRemoteConnection(int channel, int result) {
     SpuHandleWpadConnect(channel, result);
 }
 
-// .bss owned by this unit (0x804FC558-0x804FC8B0), in address order.
 char gSpuPackageNames[8][0x20];
 unsigned int gSpuRemotesUsed[10];
 float gRemoteSpeakerVolumes[4];

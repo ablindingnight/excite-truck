@@ -1,4 +1,4 @@
-// Sounds (0x802062E8-0x80207960): starting and stopping the sound system, the game sound classes
+// Sounds: starting and stopping the sound system, the game sound classes
 // (2D, 3D with distance, panning and doppler from the listeners, and the "dash" sounds heard only by
 // one player) and their state machine against the device sound, plus defaults of the Mixer and Sound
 // interfaces. Names are guesses apart from the class names, pool and messages.

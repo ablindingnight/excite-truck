@@ -1,4 +1,4 @@
-// Free-flying blimp/debug camera (0x8026B844-0x8026E224): manual camera fly-through, pad input, and pose update.
+// Free-flying blimp/debug camera: manual camera fly-through, pad input, and pose update.
 // Originally imported from github.com/orangedude27/excite-truck (CC0); now typed C++. Names unproven.
 // Talks to: cammgr, camframe, camrec, carbody, joy, keybd, eventq, vidsetup.
 #include "game/vidsetup.h"
@@ -30,8 +30,7 @@
 #include "game/quat.h"
 #include "game/vec3_inl.h"
 
-// The unit's module tag, registered by its static initializer (the 8-byte function after the code, formerly the
-// separate split unk_8026E224).
+// The unit's module tag, registered by its static initializer.
 
 extern CamGate gFlyCamGate;
 
@@ -186,11 +185,8 @@ static __inline int CamIsZero(const ValVec3* v) {
 }
 
 
-// The debug camera, once a frame: the mode button cycles keyboard / pad / free camera control of the saved
-// frame (the pad modes move whichever camera is current), then the replay cameras follow their car.
 // Helper name unproven: the orbit camera's two keyboard axes from the d-pad bits. Forward/back (z) tests its plus
-// key first, strafe (x) its minus key first. Strafe is returned, forward/back goes out through z. The shipped game
-// reads the keys here and builds the level move vector in SetFlat below, each as a small function of its own.
+// key first, strafe (x) its minus key first. Strafe is returned, forward/back goes out through z.
 static inline f32 OrbitKeys(JoyStatus& pad, f32 speed, f32& z) {  // name unproven
     f32 x = 0.0f;
     z = 0.0f;
@@ -221,6 +217,9 @@ static __inline void SetFlat(ValVec3* v, f32 x, f32 z) {
     f32 y = 0.0f;
     v->Set(x, y, z);
 }
+// The debug camera, once a physics tick (nothing while taking a screenshot): button map entry 10 cycles pad and fly
+// camera control (the keyboard stands in for the pad when it reads); the pad orbits gFreeCamPose (pad bit 0x10) or
+// moves it or the blimp camera by gBlimpCamMode. With player set, blimp mode 1 aims at the target car, 2 follows it.
 void UpdateDebugCamera(int player) {
     JoyStatus pad;
     JoyStatus keys;

@@ -1,4 +1,4 @@
-// Global game time (0x80236550-0x80236728): tick bookkeeping with pause/resume, a seconds accessor and an
+// Global game time: tick bookkeeping with pause/resume, a seconds accessor and an
 // auto-reset before the float conversion loses precision. Names are guesses apart from the message.
 #include "game/common.h"
 #include "game/mathutil.h"

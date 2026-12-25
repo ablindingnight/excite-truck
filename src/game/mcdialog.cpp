@@ -88,6 +88,9 @@ enum MemCardStatus {
     kMcChecking = 10     // "Checking..."
 };
 
+// The memory card status callback: shows mem3line.lyt with a title and three lines for status (error statuses add an
+// explanation, an unknown one asks for another card), lights the circles for the stage, and runs the box until 100 ms
+// have passed (IsMemCardMessageDone).
 void ShowMemCardStatus(int status) {
     char title[32] = {0};
     char line1[128] = {0};

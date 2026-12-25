@@ -5,7 +5,7 @@
 #include "game/rmtx.h"
 #include "game/collvol.h"
 
-// The rigid body (vtable emitted by rigid.cpp, which defines Init, its first non-inline virtual): a collision
+// The rigid body: a collision
 // volume with mass, inertia, velocities, accumulated forces and the impulses other shapes pushed on it this
 // step. The empty or constant virtuals (vf18, vf2C, vf40, vf3C) are inline. NotifyAll is an inline member
 // whose body sits in rigid.cpp; other units do not call it. Field and method names unproven unless a string names them.
@@ -50,7 +50,7 @@ public:
     void Flush(RVec3* out_force, RVec3* out_torque);
     void SetState(const ValMatrix* pose, const RVec3& linear_velocity, const RVec3& angular_velocity);
     void UpdateCell(void);
-    const RVec3* Vel(void);  // inline, defined in ball.cpp after its first use (weak copy 0x8017EAFC)
+    const RVec3* Vel(void);  // inline, defined in ball.cpp after its first use
     f32 Mass(void) const { return mass; }
     Corner* contacts;  // offset 0xD0
     f32 mass;           // offset 0xD4

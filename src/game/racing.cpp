@@ -1,4 +1,4 @@
-// Racing HUD (0x80013BD0-0x80016354): the per-player RacingOverlay drawn during a race - lap counter,
+// Racing HUD: the per-player RacingOverlay drawn during a race - lap counter,
 // lap/best/last timer box, place, damage text, progress bar and standings, wrong-way/reset prompts,
 // the arena score, the track map and the engine temperature gauge with its 3D needle. Names are
 // guesses.

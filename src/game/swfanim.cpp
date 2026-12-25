@@ -125,6 +125,9 @@ void SwfAnim::Reset() {
 }
 
 
+// Gets the "SWF2" resource into data (an error print and no data when it is missing; a version other than 1 panics).
+// The first time after it is loaded, byte-swaps it in place and turns its offsets into pointers: the header, tables,
+// textures, shapes and each frame's items.
 void SwfAnim::LoadFile(const char* name) {
     s32 size = 0;
     bool firstLoad = 0;

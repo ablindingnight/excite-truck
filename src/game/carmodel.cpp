@@ -590,7 +590,7 @@ void DrawDashboardOverlay(CarModel* m) {
         s = 1.0f - m->car->drive_brake;
         ScaleVector(&bone_vectors[3], k, s);
         bone_vectors[20] = bone_vectors[1];
-        bone_vectors[21] = bone_vectors[21];  // the target loads and rewrites both
+        bone_vectors[21] = bone_vectors[21];  // no-op self-copies, kept on purpose
         bone_vectors[22] = bone_vectors[22];
         CalculateSliderPosition(&m->speedoSlider, &bone_vectors[4].x, &bone_vectors[5].x);
         DrawModelMasked(m->chassis, &m->frame, (u32)mrCreateBoneVectorCommand(1, &bone_vectors[1], 22), 0xFFFFFFFF);

@@ -7,9 +7,7 @@ class MenuWidgetBase;
 static inline void SetItem(MenuWidgetBase* w, u8 selected, s32 player);
 
 // A menu value widget: an option cycler shown on a menu row (the vptr follows the base data, at +0xC).
-// MenuWidgetBase's virtuals UsesOwnSelection..IsConfirmable (__vt__14MenuWidgetBase, 0x8033D750) and
-// MenuWidget's
-// HasPrevious/HasNext are the weak copies uiapi.cpp emits after its __sinit (IsSelectedForKeyChannel is const); __vt__10MenuWidget is at 0x8033D720. Derived widgets:
+// Derived widgets:
 // controls' ControlsChoiceFields, popwarn's ValueLabel, setmenu's StringMulti, unitmenu's ValueMulti.
 //
 // Declarations only: include menuwidget_inl.h in units that also define the inline virtual bodies;

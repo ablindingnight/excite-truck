@@ -56,6 +56,9 @@ struct CornerPool {
 
 CornerPool* gCornerAllocator;
 
+// Pushes the body back from the ground at this contact corner (nothing when the corner's offset points up in world
+// space): measures how deep the corner is below the ground and applies a spring force with capped friction through
+// OnHit and a contact impulse through Push. Above the ground it clears vel.
 void Corner::Hit(RigidBody* body) {
     const RVec3& c = pos;
     RVec3 hit;

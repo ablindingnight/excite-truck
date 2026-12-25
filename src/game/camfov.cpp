@@ -108,9 +108,6 @@ extern f32 gReferenceFov;
 extern f32 gBoostFov;  // boost fov
 extern f32 gNormalFov;  // normal fov
 
-// Mul: a product whose constant arrives as an inline parameter (a literal written in a multiply is always the
-// first operand; retail has the variable first at these sites). AddScaledF: o = a + d * s; retail loads the scale once.
-
 // The view angle for the camera: blended from the last one (0x194) toward the speed-based angle, or
 // toward the boost angle while boosting (not while an AI driver is in mode 1).
 f32 CalculateCameraFieldOfView(const CamRec* cr) {
@@ -244,7 +241,7 @@ void UpdateCameraHeightTracking(CamRec* cr, ValVec3* pos, ValVec3* target) {
         }
     }
     lift = MaxF(0.0f, r->v[1]);
-    f32 span = 0.2f;  /* Unused local, unproven: retail creates 0.2 in the pool here with no code that reads it. */
+    f32 span = 0.2f;  /* Unused local, unproven. */
     top = MaxF(gCamLiftParams[3], 0.1f + gCamLiftParams[2]);
     k = LerpRange(gCamLiftParams[2], top, 0.0f, 1.0f, lift);
     pos->y = pos->y + gCamLiftParams[0] * k;
@@ -611,7 +608,7 @@ void UpdateChaseCameraView(CamRec* c) {
     c->view_direction_state = on;
 }
 
-// The four view angles are set by the static initialiser in retail (not constant data): 75, 95, 125 and 110 degrees.
+// The four view angles are set by the static initialiser (not constant data): 75, 95, 125 and 110 degrees.
 f32 gLowSpeedFov = DegToRad(75.0f);
 f32 gReferenceFov = DegToRad(95.0f);  // reference field of view
 f32 gBoostFov = DegToRad(125.0f);

@@ -1,4 +1,4 @@
-// Race awards (0x801CB2D8-0x801CEC80): the "StatsModule" that watches a race's statistics. One StatHandler
+// Race awards: the "StatsModule" that watches a race's statistics. One StatHandler
 // per tracked stat type (int or real) holds the player's record plus the best other event's record; pushing
 // a value that beats them queues a "live update" pop-up (awards_lyt.val). It also takes the place, score,
 // grade and race time once per race, feeds achievements and the high-score table, and runs the records

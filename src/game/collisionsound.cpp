@@ -1,4 +1,4 @@
-// Collision sounds and their replay messages (0x801B32C8-0x801B45E0).
+// Collision sounds and their replay messages.
 // "CollisionSoundMan": picks and plays crash and scrape sounds from contacts, from pooled sound slots,
 // and registers replay message handlers so they replay too.
 // Talks to: sound, physreplay, deity, carbody.
@@ -26,7 +26,7 @@
 #include "game/sound.h"
 #include "game/deity.h"
 
-// A collision-sound value (vtable lbl_80335DAC; class name unproven).
+// A collision-sound value (class name unproven).
 struct Entry {
     inline Entry(void);  // inline member constructor
     virtual inline ~Entry(void);

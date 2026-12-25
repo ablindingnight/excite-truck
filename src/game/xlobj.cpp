@@ -1,4 +1,4 @@
-// Extra ground layers (0x802B8E50-0x802BB87C, "xlobj"): textured decals laid over the ground - the
+// Extra ground layers ("xlobj"): textured decals laid over the ground - the
 // racing-line road strips built from the path sets, tree shadows and placed ground objects. Each decal
 // is filed under its texture ("xlte" entries sorted by priority) and binned into the ground cells it
 // touches at every grid level; per frame the ground builder hands each cell's triangle strips to the
@@ -627,6 +627,9 @@ static inline void DrawEntryStrips(Item* it, void* verts, int nverts) {
     }
 }
 
+// Draws the queued items of each priority-999 texture entry: shadows (types 0 and 1) as fans, each with its own texture
+// matrix, and road objects (type 2) as strips over the SWL map with the road opacity texture. Entries with texture -2
+// are only cleared.
 void DrawPrio999Decals(ValVec3* verts, int nverts) {
     u16 **d;
     Block<u16*> *c;

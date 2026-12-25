@@ -218,6 +218,9 @@ void InitializeFlipFrame(FlipFrame* f) {
     f->color = 0xFFFFFFFF;
 }
 
+// Returns the flip book named res, loading it if needed: the "default" blocks and then cfg give the frame defaults,
+// and each "frame" block becomes a frame (a book loaded with cfg gets no name, so later lookups do not find it).
+// Returns 0 when res is missing, has no frames or a frame fails to parse; otherwise the book gains a reference.
 FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg) {
     int frames;
     FlipBook* b = FindFlipBookByName(res);

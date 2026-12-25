@@ -1,4 +1,4 @@
-// Sound dashboard (0x8020BCE4-0x8020C140): a debug overlay listing sample volumes, with keys to pick
+// Sound dashboard: a debug overlay listing sample volumes, with keys to pick
 // and adjust them and write sounds.txt. Names are guesses apart from the strings.
 // Titled "SOUND DASH". Talks to: voicesnd, spu, file, uitext.
 #include <stdio.h>

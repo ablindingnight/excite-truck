@@ -1,4 +1,4 @@
-// Menu data helpers (0x8022D228-0x8022E0EC): a fixed string list, the UI table text buffer (rows of
+// Menu data helpers: a fixed string list, the UI table text buffer (rows of
 // fixed-width columns, "UITB"), cycling name/value lists, a list of 16-character names and the option
 // values the menus edit (a float slider shown with "%1.*f" and an integer value), all with clamped
 // stepping and 0..1 fractions for sliders. Names are guesses apart from the allocation tags.
@@ -92,7 +92,7 @@ char* StringList::Get(int i, int* flag) const {
     return 0;
 }
 
-// Not in the shipped game (stripped by the linker); kept for its string.
+// Not in the shipped game (stripped by the linker).
 void StringListCheck(StringList* list, int i) {
     if (i >= list->used) {
         DebugPrint("Entry %d does not exist", i);

@@ -1,4 +1,4 @@
-// gText (0x80231504-0x80234D44): bitmap fonts ("GTEX" files, byte-swapped when built big-endian), a
+// gText: bitmap fonts ("GTEX" files, byte-swapped when built big-endian), a
 // font tracker with reference counts, UTF-8 string drawing and measuring, escape sequences that draw
 // gArt pictures inline ("esc_seq.val"), outlined text, word-wrapped and vertical text, and a buffer of
 // text drawn later in-game. Names are guesses apart from the strings.
@@ -562,7 +562,7 @@ void SetOutlineColor(u32 mask) { gOutlineColor = mask; }
 
 void SetDefaultOutlineColor(void) { gOutlineColor = gDefaultOutlineColor; }
 
-// adv is the one-float FloatVal, as in the shipped game: an escape's width is handed back through it.
+// adv is the one-float FloatVal: an escape's width is handed back through it.
 static inline int EscWidth(const char* text, int& i, f32 h, FloatVal& adv) {
     EscSeq* escape;
     if (text[i] == '\\') {
@@ -1033,7 +1033,6 @@ int GetQueuedTextLength(void) {
     return total;
 }
 
-// The shipped game loads the text buffer pointer a second time at its one use, so it is passed by reference here.
 // Name unproven.
 static inline const char* ItemText(TextItem*& items, int idx) { return items[idx].text; }
 

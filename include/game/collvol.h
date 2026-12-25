@@ -7,7 +7,7 @@
 
 extern f32 gPhysicsTickAlpha;  // phystask.cpp
 
-// The collision volume (vtable 0x80331C70, emitted by collvol.cpp): a physics object's set of collision shapes
+// The collision volume: a physics object's set of collision shapes
 // with its frame, world frame and last frame's world frame. collvol.cpp defines most members; phystask.cpp defines
 // Notify. Slot names stay vfNN where no string names them.
 

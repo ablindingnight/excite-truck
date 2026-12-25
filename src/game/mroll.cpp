@@ -1,4 +1,4 @@
-// Car select widgets (0x8023FE20-0x80243460): the per-player join/leave widget ("JoinLeaveWidget"),
+// Car select widgets: the per-player join/leave widget ("JoinLeaveWidget"),
 // the car icons ("caricona.art"), colour and stat labels ("UICar:COLOR%d", "UICar:STAT_%i_TEXT_%i")
 // and the list selection state. Names are guesses apart from the strings.
 // Roll call: MenuDoRollCall, CarPicker, ColorPick.
@@ -203,7 +203,6 @@ public:
 };
 
 
-// File-local: the "" in SetSlot is one of the file's pooled strings.
 namespace {
 // A player's car choice list: a menu state over the rows (class name unproven).
 class CarSel : public UICustomControl {

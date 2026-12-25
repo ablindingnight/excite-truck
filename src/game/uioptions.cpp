@@ -225,7 +225,7 @@ public:
 };
 
 static OptValues sCur;
-static OptValues sSaved;  // lbl_80498730
+static OptValues sSaved;
 s32 gOptionsMenuIndex = -1;
 EraseButton* gEraseButton;
 

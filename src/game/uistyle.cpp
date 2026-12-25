@@ -109,8 +109,6 @@ void LoadInputFieldStyles(void);
 
 
 
-// .data (in retail order): defined before the functions so the per-string pieces can be static.
-
 template <class T> static inline T StyleMinimum(const T& a, const T& b) {
     return a < b ? a : b;
 }

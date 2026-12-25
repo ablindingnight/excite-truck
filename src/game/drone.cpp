@@ -514,7 +514,7 @@ void HermiteDrone::UpdateReverse(f32 dt) {
     if (path_data->count - 1 != seg % path_data->count) {
         // The previous key, picked as Ping does; the key array is kept for the next two.
         int i = seg - 1;
-        // The shipped game fetches the path again here, as it does in its sibling update functions.
+        // The path is fetched again, as in its sibling update functions.
         HermitePathData* curve_path = entry->data;
         HermiteKey* keys;
         int count = curve_path->count;
@@ -736,8 +736,8 @@ template <class MAN, class P> void DroneTMH<MAN, P>::Init(TObj* o) {}
 
 template <class MAN, class P> void DroneTMH<MAN, P>::Swap(TObj* o) {}
 
-// The scene owns the manager (AddMListObject registers it), so the handler never deletes it. The delete that never
-// runs has to stay. Spelling unproven.
+// The scene owns the manager (AddMListObject registers it), so the handler never deletes it.
+// Spelling unproven.
 static const bool kHandlerOwnsManager = false;
 
 template <class MAN, class P> DroneTMH<MAN, P>::~DroneTMH(void) {

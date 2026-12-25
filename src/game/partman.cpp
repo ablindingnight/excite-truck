@@ -1,4 +1,4 @@
-// Particle manager (0x8028DF58-0x80291784): particle systems built from .val tables ("Max_particles",
+// Particle manager: particle systems built from .val tables ("Max_particles",
 // "Spew_rate", colour/size/alpha ramps...), shared by name with a reference count, kept in a ring buffer
 // of particles per system, sorted by priority bucket and texture for drawing, and drawn as camera-facing
 // quads in batches of eight (plain, animated flipbook, and rotating/shaded variants). Names are guesses
@@ -112,8 +112,8 @@ struct TypeEntry {
     s32 refs;       // offset 0x14
 };
 
-// PartTweak's base, the editing interface (names unproven). Every slot is pure; its table is emitted here because
-// CreateEditInterface constructs a PartTweak. vf18/vf1C still have bodies: empty functions that PartTweak's
+// PartTweak's base, the editing interface (names unproven). Every slot is pure.
+// vf18/vf1C still have bodies: empty functions that PartTweak's
 // overrides call.
 struct TweakBase {
     virtual ~TweakBase(void) = 0;
@@ -336,6 +336,9 @@ int FindParticleTypeIndex(const char* name) {
 
 PartParams::PartParams(void) { memset(this, 0, sizeof(PartParams)); }
 
+// Fills params from a track effect node: "Type" (an unknown name is fatal), the count, life, spew, spread, motion,
+// size, alpha and angle settings, the colour (one Bright_ ramp, Start_color to End_color, or one ramp per channel;
+// tint_override fixes it), then the animation frames.
 void LoadParticleParams(PartParams* params, ValueNode* node) {
     memset(params, 0, sizeof(PartParams));
     params->type = FindParticleTypeIndex(node->GetValue("Type"));
@@ -806,7 +809,7 @@ void PartSys::Add(const ValVec3* pos, const ValVec3* vel, f32 angVel, f32 size) 
 }
 
 // The particle editor hook (name and parameter unproven). The game never calls it, so the linker strips it; what
-// remains is its warning string and TweakBase's table, which the inline PartTweak constructor makes this file emit.
+// remains is its warning string and TweakBase's table.
 // Do not remove the construction: without it the table is missing from the linked game.
 TweakBase* CreateEditInterface(int editMode) {
     if (!editMode) {

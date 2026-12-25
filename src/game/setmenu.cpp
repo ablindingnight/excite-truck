@@ -1,4 +1,4 @@
-// Settings menus (0x8023C2B4-0x8023C9C8): the display and audio menus (each a pair of option
+// Settings menus: the display and audio menus (each a pair of option
 // cyclers, a screen adjust entry and back/exit), the screen adjust page, and the option cycler
 // itself, which steps an int through a NULL-terminated list of labels. Names are guesses apart
 // from the layout names and labels.

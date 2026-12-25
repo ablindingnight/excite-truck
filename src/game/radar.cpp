@@ -1,5 +1,5 @@
-// Radar (0x801390B0-0x8013990C): draws the HUD radar - the background art, then a blip for every other
-// car, positioned by its offset from the camera rotated into the camera's heading, scaled and faded by
+// Radar: draws the HUD radar - the background art, then a blip for each racing car (its own as the focus
+// blip), positioned by its offset from the camera rotated into the camera's heading, scaled and faded by
 // distance. Names are guesses apart from the art names.
 // Used by the crush mode. Talks to: mrender, ovlayout, phystask, world, crushmaster.
 #include "game/amaster.h"
@@ -37,7 +37,7 @@
 
 
 
-// Stripped by the linker; its constants come first in the pool.
+// Stripped by the linker.
 f32 RadarClampStub(f32 t) { return Clamp(t, 0.0f, 1.0f); }
 
 // A point around the camera (within range) to its place in the radar rectangle lo..hi; z runs up the screen.
@@ -79,6 +79,9 @@ int GetCarPlayerIndex(CarBody* car) {
     return 0;
 }
 
+// Draws the crush mode radar for car self: radar_bg_art, then inside radar_rect a blip for each racing car (focus_blip
+// for self, other_blip for the rest) placed around self's camera heading, pulled in to range, pointing along the car's
+// heading, and smaller and fainter farther off.
 void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
     ValMatrix m;
     ValVec3 v;

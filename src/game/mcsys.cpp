@@ -1,4 +1,4 @@
-// Memory card system (0x802E6B50-0x802E72B8): the save file built from registered data chunks (each
+// Memory card system: the save file built from registered data chunks (each
 // with a cookie, version and size), saved behind a checksummed 'MCSH' header and loaded back only
 // if every chunk's format still matches. Names are guesses apart from the messages.
 // Main functions: AddMemCardChunk, MemCardSystemSave, MemCardSystemLoad.
@@ -84,6 +84,9 @@ void OnLoadMemoryCardSystem(int) {}
 u32 GetMemCardFileSize(void);
 int FindMemCardChunk(u32 cookie, u32 version, s32 size);
 
+// Reads the save file and, when its size, 'MCSH' header (version 4) and CRC32 check out and every chunk matches a
+// registered cookie, version and size, copies each chunk to its owner between kChunkPreLoad and kChunkLoaded. When the
+// load fails and a chunk was not loaded, every chunk callback gets kChunkNotLoaded; a failed read saves afresh.
 int MemCardSystemLoad(void) {
     u32 total;
     int i;

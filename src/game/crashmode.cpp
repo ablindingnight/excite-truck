@@ -151,6 +151,9 @@ void InitializeCrashMode(void) { new ("crashmode") CrashMode(); }
 // used it here. DrawWhiteout and Update compute the same window inline.
 static f32 PumpWindow(void) { return gCrashRecoveryWindow / 3.0f; }
 
+// Draws the crash boost gauge for the view's car and returns 1, or returns 0 when the car has no damage. With several
+// views it draws only "crashed"; otherwise the boost bar filled to the pump level, the flashing button prompt when the
+// time left is 0, and after a boost "boost_text" blending into "boost_out".
 inline int CrashMode::DrawGauge(int view) {
     int car = GetViewCar(view);
     if (NearZero(Car(car)->Damage())) {
@@ -315,6 +318,9 @@ void CrashMode::Reset(void) {
     }
 }
 
+// Each physics step (not for race type flag 0x4000), for each crashed car: adds speed and spin to its crash damage and
+// scores the crash once (not in a kEventZone event); throttle presses in the window (one player only) pump the bar to
+// a boost, or the window runs out, and gCrashRecoveryWindow / 3 later the car respawns.
 void CrashMode::Update(void) {
     int i;
     CarBody* race_car;

@@ -1,4 +1,4 @@
-// Collision volumes (0x80198F64-0x801A520C): spheres, flat spheres, sphere groups
+// Collision volumes: spheres, flat spheres, sphere groups
 // ("SphereGroupPart") and their parts, the mesh-backed track collision ("track.msh"), bounds and
 // debug drawing, and the per-type collide dispatch ("Unsupported collision type: Sphere-%x"). Names
 // are guesses apart from the strings.
@@ -778,10 +778,6 @@ const ValMatrix* BoxShape::GetFrame(void) const { return this->frame; }
 
 f32 gCarOnCarFriction = 0.8f;           // 0.8, car-on-car friction
 
-// Sphere p against box q (half extents 0x24..0x2C, bounding radius 0x30, end-cap flags at 0x34), the box
-// optionally offset by `off` in its own frame. Clamps the sphere centre into the box (`dir`, a direction in box
-// space, keeps the x face open when moving away from it); a centre fully inside is backed out along the
-// relative velocity. Cars touching cars scrape with a friction scaled by how aligned they are.
 static inline void Clip(f32* v, f32 extent, u32* inside_mask, u32 bit) {
     if (*v > extent) {
         *v = extent;
@@ -792,6 +788,9 @@ static inline void Clip(f32* v, f32 extent, u32* inside_mask, u32 bit) {
     }
 }
 
+// Sphere against box (offset by `off` in its own frame): clamps the sphere centre into the box, leaving x open when
+// `dir` (the owning body's centre in box space) is level with the box and the sphere is on its other x side; backs a
+// centre fully inside out along the relative velocity; scrapes cars on cars by alignment. Returns 1 on a contact.
 int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, const RVec3* dir) {
     ValMatrix f;
     RVec3 w;
@@ -807,7 +806,6 @@ int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, c
     RVec3 n;
     RVec3 o;
     f32 d2;
-    // Declaration order sets the FPR numbering: comp, fp, fq after t, fr, k (comp f31, fp f30, fq f29).
     f32 t;
     f32 fr;
     f32 k;
@@ -1506,7 +1504,7 @@ void CollShape::Push(void* by, const RVec3& impulse, const RVec3& at, int kind, 
 }
 
 // Forwards an impulse notice (RigidBody::Push records the shape) to the owner's slot 0x4C, RigidBody::OnImpulse,
-// with the same arguments (the call passes them through untouched in r4-r8).
+// with the same arguments.
 void CollShape::OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* c, void* by) {
     if (owner) {
         Body()->OnImpulse(impulse, contact_point, kind, c, by);

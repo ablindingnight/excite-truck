@@ -1,4 +1,4 @@
-// AI driver (0x8019309C-0x80198F14): the per-car AI behind each computer opponent - tunables
+// AI driver: the per-car AI behind each computer opponent - tunables
 // ("moveout_timer_f", "pass_hys_min", ...), wake/sleep/pit/wreck messages, racing-line following,
 // passing and pushing, overheat and turbo management, and the per-frame steering and throttle.
 // The AIDriver object is 0x30C bytes. Names are guesses apart from the strings.
@@ -121,8 +121,8 @@ static inline f32 AiRamp(f32 v, f32 lo, f32 range) { return (v - lo) / range; }
 #include "game/idriver_inl.h"
 
 /* Class name unproven */
-// A driver that keeps itself in gAiDriverList: its out-of-line destructor unregisters it, which
-// is what makes this unit emit its table (retail lbl_80333390). Init/Start/Stop stay pure (null slots).
+// A driver that keeps itself in gAiDriverList: its out-of-line destructor unregisters it.
+// Init/Start/Stop stay pure (null slots).
 class ListedDriver : public IDriver {
 public:
     virtual ~ListedDriver(void);
@@ -465,6 +465,9 @@ static inline void ResetAvoidanceSides(AIDriver::Avoid& avoid) {
     avoid.left.valid = 0;
 }
 
+// Puts the driver back in its starting state (from Init, Connect, Wake and HybridDriver::Reset): clears its state
+// blocks, sets its past times to -1000 (held to -1), picks an overheat time, marks a non-player car asleep under
+// physics flag 0x800, applies speed_factor (1 with orbit on), attaches player cars to the lines, and starts mode 6.
 void AIDriver::Reset(void) {
     f32 reset_time = gPhysicsTime;
     gAiDistanceAccumulator = 0.0f;
@@ -838,9 +841,7 @@ void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t);
 // group or drafting the first free car), a per-car wobble, and finally hands it all to the control sink.
 
 
-// The speed bonus toward another car: n . (a - b). A template (name unproven): retail emits it right after
-// ComputeAiGridTarget and BEFORE the DeityBlob::GetGridTarget copy that function queues;
-// a plain or inline function comes after the copy.
+// The speed bonus toward another car: n . (a - b). A template (name unproven).
 template <class V>
 f32 DotDiff(const V* n, const V* a, const V* b) {
     V v;
@@ -1828,7 +1829,7 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
         if (driver->avoid.hi < driver->avoid.lo) {
             int lcar;
             int which;
-            u8 leftHit = driver->avoid.left.valid;  // read once: retail tests the loaded byte in both arms
+            u8 leftHit = driver->avoid.left.valid;
             if (leftHit && driver->avoid.right.valid) {
                 int rcar = driver->avoid.right.hit.other;
                 lcar = driver->avoid.left.hit.other;
@@ -1907,7 +1908,7 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
         driver->avoid.push = 0.0f;
     }
     if (driver->avoid.weight > 0.05f) {
-        // The target still tests the line-switch blend (now - switch time < length) here and drops the result,
+        // The game still tests the line-switch blend (now - switch time < length) here and drops the result.
         // True while still within the 1.5 s transition window after a line switch.
         int blend = driver->now.time - driver->lines.switchTime < 1.5f;
         AIDriver* line = driver;

@@ -383,7 +383,7 @@ GroundHeader* GenerateHeightField(void) {
         int dz = z - 128;
         for (int x = 0; x < gFakeHeightfield.h; x++) {
             int dx = x - 128;
-            FloatVal h = 0.0f;  // the one-float FloatVal, as the shipped game has it
+            FloatVal h = 0.0f;  // the one-float FloatVal
             f32 k = 1.0f;
             f32 r2 = Sq(dz) + Sq(dx);
             if (r2 > 36.25f * 36.25f && r2 < 2025.0f) {
@@ -479,6 +479,9 @@ f32 GetTerrainHeightOrDefault(f32 x, f32 z) {
     return h;
 }
 
+// The ground height at (x, z), and the normal when asked. Untiled ground asks QueryGroundAtWorldPos; tiled ground takes
+// the nearest sample of its 32 by 32 tile plus each morph layer times its weight, and the normal from the neighbouring
+// samples. With no ground or no tile it gives 0 and straight up.
 inline f32 GroundHeader::GetHeight(ValVec3* normal, f32 x, f32 z) {
     if (!tiled) {
         f32 h = 0.0f;

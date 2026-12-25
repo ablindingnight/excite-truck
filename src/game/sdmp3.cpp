@@ -541,7 +541,7 @@ int ValidateMp3Format(MP3Info* info, int strict) {
     return ok;
 }
 
-// The smaller of two ints, written with returns. Keep this form: a ?: or an if/else assignment reads one value early.
+// The smaller of two ints.
 static inline int Min(int a, int b) {  // name unproven
     if (a < b) return a;
     return b;
@@ -648,6 +648,9 @@ static inline void ReadMp3V22Frames(int n, int& position) {
 #pragma push
 // The pragma is needed for this function's inlined loops.
 #pragma global_optimizer off
+// The MP3 decoder thread (InitializeMp3Audio starts it): until gMp3ThreadRunning clears, it rescans the SD card after
+// a change, opens a requested track and reads its tags, fades out on an abort, starts the decoder (waiting out a rate
+// change) and fills the PCM ring, sleeping 5 or 50 ms between passes.
 void* Mp3ThreadMain(void* arg) {
     OSReport("kerngc/mp3:thread begins!\n");
     Mp3Reader* r = 0;
@@ -912,6 +915,9 @@ void* Mp3ThreadMain(void* arg) {
 }
 #pragma pop
 
+// The stream callback of one MP3 voice: copies up to n bytes of its channel's 16-bit samples from the PCM ring into
+// dst (every other sample in stereo), wrapping at the ring's end. With nothing buffered, or too little just after an
+// underrun, it writes n bytes of silence and counts an underrun. Returns n.
 int ReadMp3ChannelSamples(void* dst, int n, int channel) {
     u16* out;
     int avail;

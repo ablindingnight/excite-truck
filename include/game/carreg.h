@@ -3,7 +3,7 @@
 
 #include "game/common.h"
 
-// carreg.cpp's registry of up to 12 objects looked up by id (0x8027ABF8-0x8027AD4C). Names are guesses.
+// carreg.cpp's registry of up to 12 objects looked up by id. Names are guesses.
 
 struct RegPair {
     s32 key;    // offset 0x0

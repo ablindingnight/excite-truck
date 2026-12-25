@@ -1,4 +1,4 @@
-// World (0x801E78D8-0x801E9C84): begin/end of a race world (loading the track, creating and
+// World: begin/end of a race world (loading the track, creating and
 // deleting world objects and animations), the per-frame update and draw of every player view, the
 // per-view accessors (viewport, camera fields, player index), the wind, and the track walls from
 // the event's "wall_file". Names are guesses apart from the strings.
@@ -226,6 +226,9 @@ void AssignPlayerCarIndices(RaceSetup* setup) {
 
 void ClearWorldSoundPlayers(void) { SetSoundPlayerCount(0); }
 
+// Builds the race world for setup, in order: player sound ids, "race.res" and fresh world state, difficulty, env maps,
+// the car manager, results and physics init, effects, camera projection, AI and track objects, then the track, walls,
+// trees, race objects (the cars among them) and effects, then gauges, render batches and terrain chunks.
 void WorldBeginCommon(RaceSetup* setup) {
     s32 t0;
     StartOpts o;
@@ -324,6 +327,9 @@ void BeginWorld(RaceSetup* setup) {
     WorldBeginCommon(setup);
 }
 
+// Tears down the race world: the UI, terrain pick, glare and physics, then the effects, AI, walls, track objects and
+// world objects, race results, cars, env maps and track graphics, then the physics systems, difficulty, event state,
+// camera projection, height deforms, arena bounds and the tune dash.
 void WorldEndCommon(RaceSetup* setup) {
     int i;
     SetUIActive(0);
@@ -987,6 +993,9 @@ void DrawRaceWall(void) {
 
 static inline f32 GroundY(const ValPoint& p) { return GetHeightfieldHeight(0, p.x, p.y); }
 
+// Reads the event's "wall_file" and adds a wall box between each pair of consecutive "bound%d" ground points of each
+// node (except "sfline"), closing back to bound0 unless the name has "line" and facing the other way for "Right"
+// nodes; then loads the event's "wall_model".
 void LoadRaceWalls(RaceSetup* setup) {
     EventInfo* ev = GetEvent(setup->opts.event);
     const char* file = ev->node->GetString("wall_file", 0);
@@ -1077,7 +1086,7 @@ void LoadRaceWalls(RaceSetup* setup) {
     }
 }
 
-// Not in the shipped game (stripped by the linker); kept for its strings.
+// Not in the shipped game (stripped by the linker).
 static void FsBlendReport(const char* format, int a, int r, int g, int b, int component_count) {
     DebugPrint(format, "%d %d %d %d");
     if (component_count == 4) {

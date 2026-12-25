@@ -778,6 +778,9 @@ const OverlayConstant kOverlayKioskLabelScale = {1.2f};
 const f32 kOverlayNoTime = -1;
 } // namespace
 
+// Draws the results menu page: a half-black backdrop and back_art, then the continue, restart and replay rows sliding
+// in from the right one after another, each with its menu_artset button; the selected row pulses with a larger glowing
+// copy. Ends with DrawContinueOverlay.
 void ResultsOverlay::DrawMenu(void) {
     OverlayMenuRow* item;
     u32 i;
@@ -844,7 +847,7 @@ void ResultsOverlay::DrawMenu(void) {
 }
 
 namespace {
-// Keep these constants after DrawMenu so the pulse half is emitted first.
+// DrawMenu's half-black backdrop: left, top, width and height.
 const f32 kOverlayBackdropLeft = -428;
 const f32 kOverlayBackdropTop = 241;
 const f32 kOverlayBackdropWidth = 855;

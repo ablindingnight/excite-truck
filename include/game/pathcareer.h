@@ -1,6 +1,6 @@
 #ifndef GAME_PATHCAREER_H
 #define GAME_PATHCAREER_H
-// Shared by pathcareer.cpp and eventpath.cpp, which emits the classes' inlines after its static initializer.
+// Shared by pathcareer.cpp and eventpath.cpp.
 #include "game/achieve.h"
 #include <string.h>
 #include "game/simplearray.h"

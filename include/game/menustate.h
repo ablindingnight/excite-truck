@@ -15,10 +15,6 @@ class UIWidget;
 void MarkParentWidgetDirty(UICustomControl* self);
 
 // A menu widget's handler state. Menu items of type 5 point at one; derived handlers override the slots they need.
-// The whole class is header-inline: every unit that builds a derived handler emits its own weak copy of this table
-// and of the default slots it inherits. The linker keeps the first copy in link order, which is uiapi's (the table
-// at 0x8033D618 and the functions at 0x802153A0 / 0x80215CA0..); the later units' copies of the table stay
-// zero-filled.
 // The constructor clears the widget before each derived constructor stores its vptr.
 // The class name is the game's own: GetControlGroup's panic text calls it UICustomControl::GetGroup.
 class UICustomControl {

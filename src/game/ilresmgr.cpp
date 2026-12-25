@@ -1,4 +1,4 @@
-// Racing line resource manager (0x801561E8-0x80157278): loads the event's centre line ("<line_basename>track.ild")
+// Racing line resource manager: loads the event's centre line ("<line_basename>track.ild")
 // and either a single ghost line or a "racingline_set" of lines with per-car switching between them, inside
 // "legal_transition_regions", every min_change_t..max_change_t seconds. Names are guesses apart from the strings.
 // Talks to: idealres, idealline, arenabnd, random.

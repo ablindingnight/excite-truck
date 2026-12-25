@@ -1,4 +1,4 @@
-// Replay viewer (0x80008390-0x80009DC8): the playback loop with its key/action handling, the
+// Replay viewer: the playback loop with its key/action handling, the
 // on-screen prompt legend (replaylyt.val), camera switching and the "debug replay" A/B-point and
 // movie tool. Names come from the "Replay:" / "replay:" strings; function names are guesses.
 // Replays re-run the physics (RestartPhysics) on the recorded input (playcar's Recorder).
@@ -153,8 +153,7 @@ ActionPrompt gReplayPrompts[7] = {
 // again 3 seconds after the last key press. Also draws the title (the paused title blinks) and the name of the camera
 // in use, with left and right swapped when the race is mirrored.
 void DrawReplayPrompts(int camera) {
-    // The prompt being listed and its action. The shipped game keeps the two together in a small record, one per
-    // prompt, as it walks the list.
+    // The prompt being listed and its action.
     struct PromptIter {  /* Helper name unproven */
         s32 action;
         ActionPrompt* prompt;

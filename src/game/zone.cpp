@@ -1,4 +1,4 @@
-// Gate challenge ("zone") mode (0x8013CB10-0x801444C4): ZoneMaster drives the timed ring/gate
+// Gate challenge ("zone") mode: ZoneMaster drives the timed ring/gate
 // challenge - levels of gates read from the event's zones file, crossing tests per car, the timer,
 // time bonuses, the HUD layouts and the pre-race and results overlays. Names are guesses apart from
 // the allocation tags, keys and messages.
@@ -75,7 +75,7 @@
 #include "game/vec3_inl.h"
 #include "game/carbody.h"
 #include "game/fire.h"
-// Interval timer on the race clock (0x8001DAE0..): length, start time.
+// Interval timer on the race clock: length, start time.
 #include "game/timer.h"
 #include "game/cartypes.h"
 #include "game/artplayer.h"
@@ -566,7 +566,7 @@ struct Wrap {
 Gate* FindGateBefore(ZoneLevel* level_data, f32 path_distance);
 u32 GetZoneLevelColor(u32 i);
 
-// Ideal-path walker from the track map unit (0x801352B8..).
+// Ideal-path walker from the track map unit.
 struct IdealLineRes;
 
 static inline int Boosting(CarBody* truck) { return !NearZero(truck->damage); }
@@ -764,10 +764,7 @@ void CenterArtElem(ArtElem* art_elem) {
 }
 
 
-/* The 2D helpers below are invented (names unproven); their SHAPES are what retail's code fixes:
-   scalar parameters passed by value (arguments evaluated right to left, each expression argument is its own
-   object) for the sum of two products and for the squared length, and a V2C built from two differences inside
-   the distance helper, as CheckGateCrossing uses it. */
+/* The 2D helpers below are invented (names unproven). */
 
 static inline f32 Dot(const V2& a, const V2& b) { return SumProd(a.x, b.x, a.y, b.y); }
 /* Dot of a turned a quarter (a.y, -a.x) with b. */
@@ -1406,7 +1403,7 @@ void ZoneMaster::DrawEffects(void) {
     }
 }
 
-// Stripped by the linker; keeps its constant in place.
+// Stripped by the linker.
 // C name: still a placeholder name for a stripped function; it can switch once it has a real name.
 extern "C" f32 fn_zone_StubM2(f32 x) { return x * -2.0f; }
 
@@ -1435,13 +1432,13 @@ int ZoneMaster::CanContinue(void) const { return hud.CanContinue(); }
 
 void ZoneMaster::DrawOverlay(int view) const { DrawHud(view); }
 
-// Stripped by the linker; keep their literals in place.
+// Stripped by the linker.
 // C name: still a placeholder name for a stripped function; it can switch once it has a real name.
 extern "C" void fn_zone_TextElem(int len, const char* fmt) {
     GamePanic(" oversized text elem (len %d, fmt \"%s\")", len, fmt);
 }
 
-// Stripped by the linker; keeps its literals in place.
+// Stripped by the linker.
 // C name: still a placeholder name for a stripped function; it can switch once it has a real name.
 extern "C" void fn_zone_WideOpen(ILayout* layout, int mode, int mult, f32* out) {
     out[0] = out[1] * 0.25f;
@@ -1510,7 +1507,7 @@ void GetZoneGateEnds(f32 t, V2* from, V2* to) {
     to->y = c.y + d2.y;
 }
 
-// Stripped by the linker; keeps its literals in place.
+// Stripped by the linker.
 // C name: still a placeholder name for a stripped function; it can switch once it has a real name.
 extern "C" void fn_zone_LevelTitle(ILayout* layout) {
     layout->Find("level_title");
@@ -1627,6 +1624,9 @@ static inline void DrawClock(const ZoneMaster* master, f32 seconds) {
     DrawLayoutArtByName(master->mainLyt, "stop_watch_art", "stop_watch_artset", 0);
 }
 
+// Draws the gate challenge clock for a car: in sudden death a timer_bar strip filled by the time left; otherwise the
+// clock in big_timer with the stop watch, the "+N" and "-N" texts while their timers run, and for each gate event a
+// star flying from ring_bonus_star_0 to ring_bonus_star_1 and then fading into score_star_art.
 void ZoneMaster::DrawTimer(int p, ZoneCar* zone_car) const {
     f32 age;
     if (gZoneSuddenDeath) {
@@ -1821,6 +1821,9 @@ void ZoneMaster::DrawHits(const FixedSimpleArray<GateHit, 8>* hits) {
 class LocString;
 
 
+// Fills the results strings (gates hit, time bonus counting up over 1 s, time left, ring bonus, totals, grade) and
+// steps a_zone_finish: it starts with the level-up or timeout sound, time_bonus starts the count, grade pauses until
+// continue_pressed starts the outro, final_score holds it. Returns 1 until then.
 int ZoneHud::Update(ZoneCar* zone_car) {
     int shown;
     int left;
@@ -2317,7 +2320,7 @@ inline void ZoneMaster::LoadOverlays(void) { hud.Open(); }
 inline void ZoneHud::Reset(void) { ResetState(); }
 
 // A HUD value binding for ArtAnimManager::Add, built by value: the array is zero-filled and each entry copied in.
-/* Helper name unproven: the by-value builder is what the target shows (EXACT 2026-11-08); its name is a guess. */
+/* Helper name unproven. */
 
 
 inline void ZoneHud::Init(void) {

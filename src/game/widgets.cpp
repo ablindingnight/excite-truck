@@ -1,4 +1,4 @@
-// Menu widgets (0x80218E98-0x8022A5E4): the widget classes a Window holds - buttons, sliders (SpinSldr),
+// Menu widgets: the widget classes a Window holds - buttons, sliders (SpinSldr),
 // multi-choice (Multi), list boxes, text input, art and 3D model views, MovieWidget (menu movies,
 // "SW2Movie") - and their fade animations and notifications. Names are guesses apart from the strings.
 // Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo.
@@ -3684,7 +3684,7 @@ static inline const char* NextResourceTextGlyphNew(const char* text) {
     if ((*utf8 & 0xe0) == 0xc0) return text + 2;
     return text + 1;
 }
-// The text box's top edge, kept in a one-float struct as the shipped game has it. Name unproven.
+// The text box's top edge, kept in a one-float struct. Name unproven.
 struct ResourceOrigin{float y;};
 // Word-wraps the text to the box width and draws it one line per row. Flag 16 centers the block vertically, flag 4
 // centers each line and flag 2 justifies it. A '^' in the text is drawn as a space.
@@ -4874,6 +4874,6 @@ inline int CDetect::Frame(void) {
 
 // Allocation/offset guards for observed storage views, not recovered class declarations.
 
-// Unit-owned globals (only declared extern above), in address order.
+// Unit-owned globals (only declared extern above).
 KeyDetect gKeyDetect;
 unsigned char gControlButtonHackWarned;

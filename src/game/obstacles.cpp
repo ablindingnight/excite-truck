@@ -942,7 +942,6 @@ void AttachHitch(Hitch* hitch, const RVec3* a, RigidBody* other, const RVec3* b,
 }
 
 
-// The joint threshold occupies the final eight bytes of the small-data pool.
 static const struct {
     f32 value;
     u32 reserved;

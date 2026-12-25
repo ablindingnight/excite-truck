@@ -174,6 +174,9 @@ f32 GetRaceTrackSpeedFactor(const RaceOpts* race_opts) {
     return trk->node->GetFloat("rtt_speed_factor", 1.0f);
 }
 
+// Sets the AI skill overrides for the racing cars: the base speed factor comes from ovr or the event tables; the cars,
+// sorted by driver rank plus a small random step, get start speeds spread from the base down by the skill range, then
+// race speeds the same way after another random step. override_start_skill and override_skill, when set, win.
 void InitializeSkillOverrides(V2* ovr, const s32* cars) {
     DriverBonus bonus[50];
     SkillSlot slots[kRaceCarSlots];

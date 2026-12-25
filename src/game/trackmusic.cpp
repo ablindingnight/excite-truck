@@ -60,7 +60,7 @@ extern FixedSimpleArray<long, 128> gTrackMusicShuffle;
 extern long gTrackMusicShuffleIndex;
 extern GameSound *gTrackMusicGoalLineSound;
 extern ILayout *gTrackMusicLayout;
-/* Initialised .sdata (0x8055B650-0x8055B661): the two menu songs, the current and the saved song (-1 = none)
+/* The two menu songs, the current and the saved song (-1 = none)
    and the music-on flag. */
 const char *gPostRaceMusicName = "mus_postrace";
 const char *gPreRaceMusicName = "mus_prerace";
@@ -482,6 +482,9 @@ long GetTrackMusicMode(void) {
  
 extern VolumeHandle* gTrackMusicVolumeHandle;
 extern long gTrackMusicRequestWindowStartTime;
+// Loads any pending race, pre-race and post-race songs and reloads the song list when the MP3 track count changes.
+// With a song set, it requests gTrackMusicIndex when no track is requested (outside the 4 s window; a shuffled event
+// moves on to a random song), and turns MP3 off or on when muted changes.
 void UpdateTrackMusic(unsigned char muted) {
     long count;
     long loading;
@@ -836,14 +839,12 @@ extern unsigned char gPreRaceMusicLoaded;
 extern void ShuffleTrackMusic(void);
 extern long FindFreeTrackMusicEntry(void);
 
-// The module's statics: tag, list terminator, marker, then the two lists. The __sinit of
-// this unit and the two weak list dtors follow it (they sat at the head of uiapi's split).
+// The module's statics: tag, list terminator, marker, then the two lists.
 // ModuleTag comes from game/common.h (via game/ilayout.h).
 TrackMusicEntry gTrackMusicSaveData[kIdentitySlotCount * kTrackMusicEntriesPerIdentity];
 FixedSimpleArray<const char*, 128> gTrackMusicSongs;
 FixedSimpleArray<long, 128> gTrackMusicShuffle;
 char gRaceSongName[0x40];
-// The unit's .sbss (0x8055EEBC-0x8055EEF7).
 long gTrackMusicSongCount;
 unsigned char gTrackMusicSongCountChanged;
 long gTrackMusicShuffleIndex;

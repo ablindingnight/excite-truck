@@ -238,7 +238,7 @@ void AddSoundMixer(Mixer* m, int dontCare) {
     }
 }
 
-// Dead-stripped in the game; kept so their strings land in the pool in the original order.
+// Dead-stripped in the game.
 const char* MixerLocationName(int loc) {
     switch (loc) {
     case 0:
@@ -251,7 +251,7 @@ const char* MixerLocationName(int loc) {
     return "LOC_DONTCARE";
 }
 
-// Not in the shipped game (stripped by the linker); kept for its strings.
+// Not in the shipped game (stripped by the linker).
 const char* MixerQualityName(int quality) {
     if (quality == 0) {
         return "Sound:Quality:Great";

@@ -1163,9 +1163,6 @@ static inline void MulVec(ValVec3* out, const ValVec3* in, Mat3* m) {
 }
 
 
-// The interlude camera for view idx while an interlude plays (and the editor is not flying it): the
-// current camera move at the current time, relative to the world, the start line or a car, blended in
-// from the previous camera over the interpolation time. Returns 0 when not active.
 // Helper name unproven: acc += m * in.
 static inline void AddRotated(ValVec3* acc, const ValVec3* in, Mat3* m) {
     ValVec3 d;
@@ -1173,6 +1170,9 @@ static inline void AddRotated(ValVec3* acc, const ValVec3* in, Mat3* m) {
     AddVec3(acc, *acc, d);
 }
 
+// The interlude camera for view idx while an interlude plays (and the editor is not flying it): the
+// current camera move at the current time, relative to the world, the car's start place or the car, blended in
+// from the previous camera over the interpolation time; also moves the sound listener. Returns 0 when not active.
 int ApplyInterludeCamera(CamView* view, int idx) {
     if (idx == 0) {
         gInterludeResetFrames++;
@@ -2379,6 +2379,9 @@ void SaveInterludeToFile(const char* name) {
     }
 }
 
+// Draws the selected event's own lines from (x, y), h apart, below DrawInterludeEventInfo's type and time: the
+// message, effect, sound type, teleport or think target and speed in mph, wait target, or a text event's title and
+// text (cut to 49 characters). An unknown event type panics.
 void DrawInterludeEventDetails(const InterludeEvent* event, int x, int y, int h) {
     char buf[256];
     if (gInterludeEventCount == 0 || gSelectedInterludeEvent >= gInterludeEventCount) {
@@ -2640,7 +2643,7 @@ void DrawInterludeEditor(void) {
     DrawInterludeMessage(10, bottom);
 }
 
-// Dead-stripped from the game: only its message is left in the string pool (after the overlay's).
+// Dead-stripped from the game: only its message is left in the string pool.
 // The body is reconstructed from the message.
 void InterludeSkipToEnd(void) {
     if (!gInterludeActive) {

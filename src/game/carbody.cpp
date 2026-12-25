@@ -163,9 +163,9 @@ void UpdateFlappingParts(CarBody* car);
 void RegisterCarBodyTunables(void);
 
 CarBody* gCarBodies[kRaceCarSlots];             // the live car bodies (aicar and betarace read them too)
-static LandingTune landingTune;  // 0x80434908
-static DriveTune driveTune;      // 0x80434930
-static HeatTune heatTune;        // 0x80434950
+static LandingTune landingTune;
+static DriveTune driveTune;
+static HeatTune heatTune;
 
 
 f32 lbl_8055A3A0 = 1.0f;  // physics writes it
@@ -200,15 +200,14 @@ void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
     peak = 1.3515152f * v[2];
     hp = 1.3515152f * powerPointTorque;
     curve->floor = 0.0f;
-    // The span from peak torque to the falloff start, built in two steps like highB and lin below, as the
-    // shipped game does.
+    // The span from peak torque to the falloff start.
     d = curve->falloffStart;
     d = d - torqueRpm;
     a = (hp - peak) / MaxF(Sq(d), 0.00001f);
-    // The parabola's slope factor, worked out but never used; the line is still in the shipped game.
+    // The parabola's slope factor, worked out but never used.
     slope = -2.0f * a;
-    // Past falloffStart the torque falls by falloffRate per rpm. The shipped game also writes falloffStart back to
-    // itself here.
+    // Past falloffStart the torque falls by falloffRate per rpm. Writing falloffStart back to itself is a no-op, kept
+    // on purpose.
     curve->falloffStart = 1.0f * curve->falloffStart;
     curve->falloffRate = hp / 8000.0f;
     con = a * Sq(torqueRpm);
@@ -1642,7 +1641,7 @@ void StepCarBodies(void) {
         e = &cx[i];
         // Compute surface grip/slip and apply grounded drag, boost, and brake forces.
         GVec4 grip4 = GVec4(x->base_tyre_force_fit);
-        f32 lb = 0.0f;  // the low-speed weight's lower bound, held in a variable as the shipped game has it
+        f32 lb = 0.0f;  // the low-speed weight's lower bound
         air = Clamp(1.0f - car->speed, lb, 1.0f);
         f32 ds;
         f32 grip;
@@ -1779,7 +1778,7 @@ void StepCarBodies(void) {
         ReadWheelVector(w3, x->toe_offsets);
         GVec4 w5(x->camber_angles);
         GVec4 ctl(
-            c->controls);  // never read: retail copies c->controls here too (dead stores in its frame); name unproven
+            c->controls);  // never read; name unproven
         GVec4 rpm(c->engine_state);
         GVec4 w6(x->wheel_radii);
         car->engineRpm = rpm.x / (2.0f * M_PI / 60.0f);

@@ -1,4 +1,4 @@
-// Model lists (0x802CCBC0-0x802CE344, mlist.cpp): a baked, byte-swapped list of draw batches for a scene
+// Model lists (mlist.cpp): a baked, byte-swapped list of draw batches for a scene
 // (bounding spheres, portal-ish boxes, culled pieces, display-list strips grouped by texture) plus a set of
 // render objects. Calc culls everything against the camera once a frame and fills the shared visibility
 // bytes; Flush draws one texture-priority band. Names are guesses apart from the strings.
@@ -306,6 +306,9 @@ void SetMListPieceVisible(MList* list, int piece_index, int on) {
 static inline u8 CullBox(const MLBox* box, const u8* vis, const ValVec4& eye, f32 a, f32 b) {  // name unproven
     return vis[box->ext.sphere] ? CheckBoxFrustumCull(box, eye, a, b) : 0;
 }
+// Culls list against the camera for this frame and makes it gDrawnMList: fills the light set slots, then a fixed
+// visible byte and one visibility byte per sphere, box (0 unless its sphere shows) and piece (0 unless its flags match
+// its parent's byte); then updates each object and saves the context to gMListScratch for FlushRenderQueue.
 void CalcMList(MList* list, int unused, const ValMatrix* mats, int n, f32 a, f32 b) {
     SetScratchOwner("mlist: calc");
     ValMatrix ident;
@@ -393,6 +396,9 @@ int IsMListPieceVisible(MList* list, int piece_index) {
     return ((RenderCtx*)gScratchBuffer)->vis[k] != 0;
 }
 
+// Draws band pri (0 to 4) of gDrawnMList with the visibility CalcMList saved: for each texture batch, the strips whose
+// flags match their byte, in one display list (the batch is dropped if none can be allocated), switching light sets
+// as needed; then finishes the batches and draws the band's objects.
 void FlushRenderQueue(int pri) {
     MLPrim* pr;
     MList* m;

@@ -4,7 +4,7 @@
 #include "game/common.h"
 #include "game/rigid.h"
 
-// A loose wheel phob (wheel.cpp; vtable emitted there by Init, its first non-inline virtual): a rigid body knocked
+// A loose wheel phob (wheel.cpp): a rigid body knocked
 // off a car (phystask.cpp's CreateWheelPhob creates one under the tag "WheelPhob"). Names are guesses.
 class Wheel : public RigidBody {
 public:

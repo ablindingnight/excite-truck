@@ -1,4 +1,4 @@
-// Action sequences (0x801D4734-0x801D8FF8): scripted track events from actseq.val (and the event's own
+// Action sequences: scripted track events from actseq.val (and the event's own
 // action_sequence_file). A sequence holds up to 64 events (obstacles, camera shakes, track effects,
 // sounds, text, ring masters, world morphs, physics paths, surface changes, embedded effects,
 // triggers, lightning), is started forwards or backwards by a trigger, runs until every event is

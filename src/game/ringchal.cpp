@@ -1,4 +1,4 @@
-// Ring challenge master (0x8016B964-0x80171698): the "ringchalmaster" game mode. It loads the Freestyle
+// Ring challenge master: the "ringchalmaster" game mode. It loads the Freestyle
 // arena's object sets ("object_file_%d", dynos and teleports), counts the ring sets in the ring file, runs the
 // timed ring challenge with its pre-race and results overlays ("ResultsOverlay:*", "PreRaceOverlay:*") and
 // scores rings by size and difficulty. Names are guesses apart from the strings.

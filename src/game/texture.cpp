@@ -393,6 +393,9 @@ const char* GetTextureExtractName(const char* name) {
     return name;
 }
 
+// Returns the gTextureList slot for texture name: a loaded one with the same name and key gains a reference, unless res
+// is given; otherwise a free slot takes res, or the file's header (badtex.tex when it is missing). Empty names
+// and names starting with '.' or '#' give -1 (an empty name of kind 1 means white.tex); a name too long panics.
 s32 LoadTextureFile(const char* name, s32 key, TTHeader* res, s32 kind) {
     if (strlen(name) >= 16 && !IsSpecialTextureName(name) && !HasPathSlash(name)) {
         GamePanic("texture: \"%s\" is too long (%d >= %d)", name, strlen(name), 16);

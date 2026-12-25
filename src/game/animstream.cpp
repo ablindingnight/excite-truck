@@ -220,6 +220,9 @@ void InitializeAnimationInstance(AnimInst* a, AnimRes* r, f32 t) {
 
 static inline f32 Dequant(u32 v, f32 lo, f32 range) { return (v - lo) / range; }
 
+// Steps animation a by dt: decodes its packed keys in order (resident, or read from the stream buffer) into each bone's
+// pair of keys as long as the time has reached that bone's later key, restarts a looping animation that has ended,
+// then blends each bone's pose at the time before the step (quaternions normalized; the root position linearly).
 void LoadAnimationFrameData(AnimInst* a, f32 dt) {
     AnimRes* r = a->res;
     f32 time = a->time;

@@ -1,4 +1,4 @@
-// Chunk systems (0x802924E8-0x80294970): debris pieces thrown off cars, terrain and wood. Systems
+// Chunk systems: debris pieces thrown off cars, terrain and wood. Systems
 // are created by name from the track effect tables ("type", "model_base", "instance",
 // "remap_texture"), shared through a reference-counted bucket, and each keeps a pool of chunks that
 // tumble with one of six random spins, fall, bounce once on the ground and sink away. Car chunks are

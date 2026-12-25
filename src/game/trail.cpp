@@ -1,4 +1,4 @@
-// Tyre trails (0x802A1590-0x802A4A50): per-terrain trail systems built from the "trail" child of each
+// Tyre trails: per-terrain trail systems built from the "trail" child of each
 // track "terrain_%d" table (dust, asphalt smoke, grass, sand, water and mud spray), fed every frame
 // for each wheel in contact with the ground and by landing events, plus the "bilinear partsys"
 // ground marks used by the dust trail. Names are guesses apart from the strings.

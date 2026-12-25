@@ -81,8 +81,8 @@ public:
     f32 along;   // offset 0x58
 };
 
-// A sphere re-centred on its attachment (+0x54) each step (vtable 0x80333AA8). The game never constructs it;
-// its vtable is emitted because its members are defined in sphcoll.
+// A sphere re-centred on its attachment (+0x54) each step. The game never constructs it;
+// its members are defined in sphcoll.
 class AttachedSphereShape : public SphereShape {
 public:
     AttachedSphereShape(StaticCollObject* obj, u32 swap);
@@ -93,8 +93,7 @@ public:
     f32 attachment_offset_x;     // offset 0x58
 };
 
-// A sphere bounding a box, with the box half sizes and a 24-float cache (vtable 0x80333A58; constructor at 0x8019F564,
-// which mutphob calls).
+// A sphere bounding a box, with the box half sizes and a 24-float cache (constructor called by mutphob).
 class BoxSphereShape : public SphereShape {
 public:
     BoxSphereShape(const ValMatrix* m, const RVec3* c, CollVolume* o, f32 k, f32 skin, f32 a, f32 hx, f32 hy, f32 hz);
@@ -105,7 +104,7 @@ public:
     RVec3 slip[8];    // offset 0x64: the slip of each corner
 };
 
-// A sphere whose local centre is reset from +0x54 (vtable 0x80333A08). The game never constructs it.
+// A sphere whose local centre is reset from +0x54. The game never constructs it.
 class OffsetSphereShape : public SphereShape {
 public:
     virtual void OnHit(const RVec3& force, const RVec3& contact_point, int kind, void* c);
@@ -123,7 +122,7 @@ struct SpherePart {
 
 class OrientedBoxShape;
 
-// A group of collision volumes ('GRUP', 0x184 bytes; vtable 0x803339B8): parts at 0x64 (count 0x174), radius
+// A group of collision volumes ('GRUP', 0x184 bytes): parts at 0x64 (count 0x174), radius
 // at 0x178, and a box around them at 0x17C. carbody and obstacles call its SphereGroup constructor.
 class SphereGroup : public CollShape {
 public:
@@ -150,7 +149,7 @@ public:
     s32 last_update_frame;   // offset 0x180
 };
 
-// The capsule base of TubeShape (vtable 0x80333968): radius 0x24, half length 0x28 along the frame's axis.
+// The capsule base of TubeShape: radius 0x24, half length 0x28 along the frame's axis.
 // Abstract (vf10 and vf38 stay pure).
 class TubeBase : public CollShape {
 public:
@@ -260,8 +259,8 @@ public:
     s32 linked_ends;     // offset 0x34
 };
 
-// A box that keeps its own pose (0x44): a copy of the frame's rotation, and its world centre (0x68) (vtable
-// 0x80333868). Adds slot GetPose (that pose).
+// A box that keeps its own pose (0x44): a copy of the frame's rotation, and its world centre (0x68).
+// Adds slot GetPose (that pose).
 class OrientedBoxShape : public BoxShape {
 public:
     OrientedBoxShape(const ValMatrix* a, const RVec3& c, CollVolume* b, f32 s0, f32 s1, f32 hx, f32 hy, f32 hz);
@@ -271,7 +270,7 @@ public:
     ValMatrix pose;           // offset 0x44: its own copy of the frame's rotation, and (0x68) its world centre (GetPose)
 };
 
-// A ragdoll limb volume ('RAGD'; vtable 0x80333818; built by panelvol's strips).
+// A ragdoll limb volume ('RAGD'; built by panelvol's strips).
 class RagdollShape : public CollShape {
 public:
     RagdollShape(const ValMatrix* frame, PSys* strip, CollVolume* owner, f32 r);
@@ -315,7 +314,7 @@ struct PolyCurve {
     f32 radius;    // offset 0x18
 };
 
-// A convex polygon volume ('POLY', 0xE0 bytes; vtable 0x80333778).
+// A convex polygon volume ('POLY', 0xE0 bytes).
 class PolyShape : public CollShape {
 public:
     PolyShape(const ValMatrix* a, const PolyPlane* planes, s32 n, const RVec3* lo, const RVec3* hi, f32 f1, f32 f2);
@@ -344,7 +343,7 @@ struct PMesh {
     s32 numTris;     // offset 0x14
 };
 
-// A mesh volume ('PMSH'; vtable 0x80333728; built from a named mesh by obstacles, or from file data); owns its mesh
+// A mesh volume ('PMSH'; built from a named mesh by obstacles, or from file data); owns its mesh
 // at 0x24.
 class MeshShape : public CollShape {
 public:
@@ -361,7 +360,7 @@ public:
     RVec3 max;  // offset 0x34
 };
 
-// A static world object with a collision volume (vtable 0x803336F8; built by the constructor at 0x801A4A8C, or from file data):
+// A static world object with a collision volume (built by the constructor, or from file data):
 // pose 0x04, its collision shape 0x3C (sol bounds and deletes it through it), the next object 0x44. Not a CollShape.
 // Declared last, as in sphcoll.
 class StaticCollObject : public SurfBody {

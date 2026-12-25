@@ -1,4 +1,4 @@
-// Coin/star pickups (0x80167874-0x8016A0B0): the event's "coin_file" table is read by four makers: coin
+// Coin/star pickups: the event's "coin_file" table is read by four makers: coin
 // strips along a bound (rows of coins, the rainbow strip cycles colours), coin boxes (a grid filling a four
 // point bound, its colour pattern by ring), single coins/stars at bound points and "poop" lists of loose
 // coins. Pickups are kept in groups (one per table, with a bounding circle) and drawn spinning; a car
@@ -572,6 +572,9 @@ inline void PickupObjMan::UpdateGroups(void) {
 void UpdatePickups(void) { gPickupObjManager->UpdateGroups(); }
 
 
+// Takes the pickups the player's car swept through since the last physics frame (only when it was tracked then): at
+// most one per enabled, unfinished group, counted by type, with n[5] the number of finished groups. Saves the car's
+// position and frame on every call.
 PickupCounts CollectPickups(int player) {
     PickupCounts res;
     CarBody* rec;
@@ -693,6 +696,9 @@ static inline int PickCoinRingSquare(int j, int i, int ny, int nx) {
     return r;
 }
 
+// For a "coin_box" node with a 4-point bound, lays one group of pickups in a grid box_step_size apart: a column per
+// step along the longer pair of sides, running across between them; each pickup's type comes from its distance to
+// the edges, or for "coin_box_2" to the nearest corner. Returns 0 for another name or a bad bound.
 inline int CoinBoxPickupMaker::Make(ValueNode* node, PickupObjMan* manager, const f32* params) {
     f32 off;
     Bound* b;

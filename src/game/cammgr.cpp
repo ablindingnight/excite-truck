@@ -1177,9 +1177,6 @@ int HandleCameraZoomEvent(const void* event_data) {
 
 // Folded degree/radian constants (the initialisers are dynamic in the original, so they load these).
 
-// .sdata2 constants the start-up code reads (0x80563CF4-0x80563D08).
-
-// .sdata constants owned by this unit (0x8055C4B0-0x8055C4F8), in address order.
 f32 gCameraPushShakeGain = 0.65f;
 s32 gFunkyFovEaseStart = 1000;
 s32 gFunkyFovEaseEnd = 2500;

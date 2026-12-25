@@ -1,4 +1,4 @@
-// Per-car audio (0x8020DE74-0x8020F3AC): boost, overheat, water splash/sink, backfire, landing, and invulnerability
+// Per-car audio: boost, overheat, water splash/sink, backfire, landing, and invulnerability
 // sound cues driven by CarBody through CarSoundBase. Originally imported from github.com/orangedude27/excite-truck
 // (CC0); now typed C++. Remaining helper and slot names are unproven.
 // Talks to: sound, soundmgr, trackmusic, menumus, carbody, ground, water.
@@ -458,6 +458,3 @@ void CarSound::vf34() {
 void CarSound::QueueInvulnerableSound() {
     startPending = 1;
 }
-
-// .data (0x8033C7A0-0x8033C940): the constructor's sound-name strings, then the vtables for CarSound
-// (0x8033C8C4) and the abstract CarSoundBase (0x8033C900), then 4 bytes of alignment padding.

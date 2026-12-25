@@ -1,4 +1,4 @@
-// Dash helper (0x8000DFA8-0x800123EC, "dashhelper" in its warning): the race HUD toolkit - the left,
+// Dash helper ("dashhelper" in its warning): the race HUD toolkit - the left,
 // right and centre text-row lists, the 3-2-1-GO countdown, text/rect/line/nine-slice drawing helpers,
 // the per-view screen layout and the menu sound player. Names are guesses.
 // Talks to: gtext, gart, uidraw, mrender, model; used by the race HUDs, escape, cartags and the debug dashes.
@@ -302,6 +302,9 @@ u32 GetDashBarColor(int value) {
     return value <= 70 ? 0xFFE5A703 : 0xFF278F27;
 }
 
+// Draws the left HUD row list for player (the whole screen when player < 0), each row below the last, sliding in from
+// the left by its slide value: text (type 1), a number and text (2), text and a value (3), a ratio (4; 5 is yellow and
+// blinks), or a bar (6 to 9).
 void DrawDashRows(int player) {
     f32 top;
     f32 right;
@@ -399,6 +402,8 @@ void DrawDashRows(int player) {
     }
 }
 
+// Draws the right HUD row list for player (the whole screen when player < 0), each row sliding in from past the right
+// edge: the row types of DrawDashRows, plus type 10, text with the replay button picture b.
 void DrawDashBarRows(int player) {
     f32 right;
     f32 top;
@@ -1296,6 +1301,8 @@ void ClearDashDrawing(void) {
     ClearIngameText();
 }
 
+// Lays out the HUD for n views: splits the safe area into one box, two stacked boxes or four quarters, sets the screen
+// and view boxes (the view box is half size from 3 views), and gives each view its layout bounds, centre and box.
 void SetScreenViewports(int n) {
     int left;
     int right;

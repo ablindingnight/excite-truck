@@ -27,9 +27,8 @@
 // Depth value used when drawing profile menu text. Name unproven.
 const f32 kProfileTextDepth = 1;
 
-// Both states are file-local (unnamed namespace): retail's Key reaches its keyboard rows from the .data section base
-// (ordinary pooled literals, not weak @STRING@ objects), and those rows sit after the vtables, i.e. Key is compiled in
-// the deferred phase (an inline method reached only through the vtable). Names unproven.
+// Both states are file-local (unnamed namespace).
+// Names unproven.
 namespace {
 // The name text being edited: text with a cursor, drawn in a font; active is set by the first edit or cursor move.
 class ProfileTextState : public UICustomControl {
@@ -70,7 +69,6 @@ public:
                 this->column = (this->column + 1) % 10;
                 break;
             case kKeyEnter: {
-                // row is declared before column: retail colours the column read after the row read (native colour fit).
                 int row;
                 int column = this->column;
                 if (column == 9 && this->row == 3) return 0;
@@ -119,7 +117,7 @@ public:
         f32 top;
         left = x + cellWidth * (f32)this->column;
         top = y - cellHeight * (f32)this->row;
-        // right/bottom are unused: the target still converts column+1 and row+1 (xoris/stw) but drops the float math.
+        // right/bottom are unused.
         f32 right = x + cellWidth * (f32)(this->column + 1);
         f32 bottom = y - cellHeight * (f32)(this->row + 1);
         border = 4.0f;
@@ -219,16 +217,11 @@ u8 gProfileMenuTransitionInEnabled;
 // Five-word menu item records for the profile screens.
 
 
-// Definitions in address order.
 void ShowSoundtrackMenu(void) {}
 
 ProfileKeyboardState::~ProfileKeyboardState(void) {}
 
-// Unused (stripped by the linker); defined here, after the destructor, because retail's weak ~ProfileTextState follows
-// ~ProfileKeyboardState and its strings open .data. It constructs a keyboard state: retail's .data keeps a
-// zero-filled UICustomControl table copy (FACTS 2026-11-17 08:29/13:25), which the unit emits only when it builds a
-// UICustomControl.
-// NOTE (legitimate source: invented name and body, linker-stripped in retail; AIDS_VERDICTS row).
+// Unused (stripped by the linker): it constructs a keyboard state. Its name and body are invented.
 static void SetupNameEntry(int upper, const char* name, int len) {
     void* lyt = LoadNameLayout("profile_name.lyt");
     int font = LoadNameFont("uifnt.gtx");

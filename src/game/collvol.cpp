@@ -21,7 +21,7 @@
 
 
 // The 3x3 rotation block: copied as one 36-byte struct (word copy), indexed like an array.
-/* Type shape from the target (one 9-word copy in CollVolume::Update, 2026-11-08); name and the conversion operator are guesses. */
+/* The name and the conversion operator are guesses. */
 // The volume description (named as the RigidBody family names it; unproven).
 struct BoxVolDesc : BodyDesc {
     ValMatrix mtx;     // offset 0x8

@@ -41,8 +41,7 @@ struct EventRecordRow {
 
 // "car_icon" widget beside each event row: the car and colour its record was set with.
 // One car icon on the pick screen: a menu state (menu items "car_icon_N" point at it) that draws the chosen car's
-// icon in a frame. Its vtable is lbl_80345A30 (__vt__13CarIconWidget), followed in .data by the zero-filled space
-// of this unit's weak UICustomControl copy.
+// icon in a frame.
 #include "game/statchoice.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
@@ -214,7 +213,6 @@ inline void CarIconWidget::SetChoice(StatChoice choice) {
     tint = v->colors[color];
 }
 
-// Written callee first; the compiler emits these functions in reverse order.
 #pragma defer_codegen on
 // Refills the records screen for the current cup: the cup name header and, per event, the best time over
 // the three difficulties with the car/colour it was set with.

@@ -1,4 +1,4 @@
-// GX driver core (0x802CE9FC-0x802D3F34, "gx.cpp"): video and GX init/shutdown, the render mode choice,
+// GX driver core ("gx.cpp"): video and GX init/shutdown, the render mode choice,
 // the per-frame begin/end (dynamic frame memory, draw sync, hang watchdog, display copy), lazy state
 // (z/blend/alpha flags, fog, lights, projection, viewport, camera and texture-matrix uploads), the
 // texture-environment presets, region screenshots, visibility (z peek) tests and a couple of debug
@@ -508,6 +508,9 @@ void SetGpHangMetrics(int on) {
 
 void EnableGpHangMetrics(void) { SetGpHangMetrics(1); }
 
+// The video pre-retrace callback: checks for a graphics hang (warning at retrace 4000) and counts retraces. From the
+// 5th retrace after a flip it saves a pending blink rectangle, then on its retraces darkens alternate lines when
+// gScanlineEffect is set and blinks the rectangle, putting back its saved pixels or filling it with the first one.
 void OnGxPreRetrace(u32 count) {
     u16* buf;
     CheckGraphicsHang();
@@ -598,6 +601,9 @@ void SetGxVideoModeIndex(u32) {}
 
 void ShutdownGxVideo(void) {}
 
+// Starts video and GX: the TV mode and frame buffer, "gc:dyndata" in MEM2, the light sets and the 3 MB FIFO, vertex
+// formats, viewport, callbacks and bone manager, the 640x448 shadow alpha buffer and the blur texture; then registers
+// drIdle, draws the loading screen and turns the picture on.
 void InitializeGraphicsSystem(void) {
     lbl_8055FD7C = 0;
     gBlackFrameCount = 3;
@@ -1251,6 +1257,9 @@ static inline GXColor ScaleColor(const GXColor& c, f32 s) {
     return out;
 }
 
+// Sends changed render state to GX, except during the shadow alpha pass: the gGxRenderFlags bits that changed or are
+// dirty (z mode, colour and alpha update, dst alpha, blend and others), then any pending alpha ref, blend mode, TEV
+// colour, fog, light 0 and lighting channel.
 void UpdateRenderState(void) {
     if (gShadowAlphaPass) {
         return;
@@ -1450,6 +1459,9 @@ void LoadVerticalTexMatrix(void) {
     GXLoadTexMtxImm(m, GX_TEXMTX1, GX_MTX_2x4);
 }
 
+// When gGxModelViewDirty is set, loads the model times the inverse camera as position matrix 0, the texture matrices
+// gGxTexState.mode needs (a camera-to-model frame for modes 2 and 3, half the model rotation for 1 and 5, the lights
+// for 4), and the model rotation as normal matrix 0.
 void UpdateModelViewMatrix(void) {
     if (!gGxModelViewDirty) {
         return;
@@ -1592,6 +1604,9 @@ void ResetGxIndirectStages(void) {
     }
 }
 
+// Sets the TEV stages for texture mode 0 (and mode 3 with additive blend): texture 0 times the channel colour (alone
+// under render flag 0x40; times map 3 with lmap), then optional stages for base2 (map 1 alpha) and envA (map 5 mixed
+// by its alpha), and with ind an indirect stage from map 2 with alpha blending.
 void SetupTextureEffectStages(void) {
     u8 lmap = gGxTexState.lmap;
     u8 envA;

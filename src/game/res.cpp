@@ -1,4 +1,4 @@
-// Resource sets (0x8012A388-0x8012F150, "res:" in its messages): .res archives of named, typed,
+// Resource sets ("res:" in its messages): .res archives of named, typed,
 // CRC-checked resources with a table of contents (stored in the set, or in the tocres.res library),
 // loaded synchronously or through a background queue, plus double-buffered streaming of single
 // resources. Little-endian headers are byte-swapped on load. Names are guesses.
@@ -66,7 +66,7 @@ void RemoveResourceSetFromList(ResourceSet** list, ResourceSet* set);
 ResourceSet* FindResourceByName(ResourceSet* list, const char* name);
 void CheckPendingResourceGet(const char* name);
 
-/* Helper name unproven: the header swap uses a byte-swap loop (the target's code), unlike Swap4 . */
+/* Helper name unproven: the header swap uses a byte-swap loop, unlike Swap4 . */
 // Turns a four-character type code into a printable string (for messages).
 static inline void FourCC(char* text, u32 type) {
     *(u32*)text = type;

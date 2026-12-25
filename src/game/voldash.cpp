@@ -1,4 +1,4 @@
-// In-race volume dashboard (0x8020CF68-0x8020DE24, "volume-dash", vollyt.val): music and effects volume overlay
+// In-race volume dashboard ("volume-dash", vollyt.val): music and effects volume overlay
 // opened by gameloop (InitVolumeDash, SetVolumeDashCallbacks) and persisted to options. Originally imported from
 // github.com/orangedude27/excite-truck (CC0); now typed C++.
 // Talks to: gameloop, mixer, ovlayout, dashhelper, uidraw, physics.
@@ -148,13 +148,14 @@ static inline unsigned long HalveAlpha(unsigned long color) {
     return ARGB((color >> 24) >> 1, (color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
 }
 
-// Draws the sound menu: music volume, effects volume and the third item, the selection highlight,
-// and the left/right arrows that fade out at the ends of a slider.
 /* Helper name unproven */
 static inline float Ramp(float now, float start, float delay, float len) {
     float t = (now - start - delay) / len;
     return Clamp(t, 0.0f, 1.0f);
 }
+// Draws the volume dashboard: a half-black backdrop, the title and the music, effects (in percent) and SD card rows,
+// the selected one glowing, with arrows that fade out at a slider's end; the SD row is dimmed without MP3 tracks.
+// Then the cancel prompt, and ok on the SD row.
 void DrawVolumeDash(void) {
     ValMatrix camera;
 

@@ -72,11 +72,6 @@ struct DriverModel {
 };
 
 
-// out = in * m (row vector), safe when out aliases in.
-
-// Builds the driver model on skeleton skel: finds the wheel/hand helpers, poses the model and turns its hips,
-// knees and feet (relative to the seat) into a 7-point ragdoll pinned to the bike.
-// Helper names unproven: vector operations written as inlines, as the target evaluates them.
 // Midpoint of two points, halves added lane by lane (name unproven).
 static inline void MidPoint(ValVec3* out, const ValVec3* a, const ValVec3* b) {
     out->x = a->x / 2.0f;
@@ -91,6 +86,9 @@ static inline void MidPoint(ValVec3* out, const ValVec3* a, const ValVec3* b) {
 static inline void LerpS(ValVec3* out, const ValVec3& a, const ValVec3& b, f32 t) {
     out->Set(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t), Lerp(a.z, b.z, t));
 }
+// Builds the driver for a skeleton with a "butt" helper (0 without one): makes the wheel and hand joints, loads
+// driver01.mod, takes the seat offset and yaw from "butt", and makes a 7-point ragdoll from bones 4 to 9 and a point
+// 50 in below bones 7 and 4, held to the seat frame, to the steering wheel at the hands, and to the body.
 DriverModel* CreateFullBodyDriverModel(const char* name, int skel, int inst) {
     gDriverModelName = name;
     if (!ModelHasJoint(skel, "butt")) {
@@ -328,16 +326,15 @@ struct RiderLinks {
 
 extern const RiderLinks gRiderLinks;
 
-// Per-frame rider update for car state `car`: steering lean, seat frame, the body twist from yaw and roll,
-// the ragdoll step, then the posed skeleton (legs aimed by the ragdoll, hands slid along the arms, upper body
-// bent by speed and pitch) drawn at the car.
-
 // Moves m's origin by p taken through m's rotation (name unproven).
 static inline void OffsetOrigin(ValMatrix* m, const ValVec3* p) {
     ValVec3 off;
     MulVecM(&off, p, &m->rot);
     AddVec3(&m->pos, m->pos, off);
 }
+// Draws the driver of car (nothing unless show and d are set): sets gear_gate_x/y from the gear, turns the steering
+// wheel by steer_amount (60 degrees each way), tilts the seat frame by sway and yaw, steps the ragdoll, bends
+// bone 3 by sway and steering, aims bones 4 to 9 at its points, and draws the model.
 void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     ValMatrix pose[32];
     Bone bones[32];

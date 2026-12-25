@@ -220,6 +220,9 @@ inline void RigidBody::NotifyAll(void) {
     }
 }
 
+// Steps the body by 1/59.94 s: adds gravity, runs each contact corner and the ground collision, turns the pending
+// impulses into force and torque and reports them (merged by what they hit), then moves and turns the body with its
+// speed capped at 300 and its spin at 10, and updates its inertia and cell.
 void RigidBody::Update(void) {
     int i;
     ImpRec* p;

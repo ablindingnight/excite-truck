@@ -1,4 +1,4 @@
-// Road sounds (0x8020CA30-0x8020CF68): per-surface rolling sounds from roadsnd.val, blended by
+// Road sounds: per-surface rolling sounds from roadsnd.val, blended by
 // speed with the surface under the car's wheels. Names are guesses apart from the keys and messages.
 // Talks to: sound, surftype.
 #include "game/mem.h"

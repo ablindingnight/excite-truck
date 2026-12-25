@@ -3,7 +3,7 @@
 
 struct gArtSet;
 
-// The menu window (window.cpp 0x80216D14-0x80218E98), shared by window.cpp, widgetwin.cpp and uiapi.cpp (each had its own
+// The menu window, shared by window.cpp, widgetwin.cpp and uiapi.cpp (each had its own
 // view of the 0xDE8 class). Field names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/uicontext.h"

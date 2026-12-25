@@ -4,19 +4,18 @@
 #include "game/common.h"
 #include "game/ptrint.h"
 
-// The collision shape base class (vtable 0x80333B98, emitted by sphcoll.cpp). Every unit that builds or uses
+// The collision shape base class. Every unit that builds or uses
 // shapes includes this one declaration.
 //
 // The empty slots (vf0C, vf14, vf28, InvalidatePosition, vf4C), SetSurface and the destructor are inline. vf18 is the first
-// non-inline virtual and sphcoll defines it, so sphcoll emits the vtable.
+// non-inline virtual and sphcoll defines it.
 
 // game/common.h
 class CollVolume;
 class RigidBody;
 class StaticCollObject;
 
-// The root of the shapes: only a virtual destructor. Its 0xC table is weak: the linker keeps betarace's, the first; the
-// copies in sphcoll, mutphob, obstacles, trackobj, tree and world keep their space as zeros. Class name unproven.
+// The root of the shapes: only a virtual destructor. Class name unproven.
 class CollShapeBase {
 public:
     virtual ~CollShapeBase(void) {}

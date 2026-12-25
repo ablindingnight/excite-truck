@@ -1868,7 +1868,6 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
     }
 }
 
-// .sdata2 0x805627A8..0x80562838, in address order
 const f32 kSolverZero = 0.0f;
 const f32 kSolverOne = 1.0f;
 const f32 kSolverSubstepCount = 12.0f;

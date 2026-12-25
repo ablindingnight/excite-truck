@@ -1,4 +1,4 @@
-// AI race setup and driver factories (0x8013471C-0x80135278): reads the event's "ai" tunables (green
+// AI race setup and driver factories: reads the event's "ai" tunables (green
 // flag distance, pit speed), creates per-car AI info, formats car numbers, and builds the driver object
 // behind each local car (AI, arena, park or null). Names are guesses.
 // Entry points: InitRaceAi / ResetRaceAi and CreateAICar ("LocalCar (ai)"), which builds an AIDriver,
@@ -102,7 +102,7 @@ void FindEventAINode(void) {
 
 void ClearEventAiNode(void) { gEventAiNode = 0; }
 
-// Stripped by the linker; its literal and constants come first in the pools.
+// Stripped by the linker.
 f32 GetGreenFlagOffset(void) { return Ft(GetAiTunable("flag_offset", 350.0f)); }
 
 static inline f32 DefaultGreenFlag(void) {

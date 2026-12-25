@@ -1,4 +1,4 @@
-// Unlockables menu (0x8024497C-0x80245030): the reputation rating and a scrolling list of the
+// Unlockables menu: the reputation rating and a scrolling list of the
 // unlockable cars and tracks, three at a time, each with its points and a lock icon. Names are
 // guesses apart from the layout and element names and the messages.
 // Talks to: unlocks, carclass, gtext, image, uidraw.

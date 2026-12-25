@@ -27,7 +27,7 @@ enum CbJointState {
 
 struct EngineCurve;
 
-// The car body (0x2700 bytes; vtable emitted by carbody.cpp): the rigid body every car, net car and trailer is.
+// The car body (0x2700 bytes): the rigid body every car, net car and trailer is.
 // One declaration for carbody, netcar, springcar and trailer (port ODR work, 2026-11-16). carbody.cpp reaches
 // the body through these fields (a few raw offsets remain); the fields from 0x1EC are the census of carbody's own accesses
 // (fXXXX = offset, typed by the accessor; 2026-11-16 offset census) plus the names the other units use. Names unproven.
@@ -306,9 +306,9 @@ public:
     f32 RollInput(void) const { return rollInput; }
     f32 SteerAmount(void) const { return steerAmount; }
 
-    // Accessors used by race modes. Retail keeps Mtx in aiobst, Rings in ringchal and Speed and Air in stunts.
+    // Accessors used by race modes. The game keeps Mtx in aiobst, Rings in ringchal and Speed and Air in stunts.
     ValMatrix* Mtx(void);           // the car's frame (&mtx)
-    f32 Damage(void);          // damage, at 0x2690 (non-const in retail)
+    f32 Damage(void);          // damage, at 0x2690
     f32 Speed(void) const;     // speed
     s32 Air(void) const;       // airborne (0 while airborne)
     s32 Rings(void);           // player index used by ring counters (ringchal)

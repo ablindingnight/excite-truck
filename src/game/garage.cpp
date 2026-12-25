@@ -185,7 +185,7 @@ public:
     virtual void Update(void);
     virtual void Draw(void);
     virtual void DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha) = 0;  // 0x60
-    // The body of SlotStrip::Update once more, as an inline for CarSlotList::Update: the shipped game has two copies.
+    // The body of SlotStrip::Update once more, as an inline for CarSlotList::Update.
     void UpdateAnims(void) {
         int i;
         SlotAnim* slot_anim;
@@ -325,7 +325,6 @@ u32 GetGarageSelectedColor(CarSlotList* slots);
 struct BarArts { const char* art[3]; };
 inline const char* BarArt(int bar) {
     static const BarArts arts = {{"car_bar1_e.art", "car_bar1_s.art", "car_bar1_m.art"}};
-    // The shipped game copies the three art names out of the table each time a menu is built.
     BarArts a = *(BarArts*)&arts;
     // The index is read through a reference, so it is read again for each menu.
     const int& b = bar;
@@ -368,6 +367,9 @@ inline ColorPick::ColorPick(SessionScreen* list, s32* color, s32* car, StatPanel
     ShowSelectionColor(this);
 }
 
+// Runs the garage: the car dialog (carchoose2a.lyt) when there is more than one car, then the paint dialog
+// (carchoose2b.lyt; Escape there goes back to the cars); a dialog result of 3 opens the tune menu and starts over.
+// Writes the car to *vehicle and the paint to *color; returns 0 when cancelled.
 int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* screen, int bar) {
     int cur = IdentGetCurrentSlot();
     if (gGarageSelections.profile_slot != cur) {

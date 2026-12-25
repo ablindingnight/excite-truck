@@ -185,7 +185,7 @@ bool gChallengeScreenShown;
 u8 gShowingChallengeRecords;
 u8 gChallengePickingEvent;  // event picking (not difficulty picking)
 u8 gChallengeUnlockSoundPlayed;
-static UnlockAnim sUnlockAnim;  // lbl_80498F20
+static UnlockAnim sUnlockAnim;
 
 // Per-difficulty values (10, 6, 8), indexed by LevelNode::Draw.
 int gLevelNodePictures[3] = {10, 6, 8};

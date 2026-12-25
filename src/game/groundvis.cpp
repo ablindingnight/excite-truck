@@ -596,7 +596,6 @@ static inline void SplitNode(const GroundNode& cur, f32 blend) {
         break;
     }
 }
-// Walks the terrain quadtree from the camera, building the visible cell batches and their scattered objects.
 // Converts a quadtree cell half-size in grid units to world units. Name unproven.
 static inline f32 GroundCellRadius(int half) {
     f32 radius = gGroundCellSize * half;
@@ -624,6 +623,9 @@ static inline f32 GroundNodeCenterScale(GroundNode* n, FanCell* cell, int half, 
     return k;
 }
 
+// Walks the terrain quadtree from the camera, building the visible cell batches and their scattered objects: a
+// visible node far enough away for its level is drawn, the others are split, blending toward the finer level. First
+// applies the active ground set and biases distances by the camera's height above the ground.
 void BuildVisibleGround(const ValMatrix* cam) {
     ApplyActiveGroundSet();
     ResetGMatGeometry(gGroundMaterial);

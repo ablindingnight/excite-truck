@@ -1,4 +1,4 @@
-// Crush challenge master (0x80171D38-0x80176460): the "crushmaster" game mode. The player hunts AI trucks
+// Crush challenge master: the "crushmaster" game mode. The player hunts AI trucks
 // in an arena before the clock runs out; kills are graded by distance and speed ("cr_kill_ok"/"cr_awesome"),
 // a radar points at the remaining trucks and crushed trucks respawn away from the forbidden zones
 // ("crush_nogo.val"). Tuning comes from the config's "crush_table". It shares the results overlay with the
@@ -91,7 +91,7 @@ struct BoundSet;
 #include "game/raceresultentry.h"
 
 
-// Interval timer on the race clock (0x8001DAE0..), shared with zone and stdoverlay.
+// Interval timer on the race clock, shared with zone and stdoverlay.
 #include "game/timer.h"
 #include "game/clamp01.h"
 #include "game/nearzero.h"
@@ -773,6 +773,9 @@ static inline void NormV2(V2* d) {
 
 
 
+// Respawns an active crush car near where it is (b is not used): RestoreCarDamage, then when it is over water or its
+// spot is not clear, launches it toward a clear spot nearby if it is over water and outside the forbidden zone, or
+// else sets it at that spot 3 m up at 20 mph; otherwise it stays, at rest, set back on its wheels if tipped over.
 inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
     f32 t;
     int jump;

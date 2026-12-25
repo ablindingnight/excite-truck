@@ -1,4 +1,4 @@
-// Physics objects (0x80177814-0x80179D08): the "phob" list built from the track's init stream (cars, trailers,
+// Physics objects: the "phob" list built from the track's init stream (cars, trailers,
 // statics, balls, wheels, obstacles, panels, mutables by four-character type), the fixed-rate physics tick
 // (tick scheduling against the hires clock, per-frame subsystem updates, force channels), the state packet
 // sent to the renderer, the view->car map and the event message buffers. Names are guesses apart from the
@@ -314,6 +314,9 @@ void ApplyPendingCarSetups(void) {
     }
 }
 
+// One physics tick of 1/59.94 s (RunPhysicsTicks runs GetPhysicsTicksToRun of them): applies the pause request (a
+// screenshot counts as paused) and the per-tick updates; unless paused outside packet playback, steps morphs, alarms,
+// AI, drivers, collisions, objects and weather (paused: drivers only). gPhysicsFrame advances when not paused.
 void UpdatePhysicsTick(void) {
     int busy;
     int net;
@@ -557,6 +560,9 @@ void AppendMessageData(EventQueue* queue, u8 type, const void* data, u32 bytes) 
 
 s64 GetPhysClockDeviation(PhysClock* clock);
 
+// How many physics ticks to run this frame: 1 when profiling, 10 when fast-forwarding, 3 with debug flag 0x600, the
+// whole ticks of elapsed time in slow motion, and in real time the 16683 us ticks the clock has fallen behind (with a
+// limit for playback, network and local play); otherwise 1.
 int GetPhysicsTicksToRun(PhysClock* clock) {
     int n;
     bool fixed;
@@ -729,6 +735,9 @@ static inline void Seeds(void) {
     SeedRandomGenerator(5, gRandomSeeds5[0], gRandomSeeds5[1]);
 }
 
+// Sets up race physics on an init request: resets the managers, random seeds and views, loads the track mesh and the
+// race systems, builds the physics objects in three passes (cars, the rest, physics-mesh obstacles), then replay,
+// collision, cameras and the "PhysMessage" packet, and ends with ResetRacePhysics.
 void InitializeRacePhysics(MemBuffer* bodies) {
     int i;
     MemStream* s;

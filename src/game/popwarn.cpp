@@ -182,8 +182,7 @@ int DisplayControllerTypeWarning(int) {
 char gKioskVersionText[0x40];  // version text buffer
 
 
-// A read-only menu value: shows the string-table name of the int it points at; Prev/Next do nothing (vtable
-// lbl_803438C0). Its inline methods are emitted at the end of this unit (0x802494F8..0x8024958C).
+// A read-only menu value: shows the string-table name of the int it points at; Prev/Next do nothing.
 class ValueLabel : public MenuWidget {
 public:
     ValueLabel(int* value) { this->value = value; }
@@ -195,7 +194,7 @@ public:
     int* value;  // offset 0x10
 };
 
-// A static 0x28-byte record (the target .bss: 0x80498958-0x80498980): an int and a ValueLabel showing it. Only the label is constructed (by __sinit); the
+// A static 0x28-byte record: an int and a ValueLabel showing it. Only the label is constructed (by __sinit); the
 // rest stays zero.
 struct PopWarnValue {
     PopWarnValue(void) : label(&index) {}
@@ -709,8 +708,8 @@ LogoMover* gThankYouLogo;
 void ShowUnavailable(void) { ShowOkDialog("Unavailable", "This option is not available in this demo."); }
 
 int ShowTechDemo(void) {
-    MenuDesc desc;  // filled field by field, as the game does
-    desc.layout = "techdemo.lyt";  // this string comes before the item names in the game's data
+    MenuDesc desc;
+    desc.layout = "techdemo.lyt";
     MenuItem items[] = {
         MenuItem("invalid1", 0, 0, 1, 0),
         MenuItem("invalid2", 0, 0, 2, 0),
@@ -736,7 +735,7 @@ int ShowMultiMenu(void) {
         MenuItem("multi", 0, 0, 8, 0),
         sMenuEnd,
     };
-    MenuDesc desc;  // filled field by field, as the game does
+    MenuDesc desc;
     desc.layout = "main_2.lyt";
     desc.items = items;
     desc.poll = 0;
@@ -829,7 +828,6 @@ int ShowCareerDifficultyMenu(void) {
     MenuItem items[] = {
         MenuItem(SetupCareerDifficultyMenu),
         MenuItem(StoreCareerDifficultyChoice),
-        // Literal-pool offsets differ (0x10.. vs 0x2A0..) until the unit's earlier strings are literals too.
         MenuItem("career_0", 0, 0, 3, 0),
         MenuItem("career_1", 0, 0, 4, 0),
         MenuItem("career_2", 0, 0, 5, 0),

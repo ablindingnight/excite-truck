@@ -1,4 +1,4 @@
-// Models (0x802C5390-0x802C82C0, model.cpp): loading and byte-swapping "MODL" ModelInfo resources
+// Models (model.cpp): loading and byte-swapping "MODL" ModelInfo resources
 // (elements = display-list prims with their surface lists, plus MRJT/MRBN/SPHL extras), model instances
 // with per-instance texture nodes, and the render queue: surfaces are bucketed per texture node, sorted by
 // priority band and drawn texture by texture. Names are guesses apart from the strings.
@@ -555,6 +555,9 @@ static inline void FixBones(MBoneTable* bones) {
     }
 }
 
+// Byte-swaps a loaded model in place and turns its file offsets into pointers (nothing when that is already done): the
+// header, each element and its surface, each extra ('MRJT' joints, 'MRBN' bones, 'SPHL' spheres; another tag panics),
+// then each surface list and its surfaces.
 void mrModelFixup(ModelInfo* info, const char* name) {
 #if defined(__MWERKS__) || defined(GAME_FILE_DATA_NEEDS_SWAP)
     if ((u32)info->nElems < 16000 && (u32)info->nExtras < 16000) {

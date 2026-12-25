@@ -517,7 +517,6 @@ public:
     }
 };
 
-// No declared destructor: the implicit one leads the implicit-destructor run (0x802152F0, before UIHotKey's).
 class UICustom : public UIWidget {  /* Class name unproven */
 public:
     virtual void Open(void);
@@ -594,6 +593,9 @@ static inline UIStyle* FindStyle(void* styles, const char* name, s32 kind) {
     return (UIStyle*)FindMenuItemByName(styles, name, kind);
 }
 
+// Makes the widget for one layout entry by desc->type (up to three for ranges, spin controls and scroll bars), with
+// values from the styles named by desc->style or desc->name and defaults where one is missing; an unknown type panics.
+// Each widget gets the group style (kind 0x14) found the same way, if any, and is added to the window.
 void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
     UIStyle* value = 0;
     int count = 0;
@@ -1541,7 +1543,7 @@ int default_ok_dialog_poll(int*) {
 }
 
 
-// ---- Deferred inline code (0x802152F0 - 0x80215CF4) ----
+// ---- Deferred inline code ----
 // From here to __sinit nothing is an ordinary definition: these are the implicit destructors and the header-inline
 // defaults of UICustomControl (menustate.h), UIWidget and UIImage (uiwidget.h). The order in which the classes below
 // declare their members matters; the order of the definitions that follow them does not.
@@ -1740,7 +1742,6 @@ inline int UIYesNoHandler::Key(int key) {
     return 1;
 }
 
-/* .sbss owned by this unit (0x8055EEF8-0x8055EF60), in address order. */
 int gUIBegun;
 s32 (*gUIDialogPoll)(s32 *);
 float gUIFrameTime;
@@ -1763,5 +1764,3 @@ float gUIDefaultFloatValue;
 int gUIDefaultTabValue;
 int gUICustomHandlerIndex;
 int gUISoundVoiceIndex;
-
-// Handler and widget vtables are emitted from the native C++ classes.

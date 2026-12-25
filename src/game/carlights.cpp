@@ -1,4 +1,4 @@
-// Car lights (0x80294970-0x80296058): head, tail and accessory light glows read from each car
+// Car lights: head, tail and accessory light glows read from each car
 // model's light nodes, drawn as camera-facing flares and car-aligned glow quads. Names are guesses
 // apart from the node names and value keys.
 // Light nodes are named like "left headlight"; textures lights.tex and glowz.tex.
@@ -144,6 +144,9 @@ void DrawCarLightQuad(const ValVec3* center, const ValVec3* right, const ValVec3
     mrDrawIndexedColorTriangles(vertices, 4, idx.i, 6);
 }
 
+// Draws every car's lights in two passes, skipping cars with flag 8 or too far from the camera: two crossed quads per
+// light with lights.tex, each brighter the more squarely the camera faces it, then a camera-facing glow with glowz.tex.
+// A light's quads shrink toward half size as the light points away from the camera.
 void DrawCarLights(void) {
     f32 maxDist = 40000.0f;
     const ValMatrix* cam = GetCameraMatrix();

@@ -137,7 +137,7 @@ u8 gRaceResultsLocked;
 u8 gRaceResultsActive;
 Lap2 gRaceBestLaps[kRaceCarSlots];
 RaceCars gRaceEntries;
-// Sorted entry indices; separate owner inferred from actual pooled address operation.
+// Sorted entry indices.
 static s32 sRaceOrder[kRaceCarSlots];
 // Four 16-byte per-slot race scratch buffers cleared at race start. Name unproven.
 static u8 sRaceScratch[4][0x10];

@@ -1,4 +1,4 @@
-// Spring-wall car (0x801A520C-0x801A6344): a CarBody driven by a controller object, kept on the
+// Spring-wall car: a CarBody driven by a controller object, kept on the
 // track by up to eight soft "spring walls" (each pushes the car back along the wall normal with a
 // depth that ramps in over time), and a lift that props the car up when it is stuck on its rear
 // wheels. Also hands the car back to the course when it has been off the terrain for too long.

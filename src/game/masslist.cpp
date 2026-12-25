@@ -113,10 +113,10 @@ void AddMassListCar(void) {
 
 void InitCarPhysicsParams(CarSetup* out) { InitializeVehiclePhysicsParams(out); }
 
-// Applies a car setup to car `car`: mass/inertia (and reciprocals) and the integrator's parameter rows - wheel anchors,
-// suspension lanes per wheel, a two-point linear tyre force fit, toe angles, brake split, drive split.
 #define DEG(d) ((d) * 3.141592653589793 / 180.0)
 
+// Applies a car setup to car `car`: mass/inertia (and reciprocals) and the integrator's parameter rows - wheel anchors,
+// suspension lanes per wheel, a two-point linear tyre force fit, toe angles, brake split, drive split.
 void ApplyCarSetupToPhysics(int car, const CarSetup* setup) {
     MVec4 mass(setup->mx, setup->my, setup->mz, setup->mass);
     MVec4 inv(1.0f / setup->mx, 1.0f / setup->my, 1.0f / setup->mz, 1.0f / setup->mass);

@@ -4,8 +4,8 @@
 #include "game/common.h"
 
 // One float as a class of its own: what a 4-vector's W() returns, and the type of a few values that are built up in
-// steps (a height, the width of a piece of text). The shipped game passes these values as this small class, not as
-// plain floats. Name unproven.
+// steps (a height, the width of a piece of text).
+// Name unproven.
 struct FloatVal {
     FloatVal(f32 a) { v = a; }
     FloatVal& operator=(f32 a) {

@@ -1,4 +1,4 @@
-// Remote input ("rjoy", 0x802E77B8-0x802E86D4): per-socket Wii Remote state on top of KPAD/WPAD. It polls
+// Remote input ("rjoy"): per-socket Wii Remote state on top of KPAD/WPAD. It polls
 // the remotes every 15 ms, tracks connect/disconnect and probe errors, turns the remote's tilt into a
 // steering value and an analogue throttle, keeps a short history of the tilt angle, drives the rumble motor
 // with a PWM accumulator and watches the radio sensitivity. Names are guesses apart from the strings.

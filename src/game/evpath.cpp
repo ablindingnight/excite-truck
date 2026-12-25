@@ -1,4 +1,4 @@
-// Career event path screen (0x8027E908-0x8028777C): the career map ("EventPath:..."), unlock
+// Career event path screen: the career map ("EventPath:..."), unlock
 // announcements ("unlocked_career", "CAREER_DIFFICULTY_%d_UNLOCKED", "CONGRATULATIONS"), the
 // bracket/contest selection lists and the animation wait list ("add_anim_to_wait_for"). Names are
 // guesses apart from the strings.

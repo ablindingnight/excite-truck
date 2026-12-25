@@ -351,6 +351,9 @@ void GetRecordString(u32 kind, char* buf, int size) {
     }
 }
 
+// Draws the loading screen: the bar art at the left (its back layer tinted green, red or blue by gLoadingDifficulty, 0
+// in tutorials), the title and subtitle, and outside tutorials the tip box or, for one player, the stars, time limit
+// and laps goals. The boxes move right off the screen as t goes to 1; alpha fades the top bar art, title and boxes.
 void DrawLoadingScreen(int alpha, f32 t) {
     f32 offset;
     f32 x0;

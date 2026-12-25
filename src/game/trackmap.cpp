@@ -1,4 +1,4 @@
-// Track map (0x80019BBC-0x8001BA68): renders the track lines into a render texture once per player
+// Track map: renders the track lines into a render texture once per player
 // (trackmap.val settings), then draws it as a speed-zoomed, heading-up disc with the other trucks,
 // placed markers, the player's truck and the start/finish marker on top. Names are guesses.
 // Talks to: idealline, sfline, mrender, texture, gart, world; drawn by racing.
@@ -355,6 +355,9 @@ inline void TruckDraw::DrawIcon(int i, f32 x, f32 y, f32 scale) {
     DrawRotatedPicture(art, part, -1, x, y, 0.0f, size, size, icons[i].angle);
 }
 
+// Draws the map in the box x, y, w, h: a disc of the map texture centred on the viewed truck and turned to the camera
+// heading, its radius in the world set by the truck's speed, fading out toward its edge; then the other players'
+// trucks, the placed markers, the viewed truck and the start/finish marker.
 void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     SFMarker* m;
     TVtx verts[41] ALIGN(16);
@@ -506,6 +509,8 @@ static inline void NodeAt(const IdealPoint* segment, f32 t, V2* position, V2* di
     direction->y = Lerp(segment->dir.y, segment->next->dir.y, t);
 }
 
+// Draws line as a strip width wide through every 4th point of its loop, the texture repeating about once per width
+// along it. Returns at once if the line cannot be followed. DrawRacingLinesOnMap calls it for each racing line.
 void DrawIdealLineStrip(IdealLineRes* line, f32 width) {
     LineFollower it;
     V2 p;

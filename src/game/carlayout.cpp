@@ -42,6 +42,9 @@ void SetBoneDefaultBounds(LayoutBone* b) {
     b->weakness = 1.0f;
 }
 
+// Reads bone_1, bone_2, ... (at most 161) until one is missing: travel and link_center in inches (from modTable when it
+// has the bone), is_welded, weakness and dmg_dist; then each "link" between two bones and the four wheel_ entries.
+// Without boneTable the bones and wheels are zeroed and there are no links.
 void ParseCarBoneLayout(CarLayout* l, ValueTable* boneTable, ValueTable* modTable, const char* car) {
     if (boneTable) {
         int w;

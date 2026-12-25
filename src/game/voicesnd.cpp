@@ -1,4 +1,4 @@
-// Code 0x8020A6AC-0x8020BCE4: the voice sound mixer (streamed voice/sample sounds) and its sounds, plus the
+// The voice sound mixer (streamed voice/sample sounds) and its sounds, plus the
 // sample volume table loaded from sounds.val. Imported from the upstream project (github.com/orangedude27/excite-truck,
 // CC0; file src/auto/text_8020A6AC_.c) as C and rewritten as the classes its vtables prove.
 // Class names follow the unit's own strings ("VoiceSoundMixer::End", "VoiceSound::pool"); the rest are guesses.
@@ -382,6 +382,9 @@ void VoiceSoundMixer::ReleaseSamples(void) {
     ReleaseSpuSamplesAndPackages();
 }
 
+// The mixer's per-update pass (SoundManager::Update; listeners is not used): takes the effects and master volumes and
+// the time step, then for each voice sets the output mode and pushes its volume, pan, depth, params, pitch and
+// remotes, stopping an unlooped voice that has played past maxTime.
 void VoiceSoundMixer::SetListeners(void* listeners) {
     VoiceSound* p;
     int i;
@@ -536,11 +539,10 @@ int VoiceSound::IsValid(void) { return stream0 != 0; }
 // Empties a sound's slot (the sound is being destroyed).
 void VoiceSoundMixer::FreeSlot(Sound* s, int slot) { voices[slot] = 0; }
 
-/* .bss owned by this unit (0x804892D0-0x80489BE0). */
 SoundSample gSoundSamples[64];  // the sample table
 MixerCaps gVoiceMixerCaps;        // Caps() result
 
-/* Module statics (.sbss 0x8055EDF0-0x8055EE18, in address order); their constructors are this unit's __sinit. */
+/* Module statics; their constructors are this unit's __sinit. */
 int gVoiceUpdateCount;
 int gVoicePauseCount;
 unsigned int gVoiceDeltaTime;

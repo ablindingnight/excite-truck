@@ -1,4 +1,4 @@
-// Widget windows (0x802160AC-0x80216D14, "WidgetWindow"): the table of up to 16 open menu windows,
+// Widget windows ("WidgetWindow"): the table of up to 16 open menu windows,
 // the pointer position in 640x480 screen space and its button dispatch to the active window,
 // drawing every window with the pointer on top, and the modal run loop that fades a window in,
 // runs it until it reports a result and fades it out again. Names are guesses apart from the strings.
@@ -277,6 +277,9 @@ Window* GetActiveWidgetWindow(void) { return gActiveWindow; }
 
 void WidgetWindowAddWidget(Window* w, UIWidget* widget, int group) { AddWidgetToWindow(w, widget, group); }
 
+// Runs window w until a widget sets a result: makes it the active window, fades it in, runs frames, then fades it out
+// (with UI sound 4 unless skipped), closes its widgets and restores the previous window. Returns the result, or -1
+// when the race is aborting.
 s32 RunWindow(Window* w) {
     Window* prev;
     BOOL started;

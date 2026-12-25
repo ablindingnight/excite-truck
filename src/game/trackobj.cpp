@@ -1,4 +1,4 @@
-// Track objects (0x801F7A0C-0x801FC8A8, "eventwob" / "trackwob"): object classes read from value
+// Track objects ("eventwob" / "trackwob"): object classes read from value
 // tables (frames, shadows, composite/animation/sound/obstacle descriptions with their physical
 // shapes), placing objects from the objects files with difficulty and token filtering, the static
 // object lists with their collision volumes, animated and sound objects, and drawing. Names are
@@ -597,6 +597,9 @@ static inline u32 FindShape(ValueNode* node) {
     return i;
 }
 
+// Sets obstacle_desc->type from the node's "type" (an unknown one is fatal) and reads that shape's sizes into shape;
+// polyhedra and physics meshes take "phys_model", or else "model" with its extension changed to .pln or .msh; a
+// barrier copies its model's box, a torch reads "fire_offset" and a corner ball "offset".
 static inline void ReadShape(ObstacleDesc* obstacle_desc, ValueNode* node) {
     u32 i = FindShape(node);
     obstacle_desc->type = i;

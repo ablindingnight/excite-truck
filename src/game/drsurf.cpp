@@ -537,7 +537,7 @@ void DrawOffsetMatrixSurf(Surf* s) {
     gGxResetCurrentMtx = 1;
 }
 
-// A vertex colour with its low byte (the fog amount) as a field: the target inserts it with rlwimi.
+// A vertex colour with its low byte (the fog amount) as a field.
 union FogColor {
     u32 w;
     struct {
@@ -671,6 +671,8 @@ void ApplySurfVertexDesc(const Surf* s) {
     }
 }
 
+// Binds the surface's vertex format and draws it with the routine for s->fmt (formats 0xE, 0x10 and 0x12 use the
+// unskinned routines when BoneMgrUsesUnskinnedSurfaces says so). Format 0x1D and unknown formats panic.
 void DrawSurfByFormat(Surf* s) {
     ApplySurfVertexDesc(s);
     switch (s->fmt) {

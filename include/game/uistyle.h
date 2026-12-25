@@ -6,7 +6,7 @@ struct UIStyleBlock {
     unsigned long foreground, foreground_highlighted, background, background_highlighted;
     unsigned long text_effect, offset_x, offset_y;
 };
-// Input contract read by the native-matching style producer.
+// Input contract read by the style producer.
 struct UIStyleInputFields {
     const char* fontName;
     float height;

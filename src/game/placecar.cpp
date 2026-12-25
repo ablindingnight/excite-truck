@@ -1,4 +1,4 @@
-// Car placement (0x801B7688-0x801B81E0): puts a car at its start or respawn point ("physics/PlaceCar")
+// Car placement: puts a car at its start or respawn point ("physics/PlaceCar")
 // - on the grid behind the start line, at a distance along the ideal line, or on a given position and
 // heading - by sampling the ground under three points around the car to get its up vector and building
 // its basis from that. Names are guesses apart from the message.

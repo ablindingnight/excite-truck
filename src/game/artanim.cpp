@@ -127,8 +127,6 @@ struct ArtList : DynamicSimpleArray<ArtAnimEntry> {
 
 
 
-// Copies at most n - 1 characters and always terminates.
-
 s32 gArtAnimCount;  // cached animation count
 s32 gArtTimingSelection;  // debug selection
 u32 gArtTimingStart;  // debug start time
@@ -222,8 +220,6 @@ void ResetArtTiming(void) {
 
 void ClearArtAnims(void) { gArtAnimCount = 0; }
 
-// Loads an art animation (.val): "elem" entries (models and text) and "path" entries of timed "frame" keys, with
-// optional "named_times" and a "global_transform"; integer/string placeholders are resolved through map.
 // Quaternion from a rotation vector (angle = its length). Name unproven.
 static inline void AxisQuat(Quat* q, const ValVec3& axis) {
     f32 d = PSVECDotProduct(&axis, &axis);
@@ -245,6 +241,9 @@ static inline void AxisQuat(Quat* q, const ValVec3& axis) {
     }
 }
 
+// Loads an art animation (.val): "elem" entries (models and text) and "path" entries of timed "frame" keys, with
+// optional "named_times" and a "global_transform"; integer/string placeholders are resolved through map. The new
+// ArtAnim (one reference) is added to gArtAnims; its length is the last key time unless "__anim_end__" is named.
 ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
     ValueNode* elems[64];
     ValueNode* paths[64];

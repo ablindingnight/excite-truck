@@ -11,7 +11,7 @@
 #include "game/respawn.h"
 #include "game/subtask.h"
 
-// The same class as in game/gamemode.h, but with its destructor defined here, as the shipped game has it.
+// The same class as in game/gamemode.h, but with its destructor defined here.
 class CSubTaskMgr {
 public:
     virtual ~CSubTaskMgr(void);

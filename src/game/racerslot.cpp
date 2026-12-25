@@ -1,4 +1,4 @@
-// Racer slots: the four per-racer records built at start-up, the slot constructor and the
+// Racer slots: the four per-racer records built at start-up, the crash orbit camera and the
 // distance-along-axis helper. Called by: awards, betarace, cammgr, racing. Names are guesses.
 #include "game/amaster.h"
 #include "game/ground.h"
@@ -24,7 +24,7 @@
 #include "game/ease.h"
 #include "game/vec3_inl.h"
 #include "game/vecmul.h"
-// Passed to SetSlowMotionScale (name unproven). A whole number, so it is kept apart from the pooled 3.0f.
+// Passed to SetSlowMotionScale (name unproven).
 const f32 kRacerSlotSlowMotionScale = 3;
 
 
@@ -40,10 +40,6 @@ f32 DistanceAlongAxis(const ValVec3* a, const ValVec3* b, const ValVec3* axis) {
     return PSVECDotProduct(&d, axis);
 }
 
-// Crash orbit camera: while the player car is crashed and still racing, save the camera frame,
-// check scenery on both sides, then orbit the car and blend into that view.
-// Returns 1 while it owns the camera.
-
 // name unproven
 static inline void AddRotated(ValVec3* o, const Mat3& m, const ValVec3& v) {
     ValVec3 off;
@@ -51,6 +47,9 @@ static inline void AddRotated(ValVec3* o, const Mat3& m, const ValVec3& v) {
     AddVec3(o, *o, off);
 }
 
+// Crash orbit camera: while the player car is crashed and still racing, save the camera frame,
+// check scenery on both sides, then orbit the car in slow motion and blend into that view.
+// Returns 1 while it owns the camera.
 int UpdateCrashOrbitCamera(CamRec* cam, int i) {
     CarBody* car = cam->car;
     CameraRacerSlot* s = &gCameraRacerSlots[i];
