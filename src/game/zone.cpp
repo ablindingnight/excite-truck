@@ -106,7 +106,7 @@ struct GateSeg {
     ZoneVec3 a;     // offset 0x0
     ZoneVec3 b;     // offset 0xC
 
-    void Settle(s16* ground_hint);  // Both posts onto the ground, half a unit up
+    void Settle(s16* ground_hint);  // Settles both posts onto the ground, half a unit up
 };
 
 class Gate : public GateSeg {
