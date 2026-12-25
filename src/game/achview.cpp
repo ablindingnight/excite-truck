@@ -759,13 +759,18 @@ void DeleteAchievementView(void);
 int RenderAchievementViewer(AchView* av);
 int DrawAchievementTrophyView(AchView* av);
 
-// Tally run: every category that changed since the last visit counts up in turn.
-void TallyRunAchievements(void) {
-    LoadAchievementSounds();
+// Points the trophy view straight down and sets its starting spin angle.
+static inline void ResetTrophyView(void) {
     gTrophyViewDir.x = 0.0f;
     gTrophyViewDir.y = -1.0f;
     gTrophyViewDir.z = 0.0f;
     gTrophyAngle = DegToRad(18.0f);
+}
+
+// Tally run: every category that changed since the last visit counts up in turn.
+void TallyRunAchievements(void) {
+    LoadAchievementSounds();
+    ResetTrophyView();
     int i = 0;
     // Check the active build mode before laying out the achievement list.
     BuildKind build = BuildMode();
@@ -785,10 +790,7 @@ void TallyRunAchievements(void) {
 // Browse run: left/right page through the categories until the player backs out.
 void MenuDoAchievementsViewer(void) {
     LoadAchievementSounds();
-    gTrophyViewDir.x = 0.0f;
-    gTrophyViewDir.y = -1.0f;
-    gTrophyViewDir.z = 0.0f;
-    gTrophyAngle = DegToRad(18.0f);
+    ResetTrophyView();
     int i = 0;
     int run = 1;
     while (run) {

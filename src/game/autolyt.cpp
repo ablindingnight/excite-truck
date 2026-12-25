@@ -75,6 +75,17 @@ void ReleaseLytFile(UILayout* f) { ReleaseResource(f); }
 static const char* CantWriteMsg(void) { return "Can't write %s"; }
 static const char* CorruptLayoutMsg(void) { return "Corrupt layout %s"; }
 
+// Gives a text element the standard font style at the given scale.
+static inline void SetPlainFont(UIDesc* elem, f32 scale) {
+    elem->flags = 12;
+    elem->scale = scale;
+    strcpy(elem->style, "uifnt.gtx");
+    elem->offColor = -1;
+    elem->param0 = 0xFF000000;
+    elem->param5 = 26;
+    elem->field84 = 2;
+}
+
 // Builds a plain column of labels and widgets for a menu that has no layout file.
 UILayout* BuildMenuLayout(const MenuDesc* desc) {
     UILayout* f = new ("autolyt") UILayout;
@@ -98,13 +109,7 @@ UILayout* BuildMenuLayout(const MenuDesc* desc) {
     elem->y = 30;
     elem->dx = 32;
     elem->dy = 32;
-    elem->flags = 12;
-    elem->scale = 40.0f;
-    strcpy(elem->style, "uifnt.gtx");
-    elem->offColor = -1;
-    elem->param0 = 0xFF000000;
-    elem->param5 = 26;
-    elem->field84 = 2;
+    SetPlainFont(elem, 40.0f);
     int y = 90;
     // Map each menu style entry to its matching widget descriptor (slider, choice, button, etc.).
     for (MenuItem* item = desc->items; item->type != UIMAP_END; item++) {
@@ -130,13 +135,7 @@ UILayout* BuildMenuLayout(const MenuDesc* desc) {
             elem->y = y;
             elem->dx = 32;
             elem->dy = 32;
-            elem->flags = 12;
-            elem->scale = 20.0f;
-            strcpy(elem->style, "uifnt.gtx");
-            elem->offColor = -1;
-            elem->param0 = 0xFF000000;
-            elem->param5 = 26;
-            elem->field84 = 2;
+            SetPlainFont(elem, 20.0f);
         } else if (t == 16 || t == UIMAP_CHOICES) {
             elem = &f->descs[n++];
             elem->type = (t == 16) ? kWidgetMutableChoice : kWidgetStringChoice;
@@ -208,13 +207,7 @@ UILayout* BuildMenuLayout(const MenuDesc* desc) {
             elem->y = y;
             elem->dx = 32;
             elem->dy = 32;
-            elem->flags = 12;
-            elem->scale = 20.0f;
-            strcpy(elem->style, "uifnt.gtx");
-            elem->offColor = -1;
-            elem->param0 = 0xFF000000;
-            elem->param5 = 26;
-            elem->field84 = 2;
+            SetPlainFont(elem, 20.0f);
         }
         y += row_step;
     }

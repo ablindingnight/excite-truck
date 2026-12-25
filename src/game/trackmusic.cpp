@@ -805,25 +805,29 @@ extern unsigned char gTrackMusicRandomAll;
 // Update of the track music mode: when the MP3 song count changed, resets the selection to -2 and, with songs,
 // reselects the event's music and moves to its saved choice (-1 for shuffle, gTrackMusicIndex's page and row for a
 // song). Then sets gTrackMusicPageCount to the 10-song pages (at least 1) and moves a page past it back to 0.
-void UpdateTrackMusicMenu(void) {
+// Points the track music cursor at the current event's shuffle slot or fixed song.
+static inline void SelectEventMusicCursor(void) {
     long mode;
-    long count;
     ValueNode *object;
+    object = GetEvent(GetPhysicsRaceOpts()->event)->node;
+    mode = FindTrackMusicEntry(object->GetString("name", "invalid_contest"))->mode;
+    if (mode == kTrackMusicShuffle) {
+        gTrackMusicSelection = -1;
+    } else if (mode == kTrackMusicFixedSong) {
+        if (gTrackMusicIndex >= 0) {
+            gTrackMusicPage = gTrackMusicIndex / 10;
+            gTrackMusicSelection = gTrackMusicIndex % 10;
+        }
+    }
+}
+void UpdateTrackMusicMenu(void) {
+    long count;
 
     if (gTrackMusicSongCountChanged) {
         gTrackMusicSelection = -2;
         if (gTrackMusicSongCount > 0) {
             SelectEventTrackMusic();
-            object = GetEvent(GetPhysicsRaceOpts()->event)->node;
-            mode = FindTrackMusicEntry(object->GetString("name", "invalid_contest"))->mode;
-            if (mode == kTrackMusicShuffle) {
-                gTrackMusicSelection = -1;
-            } else if (mode == kTrackMusicFixedSong) {
-                if (gTrackMusicIndex >= 0) {
-                    gTrackMusicPage = gTrackMusicIndex / 10;
-                    gTrackMusicSelection = gTrackMusicIndex % 10;
-                }
-            }
+            SelectEventMusicCursor();
         }
     }
     count = gTrackMusicSongCount / 10;
@@ -840,9 +844,6 @@ void UpdateTrackMusicMenu(void) {
 // volume of gTrackMusicVolumeHandle to 0, saves gTrackMusicIndex in gTrackMusicPrevIndex, clears the two all flags and
 // starts on the event's saved choice: -1 for shuffle, gTrackMusicIndex's page and row for a song, else -2 on page 0.
 void OpenTrackMusicMenu(void) {
-    long mode;
-    ValueNode *object;
-
     if (IsNetworkSessionActive() == 0) {
         PausePhysics();
     }
@@ -853,16 +854,7 @@ void OpenTrackMusicMenu(void) {
     gTrackMusicPrevIndex = gTrackMusicIndex;
     gTrackMusicDefaultAll = 0;
     gTrackMusicRandomAll = 0;
-    object = GetEvent(GetPhysicsRaceOpts()->event)->node;
-    mode = FindTrackMusicEntry(object->GetString("name", "invalid_contest"))->mode;
-    if (mode == kTrackMusicShuffle) {
-        gTrackMusicSelection = -1;
-    } else if (mode == kTrackMusicFixedSong) {
-        if (gTrackMusicIndex >= 0) {
-            gTrackMusicPage = gTrackMusicIndex / 10;
-            gTrackMusicSelection = gTrackMusicIndex % 10;
-        }
-    }
+    SelectEventMusicCursor();
 }
 void CloseTrackMusicMenu(void) {
     SetVolumeClamped(gTrackMusicVolumeHandle, 1.0f);

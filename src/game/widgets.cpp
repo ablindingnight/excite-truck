@@ -2122,6 +2122,13 @@ void Slider::OnAddedToWindow(void) {
         AddNotify(1, focus, 4);
     }
 }
+// Stores value clamped to [minimum, maximum] and mutes the key sound if it did not change from old.
+static inline void SliderCommit(Slider* self, float value, float old) {
+    if (value < self->minimum) value = self->minimum;
+    if (value > self->maximum) value = self->maximum;
+    *self->value = value;
+    if (FAbs(*self->value - old) <= FLT_EPSILON) SuppressKeySound();
+}
 // Handles keys only while selected; they step between rate evenly spaced values from minimum to maximum.
 int Slider::HandleKey(int key) {
     if (!focus) return 0;
@@ -2131,19 +2138,13 @@ int Slider::HandleKey(int key) {
         case kKeyRight: {
             int index = (int)((0.005f) + (float)(rate - 1) * (old - minimum) / (maximum - minimum));
             float value = minimum + (float)(index + 1) * (maximum - minimum) / (float)(rate - 1);
-            if (value < minimum) value = minimum;
-            if (value > maximum) value = maximum;
-            *this->value = value;
-            if (FAbs(*this->value - old) <= FLT_EPSILON) SuppressKeySound();
+            SliderCommit(this, value, old);
             return 1;
         }
         case kKeyLeft: {
             int index = (int)((0.005f) + (float)(rate - 1) * (old - minimum) / (maximum - minimum));
             float value = minimum + (float)(index - 1) * (maximum - minimum) / (float)(rate - 1);
-            if (value < minimum) value = minimum;
-            if (value > maximum) value = maximum;
-            *this->value = value;
-            if (FAbs(*this->value - old) <= FLT_EPSILON) SuppressKeySound();
+            SliderCommit(this, value, old);
             return 1;
         }
         case kKeyUp:
@@ -2534,6 +2535,16 @@ void ScrollBar::PointerMove(int x, int y) {
 void ScrollBar::ReleasePrimary(int, int) {
     dragging = 0;
 }
+// Fills a gray rectangle with a dark bottom and right edge and a white top and left edge.
+static inline void DrawBeveledRect(int left, int top, int right, int bottom) {
+    FillCanvasRect(left, top, right, bottom, gColorGray);
+    const u32 dark = gColorDarkGray;
+    FillCanvasRect(left, bottom - 1, right, bottom, dark);
+    FillCanvasRect(right - 1, top, right, bottom, dark);
+    const u32 light = gColorWhite;
+    FillCanvasRect(left, top, right, top + 1, light);
+    FillCanvasRect(left, top, left + 1, bottom, light);
+}
 // Draws the scroll bar track and thumb onto the given canvas. The thumb spans view->start to view->start + view->page
 // out of the total; it uses the marker image when there is one, otherwise a gray beveled rectangle.
 void ScrollBar::DrawCanvas(void* context) {
@@ -2559,13 +2570,7 @@ void ScrollBar::DrawCanvas(void* context) {
                     DrawClippedImageV((gxCanvas*)context, marker, left + (trackWidth - width) / 2, top, bottom - top,
                                       0);
                 } else {
-                    FillCanvasRect(left, top, right, bottom, gColorGray);
-                    const u32 dark = gColorDarkGray;
-                    FillCanvasRect(left, bottom - 1, right, bottom, dark);
-                    FillCanvasRect(right - 1, top, right, bottom, dark);
-                    const u32 light = gColorWhite;
-                    FillCanvasRect(left, top, right, top + 1, light);
-                    FillCanvasRect(left, top, left + 1, bottom, light);
+                    DrawBeveledRect(left, top, right, bottom);
                 }
             }
         } else {
@@ -2583,13 +2588,7 @@ void ScrollBar::DrawCanvas(void* context) {
                     DrawClippedImageH((gxCanvas*)context, marker, left, top + (trackHeight - height) / 2, right - left,
                                       0);
                 } else {
-                    FillCanvasRect(left, top, right, bottom, gColorGray);
-                    const u32 dark = gColorDarkGray;
-                    FillCanvasRect(left, bottom - 1, right, bottom, dark);
-                    FillCanvasRect(right - 1, top, right, bottom, dark);
-                    const u32 light = gColorWhite;
-                    FillCanvasRect(left, top, right, top + 1, light);
-                    FillCanvasRect(left, top, left + 1, bottom, light);
+                    DrawBeveledRect(left, top, right, bottom);
                 }
             }
         }
@@ -2621,13 +2620,7 @@ void ScrollBar::Draw(void) {
                     return;
                 } else {
                     DebugPrint("_wid: ScrollBar, no slider(thumb), using 2D Draw");
-                    FillCanvasRect(left, top, right, bottom, gColorGray);
-                    const u32 dark = gColorDarkGray;
-                    FillCanvasRect(left, bottom - 1, right, bottom, dark);
-                    FillCanvasRect(right - 1, top, right, bottom, dark);
-                    const u32 light = gColorWhite;
-                    FillCanvasRect(left, top, right, top + 1, light);
-                    FillCanvasRect(left, top, left + 1, bottom, light);
+                    DrawBeveledRect(left, top, right, bottom);
                 }
             }
         } else {
@@ -2647,13 +2640,7 @@ void ScrollBar::Draw(void) {
                     return;
                 } else {
                     DebugPrint("_wid: ScrollBar, no slider(thumb), using 2D Draw");
-                    FillCanvasRect(left, top, right, bottom, gColorGray);
-                    const u32 dark = gColorDarkGray;
-                    FillCanvasRect(left, bottom - 1, right, bottom, dark);
-                    FillCanvasRect(right - 1, top, right, bottom, dark);
-                    const u32 light = gColorWhite;
-                    FillCanvasRect(left, top, right, top + 1, light);
-                    FillCanvasRect(left, top, left + 1, bottom, light);
+                    DrawBeveledRect(left, top, right, bottom);
                 }
             }
         }

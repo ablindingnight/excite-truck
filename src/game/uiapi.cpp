@@ -96,6 +96,15 @@ s32 StartsWithDollar(u8 *text) {
     return (s8)*text == '$';
 }
 
+// Deletes the object, if there is one, and clears the pointer.
+template <class T>
+static inline void SafeDelete(T*& p) {
+    if (p) {
+        delete p;
+        p = 0;
+    }
+}
+
 void UIBeginMode(int mode);
 void UIEndMode(int mode);
 extern int gUILastFrameTime;
@@ -263,26 +272,11 @@ void UIEndMode(int mode) {
         }
     }
     memset(gUISounds, 0, sizeof(gUISounds));
-    if (gGenericList) {
-        delete gGenericList;
-        gGenericList = 0;
-    }
-    if (gGenericMenuList) {
-        delete gGenericMenuList;
-        gGenericMenuList = 0;
-    }
-    if (gGenericUITable) {
-        delete gGenericUITable;
-        gGenericUITable = 0;
-    }
-    if (gGenericButtonList) {
-        delete gGenericButtonList;
-        gGenericButtonList = 0;
-    }
-    if (gGenericTabList) {
-        delete gGenericTabList;
-        gGenericTabList = 0;
-    }
+    SafeDelete(gGenericList);
+    SafeDelete(gGenericMenuList);
+    SafeDelete(gGenericUITable);
+    SafeDelete(gGenericButtonList);
+    SafeDelete(gGenericTabList);
     WidgetWindowsEnd();
     UIStyleEnd();
     ReleaseMusicPlayer();

@@ -1015,6 +1015,14 @@ f32 GetTextElemWidth(const TextElem* item, const char* text) {
     return 0.0f;
 }
 
+// Formats into the 0x200-byte buffer and panics if the result does not fit.
+static inline void FormatOverlayText(char* buf, const char* fmt, va_list args) {
+    vsprintf(buf, fmt, args);
+    if (strlen(buf) >= 0x200) {
+        GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
+    }
+}
+
 // Formats the text like printf and draws it with DrawElement; does nothing if item is 0. Panics when the result
 // is 0x200 characters or longer.
 void DrawTextElementf(TextElem* item, const char* fmt, ...) {
@@ -1022,11 +1030,8 @@ void DrawTextElementf(TextElem* item, const char* fmt, ...) {
         va_list args;
         char buf[0x200];
         va_start(args, fmt);
-        vsprintf(buf, fmt, args);
+        FormatOverlayText(buf, fmt, args);
         va_end(args);
-        if (strlen(buf) >= 0x200) {
-            GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
-        }
         item->DrawElement(buf);
     }
 }
@@ -1038,11 +1043,8 @@ void DrawColoredTextElementf(TextElem* text_elem, const char* fmt, ...) {
         va_list args;
         char buf[0x200];
         va_start(args, fmt);
-        vsprintf(buf, fmt, args);
+        FormatOverlayText(buf, fmt, args);
         va_end(args);
-        if (strlen(buf) >= 0x200) {
-            GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
-        }
         text_elem->DrawColored(buf);
     }
 }
@@ -1055,11 +1057,8 @@ void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...) {
         va_list args;
         char buf[0x200];
         va_start(args, fmt);
-        vsprintf(buf, fmt, args);
+        FormatOverlayText(buf, fmt, args);
         va_end(args);
-        if (strlen(buf) >= 0x200) {
-            GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
-        }
         text_elem->DrawElement(buf);
     }
 }
@@ -1071,11 +1070,8 @@ void PrintTextElem(TextElem* item, const char* fmt, ...) {
         va_list args;
         char buf[0x200];
         va_start(args, fmt);
-        vsprintf(buf, fmt, args);
+        FormatOverlayText(buf, fmt, args);
         va_end(args);
-        if (strlen(buf) >= 0x200) {
-            GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
-        }
         item->DrawString(buf);
     }
 }
@@ -1088,11 +1084,8 @@ void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...) {
         va_list args;
         char buf[0x200];
         va_start(args, fmt);
-        vsprintf(buf, fmt, args);
+        FormatOverlayText(buf, fmt, args);
         va_end(args);
-        if (strlen(buf) >= 0x200) {
-            GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
-        }
         text_elem->DrawString(buf);
     }
 }
@@ -1159,11 +1152,8 @@ void TextElem::DrawBlendedElement(const TextElem* item, f32 t, const char* fmt, 
     char buf[0x200];
     TextElem blended_elem;
     va_start(args, fmt);
-    vsprintf(buf, fmt, args);
+    FormatOverlayText(buf, fmt, args);
     va_end(args);
-    if (strlen(buf) >= 0x200) {
-        GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
-    }
     blended_elem.InterpolateElement(this, item, t);
     DrawTextElementf(&blended_elem, "%s", buf);
 }
@@ -1175,11 +1165,8 @@ void TextElem::DrawBlendedColoredElement(const TextElem* item, f32 t, const char
     char buf[0x200];
     TextElem blended_elem;
     va_start(args, fmt);
-    vsprintf(buf, fmt, args);
+    FormatOverlayText(buf, fmt, args);
     va_end(args);
-    if (strlen(buf) >= 0x200) {
-        GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
-    }
     blended_elem.InterpolateElement(this, item, t);
     DrawColoredTextElementf(&blended_elem, "%s", buf);
 }

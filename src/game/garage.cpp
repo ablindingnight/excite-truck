@@ -312,6 +312,7 @@ public:
     virtual int Key(int key);
     virtual void DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha);
     void ShowSelectionColor(void);
+    void ApplyColor(s32 color_index);
 
     SessionScreen* colors;  // offset 0xD4
     CarUIScreen* ui2;   // offset 0xD8
@@ -936,20 +937,24 @@ static inline void ShowChangedColor(ColorPick* cp) {
     DisplaySelectedColor(cp, vehicle);
 }
 
+// Remembers the picked colour as the car's body (alt) or trim colour and shows it.
+inline void ColorPick::ApplyColor(s32 color_index) {
+    VehicleInfo* vehicle = FindVehicleNamed(chassis, 0);
+    if (gGarageSelections.alt) {
+        GetVehicleColor(vehicle, 0)->body = color_index;
+    } else {
+        GetVehicleColor(vehicle, 0)->trim = color_index;
+    }
+    ShowChangedColor(this);
+}
+
 // Colour list input: left/right pick the previous/next colour; bumping an end plays the error cue.
 int ColorPick::Key(int key) {
     switch (key) {
     case kKeyLeft:
         if (sel > 0) {
             s32 color_index = --sel;
-            // Remember the colour as the car's body (alt) or trim colour.
-            VehicleInfo* vehicle = FindVehicleNamed(chassis, 0);
-            if (gGarageSelections.alt) {
-                GetVehicleColor(vehicle, 0)->body = color_index;
-            } else {
-                GetVehicleColor(vehicle, 0)->trim = color_index;
-            }
-            ShowChangedColor(this);
+            ApplyColor(color_index);
         } else {
             SuppressKeySound();
             PlayUISound(kUISoundError);
@@ -958,14 +963,7 @@ int ColorPick::Key(int key) {
     case kKeyRight:
         if (sel < count - 1) {
             s32 color_index = ++sel;
-            // Remember the colour as the car's body (alt) or trim colour.
-            VehicleInfo* vehicle = FindVehicleNamed(chassis, 0);
-            if (gGarageSelections.alt) {
-                GetVehicleColor(vehicle, 0)->body = color_index;
-            } else {
-                GetVehicleColor(vehicle, 0)->trim = color_index;
-            }
-            ShowChangedColor(this);
+            ApplyColor(color_index);
         } else {
             SuppressKeySound();
             PlayUISound(kUISoundError);

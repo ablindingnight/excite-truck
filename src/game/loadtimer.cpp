@@ -35,12 +35,17 @@ void DrawFade(f32 alpha) {
 }
 
 // Clears the active flag, name, start, duration and progress.
-void LoadTimerInit(void) {
+static inline void LoadTimerClear(void) {
     gLoadTimer.active = 0;
     memset(gLoadTimer.name, 0, sizeof(gLoadTimer.name));
     gLoadTimer.start = 0;
     gLoadTimer.duration = 0.0f;
     gLoadTimer.progress = 0.0f;
+}
+
+// Clears the timer and marks it initialised.
+void LoadTimerInit(void) {
+    LoadTimerClear();
     gLoadTimerInitialized = 1;
 }
 
@@ -82,12 +87,8 @@ void DrawFade2(f32 alpha) {
     DrawFade(alpha);
 }
 
-// Clears the active flag, name, start, duration and progress, and marks the timer as not initialised.
+// Clears the timer and marks it as not initialised.
 void LoadTimerShutdown(void) {
-    gLoadTimer.active = 0;
-    memset(gLoadTimer.name, 0, sizeof(gLoadTimer.name));
-    gLoadTimer.start = 0;
-    gLoadTimer.duration = 0.0f;
-    gLoadTimer.progress = 0.0f;
+    LoadTimerClear();
     gLoadTimerInitialized = 0;
 }
