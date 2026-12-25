@@ -43,6 +43,8 @@ def compiler_command(source: str) -> list:
     if out.returncode or not lines:
         raise SystemExit(f"ci_headers: ninja knows no compile command for {source} (run configure.py first)\n{out.stderr}")
     words = [w.strip('"') for w in shlex.split(lines[-1], posix=False)]
+    if "&&" in words:  # the Linux ninja line goes on with `&& python tools/transform_dep.py ...`: not compiler words
+        words = words[: words.index("&&")]
     keep, skip = [], 0
     for w in words:
         if skip:
@@ -74,12 +76,20 @@ def include_name(header: str) -> str:
     return header.split("/", 1)[1]
 
 
+def relative(path: Path) -> str:
+    """The path as the compiler is given it: relative to ROOT when it lies under it (MWCC under wibo has only ever seen relative paths)."""
+    try:
+        return path.relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(path)
+
+
 def check(command: list, header: str, workdir: Path):
     stem = header.replace("/", "_")
     src = workdir / f"{stem}.cpp"
     src.write_text(f'#include "{include_name(header)}"\n', encoding="utf-8")
     run = subprocess.run(
-        [*command, "-c", str(src), "-o", str(workdir / f"{stem}.o")], cwd=ROOT, capture_output=True, text=True
+        [*command, "-c", relative(src), "-o", relative(workdir / f"{stem}.o")], cwd=ROOT, capture_output=True, text=True
     )
     return header, run.returncode, (run.stdout + run.stderr).strip()
 
@@ -102,7 +112,9 @@ def main() -> int:
         command = compiler_command(like)
         headers = headers_under(root)
         total += len(headers)
-        with tempfile.TemporaryDirectory(prefix="hdrcheck-") as tmp, concurrent.futures.ThreadPoolExecutor(a.jobs) as pool:
+        scratch = ROOT / "build" / VERSION  # under build/, relative to the root, like every other compile
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="hdrcheck-", dir=scratch) as tmp, concurrent.futures.ThreadPoolExecutor(a.jobs) as pool:
             for header, code, text in pool.map(lambda h: check(command, h, Path(tmp)), headers):
                 if header in allow:
                     if code == 0:

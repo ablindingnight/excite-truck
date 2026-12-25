@@ -1,0 +1,62 @@
+# Lives at .github/workflows/no-disc.yml in the game repo.
+# Checks that need no game disc: hygiene, compile of every unit with the pinned MWCC (zero data tables), header
+# self-containment, tests of those tools. It does not link or compare bytes, so green does NOT mean the build
+# matches the retail DOL (see docs/ci.md).
+# Rules this file follows:
+#  - nothing caches or uploads build/ (it would hold game data in a normal build); there is no cache or artifact step;
+#  - read-only token, no secrets, safe for pull requests from forks;
+#  - the compiler zip is fetched from files.decomp.dev, the same URL tools/download_tool.py uses for every user.
+name: no-disc
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: no-disc-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Actions are pinned by commit (checkout v7.0.1, setup-python v7.1.0).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Hygiene (no game files committed)
+        run: python tools/ci_hygiene.py
+      - name: Tests of the CI tools
+        run: python -m unittest discover -s tools/ci -p "test_*.py"
+      - name: Fetch and verify the compilers
+        # The same file tools/download_tool.py fetches for every user (config.compilers_tag in configure.py).
+        # Checksum recorded 2026-12-24.
+        env:
+          EXPECTED_SHA256: "31657f95cf1ae91c1be11a2e04bf0ea6aef59bedd070ccb330c47ce3d4a239aa"
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/compilers.zip" https://files.decomp.dev/compilers_20250520.zip
+          echo "$EXPECTED_SHA256  $RUNNER_TEMP/compilers.zip" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/compilers" && unzip -q "$RUNNER_TEMP/compilers.zip" -d "$RUNNER_TEMP/compilers"
+      - name: Fetch and verify sjiswrap and wibo
+        # Same release files tools/download_tool.py fetches (tags in configure.py: sjiswrap v1.2.2, wibo 0.6.16).
+        # Checksums recorded 2026-12-24 from the release pages.
+        env:
+          SJISWRAP_SHA256: "01d50fa1148cfc3c3b16658c6c9b1c0d9f5324cde79ed6c09ef8353af9d63adf"
+          WIBO_SHA256: "8a8490a6172aa4f0f6ddcadb144ca96f51da6e90e6648ce9adaf4f6babb6e00b"
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/sjiswrap.exe" https://github.com/encounter/sjiswrap/releases/download/v1.2.2/sjiswrap-windows-x86.exe
+          curl -sSfL -o "$RUNNER_TEMP/wibo" https://github.com/decompals/wibo/releases/download/0.6.16/wibo
+          echo "$SJISWRAP_SHA256  $RUNNER_TEMP/sjiswrap.exe" | sha256sum -c -
+          echo "$WIBO_SHA256  $RUNNER_TEMP/wibo" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/wibo"
+      - name: Configure without a disc
+        run: python configure.py --no-disc --compilers "$RUNNER_TEMP/compilers" --sjiswrap "$RUNNER_TEMP/sjiswrap.exe" --wrapper "$RUNNER_TEMP/wibo"
+      - name: Compile every unit (data tables are zeros)
+        run: ninja all_source
+      - name: Headers compile on their own
+        run: python tools/ci_headers.py

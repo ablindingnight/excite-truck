@@ -131,6 +131,38 @@ class HeaderCheckTests(unittest.TestCase):
         for dropped in ("-MMD", "-c", "-o", "src\\game\\app.cpp"):
             self.assertNotIn(dropped, words)
 
+    def test_compiler_command_cuts_the_linux_ninja_tail(self):
+        line = ("build/tools/sjiswrap.exe build/compilers/GC/3.0a5/mwcceppc.exe -nodefaults -pragma \"cats off\" -i include -MMD -c src/game/app.cpp "
+                "-o build/REXE01/src/game/app.o && python tools/transform_dep.py build/REXE01/src/game/app.d build/REXE01/src/game/app.d")
+        done = mock.Mock(returncode=0, stdout=line + "\n", stderr="")
+        with mock.patch.object(ci_headers.subprocess, "run", return_value=done):
+            words = ci_headers.compiler_command("src/game/app.cpp")
+        for dropped in ("&&", "python", "tools/transform_dep.py", "-MMD", "-c", "-o", "src/game/app.cpp", "build/REXE01/src/game/app.o"):
+            self.assertNotIn(dropped, words)
+        self.assertEqual(words[-2:], ["-i", "include"])
+        self.assertIn("cats off", words)
+
+    def test_check_passes_relative_paths_for_files_under_the_root(self):
+        done = mock.Mock(returncode=0, stdout="", stderr="")
+        work = ci_headers.ROOT / "build" / "REXE01" / "hdrcheck-test"
+        work.mkdir(parents=True, exist_ok=True)
+        self.addCleanup(shutil.rmtree, work, ignore_errors=True)
+        with mock.patch.object(ci_headers.subprocess, "run", return_value=done) as run:
+            ci_headers.check(["cc"], "include/game/x.h", work)
+        words = run.call_args[0][0]
+        self.assertEqual(words, ["cc", "-c", "build/REXE01/hdrcheck-test/include_game_x.h.cpp", "-o", "build/REXE01/hdrcheck-test/include_game_x.h.o"])
+        self.assertEqual(run.call_args[1]["cwd"], ci_headers.ROOT)
+
+    def test_main_puts_its_scratch_under_build(self):
+        seen = []
+        def fake_check(command, header, workdir):
+            seen.append(workdir); return header, 0, ""
+        argv = ["ci_headers.py", "include/game"]
+        with mock.patch.object(sys, "argv", argv), mock.patch.object(ci_headers, "compiler_command", return_value=["cc"]), \
+                mock.patch.object(ci_headers, "headers_under", return_value=["include/game/x.h"]), mock.patch.object(ci_headers, "check", fake_check):
+            self.assertEqual(ci_headers.main(), 0)
+        self.assertTrue(seen and seen[0].parent == ci_headers.ROOT / "build" / "REXE01")
+
     def test_missing_ninja_command_stops_the_run(self):
         done = mock.Mock(returncode=1, stdout="", stderr="no such target")
         with mock.patch.object(ci_headers.subprocess, "run", return_value=done):
