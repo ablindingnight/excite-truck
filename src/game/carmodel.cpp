@@ -269,28 +269,28 @@ int CarModel::IsBoosting(void) { return car->turbo_time_left > FLT_EPSILON; }
 
 // Picks the first LOD whose distance limit is beyond the car's aspect-scaled camera distance, never finer than minLod.
 // The car being viewed is limited to LOD 1 at most.
-void UpdateCarLodBasedOnDistance(CarModel* m) {
-    f32 distance = GetDistanceToCamera(&m->frame.pos);
+void CarModel::UpdateLodBasedOnDistance(void) {
+    f32 distance = GetDistanceToCamera(&frame.pos);
     distance *= GetViewAspectScale(-1);
-    m->curLod = *m->lodCount - 1;
-    for (int i = 0; i < *m->lodCount; i++) {
-        if (distance < m->lods[i].dist) {
-            m->curLod = i;
+    curLod = *lodCount - 1;
+    for (int i = 0; i < *lodCount; i++) {
+        if (distance < lods[i].dist) {
+            curLod = i;
             break;
         }
     }
-    if (m->curLod < m->minLod) {
-        m->curLod = m->minLod;
+    if (curLod < minLod) {
+        curLod = minLod;
     }
-    if (m->curLod >= *m->lodCount) {
-        m->curLod = *m->lodCount - 1;
+    if (curLod >= *lodCount) {
+        curLod = *lodCount - 1;
     }
-    if (m->index == GetViewCar(-1)) {
-        m->curLod = m->curLod > 1 ? 1 : m->curLod;
+    if (index == GetViewCar(-1)) {
+        curLod = curLod > 1 ? 1 : curLod;
     }
 }
 
-f32 ApplyCarLightScale(CarModel* m) { return SetRenderLightScale(gCarLighting.alpha * m->car->alpha); }
+f32 CarModel::ApplyLightScale(void) { return SetRenderLightScale(gCarLighting.alpha * car->alpha); }
 
 // 1 for a boosting car or the player's model (set only for a 'PCAR' in a Crush event; drawn in the second pass), else
 // 0.
@@ -298,10 +298,6 @@ int CarModel::GetDrawPass(void) {
     return IsBoosting() || this == gPlayerCarModel;
 }
 
-void DrawCarRider(CarModel* m);
-void DrawCarBoneSurfs(CarModel* m);
-void DrawCarWheels(CarModel* m);
-void DrawViewCarDetails(CarModel* m);
 
 // Draws all cars in one call, from car 0's model: sets each LOD, then lights the cars and draws all other cars' riders,
 // then their body surfaces, then their wheels, and the car being viewed last.
@@ -312,7 +308,7 @@ void CarModel::DrawModels(u32 pass) {
     CarModel** model_slot = gCarModels;
     for (int i = 0; *model_slot && i < kRaceCarSlots; model_slot++, i++) {
         if (pass != (*model_slot)->GetDrawPass()) {
-            UpdateCarLodBasedOnDistance(*model_slot);
+            (*model_slot)->UpdateLodBasedOnDistance();
         }
     }
     // Gather all active opponent cars separately so the current view car draws last.
@@ -338,7 +334,7 @@ void CarModel::DrawModels(u32 pass) {
             if (t) {
                 ApplyStuntFog(draw_model->index);
             }
-            DrawCarRider(draw_model);
+            draw_model->DrawRider();
             if (t) {
                 RestoreStuntFog();
             }
@@ -351,7 +347,7 @@ void CarModel::DrawModels(u32 pass) {
             if (t) {
                 ApplyStuntFog(draw_model->index);
             }
-            DrawCarBoneSurfs(draw_model);
+            draw_model->DrawBoneSurfs();
             if (t) {
                 RestoreStuntFog();
             }
@@ -364,7 +360,7 @@ void CarModel::DrawModels(u32 pass) {
             if (t) {
                 ApplyStuntFog(draw_model->index);
             }
-            DrawCarWheels(draw_model);
+            draw_model->DrawWheels();
             if (t) {
                 RestoreStuntFog();
             }
@@ -375,7 +371,7 @@ void CarModel::DrawModels(u32 pass) {
         if (t) {
             ApplyStuntFog(mine->index);
         }
-        DrawViewCarDetails(mine);
+        mine->DrawViewDetails();
         if (t) {
             RestoreStuntFog();
         }
@@ -386,44 +382,44 @@ void CarModel::DrawModels(u32 pass) {
 }
 
 // Draws the driver model, shown only when the LOD allows a rider and the car's flag 0x100 is clear.
-void DrawCarRider(CarModel* m) {
-    if (m->rider) {
-        int show = m->lods[m->curLod].rider && !(m->car->raceFlags & 0x100);
-        ApplyCarLightScale(m);
-        DrawDriverModel(m->rider, m->car, show);
+void CarModel::DrawRider(void) {
+    if (rider) {
+        int show = lods[curLod].rider && !(car->raceFlags & 0x100);
+        ApplyLightScale();
+        DrawDriverModel(rider, car, show);
     }
 }
 
 // Draws the body: for each body surface group, the dent vectors go in as bone data and each car part is drawn with its
 // frame. A mirrored race flips the x axis. Nothing is drawn while the car is blinking off.
-void DrawCarBoneSurfs(CarModel* m) {
+void CarModel::DrawBoneSurfs(void) {
     ValMatrix f;
-    if (m->car->blink < 0.01f) {
+    if (car->blink < 0.01f) {
         return;
     }
-    ApplyCarLightScale(m);
+    ApplyLightScale();
     BoneSurf* bone_surface;
     int mirror = (GetWorldRaceOpts()->flags >> 1) & 1;
-    for (int i = 0; i < m->numBoneSurfs; i++) {
-        bone_surface = &m->boneSurfs[i];
-        u32 mask = m->car->model_flags & bone_surface->mask;
+    for (int i = 0; i < numBoneSurfs; i++) {
+        bone_surface = &boneSurfs[i];
+        u32 mask = car->model_flags & bone_surface->mask;
         BoneArg arg;
-        arg.a = m->GetColor();
+        arg.a = GetColor();
         arg.b = kCarBoneYellow;
-        if (FAbs(m->car->damage[0]) <= FLT_EPSILON) {
+        if (FAbs(car->damage[0]) <= FLT_EPSILON) {
             MarkBoneMgrDirty();
         }
-        s32 h = (s32)mrCreateBoneVectorWordCommand(1, &m->car->dents[bone_surface->first + 1],
+        s32 h = (s32)mrCreateBoneVectorWordCommand(1, &car->dents[bone_surface->first + 1],
                                                    bone_surface->last - bone_surface->first, 1, (const u32*)&arg, 2);
-        for (int j = 0; j < m->car->nParts; j++) {
-            CarDrawPart* bone_frame = &m->car->parts[j];
+        for (int j = 0; j < car->nParts; j++) {
+            CarDrawPart* bone_frame = &car->parts[j];
             if (bone_frame->mask & mask) {
                 if (mirror) {
                     f = bone_frame->frame;
                     ScaleVector(&f.rot.x, f.rot.x, -1.0f);
-                    DrawModelMasked(m->models[m->curLod], &f, h, bone_frame->mask);
+                    DrawModelMasked(models[curLod], &f, h, bone_frame->mask);
                 } else {
-                    DrawModelMasked(m->models[m->curLod], &bone_frame->frame, h, bone_frame->mask);
+                    DrawModelMasked(models[curLod], &bone_frame->frame, h, bone_frame->mask);
                 }
                 mask &= ~bone_frame->mask;
             }
@@ -431,43 +427,43 @@ void DrawCarBoneSurfs(CarModel* m) {
         if (!gSkipLeftoverMaskedDraw) {
             if (mirror) {
                 ValMatrix f;
-                f = m->scaled;
+                f = scaled;
                 ScaleVector(&f.rot.x, f.rot.x, -1.0f);
-                DrawModelMasked(m->models[m->curLod], &f, h, mask);
+                DrawModelMasked(models[curLod], &f, h, mask);
             } else {
-                DrawModelMasked(m->models[m->curLod], &m->scaled, h, mask);
+                DrawModelMasked(models[curLod], &scaled, h, mask);
             }
         }
     }
-    m->DrawXrayMesh();
+    DrawXrayMesh();
 }
 
 // Draws the four spinning wheels.
-void DrawCarWheels(CarModel* m) {
-    ApplyCarLightScale(m);
-    int mine = GetViewCar(-1) == m->index;
+void CarModel::DrawWheels(void) {
+    ApplyLightScale();
+    int mine = GetViewCar(-1) == index;
     for (int i = 0; i < 4; i++) {
-        DrawSpinningWheel(m->wheels[i], m->car->wheels[i].angle, mine);
+        DrawSpinningWheel(wheels[i], car->wheels[i].angle, mine);
     }
 }
 
 // The viewed car: when the camera shows the body, the rider and body (and wheels for LODs without a mirror); when it
 // shows the suspension instead, the wheel spin is updated and the xray suspension is drawn.
-void DrawViewCarDetails(CarModel* m) {
+void CarModel::DrawViewDetails(void) {
     if (ViewShowsCarBody(-1)) {
-        DrawCarRider(m);
-        DrawCarBoneSurfs(m);
-        if (m->lods[m->curLod].noMirror) {
+        DrawRider();
+        DrawBoneSurfs();
+        if (lods[curLod].noMirror) {
             for (int i = 0; i < 4; i++) {
-                DrawSpinningWheel(m->wheels[i], m->car->wheels[i].angle, 1);
+                DrawSpinningWheel(wheels[i], car->wheels[i].angle, 1);
             }
         }
     } else if (ViewShowsCarSuspension(-1) || gCarModelUpdateForced) {
-        ApplyCarLightScale(m);
+        ApplyLightScale();
         for (int i = 0; i < 4; i++) {
-            UpdateWheelSpin(m->wheels[i], m->car->wheels[i].angle);
+            UpdateWheelSpin(wheels[i], car->wheels[i].angle);
         }
-        m->DrawXraySusp();
+        DrawXraySusp();
     }
 }
 
@@ -663,7 +659,7 @@ void CarModel::DrawShadow(void) {
 
 s32 CarModel::GetSecondLodModel(void) { return lodModels[1]; }
 
-f32 GetWheelTireRadius(CarModel* m, int wheel_index) { return m->wheels[wheel_index]->GetTireRadius(); }
+f32 CarModel::GetWheelTireRadius(int wheel_index) { return wheels[wheel_index]->GetTireRadius(); }
 
 // Loads <name>.car/lod.val and finds its highest numbered detail node (detail5 down to detail1) and loads from the
 // table that node's use key names: the LOD
@@ -854,19 +850,19 @@ void CarModel::UnloadXray(void) {
 
 f32 gVoltGaugeValue = 12.3f;  // battery volts
 
-void InitializeDashboardGauges(CarModel* m, u8* data) {
-    m->car = (CarDrawState*)(data + m->offset);
-    SetCarDrawState(m->index, m->car);
-    ValueNode* node = m->res->physics->FindChild("Chassis");
-    m->volts.ParseDefinition(node, m->chassis, "volt_gauge", 1.0f, 0.0f, &gVoltGaugeValue);
-    m->speedometer.ParseDefinition(node, m->chassis, "speedometer", Mph(1.0f), Mph(0.0f), &m->car->speedXZ);
-    SetupNeedleSliderFromNodes(&m->speedoSlider, node, "speedo_slider", &m->car->speedXZ, Mph(1.0f), Mph(0.0f));
-    m->tachometer.ParseDefinition(node, m->chassis, "tachometer", 1.0f, 0.0f, &m->car->engine_rpm);
-    m->oilPressure.ParseDefinition(node, m->chassis, "oil_pressure_gauge", 1.0f, 0.0f, &m->car->oil_pressure);
-    m->oilTemp.ParseDefinition(node, m->chassis, "oil_temp_gauge", FToK(1.0f), FToK(0.0f), &m->car->oil_temp);
-    m->waterTemp.ParseDefinition(node, m->chassis, "water_temp_gauge", FToK(1.0f), FToK(0.0f),
-                         &m->car->water_temp);
-    m->fuel.ParseDefinition(node, m->chassis, "fuel_gauge", 1.0f, 0.0f, &m->car->fuel);
+void CarModel::InitializeDashboardGauges(u8* data) {
+    car = (CarDrawState*)(data + offset);
+    SetCarDrawState(index, car);
+    ValueNode* node = res->physics->FindChild("Chassis");
+    volts.ParseDefinition(node, chassis, "volt_gauge", 1.0f, 0.0f, &gVoltGaugeValue);
+    speedometer.ParseDefinition(node, chassis, "speedometer", Mph(1.0f), Mph(0.0f), &car->speedXZ);
+    SetupNeedleSliderFromNodes(&speedoSlider, node, "speedo_slider", &car->speedXZ, Mph(1.0f), Mph(0.0f));
+    tachometer.ParseDefinition(node, chassis, "tachometer", 1.0f, 0.0f, &car->engine_rpm);
+    oilPressure.ParseDefinition(node, chassis, "oil_pressure_gauge", 1.0f, 0.0f, &car->oil_pressure);
+    oilTemp.ParseDefinition(node, chassis, "oil_temp_gauge", FToK(1.0f), FToK(0.0f), &car->oil_temp);
+    waterTemp.ParseDefinition(node, chassis, "water_temp_gauge", FToK(1.0f), FToK(0.0f),
+                         &car->water_temp);
+    fuel.ParseDefinition(node, chassis, "fuel_gauge", 1.0f, 0.0f, &car->fuel);
 }
 
 /* Unused, so the linker strips its code, while the object keeps its strings in .data */
@@ -879,7 +875,7 @@ void InitAllDashboardGauges(void) {
     u8* data = (u8*)GetPhysMessagePhobs();
     CarModel* m;
     for (int i = 0; (m = CarAt(i)) != 0; i++) {
-        InitializeDashboardGauges(m, data);
+        m->InitializeDashboardGauges(data);
     }
 }
 

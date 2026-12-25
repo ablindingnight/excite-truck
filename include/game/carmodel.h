@@ -74,16 +74,24 @@ public:
     virtual void Set(const AnimSlot* s);
     virtual void DrawSecondPass(void);
     int IsBoosting(void);
+    void UpdateLodBasedOnDistance(void);
+    f32 ApplyLightScale(void);
     int GetDrawPass(void);
     void DrawModels(u32 pass);
+    void DrawRider(void);
+    void DrawBoneSurfs(void);
+    void DrawWheels(void);
+    void DrawViewDetails(void);
     void DrawXrayMesh(void);
     void DrawDashboardOverlay(void);
     void DrawXraySusp(void);
     s32 GetSecondLodModel(void);
+    f32 GetWheelTireRadius(int wheel_index);
     void LoadDetails(const char* name, s32 x, s32 inst, const char* dir);
     void CreateWheels(CarDesc* r);
     void LoadXrayData(CarDesc* r, const char* name, const char* dir);
     void UnloadXray(void);
+    void InitializeDashboardGauges(u8* data);
 
     CarDrawState* car;          // offset 0x3C
     s32 index;              // offset 0x40
@@ -133,7 +141,6 @@ public:
 
 CarTint* GetCarLighting(void);
 u32* GetCarDiffuseLightColor(void);
-f32 GetWheelTireRadius(CarModel* m, int wheel_index);
 void InitAllDashboardGauges(void);
 
 extern CarModel* gCarModels[kRaceCarSlots];  // the race's cars

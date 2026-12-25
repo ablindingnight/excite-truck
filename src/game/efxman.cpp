@@ -443,7 +443,7 @@ void UpdateEfxCarData(void) {
             effect_car->wheels[j].flags = draw->wheels[j].flags;
             effect_car->wheels[j].contact = draw->wheels[j].grounded;
             effect_car->wheels[j].surface = draw->wheels[j].groundH;
-            effect_car->wheels[j].tire_radius = GetWheelTireRadius(model, j);
+            effect_car->wheels[j].tire_radius = model->GetWheelTireRadius(j);
             all = all && draw->wheels[j].grounded;
         }
         if (all) {
