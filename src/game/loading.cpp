@@ -220,6 +220,8 @@ int GetLoadingFade(void) {
     return 255 - MIN(t, 255);
 }
 
+// Resets the loading timers and reads the tips camera legs from camera3.val's "tips_sequence"; the loading screen is
+// then active unless OptCarImage, OptCarIcon, OptDirectToTrack or gLoadingTutorial.
 void LoadTipsSequence(void) {
     ValueTable* table;
     ValueNode* seq;
@@ -268,6 +270,8 @@ void LoadingStop2(void) {
 }
 
 
+// The loading screen camera and fov: a blend through the tips camera legs in turn, looping; with none, a 90-degree
+// camera at the start line moving 5 to 45 down the track and back every 50 s.
 void GetTipsCamera(ValMatrix* out, f32* out_fov) {
     ValMatrix cam;
     V2 center;
@@ -503,6 +507,8 @@ void DrawLoadingScreen(int alpha, f32 t) {
     }
 }
 
+// While gLoadingActive, draws the loading screen (its background fading out first) and, unless the volume dash is
+// open, the options and continue prompts; returns 1, else 0.
 int LoadingDraw(void) {
     int fade;
     f32 t;

@@ -81,6 +81,8 @@ void ParseJumpPointData(ValueNode* node) {
     j->rad = node->GetFloat("rad", 1.0f);
 }
 
+// Loads the jump points (pt, and rad defaulting to 1.0) from the "Jump" children of the event's "jump_file", its name
+// cut to 11 characters with ".val" for its extension; none when there is no such file.
 void LoadJumpCameraData(void) {
     char name[24];
     gJumpCamPointCount = 0;
@@ -113,6 +115,9 @@ void LoadJumpCameraData(void) {
     }
 }
 
+// One racer's jump view (one view, player car only): starts (whoosh) when the car, within 1 s of a jump point, is in
+// the air over 1.0 up; holds slow motion and the heartbeat until 2+ wheels are down after 1 s, or 3 s, counting
+// from the last frame at the jump point.
 void HandleJumpCameraActivation(int player) {
     f32 now = gPhysicsTime;
     CarBody* c = GetRaceCarRec(player);

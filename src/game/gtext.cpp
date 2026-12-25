@@ -222,6 +222,8 @@ GTextFont* LoadOutlineFont(const char* name) {
     return NULL;
 }
 
+// Draws the queued escape-sequence pictures (art scaled by 1 / the top UI context's scale, or a textured quad) under
+// xform when given, then empties the queue.
 void DrawUiArtItems(const ValMatrix* xform) {
     for (int i = 0; i < gUiArtItems.count; i++) {
         ArtItem* art_item = &gUiArtItems[i];
@@ -264,6 +266,8 @@ void DrawUiArtItems(const ValMatrix* xform) {
 
 void ClearEscArtQueue(void) { gUiArtItems.count = 0; }
 
+// If text starts with '\' and a known escape name, queues its picture h times its scale tall at x, y, z (centred
+// on h), sets *adv and returns the escape's length; else 0.
 static inline int EscDraw(const char* text, f32 x, f32 y, f32 z, f32 h, u32 color, f32* adv) {
     if (*text == '\\') {
         ArtItem* art_item;
@@ -437,6 +441,8 @@ void InitializeFontSystem(void) {
     memset(gFontTrackerPtr, 0, sizeof(FontTracker));
 }
 
+// Empties the escape list, then fills it from "esc_seq.val" when that loads: each "esc_seq" gives a "seq" name, art
+// or a "tex" texture, a scale and "take_color".
 void LoadEscapeSequenceData(void) {
     EscSeq* escape;
     ValueTable* table;
@@ -494,6 +500,8 @@ void FreeFontTracker(void) {
     gFontTrackerPtr = NULL;
 }
 
+// Returns the font called name, adding a reference when it is tracked; else loads its 'GTEX' resource, texture and
+// outline font and tracks it (NULL when the resource or its texture is missing).
 GTextFont* gTextGetFont(const char* name) {
     int idx = FindFontEntryByName(name);
     if (idx >= 0) {
@@ -584,6 +592,8 @@ static inline int EscWidth(const char* text, int& i, f32 h, FloatVal& adv) {
     return 0;
 }
 
+// Width of text in font: glyph widths and escape advances plus xs times the glyphs' pre/post gaps, all times the
+// top UI context's scale; 0 for NULL text.
 f32 CalculateTextWidth(GTextFont* font, const char* text, f32 xs) {
     f32 w;
     f32 gaps;
@@ -923,6 +933,8 @@ void DrawGlyphQuad(GTextFont* font, int codepoint, f32 x0, f32 y0, f32 z0, f32 x
     }
 }
 
+// Width of queued text idx in the in-game font: glyph widths and escape advances times its scale, plus its xs times
+// the glyphs' pre/post gaps.
 f32 CalculateTextRenderWidth(int idx) {
     f32 w = 0.0f;
     f32 gaps = 0.0f;
@@ -996,6 +1008,8 @@ int HasTextBuffer(void) { return gIngameTextBuffer != NULL; }
 
 void SetGTextDrawing(u8 drawing) { gGTextDrawing = drawing; }
 
+// Queues text for the in-game text pass (drawing the queue first when it is full): up to 63 bytes with its colour,
+// outline colour, x, y and scale, aligned by align.
 void QueueText(const char* text, u32 color, int align, int wide, f32 x, f32 y, f32 scale) {
     u32 text_color;
     const char* str = text;

@@ -66,6 +66,8 @@ void UpdateDamageSlots(void) {
     }
 }
 
+// Copies each view's car's four damage slots into view->hits, with the hit car's damage values for slots in use; then
+// calls FillTrailerDamageEntries.
 void FillDamageInfo(StatePacket* race) {
     DmgInfoSlot* slot;
     WorldHitInfo* out_slot;

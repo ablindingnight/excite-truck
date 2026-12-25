@@ -135,6 +135,8 @@ void ParseCarBoneLayout(CarLayout* l, ValueTable* boneTable, ValueTable* modTabl
     }
 }
 
+// Builds and returns a new layout for car from "<car>.car/": keeps physics.val, parses bone.mvl (else bone.val)
+// with bonemod.bvl if present, reads the 32 min_N/max_N of "bounds", and puts it on gCarLayouts with refs 1.
 CarLayout* LoadCarLayoutBounds(const char* car, int unused) {
     CarLayout* l;
     ValueTable* mods;

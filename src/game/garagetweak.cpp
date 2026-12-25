@@ -109,6 +109,8 @@ void ResetTweakFadeTimer(void) { gTweakInputTime = GetMilliseconds(); }
 
 void LeaveGarageTweaks(void) {}
 
+// Draws the garage.val tweak list: "RESTORE DEFAULTS", then each tweak's value with +/- off its default, the
+// selected row highlighted; it dims from 5 s after the last input.
 void DrawGarageTweaks(void) {
     CollectCarTweaks();
     ValMatrix cam;
@@ -164,6 +166,8 @@ void DrawGarageTweaks(void) {
     FlushDashDrawing();
 }
 
+// Tweak list keys: up/down pick a row, left/right step the selected tweak within its range and apply the setup;
+// 0x58 on "RESTORE DEFAULTS" resets all tweaks. Returns 0.
 int HandleGarageInput(int key) {
     CollectCarTweaks();
     int handled = 0;

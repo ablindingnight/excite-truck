@@ -196,6 +196,8 @@ void ResetInputBindState(void) {
     gLastMouseState = gMouse;
 }
 
+// Finds the first unused bindable control, mouse types 5 and 6 aside, just pressed on pad 0 (a key: down now; an axis:
+// from under 0.25 to over 0.5); copies it to out and returns 1, else 0.
 int FindValidInputBinding(Binding* out) {
     InitializeInputBindings();
     for (int i = 0; i < gBindEntryCount; i++) {
@@ -407,6 +409,8 @@ int WasBindingPressed(const Binding* binding) {
 
 int IsBindingPressed(const Binding* binding) { return GetJoystickAxisValue(binding) > 0.2f; }
 
+// 1 on the first call that finds the binding pressed (types 1 to 6), then 0 until a call finds it released, which
+// clears binding->latched; 0 for other types.
 int IsBindingJustPressed(Binding* binding) {
     switch (binding->type) {
     case 1:
@@ -433,6 +437,8 @@ int IsDigitalBinding(Binding* binding) {
     return binding->type == 1 || binding->type == 3 || binding->type == 4 || binding->type == 6;
 }
 
+// Whether the binding's control is present, from gCurrentPads[pad].info: hold bits for a direction (type 4) or an
+// axis (2), bits for a button (3); other types count unless 0. An unknown axis code panics.
 int ControlExists(const Binding* binding) {
     s32 type = binding->type;
     JoyInfo info = gCurrentPads[binding->pad].info;
@@ -523,6 +529,8 @@ void BindInputToDevice(Binding* binding, const char* name) {
     binding->type = 0;
 }
 
+// Copies the entry's type and code into the binding, a key (type 1) taking the code as its key byte; types other than
+// 1 to 6 get only the type.
 void CopyBindingEntry(Binding* binding, BindEntry* entry) {
     binding->type = entry->type;
     switch (binding->type) {
@@ -547,6 +555,8 @@ void CopyBindingEntry(Binding* binding, BindEntry* entry) {
     }
 }
 
+// The first bindable control with the binding's type and code (a key, type 1, by the code's low byte), or 0; types
+// other than 1 to 6 never match.
 BindEntry* FindMatchingBindingEntry(Binding* binding) {
     InitializeInputBindings();
     int n = gBindEntryCount;

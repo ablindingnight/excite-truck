@@ -16,6 +16,8 @@
 #include "game/uiapi.h"
 
 
+// Gets the version-5 'LAYT' layout name (panics otherwise); on its first fetch byte-swaps the header word and each
+// UIDesc up to kWidgetEnd, localizing the names that start with '|'.
 UILayout* LoadLayoutFile(const char* name) {
     u32 version;
     s32 size;

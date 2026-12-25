@@ -86,6 +86,8 @@ static inline void InitBoid(Boid* bird, const BoidDesc* d, const RVec3& pos) {
     ScaleVector(&bird->vel, bird->vel, speed);
 }
 
+// Builds a flock from a "flock" node: up to four models, the "birds" count, pt on the ground raised by "hit", and
+// the radius, speed and turn values. (LoadBirdFlocks creates it.)
 inline Flock::Flock(ValueNode* node) {
     int i;
     models.Clear();
@@ -152,6 +154,8 @@ void FreeFlocks(void) {
     gBirdFlocks.Clear();
 }
 
+// Starts the lead boid at pt and each bird within birdRad / 4 of it per axis, each with its flock or bird values
+// and a random x-z heading at its speedMin. (InitBirdFlocks calls it.)
 inline void Flock::Init(void) {
     Boid* bird;
     BoidDesc desc;

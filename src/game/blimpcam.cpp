@@ -560,6 +560,8 @@ void UpdateDebugCamera(int player) {
     }
 }
 
+// Sets camera c from gFreeCamPose by gBlimpCamMode: 3 looks from car gBlimpCamCar (moved by its pos) at the camera
+// target, 4 places it in the target car's frame, others take it as it is.
 void UpdateBlimpCamera(CamRec* c) {
     if (c->reset && !IsIndependentBlimpCameraMode(gBlimpCamMode)) {
         gFreeCamPose = c->pose;
@@ -602,6 +604,8 @@ s32 GetBlimpCamMode(void) {
     return gBlimpCamMode;
 }
 
+// Mode 3, or the current mode again, steps gBlimpCamCar to the next car, skipping the camera target once. A new mode
+// sets up gBlimpCamState (mode 2) or gFreeCamPose (going into or out of modes 3 and 4).
 void SetDebugCameraMode(s32 mode) {
     if (mode == 3 || gBlimpCamMode == mode) {
         s32 first = GetCameraTarget(0);

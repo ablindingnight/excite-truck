@@ -180,6 +180,8 @@ static inline void StopSfx(GameSound* o) {
     }
 }
 
+// Puts the records display back to state 0 with every scale and nameScale at (1, 0, 0, 0), and stops its art
+// animations and its move, land and fail sounds.
 inline void Results::Reset(void) {
     state = 0;
     t = 0.0f;
@@ -680,6 +682,8 @@ inline void StatsModule::Reset(void) {
     }
 }
 
+// Loads the awards layouts and art, makes levelup.sfx and the stat handlers (indices 1 to 7), takes the race's
+// event and difficulty and turns awards off in all four slots; then Resets.
 inline StatsModule::StatsModule(void) {
     layout = LoadOverlayLayout("awards_lyt.val");
     recLayout = LoadOverlayLayout("awards_pr.val");
@@ -798,6 +802,8 @@ static inline Popup* PopQueue(StatsModule* m) {
     return popup;
 }
 
+// Shows handler's 3 s pop-up: one already up for it restarts (at 2.75 s once shown); else a free slot, or the
+// queue's head when none is free, is queued and sfx plays.
 static inline void ShowPopup(StatsModule* m, StatHandler* handler) {
     Popup* found = 0;
     Popup* free = 0;
@@ -885,6 +891,8 @@ static inline void UpdateRank(StatsModule* m) {
     }
 }
 
+// Notes car's finish place while none is set (not in multiplayer, while paused, or for a car with awards off or not
+// active); first place adds achievement 1. A second push panics.
 void PushFinishPlace(int car, long place) {
     if (IsMultiplayer()) {
         return;
@@ -909,6 +917,8 @@ void PushFinishPlace(int car, long place) {
     }
 }
 
+// Notes car's score and grade while score is 0 (same skips as PushFinishPlace), feeds them to the achievements and
+// the vehicle's model stats and updates the rank; otherwise it panics.
 void PushScoreAndGrade(int car, long score, long grade) {
     if (IsMultiplayer()) {
         return;
@@ -959,6 +969,8 @@ void GetAwardScoreAndGrade(s32* score, s32* grade) {
     }
 }
 
+// Notes car's race time t while none is set (same skips as PushFinishPlace, plus valid 0), pushing it to the
+// kStatRaceTime handler and updating the rank; otherwise it panics.
 void PushCarRaceTime(int car, int valid, f32 t) {
     if (IsMultiplayer()) {
         return;
@@ -1152,6 +1164,8 @@ int IsRecordAnimationDone(void) {
     return gStatsModule->results.state == 3;
 }
 
+// Outside multiplayer, deletes the records animation's ArtAnimManager and its move, land and fail sounds (made by
+// SetupRecordAnimation) and clears the pointers. ClearAwardDisplay calls it.
 void ClearAwardDisplayObjects(void) {
     if (IsMultiplayer()) {
         return;

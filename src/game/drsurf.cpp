@@ -257,6 +257,8 @@ void DrawSkinnedSurfClrTex(Surf* s) {
     }
 }
 
+// Format 0x1A: a dynamic position array, queued on gBoneDeltaQueue while it has room, else filled here with pos plus
+// gGxCameraSide * w; then draws it with CLR0 and TEX0.
 void DrawDirectionalSurf(Surf* s) {
     DirVtx* v = (DirVtx*)s->verts;
     int n = s->nverts;
@@ -323,6 +325,8 @@ static inline void ApplyYMorph(ValVec3* o, const ValVec3& p, const Vertex* v) {
     o->Set(p.x, p.y + a * wa + b * wb, p.z);
 }
 
+// Format 0x18: a dynamic position array, queued on gYMorphQueue while it has room, else filled here (ApplyYMorph);
+// then draws it with CLR0 and TEX0. Adds the vertex count to gYMorphVertexCount.
 void DrawYMorphSurf(Surf* s) {
     YMorphVtx* v = (YMorphVtx*)s->verts;
     PSVECDistance(&gGxCamera.pos, &v->pos);
@@ -408,6 +412,8 @@ void DrawSkinYMorphSurf(Surf* s) {
     }
 }
 
+// Format 0x1B: positions pos + gGxCameraSide * w with y moved by the morph deltas, queued on gBoneDeltaYMorphQueue
+// while it has room, else made here; then draws them with CLR0 and TEX0.
 void DrawDirYMorphSurf(Surf* s) {
     DirYMorphVtx* v = (DirYMorphVtx*)s->verts;
     int n = s->nverts;
@@ -442,6 +448,8 @@ void DrawDirYMorphSurf(Surf* s) {
     }
 }
 
+// Format 0xF: skins each vertex through two of gBoneMatrices, blended by its weights / 255, into a dynamic array;
+// then draws it with NRM and TEX0.
 void DrawMatrixSkinnedSurf(Surf* s) {
     int n;
     ValVec3* out;
@@ -491,6 +499,8 @@ void DrawSkinnedSurfNrm(Surf* s) {
     GXCallDisplayList(s->dl, s->dlSize);
 }
 
+// Format 0x11 shadow volume: moves the vertices whose normal has a negative dot with the light along it by
+// gShadowExtrusion; draws twice, added then subtracted, culling front then back (swapped with gDrawMirrored).
 void DrawShadowVolumeSurf(Surf* s) {
     ValVec3* o;
     ValVec3* p = (ValVec3*)s->verts;
@@ -601,6 +611,8 @@ void DrawDistanceFadedSurface(Surf* s) {
     GXCallDisplayList(s->dl, s->dlSize);
 }
 
+// Clears and sets the GX vertex descriptors for the format bits: a direct matrix index, then position, normal,
+// colour 0 and textures 0 and 1, each indexed by 8 or 16 bits.
 void SetSurfVertexDesc(u32 fmt) {
     GXVtxDescList list[27];
     memset(list, 0, sizeof(list));
@@ -758,6 +770,8 @@ void DrawSurfTwoPass(Surf* s) {
     GXCallDisplayList(s->dl, s->dlSize);
 }
 
+// Sets the GX lighting, lightmap and texture mode from the surface's flags and format (and gGxTevColor2 from tex with
+// flags & 4), then applies them.
 void SetSurfRenderState(Surf* s) {
     gGxLightingOn = (s->flags >> 3) & 1;
     gGxTexState.lmap = (s->flags >> 4) & 1;
@@ -800,6 +814,8 @@ Surf* CheckSurfaceMagic(Surf* s) {
     return 0;
 }
 
+// Gives the display list (and size) that sets the vertex descriptors for the surface's VFmt() and b9: a cached one,
+// or one newly recorded from SetSurfVertexDesc and added to gVertexFormatLists.
 void GetSurfVertexDescList(const Surf* s, void** dl, u32* size) {
     u32 key = s->VFmt();
     DLEntry* e = gVertexFormatLists;
@@ -854,6 +870,8 @@ static void PortHostOrderVerts(Surf* s, int stride, int nf, int so, int ns) {
     }
 }
 
+// Byte-swaps the CPU-read vertex data of the skinned, morphing and directional formats to host order
+// (PortHostOrderVerts); other formats are left alone.
 static void PortHostOrderSurf(Surf* s) {
     switch (s->fmt) {
     case 0xD: case 0xE: case 0xF: case 0x10: case 0x12: case 0x13:
@@ -992,6 +1010,8 @@ void ShutdownVertexFormats(void) {
     DebugPrint("total ymorph verts = %d", gYMorphVertexCount);
 }
 
+// Draws n indexed TVtx vertices as GX triangles in immediate mode (colour turned from ARGB to RGBA), with lighting
+// and lightmap off and texture mode 0; unused is ignored.
 void DrawColVtxTriangles(const void* vertices, int unused, const u16* idx, int n) {
     const TVtx* verts = (const TVtx*)vertices;
     gGxLightingOn = 0;

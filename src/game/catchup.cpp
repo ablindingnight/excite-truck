@@ -14,6 +14,8 @@ int HasOppositeSigns(f32 a, f32 b) { return a * b < 0.0f; }
 int IsCatchupNearZero(f32 x) { return FAbs(x) <= 10.0f * FLT_EPSILON; }
 
 
+// Solves (a2 - a1) / 2 t^2 + Dv() t + Dp() = 0 for the time the bodies meet: returns 1 with *t the root it picks if
+// that is >= 0, else 0 (also when (a2 - a1) / 2 is near 0). *miss is 0 unless there is no real root.
 int SolveQuadraticMotion(const Motion* m, f32* t, f32* miss) {
     if (miss) {
         *miss = 0.0f;

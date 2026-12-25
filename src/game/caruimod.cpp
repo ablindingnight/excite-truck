@@ -163,6 +163,8 @@ CarUIModel::~CarUIModel(void) {
     MemFreeType1(rwheelBuf);
 }
 
+// Loads "<carName>.car" for the menu: the body and shadow models, then the wheel mods, setup and wheel positions from
+// its physics values, then LoadEfx. (CarUIScreen::Update calls it once its loader is ready.)
 void CarUIModel::Load(const char* carName) {
     char path[0x100];
     char file[0x20];
@@ -212,6 +214,8 @@ void CarUIModel::Unload(void) {
     }
 }
 
+// When efx is -1, loads the efx model, bone settings and boneset mesh named in "<path>/efxmesh.val" (it panics
+// without "boneset") and the bones' "at_rest" positions; without the file it sets no efx, bones or boneset.
 void CarUIModel::LoadEfx(const char* path) {
     if (efx == -1) {
         ValueNode* node;
@@ -280,6 +284,8 @@ void CarUIModel::UnloadEfx(void) {
     }
 }
 
+// Places the body at f moved by offset and each wheel at its wheelPos raised wheel_y[i], the right ones turned half
+// a turn, then turned about x by steer[i] (negated on the right). (CarUIScreen::Draw calls it.)
 void CarUIModel::SetPose(const ValMatrix* f, const f32* wheel_y, const f32* steer) {
     ValMatrix w;
     ValVec3 flip_rotation;
@@ -435,6 +441,8 @@ static inline void ReleaseLoader(const char* name) {
     }
 }
 
+// Shares a busy loader already on name (refs + 1), else starts the last idle one in gResourceLoaders on name
+// (refs 1); returns 1, or 0 when RestartAsyncResourceSet fails ("too big?"), leaving that loader unnamed.
 static inline int AcquireLoader(const char* name) {
     ResourceLoader* loader;
     int idle = -1;
@@ -486,6 +494,8 @@ inline const ValVec3& CarUIModel::WheelPosition(int index) const {
     return wheelPos[index];
 }
 
+// Fills slot_view: wheelY from ui_model when loaded and, unless model is -1 (identity frame), a frame from model's
+// "rear_c" joint toward its front ones, with gCarUICameraTarget and frame.pos set relative to them.
 void InitializeCarSlotView(MinWorldSlot* slot_view, s32 model, CarUIModel* ui_model) {
     memset(slot_view, 0, sizeof(MinWorldSlot));
     slot_view->valid = 1;
@@ -627,6 +637,8 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
     }
 }
 
+// Sets the view's defaults, runs LoadView(view) when view is given, loads "showtile.tex", creates two loaders and a
+// CarUIModel, then Activate. (The constructor calls it with view 0.)
 void CarUIScreen::Init(const char* view) {
     shine = 0;
     floor_effect_phase = 0.0f;
@@ -655,6 +667,8 @@ void CarUIScreen::Init(const char* view) {
     Activate();
 }
 
+// Reads node view of "carview.val": dist and camOffset from camera_dist and camera_offset, and the four
+// gCarUIWheelHits from its "wheels" node; logs a missing file or node.
 void CarUIScreen::LoadView(const char* view) {
     const char* file = "carview.val";
     if (ResourceExists(file)) {
@@ -744,6 +758,8 @@ void CarUIScreen::Reset(void) {}
 
 void CarUIScreen::Close(void) {}
 
+// Registers the view in gCarUIScreens (the first one runs LoadCarUIResources(mode)), loads its bg model in a track
+// scene or mode 0, and sets the starting pitch and yaw.
 void CarUIScreen::Activate(void) {
     if (gCarUIViewCount == 0) {
         LoadCarUIResources(mode);
@@ -766,6 +782,8 @@ void CarUIScreen::Activate(void) {
     unkA4 = 0.059f;
 }
 
+// Unloads the model and bg, releases the loaded and loading loaders (and the min world in a track scene), clears
+// carName, loadName, loading and loaded, and calls FreeCarUIAssets when gCarUIViewCount drops to 0.
 void CarUIScreen::Deactivate(void) {
     model->Unload();
     if (loaded[0]) {
@@ -896,6 +914,8 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
     }
 }
 
+// Updates the env maps for cam at the car slot's frame.pos in mode 0 (else 0, 0, 0), logs the four "GC:" lines
+// once each, and clears the whole screen to colour 0. (ModelWidget::PreDraw calls it.)
 void CarUIScreen::PreDraw(void) {
     ValVec3 t;
     t.x = 0.0f;

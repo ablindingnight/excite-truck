@@ -4,6 +4,8 @@
 #include "game/playerlook.h"
 #include "game/moduletag.h"
 
+// Clears p, then sets unk0 to 1 and every float to 1.0 except speed_limiter_offset, boost_top_speed and
+// f3C..f48, which stay 0. (GetPlayerLook uses it when no valid saved look applies.)
 void SetDefaultPlayerLook(PlayerLook* p) {
     memset(p, 0, sizeof(*p));
     p->unk0 = 1;

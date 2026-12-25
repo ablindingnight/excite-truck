@@ -475,6 +475,8 @@ CSubTaskMgr* CrushMaster::CreateDeityTaskMgr(void) {
     return new ("subtaskmgr") CrushSubTaskMgr(this);
 }
 
+// Fills the result texts while layout is set: kills, and the bonus counted from timeBonus over to timeLeft in the 1 s
+// after start (timeBonus and bonusTitle blank with noBonus); then calls UpdateScore.
 void CrushResults::Update(int score, int kills, int bonus) {
     if (layout) {
         int shown;
@@ -595,6 +597,8 @@ inline void CrushMaster::LoadOverlays(void) {
 }
 
 
+// Adds a_crush_finish.val to layout as finish_animation, bound to the result texts, events and difficulty_level
+// (sample texts set first), and creates its six sounds.
 inline void CrushResults::Load(void) {
     ValueBinding bindings[16] = {
         MakeIntCmd("time_left", &time_left_event),
@@ -719,6 +723,8 @@ inline void CrushMaster::Update(void) {
     }
 }
 
+// Starts the challenge over: each car active with no kills or bonus, the end and finish times, message timers and
+// results reset, and the pre-race sound stopped and re-armed.
 inline void CrushMaster::Reset(void) {
     int i;
     complete = 0;
@@ -1262,6 +1268,8 @@ static inline void Punt(int attacker, int victim) {
     BreakOffDetachedParts(victim_car);
 }
 
+// When two active cars touch and one is a player car, grades its hit (CalculateKillRating): 1 or 2 kills the victim
+// (2 also Punts it) and once no AI is alive sets the killer's bonus; 0 starts the lame kill message.
 inline void CrushSubTaskMgr::OnCarContact(int a, int b, const RVec3* point, const RVec3* vector) {
     if (master->IsCarActive(a) && master->IsCarActive(b)) {
         CrushMaster* m;

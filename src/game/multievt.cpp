@@ -714,6 +714,8 @@ void CountryScreen::Refresh(void) {
     }
 }
 
+// Builds the location list from the events' tracks (the first event's, then each unlocked one not yet listed),
+// sorted by CompareGroupEntries; sets anyNew if an event is unlocked and gated.
 CountryScreen::CountryScreen(PathEventList* events) {
     list = events;
     anyNew = 0;

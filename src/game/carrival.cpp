@@ -34,6 +34,8 @@ u8 gInterludeOption;
 
 int AreRivalsEnabled(void) { return gRivalsEnabled; }
 
+// With gRivalsEnabled, finds for each car of gRivalRace.setup the other car whose driver its driver's reg entry
+// rates lowest, and passes the pair to SetCarRival (empty) when that rating is above gRivalRatingThreshold.
 void AssignRivalCars(void) {
     if (gRivalsEnabled) {
         for (int i = 0; i < gRivalRace.setup.cars.count; i++) {

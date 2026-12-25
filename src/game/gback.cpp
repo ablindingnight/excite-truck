@@ -263,6 +263,8 @@ static inline f32 Jitter(f32 amount) {
     return RandomIntInRange(2, -n, n + 1) / scale;
 }
 
+// Random-walks a spinning background's spin within +-spinMax and a drifting one's vx/vy within +-driftMax, pushed
+// back while its position is past +-driftLimit.
 void UpdateBackgroundMotion(Background* bg) {
     if (bg->spins) {
         bg->spin += Jitter(bg->spinJitter);
@@ -298,6 +300,8 @@ void UpdateBackgroundMotion(Background* bg) {
     }
 }
 
+// Moves bg by dt: turns it about z by spin * dt when it spins, moves it by (vx, vy) * dt when it drifts, then
+// re-orthonormalises its rotation.
 void UpdateBackgroundMatrix(Background* bg, f32 dt) {
     ValVec3 turn;
     turn.x = 0.0f;

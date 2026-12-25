@@ -121,6 +121,8 @@ int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, s16* unused);
 // TileH: name unproven.
 static inline u16 TileH(const GTile* t, int local_x, int local_z) { return t->h[local_x][local_z]; }
 
+// Height (and material, if mat is given) at grid point (x, z): the fake heightfield on untiled ground, else the tile's
+// height plus its layers times gHeightMorphWeights; 0 at negative x or z, off the tiles, or on material 0xFF.
 static inline int Sample(int x, int z, f32* out, s32* mat, s16* unused) {
     if (x < 0 || z < 0) {
         return 0;
@@ -247,6 +249,8 @@ f32 EvalSplineHeightNormal(const f32 g[4][4], ValVec3* normal, f32 fx, f32 fz) {
     return h;
 }
 
+// Spline height at (x + fx, z + fz) from the 4x4 grid points around cell (x, z), and the normal if asked; 0 when none
+// of the cell's four corners has ground, the first that does giving mat.
 int SampleHeightPatch(int x, int z, f32* out, s32* mat, s16* unused, ValVec3* normal, f32 fx, f32 fz) {
     f32 fallback_height;
     if (!Sample(x, z, &fallback_height, mat, unused) && !Sample(x + 1, z, &fallback_height, mat, unused) &&
@@ -641,6 +645,8 @@ f32 GetUndeformedGroundHeight(f32 x, f32 z) {
     return h;
 }
 
+// Fills out, up to capacity, with the morph weight index of each layer at the grid point nearest (x, z) whose
+// displacement there is more than min_height in size, and returns how many (0 off the tiled ground). q is not used.
 int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 min_height, int capacity) {
     GroundHeader* g = gTrackGround;
     if (!g->tiled) {
@@ -678,6 +684,8 @@ int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 min_height, int capa
     return n;
 }
 
+// How fast the terrain morph moves the ground at the grid point nearest (x, z): each layer's displacement there times
+// gHeightMorphSpeeds[weight], summed; 0 off the tiled ground. q is unused.
 f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z) {  // q: the caller passes body+0x6C (unused here)
     GroundHeader* g = gTrackGround;
     if (!g->tiled) {

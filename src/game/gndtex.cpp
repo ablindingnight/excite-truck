@@ -250,6 +250,8 @@ void SetGroundLayerBlend(int first) {
     }
 }
 
+// Loads the ground texture matrices and binds gGroundTextures to maps 0-4, then SetupTextureGeneration (prepass 0)
+// or SetupGroundLayersTev with z compare and update off.
 void SetupTextureMatrices(int prepass) {
     f32 a[2][4] = {{1.0f / 2048, 0.0f, 0.0f, 0.5f + 1.0f / 1024}, {0.0f, 0.0f, -1.0f / 2048, 0.5f - 1.0f / 1024}};
     GXLoadTexMtxImm(a, GX_TEXMTX2, GX_MTX_2x4);
@@ -546,6 +548,8 @@ struct BatchUV {
     f32 u, v;
 };
 
+// Draws the queued instances of gGroundModelBatch.model in one display-list call, each with its own matrix, alpha and
+// uv from its x, z; then empties the queue.
 static inline void FlushBatch(void) {
     u32* colors = (u32*)AllocDynData(0x28);
     BatchUV* uvs = (BatchUV*)AllocDynData(0x50);

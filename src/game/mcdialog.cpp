@@ -50,6 +50,8 @@ int ConfirmDontEverSave(int);
 
 #include "game/menucaption.h"
 
+// Runs the msaving.lyt saving dialog titled task->Title(): from 1000 ms on it steps task until Done, and closes once
+// Done and 1500 ms after it opened. AppInit passes it to a setter that keeps nothing.
 void InitializeSaveMenu(CardTask* task) {
     s32 now = GetMilliseconds();
     gSaveSpinnerTask = task;
@@ -230,6 +232,8 @@ void UpdateMemDialogLines(void) {
 
 int IsMemCardMessageDone(int* result) { return gMemCardStatusCloseTime < GetMilliseconds(); }
 
+// Shows the mem3line.lyt box "Settings are corrupt" with "A - Continue"; kKeyEnter closes it, as does
+// PollMemCardReinserted once the card is removed and back. AppInit passes it to a setter that keeps nothing.
 void ShowSettingsCorruptDialog(void) {
     const char* tTitle = "Settings are corrupt";
     const char* tLine1 = "Unable to load settings.";
@@ -258,6 +262,8 @@ void ShowSettingsCorruptDialog(void) {
     UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
+// Shows the "Out of Room" box (its text names an Xbox); returns 1 for kKeyEnter or a card put back, 0 for kKeyEscape.
+// AppInit passes it to a setter that keeps nothing.
 int ShowOutOfRoomDialog(void) {
     const char* outOfRoom = "Out of Room";
     const char* notEnough = "Your Xbox does not have enough";
@@ -287,6 +293,8 @@ int ShowOutOfRoomDialog(void) {
     return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
 }
 
+// Asks whether to format the memory card; returns 1 for kKeyEnter, or 0 for kKeyEscape once ConfirmDontEverSave gets a
+// yes. AppInit passes it to a setter that keeps nothing.
 int ShowFormatMemCardDialog(void) {
     const char* tTitle = "Format";
     const char* tLine1 = "Format your memory card  ?";
@@ -315,6 +323,8 @@ int ShowFormatMemCardDialog(void) {
     return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
 }
 
+// Shows "Memory Card Not Found" (RETRY / DON'T SAVE); returns 1 when kKeyEnter or PollMemCardInserted closes it with
+// -2; kKeyEscape needs a yes to ConfirmDontEverSave. AppInit passes it to a setter that keeps nothing.
 int ShowMemoryCardNotFoundDialog(void) {
     const char* notFound = "Memory Card Not Found";
     const char* insertCard = "Please insert a memory card";
@@ -343,6 +353,8 @@ int ShowMemoryCardNotFoundDialog(void) {
     return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
 }
 
+// Asks whether to save to the memory card ("Save Here?"); returns 1 for kKeyEnter, or 0 for kKeyEscape once
+// ConfirmDontEverSave gets a yes. AppInit passes it to a setter that keeps nothing.
 int ShowSaveToCardPrompt(void) {
     const char* save = "Save Here?";
     const char* askSave = "Do you wish to save your game";
@@ -371,6 +383,8 @@ int ShowSaveToCardPrompt(void) {
     return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
 }
 
+// Asks whether to overwrite the saved game ("Overwrite Old Game?"); returns 1 for kKeyEnter, or 0 for kKeyEscape once
+// ConfirmDontEverSave gets a yes. AppInit passes it to a setter that keeps nothing.
 int ShowOverwriteSaveDialog(void) {
     const char* overwrite = "Overwrite Old Game?";
     const char* savedGame = "There is a saved game on this memory";

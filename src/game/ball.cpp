@@ -222,6 +222,8 @@ RVec3 Home(int car) {
     return v;
 }
 
+// Pushes the rigid bodies within radius of center away from it (tilted up, weaker with distance; full for self),
+// as kind-1001 pushes from car's body. Ball::OnHit calls it.
 void PushNearbyBodies(f32 radius, f32 force, const RVec3* center, RigidBody* self, int car) {
     CarBody* source_car = GetRaceCarRec(car);
     PhobCell* cells[5];
@@ -307,6 +309,8 @@ inline void Ball::CreateSounds(void) {
     sndExpl = Create3DSound("explode.sfx", kSndClassCrash, &vel, &explPos);
 }
 
+// Sets the ball up from its BallDesc: a sphere (radius in inches, stiff in lbf/in times stiffK^2) parked at
+// Home(car) with a reset pending, listed under car as an IBallListener, with its sounds.
 void Ball::Init(BodyDesc* desc) {
     BallDesc* ball_desc = static_cast<BallDesc*>(desc);
     RigidBody::Init(desc);
@@ -356,6 +360,8 @@ void Ball::Reset(void) {
     active = 0;
 }
 
+// An active, explodable ball explodes on a hit of kind 100 to 999 (under 1000 with DbgFlag(0x90)), pushing the
+// nearby bodies and going inactive pending a reset; every hit then goes to RigidBody::OnHit.
 void Ball::OnHit(const RVec3* force, const RVec3* at, int kind, void* contact) {
     if (active && explodable) {
         if ((kind >= 100 || DbgFlag(0x90)) && kind < 1000) {
@@ -382,6 +388,8 @@ void Ball::OnHit(const RVec3* force, const RVec3* at, int kind, void* contact) {
     RigidBody::OnHit(force, at, kind, contact);
 }
 
+// Re-homes the ball on a pending reset, arms it once timer passes (state 1, or 2 for an 'ACAR' car) and holds it at
+// Home(car) unless DbgFlag(0x88); DbgFlag(0x80) drops it while inactive with the car in mode 0.
 void Ball::Update(void) {
     if (resetPending) {
         RigidBody::Reset();

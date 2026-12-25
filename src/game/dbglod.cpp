@@ -52,6 +52,8 @@ static void DmaTestStatus(char* buf, int i, int n, f32 lon, f32 lat) {  /* Helpe
     sprintf(buf, "test %d of %d from lon %8.1f / %.1f", i, n, lon, lat);
 }
 
+// Draws the LOD debug page: the LOD factor, the selected car and wheel, the wireframe and cache flags, gLodDebugText,
+// and the log box when gShowDebugLog is set.
 void DrawLodDebugInfo(void) {
     char buf[80];
     BeginUIText();

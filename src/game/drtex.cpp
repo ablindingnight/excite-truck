@@ -251,6 +251,8 @@ GXTex* CreateTextureFromDescriptor(const GXTexDesc* d, const char* name) {
     return t;
 }
 
+// Makes a GX I4, I8, IA4, IA8, RGB565 or RGB5A3 texture (formats 0x48-0x4B, 0x45, 0x46) over d->data->tex,
+// mip-mapped when lods > 2; other formats panic.
 GXTex* create_generic_texture(const GXTexDesc* d, const char* name) {
     int fmt = -1;
     int bits = -1;
@@ -361,6 +363,7 @@ void SwizzlePal8Texture(GXTexDesc* d, const char*) {
     delete[] tmp;
 }
 
+// Makes a compressed (GX_TF_CMPR) texture over d->data->tex in d->user or a new slot, mip-mapped when lods > 2.
 GXTex* InitializeTextureFromDescriptor(const GXTexDesc* d, const char* name) {
     GXTex* t = d->user ? d->user : AllocateTextureSlot(name);
     SafeStrCopy(t->name, name, 32);
@@ -446,6 +449,8 @@ void SwizzlePalettedTexture(GXTexDesc* d, const char* name) {
 
 void FlushTextureData(GXTex* t);
 
+// Creates the GX texture for d by its format (generic, paletted, compressed, compressed with alpha or raw; others
+// panic), then calls FlushTextureData.
 GXTex* drCreateTexture(const GXTexDesc* d, const char* name) {
     GXTex* t = 0;
     switch (d->format) {

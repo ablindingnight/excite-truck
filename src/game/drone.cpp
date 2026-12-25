@@ -307,6 +307,8 @@ void LinearDrone::Start(LinearPathData* path_data) {
 
 
 
+// Moves the drone along segment seg by dt at a speed lerped from the key's speed0 to speed1, carrying over into the
+// next segment, or restocking itself after the last; then orients it along the path.
 void LinearDrone::Advance(f32 dt) {
     const LinearKey* p0 = &path->keys[seg];
     const LinearKey* p1 = &path->keys[seg] + 1;
@@ -458,6 +460,8 @@ inline HermitePathData* HermiteDrone::PathData(void) {
     return entry->data;
 }
 
+// Moves a looping drone by dt: steps seg on (wrapping at count) when the key's rate takes u to 1, then sets the
+// position on the Hermite curve around seg, the rotation slerped from q0 to q1 and v lerped.
 void HermiteDrone::UpdateLoop(f32 dt) {
     HermitePathData* data = PathData();
     HermiteKey* k = data->Loop(data->count + seg);
@@ -486,6 +490,8 @@ void HermiteDrone::UpdateLoop(f32 dt) {
     v = Lerp(v0, v1, u);
 }
 
+// As UpdateLoop for a path run forward then back (seg wrapping at 2 * count): rotations on the way back are turned by
+// M_PI about y, and at each end the drone turns in place.
 void HermiteDrone::UpdateReverse(f32 dt) {
     HermitePathData* path_data = PathData();
     HermiteKey* k = path_data->Ping(seg);
@@ -536,6 +542,8 @@ void HermiteDrone::UpdateReverse(f32 dt) {
 }
 
 
+// As UpdateLoop for a path run once: when the last span ends (seg + 2 not below count), returns the drone to its pool
+// (Restock) and clears entry.
 void HermiteDrone::UpdateRestock(f32 dt) {
     HermiteKey* k = entry->data->Clamp(seg);
     f32 next_time;
@@ -676,6 +684,7 @@ void ReadHermitePathEntry(HermitePathTMH* t, HermiteEntry* e) {
 
 HermitePathTMH::~HermitePathTMH(void) {}
 
+// Moves the drone from its pool's inUse list (order kept) to unused; panics when the pool or the drone is not found.
 template <class D, class E, int N> void Pools<D, E, N>::Restock(D* drone) {
     PoolT* pool = sInst->Find(drone->name);
     if (!pool) {

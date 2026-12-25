@@ -59,6 +59,8 @@ LightSet gCarLightSets[kRaceCarSlots];
 
 void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color, int unused, ValVec3 off, f32 rad);
 
+// Empties the cars' light sets and loads lights.tex and glowz.tex; at night or when precip is 1 it adds the head,
+// tail and "acc light 1".."acc light 8" lights that each car's model has a joint for.
 void InitializeCarLights(void) {
     LightSet* light_set = gCarLightSets;
     int i;

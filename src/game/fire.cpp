@@ -301,6 +301,7 @@ int GetExactLog2(s32* out, int n) {
     return 0;
 }
 
+// Sets the torch fire's particle parameters (InitializeTorchFire calls it).
 void InitializeFireParticles(PartParams* e) {
     e->maxParticles = 0xC0;
     e->maxLife = 1.0f;
@@ -673,6 +674,7 @@ static f32 SparkFade(f32 a) {
     return d + 0.05f;
 }
 
+// Creates the "engine fire" particle system as m's emitter (the EngineFireMan constructor calls it).
 void CreateEngineFireEmitter(EngineFireMan* m) {
     PartParams particles;
     particles.maxParticles = 0x80;

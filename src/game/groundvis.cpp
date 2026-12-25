@@ -460,6 +460,8 @@ void SetGroundLightColors(void) {
     SetRenderLightColor(0xFFF5D9);
 }
 
+// Sets up the ground when there is no graf resource (LoadGrafResource calls it): tables, materials, objects, trees,
+// boats, water (without "swlmap.tex") and the LOD distances.
 void InitGroundVis(void) {
     gHasSwellMap = ResourceExists("swlmap.tex");
     AllocGroundWeightTable(0x400);
@@ -507,6 +509,8 @@ void InitGroundVis(void) {
     gWaterLayerThreshold = 0xFA;
 }
 
+// Frees the ground: sky, water (when there is no swlmap), boats, trees, objects, umats, materials and the ground
+// tables; resets waterLayer to -1 and gActiveGroundSet.
 void ShutdownGroundVis(void) {
     waterLayer = -1;
     SkyUnload();

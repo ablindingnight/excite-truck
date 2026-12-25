@@ -38,6 +38,8 @@ Grades::Grades(ValueNode* table) {
     Load(table);
 }
 
+// Reads table: passing from "passing_grade" (grade 2, "B", when it names none) and each grade's threshold from the
+// key with its name, "D"'s forced to 0.
 void Grades::Load(ValueNode* table) {
     const char* name;
     int i;

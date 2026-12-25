@@ -18,6 +18,8 @@ static inline void Fix(T*& p, u32 base) {
     }
 }
 
+// Turns m's verts, edges, pins and links offsets from base into pointers, byte-swaps their entries and points each
+// pin's at to its vertex's pos. (LoadCarMesh calls it when swapping.)
 void FixMeshHeaders(PSysDesc* m, u32 base) {
     Fix(m->verts, base);
     Fix(m->edges, base);

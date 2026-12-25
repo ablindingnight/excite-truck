@@ -429,6 +429,8 @@ void StackHeap::Free(void* p, int type) {
     }
 }
 
+// With flags & 1, logs an "Alloc Dump" of the stack's blocks and its used, free and wasted totals; a bad cookie is
+// fatal. Shutdown and Alloc call it before they panic.
 void StackHeap::Dump(int flags) {
     if (flags & 1) {
         DebugPrint("==================== Alloc Dump =======================");

@@ -42,6 +42,8 @@ f32 gEngineVolume = 0.63f;               // engine volume
 f32 gEngineSoundFade;  // engine fade
 s32 gEngineSoundCount;  // engine sounds
 
+// Loads the car's engine sound file (EngineNormal's engine_sound, else Mus68.val): a sound per "sample" child (2D
+// for a kCarPlayer car, else 3D) with rpm and throttle windows; the first one starts the "engsnd" task.
 inline EngineSound::EngineSound(CarBody* car) {
     if (gEngineSoundCount == 0) {
         StartFadeTask();
@@ -154,6 +156,8 @@ inline void EngineSound::UpdateSample(f32 engine_rpm, EngineSample* sample, f32 
     sample->snd->SetVolume((0.5f + 0.5f * fadeIn) * (sample->level * vol));
 }
 
+// Plays each sample looped, pitched by rpm and faded by gEngineSoundFade and its rpm and throttle windows, at
+// focusVolume if a view's camera targets the car, else otherVolume (0 when muted).
 void EngineSound::Update(int muted) {
     f32 engine_rpm;
     f32 t;

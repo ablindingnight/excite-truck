@@ -265,6 +265,8 @@ void CreateBoostManager(void) {
     }
 }
 
+// Returns 1 when one of rec's four wheels (wheels[j].local placed by rec->mtx) is inside the x-z bound of any of
+// m's areas, else 0. (IsCarInBoostArea calls it.)
 static inline int InArea(BoostMan* m, CarBody* rec) {
     int hit;
     CbWheel* ws;
@@ -335,6 +337,8 @@ inline int BoostAreaArray::Count(void) const {
     return this->count;
 }
 
+// Draws area's ground grid in color (stored into each vertex) as nx - 1 strips of 2 * ny vertices, one per pair of
+// neighbouring columns; nothing without a bound. (DrawView calls it for the lines and the arrows textures.)
 void RenderBoostArea(BoostArea* area, u32 color) {
     if (area->bound) {
         int x;

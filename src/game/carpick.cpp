@@ -142,6 +142,8 @@ inline CarPickScreen::~CarPickScreen(void) {
     }
 }
 
+// Runs the "times.lyt" records dialog: a cup's best event times and cars, left/right to change cup. It loads the
+// career eves for it when another mode's are loaded, and puts those back after.
 void RunTimeRecordsScreen(void) {
     int mode = GetEveMode();
     if (mode != kEveCareer) {

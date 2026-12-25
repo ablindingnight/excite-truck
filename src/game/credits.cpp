@@ -284,6 +284,8 @@ void SetCreditItemType(CreditItemFields* self, int kind) { self->type = kind; }
 
 CreditItemFields::CreditItemFields(void) : MenuItem("", 123, 0, 0, 0) {}
 
+// Fills a credits menu item from an "item" node by its "type": "string" (name, text), "firetext", "extra_delay" or
+// "allow_keys" (each a state kept in gCreditStates); other types panic. (ShowCreditsPage calls it.)
 void ParseCreditItem(CreditItemFields* self, ValueNode* node) {
     const char* type = node->GetValue("type");
     if (!strcasecmp(type, "string")) {
@@ -516,6 +518,8 @@ int CreditsQuitHotkey::Key(int key) {
     return 0;
 }
 
+// Runs one "credits_page" as a dialog on its "layout" with its "item" children plus the anime, background, fade
+// and quit-hotkey items; returns 0 when the dialog returns -1, else 1. (ShowCredits stops on 0.)
 int ShowCreditsPage(ValueNode* node) {
     int count = 0, index = 0;
     ValueNode* child;

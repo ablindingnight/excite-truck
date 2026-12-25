@@ -1471,10 +1471,6 @@ inline int ScoreAccumulator::AnimsBusy(void) {
 }
 void ShowEventUnlockedMessage(const char* title, const char* message);
 
-// Score tally frame: counts up (stopping the tally sound at the target), waits for the queued animations,
-// then selects the event and shows what the result opened (cup done, difficulty unlocked, career done);
-// unlockables whose points the count passes pop up as it goes.
-
 // Pops up every unlockable the count passed (name unproven).
 static inline void ShowPassedUnlocks(ScoreTally* t, s32 lo) {
     s32 hi = t->Value();
@@ -1497,6 +1493,8 @@ static inline void ShowPassedUnlocks(ScoreTally* t, s32 lo) {
     }
 }
 
+// Score tally frame: counts the score up to its target, then once the animations end selects a bar and, as flagged,
+// shows the cup screen and the difficulty-unlocked box and closes; unlockables pop up as the count passes them.
 inline void ScoreAccumulator::Update(void) {
     ScoreTally* t = tally;
     if (!t) {

@@ -178,6 +178,8 @@ void PhobStatic::Init(BodyDesc* d) {
     }
 }
 
+// Lerps all 12 floats of a (rot and pos) toward b by t into out, then rebuilds an orthonormal rot from the
+// normalized x and z: y = z cross x, z = x cross y. (CollVolume::ApplyPackets calls it.)
 void LerpRMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t) {
     int i;
     f32* o = &out->rot.x.x;

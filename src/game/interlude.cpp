@@ -467,6 +467,7 @@ u32 ParseWhoName(const char* who) {
     return 0;
 }
 
+// The car mask for a space-separated list of who names: ParseWhoName of each word, ORed (split in a 256-byte copy).
 u32 ParseWhoList(const char* list) {
     char buf[256];
     strcpy(buf, list);
@@ -774,6 +775,8 @@ void FreeInterludeActionList(void) {
     }
 }
 
+// Rewinds the interlude (ResetRacePhysics calls it): event 0, player state and message reset; with events, stops a
+// non-overlapping song and is active if GetPhysicsFlags() has 0x4000, else inactive.
 void ResetInterlude(void) {
     gInterludeResetFrames = 0;
     gInterludeResetting = 1;
@@ -1453,6 +1456,8 @@ void BeginInterludeTimeEdit(void) {
     sprintf(gInterludeInputLine, "%.2f", gInterludeActionList[gSelectedInterludeEvent].time);
 }
 
+// The editor's "Set time" item: moves the selected event to the typed time (a camera event's end moves with it),
+// after the events already there, re-sorts the list and closes the input line.
 void SetInterludeEventTime(void) {
     if (gInterludeEventCount > 0) {
         f32 t = atof(gInterludeInputLine);
@@ -1505,6 +1510,8 @@ void SetInterludeSample(void) {
     SetInterludeTextInput(0);
 }
 
+// The editor's "Set Sound" item: adds a sound event with the Immediate, Overlap and Music toggles and
+// gInterludeSoundSample (-1 under Random), reports it on the status line and re-sorts the list.
 void AddInterludeSoundEvent(void) {
     char buf[16];
     SoundEvent* sound_event = (SoundEvent*)AddInterludeEvent();
@@ -2185,6 +2192,8 @@ void MoveInterludeMenuCursor(int step) {
 
 void UpdateInterludeListPage(void) { gInterludeListPage = gSelectedInterludeEvent / 10; }
 
+// A key while the input line is on: Enter, Up and Down work the menu, Backspace or Delete drops the last character,
+// and 'A' to 'z', digits, ':', '.', ' ' and '-' are typed (up to 0xFF characters). Returns 1.
 int HandleInterludeEditorKey(int key) {
     switch (key) {
     case kKeyEnter:
@@ -2355,6 +2364,8 @@ void WriteInterludeEvent(const InterludeEvent* event, int fd) {
     FilePrintf(fd, "\tend\r\n");
 }
 
+// Writes the interlude to the file name as a table (named by gInterludeNameOverride, else the race event's
+// interlude_name, else the race type's name): the duration, then each event. Reports on the status line.
 void SaveInterludeToFile(const char* name) {
     int fd = FileCreate(name);
     if (fd != -1) {
@@ -2653,6 +2664,9 @@ void InterludeSkipToEnd(void) {
     gInterludeTimeOffset = gInterludeDuration;
 }
 
+// The interlude editor's key handler: HandleInterludeEditorKey while the input line is on; else 'h' hides or shows
+// the editor, and while shown other keys work its menu and event list, camera off ('c'), restart ('r'), save ('l')
+// and step 0.1 s ('i').
 int HandleInterludeKey(int key) {
     if (gInterludeTextInputOn) {
         return HandleInterludeEditorKey(key);

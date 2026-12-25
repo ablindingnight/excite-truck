@@ -46,6 +46,8 @@ void JoyUpdate(void) {
     }
 }
 
+// Enables both key maps: the game map, for any pad, gets 'T', 'X', 'C', 'S' and Escape; the menu map, owner-only,
+// Space, Enter, 'o', Escape, Pause and PageUp.
 void InitKeyMaps(void) {
     gGameKeyMap.enabled = 1;
     gMenuKeyMap.enabled = 1;
@@ -71,6 +73,8 @@ void InitKeyMaps(void) {
 
 void QueueJoyKey(int key, int chan) { QueueKey(key | (chan & 0xF) << 12); }
 
+// Queues an arrow key for chan when the pad newly presses exactly one direction (with none pressed, the stick past
+// 0.5 counts if m->stickDirs and gStickArrowsEnabled); does nothing while m is disabled.
 void ProcessJoyPadInput(JoyPad* p, int chan, KeyMap* m) {
     int key = 0;
     if (m->enabled) {
@@ -126,6 +130,8 @@ void UpdateJoyRepeat(JoyPad* p) {
     }
 }
 
+// Queues one pad's key events through the map, unless it is owner-only and gInputChannel is another pad: arrows, then
+// each mapped button's key as it goes down; then UpdateJoyRepeat.
 void UpdateJoyPad(JoyPad* p, int chan, KeyMap* m) {
     u16 key;
     int active = !m->ownerOnly || gInputChannel == -1 || gInputChannel == chan;

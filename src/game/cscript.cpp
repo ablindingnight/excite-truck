@@ -104,6 +104,8 @@ void PushScriptCamNode(const CamRec* cam) {
     }
 }
 
+// Camera mode 0x19: blends cam's pose and fov between the script nodes around gPhysicsFrame (identity and 90 degrees
+// with fewer than two); while the movie runs, takes a screenshot every second frame up to its end frame.
 void InterpolateCameraAnimation(CamRec* cam) {
     int i;
     for (i = 0; i + 2 < gScriptCamNodeCount; i++) {

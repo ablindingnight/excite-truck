@@ -142,6 +142,8 @@ MorphGroup* GetMorphGroup(int i) {
 void CreateMorphGroupFromKey(MorphGroup** head, ValueNode* node, const char* key, ValueTable* regions);
 void LoadOmlLists(OmlList** head, ValueNode* node, const char* key, int unused);
 
+// Loads the morph groups (mregion.val, mmorph.val) and their overlay model lists (wlmodels.val) when those files
+// load, then wlmap.mod; clears gMGroupsLocked.
 void LoadMorphAndRegionData(void) {
     gMorphGroups = NULL;
     ValueTable* regions = TryLoadValueTable("mregion.val");
@@ -270,6 +272,8 @@ int CheckRegionExists(MorphGroup* group, int region) {
     return 0;
 }
 
+// Draws gWeightMapModel, then the overlay lists of each group with t above 0, their models blended by the groups' t
+// (SplitMorphWeights).
 void DrawMorphGroups(void) {
     mrModelDraw(gWeightMapModel);
     for (MorphGroup* g = gMorphGroups; g; g = g->next) {

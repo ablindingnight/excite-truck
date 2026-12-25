@@ -141,6 +141,8 @@ static inline void RecordCrossing(s32 car, f32 crossing_time) {
     }
 }
 
+// After a teleport from line point from to to: passing an ilpos 0 point going back (the shorter way) takes a lap off,
+// going forward queues a crossing (RecordCrossing) just before now.
 inline void DeityCar::CountCrossing(IdealPoint* from, IdealPoint* to) {  /* Name unproven */
     u32 forward_length;
     s32 idx;
@@ -218,6 +220,8 @@ ILPos GetSafeLinePlace(LineFollower* follower) {
     return place;
 }
 
+// Respawns the car (a player car re-attached to its lines first) at GetMasterRespawn's spot, else gDeityAI's, else
+// the first clear spot from its safe line place (player) or racing; then TeleportDeityCar.
 void TeleportCarToTrack(int car_index) {
     DeityCar* c = &gDeityProxyList[car_index];
     Respawn teleport;
@@ -276,6 +280,8 @@ int IsIlposNear(u32 a, u32 b) {
     return d < 0x20000;
 }
 
+// Respawns the car at the first clear spot from its line place; a non-player car is only repaired when a player car
+// is behind it or a blocked spot on the way is near view 0's car. place has no effect.
 void TeleportCarNearPlace(int car_index, s32 place) {
     DeityCar* c = &gDeityProxyList[car_index];
     CarBody* car = c->Car();
@@ -427,6 +433,8 @@ void DeityCar::Impair(int who) {
     }
 }
 
+// Counts a start/finish crossing at t for an unlocked, unfinished car: a new lap (lap times after lap 0, leader lap,
+// the finish at gTotalLaps + 1) when lap equals finishLap, else only lap + 1.
 void RecordLapCrossing(DeityCar* c, f32 t) {
     if (!c->locked && !c->finished) {
         s32 lap = c->state.lap;
@@ -510,6 +518,8 @@ void ResetDeityLineFollowers(DeityCar* c, int reset, IdealPoint* start) {
     c->line->SetPosition(&pos, &dir, 0);
 }
 
+// Calls GetRacingLines()->Snap at the car's position, attaches its line follower to LineFor(index), and copies the
+// follower's il into racing.
 void AttachDeityCarToLines(DeityCar* c) {
     CarBody* car = c->car;
     GetRacingLines()->Snap(car->index, &car->mtx.pos.x);
@@ -705,6 +715,8 @@ static inline void ReleaseCar(DeityCar* c) {
     EnableAwardsForCar(c->index);
 }
 
+// Applies pending camera offsets; unpaused, once gGreenFlagTime is set and reached, moves race state 0 to 1 (cars
+// released) and ends the green flag wait after gGreenFlagMessageTime (pushed back while loading).
 void ProcessGreenFlagActivation(void) {
     ApplyPendingCameraOffsets();
     if (IsPhysicsPaused()) {
@@ -739,6 +751,8 @@ void ProcessGreenFlagActivation(void) {
     }
 }
 
+// Unpaused: ranks the queued crossings' unlocked cars by queue order, re-sorts the places, records each crossing
+// (RecordLapCrossing), empties the queue and updates gDeityAI.
 void ProcessLapCrossings(void) {
     if (IsPhysicsPaused()) {
         return;
@@ -779,8 +793,6 @@ int CompareCarQualities(const void* pa, const void* pb) {
     return a > b;
 }
 
-// Race start: the intro timer (short in test mode), cleared race counters, every car on its line, and the
-// starting order from the qualifying times.
 inline void DeityCar::SetQual(void) { /* Name unproven */
     f32 v = -1.0f;
     if (car->def.type == kCarComputer) {
@@ -792,6 +804,8 @@ inline void DeityCar::SetQual(void) { /* Name unproven */
     }
     state.qual = v;
 }
+// Race reset: starts the green flag wait (0.5 s in test mode, else GetArenaIntroTime()), clears the race counters,
+// sets each car's followers to its lines and orders the start by the qualifying values.
 void ResetDeity(void) {
     static u8 warned;
     s32 order[kRaceCarSlots];
@@ -905,6 +919,8 @@ int InitializeDeitySnapshot(RaceStandings* snapshot) {
 
 s32 GetLeaderLap(void);
 
+// Fills the status packet: race progress, each car's DState, and the countdown (int)(gGreenFlagTime - now) + 1 (-1
+// before that time is set, 0 once the race state is not 0).
 void FillDeityStatus(StatePacket* status) {
     memset(&status->progress, 0, sizeof(RaceProgress));
     status->progress.leaderLap = GetLeaderLap();
@@ -956,6 +972,8 @@ u32 GetDeityCarLap(int i) { return gDeityProxyList[i].State()->lap; }
 /* Helper name unproven */
 #pragma push
 #pragma opt_dead_assignments off
+// The gap between cars a and b: 500 per lap the better-placed car is ahead (one less when the other's rank is higher),
+// or when that is 0 the absolute CalculateTimeDifference of their centre-line followers.
 f32 CalculateRankDifference(int a, int b) {
     DeityCar* ca = &gDeityProxyList[a];
     DeityCar* cb = &gDeityProxyList[b];
@@ -1002,6 +1020,8 @@ void ResetCarLineFollowers(int i, int reset, IdealPoint* start) {
 
 void AttachCarToLines(int i) { AttachDeityCarToLines(&gDeityProxyList[i]); }
 
+// Re-places the car's racing line follower at the point front_extent_z ahead of the car, searching from the line point
+// whose ilpos is nearest ideal.seg's.
 void ResetLineFollowerPosition(int car_index) {
     DeityCar* c = &gDeityProxyList[car_index];
     LineFollower* l = c->Line();

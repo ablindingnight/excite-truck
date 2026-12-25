@@ -974,6 +974,8 @@ int ColorPick::Key(int key) {
 }
 
 
+// Car list frame: sets locker to ui->tint == 0, marks slots whose car and entry are both extreme, animates all
+// slots, and shows group 2 only while the selected car is unlocked.
 void CarSlotList::Update(void) {
     int on;
     int i;

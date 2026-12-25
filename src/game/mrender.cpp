@@ -110,6 +110,8 @@ void ApplyRenderLightScale(void);
 
 void render_options_changed(void) {}
 
+// Sets gDisplayType (1 whenever OptWidescreen or the system is widescreen) and its flags and scales: 1 widescreen,
+// 2 letterbox, else normal; saves "display_type" when options are loaded.
 void SetDisplayType(int type) {
     if (OptWidescreen() || GetSystemAspectRatio() == 1) {
         type = 1;
@@ -142,6 +144,8 @@ void SetDisplayType(int type) {
 
 s32 GetDisplayType(void) { return gDisplayType; }
 
+// Resets the camera, viewport, projection and fog colour, calls SetDisplayType(0) and makes the model buffers; with
+// options loaded, syncs "display_type" and registers the "mr" callback.
 void InitializeRenderer(void) {
     gRenderCamera.rot.Identity();
     gRenderCamera.pos.Set(0.0f, 0.0f, 0.0f);
@@ -435,6 +439,8 @@ void mrFullscreenAdd(u32) {
     DebugPrint("%s", "mrFullscreenAdd NOT SUPPORTED!  ANDREW_H IS LAME!");
 }
 
+// Returns 1 if the sphere at center is in the view frustum, its far limit pulled in by 0.15f * gCameraFar, setting
+// any *depth to z - radius; any *visible is set to 1 whatever the result.
 int TestPointVisibility(const ValVec3* center, u8* visible, f32* depth, f32 radius) {
     if (visible) {
         *visible = 1;
@@ -598,6 +604,8 @@ int IsLetterbox(void) { return gLetterbox; }
 
 int UseNarrowScreenMargins(void) { return gUseNarrowScreenMargins; }
 
+// In letterbox mode: full-screen viewport, ClearRenderScreen(2), a 90 degree projection and black top and bottom
+// bars; with bars set in widescreen or letterbox mode, black side bars too. Bars of 1 px or less are skipped.
 void DrawLetterboxBars(int bars) {
     gIgnoreScreenScale = 1;
     if (gLetterbox) {
@@ -691,6 +699,8 @@ DrawListWrapper::DrawListWrapper(int id) {
 
 DrawListWrapper::~DrawListWrapper(void) { DeleteGenericDrawList(fx); }
 
+// Adds the vertex (x, y, z) to fx with AddTriangleStrip and grows the sphere (pos, radius) just enough to hold it;
+// the first vertex starts the sphere at radius 0.
 void DrawListWrapper::Add(int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t) {
     if (count == 0) {
         pos.x = x;

@@ -62,6 +62,8 @@ void ReportPowerButtonPress(void) {
     gPowerButtonPressed = 1;
 }
 
+// Post-retrace callback: sets gDiscState from DVDGetDriveStatus or a reset button release (a reset request holds
+// unless the drive turns fatal), reports changes, and handles a GX FIFO overflow.
 void HandleDVDStatus(u32 count) {
     int wasReset = gDiscState == kDiscResetRequested;
     switch (DVDGetDriveStatus()) {
@@ -102,6 +104,8 @@ void HandleDVDStatus(u32 count) {
     }
 }
 
+// Background task: carries out a pending reset or power press, and shows gDiscState's error message while there is
+// one (on a private GX if no frame buffer is current); a reset request resets now, or next call mid GX frame.
 void drIdle(void) {
     if (gSpuRefilling) {
         return;

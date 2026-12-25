@@ -72,6 +72,8 @@ int CountCircleNodes(ValueNode* list) {
     return count;
 }
 
+// Adds an obstacle for each "circle" in list (aiobst.val's "objects") at its "p": a left or right arrow by its
+// "type", else a circle of radius "rad".
 void SpawnObstaclesFromList(ValueNode* list, IdealFollower* trk) {
     if (list) {
         ValueNode* node;
@@ -98,6 +100,8 @@ void SpawnObstaclesFromList(ValueNode* list, IdealFollower* trk) {
     }
 }
 
+// Removes the obstacles within each "eraser"'s "rad" of its "p" in list. InitAiObstacles runs it after adding the
+// tube obstacles and before the circles, so it erases tubes only.
 void EraseCoveredObstacles(ValueNode* list) {
     int erased = 0;
     if (list) {
@@ -140,6 +144,8 @@ int CountTubeObstacles(SolGroup** groups, int n) {
     return count;
 }
 
+// Makes a round obstacle (type 0) from tube at the x-z of the point 5 ft up its axis from the lower end, with radius
+// rad plus half of 10 ft times the axis's horizontal length.
 void InitObstacleFromTube(Obst* obstacle, const TubeShape* tube) {
 
     f32 radius = tube->rad;
@@ -245,6 +251,8 @@ struct ObstBin {
     s32 type;  // offset 0x4
 };
 
+// Fills gaps narrower than kGap between near bins (dist under range, within range / 2 of each other; not from bin 0)
+// with the nearer distance. Returns 1 if any bin is under range.
 int FillNarrowObstacleGaps(ObstBin* bins, f32 range) {
     int i;
     int last = -1;

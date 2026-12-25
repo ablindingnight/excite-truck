@@ -205,6 +205,8 @@ void CleanupHomeButtonResources(void) {
     }
 }
 
+// Runs the HOME menu once gHomeMenuReady (UpdateRemoteControllerStatus calls it): opens it on request (not during a
+// disc error), feeds it the remotes, and when HBMCalc is done closes it, resetting the system for buttons 1 and 2.
 void HandleHomeButtonActivation(void) {
     if (!gHomeMenuReady) {
         return;

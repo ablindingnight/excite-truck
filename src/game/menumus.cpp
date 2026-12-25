@@ -51,6 +51,8 @@ char gTrackMusicSongName[0x20];  // track song
 const char* gPreraceSongName = "mus_prerace.sng";
 const char* gPostraceSongName = "mus_postrace.sng";
 
+// Puts gRaceMusicVolume * gRaceMusicFade (x0.2 while paused) on SetTrackMusicVolume if gRaceMusicMuted, else on the
+// gRaceMusicTracks sounds (times gPostRaceMusicDuck, and the world fade if gMusicFollowsWorldFade); the other gets 0.
 void UpdateMusicVolume(void) {
     f32 v = gRaceMusicVolume * gRaceMusicFade;
     if (gRaceMusicMuted) {
@@ -82,6 +84,8 @@ void UpdateMusicVolume(void) {
 }
 
 
+// Sets gRaceMusicVolume from GetMenuMusicVolume, resets fade, duck and pause, and makes each named song's Sound2D
+// once its .sng set has loaded (flagging the song); ends with UpdateMusicVolume.
 void LoadMusicTracks(void) {
     gRaceMusicPaused = 0;
     gRaceMusicVolume = GetMenuMusicVolume();
@@ -132,6 +136,8 @@ void LoadGoalLineSound(void) {
     gMusicFollowsWorldFade = 0;
 }
 
+// Deletes gGoalLineSound, calls ShutdownTrackMusic, stops and deletes the three songs' sounds, releases their .sng
+// resource sets and clears their loaded flags. CleanupRaceSession calls it.
 void FreeRaceMusic(void) {
     if (gGoalLineSound) {
         delete gGoalLineSound;
@@ -270,6 +276,8 @@ void OnKioskKeySequenceMatched(int) {}
 
 void PlayMenuSong(int) {}
 
+// Queues the race's three .sng sets (mus_<setup->track>.sng, mus_prerace.sng, mus_postrace.sng) and names their
+// sounds the same with .sfx. PreloadRace calls it.
 void LoadTrackMusic(const RaceSetup* setup) {
     const char* track = setup->track;
     int i;

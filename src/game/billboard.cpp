@@ -13,6 +13,8 @@ int BeginBillboards(int n) { return BeginTriStrip(n * 4); }
 
 void EndBillboards(void) { EndTriStrip(); }
 
+// Adds a camera-facing quad to the tri strip: corners at (x, y, z) +/- size along the camera's rot.x and rot.y,
+// u and v 0 or 1, all in color; flags & 1 mirrors it left-right and flags & 2 top-bottom.
 void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z) {
     ValVec3 pos;
     ValMatrix* right;

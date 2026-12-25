@@ -56,6 +56,8 @@ static inline void FlipCornerAdd(ValVec3* o, const ValVec3* a, const ValVec3* b)
     o->z = a->z + b->z;
 }
 
+// Draws a camera-facing quad at center, reaching size along the camera's x and y axes, in color with tex (u1-u2
+// across, v1-v2 top to bottom).
 void DrawFlipbookQuad(const ValVec3* center, u32 color, s32 tex, f32 size, f32 u1, f32 u2, f32 v1, f32 v2) {
     ValVec3 d;
     f32 uv[8];
@@ -117,6 +119,8 @@ u32 ParseBlendFlags(ValueNode* node, u32 def) {
     return r;
 }
 
+// Fills flipbook frame f from node's keys (t, uvs, colour, "tex", "size", offset, blend), taking each missing one
+// from def; returns 1.
 int ParseFlipFrameData(FlipFrame* f, ValueNode* node, const FlipFrame* def) {
     f->t = node->GetFloat("t", def->t);
     f->u1 = node->GetFloat("u1", def->u1);

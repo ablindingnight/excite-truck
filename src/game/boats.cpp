@@ -28,6 +28,8 @@ struct Boat {
 
 FixedSimpleArray<Boat, 32> gBoats;
 
+// Fills gBoats from "_boat.val": for "boat0", "boat1", ... under "boats", up to the first missing one, loads its
+// "model", reads "pt" as pos and picks a random phase in 0..10. (groundvis.cpp calls it.)
 void LoadBoatData(void) {
     ValueTable* table;
     gBoats.count = 0;
@@ -59,6 +61,8 @@ void UnloadBoatModels(void) {
     gBoats.count = 0;
 }
 
+// Draws each of gBoats at its pos, bobbing around 0.5 above it and rocking up to 6 degrees about x and z, both
+// timed by gPhysicsTime plus its phase. (world.cpp calls it.)
 void DrawBoats(void) {
     for (int i = 0; i < gBoats.count; i++) {
         Boat boat = gBoats[i];

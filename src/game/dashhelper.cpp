@@ -583,6 +583,8 @@ f32 GetCenterTextTop(int player, f32 height) {
     return y + 0.5f * height;
 }
 
+// Draws the center text rows, shadowed, at their types' scales and colours, stacked from GetCenterTextTop at the
+// center of the dash screen (player < 0) or of the player's view.
 void DrawCenterTextRows(int player) {
     f32 x;
     DashRow* row;
@@ -725,6 +727,8 @@ void FreeNiceBoxArt(void) {
 }
 
 
+// Draws the 3-2-1-GO countdown from GetRaceProgress()->time, blended from laptitle's 321GO_in to 321GO_out, with the
+// low sound on each new number and the high one on GO (shown until -1.5).
 void DrawGoText(void) {
     Viewport vp(0, 0, gScreenWidth, gScreenHeight);
     f32 countdown_time;
@@ -785,6 +789,8 @@ void GetArcUV(f32 c, f32 s, f32* u, f32* v) {
     *v = ArcV(s);
 }
 
+// Loads the dashboard's arrow model, art, fonts, countdown sounds and laptitle.val, and picks the center box art, wrap
+// width and row type 0's parts by GetNumPlayers().
 void LoadDashboardAssets(void) {
     LoadDashArrowModel("hlparrow.mod");
     LoadDashRowArts("left_rows.art", "right_rows.art");
@@ -1116,6 +1122,8 @@ void AddDashboardRow(const char* text, s32 a, s32 b, s32 type, f32 slide) {
     row->slide = slide;
 }
 
+// Adds the text as center rows of the type: one row if it fits gDashCenterWrapWidth, else split at newlines and wrapped
+// at that width, at the last space where there is one (rows cut to 40 characters).
 void WrapAndAddTextRows(const char* text, int type) {
     char buf[0x200];
     int n;
@@ -1181,6 +1189,8 @@ void DrawPlayerDashRows(int player) {
 
 void DrawNiceBox(u32 color, f32 x, f32 y, f32 w, f32 h) { DrawNineSliceBox(color, x, y, w, h, gNiceBoxArt); }
 
+// Draws a nine-slice box in color from the art's pictures 0 to 8, (x, y) its top left and w by h: corners 0 to 3 at
+// their size, edges 4 to 7 stretched between them, 8 filling the middle.
 void DrawNineSliceBox(u32 color, f32 x, f32 y, f32 w, f32 h, gArtSet* art) {
     V2 pos;
 

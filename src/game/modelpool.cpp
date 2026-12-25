@@ -1,5 +1,5 @@
 // Model pool: a fixed set of model slots streamed in through a LoadPool,
-// evicting the least recently used loaded model when every slot is busy. Names are guesses.
+// evicting the least recently used loaded model once max (the load pool's size) slots are busy. Names are guesses.
 // Allocation tag "modpool". Talks to: loadpool, model.
 #include "game/mem.h"
 #include <string.h>
@@ -65,7 +65,8 @@ struct ModelPool {
         delete loads;
     }
 
-    // Ages the slots and unloads the oldest loaded model when every slot is busy.
+    // Frees the finished unloads, unloads the least recently requested model once max (the load pool's size) slots
+    // are busy, and polls the load pool.
     void Update(void);
 
     // Takes the first free slot for the named model; returns 0 when every slot is taken.
@@ -88,6 +89,8 @@ ModelPool* CreateModelPool(s32 count, s32 max, s32 slotSize) { return new ("modp
 
 void DeleteModelPool(ModelPool* pool) { delete pool; }
 
+// Frees the unloading slots the load pool lets go, unloads the least recently requested loaded model once max (the
+// load pool's size) slots are busy, then polls the load pool.
 inline void ModelPool::Update(void) {
     int i;
     int busy;

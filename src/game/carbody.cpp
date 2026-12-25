@@ -2391,6 +2391,8 @@ void AddCarTuningEntries(CarBody* car, TweakVisitor* tune_sink) {
     tune_sink->Add("Tire Slip", &body->slip, "", 0.1f, 6.0f, 0.1f);
 }
 
+// Loads car->mesh from cfg->xrayMesh, with a body particle system when it has verts and an aerial one when it has
+// nAerials (each 0 otherwise); with no xrayMesh named, all three are 0.
 void LoadCarBodyMesh(CarBody* car, const CarDesc* cfg) {
     if (cfg->xrayMesh[0]) {
         CarMesh* m = LoadCarMesh(cfg->xrayMesh);
@@ -2567,13 +2569,15 @@ f32 GetTreeHitImpulseScale(CarBody* car) {
 void CarBody::Lap(void) {
     }
 
-// Puts the car back in one piece: restores the saved damage state (the alternate copy when IsReplayPlaying says so),
-// clears the wheels' detached flags and resets the matching cross-link state.
 // Clears a wheel's detached flag and returns its saved radius. /* Helper name unproven */
 static inline f32 CbReattach(CbWheel* w) {
     w->flags &= ~8;
     return w->radius;
 }
+
+// Puts the car back in one piece: restores its damage state (car->saved while IsReplayPlaying), reattaches the
+// wheels (and their cross-link radii, toe and camber), clears the damage, spinout, stall and water state, and starts
+// the wipers when precip is 1.
 void RestoreCarDamage(CarBody* car) {
     RestoreDamageState(car, !IsReplayPlaying() ? &car->state : &car->saved);
     GVec4 load;

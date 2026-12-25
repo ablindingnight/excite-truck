@@ -203,6 +203,8 @@ int GetEventSizeClass(int i) {
     return GetTrackSizeClass(GetTrack(GetEvent(i)->track)->size);
 }
 
+// Loads the eves for mode: its file, plus "drct2trk.val" and "pa_test.val" when those options are on; then sorts
+// them and fixes up the make-your-own eves.
 void LoadEves(int mode) {
     ModeInfo* info;
 
@@ -390,6 +392,8 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
     }
 }
 
+// Parses an eve table: "include" loads that eve file, an allowed "eve" / "myo_eve" adds a track / make-your-own
+// track, and the first "videotest_e3_vehicle_map" is kept.
 void ParseEveTable(ValueTable* table, const char* file) {
     ValueNode* node;
     int i;
@@ -466,6 +470,8 @@ int CompareSortKeys(const void* a, const void* b) {
     return ta->sort_major - tb->sort_major;
 }
 
+// Sorts the tracks and make-your-own tracks ("display_order" in challenge mode, sort keys in career mode),
+// renumbers them and repoints each event at its track.
 void SortEves(void) {
     int i;
 

@@ -154,6 +154,8 @@ int ParseHexColor(const char* text) {
     return -1;
 }
 
+// Turns a justify string such as "center_middle" into one horizontal and one vertical flag (the later word in the
+// table wins), center and middle by default.
 u32 ParseJustifyFlags(const char* text) {
     u32 flags = 0;
     int hasH = 0;
@@ -450,6 +452,8 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
 
 ArtKey::ArtKey(void) {}
 
+// Drops a reference to a; at the last, lowers gArtAnimCount (its gArtAnims slot stays), releases its fonts and
+// models and frees it. ~ArtAnimManager calls it.
 void ReleaseArtAnim(ArtAnim* a) {
     if (--a->refs > 0) {
         return;
@@ -476,6 +480,8 @@ void ReleaseArtAnim(ArtAnim* a) {
     delete a;
 }
 
+// For each path, writes the signal of the key t lies after (up to 0.001 past the next key) to its element's dst, if
+// set. ArtAnimManager::Update runs it for each active animation.
 void UpdateArtAnimSignals(ArtAnim* a, f32 t) {
     int i;
     s32* dst;
@@ -594,6 +600,8 @@ void DrawArtAnimViewer(void) {
     }
 }
 
+// Art-anim viewer keys: '[' and ']' select the previous or next anim, '"' restarts the clock and '\'' toggles
+// gArtTimingRunning, which holds the viewer's time. Returns 1 for these keys, else 0.
 int HandleArtTimingKey(int key) {
     switch (key) {
     case '[': {

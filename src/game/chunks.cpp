@@ -711,6 +711,8 @@ void WoodChunks::FreeModels(void) {
     }
 }
 
+// Moves the chunks aged 0 to under 5 s a frame on (vel slowed by drag, pulled down by grav) and ages them by dt,
+// packing them to the front; the others are dropped. (WoodChunks::Update calls it.)
 void WoodChunks::Step(void) {
     f32 dt = GetWorldFrameTime();
     f32 drag = 1.0f - 1.5f * dt;

@@ -373,6 +373,8 @@ void SetZOnlyTexture(MSurf* surface, s32 inst, MSurf* base) {
     surface->tex[inst] = FindOrCreateTexNode(tex, type, base->tex[inst]->prio - 1);
 }
 
+// Gives surface->tex[inst] a texture node for its remapped texture ("<prefix>/<name>" if that exists), with
+// make_sorted_surface_priority when sorted, else the texture's own priority.
 void LoadTextureWithPrefix(MSurf* surface, s32 inst, int sorted, const char* prefix) {
     char name[0x100];
     char path[0x100];
@@ -445,6 +447,8 @@ void InitializeModelBuffers(void) {
 }
 
 
+// Logs each model node still referenced (with GetModelName), then frees the five pools InitializeModelBuffers
+// made. ShutdownRenderState calls it.
 void mrModelEnd(void) {
     for (int i = 0; i < gModelNodes.count; i++) {
         if (gModelNodes.data[i].refs > 0) {
@@ -521,6 +525,7 @@ struct MBoneTable : MExtra {
     MBone bones[1];  // offset 0x10
 };
 
+// Byte-swaps an 'MRBN' bone table for mrModelFixup: its count n, then each bone's 12 words, parent and dest.
 static inline void FixBones(MBoneTable* bones) {
     SwapWord(&bones->n);
     u32* w;
@@ -642,6 +647,8 @@ void mrModelFixup(ModelInfo* info, const char* name) {
     }
 }
 
+// Gets the 'MODL' resource called name (missing is fatal); a fresh copy must be version 12 and is fixed up, and
+// the first reference builds its display lists.
 ModelInfo* LoadModelInfo(const char* name) {
     bool swapped;
     bool first;
@@ -723,6 +730,8 @@ int ModelHasTypedSurfs(ModelInfo* info) {
     return 0;
 }
 
+// Returns the index of model's node for inst with one more reference, setting up a new node (spheres, a texture
+// node per surface) when none is in use.
 s32 GetOrCreateModelInstance(const char* name, ModelInfo* model, s32 inst, const char* prefix) {
     ModelNode* found = 0;
     ModelNode* empty = 0;
@@ -826,6 +835,8 @@ void DrawModelMasked(s32 i, const ValMatrix* mtx, u32 mat, u32 mask) {
     }
 }
 
+// Queues model i's bit-2 elements whose sphere comes within range of gModelLightSource.pos; nothing while its mtx
+// is 0xFFFFFFFF (as InitializeModelBuffers sets it) or i is -1.
 void mrDrawModelLightRange(s32 i, f32 range) {
     ModelInfo* info;
     MSphere* sp;
@@ -867,6 +878,8 @@ void DrawModelWithMask(s32 i, u32 mask) {
     }
 }
 
+// Draws every element of model i at frame with texture tex if its bounding sphere is visible, queued on tex's
+// texture node while gModelQueueing. betarace's DrawMorph uses it.
 void DrawModelWithTexture(s32 i, const ValMatrix* frame, s32 tex) {
     ModelNode* slot = GetModelNodeSlot(i);
     ModelInfo* info = slot->Info();
@@ -998,6 +1011,8 @@ void SetModelMirrored(u8 on) {
     SetDrawMirrored(on);
 }
 
+// Draws model i's elements in mask at frame, extruded by t (SetShadowExtrusion), when its bounding sphere, moved
+// t / 2 along the light direction and grown by t / 2, is visible.
 void DrawModelShadowVolume(s32 i, const ValMatrix* frame, u32 mask, f32 t) {
     ModelNode* slot = GetModelNodeSlot(i);
     u8 clip = 1;
@@ -1022,6 +1037,8 @@ void DrawModelShadowVolume(s32 i, const ValMatrix* frame, u32 mask, f32 t) {
 }
 
 
+// If model i is visible at frame, draws its bit-3 elements with cull_mode, handing each with flag 1 a texture scroll
+// command (a, b, range); skips those whose sphere is range or more from the camera.
 void mrDrawScrollingModelInRange(s32 i, const ValMatrix* frame, s32 cull_mode, f32 a, f32 b, f32 range) {
     u32 mat = (u32)mrCreateTextureScrollCommand(a, b, range);
     s32 saved = SwapCullMode(cull_mode);

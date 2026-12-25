@@ -161,6 +161,8 @@ static inline u8 Cull(const MLSphere* sphere) {
 
 void DebugDrawMListBox(const Mtx33* r, RVec4 a, RVec4 b, RVec4 c) {}
 
+// Returns 0x15 less bit 0x1, 0x4 or 0x10 for each of box->ext x, y, z above r = b * (a + squared distance eye to
+// box->c). CullBox calls it when the visibility byte of the box's sphere is set.
 u8 CheckBoxFrustumCull(const MLBox* box, ValVec4 eye, f32 a, f32 b) {
     MLBoxExt w;
     ValVec3 d;
@@ -193,6 +195,8 @@ u8 CheckBoxFrustumCull(const MLBox* box, ValVec4 eye, f32 a, f32 b) {
     return ~code & 0x15;
 }
 
+// qsort order of texture batches: GetTexturePriority, then GetTexturePriority2, then a tex of -1 after the other,
+// then the names (strcasecmp). SortAndInitializeRenderBatches uses it.
 int CompareMLBatches(const void* pa, const void* pb) {
     const MLBatch* a = (const MLBatch*)pa;
     const MLBatch* b = (const MLBatch*)pb;
@@ -221,6 +225,8 @@ int SortByDrawPass(const void* pa, const void* pb) {
     return a->DrawPass() - b->DrawPass();
 }
 
+// Readies an MList for drawing: loads and sorts its texture batches (reversing each one's strips) and fills its 5
+// bands with objects by DrawPass and batches by texture priority; ORs 2 into flags.
 void SortAndInitializeRenderBatches(MList* list) {
     for (int i = 0; i < list->e.n; i++) {
         MLBatch* batch = &list->e.p[i];
@@ -473,6 +479,8 @@ void FlushRenderQueue(int pri) {
     }
 }
 
+// Byte-swaps a loaded MList's header, array and range words, strips, batch runs and objs, and relocates its arrays
+// and strip prims by base; sets each batch's tex to -2 and ORs 1 into flags.
 void SwapAndRelocateMList(MList* list, u32 base) {
     SwapWord(&list->magic);
     SwapWord(&list->version);

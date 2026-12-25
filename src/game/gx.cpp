@@ -347,6 +347,8 @@ void InitializeFrameBuffer(void) {
     gExternalFrameBuffer.cur = gExternalFrameBuffer.buf;
 }
 
+// Picks gRenderMode for the TV format (480p only on NTSC with IsProgressiveMode and VIGetDTVStatus), then switches
+// to gOverscanRenderMode, an overscan-adjusted copy with viWidth 10 wider.
 void InitializeVideoMode(void) {
     switch (VIGetTvFormat()) {
     case VI_TVFORMAT_NTSC:
@@ -438,6 +440,8 @@ void StartGxBlink(s32 x, s32 y, s32 w, s32 h) {
     gGxBlink.active = 1;
 }
 
+// Reports (OSReport) the GP status, which counters changed between two GXReadXfRasMetric reads, and a verdict: XF
+// stall bug, unterminated primitive, illegal instruction, not hung, or unknown state.
 void CheckGpHangState(void) {
     u32 d0, c0, b0, a0, d1, c1, b1, a1;
     GXBool readIdle, cmdIdle, overhi, underlow, brk;
@@ -483,6 +487,8 @@ void CheckGraphicsHang(void) {
     }
 }
 
+// Writes BP 0x24 and 0x23 and XF 0x1006 straight to the GX FIFO: set when on (after GXSetGPMetric(0x23, 0x16)),
+// zeroed when on is 0.
 void SetGpHangMetrics(int on) {
     if (on) {
         GXSetGPMetric(0x23, 0x16);
@@ -673,6 +679,8 @@ int HasCurrentFrameBuffer(void) { return gExternalFrameBuffer.cur != 0; }
 
 
 
+// Puts GX in its starting state (from InitializeGraphicsSystem and SetupGraphicsFifo): viewport, pixel format, TEV,
+// camera, light and projection defaults; rebinds any gBoundEnvMap and gBoundLightmapTex.
 void InitializeGraphicsContext(void) {
     EnableGpHangMetrics();
     GXSetViewport(0.0f, 0.0f, gRenderMode->fbWidth, gRenderMode->efbHeight, 0.0f, 1.0f);
@@ -732,6 +740,8 @@ void InitializeGraphicsContext(void) {
     gShadowAlphaPass = 0;
 }
 
+// Shuts video and GX down (ShutdownSystems calls it): removes drIdle and the retrace callbacks, goes black, waits for
+// GXDrawDone and frees the GX memory.
 void CleanupGraphicsAndDisplay(void) {
     RemoveBackgroundFunction(drIdle);
     ClearPostRetraceCallback();
@@ -806,6 +816,8 @@ void SetupGraphicsFifo(void) {
     VIConfigure(gRenderMode);
 }
 
+// Ends the GX frame: draws the HOME menu, sets draw sync 2, flushes this frame's gDynData and waits for gGxDrawDone;
+// after more than 10 retraces it reports the hang and restarts GX (SetupGraphicsFifo).
 void FinishGxFrame(void) {
     DrawHomeMenu();
     s32 used = gDynDataUsed + gDynDataUsageAdjustment;
@@ -1106,6 +1118,8 @@ void gxEndScreenshot(void) {}
 
 int gScreenshotFile = -1;  // screenshot file
 
+// Advances a running screenshot on each display copy: every third call hands the next tile to WriteScreenshotTile,
+// opening gScreenshotName at tile 0 and closing it after the last.
 void TakeGxScreenshot(void) {
     if (!gScreenshotRunning) {
         return;
@@ -1169,6 +1183,8 @@ void SetupViewportAndInvalidateCaches(void) {
     GXInvalidateTexAll();
 }
 
+// Copies the EFB to the external frame buffer and shows it next (black while gBlackFrameCount counts down); runs
+// TakeGxScreenshot first and marks all GX state dirty.
 void CopyDisplayToFrameBuffer(void) {
     gGxRetracesSinceFlip = 0;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
@@ -1358,6 +1374,8 @@ void UpdateRenderState(void) {
     }
 }
 
+// When gGxViewSetup is dirty, loads its perspective, turning fovy into the vertical fov through the aspect and zoom;
+// on screen (no gRenderTargetTex) during a screenshot, it is narrowed to the current tile.
 void UpdateGxProjection(void) {
     if (!gGxViewSetup.dirty) {
         return;
@@ -1413,6 +1431,8 @@ void SetupLightWithDirection(GXLightObj* l, const ValVec3* pos, const ValVec3* c
     GXInitLightAttn(l, 0.0f, 0.0f, 1.0f, radius / 2.0f, 0.0f, 1.0f - radius / 2.0f);
 }
 
+// Sets channel COLOR1 to specular lighting: a light from GX_LIGHT1 up for each point light, or with none one from
+// gGxLight's direction and scaled colour, each set up with the camera-to-model direction.
 void SetupGxLights(void) {
     ValVec3 d;
     SubtractVec3(&d, gGxModelMatrix.pos, gGxCamera.pos);
@@ -1528,6 +1548,8 @@ void UpdateModelViewMatrix(void) {
     }
 }
 
+// Does the clear ClearGxScreen asked for, if any: a viewport-sized quad near the far plane in the overlay colour,
+// writing colour (overlayC) and z (overlayZ); then clears the flags and marks the GX state dirty.
 void DrawGxClearQuad(void) {
     if (!gGxViewSetup.overlayC && !gGxViewSetup.overlayZ) {
         return;
@@ -1690,6 +1712,8 @@ void SetupChannelOne(void) {
 
 static inline bool TexChanged(void) { return memcmp(&gGxAppliedTexState, &gGxTexState, sizeof(TexState)) != 0; }
 
+// When gGxTexState differs from the last applied copy (not during the shadow alpha pass), undoes the old TEV setup
+// (gTevCleanup) and sets the TEV up for its mode; then UpdateModelViewMatrix either way.
 void ApplyGxTexState(void) {
     if (!gShadowAlphaPass && TexChanged()) {
         if (gTevCleanup) {
@@ -1891,6 +1915,8 @@ void ResetGxState(void) {
     GXSetCurrentMtx(GX_PNMTX0);
 }
 
+// Draws a textured quad over the 640x480 screen under an ortho projection, its texture coordinates set from the
+// viewport size (vw, vh); then marks the projection and model view dirty.
 void DrawFullScreenQuad(void) {
     ValMatrix id;
     id.Identity();
@@ -1934,6 +1960,8 @@ void DrawFullScreenQuad(void) {
     gGxModelViewDirty = 1;
 }
 
+// Copies the viewport's EFB alpha into gShadowAlphaBuffer, then blends color over the screen wherever that alpha is
+// above 0 (CopyScreenTexture calls it with gShadowAlphaColor).
 void DrawShadowAlphaBuffer(u32 color) {
     GXSetTexCopySrc((u16)gGxViewSetup.vx, (u16)gGxViewSetup.vy, (u16)gGxViewSetup.vw, (u16)gGxViewSetup.vh);
     GXSetTexCopyDst((u16)gGxViewSetup.vw, (u16)gGxViewSetup.vh, GX_CTF_A8, GX_FALSE);
@@ -2009,6 +2037,8 @@ VisTest* AllocateVisibilityTest(void*, f32 rate) {
 
 void FreeVisTest(VisTest* t) { t->used = 0; }
 
+// Queues a depth test of screen point p for ResolveVisTests when there is room (off screen, clears hit), eases
+// t->vis toward the last hit (1 or 0) at t->rate, and returns whether vis is at least 2/255.
 int UpdateVisTest(VisTest* t, const ValVec3* p) {
     int x = p->x;
     int y = 448.0f * p->y / 480.0f;

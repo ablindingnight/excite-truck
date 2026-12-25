@@ -1906,6 +1906,8 @@ void BetaCar::SetResultsView(FinishAnimation* animation) {
     }
 }
 
+// Picks the best of master's nCars cars, by highest result.total and then lowest result.place, and draws the
+// layout's "winner" text if it is this car, else "loser". (BetaMaster::DrawClosure calls it.)
 void BetaCar::DrawWinner(ILayout* layout) const {
     int i;
     int best;
@@ -1934,6 +1936,8 @@ void BetaCar::DrawWinner(ILayout* layout) const {
 }
 
 
+// With 1 s or more left on master->timer, draws "star_art" on a 1 s loop: fading in at "bonus_star_start_<n>", then
+// moving to "bonus_star_end_<n>". (BetaMaster::DrawPlayerClosure calls it.)
 void BetaCar::DrawBonusStar(ILayout* layout, int n) {
     f32 left = master->timer.Left();
     if (!(left < 1.0f)) {
@@ -2001,6 +2005,8 @@ extern ILayout* gBetaResultsLayout;
 extern ILayout* gBetaResultsLayout2Player;
 extern GTextFont* gBetaDigitFont;
 
+// Sets gBetaMaster, loads the five layouts, joins the physics, car and race listeners, makes the three sounds and
+// gBetaDigitFont, then calls OnBetaMasterInit and InitRings.
 inline BetaMaster::BetaMaster(void) {
     gBetaMaster = this;
     gBetaLayout = LoadOverlayLayout("betalyt.val");
@@ -2026,6 +2032,8 @@ inline BetaMaster::BetaMaster(void) {
 GameMode* CreateBetaMaster(const RaceSetup*) { return new ("betamaster") BetaMaster; }
 
 
+// When gBetaMaster exists, passes v and kind to car id's meterObj->Award, first setting flash[3], flash[1] or
+// flash[2] to 1.5 for kind 8, 1 or 6 (kind 1 also calls TryShowPopup(1, 1) for a kCarPlayer car).
 void AwardBetaCar(int id, int kind, f32 v) {
     BetaMaster* master = gBetaMaster;
     if (master) {
@@ -2083,6 +2091,8 @@ namespace {
 static char kHomeTrack[] = "scotland";
 }  // namespace
 
+// Returns the event's time limit at difficulty: the node's override for it if it has one, else gBetaTimeLimitScale *
+// lap_time * laps rounded up to a multiple of 15 (or "time_limit", 300, if the track table does not load).
 f32 CalculateTimeLimit(int event, int difficulty) {
     char buf[0x104];
     EventInfo* event_info;
@@ -2114,6 +2124,8 @@ f32 CalculateTimeLimit(int event, int difficulty) {
     return event_info->node->GetFloat(key);
 }
 
+// Frees what the mode holds (font, layouts, sounds, each car's meter, HUD and textures, stars, puddles, bumps), leaves
+// the listeners, clears gBetaMaster, then calls OnBetaMasterShutdown and ShutdownRings.
 inline BetaMaster::~BetaMaster(void) {
     ReleaseGTextFont(gBetaDigitFont);
     gBetaDigitFont = 0;
@@ -2753,6 +2765,8 @@ inline void BetaMaster::OnCarCrash(CarBody* race_car) {
     }
 }
 
+// Scores a car-to-car contact: each car's meterObj->Hit gets PSVECMag(hit) and the other car's index; when both
+// are kCarPlayer only one does, race_car if it is faster, else other_race_car. (HandleCarContact calls it.)
 inline void BetaMaster::OnCarContact(CarBody* race_car, CarBody* other_race_car, const ValVec3* p, const ValVec3* hit) {
     f32 mag = PSVECMag(hit);
     int fa = 1;
@@ -2977,6 +2991,8 @@ static inline void ScaleRot(Mat3* m, f32 s) {
     ScaleVector(&m->z, m->z, s);
 }
 
+// Draws gPickupBubbleModel at src and gPickupQuestionModel at src turned about its own box centre, both with the
+// x axis negated when GetWorldRaceOpts()->flags & 2; pos is not read. (Pickup::DrawModel calls it.)
 inline void DrawSpin(const RVec3& pos, const ValMatrix* src) {
     ValMatrix a;
     ValMatrix b;
@@ -3337,6 +3353,8 @@ inline void BetaCar::Reset(void) {
     }
 }
 
+// Puts the race back to its start: resets the cars, stars, tokens and anims, stops and rewinds the timer (limit back
+// to limit0) and sets skipAt from the event's "early_finish_t".
 inline void BetaMaster::Restart(void) {
     int i;
     for (i = 0; i < nCars; i++) {
@@ -3387,6 +3405,8 @@ inline CarHud::~CarHud(void) {
     }
 }
 
+// Puts the 16 pool StuntEvents for car on the free list and, unless acar, creates bonusSnd "fcount.sfx" and bigSnd
+// "cheerhit.sfx" at volume 1. (BetaMaster::InitCar creates it.)
 inline CarHud::CarHud(int car, int acar) {
     free.tail = 0;
     free.head = 0;
@@ -3495,6 +3515,8 @@ inline void BetaMaster::Start(void) {
     }
 }
 
+// For car touching surface body event: with a full meter it marks the stars with the event's id hit (not respawning,
+// car undamaged, tutorial not done); on surface 's' it runs Crash and Wipe as its flags say, then Land.
 inline void BetaMaster::b2Body(SurfBody* event, int car) {
     bool turbo;
     int i;
@@ -3607,6 +3629,8 @@ inline void BetaMaster::Added(Body* body) {
 
 inline StuntLine* StuntList::Alloc(void) { return &lines.data[lines.count++]; }
 
+// Moves the head of the free list to the back of pending and returns it set up as a running stunt (start
+// gPhysicsTime, texts cleared, type -1, scored 1); returns 0 when free is empty.
 inline StuntEvent* CarHud::Alloc(void) {
     StuntEvent* n = free.head;
     if (n) {

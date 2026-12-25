@@ -828,6 +828,8 @@ void CreateCarWheels(CarModel* m, CarDesc* r) {
     }
 }
 
+// Reads the "boneset" node of "<name>.car/efxmesh.val" into m (the xray model, facing, bone and suspension values)
+// and r->xrayMesh; without it, xray is -1, xrayBones 0 and xrayMesh empty.
 void LoadXrayModelData(CarModel* m, CarDesc* r, const char* name, const char* dir) {
     char values_path[256];
     SafeSprintf(values_path, 256, "%s.car/efxmesh.val", name);

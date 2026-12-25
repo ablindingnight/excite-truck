@@ -200,6 +200,7 @@ f32 GetAITemperance(f32 t, f32 len) {
     return Clamp(x, lo, 1.0f);
 }
 
+// Turns in (x across, y ahead along frame's z axis flattened to x-z) into a world x-z point about frame->pos.
 void TransformPoint2DToWorld(V2* out, const V2* in, const ValMatrix* frame) {
     V2C org;
     V2 side;
@@ -225,6 +226,8 @@ void TransformPoint2DToWorld(V2* out, const V2* in, const ValMatrix* frame) {
     *out = r;
 }
 
+// Turns world x-z point in into frame's local x-z: x across and y ahead along its z axis flattened to x-z, from
+// frame->pos (ToAiCarLocalXZ uses it on the car's world frame).
 void TransformPointToLocalXZ(V2* out, const V2* in, const ValMatrix* frame) {
     V2C org;
     V2 side;
@@ -249,6 +252,8 @@ void TransformPointToLocalXZ(V2* out, const V2* in, const ValMatrix* frame) {
 
 void ToAiCarLocalXZ(AIDriver* driver, V2* v) { TransformPointToLocalXZ(v, v, &driver->body->world); }
 
+// Notes times.bumped when a 'PCAR' body bumps the car. Under DbgFlag(0x20) a hard bump makes that car rival, and
+// a second one from rival kicks it upward and clears rival.
 void AIDriver::OnImpulse(const RVec3* pt, const RVec3* imp, int a, u8* other) {
     int isCar = other && ((RigidBody*)other)->type == 'PCAR';
     if (isCar) {
@@ -289,6 +294,8 @@ void AIDriver::OnPlaced(void) {
     wander.t0 = gPhysicsTime;
 }
 
+// On a hit: raises hitBrake for a 'PCAR' ahead moving askew over 10 mph or a crossing car, and stuck for kind 0x3EA
+// or a kind under 1000 pushing back under 50 mph (0x6D: under 5 mph, not mode 1); 0x6D also clears talk.f2.
 void AIDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
     if (other) {
         RigidBody* other_body = (RigidBody*)other;
@@ -409,6 +416,8 @@ AIDriver::~AIDriver(void) {
     gLiveAiDriverCount--;
 }
 
+// Binds the driver to car and its gAiDrivers slot; the first live driver also sets the shared AI values (car size
+// from the league, gAiDisabledMode, the AI tunables). Then Reset.
 void AIDriver::Init(CarBody* car, CarDesc* desc) {
     body = car;
     nextStep = 2;
@@ -678,6 +687,8 @@ void UpdateAiLostTime(AIDriver* driver) {
 
 void TryPitAiCar(AIDriver* driver, const char* why);
 
+// Mirrors now.state->impaired in held; while impaired, sleeps, tries to pit or restores the car by gAiDisabledMode
+// and calls deity->Impair(-1), noting when it began in times.held (-1 otherwise).
 void UpdateAiDisabledState(AIDriver* driver) {
     DState* s = driver->now.state;
     u8 w = s->impaired;
@@ -837,9 +848,6 @@ class LineFollower;
 
 void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t);
 
-// Fills the drive targets: steering point, then the target speed (start ramp, following the leader of the
-// group or drafting the first free car), a per-car wobble, and finally hands it all to the control sink.
-
 
 // The speed bonus toward another car: n . (a - b). A template (name unproven).
 template <class V>
@@ -849,6 +857,8 @@ f32 DotDiff(const V* n, const V* a, const V* b) {
     return PSVECDotProduct(n, &v);
 }
 
+// The grid (mode 1) target: the line target moved grid.lane sideways, at the pit speed paced on grid.ahead (or,
+// with none, another such car), plus a per-car wobble; then deity->GetGridTarget.
 void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 t) {
     ComputeAiTargetLine(driver, target, t);
     DState* g = driver->now.state;
@@ -907,12 +917,10 @@ f32 GetAiSideOffset(AIDriver* driver, f32 t, int steer);
 f32 GetAiDriverSkill(AIDriver* driver);
 
 
-// The AI's driving target: how far ahead to look (from the line's curvature speed), the line point and
-// speed there, ramp-ups after a start or restart, the steering offset, and (debug) chasing the car ahead.
-// Samples track curvature ahead of the car on its current ideal line.
 // The line point after a position. Name unproven.
 static inline const IdealPoint* NextPoint(const ILPos* position) { return position->seg->next; }
 
+// Samples track curvature ahead of the car on its current ideal line.
 static inline f32 InitialLineCurvature(AIDriver* driver, LineInfo* prm) {
     ILPos point;
     SampleIdealLineAhead(driver->ideal, prm->params.curvDist + prm->params.curvT * driver->now.speed, 0, 0, 0, &point);
@@ -955,6 +963,8 @@ inline void AIDriver::QueryTransitionTargets(f32 ahead, f32 at,
     }
 }
 
+// Samples the line at distance ahead for pos, speed and lateral_offset: lines.cur, blended in from lines.prev over
+// the 1.5 s after lines.switchTime.
 inline void AIDriver::TargetLineAhead(f32 ahead, V2* pos, f32* speed, f32* lateral_offset) {
     f32 at = now.time;
     int blend = at - lines.switchTime < 1.5f;
@@ -1011,6 +1021,9 @@ static inline void ChaseLineTargets(AIDriver* driver, AITarget* target) {
     }
 }
 
+// The AI's line target: the line point at a lookahead set by the curvature (kept in aim) and the speed at 0.65 of
+// it, scaled by skill and eased down while held or in mode 3, plus the side offset; with DbgFlag(0x20) it chases the
+// rival when near (ChaseLineTargets). Then deity->GetDriveTarget.
 void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t) {
     f32 ahead = InitialTargetDistance(driver, target);
     driver->TargetLineAhead(ahead, target, &target->speed, &driver->aim.offset);
@@ -1049,6 +1062,8 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target);
 void SteerAroundFollowedCar(AIDriver* driver, AITarget* target);
 void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos);
 
+// Builds the drive target: the grid target in mode 1, else the line target (eased in from the startLane offset
+// after a start), then the pit-line blend, passing, side clearance and steering around the followed car and obstacles.
 void ComputeAiDriveTarget(AIDriver* driver, AITarget* target) {
     driver->flags = 0;
     f32 dt = driver->now.time - driver->lines.switchTime;
@@ -1104,6 +1119,8 @@ void UpdateAiDriveTarget(AIDriver* driver) {
 
 void DecayAiSteerDamp(AIDriver* driver) { driver->steerDamp *= 0.97f * 0.97f; }
 
+// Follows now.state->mode into mode: entering 0 notes the start (times.start, startLane), entering 3 the finish
+// (finish_time, finish_side); any mode but 0, 1 and 3 panics.
 void UpdateAiDriverFlag(AIDriver* driver) {
     DState* s = driver->now.state;
     s32 old = driver->mode;
@@ -1178,6 +1195,8 @@ void UpdateAIDrivingConditions(AIDriver* driver) {
 }
 
 
+// Once wander.next passes (or with a side_hint), starts a new wander from wander.cur to a random tgt, signed as
+// side_hint, and picks the next time; kEventZone events zero start and tgt instead.
 void PickAiSideOffset(AIDriver* driver, f32 side_hint) {
     static f32 sAiWanderTiming[9] = {5.0f, 15.0f, 4.0f, 1.0f, 1.5f, 0.9f, 0.3f, 0.8f, 0.4f};
     if (!(driver->wander.next < driver->now.time) && side_hint == 0.0f) {
@@ -1223,6 +1242,8 @@ void PickAiSideOffset(AIDriver* driver, f32 side_hint) {
     }
 }
 
+// Every 128th tick checks the lost and disabled states. A car under 15 mph with stuck over 100 resets stuck to -200
+// and starts stuck recovery (step 1), or pitStep 2 when pitting; else stuck decays.
 void UpdateAiStuckState(AIDriver* driver) {
     if (!(driver->tick & 0x7F)) {
         UpdateAiLostTime(driver);
@@ -1250,12 +1271,13 @@ void UpdateAiStuckState(AIDriver* driver) {
     driver->tick++;
 }
 
-// Tracks the car's race-line position; re-aims the line follower at most every 1.5 s.
 // True when the driver had a line segment and the car has moved onto a different one.
 static inline bool SegChanged(AIDriver* driver, IdealLineRes* seg) {
     return driver->lines.cur.line && driver->lines.cur.line != seg;
 }
 
+// Copies deity->Line() into lines.cur (and line, line_length, turn); on a line change the old one goes to
+// lines.prev, which keeps following the car's front for 1.5 s.
 void UpdateAiLinePosition(AIDriver* driver, f32 at_time) {
     LineFollower* pos = driver->deity->Line();
     driver->line_length = pos->line->Length(3);
@@ -1684,6 +1706,8 @@ int IsAiCarDisconnected(int car) {
     return r;
 }
 
+// For a close car, with the driver over 5 mph and flags & 1 clear, keeps the nearest within 2.1 car widths on each
+// side in avoid.right or avoid.left; counts it on its side either way. Returns 0.
 int ConsiderAvoidTarget(AIDriver* driver, const NearCar* nearby_car) {
     f32 z;
     f32 x;
@@ -1932,6 +1956,8 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
 
 void ConsiderFollowTarget(AIDriver* driver, s32 id, f32 prediction_time, f32 predicted_side, f32 relative_speed);
 
+// Unless flags & 2, passes a fast car (-vel.y over 10 mph, 5 for tail.car) near the lane, not rival, to
+// ConsiderFollowTarget. Its one caller's block budget (kNearBudget) is 0, so it never runs.
 int CheckFollowTarget(AIDriver* driver, const NearCar* nearby_car) {
     int id;
     int r = 0;
@@ -1966,6 +1992,8 @@ int CheckFollowTarget(AIDriver* driver, const NearCar* nearby_car) {
     return r;
 }
 
+// Counts a follow candidate in tail.count and, when tail is unset or prediction_time is sooner than tail.time,
+// notes the time and fills tail with it (if the car has an ideal follower).
 void ConsiderFollowTarget(AIDriver* driver, s32 id, f32 prediction_time, f32 predicted_side, f32 relative_speed) {
     driver->tail.count++;
     int ok = 1;

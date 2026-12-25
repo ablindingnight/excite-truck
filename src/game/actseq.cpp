@@ -266,6 +266,8 @@ ActionSequence::~ActionSequence(void) {
     SafeStrCopy(name, "UNLOADED_SEQUENCE", 0x14);
 }
 
+// Reads an action_sequence table (fails without "name"): its "event" sub-tables via CreateActionSequenceEvent and
+// the reset, rumble and lap options; sets state 1.
 int ActionSequence::Load(ValueNode* node) {
     if (!node->Has("name")) {
         DebugPrint("ActionSequence: required value \"name\" is not present in the table");
@@ -375,6 +377,8 @@ void ActionSequence::Stop(void) {
     }
 }
 
+// In state 1: begins the non-trigger events (reversed when forward_direction is 0), then the trigger events if any
+// of those began, and sets state 2 either way.
 void ActionSequence::Start(int forward_direction) {
     if (state == 1) {
         forward = forward_direction;
@@ -1300,6 +1304,8 @@ Obstacle_ASE::~Obstacle_ASE(void) {
     }
 }
 
+// Reads an obstacle event (fails unless group_id is 0 or more): up to four effect ids, the throw settings and
+// reset_timeout; joins the race listeners and sets state 1.
 int Obstacle_ASE::Load(ValueNode* node) {
     int ok = 0;
     ObstacleEffect* effect;
@@ -1404,6 +1410,8 @@ CameraShake_ASE::~CameraShake_ASE(void) {
     }
 }
 
+// Reads a camera shake event (fails unless length and amount are given and not negative): delay, an optional
+// "bound" for the cars to shake and run_solo; sets state 1.
 int CameraShake_ASE::Load(ValueNode* node) {
     if (!node->Has("length")) {
         DebugPrint("CameraShakeActionSequenceEvent: required value \"length\" is missing");
@@ -1528,6 +1536,8 @@ SoundEffect_ASE::SoundEffect_ASE(void) : state(0) {}
 
 SoundEffect_ASE::~SoundEffect_ASE(void) { state = 0; }
 
+// Reads a sound event and makes its 3D (is_3d) or 2D sound from sfx_name; fails when the name is missing or no
+// sound is made, else sets state 1.
 int SoundEffect_ASE::Load(ValueNode* node) {
     f32 len = node->GetFloat("length", 0.0f);
     f32 dly = node->GetFloat("delay", 0.0f);
@@ -1721,6 +1731,8 @@ void RingMaster_ASE::Stop(void) {
     active = 0;
 }
 
+// Makes the event that the table's "type" names (12 kinds, "obstacle" to "lightning") and loads it; returns 0,
+// deleting it, for an unknown type or a failed Load.
 ActionSequenceEvent* CreateActionSequenceEvent(ValueNode* node) {
     const char* type = node->GetValue("type");
     ActionSequenceEvent* event = 0;

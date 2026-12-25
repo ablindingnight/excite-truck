@@ -103,6 +103,8 @@ void FreeAnimStreamBuffers(void) {
     }
 }
 
+// Loads model name and makes an AnimInst for its bone set (panics without one), at rest: no resource, identity keys
+// and poses at time 0, streaming only when streaming is 1.
 AnimInst* CreateAnimationInstance(const char* name, int streaming, int flags) {
     s32 model = mrModelLoad(name, flags, 0);
     BoneSet* skel = GetModelBoneSet(model);
@@ -154,6 +156,8 @@ void FreeAnimationInstance(AnimInst* a) {
     delete a;
 }
 
+// Gets the version-2 'Anim' resource name (panics otherwise) and names its stream: name with ".an0" for the last
+// extension.
 AnimRes* LoadAnimationResource(const char* name) {
     s32 size = 0;
     bool first = 0;
@@ -179,6 +183,8 @@ void ReleaseAnimRes(AnimRes* r) { ReleaseResource(r); }
 
 void SetAnimationLoopMode(AnimInst* a, int loop) { a->loop = loop; }
 
+// Starts a on r at time -t, each bone's keys at its current pose; an r with frames past its resident ones is
+// opened as a stream (no free buffer: res becomes 0), else any held buffer is freed.
 void InitializeAnimationInstance(AnimInst* a, AnimRes* r, f32 t) {
     a->res = r;
     a->frame = 0;

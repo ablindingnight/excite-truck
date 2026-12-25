@@ -159,6 +159,8 @@ s32 GetGrafSubNodeParam(GNode* n) {
     return 0;
 }
 
+// Walks the graf node tree from root (the next chain, sub nodes and group kids) and calls visitor->Visit for each
+// model node that has a model.
 void TraverseGrafTree(GNode* root, GrafVisitor* visitor) {
     GNode* n = root;
     while (n) {
@@ -211,6 +213,8 @@ void FixupModelResources(TObj* m) {
     }
 }
 
+// Byte-swaps the graf node tree from root and makes its offsets pointers from base; models with no elements are
+// dropped, and kind 1 ones of a known type are swapped by their handler.
 void fixup_display_list(GNode* root, u32 base) {
     GNode* n = root;
     while (n) {
@@ -272,6 +276,8 @@ void fixup_display_list(GNode* root, u32 base) {
 }
 
 
+// Sets up the graf node tree from root: each model gets a "graf" model instance and display lists, a kind 1 one
+// also its handler's Init and Link into list0 and list1.
 void init_display_list(GNode* root) {
     GNode* n = root;
     while (n) {
@@ -345,6 +351,8 @@ void DestroyGModelHandler(TrackMod** slot) {
     *slot = 0;
 }
 
+// Loads graf resource name with its nodes and model handlers (InitGroundVis when it is missing), then the sky and
+// lightning models; returns whether the graf loaded.
 int LoadGrafResource(const char* name) {
     bool swapped;
     bool first;
@@ -451,6 +459,8 @@ void PrepareGroundForView(void) {
     }
 }
 
+// Draws the track: with a graf resource, its terrain chunks and MList through the render queues and model
+// priorities (fewer passes when IsFixedNearFar); else the ground.
 void DrawTrackGraf(void) {
     if (gGrafResource) {
         ValMatrix f;

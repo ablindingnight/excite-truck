@@ -172,6 +172,8 @@ CarSoundBase* CreateCarSound(CarBody* vehicle) {
     return new ("carsnd") CarSound(vehicle);
 }
 
+// Deletes each sound the constructor made that is not 0 (boostSound is one of boostSounds, so it is not deleted
+// again).
 CarSound::~CarSound() {
     unsigned long i;
     if (backfire != 0) delete backfire;

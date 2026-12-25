@@ -213,6 +213,8 @@ void FreeGroundMaterials(void) {
     gGroundMaterials.count = 0;
 }
 
+// Loads ground layer mname from its "ground" table: "detail_tex", the textures "tex1", "tex2", ... with u/v scales
+// (tune's when given), and the on/off-road surface types.
 inline void GLayer::Load(ValueNode* ground, const char* mname, ValueNode* tune) {
     f32 u[2] = {0.2f, 0.05f};
     f32 vertical_scale[2] = {0.2f, 0.05f};
@@ -264,6 +266,8 @@ inline void GMat::LoadMaps(ValueNode* node) {
     }
 }
 
+// Builds a ground material from node: a layer from the "ground" table of each of mat1, mat2, ... until one is
+// missing, then "name", "worldmap" and "oceanmap".
 inline GMat::GMat(ValueNode* node, ValueNode* tune) {
     crystal = !HasSwlmap() && !GetCrystalMode();
     ValueNode* ground;
@@ -343,6 +347,8 @@ u16 AddGMatVertex(GMat* g, const ValVec3* v) {
     return g->verts.count - 1;
 }
 
+// Takes 24 index slots into out from g's list for in's material bits (list 0 when layer > 4 and g is not merged),
+// adding a block when needed; returns whether it got them.
 int BeginGroundBatch(GMat* g, GBatch* out, FanCell* in, s16 layer) {
     if (!g) {
         return false;
@@ -402,6 +408,7 @@ void EndGroundBatch(GMat* g, FanCell* ctx, GBatch* batch, s16 layer, f32 alpha) 
     AddStripToCellItems(ctx, &idx);
 }
 
+// Draws g's world map in its worldmap texture: list 0's blocks at alpha 1, then each queued strip at its own alpha.
 static inline void DrawWorldMap(GMat* g) {
     GStrip* strip;
     ValVec3* verts;
@@ -430,6 +437,8 @@ static inline void DrawWorldMap(GMat* g) {
     EndTexturedDraw();
 }
 
+// Draws the ocean in oceanmap as fans over 8 heightfield points: 4 at +-(1024 * kWorldScale / 2 - 2) and 4 at
+// +-2048 * kWorldScale.
 static inline void DrawOcean(GMat* g) {
     f32 scale;
     f32 far;
@@ -497,6 +506,8 @@ inline void GMat::LoadTexScales(void) {
     ApplyBoneCmd(NewBoneVectorCmd(1, v, 2));
 }
 
+// Draws the ground when it has vertices: each layer over the lists holding it (fog off), then DrawPrio999Decals,
+// the world map and ocean, and the transparent objects.
 inline void GMat::Draw(void) {
     DrawBegin();
     if (verts.Count() > 0) {

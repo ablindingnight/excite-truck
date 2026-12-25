@@ -427,6 +427,8 @@ void AllocFabricVerts(Fabric* f, const Quad* quad) {
     }
 }
 
+// Sets up fabric f on quad: a grid sized from the quad's edges and densities (2x2 when rigid), the tex texture, then
+// its vertices, sticks and the anchors of style.
 void InitFabric(Fabric* f, const Quad* quad, const char* tex, int style, u32 flags) {
     f32 w = PSVECDistance(&quad->c[2].pos, &quad->c[3].pos);
     f32 h;
@@ -545,6 +547,8 @@ void UpdateFabricAnchors(Fabric* f) {
     }
 }
 
+// Fills n forces with the wind (GetWind, times wind) minus gravity in y, each axis plus a random amount within
+// +-random times the wind speed.
 void GenerateFabricForces(ValVec3* out, int n, f32 gravity, f32 wind, const ValVec3* random) {
     f32 wind_speed = 0.0f;
     ValVec3 dir;
@@ -610,6 +614,8 @@ UniformFabricMan::~UniformFabricMan(void) {
 
 static inline BOOL Paused(void) { return FAbs(GetWorldFrameTime()) <= FLT_EPSILON; }
 
+// Steps each uniform fabric under the wind velocity and gravity unless the world is paused, and sets each one's
+// visible from its MList piece.
 void UniformFabricMan::Update(MList* ctx) {
     f32 gravity;
     BOOL run = !Paused();
@@ -756,6 +762,8 @@ void ManualFabricMan::Draw(void) {
     }
 }
 
+// Adds a manual fabric from node, its corners placed by frame (more than 4, or a "flag" one, panics); it gets id -1
+// and starts visible.
 void ManualFabricMan::Add(ValueNode* node, const ValMatrix* frame) {
     u32 flags;
     Fabric* f;
@@ -790,6 +798,8 @@ void NonUniformFabricInst::Update(MList* ctx) { gNonUniformFabricManager->Update
 
 void NonUniformFabricInst::Draw(MList* ctx) { gNonUniformFabricManager->Draw(); }
 
+// Fills quad from a track object's fabric data: three corners picked by its indices and a fourth completing the
+// parallelogram; densities from node (default 0.6).
 void ReadFabricQuad(Quad* quad, const void* data, ValueNode* node) {
     const FabricData* mesh = (const FabricData*)data;
     const TVtx& c0 = mesh->corners[mesh->indices[0]];
@@ -813,6 +823,8 @@ void ReadFabricQuad(Quad* quad, const void* data, ValueNode* node) {
     }
 }
 
+// Adds a track object's fabric to the uniform fabric manager, or the non-uniform one for a "flag" mesh; the first
+// of each kind given a scene adds its draw object to it.
 void AddFabricMesh(TObj* track_obj, const void* data, MList* scene, s32 id) {
     ValueNode* node = FindTrackEffectNode((const char*)data);
     char* tex;

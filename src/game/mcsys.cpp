@@ -173,6 +173,8 @@ int MemCardSystemLoad(void) {
     return 0;
 }
 
+// Builds the 'MCSH' save image from every registered chunk (each copied between kChunkPreSave and kChunkSaved) with
+// a CRC32 of the data, and returns SaveGameFile("foo.bar", ...).
 int MemCardSystemSave(void) {
     MemCardChunk* m;
     ChunkHeader* ch;
