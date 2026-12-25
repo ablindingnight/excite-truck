@@ -373,32 +373,32 @@ public:
     u8 enabled;           // offset 0x20
 };
 
-class SoundCaption;
-SoundCaption* gSoundCaption;
+class CreditsPrompt;
+CreditsPrompt* gCreditsPrompt;
 
-// Plays the "sound on" cue on entry; Dolby when the audio mode allows it.
-class SoundCaption : public UICustomControl {
+// Shows the credits prompt, and lets the credits key open them, once every cup of career path 1 is unlocked.
+class CreditsPrompt : public UICustomControl {
 public:
-    SoundCaption(void) {
-        gSoundCaption = this;
-        dolby = IsCareerPathFullyUnlocked(1);
+    CreditsPrompt(void) {
+        gCreditsPrompt = this;
+        unlocked = IsCareerPathFullyUnlocked(1);
     }
-    virtual ~SoundCaption(void) { gSoundCaption = 0; }
+    virtual ~CreditsPrompt(void) { gCreditsPrompt = 0; }
     virtual void Enter(void) {
-        if (dolby) {
+        if (unlocked) {
             UIShowGroup(kOptGroupCreditsPrompt);
         } else {
             UIHideGroup(kOptGroupCreditsPrompt);
         }
     }
-    static int Dolby(int) {
-        if (gSoundCaption && gSoundCaption->dolby) {
+    static int CanOpen(int) {
+        if (gCreditsPrompt && gCreditsPrompt->unlocked) {
             return 1;
         }
         return 0;
     }
 
-    bool dolby;  // offset 0x18
+    bool unlocked;  // offset 0x18
 };
 
 int AreSpecialIconsUnlocked(void) { return IsChallengePathDone(1) != 0; }
@@ -575,10 +575,10 @@ void ShowOptionsMenu(void) {
     MusicCaption music;
     TrackCaption trackCap(&track);
     IconCaption iconCap;
-    SoundCaption sound;
+    CreditsPrompt credits;
     // Bind all option rows, sliders, erase button, and hotkeys to options_uni.lyt.
     MenuItem items[] = {
-        MenuItem(0, UIMAP_CONTROL, &sound, 0, 0),
+        MenuItem(0, UIMAP_CONTROL, &credits, 0, 0),
         MenuItem("cvideo", UIMAP_CONTROL, &aspect, 0, 0),
         SliderRow("music_volume", &sCur.music, 0.0f, 1.0f),
         MenuItem("mvcustom", UIMAP_CONTROL, &music, 0, 0),
@@ -591,7 +591,7 @@ void ShowOptionsMenu(void) {
         MenuItem("cerase", UIMAP_CONTROL, &erase, 0, 0),
         MenuItem("decide", UIMAP_BUTTON, 0, -2, 0),
         MenuItem(kKeyEscape, -1, ConfirmTrackMusicChange),
-        MenuItem(kKeyPageUp, 0x10, SoundCaption::Dolby),
+        MenuItem(kKeyPageUp, 0x10, CreditsPrompt::CanOpen),
         sMenuEnd,
     };
     MenuDesc desc = gOptionsMenuDesc;
