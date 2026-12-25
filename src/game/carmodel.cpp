@@ -663,7 +663,7 @@ void CarModel::DrawShadow(void) {
 
 s32 CarModel::GetSecondLodModel(void) { return lodModels[1]; }
 
-f32 GetWheelTireRadius(CarModel* m, int wheel_index) { return GetTireRadius(m->wheels[wheel_index]); }
+f32 GetWheelTireRadius(CarModel* m, int wheel_index) { return m->wheels[wheel_index]->GetTireRadius(); }
 
 // Loads <name>.car/lod.val and finds its highest numbered detail node (detail5 down to detail1) and loads from the
 // table that node's use key names: the LOD
@@ -812,7 +812,7 @@ void CarModel::CreateWheels(CarDesc* r) {
             cls = res->physics->FindChild("Rear")->GetValue("wheel_class");
         }
         wheels[i] = CreateWheelMod(cls, index, i);
-        r->wheelSize[i] = GetTireRadius(wheels[i]);
+        r->wheelSize[i] = wheels[i]->GetTireRadius();
     }
 }
 

@@ -28,6 +28,7 @@ public:
                StaticCollObject* source);
     void Park(void);
     void SwingUpright(f32 now);
+    void InitializeShape(const PhobConfig* config);
     s32 model;        // offset 0x1EC
     s32 mask;         // offset 0x1F0
     ValMatrix home;        // offset 0x1F4

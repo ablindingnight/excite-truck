@@ -363,7 +363,7 @@ void WheelMod::PoseFromState(const CarDrawWheel* wheel_state, const ValMatrix* c
         state |= 0x10;
     }
     ValVec3 pos = wheel_state->pos;
-    pos.y += GetTireRadius(this);
+    pos.y += GetTireRadius();
     spin = wheel_state->angle;
     int left = index == 0 || index == 2;
     MulVec(&mtx.pos, &pos, &car_frame->rot.x);
@@ -432,7 +432,7 @@ void DrawWheelGroundShadow(WheelMod* wheel, const ValMatrix* wheel_frame, s16 hi
     }
 }
 
-f32 GetTireRadius(WheelMod* w) { return w->cls->tireRadius; }
+f32 WheelMod::GetTireRadius(void) { return cls->tireRadius; }
 
 int GetWheelLODFromDistance(WheelMod* w, const ValVec3* pos) {
     f32 zoom = GetViewAspectScale(-1);

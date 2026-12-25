@@ -181,7 +181,7 @@ void CarUIModel::Load(const char* carName) {
     LoadCarPhysicsValues(&setup, carName);
     int i;
     for (i = 0; i < 4; i++) {
-        setup.wheels[i].radius = IsFront(i) ? GetTireRadius(fwheels) : GetTireRadius(rwheels);
+        setup.wheels[i].radius = IsFront(i) ? fwheels->GetTireRadius() : rwheels->GetTireRadius();
     }
     offset = setup.modelOffset;
     f32 wheelbase = setup.wheelbase;
@@ -524,7 +524,7 @@ void InitializeCarSlotView(MinWorldSlot* slot_view, s32 model, CarUIModel* ui_mo
         AddScaledVec3(&gCarUICameraTarget, mid, slot_view->frame.rot.z, -1.5566f);
         AddScaledVec3(&gCarUICameraTarget, gCarUICameraTarget, slot_view->frame.rot.y, 1.2283f);
         if (ui_model->loaded) {
-            f32 rad = GetTireRadius(ui_model->fwheels);
+            f32 rad = ui_model->fwheels->GetTireRadius();
             f32 back;
             const ValVec3& wheel = ui_model->WheelPosition(1);
             f32 h = -slot_view->wheelY[1];
@@ -1019,7 +1019,7 @@ void CarUIScreen::DrawFloor(f32 a, u32 color) {
     CarUIModel* m = model;
     if (m->loaded) {
         f32 ride = m->rideHeight;
-        f32 rad = GetTireRadius(m->fwheels);
+        f32 rad = m->fwheels->GetTireRadius();
         f.pos.y = f.pos.y + (m->wheels[0].pos.y + (m->frame.pos.y - ride) - rad - 0.03f);
     }
     f.rot.x.y *= -1.0f;
@@ -1041,7 +1041,7 @@ void CarUIScreen::DrawFloor(f32 a, u32 color) {
     m = model;
     f32 y;
     if (m->loaded) {
-        y = m->wheels[0].pos.y - GetTireRadius(m->fwheels);
+        y = m->wheels[0].pos.y - m->fwheels->GetTireRadius();
     } else {
         y = 0.0f;
     }

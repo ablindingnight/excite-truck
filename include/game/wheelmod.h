@@ -16,6 +16,7 @@ struct WheelMod {
     void DrawModel(const ValMatrix* wheel_frame);
     void CheckEntryDuplicate(void);
     void ValidateEntry(void);
+    f32 GetTireRadius(void);
 
     WheelClass* cls;  // offset 0x0
     u32 state;        // offset 0x4: 3 = hidden, 0x10 = fast
@@ -40,7 +41,6 @@ WheelMod* GetWheelMod(s32 car, s32 index);
 void DrawWheelGroundShadow(WheelMod* wheel, const ValMatrix* wheel_frame, s16 hint);
 void DrawWheelShadowLod(WheelMod* wheel, f32 d2, f32 height);
 void DrawWheelShadow(WheelMod* wheel, const ValMatrix* wheel_frame, f32 height);
-f32 GetTireRadius(WheelMod* w);
 
 // A loose wheel as the world draws it.
 class WheelAnim : public AnimObj {

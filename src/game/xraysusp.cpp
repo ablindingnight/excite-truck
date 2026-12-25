@@ -180,7 +180,7 @@ void XraySusp::Draw(const CarDrawState* car, WheelMod* const* wheels) {
     XrayContext*& context = ctx;
     f32 back = car->wheels[1].pos.z - In(55.0f);
     ValMatrix m = car->pose;
-    f32 up = GetTireRadius(wheels[1]) - In(14.0f);
+    f32 up = wheels[1]->GetTireRadius() - In(14.0f);
     f32 half = car->wheels[1].pos.x - In(30.25f);
     AddScaledVec3(&m.pos, m.pos, m.rot.z, back);
     AddScaledVec3(&m.pos, m.pos, m.rot.y, up);

@@ -51,7 +51,6 @@ s32 gMutPhobCount;  // chunks in the pool
 MutPhob* gMutPhobs[64];
 
 MutPhob* GetFreeOrOldestMutPhob(void);
-void InitializePhobShape(MutPhob* chunk, const PhobConfig* config);
 int ParseMutPhobType(const char* name);
 
 void ClearMutPhobs(void) { gMutPhobCount = 0; }
@@ -277,7 +276,7 @@ void MutPhob::Place(int model_id, int model_mask, const ValMatrix* xf, const RVe
     maxLife = config->maxLife;
     effect = config->effect;
     SetMass(config->mass, config->mx, config->my, config->mz);
-    InitializePhobShape(this, config);
+    InitializeShape(config);
     offset = *off;
     CollVolume::PostUpdate();
     mtx = *xf;
@@ -306,39 +305,39 @@ void MutPhob::Park(void) {
 }
 
 // Sets up the chunk's collision shape.
-void InitializePhobShape(MutPhob* chunk, const PhobConfig* config) {
+void MutPhob::InitializeShape(const PhobConfig* config) {
     RVec3 center(0.0f, 0.0f, 0.0f);
     switch (config->kind) {
     case MP_SPHERE:
-        chunk->shapeType = 'SPHR';
-        chunk->shapeRadius = config->a;
-        new (chunk->shape) SphereShape(chunk, &chunk->mtx, config->spring, config->friction, config->a, center);
+        shapeType = 'SPHR';
+        shapeRadius = config->a;
+        new (shape) SphereShape(this, &mtx, config->spring, config->friction, config->a, center);
         break;
     case MP_TUBE:
-        chunk->shapeType = 'TUBE';
-        chunk->shapeRadius = sqrt(config->a * config->a + (0.5f * config->b) * (0.5f * config->b));
-        new (chunk->shape)
-            TubeShape(chunk, &chunk->mtx, config->spring, config->friction, config->a, 0.5f * config->b - config->a);
+        shapeType = 'TUBE';
+        shapeRadius = sqrt(config->a * config->a + (0.5f * config->b) * (0.5f * config->b));
+        new (shape)
+            TubeShape(this, &mtx, config->spring, config->friction, config->a, 0.5f * config->b - config->a);
         break;
     case MP_HINGED:
-        chunk->shapeType = 'TUBE';
-        chunk->shapeRadius = sqrt(Sq(config->a) + Sq(config->b));
-        new (chunk->shape) TubeShape(chunk, &chunk->mtx, config->spring, config->friction, config->a, config->b);
+        shapeType = 'TUBE';
+        shapeRadius = sqrt(Sq(config->a) + Sq(config->b));
+        new (shape) TubeShape(this, &mtx, config->spring, config->friction, config->a, config->b);
         break;
     case MP_CUBE: {
         f32 h = 0.5f * config->a;
-        chunk->shapeType = 'SPHR';
-        chunk->shapeRadius = h;
-        new (chunk->shape) BoxSphereShape(&chunk->mtx, &center, chunk, config->spring, config->friction, 1.0f, h, h, h);
+        shapeType = 'SPHR';
+        shapeRadius = h;
+        new (shape) BoxSphereShape(&mtx, &center, this, config->spring, config->friction, 1.0f, h, h, h);
         break;
     }
     default:
         GamePanic("mut_phob: invalid type %d", config->kind);
         break;
     }
-    chunk->shape->SetSurface(config->surf);
-    chunk->ground_collision_enabled = config->groundTest;
-    chunk->SetActive(1);
+    shape->SetSurface(config->surf);
+    ground_collision_enabled = config->groundTest;
+    SetActive(1);
 }
 
 // A hinged chunk swings back upright; parked when it is and no car is near.
