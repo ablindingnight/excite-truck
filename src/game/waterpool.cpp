@@ -68,6 +68,12 @@ class WaterPool {
 public:
     WaterPool(const PoolDesc* pool_desc, const PoolGeom* geometry, const char* texName);
     ~WaterPool(void);
+    int IsVisible(void);
+    void GetSphere(ValVec3* out_center, f32* out_radius);
+    void Update(void);
+    void Draw(void);
+    void AddHeight(int x, int y, f32 amount);
+    int ContainsPoint(const ValVec3* position);
 
     s16* buf;          // offset 0x0
     s16* cur;          // offset 0x4
@@ -92,6 +98,8 @@ class WaterShallow {
 public:
     WaterShallow(const PoolGeom* geometry, const char* texName);
     ~WaterShallow(void);
+    void Draw(void);
+    int IsVisible(void);
 
     ValVec3 corners[4];  // offset 0x0
     ValVec3 center;      // offset 0x30
@@ -179,14 +187,8 @@ void SplashCarInWater(EfxCar* car);
 void SplashCars(const EfxEntry* car_entry, int n);
 void OnWaterPoolsFreed(void);
 
-int IsWaterPoolVisible(WaterPool* pool);
-void GetWaterPoolSphere(WaterPool* pool, ValVec3* center, f32* radius);
-void UpdateWaterPool(WaterPool* pool);
-void DrawWaterPool(WaterPool* pool);
 void SplashCarInPool(WaterPool* pool, const EfxEntry* car_entry);
-void DrawWaterShallow(WaterShallow* shallow);
 void SplashCarInShallow(WaterShallow* shallow, const EfxEntry* car_entry);
-int IsWaterShallowVisible(WaterShallow* shallow);
 
 void InitWaterPools(void) {
     lbl_8055F7FC = 0;
@@ -214,7 +216,7 @@ void UpdateWaterPools(void) {
         return;
     }
     for (int i = 0; i < gWaterPoolCount; i++) {
-        UpdateWaterPool(gWaterPools[i]);
+        gWaterPools[i]->Update();
     }
 }
 
@@ -229,10 +231,10 @@ void DrawWaterPools(void) {
     int i;
     for (i = 0; i < gWaterPoolCount; i++) {
         WaterPool* pool = gWaterPools[i];
-        if (IsWaterPoolVisible(pool)) {
+        if (pool->IsVisible()) {
             ValVec3 c ;
             f32 r;
-            GetWaterPoolSphere(pool, &c, &r);
+            pool->GetSphere(&c, &r);
             f32 d = GetDistanceToCamera(&c) - r;
             if (!best || d < bestDist) {
                 best = pool;
@@ -241,11 +243,11 @@ void DrawWaterPools(void) {
         }
     }
     if (best) {
-        DrawWaterPool(best);
+        best->Draw();
     }
     for (int k = 0; k < gShallowWaterCount; k++) {
-        if (IsWaterShallowVisible(gWaterShallows[k])) {
-            DrawWaterShallow(gWaterShallows[k]);
+        if (gWaterShallows[k]->IsVisible()) {
+            gWaterShallows[k]->Draw();
         }
     }
 }
@@ -311,11 +313,11 @@ void CheckWaterPoolSpacing(void) {
     for (int i = 0; i < gWaterPoolCount; i++) {
         ValVec3 c ;
         f32 r;
-        GetWaterPoolSphere(gWaterPools[i], &c, &r);
+        gWaterPools[i]->GetSphere(&c, &r);
         for (int j = i + 1; j < gWaterPoolCount; j++) {
             ValVec3 c2 ;
             f32 r2;
-            GetWaterPoolSphere(gWaterPools[j], &c2, &r2);
+            gWaterPools[j]->GetSphere(&c2, &r2);
             if (PSVECDistance(&c, &c2) < r2 + (250.0f + r)) {
                 GamePanic("water: pools are too close");
             }
@@ -541,63 +543,62 @@ WaterPool::~WaterPool(void) {
     delete[] buf;
 }
 
-int IsWaterPoolVisible(WaterPool* pool) {
+int WaterPool::IsVisible(void) {
     f32 z = GetViewAspectScale(-1);
     z = Sq(z);
-    f32 s = GetSquaredDistanceToCamera(&pool->center);
+    f32 s = GetSquaredDistanceToCamera(&center);
     s *= z;
-    f32 lim = (250.0f + pool->radius) * (250.0f + pool->radius);
-    return s < lim && IsSphereOnScreen(&pool->center, pool->radius);
+    f32 lim = (250.0f + radius) * (250.0f + radius);
+    return s < lim && IsSphereOnScreen(&center, radius);
 }
 
-void GetWaterPoolSphere(WaterPool* pool, ValVec3* center, f32* radius) {
-    center->x = pool->center.x;
-    center->y = pool->center.y;
-    center->z = pool->center.z;
-    *radius = pool->radius;
+void WaterPool::GetSphere(ValVec3* out_center, f32* out_radius) {
+    out_center->x = center.x;
+    out_center->y = center.y;
+    out_center->z = center.z;
+    *out_radius = radius;
 }
 
-void AddWaterPoolHeight(WaterPool* pool, int x, int y, f32 amount);
 void UpdateWaterSimulation(WaterPool* pool);
 void SetPoolVertex(WaterPool* pool, PoolVtx* vertex, int x, int y);
 
 // Each time the timer reaches 1, adds a random ripple (up to ripple_amplitude) at a random inner point and takes 1
 // off the timer; the timer grows by the pool's amount each call. Then runs the water simulation.
-void UpdateWaterPool(WaterPool* pool) {
-    if (pool->timer >= 1.0f - FLT_EPSILON) {
-        f32 amount = EfxRandomFloat(-pool->desc.ripple_amplitude, pool->desc.ripple_amplitude);
-        int y = EfxRandomInt(1, pool->ny - 2);
-        int x = EfxRandomInt(1, pool->nx - 2);
-        AddWaterPoolHeight(pool, x, y, amount);
-        pool->timer = pool->timer + (pool->desc.amount - 1.0f);
+void WaterPool::Update(void) {
+    if (timer >= 1.0f - FLT_EPSILON) {
+        f32 amount = EfxRandomFloat(-desc.ripple_amplitude, desc.ripple_amplitude);
+        int y = EfxRandomInt(1, ny - 2);
+        int x = EfxRandomInt(1, nx - 2);
+        AddHeight(x, y, amount);
+        timer = timer + (desc.amount - 1.0f);
     } else {
-        pool->timer = pool->timer + pool->desc.amount;
+        timer = timer + desc.amount;
     }
-    UpdateWaterSimulation(pool);
+    UpdateWaterSimulation(this);
 }
 
 static inline void DrawVertex(const PoolVtx& v, int idx) { AddStripDrawVertex(v.pos, v.s, v.t, v.color, idx); }
 
 // Saves the camera position in eye, then draws the height grid with the pool's texture as strips between each pair
 // of rows, filling the two-row vertex cache row by row with SetPoolVertex (position, reflection mapping and alpha).
-void DrawWaterPool(WaterPool* pool) {
-    int n = (pool->ny - 1) * (pool->nx * 2);
+void WaterPool::Draw(void) {
+    int n = (ny - 1) * (nx * 2);
     int i;
     const ValMatrix* cam = GetCameraMatrix();
-    pool->eye.x = cam->pos.x;
-    pool->eye.y = cam->pos.y;
-    pool->eye.z = cam->pos.z;
-    BeginTexturedDrawWorld(pool->tex);
+    eye.x = cam->pos.x;
+    eye.y = cam->pos.y;
+    eye.z = cam->pos.z;
+    BeginTexturedDrawWorld(tex);
     if (BeginStripDraw(n)) {
         PoolVtx* rows[2];
-        rows[0] = pool->verts;
-        rows[1] = pool->verts + pool->nx;
-        for (i = 0; i < pool->nx; i++) {
-            SetPoolVertex(pool, &rows[0][i], i, 0);
+        rows[0] = verts;
+        rows[1] = verts + nx;
+        for (i = 0; i < nx; i++) {
+            SetPoolVertex(this, &rows[0][i], i, 0);
         }
-        for (int j = 1; j < pool->ny; j++) {
-            for (i = 0; i < pool->nx; i++) {
-                SetPoolVertex(pool, &rows[j & 1][i], i, j);
+        for (int j = 1; j < ny; j++) {
+            for (i = 0; i < nx; i++) {
+                SetPoolVertex(this, &rows[j & 1][i], i, j);
                 DrawVertex(rows[1 - (j & 1)][i], i > 0);
                 DrawVertex(rows[j & 1][i], i > 0);
             }
@@ -695,27 +696,27 @@ void UpdateWaterSimulation(WaterPool* pool) {
     pool->cur = t;
 }
 
-void AddWaterPoolHeight(WaterPool* pool, int x, int y, f32 amount) {
-    s16* h = pool->cur;
-    int i = x + y * pool->nx;
+void WaterPool::AddHeight(int x, int y, f32 amount) {
+    s16* h = cur;
+    int i = x + y * nx;
     int v = (int)(32767.0f * amount + h[i]);
     v = MAX(v, -32768);
     h[i] = MIN(v, 32767);
 }
 
 
-int IsPointInWaterPool(WaterPool* pool, const ValVec3* position) {
+int WaterPool::ContainsPoint(const ValVec3* position) {
     int in = 0;
     V2C d;
-    d.Set(position->x - pool->origin.x, position->z - pool->origin.z);
-    f32 u = Dot2D(d.x, d.y, pool->dxx, pool->dxz);
-    f32 v = Dot2D(d.x, d.y, pool->dyx, pool->dyz);
+    d.Set(position->x - origin.x, position->z - origin.z);
+    f32 u = Dot2D(d.x, d.y, dxx, dxz);
+    f32 v = Dot2D(d.x, d.y, dyx, dyz);
     int inside = 0;
-    if (InRange(u, 0.5f, pool->nx - 1.5f) && InRange(v, 0.5f, pool->ny - 1.5f)) {
+    if (InRange(u, 0.5f, nx - 1.5f) && InRange(v, 0.5f, ny - 1.5f)) {
         inside = 1;
     }
     if (inside) {
-        if (position->y < pool->origin.y - 0.1f) {
+        if (position->y < origin.y - 0.1f) {
             in = 1;
         }
     }
@@ -777,7 +778,7 @@ void SplashWheelInPool(WaterPool* pool, EfxCar* car, int wheel) {
     ValVec3 at ;
     MulVecM(&at, wheel_pos, &car->m.rot);
     AddVec3(&at, at, car->m.pos);
-    if (IsPointInWaterPool(pool, &at)) {
+    if (pool->ContainsPoint(&at)) {
         at.y += 0.5f;
         f32 kick = 0.2f + 0.1f * (car->speed * (wheel_pos->x > 0.0f ? 1.0f : -1.0f));
         ValVec3 v ;
@@ -811,12 +812,12 @@ WaterShallow::WaterShallow(const PoolGeom* geometry, const char* texName) {
 
 WaterShallow::~WaterShallow(void) { gxForgetTexture(tex); }
 
-void DrawWaterShallow(WaterShallow* shallow) {
-    BeginTexturedDrawWorld(shallow->tex);
+void WaterShallow::Draw(void) {
+    BeginTexturedDrawWorld(tex);
     if (BeginStripDraw(4)) {
         ValVec3 eye = GetCameraMatrix()->pos;
-        ValVec3* corner = shallow->corners;
-        for (int i = 0; i < ARRAY_SIZE(shallow->corners); i++, corner++) {
+        ValVec3* corner = corners;
+        for (int i = 0; i < ARRAY_SIZE(corners); i++, corner++) {
             ValVec3 d ;
             SubtractVec3(&d, *corner, eye);
             ValVec3 r ;
@@ -844,9 +845,9 @@ void SplashCarInShallow(WaterShallow* shallow, const EfxEntry* car_entry) {
     }
 }
 
-int IsWaterShallowVisible(WaterShallow* shallow) {
+int WaterShallow::IsVisible(void) {
     f32 far = 22500.0f;
-    return GetSquaredDistanceToCamera(&shallow->center) < far && IsSphereOnScreen(&shallow->center, shallow->radius);
+    return GetSquaredDistanceToCamera(&center) < far && IsSphereOnScreen(&center, radius);
 }
 
 int IsPointInShallowWater(WaterShallow* shallow, const ValVec3* position) {
