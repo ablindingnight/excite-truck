@@ -300,26 +300,24 @@ EfxInfo::~EfxInfo(void) {
     }
 }
 
-void SetupExhaustEffects(EfxInfo* e, s32 model, u32 flags);
-
 // Loads the car's efx.val (if present) and finds its exhaust joints.
-void LoadEffectFile(EfxInfo* e, const char* car, s32 model, u32 flags) {
+void EfxInfo::LoadEffectFile(const char* car, s32 model, u32 flags) {
     char buf[64];
     sprintf(buf, "%s.car/efx.val", car);
     if (ResourceExists(buf)) {
-        e->node = LoadValueTable(buf);
+        node = LoadValueTable(buf);
     }
-    SetupExhaustEffects(e, model, flags);
+    SetupExhaustEffects(model, flags);
 }
 
 // Finds the model's exhaust joints in order (exhaust1, exhaust2 and so on, up to 8), stopping at the first missing one.
 // With flag 0x100000 the names end in _20.
-void SetupExhaustEffects(EfxInfo* e, s32 model, u32 flags) {
+void EfxInfo::SetupExhaustEffects(s32 model, u32 flags) {
     const char* fmt = (flags & 0x100000) ? "exhaust%d_20" : "exhaust%d";
     char buf[32];
-    for (e->n = 0; e->n < 8; e->n++) {
-        sprintf(buf, fmt, e->n + 1);
-        if (!FindJointMatrixByName(model, buf, &e->ex[e->n])) {
+    for (n = 0; n < 8; n++) {
+        sprintf(buf, fmt, n + 1);
+        if (!FindJointMatrixByName(model, buf, &ex[n])) {
             break;
         }
     }
@@ -369,7 +367,7 @@ void LoadPlayerCarEffects(void) {
     for (int i = 0; i < GetHumanPlayerCount(); i++) {
         CarInfo* car_info = GetCarInfo(i);
         s32 model = CarAt(i)->GetSecondLodModel();
-        LoadEffectFile(&gEfxCarTable[i], car_info->setup.vehicleName, model, car_info->setup.vehicle_groups);
+        gEfxCarTable[i].LoadEffectFile(car_info->setup.vehicleName, model, car_info->setup.vehicle_groups);
     }
 }
 

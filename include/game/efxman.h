@@ -9,6 +9,8 @@ struct RaceSetup;
 struct EfxInfo {
     EfxInfo(void);
     ~EfxInfo(void);
+    void LoadEffectFile(const char* car, s32 model, u32 flags);
+    void SetupExhaustEffects(s32 model, u32 flags);
     ValueTable* node;  // offset 0x0
     ValMatrix* ex[8];  // offset 0x4
     s32 n;            // offset 0x24
