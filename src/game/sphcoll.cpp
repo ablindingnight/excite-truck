@@ -567,7 +567,7 @@ void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, 
         f32 vn = PSVECDotProduct(&v, &nrm);
         ScaleVector(&imp, nrm, k);
         AddScaledVec3(&tangent_velocity, v, nrm, -vn);
-        AddScaledVec3(slip, *slip, tangent_velocity, 1.0f / 59.94f);
+        AddScaledVec3(slip, *slip, tangent_velocity, kFrameTime);
         f32 dm = PSVECMag(slip);
         if (dm > 0.02f) {
             f32 s = 0.02f / dm;
@@ -726,7 +726,7 @@ int collide_explicit_sphere_box(CollShape* shape, BoxShape* box, const RVec3* sp
             GamePanic("volume: explicit_sphere_box method: code should never get here");
             RVec3 v;
             rb->VelAt(&v, sphere_center);
-            AddScaledVec3(&contact_point, *sphere_center, v, 1.5f * (1.0f / 59.94f));
+            AddScaledVec3(&contact_point, *sphere_center, v, 1.5f * kFrameTime);
             InverseTransformPoint(&local_point, contact_point, &f);
             if (debug) {
                 DebugPrint("cesb: cp1: %f, %f, %f R:(%f, %f, %f)", local_point.x, local_point.y, local_point.z,
@@ -867,7 +867,7 @@ int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, c
             box_velocity.z = 0.0f;
         }
         SubtractVec3(&relative_velocity, sphere_velocity, box_velocity);
-        AddScaledVec3(&back, c, relative_velocity, 0.1f * (1.0f / 59.94f));
+        AddScaledVec3(&back, c, relative_velocity, 0.1f * kFrameTime);
         SubtractVec3(&dd, f.pos, c);
         if (PSVECDotProduct(&dd, &relative_velocity) > 0.001f) {
             ToBoxSpace(&local_point, &back, &f);
@@ -1787,7 +1787,7 @@ void BoxSphereShape::CollideGround(void) {
                     rb->VelAt(&vel, &w);
                     f32 vn = PSVECDotProduct(&vel, &nrm);
                     AddScaledVec3(&vt, vel, nrm, -vn);
-                    AddScaledVec3(acc, *acc, vt, 1.0f / 59.94f);
+                    AddScaledVec3(acc, *acc, vt, kFrameTime);
                     f32 am = PSVECMag(acc);
                     if (am > 0.02f) {
                         f32 s = 0.02f / am;
@@ -1848,7 +1848,7 @@ void BoxSphereShape::CollideGround(void) {
             rb->AddForceAt(drag, this->world_center);
             f32 lift = 1000.0f + 0.1f * sub;
             sub = MinF(sub, 2.0f * GetRadius());
-            up.y = 9.81f * (lift * (vol * sub));
+            up.y = kGravity * (lift * (vol * sub));
             up.x = 0.0f;
             up.z = 0.0f;
             rb->AddForceAt(up, this->world_center);

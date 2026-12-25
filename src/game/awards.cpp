@@ -618,7 +618,7 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
         }
         break;
     case 2: {
-        r->t = MinF(1.0f, 5.0f / 59.94f + r->t);
+        r->t = MinF(1.0f, 5.0f / kFramesPerSecond + r->t);
         if (FAbs(r->t - 1.0f) <= FLT_EPSILON) {
             r->state = 3;
         }

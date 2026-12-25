@@ -426,7 +426,7 @@ public:
         int all = AllStunts();
         if (all) {
             ready = 1;
-            stuntTime += 1.0f / 59.94f;
+            stuntTime += kFrameTime;
             if (onlyStunts && stunts.count > 0) {
                 SetResult(1);
             }
@@ -1048,7 +1048,7 @@ inline void Challenge::Update(void) {
     ChallengeBase::Update();
     if (!IsDone()) {
         Collect();
-        time += 1.0f / 59.94f;
+        time += kFrameTime;
         if (time >= limit) {
             SetResult(3);
         }
@@ -1063,7 +1063,7 @@ inline void Challenge::Update(void) {
                 GetGameMode()->OnCarFinish(gCarBodies[i], i);
             }
         }
-        endTime += 1.0f / 59.94f;
+        endTime += kFrameTime;
         if (cont) {
             if (IsPassed() && GetTutorialLevelInEvent() == gTutorialChallengeIndex) {
                 gTutorialPassedNewLevel = 1;

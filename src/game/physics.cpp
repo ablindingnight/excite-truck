@@ -321,7 +321,7 @@ f32 GetSlowMotionScale(void) { return gSlowMotionScale; }
 // Sets the frame and the physics time (frame times 0.016683351).
 void SetPhysicsFrame(s32 frame) {
     gPhysicsFrame = frame;
-    gPhysicsTime = (1.0f / 59.94f) * frame;
+    gPhysicsTime = kFrameTime * frame;
 }
 
 void PhysicsUpdateFade(void) { UpdateFadeState(); }

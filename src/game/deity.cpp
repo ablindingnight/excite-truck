@@ -114,7 +114,7 @@ void GetTeleportSpot(CarPlace* t, const ILPos* at) {
         }
     }
     t->place.pos.y += Ft(25.0f);
-    t->vel.y = -0.5f * 9.81f;
+    t->vel.y = -0.5f * kGravity;
 }
 
 u32 GetForwardTrackDistance(u32 from, u32 to, u32 length) {
@@ -165,7 +165,7 @@ inline void DeityCar::CountCrossing(IdealPoint* from, IdealPoint* to) {  /* Name
         for (IdealPoint* p = from->next, *e = to->next; p != e; p = p->next) {
             if (p->ilpos == 0) {
                 f32 now = gPhysicsTime;
-                f32 tm = now - (1.0f / 59.94f) * (f32)(idx + 1) / 16.0f;
+                f32 tm = now - kFrameTime * (f32)(idx + 1) / 16.0f;
                 RecordCrossing(idx, tm);
                 break;
             }
@@ -737,7 +737,7 @@ void ProcessGreenFlagActivation(void) {
         }
     }
     if (gWaitingForGreenFlag == 1 && IsLoadingActive()) {
-        gGreenFlagMessageTime += 1.0f / 59.94f;
+        gGreenFlagMessageTime += kFrameTime;
     }
     if (gWaitingForGreenFlag == 1 && now > gGreenFlagMessageTime) {
         DebugPrint("deity: green flag!");
@@ -862,7 +862,7 @@ void ResetDeityRace(void) {
         gDeityAI->Reset();
     }
     f32 now = gPhysicsTime;
-    SetGreenFlagTime(2.0f * (1.0f / 59.94f) + now);
+    SetGreenFlagTime(2.0f * kFrameTime + now);
     bool solo = gDeityCarCount == 1;
     f32 left = solo ? 0.0f : -kGridColumnOffset;
     f32 right = solo ? 0.0f : kGridColumnOffset;

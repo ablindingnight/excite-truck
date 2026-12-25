@@ -335,12 +335,12 @@ void CrashMode::Update(void) {
         if (FAbs(race_car->damage) <= FLT_EPSILON) {
             continue;
         }
-        crash_state->elapsed += 1.0f / 59.94f;
+        crash_state->elapsed += kFrameTime;
         // Accumulate crash damage from velocity and spin, awarding the threshold score once elapsed.
         if (!crash_state->scored) {
             f32 spin = PSVECMag(&race_car->avel);
             f32 speed = PSVECMag(&race_car->vel);
-            crash_state->damage += (1.0f / 59.94f) * (gCrashSpeedDamage * speed + gCrashSpinDamage * spin);
+            crash_state->damage += kFrameTime * (gCrashSpeedDamage * speed + gCrashSpinDamage * spin);
             if (!IsTutorialCrash() && crash_state->elapsed > gMinCrashScoreTime) {
                 crash_state->score = -1;
                 for (int j = 0; j < count; j++) {
@@ -384,11 +384,11 @@ void CrashMode::Update(void) {
                     failSnd->Play();
                 }
             } else {
-                crash_state->pump = MaxF(crash_state->pump - (1.0f / 59.94f) / 6.0f, 0.15f);
+                crash_state->pump = MaxF(crash_state->pump - kFrameTime / 6.0f, 0.15f);
             }
         } else {
             if (!crash_state->boosted) {
-                crash_state->pump = MaxF(crash_state->pump - (1.0f / 59.94f) / 1.5f, 0.0f);
+                crash_state->pump = MaxF(crash_state->pump - kFrameTime / 1.5f, 0.0f);
             }
             if (now - crash_state->time > gCrashRecoveryWindow / 3.0f) {
                 done = 1;

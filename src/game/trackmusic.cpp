@@ -597,7 +597,7 @@ void DrawTrackMusicMenu(void) {
     }
     ResetTransformMatrix(&camera);
     SetRenderCamera(&camera);
-    SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
+    SetupCameraProjection(1.0f, 1000.0f, DegToRad(kDefaultFovDeg));
     DrawDashSolidRect(0x7F000000, (-428.0f), 241.0f, 855.0f, 482.0f);
     FlushDashDrawing();
     if (gTrackMusicLayout != 0) {

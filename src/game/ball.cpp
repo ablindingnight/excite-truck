@@ -136,7 +136,7 @@ public:
         mtx = m;
         CollVolume::Transform();
         if (DbgFlag(0x80)) {
-            vel.Set(0.0f, -2.0f * 9.81f, 0.0f);
+            vel.Set(0.0f, -2.0f * kGravity, 0.0f);
         } else if (DbgFlag(0x10)) {
             RVec3 d;
             ScaleVector(&d, m.rot.z, 0.707f);

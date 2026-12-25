@@ -223,7 +223,7 @@ inline void Trailer::Update(void) {
         ApplyJointSpringDamping(&hitch);
         int over = hitch.load > hitch.limit;
         if (over) {
-            slack += 1.0f / 59.94f;
+            slack += kFrameTime;
         }
         if (slack > 5.0f && car->speed > Mph(5.0f)) {
             slack = 0.0f;

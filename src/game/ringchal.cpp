@@ -904,14 +904,14 @@ static inline int RingLevelFromPoints(int points) {
 // up to total_score a point at a time with rctally.sfx looping, and fades longcheer.sfx out after a 10 or 15 point set.
 inline void Arena::Tally(void) {
     if (!done) {
-        star_pulse_time += 1.0f / 59.94f;
+        star_pulse_time += kFrameTime;
         if (star_pulse_time > 1.75f) {
             star_pulse_time = 0.0f;
         }
         if (timer.Expired()) {
             done = 1;
         } else if (GetTimeToGreenFlag() <= 0.0f) {
-            timer.t -= 1.0f / 59.94f;
+            timer.t -= kFrameTime;
         }
     }
     if (curSet > 0) {
@@ -1718,7 +1718,7 @@ inline void RingChalMaster::Update(void) {
         for (i = 0; i < players.count; i++) {
             if (!IsDone()) {
                 if (players[i]->Stuck()) {
-                    players[i]->stuck_time += 1.0f / 59.94f;
+                    players[i]->stuck_time += kFrameTime;
                 }
                 arena.Step(players[i]);
             }

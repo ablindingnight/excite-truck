@@ -228,7 +228,7 @@ void Obstacle::Init(BodyDesc* d) {
     CollVolume::PostUpdate();
     shape = 0;
     corners = 1;
-    k = 1.5f * (9.81f * q->mass / 0.03f);
+    k = 1.5f * (kGravity * q->mass / 0.03f);
     skin = q->friction;
     origin.x = 0.0f;
     origin.y = 0.0f;
@@ -416,7 +416,7 @@ void Obstacle::Init(BodyDesc* d) {
     case 18:
         shape = new ("obs-tubevolume")
             TubeShape(this, ObFrameOf(this), 0.9f * k, skin, q->shape.f[0], q->shape.f[1] / 2.0f - q->shape.f[0]);
-        this->spin_friction_limit = (1.0f / 59.94f) * q->shape.f[2] / q->shape.f[0];
+        this->spin_friction_limit = kFrameTime * q->shape.f[2] / q->shape.f[0];
         AddBodyCorner(this, RVec3(q->shape.f[0], q->shape.f[0], 0.0f), spring / 2.0f);
         corners = 1;
         break;
@@ -556,8 +556,8 @@ void Obstacle::Update(void) {
             vel.z = 0.0f;
         } else if (!hold_rest_pose) {
             RigidBody::Update();
-            ScaleVector(&vel, vel, 1.0f - 0.01f * (1.0f / 59.94f));
-            ScaleVector(&avel, avel, 1.0f - 0.01f * (1.0f / 59.94f));
+            ScaleVector(&vel, vel, 1.0f - 0.01f * kFrameTime);
+            ScaleVector(&avel, avel, 1.0f - 0.01f * kFrameTime);
             if (spin_friction_limit > 0.0f) {
                 ApplyObstacleSpinFriction(this);
             }
@@ -668,7 +668,7 @@ public:
     virtual void Push(RVec3* velocity_delta, RVec3* local_offset) {
         RVec3 push;
         RVec3 at;
-        f32 s = mass / (1.0f / 59.94f);
+        f32 s = mass / kFrameTime;
         ScaleVector(&push, *velocity_delta, s);
         AddVec3(&at, mtx.pos, *local_offset);
         OnHit(&push, &at, 100, 0);

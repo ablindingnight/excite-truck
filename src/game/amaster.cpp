@@ -123,7 +123,7 @@ void UpdateArenaMaster(void) {
     gCurrentArenaMaster->Update();
     UpdateTutorial();
     if (gCurrentArenaMaster->IsDone()) {
-        gTimeSinceArenaDone += 1.0f / 59.94f;
+        gTimeSinceArenaDone += kFrameTime;
     } else {
         gTimeSinceArenaDone = 0.0f;
     }

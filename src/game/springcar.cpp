@@ -146,7 +146,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
         t = time / ramp;
         t = Clamp(t, 0.0f, 1.0f);
         target = Lerp(entrySpeed, targetSpeed, t);
-        AddScaledVec3(&p, car->mtx.pos, v, 1.0f / 59.94f);
+        AddScaledVec3(&p, car->mtx.pos, v, kFrameTime);
         dist = PlaneDist(&n, &p, &owner->frame->pos);
         // x and side are never used; the shipped game computes them anyway.
         f32 x = this->dist;
@@ -169,14 +169,14 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
             total = extra + pen;
             ScaleVector(&f, n, total);
             AddVec3(acc, *acc, f);
-            f32 k = car->mass / (1.0f / 59.94f);
+            f32 k = car->mass / kFrameTime;
             ScaleVector(&imp, f, k);
             climbMax = Mph(1.0f);
             if (v.y > climbMax && car->groundedWheels == 0) {
                 f32 mass = car->mass;
                 f32 q = 0.1f * v.y;
                 q = MinF(climbMax, q);
-                imp.y = -q * (mass / (1.0f / 59.94f));
+                imp.y = -q * (mass / kFrameTime);
             }
             pen += extra;
             RVec3 at = car->mtx.rot.z;
@@ -198,7 +198,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
             car->push.y = 0.0f;
             car->push.z = 0.0f;
         }
-        time += 1.0f / 59.94f;
+        time += kFrameTime;
         if (time > 0.2f + ramp && !ramping) {
             owner = 0;
         }
@@ -221,7 +221,7 @@ void SpringWall::Set(CollShape* w, SpringCar* car, const RVec3* other) {
         RVec3 p;
         f32 k;
         n = w->frame->rot.x;
-        AddScaledVec3(&p, car->mtx.pos, car->vel, -(1.0f / 59.94f));
+        AddScaledVec3(&p, car->mtx.pos, car->vel, -kFrameTime);
         if (other && PSVECDotProduct(other, &n) < 0.0f) {
             ScaleVector(&n, n, -1.0f);
         }
@@ -354,7 +354,7 @@ void Lift::Step(SpringCar* car, f32 rate) {
                 if (++count > 4) {
                     t = gPhysicsTime;
                     f32 m = Clamp(1.0f - r, 0.0f, 1.0f);
-                    f = 9.81f * (m * car->mass);
+                    f = kGravity * (m * car->mass);
                     state = 0;
                     while (--count) {
                         Apply(car);

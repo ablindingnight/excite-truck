@@ -784,7 +784,7 @@ static inline void Offset(V2& q, const V2& p, const V2& d, f32 s) {
 /* The point a little behind the truck along its heading. */
 static inline void TailPoint(V2& q, const V2& p, CarBody* truck) {
     V2C dir(truck->vel.x, truck->vel.z);
-    Offset(q, p, dir, -5.0f * (1.0f / 59.94f));
+    Offset(q, p, dir, -5.0f * kFrameTime);
 }
 
 // Seconds a gate adds.
@@ -2062,8 +2062,8 @@ inline void ZoneMaster::UpdateCars(void) {
                     }
                 }
                 // Tick down the remaining clock, check sudden-death timeout, and pop expired ring bonuses.
-                zone_car->clock = MaxF(Boosting(GetRaceCarRec(i)) ? 0.5f : 0.0f, zone_car->clock - 1.0f / 59.94f);
-                if (!zone_car->AddTime(-(1.0f / 59.94f)) && !missflag->Playing()) {
+                zone_car->clock = MaxF(Boosting(GetRaceCarRec(i)) ? 0.5f : 0.0f, zone_car->clock - kFrameTime);
+                if (!zone_car->AddTime(-kFrameTime) && !missflag->Playing()) {
                     missflag->Play();
                 }
                 if (!gZoneSuddenDeath && NearZero(zone_car->clock)) {
@@ -2117,7 +2117,7 @@ inline void ZoneMaster::Update(void) {
     if (!IsDone()) {
         UpdateCars();
     } else {
-        results_delay = MaxF(0.0f, results_delay - 1.0f / 59.94f);
+        results_delay = MaxF(0.0f, results_delay - kFrameTime);
         if (FAbs(results_delay) <= FLT_EPSILON) {
             int car = GetPlayerCarIndex(0);
             hud.Update(&cars[car]);

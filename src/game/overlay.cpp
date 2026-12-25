@@ -1063,7 +1063,7 @@ void DrawReplayOverlay(int) {
     UpdateOverlayFrameTime();
     ResetTransformMatrix(&cam);
     SetRenderCamera(&cam);
-    SetupCameraProjection(kOverlayFullScale, 1000.0f, DegToRad(82.5f));
+    SetupCameraProjection(kOverlayFullScale, 1000.0f, DegToRad(kDefaultFovDeg));
     gRaceInfoData.player = 0;
     gRaceInfoData.view = GetViewCar(0);
     gRaceInfoData.racer = GetCarInfo(gRaceInfo->view);

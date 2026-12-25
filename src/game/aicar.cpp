@@ -672,9 +672,9 @@ void UpdateAiLostTime(AIDriver* driver) {
         }
     }
     if (!ok) {
-        driver->times.lost += 254.0f / 59.94f;
+        driver->times.lost += 254.0f / kFramesPerSecond;
     } else {
-        f32 v = driver->times.lost - 254.0f / 59.94f;
+        f32 v = driver->times.lost - 254.0f / kFramesPerSecond;
         driver->times.lost = MaxF(v, 0.0f);
     }
 }
@@ -1364,11 +1364,11 @@ void CalculateThrottleBrakeSplit(f32* throttle, f32* brake, s32* sign, f32 targe
         return;
     }
     if (AbsFloat(current_speed) < Mph(1.0f) || SignBit(acceleration) == SignBit(current_speed)) {
-        *throttle = AbsFloat(acceleration) / (0.5f * 9.81f);
+        *throttle = AbsFloat(acceleration) / (0.5f * kGravity);
         *brake = 0.0f;
     } else {
         *throttle = 0.0f;
-        *brake = AbsFloat(acceleration) / (1.2f * 9.81f);
+        *brake = AbsFloat(acceleration) / (1.2f * kGravity);
     }
     *sign = target_speed > 0.0f ? 1 : -1;
 }
@@ -1389,7 +1389,7 @@ void AiRefreshDrivingState(AIDriver* driver) { RefreshAiDrivingState(driver); }
 void UpdateActiveAiCar(AIDriver* driver) {
     LogAiDriverState(driver, 0);
     f32 v = driver->body->speed;
-    gAiDistanceAccumulator += (2.0f * (1.0f / 59.94f)) * v;
+    gAiDistanceAccumulator += (2.0f * kFrameTime) * v;
     gProxerPtr->SetActive(driver->index, 1);
     DecayAiSteerDamp(driver);
     UpdateAIDrivingConditions(driver);
@@ -1431,7 +1431,7 @@ void ReactToAICarThrown(AIDriver* driver) {
             f32 s = RandomInt(3, 2) ? -1.0f : 1.0f;
             CarBody* car = driver->body;
             f32 v = car->mass;
-            f32 k = 59.94f * (1000.0f * v) * s;
+            f32 k = kFramesPerSecond * (1000.0f * v) * s;
             RVec3 torque;
             ScaleVector(&torque, car->mtx.rot.x, k);
             driver->body->AddTorque(torque);
@@ -1749,7 +1749,7 @@ int ConsiderAvoidTarget(AIDriver* driver, const NearCar* nearby_car) {
 // toward the point pitLine to the side of the line position, by that blend.
 void BlendAiToPitLine(AIDriver* driver, V2* target_pos) {
     if (driver->pitStep && driver->mode != 1) {
-        driver->pitBlend += 0.5f * (1.0f / 59.94f);
+        driver->pitBlend += 0.5f * kFrameTime;
         f32 k = driver->pitBlend;
         f32 off = driver->pitLine;
         V2 tgt;
@@ -1781,7 +1781,7 @@ void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos) {
         if (FindAIObstacleGap(driver->body, &hit, 0, o)) {
             f32 t = driver->now.time;
             f32 lo = t - 0.9f;
-            f32 hi = 4.0f * (1.0f / 59.94f) + driver->times.last_obstacle_time;
+            f32 hi = 4.0f * kFrameTime + driver->times.last_obstacle_time;
             t = MinF(t, hi);
             t = MaxF(t, lo);
             driver->times.last_obstacle_time = t;
@@ -2329,7 +2329,7 @@ void UpdateAiCarControls(AIDriver* d) {
             int tap = GetOrbitTurboTap();
             int go =
                 IsAboveOrbitThrottle(d->ctl.throttle) &&
-                (!tap || d->now.time - d->times.airborne_start > 1.0f / 59.94f);
+                (!tap || d->now.time - d->times.airborne_start > kFrameTime);
             int heat = d->body->engineHeat >= 0.55f;
             if (go) {
                 if (!heat || late) {
@@ -2361,7 +2361,7 @@ void UpdateAiCarControls(AIDriver* d) {
     }
     f32 v = d->now.speed;
     if (v > Mph(100.0f)) {
-        f32 over = Clamp(d->drive.target.speed - v, 0.0f, Mph(120.0f) * (1.0f / 59.94f));
+        f32 over = Clamp(d->drive.target.speed - v, 0.0f, Mph(120.0f) * kFrameTime);
         if (over > 0.0f && FAbs(steer) < 0.05f && IsWithinOrbitRjDistance(d->index)) {
             const ValMatrix& frame = d->Body()->mtx;
             RVec3 n;
@@ -2377,7 +2377,7 @@ void UpdateAiCarControls(AIDriver* d) {
             f32 inv = 1.0f / m;
             ScaleVector(&dir, dir, inv);
             dir.y *= 1.1f;
-            f32 k = over * d->Body()->mass / (1.0f / 59.94f);
+            f32 k = over * d->Body()->mass / kFrameTime;
             ScaleVector(&dir, dir, k);
             d->Body()->AddForceAt(dir, frame.pos);
         }

@@ -286,7 +286,7 @@ int GetReplayCameraInput(void) {
         } else {
             camMode = prev;
         }
-        gReplayCameraModeTime += 1.0f / 59.94f;
+        gReplayCameraModeTime += kFrameTime;
     }
     return camMode;
 }
@@ -397,7 +397,7 @@ void RunDebugReplay(void) {
         SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
         ResetTransformMatrix(&cam);
         SetRenderCamera(&cam);
-        SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
+        SetupCameraProjection(1.0f, 1000.0f, DegToRad(kDefaultFovDeg));
         f32 a = 0.0f;
         f32 b = 0.0f;
         GetScriptMovieRange(&a, &b);
@@ -795,7 +795,7 @@ void RunReplay(void) {
         SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
         ResetTransformMatrix(&cam);
         SetRenderCamera(&cam);
-        SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
+        SetupCameraProjection(1.0f, 1000.0f, DegToRad(kDefaultFovDeg));
         if (exiting) {
             DrawFade2(frames / 59.0f);
             SetPrimaryOnlyFlag();

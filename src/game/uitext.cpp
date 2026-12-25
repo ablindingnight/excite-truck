@@ -56,7 +56,7 @@ void FreeUIText(void) {
 // projection scale.
 void BeginUIText(void) {
     ValMatrix cam;
-    SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
+    SetupCameraProjection(1.0f, 1000.0f, DegToRad(kDefaultFovDeg));
     ResetTransformMatrix(&cam);
     cam.pos.z = -(gScreenWidth / 2) / gProjectionScale;
     SetRenderCamera(&cam);

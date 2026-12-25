@@ -838,7 +838,7 @@ void PartSys::Integrate(ValVec3* out, const Particle* particle, f32 age) {
     ValVec3 v;
     fall = 0.5f * age * (1.0f + (1.5f * drag * a) * (a * 0.33f - 8.0f / 9.0f));
     ScaleVector(&v, particle->vel, damp);
-    v.y -= 9.81f * gravity * fall;
+    v.y -= kGravity * gravity * fall;
     AddScaledVec3(out, particle->pos, v, age);
 }
 

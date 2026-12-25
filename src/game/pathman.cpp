@@ -245,14 +245,14 @@ inline void PathMan::Update(void) {
         PathClient* c = &clients[i];
         if (c->active || c->grounded) {
             if (c->active) {
-                StepPathFollower(c->follower, (1.0f / 59.94f) * c->speed);
+                StepPathFollower(c->follower, kFrameTime * c->speed);
             }
             ValMatrix mtx;
             RVec3 vel;
             RVec3 spin;
             if (EvalPathFollower(c->follower, &mtx, &vel, &spin)) {
-                ScaleVector(&vel, vel, 59.94f);
-                ScaleVector(&spin, spin, 59.94f);
+                ScaleVector(&vel, vel, kFramesPerSecond);
+                ScaleVector(&spin, spin, kFramesPerSecond);
                 if (c->grounded) {
                     mtx.pos.y = GetGroundHeightNoHint(mtx.pos.x, mtx.pos.z) + c->groundOffset;
                 }

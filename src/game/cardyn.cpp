@@ -1875,7 +1875,7 @@ const f32 kSolverSubstepCount = 12.0f;
 const f32 kSolverStepDuration = 0.0192f;
 const f32 kSolverSubstepFraction = 0.08333f;
 // Subtracted from the vertical acceleration each substep.
-const f32 kSolverGravity = 9.81f;
+const f32 kSolverGravity = kGravity;
 // Linear velocity is clamped to +-200 and angular velocity to +-20 on each axis inside each substep, after the
 // acceleration and before the velocity is integrated.
 const f32 kSolverLinearVelocityUpperBound = 200.0f;

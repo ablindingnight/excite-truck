@@ -422,7 +422,7 @@ int IdealFollower::Track(V2* position, f32* progress) {
             b += 1.0f;
         }
         b += il.t;
-        *progress = (1.0f / 59.94f) * (1.0f - a / b);
+        *progress = kFrameTime * (1.0f - a / b);
     }
     if (last && (r == 2 || r == 0)) {
         f32 now = gPhysicsTime;
@@ -446,8 +446,8 @@ int IdealFollower::Track(V2* position, f32* progress) {
         if (speed < (-length / 2.0f)) {
             speed = speed + length;
         }
-        speed *= 59.94f;
-        f32 ls = 59.94f * (lateral - oldLateral);
+        speed *= kFramesPerSecond;
+        f32 ls = kFramesPerSecond * (lateral - oldLateral);
         latSpeed = Lerp(ls, latSpeed, 0.93f);
     }
     prev = il.seg;

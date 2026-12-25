@@ -171,10 +171,10 @@ void CarGear::Compute(int car) {
             target = gear;
         }
     }
-    sinceShift += 1.0f / 59.94f;
+    sinceShift += kFrameTime;
     // A shift takes up to 0.25 s; meanwhile shift_throttle_adjustment cuts (upshift) or blips (downshift) the throttle.
     if (gear != selected_gear) {
-        shiftTime += 1.0f / 59.94f;
+        shiftTime += kFrameTime;
         if (selected_gear < 1 || gear < 1 || shiftTime > 0.25f) {
             prev = gear;
             gear = selected_gear;

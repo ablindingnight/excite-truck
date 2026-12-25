@@ -565,7 +565,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
     }
     if (!IsPhysicsPaused()) {
         for (int i = 0; i < kRaceCarSlots; i++) {
-            f32 v = gCamZoomTimers[i] - 1.0f / 59.94f;
+            f32 v = gCamZoomTimers[i] - kFrameTime;
             gCamZoomTimers[i] = (0.0f > v) ? 0.0f : v;
         }
     }
@@ -655,7 +655,7 @@ struct CamMount {
     u8 on;       // offset 0x1C
 };
 
-f32 gCameraFov = DegToRad(82.5f);  // default field of view
+f32 gCameraFov = DegToRad(kDefaultFovDeg);  // default field of view
 u8 gTvCamInCar;
 f32 gCameraFarPlane;
 u8 gCrashCameraActive;

@@ -448,7 +448,7 @@ void CarChunks::Step(void) {
         s32 state = src_chunk->state;
         ValVec3 velocity;
         ScaleVector(&velocity, src_chunk->vel, drag);
-        velocity.y = velocity.y - 9.81f * dt * grav;
+        velocity.y = velocity.y - kGravity * dt * grav;
         ValVec3 position = src_chunk->frame.pos;
         s16 slot = src_chunk->slot;
         if (state == 2) {
@@ -591,7 +591,7 @@ void TerrainChunks::Step(void) {
         s32 state = src_chunk->state;
         ValVec3 velocity;
         ScaleVector(&velocity, src_chunk->vel, drag);
-        velocity.y = velocity.y - 9.81f * dt * grav;
+        velocity.y = velocity.y - kGravity * dt * grav;
         ValVec3 position = src_chunk->frame.pos;
         s16 slot = src_chunk->slot;
         if (state == 2) {
@@ -724,7 +724,7 @@ void WoodChunks::Step(void) {
         }
         ValVec3 velocity;
         ScaleVector(&velocity, src_chunk->vel, drag);
-        velocity.y -= 9.81f * dt * grav;
+        velocity.y -= kGravity * dt * grav;
         AddScaledVec3(&out->frame.pos, src_chunk->frame.pos, velocity, dt);
         out->frame.rot = gChunkSpins[src_chunk->spin].rot;
         out->vel = velocity;

@@ -80,7 +80,7 @@ void DrawWindowCursor(void) {
         ValMatrix m;
         f32 x;
         f32 y;
-        SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
+        SetupCameraProjection(1.0f, 1000.0f, DegToRad(kDefaultFovDeg));
         ResetTransformMatrix(&m);
         SetRenderCamera(&m);
         x = gPointerX - 320.0f;
@@ -132,7 +132,7 @@ void RenderWidgetWindows(void) {
             ValVec3 t;
             SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
             ResetTransformMatrix(&m);
-            SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
+            SetupCameraProjection(1.0f, 1000.0f, DegToRad(kDefaultFovDeg));
             v.Set(-(f32)w->x, w->y, 0.0f);
             MulVecM(&t, &v, &m.rot);
             AddVec3(&m.pos, m.pos, t);

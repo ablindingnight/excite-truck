@@ -69,10 +69,10 @@ struct BodyDesc;
 f32 CalculatePositionWithAcceleration(f32 p, f32 v, f32 a, f32 t) { return p + v * t + t * (0.5f * a * t); }
 
 // The time for a - b frames at 0.016683351 seconds each.
-f32 FramesToSeconds(s32 a, s32 b) { return (1.0f / 59.94f) * (a - b); }
+f32 FramesToSeconds(s32 a, s32 b) { return (kFrameTime) * (a - b); }
 
 // The time for a - b frames at 0.0192 seconds each.
-f32 PacketFrameTime(s32 a, s32 b) { return 0.0192f * FramesToSeconds(a, b) / (1.0f / 59.94f); }
+f32 PacketFrameTime(s32 a, s32 b) { return 0.0192f * FramesToSeconds(a, b) / kFrameTime; }
 
 // Blends from a to b with a weight for each axis.
 RVec3 InterpolatePosition(const RVec3& a, const RVec3& b, const RVec3& t) {

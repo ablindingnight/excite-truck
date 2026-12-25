@@ -350,7 +350,7 @@ void UpdatePhysicsTick(void) {
     // Step terrain morphs, AI, drivers, collisions, and weather unless paused outside playback.
     if (net || !paused) {
         for (int i = 0; i < 75; i++) {
-            SetHeightMorphSpeed(i, 59.94f * (gWorldMorphWeights[i] - gPrevWorldMorphWeights[i]));
+            SetHeightMorphSpeed(i, kFramesPerSecond * (gWorldMorphWeights[i] - gPrevWorldMorphWeights[i]));
             gPrevWorldMorphWeights[i] = gWorldMorphWeights[i];
         }
         s32 k = gWorldMorphTestIndex;
@@ -376,7 +376,7 @@ void UpdatePhysicsTick(void) {
         NormalizeNextPhob();
         gPhysicsTickMessageBuffer.queue.size = 0;
         ApplyPendingCarSetups();
-        UpdatePhysDrivers(1.0f / 59.94f);
+        UpdatePhysDrivers(kFrameTime);
         CollectActivePhobs();
         if (!net) {
             CollidePhobs(gActivePhobs, gActivePhobCount);
@@ -391,7 +391,7 @@ void UpdatePhysicsTick(void) {
         gExternalImpulseCount = 0;
         UpdateWeatherEffects();
     } else {
-        UpdatePhysDrivers(1.0f / 59.94f);
+        UpdatePhysDrivers(kFrameTime);
     }
     // Check lap crossings, advance the physics frame when unpaused, and restore screenshot pause.
     ProcessLapCrossings();
@@ -1055,7 +1055,7 @@ void ConvertPTimeToPhysicsTime(void) { GamePanic("ConvertPTimeToPhysicsTime: bad
 void ConvertPhysicsTickToPTime(void) { GamePanic("ConvertPhysicsTickToPTime: bad approximation"); }
 void ConvertPTimeToPhysicsTick(void) { GamePanic("ConvertPTimeToPhysicsTick: bad approximation"); }
 
-f32 GetPhysicsTimeDeviation(void) { return (1.0f / 59.94f) * GetPhysicsTickDeviation(&gPhysicsClock); }
+f32 GetPhysicsTimeDeviation(void) { return (kFrameTime) * GetPhysicsTickDeviation(&gPhysicsClock); }
 
 void PhobPrint(const char* fmt, ...) {}
 
@@ -1091,7 +1091,7 @@ StatePacket* PackPhysicsState(void) {
     }
     SetSoundListenerCount(gPhysViewCount);
     f32 now = gPhysicsTime;
-    p->time = (1.0f / 59.94f) * (gPhysicsTickAlpha - 1.0f) + now;
+    p->time = kFrameTime * (gPhysicsTickAlpha - 1.0f) + now;
     for (i = 0; i < gPhobCount; i++) {
         gPhobArray[i]->FillDrawState(buf);
     }

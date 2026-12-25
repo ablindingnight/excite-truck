@@ -168,7 +168,7 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* setup) {
         int front = !(i & 2);
         int left = !(i & 1);
         f32 share = front ? setup->balance : 1.0f - setup->balance;
-        f32 load = 9.81f * (0.5f * share * setup->mass);
+        f32 load = kGravity * (0.5f * share * setup->mass);
         f32 t = front ? setup->ftrack : setup->rtrack;
         f32 px = 0.5f * t * (left ? kMassListMinusOne : 1.0f);
         x->wheel_anchors[i] = MVec4(

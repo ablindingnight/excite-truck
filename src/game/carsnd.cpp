@@ -250,7 +250,7 @@ void CarSound::Update() {
         if (hit) {
             boostLoopVolume = 1.0f;
         } else {
-            float f = boostLoopVolume - 4.0f * (1.0f / 59.94f);
+            float f = boostLoopVolume - 4.0f * kFrameTime;
             boostLoopVolume = MaxF(0.0f, f);
         }
         if (hit || boostLoopVolume > 0.001f) {
@@ -382,7 +382,7 @@ void CarSound::Update() {
                 fade = MinF(fade, 1.0f);
                 dirtSkid->SetVolume(0.4f * (t * fade));
                 dirtSkid->PlayLoop();
-                driftTime += 1.0f / 59.94f;
+                driftTime += kFrameTime;
             }
         }
         if (!shown) {

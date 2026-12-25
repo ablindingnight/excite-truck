@@ -95,7 +95,7 @@ void Corner::Hit(RigidBody* body) {
         body->VelAt(&point_velocity, &world_pos);
         f32 vn = PSVECDotProduct(&point_velocity, &n);
         AddScaledVec3(&tangent_velocity, point_velocity, n, -vn);
-        AddScaledVec3(&vel, vel, tangent_velocity, 1.0f / 59.94f);  // one NTSC frame
+        AddScaledVec3(&vel, vel, tangent_velocity, kFrameTime);  // one NTSC frame
         f32 mag = PSVECMag(&vel);
         if (mag > 0.02f) {
             f32 s = 0.02f / mag;

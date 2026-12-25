@@ -8,6 +8,14 @@
 #include "game/argb.h"
 #include "game/valvec3.h"
 
+// The game runs at the NTSC field rate: one physics step and one frame are 1/59.94 s.
+#define kFramesPerSecond 59.94f
+#define kFrameTime (1.0f / kFramesPerSecond)
+// Gravity in m/s^2.
+#define kGravity 9.81f
+// The cameras' usual field of view, in degrees (used as DegToRad(kDefaultFovDeg)).
+#define kDefaultFovDeg 82.5f
+
 class ModuleTag;
 
 void RegisterModuleTag(ModuleTag* tag);

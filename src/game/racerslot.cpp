@@ -149,7 +149,7 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
         cam->reset = 0;
     }
     // Smoothly track the car, orbit behind it above ground height, and ease into slow-motion camera pose.
-    s->t += (1.0f / 59.94f) * (gPhysicsFrame - s->frameNo);
+    s->t += kFrameTime * (gPhysicsFrame - s->frameNo);
     if (gPhysicsFrame != s->frameNo) {
         ValVec3 at = cam->carFrame.pos;
         AddScaledVec3(&at, at, cam->carFrame.rot.y, 0.7f);

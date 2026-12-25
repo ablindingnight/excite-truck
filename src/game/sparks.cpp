@@ -574,7 +574,7 @@ void SparkSys::Emit(int n, const ValVec3* pos, const ValVec3* vel, f32 spread) {
 void SparkSys::Step(void) {
     f32 age = GetWorldTime() - life;
     f32 dt = GetWorldFrameTime();
-    f32 g = 9.81f * dt;
+    f32 g = kGravity * dt;
     f32 down = 0.2f * g;
     f32 drag = 1.0f - (0.5f * dt);
     Spark* out = pts;
@@ -660,7 +660,7 @@ void ShardSys::Reset(void) { count = 0; }
 void ShardSys::Step(void) {
     f32 age = GetWorldTime() - 2.0f;
     f32 dt = GetWorldFrameTime();
-    f32 down = 0.75f * (9.81f * dt);
+    f32 down = 0.75f * (kGravity * dt);
     Shard* out = pts;
     for (int i = 0; i < count; i++) {
         Shard* s = &pts[i];

@@ -81,7 +81,7 @@ PSys::PSys(int nPart, int nStick, int nAnchor, int nLink) {
     this->nLink = 0;
     dt = 1.0f / 60.0f;
     gravity.x = 0.0f;
-    gravity.y = -9.81f;
+    gravity.y = -kGravity;
     gravity.z = 0.0f;
     up.x = 0.0f;
     up.y = 1.0f;

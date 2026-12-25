@@ -275,7 +275,7 @@ public:
             ClearRenderScreen(2);
             ResetTransformMatrix(&cam);
             SetRenderCamera(&cam);
-            SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
+            SetupCameraProjection(1.0f, 1000.0f, DegToRad(kDefaultFovDeg));
             DrawBackground();
             DrawMessage(const_cast<char*>(cfg->title), cfg->text);
             y = -70.0f;
@@ -346,7 +346,7 @@ public:
         ClearRenderScreen(2);
         ResetTransformMatrix(&cam);
         SetRenderCamera(&cam);
-        SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
+        SetupCameraProjection(1.0f, 1000.0f, DegToRad(kDefaultFovDeg));
         DrawBackground();
         DrawMessage(const_cast<char*>(message->title), message->text);
         f32 frac = message->frac;

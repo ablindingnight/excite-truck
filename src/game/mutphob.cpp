@@ -78,7 +78,7 @@ void LoadPhobConfig(PhobConfig* config, ValueNode* node) {
     config->mx = node->GetFloat("mx");
     config->my = node->GetFloat("my");
     config->mz = node->GetFloat("mz");
-    config->spring = node->GetFloat("spring", 1.5f * (9.81f * config->mass / 0.03f));
+    config->spring = node->GetFloat("spring", 1.5f * (kGravity * config->mass / 0.03f));
     config->friction = node->GetFloat("friction", 1.0f);
     if (node->Has("surf_type")) {
         config->surf = GetSurfaceTypeId(node->GetValue("surf_type"));
@@ -215,8 +215,8 @@ void MutPhob::Update(void) {
         SwingMutPhobUpright(this, now);
     } else if (now < time + maxLife) {
         RigidBody::Update();
-        ScaleVector(&vel, vel, 1.0f - 0.01f * (1.0f / 59.94f));
-        ScaleVector(&avel, avel, 1.0f - 0.01f * (1.0f / 59.94f));
+        ScaleVector(&vel, vel, 1.0f - 0.01f * kFrameTime);
+        ScaleVector(&avel, avel, 1.0f - 0.01f * kFrameTime);
     } else {
         ParkMutPhob(this);
         nImp = 0;

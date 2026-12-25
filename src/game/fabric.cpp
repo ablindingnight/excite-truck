@@ -659,7 +659,7 @@ void UniformFabricMan::Add(Quad* quad, void* tex, ValueNode* node, s32 id) {
     InitFabric(f, quad, (const char*)tex, style, ParseFabricFlags(node));
     f->id = id;
     f->visible = 1;
-    f->gravity = 9.81f * node->GetFloat("gravity");
+    f->gravity = kGravity * node->GetFloat("gravity");
     f->wind = node->GetFloat("wind");
     f->drag = node->GetFloat("drag");
     count++;
@@ -716,7 +716,7 @@ void NonUniformFabricMan::Add(Quad* quad, void* tex, ValueNode* node, s32 id) {
     InitFabric(&f->f, quad, (const char*)tex, style, ParseFabricFlags(node));
     f->f.id = id;
     f->f.visible = 1;
-    f->f.gravity = 9.81f * node->GetFloat("gravity");
+    f->f.gravity = kGravity * node->GetFloat("gravity");
     f->f.wind = node->GetFloat("wind");
     f->f.drag = node->GetFloat("drag");
     f->random = node->GetVec3("random_wind");
@@ -784,7 +784,7 @@ void ManualFabricMan::Add(ValueNode* node, const ValMatrix* frame) {
     InitFabric(f, &quad, tex, style, flags);
     f->id = -1;
     f->visible = 1;
-    f->gravity = 9.81f * node->GetFloat("gravity");
+    f->gravity = kGravity * node->GetFloat("gravity");
     f->wind = node->GetFloat("wind");
     f->drag = node->GetFloat("drag");
     count++;

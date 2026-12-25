@@ -793,7 +793,7 @@ void ResetCarBody(CarBody* car) {
     car->placement_serial = 0;
     car->placement_time = -1000.0f;
     car->last_hit_time = -1000.0f;
-    car->air_gravity = 9.81f;
+    car->air_gravity = kGravity;
     car->car_sound->Reset();
 }
 
@@ -849,12 +849,12 @@ void PreStepCarBody(CarBody* car) {
         w->normal.Set(n.x, n.y, n.z);
     }
     if (car->boostHeld) {
-        car->boostHeldTime += 1.0f / 59.94f;
+        car->boostHeldTime += kFrameTime;
     } else {
         car->boostHeldTime = 0.0f;
     }
     // Apply airborne spinout torque and emit boost or throttle-lift backfire events.
-    car->spinout_time_left = MaxF(0.0f, car->spinout_time_left - 1.0f / 59.94f);
+    car->spinout_time_left = MaxF(0.0f, car->spinout_time_left - kFrameTime);
     if (!NearZero(car->spinout_time_left)) {
         if (car->speed < Mph(20.0f)) {
             car->spinout_time_left = MinF(car->spinout_time_left, 0.5f);
@@ -865,7 +865,7 @@ void PreStepCarBody(CarBody* car) {
                 f32 a = LerpRange(0.0f, 1.0f, 0.0f, 1.0f, car->spinout_time_left);
                 f32 m = car->Mass();
                 f32 gain = LerpRange(Mph(10.0f), Mph(30.0f), 0.0f, 1.0f, car->speed);
-                f32 k = gain * (m * 100.0f * 9.81f * 0.305f * a);
+                f32 k = gain * (m * 100.0f * kGravity * 0.305f * a);
                 RVec3 t;
                 ScaleVector(&t, car->mtx.rot.y, roll > 0.0f ? k : -k);
                 car->AddTorque(t);
@@ -907,10 +907,10 @@ void PreStepCarBody(CarBody* car) {
     if (still && (car->type != 'PCAR' || car->src->v14())) {
         if (car->groundedWheels <= 2 && car->mtx.rot.y.y < 0.35f) {
             if (car->groundedWheels == 0 || !(FAbs(car->self_right_time) <= FLT_EPSILON) || car->mtx.rot.y.y < 0.0f) {
-                car->self_right_time += 1.0f / 59.94f;
+                car->self_right_time += kFrameTime;
                 f32 speed = car->speed;
                 if (speed < 8.0f) {
-                    car->self_right_time += 1.5f * (1.0f / 59.94f);
+                    car->self_right_time += 1.5f * kFrameTime;
                 }
             } else {
                 car->self_right_time = 0.0f;
@@ -929,7 +929,7 @@ void PreStepCarBody(CarBody* car) {
                 RVec3 axis;
                 ScaleVector(&axis, car->mtx.rot.z, side);
                 f32 m = car->mass;
-                f32 k = m * 9.81f * 30.0f * 0.305f;
+                f32 k = m * kGravity * 30.0f * 0.305f;
                 RVec3 t;
                 ScaleVector(&t, axis, k);
                 f32 spin = 5.0f * (PSVECDotProduct(&car->avel, &axis) - 1.5f);
@@ -977,7 +977,7 @@ void PreStepCarBody(CarBody* car) {
     f32 dn;
     if (car->bad_landing_bounce_time > 0.001f && (dn = PSVECDotProduct(&car->ground_normal, &car->vel)) > 0.001f &&
         dn < Mph(10.0f) && car->groundedWheels > 0) {
-        f32 k = (Mph(10.0f) - dn) * car->Mass() / (1.0f / 59.94f);
+        f32 k = (Mph(10.0f) - dn) * car->Mass() / kFrameTime;
         RVec3 f;
         ScaleVector(&f, car->ground_normal, k);
         car->AddForceAt(f, car->mtx.pos);
@@ -1060,10 +1060,10 @@ void PreStepCarBody(CarBody* car) {
     if (car->airTime > 0.35f) {
         f32 sink = -PSVECDotProduct(&car->ground_normal, &car->vel);
         if (sink > Mph(30.0f) &&
-            (car->mtx.pos.y - car->wheels[3].plane.ground.y - 4.0f * ((1.0f / 59.94f) * sink) < 0.0f ||
+            (car->mtx.pos.y - car->wheels[3].plane.ground.y - 4.0f * (kFrameTime * sink) < 0.0f ||
              car->groundedWheels)) {
             f32 ex = MaxF(sink - Mph(30.0f), 0.0f);
-            f32 k = ex * car->mass / (1.0f / 59.94f);
+            f32 k = ex * car->mass / kFrameTime;
             RVec3 f;
             ScaleVector(&f, car->ground_normal, k);
             car->AddForceAt(f, car->mtx.pos);
@@ -1083,7 +1083,7 @@ void PreStepCarBody(CarBody* car) {
         // Lateral tire grip impulse scaled by vehicle mass.
         f32 lateralGain = lt * d;
         f32 mass2 = car->mass;
-        f32 k = lateralGain * mass2 / (1.0f / 59.94f);
+        f32 k = lateralGain * mass2 / kFrameTime;
         RVec3 f;
         ScaleVector(&f, right, k);
         f32 n = -PSVECDotProduct(&car->ground_normal, &f);
@@ -1116,10 +1116,10 @@ void PreStepCarBody(CarBody* car) {
         if (!car->remote_air_control) {
             lead = 0.0f;
         }
-        f32 tp = gainP * (car->inertia.x * ((wantP - wp) + lead * (pitch - nose))) / (1.0f / 59.94f);
+        f32 tp = gainP * (car->inertia.x * ((wantP - wp) + lead * (pitch - nose))) / kFrameTime;
         RVec3 t;
         ScaleVector(&t, car->mtx.rot.x, tp);
-        f32 tr = gainR * (car->inertia.z * (wantR - wr)) / (1.0f / 59.94f);
+        f32 tr = gainR * (car->inertia.z * (wantR - wr)) / kFrameTime;
         AddScaledVec3(&t, t, car->mtx.rot.z, tr);
         car->AddTorque(t);
     }
@@ -1161,7 +1161,7 @@ void PreStepCarBody(CarBody* car) {
         int nosedive = 0;
         f32 dive = -car->pitchInput;
         if (gEnableStalling && car->type == 'PCAR' && dive > 0.0f && dive > 0.9f) {
-            car->stallTime = MinF(1.0f / 59.94f + stalled, 1.0f);
+            car->stallTime = MinF(kFrameTime + stalled, 1.0f);
             dive = LerpRange(0.5f, 1.0f, 0.9f, -0.5f, car->stallTime);
             nosedive = 1;
         }
@@ -1201,13 +1201,13 @@ void PreStepCarBody(CarBody* car) {
         f32 x = car->mtx.pos.x;
         f32 z = car->mtx.pos.z;
         f32 floor = MaxF(0.0f, GetTerrainMorphSpeedAt(car->hint, car->mtx.pos.x, car->mtx.pos.z));
-        car->terrain_launch_time = MaxF(0.0f, car->terrain_launch_time - 2.0f * (1.0f / 59.94f));
+        car->terrain_launch_time = MaxF(0.0f, car->terrain_launch_time - 2.0f * kFrameTime);
         int high = floor > Mph(15.0f);
         if (high) {
             RVec3 f;
             if (car->mtx.pos.y - 0.915f < GetHeightfieldHeight(&f, x, z) && car->vel.y < floor) {
-                f32 push = 2.5f * 9.81f + (floor - car->vel.y);
-                f.y = push * car->mass / (1.0f / 59.94f);
+                f32 push = 2.5f * kGravity + (floor - car->vel.y);
+                f.y = push * car->mass / kFrameTime;
                 f.x = 0.0f;
                 f.z = 0.0f;
                 car->AddForceAt(f, car->mtx.pos);
@@ -1235,12 +1235,12 @@ void PreStepCarBody(CarBody* car) {
         s32 id = car->index;
         AppendPhysMsg(14, &id, 4);
     }
-    car->overheatTime = MaxF(0.0f, car->overheatTime - 1.0f / 59.94f);
-    car->bad_landing_bounce_time = MaxF(0.0f, car->bad_landing_bounce_time - 1.0f / 59.94f);
-    car->boostTime = MaxF(-3.0f, car->boostTime - 1.0f / 59.94f);
+    car->overheatTime = MaxF(0.0f, car->overheatTime - kFrameTime);
+    car->bad_landing_bounce_time = MaxF(0.0f, car->bad_landing_bounce_time - kFrameTime);
+    car->boostTime = MaxF(-3.0f, car->boostTime - kFrameTime);
     if (car->turboTimeLeft > FLT_EPSILON) {
         car->boostTime = MaxF(car->boostTime, car->turboTimeLeft);
-        car->turboTimeLeft = MaxF(car->turboTimeLeft - 1.0f / 59.94f, 0.0f);
+        car->turboTimeLeft = MaxF(car->turboTimeLeft - kFrameTime, 0.0f);
         if (!GetBetaMeterTotal(car->index)) {
             s32 id = car->index;
             AppendPhysMsg(16, &id, 4);
@@ -1250,7 +1250,7 @@ void PreStepCarBody(CarBody* car) {
         TryShowPopup(5, 1);
     }
     if (car->groundedWheels == 0) {
-        car->airTime += 1.0f / 59.94f;
+        car->airTime += kFrameTime;
     } else {
         car->airTime = 0.0f;
         sqrt(Sq(car->vel.x) + Sq(car->vel.z));
@@ -1285,7 +1285,7 @@ void PreStepCarBody(CarBody* car) {
         }
         f32 k = -2.0f * car->Mass();
         RVec3 f;
-        car->timeInWater += 1.0f / 59.94f;
+        car->timeInWater += kFrameTime;
         ScaleVector(&f, car->vel, k);
         car->AddForceAt(f, car->mtx.pos);
         f32 surf = 0.35f + GetWaterHeight();
@@ -1297,7 +1297,7 @@ void PreStepCarBody(CarBody* car) {
         liftF *= 0.5f * grow;
         f32 pushF = lf * liftF;
         pushF *= car->Mass();
-        pushF /= 1.0f / 59.94f;
+        pushF /= kFrameTime;
         RVec3 ff(0.0f, pushF, 0.0f);
         car->AddForceAt(ff, front);
         RVec3 back;
@@ -1307,7 +1307,7 @@ void PreStepCarBody(CarBody* car) {
         liftB *= 0.3f * grow;
         f32 pushB = lb * liftB;
         pushB *= car->Mass();
-        pushB /= 1.0f / 59.94f;
+        pushB /= kFrameTime;
         RVec3 fb(0.0f, pushB, 0.0f);
         car->AddForceAt(fb, back);
     } else {
@@ -1324,7 +1324,7 @@ void PreStepCarBody(CarBody* car) {
     } else {
         cool = heatTune.v[1];
     }
-    car->engineHeat = MaxF(0.0f, car->engineHeat - (1.0f / 59.94f) * cool);
+    car->engineHeat = MaxF(0.0f, car->engineHeat - kFrameTime * cool);
     car->usingBoost = 0;
     if (gHeatMode) {
         if (!NearZero(car->damage) && car->type == 'PCAR') {
@@ -1335,7 +1335,7 @@ void PreStepCarBody(CarBody* car) {
             NearZero(car->damage)) {
             car->engineHeat =
                 MinF(1.0f, car->engineHeat +
-                               (1.0f / 59.94f) * (car->setupA.ebHeat * (heatTune.v[3] * car->look.boost_heat_factor)));
+                               kFrameTime * (car->setupA.ebHeat * (heatTune.v[3] * car->look.boost_heat_factor)));
             car->usingBoost = 1;
         }
         if (car->groundedWheels >= 3) {
@@ -1346,7 +1346,7 @@ void PreStepCarBody(CarBody* car) {
             if (!boosting || !car->OnGas()) {
                 if (car->speed > car->speed_limit) {
                     f32 over = LerpRange(car->speed_limit, Mph(5.0f) + car->speed_limit, 0.0f, 1.0f, car->speed);
-                    f32 k = heatTune.v[12] * (9.81f * (-over * car->Mass())) / car->speed;
+                    f32 k = heatTune.v[12] * (kGravity * (-over * car->Mass())) / car->speed;
                     RVec3 f;
                     ScaleVector(&f, car->vel, k);
                     if (car->type == 'PCAR') {
@@ -1365,7 +1365,7 @@ void PreStepCarBody(CarBody* car) {
     f32 vol = GetCarRumbleLevel(car->index);
     bool loud = car->OnGas() && car->IsBoosting();
     f32 want = loud ? 1.0f : 0.0f;
-    f32 dvc = Clamp(want - vol, -2.0f * (1.0f / 59.94f), 2.0f * (1.0f / 59.94f));
+    f32 dvc = Clamp(want - vol, -2.0f * kFrameTime, 2.0f * kFrameTime);
     SetCarRumbleLevel(car->index, vol + dvc);
     // Apply yaw/air-spin trick torque, pitch-scaled air gravity, stuck state, and squish.
     int trick = 0;
@@ -1507,14 +1507,14 @@ void PreStepCarBody(CarBody* car) {
             gravUp = gravUp * s;
         }
         airLift = airLift + (car->vel.y > 0.0f ? grav : gravUp);
-        car->AddForceAt(RVec3(0.0f, airLift * (9.81f * -car->mass), 0.0f), car->mtx.pos);
-        car->air_gravity = 9.81f * (1.0f + airLift);
+        car->AddForceAt(RVec3(0.0f, airLift * (kGravity * -car->mass), 0.0f), car->mtx.pos);
+        car->air_gravity = kGravity * (1.0f + airLift);
     }
     car->target_light_scale = GetTerrainCarLightScale(*car->hint, car->mtx.pos.x, car->mtx.pos.z);
     car->light_scale = Lerp(car->light_scale, car->target_light_scale, 0.1f);
     f32 speed = car->speed;
     if (speed < 0.5f && car->drive_throttle < 0.1f && car->brake_input > 0.9f) {
-        car->stuckTime += 1.0f / 59.94f;
+        car->stuckTime += kFrameTime;
     } else {
         car->stuckTime = 0.0f;
     }
@@ -1536,10 +1536,10 @@ void PreStepCarBody(CarBody* car) {
         RVec3 acc;
         MulVecT(&acc, &car->accel, &car->mtx.rot);
         AddScaledVec3(&a, a, acc, -0.02f);
-        AddScaledVec3(&car->squish_velocity, car->squish_velocity, a, 1.0f / 59.94f);
-        AddScaledVec3(&car->squish_offset, car->squish_offset, car->squish_velocity, 1.0f / 59.94f);
+        AddScaledVec3(&car->squish_velocity, car->squish_velocity, a, kFrameTime);
+        AddScaledVec3(&car->squish_offset, car->squish_offset, car->squish_velocity, kFrameTime);
         if (car->squish_pitch_input > 0.3f) {
-            f32 k = 2.0f * (9.81f * (car->squish_velocity.y * car->mass));
+            f32 k = 2.0f * (kGravity * (car->squish_velocity.y * car->mass));
             RVec3 f;
             ScaleVector(&f, car->mtx.rot.y, k);
             car->AddForceAt(f, car->mtx.pos);
@@ -1673,20 +1673,20 @@ void StepCarBodies(void) {
             f32 drag;
             f32 speed = PSVECMag(&car->vel);
             speed = MaxF(speed, 1.0f);
-            drag = 9.81f * (-st->drag * car->Mass()) / speed;
+            drag = kGravity * (-st->drag * car->Mass()) / speed;
             RVec3 force;
             ScaleVector(&force, car->vel, drag);
             GetPhysicsRaceOpts();
             f32 top = Mph(GetCarTopSpeed(car));
             if (car->IsBoosting() && car->speed < top && car->brake_input < 0.1f &&
                 GetCarGear(car) > 0) {
-                f32 weightScale = 9.81f * GetCarBoostStrength(car);
+                f32 weightScale = kGravity * GetCarBoostStrength(car);
                 f32 k = weightScale * (car->throttleInput * car->Mass());
                 AddScaledVec3(&force, force, car->mtx.rot.z, k);
             }
             if (car->boost > 0.01f && GetCarGear(car) > 0 && car->brake_input < 0.1f &&
                 car->throttleInput > 0.5f) {
-                f32 k = 9.81f * (gExtraSpeedBoostTuning[1] * (car->throttleInput * car->Mass()));
+                f32 k = kGravity * (gExtraSpeedBoostTuning[1] * (car->throttleInput * car->Mass()));
                 AddScaledVec3(&force, force, car->mtx.rot.z, k);
             }
             if (car->boostTime > -2.0f || car->brake_input > 0.25f || car->boost > 0.01f) {
@@ -1697,13 +1697,13 @@ void StepCarBodies(void) {
             }
             speed = PSVECMag(&car->vel);
             speed = MaxF(speed, 1.0f);
-            k = 9.81f * (-1.5f * car->mass) * car->brake_input / speed;
+            k = kGravity * (-1.5f * car->mass) * car->brake_input / speed;
             RVec3 dv;
             ScaleVector(&dv, car->vel, k);
             AddVec3(&force, force, dv);
             if (car->usingBoost && car->speed < top) {
                 f32 boost = heatTune.v[5] * car->look.boost_strength_factor;
-                boost = boost * car->setupA.ebStrength * 9.81f;
+                boost = boost * car->setupA.ebStrength * kGravity;
                 f32 hi = 0.6f * boost;
                 f32 lo = 2.4f * boost;
                 f32 boostScale = LerpRange(Mph(60.0f), Mph(140.0f), lo, hi, car->speed);
@@ -1759,10 +1759,10 @@ void StepCarBodies(void) {
         f32 vmax;
         f32 out;
         // The accelerations over the last step, at 59.94 steps a second.
-        ScaleVector(&car->accel, vel, 59.94f);
-        ScaleVector(&car->aaccel, avel, 59.94f);
-        car->accel.AddScaled(car->vel, -59.94f);
-        car->aaccel.AddScaled(car->avel, -59.94f);
+        ScaleVector(&car->accel, vel, kFramesPerSecond);
+        ScaleVector(&car->aaccel, avel, kFramesPerSecond);
+        car->accel.AddScaled(car->vel, -kFramesPerSecond);
+        car->aaccel.AddScaled(car->avel, -kFramesPerSecond);
         car->vel = vel;
         car->avel = avel;
         SubtractVec3(&car->push, car->accel, o);
@@ -1841,7 +1841,7 @@ void StepCarBodies(void) {
         c->wheel_angles = MVec4(w1.x, w1.y, w1.z, w1.w);
         // Rate-limit steering and apply damage, overheat, speed, and slip cuts.
         ds = car->steerInput - car->steerAmount;
-        lim = ds * car->steerAmount > 0.0f ? 7.5f * (1.0f / 59.94f) : 15.0f * (1.0f / 59.94f);
+        lim = ds * car->steerAmount > 0.0f ? 7.5f * kFrameTime : 15.0f * kFrameTime;
         if (lim < ds) {
             ds = lim;
         }
@@ -2021,17 +2021,17 @@ void CarBody::PostUpdate(void) {
         car_sound->Update();
     }
     if (damage_display_delay < 0.5f) {
-        damage_display_delay += 1.0f / 59.94f;
+        damage_display_delay += kFrameTime;
     } else {
-        display_damage = MinF(damage, 0.5f * (1.0f / 59.94f) + display_damage);
+        display_damage = MinF(damage, 0.5f * kFrameTime + display_damage);
     }
     MulVecT(&local_accel, &accel, &mtx.rot);
     ScaleVector(&local_accel, local_accel, -1.0f);
     AddScaledVec3(&force, local_accel, sway_accel, -1.5f);
     AddScaledVec3(&force, force, sway_velocity, -5.0f);
     AddScaledVec3(&force, force, sway_angle, -100.0f);
-    AddScaledVec3(&sway_velocity, sway_velocity, force, 1.0f / 59.94f);
-    AddScaledVec3(&sway_angle, sway_angle, sway_velocity, 1.0f / 59.94f);
+    AddScaledVec3(&sway_velocity, sway_velocity, force, kFrameTime);
+    AddScaledVec3(&sway_angle, sway_angle, sway_velocity, kFrameTime);
     ScaleVector(&sway_accel, sway_accel, 0.95f);
     AddScaledVec3(&sway_accel, sway_accel, local_accel, 1.0f - 0.95f);
     sway_accel.z = 0.0f;
@@ -2129,7 +2129,7 @@ void CarBody::FillDrawState(u8* buf) {
         draw_wheel->steer = wheel->steer;
         draw_wheel->camber_angle = wheel->camber_angle;
         draw_wheel->angular_speed = wheel->angularSpeed;
-        draw_wheel->angle = wheel->angle + (1.0f / 59.94f) * (wheel->angularSpeed * (gPhysicsTickAlpha - 1.0f));
+        draw_wheel->angle = wheel->angle + kFrameTime * (wheel->angularSpeed * (gPhysicsTickAlpha - 1.0f));
         draw_wheel->comp = wheel->comp;
         draw_wheel->force_right = wheel->plane.force_right;
         draw_wheel->force_forward = wheel->plane.force_forward;

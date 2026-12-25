@@ -1041,7 +1041,7 @@ Paint::Paint(const PaintDesc* desc, const char* name) {
     velScale = desc->velScale;
     jitter = desc->jitter;
     lift = desc->lift;
-    gravity = 9.81f * desc->gravity;
+    gravity = kGravity * desc->gravity;
     drag = desc->drag;
     sizeCurve.v0 = desc->size0;
     sizeCurve.a = (desc->size1 - desc->size0) / desc->sizeMid;

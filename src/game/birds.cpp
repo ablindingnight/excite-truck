@@ -252,7 +252,7 @@ void UpdateFlocks(void) {
     f32 now = gPhysicsTime;
     gBirdFrameTime = now - gBirdLastTime;
     if (now < gBirdLastTime) {
-        gBirdFrameTime = 1.0f / 59.94f;
+        gBirdFrameTime = kFrameTime;
     }
     gBirdLastTime = now;
     for (int i = 0; i < gBirdFlocks.count; i++) {

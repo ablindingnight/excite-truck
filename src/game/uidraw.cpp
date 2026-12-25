@@ -270,7 +270,7 @@ void DrawLoadingScreenElements(const ValMatrix* camera_frame) {
     ClearRenderScreen(3);
     BeginRenderFrame();
     SetRenderCamera(camera_frame);
-    SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
+    SetupCameraProjection(1.0f, 1000.0f, DegToRad(kDefaultFovDeg));
 }
 
 void FinishUIFrame(void) {

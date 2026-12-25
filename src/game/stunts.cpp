@@ -372,7 +372,7 @@ public:
     }
     distance = 0.0f;
     stuntDist = 0.0f;
-    since += 1.0f / 59.94f;
+    since += kFrameTime;
     return pts;
 }
     virtual void Reset(void) {
@@ -380,7 +380,7 @@ public:
         distance = 0.0f;
         StopEffect();
         stuntDist = 0.0f;
-        since = 1.0f / 59.94f;
+        since = kFrameTime;
     }
     virtual s32 Value(void) const { return distance; }
     virtual int InProgress(const CarBody* rc) = 0;  // 0x94
@@ -392,7 +392,7 @@ public:
             if (distance > minDistance) {
                 Show();
             }
-            f32 d = (1.0f / 59.94f) * race_car->Speed();
+            f32 d = kFrameTime * race_car->Speed();
             distance += d;
             unreported_distance += d;
             stuntDist += d;
@@ -408,7 +408,7 @@ public:
             r = Finish(race_car);
         } else {
             Hide();
-            since += 1.0f / 59.94f;
+            since += kFrameTime;
             StopEffect();
         }
         if (Rank() == NumRanks() - 1) {
@@ -550,7 +550,7 @@ public:
         u8 was;
         f32 amount;
         if (race_car->groundedWheels == 0) {
-            airTime += 1.0f / 59.94f;
+            airTime += kFrameTime;
         } else {
             airTime = 0.0f;
         }
@@ -646,9 +646,9 @@ public:
     virtual f32 Rate(const CarBody* race_car) {
         f32 r;
         int full;
-        timer = MaxF(0.0f, timer - 1.0f / 59.94f);
+        timer = MaxF(0.0f, timer - kFrameTime);
         if (!race_car->Air() && !Grounded()) {
-            timer = MaxF(timer, 2.0f * (1.0f / 59.94f));
+            timer = MaxF(timer, 2.0f * kFrameTime);
         }
         r = 0.0f;
         full = 0;
@@ -1025,7 +1025,7 @@ public:
                 int w;
                 active_hit_magnitude = MaxF(active_hit_magnitude, hits[i].mag);
                 if (hits[i].Active()) {
-                    hits[i].timer -= 1.0f / 59.94f;
+                    hits[i].timer -= kFrameTime;
                 }
                 w = Wrecked(i);
                 if (w || !hits[i].Active()) {
@@ -1280,7 +1280,7 @@ inline f32 JumpComboTracker::Rate(const CarBody* race_car) {
     f32 r;
     int n;
     if (race_car->groundedWheels > 0) {
-        groundedTime += 1.0f / 59.94f;
+        groundedTime += kFrameTime;
     } else {
         groundedTime = 0.0f;
     }
@@ -1364,7 +1364,7 @@ inline int ThrowTarget::Update(ActionSequence* seq, int alive) {
         }
         break;
     case 4:
-        timer -= 1.0f / 59.94f;
+        timer -= kFrameTime;
         if (timer < 0.0f) {
             state = 5;
         } else if (grounded) {

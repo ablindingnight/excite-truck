@@ -111,9 +111,9 @@ EngineSound* CreateEngineSound(CarBody* car) { return new ("eng_snd") EngineSoun
 void UpdateEngineSoundFade(void) {
     int quiet = IsLoadingActive() || IsArenaOver();
     if (quiet) {
-        gEngineSoundFade = MaxF(0.0f, gEngineSoundFade - 1.0f / 59.94f);
+        gEngineSoundFade = MaxF(0.0f, gEngineSoundFade - kFrameTime);
     } else {
-        gEngineSoundFade = MinF(gEngineVolume, gEngineSoundFade + 1.0f / 59.94f);
+        gEngineSoundFade = MinF(gEngineVolume, gEngineSoundFade + kFrameTime);
     }
 }
 

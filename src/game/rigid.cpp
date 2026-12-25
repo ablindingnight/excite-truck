@@ -236,7 +236,7 @@ void RigidBody::Update(void) {
     RVec3 dr;
 
     // Apply gravity, evaluate contact corners and ground collision, then average and dispatch impulses.
-    g.Set(0.0f, 9.81f * -mass, 0.0f);
+    g.Set(0.0f, kGravity * -mass, 0.0f);
     force += g;
     for (c = contacts; c; c = c->next) {
         c->Hit(this);
@@ -249,8 +249,8 @@ void RigidBody::Update(void) {
         inv = 1.0f / impW;
         ScaleVector(&impF, impF, inv);
         ScaleVector(&impT, impT, inv);
-        AddScaledVec3(&force, force, impF, 59.94f);
-        AddScaledVec3(&torque, torque, impT, 59.94f);
+        AddScaledVec3(&force, force, impF, kFramesPerSecond);
+        AddScaledVec3(&torque, torque, impT, kFramesPerSecond);
         // For each pair from the same body, add the impulses and move the contact halfway to the second point.
         for (i = 0; i < nImp; i++) {
             p = imps[i];
@@ -281,22 +281,22 @@ void RigidBody::Update(void) {
     impW = 0.0f;
     nImp = 0;
     // Integrate clamped linear and angular velocity, rotate orientation, and refresh world inverse inertia.
-    AddScaledVec3(&vel, vel, force, (1.0f / 59.94f) * invMass);
+    AddScaledVec3(&vel, vel, force, kFrameTime * invMass);
     ScaleVector(&accel, force, invMass);
     if (PSVECDotProduct(&vel, &vel) > 90000.0f) {
         PSVECNormalize(&vel, &vel);
         ScaleVector(&vel, vel, 300.0f);
     }
-    AddScaledVec3(&mtx.pos, mtx.pos, vel, 1.0f / 59.94f);
+    AddScaledVec3(&mtx.pos, mtx.pos, vel, kFrameTime);
     MulVecM(&aaccel, &torque, &worldInvI);
-    AddScaledVec3(&avel, avel, aaccel, 1.0f / 59.94f);
+    AddScaledVec3(&avel, avel, aaccel, kFrameTime);
     if (PSVECDotProduct(&avel, &avel) > 100.0f) {
         PSVECNormalize(&avel, &avel);
         ScaleVector(&avel, avel, 10.0f);
     }
     ValMatrix r;
 
-    ScaleVector(&dr, avel, 1.0f / 59.94f);
+    ScaleVector(&dr, avel, kFrameTime);
     SetRotVec(r.rot, dr);
     Mat3Mul(&mtx.rot, &mtx.rot, &r.rot);
     RMat33 tmp;
@@ -332,8 +332,8 @@ void RigidBody::Flush(RVec3* out_force, RVec3* out_torque) {
         f32 inv = 1.0f / impW;
         ScaleVector(&impF, impF, inv);
         ScaleVector(&impT, impT, inv);
-        AddScaledVec3(&force, force, impF, 59.94f);
-        AddScaledVec3(&torque, torque, impT, 59.94f);
+        AddScaledVec3(&force, force, impF, kFramesPerSecond);
+        AddScaledVec3(&torque, torque, impT, kFramesPerSecond);
         NotifyAll();
         OnImpulses(&impF, &impT);
         impF.x = 0.0f;
@@ -396,9 +396,9 @@ void RigidBody::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na,
     copy_replay_velocity_bytes(&vb, &b->vel, sizeof(vb));
     vel.Set(Lerp(va.x, vb.x, t), Lerp(va.y, vb.y, t), Lerp(va.z, vb.z, t));
     SubtractVec3(&accel, vb, va);
-    accel.x *= 1.0f / (6.0f * (1.0f / 59.94f));
-    accel.y *= 1.0f / (6.0f * (1.0f / 59.94f));
-    accel.z *= 1.0f / (6.0f * (1.0f / 59.94f));
+    accel.x *= 1.0f / (6.0f * kFrameTime);
+    accel.y *= 1.0f / (6.0f * kFrameTime);
+    accel.z *= 1.0f / (6.0f * kFrameTime);
     *nb = 0x20;
     *na = 0x20;
 }

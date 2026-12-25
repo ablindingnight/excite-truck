@@ -416,7 +416,7 @@ void UpdateRumbleSound(void) {
         return;
     }
     if (gRumbleSound.time > 0.0f) {
-        gRumbleSound.time -= 1.0f / 59.94f;
+        gRumbleSound.time -= kFrameTime;
         gRumbleSound.snd->SetVolume(MinF(1.0f, gRumbleSound.time));
         gRumbleSound.snd->PlayLoop();
     } else {
@@ -670,8 +670,8 @@ public:
         if (len < 0.0f) {
             return 0;
         }
-        length = (int)(59.94f * len);
-        delay = (int)(59.94f * node->GetFloat("delay", 0.0f));
+        length = (int)(kFramesPerSecond * len);
+        delay = (int)(kFramesPerSecond * node->GetFloat("delay", 0.0f));
         pos1 = node->GetFloat("start_t", node->GetFloat("position_1", 0.0f));
         pos2 = node->GetFloat("end_t", node->GetFloat("position_2", 1.0f));
         state = 1;
@@ -774,7 +774,7 @@ public:
         SafeStrCopy(object, node->GetString("object", "*"), 0x14);
         ValueNode* kill_bound_node = node->FindChild("kill_bound");
         killBound = !kill_bound_node ? 0 : ParseBoundPoints(kill_bound_node);
-        delay = (int)(59.94f * node->GetFloat("delay", 0.0f));
+        delay = (int)(kFramesPerSecond * node->GetFloat("delay", 0.0f));
         dir = 0;
         mover = 0;
         state = 1;
@@ -914,8 +914,8 @@ public:
     virtual int Load(ValueNode* node) {
         f32 len = node->GetFloat("length", 0.0f);
         f32 dly = node->GetFloat("delay", 0.0f);
-        length = (int)(59.94f * len);
-        delay = (int)(59.94f * dly);
+        length = (int)(kFramesPerSecond * len);
+        delay = (int)(kFramesPerSecond * dly);
         effect = FindParticleIdByName(node->GetValue("effect"));
         if (effect < 0) {
             return 0;
@@ -1328,7 +1328,7 @@ int Obstacle_ASE::Load(ValueNode* node) {
         dir1.Set((node)->GetVec3Or("dir1", ValV3(0.0f, 0.0f, 0.0f)));
         dir2.Set((node)->GetVec3Or("dir2", dir1));
         throwPt.Set((node)->GetVec3Or("throw_pt", ValV3(0.0f, 0.0f, 0.0f)));
-        resetTimeout = (int)(59.94f * node->GetFloat("reset_timeout", -1.0f));
+        resetTimeout = (int)(kFramesPerSecond * node->GetFloat("reset_timeout", -1.0f));
         AddRaceListener(this);
         state = 1;
         ok = 1;
@@ -1422,8 +1422,8 @@ int CameraShake_ASE::Load(ValueNode* node) {
         DebugPrint("CameraShakeActionSequenceEvent: value \"length\" should be non-negative, is %f", len);
         return 0;
     }
-    length = (int)(59.94f * len);
-    delay = (int)(59.94f * node->GetFloat("delay", 0.0f));
+    length = (int)(kFramesPerSecond * len);
+    delay = (int)(kFramesPerSecond * node->GetFloat("delay", 0.0f));
     if (!node->Has("amount")) {
         DebugPrint("CameraShakeActionSequenceEvent: required value \"amount\" is missing");
         return 0;
@@ -1486,8 +1486,8 @@ TrackEffect_ASE::~TrackEffect_ASE(void) { state = 0; }
 int TrackEffect_ASE::Load(ValueNode* node) {
     f32 len = node->GetFloat("length", 0.0f);
     f32 dly = node->GetFloat("delay", 0.0f);
-    length = (int)(59.94f * len);
-    delay = (int)(59.94f * dly);
+    length = (int)(kFramesPerSecond * len);
+    delay = (int)(kFramesPerSecond * dly);
     loc.Set(node->GetVec3("loc"));
     v.Set(node->GetVec3("v"));
     effectId = node->GetIntValue("effect_id");
@@ -1541,8 +1541,8 @@ SoundEffect_ASE::~SoundEffect_ASE(void) { state = 0; }
 int SoundEffect_ASE::Load(ValueNode* node) {
     f32 len = node->GetFloat("length", 0.0f);
     f32 dly = node->GetFloat("delay", 0.0f);
-    length = (int)(59.94f * len);
-    delay = (int)(59.94f * dly);
+    length = (int)(kFramesPerSecond * len);
+    delay = (int)(kFramesPerSecond * dly);
     loc.Set(node->GetVec3("loc"));
     runSolo = node->GetBool("run_solo", 0);
     looped = node->GetBool("looped", 1);

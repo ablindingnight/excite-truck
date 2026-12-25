@@ -426,7 +426,7 @@ void ResetOrbit(void) {
 
 inline f32 GetOrbitRampValue(const Ramp* ramp) { return ramp->Value(); }
 
-inline void DelayRoleStart(Role* role) { role->start += 1.0f / 59.94f; }
+inline void DelayRoleStart(Role* role) { role->start += kFrameTime; }
 
 // When the target changed, restarts the ramp from its current value toward the target, taking |change| / rate in
 // time.

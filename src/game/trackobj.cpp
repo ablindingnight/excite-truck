@@ -685,7 +685,7 @@ static inline void ReadShape(ObstacleDesc* obstacle_desc, ValueNode* node) {
     case kObstSoTube:
         obstacle_desc->shape.f[0] = node->GetFloat("rad");
         obstacle_desc->shape.f[1] = node->GetFloat("len");
-        obstacle_desc->shape.f[2] = 9.81f * node->GetFloat("rolling_linear_decel_g", 0.0f);
+        obstacle_desc->shape.f[2] = kGravity * node->GetFloat("rolling_linear_decel_g", 0.0f);
         break;
     case kObstTorch: {
         obstacle_desc->shape.dx = node->GetFloat("dx");
@@ -1396,7 +1396,7 @@ void ParseObstacleShapeData(ObstacleDesc* obstacle_desc, ValueNode* node) {
     case kObstSoTube:
         obstacle_desc->shape.f[0] = node->GetFloat("rad");
         obstacle_desc->shape.f[1] = node->GetFloat("len");
-        obstacle_desc->shape.f[2] = 9.81f * node->GetFloat("rolling_linear_decel_g", 0.0f);
+        obstacle_desc->shape.f[2] = kGravity * node->GetFloat("rolling_linear_decel_g", 0.0f);
         break;
     case kObstTorch: {
         obstacle_desc->shape.dx = node->GetFloat("dx");

@@ -817,7 +817,7 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
                 t = 4.0f;
                 SubtractVec3(&v, dst, *pos);
                 ScaleVector(&v, v, 1.0f / t);
-                v.y += 9.81f * t;
+                v.y += kGravity * t;
                 placement.place.pos.x = rec->mtx.pos.x;
                 placement.place.pos.y = rec->mtx.pos.y;
                 placement.place.pos.z = rec->mtx.pos.z;
@@ -1258,10 +1258,10 @@ static inline void Punt(int attacker, int victim) {
     f32 inv = 1.0f / len;
     ScaleVector(&imp, imp, inv);
     f32 mass = victim_car->mass;
-    f32 kk = 40.0f * mass / (1.0f / 59.94f);
+    f32 kk = 40.0f * mass / kFrameTime;
     ScaleVector(&imp, imp, kk);
     f32 fD4v = victim_car->mass;
-    imp.y = Mph(40.0f) * fD4v / (1.0f / 59.94f);
+    imp.y = Mph(40.0f) * fD4v / kFrameTime;
     RVec3 at = victim_car->mtx.pos;
     at.y += 0.5f;
     victim_car->AddForceAt(imp, at);

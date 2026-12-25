@@ -132,7 +132,7 @@ void Proxer::Update(int i) {
         if (r->flipped) {
             r->vel.y *= -1.0f;
         }
-        r->accel = Lerp(r->accel, (r->vel.y - old) / (1.0f / 59.94f), 0.8f);
+        r->accel = Lerp(r->accel, (r->vel.y - old) / kFrameTime, 0.8f);
         sec = f->il.seg->section;
         r->sec = sec;
         if ((sec & ~1) && (sec & 1) && !(f->il.seg->next->section & 1)) {
