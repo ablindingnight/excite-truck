@@ -44,7 +44,7 @@ extern bool gVolumeDashOpen;
 extern float gVolumeDashStartMusicVolume, gVolumeDashStartEffectsVolume,
     gVolumeDashMusicVolume, gVolumeDashEffectsVolume, gVolumeDashLeftTime, gVolumeDashRightTime;
 
-extern void IncreaseVolumeDashValue(int arg0);
+extern void IncreaseVolumeDashValue(int row);
 
 int CanSelectSdMusicVolume(void) {
     return HasMp3Tracks();
@@ -56,8 +56,8 @@ extern float gVolumeDashMusicVolume, gVolumeDashEffectsVolume,
     gVolumeDashLeftTime, gVolumeDashRightTime;
 
 // Raises the selected sound-menu value one step (the counterpart of DecreaseVolumeDashValue).
-void IncreaseVolumeDashValue(int arg0) {
-    switch (arg0) {
+void IncreaseVolumeDashValue(int row) {
+    switch (row) {
     case 0:
         gVolumeDashMusicVolume = MinF(0.1f + gVolumeDashMusicVolume, 1.0f);
         SetMenuMusicVolume(gVolumeDashMusicVolume);
@@ -71,8 +71,8 @@ void IncreaseVolumeDashValue(int arg0) {
     }
 }
 
-void DecreaseVolumeDashValue(int arg0) {
-    switch (arg0) {
+void DecreaseVolumeDashValue(int row) {
+    switch (row) {
     case 0:
         gVolumeDashMusicVolume = MaxF(gVolumeDashMusicVolume - 0.1f, 0.0f);
         SetMenuMusicVolume(gVolumeDashMusicVolume);

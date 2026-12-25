@@ -79,8 +79,8 @@ struct UIStyle {
     const char* name;
     int kind;
     void* value;        // 0x08
-    void* arg1;         // 0x0C
-    void* arg2;         // 0x10
+    void* arg0;         // 0x0C: the MenuItem's arg0 (its meaning depends on the kind)
+    void* arg1;         // 0x10: the MenuItem's arg1
     // A float item (sliders, arrows, numeric fields) keeps its float here; the other kinds keep ints, strings or code.
     float* FloatValue(void) const { return (float*)value; }
 };
@@ -139,6 +139,6 @@ int GetUIWidgetGroup(void);
 const char* GetLastLayoutName(void);
 void UIUpdateAnimeContext(s32 style_index, const UIContext* style);
 
-extern "C++" gArtSet* GetBlinkerArt(s32 arg0);
+extern "C++" gArtSet* GetBlinkerArt(s32 side);
 
 #endif

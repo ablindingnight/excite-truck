@@ -48,7 +48,7 @@ void SetSpuOutputMode(int mode);
 void UpdateSpuVoices(void);
 void InitDtk(void);
 void DtkEnd(void);
-void SpuFormatVoiceStatus(int arg0, char* arg1);
+void SpuFormatVoiceStatus(int voice, char* text);
 void SpuNotifyRemoteConnection(int channel, int result);
 // C name: still address names (fn_XXXXXXXX); they can switch once they have real names.
 extern "C" {

@@ -136,8 +136,8 @@ void SetAllTrackMusic(long mode, long identity) {
     }
 }
  
-void track_music_identity_changed(int identity, int arg1) {
-    if (arg1 != kIdentCleared) {
+void track_music_identity_changed(int identity, int event) {
+    if (event != kIdentCleared) {
         return;
     }
     SetAllTrackMusic(kTrackMusicOff, identity);
@@ -266,10 +266,10 @@ void SelectEventTrackMusic(void) {
     }
     gTrackMusicIndex = idx;
 }
-void SetTrackMusicEntry(long arg0, const char *label, const char *name) {
+void SetTrackMusicEntry(long mode, const char *label, const char *name) {
     TrackMusicEntry* e = FindTrackMusicEntry(name);
     memset(e, 0, 4);
-    e->mode = arg0;
+    e->mode = mode;
     strncpy(e->song_name, label, 0x3F);
     SafeStrCopy(e->contest_name, name, 0x20);
 }

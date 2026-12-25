@@ -91,8 +91,8 @@ gArtSet* UIGetArrowImage(int dir, int set) {
 extern gArtSet* gBlinkerLeftArt;
 extern gArtSet* gBlinkerRightArt;
 // The lite-mode blinker art (0 = left, else right).
-gArtSet* GetBlinkerArt(s32 arg0) {
-    return arg0 == 0 ? gBlinkerLeftArt : gBlinkerRightArt;
+gArtSet* GetBlinkerArt(s32 side) {
+    return side == 0 ? gBlinkerLeftArt : gBlinkerRightArt;
 }
 
 s32 StartsWithDollar(u8 *text) {
@@ -358,8 +358,8 @@ public:
     }
     virtual ~UIImageRef(void);
     virtual void Extra(void);  /* Helper name unproven */
-    virtual void Draw(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6);
-    virtual void Rect(int arg1, int arg2, int* arg3, int* arg4, int* arg5, int* arg6);
+    virtual void Draw(int x, int y, int kind, int width, int height, int frame);
+    virtual void Rect(int x, int y, int* left, int* top, int* right, int* bottom);
     virtual int Frames(void);
 
     const char* name;  // 0x4
@@ -400,14 +400,14 @@ public:
     s32 divisor;  // 0xC
 };
 
-UIImage* make_image(char *path, s32 arg1, s32 width, s32 height) {
+UIImage* make_image(char *path, s32 div, s32 width, s32 height) {
     char *name = strrchr(path, 0x2e);
     static char canvasSuffix[] = "cvs";
     if (strcasecmp(name + 1, "stp") == 0) {
         return new ("simg") StpImage(path);
     }
     if (strcasecmp(name + 1, canvasSuffix) == 0) {
-        return new ("cimg") CvsImage(path, arg1);
+        return new ("cimg") CvsImage(path, div);
     }
     if (strcasecmp(name + 1, "img") == 0) {
         return new ("iimg") ImgImage(path, width, height);
@@ -422,9 +422,9 @@ UIImage* make_image(char *path, s32 arg1, s32 width, s32 height) {
 
 
 extern s32 (*gUIDialogPoll)(s32 *);
-s32 UICopyArgumentWord(s32 arg0) {
+s32 UICopyArgumentWord(s32 word) {
     s32 value;
-    memcpy(&value, &arg0, 4);
+    memcpy(&value, &word, 4);
     return value;
 }
 
@@ -481,7 +481,7 @@ extern const char* gUIDefaultChoices;
 const char* gUIDefaultChoices = "MIN\0LOW\0MEDIUM\0HIGH\0MAX\0";
 
 gArtSet* GetUIArrowImage(int dir, int set);
-void GetSpinCtlLayout(s32 * arg0, s32 * arg1, s32 * arg2, s32 * arg3, s32 arg4, s32 arg5, s32 arg6);
+void GetSpinCtlLayout(s32 * left, s32 * centre, s32 * right, s32 * textY, s32 x, s32 y, s32 width);
 
 
 // The placeholder two-choice widget ("OPTION 1" / "OPTION 2").
@@ -612,7 +612,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         UIStyle* multi = FindStyle(styles, desc->style, UIMAP_CHOICES);
         if (multi) {
             p = new ("Multi")
-                Multi(desc->x, desc->y, (int*)multi->value, (const char*)multi->arg1, desc->flags, 0, 0, 0);
+                Multi(desc->x, desc->y, (int*)multi->value, (const char*)multi->arg0, desc->flags, 0, 0, 0);
             widgets[count++] = p;
             break;
         }
@@ -631,7 +631,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
                 if (text) {
                     int first = UICopyArgumentWord(desc->field9c);
                     int second = UICopyArgumentWord(desc->fielda0);
-                    p = new ("CustomMulti") CustomMulti(desc->x, desc->y, (int*)text->value, (const char*)text->arg1,
+                    p = new ("CustomMulti") CustomMulti(desc->x, desc->y, (int*)text->value, (const char*)text->arg0,
                                                         desc->style, desc->flags, first, second);
                     widgets[count++] = p;
                     break;
@@ -657,7 +657,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         UIStyle* column = FindStyle(styles, desc->name, 0xd);
         p = new ("Column")
             Column(desc, (UITable*)(column ? column->value : gGenericUITable),
-                   (int)(PtrInt)(column ? column->arg1 : 0));
+                   (int)(PtrInt)(column ? column->arg0 : 0));
         widgets[count++] = p;
         break;
     }
@@ -665,29 +665,29 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
     case kWidgetButton: {
         UIStyle* button = FindStyle(styles, desc->style, UIMAP_BUTTON);
         UIStyle* text = desc->name[0] == '#' ? FindStyle(styles, desc->name + 1, UIMAP_TEXT) : 0;
-        void* image = button ? button->arg1 : 0;
+        void* context = button ? button->arg0 : 0;
         const char* label = text ? (const char*)text->value : desc->name;
         void* handler = button ? button->value : (void*)default_button_action;
         UIImage* ref = new ("StyleImage") UIImageRef(label, desc->flags);
         if (desc->field9c == 1 || !JoyUsesMenuFocus()) {
-            p = new ("IButton") IButton(image, desc->x, desc->y, desc->dx, desc->dy, ref, (int (*)(void*))handler, 0,
+            p = new ("IButton") IButton(context, desc->x, desc->y, desc->dx, desc->dy, ref, (int (*)(void*))handler, 0,
                                         desc->field9c != 0);
             widgets[count++] = p;
             break;
         }
-        p = new ("MenuBtn") MenuBtn(image, desc->x, desc->y, desc->dx, desc->dy, ref, (int (*)(void*))handler);
+        p = new ("MenuBtn") MenuBtn(context, desc->x, desc->y, desc->dx, desc->dy, ref, (int (*)(void*))handler);
         widgets[count++] = p;
         break;
     }
     case kWidgetFadeButton: {
         UIStyle* button = FindStyle(styles, desc->style, UIMAP_BUTTON);
         value = FindStyle(styles, desc->style, UIMAP_INT);
-        void* image = button ? button->arg1 : 0;
+        void* context = button ? button->arg0 : 0;
         void* handler;
         if (button) handler = button->value;
         else handler = (void*)default_button_action;
         void* watched = value ? value->value : 0;
-        p = new ("FadeButton") FadeButton(image, desc, (int (*)(void*))handler, (int*)watched);
+        p = new ("FadeButton") FadeButton(context, desc, (int (*)(void*))handler, (int*)watched);
         widgets[count++] = p;
         break;
     }
@@ -746,14 +746,14 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         UIStyle* range = FindStyle(styles, desc->style, UIMAP_INT);
         if (range) {
             value = (int*)range->value;
-            low = (int)(PtrInt)range->arg1;
-            high = (int)(PtrInt)range->arg2;
+            low = (int)(PtrInt)range->arg0;
+            high = (int)(PtrInt)range->arg1;
         } else {
             UIStyle* list = FindStyle(styles, desc->style, UIMAP_CHOICES);
             if (list) {
                 value = (int*)list->value;
                 low = 0;
-                high = CountNullTerminatedStrings((const char*)list->arg1);
+                high = CountNullTerminatedStrings((const char*)list->arg0);
             } else {
                 value = &gUIDefaultIntValue;
                 low = 0;
@@ -778,8 +778,8 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         float low = 0.0f;
         float high = 1.0f;
         if (range) {
-            low = IntBitsToFloat((s32)(PtrInt)range->arg1);
-            high = IntBitsToFloat((s32)(PtrInt)range->arg2);
+            low = IntBitsToFloat((s32)(PtrInt)range->arg0);
+            high = IntBitsToFloat((s32)(PtrInt)range->arg1);
         }
         if (FAbs(low - high) <= FLT_EPSILON) {
             break;
@@ -855,7 +855,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         s32 left, x, right, line;
         GetSpinCtlLayout(&left, &x, &right, &line, desc->x, desc->y, desc->dx);
         p = new ("MutableMulti") MutableMulti(desc->x, desc->y, desc->dx, desc->dy, desc->flags,
-                               (MenuWidget*)(list ? list->arg1 : &sDefaultMulti));
+                               (MenuWidget*)(list ? list->arg0 : &sDefaultMulti));
         widgets[count++] = p;
         break;
     }
@@ -865,7 +865,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         const char* list = gUIDefaultChoices;
         if (multi) {
             value = multi->value;
-            list = (const char*)multi->arg1;
+            list = (const char*)multi->arg0;
         }
         if (desc->dx > 0) {
             CountNullTerminatedStrings(list);
@@ -904,7 +904,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         int capacity = 0x40;
         if (input) {
             buffer = input->value;
-            capacity = (int)(PtrInt)input->arg1;
+            capacity = (int)(PtrInt)input->arg0;
         }
         p = new ("Input") Input(desc->x, desc->y, desc->dx, 10, (char*)buffer, capacity, 1, desc->flags, 0);
         widgets[count++] = p;
@@ -972,7 +972,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
     }
     case kWidgetControlBinding: {
         UIStyle* control = FindStyle(styles, desc->style, UIMAP_BINDING);
-        p = new ("CDetect") CDetect(desc->x, desc->y, control ? (const char*)control->arg1 : "Unmapped control",
+        p = new ("CDetect") CDetect(desc->x, desc->y, control ? (const char*)control->arg0 : "Unmapped control",
                                (Binding*)(control ? control->value : &sDefaultControl), 6);
         widgets[count++] = p;
         break;
@@ -1069,7 +1069,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         UIStyle* steps = FindStyle(styles, desc->style, UIMAP_INT);
         p = new ("SimpleSlider") SimpleSlider(
             desc, (float*)(range ? range->value : 0), steps ? *(int*)steps->value : 10,
-            range ? IntBitsToFloat((s32)(PtrInt)range->arg1) : 0.0f, range ? IntBitsToFloat((s32)(PtrInt)range->arg2) : 1.0f);
+            range ? IntBitsToFloat((s32)(PtrInt)range->arg0) : 0.0f, range ? IntBitsToFloat((s32)(PtrInt)range->arg1) : 1.0f);
         widgets[count++] = p;
         break;
     }
@@ -1195,13 +1195,13 @@ void OpenMappedWindow(Window** out, const UIMapping* map, int x, int y, int flag
         switch (s->kind) {
         case UIMAP_KEY: {
             gUIWidgetGroup = 0;
-            UIHotKey* key = new ("HotKey") UIHotKey(s->arg1, (u16)(UPtrInt)s->arg2, s->value);
+            UIHotKey* key = new ("HotKey") UIHotKey(s->arg0, (u16)(UPtrInt)s->arg1, s->value);
             WidgetWindowAddWidget(win, key, -1);
             gUIWidgetGroup = -1;
             break;
         }
         case UIMAP_FUNC:
-            switch ((int)(PtrInt)s->arg1) {
+            switch ((int)(PtrInt)s->arg0) {
             case kMenuCallbackOpen:
                 win->open = (void (*)(void))s->value;
                 break;
@@ -1216,7 +1216,7 @@ void OpenMappedWindow(Window** out, const UIMapping* map, int x, int y, int flag
                 win->fadeStyle = (void (*)(UIContext*, u32, s32, s32, s32, s32, int, f32))s->value;
                 break;
             default:
-                GamePanic("UIMAP_FUNC: bad func %d", s->arg1);
+                GamePanic("UIMAP_FUNC: bad func %d", s->arg0);
                 break;
             }
             break;
@@ -1522,11 +1522,11 @@ gArtSet* GetUIArrowImage(int dir, int set) {
     return gUIArrowImages[set][dir];
 }
 
-void GetSpinCtlLayout(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 arg4, s32 arg5, s32 arg6) {
-    *arg0 = arg4;
-    *arg2 = arg4 + arg6 - 0x1A;
-    *arg1 = arg4 + arg6 / 2;
-    *arg3 = arg5 + 4;
+void GetSpinCtlLayout(s32 *left, s32 *centre, s32 *right, s32 *textY, s32 x, s32 y, s32 width) {
+    *left = x;
+    *right = x + width - 0x1A;
+    *centre = x + width / 2;
+    *textY = y + 4;
 }
 
 void OnDefaultOkDialogPoll(void) {
@@ -1560,12 +1560,12 @@ inline void UIImageRef::Extra(void) {
 
 }
 
-inline void UIImageRef::Draw(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6) {
-    DrawStyledText(flags, arg1, arg2, 0, arg4, arg5, name, arg6, 0, 1.0f);
+inline void UIImageRef::Draw(int x, int y, int kind, int width, int height, int frame) {
+    DrawStyledText(flags, x, y, 0, width, height, name, frame, 0, 1.0f);
 }
 
-inline void UIImageRef::Rect(int arg1, int arg2, int* arg3, int* arg4, int* arg5, int* arg6) {
-    ConvertTextRect(flags, name, arg1, arg2, arg3, arg4, arg5, arg6);
+inline void UIImageRef::Rect(int x, int y, int* left, int* top, int* right, int* bottom) {
+    ConvertTextRect(flags, name, x, y, left, top, right, bottom);
 }
 
 inline int UIImageRef::Frames(void) {

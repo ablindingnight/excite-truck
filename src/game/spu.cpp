@@ -416,8 +416,8 @@ void SendRemoteSpeakerAudio(OSAlarm*, OSContext*) {
     }
 }
 
-int QuitSpu(int arg0, int) {
-    if (arg0 == 1) AXQuit();
+int QuitSpu(int phase, int mode) {
+    if (phase == 1) AXQuit();
     return 0;
 }
 
@@ -569,7 +569,7 @@ void LoadSpuSampleSet(const char *name) {
     ForEachResourceInSet(LoadSpuPackageSample, 0, name);
 }
 
-// Caches the sample named by format "*%s/%s" with (arg0, arg1).
+// Caches the sample named by format "*%s/%s" with (package, sample).
 void SpuCacheSample(const char *package, const char *sample) {
     char name[0x100];
     sprintf(name, "*%s/%s", package, sample);
@@ -1091,8 +1091,8 @@ void OnDtkReset(void) {
     gDtkResetSeen = 1;
 }
 
-int DtkResetHandler(int arg0, int) {
-    if (arg0 == 1) {
+int DtkResetHandler(int phase, int mode) {
+    if (phase == 1) {
         CallFunctionPointer(OnDtkReset);
     }
     return 0;
@@ -1105,8 +1105,8 @@ void InitDtk(void) {
 void DtkEnd(void) {
 }
 
-void SpuFormatVoiceStatus(int arg0, char* arg1) {
-    *arg1 = 0;
+void SpuFormatVoiceStatus(int voice, char* text) {
+    *text = 0;
 }
 
 void SpuNotifyRemoteConnection(int channel, int result) {
