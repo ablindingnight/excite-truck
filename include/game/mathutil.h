@@ -1,7 +1,7 @@
 #ifndef GAME_MATHUTIL_H
 #define GAME_MATHUTIL_H
 
-// Small scalar helpers the game expands inline in many units, each defined once here. Helper names unproven.
+// Small scalar helpers the game expands inline in many units, each defined once here.
 #include <math.h>
 #include "types.h"
 #include "game/argb.h"

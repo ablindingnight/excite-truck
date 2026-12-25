@@ -41,7 +41,6 @@ inline void SetupMemCardMenuItems(void);
 
 namespace {
 
-/* Class name unproven */
 // The choice dialog's focus state: accept is focused first; without a custom layout the alternative choice
 // starts focused too.
 class McChoiceState : public UICustomControl {
@@ -52,7 +51,7 @@ public:
     }
     virtual ~McChoiceState(void) {}
     virtual void Enter(void) { UISetMenuIndex(accept == 0); }
-    virtual void Unfocus(void) { alt = 0; }  // 0x60 /* name unproven */
+    virtual void Unfocus(void) { alt = 0; }  // 0x60
     virtual int Key(int key) {
         switch (key) {
         case kKeyLeft:

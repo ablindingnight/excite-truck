@@ -21,7 +21,7 @@ public:
         }
     }
 
-    IdealLineRes* GetLine(void) const { return line; }  // name unproven
+    IdealLineRes* GetLine(void) const { return line; }
     void Clear(void);
     void Init(void);
     int Update(V2* position);

@@ -26,7 +26,7 @@
 #include "game/vec3_inl.h"
 
 // These uncalled, reconstructed functions retain 0.0f and 1.0f before -1.0f in this unit's constant order.
-// That order does not prove original functions, their bodies or their source placement. Names unproven.
+// That order does not prove original functions, their bodies or their source placement.
 static f32 MassListZero(void) { return 0.0f; }
 static f32 MassListOne(void) { return 1.0f; }
 // The sign that mirrors an offset to the other side of the car.

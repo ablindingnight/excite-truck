@@ -1,7 +1,7 @@
 #ifndef GAME_MODELINFO_H
 #define GAME_MODELINFO_H
 // Loaded "MODL" model resource (model.cpp): draw elements, surface lists, extras, and bounding
-// sphere/box (used by carmodel, chunks, waterpool, and model). Names unproven.
+// sphere/box (used by carmodel, chunks, waterpool, and model).
 #include "game/common.h"
 #include "game/surf.h"
 #include "game/valvec3.h"

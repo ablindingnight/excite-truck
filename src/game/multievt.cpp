@@ -1,7 +1,7 @@
 // Multiplayer event menu ("multi_evt.lyt" / "multi_country.lyt" /
 // "multi_course.lyt"): choosing the location, course, event and difficulty for a multiplayer race,
 // remembering the last choices ("last_mp_event_count", ...), and the stats table beside the course list.
-// The pickers and pages are classes (names unproven).
+// The pickers and pages are classes.
 // Talks to: eve, race, options, eventpath, mroll, gart.
 #include "game/multievt.h"
 #include "game/pathevent.h"
@@ -85,7 +85,6 @@ struct EvPair {
 typedef DynamicSimpleArray<EvPair> EvPairs;
 
 
-/* Class name unproven */
 // Owns the event pairs for one menu run.
 struct EvPairsRef {
     EvPairsRef(EvPairs* q) : p(q) {}
@@ -128,7 +127,6 @@ inline void MoviePath(char* buf, const char* env) { SafeSprintf(buf, 0x20, "%s/r
 
 static inline EvPair& PairAtByte(EvPairs* pairs, int offset) { return *(EvPair*)((u8*)pairs->data + offset); }
 
-/* Class name unproven */
 // Event picker page: the courses of the chosen location.
 class EvPicker : public MenuWidget {
 public:
@@ -201,7 +199,6 @@ struct LocEntry {
     const char* env;   // offset 0x4
 };
 
-/* Class name unproven */
 class LocPicker : public MenuWidget {
 public:
     // Builds the whole page of the selected location.
@@ -261,7 +258,6 @@ public:
     char movie[0x20];               // offset 0x128
 };
 
-/* Class name unproven */
 // Difficulty picker page.
 class DiffPicker : public MenuWidget {
 public:
@@ -288,7 +284,6 @@ public:
     s32 cur;  // offset 0x10
 };
 
-/* Class name unproven */
 // Stats page: the StatsTable of the chosen course.
 class StatsPage : public StatsTable, public UICustomControl {
 public:
@@ -303,7 +298,6 @@ public:
     }
 };
 
-/* Class name unproven */
 // Course texture page: a DynoTex of the event pictures plus the chosen course.
 class CourseTex : public DynoTex, public UICustomControl {
 public:
@@ -358,7 +352,6 @@ struct GroupEntry {
     u8 pad5[0x3];
 };
 
-/* Class name unproven */
 // Location (country) screen of the multiplayer course choice ("multi_country.lyt").
 class CountryScreen : public UICustomControl {
 public:
@@ -380,7 +373,6 @@ public:
     u8 anyNew;                        // offset 0x284
 };
 
-/* Class name unproven */
 // Course screen of one location ("multi_course.lyt").
 class CourseScreen : public UICustomControl {
 public:

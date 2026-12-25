@@ -27,7 +27,7 @@
 struct GTile {
     f32 base;        // offset 0x0
     f32 scale;       // offset 0x4
-    u16& At(int i, int j) { return h[i][j]; }  /* Helper name unproven */
+    u16& At(int i, int j) { return h[i][j]; }
     u16 h[32][32];   // offset 0x8
     s32 x;           // offset 0x808
     s32 z;           // offset 0x80C
@@ -39,7 +39,7 @@ struct GTile {
 struct GLayer {
     f32 base;        // offset 0x0
     f32 scale;       // offset 0x4
-    u16& At(int i, int j) { return h[i][j]; }  /* Helper name unproven */
+    u16& At(int i, int j) { return h[i][j]; }
     u16 h[32][32];   // offset 0x8
     s32 weight;      // offset 0x808
     s32 next;        // offset 0x80C
@@ -63,7 +63,7 @@ struct GroundHeader {
     GItem* items;    // offset 0x28
     u32 unk2C;       // offset 0x2C
     u8* runs;        // offset 0x30
-    f32 GetHeight(ValVec3* normal, f32 x, f32 z);  // Name unproven
+    f32 GetHeight(ValVec3* normal, f32 x, f32 z);
     GTile* TileAt(int tx, int tz);
 };
 
@@ -118,7 +118,6 @@ inline GTile* GroundHeader::TileAt(int tx, int tz) {
 
 int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, s16* unused);
 
-// TileH: name unproven.
 static inline u16 TileH(const GTile* t, int local_x, int local_z) { return t->h[local_x][local_z]; }
 
 // Height (and material, if mat is given) at grid point (x, z): the fake heightfield on untiled ground, else the tile's
@@ -180,7 +179,7 @@ int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, s16* unused) {
     return 1;
 }
 
-// The cubic from p1 (t = 0) to p2 (t = 1) with slopes m1 and m2 at its ends. Name unproven.
+// The cubic from p1 (t = 0) to p2 (t = 1) with slopes m1 and m2 at its ends.
 static inline f32 Hermite(f32 p1, f32 p2, f32 m1, f32 m2, f32 t) {
     f32 d = p2 - p1;
     f32 t2 = t * t;
@@ -190,7 +189,7 @@ static inline f32 Hermite(f32 p1, f32 p2, f32 m1, f32 m2, f32 t) {
     return p1 + (m1 * t + (c3 * t3 + c2 * t2));
 }
 
-// The smooth curve through four evenly spaced heights, between p1 and p2. Name unproven.
+// The smooth curve through four evenly spaced heights, between p1 and p2.
 static inline f32 CatmullRom(f32 p0, f32 p1, f32 p2, f32 p3, f32 t) {
     return Hermite(p1, p2, 0.5f * (p2 - p0), 0.5f * (p3 - p1), t);
 }
@@ -203,7 +202,7 @@ f32 EvalHeightPatch(const f32 g[4][4], f32 fx, f32 fz) {
     return CatmullRom(col[0], col[1], col[2], col[3], fz);
 }
 
-// The same cubic; when `deriv` is given it also receives the slope at t. Name unproven.
+// The same cubic; when `deriv` is given it also receives the slope at t.
 static inline f32 HermiteD(f32 p1, f32 p2, f32 m1, f32 m2, f32 t, f32* deriv) {
     f32 d = p2 - p1;
     f32 c3 = m1 + m2 - 2.0f * d;
@@ -217,7 +216,6 @@ static inline f32 HermiteD(f32 p1, f32 p2, f32 m1, f32 m2, f32 t, f32* deriv) {
 }
 
 // The smooth curve through four heights that lie `stride` floats apart, between the second and the third.
-// Name unproven.
 static inline f32 SplinePD(const f32* p, int stride, f32 t, f32* deriv) {
     // Guard against invalid sample strides before evaluating the spline.
     if (stride < 1) {

@@ -1,6 +1,6 @@
 #ifndef GAME_GAMELISTENER_H
 #define GAME_GAMELISTENER_H
-// Lifecycle callback interface for a race/event session (used by gamedo and gameloop). Names unproven.
+// Lifecycle callback interface for a race/event session (used by gamedo and gameloop).
 #include "game/common.h"
 #include "game/raceresultentry.h"
 

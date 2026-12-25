@@ -52,7 +52,7 @@ inline void Mat3Mul(Mat3* o, const Mat3* ma, const Mat3* mb) {
     }
 }
 
-// Turns m by the Euler angles e (applied first). Name unproven.
+// Turns m by the Euler angles e (applied first).
 inline void TurnEuler(Mat3* m, const Vec& e) {
     Mat3 r;
     Mat3FromEuler(&r, e);

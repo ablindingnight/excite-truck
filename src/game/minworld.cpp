@@ -23,7 +23,7 @@
 #include "game/vec3_inl.h"
 #include "game/v2ops.h"
 
-// Ring radius (name unproven).
+// Ring radius.
 const f32 kMWRingRadius = 325;
 
 struct MWSpeed {

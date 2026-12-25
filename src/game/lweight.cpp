@@ -197,14 +197,14 @@ void NormalizeLayerWeights(u8* w, int layer, int keep) {
     }
 }
 
-// Read all six layer weights at this grid position. Name unproven.
+// Read all six layer weights at this grid position.
 static inline void ReadLayers(u8* cur, short x, short z) {
     for (int i = 0; i < 6; i++) {
         cur[i] = GetLayerWeight(x, z, i);
     }
 }
 
-// Stripped helper (name unproven): the game has 0.0f before 0.5f in this unit's constants, so a never-called
+// Stripped helper: the game has 0.0f before 0.5f in this unit's constants, so a never-called
 // function used them here.
 static f32 Clamp0(f32 f) { return (f < 0.0f) ? 0.0f : f; }
 

@@ -634,7 +634,7 @@ void BlitAlphaSourceOver(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas
 }
 
 // ARGB8888 source over a 555/565 destination.
-// Returns the destination blend weight (255 - alpha). Name unproven.
+// Returns the destination blend weight (255 - alpha).
 static inline u32 RemainingOpacity(u32 alpha) { return 0xFF - alpha; }
 
 // Blends a 32 bit ARGB region over a 16 bit canvas by the source alpha (format 3 or 4); any other format is a fatal

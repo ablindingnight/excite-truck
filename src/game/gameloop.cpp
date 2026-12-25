@@ -72,7 +72,7 @@ const f32 DemoFar = 1000;
 static const f32 DemoFov[] = {82.5f * (M_PI / 180.0f)};
 
 // One entry of the game-mode function table gGameModeTable (draw, key, update, enter, leave). Was "GameMode", the name of
-// the real GameMode class (gamemode.h) - port ODR. /* Helper name unproven */
+// the real GameMode class (gamemode.h) - port ODR.
 struct GameModeEntry {
     void (*draw)(void);         // offset 0x0
     int (*handleKey)(int key);  // offset 0x4
@@ -374,7 +374,7 @@ void gameloop_postrace(RaceStandings* res) {
     }
 }
 
-/* Helper name unproven: unused, so the linker strips the function, while the object keeps its string in .data */
+/* Unused, so the linker strips the function, while the object keeps its string in .data */
 static const char* InterludeKey(void) { return "interlude_disabled"; }
 
 // Draws the current mode's overlay.

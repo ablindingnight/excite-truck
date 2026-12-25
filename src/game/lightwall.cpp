@@ -17,7 +17,7 @@
 struct LSeg {
     LSeg(void) {}
     LSeg(const ValVec3* p, const ValVec3* q) : a(*p), b(*q) {}
-    f32 Length(void) const { return PSVECDistance(&a, &b); } /* Helper name unproven */
+    f32 Length(void) const { return PSVECDistance(&a, &b); }
     void Set(const ValVec3* p, const ValVec3* q) {
         a = *p;
         b = *q;

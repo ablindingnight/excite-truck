@@ -309,7 +309,7 @@ const char* gInterludeNameOverride;
 PlayerState gInterludePlayer;
 Message gInterludeMessage;
 AIOrder gInterludeCarOrders[kRaceCarSlots];       // each car's standing order
-// Each view's car heading. The game guards this static as an object with a constructor. Names unproven.
+// Each view's car heading. The game guards this static as an object with a constructor.
 struct CarHeadings {
     ValVec3 heading[4];
     CarHeadings(void) {}
@@ -807,8 +807,6 @@ void ResetInterlude(void) {
     }
 }
 
-// Name unproven.
-
 // The interlude player, once per frame: runs every event whose time has come, in order. A wait (cars to
 // cross a point) or a fade still running holds the queue and pauses the clock.
 void debug_event(void) {
@@ -1166,7 +1164,7 @@ static inline void MulVec(ValVec3* out, const ValVec3* in, Mat3* m) {
 }
 
 
-// Helper name unproven: acc += m * in.
+// acc += m * in.
 static inline void AddRotated(ValVec3* acc, const ValVec3* in, Mat3* m) {
     ValVec3 d;
     MulVec(&d, in, m);

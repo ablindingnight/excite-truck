@@ -117,7 +117,7 @@ u32 gModelElementMask = 0xFFFFFFFF;  // element mask
 s32 lbl_8055D00C = 1;
 
 
-// The four surface types that are never drawn through texture nodes. Name unproven.
+// The four surface types that are never drawn through texture nodes.
 static inline bool IsNeverQueued(u32 type) {
     switch (type) {
     case 4:
@@ -260,7 +260,7 @@ void DrawTexPriorityBin(int pri) {
 
 MPrim* fn_802C57B0(MPrim* prim) { return prim; }
 
-/* Helper name unproven: draws the queued surfaces of one element. */
+/* Draws the queued surfaces of one element. */
 // Queues each queued-type surface of the element on the texture node of this instance and notes the draw size for the
 // texture.
 static inline void DrawElemSurfs(MElem* elem, int inst, u32 mtx, u32 mat, u8 cl, f32 dist) {
@@ -478,13 +478,13 @@ void mrModelEnd(void) {
     gModelNodes.max = 0;
 }
 
-/* Macro name unproven: one word byte-swapped through its own block temporary. */
+/* One word byte-swapped through its own block temporary. */
 #if defined(__MWERKS__) || defined(GAME_FILE_DATA_NEEDS_SWAP)
 #define MSWAP4(p) { u8* b_ = (u8*)(p); u8 t = b_[0]; b_[0] = b_[3]; b_[3] = t; t = b_[1]; b_[1] = b_[2]; b_[2] = t; }
 #else
 #define MSWAP4(p) {}  // PC: the little-endian file data is already native (see byteswap.h)
 #endif
-// Names unproven: the joint and bone tables of a model file.
+// The joint and bone tables of a model file.
 // The swap loop starts at the first matrix, 0x20 bytes past the first joint name.
 // The decoded JointEntry in jointdata.h starts at the name. Both advance by 0x50.
 struct MJoint {

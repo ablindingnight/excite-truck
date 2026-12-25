@@ -4,7 +4,6 @@
 // A custom view drawn inside a ModelWidget (uiapi item type 0x13). The whole class is header-inline: every unit that
 // builds a derived view makes its own weak copy of the table and the empty defaults. The linker keeps the first, which
 // is widgets'; the later units' tables (caruimod, achview) stay zero-filled.
-// Class and slot names are unproven.
 class MenuCustomView {
 public:
     MenuCustomView(void) {}

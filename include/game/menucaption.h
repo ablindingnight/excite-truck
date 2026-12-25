@@ -3,7 +3,7 @@
 
 #include "game/menu.h"
 
-// A nonzero size gives the capacity of a text buffer the menu may rewrite. Helper name unproven.
+// A nonzero size gives the capacity of a text buffer the menu may rewrite.
 static inline MenuItem CaptionItem(const char* name, const char* text, size_t size) {
     return MenuItem(name, 3, text, *(int*)&size, 0);
 }

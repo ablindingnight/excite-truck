@@ -1,7 +1,6 @@
 #ifndef GAME_HEAPMARK_H
 #define GAME_HEAPMARK_H
 // Scoped heap usage snapshot taken at event start for leak diagnostics (used by gamedo and garage).
-// Names unproven.
 #include "game/common.h"
 #include "game/mem.h"
 

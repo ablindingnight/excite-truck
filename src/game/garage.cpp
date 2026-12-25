@@ -340,7 +340,7 @@ static inline SessionScreen* MakeColorList(CarPick& cars) {
     return colors;
 }
 
-// Walks the entries of a car slot list; it starts on the first one. Name unproven.
+// Walks the entries of a car slot list; it starts on the first one.
 struct SlotIter {
     SlotIter(CarSlotList* slots) {
         list = slots;

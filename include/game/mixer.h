@@ -1,7 +1,7 @@
 #ifndef GAME_MIXER_H
 #define GAME_MIXER_H
 // Sound-device mixer base interface (implemented by NullMixer in mixer.cpp and VoiceSoundMixer in
-// voicesnd.cpp; defaults in sound.cpp and soundmgr.cpp). vfXX names unproven.
+// voicesnd.cpp; defaults in sound.cpp and soundmgr.cpp).
 #include "game/common.h"
 
 class Sound;

@@ -42,7 +42,7 @@
 
 #include "game/raceresultentry.h"
 
-// The setup gamedo runs an event with: the race setup, then its driver/vehicle map. Name unproven.
+// The setup gamedo runs an event with: the race setup, then its driver/vehicle map.
 struct GameDoSetup : RaceSetup {
     DAVMap dav;  // offset 0x3F8
 };

@@ -26,7 +26,7 @@
 
 
 
-// Squared length (name unproven).
+// Squared length.
 
 
 // How far p is along dir from origin (dot product with the offset).

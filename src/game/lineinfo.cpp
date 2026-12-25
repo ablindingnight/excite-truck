@@ -116,7 +116,7 @@ static inline LineCacheEntry* CacheAdd(LineInfo* line_info, Name64 name) {
     return entry;
 }
 
-/* Helper name unproven: builds a track's line info from lineinfo.val, or the default one. */
+/* Builds a track's line info from lineinfo.val, or the default one. */
 static inline LineInfo* LoadLineInfo(const char* name) {
     LineInfo* li = 0;
     ValueTable* table = TryLoadValueTable("lineinfo.val");

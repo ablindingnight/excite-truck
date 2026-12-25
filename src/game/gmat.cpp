@@ -138,7 +138,7 @@ struct GMat {
     void LoadMaps(ValueNode* node);
     const char* LayerName(int i);
     ~GMat(void);
-    void DrawBegin(void) {}  // empty in the game; name unproven
+    void DrawBegin(void) {}  // empty in the game.
     void LoadTexScales(void);
     void DrawWorldMapAndOcean(void);
     void Draw(void);
@@ -248,7 +248,6 @@ inline void GLayer::Load(ValueNode* ground, const char* mname, ValueNode* tune) 
     surface[0] = ground->GetInt("onroad_surface_type", 0);
 }
 
-/* Helper name unproven */
 inline const char* GMat::LayerName(int i) {
     if (i >= 0 && i < layers.count) {
         return layers[i].name;
@@ -256,7 +255,6 @@ inline const char* GMat::LayerName(int i) {
     return "<unknown>";
 }
 
-/* Helper name unproven */
 inline void GMat::LoadMaps(ValueNode* node) {
     name = node->GetValue("name");
     worldmap = LoadGroundTexture(node->GetString("worldmap", 0));

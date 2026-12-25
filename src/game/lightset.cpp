@@ -7,8 +7,6 @@
 #include "game/units.h"
 
 
-/* Helper name unproven */
-
 PlayerTires gPlayerTires[4];
 
 void ResetAllPlayerTires(void) {

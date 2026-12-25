@@ -1,6 +1,6 @@
 #ifndef GAME_LISTENER_H
 #define GAME_LISTENER_H
-// 3D audio listener pose and velocity binding (used by sound and soundmgr). Names unproven.
+// 3D audio listener pose and velocity binding (used by sound and soundmgr).
 #include "game/common.h"
 #include "game/valvec3.h"
 

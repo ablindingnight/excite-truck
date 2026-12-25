@@ -147,7 +147,7 @@ struct MenuDesc {
 };
 
 // A slider row (type 9): the int argument words carry the range's two floats as their bits. The game reads each
-// row's lo and hi back as ints, so the cast is real. Helper name unproven
+// row's lo and hi back as ints, so the cast is real.
 inline MenuItem SliderRow(const char* label, f32* value, f32 lo, f32 hi) {
     return MenuItem(label, UIMAP_FLOAT_RANGE, value, *(int*)&lo, *(int*)&hi);
 }

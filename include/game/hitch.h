@@ -7,7 +7,7 @@
 class RigidBody;
 
 // Spring joint between a point on its owner body and another body (or fixed world point): trailer hitches
-// and dynamic obstacle links (set up and stepped by obstacles.cpp). Field names unproven.
+// and dynamic obstacle links (set up and stepped by obstacles.cpp).
 struct Hitch {
     Hitch(void) {
         owner = 0;

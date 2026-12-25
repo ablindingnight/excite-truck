@@ -1,7 +1,7 @@
 #ifndef GAME_GVEC4_H
 #define GAME_GVEC4_H
 // The game-side 4-float vector that is built from a solver record (mvec4.h's MVec4).
-// minworld, cardmg, carbody and masslist carried copies (MWV4, CDVec4, CVec4, MLVec4). Name unproven.
+// minworld, cardmg, carbody and masslist carried copies (MWV4, CDVec4, CVec4, MLVec4).
 #include "game/mvec4.h"
 #include "game/rvec.h"
 

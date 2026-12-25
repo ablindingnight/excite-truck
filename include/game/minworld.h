@@ -2,7 +2,7 @@
 #define GAME_MINWORLD_H
 
 struct CarSetup;
-// The menu's small driving world (minworld.cpp) and what it hands to the car viewer (caruimod.cpp). Names unproven.
+// The menu's small driving world (minworld.cpp) and what it hands to the car viewer (caruimod.cpp).
 #include "game/common.h"
 #include "game/gvec4.h"
 

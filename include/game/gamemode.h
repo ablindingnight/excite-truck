@@ -5,7 +5,7 @@
 // out-of-line virtual (Update). The inline members have copies in overlay, racing, zone and betarace; the others
 // are defined once (amaster, modeinl, aiutil).
 // Slot signatures take the widest argument list a caller passes and the overrides' pointer types.
-// Names unproven, except FillResults (BetaMaster prints it).
+// FillResults is the game's name (BetaMaster prints it).
 #include "game/amaster.h"
 #include "game/common.h"
 #include "game/respawn.h"
@@ -16,7 +16,7 @@ struct PlayerLook;
 struct RaceStandings;
 
 // What a race mode decides for the AI (0x2C vtable, all pure): where a car drives to, whether its lap counts, what a
-// contact means and where it starts again. deity.cpp asks it. Names unproven.
+// contact means and where it starts again. deity.cpp asks it.
 class ISubTaskMgr {
 public:
     virtual ~ISubTaskMgr(void) = 0;

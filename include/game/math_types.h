@@ -1,7 +1,7 @@
 #ifndef GAME_MATH_TYPES_H
 #define GAME_MATH_TYPES_H
 
-// 3x3 matrix helpers (Mat3 from valvec3.h; Mat3FromEuler Y-X-Z defined in racing.cpp). Names unproven.
+// 3x3 matrix helpers (Mat3 from valvec3.h; Mat3FromEuler Y-X-Z defined in racing.cpp).
 #include "game/valvec3.h"
 
 typedef char Vec3Size12[sizeof(ValVec3) == 12 ? 1 : -1];

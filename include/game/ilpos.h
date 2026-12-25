@@ -1,7 +1,7 @@
 #ifndef GAME_ILPOS_H
 #define GAME_ILPOS_H
 // Position on a track centre line: segment start, fraction along the segment, and mode (idealline.cpp;
-// used by deity and AI followers). Names unproven.
+// used by deity and AI followers).
 #include "game/centerline.h"
 
 struct ILPos {
@@ -15,10 +15,10 @@ struct ILPos {
         t = f;
         mode = m;
     }
-    // Point and heading on the line at this position (method names unproven).
+    // Point and heading on the line at this position.
     void Pos(V2* o) const { seg->PosAt(t, o); }
     void Dir(V2* o) const { seg->DirAt(t, o); }
-    bool Valid(void) const { return seg != 0; }  // name unproven
+    bool Valid(void) const { return seg != 0; }
     // Distance along the line at this position (zone).
     f32 Dist(void) const { return seg->dist + seg->len * t; }
     IdealPoint* seg;  // offset 0x0

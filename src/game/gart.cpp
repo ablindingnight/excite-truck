@@ -259,7 +259,7 @@ void DrawArtPictureAtPosition(gArtSet* art_set, int idx, f32 x, f32 y, f32 z) {
     }
 }
 
-// Draws one part of the sheet (corners u0, v0 to u1, v1) at the top context's scale. Name unproven.
+// Draws one part of the sheet (corners u0, v0 to u1, v1) at the top context's scale.
 inline void DrawPicturePart(gArtSet* art_set, int color, f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1,
                             f32 v1) {
     s32 tex = art_set->tex;

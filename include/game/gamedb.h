@@ -1,7 +1,7 @@
 #ifndef GAME_GAMEDB_H
 #define GAME_GAMEDB_H
 // Game database records (events, tracks, unlockables, vehicles, drivers) and lookup getters
-// (events/tracks in eve.cpp; vehicles/drivers in driver.cpp). Field names unproven.
+// (events/tracks in eve.cpp; vehicles/drivers in driver.cpp).
 #include "game/common.h"
 
 #include "game/event.h"

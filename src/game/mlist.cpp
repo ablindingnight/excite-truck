@@ -142,8 +142,8 @@ f32 gMListNearZ = 0.1f;
 f32 gMListFarZ = 1000.0f;
 
 
-// Cull is two inline functions, one inside the other. Names unproven.
-static inline u8 CullPoint(const ValVec3& center, f32 radius) {  // name unproven
+// Cull is two inline functions, one inside the other.
+static inline u8 CullPoint(const ValVec3& center, f32 radius) {
     ValVec3 c;
     u8 clip;
     c = center;
@@ -309,7 +309,7 @@ void SetMListPieceVisible(MList* list, int piece_index, int on) {
     }
 }
 
-static inline u8 CullBox(const MLBox* box, const u8* vis, const ValVec4& eye, f32 a, f32 b) {  // name unproven
+static inline u8 CullBox(const MLBox* box, const u8* vis, const ValVec4& eye, f32 a, f32 b) {
     return vis[box->ext.sphere] ? CheckBoxFrustumCull(box, eye, a, b) : 0;
 }
 // Culls list against the camera for this frame and makes it gDrawnMList: fills the light set slots, then a fixed

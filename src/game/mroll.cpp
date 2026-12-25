@@ -135,7 +135,7 @@ static inline s32 Min(s32 a, s32 b) { return b < a ? b : a; }
 
 // The body colour chooser of the car picker: a menu value widget (MenuWidgetBase at +0) that is also a menu
 // state (UICustomControl at +0x10).
-class ColorPick : public MenuWidgetBase, public UICustomControl {  /* Class name unproven */
+class ColorPick : public MenuWidgetBase, public UICustomControl {
 public:
     ColorPick(u32* rgb, s32* sel, CarUIScreen* scr);
     virtual ~ColorPick(void) {
@@ -204,7 +204,7 @@ public:
 
 
 namespace {
-// A player's car choice list: a menu state over the rows (class name unproven).
+// A player's car choice list: a menu state over the rows.
 class CarSel : public UICustomControl {
 public:
     CarSel(s32* slot, u8* car);
@@ -273,14 +273,14 @@ struct StatPanel {
 };
 
 // The car picker: steps through the car list and updates the colour chooser and stat panel.
-class CarPicker : public MenuWidget {  /* Class name unproven */
+class CarPicker : public MenuWidget {
 public:
     CarPicker(s32* carClassOut, s32* idOut, ColorPick* colors, StatPanel* stats, CarUIScreen* screen);
     virtual ~CarPicker(void) { delete list; }
     virtual const char* Current(void);
     virtual void Prev(void);
     virtual void Next(void);
-    virtual int Unlocked(void);  /* Helper name unproven */
+    virtual int Unlocked(void);
 
     s32* carClassOut;         // offset 0x10
     s32* idOut;            // offset 0x14
@@ -651,7 +651,7 @@ int AreFirstTwoControllersConnected(void) {
     return r;
 }
 
-// Helper unproven (not in the game): it decides where the StatBar virtuals land.
+// Not in the game: it decides where the StatBar virtuals land.
 void StatBarRefresh(StatBar* stat_bar) {
     stat_bar->Draw();
     stat_bar->Update();

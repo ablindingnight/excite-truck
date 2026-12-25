@@ -5,7 +5,6 @@
 #include "game/rmtx.h"
 #include "game/floatops.h"
 
-/* Helper name unproven */
 template <class Frame> static inline void LerpMtx(Frame* out, const Frame* a, const Frame* b, f32 t) {
     f32* d = (f32*)out;
     const f32* x = (const f32*)a;

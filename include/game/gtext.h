@@ -60,7 +60,7 @@ void DrawTextFormatted(GTextStyle* style, f32 x, f32 y, const char* fmt, ...);
 int SwapTextDrawState(int);
 void SetTextTransform(XformFn fn);
 
-// A font with the look of its text: DrawTextFormatted and the profile screen draw with it. Names unproven.
+// A font with the look of its text: DrawTextFormatted and the profile screen draw with it.
 struct GTextStyle {
     GTextStyle(void) {}
     GTextStyle(const char* name) {

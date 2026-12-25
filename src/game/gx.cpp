@@ -138,7 +138,7 @@ struct Fog {
     u8 pad1D[3];
 };
 
-// The light as AddLightSet saves it, copied as one. Name unproven.
+// The light as AddLightSet saves it, copied as one.
 struct LightState {
     GXColor color;  // offset 0x0
     GXColor amb;    // offset 0x4
@@ -2129,7 +2129,7 @@ void SetGxBlendMode(u16 blend) { gGxBlendMode = blend; }
 
 }  // extern "C"
 
-// Helper names unproven. The SimpleHeap class (as in tevbink.cpp) and two unused functions: the game keeps the
+// The SimpleHeap class (as in tevbink.cpp) and two unused functions: the game keeps the
 // strings of their inline methods although the functions themselves are stripped.
 static void HeapDelete(SimpleHeap* h) { delete h; }
 static void* HeapAlloc(SimpleHeap* h, u32 n) { return h->Alloc(n); }

@@ -57,7 +57,7 @@ struct EscSeq {
     u8 takeColor;      // offset 0x14
     f32 postspace;     // offset 0x18
 
-    const char* Name(void) const { return name; }  // Name of the getter unproven
+    const char* Name(void) const { return name; }
 };
 
 struct ArtItem {
@@ -1047,10 +1047,7 @@ int GetQueuedTextLength(void) {
     return total;
 }
 
-// Name unproven.
 static inline const char* ItemText(TextItem*& items, int idx) { return items[idx].text; }
-
-/* Helper name unproven */
 
 void RenderTextWithOutline(void) {
     struct DrawState {

@@ -557,7 +557,7 @@ void ApplyActiveGroundSet(void) {
     SetSkyOrDefault(gActiveGroundSet->sky);
 }
 
-// Push a node's four children. Name unproven.
+// Push a node's four children.
 static inline void SplitNode(const GroundNode& cur, f32 blend) {
     u16* m3;
     u16* m2;
@@ -600,13 +600,13 @@ static inline void SplitNode(const GroundNode& cur, f32 blend) {
         break;
     }
 }
-// Converts a quadtree cell half-size in grid units to world units. Name unproven.
+// Converts a quadtree cell half-size in grid units to world units.
 static inline f32 GroundCellRadius(int half) {
     f32 radius = gGroundCellSize * half;
     return radius;
 }
 
-// Computes a quadtree node's world center and vertical LOD scale factor. Name unproven.
+// Computes a quadtree node's world center and vertical LOD scale factor.
 static inline f32 GroundNodeCenterScale(GroundNode* n, FanCell* cell, int half, ValVec3& center) {
     f32 k;
     if (half > 64) {

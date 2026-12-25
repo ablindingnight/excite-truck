@@ -142,7 +142,7 @@ public:
         }
         return 0;
     }
-    // A random line, or the one after it when that is `skip` (name unproven).
+    // A random line, or the one after it when that is `skip`.
     // Get skips an empty slot, Switch the current line.
     IdealLineRes* PickLine(IdealLineRes* skip) {
         int k = RandomIntInRange(4, 0, lines.count);

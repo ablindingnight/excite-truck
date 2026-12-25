@@ -20,7 +20,7 @@ struct McDialogCfg {
     McChoice entries[4];   // offset 0x18
 };
 
-class IMcDialog {  /* Class name unproven */
+class IMcDialog {
 public:
     virtual void Open(void) = 0;
     virtual void Close(void) = 0;
