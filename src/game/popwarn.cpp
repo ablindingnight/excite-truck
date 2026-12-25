@@ -765,6 +765,7 @@ const ModeEntry gMainMenuModes[5] = {
 
 int IsCareerModeActive(void) { return gCareerModeActive; }
 
+// The "kiosk.lyt" on the disc has no group 1: its "Splash:PRESS_2_TO_START" line is in group 0x1F.
 int BlinkKioskGroup(int*) {
     if (GetMilliseconds() % 1500 > 500) {
         UIShowGroup(1);
@@ -813,6 +814,8 @@ void SetupCareerDifficultyMenu(void) {
             break;
         }
     }
+    // In "excite_diff.lyt" groups 1 to 3 are the items "career_0" to "career_2" and groups 11 to 13 their stars
+    // ("#star_0"...).
     UISetMenuIndex(gCareerDifficultyIndex);
     switch (gMainMenuMode) {
     case 1:
@@ -867,6 +870,7 @@ void SetupChallengeDifficultyMenu(void) {
             break;
         }
     }
+    // In "chaldiff.lyt" groups 1 and 2 are the items "challenge_0" and "challenge_1" and groups 11 and 12 their stars.
     UISetMenuIndex(gChallengeDifficultyIndex);
     switch (sLastMode) {
     case 4:

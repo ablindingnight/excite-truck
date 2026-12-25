@@ -324,6 +324,8 @@ public:
         SafeSprintf(text, 0x50, "%s", AchievementsGetLevelModel(category, shownLevel));
     }
     virtual void Update(void) {
+        // "ep_trophy.lyt" numbers its five level rows ("#cnt1"...) 1 to 5; each has a second bar in group i + 5 and a
+        // third in group i + 10.
         for (int i = 1; i <= 5; i++) {
             if (shownLevel == i) {
                 UIShowGroup(i + 5);

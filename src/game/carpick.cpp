@@ -194,7 +194,8 @@ inline void FillTimeRecordRows(CarPickScreen* s) {
     }
 }
 
-// Highlights each event row's best difficulty.
+// Highlights each event row's best difficulty. ("times.lyt" holds "#event_time_<k+1>" three times, in groups k + 1,
+// k + 11 and k + 21.)
 static inline void HighlightBest(void) {
     CarPickScreen* t = gCarPickScreen;
     for (int k = 0; k < 5; k++) {
@@ -210,6 +211,7 @@ static inline void HighlightBest(void) {
 
 // Runs as the records dialog opens: for each cup i, hides group 0x10 + i when no career list shows it (open or not
 // gated) and group 0x1A + i when none has it open, then highlights each row's best difficulty.
+// In "times.lyt" group 0x1A + i is "cup_icon_<i+1>"; of the groups 0x10 + i only 0x14 is there ("cup_select_5").
 inline void HideUnavailableCups(void) {
     for (int i = 0; i < gCarPickScreen->all->Count(); i++) {
         if (!AnyShown(i)) {

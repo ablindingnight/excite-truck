@@ -323,6 +323,7 @@ struct PathScreenBuf {
         UiAnimeTick(x, out, t);
         gChallengeScreenShown = x == 2;
     }
+    // Groups 10 up hold each level's "bar7.art" bars in "challengemode.lyt".
     static void HideLevels(void) {
         for (int i = 0; i < gChallengeScreen->numLevels; i++) {
             UIHideGroup(i + 10);
