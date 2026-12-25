@@ -442,7 +442,7 @@ void UpdatePhysicsChaseCamera(int mode, int prev, CamRec* c) {
         if (along > Mph(8.0f) || along < -Mph(12.0f)) {
             dir = along > 0.0f ? 1.0f : -1.0f;
         }
-        f32 on = GetCarGear(c->car) < 0 ? -1.0f : 1.0f;
+        f32 on = c->car->GetGear() < 0 ? -1.0f : 1.0f;
         if (c->car->look_back) {
             on *= -1.0f;
         }

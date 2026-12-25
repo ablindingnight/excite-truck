@@ -62,8 +62,8 @@ public:
     virtual void Init(CarBody* car, CarDesc* desc) { SetCar(car); }
     virtual void SetCar(CarBody* c) { car = c; }
     virtual void Connect(void) {
-        SetCarBrake(car, 1.0f);
-        SetCarThrottle(car, 0.0f);
+        car->SetBrake(1.0f);
+        car->SetThrottle(0.0f);
         SetCarSteering(car, 0.0f);
     }
     virtual void Stop(void) {}

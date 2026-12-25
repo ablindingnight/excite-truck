@@ -178,8 +178,8 @@ void NetCar::Update(void) {
         avel.x = 0.0f;
         avel.y = 0.0f;
         avel.z = 0.0f;
-        SetCarBrake(this, 0.0f);
-        SetCarThrottle(this, 0.0f);
+        SetBrake(0.0f);
+        SetThrottle(0.0f);
         SetCarClutchEngagement(this, 0.0f);
         linkObj->v24();
         SetMassListMotion(index, &mtx, &vel, &avel);
@@ -193,8 +193,8 @@ void NetCar::Update(void) {
             RequestCarGear(this, ptab[0].gear);
         }
         SetCarClutchEngagement(this, 0.0f);
-        SetCarBrake(this, ptab[0].steer);
-        SetCarThrottle(this, ptab[0].brake);
+        SetBrake(ptab[0].steer);
+        SetThrottle(ptab[0].brake);
         gProxerPtr->SortCar(index);
         if ((l != 2 || lastLink != 0) && l != 0) {
             Predict();

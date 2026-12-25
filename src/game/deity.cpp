@@ -179,7 +179,7 @@ void TeleportDeityCar(DeityCar* c, CarPlace* t) {
     IdealPoint* to = c->Ideal()->il.seg;
     c->CountCrossing(from, to);
     if (!(GetPhysicsRaceOpts()->type & 0x4000)) {
-        RestoreCarDamage(c->Car());
+        c->Car()->RestoreDamage();
         c->ClearImpaired();
     }
     c->stuck = 0;
@@ -317,7 +317,7 @@ void TeleportCarNearPlace(int car_index, s32 place) {
         }
     }
     if (quick) {
-        RestoreCarDamage(car);
+        car->RestoreDamage();
     } else {
         CarPlace t;
         t.surface_flags = -1;
@@ -465,7 +465,7 @@ void RecordLapCrossing(DeityCar* c, f32 t) {
                 DebugPrint("deity: car %d finishes at %1.2f on lap %d", c->index, t, nl);
                 c->finished = 1;
                 c->state.mode = 3;
-                SetCarLink(c->car, 3);
+                c->car->SetLink(3);
                 GetGameMode()->OnCarFinish(c->car, c->state.place);
                 RecordFinishPlace(c->index, c->state.place);
                 DisableAwardsForCar(c->index);
@@ -710,7 +710,7 @@ void FinishRaceState(void) { SetRaceState(3); }
 
 // Hand a car back to the AI and its HUD slot.
 static inline void ReleaseCar(DeityCar* c) {
-    SetCarLink(c->car, 2);
+    c->car->SetLink(2);
     EnableAwardsForCar(c->index);
 }
 
@@ -893,7 +893,7 @@ void DeityCar::Reset(void) {
     finished = 0;
     ai = 0;
     stuck = 0;
-    SetCarLink(car, 0);
+    car->SetLink(0);
     DisableAwardsForCar(index);
     state.mode = 1;
 }

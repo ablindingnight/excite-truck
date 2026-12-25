@@ -123,7 +123,7 @@ CollVolume* CreateTrailer(void) { return new ("trlr_car") Trailer; }
 
 void ResetTrailer(int slot) {
     Trailer* t = gTrailers[slot];
-    ClearCarStuck(t);
+    t->ClearStuck();
     t->Reglue();
     MarkCarPlacementTime(t);
 }
@@ -245,7 +245,7 @@ inline void Trailer::Update(void) {
         m.posts[0] = a;
         m.posts[1] = b;
         AppendPhysMsg(6, &m, sizeof(m));
-        ClearCarStuck(this);
-        ClearCarStuck(car);
+        ClearStuck();
+        car->ClearStuck();
     }
 }

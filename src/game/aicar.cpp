@@ -603,7 +603,7 @@ void LogAiDriverEvent(AIDriver* d, const char* why) {}
 
 void SetAiThrottle(AIDriver* driver, f32 throttle) {
     driver->ctl.throttle = Clamp(throttle, 0.0f, 1.0f);
-    SetCarThrottle(driver->body, driver->ctl.throttle);
+    driver->body->SetThrottle(driver->ctl.throttle);
 }
 
 static inline s32 SignBit(f32 x) { return *(s32*)&x & 0x80000000; }
@@ -621,7 +621,7 @@ void ApplySmoothedAiSteering(AIDriver* driver, f32 steer) {
 
 void SetAiBrakeInput(AIDriver* driver, f32 brake) {
     driver->ctl.brake = Clamp(brake, 0.0f, 1.0f);
-    SetCarBrake(driver->body, driver->ctl.brake);
+    driver->body->SetBrake(driver->ctl.brake);
 }
 
 void SetAiSteerDamping(AIDriver* driver, int on) {
@@ -692,7 +692,7 @@ void UpdateAiDisabledState(AIDriver* driver) {
         }
         switch (gAiDisabledMode) {
         case 2:
-            RestoreCarDamage(driver->body);
+            driver->body->RestoreDamage();
             break;
         case 1:
             if (!(driver->flags & kAiNoPit)) {
@@ -1373,8 +1373,8 @@ void CalculateThrottleBrakeSplit(f32* throttle, f32* brake, s32* sign, f32 targe
 }
 
 void IdleAiCar(AIDriver* driver) {
-    SetCarBrake(driver->body, 1.0f);
-    SetCarThrottle(driver->body, 0.0f);
+    driver->body->SetBrake(1.0f);
+    driver->body->SetThrottle(0.0f);
     SetCarSteerInput(driver->body, 0.0f);
     SetCarBoostHeld(driver->body, 0);
     gProxerPtr->SortCar(driver->index);
@@ -1590,10 +1590,10 @@ void UpdateAiStuckRecovery(AIDriver* driver) {
         s = Clamp(s, -1.0f, 1.0f);
         SetCarSteerInput(driver->body, s);
         RequestCarGear(driver->body, -1);
-        SetCarBrake(driver->body, 0.0f);
+        driver->body->SetBrake(0.0f);
         SetCarClutchEngagement(driver->body, 1.0f);
         if (FAbs(driver->now.speed) < Mph(10.0f)) {
-            SetCarThrottle(driver->body, 1.0f);
+            driver->body->SetThrottle(1.0f);
         }
         if (driver->now.speed < Mph(10.0f)) {
             SetCarClutchEngagement(driver->body, 0.0f);

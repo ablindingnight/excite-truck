@@ -1111,8 +1111,8 @@ void UpdateInterludeAiOrders(void) {
                     m.v1 = car->speed;
                     m.a1 = a;
                     f32 r = CalculateCatchupAcceleration(&m);
-                    SetCarThrottle(car, Clamp(10.0f * r, 0.0f, 1.0f));
-                    SetCarBrake(car, Clamp(-r, 0.0f, 1.0f));
+                    car->SetThrottle(Clamp(10.0f * r, 0.0f, 1.0f));
+                    car->SetBrake(Clamp(-r, 0.0f, 1.0f));
                     orderSpeed = order->speed;
                     f32 leadNow = lead->speed;
                     f32 base = leadNow + 0.5f * (orderSpeed - leadNow);
@@ -1125,17 +1125,17 @@ void UpdateInterludeAiOrders(void) {
             }
             // Apply full-throttle spin for donut orders or simple proportional speed hold for non-follow orders.
             if (order->kind == kIlHowDonut) {
-                SetCarThrottle(car, 1.0f);
-                SetCarBrake(car, 0.0f);
+                car->SetThrottle(1.0f);
+                car->SetBrake(0.0f);
                 SetCarSteerInput(car, Clamp(order->x, -1.0f, 1.0f));
             } else if (order->kind != kIlHowFollow && order->kind != kIlHowLineFollow) {
                 f32 cur = car->speed;
                 if (!(FAbs(speed) <= FLT_EPSILON)) {
-                    SetCarThrottle(car, Clamp(0.5f * (speed - cur), 0.0f, 1.0f));
-                    SetCarBrake(car, Clamp(0.5f * (cur - speed), 0.0f, 1.0f));
+                    car->SetThrottle(Clamp(0.5f * (speed - cur), 0.0f, 1.0f));
+                    car->SetBrake(Clamp(0.5f * (cur - speed), 0.0f, 1.0f));
                 } else {
-                    SetCarThrottle(car, 0.0f);
-                    SetCarBrake(car, 1.0f);
+                    car->SetThrottle(0.0f);
+                    car->SetBrake(1.0f);
                 }
             }
             SetCarHandbrake(car, 0.0f);

@@ -1400,8 +1400,8 @@ inline void ChalList::Update(void) {
     for (i = 0; i < gCarBodyCount; i++) {
         CarBody* car = gCarBodies[i];
         ValMatrix m;
-        SetCarBrake(car, 1.0f);
-        SetCarThrottle(car, 0.0f);
+        car->SetBrake(1.0f);
+        car->SetThrottle(0.0f);
         SetCarSteering(car, 0.0f);
         m = car->mtx;
         m.pos.x = 0.0f;

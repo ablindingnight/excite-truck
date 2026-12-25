@@ -667,9 +667,9 @@ void CarBody::ResetBody(void) {
     squish_velocity.y = 0.0f;
     squish_velocity.z = 0.0f;
     squish_pitch_input = 0.0f;
-    ClearCarStuck(this);
+    ClearStuck();
     nAdded = nSub;
-    SetCarLink(this, 0);
+    SetLink(0);
     // Clear driver inputs, boost/air timers, sway, damage, and spin state.
     clutch_engagement = 0.0f;
     forwardSpeed = 0.0f;
@@ -1405,7 +1405,7 @@ void CarBody::PreStep(void) {
             d2.z = dir.z;
             RVec3 side;
             PSVECCrossProduct(&d2, &mtx.rot.z, &side);
-            f32 g = GetCarGear(this) < 0 ? 0.0f : 1.0f;
+            f32 g = GetGear() < 0 ? 0.0f : 1.0f;
             f32 st = steerAmount * g;
             f32 lat = PSVECDotProduct(&side, &mtx.rot.y);
             f32 want = 3.0f * (20.0f * (0.6f * st - lat));
@@ -1700,12 +1700,12 @@ void StepCarBodies(void) {
             GetPhysicsRaceOpts();
             f32 top = Mph(GetCarTopSpeed(car));
             if (car->IsBoosting() && car->speed < top && car->brake_input < 0.1f &&
-                GetCarGear(car) > 0) {
+                car->GetGear() > 0) {
                 f32 weightScale = kGravity * GetCarBoostStrength(car);
                 f32 k = weightScale * (car->throttleInput * car->Mass());
                 AddScaledVec3(&force, force, car->mtx.rot.z, k);
             }
-            if (car->boost > 0.01f && GetCarGear(car) > 0 && car->brake_input < 0.1f &&
+            if (car->boost > 0.01f && car->GetGear() > 0 && car->brake_input < 0.1f &&
                 car->throttleInput > 0.5f) {
                 f32 k = kGravity * (gExtraSpeedBoostTuning[1] * (car->throttleInput * car->Mass()));
                 AddScaledVec3(&force, force, car->mtx.rot.z, k);
@@ -2088,7 +2088,7 @@ void CarBody::FillDrawState(u8* buf) {
     draw_state->drive_throttle = this->drive_throttle;
     draw_state->brake_input = this->brake_input;
     draw_state->drive_brake = this->drive_brake;
-    draw_state->gear = GetCarGear(this);
+    draw_state->gear = GetGear();
     draw_state->f50 = 100.0f;
     if (gBlinkNonCollidingCars && this->nAdded == 0) {
         draw_state->blink = (gPhysicsFrame & 4) ? 0.0f : 1.0f;
@@ -2195,7 +2195,7 @@ void CarBody::FillDrawState(u8* buf) {
 // for a car-on-car hit (and drops it when this car is the heavier one hit from the front), by the body
 // stiffness otherwise, and passes it on in centre-of-mass space when it is large enough.
 void CarBody::OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other, void* by) {
-    ClearCarStuck(this);
+    ClearStuck();
     f32 mag = PSVECMag(imp);
     int carHit = other && kind == kSurfaceCar;
     f32 scale = 1.0f;
@@ -2258,22 +2258,22 @@ void CarBody::OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other
     }
 }
 
-int CanCarBeDamaged(CarBody* car) {
-    if (car->type != 'TRLR') {
-        DState* o = car->src->State();
+int CarBody::CanBeDamaged(void) {
+    if (type != 'TRLR') {
+        DState* o = src->State();
         if (o && (o->mode == 1 || o->mode == 3)) {
             return 0;
         }
     }
-    return GetGameMode()->CanCarBeDamaged(car->index);
+    return GetGameMode()->CanCarBeDamaged(index);
 }
 
-void ClearCarStuck(CarBody* car) {
-    if (car->stuck) {
-        car->stuck = 0;
-        SetMassListFlag(car->index, 0);
+void CarBody::ClearStuck(void) {
+    if (stuck) {
+        stuck = 0;
+        SetMassListFlag(index, 0);
     }
-    car->stuckTime = 0.0f;
+    stuckTime = 0.0f;
 }
 
 
@@ -2290,7 +2290,7 @@ void CarBody::SetState(const CarPlace* state) {
     torque.y = 0.0f;
     torque.z = 0.0f;
     ClearImpulses();
-    ClearCarStuck(this);
+    ClearStuck();
     frame = state->place;
     ScaleVector(&off, offset, -1.0f);
     MulVecM(&rotated, &off, &frame.rot);
@@ -2363,7 +2363,7 @@ void ApplyCarSetup(CarBody* car) {
         if (car->state.damage_state < 9 && car->src->IsImpaired()) {
             DebugPrint("car: unimpairing car %d", car->index);
             car->src->ClearImpaired();
-            RestoreCarDamage(car);
+            car->RestoreDamage();
         }
     }
     car->offset.x = car->setupA.modelOffset.x;
@@ -2535,9 +2535,9 @@ void SetCarSteering(CarBody* car, f32 steer) { car->steerInput = steer; }
 
 void SetCarSteerInput(CarBody* car, f32 steer) { car->steerInput = steer; }
 
-void SetCarThrottle(CarBody* car, f32 throttle) { car->throttleInput = throttle; }
+void CarBody::SetThrottle(f32 throttle) { throttleInput = throttle; }
 
-void SetCarBrake(CarBody* car, f32 brake) { car->brake_input = brake; }
+void CarBody::SetBrake(f32 brake) { brake_input = brake; }
 
 void SetCarClutchEngagement(CarBody* car, f32 engagement) { car->clutch_engagement = engagement; }
 
@@ -2571,14 +2571,14 @@ RVec3* fn_8018AE5C(CarBody*) {
 }
 }
 
-f32 GetTreeHitImpulseScale(CarBody* car) {
+f32 CarBody::GetTreeHitImpulseScale(void) {
     if (GetPhysicsRaceOpts()->type == kEventCrush) {
         return 0.15f;
     }
-    if (car->IsTurboOn()) {
+    if (IsTurboOn()) {
         return 0.15f;
     }
-    if (car->mass > Lb(3000.0f)) {
+    if (mass > Lb(3000.0f)) {
         return 0.15f;
     }
     return 0.5f;
@@ -2593,42 +2593,42 @@ static inline f32 CbReattach(CbWheel* w) {
     return w->radius;
 }
 
-// Puts the car back in one piece: restores its damage state (car->saved while IsReplayPlaying), reattaches the
+// Puts the car back in one piece: restores its damage state (saved while IsReplayPlaying), reattaches the
 // wheels (and their cross-link radii, toe and camber), clears the damage, spinout, stall and water state, and starts
 // the wipers when precip is 1.
-void RestoreCarDamage(CarBody* car) {
-    RestoreDamageState(car, !IsReplayPlaying() ? &car->state : &car->saved);
+void CarBody::RestoreDamage(void) {
+    RestoreDamageState(this, !IsReplayPlaying() ? &state : &saved);
     GVec4 load;
     for (int i = 0; i < 4; i++) {
-        load[i] = CbReattach(&car->wheels[i]);
+        load[i] = CbReattach(&wheels[i]);
     }
     CrossSet* x;
-    GetMassListCx(car->index, &x);
+    GetMassListCx(index, &x);
     x->wheel_radii = MVec4(load.x, load.y, load.z, load.w);
     x->toe_offsets = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
     x->camber_angles = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
-    if (car->damaged_wheel >= 0) {
-        car->damaged_wheel = -1;
+    if (damaged_wheel >= 0) {
+        damaged_wheel = -1;
     }
-    car->damage_model_flags = 0;
+    damage_model_flags = 0;
     if (GetWeatherDef()->precip == 1) {
-        StartCarWipers(car);
+        StartCarWipers(this);
     }
-    car->spinout_time_left = 0.0f;
-    car->stallTime = 0.0f;
-    car->timeInWater = 0.0f;
+    spinout_time_left = 0.0f;
+    stallTime = 0.0f;
+    timeInWater = 0.0f;
 }
 
-s32 GetCarGear(CarBody* body) { return gCarGears[body->index].gear; }
+s32 CarBody::GetGear(void) { return gCarGears[index].gear; }
 
-u32 GetCarGearCount(CarBody* car) { return gCarGears[car->index].count; }
+u32 CarBody::GetGearCount(void) { return gCarGears[index].count; }
 
 void CarBody::OnHit(const RVec3* a, const RVec3* b, int c, void* d) {
     RigidBody::OnHit(a, b, c, d);
     last_hit_time = PhysicsTime();
 }
 
-void SetCarLink(CarBody* car, u32 v) { car->link = v; }
+void CarBody::SetLink(u32 v) { link = v; }
 
 // A quantized value v (0..q) back to lo..hi.
 static inline f32 PkUnpack(u32 v, f32 q, f32 lo, f32 hi) { return LerpRange(0.0f, q, lo, hi, v); }
@@ -2679,10 +2679,10 @@ void CarBody::ApplyPackets(const RPacket* cur_, const RPacket* prev_, f32 t, s32
     clutch_engagement = 1.0f;
     v0 = PkUnpack(prev->throttle, 255.0f, 0.0f, 1.0f);
     v1 = PkUnpack(cur->throttle, 255.0f, 0.0f, 1.0f);
-    SetCarThrottle(this, Lerp(v1, v0, t));
+    SetThrottle(Lerp(v1, v0, t));
     v0 = PkUnpack(prev->brake, 255.0f, 0.0f, 1.0f);
     v1 = PkUnpack(cur->brake, 255.0f, 0.0f, 1.0f);
-    SetCarBrake(this, Lerp(v1, v0, t));
+    SetBrake(Lerp(v1, v0, t));
     packet_flags = cur->flags | prev->flags;
     boostHeld = (cur->flags >> 8) & 1;
     CbWheel* w = wheels;

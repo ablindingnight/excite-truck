@@ -507,7 +507,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
     f32 mass = car->mass;
     f32 inv = -0.1f / mass;
     car->squish_velocity.AddScaled(*imp, inv);
-    if (!CanCarBeDamaged(car)) {
+    if (!car->CanBeDamaged()) {
         return;
     }
     if (NearZero(car->damage)) {

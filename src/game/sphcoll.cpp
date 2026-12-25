@@ -411,7 +411,7 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
             if ((fast || other_surface == 0x74) && PSVECDotProduct(&J, &J) >= 10000.0f &&
                 ((CarBody*)pb)->speed > Mph(15.0f) && other_shape->GetData()) {
                 CarBody* car = (CarBody*)pb;
-                f32 sc = GetTreeHitImpulseScale(car);
+                f32 sc = car->GetTreeHitImpulseScale();
                 ScaleVector(&J, J, sc);
                 SurfBody* tree = (SurfBody*)other_shape->GetData();
                 int was = tree->IsEnabled();

@@ -176,6 +176,15 @@ public:
     void BuildSpringSystem(void);
     void FillFlappingParts(CarDrawState* draw_state);
     void SetScale(f32 new_scale);
+    int CanBeDamaged(void);
+    void ClearStuck(void);
+    void SetThrottle(f32 throttle);
+    void SetBrake(f32 brake);
+    f32 GetTreeHitImpulseScale(void);
+    void RestoreDamage(void);
+    s32 GetGear(void);
+    u32 GetGearCount(void);
+    void SetLink(u32 v);
 
     s32 index;                   // offset 0x1EC
     CarDef def;                  // offset 0x1F0: who drives what (copied from the CarDesc)
@@ -337,7 +346,6 @@ void InitCarBodyModule(void);
 void ShutdownCarBodyModule(void);
 void CreateCarManagers(void);
 void StepCarBodies(void);
-void ClearCarStuck(CarBody* car);
 void MarkCarPlacementTime(CarBody* car);
 void StartCarDriveBoost(CarBody* car, f32 duration);
 void StartCarTurbo(CarBody* car);
@@ -346,8 +354,6 @@ void ApplyCarSetup(CarBody* car);
 void AddCarTuningEntries(CarBody* car, TweakVisitor* tune_sink);
 void SetCarSteering(CarBody* car, f32 steer);
 void SetCarSteerInput(CarBody* car, f32 steer);
-void SetCarThrottle(CarBody* car, f32 throttle);
-void SetCarBrake(CarBody* car, f32 brake);
 void SetCarClutchEngagement(CarBody* car, f32 engagement);
 void SetCarHandbrake(CarBody* car, f32 handbrake);
 void RequestCarGear(CarBody* car, s32 gear);
@@ -359,17 +365,11 @@ void SetCarRollInput(CarBody* car, f32 roll);
 f32 GetCarBounceX(CarBody*);
 f32 GetCarBounceY(CarBody*);
 f32 GetCarBounceZ(CarBody*);
-f32 GetTreeHitImpulseScale(CarBody* car);
-void RestoreCarDamage(CarBody* car);
-s32 GetCarGear(CarBody* body);
-u32 GetCarGearCount(CarBody* car);
 void SetDefaultCarModelMask(u32* flags);
 int CarBodyModeKey(int key);
 void CarBodyModeDraw(void);
 void RegisterRaceCar(CarBody* race_car, int i);
 CarBody* GetRaceCarRec(int i);
-int CanCarBeDamaged(CarBody* car);
-void SetCarLink(CarBody* car, u32 v);
 
 // Construction order. GetRaceCarRec uses a separate table indexed by car number.
 extern CarBody* gCarBodies[kRaceCarSlots];

@@ -809,7 +809,7 @@ void PlayerDriver::Connect(void) {
         stability = false;
         braking = false;
     }
-    input->SetGear(GetCarGear(body));
+    input->SetGear(body->GetGear());
     input->SetThrottle(body->drive_throttle);
     padIndex = input->id;
     jolt.x = 0.0f;
@@ -911,7 +911,7 @@ void PlayerDriver::SaveOptions(FieldSaver* saver) {
         {&autoClutch, 1, "auto_clutch"},
         {0, 0, 0},
     };
-    input->SetGear(GetCarGear(body));
+    input->SetGear(body->GetGear());
     saver->Save(fields);
 }
 
@@ -1015,7 +1015,7 @@ void PlayerDriver::ReadControls(void) {
     } else {
         dir = -1.0f;
     }
-    input->SetMaxGear(GetCarGearCount(body));
+    input->SetMaxGear(body->GetGearCount());
     gProxerPtr->SortCar(index);
     sp = AbsD(PSVECDotProduct(&body->vel, &body->mtx.rot.z));
     f32 mag;
@@ -1023,9 +1023,9 @@ void PlayerDriver::ReadControls(void) {
     st = input->Steer(sp);
     SetCarSteering(body, dir * (initialSteer + st));
     if (input->EBrake() < 0.25f) {
-        SetCarThrottle(body, input->Throttle());
+        body->SetThrottle(input->Throttle());
     } else {
-        SetCarThrottle(body, 0.0f);
+        body->SetThrottle(0.0f);
     }
     body->throttle_pressed = input->ThrottlePressed();
     if (GetPhysicsRaceOpts()->type & 0x20000) {
@@ -1066,7 +1066,7 @@ void PlayerDriver::ReadControls(void) {
         m = 30000.0f * air * tr;
         ScaleVector(&rx, rx, m);
         PcAddScaled(&at, &car->mtx.pos.x, &car->mtx.rot.z.x, -2.0f);
-        if (GetCarGear(body) < 0) {
+        if (body->GetGear() < 0) {
             if (FAbs(fwd) < Mph(10.0f)) {
                 ScaleVector(&rx, rx, -1.0f);
             } else {
@@ -1097,9 +1097,9 @@ void PlayerDriver::ReadControls(void) {
     }
     // Apply brake, handbrake, air pitch/roll, gear shifting, clutch, and airlift respawn.
     if (auto_reverse_state != 3) {
-        SetCarBrake(body, input->Brake());
+        body->SetBrake(input->Brake());
     } else {
-        SetCarBrake(body, 0.0f);
+        body->SetBrake(0.0f);
     }
     SetCarHandbrake(body, input->EBrake());
     SetCarPitchInput(body, input->Pitch());
@@ -1110,22 +1110,22 @@ void PlayerDriver::ReadControls(void) {
         car = body;
         if (PSVECDotProduct(&car->vel, &car->mtx.rot.z) < Mph(15.0f) ||
             input->Throttle() > 0.6f) {
-            SetCarThrottle(body, MaxF(1.0f, input->Throttle()));
+            body->SetThrottle(MaxF(1.0f, input->Throttle()));
         } else {
-            SetCarBrake(body, 1.0f);
+            body->SetBrake(1.0f);
             cl = 0.0f;
             if (body->engineRpm < 3500.0f) {
-                SetCarThrottle(body, MaxF(1.0f, input->Throttle()));
+                body->SetThrottle(MaxF(1.0f, input->Throttle()));
             }
         }
     } else if (autoShift) {
-        if (body->driven_wheel_speed > 0.0f || GetCarGear(body) > 0 ||
+        if (body->driven_wheel_speed > 0.0f || body->GetGear() > 0 ||
             input->Throttle() > 0.5f) {
             RequestCarAutoShift(body);
         }
     } else {
         RequestCarGear(body, input->Gear());
-        input->SetGear(GetCarGear(body));
+        input->SetGear(body->GetGear());
     }
     c = 1.0f - input->EBrake();
     SetCarClutchEngagement(body, MaxF(cl, c));
@@ -1142,8 +1142,8 @@ void PlayerDriver::ReadControls(void) {
     // Apply boost/horn input, or lock controls when frozen, in menu, or impaired.
     hold = input->Horn();
     if (IsPhysicsFrozen() || IsChalListOpen()) {
-        SetCarBrake(body, 1.0f);
-        SetCarThrottle(body, 0.0f);
+        body->SetBrake(1.0f);
+        body->SetThrottle(0.0f);
         SetCarSteering(body, 0.0f);
         if (!autoShift) {
             RequestCarGear(body, 0);
@@ -1164,8 +1164,8 @@ void PlayerDriver::ReadControls(void) {
         }
     }
     if (body->src->State()->impaired) {
-        SetCarBrake(body, 1.0f);
-        SetCarThrottle(body, 0.0f);
+        body->SetBrake(1.0f);
+        body->SetThrottle(0.0f);
         SetCarSteering(body, 0.0f);
     }
     // Compute 4-frame collision jolt wobble, wheel grip, and chassis roughness.
