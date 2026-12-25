@@ -169,11 +169,11 @@ void InitializeCarDamage(CarBody* car, CarDesc* desc) {
     }
     car->saved = car->state;
     for (int i = 0; i < kDamageHelperSlots; i++) {
-        car->pad1E2C[i] = 0xFF;
+        car->helper_point[i] = 0xFF;
     }
     LightPart* point_helper = gDamagePointHelpers;
     for (int i = 0; i < 13; i++, point_helper++) {
-        u8* point = &car->pad1E2C[point_helper->index];
+        u8* point = &car->helper_point[point_helper->index];
         ValMatrix* bone = 0;
         if (point_helper->name[0] == '$') {
             if (point_helper->name[1] == 'W') {
@@ -684,7 +684,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
         for (int i = 0; i < 13; i++) {
             int idx = point_helper->index;
             u32 bit = 1 << idx;
-            const u8* point = &car->pad1E2C[idx];
+            const u8* point = &car->helper_point[idx];
             if (*point != 0xFF && !(car->broken_parts & bit)) {
                 ValVec3* g = car->goal + *point;
                 if (PSVECDotProduct(g, g) > point_helper->radius * point_helper->radius) {

@@ -243,7 +243,7 @@ public:
     ValVec3 goal[162];           // offset 0x5FC: spring goals (cardmg)
     ValVec3 ease[162];           // offset 0xD94: eased points
     CbJoint joints[18];          // offset 0x152C
-    u8 pad1E2C[kDamageHelperSlots];
+    u8 helper_point[kDamageHelperSlots];  // offset 0x1E2C: each damage helper's nearest damage point (0xFF: none)
     s32 broken_parts;                   // offset 0x1E3C
     u32 damage_model_flags;                   // offset 0x1E40
     CarState state;              // offset 0x1E44: live damage snapshot
