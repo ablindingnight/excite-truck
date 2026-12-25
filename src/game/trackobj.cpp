@@ -537,8 +537,8 @@ ObjDesc* CreateSoundDescriptor(ValueNode* vn) { return new ("SoundDI") SoundDesc
 int IsTypeInSkipList(ValueNode* node);
 
 
-// Reads phys with ParseObstacleData and sets flags from the node: 4 unless the type is "floater" or "gfx", then 1,
-// 0x100, 0x20, 0x40, 0x80 and 0x200 for facing_test, refloat_on_load, facing_x_test, fabric (which also reads
+// Reads phys with ObstacleDesc::ParseData and sets flags from the node: 4 unless the type is "floater" or "gfx", then
+// 1, 0x100, 0x20, 0x40, 0x80 and 0x200 for facing_test, refloat_on_load, facing_x_test, fabric (which also reads
 // "effect", else ""), draw_last and onesided. Also keeps sobj_event (default -1) and "default_properties" as props.
 inline ObstacleObjDesc::ObstacleObjDesc(ValueNode* node) {
     flags = 0;
