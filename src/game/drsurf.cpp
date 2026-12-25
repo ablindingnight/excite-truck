@@ -257,8 +257,9 @@ void DrawSkinnedSurfClrTex(Surf* s) {
     }
 }
 
-// Format 0x1A: a dynamic position array, queued on gBoneDeltaQueue while it has room, else filled here with pos plus
-// gGxCameraSide * w; then draws it with CLR0 and TEX0.
+// Format 0x1A: a dynamic position array. While gBoneDeltaQueue has room the surface is queued, and ProcessDeformQueues
+// later copies the positions as they are (no side offset). When the queue is full it is filled here with pos plus
+// gGxCameraSide * w. Then draws it with CLR0 and TEX0.
 void DrawDirectionalSurf(Surf* s) {
     DirVtx* v = (DirVtx*)s->verts;
     int n = s->nverts;
@@ -325,8 +326,9 @@ static inline void ApplyYMorph(ValVec3* o, const ValVec3& p, const Vertex* v) {
     o->Set(p.x, p.y + a * wa + b * wb, p.z);
 }
 
-// Format 0x18: a dynamic position array, queued on gYMorphQueue while it has room, else filled here (ApplyYMorph);
-// then draws it with CLR0 and TEX0. Adds the vertex count to gYMorphVertexCount.
+// Format 0x18: a dynamic position array. While gYMorphQueue has room the surface is queued, and ProcessDeformQueues
+// later copies the positions as they are (no morph). When the queue is full it is filled here with ApplyYMorph. Then
+// draws it with CLR0 and TEX0. Adds the vertex count to gYMorphVertexCount.
 void DrawYMorphSurf(Surf* s) {
     YMorphVtx* v = (YMorphVtx*)s->verts;
     PSVECDistance(&gGxCamera.pos, &v->pos);
