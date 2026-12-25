@@ -212,7 +212,7 @@ static inline void HighlightBest(void) {
 // Runs as the records dialog opens: for each cup i, hides group 0x10 + i when no career list shows it (open or not
 // gated) and group 0x1A + i when none has it open, then highlights each row's best difficulty.
 // In "times.lyt" group 0x1A + i is "cup_icon_<i+1>"; of the groups 0x10 + i only 0x14 is there ("cup_select_5").
-inline void HideUnavailableCups(void) {
+static inline void HideUnavailableCups(void) {
     for (int i = 0; i < gCarPickScreen->all->Count(); i++) {
         if (!AnyShown(i)) {
             UIHideGroup(i + 0x10);
@@ -225,7 +225,7 @@ inline void HideUnavailableCups(void) {
 }
 
 // "Previous cup" on the records screen.
-inline int SelectPreviousRecordsCup(int) {
+static inline int SelectPreviousRecordsCup(int) {
     if (gCarPickScreen->cur > 0) {
         gCarPickScreen->cur--;
         FillTimeRecordRows(gCarPickScreen);
@@ -235,7 +235,7 @@ inline int SelectPreviousRecordsCup(int) {
 }
 
 // "Next cup" on the records screen: moves to the next cup any list has unlocked.
-inline int SelectNextRecordsCup(int) {
+static inline int SelectNextRecordsCup(int) {
     if (AnyOpen(gCarPickScreen->cur + 1)) {
         gCarPickScreen->cur++;
         FillTimeRecordRows(gCarPickScreen);
