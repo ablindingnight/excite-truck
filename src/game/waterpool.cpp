@@ -77,6 +77,9 @@ public:
     void CalculateNormal(ValVec3* normal, int x, int y);
     void SetVertex(PoolVtx* vertex, int x, int y);
     void UpdateSimulation(void);
+    void SplashCar(const EfxEntry* car_entry);
+    void SplashBody(const ValVec3* position, const ValVec3* vel, f32 body_radius);
+    void SplashWheel(EfxCar* car, int wheel);
 
     s16* buf;          // offset 0x0
     s16* cur;          // offset 0x4
@@ -103,6 +106,9 @@ public:
     ~WaterShallow(void);
     void Draw(void);
     int IsVisible(void);
+    void SplashCar(const EfxEntry* car_entry);
+    int ContainsPoint(const ValVec3* position);
+    void SplashWheel(EfxCar* car, int wheel);
 
     ValVec3 corners[4];  // offset 0x0
     ValVec3 center;      // offset 0x30
@@ -190,9 +196,6 @@ void SplashCarInWater(EfxCar* car);
 void SplashCars(const EfxEntry* car_entry, int n);
 void OnWaterPoolsFreed(void);
 
-void SplashCarInPool(WaterPool* pool, const EfxEntry* car_entry);
-void SplashCarInShallow(WaterShallow* shallow, const EfxEntry* car_entry);
-
 void InitWaterPools(void) {
     lbl_8055F7FC = 0;
     LoadFlatWaterModel();
@@ -275,10 +278,10 @@ void SplashCars(const EfxEntry* car_entry, int n) {
     for (int i = 0; i < n; car_entry++, i++) {
         if (car_entry->dist < far && car_entry->car->speed > 2.5f && car_entry->active) {
             for (int j = 0; j < gWaterPoolCount; j++) {
-                SplashCarInPool(gWaterPools[j], car_entry);
+                gWaterPools[j]->SplashCar(car_entry);
             }
             for (int j = 0; j < gShallowWaterCount; j++) {
-                SplashCarInShallow(gWaterShallows[j], car_entry);
+                gWaterShallows[j]->SplashCar(car_entry);
             }
             if (HasWater()) {
                 SplashCarInWater(car_entry->car);
@@ -608,17 +611,13 @@ void WaterPool::Draw(void) {
     EndTexturedDraw();
 }
 
-void SplashWheelInPool(WaterPool* pool, EfxCar* car, int wheel);
-void SplashBodyInPool(WaterPool* pool, const ValVec3* position, const ValVec3* vel, f32 body_radius);
-
-void SplashCarInPool(WaterPool* pool, const EfxEntry* car_entry) {
-    if (Sq(car_entry->car->m.pos.x - pool->center.x) + Sq(car_entry->car->m.pos.z - pool->center.z) >
-        Sq(pool->radius)) {
+void WaterPool::SplashCar(const EfxEntry* car_entry) {
+    if (Sq(car_entry->car->m.pos.x - center.x) + Sq(car_entry->car->m.pos.z - center.z) > Sq(radius)) {
         return;
     }
     for (int w = 0; w < 4; w++) {
         if (!(car_entry->car->wheels[w].flags & 8)) {
-            SplashWheelInPool(pool, car_entry->car, w);
+            SplashWheel(car_entry->car, w);
         }
     }
     ModelInfo* info = GetModelInfo(CarAt(car_entry->index)->GetSecondLodModel());
@@ -626,7 +625,7 @@ void SplashCarInPool(WaterPool* pool, const EfxEntry* car_entry) {
     ValVec3 c ;
     MulVecM(&c, &info->center, &car->m.rot);
     AddVec3(&c, c, car->m.pos);
-    SplashBodyInPool(pool, &c, &car_entry->car->vel, 0.8f * info->radius);
+    SplashBody(&c, &car_entry->car->vel, 0.8f * info->radius);
 }
 
 void WaterPool::CalculateNormal(ValVec3* normal, int x, int y) {
@@ -726,7 +725,7 @@ int WaterPool::ContainsPoint(const ValVec3* position) {
 // When the body's bottom is more than 0.1 below the pool surface and it moves horizontally, picks the cell at the
 // front of its waterline along its horizontal velocity; for an inner cell, sets its height to -32768 and emits up to
 // 10 splash particles (a quarter of the speed) there, moving with that velocity plus an upward kick and random spread.
-void SplashBodyInPool(WaterPool* pool, const ValVec3* position, const ValVec3* vel, f32 body_radius) {
+void WaterPool::SplashBody(const ValVec3* position, const ValVec3* vel, f32 body_radius) {
     ValVec3 base ;
     ValVec3 pos ;
     ValVec3 w ;
@@ -736,29 +735,29 @@ void SplashBodyInPool(WaterPool* pool, const ValVec3* position, const ValVec3* v
     ValPoint dir;
     // Skip unless the body's bottom is more than 0.1 below the surface, or if its horizontal speed is about 0;
     // find the entry cell, skipping border cells.
-    if (position->y - body_radius > pool->origin.y - 0.1f) {
+    if (position->y - body_radius > origin.y - 0.1f) {
         return;
     }
-    d.Set(position->x - pool->origin.x, position->z - pool->origin.z);
+    d.Set(position->x - origin.x, position->z - origin.z);
     v.Set(vel->x, vel->z);
     f32 s2 = Len2(v.x, v.y);
     if (AbsFloat(s2) <= FLT_EPSILON) {
         return;
     }
-    f32 dy = position->y - pool->origin.y;
+    f32 dy = position->y - origin.y;
     f32 depth = sqrt(Sq(body_radius) - Sq(dy));
     f32 speed = sqrtf(Len2(v.x, v.y));
     f32 inv = 1.0f / speed;
     AddScaled(&q, &d, depth * inv, &v);
-    int gx = Round(Dot2D(q.x, q.y, pool->dxx, pool->dxz));
-    int gy = Round(Dot2D(q.x, q.y, pool->dyx, pool->dyz));
-    if (gx < 1 || gx >= pool->nx - 1 || gy < 1 || gy >= pool->ny - 1) {
+    int gx = Round(Dot2D(q.x, q.y, dxx, dxz));
+    int gy = Round(Dot2D(q.x, q.y, dyx, dyz));
+    if (gx < 1 || gx >= nx - 1 || gy < 1 || gy >= ny - 1) {
         return;
     }
     // Set the hit cell of the current height grid to -32768 and emit min(speed / 4, 10) splash particles.
-    pool->cur[gx + gy * pool->nx] = -32768;
+    cur[gx + gy * nx] = -32768;
     f32 dirx = v.y * inv;
-    SetVec(&base, pool->origin.x + q.x, pool->origin.y + 0.25f, pool->origin.z + q.y);
+    SetVec(&base, origin.x + q.x, origin.y + 0.25f, origin.z + q.y);
     dir.x = dirx;
     dir.y = v.x * inv;
     f32 a = 2.0f < 0.125f * speed ? 2.0f : 0.125f * speed;
@@ -773,12 +772,12 @@ void SplashBodyInPool(WaterPool* pool, const ValVec3* position, const ValVec3* v
     }
 }
 
-void SplashWheelInPool(WaterPool* pool, EfxCar* car, int wheel) {
+void WaterPool::SplashWheel(EfxCar* car, int wheel) {
     const ValVec3* wheel_pos = &car->wheels[wheel].pos;
     ValVec3 at ;
     MulVecM(&at, wheel_pos, &car->m.rot);
     AddVec3(&at, at, car->m.pos);
-    if (pool->ContainsPoint(&at)) {
+    if (ContainsPoint(&at)) {
         at.y += 0.5f;
         f32 kick = 0.2f + 0.1f * (car->speed * (wheel_pos->x > 0.0f ? 1.0f : -1.0f));
         ValVec3 v ;
@@ -831,16 +830,13 @@ void WaterShallow::Draw(void) {
     EndTexturedDraw();
 }
 
-void SplashWheelInShallow(WaterShallow* shallow, EfxCar* car, int wheel);
-
-void SplashCarInShallow(WaterShallow* shallow, const EfxEntry* car_entry) {
-    if (Sq(car_entry->car->m.pos.x - shallow->center.x) + Sq(car_entry->car->m.pos.z - shallow->center.z) >
-        Sq(shallow->radius)) {
+void WaterShallow::SplashCar(const EfxEntry* car_entry) {
+    if (Sq(car_entry->car->m.pos.x - center.x) + Sq(car_entry->car->m.pos.z - center.z) > Sq(radius)) {
         return;
     }
     for (int w = 0; w < 4; w++) {
         if (!(car_entry->car->wheels[w].flags & 8)) {
-            SplashWheelInShallow(shallow, car_entry->car, w);
+            SplashWheel(car_entry->car, w);
         }
     }
 }
@@ -850,29 +846,27 @@ int WaterShallow::IsVisible(void) {
     return GetSquaredDistanceToCamera(&center) < far && IsSphereOnScreen(&center, radius);
 }
 
-int IsPointInShallowWater(WaterShallow* shallow, const ValVec3* position) {
+int WaterShallow::ContainsPoint(const ValVec3* position) {
     int in = 0;
     int inside = 0;
-    if (InRange(position->x, MinF(shallow->corners[0].x, shallow->corners[3].x),
-                MaxF(shallow->corners[0].x, shallow->corners[3].x)) &&
-        InRange(position->z, MinF(shallow->corners[0].z, shallow->corners[3].z),
-                MaxF(shallow->corners[0].z, shallow->corners[3].z))) {
+    if (InRange(position->x, MinF(corners[0].x, corners[3].x), MaxF(corners[0].x, corners[3].x)) &&
+        InRange(position->z, MinF(corners[0].z, corners[3].z), MaxF(corners[0].z, corners[3].z))) {
         inside = 1;
     }
     if (inside) {
-        if (position->y < shallow->corners[0].y - 0.1f) {
+        if (position->y < corners[0].y - 0.1f) {
             in = 1;
         }
     }
     return in;
 }
 
-void SplashWheelInShallow(WaterShallow* shallow, EfxCar* car, int wheel) {
+void WaterShallow::SplashWheel(EfxCar* car, int wheel) {
     const ValVec3* wheel_pos = &car->wheels[wheel].pos;
     ValVec3 at ;
     MulVecM(&at, wheel_pos, &car->m.rot);
     AddVec3(&at, at, car->m.pos);
-    if (IsPointInShallowWater(shallow, &at)) {
+    if (ContainsPoint(&at)) {
         at.y += 0.5f;
         f32 kick = 0.2f + 0.1f * (car->speed * (wheel_pos->x > 0.0f ? 1.0f : -1.0f));
         ValVec3 v ;
