@@ -24,7 +24,7 @@
 // One event of a bracket at one difficulty: its grade table, best (the saved score), bestGrade (GetEventTopGrade: the
 // first set score cutoff of the grade table, a score rather than a grade), and the flags unlocked (set from
 // IsContestPassed), open (IsContestOpen) and done (HasContestTopGrade). Its destructor invalidates it
-// (InvalidateContest).
+// (Invalidate).
 class Contest : public IContest {
 public:
     Contest(void) {
@@ -60,6 +60,8 @@ public:
     int Unlocked(void);
     int Open(void);
     int Done(void);
+    int LoadEvent(ValueNode* n);
+    void Invalidate(void);
     u8 valid;          // offset 0x4
     ValueNode* node;   // offset 0x8
     s32 event;         // offset 0xC
@@ -74,7 +76,7 @@ public:
 };
 
 // A group of up to 6 contests with an id, a name, a difficulty and a text, flagged unlocked, open, all done and gated.
-// Its destructor clears it (ClearBracket).
+// Its destructor clears it (Clear).
 class Bracket : public IBracket {
 public:
     Bracket(void) { valid = 0; }
@@ -89,6 +91,8 @@ public:
     int AllDone(void) { return allDone; }
     int Gated(void) { return gated; }
     const char* Text(void) { return text; }
+    int ValidateAndInitialize(ValueNode* n);
+    void Clear(void);
     u8 valid;                    // offset 0x4
     ValueNode* node;             // offset 0x8
     const char* id;              // offset 0xC
@@ -102,7 +106,7 @@ public:
     u8 gated;                    // offset 0x1F3
 };
 
-// A career or challenge path: up to 6 brackets (career says which kind). Its destructor unloads it (UnloadPath).
+// A career or challenge path: up to 6 brackets (career says which kind). Its destructor unloads it (Unload).
 class Path : public IPath {
 public:
     Path(void) : table(0) {}
@@ -110,18 +114,14 @@ public:
     int Count(void) { return brackets.count; }
     IBracket* Get(int i) { return &brackets.data[i]; }
     int IsCareer(void) { return career; }
+    void LoadBrackets(const char* file, u8 is_career);
+    void Unload(void);
     ValueTable* table;           // offset 0x4
     FixedSimpleArray<Bracket, 6> brackets;  // offset 0x8
     u8 career;                   // offset 0xBCC
 };
 
 void TallyRunAchievements(void);
-void InvalidateContest(Contest* c);
-
-void ClearBracket(Bracket* b);
-
-void UnloadPath(Path* p);
-
 Path* GetCareerPath(int i);
 Path* GetChallengePath(int i);
 bool IsCareerPathFullyUnlocked(int i);
@@ -159,11 +159,11 @@ int IsCareerComplete(void);
 const char* GetCareerCompletedChassis(void);
 int IsUnlockAll(void);
 
-inline Path::~Path(void) { UnloadPath(this); }
+inline Path::~Path(void) { Unload(); }
 
-inline Bracket::~Bracket(void) { ClearBracket(this); }
+inline Bracket::~Bracket(void) { Clear(); }
 
-inline Contest::~Contest(void) { InvalidateContest(this); }
+inline Contest::~Contest(void) { Invalidate(); }
 
 // The paths of one save slot: 3 career paths and 2 challenge paths.
 struct SlotPaths {

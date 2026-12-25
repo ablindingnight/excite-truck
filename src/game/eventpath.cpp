@@ -50,6 +50,7 @@ struct BracketRef {
 struct Oracle {
     Oracle(s32 d);
     ~Oracle(void);
+    void LoadBracketEventGoals(s32 type, const char* file);
     FixedSimpleArray<ContestRef, 0x8C0> contests;  // offset 0x0
     FixedSimpleArray<BracketRef, 0x14> brackets;   // offset 0xAF0C
     FixedSimpleArray<ValueTable*, 2> tables;       // offset 0xB008
@@ -109,12 +110,12 @@ bool IsPathFullyUnlocked(IPath* p);
 // the current difficulty, bestGrade (the table's top score cutoff), and reads the player's progress (passed, open,
 // top grade reached, best score).
 // Returns 0 for any other kind of node.
-int LoadContestEvent(Contest* c, ValueNode* n) {
-    c->node = n;
-    c->valid = 1;
+int Contest::LoadEvent(ValueNode* n) {
+    node = n;
+    valid = 1;
     if (!strcasecmp(n->GetName(), "event_goal")) {
         const char* name = n->GetValue("contest_name");
-        c->difficulty = GetOracleDifficulty();
+        difficulty = GetOracleDifficulty();
         int found = 0;
         for (int i = 0; i < GetNumEvents(); i++) {
             EventInfo* e = GetEvent(i);
@@ -124,10 +125,10 @@ int LoadContestEvent(Contest* c, ValueNode* n) {
                 } else {
                     found = 1;
                     s32 id = e->id;
-                    c->event = id;
-                    const char* table = GetDifficultyString("grade_table", c->difficulty, id);
+                    event = id;
+                    const char* table = GetDifficultyString("grade_table", difficulty, id);
                     if (HasChild(e->node, table)) {
-                        c->grades.Load(e->node->FindChild(table));
+                        grades.Load(e->node->FindChild(table));
                     } else {
                         DebugPrint("contest table %s has no table called \"%s\"", name, table);
                     }
@@ -138,111 +139,111 @@ int LoadContestEvent(Contest* c, ValueNode* n) {
             GamePanic("EventPathEvent: there is no contest with \"name %s\"", name);
             return 0;
         }
-        c->bestGrade = GetEventTopGrade(name);
-        c->unlocked = IsContestPassed(name);
-        c->open = IsContestOpen(name);
-        c->done = HasContestTopGrade(name);
-        HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), c->event, c->difficulty, 0);
+        bestGrade = GetEventTopGrade(name);
+        unlocked = IsContestPassed(name);
+        open = IsContestOpen(name);
+        done = HasContestTopGrade(name);
+        HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), event, difficulty, 0);
         if (h) {
-            c->best = h->score;
-            c->hasBest = 1;
+            best = h->score;
+            hasBest = 1;
         } else {
-            c->best = 0;
-            c->hasBest = 0;
+            best = 0;
+            hasBest = 0;
         }
     } else {
-        c->valid = 0;
+        valid = 0;
     }
-    return c->valid;
+    return valid;
 }
 
 int Contest::Open(void) { return open; }
 
 int Contest::Unlocked(void) { return unlocked; }
 
-void InvalidateContest(Contest* c) { c->valid = 0; }
+void Contest::Invalidate(void) { valid = 0; }
 
 // Fills a bracket from its node. A bracket is dropped when it has a minimum_difficulty above the current one or when
 // none of its contests load. For the rest it records the unlocked and open states, whether all contests are at top
 // grade, and the path text.
-int ValidateAndInitializeBracket(Bracket* b, ValueNode* n) {
-    b->node = n;
-    b->valid = 1;
+int Bracket::ValidateAndInitialize(ValueNode* n) {
+    node = n;
+    valid = 1;
     if (n) {
         int diff = 0;
         if (n->Has("minimum_difficulty")) {
             diff = GetDifficultyLevelIndex(n->GetValue("minimum_difficulty"));
             if (GetOracleDifficulty() < diff) {
-                b->valid = 0;
+                valid = 0;
             }
         }
-        if (b->valid) {
-            b->name = n->GetValue("bracket_name");
-            b->id = n->GetValue("identifier");
-            b->difficulty = GetOracleDifficulty();
+        if (valid) {
+            name = n->GetValue("bracket_name");
+            id = n->GetValue("identifier");
+            difficulty = GetOracleDifficulty();
             ValueNode* c;
             for (int i = 0; (c = n->GetChildAt(i)) != 0; i++) {
-                if (!LoadContestEvent(b->contests.Add(), c)) {
-                    b->contests.RemoveLast();
+                if (!contests.Add()->LoadEvent(c)) {
+                    contests.RemoveLast();
                 }
             }
-            if (b->contests.count > 0) {
-                b->unlocked = IsBracketPassed(b->name);
-                b->open = IsBracketUnlocked(b->name);
-                b->allDone = 1;
-                for (int j = 0; j < b->contests.count; j++) {
-                    b->allDone &= b->contests[j].Done();
+            if (contests.count > 0) {
+                unlocked = IsBracketPassed(name);
+                open = IsBracketUnlocked(name);
+                allDone = 1;
+                for (int j = 0; j < contests.count; j++) {
+                    allDone &= contests[j].Done();
                 }
-                GetBracketPathText(b->name, b->text, 100);
-                b->gated = diff > 0;
+                GetBracketPathText(name, text, 100);
+                gated = diff > 0;
             } else {
-                b->valid = 0;
+                valid = 0;
             }
         }
     } else {
-        b->valid = 0;
+        valid = 0;
     }
-    return b->valid;
+    return valid;
 }
 
 int Contest::Done(void) { return done; }
 
-void ClearBracket(Bracket* b) {
-    for (int i = 0; i < b->contests.count; i++) {
-        InvalidateContest(&b->contests[i]);
+void Bracket::Clear(void) {
+    for (int i = 0; i < contests.count; i++) {
+        contests[i].Invalidate();
     }
-    b->contests.count = 0;
-    b->name = 0;
+    contests.count = 0;
+    name = 0;
 }
 
 // Loads a path's value file and builds its brackets; the table is freed again when no bracket is valid.
-void LoadPathBrackets(Path* p, const char* file, u8 career) {
-    p->career = career;
-    p->table = TryLoadValueTable(file);
-    if (p->table) {
+void Path::LoadBrackets(const char* file, u8 is_career) {
+    career = is_career;
+    table = TryLoadValueTable(file);
+    if (table) {
         ValueNode* c;
-        for (int i = 0; (c = p->table->GetChild(i)) != 0; i++) {
+        for (int i = 0; (c = table->GetChild(i)) != 0; i++) {
             if (!strcmp(c->GetName(), "bracket")) {
-                if (!ValidateAndInitializeBracket(p->brackets.Add(), c)) {
-                    p->brackets.RemoveLast();
+                if (!brackets.Add()->ValidateAndInitialize(c)) {
+                    brackets.RemoveLast();
                 }
             }
         }
-        if (p->brackets.count <= 0) {
-            FreeValueTable(p->table);
-            p->table = 0;
+        if (brackets.count <= 0) {
+            FreeValueTable(table);
+            table = 0;
         }
     }
 }
 
-void UnloadPath(Path* p) {
-    if (p->table) {
-        for (int i = 0; i < p->brackets.count; i++) {
-            ClearBracket(&p->brackets[i]);
+void Path::Unload(void) {
+    if (table) {
+        for (int i = 0; i < brackets.count; i++) {
+            brackets[i].Clear();
         }
-        p->brackets.count = 0;
-        FreeValueTable(p->table);
-        p->table = 0;
+        brackets.count = 0;
+        FreeValueTable(table);
+        table = 0;
     }
 }
 
@@ -272,10 +273,10 @@ void UnloadAllSlotPaths(void) {
     for (u32 s = 0; s < 4; s++) {
         SlotPaths* sp = &gSlotPaths[s];
         for (u32 i = 0; i < 3; i++) {
-            UnloadPath(&sp->career[i]);
+            sp->career[i].Unload();
         }
         for (u32 i = 0; i < 2; i++) {
-            UnloadPath(&sp->chal[i]);
+            sp->chal[i].Unload();
         }
     }
     gSlotPathsLoaded = 0;
@@ -454,21 +455,21 @@ BracketRef* FindBracketRefByName(Oracle* o, const char* name) {
 }
 
 // Indexes every bracket and event_goal in a path file in the oracle.
-void LoadBracketEventGoals(Oracle* o, s32 type, const char* file) {
+void Oracle::LoadBracketEventGoals(s32 type, const char* file) {
     BracketRef* br;
     ValueNode* b;
     ValueTable* t = LoadValueTable(file);
     if (t) {
-        ValueTable** slot = o->tables.Add();
+        ValueTable** slot = tables.Add();
         *slot = t;
         for (int i = 0; (b = t->GetChild(i)) != 0; i++) {
             if (!strcasecmp(b->GetName(), "bracket")) {
-                br = o->brackets.Add();
+                br = brackets.Add();
                 InitBracketRef(br, type, b);
                 ValueNode* c;
                 for (int j = 0; (c = b->GetChildAt(j)) != 0; j++) {
                     if (!strcasecmp(c->GetName(), "event_goal")) {
-                        MatchContestNameToEventId(o->contests.Add(), type, br->name, c);
+                        MatchContestNameToEventId(contests.Add(), type, br->name, c);
                     }
                 }
             }
@@ -478,8 +479,8 @@ void LoadBracketEventGoals(Oracle* o, s32 type, const char* file) {
 
 Oracle::Oracle(s32 d) {
     difficulty = d;
-    LoadBracketEventGoals(this, 0, "ep_career.val");
-    LoadBracketEventGoals(this, 1, "ep_chal.val");
+    LoadBracketEventGoals(0, "ep_career.val");
+    LoadBracketEventGoals(1, "ep_chal.val");
 }
 
 Oracle::~Oracle(void) {
@@ -629,7 +630,7 @@ void LoadCareerEventPath(Path* p, int slot, int difficulty) {
         IdentSelectSlot(slot);
     }
     AcquireEventPathOracle(difficulty);
-    LoadPathBrackets(p, "ep_career.val", 1);
+    p->LoadBrackets("ep_career.val", 1);
     if (cur != slot) {
         IdentSelectSlot(cur);
     }
@@ -645,7 +646,7 @@ void LoadChallengeEventPath(Path* p, int slot, int difficulty) {
         IdentSelectSlot(slot);
     }
     AcquireEventPathOracle(difficulty);
-    LoadPathBrackets(p, "ep_chal.val", 1);
+    p->LoadBrackets("ep_chal.val", 1);
     if (cur != slot) {
         IdentSelectSlot(cur);
     }
