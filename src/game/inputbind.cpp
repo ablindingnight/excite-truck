@@ -356,6 +356,7 @@ f32 GetJoystickAxisValue(const Binding* binding) {
         }
         break;
     case 6:
+        // Binding codes 1 and 2 are crossed against the device's bits: code 2 reads bit 1, code 1 reads bit 2.
         switch (binding->code) {
         case 0:
             return gMouse.button0_down ? 1.0f : 0.0f;
