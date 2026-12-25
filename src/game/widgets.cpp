@@ -8,14 +8,7 @@
 #include "game/joy.h"
 #include "game/vec3_inl.h"
 #include "game/gback.h"
-
-struct gArtSet;
 #include "game/mem.h"
-
-struct MovieInfo;
-
-class UIWidget;
-class Window;
 #include "game/menustate.h"
 #include "game/vidsetup.h"
 #include "game/locale.h"
@@ -56,8 +49,6 @@ class Window;
 #include "game/clamp01.h"
 #include "game/round.h"
 #include "game/random.h"
-  // uiapi.cpp
-// Saves the viewport and sets a new one; the destructor restores it (mrender.cpp).
 #include "game/viewport.h"
 #include "game/floatops.h"
 #include "game/binding.h"
@@ -69,6 +60,47 @@ class Window;
 #include "game/math_types.h"
 #include "game/strlist.h"
 
+// ---- Types defined in this file; the ones with inline code come with the helpers below ----
+struct KeyDetect {
+    char label[24];
+    Binding* binding;
+};
+
+struct RollingRow {
+    float current, previous, target;
+};
+
+// A menu bar: the drop-down menus side by side, each with its label.
+struct MenuHitEntryNew {
+    EntryList* list;
+    char label[32];
+};
+struct MenuHitTableNew {
+    MenuHitEntryNew entries[8];
+    int count;
+};
+
+typedef UIContext CircularPoseTypedNew;
+typedef UIContext FullDrawStatePrefix;
+
+// ---- Size checks ----
+typedef char BindingSize16[sizeof(Binding) == 16 ? 1 : -1];
+#ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
+typedef char CycleListSize28_391[sizeof(CycleList) == 28 ? 1 : -1];
+#endif
+#ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
+typedef char KeyDetectSize28[sizeof(KeyDetect) == 28 ? 1 : -1];
+#endif
+typedef char DrawContextSize60_Normal392[sizeof(FullDrawStatePrefix) == 60 ? 1 : -1];
+
+// ---- Defined further down in this file and used before that ----
+int MakeWidgetToken(int x, int y);
+void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int width, int);
+void DrawClippedImageV(gxCanvas* context, gArtSet* image, int x, int y, int height, int);
+extern KeyDetect gKeyDetect;
+extern unsigned char gControlButtonHackWarned;
+
+// ---- Inline helpers ----
 // value as a fraction of span, kept between 0 and 1, times screen.
 static inline float MapScopeNew(float screen, float value, float span) {
     float fraction = InvLerp(0.0f, span, value);
@@ -76,14 +108,6 @@ static inline float MapScopeNew(float screen, float value, float span) {
     fraction = MaxF(fraction, 0.0f);
     return Lerp(0.0f, screen, fraction);
 }
-// Anonymous widget-class fragment; no recovered TU or data ownership claim.
-typedef char BindingSize16[sizeof(Binding) == 16 ? 1 : -1];
-
-// Observed canvas member only; this prefix does not establish the complete widget size.
-struct gxCanvas;
-// Prefix only. Factory allocation is 0x368 for StaticText and 0x374 for CustomText.
-// String storage starts at +0x268; its declared capacity and the unknown fields remain unproved.
-void DrawTabBoxBackground(float x, float y, float width, float height);
 
 inline void WidgetMarkDirty(UIWidget* self) {
     if (self->shown) self->dirty = 1;
@@ -103,44 +127,6 @@ inline void WidgetHide(UIWidget* self) {
     }
 }
 
-
-
-// Window completion takes a signed result; the void* contexts passed to it hold small int results, never pointers.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void CopyClipBounds(const gxCanvas* self, gxClipRect* out);
-void SetBoundsFromRect(gxCanvas* self, const gxClipRect* in);
-void ClampBoundsToRegion(gxCanvas* self, int left, int top, int right, int bottom);
-
-
-
-
-
-
-
-int MakeWidgetToken(int x, int y);
-
-
-
-
-
-// Console layout witness: pointer fields are typed; prefix ownership and a 64-bit layout remain open.
-
-
-
-
 // Moves the first shown row to position, kept between 0 and total - page.
 static inline void SetListViewport(ListViewport* view, int position) {
     view->start = position;
@@ -151,14 +137,6 @@ static inline void SetListViewport(ListViewport* view, int position) {
 static inline void SetListViewportValue(int position, ListViewport* view) {
     SetListViewport(view, position);
 }
-
-
-
-
-
-int MakeWidgetToken(int x, int y);
-
-
 
 // Adds the input vector, turned by the pose's rotation, to the pose's position.
 static inline void ChoiceApplyOffsetNew(ValMatrix* pose, const Vec* input) {
@@ -180,18 +158,6 @@ static inline u32 ObservedArrowColor(const float* stamp) {
     int alpha = (int)Lerp(255.0f, 0.0f, fraction);
     return ((u32)alpha << 24) | 0x00ffffffu;
 }
-void DrawClippedImageV(gxCanvas* context, gArtSet* image, int x, int y, int height, int);
-void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int width, int);
-
-typedef UIContext CircularPoseTypedNew;
-
-struct RollingRow;
-#ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
-typedef char CycleListSize28_391[sizeof(CycleList) == 28 ? 1 : -1];
-#endif
-
-// Observed initialized foreign address view only; no storage or original container ownership.
-
 
 // How far current is from low, as a fraction of the distance from low to high (absolute values).
 static inline float BandFraction(float current, float low, float high) {
@@ -200,8 +166,6 @@ static inline float BandFraction(float current, float low, float high) {
     return (float)AbsD(offset) / (float)AbsD(extent);
 }
 
-
-void DrawTabFrame(gArtSet* image, float x, float y, float width, float height);
 struct ModelAxisRangeNew {
     float minimum, maximum;
     inline float Span() const { return maximum - minimum; }
@@ -218,57 +182,13 @@ inline float ModelFitBoundsNew::RadiusNew() const {
     return 0.5f * (float)sqrt(Sq(z.Span()) + Len2(x.Span(), y.Span()));
 }
 
-
-
-
-void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int width, int);
-
-struct KeyDetect {
-    char label[24];
-    Binding* binding;
-};
-#ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
-typedef char KeyDetectSize28[sizeof(KeyDetect) == 28 ? 1 : -1];
-#endif
-extern KeyDetect gKeyDetect;
-int UpdateKeyDetect(int* result);
-void DrawTabBox(gArtSet* self, float x, float y, float width, float height);
-
-
-struct RollingRow {
-    float current, previous, target;
-};
-
-
-void DrawTabBoxBackground(float x, float y, float width, float height);
-
-typedef UIContext FullDrawStatePrefix;
-typedef char DrawContextSize60_Normal392[sizeof(FullDrawStatePrefix) == 60 ? 1 : -1];
-
-
-
-
-void DrawClippedImageV(gxCanvas* context, gArtSet* image, int x, int y, int height, int);
-
-void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int width, int);
-
-
-
 static inline int InlineWidgetAbsolute(int value) {
     return value < 0 ? -value : value;
 }
 
-
 static inline float InlineWidgetInterpolate(float first, float last, float position, float duration) {
     return first + (position / duration) * (last - first);
 }
-
-
-
-
-
-
-
 
 // The default "def_ui_model" view a ModelWidget builds when its style names no model: spins a
 // model about Y and fits it to the widget's rectangle. Every member is inline, so the copies follow the TU's code.
@@ -296,7 +216,6 @@ public:
         if (ResourceExists(name)) resource = mrModelLoad(name, 0, 0);
     }
     virtual void Update(int x, int y, int width, int height, float delta) {
-
         if (resource != (-1)) {
             angle += speed * delta;
             matrix = *GetCameraMatrix();
@@ -325,51 +244,15 @@ public:
             matrix.pos.y -= center.y;
             matrix.pos.z -= center.z;
         }
-}
-virtual void Draw(void) {
-    if (resource != -1) DrawWholeModel(resource, &matrix);
-}
+    }
+    virtual void Draw(void) {
+        if (resource != -1) DrawWholeModel(resource, &matrix);
+    }
 
-    int resource;               // 0x4
-    ValMatrix matrix;   // 0x8
-    float angle, speed;         // 0x38
+    int resource;        // 0x4
+    ValMatrix matrix;    // 0x8
+    float angle, speed;  // 0x38
 };
-
-// Observed timed-image prefix: byte 0x264 is the fade direction, and 0x270 reverses angular motion.
-
-extern unsigned char gControlButtonHackWarned;
-
-
-void DrawTabFrame(gArtSet* image, float x, float y, float width, float height);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// A menu bar: the drop-down menus side by side, each with its label.
-struct MenuHitEntryNew {
-    EntryList* list;
-    char label[32];
-};
-struct MenuHitTableNew {
-    MenuHitEntryNew entries[8];
-    int count;
-};
-
-
-
-
-
-
 
 void CopyClipBounds(const gxCanvas* self, gxClipRect* out) {
     *out = self->bounds;
