@@ -113,14 +113,14 @@ IdealPoint* FindClosestIdealPoint(V2* position, V2* d, IdealLineRes* line) {
     return found;
 }
 
-int TryLocateIdealLinePosition(const LineFollower* f, const V2* p, IdealPoint** seg, f32* t) { return 0; }
+int LineFollower::TryLocate(const V2* position, IdealPoint** seg, f32* t) const { return 0; }
 
 
 // Fill out with the position's place on the line: start from the nearest segment when out is not valid, then
 // refine up to 10 times by projecting onto the segment and moving along the ring.
 void LineFollower::Locate(V2* position, V2* input_dir, ILPos* out, int unused) const {
     out->mode = il.mode;
-    if (TryLocateIdealLinePosition(this, position, &out->seg, &out->t)) {
+    if (TryLocate(position, &out->seg, &out->t)) {
         return;
     }
     if (!out->Valid()) {
@@ -180,7 +180,7 @@ int LineFollower::Step(const V2* position) {
         return 0;
     }
 #endif
-    if (!TryLocateIdealLinePosition(this, position, &il.seg, &il.t)) {
+    if (!TryLocate(position, &il.seg, &il.t)) {
         int r;
         IdealPoint* s = il.seg;
         f32 t = il.t;
@@ -246,9 +246,9 @@ int LineFollower::Step(const V2* position) {
 
 
 // The position at a distance from the start of the line, walking only through type 3 segments.
-ILPos GetILPosAtDistance(const LineFollower* follower, f32 distance) {
+ILPos LineFollower::GetILPosAtDistance(f32 distance) const {
     ILPos r;
-    r.seg = follower->line->start;
+    r.seg = line->start;
     if (r.seg) {
         for (;;) {
             if (r.seg->next->dist >= distance || r.seg->next->type != 3) {
@@ -264,8 +264,8 @@ ILPos GetILPosAtDistance(const LineFollower* follower, f32 distance) {
 
 // Look ahead by distance along the line from the follower: position, unit direction, the line's speed value and place,
 // each optional. With no current segment it returns a default direction (0, 1) and position (0, 0).
-void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl) {
-    IdealPoint* segment = follower->il.seg;
+void LineFollower::SampleAhead(f32 distance, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl) {
+    IdealPoint* segment = il.seg;
     if (!segment) {
         if (outDir) {
             outDir->x = 0.0f;
@@ -277,7 +277,7 @@ void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* 
         }
         return;
     }
-    f32 t = follower->il.t;
+    f32 t = il.t;
     f32 dt = distance / segment->len;
     if (t + dt > 1.0f) {
         distance -= (1.0f - t) * segment->len;
@@ -301,7 +301,7 @@ void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* 
         ScaleVector2f(outDir, outDir, inv);
     }
     if (outIl) {
-        s32 mode = follower->il.mode;
+        s32 mode = il.mode;
         outIl->seg = segment;
         outIl->t = t;
         outIl->mode = mode;

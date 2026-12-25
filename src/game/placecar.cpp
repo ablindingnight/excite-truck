@@ -109,7 +109,7 @@ void CalculateCarPositionAndDirection(CarPlace* placement, const ILPos* line_pos
 void PlaceCarAlongLine(CarPlace* placement, LineFollower* follower, int byIlpos, f32 side, f32 dist, f32 angle) {
     ILPos p;
     if (byIlpos) {
-        p = GetILPosAtDistance(follower, dist);
+        p = follower->GetILPosAtDistance(dist);
     } else {
         p = convert_meters_to_ilpos(follower, dist);
     }

@@ -12,8 +12,6 @@ void TransformPoint2DToWorld(V2* out, const V2* in, const ValMatrix* frame);
 void UpdateAiDriversHook(void);
 void OnAiCarThrown(int car);
 int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten);
-void GetPairRelativePos(Pair* pair, int car, V2* out);
-void GetProxerPairVelocity(Pair* pair, int car, V2* out);
 
 // The drive targets passed to the control sink.
 struct AITarget : V2 {
@@ -33,8 +31,8 @@ struct NearCar {
     NearCar(Pair* p, int car) {
         pair = p;
         if (p) {
-            GetPairRelativePos(p, car, &rel);
-            GetProxerPairVelocity(p, car, &vel);
+            p->GetRelativePos(car, &rel);
+            p->GetRelativeVelocity(car, &vel);
             flag = car == p->a ? p->aFlag : p->bFlag;
             other = car == p->a ? p->b : p->a;
         } else {

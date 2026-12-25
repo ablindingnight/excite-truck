@@ -29,6 +29,9 @@ public:
     void Locate(V2* position, V2* input_dir, ILPos* out, int unused) const;
     f32 Project(IdealPoint* segment, f32 t, const V2* position);
     int Step(const V2* position);
+    int TryLocate(const V2* position, IdealPoint** seg, f32* t) const;
+    ILPos GetILPosAtDistance(f32 distance) const;
+    void SampleAhead(f32 distance, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl);
 
     ILPos il;      // offset 0x4: the current position on the line (segment and fraction)
     V2 dir;        // offset 0x10: unit direction of the line at il
@@ -97,8 +100,6 @@ public:
 
 // idealline.cpp's functions, as it defines them.
 
-ILPos GetILPosAtDistance(const LineFollower* follower, f32 distance);
-void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl);
 u32 GetAbsoluteIlpos(LineFollower* follower, const ILPos* position);
 ILPos DecodePackedLinePosition(const LineFollower* follower, u32 packed_position);
 ILPos convert_meters_to_ilpos(LineFollower* follower, f32 distance);

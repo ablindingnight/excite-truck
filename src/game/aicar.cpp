@@ -916,7 +916,7 @@ static inline const IdealPoint* NextPoint(const ILPos* position) { return positi
 // Samples track curvature ahead of the car on its current ideal line.
 static inline f32 InitialLineCurvature(AIDriver* driver, LineInfo* prm) {
     ILPos point;
-    SampleIdealLineAhead(driver->ideal, prm->params.curvDist + prm->params.curvT * driver->now.speed, 0, 0, 0, &point);
+    driver->ideal->SampleAhead(prm->params.curvDist + prm->params.curvT * driver->now.speed, 0, 0, 0, &point);
     return Lerp(point.seg->curvature, NextPoint(&point)->curvature, point.t);
 }
 
@@ -935,7 +935,7 @@ static inline f32 InitialTargetDistance(AIDriver* driver, AITarget* target) {
 static inline void QueryLinePositionSpeedAndOffset(LineFollower* follower, f32 ahead, V2* pos, f32* speed,
                                                    f32* lateral_offset) {
     ILPos point;
-    SampleIdealLineAhead(follower, ahead, pos, 0, speed, &point);
+    follower->SampleAhead(ahead, pos, 0, speed, &point);
     *lateral_offset = Lerp(point.seg->lateral_offset, NextPoint(&point)->lateral_offset, point.t);
 }
 
@@ -944,8 +944,8 @@ inline void AIDriver::QueryTransitionTargets(f32 ahead, f32 at,
                                              V2* prev_pos, V2* prev_dir, ILPos* prev_il,
                                              V2* cur_pos, V2* cur_dir, ILPos* cur_il, f32* speed, V2* pos) {
     f32 speedValues[2];
-    SampleIdealLineAhead(&lines.prev, ahead, prev_pos, prev_dir, &speedValues[0], prev_il);
-    SampleIdealLineAhead(&lines.cur, ahead, cur_pos, cur_dir, &speedValues[1], cur_il);
+    lines.prev.SampleAhead(ahead, prev_pos, prev_dir, &speedValues[0], prev_il);
+    lines.cur.SampleAhead(ahead, cur_pos, cur_dir, &speedValues[1], cur_il);
     if (speed) {
         f32 next = speedValues[1];
         f32 t = AiRamp(at, lines.switchTime, 1.5f);
@@ -982,13 +982,13 @@ inline void AIDriver::TargetLineAhead(f32 ahead, V2* pos, f32* speed, f32* later
     } else if (lateral_offset) {
         QueryLinePositionSpeedAndOffset(&lines.cur, ahead, pos, speed, lateral_offset);
     } else {
-        SampleIdealLineAhead(&lines.cur, ahead, pos, 0, speed, 0);
+        lines.cur.SampleAhead(ahead, pos, 0, speed, 0);
     }
 }
 // Returns the longitudinal distance between two cars from their pair record.
 static inline f32 RelativeForwardDistance(Pair* pair, int car) {
     V2 rel;
-    GetPairRelativePos(pair, car, &rel);
+    pair->GetRelativePos(car, &rel);
     return rel.y;
 }
 
@@ -1323,7 +1323,7 @@ void UpdateAiLineState(AIDriver* driver) {
     f32 lookaheadTime = 0.5f;
     f32 ahead = MAX(gAiCarLength, 0.3f * driver->now.speed);
     ILPos il;
-    SampleIdealLineAhead(driver->ideal, ahead, 0, 0, &driver->drive.line_speed_ahead, &il);
+    driver->ideal->SampleAhead(ahead, 0, 0, &driver->drive.line_speed_ahead, &il);
     driver->drive.follow_lookahead_time = lookaheadTime;
     driver->drive.ahead = il;
     if (driver->drive.ahead.seg->type == 3) {

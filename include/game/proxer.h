@@ -17,6 +17,8 @@ struct Pair {
         close = 0;
     }
     void UpdateDist(void);
+    void GetRelativePos(int car, V2* out);
+    void GetRelativeVelocity(int car, V2* out);
     void SetPos(const struct CarRec* a, const struct CarRec* b);
 
     u8 close;    // offset 0x0

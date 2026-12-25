@@ -385,20 +385,20 @@ static inline void CopyV(V2* o, const V2& v) {
 
 // The pair's relative position as seen from the given car: reversed when the car is the pair's second car
 // (and the opposite when its record is flipped).
-void GetPairRelativePos(Pair* pair, int car, V2* out) {
-    if ((car == pair->b) ^ gProxerPtr->Rec(car)->flipped) {
-        ReversePairVector(out, pair->dpos);
+void Pair::GetRelativePos(int car, V2* out) {
+    if ((car == b) ^ gProxerPtr->Rec(car)->flipped) {
+        ReversePairVector(out, dpos);
     } else {
-        CopyV(out, pair->dpos);
+        CopyV(out, dpos);
     }
 }
 
 // Same as above for the relative velocity.
-void GetProxerPairVelocity(Pair* pair, int car, V2* out) {
-    if ((car == pair->b) ^ gProxerPtr->Rec(car)->flipped) {
-        ReversePairVector(out, pair->dvel);
+void Pair::GetRelativeVelocity(int car, V2* out) {
+    if ((car == b) ^ gProxerPtr->Rec(car)->flipped) {
+        ReversePairVector(out, dvel);
     } else {
-        CopyV(out, pair->dvel);
+        CopyV(out, dvel);
     }
 }
 

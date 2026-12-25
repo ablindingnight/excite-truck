@@ -1077,7 +1077,7 @@ void UpdateInterludeAiOrders(void) {
                         d = 5.0f;
                     }
                     IV2 dir;
-                    SampleIdealLineAhead(line, d, &tgt, &dir, 0, 0);
+                    line->SampleAhead(d, &tgt, &dir, 0, 0);
                     f32 k = order->x;
                     tgt.x += dir.x * k;
                     tgt.y += dir.y * k;
