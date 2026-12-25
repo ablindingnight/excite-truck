@@ -125,7 +125,7 @@ void ResetTrailer(int slot) {
     Trailer* t = gTrailers[slot];
     t->ClearStuck();
     t->Reglue();
-    MarkCarPlacementTime(t);
+    t->MarkPlacementTime();
 }
 
 

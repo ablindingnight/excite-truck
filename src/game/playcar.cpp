@@ -1104,7 +1104,7 @@ void PlayerDriver::ReadControls(void) {
     }
     body->SetHandbrake(input->EBrake());
     SetCarPitchInput(body, input->Pitch());
-    SetCarRollInput(body, dir * input->Roll());
+    body->SetRollInput(dir * input->Roll());
     cl = input->ClutchEngagement();
     if (input->Reverse() || auto_reverse_state == 3) {
         body->RequestGear(-1);
@@ -1122,7 +1122,7 @@ void PlayerDriver::ReadControls(void) {
     } else if (autoShift) {
         if (body->driven_wheel_speed > 0.0f || body->GetGear() > 0 ||
             input->Throttle() > 0.5f) {
-            RequestCarAutoShift(body);
+            body->RequestAutoShift();
         }
     } else {
         body->RequestGear(input->Gear());
@@ -1213,7 +1213,7 @@ void PlayerDriver::ReadControls(void) {
         c5 = body;
         fmod(gPhysicsTime, 1.0);
         buzz = (0.25f * ga + 0.25f * gb) * (odd ? -1.0f : 1.0f);
-        input->SetRumbleA(0.0f, GetCarBounceZ(c5) * 0.25f, wob + buzz);
+        input->SetRumbleA(0.0f, c5->GetBounceZ() * 0.25f, wob + buzz);
         f32 turn;
         c5 = body;
         str = 1.0f;
@@ -1348,8 +1348,8 @@ void PlayerDriver::Update(void) {
     GetPhysStats()->lap = GetDeityCarLap(index);
     f32 a = body->driven_wheel_speed;
     GetPhysStats()->driven_wheel_speed = a;
-    GetPhysStats()->bounce_x = GetCarBounceX(body);
-    GetPhysStats()->bounce_z = GetCarBounceZ(body);
+    GetPhysStats()->bounce_x = body->GetBounceX();
+    GetPhysStats()->bounce_z = body->GetBounceZ();
 }
 
 u32 PlayerDriver::Flags(void) { return 0x20; }

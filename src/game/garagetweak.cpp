@@ -76,7 +76,7 @@ void CollectCarTweaks(void) {
         gGarageTweakCar = car;
         Collector collector;
         gGarageTweakCount = 0;
-        AddCarTuningEntries(car, &collector);
+        car->AddTuningEntries(&collector);
         for (int i = 0; i < gGarageTweakCount; i++) {
             Tweak* t = &gGarageTweaks[i];
             *t->value = t->step * Round(*t->value / t->step);

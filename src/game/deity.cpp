@@ -175,7 +175,7 @@ inline void DeityCar::CountCrossing(IdealPoint* from, IdealPoint* to) {
 void TeleportDeityCar(DeityCar* c, CarPlace* t) {
     IdealPoint* from = c->Ideal()->il.seg;
     c->Car()->SetState(t);
-    MarkCarPlacementTime(c->Car());
+    c->Car()->MarkPlacementTime();
     IdealPoint* to = c->Ideal()->il.seg;
     c->CountCrossing(from, to);
     if (!(GetPhysicsRaceOpts()->type & 0x4000)) {

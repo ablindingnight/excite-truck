@@ -272,14 +272,14 @@ void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 pow
 }
 static f32 SafeInv(f32 x) { return 1.0f / MaxF(x, 0.01f); }
 
-f32 GetCarBoostStrength(CarBody* car) {
+f32 CarBody::GetBoostStrength(void) {
     f32 boost_strength;
-    if (car->driveBoostActive) {
+    if (driveBoostActive) {
         boost_strength = driveTune.boostStrength;
     } else {
         boost_strength = landingTune.boostStrength;
     }
-    return car->look.boost_strength_factor * boost_strength;
+    return look.boost_strength_factor * boost_strength;
 }
 
 f32 CarBody::GetTopSpeed(void) {
@@ -1699,7 +1699,7 @@ void StepCarBodies(void) {
             f32 top = Mph(car->GetTopSpeed());
             if (car->IsBoosting() && car->speed < top && car->brake_input < 0.1f &&
                 car->GetGear() > 0) {
-                f32 weightScale = kGravity * GetCarBoostStrength(car);
+                f32 weightScale = kGravity * car->GetBoostStrength();
                 f32 k = weightScale * (car->throttleInput * car->Mass());
                 AddScaledVec3(&force, force, car->mtx.rot.z, k);
             }
@@ -2334,24 +2334,24 @@ void CarBody::SetState(const CarPlace* state) {
     StartCameraTransition(this);
 }
 
-void MarkCarPlacementTime(CarBody* car) { car->placement_time = PhysicsTime(); }
+void CarBody::MarkPlacementTime(void) { placement_time = PhysicsTime(); }
 
-void StartCarDriveBoost(CarBody* car, f32 duration) {
-    car->driveBoostActive = 1;
-    f32 m = car->look.boost_duration_factor * GetDriveBoostScale();
-    car->boostTime = car->setupA.jbTime * Lerp(m, driveTune.fullBoostTime, duration);
+void CarBody::StartDriveBoost(f32 duration) {
+    driveBoostActive = 1;
+    f32 m = look.boost_duration_factor * GetDriveBoostScale();
+    boostTime = setupA.jbTime * Lerp(m, driveTune.fullBoostTime, duration);
 }
 
 int CarBody::HasReachedJumpAirTime(void) { return airTime > driveTune.minJumpAirTime; }
 
-void StartCarTurbo(CarBody* car) {
-    if (!IsCarFinished(car->index)) {
-        car->turboTimeLeft = gTurboTimes.a;
-        car->car_sound->QueueInvulnerableSound();
+void CarBody::StartTurbo(void) {
+    if (!IsCarFinished(index)) {
+        turboTimeLeft = gTurboTimes.a;
+        car_sound->QueueInvulnerableSound();
     }
 }
 
-void StartCarSpinout(CarBody* car) { car->spinout_time_left = 4.0f; }
+void CarBody::StartSpinout(void) { spinout_time_left = 4.0f; }
 
 // Re-applies the tuned body setup (mass, inertia, elements, gearing) after a change.
 void CarBody::ApplySetup(void) {
@@ -2378,8 +2378,8 @@ void CarBody::ApplySetup(void) {
 }
 
 // Registers the body's tunables (mass, moments, power, geometry, springs, damping, tires) with a tuning menu.
-void AddCarTuningEntries(CarBody* car, TweakVisitor* tune_sink) {
-    CarSetup* body = &car->setupA;
+void CarBody::AddTuningEntries(TweakVisitor* tune_sink) {
+    CarSetup* body = &setupA;
     const char* meters = " m";
     const char* kilograms = " kg";
     const char* inertia_units = " kg m2";
@@ -2389,9 +2389,9 @@ void AddCarTuningEntries(CarBody* car, TweakVisitor* tune_sink) {
     tune_sink->Add("Yaw Moment", &body->my, inertia_units, 100.0f, 50000.0f, 50.0f);
     tune_sink->Add("Pitch Moment", &body->mx, inertia_units, 100.0f, 50000.0f, 50.0f);
     tune_sink->Add("Roll Moment", &body->mz, inertia_units, 100.0f, 50000.0f, 50.0f);
-    tune_sink->Add("Engine Power", &car->look.engine_power_factor, "", 0.1f, 3.0f, 0.05f);
+    tune_sink->Add("Engine Power", &look.engine_power_factor, "", 0.1f, 3.0f, 0.05f);
     tune_sink->Add("Final Drive", &body->finalDrive, "", 0.5f, 6.0f, 0.05f);
-    tune_sink->Add("Speed Limiter", &car->speed_limit, " m/s", 10.0f, 200.0f, 1.0f);
+    tune_sink->Add("Speed Limiter", &speed_limit, " m/s", 10.0f, 200.0f, 1.0f);
     tune_sink->Add("Wheelbase", &body->wheelbase, meters, 0.1f, 5.0f, 0.01f);
     tune_sink->Add("Front Track", &body->ftrack, meters, 0.1f, 5.0f, 0.01f);
     tune_sink->Add("Rear Track", &body->rtrack, meters, 0.1f, 5.0f, 0.01f);
@@ -2531,7 +2531,7 @@ void CarBody::FillFlappingParts(CarDrawState* draw_state) {
 
 void CarBody::SetSteering(f32 steer) { steerInput = steer; }
 
-void SetCarSteerInput(CarBody* car, f32 steer) { car->steerInput = steer; }
+void CarBody::SetSteerInput(f32 steer) { steerInput = steer; }
 
 void CarBody::SetThrottle(f32 throttle) { throttleInput = throttle; }
 
@@ -2543,21 +2543,21 @@ void CarBody::SetHandbrake(f32 handbrake) { handbrake_input = handbrake; }
 
 void CarBody::RequestGear(s32 gear) { gCarGears[index].request = gear; }
 
-void RequestCarAutoShift(CarBody* car) { gCarGears[car->index].request = -10; }
+void CarBody::RequestAutoShift(void) { gCarGears[index].request = -10; }
 
-void RequestAiCarAutoShift(CarBody* car) { gCarGears[car->index].request = -10; }
+void CarBody::RequestAiAutoShift(void) { gCarGears[index].request = -10; }
 
 void SetCarBoostHeld(CarBody* car, int v) { car->boostHeld = v; }
 
 void SetCarPitchInput(CarBody* car, f32 pitch) { car->pitchInput = pitch; }
 
-void SetCarRollInput(CarBody* car, f32 roll) { car->rollInput = roll; }
+void CarBody::SetRollInput(f32 roll) { rollInput = roll; }
 
-f32 GetCarBounceX(CarBody*) { return 0.0f; }
+f32 CarBody::GetBounceX(void) { return 0.0f; }
 
-f32 GetCarBounceY(CarBody*) { return 0.0f; }
+f32 CarBody::GetBounceY(void) { return 0.0f; }
 
-f32 GetCarBounceZ(CarBody*) { return 0.0f; }
+f32 CarBody::GetBounceZ(void) { return 0.0f; }
 
 // C name: still address names (fn_XXXXXXXX); they can switch once they have real names.
 extern "C" {

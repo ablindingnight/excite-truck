@@ -1053,8 +1053,8 @@ void UpdateInterludeAiOrders(void) {
             f32 speed = order->speed;
             car->SetHandbrake(0.0f);
             car->SetClutchEngagement(1.0f);
-            RequestCarAutoShift(car);
-            SetCarSteerInput(car, 0.0f);
+            car->RequestAutoShift();
+            car->SetSteerInput(0.0f);
             LineFollower* line = GetDeityCar(i)->Ideal();
             IV2 pos;
             pos.x = car->mtx.pos.x;
@@ -1094,7 +1094,7 @@ void UpdateInterludeAiOrders(void) {
                 ValVec3 to;
                 FromGround(&to, &tgt);
                 f32 side = PSVECDotProduct(&to, &car->mtx.rot.x);
-                SetCarSteerInput(car, Clamp(0.1f * side + 0.9f * -car->avel.y, -1.0f, 1.0f));
+                car->SetSteerInput(Clamp(0.1f * side + 0.9f * -car->avel.y, -1.0f, 1.0f));
                 // Follow orders regulate throttle and brake using the catchup acceleration solver.
                 if (order->kind == kIlHowFollow || order->kind == kIlHowLineFollow) {
                     ValVec3 rel;
@@ -1127,7 +1127,7 @@ void UpdateInterludeAiOrders(void) {
             if (order->kind == kIlHowDonut) {
                 car->SetThrottle(1.0f);
                 car->SetBrake(0.0f);
-                SetCarSteerInput(car, Clamp(order->x, -1.0f, 1.0f));
+                car->SetSteerInput(Clamp(order->x, -1.0f, 1.0f));
             } else if (order->kind != kIlHowFollow && order->kind != kIlHowLineFollow) {
                 f32 cur = car->speed;
                 if (!(FAbs(speed) <= FLT_EPSILON)) {
@@ -1140,7 +1140,7 @@ void UpdateInterludeAiOrders(void) {
             }
             car->SetHandbrake(0.0f);
             car->SetClutchEngagement(1.0f);
-            RequestCarAutoShift(car);
+            car->RequestAutoShift();
         }
     }
 }

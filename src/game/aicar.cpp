@@ -616,7 +616,7 @@ void ApplySmoothedAiSteering(AIDriver* driver, f32 steer) {
     f32 damping = Clamp(driver->steerDamp, 0.0f, 1.0f);
     driver->ctl.steer = driver->ctl.steer * (1.0f - damping);
     driver->ctl.steer = Clamp(driver->ctl.steer, -1.0f, 1.0f);
-    SetCarSteerInput(driver->body, driver->ctl.steer);
+    driver->body->SetSteerInput(driver->ctl.steer);
 }
 
 void SetAiBrakeInput(AIDriver* driver, f32 brake) {
@@ -1154,7 +1154,7 @@ void LogAiDriverState(AIDriver* d, const char* why);
 void UpdateAIDrivingConditions(AIDriver* driver) {
     if (driver->spinout_pending && driver->body->groundedWheels > 0) {
         driver->spinout_pending = 0;
-        StartCarSpinout(driver->body);
+        driver->body->StartSpinout();
     }
     if (!(FAbs(driver->body->damage) <= FLT_EPSILON)) {
         LogAiDriverState(driver, "i am damaged");
@@ -1375,7 +1375,7 @@ void CalculateThrottleBrakeSplit(f32* throttle, f32* brake, s32* sign, f32 targe
 void IdleAiCar(AIDriver* driver) {
     driver->body->SetBrake(1.0f);
     driver->body->SetThrottle(0.0f);
-    SetCarSteerInput(driver->body, 0.0f);
+    driver->body->SetSteerInput(0.0f);
     SetCarBoostHeld(driver->body, 0);
     gProxerPtr->SortCar(driver->index);
     gProxerPtr->SetActive(driver->index, 0);
@@ -1426,7 +1426,7 @@ void ReactToAICarThrown(AIDriver* driver) {
     if (IsPlayerCarBehind(p->State()->place)) {
         driver->spinout_pending = 1;
         if (RandomInt(3, 10) < 5) {
-            StartCarSpinout(driver->body);
+            driver->body->StartSpinout();
             f32 s = RandomInt(3, 2) ? -1.0f : 1.0f;
             CarBody* car = driver->body;
             f32 v = car->mass;
@@ -1462,12 +1462,12 @@ void UpdateAiTruckAttitude(AIDriver* driver) {
         SetCarPitchInput(driver->body, MaxF(a, -1.0f));
         a = gain * PSVECDotProduct(&up, &driver->body->mtx.rot.x);
         a = MinF(1.0f, a);
-        SetCarRollInput(driver->body, MaxF(a, -1.0f));
+        driver->body->SetRollInput(MaxF(a, -1.0f));
     } else {
         f32 a = gain * (driver->body->mtx.rot.z.y - LerpRange(0.0f, 1.0f, 0.7f, -0.4f, FAbs(driver->ctl.steer)));
         a = MinF(1.0f, a);
         SetCarPitchInput(driver->body, MaxF(a, -1.0f));
-        SetCarRollInput(driver->body, 0.0f);
+        driver->body->SetRollInput(0.0f);
     }
 }
 
@@ -1588,7 +1588,7 @@ void UpdateAiStuckRecovery(AIDriver* driver) {
         v.y = 1.0f;
         f32 s = -Dot2D(v.y, -v.x, driver->drive.dir.x, driver->drive.dir.y);
         s = Clamp(s, -1.0f, 1.0f);
-        SetCarSteerInput(driver->body, s);
+        driver->body->SetSteerInput(s);
         driver->body->RequestGear(-1);
         driver->body->SetBrake(0.0f);
         driver->body->SetClutchEngagement(1.0f);
@@ -2285,7 +2285,7 @@ void UpdateAiCarControls(AIDriver* d) {
     SetAiThrottle(d, throttle);
     SetAiBrakeInput(d, brake);
     if (sign == 1) {
-        RequestAiCarAutoShift(d->body);
+        d->body->RequestAiAutoShift();
     } else {
         d->body->RequestGear(sign);
     }

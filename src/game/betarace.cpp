@@ -1621,7 +1621,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     SetPlayerBoostFlag(id, meterObj->Count());
     f32 v = 0.0f;
     if (meterObj->Pending(&v)) {
-        StartCarDriveBoost(race_car, v);
+        race_car->StartDriveBoost(v);
     }
     int turbo = race_car->IsTurboOn();
     if (gBetaTurboMode < 0 || gBetaTurboMode >= 4) {
@@ -3610,7 +3610,7 @@ inline void BetaMaster::Hit(Body* body, int car) {
                     starSnd->RouteToPlayer(car, IsReplayScreenActive() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER);
                     starSnd->Play();
                 }
-                StartCarTurbo(race_car);
+                race_car->StartTurbo();
                 TutorialEvent(3, car, 0);
             }
         }

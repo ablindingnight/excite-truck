@@ -37,6 +37,7 @@ class SphereGroup;
 struct CarLayout;
 struct CarDesc;
 struct CarMesh;  // carmesh.h
+class TweakVisitor;
 class EngineSound;   // engsnd.h
 class TireSound;     // roadsound.h
 class CarSoundBase;  // carsound.h
@@ -185,6 +186,7 @@ public:
     s32 GetGear(void);
     u32 GetGearCount(void);
     void SetLink(u32 v);
+    f32 GetBoostStrength(void);
     f32 GetTopSpeed(void);
     int HasReachedJumpAirTime(void);
     void ApplySetup(void);
@@ -193,6 +195,18 @@ public:
     void SetClutchEngagement(f32 engagement);
     void SetHandbrake(f32 handbrake);
     void RequestGear(s32 gear);
+    void MarkPlacementTime(void);
+    void StartDriveBoost(f32 duration);
+    void StartTurbo(void);
+    void StartSpinout(void);
+    void AddTuningEntries(TweakVisitor* tune_sink);
+    void SetSteerInput(f32 steer);
+    void RequestAutoShift(void);
+    void RequestAiAutoShift(void);
+    void SetRollInput(f32 roll);
+    f32 GetBounceX(void);
+    f32 GetBounceY(void);
+    f32 GetBounceZ(void);
 
     s32 index;                   // offset 0x1EC
     CarDef def;                  // offset 0x1F0: who drives what (copied from the CarDesc)
@@ -342,7 +356,7 @@ public:
 
 inline f32 CarBody::Damage(void) { return damage; }
 
-// Takes the car's tunables one by one (AddCarTuningEntries; garagetweak's Collector).
+// Takes the car's tunables one by one (CarBody::AddTuningEntries; garagetweak's Collector).
 class TweakVisitor {
 public:
     virtual void Add(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step) = 0;
@@ -354,20 +368,8 @@ void InitCarBodyModule(void);
 void ShutdownCarBodyModule(void);
 void CreateCarManagers(void);
 void StepCarBodies(void);
-void MarkCarPlacementTime(CarBody* car);
-void StartCarDriveBoost(CarBody* car, f32 duration);
-void StartCarTurbo(CarBody* car);
-void StartCarSpinout(CarBody* car);
-void AddCarTuningEntries(CarBody* car, TweakVisitor* tune_sink);
-void SetCarSteerInput(CarBody* car, f32 steer);
-void RequestCarAutoShift(CarBody* car);
-void RequestAiCarAutoShift(CarBody* car);
 void SetCarBoostHeld(CarBody* car, int v);
 void SetCarPitchInput(CarBody* car, f32 pitch);
-void SetCarRollInput(CarBody* car, f32 roll);
-f32 GetCarBounceX(CarBody*);
-f32 GetCarBounceY(CarBody*);
-f32 GetCarBounceZ(CarBody*);
 void SetDefaultCarModelMask(u32* flags);
 int CarBodyModeKey(int key);
 void CarBodyModeDraw(void);

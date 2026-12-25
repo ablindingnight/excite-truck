@@ -90,11 +90,11 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     Orthonormalize(&c->pose);
     if (!c->reset) {
         ScaleVector(&c->smoothed_bounce, c->smoothed_bounce, 0.96f);
-        bounce.Set(GetCarBounceX(c->car), GetCarBounceY(c->car), GetCarBounceZ(c->car));
+        bounce.Set(c->car->GetBounceX(), c->car->GetBounceY(), c->car->GetBounceZ());
         AddScaledVec3(&c->smoothed_bounce, c->smoothed_bounce, bounce, 1.0f - 0.96f);
-        f32 f = 5.0f * (-0.005f * GetCarBounceZ(c->car));
+        f32 f = 5.0f * (-0.005f * c->car->GetBounceZ());
         AddScaledVec3(&c->pose.pos, c->pose.pos, c->carFrame.rot.z, f);
-        f32 g = 2.0f * (5.0f * (-0.005f * (GetCarBounceY(c->car) - 0.9f * c->smoothed_bounce.y)));
+        f32 g = 2.0f * (5.0f * (-0.005f * (c->car->GetBounceY() - 0.9f * c->smoothed_bounce.y)));
         AddScaledVec3(&c->pose.pos, c->pose.pos, c->carFrame.rot.y, g);
     }
     TurnCameraForLookBack(c);

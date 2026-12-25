@@ -556,7 +556,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
             if (car->def.type != kCarPlayer && !car->IsTurboOn()) {
                 if (GetRaceCarRec(other)->IsTurboOn() || hm > 15000.0f) {
                     if (GetRaceCarRec(other)->GetSpeed() > car->GetSpeed()) {
-                        StartCarSpinout(car);
+                        car->StartSpinout();
                     }
                 }
             }
