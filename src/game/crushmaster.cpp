@@ -346,6 +346,7 @@ static inline V2 LerpV(const V2* a, const V2* b, f32 t) {
     return V2C(Lerp(a->x, b->x, t), Lerp(a->y, b->y, t));
 }
 
+// Whether the line from a to b is clear: IsCrushPositionClear holds at points 3 apart along it, short of both ends.
 int IsCrushPathClear(const V2* a, const V2* b) {
     f32 len = Distance2D(a, b);
     f32 step = 3.0f / len;
@@ -358,6 +359,8 @@ int IsCrushPathClear(const V2* a, const V2* b) {
     return 1;
 }
 
+// Tries up to tries random points around center, the first start_radius away and each next radius_step farther;
+// returns the first that IsCrushPositionClear passes, else the last one tried.
 V2 FindClearCrushSpot(const V2* center, int tries, f32 start_radius, f32 radius_step) {
     V2 p;
     f32 r = start_radius;
@@ -457,6 +460,8 @@ f32 CalculateSpeedInterpolation(f32 t) {
                      gCrushTuningValues.speedB, t);
 }
 
+// Grades killer's hit on victim (OnCarContact): killDist times the size of their velocity difference plus killSpeed
+// times killer's speed; returns 2 from awesome up, 1 from killOk up, else 0 (crush_table's cr_awesome, cr_kill_ok).
 int CalculateKillRating(int killer, int victim) {
     CarBody* race_car = GetRaceCarRec(killer);
     CarBody* victim_car = GetRaceCarRec(victim);
@@ -520,6 +525,7 @@ inline CrushMaster::CrushMaster(void)
 
 GameMode* CreateCrushMaster(const RaceSetup*) { return new ("crushmaster") CrushMaster; }
 
+// Deletes sPreRace and the crush_nogo.val zones (gCrushNoGoBounds, then 0) and forgets the white and radar textures.
 inline CrushMaster::~CrushMaster(void) {
     if (sPreRace) {
         delete sPreRace;
@@ -653,6 +659,8 @@ inline int CrushMaster::IsPlayerDriving(int car) { return AliveAI() != 0; }
 
 inline s32 CrushCar::Score(void) { return bonus + gCrushTuningValues.pointsPerKill * (awesome_kills + kill_count); }
 
+// Ends the challenge at now (Update calls it): deactivates the cars still active, pushes each human car's Score and
+// grade and passes its bonus to RecordAwardRaceTime; setting finishTime makes IsDone true.
 inline void CrushMaster::Finish(f32 now) {
     int i;
     for (i = 0; i < nCars; i++) {
@@ -850,6 +858,8 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
     }
 }
 
+// Fills the standings (FillArenaResults): each car's Score in car order with place set to its index, status set for
+// AI cars, player_count 1, leader_done once IsDone.
 inline void CrushMaster::FillResults(RaceStandings* r) {
     RaceResultEntry* entry;
     int i;
@@ -864,6 +874,7 @@ inline void CrushMaster::FillResults(RaceStandings* r) {
     }
 }
 
+// Once GetTimeToGreenFlag is below 0 and nothing is loading, draws an arrow over each active car but the drawn view's.
 inline void CrushMaster::DrawEffects(void) {
     if (GetTimeToGreenFlag() < 0.0f && !IsLoadingActive()) {
         int n = GetHumanPlayerCount();
@@ -876,6 +887,8 @@ inline void CrushMaster::DrawEffects(void) {
     }
 }
 
+// Start pose for car idx (HandleCarRespawn asks it): on the ground at spawns[idx] facing the point (0, 0), mode 2,
+// no ai_settings; returns 0 past the last spawn point. c is not used.
 inline int CrushMaster::GetStartPosition(Respawn* out, int idx, int c) {
     if (idx < spawns.count) {
         V2* p = &spawns[idx];
@@ -1013,6 +1026,8 @@ inline f32 CrushMaster::GetIntroTime(void) { return 7.75f; }
 
 inline int CrushMaster::HasClosure(void) { return 1; }
 
+// Draws the closure: the overlay while the kill message shows, else the results layout (over the overlay while
+// accept_skip is set), and the continue overlay when CanContinue; returns 0 once the results reach state 4.
 inline int CrushMaster::DrawClosure(int view) const {
     GetViewCar(view);
     if (kill_message_timer.Active()) {
@@ -1033,6 +1048,8 @@ inline int CrushMaster::DrawClosure(int view) const {
 
 inline int CrushMaster::CanContinue(void) const { return results.CanContinue(); }
 
+// Once the results have started, takes every key (returns 1): 'X' while they wait to continue (CanContinue) sets
+// continue_pressed, anything else calls SkipTimeBonus; returns 0 before that. p is not used.
 inline int CrushMaster::HandleKey(int p, int key) {
     int r = 0;
     if (CanContinue() && key == 'X') {
@@ -1162,6 +1179,8 @@ inline int CrushSubTaskMgr::GetDriveTarget(V2* pos, f32* speed, int car, s32* ai
     return 1;
 }
 
+// Replaces the AI's grid target (ComputeAiGridTarget, via DeityCar::GetGridTarget) with a point 50 ahead along the
+// car's heading at 22 mph and GetDriveTarget's flags; returns 1. ai is not used.
 inline int CrushSubTaskMgr::GetGridTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) {
     CarBody* rec = GetRaceCarRec(car);
     ValVec3 p;
@@ -1196,6 +1215,8 @@ inline void CrushSubTaskMgr::Reset(void) {
     }
 }
 
+// New target for car i (Step calls it): where it stands clear, PickTarget with the -20 to 20 degree range at
+// CalculateSpeedInterpolation(now); else a spot nearby from FindClearCrushSpot at 40 mph until 5 after now.
 inline void CrushTarget::Retarget(int i) {
     V2C here;
     CarBody* rec = GetRaceCarRec(i);
@@ -1221,6 +1242,8 @@ inline void CrushTarget::Step(int i, const V2& pos) {
     }
 }
 
+// After each unpaused physics step (ProcessLapCrossings), lets each active car's target Step: a new one once the car
+// is near it or its time is up.
 inline void CrushSubTaskMgr::Update(void) {
     int i;
     for (i = 0; i < nCars; i++) {

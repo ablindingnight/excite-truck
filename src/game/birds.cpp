@@ -118,6 +118,8 @@ inline Flock::Flock(ValueNode* node) {
     birdTurn = node->GetFloat("bird_turn", 180.0f);
 }
 
+// Empties gBirdFlocks, then fills it with a Flock for each "flock" table in birds.val when that loads
+// (LoadAllEffects calls it).
 void LoadBirdFlocks(void) {
     gBirdFlocks.Clear();
     ValueTable* table = TryLoadValueTable("birds.val");
@@ -247,6 +249,8 @@ inline void Flock::Update(void) {
     }
 }
 
+// Steps the birds (UpdateAllEfx calls it): gBirdFrameTime is the gPhysicsTime since the last call (one frame's time
+// if the clock went back); each flock's leader steers toward pt and its birds toward the leader.
 void UpdateFlocks(void) {
     f32 now = gPhysicsTime;
     gBirdFrameTime = now - gBirdLastTime;

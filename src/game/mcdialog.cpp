@@ -416,6 +416,8 @@ void saving_dialog_exit(struct Window*) {}
 
 void saving_dialog_enter(void) {}
 
+// Poll of InitializeSaveMenu's dialog: from gSaveSpinnerPollTime steps gSaveSpinnerTask until Done, then returns 1
+// (close) once past gSaveSpinnerCloseTime. result is left alone.
 int UpdateSavingDialog(int* result) {
     if (gMemCardDialogPoll) {
         gMemCardDialogPoll();
@@ -443,6 +445,8 @@ int PollMemCardInserted(int* result) {
     return 0;
 }
 
+// Poll of ShowSettingsCorruptDialog's and ShowOutOfRoomDialog's boxes: closes the box with kUIDialogOk once the card
+// has been seen missing (gMemCardRemoved) and is present again.
 int PollMemCardReinserted(int* result) {
     if (gMemCardDialogPoll) {
         gMemCardDialogPoll();

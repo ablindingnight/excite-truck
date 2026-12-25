@@ -241,6 +241,7 @@ int DrawBoostGauge(int view) {
     return m->DrawGauge(view);
 }
 
+// Restarts car's crash recovery as it crashes (CrashCar calls it): pump 0.15, no boost or score, damage from its speed.
 void InitCrashState(int car) {
     CrashState* crash_state = &gCrashMode->cars[car];
     CarBody* race_car = gCarBodies[car];
@@ -280,6 +281,7 @@ void DrawWhiteout(void) {
     }
 }
 
+// Frees what the constructor made (the sounds, textures and layout) and clears gCrashMode.
 CrashMode::~CrashMode(void) {
     if (failSnd) {
         delete failSnd;
@@ -304,6 +306,7 @@ void CrashMode::Init(void) {}
 
 void CrashMode::End(void) {}
 
+// Clears every car's crash state: no pump, damage, boost or score, and the time mark at -100.
 void CrashMode::Reset(void) {
     for (int i = 0; i < gCarBodyCount; i++) {
         CrashState* crash_state = &cars[i];

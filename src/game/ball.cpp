@@ -334,6 +334,7 @@ void Ball::Init(BodyDesc* desc) {
     CreateSounds();
 }
 
+// Takes the ball's IBallListener out of the assoc table (Init added it) and deletes its three sounds.
 Ball::~Ball(void) {
     RemoveAssocValue((IBallListener*)this);
     if (sndExpl) {
@@ -347,6 +348,7 @@ Ball::~Ball(void) {
     }
 }
 
+// Parks the ball inactive at Home(car) with ground collision off; under DbgFlag(8) it starts arming again (state 0).
 void Ball::Reset(void) {
     RigidBody::Reset();
     mtx.pos = Home(car);
@@ -431,6 +433,7 @@ void Ball::FillDrawState(u8* buf) {
     ((BallPose*)(buf + draw_state_offset))->active = active;
 }
 
+// While the ball is active, gives its x-z position and x-z velocity and returns true; otherwise false (IBallListener).
 bool Ball::GetPos(f32* xz, f32* vxz) {
     if (active) {
         xz[0] = mtx.pos.x;
@@ -446,6 +449,8 @@ void Ball::Status(const char** text, u8* flash) {
     GetStatus(text, flash);
 }
 
+// playcar's horn input (sent only under DbgFlag(8)): with the horn up, state 1 moves to state 2; there a press
+// launches the ball from src and, under DbgFlag(8), starts it arming again (state 0).
 void Ball::Input(RigidBody* src, u8* pressed) {
     switch (state) {
     case 1:

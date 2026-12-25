@@ -831,6 +831,7 @@ public:
 
 
 
+// Turns coins on when the race event has "coin_file": starts the pickups and reads coin_value, each coin's worth.
 inline Coins::Coins(void) {
     ValueNode* node;
     enabled = 0;
@@ -1363,6 +1364,8 @@ void CarResult::Finish(const BetaCar* beta_car) {
     Compute(beta_car);
 }
 
+// Works out the car's score (0 when dnf), place bonus, total, time left and grade. With one player the bonus is
+// place_bonus.val's for its place; with more, only first place gets one: multi_base plus multi_rate times SinceFinish.
 void CarResult::Compute(const BetaCar* beta_car) {
     f32 left;
     score = dnf ? 0 : Round(beta_car->score);
@@ -1382,6 +1385,8 @@ void CarResult::Compute(const BetaCar* beta_car) {
     grade = FindGradeForScore(total);
 }
 
+// Race-clock time past the finishTime SetFinish noted: 0 before one is noted, and never negative. Compute's multiplayer
+// bonus and DrawBonusStar use it.
 f32 CarResult::SinceFinish(const BetaCar* beta_car) {
     f32 t = finishTime;
     if (t < 0.0f) {
@@ -1982,6 +1987,7 @@ void BetaCar::Retire(void) {
     RecordAwardRaceTime(id, 0, master->timer.limit - left);
 }
 
+// OnCarFinish's step: banks the car's finished stunts, works out its result and, unless a DNF, gives it to the awards.
 void BetaCar::Finish(const CarBody* race_car) {
     meterObj->Stop(race_car);
     score += hud->EndStunts(false);
@@ -2385,6 +2391,7 @@ inline void BetaMaster::Load(void) {
 }
 
 
+// Remaps the image of each of model's elements to tex for model instance id (LoadPickupModels uses it).
 static inline void RemapModelTexture(const char* model, int id, const char* tex) {
     ModelInfo* info = LoadModelInfo(model);
     Remap remap;
@@ -2398,6 +2405,7 @@ static inline void RemapModelTexture(const char* model, int id, const char* tex)
     ReleaseModelInfo(info);
 }
 
+// Loads the models and zdraw.tex that the pickups share (Pickup's constructor calls it when no pickup is alive).
 static inline void LoadPickupModels(void) {
     const char* bar = "morphbar.mod";
     const char* ring = "morphring1.mod";
@@ -2545,6 +2553,7 @@ inline Pickup::Pickup(ValueNode* node) {
     }
 }
 
+// Resets the coins and pickups (when coins are on), the rings and the pre-race sound; ResetMasterState calls it.
 inline void BetaMaster::Reset(void) {
     OnBetaMasterReset();
     if (coins.enabled) {
@@ -2793,6 +2802,8 @@ inline void BetaMaster::OnCarContact(CarBody* race_car, CarBody* other_race_car,
     }
 }
 
+// A car has finished (deity calls it as the car completes its last lap; the tutorial too): BetaCar::Finish records
+// its result, and with coins on the car stops collecting them. idx is not used.
 inline void BetaMaster::OnCarFinish(CarBody* race_car, int idx) {
     BetaCar* beta_car = CarFor(race_car);
     if (beta_car) {
@@ -2804,6 +2815,8 @@ inline void BetaMaster::OnCarFinish(CarBody* race_car, int idx) {
     }
 }
 
+// On 'X' once CanContinue: ends each view's finish animation (state 4) when there are several views or its car is a
+// DNF, else lets one waiting in state 2 go on. Returns 0 (HandleMasterKey calls it).
 inline int BetaMaster::HandleKey(int p, int key) {
     if (key == 'X' && CanContinue()) {
         int n = GetViewCount();
@@ -2820,6 +2833,7 @@ inline int BetaMaster::HandleKey(int p, int key) {
 }
 
 
+// Draws a red upright line at each puddle from puddles.val, not AddBetaRacePuddle's (DrawRaceGroundMarkings calls it).
 inline void BetaMaster::DrawGround(void) {
     int car = GetViewCar(GetCurrentViewIndex());
     BetaCar* beta_car = &cars[car];
@@ -2858,6 +2872,8 @@ inline void BetaMaster::DrawBig(Pickup* pickup, int on) {
     }
 }
 
+// Draws the current view's effects: while its car is still active and its meter full, each pickup in stars with big
+// ("visible") set that is not respawning (DrawBig); then the ring sets (UpdateRingSet). DrawArenaEffects calls it.
 inline void BetaMaster::DrawEffects(void) {
     int car = GetViewCar(GetCurrentViewIndex());
     if (IsCarActive(car)) {
@@ -2898,6 +2914,8 @@ inline void Pickup::DrawQuestion(Color col) {
     SetRenderAmbientColor(old_ambient);
 }
 
+// Draws the pickup: a spin trigger with DrawSpin (UseColor is empty, so col is unused), a multi one as the turning
+// question mark and others as the morph gadget, both lit by col. The constructor makes every pickup a spin trigger.
 inline void Pickup::Draw(Color col) {
     if (kind == kPickupSpin) {
         DrawModel(col, true);
@@ -3069,6 +3087,8 @@ inline void BetaMaster::DrawReplayOverlay(int view) {
 
 inline int BetaMaster::ShowsBoostGauge(void) { return 0; }
 
+// True when each view's car is a DNF or has its finish animation waiting (state 2); HandleKey, DrawClosure and the
+// closure overlay's Continue button ask it.
 inline int BetaMaster::CanContinue(void) const {
     int i;
     GetPhysPlayerCount();
@@ -3114,6 +3134,8 @@ inline int BetaMaster::DrawClosure(int view) const {
     return !AllDone(n);
 }
 
+// In split screen, while any view's car is still active, draws this view's car's bonus star (DrawBonusStar);
+// ClosureOverlay::DrawPlayer calls it.
 inline void BetaMaster::DrawPlayerClosure(int view) {
     int n = GetViewCount();
     if (n > 1) {
@@ -3211,6 +3233,7 @@ inline int BetaMaster::DrawIntro(int view) {
 
 inline f32 BetaMaster::GetIntroTime(void) { return GetNumPlayers() == 2 ? 5.0f : 9.0f; }
 
+// Fills the default standings, then gives each car its result total as its score (FillArenaResults calls it).
 inline void BetaMaster::FillResults(RaceStandings* results) {
     BetaCar* beta_car;
     int i;
@@ -3227,6 +3250,8 @@ inline void BetaMaster::FillResults(RaceStandings* results) {
 
 
 
+// True once the green flag has started and no kCarPlayer car is still active (not finished or impaired, time not
+// up); UpdateArenaMaster and IsArenaDone ask it.
 inline int BetaMaster::IsDone(void) const {
     CarBody** race_car_slot = gCarBodies;
     int r;
@@ -3574,6 +3599,8 @@ inline f32 Token::TakePoints(Body* collider) {
     return 0.0f;
 }
 
+// Takes this invincibility token when collider is its live body: spawns effect 0x96 there with car's motion, hides
+// it for UpdateBump to relaunch later and returns 1; else 0. BetaMaster::Hit calls it for the bumps2 tokens.
 inline int Token::TakeInv(Body* collider, int car) {
     if (collider == body && active) {
         CarBody* race_car = GetRaceCarRec(car);

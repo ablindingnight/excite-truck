@@ -134,6 +134,7 @@ u32 gArtTimingElapsed;
 bool gArtTimingRunning;  // debug clock running
 ArtAnim* gArtAnims[64];
 
+// Returns tab's entry of type id named name (strcmp), or 0, also when tab is NULL; a table ends at type 0.
 ValueBinding* FindArtMapEntry(ValueBinding* tab, const char* name, int id) {
     if (!tab) {
         return 0;
@@ -191,6 +192,8 @@ int ReadArtNodeFloat(ValueNode* n, const char* key, f32* out) {
     return 0;
 }
 
+// Returns n's "t" (a number, or a name looked up in named), added to *base when it starts with '+'; *base (0 without
+// base) when n has no "t". LoadArtAnim times paths (from 0) and keys (from the previous key) with it.
 f32 GetArtNodeTime(ValueNode* n, ValueNode* named, const f32* base) {
     f32 base_time = base ? *base : 0.0f;
     if (n->Has("t")) {
@@ -582,6 +585,8 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
     SetFogEnabled(save);
 }
 
+// The art-anim viewer mode's draw (gGameModeTable, keys in HandleArtTimingKey): shows the selected gArtAnims entry's
+// number, name and time t and draws it at t; t holds still while gArtTimingRunning is set.
 void DrawArtAnimViewer(void) {
     u32 now = GetMilliseconds();
     if (gArtTimingRunning) {
@@ -641,6 +646,8 @@ ArtAnimManager::~ArtAnimManager(void) {
     delete list;
 }
 
+// Loads name with the bindings in map (LoadArtAnim, a fresh copy each call) and adds it unstarted; returns its index
+// for Start, PauseAnim and Resume (never -1: LoadArtAnim does not return 0).
 int ArtAnimManager::Add(const char* name, ValueBinding* map) {
     ArtAnim* anim = LoadArtAnim(name, map);
     if (anim) {
@@ -663,6 +670,8 @@ void ArtAnimManager::Start(int i) {
     }
 }
 
+// Holds animation i at its current time (Update moves its start_time on while paused); an inactive one is first
+// started at the manager's t, with a warning. Does nothing when i is already paused.
 void ArtAnimManager::PauseAnim(int i) {
     ArtAnimEntry* item = &list->data[i];
     if (!item->paused) {
@@ -697,6 +706,7 @@ void ArtAnimManager::SkipToEnd(void) {
     }
 }
 
+// Moves the manager's t to gPhysicsTime, holding paused entries' time, and writes the active ones' key signals.
 void ArtAnimManager::Update(void) {
     t = gPhysicsTime;
     for (int i = 0; i < list->count; i++) {

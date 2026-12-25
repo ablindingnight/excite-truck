@@ -178,6 +178,7 @@ void ClearChunkSystems(void) { gChunkSystems.Clear(); }
 
 static inline f32 Rest(f32 x, f32 used) { return sqrt(1.0f - Sq(x) - used); }
 
+// Picks gChunkSpins' six random tumbles, each a random unit axis and speed (LoadAllEffects calls it).
 void InitChunkSpins(void) {
     Spin* spin = gChunkSpins;
     for (int i = 0; i < 6; i++, spin++) {
@@ -204,6 +205,7 @@ void ResetChunkSystems(void) {
     }
 }
 
+// Turns each of the six spins to world time times its speed about its axis, then updates each system in gChunkSystems.
 void UpdateSpinRotations(void) {
     f32 t = GetWorldTime();
     Spin* spin = gChunkSpins;
@@ -225,6 +227,7 @@ void DrawAllChunkSystems(void) {
     }
 }
 
+// Makes a car (1), terrain (2) or wood (3) chunk system; node, if given, supplies only grav_f. Other types panic.
 Chunks* CreateChunkSystem(ValueNode* node, int type, const char* base, int inst, const char* remap) {
     switch (type) {
     case 1:
@@ -245,6 +248,8 @@ Chunks* CreateDefaultChunkSystem(int type, const char* base, int inst, const cha
 
 int ParseChunkTypeName(const char* name);
 
+// Returns the chunk system shared under name with one more reference, or makes one from the track effect table called
+// name (panics if missing) and adds it to gChunkSystems; ParseEmitterChunk calls it for an emitter's sys_name.
 Chunks* GetOrCreateChunkSystem(const char* name) {
     int idx = -1;
     if (gChunkSystems.Find(name, &idx)) {
@@ -269,6 +274,8 @@ void ReleaseChunkSystem(Chunks* sys) {
     }
 }
 
+// When pos is behind the plane through hit with normal, puts it back on the plane and turns vel's normal part outward
+// at 0.4 of its old size, returning 1; else returns 0. The car and terrain chunk Steps call it.
 int BounceChunkOffPlane(ValVec3* pos, ValVec3* vel, const ValVec3* hit, const ValVec3* normal) {
     ValVec3 d;
     SubtractVec3(&d, *pos, *hit);
@@ -285,6 +292,7 @@ int BounceChunkOffPlane(ValVec3* pos, ValVec3* vel, const ValVec3* hit, const Va
     return 0;
 }
 
+// Remaps every image that model's elements use to tex for instance id; the terrain and wood LoadModels call it first.
 void RemapModelTexture(const char* model, int id, const char* tex) {
     ModelInfo* info = LoadModelInfo(model);
     Remap remap;
@@ -298,6 +306,7 @@ void RemapModelTexture(const char* model, int id, const char* tex) {
     ReleaseModelInfo(info);
 }
 
+// Returns the chunk type named "car" (1), "terrain" (2) or "wood" (3), matched case-sensitively; other names panic.
 int ParseChunkTypeName(const char* name) {
     TypeName t[3] = {{"car", 1}, {"terrain", 2}, {"wood", 3}};
     for (u32 i = 0; i < 3; i++) {
@@ -362,6 +371,7 @@ void CarChunks::Update(void) {
     Step();
 }
 
+// Draws each car chunk lit by its car's colour, half of it as ambient and all of it as light, then restores both.
 void CarChunks::Draw(void) {
     Chunk* chunk;
     u32 old_ambient = SetRenderAmbientColor(0);
@@ -376,6 +386,8 @@ void CarChunks::Draw(void) {
     SetRenderAmbientColor(old_ambient);
 }
 
+// Adds a chunk at pos with vel, coloured like car number color, on a random spin and model; two in three bounce on the
+// ground, the others fall without touching it. Nothing is added when the pool is full or there are no models.
 void CarChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int color) {
     if (count >= 160 || !numModels) {
         return;
@@ -394,6 +406,7 @@ void CarChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int colo
     count++;
 }
 
+// Loads up to eight models <base>1.mod, <base>2.mod and on, stopping at the first missing one; unused slots get -1.
 void CarChunks::LoadModels(const char* base) {
     char name[32];
     for (numModels = 0; numModels < 8; numModels++) {
@@ -532,6 +545,7 @@ void TerrainChunks::Draw(void) {
     }
 }
 
+// Adds a bouncing terrain chunk at pos with vel, random spin and model, unless the pool is full; a is ignored.
 void TerrainChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int a) {
     if (count >= 256) {
         return;
@@ -549,6 +563,8 @@ void TerrainChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int 
     count++;
 }
 
+// Loads up to eight models <base>1.mod and on as instance inst, stopping at the first missing one; when remap is not
+// empty, each model's textures are remapped to it first. Unused slots get -1.
 void TerrainChunks::LoadModels(const char* base, int inst, const char* remap) {
     char name[32];
     for (numModels = 0; numModels < 8; numModels++) {
@@ -672,6 +688,7 @@ void WoodChunks::Draw(void) {
     }
 }
 
+// Adds a wood chunk at pos with vel, random spin and model, unless the pool is full or has no models (slot, a unused).
 void WoodChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int a) {
     if (count >= 128 || !numModels) {
         return;
@@ -687,6 +704,8 @@ void WoodChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int a) 
     count++;
 }
 
+// Loads up to eight models <base>1.mod and on as instance inst, stopping at the first missing one; when remap is not
+// empty, each model's textures are remapped to it first. Unused slots get -1.
 void WoodChunks::LoadModels(const char* base, int inst, const char* remap) {
     char name[32];
     for (numModels = 0; numModels < 8; numModels++) {

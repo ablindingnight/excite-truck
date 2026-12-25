@@ -62,6 +62,8 @@ AnimPoint::AnimPoint(const void* msg) {
     point.sprite = -1;
 }
 
+// Draws model point.sprite at frame (nothing while it is -1) with point.size as the element mask; a non-zero
+// point.color goes into a bone-vector word command (mrCreateBoneVectorWordCommand) passed as the mat argument.
 void AnimPoint::Draw(void) {
     if (point.sprite == -1) {
         return;

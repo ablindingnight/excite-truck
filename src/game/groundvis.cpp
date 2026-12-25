@@ -398,6 +398,8 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
     }
 }
 
+// Allocates gGroundWeightTable, the quadtree walk's edge vertex ids: for each node size 2, 4, ... up to n, a block of
+// four rows of size + 1 ids, its start kept in gGroundMaskOffsets. InitGroundVis calls it with 0x400.
 void AllocGroundWeightTable(int n) {
     int lvl = 1;
     int ofs = 0;
@@ -431,6 +433,8 @@ f32 GetHorizontalDistance(const ValVec3* a, const ValVec3* b) {
     return sqrt(Sq(a->x - b->x) + Sq(a->z - b->z));
 }
 
+// Draws the race ground markings, the track object effects and the static objects, one-sided ones last; DrawGround
+// calls it after the terrain layers.
 void DrawGroundObjects(void) {
     BeginModelQueue();
     PushCameraDepthScale(1.1f);
@@ -544,6 +548,8 @@ void PrepareGroundSceneResources(void) {
 void LoadGroundTrees(void) { LoadTrees(); }
 
 
+// Puts the active ground set (GetUMat(0) when none is set) into use: its material, set placer, road texture names and
+// sky; BuildVisibleGround calls it first.
 void ApplyActiveGroundSet(void) {
     if (!gActiveGroundSet) {
         SetCurrentGroundSet(GetUMat(0));
@@ -722,6 +728,8 @@ void DrawUIGround(void) {
     EndGroundDraw();
 }
 
+// Draws the ground without a graf resource (DrawTrackGraf calls it): the terrain layers, culled the other way in mirror
+// mode, then DrawGroundObjects, the terrain chunks and the shadow volume pass, and sets the ground light colours.
 void DrawGround(void) {
     BeginGroundDraw();
     RaceOpts* race_opts = GetWorldRaceOpts();
@@ -786,6 +794,8 @@ int IsPositionOffRoad(const ValVec3* p) {
     return 0;
 }
 
+// The surface type of the ground layer under p, its onroad or offroad_surface_type by the cell's road bit; 0 with no
+// weight table or active ground set, off the grid, or for a layer the material lacks. carbody keeps it in groundH.
 int GetGroundSurfaceType(const ValVec3* p) {
     int r = 0;
     if (HasGroundWeightTable() && gActiveGroundSet) {
@@ -797,6 +807,8 @@ int GetGroundSurfaceType(const ValVec3* p) {
     return r;
 }
 
+// Whether p is over water: in crystal_mode, ground lower than -0.95 there; else the water_layer weight above
+// gWaterLayerThreshold, a point off the grid counting as water; 0 when there is no water_layer.
 int IsOverWater(const ValVec3& p) {
     if (crystalMode) {
         return GetGroundHeightNoHint(p.x, p.z) < -0.95f;

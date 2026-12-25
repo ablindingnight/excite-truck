@@ -59,6 +59,7 @@ CarBody* GetLocalRaceCar(void) { return gCarBodies[GetPlayerCarIndex(0)]; }
 
 CarSetup* GetLocalCarSetup(void) { return &GetLocalRaceCar()->setupA; }
 
+// Appends a tweak row for *value to gGarageTweaks, its current value as the default (Collector::Add calls it).
 void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step) {
     Tweak* t = &gGarageTweaks[gGarageTweakCount++];
     t->name = name;
@@ -70,6 +71,8 @@ void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 m
     t->step = step;
 }
 
+// When player 0's car is not the one the list was built for, rebuilds the list from its tunables, snapping each value
+// to a multiple of its step and taking that as the default (DrawGarageTweaks and HandleGarageInput call it).
 void CollectCarTweaks(void) {
     CarBody* car = GetLocalRaceCar();
     if (car != gGarageTweakCar) {

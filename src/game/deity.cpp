@@ -81,6 +81,7 @@ s32 gCarsByPlace[kRaceCarSlots];  // cars by place
 
 int IsDeityCarPlayer(int i);
 
+// Whether teleporting to pos is blocked: a point 0 to 30 along dir, every 6, is over water or in gBadTeleportBounds.
 int IsTeleportSpotBlocked(const V2* pos, const V2* dir) {
     for (f32 distance = 0.0f; distance < 100.0f / 3.0f; distance += 6.0f) {
         V2 probe_pos;
@@ -96,6 +97,8 @@ int IsTeleportSpotBlocked(const V2* pos, const V2* dir) {
     return 0;
 }
 
+// Fills t with a teleport spot: the first unblocked line point from at (IsTeleportSpotBlocked), 25 ft up (in a
+// gBridgeTeleportBounds region, from 0.6286 above where a ray down from 200 higher hits), at 60 mph forward, falling.
 void GetTeleportSpot(CarPlace* t, const ILPos* at) {
     ILPos p = *at;
     while (IsTeleportSpotBlocked(&p.seg->pos, &p.seg->dir)) {
@@ -123,6 +126,8 @@ u32 GetForwardTrackDistance(u32 from, u32 to, u32 length) {
     return to - from;
 }
 
+// Queues car's start/finish crossing at crossing_time in gCrossingQueue in time order (after equal times); with 8
+// queued it is dropped. ProcessLapCrossings counts them.
 static inline void RecordCrossing(s32 car, f32 crossing_time) {
     if ((u32)gCrossingQueue.n < 8) {
         Crossing crossing;
@@ -172,6 +177,8 @@ inline void DeityCar::CountCrossing(IdealPoint* from, IdealPoint* to) {
     }
 }
 
+// Puts c's car at t; a start/finish line jumped over queues a crossing, or takes a lap off when the shorter way is
+// back (CountCrossing). Unless race opts type has 0x4000, repairs it and clears impaired. Clears stuck and flag 4.
 void TeleportDeityCar(DeityCar* c, CarPlace* t) {
     IdealPoint* from = c->Ideal()->il.seg;
     c->Car()->SetState(t);
@@ -250,6 +257,8 @@ DState* DeityCar::State(void) { return &state; }
 
 int IsDeityCarPlayer(int i) { return gDeityProxyList[i].Car()->type == 'PCAR'; }
 
+// 0 when a player car is at car_index's place or behind it; else 1, and if a player car ahead has a place of at least
+// *place (and 1), *place becomes the place behind the nearest one. TeleportCarNearPlace asks it for AI cars.
 int CanTeleportToPlace(int car_index, s32* place) {
     int k;
     int current_place = gDeityProxyList[car_index].State()->place;
@@ -326,6 +335,7 @@ void TeleportCarNearPlace(int car_index, s32 place) {
     }
 }
 
+// Whether DeityCar::Update counts car_index's laps: gDeityAI->CanCountLaps decides; without gDeityAI, gDeityRaceEvent.
 int CanCountCarLapCrossings(int car_index) {
     int ok = 1;
     int busy = 0;
@@ -382,6 +392,8 @@ void SortAndAssignPlaces(void) {
     }
 }
 
+// Steps camera slot's next target on by car (ApplyPendingCameraOffsets's offset) from its current target, wrapping:
+// in place order (from first place when the target is no car), or by car number in packet playback.
 void OffsetCameraTarget(int slot, int car) {
     int base = GetCameraTarget(slot);
     if (IsPhysicsPacketPlayback()) {
@@ -484,6 +496,8 @@ void RecordLapCrossing(DeityCar* c, f32 t) {
     }
 }
 
+// Sets up c for car (CarBody::Init, through InitDeityCarSlot): index, start slot and place from index, and its
+// centre-line IdealFollower and racing-line CenterLine on that car's lines; counts player cars.
 void InitializeDeityCar(DeityCar* c, int index, CarBody* car) {
     c->index = index;
     c->car = car;
@@ -499,6 +513,8 @@ void InitializeDeityCar(DeityCar* c, int index, CarBody* car) {
     }
 }
 
+// Starts c's centre-line follower at the car's front point and heading (reset and start passed to Start) and puts its
+// racing-line follower there (CarBody::SetState, through ResetCarLineFollowers).
 void ResetDeityLineFollowers(DeityCar* c, int reset, IdealPoint* start) {
     CarBody* car = c->car;
     ValVec3 p;
@@ -545,6 +561,8 @@ void AttachDeityCarToLines(DeityCar* c) {
     c->racing.mode = l->il.mode;
 }
 
+// Gives c's followers its current centre and racing lines, resets the centre one and copies both positions into
+// ideal and racing (ResetDeity calls it).
 void UpdateCarPathData(DeityCar* c) {
     PathSet* ps = GetRacingLines();
     c->follower->SetLine(ps->CenterFor(c->index));
@@ -645,6 +663,8 @@ void DeityCar::GetGridTarget(V2* pos, f32* speed, u32* flags) {
     }
 }
 
+// Sets up the deity for a race (InitializeRacePhysics calls it), such as the teleport regions, the "Unlimited Laps"
+// switch, the DeityCar list and gDeityAI (the game mode's CreateDeityTaskMgr, else CreateSubTaskManager(0)).
 void InitDeity(EventDesc* race_desc) {
     gBadTeleportBounds = LoadBoundSet("bad_teleport.val");
     gBridgeTeleportBounds = LoadBoundSet("bridge_teleport.val");
@@ -679,6 +699,7 @@ DeityCar::DeityCar(void) {
     line = 0;
 }
 
+// Frees what InitDeity made (CleanupRaceSession calls it): the DeityCar list, gDeityAI and both teleport region sets.
 void FreeDeity(void) {
     delete[] gDeityProxyList;
     gDeityProxyList = 0;
@@ -775,6 +796,7 @@ void ProcessLapCrossings(void) {
     }
 }
 
+// qsort order for car numbers by ascending state.qual (ResetDeity's start order); a qual below 1 sorts as 100000.
 int CompareCarQualities(const void* pa, const void* pb) {
     DeityCar* ca = &gDeityProxyList[*(const s32*)pa];
     DeityCar* cb = &gDeityProxyList[*(const s32*)pb];
@@ -792,6 +814,8 @@ int CompareCarQualities(const void* pa, const void* pb) {
     return a > b;
 }
 
+// Sets state.qual for ResetDeity's start order: the car's def.qualTime unless near zero, else GetAiQualifyValue for a
+// computer car, else -1.
 inline void DeityCar::SetQual(void) {
     f32 v = -1.0f;
     if (car->def.type == kCarComputer) {
@@ -883,6 +907,8 @@ void ResetDeityRace(void) {
     GetRacingLines()->Assign();
 }
 
+// Readies the car for a race (ResetDeityRace calls it): a cleared DState at its start place in mode 1 (the grid), its
+// finish, rank, lock, ai and stuck fields 0, car link 0 and its awards off.
 void DeityCar::Reset(void) {
     memset(&state, 0, sizeof(state));
     state.place = start + 1;
@@ -900,6 +926,8 @@ void DeityCar::Reset(void) {
 
 void DeityEnterPostRace(void) {}
 
+// Fills snapshot with the deity's standings: car and player counts, leader_done, unfinished until every player car
+// has finished, and each car's state.place with no score; returns 1 (FillDefaultResults and FillRaceStandings call it).
 int InitializeDeitySnapshot(RaceStandings* snapshot) {
     memset(snapshot, 0, sizeof(RaceStandings));
     snapshot->count = gDeityCarCount;

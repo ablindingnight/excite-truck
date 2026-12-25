@@ -232,6 +232,8 @@ void ResetLeaguePlayers(void) {
     LeagueSetPlayerCount(1);
 }
 
+// Loads the career eves, runs the head-to-head events (RunMultiplayerEvents), then resets the league to one player
+// and loads the arcade eves. name is not used; headToHead 0 would repeat the roll call, but no caller passes 0.
 void LoadRaceModeEves(const char* name, int headToHead) {
     UnloadEves();
     LoadModeEves(kEveCareer);
@@ -255,6 +257,7 @@ void RunEventAtDefaultDifficulty(int track, int eve, RaceStandings* out) {
     RunSinglePlayerEvent(track, eve, out, 0, 0);
 }
 
+// Runs event index (GetEvent) at difficulty 0 as its track's contest with that id (RunTutorialEvent calls it).
 void RunEventByIndex(int index, RaceStandings* out) {
     s32 track = GetEvent(index)->track;
     int eve = -1;

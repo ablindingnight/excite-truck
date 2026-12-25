@@ -128,6 +128,7 @@ void SetupGroundTevPassthrough(void) {
     GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_APREV, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
 }
 
+// Sets TEV stages 0-3 for ground mode 1 (three layers, used by DrawVertexStrip); SetupGroundTextureRendering calls it.
 void SetupTextureEnvironment(void) {
     GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
     GXSetTevOp(GX_TEVSTAGE1, GX_PASSCLR);
@@ -141,6 +142,8 @@ void SetupTextureEnvironment(void) {
     GXSetTevAlphaIn(GX_TEVSTAGE3, GX_CA_ZERO, GX_CA_APREV, GX_CA_TEXA, GX_CA_ZERO);
 }
 
+// Loads TEXMTX0 and TEXMTX1 from gBoneVectors[1] and [2] (s = position x * its x, t = position z * its y);
+// SetupTextureMatrices calls it.
 void LoadGroundTexMatrices(void) {
     f32 first_matrix[2][4] = {0};
     first_matrix[0][0] = gBoneVectors[1].x;
@@ -277,6 +280,8 @@ void SetupTextureMatrices(int prepass) {
     }
 }
 
+// Binds verts (n positions of three floats) as the 16-bit-indexed position array and flushes them from the CPU cache,
+// unless they are already bound; DrawGroundLayer and DrawGroundFansAlpha call it.
 void SetupVertexAttributes(void* verts, int n) {
     if (gBoundGroundVerts != verts) {
         gBoundGroundVerts = verts;
@@ -289,6 +294,7 @@ void SetupVertexAttributes(void* verts, int n) {
     }
 }
 
+// The same as SetupVertexAttributes: binds and flushes verts unless they are already bound (DrawVertexStrip calls it).
 void BindGroundStripVerts(void* verts, int n) {
     if (gBoundGroundVerts != verts) {
         gBoundGroundVerts = verts;
@@ -301,6 +307,7 @@ void BindGroundStripVerts(void* verts, int n) {
     }
 }
 
+// The same as SetupVertexAttributes: binds and flushes verts unless they are already bound (DrawXLObjectFans calls it).
 void BindGroundFanVerts(void* verts, int n) {
     if (gBoundGroundVerts != verts) {
         gBoundGroundVerts = verts;
@@ -396,6 +403,8 @@ void BeginXLObjectFans(void) { BeginGroundTextureState(); }
 
 void EndXLObjectFans(void) { ClearGroundVertexArray(); }
 
+// Draws the triangle fans in idx (each a count, then its indices; n entries) in the one-texture ground mode 0;
+// xlobj.cpp draws its shadow items (types 0 and 1) through it, one fan at a time.
 void DrawXLObjectFans(void* verts, int nverts, const u16* idx, int n) {
     SetupGroundTextureRendering(0);
     BindGroundFanVerts(verts, nverts);
@@ -415,6 +424,8 @@ void BeginVertexStrips(void) { BeginGroundTextureState(); }
 
 void EndVertexStrips(void) { ClearGroundVertexArray(); }
 
+// Draws the triangle fans in idx (each a count, then its indices; n entries) in the three-layer ground mode 1;
+// xlobj.cpp's DrawEntryStrips draws the road object items (type 2) through it.
 void DrawVertexStrip(void* verts, int nverts, const u16* idx, int n) {
     SetupGroundTextureRendering(1);
     BindGroundStripVerts(verts, nverts);

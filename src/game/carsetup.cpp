@@ -172,6 +172,7 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* table) {
     s->wheelLock = DegToRad(node->GetFloat("wheel_lock", 27.5f));
 }
 
+// Fills s from "<name>.car/physics.val" through LoadCarChassisParams (CarUIModel::Load calls it for the menu car).
 void LoadCarPhysicsValues(CarSetup* s, const char* name) {
     char path[0x100];
     sprintf(path, "%s.car/physics.val", name);
@@ -183,6 +184,7 @@ void LoadCarPhysicsValues(CarSetup* s, const char* name) {
     FreeValueTable(table);
 }
 
+// Returns name's multipliers in gCarTweaks, claiming a free entry set to 1 if it has none; panics when all 32 are used.
 TweakMul* FindOrAddTweakMultiplier(const char* name) {
     for (int i = 0; i < 32; i++) {
         Tweak* t = &gCarTweaks[i];
@@ -202,6 +204,7 @@ TweakMul* FindOrAddTweakMultiplier(const char* name) {
     return 0;
 }
 
+// Sets all nine of m's multipliers to 1, so applying them changes nothing (FindOrAddTweakMultiplier calls it).
 void ResetTweakMultipliers(TweakMul* m) {
     m->mass = 1.0f;
     m->inertia = 1.0f;
@@ -214,6 +217,7 @@ void ResetTweakMultipliers(TweakMul* m) {
     m->slip = 1.0f;
 }
 
+// Scales setup s by the tweak multipliers m (CarBody::Init passes the entry named after the car's vehicleName).
 void ApplyTweakMultipliers(CarSetup* s, const TweakMul* m) {
     s->mass *= m->mass;
     s->mx *= m->inertia;

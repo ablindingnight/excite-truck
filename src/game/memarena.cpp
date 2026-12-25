@@ -9,6 +9,7 @@
 
 
 
+// Gives arena id's start, rounded up to 128 bytes, and its size: 0 is MEM1, 1 is MEM2, another id is fatal.
 void GetMemoryArena(int id, void** start, u32* size) {
     UPtrInt hi = 0;
     UPtrInt lo = 0;

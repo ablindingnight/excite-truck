@@ -173,6 +173,7 @@ extern "C" {
 DECL_WEAK RVec3 __ct__5RVec3FRC5RVec3(const RVec3* v) { return *v; }
 }
 
+// Sets m to a scale matrix (AchievementTrophyModel::Place scales the trophy by the UI scale with it).
 void SetScaleMtx33(Mtx33* m, f32 x, f32 y, f32 z) {
     m->x.x = x;
     m->x.y = 0.0f;

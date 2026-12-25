@@ -53,6 +53,7 @@ int IsPositionSane(const ValVec3* position) {
         position->y <= 100000.0f && position->z >= -100000.0f && position->z <= 100000.0f;
 }
 
+// Allocates the per-car mass, contact, cross-contact, cx and flag lists for n cars, none added (InitCarBodyModule: 8).
 void AllocMassLists(int n) {
     gMassListCarCount = n;
     gMassListUsed = 0;
@@ -70,6 +71,7 @@ ContactSet::ContactSet(void) {}
 
 MassSet::MassSet(void) {}
 
+// Deletes the five per-car lists AllocMassLists made and zeroes the counts (ShutdownCarBodyModule, ShutdownMinWorld).
 void FreeMassList(void) {
     delete[] gMassLists;
     delete[] gContactSetLists;

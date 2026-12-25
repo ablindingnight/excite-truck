@@ -224,6 +224,8 @@ static inline void CreditDrawGroup(CreditFontGroupFields* self) {
     }
 }
 void SpawnCreditsFire(f32 x, f32 y);
+// Emits glyphs at position at desc.emissionRate per call (one at most, while glyphs has room), each moving and
+// spinning at random within desc's ranges (SpawnCreditsFire calls it).
 inline void CreditFontGroupFields::Spawn(const ValPoint& position) {
     elapsed += desc.emissionRate;
     if (elapsed > (1.0f) && glyphs.HasRoom()) {

@@ -20,6 +20,8 @@ void CarTypeEnd(void) {
     LightSetEnd();
 }
 
+// Whether a car of type counts as real: player, computer and remote yes, a trailer no, kCarExtra when opts (the
+// world's when 0) has flag 1.
 int CarTypeIsReal(int type, const RaceOpts* opts) {
     switch (type) {
     case kCarPlayer:

@@ -387,6 +387,8 @@ GXTex* InitializeTextureFromDescriptor(const GXTexDesc* d, const char* name) {
     return t;
 }
 
+// Makes the compressed texture (InitializeTextureFromDescriptor) plus obj2, an I4 texture over d->data->alpha, and
+// reapplies InitializeTextureObject so obj2 gets the filter and wrap too (drCreateTexture uses it for 0x11 and 0x44).
 GXTex* InitializeTextureWithAlpha(const GXTexDesc* d, const char* name) {
     GXTex* t = InitializeTextureFromDescriptor(d, name);
     s32 w = d->w;

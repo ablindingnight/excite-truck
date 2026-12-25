@@ -17,6 +17,7 @@ void ResetAllPlayerTires(void) {
 
 void LightSetEnd(void) {}
 
+// Resets gPlayerTires[i] to its defaults, no name and four equal presets (ResetAllPlayerTires, HybridDriver::Connect).
 void ResetPlayerTires(int i) {
     PlayerTires* s = &gPlayerTires[i];
     s->name[0] = 0;

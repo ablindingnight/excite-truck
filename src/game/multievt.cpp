@@ -62,6 +62,8 @@ char* gMultiEventStatsText;
 u8 gMultiCourseChosen;
 s32 gMultiEventMenuIndex = -1;
 
+// ChooseMultiplayerEvent's testing-mode filter: whether event is a kEventExcite event marked unlocked in
+// gEventUnlockList; track is ignored. ChooseMultiplayerEvent's only caller passes testing 0, so it is not used.
 int CheckTrackUnlock(EventInfo* event, const char* track) {
     u32 ok = event->type == kEventExcite;
     if (ok) {
@@ -402,6 +404,8 @@ void MultiEvtTestingCheck(void) {
     }
 }
 
+// Poll of ChooseMultiplayerEvent's dialog: puts the focused row's title (such as "Select Location") in #title; in
+// testing mode it backs out (-1) when one of the first two controllers is missing (no caller asks for testing).
 int UpdateMultiplayerEventMenu(s32* out) {
     const char* names[3] = {"Select Location", "Select Event", "Select Difficulty"};
     const char* src = names[UIGetMenuIndex()];
@@ -639,6 +643,8 @@ int DisplayCourseSelectionMenu(s32* key, const char* sel, PathEventList* list) {
 }
 
 
+// Runs ProcessMultiplayerEventChoice's location menu, then that location's course menu, until a course is put in *key
+// (returns 1) or the location menu returns 0. After a choice, the next call opens on the courses unless IsFirstLayout.
 int ChooseMultiplayerCourse(s32* key, const PathEventList* list) {
     int i = list->Find(*key);
     const char* sel = i >= 0 ? list->data[i].track : 0;
@@ -665,6 +671,8 @@ const char* LoadCareerEventTexture(int event_id) {
     return gCareerEventTextureName;
 }
 
+// SortArray order of CountryScreen's locations: those whose flag is clear (the adding event is not gated) first, then
+// by name.
 int CompareGroupEntries(const GroupEntry* a, const GroupEntry* b) {
     u8 fa = a->flag;
     if (fa && !b->flag) {
@@ -734,6 +742,7 @@ CountryScreen::CountryScreen(PathEventList* events) {
     sel = -1;
 }
 
+// Picks the location called name (case ignored) for the menu to open on, or the first when name is 0 or not listed.
 void CountryScreen::Select(const char* name) {
     sel = 0;
     if (name) {
@@ -758,6 +767,7 @@ char* CountryScreen::Cup(int i) { return slots[i].name; }
 
 s32* CountryScreen::Lock(int i) { return &slots[i].open; }
 
+// Opens the location menu on sel: hides UI groups count + 1 to 10, shows group 10 only when anyNew, fills course rows.
 void CountryScreen::Enter(void) {
     UISetMenuIndex(sel);
     for (int i = groups.count; i < groups.cap; i++) {
@@ -824,6 +834,7 @@ DynoTex* CourseScreen::Tex(void) { return &tex; }
 
 s32* CourseScreen::IdPtr(void) { return &id; }
 
+// Opens the course menu on sel; disables the UI group (i + 1) of each locked course i, hides groups past the last one.
 void CourseScreen::Enter(void) {
     UISetMenuIndex(sel);
     for (int i = 0; i < events.cap; i++) {

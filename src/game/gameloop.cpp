@@ -483,6 +483,8 @@ int HandleTrackMusicChoice(int choice) {
     return 0;
 }
 
+// The volume dash's key callback: X or Enter on row 2 opens the track music dash; S closes the volume dash, back to
+// the escape menu if it was opened from there, else to the last mode. The dash ignores the return value.
 int HandleVolumeDashChoice(int choice, int key) {
     if (choice == 2 && (key == 'X' || key == '\r')) {
         SetGameMode(kModeTrackMusic);
@@ -870,6 +872,8 @@ const char* GetGameModeName(void) {
     return "Unknown";
 }
 
+// Steps gGameModeIndex to the next edit mode, race to garage tweaks to tune to race (others to race), without entering
+// it; IncreaseVolumeDashValue calls it for row 4, a row the dash's selection never reaches.
 void NextEditMode(void) {
     switch (gGameModeIndex) {
     case kModeRace:
@@ -885,6 +889,8 @@ void NextEditMode(void) {
     }
 }
 
+// Steps gGameModeIndex to the previous edit mode, race to tune to garage tweaks to race (others to race), without
+// entering it; DecreaseVolumeDashValue calls it for row 4, a row the dash's selection never reaches.
 void PrevEditMode(void) {
     switch (gGameModeIndex) {
     case kModeRace:

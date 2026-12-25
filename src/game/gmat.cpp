@@ -186,6 +186,7 @@ void InitGmat(void) {
     CreateGmatAllocator();
 }
 
+// Forgets each layer's detail texture and textures, then worldmap and oceanmap; oceanmap only when it is not worldmap.
 inline GMat::~GMat(void) {
     GLayer* layer;
     int k;
@@ -308,6 +309,7 @@ s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name) { return l
 
 GLayer::GLayer(void) {}
 
+// Returns the ground material called name (case ignored), or 0 (InitUMatFromNode calls it after CreateGMaterial).
 GMat* FindGMatByName(const char* name) {
     GMat* g = 0;
     for (int i = 0; i < gGroundMaterials.count; i++) {
@@ -320,6 +322,8 @@ GMat* FindGMatByName(const char* name) {
     return g;
 }
 
+// Empties g's ground geometry before each ground build (fresh frame-memory vertices, lists, strips, triangle counts)
+// and sets merged when there is no world map, a swlmap or crystal mode (BuildVisibleGround calls it).
 void ResetGMatGeometry(GMat* g) {
     gWorldMapTriangleCount = 0;
     gGmatTriangleCount = 0;
@@ -493,6 +497,7 @@ inline void GMat::DrawWorldMapAndOcean(void) {
     strips.count = 0;
 }
 
+// Puts the first layer's texture u and v scales (z 1/2048) in bone vectors 1 and 2 (Draw calls it before drawing).
 inline void GMat::LoadTexScales(void) {
     ValVec3 v[2];
     FixedSimpleArray<GTex, 6>* texs = &layers.At(0)->texs;

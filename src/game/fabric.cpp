@@ -179,6 +179,7 @@ void InitFabricManagers(void) {
     gNonUniformFabricMLO = 0;
 }
 
+// Deletes the three fabric managers and drops, without deleting, the two scene draw objects (WorldEndCommon calls it).
 void FreeFabricManagers(void) {
     delete gManualFabricManager;
     gManualFabricManager = 0;
@@ -202,6 +203,7 @@ void AddManualFabric(const char* table, const ValMatrix* frame) {
     gManualFabricManager->Add(node, frame);
 }
 
+// Returns the anchor style called name as 1 to 5 in gFabricAnchorStyles' order ("top corners" first); others panic.
 int ValidateAnchorStyle(const char* name) {
     u32 i;
     for (i = 0; i < 5; i++) {
@@ -213,6 +215,8 @@ int ValidateAnchorStyle(const char* name) {
     return 0;
 }
 
+// Returns a mesh table's flags: 1 "flag" (a non-uniform mesh), 2 "career_win" (nothing tests it), 4 "rigid"
+// (a 2x2 grid); "flag" with "rigid" panics.
 u32 ParseFabricFlags(ValueNode* node) {
     u32 flags = 0;
     if (node->GetBool("flag", 0)) {
@@ -230,6 +234,7 @@ u32 ParseFabricFlags(ValueNode* node) {
     return flags;
 }
 
+// Fills corner out from a corner table: "offset" placed by frame, "uv", and "color" (white when missing) at full alpha.
 void CalculateFabricCorner(TVtx* out, ValueNode* node, const ValMatrix* frame) {
     ValVec3 offset = node->GetVec3("offset");
     V2C uv = node->GetPoint("uv");
@@ -249,6 +254,8 @@ int GetBase64Value(ValueNode* node, const char* key, f32* out, int size) {
     return r;
 }
 
+// Fills a manual fabric's quad: corners "ul", "ur", "ll" and "lr" placed by frame, then col_density and row_density
+// (0.6 when missing); panics when a corner is missing.
 void ValidateAndSetupQuadCorners(Quad* quad, ValueNode* node, const ValMatrix* frame) {
     if (!node->FindChild("ul") || !node->FindChild("ur") || !node->FindChild("ll") || !node->FindChild("lr")) {
         GamePanic("mesh: table %s is missing corner geometry");
@@ -300,6 +307,7 @@ static inline void SetAnchor(Anchor* anchor, const RVec3* vertices, int vertex_i
     anchor->pos = vertices[vertex_index];
 }
 
+// The number of anchors InitializeFabricAnchors makes for an anchor style; a style other than 1-5 panics.
 inline int Fabric::AnchorCount(int style) {
     int rows = this->rows;
     int cols = this->cols;
@@ -521,6 +529,7 @@ void IntegrateFabricVerlet(Fabric* f, const ValVec3* forces, f32 drag) {
     f->prev = cur_vertex;
 }
 
+// Pulls or pushes both ends of each stick equally toward its rest length, one pass (rest holds the squared length).
 void RelaxFabricSticks(Fabric* f) {
     int i;
     for (i = 0; i < f->numSticks; i++) {
@@ -577,6 +586,8 @@ static inline void SubmitVertex(const DrawVert& vertex, const RVec3& position, i
     AddStripDrawVertex(position, vertex.u, vertex.v, vertex.color, column > 0);
 }
 
+// Draws fabric f's current particles as a textured triangle strip, a band per pair of rows (f->lod goes to
+// SwapTexLodBias, which ignores it).
 void DrawFabricMesh(const Fabric* f) {
     f32 old = SwapTexLodBias(f->lod);
     BeginTexturedDrawWorld(f->tex);
@@ -646,6 +657,7 @@ void UniformFabricMan::Draw(void) {
     }
 }
 
+// Adds a visible uniform fabric for MList piece id from quad, tex and node; a 33rd panics (AddFabricMesh calls it).
 void UniformFabricMan::Add(Quad* quad, void* tex, ValueNode* node, s32 id) {
     Fabric* f;
     int style;
@@ -676,6 +688,8 @@ NonUniformFabricMan::~NonUniformFabricMan(void) {
     count = 0;
 }
 
+// Steps each non-uniform fabric under a force per particle (GenerateFabricForces) unless the world is paused, and sets
+// each one's visible from its MList piece (NonUniformFabricInst::Update calls it).
 void NonUniformFabricMan::Update(MList* ctx) {
     BOOL run = !Paused();
     WindFabric* f = fabrics;
@@ -734,6 +748,7 @@ ManualFabricMan::~ManualFabricMan(void) {
     count = 0;
 }
 
+// Steps each manual fabric under the wind velocity and gravity, with no pause check (UpdateManualFabric calls it).
 void ManualFabricMan::Update(void) {
     f32 gravity;
     int i;

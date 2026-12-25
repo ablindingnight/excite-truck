@@ -33,6 +33,8 @@ void ResetGTime(void) {
 
 void PauseGameTime(void) { gGameTimePaused = 1; }
 
+// Unpauses gTime (RunWindow calls it as a window with sound opens): gTimeBase moves on by the time since the last
+// update less 16 ms, so the elapsed time resumes 16 ms past where it stopped.
 void ResumeGameTime(void) {
     lbl_8055BA00 = 0;
     if (gGameTimePaused) {
@@ -44,6 +46,8 @@ void ResumeGameTime(void) {
     UpdateGlobalTime();
 }
 
+// Advances gTime to GetMilliseconds unless paused; while the HOME menu shows, gTimeBase moves with it so the elapsed
+// time holds still. RunWindow's frame loops, ResetGTime and ResumeGameTime call it.
 void UpdateGlobalTime(void) {
     if (!gGameTimePaused) {
         CheckTimePrecisionReset();

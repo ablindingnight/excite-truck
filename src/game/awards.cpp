@@ -502,6 +502,7 @@ inline RealStatHandler::RealStatHandler(u32 type, const StatDesc* d)
     }
 }
 
+// Makes the int or real handler for stat type at desc's event and difficulty (StatsModule's constructor calls it).
 StatHandler* StatHandler_Create(u32 type, const StatDesc* desc) {
     switch (type & 0x300) {
     default:
@@ -731,6 +732,8 @@ void PauseGame(void) { gStatsModule->paused = 1; }
 
 void ResumeStatsModule(void) { gStatsModule->paused = 0; }
 
+// Commits each handler's stat and, outside multiplayer with a nonzero score, adds the race to the high-score table
+// under the first kCarPlayer human's driver name.
 static inline void CommitAndRecordScore(StatsModule* m) {
     for (int i = 0; i < m->handlers.count; i++) {
         if (m->handlers[i]) {
@@ -756,6 +759,7 @@ void SubmitAwardScore(void) {
     }
 }
 
+// Frees what the constructor made; the records animation and its sounds are left to ClearAwardDisplayObjects.
 inline StatsModule::~StatsModule(void) {
     if (art) {
         gArtForget(art);
@@ -788,6 +792,7 @@ static inline int FindHandler(StatsModule* m, StatType type) {
     return i;
 }
 
+// Unlinks and returns the pop-up queue's head, or 0 when it is empty (ShowPopup and NextPopup call it).
 static inline Popup* PopQueue(StatsModule* m) {
     Popup* popup = 0;
     if (m->q.head) {
@@ -837,6 +842,8 @@ static inline void ShowPopup(StatsModule* m, StatHandler* handler) {
     }
 }
 
+// Offers car's value v to stat type's handler, unless in multiplayer, paused, or car is inactive or has awards off:
+// a new record is kept; one also beating the best other event-and-difficulty record (if any) shows its pop-up.
 void PushAwardIntStat(StatType type, int car, long v) {
     if (IsMultiplayer()) {
         return;
@@ -859,6 +866,8 @@ int StatHandler::PushInt(long v) {
     return 0;
 }
 
+// Offers car's real value v to stat type's handler, unless in multiplayer, paused, or car is inactive or has awards
+// off: a new record is kept; one also beating the best other event-and-difficulty record (if any) shows its pop-up.
 void PushStatReal(StatType type, int car, f32 v) {
     if (IsMultiplayer()) {
         return;
@@ -950,6 +959,8 @@ void PushScoreAndGrade(int car, long score, long grade) {
     }
 }
 
+// Writes this race's score and grade (as PushScoreAndGrade noted them) through the non-null pointers; in multiplayer
+// 0 and -1 (no grade). HasEarnedRequiredGrade calls it.
 void GetAwardScoreAndGrade(s32* score, s32* grade) {
     if (IsMultiplayer()) {
         if (score) {
@@ -1142,6 +1153,8 @@ void SetupRecordAnimation(Results* r) {
     r->Reset();
 }
 
+// Steps and draws the records animation, adding the continue overlay once it is done (state 3); nothing in
+// multiplayer. ResultsOverlay's second page draws it through DrawAwards.
 void DrawAwardResults(void) {
     if (IsMultiplayer()) {
         return;
@@ -1192,6 +1205,8 @@ int IsAwardCarActive(int car) { return GetCarInfo(car)->active; }
 
 int IsMultiplayer(void) { return GetNumPlayers() > 1; }
 
+// True in multiplayer, or when the first high score's grade (race's event and difficulty) or the race's grade is
+// GetNeededGrade() or better (lower). HasEarnedGrade forwards it; when false, results and replay menus get selection 1.
 int HasEarnedRequiredGrade(void) {
     if (IsMultiplayer()) {
         return 1;

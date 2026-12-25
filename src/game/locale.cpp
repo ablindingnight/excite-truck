@@ -508,6 +508,8 @@ void ResolveLocString(LocString* localized) {
     }
 }
 
+// The -locale option: a number sets gLanguageIndex as is; otherwise the first gLanguages entry whose res name
+// begins with the text, case ignored (such as "jap"), is chosen. No match leaves the language as it was.
 void SetLanguageFromString(const char* language) {
     if (isdigit(*language)) {
         gLanguageIndex = atoi(language);

@@ -573,6 +573,8 @@ FireRing* RingFireMan::FindFree(void) {
     return 0;
 }
 
+// Reads each effect car's "arm" and "spread" from its "engine" node (has 0 without one), starts each engine fire off,
+// then makes the "engine fire" emitter and loads expseq.val (InitializeFireSystems makes the manager).
 EngineFireMan::EngineFireMan(void) {
     int n = GetEfxCarCount();
     cars = new ("EngineFireMan tab") EngineEntry[n];
@@ -638,6 +640,7 @@ void EngineFireMan::Draw(void) {
     }
 }
 
+// Turns car_index's engine fire on or off; turning it on notes the start time Draw plays its expseq.val sequence from.
 void EngineFireMan::Set(int car_index, u8 on) {
     if (on != cars[car_index].on) {
         if (on) {
@@ -1113,6 +1116,7 @@ void BoostFireMan::Update(int car_index, const EfxCar* car, f32 dt, f32 dist) {
     }
 }
 
+// Puts the car's two boost points at its wheels 2 and 3 in the world, raised 0.5 (BoostFireMan::Update calls it).
 void BoostFireMan::Calc(int car_index, const EfxCar* car) {
     BoostEntry* boost_entry = Entry(car_index);
     GetEffectInfo(car_index);

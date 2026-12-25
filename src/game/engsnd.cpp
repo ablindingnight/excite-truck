@@ -138,6 +138,8 @@ static inline f32 RangeGain(const FadeWindow& w, f32 x) {
     return s * w.gain;
 }
 
+// Update's step for one sample: keeps it looping, pitched by engine_rpm, moves its level at most 0.2 a call toward
+// gEngineSoundFade times its rpm and throttle window gains, and sets its volume from that level, vol and fadeIn.
 inline void EngineSound::UpdateSample(f32 engine_rpm, EngineSample* sample, f32 t, f32 vol) {
     f32 level = gEngineSoundFade * RangeGain(sample->rpm, engine_rpm) * RangeGain(sample->throttle, t);
     sample->snd->PlayLoop();

@@ -159,6 +159,9 @@ public:
     s32 cars[4];                        // offset 0x6C
     BoostAreaArray areas;  // offset 0x7C
 };
+// Adds a boost area for a three-point bound: a rectangle from the middle of points 0 and 1 to point 2, a grid of
+// ground-height vertices on it, then the rectangle grown 1 sideways and 2 at each end as its bound. Returns 1, or
+// prints "BoostArea: ... three points!" and returns 0 for another point count (LoadAreas then removes the area).
 inline int BoostMan::AddArea(ValueNode* node) {
     BoostArea* area;
     Bound* b;
@@ -235,6 +238,8 @@ inline int BoostMan::AddArea(ValueNode* node) {
     return ok;
 }
 
+// Adds an area for each entry of the event's booster_file (boosters.val when not set), dropping the ones AddArea
+// rejects; nothing when the file does not load. BoostMan's constructor calls it.
 inline void BoostMan::LoadAreas(void) {
     ValueTable* table;
     int i;
@@ -283,6 +288,8 @@ static inline int InArea(BoostMan* m, CarBody* rec) {
     return 0;
 }
 
+// 1 when one of car's wheels is over a boost area (InArea), 0 when none is or there is no boost manager; carbody's
+// landing code checks it for the boost-area jump award.
 int IsCarInBoostArea(int car) {
     BoostMan* m;
     int r;
@@ -294,6 +301,8 @@ int IsCarInBoostArea(int car) {
     return r;
 }
 
+// Stores on as the flag of each view slot following car, which BoostMan::Step uses for that slot's area colours once
+// its boost timer runs out; nothing without a boost manager. BetaCar::Update passes its meter's Count().
 void SetPlayerBoostFlag(int car, int on) {
     BoostMan* m = gBoostManager;
     if (m) {
@@ -306,6 +315,8 @@ void SetPlayerBoostFlag(int car, int on) {
     }
 }
 
+// Draws every boost area for the current view, with bstrlines.tex in its color1 then bstrarrows.tex in its color0,
+// and notes the view's car in cars for Step (DrawBoostAreas calls it).
 static inline void DrawView(BoostMan* m) {
     int view = GetCurrentViewIndex();
     m->cars[view] = GetViewCar(view);
@@ -369,6 +380,8 @@ void ClearBoostManager(void) {
     }
 }
 
+// Stops listening to the physics, frees the areas and forgets the bstrlines.tex and bstrarrows.tex textures
+// (ClearBoostManager deletes the manager).
 BoostMan::~BoostMan(void) {
     RemovePhysicsListener(this);
     Clear();

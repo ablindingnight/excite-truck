@@ -158,6 +158,7 @@ void RunStuntRecordsScreen(void) {
 
 
 
+// Starts a stunt record line blank with its car icon hidden; RunStuntRecordsScreen fills five of its seven lines.
 RecordLine::RecordLine(void) {
     label = "";
     SafeStrCopy(value, "", 0x14);

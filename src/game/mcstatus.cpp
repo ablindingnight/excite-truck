@@ -493,6 +493,8 @@ void InstallMemCardDialogs(void) { SetNandDialogHost(&gMemCardDialogs); }
 
 void RemoveMemCardDialogs(void) { SetNandDialogHost(0); }
 
+// Open callback of MemCardDialogMgr::Run's dialog: shows a UI group for each of cfg's choices, disables and hides the
+// rest of 0-3, and selects cfg->select.
 void SetupMemCardMenuItems(void) {
     gMemCardDialogMgr->bgShown = 0;
     s32 n = gMemCardDialogMgr->cfg->count;

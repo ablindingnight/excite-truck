@@ -284,6 +284,8 @@ void SortAndInitializeRenderBatches(MList* list) {
     list->flags |= 2;
 }
 
+// Releases what SortAndInitializeRenderBatches set up (forgets each batch's texture, clears flag 2) and deletes the
+// list's objects; ClearGrafLists calls it for both graf lists.
 void ReleaseMList(MList* list) {
     int i;
     for (i = 0; i < list->e.n; i++) {

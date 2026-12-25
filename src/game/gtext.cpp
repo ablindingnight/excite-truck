@@ -1049,6 +1049,9 @@ int GetQueuedTextLength(void) {
 
 static inline const char* ItemText(TextItem*& items, int idx) { return items[idx].text; }
 
+// Draws and empties the in-game text queue (QueueText when it is full, FlushDashDrawing, EndUITextDraw): first in
+// the font's outline font, if it has one, with each item's masked colour, then in the font with its colour. Escape
+// pictures are drawn once: ClearEscArtQueue drops the outline pass's, DrawUiArtItems draws the main pass's.
 void RenderTextWithOutline(void) {
     struct DrawState {
         GTextFont* f;

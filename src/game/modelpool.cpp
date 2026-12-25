@@ -127,6 +127,7 @@ inline void ModelPool::Update(void) {
 
 void UpdateModelPool(ModelPool* pool) { pool->Update(); }
 
+// Hands the first unused slot in state 0 to name and arg and returns it, or 0 when there is none (AcquireModelSlot).
 inline ModelSlot* ModelPool::Acquire(const char* name, s32 arg) {
     for (int i = 0; i < count; i++) {
         ModelSlot* s = &slots[i];
@@ -159,6 +160,8 @@ s32 GetModelSlotInstance(ModelSlot* slot) {
 
 void OnModelSlotLoaded(u8* data, s32 size, void* arg);
 
+// Marks slot as just used, for Update's least-recently-used unload, and while it is in state 0 starts loading its
+// 'MODL' through the pool's LoadPool (state 1, unless LoadPool::StartLoad refuses). The int is ignored.
 void RequestModelSlot(ModelSlot* slot, int) {
     ModelPool* pool = slot->pool;
     slot->stamp = pool->time++;
@@ -172,6 +175,8 @@ void RequestModelSlot(ModelSlot* slot, int) {
     }
 }
 
+// RequestModelSlot's load callback: a slot still in use takes data as its model, fixed up with display lists and
+// instance 0 (state 2); a slot released meanwhile goes back to state 0. size is ignored.
 void OnModelSlotLoaded(u8* data, s32 size, void* arg) {
     ModelSlot* s = (ModelSlot*)arg;
     if (s->used) {

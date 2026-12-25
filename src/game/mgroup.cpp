@@ -165,6 +165,8 @@ void LoadMorphAndRegionData(void) {
     gMGroupsLocked = 0;
 }
 
+// Makes a MorphGroup from each child of node named key, pushed on the front of *head, so the list (and GetMorphGroup's
+// index) runs in reverse child order. LoadMorphAndRegionData passes mmorph.val's "morph_groups" and "morph_group".
 void CreateMorphGroupFromKey(MorphGroup** head, ValueNode* node, const char* key, ValueTable* regions) {
     ValueNode* child;
     for (int i = 0; (child = node->GetChildAt(i)) != NULL; i++) {
@@ -176,6 +178,7 @@ void CreateMorphGroupFromKey(MorphGroup** head, ValueNode* node, const char* key
     }
 }
 
+// Pushes a MorphRegion onto *head for each child of node named key (the MorphGroup constructor passes "morph_region").
 void AddMorphRegions(MorphRegion** head, ValueNode* node, const char* key, ValueTable* regions) {
     ValueNode* child;
     for (int i = 0; (child = node->GetChildAt(i)) != NULL; i++) {
@@ -187,6 +190,8 @@ void AddMorphRegions(MorphRegion** head, ValueNode* node, const char* key, Value
     }
 }
 
+// Adds an OmlList for each child of node named key to the front of *head; the last argument is unused.
+// LoadMorphAndRegionData passes wlmodels.val's "oml_lists" and "oml".
 void LoadOmlLists(OmlList** head, ValueNode* node, const char* key, int unused) {
     ValueNode* child;
     for (int i = 0; (child = node->GetChildAt(i)) != NULL; i++) {

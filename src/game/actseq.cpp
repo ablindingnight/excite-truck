@@ -152,6 +152,8 @@ void StartActionSequence(ActionSequence* s, int forward);
 int HasActionSequenceRumble(ActionSequence* s);
 void AddRumbleSoundTime(ActionSequence* s, const ValVec3* pos);
 
+// Sets up the race's action sequences (InitializeRacePhysics calls it): makes the shared rumble.sfx sound, then loads
+// actseq.val and the event's action_sequence_file when it names one; ShutdownActionSequences undoes it.
 void InitializeRumbleSound(void) {
     gActionSequencesStarted = 1;
     gRumbleSound.snd = Create3DSound("rumble.sfx", kSndClassCrash, &gRumbleSound.vel, &gRumbleSound.pos);
@@ -214,6 +216,8 @@ int ActSeqOutsideActiveLaps(ActionSequence* s) { return IsActionSequenceOutsideA
 
 int ActSeqFindHandle(ActionSequence* s, const int* ids, int n) { return FindActionSequenceHandle(s, ids, n); }
 
+// Shows the title and text that Text_ASE::Begin set, until its length runs out (DrawActionText calls it): the title,
+// then the text's lines split at '^' below it, in yellow; when it lasts over 0.5 s it fades in and out over 0.25 s.
 inline void ASText::Draw(void) {
     f32 now = gPhysicsTime;
     if (now < start + duration) {
@@ -253,6 +257,7 @@ void DrawActionText(void) {
 
 ActionSequence::ActionSequence(void) : state(0) {}
 
+// Deletes a loaded sequence's events (state not 0); the name becomes "UNLOADED_SEQUENCE" either way.
 ActionSequence::~ActionSequence(void) {
     if (state) {
         int i = events.count;
@@ -424,6 +429,7 @@ void UpdateRumbleSound(void) {
     }
 }
 
+// Loads file's "action_sequence" tables into gActionSequences, dropping any that fail (InitializeRumbleSound calls it).
 void LoadActionSequences(const char* file) {
     ValueTable* table = TryLoadValueTable(file);
     if (!table) {
@@ -472,6 +478,7 @@ void ResetActionSequences(void) {
     }
 }
 
+// Returns the first loaded sequence whose name is exactly name (strcmp, case counts), or NULL.
 ActionSequence* FindActionSequenceByName(const char* name) {
     int n = gActionSequences.count;
     for (int i = 0; i < n; i++) {
@@ -484,6 +491,7 @@ ActionSequence* FindActionSequenceByName(const char* name) {
 }
 
 
+// Returns s's reset_time, or 10 when s is NULL or not in gActionSequences (betarace's pickups set respawn from it).
 f32 GetActionSequenceResetTime(ActionSequence* s) {
     if (!s) {
         return 10.0f;
@@ -496,6 +504,7 @@ f32 GetActionSequenceResetTime(ActionSequence* s) {
     return 10.0f;
 }
 
+// Returns s's trigger_resets, or 0 when s is NULL or not in gActionSequences; ActSeqTriggerResets forwards to it.
 int GetActSeqTriggerResets(ActionSequence* s) {
     if (!s) {
         return 0;
@@ -508,6 +517,7 @@ int GetActSeqTriggerResets(ActionSequence* s) {
     return 0;
 }
 
+// Starts s forwards (forward not 0) or in reverse if s is in gActionSequences; Start acts only on one in state 1.
 void StartActionSequence(ActionSequence* s, int forward) {
     if (!s) {
         return;
@@ -1383,6 +1393,8 @@ void Obstacle_ASE::Update(void) {
     }
 }
 
+// When NotifyObstacleImpulse reports a body of its group, sends physics message 10 (emitter spawn) for each effect at
+// pos with the body's velocity until one's effect_min_v is above the body's speed; in any state.
 void Obstacle_ASE::Impulse(Body* body, const RVec3* pos) {
     if (effects.count > 0 && Matches(body)) {
         Spawn message;
@@ -1458,6 +1470,8 @@ int CameraShake_ASE::Begin(int reverse) {
     return 0;
 }
 
+// Each tick while running: from delay frames after Begin calls SetCameraShake(car, amount) for each race car inside
+// bound (every one when there is no bound), and finishes (state 3) once delay + length frames have passed.
 void CameraShake_ASE::Update(void) {
     if (state == 2) {
         if (gPhysicsFrame - startFrame >= delay) {
@@ -1485,6 +1499,8 @@ TrackEffect_ASE::TrackEffect_ASE(void) : state(0) {}
 
 TrackEffect_ASE::~TrackEffect_ASE(void) { state = 0; }
 
+// Reads a track effect event: length and delay (seconds in the table, kept in frames), loc, v, effect_id and run_solo;
+// sets state 1, returns 1.
 int TrackEffect_ASE::Load(ValueNode* node) {
     f32 len = node->GetFloat("length", 0.0f);
     f32 dly = node->GetFloat("delay", 0.0f);
@@ -1511,6 +1527,8 @@ int TrackEffect_ASE::Begin(int reverse) {
     return 0;
 }
 
+// Each tick while running and past delay, sends a physics message 10 (emitter spawn) for effectId at loc with
+// velocity v; finishes (state 3) once length frames more have passed.
 void TrackEffect_ASE::Update(void) {
     int elapsed = gPhysicsFrame - (startFrame + delay);
     if (state == 2 && elapsed > 0) {
@@ -1592,6 +1610,8 @@ int SoundEffect_ASE::Begin(int reverse) {
     return 0;
 }
 
+// Each tick while running and past delay: with looped, keeps snd looping and stops it (state 3) once length frames
+// more have passed; without, plays it once (state 3). forceMaxVol first sets its volume to 1.
 void SoundEffect_ASE::Update(void) {
     int elapsed = gPhysicsFrame - (startFrame + delay);
     if (state == 2 && elapsed > 0) {
@@ -1637,6 +1657,7 @@ const char* Text_ASE::Name(void) { return "Text_ASE"; }
 
 int Text_ASE::State(void) { return state; }
 
+// When ready (state 1), puts title and text in gActionText for length (DrawActionText shows them) and finishes at once.
 int Text_ASE::Begin(int reverse) {
     if (state == 1) {
         gActionText.duration = length;
@@ -1671,6 +1692,7 @@ RingMaster_ASE::RingMaster_ASE(void) : state(0) {}
 
 RingMaster_ASE::~RingMaster_ASE(void) { state = 0; }
 
+// Reads a ring set event (fails without "name") and makes its ringon.sfx sound; length defaults to -1 (on at once).
 int RingMaster_ASE::Load(ValueNode* node) {
     if (!node->Has("name")) {
         DebugPrint("RingMasterActionSequenceEvent: required value \"name\" is missing");
@@ -1706,6 +1728,8 @@ int RingMaster_ASE::Begin(int reverse) {
     return 0;
 }
 
+// While running: a negative length switches the ring set on at once (delay unused) and finishes; otherwise it is
+// switched on once delay has passed since Begin and off again, finishing, once length more has passed.
 void RingMaster_ASE::Update(void) {
     if (state == 2) {
         if (length < 0.0f) {

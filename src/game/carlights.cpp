@@ -235,6 +235,7 @@ void DrawCarLights(void) {
     EndTexturedDraw();
 }
 
+// Appends a light to s, storing color as its red, green and blue bytes (AddCarEfxLight calls it).
 void AddCarLight(LightSet* s, const ValMatrix* frame, const ValVec3* off, f32 w, f32 h, u32 color, s32 type) {
     CarLight* light = &s->lights[s->count];
     light->frame = frame;

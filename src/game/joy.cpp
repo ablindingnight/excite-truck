@@ -114,6 +114,8 @@ void ProcessJoyPadInput(JoyPad* p, int chan, KeyMap* m) {
     }
 }
 
+// Arrow repeat for UpdateJoyPad: while p->changed (input held), clears prevDir so a held arrow is queued again once
+// over 250 ms (125 ms once repeating) pass since the last repeat or idle frame; an idle frame restarts the count.
 void UpdateJoyRepeat(JoyPad* p) {
     u32 now = GetMilliseconds();
     if (p->changed) {

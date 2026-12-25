@@ -21,6 +21,8 @@
 
 
 
+// Blends frame a toward b by t: rotation by quaternion slerp, position linearly (cscript, loading, namedcam and
+// racerslot call it).
 void InterpolateCameraMatrix(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t) {
     Quat qa;
     Quat qb;
@@ -34,6 +36,8 @@ void InterpolateCameraMatrix(ValMatrix* out, const ValMatrix* a, const ValMatrix
     out->pos = pos;
 }
 
+// Builds a frame at eye aimed at target (rot.z along it) with up as the up hint; rot stays identity when target is
+// within 1 of eye or almost straight above or below it. AimCamera, blimpcam and namedcam call it.
 void CalculateCameraMatrix(ValMatrix* out, const ValVec3& eye, const ValVec3& target, const ValVec3& up) {
     RVec3 d;
     out->pos = eye;

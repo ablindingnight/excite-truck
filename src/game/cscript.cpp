@@ -47,6 +47,8 @@ char gScriptMovieName[0x100];  // movie name
 static inline ScriptNode* NodeAt(int i) { return &gScriptCamNodes[i]; }
 
 
+// Clears the camera-script recording, freeze and movie flags (end frame -1, not the start frame) and allocates
+// gScriptCamNodes with room for 2 nodes (InitializeCameraManager calls it).
 void InitializeScriptNodeVariables(void) {
     gScriptCamNodeCount = 0;
     gFreezeRequested = 0;
@@ -84,6 +86,8 @@ void EndRecordingOnTick(void) {
 
 int IsScriptRecording(void) { return gCamScriptRecording; }
 
+// While recording, stores cam's pose and fov at the current tick as a node (UpdateCameraMode calls it): 2 at most,
+// the first by tick 10, each next 2 or more ticks on; not recording or full, it prints "script: out of nodes!" once.
 void PushScriptCamNode(const CamRec* cam) {
     if (gCamScriptRecording && gScriptCamNodeCount == 0 && gPhysicsFrame > 10) {
         return;

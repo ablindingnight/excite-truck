@@ -100,6 +100,8 @@ s32 gGroundTileOriginZ;              // tile origin z
 u8 gHeightFieldLoaded;               // loaded
 s32 gHeightDeformCount[2];           // deform count
 
+// The tile at tile coordinates (tx, tz) from gHeightTileMap, which starts at the lowest tile x and z; 0 outside its 96
+// by 96 entries or where no tile is placed.
 inline GTile* GroundHeader::TileAt(int tx, int tz) {
     int ix = tx - gGroundTileOriginX;
     int iz = tz - gGroundTileOriginZ;
@@ -347,6 +349,8 @@ void FixupGround(GroundHeader* g) {
     }
 }
 
+// Gets "track.gnd" ('Grnd') once its async load is done, panics on a version other than 0, and runs FixupGround on the
+// first fetch since it was loaded; 0 when ResourceGet fails. load_ground calls it.
 GroundHeader* LoadGroundHeader(void) {
     u32 ver = 0;
     bool swapped;
@@ -411,6 +415,8 @@ GroundHeader* GenerateHeightField(void) {
 
 void DeleteHeightHeader(void* p) { delete (GroundHeader*)p; }
 
+// Loads gTrackGround from "track.gnd" with the release FreeTrackHeightfield uses, then the surface types;
+// with fake set it uses the generated fake heightfield instead, but HeightfieldBegin's only call (world.cpp) passes 0.
 void load_ground(int fake) {
     lbl_8055E998 = 0;
     if (!fake) {
@@ -427,6 +433,8 @@ void load_ground(int fake) {
 
 void QueueTrackHeightfield(void) {}
 
+// Undoes load_ground: frees the fake height data if any, releases gTrackGround the way it was loaded and resets the
+// surface types (ReleaseTrackResources calls it).
 void FreeTrackHeightfield(void) {
     if (gFakeHeightfield.data) {
         delete[] gFakeHeightfield.data;
@@ -443,6 +451,8 @@ void HeightfieldBegin(int fake) { load_ground(fake); }
 
 void HeightfieldEnd(void) {}
 
+// Projects the point in onto the ground: out gets in's x and z with the spline height there, plus the normal and mat
+// when asked; returns 0, leaving out alone, where there is no ground. *flags is only set to 0.
 int ProjectToGround(s16* flags, const ValVec3* in, ValVec3* out, ValVec3* normal, s32* mat) {
     if (flags) {
         *flags = 0;
@@ -618,6 +628,8 @@ void AddHeightDeform(f32* out, int fixed, f32 x, f32 z) {
     }
 }
 
+// Rewrites each y that AddHeightDeform recorded (such as a pickup's pos.y) from its base and terms under the current
+// morph weights; UpdatePhysicsTick calls it through UpdateHeightDeforms.
 void ApplyHeightDeforms(void) {
     Deform* deform = gHeightDeforms;
     for (int i = 0; i < gHeightDeformCount[0]; i++, deform++) {
@@ -629,6 +641,7 @@ void ApplyHeightDeforms(void) {
     }
 }
 
+// The ground height at (x, z) with every morph weight at 0 (they are put back after); -1000 where there is no ground.
 f32 GetUndeformedGroundHeight(f32 x, f32 z) {
     f32 saved[75];
     int i;

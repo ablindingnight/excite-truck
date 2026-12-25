@@ -238,6 +238,7 @@ void TransformCameraSpaceMatrix(ValMatrix* out, ValMatrix m) {
 }
 
 
+// Draws bg as one textured, tinted quad at depth dist, placed by its mtx in camera space (BackWidget::Draw calls it).
 void DrawBackgroundLayer(Background* bg) {
     f32 scale = bg->texScale;
     f32 dist = bg->dist;

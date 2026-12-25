@@ -122,6 +122,8 @@ void InitializeShakeEntries(void) {
     }
 }
 
+// Advances shake s to time now (only noting now while paused): steps through gCamShakeTable as each sample's n runs
+// out and eases x and y from the current sample to the next. physcam's shakey TV cameras call it.
 void UpdateCamShake(CamShake* s, s32 now, int paused) {
     if (paused) {
         s->last = now;
@@ -164,6 +166,8 @@ extern f32 gFunkyFovScale;  // funky fov scale
 extern s32 gFunkyFovEaseStart;  // funky fov ease start time
 extern s32 gFunkyFovEaseEnd;  // funky fov ease end time
 
+// Restarts the funky-FOV zoom when fresh (target gFunkyFovScale * fov, at most gMaxFunkyFov); unless paused, t then
+// eases 0 to 1 over gFunkyFovEaseStart..gFunkyFovEaseEnd of the time since. physcam blends target to fov by t.
 void UpdateFunkyFov(FunkyFov* f, s32 now, int paused, int fresh, f32 fov) {
     if (fresh) {
         f->last = now;
@@ -306,6 +310,8 @@ void UpdateTracksideCamera(CamRec* c, const ValVec3& w, const ValVec3* eye, f32 
     }
 }
 
+// Gives view idx its part of the screen: all of it alone, else two columns of (views + 1) / 2 rows, filled down
+// each column first (UpdateCameraTracking calls it).
 void SetSplitScreenView(CamView* p, int idx) {
     int n = GetPhysViewCount();
     int cols = (n > 1) + 1;
@@ -462,6 +468,8 @@ void ResetCameraManager(void) {
     }
 }
 
+// Camera-manager shutdown (CleanupRaceSession): removes the zoom-event handler, frees the camera script, ends the
+// physics camera and frees the cheer sound and crash volume handle that InitializeCameraManager made.
 void CleanupCameraManager(void) {
     EventUnInstallHandler(HandleCameraZoomEvent);
     FreeCameraScript();
@@ -480,6 +488,8 @@ CamRec* GetCameraRec(int i) { return GetCameraRecord(i); }
 void UpdateCameraMode(CamRec* c, u8* own, int idx);
 void UpdateChaseCameraShake(CamRec* c, int idx);
 
+// The rumble UpdateCameraTracking puts in view->rumble: 0 while paused; the target's jump-camera blend while active;
+// in modes 0-9 and 0xE, GetCarRumbleLevel(target), down to half as the camera's z axis turns off the car's; else 0.
 static inline f32 CameraRumble(CamRec* c) {
     f32 rumble;
     if (!IsPhysicsPaused()) {
@@ -572,6 +582,8 @@ void UpdateCameraTracking(CamView* view, int idx) {
     AdjustCameraNearPlane(view);
 }
 
+// Starts a shake of strength on the first camera following car whose current one (shake_strength fading to 0 over
+// 0.5 after shakeStartTime) is weaker. CameraShake_ASE::Update calls it for the cars in its bound, or all without one.
 void SetCameraShake(CarBody* car, f32 strength) {
     f32 now = gPhysicsTime;
     for (int i = 0; i < kWorldViewSlots; i++) {

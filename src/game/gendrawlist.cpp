@@ -47,6 +47,8 @@ GenericDrawList::~GenericDrawList(void) {
     delete[] verts;
 }
 
+// Appends a vertex; with strip set, from the second vertex on, it also adds the triangle of the last three (the second
+// vertex's starts at index -1). AddTriangleStrip calls it.
 void GenericDrawList::Add(f32 x, f32 y, f32 z, u32 color, f32 u, f32 v, int strip) {
     DrawVtx* vertex = &verts[count];
     vertex->x = x;

@@ -211,6 +211,8 @@ inline BoneCmd* BoneMgr::CmdOrRest(BoneCmd* c) {
     return c;
 }
 
+// Applies pose command c, or the default pose (80 zero vectors) when c is null: its vectors or matrices go into the
+// bone tables from its start and its words into gBoneWords; BoneMgrUsesUnskinnedSurfaces then returns its flag.
 void ApplyBoneCmd(BoneCmd* c) {
     gLastBoneCmd = c;
     BoneMgr* m = gBoneManager;

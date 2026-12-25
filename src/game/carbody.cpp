@@ -283,6 +283,8 @@ f32 CarBody::GetBoostStrength(void) {
     return look.boost_strength_factor * boost_strength;
 }
 
+// The car's top speed (callers apply Mph): look.boost_top_speed plus the max-speed tuning of the drive boost while
+// driveBoostActive, else of heat mode, else of the landing boost ("OK-Landing Max Speed").
 f32 CarBody::GetTopSpeed(void) {
     f32 speed_offset;
     if (driveBoostActive) {
@@ -365,6 +367,8 @@ void FadePostRaceCarState(CarStateBlock* state) {
     }
 }
 
+// Readies the car bodies for a race (InitializeRacePhysics calls it): sets heat mode from the race type and starts
+// such parts as the mass lists, loose wheels, tunables (defaults and gTurboTimes the first time only) and car damage.
 void InitCarBodyModule(void) {
     static bool firstInit = true;
     u32 flags = GetPhysicsRaceOpts()->type;
@@ -632,6 +636,7 @@ void CarBody::BuildCollision(CarDesc* desc) {
 
 void CarBody::OnInit(CarDesc* desc) {}
 
+// Tells the draw lists the car is gone, frees its sounds, mesh and particle systems and drops its layout reference.
 CarBody::~CarBody(void) {
     NotifyCarDestroyed(index);
     if (engineSound) {
@@ -818,6 +823,8 @@ void CarBody::ResetBody(void) {
     car_sound->Reset();
 }
 
+// After the race (PostRacePhobs), saves the car's state and damage into its state_block, if any; in post-race mode 2,
+// a non-'PCAR' car without def.flags 4 then has the block faded (FadePostRaceCarState) and copied back into state.
 void CarBody::PostRace(void) {
     if (state_block) {
         SaveDamageState(this, &state);
@@ -2434,6 +2441,8 @@ void CarBody::LoadMesh(const CarDesc* cfg) {
     }
 }
 
+// Frees what LoadMesh made: the aerial and body particle systems and the car mesh; the pointers stay set
+// (the CarBody destructor calls it).
 void CarBody::FreeFlappingParts(void) {
     if (aerialSys) {
         DeletePSysObj(aerialSys);
@@ -2573,6 +2582,8 @@ RVec3* fn_8018AE5C(CarBody*) {
 }
 }
 
+// The factor sphcoll scales a car's tree-hit impulse by before DestroyTree: 0.15 in a crush event, with turbo on or
+// for a car over Lb(3000), else 0.5.
 f32 CarBody::GetTreeHitImpulseScale(void) {
     if (GetPhysicsRaceOpts()->type == kEventCrush) {
         return 0.15f;

@@ -126,6 +126,8 @@ f32 InterpolateFloatValue(ValueNode* node, const char* key, int lvl, f32 frac) {
 }
 
 
+// When node has easy_skill_range, sets out to skill_range (x) and speed_factor (y), each blended from its easy_,
+// medium_ and hard_ keys by race_opts->level (ParseAIStrength); returns whether it had it. table is unused.
 int GetSkillRangeValues(V2* out, ValueNode* node, RaceOpts* race_opts, const char* table) {
     int r = node->Has("easy_skill_range");
     if (r) {
@@ -138,6 +140,8 @@ int GetSkillRangeValues(V2* out, ValueNode* node, RaceOpts* race_opts, const cha
     return r;
 }
 
+// Returns key's easy_/medium_/hard_ values blended by race_opts->level, or 0 when node has none of them; with only
+// some of them GamePanic (naming table) halts the game. CalculateSkillTableValues reads srd and sfd.
 f32 GetSkillTableValue(ValueNode* node, const char* key, const char* table, RaceOpts* race_opts) {
     f32 v = 0.0f;
     if (CheckHasKey(node, key)) {
@@ -150,6 +154,8 @@ f32 GetSkillTableValue(ValueNode* node, const char* key, const char* table, Race
     return v;
 }
 
+// Sets out to the race's skill range (x) and speed factor (y) from the first of: speed_factor in the event, in the
+// track, the difficulty blends in the event, in the track, else 0.05 and 1.5. Without rivals adds the event's srd/sfd.
 void CalculateSkillTableValues(V2* out, RaceOpts* race_opts) {
     EventInfo* ev = GetEvent(race_opts->event);
     TrackInfo* trk = GetTrack(ev->track);
@@ -269,6 +275,8 @@ void HandleSkillCommand(const char* arg) {
 }
 
 
+// AI start of a race (InitRaceAi): sets the cars' skill entries from the grid's drivers (InitializeSkillOverrides),
+// sets gDroneSpeed to 1 and adds it to the tune dash as "Drone Speed", sets gAiSkillActive and clears gAiAttractMode.
 void SetDroneSpeedSettings(const RaceCars* grid, const RaceSetup*) {
     s32 cars[kRaceCarSlots];
     for (int i = 0; i < grid->count; i++) {
@@ -309,6 +317,8 @@ void SetAISpeedFactor(int car, f32 speed_factor) {
     gSkillOverrides.entries[car].start = gSkillOverrides.entries[car].race = speed_factor;
 }
 
+// Turns AI strength 0-4 into the level and fraction for the easy/medium/hard blends (0 easy, 2 medium, 4 hard, odd ones
+// half way between); over 4 GamePanic halts the game.
 void ParseAIStrength(s32* lvl, f32* frac, s32 strength) {
     static const StrengthDef defs[5] = {{0, 0.0f}, {0, 0.5f}, {0, 1.0f}, {1, 0.5f}, {1, 1.0f}};
     if (strength <= 4) {

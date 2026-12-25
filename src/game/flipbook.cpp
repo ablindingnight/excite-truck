@@ -93,6 +93,7 @@ int IsFlipBookFrameNode(ValueNode* node) { return strcasecmp(node->GetName(), "f
 
 int IsFlipBookDefaultNode(ValueNode* node) { return strcasecmp(node->GetName(), "default") == 0; }
 
+// Returns node's key read as hex when its text starts with "0x" or "0X", else def (ParseFlipFrameData's "color").
 u32 ParseHexValueFromNode(ValueNode* node, const char* key, u32 def) {
     u32 v;
     const char* text = node->GetString(key, "");
@@ -104,6 +105,7 @@ u32 ParseHexValueFromNode(ValueNode* node, const char* key, u32 def) {
     return v;
 }
 
+// Returns the flags named anywhere in node's "blend" text ("uv" 1, "color" 2, "tex" 4, "pos" 8); def without "blend".
 u32 ParseBlendFlags(ValueNode* node, u32 def) {
     u32 r = def;
     if (node->Has("blend")) {
@@ -159,6 +161,7 @@ int ParseFlipFrameData(FlipFrame* f, ValueNode* node, const FlipFrame* def) {
     return 1;
 }
 
+// Deletes book b (nothing for 0): forgets its frames' loaded textures, then frees the frames and b itself.
 void FreeFlipBookFrames(FlipBook* b) {
     if (b) {
         if (b->frames) {
@@ -183,6 +186,7 @@ void AddFlipBookRef(FlipBook* b) {
     }
 }
 
+// Drops a reference to book b; the last one unlinks it from gFlipBooks and deletes it (ForgetFlipBook calls it).
 void ReleaseFlipBook(FlipBook* b) {
     if (--b->refs == 0) {
         for (FlipBook** p = &gFlipBooks; *p; p = &(*p)->next) {
@@ -211,6 +215,7 @@ u32 LerpColorBytes(u32 c0, u32 c1, f32 t) {
                 LerpByte(c0 >> 8, c1 >> 8, t), LerpByte(c0, c1, t));
 }
 
+// Sets f to the frame defaults LoadFlipBookResource starts from, such as uv 0 to 1, opaque white, blend color and pos.
 void InitializeFlipFrame(FlipFrame* f) {
     memset(f, 0, sizeof(FlipFrame));
     f->v2 = 1.0f;

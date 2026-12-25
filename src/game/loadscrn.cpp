@@ -79,6 +79,7 @@ void ShowKioskLoadScreen(int track, int eve, int difficulty) {
     UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
+// Marks loading done and draws one frame of only the loading text on black; ReturnFromRace calls it after UnloadRace.
 void FinishLoadingScreen(void) {
     LoadingFinish();
     ValMatrix view;

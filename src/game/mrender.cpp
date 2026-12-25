@@ -222,6 +222,8 @@ Viewport::Viewport(int x, int y, int w, int h) {
 
 Viewport::~Viewport(void) { SetRenderViewport(x, y, w, h); }
 
+// Sets the render viewport, with y and h squeezed toward the screen's middle by gLetterboxScale when letterboxed
+// (unless gIgnoreScreenScale); updates gViewportAspect and the texture size scale.
 void SetRenderViewport(int x, int y, int w, int h) {
     if (!gIgnoreScreenScale && gLetterbox) {
         int mid = gScreenHeight / 2;
@@ -246,6 +248,8 @@ f32 GetDistanceToCamera(const ValVec3* point) { return PSVECDistance(&gRenderCam
 
 f32 GetSquaredDistanceToCamera(const ValVec3* point) { return PSVECSquareDistance(&gRenderCamera.pos, point); }
 
+// Get2DViewMatrix's view without its x scaling, and with d always over gWidescreenScale (even with gIgnoreScreenScale);
+// Begin2DDrawUnscaled and DrawSplitScreenMessages use it.
 void GetScreenCameraFrame(ValMatrix* m) {
     f32 d = 0.5f * gViewportWidth / gCameraTanHalfFov;
     d *= 1.0f / gWidescreenScale;
@@ -398,6 +402,8 @@ void DrawTexturedScreenRect(int x0, int y0, int x1, int y1, f32 u0, f32 v0, f32 
     }
 }
 
+// Makes texture tex the render target, with gIgnoreScreenScale set (b == 1 keeps the widescreen field of view); tex -1
+// or -2 copies the frame into that target and goes back to screen scaling.
 void SetRenderToTexture(int tex, int b) {
     if (tex != -1 && tex != -2) {
         gRenderTextureWidescreenFov = b == 1;
@@ -669,6 +675,8 @@ void CopyScreenTexture(void) {
     gRenderDrawState = 1;
 }
 
+// Takes a block from the 16-wrapper "DrawListWrapper::pool", which the first live wrapper creates and the last one's
+// delete frees; a 17th live wrapper is fatal (Pool::Alloc). size and tag are ignored.
 void* DrawListWrapper::operator new(size_t size, const char* tag) {
     if (gDrawListWrapperPoolUsers == 0) {
         gDrawListWrapperPool = new ("DrawListWrapper::pool") Pool("DrawListWrapper::pool", 0x10, sizeof(DrawListWrapper));

@@ -129,6 +129,7 @@ void SetCarUiLight(void) {
     SetRenderLightDirection(&d);
 }
 
+// Puts the model in its unloaded state; its wheel buffers and colour fade stay (the constructor and Unload call it).
 void CarUIModel::Reset(void) {
     loaded = 0;
     shadow = -1;
@@ -202,6 +203,7 @@ void CarUIModel::Load(const char* carName) {
     loaded = 1;
 }
 
+// If loaded, frees what Load loaded and Resets (CarUIScreen's UnloadModel, Deactivate and Update call it).
 void CarUIModel::Unload(void) {
     if (loaded) {
         loaded = 0;
@@ -273,6 +275,7 @@ void CarUIModel::LoadEfx(const char* path) {
     }
 }
 
+// Unloads the efx model and releases the boneset mesh, each if present (Unload calls it).
 void CarUIModel::UnloadEfx(void) {
     if (efx != -1) {
         mrModelUnload(efx);
@@ -317,6 +320,7 @@ void CarUIModel::SetPose(const ValMatrix* f, const f32* wheel_y, const f32* stee
     }
 }
 
+// Draws the body in a colour fading from animSet to anim over 0.25 s after start, then the four wheels and DrawEfx.
 void CarUIModel::Draw(void) {
     ValVec3 tmp[80];
     memset(tmp, 0, sizeof(tmp));
@@ -337,6 +341,7 @@ void CarUIModel::Draw(void) {
     DrawEfx();
 }
 
+// Draws the shadow volumes of the body's shadow model and the four wheels (CarUIScreen::Draw and DrawLights call it).
 void CarUIModel::DrawShadow(void) {
     DrawModelShadowVolume(shadow, &frame, -1, 40.0f);
     for (int i = 0; i < 4; i++) {
@@ -348,6 +353,7 @@ void CarUIModel::DrawShadow(void) {
     }
 }
 
+// Draws the efx model if loaded, with its facing bones set from the camera's x axis and wheel bones from wheelY.
 void CarUIModel::DrawEfx(void) {
     const ValMatrix* f = &frame;
     if (efx != -1) {
@@ -417,6 +423,7 @@ static inline void RemoveIdleLoader(ResourceLoader* loader, ResourceLoader** slo
 }
 
 
+// Deletes the first idle loader in gResourceLoaders with its async set; panics if none is idle (~CarUIScreen calls it).
 static inline void DestroyLoader(void) {
     for (int i = 0; i < gResourceLoaderCount; i++) {
         if (gResourceLoaders[i]->IsIdle()) {
@@ -428,6 +435,7 @@ static inline void DestroyLoader(void) {
               "ResourceLoader::Unload?");
 }
 
+// Drops a reference to the loader on name; at zero, finishes its set (unloaded, back to idle) and clears its name.
 static inline void ReleaseLoader(const char* name) {
     for (int i = 0; i < gResourceLoaderCount; i++) {
         if (!strcasecmp(gResourceLoaders[i]->name, name)) {
@@ -466,6 +474,7 @@ static inline int AcquireLoader(const char* name) {
     return 0;
 }
 
+// Returns 1 once the loader on name has its set loaded, else 0; an empty name is logged and gives 0.
 static inline int LoaderReady(const char* name) {
     if (!name[0]) {
         DebugPrint("ResourceLoader: Checking if unnamed resource is loaded???");
@@ -697,6 +706,7 @@ void CarUIScreen::LoadView(const char* view) {
     }
 }
 
+// Readies what the car views share (Activate calls it for the first view); nonzero environment_maps picks shwenv.tex.
 void LoadCarUIResources(int environment_maps) {
     WaitForResourceSet("hobbyset.res");
     WaitForResourceSet("part.res");
@@ -708,6 +718,8 @@ void LoadCarUIResources(int environment_maps) {
     InitUIStuntEmitters();
 }
 
+// Frees what LoadCarUIResources made (UI stunt emitters, wheel mods, env maps) and clears the texture remaps; the last
+// view's Deactivate calls it. Its ground and min world shutdown needs gCarUITrackScene, which is only ever set to 0.
 void FreeCarUIAssets(void) {
     if (gCarUITrackScene) {
         ShutdownGroundVis();
@@ -740,6 +752,8 @@ void CarUIScreen::SetAnim(u32 a) { anim = a; }
 
 void CarUIScreen::SetShine(u8 a) { shine = a; }
 
+// Asks the view for car name: drops a load in progress and sets pending; Update starts loading it 0.45 s later, or at
+// once when no car is loaded yet.
 void CarUIScreen::Load(const char* name) {
     if (loading[0]) {
         ReleaseLoader(loading);

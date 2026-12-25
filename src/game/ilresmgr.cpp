@@ -53,6 +53,8 @@ char* BuildTrackFilename(char* buf, int size) {
     return buf;
 }
 
+// Writes a racing line resource name into buf and returns buf: "<name>.ili" (the track's name when name is empty), or
+// with ghost "*ghostcar.res/<name>_<track>.il0" (no "_" for an empty name). LoadRacingLine calls it.
 char* BuildGhostCarResourcePath(char* buf, int size, const char* name, int ghost) {
     char track[0x20];
     SafeStrCopy(track, GetWorldRaceSetup()->track, sizeof(track));
@@ -274,6 +276,8 @@ public:
 
 static PathSet* gRacingLinesPtr;
 
+// Loads the racing line called name (its .ili file, else from ghostcar.res) and maps it onto center's line; if neither
+// loads it loads the event's centre line file instead, unmapped. The SingleLine and LineSet constructors call it.
 IdealLineRes* LoadRacingLine(const char* name, LineSource* center) {
     char buf[0x40];
     BuildGhostCarResourcePath(buf, sizeof(buf), name, 0);
@@ -358,6 +362,8 @@ inline LineSet::LineSet(ValueNode* set, LineSource* center) {
     Reset();
 }
 
+// Builds the GetRacingLines manager once "ghostcar.res" is loaded: the event's centre line, and a LineSet when it has a
+// racingline_set, else a SingleLine (ghostline_basename, else line_basename); BeginRacingLines calls it.
 void LoadRacingLines(void) {
     LineSource* center;
     LineSource* racing;
@@ -372,6 +378,8 @@ void LoadRacingLines(void) {
     gRacingLinesPtr = new ("ilresmgr") RacingLines(racing, center);
 }
 
+// Gives each of the kRaceCarSlots cars a line (car i gets line i mod the count) and its next change at gPhysicsTime
+// plus a random minT to maxT; the LineSet constructor and RacingLines::Reset call it.
 void LineSet::Reset(void) {
     f32 now = gPhysicsTime;
     LineEntry e;

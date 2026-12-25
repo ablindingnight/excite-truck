@@ -9,6 +9,8 @@
 
 
 
+// Shows the "Wireless Warning" box when the owning pad (any pad when GetInputChannel is -1) has bit 0 of info.b set;
+// rjoy sets only 0x10 and 0x20 there, so the box does not show. ShowNameEntryWarning calls it.
 void ShowWirelessWarning(void) {
     JoyStatus all;
     JoyStatus one;

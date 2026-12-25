@@ -445,6 +445,7 @@ void DentBodyPoint(CarBody* car, int i, const ValVec3* push, int from, int depth
     }
 }
 
+// Crashes car (damage 0.5, a fresh crash state); ApplyCarImpactDamage and CarBody::PreStep call it.
 void CrashCar(CarBody* car) {
     GetGameMode()->OnCarCrash(car);
     TutorialEvent(0, car->index, 0);
@@ -842,6 +843,7 @@ void SaveDamageState(CarBody* car, CarState* q) {
     q->broken_parts = car->broken_parts;
 }
 
+// Starts the car's intact wipers swinging from angle 0; CarBody's ResetBody and RestoreDamage call it when it rains.
 void StartCarWipers(CarBody* car) {
     DamagePart* t = gDamageParts;
     CbJoint* w = car->joints;

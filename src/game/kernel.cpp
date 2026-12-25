@@ -578,6 +578,7 @@ s64 GetMicroseconds(void) {
     return OS_TICKS_TO_USEC(t - gStartTime);
 }
 
+// Fills date with the current calendar time from the OS clock, month counted from 1 (KernelInit, PlayAttractMovie).
 void GetCurrentDate(KDate* date) {
     OSCalendarTime calendar;
     OSTicksToCalendarTime(OSGetTime(), &calendar);

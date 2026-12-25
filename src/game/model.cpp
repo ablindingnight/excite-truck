@@ -415,6 +415,7 @@ MSphere* GetModelSpheres(ModelInfo* info) {
     return 0;
 }
 
+// The first of info's extras tagged tag, or 0; GetModelSpheres looks up 'SPHL' with it.
 MExtra* FindExtraByTag(ModelInfo* info, u32 tag) {
     MExtra* found = 0;
     for (int i = 0; i < info->nExtras; i++) {
@@ -498,6 +499,7 @@ struct MJointTable : MExtra {
     MJoint joints[1];  // offset 0x2C
 };
 
+// Byte-swaps an 'MRJT' joint table for mrModelFixup: its count n, then the 12 words at the start of each joint.
 static inline void FixJoints(MJointTable* joints) {
     SwapWord(&joints->n);
     int j;
@@ -692,6 +694,8 @@ ModelInfo* GetModelInfo(s32 i) {
     return GetModelInfoByIndex(i);
 }
 
+// Drops one reference to model node i; the last releases the texture node of each surface for the node's instance and
+// clears its info and spheres, so GetOrCreateModelInstance can reuse it. mrModelUnload and ReleaseModel call it.
 void ReleaseModelNode(s32 i) {
     ModelNode* slot = GetModelNodeSlot(i);
     if (--slot->refs <= 0) {
@@ -719,6 +723,7 @@ void mrModelUnload(s32 i) {
     ReleaseModelInfo(info);
 }
 
+// Whether any surface of info has a nonzero type; GetOrCreateModelInstance then passes sorted to LoadTextureWithPrefix.
 int ModelHasTypedSurfs(ModelInfo* info) {
     for (int i = 0; i < info->nLists; i++) {
         MSurfList* l = info->lists[i];
@@ -808,6 +813,7 @@ void ReleaseModel(s32 i) {
     ReleaseModelNode(i);
 }
 
+// Draws model i with no frame when its bounding sphere shows, under the current gModelElementMask; -1 draws nothing.
 void mrModelDraw(s32 i) {
     if (i != -1) {
         ModelInfo* info = GetModelNodeSlot(i)->info;
@@ -819,6 +825,8 @@ void mrModelDraw(s32 i) {
     }
 }
 
+// Draws model i at mtx with only the elements whose bit is in mask, when its bounding sphere is visible there (nothing
+// when i is -1); gModelElementMask is put back after.
 void DrawModelMasked(s32 i, const ValMatrix* mtx, u32 mat, u32 mask) {
     if (i != -1) {
         u32 old = gModelElementMask;
@@ -865,6 +873,7 @@ void DrawWholeModel(s32 i, const ValMatrix* frame) {
     DrawModelMasked(i, frame, 0xFFFFFFFF, 0xFFFFFFFF);
 }
 
+// mrModelDraw with only the elements whose bit is in mask (gModelElementMask is put back after); terchunk calls it.
 void DrawModelWithMask(s32 i, u32 mask) {
     if (i != -1) {
         u32 old = gModelElementMask;
@@ -948,6 +957,8 @@ u32 ParseHexMask(const char* name) {
     return v;
 }
 
+// Appends count remaps to gTextureRemaps, which RemapInstanceTexName reads when a model instance loads its textures;
+// each one's out, when set, gets -1. betarace, chunks and wheelmod call it.
 void AddModelRemaps(const Remap* src, int count) {
     for (int i = 0; i < count; i++) {
         if (src->out) {

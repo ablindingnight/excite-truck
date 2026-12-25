@@ -523,6 +523,7 @@ f32 GetInterludeTime(void) {
     return gInterludeTimeOffset + t;
 }
 
+// qsort order for gInterludeActionList: by time, nearly equal times by order, deleted events (time below -1) last.
 int CompareInterludeEvents(const void* pa, const void* pb) {
     const InterludeEvent* a = (const InterludeEvent*)pa;
     const InterludeEvent* b = (const InterludeEvent*)pb;
@@ -548,6 +549,8 @@ void RemoveInterludeEvent(int event_index) {
     gInterludeEventCount--;
 }
 
+// Appends an event at the interlude time (to hundredths), or gInterludeGlobalEventTime when gGlobalEventTimeOn, ordered
+// after those already at that time; the editor's Add...Event functions fill it in and re-sort.
 InterludeEvent* AddInterludeEvent(void) {
     InterludeEvent* event = &gInterludeActionList[gInterludeEventCount++];
     if (gGlobalEventTimeOn) {
@@ -742,6 +745,8 @@ void LoadInterlude(const char* name) {
 
 void InitInterludeMenus(void);
 
+// Empties the interlude state (such as its flags, event and car counts, time offset and message) and builds the editor
+// menus; InitializeRacePhysics calls it.
 void ClearInterludeState(void) {
     gInterludeSongNonOverlapping = 0;
     gInterludeFading = 0;
@@ -1146,6 +1151,7 @@ void UpdateInterludeAiOrders(void) {
 int IsInterludePlaying(void) { return gInterludeActive; }
 
 
+// out = in times the rows of m (in.x * m->x + in.y * m->y + in.z * m->z), safe when out is in; AddRotated uses it.
 static inline void MulVec(ValVec3* out, const ValVec3* in, Mat3* m) {
     if (out == in) {
         f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
@@ -1289,6 +1295,8 @@ ValVec3 gInterludeTeleportOffset;
 char gInterludeThinkWho[0x100];      // think: who
 char gInterludeThinkExcept[0x100];      // think: except
 
+// While an interlude plays, keeps the fade (255 = fully faded out) at least 255 * (1 - t) for interlude time t under 1,
+// so it opens faded out; PhysicsGetStatePacked applies it to the state packet's fade.
 void ApplyInterludeFade(s32* alpha) {
     if (gInterludeActive) {
         f32 t = GetInterludeTime();
@@ -1303,6 +1311,8 @@ void ApplyInterludeFade(s32* alpha) {
     }
 }
 
+// Draws the interlude message's text and title, each when not empty, while gPhysicsTime is from its time to 10 after
+// it; outside that it clears the message. InterludeOverlay::Draw calls it.
 void UpdateInterludeMessage(void) {
     Message* msg = &gInterludeMessage;
     if (msg->time >= 0.0f) {
@@ -1323,6 +1333,7 @@ void UpdateInterludeMessage(void) {
     }
 }
 
+// Index of the first race car near point (squared distance under 2.25), or -1; AppendPickedCarIndex uses it.
 int FindCarNearPoint(const ValVec3* point) {
     int found = -1;
     for (int i = 0; i < gInterludeCarCount; i++) {
@@ -1417,6 +1428,8 @@ void DeleteSelInterludeEvent(void) {
     }
 }
 
+// Editor "Move up": when the event before the selected one has the same time, swaps their order and re-sorts; the
+// selection index stays, so it then marks the other event.
 void MoveInterludeEventUp(void) {
     s32 sel = gSelectedInterludeEvent;
     int other = sel - 1;
@@ -1432,6 +1445,8 @@ void MoveInterludeEventUp(void) {
     }
 }
 
+// Editor "Move down": when the event after the selected one has the same time, swaps their order and re-sorts; the
+// selection index stays, so it then marks the other event.
 void MoveInterludeEventDown(void) {
     s32 sel = gSelectedInterludeEvent;
     int other = sel + 1;
@@ -1476,6 +1491,8 @@ void SetInterludeEventTime(void) {
     SetInterludeTextInput(0);
 }
 
+// Editor "Add time": adds the typed amount to the selected event and every later one in the list and re-sorts, or
+// reports "Invalid time change!!!" if the selected one would go below 0. A camera event's end is not moved.
 void ShiftInterludeEventTimes(void) {
     if (gInterludeEventCount > 0) {
         f32 time_shift = atof(gInterludeInputLine);
@@ -1594,6 +1611,8 @@ void SetInterludeWaitExcept(void) {
     gInterludePicking = 0;
 }
 
+// Cancels an editor entry in progress (many menus' "Cancel" items, and after a teleport or think is added): stops
+// picking, empties the shared who/except strings gInterludeWaitWho/gInterludeWaitExcept and closes the input line.
 void ResetInterludeEntry(void) {
     gInterludeHasTeleportFacePoint = 0;
     gInterludeShowValidEntries = 0;
@@ -1678,6 +1697,8 @@ void SetInterludeWaitWho(void) {
     }
 }
 
+// The wait entry's "Continue" at EXCEPT FOR WHOM?: takes the typed except list ("nobody" when empty), closes the input
+// line and starts picking the wait point.
 void SetWaitExcept(void) {
     strcpy(gInterludeWaitExcept, gInterludeInputLine);
     strcpy(gInterludeInputLine, "");
@@ -1689,6 +1710,8 @@ void SetWaitExcept(void) {
     gInterludePicking = 1;
 }
 
+// Editor "Set wait point": adds a wait event of gInterludeWaitKind for the who-minus-except cars at the editor cursor,
+// reports it on the status line and re-sorts the list.
 void AddInterludeWaitEvent(void) {
     gInterludePicking = 0;
     WaitEvent* wait_event = (WaitEvent*)AddInterludeEvent();
@@ -1758,6 +1781,8 @@ void SetInterludeThinkWho(void) {
     }
 }
 
+// The think entry's "Continue" at EXCEPT?: takes the typed except list ("nobody" when empty) and stops picking; the
+// input line stays open for the speed.
 void SetThinkExcept(void) {
     strcpy(gInterludeThinkExcept, gInterludeInputLine);
     strcpy(gInterludeInputLine, "");
@@ -1776,6 +1801,8 @@ void CancelInterludeThink(void) {
     ResetInterludeEntry();
 }
 
+// The think entry's "Continue" at SPEED: adds a think event with the typed speed (Mph) for the who-minus-except cars
+// and gInterludeThinkKind, X, Z and Param; reports it, re-sorts and clears the entry (CancelInterludeThink).
 void AddInterludeThinkEvent(void) {
     gInterludeThinkSpeed = Mph((f32)atof(gInterludeInputLine));
     ThinkEvent* think_event = (ThinkEvent*)AddInterludeEvent();
@@ -1801,6 +1828,8 @@ void SetInterludeDuration(void) {
     SetInterludeTextInput(0);
 }
 
+// Editor "Yes, Reload": reloads from "qintrlud.qrs/qintrlud.val" when ValueFileLoadHumanReadable("intrlude.txt", ...)
+// succeeds; that call always returns 0 in this game, so the status line gets "Error trying to reload!!!".
 void ReloadInterlude(void) {
     char path[256];
     const char* qrs = "qintrlud.qrs";
@@ -2133,6 +2162,8 @@ void DrawInterludeMessage(int x, int y) {
     EndUITextDraw();
 }
 
+// The editor's 'i' key: resumes the physics, updates it until gPhysicsTime is 0.1 on (or falls below where it began),
+// then pauses it again.
 void StepInterludeTenthSecond(void) {
     f32 end;
     f32 t0 = gPhysicsTime;
@@ -2156,6 +2187,8 @@ void SetInterludeTextInput(int on) {
 
 #pragma push
 #pragma opt_dead_assignments off
+// Enter in the interlude editor: clears the status line, runs the current menu item, then goes to its next menu (the
+// cursor to the first item when that is another menu); next 0x22 would return to the previous menu, but no item has it.
 void RunInterludeMenuItem(void) {
     strcpy(gInterludeStatusLine, "");
     gInterludeMenus[gInterludeMenuIndex].items[gInterludeMenuItemIndex].fn();
@@ -2224,6 +2257,8 @@ int HandleInterludeEditorKey(int key) {
 
 void DrawInterludePicking(void) {}
 
+// Builds the editor menus, takes the first 0xFF entry of gInterludeEditorKeys as the slot SetInterludeTextInput writes,
+// and turns text input off; ClearInterludeState calls it.
 void InitInterludeMenus(void) {
     BuildInterludeEditorMenus();
     for (int i = 0; i < 55; i++) {
@@ -2472,6 +2507,8 @@ void DrawInterludeEventDetails(const InterludeEvent* event, int x, int y, int h)
     }
 }
 
+// Draws the selected event's type and time at (400, 180), then its DrawInterludeEventDetails lines; DrawInterludeEditor
+// calls it while the event list is open.
 void DrawInterludeEventInfo(void) {
     char buf[256];
     if (gInterludeEventCount != 0) {

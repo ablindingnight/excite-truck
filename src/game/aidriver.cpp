@@ -144,6 +144,8 @@ void InitRaceAi(RaceSetup* race) {
     LoadGradeSchedule();
 }
 
+// Race AI clean-up at the world's end (WorldEndCommon): calls EndGradeSchedule and frees the AI obstacles, orbit,
+// AICarInfos and proxer; clears gAiSkillActive and gEventAiNode.
 void FreeAIRaceData(void) {
     int i;
     EndGradeSchedule();

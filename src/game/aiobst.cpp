@@ -58,6 +58,7 @@ int IsCircleNode(ValueNode* node) { return strcasecmp(node->GetName(), "circle")
 
 int IsEraserNode(ValueNode* node) { return strcasecmp(node->GetName(), "eraser") == 0; }
 
+// Counts list's "circle" children (0 when list is NULL); InitAiObstacles sizes gAiObstacles with this plus the tubes.
 int CountCircleNodes(ValueNode* list) {
     int count = 0;
     if (list) {
@@ -128,6 +129,7 @@ void EraseCoveredObstacles(ValueNode* list) {
     }
 }
 
+// Counts the n groups' upright tubes (IsVerticalTube); InitAiObstacles sizes gAiObstacles with this plus the circles.
 int CountTubeObstacles(SolGroup** groups, int n) {
     int count = 0;
     for (int i = 0; i < n; i++) {
@@ -170,6 +172,7 @@ void InitObstacleFromTube(Obst* obstacle, const TubeShape* tube) {
     obstacle->type = 0;
 }
 
+// Adds a round obstacle for each upright tube (IsVerticalTube) in the n groups, with its segment on trk.
 void AddTubeObstacles(SolGroup** groups, int n, IdealFollower* trk) {
     for (int i = 0; i < n; i++) {
         SolGroup* group = groups[i];
@@ -188,6 +191,8 @@ void AddTubeObstacles(SolGroup** groups, int n, IdealFollower* trk) {
 
 int CompareObstaclesBySegment(const void* a, const void* b) { return ((const Obst*)a)->seg - ((const Obst*)b)->seg; }
 
+// Sorts gAiObstacles by segment and fills gAiObstacleIndex with the first obstacle at or after each segment of trk's
+// line (wrapping to obstacle 0 after the last); does nothing without obstacles.
 void BuildObstacleSegmentIndex(IdealFollower* trk) {
     if (gAiObstacles->Count() > 0) {
         SortArray(gAiObstacles->data, gAiObstacles->count, sizeof(Obst), CompareObstaclesBySegment);
@@ -214,6 +219,8 @@ void FreeAiObstacles(void) {
     SafeDelete(gAiObstacles);
 }
 
+// Builds the AI obstacles (StartTrackCollision passes the track and game groups): their upright tubes less those in
+// aiobst.val's "eraser"s, then its "circle"s, indexed by centre-line segment; makes nothing when there are none.
 void InitAiObstacles(SolGroup** groups, int n) {
     IdealFollower* trk = GetUtilCenterline();
     ValueTable* table = TryLoadValueTable("aiobst.val");
@@ -274,6 +281,8 @@ int FillNarrowObstacleGaps(ObstBin* bins, f32 range) {
     return last >= 0;
 }
 
+// Returns m, the nearest distance in bins 32 +/- gObstBinsPerCar / 2 (at most x), and moves every bin's distance
+// 2.5 times as far from m (m + 2.5 (dist - m)). FindGap calls it with range.
 f32 SpreadObstacleDistances(ObstBin* bins, f32 x) {
     const int n = gObstBinsPerCar / 2 + 1;
     f32 m = x;
@@ -287,6 +296,8 @@ f32 SpreadObstacleDistances(ObstBin* bins, f32 x) {
     return m;
 }
 
+// Looks right of start_bin for an open bin (dist over range): the first, or when a left arrow's bin (type 1) or the
+// end comes first, the last right arrow's bin (type 2) passed, else -1; -1 too when start_bin is a left arrow's.
 int FindOpenBinRight(ObstBin* bins, int start_bin, f32 range) {
     int r = -1;
     if (bins[start_bin].type != 1) {
@@ -306,6 +317,8 @@ int FindOpenBinRight(ObstBin* bins, int start_bin, f32 range) {
     return r;
 }
 
+// Looks left of start_bin for an open bin (dist over range): the first, or when a right arrow's bin (type 2) or the
+// end comes first, the last left arrow's bin (type 1) passed, else -1; -1 too when start_bin is a right arrow's.
 int FindOpenBinLeft(ObstBin* bins, int start_bin, f32 range) {
     int r = -1;
     if (bins[start_bin].type != 2) {
@@ -525,6 +538,7 @@ inline f32 View::Side(const V2C* p, const V2& o) const {
     return Dot2D(fwd.y, -fwd.x, d.x, d.y);
 }
 
+// Flattens frame f to x-z (fwd, right, at); FindGap builds one from the car's frame pushed ahead (CopyFrameAhead).
 inline View::View(const ValMatrix& f) {
     f32 len;
     f32 inv;

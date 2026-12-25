@@ -595,6 +595,8 @@ void EventNode::Exit(void) {}
 
 int EventNode::Key(int key) { return 0; }
 
+// Restarts the UI pulse once after Select, when the screen is shown, and shows group 0x1E while picking events;
+// neither while the records show.
 void EventNode::Update(void) {
     if (pulse_pending && gChallengeScreenShown && !gShowingChallengeRecords) {
         UpdateUIPulse(0);

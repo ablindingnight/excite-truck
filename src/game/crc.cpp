@@ -10,6 +10,7 @@ static const u32 gCrcTable[256] = {
 #include "dumpdata/gCrcTable.inc"
 };
 
+// Returns the CRC-32 (see the file header) of len bytes at data; under 4 bytes it starts from gCrcTable[128] instead.
 u32 ComputeCrc32(const void* data, s32 len) {
     const u8* src_byte = (const u8*)data;
     u32 crc;

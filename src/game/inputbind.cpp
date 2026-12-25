@@ -148,6 +148,8 @@ void InitializeInputBindings(void) {
     gBindEntryCount = 0x7A;
 }
 
+// Reads the four pads into gCurrentPads when reset is set (every caller passes 1) and the mouse into gMouse, relative
+// to the screen centre in half-screen units; UpdatePhysDrivers is one caller.
 void InitializeJoyStatus(int reset) {
     s32 x;
     s32 y;
@@ -181,6 +183,8 @@ void SaveBinding(Binding* binding, const char* key, int section) {
     SetOptionString(section, key, buf);
 }
 
+// Reads the pads and mouse and keeps them as the earlier state that WasBindingPressed and GetPrevBindingAxis read;
+// CDetect::ReleasePrimary calls it as the Set Control dialog opens.
 void ResetInputBindState(void) {
     gMouse.x = 0.0f;
     gMouse.y = 0.0f;
@@ -232,6 +236,8 @@ void BindInputKey(const char* key, const char* name, int section) {
     SaveBinding(&b, key, section);
 }
 
+// Writes the binding's display text into out: its control's gBindingNameAliases text (such as "A Button"), else the
+// control's label, else its key character; "Unknown" when no control matches.
 void GetBindingText(char* out, int len, Binding* binding) {
     BindEntry* entry = FindMatchingBindingEntry(binding);
     if (entry) {
@@ -375,6 +381,7 @@ f32 GetJoystickAxisValue(const Binding* binding) {
     return 0.0f;
 }
 
+// The binding's GetJoystickAxisValue in the pad and mouse state ResetInputBindState saved; 0 for a key (type 1).
 f32 GetPrevBindingAxis(const Binding* binding) {
     if (binding->type == kBindKey) {
         return 0.0f;
@@ -391,6 +398,7 @@ f32 GetPrevBindingAxis(const Binding* binding) {
     return result;
 }
 
+// Whether the binding was pressed (IsBindingPressed) in the state ResetInputBindState saved; 0 for a key (type 1).
 int WasBindingPressed(const Binding* binding) {
     if (binding->type == kBindKey) {
         return 0;
@@ -519,6 +527,7 @@ void GetBindingName(char* out, int len, Binding* binding) {
     out[len - 1] = 0;
 }
 
+// Binds binding to the control called name (any case, such as "Button 6" or "POV Left"); type 0 when no control has it.
 void BindInputToDevice(Binding* binding, const char* name) {
     InitializeInputBindings();
     for (int i = 0; i < gBindEntryCount; i++) {

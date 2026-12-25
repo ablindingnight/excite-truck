@@ -385,6 +385,7 @@ enum DroneFinish {
     kDroneFinishRestock = 2
 };
 
+// Moves the drone by dt while it is out (entry set), by its entry's finish: UpdateLoop, UpdateReverse or UpdateRestock.
 void HermiteDrone::Update(f32 dt) {
     if (!entry) {
         return;
@@ -413,6 +414,8 @@ void HermiteDrone::Draw(void) {
     }
 }
 
+// Sends the drone out on path_entry's path (Take calls it): at key 0's position and rotation, seg 0, t 0, with q0/q1
+// and v0/v1 from keys 0 and 1.
 void HermiteDrone::Start(const HermiteEntry* path_entry) {
     entry = path_entry;
     HermitePathData* path_data = path_entry->data;
@@ -590,6 +593,8 @@ void LinearPathTMH::Swap(TObj* track_obj) {
     SwapWord(&path_data->intervalMax);
 }
 
+// Adds a linear path object (6 at most, else a panic) with its timer at a random intervalMin to intervalMax, which
+// Update counts down to send out a drone.
 void LinearPathTMH::Init(TObj* track_obj) {
     LinearPathData* path_data = (LinearPathData*)track_obj->Data();
     if (count >= 6) {
@@ -630,6 +635,7 @@ void HermitePathTMH::Swap(TObj* track_obj) {
     SwapWord(&path_data->count);
 }
 
+// Adds a Hermite path object (4 at most, else a panic) and reads its trkefx entry's settings (ReadEntry).
 void HermitePathTMH::Init(TObj* track_obj) {
     HermitePathData* path_data = (HermitePathData*)track_obj->Data();
     if (count >= 4) {
@@ -651,6 +657,8 @@ void HermitePathTMH::Apply(void) {
     }
 }
 
+// For each path that starts "interval": counts its timer down by the world frame time and, below 0, sends out a
+// drone from its pool (Take, when one is free) and sets the timer to a random intervalMin to intervalMax.
 void HermitePathTMH::Update(void) {
     HermiteEntry* path_entry = paths;
     for (int i = 0; i < count; path_entry++, i++) {
@@ -663,6 +671,8 @@ void HermitePathTMH::Update(void) {
     }
 }
 
+// Fills e from the trkefx entry named by its path data's name (panics without one): "pool", "start" (init, interval),
+// "finish" (loop, reverse, restock) and, for interval, "interval_min"/"interval_max" with timer 0.
 void HermitePathTMH::ReadEntry(HermiteEntry* e) {
     const char* starts = "init\0interval";
     const char* finishes = "loop\0reverse\0restock";
@@ -706,6 +716,8 @@ template <class D, class E, int N> void DronePools<D, E, N>::Restock(D* drone) {
     pool->unused[pool->unusedCount++] = drone;
 }
 
+// Sends out a random free drone of data's pool (found by name; no such pool panics): calls its Start(data) and moves
+// it to inUse. Does nothing when none is free.
 template <class D, class E, int N> void DronePools<D, E, N>::Take(E* data) {
     PoolT* pool = sInst->Find(data->name);
     if (!pool) {
@@ -793,6 +805,7 @@ template <class D, class E, int N> void DronePools<D, E, N>::Draw(void) {
     }
 }
 
+// Adds drone as free to the pool named drone->name, making that pool when new (8 pools, N drones each, else a panic).
 template <class D, class E, int N> void DronePools<D, E, N>::Add(D* drone) {
     PoolT* pool = Find(drone->name);
     if (!pool) {

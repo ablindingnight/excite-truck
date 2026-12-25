@@ -1442,6 +1442,7 @@ void DeleteDashSoundPlayer(void) {
     gDashSoundPlayerPtr = 0;
 }
 
+// Plays the dashboard's "rd_press.sfx" on the next of its three copies (the turn index is shared with PlayDashSounds).
 void PlayNextSound(void) {
     DashSoundPlayer* p = gDashSoundPlayerPtr;
     GameSound* sound = p->sounds[0][p->index];
@@ -1453,6 +1454,7 @@ void PlayNextSound(void) {
     }
 }
 
+// Plays the dashboard's "rd_accept.sfx" on the next of its three copies (the turn index is shared with PlayNextSound).
 void PlayDashSounds(void) {
     DashSoundPlayer* p = gDashSoundPlayerPtr;
     GameSound* sound = p->sounds[1][p->index];
@@ -1466,6 +1468,7 @@ void PlayDashSounds(void) {
 
 void UpdateDashSoundVolume(void) { gDashSoundPlayerPtr->UpdateVolume(); }
 
+// Writes value with its ordinal suffix (FormatOrdinal) to out and returns out.
 char* FormatIntegerWithSuffix(s32 value, char* out) {
     struct {
         char text[20];

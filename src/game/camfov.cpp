@@ -59,6 +59,8 @@ int IsCameraModeValid(int mode) {
     return mode == 4 || mode == 5 || mode == 6 || mode == 8 || mode == 23;
 }
 
+// Extra look-at height for camera mode, added to the car's chase_camera_height; UpdateChaseCameraMode eases it from
+// blendFromMode's value to mode's.
 f32 GetCamModeTargetHeight(int mode) {
     switch (mode) {
     case 6:
@@ -260,11 +262,11 @@ static inline f32 BackOffset(int mode, int wide) {
     }
 }
 
-// Places a follow camera (mode, previous mode): resets the trailing frame on a mode change or in the air,
-// blends the target height and the eye distance between the two modes, side-steps the eye when the car
-// moves sideways, keeps it above the ground and aims it.
 static inline f32 CarHeight(CarBody* car) { return car->chase_camera_height; }
 static inline f32 CarScale(CarBody* car) { return car->scale; }
+// Places a follow camera (mode, previous mode): restarts the mode blend on a reset or terrain launch (snapping the
+// trailing frame behind the car on the launch, on carReset or when prev is not a valid mode), blends the target height
+// and eye distance between the modes, side-steps the eye as the car moves sideways, keeps it above ground and aims it.
 void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     int wide = GetPhysViewCount() > 1;
     f32 off = BackOffset(mode, wide);
@@ -520,6 +522,7 @@ void ResetCameraHeightParameters(void) {
     gCamLiftParams[3] = 80.0f;
 }
 
+// Zeroes every viewport's height-tracking values in gCamRects (ResetCameraManager calls it).
 void ResetCameraHeightTracking(void) {
     f32 z = 0.0f;
     f32* q = (f32*)gCamRects;

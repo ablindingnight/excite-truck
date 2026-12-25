@@ -84,6 +84,7 @@ static inline int EnterCareerEves(void) {
     return mode;
 }
 
+// Puts back the eve mode EnterCareerEves returned, unloading the current eves and loading mode's when they differ.
 static inline void LeaveEves(int mode) {
     int cur = GetEveMode();
     if (mode != cur) {
@@ -236,6 +237,7 @@ void Path::LoadBrackets(const char* file, u8 is_career) {
     }
 }
 
+// Clears a path's brackets and frees its value table, when it has one (~Path and UnloadAllSlotPaths call it).
 void Path::Unload(void) {
     if (table) {
         for (int i = 0; i < brackets.count; i++) {
@@ -266,6 +268,7 @@ void LoadAllSlotPaths(void) {
     LeaveEves(mode);
 }
 
+// Unloads all four save slots' career and challenge paths; with OptDirectToTrack on, only when they are loaded.
 void UnloadAllSlotPaths(void) {
     if (OptDirectToTrack() && !gSlotPathsLoaded) {
         return;
@@ -600,6 +603,7 @@ void ContestDescribe(ContestRef* r, char* out, int n) {
     }
 }
 
+// Challenge rule: b is passed when each event_goal contest in it reaches its passing_grade (CheckContestPassStatus).
 int AreBracketContestsPassed(BracketRef* b) {
     ValueNode* c;
     for (int i = 0; (c = b->node->GetChildAt(i)) != 0; i++) {
@@ -668,6 +672,8 @@ int IsContestOpen(const char* name) {
     }
 }
 
+// Whether the contest called name is passed, by its career or challenge rule; Contest::LoadEvent stores it in the
+// contest's unlocked.
 int IsContestPassed(const char* name) {
     ContestRef* r = GetContestByString(gEventPathOracle, name);
     switch (r->type) {
@@ -681,6 +687,8 @@ int IsContestPassed(const char* name) {
     }
 }
 
+// Whether the best grade on the contest called name is 0, the top one, for either kind
+// (Contest::LoadEvent stores it in the contest's done).
 int HasContestTopGrade(const char* name) {
     ContestRef* r = GetContestByString(gEventPathOracle, name);
     switch (r->type) {
@@ -708,6 +716,8 @@ s32 GetEventTopGrade(const char* name) {
     return 0;
 }
 
+// Whether the bracket called name is open: career brackets after the first need the one before passed; challenge
+// brackets always are (Bracket::ValidateAndInitialize stores it in the bracket's open).
 int IsBracketUnlocked(const char* name) {
     BracketRef* b = FindBracketRefByName(gEventPathOracle, name);
     switch (b->type) {
@@ -721,6 +731,8 @@ int IsBracketUnlocked(const char* name) {
     }
 }
 
+// Whether every contest of the bracket called name is passed; Bracket::ValidateAndInitialize stores it in the
+// bracket's unlocked.
 int IsBracketPassed(const char* name) {
     BracketRef* b = FindBracketRefByName(gEventPathOracle, name);
     switch (b->type) {
@@ -734,6 +746,8 @@ int IsBracketPassed(const char* name) {
     }
 }
 
+// Writes the path text of bracket name to out: empty for a career bracket unless locked and not passed; for a challenge
+// one, localized EventPath:COMPLETED when its contests are passed, else EventPath:CHALLENGE_UNLOCKED_PATH.
 void GetBracketPathText(const char* name, char* out, int n) {
     BracketRef* b = FindBracketRefByName(gEventPathOracle, name);
     switch (b->type) {

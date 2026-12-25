@@ -168,6 +168,7 @@ LineInfo* GetLineInfoByName(const char* full) {
     return 0;
 }
 
+// FreeLineInfo's body (see there); a line_info not in gLineInfoCache is left alone.
 static inline void ReleaseLine(LineInfo* line_info) {
     int i;
     for (i = 0; i < gLineInfoCache.count; i++) {

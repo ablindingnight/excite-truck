@@ -32,6 +32,8 @@ void FreeAlarmEvents(void) {
 
 void ClearAlarmEvents(void) { gAlarmEventCount = 0; }
 
+// Calls and drops queued alarms from the front while their time (a gPhysicsFrame) has come; UpdatePhysicsTick calls
+// it. Nothing in the game queues an alarm, so it never calls one.
 void ProcessAlarmEvents(void) {
     s32 now = gPhysicsFrame;
     while (gAlarmEventCount > 0) {

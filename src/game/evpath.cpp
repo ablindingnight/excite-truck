@@ -435,6 +435,8 @@ static inline int TapLeftLeftRightRight(void) {
     return MatchKeySequence(keys);
 }
 
+// Queues animation name for ShowCupEventScreen's ScoreAccumulator to wait for before its bar selection and follow-up
+// boxes; nothing is queued when that screen is not open (gScoreAccumulator 0) or 10 are queued.
 void add_anim_to_wait_for(const char* name) {
     ScoreAccumulator* l = gScoreAccumulator;
     if (!l) {
@@ -1443,6 +1445,7 @@ inline int ScoreAccumulator::Best(void) const {
 }
 
 
+// Enter (0xD) while the score is still counting jumps the count to its target and returns 1 (key used); else 0.
 inline int ScoreAccumulator::Key(int key) {
     switch (key) {
     case 0xD: {
@@ -1537,6 +1540,8 @@ inline void ScoreAccumulator::Update(void) {
 }
 
 
+// As the screen opens, with a tally: starts the count at the old best, plays "scoreup_tally" and hides group
+// 0x1F until Update shows it; with no tally it marks the count done.
 inline void ScoreAccumulator::Enter(void) {
     if (tally) {
         tally->acc = 0.0f;

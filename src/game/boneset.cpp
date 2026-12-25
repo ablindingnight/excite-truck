@@ -21,6 +21,7 @@
 #include "game/quat.h"
 #include "game/vec3_inl.h"
 
+// The model's bone set: its 'MRBN' extra chunk, or 0 when it has none (animstream and drivmod call it).
 BoneSet* GetModelBoneSet(s32 model) {
     ModelInfo* model_info = GetModelInfo(model);
     for (int i = 0; i < model_info->nExtras; i++) {

@@ -798,6 +798,7 @@ void CarModel::LoadDetails(const char* name, s32 x, s32 inst, const char* dir) {
     FreeValueTable(bone_table);
 }
 
+// Creates the four wheel mods from the "Front" (wheels 0, 1) or "Rear" wheel_class; their radii go in r->wheelSize.
 void CarModel::CreateWheels(CarDesc* r) {
     for (int i = 0; i < 4; i++) {
         int front = i == 0 || i == 1;
@@ -850,6 +851,7 @@ void CarModel::UnloadXray(void) {
 
 f32 gVoltGaugeValue = 12.3f;  // battery volts
 
+// Points car (and the car's CarInfo draw) at offset in data, then reads the dashboard gauges from "Chassis".
 void CarModel::InitializeDashboardGauges(u8* data) {
     car = (CarDrawState*)(data + offset);
     SetCarDrawState(index, car);

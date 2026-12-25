@@ -51,6 +51,8 @@ int SolveQuadraticMotion(const Motion* m, f32* t, f32* miss) {
 
 enum CatchupCase { CU_NONE = -1, CU_DECEL = -2, CU_BRAKE = -3, CU_MISS = -4, CU_HIT = -5 };
 
+// The follower's catch-up acceleration for m, setting gCatchupCase: 0 and CU_NONE when Dp() is near 0, else CU_DECEL
+// or CU_BRAKE when a2 - a1 is near 0, else CU_HIT or CU_MISS by whether SolveQuadraticMotion finds a meeting time.
 f32 ComputeCatchupAcceleration(const Motion* m) {
     f32 r;
     if (!IsCatchupNearZero(m->Dp())) {

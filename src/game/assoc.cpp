@@ -37,6 +37,7 @@ void AddAssocEntry(void* value, s32 a, s32 b) {
     gAssocEntryCount++;
 }
 
+// Removes every entry holding value, moving the last entry into each gap (so the order changes); ~Ball calls it.
 void RemoveAssocValue(void* value) {
     int i = 0;
     while (i < gAssocEntryCount) {

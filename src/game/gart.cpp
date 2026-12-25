@@ -66,6 +66,7 @@ struct TrackNode {
 
 
 
+// Draws the quad (x, y) to (x + w, y - h) and ends the textured draw its caller began (DrawPicturePart, DynoTex::Draw).
 static inline void DrawRect(u32 color, f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1) {
     TVtx vertices[4] ALIGN(16);
     vertices[0] = CreateUIVertex(color, x, y, z, u0, v0);
@@ -366,6 +367,7 @@ f32 GetPictureWidth(gArtSet* art_set, int idx) {
     return picture->width;
 }
 
+// The height of picture idx in art_set; 0 for no set or a missing picture (with a debug message).
 f32 GetArtHeight(gArtSet* art_set, int idx) {
     if (art_set == NULL) {
         return 0.0f;

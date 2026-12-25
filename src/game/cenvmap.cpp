@@ -361,6 +361,7 @@ void LoadEnvironmentMaps(int mode) {
 
 void ForgetEnvMapTexture(s32* tex) { ForgetOptionalTexture(tex); }
 
+// Frees the env map textures and render target that LoadEnvironmentMaps made and unbinds the ambient and env maps.
 void FreeEnvMaps(void) {
     gEnvMapsLoaded = 0;
     if (gEnvMapRenderTarget != -2) {

@@ -134,6 +134,8 @@ public:
 #include "game/floatops.h"
 #include "game/aiflags.h"
 
+// Marks car's connected AI driver as asked by driver (its talk.car, read by ClearAiTalkCar) and keeps v in driver's
+// talk.f1 (read by GetAIYieldState); returns 0, doing neither, when car has no connected AI driver.
 int RequestAIYield(AIDriver* driver, int car, int v) {
     AIDriver* other_driver = gAiDrivers[car];
     int r = 0;
@@ -271,6 +273,8 @@ void AIDriver::OnImpulse(const RVec3* pt, const RVec3* imp, int a, u8* other) {
     }
 }
 
+// 1 when the headings cross (|dot of the mtx.rot.z axes| under 0.5) and b is further ahead along a's heading than a is
+// along b's, else 0. AIDriver::OnHit adds 0.1 to hitBrake on 1.
 int ShouldBrakeForCrossingCar(RigidBody* a, RigidBody* b) {
     int r = 0;
     if (FAbs(PSVECDotProduct(&a->mtx.rot.z, &b->mtx.rot.z)) < 0.5f) {
@@ -358,6 +362,7 @@ AICommand gAICommands[4] = {
     {"wreck", &AIDriver::Wreck},
 };
 
+// The "wreck" entry of gAICommands: an impulse along world z, applied 10 along world x from the car, so it also turns.
 void AIDriver::Wreck(void) {
     RVec3 pos;
     RVec3 at;
@@ -386,6 +391,8 @@ AIDriver::AIDriver(void) {
 void SetAiSteerDamping(AIDriver* driver, int on);
 void LogAiDriverEvent(AIDriver* d, const char* why);
 
+// Connects the driver (IDriver::Connect; SpringCar Init/Reset/SetController and HybridDriver::SwitchActive call
+// it): copies body->wheel_lock, sets body->steerYawDamping and Resets; when already connected it only prints a warning.
 void AIDriver::Connect(void) {
     if (connected) {
         DebugPrint("AIDriver::Connect(): Car %d: already connected!", index);
@@ -607,6 +614,8 @@ void SetAiThrottle(AIDriver* driver, f32 throttle) {
 }
 
 static inline s32 SignBit(f32 x) { return *(s32*)&x & 0x80000000; }
+// Steps ctl.steer toward steer (at most 0.2 a call); grows steerDamp by 0.1 (while under 2) when body->SteerAmount()
+// and ctl.steer differ in sign; scales ctl.steer by 1 - steerDamp (clamped 0..1), clamps it and sends it to the car.
 void ApplySmoothedAiSteering(AIDriver* driver, f32 steer) {
     f32 steer_delta = Clamp(steer - driver->ctl.steer, -0.2f, 0.2f);
     driver->ctl.steer += steer_delta;
@@ -710,6 +719,8 @@ void UpdateAiDisabledState(AIDriver* driver) {
 }
 
 
+// Starts a pit stop unless one is under way: pitStep 1, and pitLine now.trackHalf plus half gAiCarWidth (negated
+// when turn is 1), which BlendAiToPitLine steers toward. TryPitAiCar calls it.
 void StartAiPit(AIDriver* driver) {
     if (driver->pitStep == 0) {
         s32 pit_side = 1;
@@ -735,6 +746,8 @@ static inline f32 Blend(AIDriver* driver, f32 from, f32 to, AITune* tune) {
     return LerpClamped(from, to, (driver->now.time - driver->tuning.start) / tune->onT);
 }
 
+// Blends tuning.cur's passout, moveout, pushSens, lookahead and checks toward the tuning AIExceptions::Find gives for
+// now.travel, over that tuning's onT from when it last changed. RefreshAiDrivingState calls it.
 void UpdateAIExceptionBlend(AIDriver* driver) {
     AITune* e = driver->line->exc.Find(driver->now.travel);
     if (e != driver->tuning.to) {
@@ -757,6 +770,8 @@ void UpdateAIExceptionBlend(AIDriver* driver) {
 void UpdateAiDriverFlag(AIDriver* driver);
 void UpdateAiLineState(AIDriver* driver);
 
+// First step of UpdateAiDrivers for each AI car it updates, asleep ones and all under IsPhysicsFrozen() too: mode,
+// now.speed and now.time, the line state (awake ones only) and tuning blend; clears onOffsetLine and the aim.
 void RefreshAiDrivingState(AIDriver* driver) {
     UpdateAiDriverFlag(driver);
     driver->onOffsetLine = 0;
@@ -825,6 +840,8 @@ void LerpRVec3(AIDriver* d, AITarget* out, AITarget* a, AITarget* b, f32 t) {
     out->speed = Lerp(a->speed, b->speed, t);
 }
 
+// Eases from a to b and back over each period p of x (a at whole periods, b half way); ComputeAiGridTarget's speed
+// wobble uses it.
 f32 PingPongSmoothStep(f32 a, f32 b, f32 p, f32 x) {
     f32 s;
     x = (f32)fmod(x, p);
@@ -1096,6 +1113,8 @@ void ComputeAiDriveTarget(AIDriver* driver, AITarget* target) {
     }
 }
 
+// Builds drive.target (ComputeAiDriveTarget), turns it into the car's local x-z (x across, y ahead) and keeps its
+// direction, normalised, in drive.dir; UpdateAiDriveTargetForState runs it in step 0.
 void UpdateAiDriveTarget(AIDriver* driver) {
     ComputeAiDriveTarget(driver, &driver->drive.target);
     ToAiCarLocalXZ(driver, &driver->drive.target);
@@ -1421,6 +1440,8 @@ int IsPlayerCarBehind(int place) {
     return 0;
 }
 
+// On a throw of this car (AiCarThrown) with a 'PCAR' car at or behind its place: sets spinout_pending (a spinout once
+// a wheel is on the ground) and, half the time, also spins out now with a torque of random sign about its x axis.
 void ReactToAICarThrown(AIDriver* driver) {
     DeityBlob* p = driver->deity;
     if (IsPlayerCarBehind(p->State()->place)) {
@@ -1476,6 +1497,8 @@ void UpdateAiTruckAttitude(AIDriver* driver) {
 void UpdateAiCarControls(AIDriver* d);
 void UpdateAiStuckRecovery(AIDriver* driver);
 
+// Sets the car's controls for its step: UpdateAiCarControls and UpdateAiTruckAttitude in step 0, UpdateAiStuckRecovery
+// in step 1 (kAiStepStuck); UpdateAiDrivers runs it for awake cars while IsPhysicsFrozen() is 0.
 void UpdateAiControlsForState(AIDriver* driver) {
     switch (driver->step) {
     case 0:
@@ -1618,6 +1641,8 @@ void UpdateAiStuckRecovery(AIDriver* driver) {
 static inline int IsNan(f32 x) { return isnan(x); }
 static inline int IsFinite(f32 x) { return isfinite(x); }
 
+// Run first by ScanAiNearbyCars, before it clears the side cars: multiplies pass.nudge by nudgeDecay, and by 0.81 more
+// when the last scan found a side car with avoid.x on the nudge's side; records lastNudge.
 void DecayAiPassNudge(AIDriver* driver) {
     driver->pass.nudge *= driver->pass.nudgeDecay;
     int any = driver->avoid.right.valid || driver->avoid.left.valid;
@@ -2091,6 +2116,9 @@ void SetAiPassTarget(AIDriver* driver, const NearCar* nearby_car, f32 distance, 
 /* The other car has no AI driver or one that is not asleep. */
 static inline bool IsAwake(int car) { return !gAiDrivers[car] || !gAiDrivers[car]->asleep; }
 
+// Unless kAiNoPass: offers nearby_car to SetAiPassTarget and returns 1 when it is not a sleeping AI car, is over half a
+// car length ahead, and k later (pass.prediction_time, 0.5 or 1) is predicted within 1.2 car widths sideways and from 5
+// car lengths behind to 6 ahead. ScanAiNearbyCars calls it for the cars not close, until 8 have returned 1.
 int ConsiderPassTarget(AIDriver* driver, const NearCar* nearby_car) {
     int r = 0;
     if (!(driver->flags & kAiNoPass)) {
@@ -2113,6 +2141,7 @@ int ConsiderPassTarget(AIDriver* driver, const NearCar* nearby_car) {
     return r;
 }
 
+// Makes nearby_car the pass target unless this scan has one at a smaller distance (ConsiderPassTarget calls it).
 void SetAiPassTarget(AIDriver* driver, const NearCar* nearby_car, f32 distance, f32 predicted_distance) {
     int ok = 1;
     if (driver->pass.valid && distance > driver->pass.dist) {
@@ -2178,6 +2207,8 @@ void UpdateAiPass(AIDriver* driver, AITarget* target) {
     driver->pass.f154 = 0;
 }
 
+// When this car and its side cars number more than (int)tuning.cur.checks, sets talk.liftTimer on the left car's AI
+// driver if turn is 0, else on the right car's, when that side has one (ApplyAiSideClearance calls it).
 void CheckAiCrowdedSides(AIDriver* driver) {
     SideHit* left_hit = &driver->avoid.left;
     SideHit* right_hit = &driver->avoid.right;

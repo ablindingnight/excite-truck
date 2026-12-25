@@ -63,6 +63,8 @@ const char* MemCardCookieToString(u32 cookie) {
     return gCookieText;
 }
 
+// Registers size bytes at data as the save chunk cookie, with its version and event callback cb (may be 0); a cookie
+// added twice is fatal. Owners such as ident, options and stats add theirs.
 void AddMemCardChunk(u32 cookie, u32 version, void* data, s32 size, void (*cb)(int)) {
     DebugPrint("chunk: %s (%x) %d bytes", MemCardCookieToString(cookie), version, size);
     for (int i = 0; i < gMemCardChunkCount; i++) {
@@ -223,6 +225,8 @@ u32 GetMemCardFileSize(void) {
     return (total + 0x1FFF) & ~0x1FFF;
 }
 
+// The index of the registered chunk with cookie, or -1 when none has it or its version or size differs (logged as a bad
+// chunk format). MemCardSystemLoad checks each saved chunk with it.
 int FindMemCardChunk(u32 cookie, u32 version, s32 size) {
     for (int i = 0; i < gMemCardChunkCount; i++) {
         MemCardChunk* c = &gMemCardChunks[i];

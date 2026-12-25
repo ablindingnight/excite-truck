@@ -479,6 +479,7 @@ void ControlsTable::Fill(void) {
     Set(17, 0, "Restore Defaults", 0);
 }
 
+// Sets label to the binding text of input index selected (bound on pad 0), or to gNothingText when selected is -1.
 void ControlsChoiceFields::UpdateControlLabel(void) {
     if (selected == -1) {
         SafeStrCopy(label, gNothingText, 20);
@@ -498,6 +499,7 @@ void ControlsChoiceFields::Step(int direction) {
     UpdateControlLabel();
 }
 
+// Starts the cycler on the lowest input index whose binding has value's type and bits (-1 if none) and sets the label.
 ControlsChoiceFields::ControlsChoiceFields(const Binding* value) {
     selected = -1;
     int i = GetControlCount(this);

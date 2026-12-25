@@ -90,6 +90,7 @@ void LoadEveFile(const char* name);
 void SortEves(void);
 void FixupMyoEves(void);
 
+// Returns the gModeInfo entry (name, eve file, flags) for mode; panics when none (LoadEves and IsEveAllowed call it).
 ModeInfo* GetModeInfo(int mode) {
     int i;
 
@@ -120,6 +121,7 @@ void LoadModeEves(int mode) {
     LoadEves(mode);
 }
 
+// Frees each loaded eve file's table and marks the eves unloaded (gEveMode kEveNone); the track and event counts stay.
 void UnloadEves(void) {
     int i;
 
@@ -172,6 +174,7 @@ EventInfo* FindReserveEvent(int track, int n) {
     return NULL;
 }
 
+// Returns track's n-th enabled contest (n from 0; FixupMyoEves disables the make-your-own ones); panics when none.
 EventInfo* FindTrackEvent(int track, int n) {
     int k = 0;
     int i;
@@ -242,6 +245,8 @@ void LoadEves(int mode) {
     gEvesLoaded = 1;
 }
 
+// Whether ParseEveTable takes an "eve" or "myo_eve" node: yes under OptDirectToTrack; else when its "mode" text
+// contains the current mode's name, or by the mode's default_allow (1 only for arcade) when it has no "mode".
 BOOL IsEveAllowed(ValueNode* node) {
     if (OptDirectToTrack()) {
         return 1;

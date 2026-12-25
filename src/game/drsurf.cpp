@@ -150,6 +150,7 @@ u8* gVertexFormatDLCursor;   // format DL cursor
 u8 gGxEnvMapActive;
 s32 gYMorphVertexCount;   // y-morph vertices
 
+// Adds a job making n vertices from src into dst to q for ProcessDeformQueues; returns 0 (no room) at 0x400 jobs.
 static inline int Queue(DeformQueue* q, int n, void* src, void* dst) {
     if (q->count < 0x400) {
         DeformJob* j = &q->jobs[q->count++];
@@ -162,6 +163,7 @@ static inline int Queue(DeformQueue* q, int n, void* src, void* dst) {
     return 0;
 }
 
+// Skins n two-bone vertices into out: each pos plus its two gBoneVectors offsets, weighted by bone_weight_a/b / 255.
 static inline void Skin2(const SkinVtx* v, ValVec3* out, int n) {
     for (int i = n; i > 0; i--) {
         const ValVec3* a = &gBoneVectors[v->bone_vector_index_a];
@@ -196,6 +198,8 @@ void DrawSurfTwoTex(Surf* s) {
     GXCallDisplayList(s->dl, s->dlSize);
 }
 
+// Format 0xD: skins the vertices (Skin2) into a dynamic position array, then draws it with TEX0 and TEX1; nothing
+// is drawn when AllocDynData fails.
 void DrawSkinnedSurfTwoTex(Surf* s) {
     SkinVtx* v = (SkinVtx*)s->verts;
     int n = s->nverts;
@@ -229,6 +233,8 @@ void DrawUnskinnedSurfNrmTex(Surf* s) {
     GXCallDisplayList(s->dl, s->dlSize);
 }
 
+// Format 0xE: skins the vertices (Skin2) into a dynamic position array and draws it with NRM and TEX0; when
+// AllocDynData fails, draws them unskinned (DrawUnskinnedSurfNrmTex).
 void DrawSkinnedSurfNrmTex(Surf* s) {
     SkinVtx* v = (SkinVtx*)s->verts;
     int n = s->nverts;
@@ -244,6 +250,8 @@ void DrawSkinnedSurfNrmTex(Surf* s) {
     GXCallDisplayList(s->dl, s->dlSize);
 }
 
+// Format 0x13: skins the vertices (Skin2) into a dynamic position array, then draws it with CLR0 and TEX0; nothing
+// is drawn when AllocDynData fails.
 void DrawSkinnedSurfClrTex(Surf* s) {
     SkinVtx* v = (SkinVtx*)s->verts;
     int n = s->nverts;
@@ -296,6 +304,8 @@ static inline void ApplyMorph(ValVec3* o, const ValVec3& p, const Vertex* v) {
     AddScaledVec3(o, *o, b, wb);
 }
 
+// Format 0x15: moves each vertex by its two morph targets (ApplyMorph) into a dynamic position array, then draws it
+// with CLR0 and TEX0.
 void DrawMorphSurf(Surf* s) {
     MorphVtx* v = (MorphVtx*)s->verts;
     int n = s->nverts;
@@ -353,6 +363,7 @@ void DrawYMorphSurf(Surf* s) {
     }
 }
 
+// Sets o to v skinned by its two gBoneVectors offsets (weights / 255), then moved by its morph targets (ApplyMorph).
 static inline void SkinMorphVertex(ValVec3* o, const SkinMorphVtx* v) {
 
     const ValVec3* ba = &gBoneVectors[v->bone_vector_index_a];
@@ -366,6 +377,8 @@ static inline void SkinMorphVertex(ValVec3* o, const SkinMorphVtx* v) {
 
 }
 
+// Format 0x16: skins and morphs each vertex (SkinMorphVertex) into a dynamic position array, then draws it with CLR0
+// and TEX0.
 void DrawSkinMorphSurf(Surf* s) {
     SkinMorphVtx* v = (SkinMorphVtx*)s->verts;
     int n = s->nverts;
@@ -396,6 +409,8 @@ static inline void SkinYMorphVertex(ValVec3* o, const SkinYMorphVtx* v) {
     ApplyYMorph(o, p, v);
 }
 
+// Format 0x19: skins each vertex and moves its y by the morph deltas (SkinYMorphVertex) into a dynamic position array,
+// then draws it with CLR0 and TEX0.
 void DrawSkinYMorphSurf(Surf* s) {
     SkinYMorphVtx* v = (SkinYMorphVtx*)s->verts;
     int n = s->nverts;
@@ -487,6 +502,8 @@ void DrawUnskinnedSurfNrm(Surf* s) {
     GXCallDisplayList(s->dl, s->dlSize);
 }
 
+// Formats 0x10 and 0x12: skins the vertices (Skin2) into a dynamic position array and draws it with NRM only; when
+// AllocDynData fails, draws them unskinned (DrawUnskinnedSurfNrm).
 void DrawSkinnedSurfNrm(Surf* s) {
     SkinVtx* v = (SkinVtx*)s->verts;
     int n = s->nverts;
@@ -536,6 +553,8 @@ void DrawShadowVolumeSurf(Surf* s) {
     }
 }
 
+// Format 0x14: draws with CLR0 and TEX0 under two position matrices, gGxPositionMatrix moved off0 and off1 along x
+// (loaded as 3 and 6), then sets gGxResetCurrentMtx.
 void DrawOffsetMatrixSurf(Surf* s) {
     Mtx m;
     GXSetArray(GX_VA_POS, s->verts, 0xC);
@@ -599,6 +618,8 @@ static inline void SurfFog(Surf* s, int n, u32* col, f32* uv) {
     }
 }
 
+// Format 0x17: draws the surface with SurfFog's colours (low byte fading with camera distance) and shifted texture
+// coordinates, both in dynamic arrays; nothing when either cannot be allocated.
 void DrawDistanceFadedSurface(Surf* s) {
     int n = s->nverts;
     u32* col = (u32*)AllocDynData(n * sizeof(*col));
@@ -1063,6 +1084,8 @@ void drSurfDraw(Surf* s) { DrawSurfByFormat(s); }
 
 void drSurfDrawTwoPass(Surf* s) { DrawSurfTwoPass(s); }
 
+// Readies a loaded model element's surface (mrModelFixup): swaps its magic and, for 'NDL2', fixes it up from base
+// (FixupVertexSurf); any other magic panics "gx: %s has bad surf type %s" with name.
 void FixupSurf(Surf* s, u32 base, const char* name) {
     SwapWord(s);
     Surf* t = CheckSurfaceMagic(s);

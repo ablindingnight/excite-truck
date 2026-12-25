@@ -567,6 +567,8 @@ void CarSel::AddSelectionItem(CarSelItem* item) {
     Refresh();
 }
 
+// RollPanel's choice list: no rows, active, row 0 current; copies *slot to the car screen's slot and shows the
+// controller socket's name (blank when negative). car is RollPanel's CarUIScreen.
 CarSel::CarSel(s32* slot, u8* car) {
     this->car = (CarUIScreen*)car;
     this->count = 0;
@@ -616,6 +618,8 @@ StatPanel::StatPanel(void) {
     }
 }
 
+// RollPanel's colour chooser: starts at colour *sel with no car, takes the next gColorPickCount as its GetVehicleColor
+// slot (the destructor gives it back) and holds "caricona.art"; ShowColor writes through rgb and sel.
 ColorPick::ColorPick(u32* rgb, s32* sel, CarUIScreen* scr) : MenuWidgetBase(1) {
     vehicle = 0;
     color = *sel;
@@ -824,6 +828,8 @@ int CarPicker::Unlocked(void) {
 
 
 
+// Opens the roll call with both players in: clears gRollCallDone, gives group i controller i at state 2, and zeroes
+// prev so UpdateFocus sets every group's widgets again.
 void JoinLeaveWidget::Enter(void) {
     gRollCallDone = 0;
     for (int i = 0; i < 2; i++) {

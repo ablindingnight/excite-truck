@@ -49,6 +49,7 @@ CollVolume::CollVolume(void) {
 
 void CollVolume::SetStatePacketOffset(s32 packet_offset) { draw_state_offset = packet_offset; }
 
+// Starts the volume on description d (type d->kind) with no shapes; Inits such as RigidBody's and PhobStatic's call it.
 void CollVolume::Init(BodyDesc* d) {
     desc = d;
     offset.x = 0.0f;
@@ -63,6 +64,8 @@ void CollVolume::Init(BodyDesc* d) {
     ResetGroundHint(hint);
 }
 
+// Resets the volume and its shapes, rebuilding world with prev set equal to it (RigidBody::Reset calls it; it is also
+// a PhobStatic's own Reset, which ResetRacePhysics calls).
 void CollVolume::Reset(void) {
     int i;
     packet_flags = 0;
@@ -105,6 +108,8 @@ static inline f32 Deq(u16 u, f32 lo, f32 hi) { return LerpRange(0.0f, 65535.0f, 
 
 void LerpRMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t);
 
+// Places the volume between two packed states that FillPacket wrote, from cur at t 0 toward b at t 1, then runs
+// Transform and sets both sizes to 0x14. RigidBody::ApplyPackets calls it.
 void CollVolume::ApplyPackets(const RPacket* cur, const RPacket* b, f32 t, s32* cur_size, s32* prev_size) {
     ValMatrix cur_frame;
     ValMatrix prev_frame;
@@ -129,6 +134,7 @@ void CollVolume::Update(void) { Transform(); }
 void CollVolume::PostUpdate(void) {}
 
 
+// Moves world to prev and rebuilds world from mtx and offset; an active rigid body also updates its shapes' positions.
 void CollVolume::Transform(void) {
     prev = world;
     MulVecM(&world.pos, &offset, &mtx.rot);
@@ -161,6 +167,8 @@ void CollVolume::Xform(RVec3* out, const RVec3* in) {
 
 PhobStatic::PhobStatic(void) {}
 
+// Inits a static volume from d, a BoxVolDesc: takes its mtx and, for shape 0, adds one BoxShape of its half sizes;
+// any other shape logs "Collision volume:  Not supported" and gets none.
 void PhobStatic::Init(BodyDesc* d) {
     CollVolume::Init(d);
     const BoxVolDesc* desc = (const BoxVolDesc*)d;

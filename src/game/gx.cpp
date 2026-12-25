@@ -397,6 +397,8 @@ int ResetDisplayAndFlush(int reset, int) {
 
 void OnGxDrawDone(void) { gGxDrawDone = 1; }
 
+// For OnGxDrawSync: token 1 (BeginGxFrame) starts the draw timer and clears gGxDrawDone; 2 (FinishGxFrame) stores the
+// draw time in gDMALastDrawTime, smooths it into gDMADrawTime and resolves the visibility tests.
 void HandleDrawSyncToken(u16 token) {
     switch (token) {
     case 1:
@@ -467,6 +469,8 @@ void CheckGpHangState(void) {
     }
 }
 
+// Runs on each pre-retrace (OnGxPreRetrace): counts gRetracesWaited while FinishGxFrame waits, and halts the program
+// after 10 calls in a row with the GP FIFO over its high watermark and no new overflow.
 void CheckGraphicsHang(void) {
     GXBool overhi;
     GXBool dummy;
@@ -1011,6 +1015,8 @@ s32 AddLightSet(const ValMatrix* view) {
     return n + 1;
 }
 
+// Makes light set `set` (the number AddLightSet returned) current: its matrix as the model matrix and its saved light;
+// 0 gives the identity model matrix and keeps the light as it is.
 void UseGxLightSet(u32 set) {
     if (set == gGxLightSet) {
         return;
@@ -1073,6 +1079,7 @@ void SetScreenshotTiles(s32 tx, s32 ty, u8 raw) {
 
 void fn_802D08C4(u8 on) { lbl_8055FD78 = on; }
 
+// Sets GX culling for mode 1 (GX_CULL_FRONT) or 2 (GX_CULL_BACK), else none; SwapCullMode calls it.
 void SetCullMode(int mode) {
     int m;
     switch (mode) {
@@ -1095,6 +1102,8 @@ void SetCullMode(int mode) {
 // Writes one screenshot tile (x, y in the full w x h image); empty in this build.
 void WriteScreenshotTile(s32 fd, int x, int y, int w, int h) {}
 
+// Writes the header of an uncompressed 24-bit w x h TGA to fd, its 16-bit fields byte-swapped; TakeGxScreenshot calls
+// it at a non-raw screenshot's first tile.
 void WriteTgaHeader(s32 fd, int w, int h) {
     TGAHeader hdr;
     memset(&hdr, 0, sizeof(hdr));
@@ -1867,6 +1876,8 @@ void ApplyGxBlendMode(void) {
     gGxTexState.dirty = 1;
 }
 
+// Starts the shadow alpha pass for BeginShadowAlphaDraw: alpha-only writes with TEV alpha 4, z test GEQUAL with no z
+// update; UpdateRenderState does nothing while gShadowAlphaPass is set. Ignores its argument; returns 1.
 int BeginShadowAlphaPass(int) {
     gShadowAlphaPass = 1;
     GXSetColorUpdate(GX_FALSE);
@@ -1897,6 +1908,8 @@ void SetupRenderState(void) {
     GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
 }
 
+// Puts GX back around direct GX work (such as EndGroundDraw, EndGlare and RenderBinkMovie), resetting state such as the
+// alpha compare, texture coordinates and TEV stage 0, and marks the cached state dirty so it is sent again.
 void ResetGxState(void) {
     ResetAlphaCompare();
     gGxLightingDirty = 1;
@@ -2017,6 +2030,8 @@ void ResolveVisTests(void) {
     gVisTests.count = 0;
 }
 
+// Takes a free visibility test with vis 0 and the rate UpdateVisTest eases vis by; panics when all 0x40 are in use. The
+// first argument is ignored (sunflare.cpp passes the sun sprite's texture).
 VisTest* AllocateVisibilityTest(void*, f32 rate) {
     VisTest* t = 0;
     for (int i = 0; i < 0x40; i++) {

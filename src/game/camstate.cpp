@@ -144,6 +144,8 @@ void UpdateCameraFrameFromCar(CamRec* cr) {
     AddVec3(&cr->pose.pos, cr->pose.pos, world_offset);
 }
 
+// Overhead view (kCamOverhead, kCamOverhead2): above the car frame's position, 10.1 up for kCamOverhead and 50 for
+// the other, turned a quarter turn about x; zeroes vel.y. The int is not read.
 void UpdateOverheadCamera(int unused, CamRec* cr) {
     cr->pose.Identity();
     TurnEuler(&cr->pose.rot, RVec3(M_PI / 2.0f, 0.0f, 0.0f));
@@ -258,6 +260,8 @@ void AdjustCameraForGround(CamRec* c, const ValVec3* move) {
 
 void UpdateTvZoomCamera(CamRec* p) { UpdateCameraOrientation(p, -1.0f, -1.0f, -1.0f, 0.0f); }
 
+// The TV close-up camera (kTvCamCloseup): brought within Ft(600) of the car, then aimed at look_at, moved toward 25
+// from it and given the fov for zoom 6 (UpdateCameraOrientation).
 void UpdateTvCloseupCamera(CamRec* cr) {
     ValVec3 d;
     SubtractVec3(&d, cr->pose.pos, cr->carFrame.pos);
@@ -337,6 +341,8 @@ void SetupReverseWheelCameraPose(CamRec* cr) {
     cr->fov = DegToRad(fovv);
 }
 
+// The TV butt camera (kTvCamButt): the car frame moved and turned by its own offset, rotation vector and fov
+// preset, as SetupFixedCameraPose does.
 void SetupButtCameraPose(CamRec* cr) {
     CamPreset preset = {{-1.0f, 0.9f, -3.2f}, {5.8f, 63.6f, 1.8f}, 87.75f};
     cr->pose = cr->carFrame;

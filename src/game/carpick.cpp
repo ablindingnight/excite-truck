@@ -81,6 +81,7 @@ struct CarPickScreen {
 
 CarPickScreen* gCarPickScreen;
 
+// Returns 1 when one of the three career lists has a cup i that is open or not gated, else 0.
 static inline int AnyShown(int i) {
     for (int j = 0; j < 3; j++) {
         if (i < gCarPickScreen->lists[j]->Count()) {
@@ -93,6 +94,7 @@ static inline int AnyShown(int i) {
     return 0;
 }
 
+// Returns 1 when one of the three career lists has cup i open, else 0.
 static inline int AnyOpen(int i) {
     for (int j = 0; j < 3; j++) {
         if (i < gCarPickScreen->lists[j]->Count()) {
@@ -131,6 +133,7 @@ inline CarPickScreen::CarPickScreen(void) {
     set = LoadCarIconTable();
 }
 
+// Unregisters the screen, deletes its six icon widgets and drops a gCarIcons reference, deleting the table at zero.
 inline CarPickScreen::~CarPickScreen(void) {
     gCarPickScreen = 0;
     for (int k = 0; k < 6; k++) {
@@ -292,6 +295,8 @@ static inline void HighlightBest(void) {
     }
 }
 
+// Runs as the records dialog opens: for each cup i, hides group 0x10 + i when no career list shows it (open or not
+// gated) and group 0x1A + i when none has it open, then highlights each row's best difficulty.
 void HideUnavailableCups(void) {
     for (int i = 0; i < gCarPickScreen->all->Count(); i++) {
         if (!AnyShown(i)) {

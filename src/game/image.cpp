@@ -13,6 +13,7 @@
 
 u8 gImageNameWarned;
 
+// The art set called name (gArtGet), or 0 for a name longer than 15 characters, which is reported only the first time.
 gArtSet* gxGetImage(const char* name) {
     if (strlen(name) > 15) {
         if (!gImageNameWarned) {

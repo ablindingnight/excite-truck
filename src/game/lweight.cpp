@@ -152,6 +152,7 @@ void SaveMaterialMapTgas(void) {
     SaveWeightImage("matmap2", 3);
 }
 
+// Logs w's six weights and adj when they do not add up to 255 (PaintLayerWeight passes the painted layer as adj).
 void CheckWeightSum(const u8* w, int adj) {
     u32 sum = 0;
     for (int i = 0; i < 6; i++) {

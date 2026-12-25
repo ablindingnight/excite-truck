@@ -183,6 +183,7 @@ void ComputeFanCellMaterial(short x, short z, int size) {
     SetMaterial(GetFanCell(x, z, size), mask, best);
 }
 
+// Without a loaded faninfo.fnf, sets every cell of each grid (sizes 4 to 64) to material 1 only, present and dominant.
 void FillDefaultFanCells(void) {
     if (!gFanInfoLoaded) {
         for (short s = 4; s <= 0x40; s *= 2) {

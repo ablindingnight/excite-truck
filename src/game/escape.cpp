@@ -205,6 +205,7 @@ void InitEscapeMenu(void) {
     gMissingController = -1;
 }
 
+// Frees what InitEscapeMenu made, clears the active, confirming and missing-controller flags (gameloop_end calls it).
 void FreeEscapeMenu(void) {
     if (gPauseOnSound) {
         delete gPauseOnSound;

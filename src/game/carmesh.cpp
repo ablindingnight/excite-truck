@@ -42,6 +42,7 @@ void FixMeshHeaders(PSysDesc* m, u32 base) {
     }
 }
 
+// Gets the 'CMsh' car mesh called name, swapping and fixing it on first fetch; panics when missing or not version 0.
 CarMesh* LoadCarMesh(const char* name) {
     u32 version = 0;
     bool swap = true;

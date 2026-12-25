@@ -185,6 +185,7 @@ CarLayout* LoadCarLayoutBounds(const char* car, int unused) {
     return l;
 }
 
+// Returns car's layout from gCarLayouts (name matched case-insensitively) with one more reference, else loads it.
 CarLayout* FindOrLoadCarLayout(const char* car, int unused) {
     CarLayout* l;
     for (l = gCarLayouts; l; l = l->next) {
@@ -201,6 +202,7 @@ CarLayout* FindOrLoadCarLayout(const char* car, int unused) {
 
 CarLayout* GetCarLayout(const char* car) { return FindOrLoadCarLayout(car, 0); }
 
+// Drops one reference to layout l; at zero, unlinks it from gCarLayouts and frees it (~CarBody and ~CarModel call it).
 void DecrementLayoutReference(CarLayout* l) {
     if (--l->refs == 0) {
         CarLayout** layout_link = &gCarLayouts;

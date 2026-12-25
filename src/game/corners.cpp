@@ -141,6 +141,7 @@ void Corner::Stop(void) {
     vel = RVec3(0.0f, 0.0f, 0.0f);
 }
 
+// Hands out the next corner of gCornerAllocator's newest block, first adding a block of 64 when it is full or absent.
 Corner* AllocateCornerFromPool(void) {
     CornerPool* pool = gCornerAllocator;
     if (!pool->head || pool->head->count == 64) {

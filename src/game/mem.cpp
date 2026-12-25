@@ -149,6 +149,7 @@ u32 MemAlignUp(u32 x, u32 a) { return (x + a - 1) & ~(a - 1); }
 
 void MemDebugMark(const char* name) {}
 
+// Sets gMem1Heap and gMem2Heap up over the MEM1 and MEM2 arenas and returns 1; KernelInit's argument is unused.
 int InitializeMemorySystem(u32 unused) {
     void* base0;
     void* base1;
@@ -302,6 +303,7 @@ void VerifyHeap(void* p) {}
 
 }  // extern "C"
 
+// Starts the heap empty over s bytes at b (InitializeMemorySystem does MEM1 and MEM2); a null b is fatal unless s is 0.
 void StackHeap::Init(void* b, u32 s) {
     size = s;
     used = 0;
@@ -321,6 +323,8 @@ void StackHeap::Init(void* b, u32 s) {
     }
 }
 
+// Logs the heap's peak use and address range; a block still allocated is fatal ("Memory not freed", after a Dump),
+// else base is cleared. ShutdownMemorySystems calls it for both heaps.
 void StackHeap::Shutdown(void) {
     DebugPrint("stackmem: Max alloc: %dK  Highest address: 0x%x (%dK)", peak / 1024, highest,
                 (u32)(UPtrInt)highest >> 10);
@@ -498,6 +502,7 @@ void LightStack::Init(void* b, u32 s) {
     peak = 0;
 }
 
+// Pads the light stack with a freed "internal" block so the next block's data starts a multiple of align past base.
 void LightStack::Align(s32 align) {
     u8* b;
     s32 old = used;
@@ -539,6 +544,7 @@ void* LightStack::Alloc(s32 s, const char* name, int type) {
 }
 
 
+// Pops freed blocks off the top of the light stack until the top block is in use or the stack is empty; Free calls it.
 void LightStack::Collapse(void) {
     while (Used() > 0) {
         u8* blk = Top();
