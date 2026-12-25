@@ -75,6 +75,9 @@ bool ShouldShowLapBanner(void) {
 
 
 
+// Lays the banner line across pos (perpendicular to dir), reaching start.mod's x width (20 with no model) to each
+// side, with both ends at ground height; gZoneLineMatrix sits midway at the higher end's height with x along the line
+// (reversed under race option flag 2) and y up. InitLapBanner and SetLapBannerLine call it.
 void SetZoneLine(const V2* pos, const V2* dir) {
     V2 n = *dir;
     Perpendicular(&n);
@@ -149,6 +152,9 @@ static inline s32 LapShown(int view) {
     return gLapDisplays[view].shown;
 }
 
+// Tracks the drawn view's car's lap, showing the old lap for 3 s after each lap change (a new car or a lower lap shows
+// at once), and draws the banner model at gZoneLineMatrix: "finish.mod" once the shown lap reaches the race's laps (or
+// with free laps on), else "start.mod", "lap2.mod" or "lap3.mod" for laps 0 to 2. Nothing when gLapBannerOn is 0.
 void UpdateAndDrawLapBanner(void) {
     if (!gLapBannerOn) {
         return;

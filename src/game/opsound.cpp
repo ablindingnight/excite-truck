@@ -105,6 +105,9 @@ void HideSoundMenuGroups(void) {
 
 void sound_menu_exit(struct Window*) {}
 
+// Reads the option section 4 (SOUND) settings into their globals: music_enabled, music_volume, spotter_volume,
+// effects_volume and quality (each applied as soon as it is read), tire_volume, video_volume and race_music_enabled;
+// one not there yet is created from the default (off, volumes 1, quality 0, race music 1).
 void LoadAudioSettings(void) {
     gOptionsMusicEnabled = 0;
     SyncOptionBool(4, "music_enabled", &gOptionsMusicEnabled);
@@ -222,6 +225,9 @@ void SoundOptions::Enter(void) {
     UpdateMixerName();
 }
 
+// Applies a watched value the menu changed (keys set in Enter): 2 keeps the mixer index below GetMixerCount(), selects
+// that mixer and updates mixerName; 3 sets the music player volume, 0 the effects volume, 1 the sound quality; 4 plays
+// the announcer sample again (when loaded) at the new volume. 5 and 6 (tire, video) do nothing here.
 void SoundOptions::Changed(int item, void* value) {
     switch (item) {
     case 2:

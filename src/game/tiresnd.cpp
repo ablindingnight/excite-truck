@@ -33,6 +33,8 @@ TireSound::~TireSound(void) {
     }
 }
 
+// Sums, over the wheels whose surface sound is 0, how far comp is past 0.8 (at most 0.25 each) and plays the squeal
+// looped at that volume and pitch 1 while the sum is above 0.001, else stops it; then updates the road sound, if any.
 void TireSound::Update(void) {
     f32 sum = 0.0f;
     for (int i = 0; i < 4; i++) {

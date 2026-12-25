@@ -64,6 +64,9 @@ struct Sw2 {
 #include "game/swfanim.h"
 
 
+// Draws one placed item: its shape's 3 or 4 points through the item's 2x3 matrix, moved so 320,240 is the origin with
+// y up, as a triangle or quad in the shape's texture under the top UI context's matrix; the shape colour goes through
+// the item's colour transform (channel * mul * 2 / 255 + add * 2, clamped).
 void SwfAnim::DrawItem(const Sw2Item* item) {
     ValVec3 pts[4];
     TVtx v[4] ALIGN(16);

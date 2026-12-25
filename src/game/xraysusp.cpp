@@ -68,6 +68,9 @@ f32 GetModelHeight(int model) {
 
 void DrawXraySuspensionSide(XraySide* suspension_side, const ValMatrix* root, const ValMatrix* wheel);
 
+// Loads the chassis model and the "spin_l.mod" / "spin_r.mod" hubs; for the left (-1) and right (1) sides makes the
+// chassis joints "mount_ul" / "mount_ur", "mount_ll" / "mount_lr", "shock_ul" / "shock_ur" and "springl" / "springr",
+// plus "shaft" and "spring" under the lower mount, keeping that spring model's height as springLen.
 XraySusp::XraySusp(const char* model) {
     ctx = new ("xray_context") XrayContext;
     ctx->model = mrModelLoad(model, 0, 0);
@@ -170,6 +173,9 @@ void DrawXraySuspensionSide(XraySide* suspension_side, const ValMatrix* root, co
 
 
 
+// Moves the car pose by (wheel 1's z - 55 in) along its z and (wheel 1's tire radius - 14 in) along its y and draws the
+// x-ray chassis there with bone vectors (half, 0, 0) and (-half, 0, 0), half being wheel 1's x - 30.25 in; then draws
+// each side's suspension half to the left and right, against wheels 0 and 1.
 void DrawXraySusp(XraySusp* x, const CarDrawState* car, WheelMod* const* wheels) {
     XrayContext*& ctx = x->ctx;
     f32 back = car->wheels[1].pos.z - In(55.0f);

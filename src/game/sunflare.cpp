@@ -160,6 +160,9 @@ void UpdateSunFlareVisibility(FlareSet* flare_set, const RVec3* sun_position, f3
     }
 }
 
+// Draws the sprite as a quad of its radius at its screen position, alpha faded from full within 0.2 of the screen
+// width from the centre to a quarter at the edge, then by the sun's visibility test (gSunSprite.obj). The sun's quad
+// sits at 45 degrees; a flare's turns with (x - y) / 50.
 void DrawFlareSprite(const Sprite* sprite, int sun) {
     RVec3 p = sprite->pos;
     RVec3 u;
@@ -192,6 +195,9 @@ void DrawFlareSprite(const Sprite* sprite, int sun) {
     }
 }
 
+// Lays the flares on a rod of rodLength on the line from the sun through the point pivotDepth ahead of the camera,
+// ending pivotDepth past it: flare i at i / count of the way, moved by its slide times the sun's screen x / width
+// (clamped to the rod). Each visible flare that lands on screen is drawn with its texture.
 void DrawLensFlares(FlareSet* flare_set) {
     ValMatrix* c = GetCameraMatrix();
     RVec3 pivot;

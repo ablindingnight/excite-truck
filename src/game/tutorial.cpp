@@ -658,6 +658,8 @@ int handle_tutorial_restart_key(int key) {
     return 0;
 }
 
+// With the challenge list layout loaded, draws the popup_box (0x96FFFFFF) and popup_title boxes with popup_box_art,
+// the message at popup_msg wrapped to popup_box's width less 34, the title in popup_title_elem and "continue".
 void DrawTutorialPopup(const char* title, const char* msg) {
     if (gChallengeListLayout) {
         GartElem* box = gChallengeListLayout->FindBox("popup_box");
@@ -693,6 +695,9 @@ int CountChallengesBeforeSet(int n) {
 
 void CreateTutorialChallenges(void);
 
+// Reads the save slot's tutorial_level (default 1) into gTutorialLevel and gTutorialLevelReached, clears the new-level
+// and skip flags, creates and inits the challenges; the current task is the list (index 0) when there are challenges,
+// otherwise none (index -1).
 void InitTutorial(void) {
     int i;
     int slot = IdentGetCurrentSlot();
@@ -1037,6 +1042,9 @@ inline void Challenge::Collect(void) {
     }
 }
 
+// After ChallengeBase::Update, until done: collects tokens and counts time, setting result 3 once time reaches limit
+// and 1 when got >= needed while ready. Once done: first returns to the car camera and finishes every car, then counts
+// endTime; on cont, raises gTutorialLevel if the next level was passed, goes back to the list and restarts the physics.
 inline void Challenge::Update(void) {
     ChallengeBase::Update();
     if (!IsDone()) {
@@ -1086,6 +1094,9 @@ static inline f32 InitBoundaryEdgeSquaredLength(const V2* pts, const Bound* boun
 
 }  // namespace
 
+// Makes the token a line on the boundary p: ends are the longest edge's end points at height 0 and mid their middle;
+// dir is the unit normal of that edge, signed by the turn the boundary makes at the next point (Collect counts a
+// crossing only with the car's velocity along dir). Clears crossed and arms the token.
 inline void TutorialToken::SetLine(Bound* p, const V2* points) {
     path = p;
     int best = -1;
@@ -1146,6 +1157,9 @@ inline void TutorialToken::SetLine(Bound* p, const V2* points) {
 
 namespace {
 
+// Loads "growcoin.mod" (radius is half its largest box size; a failed load is only logged), "zonelite.tex" and
+// "levelup.sfx", reads draw_pillars and pillar_color ("#" hex, -1 when unreadable), and with an "end" child makes a
+// line token from its boundary and adds one to needed.
 inline void Challenge::Init(void) {
     ValueNode* n;
     const char* name = "growcoin.mod";
@@ -1376,6 +1390,9 @@ inline void ChalList::Start(void) {
                DrawTutorialPopup, 0);
 }
 
+// Tries popup 8 once when gTutorialLevel is past CountMandatoryChallenges but gTutorialLevelReached is not. Holds every
+// car braked at rest at (0, 999 + 20 * i, 0). On a pick, clears the open request, marks done and starts challenge sel
+// (physics mode 0x8002), or for the exit entry fades out and ends the race unless a fade is already running.
 inline void ChalList::Update(void) {
     int i;
     if (gTutorialLevelReached <= CountMandatoryChallenges() && gTutorialLevel > CountMandatoryChallenges() && !told) {
@@ -1484,6 +1501,9 @@ inline void ChalList::DrawEntries(TextElem* e1, TextElem* e2, GartElem* but, Gar
     }
 }
 
+// With exit set, draws the "Tutorial:EXIT_HEAD" / "Tutorial:EXIT_BODY" popup; otherwise pulses the UI while the fade
+// alpha is above 100, draws the bars, mode_title, the event's friendly_name as list_title, "continue" and the entries.
+// Returns 1.
 inline int ChalList::Draw(int a) {
     if (exit) {
         DrawTutorialPopup(GetLocalizedString("Tutorial:EXIT_HEAD"), GetLocalizedString("Tutorial:EXIT_BODY"));
@@ -1517,6 +1537,9 @@ inline int ChalList::Draw(int a) {
 struct V2;
 namespace {
 
+// Gives car idx its respawn place from the node's "place_%d" triangle: the middle of its longest side facing the far
+// corner, moved onto racing line 0 and turned along it unless on_racingline is off, put on the ground with "speed" mph
+// forward (kept in speed[idx]). Returns 1, or 0 with speed[idx] 0 when there is no such child.
 inline int ChallengeBase::Query(void* carp, int idx, int c) {
     speed[idx] = 0.0f;
     if (node) {

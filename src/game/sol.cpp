@@ -89,6 +89,9 @@ void GetBoxEndsOnGround(CollShape* shape, RVec3* a, RVec3* b) {
 
 CollShape* GetStaticCollShape(StaticCollObject* obj) { return obj->shape; }
 
+// For each linkable box in the list ('BOX ' with surface 0x6E), compares its two ends on the ground (centre plus and
+// minus half.z along rot.z, y 0) with those of every linkable box, itself included: ends closer than 0.1 set 1 (+z end)
+// or 2 (-z end) in linked_ends of the box each end belongs to, so every linkable box gets both from itself.
 void LinkTouchingBoxEnds(StaticCollObject* list) {
     for (StaticCollObject* obj = list; obj; obj = obj->next) {
         if (IsLinkableStaticBox(obj->shape)) {
@@ -124,6 +127,9 @@ void LinkTouchingBoxEnds(StaticCollObject* list) {
     }
 }
 
+// Files the object (its bounds are in gSolObjectBounds) under quadtree cell x0..x1, z0..z1: bounds touching one
+// quadrant go down into that child; touching several, the object is kept here as an entry if the cell's longer side
+// is under 50, else it goes into each touched child. Touching none is fatal. Children are made as needed.
 void add_object(StaticCollObject* phob, s32 index, QuadTree* tree, int depth, f32 x0, f32 z0, f32 x1, f32 z1) {
     f32 cx = 0.5f * (x0 + x1);
     f32 cz = 0.5f * (z0 + z1);
@@ -175,6 +181,9 @@ void add_object(StaticCollObject* phob, s32 index, QuadTree* tree, int depth, f3
     }
 }
 
+// Writes quadtree cell t into node i of gSolFlatten.cells: first..end over its entries' object indices (appended to
+// the index table), child the node where its four children start (reserved after the nodes so far) or 0 for a leaf;
+// then flattens the children there.
 void FlattenSolQuadTree(QuadTree* t, int depth, int i) {
     if (i >= gSolFlatten.cellCount) {
         gSolFlatten.cellCount = i + 1;
@@ -245,6 +254,9 @@ int CountStaticCollObjects(StaticCollObject* obj) {
     return n;
 }
 
+// Builds the track's "SOL" block from the static object list: links touching box ends, builds the quadtree once to
+// count its cells and entries, allocates the block (SolGroup, object pointers, u16 index table, nodes; freed by
+// FreeSolTable), builds the tree again over the block's objects and flattens it in, clears *head and returns the block.
 SolGroup* BuildStaticCollisionTable(StaticCollObject** head) {
     ResetSolTables();
     LinkTouchingBoxEnds(*head);

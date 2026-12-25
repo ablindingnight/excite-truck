@@ -176,6 +176,9 @@ void GetMapDefaults(f32* half, f32* scale) {
     *scale = 1.0f;
 }
 
+// Fills gTrackMapCircle and takes a reference (the first makes the shared start/finish marker). If "trackmap.val"
+// exists, sets up gTrackMaps[player] from its "TrackMap" node (origin moved back by half of tex_size), makes the render
+// target, loads the textures, renders the map texture once and makes the truck icons; otherwise returns 0.
 TrackMap* CreateTrackMap(int player) {
     const char* name;
     ValueTable* table;
@@ -230,6 +233,8 @@ TrackMap* CreateTrackMap(int player) {
     return 0;
 }
 
+// Drops a reference (the last deletes the shared start/finish marker) and resets all 16 placed markers; with a map,
+// forgets its textures, destroys its render target and deletes its truck icons, setting each back to -2 or 0.
 void FreeTrackMap(TrackMap* map) {
     int i;
     if (--gTrackMapRefCount == 0) {
@@ -589,6 +594,9 @@ void DrawRacingLinesOnMap(f32 width) {
 
 void SetTrackMapPass(int pass) { SetGxAlphaUpdate(pass); }
 
+// Renders the racing lines (lineWidth wide) into the map's render target, cleared to 0xFFFFFF with fog off, looking
+// straight down on the world origin from the height at which a 20 degree view spans width: once with lineTex, then
+// again with line2Tex with alpha updates off.
 void RenderTrackMapTexture(TrackMap* map) {
     ValMatrix cam;
     f32 fov;

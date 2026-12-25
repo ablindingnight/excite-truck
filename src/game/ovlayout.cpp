@@ -141,6 +141,8 @@ int CountNamedChildren(ValueTable* table, const char* name) {
 extern const f32 kLayoutLeftLimit;
 extern const f32 kLayoutWideOffset;
 
+// Gives x - 320 + gOverlayOffsetX. On a widescreen or letterbox display it also subtracts kLayoutWideOffset for just 2
+// and adds it for just 1 (bit 0x20 ignored); just 0 picks 2 when x - 320 is below kLayoutLeftLimit, 1 when above 180.
 f32 OverlayToScreenX(f32 x, int just) {
     x -= 320.0f;
     if (IsWidescreen() || IsLetterbox()) {
@@ -803,6 +805,9 @@ ChannelHandler<TextElem> gTextChannelHandler;
 ChannelHandler<GartElem> gGartChannelHandler;
 FixedSimpleArray<Layout*, 40> gEditorLayouts;
 
+// Makes the overlay editor's handle rects and edit context: Move and Resize handles for each art element; Move, Scale
+// and colour channel handles for each text; Move, Resize and channel handles for each gart; and last the 40 x 15
+// "Save" button (cmd) at 0, 0.
 void Layout::BuildEditRects(void) {
     EditRect* edit_rect;
     int art_rect_count = arts->count * 2;
@@ -1255,6 +1260,9 @@ void OvEditModeEnter(void) {}
 
 void OvEditModeLeave(void) {}
 
+// Draws the commands against the layout (nothing without one): each box_cmd as an overlay box in its colour with its
+// art set (when the box and the set are both found), then each gart_cmd (art set art, part idx, at elem), then each
+// text_cmd's text at its elem.
 inline void OverlayCmd::Draw(void) {
     BoxCmd* c;
     int i;

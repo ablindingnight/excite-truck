@@ -326,6 +326,9 @@ inline void SkidType::Start(int idx, EfxCar* car, EfxWheel* w) {
     total += 2;
 }
 
+// While wheel wi of the car is in contact on a terrain with a skid type and its compression is over that type's
+// skid_thresh, lays skid marks: a new skid starts with Start (an off and an on point), then a point is appended once
+// 0.2 s pass since the slot's last append, the newest one following the wheel in between. Else the slot type is -1.
 void UpdateWheelSkid(const EfxEntry* car_entry, int wi, f32 now) {
     EfxWheel* w;
     int type;

@@ -266,6 +266,9 @@ CollShape* CreateTreeVolume(const TCyl* cylinder, int id, f32 scale) {
     return s;
 }
 
+// Sets the tree's matrix and its cylinder frame from the placement and registers it with RegisterTreeHit. When
+// gTreesCollide, adds a "tree-volume" solid (surf) with that handle as event and sets drop to mtx.pos.y less its y; a
+// tree_run type not of surface 0x74 adds one more, radius 7.5 and half 2.5 larger, surface 1003. Else vol, drop are 0.
 void InitTreeRec(TreeRec* tr, const TRot* placement, const TreeType* tree_type) {
     ValMatrix m;
     TransformTreeMatrix(&tr->mtx, &m, (RVec3*)tr, placement, tree_type);
@@ -411,6 +414,8 @@ static inline TreeSet* CreateTreeSet(TListEntry* entry, TreeType* tree_type) {
     return s;
 }
 
+// Gets "treelist.trl" ('TLST'), which must be version 2 (any other is fatal), byte-swaps and relocates it when it comes
+// swapped, and gives each tree type the tree set of the list entry with its name (0 when there is none).
 void LoadTreeListFile(void) {
     u32 version = 0;
     bool swapped;

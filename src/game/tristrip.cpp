@@ -100,6 +100,8 @@ int BeginPrecipStrip(int unused, const ValVec3* dir, f32 width, u8 alpha) {
     return 1;
 }
 
+// Adds one precipitation streak quad as two triangles: an edge from x - half to x + half at the point and the same edge
+// moved by dir (both from BeginPrecipStrip), u 0 to 1 across and v 1 to 0 along. Flushes first when it would not fit.
 void AddTriStripQuad(f32 x, f32 y, f32 z) {
     if (gTriStripVertexCount + 4 > 60 || gTriStripIndexCount + 6 > 174) {
         FlushTriStrip();

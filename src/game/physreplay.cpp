@@ -279,6 +279,9 @@ void ApplyReplayHeaderBlend(const HeaderPacket* from, const HeaderPacket* to, f3
     InterpolateHeaderPacket(GetPhysStats(), from, to, t);
 }
 
+// Packet playback (UpdatePhobs calls it instead of stepping the physics): blends the header packet between the frames
+// around gPhysicsFrame, has each rigid body in the list apply its packets from both, and on a new frame runs its event
+// packets through the installed handlers (type byte below 16 with a handler). Pauses the physics at the replay's end.
 void ProcessReplayData(CollVolume** list, int n) {
     if (gPhysicsReplay == 0 || !HasReplayFrames(gPhysicsReplay)) {
         return;

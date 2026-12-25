@@ -96,6 +96,9 @@ int GetTerChunkInWindow(int center, int range, int dir, int k) {
 
 ValVec3* GetTerChunkPrefetchPos(void) { return &gTerChunkPrefetchPos; }
 
+// Reads terchunk.val's "chunklist": for each of its count chunks the "chunk<i>" position and a model slot for
+// "trk<i>.mo0" in a new model pool. Loads farmodel.mod and farmodel_2.mod when they exist, sets the single-view window
+// to 7, and clears the forced chunk, prefetch, nearest chunk per player and drawn list.
 void InitTerrainChunks(void) {
     gSingleViewTerChunkRange = 7;
     ValueTable* table = LoadValueTable("terchunk.val");
@@ -157,6 +160,8 @@ void FreeTerChunks(void) {
     gVisibleTerChunks.count = 0;
 }
 
+// Draws farmodel.mod with cull mode 2 (1 when race opts flag 2 is set), then farmodel_2.mod with cull mode 0, each
+// through its own model queue, and puts the cull mode back.
 void DrawTerrainFarModels(void) {
     RaceOpts* f = GetWorldRaceOpts();
     int mode = 2;
@@ -178,6 +183,9 @@ void DrawTerrainFarModels(void) {
     SwapCullMode(mode);
 }
 
+// With chunks disabled, only hands the view target car's ground hint to OnHeightfieldFallback. Otherwise draws the
+// window of chunks round the one nearest the camera (walked by the sign of the next chunk's camera z; a forced chunk
+// alone), requesting each model and noting up to 32 drawn, then the far models (alone when there are no chunks).
 void DrawTerChunks(void) {
     gVisibleTerChunks.count = 0;
     if (gTerChunksDisabled) {

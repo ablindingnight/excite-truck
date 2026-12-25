@@ -458,6 +458,8 @@ void InitializeRadiusScoreRings(void) {
     }
 }
 
+// Reserves 180 rings and 36 ring sets, then loads the table the event names under the key from the "ring_file_key"
+// difficulty tuning string and keeps each "ring_set" node that loads as valid. InitRings calls it.
 void LoadRingSetsFromTable(void) {
     ValueNode* vals;
     const char* key;

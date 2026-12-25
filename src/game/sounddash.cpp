@@ -41,6 +41,9 @@ void SaveSoundSampleData(void) {
     }
 }
 
+// Sound dash keys: 'm' switches between the sample page (0) and the voice page; on the sample page up and down move
+// gSoundDashSelection, left and right change that sample's volume by 0.01 (kept within 0 to 2) and 'S' writes
+// sounds.txt. Returns 1 for a key it used.
 int HandleSoundControlInput(int key) {
     switch (key) {
     case 'm':
@@ -93,6 +96,8 @@ int HandleSoundControlInput(int key) {
     return 0;
 }
 
+// Draws "SOUND DASH" over a dark box: on page 1 the status line of each of the 32 voices in two columns, on page 0
+// each sample's name and volume, the gSoundDashSelection row in the title's colour.
 void DrawSoundDashMenu(void) {
     BeginUIText();
     DrawUIText(12, 12, "SOUND DASH", 0xFF2D2DC8);

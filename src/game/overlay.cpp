@@ -420,6 +420,9 @@ void DrawOverlayUiHook(void) {
     }
 }
 
+// Picks every player's next overlay, the first that applies: the interlude (physics flag 0x4000), the pre-race one
+// until it is done, the intro while car 0's mode is 1, and once the closure is done the post-race one until done, then
+// the results. Otherwise each player gets the closure when finished, else their active overlay.
 void ChooseOverlays(void) {
     int n;
     int i;
@@ -447,6 +450,9 @@ void ChooseOverlays(void) {
     }
 }
 
+// For each view, switches the player to their next overlay (Leave the old, Enter the new), sets its viewport (the
+// view's rect, or the whole screen when full screen) and camera and draws it (a full screen one in view 0 only); a
+// second pass calls DrawPlayer over the whole screen. Race state 3 skips both draws; each view ends with its dash rows.
 void DrawOverlays(void) {
     int i;
     int n = GetViewCount();
@@ -583,6 +589,9 @@ inline ResultsOverlay::ResultsOverlay(void) {
     Reset();
 }
 
+// Makes the race overlays: intro (ArenaIntroOverlay for event type bit 0x200), interlude, pre-race (HasArenaPreRace),
+// arena (bit 0x200), replay, a RacingOverlay per player, closure and post-race (HasArenaPostRace); each player's active
+// overlay is the arena one or else their racing one. A kept gResultsOverlay is attached, else a ResultsOverlay is made.
 void CreateOverlays(void) {
     int arena = (gRaceInfo->event->type >> 9) & 1;
     int n;
@@ -692,6 +701,8 @@ int ArenaOverlay::HandleKey(int player, u32 type, int key) {
     return 0;
 }
 
+// When the wanted page (state) has changed, shows it and notes the start time. Flushes the dash drawing, then draws
+// the page: the menu, the awards, or the times (DrawTimes when DrawArenaTimesPage returns 0).
 void ResultsOverlay::Draw(void) {
     if (shown != state) {
         shown = state;
@@ -724,6 +735,9 @@ void ResultsOverlay::MoveSelection(int dir) {
     }
 }
 
+// Handles key events of type 1000 and returns 1 for a used 'X'. On the menu page 'X' ends the race (EndRaceFromResults:
+// replay for row 2, retry for row 1) and plays the dash sounds, and Up and Down move the selection with a pulse and a
+// sound; 'X' goes from the times page to the second page, then to the menu once IsAwardRecordAnimationDone().
 int ResultsOverlay::HandleMenuKey(int player, u32 type, int key) {
     int handled = 0;
     int i;
@@ -865,6 +879,9 @@ const f32 kOverlayRestartDelay = 0.05f;
 const f32 kOverlayReplayDelay = 0.1f;
 } // namespace
 
+// Draws a row for each of the first GetHumanPlayerCount() cars in race order, 54 apart from GetDashScreenTop() - 24:
+// sprite 0 of art, then the score (flag 1), the time as seconds:hundredths or "--:--" (flag 2) or else the place with
+// its suffix, then the driver's name.
 void ResultsOverlay::DrawTimes(void) {
     f32 x0 = GetScreenLeft();
     f32 y0 = GetDashScreenTop() - 24.0f;
@@ -933,6 +950,9 @@ void InitRaceOverlays(void) {
     ResetRaceOverlays();
 }
 
+// Unloads the game mode's overlays, shuts the overlays down and deletes every race overlay (a kept gResultsOverlay is
+// only detached), clears gOverlaySet, then frees the dashboard volume handle, dash helper, dash sound player and dash
+// text and calls LoadingStop2.
 void ShutdownRaceOverlays(void) {
     int i;
     GetGameMode()->UnloadOverlays();
@@ -975,6 +995,9 @@ void ShutdownRaceOverlays(void) {
     LoadingStop2();
 }
 
+// Sets the dashboard volume to 1 and resets the intro, results, closure, arena, post- and pre-race overlays and each
+// player's racing overlay (clearing their next overlay), then calls ResetOverlays, clears the dash drawing and redoes
+// InitRaceInfo.
 void ResetRaceOverlays(void) {
     int i;
     SetVolumeClamped(gDashboardVolumeHandle, kOverlayFullScale);
@@ -1004,6 +1027,9 @@ void ResetOverlaysForReplay(void) {
     gOverlayLastTime = GetMilliseconds();
 }
 
+// Puts the progress, world time and view count in the race info and sets the fixed ResetTransformMatrix camera (z -365)
+// with a 1.4396 fov (0.826 above 2 views); draws the chosen overlays unless the loading screen, a popup or the tutorial
+// draws, then the stick debug (controller config 3), the PA test prompt, the UI hook and the loading fade.
 void DrawRaceOverlay(void) {
     ValMatrix cam;
     gRaceInfoData.info = GetRaceProgress();

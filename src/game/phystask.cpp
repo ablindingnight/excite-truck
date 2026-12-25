@@ -260,6 +260,8 @@ void ExpireOldestHistEntry(int force) {
     }
 }
 
+// For one phob per call, in turn (gNextPhob, wrapping at gPhobCount), rebuilds a rigid body's rotation axes: y becomes
+// z cross x, x and y are normalized and z becomes x cross y. UpdatePhysicsTick calls it each stepped tick.
 void NormalizeNextPhob(void) {
     CollVolume* p;
     if (gNextPhob >= gPhobCount) {
@@ -460,6 +462,9 @@ PhobType* FindPhobType(u32 type) {
     return 0;
 }
 
+// Makes the phob for a description: looks its kind up in gPhobTypes, creates it, sets its draw state offset to pos and
+// runs Init(message), with gCurrentPhobMsg set meanwhile. An unknown kind, a kind without a create function (CAR,
+// FGPL) or a failed create is fatal (GamePanic). Returns the phob.
 CollVolume* CreatePhobOfType(BodyDesc* message, s32 pos) {
     CollVolume* p = 0;
     PhobType* t;
@@ -528,6 +533,9 @@ int HandlePhobMessageType(BodyDesc* message) {
     return 1;
 }
 
+// Reads the next record of the phob stream: an s32 draw state offset (negative ends the list: returns 0), then the
+// BodyDesc of m->size bytes. Creates the phob only when HandlePhobMessageType gives this pass (0 cars, 1 the rest, 2
+// physics-mesh obstacles), else *out is 0; returns 1.
 int ReadNextPhob(MemStream* stream, CollVolume** out, int pass) {
     s32 pos;
     BodyDesc* m = 0;
@@ -681,6 +689,9 @@ IdealFollower* GetUtilCenterline(void) { return gUtilCenterLine; }
 
 s32 GetPhysViewCount(void) { return gPhysViewCount; }
 
+// Swaps cars a and b: views showing one now follow the other (gPlayerCarIndices and SetCameraNextTarget), the two
+// SpringCars trade controllers (ctl), def.type and type, and each car's setup type is set to its new def.type.
+// UpdatePhysicsState runs it for a pending swap.
 void SwapCarControllers(int a, int b) {
     s32 ma;
     s32 mb;
@@ -854,6 +865,9 @@ void PostRacePhobs(void) {
     }
 }
 
+// Tears the race physics down (kPhysEndRequested): stops rumble, frees the cameras, impulse table and "PhysMessage"
+// packet, deletes every phob and gPhobArray, then frees the race systems (corners, boost, popups, awards, deity, track
+// mesh, phob list, replay and more), the util centerline and the updatables.
 void CleanupRaceSession(void) {
     int i;
     StopAllRumble();
@@ -911,6 +925,9 @@ void BumpPhysMessageSerial(void) { gPhysMessageSerial++; }
 
 s32 GetPhysMessageSerial(void) { return gPhysMessageSerial; }
 
+// Puts the race back at its start (at the end of InitializeRacePhysics and from ApplyNextPhysicsMode): frame 0, new
+// random seeds when recording a replay, every phob and race system reset, cameras back on the player cars unless a
+// replay plays, and gPhysMessageSerial bumped.
 void ResetRacePhysics(void) {
     int i;
     gNextPhob = 0;
@@ -1049,6 +1066,9 @@ void PostPlayerButtonEvent(int i, u32 hi, u32 lo) {
     gPlayerButtonEvents[i].count++;
 }
 
+// Fills and returns the "PhysMessage" packet: serial, view cars, numViews (1 unless a replay records outside
+// single-view camera modes and packet playback), each view's camera and button event, the time interpolated by
+// gPhysicsTickAlpha, phob draw states, deity, damage and arena status, stats, morphs and both queues (events cleared).
 StatePacket* PackPhysicsState(void) {
     StatePacket* p = gPhysMessage;
     u8* buf;

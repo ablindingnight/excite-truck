@@ -456,6 +456,8 @@ void ProfileTextState::Enter(void) {
     font.scale = (f32)h / (f32)fontHeight;
 }
 
+// Moves the name cursor: key 0x6F one right (not past the end of text), key 0x20 one left (not below 0); either sets
+// active and returns 1. Other keys return 0.
 int ProfileTextState::Key(int key) {
     switch (key) {
     case 0x6F: {

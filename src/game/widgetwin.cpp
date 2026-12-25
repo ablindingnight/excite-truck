@@ -109,6 +109,9 @@ void TickOpenWindows(int all) {
     }
 }
 
+// Calls PreDraw on every open window's visible widgets and runs gWindowDrawCallback, then clears the depth only
+// (ClearRenderScreen(2) leaves the colour) and draws each open window with the camera moved by its x and y; only the
+// active window gets the UI pulse, which is switched back on at the end.
 void RenderWidgetWindows(void) {
     for (int i = 0; i < 16; i++) {
         if (gOpenWindows[i]) {
@@ -141,6 +144,9 @@ void RenderWidgetWindows(void) {
     SetUIPulseEnabled(1);
 }
 
+// Takes one queued pointer event, scales it to 640x480 in gPointerX/gPointerY and passes it to the active window by
+// op (0 press, 1 release, 2 and 3 secondary press and release, 8 move, 6 and 7 scroll up and down); then reads one
+// waiting key and gives it to the active window (ProcessWindowInput).
 void PollWindowInput(void) {
     CursorState p;
     if (PollQueuedEvent(&p)) {
@@ -180,6 +186,9 @@ void PollWindowInput(void) {
     }
 }
 
+// One frame of a window run: updates the UI frame time, runs gWindowUpdateCallback, polls input, updates the menu
+// pads (with an active window), updates the other open windows' backgrounds and the active window's widgets. Unless
+// the run depth changed meanwhile, it renders a frame while no result is set and calls HandleMemcardAsyncError.
 void RunWidgetWindowFrame(void) {
     s32 depth = gWidgetWindowDepth;
     UpdateUIFrameTime();

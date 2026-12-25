@@ -208,6 +208,8 @@ void InitializeWeatherEffects(void) {
 
 void FreeMists(void);
 
+// Frees what the weather effects loaded: the lightning model (gPrecipModel), the white flash texture, the mists, the
+// rain droplet particles and the snow and rain systems.
 void ShutdownPrecip(void) {
     if (gPrecipModel != -1) {
         mrModelUnload(gPrecipModel);
@@ -509,6 +511,8 @@ SnowSystem::~SnowSystem(void) {
     pts = 0;
 }
 
+// Back to defaults (tanHalf 1, near 0.5, far 5, no last camera position, direction or velocity, grav +y, no drift),
+// then picks new wobble offsets and fills the volume with flakes.
 void SnowSystem::Reset(void) {
     tanHalf = 1.0f;
     near = 0.5f;
@@ -721,6 +725,9 @@ void RainSystem::Reset(void) {
     Fill();
 }
 
+// Each frame: refits the frustum and sets dir to world +y in camera space; unless the view cut, vel becomes dir minus
+// 1.5 times the last camera position in camera space, scaled to length 0.25, and the streaks move and respawn; after
+// a cut vel is dir / 4 and the volume refills. Keeps the camera position for the next frame.
 void RainSystem::Update(void) {
     const ValMatrix* cam = GetViewCamera(view);
     Frustum();
@@ -816,6 +823,9 @@ void RainSystem::Fill(void) {
     }
 }
 
+// Tops the streaks up to max. Unless vel.z is under -0.01, each goes at a random depth fraction r from near to far, at
+// a random spot in view shifted along dir by 0.5 - 0.5r; otherwise the depth leans toward near (more as -vel.z grows)
+// and the spot is anywhere in view at that depth.
 void RainSystem::Spawn(void) {
     f32 asp = GetWidescreenScale();
     f32 ty = tanHalf;
@@ -881,6 +891,9 @@ void Mist::Reset(void) {
     alpha = 0.0f;
 }
 
+// While camera 0 is farther than rad from center: moves the points inside at v (per second) and puts the ones that
+// left back on the upwind edge at a random height up to hit, with no fog; inside, the fog density is density times
+// 1 - distance / rad. Sets the fog colour when the fog turns on or off, then the fog range (0.5 to 50).
 void Mist::Update(void) {
     f32 d2 = PSVECSquareDistance(&GetViewCamera(0)->pos, &center);
     f32 a;
@@ -920,6 +933,8 @@ void Mist::Update(void) {
     alpha = a;
 }
 
+// Draws the points as billboards (0.5 * size) with an alpha of 2.55 per unit the camera is beyond half of rad from the
+// center (up to 255), each fading out toward rad from the center; always clears the GX fog range after.
 void Mist::Draw(void) {
     int a = Alpha(0.01f * (255.0f * (PSVECDistance(&GetCameraMatrix()->pos, &center) - 0.5f * rad)));
     if (a > 0) {

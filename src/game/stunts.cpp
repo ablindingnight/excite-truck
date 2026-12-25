@@ -857,6 +857,9 @@ inline void CloseCallTracker::Stop(const CarBody* race_car) {
     }
 }
 
+// A hit of kind 1003 above Mph(gCloseCallSpeed), outside the turbo state, stamps the slot with the oldest time with the
+// other body and the physics time, unless a slot holds that body from under 5 s ago; it starts done when some slot
+// already has this time. Rate counts the slot 0.1 s later.
 inline void CloseCallTracker::Bump(const CarBody* race_car, int kind, void* other) {
     if (race_car->speed > Mph(gCloseCallSpeed) && kind == 1003 && !turbo) {
         f32 now = gPhysicsTime;
@@ -1269,6 +1272,9 @@ public:
 };
 }  // namespace
 
+// Counts time with wheels down (airborne > 0). When jumped is set (Award kind 6) bumps jumps and effects, then adds
+// jumps counts, each restarting the window; jumps drops to 1 at the top rank and to 0 after 0.8 s down, when effects
+// go to the kStatJumpCombo stat. Ends with CountTracker::Rate.
 inline f32 JumpComboTracker::Rate(const CarBody* race_car) {
     f32 r;
     int n;
@@ -1370,6 +1376,9 @@ inline int ThrowTarget::Update(ActionSequence* seq, int alive) {
     return alive || state == 4;
 }
 
+// While a throw is active, steps each car's ThrowTarget; one reaching state 5 adds a count (restarting the window) and
+// calls OnAiCarThrown. The throw ends, clearing handle, once its action sequence stops and no target is in state 4.
+// Ends with CountTracker::Rate.
 inline f32 ThrowTracker::Rate(const CarBody* race_car) {
     f32 r;
     if (active) {
@@ -1399,6 +1408,9 @@ inline f32 ThrowTracker::Rate(const CarBody* race_car) {
     return r;
 }
 
+// When angle is set (Award kinds 7 and 9) adds rolls to spins and, if the angle rounds above 0, shows a count of spins
+// plus the rounded angle (spins alone after a roll). After CountTracker::Rate, a roll calls Crash; a roll or 0.75 s
+// with wheels down sends spins to kStatAirSpin and clears angle. rolls is cleared.
 inline f32 SpinTracker::Rate(const CarBody* race_car) {
     f32 r;
     if (!(FAbs(angle) <= FLT_EPSILON)) {
@@ -1440,6 +1452,9 @@ inline void SpinTracker::Crash(const CarBody* race_car) {
     }
 }
 
+// Adds pending (summed from Award kind 5) to the count, each one restarting the window. While any are queued it plays
+// snd whenever it is not already playing, one queued per play, pitched from gRingPitches by the earlier count (0 to 4).
+// Ends with CountTracker::Rate.
 inline f32 RingTracker::Rate(const CarBody* race_car) {
     f32 r;
     int play = 0;
@@ -1586,6 +1601,9 @@ inline CountSound::CountSound(const char* loop_name, const char* end_name, int c
     on = 1;
 }
 
+// Fills the tracker's ranks from its node (named by Name()) in stunts.val, else in stuntdef.val, else stuntdef's
+// "default": each child fills ranks[rank] with thresh, pts (a negative pts takes the matching "default" child's) and
+// adj plus a space, its counts cleared. Run for each tracker a TrackerArray builds.
 static inline void LoadStuntRankData(Tracker* t) {
     ValueTable* table = TryLoadValueTable("stunts.val");
     ValueTable* def = LoadValueTable("stuntdef.val");

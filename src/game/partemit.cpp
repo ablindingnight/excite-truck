@@ -258,11 +258,13 @@ void ParseEmitterChunk(ChunkRef* chunk_ref, ValueNode* node) {
     }
 }
 
-// Reads one "trkeffect_<name>" emitter definition.
 static inline u32 PackEmitterColor(const ValVec3& color) {
     return ARGB(0xFF, 255.0f * color.x, 255.0f * color.y, 255.0f * color.z);
 }
 
+// Adds the next emitter definition from a "trkeffect_<name>" node: its id (kept with <name> in gTrackEmitterNames),
+// the spew, point, velocity, offset, radius, fog and repeat values (defaults when missing), and the "particle" system
+// and "chunk" spawner when those children exist.
 void ParseTrackEffectDefinition(ValueNode* node) {
     ValV3 zero3(0.0f, 0.0f, 0.0f);
     ValPoint zero2;
@@ -497,6 +499,9 @@ int HandleEmitterFxEvent(const void* ev) {
     return 4;
 }
 
+// Fires a placed emitter: makes a spawn from its position, velocity, slot and emitter id, then applies the definition's
+// view fog and spawns its particles and chunks (each when enabled); an unknown id prints "Hey DUDE!  I can't find an
+// effect with id %d.".
 void FireEmitterInst(EmitterInst* instance) {
     Spawn s;
     s.slot = instance->slot;

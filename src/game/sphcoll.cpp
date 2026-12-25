@@ -1436,11 +1436,11 @@ int CollideTubeBoxEdges(TubeShape* tube, BoxShape* box) {
     return hit;
 }
 
-// Capsule p against q: the point of p's axis nearest q's centre (clamped to +-half length 0x28) is
-// tested as a sphere of p's radius; types 0x73 / 0x74 take CollideTubeBoxEdges instead.
-// Body type ids (0x20 of a body); the two values here take the edge-tube test.
+// Tube surface values that take the edge-tube test.
 enum SphBodyType { SPH_TYPE_73 = 0x73, SPH_TYPE_74 = 0x74 };
 
+// Tubes whose surface is 0x73 or 0x74 go to CollideTubeBoxEdges. Any other is tested by collide_explicit_sphere_box
+// as a sphere of its radius at the point of its axis nearest the box's centre (clamped to +-half from its centre).
 int CollideTubeWithBox(TubeShape* tube, BoxShape* box) {
     if ((SphBodyType)tube->surface == SPH_TYPE_73 || (SphBodyType)tube->surface == SPH_TYPE_74) {
         return CollideTubeBoxEdges(tube, box);
@@ -2699,8 +2699,6 @@ f32 PolyShape::Radius(void) {
     return (f32)sqrt(MaxF(PSVECDotProduct(&this->lo, &this->lo), PSVECDotProduct(&this->hi, &this->hi)));
 }
 
-// Sphere (and flat sphere 'FLSR') against the world: each point attached to the owner body
-// (lifted 0.25), then the sphere itself; contacts go to DispatchSphereContact.
 /* Helper name unproven: the radius a flat sphere shows to what is below it. */
 static inline void SetFlatRadiusDown(FlatSphereShape* flat_sphere) {
     RVec3 down(0.0f, -1.0f, 0.0f);
@@ -2708,6 +2706,9 @@ static inline void SetFlatRadiusDown(FlatSphereShape* flat_sphere) {
     flat_sphere->radius = Lerp(flat_sphere->across, flat_sphere->along, k);
 }
 
+// Takes spheres only ('SPHR', or 'FLSR' after setting its radius for facing down). Tests each contact corner of the
+// owner body (if any), in world space lifted 0.25, as a sphere of 0.25, then the sphere itself, against this volume;
+// each hit goes to DispatchSphereContact.
 void PolyShape::Collide(CollShape* other) {
     RVec3 pt;
     switch (other->type) {

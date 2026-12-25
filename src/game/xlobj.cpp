@@ -99,7 +99,6 @@ s32 LoadXLObjTexture(const char* name);
 
 static inline s32 LoadTex(const char* name) { return *name ? LoadTextureWithLoader(LoadXLObjTexture, name) : -2; }
 
-// FillA/FillB are inlines and must be defined before Grid.
 inline void Shadow::SetMatrix(const V2* side, const V2* along, const V2* origin) {
     f32 ax = origin->x;
     f32 ay = origin->y;
@@ -137,6 +136,8 @@ inline void RotateVector2D(V2* v, f32 a) { Rotate2D(v, a); }
 
 inline f32 ConvertDegreesToRadians(f32 deg) { return (M_PI / 180.0f) * deg; }
 
+// Lays a type 0 shadow under an object frame: the frame's z and x rows flattened to x/z, normalized, both scaled by the
+// y of the node's "size" and turned by -"rot" degrees, centred on the frame's position. CreateShadowEntry uses it.
 inline void FillA(Shadow* shadow, ValueNode* node, const ValMatrix* object_frame) {
     V2C org;
     V2C along;
@@ -159,6 +160,9 @@ inline void FillA(Shadow* shadow, ValueNode* node, const ValMatrix* object_frame
     shadow->type = 0;
 }
 
+// Lays a type 1 shadow from pos along the light direction (flattened to x/z): "size" times scale gives its width (x),
+// centred across pos, and its length (y). Where the ground height at its middle is nonzero, the length is scaled from
+// 0.4 to 1 as the ground normal's x/z dot the light direction runs from -0.6 to -0.1. AddTreeShadow uses it.
 inline void FillB(Shadow* shadow, ValueNode* node, const V2* pos, f32 scale) {
     V2C org;
     V2C along;
@@ -389,6 +393,9 @@ inline void Grid::FillCoarse(void) {
     }
 }
 
+// Bins the texture entries' items into a temporary grid of this cell size (AddTexItems, then FillCoarse), then gives
+// each fan cell of the size its 0-ended run of items in gFanCellItems; a cell with a road object (type 2) gets bit
+// 0x1000000, plus 0x800000 when "road_inhibits_skags" is on. XLEndAddObjects calls it for sizes 4 to 64.
 void FillFanCellItems(s16 size) {
     int d = size * 2;
     int k = 0x400 / d;
@@ -460,6 +467,9 @@ void ShutdownXLObjects(void) {
 
 void ClearXLObjects(void) { gXLObjectCount = 0; }
 
+// Makes the road objects of one racing line (line 0 when none is given) for road slot idx: a road scale from "road%d"
+// with u = 1 / the first type 2 extension's width, then for each point of every type 2 extension an Obj at its x, y,
+// placed and aimed by the line, v from the distance along it, linked into the slot's texture entry and counted.
 void AddRacingLine(IdealLineRes* line, int idx) {
     Obj* o;
     XPoint* pt;
@@ -499,6 +509,9 @@ void AddRacingLine(IdealLineRes* line, int idx) {
     }
 }
 
+// Takes up to the first three racing lines (stopping at a missing one or one that is line 0 again), sizes gRoadObjects
+// ("roadobject[]") to all their type 2 extension points, then adds each line's road objects with its index as the
+// slot. LoadXLObjects calls it when the track has no swlmap.
 void XLAddRacingLines(void) {
     ScopeTimer timer("XLAddRacingLines");
     FixedSimpleArray<IdealLineRes*, 4> lines;

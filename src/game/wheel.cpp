@@ -154,6 +154,9 @@ void Wheel::Reset(void) {
     SetActive(0);
 }
 
+// While live: steps the rigid body, keeps y at or above -500 and slightly damps vel and avel. A spinning wheel
+// (|avel| > 0.01) gets a torque from the tilt of its axle (rot.x) and a y torque from its speed along the axle; unless
+// it spins and SnapToGroundWithHint succeeds, it is parked at y -500. A wheel that is not live clears nImp.
 void Wheel::Update(void) {
     if (live) {
         RigidBody::Update();

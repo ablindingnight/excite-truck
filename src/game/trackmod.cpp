@@ -830,6 +830,9 @@ void SkyTMH::Swap(TObj* track_obj) {
 
 void SkyTMH::Init(TObj* track_obj) { obj = track_obj; }
 
+// With a sky object and a nonzero mode, centres mtx on the camera and draws the object's model masked: mode 1 draws
+// element 0 and each element i whose cone i in param0 (32 of direction and angle) lies within half of 1.25 * the view
+// fov plus that angle of the camera's z axis, counted in visible; other modes draw all (visible 32). Else visible is 0.
 void SkyTMH::Draw(TObj* list) {
     ValMatrix* cam;
     f32* c;

@@ -119,6 +119,9 @@ static char SequenceKey[] = "act_seq";
 static char LapKey[] = "lap";
 static char BoundsTag[] = "bound";
 
+// At race start (IRaceListener::Start) adds a zone for each "actzone" child of the race event's node (act_seq,
+// should_draw, lap and bound), not yet done; its two points are the longest edge among the bound's first three
+// points, snapped to the ground. Prints how many loaded.
 inline void TechDemoMaster::Start(void) {
     f32 best;
     int k;

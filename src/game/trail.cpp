@@ -742,6 +742,8 @@ void AsphaltTrail::Emit(const EfxEntry* racer, int wheel) {
     }
 }
 
+// Makes the "small trail smoke" particle system: 128 particles living 1 s, grey (0.9) turning white, fading out and
+// growing.
 void AsphaltTrail::InitSmall(const char* tex) {
     PartParams d;
     d.maxParticles = 0x80;
@@ -771,6 +773,8 @@ void AsphaltTrail::InitSmall(const char* tex) {
     small = CreateParticleSystem(&d, "small trail smoke", tex);
 }
 
+// Makes the "large trail smoke" particle system: 64 particles living 4 s, grey (0.9) turning white, fading out and
+// growing faster than the small smoke.
 void AsphaltTrail::InitLarge(const char* tex) {
     PartParams d;
     d.maxParticles = 0x40;
@@ -823,6 +827,7 @@ void GrassTrail::Emit(const EfxEntry* racer, int wheel) {
     EmitParticleTrail(sys, &p, &v, 5.0f);
 }
 
+// Makes the "trail grass" particle system: 300 particles living 0.8 s, white, fading out from alpha 1.5 and growing.
 void GrassTrail::Init(const char* tex) {
     PartParams d;
     d.maxParticles = 0x12C;
@@ -870,6 +875,7 @@ void SandTrail::Emit(const EfxEntry* racer, int wheel) {
     EmitParticleTrail(sys, &wh->world, &v, 5.0f);
 }
 
+// Makes the "trail sand" particle system: 192 particles living 1.2 s, white, fading out and growing.
 void SandTrail::Init(const char* tex) {
     PartParams d;
     d.maxParticles = 0xC0;
@@ -926,6 +932,7 @@ void WaterTrail::Emit(const EfxEntry* racer, int wheel) {
     EmitParticleTrail(sys, &p, &v, -side * EfxRandomFloat(0.0f, M_PI));
 }
 
+// Makes the "trail water" particle system: 256 particles living 0.5 s, white, fading out, size 0.5 with a 0.2 ramp.
 void WaterTrail::Init(const char* tex) {
     PartParams d;
     d.type = 2;
@@ -996,6 +1003,8 @@ void MudTrail::Touch(const TrailEvent* trail_event) {
     Wrap(touch[trail_event->who], 0.1f);
 }
 
+// Makes the "trail mud" particle system: as the water one (256 particles living 0.5 s, white, fading out), but with
+// size 0.3 and a 0.4 ramp in place of 0.5 and 0.2.
 void MudTrail::Init(const char* tex) {
     PartParams d;
     d.type = 2;

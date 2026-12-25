@@ -1110,11 +1110,13 @@ int TvCamera::Load(ValueNode* node) {
     return 0;
 }
 
-// The camera writer behind the camera file (dead in the shipped build; only its strings remain).
 /* Helper names unproven */
 const char* CamTypeName(int type);
 const char* BoolName(int v);
 
+// Writes the TV camera as a "table cam" block: its type name, funky_fov, shakey, rumble and focus_blur, x, y, z, ex_1
+// to ex_3 and new_fov, then the _a end values when it moves, and last "NICE_CAMERA_NAME". Nothing calls it, so the
+// linker strips it; only its strings remain in the game.
 static void SaveTvCamera(void* file, const TvCamera* camera) {
     WriteText(file, "table cam\r\n");
     WriteText(file, "\ttype\t\t%s\r\n", CamTypeName(camera->type));

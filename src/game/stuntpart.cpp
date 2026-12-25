@@ -387,6 +387,8 @@ void UpdateSparkAmount(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
     }
 }
 
+// When alpha is above 0.01, draws the 16 trail points as one strip in gStuntAirstreamTexture: the gStuntTrail colour,
+// alpha gStuntTrailAlpha * alpha * facing faded pair by pair from 0.75 to 0 (the first pair 0), v offset by phase.
 void DrawStuntTrail(void* cam, StuntPart* stunt_part, const EfxCar* car) {
     BeginTexturedDrawWorld(gStuntAirstreamTexture);
     GetViewCar(-1);
@@ -417,6 +419,9 @@ void DrawStuntTrail(void* cam, StuntPart* stunt_part, const EfxCar* car) {
 
 void DrawStuntReentry(void* cam, StuntPart* p, const EfxCar* car) {}
 
+// When sparkAmt is above 0.001, draws two strips in gStuntEntryPuffTexture on opposite sides of the car: arcs of 5
+// point pairs at radius sizeZ / 2 in the car's x-z plane, 0.8 tall around sizeY / 2 up, white with alpha
+// 255 * sparkAmt; sparkFlip mirrors the arcs.
 void DrawStuntSparks(void* cam, const StuntPart* stunt_part, const EfxCar* car) {
     ValMatrix m = car->m;
     if (stunt_part->sparkAmt > 0.001f) {

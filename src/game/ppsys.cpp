@@ -42,6 +42,8 @@ void RelaxPhysicsConstraints(PSys* sys);
 void ResetPSysAccel(PSys* sys);
 void StepPSys(PSys* sys);
 
+// Makes one "psys_mem" block for nPart particles (pos, old, acc, collision_radii, particle_masses, free), nStick
+// sticks, nAnchor anchors and nLink links (links 0 if none), all empty; dt is 1/60 s, gravity -9.81 in y, up +y, org 0.
 PSys::PSys(int nPart, int nStick, int nAnchor, int nLink) {
     int stick_bytes = nStick * sizeof(PStick);
     maxStick = nStick;
@@ -307,6 +309,8 @@ void InitPSys(PSys* sys, int vertex_count, const PanelVert* vertices, int edge_c
     }
 }
 
+// Refills the system from a PSysDesc with owner as the frame (a ValMatrix): a particle per vertex at its position
+// moved by owner, a stick per edge (stiff as given), each pin anchored to owner at its point, each link set on owner.
 void InitPSysFromDesc(PSys* sys, const PSysDesc* desc, const void* owner) {
     int i;
     sys->nPart = 0;

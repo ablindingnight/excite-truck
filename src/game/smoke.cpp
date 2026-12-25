@@ -238,6 +238,8 @@ void EngineSmokeMan::InitPos(void) {
     }
 }
 
+// Makes the "light engine smoke" particle system from smoke.tex: 96 particles living 1.5 s, alpha 0.4 fading out,
+// brightening from black to grey 0.7 and growing. Update emits it in state 2.
 void EngineSmokeMan::InitLight(void) {
     PartParams e;
     e.maxParticles = 0x60;
@@ -267,6 +269,8 @@ void EngineSmokeMan::InitLight(void) {
     light = CreateParticleSystem(&e, "light engine smoke", gSmokeTextureName);
 }
 
+// Makes the "heavy engine smoke" particle system from smoke.tex: 160 particles living 1.5 s, alpha 0.9 fading out,
+// dark grey (0.2 to 0.3) and growing faster than the light smoke. Update emits it in states 6 and 7.
 void EngineSmokeMan::InitHeavy(void) {
     PartParams e;
     e.maxParticles = 0xA0;
@@ -296,6 +300,8 @@ void EngineSmokeMan::InitHeavy(void) {
     heavy = CreateParticleSystem(&e, "heavy engine smoke", gSmokeTextureName);
 }
 
+// Makes the "engine fire smoke" particle system from smoke.tex: 256 particles living 1.7 s, alpha 0.95 fading out,
+// near black (0.1 to 0.2) and growing faster than the heavy smoke. Update emits it in states 10 and 11.
 void EngineSmokeMan::InitFire(void) {
     PartParams e;
     e.maxParticles = 0x100;
@@ -372,6 +378,8 @@ void ExhaustSmokeMan::Clear(void) {
     }
 }
 
+// Makes the "light exhaust" particle system from smoke.tex: 128 particles living 0.2 s, alpha 0.25 fading out, pale
+// grey (0.9 to 0.7) and growing a little. Update emits it from the exhaust parts in turn while there is no burst.
 void ExhaustSmokeMan::InitLight(void) {
     PartParams e;
     e.maxParticles = 0x80;
@@ -398,6 +406,8 @@ void ExhaustSmokeMan::InitLight(void) {
     light = CreateParticleSystem(&e, "light exhaust", gSmokeTextureName);
 }
 
+// Makes the "dark exhaust" particle system from smoke.tex: 96 particles living 1.75 s, alpha 0.25 fading out, dark
+// grey (0.15 to 0.3) and growing. Update emits it from the car's part while its burst is above 0.05.
 void ExhaustSmokeMan::InitDark(void) {
     PartParams e;
     e.maxParticles = 0x60;
@@ -447,6 +457,8 @@ MiscSmokeMan::~MiscSmokeMan(void) {
     DestroyParticleSystem(small);
 }
 
+// Makes the "small fire smoke" particle system from smoke.tex: 96 particles living 1.5 s, alpha 0.65 fading out, dark
+// grey 0.1 and growing; SpawnSmallFireSmoke emits it.
 void MiscSmokeMan::InitSmall(void) {
     PartParams e;
     e.maxParticles = 0x60;
@@ -476,6 +488,8 @@ void MiscSmokeMan::InitSmall(void) {
     small = CreateParticleSystem(&e, "small fire smoke", gSmokeTextureName);
 }
 
+// Makes the "large fire smoke" particle system from smoke.tex: 128 particles living 2.75 s, alpha 0.65 fading out,
+// dark grey 0.1, starting larger and growing faster than the small one; SpawnLargeFireSmoke emits it.
 void MiscSmokeMan::InitLarge(void) {
     PartParams e;
     e.maxParticles = 0x80;
@@ -536,6 +550,8 @@ void RadiatorSmokeMan::Update(int i, int state) {
     }
 }
 
+// Makes the "radiator smoke" particle system from smoke.tex: 128 particles living 1.7 s, alpha 0.5 fading out, white
+// (0.85 to 1) and growing. Emit sends it from the chosen radiator point.
 void RadiatorSmokeMan::InitEmitter(void) {
     PartParams e;
     e.maxParticles = 0x80;

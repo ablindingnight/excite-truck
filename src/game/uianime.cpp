@@ -101,6 +101,8 @@ struct AnimState {
 
 
 
+// Fills track from the "frame" children of sub: each gives a key with "t" plus "scale", "alpha" and "offset", which
+// default to the key before it by child index (1, 1 and (0, 0) for child 0). Logs when sub is missing or has no frames.
 inline void LoadTrack(UiAnimTrack* track, ValueNode* sub) {
     if (sub) {
         UiAnimKey* k;
@@ -138,6 +140,8 @@ inline void LoadTrack(UiAnimTrack* track, ValueNode* sub) {
 
 static inline f32 LastTime(const UiAnimTrack* track) { return track->n > 0 ? track->keys[track->n - 1].t : 0.0f; }
 
+// Builds the key tracks ("present" or "unpresent") of an anim file: one per "anim" node with a key child, its id from
+// "anim_index" and its keys from LoadTrack; len is the latest last key time. Logs a missing table or one without anims.
 inline UiAnimList::UiAnimList(ValueTable* table, const char* key) {
     tracks = 0;
     n = 0;
@@ -175,6 +179,8 @@ inline UiAnimList::UiAnimList(ValueTable* table, const char* key) {
     }
 }
 
+// Builds an item for each "special" child of every "anim" node: its "name", "auto_end", active 0, the track id from
+// the parent's "anim_index" and keys from LoadTrack. Logs a missing table or one without specials.
 inline UiSpecialList::UiSpecialList(ValueTable* table) {
     items = 0;
     n = 0;
@@ -252,6 +258,8 @@ static inline UIContext* MakeObj(ValPoint position, f32 scale, f32 alpha) {
     return context;
 }
 
+// Makes a UIContext for the track at time: identity with no keys, else the offset, scale and alpha of the last key with
+// t <= time (the first key before any), lerped toward the next key when there is one. The caller deletes it.
 static inline UIContext* EvalTrack(UiAnimTrack* track, f32 time) {
     UIContext* obj;
     if (track->n > 0) {
@@ -307,6 +315,9 @@ void InitUiAnime(void) {
 
 void ResetUiAnime(void) { gUiAnimeStarted = 0; }
 
+// Appends a new AnimState after the current one (or starts the stack) and makes it current, moving the pending
+// present, unpresent and special lists into it and gPendingUiAnimeSkipOpen into flags[0x1F]; reverse is set when
+// gPendingUiAnimeReverse is set or gPendingUiAnimeNoParentMatch is not. Clears every pending value.
 void PushUiAnimeState(void) {
     if (!gFirstUiAnimeState) {
         gCurrentUiAnimeState = gFirstUiAnimeState = CreateAnimSetState();
@@ -388,6 +399,9 @@ void FormatAnimationName(char* dst, int n, const char* name) {
     StrNCat(dst, ".val", n);
 }
 
+// Loads the anim file for a layout: gUiAnimFileName if set, else "a_<name>.val" with name's extension dropped. If it
+// loads, sets gPendingUiAnimeNoParentMatch unless parent is "" or an "info" key starting with "parent" has the value
+// "__any" or parent, and builds the pending present, unpresent and special lists. Always clears gUiAnimFileName.
 void LoadPendingUiAnims(const char* name, const char* parent) {
     if (!gUiAnimFileName[0]) {
         FormatAnimationName(gUiAnimFileName, 100, name);
@@ -422,6 +436,9 @@ void LoadPendingUiAnims(const char* name, const char* parent) {
 void FinishUiAnimsForLayoutImpl(void) {}
 
 
+// Window fade callback (via UiAnimeTick) for the current AnimState. For which 0 it writes the present and unpresent
+// lengths to out[0] and out[1] (swapped unless reverse; zeroed by flags[0x1F] and flags[0x20]). Otherwise it applies
+// unpresent at 1 - t when (which == 3) equals reverse, else present at t, then the special list.
 void UiAnimeWindowCallback(int which, f32* out, f32 t) {
     if (which == 0) {
         out[0] = gCurrentUiAnimeState->present ? gCurrentUiAnimeState->present->Length() : 0.0f;

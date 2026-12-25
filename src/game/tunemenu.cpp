@@ -10,6 +10,8 @@
 
 
 
+// Shows the "$garage.lyt" dialog for the chassis's tweak multipliers: mass, mass_moment, power, gear_ratio, spring,
+// bump, rebound, grip and slip, each a slider from 0.25 to 1.75 followed by a type 2 item on steps (30).
 void ShowCarTuneMenu(const char* chassis) {
     TweakMul* t = FindOrAddTweakMultiplier(chassis);
     int steps = 30;

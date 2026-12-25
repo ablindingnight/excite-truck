@@ -204,6 +204,8 @@ int RaycastPMesh(PMesh* mesh, const ValVec3* org, const ValVec3* dir, f32* t, Va
 }
 
 
+// Byte-swaps a loaded collision mesh in place: its header, then, with cells, verts and tris pointed at the tables that
+// follow it in that order, every cell, vertex and triangle (flags, vertex indices, edge planes, normal and d).
 void SwapPMesh(PMesh* mesh) {
     int i;
     SwapWords(mesh, sizeof(PMesh) / sizeof(u32));

@@ -86,6 +86,9 @@ void LoadPopupLayouts(int id) {
 
 void ReleaseBuiltinPopup(int id) {}
 
+// The extra drawing of the built-in popups (DrawPopup calls it after the box and text): 1 (nice_landing) writes "Nice
+// Landing!" into its layout's "morphs_enabled" text, 2 (morph_enabled) blinks the "stuntbar_bg_circle" art every 500
+// ms with a circle inside it, and 3 (morph_activated) calls the empty DrawBetaPopupStub.
 void DrawBuiltinPopup(int id) {
     PopupDef* popup = &gPopupDefs[id];
     switch (id) {
@@ -150,6 +153,9 @@ int FindPopupIndex(const char* name) {
     return 0;
 }
 
+// At race physics start: syncs gPopupsSeen with the slot's "popups_seen" option, reads each "popup" node of
+// "popups.val" (text and repeat, into the def its "name" picks), makes the "Popup" volume handle and the "levelup.sfx"
+// and four "tut_instr.sfx" sounds at "effects_volume", clears the current popup and loads popups 1 and 2's layouts.
 void LoadPopupDefinitions(void) {
     PopupDef* d;
     SyncOptionInt(Prefs(), "popups_seen", &gPopupsSeen);
@@ -190,6 +196,8 @@ void LoadPopupDefinitions(void) {
     }
 }
 
+// At race physics cleanup: frees each popup's layout and texture, the "Popup" volume handle, the level-up and
+// instruction sounds and popups.val, then stores gPopupsSeen in the slot's "popups_seen" option and clears it.
 void ClearPopupResources(void) {
     for (u32 i = 0; i < 9; i++) {
         PopupDef* d = &gPopupDefs[i];
@@ -252,6 +260,8 @@ int TryShowPopup(int id, int sound) {
     return 0;
 }
 
+// While a popup is up, returns 1 and, once physics is paused, draws it: its draw callback if it has one, else a box,
+// its text, "Press A to continue" and DrawBuiltinPopup; then its drawer and the dash drawing. Returns 0 with none.
 int DrawPopup(void) {
     if (gCurrentPopup) {
         if (IsPhysicsPaused()) {
@@ -274,6 +284,9 @@ int DrawPopup(void) {
     return 0;
 }
 
+// While a popup is up, takes every key (returns 1); once physics is paused, 0x58 or Enter shows the next queued popup
+// or dismisses this one, then plays the next of the four "tut_instr.sfx" sounds (dash sounds if it is missing or still
+// playing). Returns 0 with no popup.
 int HandlePopupInput(int key) {
     if (gCurrentPopup) {
         if (IsPhysicsPaused()) {

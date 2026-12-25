@@ -323,6 +323,9 @@ int ConfirmDisableSaving(void) {
 
 void ReturnToWiiMenu(void) { ResetSystem(1); }
 
+// Checks with NANDCheck that a save of size bytes fits (its 16 KB blocks plus 4, and 2 inodes). Short of room it shows
+// NAND:SYS_INSSPACE or NAND:SYS_INSINODE, where RETURN_TO_MENU goes to the Wii menu; with room, NAND:SAVEFILE_OK, where
+// yes ends it. The other choice asks NAND:NOSAVING: yes turns saving off, cancel shows the first dialog again.
 void ValidateMemoryCardSpace(s32 size) {
     u32 answer = 0;
     s32 r = NANDCheck((u32)((size + 0x3FFF) / 0x4000 + 4), 2, &answer);
@@ -362,6 +365,7 @@ void ValidateMemoryCardSpace(s32 size) {
     }
 }
 
+// Returns 1 when "banner.bin" opens and is 0xF0A0 bytes long, else 0; prints the outcome.
 int test_banner_ok(void) {
     NANDFileInfo file;
     int ok = 0;
@@ -582,6 +586,8 @@ int SaveGameFile(const char* name, const void* data, s32 size) {
     return 1;
 }
 
+// Unless already handling one or the HOME menu is up: when the save task failed, shows NAND:MAXBLOCKS or NAND:MAXFILES
+// for those NAND results (others are only printed). Then clears w.err. Runs from RunWidgetWindowFrame.
 void HandleMemcardAsyncError(void) {
     if (gHandlingMemcardError || IsHomeButtonActive()) {
         return;

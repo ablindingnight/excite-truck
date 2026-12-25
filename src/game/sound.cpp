@@ -95,6 +95,8 @@ const char* GetSoundClassName(int cls) {
     return "<invalid>";
 }
 
+// Keeps the first 12 characters of name and the class, with no device sound yet: pitch and volume 1, stopped and not
+// looping, paused, restarting or playing, player -100, mask 0, params 0, and pitch, volume, mask and params dirty.
 GameSound::GameSound(const char* name, int cls) {
     strncpy(this->name, name, 0xC);
     this->name[0xC] = 0;

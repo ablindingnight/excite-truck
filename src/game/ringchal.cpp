@@ -364,6 +364,9 @@ void RingResults::Update(int score, int rings, int bonus) {
 
 RingChalMaster* gRingChalMaster;
 
+// Loads the dyno table "race.res/obstacle.val" and the art "mapgems.art", makes the seven sounds (ringhit.sfx through
+// rcfail.sfx) as dash sounds at volume 1, sets map_marker to -1 and ringSetActive to 1, clears complete, done,
+// star_pulse_time, nSets and nFiles, and stores GetDifficultyLevel() in initial_difficulty.
 inline Arena::Arena(void) {
     dynos.t = LoadValueTable("race.res/obstacle.val");
     art = gArtGet("mapgems.art");
@@ -405,6 +408,7 @@ inline Arena::Arena(void) {
     initial_difficulty = GetDifficultyLevel();
 }
 
+// Starts with no layout and no sounds, and fills each text buffer, countText through complete, with "000".
 inline RingResults::RingResults(void) {
     layout = 0;
     sBonus = 0;
@@ -441,6 +445,8 @@ inline PlayerData::PlayerData(int i) {
     stuck_time = 0.0f;
 }
 
+// Releases the map gem art and deletes the seven sounds that were made, the object sets and the set stats (the dyno
+// table goes with dynos' own destructor).
 inline Arena::~Arena(void) {
     gArtForget(art);
     if (sRingHit) {
@@ -494,6 +500,9 @@ static inline int CountTeles(ValueNode* set) {
     return n;
 }
 
+// Takes an object set node and the dyno table: sizes infos and teles by the set's "object" children, then for each
+// non-teleport object finds its "dyno" by "name" in the table (unknown is fatal) and keeps its xlo_info (type 0) or
+// loads its "model" (type 1); teleports keep "radius" (default 80). All keep "unfloat_frame64". Sets loaded; returns 1.
 inline u8 ObjSet::Load(ValueNode* set, ValueTable** dynos) {
     ValueNode* node;
     infos = new ("ObjectInfo") DynamicSimpleArray<ObjInfo>(CountInfos(set), "rc_object_info");
@@ -559,6 +568,8 @@ inline int Arena::CountFiles(ValueNode* cfg) {
     return n;
 }
 
+// Counts the ring sets in the event's ring file (the config key named by the "ring_file_key" tuning string): n goes
+// up while the file has a "ring_set" whose "name" contains "set_<n>_". 0 when the key or the file is missing.
 inline int Arena::CountRingSets(void) {
     ValueNode* cfg = GetRaceEventInfo()->node;
     const char* key = GetDifficultyTuningString("ring_file_key");
@@ -749,6 +760,8 @@ inline void Arena::ActivateRingSet(void) {
     ActivateRingSetByName(name);
 }
 
+// Moves the track map marker to the current ring set: drops any old marker, then adds part 2 of mapgems.art at the x
+// and z of the set's ring of radius 12, 9 or 6 for difficulty 0, 1 or 2 (any other difficulty is fatal).
 inline void Arena::ShowSetGems(void) {
     char name[0x1E];
     if (map_marker != -1) {
@@ -871,7 +884,6 @@ inline void Arena::Step(PlayerData* player) {
     }
 }
 
-// The countdown, score tally and cheer fade.
 // The panic message inside names this function (Freestyle::get_ring_point_value_from_difficulty).
 static inline int RingLevelFromPoints(int points) {
     switch (points) {
@@ -887,6 +899,9 @@ static inline int RingLevelFromPoints(int points) {
     }
 }
 
+// Until done: steps star_pulse_time by a frame (wrapping past 1.75 s) and, from the green flag, the timer down, setting
+// done when it runs out. If curSet > 0: for the set just played (curSet - 1; curSet if complete) counts display_score
+// up to total_score a point at a time with rctally.sfx looping, and fades longcheer.sfx out after a 10 or 15 point set.
 inline void Arena::Tally(void) {
     if (!done) {
         star_pulse_time += 1.0f / 59.94f;
@@ -945,6 +960,9 @@ inline void Arena::Tally(void) {
     }
 }
 
+// Starts the challenge over: difficulty 0, or 2 when initial_difficulty is not 0, set 0, scores, complete and done
+// cleared, the timer at its limit; deactivates and resets every object set, activates set 0's objects, rings and map
+// marker, clears the set stats (set 0 worth PointValue()) and stops the seven sounds. Warns when nFiles < nSets.
 inline void Arena::Reset(void) {
     if (initial_difficulty == 0) {
         difficulty = 0;
@@ -1095,6 +1113,9 @@ inline void RingChalMaster::LoadOverlays(void) {
 }
 
 
+// Runs UpdateDashHelper while the time to the green flag is under 4.4 s. Unless a tutorial task is active, draws
+// "PreRaceOverlay:STARS_NEEDED" with the passing grade's score threshold (and the view car's score overlays) under
+// 6.75 s and "PreRaceOverlay:TIME_LIMIT" with the stopwatch and arena.timer.t under 5.5 s, each easing in. Returns 1.
 inline int RingChalMaster::DrawIntro(int view) {
     f32 t = GetRaceProgress()->time;
     f32 end0 = 6.75f;
@@ -1147,6 +1168,9 @@ inline int RingChalMaster::DrawIntro(int view) {
 
 inline f32 RingChalMaster::GetIntroTime(void) { return 7.75f; }
 
+// Adds "a_ring_finish.val" to the layout as finish_animation, bound to the four result events, the text buffers and
+// difficulty_level (the difficulty level + 1); puts starting text in four buffers and makes the six result sounds
+// (pr_ringchal1.sfx, pr_ringchal1_nobonus.sfx, pr_ringchal2.sfx, pr_transition.sfx, levelup.sfx, timeout.sfx).
 inline void RingResults::Load(void) {
     ValueBinding b[16] = {
         MakeIntCmd("time_left", &time_left_event),
@@ -1180,6 +1204,8 @@ inline void RingResults::Load(void) {
     timeout_sound = CreateSound2D("timeout.sfx", kSndClassCountdown);
 }
 
+// Draws the type 1 (model) objects of every active object set; a set that went inactive less than 0.25 s ago is
+// drawn fading out (alpha 1 to 0, skipped once under 0.01).
 inline void Arena::DrawModels(void) {
     ObjSet* s;
     int j;
@@ -1390,6 +1416,9 @@ static inline void Normalize(V2& v) {
 }
 
 
+// Places car idx by the event's "start_pos_<idx>" triangle (bound0-2): at the midpoint of its longest side facing the
+// opposite corner or, unless "on_racingline" is 0, at its place on racing line 0 facing along the line; set on the
+// ground, moving along its heading at "speed" mph. Returns 1, or 0 when there is no event node or no such triangle.
 inline int RingChalMaster::GetStartPosition(Respawn* out, int idx, int c) {
     int k;
     ValueNode* cfg = GetRaceEventInfo()->node;
@@ -1669,6 +1698,9 @@ inline void ArenaTimer::Draw(ILayout* layout) const {
     PrintLayoutText(layout, "timer", "%s", buf);
 }
 
+// Starts chal_prerace.sfx once under 6.75 s to the green flag (one player, no tutorial or replay). After the intro:
+// steps the arena per player, copies display_score to the scores, at the arena's end records the score (total_score
+// plus the whole seconds left), grade and results text once, and runs Tally; 2.25 s after the finish, updates results.
 inline void RingChalMaster::Update(void) {
     f32 rt = GetTimeToGreenFlag();
     if (!prerace_sound_started && rt < 6.75f) {
@@ -1726,6 +1758,8 @@ inline void RingChalMaster::Update(void) {
     }
 }
 
+// When the car's x/z position comes within the next teleport's radius, moves teleport_index on to it, clearing the
+// old teleport's triggered flag and setting the new one's.
 inline void ObjSet::CheckTeleport(CollVolume* car) {
     ObjTeleport* data;
     ObjTeleport* t;

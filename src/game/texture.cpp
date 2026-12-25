@@ -254,6 +254,9 @@ s32 LoadTextureSpan(const char* name) {
     return span;
 }
 
+// Fills a GXTexDesc from a tt_texture header: format from flags & 0x7F, lods from fmt, flag 1 from the low bit of
+// mips, and the wraps, zhint, mips, alpha_ref, size and data; mode as given and data as user. Kind 2, 6 or 5 (the
+// user argument) adds flag 1, 2 or 4.
 void InitializeTextureDescriptor(GXTexDesc* desc, const TTHeader* header, s32 mode, UPtrInt data, s32 user) {
     memset(desc, 0, sizeof(GXTexDesc));
     desc->flags = header->mips & 1;
@@ -617,6 +620,9 @@ void TexGrabOpaque(s32 id) {
 
 void TexCopy(void) { GamePanic("gxCopyTexture not supported"); }
 
+// Takes a free texture slot for a w by h render target ("rtarg", kind 14, one reference): a new header with format 3
+// for flag 1, else 2, the kBlendAlpha z hint and wrapT 3 (2 with flag 0x20), less 2 with flag 0x40, and a render
+// target scene texture. Returns the slot index; the third argument is unused.
 s32 CreateRenderTargetTexture(int w, int h, int unused, u32 flags) {
     const char* name = "rtarg";
     int z = kBlendAlpha;
@@ -705,6 +711,8 @@ s32 GetTextureMaxDimension(s32 id) {
     return w;
 }
 
+// Sets up the mip0 cache: a 0x177000-byte heap in MEM2 with 0x80 alignment, left inactive; free lists of 2 loads and
+// 10 discard records; zeroed loadedBytes and startTime; and one slot per texture (tex = its index) at frame 0.
 inline TexCache::TexCache(void) {
     mip.mem = 0;
     mip.heap = 0;
@@ -803,6 +811,8 @@ void UnloadTextureMip(s32 id) {
     slot->state = 0;
 }
 
+// Releases each discarded mip0 whose frame has come (at or before frame) and returns its record to the free list; a
+// load waiting on it counts down, and when the last wait clears it starts reading the .tm0 into the load's memory.
 void ProcessTextureDiscards(TexCache* cache, s32 frame) {
     MipLoad* load;
     MipDiscard* discard = cache->discards;
@@ -942,6 +952,9 @@ void TexZHint(s32 id) {
     GamePanic("texture.cpp");
 }
 
+// Polls each mip0 load that is reading (wait -1); a finished one becomes its texture's mip0 (its memory, and a texture
+// made from the header with the entry's kind), and the stream is freed, the load returned to the free list, its bytes
+// added to loadedBytes and the slot marked resident (state 2). Repeats until none finishes.
 void ProcessTextureLoadCompletion(TexCache* cache) {
     for (;;) {
         MipLoad* load;
@@ -1047,6 +1060,9 @@ static inline void Rank(TexCache* cache, MipSlot* slot, f32 score) {
     }
 }
 
+// For a referenced texture with a mip0 to stream: when it has uses, scores it as twice its largest side times its
+// smallest on-screen size this frame, minus 1, and stamps a resident slot with the cache frame; with no uses the
+// score is 4. Then hands it to Rank.
 static inline void RankVisibleTexture(int i) {
     TexListEntry* entry = &gTextureList[i];
     int stream = entry->mip0Bytes != 0;

@@ -481,6 +481,9 @@ static const ReaderList sReaders = {{
     {0, CreateObstacleDescriptor},
 }};
 
+// Makes the description with the reader for the node's "type" (composite, animation, sound, else obstacle). A
+// composite reads only drop_height; the others read model, the local frame within parent, the drop height,
+// forbidden_in_objects_file and any "shadow" child. With named it also copies "name".
 ObjDesc* ParseObjectDescription(ValueNode* node, const ValMatrix* parent, int named) {
     const char* type = node->GetValue("type");
     ReaderList readers = sReaders;
@@ -535,6 +538,9 @@ int IsTypeInSkipList(ValueNode* node);
 int ParseObstacleData(ObstacleDesc* obstacle_desc, ValueNode* node);
 
 
+// Reads phys with ParseObstacleData and sets flags from the node: 4 unless the type is "floater" or "gfx", then 1,
+// 0x100, 0x20, 0x40, 0x80 and 0x200 for facing_test, refloat_on_load, facing_x_test, fabric (which also reads
+// "effect", else ""), draw_last and onesided. Also keeps sobj_event (default -1) and "default_properties" as props.
 inline ObstacleObjDesc::ObstacleObjDesc(ValueNode* node) {
     flags = 0;
     phys.kind = 0;
@@ -698,6 +704,9 @@ static inline void ReadShape(ObstacleDesc* obstacle_desc, ValueNode* node) {
     }
 }
 
+// Unless the node's type is "floater" or "gfx" (kind 0, returns 0), fills an 'OBST' description and returns 1:
+// collide_ground sets flag 4 (true) or 8 (false); mass (default 1000), mx, my, mz (10000, into ix, iy, iz), surf_type
+// (surface 100 when absent) and friction (1), then the shape from ReadShape.
 int ParseObstacleData(ObstacleDesc* obstacle_desc, ValueNode* node) {
     if (!IsSkipType(node)) {
         obstacle_desc->kind = 'OBST';
@@ -941,6 +950,8 @@ void LoadTrackObjects(void) {
 
 int CompareStaticObIds(const void* a, const void* b) { return (*(StaticOb**)a)->id - (*(StaticOb**)b)->id; }
 
+// Counts the objects with an id of 0 or more in gStaticObList and gStaticObjects into gStaticObjectCount and, when
+// there are any, puts them in a new gSortedStaticObjects array sorted by id (UpdateStaticObjectVisibility searches it).
 void CountAndSortStaticObjects(void) {
     int n;
     gStaticObjectCount = 0;
@@ -1130,6 +1141,9 @@ void EnsureTrackObjectsLoaded(RaceSetup*) {
 }
 
 
+// Animated objects not in state 2 play (state 0, while fewer than GetMaxStreamedAnims do) when live, of the shown view
+// tag and within liveRad2 (squared) of view camera 0, else get no stream (state 1). All advance by the frame time; one
+// with several streams restarts when it finishes. Sounds of the shown view tag loop and the others stop.
 void UpdateTrackAnimsAndSounds(void) {
     Sound3D* snd;
     f32 dt = GetWorldFrameTime();
@@ -1271,6 +1285,8 @@ void FinishTrackObjects(void) {
     gTrackObjectsLoading = 0;
 }
 
+// Points each sorted static object's vol at the pose of the "track.sol" solid with the same id, then, after
+// TerrainPickAfterSolLoad, sets the y of every static object left without a vol to the ground height at its x and z.
 void LoadTrackObjectVolumes(void) {
     SolGroup* sol_file = LoadSolFile("track.sol");
     StaticOb* object;
@@ -1300,7 +1316,7 @@ void LoadTrackObjectVolumes(void) {
     }
 }
 
-// The same body as ReadShape, written out again on purpose: a call does not give the same game code.
+// The same body as ReadShape.
 void ParseObstacleShapeData(ObstacleDesc* obstacle_desc, ValueNode* node) {
     u32 i = FindShape(node);
     obstacle_desc->type = i;
@@ -1500,6 +1516,9 @@ static inline StaticOb* CreateWallGob(ObstacleObjDesc* desc, const ValMatrix* fr
     return new ("wall-gob") StaticOb(desc, frame, solid, id);
 }
 
+// Makes the collision shape for phys.type (box for wall and so_wall, sphere for so_ball and static_sphere, poly shape
+// for polyhedra, ring volume for ring, tube for so_tube; any other is fatal), gives it phys.surface and adds a solid to
+// gTrackSolBuilder with the id and the event at the placed frame. Returns the solid's pose.
 static inline ValMatrix* MakeVolume(ObstacleObjDesc* obstacle_desc, const PlacedObj* placed_obj, s32 id) {
     ValMatrix* vol = 0;
     CollShape* shape;
@@ -1534,6 +1553,9 @@ static inline ValMatrix* MakeVolume(ObstacleObjDesc* obstacle_desc, const Placed
     return vol;
 }
 
+// Without flags & 4, adds a StaticOb with no solid and the node's sol_id. With it, a wall, ring, polyhedra, so_ball,
+// so_wall, static_sphere or so_tube whose node has no "path" gets a StaticOb with a MakeVolume solid, and anything
+// else a registered StaticObject made from phys. A StaticOb goes on gStaticObjects (flags & 0x80) or gStaticObList.
 inline void ObstacleObjDesc::Create(const PlacedObj* placed_obj) {
     s32 sol = -1;
     phys.solId = sol;
@@ -1641,6 +1663,9 @@ inline AnimDesc::~AnimDesc(void) {
 
 
 namespace {
+// Fills the animated object from the description: an instance of animModel and its streams (looping when there is at
+// most one); a streaming one starts in state 1, live, with liveRad2 = live_radius squared (the node's, else the "anim"
+// properties'; 100 when either is missing), others go to state 2 and start now. Takes place and the current view tag.
 static inline void AnimSetup(TrackAnimObj* anim_obj, AnimDesc* anim_desc, ValueNode* node) {
     anim_obj->name = "unknown";
     anim_obj->anim = CreateAnimationInstance(anim_desc->animModel, anim_desc->streaming != 0, 0);

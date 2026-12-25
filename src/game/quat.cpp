@@ -9,6 +9,8 @@
 #include "game/quat.h"
 #include "game/mathutil.h"
 
+// Spherical interpolation from a (t = 0) to b (t = 1), normalized. When their dot product is negative it negates a in
+// place to take the short way round; when a and b are almost the same it returns a.
 void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t) {
     f32 cosom = a->w * b->w + a->x * b->x + a->y * b->y + a->z * b->z;
     if (cosom < 0.0f) {

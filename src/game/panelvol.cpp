@@ -288,6 +288,8 @@ PanelVol::~PanelVol(void) {
     DeletePSysObj(strip);
 }
 
+// Sets the panel up as a 100 lb rigid body (100 lb ft^2 of inertia on each axis) of the description's kind, fills f1FC
+// to f210 with fixed values, adds its RagdollShape (NewShape) and turns off ground collision.
 void PanelVol::Init(BodyDesc* d) {
     RigidDesc desc;
     memset(&desc, 0, sizeof(desc));
@@ -312,6 +314,8 @@ void PanelVol::Init(BodyDesc* d) {
 
 const f32 PanelVol::kShapeRadius = 0.25f;
 
+// Frees the panel (no owner, model and part -1, car 0, lastUsed -1000), resets the rigid body and parks it at rest at
+// (0, -500, 0) with an identity rotation; pos goes to (0, -1000, 0) and dir to (0, 1, 0).
 void PanelVol::Reset(void) {
     owner = 0;
     lastUsed = -1000.0f;
@@ -346,6 +350,9 @@ void PanelVol::Reset(void) {
 
 int PanelVol::IsActive(void) { return owner != 0; }
 
+// For a panel with an owner and a strip: flushes the force and torque, finds the ground under the body (stops when
+// there is none), lifts that point 5 in along the normal and blends the normal into dir (10% new), steps the strip
+// with them and the force as the push, and fits the body's matrix to the strip's corners (CalculatePanelMatrix).
 void PanelVol::Update(void) {
     if (!owner) {
         return;

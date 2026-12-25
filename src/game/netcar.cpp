@@ -152,6 +152,9 @@ void NetCar::Start(void) {
     vel.y = -1.0f;
 }
 
+// Clears ground_collision_enabled and takes the time when link changes. When Lost(): state 0, waiting, the car at home
+// at rest, brake, throttle and clutch 0; else waiting ends once the link object's mode is 0. In state 3, not waiting:
+// the newest packet's inputs and gear, a re-sort in the Proxer, and Predict unless link is 0 or just went from 0 to 2.
 void NetCar::Update(void) {
     s32 l = link;
     ground_collision_enabled = 0;

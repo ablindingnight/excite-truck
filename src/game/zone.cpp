@@ -1083,6 +1083,9 @@ inline void ZoneLevel::ReadScore(ValueNode* node, int lvl) {
     }
     score = score * GetDifficultyFloat("score_scale");
 }
+// Builds a level for each "ZoneLevel" child of the zones table: the first from its "Zone" gates, each later one from
+// the first level's gates resized by its own first "Zone" "tan". Each takes mult and score from "m" and "flag" of the
+// table's "scoring_level%d" child (from 1; defaults the level number and 10), the score times "score_scale".
 ZoneLevels::ZoneLevels(ValueTable* table) {
     int i;
     int lvl;
@@ -1129,6 +1132,8 @@ int CountZoneChildren(ValueNode* node, const char* name) {
     return n;
 }
 
+// Moves each post of the gate (a, then b) onto the line through the same post of prev and next, projecting in x/z and
+// setting the height to 0. ZoneLevel::Build calls it for each ring gate, with the nearest non-ring gates around it.
 void ProjectGateOntoLine(Gate* gate, Gate* prev, Gate* next) {
     ZoneVec3* a = &prev->a;
     ZoneVec3* b = &next->a;
@@ -1240,6 +1245,8 @@ ZoneCar::ZoneCar(void)
       combo_milestone_timer(1.65f), tC0(1.0f), gate_time_scale_timer(0.5f), streak_end_timer(0.5f),
       score_star_timer(0.5f) {}
 
+// Frees what the mode holds: the prerace sound, ring model, layouts, the five textures, the levels, the missflag,
+// levelup, fcount and ringhit sounds, the triggers and the car states; then clears gZoneMaster.
 ZoneMaster::~ZoneMaster(void) {
     if (prerace) {
         delete prerace;
@@ -1308,6 +1315,9 @@ inline void ZoneMaster::DrawGateBar(const ValVec3& from, const ValVec3& to, f32 
     DrawGateBarSegment(&a, &b, tex[1], t, 0, lo, 0x100, hi);
 }
 
+// When view 0's car has a gate and is fewer than 3 gates from levelupGates, finds the gate that will be number
+// levelupGates (rings skipped) and, once it is within 200 of the camera or already shown, draws the gate bar over it
+// with the time since it was first shown (nextT). DrawHits calls it.
 void ZoneMaster::DrawNextGate(void) {
     f32 t = GetZonePhysicsTime() - nextT;
     ZoneCar* zone_car = GetCar(GetViewCar(0));
@@ -1354,6 +1364,9 @@ inline void ZoneMaster::MarkHitGates(FixedSimpleArray<GateHit, 8>& hits) {
     }
 }
 
+// For a human view car with a gate, walks 10 gates from its current one, taking up to 5 rings and 2 plain gates, and
+// keeps (up to 8) those within 525 of the camera and not behind it, settling each on the ground; then MarkHitGates sets
+// fire at the plain ones' posts (unless the frame time is 0) and DrawHits draws them.
 void ZoneMaster::DrawEffects(void) {
     ZoneCar* zone_car;
     int i;
@@ -1455,6 +1468,9 @@ extern "C" void fn_zone_WideOpen(ILayout* layout, int mode, int mult, f32* out) 
     PrintLayoutText(layout, "wideopen_mult", "%d", mult);
 }
 
+// For a car with a gate, draws the time-bonus pie at "bonus_pie": a green arc of a * 360 degrees from 90 (a falls
+// from 1 to 0 over timeBonusLen, timeBonusStartT after bonusT) with black ticks at both ends, and "bonus_star_art" over
+// it; both are sized by BonusScale, and the star fades out as a drops below 0.2.
 void ZoneMaster::DrawBonus(int p, ZoneCar* zone_car) const {
     if (zone_car->gate) {
         f32 k = zone_car->BonusScale();
@@ -1516,6 +1532,9 @@ extern "C" void fn_zone_LevelTitle(ILayout* layout) {
     layout->Find("level_fade_out");
 }
 
+// From the second level on: while perfect_level_timer runs, "PERFECT LEVEL" in "middle_message" and a row of
+// prev.perfect "perfect_star_art" stars, else while level_timer runs "LEVEL %d". In the timer's last 40% the text
+// shrinks to 0.3 and fades out, and the stars move to "score_star_art".
 void ZoneMaster::DrawLevel(int p, ZoneCar* zone_car) const {
     if (level > 0) {
         if (perfect_level_timer.Active()) {
@@ -1718,6 +1737,9 @@ void ZoneMaster::DrawMissedFlag(int p, ZoneCar* zone_car) const {
     }
 }
 
+// While score_star_timer runs, flies the scored stars into "score_star_art", fading out: with a time bonus (stats.bonus
+// > 0), "bonus_star_art" in the first half of the timer and "gate_star_art" in the second; without, only the gate star,
+// in the first half.
 void ZoneMaster::DrawGateBonus(int p, ZoneCar* zone_car) const {
     if (zone_car->score_star_timer.Active()) {
         ArtElem* art_elem;
@@ -1751,6 +1773,8 @@ void ZoneMaster::DrawGateBonus(int p, ZoneCar* zone_car) const {
     }
 }
 
+// Unless the physics runs in slow motion, draws the view car's HUD: the bonus pie, level message, gate star, timer,
+// missed text and low-time arc, score, gate bonus stars and missed flag, and in sudden death the "sudden_death" art.
 void ZoneMaster::DrawHud(int view) const {
     int i = GetViewCar(view);
     ZoneCar* zone_car = &cars[i];
@@ -1790,6 +1814,9 @@ void ZoneMaster::DrawRing(const Gate* gate, int c) const {
     DrawModelMasked(ringModel, &m, -1, c);
 }
 
+// Draws the next level-up gate's bar, then the collected gates from last to first: the posts of each run of plain gates
+// as one glow wall in level_color and each ring gate as the ring model (group mask 2); then the ring of each gate in
+// events (rings passed, kept for 1 s) with mask 4.
 void ZoneMaster::DrawHits(const FixedSimpleArray<GateHit, 8>* hits) {
     DrawNextGate();
     FixedSimpleArray<ZoneVec3, 32> pts;
@@ -2099,6 +2126,9 @@ inline void ZoneMaster::Update(void) {
 }
 
 
+// Clears sudden death, debugContinue and nextGate; settles each level's gates on the ground, sets each gate's t to its
+// centre's distance along the centerline and sorts them by t; then goes back to level 0, clears the timers, resets
+// each car, the ring events and the HUD, sets results_delay to 1.5 and stops the prerace sound.
 inline void ZoneMaster::Reset(void) {
     IdealFollower* centerline;
     int level_index;
@@ -2197,6 +2227,9 @@ inline void ZoneMaster::ToggleLayoutEdit(void) {
     }
 }
 
+// Keys: 's' saves the layouts, 'e' toggles their editing, tab flips tabToggle, 'r' prints a "Zone" table entry at car
+// 0 (ring_y, center, tan); 'X' sets debugContinue and continue_pressed (HUD state 2) when the results can continue,
+// or, in HUD state 1 within a second of its start with a bonus, skips the results animation to its end. Returns 0.
 inline int ZoneMaster::HandleKey(int p, int key) {
     if (key == 's') {
         SaveLayouts();
@@ -2251,6 +2284,9 @@ inline int ZoneMaster::HandleKey(int p, int key) {
     return 0;
 }
 
+// Pre-race intro by the time to the green flag: below 6.75 s the score overlays, the "STARS_NEEDED" heading and the
+// passing grade's score (blended in from 5.95 to 5.65 s); below 5.5 s the stop watch, "TIME_LIMIT" and view car 0's
+// clock (blended in from 4.7 to 4.4 s); none while a tutorial task runs. Below 4.4 s it also updates the dash helper.
 inline int ZoneMaster::DrawIntro(int view) {
     f32 t = GetRaceProgress()->time;
     f32 t0 = 6.75f;

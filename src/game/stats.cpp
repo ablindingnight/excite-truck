@@ -687,6 +687,8 @@ HighScore* GetHighScore(int identity, const char* name, s32 key, int index) {
     return NULL;
 }
 
+// Returns where a new score would go in the list: before the first entry with no name, a lower score, or the same
+// score and a longer time (a shorter time for events not of type kEventExcite); list->count when it goes last.
 int FindHighScorePos(HighScoreList* list, s32 event, s32 score, f32 time) {
     EventInfo* ev = GetEvent(event);
     int i;
@@ -720,6 +722,9 @@ int GetHighScoreRank(int identity, s32 event, s32 key, s32 score, f32 time) {
     return NUM_HIGH_SCORES;
 }
 
+// Puts a high score into the identity's list for the event's contest and key (made if missing): the player name
+// interned in the pool, score, grade, time and player 0's packed vehicle choice, at its FindHighScorePos place, the
+// last of NUM_HIGH_SCORES dropping out. Returns 1 when placed; 0 below the list or with no contest name.
 int AddHighScore(int identity, s32 event, s32 key, const char* player, s32 score, s32 grade, f32 time) {
     const char* name = GetContestName(event);
 
@@ -772,6 +777,8 @@ void MarkIdentityUsed(int identity) {
     IdentSelectSlot(cur);
 }
 
+// Returns -1 when a's value in a_slot beats b's in b_slot (lower for STF_COMPARE_LOWER, higher for STF_COMPARE_HIGHER,
+// as real or int by the data type), else 1; a set value beats an unset one, two unset give 0. Bad types panic.
 int CompareStatValues(StatEntry* a, int a_slot, StatEntry* b, int b_slot) {
     StatValue* av = &a->values[a_slot];
 
@@ -871,6 +878,9 @@ static inline void SyncStatCounts(void) {
     }
 }
 
+// The 'Stat' memory card chunk's callback. Before a save it turns the name pointers into pool offsets; after a save
+// (or event 5) and after a load it turns them back, a load also copying the counts into gStatLists and running
+// StatsFirstLoad the first time. kChunkNotLoaded (sent to all chunks when any missed) zeroes the chunk and counts.
 void StatsSaveCallback(int event) {
     switch (event) {
     case kChunkPreLoad:

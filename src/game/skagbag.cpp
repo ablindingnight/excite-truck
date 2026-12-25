@@ -43,6 +43,7 @@ static inline int ChildCount(ValueNode* node, int rad) {
 
 }  // namespace
 
+// Gives the point a random x and y in 0 to 2, the next point id and empty slots.
 inline void SkagBag::Scatter(SkagPoint* point, int j) {
         int tries = 0;
         while (Retry(tries, 500)) {

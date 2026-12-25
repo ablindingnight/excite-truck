@@ -218,6 +218,8 @@ void UpdateWaterPools(void) {
     }
 }
 
+// Draws the flat water model when loaded, then, of the visible 3D pools, only the one nearest the camera (distance to
+// its centre less its radius), then every visible shallow.
 void DrawWaterPools(void) {
     if (gFlatWaterModel != -1) {
         mrModelDraw(gFlatWaterModel);
@@ -321,6 +323,9 @@ void CheckWaterPoolSpacing(void) {
     }
 }
 
+// Makes a WaterPool from each child of "water3d.val" (when it loads) with its "origin", "right", "up" and
+// "texture_name" and the same defaults for all (scale 0.25, damping 0.9875, amount and ripple_amplitude 0.05, white,
+// alpha 0x20 to 0xE4). Panics on more than 8 pools.
 void Load3DWaterPools(void) {
     gWaterPoolCount = 0;
     ValueTable* table = TryLoadValueTable("water3d.val");
@@ -361,6 +366,8 @@ void Free3DWaterPools(void) {
     gWaterPoolCount = 0;
 }
 
+// Makes a WaterShallow from each child of "water2d.val" (when it loads) with its "origin", "right", "up" and
+// "texture_name". Panics on more than 16 shallows.
 void LoadShallowWater(void) {
     gShallowWaterCount = 0;
     ValueTable* table = TryLoadValueTable("water2d.val");
@@ -390,6 +397,8 @@ void FreeShallowWater(void) {
     gShallowWaterCount = 0;
 }
 
+// Reads "splash_texture" (default "splash.tex") and "shading" (0.75) from the track effect node "water", then creates
+// the "splash" particle system (type 2, up to 0x200 particles, life 0.75) with them as gSplashParticles.
 void CreateWaterSplashParticles(void) {
     const char* tex = "splash.tex";
     f32 shading = 0.75f;
@@ -432,6 +441,9 @@ void FreeWaterSplashParticles(void) {
     }
 }
 
+// For each wheel without flag 8 at or below the water height, emits min(horizontal speed / 4, 6) splash trail
+// particles on the water within 0.5 of it, moving with the car's x/z velocity plus kicks along its x and y axes that
+// grow with speed and random spread, with a random upward speed.
 void SplashCarInWater(EfxCar* car) {
     for (int i = 0; i < 4; i++) {
         if (car->wheels[i].flags & 8) {
@@ -473,6 +485,9 @@ void SplashCarInWater(EfxCar* car) {
 }
 
 
+// Sizes the height grid at 1.333 points per unit of the right and up extents (panics when a side is under 3 or the
+// grid passes 0x200 points), allocates the zeroed cur and prev grids and a two-row vertex cache, copies pool_desc
+// (colour RGB only), origin, cell steps, centre and radius, loads texName and adds a beta race puddle there.
 WaterPool::WaterPool(const PoolDesc* pool_desc, const PoolGeom* geometry, const char* texName) {
     memset(&desc, 0, sizeof(desc));
     nx = 1.333f * sqrtf(Len2(geometry->right.x, geometry->right.y));
@@ -563,6 +578,8 @@ void UpdateWaterPool(WaterPool* pool) {
 
 static inline void DrawVertex(const PoolVtx& v, int idx) { AddStripDrawVertex(v.pos, v.s, v.t, v.color, idx); }
 
+// Saves the camera position in eye, then draws the height grid with the pool's texture as strips between each pair
+// of rows, filling the two-row vertex cache row by row with SetPoolVertex (position, reflection mapping and alpha).
 void DrawWaterPool(WaterPool* pool) {
     int n = (pool->ny - 1) * (pool->nx * 2);
     int i;
@@ -647,6 +664,9 @@ void SetPoolVertex(WaterPool* pool, PoolVtx* vertex, int x, int y) {
                     (pool->desc.minAlpha + (int)((pool->desc.maxAlpha - pool->desc.minAlpha) * (1.0f - Sq(r.y)))) << 24;
 }
 
+// Steps the wave heights once: for each inner cell, writes damp * (a * h + c * (sum of its 4 neighbours) - prev) into
+// prev, clamped to s16, with c = (4.5 * (1 - rate) * GetWorldFrameTime())^2, a = 2 - 4c and damp = 0.9 + 0.1 *
+// damping; then swaps cur and prev.
 void UpdateWaterSimulation(WaterPool* pool) {
     f32 damp = 0.9f + 0.1f * pool->desc.damping;
     f32 c = 4.5f * (1.0f - pool->desc.rate) * GetWorldFrameTime();
@@ -702,6 +722,9 @@ int IsPointInWaterPool(WaterPool* pool, const ValVec3* position) {
     return in;
 }
 
+// When the body's bottom is more than 0.1 below the pool surface and it moves horizontally, picks the cell at the
+// front of its waterline along its horizontal velocity; for an inner cell, sets its height to -32768 and emits up to
+// 10 splash particles (a quarter of the speed) there, moving with that velocity plus an upward kick and random spread.
 void SplashBodyInPool(WaterPool* pool, const ValVec3* position, const ValVec3* vel, f32 body_radius) {
     ValVec3 base ;
     ValVec3 pos ;

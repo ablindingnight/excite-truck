@@ -408,6 +408,9 @@ StatePacket* GetWorld(void) { return gWorld; }
 
 RaceProgress* GetRaceProgress(void) { return &gWorld->progress; }
 
+// Takes the newest physics state packet as gWorld (frame time clamped to 0..0.5 s), copies each view's pose and flags
+// into gViewCameras (x row negated under race option flag 2) and resets the world state when the serial changes; then
+// updates the objects, player racers, effects, events, wind, terrain streaming and race AI (timed in gWorldUpdateTime).
 void UpdateWorld(void) {
     StatePacket* w;
     s64 start;
@@ -473,6 +476,9 @@ void DrawWorldObjects(void) {
     DrawTrackObjects();
 }
 
+// Counts the frame and draws the world: weather fog, the swl map and env maps, each view's water reflection, then each
+// view (DrawWorldView; texture cache only with 1 or 2 views). With several views it adds the split-screen overlay until
+// the arena is over, with one the sun, flares, weather and glare; then turns fog off, updates particles and calls cb.
 void DrawWorld(int unused, void (*cb)(void)) {
     int i;
     GetMicroseconds();
@@ -532,6 +538,9 @@ void ReflectWaterForDrawnView(void) {
     }
 }
 
+// Sets the morph weights, then draws view gDrawnViewIndex (only view 0, full screen, once the arena is over): viewport,
+// camera and glare power, the sky and track, world objects, queued models, each car's second pass, water, boats, trees,
+// ground placers, effects and the race wall, then each world object's PostDraw.
 void DrawWorldView(void) {
     ApplyWorldMorphWeights();
     if (!IsArenaOver() || gDrawnViewIndex == 0) {
@@ -915,6 +924,9 @@ CarTypeMap* FindCarTypeMap(int type) {
     return m;
 }
 
+// Waits for hobbyset.res and part.res, then for each car def in setup->cars fills one CarDesc (def, index, the size and
+// kind from FindCarTypeMap, start cleared) and registers a new CarModel ("CarObject") for it. The switch also makes a
+// PlayerCarModel ("GhostCarObject") for type 'S', but FindCarTypeMap has no 'S' entry, so such a def panics first.
 void CreateRaceCars(const RaceSetup* setup) {
     const RaceCars* cars;
     const CarDef* d;

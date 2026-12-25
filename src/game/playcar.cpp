@@ -292,6 +292,8 @@ int IsPlaybackFinished(void) {
 // Nothing calls this: it only keeps the int-to-float constant in its place in the data. Name unproven.
 static f32 TickCountAsFloat(s32 ticks) { return (f32)ticks; }
 
+// Registers the driver in gHybridDrivers (allocating the replay buffers for the first), clears the driver warning
+// flags, keeps ai_driver and player_driver with none active and no recorder yet, and starts the spotter if needed.
 HybridDriver::HybridDriver(IDriver* ai_driver, PlayerDriver* player_driver) {
     if (gHybridDriverCount == 0) {
         AllocateReplayBuffers();
@@ -673,6 +675,9 @@ void HybridDriver::Update(void) {
     SpotterUpdate();
 }
 
+// Resets the controller: help_held set, manualStart off and handedToAi on, gDriverWarningShown cleared, the recorder
+// rewound (its recorded length too while recording a replay), both drivers reset and the player driver connected as
+// the active one; resets the spotter and the progress tracking (can_progress on, progress_time 10).
 void HybridDriver::Reset(void) {
     this->help_held = 1;
     this->manualStart = 0;
@@ -770,6 +775,9 @@ PlayerDriver::PlayerDriver(void) {
 
 
 
+// When the player driver becomes active (and from Init): sets remote_air_control from IsWiiRemote, syncs
+// "auto_shifting" and "auto_clutch" (on by default; auto shifting forces autoClutch on and sets auto_reverse_state 4,
+// else 0) and three more options it drops, gives the input the gear and drive_throttle, takes its id, clears the jolt.
 void PlayerDriver::Connect(void) {
     body->remote_air_control = input->IsWiiRemote();
     body->steerYawDamping = 0;
@@ -909,6 +917,9 @@ void PlayerDriver::SaveOptions(FieldSaver* saver) {
     saver->Save(fields);
 }
 
+// With auto reverse on (auto_reverse_state not 0): holding Brake past 0.1 with forward speed under 2 mph (6 mph once
+// counting or reversing) counts up from 5 and goes to reversing (3) 29 ticks later or once rolling back over 3 mph;
+// otherwise, or with Horn or airTime over 1 s, it goes back to driving (4).
 void UpdatePlayerAutoReverse(PlayerDriver* driver) {
     if (driver->auto_reverse_state == 0) {
         return;

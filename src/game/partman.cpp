@@ -473,6 +473,8 @@ void BucketPartSystems(SysList* buckets, SysList* systems) {
     }
 }
 
+// The texture of the first system in first_bucket, other than tex, that a system in second_bucket also uses; -2 when
+// there is none.
 s32 FindSharedParticleTexture(SysList* first_bucket, SysList* second_bucket, s32 tex) {
     int n;
     int found;
@@ -515,6 +517,9 @@ static inline bool ContainsTexture(PartSys* const* items, int n, s32 tex) {
     return found;
 }
 
+// Reorders the bucket by texture: systems using texture first go to the front and those using texture last to the back
+// (each when not -2), the rest grouped by texture in the order each texture first appears. SortPartSysByPriority
+// passes the texture this bucket shares with the previous one and one it shares with the next.
 void SortPartSysByTexture(SysList* systems, s32 first, s32 last) {
     s32 t;
     PartSys** o;
@@ -669,6 +674,8 @@ void PartSys::Reset(void) {
     accum = 0.0f;
 }
 
+// Takes 1 off the spawn accumulator once it reaches 1 and adds spewRate. Then moves head past the particles born
+// before time - maxLife, going round the ring, and empties it (head -1, tail 0) when none are left.
 void PartSys::Update(f32 time) {
     if (accum >= 1.0f - FLT_EPSILON) {
         accum -= 1.0f;
@@ -773,6 +780,9 @@ static void CheckMaxParticles(s32 have, s32 want) {
     }
 }
 
+// Puts a particle born now (gParticleTime) at tail (slot 0 when empty) with pos, vel and size: type 0 takes a random
+// rot (randomRot), type 1 a random start frame (randomFrame), type 2 a random spin (randomRot) and angVel; another
+// type is fatal. Warns once when called while allow_particle_add is off.
 void PartSys::Add(const ValVec3* pos, const ValVec3* vel, f32 angVel, f32 size) {
     if (!allow_particle_add && !gParticleAddWarned) {
         gParticleAddWarned = 1;
@@ -841,6 +851,9 @@ static inline int Byte(f32 x) {
 
 
 
+// Draws n particles as camera-facing quads in batches of eight, each moved by Integrate for its age and sized by the
+// size terms; the colour and alpha ramps run over age / maxLife, alpha is scaled by the particle's size and faded
+// toward nearAlpha near the camera, and rot turns the texture by quarter turns.
 void PartSys::DrawSprites(Particle* particle, int n) {
     f32 t0;
     ValMatrix* cam;
@@ -890,6 +903,9 @@ void PartSys::DrawSprites(Particle* particle, int n) {
     batch.Flush();
 }
 
+// Draws n particles like DrawSprites (camera-facing quads in batches of eight, moved, sized, coloured and faded the
+// same way), each showing one cell of the grid x grid flipbook: its start frame plus age / maxLife * frames * animRamp,
+// wrapping at frames.
 void PartSys::DrawAnimated(Particle* particle, int n) {
     ValMatrix* cam = GetCameraMatrix();
     f32 t0 = gParticleTime;
@@ -939,6 +955,9 @@ static inline f32 ParticleLightFraction(const ValVec3& v, const ValVec3& origin,
     return 1.0f - shade * (1.0f - inv * (v.y - origin.y));
 }
 
+// Draws n particles as quads in the camera plane, turned by spin / 256 of a turn plus angVel * age times the angle ramp
+// (angConst, angRamp); moved, sized (at least 0.001) and faded like DrawSprites. Each corner's colour is lit by its
+// height relative to the particle's centre, scaled by shading.
 void PartSys::DrawRotating(Particle* particle, int n) {
     f32 size;
     ValMatrix* cam = GetCameraMatrix();

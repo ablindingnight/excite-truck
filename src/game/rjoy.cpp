@@ -105,6 +105,9 @@ f32 CalculateSteerResponse(f32 x) {
     return Lerp(v, FAbs(v) * v, 0.0f);
 }
 
+// Drives the remote's motor from rumble by a PWM accumulator: rumble is added to pwm each call and the motor is on in
+// calls where pwm reaches 0x8000 (0x10000 then comes off). It is off, pwm cleared, during a disc error, when rumble is
+// not allowed, or when rumble has been 0x5000 or more for over 5 s, counting through drops below it of up to 1 s.
 void UpdateRumbleMotor(s32 chanArg, s32 a) {
     const s32 chan = chanArg;
     Remote* r = &gRemoteControllers[chan];
@@ -239,6 +242,9 @@ static inline f32 Clamp1(f32 x) {
     return Clamp(x, kMinAxis, 1.0f);
 }
 
+// Fills the remote's JoyStatus from a KPAD sample: dir from the d-pad turned a quarter, angle from acc.x and acc.y,
+// x from acc.z through CalculateSteerResponse, y from angle, buttons 0-5 and 7 from 2, 1, B, Minus, A, HOME and Plus,
+// acc as 0.01 of the sample's with x and z swapped and negated, and lowBattery from info.lowBat.
 void UpdateJoystickInput(Remote* remote, const KPADStatus* status) {
     u32 hold = status->hold;
     remote->status.lowBattery = remote->info.lowBat != 0;

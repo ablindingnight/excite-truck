@@ -142,6 +142,8 @@ int DrawTuneDash(void) {
     return active;
 }
 
+// While the tune dashboard is active, up and down move the selection (kept within the items) and left and right step
+// the selected float by its step within min and max or flip a switch; returns 1 (counting as input) for these, else 0.
 int HandleTuneInput(u32 key) {
     if (IsTuneDashActive()) {
         switch (key) {

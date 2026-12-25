@@ -228,6 +228,9 @@ void LoadOrbitRoles(ValueNode* table) {
     }
 }
 
+// Fills gOrbitConfigParams from the table's "config" block (line, park, suicide, turbo, gravity, tree, boost and rj
+// distances, crazy line width, turbo throttle, freezeLon as the race length minus freeze_orbit_lon, three flags), its
+// "speedfactor" limits, the difficulty's two orbit adjusts, and the turtle time and speed.
 void LoadOrbitConfigParams(ValueNode* table) {
     const char* s;
     f32 v;
@@ -526,6 +529,9 @@ static inline void UpdateCar(OrbitCarState* car_state, DeityCar* car) {
     }
 }
 
+// While orbit is active: takes the physics time, sets the speed factor to 1 (times the player's speed ratio with
+// track_player_speed) and the player's total distance; when the player first passes freezeLon, freezes every car at
+// its distance to the player. Then prints the debug info every 256th call and updates each car state.
 void UpdateOrbitPositions(void) {
     if (IsOrbitActive()) {
         int frozen = AreOrbitDistancesFrozen();
@@ -562,6 +568,9 @@ int GetOrbitSuicide(int i) {
 }
 
 
+// Car i's orbit speed factor (1 while orbit is not active). When the factor is above maxSf - 0.01 and the car's dist
+// is below boostLon, adds a boost (kept in boost): 0.5 inside gOrbitBoostBounds when there are bounds, else 0.6
+// falling to 0 as the line segment's curvature rises to 0.002.
 f32 GetOrbitSpeedFactor(int i) {
     if (IsOrbitActive()) {
         OrbitCarState* s = gOrbitCarStates->At(i);

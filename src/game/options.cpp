@@ -316,6 +316,9 @@ int FindOptionSectionIndex(const char* name) {
     return OPT_SECTION_NONE;
 }
 
+// Reads the BOPT resource name line by line: "[SECTION]" switches section, ";", "#" and empty lines are skipped, the
+// first other line must be "version 2" (any line when quiet), and each later "name value" line of section (any section
+// for OPT_SECTION_NONE) is stored as text, type 0. Returns 0 when the resource is missing or the version is wrong.
 int ParseOptionsFile(const char* name, int quiet, int section) {
     s32 size = 0;
     u32 info;
@@ -376,6 +379,8 @@ int ParseOptionsFile(const char* name, int quiet, int section) {
     return ok;
 }
 
+// Finds the option of that section and name (first 19 characters, case ignored) and returns 1. Otherwise adds an empty
+// item of that name (cut to 19 characters, with a warning) and returns 0; with the table full, *out is the first item.
 int FindOrCreateOptionItem(OptItem** out, int section, const char* name) {
     for (int i = 0; i < gOptionsFilePtr->count; i++) {
         OptItem* it = &gOptionsFilePtr->items[i];
@@ -416,6 +421,8 @@ void RemoveOptionSection(int section) {
     }
 }
 
+// The 'OPTs' memory card chunk handler: on kChunkLoaded copies each patch-up over the option of the same section and
+// name, then calls every registered callback; kChunkNotLoaded is only reported; on kChunkPreSave sorts the items.
 void HandleOptionEvent(int event) {
     if (event == kChunkLoaded) {
         for (int k = 0; k < gOptionPatchUpCount; k++) {

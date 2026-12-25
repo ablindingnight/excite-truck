@@ -244,6 +244,9 @@ void SaveRacingLines(int fd) {
 
 static inline f32 GridToWorld(int v, f32 cell) { return v * cell; }
 
+// The "dump_world_model" command: writes worldmodel.mml, a "worldmap.tex" surface of heightfield points every 16 units
+// from -1024 to 1024 in x and z (each with uv and normal, two triangles per square) and "end" twice, with
+// SaveRacingLines between them (its WriteRacingLine writes nothing). name is not used.
 void SaveWorldModelFile(const char* name) {
     int fd = CreateFileFromName("worldmodel.mml");
     if (fd == -1) {
@@ -363,6 +366,9 @@ int CheckTextElementHover(const TextElem* text_elem, const char* text) {
            gTedashCursor.s.y >= text_elem->pos.y && gTedashCursor.s.y < text_elem->pos.y + h;
 }
 
+// Prints the formatted text in the element: grey, yellow when it is the clicked element, white when hovered. With no
+// element clicked or hovered and the cursor over it, it becomes hovered and runs its hover command; at cursor op 0 it
+// also runs its command and becomes clicked (saving the cursor as prev).
 void DrawTedashText(TextElem* text_elem, const char* fmt, ...) {
     char buf[0x100];
     va_list args;
@@ -558,6 +564,9 @@ inline int Brush::Sample(u32 i, u32 j, u32 k) const {
     return data[bj * w + bi];
 }
 
+// Stamps brush b at gTedashBrushScale times its size, centred on pos's grid cell (pos / 2, snapped to the brush
+// spacing): calls cb with each cell inside the terrain grid and the brush's blended value there. Mode 5 wraps it in
+// TerrainExcavateBegin and TerrainExcavateEnd. Does nothing for a brush of width 0.
 void ApplyTerrainBrush(ValVec3* pos, Brush* b, void (*cb)(s16, s16, int)) {
     if (b->w == 0) {
         return;
@@ -582,7 +591,7 @@ void ApplyTerrainBrush(ValVec3* pos, Brush* b, void (*cb)(s16, s16, int)) {
         u32 width = b->w;
         height = b->h;
         u32 nw = scale * width;
-        // A second build-kind test (see game/buildquery.h); what the original tested is unknown.
+        // A second build-kind test (see game/buildquery.h).
         BuildKind brush = BuildMode();
         if (brush == kBuildRetail) {
             int mode = gTedashMode;
@@ -653,6 +662,9 @@ void RefreshPaintedFanCells(void) {
     }
 }
 
+// Paints one brush cell for the mode: on the material map blends gTedashLayer toward 0xFF by weight / 255 and grows
+// gTedashDirtyRect, or draws a red line where PaintLayerWeight returns 0; on the road-opacity map sets the pixel; in
+// mode 5 excavates the cell.
 void PaintBrushCell(s16 x, s16 z, int brush_weight) {
     switch (gTedashMode) {
     case kTedashMaterialMap:
@@ -688,6 +700,9 @@ int TryStartPaint(const ValVec3* hit) {
     return r;
 }
 
+// With a brush chosen and the cursor over no element, picks the terrain under the cursor: with cursor flag 1 set and
+// op 0 or already painting, paints the brush there at most every 0.05 s and refreshes the painted fan cells;
+// otherwise, unless flag 2 is set, draws the brush's cells.
 void UpdateTerrainPainting(void) {
     u8 was = gTedashPainting;
     gTedashPainting = 0;
@@ -731,6 +746,8 @@ static inline void CopyBrushPosition(V2* dst, const V2* src) {
 #endif
 }
 
+// Draws the "Brushes" dropdown; while gBrushListCooldown waits (hovering it restarts it) lists the rescanned brushes
+// as "brush:<i>" items from "brush_col" down, or "No Brushes", otherwise just the current brush's name or "<no brush>".
 void UpdateBrushSelector(void) {
     f32 row = (gTedashLayout->FindBox("matmap_col"))->h;
     const TextElem* src = gTedashLayout->Find("brush_col");
@@ -765,6 +782,8 @@ void UpdateBrushSelector(void) {
     }
 }
 
+// Draws the "Layers" dropdown; while gLayerListCooldown waits lists the current material's layers as "layer:<i>"
+// items from "layer_col" down, or "No Layers", otherwise just the name of layer gTedashLayer.
 void PopulateLayerDropdown(void) {
     f32 row = (gTedashLayout->FindBox("matmap_col"))->h;
     DrawTedashText(gTedashLayout->Find("layer_dropdown"), "Layers");
@@ -798,6 +817,9 @@ void UpdateMaterialMapPage(void) {
     PopulateLayerDropdown();
 }
 
+// The objects page. For layer 6 just "All Objects"; otherwise the layer's "Clumpy"/"Dispersed" setting, each object's
+// density and name as "object:<i>" items, the selected object's box with its name and scale range, and the layer
+// number counted from 1.
 void UpdateObjectStatistics(void) {
     if (gTedashObjectLayer == 6) {
         DrawTedashText(gTedashLayout->Find("objects"), "All Objects");
@@ -861,6 +883,8 @@ int AdjustItemDensity(int drag_delta, const char* name) {
 
 f32 get_object_scale_delta(int drag_delta) { return 0.05f * drag_delta; }
 
+// Drag command for "obj_scale_min": moves the selected object's minimum scale by 0.05 per unit of horizontal drag,
+// kept between 0.05 and its maximum, and sets its dirty flag. Returns 1 when the value changed.
 int AdjustObjScaleMin(int drag_delta, const char* s) {
     ObjScale* scale_range;
     int changed;
@@ -883,6 +907,8 @@ int AdjustObjScaleMin(int drag_delta, const char* s) {
     return changed;
 }
 
+// Drag command for "obj_scale_max": moves the selected object's maximum scale by 0.05 per unit of horizontal drag,
+// kept between its minimum and 10, and sets its dirty flag. Returns 1 when the value changed.
 int AdjustObjScaleMax(int drag_delta, const char* s) {
     ObjScale* scale_range;
     f32 lo;
@@ -935,6 +961,8 @@ void ScaleCursorTo640x480(CursorState* cursor) {
     cursor->y = cursor->y * 480 / gScreenHeight;
 }
 
+// Writes tmp's pixels (h rows of w) into brush a quarter turn round, brush's w and h already swapped: for op 6 new
+// pixel (x, y) is tmp's row x, column w - 1 - y; otherwise tmp's row h - 1 - x, column y.
 static inline void RotateBrushSized(Brush* brush, const Brush& tmp, int op, u32 h, u32 w) {
     char* destination;
     int x;
@@ -1034,6 +1062,9 @@ void UpdateTedash(void) {
     }
 }
 
+// Draws the terrain editor: runs the brush painting on the material-map and road-opacity pages, draws the world map
+// model when shown, sets the menus' fixed camera with a 1 to 1000 projection, then the material text, the stats (not
+// on the paint pages), the current page, the mode button, the layout editor and player dash rows; flushes the dash.
 void DrawTedash(void) {
     ValMatrix m;
     if (!gTedashLayout) {

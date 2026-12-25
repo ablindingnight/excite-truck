@@ -1561,6 +1561,8 @@ void FreeResourceStreamBuf(StreamBuf* stream) {
     delete stream;
 }
 
+// Starts streaming the named resource: cancels both slots' reads, rewinds pos, opens the stream (type, info) for each
+// slot and takes total from its span, then queues the first reads (UpdateStreamBuf). Returns 0 if an open fails.
 int OpenStreamBuf(StreamBuf* stream, const char* name, u32 type, u32* info) {
     StreamSlot* s;
     StreamSlot* slots = stream->slots;
@@ -1588,6 +1590,9 @@ int OpenStreamBuf(StreamBuf* stream, const char* name, u32 type, u32* info) {
 
 s32 GetStreamBufPosition(StreamBuf* stream) { return stream->pos; }
 
+// Marks finished reads ready and finds where the loaded or loading data ends (at least pos); then each idle slot with
+// a stream, and each ready slot wholly behind pos, starts reading the next size bytes from there (cut at total), or
+// goes idle at the end.
 void UpdateStreamBuf(StreamBuf* stream) {
     StreamSlot* s;
     StreamSlot* slots = stream->Slots();

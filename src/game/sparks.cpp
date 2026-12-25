@@ -593,6 +593,9 @@ void SparkSys::Step(void) {
     count = out - pts;
 }
 
+// Draws each spark as a strip quad from its position back along its velocity by 5 frame times, that end shifted by the
+// camera's change from prev to cam, 0.075 wide across cam's x axis; white, alpha 255 * (1 - a^2) for age fraction a.
+// Draws nothing when the strip draw cannot start.
 void SparkSys::DrawAll(const ValMatrix* cam, const ValMatrix* prev) {
     if (!BeginStripDraw(count * 4)) {
         return;
@@ -606,7 +609,7 @@ void SparkSys::DrawAll(const ValMatrix* cam, const ValMatrix* prev) {
         ValVec3 p;
         ValVec3 d;
         f32 a = invLife * (now - s->t);
-        // opaque white with the given alpha; the shared ARGB inline is the boundary (in place: DrawAll 100 -> 99.58)
+        // White, with the given alpha.
         u32 color = ARGB((int)(255.0f * (1.0f - Sq(a))), 0xFF, 0xFF, 0xFF);
         AddScaledVec3(&p, s->pos, s->vel, 5.0f * -dt);
         const ValVec3& origin = prev->pos;

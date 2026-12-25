@@ -784,6 +784,9 @@ int UpdateMultiplayerOption(int*) {
 
 void SaveMainMenuIndex(struct Window*) { gMainMenuIndex = UIGetMenuIndex(); }
 
+// When the career difficulty menu opens: selects gCareerDifficultyIndex, first reset (1 in gMainMenuMode 2, 2 in mode
+// 3, else 0) when the mode has changed; mode 1 disables group 2 and hides 3, mode 2 disables group 3 once
+// IsCareerPathFullyUnlocked(1) (else hides it), and groups 11-13 hide for the career paths not done.
 void SetupCareerDifficultyMenu(void) {
     static s32 sLastMode = 6;
     if (sLastMode != gMainMenuMode) {
@@ -839,6 +842,8 @@ int ShowCareerDifficultyMenu(void) {
     return UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
+// When the challenge difficulty menu opens: selects gChallengeDifficultyIndex, first reset (1 in mode 5, else 0)
+// when gChallengeMenuMode has changed; mode 4 disables group 2, and groups 11-12 hide for the challenge paths not done.
 void SetupChallengeDifficultyMenu(void) {
     static s32 sLastMode = 4;
     if (sLastMode != gChallengeMenuMode) {

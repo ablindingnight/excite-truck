@@ -396,6 +396,8 @@ public:
 
 int AreSpecialIconsUnlocked(void) { return IsChallengePathDone(1) != 0; }
 
+// Shows the yes/no dialog for erasing the current slot (titled with its name, text "UIOptions:CONFIRM_ERASE_BODY"),
+// hiding UI groups 0x1E and 0x1D while it is up if they were visible, and returns the answer.
 int ConfirmEraseBody(int unused) {
     int a = UIGroupIsVisible(0x1E);
     int b = UIGroupIsVisible(0x1D);

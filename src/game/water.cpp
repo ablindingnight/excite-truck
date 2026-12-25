@@ -185,6 +185,9 @@ void NormalizePVec(ValVec3* v) {
     ScaleVector(v, *v, s);
 }
 
+// Sets the water defaults, then reads "water_height" and the "near_water_color", "far_water_color",
+// "deep_water_sub_color" and "shim_water_color" strings from the "Graphics" node of "track.val" and logs the colours.
+// Copies waterHeight to gWaterHeight.
 void LoadWaterGraphicsSettings(void) {
     farWaterColor = 0xE0005030;
     waterHeight = 0.7f;
@@ -196,7 +199,7 @@ void LoadWaterGraphicsSettings(void) {
         ValueNode* node = table->HasChild("Graphics") ? table->FindChild("Graphics") : 0;
         if (node) {
             waterHeight = node->GetFloat("water_height", waterHeight);
-            // The first colour global takes "near_water_color" and the second "far_water_color"; the global names are ours.
+            // farWaterColor takes "near_water_color" and nearWaterColor "far_water_color" (the log below shows N, F).
             farWaterColor = ParseWaterColor(node->GetString("near_water_color", ""), farWaterColor);
             nearWaterColor = ParseWaterColor(node->GetString("far_water_color", ""), nearWaterColor);
             deepWaterSubColor = ParseWaterColor(node->GetString("deep_water_sub_color", ""), deepWaterSubColor);
@@ -228,6 +231,9 @@ f32 get_surface_wave_alpha(f32 x) {
     return t.p[6].y;
 }
 
+// When the gen_surf model is loaded: advances gSurfWavePhase by GetWaterSpeedScale() times the world frame time and
+// draws the model in three passes (phase offsets 0, 0.66 pi and 1.33 pi), each with a texture matrix following the
+// cosine of its phase and an alpha from get_surface_wave_alpha, at camera depth scale 1.01.
 void DrawSurfWaves(void) {
     if (gSurfWaveModel == -1) {
         return;
@@ -432,6 +438,8 @@ WaterEnvMap::WaterEnvMap(void) {
     scale = 1.0f;
 }
 
+// Destroys the render target, unloads the world and env models when loaded, and drops this map's use of the shared
+// skybox, deleting gWaterSkybox when gWaterSkyboxUsers reaches 0.
 WaterEnvMap::~WaterEnvMap(void) {
     if (target != -2) {
         DestroyTextureEntry(target);
@@ -458,6 +466,8 @@ inline void CopySkyboxRotation(Mat3* out, const Mat3* in) { *out = *in; }
 
 inline void AdjustEnvMapFov(f32* fov) {}
 
+// Draws the skybox's sun texture (when it has one) as a white quad 0.6 * scale across at depth 0.9 * scale, from
+// view's position with an identity rotation turned by Euler angles (-30 degrees, 0, 0).
 inline void DrawEnvMapSun(const Skybox* skybox, const ValMatrix* view, f32 scale) {
     if (skybox->sun == -2) {
         return;
@@ -520,6 +530,9 @@ inline void Skybox::RenderSides(void) {
     }
 }
 
+// Renders the reflection into the 256x256 target from cam mirrored about waterHeight, the fov widened by scale (1.5
+// with two views, else 1): sky cube faces and sun, the world model, the far trees (one view only) and the env model
+// if loaded. The skybox faces are drawn into their own targets the first time (RenderSides).
 void WaterEnvMap::Render(const ValMatrix* cam, f32 fov) {
     scale = (GetViewCount() == 2) ? 1.5f : 1.0f;
     sky->RenderSides();
@@ -565,6 +578,8 @@ static f32 WaterCoordinate(int index) { return (f32)index; }
 // The number of a vertex in the grid, 16 to a row. Name unproven.
 static inline u16 VertexAt(int row, int column) { return row * 16 + column; }
 
+// Stays invalid unless "gen_water.tex" exists; then loads "watermsk.tex" (mask) and "gen_waterd.tex" (deep) when
+// present, creates the env map, fills idx with two triangles per cell of the 64 by 16 vertex grid and becomes valid.
 WaterSystem::WaterSystem(void) {
     const char* mskName = "watermsk.tex";
     const char* deepName = "gen_waterd.tex";

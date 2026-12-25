@@ -117,11 +117,12 @@ void StartNamedCamTransition(const ValMatrix* from, const ValMatrix* to, int slo
     gNamedCamTransitions[slot].active = 1;
 }
 
-// The current pose and field of view of transition `slot`; follows a moving target unless the transition
-// is to a fixed camera (kind 0x22), and ends the transition once it is complete.
 // Name of the default named-camera set (also the format for generated default camera names).
 const char* gDefaultNamedCamName = "rddefault";
 
+// Gives the current pose and field of view of transition slot. Unless its kind is 0x22, the end pose is first taken
+// from GetCamPose. Past the end (or at a negative progress, printed as a clock loop) it gives the end pose and clears
+// active; otherwise it slerps the rotation and lerps the position and fov by Ease(progress).
 void InterpolateCameraPose(ValMatrix* out, f32* fov, int slot) {
     f32 t = GetCamTransitionProgress(slot);
     int kind = gNamedCamTransitions[slot].kind;

@@ -353,6 +353,9 @@ void CopyAsciiString(char* dst, const char* src, int n) {
     *dst = 0;
 }
 
+// The "mp3" background task: restarts the voices after a drift stop, copies in the scanned track list when it changed
+// (mutex free), applies a restart (once 0x23FE0 bytes are buffered) or rate change as pitch, realigning voices out of
+// sync, and sets volume: gMp3Volume (fading out over 0.25 s while gMp3FadingOut), or 0 while disabled or restarting.
 void UpdateMp3(void) {
     static u8 channelDrift;
     if (channelDrift) {
@@ -404,6 +407,9 @@ void UpdateMp3(void) {
     }
 }
 
+// Adds the .mp3 files in dir to gMp3ScannedTracks (short name as file; long name, or the short one when there is none,
+// through CopyAsciiString as name), going depth levels into subfolders by their short names; at 100 tracks it prints
+// "mp3: too many tracks" and returns. Otherwise returns the last find result.
 int ScanMp3Folder(const char* dir, int depth) {
     char pat[0x100];
     char sub[0x200];
@@ -463,6 +469,9 @@ void InitMp3TrackList(void) {
     }
 }
 
+// Opens track idx for the decoder thread: idx -2 to -4 reads 'MMP3' resource slot 0 to 2 from memory (blank title),
+// others the scanned SD track dir/file (its file name as the title). Sets *size and returns the reader; on failure
+// returns 0, sleeping 1 s if the thread is running.
 Mp3Reader* LoadMp3Track(int idx, s32* size) {
     int k;
     Mp3Reader* r = 0;
@@ -512,6 +521,8 @@ void CompactMp3Buffer(void) {
 static inline bool ChannelsOk(const MP3Info* info) { return info->channels == 1 || info->channels == 2; }
 static inline bool PcmOk(const MP3Info* info) { return info->pcmBytes != 0 && (u32)info->pcmBytes <= 0x1200; }
 
+// Returns 1 when the decoder's info is usable: 1 or 2 channels, a sample rate of 8000 to 60000 (and only 11025, 22050
+// or 44100 when strict) and pcmBytes from 1 to 0x1200; otherwise 0.
 int ValidateMp3Format(MP3Info* info, int strict) {
     if (strict) {
         switch (info->sampleRate) {
@@ -1011,6 +1022,9 @@ int Mp3ResetHandler(int ev, int) {
     return 0;
 }
 
+// Sets up the MP3 player: the decoder heap, the PCM ring (0x47FC0 bytes) and the read buffer, two "mp3" streams fed by
+// ReadMp3ChannelSamples on voices panned left and right (looping, silent), the SD drive, the decoder thread
+// (Mp3ThreadMain) with its reset handler, and UpdateMp3 as the "mp3" background task. Playback starts disabled.
 void InitializeMp3Audio(void) {
     gMp3PlayRate = -1;
     gMp3WantedRate = 44100;
@@ -1047,6 +1061,8 @@ void InitializeMp3Audio(void) {
     RegisterBackgroundTask(UpdateMp3, "mp3");
 }
 
+// Stops and frees both MP3 voices and their streams, removes the "mp3" background task, waits for the decoder thread
+// (WaitForMp3Thread), unmounts and detaches the SD drive and frees the decoder heap, PCM ring and MP3 buffer.
 void Mp3Shutdown(void) {
     for (int i = 0; i < 2; i++) {
         if (gMp3Voices[i]) {

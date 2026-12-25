@@ -253,6 +253,9 @@ s32 RegisterTreeHit(ValMatrix* t, int cls) {
     return gTreeHandleBase + id;
 }
 
+// For each tree class: wobble unless no_wobble; with a "drop_model" child, reads drop_hit and count, makes room for
+// count drop bodies, copies the class name and places count of the model at y -1000 with the class's config
+// (TreeHit's Added collects them into drops by that name).
 void InitializeTreeObstacles(void) {
     TreeClass* c;
     int i;
@@ -287,6 +290,8 @@ void InitializeTreeObstacles(void) {
     }
 }
 
+// Stores the time and, for each of the 8 shake slots holding a tree, tilts the tree's matrix (from its saved copy)
+// about the slot's axis by 10 degrees * sin(9 t), fading to 0 over 2 s from the start; after that ends the shake.
 void UpdateTreeShakeAnimations(f32 time) {
     gTreeShakeTime = time;
     for (int i = 0; i < 8; i++) {
@@ -329,6 +334,8 @@ static inline int ObjId(SurfBody* tree) {
     return tree->GetEventId() - gTreeHandleBase;
 }
 
+// Ends any shake of the hit tree; unless it is already below -2000, posts each of its class's events (phys event 10,
+// 1 above the tree, with the car's vel and hint[0]), then moves the tree 9000 down, disables its body and its shadow.
 void DestroyTree(SurfBody* tree, int car) {
     Shake* s = gTreeShakes;
     for (int i = 0; i < 8; i++, s++) {

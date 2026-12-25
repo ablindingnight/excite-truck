@@ -423,6 +423,9 @@ void UpdatePickupSpinFrames(void) {
 }
 
 
+// Makes the pickup manager and, when the event has a "coin_file", reads that table: "coin_params" may override the
+// box, strip and strip width step sizes (4, 30, 10), and each node goes to the first maker whose name matches (poop,
+// coin_strip, coin_box, then star/coin singles). Ends by resetting the pickups.
 void InitPickups(void) {
     ValueNode* vals = GetEvent(GetPhysicsRaceOpts()->event)->node;
     CoinStripPickupMaker strip;
@@ -527,6 +530,8 @@ inline void Pickup::Draw(void) {
     }
 }
 
+// Draws the pickups of each enabled group, skipping a group with a bound when the camera (in x and z) is 600 or more
+// outside its circle; each untaken one is drawn on a spin frame in its type's colour.
 void DrawPickups(void) {
     ValMatrix* cam = GetCameraMatrix();
     V2C c;
@@ -652,6 +657,8 @@ inline int CoinBoxPickupMaker::Match(const char* name) {
     return strncasecmp(name, p, strlen(p)) == 0;
 }
 
+// The pickup type for cell (j, i) of a "coin_box_2" grid of ny by nx steps: with j and i folded to their distance from
+// the nearer edge, 3 when the larger plus half the smaller (rounded down) is under 3, 2 when under 5, else 1.
 static inline int PickCoinRingRound(int j, int i, int ny, int nx) {
     int lo;
     int hi;
@@ -675,6 +682,8 @@ static inline int PickCoinRingRound(int j, int i, int ny, int nx) {
     return r;
 }
 
+// The pickup type for cell (j, i) of a "coin_box" grid of ny by nx steps: the smaller of j and i, each folded to its
+// distance from the nearer edge, gives type 1 at 0 or 1, 2 at 2 and 3 from 3 on.
 static inline int PickCoinRingSquare(int j, int i, int ny, int nx) {
     if (i > nx - i) {
         i = nx - i;
@@ -770,6 +779,8 @@ inline int SinglesPickupMaker::Match(const char* name) {
     return strncasecmp(name, "star", 4) == 0 || strncasecmp(name, "coin", 4) == 0;
 }
 
+// For a node named "star..." or "coin...": starts a group without a bound (id from "star%d" or "coin%d", else -1) and
+// adds a star (type 4) or coin (type 1) at each of its bound points. Returns 1, or 0 for another name.
 inline int SinglesPickupMaker::Make(ValueNode* node, PickupObjMan* manager, const f32* params) {
     int type;
     int id;

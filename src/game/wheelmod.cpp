@@ -145,6 +145,8 @@ void InitializeWheelDimensions(WheelClass* wheel_class, ValueNode* node) {
     wheel_class->scale = 1.0f;
 }
 
+// Reads "lod0" to "lod7" from node until one is missing: each "<dist> <flags>" value gives a lod with dist2 = dist
+// squared and spin when flags contain 'y' (a bad entry panics, naming file). numLods becomes the count read.
 void ParseWheelLodEntries(WheelClass* wheel_class, ValueNode* node, const char* file) {
     WheelLod* lod = wheel_class->lods;
     int i;
@@ -166,6 +168,9 @@ void ParseWheelLodEntries(WheelClass* wheel_class, ValueNode* node, const char* 
     wheel_class->numLods = i;
 }
 
+// Loads the left and right model of each lod from "base": "<base><i>L.mod" (or R), else "<base><i>.mod"; a missing
+// lod 0 uses lod 1's files. Adds the "slow_remap"/"fast_remap" material remaps (skipped for lod 1 in that case), loads
+// each model with the slow and the fast remap set, and with a width, sets scale to width over lod 0's box[1] - box[0].
 void LoadWheelModelFiles(WheelClass* wheel_class, ValueNode* node) {
     const char* base = node->GetValue("base");
     int first = 0;
@@ -203,6 +208,9 @@ void LoadWheelModelFiles(WheelClass* wheel_class, ValueNode* node) {
     }
 }
 
+// With "model_base", loads "<model_base>1.mod" onward while they exist (up to 8), file n + 1 as lod n with dist
+// "lod<n>" squared, then baseLen from "base_len" and offDist2 = "off_dist" (500) squared. Otherwise loads the one
+// "model" at dist 0, with baseLen from "dist".
 void LoadWheelShadowModels(WheelShadow* shadow, ValueNode* node) {
     if (node->Has("model_base")) {
         const char* base = node->GetValue("model_base");
@@ -261,6 +269,8 @@ WheelClass* FindOrCreateWheel(const char* name) {
     return c;
 }
 
+// Allocates gWheelClasses (8 classes, none loaded) and clears each: empty name, remap sets 2i (slow) and 2i + 1
+// (fast), every lod's models -1 with dist2 -1 and no spin, no lods and no shadow models.
 void InitializeWheelClassTabs(void) {
     gWheelClasses = new ("wheelmod class tab") WheelClass[8];
     gWheelClassCount = 0;
@@ -285,6 +295,8 @@ void InitializeWheelClassTabs(void) {
 // From a function the linker stripped.
 void WheelModStripped(void) { GamePanic("wheelmod: can't change classes of an attached wheel"); }
 
+// Unloads every loaded class's lod models (slow and fast, both sides, where not -1) and its shadow models, then
+// deletes gWheelClasses and sets the class count to 0.
 void UnloadWheelLodModels(void) {
     for (int i = 0; i < gWheelClassCount; i++) {
         WheelLod* lods = gWheelClasses[i].lods;
@@ -487,6 +499,8 @@ void ValidateWheelEntry(WheelMod* w) {
 
 s32 GetWheelSlotIndex(s32 car, s32 index) { return index + car * 4; }
 
+// Returns the model mask for a wheel state, ignoring the fast-spin bit 0x10: 0x101 for state 0, 0x102 for 1 and
+// 0x200 for 2; any other state panics.
 u32 CreateModelMaskFromState(u32 state) {
     u32 mask = -1;
     switch (state & ~0x10) {

@@ -66,6 +66,8 @@ void RigidBody::Reset(void) {
     ResetState();
 }
 
+// Clears the motion: velocities, forces, torques, accelerations and pending impulses, with ground collision enabled
+// and worldInvI back to invI; takes the body out of its collision cell and stops each contact corner.
 void RigidBody::ResetState(void) {
     Corner* c;
     nImp = 0;
@@ -319,6 +321,9 @@ void RigidBody::Update(void) {
 
 
 
+// Like Update without gravity, contact corners or motion: runs the ground collision, turns the pending impulses into
+// force and torque and reports them (not merged by body), then hands out the summed force and torque and clears them,
+// refreshing worldInvI, the volume's transform and the collision cell. Cars, path_driven obstacles and panels call it.
 void RigidBody::Flush(RVec3* out_force, RVec3* out_torque) {
     if (Shape() && ground_collision_enabled && uses_ground_collision) {
         Shape()->CollideGround();

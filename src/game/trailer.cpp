@@ -130,6 +130,9 @@ void ResetTrailer(int slot) {
 }
 
 
+// When the race type has flag 0x400, for each view whose car has a trailer: drops that trailer's index from the
+// view's 4 hits and writes the trailer into hits[0] (age 0.5, damage, display_damage, the difference as amount,
+// damage_state). Runs after FillDamageInfo fills the hits.
 void FillTrailerDamageEntries(StatePacket* damage_entries) {
     Trailer* t;
     s32 id;

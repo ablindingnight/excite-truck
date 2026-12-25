@@ -439,6 +439,9 @@ int LayerList::Count(void) {
     return this->count;
 }
 
+// Draws the queued instances with the object's model, each at its position and scale with rotation rots[kind & 15].
+// When scale.dirty is set, the 16 rotations first get a new random scale and yaw. Facing objects then take the
+// billboard frame; others with sway above 0 get rot.y x and z of sway times a sine and cosine of the world time.
 inline void ObjectPlacer::Draw(ValMatrix* x) {
     Block<ObjLoc>* b;
     b = this->list.head;

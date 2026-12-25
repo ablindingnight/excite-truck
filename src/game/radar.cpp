@@ -47,6 +47,8 @@ static inline void RadarScreenPos(V2& out, const ValVec3& p, f32 range, const V2
     out.y = LerpRange(range, -range, lo.y, hi.y, p.z);
 }
 
+// Adds one blip to the open strip draw: the "focus_blip" (focus set) or "other_blip" art as a quad centred on pos, its
+// height along dir and its width across it, both times scale, white at the given alpha.
 void DrawRadarBlip(ILayout* layout, V2* pos, V2* dir, int focus, f32 scale, f32 alpha) {
     ArtElem* art = layout->FindArt(focus ? "focus_blip" : "other_blip");
     f32 h = scale * art->h / 2;

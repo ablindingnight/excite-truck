@@ -107,6 +107,9 @@ PathMan* gPathMan;
 
 void InitializePathManager(void) { new ("pathman") PathMan(); }
 
+// Adds a path client for the object: its name, a follower on the loaded path file and, when one of the file's paths
+// has "loop" in its name, the loop flag, which starts it active at speed 1. It is never grounded (groundOffset 0).
+// Attaches the effect emitters of the same name to the object.
 void RegisterPathClient(RigidBody* obj, const char* name, const char* file) {
     int i;
     PathMan* m = gPathMan;
@@ -234,6 +237,9 @@ inline void PathMan::Reset(void) {
     }
 }
 
+// For each active (or grounded) client: steps the follower by speed / 59.94 and gives the object the path's pose,
+// velocity and spin (times 59.94; the height from the ground when grounded). Running forwards, at the end a looping
+// client restarts and another stops; running backwards (speed below 0), a non-looping client stops at the start.
 inline void PathMan::Update(void) {
     for (int i = 0; i < count; i++) {
         PathClient* c = &clients[i];

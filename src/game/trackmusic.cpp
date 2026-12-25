@@ -84,6 +84,8 @@ char* FormatSongFileName(const char* stem, char* dest, long capacity) {
 
 extern char gRaceSongName[0x40];
 
+// For the race song (gRaceSongName), "mus_postrace" and "mus_prerace" not loaded yet whose "<name>.sng" set is loaded:
+// waits for that set, loads "<name>.mp3" into MP3 slot 0, 1 or 2, logs "Tried to load %s!" and marks it loaded.
 void LoadTrackMusicFiles(void) {
     char buf[0x40];
     if (!gRaceMusicLoaded && IsResourceSetLoaded(FormatSongFileName(gRaceSongName, buf, sizeof(buf)))) {
@@ -283,6 +285,9 @@ void ApplyTrackMusicSelection(void) {
         gTrackMusicIndex = gTrackMusicSelection + gTrackMusicPage * 10;
     }
 }
+// Left/right in the track music menu (dir -1 or 1). At -2 (default, with songs) only right acts, moving to -1 (random);
+// at -1 only left acts, back to -2. Otherwise steps gTrackMusicPage within the page count and, if it changed, pulls a
+// row past the last song back to it (-2 with no songs) and applies the selection when it is a song row.
 void ChangeTrackMusicPage(long dir) {
     long sel = gTrackMusicSelection;
     long page;
@@ -339,6 +344,9 @@ void ChangeTrackMusicSelection(long step) {
 
 extern unsigned char gTrackMusicDefaultAll;
 extern unsigned char gTrackMusicRandomAll;
+// Clears the MP3 request and saves the menu's choice for the current event ("name", or "invalid_contest"): -2 saves
+// kTrackMusicOff and -1 kTrackMusicShuffle, for all of the identity's entries when gTrackMusicDefaultAll or
+// gTrackMusicRandomAll is set; a song saves kTrackMusicFixedSong with its name and becomes gTrackMusicIndex.
 void SaveTrackMusicChoice(void) {
     ValueNode *ev;
     ClearMp3TrackRequest();
@@ -361,6 +369,8 @@ void SaveTrackMusicChoice(void) {
         gTrackMusicIndex = idx;
     }
 }
+// Draws pictures first_picture to first_picture + 2 of art set art_name left to right across box src: the two ends at
+// their own widths, the middle one stretched over the rest of src->w. Does nothing without a panel or box.
 void DrawThreePartBar(ILayout *panel, const char *art_name, long first_picture, const GartElem *src) {
     GartElem b;
     gArtSet* art;
@@ -458,6 +468,8 @@ void SetTrackMusicMode(long mode) {
     }
 }
 
+// Returns the race music setting for the current identity: kTrackMusicAllOff or kTrackMusicAllShuffle when all 64 of
+// its entries are off or all shuffle, kTrackMusicPerEvent when they differ or all hold a song.
 long GetTrackMusicMode(void) {
     long mode = kTrackMusicScanUnset;
     TrackMusicEntry* e = GetTrackMusicEntries(IdentGetCurrentSlot());
@@ -737,6 +749,9 @@ void DrawTrackMusicMenu(void) {
 }
 extern void ChangeTrackMusicPage(long dir);
 extern void SaveTrackMusicChoice(void);
+// Key handler of the track music mode: up/down move the selection, right/left the page, key 0x53 calls
+// gTrackMusicKeyCallback with 0 and saves the choice, and pause and escape do nothing more. Those keys play
+// PlayNextSound and return 1; any other key returns 0.
 int HandleTrackMusicKey(int key) {
     switch (key) {
     case kKeyUp:
@@ -769,6 +784,9 @@ int HandleTrackMusicKey(int key) {
 
 extern unsigned char gTrackMusicDefaultAll;
 extern unsigned char gTrackMusicRandomAll;
+// Update of the track music mode: when the MP3 song count changed, resets the selection to -2 and, with songs,
+// reselects the event's music and moves to its saved choice (-1 for shuffle, gTrackMusicIndex's page and row for a
+// song). Then sets gTrackMusicPageCount to the 10-song pages (at least 1) and moves a page past it back to 0.
 void UpdateTrackMusicMenu(void) {
     long mode;
     long count;
@@ -800,6 +818,9 @@ void UpdateTrackMusicMenu(void) {
         gTrackMusicPage = 0;
     }
 }
+// Enter of the track music mode: pauses physics (outside a network session), sets the primary-only sound flag and the
+// volume of gTrackMusicVolumeHandle to 0, saves gTrackMusicIndex in gTrackMusicPrevIndex, clears the two all flags and
+// starts on the event's saved choice: -1 for shuffle, gTrackMusicIndex's page and row for a song, else -2 on page 0.
 void OpenTrackMusicMenu(void) {
     long mode;
     ValueNode *object;
