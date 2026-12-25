@@ -296,7 +296,7 @@ inline void OverheatOverlay::Draw(int player, int unused) {
             text_elem = layout->Find("overheat_text");
             b = layout->Find("overheat_text_end");
             if (text_elem && b) {
-                InterpolateTextElement(&item, text_elem, b, LerpRange(1.0f, 1.4f, 0.0f, 1.0f, gPhysicsTime - s->start));
+                item.InterpolateElement(text_elem, b, LerpRange(1.0f, 1.4f, 0.0f, 1.0f, gPhysicsTime - s->start));
                 item.color = LerpPackedColor(text_elem->color, b->color, PulseFast());
                 item.color &= 0xFFFFFFu;
                 u32 aBits = (u32)alpha << 24;
@@ -468,8 +468,8 @@ inline void LapTitleOverlay::Draw(int player, int unused) {
             }
             t = LerpRange(keys[seg], keys[seg + 1], 0.0f, 1.0f, elapsed);
             SetOutlineColor(0xFFFFFFFF);
-            DrawBlendedColoredTextElement(left[seg], left[seg + 1], t, "%s", leftText);
-            DrawBlendedColoredTextElement(right[seg], right[seg + 1], t, "%s", rightText);
+            left[seg]->DrawBlendedColoredElement(left[seg + 1], t, "%s", leftText);
+            right[seg]->DrawBlendedColoredElement(right[seg + 1], t, "%s", rightText);
             SetDefaultOutlineColor();
         }
     }

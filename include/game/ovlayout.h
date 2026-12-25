@@ -14,11 +14,8 @@ void PrintTextElem(TextElem* item, const char* fmt, ...);
 void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int part);
 void DrawLayoutArt(ILayout* layout, const char* box, gArtSet* art, int part);
-void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, f32 t, const char* fmt, ...);
-void DrawBlendedColoredTextElement(const TextElem* orig, const TextElem* item, f32 t, const char* fmt, ...);
 void DrawLerpedArtElem(const ArtElem* from, const ArtElem* to, u32 c0, u32 c1, s32 tex, f32 t);
 u32 LerpPackedColor(u32 a, u32 b, f32 t);
-void InterpolateTextElement(TextElem* out, const TextElem* from, const TextElem* to, f32 t);
 void ScaleArtElemAroundCenter(ArtElem* art_elem, f32 scale);
 void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
                  f32 v0, f32 u1, f32 v1);

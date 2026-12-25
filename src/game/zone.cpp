@@ -1543,7 +1543,7 @@ void ZoneMaster::DrawLevel(int p, ZoneCar* zone_car) const {
                 m = *it;
                 m.scale *= 0.3f;
                 m.color = 0xFFFFFF;
-                DrawBlendedTextElement(it, &m, a, "PERFECT LEVEL");
+                it->DrawBlendedElement(&m, a, "PERFECT LEVEL");
             }
             ArtElem* star = mainLyt->FindArt("perfect_star_art");
             ArtElem* score = mainLyt->FindArt("score_star_art");
@@ -1565,7 +1565,7 @@ void ZoneMaster::DrawLevel(int p, ZoneCar* zone_car) const {
                 m = *it;
                 m.scale *= 0.3f;
                 m.color = 0xFFFFFF;
-                DrawBlendedTextElement(it, &m, a, "LEVEL %d", level + 1);
+                it->DrawBlendedElement(&m, a, "LEVEL %d", level + 1);
             }
         }
     }
@@ -1683,14 +1683,14 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* zone_car) const {
             f32 t = Ease(time_gain_timer.Progress());
             TextElem* a = mainLyt->Find("timer_increase_0");
             TextElem item;
-            InterpolateTextElement(&item, a, mainLyt->Find("timer_increase_1"), t);
+            item.InterpolateElement(a, mainLyt->Find("timer_increase_1"), t);
             PrintTextElem(&item, "+%.0f", time_gain);
         }
         if (time_penalty_timer.Active()) {
             f32 t = Ease(time_penalty_timer.Progress());
             TextElem* a = mainLyt->Find("timer_decrease_0");
             TextElem item;
-            InterpolateTextElement(&item, a, mainLyt->Find("timer_decrease_1"), t);
+            item.InterpolateElement(a, mainLyt->Find("timer_decrease_1"), t);
             PrintTextElem(&item, "-%.0f", time_penalty);
         }
         now = GetZonePhysicsTime();
@@ -1731,7 +1731,7 @@ void ZoneMaster::DrawMissedFlag(int p, ZoneCar* zone_car) const {
         TextElem* text_elem = mainLyt->Find("missed_start");
         TextElem* missed_end = mainLyt->Find("missed_end");
         f32 t = zone_car->miss_timer.Progress();
-        DrawBlendedColoredTextElement(text_elem, missed_end, Sq(t), text_elem->defText);
+        text_elem->DrawBlendedColoredElement(missed_end, Sq(t), text_elem->defText);
     }
 }
 
@@ -2307,12 +2307,11 @@ inline int ZoneMaster::DrawIntro(int view) {
             if (text_elem && intro_head && star_body_start && star_body_end) {
                 char buf[0x14];
                 TextElem it;
-                DrawBlendedTextElement(text_elem, intro_head, Ease(a),
-                                       GetLocalizedString("PreRaceOverlay:STARS_NEEDED"));
+                text_elem->DrawBlendedElement(intro_head, Ease(a), GetLocalizedString("PreRaceOverlay:STARS_NEEDED"));
                 FormatIntegerBuffer(buf, 0x14, GetGradeScoreThreshold(GetPassingGrade()));
                 it = *star_body_start;
                 it.pos.x -= GetTextElemWidth(&it, buf) * 0.5f;
-                DrawBlendedTextElement(&it, star_body_end, Ease(a), buf);
+                it.DrawBlendedElement(star_body_end, Ease(a), buf);
             }
         }
         if (t < t3) {
@@ -2326,12 +2325,12 @@ inline int ZoneMaster::DrawIntro(int view) {
             if (text_elem && intro_head && time_body && big_timer) {
                 char buf[0x14];
                 TextElem it;
-                DrawBlendedTextElement(text_elem, intro_head, Ease(a), GetLocalizedString("PreRaceOverlay:TIME_LIMIT"));
+                text_elem->DrawBlendedElement(intro_head, Ease(a), GetLocalizedString("PreRaceOverlay:TIME_LIMIT"));
                 f32 t = GetCar(GetViewCar(0))->clock;
                 FormatRaceTime(buf, 0x14, t);
                 it = *time_body;
                 it.pos.x += GetTextElemWidth(&it, buf) * 0.5f;
-                DrawBlendedTextElement(&it, big_timer, Ease(a), buf);
+                it.DrawBlendedElement(big_timer, Ease(a), buf);
             }
         }
     }

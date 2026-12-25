@@ -239,12 +239,12 @@ void ParseGartElem(GartElem* elem, ValueNode* node) {
 }
 
 // Reads a text element's position, justification, scale, color and default text.
-void ParseTextElem(TextElem* text_elem, ValueNode* node) {
-    ParseElementPosition(text_elem, node);
-    text_elem->just = ParseFlagNames(node->GetValue("just"), gJustNames);
-    text_elem->scale = node->GetFloat("scale");
-    text_elem->color = ParseColorHexValue(node, "color");
-    text_elem->defText = node->GetString("default_text", "XXX BADTEXT XXX");
+void TextElem::Parse(ValueNode* node) {
+    ParseElementPosition(this, node);
+    just = ParseFlagNames(node->GetValue("just"), gJustNames);
+    scale = node->GetFloat("scale");
+    color = ParseColorHexValue(node, "color");
+    defText = node->GetString("default_text", "XXX BADTEXT XXX");
 }
 
 // Reads the set's name and resource name and loads the art.
@@ -340,25 +340,25 @@ void SetRectPosition(Rect* r, int handle_index) {
 }
 
 // Draws the text at the element's position, scale, color and justification.
-void DrawTextElement(const TextElem* text_elem, const char* text) {
-    f32 y = OverlayToScreenY(text_elem->pos.y);
-    DrawFormattedString(text_elem->scale, text_elem->color, text_elem->just, OverlayToScreenX(text_elem->pos.x,
-                        text_elem->elemJust), y, text);
+void TextElem::DrawElement(const char* text) const {
+    f32 y = OverlayToScreenY(pos.y);
+    DrawFormattedString(scale, color, just, OverlayToScreenX(pos.x,
+                        elemJust), y, text);
 }
 
 // Draws the text at the element's position, color and justification in the big text font, at once and at the element's
-// scale (DrawTextElement queues it at 11/15 of the scale).
-void DrawColoredTextElem(const TextElem* text_elem, const char* text) {
-    f32 y = OverlayToScreenY(text_elem->pos.y);
-    DrawFormattedColoredText(text_elem->scale, text_elem->color, text_elem->just, OverlayToScreenX(text_elem->pos.x,
-                             text_elem->elemJust), y, text);
+// scale (DrawElement queues it at 11/15 of the scale).
+void TextElem::DrawColored(const char* text) const {
+    f32 y = OverlayToScreenY(pos.y);
+    DrawFormattedColoredText(scale, color, just, OverlayToScreenX(pos.x,
+                             elemJust), y, text);
 }
 
 // Draws the text at the element's position in the digit font, at the element's scale; nothing without that font.
-void DrawTextElemString(const TextElem* text_elem, const char* text) {
-    f32 y = OverlayToScreenY(text_elem->pos.y);
-    DrawFormattedTextElement(text_elem->scale, text_elem->color, text_elem->just, OverlayToScreenX(text_elem->pos.x,
-                             text_elem->elemJust), y, "%s", text);
+void TextElem::DrawString(const char* text) const {
+    f32 y = OverlayToScreenY(pos.y);
+    DrawFormattedTextElement(scale, color, just, OverlayToScreenX(pos.x,
+                             elemJust), y, "%s", text);
 }
 
 void DrawGartElemPart(const GartElem* elem, gArtSet* art, int part) {
@@ -1019,7 +1019,7 @@ void DrawTextElementf(TextElem* item, const char* fmt, ...) {
         if (strlen(buf) >= 0x200) {
             GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
-        DrawTextElement(item, buf);
+        item->DrawElement(buf);
     }
 }
 
@@ -1033,7 +1033,7 @@ void DrawColoredTextElementf(TextElem* text_elem, const char* fmt, ...) {
         if (strlen(buf) >= 0x200) {
             GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
-        DrawColoredTextElem(text_elem, buf);
+        text_elem->DrawColored(buf);
     }
 }
 
@@ -1048,7 +1048,7 @@ void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...) {
         if (strlen(buf) >= 0x200) {
             GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
-        DrawTextElement(text_elem, buf);
+        text_elem->DrawElement(buf);
     }
 }
 
@@ -1062,7 +1062,7 @@ void PrintTextElem(TextElem* item, const char* fmt, ...) {
         if (strlen(buf) >= 0x200) {
             GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
-        DrawTextElemString(item, buf);
+        item->DrawString(buf);
     }
 }
 
@@ -1077,13 +1077,13 @@ void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...) {
         if (strlen(buf) >= 0x200) {
             GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
-        DrawTextElemString(text_elem, buf);
+        text_elem->DrawString(buf);
     }
 }
 
 void DrawTextElemDefault(TextElem* item) {
     if (item) {
-        DrawTextElement(item, item->defText);
+        item->DrawElement(item->defText);
     }
 }
 
@@ -1135,7 +1135,7 @@ static inline V2 MakeLayoutPoint(f32 x, f32 y) {
 
 void InterpolateArtElement(ArtElem* out, const ArtElem* from, const ArtElem* to, f32 t);
 
-void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, f32 t, const char* fmt, ...) {
+void TextElem::DrawBlendedElement(const TextElem* item, f32 t, const char* fmt, ...) const {
     va_list args;
     char buf[0x200];
     TextElem blended_elem;
@@ -1145,11 +1145,11 @@ void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, f32 t, c
     if (strlen(buf) >= 0x200) {
         GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
     }
-    InterpolateTextElement(&blended_elem, orig, item, t);
+    blended_elem.InterpolateElement(this, item, t);
     DrawTextElementf(&blended_elem, "%s", buf);
 }
 
-void DrawBlendedColoredTextElement(const TextElem* orig, const TextElem* item, f32 t, const char* fmt, ...) {
+void TextElem::DrawBlendedColoredElement(const TextElem* item, f32 t, const char* fmt, ...) const {
     va_list args;
     char buf[0x200];
     TextElem blended_elem;
@@ -1159,7 +1159,7 @@ void DrawBlendedColoredTextElement(const TextElem* orig, const TextElem* item, f
     if (strlen(buf) >= 0x200) {
         GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
     }
-    InterpolateTextElement(&blended_elem, orig, item, t);
+    blended_elem.InterpolateElement(this, item, t);
     DrawColoredTextElementf(&blended_elem, "%s", buf);
 }
 
@@ -1177,13 +1177,13 @@ u32 LerpPackedColor(u32 a, u32 b, f32 t) {
 }
 
 
-void InterpolateTextElement(TextElem* out, const TextElem* from, const TextElem* to, f32 t) {
+void TextElem::InterpolateElement(const TextElem* from, const TextElem* to, f32 t) {
     V2 position = LerpV2(from->pos, to->pos, t);
-    f32 scale = Lerp(from->scale, to->scale, t);
-    *out = *from;
-    out->pos = position;
-    out->scale = scale;
-    out->color = LerpPackedColor(from->color, to->color, t);
+    f32 newScale = Lerp(from->scale, to->scale, t);
+    *this = *from;
+    pos = position;
+    scale = newScale;
+    color = LerpPackedColor(from->color, to->color, t);
 }
 
 // Copies from, then blends its position, texture coordinates and size toward to by t.

@@ -1137,12 +1137,12 @@ inline int RingChalMaster::DrawIntro(int view) {
             DrawScoreOverlays(GetViewCar(view), 0);
             if (text_elem && h1 && body && denom) {
                 char buf[0x14];
-                DrawBlendedTextElement(text_elem, h1, Ease(k), GetLocalizedString("PreRaceOverlay:STARS_NEEDED"));
+                text_elem->DrawBlendedElement(h1, Ease(k), GetLocalizedString("PreRaceOverlay:STARS_NEEDED"));
                 FormatIntegerBuffer(buf, sizeof(buf), GetGradeScoreThreshold(GetPassingGrade()));
                 TextElem e;
                 e = *body;
                 e.pos.x -= 0.5f * GetTextElemWidth(&e, buf);
-                DrawBlendedTextElement(&e, denom, Ease(k), buf);
+                e.DrawBlendedElement(denom, Ease(k), buf);
             }
         }
         if (t < end1) {
@@ -1154,12 +1154,12 @@ inline int RingChalMaster::DrawIntro(int view) {
             timer = layout->Find("timer");
             if (text_elem && h1 && body && timer) {
                 char buf[0x14];
-                DrawBlendedTextElement(text_elem, h1, Ease(k), GetLocalizedString("PreRaceOverlay:TIME_LIMIT"));
+                text_elem->DrawBlendedElement(h1, Ease(k), GetLocalizedString("PreRaceOverlay:TIME_LIMIT"));
                 FormatRaceTime(buf, sizeof(buf), arena.timer.t);
                 TextElem e;
                 e = *body;
                 e.pos.x += 0.5f * GetTextElemWidth(&e, buf);
-                DrawBlendedTextElement(&e, timer, Ease(k), buf);
+                e.DrawBlendedElement(timer, Ease(k), buf);
             }
         }
     }

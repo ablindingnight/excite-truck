@@ -7,11 +7,16 @@
 #include "game/ilayout.h"
 #include "game/v2.h"
 
-void ParseTextElem(TextElem* text_elem, ValueNode* node);  // ovlayout: reads a text element
-
 // Text element (0x20).
 struct TextElem : ElemBase {
-    void Read(ValueNode* n) { ParseTextElem(this, n); }
+    void Read(ValueNode* n) { Parse(n); }
+    void Parse(ValueNode* node);  // ovlayout: reads a text element
+    void DrawElement(const char* text) const;
+    void DrawColored(const char* text) const;
+    void DrawString(const char* text) const;
+    void DrawBlendedElement(const TextElem* item, f32 t, const char* fmt, ...) const;
+    void DrawBlendedColoredElement(const TextElem* item, f32 t, const char* fmt, ...) const;
+    void InterpolateElement(const TextElem* from, const TextElem* to, f32 t);
     f32 scale;            // offset 0x10
     u32 just;             // offset 0x14
     u32 color;            // offset 0x18

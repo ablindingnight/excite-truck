@@ -988,7 +988,7 @@ static inline void UpdateTextElementFormat(ILayout* layout, const char* from, co
     TextElem* to_elem = layout->Find(to);
     TextElem draw_elem;
     if (text_elem) {
-        InterpolateTextElement(&draw_elem, text_elem, to_elem, t);
+        draw_elem.InterpolateElement(text_elem, to_elem, t);
     } else {
         draw_elem = *to_elem;
     }
@@ -1072,11 +1072,11 @@ inline int CrushMaster::DrawIntro(int view) {
             DrawScoreOverlays(GetViewCar(view), 0);
             if (text_elem && heading && body && denom) {
                 char buf[0x14];
-                DrawBlendedTextElement(text_elem, heading, Ease(k), GetLocalizedString("PreRaceOverlay:STARS_NEEDED"));
+                text_elem->DrawBlendedElement(heading, Ease(k), GetLocalizedString("PreRaceOverlay:STARS_NEEDED"));
                 FormatIntegerBuffer(buf, sizeof(buf), GetGradeScoreThreshold(GetPassingGrade()));
                 TextElem e = *body;
                 e.pos.x -= 0.5f * GetTextElemWidth(&e, buf);
-                DrawBlendedTextElement(&e, denom, Ease(k), buf);
+                e.DrawBlendedElement(denom, Ease(k), buf);
             }
         }
         if (t < end1) {
@@ -1089,13 +1089,13 @@ inline int CrushMaster::DrawIntro(int view) {
             timer = layout.p->Find("timer");
             if (text_elem && heading && body && timer) {
                 char buf[0x14];
-                DrawBlendedTextElement(text_elem, heading, Ease(k), GetLocalizedString("PreRaceOverlay:TIME_LIMIT"));
+                text_elem->DrawBlendedElement(heading, Ease(k), GetLocalizedString("PreRaceOverlay:TIME_LIMIT"));
                 f32 left = endTime - GetWorldTime();
                 left = MaxF(0.0f, left);
                 FormatRaceTime(buf, sizeof(buf), left);
                 TextElem e = *body;
                 e.pos.x += 0.5f * GetTextElemWidth(&e, buf);
-                DrawBlendedTextElement(&e, timer, Ease(k), buf);
+                e.DrawBlendedElement(timer, Ease(k), buf);
             }
         }
     }

@@ -772,7 +772,7 @@ void DrawGoText(void) {
             in_elem.color = (alpha << 24) | (in_elem.color & 0xFFFFFF);
             out_elem.color = in_elem.color;
             SetOutlineColor(-1);
-            DrawBlendedColoredTextElement(&in_elem, &out_elem, phase, "%s", text);
+            in_elem.DrawBlendedColoredElement(&out_elem, phase, "%s", text);
             SetDefaultOutlineColor();
         }
     }
