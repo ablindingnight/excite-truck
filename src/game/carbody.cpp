@@ -301,7 +301,7 @@ void RegisterCarBodyTunables(void) {
         heatTune.Reset(burn, e3);
         gAirGravityScale = 1.7f;
     }
-    if (GetPhysicsRaceOpts()->type & 0x100000) {
+    if (GetPhysicsRaceOpts()->type & kEventOkLandingBoost) {
         AddTuneFloat("OK-Landing Min Air-time Required", &landingTune.v[1], 0.0f, 1.5f, 0.1f);
         AddTuneFloat("OK-Landing Max Speed", &landingTune.v[7], 140.0f, 200.0f, 5.0f);
         AddTuneFloat("OK-Landing Boost Strength", &landingTune.v[6], 0.25f, 6.0f, 0.25f);
@@ -309,7 +309,7 @@ void RegisterCarBodyTunables(void) {
         AddTuneFloat("OK-Landing Boost Time += (Air-time X", &landingTune.v[2], 0.0f, 4.0f, 0.25f);
         AddTuneFloat("OK Landing Max Boost Time", &landingTune.v[0], 1.0f, 12.0f, 1.0f);
     }
-    if (GetPhysicsRaceOpts()->type & 0x80000) {
+    if (GetPhysicsRaceOpts()->type & kEventEngineHeat) {
         AddTuneFloat("TEMP fade rate (ground)", &heatTune.v[0], 0.0f, 2.0f, 0.05f);
         AddTuneFloat("TEMP fade rate (air)", &heatTune.v[1], 0.0f, 2.0f, 0.05f);
         AddTuneFloat("TEMP burn rate", &heatTune.v[3], 0.0f, 2.0f, 0.05f);
@@ -597,7 +597,7 @@ void BuildCarBodyCollision(CarBody* car, CarDesc* desc) {
     SetSphereGroupBox(car->body_shape, box);
     car->AddShape(car->body_shape);
     car->uses_ground_collision = 1;
-    car->body_shape->SetSurface(0x6D);
+    car->body_shape->SetSurface(kSurfaceCar);
     if (car->type == 'PCAR') {
         car->body_shape->SetCarFrictionFlags(1);
     } else {
@@ -878,7 +878,7 @@ void PreStepCarBody(CarBody* car) {
         ev.x = 1.0f;
         ev.engineRpm = car->engineRpm;
         ev.mode = -1;
-        AppendPhysMsg(4, &ev, sizeof(ev));
+        AppendPhysMsg(kPhysMsgBackfire, &ev, sizeof(ev));
     }
     if (car->smoothed_throttle - car->throttleInput > 0.2f) {
         car->smoothed_throttle = 0.0f;
@@ -889,7 +889,7 @@ void PreStepCarBody(CarBody* car) {
             ev.x = 1.0f;
             ev.engineRpm = car->engineRpm;
             ev.mode = -1;
-            AppendPhysMsg(4, &ev, sizeof(ev));
+            AppendPhysMsg(kPhysMsgBackfire, &ev, sizeof(ev));
         }
     }
     car->smoothed_throttle = Lerp(car->throttleInput, car->smoothed_throttle, 0.99f);
@@ -1033,7 +1033,7 @@ void PreStepCarBody(CarBody* car) {
                         car->car_sound->PlayBadLand();
                     }
                     car->bad_landing_bounce_time = gBadLandingBounceTime;
-                    AwardBetaCar(car->index, 2, 0.9f - tilt);
+                    AwardBetaCar(car->index, kAwardBadLanding, 0.9f - tilt);
                 } else if (bad && NearZero(car->damage)) {
                     car->driveBoostActive = 0;
                     f32 b2;
@@ -1042,7 +1042,7 @@ void PreStepCarBody(CarBody* car) {
                          car->airTime * GetLandingAirTimeBoostFactor();
                     boost = MinF(b2, boost);
                     car->boostTime = car->setupA.jbTime * boost;
-                    AwardBetaCar(car->index, 1, sink);
+                    AwardBetaCar(car->index, kAwardGoodLanding, sink);
                     TutorialEvent(2, car->index, 0);
                     car->car_sound->PlayNiceLand();
                 } else {
@@ -1050,9 +1050,9 @@ void PreStepCarBody(CarBody* car) {
                 }
             }
             if (jump && HasCarReachedJumpAirTime(car) && IsCarInBoostArea(car->index)) {
-                AwardBetaCar(car->index, 0, 0.0f);
+                AwardBetaCar(car->index, kAwardBoostAreaJump, 0.0f);
                 if (bad) {
-                    AwardBetaCar(car->index, 1, sink);
+                    AwardBetaCar(car->index, kAwardGoodLanding, sink);
                 }
             }
         }
@@ -1171,7 +1171,7 @@ void PreStepCarBody(CarBody* car) {
             ev.index = car->index;
             ev.power = lean;
             ev.hold = nosedive;
-            AppendPhysMsg(15, &ev, sizeof(ev));
+            AppendPhysMsg(kPhysMsgStuntPower, &ev, sizeof(ev));
         }
         f32 target;
         if (lean < 0.0f) {
@@ -1413,7 +1413,7 @@ void PreStepCarBody(CarBody* car) {
             StuntSparkEv ev;
             ev.index = car->index;
             ev.flip = car->air_spin_direction == 1;
-            AppendPhysMsg(17, &ev, sizeof(ev));
+            AppendPhysMsg(kPhysMsgStuntSpark, &ev, sizeof(ev));
         }
         if (gEnableAirSpin && car->type == 'PCAR' && car->airTime > 0.5f && car->speed > Mph(30.0f) &&
             !car->air_spin_direction) {
@@ -1861,7 +1861,7 @@ void StepCarBodies(void) {
                 car->brake_input = MaxF(car->brake_input, heatTune.v[10]);
                 throttle = MinF(car->throttleInput, heatTune.v[9]);
             }
-        } else if ((GetPhysicsRaceOpts()->type & 0x80000) && car->engineHeat > 0.625f) {
+        } else if ((GetPhysicsRaceOpts()->type & kEventEngineHeat) && car->engineHeat > 0.625f) {
             car->damage_state = 6;
         } else {
             car->damage_state = 0;
@@ -2177,10 +2177,10 @@ void CarBody::FillDrawState(u8* buf) {
 void CarBody::OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other, void* by) {
     ClearCarStuck(this);
     f32 mag = PSVECMag(imp);
-    int carHit = other && kind == 0x6D;
+    int carHit = other && kind == kSurfaceCar;
     f32 scale = 1.0f;
     s32 otherId = -1;
-    if (kind == 0x6D && other) {
+    if (kind == kSurfaceCar && other) {
         u32 t = ((CarBody*)other)->type;
         if (t == 'CAR ' || t == 'PCAR' || t == 'ACAR' || t == 'NCAR' || t == 'TRLR') {
             otherId = ((CarBody*)other)->index;

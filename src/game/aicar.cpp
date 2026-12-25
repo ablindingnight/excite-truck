@@ -320,8 +320,8 @@ void AIDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
         if (FAbs(PSVECDotProduct(&n, &body->world.rot.z)) > 0.5f) {
             f32 v = now.speed;
             if (v < Mph(50.0f)) {
-                if (kind != 0x6D || v < Mph(5.0f)) {
-                    if (mode != 1 || kind != 0x6D) {
+                if (kind != kSurfaceCar || v < Mph(5.0f)) {
+                    if (mode != kAiModeGrid || kind != kSurfaceCar) {
                         stuck += 2.0f;
                     }
                 }
@@ -332,7 +332,7 @@ void AIDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
         stuck += 2.0f;
     }
     switch (kind) {
-    case 0x6D:
+    case kSurfaceCar:
         talk.f2 = 0;
         break;
     }
@@ -724,7 +724,7 @@ void StartAiPit(AIDriver* driver) {
 
 void TryPitAiCar(AIDriver* driver, const char* why) {
     if (driver->body->def.type == kCarPlayer) {
-        if (driver->now.state->mode == 3) {
+        if (driver->now.state->mode == kAiModeFinished) {
             StartAiPit(driver);
         }
     } else {
@@ -783,7 +783,7 @@ f32 GetAiSideOffset(AIDriver* driver, f32 t, int steer) {
     f32 slow = gAiMoveoutFactor * (5.0f * gAiCarWidth * driver->tuning.cur.moveout);
     f32 fast = 1.5f * gAiCarWidth * gAiYellowMoveoutFactor;
     f32 resp = GetAITemperance(t, driver->line_length);
-    int calm = driver->mode == 0 || driver->mode == 3;
+    int calm = driver->mode == 0 || driver->mode == kAiModeFinished;
     f32 gain;
     if (calm) {
         gain = resp * slow;
@@ -1032,7 +1032,7 @@ void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t) {
     f32 side = GetAiSideOffset(driver, t, 0);
     target->x += driver->drive.lineSide.x * side;
     target->y = target->y + driver->drive.lineSide.y * side;
-    if (driver->mode == 3) {
+    if (driver->mode == kAiModeFinished) {
         target->speed = target->speed * LerpRange(driver->times.finish_time, driver->times.finish_time + 12.0f, 1.0f,
                                                   0.7f, driver->now.time);
     }
@@ -1075,7 +1075,7 @@ void ComputeAiDriveTarget(AIDriver* driver, AITarget* target) {
         IdealPoint* a = driver->lines.cur.il.seg;
         t = Lerp(a->curvature, a->next->curvature, driver->lines.cur.il.t);
     }
-    if (driver->mode == 1) {
+    if (driver->mode == kAiModeGrid) {
         ComputeAiGridTarget(driver, target, t);
     } else {
         ComputeAiTargetLine(driver, target, t);
@@ -1197,7 +1197,7 @@ void PickAiSideOffset(AIDriver* driver, f32 side_hint) {
     }
     bool on = GetPhysicsRaceOpts()->type != kEventZone;
     if (on) {
-        int one = driver->mode == 1;
+        int one = driver->mode == kAiModeGrid;
         f32* tbl;
         if (one) {
             tbl = sAiWanderTiming + 3;
@@ -1246,12 +1246,12 @@ void UpdateAiStuckState(AIDriver* driver) {
         driver->stuck = -200.0f;
         if (driver->pitStep == 0) {
             s32 m = driver->step;
-            if (m != 1) {
+            if (m != kAiStepStuck) {
                 if (driver->nextStep == 2) {
                     driver->nextStep = m;
-                    driver->step = 1;
+                    driver->step = kAiStepStuck;
                 } else {
-                    driver->step = 1;
+                    driver->step = kAiStepStuck;
                 }
                 driver->stepTime = driver->now.time;
             }
@@ -1310,7 +1310,7 @@ void UpdateAiLineState(AIDriver* driver) {
     }
     driver->now.trackHalf = 0.5f * w;
     driver->now.laneHalf = 0.5f * (w - gAiCarWidth) - Ft(1.0f);
-    int calm = driver->mode == 0 || driver->mode == 3;
+    int calm = driver->mode == 0 || driver->mode == kAiModeFinished;
     if (!calm) {
         driver->now.laneHalf = driver->now.laneHalf - Ft(2.0f);
     }
@@ -1405,7 +1405,7 @@ void UpdateAiDriveTargetForState(AIDriver* driver) {
     case 0:
         UpdateAiDriveTarget(driver);
         break;
-    case 1:
+    case kAiStepStuck:
         break;
     }
 }
@@ -1481,7 +1481,7 @@ void UpdateAiControlsForState(AIDriver* driver) {
         UpdateAiCarControls(driver);
         UpdateAiTruckAttitude(driver);
         break;
-    case 1:
+    case kAiStepStuck:
         UpdateAiStuckRecovery(driver);
         break;
     }
@@ -1748,7 +1748,7 @@ int ConsiderAvoidTarget(AIDriver* driver, const NearCar* nearby_car) {
 // While in the pit steps (pitStep set, mode not 1): pitBlend grows by 0.5 / 59.94 per call and target_pos moves
 // toward the point pitLine to the side of the line position, by that blend.
 void BlendAiToPitLine(AIDriver* driver, V2* target_pos) {
-    if (driver->pitStep && driver->mode != 1) {
+    if (driver->pitStep && driver->mode != kAiModeGrid) {
         driver->pitBlend += 0.5f * kFrameTime;
         f32 k = driver->pitBlend;
         f32 off = driver->pitLine;
@@ -2095,7 +2095,7 @@ int ConsiderPassTarget(AIDriver* driver, const NearCar* nearby_car) {
     if (!(driver->flags & 4)) {
         f32 hi = 1.2f * gAiCarWidth;
         f32 lim = gAiCarLength + 5.0f * gAiCarLength;
-        f32 k = driver->mode == 0 || driver->mode == 3 ? 0.5f : 1.0f;
+        f32 k = driver->mode == 0 || driver->mode == kAiModeFinished ? 0.5f : 1.0f;
         f32 lateralVelocity = nearby_car->vel.x;
         f32 z = AddScaledF(nearby_car->rel.x, lateralVelocity, k);
         driver->pass.prediction_time = k;
@@ -2154,7 +2154,7 @@ void UpdateAiPass(AIDriver* driver, AITarget* target) {
                     driver->pass.hold = 30;
                 }
                 // Nudge the lateral offset away from the other car, harder the more the wanted speed exceeds its speed.
-                if (driver->pass.hold == 0 && driver->mode != 3) {
+                if (driver->pass.hold == 0 && driver->mode != kAiModeFinished) {
                     f32 top = 10.0f;
                     f32 span = top - 1.0f;
                     f32 lim = 4.0f * gAiCarWidth * gAiPushoutFactor;
@@ -2235,7 +2235,7 @@ void UpdateAiCarControls(AIDriver* d) {
     CalculateThrottleBrakeSplit(&throttle, &brake, &sign, d->drive.target.speed,
                                 PSVECDotProduct(&car->mtx.rot.z, &car->vel), d->drive.target.k);
     f32 grip = 0.0f;
-    if (d->mode == 1 && GetGreenFlagTime() < d->now.time) {
+    if (d->mode == kAiModeGrid && GetGreenFlagTime() < d->now.time) {
         brake = 0.0f;
         CarBody* c = d->body;
         f32 speed = PSVECDotProduct(&c->mtx.rot.z, &c->vel);
@@ -2260,7 +2260,7 @@ void UpdateAiCarControls(AIDriver* d) {
         steer = 0.0f;
         brake = 1.0f;
     }
-    if (d->mode != 3) {
+    if (d->mode != kAiModeFinished) {
         brake = MaxF(brake, d->hitBrake);
     }
     switch (d->pitStep) {
@@ -2323,7 +2323,7 @@ void UpdateAiCarControls(AIDriver* d) {
             d->body->engineHeat = 0.0f;
         }
         f32 wait = 4.0f;
-        int on = (GetPhysicsRaceOpts()->type & 0x80000) != 0;
+        int on = (GetPhysicsRaceOpts()->type & kEventEngineHeat) != 0;
         int late = d->now.time > d->times.overheat && d->body->def.type != kCarPlayer;
         if (on && d->now.time - d->times.turbo > wait) {
             int tap = GetOrbitTurboTap();

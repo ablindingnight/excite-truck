@@ -104,16 +104,16 @@ int CompareNodeKeys(const Node* a, const Node* b);
 Node* BuildCollisionSoundSubtree(CollisionSoundManager* self, Node* nodes, int count);
 SoundTuple* NextCollisionSound(CollisionSoundManager* self, u32 key);
 
-// True when one side of a contact is a car (surface 109) and the other is surface 1 or 110.
+// True when one side of a contact is a car (kSurfaceCar, 109) and the other is surface 1 or 110.
 int IsCarAgainstWorld(const CollShape* self, int kind) {
     int result = 0;
     int kinds[2];
     kinds[0] = self->surface;
     int selected = -1;
     kinds[1] = kind;
-    if (kinds[0] == 109)
+    if (kinds[0] == kSurfaceCar)
         selected = 0;
-    else if (kinds[1] == 109)
+    else if (kinds[1] == kSurfaceCar)
         selected = 1;
     if (selected != -1) switch (kinds[!selected]) {
             case 1:
@@ -239,7 +239,7 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
         AppendPhysMsg(5, &effect, sizeof(effect));
         gCollisionEffectFrames[firstCar->index] = gPhysicsFrame;
     }
-    if (firstCar && kind == 109) {
+    if (firstCar && kind == kSurfaceCar) {
         CarBody* other = GetCarBodyFromContact(second);
         HandleCarContact(firstCar, other, &position, &vectorA);
         NotifyDeityCarContact(firstCar, other, &position, &vectorA);

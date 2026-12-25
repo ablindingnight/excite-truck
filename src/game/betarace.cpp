@@ -2044,7 +2044,7 @@ void AwardBetaCar(int id, int kind, f32 v) {
             case 8:
                 beta_car->flash[3] = 1.5f;
                 break;
-            case 1:
+            case kAwardGoodLanding:
                 beta_car->flash[1] = 1.5f;
                 if (GetRaceCarRec(id)->def.type == kCarPlayer) {
                     TryShowPopup(1, 1);
@@ -2053,8 +2053,8 @@ void AwardBetaCar(int id, int kind, f32 v) {
             case 6:
                 beta_car->flash[2] = 1.5f;
                 break;
-            case 0:
-            case 2:
+            case kAwardBoostAreaJump:
+            case kAwardBadLanding:
             case 3:
             case 4:
             case 5:

@@ -464,11 +464,11 @@ void HybridDriver::Connect(void) {
 void HybridDriver::Stop(void) {
     SwitchActiveDriver(this, 0); }
 
-// Surface types 0 and 1 suppress the off-road driver warning.
-enum PlayMode { PLAY_MODE_0, PLAY_MODE_1 };
+// Ground surface types 0 and 1 count as road: they suppress the off-road driver warning.
+enum RoadSurface { kRoadSurface0, kRoadSurface1 };
 
 int is_road_surface(int surface) {
-    return surface == PLAY_MODE_1 || surface == PLAY_MODE_0;
+    return surface == kRoadSurface1 || surface == kRoadSurface0;
 }
 
 ReplayPkt* GetRecorderPacket(Recorder* recorder);

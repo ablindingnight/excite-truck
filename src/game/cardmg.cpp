@@ -512,7 +512,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
         return;
     }
     if (NearZero(car->damage)) {
-        if ((car->mtx.rot.y.y < 0.0f && kind != 0x6D) || kind == 0x3E7) {
+        if ((car->mtx.rot.y.y < 0.0f && kind != kSurfaceCar) || kind == 0x3E7) {
             CrashCar(car);
         }
     }

@@ -459,9 +459,9 @@ void InitializeStuntEffects(void) {
     ResetStuntParts();
     gStuntAirstreamTexture = LoadTextureByName("airstrm.tex", 0);
     gStuntEntryPuffTexture = LoadTextureByName("entrypuff.tex", 0);
-    RegisterEventHandler(HandleStuntPowerEvent, 15);
+    RegisterEventHandler(HandleStuntPowerEvent, kPhysMsgStuntPower);
     RegisterEventHandler(StuntReentryHandler, 16);
-    RegisterEventHandler(HandleStuntSparkEvent, 17);
+    RegisterEventHandler(HandleStuntSparkEvent, kPhysMsgStuntSpark);
     gStuntForceTurboFog = GetWorldRaceOpts()->type == kEventCrush;
 }
 

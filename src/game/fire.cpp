@@ -1321,7 +1321,7 @@ void ExhaustTorchMan::DrawFaces(void) {
 // Makes the exhaust torch manager, hooks up the backfire events (type 4) and resets.
 BackfireMan::BackfireMan(void) {
     torch = new ("ExhaustTorchMan") ExhaustTorchMan;
-    RegisterEventHandler(HandleBackfireEvent, 4);
+    RegisterEventHandler(HandleBackfireEvent, kPhysMsgBackfire);
     Reset();
 }
 

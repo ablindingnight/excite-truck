@@ -3,6 +3,7 @@
 #define GAME_EVENT_H
 
 #include "game/common.h"
+#include "game/physmsg.h"
 
 // DispatchEventQueue supplies a read-only byte payload; handlers return its size.
 typedef int (*EventHandler)(const void* event_data);

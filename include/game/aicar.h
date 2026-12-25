@@ -65,6 +65,14 @@ struct SideHit {
 
 struct SkillEntry;
 
+// AIDriver::mode. Only these are named so far; 0 and the others stay numbers.
+enum AiMode {
+    kAiModeGrid = 1,     // on the starting grid: ComputeAiGridTarget
+    kAiModeFinished = 3  // past the finish: the speed eases off
+};
+// AIDriver::step: 0 drives; 1 backs a stuck car out (UpdateAiStuckState sets it, UpdateAiStuckRecovery runs it).
+enum AiStep { kAiStepStuck = 1 };
+
 class AIDriver : public IDriver {
 public:
     AIDriver(void);
@@ -229,7 +237,7 @@ public:
     Times times;           // offset 0x1D4
     u8 wasAirborne;        // offset 0x208
     f32 obstacle_offset;              // offset 0x20C
-    s32 step;              // offset 0x210
+    s32 step;              // offset 0x210: an AiStep
     s32 nextStep;          // offset 0x214
     f32 stepTime;          // offset 0x218
     f32 f21C;              // offset 0x21C
@@ -243,7 +251,7 @@ public:
     f32 pitBlend;          // offset 0x25C
     s32 pitStep;           // offset 0x260
     f32 pitLine;           // offset 0x264
-    s32 mode;              // offset 0x268 (DState::mode)
+    s32 mode;              // offset 0x268 (DState::mode): an AiMode
     Now now;               // offset 0x26C
     DeityBlob* deity;      // offset 0x28C
     s32 index;             // offset 0x290

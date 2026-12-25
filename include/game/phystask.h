@@ -2,6 +2,7 @@
 #define GAME_PHYSTASK_H
 // phystask.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
+#include "game/physmsg.h"
 
 // Local input and hybrid-driver storage, not a gameplay player promise.
 enum LocalPlayerLimits {
@@ -41,7 +42,7 @@ s32 GetMessageSizeOfType(u32 type);
 int IsPhysicsFrozen(void);
 void SetChalListOpenRequest(u8 requested);
 int IsChalListOpen(void);
-void AppendPhysMsg(u8 type, const void* data, u32 n);
+void AppendPhysMsg(u8 type, const void* data, u32 n);  // type: a PhysMsg (game/physmsg.h)
 void AppendPhysEvent(u8 type, const void* data, u32 n);
 f32 GetPhysicsTimeDeviation(void);
 void PhobPrint(const char* fmt, ...);

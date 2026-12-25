@@ -5,6 +5,9 @@
 #include "game/rmtx.h"
 #include "game/collvol.h"
 
+// Collision surface kinds (SetSurface / GetSurface). Only this one is named so far; the others stay numbers.
+enum SurfaceKind { kSurfaceCar = 109 };  // 0x6D: a car body
+
 // The rigid body: a collision
 // volume with mass, inertia, velocities, accumulated forces and the impulses other shapes pushed on it this
 // step. The trivial virtuals (vf18, GetPacketSize, IsRigidBody, GetRigidBody, OnImpulse, OnImpulses) are

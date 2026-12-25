@@ -262,20 +262,20 @@ void SpringCar::HitWall(CollShape* w) {
     ctl->OnHit(&z, &z, 0x3EA, 0);
 }
 
-// Passes hits to the car body and the controller; kind 0x6D also clears the lift.
+// Passes hits to the car body and the controller; a car (kSurfaceCar) also clears the lift.
 void SpringCar::OnHit(const RVec3* applied_force, const RVec3* contact_point, int kind, void* c) {
     CarBody::OnHit(applied_force, contact_point, kind, c);
     ctl->OnHit(applied_force, contact_point, kind, (u8*)c);
-    if (kind == 0x6D) {
+    if (kind == kSurfaceCar) {
         lift.Reset();
     }
 }
 
-// Passes the impulse to the body and the controller; kind 0x6D also resets the lift.
+// Passes the impulse to the body and the controller; a car (kSurfaceCar) also resets the lift.
 void SpringCar::OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* c, void* by) {
     CarBody::OnImpulse(impulse, contact_point, kind, c, by);
     ctl->OnImpulse(impulse, contact_point, kind, (u8*)c);
-    if (kind == 0x6D) {
+    if (kind == kSurfaceCar) {
         lift.Reset();
     }
 }

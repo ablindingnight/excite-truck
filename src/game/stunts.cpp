@@ -6,6 +6,7 @@
 #include "game/actseq.h"
 #include "game/amaster.h"
 #include "game/achieve.h"
+#include "game/betarace.h"
 #include "game/mem.h"
 #include "game/physics.h"
 #include <string.h>
@@ -464,9 +465,9 @@ public:
     virtual f32 Rate(const CarBody* race_car);
     virtual void Stop(const CarBody* race_car);
     virtual void Award(f32 v, CarBody* rc, int kind) {
-        if (kind == 1) {
+        if (kind == kAwardGoodLanding) {
             landing_bonus = 1;
-        } else if (kind == 0) {
+        } else if (kind == kAwardBoostAreaJump) {
             landed_in_boost_area = 1;
         }
     }

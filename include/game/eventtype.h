@@ -8,7 +8,10 @@ enum EventTypeId {
     kEventZone = 0x180201,       // "zone"
     kEventExcite = 0x180302,     // "excite_beta_race", the main race
     kEventFreestyle = 0x180303,  // "freestyle"
-    kEventCrush = 0x180304       // "crush"
+    kEventCrush = 0x180304,      // "crush"
+    // Bits tested in the type (the tuners list their settings under them):
+    kEventEngineHeat = 0x80000,      // engine heat (the "TEMP fade rate ..." tunables)
+    kEventOkLandingBoost = 0x100000  // a boost for an OK landing (the "OK-Landing ..." tunables)
 };
 
 #endif
