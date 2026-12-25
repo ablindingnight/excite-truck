@@ -69,7 +69,6 @@ class Window;
 #include "game/math_types.h"
 #include "game/strlist.h"
 
-struct RotatingChoiceDescriptorNew;
 // value as a fraction of span, kept between 0 and 1, times screen.
 static inline float MapScopeNew(float screen, float value, float span) {
     float fraction = InvLerp(0.0f, span, value);
@@ -160,14 +159,6 @@ static inline void SetListViewportValue(int position, ListViewport* view) {
 int MakeWidgetToken(int x, int y);
 
 
-struct RotatingChoiceDescriptorNew {
-    u32 first;
-    int flags, x, y, width, height, kind;
-    float scale;
-    char name[0x64];
-    u32 textEffect, gap88, gap8c, offColor, onColor, gap98, gap9c, gapa0;
-    float rx, ry, rz;
-};
 
 // Adds the input vector, turned by the pose's rotation, to the pose's position.
 static inline void ChoiceApplyOffsetNew(ValMatrix* pose, const Vec* input) {
@@ -1092,19 +1083,19 @@ void ColorRect::DrawCanvas(void* context) {
 CustomText::CustomText(int x, int y, const char* label, int* value, int width)
     : StaticText(x, y, label, 8, value, width) {}
 
-CustomText::CustomText(RotatingChoiceDescriptorNew* desc, const char* label, int* value)
-    : StaticText(desc->x, desc->y, label, 8, value, desc->width) {
+CustomText::CustomText(UIDesc* desc, const char* label, int* value)
+    : StaticText(desc->x, desc->y, label, 8, value, desc->kind) {
     mode = (u32)desc->flags >> 31;
     UIStyleInputFields spec = {};
-    spec.fontName = desc->name;
+    spec.fontName = desc->style;
     spec.height = desc->scale;
     spec.alignment_flags = desc->flags;
     spec.off.foreground = desc->offColor;
     spec.off.foreground_highlighted = desc->offColor;
-    spec.off.text_effect = desc->textEffect;
+    spec.off.text_effect = desc->field84;
     spec.on.foreground = desc->onColor;
     spec.on.foreground_highlighted = desc->onColor;
-    spec.on.text_effect = desc->textEffect;
+    spec.on.text_effect = desc->field84;
     int resource = AllocUIStyle(&spec);
     this->resource = resource;
     textStyle = resource;
@@ -1114,9 +1105,9 @@ CustomText::CustomText(RotatingChoiceDescriptorNew* desc, const char* label, int
     Vec input = {(float)desc->x - (320.0f), (240.0f) - (float)desc->y, 0.0f};
     ChoiceApplyOffsetNew(&pose, &input);
     float x, y, z;
-    memcpy(&x, &desc->rx, 4);
-    memcpy(&y, &desc->ry, 4);
-    memcpy(&z, &desc->rz, 4);
+    memcpy(&x, &desc->fielda4, 4);
+    memcpy(&y, &desc->fielda8, 4);
+    memcpy(&z, &desc->fieldac, 4);
     if ((0.0f) == x && (0.0f) == y && (0.0f) == z)
         this->pose = 0;
     else {

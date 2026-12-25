@@ -4,6 +4,7 @@
 struct gArtSet;
 // uiapi.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
+#include "game/menuitem.h"
 
 // Only kinds reached by the factory, plus the terminator, are named.
 enum UIWidgetKind {
@@ -75,16 +76,6 @@ struct UIDesc {
     u8 rest[0x80];      // 0xB4 (descriptor stride 0x134)
 };
 
-struct UIStyle {
-    const char* name;
-    int kind;
-    void* value;        // 0x08
-    void* arg0;         // 0x0C: the MenuItem's arg0 (its meaning depends on the kind)
-    void* arg1;         // 0x10: the MenuItem's arg1
-    // A float item (sliders, arrows, numeric fields) keeps its float here; the other kinds keep ints, strings or code.
-    float* FloatValue(void) const { return (float*)value; }
-};
-
 // Layout + mapping a window is built from (UIDoMappedDialog and friends).
 struct UILayout {
     u32 unk0;
@@ -95,19 +86,12 @@ struct UILayout {
     char camera[0x3C];  // 0x28
     UIDesc* descs;      // 0x64 widget descriptors, terminated by type 0
 };
-struct UIMapping {
-    const char* name;   // 0x00 layout name ('$' = built in)
-    UIStyle* styles;    // 0x04 style table, terminated by kind 0x7B
-    int field8;
-    mutable UILayout* layout;   // 0x0C cached foreground layout
-    mutable UILayout* back;     // 0x10 cached background layout
-};
 
 class UIContext;
 
 UILayout* LoadLayoutFile(const char* name);
 void ReleaseLytFile(UILayout* f);
-UILayout* BuildMenuLayout(const UIMapping* desc);
+UILayout* BuildMenuLayout(const MenuDesc* desc);
 void FreeLytFile(UILayout* f);
 // popwarn.cpp: front-end dialog poller; a nonzero result closes the dialog.
 int PollFrontEndSelectionMenu(int* item);

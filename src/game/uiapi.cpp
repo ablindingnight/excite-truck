@@ -458,18 +458,18 @@ s32 default_button_action(void) { return 0; }
 
 // Releases the mapping's back layout when set and clears it. When the mapping has a name, frees its layout (FreeLytFile
 // when the name starts with '$', else ReleaseLytFile) and clears it.
-void FreeMappedLayouts(const UIMapping* map) {
-    if (map->back) {
-        ReleaseLytFile(map->back);
-        map->back = 0;
+void FreeMappedLayouts(const MenuDesc* map) {
+    if (map->backLayout) {
+        ReleaseLytFile(map->backLayout);
+        map->backLayout = 0;
     }
-    if (map->name) {
-        if (StartsWithDollar((u8*)map->name) == 0) {
-            ReleaseLytFile(map->layout);
+    if (map->layout) {
+        if (StartsWithDollar((u8*)map->layout) == 0) {
+            ReleaseLytFile(map->foreLayout);
         } else {
-            FreeLytFile(map->layout);
+            FreeLytFile(map->foreLayout);
         }
-        map->layout = 0;
+        map->foreLayout = 0;
     }
 }
 
@@ -589,19 +589,19 @@ static DefaultBinding sDefaultControl;
 UICustomHandler gUICustomHandlers[16];
 static DefaultListViewport sDefaultView;
 
-static inline ListViewport* GetListViewport(UIStyle* style) {
-    return style ? static_cast<ListViewport*>(style->value) : &sDefaultView;
+static inline ListViewport* GetListViewport(MenuItem* style) {
+    return style ? static_cast<ListViewport*>(style->data) : &sDefaultView;
 }
 
-static inline UIStyle* FindStyle(void* styles, const char* name, s32 kind) {
-    return (UIStyle*)FindMenuItemByName(styles, name, kind);
+static inline MenuItem* FindStyle(void* styles, const char* name, s32 kind) {
+    return (MenuItem*)FindMenuItemByName(styles, name, kind);
 }
 
 // Makes the widget for one layout entry by desc->type (up to three for ranges, spin controls and scroll bars), with
 // values from the styles named by desc->style or desc->name and defaults where one is missing; an unknown type panics.
 // Each widget gets the group style (kind 0x14) found the same way, if any, and is added to the window.
 void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
-    UIStyle* value = 0;
+    MenuItem* value = 0;
     int count = 0;
     UIWidget* widgets[4] = {0, 0, 0, 0};
     UIWidget* p;
@@ -609,29 +609,29 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
     switch (desc->type) {
     // Text labels, styled text/images, and table columns.
     case kWidgetStaticText: {
-        UIStyle* text = FindStyle(styles, desc->style, UIMAP_TEXT);
+        MenuItem* text = FindStyle(styles, desc->style, UIMAP_TEXT);
         if (text) {
             value = FindStyle(styles, desc->style, UIMAP_INT);
-            p = new ("StaticText") StaticText(desc->x, desc->y, (const char*)text->value, desc->flags,
-                                              (int*)(value ? value->value : 0), 0);
+            p = new ("StaticText") StaticText(desc->x, desc->y, (const char*)text->data, desc->flags,
+                                              (int*)(value ? value->data : 0), 0);
             widgets[count++] = p;
             break;
         }
-        UIStyle* multi = FindStyle(styles, desc->style, UIMAP_CHOICES);
+        MenuItem* multi = FindStyle(styles, desc->style, UIMAP_CHOICES);
         if (multi) {
             p = new ("Multi")
-                Multi(desc->x, desc->y, (int*)multi->value, (const char*)multi->arg0, desc->flags, 0, 0, 0);
+                Multi(desc->x, desc->y, (int*)multi->data, (const char*)multi->arg0, desc->flags, 0, 0, 0);
             widgets[count++] = p;
             break;
         }
         value = FindStyle(styles, desc->style, UIMAP_INT);
         p = new ("StaticText")
-            StaticText(desc->x, desc->y, desc->name, desc->flags, (int*)(value ? value->value : 0), 0);
+            StaticText(desc->x, desc->y, desc->name, desc->flags, (int*)(value ? value->data : 0), 0);
         widgets[count++] = p;
         break;
     }
     case kWidgetStyledText: {
-        UIStyle* text;
+        MenuItem* text;
         if (desc->name[0] == '#') {
             text = FindStyle(styles, desc->name + 1, UIMAP_TEXT);
             if (!text) {
@@ -639,7 +639,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
                 if (text) {
                     int first = UICopyArgumentWord(desc->field9c);
                     int second = UICopyArgumentWord(desc->fielda0);
-                    p = new ("CustomMulti") CustomMulti(desc->x, desc->y, (int*)text->value, (const char*)text->arg0,
+                    p = new ("CustomMulti") CustomMulti(desc->x, desc->y, (int*)text->data, (const char*)text->arg0,
                                                         desc->style, desc->flags, first, second);
                     widgets[count++] = p;
                     break;
@@ -649,33 +649,33 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         } else {
             text = 0;
         }
-        if (!text || !text->value || !strstr((const char*)text->value, ".gtx")) {
-            p = new ("CustomText") CustomText((RotatingChoiceDescriptorNew*)desc,
-                                              (text && text->value) ? (const char*)text->value : desc->name,
-                                              (int*)(value ? value->value : 0));
+        if (!text || !text->data || !strstr((const char*)text->data, ".gtx")) {
+            p = new ("CustomText") CustomText(desc,
+                                              (text && text->data) ? (const char*)text->data : desc->name,
+                                              (int*)(value ? value->data : 0));
             widgets[count++] = p;
             break;
         }
-        UIImage* image = new ("gTextImage") gTextImage(desc->style, (const char*)text->value);
+        UIImage* image = new ("gTextImage") gTextImage(desc->style, (const char*)text->data);
         p = new ("gText") gText(desc->x, desc->y, desc->kind, image, 0);
         widgets[count++] = p;
         break;
     }
     case kWidgetColumn: {
-        UIStyle* column = FindStyle(styles, desc->name, 0xd);
+        MenuItem* column = FindStyle(styles, desc->name, 0xd);
         p = new ("Column")
-            Column(desc, (UITable*)(column ? column->value : gGenericUITable),
+            Column(desc, (UITable*)(column ? column->data : gGenericUITable),
                    (int)(PtrInt)(column ? column->arg0 : 0));
         widgets[count++] = p;
         break;
     }
     // Buttons, art/background widgets, checkboxes, and radio buttons.
     case kWidgetButton: {
-        UIStyle* button = FindStyle(styles, desc->style, UIMAP_BUTTON);
-        UIStyle* text = desc->name[0] == '#' ? FindStyle(styles, desc->name + 1, UIMAP_TEXT) : 0;
-        void* context = button ? button->arg0 : 0;
-        const char* label = text ? (const char*)text->value : desc->name;
-        void* handler = button ? button->value : (void*)default_button_action;
+        MenuItem* button = FindStyle(styles, desc->style, UIMAP_BUTTON);
+        MenuItem* text = desc->name[0] == '#' ? FindStyle(styles, desc->name + 1, UIMAP_TEXT) : 0;
+        void* context = button ? (void*)button->arg0 : 0;
+        const char* label = text ? (const char*)text->data : desc->name;
+        void* handler = button ? button->data : (void*)default_button_action;
         UIImage* ref = new ("StyleImage") UIImageRef(label, desc->flags);
         if (desc->field9c == 1 || !JoyUsesMenuFocus()) {
             p = new ("IButton") IButton(context, desc->x, desc->y, desc->dx, desc->dy, ref, (int (*)(void*))handler, 0,
@@ -688,13 +688,13 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         break;
     }
     case kWidgetFadeButton: {
-        UIStyle* button = FindStyle(styles, desc->style, UIMAP_BUTTON);
+        MenuItem* button = FindStyle(styles, desc->style, UIMAP_BUTTON);
         value = FindStyle(styles, desc->style, UIMAP_INT);
-        void* context = button ? button->arg0 : 0;
+        void* context = button ? (void*)button->arg0 : 0;
         void* handler;
-        if (button) handler = button->value;
+        if (button) handler = button->data;
         else handler = (void*)default_button_action;
-        void* watched = value ? value->value : 0;
+        void* watched = value ? value->data : 0;
         p = new ("FadeButton") FadeButton(context, desc, (int (*)(void*))handler, (int*)watched);
         widgets[count++] = p;
         break;
@@ -711,9 +711,9 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
     case kWidgetArt: {
         int useStyle = desc->flags == 2 || desc->flags == 4 || desc->flags == 5;
         value = FindStyle(styles, desc->style, UIMAP_INT);
-        UIStyle* text = FindStyle(styles, desc->style, UIMAP_TEXT);
-        const char* path = text ? (const char*)text->value : desc->name;
-        void* watched = useStyle ? desc->style : (value ? value->value : 0);
+        MenuItem* text = FindStyle(styles, desc->style, UIMAP_TEXT);
+        const char* path = text ? (const char*)text->data : desc->name;
+        void* watched = useStyle ? desc->style : (value ? value->data : 0);
         if (strstr(path, ".img")) {
             p = new ("imgstamproll")
                 gText(desc->x, desc->y, desc->kind, new ("imgimg") ImgImage(path, desc->dx, desc->dy), watched);
@@ -725,23 +725,23 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         break;
     }
     case kWidgetCheckBox: {
-        UIStyle* flag = FindStyle(styles, desc->style, UIMAP_BOOL);
+        MenuItem* flag = FindStyle(styles, desc->style, UIMAP_BOOL);
         p = new ("CheckBox") CheckBox(desc->x, desc->y, desc->name,
-                                      (bool*)(flag ? flag->value : &gUIDefaultCheckValue), desc->flags);
+                                      (bool*)(flag ? flag->data : &gUIDefaultCheckValue), desc->flags);
         widgets[count++] = p;
         break;
     }
     case kWidgetRadioButton: {
-        UIStyle* style = FindStyle(styles, desc->style, UIMAP_INT);
-        p = new ("RadioButton") RadioButton(desc->x, desc->y, desc->field9c, style ? style->value : &gUIDefaultIntValue,
+        MenuItem* style = FindStyle(styles, desc->style, UIMAP_INT);
+        p = new ("RadioButton") RadioButton(desc->x, desc->y, desc->field9c, style ? style->data : &gUIDefaultIntValue,
                                             new ("rimg") UIImageRef(desc->name, desc->flags));
         widgets[count++] = p;
         break;
     }
     case kWidgetBRadioButton: {
-        UIStyle* style = FindStyle(styles, desc->style, UIMAP_INT);
+        MenuItem* style = FindStyle(styles, desc->style, UIMAP_INT);
         p = new ("BRadioButton")
-            RadioButton(desc->x, desc->y, desc->field9c, style ? style->value : &gUIDefaultIntValue,
+            RadioButton(desc->x, desc->y, desc->field9c, style ? style->data : &gUIDefaultIntValue,
                         make_image(desc->name, 2, -1, -1));
         widgets[count++] = p;
         break;
@@ -751,15 +751,15 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         int* value;
         int low;
         int high;
-        UIStyle* range = FindStyle(styles, desc->style, UIMAP_INT);
+        MenuItem* range = FindStyle(styles, desc->style, UIMAP_INT);
         if (range) {
-            value = (int*)range->value;
+            value = (int*)range->data;
             low = (int)(PtrInt)range->arg0;
-            high = (int)(PtrInt)range->arg1;
+            high = range->arg1;
         } else {
-            UIStyle* list = FindStyle(styles, desc->style, UIMAP_CHOICES);
+            MenuItem* list = FindStyle(styles, desc->style, UIMAP_CHOICES);
             if (list) {
-                value = (int*)list->value;
+                value = (int*)list->data;
                 low = 0;
                 high = CountNullTerminatedStrings((const char*)list->arg0);
             } else {
@@ -782,12 +782,12 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         break;
     }
     case kWidgetFloatRange: {
-        UIStyle* range = FindStyle(styles, desc->style, UIMAP_FLOAT_RANGE);
+        MenuItem* range = FindStyle(styles, desc->style, UIMAP_FLOAT_RANGE);
         float low = 0.0f;
         float high = 1.0f;
         if (range) {
             low = IntBitsToFloat((s32)(PtrInt)range->arg0);
-            high = IntBitsToFloat((s32)(PtrInt)range->arg1);
+            high = IntBitsToFloat((s32)range->arg1);
         }
         if (FAbs(low - high) <= FLT_EPSILON) {
             break;
@@ -818,15 +818,15 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
     }
     case kWidgetIntNumber: {
         value = FindStyle(styles, desc->style, UIMAP_INT);
-        p = new ("IntNumeric") IntNumeric(desc->x, desc->y, (int*)(value ? value->value : &gUIDefaultIntValue), 1.0f,
+        p = new ("IntNumeric") IntNumeric(desc->x, desc->y, (int*)(value ? value->data : &gUIDefaultIntValue), 1.0f,
                                           desc->name, 0.0f, desc->flags);
         widgets[count++] = p;
         break;
     }
     // Spin controls, multi-choice selectors, tab buttons, and text input.
     case kWidgetSpinControl: {
-        UIStyle* spin = FindStyle(styles, desc->style, 0xc);
-        void* target = spin ? spin->value : &sDefaultSpin;
+        MenuItem* spin = FindStyle(styles, desc->style, 0xc);
+        void* target = spin ? spin->data : &sDefaultSpin;
         s32 left, x, right, line;
         switch (desc->flags) {
         case 0:
@@ -859,20 +859,20 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         break;
     }
     case kWidgetMutableChoice: {
-        UIStyle* list = FindStyle(styles, desc->style, 0x10);
+        MenuItem* list = FindStyle(styles, desc->style, 0x10);
         s32 left, x, right, line;
         GetSpinCtlLayout(&left, &x, &right, &line, desc->x, desc->y, desc->dx);
         p = new ("MutableMulti") MutableMulti(desc->x, desc->y, desc->dx, desc->dy, desc->flags,
-                               (MenuWidget*)(list ? list->arg0 : &sDefaultMulti));
+                               (MenuWidget*)(list ? (void*)list->arg0 : &sDefaultMulti));
         widgets[count++] = p;
         break;
     }
     case kWidgetStringChoice: {
-        UIStyle* multi = FindStyle(styles, desc->style, UIMAP_CHOICES);
+        MenuItem* multi = FindStyle(styles, desc->style, UIMAP_CHOICES);
         void* value = &gUIDefaultIntValue;
         const char* list = gUIDefaultChoices;
         if (multi) {
-            value = multi->value;
+            value = multi->data;
             list = (const char*)multi->arg0;
         }
         if (desc->dx > 0) {
@@ -891,27 +891,27 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         break;
     }
     case kWidgetTabButton: {
-        UIStyle* style = FindStyle(styles, desc->style, UIMAP_INT);
+        MenuItem* style = FindStyle(styles, desc->style, UIMAP_INT);
         p = new ("TabButton") TabButton(desc->x, desc->y, desc->field9c,
-                                           style ? style->value : &gUIDefaultTabValue,
+                                           style ? style->data : &gUIDefaultTabValue,
                                             new ("timg") UIImageRef(desc->name, desc->flags));
         widgets[count++] = p;
         break;
     }
     case kWidgetBTabButton: {
-        UIStyle* style = FindStyle(styles, desc->style, UIMAP_INT);
+        MenuItem* style = FindStyle(styles, desc->style, UIMAP_INT);
         p = new ("BTabButton") TabButton(desc->x, desc->y, desc->field9c,
-                                           style ? style->value : &gUIDefaultTabValue,
+                                           style ? style->data : &gUIDefaultTabValue,
                                                          make_image(desc->name, 1, -1, -1));
         widgets[count++] = p;
         break;
     }
     case kWidgetTextInput: {
-        UIStyle* input = FindStyle(styles, desc->style, UIMAP_TEXT);
+        MenuItem* input = FindStyle(styles, desc->style, UIMAP_TEXT);
         void* buffer = sDefaultInput;
         int capacity = 0x40;
         if (input) {
-            buffer = input->value;
+            buffer = input->data;
             capacity = (int)(PtrInt)input->arg0;
         }
         p = new ("Input") Input(desc->x, desc->y, desc->dx, 10, (char*)buffer, capacity, 1, desc->flags, 0);
@@ -920,10 +920,10 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
     }
     // Custom widgets, lists, scrollbars, and control-binding detectors.
     case kWidgetCustom: {
-        UIStyle* custom = FindStyle(styles, desc->style, UIMAP_CONTROL);
+        MenuItem* custom = FindStyle(styles, desc->style, UIMAP_CONTROL);
         if (custom) {
             widgets[count++] = new ("Custom")
-                UICustom(desc->x, desc->y, desc->dx, desc->dy, desc->kind, (UICustomHandler*)custom->value);
+                UICustom(desc->x, desc->y, desc->dx, desc->dy, desc->kind, (UICustomHandler*)custom->data);
         } else {
             gUICustomHandlerIndex = (gUICustomHandlerIndex + 1) & 0xF;
             widgets[count++] = new ("Custom")
@@ -933,24 +933,24 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         break;
     }
     case kWidgetCircleList: {
-        UIStyle* list = FindStyle(styles, desc->style, UIMAP_STRING_LIST);
-        p = new ("CircleList") CircleList(desc, list ? (StringList*)list->value : gGenericList);
+        MenuItem* list = FindStyle(styles, desc->style, UIMAP_STRING_LIST);
+        p = new ("CircleList") CircleList(desc, list ? (StringList*)list->data : gGenericList);
         widgets[count++] = p;
         break;
     }
     case kWidgetListBox: {
-        UIStyle* selected = FindStyle(styles, desc->style, UIMAP_INT);
-        UIStyle* list = FindStyle(styles, desc->style, UIMAP_STRING_LIST);
-        UIStyle* view = FindStyle(styles, desc->style, UIMAP_LIST_VIEW);
+        MenuItem* selected = FindStyle(styles, desc->style, UIMAP_INT);
+        MenuItem* list = FindStyle(styles, desc->style, UIMAP_STRING_LIST);
+        MenuItem* view = FindStyle(styles, desc->style, UIMAP_LIST_VIEW);
         p = new ("ListBox")
-            ListBox(desc->x, desc->y, desc->dx, desc->dy, list ? (StringList*)list->value : gGenericList,
-                    (int*)(selected ? selected->value : &gUIDefaultIntValue),
+            ListBox(desc->x, desc->y, desc->dx, desc->dy, list ? (StringList*)list->data : gGenericList,
+                    (int*)(selected ? selected->data : &gUIDefaultIntValue),
                     GetListViewport(view));
         widgets[count++] = p;
         break;
     }
     case kWidgetVerticalScrollBar: {
-        UIStyle* view = FindStyle(styles, desc->style, UIMAP_LIST_VIEW);
+        MenuItem* view = FindStyle(styles, desc->style, UIMAP_LIST_VIEW);
         p = new ("VScrollBar") ScrollBar(desc->x - 3, desc->y + 21, desc->dx, desc->dy - 40,
                                GetListViewport(view), 0);
         widgets[count++] = p;
@@ -964,7 +964,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         break;
     }
     case kWidgetHorizontalScrollBar: {
-        UIStyle* view = FindStyle(styles, desc->style, UIMAP_LIST_VIEW);
+        MenuItem* view = FindStyle(styles, desc->style, UIMAP_LIST_VIEW);
         p = new ("HScrollBar") ScrollBar(desc->x + 21, desc->y, desc->dx - 40, desc->dy,
                                GetListViewport(view), 1);
         widgets[count++] = p;
@@ -979,39 +979,39 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         break;
     }
     case kWidgetControlBinding: {
-        UIStyle* control = FindStyle(styles, desc->style, UIMAP_BINDING);
+        MenuItem* control = FindStyle(styles, desc->style, UIMAP_BINDING);
         p = new ("CDetect") CDetect(desc->x, desc->y, control ? (const char*)control->arg0 : "Unmapped control",
-                               (Binding*)(control ? control->value : &sDefaultControl), 6);
+                               (Binding*)(control ? control->data : &sDefaultControl), 6);
         widgets[count++] = p;
         break;
     }
     // Navigation bars, media/model views, backgrounds, and animated/texture widgets.
     case kWidgetBottomBar: {
-        UIStyle* selected = FindStyle(styles, desc->style, UIMAP_INT);
-        UIStyle* list = FindStyle(styles, desc->style, UIMAP_STRING_LIST);
-        p = new ("BottomBar") BottomBar(desc->x, desc->y, list ? (StringList*)list->value : gGenericMenuList,
-                               (int*)(selected ? selected->value : &gUIDefaultIntValue));
+        MenuItem* selected = FindStyle(styles, desc->style, UIMAP_INT);
+        MenuItem* list = FindStyle(styles, desc->style, UIMAP_STRING_LIST);
+        p = new ("BottomBar") BottomBar(desc->x, desc->y, list ? (StringList*)list->data : gGenericMenuList,
+                               (int*)(selected ? selected->data : &gUIDefaultIntValue));
         widgets[count++] = p;
         break;
     }
     case kWidgetBarTab: {
-        UIStyle* selected = FindStyle(styles, desc->style, UIMAP_INT);
-        UIStyle* list = FindStyle(styles, desc->style, UIMAP_STRING_LIST);
-        p = new ("BarTab") BarTab(desc->x, desc->y, list ? (StringList*)list->value : gGenericMenuList,
-                               (int*)(selected ? selected->value : &gUIDefaultTabValue));
+        MenuItem* selected = FindStyle(styles, desc->style, UIMAP_INT);
+        MenuItem* list = FindStyle(styles, desc->style, UIMAP_STRING_LIST);
+        p = new ("BarTab") BarTab(desc->x, desc->y, list ? (StringList*)list->data : gGenericMenuList,
+                               (int*)(selected ? selected->data : &gUIDefaultTabValue));
         widgets[count++] = p;
         break;
     }
     case kWidgetMenuImage: {
-        UIStyle* menu = FindStyle(styles, desc->style, UIMAP_CYCLE_LIST);
-        p = new ("MenuImage") MenuImage(desc, menu ? menu->value : gGenericButtonList);
+        MenuItem* menu = FindStyle(styles, desc->style, UIMAP_CYCLE_LIST);
+        p = new ("MenuImage") MenuImage(desc, menu ? menu->data : gGenericButtonList);
         widgets[count++] = p;
         break;
     }
     case kWidgetMovie: {
-        UIStyle* movie = FindStyle(styles, desc->style, UIMAP_TEXT);
+        MenuItem* movie = FindStyle(styles, desc->style, UIMAP_TEXT);
         if (movie) {
-            p = new ("MovieWidget") MovieWidget(desc, (const char*)movie->value);
+            p = new ("MovieWidget") MovieWidget(desc, (const char*)movie->data);
             widgets[count++] = p;
         } else {
             p = new ("MovieWidget") MovieWidget(desc, (const char*)0);
@@ -1020,14 +1020,14 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         break;
     }
     case kWidgetModel: {
-        UIStyle* model = FindStyle(styles, desc->style, UIMAP_MODEL_VIEW);
-        UIStyle* name = FindStyle(styles, desc->style, UIMAP_TEXT);
+        MenuItem* model = FindStyle(styles, desc->style, UIMAP_MODEL_VIEW);
+        MenuItem* name = FindStyle(styles, desc->style, UIMAP_TEXT);
         if (model) {
             p = new ("ModelWidget")
-                ModelWidget(desc, (MenuCustomView*)model->value, (const char*)(name ? name->value : 0));
+                ModelWidget(desc, (MenuCustomView*)model->data, (const char*)(name ? name->data : 0));
             widgets[count++] = p;
         } else {
-            p = new ("ModelWidget") ModelWidget(desc, (const char*)(name ? name->value : 0));
+            p = new ("ModelWidget") ModelWidget(desc, (const char*)(name ? name->data : 0));
             widgets[count++] = p;
         }
         break;
@@ -1037,14 +1037,14 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         widgets[count++] = p;
         break;
     case kWidgetTextBox: {
-        UIStyle* text = FindStyle(styles, desc->style, UIMAP_TEXT);
-        p = new ("TextBox") TextBox((const char*)(text ? text->value : 0), desc);
+        MenuItem* text = FindStyle(styles, desc->style, UIMAP_TEXT);
+        p = new ("TextBox") TextBox((const char*)(text ? text->data : 0), desc);
         widgets[count++] = p;
         break;
     }
     case kWidgetButtonList: {
-        UIStyle* menu = FindStyle(styles, desc->style, UIMAP_CYCLE_LIST);
-        p = new ("ButtonList") ButtonList((CycleList*)(menu ? menu->value : gGenericButtonList), desc);
+        MenuItem* menu = FindStyle(styles, desc->style, UIMAP_CYCLE_LIST);
+        p = new ("ButtonList") ButtonList((CycleList*)(menu ? menu->data : gGenericButtonList), desc);
         widgets[count++] = p;
         break;
     }
@@ -1061,10 +1061,10 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         widgets[count++] = p;
         break;
     case kWidgetTopTabDisplay: {
-        UIStyle* tabs = FindStyle(styles, desc->style, UIMAP_TAB_NAMES);
-        UIStyle* text = FindStyle(styles, desc->style, UIMAP_TEXT);
-        void* first = tabs ? tabs->value : gGenericTabList;
-        p = new ("TopTabDisplay") TopTabDisplay(first, desc, text ? text->value : 0);
+        MenuItem* tabs = FindStyle(styles, desc->style, UIMAP_TAB_NAMES);
+        MenuItem* text = FindStyle(styles, desc->style, UIMAP_TEXT);
+        void* first = tabs ? tabs->data : gGenericTabList;
+        p = new ("TopTabDisplay") TopTabDisplay(first, desc, text ? text->data : 0);
         widgets[count++] = p;
         break;
     }
@@ -1073,25 +1073,25 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         widgets[count++] = p;
         break;
     case kWidgetSimpleSlider: {
-        UIStyle* range = FindStyle(styles, desc->style, UIMAP_FLOAT_RANGE);
-        UIStyle* steps = FindStyle(styles, desc->style, UIMAP_INT);
+        MenuItem* range = FindStyle(styles, desc->style, UIMAP_FLOAT_RANGE);
+        MenuItem* steps = FindStyle(styles, desc->style, UIMAP_INT);
         p = new ("SimpleSlider") SimpleSlider(
-            desc, (float*)(range ? range->value : 0), steps ? *(int*)steps->value : 10,
-            range ? IntBitsToFloat((s32)(PtrInt)range->arg0) : 0.0f, range ? IntBitsToFloat((s32)(PtrInt)range->arg1) : 1.0f);
+            desc, (float*)(range ? range->data : 0), steps ? *(int*)steps->data : 10,
+            range ? IntBitsToFloat((s32)(PtrInt)range->arg0) : 0.0f, range ? IntBitsToFloat((s32)range->arg1) : 1.0f);
         widgets[count++] = p;
         break;
     }
     case kWidgetSwfMovie: {
-        UIStyle* movie = FindStyle(styles, desc->style, UIMAP_SWF);
-        p = new ("UISW2Movie") UISW2Movie(desc, (SwfAnim*)(movie ? movie->value : 0));
+        MenuItem* movie = FindStyle(styles, desc->style, UIMAP_SWF);
+        p = new ("UISW2Movie") UISW2Movie(desc, (SwfAnim*)(movie ? movie->data : 0));
         widgets[count++] = p;
         break;
     }
     case kWidgetDynamicTexture: {
-        UIStyle* texture = FindStyle(styles, desc->style, UIMAP_DYNO_TEXTURE);
-        UIStyle* frame = FindStyle(styles, desc->style, UIMAP_INT);
+        MenuItem* texture = FindStyle(styles, desc->style, UIMAP_DYNO_TEXTURE);
+        MenuItem* frame = FindStyle(styles, desc->style, UIMAP_INT);
         p = new ("DynoTexWidget")
-            DynoTexWidget(desc, (DynoTex*)(texture ? texture->value : 0), (int*)(frame ? frame->value : 0));
+            DynoTexWidget(desc, (DynoTex*)(texture ? texture->data : 0), (int*)(frame ? frame->data : 0));
         widgets[count++] = p;
         break;
     }
@@ -1100,13 +1100,13 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         break;
     }
     // Bind optional group style and register all created widgets with the window.
-    UIStyle* group = FindStyle(styles, desc->style, UIMAP_GROUP_STYLE);
+    MenuItem* group = FindStyle(styles, desc->style, UIMAP_GROUP_STYLE);
     if (!group) {
         group = FindStyle(styles, desc->name, UIMAP_GROUP_STYLE);
     }
     for (int i = 0; i < count; i++) {
         if (group) {
-            widgets[i]->stylePtr = group->value;
+            widgets[i]->stylePtr = group->data;
         }
         WidgetWindowAddWidget(window, widgets[i], desc->window);
     }
@@ -1118,22 +1118,22 @@ extern const char* gLastMappedLayoutName;
 
 
 // Builds a window from a mapping: layout widgets, the optional back layout, hot keys and mapped functions.
-void OpenMappedWindow(Window** out, const UIMapping* map, int x, int y, int flags, int widgetWindow) {
-    UIStyle* styles = map->styles;
+void OpenMappedWindow(Window** out, const MenuDesc* map, int x, int y, int flags, int widgetWindow) {
+    MenuItem* styles = map->items;
     UILayout* layout;
     // Load or build the layout, apply its optional camera, and size the window to any background image.
-    if (map->name) {
-        if (StartsWithDollar((u8*)map->name)) {
+    if (map->layout) {
+        if (StartsWithDollar((u8*)map->layout)) {
             layout = BuildMenuLayout(map);
         } else {
-            layout = LoadLayoutFile(map->name);
+            layout = LoadLayoutFile(map->layout);
         }
-        map->layout = layout;
-        gLastMappedLayoutName = map->name;
+        map->foreLayout = layout;
+        gLastMappedLayoutName = map->layout;
     } else {
-        layout = map->layout;
+        layout = map->foreLayout;
     }
-    map->back = 0;
+    map->backLayout = 0;
     if (layout->hasCamera) {
         if (!gUIMode) {
             ActivateNamedCamera(layout->camera, 1);
@@ -1143,7 +1143,7 @@ void OpenMappedWindow(Window** out, const UIMapping* map, int x, int y, int flag
     }
     int w = gScreenWidth;
     int h = gScreenHeight;
-    const char* background = map->layout->name;
+    const char* background = map->foreLayout->name;
     if (background && strstr(background, ".img") && ResourceExists(background)) {
         gArtSet* image = gxGetImage(background);
         if (GetImageWidth(image) > 0 && GetImageHeight(image) > 0) {
@@ -1162,26 +1162,26 @@ void OpenMappedWindow(Window** out, const UIMapping* map, int x, int y, int flag
     if (widgetWindow) {
         win = new ("WidgetTWindow") Window("", x, y, w, h, flags);
     } else {
-        win = CreateWidgetWindow(map->layout->name, x, y, w, h, flags);
+        win = CreateWidgetWindow(map->foreLayout->name, x, y, w, h, flags);
     }
     *out = win;
     UIDesc* d;
     for (d = layout->descs; d->type != kWidgetEnd; d++) {
     }
     if (layout->hasBack) {
-        map->back = LoadLayoutFile("back.lyt");
-        for (d = map->back->descs; d->type != kWidgetEnd; d++) {
+        map->backLayout = LoadLayoutFile("back.lyt");
+        for (d = map->backLayout->descs; d->type != kWidgetEnd; d++) {
         }
     }
     // Insert "__first" custom widgets before the optional back layout and the main layout.
     int i;
-    for (i = 0; styles[i].kind != UIMAP_END; i++) {
-        UIStyle* s = &styles[i];
-        switch (s->kind) {
+    for (i = 0; styles[i].type != UIMAP_END; i++) {
+        MenuItem* s = &styles[i];
+        switch (s->type) {
         case UIMAP_CONTROL:
             if (s->name && !strcmp(s->name, "__first")) {
                 gUIWidgetGroup = 0;
-                UICustom* custom = new ("Custom") UICustom(0, 0, 0, 0, 0, (UICustomHandler*)s->value);
+                UICustom* custom = new ("Custom") UICustom(0, 0, 0, 0, 0, (UICustomHandler*)s->data);
                 WidgetWindowAddWidget(win, custom, -1);
                 gUIWidgetGroup = -1;
             }
@@ -1189,7 +1189,7 @@ void OpenMappedWindow(Window** out, const UIMapping* map, int x, int y, int flag
         }
     }
     if (layout->hasBack) {
-        for (d = map->back->descs; d->type != kWidgetEnd; d++) {
+        for (d = map->backLayout->descs; d->type != kWidgetEnd; d++) {
             CreateWidgetFromDesc(win, d, styles);
         }
     }
@@ -1198,12 +1198,12 @@ void OpenMappedWindow(Window** out, const UIMapping* map, int x, int y, int flag
     }
     // Wire up hotkeys, window lifecycle/fade callbacks, and trailing custom handlers.
     int haveFade = 0;
-    for (i = 0; styles[i].kind != UIMAP_END; i++) {
-        UIStyle* s = &styles[i];
-        switch (s->kind) {
+    for (i = 0; styles[i].type != UIMAP_END; i++) {
+        MenuItem* s = &styles[i];
+        switch (s->type) {
         case UIMAP_KEY: {
             gUIWidgetGroup = 0;
-            UIHotKey* key = new ("HotKey") UIHotKey(s->arg0, (u16)(UPtrInt)s->arg1, s->value);
+            UIHotKey* key = new ("HotKey") UIHotKey((void*)s->arg0, (u16)s->arg1, s->data);
             WidgetWindowAddWidget(win, key, -1);
             gUIWidgetGroup = -1;
             break;
@@ -1211,27 +1211,27 @@ void OpenMappedWindow(Window** out, const UIMapping* map, int x, int y, int flag
         case UIMAP_FUNC:
             switch ((int)(PtrInt)s->arg0) {
             case kMenuCallbackOpen:
-                win->open = (void (*)(void))s->value;
+                win->open = (void (*)(void))s->data;
                 break;
             case kMenuCallbackClose:
-                win->close = (void (*)(Window*))s->value;
+                win->close = (void (*)(Window*))s->data;
                 break;
             case kMenuCallbackFade:
                 haveFade = 1;
-                win->fade = (void (*)(int, f32*, f32))s->value;
+                win->fade = (void (*)(int, f32*, f32))s->data;
                 break;
             case kMenuCallbackStyleFade:
-                win->fadeStyle = (void (*)(UIContext*, u32, s32, s32, s32, s32, int, f32))s->value;
+                win->fadeStyle = (void (*)(UIContext*, u32, s32, s32, s32, s32, int, f32))s->data;
                 break;
             default:
-                GamePanic("UIMAP_FUNC: bad func %d", s->arg0);
+                GamePanic("UIMAP_FUNC: bad func %d", (int)s->arg0);
                 break;
             }
             break;
         case UIMAP_CONTROL:
             if (!s->name) {
                 gUIWidgetGroup = 0;
-                UICustom* custom = new ("Custom") UICustom(0, 0, 0, 0, 0, (UICustomHandler*)s->value);
+                UICustom* custom = new ("Custom") UICustom(0, 0, 0, 0, 0, (UICustomHandler*)s->data);
                 WidgetWindowAddWidget(win, custom, -1);
                 gUIWidgetGroup = -1;
             }
@@ -1253,7 +1253,7 @@ int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
     fn_802D08C4(1);
     int mem = GetHeapUsedBytes(0);
     Window* win;
-    const UIMapping* map = (const UIMapping*)desc;
+    const MenuDesc* map = (const MenuDesc*)desc;
     OpenMappedWindow(&win, map, x, y, modal, 0);
     ResetEventQueue();
     ClearKeyQueue();

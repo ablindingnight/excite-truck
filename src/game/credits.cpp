@@ -290,7 +290,7 @@ void CreditItemFields::Parse(ValueNode* node) {
     if (!strcasecmp(typeName, "string")) {
         name = node->GetValue("name");
         SetType(3);
-        data = node->GetValue("text");
+        data = (void*)node->GetValue("text");
         arg0 = 0;
     } else if (!strcasecmp(typeName, "firetext")) {
         CreditsFireText* state = new ("TextWoot") CreditsFireText;

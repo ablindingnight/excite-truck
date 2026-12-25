@@ -76,7 +76,7 @@ static const char* CantWriteMsg(void) { return "Can't write %s"; }
 static const char* CorruptLayoutMsg(void) { return "Corrupt layout %s"; }
 
 // Builds a plain column of labels and widgets for a menu that has no layout file.
-UILayout* BuildMenuLayout(const UIMapping* desc) {
+UILayout* BuildMenuLayout(const MenuDesc* desc) {
     UILayout* f = new ("autolyt") UILayout;
     memset(f, 0, sizeof(UILayout));
     f->descs = new ("autoitem") UIDesc[0x100];
@@ -93,7 +93,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
     strcpy(elem->name, "savebkg1.img");
     elem = &f->descs[n++];
     elem->type = kWidgetStyledText;
-    strcpy(elem->name, desc->name);
+    strcpy(elem->name, desc->layout);
     elem->x = 320;
     elem->y = 30;
     elem->dx = 32;
@@ -107,10 +107,10 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
     elem->field84 = 2;
     int y = 90;
     // Map each menu style entry to its matching widget descriptor (slider, choice, button, etc.).
-    for (UIStyle* item = desc->styles; item->kind != UIMAP_END; item++) {
+    for (MenuItem* item = desc->items; item->type != UIMAP_END; item++) {
         int row_step = 30;
         int label = 1;
-        int t = item->kind;
+        int t = item->type;
         if (t == UIMAP_KEY) {
             continue;
         }
@@ -158,7 +158,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
             strcpy(elem->style, item->name);
             strcpy(elem->name, item->name);
         } else if (t == UIMAP_INT) {
-            if (item != desc->styles && item[-1].kind == UIMAP_FLOAT_RANGE && strcmp(item->name, item[-1].name) == 0) {
+            if (item != desc->items && item[-1].type == UIMAP_FLOAT_RANGE && strcmp(item->name, item[-1].name) == 0) {
                 continue;
             }
             elem = &f->descs[n++];

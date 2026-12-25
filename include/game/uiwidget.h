@@ -446,11 +446,10 @@ public:
     char text[0x100];            // 0x268
 };
 
-struct RotatingChoiceDescriptorNew;
 class CustomText : public StaticText {  // allocation tag "CustomText"
 public:
     CustomText(int x, int y, const char* label, int* value, int width);  // stripped
-    CustomText(RotatingChoiceDescriptorNew* desc, const char* label, int* value);
+    CustomText(struct UIDesc* desc, const char* label, int* value);
     virtual ~CustomText(void);
     virtual void Draw(void);
     virtual int Width(void) { return 0; }
