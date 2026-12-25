@@ -80,7 +80,7 @@ char* gFirstLayoutName = "__first";
 extern const char* gNullLayoutName;
 const char* gNullLayoutName = "__null";
 void ShowOkDialogWithPoll(const char* title, const char* message, int (*poll)(int*));
-int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), int defaultNo);
+int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), int defaultYes);
 extern int gUISoundVoiceIndex;
 
 extern s32 (*gUIDialogPoll)(s32 *);
@@ -1189,7 +1189,7 @@ void OpenMappedWindow(Window** out, const UIMapping* map, int x, int y, int flag
         CreateWidgetFromDesc(win, d, styles);
     }
     // Wire up hotkeys, window lifecycle/fade callbacks, and trailing custom handlers.
-    int haveBack = 0;
+    int haveFade = 0;
     for (i = 0; styles[i].kind != 0x7B; i++) {
         UIStyle* s = &styles[i];
         switch (s->kind) {
@@ -1209,7 +1209,7 @@ void OpenMappedWindow(Window** out, const UIMapping* map, int x, int y, int flag
                 win->close = (void (*)(Window*))s->value;
                 break;
             case kMenuCallbackFade:
-                haveBack = 1;
+                haveFade = 1;
                 win->fade = (void (*)(int, f32*, f32))s->value;
                 break;
             case kMenuCallbackStyleFade:
@@ -1232,7 +1232,7 @@ void OpenMappedWindow(Window** out, const UIMapping* map, int x, int y, int flag
             break;
         }
     }
-    if (!haveBack) {
+    if (!haveFade) {
         win->fade = UiAnimeTick;
     }
 }
@@ -1461,20 +1461,20 @@ void ShowOkDialog(const char* title, const char* message) {
 // Custom handler of the yes/no box: remembers which answer starts selected.
 class UIYesNoHandler : public UICustomControl {  /* Class name unproven */
 public:
-    UIYesNoHandler(u8 default_no) { defaultNo = default_no; }
+    UIYesNoHandler(u8 default_yes) { defaultYes = default_yes; }
     virtual ~UIYesNoHandler(void) {}
     virtual void Enter(void);
     virtual int Key(int key);
-    u8 defaultNo;  // 0x18
+    u8 defaultYes;  // 0x18
 };
 
 // UIYesNoBox: returns 1 for yes.
-int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), int defaultNo) {
+int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), int defaultYes) {
     Window* active = GetActiveWidgetWindow();
     if (active) {
         UIHideGroup(0x1F);
     }
-    UIYesNoHandler handler(defaultNo);
+    UIYesNoHandler handler(defaultYes);
     MenuItem items[] = {
         MenuItem("__first", 5, &handler, 0, 0),
         CaptionItem("title", title, 4),
@@ -1498,8 +1498,8 @@ int ShowYesNoDialogWithPoll(const char* title, const char* message, int (*poll)(
     return ShowYesNoDialog(title, message, poll, 1);
 }
 
-int ShowYesNoDialogSimple(const char* title, const char* message, int defaultNo) {
-    return ShowYesNoDialog(title, message, 0, defaultNo);
+int ShowYesNoDialogSimple(const char* title, const char* message, int defaultYes) {
+    return ShowYesNoDialog(title, message, 0, defaultYes);
 }
 
 // Returns nonzero if gLastLayoutName still equals gFirstLayoutName ("__first", before any dialog layout).
@@ -1716,7 +1716,7 @@ inline void UICustom::MoveTo(int x, int y) {
 }
 
 inline void UIYesNoHandler::Enter(void) {
-    UISetMenuIndex(defaultNo == 0);
+    UISetMenuIndex(defaultYes == 0);
 }
 
 inline int UIYesNoHandler::Key(int key) {

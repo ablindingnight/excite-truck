@@ -1151,9 +1151,9 @@ void LogAiDriverState(AIDriver* d, const char* why);
 // track (|lateral| over 1 + trackHalf, unless flag 8), picks the side offset, sets the steer damping (on with flag
 // 0x20 or when more than 1 s has passed since the last bump, else off), steps the pit stops (step 1 to 2 within 2 ft
 // of the pit line, then sleeps under 1 mph at step 2) and records the time in times.airborne_start when
-// body->airborne becomes 0 (the car leaves the ground).
+// body->groundedWheels becomes 0 (the car leaves the ground).
 void UpdateAIDrivingConditions(AIDriver* driver) {
-    if (driver->spinout_pending && driver->body->airborne > 0) {
+    if (driver->spinout_pending && driver->body->groundedWheels > 0) {
         driver->spinout_pending = 0;
         StartCarSpinout(driver->body);
     }
@@ -1180,7 +1180,7 @@ void UpdateAIDrivingConditions(AIDriver* driver) {
     if ((f32)__fabs(driver->now.lateral) > 1.0f + driver->now.trackHalf && !(driver->flags & 8)) {
         LogAiDriverEvent(driver, "offroad");
     }
-    int z = driver->body->airborne == 0;
+    int z = driver->body->groundedWheels == 0;
     if (z && !driver->wasAirborne) {
         driver->times.airborne_start = driver->now.time;
     }
@@ -1444,7 +1444,7 @@ void ReactToAICarThrown(AIDriver* driver) {
 
 // Steers the truck's attitude: in the air level it against up; on the ground pitch from height and speed.
 void UpdateAiTruckAttitude(AIDriver* driver) {
-    if (driver->body->airborne != 0) {
+    if (driver->body->groundedWheels != 0) {
         return;
     }
     RVec3 up;
@@ -2279,7 +2279,7 @@ void UpdateAiCarControls(AIDriver* d) {
     if (brake > 0.01f) {
         throttle = 0.0f;
     }
-    if (d->body->airborne == 0) {
+    if (d->body->groundedWheels == 0) {
         steer *= 4.0f;
     }
     ApplySmoothedAiSteering(d, steer);
@@ -2293,7 +2293,7 @@ void UpdateAiCarControls(AIDriver* d) {
     SetCarClutchEngagement(d->body, clutch);
     if (sign == -1) {
         CarBody* c = d->body;
-        if (c->airborne >= 3 && c->speed < Mph(40.0f)) {
+        if (c->groundedWheels >= 3 && c->speed < Mph(40.0f)) {
             f32 k = -Lbf(4000.0f) * Clamp(throttle, 0.0f, 1.0f);
             RVec3 f;
             ScaleVector(&f, c->mtx.rot.z, k);
@@ -2306,15 +2306,15 @@ void UpdateAiCarControls(AIDriver* d) {
     } else {
         SetCarHandbrake(d->body, grip);
     }
-    int pit = 0;
+    int recentlyPlaced = 0;
     if (d->body->def.type == kCarPlayer) {
         f32 own = d->now.time;
         f32 other = d->Body()->placement_time;
         if (own - other < 3.0f) {
-            pit = 1;
+            recentlyPlaced = 1;
         }
     }
-    if (pit) {
+    if (recentlyPlaced) {
         d->flags |= 0x800;
     }
     // Decide turbo and overheat timing, orbit flags, and high-speed downhill push.
@@ -2339,8 +2339,8 @@ void UpdateAiCarControls(AIDriver* d) {
                     d->times.turbo = d->now.time;
                 }
             }
-            int air = d->body->overheatTime > 0.0f;
-            if (air) {
+            int overheating = d->body->overheatTime > 0.0f;
+            if (overheating) {
                 f32 r = PickAiOverheatTime();
                 f32 now = d->now.time;
                 d->times.turbo = now;

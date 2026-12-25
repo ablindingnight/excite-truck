@@ -386,7 +386,7 @@ static inline void DropBehind(CamRec* camera, int slot, ValMatrix* frame) {
     MoveCamLocal(frame, &back);
     ValVec3* vel = &camera->car->vel;
     f32 pitch = vel->y / MaxF(1.0f, PSVECMag(vel));
-    if (camera->car->airborne == 0 && vel->y < 0.0f) {
+    if (camera->car->groundedWheels == 0 && vel->y < 0.0f) {
         pitch = LerpRange(
             pitch, 0.0f, 1.25f, 0.25f,
             -(camera->carFrame.pos.y - GetGroundHeightNoHint(camera->carFrame.pos.x, camera->carFrame.pos.z)) / vel->y);

@@ -15,11 +15,11 @@ typedef struct HuffTable {
 } HuffTable;
 
 typedef struct MP3Info {
-    s32 mpeg1;        /* 0x0 */
+    s32 mpeg_version; /* 0x0 */
     s32 sample_rate;  /* 0x4 */
-    s32 channels;     /* 0x8 */
-    s32 frame_bytes;  /* 0xC */
-    s32 out_bytes;    /* 0x10 */
+    s32 channel_count; /* 0x8 */
+    s32 frame_size;   /* 0xC */
+    s32 pcm_size;     /* 0x10 */
 } MP3Info;
 
 /* Per-channel granule buffer (0x2400 bytes); the frame decoder passes decoder + 0xAB0. */

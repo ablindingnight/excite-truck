@@ -686,7 +686,7 @@ void ResetCarBody(CarBody* car) {
     car->ground_normal.x = 0.0f;
     car->ground_normal.y = 1.0f;
     car->ground_normal.z = 0.0f;
-    car->airborne = 0;
+    car->groundedWheels = 0;
     car->sway_velocity.x = 0.0f;
     car->sway_velocity.y = 0.0f;
     car->sway_velocity.z = 0.0f;
@@ -749,14 +749,14 @@ void ResetCarBody(CarBody* car) {
     car->damage_model_flags = 0;
     CbWheel* w = car->wheels;
     for (int i = 0; i < 4; i++, w++) {
-        w->spin = 0.0f;
-        w->loadN = 0.0f;
-        w->load = 0.0f;
+        w->angle = 0.0f;
+        w->rpm = 0.0f;
+        w->angularSpeed = 0.0f;
         w->camber_angle = 0.0f;
         w->steer = 0.0f;
         w->v10 = 0.0f;
-        w->prevSlip = 0.0f;
-        w->slip = 0.0f;
+        w->prevSuspensionTravel = 0.0f;
+        w->suspensionTravel = 0.0f;
         w->grounded = 0;
         w->contact.x = 0.0f;
         w->contact.y = 0.0f;
@@ -859,7 +859,7 @@ void PreStepCarBody(CarBody* car) {
         if (car->speed < Mph(20.0f)) {
             car->spinout_time_left = MinF(car->spinout_time_left, 0.5f);
         }
-        if (car->airborne > 2) {
+        if (car->groundedWheels > 2) {
             f32 roll = PSVECDotProduct(&car->avel, &car->mtx.rot.y);
             if (FAbs(roll) < 2.0f) {
                 f32 a = LerpRange(0.0f, 1.0f, 0.0f, 1.0f, car->spinout_time_left);
@@ -905,8 +905,8 @@ void PreStepCarBody(CarBody* car) {
         still = 0;
     }
     if (still && (car->type != 'PCAR' || car->src->v14())) {
-        if (car->airborne <= 2 && car->mtx.rot.y.y < 0.35f) {
-            if (car->airborne == 0 || !(FAbs(car->self_right_time) <= FLT_EPSILON) || car->mtx.rot.y.y < 0.0f) {
+        if (car->groundedWheels <= 2 && car->mtx.rot.y.y < 0.35f) {
+            if (car->groundedWheels == 0 || !(FAbs(car->self_right_time) <= FLT_EPSILON) || car->mtx.rot.y.y < 0.0f) {
                 car->self_right_time += 1.0f / 59.94f;
                 f32 speed = car->speed;
                 if (speed < 8.0f) {
@@ -939,13 +939,13 @@ void PreStepCarBody(CarBody* car) {
             }
         }
     }
-    if (car->airborne == 0) {
+    if (car->groundedWheels == 0) {
         car->landing_settle_frame = 7;
-    } else if (car->airborne >= 3) {
+    } else if (car->groundedWheels >= 3) {
         car->landing_settle_frame = 0;
         car->jump_boost_pending = 0;
         car->jump_boost_active = 0;
-    } else if (car->landing_settle_frame == 0 && car->airborne < 3) {
+    } else if (car->landing_settle_frame == 0 && car->groundedWheels < 3) {
         car->landing_settle_frame = 1;
     }
     if (car->landing_settle_frame >= 1 && car->landing_settle_frame <= 6) {
@@ -976,7 +976,7 @@ void PreStepCarBody(CarBody* car) {
     }
     f32 dn;
     if (car->bad_landing_bounce_time > 0.001f && (dn = PSVECDotProduct(&car->ground_normal, &car->vel)) > 0.001f &&
-        dn < Mph(10.0f) && car->airborne > 0) {
+        dn < Mph(10.0f) && car->groundedWheels > 0) {
         f32 k = (Mph(10.0f) - dn) * car->Mass() / (1.0f / 59.94f);
         RVec3 f;
         ScaleVector(&f, car->ground_normal, k);
@@ -992,7 +992,7 @@ void PreStepCarBody(CarBody* car) {
     ramp = (GetPhysicsRaceOpts()->type >> 20) & 1;
     jump = (GetPhysicsRaceOpts()->type >> 21) & 1;
     bool stunt = ramp || jump;
-    if (stunt && car->airborne && car->airTime > 0.35f) {
+    if (stunt && car->groundedWheels && car->airTime > 0.35f) {
         f32 sink = -PSVECDotProduct(&car->ground_normal, &car->vel);
         f32 lim = LerpRange(2.9f, 3.0f, landingTune.v[5], landingTune.v[4], car->airTime);
         if (jump) {
@@ -1061,7 +1061,7 @@ void PreStepCarBody(CarBody* car) {
         f32 sink = -PSVECDotProduct(&car->ground_normal, &car->vel);
         if (sink > Mph(30.0f) &&
             (car->mtx.pos.y - car->wheels[3].plane.ground.y - 4.0f * ((1.0f / 59.94f) * sink) < 0.0f ||
-             car->airborne)) {
+             car->groundedWheels)) {
             f32 ex = MaxF(sink - Mph(30.0f), 0.0f);
             f32 k = ex * car->mass / (1.0f / 59.94f);
             RVec3 f;
@@ -1069,7 +1069,7 @@ void PreStepCarBody(CarBody* car) {
             car->AddForceAt(f, car->mtx.pos);
         }
     }
-    if (car->airborne && car->airTime > 0.35f) {
+    if (car->groundedWheels && car->airTime > 0.35f) {
         ValVec3 right = car->mtx.rot.x;
         f32 slide = -PSVECDotProduct(&right, &car->vel);
         f32 t = Clamp(InvLerp(0.35f, 1.5f, car->airTime), 0.0f, 1.0f);
@@ -1225,7 +1225,7 @@ void PreStepCarBody(CarBody* car) {
             if (car->vel.y > Mph(2.0f)) {
                 car->terrain_launch_time = 1.0f;
             }
-            if (car->airborne == 4 || !NearZero(car->damage)) {
+            if (car->groundedWheels == 4 || !NearZero(car->damage)) {
                 car->terrain_launch_time = 0.0f;
             }
         }
@@ -1246,10 +1246,10 @@ void PreStepCarBody(CarBody* car) {
             AppendPhysMsg(16, &id, 4);
         }
     }
-    if (car->airborne > 0 && car->airTime > 0.75f && gHeatMode && car->def.type == kCarPlayer) {
+    if (car->groundedWheels > 0 && car->airTime > 0.75f && gHeatMode && car->def.type == kCarPlayer) {
         TryShowPopup(5, 1);
     }
-    if (car->airborne == 0) {
+    if (car->groundedWheels == 0) {
         car->airTime += 1.0f / 59.94f;
     } else {
         car->airTime = 0.0f;
@@ -1276,7 +1276,7 @@ void PreStepCarBody(CarBody* car) {
     if (HasWater() && car->mtx.pos.y < 0.25f + GetWaterHeight()) {
         deep = 1;
     }
-    if (car->timeInWater > 0.01f || (car->airborne > 0 && IsOverWater(car->mtx.pos) && deep)) {
+    if (car->timeInWater > 0.01f || (car->groundedWheels > 0 && IsOverWater(car->mtx.pos) && deep)) {
         if (FAbs(car->timeInWater) <= FLT_EPSILON) {
             car->car_sound->PlayWaterSink();
             if (NearZero(car->damage)) {
@@ -1338,7 +1338,7 @@ void PreStepCarBody(CarBody* car) {
                                (1.0f / 59.94f) * (car->setupA.ebHeat * (heatTune.v[3] * car->look.boost_heat_factor)));
             car->usingBoost = 1;
         }
-        if (car->airborne >= 3) {
+        if (car->groundedWheels >= 3) {
             int boosting = 1;
             if (!car->IsBoosting() && !car->usingBoost) {
                 boosting = 0;
@@ -1486,10 +1486,10 @@ void PreStepCarBody(CarBody* car) {
     if (spins > 0 && !trick) {
         AwardBetaCar(car->index, 9, (f32)spins);
     }
-    if (car->airborne < 3) {
+    if (car->groundedWheels < 3) {
         f32 grav = car->gravity_boost;
         f32 gravUp = car->down_gravity_boost;
-        if (car->airborne == 0) {
+        if (car->groundedWheels == 0) {
             f32 pitch = car->pitchInput;
             if (pitch < -0.01f) {
                 f32 ap = AbsFloat(pitch);
@@ -1527,7 +1527,7 @@ void PreStepCarBody(CarBody* car) {
         RVec3 a;
         ScaleVec(&a, &car->squish_offset, -30.0f);
         AddScaledVec3(&a, a, car->squish_velocity, -3.0f);
-        if (car->airborne > 0) {
+        if (car->groundedWheels > 0) {
             f32 s = car->RollInput();
             car->squish_pitch_input = car->pitchInput;
             a.x = a.x + 2.0f * s;
@@ -1668,7 +1668,7 @@ void StepCarBodies(void) {
         if (PhysicsTime() - car->last_hit_time < 0.5f && car->speed < Mph(20.0f)) {
             landing = 1;
         }
-        if (car->airborne >= 3 && !landing) {
+        if (car->groundedWheels >= 3 && !landing) {
             f32 k;
             f32 drag;
             f32 speed = PSVECMag(&car->vel);
@@ -1731,7 +1731,7 @@ void StepCarBodies(void) {
         if (wh >= 0) {
             f32 a;
             f32 b;
-            a = car->wheels[wh].spin;
+            a = car->wheels[wh].angle;
             f32 s1[4] = {0};
             f32 s0[4] = {0};
             s1[wh] = (a - (2.0f * M_PI)) * ((a - M_PI) * (0.09829f * a)) * DegToRad(5.0f);
@@ -1788,18 +1788,18 @@ void StepCarBodies(void) {
         car->driven_wheel_speed = rpm.y;
         steer = car->steerAmount;
         CarGear* gear;
-        // Update per-wheel spin, steer, contact forces, slip clamp, and ground flags.
+        // Update per-wheel speed, angle, suspension travel, steer, contact forces, slip clamp, and ground flags.
         grounded = 0;
         for (int j = 0; j < 4; j++) {
             CbWheel* w = &car->wheels[j];
-            f32 load = w0[j];
-            w->load = load;
-            f32 loadN = load / (2.0f * M_PI / 60.0f);
-            w->loadN = loadN;
-            w->spin = w1[j];
+            f32 wheelSpeed = w0[j];
+            w->angularSpeed = wheelSpeed;
+            f32 wheelRpm = wheelSpeed / (2.0f * M_PI / 60.0f);
+            w->rpm = wheelRpm;
+            w->angle = w1[j];
             w1[j] = fmod(2.0f * M_PI + w1[j], 2.0f * M_PI);
-            w->prevSlip = w->slip;
-            w->slip = w2[j];
+            w->prevSuspensionTravel = w->suspensionTravel;
+            w->suspensionTravel = w2[j];
             w->steer = asin(steer * w4[j] + w3[j]);
             w->camber_angle = w5[j];
             w->contact.Set(c->wheel[j].x, c->wheel[j].y, c->wheel[j].z);
@@ -1837,7 +1837,7 @@ void StepCarBodies(void) {
             }
             w->flags = fl;
         }
-        car->airborne = grounded;
+        car->groundedWheels = grounded;
         c->wheel_angles = MVec4(w1.x, w1.y, w1.z, w1.w);
         // Rate-limit steering and apply damage, overheat, speed, and slip cuts.
         ds = car->steerInput - car->steerAmount;
@@ -1866,7 +1866,7 @@ void StepCarBodies(void) {
         } else {
             car->damage_state = 0;
         }
-        int down = car->airborne >= 3;
+        int down = car->groundedWheels >= 3;
         steerK = car->steerAmount;
         if (player) {
             f32 g = car->setupA.speedSteering;
@@ -2102,7 +2102,7 @@ void CarBody::FillDrawState(u8* buf) {
     draw_state->sway_angle.x = this->sway_angle.x;
     draw_state->sway_angle.y = this->sway_angle.y;
     draw_state->sway_angle.z = this->sway_angle.z;
-    // Interpolate each wheel's suspension position and spin across the current physics tick, tracking max body sink.
+    // Interpolate each wheel's suspension position and angle across the current physics tick, tracking max body sink.
     f32 sink = 0.0f;
     CarDrawWheel* wheels = draw_state->wheels;
     CbWheel* wheel = this->wheels;
@@ -2113,8 +2113,8 @@ void CarBody::FillDrawState(u8* buf) {
         a.y -= offset.y;
         a.z -= offset.z;
         ValVec3 b = a;
-        a.y = a.y + wheel->slip;
-        b.y = b.y + wheel->prevSlip;
+        a.y = a.y + wheel->suspensionTravel;
+        b.y = b.y + wheel->prevSuspensionTravel;
         ValVec3 c;
         f32 priorX = b.x;
         const f32 tWheel = gPhysicsTickAlpha;
@@ -2125,11 +2125,11 @@ void CarBody::FillDrawState(u8* buf) {
         sink = MaxF(sink, c.y - wheel->compression_limit_y);
         draw_wheel->ground = wheel->plane.ground;
         draw_wheel->normal = wheel->normal;
-        draw_wheel->slip = wheel->slip;
+        draw_wheel->suspensionTravel = wheel->suspensionTravel;
         draw_wheel->steer = wheel->steer;
         draw_wheel->camber_angle = wheel->camber_angle;
-        draw_wheel->angular_speed = wheel->load;
-        draw_wheel->spin = wheel->spin + (1.0f / 59.94f) * (wheel->load * (gPhysicsTickAlpha - 1.0f));
+        draw_wheel->angular_speed = wheel->angularSpeed;
+        draw_wheel->angle = wheel->angle + (1.0f / 59.94f) * (wheel->angularSpeed * (gPhysicsTickAlpha - 1.0f));
         draw_wheel->comp = wheel->comp;
         draw_wheel->force_right = wheel->plane.force_right;
         draw_wheel->force_forward = wheel->plane.force_forward;
@@ -2305,7 +2305,7 @@ void CarBody::SetState(const CarPlace* state) {
         Shape(i)->InvalidatePosition();
     }
     for (int w = 0; w < 4; w++) {
-        wheels[w].load = 0.0f;
+        wheels[w].angularSpeed = 0.0f;
         wheels[w].comp = 0.0f;
     }
     BuildSpringSystem(this);
@@ -2623,7 +2623,7 @@ static inline void PkCopy(void* dst, const void* src, int n) {
 }
 
 // CarBody::ApplyPackets: applies a state packet interpolated between `cur` and `prev` (t = 0 is cur): the rigid body
-// part, engine speed, steering, pedals, gear and the four wheels (suspension, spin with 2 pi wrap, slip, skid,
+// part, engine speed, steering, pedals, gear and the four wheels (suspension travel, angle with 2 pi wrap, angular speed, compression,
 // flags), then the ground lookup at prev's position. Both sizes read are 0x44 bytes.
 void CarBody::ApplyPackets(const RPacket* cur_, const RPacket* prev_, f32 t, s32* cur_size, s32* prev_size) {
     const CbPacket* cur = (const CbPacket*)cur_;
@@ -2669,11 +2669,11 @@ void CarBody::ApplyPackets(const RPacket* cur_, const RPacket* prev_, f32 t, s32
     CbWheel* w = wheels;
     const u8* cur_wheel = cur->wheel[0];
     const u8* prev_wheel = prev->wheel[0];
-    // For all four wheels, unpack and interpolate slip, wrapped spin angle, load, and compression, and copy the flags.
+    // For all four wheels, unpack and interpolate suspension travel, wrapped angle, angular speed and compression, and copy the flags.
     for (int i = 0; i < 4; i++) {
         f32 s0 = PkUnpack(prev_wheel[2], 255.0f, 0.0f, 2.0f);
         f32 s1 = PkUnpack(cur_wheel[2], 255.0f, 0.0f, 2.0f);
-        w->prevSlip = w->slip = Lerp(s1, s0, t);
+        w->prevSuspensionTravel = w->suspensionTravel = Lerp(s1, s0, t);
         f32 a1 = PkUnpack(cur_wheel[0], 255.0f, -2.0f * M_PI, 2.0f * M_PI);
         f32 a0 = PkUnpack(prev_wheel[0], 255.0f, -2.0f * M_PI, 2.0f * M_PI);
         if (a0 > a1) {
@@ -2683,10 +2683,10 @@ void CarBody::ApplyPackets(const RPacket* cur_, const RPacket* prev_, f32 t, s32
         } else if (a1 - a0 > M_PI) {
             a0 += 2.0f * M_PI;
         }
-        w->spin = Lerp(a1, a0, t);
+        w->angle = Lerp(a1, a0, t);
         f32 l0 = PkUnpack(prev_wheel[1], 255.0f, -100.0f, 100.0f);
         f32 l1 = PkUnpack(cur_wheel[1], 255.0f, -100.0f, 100.0f);
-        w->load = Lerp(l1, l0, t);
+        w->angularSpeed = Lerp(l1, l0, t);
         f32 k0 = PkUnpack(prev_wheel[3], 255.0f, 0.0f, 10.0f);
         f32 k1 = PkUnpack(cur_wheel[3], 255.0f, 0.0f, 10.0f);
         u8 wheel_flags = cur_wheel[4];
@@ -2718,7 +2718,7 @@ static inline int Pack(f32 x, f32 lo, f32 hi, f32 range) {
 
 
 // Writes the car's state into a network/replay packet: rpm, steer, throttle and brake (once for the car), the boost
-// (always full), the ideal line position, the flags and gear, then per wheel its spin, load, slip, compression and
+// (always full), the ideal line position, the flags and gear, then per wheel its angle, angular speed, suspension travel, compression and
 // flags (| 1 when it is grounded).
 s32 CarBody::FillPacket(RPacket* pk_) {
     CbPacket* pk = (CbPacket*)pk_;
@@ -2745,9 +2745,9 @@ s32 CarBody::FillPacket(RPacket* pk_) {
         if (w->grounded) {
             flags |= 1;
         }
-        out[2] = Pack(w->slip, 0.0f, 2.0f, 255.0f);
-        out[0] = Pack(w->spin, -2.0f * M_PI, 2.0f * M_PI, 255.0f);
-        out[1] = Pack(w->load, -100.0f, 100.0f, 255.0f);
+        out[2] = Pack(w->suspensionTravel, 0.0f, 2.0f, 255.0f);
+        out[0] = Pack(w->angle, -2.0f * M_PI, 2.0f * M_PI, 255.0f);
+        out[1] = Pack(w->angularSpeed, -100.0f, 100.0f, 255.0f);
         out[3] = Pack(w->comp, 0.0f, 10.0f, 255.0f);
         out[4] = flags;
         w++;

@@ -130,7 +130,7 @@ f32 GetUIFrameTime(void);
 void PlayUISound(s32 sound_index);
 void ShowOkDialog(const char* title, const char* message);
 int ShowYesNoDialogWithPoll(const char* title, const char* message, int (*poll)(int*));
-int ShowYesNoDialogSimple(const char* title, const char* message, int defaultNo);
+int ShowYesNoDialogSimple(const char* title, const char* message, int defaultYes);
 int IsFirstLayout(void);
 int GetUIWidgetGroup(void);
 const char* GetLastLayoutName(void);

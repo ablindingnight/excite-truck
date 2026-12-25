@@ -170,7 +170,7 @@ public:
         f32 last_obstacle_time;
         f32 turbo;
         f32 overheat;
-        // The time recorded by UpdateAIDrivingConditions when the car leaves the ground (body->airborne becomes 0).
+        // The time recorded by UpdateAIDrivingConditions when the car leaves the ground (body->groundedWheels becomes 0).
         f32 airborne_start;
     };
     struct Wander {

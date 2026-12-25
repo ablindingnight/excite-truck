@@ -202,7 +202,7 @@ public:
     u8 help_held;                 // offset 0x24
     bool manualStart;       // offset 0x25
     bool handedToAi;        // offset 0x26
-    s32 pad;                // offset 0x28
+    s32 playerIndex;        // offset 0x28
     f32 progress_time;                // offset 0x2C
     f32 progress_distance;                // offset 0x30
     // Reset writes 0 and then 1 to this flag.
@@ -306,7 +306,7 @@ HybridDriver::HybridDriver(IDriver* ai_driver, PlayerDriver* player_driver) {
     player = player_driver;
     active = 0;
     rec = 0;
-    pad = 0x10000;
+    playerIndex = 0x10000;
     if (!IsSpotterStarted()) {
         SpotterBegin();
     }
@@ -397,8 +397,8 @@ HybridDriver::~HybridDriver(void) {
 
 
 void HybridDriver::Init(CarBody* car, CarDesc* desc) {
-    pad = car->def.flags & 3;
-    Recorder* recorder = new ("repl_di") Recorder(pad);
+    playerIndex = car->def.flags & 3;
+    Recorder* recorder = new ("repl_di") Recorder(playerIndex);
     rec = recorder;
     player->input = recorder;
     manualStart = desc->start.mode == 0;
@@ -456,7 +456,7 @@ void HybridDriver::Connect(void) {
     SwitchActiveDriver(this, cur);
     if (reset_tires_on_connect) {
         reset_tires_on_connect = 0;
-        ResetPlayerTires(pad);
+        ResetPlayerTires(playerIndex);
     }
     Reset();
 }
@@ -534,7 +534,7 @@ void HybridDriver::UpdateControls(void) {
         SetPhysicsFrame(gPhysicsFrame);
     }
     this->rec->Buttons();
-    if (body->airborne) {
+    if (body->groundedWheels) {
         this->rec->PushTiltHistory();
     }
     // Decide whether the human driver or AI driver currently controls this car.
@@ -563,10 +563,10 @@ void HybridDriver::UpdateControls(void) {
     } else {
         this->rec->SetRumble(0);
     }
-    int landed = 0;
+    int helpPressed = 0;
     if (this->rec->Help()) {
         if (!help_held) {
-            landed = 1;
+            helpPressed = 1;
         }
         help_held = 1;
     } else {
@@ -603,7 +603,7 @@ void HybridDriver::UpdateControls(void) {
         progress_time = now;
         can_progress = 1;
     }
-    if (!can_progress && landed) {
+    if (!can_progress && helpPressed) {
         can_progress = 1;
         progress_time = MaxF(progress_time, now);
         RespawnArenaCar(index);
@@ -624,7 +624,7 @@ void HybridDriver::UpdateControls(void) {
         }
         if (off) {
             gDriverWarningShown = 1;
-            PhobPrintPlayer(pad, "\x01" "Don't leave the road!");
+            PhobPrintPlayer(playerIndex, "\x01" "Don't leave the road!");
         }
     }
 }
@@ -712,7 +712,7 @@ void HybridDriver::OnImpulse(const RVec3* a_, const RVec3* b_, int c, u8* d_) {
     }
     if (active == player && gShowDriverWarnings && !gDriverWarningShown && c != 1) {
         gDriverWarningShown = 1;
-        PhobPrintPlayer(pad, "Hit object!");
+        PhobPrintPlayer(playerIndex, "Hit object!");
     }
     active->OnImpulse(a_, b_, c, d_);
 }
@@ -889,9 +889,9 @@ static inline void ResetPart(TireState* x) {
 }
 
 void InitPlayerTires(HybridDriver* driver) {
-    strcpy(gPlayerTires[driver->pad].name, driver->body->def.vehicleName);
+    strcpy(gPlayerTires[driver->playerIndex].name, driver->body->def.vehicleName);
     for (int i = 0; i < 4; i++) {
-        ResetPart(&gPlayerTires[driver->pad].parts[i]);
+        ResetPart(&gPlayerTires[driver->playerIndex].parts[i]);
     }
 }
 
@@ -929,9 +929,9 @@ void UpdatePlayerAutoReverse(PlayerDriver* driver) {
         driver->auto_reverse_state = 4;
         return;
     }
-    f32 speed = driver->input->Brake();
-    int busy = driver->input->Horn();
-    bool moving = speed > 0.1f;
+    f32 brake = driver->input->Brake();
+    int horn = driver->input->Horn();
+    bool moving = brake > 0.1f;
     f32 d = PSVECDotProduct(&driver->body->mtx.rot.z, &driver->body->vel);
     int steady;
     if (driver->auto_reverse_state == 4) {
@@ -939,7 +939,7 @@ void UpdatePlayerAutoReverse(PlayerDriver* driver) {
     } else {
         steady = moving && d < Mph(6.0f);
     }
-    if (!steady || busy) {
+    if (!steady || horn) {
         driver->auto_reverse_state = 4;
     } else if (driver->auto_reverse_state == 4) {
         driver->auto_reverse_state = 5;
@@ -1037,7 +1037,7 @@ void PlayerDriver::ReadControls(void) {
     }
     // Apply low-speed grounded launch and steering-assist force at the rear of the car.
     if (gPhysicsFrame - last_hit_frame > 10 && body->drive_throttle > 0.9f && fwd < Mph(10.0f) &&
-        body->airborne >= 3 && !gDisableLowSpeedSteeringAssist) {
+        body->groundedWheels >= 3 && !gDisableLowSpeedSteeringAssist) {
         car = body;
         f32 roll;
         f32 m;
@@ -1077,7 +1077,7 @@ void PlayerDriver::ReadControls(void) {
         }
         body->AddForceAt(rx, at);
     }
-    if (body->airborne >= 3 && input->Brake() > 0.1f) {
+    if (body->groundedWheels >= 3 && input->Brake() > 0.1f) {
         // Pushes the nose down; the push fades as the car steers.
         f32 forceScale = -3000.0f;
         CarBody* pushed = body;
@@ -1266,7 +1266,7 @@ void PlayerDriver::ReadControls(void) {
         sl = Clamp((f32)__fabs(body->SteerAmount()) / 0.25f, 0.0f, 1.0f);
         turn *= sl;
         f32 coefficient = 0.9f;
-        airt = MaxF(body->wheels[0].slip, 0.0f) + MaxF(body->wheels[1].slip, 0.0f);
+        airt = MaxF(body->wheels[0].suspensionTravel, 0.0f) + MaxF(body->wheels[1].suspensionTravel, 0.0f);
         str *= MinF(1.0f / In(2.0f) * airt, 1.0f);
         input->SetRumbleB(str, turn, coefficient);
         input->SetRumbleC(ga, gb);

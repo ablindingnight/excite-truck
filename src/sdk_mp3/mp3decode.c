@@ -249,7 +249,7 @@ s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 ctx, s32 unused, s
 void TMCCMP3GetInfo(MP3Decoder* d, MP3Info* info) {
     s32 rate = 44100;
 
-    info->mpeg1 = d->lsf == 0;
+    info->mpeg_version = d->lsf == 0;
     if (d->sr_index == 0) {
         rate = 44100;
     } else if (d->sr_index == 1) {
@@ -257,13 +257,13 @@ void TMCCMP3GetInfo(MP3Decoder* d, MP3Info* info) {
     } else if (d->sr_index == 2) {
         rate = 32000;
     }
-    if (info->mpeg1 == 0) {
+    if (info->mpeg_version == 0) {
         rate /= 2;
     }
     info->sample_rate = rate;
-    info->channels = d->channels;
-    info->out_bytes = d->out_bytes;
-    info->frame_bytes = d->frame_bytes;
+    info->channel_count = d->channels;
+    info->pcm_size = d->out_bytes;
+    info->frame_size = d->frame_bytes;
 }
 
 /* Parse a frame header into the decoder: MPEG version, sample rate, channels, frame and output

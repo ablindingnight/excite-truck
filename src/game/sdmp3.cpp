@@ -48,11 +48,11 @@ s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 n, s32 pcm, s32* u
 
 
 struct MP3Info {
-    s32 mpeg1;        // offset 0x0
+    s32 mpegVersion;  // offset 0x0
     s32 sampleRate;   // offset 0x4
-    s32 channels;     // offset 0x8
-    s32 frameBytes;   // offset 0xC
-    s32 pcmBytes;     // offset 0x10
+    s32 channelCount; // offset 0x8
+    s32 frameSize;    // offset 0xC
+    s32 pcmSize;      // offset 0x10
 };
 
 struct Mp3Track {
@@ -518,8 +518,8 @@ void CompactMp3Buffer(void) {
     }
 }
 
-static inline bool ChannelsOk(const MP3Info* info) { return info->channels == 1 || info->channels == 2; }
-static inline bool PcmOk(const MP3Info* info) { return info->pcmBytes != 0 && (u32)info->pcmBytes <= 0x1200; }
+static inline bool ChannelsOk(const MP3Info* info) { return info->channelCount == 1 || info->channelCount == 2; }
+static inline bool PcmOk(const MP3Info* info) { return info->pcmSize != 0 && (u32)info->pcmSize <= 0x1200; }
 
 // Returns 1 when the decoder's info is usable: 1 or 2 channels, a sample rate of 8000 to 60000 (and only 11025, 22050
 // or 44100 when strict) and pcmBytes from 1 to 0x1200; otherwise 0.
@@ -591,7 +591,7 @@ static inline void PumpMp3Frames(int n, s32 pcm, const MP3Info& info, int off, i
             continue;
         }
         s32 rc = TMCCMP3Decode(gMp3Decoder, (s16*)(gPcmBuffer + gMp3WritePosition), gMp3Buffer + off,
-                               0x780, info.pcmBytes, &used, 0);
+                               0x780, info.pcmSize, &used, 0);
         if (rc == kMp3NoErr) {
             pos += used;
             off += used;
@@ -831,12 +831,12 @@ void* Mp3ThreadMain(void* arg) {
                     if (gMp3Decoder) {
                         memset(&info, 0, sizeof(info));
                         TMCCMP3GetInfo(gMp3Decoder, &info);
-                        DebugPrint("mpegVersion = %d", info.mpeg1);
+                        DebugPrint("mpegVersion = %d", info.mpegVersion);
                         DebugPrint("sampleRate = %d", info.sampleRate);
-                        DebugPrint("channelCount = %d", info.channels);
-                        DebugPrint("frameSize = %d", info.frameBytes);
-                        DebugPrint("pcmSize = %d", info.pcmBytes);
-                        DebugPrint("sizeof pcmSize = %d", sizeof(info.pcmBytes));
+                        DebugPrint("channelCount = %d", info.channelCount);
+                        DebugPrint("frameSize = %d", info.frameSize);
+                        DebugPrint("pcmSize = %d", info.pcmSize);
+                        DebugPrint("sizeof pcmSize = %d", sizeof(info.pcmSize));
                         if (!ValidateMp3Format(&info, errs > 0)) {
                             MP3_Delete(gMp3Decoder);
                             errs++;
@@ -855,10 +855,10 @@ void* Mp3ThreadMain(void* arg) {
                 }
                 // Sync output format, pump decoded PCM frames, and track buffer fill.
                 if (gMp3Decoder) {
-                    const s32 channels = info.channels;
+                    const s32 channels = info.channelCount;
                     gMp3SampleRate = info.sampleRate;
                     gMp3Channels = channels;
-                    const s32 pcm = info.pcmBytes;
+                    const s32 pcm = info.pcmSize;
                     if (gMp3SampleRate != gMp3PlayRate || gMp3Channels != gMp3RingChannels || gMp3FadingOut) {
                         DebugPrint("mp3: waiting for channel to starve");
                         for (int w = 0; gMp3Underruns[1] < 4 && !gMp3RestartRequested && gMp3Enabled; w++) {

@@ -1582,7 +1582,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
         for (j = 0; j < puddles->count; j++) {
             Puddle* puddle = puddles->data[j];
             const RVec3& pos = race_car->mtx.pos;
-            if (Sq(pos.x - puddle->pos.x) + Sq(pos.z - puddle->pos.z) < Sq(puddle->r) ? race_car->airborne > 0 : 0) {
+            if (Sq(pos.x - puddle->pos.x) + Sq(pos.z - puddle->pos.z) < Sq(puddle->r) ? race_car->groundedWheels > 0 : 0) {
                 f32 v = race_car->engineHeat - 0.1f;
                 race_car->engineHeat = MaxF(0.0f, v);
             }

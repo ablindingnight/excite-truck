@@ -41,7 +41,7 @@
 
 inline f32 CarBody::Speed(void) const { return speed; }
 
-inline s32 CarBody::Air(void) const { return airborne; }
+inline s32 CarBody::Air(void) const { return groundedWheels; }
 
 #define ARRAY_COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
@@ -324,7 +324,7 @@ struct Blip {
 
 inline void Unused(const CarBody** p) {}
 
-// A stunt that lasts: air time, drift time. Scored when it ends, by the distance covered during it (dur adds
+// A stunt that lasts: air time, drift time. Scored when it ends, by the distance covered during it (distance adds
 // speed times the frame time each frame).
 namespace {
 class TimedTracker : public Tracker {
@@ -332,7 +332,7 @@ public:
     void StopTimed(const CarBody* race_car, int achievement);
     TimedTracker(StuntFactory* h, int c, f32 min, StatType stat) : Tracker(h, c) {
         this->stat = stat;
-        minT = min;
+        minDistance = min;
         mult = 1.0f;
         sound_volume = 305.0f;
         evt = 0;
@@ -341,19 +341,19 @@ public:
     virtual ~TimedTracker(void) {}
     virtual void Init(void) {
         Tracker::Init();
-        dur = 0.0f;
+        distance = 0.0f;
         unreported_distance = 0.0f;
         since = 0.0f;
         stuntDist = 0.0f;
         Hide();
     }
     virtual void Stop(const CarBody* rc) {
-        if (dur > 0.0f) {
+        if (distance > 0.0f) {
             Finish(rc);
         }
     }
     void StopEffect(void) {
-    if (unreported_distance > minT) {
+    if (unreported_distance > minDistance) {
         if (stat) {
             RecordAwardStat(stat, car, unreported_distance);
         }
@@ -362,42 +362,42 @@ public:
 }
     f32 Finish(const CarBody* rc) {
     f32 pts = 0.0f;
-    if (dur > minT && Rank() > 0) {
+    if (distance > minDistance && Rank() > 0) {
         pts = Points(Rank()) * mult;
         Score(&pts);
         Hide();
     }
     if (!NearZero(pts)) {
-        Ended(dur);
+        Ended(distance);
     }
-    dur = 0.0f;
+    distance = 0.0f;
     stuntDist = 0.0f;
     since += 1.0f / 59.94f;
     return pts;
 }
     virtual void Reset(void) {
         Hide();
-        dur = 0.0f;
+        distance = 0.0f;
         StopEffect();
         stuntDist = 0.0f;
         since = 1.0f / 59.94f;
     }
-    virtual s32 Value(void) const { return dur; }
+    virtual s32 Value(void) const { return distance; }
     virtual int Airborne(const CarBody* rc) = 0;  // 0x94
     virtual void Ended(f32 d) {}               // 0x98
 
     virtual f32 Rate(const CarBody* race_car) {
         f32 r = 0.0f;
         if (NearZero(((CarBody*)race_car)->Damage()) && Airborne(race_car)) {
-            if (dur > minT) {
+            if (distance > minDistance) {
                 Show();
             }
             f32 d = (1.0f / 59.94f) * race_car->Speed();
-            dur += d;
+            distance += d;
             unreported_distance += d;
             stuntDist += d;
             Refresh();
-            if (dur > minT && Rank() > 0) {
+            if (distance > minDistance && Rank() > 0) {
                 since = 0.0f;
                 if (blip) {
                     blip->Clear();
@@ -418,11 +418,11 @@ public:
     }
     virtual void Crash(const CarBody* rc) { Finish(rc); }
 
-    f32 minT;    // offset 0x24C
+    f32 minDistance; // offset 0x24C
     f32 mult;    // offset 0x250
     f32 sound_volume;    // offset 0x254
     f32 since;   // offset 0x258
-    f32 dur;     // offset 0x25C
+    f32 distance; // offset 0x25C
     f32 unreported_distance;    // offset 0x260
     f32 stuntDist;  // offset 0x264
     StatType stat;  // offset 0x268
@@ -448,7 +448,7 @@ public:
         }
         return p;
     }
-    virtual int Airborne(const CarBody* race_car) { return race_car->airborne == 0; }
+    virtual int Airborne(const CarBody* race_car) { return race_car->groundedWheels == 0; }
     virtual s32 Type(void) const { return kStuntAir; }
     virtual void Ended(f32 d) {
         last = d;
@@ -508,7 +508,7 @@ inline void TimedTracker::StopTimed(const CarBody* race_car, int achievement) {
     s32 n;
     const CarBody* p = race_car;
     Unused(&p);
-    if (dur > 0.0f) {
+    if (distance > 0.0f) {
         Finish(p);
     }
     int last = ranks.count - 1;
@@ -538,7 +538,7 @@ class DriftTracker : public TimedTracker {
         f32 spd = race_car->speed;
         f32 side = AbsD(PSVECDotProduct(&race_car->vel, &race_car->mtx.rot.x));
         f32 k = was ? 0.15f : 0.35f;
-        f32 fade = 1.0f - 8.0f * ground;
+        f32 fade = 1.0f - 8.0f * airTime;
         fade = MaxF(fade, 0.0f);
         f32 clamped = Clamp(5.0f * (side / (spd * k) - 1.0f), 0.0f, 1.0f);
         return clamped * fade;
@@ -549,10 +549,10 @@ public:
     virtual int Airborne(const CarBody* race_car) {
         u8 was;
         f32 amount;
-        if (race_car->airborne == 0) {
-            ground += 1.0f / 59.94f;
+        if (race_car->groundedWheels == 0) {
+            airTime += 1.0f / 59.94f;
         } else {
-            ground = 0.0f;
+            airTime = 0.0f;
         }
         amount = 0.0f;
         was = sliding;
@@ -583,7 +583,7 @@ public:
     virtual void Init(void) {
         TimedTracker::Init();
         sliding = 1;
-        ground = 0.0f;
+        airTime = 0.0f;
         StopSound(snd);
     }
     virtual void Stop(const CarBody* race_car);
@@ -597,14 +597,14 @@ public:
     }
 
     int Sliding(const CarBody* race_car, u8 was, f32 spd) {
-        if (NearZero(race_car->damage) && spd > 5.0f && ground < 0.5f) {
+        if (NearZero(race_car->damage) && spd > 5.0f && airTime < 0.5f) {
             f32 side = AbsD(PSVECDotProduct(&race_car->vel, &race_car->mtx.rot.x));
             return side > spd * (was ? 0.15f : 0.35f);
         }
         return 0;
     }
 
-    f32 ground;  // offset 0x270
+    f32 airTime; // offset 0x270
     u8 sliding;  // offset 0x274
     GameSound* snd;  // offset 0x278
 };
@@ -790,12 +790,12 @@ inline f32 CloseCallTracker::Rate(const CarBody* race_car) {
         if (!race_car->IsBoosting() && race_car->usingBoost == 0) {
             boost = 0;
         }
-        if (boost || race_car->airborne == 0) {
+        if (boost || race_car->groundedWheels == 0) {
             flags |= 2;
         } else {
             flags &= ~2;
         }
-    } else if (race_car->airborne > 0) {
+    } else if (race_car->groundedWheels > 0) {
         for (int i = 0; i < 4; i++) {
             if (race_car->wheels[i].groundH == 0) {
                 b2D0 = 0;
@@ -833,7 +833,7 @@ inline f32 CloseCallTracker::Rate(const CarBody* race_car) {
         if (!race_car->IsBoosting() && race_car->usingBoost == 0) {
             boost = 0;
         }
-        if (!boost && race_car->airborne > 0) {
+        if (!boost && race_car->groundedWheels > 0) {
             flags &= ~2;
         }
     }
@@ -954,7 +954,7 @@ public:
     virtual void Reset(void) {
         CountTracker::Reset();
         jumped = 0;
-        ground = 0.0f;
+        groundedTime = 0.0f;
         jumps = 0;
         if (effects > 0) {
             AddAwardIntStat(kStatJumpCombo, car, effects);
@@ -964,7 +964,7 @@ public:
     virtual void Init(void) {
         CountTracker::Init();
         jumped = 1;
-        ground = 0.0f;
+        groundedTime = 0.0f;
         jumps = 0;
         effects = 0;
     }
@@ -975,7 +975,7 @@ public:
     }
 
     u8 jumped;    // offset 0x26C
-    f32 ground;   // offset 0x270
+    f32 groundedTime; // offset 0x270
     s32 jumps;    // offset 0x274
     s32 effects;  // offset 0x278
 };
@@ -1279,10 +1279,10 @@ public:
 inline f32 JumpComboTracker::Rate(const CarBody* race_car) {
     f32 r;
     int n;
-    if (race_car->airborne > 0) {
-        ground += 1.0f / 59.94f;
+    if (race_car->groundedWheels > 0) {
+        groundedTime += 1.0f / 59.94f;
     } else {
-        ground = 0.0f;
+        groundedTime = 0.0f;
     }
     if (jumped) {
         int i;
@@ -1305,7 +1305,7 @@ inline f32 JumpComboTracker::Rate(const CarBody* race_car) {
     if (rank == n - 1) {
         jumps = 1;
     }
-    if (ground > 0.8f) {
+    if (groundedTime > 0.8f) {
         jumps = 0;
         if (effects > 0) {
             AddAwardIntStat(kStatJumpCombo, car, effects);
@@ -1328,7 +1328,7 @@ inline int ThrowTarget::Update(ActionSequence* seq, int alive) {
     if (!race_car) {
         return 0;
     }
-    int grounded = race_car->airborne > 0;
+    int grounded = race_car->groundedWheels > 0;
     switch (state) {
     case 1:
         if (race_car) {
@@ -1431,7 +1431,7 @@ inline f32 SpinTracker::Rate(const CarBody* race_car) {
     if (rolls > 0) {
         Crash(race_car);
     }
-    if (rolls > 0 || race_car->airborne > 0) {
+    if (rolls > 0 || race_car->groundedWheels > 0) {
         grounded_time += GetWorldFrameTime();
         if (rolls > 0 || grounded_time > 0.75f) {
             if (spins > 0) {
@@ -1440,7 +1440,7 @@ inline f32 SpinTracker::Rate(const CarBody* race_car) {
             }
             angle = 0.0f;
         }
-    } else if (race_car->airborne == 0) {
+    } else if (race_car->groundedWheels == 0) {
         grounded_time = 0.0f;
     }
     rolls = 0;

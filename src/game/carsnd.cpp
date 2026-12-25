@@ -65,9 +65,9 @@ public:
     unsigned char started;   /* 0x58 */
     long boostSoundCount;         /* 0x5C */
     float driftTime;         /* 0x60 */
-    float flashLevel;        /* 0x64 */
+    float boostLoopVolume;   /* 0x64 */
     float speedAlpha;        /* 0x68 */
-    float boostLevel;        /* 0x6C */
+    float heatBeepVolume;    /* 0x6C */
     unsigned char underwater;/* 0x70 */
     unsigned char is_magical_car;
     unsigned char startPending; /* 0x72 */
@@ -161,9 +161,9 @@ inline CarSound::CarSound(CarBody *vehicle) {
     }
     this->driftTime = 0.0f;
     this->underwater = 0;
-    this->flashLevel = 0.0f;
+    this->boostLoopVolume = 0.0f;
     this->speedAlpha = 0.0f;
-    this->boostLevel = 0.0f;
+    this->heatBeepVolume = 0.0f;
     this->started = 0;
     this->startPending = 0;
     this->is_magical_car = (FindVehicle(vehicle->def.vehicle)->flags >> 2) & 1;
@@ -202,7 +202,7 @@ CarSound::~CarSound() {
 // Per-frame sound update.
 
 void CarSound::Update() {
-    bool boosting;
+    bool bigJump;
     CarBody *car;
     int underwater;
     CbWheel *wheel;
@@ -222,8 +222,8 @@ void CarSound::Update() {
                 startPending = 0;
             }
         } else {
-            int moving = vehicle->IsTurboOn();
-            if (!moving) {
+            int turboOn = vehicle->IsTurboOn();
+            if (!turboOn) {
                 started = 0;
                 invulnerable->Stop();
             }
@@ -234,11 +234,11 @@ void CarSound::Update() {
         float base;
         float step;
         base = vehicle->usingBoost == 0 ? 0.75f : 0.66f;
-        step = LerpRange(base, 0.05f + base, 0.0f, 1.0f, vehicle->engineHeat) - boostLevel;
+        step = LerpRange(base, 0.05f + base, 0.0f, 1.0f, vehicle->engineHeat) - heatBeepVolume;
         step = Clamp(step, -0.1f, 0.1f);
-        boostLevel += step;
-        if (boostLevel > 0.01f) {
-            this->heatBeep->SetVolume(boostLevel);
+        heatBeepVolume += step;
+        if (heatBeepVolume > 0.01f) {
+            this->heatBeep->SetVolume(heatBeepVolume);
             this->heatBeep->PlayLoop();
         } else {
             this->heatBeep->Stop();
@@ -248,12 +248,12 @@ void CarSound::Update() {
     if (boostSound != 0) {
         int hit = vehicle->IsBoosting();
         if (hit) {
-            flashLevel = 1.0f;
+            boostLoopVolume = 1.0f;
         } else {
-            float f = flashLevel - 4.0f * (1.0f / 59.94f);
-            flashLevel = MaxF(0.0f, f);
+            float f = boostLoopVolume - 4.0f * (1.0f / 59.94f);
+            boostLoopVolume = MaxF(0.0f, f);
         }
-        if (hit || flashLevel > 0.001f) {
+        if (hit || boostLoopVolume > 0.001f) {
             if (!boostSound->playing) {
                 int i;
                 for (i = 0; i < boostSoundCount; i++) {
@@ -261,7 +261,7 @@ void CarSound::Update() {
                 }
                 boostSound = boostSounds[RandomInt(6, boostSoundCount)];
             }
-            boostSound->SetVolume(flashLevel);
+            boostSound->SetVolume(boostLoopVolume);
             boostSound->SetPitch(1.0f);
             boostSound->PlayLoop();
         } else {
@@ -306,9 +306,9 @@ void CarSound::Update() {
         inv = 1.0f / mag;
         ScaleVector(&dir, dir, inv);
         single = GetPhysViewCount() == 1;
-        boosting = !IsChalListOpen() && single && vehicle->mtx.pos.y - ground > 75.0f && air_time > 1.35f &&
+        bigJump = !IsChalListOpen() && single && vehicle->mtx.pos.y - ground > 75.0f && air_time > 1.35f &&
             dir.y > -0.3f && (!HasTrackMusic() || HasNoTrackMusic());
-        if (boosting) {
+        if (bigJump) {
             SetRaceMusicFadeTarget(LerpRange(2.2f, 3.0f, 1.0f, 0.2f, air_time));
         } else if (air_time < 0.25f) {
             SetRaceMusicFadeTarget(1.0f);
@@ -349,8 +349,8 @@ void CarSound::Update() {
     if (waterDrive != 0 && HasWater()) {
         if (underwater) {
             float splashSpeedScale = Mph(1.0f);
-            float verticalSpeed = vehicle->speed;
-            float s = splashSpeedScale * verticalSpeed;
+            float speed = vehicle->speed;
+            float s = splashSpeedScale * speed;
             waterDrive->SetVolume(LerpRange(0.0f, 20.0f, 0.0f, 0.9f, s));
             waterDrive->SetPitch(LerpRange(0.0f, 85.0f, 1.0f, 1.45f, s));
             waterDrive->PlayLoop();
@@ -371,7 +371,7 @@ void CarSound::Update() {
         float spd;
         car = vehicle;
         spd = car->speed;
-        if (FAbs(car->damage) <= FLT_EPSILON && spd > 5.0f && car->airborne > 1 &&
+        if (FAbs(car->damage) <= FLT_EPSILON && spd > 5.0f && car->groundedWheels > 1 &&
             !underwater) {
             float dot = FAbs(PSVECDotProduct(&car->vel, &car->mtx.rot.x));
             float lim = spd * (FAbs(driftTime) <= FLT_EPSILON ? 0.35f : 0.15f);
@@ -426,9 +426,9 @@ void CarSound::PlayBackfire() {
         backfire->Play();
     }
 }
-void CarSound::Land(float farg0) {
+void CarSound::Land(float sink) {
     if (land != 0) {
-        land->SetVolume(LerpRange(5.0f, 20.0f, 0.2f, 0.8f, farg0));
+        land->SetVolume(LerpRange(5.0f, 20.0f, 0.2f, 0.8f, sink));
         land->Play();
     }
 }

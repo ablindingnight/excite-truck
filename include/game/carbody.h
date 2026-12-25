@@ -50,14 +50,14 @@ struct CbPlane {
 // A wheel's per-step state in the car body (4 of them at 0x23AC).
 struct CbWheel {
     CbWheel(void) {}
-    f32 load;        // offset 0x0
-    f32 loadN;       // offset 0x4
-    f32 spin;        // offset 0x8
-    f32 slip;        // offset 0xC
+    f32 angularSpeed; // offset 0x0
+    f32 rpm;         // offset 0x4
+    f32 angle;       // offset 0x8
+    f32 suspensionTravel; // offset 0xC
     f32 v10;         // offset 0x10
     f32 steer;       // offset 0x14
     f32 camber_angle;         // offset 0x18
-    f32 prevSlip;    // offset 0x1C
+    f32 prevSuspensionTravel; // offset 0x1C
     u8 grounded;     // offset 0x20
     ValVec3 contact;   // offset 0x24
     ValVec3 local;     // offset 0x30, body-space mount point
@@ -250,7 +250,7 @@ public:
     f32 self_right_time;                   // offset 0x2614
     f32 airTime;                   // offset 0x2618
     f32 air_speed;                   // offset 0x261C
-    s32 airborne;                // offset 0x2620: the number of wheels on the ground (0 while the car is in the air)
+    s32 groundedWheels;              // offset 0x2620: the number of wheels on the ground (0 while the car is in the air)
     bool jump_boost_pending;                    // offset 0x2624
     bool jump_boost_active;                    // offset 0x2625
     u8 pad2626[0x2628 - 0x2626];
@@ -309,7 +309,7 @@ public:
     ValMatrix* Mtx(void);           // the car's frame (&mtx)
     f32 Damage(void);          // damage, at 0x2690
     f32 Speed(void) const;     // speed
-    s32 Air(void) const;       // airborne: the number of wheels on the ground (0 while in the air)
+    s32 Air(void) const;       // groundedWheels: the number of wheels on the ground (0 while in the air)
     s32 Rings(void);           // player index used by ring counters (ringchal)
 };
 

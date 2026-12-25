@@ -455,7 +455,7 @@ void DrawCarWheels(CarModel* m) {
     ApplyCarLightScale(m);
     int mine = GetViewCar(-1) == m->index;
     for (int i = 0; i < 4; i++) {
-        DrawSpinningWheel(m->wheels[i], m->car->wheels[i].spin, mine);
+        DrawSpinningWheel(m->wheels[i], m->car->wheels[i].angle, mine);
     }
 }
 
@@ -469,13 +469,13 @@ void DrawViewCarDetails(CarModel* m) {
         DrawCarBoneSurfs(m);
         if (m->lods[m->curLod].noMirror) {
             for (int i = 0; i < 4; i++) {
-                DrawSpinningWheel(m->wheels[i], m->car->wheels[i].spin, 1);
+                DrawSpinningWheel(m->wheels[i], m->car->wheels[i].angle, 1);
             }
         }
     } else if (ViewShowsCarSuspension(-1) || gCarModelUpdateForced) {
         ApplyCarLightScale(m);
         for (int i = 0; i < 4; i++) {
-            UpdateWheelSpin(m->wheels[i], m->car->wheels[i].spin);
+            UpdateWheelSpin(m->wheels[i], m->car->wheels[i].angle);
         }
         DrawCarXraySusp(m);
     }

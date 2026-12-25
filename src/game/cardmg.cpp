@@ -875,11 +875,11 @@ void DetachWheelFromCar(CarBody* car, int wheel_index) {
     AddScaledVec3(&frame.pos, frame.pos, frame.rot.y, 0.3f);
     RVec3 vel;
     car->VelAt(&vel, &frame.pos);
-    f32 s = w->load;
+    f32 s = w->angularSpeed;
     if (FAbs(s) < 5.0f) {
         s = s < 0.0f ? -5.0f : 5.0f;
     }
-    f32 spin = w->load;
+    f32 spin = w->angularSpeed;
     RVec3 imp;
     ScaleVector(&imp, frame.rot.x, spin);
     AddVec3(&imp, imp, car->avel);

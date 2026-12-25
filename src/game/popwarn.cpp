@@ -128,11 +128,11 @@ public:
     virtual ~PadWait(void) {}
     virtual void Enter(void) {
         timer = 2.0f;
-        done = HasNunchuk(chan);
+        nunchukAttached = HasNunchuk(chan);
     }
     virtual void Update(void) {
-        done = HasNunchuk(chan);
-        if (done) {
+        nunchukAttached = HasNunchuk(chan);
+        if (nunchukAttached) {
             timer = 2.0f;
             UIHideGroup(0x1E);
         } else {
@@ -144,7 +144,7 @@ public:
         }
     }
     virtual int Key(int key) {
-        if (!done && key == kKeyEnter) {
+        if (!nunchukAttached && key == kKeyEnter) {
             Finish(0);
             return 1;
         }
@@ -152,7 +152,7 @@ public:
     }
 
     s32 chan;  // offset 0x18
-    u8 done;   // offset 0x1C
+    u8 nunchukAttached; // offset 0x1C
     f32 timer; // offset 0x20
 };
 

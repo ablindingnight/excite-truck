@@ -119,7 +119,7 @@ f32 CalculateCameraFieldOfView(const CamRec* cr) {
     int boost = (car->IsBoosting() || car->usingBoost) && car->OnGas();
     if (cr->prevMode != cr->mode) {
         r = boost ? r : fov;
-    } else if (IsPhysicsPaused() || IsLoadingActive() || cr->car->airborne < 1) {
+    } else if (IsPhysicsPaused() || IsLoadingActive() || cr->car->groundedWheels < 1) {
         r = cr->lastFov;
     } else if (boost && GetDeityCar(cr->car->index)->State()->mode != 1) {
         r = Lerp(cr->lastFov, r, 0.05f);
@@ -203,7 +203,7 @@ void UpdateCameraHeightTracking(CamRec* cr, ValVec3* pos, ValVec3* target) {
     r = &gCamRects[cr->view_index];
     if (!IsPhysicsPaused()) {
         hint = car->hint;
-        onGround = car->airborne > 0;
+        onGround = car->groundedWheels > 0;
         const ValVec3 c = car->mtx.pos;
         avg = GroundAvg(hint, c.x, c.y, c.z);
         if (onGround) {

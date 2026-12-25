@@ -20,7 +20,7 @@ struct CbPacket : RPacket {
     u8 throttle;   // 0x23
     u8 brake;      // 0x24
     s8 gear;       // 0x25
-    u8 wheel[4][5];  // 0x26 per wheel: spin, slip, suspension, skid, flags
+    u8 wheel[4][5]; // 0x26 per wheel: angle, angular speed, suspension travel, compression, flags
     u16 flags;     // 0x3A
     u8 boost;      // 0x3C
     u8 pad3D[3];

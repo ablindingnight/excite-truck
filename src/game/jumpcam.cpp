@@ -124,7 +124,7 @@ void HandleJumpCameraActivation(int player) {
     if (GetPhysViewCount() == 1 && c->def.type == kCarPlayer) {
         JumpState* s = &gJumpCamStates[player];
         if (s->active) {
-            if ((c->airborne >= 2 && now - s->time > 1.0f) || now - gJumpCamStates[player].time > 3.0f) {
+            if ((c->groundedWheels >= 2 && now - s->time > 1.0f) || now - gJumpCamStates[player].time > 3.0f) {
                 s->active = 0;
                 if (gJumpCamHeartSound) {
                     gJumpCamHeartSound->Stop();
@@ -154,7 +154,7 @@ void HandleJumpCameraActivation(int player) {
                     s->time = now;
                 }
             }
-            if (now - gJumpCamStates[player].time < 1.0f && c->airborne == 0) {
+            if (now - gJumpCamStates[player].time < 1.0f && c->groundedWheels == 0) {
                 if (c->mtx.pos.y - GetGroundHeightKeepHint(c->hint, c->mtx.pos.x, c->mtx.pos.z) > 1.0f) {
                     s->active = 1;
                     if (gJumpCamWhooshSound) {

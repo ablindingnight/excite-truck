@@ -35,8 +35,8 @@ public:
     void Set(CollShape* w, SpringCar* car, const RVec3* other);
 
     RVec3 n;           // offset 0x0
-    f32 vel;          // offset 0xC
-    f32 depth;        // offset 0x10
+    f32 entrySpeed;    // offset 0xC
+    f32 targetSpeed;  // offset 0x10
     f32 dist;         // offset 0x14
     f32 time;         // offset 0x18
     f32 ramp;         // offset 0x1C

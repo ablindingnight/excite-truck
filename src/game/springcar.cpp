@@ -1,6 +1,6 @@
 // Spring-wall car: a CarBody driven by a controller object, kept on the
-// track by up to eight soft "spring walls" (each pushes the car back along the wall normal with a
-// depth that ramps in over time), and a lift that props the car up when it is stuck on its rear
+// track by up to eight soft "spring walls" (each pushes the car back along the wall normal at a
+// speed that ramps in over time), and a lift that props the car up when it is stuck on its rear
 // wheels. Also hands the car back to the course when it has been off the terrain for too long.
 // Names are guesses apart from the message.
 // SpringCar is the class of both player and computer trucks; created by playcar and aidriver.
@@ -130,7 +130,7 @@ void SpringCar::PostRace(void) {
 
 
 // Pushes the car away from the wall along the wall normal. While time is under ramp the push is a speed along the
-// normal that blends from the entry speed to depth (a speed, not a distance) over ramp, plus a plane-distance term
+// normal that blends from entrySpeed to targetSpeed over ramp, plus a plane-distance term
 // when d < 0. A wall frees itself (owner = 0) 0.2 s after the ramp ends.
 void SpringWall::Apply(SpringCar* car, RVec3* acc) {
     if (owner) {
@@ -145,7 +145,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
         d = PSVECDotProduct(&v, &n);
         t = time / ramp;
         t = Clamp(t, 0.0f, 1.0f);
-        target = Lerp(vel, depth, t);
+        target = Lerp(entrySpeed, targetSpeed, t);
         AddScaledVec3(&p, car->mtx.pos, v, 1.0f / 59.94f);
         dist = PlaneDist(&n, &p, &owner->frame->pos);
         // x and side are never used; the shipped game computes them anyway.
@@ -172,7 +172,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
             f32 k = car->mass / (1.0f / 59.94f);
             ScaleVector(&imp, f, k);
             climbMax = Mph(1.0f);
-            if (v.y > climbMax && car->airborne == 0) {
+            if (v.y > climbMax && car->groundedWheels == 0) {
                 f32 mass = car->mass;
                 f32 q = 0.1f * v.y;
                 q = MinF(climbMax, q);
@@ -213,7 +213,7 @@ static f32 PlaneDist(const RVec3* n, const RVec3* p, const ValVec3* o) {
 }
 
 // Claims this wall for the collision shape w: the normal is the shape's x axis (flipped to agree with the other
-// wall's normal if given), the depth is 0.2 times the car's speed into the wall (the speed clamped to 2 to 40 mph, so
+// wall's normal if given), targetSpeed is 0.2 times the car's speed into the wall (the speed clamped to 2 to 40 mph, so
 // 0.4 to 8), and the ramp lasts 0.2 s.
 // If the wall is already owned by the same shape, it only restarts its timer.
 void SpringWall::Set(CollShape* w, SpringCar* car, const RVec3* other) {
@@ -226,11 +226,11 @@ void SpringWall::Set(CollShape* w, SpringCar* car, const RVec3* other) {
             ScaleVector(&n, n, -1.0f);
         }
         dist = PlaneDist(&n, &p, &w->frame->pos);
-        vel = PSVECDotProduct(&car->vel, &n);
-        k = -vel;
+        entrySpeed = PSVECDotProduct(&car->vel, &n);
+        k = -entrySpeed;
         k = Clamp(k, Mph(2.0f), Mph(40.0f));
         ramp = 0.2f;
-        depth = 0.2f * k;
+        targetSpeed = 0.2f * k;
         time = 0.0f;
         owner = w;
     } else if (owner == w) {
@@ -343,7 +343,7 @@ void Lift::Apply(SpringCar* car) {
 // Watches for a car stuck on its rear wheels (front wheels 0 and 1 off the ground, rear wheels 2 and 3 on it, forward
 // speed above 0.6 of the line's speed, rising slower than half its speed). After more than 4 such frames it starts
 // lifting with a force proportional to the speed shortfall; it resets once a wheel is on the ground
-// (car->airborne counts the wheels on the ground) and more than a second has passed since the lift began.
+// (car->groundedWheels counts the wheels on the ground) and more than a second has passed since the lift began.
 void Lift::Step(SpringCar* car, f32 rate) {
     if (state) {
         int stop = 1;
@@ -369,7 +369,7 @@ void Lift::Step(SpringCar* car, f32 rate) {
         }
     } else {
         Apply(car);
-        if (car->airborne > 0 && gPhysicsTime - t > 1.0f) {
+        if (car->groundedWheels > 0 && gPhysicsTime - t > 1.0f) {
             Reset();
         }
     }

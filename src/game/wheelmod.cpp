@@ -367,7 +367,7 @@ void PoseWheelFromState(WheelMod* wheel, const CarDrawWheel* state, const ValMat
     }
     ValVec3 pos = state->pos;
     pos.y += GetTireRadius(wheel);
-    wheel->spin = state->spin;
+    wheel->spin = state->angle;
     int left = wheel->index == 0 || wheel->index == 2;
     MulVec(&wheel->mtx.pos, &pos, &car_frame->rot.x);
     AddVec3(&wheel->mtx.pos, wheel->mtx.pos, car_frame->pos);
