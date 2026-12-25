@@ -15,6 +15,7 @@ int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten);
 void GetPairRelativePos(Pair* pair, int car, V2* out);
 void GetProxerPairVelocity(Pair* pair, int car, V2* out);
 
+// The drive targets passed to the control sink.
 struct AITarget : V2 {
     AITarget(void) {}
     f32 speed;  // offset 0x8
@@ -52,7 +53,8 @@ struct NearCar {
     s32 other;   // offset 0x18
 };
 
-// The car found on one side (hit is valid when valid is set); Car() gives its number, or -1.
+// The car found on one side (hit is valid when valid is set); Car() gives its number, or -1. AIDriver::Avoid has one
+// per side (filled by ConsiderAvoidTarget): the car to pass.
 struct SideHit {
     u8 valid;
     NearCar hit;
@@ -168,7 +170,7 @@ public:
         f32 last_obstacle_time;
         f32 turbo;
         f32 overheat;
-        // The time recorded by UpdateAIDrivingConditions when the body stops being airborne.
+        // The time recorded by UpdateAIDrivingConditions when the car leaves the ground (body->airborne becomes 0).
         f32 airborne_start;
     };
     struct Wander {

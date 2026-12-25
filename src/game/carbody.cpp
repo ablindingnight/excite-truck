@@ -229,7 +229,7 @@ void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
     curve->loB = curve->drag + -2.0f * b * peakRpm;
     curve->loC = peak2 + b * Sq(peakRpm);
 }
-// Not called; it keeps its constant in place among the unit's constants. Helper name unproven.
+// Not called. Helper name unproven.
 static f32 RpmFromRad(f32 angular_speed) { return angular_speed / (2.0f * M_PI / 60.0f); }
 
 void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 power_scale, f32 torque_rpm_scale,
@@ -2256,12 +2256,10 @@ void ClearCarStuck(CarBody* car) {
     car->stuckTime = 0.0f;
 }
 
-// A 3x4 frame: rotation rows, then the position.
-
 void BuildSpringSystem(CarBody* car);
 
-// Puts the car down at `s` (a frame for the body origin, the velocity at 0x30, the start point at
-// 0x3C and the surface at 0x40) at rest: clears the impulses, wheel loads and gear state.
+// Puts the car down at `state` (place: a frame for the body origin; vel; line_start_point; surface_flags) at rest:
+// clears the impulses, wheel loads and gear state.
 void CarBody::SetState(const CarPlace* state) {
     ValMatrix frame;
     RVec3 off;
@@ -2459,7 +2457,8 @@ void BuildSpringSystem(CarBody* car) {
     }
 }
 
-// Feeds the flapping parts (flags/aerials at 0x26C4/0x26C8) their wind and motion input.
+// Feeds the flapping parts (body_particle_system for the flags, aerialSys for the aerials) their wind and motion
+// input.
 void UpdateFlappingParts(CarBody* car) {
     RVec3 gravity(0.0f, -10000.0f, 0.0f);
     RVec3 up(0.0f, 1.0f, 0.0f);
@@ -2477,8 +2476,8 @@ void UpdateFlappingParts(CarBody* car) {
     }
 }
 
-// Copies the flapping parts' simulated points (0x26C4 flag, 0x26C8 aerial) into the car model's point
-// list `m` (0xE24) in body space, then pins the four wheel points at the suspension heights.
+// Copies the flapping parts' simulated points (body_particle_system flag, aerialSys aerial) into the draw state's
+// meshPoints in body space, then pins the four wheel points at the suspension heights.
 void FillCarFlappingParts(CarBody* car, CarDrawState* draw_state) {
     if (car->body_particle_system) {
         RVec3* pos = 0;
@@ -2623,9 +2622,6 @@ static inline void PkCopy(void* dst, const void* src, int n) {
     }
 }
 
-// Kept private until tutorial's TCar view shares CarBody's type.
-// Kept private until tutorial's TCar view shares CarBody's type.
-
 // CarBody::ApplyPackets: applies a state packet interpolated between `cur` and `prev` (t = 0 is cur): the rigid body
 // part, engine speed, steering, pedals, gear and the four wheels (suspension, spin with 2 pi wrap, slip, skid,
 // flags), then the ground lookup at prev's position. Both sizes read are 0x44 bytes.
@@ -2723,7 +2719,7 @@ static inline int Pack(f32 x, f32 lo, f32 hi, f32 range) {
 
 // Writes the car's state into a network/replay packet: rpm, steer, throttle and brake (once for the car), the boost
 // (always full), the ideal line position, the flags and gear, then per wheel its spin, load, slip, compression and
-// flags (bit 1 set when it is grounded).
+// flags (| 1 when it is grounded).
 s32 CarBody::FillPacket(RPacket* pk_) {
     CbPacket* pk = (CbPacket*)pk_;
     RigidBody::FillPacket(pk_);

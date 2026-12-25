@@ -936,7 +936,7 @@ int CountTutorialEvents(void) {
     return n;
 }
 
-// The player count is set to the actual count here, as in GameDoEve. Names and the loop's spelling are unknown.
+// The player count is set to the actual count here, as in GameDoEve.
 void RunTutorialEvent(int n) {
     EventInfo* e;
     u32 color;
@@ -1004,7 +1004,6 @@ inline void Challenge::Collect(void) {
     TutorialToken* t;
     int j;
     for (n = 0; n < GetRacerCount(); n++) {
-        // The test reads the table and the car pointer is taken inside.
         if (gCarBodies[n]->type == 'PCAR') {
             car = gCarBodies[n];
             for (j = 0; j < tokens.count; j++) {
@@ -1533,7 +1532,6 @@ inline int ChalList::Draw(int a) {
 
 }  // namespace
 
-// Ideal-line walker (idealline.cpp).
 struct V2;
 namespace {
 

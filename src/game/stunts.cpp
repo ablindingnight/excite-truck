@@ -101,8 +101,6 @@ const char* gStuntFinalStatsLabels[15] = {
 f32 gStuntScoreScale[kRaceCarSlots];  // per-car score scale
 static FixedSimpleArray<StuntWatcher*, 8> gStuntWatchers;
 
-// One car's stunt meter (game/stuntdisp.h): the tracker array below and every tracker implement it.
-
 struct Rank {
     Rank(void) { memset(this, 0, 4); }
     s32 count;       // offset 0x0
@@ -193,6 +191,7 @@ struct RankTable : FixedSimpleArray<struct Rank, 10> {
 // A stunt kind with its rank table, its HUD pop-up and its share of the score.
 struct CountSound;
 
+// Meter is one car's stunt meter (game/stuntdisp.h): the tracker array below and every tracker implement it.
 namespace {
 class Tracker : public Meter {
 public:
@@ -325,7 +324,8 @@ struct Blip {
 
 inline void Unused(const CarBody** p) {}
 
-// A stunt that lasts: air time, drift time. Scored when it ends, by its duration.
+// A stunt that lasts: air time, drift time. Scored when it ends, by the distance covered during it (dur adds
+// speed times the frame time each frame).
 namespace {
 class TimedTracker : public Tracker {
 public:
@@ -430,12 +430,10 @@ public:
 };
 }  // namespace
 
-// A stunt that is counted: close calls, car hits, rings... Each one extends a short window; the count is
-// scored when the window runs out.
-
 int IsAiCar(int car);
 
-// Air time. Doubled when both wheels... (flags from the landing), zero in modes that need a boost.
+// Air time. In modes with event type bit 0x200000 it scores only when the car lands in a boost area, doubled when
+// the landing earns the bonus (Award kind 1).
 namespace {
 class AirTracker : public TimedTracker {
 public:
@@ -494,7 +492,7 @@ public:
 
 void Unused2(f32** p);
 
-// The tracker methods are inline, and the order of each class's members matters (new virtuals keep their vtable slots).
+// The tracker methods are inline.
 // AirTracker, ThrowTracker and CarHitTracker have no destructor of their own.
 inline f32 AirTracker::Rate(const CarBody* race_car) {
     ended = 0;
@@ -625,7 +623,8 @@ struct CloseCallSlot {
 
 extern f32 gCloseCallSpeed;  // close-call speed
 
-// Near misses with other cars ("close call", "turbo close call" while boosting).
+// A stunt that is counted: tree runs, truck throws, jump combos, air spins, rings. Each one extends a short window;
+// the count is scored when the window runs out.
 namespace {
 class CountTracker : public Tracker {
 public:
@@ -722,6 +721,8 @@ public:
 
 }  // namespace
 
+// Tree runs ("Stunt:TREE_RUN"): close passes at speed (bump kind 1003 above gCloseCallSpeed mph), each object
+// counted at most once in 5 s.
 namespace {
 class CloseCallTracker : public CountTracker {
 public:
@@ -887,7 +888,6 @@ inline void CloseCallTracker::Bump(const CarBody* race_car, int kind, void* othe
     }
 }
 
-// One-shot stunts reported with a value (crashes).
 struct ThrowTarget {
     ThrowTarget(void) {
         state = 0;
@@ -1090,6 +1090,7 @@ public:
 };
 }  // namespace
 
+// One-shot stunts reported with a value (crashes).
 namespace {
 class ValueTracker : public Tracker {
 public:
@@ -1524,7 +1525,6 @@ struct CountSound {
     s32 wasOn;  // offset 0xC
 };
 
-// All of a car's trackers behind one Meter.
 // The tracker constructors and the per-tracker setup are inlines; CreateTrackerArray calls them.
 inline void Unused2(f32** p) {}
 
@@ -1651,6 +1651,7 @@ static inline void LoadStuntRankData(Tracker* t) {
     FreeValueTable(def);
 }
 
+// All of a car's trackers behind one Meter.
 namespace {
 class TrackerArray : public Meter {
 public:

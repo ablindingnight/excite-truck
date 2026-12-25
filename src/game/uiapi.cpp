@@ -10,7 +10,6 @@ class UIWidget;
 #include "game/gx.h"
 #include "game/movieinfo.h"
 
-// Address-only name kept private until the function has a proven role.
 #include "game/eventq.h"
 #include "game/uitext.h"
 #include "game/musicplr.h"
@@ -351,8 +350,6 @@ void PollMappedDialog(Window*) {
 }
 
 // Image/text reference handed to buttons ("StyleImage", "rimg", "timg").
-// The order of the virtuals of the three image classes and UICustom matters (see the note at "Deferred inline code"
-// near the end of the file); a new virtual keeps its slot at the end of the table.
 class UIImageRef : public UIImage {  /* Class name unproven */
 public:
     UIImageRef(const char* resource_name, int text_style) {
@@ -485,7 +482,6 @@ const char* gUIDefaultChoices = "MIN\0LOW\0MEDIUM\0HIGH\0MAX\0";
 
 gArtSet* GetUIArrowImage(int dir, int set);
 void GetSpinCtlLayout(s32 * arg0, s32 * arg1, s32 * arg2, s32 * arg3, s32 arg4, s32 arg5, s32 arg6);
-// Float parameter positions follow the call site's evaluation order (scale is read after the value pointer).
 
 
 // The placeholder two-choice widget ("OPTION 1" / "OPTION 2").
@@ -1352,7 +1348,7 @@ void UIEnableGroup(s32 group) {
     }
 }
 
-// UIMoveGroup
+// Moves a group of the active window to (x, y); panics when no window is active.
 void UIMoveGroup(s32 group, s32 x, s32 y) {
     Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {

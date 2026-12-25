@@ -739,7 +739,6 @@ void* Mp3ThreadMain(void* arg) {
                 bool hdr = false;
                 // Parse leading ID3v2.2/v2.3 tags and advance past the header.
                 if (!gMp3Decoder && strncmp((char*)gMp3Buffer, "ID3", 3) == 0) {
-                    // Actual header workspace; original organization remains unproven.
                     int lowBytes;
                     int shiftedHigh;
                     int shiftedLow;

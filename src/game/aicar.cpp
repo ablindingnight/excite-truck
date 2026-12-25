@@ -121,20 +121,14 @@ static inline f32 AiRamp(f32 v, f32 lo, f32 range) { return (v - lo) / range; }
 #include "game/idriver_inl.h"
 
 /* Class name unproven */
-// A driver that keeps itself in gAiDriverList: its out-of-line destructor unregisters it.
-// Init/Start/Stop stay pure (null slots).
+// A driver that keeps itself in gAiDriverList: its out-of-line destructor unregisters it. IDriver's Init, Connect and
+// Stop stay pure, as does v48.
 class ListedDriver : public IDriver {
 public:
     virtual ~ListedDriver(void);
     virtual void v48(void) = 0;  // called on every listed driver (slot 0x48); name unproven
 };
 
-
-// The drive targets passed to the control sink.
-
-// Another car near this one, seen from `car`.
-
-// One side's best overtaking gap (AIDriver::Avoid left and right; filled by ConsiderAvoidTarget): the car to pass.
 
 // The AI driver (aidriver.cpp's new AIDriver). Field names unproven; fXX names are offsets.
 #include "game/aicar.h"
@@ -977,8 +971,7 @@ inline void AIDriver::TargetLineAhead(f32 ahead, V2* pos, f32* speed, f32* later
         V2 cur_dir;
         QueryTransitionTargets(ahead, at, &prev_pos, &prev_dir, &prev_il, &cur_pos, &cur_dir, &cur_il, speed, pos);
         if (lateral_offset) {
-            // Same complete new-sample/old-sample blend as exact ComputeAiDriveTarget.
-            // Original helper boundaries and local names remain unproven.
+            // The same new-sample/old-sample blend as ComputeAiDriveTarget.
             f32 k = AiRamp(at, lines.switchTime, 1.5f);
             IdealPoint* newPoint = cur_il.seg;
             IdealPoint* oldPoint = prev_il.seg;
@@ -1154,11 +1147,11 @@ void UpdateAiDriverFlag(AIDriver* driver) {
 void PickAiSideOffset(AIDriver* driver, f32 side_hint);
 void LogAiDriverState(AIDriver* d, const char* why);
 
-// Per-call upkeep of an AI driver: starts a pending spinout once the body is airborne, logs damage and going off the
+// Per-call upkeep of an AI driver: starts a pending spinout once a wheel is on the ground, logs damage and going off the
 // track (|lateral| over 1 + trackHalf, unless flag 8), picks the side offset, sets the steer damping (on with flag
 // 0x20 or when more than 1 s has passed since the last bump, else off), steps the pit stops (step 1 to 2 within 2 ft
 // of the pit line, then sleeps under 1 mph at step 2) and records the time in times.airborne_start when
-// body->airborne becomes 0.
+// body->airborne becomes 0 (the car leaves the ground).
 void UpdateAIDrivingConditions(AIDriver* driver) {
     if (driver->spinout_pending && driver->body->airborne > 0) {
         driver->spinout_pending = 0;
@@ -1568,7 +1561,9 @@ void UpdateAiDriversHook(void) { UpdateAiDrivers(); }
 extern const f32 kAiStuckRecoveryPhaseEnds[2];  // phase ends: 0.1 s, 1 s
 const f32 kAiStuckRecoveryPhaseEnds[2] = {0.1f, 1.0f};
 
-// Start-line launch: a first push, then hold the line until the other car is ready.
+// Backs a stuck car out (step 1), while both rear wheels are on the ground: for the first 0.1 s a strong backward
+// push, and until 1 s it steers from the drive direction in reverse gear, brake off; under 10 mph full throttle,
+// the clutch out and a smaller backward push. Case 0 falls through into case 1. After 1 s it moves on to nextStep.
 void UpdateAiStuckRecovery(AIDriver* driver) {
     f32 t = driver->now.time - driver->stepTime;
     int phase;
@@ -1818,7 +1813,6 @@ void CheckAiCrowdedSides(AIDriver* driver);
 
 // Keeps the car between its neighbours: the left/right side hits narrow the allowed lateral band
 // [avoid.lo, avoid.hi]; when the band closes the two cars negotiate who yields, then the car is pulled toward the band.
-// Inherited dead blend-test debt retained, not validated here.
 void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
     f32 diff = 0.0f;
     int decay = 1;
@@ -1932,8 +1926,7 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
         driver->avoid.push = 0.0f;
     }
     if (driver->avoid.weight > 0.05f) {
-        // The game still tests the line-switch blend (now - switch time < length) here and drops the result.
-        // True while still within the 1.5 s transition window after a line switch.
+        // Tests whether a line switch is less than 1.5 s old; the result is not used (line is driver either way).
         int blend = driver->now.time - driver->lines.switchTime < 1.5f;
         AIDriver* line = driver;
         if (blend) {
@@ -2021,7 +2014,7 @@ void ConsiderFollowTarget(AIDriver* driver, s32 id, f32 prediction_time, f32 pre
 static inline int SignDiffers(f32 a, f32 b) { return SignBit(a) != SignBit(b); }
 
 
-// Following: while the driver tails another car (0xFC), pick the side to pass on, ease the lateral line toward a
+// Following: while the driver tails another car (tail.valid), pick the side to pass on, ease the lateral line toward a
 // point beside it and match its speed; then pull the target point toward the follow line by the follow weight,
 // which fades out once the car is no longer close.
 
@@ -2097,8 +2090,6 @@ void SetAiPassTarget(AIDriver* driver, const NearCar* nearby_car, f32 distance, 
 /* Helper name unproven: the other car has no AI driver or one that is not asleep. */
 static inline bool IsAwake(int car) { return !gAiDrivers[car] || !gAiDrivers[car]->asleep; }
 
-// The predicted distance x lies in front of the limit and no more than five car lengths behind. Helper name unproven.
-
 int ConsiderPassTarget(AIDriver* driver, const NearCar* nearby_car) {
     int r = 0;
     if (!(driver->flags & 4)) {
@@ -2110,6 +2101,7 @@ int ConsiderPassTarget(AIDriver* driver, const NearCar* nearby_car) {
         driver->pass.prediction_time = k;
         f32 x = AddScaledF(nearby_car->rel.y, nearby_car->vel.y, k);
         bool ahead = nearby_car->rel.y > 0.5f * gAiCarLength;
+        // The predicted distance x is under six car lengths ahead and no more than five behind.
         bool in_window = x < lim && x > -5.0f * gAiCarLength && ahead;
         bool aligned = FAbs(z) < hi;
         if (IsAwake(nearby_car->other) && in_window && aligned) {

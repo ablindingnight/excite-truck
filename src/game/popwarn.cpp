@@ -103,7 +103,7 @@ public:
         f32 dt = GetUIFrameTime();
         scroll = scroll + (f32)rate * dt;
     }
-    // Draws the scrolling warning text, wrapping the scroll offset at the box width.
+    // Draws the scrolling image (extruck.art), wrapping the scroll offset at the box width.
     virtual void Draw(void) {
         f32 sx, sy;
         CalculateScreenPosition(&sx, &sy, x, y);
@@ -744,7 +744,8 @@ int ShowMultiMenu(void) {
     return UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
-// Per-mode menu layouts: player count, layout, menu entries (the multiplayer modes all use main_2.lyt).
+// The main menu for each unlock tier (gMainMenuMode 0..3, set by ShowMainMenu): the menu index to start on, the
+// layout, and count (SetUpMainMenu disables groups 1 to count - 1).
 const ModeEntry gMainMenuModes[5] = {
     {3, "main_2.lyt", 4},
     {0, "main_2.lyt", 1},
@@ -872,9 +873,9 @@ void SetupChallengeDifficultyMenu(void) {
 
 void SaveChallengeDifficulty(struct Window*) { gChallengeDifficultyIndex = UIGetMenuIndex(); }
 
-// Challenge difficulty menu.
 s32 gMainMenuLastSlot = -1;
 
+// Challenge difficulty menu.
 int ShowChallengeDifficultyMenu(void) {
     MenuItem items[] = {
         MenuItem(SetupChallengeDifficultyMenu),

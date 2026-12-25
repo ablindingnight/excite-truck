@@ -160,7 +160,7 @@ public:
     virtual void Buttons(void) = 0;
     virtual void SetRumble(u8 a) = 0;
     virtual void PushTiltHistory(void) = 0;
-    virtual ~RecorderIface(void) = 0;  // pure: the dead copy's last slot is null, so no weak dtor stays referenced
+    virtual ~RecorderIface(void) = 0;
 };
 
 inline RecorderIface::~RecorderIface(void) {}
@@ -170,7 +170,7 @@ inline RecorderIface::~RecorderIface(void) {}
 class FieldSaver;
 
 /* Class name unproven ("Hybrid" new tag) */
-// The local player's controller: forwards to the drivers at +0x8 / +0xC (active one at +0x10).
+// The local player's controller: forwards to the ai and player drivers (active is the one in use).
 class HybridDriver : public IDriver {
 public:
     HybridDriver(IDriver* ai_driver, PlayerDriver* player_driver);
@@ -289,7 +289,7 @@ int IsPlaybackFinished(void) {
     return gPhysicsFrame + 1 >= gRecordedFrameCount || HasArenaFinishDelayElapsed();
 }
 
-// Nothing calls this: it only keeps the int-to-float constant in its place in the data. Name unproven.
+// Nothing calls this. Name unproven.
 static f32 TickCountAsFloat(s32 ticks) { return (f32)ticks; }
 
 // Registers the driver in gHybridDrivers (allocating the replay buffers for the first), clears the driver warning
@@ -963,9 +963,6 @@ extern u8 gAirliftHeld;
 // C name: still address names (fn_XXXXXXXX, carbody.cpp); they can switch once they have real names.
 extern "C" {
 RVec3* fn_8018AE5C(CarBody* car);
-// Kept private until tutorial's TCar view shares CarBody's type.
-// Kept private until tutorial's TCar view shares CarBody's type.
-// Kept private until tutorial's TCar view shares CarBody's type.
 f32 fn_8018AE54(CarBody* );
 }
 
@@ -1241,8 +1238,7 @@ void PlayerDriver::ReadControls(void) {
             az = inv * w.z;
             sn = sin(mag);
             cs = cos(mag);
-            /* The axis-angle rows in rigid's exact form (0fccfbd8b): squares named, t*ax and t*ay written in each
-               entry, the y and z diagonals computed into named locals ahead of their rows. */
+            // The rotation by angle mag about the unit axis (ax, ay, az).
             xx = ax * ax;
             yy = ay * ay;
             zz = az * az;

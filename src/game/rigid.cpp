@@ -31,8 +31,8 @@
 #include "game/rpacket.h"
 #include "game/vec3_inl.h"
 
-// A contact point in body space (corners.cpp); the body keeps its corners in a list.
 class RigidBody;
+// One pending impulse another shape pushed on the body this step (see Push).
 struct ImpRec {
     ImpRec(void);
     CollShape* obj;  // offset 0x0: the pushing shape (notified through its slot 0x24)

@@ -64,13 +64,11 @@
 
 struct IdealLineRes;
 
-// A position on the ideal line: the segment and how far along it.
 #include "game/ilpos.h"
 #include "game/ease.h"
 #include "game/dot.h"
 #include "game/v2.h"
 
-  // Start longitude on the ideal line; a negative argument selects the default lead time.
 void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 angle);
 
 
@@ -142,7 +140,7 @@ void UpdateCamShake(CamShake* s, s32 now, int paused) {
     s->y = Lerp(current_sample->y, next_sample->y, s->t);
 }
 
-// out = from + dir * scale (0x10), lifted by |dir| * rise (0x14).
+// out = from + dir * s->x, lifted by |dir| * s->y.
 void ApplyCamShake(CamShake* s, ValVec3* out, const ValVec3* from, const ValVec3* dir) {
     ValVec3 v;
     ScaleVector(&v, *dir, s->x);
@@ -183,7 +181,7 @@ void UpdateFunkyFov(FunkyFov* f, s32 now, int paused, int fresh, f32 fov) {
 
 extern f32 gEasedPositionGap;
 
-// out = from + dir * (distance to `to`, eased by the blend at 0xC).
+// out = from + dir * (distance to `to`, eased by f->t).
 void CalculateEasedPosition(FunkyFov* f, ValVec3* out, const ValVec3* from, const ValVec3* dir, const ValVec3* to) {
     f32 d = PSVECDistance(from, to) - gEasedPositionGap;
     f32 k = f->t;
@@ -327,8 +325,6 @@ void SetViewClipPlanes(CamView* p) {
     p->nearZ = 3.0f + c * k;
     p->farZ = gCameraFarPlane * (GetPhysViewCount() == 1 ? 1.0f : 0.8f);
 }
-
-  // ground height
 
 // Keeps the camera's near plane above the ground: lifts it by the deepest corner (not in modes 17/21).
 void AdjustCameraNearPlane(CamView* p) {
@@ -786,8 +782,6 @@ int IsPushShakeCamMode(int mode) {
     return mode == 4 || mode == 5 || mode == 6 || mode == 8 || mode == 9 || mode == 23;
 }
 
-  // drop onto the ground
-
 // Builds a fixed camera frame (rows right/up/forward + position) beside the track at path position
 // (seg, t): offset sideways by the segment width, set on the ground, looking `angle` off the track.
 void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 angle) {
@@ -836,6 +830,7 @@ void InitFixedCameraFrame(void) {
 
 void UpdateIdealFollower(void) {
     IdealFollower f(0, 0);
+    // The start longitude on the ideal line (a negative argument selects the default lead time).
     ILPos pos = convert_meters_to_ilpos(&f, GetGridStartLongitude(-1.0f));
     if (!pos.seg) {
         pos.seg = f.line->Points();
@@ -1174,8 +1169,6 @@ int HandleCameraZoomEvent(const void* event_data) {
     }
     return 4;
 }
-
-// Folded degree/radian constants (the initialisers are dynamic in the original, so they load these).
 
 f32 gCameraPushShakeGain = 0.65f;
 s32 gFunkyFovEaseStart = 1000;

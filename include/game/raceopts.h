@@ -14,7 +14,7 @@ struct RaceOpts {
     u32 type;        // offset 0x4: the event type (0x180302, 0x180304, ...; bit 0x200 = arena)
     s32 difficulty;  // offset 0x8
     s32 level;       // offset 0xC: the AI strength level (aiskill, catchupval)
-    u32 flags;       // offset 0x10: 2 = high resolution ground
+    u32 flags;       // offset 0x10: 2 = mirror mode (set by gamedo with "Enabling Mirror Mode!!"; IsMirrorMode)
 };
 
 // The started race's options physics keeps (physics.cpp gPhysicsRaceOpts, GetPhysicsRaceOpts): BeginPhysicsInit copies the

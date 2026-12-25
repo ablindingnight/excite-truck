@@ -84,6 +84,7 @@ void SetShadowColor(u32 color) { gShadowColor = color; }
 
 void ClearShadowVolumes(void) { gShadowCasterCount = 0; }
 
+// Draws the registered shadow casters (the static shadows are drawn by UpdateShadowAlpha).
 void DrawShadowVolumes(void) {
     for (int i = 0; i < gShadowCasterCount; i++) {
         gShadowCasters[i]->DrawShadow();
@@ -102,6 +103,7 @@ void InitializeStaticShadows(void) {
     gStaticShadowCount = 0;
 }
 
+// Frees the static shadows: unloads each one's model, then the list.
 void UnloadModelInstances(void) {
     for (int i = 0; i < gStaticShadowCount; i++) {
         mrModelUnload(gStaticShadows[i].inst);

@@ -107,9 +107,6 @@ namespace {
 class BoostMan;
 }
 
-  // add race listener
-  // remove race listener
-  // ground height
 void RenderBoostArea(BoostArea* area, u32 color);
 
 

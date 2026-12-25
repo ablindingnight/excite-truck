@@ -1,5 +1,5 @@
 // Surface drawing ("drgc/surf"): draws NDL2 surfaces through their display lists, one path per vertex
-// format - plain, two-bone weighted (bone deltas or skin matrices), morph targets, "y-morph" wobble,
+// format - plain, two-bone skinned, camera-facing (moved along the camera's side vector), morph targets, "y-morph" wobble,
 // shadow-volume extrusion and the distance-faded environment layer. Large deformed meshes are queued
 // and run through the locked cache in one batch. Also loads (byte-swaps and relocates) surfaces and
 // builds/caches per-format vertex descriptor display lists. Called by: drtex, gndtex, gx, model, mrender.
@@ -51,7 +51,7 @@ struct SkinVtx {
     u8 bone_weight_b;        // offset 0xF
 };
 
-// Bone-delta vertex with one weight.
+// A camera-facing vertex (the "bone delta" paths): drawn at pos + w * the camera's side vector.
 struct DirVtx {
     ValVec3 pos;  // offset 0x0
     f32 w;        // offset 0xC
@@ -136,9 +136,9 @@ struct DeformQueue {
 static f32 gGxMorphWeights[0x4C];       // morph weights
 static DLEntry gVertexFormatLists[0x80];   // vertex format display lists
 static DeformQueue gTwoBoneQueue;     // two-bone
-static DeformQueue gBoneDeltaQueue;     // bone delta
+static DeformQueue gBoneDeltaQueue;     // camera-facing (DirVtx)
 static DeformQueue gYMorphQueue;     // y-morph
-static DeformQueue gBoneDeltaYMorphQueue;     // bone delta + y-morph
+static DeformQueue gBoneDeltaYMorphQueue;     // camera-facing + y-morph
 
 f32 gShadowExtrusion;   // shadow extrusion
 u8 gDrawMirrored;    // mirrored
@@ -938,7 +938,7 @@ void FixupVertexSurf(Surf* s, u32 base, const char* name) {
     SwapWord(&s->dlSize);
     SwapWordLocal(&s->dl);
     Relocate(s->dl, base);
-    // Vertex format 0x1A: colour-facing surfaces (0x13 ones are converted to it below).
+    // Vertex format 0x1A: colour-facing surfaces. (The 0x13 conversion below is never reached: see above.)
     if ((int)s->fmt == 0x1A) {
         SwapSurfaceFacingData(s);
     }
@@ -1274,7 +1274,7 @@ void ProcessDeformQueues(void) {
         gBoneDeltaYMorphQueue.count = 0;
     }
     OSSetGQR6(OS_GQR_TYPE_S16, 8);
-    // Stream bone-delta jobs via double-buffered locked-cache DMA and pack XYZ positions.
+    // Stream camera-facing (DirVtx) jobs via double-buffered locked-cache DMA and pack XYZ positions.
     q = &gBoneDeltaQueue;
     count = q->count;
     if (count) {

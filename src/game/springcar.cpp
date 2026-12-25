@@ -28,7 +28,6 @@ class CarBody;
 #include "game/units.h"
 #include "game/vec3_inl.h"
 
-// The rigid body a car body is (rigid.cpp); CarBody below is still declared flat.
 struct RVec3;
 
 struct RVec3;
@@ -131,10 +130,8 @@ void SpringCar::PostRace(void) {
 
 
 // Pushes the car away from the wall along the wall normal. While time is under ramp the push is a speed along the
-// normal that blends
-// from the entry speed to depth (a speed, not a distance) over ramp, plus a plane-distance term when d < 0. A wall
-// frees
-// itself (owner = 0) 0.2 s after the ramp ends.
+// normal that blends from the entry speed to depth (a speed, not a distance) over ramp, plus a plane-distance term
+// when d < 0. A wall frees itself (owner = 0) 0.2 s after the ramp ends.
 void SpringWall::Apply(SpringCar* car, RVec3* acc) {
     if (owner) {
         RVec3 v;
@@ -151,7 +148,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
         target = Lerp(vel, depth, t);
         AddScaledVec3(&p, car->mtx.pos, v, 1.0f / 59.94f);
         dist = PlaneDist(&n, &p, &owner->frame->pos);
-        // Unused, as in the game: only the compare of the stored distance is left (what it fed is unproven).
+        // x and side are never used; the shipped game computes them anyway.
         f32 x = this->dist;
         f32 side = 0.0f < x ? x : -x;
         ramping = time < ramp;
@@ -327,9 +324,8 @@ void SpringCar::FillDrawState(u8* buf) {
     r->raceFlags = ctl->Flags();
 }
 
-// Pushes straight up with force f at the car's center, or ahead of it along the car's forward axis (by 2 * (-0.1 -
-// forward.y), when positive)
-// when avel.x is above 15 degrees per second.
+// Pushes straight up with force f at the car's center, or, when avel.x is above 15 degrees per second, ahead of it
+// along the car's forward axis (by 2 * (-0.1 - forward.y), when positive).
 void Lift::Apply(SpringCar* car) {
     RVec3 at;
     if (car->avel.x > DegToRad(15.0f)) {
@@ -344,11 +340,10 @@ void Lift::Apply(SpringCar* car) {
     car->AddForceAt(RVec3(0.0f, f, 0.0f), at);
 }
 
-// Watches for a car stuck on its rear wheels (wheels 0 and 1, assumed to be the front, off the ground, forward speed
-// above 0.6 of the line's
-// speed, rising slower than half its speed). After more than 4 such frames it starts lifting with a force
-// proportional to the speed shortfall; it resets once the car is airborne and more than a second has passed since the
-// lift began.
+// Watches for a car stuck on its rear wheels (front wheels 0 and 1 off the ground, rear wheels 2 and 3 on it, forward
+// speed above 0.6 of the line's speed, rising slower than half its speed). After more than 4 such frames it starts
+// lifting with a force proportional to the speed shortfall; it resets once a wheel is on the ground
+// (car->airborne counts the wheels on the ground) and more than a second has passed since the lift began.
 void Lift::Step(SpringCar* car, f32 rate) {
     if (state) {
         int stop = 1;

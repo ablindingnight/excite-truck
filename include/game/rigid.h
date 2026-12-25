@@ -7,7 +7,8 @@
 
 // The rigid body: a collision
 // volume with mass, inertia, velocities, accumulated forces and the impulses other shapes pushed on it this
-// step. The empty or constant virtuals (vf18, vf2C, vf40, vf3C) are inline. NotifyAll is an inline member
+// step. The trivial virtuals (vf18, GetPacketSize, IsRigidBody, GetRigidBody, OnImpulse, OnImpulses) are
+// inline. NotifyAll is an inline member
 // whose body sits in rigid.cpp; other units do not call it. Field and method names unproven unless a string names them.
 
 struct Corner;  // a contact point (corners.cpp)

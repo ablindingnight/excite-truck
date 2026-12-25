@@ -28,9 +28,8 @@ enum CbJointState {
 struct EngineCurve;
 
 // The car body (0x2700 bytes): the rigid body every car, net car and trailer is.
-// One declaration for carbody, netcar, springcar and trailer (port ODR work, 2026-11-16). carbody.cpp reaches
-// the body through these fields (a few raw offsets remain); the fields from 0x1EC are the census of carbody's own accesses
-// (fXXXX = offset, typed by the accessor; 2026-11-16 offset census) plus the names the other units use. Names unproven.
+// One declaration for carbody, netcar, springcar and trailer. carbody.cpp reaches the body through these fields (a few
+// raw offsets remain); from 0x1EC an fXXXX name is the field's offset where its role is not known yet. Names unproven.
 
 struct DeityBlob;  // deity.h: the car's AI/race controller interface (CarBody::src; DeityCar implements it)
 // carstate.cpp: saved per-vehicle damage state
@@ -251,7 +250,7 @@ public:
     f32 self_right_time;                   // offset 0x2614
     f32 airTime;                   // offset 0x2618
     f32 air_speed;                   // offset 0x261C
-    s32 airborne;                // offset 0x2620
+    s32 airborne;                // offset 0x2620: the number of wheels on the ground (0 while the car is in the air)
     bool jump_boost_pending;                    // offset 0x2624
     bool jump_boost_active;                    // offset 0x2625
     u8 pad2626[0x2628 - 0x2626];
@@ -310,7 +309,7 @@ public:
     ValMatrix* Mtx(void);           // the car's frame (&mtx)
     f32 Damage(void);          // damage, at 0x2690
     f32 Speed(void) const;     // speed
-    s32 Air(void) const;       // airborne (0 while airborne)
+    s32 Air(void) const;       // airborne: the number of wheels on the ground (0 while in the air)
     s32 Rings(void);           // player index used by ring counters (ringchal)
 };
 

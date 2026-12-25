@@ -140,7 +140,8 @@ inline CarSound::CarSound(CarBody *vehicle) {
     if (this->waterOut != 0) this->waterOut->player = player;
     this->dirtSkid = Create3DSound("dirtskid.sfx", kSndClassCrash, vel, pos);
     if (this->dirtSkid != 0) this->dirtSkid->player = player;
-    // PCAR also gets the nice landing and turbo tap sounds, plus the dashboard warnings.
+    // PCAR also gets the nice landing and turbo tap sounds, plus the dashboard sounds (heat beep, overheat and its
+    // start, water sink, invulnerable).
     if (isCar) {
         this->niceLand = Create3DSound("niceland.sfx", kSndClassCrash, vel, pos);
         this->turboTap = Create3DSound("boost_turbotap.sfx", kSndClassCrash, vel, pos);
