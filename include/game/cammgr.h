@@ -1,6 +1,7 @@
 #ifndef GAME_CAMMGR_H
 #define GAME_CAMMGR_H
-// cammgr.cpp's functions that other files call, as it defines them.
+// The camera functions that other files call. Most are in cammgr.cpp; GetBlimpCamMode, SetBlimpCamFlags and
+// SetFlyCamGate are in blimpcam.cpp.
 #include "game/cscript.h"
 #include "game/common.h"
 

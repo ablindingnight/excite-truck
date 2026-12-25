@@ -1441,7 +1441,9 @@ void ReactToAICarThrown(AIDriver* driver) {
 
 
 
-// Steers the truck's attitude: in the air level it against up; on the ground pitch from height and speed.
+// Steers the truck's attitude in the air (it returns at once with a wheel on the ground): when the ground is under a
+// second away at its fall speed, level the truck against the ground's normal; higher up, pitch the nose by how hard it
+// is steering and hold the roll input at zero.
 void UpdateAiTruckAttitude(AIDriver* driver) {
     if (driver->body->groundedWheels != 0) {
         return;

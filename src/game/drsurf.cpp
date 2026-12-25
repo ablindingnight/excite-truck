@@ -843,7 +843,7 @@ void GetSurfVertexDescList(const Surf* s, void** dl, u32* size) {
 
 #ifndef __MWERKS__
 // PORT: model files carry their vertex arrays big-endian (GX-ready; the CPU-side header fields are little-endian and
-// the Wii swaps those). Skinned, morphing and wind-swayed surfaces are read by the CPU (Skin2, morph and bone-delta
+// the Wii swaps those). Skinned, morphing and camera-facing surfaces are read by the CPU (Skin2, morph and bone-delta
 // loops), so a little-endian host converts those surfaces' source vertices to host order at load; GX only reads
 // them through the CPU-built output arrays, or directly as positions. nf = floats from offset 0, then ns s16s from
 // offset so (the u8 bone indices/weights and morph indices need nothing).
@@ -938,7 +938,7 @@ void FixupVertexSurf(Surf* s, u32 base, const char* name) {
     SwapWord(&s->dlSize);
     SwapWordLocal(&s->dl);
     Relocate(s->dl, base);
-    // Vertex format 0x1A: colour-facing surfaces. (The 0x13 conversion below is never reached: see above.)
+    // Vertex format 0x1A: camera-facing surfaces. (The 0x13 conversion below is never reached: see above.)
     if ((int)s->fmt == 0x1A) {
         SwapSurfaceFacingData(s);
     }

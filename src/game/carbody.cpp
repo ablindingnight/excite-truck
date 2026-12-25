@@ -872,7 +872,8 @@ void CarBody::PreStep(void) {
     } else {
         boostHeldTime = 0.0f;
     }
-    // Apply airborne spinout torque and emit boost or throttle-lift backfire events.
+    // While spun out with three or more wheels down, add a spin torque about the truck's up axis; then emit the boost
+    // or throttle-lift backfire events.
     spinout_time_left = MaxF(0.0f, spinout_time_left - kFrameTime);
     if (!NearZero(spinout_time_left)) {
         if (speed < Mph(20.0f)) {
@@ -1002,7 +1003,8 @@ void CarBody::PreStep(void) {
         AddForceAt(f, mtx.pos);
     }
 
-    // Track bad landing, hard impact, and sunk-in-water recovery flags.
+    // Stunt landings: a level, gentle landing is an "OK landing", the tuner's word (boost and the good-landing award);
+    // on a ramp a tilted one is a bad landing. The sunk-in-water flag is worked out further down.
     int bad;
     int hard;
     int sunk;

@@ -432,7 +432,7 @@ static inline void Fix(u8** p, TexImage* img) {
     }
 }
 
-// Copies the 32-byte texture header name and populates the texture image descriptor.
+// Turns the image's plane offsets (palette and after) into pointers, then swizzles a 4-bit or 8-bit paletted texture.
 void SwizzlePalettedTexture(GXTexDesc* d, const char* name) {
     TexImage* img = d->data;
     TexPlane first = kPlanePal, last = kPlaneCount;

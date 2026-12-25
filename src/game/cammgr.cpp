@@ -686,7 +686,8 @@ struct MountView {
 };
 
 // Fixed mount camera on the ideal line: for the current and the next mount, place both mount points in
-// the line's frame (an average of two samples), then blend from one mount to the other over time.
+// the line's frame, then blend from one mount to the other over time. The frame is written as an average of two
+// samples, but both are taken at the same point (IdealFollower f(0, 0)), so the average is that one frame.
 
 void UpdateIdealLineCamera(CamRec* c) {
     RVec3 m[2][2] = {
