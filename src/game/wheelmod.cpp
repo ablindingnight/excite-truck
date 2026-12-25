@@ -82,8 +82,6 @@ void UnloadWheelLodModels(void);
 void ClearWheelModTable(void);
 void CheckWheelsFreed(void);
 WheelClass* FindOrCreateWheel(const char* name);
-void CheckWheelEntryDuplicate(WheelMod* w);
-void ValidateWheelEntry(WheelMod* w);
 int GetWheelLODFromDistance(WheelMod* w, const ValVec3* pos);
 void RotateWheelForSpin(WheelMod* w, int lod, f32 spin);
 s32 GetWheelSlotIndex(s32 car, s32 index);
@@ -330,7 +328,7 @@ WheelMod::WheelMod(const char* name, s32 car_index, s32 i) {
     side = !left;
     detached = 0;
     mtx.Identity();
-    CheckWheelEntryDuplicate(this);
+    CheckEntryDuplicate();
 }
 
 WheelMod::WheelMod(const char* name) {
@@ -345,38 +343,38 @@ WheelMod::WheelMod(const char* name) {
 
 WheelMod::~WheelMod(void) {
     if (!detached) {
-        ValidateWheelEntry(this);
+        ValidateEntry();
     }
 }
 
-// Poses wheel 'w' from its state 's' in the car frame 'm', scaled by 'scale'.
-void PoseWheelFromState(WheelMod* wheel, const CarDrawWheel* state, const ValMatrix* car_frame, f32 scale) {
-    if (state->flags & 8) {
-        wheel->state = 3;
+// Poses the wheel from 'wheel_state' in the car frame 'car_frame', scaled by 'scale'.
+void WheelMod::PoseFromState(const CarDrawWheel* wheel_state, const ValMatrix* car_frame, f32 scale) {
+    if (wheel_state->flags & 8) {
+        state = 3;
         return;
-    } else if (state->flags & 2) {
-        wheel->state = 2;
-    } else if (state->flags & 4) {
-        wheel->state = 1;
+    } else if (wheel_state->flags & 2) {
+        state = 2;
+    } else if (wheel_state->flags & 4) {
+        state = 1;
     } else {
-        wheel->state = 0;
+        state = 0;
     }
-    if (state->angular_speed > 30.0f) {
-        wheel->state |= 0x10;
+    if (wheel_state->angular_speed > 30.0f) {
+        state |= 0x10;
     }
-    ValVec3 pos = state->pos;
-    pos.y += GetTireRadius(wheel);
-    wheel->spin = state->angle;
-    int left = wheel->index == 0 || wheel->index == 2;
-    MulVec(&wheel->mtx.pos, &pos, &car_frame->rot.x);
-    AddVec3(&wheel->mtx.pos, wheel->mtx.pos, car_frame->pos);
-    wheel->mtx.rot = car_frame->rot;
-    TurnEuler(&wheel->mtx.rot, RVec3(0.0f, 0.0f, state->camber_angle));
-    TurnEuler(&wheel->mtx.rot, RVec3(0.0f, state->steer + (left ? 0.0f : M_PI), 0.0f));
+    ValVec3 pos = wheel_state->pos;
+    pos.y += GetTireRadius(this);
+    spin = wheel_state->angle;
+    int left = index == 0 || index == 2;
+    MulVec(&mtx.pos, &pos, &car_frame->rot.x);
+    AddVec3(&mtx.pos, mtx.pos, car_frame->pos);
+    mtx.rot = car_frame->rot;
+    TurnEuler(&mtx.rot, RVec3(0.0f, 0.0f, wheel_state->camber_angle));
+    TurnEuler(&mtx.rot, RVec3(0.0f, wheel_state->steer + (left ? 0.0f : M_PI), 0.0f));
     if (!(FAbs(scale - 1.0f) <= FLT_EPSILON)) {
-        ScaleVector(&wheel->mtx.rot.x, wheel->mtx.rot.x, scale);
-        ScaleVector(&wheel->mtx.rot.y, wheel->mtx.rot.y, scale);
-        ScaleVector(&wheel->mtx.rot.z, wheel->mtx.rot.z, scale);
+        ScaleVector(&mtx.rot.x, mtx.rot.x, scale);
+        ScaleVector(&mtx.rot.y, mtx.rot.y, scale);
+        ScaleVector(&mtx.rot.z, mtx.rot.z, scale);
     }
 }
 
@@ -392,8 +390,8 @@ void UpdateWheelSpin(WheelMod* w, f32 unused) {
     }
 }
 
-void DrawWheelModel(WheelMod* wheel, const ValMatrix* wheel_frame) {
-    DrawModelMasked(wheel->cls->lods[0].slow[wheel->side], wheel_frame, 0, CreateModelMaskFromState(0));
+void WheelMod::DrawModel(const ValMatrix* wheel_frame) {
+    DrawModelMasked(cls->lods[0].slow[side], wheel_frame, 0, CreateModelMaskFromState(0));
 }
 
 void DrawWheelShadowLod(WheelMod* wheel, f32 d2, f32 height) {
@@ -480,18 +478,18 @@ void CheckWheelsFreed(void) {
 
 WheelMod* GetWheelMod(s32 car, s32 index) { return gWheelMods[GetWheelSlotIndex(car, index)]; }
 
-void CheckWheelEntryDuplicate(WheelMod* w) {
-    s32 i = GetWheelSlotIndex(w->car, w->index);
+void WheelMod::CheckEntryDuplicate(void) {
+    s32 i = GetWheelSlotIndex(car, index);
     if (gWheelMods[i]) {
-        GamePanic("wheelmod: duplicate wheel entry: car %d, wheel %d", w->car, w->index);
+        GamePanic("wheelmod: duplicate wheel entry: car %d, wheel %d", car, index);
     }
-    gWheelMods[i] = w;
+    gWheelMods[i] = this;
 }
 
-void ValidateWheelEntry(WheelMod* w) {
-    s32 i = GetWheelSlotIndex(w->car, w->index);
+void WheelMod::ValidateEntry(void) {
+    s32 i = GetWheelSlotIndex(car, index);
     if (!gWheelMods[i]) {
-        GamePanic("wheelmod: could not find wheel entry: car %d, wheel %d", w->car, w->index);
+        GamePanic("wheelmod: could not find wheel entry: car %d, wheel %d", car, index);
     }
     gWheelMods[i] = 0;
 }

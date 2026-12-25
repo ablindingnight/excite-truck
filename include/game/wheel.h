@@ -18,6 +18,7 @@ public:
     virtual s32 GetPacketSize(const RPacket* packet);
     virtual void ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb);
     virtual s32 FillPacket(RPacket* packet);
+    void InitLoose(const ValMatrix* pose, const RVec3* linear_velocity, const RVec3* angular_velocity, const s16* hint);
     f32 time;   // offset 0x1EC
     s32 car;    // offset 0x1F0
     s32 index;  // offset 0x1F4

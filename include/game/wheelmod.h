@@ -6,11 +6,16 @@
 #include "game/animslot.h"
 
 struct WheelClass;
+struct CarDrawWheel;
 
 struct WheelMod {
     WheelMod(const char* name, s32 car_index, s32 i);
     WheelMod(const char* name);
     ~WheelMod(void);
+    void PoseFromState(const CarDrawWheel* wheel_state, const ValMatrix* car_frame, f32 scale);
+    void DrawModel(const ValMatrix* wheel_frame);
+    void CheckEntryDuplicate(void);
+    void ValidateEntry(void);
 
     WheelClass* cls;  // offset 0x0
     u32 state;        // offset 0x4: 3 = hidden, 0x10 = fast
@@ -22,8 +27,6 @@ struct WheelMod {
     f32 spin;         // offset 0x48
 };
 
-struct CarDrawWheel;
-
 void InitWheelMods(void);
 void FreeWheelMods(void);
 WheelMod* CreateWheelMod(const char* cls, s32 car, s32 index);
@@ -31,12 +34,10 @@ void DeleteWheelMod(WheelMod* w);
 void UnloadWheelMod(WheelMod* w);
 s32 GetWheelModSize(void);
 WheelMod* CreateWheelModIn(const char* cls, void* mem);
-void PoseWheelFromState(WheelMod* wheel, const CarDrawWheel* state, const ValMatrix* car_frame, f32 scale);
 void DrawSpinningWheel(WheelMod* w, f32 unused, int lod0);
 void UpdateWheelSpin(WheelMod* w, f32 unused);
 WheelMod* GetWheelMod(s32 car, s32 index);
 void DrawWheelGroundShadow(WheelMod* wheel, const ValMatrix* wheel_frame, s16 hint);
-void DrawWheelModel(WheelMod* wheel, const ValMatrix* wheel_frame);
 void DrawWheelShadowLod(WheelMod* wheel, f32 d2, f32 height);
 void DrawWheelShadow(WheelMod* wheel, const ValMatrix* wheel_frame, f32 height);
 f32 GetTireRadius(WheelMod* w);
@@ -47,7 +48,7 @@ public:
     WheelAnim(const void* msg);  // msg: the physics message block
     virtual void Draw(void) {
         if (wheel) {
-            DrawWheelModel(wheel, &frame);
+            wheel->DrawModel(&frame);
         }
     }
     virtual void DrawShadow(void) {

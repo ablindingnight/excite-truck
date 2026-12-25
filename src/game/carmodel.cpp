@@ -620,7 +620,7 @@ void CarModel::Set(const AnimSlot* s) {
         ScaleVector(&scaled.rot.z, frame.rot.z, k);
     }
     for (i = 0; i < 4; i++) {
-        PoseWheelFromState(wheels[i], &car->wheels[i], &frame, scale);
+        wheels[i]->PoseFromState(&car->wheels[i], &frame, scale);
     }
 }
 

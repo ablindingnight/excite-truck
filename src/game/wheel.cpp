@@ -47,9 +47,6 @@ s32 gLooseWheelCount;  // wheels in the pool
 s32 gNextLooseWheel;  // next wheel to throw
 Wheel* gLooseWheels[16];
 
-void InitLooseWheel(Wheel* wheel, const ValMatrix* pose, const RVec3* linear_velocity,
-                               const RVec3* angular_velocity, const s16* hint);
-
 void ResetLooseWheels(void) {
     gLooseWheelCount = 0;
     gNextLooseWheel = 0;
@@ -62,7 +59,7 @@ void SpawnLooseWheel(int car, int index, const ValMatrix* pose, const RVec3* lin
     if (gLooseWheelCount >= 1) {
         Wheel* w = gLooseWheels[gNextLooseWheel];
         CarBody* c = GetRaceCarRec(car);
-        InitLooseWheel(w, pose, linear_velocity, angular_velocity, &c->hint[0]);
+        w->InitLoose(pose, linear_velocity, angular_velocity, &c->hint[0]);
         f32 now = gPhysicsTime;
         w->car = car;
         w->index = index;
@@ -190,13 +187,13 @@ void Wheel::Update(void) {
     }
 }
 
-void InitLooseWheel(Wheel* wheel, const ValMatrix* pose, const RVec3* linear_velocity,
-                               const RVec3* angular_velocity, const s16* hint) {
-    wheel->mtx = *pose;
-    wheel->CollVolume::Transform();
-    wheel->vel = *linear_velocity;
-    wheel->avel = *angular_velocity;
-    wheel->SetHint(*hint);
+void Wheel::InitLoose(const ValMatrix* pose, const RVec3* linear_velocity, const RVec3* angular_velocity,
+                      const s16* hint) {
+    mtx = *pose;
+    CollVolume::Transform();
+    vel = *linear_velocity;
+    avel = *angular_velocity;
+    SetHint(*hint);
 }
 
 s32 Wheel::GetPacketSize(const RPacket* packet) {

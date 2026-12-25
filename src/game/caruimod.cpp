@@ -329,9 +329,9 @@ void CarUIModel::Draw(void) {
     DrawModelMasked(model, &frame, mat, flags);
     for (int i = 0; i < 4; i++) {
         if (IsFront(i)) {
-            DrawWheelModel(fwheels, &wheels[i]);
+            fwheels->DrawModel(&wheels[i]);
         } else {
-            DrawWheelModel(rwheels, &wheels[i]);
+            rwheels->DrawModel(&wheels[i]);
         }
     }
     DrawEfx();
