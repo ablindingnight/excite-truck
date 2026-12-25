@@ -2547,9 +2547,9 @@ void CarBody::RequestAutoShift(void) { gCarGears[index].request = -10; }
 
 void CarBody::RequestAiAutoShift(void) { gCarGears[index].request = -10; }
 
-void SetCarBoostHeld(CarBody* car, int v) { car->boostHeld = v; }
+void CarBody::SetBoostHeld(int v) { boostHeld = v; }
 
-void SetCarPitchInput(CarBody* car, f32 pitch) { car->pitchInput = pitch; }
+void CarBody::SetPitchInput(f32 pitch) { pitchInput = pitch; }
 
 void CarBody::SetRollInput(f32 roll) { rollInput = roll; }
 

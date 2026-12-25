@@ -207,6 +207,8 @@ public:
     f32 GetBounceX(void);
     f32 GetBounceY(void);
     f32 GetBounceZ(void);
+    void SetBoostHeld(int v);
+    void SetPitchInput(f32 pitch);
 
     s32 index;                   // offset 0x1EC
     CarDef def;                  // offset 0x1F0: who drives what (copied from the CarDesc)
@@ -368,8 +370,6 @@ void InitCarBodyModule(void);
 void ShutdownCarBodyModule(void);
 void CreateCarManagers(void);
 void StepCarBodies(void);
-void SetCarBoostHeld(CarBody* car, int v);
-void SetCarPitchInput(CarBody* car, f32 pitch);
 void SetDefaultCarModelMask(u32* flags);
 int CarBodyModeKey(int key);
 void CarBodyModeDraw(void);

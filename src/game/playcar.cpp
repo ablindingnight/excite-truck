@@ -835,7 +835,7 @@ u8 Recorder::IsWiiRemote(void) {
 
 void PlayerDriver::Stop(void) {
     body->remote_air_control = 0;
-    SetCarBoostHeld(body, 0);
+    body->SetBoostHeld(0);
     body->throttle_pressed = 0;
     input->SetRumble(0);
     body->look_back = 0;
@@ -1103,7 +1103,7 @@ void PlayerDriver::ReadControls(void) {
         body->SetBrake(0.0f);
     }
     body->SetHandbrake(input->EBrake());
-    SetCarPitchInput(body, input->Pitch());
+    body->SetPitchInput(input->Pitch());
     body->SetRollInput(dir * input->Roll());
     cl = input->ClutchEngagement();
     if (input->Reverse() || auto_reverse_state == 3) {
@@ -1150,9 +1150,9 @@ void PlayerDriver::ReadControls(void) {
             body->RequestGear(0);
             input->SetGear(0);
         }
-        SetCarBoostHeld(body, 0);
+        body->SetBoostHeld(0);
     } else {
-        SetCarBoostHeld(body, hold);
+        body->SetBoostHeld(hold);
         if (DbgFlag(8)) {
             IBallListener* listener = static_cast<IBallListener*>(FindAssocEntry(index, 0));
             if (listener) {

@@ -1376,7 +1376,7 @@ void IdleAiCar(AIDriver* driver) {
     driver->body->SetBrake(1.0f);
     driver->body->SetThrottle(0.0f);
     driver->body->SetSteerInput(0.0f);
-    SetCarBoostHeld(driver->body, 0);
+    driver->body->SetBoostHeld(0);
     gProxerPtr->SortCar(driver->index);
     gProxerPtr->SetActive(driver->index, 0);
 }
@@ -1459,14 +1459,14 @@ void UpdateAiTruckAttitude(AIDriver* driver) {
     if (air) {
         f32 a = gain * PSVECDotProduct(&up, &driver->body->mtx.rot.z);
         a = MinF(1.0f, a);
-        SetCarPitchInput(driver->body, MaxF(a, -1.0f));
+        driver->body->SetPitchInput(MaxF(a, -1.0f));
         a = gain * PSVECDotProduct(&up, &driver->body->mtx.rot.x);
         a = MinF(1.0f, a);
         driver->body->SetRollInput(MaxF(a, -1.0f));
     } else {
         f32 a = gain * (driver->body->mtx.rot.z.y - LerpRange(0.0f, 1.0f, 0.7f, -0.4f, FAbs(driver->ctl.steer)));
         a = MinF(1.0f, a);
-        SetCarPitchInput(driver->body, MaxF(a, -1.0f));
+        driver->body->SetPitchInput(MaxF(a, -1.0f));
         driver->body->SetRollInput(0.0f);
     }
 }
@@ -2347,7 +2347,7 @@ void UpdateAiCarControls(AIDriver* d) {
             }
         }
     }
-    SetCarBoostHeld(d->body, (d->flags >> 10) & 1);
+    d->body->SetBoostHeld((d->flags >> 10) & 1);
     if (HasOrbitTree(d->index)) {
         d->body->nAdded = 0;
     } else {
