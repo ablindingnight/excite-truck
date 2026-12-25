@@ -28,7 +28,7 @@ enum MenuCallbackType {
 };
 
 // What a menu item is (MenuItem::type, read back as UIStyle::kind): the widget it makes or the job it does in
-// UIDoMappedDialog. UIMAP_ is the game's own prefix ("UIMAP_FUNC: bad func %d"); the rest of each name is ours.
+// UIDoMappedDialog. UIMAP_ is the game's own prefix ("UIMAP_FUNC: bad func %d").
 // 0xC, 0xD and 0x10 (16: a sub-menu or picker, see MenuArg) stay numbers so far. Not UIWidgetKind (uiapi.h).
 enum UIMapKind {
     UIMAP_BUTTON = 0,          // runs its callback, or returns its argument
