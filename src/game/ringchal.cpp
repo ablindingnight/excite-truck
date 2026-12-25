@@ -337,8 +337,8 @@ public:
 
 
 // With a layout: writes the ring count; with a bonus and a start time the counted amount n grows from 0 to the bonus
-// over 1 s, timeLeft showing n and timeBonus the rest as a time (with noBonus, timeBonus and bonusTitle are blank;
-// timeLeft is still written); then updates the score.
+// over 1 s, timeBonus showing n and timeLeft the rest as a time (with noBonus, timeLeft and bonusTitle are blank;
+// timeBonus is still written); then updates the score.
 void RingResults::Update(int score, int rings, int bonus) {
     if (layout) {
         FormatIntegerBuffer(countText, 0x14, rings);
@@ -349,13 +349,13 @@ void RingResults::Update(int score, int rings, int bonus) {
             n = LerpRange(0.0f, 1.0f, 0.0f, 0.5f + bonus, now - start);
             shown = bonus - n;
         }
-        SafeSprintf(timeLeft, 0x14, "%d", n);
+        SafeSprintf(timeBonus, 0x14, "%d", n);
         static LocString s("ResultsOverlay:TIME_BONUS_CAPS");
         if (noBonus) {
-            SafeStrCopy(timeBonus, "", 0x14);
+            SafeStrCopy(timeLeft, "", 0x14);
             SafeStrCopy(bonusTitle, "", 0x14);
         } else {
-            FormatTime(timeBonus, 0x14, 2, shown);
+            FormatTime(timeLeft, 0x14, 2, shown);
             SafeStrCopy(bonusTitle, s.Get(), 0x14);
         }
         UpdateScore(score, bonus);
@@ -419,8 +419,8 @@ inline RingResults::RingResults(void) {
     timeout_sound = 0;
     memset(countText, '0', 3);
     countText[3] = 0;
-    memset(timeLeft, '0', 3);
-    timeLeft[3] = 0;
+    memset(timeBonus, '0', 3);
+    timeBonus[3] = 0;
     memset(bonusTitle, '0', 3);
     bonusTitle[3] = 0;
     memset(finalScore, '0', 3);
@@ -429,8 +429,8 @@ inline RingResults::RingResults(void) {
     grade[3] = 0;
     memset(noBonusScore, '0', 3);
     noBonusScore[3] = 0;
-    memset(timeBonus, '0', 3);
-    timeBonus[3] = 0;
+    memset(timeLeft, '0', 3);
+    timeLeft[3] = 0;
     memset(challenge_complete_1, '0', 3);
     challenge_complete_1[3] = 0;
     memset(challenge_complete_2, '0', 3);
@@ -1178,12 +1178,12 @@ inline void RingResults::Load(void) {
         MakeIntCmd("grade", &grade_event),
         MakeIntCmd("final_score", &final_score_event),
         CreateCommandWithText("ring_score", countText),
-        CreateCommandWithText("time_bonus", timeLeft),
+        CreateCommandWithText("time_bonus", timeBonus),
         CreateCommandWithText("time_bonus_title_caps", bonusTitle),
         CreateCommandWithText("final_score", finalScore),
         CreateCommandWithText("grade", grade),
         CreateCommandWithText("final_score_no_time_bonus", noBonusScore),
-        CreateCommandWithText("time_left", timeBonus),
+        CreateCommandWithText("time_left", timeLeft),
         CreateCommandWithText("challenge_complete_1", challenge_complete_1),
         CreateCommandWithText("challenge_complete_2", challenge_complete_2),
         CreateCommandWithText("out_of_time_message", complete),
@@ -1191,9 +1191,9 @@ inline void RingResults::Load(void) {
         gBindingEnd,
     };
     SafeStrCopy(noBonusScore, "100", 0x14);
-    SafeStrCopy(timeLeft, "50", 0x14);
+    SafeStrCopy(timeBonus, "50", 0x14);
     SafeStrCopy(finalScore, "150", 0x14);
-    FormatTime(timeBonus, 0x14, 2, 75.0f);
+    FormatTime(timeLeft, 0x14, 2, 75.0f);
     difficulty_level = GetDifficultyLevel() + 1;
     finish_animation = layout->Add("a_ring_finish.val", b);
     sBonus = CreateSound2D("pr_ringchal1.sfx", kSndClassCountdown);

@@ -41,12 +41,12 @@ struct ChallengeResults : ResultsScreen {
     GameSound* levelup_sound;       // offset 0x28
     GameSound* timeout_sound;       // offset 0x2C
     char countText[0x14];   // offset 0x30
-    char timeLeft[0x14];    // offset 0x44
+    char timeBonus[0x14];   // offset 0x44
     char bonusTitle[0x14];  // offset 0x58
     char finalScore[0x14];  // offset 0x6C
     char grade[0xA];        // offset 0x80
     char noBonusScore[0x14];  // offset 0x8A
-    char timeBonus[0x14];   // offset 0x9E
+    char timeLeft[0x14];    // offset 0x9E
     char challenge_complete_1[0x14];         // offset 0xB2
     char challenge_complete_2[0x14];         // offset 0xC6
     char complete[0x14];    // offset 0xDA

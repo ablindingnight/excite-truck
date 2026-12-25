@@ -142,8 +142,8 @@ public:
         timeout_sound = 0;
         memset(countText, '0', 3);
         countText[3] = 0;
-        memset(timeLeft, '0', 3);
-        timeLeft[3] = 0;
+        memset(timeBonus, '0', 3);
+        timeBonus[3] = 0;
         memset(bonusTitle, '0', 3);
         bonusTitle[3] = 0;
         memset(finalScore, '0', 3);
@@ -152,8 +152,8 @@ public:
         grade[3] = 0;
         memset(noBonusScore, '0', 3);
         noBonusScore[3] = 0;
-        memset(timeBonus, '0', 3);
-        timeBonus[3] = 0;
+        memset(timeLeft, '0', 3);
+        timeLeft[3] = 0;
         memset(challenge_complete_1, '0', 3);
         challenge_complete_1[3] = 0;
         memset(challenge_complete_2, '0', 3);
@@ -476,8 +476,8 @@ CSubTaskMgr* CrushMaster::CreateDeityTaskMgr(void) {
     return new ("subtaskmgr") CrushSubTaskMgr(this);
 }
 
-// Fills the result texts while layout is set: kills, and the bonus counted from timeBonus over to timeLeft in the 1 s
-// after start (timeBonus and bonusTitle blank with noBonus); then calls UpdateScore.
+// Fills the result texts while layout is set: kills, and the bonus counted from timeLeft over to timeBonus in the 1 s
+// after start (timeLeft and bonusTitle blank with noBonus); then calls UpdateScore.
 void CrushResults::Update(int score, int kills, int bonus) {
     if (layout) {
         int shown;
@@ -491,13 +491,13 @@ void CrushResults::Update(int score, int kills, int bonus) {
             n = Lerp(0.0f, 0.5f + bonus, t);
             shown = bonus - n;
         }
-        SafeSprintf(timeLeft, 0x14, "%d", n);
+        SafeSprintf(timeBonus, 0x14, "%d", n);
         if (noBonus) {
-            SafeStrCopy(timeBonus, "", 0x14);
+            SafeStrCopy(timeLeft, "", 0x14);
             SafeStrCopy(bonusTitle, "", 0x14);
         } else {
             static LocString s("ResultsOverlay:TIME_BONUS_CAPS");
-            FormatTime(timeBonus, 0x14, 2, shown);
+            FormatTime(timeLeft, 0x14, 2, shown);
             SafeStrCopy(bonusTitle, s.Get(), 0x14);
         }
         UpdateScore(score, bonus);
@@ -607,12 +607,12 @@ inline void CrushResults::Load(void) {
         MakeIntCmd("grade", &grade_event),
         MakeIntCmd("final_score", &final_score_event),
         CreateCommandWithText("kill_score", countText),
-        CreateCommandWithText("time_bonus", timeLeft),
+        CreateCommandWithText("time_bonus", timeBonus),
         CreateCommandWithText("time_bonus_title_caps", bonusTitle),
         CreateCommandWithText("final_score", finalScore),
         CreateCommandWithText("grade", grade),
         CreateCommandWithText("final_score_no_time_bonus", noBonusScore),
-        CreateCommandWithText("time_left", timeBonus),
+        CreateCommandWithText("time_left", timeLeft),
         CreateCommandWithText("challenge_complete_1", challenge_complete_1),
         CreateCommandWithText("challenge_complete_2", challenge_complete_2),
         CreateCommandWithText("out_of_time_message", complete),
@@ -620,9 +620,9 @@ inline void CrushResults::Load(void) {
         gBindingEnd,
     };
     SafeStrCopy(noBonusScore, "100", 0x14);
-    SafeStrCopy(timeLeft, "50", 0x14);
+    SafeStrCopy(timeBonus, "50", 0x14);
     SafeStrCopy(finalScore, "150", 0x14);
-    FormatTime(timeBonus, 0x14, 2, 75.0f);
+    FormatTime(timeLeft, 0x14, 2, 75.0f);
     difficulty_level = GetDifficultyLevel() + 1;
     finish_animation = layout->Add("a_crush_finish.val", bindings);
     sBonus = CreateSound2D("pr_crushchal1.sfx", kSndClassCountdown);
