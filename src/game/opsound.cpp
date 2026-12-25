@@ -215,13 +215,13 @@ void ShowSoundOptions(void) {
 void SoundOptions::DrawCanvas(gxCanvas*) {}
 
 void SoundOptions::Enter(void) {
-    MenuStateWatchValue(this, 2, mixer, 4);
-    MenuStateWatchValue(this, 0, fx, 4);
-    MenuStateWatchValue(this, 1, quality, 4);
-    MenuStateWatchValue(this, 3, music, 4);
-    MenuStateWatchValue(this, 4, announcer, 4);
-    MenuStateWatchValue(this, 5, tire, 4);
-    MenuStateWatchValue(this, 6, video, 4);
+    WatchValue(2, mixer, 4);
+    WatchValue(0, fx, 4);
+    WatchValue(1, quality, 4);
+    WatchValue(3, music, 4);
+    WatchValue(4, announcer, 4);
+    WatchValue(5, tire, 4);
+    WatchValue(6, video, 4);
     UpdateMixerName();
 }
 

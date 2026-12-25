@@ -85,17 +85,10 @@ struct gxCanvas;
 // Prefix only. Factory allocation is 0x368 for StaticText and 0x374 for CustomText.
 // String storage starts at +0x268; its declared capacity and the unknown fields remain unproved.
 void DrawTabBoxBackground(float x, float y, float width, float height);
-void SelectNextNavItem(BottomBar* f);
-void UpdateNavigationSelection(BottomBar* f);
 
-void InitializeWidgetFragment(UIWidget* self, int left, int top, int right, int bottom, int kind);
-void UpdateWidgetBounds(UILabel* self);
 
-void InitializeWidgetFragment(UIWidget* self, int left, int top, int right, int bottom, int kind);
 
-void UpdateWidgetFadeAnimation(UIWidget* self);
 
-void SetWidgetSize(UIWidget* self, int width, int height);
 int AddWidgetNotify(UIWidget* self, int key, void* value, int bytes);
 void FocusNextFromWidget(UIWidget* self);
 void ClearWidgetWindowFocus(UIWidget* self);
@@ -118,10 +111,8 @@ inline void WidgetHide(UIWidget* self) {
         self->shown = 0;
     }
 }
-void UpdateWidgetFadeAnimation(UIWidget* self);
 
 
-void UpdateWidgetBounds(UILabel* self);
 
 // Window completion takes a signed result; the void* contexts passed to it hold small int results, never pointers.
 
@@ -142,8 +133,6 @@ void CopyClipBounds(const gxCanvas* self, gxClipRect* out);
 void SetBoundsFromRect(gxCanvas* self, const gxClipRect* in);
 void ClampBoundsToRegion(gxCanvas* self, int left, int top, int right, int bottom);
 
-void UpdateNumericDisplay(IntNumeric* self);
-void UpdateNumericDisplay(IntNumeric* self);
 
 
 
@@ -151,10 +140,8 @@ void UpdateNumericDisplay(IntNumeric* self);
 
 
 int MakeWidgetToken(int x, int y);
-void UpdateChoiceWidgetText(Multi* self);
 
 
-void UpdateChoiceWidgetText(Multi* self);
 
 
 
@@ -173,9 +160,7 @@ static inline void SetListViewport(ListViewport* view, int position) {
 static inline void SetListViewportValue(int position, ListViewport* view) {
     SetListViewport(view, position);
 }
-void UpdateListSelection(ListBox* self);
 
-void UpdateListSelection(ListBox* self);
 
 
 
@@ -218,7 +203,6 @@ void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int widt
 typedef UIContext CircularPoseTypedNew;
 
 
-u32 GetSelectionColor(BottomBar* self, int index);
 
 void RefreshNavSelection(UIWidget*);
 
@@ -232,7 +216,6 @@ typedef char CycleListSize28_391[sizeof(CycleList) == 28 ? 1 : -1];
 // Observed initialized foreign address view only; no storage or original container ownership.
 
 
-void UpdateRollingRows(ButtonList* self);
 // How far current is from low, as a fraction of the distance from low to high (absolute values).
 static inline float BandFraction(float current, float low, float high) {
     float extent = high - low;
@@ -242,7 +225,6 @@ static inline float BandFraction(float current, float low, float high) {
 
 
 void DrawTabFrame(gArtSet* image, float x, float y, float width, float height);
-void UpdateViewportDimensions(ModelWidget* widget, float dt);
 struct ModelAxisRangeNew {
     float minimum, maximum;
     inline float Span() const { return maximum - minimum; }
@@ -267,22 +249,15 @@ void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int widt
 
 
 
-void UpdateViewportDimensions(ModelWidget* widget, float dt);
 
 
 
-void LockSelectionPrefix(BottomBar* self);
 void UnlockSelectionPrefix(BottomBar* self);
 int GetSelectionCount(BottomBar* self);
 int GetSelectionGroup(BottomBar* self, int index);
 
-void UpdateFloatWidgetText(Numeric* self);
-void RefreshSpinCtlText(SpinCtl* self);
-void UpdateFormatWidgetText(SpinText* self);
-u32 GetSelectionColor(BottomBar* self, int index);
 
 
-int CheckHitAreaBounds(Slider* self, int x, int y);
 
 
 
@@ -304,11 +279,8 @@ void DrawTabBox(gArtSet* self, float x, float y, float width, float height);
 struct RollingRow {
     float current, previous, target;
 };
-void ScrollRollingRows(ButtonList* self, int delta);
 
 
-void InitTextBoxRotation(TextBox* self, float x, float y, float z);
-void SetAssetRotation(ControlButton* self, float x, float y, float z);
 void DrawTabBoxBackground(float x, float y, float width, float height);
 
 typedef UIContext FullDrawStatePrefix;
@@ -323,8 +295,6 @@ void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int widt
 
 
 
-void InitColumnWidget(Column* self, int width, int height, UITable* list, int column, const char* font, int flags,
-                      int value, int unused, int first, int second, int rowHeight, int third);
 static inline int InlineWidgetAbsolute(int value) {
     return value < 0 ? -value : value;
 }
@@ -333,7 +303,6 @@ static inline int InlineWidgetAbsolute(int value) {
 static inline float InlineWidgetInterpolate(float first, float last, float position, float duration) {
     return first + (position / duration) * (last - first);
 }
-void UpdateRollingRows(ButtonList* self);
 
 
 
@@ -414,25 +383,18 @@ extern unsigned char gControlButtonHackWarned;
 
 void DrawTabFrame(gArtSet* image, float x, float y, float width, float height);
 
-void InitializeArtWidget(ArtWidget* self, int mode, const char* text, int index, void* value, int color,
-                         bool nativeSize);
 
 
 
 
-void SetAssetRotation(ControlButton* self, float x, float y, float z);
-
-void InitTextBoxRotation(TextBox* self, float x, float y, float z);
 
 
 
 
-void InitColumnWidget(Column* self, int width, int height, UITable* list, int column, const char* font, int flags,
-                      int value, int unused, int first, int second, int rowHeight, int third);
 
 
 
-int GetControlGroup(UICustomControl* self);
+
 
 // A menu bar: the drop-down menus side by side, each with its label.
 struct MenuHitEntryNew {
@@ -444,7 +406,6 @@ struct MenuHitTableNew {
     int count;
 };
 
-void UpdateViewportDimensions(ModelWidget* widget, float dt);
 
 
 
@@ -471,59 +432,59 @@ void ClampBoundsToRegion(gxCanvas* self, int left, int top, int right, int botto
 }
 // Base of every menu widget: a rectangle, shown and enabled flags, fade timers, and a list of watched values.
 UIWidget::UIWidget(int l, int t, int r, int b, int k) {
-    InitializeWidgetFragment(this, l, t, r, b, k);
+    InitializeFragment(l, t, r, b, k);
     style = GetUIWidgetGroup();
     stylePtr = 0;
 }
 // Sets the widget's rectangle and kind from the description, takes the current widget group as its style and no style
 // pointer.
 UIWidget::UIWidget(UIDesc* desc) {
-    InitializeWidgetFragment(this, desc->x, desc->y, desc->x + desc->dx, desc->y + desc->dy, desc->kind);
+    InitializeFragment(desc->x, desc->y, desc->x + desc->dx, desc->y + desc->dy, desc->kind);
     style = GetUIWidgetGroup();
     stylePtr = 0;
 }
 // A new widget is shown and enabled, needs a first draw, and has no fade running (-1).
-void InitializeWidgetFragment(UIWidget* self, int left, int top, int right, int bottom, int kind) {
-    self->shown = 1;
-    self->enabled = 1;
-    self->fade_out_remaining = (-1.0f);
-    self->fade_in_remaining = (-1.0f);
-    self->fade_out_rate = (1.0f);
-    self->fade_in_rate = (1.0f);
-    self->dirty = 1;
-    self->group = 0;
-    self->hovered = 0;
-    self->propertyCount = 0;
-    self->left = left;
-    self->right = right;
-    self->top = top;
-    self->bottom = bottom;
-    self->kind = kind;
-    self->focused = 0;
-    self->window = 0;
+void UIWidget::InitializeFragment(int newLeft, int newTop, int newRight, int newBottom, int newKind) {
+    shown = 1;
+    enabled = 1;
+    fade_out_remaining = (-1.0f);
+    fade_in_remaining = (-1.0f);
+    fade_out_rate = (1.0f);
+    fade_in_rate = (1.0f);
+    dirty = 1;
+    group = 0;
+    hovered = 0;
+    propertyCount = 0;
+    left = newLeft;
+    right = newRight;
+    top = newTop;
+    bottom = newBottom;
+    kind = newKind;
+    focused = 0;
+    window = 0;
 }
 // Count the fade timers down by the UI frame time; at 0.01 a fade out hides the widget and a fade in shows it.
-void UpdateWidgetFadeAnimation(UIWidget* self) {
-    if (self->shown) {
-        if (self->fade_out_remaining >= (0.0f)) {
-            self->fade_out_remaining -= self->fade_out_rate * GetUIFrameTime();
-            if (self->fade_out_remaining <= (0.01f)) {
-                WidgetHide(self);
-                self->fade_out_remaining = (-1.0f);
+void UIWidget::UpdateFadeAnimation(void) {
+    if (shown) {
+        if (fade_out_remaining >= (0.0f)) {
+            fade_out_remaining -= fade_out_rate * GetUIFrameTime();
+            if (fade_out_remaining <= (0.01f)) {
+                WidgetHide(this);
+                fade_out_remaining = (-1.0f);
             }
         }
     } else
-        self->fade_out_remaining = (-1.0f);
-    if (!self->shown) {
-        if (self->fade_in_remaining >= (0.0f)) {
-            self->fade_in_remaining -= self->fade_in_rate * GetUIFrameTime();
-            if (self->fade_in_remaining <= (0.01f)) {
-                WidgetShow(self);
-                self->fade_in_remaining = (-1.0f);
+        fade_out_remaining = (-1.0f);
+    if (!shown) {
+        if (fade_in_remaining >= (0.0f)) {
+            fade_in_remaining -= fade_in_rate * GetUIFrameTime();
+            if (fade_in_remaining <= (0.01f)) {
+                WidgetShow(this);
+                fade_in_remaining = (-1.0f);
             }
         }
     } else
-        self->fade_in_remaining = (-1.0f);
+        fade_in_remaining = (-1.0f);
 }
 UIWidget::~UIWidget(void) {
     for (int i = 0; i < propertyCount; i++)
@@ -541,9 +502,9 @@ void UIWidget::MoveTo(int x, int y) {
 void UIWidget::MoveBy(int x, int y) {
     MoveTo(left + x, top + y);
 }
-void SetWidgetSize(UIWidget* self, int width, int height) {
-    self->right = self->left + width;
-    self->bottom = self->top + height;
+void UIWidget::SetSize(int width, int height) {
+    right = left + width;
+    bottom = top + height;
 }
 void UIWidget::DrawCanvas(void*) {}
 int UIWidget::HandleKey(int) {return 0;}
@@ -561,25 +522,25 @@ void UIWidget::Update(void) {
             PropertyChanged(properties[i].key, properties[i].value);
         }
     }
-    UpdateWidgetFadeAnimation(this);
+    UpdateFadeAnimation();
 }
 void UIWidget::UpdateBackground(void) {
-    UpdateWidgetFadeAnimation(this);
+    UpdateFadeAnimation();
 }
 // Under 0.1 s the widget is shown at once; otherwise a fade-in timer starts at 1 and runs out in duration seconds.
-void FadeInWidget(UIWidget* self, float duration) {
+void UIWidget::FadeIn(float duration) {
     if (duration < (0.1f)) {
-        WidgetShow(self);
+        WidgetShow(this);
         return;
     }
-    if (!self->shown && self->fade_in_remaining < (-0.1f)) {
-        self->fade_in_remaining = (1.0f);
+    if (!shown && fade_in_remaining < (-0.1f)) {
+        fade_in_remaining = (1.0f);
         duration = duration > (0.1f) ? duration : (0.1f);
-        self->fade_in_rate = (1.0f) / duration;
+        fade_in_rate = (1.0f) / duration;
     }
-    self->fade_out_remaining = (-1.0f);
+    fade_out_remaining = (-1.0f);
 }
-// Same as FadeInWidget, for hiding.
+// Same as UIWidget::FadeIn, for hiding.
 void AnimateWidgetFadeOut(UIWidget* self, float duration) {
     if (duration < (0.1f)) {
         WidgetHide(self);
@@ -655,27 +616,27 @@ void UILabel::Draw(void) {
                    1.0f);
 }
 // Grows the label's rectangle to fit its text and moves the text position to match.
-void UpdateWidgetBounds(UILabel* self) {
-    int left, top, right, bottom;
-    const char* text = self->Text();
-    ConvertTextRect(self->textStyle, text, self->textX + self->left, self->textY + self->top, &left, &top, &right,
-                    &bottom);
-    left = MinI(left, self->left);
-    int oldLeft = self->left;
-    right = MaxI(right, oldLeft + self->Width());
-    top = MinI(top, self->top);
-    bottom = MaxI(bottom, self->bottom);
-    self->textX += self->left - left;
-    self->textY += self->top - top;
-    self->MoveTo(left, top);
-    SetWidgetSize(self, right - left, bottom - top);
+void UILabel::UpdateWidgetBounds(void) {
+    int newLeft, newTop, newRight, newBottom;
+    const char* text = Text();
+    ConvertTextRect(textStyle, text, textX + left, textY + top, &newLeft, &newTop, &newRight,
+                    &newBottom);
+    newLeft = MinI(newLeft, left);
+    int oldLeft = left;
+    newRight = MaxI(newRight, oldLeft + Width());
+    newTop = MinI(newTop, top);
+    newBottom = MaxI(newBottom, bottom);
+    textX += left - newLeft;
+    textY += top - newTop;
+    MoveTo(newLeft, newTop);
+    SetSize(newRight - newLeft, newBottom - newTop);
 }
 CheckBox::CheckBox(int x, int y, const char* text, bool* flag, int style_id)
     : UILabel(x, y, 0, style_id, 0, 0) {
     strcpy(this->text, text);
     this->flag = flag;
     AddWidgetNotify(this, 0, flag, 1);
-    UpdateWidgetBounds(this);
+    UpdateWidgetBounds();
 }
 
 int CheckBox::HandleKey(int key) {
@@ -687,75 +648,75 @@ gText::gText(int x, int y, int width, UIImage* value, void* watched) : UIImageBu
 }
 gText::~gText(void) {}
 ArtWidget::ArtWidget(UIDesc* desc, const char* text, void* value) : UIWidget(desc) {
-    InitializeArtWidget(this, desc->flags, text, desc->field9c, value, desc->fielda0, desc->fielda4 != 0);
+    Initialize(desc->flags, text, desc->field9c, value, desc->fielda0, desc->fielda4 != 0);
 }
-void InitializeArtWidget(ArtWidget* self, int mode, const char* text, int index, void* value, int color,
-                         bool nativeSize) {
-    self->watched = (int*)value;
-    self->text = text;
-    self->color = color;
-    self->index = index;
-    self->mode = mode;
-    SafeStrCopy(self->cached, text, 32);
-    self->nativeSize = nativeSize;
-    self->font = 0;
-    self->scale = (1.0f);
-    const char* font = 0;
-    if (mode != 6 && mode != 3) font = (const char*)value;
+void ArtWidget::Initialize(int initMode, const char* initText, int initIndex, void* value, int initColor,
+                           bool initNativeSize) {
+    watched = (int*)value;
+    text = initText;
+    color = initColor;
+    index = initIndex;
+    mode = initMode;
+    SafeStrCopy(cached, initText, 32);
+    nativeSize = initNativeSize;
+    font = 0;
+    scale = (1.0f);
+    const char* fontName = 0;
+    if (initMode != 6 && initMode != 3) fontName = (const char*)value;
     float sharedWidth;
-    switch (mode) {
+    switch (initMode) {
         case 0:case 1:case 7:break;
         case 4:
-            if (font) {
-                self->font = gTextGetFont(font);
-                int height = GetGTextFontHeight(self->font);
+            if (fontName) {
+                font = gTextGetFont(fontName);
+                int height = GetGTextFontHeight(font);
                 height = MaxI(1, height);
-                sharedWidth = (float)self->Width() / (float)height;
-                float width = CalculateTextWidth(self->font, text, (1.0f));
+                sharedWidth = (float)Width() / (float)height;
+                float width = CalculateTextWidth(font, initText, (1.0f));
                 width = width > (1.0f) ? width : (1.0f);
-                float other = (float)(self->bottom - self->top) / width;
-                self->scale = MinF(sharedWidth, other);
+                float other = (float)(bottom - top) / width;
+                scale = MinF(sharedWidth, other);
             }
             break;
         case 2:
-            if (font) {
-                self->font = gTextGetFont(font);
-                int h = GetGTextFontHeight(self->font);
-                float height = (float)(self->bottom - self->top);
+            if (fontName) {
+                font = gTextGetFont(fontName);
+                int h = GetGTextFontHeight(font);
+                float height = (float)(bottom - top);
                 h = MaxI(1, h);
-                float scale = height / (float)h;
-                float width = CalculateTextWidth(self->font, text, (1.0f));
+                float fitScale = height / (float)h;
+                float width = CalculateTextWidth(font, initText, (1.0f));
                 sharedWidth = (1.0f);
                 if (width > sharedWidth) sharedWidth = width;
-                float other = (float)self->Width() / sharedWidth;
-                self->scale = MinF(scale, other);
+                float other = (float)Width() / sharedWidth;
+                scale = MinF(fitScale, other);
             }
             break;
         case 9:
-            self->image = gArtGet(text);
+            image = gArtGet(initText);
             break;
         case 3:
         case 6:
         case 8:
-            self->image = gArtGet(text);
-            if (value) AddWidgetNotify(self, 0, value, 4);
+            image = gArtGet(initText);
+            if (value) AddWidgetNotify(this, 0, value, 4);
             break;
         case 5:
-            if (font) {
-                self->font = gTextGetFont(font);
-                int h = GetGTextFontHeight(self->font);
-                float height = (float)(self->bottom - self->top);
+            if (fontName) {
+                font = gTextGetFont(fontName);
+                int h = GetGTextFontHeight(font);
+                float height = (float)(bottom - top);
                 h = MaxI(1, h);
-                float scale = height / (float)h;
-                float width = CalculateTextWidth(self->font, text, (1.0f));
+                float fitScale = height / (float)h;
+                float width = CalculateTextWidth(font, initText, (1.0f));
                 sharedWidth = (1.0f);
                 if (width > sharedWidth) sharedWidth = width;
-                float other = (float)self->Width() / sharedWidth;
-                self->scale = MinF(scale, other);
+                float other = (float)Width() / sharedWidth;
+                scale = MinF(fitScale, other);
             }
             break;
         default:
-            GamePanic("ArtWidget: unknown type %d", mode);
+            GamePanic("ArtWidget: unknown type %d", initMode);
             break;
     }
 }
@@ -1141,7 +1102,7 @@ StaticText::StaticText(int x, int y, const char* label, int style_id, int* value
     this->label = label;
     strcpy(text, label);
     this->value = value;
-    UpdateWidgetBounds(this);
+    UpdateWidgetBounds();
 }
 // Copy the label when its text changes, and resize the widget to fit.
 void StaticText::Update(void) {
@@ -1149,7 +1110,7 @@ void StaticText::Update(void) {
     const char* label = this->label;
     if (strcmp(label, text) != 0) {
         strcpy(text, label);
-        UpdateWidgetBounds(this);
+        UpdateWidgetBounds();
         WidgetMarkDirty(this);
     }
 }
@@ -1185,7 +1146,7 @@ CustomText::CustomText(RotatingChoiceDescriptorNew* desc, const char* label, int
     int resource = AllocUIStyle(&spec);
     this->resource = resource;
     textStyle = resource;
-    UpdateWidgetBounds(this);
+    UpdateWidgetBounds();
     ValMatrix pose;
     pose.Identity();
     Vec input = {(float)desc->x - (320.0f), (240.0f) - (float)desc->y, 0.0f};
@@ -1229,26 +1190,26 @@ void CustomText::Draw(void) {
 }
 // One column of a table widget: reads cells from the provider.
 Column::Column(UIDesc* desc, UITable* provider, int column) : UIWidget(desc) {
-    InitColumnWidget(this, desc->dx, desc->dy, provider, column, desc->style, desc->flags, desc->offColor,
-                     desc->fielda4, desc->onColor, desc->highlightColor, (int)desc->scale, desc->field84);
+    InitWidget(desc->dx, desc->dy, provider, column, desc->style, desc->flags, desc->offColor, desc->fielda4,
+               desc->onColor, desc->highlightColor, (int)desc->scale, desc->field84);
 }
 
-void InitColumnWidget(Column* self, int width, int height, UITable* list, int column, const char* font, int flags,
-                      int value, int unused, int first, int second, int rowHeight, int third) {
+void Column::InitWidget(int width, int height, UITable* table, int columnIndex, const char* font, int flags,
+                        int value, int unused, int first, int second, int lineHeight, int third) {
     int horizontal = 0;
-    self->column = column;
-    self->list = list;
-    self->rowHeight = rowHeight;
-    self->image = 0;
+    column = columnIndex;
+    list = table;
+    rowHeight = lineHeight;
+    image = 0;
     int vertical = 0;
     if (flags & 4)
         horizontal = width / 2;
     else if (flags & 2)
         horizontal = width;
     if (flags & 0x60)
-        vertical = rowHeight;
+        vertical = lineHeight;
     else if (flags & 0x10)
-        vertical = rowHeight / 2;
+        vertical = lineHeight / 2;
     UIStyleInputFields spec = {};
     spec.fontName = font;
     spec.alignment_flags = flags;
@@ -1263,10 +1224,10 @@ void InitColumnWidget(Column* self, int width, int height, UITable* list, int co
     spec.on.background = third;
     spec.on.background_highlighted = horizontal;
     spec.on.text_effect = vertical;
-    self->style_id = AllocUIStyle(&spec);
-    self->iconOffset = (CalculateStyleTextHeight(self->style_id, "Foo") - 23) / 2;
-    AddWidgetNotify(self, 0, &list->changes, 4);
-    list->SetVisible(height / rowHeight);
+    style_id = AllocUIStyle(&spec);
+    iconOffset = (CalculateStyleTextHeight(style_id, "Foo") - 23) / 2;
+    AddWidgetNotify(this, 0, &table->changes, 4);
+    table->SetVisible(height / lineHeight);
 }
 Column::~Column(void) {
     ReleaseUIStyleRecord(style_id);
@@ -1310,17 +1271,17 @@ Numeric::Numeric(int x, int y, float* value, float scale, const char* format, fl
     this->format = format;
     text[0] = 0;
     AddWidgetNotify(this, 0, value, 4);
-    UpdateFloatWidgetText(this);
+    UpdateFloatWidgetText();
 }
 // Formats value * scale + bias with the format, puts the locale's decimal separator in place of the periods, and
 // resizes the widget to the text.
-void UpdateFloatWidgetText(Numeric* self) {
-    sprintf(self->text, self->format, *self->value * self->scale + self->bias);
-    ReplacePeriodsWithSeparator(self->text);
-    UpdateWidgetBounds(self);
-    WidgetMarkDirty(self);
+void Numeric::UpdateFloatWidgetText(void) {
+    sprintf(text, format, *value * scale + bias);
+    ReplacePeriodsWithSeparator(text);
+    UpdateWidgetBounds();
+    WidgetMarkDirty(this);
 }
-void Numeric::PropertyChanged(int, void*) {UpdateFloatWidgetText(this);}
+void Numeric::PropertyChanged(int, void*) {UpdateFloatWidgetText();}
 SpinCtl::SpinCtl(int x, int y, OptionValue* target, int style_id, int left, int right, int lineY)
     : UILabel(x, y, 0, style_id, 0, 0), target(target) {
     this->left = left;
@@ -1330,7 +1291,7 @@ SpinCtl::SpinCtl(int x, int y, OptionValue* target, int style_id, int left, int 
     int size;
     target->GetPtr(&buffer, &size);
     if (size > 0) AddWidgetNotify(this, 0, buffer, size);
-    RefreshSpinCtlText(this);
+    RefreshText();
     focus = 0;
     token = MakeWidgetToken(x, y);
 }
@@ -1359,12 +1320,12 @@ void SpinCtl::Draw(void) {
         if (target->CanInc()) DrawImageFrame(right, selected, x, y, zero);
     }
 }
-void SpinCtl::PropertyChanged(int, void*) {RefreshSpinCtlText(this);}
+void SpinCtl::PropertyChanged(int, void*) {RefreshText();}
 // Formats the target's value into the text and resizes the widget.
-void RefreshSpinCtlText(SpinCtl* self) {
-    self->target->Format(self->text, 80);
-    UpdateWidgetBounds(self);
-    WidgetMarkDirty(self);
+void SpinCtl::RefreshText(void) {
+    target->Format(text, 80);
+    UpdateWidgetBounds();
+    WidgetMarkDirty(this);
 }
 // Only while focused: Right increases and Left decreases the target (the key sound is muted when the value did not
 // change); Up and Down move the menu selection when the window has more than one entry.
@@ -1419,7 +1380,7 @@ SpinText::SpinText(int x, int y, OptionValue* target, int style_id, int left, in
     int size;
     target->GetPtr(&buffer, &size);
     if (size > 0) AddWidgetNotify(this, 0, buffer, size);
-    UpdateFormatWidgetText(this);
+    UpdateFormatWidgetText();
     focus = 0;
     token = MakeWidgetToken(x, y);
 }
@@ -1452,12 +1413,12 @@ void SpinText::Draw(void) {
         if (target->CanInc()) DrawImageFrame(right, selected, x, y, (0.0f));
     }
 }
-void SpinText::PropertyChanged(int, void*) {UpdateFormatWidgetText(this);}
+void SpinText::PropertyChanged(int, void*) {UpdateFormatWidgetText();}
 // Formats the target's value into the text and resizes the widget.
-void UpdateFormatWidgetText(SpinText* self) {
-    self->target->Format(self->text, 80);
-    UpdateWidgetBounds(self);
-    WidgetMarkDirty(self);
+void SpinText::UpdateFormatWidgetText(void) {
+    target->Format(text, 80);
+    UpdateWidgetBounds();
+    WidgetMarkDirty(this);
 }
 // Only while focused. With the arrows showing, Right increases and Left decreases the target (the key sound is muted
 // when the value did not change); without them the arrow keys move the menu cursor when the window has more than one
@@ -1591,18 +1552,18 @@ IntNumeric::IntNumeric(int x, int y, int* value, float scale, const char* format
     this->format = format;
     text[0] = 0;
     AddWidgetNotify(this, 0, value, 4);
-    UpdateNumericDisplay(this);
+    UpdateDisplay();
 }
 // Formats bias + value * scale, rounded to an integer, puts the locale's decimal separator in place of the periods,
 // and resizes the widget.
-void UpdateNumericDisplay(IntNumeric* self) {
-    float number = self->bias + (float)*self->value * self->scale;
-    sprintf(self->text, self->format, (int)((0.5f) + number));
-    ReplacePeriodsWithSeparator(self->text);
-    UpdateWidgetBounds(self);
-    WidgetMarkDirty(self);
+void IntNumeric::UpdateDisplay(void) {
+    float number = bias + (float)*value * scale;
+    sprintf(text, format, (int)((0.5f) + number));
+    ReplacePeriodsWithSeparator(text);
+    UpdateWidgetBounds();
+    WidgetMarkDirty(this);
 }
-void IntNumeric::PropertyChanged(int, void*) {UpdateNumericDisplay(this);}
+void IntNumeric::PropertyChanged(int, void*) {UpdateDisplay();}
 Multi::Multi(int x, int y, int* value, const char* list, int style_id, int first, int second, int arrow_y)
     : UILabel(x, y, 0, style_id, 0, 0) {
     this->first = first;
@@ -1616,7 +1577,7 @@ Multi::Multi(int x, int y, int* value, const char* list, int style_id, int first
         list += strlen(list) + 1;
     }
     AddWidgetNotify(this, 0, value, 4);
-    UpdateChoiceWidgetText(this);
+    UpdateChoiceWidgetText();
     focus = 0;
     token = MakeWidgetToken(x, y);
 }
@@ -1715,16 +1676,16 @@ void Multi::DrawCanvas(void* context) {
     UILabel::DrawCanvas(context);
 }
 void Multi::PressPrimary(int, int) {}
-void Multi::PropertyChanged(int, void*) {UpdateChoiceWidgetText(this);}
+void Multi::PropertyChanged(int, void*) {UpdateChoiceWidgetText();}
 // Sets the text to the current choice ("???" when the value is out of range) and resizes the widget.
-void UpdateChoiceWidgetText(Multi* self) {
-    int value = *self->value;
-    if (value >= 0 && value < self->count)
-        strcpy(self->text, self->choices[value]);
+void Multi::UpdateChoiceWidgetText(void) {
+    int choice = *value;
+    if (choice >= 0 && choice < count)
+        strcpy(text, choices[choice]);
     else
-        strcpy(self->text, "???");
-    UpdateWidgetBounds(self);
-    WidgetMarkDirty(self);
+        strcpy(text, "???");
+    UpdateWidgetBounds();
+    WidgetMarkDirty(this);
 }
 CustomMulti::CustomMulti(int x, int y, int* value, const char* list, const char* first, int second, int third,
                          int fourth)
@@ -1741,7 +1702,7 @@ CustomMulti::CustomMulti(int x, int y, int* value, const char* list, const char*
     int resource = AllocUIStyle(&spec);
     this->resource = resource;
     textStyle = resource;
-    UpdateWidgetBounds(this);
+    UpdateWidgetBounds();
 }
 CustomMulti::~CustomMulti(void) {ReleaseUIStyleRecord(resource);}
 MutableMulti::MutableMulti(int x, int y, int dx, int dy, int text_style_id, MenuWidget* provider)
@@ -1908,7 +1869,7 @@ ListBox::ListBox(int x, int y, int width, int height, StringList* list, int* sel
         view->total = list->used;
         view->page = rows;
         AddWidgetNotify(this, 0, view, 12);
-        UpdateListSelection(this);
+        UpdateSelection();
     }
     AddWidgetNotify(this, 0, selected, 4);
     AddWidgetNotify(this, 0, &list->added, 4);
@@ -2020,46 +1981,46 @@ int ListBox::HandleKey(int key) {
     switch (key) {
         case kKeyUp:
             if (*this->selected > 0) --*this->selected;
-            UpdateListSelection(this);
+            UpdateSelection();
             return 1;
         case kKeyDown:
             if (*this->selected + 1 < this->list->used) ++*this->selected;
-            UpdateListSelection(this);
+            UpdateSelection();
             return 1;
         case kKeyPageDown: {
             int last = this->list->used - 1;
             int next = *this->selected + view->page;
             *this->selected = MinI(last, next);
             SetListViewport(view, view->start + view->page);
-            UpdateListSelection(this);
+            UpdateSelection();
             return 1;
         }
         case kKeyPageUp: {
             int next = *this->selected - view->page;
             *this->selected = MaxI(0, next);
             SetListViewport(view, view->start - view->page);
-            UpdateListSelection(this);
+            UpdateSelection();
             return 1;
         }
         case kKeyHome:
             *this->selected = 0;
-            UpdateListSelection(this);
+            UpdateSelection();
             return 1;
         case kKeyEnd:
             *this->selected = this->list->used - 1;
-            UpdateListSelection(this);
+            UpdateSelection();
             return 1;
     }
     return 0;
 }
 // Scrolls the view so that the selected row is shown.
-void UpdateListSelection(ListBox* self) {
-    if (!self->view) return;
-    if (*self->selected > self->view->start + self->view->page - 1) {
-        SetListViewport(self->view, *self->selected - self->view->page + 1);
+void ListBox::UpdateSelection(void) {
+    if (!view) return;
+    if (*selected > view->start + view->page - 1) {
+        SetListViewport(view, *selected - view->page + 1);
     }
-    if (*self->selected < self->view->start) {
-        SetListViewportValue(*self->selected, self->view);
+    if (*selected < view->start) {
+        SetListViewportValue(*selected, view);
     }
 }
 
@@ -2076,9 +2037,9 @@ void DropdownList::DrawCanvas(void* context) {
         MoveTo(left, bottom + 3);
         int height = bottom - top;
         int width = Width();
-        SetWidgetSize(this, this->width, this->height);
+        SetSize(this->width, this->height);
         ListBox::DrawCanvas(context);
-        SetWidgetSize(this, width, height);
+        SetSize(width, height);
         MoveTo(left, top * 2 - 3 - bottom);
     }
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
@@ -2109,7 +2070,7 @@ Input::Input(int x, int y, int width, int height, char* buffer, int capacity, in
     cursor = strlen(buffer);
     AddWidgetNotify(this, 0, buffer, this->capacity * this->stride);
     if (second) {
-        SetWidgetSize(this, Width(), GetImageHeight(second));
+        SetSize(Width(), GetImageHeight(second));
     }
 }
 // Never called (stripped from the game); kept because the game has its message. Its body is unproven.
@@ -2255,7 +2216,7 @@ CDetect::CDetect(int x, int y, const char* action, Binding* value, int style_id)
     this->value = value;
     GetBindingText(buffer, 24, value);
     AddWidgetNotify(this, 0, value, 16);
-    UpdateWidgetBounds(this);
+    UpdateWidgetBounds();
 }
 // Control-detect field: shows the text of the binding being set.
 void CDetect::PropertyChanged(int, void*) {
@@ -2292,7 +2253,7 @@ void CDetect::ReleasePrimary(int, int) {
     desc.items = items;
     if (kUIDialogOk == UIDoMappedDialog(&desc, kUICentred, kUICentred, 1)) {
         strcpy(buffer, file->label);
-        UpdateWidgetBounds(this);
+        UpdateWidgetBounds();
     }
     ClearWidgetWindowFocus(this);
     WidgetMarkDirty(this);
@@ -2313,7 +2274,7 @@ Slider::Slider(int x, int y, int width, int height, float* value, float minimum,
     oldHeight = bottom - top;
     int newHeight = GetImageHeight(background);
     if (bottom - top > newHeight) newHeight = bottom - top;
-    SetWidgetSize(this, Width() - 1, newHeight);
+    SetSize(Width() - 1, newHeight);
     AddWidgetNotify(this, 0, value, 4);
     focus = 0;
     token = MakeWidgetToken(x, y);
@@ -2367,7 +2328,7 @@ int Slider::HandleKey(int key) {
 // While dragging and within 20 pixels of the slider, sets the value from the pointer's x relative to the slider's
 // left edge (oldX), snapped to rate - 1 steps between minimum and maximum.
 void Slider::PointerMove(int x, int y) {
-    if (dragging && CheckHitAreaBounds(this, x, y)) {
+    if (dragging && CheckHitAreaBounds(x, y)) {
         float raw = minimum + ((((float)(x - oldX)) * (maximum - minimum)) / ((float)(oldWidth - (oldWidth / rate))));
         int steps = rate - 1;
         float snapped = (float)(int)((0.005f) + (float)steps * (raw - minimum) / (maximum - minimum));
@@ -2381,9 +2342,9 @@ void Slider::PointerMove(int x, int y) {
         *this->value = value;
     }
 }
-int CheckHitAreaBounds(Slider* self, int x, int y) {
-    return x >= self->oldX - 20 && x < self->oldX + self->oldWidth + 20 && y >= self->oldY - 20 &&
-           y < self->oldY + self->oldHeight + 20;
+int Slider::CheckHitAreaBounds(int x, int y) {
+    return x >= oldX - 20 && x < oldX + oldWidth + 20 && y >= oldY - 20 &&
+           y < oldY + oldHeight + 20;
 }
 // Draws the background and the marker, the marker filled across (Width() - 11) times the value's place between
 // minimum and maximum.
@@ -2547,7 +2508,7 @@ IntSlider::IntSlider(int x, int y, int width, int height, int* value, int minimu
     background = gxGetImage("slider1.img");
     marker = gxGetImage("slider2.img");
     if (background) {
-        SetWidgetSize(this, Width(), GetImageHeight(background));
+        SetSize(Width(), GetImageHeight(background));
     }
     dragging = 0;
     focus = 0;
@@ -2661,9 +2622,9 @@ ScrollBar::ScrollBar(int x, int y, int width, int height, ListViewport* view, in
     this->MoveTo(this->left, this->top);
     if (!horizontal) {
         int width = GetImageWidth(this->track);
-        SetWidgetSize(this, width, this->bottom - this->top);
+        SetSize(width, this->bottom - this->top);
     } else {
-        SetWidgetSize(this, this->Width(), GetImageHeight(this->track));
+        SetSize(this->Width(), GetImageHeight(this->track));
     }
     this->view = view;
     this->horizontal = horizontal;
@@ -2866,13 +2827,13 @@ void MarkParentWidgetDirty(UICustomControl* self) {
     UIWidget* parent = self->widget;
     if (parent) WidgetMarkDirty(parent);
 }
-void MenuStateWatchValue(UICustomControl* self, int key, void* value, int size) {
-    AddWidgetNotify(self->widget, key, value, size);
+void UICustomControl::WatchValue(int key, void* value, int size) {
+    AddWidgetNotify(widget, key, value, size);
 }
-// The number of the widget's group (the index of its one set bit); anything else is a fatal error. The panic text gives
-// the game's own name for it, UICustomControl::GetGroup.
-int GetControlGroup(UICustomControl* self) {
-    unsigned int group = self->widget->group;
+// The number of the widget's group (the index of its one set bit); anything else is a fatal error. The name is the
+// game's own (its panic text).
+int UICustomControl::GetGroup(void) {
+    unsigned int group = widget->group;
     for (int index = 0; index < 32; index++) {
         if (group == (1u << index)) return index;
     }
@@ -3218,7 +3179,7 @@ void BottomBar::Draw(void) {
             }
         } else {
             DrawColoredText(labels[i], font, shadow + x, y - shadow, 0xff000000u, 12, scale, (0.0f), (1.0f));
-            u32 color = GetSelectionColor(this, i);
+            u32 color = GetSelectionColor(i);
             DrawColoredText(labels[i], font, x, y, color, 12, scale, (0.0f), (1.0f));
             float w = widths[i];
             x += period + w * half;
@@ -3244,54 +3205,54 @@ void BottomBar::Draw(void) {
     DrawColoredQuad(0x96aaaaaau, left, (y - height) - (2.0f), left + width, (y - height) - 4.0f, (0.0f));
     DrawColoredQuad(0x96aaaaaau, (left + width) - (2.0f), y - (2.0f), left + width, (y - height) - 4.0f, (0.0f));
     DrawColoredText(labels[selected], font, 4.0f + selectedX, y - 4.0f, 0xff000000u, 12, scale, (0.0f), (1.0f));
-    u32 color = GetSelectionColor(this, selected);
+    u32 color = GetSelectionColor(selected);
     DrawColoredText(labels[selected], font, (2.0f) + selectedX, y - (2.0f), color, 12, scale, (0.0f), (1.0f));
 }
 // Moves the selection to the next available item to the right, or if there is none, to the first available one from
 // the left.
-void SelectNextNavItem(BottomBar* f) {
-    int selected = *f->selected;
-    int i = selected + 1;
-    int count = f->count;
-    for (int step = 1; i < count; i++, step++) {
-        if (f->available[*f->selected + step]) {
-            *f->selected += step;
-            return RefreshNavSelection(f);
+void BottomBar::SelectNextNavItem(void) {
+    int current = *selected;
+    int i = current + 1;
+    int itemCount = count;
+    for (int step = 1; i < itemCount; i++, step++) {
+        if (available[*selected + step]) {
+            *selected += step;
+            return RefreshNavSelection(this);
         }
     }
-    for (int step = selected; step > 0; step--) {
-        if (f->available[*f->selected - step]) {
-            *f->selected -= step;
-            return RefreshNavSelection(f);
+    for (int step = current; step > 0; step--) {
+        if (available[*selected - step]) {
+            *selected -= step;
+            return RefreshNavSelection(this);
         }
     }
 }
 // Moves the selection to the next available item to the left, or if there is none, to the last available one from the
 // right.
-void UpdateNavigationSelection(BottomBar* f) {
-    int selected = *f->selected;
-    for (int step = 1; selected - step >= 0; step++) {
-        if (f->available[*f->selected - step]) {
-            *f->selected -= step;
-            RefreshNavSelection(f);
+void BottomBar::UpdateNavigationSelection(void) {
+    int current = *selected;
+    for (int step = 1; current - step >= 0; step++) {
+        if (available[*selected - step]) {
+            *selected -= step;
+            RefreshNavSelection(this);
             return;
         }
     }
-    for (int step = f->count - selected - 1; step > 0; step--) {
-        if (f->available[*f->selected + step]) {
-            *f->selected += step;
-            RefreshNavSelection(f);
+    for (int step = count - current - 1; step > 0; step--) {
+        if (available[*selected + step]) {
+            *selected += step;
+            RefreshNavSelection(this);
             return;
         }
     }
 }
 // The colour of item index: translucent gray 0xE6969696 when locked, else gray 0xFF9F9F9F, white if available, or
 // 0xFFFFD03F when it is the selected one at pulse 1.
-u32 GetSelectionColor(BottomBar* self, int index) {
-    if (self->locked) return 0xe6969696u;
+u32 BottomBar::GetSelectionColor(int index) {
+    if (locked) return 0xe6969696u;
     u32 color = 0xff9f9f9fu;
-    if (self->available[index]) color = 0xffffffffu;
-    if (index == *self->selected && (1.0f) == self->pulse) color = 0xffffd03fu;
+    if (available[index]) color = 0xffffffffu;
+    if (index == *selected && (1.0f) == pulse) color = 0xffffd03fu;
     return color;
 }
 void BottomBar::Update(void) {
@@ -3304,16 +3265,16 @@ int BottomBar::HandleKey(int key) {
     if (locked) return 0;
     switch (key) {
         case kKeyLeft:
-            UpdateNavigationSelection(this);
+            UpdateNavigationSelection();
             return 1;
         case kKeyRight:
-            SelectNextNavItem(this);
+            SelectNextNavItem();
             return 1;
     }
     return 0;
 }
-void LockSelectionPrefix(BottomBar* self) {
-    self->locked = 1;
+void BottomBar::LockSelectionPrefix(void) {
+    locked = 1;
 }
 void UnlockSelectionPrefix(BottomBar* self) {
     self->locked = 0;
@@ -3358,10 +3319,10 @@ int BarTab::HandleKey(int key) {
     if (*GetUiWindowOpenedFlag()) {
         switch (key) {
             case kKeyRight:
-                SelectNextNavItem(this);
+                SelectNextNavItem();
                 return 1;
             case kKeyLeft:
-                UpdateNavigationSelection(this);
+                UpdateNavigationSelection();
                 return 1;
         }
     }
@@ -3372,7 +3333,7 @@ void BarTab::Draw(void) {
     if (*GetUiWindowOpenedFlag())
         UnlockSelectionPrefix(this);
     else
-        LockSelectionPrefix(this);
+        LockSelectionPrefix();
     BottomBar::Draw();
 }
 int BarTab::CanFocus(void) {return 1;}
@@ -3657,7 +3618,7 @@ TextBox::TextBox(const char* context, UIDesc* desc) : UIWidget(desc) {
     memcpy(&y, &desc->fielda8, 4);
     memcpy(&z, &desc->fieldac, 4);
     if (!(FAbs(x) <= FLT_EPSILON && FAbs(y) <= FLT_EPSILON && FAbs(z) <= FLT_EPSILON))
-        InitTextBoxRotation(this, x, y, z);
+        InitRotation(x, y, z);
 }
 // Deletes its UI context (asset) when it owns it, releases the font, drops the text pointer and clears the text.
 TextBox::~TextBox(void) {
@@ -3668,14 +3629,14 @@ TextBox::~TextBox(void) {
     strcpy(text, "");
 }
 // Gives the text box its own UI context (asset) turned by the three angles (in degrees).
-void InitTextBoxRotation(TextBox* self, float x, float y, float z) {
-    self->owned = 1;
-    self->asset = CreateIdentityUIContext();
+void TextBox::InitRotation(float x, float y, float z) {
+    owned = 1;
+    asset = CreateIdentityUIContext();
     ValVec3 rotation;
     rotation.x = DegToRad(x);
     rotation.y = DegToRad(y);
     rotation.z = DegToRad(z);
-    TurnEuler(&self->asset->xf.rot, rotation);
+    TurnEuler(&asset->xf.rot, rotation);
 }
 // The start of the next character: 3 bytes on after a lead byte 0xE0 to 0xEF, 2 after 0xC0 to 0xDF, else 1.
 static inline const char* NextResourceTextGlyphNew(const char* text) {
@@ -3838,58 +3799,58 @@ void ButtonList::OnAddedToWindow(void) {
 void ButtonList::Update(void) {UIWidget::Update();}
 // Moves the rows of a rolling button list toward their target positions over 0.2 s. Direction 1 rolls rows toward
 // lower positions and 2 toward higher ones; a row that leaves the lower or upper bound wraps around by one period.
-void UpdateRollingRows(ButtonList* self) {
-    if (self->direction) {
+void ButtonList::UpdateRollingRows(void) {
+    if (direction) {
         float now = GetElapsedSeconds();
-        if (self->stamp > now) self->stamp = now - 0.2f;
-        float elapsed = now - self->stamp;
-        if (elapsed > 0.2f) {
-            for (int i = 0; i < self->list->rows; i++) {
-                float target = self->rows[i].target;
-                self->rows[i].current = target;
-                self->rows[i].previous = target;
+        if (stamp > now) stamp = now - 0.2f;
+        float age = now - stamp;
+        if (age > 0.2f) {
+            for (int i = 0; i < list->rows; i++) {
+                float target = rows[i].target;
+                rows[i].current = target;
+                rows[i].previous = target;
             }
-            self->direction = 0;
+            direction = 0;
         } else {
-            for (int i = 0; i < self->list->rows; i++) {
-                switch (self->direction) {
+            for (int i = 0; i < list->rows; i++) {
+                switch (direction) {
                     case 0:
                         break;
                     case 2:
-                        if (self->rows[i].target > self->rows[i].previous)
-                            self->rows[i].current =
-                                InlineWidgetInterpolate(self->rows[i].previous, self->rows[i].target, elapsed, 0.2f);
-                        else if (self->rows[i].target < self->rows[i].previous) {
-                            if (self->rows[i].current > self->rows[i].target)
-                                self->rows[i].current = InlineWidgetInterpolate(
-                                    self->rows[i].previous, self->upper + (self->rows[i].target - self->lower), elapsed,
+                        if (rows[i].target > rows[i].previous)
+                            rows[i].current =
+                                InlineWidgetInterpolate(rows[i].previous, rows[i].target, age, 0.2f);
+                        else if (rows[i].target < rows[i].previous) {
+                            if (rows[i].current > rows[i].target)
+                                rows[i].current = InlineWidgetInterpolate(
+                                    rows[i].previous, upper + (rows[i].target - lower), age,
                                     0.2f);
-                            else if (self->rows[i].current < self->rows[i].target)
-                                self->rows[i].current =
-                                    InlineWidgetInterpolate(self->lower - (self->upper - self->rows[i].previous),
-                                                            self->rows[i].target, elapsed, 0.2f);
+                            else if (rows[i].current < rows[i].target)
+                                rows[i].current =
+                                    InlineWidgetInterpolate(lower - (upper - rows[i].previous),
+                                                            rows[i].target, age, 0.2f);
                         }
                         break;
                     case 1:
-                        if (self->rows[i].target < self->rows[i].previous)
-                            self->rows[i].current =
-                                InlineWidgetInterpolate(self->rows[i].previous, self->rows[i].target, elapsed, 0.2f);
-                        else if (self->rows[i].target > self->rows[i].previous) {
-                            if (self->rows[i].current < self->rows[i].target)
-                                self->rows[i].current = InlineWidgetInterpolate(
-                                    self->rows[i].previous, self->lower - (self->upper - self->rows[i].target), elapsed,
+                        if (rows[i].target < rows[i].previous)
+                            rows[i].current =
+                                InlineWidgetInterpolate(rows[i].previous, rows[i].target, age, 0.2f);
+                        else if (rows[i].target > rows[i].previous) {
+                            if (rows[i].current < rows[i].target)
+                                rows[i].current = InlineWidgetInterpolate(
+                                    rows[i].previous, lower - (upper - rows[i].target), age,
                                     0.2f);
-                            else if (self->rows[i].current > self->rows[i].target)
-                                self->rows[i].current =
-                                    InlineWidgetInterpolate(self->upper + (self->rows[i].previous - self->lower),
-                                                            self->rows[i].target, elapsed, 0.2f);
+                            else if (rows[i].current > rows[i].target)
+                                rows[i].current =
+                                    InlineWidgetInterpolate(upper + (rows[i].previous - lower),
+                                                            rows[i].target, age, 0.2f);
                         }
                         break;
                 }
-                if (self->rows[i].current > self->upper)
-                    self->rows[i].current -= self->period;
-                else if (self->rows[i].current < self->lower)
-                    self->rows[i].current += self->period;
+                if (rows[i].current > upper)
+                    rows[i].current -= period;
+                else if (rows[i].current < lower)
+                    rows[i].current += period;
             }
         }
     }
@@ -3931,7 +3892,7 @@ void ButtonList::Draw(void) {
     float falling_raw;
 
 
-    UpdateRollingRows(this);
+    UpdateRollingRows();
     // Advance focus fade timer and build the 9 vertical alpha/gray interpolation bands.
     if ((int) this->enabled == 0) {
         if ((FAbs(this->elapsed) <= FLT_EPSILON) || (GetElapsedSeconds() < this->nextStamp)) {
@@ -4058,13 +4019,13 @@ int ButtonList::HandleKey(int key) {
             break;
         case kKeyDown:
             list->Next();
-            ScrollRollingRows(this, -1);
+            ScrollRollingRows(-1);
             direction = 2;
             stamp = GetElapsedSeconds();
             return 1;
         case kKeyUp:
             list->Prev();
-            ScrollRollingRows(this, 1);
+            ScrollRollingRows(1);
             direction = 1;
             stamp = GetElapsedSeconds();
             return 1;
@@ -4084,12 +4045,12 @@ int ButtonList::WantsKey(int key) {
 }
 // Moves every row's target by delta lines, wrapping it by the period when it leaves the lower to upper range, and
 // keeps the old position for the roll.
-void ScrollRollingRows(ButtonList* self, int delta) {
-    for (int i = 0; i < self->list->rows; i++) {
-        self->rows[i].previous = self->rows[i].current;
-        self->rows[i].target -= self->lineHeight * (float)delta;
-        if (self->rows[i].target > self->upper) self->rows[i].target -= self->period;
-        if (self->rows[i].target < self->lower) self->rows[i].target += self->period;
+void ButtonList::ScrollRollingRows(int delta) {
+    for (int i = 0; i < list->rows; i++) {
+        rows[i].previous = rows[i].current;
+        rows[i].target -= lineHeight * (float)delta;
+        if (rows[i].target > upper) rows[i].target -= period;
+        if (rows[i].target < lower) rows[i].target += period;
     }
 }
 MenuBtn::MenuBtn(void* context, int x, int y, int dx, int dy, UIImage* child, int (*callback)(void*))
@@ -4219,7 +4180,7 @@ ControlButton::ControlButton(UIDesc* desc) : UIWidget(desc) {
     memcpy(&y, &desc->fielda8, 4);
     memcpy(&z, &desc->fieldac, 4);
     if (!(FAbs(x) <= FLT_EPSILON && FAbs(y) <= FLT_EPSILON && FAbs(z) <= FLT_EPSILON))
-        SetAssetRotation(this, x, y, z);
+        SetAssetRotation(x, y, z);
  }
  ControlButton::~ControlButton(void) {
      if (owned) DeleteUIContext(matrix);
@@ -4239,14 +4200,14 @@ void ControlButton::Draw(void) {
     if (owned) PopUIContext();
 }
 // Gives the button its own context turned by the three angles (in degrees).
-void SetAssetRotation(ControlButton* self, float x, float y, float z) {
-    self->owned = 1;
-    self->matrix = CreateIdentityUIContext();
+void ControlButton::SetAssetRotation(float xDeg, float yDeg, float zDeg) {
+    owned = 1;
+    matrix = CreateIdentityUIContext();
     ValVec3 rotation;
-    rotation.x = DegToRad(x);
-    rotation.y = DegToRad(y);
-    rotation.z = DegToRad(z);
-    TurnEuler(&self->matrix->xf.rot, rotation);
+    rotation.x = DegToRad(xDeg);
+    rotation.y = DegToRad(yDeg);
+    rotation.z = DegToRad(zDeg);
+    TurnEuler(&matrix->xf.rot, rotation);
 }
 // Loads the named texture (a missing one is reported); the layout's field9c / 10 is the seconds one fade between the
 // layers takes.
@@ -4615,10 +4576,10 @@ void ModelWidget::Update(void) {
         SafeStrCopy(lastName, name, 32);
         target->Load(lastName);
     }
-    UpdateViewportDimensions(this, GetUIFrameTime());
+    UpdateViewportDimensions(GetUIFrameTime());
 }
 void ModelWidget::UpdateBackground(void) {
-    UpdateViewportDimensions(this, GetUIFrameTime());
+    UpdateViewportDimensions(GetUIFrameTime());
 }
 void ModelWidget::PreDraw(void) {
     target->PreDraw();
@@ -4631,16 +4592,16 @@ void ModelWidget::Draw(void) {
 }
 // Maps the widget's rectangle from the 640 by 480 layout to the screen (kept inside it) and passes that viewport to
 // the target's Update.
-void UpdateViewportDimensions(ModelWidget* widget, float dt) {
-    int x = (int)MapScopeNew((float)gScreenWidth, (float)widget->left, 640.0f);
-    widget->viewX = MinI(x, gScreenWidth - 2);
-    int y = (int)MapScopeNew((float)gScreenHeight, (float)widget->top, 480.0f);
-    widget->viewY = MinI(y, gScreenHeight - 2);
-    int width = Round((float)gScreenWidth * (float)widget->Width() / 640.0f);
-    widget->viewWidth = MinI(width, gScreenWidth - widget->viewX);
-    int height = Round((float)gScreenHeight * (float)(widget->bottom - widget->top) / 480.0f);
-    widget->viewHeight = MinI(height, gScreenHeight - widget->viewY);
-    widget->target->Update(widget->viewX, widget->viewY, widget->viewWidth, widget->viewHeight, dt);
+void ModelWidget::UpdateViewportDimensions(float dt) {
+    int x = (int)MapScopeNew((float)gScreenWidth, (float)left, 640.0f);
+    viewX = MinI(x, gScreenWidth - 2);
+    int y = (int)MapScopeNew((float)gScreenHeight, (float)top, 480.0f);
+    viewY = MinI(y, gScreenHeight - 2);
+    int width = Round((float)gScreenWidth * (float)Width() / 640.0f);
+    viewWidth = MinI(width, gScreenWidth - viewX);
+    int height = Round((float)gScreenHeight * (float)(bottom - top) / 480.0f);
+    viewHeight = MinI(height, gScreenHeight - viewY);
+    target->Update(viewX, viewY, viewWidth, viewHeight, dt);
 }
 int ModelWidget::HandleKey(int) {
     return target->HandleKey();
@@ -4788,7 +4749,7 @@ inline void RichCaption::Update(void) {
         int oldWidth = Width();
         if (oldWidth > width) width = oldWidth;
         int height = GetFontTotalHeight(renderer);
-        SetWidgetSize(this, width, height);
+        SetSize(width, height);
         WidgetMarkDirty(this);
     }
 }

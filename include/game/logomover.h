@@ -47,7 +47,6 @@ void UIHideGroup(s32 group);
 void UIShowGroup(s32 group);
 void UIMoveGroup(s32 group, s32 x, s32 y);
 f32 GetUIFrameTime(void);
-int GetControlGroup(UICustomControl* self);  // the menu group that holds an item
 
 // A menu widget that eases into place over `time` seconds (0x60 bytes): the thank-you screen's logo
 // (popwarn.cpp), the event path's cup markers (evpath.cpp).
@@ -78,7 +77,7 @@ public:
     s32 GetY(void) const { return y; }
     virtual void Enter(void) {
         m.active = 1;
-        m.idx = GetControlGroup(this);
+        m.idx = GetGroup();
     }
     virtual void Exit(void) { m.active = 0; }
     // One frame of motion: shows/hides the menu item, applies a pending jump or move, eases toward the target.

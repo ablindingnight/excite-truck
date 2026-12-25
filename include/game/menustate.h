@@ -16,7 +16,7 @@ void MarkParentWidgetDirty(UICustomControl* self);
 
 // A menu widget's handler state. Menu items of type 5 point at one; derived handlers override the slots they need.
 // The constructor clears the widget before each derived constructor stores its vptr.
-// The class name is the game's own: GetControlGroup's panic text calls it UICustomControl::GetGroup.
+// The class name is the game's own: GetGroup's panic text calls it UICustomControl::GetGroup.
 class UICustomControl {
 public:
     UICustomControl(void) { widget = 0; }
@@ -47,6 +47,8 @@ public:
 
     void Finish(int result);
 
+    void WatchValue(int key, void* value, int size);
+    int GetGroup(void);  // the game's own name (its panic text)
     s32 x;      // offset 0x4
     s32 y;      // offset 0x8
     s32 w;      // offset 0xC

@@ -77,6 +77,10 @@ public:
     int Top(void) const { return top; }
     int Height(void) const { return bottom - top; }
 
+    void InitializeFragment(int newLeft, int newTop, int newRight, int newBottom, int newKind);
+    void UpdateFadeAnimation(void);
+    void SetSize(int width, int height);
+    void FadeIn(float duration);
     int left, top, right, bottom, kind;           // 0x04: bounds in layout pixels; kind is the constructor's last argument
     unsigned char hovered, focused, shown, enabled;           // 0x18: pointer over it, has keyboard focus, drawn, accepts input
     float fade_out_remaining, fade_in_remaining, fade_out_rate, fade_in_rate;       // 0x1C: fade timers run 1 to 0; -1 means no fade is running
@@ -109,6 +113,7 @@ public:
     virtual void Draw(void);
     virtual int Frame(void);                 // frame
     virtual const char* Text(void) = 0;     // text
+    void UpdateWidgetBounds(void);
     int textX, textY, background_depth, textStyle;   // 0x244: text x/y offsets, background depth, style ID
 };
 
@@ -351,6 +356,7 @@ public:
     virtual void DrawCanvas(void* context) {}
     virtual void Draw(void);
     virtual void Update(void);
+    void Initialize(int initMode, const char* initText, int initIndex, void* value, int initColor, bool initNativeSize);
     int mode;                    // 0x244
     union {                      // 0x248
         gArtSet* image;
@@ -444,6 +450,8 @@ public:
     Column(UIDesc* desc, UITable* provider, int column);
     virtual ~Column(void);
     virtual void Draw(void);
+    void InitWidget(int width, int height, UITable* table, int columnIndex, const char* font, int flags, int value,
+                    int unused, int first, int second, int lineHeight, int third);
     int style_id;                    // 0x244
     unsigned char gap248[8];     // 0x248
     int rowHeight;               // 0x250
@@ -476,6 +484,7 @@ public:
             int style_id);
     virtual void PropertyChanged(int, void*);
     virtual const char* Text(void) { return text; }
+    void UpdateFloatWidgetText(void);
     float scale, bias;           // 0x254
     float* value;                // 0x25C
     const char* format;          // 0x260
@@ -492,6 +501,7 @@ public:
     virtual void PropertyChanged(int, void*);
     virtual int Frame(void);
     virtual const char* Text(void) { return text; }
+    void RefreshText(void);
     char text[80];               // 0x254
     OptionValue* target;  // 0x2A4
     int* focus;                  // 0x2A8
@@ -508,6 +518,7 @@ public:
     virtual void PropertyChanged(int, void*);
     virtual int Frame(void);
     virtual const char* Text(void) { return text; }
+    void UpdateFormatWidgetText(void);
     char text[80];               // 0x254
     OptionValue* target;  // 0x2A4
     int* focus;                  // 0x2A8
@@ -550,6 +561,7 @@ public:
                int style_id);
     virtual void PropertyChanged(int, void*);
     virtual const char* Text(void) { return text; }
+    void UpdateDisplay(void);
     float scale, bias;           // 0x254
     int* value;                  // 0x25C
     const char* format;          // 0x260
@@ -584,6 +596,7 @@ public:
     virtual void PropertyChanged(int, void*);
     virtual int Frame(void);
     virtual const char* Text(void) { return text; }
+    void UpdateChoiceWidgetText(void);
     int* value;                  // 0x254
     int count;                   // 0x258
     int first, second, arrow_y;    // 0x25C
@@ -617,6 +630,7 @@ public:
     virtual int HandleKey(int key);
     virtual int CanFocus(void);
     virtual void Update(void);
+    void UpdateSelection(void);
     StringList* list;            // 0x244
     ListViewport* view;  // 0x248
     int unknown24C, columns, rows, rowHeight;  // 0x24C
@@ -697,6 +711,7 @@ public:
         hovered = 0;
     }
     virtual int HandleKey(int key);
+    int CheckHitAreaBounds(int x, int y);
     bool dragging;               // 0x244
     unsigned char gap245[3];
     float minimum, maximum;      // 0x248
@@ -806,6 +821,10 @@ public:
     virtual void Draw(void);
     virtual int HandleKey(int key);
     virtual void Update(void);
+    void SelectNextNavItem(void);
+    void UpdateNavigationSelection(void);
+    u32 GetSelectionColor(int index);
+    void LockSelectionPrefix(void);
     const char* labels[33];        // 0x244
     int count;                     // 0x2C8
     int* selected;                 // 0x2CC
@@ -900,6 +919,7 @@ public:
     TextBox(const char* context, UIDesc* desc);
     virtual ~TextBox(void);
     virtual void Draw(void);
+    void InitRotation(float x, float y, float z);
     const char* context;         // 0x244 the text it draws
     GTextFont* font;             // 0x248
     int style, flags;            // 0x24C
@@ -919,6 +939,8 @@ public:
     virtual int HandleKey(int key);
     virtual int WantsKey(int key);
     virtual void Update(void);
+    void UpdateRollingRows(void);
+    void ScrollRollingRows(int delta);
     CycleList* list;       // 0x244
     GTextFont* font;             // 0x248
     int count;                   // 0x24C
@@ -946,6 +968,7 @@ public:
     ControlButton(struct UIDesc* desc);
     virtual ~ControlButton(void);
     virtual void Draw(void);
+    void SetAssetRotation(float xDeg, float yDeg, float zDeg);
     gArtSet* image;              // 0x244
     float x, y, height, width;   // 0x248
     int mode;                    // 0x258
@@ -1022,6 +1045,7 @@ public:
     virtual int HandleKey(int);
     virtual void Update(void);
     virtual void UpdateBackground(void);
+    void UpdateViewportDimensions(float dt);
     const char* name;            // 0x244
     char lastName[32];           // 0x248
     MenuCustomView* target;      // 0x268
@@ -1032,8 +1056,6 @@ public:
 
 // widgets.cpp's functions that other files use, as it defines them.
 class UICustomControl;
-void FadeInWidget(UIWidget* self, float duration);
 void AnimateWidgetFadeOut(UIWidget* self, float duration);
-void MenuStateWatchValue(UICustomControl* self, int key, void* value, int size);
 
 #endif

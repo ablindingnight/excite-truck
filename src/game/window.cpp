@@ -670,7 +670,7 @@ void Window::ShowGroup(int group, f32 t) {
         hiddenGroups &= ~GetWidgetGroupMask(group);
         for (int i = 0; i < count; i++) {
             if (!(hiddenGroups & widgets[i]->group)) {
-                FadeInWidget(widgets[i], t);
+                widgets[i]->FadeIn(t);
                 n++;
             }
         }
