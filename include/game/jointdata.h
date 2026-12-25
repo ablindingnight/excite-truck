@@ -1,4 +1,4 @@
-// A model file's joint records ('MRJT' chunk), read by joint and obstacles. Names are guesses.
+// A model file's joint records ('MRJT' chunk), read by joint and obstacles.
 #ifndef GAME_JOINTDATA_H
 #define GAME_JOINTDATA_H
 

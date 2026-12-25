@@ -1,5 +1,4 @@
-// Model test screen: the debug model viewer ("ModelTest!"). Names are guesses
-// apart from the strings.
+// Model test screen: the debug model viewer ("ModelTest!").
 // Also a texture viewer; AppMain starts it when OptModelTest is set (-model_test).
 // Talks to: mrender, texture, keybd, joy, vidsetup.
 #include <math.h>

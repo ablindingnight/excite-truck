@@ -2,8 +2,7 @@
 // "no_wobble", a "drop_model" with its "count" and "drop_hit" height, and up to eight "efx_event_id%d"
 // events). When a car hits a tree the tree wobbles (one of eight shake slots tilts its matrix with a damped
 // sine for two seconds), the class's dropped models are thrown out with random velocity and spin, and the
-// events are posted; knocked-over trees are moved below the world and restored on reset. Names are guesses
-// apart from the strings.
+// events are posted; knocked-over trees are moved below the world and restored on reset.
 // Talks to: tree, trackobj, phystask, actseq, random.
 #include "game/raceopts.h"
 #include "game/faninfo.h"

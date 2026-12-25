@@ -2,7 +2,7 @@
 // strips along a bound (rows of coins, the rainbow strip cycles colours), coin boxes (a grid filling a four
 // point bound, its colour pattern by ring), single coins/stars at bound points and "poop" lists of loose
 // coins. Pickups are kept in groups (one per table, with a bounding circle) and drawn spinning; a car
-// collects a pickup when it falls in the car's footprint. Names are guesses apart from the strings.
+// collects a pickup when it falls in the car's footprint.
 // Talks to: betarace (scoring), arenabnd, ground, model, mrender.
 #include "game/ptrint.h"
 #include "game/pickup.h"

@@ -1,6 +1,6 @@
 #ifndef GAME_RINGCHAL_H
 #define GAME_RINGCHAL_H
-// ringchal.cpp's functions that other files call, as it defines them. Names are guesses.
+// ringchal.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 class GameMode;

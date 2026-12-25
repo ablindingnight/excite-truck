@@ -1,5 +1,5 @@
 // Preloaders: objects that link themselves into a list; a pass totals their sizes,
-// reserves the memory and has each one load. Names are guesses.
+// reserves the memory and has each one load.
 // Main function: LoadAllPreloaders. Used by: groundvis, tree (TreePreloader), ringchal.
 #include "game/xlobj.h"
 #include "game/common.h"

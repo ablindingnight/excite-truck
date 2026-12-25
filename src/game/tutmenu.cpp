@@ -1,5 +1,5 @@
 // Tutorial menu: picks a tutorial set, highlighting the sets already
-// passed, the current one and the locked ones. Names are guesses apart from the element names.
+// passed, the current one and the locked ones.
 // Layout "tutorial.lyt"; the sets are set1 to set4. Talks to: tutorial, ident, opsound.
 #include "game/common.h"
 #include "game/tutorial.h"

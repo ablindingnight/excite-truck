@@ -1,6 +1,5 @@
 // Memory: MemAlloc/MemFree and the global operator new/delete on top of two
 // "stackmem" heaps (MEM1/MEM2) with cookie-checked block headers, plus the light stack allocator.
-// Names are guesses.
 // Each allocation carries a text tag. Talks to: kernel, memarena; used everywhere.
 #include "game/prof.h"
 #include <stdio.h>
@@ -17,7 +16,7 @@
 #define STACK_COOKIE 'STKA'  // 'STKA'
 #define FILL_BYTE 0xE3
 
-// The light stack's block marks. The names are ours (no symbol or string names them).
+// The light stack's block marks.
 static const u32 kLightStackHeadMark = 0xAAAA5555;   // in front of each block
 static const u32 kLightStackTailMark = 0xFEEDFACE;   // behind each block
 static const u32 kLightStackFreedMark = 0x06630216;  // written over the head mark of a freed block

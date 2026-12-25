@@ -1,5 +1,5 @@
 // Tire sounds: the squeal voice, loud with the wheels' slip past a
-// threshold, plus the car's road sounds. Names are guesses apart from the file names.
+// threshold, plus the car's road sounds.
 // TireSound plays "squeal.sfx"; created per truck by carbody. Talks to: sound.
 #include "game/mem.h"
 #include "game/common.h"

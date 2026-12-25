@@ -1,4 +1,4 @@
-// Camera defaults: resets a 0x64-byte parameter block to its defaults. Names are guesses.
+// Camera defaults: resets a 0x64-byte parameter block to its defaults.
 #include <string.h>
 #include "game/common.h"
 #include "game/playerlook.h"

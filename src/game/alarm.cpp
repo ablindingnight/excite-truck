@@ -1,6 +1,6 @@
 // Alarm events: a queue of up to 64 timed callbacks, sorted by due time, fired once
-// per physics tick from UpdatePhysicsTick (phystask.cpp). Names are guesses apart from the "alarm_event"
-// allocation tag. Main functions: InitializeAlarmEvents, ProcessAlarmEvents, FreeAlarmEvents.
+// per physics tick from UpdatePhysicsTick (phystask.cpp).
+// Main functions: InitializeAlarmEvents, ProcessAlarmEvents, FreeAlarmEvents.
 #include "game/mem.h"
 #include "game/physics.h"
 #include "game/common.h"

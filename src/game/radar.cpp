@@ -1,6 +1,6 @@
 // Radar: draws the HUD radar - the background art, then a blip for each racing car (its own as the focus
 // blip), positioned by its offset from the camera rotated into the camera's heading, scaled and faded by
-// distance. Names are guesses apart from the art names.
+// distance.
 // Used by the crush mode. Talks to: mrender, ovlayout, phystask, world, crushmaster.
 #include "game/amaster.h"
 #include "game/common.h"

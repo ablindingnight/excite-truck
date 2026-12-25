@@ -1,6 +1,6 @@
 // Terrain chunks: the track's terrain split into chunks from
 // terchunk.val, streamed in a window around the nearest chunk to the camera, plus the far
-// models. Names are guesses apart from the file names, keys and messages.
+// models.
 // Talks to: model, res, mrender.
 #include "game/mem.h"
 #include <stdio.h>

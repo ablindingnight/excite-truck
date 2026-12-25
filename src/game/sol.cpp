@@ -2,7 +2,6 @@
 // quadtree (cells split until they are under 50 units, objects go into every cell their bounds touch),
 // then flattened into one "SOL" block of u16 tables - per cell the first/last entry and the first child
 // - that the collision code walks. Touching box ends are flagged first so joined boxes collide smoothly.
-// Names are guesses apart from the strings.
 // trackobj calls BuildStaticCollisionTable to build the SOL block.
 #include "game/sphcoll.h"
 #include <string.h>

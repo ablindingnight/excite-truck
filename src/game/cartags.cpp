@@ -1,5 +1,5 @@
 // Car name tags and map gems: draws each opponent's place/name above the car,
-// nearest last, and a gem for registered rivals. Names are guesses apart from the asset names.
+// nearest last, and a gem for registered rivals.
 // Assets: uifnt_o.gtx, mapgems.art.
 // Talks to: gtext, gart, mrender, carreg, dashhelper.
 #include "game/cammgr.h"

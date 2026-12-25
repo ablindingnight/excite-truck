@@ -1,6 +1,5 @@
 // Effect sequences: a .val list of timed effect elements (only flip
-// books so far), each placed at an offset and played over its time window. Names are guesses
-// apart from the keys and messages.
+// books so far), each placed at an offset and played over its time window.
 // Talks to: flipbook, res.
 #include "game/mem.h"
 #include <string.h>

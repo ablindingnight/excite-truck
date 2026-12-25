@@ -1,7 +1,6 @@
 // gArt: reference-counted 2D art sets. An art set is a texture plus a ".tab"
 // table of pictures (texture rectangles and sizes), drawn as screen quads; open sets are tracked so
-// they can be reported and freed at shutdown. Also a small set of named textures (dynotex). Names are
-// guesses apart from the strings.
+// they can be reported and freed at shutdown. Also a small set of named textures (dynotex).
 // Talks to: texture, res, uidraw, mrender; used across the menus and the HUD.
 #include "game/mem.h"
 #include <stdlib.h>

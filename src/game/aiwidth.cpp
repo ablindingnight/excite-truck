@@ -1,5 +1,5 @@
 // AI car spacing: half the current league's car length plus a one-foot margin.
-// Called by: aicar, aidriver, interlude, placecar. Names are guesses.
+// Called by: aicar, aidriver, interlude, placecar.
 #include "game/common.h"
 #include "game/aiwidth.h"
 #include "game/moduletag.h"

@@ -1,6 +1,6 @@
 // AI leagues: the four AI driver leagues (Dirt, Modified, Truck, Cup), each
 // loading "<name>.val" for its car width/length, the current league selection, and the player-to-driver
-// table. Names are guesses.
+// table.
 // Talks to: driver; used by aiwidth and the AI.
 #include "game/mem.h"
 #include <stdio.h>

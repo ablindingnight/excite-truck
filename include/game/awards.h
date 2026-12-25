@@ -1,6 +1,6 @@
 #ifndef GAME_AWARDS_H
 #define GAME_AWARDS_H
-// awards.cpp's functions that other files call, as it defines them. Names are guesses.
+// awards.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 #include "game/stattype.h"
 

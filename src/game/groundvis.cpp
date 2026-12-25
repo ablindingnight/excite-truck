@@ -1,6 +1,5 @@
 // Ground visibility: sets up and tears down the terrain subsystems,
 // keeps the active ground set, and walks the terrain quadtree to build per-frame visibility masks.
-// Names are guesses apart from the value keys and messages.
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.
 #include "game/objplace.h"
 #include "game/shadowvol.h"
@@ -769,7 +768,7 @@ static inline int InWorld(const ValVec3* p) {
     return p->x > -half && p->x < half && p->z > -half && p->z < half;
 }
 
-// World position to grid cell; the name is ours.
+// World position to grid cell.
 static inline int Grid(f32 v) { return v / gGroundCellSize; }
 static inline FanCell* CellAt(const ValVec3* p) {
     int x = Grid(p->x);

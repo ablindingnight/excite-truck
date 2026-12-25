@@ -1,5 +1,5 @@
 // A small association table: up to 16 (key, key) -> pointer entries with lookup,
-// insert and remove-by-value. Called by: ball, physics, playcar. Names are guesses.
+// insert and remove-by-value. Called by: ball, physics, playcar.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/assoc.h"

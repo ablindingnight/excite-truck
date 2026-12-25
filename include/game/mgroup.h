@@ -1,6 +1,6 @@
 #ifndef GAME_MGROUP_H
 #define GAME_MGROUP_H
-// mgroup.cpp's functions that other files call, as it defines them. Names are guesses.
+// mgroup.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 struct MorphGroup;

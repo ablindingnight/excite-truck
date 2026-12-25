@@ -1,6 +1,6 @@
 #ifndef GAME_PHYSREPLAY_H
 #define GAME_PHYSREPLAY_H
-// physreplay.cpp's functions that other files call, as it defines them. Names are guesses.
+// physreplay.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 // Only these three replay event meanings are proved.

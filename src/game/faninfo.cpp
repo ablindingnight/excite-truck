@@ -1,6 +1,6 @@
 // Fan info: per-cell terrain summaries on grids of 4..64 units (each cell's
 // dominant material, the materials present and a height), loaded from faninfo.fnf or computed from the
-// layer weights and terrain heights. Names are guesses apart from the file name and messages.
+// layer weights and terrain heights.
 // Talks to: heightfld, lweight, res.
 #include "game/mem.h"
 #include <string.h>

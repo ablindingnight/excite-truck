@@ -1,6 +1,5 @@
 // Joints: named joints from a model's MRJT chunks, pooled joint instances
-// with a local and a base transform, and their world matrices. Names are guesses apart from the
-// messages.
+// with a local and a base transform, and their world matrices.
 // Pool "Joint Pool". Talks to: model, res; used by cardmg, carmodel and drivmod.
 #include "game/mem.h"
 #include <stdio.h>

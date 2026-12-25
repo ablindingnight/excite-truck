@@ -1,7 +1,6 @@
 // Player car driver: the PlayerDriver/LocalCar side of the car code - input
 // to throttle/steer/brake, replay packet recording ("replaypkt"), force-feedback jolts ("ff_jolt"),
-// the hybrid control mode, and the per-car wrapper objects that forward to the physics car. Names
-// are guesses apart from the strings.
+// the hybrid control mode, and the per-car wrapper objects that forward to the physics car.
 // BuildLocalPlayerCar makes the player's SpringCar ("LocalCar (player)") with a HybridDriver wrapping a
 // PlayerDriver and an AI or park driver. PlayerDriver adds arcade assists and negates steering and roll in
 // mirror mode; its input always goes through a Recorder that stores each tick's input for replays.

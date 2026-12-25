@@ -3,7 +3,6 @@
 
 // A list of named textures drawn by id (gart.cpp; "dynotex" is its allocation tag). Shared by gart, evpath, multievt and
 // widgets, which each had their own view. Self-contained (built-in types only): widgets.cpp has its own u32 typedef.
-// Field names are guesses.
 class DynoTex {
 public:
     struct Entry {

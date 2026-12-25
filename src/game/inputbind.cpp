@@ -1,7 +1,6 @@
 // Input bindings: named controls ("Joystick Up", "Key_SPACE", ...) for the
 // pads, keyboard and mouse, their current and previous-frame values, edge detection, reading and
-// writing them as option strings and finding the control the player is pressing. Names are guesses
-// apart from the strings.
+// writing them as option strings and finding the control the player is pressing.
 // Talks to: options, eventq; used by controls.
 #include "game/vidsetup.h"
 #include <string.h>

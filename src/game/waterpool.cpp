@@ -1,6 +1,6 @@
 // Water pools: the flat water plane, rippling 3D pools (a damped wave
 // height field drawn as an environment-mapped strip mesh) and flat shallows, with wheel and body
-// splashes from the cars. Names are guesses apart from the file names, value keys and messages.
+// splashes from the cars.
 // Talks to: efxman, partman, trkefx, model, mrender, world.
 #include "game/mem.h"
 #include "game/partsys.h"

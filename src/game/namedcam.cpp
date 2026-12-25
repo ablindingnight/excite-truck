@@ -1,7 +1,6 @@
 // Named cameras: the named camera sets ("namedcam", "rddefault", "raceday",
 // "house") and the timed camera transitions ("physcam: Clock looped during camera transition!!").
-// Written partly against raw field offsets (the camera record layout is in game/camrec.h). Names are
-// guesses apart from the strings.
+// Written partly against raw field offsets (the camera record layout is in game/camrec.h).
 // Talks to: cammgr, camframe, phystask, loading, ground.
 #include "game/camfov.h"
 #include "game/namedcam.h"

@@ -1,7 +1,6 @@
 // Sparks and debris: short and long impact sparks drawn as streaks,
 // glass shards, terrain chunks thrown up by skidding or fast wheels, the debris chunk system,
-// paint splats and the explosion sequences. Names are guesses apart from the allocation tags,
-// file names and value keys.
+// paint splats and the explosion sequences.
 // Registers world event handlers for impact events. Talks to: efxman, event, partman, mrender, world.
 #include "game/chunks.h"
 #include "game/event.h"

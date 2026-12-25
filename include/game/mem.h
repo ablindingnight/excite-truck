@@ -1,6 +1,6 @@
 #ifndef GAME_MEM_H
 #define GAME_MEM_H
-// mem.cpp's functions that other files call, as it defines them. Names are guesses.
+// mem.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 #include "game/log.h"
 
@@ -46,7 +46,7 @@ struct HeapGuard {
 
 struct SimpleHeap;
 
-// In front of every allocation of a SimpleHeap. Names are guesses.
+// In front of every allocation of a SimpleHeap.
 struct HeapBlock {
     u32 magic;         // offset 0x0 (0xABCFEED0)
     s32 size;          // offset 0x4

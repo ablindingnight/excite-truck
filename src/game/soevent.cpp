@@ -1,8 +1,7 @@
 // Scripted-object events: "soevent" entries from race.res/sobj.val, trk_sobj.val
 // and trackwob.val, sorted by id. When a car hits a scripted object whose id has an event class, the
 // event can play hit effects (some held on the car for "dur" seconds, following it) and spawn up to 12
-// mutable physics objects ("chunk%d", see mutphob) thrown off the object. Names are guesses apart
-// from the strings.
+// mutable physics objects ("chunk%d", see mutphob) thrown off the object.
 // Talks to: mutphob, sphcoll, model, random, eve.
 #include "game/raceopts.h"
 #include "game/sphcoll.h"

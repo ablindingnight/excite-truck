@@ -1,4 +1,4 @@
-// A stripped unit: four empty functions and its statics. Names are guesses.
+// A stripped unit: four empty functions and its statics.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"

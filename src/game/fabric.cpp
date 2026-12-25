@@ -1,8 +1,7 @@
 // Fabric meshes ("mesh"): cloth flags and banners simulated as Verlet
 // particle grids with distance sticks and pinned anchors. Uniform meshes share the global wind,
 // non-uniform meshes ("flag") get a random per-particle wind field, and manual meshes are added from
-// a value table. FabricTMH is the track model handler that creates them from track objects. Names
-// are guesses apart from the strings.
+// a value table. FabricTMH is the track model handler that creates them from track objects.
 // Talks to: world, trkefx, efxman, mrender, texture, base64.
 #include "game/mem.h"
 #include <revolution/MTX/vec.h>

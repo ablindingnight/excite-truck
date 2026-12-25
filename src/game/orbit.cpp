@@ -3,8 +3,7 @@
 // min_lon and max_lon, and a "config" block. Each computer truck takes a free role and steers its speed
 // factor (and its lane: ideal line or the crazy line) toward that distance; far ahead or behind it gets
 // the park / suicide / infinite turbo / tree / low gravity flags. Near the finish the distances freeze,
-// and when the player cannot finish in time the "turtle" mode turns it all off. Names are guesses apart
-// from the strings.
+// and when the player cannot finish in time the "turtle" mode turns it all off.
 // Talks to: aicar, phystask, amaster, arenabnd, random.
 #include "game/orbit.h"
 #include "game/amaster.h"

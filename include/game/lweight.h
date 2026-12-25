@@ -1,6 +1,6 @@
 #ifndef GAME_LWEIGHT_H
 #define GAME_LWEIGHT_H
-// lweight.cpp's functions that other files call, as it defines them. Names are guesses.
+// lweight.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 u32 GetLayerWeight(short x, short z, int layer);

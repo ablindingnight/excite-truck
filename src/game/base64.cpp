@@ -1,5 +1,5 @@
 // Base64 decoding with a URL-ish alphabet ending in ",.": a lazily built reverse table,
-// 4-character groups, and whole-string decode. Called by: fabric, trackobj, valtable. Names are guesses.
+// 4-character groups, and whole-string decode. Called by: fabric, trackobj, valtable.
 #include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"

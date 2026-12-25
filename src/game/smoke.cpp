@@ -1,6 +1,6 @@
 // Car smoke: engine smoke by damage state, exhaust puffs from the
 // exhaust parts, fire smoke and radiator steam, plus the shared small/large fire smoke
-// emitters. Names are guesses apart from the allocation tags, emitter names and value keys.
+// emitters.
 // Managers: EngineSmokeMan, ExhaustSmokeMan, RadiatorSmokeMan, MiscSmokeMan. Talks to: efxman, partman.
 #include "game/raceopts.h"
 #include "game/mem.h"

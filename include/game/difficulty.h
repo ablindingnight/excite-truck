@@ -1,6 +1,6 @@
 #ifndef GAME_DIFFICULTY_H
 #define GAME_DIFFICULTY_H
-// difficulty.cpp's functions that other files call, as it defines them. Names are guesses.
+// difficulty.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 int GetDifficultyLevelIndex(const char* name);

@@ -1,6 +1,6 @@
 // Player profile slots ("IdentInfo"). The block is registered with the
 // save system under 'Idnt'; other modules register extra per-slot fields that live after it, and
-// get notified when the current slot changes. Names are guesses.
+// get notified when the current slot changes.
 // Other modules add their per-slot fields with IdentRegisterField.
 // Talks to: mcsys (save), locale; used by driver, achieve, stats and the menus.
 #include <string.h>

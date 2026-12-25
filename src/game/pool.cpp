@@ -1,5 +1,5 @@
 // Fixed-size object pool: a free list carved from one MemAlloc block (or a
-// caller-supplied buffer). Names are guesses.
+// caller-supplied buffer).
 // Main type: Pool (Init, Reset, Alloc, Free; "Panic: out of memory in pool(%s)"). Talks to: mem.
 #include "game/common.h"
 #include "game/mem.h"

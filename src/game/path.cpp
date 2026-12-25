@@ -1,7 +1,6 @@
 // Recorded paths: "PPth" path files (named paths of timed position + rotation
 // keys, byte-swapped on load when needed) and a follower that steps along one path in time and
-// evaluates the pose, velocity and angular velocity between two keys. Names are guesses apart from
-// the messages.
+// evaluates the pose, velocity and angular velocity between two keys.
 // Main type: PathFollower. Talks to: res; used by pathman.
 #include "game/path.h"
 #include <string.h>

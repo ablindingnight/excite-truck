@@ -1,6 +1,6 @@
 #ifndef GAME_NAMEENT_H
 #define GAME_NAMEENT_H
-// nameent.cpp's functions that other files call, as it defines them. Names are guesses.
+// nameent.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 int RunNameEntryMenu(char* name, int maxLen);

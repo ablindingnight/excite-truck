@@ -1,8 +1,7 @@
 // Network car: a CarBody driven by position packets from the other machine.
 // The last three packets ("netcar:ptab") give a position extrapolation and a velocity from the
 // derivative of the quadratic through them, and an orientation slerped between them; the car is
-// blended towards that each frame and snapped when a packet asks for it. Names are guesses apart
-// from the allocation tag.
+// blended towards that each frame and snapped when a packet asks for it.
 // Talks to: carbody (base), masslist, kernel (clock).
 #include "game/mem.h"
 #include "game/masslist.h"

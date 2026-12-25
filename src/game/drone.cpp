@@ -3,7 +3,7 @@
 // intervals, and the drone handlers ("LinearDroneTMH", "HermiteDroneTMH") whose managers own the
 // drones and move them along the paths: linear segments with interpolated speed and up vector, or
 // Hermite curves with slerped key orientations that loop, reverse (turning the key rotations around)
-// or restock at the end. Names are guesses apart from the strings.
+// or restock at the end.
 // Talks to: trkefx (track model handlers), model, mrender, random.
 #include "game/mem.h"
 #include <string.h>

@@ -1,6 +1,6 @@
 // UI objects ("UIObjects_impl"): a menu's named images, text styles and sounds,
 // each in a fixed list of 32 entries looked up by case-insensitive name, with drawing at an anchored
-// position, text style setup and sound playback. Names are guesses apart from the tags.
+// position, text style setup and sound playback.
 // Talks to: gart, gtext, sound, res.
 #include "game/mem.h"
 #include "game/uiobjs.h"

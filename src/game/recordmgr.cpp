@@ -3,7 +3,6 @@
 // 0x50-type entries), the race entry list copied from the race setup, and the end-of-race pass: mark the
 // unfinished cars, sort the entries (by score, or by best time in time trials), hand the leftover points
 // to the podium and award bonus points. The record manager hooks ("RecordMgr") are stubs in this build.
-// Names are guesses apart from the allocation tags.
 // Talks to: deity, amaster, betarace, world, physics.
 #include "game/amaster.h"
 #include "game/mem.h"

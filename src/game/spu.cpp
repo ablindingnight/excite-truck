@@ -217,7 +217,7 @@ extern unsigned char gSpuRunning;
 
 
 // Never called (stripped from the game): the ARAM allocator functions, kept because the game has their messages.
-// Names and bodies are guesses.
+// The bodies are guesses.
 void SpuAramMessages(int i, char *name, int size, unsigned int base, unsigned int end) {
     DebugPrint("reacquire %d!\n", i);
     GamePanic("Spu: Can't fit %s into ARAM (%d bytes)", name, size);
@@ -275,7 +275,7 @@ extern volatile unsigned char gSpuUpdating;
 extern "C" void AXSetVoiceAdpcmLoop(AXVPB *vpb, SpuAdpcmLoop *loop);
 
 // Never called (stripped from the game): ARQ and Spu test functions, kept because the game has their messages.
-// Names and bodies are guesses.
+// The bodies are guesses.
 void SpuTestMessages(void *req, void *pending, unsigned int addr) {
     GamePanic("spu: unknown arq request %p (vs %p)", req, pending);
     DebugPrint("aram addr = %x", addr);
@@ -1076,7 +1076,7 @@ void UpdateSpuVoices(void) {
 }
 
 // Never called (stripped from the game): stream track functions, kept because the game has their messages.
-// Names and bodies are guesses.
+// The bodies are guesses.
 void SpuStreamMessages(char *name) {
     GamePanic("spu: can't open stream %s", name);
     DebugPrint("spu: queued track %s", name);

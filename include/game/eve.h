@@ -1,6 +1,6 @@
 #ifndef GAME_EVE_H
 #define GAME_EVE_H
-// eve.cpp's functions that other files call, as it defines them. Names are guesses.
+// eve.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void LoadArcadeEves(void);

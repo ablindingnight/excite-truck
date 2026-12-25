@@ -1,7 +1,7 @@
 #ifndef GAME_MOVIEINFO_H
 #define GAME_MOVIEINFO_H
 
-// movieinfo.cpp's functions that other files call, as it defines them. Names are guesses.
+// movieinfo.cpp's functions that other files call, as it defines them.
 #include "game/bink.h"
 #include "game/common.h"
 

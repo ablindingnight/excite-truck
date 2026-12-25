@@ -2,7 +2,7 @@
 // the per-frame begin/end (dynamic frame memory, draw sync, hang watchdog, display copy), lazy state
 // (z/blend/alpha flags, fog, lights, projection, viewport, camera and texture-matrix uploads), the
 // texture-environment presets, region screenshots, visibility (z peek) tests and a couple of debug
-// helpers. Names are guesses apart from the strings.
+// helpers.
 // Talks to: kernel, drsurf, drtex, tevbink, discerr; called by mrender and vidsetup.
 #include "game/strcopy.h"
 #include "game/bonemgr.h"

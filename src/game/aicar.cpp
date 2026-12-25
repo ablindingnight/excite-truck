@@ -1,7 +1,7 @@
 // AI driver: the per-car AI behind each computer opponent - tunables
 // ("moveout_timer_f", "pass_hys_min", ...), wake/sleep/pit/wreck messages, racing-line following,
 // passing and pushing, overheat and turbo management, and the per-frame steering and throttle.
-// The AIDriver object is 0x30C bytes. Names are guesses apart from the strings.
+// The AIDriver object is 0x30C bytes.
 // Run each tick by UpdateAiDrivers, which StepCarBodies (carbody.cpp) calls through UpdateAiDriversHook.
 // Talks to: idealline, proxer (nearby cars), aiobst, orbit (rubber-banding), deity, carbody.
 #include "game/orbit.h"

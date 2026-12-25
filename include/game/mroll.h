@@ -1,6 +1,6 @@
 #ifndef GAME_MROLL_H
 #define GAME_MROLL_H
-// mroll.cpp's functions that other files call, as it defines them. Names are guesses.
+// mroll.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 int GetRollCallPlayerCount(void);

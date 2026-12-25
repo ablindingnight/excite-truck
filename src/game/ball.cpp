@@ -2,7 +2,7 @@
 // A player throws it (Drop only runs with debug flag 0x80) ("Arming" -> "Press" status), and it explodes on a hard
 // enough hit, pushing every body within range away ("explode.sfx"). Registered via assoc as an IBallListener.
 // Called by: phystask. Its body table creates the ball with CreateBall. playcar finds the ball through assoc
-// and sends it input as an IBallListener. Names are guesses apart from the strings.
+// and sends it input as an IBallListener.
 #include "game/mem.h"
 #include "game/physics.h"
 #include "game/idealline.h"

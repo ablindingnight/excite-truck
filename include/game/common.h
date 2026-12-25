@@ -30,7 +30,7 @@ public:
 
 class ValueNode;
 
-// A parsed .val file (root): its entries are ValueNodes. Slot names are guesses.
+// A parsed .val file (root): its entries are ValueNodes.
 class ValueTable {
 public:
     virtual ValueNode* FindChild(const char* name) = 0;  // 0x8

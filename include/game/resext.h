@@ -5,7 +5,6 @@
 
 // An extension block chained off an ideal-line resource (idealres.cpp byte-swaps them by type; aiskill reads a
 // float out of one, FindIdealLineExtType0 finds it; xlobj draws the road lines of type 2). The payload is by type.
-// Names are guesses.
 struct XPoint {
     s16 x;    // offset 0x0
     s16 y;    // offset 0x2

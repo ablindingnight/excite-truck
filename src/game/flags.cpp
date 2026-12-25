@@ -1,5 +1,5 @@
 // Global game flags word. direct_to_track (app.cpp) saves and sets bit 0 of it around a launch;
-// init clears it. Called by: app. Names are guesses.
+// init clears it. Called by: app.
 #include "game/dbgflag.h"
 #include "game/common.h"
 #include "game/moduletag.h"

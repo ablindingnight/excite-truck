@@ -4,7 +4,7 @@
 #include "game/common.h"
 #include "game/optionvalue.h"
 
-// A float option value: range, step, display decimals (uitable.cpp defines it; uiapi builds them). Names are guesses.
+// A float option value: range, step, display decimals (uitable.cpp defines it; uiapi builds them).
 class FloatValue : public OptionValue {
 public:
     FloatValue(f32* target, f32 low, f32 high, f32 step_size, f32 minimum, f32 maximum);

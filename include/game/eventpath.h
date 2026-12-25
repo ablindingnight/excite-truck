@@ -1,6 +1,6 @@
 #ifndef GAME_EVENTPATH_H
 #define GAME_EVENTPATH_H
-// eventpath.cpp's functions that other files call, as it defines them. Names are guesses.
+// eventpath.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 #include "game/gtime.h"
 

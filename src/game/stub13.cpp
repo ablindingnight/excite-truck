@@ -1,4 +1,4 @@
-// A stripped unit: 2 empty functions and its statics. Called by: tedash. Names are guesses.
+// A stripped unit: 2 empty functions and its statics. Called by: tedash.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/dropsource.h"

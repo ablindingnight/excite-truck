@@ -1,6 +1,6 @@
 #ifndef GAME_ANIMSLOT_H
 #define GAME_ANIMSLOT_H
-// Animation pose slots read from the physics state packet (animobj.cpp, carmodel.cpp, wheelmod.cpp). Names are guesses.
+// Animation pose slots read from the physics state packet (animobj.cpp, carmodel.cpp, wheelmod.cpp).
 #include "game/common.h"
 
 // Base pose and terrain-hint slot shared by animated world objects.

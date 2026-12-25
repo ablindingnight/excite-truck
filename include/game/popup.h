@@ -2,7 +2,7 @@
 #define GAME_POPUP_H
 
 class IOverlayCmd;
-// popup.cpp's functions that other files call, as it defines them. Names are guesses.
+// popup.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void LoadPopupDefinitions(void);

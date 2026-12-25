@@ -1,6 +1,6 @@
 // Menu music: the track's music, the pre-race and post-race songs streamed as
 // three sounds, which one plays depending on loading and race state, the goal-line sting after a race,
-// and the master volume fade. Names are guesses apart from the file names.
+// and the master volume fade.
 // The pre-race song is "mus_prerace.sng".
 // Talks to: sound, trackmusic (music choices per track), loading, world.
 #include "game/menumus.h"

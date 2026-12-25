@@ -1,6 +1,6 @@
 #ifndef GAME_DAVMAP_H
 #define GAME_DAVMAP_H
-// A driver-and-vehicle map (davmap.cpp): assigns drivers and vehicles to race slots. Names are guesses.
+// A driver-and-vehicle map (davmap.cpp): assigns drivers and vehicles to race slots.
 #include "game/raceopts.h"
 #include "game/common.h"
 

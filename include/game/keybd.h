@@ -1,6 +1,6 @@
 #ifndef GAME_KEYBD_H
 #define GAME_KEYBD_H
-// keybd.cpp's functions that other files call, as it defines them. Names are guesses.
+// keybd.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 #include "game/joy.h"
 

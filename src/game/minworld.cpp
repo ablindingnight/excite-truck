@@ -1,6 +1,6 @@
 // Minimal world: a tiny rigid-body sandbox where trucks are dropped on a
 // ring of radius 325 around the origin and kept circling at a set speed. The slot table mirrors each
-// body for the caller. Names are guesses apart from the timeout message.
+// body for the caller.
 #include "game/v2.h"
 #include <string.h>
 #include "game/common.h"

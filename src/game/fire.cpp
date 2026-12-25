@@ -1,7 +1,6 @@
 // Fire effects: engine fires, ground (ring) fires under burning cars,
 // the big ring fires, boost flames from the rear wheels, exhaust backfire torches drawn as
-// textured cross quads, and event-driven torch fires. Names are guesses apart from the
-// allocation tags, value keys, file names and messages.
+// textured cross quads, and event-driven torch fires.
 // Talks to: efxman, event, partman, mrender, texture, ground.
 #include "game/event.h"
 #include "game/vec3_inl.h"

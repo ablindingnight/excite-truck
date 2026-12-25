@@ -1,6 +1,5 @@
 // DVD file system (filecd): the disc as a read-only file system and its files,
-// read through an aligned bounce buffer with retries while the drive reports a problem. Names are
-// guesses apart from the messages.
+// read through an aligned bounce buffer with retries while the drive reports a problem.
 // Talks to: file (registered there).
 #include "game/file.h"
 #include <string.h>

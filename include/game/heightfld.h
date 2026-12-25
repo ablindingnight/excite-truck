@@ -1,6 +1,6 @@
 #ifndef GAME_HEIGHTFLD_H
 #define GAME_HEIGHTFLD_H
-// heightfld.cpp's functions that other files call, as it defines them. Names are guesses.
+// heightfld.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void FreeTrackHeightfield(void);

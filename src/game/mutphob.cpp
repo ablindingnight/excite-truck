@@ -3,7 +3,7 @@
 // box bounded by a sphere) set up from a "phob_config" (inline or by name from trk_sobj.val or
 // race.res/sobj.val). A chunk lives "max_life" seconds and is then parked below the world (y -1000);
 // a hinged chunk instead swings back to its rest pose and is parked once it is upright again and no
-// car is touching it. Names are guesses apart from the strings.
+// car is touching it.
 // The oldest chunk is reused when the pool is full. Talks to: rigid, collvol, sphcoll, surftype, eve.
 #include "game/sphcoll.h"
 #include "game/physics.h"

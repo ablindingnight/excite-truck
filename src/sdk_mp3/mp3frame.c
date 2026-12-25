@@ -1,5 +1,5 @@
 /* Nintendo-supplied SDK MP3 (Layer III) decoder, 0x800BC538-0x800C6204 in REXE01 (the same tables ship in
- * the Wii Photo Channel). Library/module and file names unknown. It is four translation units: MWCC addresses
+ * the Wii Photo Channel). It is four translation units: MWCC addresses
  * pooled tables from the start of each unit's .rodata, and the original does so from 0x802F3418 (frame decoder),
  * 0x802F34E8 (dequantizer) and 0x802F3D60 (Huffman decoder), which puts unit boundaries at text 0x800BDF4C,
  * 0x800BF048 and 0x800C0440.
@@ -222,11 +222,11 @@ void MP3_IntensityStereoPair(MP3Decoder* d, s32 ch, s32 sf, s32* r, s32* l) {
     }
 }
 
-/* Q24 multiply. Helper name unproven */
+/* Q24 multiply. */
 static inline s32 MP3_Mul24(s32 a, s32 b) { return (s32)(((s64)a * b) >> 24); }
 
 /* The eight alias-reduction butterflies of one subband boundary (Q24, cs / ca tables); lo walks down from the last
- * line of the lower subband, hi up from the first line of the upper one. Helper name unproven */
+ * line of the lower subband, hi up from the first line of the upper one. */
 static inline void MP3_AliasButterflies(s32* lo, s32* hi) {
     s32 i;
     s32 cs;

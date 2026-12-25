@@ -1,6 +1,6 @@
 // Options: named typed settings grouped in sections ([GLOBAL], [GX], ...,
 // [PLAYER0-3]), read from text files ("version 2", "name value" lines) inside BOPT resources, kept in a
-// 'OPTs' save block, with change callbacks and per-identity clearing. Names are guesses.
+// 'OPTs' save block, with change callbacks and per-identity clearing.
 // Talks to: res, mcsys, ident; read by nearly every system.
 #include "game/ident.h"
 #include "game/mem.h"

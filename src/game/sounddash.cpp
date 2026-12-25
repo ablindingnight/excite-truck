@@ -1,5 +1,5 @@
 // Sound dashboard: a debug overlay listing sample volumes, with keys to pick
-// and adjust them and write sounds.txt. Names are guesses apart from the strings.
+// and adjust them and write sounds.txt.
 // Titled "SOUND DASH". Talks to: voicesnd, spu, file, uitext.
 #include <stdio.h>
 #include "game/common.h"

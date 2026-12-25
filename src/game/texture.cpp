@@ -1,8 +1,7 @@
 // Textures: the 512-slot texture table (reference-counted "TEX "
 // tt_texture resources by name, render targets, the null and lightmap textures) and the mip0 texture
 // cache that streams the full-resolution level of big textures (".tm0") into a 1.5M SimpleHeap by
-// on-screen size, discarding the least useful ones a couple of frames later. Names are guesses apart
-// from the strings.
+// on-screen size, discarding the least useful ones a couple of frames later.
 // Talks to: drtex (hardware objects), res, gndtex; used by all drawing code.
 #include "game/mrender.h"
 #include "game/drtex.h"

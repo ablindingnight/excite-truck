@@ -1,7 +1,7 @@
 // World display graph: the "GRAF" resource (version 0x15) of group, model and
 // special nodes with two display lists, fixed up and endian-swapped on load, the per-type model
 // handlers ("Simple Model", "Sky", ...) created from a factory table, the parallax sky model and the
-// lightning flash overlay. Names are guesses apart from the strings.
+// lightning flash overlay.
 // Talks to: model, mlist, mrender, groundvis, res, efxman, world.
 #include "game/shadowvol.h"
 #include "game/camproj.h"

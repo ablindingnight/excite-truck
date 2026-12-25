@@ -1,6 +1,6 @@
 #ifndef GAME_LOCALE_H
 #define GAME_LOCALE_H
-// locale.cpp: the language file, localized strings, and the number, time and unit formatters. Names are guesses.
+// locale.cpp: the language file, localized strings, and the number, time and unit formatters.
 #include "game/common.h"
 
 struct Unit {

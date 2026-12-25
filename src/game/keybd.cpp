@@ -1,6 +1,6 @@
 // Debug keyboard: a small queue of key presses, the last 32 keys for
 // matching key sequences, a screenshot hotkey, and the raw input state. The device reads were
-// compiled out, leaving only the bookkeeping. Names are guesses apart from the file name pattern.
+// compiled out, leaving only the bookkeeping.
 // ReadKey / QueueKey; screenshots go to "shot%02d.tga". Talks to: kernel, gx; joy feeds pad keys into it.
 #include <stdio.h>
 #include <string.h>

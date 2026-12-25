@@ -1,7 +1,7 @@
 // Remote input ("rjoy"): per-socket Wii Remote state on top of KPAD/WPAD. It polls
 // the remotes every 15 ms, tracks connect/disconnect and probe errors, turns the remote's tilt into a
 // steering value and an analogue throttle, keeps a short history of the tilt angle, drives the rumble motor
-// with a PWM accumulator and watches the radio sensitivity. Names are guesses apart from the strings.
+// with a PWM accumulator and watches the radio sensitivity.
 // Talks to: kernel (reset callback, clock), homebtn, discerr, sysconfig (rumble setting), mem, spu (remote
 // speaker). Used by joy, physdriver, phystask, contmenu, controls, escape and mroll.
 #include "game/round.h"

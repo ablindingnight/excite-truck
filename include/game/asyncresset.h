@@ -1,6 +1,6 @@
 #ifndef GAME_ASYNCRESSET_H
 #define GAME_ASYNCRESSET_H
-// Resource archives (.res): file headers, table of contents, background loader (res.cpp). Names are guesses.
+// Resource archives (.res): file headers, table of contents, background loader (res.cpp).
 #include "game/common.h"
 
 struct ResEntry;

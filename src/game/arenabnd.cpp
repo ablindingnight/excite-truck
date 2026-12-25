@@ -1,6 +1,6 @@
 // Arena bounds: polygon bounds read from "boundN" entries of value tables ("x, y" pairs),
 // point-in-polygon tests against one bound or a whole set, and the per-event external table lookup.
-// Called by: actseq, boostman, crushmaster, deity, ilresmgr, orbit. Names are guesses apart from prefixes.
+// Called by: actseq, boostman, crushmaster, deity, ilresmgr, orbit.
 #include "game/arenabnd.h"
 #include <stdio.h>
 #include <string.h>

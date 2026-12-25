@@ -1,7 +1,6 @@
 // AI skill: reads each contest's skill range and speed factor (directly or
 // interpolated between easy/medium/hard by AI strength), then spreads the AI drivers' start and race
-// speeds across that range in a shuffled order, with per-driver overrides. Names are guesses apart from
-// the value keys and messages.
+// speeds across that range in a shuffled order, with per-driver overrides.
 // Talks to: difficulty and eve (event values), driver, aidriver, random, valtable.
 #include "game/driver.h"
 #include "game/world.h"

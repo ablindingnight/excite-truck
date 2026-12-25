@@ -1,6 +1,6 @@
 #ifndef GAME_TUNEDASH_H
 #define GAME_TUNEDASH_H
-// tunedash.cpp's functions that other files call, as it defines them. Names are guesses.
+// tunedash.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 enum TuneItemType {

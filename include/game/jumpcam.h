@@ -1,6 +1,6 @@
 #ifndef GAME_JUMPCAM_H
 #define GAME_JUMPCAM_H
-// jumpcam.cpp's functions that other files call, as it defines them. Names are guesses.
+// jumpcam.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 int SelectJumpCam(int player, int cam);

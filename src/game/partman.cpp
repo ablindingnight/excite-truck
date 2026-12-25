@@ -1,8 +1,7 @@
 // Particle manager: particle systems built from .val tables ("Max_particles",
 // "Spew_rate", colour/size/alpha ramps...), shared by name with a reference count, kept in a ring buffer
 // of particles per system, sorted by priority bucket and texture for drawing, and drawn as camera-facing
-// quads in batches of eight (plain, animated flipbook, and rotating/shaded variants). Names are guesses
-// apart from the strings.
+// quads in batches of eight (plain, animated flipbook, and rotating/shaded variants).
 // Talks to: efxman, trkefx, texture, mrender, random.
 #include "game/partman.h"
 #include "game/mem.h"

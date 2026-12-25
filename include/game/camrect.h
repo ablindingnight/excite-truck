@@ -1,6 +1,6 @@
 #ifndef GAME_CAMRECT_H
 #define GAME_CAMRECT_H
-// Per-viewport camera height-tracking floats (gCamRects in camfov.cpp). Names are guesses.
+// Per-viewport camera height-tracking floats (gCamRects in camfov.cpp).
 
 #include <types.h>
 

@@ -1,6 +1,6 @@
 #ifndef GAME_SYSUPDATE_H
 #define GAME_SYSUPDATE_H
-// sysupdate.cpp's functions that other files call, as it defines them. Names are guesses.
+// sysupdate.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 int IsRaceAbortRequested(void);

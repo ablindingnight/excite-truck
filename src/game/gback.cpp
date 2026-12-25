@@ -1,7 +1,7 @@
 // Menu backgrounds ("gBack"): textured quads drawn in camera space behind the
 // menus, kept in a list. A background can slowly spin and drift with random jitter. The state of the
 // last freed background is kept so that one created again with the same texture carries on where it
-// left off. Names are guesses apart from the strings.
+// left off.
 // Talks to: texture, res, uidraw, mrender.
 #include "game/mem.h"
 #include <string.h>

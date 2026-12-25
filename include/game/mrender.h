@@ -2,7 +2,7 @@
 #define GAME_MRENDER_H
 
 struct DrawListWrapper;
-// mrender.cpp's functions that other files call, as it defines them. Names are guesses.
+// mrender.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void SetDisplayType(int type);

@@ -2,7 +2,6 @@
 // and racing-line followers, laps and finish; it teleports cars back onto the track (avoiding the start/finish
 // line and the "bad_teleport" regions, lifting cars onto bridges), queues lap crossings in time order, ranks the
 // cars and locks the finish order, and runs the race intro countdown ("green flag").
-// Names are guesses apart from the strings.
 // Talks to: idealline, phystask, amaster, awards, arenabnd, carbody.
 #include "game/amaster.h"
 #include "game/tunedash.h"

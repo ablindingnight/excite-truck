@@ -1,6 +1,6 @@
 #ifndef GAME_LIGHTSET_H
 #define GAME_LIGHTSET_H
-// lightset.cpp's functions that other files call, as it defines them. Names are guesses.
+// lightset.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void ResetAllPlayerTires(void);

@@ -9,8 +9,8 @@ struct CarDef;
 
 struct CarDrawState;  // game/carbody.h
 
-// carinfo.cpp's per-slot car record (0xBC; GetCarInfo returns one of the eight). Names are guesses; draw, lap, state,
-// driver and slot come from the units that read them.
+// carinfo.cpp's per-slot car record (0xBC; GetCarInfo returns one of the eight). The names draw, lap,
+// state, driver and slot come from the units that read them.
 
 struct CarInfo {
     u8 active;         // offset 0x0

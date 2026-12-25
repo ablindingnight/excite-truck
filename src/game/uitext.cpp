@@ -1,5 +1,5 @@
 // UI text overlay: screen-space text and rectangles in pixel coordinates,
-// drawn through the SWF text path when available, else with the uifnt bitmap font. Names are guesses.
+// drawn through the SWF text path when available, else with the uifnt bitmap font.
 // Talks to: gtext, mrender, res, uidraw.
 #include "game/vidsetup.h"
 #include <stdio.h>

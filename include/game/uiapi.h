@@ -2,7 +2,7 @@
 #define GAME_UIAPI_H
 
 struct gArtSet;
-// uiapi.cpp's functions that other files call, as it defines them. Names are guesses.
+// uiapi.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 // Only kinds reached by the factory, plus the terminator, are named.

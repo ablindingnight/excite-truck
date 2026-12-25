@@ -3,8 +3,7 @@
 // "surf_type", "tree_shadow"), the placed trees from "treelist.trl" ('TLST' v2, byte-swapped and relocated
 // on load) with their collision cylinders ("tree-volume") and tree-hit registration, the fan-cell grid the
 // near/far draw lists are kept in, drawing (far models fade in between 0.375 and 0.475, near models fade
-// out between 0.525 and 0.625) and the shadow pass, plus the preload job. Names are guesses apart from
-// the strings.
+// out between 0.525 and 0.625) and the shadow pass, plus the preload job.
 // Talks to: treehit, gndtex, faninfo, surftype, mrender, texture, res.
 #include <stddef.h>
 #include "game/xlobj.h"

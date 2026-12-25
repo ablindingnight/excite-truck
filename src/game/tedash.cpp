@@ -1,7 +1,6 @@
 // Terrain editor dashboard: the debug overlay ("tedash.val") for painting the
 // track's material and road-opacity maps with .tga brushes, browsing object layers and their densities
-// and scales, dumping the world model, and the stats columns other units add. Names are guesses
-// apart from the strings.
+// and scales, dumping the world model, and the stats columns other units add.
 // Talks to: lweight, roadopac, objplace, simpletga, ovlayout, dashhelper, file.
 #include "game/objplace.h"
 #include "game/terrpick.h"

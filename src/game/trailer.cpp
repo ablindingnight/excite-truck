@@ -1,8 +1,7 @@
 // Trailers ("trlr_car"): a car body towed by the car with the same index, held
 // by a hitch constraint between the "hitch" joints of the two models (or fixed offsets for the
 // alternative low hitch). The trailer's yaw is damped towards the car's; if the hitch stays stretched
-// for 5 seconds while the car is moving it is reglued behind the car. Names are guesses apart from
-// the strings.
+// for 5 seconds while the car is moving it is reglued behind the car.
 // Talks to: carbody (base), joint, rigid, phystask, obstacles.
 #include "game/mem.h"
 #include "game/common.h"

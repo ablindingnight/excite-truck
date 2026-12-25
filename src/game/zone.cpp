@@ -1,7 +1,6 @@
 // Gate challenge ("zone") mode: ZoneMaster drives the timed ring/gate
 // challenge - levels of gates read from the event's zones file, crossing tests per car, the timer,
-// time bonuses, the HUD layouts and the pre-race and results overlays. Names are guesses apart from
-// the allocation tags, keys and messages.
+// time bonuses, the HUD layouts and the pre-race and results overlays.
 // Talks to: amaster, ovlayout, stdoverlay, artanim, gradesched, model, phystask.
 // ZoneHud and ZoneMaster are file-local to the gate-challenge mode.
 #include "game/amaster.h"
@@ -469,7 +468,7 @@ struct ZoneHud : public ResultsScreen {
     void Reset(void);
     void Init(void);
 
-    // Reader whose name is ours: HandleKey re-reads the state through it after testing it directly.
+    // A reader: HandleKey re-reads the state through it after testing it directly.
     int State(void) const { return state; }
 
     GameSound* timeBonusAnim;    // offset 0x14

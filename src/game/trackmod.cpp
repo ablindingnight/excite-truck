@@ -2,7 +2,7 @@
 // special track model objects: camera-facing sprites (point, axis and multi-angle facing), the sky
 // cone mask, the sun and the lighting colours, rotators, cross-faders, flare sources, scrolling
 // textures, the facing test and its per-frame instances. Objects are created by name; their data is
-// byte-swapped on load. Names are guesses apart from the strings.
+// byte-swapped on load.
 // Also fog, ambient and shadow colours. TrackMod and TrackInst are the base classes other handlers
 // (fabric, drone) build on. Talks to: graf (creates them), mrender, mlist, model, sunflare, texture.
 #include "game/shadowvol.h"

@@ -1,8 +1,7 @@
 // Stunt race ("betarace"): BetaMaster is the GameMode behind the normal
 // excite races - per-car scores and stunts, coins and star pickups, the time limit, the place bonus
 // read from place_bonus.val, the HUD layouts (betalyt*.val), the pre-race overlay and the results
-// screen with its finish animation. Names are guesses apart from the allocation tags, keys and
-// messages.
+// screen with its finish animation.
 // Per-car state: BetaCar. Created by amaster.
 // Talks to: amaster, stunts, pickup, ring, ovlayout, locale, awards, model.
 // BetaMaster, FinishAnimation, and Pickup are file-local to this mode.

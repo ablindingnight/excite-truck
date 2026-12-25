@@ -1,7 +1,6 @@
 // Stunt trackers: every car's stunt meter is an array of trackers (air, drift, close
 // call, 360, car throw, jump combo, car hit, crash, ring) that time or count a stunt, rank it against the
-// thresholds in stunts.val / stuntdef.val, award points and drive the HUD's stunt pop-up. Names are guesses
-// apart from the strings.
+// thresholds in stunts.val / stuntdef.val, award points and drive the HUD's stunt pop-up.
 // Talks to: amaster and betarace (scoring), awards, tutorial, sound, locale.
 #include "game/actseq.h"
 #include "game/amaster.h"

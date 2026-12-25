@@ -1,6 +1,6 @@
 #ifndef GAME_RANDOM_H
 #define GAME_RANDOM_H
-// random.cpp's functions that other files call, as it defines them. Names are guesses.
+// random.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void ResetAllRandomGenerators(void);

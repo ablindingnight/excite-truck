@@ -1,5 +1,5 @@
 // Single events: sets up and runs one event, head-to-head sessions and
-// direct-to-track starts from the command line. Names are guesses apart from the messages.
+// direct-to-track starts from the command line.
 // SetupGameDo, RunSinglePlayerEvent and ReturnFromRace: the loading screen, RaceSetup, the driver and
 // vehicle map, PreloadRace, RunRace and unload. Also mirror mode ("Enabling Mirror Mode!!").
 // Talks to: raceload, gameloop, davmap, eve, driver, ident, eventpath.

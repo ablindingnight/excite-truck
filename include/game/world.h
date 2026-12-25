@@ -7,7 +7,7 @@ enum WorldViewLimits {
 };
 
 struct RaceSetup;
-// world.cpp's functions that other files call, as it defines them. Names are guesses.
+// world.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 class AnimObj;

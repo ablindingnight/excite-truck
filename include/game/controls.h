@@ -1,6 +1,6 @@
 #ifndef GAME_CONTROLS_H
 #define GAME_CONTROLS_H
-// controls.cpp's functions that other files call, as it defines them. Names are guesses.
+// controls.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void ShowControlsMenu(int controller);

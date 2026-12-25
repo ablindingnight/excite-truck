@@ -1,7 +1,6 @@
 // Camera manager: the per-player camera records, camera type dispatch
 // ("Unrecognized camera type (%d) (id=%d)", "Physcam: get_camera_frame: ..."), crash and cheer
-// sound cues ("crash_vol", "cheer3.sfx") and the per-slot shake levels. Names are guesses apart
-// from the strings.
+// sound cues ("crash_vol", "cheer3.sfx") and the per-slot shake levels.
 // UpdateCameraTracking, called from phystask for each view, lets interludes take over, picks jump
 // cameras, dispatches on the camera modes, adds shake and rumble, writes pose and FOV into the state
 // packet and sets the sound listener.

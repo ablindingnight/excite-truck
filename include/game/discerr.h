@@ -1,6 +1,6 @@
 #ifndef GAME_DISCERR_H
 #define GAME_DISCERR_H
-// discerr.cpp's functions that other files call, as it defines them. Names are guesses.
+// discerr.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void drIdle(void);

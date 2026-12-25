@@ -1,6 +1,6 @@
 #ifndef GAME_TEDASH_H
 #define GAME_TEDASH_H
-// tedash.cpp's functions that other files call, as it defines them. Names are guesses.
+// tedash.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void LoadTedashValues(void);

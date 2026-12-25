@@ -1,6 +1,6 @@
 #ifndef GAME_AIDRIVER_H
 #define GAME_AIDRIVER_H
-// aidriver.cpp's functions that other files call, as it defines them. Names are guesses.
+// aidriver.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 class IDriver;

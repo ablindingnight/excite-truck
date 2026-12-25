@@ -1,6 +1,6 @@
 // Drivers and vehicles: the DriverInfoList / VehicleInfoList built from
 // dirt.val, the four player slots, and the per-profile vehicle body colours registered with the
-// ident system as 'Drvr'. Names are guesses except where the messages give them.
+// ident system as 'Drvr'.
 // Talks to: ident (profiles), carclass, locale, eve; read by davmap, the menus and the AI.
 #include "game/ident.h"
 #include "game/mem.h"

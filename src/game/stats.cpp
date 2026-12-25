@@ -1,7 +1,7 @@
 // Stats and records: per-identity statistics (best jump, drift, air spin...)
 // and per-contest high score lists, kept in one 0x3E7D0-byte memory card chunk ('Stat') whose
 // strings live in a small interned pool. Defaults come from stats.val. The "Stats:",
-// "RealStatistic" and "IntStatistic" messages give the names; the rest are guesses.
+// "RealStatistic" and "IntStatistic" messages give the names.
 // Talks to: ident, mcsys, driver, locale; read by the records screens, awards and loading.
 #include "game/strcopy.h"
 #include "game/driver.h"

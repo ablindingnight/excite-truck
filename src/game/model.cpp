@@ -1,7 +1,7 @@
 // Models (model.cpp): loading and byte-swapping "MODL" ModelInfo resources
 // (elements = display-list prims with their surface lists, plus MRJT/MRBN/SPHL extras), model instances
 // with per-instance texture nodes, and the render queue: surfaces are bucketed per texture node, sorted by
-// priority band and drawn texture by texture. Names are guesses apart from the strings.
+// priority band and drawn texture by texture.
 // Talks to: texture, drsurf, bonemgr, mrender, gx, res; used by nearly every drawn object.
 #include "game/bonemgr.h"
 #include "game/plainvec.h"

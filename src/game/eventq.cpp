@@ -1,5 +1,5 @@
 // Event queue: a 16-entry ring of 0x14-byte events filled elsewhere (the producers were stripped)
-// and drained here. Called by: blimpcam, inputbind, mmain, ovlayout, tedash, uiapi. Names are guesses.
+// and drained here. Called by: blimpcam, inputbind, mmain, ovlayout, tedash, uiapi.
 #include "game/common.h"
 #include "game/sysupdate.h"
 #include "game/eventq.h"

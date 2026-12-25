@@ -2,7 +2,7 @@
 #define GAME_TUTORIAL_H
 
 struct EventInfo;
-// tutorial.cpp's functions that other files call, as it defines them. Names are guesses.
+// tutorial.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void InitTutorial(void);

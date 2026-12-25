@@ -1,6 +1,6 @@
 // Disc and reset monitor: watches the DVD drive state and the reset and
 // power buttons from the retrace callback, and shows the disc error screens until the problem is
-// gone. Names are guesses apart from the messages.
+// gone.
 // drIdle is the background task.
 // Talks to: gx, vidsetup, kernel, joy and rjoy, spu, romfont.
 #include "game/vidsetup.h"

@@ -1,6 +1,5 @@
 // Start/finish line: a checkerboard of textured squares laid across the
-// track where the racing line crosses its first node, faded out towards the edges. Names are
-// guesses apart from the config key and texture.
+// track where the racing line crosses its first node, faded out towards the edges.
 // Texture sfsquare.tex, switch "show_ground_sfline". Talks to: idealline, ground, mrender, texture.
 #include "game/common.h"
 #include "game/v2ops.h"

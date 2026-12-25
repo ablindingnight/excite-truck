@@ -1,7 +1,7 @@
 // TEV presets and Bink movies: the fixed texture-environment setups (and their
 // cleanups) that the GX state code picks per surface mode - envmaps, lightmaps, specular, indirect
 // warps, the ground layers - followed by the Bink movie player on its own SimpleHeap: open/close,
-// per-frame decode, and drawing the frame as a YUV quad. Names are guesses apart from the strings.
+// per-frame decode, and drawing the frame as a YUV quad.
 // The movie player opens any name as "video/<name>.bik"; the TEV setups also cover the glare pass.
 // Talks to: gx, kernel (DrawVideoFrame), file, movieinfo; the Bink library is in the unk_8011*.c units.
 #include "game/bink.h"

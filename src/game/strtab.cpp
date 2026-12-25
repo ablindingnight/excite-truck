@@ -1,5 +1,5 @@
 // String tables: 'STAB' resources holding fixed-stride rows of strings with one
-// column per language, byte-swapped on first load. Names are guesses.
+// column per language, byte-swapped on first load.
 // Main functions: LoadStringTable, ReleaseStringTable. Called from: gart.
 #include "game/common.h"
 #include "game/res.h"

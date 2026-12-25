@@ -1,6 +1,6 @@
 #ifndef GAME_MLIST_H
 #define GAME_MLIST_H
-// mlist.cpp's functions that other files call, as it defines them. Names are guesses.
+// mlist.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 class MList;  // the batched render list

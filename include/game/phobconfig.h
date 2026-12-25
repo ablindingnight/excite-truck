@@ -3,8 +3,7 @@
 
 #include "game/common.h"
 
-// A physics-object (phob) spawn configuration: mutphob's full layout; soevent's spawn events embed one. Field names
-// are guesses.
+// A physics-object (phob) spawn configuration: mutphob's full layout; soevent's spawn events embed one.
 struct PhobConfig {
     f32 maxLife;    // offset 0x0
     f32 mass;       // offset 0x4

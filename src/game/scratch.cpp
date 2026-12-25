@@ -1,4 +1,4 @@
-// 16K scratch buffer: a shared save/restore area. Called by: kernel, mlist. Names are guesses.
+// 16K scratch buffer: a shared save/restore area. Called by: kernel, mlist.
 #include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"

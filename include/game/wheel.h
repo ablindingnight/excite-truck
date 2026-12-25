@@ -5,7 +5,7 @@
 #include "game/rigid.h"
 
 // A loose wheel phob (wheel.cpp): a rigid body knocked
-// off a car (phystask.cpp's CreateWheelPhob creates one under the tag "WheelPhob"). Names are guesses.
+// off a car (phystask.cpp's CreateWheelPhob creates one under the tag "WheelPhob").
 class Wheel : public RigidBody {
 public:
     Wheel(void);

@@ -1,6 +1,6 @@
 #ifndef GAME_IDENT_H
 #define GAME_IDENT_H
-// ident.cpp's functions that other files call, as it defines them. Names are guesses.
+// ident.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 enum IdentitySlotLimits {

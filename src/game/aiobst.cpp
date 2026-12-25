@@ -1,8 +1,7 @@
 // AI obstacles: the computer drivers' list of things to steer around. Upright tubes
 // in the track's object groups and the circles in aiobst.val become round obstacles (or one-sided arrows),
 // sorted by track segment with a per-segment index; aiobst.val "eraser"s delete what they cover. Each frame
-// a driver projects the obstacles ahead into 64 lateral bins and picks the nearest free gap. Names are
-// guesses apart from the strings.
+// a driver projects the obstacles ahead into 64 lateral bins and picks the nearest free gap.
 // Talks to: aicar (the user), idealline (segments), solgroup and shapes (object shapes).
 #include "game/aicar.h"
 #include "game/mem.h"

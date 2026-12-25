@@ -1,6 +1,6 @@
 #ifndef GAME_GAMELOOP_H
 #define GAME_GAMELOOP_H
-// gameloop.cpp's functions that other files call, as it defines them. Names are guesses.
+// gameloop.cpp's functions that other files call, as it defines them.
 #include "game/amaster.h"
 #include "game/common.h"
 

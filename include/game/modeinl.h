@@ -1,6 +1,6 @@
 #ifndef GAME_MODEINL_H
 #define GAME_MODEINL_H
-// modeinl.cpp's functions that other files call, as it defines them. Names are guesses.
+// modeinl.cpp's functions that other files call, as it defines them.
 #include "game/mtx33.h"
 #include "game/common.h"
 

@@ -1,6 +1,6 @@
 #ifndef GAME_MCSYS_H
 #define GAME_MCSYS_H
-// mcsys.cpp's functions that other files call, as it defines them. Names are guesses.
+// mcsys.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void AddMemCardChunk(u32 cookie, u32 version, void* data, s32 size, void (*cb)(int));

@@ -4,7 +4,7 @@
 #include "game/common.h"
 
 // One wheel's suspension setup (CarSetup::wheels[4], car setup files). carsetup's defaults set radius to 0.3556 m
-// (14 in); caruimod reads it as the wheel radius. Other names are guesses.
+// (14 in); caruimod reads it as the wheel radius.
 struct WheelSetup {
     f32 rideHeight;      // offset 0x0
     f32 spring;          // offset 0x4

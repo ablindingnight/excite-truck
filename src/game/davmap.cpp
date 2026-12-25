@@ -1,7 +1,7 @@
 // Driver/vehicle map: decides which drivers race in which vehicles. The
 // players come first, then randomly shuffled AI drivers, vehicles and body colours, optionally
 // overridden by the track's "force_chassis" or an event's explicit "vehicle_map". The "DAVMap" /
-// "davmap:" messages give the name; the rest are guesses.
+// "davmap:" messages give the name.
 // Built by gamedo's SetupGameDo (BuildDAVMap) before a race.
 // Talks to: driver, carclass, eve, random.
 #include <string.h>

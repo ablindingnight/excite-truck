@@ -1,6 +1,6 @@
 // Best-score records: a per-level table of 8 scores and the lookup that also reports whether a slot
 // holds the level's best. The table pointer and flag are never set by any other unit.
-// Called by: racing. Names are guesses.
+// Called by: racing.
 #include "game/common.h"
 #include "game/records.h"
 #include "game/moduletag.h"

@@ -1,5 +1,4 @@
-// Line-drawing texture: loads and frees "efx_line.tex". Names are guesses apart from
-// the strings.
+// Line-drawing texture: loads and frees "efx_line.tex".
 // The texture line-style effects draw with. Called from: efxman.
 #include "game/common.h"
 #include "game/texture.h"

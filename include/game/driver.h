@@ -1,6 +1,6 @@
 #ifndef GAME_DRIVER_H
 #define GAME_DRIVER_H
-// driver.cpp's functions that other files call, as it defines them. Names are guesses.
+// driver.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 struct VehicleInfo;

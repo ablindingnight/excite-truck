@@ -8,7 +8,6 @@
 
 // Base handler interface for track-embedded animated models (trackmod.cpp; derived by drone and fabric,
 // dispatched by graf.cpp).
-// Slot names are guesses.
 struct TNode;
 class MList;  // mlist.cpp: the batched render list
 

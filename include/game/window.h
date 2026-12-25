@@ -4,7 +4,7 @@
 struct gArtSet;
 
 // The menu window, shared by window.cpp, widgetwin.cpp and uiapi.cpp (each had its own
-// view of the 0xDE8 class). Field names are guesses apart from the strings.
+// view of the 0xDE8 class).
 #include "game/common.h"
 #include "game/uicontext.h"
 #include "game/gxcanvas.h"

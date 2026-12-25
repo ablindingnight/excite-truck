@@ -1,6 +1,6 @@
 // Art animations: keyframed UI art animations loaded from .val files
 // (elements with paths of timed keys), the loaded-animation cache, the per-screen player list
-// and a debug viewer. Names are guesses apart from the allocation tags, value keys and messages.
+// and a debug viewer.
 // The element player (DrawArtAnim) finds each path's current key pair, eases and interpolates
 // between them and draws the element; the loader defines the element/key layouts.
 // ArtAnimManager is the per-screen player list.

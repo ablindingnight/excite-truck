@@ -4,7 +4,7 @@
 #include "game/common.h"
 
 // A list of vehicles to choose from or to show as unlocked. garage.cpp's ChassisList is the only class behind it: the
-// career, the challenge map, the roll call and the race menu fill one or pick from it. Names are guesses.
+// career, the challenge map, the roll call and the race menu fill one or pick from it.
 class SessionScreen {
 public:
     virtual ~SessionScreen(void) {}

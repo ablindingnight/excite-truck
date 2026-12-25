@@ -1,8 +1,7 @@
 // Tutorial popups: the one-time hint screens ("Nice Landing!", morphs, excite
 // turbo/jump/overheat...) read from popups.val, remembered per save slot in "popups_seen", shown with a
 // box, text and "Press A to continue" (or a caller-supplied draw callback for queued popups), with the
-// music ducked while one is up and an instruction sound per press. Names are guesses apart from the
-// strings.
+// music ducked while one is up and an instruction sound per press.
 // Talks to: ovlayout, dashhelper, options, mixer, sound, tutorial.
 #include "game/vidsetup.h"
 #include <string.h>

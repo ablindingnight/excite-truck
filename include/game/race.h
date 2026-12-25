@@ -1,6 +1,6 @@
 #ifndef GAME_RACE_H
 #define GAME_RACE_H
-// race.cpp's functions that other files call, as it defines them. Names are guesses.
+// race.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 struct RaceOpts;

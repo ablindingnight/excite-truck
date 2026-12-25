@@ -5,7 +5,7 @@
 #include "game/modelinfo.h"
 #include "game/rvec4.h"
 
-// One bone of a model. Names are guesses.
+// One bone of a model.
 struct Bone {
     ValMatrix rest;  // offset 0x0
     s32 parent;      // offset 0x30

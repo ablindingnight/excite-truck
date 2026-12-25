@@ -1,6 +1,5 @@
 // Camera script recording and playback: records camera frames per tick,
-// replays them by interpolation, and drives screenshot "movie" capture over a tick range. Names
-// are guesses apart from the messages and allocation tag.
+// replays them by interpolation, and drives screenshot "movie" capture over a tick range.
 // Talks to: camframe, gx (screenshots), cammgr.
 #include <math.h>
 #include "game/cscript.h"

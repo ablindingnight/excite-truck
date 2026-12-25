@@ -1,6 +1,6 @@
 // Triangle strip batcher: a 60-vertex / 174-index buffer flushed to the GPU
 // when full, used for plain strips, two-sided skid quads and Hermite-spline skid ribbons (fading
-// with alpha along the curve). Names are guesses apart from the string.
+// with alpha along the curve).
 // FlushTriStrip sends the buffer. Talks to: drsurf; used by skid, dashhelper, billboard, precip, lightwall,
 // racing and mrender.
 #include "game/drsurf.h"

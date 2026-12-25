@@ -1,5 +1,5 @@
 /* Nintendo-supplied SDK MP3 (Layer III) decoder, 0x800BC538-0x800C6204 in REXE01 (the same tables ship in
- * the Wii Photo Channel). Library/module and file names unknown. It is three translation units: MWCC addresses
+ * the Wii Photo Channel). It is three translation units: MWCC addresses
  * pooled tables from the start of each unit's .rodata, and the original does so from 0x802F34E8 (dequantizer)
  * and 0x802F3D60 (Huffman decoder), which puts unit boundaries at text 0x800BF048 and 0x800C0440.
  * Build: cflags_rvl_tp, GC/3.0a3, plus -use_lmw_stmw on -inline noauto (every function saves with stmw;
@@ -20,7 +20,7 @@ static inline s32 MP3_GetSign(BitStream* bs, u8* buf) {
     return (buf[(p >> 3) & 0x1FFF] >> (avail - 1)) & 1;
 }
 
-/* Helper name unproven. The quad decoders' sign read: same bit as MP3_GetSign, but the byte is kept in its own
+/* The quad decoders' sign read: same bit as MP3_GetSign, but the byte is kept in its own
  * variable and p is reused for the shift (the register colouring of MP3_DecodeQuads needs both). */
 static inline s32 MP3_GetSignQ(BitStream* bs, u8* buf) {
     u32 p = bs->pos;
@@ -293,7 +293,7 @@ u32 MP3_PeekBitsRing(u8* buf, u32 n, u32* pos) {
     return (u16)((((b0 << 16) | (b1 << 8) | b2) & gMp3WideBitMasks[sh]) >> (sh - n));
 }
 
-/* The two extra outputs of the 6-point transform (rotation by lbl_8031D5C8). Helper name unproven */
+/* The two extra outputs of the 6-point transform (rotation by lbl_8031D5C8). */
 static inline void MP3_ShortRotate(s32* in, s32* tmp) {
     s32 t0;
     s32 t1;
@@ -1361,7 +1361,7 @@ void MP3_Synthesize32(s32* dst, u8* src, s32 win, s32 mode) {
  * against a simulation of the original (60/60). Each of the eight tap pairs reads the low sample into x, the two
  * window values, does its two MACs, then reads the mirrored sample into the SAME local for the other two MACs
  * (the register numbering of the original shows one sample variable with sixteen lifetimes, low before high). */
-/* Helper name unproven: the 64-bit product of the synthesis windows, through an inline. */
+/* The 64-bit product of the synthesis windows, through an inline. */
 static inline s64 Mul64(s32 a, s32 b) { return (s64)a * b; }
 
 void MP3_SynthesizeMirroredSamples(s32* v, const s32* w, s32 pos, u8* out, s32 mode) {
@@ -2285,7 +2285,6 @@ void MP3_Reorder32(u32* dst, u32* src, s32 mode) {
  * lines plus count1 lines of each short window from line 12) or the three short windows (count1 lines each).
  * The eight loops are one inline helper: each expansion gets its own counter and temporaries, which is what the
  * original register colouring needs (left r5 / right r7 in every loop). */
-/* Helper name unproven */
 static inline void MP3_MidSide(s32* left, s32* right, s32 n) {
     s32 i;
     s32 a;

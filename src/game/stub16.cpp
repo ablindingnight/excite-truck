@@ -1,5 +1,5 @@
 // A stripped unit: 21 C-linkage network and race hooks with empty bodies or fixed return values, and its statics.
-// Called by: app, carinfo, escape, gameloop, netcar, phystask. Names are guesses.
+// Called by: app, carinfo, escape, gameloop, netcar, phystask.
 #include "game/common.h"
 
 struct RaceSetup;

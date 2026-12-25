@@ -1,6 +1,6 @@
 #ifndef GAME_UITEXT_H
 #define GAME_UITEXT_H
-// uitext.cpp's functions that other files call, as it defines them. Names are guesses.
+// uitext.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void LoadUiFont(void);

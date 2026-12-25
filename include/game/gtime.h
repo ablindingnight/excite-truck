@@ -1,6 +1,6 @@
 #ifndef GAME_GTIME_H
 #define GAME_GTIME_H
-// gtime.cpp's functions that other files call, as it defines them. Names are guesses.
+// gtime.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 f32 GetElapsedSeconds(void);

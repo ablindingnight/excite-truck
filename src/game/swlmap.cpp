@@ -1,5 +1,5 @@
 // The "swlmap" top-down map texture: loads swlmap.tex, or makes a 512x512 render target to draw it
-// into. Called by: gmat, groundvis, objplace, tree, world, xlobj. Names are guesses.
+// into. Called by: gmat, groundvis, objplace, tree, world, xlobj.
 #include "game/common.h"
 #include "game/mgroup.h"
 #include "game/vidsetup.h"

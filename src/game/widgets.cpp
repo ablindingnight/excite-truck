@@ -1,6 +1,6 @@
 // Menu widgets: the widget classes a Window holds - buttons, sliders (SpinSldr),
 // multi-choice (Multi), list boxes, text input, art and 3D model views, MovieWidget (menu movies,
-// "SW2Movie") - and their fade animations and notifications. Names are guesses apart from the strings.
+// "SW2Movie") - and their fade animations and notifications.
 // Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo.
 #include "game/argb.h"
 #include "game/movieinfo.h"

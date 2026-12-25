@@ -3,7 +3,7 @@
 
 #include "game/common.h"
 
-// A vehicle + colour choice with a set flag (stats.cpp; recscreen reads them). Names are guesses.
+// A vehicle + colour choice with a set flag (stats.cpp; recscreen reads them).
 struct VehicleChoice {
     s32 vehicle;  // offset 0x0
     s32 color;    // offset 0x4

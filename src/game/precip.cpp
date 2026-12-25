@@ -2,7 +2,7 @@
 // volumes that follow the camera (points kept inside the view frustum, refilled as they fall out,
 // pushed by wind and camera motion), rain splashes spawned from "droplet" sources on track objects,
 // "mist" point clouds read from the track effect tables, a full-screen flash/tint and a lightning
-// model. Names are guesses apart from the strings.
+// model.
 // Talks to: weather, efxman, mrender, partman, trkefx, model.
 #include "game/efxcar.h"
 #include "game/partman.h"

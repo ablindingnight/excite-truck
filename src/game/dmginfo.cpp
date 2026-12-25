@@ -1,5 +1,5 @@
 // Recent-damage records per car: four slots per car that age out, copied
-// into the race's per-player display data. Names are guesses.
+// into the race's per-player display data.
 #include "game/raceopts.h"
 #include "game/mem.h"
 #include "game/common.h"

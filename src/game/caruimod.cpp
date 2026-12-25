@@ -1,6 +1,6 @@
 // Car UI model: the car shown in the menus (body, shadow, wheels and the
 // efx bone mesh read from the car's .car folder), its resource loader and the menu state that
-// draws it. Names are guesses apart from the file names, value keys and messages.
+// draws it.
 // Main types: CarUIModel, CarUIScreen; the resource loaders are asynchronous.
 // Talks to: model, wheelmod, mrender, cenvmap, res (loading); used by garage and other menu screens.
 #include "game/cenvmap.h"

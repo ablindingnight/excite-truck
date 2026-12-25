@@ -2,7 +2,7 @@
 #define GAME_ASYNCRES_H
 // A resource streamed from a resource set (res.cpp; ResourceGetStream opens one): loadpool and texture read
 // through it. AsyncResource is the game's own name ("AsyncResource::pool",
-// "AsyncResource: Bad crc on %s"); field names are guesses.
+// "AsyncResource: Bad crc on %s");
 #include "game/common.h"
 
 struct ResEntry;

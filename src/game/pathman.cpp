@@ -2,7 +2,7 @@
 // that contain "loop" restart forever, others are started by name - from action sequences through
 // path groups (all clients of an object, or "*", that have the path) or from the console ("pathman"
 // command: "<object> <path>" or "<path>"). Every frame the active clients step along their path and
-// their pose, velocity and spin are pushed to the object. Names are guesses apart from the strings.
+// their pose, velocity and spin are pushed to the object.
 // Talks to: path, actseq, obstacles, ground.
 #include "game/path.h"
 #include "game/updlist.h"

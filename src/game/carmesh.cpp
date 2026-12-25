@@ -1,5 +1,5 @@
 // Car meshes: loads a 'CMsh' resource, checks its version, byte-swaps its tables and
-// turns their file offsets into pointers. Names are guesses apart from the messages.
+// turns their file offsets into pointers.
 // Talks to: res.
 #include "game/common.h"
 #include "game/res.h"

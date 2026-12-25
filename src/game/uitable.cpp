@@ -1,7 +1,7 @@
 // Menu data helpers: a fixed string list, the UI table text buffer (rows of
 // fixed-width columns, "UITB"), cycling name/value lists, a list of 16-character names and the option
 // values the menus edit (a float slider shown with "%1.*f" and an integer value), all with clamped
-// stepping and 0..1 fractions for sliders. Names are guesses apart from the allocation tags.
+// stepping and 0..1 fractions for sliders.
 // Talks to: stats; used by uiapi and many menu screens.
 #include "game/mem.h"
 #include <stdio.h>

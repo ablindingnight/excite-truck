@@ -1,6 +1,6 @@
 #ifndef GAME_VALTABLE_H
 #define GAME_VALTABLE_H
-// valtable.cpp: loading and freeing .val value tables. Names are guesses.
+// valtable.cpp: loading and freeing .val value tables.
 #include "game/common.h"
 
 ValueTable* LoadValueTableFile(const char* name, int quiet);

@@ -1,5 +1,5 @@
 // Video setup: picks the video mode, brings up and tears down the
-// graphics modules, and keeps the clear color. Names are guesses.
+// graphics modules, and keeps the clear color.
 // Also the fog range, and FinishVideoFrame, which shows the frame and runs the HOME menu logic and the
 // background tasks (UpdateSystemNow). Talks to: gx, mrender, texture, glare, sysupdate, bg.
 #include "game/prof.h"

@@ -1,7 +1,6 @@
 // Car setup: a car's physical parameters from its .car/physics.val
 // (chassis, transmission, engine and the four wheels' suspension, converted from US units to
-// metric), plus a table of named tweak multipliers applied on top. Names are guesses apart from
-// the keys and messages.
+// metric), plus a table of named tweak multipliers applied on top.
 // Talks to: carbody (the consumer), valtable.
 #include <math.h>
 #include <stdio.h>

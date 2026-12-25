@@ -6,7 +6,7 @@
 class RigidBody;
 
 // A contact corner: a body-space point on a rigid body that pushes back from the ground (pooled by corners.cpp,
-// linked via RigidBody::contacts at 0xD0; used by rigid, carbody, and obstacles). Name is a guess.
+// linked via RigidBody::contacts at 0xD0; used by rigid, carbody, and obstacles).
 struct Corner {
     Corner(void) {
         pos.x = 0.0f;

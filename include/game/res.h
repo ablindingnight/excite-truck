@@ -1,6 +1,6 @@
 #ifndef GAME_RES_H
 #define GAME_RES_H
-// res.cpp's functions that other files call, as it defines them. Names are guesses.
+// res.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 class AsyncResource;

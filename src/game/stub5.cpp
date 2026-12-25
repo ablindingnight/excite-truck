@@ -1,4 +1,4 @@
-// A stripped unit: five empty functions and its module tag. Names are guesses.
+// A stripped unit: five empty functions and its module tag.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

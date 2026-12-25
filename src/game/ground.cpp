@@ -1,5 +1,5 @@
 // Ground queries: height, surface point and normal lookups on the track
-// collision mesh, with optional surface-flags and material outputs. Names are guesses.
+// collision mesh, with optional surface-flags and material outputs.
 // Main functions: GetGroundAt, SnapToGroundWithHint.
 // Talks to: heightfld; used widely by physics, cameras and effects.
 #include "game/common.h"

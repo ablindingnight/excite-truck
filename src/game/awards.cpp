@@ -3,7 +3,6 @@
 // a value that beats them queues a "live update" pop-up (awards_lyt.val). It also takes the place, score,
 // grade and race time once per race, feeds achievements and the high-score table, and runs the records
 // animation (awards_pr.val / awardsart.art). Single-player only (Off() = more than one player).
-// Names are guesses apart from the strings.
 // Handlers: IntStatHandler / RealStatHandler.
 // Talks to: stats, achieve, betarace, ovlayout and artanim (pop-ups), ident.
 #include "game/achieve.h"

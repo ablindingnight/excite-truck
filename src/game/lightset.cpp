@@ -1,5 +1,5 @@
 // Player tires: four tires for each of four players, reset to their defaults.
-// Called by: cartype, playcar. Names are guesses.
+// Called by: cartype, playcar.
 #include "game/common.h"
 #include "game/lightset.h"
 #include "game/playertires.h"

@@ -18,7 +18,7 @@ struct SoundList {
 };
 
 // The sound manager (soundmgr.cpp): a background object that each frame matches the game sounds (sound.cpp) to the
-// mixer's voices by class budget and listener distance. Names are guesses.
+// mixer's voices by class budget and listener distance.
 class SoundManager : public BgObject {
 public:
     SoundManager(Mixer* mixer);

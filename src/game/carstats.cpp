@@ -1,6 +1,5 @@
 // Car stats: one entry per chassis from car_stats.val, each with up to five
-// numbered stat name/value pairs. "CarStatsLookup" is the engine's own name (from its message); the
-// others are guesses.
+// numbered stat name/value pairs. "CarStatsLookup" is the engine's own name (from its message).
 // Shown in the truck select and garage screens; CarStatsInit and CarStatsShutdown wrap the table.
 // Called from: garage and mroll.
 #include "game/mem.h"

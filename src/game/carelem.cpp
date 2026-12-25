@@ -1,6 +1,6 @@
 // Car element manager: a Drawable that owns one engine-curve record per car and refreshes it from
 // the car every frame. Called by: carbody. carbody calls CreateCarElemMgr, cargear and carbody read gCarElems,
-// and phystask sets gCarElemCount. Names are guesses apart from "carelmgr"/"carelem".
+// and phystask sets gCarElemCount.
 #include "game/raceopts.h"
 #include "game/mem.h"
 #include "game/common.h"

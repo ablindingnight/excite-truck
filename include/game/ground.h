@@ -1,6 +1,6 @@
 #ifndef GAME_GROUND_H
 #define GAME_GROUND_H
-// ground.cpp's functions that other files call, as it defines them. Names are guesses.
+// ground.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 // The legacy Hint names refer to the optional 16-bit flags output, not a cached triangle index.

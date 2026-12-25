@@ -1,8 +1,7 @@
 // Options menu ("options.lyt" / "options_uni.lyt"): the main options screen
 // (sound, screen, controller, extras, soundtracks, credits, aspect ratio, audio, erase data, units,
 // stats) and the universal options page with its widgets: aspect ratio and audio mode lists, music and
-// sound effect sliders, the track music choice, the icon set and the erase-data button. Names are
-// guesses apart from the strings.
+// sound effect sliders, the track music choice, the icon set and the erase-data button.
 // Talks to: options, opsound, ident, trackmusic, eventpath, locale, gtext.
 #include "game/trackmusic.h"
 #include "game/mrender.h"

@@ -1,5 +1,5 @@
 // Road sounds: per-surface rolling sounds from roadsnd.val, blended by
-// speed with the surface under the car's wheels. Names are guesses apart from the keys and messages.
+// speed with the surface under the car's wheels.
 // Talks to: sound, surftype.
 #include "game/mem.h"
 #include <string.h>

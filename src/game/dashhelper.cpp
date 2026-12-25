@@ -1,6 +1,6 @@
 // Dash helper ("dashhelper" in its warning): the race HUD toolkit - the left,
 // right and centre text-row lists, the 3-2-1-GO countdown, text/rect/line/nine-slice drawing helpers,
-// the per-view screen layout and the menu sound player. Names are guesses.
+// the per-view screen layout and the menu sound player.
 // Talks to: gtext, gart, uidraw, mrender, model; used by the race HUDs, escape, cartags and the debug dashes.
 #include "game/mem.h"
 #include "game/vidsetup.h"

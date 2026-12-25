@@ -1,6 +1,6 @@
 #ifndef GAME_LOADSCRN_H
 #define GAME_LOADSCRN_H
-// loadscrn.cpp's functions that other files call, as it defines them. Names are guesses.
+// loadscrn.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void ShowKioskLoadScreen(int track, int eve, int difficulty);

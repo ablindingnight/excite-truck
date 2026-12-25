@@ -1,5 +1,5 @@
 // Per-vehicle state blocks: a 164-entry colour table that fades back to neutral, a damage state and a
-// flag block, looked up by vehicle id. Called by: carbody, cardmg, fwd1ea4b4. Names are guesses.
+// flag block, looked up by vehicle id. Called by: carbody, cardmg, fwd1ea4b4.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"

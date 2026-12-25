@@ -4,7 +4,7 @@
 #include "game/common.h"
 
 // A league entry (league.cpp allocates four, tag "league"): the car size its races use and its name. Shared by league,
-// eve, aiwidth and placecar, which each had their own view. Field names are guesses.
+// eve, aiwidth and placecar, which each had their own view.
 struct League {
     f32 carWid;     // offset 0x0
     f32 carLen;     // offset 0x4

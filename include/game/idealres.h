@@ -1,6 +1,6 @@
 #ifndef GAME_IDEALRES_H
 #define GAME_IDEALRES_H
-// idealres.cpp's functions that other files call, as it defines them. Names are guesses.
+// idealres.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 struct IdealPoint;

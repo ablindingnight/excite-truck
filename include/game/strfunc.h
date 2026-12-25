@@ -1,6 +1,6 @@
 #ifndef GAME_STRFUNC_H
 #define GAME_STRFUNC_H
-// strfunc.cpp's string helpers. Names are guesses.
+// strfunc.cpp's string helpers.
 
 #include <string.h>
 

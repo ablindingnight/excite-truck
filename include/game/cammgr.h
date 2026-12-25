@@ -1,6 +1,6 @@
 #ifndef GAME_CAMMGR_H
 #define GAME_CAMMGR_H
-// cammgr.cpp's functions that other files call, as it defines them. Names are guesses.
+// cammgr.cpp's functions that other files call, as it defines them.
 #include "game/cscript.h"
 #include "game/common.h"
 

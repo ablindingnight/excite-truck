@@ -2,7 +2,6 @@
 // the plain "dialog" frame), 31 text styles, the pointer press/release/move routing with hover,
 // press and keyboard focus, the menu cursor over registered menu items (next/previous/spatial
 // moves), widget groups that fade or disable together, and drawing the widgets with their styles.
-// Names are guesses apart from the strings.
 // Main type: Window, built from a .lyt layout. Talks to: widgets, uiapi, uianime, uictx, image, res.
 #include <stdlib.h>
 #include "game/uianime.h"

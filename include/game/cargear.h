@@ -11,8 +11,7 @@ struct Gear {
     f32 down1;  // offset 0xC: downshift speed at no load
 };
 
-// A car's gearbox state (cargear.cpp keeps one per car, 0x9C apart; carbody fetches and clears it). Names are
-// guesses.
+// A car's gearbox state (cargear.cpp keeps one per car, 0x9C apart; carbody fetches and clears it).
 struct CarGear {
     CarGear(void) {}
     void Update(int car);

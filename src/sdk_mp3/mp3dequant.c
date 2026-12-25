@@ -1,5 +1,5 @@
 /* Nintendo-supplied SDK MP3 (Layer III) decoder, 0x800BC538-0x800C6204 in REXE01 (the same tables ship in
- * the Wii Photo Channel). Library/module and file names unknown. It is three translation units: MWCC addresses
+ * the Wii Photo Channel). It is three translation units: MWCC addresses
  * pooled tables from the start of each unit's .rodata, and the original does so from 0x802F34E8 (dequantizer)
  * and 0x802F3D60 (Huffman decoder), which puts unit boundaries at text 0x800BF048 and 0x800C0440.
  * Build: cflags_rvl_tp, GC/3.0a3, plus -use_lmw_stmw on -inline noauto (every function saves with stmw;
@@ -8,7 +8,7 @@
 #include "mp3dec.h"
 #include "mp3dequant_tables.inc"
 
-/* Helper name unproven: quadratic approximation of |x|^(4/3) from a 4-coefficient table row. */
+/* Quadratic approximation of |x|^(4/3) from a 4-coefficient table row. */
 static inline s32 Pow43(s32 x, const s32* c) {
     s32 xx = x * x;
     s32 q = (s32)(((s64)xx * c[0]) >> 20) + (s32)(((s64)c[1] * x) >> 20);

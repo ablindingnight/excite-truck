@@ -1,6 +1,6 @@
 // Achievements viewer: the trophy cabinet ("trophy", "cnt1".."cnt3",
 // "MenuDoAchievementsViewer: bad return value %d ...") with its camera orbit and trophy spin
-// helpers. Called by: pathcareer, recscreen. Names are guesses apart from the strings.
+// helpers. Called by: pathcareer, recscreen.
 #include "game/gx.h"
 #include "game/achieve.h"
 #include "game/drtex.h"
@@ -95,7 +95,7 @@ extern f32 gTrophyAngle;     // trophy spin angle
 extern ValVec3 gTrophyViewDir;  // smoothed view direction
 extern const f32 kTrophyViewFov;
 
-// Fixed-capacity name buffer (original class name unknown).
+// Fixed-capacity name buffer.
 // CopyFrom is a bounded copy that always terminates.
 template<int N> struct NameBuffer {
     char text[N];

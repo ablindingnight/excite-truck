@@ -1,8 +1,7 @@
 // Physics objects: the "phob" list built from the track's init stream (cars, trailers,
 // statics, balls, wheels, obstacles, panels, mutables by four-character type), the fixed-rate physics tick
 // (tick scheduling against the hires clock, per-frame subsystem updates, force channels), the state packet
-// sent to the renderer, the view->car map and the event message buffers. Names are guesses apart from the
-// strings.
+// sent to the renderer, the view->car map and the event message buffers.
 // Types include PCAR, ACAR, TRLR, STAT, BALL and OBST. UpdatePhysicsTick is the tick; PackPhysicsState
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.

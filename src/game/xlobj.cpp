@@ -2,8 +2,7 @@
 // racing-line road strips built from the path sets, tree shadows and placed ground objects. Each decal
 // is filed under its texture ("xlte" entries sorted by priority) and binned into the ground cells it
 // touches at every grid level; per frame the ground builder hands each cell's triangle strips to the
-// decals over it, which then draw them with their own texture matrix. Names are guesses apart from the
-// strings.
+// decals over it, which then draw them with their own texture matrix.
 // Talks to: gndtex, groundvis, idealline, texture, mrender.
 #include "game/ilpos.h"
 #include "game/texture.h"

@@ -2,7 +2,7 @@
 #define GAME_GX_H
 
 struct VisTest;
-// gx.cpp's functions that other files call, as it defines them. Names are guesses.
+// gx.cpp's functions that other files call, as it defines them.
 #include "game/drsurf.h"
 #include "game/common.h"
 

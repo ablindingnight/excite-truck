@@ -1,5 +1,5 @@
 // Surface types: per-surface grip/slip/drag/sound/effect, overridden from
-// trksurf.val or surftype.val, and the surface-name to id lookup. Names are guesses apart from keys.
+// trksurf.val or surftype.val, and the surface-name to id lookup.
 // Talks to: eve; used by carbody, roadsnd, mutphob, trackobj, tree and actseq.
 #include <string.h>
 #include <stdio.h>

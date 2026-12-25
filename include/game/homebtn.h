@@ -1,6 +1,6 @@
 #ifndef GAME_HOMEBTN_H
 #define GAME_HOMEBTN_H
-// homebtn.cpp's functions that other files call, as it defines them. Names are guesses.
+// homebtn.cpp's functions that other files call, as it defines them.
 #include <types.h>
 
 #ifdef __cplusplus

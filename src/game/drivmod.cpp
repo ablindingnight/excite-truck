@@ -1,6 +1,5 @@
 // Driver model: the rider skeleton helpers ("butt", "wheel", "Lhand",
 // "Rhand", "hand", "neck", "drivmod: can't find helper %s in %s"), pose blending and teardown.
-// Names are guesses apart from the strings.
 // The rider figure in the truck; its pose blends from the car's motion.
 // Talks to: boneset, joint, model, carmodel (owner).
 #include "game/dot.h"

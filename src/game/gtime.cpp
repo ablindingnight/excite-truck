@@ -1,5 +1,5 @@
 // Global game time: tick bookkeeping with pause/resume, a seconds accessor and an
-// auto-reset before the float conversion loses precision. Names are guesses apart from the message.
+// auto-reset before the float conversion loses precision.
 #include "game/common.h"
 #include "game/mathutil.h"
 #include "game/gtime.h"

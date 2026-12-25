@@ -1,6 +1,6 @@
 // Loading screen: the tips camera flythrough from camera3.val, the track
 // title bars, a random loading tip, the race goals / records panel and the fade in and out. The
-// "tips:" messages give the subject; the names are guesses.
+// "tips:" messages give the subject;
 // LoadingUpdate keeps it animating while the race starts.
 // Talks to: gtext, gart, uidraw, stats, grades, gameloop, locale.
 #include "game/namedcam.h"

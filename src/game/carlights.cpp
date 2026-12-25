@@ -1,6 +1,5 @@
 // Car lights: head, tail and accessory light glows read from each car
-// model's light nodes, drawn as camera-facing flares and car-aligned glow quads. Names are guesses
-// apart from the node names and value keys.
+// model's light nodes, drawn as camera-facing flares and car-aligned glow quads.
 // Light nodes are named like "left headlight"; textures lights.tex and glowz.tex.
 // Talks to: efxman, mrender, texture, weather (night and rain).
 #include "game/argb.h"

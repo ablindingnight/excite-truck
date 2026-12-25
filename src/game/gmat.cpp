@@ -2,7 +2,7 @@
 // material ("matN" with a "ground" subtable) is a layer of up to six blended textures with uv scales, a
 // detail texture and on/off-road surface types. Per frame the ground builder adds vertices and 24-index
 // triangle batches into 65 lists keyed by layer mask; drawing walks the layers and their lists, then draws
-// the world map tint and the ocean quad. Names are guesses apart from the strings.
+// the world map tint and the ocean quad.
 // Talks to: gndtex (drawing), groundvis, xlobj, texture, res.
 #include "game/bonemgr.h"
 #include "game/xlobj.h"

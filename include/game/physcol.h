@@ -1,6 +1,6 @@
 #ifndef GAME_PHYSCOL_H
 #define GAME_PHYSCOL_H
-// physcol.cpp's functions that other files call, as it defines them. Names are guesses.
+// physcol.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 class CollVolume;

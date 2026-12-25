@@ -1,5 +1,5 @@
 // Debug LOD page: a debug-menu page showing the LOD factor, the selected car
-// and wheel, the wireframe and cache flags, with key handlers for them. Names are guesses.
+// and wheel, the wireframe and cache flags, with key handlers for them.
 // Talks to: uitext, texture.
 #include <stdio.h>
 #include "game/texture.h"

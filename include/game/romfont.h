@@ -1,6 +1,6 @@
 #ifndef GAME_ROMFONT_H
 #define GAME_ROMFONT_H
-// romfont.cpp's functions that other files call, as it defines them. Names are guesses.
+// romfont.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void DisplayMessageCentered(const char* msg);

@@ -4,7 +4,7 @@
 #include "game/common.h"
 
 // A one-shot timer on the game clock (stdoverlay.cpp defines the constructor, Now and Progress): start it, ask
-// whether it is still running or how far along it is. crushmaster, stdoverlay and zone use it. Names are guesses.
+// whether it is still running or how far along it is. crushmaster, stdoverlay and zone use it.
 class Timer {
 public:
     Timer(f32 duration);

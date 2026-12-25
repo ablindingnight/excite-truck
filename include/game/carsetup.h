@@ -1,6 +1,6 @@
 #ifndef GAME_CARSETUP_H
 #define GAME_CARSETUP_H
-// Per-car physics setup and tuning multipliers shared by carsetup, caruimod, and masslist. Names are guesses.
+// Per-car physics setup and tuning multipliers shared by carsetup, caruimod, and masslist.
 #include "game/common.h"
 #include "game/valvec3.h"
 #include "game/wheelsetup.h"

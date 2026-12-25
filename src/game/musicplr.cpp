@@ -1,6 +1,5 @@
 // Menu music: the two streamed menu songs (mus_ui and mus_credits), the
-// music volume setting, and the crossfade when the song changes. Names are guesses apart from the
-// file names, keys and messages.
+// music volume setting, and the crossfade when the song changes.
 // Settings "music_volume" and "player_music_vol"; runs as the "music" background task.
 // Talks to: sound, options, ident, bg.
 #include "game/bg.h"

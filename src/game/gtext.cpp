@@ -1,7 +1,7 @@
 // gText: bitmap fonts ("GTEX" files, byte-swapped when built big-endian), a
 // font tracker with reference counts, UTF-8 string drawing and measuring, escape sequences that draw
 // gArt pictures inline ("esc_seq.val"), outlined text, word-wrapped and vertical text, and a buffer of
-// text drawn later in-game. Names are guesses apart from the strings.
+// text drawn later in-game.
 // Talks to: gart, texture, res, uidraw, mrender; used by every menu and HUD screen.
 #include "game/mem.h"
 #include "game/floatval.h"

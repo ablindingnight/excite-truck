@@ -1,6 +1,6 @@
 #ifndef GAME_MUSICPLR_H
 #define GAME_MUSICPLR_H
-// musicplr.cpp's functions that other files call, as it defines them. Names are guesses.
+// musicplr.cpp's functions that other files call, as it defines them.
 #include "game/trackmusic.h"
 #include "game/common.h"
 

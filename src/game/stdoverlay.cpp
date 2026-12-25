@@ -1,6 +1,6 @@
 // Standard race HUD overlays ("stdoverlay" in its debug message): score, overheat
 // warning, grade, lap title, continue prompt and out-of-time text, drawn from the betalyt/betares/laptitle
-// layout sets. Class and function names are guesses.
+// layout sets.
 // Talks to: ovlayout, gradesched, locale, sound, phystask; used by the race modes.
 #include "game/raceopts.h"
 #include "game/mem.h"

@@ -1,6 +1,6 @@
 #ifndef GAME_CARSTAT_H
 #define GAME_CARSTAT_H
-// Displayed vehicle stat bars read from carstats.cpp by garage and mroll. Names are guesses.
+// Displayed vehicle stat bars read from carstats.cpp by garage and mroll.
 #include "game/common.h"
 
 // One named vehicle stat entry (name and 0..10 rating).

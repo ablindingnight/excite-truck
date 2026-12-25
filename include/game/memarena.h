@@ -1,6 +1,6 @@
 #ifndef GAME_MEMARENA_H
 #define GAME_MEMARENA_H
-// memarena.cpp's functions that other files call, as it defines them. Names are guesses.
+// memarena.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void GetMemoryArena(int id, void** start, u32* size);

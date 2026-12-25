@@ -1,6 +1,6 @@
 #ifndef GAME_PHYSTASK_H
 #define GAME_PHYSTASK_H
-// phystask.cpp's functions that other files call, as it defines them. Names are guesses.
+// phystask.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 #include "game/physmsg.h"
 

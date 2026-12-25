@@ -1,6 +1,6 @@
 // Road opacity map: the "roadopac.tex" texture (falling back to "df_rdopc.tex")
 // and, when an editable copy exists, writing grey values into it at world positions (mapped to texels around
-// the centre) and saving it as "roadopac.tga". Names are guesses apart from the strings.
+// the centre) and saving it as "roadopac.tga".
 // Talks to: texture, drtex, simpletga, res.
 #include "game/drtex.h"
 #include "game/texture.h"

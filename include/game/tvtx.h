@@ -4,7 +4,7 @@
 #include "game/common.h"
 #include "game/valvec3.h"
 
-// A textured, coloured vertex (0x18), as mrDrawIndexedColorTriangles and the strip drawing take it. Names are guesses.
+// A textured, coloured vertex (0x18), as mrDrawIndexedColorTriangles and the strip drawing take it.
 struct TVtx {
     ValVec3 pos;  // offset 0x0
     u32 color;    // offset 0xC

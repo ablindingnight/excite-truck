@@ -1,7 +1,7 @@
 // World: begin/end of a race world (loading the track, creating and
 // deleting world objects and animations), the per-frame update and draw of every player view, the
 // per-view accessors (viewport, camera fields, player index), the wind, and the track walls from
-// the event's "wall_file". Names are guesses apart from the strings.
+// the event's "wall_file".
 // WorldBeginCommon / WorldEndCommon build and tear down everything race-time (track, world objects,
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.

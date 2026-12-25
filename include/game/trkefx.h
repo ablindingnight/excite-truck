@@ -1,6 +1,6 @@
 #ifndef GAME_TRKEFX_H
 #define GAME_TRKEFX_H
-// trkefx.cpp's functions that other files call, as it defines them. Names are guesses.
+// trkefx.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void InitTrackEffectTables(void);

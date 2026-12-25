@@ -1,6 +1,6 @@
 // UI drawing helpers: UI start-up and shut-down, screen-wrapped rectangles and
 // text, filled and textured quads, colour fading by the current UI context, the shared pulse/flash
-// timer, TV safe-area margins and number formatting with thousands separators. Names are guesses.
+// timer, TV safe-area margins and number formatting with thousands separators.
 // Talks to: uictx, gtext, gart, gback, mrender; used by all menu screens.
 #include "game/common.h"
 #include "game/mrender.h"

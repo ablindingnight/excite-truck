@@ -1,5 +1,4 @@
 // Track graph hooks: loads "track.grf" and forwards the graph's lifecycle calls.
-// Names are guesses apart from the file name.
 // LoadTrackGraf / LoadTrackGrafForRace and UnloadTrackGraf; also the per-view prepare and draw forwarders.
 // Talks to: graf; called from world.
 #include "game/graf.h"

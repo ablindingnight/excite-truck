@@ -1,6 +1,6 @@
 #ifndef GAME_RMEMCARD_H
 #define GAME_RMEMCARD_H
-// rmemcard.cpp's functions that other files call, as it defines them. Names are guesses.
+// rmemcard.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 class CardTask;

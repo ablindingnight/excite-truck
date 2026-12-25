@@ -2,7 +2,7 @@
 // in an arena before the clock runs out; kills are graded by distance and speed ("cr_kill_ok"/"cr_awesome"),
 // a radar points at the remaining trucks and crushed trucks respawn away from the forbidden zones
 // ("crush_nogo.val"). Tuning comes from the config's "crush_table". It shares the results overlay with the
-// ring challenge. Names are guesses apart from the strings.
+// ring challenge.
 // Talks to: amaster, arenabnd, gradesched, ovlayout, stdoverlay, artanim, phystask.
 // CrushResults, CrushMaster, and CrushSubTaskMgr are file-local to this mode.
 #include "game/raceopts.h"

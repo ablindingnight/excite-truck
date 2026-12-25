@@ -1,5 +1,5 @@
 // ROM font text: loads the console's ROM font and draws boot-screen
-// messages with it straight onto a cleared screen. Names are guesses apart from the messages.
+// messages with it straight onto a cleared screen.
 // Also error messages ("dr: can't init ROM font!"). Talks to: gx, drtex, gxcanvas; used by discerr.
 #include <string.h>
 #include "game/common.h"

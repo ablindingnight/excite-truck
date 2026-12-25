@@ -1,6 +1,6 @@
 // Memory card system: the save file built from registered data chunks (each
 // with a cookie, version and size), saved behind a checksummed 'MCSH' header and loaded back only
-// if every chunk's format still matches. Names are guesses apart from the messages.
+// if every chunk's format still matches.
 // Main functions: AddMemCardChunk, MemCardSystemSave, MemCardSystemLoad.
 // Talks to: rmemcard (I/O), crc; chunk owners include ident, options, stats, achieve, pathcareer.
 #include <string.h>

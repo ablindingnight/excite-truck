@@ -1,6 +1,5 @@
 // Tune dashboard: a debug list of tweakable floats and switches drawn with
-// tunedash.val, edited with the arrow keys and faded out after a few seconds without input. Names
-// are guesses apart from the file names, element names and messages.
+// tunedash.val, edited with the arrow keys and faded out after a few seconds without input.
 // Talks to: ovlayout, dashhelper, uidraw, joy.
 #include "game/common.h"
 #include "game/ovlayout.h"

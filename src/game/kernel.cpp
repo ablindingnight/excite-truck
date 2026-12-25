@@ -1,7 +1,7 @@
 // Kernel: the program entry, system init/shutdown order, stack overrun guard,
 // millisecond/microsecond clocks, the reset/power-off path with its veto callbacks, and the overlay that
 // draws a planar YUV(A) video frame through indirect texturing (two colour-ramp lookup textures turn the
-// chroma planes into RGB). Names are guesses apart from the strings.
+// chroma planes into RGB).
 // KernelInit's bring-up order: OS, memory, files, save storage, pads, SPU, MP3, GX, HOME menu.
 // DrawVideoFrame is the YUV movie frame overlay; "check_stack" is the stack guard.
 // Talks to: app, mem, file, bg, rmemcard, strmfile, gx.

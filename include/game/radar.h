@@ -1,6 +1,6 @@
 #ifndef GAME_RADAR_H
 #define GAME_RADAR_H
-// radar.cpp's functions that other files call, as it defines them. Names are guesses.
+// radar.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 class ILayout;

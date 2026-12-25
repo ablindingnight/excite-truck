@@ -1,6 +1,6 @@
 #ifndef GAME_PHYSCAM_H
 #define GAME_PHYSCAM_H
-// physcam.cpp's functions that other files call, as it defines them. Names are guesses.
+// physcam.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 struct CamRec;

@@ -1,6 +1,6 @@
 #ifndef GAME_LIGHTWALL_H
 #define GAME_LIGHTWALL_H
-// lightwall.cpp's functions that other files call, as it defines them. Names are guesses.
+// lightwall.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2);

@@ -2,7 +2,7 @@
 // 4 = RGB565) or 32-bit (5 = ARGB8888) formats, with a clip rect, a current-canvas pointer for point/
 // rect/line drawing, format-converting copies and alpha blits between canvases, "CANV" resources, and
 // RLE-encoded "STMP" stamps drawn through a 256-entry palette. Colours are passed as a pair of 16-bit
-// values (565 in the high half, 555 in the low half). Names are guesses apart from the strings.
+// values (565 in the high half, 555 in the low half).
 // Talks to: res.
 #include <stdlib.h>
 #include <string.h>

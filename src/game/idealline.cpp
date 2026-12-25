@@ -1,7 +1,6 @@
 // Ideal-line followers: track a position along the track's center line ("ilpos"
 // = segment + fraction, or 16.16 fixed point), project world positions onto it, step forward/backward
-// across segments, look ahead, and keep per-segment pass times to compute gaps between cars. Names are
-// guesses apart from CenterLine::convert_meters_to_ilpos (from its message).
+// across segments, look ahead, and keep per-segment pass times to compute gaps between cars.
 // Main types: IdealFollower, LineFollower.
 // Talks to: ilresmgr and idealres (line data); used by aicar, deity, aiobst.
 #include "game/mem.h"

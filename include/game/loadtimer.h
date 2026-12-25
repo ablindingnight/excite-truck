@@ -1,6 +1,6 @@
 #ifndef GAME_LOADTIMER_H
 #define GAME_LOADTIMER_H
-// loadtimer.cpp's functions that other files call, as it defines them. Names are guesses.
+// loadtimer.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void LoadTimerInit(void);

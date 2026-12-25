@@ -2,7 +2,7 @@
 // texture.cpp - creating GXTexObjs (and alpha companions) from tt_texture descriptors, converting
 // palettes to RGB565/IA8 TLUTs, swizzling raw 4/8-bit images into the GX tiled layouts, binding
 // textures to TEXMAP0/1 (base), 2/4 (envmap) and 3 (lightmap), render-target copies, and texel
-// peek/poke. Names are guesses apart from the strings.
+// peek/poke.
 // Talks to: gx, texture (caller), drsurf.
 #include "game/drsurf.h"
 #include "game/drtex.h"

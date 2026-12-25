@@ -2,7 +2,6 @@
 // track by up to eight soft "spring walls" (each pushes the car back along the wall normal at a
 // speed that ramps in over time), and a lift that props the car up when it is stuck on its rear
 // wheels. Also hands the car back to the course when it has been off the terrain for too long.
-// Names are guesses apart from the message.
 // SpringCar is the class of both player and computer trucks; created by playcar and aidriver.
 // Talks to: carbody (base), rigid, ground.
 #include "game/ground.h"

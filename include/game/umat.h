@@ -1,6 +1,6 @@
 #ifndef GAME_UMAT_H
 #define GAME_UMAT_H
-// umat.cpp's functions that other files call, as it defines them. Names are guesses.
+// umat.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 struct UMatTex {

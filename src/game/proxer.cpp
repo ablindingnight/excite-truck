@@ -1,7 +1,6 @@
 // Proxer: proximity tracking between every pair of AI cars. Keeps a per-car
 // record (ideal-line position/velocity, lap flip, section flags) and a pair table with the time until
-// one car reaches the other along the track, plus per-car sorted pair lists. Names are guesses apart
-// from "Proxer" (its allocation tag).
+// one car reaches the other along the track, plus per-car sorted pair lists.
 // Talks to: phystask, idealline, league; used by aicar and aidriver.
 #include <string.h>
 #include "game/common.h"

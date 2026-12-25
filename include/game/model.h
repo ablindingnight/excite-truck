@@ -2,7 +2,7 @@
 #define GAME_MODEL_H
 
 struct Remap;
-// model.cpp's functions that other files call, as it defines them. Names are guesses.
+// model.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 struct ModelInfo;

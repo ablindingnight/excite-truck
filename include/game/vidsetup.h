@@ -1,6 +1,6 @@
 #ifndef GAME_VIDSETUP_H
 #define GAME_VIDSETUP_H
-// vidsetup.cpp's functions that other files call, as it defines them. Names are guesses.
+// vidsetup.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 // A video mode (vidmode.cpp's table).

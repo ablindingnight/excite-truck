@@ -1,6 +1,6 @@
 #ifndef GAME_MODELPOOL_H
 #define GAME_MODELPOOL_H
-// modelpool.cpp's functions that other files call, as it defines them. Names are guesses.
+// modelpool.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 struct ModelPool;

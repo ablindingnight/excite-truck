@@ -1,5 +1,5 @@
 // Race grades S-D: names, display names, and per-grade score thresholds
-// read from a .val table. Names are guesses.
+// read from a .val table.
 // Keys include "passing_grade" and "default_bad_grade".
 // Talks to: eve; used by gradesched, loading and the results screens.
 #include <string.h>

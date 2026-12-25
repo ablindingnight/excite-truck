@@ -1,6 +1,5 @@
 // Files: the file id table over the file systems (the disc, and
 // "nand:"/"sd:" paths on their own file systems), with reads, writes, printf and directory search.
-// Names are guesses apart from the file name and messages.
 // Talks to: filecd (disc) and the NAND and SD layers; used by res and the save code.
 #include <stdio.h>
 #include <string.h>

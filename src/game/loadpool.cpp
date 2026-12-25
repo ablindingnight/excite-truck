@@ -1,5 +1,5 @@
 // Load pool: fixed-size buffer slots filled by asynchronous resource streams
-// (at most three in flight), with a completion callback per slot. Names are guesses.
+// (at most three in flight), with a completion callback per slot.
 // Talks to: res.
 #include "game/mem.h"
 #include "game/common.h"

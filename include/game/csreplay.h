@@ -1,6 +1,6 @@
 #ifndef GAME_CSREPLAY_H
 #define GAME_CSREPLAY_H
-// csreplay.cpp's functions that other files call, as it defines them. Names are guesses.
+// csreplay.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void InitReplayFlags(void);

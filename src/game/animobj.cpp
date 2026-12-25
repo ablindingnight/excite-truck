@@ -2,7 +2,7 @@
 // (a tag word, a size word, then the object's own data). AnimObj::Bind adds the block to the physics init
 // stream (PhysicsAddMessage) and keeps its offset in the packet; each update copies the pose (and flags)
 // from there. A model object (AnimModel) draws a loaded model at the pose; a point object (AnimPoint) draws
-// a sprite. Base class of the drawable world objects. Names are guesses.
+// a sprite. Base class of the drawable world objects.
 // Talks to: physics (init stream and packet), model, carmodel.
 #include "game/bonemgr.h"
 #include "game/matrixutil.h"

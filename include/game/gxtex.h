@@ -6,7 +6,7 @@
 #include <revolution/GX/GXTexture.h>
 
 // A loaded GX texture slot (drtex.cpp: texture object(s), palettes, data and heap bookkeeping). gndtex binds them
-// for the ground layers and reads alphaRef for its alpha compare. Names are guesses unless noted.
+// for the ground layers and reads alphaRef for its alpha compare.
 struct GXTex {
     char name[32];      // offset 0x0
     u8 used;            // offset 0x20

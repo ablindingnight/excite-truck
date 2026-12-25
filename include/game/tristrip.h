@@ -1,6 +1,6 @@
 #ifndef GAME_TRISTRIP_H
 #define GAME_TRISTRIP_H
-// tristrip.cpp's functions that other files call, as it defines them. Names are guesses.
+// tristrip.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 int BeginTriStrip(int);

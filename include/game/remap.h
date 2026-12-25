@@ -4,7 +4,7 @@
 #include "game/common.h"
 
 // A texture/material remap entry: model.cpp keeps a pool of them (AddModelRemaps copies 'n' entries in); wheelmod fills
-// one on the stack. Field names are guesses.
+// one on the stack.
 struct Remap {
     char from[16];   // offset 0x0
     s32 inst;        // offset 0x10

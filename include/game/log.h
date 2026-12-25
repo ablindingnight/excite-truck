@@ -1,6 +1,6 @@
 #ifndef GAME_LOG_H
 #define GAME_LOG_H
-// log.cpp: the debug log and the fatal-error exit. Names are guesses.
+// log.cpp: the debug log and the fatal-error exit.
 
 extern "C" {
 int LogBuildInfo(void);

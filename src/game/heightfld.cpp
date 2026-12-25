@@ -2,7 +2,7 @@
 // 16-bit heights placed on a 96x96 tile index, each with run-length surface materials and a chain of
 // weighted displacement layers - sampled with Catmull-Rom splines for height and normal; plus a
 // procedural fake heightfield used when there is no track, and deformation records that track how the
-// layer weights move a point. Names are guesses apart from the strings.
+// layer weights move a point.
 // The weighted displacement layers are the terrain morph.
 // ground and groundvis query the terrain. phystask sets the morph weights and speeds.
 #include "game/surftype.h"

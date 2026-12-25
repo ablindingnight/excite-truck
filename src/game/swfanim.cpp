@@ -1,7 +1,6 @@
 // SW2 vector animations: a "SWF2" resource of textured quads/triangles
 // ("shapes"), colour transforms and frames of placed items (2x3 matrix + shape + colour transform),
-// played back at the file's frame rate and drawn in 640x480 screen space. Names are guesses apart
-// from the strings.
+// played back at the file's frame rate and drawn in 640x480 screen space.
 // Talks to: res, texture, uidraw, mrender.
 #include "game/uicontext.h"
 #include "game/common.h"

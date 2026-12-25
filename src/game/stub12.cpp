@@ -1,5 +1,5 @@
 // A stripped unit: the car light set constructor, 5 empty functions and its statics.
-// Called by: gameloop. Names are guesses.
+// Called by: gameloop.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"

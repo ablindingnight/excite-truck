@@ -1,6 +1,6 @@
 #ifndef GAME_CMDLINE_H
 #define GAME_CMDLINE_H
-// cmdline.cpp's functions that other files call, as it defines them. Names are guesses.
+// cmdline.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void ParseOptions(const char* cmdline);

@@ -1,6 +1,5 @@
 // Difficulty: the easy/medium/hard levels and their values from
 // difficulty.val, with per-event overrides (the event's own node, then "<mode>_<key>" keys).
-// Names are guesses apart from the file names, level names and messages.
 // Talks to: eve (event values); read by the AI and race code.
 #include "game/mem.h"
 #include <string.h>

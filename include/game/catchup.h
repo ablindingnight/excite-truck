@@ -1,6 +1,6 @@
 #ifndef GAME_CATCHUP_H
 #define GAME_CATCHUP_H
-// Catch-up control of two bodies moving along a line (catchup.cpp). Names are guesses.
+// Catch-up control of two bodies moving along a line (catchup.cpp).
 #include "game/common.h"
 
 // Position, speed and acceleration of the follower (1) and of the body it follows (2).

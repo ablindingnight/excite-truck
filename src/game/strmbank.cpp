@@ -1,5 +1,5 @@
 // Stream banks: the global stream-bank manager and its forwarders; this build only
-// ever creates the "null" manager. Names are guesses apart from the strings.
+// ever creates the "null" manager.
 // Talks to: spubank.
 #include "game/mem.h"
 #include "game/common.h"

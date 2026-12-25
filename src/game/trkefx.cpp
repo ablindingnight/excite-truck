@@ -1,5 +1,5 @@
 // Track effect tables: loads trkefx.val, sh_trkefx.val and race.res/efx.val
-// on first use and looks entries up across them. Names are guesses.
+// on first use and looks entries up across them.
 // Talks to: valtable and res; read by every effect subsystem.
 #include "game/common.h"
 #include "game/trkefx.h"

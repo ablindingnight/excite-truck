@@ -1,5 +1,5 @@
 // Sun and lens flare ("flare.val", "burst.tex"): a sun sprite and up to 8 flare
-// sprites strung along a rod through the screen centre, shown only on clear days. Names are guesses.
+// sprites strung along a rod through the screen centre, shown only on clear days.
 // Talks to: weather, trkefx, mrender, texture, gx, sky.
 #include "game/clamp01.h"
 #include "game/graf.h"

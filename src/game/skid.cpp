@@ -1,6 +1,6 @@
 // Skid marks: per-terrain skid mark types read from the terrain
 // tables, a strip of quad points per wheel and type, appended while a wheel slides and
-// compacted as the marks fade. Names are guesses apart from the value keys and tags.
+// compacted as the marks fade.
 // Talks to: efxman, mrender, tristrip, eve.
 #include "game/raceopts.h"
 #include "game/mem.h"

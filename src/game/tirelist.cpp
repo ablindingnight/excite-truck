@@ -1,5 +1,4 @@
 // Tire list: a pool of 32 tire records allocated at startup and freed at shutdown.
-// Names are guesses apart from the "tire_list" allocation tag.
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/moduletag.h"

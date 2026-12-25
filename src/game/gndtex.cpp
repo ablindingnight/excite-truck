@@ -2,7 +2,7 @@
 // three bound layer textures blended by mode), the indexed triangle-strip emitter the ground builder
 // draws through, the per-instance model batcher that lights small objects from the ground lightmap
 // (a CPU texel fetch from the 512x512 RGBA8 layer or a per-model texture matrix) and the indirect
-// ripple pass. Names are guesses apart from the strings.
+// ripple pass.
 // Talks to: gx, tevbink, texture, drsurf, gmat.
 #include "game/drsurf.h"
 #include "game/tev.h"

@@ -1,6 +1,5 @@
 // UI contexts: the stack of UI drawing contexts (a 2D transform plus fade
-// values) pushed while menus draw, with pooled allocation for the contexts and stack nodes. Names
-// are guesses apart from the messages.
+// values) pushed while menus draw, with pooled allocation for the contexts and stack nodes.
 // Pool "UIContext::pool". Talks to: uidraw, gtext, gart, uianime.
 #include "game/mem.h"
 #include "game/common.h"

@@ -1,4 +1,4 @@
-// Quaternion slerp. Names are guesses.
+// Quaternion slerp.
 // Also copy, scale and add. Called from: camframe, namedcam, interlude, drone, artanim, blimpcam, netcar.
 #include "game/common.h"
 #include "game/moduletag.h"

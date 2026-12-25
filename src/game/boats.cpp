@@ -1,5 +1,5 @@
 // Background boats: reads boat models and positions from _boat.val and
-// draws them bobbing and rolling. Names are guesses apart from the value keys.
+// draws them bobbing and rolling.
 // Talks to: model, valtable, random; drawn from world.cpp.
 #include "game/physics.h"
 #include "game/common.h"

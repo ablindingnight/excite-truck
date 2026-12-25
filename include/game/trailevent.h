@@ -5,7 +5,7 @@
 #include "game/ptrint.h"
 
 // The physics messages that more than one file knows: the sender fills one and the handler registered for its number
-// reads it. Their names are guesses.
+// reads it.
 
 // Message 0: a car scrapes along the world. collisionsound sends it, sparks makes sparks of it.
 struct SurfaceMessage {

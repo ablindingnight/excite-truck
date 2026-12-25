@@ -1,5 +1,5 @@
 // Memory streams: a heap byte buffer plus a cursor that reads and writes words, blocks and
-// in-place pointers. Called by: physics, phystask. Names are guesses.
+// in-place pointers. Called by: physics, phystask.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"

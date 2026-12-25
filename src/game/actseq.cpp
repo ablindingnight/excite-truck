@@ -3,7 +3,7 @@
 // sounds, text, ring masters, world morphs, physics paths, surface changes, embedded effects,
 // triggers, lightning), is started forwards or backwards by a trigger, runs until every event is
 // done and then resets or stays finished; laps outside its active range park it. A rumble sound
-// and an on-screen text line are shared. Names are guesses apart from the strings.
+// and an on-screen text line are shared.
 // Main type: ActionSequence, with one *_ASE class per event kind.
 // Talks to: phystask (runs inside the physics tick), mgroup (morphs), crushmaster, sound, valtable.
 #include "game/actseq.h"

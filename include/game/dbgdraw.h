@@ -1,6 +1,6 @@
 #ifndef GAME_DBGDRAW_H
 #define GAME_DBGDRAW_H
-// dbgdraw.cpp's functions that other files call, as it defines them. Names are guesses.
+// dbgdraw.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void LoadDebugGeometry(void);

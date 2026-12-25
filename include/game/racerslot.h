@@ -1,6 +1,6 @@
 #ifndef GAME_RACERSLOT_H
 #define GAME_RACERSLOT_H
-// racerslot.cpp's functions that other files call, as it defines them. Names are guesses.
+// racerslot.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 struct CamRec;

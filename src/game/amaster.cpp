@@ -1,6 +1,6 @@
 // Arena masters: the current event's game mode ("master"), created by
 // event type, and the global functions that forward to it; a few GameMode helpers; and the null
-// master used when the event has none. Names are guesses apart from the messages and keys.
+// master used when the event has none.
 // InitializeArenaMaster creates it by event type (ZoneMaster, BetaMaster, ring challenge, crush) or a
 // NullArenaMaster; the forwarders include HandleCarRespawn, ApplyDamageFactor and DrawArenaTimesPage.
 // Talks to: zone, betarace, ringchal, crushmaster, tutorial, deity, awards.

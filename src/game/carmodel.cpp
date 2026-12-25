@@ -2,7 +2,7 @@
 // LOD models from "<car>.car/lod.val" (with mirror/shadow LODs and per-LOD wheel/rider flags), bone
 // surfaces, the xray efx mesh, the four wheels and the cockpit gauges (speedometer, tachometer, oil,
 // water, fuel, volt needles and the speedo slider). Car 0 draws every car each pass, the player's own
-// car last. Names are guesses apart from the strings.
+// car last.
 // DrawCarModels draws all eight.
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
 #include "game/shadowvol.h"

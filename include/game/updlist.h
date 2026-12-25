@@ -1,6 +1,6 @@
 #ifndef GAME_UPDLIST_H
 #define GAME_UPDLIST_H
-// updlist.cpp's functions that other files call, as it defines them. Names are guesses.
+// updlist.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void ClearUpdateList(void);

@@ -1,4 +1,4 @@
-// System init/shutdown pair: brings two subsystems up and down. Names are guesses.
+// System init/shutdown pair: brings two subsystems up and down.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/random.h"

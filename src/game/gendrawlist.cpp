@@ -1,5 +1,5 @@
 // GenericDrawList: a growable triangle-strip vertex/index buffer with a
-// C-style API. Names are guesses apart from the allocation tags.
+// C-style API.
 // Allocation tags "DrawList verts" and "DrawList idxs". Talks to: drsurf (drawing).
 #include "game/drsurf.h"
 #include "game/mem.h"

@@ -1,5 +1,5 @@
 // Model pool: a fixed set of model slots streamed in through a LoadPool,
-// evicting the least recently used loaded model once max (the load pool's size) slots are busy. Names are guesses.
+// evicting the least recently used loaded model once max (the load pool's size) slots are busy.
 // Allocation tag "modpool". Talks to: loadpool, model.
 #include "game/mem.h"
 #include <string.h>

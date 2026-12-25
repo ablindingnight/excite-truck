@@ -1,7 +1,7 @@
 // The voice sound mixer (streamed voice/sample sounds) and its sounds, plus the
 // sample volume table loaded from sounds.val. Imported from the upstream project (github.com/orangedude27/excite-truck,
 // CC0; file src/auto/text_8020A6AC_.c) as C and rewritten as the classes its vtables prove.
-// Class names follow the unit's own strings ("VoiceSoundMixer::End", "VoiceSound::pool"); the rest are guesses.
+// Class names follow the unit's own strings ("VoiceSoundMixer::End", "VoiceSound::pool").
 // VoiceSoundMixer is the real mixer, registered in mixer.cpp; VoiceSound is its device sound.
 // Talks to: spu, mixer, kernel; used by soundmgr and sounddash.
 #include "game/cmdline.h"

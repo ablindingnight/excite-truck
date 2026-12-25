@@ -1,6 +1,6 @@
 #ifndef GAME_CREDITS_H
 #define GAME_CREDITS_H
-// credits.cpp's functions that other files call, as it defines them. Names are guesses.
+// credits.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void ShowCredits(int before, int allowSkip, int after);

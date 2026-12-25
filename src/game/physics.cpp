@@ -1,6 +1,6 @@
 // Physics/race state: the race-wide physics state machine (init stream, running,
 // restart, post-race), the race mode requests with their screen fader, the frame clock and the physics
-// state listeners. Names are guesses apart from the strings.
+// state listeners.
 // States: init, idle, running, new mode, post-race, end. Main functions: BeginPhysicsInit /
 // FinishPhysicsInit, PhysicsAddMessage (the init stream world objects bind through), RestartPhysics and
 // PhysicsGetStatePacked, whose wait for the next tick paces the game in normal play.

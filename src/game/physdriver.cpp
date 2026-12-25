@@ -1,6 +1,6 @@
 // Physics driver input: the per-player DriverInterface objects that turn controller
 // input (dead spots, overshoot, smoothing) into steering/throttle/brake for the physics, plus rumble and
-// the button event messages. Names are guesses apart from the strings.
+// the button event messages.
 // Talks to: rjoy, joy, inputbind, options, playcar, phystask.
 #include "game/cammgr.h"
 #include "game/mem.h"

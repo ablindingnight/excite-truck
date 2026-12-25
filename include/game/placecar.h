@@ -1,6 +1,6 @@
 #ifndef GAME_PLACECAR_H
 #define GAME_PLACECAR_H
-// placecar.cpp's functions that other files call, as it defines them. Names are guesses.
+// placecar.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 struct CarPlace;

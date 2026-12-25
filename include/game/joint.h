@@ -1,6 +1,6 @@
 #ifndef GAME_JOINT_H
 #define GAME_JOINT_H
-// joint.cpp's functions that other files call, as it defines them. Names are guesses.
+// joint.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 struct Joint;

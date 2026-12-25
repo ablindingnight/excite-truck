@@ -5,7 +5,7 @@
 
 struct LoadSlot;  // loadpool.cpp
 
-// A pool of asynchronous load slots over one buffer (loadpool.cpp); modelpool owns one. Names are guesses.
+// A pool of asynchronous load slots over one buffer (loadpool.cpp); modelpool owns one.
 class LoadPool {
 public:
     ~LoadPool(void);

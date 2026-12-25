@@ -4,7 +4,7 @@
 #include "game/common.h"
 #include "game/math_types.h"
 
-// joy.cpp's pad state (ReadJoyStatus fills one; inputbind.cpp keeps arrays of them, 0x64 apart). Names are guesses.
+// joy.cpp's pad state (ReadJoyStatus fills one; inputbind.cpp keeps arrays of them, 0x64 apart).
 
 struct JoyInfo {
     u32 hold;  // offset 0x0

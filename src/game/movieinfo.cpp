@@ -1,5 +1,5 @@
 // Movie info: a stack of opened movies (the current one on top) with a "missing"
-// fallback, plus standalone movie handles. Names are guesses apart from the strings.
+// fallback, plus standalone movie handles.
 // Main type: MoviePlayInfo. Talks to: tevbink (Bink player); used by widgets.cpp's MovieWidget.
 #include "game/mem.h"
 #include <string.h>

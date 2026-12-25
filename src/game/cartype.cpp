@@ -1,5 +1,5 @@
 // Car type helpers: subsystem start/stop and CarTypeIsReal.
-// Called by: carinfo, interlude, race, recordmgr. Names are guesses apart from the message.
+// Called by: carinfo, interlude, race, recordmgr.
 #include "game/carsetup.h"
 #include "game/common.h"
 #include "game/lightset.h"

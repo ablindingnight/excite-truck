@@ -12,7 +12,7 @@ struct DState;        // game/deity.h
 
 // The current race's overlay info (overlay.cpp's gRaceInfoData, reached through gRaceInfo): the event, its
 // progress and the viewed player's car record (racer = GetCarInfo's CarInfo, truck = its draw state, stats = its
-// params). One declaration for overlay and racing. Names are guesses.
+// params). One declaration for overlay and racing.
 struct RaceInfo {
     u8 split;             // offset 0x0
     u8 active;            // offset 0x1

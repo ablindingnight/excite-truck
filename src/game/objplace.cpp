@@ -2,7 +2,7 @@
 // A set has one MatPlacer per "matN" entry; each holds weighted ObjectPlacers (model, weight, sway, scale
 // range, axis facing) and a shuffled 128-slot table saying which object goes on which slot. Instances are
 // queued per frame into blocks from a shared allocator and drawn with 16 random rotations per object,
-// swaying or facing the camera. Names are guesses apart from the strings.
+// swaying or facing the camera.
 // Talks to: gndtex, groundvis, model, texture, res, tedash.
 #include "game/objplace.h"
 #include "game/mem.h"

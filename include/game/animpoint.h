@@ -1,6 +1,6 @@
 #ifndef GAME_ANIMPOINT_H
 #define GAME_ANIMPOINT_H
-// Physics-driven sprite point object (defined in animobj.cpp). Names are guesses.
+// Physics-driven sprite point object (defined in animobj.cpp).
 #include "game/animobj.h"
 
 // Sprite-point render state copied from the physics state packet.

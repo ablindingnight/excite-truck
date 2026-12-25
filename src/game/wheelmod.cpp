@@ -1,8 +1,7 @@
 // WheelMod models ("wheelmod"): wheel classes loaded from "<class>.val" (tire/rim
 // diameter and width, up to 8 distance LODs of left/right models in slow- and fast-spin remaps, and a
 // shadow), the wheels of each car (registered per car and wheel slot), their pose from the car's wheel
-// state, LOD/shadow drawing, and an animation object that draws an attached car wheel. Names are
-// guesses apart from the strings.
+// state, LOD/shadow drawing, and an animation object that draws an attached car wheel.
 // Talks to: carmodel, model, res, world, ground.
 #include <math.h>
 #include "game/shadowvol.h"

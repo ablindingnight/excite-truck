@@ -2,7 +2,7 @@
 // viewport and its save/restore object, the camera matrix and its 2D/3D projection setups, the field
 // of view with its derived frustum factors, sphere/point visibility tests, fog and clear colours,
 // fullscreen and screen-rectangle fills, the "mrDrawList" pooled draw lists and the light
-// direction. Names are guesses apart from the messages.
+// direction.
 // BeginRenderFrame / FinishRenderFrame bracket each frame.
 // Talks to: gx, options ("display_type"), texture, model, drsurf; used by all drawing code.
 #include "game/drsurf.h"

@@ -5,7 +5,7 @@
 #include "game/rvec.h"
 
 // A body's state record in the physics packet stream: CollVolume::FillPacket writes the packed rotation and position
-// (vf2C sizes it 0x14), RigidBody adds its velocity after it. Names are guesses.
+// (vf2C sizes it 0x14), RigidBody adds its velocity after it.
 struct RPacket {
     u16 rot[3];  // offset 0x0
     u8 pad6[2];

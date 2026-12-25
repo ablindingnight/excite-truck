@@ -1,5 +1,5 @@
 // Updatable registry: objects register themselves in a fixed list and get their
-// per-frame hooks called in registration order. Names are guesses.
+// per-frame hooks called in registration order.
 // RegisterUpdatable / UpdateUpdatables; phystask runs them. Users include carelem, crashmode, drawlist
 // and pathman.
 #include "game/common.h"

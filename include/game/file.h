@@ -1,6 +1,6 @@
 #ifndef GAME_FILE_H
 #define GAME_FILE_H
-// file.cpp's functions that other files call, as it defines them. Names are guesses.
+// file.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 class FileFinder;

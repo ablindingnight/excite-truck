@@ -1,6 +1,6 @@
 // Physics camera: the camera definitions file ("camera3.val") with its
 // cam/radius/group/event/fov/shakey/rumble fields, camera region lookup ("find_best_region"),
-// pit-mode checks and the angle/range helpers. Names are guesses apart from the strings.
+// pit-mode checks and the angle/range helpers.
 // Also the TV camera views. Talks to: cammgr, camstate, namedcam, idealline, ground, res.
 #include "game/camfov.h"
 #include "game/namedcam.h"

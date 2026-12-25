@@ -1,5 +1,4 @@
 // Image helpers: null-safe wrappers around the gx image module.
-// Names are guesses.
 // Get, release, picture count, size, bounds test, draw and cropped draw.
 // Called from: window, widgets, uiapi, uistyle, keyboard, mcstatus, popwarn, unlkmenu.
 #include <string.h>

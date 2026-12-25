@@ -1,7 +1,7 @@
 // Cloud/environment map: a 256x256 render target redrawn every other frame with
 // the "imap%d.tex" sky band chosen (and blended) by the camera's elevation, a rotated fan of the
 // "cenvmap.tex"/"shwenv.tex" texture, and, in mode 2, the surrounding terrain silhouette and objects
-// projected onto the same hemisphere map. Names are guesses apart from the strings.
+// projected onto the same hemisphere map.
 // Talks to: mrender, texture and drtex, heightfld, tree, gx.
 #include "game/cenvmap.h"
 #include "game/gx.h"

@@ -219,7 +219,7 @@ void ShowSoundtrackMenu(void) {}
 
 ProfileKeyboardState::~ProfileKeyboardState(void) {}
 
-// Unused (stripped by the linker): it constructs a keyboard state. Its name and body are invented.
+// Unused (stripped by the linker): it constructs a keyboard state. Its body is invented.
 static void SetupNameEntry(int upper, const char* name, int len) {
     void* lyt = LoadNameLayout("profile_name.lyt");
     int font = LoadNameFont("uifnt.gtx");

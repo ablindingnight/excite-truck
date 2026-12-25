@@ -5,7 +5,7 @@
 #include "game/collvol.h"
 
 // A static physics object: a collision volume with no rigid body (collvol.cpp; phystask.cpp constructs one under the
-// allocation tag "PhobStatic", the game's name). The other names are guesses.
+// allocation tag "PhobStatic", the game's name).
 class PhobStatic : public CollVolume {
 public:
     PhobStatic(void);

@@ -1,6 +1,6 @@
 #ifndef GAME_AIWIDTH_H
 #define GAME_AIWIDTH_H
-// aiwidth.cpp's functions that other files call, as it defines them. Names are guesses.
+// aiwidth.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 f32 GetAiCarHalfLength(void);

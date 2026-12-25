@@ -1,7 +1,6 @@
 // Zone lights: the lap banner over the start/finish line in lap races
 // ("start.mod", "lap2.mod", "lap3.mod", "finish.mod"), placed across the line at ground height and switched
-// to the current lap of the viewed car, with a short hold after each lap change. Names are guesses apart
-// from the strings.
+// to the current lap of the viewed car, with a short hold after each lap change.
 // Talks to: sfline, ground, model, world.
 #include "game/race.h"
 #include "game/common.h"

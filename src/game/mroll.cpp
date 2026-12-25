@@ -1,6 +1,6 @@
 // Car select widgets: the per-player join/leave widget ("JoinLeaveWidget"),
 // the car icons ("caricona.art"), colour and stat labels ("UICar:COLOR%d", "UICar:STAT_%i_TEXT_%i")
-// and the list selection state. Names are guesses apart from the strings.
+// and the list selection state.
 // Roll call: MenuDoRollCall, CarPicker, ColorPick.
 // Talks to: carstats, driver, carclass, gart, gtext, interlude.
 #include "game/driver.h"

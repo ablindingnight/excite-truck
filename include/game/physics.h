@@ -2,7 +2,7 @@
 #define GAME_PHYSICS_H
 
 struct RaceOpts;
-// physics.cpp's functions that other files call, as it defines them. Names are guesses.
+// physics.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 enum PhysicsSpeedMode {

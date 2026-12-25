@@ -1,6 +1,6 @@
 // Screen glare: copies the frame into a half-size "blur_tex", then redraws it
 // as up to four soft-edged quads (one per screen quadrant or half) at growing scales over five passes
-// to make the bloom/glare streaks. Names are guesses apart from the strings.
+// to make the bloom/glare streaks.
 // Talks to: gx, tevbink (texture environment setup).
 #include "game/tev.h"
 #include "game/mem.h"

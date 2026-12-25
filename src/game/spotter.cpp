@@ -1,6 +1,6 @@
 // Spotter phrases (with its sinit): the radio spotter's call table (sound
 // files, subtitle, repeat delay), a leftover of the stock-car game this engine came from. The code
-// that used it was stripped, leaving empty functions. Names are guesses apart from the strings.
+// that used it was stripped, leaving empty functions.
 // Called from: playcar (the empty stubs); gSpotterPhrases has no outside users.
 #include <string.h>
 #include "game/common.h"

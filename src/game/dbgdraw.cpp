@@ -1,6 +1,6 @@
 // Debug drawing: a basis from a direction, wire boxes along a frame, arrow
 // heads, camera-facing triangles, axis tripods and a scaled "sphere.mod" drawn at a point, all with the
-// "white_zr.tex" texture. Names are guesses apart from the strings.
+// "white_zr.tex" texture.
 // Talks to: mrender, model, texture.
 #include "game/common.h"
 #include "game/tvtx.h"

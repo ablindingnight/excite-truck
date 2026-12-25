@@ -1,8 +1,7 @@
 // Track objects ("eventwob" / "trackwob"): object classes read from value
 // tables (frames, shadows, composite/animation/sound/obstacle descriptions with their physical
 // shapes), placing objects from the objects files with difficulty and token filtering, the static
-// object lists with their collision volumes, animated and sound objects, and drawing. Names are
-// guesses apart from the strings.
+// object lists with their collision volumes, animated and sound objects, and drawing.
 // Talks to: world, animobj, animstream, model, sphcoll, event, carmodel, base64.
 #include "game/shadowvol.h"
 #include "game/racesetup.h"

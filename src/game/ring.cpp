@@ -1,7 +1,7 @@
 // Rings: the stunt/freestyle rings of a ring challenge. The ring types are the stunt_ring_N.mod / freestyle_ring_N.mod
 // models (N = radius), the contest table's entry named by the tuning string "ring_file_key" lists "ring_set"s of
 // "ring"s (radius + frame64). Sets are switched on and off by name; a car passes a live ring by getting within its
-// radius (plus 1 in radius score mode), and rings fade in and fade out. Names are guesses apart from the strings.
+// radius (plus 1 in radius score mode), and rings fade in and fade out.
 // Talks to: ringchal and betarace (scoring), model, res, phystask.
 #include "game/ring.h"
 #include "game/mem.h"

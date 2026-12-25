@@ -1,7 +1,7 @@
 #ifndef GAME_VMEM_H
 #define GAME_VMEM_H
 // A heap block handed out by offset (vmem.cpp); the replay keeps its packets in one (physreplay.cpp). The class name is
-// in the game's strings, the method names are guesses.
+// in the game's strings.
 #include "game/common.h"
 
 class VirtualMemory {

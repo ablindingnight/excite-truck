@@ -1,8 +1,7 @@
 // Crash recovery: after a crash the player shakes the remote to pump a boost bar
 // (crashpump/crashbst/crashfail sounds); a full bar relaunches the car with a boost, otherwise it
 // times out. Also scores the crash by the damage taken (crash.val "crash_scores") and draws the bar,
-// the shake prompt and the white-out flash with crashlyt.val. Names are guesses apart from the
-// strings.
+// the shake prompt and the white-out flash with crashlyt.val.
 // Talks to: betarace and amaster (race rules), tutorial, sound, ovlayout, locale.
 #include "game/amaster.h"
 #include "game/updlist.h"

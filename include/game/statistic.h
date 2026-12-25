@@ -8,7 +8,7 @@
 class StatEntry;  // stats.cpp
 
 // A tracked statistic (stats.cpp): one identity/type/event/slot record with a default and a committed value; Real
-// and Int variants. awards, carpick, evpath, frname, mstats and recscreen use it. Names are guesses.
+// and Int variants. awards, carpick, evpath, frname, mstats and recscreen use it.
 class Statistic {
 public:
     Statistic(int identity, u32 type, s32 event, int slot);

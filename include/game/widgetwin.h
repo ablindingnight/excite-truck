@@ -3,7 +3,7 @@
 
 class UIWidget;
 class Window;
-// widgetwin.cpp's functions that other files call, as it defines them. Names are guesses.
+// widgetwin.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 u8* GetUiWindowOpenedFlag(void);

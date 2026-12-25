@@ -1,4 +1,4 @@
-// Sound bank queue: loads/unloads the race's .bnk sound bank. Names are guesses.
+// Sound bank queue: loads/unloads the race's .bnk sound bank.
 // SpuQueueLoadBank loads the bank and UnloadAudioBankQueue frees it (both called from raceload).
 // SpuSetBankPauseVolume, called from gameloop, is a leftover audio call that does nothing because it ends in
 // the null stream bank. Talks to: strmbank.

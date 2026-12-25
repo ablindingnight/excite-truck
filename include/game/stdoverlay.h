@@ -1,6 +1,6 @@
 #ifndef GAME_STDOVERLAY_H
 #define GAME_STDOVERLAY_H
-// stdoverlay.cpp's functions that other files call, as it defines them. Names are guesses.
+// stdoverlay.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 #include <math.h>
 

@@ -1,7 +1,7 @@
 // Widget windows ("WidgetWindow"): the table of up to 16 open menu windows,
 // the pointer position in 640x480 screen space and its button dispatch to the active window,
 // drawing every window with the pointer on top, and the modal run loop that fades a window in,
-// runs it until it reports a result and fades it out again. Names are guesses apart from the strings.
+// runs it until it reports a result and fades it out again.
 // RunWindow is the modal loop. Talks to: window, uianime, mrender, uidraw, eventq, keybd.
 #include "game/gtime.h"
 #include "game/sysupdate.h"

@@ -1,6 +1,6 @@
 #ifndef GAME_CARRIVAL_H
 #define GAME_CARRIVAL_H
-// carrival.cpp's functions that other files call, as it defines them. Names are guesses.
+// carrival.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 int AreRivalsEnabled(void);

@@ -1,4 +1,4 @@
-// A stripped unit: 1 empty function and its statics. Called by: app. Names are guesses.
+// A stripped unit: 1 empty function and its statics. Called by: app.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

@@ -1,6 +1,5 @@
 // Memory card dialogs ("mem3line.lyt", "msaving.lyt"): the saving spinner, the
-// three-line status/error box and the yes/no prompts shown around memory card access. Names are guesses
-// apart from the strings.
+// three-line status/error box and the yes/no prompts shown around memory card access.
 // Prompts cover out of room, corrupt, not found and the like.
 // Talks to: kernel, uitable, opsound.
 #include "game/mcdialog.h"

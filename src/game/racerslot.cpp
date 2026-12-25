@@ -1,5 +1,5 @@
 // Racer slots: the four per-racer records built at start-up, the crash orbit camera and the
-// distance-along-axis helper. Called by: awards, betarace, cammgr, racing. Names are guesses.
+// distance-along-axis helper. Called by: awards, betarace, cammgr, racing.
 #include "game/amaster.h"
 #include "game/ground.h"
 #include "game/cammgr.h"

@@ -1,6 +1,6 @@
 #ifndef GAME_PRECIP_H
 #define GAME_PRECIP_H
-// precip.cpp's functions that other files call, as it defines them. Names are guesses.
+// precip.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void InitializeWeatherEffects(void);

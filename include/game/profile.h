@@ -1,6 +1,6 @@
 #ifndef GAME_PROFILE_H
 #define GAME_PROFILE_H
-// profile.cpp's functions that other files call, as it defines them. Names are guesses.
+// profile.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void InitializeProfileSlot(void);

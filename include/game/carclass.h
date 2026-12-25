@@ -1,6 +1,6 @@
 #ifndef GAME_CARCLASS_H
 #define GAME_CARCLASS_H
-// carclass.cpp's functions that other files call, as it defines them. Names are guesses.
+// carclass.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 void LoadCarClassFile(void);

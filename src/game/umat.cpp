@@ -1,6 +1,5 @@
 // Unified material sets: umat.val (with includes) defines per-track material
-// sets with road textures and a sky model, plus a global_parameters node. Names are guesses apart
-// from the keys and messages.
+// sets with road textures and a sky model, plus a global_parameters node.
 // Class "UMat". Talks to: gmat, objplace, model, texture, valtable.
 #include "game/objplace.h"
 #include "game/texture.h"

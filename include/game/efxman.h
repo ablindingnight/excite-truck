@@ -2,7 +2,7 @@
 #define GAME_EFXMAN_H
 
 struct RaceSetup;
-// efxman.cpp's functions that other files call, as it defines them. Names are guesses.
+// efxman.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 // One car's effect description: its efx.val table and exhaust nodes.

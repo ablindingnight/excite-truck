@@ -1,5 +1,4 @@
-// Video modes: the table of supported display modes and its lookup. Names are
-// guesses apart from the message.
+// Video modes: the table of supported display modes and its lookup.
 // VidGetVideoModeInfo is the lookup. Called from: vidsetup.
 #include "game/common.h"
 #include "game/log.h"

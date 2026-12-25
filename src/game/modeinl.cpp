@@ -1,7 +1,7 @@
 // Shared inline helpers. Everything this unit defined itself was dead-stripped; what survives are the
 // weak copies other units use: the GameMode base constructor and default virtuals, 3x3 rotation matrix
 // and vector helpers, the ease curve, Lerp/Round, the colour packer and the sound stop helper.
-// Nothing here calls out; amaster, crashmode, ppsys and others link these copies. Names are guesses.
+// Nothing here calls out; amaster, crashmode, ppsys and others link these copies.
 #include "game/matrixutil.h"
 #include <math.h>
 #include "game/common.h"

@@ -1,6 +1,6 @@
 // Track map: renders the track lines into a render texture once per player
 // (trackmap.val settings), then draws it as a speed-zoomed, heading-up disc with the other trucks,
-// placed markers, the player's truck and the start/finish marker on top. Names are guesses.
+// placed markers, the player's truck and the start/finish marker on top.
 // Talks to: idealline, sfline, mrender, texture, gart, world; drawn by racing.
 #include "game/cammgr.h"
 #include "game/mem.h"

@@ -2,7 +2,7 @@
 // off. Each spawn takes the next wheel of the pool, places it at the car wheel's pose and velocity and gives it
 // that wheel's radius; a wheel is live for 40 seconds (it collides after the first 0.3), keeps rolling upright
 // with a small torque, and is parked below the world (y -500) when idle or off the ground. Also packs its
-// pose into the render buffer and its state into replay packets. Names are guesses apart from the string.
+// pose into the render buffer and its state into replay packets.
 // Talks to: rigid, sphcoll, collvol, phystask, ground, cardmg.
 #include "game/ground.h"
 #include "game/mem.h"

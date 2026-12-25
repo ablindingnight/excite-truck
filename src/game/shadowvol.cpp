@@ -1,6 +1,5 @@
 // Shadow volumes: the static shadow list, faded out with distance from the
-// camera, and the registered shadow casters drawn each frame. Names are guesses apart from the
-// messages.
+// camera, and the registered shadow casters drawn each frame.
 // Talks to: model, mrender, world.
 #include "game/shadowvol.h"
 #include "game/mem.h"

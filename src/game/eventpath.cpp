@@ -2,8 +2,7 @@
 // career paths and two challenge paths (ep_career.val / ep_chal.val) of brackets, each a list of contests
 // ("event_goal" entries naming an event by contest_name). A reference-counted "EventPathOracle" indexes
 // every bracket and contest of both files so lock/unlock state and the path texts can be looked up by name;
-// contests are passed by a grade (career) or a passing grade (challenge). Names are guesses apart from the
-// strings.
+// contests are passed by a grade (career) or a passing grade (challenge).
 // Talks to: eve, ident, stats, grades, driver; pathcareer adds the concrete classes.
 #include "game/grades.h"
 #include "game/stats.h"
@@ -589,7 +588,7 @@ int CheckEventCompleted(ContestRef* r) {
 int IsChallengeContestOpen(ContestRef* r) { return 1; }
 
 // Never called (stripped from the game): the contest twin of GetEventPathCompletionString, kept because the game has
-// its strings. Name and body are guesses.
+// its strings. Its body is a guess.
 void ContestDescribe(ContestRef* r, char* out, int n) {
     if (CheckContestPassStatus(r)) {
         char buf[100];

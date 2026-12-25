@@ -1,7 +1,7 @@
 #ifndef GAME_BINDING_H
 #define GAME_BINDING_H
 // An input binding (inputbind.cpp; widgets.cpp edits them): the bound control's type, pad, button/key code, and
-// latch. Names are guesses. Uses builtin types only so raw-typedef units like widgets.cpp can include it.
+// latch. Uses builtin types only so raw-typedef units like widgets.cpp can include it.
 
 // One control: kind (1 key, 2 stick axis, 3 button, 4 direction bit, 5 mouse axis, 6 mouse button), the
 // pad it reads and the control index.

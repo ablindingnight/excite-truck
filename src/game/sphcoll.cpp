@@ -1,7 +1,6 @@
 // Collision volumes: spheres, flat spheres, sphere groups
 // ("SphereGroupPart") and their parts, the mesh-backed track collision ("track.msh"), bounds and
-// debug drawing, and the per-type collide dispatch ("Unsupported collision type: Sphere-%x"). Names
-// are guesses apart from the strings.
+// debug drawing, and the per-type collide dispatch ("Unsupported collision type: Sphere-%x").
 // Also boxes and meshes; the collide dispatch produces contacts and friction impulses.
 // Talks to: pmesh, rigid, collvol, carlisten, masslist, ground, dbgdraw.
 #include "game/sphcoll.h"

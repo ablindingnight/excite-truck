@@ -2,7 +2,7 @@
 #define GAME_TEXTURE_H
 
 struct TTHeader;
-// texture.cpp: textures by id in the texture list. Names are guesses.
+// texture.cpp: textures by id in the texture list.
 #include <types.h>
 
 // Defined in res.cpp. achview and betarace use it to check for optional resources.

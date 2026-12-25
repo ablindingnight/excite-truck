@@ -1,6 +1,6 @@
 // Track line info: per-track AI tuning loaded from lineinfo.val (lookahead
 // times/distances and AI exceptions), shared through a small reference-counted cache keyed by the ideal
-// line resource name. Names are guesses apart from the keys and messages.
+// line resource name.
 // Talks to: valtable, idealres.
 #include <string.h>
 #include "game/common.h"

@@ -1,6 +1,6 @@
 #ifndef GAME_OVLAYOUT_H
 #define GAME_OVLAYOUT_H
-// ovlayout.cpp's functions that other files call, as it defines them. Names are guesses.
+// ovlayout.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
 #include "game/ilayout.h"

@@ -1,6 +1,6 @@
 // Front-end popups: the wireless and caution warnings ("pop_warn.lyt",
 // "WARN:CAUTION_TITLE"), the mode/difficulty choice popups, the menu music cues and the
-// attract-mode timeouts. Names are guesses apart from the strings.
+// attract-mode timeouts.
 // Also MenuDoDemo, the real main-menu loop; boot logos and the Wii strap screen; the kiosk attract loop
 // (HandleKioskAttractLoop).
 // Talks to: mmain (caller), eve, unlocks, ident, profile, tutorial, gart, gtext.

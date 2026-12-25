@@ -1,6 +1,6 @@
 // Unlockables: the "schedule" of things unlocked by Excite points and the
 // special chassis unlocked by races run / AAA grades, from common.res/unlock.val, plus the event
-// paths that explain an unlock. Names are guesses except where the messages give them.
+// paths that explain an unlock.
 // Talks to: achieve, locale; read by garage, evpath, unlkmenu, popwarn.
 #include "game/achieve.h"
 #include <string.h>

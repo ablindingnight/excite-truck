@@ -1,7 +1,6 @@
 // Car mass lists: per-car point-mass tables ("masslist") and the contact lists
 // built from them each frame ("cslist", "cclist", "cxlist", "alist"), plus a 256-entry scratch table of
-// 4-float records. Names are guesses apart
-// from the strings.
+// 4-float records.
 // The contact lists feed the rigid-body integrator each tick.
 // Talks to: carbody (StepCarBodies), carsetup, ground, cardyn (integrator).
 #include "game/mem.h"
