@@ -1131,11 +1131,12 @@ static inline void SkinJob(DeformJob* j) {
     }
 }
 
-// Copies pc vertices' xyz into 12-byte output slots.
+// Copies pc vertices' xyz (each vertex starts with it) into 12-byte output slots.
 static inline void CopyXYZ(f32* pout, u8* in, int pc, int stride) {
     f32* out = pout;
     for (int i = 0; i < pc; i++) {
-        SetVec((ValVec3*)out, ((f32*)in)[0], ((f32*)in)[1], ((f32*)in)[2]);
+        const ValVec3* v = (const ValVec3*)in;
+        SetVec((ValVec3*)out, v->x, v->y, v->z);
         in += stride;
         out += 3;
     }
