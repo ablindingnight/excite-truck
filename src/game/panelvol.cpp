@@ -83,11 +83,8 @@ static const PEdgeDesc kPanelEdges[6] = {
 #include "dumpdata/kPanelEdges.inc"
 };
 
-// C name: modeinl.cpp defines SquareFloat with a C name; this inline copy must have the same name, or the game
-// ends up with two copies.
-extern "C" {
+// modeinl.cpp holds the copy of this function that the game keeps.
 inline f32 SquareFloat(f32 x) { return x * x; }
-}
 
 void SetRMtxIdentity(ValMatrix* m);
 

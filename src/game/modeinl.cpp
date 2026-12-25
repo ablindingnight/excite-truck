@@ -153,11 +153,10 @@ DECL_WEAK f32 Lerp(f32 a, f32 b, f32 t) { return a + t * (b - a); }
 // Rounds to the nearest integer, halves away from zero.
 int RoundToNearestInt(f32 x) { return x < 0.0f ? x - 0.5f : x + 0.5f; }
 
-extern "C" f32 SquareFloat(f32 x) { return x * x; }
+f32 SquareFloat(f32 x) { return x * x; }
 
 // out = p in m's frame: subtract the origin, then dot with each axis. out may be p.
-// C name: interlude.cpp, namedcam.cpp and ppsys.cpp keep their own C copies of this function.
-extern "C" void InverseTransformPoint(ValVec3* out, const ValVec3& p, const ValMatrix* m) {
+void InverseTransformPoint(ValVec3* out, const ValVec3& p, const ValMatrix* m) {
     out->x = p.x - m->pos.x;
     out->y = p.y - m->pos.y;
     out->z = p.z - m->pos.z;
