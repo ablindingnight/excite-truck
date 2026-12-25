@@ -83,6 +83,7 @@ struct PartSys : PartParams {
     s32 Tex(void) const { return tex; }
     void Add(const ValVec3* pos, const ValVec3* vel, f32 angVel, f32 size);
     void EmitSized(const ValVec3* pos, const ValVec3* dir, f32 size);
+    void EmitEffect(const ValVec3* pos, const ValVec3* dir, f32 scale);
     void EmitSpinning(const ValVec3* pos, const ValVec3* dir, f32 angVel);
     void Integrate(ValVec3* out, const Particle* particle, f32 age);
     void DrawSprites(Particle* particle, int n);
@@ -166,7 +167,6 @@ int RemoveParticleSystem(SysList* systems, PartSys* sys);
 void SortPartSysByPriority(SysList* all);
 void OnPartSysCreated(const char* name, PartSys* s);
 void OnParticleManagerInit(void);
-void EmitParticleEffect(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 scale);
 
 // Empties the particle system lists and the type table, and marks the systems as needing a sort.
 void ResetParticleGlobals(void) {
@@ -311,7 +311,7 @@ void ProcessPartSystemRelease(PartSys* sys) {
     }
 }
 
-void EmitParticles(PartSys* sys, const ValVec3* pos, const ValVec3* dir) { EmitParticleEffect(sys, pos, dir, 1.0f); }
+void EmitParticles(PartSys* sys, const ValVec3* pos, const ValVec3* dir) { sys->EmitEffect(pos, dir, 1.0f); }
 
 void EmitDustTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 size) {
     sys->EmitSized(pos, dir, size);
@@ -740,11 +740,11 @@ void PartSys::EmitSized(const ValVec3* pos, const ValVec3* dir, f32 size) {
     }
 }
 
-void EmitParticleEffect(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 scale) {
-    if (sys->CanEmit()) {
+void PartSys::EmitEffect(const ValVec3* pos, const ValVec3* dir, f32 scale) {
+    if (CanEmit()) {
         ValVec3 velocity;
-        CalcParticleVelocity(&velocity, dir, &sys->spread, &sys->velScale, sys->upKick, scale);
-        sys->Add(pos, &velocity, 0.0f, 1.0f);
+        CalcParticleVelocity(&velocity, dir, &spread, &velScale, upKick, scale);
+        Add(pos, &velocity, 0.0f, 1.0f);
     }
 }
 
