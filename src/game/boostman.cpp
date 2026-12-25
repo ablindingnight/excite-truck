@@ -402,8 +402,7 @@ void BoostMan::Start(void) {}
 void BoostMan::Restart(void) {
     int i;
     for (i = 0; i < 4; i++) {
-        cars[i] = -1;
-        players[i].Reset();
+        Init(i);
     }
 }
 

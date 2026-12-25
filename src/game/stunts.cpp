@@ -666,6 +666,21 @@ public:
         }
         return r;
     }
+    // Counts one more stunt: restarts the display window and resets the HUD blip.
+    void CountOne(void) {
+        count++;
+        playing++;
+        Restart();
+    }
+    // Restarts the display window and resets the HUD blip.
+    void Restart(void) {
+        timer = window;
+        mult = 1.0f;
+        Show();
+        if (evt && blip) {
+            blip->x8 = 0;
+        }
+    }
     void StopEffect(void) {
     if (playing > 0) {
         if (stat) {
@@ -694,14 +709,8 @@ public:
     virtual int Capped(void) const { return 1; }    // 0x9C
 
     virtual void Reset(void) {
-        s32 p = playing;
         count = 0;
-        if (p > 0) {
-            if (stat) {
-                AddAwardIntStat(stat, car, p);
-            }
-            playing = 0;
-        }
+        StopEffect();
         timer = 0.0f;
         mult = 1.0f;
         Hide();
@@ -814,14 +823,7 @@ inline f32 CloseCallTracker::Rate(const CarBody* race_car) {
                     snd->SetVolume(0.8f);
                     PlaySound(snd);
                 }
-                count++;
-                playing++;
-                timer = window;
-                mult = 1.0f;
-                Show();
-                if (evt && blip) {
-                    blip->x8 = 0;
-                }
+                CountOne();
             }
             any = 1;
             n++;
@@ -1289,14 +1291,7 @@ inline f32 JumpComboTracker::Rate(const CarBody* race_car) {
         effects++;
         jumped = 0;
         for (i = 0; i < jumps; i++) {
-            count++;
-            playing++;
-            timer = window;
-            mult = 1.0f;
-            Show();
-            if (evt && blip) {
-                blip->x8 = 0;
-            }
+            CountOne();
         }
     }
     n = ranks.count;
@@ -1389,14 +1384,7 @@ inline f32 ThrowTracker::Rate(const CarBody* race_car) {
             active = (active | targets[i].Update(handle, alive)) != 0;
             int fire = targets[i].state == 5 && targets[i].prev != 5;
             if (fire) {
-                count++;
-                playing++;
-                timer = window;
-                mult = 1.0f;
-                Show();
-                if (evt && blip) {
-                    blip->x8 = 0;
-                }
+                CountOne();
                 OnAiCarThrown(i);
             }
         }
@@ -1418,12 +1406,7 @@ inline f32 SpinTracker::Rate(const CarBody* race_car) {
         if (Round(angle) > 0) {
             int add = rolls ? 0 : Round(angle);
             playing = count = spins + add;
-            timer = window;
-            mult = 1.0f;
-            Show();
-            if (evt && blip) {
-                blip->x8 = 0;
-            }
+            Restart();
         }
     }
     r = CountTracker::Rate(race_car);
@@ -1466,14 +1449,7 @@ inline f32 RingTracker::Rate(const CarBody* race_car) {
         play = 1;
     }
     for (i = 0; i < pending; i++) {
-        count++;
-        playing++;
-        timer = window;
-        mult = 1.0f;
-        Show();
-        if (evt && blip) {
-            blip->x8 = 0;
-        }
+        CountOne();
     }
     pending = 0;
     if (play && !snd->playing) {

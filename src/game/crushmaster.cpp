@@ -202,6 +202,15 @@ struct CrushTarget {
 struct CrushCar {
     s32 Score(void);
     void ClearHist(void) { memset(awesome_kill, 0, kRaceCarSlots); }
+    // Starts the car over: active, no kills, no bonus, no deactivation time.
+    void Restart(void) {
+        active = 1;
+        deactivation_time = -1.0f;
+        awesome_kills = 0;
+        kill_count = 0;
+        bonus = 0;
+        ClearHist();
+    }
     u8 active;    // offset 0x0
     u8 human;     // offset 0x1
     u8 pad2[2];
@@ -562,12 +571,7 @@ inline void CrushMaster::LoadOverlays(void) {
     nCars = GetHumanPlayerCount();
     for (i = 0; i < nCars; i++) {
         cars[i].human = IsPlayerCar(i);
-        cars[i].active = 1;
-        cars[i].deactivation_time = -1.0f;
-        cars[i].awesome_kills = 0;
-        cars[i].kill_count = 0;
-        cars[i].bonus = 0;
-        cars[i].ClearHist();
+        cars[i].Restart();
     }
     node = FindTable("crush_table");
     timeout = node->GetFloat("timeout", 180.0f);
@@ -740,12 +744,7 @@ inline void CrushMaster::Reset(void) {
     endTime = timeout;
     finishTime = -1.0f;
     for (i = 0; i < nCars; i++) {
-        cars[i].active = 1;
-        cars[i].deactivation_time = -1.0f;
-        cars[i].awesome_kills = 0;
-        cars[i].kill_count = 0;
-        cars[i].bonus = 0;
-        cars[i].ClearHist();
+        cars[i].Restart();
     }
     kill_message_timer.Clear();
     lame_kill_message_timer.Clear();

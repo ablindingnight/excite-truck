@@ -228,6 +228,12 @@ public:
     virtual void SaveOptions(FieldSaver* saver);
     virtual void vf50(void);
     void UpdateAutoReverse(void);
+    // Hold the car still: full brake, no throttle, no steering.
+    void LockControls(void) {
+        body->SetBrake(1.0f);
+        body->SetThrottle(0.0f);
+        body->SetSteering(0.0f);
+    }
     bool autoShift;    // offset 0x4
     bool autoClutch;   // offset 0x5
     s32 padIndex;      // offset 0x8
@@ -1157,9 +1163,7 @@ void PlayerDriver::ReadControls(void) {
     // Apply boost/horn input, or lock controls when frozen, in menu, or impaired.
     hold = input->Horn();
     if (IsPhysicsFrozen() || IsChalListOpen()) {
-        body->SetBrake(1.0f);
-        body->SetThrottle(0.0f);
-        body->SetSteering(0.0f);
+        LockControls();
         if (!autoShift) {
             body->RequestGear(0);
             input->SetGear(0);
@@ -1179,9 +1183,7 @@ void PlayerDriver::ReadControls(void) {
         }
     }
     if (body->src->State()->impaired) {
-        body->SetBrake(1.0f);
-        body->SetThrottle(0.0f);
-        body->SetSteering(0.0f);
+        LockControls();
     }
     // Compute 4-frame collision jolt wobble, wheel grip, and chassis roughness.
     yaw = -PSVECDotProduct(&jolt, &body->mtx.rot.x);
