@@ -729,9 +729,6 @@ void ArtWidget::Draw(void) {
     float x;
     float y;
     int mode;
-    GTextFont *shaderImage;
-    GTextFont *stretchImage;
-    GTextFont *gradientImage;
     int frameCount;
     int solidFlags;
     int pulseFrame;
@@ -837,23 +834,20 @@ void ArtWidget::Draw(void) {
         break;
     case 2:
         // The remaining modes scroll text along either axis, draw a marquee or fill a rectangle.
-        shaderImage = font;
-        if (shaderImage != 0) {
-            DrawTextScrollingX(text, shaderImage, x, y, zero, scale, color, 9, (float) index, time, (60.0f));
+        if (font != 0) {
+            DrawTextScrollingX(text, font, x, y, zero, scale, color, 9, (float) index, time, (60.0f));
             return;
         }
         break;
     case 4:
-        stretchImage = font;
-        if (stretchImage != 0) {
-            DrawMarqueeText(text, stretchImage, x, y, zero, scale, color, 0x41, (float) index, time, (40.0f));
+        if (font != 0) {
+            DrawMarqueeText(text, font, x, y, zero, scale, color, 0x41, (float) index, time, (40.0f));
             return;
         }
         break;
     case 5:
-        gradientImage = font;
-        if (gradientImage != 0) {
-            DrawTextScrollingY(text, gradientImage, x, y, zero, scale, color, 9, (float) index, time, (5.0f));
+        if (font != 0) {
+            DrawTextScrollingY(text, font, x, y, zero, scale, color, 9, (float) index, time, (5.0f));
             return;
         }
         break;
