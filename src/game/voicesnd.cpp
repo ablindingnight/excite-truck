@@ -421,7 +421,7 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
                     volume = gVoiceVolumeScale * (p->unscaled ? v : v * gEffectsVolume);
                 }
                 if (p->handle1) {
-                    x = 1.0f + -p->pan;
+                    x = -p->pan + 1.0f;
                     x = Clamp(x, 0.0f, 1.0f);
                     SetSpuVoiceVolume(handle, volume * x);
                     SetSpuVoicePan(p->handle0, -1.0f);

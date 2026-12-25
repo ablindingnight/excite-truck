@@ -32,7 +32,7 @@ public:
     virtual int FocusId(void) { return -1; }  // 0x18
     virtual void MoveTo(int x, int y);       // 0x1C: move to (x, y)
     virtual void MoveBy(int x, int y);     // 0x20: move by (dx, dy)
-    virtual void DrawCanvas(void* );      // 0x24
+    virtual void DrawCanvas(void*);       // 0x24
     virtual void Draw(void) {}             // 0x28
     virtual void PreDraw(void) {}             // 0x2C
     virtual void Slot30(void) {}             // 0x30
@@ -58,7 +58,7 @@ public:
     virtual void Hover(void) { hovered = 1; }  // 0x58
     virtual void Unhover(void) { hovered = 0; }  // 0x5C
     virtual gArtSet* CursorImage(void) { return 0; }   // 0x60
-    virtual int HandleKey(int );             // 0x64
+    virtual int HandleKey(int);              // 0x64
     virtual int CanFocus(void) { return 0; }   // 0x68
     virtual int WantsKey(int key) { return 0; }  // 0x6C
     virtual int HitTest(int x, int y) {       // 0x70: hit test
@@ -159,7 +159,7 @@ class gTextImage : public UIImage {
 public:
     gTextImage(const char* path, const char* label);
     virtual ~gTextImage(void);
-    virtual void Draw(int x, int y, int , unsigned int );
+    virtual void Draw(int x, int y, int, unsigned int);
     virtual void Rect(int first, int second, int* left, int* top, int* right, int* bottom);
     virtual void Extra(void) {}
     virtual int Frames(void) { return 1; }
@@ -216,8 +216,8 @@ public:
     IButton(void* context, int x, int y, int dx, int dy, UIImage* child, int (*callback)(void*), unsigned char a,
             unsigned char b);
     virtual ~IButton(void) {}
-    virtual void PressPrimary(int , int );
-    virtual void ReleasePrimary(int , int );
+    virtual void PressPrimary(int, int);
+    virtual void ReleasePrimary(int, int);
     virtual int Frame(void);
     virtual void Hover(void);
     virtual void Unhover(void);
@@ -232,8 +232,8 @@ public:
     MenuBtn(void* context, int x, int y, int dx, int dy, UIImage* child,
             int (*callback)(void*));
     virtual void OnAddedToWindow(void);
-    virtual void PressPrimary(int , int );
-    virtual void ReleasePrimary(int , int );
+    virtual void PressPrimary(int, int);
+    virtual void ReleasePrimary(int, int);
     virtual int HandleKey(int key);
     virtual int WantsKey(int key);
     virtual int Frame(void);
@@ -276,8 +276,8 @@ public:
     virtual ~UIArrowButton(void) {}
     virtual void DrawCanvas(void* context);
     virtual void Draw(void);
-    virtual void PressPrimary(int , int );
-    virtual void ReleasePrimary(int , int );
+    virtual void PressPrimary(int, int);
+    virtual void ReleasePrimary(int, int);
     virtual void Hover(void);
     virtual void Unhover(void);
     virtual int HitTest(int x, int y);
@@ -387,7 +387,7 @@ public:
     virtual void Open(void);
     virtual void Hover(void);
     virtual void Unhover(void);
-    virtual void PressPrimary(int , int );
+    virtual void PressPrimary(int, int);
     virtual int HandleKey(int key);
     virtual int Frame(void);
     int* watched;                // 0x254
@@ -401,10 +401,10 @@ public:
     virtual void Open(void);
     virtual void Draw(void);
     virtual void Focus(void);
-    virtual void PressPrimary(int , int );
+    virtual void PressPrimary(int, int);
     virtual int HandleKey(int key);
     virtual int CanFocus(void);
-    virtual void PropertyChanged(int mode, void* );
+    virtual void PropertyChanged(int mode, void*);
     virtual int Frame(void);
     int* watched;                // 0x254
     int value;                   // 0x258
@@ -474,7 +474,7 @@ class Numeric : public UILabel {  // allocation tag "Numeric"
 public:
     Numeric(int x, int y, float* value, float scale, const char* format, float bias,
             int style_id);
-    virtual void PropertyChanged(int , void* );
+    virtual void PropertyChanged(int, void*);
     virtual const char* Text(void) { return text; }
     float scale, bias;           // 0x254
     float* value;                // 0x25C
@@ -489,7 +489,7 @@ public:
     virtual void OnAddedToWindow(void);
     virtual void Draw(void);
     virtual int HandleKey(int key);
-    virtual void PropertyChanged(int , void* );
+    virtual void PropertyChanged(int, void*);
     virtual int Frame(void);
     virtual const char* Text(void) { return text; }
     char text[80];               // 0x254
@@ -505,7 +505,7 @@ public:
     virtual void OnAddedToWindow(void);
     virtual void Draw(void);
     virtual int HandleKey(int key);
-    virtual void PropertyChanged(int , void* );
+    virtual void PropertyChanged(int, void*);
     virtual int Frame(void);
     virtual const char* Text(void) { return text; }
     char text[80];               // 0x254
@@ -548,7 +548,7 @@ class IntNumeric : public UILabel {  // allocation tag "IntNumeric"
 public:
     IntNumeric(int x, int y, int* value, float scale, const char* format, float bias,
                int style_id);
-    virtual void PropertyChanged(int , void* );
+    virtual void PropertyChanged(int, void*);
     virtual const char* Text(void) { return text; }
     float scale, bias;           // 0x254
     int* value;                  // 0x25C
@@ -579,9 +579,9 @@ public:
     virtual void OnAddedToWindow(void);
     virtual void DrawCanvas(void* context);
     virtual void Draw(void);
-    virtual void PressPrimary(int , int );
+    virtual void PressPrimary(int, int);
     virtual int HandleKey(int key);
-    virtual void PropertyChanged(int , void* );
+    virtual void PropertyChanged(int, void*);
     virtual int Frame(void);
     virtual const char* Text(void) { return text; }
     int* value;                  // 0x254
@@ -610,10 +610,10 @@ public:
     virtual void DrawCanvas(void* context);
     virtual void Draw(void);
     virtual void PressPrimary(int x, int y);
-    virtual void ScrollDown(int , int );
+    virtual void ScrollDown(int, int);
     virtual void PointerMove(int unusedX, int y);
-    virtual void ScrollUp(int , int );
-    virtual void ReleasePrimary(int , int );
+    virtual void ScrollUp(int, int);
+    virtual void ReleasePrimary(int, int);
     virtual int HandleKey(int key);
     virtual int CanFocus(void);
     virtual void Update(void);
@@ -648,7 +648,7 @@ public:
     virtual void Unhover(void);
     virtual gArtSet* CursorImage(void);
     virtual int HandleKey(int key);
-    virtual void PropertyChanged(int , void* );
+    virtual void PropertyChanged(int, void*);
     int state, capacity, stride, cursor;  // 0x244
     char unknown254[0x800];      // 0x254
     char* buffer;                // 0xA54
@@ -661,10 +661,10 @@ struct Binding;
 class CDetect : public UILabel {  // allocation tag "CDetect"
 public:
     CDetect(int x, int y, const char* action, Binding* value, int style_id);
-    virtual void ReleasePrimary(int , int );
+    virtual void ReleasePrimary(int, int);
     virtual void Hover(void);
     virtual void Unhover(void);
-    virtual void PropertyChanged(int , void* );
+    virtual void PropertyChanged(int, void*);
     virtual const char* Text(void);
     virtual int Frame(void);
     char buffer[24];             // 0x254
@@ -737,7 +737,7 @@ public:
     virtual void DrawCanvas(void* context);
     virtual void Draw(void);
     virtual void PressPrimary(int x, int y);
-    virtual void ReleasePrimary(int , int );
+    virtual void ReleasePrimary(int, int);
     virtual void PointerMove(int x, int y);
     ListViewport* view;  // 0x244
     gArtSet* track;                 // 0x248
@@ -825,7 +825,7 @@ public:
     virtual void Draw(void);
     virtual int HandleKey(int key);
     virtual int CanFocus(void);
-    virtual void PropertyChanged(int mode, void* );
+    virtual void PropertyChanged(int mode, void*);
     int* watched;                // 0x420
 };
 
@@ -877,7 +877,7 @@ public:
     virtual void Draw(void);
     virtual int HandleKey(int key);
     virtual int WantsKey(int key);
-    virtual void PropertyChanged(int , void* );
+    virtual void PropertyChanged(int, void*);
     virtual void Update(void);
     int frame, mode;             // 0x244
     float elapsed;               // 0x24C
@@ -1018,7 +1018,7 @@ public:
     virtual void Close(void);
     virtual void Draw(void);
     virtual void PreDraw(void);
-    virtual int HandleKey(int );
+    virtual int HandleKey(int);
     virtual void Update(void);
     virtual void UpdateBackground(void);
     const char* name;            // 0x244
