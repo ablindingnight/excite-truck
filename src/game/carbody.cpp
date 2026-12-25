@@ -131,7 +131,7 @@ struct LandingTune {
 
 struct DriveTune {
     f32 fullBoostTime;      // 0x0: the drive boost's time at full duration
-    f32 minJumpAirTime;     // 0x4: the air time a jump needs (HasCarReachedJumpAirTime)
+    f32 minJumpAirTime;     // 0x4: the air time a jump needs (CarBody::HasReachedJumpAirTime)
     f32 unused08;           // 0x8: set, never read
     f32 boostScale;         // 0xC: GetDriveBoostScale
     f32 tiltLimit;          // 0x10: the landing tilt limit on a jump
@@ -187,7 +187,6 @@ struct HeatTune {
 };
 
 f32 GetDriveBoostScale(void);
-void UpdateFlappingParts(CarBody* car);
 void RegisterCarBodyTunables(void);
 
 CarBody* gCarBodies[kRaceCarSlots];             // the live car bodies (aicar and betarace read them too)
@@ -283,16 +282,16 @@ f32 GetCarBoostStrength(CarBody* car) {
     return car->look.boost_strength_factor * boost_strength;
 }
 
-f32 GetCarTopSpeed(CarBody* car) {
+f32 CarBody::GetTopSpeed(void) {
     f32 speed_offset;
-    if (car->driveBoostActive) {
+    if (driveBoostActive) {
         speed_offset = driveTune.maxSpeed;
     } else if (gHeatMode) {
         speed_offset = heatTune.maxSpeed;
     } else {
         speed_offset = landingTune.maxSpeed;
     }
-    return car->look.boost_top_speed + speed_offset;
+    return look.boost_top_speed + speed_offset;
 }
 
 f32 GetLandingAirTimeBoostFactor(void) {
@@ -833,7 +832,6 @@ void UpdatePlayerCarControls(void);
 
 f32 GetLandingAirTimeBoostFactor(void);
 f32 GetLandingBoostTime(void);
-int HasCarReachedJumpAirTime(CarBody* car);
 
 // Current simulation time.
 static inline f32 PhysicsTime() { return gPhysicsTime; }
@@ -1070,7 +1068,7 @@ void CarBody::PreStep(void) {
                     car_sound->Land(sink);
                 }
             }
-            if (jump && HasCarReachedJumpAirTime(this) && IsCarInBoostArea(index)) {
+            if (jump && HasReachedJumpAirTime() && IsCarInBoostArea(index)) {
                 AwardBetaCar(index, kAwardBoostAreaJump, 0.0f);
                 if (bad) {
                     AwardBetaCar(index, kAwardGoodLanding, sink);
@@ -1176,7 +1174,7 @@ void CarBody::PreStep(void) {
                 AddImpulse(1.0f, RVec3(0.0f, 10.0f * Mass(), 0.0f), mtx.pos);
             }
         }
-        f32 top = Mph(GetCarTopSpeed(this));
+        f32 top = Mph(GetTopSpeed());
         air_speed = MinF(air_speed, 0.9f * top);
         f32 flat = sqrt(Sq(vel.x) + Sq(vel.z));
         int nosedive = 0;
@@ -1569,7 +1567,7 @@ void CarBody::PreStep(void) {
 }
 
 void CarBody::PostStep(void) {
-    UpdateFlappingParts(this); }
+    UpdateFlappingParts(); }
 
 static inline void ReadWheelVector(GVec4& dst, MVec4 s) {
     RVec3 p(s.x, s.y, s.z);
@@ -1698,7 +1696,7 @@ void StepCarBodies(void) {
             RVec3 force;
             ScaleVector(&force, car->vel, drag);
             GetPhysicsRaceOpts();
-            f32 top = Mph(GetCarTopSpeed(car));
+            f32 top = Mph(car->GetTopSpeed());
             if (car->IsBoosting() && car->speed < top && car->brake_input < 0.1f &&
                 car->GetGear() > 0) {
                 f32 weightScale = kGravity * GetCarBoostStrength(car);
@@ -1954,7 +1952,7 @@ void StepCarBodies(void) {
             boosting = 0;
         }
         if (boosting && car->OnGas()) {
-            vmax = Mph(GetCarTopSpeed(car)) - Mph(10.0f);
+            vmax = Mph(car->GetTopSpeed()) - Mph(10.0f);
         }
         vmax += Mph(Mul(gExtraSpeedBoostTuning[0], car->boost));
         off = IsPositionOffRoad(&car->mtx.pos);
@@ -2344,7 +2342,7 @@ void StartCarDriveBoost(CarBody* car, f32 duration) {
     car->boostTime = car->setupA.jbTime * Lerp(m, driveTune.fullBoostTime, duration);
 }
 
-int HasCarReachedJumpAirTime(CarBody* car) { return car->airTime > driveTune.minJumpAirTime; }
+int CarBody::HasReachedJumpAirTime(void) { return airTime > driveTune.minJumpAirTime; }
 
 void StartCarTurbo(CarBody* car) {
     if (!IsCarFinished(car->index)) {
@@ -2356,27 +2354,27 @@ void StartCarTurbo(CarBody* car) {
 void StartCarSpinout(CarBody* car) { car->spinout_time_left = 4.0f; }
 
 // Re-applies the tuned body setup (mass, inertia, elements, gearing) after a change.
-void ApplyCarSetup(CarBody* car) {
-    if (car->state_block) {
-        CopyCarStateBlock(car->state_block, &car->state);
-        RestoreDamageState(car, &car->state);
-        if (car->state.damage_state < 9 && car->src->IsImpaired()) {
-            DebugPrint("car: unimpairing car %d", car->index);
-            car->src->ClearImpaired();
-            car->RestoreDamage();
+void CarBody::ApplySetup(void) {
+    if (state_block) {
+        CopyCarStateBlock(state_block, &state);
+        RestoreDamageState(this, &state);
+        if (state.damage_state < 9 && src->IsImpaired()) {
+            DebugPrint("car: unimpairing car %d", index);
+            src->ClearImpaired();
+            RestoreDamage();
         }
     }
-    car->offset.x = car->setupA.modelOffset.x;
-    car->offset.y = car->setupA.modelOffset.y;
-    car->offset.z = car->setupA.modelOffset.z;
-    car->CollVolume::PostUpdate();
-    car->SetMass(car->setupA.mass / kPound, car->setupA.mx / (kPound * kFoot * kFoot),
-                 car->setupA.my / (kPound * kFoot * kFoot), car->setupA.mz / (kPound * kFoot * kFoot));
-    car->mass = car->setupA.mass;
-    car->invMass = 1.0f / car->setupA.mass;
-    ApplyCarSetupToPhysics(car->index, &car->setupA);
-    gCarElems[car->index].Fetch(car->index);
-    gCarGears[car->index].Fetch(car->index);
+    offset.x = setupA.modelOffset.x;
+    offset.y = setupA.modelOffset.y;
+    offset.z = setupA.modelOffset.z;
+    CollVolume::PostUpdate();
+    SetMass(setupA.mass / kPound, setupA.mx / (kPound * kFoot * kFoot), setupA.my / (kPound * kFoot * kFoot),
+            setupA.mz / (kPound * kFoot * kFoot));
+    mass = setupA.mass;
+    invMass = 1.0f / setupA.mass;
+    ApplyCarSetupToPhysics(index, &setupA);
+    gCarElems[index].Fetch(index);
+    gCarGears[index].Fetch(index);
 }
 
 // Registers the body's tunables (mass, moments, power, geometry, springs, damping, tires) with a tuning menu.
@@ -2478,20 +2476,20 @@ void CarBody::BuildSpringSystem(void) {
 
 // Feeds the flapping parts (body_particle_system for the flags, aerialSys for the aerials) their wind and motion
 // input.
-void UpdateFlappingParts(CarBody* car) {
+void CarBody::UpdateFlappingParts(void) {
     RVec3 gravity(0.0f, -10000.0f, 0.0f);
     RVec3 up(0.0f, 1.0f, 0.0f);
     RVec3 zero(0.0f, 0.0f, 0.0f);
-    if (car->body_particle_system) {
+    if (body_particle_system) {
         f32 t = PhysicsTime();
         RVec3 wind(1681.65f * (fmodf(t, 0.16f) - 0.08f), 1954.35f * (fmodf(t, 0.14f) - 0.07f),
                   1363.5f * (fmodf(t, 0.2f) - 0.1f));
-        StepPSysWithForce(car->body_particle_system, gravity, up, wind, zero);
+        StepPSysWithForce(body_particle_system, gravity, up, wind, zero);
     }
-    if (car->aerialSys) {
+    if (aerialSys) {
         RVec3 v;
-        ScaleVector(&v, car->vel, -227.25f);
-        StepPSysWithForce(car->aerialSys, gravity, up, v, zero);
+        ScaleVector(&v, vel, -227.25f);
+        StepPSysWithForce(aerialSys, gravity, up, v, zero);
     }
 }
 
@@ -2531,7 +2529,7 @@ void CarBody::FillFlappingParts(CarDrawState* draw_state) {
     draw_state->nMeshPoints = mesh->nPoints;
 }
 
-void SetCarSteering(CarBody* car, f32 steer) { car->steerInput = steer; }
+void CarBody::SetSteering(f32 steer) { steerInput = steer; }
 
 void SetCarSteerInput(CarBody* car, f32 steer) { car->steerInput = steer; }
 
@@ -2539,11 +2537,11 @@ void CarBody::SetThrottle(f32 throttle) { throttleInput = throttle; }
 
 void CarBody::SetBrake(f32 brake) { brake_input = brake; }
 
-void SetCarClutchEngagement(CarBody* car, f32 engagement) { car->clutch_engagement = engagement; }
+void CarBody::SetClutchEngagement(f32 engagement) { clutch_engagement = engagement; }
 
-void SetCarHandbrake(CarBody* car, f32 handbrake) { car->handbrake_input = handbrake; }
+void CarBody::SetHandbrake(f32 handbrake) { handbrake_input = handbrake; }
 
-void RequestCarGear(CarBody* car, s32 gear) { gCarGears[car->index].request = gear; }
+void CarBody::RequestGear(s32 gear) { gCarGears[index].request = gear; }
 
 void RequestCarAutoShift(CarBody* car) { gCarGears[car->index].request = -10; }
 
@@ -2803,7 +2801,7 @@ void CarBody::SetScale(f32 new_scale) {
     for (int i = 0; i < 4; ++i) {
         setupA.wheels[i].rideHeight = k * setupB.wheels[i].rideHeight;
     }
-    ApplyCarSetup(this);
+    ApplySetup();
 }
 
 void SetDefaultCarModelMask(u32* flags) { *flags = 0x0FF807FF; }

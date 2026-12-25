@@ -64,7 +64,7 @@ public:
     virtual void Connect(void) {
         car->SetBrake(1.0f);
         car->SetThrottle(0.0f);
-        SetCarSteering(car, 0.0f);
+        car->SetSteering(0.0f);
     }
     virtual void Stop(void) {}
     virtual u32 Flags(void) { return flag ? 0x100 : 0; }

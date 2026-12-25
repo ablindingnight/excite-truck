@@ -1589,14 +1589,14 @@ void UpdateAiStuckRecovery(AIDriver* driver) {
         f32 s = -Dot2D(v.y, -v.x, driver->drive.dir.x, driver->drive.dir.y);
         s = Clamp(s, -1.0f, 1.0f);
         SetCarSteerInput(driver->body, s);
-        RequestCarGear(driver->body, -1);
+        driver->body->RequestGear(-1);
         driver->body->SetBrake(0.0f);
-        SetCarClutchEngagement(driver->body, 1.0f);
+        driver->body->SetClutchEngagement(1.0f);
         if (FAbs(driver->now.speed) < Mph(10.0f)) {
             driver->body->SetThrottle(1.0f);
         }
         if (driver->now.speed < Mph(10.0f)) {
-            SetCarClutchEngagement(driver->body, 0.0f);
+            driver->body->SetClutchEngagement(0.0f);
             CarBody* car = driver->body;
             RVec3 low_speed_force;
             ScaleVec(&low_speed_force, &car->world.rot.z, -Lbf(7000.0f));
@@ -2287,9 +2287,9 @@ void UpdateAiCarControls(AIDriver* d) {
     if (sign == 1) {
         RequestAiCarAutoShift(d->body);
     } else {
-        RequestCarGear(d->body, sign);
+        d->body->RequestGear(sign);
     }
-    SetCarClutchEngagement(d->body, clutch);
+    d->body->SetClutchEngagement(clutch);
     if (sign == -1) {
         CarBody* c = d->body;
         if (c->groundedWheels >= 3 && c->speed < Mph(40.0f)) {
@@ -2301,9 +2301,9 @@ void UpdateAiCarControls(AIDriver* d) {
     }
     if ((d->flags & 0x140) == 0x140) {
         SetAiSteerDamping(d, 0);
-        SetCarHandbrake(d->body, 1.0f);
+        d->body->SetHandbrake(1.0f);
     } else {
-        SetCarHandbrake(d->body, grip);
+        d->body->SetHandbrake(grip);
     }
     int recentlyPlaced = 0;
     if (d->body->def.type == kCarPlayer) {

@@ -308,7 +308,7 @@ void ApplyPendingCarSetups(void) {
         for (i = 0; i < kRaceCarSlots; i++) {
             CarBody* race_car = GetRaceCarRec(i);
             if (race_car) {
-                ApplyCarSetup(race_car);
+                race_car->ApplySetup();
             }
         }
         gCarSetupsPending = 0;

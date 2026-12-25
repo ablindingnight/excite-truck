@@ -193,7 +193,7 @@ int HandleGarageInput(int key) {
                 *t->value = MaxF(t->min, *t->value - t->step);
             }
             CopyLeftWheelTuningToRight(GetLocalCarSetup());
-            ApplyCarSetup(car);
+            car->ApplySetup();
         }
         break;
     case 0x58:
@@ -203,7 +203,7 @@ int HandleGarageInput(int key) {
             for (int i = 0; i < gGarageTweakCount; i++) {
                 *gGarageTweaks[i].value = gGarageTweaks[i].def;
             }
-            ApplyCarSetup(car);
+            car->ApplySetup();
             gGarageTweakSelection = 0;
         }
         break;

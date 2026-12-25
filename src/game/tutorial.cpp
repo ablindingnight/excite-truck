@@ -1402,7 +1402,7 @@ inline void ChalList::Update(void) {
         ValMatrix m;
         car->SetBrake(1.0f);
         car->SetThrottle(0.0f);
-        SetCarSteering(car, 0.0f);
+        car->SetSteering(0.0f);
         m = car->mtx;
         m.pos.x = 0.0f;
         m.pos.y = 999.0f + 20.0f * (f32)i;

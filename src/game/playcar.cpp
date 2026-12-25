@@ -1022,7 +1022,7 @@ void PlayerDriver::ReadControls(void) {
     f32 mag;
     f32 initialSteer = 0.0f;
     st = input->Steer(sp);
-    SetCarSteering(body, dir * (initialSteer + st));
+    body->SetSteering(dir * (initialSteer + st));
     if (input->EBrake() < 0.25f) {
         body->SetThrottle(input->Throttle());
     } else {
@@ -1102,12 +1102,12 @@ void PlayerDriver::ReadControls(void) {
     } else {
         body->SetBrake(0.0f);
     }
-    SetCarHandbrake(body, input->EBrake());
+    body->SetHandbrake(input->EBrake());
     SetCarPitchInput(body, input->Pitch());
     SetCarRollInput(body, dir * input->Roll());
     cl = input->ClutchEngagement();
     if (input->Reverse() || auto_reverse_state == 3) {
-        RequestCarGear(body, -1);
+        body->RequestGear(-1);
         car = body;
         if (PSVECDotProduct(&car->vel, &car->mtx.rot.z) < Mph(15.0f) ||
             input->Throttle() > 0.6f) {
@@ -1125,11 +1125,11 @@ void PlayerDriver::ReadControls(void) {
             RequestCarAutoShift(body);
         }
     } else {
-        RequestCarGear(body, input->Gear());
+        body->RequestGear(input->Gear());
         input->SetGear(body->GetGear());
     }
     c = 1.0f - input->EBrake();
-    SetCarClutchEngagement(body, MaxF(cl, c));
+    body->SetClutchEngagement(MaxF(cl, c));
     if (gAirliftEnabled && input->Airlift()) {
         int calm;
         calm = NearZero(body->damage);
@@ -1145,9 +1145,9 @@ void PlayerDriver::ReadControls(void) {
     if (IsPhysicsFrozen() || IsChalListOpen()) {
         body->SetBrake(1.0f);
         body->SetThrottle(0.0f);
-        SetCarSteering(body, 0.0f);
+        body->SetSteering(0.0f);
         if (!autoShift) {
-            RequestCarGear(body, 0);
+            body->RequestGear(0);
             input->SetGear(0);
         }
         SetCarBoostHeld(body, 0);
@@ -1167,7 +1167,7 @@ void PlayerDriver::ReadControls(void) {
     if (body->src->State()->impaired) {
         body->SetBrake(1.0f);
         body->SetThrottle(0.0f);
-        SetCarSteering(body, 0.0f);
+        body->SetSteering(0.0f);
     }
     // Compute 4-frame collision jolt wobble, wheel grip, and chassis roughness.
     yaw = -PSVECDotProduct(&jolt, &body->mtx.rot.x);

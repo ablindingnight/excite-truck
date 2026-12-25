@@ -180,19 +180,19 @@ void NetCar::Update(void) {
         avel.z = 0.0f;
         SetBrake(0.0f);
         SetThrottle(0.0f);
-        SetCarClutchEngagement(this, 0.0f);
+        SetClutchEngagement(0.0f);
         linkObj->v24();
         SetMassListMotion(index, &mtx, &vel, &avel);
     }
     // Not waiting and in state 3: apply the packet's controls and gear, re-sort this car in the Proxer, and Predict()
     // unless the link is 0 or just went from 0 to 2.
     if (!waiting && state == 3) {
-        SetCarSteering(this, ptab[0].throttle);
-        SetCarHandbrake(this, 0.0f);
+        SetSteering(ptab[0].throttle);
+        SetHandbrake(0.0f);
         if (ptab[0].gear != -1) {
-            RequestCarGear(this, ptab[0].gear);
+            RequestGear(ptab[0].gear);
         }
-        SetCarClutchEngagement(this, 0.0f);
+        SetClutchEngagement(0.0f);
         SetBrake(ptab[0].steer);
         SetThrottle(ptab[0].brake);
         gProxerPtr->SortCar(index);

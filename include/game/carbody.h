@@ -185,6 +185,14 @@ public:
     s32 GetGear(void);
     u32 GetGearCount(void);
     void SetLink(u32 v);
+    f32 GetTopSpeed(void);
+    int HasReachedJumpAirTime(void);
+    void ApplySetup(void);
+    void UpdateFlappingParts(void);
+    void SetSteering(f32 steer);
+    void SetClutchEngagement(f32 engagement);
+    void SetHandbrake(f32 handbrake);
+    void RequestGear(s32 gear);
 
     s32 index;                   // offset 0x1EC
     CarDef def;                  // offset 0x1F0: who drives what (copied from the CarDesc)
@@ -350,13 +358,8 @@ void MarkCarPlacementTime(CarBody* car);
 void StartCarDriveBoost(CarBody* car, f32 duration);
 void StartCarTurbo(CarBody* car);
 void StartCarSpinout(CarBody* car);
-void ApplyCarSetup(CarBody* car);
 void AddCarTuningEntries(CarBody* car, TweakVisitor* tune_sink);
-void SetCarSteering(CarBody* car, f32 steer);
 void SetCarSteerInput(CarBody* car, f32 steer);
-void SetCarClutchEngagement(CarBody* car, f32 engagement);
-void SetCarHandbrake(CarBody* car, f32 handbrake);
-void RequestCarGear(CarBody* car, s32 gear);
 void RequestCarAutoShift(CarBody* car);
 void RequestAiCarAutoShift(CarBody* car);
 void SetCarBoostHeld(CarBody* car, int v);

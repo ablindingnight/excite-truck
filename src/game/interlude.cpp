@@ -1051,8 +1051,8 @@ void UpdateInterludeAiOrders(void) {
                 return;
             }
             f32 speed = order->speed;
-            SetCarHandbrake(car, 0.0f);
-            SetCarClutchEngagement(car, 1.0f);
+            car->SetHandbrake(0.0f);
+            car->SetClutchEngagement(1.0f);
             RequestCarAutoShift(car);
             SetCarSteerInput(car, 0.0f);
             LineFollower* line = GetDeityCar(i)->Ideal();
@@ -1138,8 +1138,8 @@ void UpdateInterludeAiOrders(void) {
                     car->SetBrake(1.0f);
                 }
             }
-            SetCarHandbrake(car, 0.0f);
-            SetCarClutchEngagement(car, 1.0f);
+            car->SetHandbrake(0.0f);
+            car->SetClutchEngagement(1.0f);
             RequestCarAutoShift(car);
         }
     }

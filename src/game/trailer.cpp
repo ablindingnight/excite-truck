@@ -205,7 +205,7 @@ inline void Trailer::Update(void) {
     torque.x = torque.z = 0.0f;
     AddTorque(torque);
     if (!low) {
-        SetCarSteering(this, detached ? 0.25f : 0.0f);
+        SetSteering(detached ? 0.25f : 0.0f);
     } else {
         CarBody* c = car;
         RVec3 l;
@@ -216,7 +216,7 @@ inline void Trailer::Update(void) {
         a = Clamp(a, -0.25f, 0.25f);
         f32 s = 0.2f * l.x - 0.3f * avel.y - a;
         s = Clamp(s, -1.0f, 1.0f);
-        SetCarSteering(this, s);
+        SetSteering(s);
     }
     if (!detached) {
         ApplyJointSpringDamping(&hitch);
