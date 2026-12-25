@@ -41,6 +41,8 @@ class CreditsKeyEnabler;
 // A menu item built one field at a time (the default one ends a list).
 struct CreditItemFields : MenuItem {
     CreditItemFields(void);
+    void SetType(int kind);
+    void Parse(ValueNode* node);
 };
 
 // Unsized address view reproduces original absolute access to the known 4-byte object.
@@ -48,7 +50,6 @@ struct CreditItemFields : MenuItem {
 
 int CanSkipCredits(void);
 
-void SetCreditItemType(CreditItemFields* self, int kind);
 CreditsFade* GetCreditsFade(void);
 CreditBackgroundFields* GetCreditBackground(void);
 void SetupCreditAnimeItem(CreditItemFields* self);
@@ -75,10 +76,8 @@ CreditsKeyEnabler* gCreditsKeyEnabler;
 u8 gCreditsSkippable;
 
 
-void ParseCreditItem(CreditItemFields* self, ValueNode* node);
 int ShowCreditsPage(ValueNode* node);
 
-void ParseCreditItem(CreditItemFields* self, ValueNode* node);
 
 struct CreditTextDescFields {
     const char* resource;
@@ -280,60 +279,60 @@ void ShowCredits(int before, int allowSkip, int after) {
     UpdateMusicTrackIndex(previous);
 }
 
-void SetCreditItemType(CreditItemFields* self, int kind) { self->type = kind; }
+void CreditItemFields::SetType(int kind) { type = kind; }
 
 CreditItemFields::CreditItemFields(void) : MenuItem("", UIMAP_END, 0, 0, 0) {}
 
 // Fills a credits menu item from an "item" node by its "type": "string" (name, text), "firetext", "extra_delay" or
 // "allow_keys" (each a state kept in gCreditStates); other types panic. (ShowCreditsPage calls it.)
-void ParseCreditItem(CreditItemFields* self, ValueNode* node) {
-    const char* type = node->GetValue("type");
-    if (!strcasecmp(type, "string")) {
-        self->name = node->GetValue("name");
-        SetCreditItemType(self, 3);
-        self->data = node->GetValue("text");
-        self->arg0 = 0;
-    } else if (!strcasecmp(type, "firetext")) {
+void CreditItemFields::Parse(ValueNode* node) {
+    const char* typeName = node->GetValue("type");
+    if (!strcasecmp(typeName, "string")) {
+        name = node->GetValue("name");
+        SetType(3);
+        data = node->GetValue("text");
+        arg0 = 0;
+    } else if (!strcasecmp(typeName, "firetext")) {
         CreditsFireText* state = new ("TextWoot") CreditsFireText;
         state->Set(node->GetIntValue("style"), node->GetValue("text"), node->GetFloat("timer", (0.0f)));
         gCreditStates.Push(state);
-        self->name = node->GetValue("name");
-        SetCreditItemType(self, 5);
-        self->data = state;
-    } else if (!strcasecmp(type, "extra_delay")) {
+        name = node->GetValue("name");
+        SetType(5);
+        data = state;
+    } else if (!strcasecmp(typeName, "extra_delay")) {
         CreditsExtraDelay* state = new ("ExtraDelay") CreditsExtraDelay;
         state->Set(node->GetFloat("timer", (0.0f)));
         gCreditStates.Push(state);
-        self->name = 0;
-        SetCreditItemType(self, 5);
-        self->data = state;
-    } else if (!strcasecmp(type, "allow_keys")) {
+        name = 0;
+        SetType(5);
+        data = state;
+    } else if (!strcasecmp(typeName, "allow_keys")) {
         CreditsKeyEnabler* state = new ("KeyEnabler") CreditsKeyEnabler;
         state->SetDuration(node->GetFloat("timer", (0.0f)));
         gCreditStates.Push(state);
-        self->name = 0;
-        SetCreditItemType(self, 5);
-        self->data = state;
+        name = 0;
+        SetType(5);
+        data = state;
     } else
-        GamePanic("ValTable_UIDialogMapping: can't handle item type '%s'", type);
+        GamePanic("ValTable_UIDialogMapping: can't handle item type '%s'", typeName);
 }
 
 void SetupCreditAnimeItem(CreditItemFields* self) {
     self->name = "";
-    SetCreditItemType(self, 8);
+    self->SetType(8);
     self->data = (void*)UiAnimeTick;
     self->arg0 = kMenuCallbackFade;
 }
 
 void SetupCreditBackgroundItem(CreditItemFields* self) {
     self->name = 0;
-    SetCreditItemType(self, 5);
+    self->SetType(5);
     self->data = GetCreditBackground();
 }
 
 void SetupCreditFadeItem(CreditItemFields* self) {
     self->name = 0;
-    SetCreditItemType(self, 5);
+    self->SetType(5);
     self->data = GetCreditsFade();
 }
 
@@ -341,7 +340,7 @@ void AddCreditsQuitHotkey(CreditItemFields* self) {
     CreditsQuitHotkey* state = new ("QuitHotkey") CreditsQuitHotkey;
     gCreditStates.Push(state);
     self->name = 0;
-    SetCreditItemType(self, 5);
+    self->SetType(5);
     self->data = state;
 }
 
@@ -532,7 +531,7 @@ int ShowCreditsPage(ValueNode* node) {
     index = 0;
     int secondIndex = 0;
     while ((child = node->GetChildAt(secondIndex)) != 0) {
-        if (!strcasecmp(child->GetName(), "item")) ParseCreditItem(&items[index++], child);
+        if (!strcasecmp(child->GetName(), "item")) items[index++].Parse(child);
         secondIndex++;
     }
     SetupCreditAnimeItem(&items[index++]);

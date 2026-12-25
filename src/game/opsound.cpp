@@ -171,7 +171,7 @@ void ShowSoundMenu(const char* layout) {
     }
     StringList list(0x11, 0x20);
     for (int i = 0; i < 0x11; i++) {
-        StringListAdd(&list, "SOUND", 0);
+        list.Add("SOUND", 0);
     }
     MenuItem items[] = {
         MenuItem(HideSoundMenuGroups),

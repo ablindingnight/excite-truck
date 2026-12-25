@@ -9,6 +9,8 @@ public:
     StringList(int capacity, int item_length);
     ~StringList(void);
     char* Get(int i, int* flag) const;
+    // Append a copied text entry and its integer flag (stored in the extra byte).
+    void Add(const char* text, int flag);
 
     signed long count;     // offset 0x0
     signed long len;       // offset 0x4
@@ -21,8 +23,5 @@ typedef char StringListObservedSize20[sizeof(StringList) == 20 ? 1 : -1];
 #endif
 typedef char StringListUsedOffset8[((UPtrInt)&((StringList*)0)->used) == 8 ? 1 : -1];
 typedef char StringListAddedOffset12[((UPtrInt)&((StringList*)0)->added) == 12 ? 1 : -1];
-
-// Append a copied text entry and its integer flag (stored in the extra byte).
-void StringListAdd(StringList* list, const char* text, int flag);
 
 #endif

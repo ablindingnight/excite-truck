@@ -191,12 +191,12 @@ void UIBeginMode(int mode) {
             if (value < 0) {
                 value = 0;
             }
-            StringListAdd(gGenericList, name, value);
+            gGenericList->Add(name, value);
         }
         for (i = 0; i < 8; i++) {
             char option[0x20];
             sprintf(option, "Option%d", i);
-            StringListAdd(gGenericMenuList, option, i * 4);
+            gGenericMenuList->Add(option, i * 4);
         }
         int widths[1] = {32};
         gGenericUITable = new ("generic_table") UITable(20, 1, widths);

@@ -59,7 +59,7 @@ void InitializeSaveMenu(CardTask* task) {
     gSaveSpinnerPollTime = now + 1000;
     StringList* list = new ("string_list") StringList(14, 32);
     for (int i = 0; i < 14; i++) {
-        StringListAdd(list, "SAVING", 0);
+        list->Add("SAVING", 0);
     }
     MenuItem items[] = {
         MenuItem(saving_dialog_enter),

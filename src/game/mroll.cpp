@@ -211,6 +211,7 @@ public:
     virtual ~CarSel(void) {}
     virtual void Enter(void);
     virtual int Key(int key);
+    void AddSelectionItem(CarSelItem* item);
 
     CarSelItem* items[4];   // offset 0x18
     CarUIScreen* car;       // offset 0x28
@@ -269,7 +270,7 @@ struct StatPanel {
     u8 flag;               // offset 0x2E8
 
     StatPanel(void);
-
+    void SetFlag(int v);
 };
 
 // The car picker: steps through the car list and updates the colour chooser and stat panel.
@@ -442,10 +443,8 @@ static inline void AddFocus(JoinLeaveWidget* w, CarSel* s, int join, int car, in
     GamePanic("JoinLeaveWidget: tried to add too many focii! (%d is the max)", 2);
 }
 
-void AddCarSelectionItem(CarSel* p, CarSelItem* item);
 
 
-void SetStatPanelFlag(StatPanel* p, int v);
 int PollRollCallDone(int* out);
 
 // One player's half of the roll-call screen: the car view, colour chooser, stat panel, car picker and the
@@ -460,9 +459,9 @@ struct RollPanel {
 
     RollPanel(JoinSlot* s, int flag) : screen(0), color(&s->color, &colorIndex, &screen), stats(),
         picker((s32*)&s->car_class, (s32*)&s->car, &color, &stats, &screen), sel(&s->id, (u8*)&screen) {
-        AddCarSelectionItem(&sel, &picker);
-        AddCarSelectionItem(&sel, &color);
-        SetStatPanelFlag(&stats, flag);
+        sel.AddSelectionItem(&picker);
+        sel.AddSelectionItem(&color);
+        stats.SetFlag(flag);
     }
     ~RollPanel(void) {
     }
@@ -558,13 +557,13 @@ int MenuDoRollCall(int flag) {
 }
 
 
-void SetStatPanelFlag(StatPanel* p, int v) { p->flag = v; }
+void StatPanel::SetFlag(int v) { flag = v; }
 
-void AddCarSelectionItem(CarSel* p, CarSelItem* item) {
-    int n = p->count;
-    p->items[n] = item;
-    p->count = n + 1;
-    p->Refresh();
+void CarSel::AddSelectionItem(CarSelItem* item) {
+    int n = count;
+    items[n] = item;
+    count = n + 1;
+    Refresh();
 }
 
 CarSel::CarSel(s32* slot, u8* car) {

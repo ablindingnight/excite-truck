@@ -112,6 +112,8 @@ class ControlsTable : public UITable {
 public:
     ControlsTable(int controller);
     ~ControlsTable(void) {}
+    void Fill(void);
+    void HighlightRow(int selectedRow);
     int controller;     // offset 0x30
     PhysDriver* inputConfig;  // offset 0x34
 };
@@ -122,9 +124,7 @@ extern const char* gControllerConfigNames[];
 
 
 void ResetControls(int controller, int reset, int write);
-void FillControlsTable(ControlsTable* self);
 void UnhighlightControlsRow(ControlsTable* self, int selectedRow);
-void HighlightControlsRow(ControlsTable* self, int selectedRow);
 
 
 void SetOrSyncOptionBool(ControlValueTableHandle object, const char* key, bool value, int write);
@@ -147,20 +147,19 @@ public:
     virtual const char* Current(void);
     virtual void Prev(void);
     virtual void Next(void);
+    void UpdateControlLabel(void);
+    void Step(int direction);
+    void GetControlBinding(Binding* out);
     int selected;
     char label[20];
 };
 #ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
 typedef char CheckChoiceSize[sizeof(ControlsChoiceFields) == 0x28 ? 1 : -1];
 #endif
-void StepControlsChoice(ControlsChoiceFields* self, int direction);
-void GetControlChoiceBinding(ControlsChoiceFields* self, Binding* out);
 
 
 
-void HighlightControlsRow(ControlsTable* self, int selectedRow);
 void UnhighlightControlsRow(ControlsTable* self, int selectedRow);
-void UpdateControlChoiceLabel(ControlsChoiceFields* self);
 
 
 extern const ControlActionDescriptorFields gDefaultControls[17];
@@ -168,7 +167,6 @@ ControlActionInfoFields* get_control_info(const char* key);
 typedef ControlValueTableHandle (*ControlConfigMapGetter)(void*);
 
 
-void FillControlsTable(ControlsTable* self);
 
 
 // Definitions are deliberately ordered by the original section layout.
@@ -235,7 +233,7 @@ void ShowControlsMenu(int controller) {
     };
     MenuDesc desc = {"controltab.lyt", items, 0, 0, 0};
     gSelectedControl = 0;
-    HighlightControlsRow(gControlsTable, 0);
+    gControlsTable->HighlightRow(0);
     UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     FreePhysDrivers();
     RestoreControllerAssignments();
@@ -379,7 +377,7 @@ ControlActionDescriptorFields* FindDefaultControl(const char* key) {
 
 void ResetControlsToDefault(void) {
     ResetControls(gControlsController, 1, 1);
-    FillControlsTable(gControlsTable);
+    gControlsTable->Fill();
 }
 
 // Opens the binding popup for the selected row; the rows from 17 on reset the controls to default instead.
@@ -406,10 +404,10 @@ int ShowControlPopup(int) {
         Binding selected;
         selected.pad = gControlsController;
         selected.latched = 0;
-        GetControlChoiceBinding(&choice, &selected);
+        choice.GetControlBinding(&selected);
         table = gControlsDriver->OptionSection();
         SaveBinding(&selected, gDefaultControls[gSelectedControl].key, table);
-        FillControlsTable(gControlsTable);
+        gControlsTable->Fill();
         InitDriverInput();
     }
     return 0;
@@ -425,7 +423,7 @@ int SelectPrevControl(int) {
     UnhighlightControlsRow(gControlsTable, gSelectedControl);
     int columns = gControlsTable->used;
     gSelectedControl = (columns + gSelectedControl - 1) % columns;
-    HighlightControlsRow(gControlsTable, gSelectedControl);
+    gControlsTable->HighlightRow(gSelectedControl);
     return 0;
 }
 
@@ -433,22 +431,22 @@ int SelectPrevControl(int) {
 int SelectNextControl(int) {
     UnhighlightControlsRow(gControlsTable, gSelectedControl);
     gSelectedControl = (gSelectedControl + 1) % gControlsTable->used;
-    HighlightControlsRow(gControlsTable, gSelectedControl);
+    gControlsTable->HighlightRow(gSelectedControl);
     return 0;
 }
 
 ControlsTable::ControlsTable(int controller) : UITable(18, 2, gControlsTableWidths) {
     this->controller = controller;
     inputConfig = GetOrCreatePhysDriver(FindDriverIndex(controller));
-    FillControlsTable(this);
+    Fill();
 }
 
-void HighlightControlsRow(ControlsTable* self, int selectedRow) {
-    if (selectedRow >= 0 && selectedRow < self->used) {
-        int column = self->cols;
+void ControlsTable::HighlightRow(int selectedRow) {
+    if (selectedRow >= 0 && selectedRow < used) {
+        int column = cols;
         while (column-- > 0) {
-            const char* text = self->Get(selectedRow, column, 0);
-            self->Set(selectedRow, column, text, 1);
+            const char* text = Get(selectedRow, column, 0);
+            Set(selectedRow, column, text, 1);
         }
     }
 }
@@ -465,44 +463,44 @@ void UnhighlightControlsRow(ControlsTable* self, int selectedRow) {
 
 // Fills the table with the 17 actions of gDefaultControls (the name and the current binding, or "(nothing)"), and a
 // final "Restore Defaults" row (18 rows).
-void FillControlsTable(ControlsTable* self) {
-    self->Clear();
+void ControlsTable::Fill(void) {
+    Clear();
     Binding input;
-    input.pad = self->controller;
+    input.pad = controller;
     input.latched = 0;
     for (int row = 0; row < 17; row++) {
         const char* title = get_control_info(gDefaultControls[row].key)->displayName;
-        self->Set(row, 0, title, 0);
+        Set(row, 0, title, 0);
         // The original calls the configuration object's virtual slot +0x70.
         // Its class name and the map's concrete type are deliberately unknown.
-        ControlValueTableHandle map = self->inputConfig->OptionSection();
+        ControlValueTableHandle map = inputConfig->OptionSection();
         SaveInputBinding(&input, gDefaultControls[row].key, map);
         char text[20];
         if (input.type == 0) {
             SafeStrCopy(text, gNothingText, 20);
         } else GetBindingText(text, 20, &input);
-        self->Set(row, 1, text, 0);
+        Set(row, 1, text, 0);
     }
-    self->Set(17, 0, "Restore Defaults", 0);
+    Set(17, 0, "Restore Defaults", 0);
 }
 
-void UpdateControlChoiceLabel(ControlsChoiceFields* self) {
-    if (self->selected == -1) {
-        SafeStrCopy(self->label, gNothingText, 20);
+void ControlsChoiceFields::UpdateControlLabel(void) {
+    if (selected == -1) {
+        SafeStrCopy(label, gNothingText, 20);
     } else {
         Binding input;
         input.pad = 0;
         input.latched = 0;
-        BindInputByIndex(&input, self->selected);
-        GetBindingText(self->label, 20, &input);
+        BindInputByIndex(&input, selected);
+        GetBindingText(label, 20, &input);
     }
 }
 
-void StepControlsChoice(ControlsChoiceFields* self, int direction) {
-    int count = GetControlCount(self) + 1;
-    self->selected++;
-    self->selected = (self->selected + (count + direction)) % count - 1;
-    UpdateControlChoiceLabel(self);
+void ControlsChoiceFields::Step(int direction) {
+    int count = GetControlCount(this) + 1;
+    selected++;
+    selected = (selected + (count + direction)) % count - 1;
+    UpdateControlLabel();
 }
 
 ControlsChoiceFields::ControlsChoiceFields(const Binding* value) {
@@ -515,23 +513,23 @@ ControlsChoiceFields::ControlsChoiceFields(const Binding* value) {
         BindInputByIndex(&candidate, i);
         if (candidate.type == value->type && candidate.bits == value->bits) selected = i;
     }
-    UpdateControlChoiceLabel(this);
+    UpdateControlLabel();
 }
 
-void GetControlChoiceBinding(ControlsChoiceFields* self, Binding* out) {
-    if (self->selected == -1) {
+void ControlsChoiceFields::GetControlBinding(Binding* out) {
+    if (selected == -1) {
         out->type = 0;
         return;
     }
-    BindInputByIndex(out, self->selected);
+    BindInputByIndex(out, selected);
 }
 
 const char* GetControllerConfigName(int index) { return gControllerConfigNames[index]; }
 
 const char* ControlsChoiceFields::Current(void) { return label; }
 
-void ControlsChoiceFields::Next(void) { StepControlsChoice(this, 1); }
+void ControlsChoiceFields::Next(void) { Step(1); }
 
-void ControlsChoiceFields::Prev(void) { StepControlsChoice(this, -1); }
+void ControlsChoiceFields::Prev(void) { Step(-1); }
 
 const char* gControllerConfigNames[] = {"NES Grip", "Remote Grip", "NES Grip (DPAD Steer)", "Remote Grip (DPD Steer)"};

@@ -50,7 +50,7 @@ int RunNameEntryMenu(char* name, int maxLen) {
     gNameChooserPtr = new ("name_chooser") NameChooser(name, maxLen);
     StringList list(10, 32);
     for (int i = 0; i < 10; i++) {
-        StringListAdd(&list, "ENTER NAME", 0);
+        list.Add("ENTER NAME", 0);
     }
     MenuItem items[] = {
         MenuItem(ShowNameEntryWarning),

@@ -68,14 +68,14 @@ StringList::~StringList(void) {
 }
 
 // Appends a string (cut to item length - 1 characters) with its flag; does nothing when the list is full.
-void StringListAdd(StringList* list, const char* text, int flag) {
-    if (list->used < list->count) {
-        strncpy(list->items[list->used], text, list->len);
-        int last = list->len - 1;
-        list->items[list->used][last] = 0;
-        list->items[list->used][list->len] = flag;
-        list->used++;
-        list->added++;
+void StringList::Add(const char* text, int flag) {
+    if (used < count) {
+        strncpy(items[used], text, len);
+        int last = len - 1;
+        items[used][last] = 0;
+        items[used][len] = flag;
+        used++;
+        added++;
     }
 }
 

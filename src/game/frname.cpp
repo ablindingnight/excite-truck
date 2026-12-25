@@ -39,6 +39,7 @@ void* gFriendlyNames;  // the FriendlyNames state on the screen's stack, while t
 // One stat record line on the friendly-name screen.
 struct RecordLine {
     RecordLine(void);
+    void FindBest(u32 type);
 
     const char* label;     // offset 0x0
     char value[0x14];      // offset 0x4
@@ -74,7 +75,6 @@ public:
     FixedSimpleArray<int, 30> names;  // offset 0x18
 };
 
-void FindBestRecordLine(RecordLine* r, u32 type);
 
 // Hides the HUD groups of the two difficulties a stunt record was not set on.
 static inline void HideOtherDifficulties(int line, RecordLine* l) {
@@ -101,15 +101,15 @@ void RunStuntRecordsScreen(void) {
         lines[i].widget.icons = gCarIcons;
     }
     FriendlyNames hider;
-    FindBestRecordLine(&lines[0], kStatJump);
+    lines[0].FindBest(kStatJump);
     HideOtherDifficulties(0, &lines[0]);
-    FindBestRecordLine(&lines[1], kStatDrift);
+    lines[1].FindBest(kStatDrift);
     HideOtherDifficulties(1, &lines[1]);
-    FindBestRecordLine(&lines[2], kStatCloseCall);
+    lines[2].FindBest(kStatCloseCall);
     HideOtherDifficulties(2, &lines[2]);
-    FindBestRecordLine(&lines[3], kStatAirSpin);
+    lines[3].FindBest(kStatAirSpin);
     HideOtherDifficulties(3, &lines[3]);
-    FindBestRecordLine(&lines[4], kStatJumpCombo);
+    lines[4].FindBest(kStatJumpCombo);
     HideOtherDifficulties(4, &lines[4]);
     MenuItem items[] = {
         MenuItem(NULL, UIMAP_CONTROL, &hider, 0, 0),
@@ -175,7 +175,7 @@ RecordLine::RecordLine(void) {
 
 // Fills one record line for stat `type`: the best value over every event and difficulty, where it was
 // set ("%s - %s": track, friendly name) and the car icon and colour it was set with.
-void FindBestRecordLine(RecordLine* r, u32 type) {
+void RecordLine::FindBest(u32 type) {
     int bestEv;
     int bestD;
     int diff;
@@ -199,29 +199,29 @@ void FindBestRecordLine(RecordLine* r, u32 type) {
             }
         }
     }
-    r->label = StatsGetLabel(type);
+    label = StatsGetLabel(type);
     if (bestEv < 0) {
-        SafeStrCopy(r->value, "-", 0x14);
-        SafeStrCopy(r->text, "---", 1000);
-        r->name = "-";
+        SafeStrCopy(value, "-", 0x14);
+        SafeStrCopy(text, "---", 1000);
+        name = "-";
         bestD = 0;
-        r->track = "-";
+        track = "-";
     } else {
         Statistic s(IdentGetCurrentSlot(), type, bestEv, bestD);
-        s.Format(r->value, 0x14);
+        s.Format(value, 0x14);
         EventInfo* event_info = GetEvent(bestEv);
         if (event_info->node->Has("track")) {
-            r->track = GetTrackFriendlyName(event_info->node->GetValue("track"));
+            track = GetTrackFriendlyName(event_info->node->GetValue("track"));
         } else {
-            r->track = GetTrackFriendlyName(GetTrack(event_info->track)->name);
+            track = GetTrackFriendlyName(GetTrack(event_info->track)->name);
         }
-        r->name = event_info->node->GetValue("friendly_name");
-        SafeSprintf(r->text, 1000, "%s - %s", r->track, r->name + 1);
+        name = event_info->node->GetValue("friendly_name");
+        SafeSprintf(text, 1000, "%s - %s", track, name + 1);
         StatChoice choice = s.GetChoice();
-        ConfigureRecordChoice(&r->widget, choice);
-        r->widget.visible = 1;
+        ConfigureRecordChoice(&widget, choice);
+        widget.visible = 1;
     }
-    r->difficulty = bestD;
+    difficulty = bestD;
 }
 
 
