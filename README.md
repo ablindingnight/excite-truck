@@ -107,7 +107,8 @@ To compare functions, open the project folder in [objdiff](https://github.com/en
 - **Documentation** (`docs/`): how this compiler (MWCC GC 3.0a5) behaves ([compiler.md](docs/compiler.md)), the
   code-generation rules found while matching, such as register numbering, constant pools, template and vtable
   placement ([mwcc_rules.md](docs/mwcc_rules.md), useful for other GameCube/Wii decompilations), and porting notes
-  ([porting.md](docs/porting.md)), and how to help ([CONTRIBUTING.md](docs/CONTRIBUTING.md)).
+  ([porting.md](docs/porting.md)), and how to help ([CONTRIBUTING.md](docs/CONTRIBUTING.md)). New to the code? Start
+  with the tour in [READING_THE_SOURCE.md](docs/READING_THE_SOURCE.md).
 - **Tools** (`tools/`): the build's own scripts (`project.py`, `datagen.py`, `mp3/gentables.py`). `tools/refmatch/`
   holds one-off scripts used to import matching units from other decompilations; they are kept for the record.
 
