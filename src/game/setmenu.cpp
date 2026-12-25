@@ -137,7 +137,7 @@ void SetupDisplayAudioMenu(const char* layout) {
         MenuItem("display", 16, NULL, (MenuArg)&display, 0),
         MenuItem("audio", 16, NULL, (MenuArg)&audio, 0),
         MenuItem(kKeyEscape, -1, AdjustMenuForward),
-        MenuItem("adjust", 0, NULL, 3, 0),
+        MenuItem("adjust", UIMAP_BUTTON, NULL, 3, 0),
         MenuItem(UiAnimeTick),
         MenuItem(HideRivalsOption),
         sMenuEnd,

@@ -261,11 +261,11 @@ void MenuDoControlUnified(void) {
     }
     DecideItem decide;
     MenuItem items[] = {
-        MenuItem("c1rumble", 5, &rumble[0], 0, 0),
-        MenuItem("c1speaker", 5, &speaker[0], 0, 0),
-        MenuItem("c2rumble", 5, &rumble[1], 0, 0),
-        MenuItem("c2speaker", 5, &speaker[1], 0, 0),
-        MenuItem("decide", 5, &decide, 0, 0),
+        MenuItem("c1rumble", UIMAP_CONTROL, &rumble[0], 0, 0),
+        MenuItem("c1speaker", UIMAP_CONTROL, &speaker[0], 0, 0),
+        MenuItem("c2rumble", UIMAP_CONTROL, &rumble[1], 0, 0),
+        MenuItem("c2speaker", UIMAP_CONTROL, &speaker[1], 0, 0),
+        MenuItem("decide", UIMAP_CONTROL, &decide, 0, 0),
         MenuItem(kKeyUp, 0, PreviousControlPage),
         MenuItem(kKeyDown, 0, SelectNextControllerRow),
         MenuItem(kKeyEnter, -2, IsLastControllerRow),

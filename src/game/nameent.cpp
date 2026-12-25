@@ -55,8 +55,8 @@ int RunNameEntryMenu(char* name, int maxLen) {
     MenuItem items[] = {
         MenuItem(ShowNameEntryWarning),
         CaptionItem("player", "", 4),
-        MenuItem("namechooser", 5, gNameChooserPtr, 0, 0),
-        MenuItem("circle_list", 10, &list, 0, 0),
+        MenuItem("namechooser", UIMAP_CONTROL, gNameChooserPtr, 0, 0),
+        MenuItem("circle_list", UIMAP_STRING_LIST, &list, 0, 0),
         MenuItem(UiAnimeTick),
         MenuItem(kKeyEscape, kUIDialogBack),
         sMenuEnd,

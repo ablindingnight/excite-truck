@@ -66,7 +66,7 @@ void ShowStatsMenu(void) {
     }
     RecordsState state;
     MenuItem items[] = {
-        MenuItem(NULL, 5, &state, 0, 0),
+        MenuItem(NULL, UIMAP_CONTROL, &state, 0, 0),
         MenuItem("track", 13, &state.tracks, 0, 0),
         MenuItem("event", 13, &state.events, 0, 0),
         MenuItem("record", 13, &state.stats, 0, 0),

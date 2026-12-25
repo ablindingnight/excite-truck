@@ -395,7 +395,7 @@ int ShowControlPopup(int) {
     SaveInputBinding(&initial, gDefaultControls[gSelectedControl].key, table);
     ControlsChoiceFields choice(&initial);
     MenuItem items[] = {
-        MenuItem("#title", 3, gControlsTable->Get(gSelectedControl, 0, 0), 0, 0),
+        MenuItem("#title", UIMAP_TEXT, gControlsTable->Get(gSelectedControl, 0, 0), 0, 0),
         MenuItem("#input", 16, 0, (MenuArg)&choice, 0),
         MenuItem(kKeyEscape, kUIDialogBack),
         MenuItem(kKeyEnter, kUIDialogOk),

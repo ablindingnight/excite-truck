@@ -164,7 +164,7 @@ int DisplayControllerTypeWarning(int) {
         while (HasNunchuk(chan)) {
             PadWait w(chan);
             MenuItem items[] = {
-                MenuItem(0, 5, &w, 0, 0),
+                MenuItem(0, UIMAP_CONTROL, &w, 0, 0),
                 CaptionItem("title", GetLocalizedString("WARN:CAUTION_TITLE"), 0),
                 CaptionItem("message", GetLocalizedString("WARN:BAD_CONTROLLER_TYPE_MSG"), 0),
                 sMenuEnd,
@@ -215,7 +215,7 @@ int RunKioskMenu(void) {
 
     const char* logoName = "excite_truck";
     MenuItem items[] = {
-        MenuItem(logoName, 5, &logo, 0, 0),
+        MenuItem(logoName, UIMAP_CONTROL, &logo, 0, 0),
         CaptionItem("version", gKioskVersionText, sizeof(gKioskVersionText)),
         MenuItem(kKeyEnter, -2, DisplayControllerTypeWarning),
         sMenuEnd,
@@ -370,7 +370,7 @@ public:
 void ShowBootLogoLayout(const char* lyt) {
     MenuTimer t(2500, 1);
     MenuItem items[] = {
-        MenuItem(0, 5, &t, 0, 0),
+        MenuItem(0, UIMAP_CONTROL, &t, 0, 0),
         sMenuEnd,
     };
     MenuDesc desc = {lyt, 0, 0, 0, 0};
@@ -398,7 +398,7 @@ static inline void SetTextColor(GTextStyle* s, u32 c) { s->color = c; }
 void ShowWiiStrap(void) {
     StrapScreen s;
     MenuItem items[] = {
-        MenuItem(0, 5, &s, 0, 0),
+        MenuItem(0, UIMAP_CONTROL, &s, 0, 0),
         sMenuEnd,
     };
     MenuDesc desc;
@@ -486,8 +486,8 @@ int HandleE3TrackSelection(void) {
     t.fade = 3;
     CupSelect w(0);
     MenuItem items[] = {
-        MenuItem(0, 5, &t, 0, 0),
-        MenuItem(0, 5, &w, 0, 0),
+        MenuItem(0, UIMAP_CONTROL, &t, 0, 0),
+        MenuItem(0, UIMAP_CONTROL, &w, 0, 0),
         sMenuEnd,
     };
     MenuDesc desc = {"e3_track.lyt", 0, 0, 0, 0};
@@ -712,8 +712,8 @@ int ShowTechDemo(void) {
     MenuDesc desc;
     desc.layout = "techdemo.lyt";
     MenuItem items[] = {
-        MenuItem("invalid1", 0, 0, 1, 0),
-        MenuItem("invalid2", 0, 0, 2, 0),
+        MenuItem("invalid1", UIMAP_BUTTON, 0, 1, 0),
+        MenuItem("invalid2", UIMAP_BUTTON, 0, 2, 0),
         sMenuEnd,
     };
     desc.items = items;
@@ -733,7 +733,7 @@ int ShowMultiMenu(void) {
         return -1;
     }
     MenuItem items[] = {
-        MenuItem("multi", 0, 0, 8, 0),
+        MenuItem("multi", UIMAP_BUTTON, 0, 8, 0),
         sMenuEnd,
     };
     MenuDesc desc;
@@ -833,9 +833,9 @@ int ShowCareerDifficultyMenu(void) {
     MenuItem items[] = {
         MenuItem(SetupCareerDifficultyMenu),
         MenuItem(StoreCareerDifficultyChoice),
-        MenuItem("career_0", 0, 0, 3, 0),
-        MenuItem("career_1", 0, 0, 4, 0),
-        MenuItem("career_2", 0, 0, 5, 0),
+        MenuItem("career_0", UIMAP_BUTTON, 0, 3, 0),
+        MenuItem("career_1", UIMAP_BUTTON, 0, 4, 0),
+        MenuItem("career_2", UIMAP_BUTTON, 0, 5, 0),
         MenuItem(kKeyEscape, kUIDialogBack),
         sMenuEnd,
     };
@@ -881,8 +881,8 @@ int ShowChallengeDifficultyMenu(void) {
     MenuItem items[] = {
         MenuItem(SetupChallengeDifficultyMenu),
         MenuItem(SaveChallengeDifficulty),
-        MenuItem("challenge_0", 0, 0, 6, 0),
-        MenuItem("challenge_1", 0, 0, 7, 0),
+        MenuItem("challenge_0", UIMAP_BUTTON, 0, 6, 0),
+        MenuItem("challenge_1", UIMAP_BUTTON, 0, 7, 0),
         MenuItem(kKeyEscape, kUIDialogBack),
         sMenuEnd,
     };
@@ -958,20 +958,20 @@ int ShowMainMenu(void) {
     }
     gMainMenuLastSlot = slot;
     MenuItem items[] = {
-        MenuItem(0, 5, &list, 0, 0),
+        MenuItem(0, UIMAP_CONTROL, &list, 0, 0),
         MenuItem(SetUpMainMenu),
         MenuItem(SaveMainMenuIndex),
         MenuItem(kKeyEscape, kUIDialogBack),
-        MenuItem("new_game", 0, 0, 1, 0),
-        MenuItem("load", 0, 0, 2, 0),
-        MenuItem("career_0", 0, 0, 3, 0),
-        MenuItem("challenge", 0, 0, 6, 0),
-        MenuItem("multi", 0, 0, 8, 0),
-        MenuItem("tutorial", 0, 0, 12, 0),
-        MenuItem("options", 0, 0, 9, 0),
-        MenuItem("save", 0, 0, 10, 0),
-        MenuItem("action", 0, 0, 11, 0),
-        MenuItem("records", 0, 0, 16, 0),
+        MenuItem("new_game", UIMAP_BUTTON, 0, 1, 0),
+        MenuItem("load", UIMAP_BUTTON, 0, 2, 0),
+        MenuItem("career_0", UIMAP_BUTTON, 0, 3, 0),
+        MenuItem("challenge", UIMAP_BUTTON, 0, 6, 0),
+        MenuItem("multi", UIMAP_BUTTON, 0, 8, 0),
+        MenuItem("tutorial", UIMAP_BUTTON, 0, 12, 0),
+        MenuItem("options", UIMAP_BUTTON, 0, 9, 0),
+        MenuItem("save", UIMAP_BUTTON, 0, 10, 0),
+        MenuItem("action", UIMAP_BUTTON, 0, 11, 0),
+        MenuItem("records", UIMAP_BUTTON, 0, 16, 0),
         sMenuEnd,
     };
     // Run the main menu dialog and chain into career or challenge difficulty pickers when selected.
@@ -1055,8 +1055,8 @@ void DisplayThankYouScreen(void) {
     LogoMover logo(gThankYouLogoTime);
     MenuItem items[] = {
         MenuItem(RestartThankYouLogo),
-        MenuItem("logo_mover", 5, &logo, 0, 0),
-        MenuItem(0, 5, &t, 0, 0),
+        MenuItem("logo_mover", UIMAP_CONTROL, &logo, 0, 0),
+        MenuItem(0, UIMAP_CONTROL, &t, 0, 0),
         sMenuEnd,
     };
     gThankYouStartTime = GetMilliseconds();
@@ -1086,7 +1086,7 @@ int ShowKioskMenuScreen(void) {
     }
     MenuTimer t(30000, 1);
     MenuItem items[] = {
-        MenuItem(0, 5, &t, 0, 0),
+        MenuItem(0, UIMAP_CONTROL, &t, 0, 0),
         sMenuEnd,
     };
     MenuDesc desc = {"kiosk.lyt", 0, CheckKioskKeys, 0, 0};

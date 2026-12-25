@@ -2284,8 +2284,8 @@ void CDetect::ReleasePrimary(int, int) {
     strcpy(gKeyDetect.label, buffer);
     KeyDetect* file = &gKeyDetect;
     file->binding = value;
-    MenuItem items[] = {CaptionItem("title", "Set Control", 128), MenuItem("message", 3, action, 128, 0),
-                        MenuItem("no", 0, 0, -1, 0), MenuItem(kKeyEscape, kUIDialogBack), sMenuEnd};
+    MenuItem items[] = {CaptionItem("title", "Set Control", 128), MenuItem("message", UIMAP_TEXT, action, 128, 0),
+                        MenuItem("no", UIMAP_BUTTON, 0, -1, 0), MenuItem(kKeyEscape, kUIDialogBack), sMenuEnd};
 
 
     MenuDesc desc = {"cancel.lyt", 0, UpdateKeyDetect, 0, 0};

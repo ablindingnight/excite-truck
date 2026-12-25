@@ -282,7 +282,7 @@ void ShowCredits(int before, int allowSkip, int after) {
 
 void SetCreditItemType(CreditItemFields* self, int kind) { self->type = kind; }
 
-CreditItemFields::CreditItemFields(void) : MenuItem("", 123, 0, 0, 0) {}
+CreditItemFields::CreditItemFields(void) : MenuItem("", UIMAP_END, 0, 0, 0) {}
 
 // Fills a credits menu item from an "item" node by its "type": "string" (name, text), "firetext", "extra_delay" or
 // "allow_keys" (each a state kept in gCreditStates); other types panic. (ShowCreditsPage calls it.)

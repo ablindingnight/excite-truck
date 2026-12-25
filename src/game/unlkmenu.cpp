@@ -129,9 +129,9 @@ void ShowUnlockMenu(void) {
     UnlockList list;
     int arrows = 1;
     MenuItem items[] = {
-        MenuItem("downarrow", 2, &arrows, 0, 0),
+        MenuItem("downarrow", UIMAP_INT, &arrows, 0, 0),
         MakeRatingLabel(list),
-        MenuItem("unlockable_list", 5, &list, 0, 0),
+        MenuItem("unlockable_list", UIMAP_CONTROL, &list, 0, 0),
         MenuItem(kKeyEscape, -1, UnlockMenuForward),
         MenuItem(UiAnimeTick),
         sMenuEnd,

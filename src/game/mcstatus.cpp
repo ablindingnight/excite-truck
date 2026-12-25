@@ -417,17 +417,17 @@ public:
             state.alt = 0;
         }
         MenuItem items[] = {
-            MenuItem("__first", 5, &state, 0, 0),
+            MenuItem("__first", UIMAP_CONTROL, &state, 0, 0),
             MenuItem(SetupMemCardMenuItems),
             CaptionItem("#title", cfg->title, strlen(cfg->title)),
             CaptionItem("#msg", cfg->text, strlen(cfg->text)),
-            MenuItem("#option_1", 0, 0, choices[0].result, 0),
+            MenuItem("#option_1", UIMAP_BUTTON, 0, choices[0].result, 0),
             CaptionItem("#option_1", choices[0].title, 0),
-            MenuItem("#option_2", 0, 0, choices[1].result, 0),
+            MenuItem("#option_2", UIMAP_BUTTON, 0, choices[1].result, 0),
             CaptionItem("#option_2", choices[1].title, 0),
-            MenuItem("#option_3", 0, 0, choices[2].result, 0),
+            MenuItem("#option_3", UIMAP_BUTTON, 0, choices[2].result, 0),
             CaptionItem("#option_3", choices[2].title, 0),
-            MenuItem("#option_4", 0, 0, choices[3].result, 0),
+            MenuItem("#option_4", UIMAP_BUTTON, 0, choices[3].result, 0),
             CaptionItem("#option_4", choices[3].title, 0),
             sMenuEnd,
         };
@@ -452,7 +452,7 @@ public:
         MenuItem items[] = {
             CaptionItem("#title", message->title, strlen(message->title)),
             CaptionItem("#msg", message->text, strlen(message->text)),
-            MenuItem("progress", 5, &bar, 0, 0),
+            MenuItem("progress", UIMAP_CONTROL, &bar, 0, 0),
             sMenuEnd,
         };
         retries = 0;

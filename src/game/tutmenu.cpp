@@ -86,10 +86,10 @@ void HandleTutorialMenu(void) {
     }
     MenuItem items[] = {
         MenuItem(RefreshTutorialMenu),
-        MenuItem("set1", 0, NULL, 0, 0),
-        MenuItem("set2", 0, NULL, 1, 0),
-        MenuItem("set3", 0, NULL, 2, 0),
-        MenuItem("set4", 0, NULL, 3, 0),
+        MenuItem("set1", UIMAP_BUTTON, NULL, 0, 0),
+        MenuItem("set2", UIMAP_BUTTON, NULL, 1, 0),
+        MenuItem("set3", UIMAP_BUTTON, NULL, 2, 0),
+        MenuItem("set4", UIMAP_BUTTON, NULL, 3, 0),
         MenuItem(kKeyEscape, kUIDialogBack),
         MenuItem(UiAnimeTick),
         sMenuEnd,

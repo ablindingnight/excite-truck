@@ -72,7 +72,7 @@ public:
 void ShowKioskLoadScreen(int track, int eve, int difficulty) {
     LoadScreenState state(FindTrackEvent(track, eve), difficulty);
     MenuItem items[] = {
-        MenuItem(NULL, 5, &state, 0, 0),
+        MenuItem(NULL, UIMAP_CONTROL, &state, 0, 0),
         sMenuEnd,
     };
     MenuDesc desc = {"loadksk_gc.lyt", items, NULL, 0, 0};

@@ -108,14 +108,14 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
     elem->field84 = 2;
     int y = 90;
     // Map each menu style entry to its matching widget descriptor (slider, choice, button, etc.).
-    for (UIStyle* item = desc->styles; item->kind != 0x7B; item++) {
+    for (UIStyle* item = desc->styles; item->kind != UIMAP_END; item++) {
         int row_step = 30;
         int label = 1;
         int t = item->kind;
-        if (t == 6) {
+        if (t == UIMAP_KEY) {
             continue;
         }
-        if (t == 9) {
+        if (t == UIMAP_FLOAT_RANGE) {
             elem = &f->descs[n++];
             elem->type = kWidgetSimpleSlider;
             elem->x = 270;
@@ -123,7 +123,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
             elem->dx = 138;
             elem->dy = 14;
             strcpy(elem->style, item->name);
-        } else if (t == 3) {
+        } else if (t == UIMAP_TEXT) {
             elem = &f->descs[n++];
             elem->type = kWidgetStyledText;
             sprintf(elem->name, "#%s", item->name);
@@ -138,7 +138,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
             elem->field9c = 0xFF000000;
             elem->fieldb0 = 26;
             elem->field84 = 2;
-        } else if (t == 16 || t == 7) {
+        } else if (t == 16 || t == UIMAP_CHOICES) {
             elem = &f->descs[n++];
             elem->type = (t == 16) ? kWidgetMutableChoice : kWidgetStringChoice;
             elem->x = 300;
@@ -147,7 +147,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
             elem->dy = 35;
             strcpy(elem->style, item->name);
             strcpy(elem->name, "Multi");
-        } else if (t == 0) {
+        } else if (t == UIMAP_BUTTON) {
             label = 0;
             elem = &f->descs[n++];
             elem->type = kWidgetButton;
@@ -158,8 +158,8 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
             elem->dy = 35;
             strcpy(elem->style, item->name);
             strcpy(elem->name, item->name);
-        } else if (t == 2) {
-            if (item != desc->styles && item[-1].kind == 9 && strcmp(item->name, item[-1].name) == 0) {
+        } else if (t == UIMAP_INT) {
+            if (item != desc->styles && item[-1].kind == UIMAP_FLOAT_RANGE && strcmp(item->name, item[-1].name) == 0) {
                 continue;
             }
             elem = &f->descs[n++];

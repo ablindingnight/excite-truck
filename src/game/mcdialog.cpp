@@ -66,7 +66,7 @@ void InitializeSaveMenu(CardTask* task) {
         MenuItem(saving_dialog_enter),
         MenuItem(saving_dialog_exit),
         CaptionItem("title", task->Title(), strlen(task->Title())),
-        MenuItem("circle_list", 10, list, 0, 0),
+        MenuItem("circle_list", UIMAP_STRING_LIST, list, 0, 0),
         MenuItem(UiAnimeTick),
         sMenuEnd,
     };
@@ -192,9 +192,9 @@ void ShowMemCardStatus(int status) {
     const char* blank = "";
     MenuItem items[] = {
         MenuItem(UpdateMemDialogLines),
-        MenuItem("circle1", 2, &circle1, 0, 0),
-        MenuItem("circle2", 2, &circle2, 0, 0),
-        MenuItem("circle3", 2, &circle3, 0, 0),
+        MenuItem("circle1", UIMAP_INT, &circle1, 0, 0),
+        MenuItem("circle2", UIMAP_INT, &circle2, 0, 0),
+        MenuItem("circle3", UIMAP_INT, &circle3, 0, 0),
         CaptionItem("title", title, 32),
         CaptionItem("line1", line1, 128),
         CaptionItem("line2", line2, 128),
