@@ -51,11 +51,7 @@ s32 gMutPhobCount;  // chunks in the pool
 MutPhob* gMutPhobs[64];
 
 MutPhob* GetFreeOrOldestMutPhob(void);
-void PlaceChunkWithSettings(MutPhob* chunk, int model, int mask, const ValMatrix* xf, const RVec3* offset,
-                            const PhobConfig* config, StaticCollObject* src);
-void ParkMutPhob(MutPhob* chunk);
 void InitializePhobShape(MutPhob* chunk, const PhobConfig* config);
-void SwingMutPhobUpright(MutPhob* chunk, f32 now);
 int ParseMutPhobType(const char* name);
 
 void ClearMutPhobs(void) { gMutPhobCount = 0; }
@@ -65,7 +61,7 @@ void MutPhobEnd(void) {}
 MutPhob* SpawnMutPhob(int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config,
                       StaticCollObject* src) {
     MutPhob* chunk = GetFreeOrOldestMutPhob();
-    PlaceChunkWithSettings(chunk, model, mask, xf, offset, config, src);
+    chunk->Place(model, mask, xf, offset, config, src);
     return chunk;
 }
 
@@ -140,7 +136,7 @@ MutPhob* GetFreeOrOldestMutPhob(void) {
             t = oldest->time;
         }
     }
-    ParkMutPhob(oldest);
+    oldest->Park();
     return oldest;
 }
 
@@ -212,13 +208,13 @@ void MutPhob::Update(void) {
     f32 now = gPhysicsTime;
     if (kind == MP_HINGED) {
         RigidBody::Update();
-        SwingMutPhobUpright(this, now);
+        SwingUpright(now);
     } else if (now < time + maxLife) {
         RigidBody::Update();
         ScaleVector(&vel, vel, 1.0f - 0.01f * kFrameTime);
         ScaleVector(&avel, avel, 1.0f - 0.01f * kFrameTime);
     } else {
-        ParkMutPhob(this);
+        Park();
         nImp = 0;
     }
 }
@@ -268,45 +264,45 @@ void MutPhob::OnHit(const RVec3* f, const RVec3* at, int hit_kind, void* c) {
     }
 }
 
-// Places chunk 'p' at 'xf' with the settings in 'c'.
-void PlaceChunkWithSettings(MutPhob* chunk, int model, int mask, const ValMatrix* xf, const RVec3* offset,
-                            const PhobConfig* config, StaticCollObject* src) {
-    chunk->model = model;
-    chunk->mask = mask;
-    chunk->home = *xf;
-    chunk->time = gPhysicsTime;
-    chunk->src = src;
-    chunk->car = 0;
-    chunk->kind = config->kind;
-    chunk->maxLife = config->maxLife;
-    chunk->effect = config->effect;
-    chunk->SetMass(config->mass, config->mx, config->my, config->mz);
-    InitializePhobShape(chunk, config);
-    chunk->offset = *offset;
-    chunk->CollVolume::PostUpdate();
-    chunk->mtx = *xf;
-    chunk->CollVolume::Transform();
+// Places the chunk at 'xf' with the settings in 'config'.
+void MutPhob::Place(int model_id, int model_mask, const ValMatrix* xf, const RVec3* off, const PhobConfig* config,
+                    StaticCollObject* source) {
+    model = model_id;
+    mask = model_mask;
+    home = *xf;
+    time = gPhysicsTime;
+    src = source;
+    car = 0;
+    kind = config->kind;
+    maxLife = config->maxLife;
+    effect = config->effect;
+    SetMass(config->mass, config->mx, config->my, config->mz);
+    InitializePhobShape(this, config);
+    offset = *off;
+    CollVolume::PostUpdate();
+    mtx = *xf;
+    CollVolume::Transform();
 }
 
-// Parks chunk 'p' below the world.
-void ParkMutPhob(MutPhob* chunk) {
-    if (chunk->kind == MP_HINGED && chunk->src) {
-        SetStaticCollEnabled(chunk->src, 1);
+// Parks the chunk below the world.
+void MutPhob::Park(void) {
+    if (kind == MP_HINGED && src) {
+        SetStaticCollEnabled(src, 1);
     }
-    chunk->vel.Set(0.0f, 0.0f, 0.0f);
-    chunk->avel.Set(0.0f, 0.0f, 0.0f);
-    chunk->force.Set(0.0f, 0.0f, 0.0f);
-    chunk->torque.Set(0.0f, 0.0f, 0.0f);
-    chunk->accel.Set(0.0f, 0.0f, 0.0f);
-    chunk->aaccel.Set(0.0f, 0.0f, 0.0f);
-    chunk->home.Identity();
-    chunk->home.pos.Set(0.0f, -1000.0f, 0.0f);
-    chunk->offset = RVec3(0.0f, 0.0f, 0.0f);
-    chunk->CollVolume::PostUpdate();
-    chunk->mtx = chunk->home;
-    chunk->CollVolume::Transform();
-    chunk->SetActive(0);
-    chunk->model = -1;
+    vel.Set(0.0f, 0.0f, 0.0f);
+    avel.Set(0.0f, 0.0f, 0.0f);
+    force.Set(0.0f, 0.0f, 0.0f);
+    torque.Set(0.0f, 0.0f, 0.0f);
+    accel.Set(0.0f, 0.0f, 0.0f);
+    aaccel.Set(0.0f, 0.0f, 0.0f);
+    home.Identity();
+    home.pos.Set(0.0f, -1000.0f, 0.0f);
+    offset = RVec3(0.0f, 0.0f, 0.0f);
+    CollVolume::PostUpdate();
+    mtx = home;
+    CollVolume::Transform();
+    SetActive(0);
+    model = -1;
 }
 
 // Sets up the chunk's collision shape.
@@ -346,21 +342,20 @@ void InitializePhobShape(MutPhob* chunk, const PhobConfig* config) {
 }
 
 // A hinged chunk swings back upright; parked when it is and no car is near.
-void SwingMutPhobUpright(MutPhob* chunk, f32 now) {
-    f32 d = PSVECDotProduct(&chunk->mtx.rot.z, &chunk->home.rot.z);
-    if (now < chunk->time + chunk->maxLife || d < 0.99f ||
-        (chunk->car && PSVECSquareDistance(&chunk->car->mtx.pos, &chunk->home.pos) <
-                           (1.0f + chunk->shapeRadius) * (1.0f + chunk->shapeRadius))) {
+void MutPhob::SwingUpright(f32 now) {
+    f32 d = PSVECDotProduct(&mtx.rot.z, &home.rot.z);
+    if (now < time + maxLife || d < 0.99f ||
+        (car && PSVECSquareDistance(&car->mtx.pos, &home.pos) < (1.0f + shapeRadius) * (1.0f + shapeRadius))) {
         RVec3 axis;
-        PSVECCrossProduct(&chunk->mtx.rot.z, &chunk->home.rot.z, &axis);
-        chunk->vel.Set(0.0f, 0.0f, 0.0f);
+        PSVECCrossProduct(&mtx.rot.z, &home.rot.z, &axis);
+        vel.Set(0.0f, 0.0f, 0.0f);
         f32 k = MaxF(0.0f, 0.9f + MinF(0.0f, d - 0.25f));
-        ScaleVector(&chunk->avel, chunk->avel, k);
-        AddScaledVec3(&chunk->avel, chunk->avel, axis, 0.2f);
-        chunk->mtx.pos = chunk->home.pos;
-        chunk->CollVolume::Transform();
+        ScaleVector(&avel, avel, k);
+        AddScaledVec3(&avel, avel, axis, 0.2f);
+        mtx.pos = home.pos;
+        CollVolume::Transform();
     } else {
-        ParkMutPhob(chunk);
+        Park();
     }
 }
 

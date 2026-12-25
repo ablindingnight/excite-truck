@@ -238,6 +238,7 @@ public:
     virtual void Apply(void);
     virtual void Update(void);
     virtual void Draw(TObj* list) {}
+    void ReadEntry(HermiteEntry* e);
 
     HermiteEntry paths[4];  // offset 0x4
     s32 count;              // offset 0x94
@@ -629,8 +630,6 @@ void HermitePathTMH::Swap(TObj* track_obj) {
     SwapWord(&path_data->count);
 }
 
-void ReadHermitePathEntry(HermitePathTMH* t, HermiteEntry* e);
-
 void HermitePathTMH::Init(TObj* track_obj) {
     HermitePathData* path_data = (HermitePathData*)track_obj->Data();
     if (count >= 4) {
@@ -638,7 +637,7 @@ void HermitePathTMH::Init(TObj* track_obj) {
     }
     HermiteEntry* path_entry = &paths[count];
     path_entry->data = path_data;
-    ReadHermitePathEntry(this, path_entry);
+    ReadEntry(path_entry);
     count++;
 }
 
@@ -664,7 +663,7 @@ void HermitePathTMH::Update(void) {
     }
 }
 
-void ReadHermitePathEntry(HermitePathTMH* t, HermiteEntry* e) {
+void HermitePathTMH::ReadEntry(HermiteEntry* e) {
     const char* starts = "init\0interval";
     const char* finishes = "loop\0reverse\0restock";
     ValueNode* node = FindTrackEffectNode(e->data->name);

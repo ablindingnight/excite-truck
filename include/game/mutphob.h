@@ -24,6 +24,10 @@ public:
     virtual s32 FillPacket(RPacket* p);
     virtual int IsActive(void) { return model != -1; }
     virtual void OnHit(const RVec3* f, const RVec3* at, int hit_kind, void* c);
+    void Place(int model_id, int model_mask, const ValMatrix* xf, const RVec3* off, const PhobConfig* config,
+               StaticCollObject* source);
+    void Park(void);
+    void SwingUpright(f32 now);
     s32 model;        // offset 0x1EC
     s32 mask;         // offset 0x1F0
     ValMatrix home;        // offset 0x1F4

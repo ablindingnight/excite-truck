@@ -112,6 +112,7 @@ public:
     void Draw(void);
     void Set(int car_index, u8 on);
     void Emit(EngineEntry* engine);
+    void CreateEmitter(void);
 
     EngineEntry* cars;  // offset 0x0
     PartSys* emitter;      // offset 0x4
@@ -574,8 +575,6 @@ FireRing* RingFireMan::FindFree(void) {
     return 0;
 }
 
-void CreateEngineFireEmitter(EngineFireMan* m);
-
 EngineFireMan::EngineFireMan(void) {
     int n = GetEfxCarCount();
     cars = new ("EngineFireMan tab") EngineEntry[n];
@@ -591,7 +590,7 @@ EngineFireMan::EngineFireMan(void) {
         cars[i].on = 0;
         cars[i].t = -1.0f;
     }
-    CreateEngineFireEmitter(this);
+    CreateEmitter();
     seq = FXSequence::Load("expseq.val");
 }
 
@@ -673,8 +672,8 @@ static f32 SparkFade(f32 a) {
     return d + 0.05f;
 }
 
-// Creates the "engine fire" particle system as m's emitter (the EngineFireMan constructor calls it).
-void CreateEngineFireEmitter(EngineFireMan* m) {
+// Creates the "engine fire" particle system as the manager's emitter (the EngineFireMan constructor calls it).
+void EngineFireMan::CreateEmitter(void) {
     PartParams particles;
     particles.maxParticles = 0x80;
     particles.maxLife = 0.4f;
@@ -700,7 +699,7 @@ void CreateEngineFireEmitter(EngineFireMan* m) {
     particles.frames = 0x40;
     particles.randomFrame = 1;
     particles.unk89 = 1;
-    m->emitter = CreateParticleSystem(&particles, "engine fire", gFireTextureName);
+    emitter = CreateParticleSystem(&particles, "engine fire", gFireTextureName);
 }
 
 // Marks the 4 slots unused and forgets the texture.
