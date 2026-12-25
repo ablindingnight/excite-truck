@@ -415,7 +415,7 @@ void SetRaceInfoPlayer(int player) {
 }
 
 void DrawOverlayUiHook(void) {
-    if (lbl_8055F024) {
+    if (gUIStrippedOverlayEnabled) {
         UIDrawStrippedOverlay();
     }
 }

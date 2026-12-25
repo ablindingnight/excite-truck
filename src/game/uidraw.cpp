@@ -26,7 +26,7 @@
 #include "game/random.h"
 #include "game/uianime.h"
 
-u8 lbl_8055F024;
+u8 gUIStrippedOverlayEnabled;  // never set in the shipped game
 UIContext* gRootUIContext;  // the root UI context
 f32 gUIPulsePhase;         // pulse phase offset
 f32 gUIPulseStartTime;         // pulse start time

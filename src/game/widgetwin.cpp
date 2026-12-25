@@ -218,7 +218,7 @@ void ProcessWidgetWindowUpdate(void) {
     if (!UIIsLite()) {
         OptE3Demo();
     }
-    if (lbl_8055F024) {
+    if (gUIStrippedOverlayEnabled) {
         UIDrawStrippedOverlay();
     }
     FinishRenderFrame();
