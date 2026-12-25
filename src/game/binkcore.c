@@ -112,6 +112,7 @@ void *bpopmalloc(StreamPlayer *p, s32 size) {
     return popmalloc(size);
 }
 
+// Copies the zero-terminated string message, including its terminator, into gBinkError.
 void BinkSetError(const u8 *message) {
     const u8 *src = message;
     u8 *dst = gBinkError;
@@ -985,6 +986,9 @@ void BinkClose(StreamPlayer *player) {
     }
 }
 
+// When frame_profile_start is set, clears it and takes now minus it as the duration: above slowest_frame_time, that
+// becomes the slowest (the old slowest moves to slowest2); else above slowest2_frame_time, it replaces slowest2.
+// Each records curSet as its frame.
 void endframe(StreamPlayer *p, s32 now) {
     s32 start = p->frame_profile_start;
     if (start != 0) {

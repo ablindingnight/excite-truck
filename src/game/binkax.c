@@ -7,6 +7,8 @@ void BinkSetMemory(void *malloc_callback, void *free_callback) {
     RADSetMemory(malloc_callback, free_callback);
 }
 
+// Clears the voice's AXPBMIX, then sets vL and vR to left and right, the volume envelope's currentVolume to volume
+// (currentDelta 0), mixerCtrl to 3, and ORs 0x212 into the voice's sync flags.
 static void SetStreamVolumePan(void *vpb, s32 volume, s32 left, s32 right) {
     AXVPB *voice = (AXVPB *)vpb;
     AXPBMIX *mix = &voice->pb.mix;
@@ -19,6 +21,8 @@ static void SetStreamVolumePan(void *vpb, s32 volume, s32 left, s32 right) {
     voice->sync |= 0x212;
 }
 
+// Sends the track's volume and pans to each voice that is set: voices[0] gets panL on the left and, on the right,
+// panR when channels is 1, else 0; voices[1] gets 0 on the left and panR on the right.
 static void set_rate_volume_and_pan(void *streamTrack) {
     StreamTrack *track = (StreamTrack *)streamTrack;
     if (track->voices[0] != 0) {
@@ -84,6 +88,8 @@ static s32 get_pos(void* voice) {
  return ((AXVPB *)voice)->pb.addr.currentAddressLo + (((AXVPB *)voice)->pb.addr.currentAddressHi<<16);
 }
 
+// Reads voices[0]'s current address (Hi << 16 plus Lo) three times, repeating until the third read is 0 to 0x3FF
+// above the first; returns that third read * 2 minus physL, doubled when voices[1] is set.
 static s32 GoodGetCurrentPosition(void **voices) {
     s32 first;
     s32 current;
@@ -277,6 +283,8 @@ static void Volume(StreamTrack *track, s32 volume) {
     set_rate_volume_and_pan(track);
 }
 
+// Clamps pan to 0..0x10000, then sets panL to 32768 times (1 - pan/65536) to the power 0.3f and panR to 32768 times
+// (pan/65536) to the power 0.3f, and applies them with set_rate_volume_and_pan. Installed as the track's SetPan.
 static void Pan(StreamTrack *track, s32 pan) {
     s32 value = pan;
     f32 fraction;
@@ -292,6 +300,9 @@ static void Pan(StreamTrack *track, s32 pan) {
     set_rate_volume_and_pan(track);
 }
 
+// Run for the track: starting (run != 0 while not playing) sets ending to 0, playing to 1, writePos to 0 and pending
+// to prefill. Stopping (run == 0 while playing) sets both voices' state to 0, calls set_addrs(voices, 1), clears the
+// whole buffer and sets playing to 0. Returns playing.
 static s32 SetOnOff(StreamTrack *track, s32 run) {
     if (run != 0 && track->playing == 0) {
         track->ending = 0;
@@ -532,6 +543,8 @@ u32 radreadngc(void *file, u32 offset, u8 *dest, u32 bytes) {
     return total;
 }
 
+// Sets the file's cancelling flag, calls DVDCancel on its DVDFileInfo, waits while the drive status is 2 or 1, then
+// clears cancelling and doingRead.
 void CancelReadRequests(void *io_state) {
     BinkIO8011 *io = (BinkIO8011 *)io_state;
     s32 status;
@@ -544,6 +557,9 @@ void CancelReadRequests(void *io_state) {
     io->doingRead = 0;
 }
 
+// Reads bytes into dest via radreadngc at startOfs + filePos (filePos is set to offset first unless offset is -1);
+// a short read sets readError and cancels the pending reads. Advances filePos, sets bufPos to it and curBufSize to
+// what remains of the file (at most bufSize), byte-swaps the data read with intelendian and returns the count read.
 u32 BinkFileReadHeader(BinkIO8011 *io, s32 offset, void *dest, u32 bytes) {
     u32 result, current, remaining;
     if (offset != -1 && BINKFILE(io)->filePos != (u32)offset) {
@@ -563,6 +579,8 @@ u32 BinkFileReadHeader(BinkIO8011 *io, s32 offset, void *dest, u32 bytes) {
     return result;
 }
 
+// Adds bytes * 0x3E8 / simulate, minus the time since startTime, to simTime, then spins on RADTimerRead until
+// simTime has run down to 0 or below.
 void dosimulate(void *io, s32 bytes, s32 startTime) {
     s32 remaining, targetTime, readEnd, now, elapsed, waitStart;
     s32 *counter = &((BinkIO8011 *)io)->iodata.file.simTime;
@@ -703,6 +721,8 @@ u32 BinkFileIdle(BinkIO8011 *io) {
     return io->doingRead;
 }
 
+// With control & 1, sets background_suspended to 1 and, with control & 0x80000000, waits until doingRead is 0.
+// Else with control & 2, sets it to 0 and, with control & 0x80000000, calls BinkFileIdle. Returns the flag.
 s32 BinkFileBGControl(void *file, s32 control) {
     BinkIO8011 *io = (BinkIO8011 *)file;
     if (control & 1) {
@@ -825,6 +845,9 @@ u32 BinkFileGetBufferSize(BinkIO8011 *io, u32 size) {
     return (size + 0x7FFF) & 0xFFFF8000;
 }
 
+// With interrupts disabled, rounds size down to a multiple of 0x8000 and sets the ring (buf, bufHead, bufTail, bufEnd)
+// from buf and size, with bufEmpty and bufSize equal to size and curBufUsed 0. Stores fileSize and simulate, and
+// io as the file's owner.
 void BinkFileSetInfo(BinkIO8011 *io, void *buf, u32 size, u32 fileSize, u32 simulate) {
     s32 level = OSDisableInterrupts();
     size &= 0xFFFF8000;

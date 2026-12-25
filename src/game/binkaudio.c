@@ -527,6 +527,7 @@ void call_callbacks(RadCbHandler *handler) {
     }
 }
 
+// Alarm handler: finds the RadCbHandler that holds the alarm and, if its list is not empty, runs call_callbacks on it.
 void RAD_callback_timer(OSAlarm *alarm) {
     RadCbHandler *h;
     s32 old;
@@ -571,6 +572,9 @@ void RADCB_register_callback(void *handler, void *node, PtrInt tick_callback, Pt
     OSRestoreInterrupts(level);
 }
 
+// Unlinks node from handler's list (both must be set and the node must have its tick and done callbacks), with
+// interrupts disabled. If it was linked, drops the count and, when flags & 1 is set and the list is now empty,
+// frees the handler and returns 1. Otherwise returns 0.
 s32 RADCB_unregister_callback(void *handler, void *callback_node, s32 flags) {
     s32 result = 0;
     RadCbHandler *owner = (RadCbHandler *)handler;
@@ -596,6 +600,8 @@ s32 RADCB_unregister_2_callbacks(void *handler1, void *node1, void *handler2, vo
     return result | temp;
 }
 
+// With interrupts disabled, turns state 1 (running) into 2 (suspended) and adds 1 to holds whatever the state.
+// Returns 1 for a null handler, else whether its state is not 1.
 u32 RADCB_try_to_suspend_handler(void *handler) {
     RadCbHandler *h = (RadCbHandler *)handler;
     s32 oldInterrupts;
@@ -640,6 +646,8 @@ void RADCB_resume_handler(void *handler) {
     }
 }
 
+// For a node with tick and done set (handler also set): with interrupts disabled turns state 1 into 2 and adds 1 to
+// suspends, then returns whether state is not 1. Returns 1 if the handler or node is unset or the node lacks them.
 u32 RADCB_try_to_suspend_callback(void *handler, void *callback_node) {
     RadCbNode *n = (RadCbNode *)callback_node;
     if (handler != 0 && n != 0 &&
@@ -667,6 +675,8 @@ void RADCB_suspend_callback(void *handler, void *callback_node) {
     }
 }
 
+// For a node with tick and done set (handler also set): with interrupts disabled, takes 1 off suspends and sets
+// state to 1 when suspends reaches 0.
 void RADCB_resume_callback(void *handler, void *callback_node) {
     RadCbNode *n = (RadCbNode *)callback_node;
     if (handler != 0 && n != 0 &&

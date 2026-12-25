@@ -11,6 +11,8 @@ const u8* gBinkHuffLookups[16] = {
 #include "dumpdata/gBinkHuffLookups.inc"
 };
 
+// Starts an empty bundle on data: countBits is the bit length of (u16)(minCount + (width >> 3) * perBlock - 1),
+// valueBits is stored, signMask is 1 << (valueBits - 1) when isSigned and 0 otherwise, and cur and end are cleared.
 void OpenReadBundle(u8 *data, Bundle8011 *bundle, s32 minCount, u32 width, s32 valueBits, s32 perBlock, s32 isSigned) {
     bundle->countBits = 0x20 - __cntlzw((u16)(minCount + ((width >> 3) * perBlock) - 1));
     bundle->cur = 0;
@@ -1000,6 +1002,8 @@ s32 getbunsize(s32 minCount, u32 width, u32 valueBits, u32 perBlock) {
     return (((u32)(minCount * bitsPerValue) >> 3) + ((temp * (width >> 3)) >> 3) + 3) & 0xFFFFFFFC;
 }
 
+// Fills out[0..8] with the buffer size getbunsize gives for each of the nine bundles at this width
+// (out[1] uses width >> 1).
 void ExpandBundleSizes(void* sizes, u32 width) {
     PtrInt* out = (PtrInt*)sizes;
     out[0] = getbunsize(0x200, width, 4, 1);
@@ -1957,6 +1961,8 @@ void makewt(int nw, int *ip, f32 *w)
 }
 
 
+// Sets ip[1] = nc; when nc > 1, with nch = nc >> 1 and delta = 0.785398185f / nch, sets c[0] = cosf(delta * nch) and
+// c[nch] = 0.5f * c[0], and for j = 1 to nch - 1, c[j] = 0.5f * cosf(delta * j) and c[nc - j] = 0.5f * sinf(delta * j).
 void makect(int nc, int *ip, f32 *c)
 {
     int j, nch;
@@ -2887,6 +2893,8 @@ void cftb1st(int n, f32 *a, f32 *w)
     a[j3 + 3] = wk3i * x0i - wk3r * x0r;
 }
 
+// Runs cftmdl1 on a with the weights at w[nw - 2 * m] (m = n >> 2), then, above CDFT_RECURSIVE_N, recurses on the
+// four quarters of a (cftrec1, cftrec2, cftrec1, cftrec1); otherwise it calls cftexp1 on the whole of a.
 void cftrec1(int n, f32 *a, int nw, f32 *w)
 {
     void cftrec1(int n, f32 *a, int nw, f32 *w);
@@ -2907,6 +2915,8 @@ void cftrec1(int n, f32 *a, int nw, f32 *w)
     }
 }
 
+// Twin of cftrec1: runs cftmdl2 with the weights at w[nw - n], then, above CDFT_RECURSIVE_N, recurses on the
+// four quarters of a (cftrec1, cftrec2, cftrec1, cftrec2); otherwise it calls cftexp2 on the whole of a.
 void cftrec2(int n, f32 *a, int nw, f32 *w)
 {
     void cftrec1(int n, f32 *a, int nw, f32 *w);
@@ -3253,6 +3263,9 @@ void cftmdl2(int n, f32 *a, f32 *w)
     a[j3 + 1] = y0i + y2i;
 }
 
+// Runs four consecutive blocks of a through cftf161, cftf162, cftf161, cftf161 (n == 128, blocks 32 floats apart) or
+// cftf081, cftf082, cftf081, cftf081 (otherwise, 16 floats apart). Weights: w[nw - 8] for cftf161, w[nw - 32] for
+// cftf162, w[nw - 16] for cftf081 and cftf082.
 void cftfx41(int n, f32 *a, int nw, f32 *w)
 {
     void cftf161(f32 *a, f32 *w);
@@ -3273,6 +3286,8 @@ void cftfx41(int n, f32 *a, int nw, f32 *w)
     }
 }
 
+// Like cftfx41 but the fourth block also uses the second form: cftf161, cftf162, cftf161, cftf162 (n == 128, 32 floats
+// apart) or cftf081, cftf082, cftf081, cftf082 (otherwise, 16 floats apart).
 void cftfx42(int n, f32 *a, int nw, f32 *w)
 {
     void cftf161(f32 *a, f32 *w);
@@ -3819,6 +3834,8 @@ void cftb040(f32 *a) {
     a[7] = x1i + x3r;
 }
 
+// In place on the 2 complex values a[0..3]: a[0], a[1] become the sums a[0] + a[2], a[1] + a[3]; a[2], a[3] the
+// differences.
 void cftx020(f32 *a) {
     f32 x0r, x0i;
 
@@ -3883,6 +3900,8 @@ void rftbsub(int n, f32 *a, int nc, f32 *c)
     }
 }
 
+// With m = n >> 1 and ks = nc / n, for j = 1 to m - 1 and k = n - j replaces the pair a[j], a[k] by weighted
+// combinations using c at kk = j * ks (wkr = c[kk] - c[nc - kk], wki = c[kk] + c[nc - kk]); then scales a[m] by c[0].
 void dctsub(int n, f32 *a, int nc, f32 *c) {
     int j, k, kk, ks, m;
     f32 wkr, wki, xr;
