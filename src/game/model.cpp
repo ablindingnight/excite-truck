@@ -46,6 +46,7 @@ struct RNode {
 
 struct TexNode {
     TexNode(void) { refs = 0; }
+    void DrawList(void);
     s32 tex;       // offset 0x0
     u16 refs;      // offset 0x4
     s16 prio;      // offset 0x6
@@ -222,10 +223,10 @@ void BuildTexturePriorityBins(void) {
 }
 
 // Draws a node's queued primitives with its texture, then empties its list.
-void DrawTexNodeList(TexNode* texture_node) {
-    if (texture_node->list) {
-        BeginTexturedDraw(texture_node->tex);
-        for (RNode* n = texture_node->list; n; n = n->next) {
+void TexNode::DrawList(void) {
+    if (list) {
+        BeginTexturedDraw(tex);
+        for (RNode* n = list; n; n = n->next) {
             UseGxLightSet(n->mtx);
             if (n->mat != 0xFFFFFFFF) {
                 ApplyBoneCmd((BoneCmd*)n->mat);
@@ -234,7 +235,7 @@ void DrawTexNodeList(TexNode* texture_node) {
             DrawSurfWithState(&n->prim->surface);
         }
         EndTexturedDraw();
-        texture_node->list = 0;
+        list = 0;
     }
 }
 
@@ -252,7 +253,7 @@ void DrawTexPriorityBin(int pri) {
         first = gSortedTextureNodes.data;
     }
     for (int i = 0; i < n; i++) {
-        DrawTexNodeList(*first);
+        (*first)->DrawList();
         first++;
     }
     SetModelClip(1);
