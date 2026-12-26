@@ -819,7 +819,7 @@ void mrModelDraw(s32 i) {
         ModelInfo* info = GetModelNodeSlot(i)->info;
         u8 clip;
         f32 dist;
-        if (TestPointVisibility(&info->center, &clip, &dist, info->radius)) {
+        if (TestSphereVisibilityDepth(&info->center, &clip, &dist, info->radius)) {
             DrawModelElements(i, 0, 0xFFFFFFFF, clip, dist);
         }
     }
@@ -837,7 +837,7 @@ void DrawModelMasked(s32 i, const ValMatrix* mtx, u32 mat, u32 mask) {
         u8 clip;
         f32 dist;
         f32 r = slot->info->radius;
-        if (TestPointVisibility(&c, &clip, &dist, r)) {
+        if (TestSphereVisibilityDepth(&c, &clip, &dist, r)) {
             DrawModelElements(i, AddLightSet(mtx), mat, clip, dist);
         }
         gModelElementMask = old;
@@ -881,7 +881,7 @@ void DrawModelWithMask(s32 i, u32 mask) {
         ModelInfo* info = GetModelNodeSlot(i)->info;
         u8 clip;
         f32 dist;
-        if (TestPointVisibility(&info->center, &clip, &dist, info->radius)) {
+        if (TestSphereVisibilityDepth(&info->center, &clip, &dist, info->radius)) {
             DrawModelElements(i, 0, 0xFFFFFFFF, clip, dist);
         }
         gModelElementMask = old;
@@ -898,7 +898,7 @@ void DrawModelWithTexture(s32 i, const ValMatrix* frame, s32 tex) {
     u8 clip;
     f32 dist;
     f32 r = slot->info->radius;
-    if (TestPointVisibility(&c, &clip, &dist, r)) {
+    if (TestSphereVisibilityDepth(&c, &clip, &dist, r)) {
         if (gModelQueueing) {
             TexNode* texture_node = FindTexNodeByTex(tex);
             u32 mtx = AddLightSet(frame);
@@ -1062,7 +1062,7 @@ void mrDrawScrollingModelInRange(s32 i, const ValMatrix* frame, s32 cull_mode, f
     u8 clip;
     f32 dist;
     f32 r = slot->info->radius;
-    if (TestPointVisibility(&c, &clip, &dist, r)) {
+    if (TestSphereVisibilityDepth(&c, &clip, &dist, r)) {
         u32 mtx = AddLightSet(frame);
         ModelInfo* info = slot->info;
         if (!gModelQueueing) {

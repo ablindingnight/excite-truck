@@ -19,7 +19,7 @@ public:
     virtual int HandleKey(int player, u32 type, int key) { return 0; }
     virtual const char* GetName(void) { return "RacingOverlay"; }
 
-    void DrawTimerBox(f32 fade, const char* title, int showLaps, const char* label1, f32 time1,
+    void DrawTimerBox(f32 offScreen, const char* title, int showLaps, const char* label1, f32 time1,
                       const char* label2, f32 time2);
     void UpdateSpeed(void);
     void DrawLapInfo(void);
@@ -38,16 +38,16 @@ public:
 
 
     s32 player;  // offset 0x4: which player's view this overlay draws
-    u8 useStartCamera;  // offset 0x8: picks which time window ChooseCamera uses
+    u8 useStartCamera;  // offset 0x8: picks which time window ChooseCamera uses; only ever 0 (the constructor)
     f32 engine_rpm;    // offset 0xC: copy of the truck's engine rpm, set by UpdateSpeed
     f32 speed;   // offset 0x10: truck ground speed eased toward the real value by UpdateSpeed
     s32 unk14;   // offset 0x14
     s32 view;    // offset 0x18: view index drawn last frame; Draw calls Enter when it changes
     f32 unk1C;   // offset 0x1C
     u8 unk20;    // offset 0x20
-    s32 state;   // offset 0x24: lap panel state, 0 idle, 1 lap info, 2 timed lap (see UpdateLapInfo)
+    s32 state;   // offset 0x24: lap panel state (kLapPanel*, see UpdateLapInfo); kLapPanelTimedLap is never reached
     f32 unk28;   // offset 0x28
-    f32 fade;    // offset 0x2C: lap panel slide, 1 = off screen, 0 = fully in
+    f32 offScreen;    // offset 0x2C: lap panel slide, 1 = off screen, 0 = fully in
     u8 pad30[0x34 - 0x30];
     gArtSet* raceInfoArt;  // offset 0x34: "race_info.art"
     gArtSet* arrowsArt;    // offset 0x38: "arrows.art", the progress-bar markers

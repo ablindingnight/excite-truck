@@ -164,10 +164,11 @@ static inline void PrintTime(TextElem* item, f32 value) {
     DrawTextElementf(item, buf);
 }
 
-// The lap panel on the right. It slides off screen as fade goes to 1. Rows from the top: laps to go (or "last lap"),
-// then label1 / time1 (the best-lap layout row; its label varies with the mode), then label2 / time2; title is not
-// drawn here.
-void RacingOverlay::DrawTimerBox(f32 fade, const char* title, int showLaps, const char* label1,
+// The lap panel on the right. It slides off screen as offScreen goes to 1. Rows from the top: laps to go (or
+// "last lap"), then the best_lap row with time1, then the timer_box_3 row with time2. A row is drawn when its label
+// is non-empty, but the words are the layout's own ("~Best Lap:", "XXLINE3XX"), not label1 / label2; title is not
+// used. Neither raceovr layout has the laps_to_go elements, so the top row stays empty.
+void RacingOverlay::DrawTimerBox(f32 offScreen, const char* title, int showLaps, const char* label1,
                                  f32 time1, const char* label2, f32 time2) {
     GartElem box;
     GartElem* p;
@@ -185,8 +186,8 @@ void RacingOverlay::DrawTimerBox(f32 fade, const char* title, int showLaps, cons
         box.elemJust = 1;
         box.color = -1;
     }
-    fade = FadeCurve(fade);
-    box.pos.x = Lerp(box.pos.x, 50.0f + (box.pos.x + box.w) + GetPlayerViewRightMargin(gRaceInfo->player), fade);
+    offScreen = FadeCurve(offScreen);
+    box.pos.x = Lerp(box.pos.x, 50.0f + (box.pos.x + box.w) + GetPlayerViewRightMargin(gRaceInfo->player), offScreen);
     row = 0;
     if (gRaceInfo->active) {
         if (showLaps) {
@@ -278,15 +279,17 @@ RacingOverlay::RacingOverlay(int player) {
     Reset();
 }
 
-// Puts the overlay back to its starting state: fade 1 (the timer box is off screen at fade 1), state 0, and unk14,
+enum { kLapPanelIdle, kLapPanelLapInfo, kLapPanelTimedLap };
+
+// Puts the overlay back to its starting state: offScreen 1 (the timer box is off screen), state idle, and unk14,
 // unk1C, unk20 and unk28 at their starting values.
 void RacingOverlay::Reset(void) {
     unk14 = 6;
     unk1C = -1000.0f;
     unk20 = 0;
-    fade = 1.0f;
+    offScreen = 1.0f;
     unk28 = 1.0f;
-    state = 0;
+    state = kLapPanelIdle;
 }
 
 // Clears this player's slot in gRacingOverlays and frees the layout, track map, zone texture and the four art sets.
@@ -307,7 +310,8 @@ RacingOverlay::~RacingOverlay(void) {
     arrowsArt = 0;
 }
 
-// Request racing camera 0x17 while the time window below holds (useStartCamera picks which window).
+// Request racing camera 0x17 while the time window below holds (useStartCamera picks which window). useStartCamera
+// is only ever 0, so the second window is the one used.
 void RacingOverlay::ChooseCamera(void) {
     if (useStartCamera) {
         if (gRaceInfo->time - gRaceInfo->info->start < kRaceStartLeadTime - 0.25f) {
@@ -336,7 +340,8 @@ void RacingOverlay::UpdateSpeed(void) {
     speed = Lerp(speed, gRaceInfo->truck->speedXZ, k);
 }
 
-// Pick the panel's title and rows from the race mode and lap stats, then draw it. Mode 1 is qualifying.
+// Pick the panel's title and rows from the race mode and lap stats, then draw it. gRaceInfo->mode is the
+// physics mode, and nothing starts mode 1 (kPhysModePlayerDrives), so the mode 1 ("QUALIFY") rows never show.
 void RacingOverlay::DrawLapInfo(void) {
     char title[64];
     char label1[64];
@@ -379,18 +384,19 @@ void RacingOverlay::DrawLapInfo(void) {
                                                 : gRaceInfo->stats->lap_time;
         strcpy(label1, "TIMED  LAP:");
     }
-    DrawTimerBox(fade, title, showLaps, label1, time1, label2, time2);
+    DrawTimerBox(offScreen, title, showLaps, label1, time1, label2, time2);
 }
 
 // Draws the timer box titled "LAP  INFO" with one row labelled "TIMED  LAP" showing the last time in mode 3, else the
 // lap time.
 void RacingOverlay::DrawTimedLap(void) {
-    DrawTimerBox(fade, "LAP  INFO", 0, "TIMED  LAP",
+    DrawTimerBox(offScreen, "LAP  INFO", 0, "TIMED  LAP",
                  gRaceInfo->stats->mode == 3 ? gRaceInfo->stats->last
                                                  : gRaceInfo->stats->lap_time,
                  "", 0.0f);
 }
 
+// Always 0, so DrawTimedLap and the kLapPanelTimedLap state are never reached.
 int RacingOverlay::IsTimedLap(void) { return 0; }
 
 
@@ -406,50 +412,48 @@ int RacingOverlay::ShowLapInfo(void) {
            race->stats->lap > race->info->laps;
 }
 
-enum { STATE_IDLE, STATE_LAP, STATE_TIMED };
-
-// Run the lap panel's state machine: it slides out to show lap info or the timed lap, and back in when no longer
-// wanted.
+// Run the lap panel's state machine: offScreen goes to 0 to show lap info or the timed lap, and back to 1 when it
+// is no longer wanted.
 void RacingOverlay::UpdateLapInfo(void) {
     int timed = IsTimedLap();
     int show = ShowLapInfo();
-    if (state == 0) {
+    if (state == kLapPanelIdle) {
         if (timed || show) {
-            FadeOut(&fade);
+            FadeOut(&offScreen);
             if (timed) {
                 DrawTimedLap();
             } else {
                 DrawLapInfo();
             }
-            if (0.0f == fade) {
-                state = timed ? STATE_TIMED : STATE_LAP;
+            if (0.0f == offScreen) {
+                state = timed ? kLapPanelTimedLap : kLapPanelLapInfo;
             }
         } else {
-            fade = 1.0f;
+            offScreen = 1.0f;
         }
-    } else if (state == 2) {
+    } else if (state == kLapPanelTimedLap) {
         if (timed) {
-            if (fade > 0.0f) {
-                FadeOut(&fade);
+            if (offScreen > 0.0f) {
+                FadeOut(&offScreen);
             }
             DrawTimedLap();
         } else {
-            FadeIn(&fade);
+            FadeIn(&offScreen);
             DrawTimedLap();
-            if (1.0f == fade) {
-                state = 0;
+            if (1.0f == offScreen) {
+                state = kLapPanelIdle;
             }
         }
     } else if (show) {
-        if (fade > 0.0f) {
-            FadeOut(&fade);
+        if (offScreen > 0.0f) {
+            FadeOut(&offScreen);
         }
         DrawLapInfo();
     } else {
-        FadeIn(&fade);
+        FadeIn(&offScreen);
         DrawLapInfo();
-        if (1.0f == fade) {
-            state = 0;
+        if (1.0f == offScreen) {
+            state = kLapPanelIdle;
         }
     }
 }
@@ -526,6 +530,8 @@ void RacingOverlay::Draw(void) {
         }
     }
     // Draw lap splits, wrong-way/try-again warnings, standings, score, track map or progress bar, and action text.
+    // Flag 0x40 is only in NullArenaMaster's one-player flags, and that master is made only when the event type
+    // lacks bit 0x200. All four event types have it, so the lap panel never shows.
     if ((gRaceInfo->flags & 0x40) && gRaceInfo->numViews < 3) {
         UpdateLapInfo();
     }

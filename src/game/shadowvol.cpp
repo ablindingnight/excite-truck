@@ -58,13 +58,14 @@ void FreeShadowVolumes(void) {
 }
 
 // If BeginShadowAlphaDraw(gShadowColor) succeeds, sets model mirroring from bit 1 of the world race flags, draws the
-// static shadows and the shadow casters, then CopyScreenTexture; if not, prints "shadow: shadow volumes failed!" once.
+// static shadows and the shadow casters, then EndShadowAlphaDraw; if not, prints
+// "shadow: shadow volumes failed!" once.
 void DrawShadowVolumePass(int) {
     if (BeginShadowAlphaDraw(gShadowColor)) {
         SetModelMirrored((GetWorldRaceOpts()->flags >> 1) & 1);
         DrawStaticShadows();
         DrawShadowCasters();
-        CopyScreenTexture();
+        EndShadowAlphaDraw();
     } else if (!gShadowVolumesFailed) {
         gShadowVolumesFailed = 1;
         DebugPrint("%s", "shadow: shadow volumes failed!");

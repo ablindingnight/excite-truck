@@ -805,7 +805,7 @@ f32 GetAiSideOffset(AIDriver* driver, f32 curvature, int steer) {
     f32 out = 0.0f;
     driver->wander.cur = LerpClamped(driver->wander.start, driver->wander.tgt,
                                      (driver->now.time - driver->wander.t0) / driver->wander.dur);
-    f32 k = GetOrbitSideOffset(driver->index, &orbitWander);
+    f32 k = GetOrbitWanderBlend(driver->index, &orbitWander);
     driver->wander.cur = Lerp(driver->wander.cur, orbitWander, k);
     f32 moveout = gAiMoveoutFactor * (5.0f * gAiCarWidth * driver->tuning.cur.moveout);
     f32 yellowMoveout = 1.5f * gAiCarWidth * gAiYellowMoveoutFactor;
@@ -2407,7 +2407,7 @@ void UpdateAiCarControls(AIDriver* d) {
     f32 v = d->now.speed;
     if (v > Mph(100.0f)) {
         f32 over = Clamp(d->drive.target.speed - v, 0.0f, Mph(120.0f) * kFrameTime);
-        if (over > 0.0f && FAbs(steer) < 0.05f && IsWithinOrbitRjDistance(d->index)) {
+        if (over > 0.0f && FAbs(steer) < 0.05f && IsBehindOrbitRjDistance(d->index)) {
             const ValMatrix& frame = d->Body()->mtx;
             RVec3 n;
             GetHeightfieldHeight(&n, frame.pos.x, frame.pos.z);

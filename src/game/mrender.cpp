@@ -43,9 +43,9 @@
 struct DrawListWrapper {
     static void* operator new(size_t size, const char* tag);
     static void operator delete(void* p);
-    DrawListWrapper(int id);
+    DrawListWrapper(int maxVertices);
     ~DrawListWrapper(void);
-    void Add(int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t);
+    void Add(int color, int strip, f32 x, f32 y, f32 z, f32 u, f32 v);
     void Draw(void);
 
     GenericDrawList* fx;  // offset 0x0
@@ -55,7 +55,7 @@ struct DrawListWrapper {
 };
 
 
-s32 gRenderDepthMode;  // depth mode
+s32 gRenderCullMode;
 u8 lbl_8055FC34;  // written, never read
 u8 gRenderCameraSaved;  // camera saved
 f32 gCameraNear;  // near
@@ -72,8 +72,10 @@ s32 gViewportY;
 s32 gViewportWidth;
 s32 gViewportHeight;
 f32 gViewportAspect;  // viewport aspect
-s32 gRenderDrawState;  // draw state
-u8 gIgnoreScreenScale;   // 2D
+// What is being drawn: 0 outside a frame, 1 in a frame, 2 a textured draw, 3 weather, 4 the shadow alpha pass,
+// 6 a strip. Only IsOutsideScene reads it, testing for 0.
+s32 gRenderDrawState;
+u8 gIgnoreScreenScale;   // set while drawing into a texture or the letterbox bars: no widescreen or letterbox scaling
 bool gRenderTextureWidescreenFov;
 u32 gRenderFogColor;  // fog colour
 u32 gRenderAmbientColor;
@@ -82,8 +84,8 @@ s32 gShadowAlphaColor;
 f32 gProjectionScale;
 u8 gWidescreenDisplay;  // widescreen
 u8 gLetterbox;  // letterbox
-u8 gUseNarrowScreenMargins;
-u8 gStripDrawOpen;
+u8 gUseNarrowScreenMargins;  // never written, so always 0
+u8 gStripDrawOpen;  // set by BeginStripDraw, never cleared; AddStripDrawVertex adds a vertex only while it is set
 s32 gDisplayType;  // display type
 u8 gFullscreenAddWarned;
 s32 gDrawListWrapperPoolUsers;  // draw lists alive
@@ -336,7 +338,7 @@ void mrDrawIndexedColorTriangles(const void* vertices, int vertex_count, const u
     DrawColVtxTriangles(vertices, vertex_count, idx, index_count);
 }
 
-// Starts a triangle strip draw; returns whether it started.
+// Starts a triangle strip draw of prim vertices; BeginTriStrip ignores the count and always starts, so this returns 1.
 int BeginStripDraw(int prim) {
     if (BeginTriStrip(prim)) {
         gStripDrawOpen = 1;
@@ -446,10 +448,10 @@ void mrFullscreenAdd(u32) {
 }
 
 // Returns 1 if the sphere at center is in the view frustum, its far limit pulled in by 0.15f * gCameraFar, setting
-// any *depth to z - radius; any *visible is set to 1 whatever the result.
-int TestPointVisibility(const ValVec3* center, u8* visible, f32* depth, f32 radius) {
-    if (visible) {
-        *visible = 1;
+// any *depth to z - radius; any *clip is set to 1 whatever the result.
+int TestSphereVisibilityDepth(const ValVec3* center, u8* clip, f32* depth, f32 radius) {
+    if (clip) {
+        *clip = 1;
     }
     ValMatrix* c = &gRenderCamera;
     ValVec3 d;
@@ -479,8 +481,8 @@ int TestPointVisibility(const ValVec3* center, u8* visible, f32* depth, f32 radi
     return 1;
 }
 
-int TestSphereVisibility(const ValVec3* center, u8* visible, f32 radius) {
-    return TestPointVisibility(center, visible, NULL, radius);
+int TestSphereVisibility(const ValVec3* center, u8* clip, f32 radius) {
+    return TestSphereVisibilityDepth(center, clip, NULL, radius);
 }
 
 int IsSphereOnScreen(const ValVec3* center, f32 radius) { return TestSphereVisibility(center, NULL, radius); }
@@ -513,16 +515,17 @@ f32 GetEffectiveFov(void) { return gEffectiveFov; }
 
 f32 GetCameraFovAngle(void) { return gCameraFovAngle; }
 
-// Sets the near and far planes and the field of view, widened for the widescreen scale (except in 2D without the
-// render texture widescreen fov); keeps the sine, tangent and secant of half the angle, and the vertical tangent from
-// the viewport aspect; sets the GX projection and the texture size scale.
+// Sets the near and far planes and the field of view, widened for the widescreen scale (not while gIgnoreScreenScale
+// is set, unless SetRenderToTexture kept the widescreen fov, as the water reflection does); keeps the sine, tangent
+// and secant of half the angle, and the vertical tangent from the viewport aspect; sets the GX projection and the
+// texture size scale.
 void SetupCameraProjection(f32 near, f32 far, f32 fov) {
-    u8 is2D = gIgnoreScreenScale;
+    u8 ignoreScreenScale = gIgnoreScreenScale;
     gCameraNear = near;
     gCameraFar = far;
     gCameraFovAngle = fov;
     gCameraProjection.fov = fov;
-    if (!is2D || gRenderTextureWidescreenFov) {
+    if (!ignoreScreenScale || gRenderTextureWidescreenFov) {
         if (!(FAbs(gWidescreenScale - 1.0f) <= FLT_EPSILON)) {
             f32 q = (f32)tan(0.5f * fov) / gWidescreenScale;
             fov = 2.0f * (f32)atan(q);
@@ -542,7 +545,7 @@ void SetupCameraProjection(f32 near, f32 far, f32 fov) {
     f32 v = atan(gCameraTanHalfFovY);
     f32 fovY = 2.0f * v;
     gCameraSecHalfFovY = 1.0f / (f32)sin(M_PI / 2.0f - fovY / 2);
-    f32 aspect = is2D ? 1.0f : gWidescreenScale / gLetterboxScale;
+    f32 aspect = ignoreScreenScale ? 1.0f : gWidescreenScale / gLetterboxScale;
     SetGxProjection(gCameraNear, gCameraFar, fov, aspect);
     SetTextureSizeScale(gViewportWidth, gCameraTanHalfFov);
 }
@@ -608,6 +611,7 @@ int IsWidescreen(void) { return gWidescreenDisplay; }
 
 int IsLetterbox(void) { return gLetterbox; }
 
+// Always returns 0: nothing writes gUseNarrowScreenMargins.
 int UseNarrowScreenMargins(void) { return gUseNarrowScreenMargins; }
 
 // In letterbox mode: full-screen viewport, ClearRenderScreen(2), a 90 degree projection and black top and bottom
@@ -652,8 +656,8 @@ s32 GetViewportX(void) { return gViewportX; }
 
 // Sets the cull mode and returns the old one.
 s32 SwapCullMode(s32 mode) {
-    s32 old = gRenderDepthMode;
-    gRenderDepthMode = mode;
+    s32 old = gRenderCullMode;
+    gRenderCullMode = mode;
     SetCullMode(mode);
     return old;
 }
@@ -669,7 +673,9 @@ int BeginShadowAlphaDraw(int color) {
     return 0;
 }
 
-void CopyScreenTexture(void) {
+// Ends the shadow alpha pass: blends gShadowAlphaColor over the screen where the pass wrote alpha, then puts the
+// render state back.
+void EndShadowAlphaDraw(void) {
     DrawShadowAlphaBuffer(gShadowAlphaColor);
     SetupRenderState();
     gRenderDrawState = 1;
@@ -696,8 +702,8 @@ void DrawListWrapper::operator delete(void* p) {
     }
 }
 
-DrawListWrapper::DrawListWrapper(int id) {
-    fx = CreateGenericDrawList(id);
+DrawListWrapper::DrawListWrapper(int maxVertices) {
+    fx = CreateGenericDrawList(maxVertices);
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
@@ -709,7 +715,7 @@ DrawListWrapper::~DrawListWrapper(void) { DeleteGenericDrawList(fx); }
 
 // Adds the vertex (x, y, z) to fx with AddTriangleStrip and grows the sphere (pos, radius) just enough to hold it;
 // the first vertex starts the sphere at radius 0.
-void DrawListWrapper::Add(int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t) {
+void DrawListWrapper::Add(int color, int strip, f32 x, f32 y, f32 z, f32 u, f32 v) {
     if (count == 0) {
         pos.x = x;
         pos.y = y;
@@ -730,7 +736,7 @@ void DrawListWrapper::Add(int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t) {
             radius = 0.5f * (radius + dist);
         }
     }
-    AddTriangleStrip(fx, x, y, z, a, s, t, b);
+    AddTriangleStrip(fx, x, y, z, color, u, v, strip);
     count++;
 }
 
@@ -741,12 +747,12 @@ void DrawListWrapper::Draw(void) {
     }
 }
 
-DrawListWrapper* CreateMrDrawList(int id) { return new ("mrDrawList") DrawListWrapper(id); }
+DrawListWrapper* CreateMrDrawList(int maxVertices) { return new ("mrDrawList") DrawListWrapper(maxVertices); }
 
 void DeleteMrDrawList(DrawListWrapper* draw_list) { delete draw_list; }
 
-void AddMrDrawListVertex(DrawListWrapper* draw_list, int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t) {
-    draw_list->Add(a, b, x, y, z, s, t);
+void AddMrDrawListVertex(DrawListWrapper* draw_list, int color, int strip, f32 x, f32 y, f32 z, f32 u, f32 v) {
+    draw_list->Add(color, strip, x, y, z, u, v);
 }
 
 void DrawMrDrawList(DrawListWrapper* draw_list) { draw_list->Draw(); }

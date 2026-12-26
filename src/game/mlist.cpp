@@ -147,7 +147,7 @@ static inline u8 CullPoint(const ValVec3& center, f32 radius) {
     ValVec3 c;
     u8 clip;
     c = center;
-    if (TestPointVisibility(&c, &clip, &gLastCullDistance, radius)) {
+    if (TestSphereVisibilityDepth(&c, &clip, &gLastCullDistance, radius)) {
         gLastCullResult = clip ? 0x81 : 1;
     } else {
         gLastCullResult = 0;
@@ -336,12 +336,12 @@ void CalcMList(MList* list, int unused, const ValMatrix* mats, int n, f32 a, f32
     ValMatrix cam = gMListCamera = *GetCameraMatrix();
     ValMatrix inv;
     Invert(&inv, &cam);
-    f32 aspect;
-    GetProjectionParams(&gMListTanHalfFov, &gMListNearZ, &gMListFarZ, &aspect);
+    f32 sinHalfFov;
+    GetProjectionParams(&gMListTanHalfFov, &gMListNearZ, &gMListFarZ, &sinHalfFov);
     f32 zn = gMListNearZ;
     f32 zf = gMListFarZ;
     f32 t = gMListTanHalfFov;
-    f32 ar = aspect;
+    f32 ar = sinHalfFov;
     f32 c = (zf + zn) / (zf - zn);
     RVec4 p1;
     p1.x = 1.0f / t;

@@ -1975,7 +1975,7 @@ void DrawFullScreenQuad(void) {
 }
 
 // Copies the viewport's EFB alpha into gShadowAlphaBuffer, then blends color over the screen wherever that alpha is
-// above 0 (CopyScreenTexture calls it with gShadowAlphaColor).
+// above 0 (EndShadowAlphaDraw calls it with gShadowAlphaColor).
 void DrawShadowAlphaBuffer(u32 color) {
     GXSetTexCopySrc((u16)gGxViewSetup.vx, (u16)gGxViewSetup.vy, (u16)gGxViewSetup.vw, (u16)gGxViewSetup.vh);
     GXSetTexCopyDst((u16)gGxViewSetup.vw, (u16)gGxViewSetup.vh, GX_CTF_A8, GX_FALSE);

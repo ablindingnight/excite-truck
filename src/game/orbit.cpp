@@ -1,9 +1,9 @@
 // Orbit: the computer trucks' rubber band around the player. orbit.val (the
 // "orbit_table" tuning subtable) lists "role"s, target distances to the player that cycle smoothly between
 // min_lon and max_lon, and a "config" block. Each computer truck takes a free role and steers its speed
-// factor (and its lane: ideal line or the crazy line) toward that distance; far ahead or behind it gets
-// the park / suicide / infinite turbo / tree / low gravity flags. Near the finish the distances freeze,
-// and when the player cannot finish in time the "turtle" mode turns it all off.
+// factor toward that distance; well ahead of it the truck weaves from side to side (the "crazy line"), and far
+// ahead or behind it gets the park / suicide / infinite turbo / tree / low gravity flags. Near the finish the
+// distances freeze, and when the player cannot finish in time the "turtle" mode turns it all off.
 // Talks to: aicar, phystask, amaster, arenabnd, random.
 #include "game/orbit.h"
 #include "game/amaster.h"
@@ -57,7 +57,7 @@ struct Ramp {
 
 extern f32 gOrbitTime;  // time, defined below
 
-// A value cycling smoothly between min and max (a full cycle is 4 * half).
+// A value cycling smoothly between min and max (a full cycle is 2 * half, the cycle given to Set).
 struct Osc {
     f32 min;    // offset 0x0
     f32 max;    // offset 0x4
@@ -115,8 +115,8 @@ f32 gOrbitTime;  // time
 f32 gOrbitSpeedFactor;  // player speed factor
 f32 gOrbitPlayerTotalLon;  // player total lon
 f32 gOrbitRaceLength;  // race length
-u8 gOrbitDebugPrints;   // debug prints
-bool gOrbitDebugPrintDue;
+u8 gOrbitDebugPrints;   // debug prints; nothing sets it, so they never show
+bool gOrbitDebugPrintDue;  // true on every 256th LogSpeedFactorDebugInfo call; nothing reads it
 u8 gOrbitEnabled;   // enabled
 u8 gOrbitTurtle;   // turtle
 DynamicSimpleArray<OrbitCarState>* gOrbitCarStates;
@@ -305,7 +305,7 @@ Role* AcquireOrbitRole(s32 id) {
     return r;
 }
 
-// The deity car of the player car (index -1).
+// Player 1's deity car (GetPlayerCarIndex treats -1 as slot 0).
 DeityCar* GetOrbitPlayerCar(void) { return GetDeityCarByIndex(GetPlayerCarIndex(-1)); }
 
 // The player's distance along the whole race: whole laps done times the center line length plus the travel on this
@@ -369,7 +369,7 @@ void LogSpeedFactorDebugInfo(void) {
     }
 }
 
-BoundSet* gOrbitBoostBounds;  // boost bounds
+BoundSet* gOrbitBoostBounds;  // boost bounds; nothing sets it, so it stays 0
 
 // Takes the race length and the table, lets the event override orbit_max_sf, and makes a state for each of the n cars
 // (the human flag set for player cars). Orbit is enabled unless the event is a crush event, with turtle mode off.
@@ -498,6 +498,9 @@ static inline void UpdateCar(OrbitCarState* car_state, DeityCar* car) {
         }
         crazy = diff > gOrbitConfigParams.crazyLon;
         if (diff > gOrbitConfigParams.switchLon && IsOrbitTimePast(&car_state->laneTime)) {
+            // orbit.val gives switchline_lon 99999 in every table, so this branch never runs.
+            // RacingLines ignores the flag: either way the truck moves to another random racing line (with a
+            // single racing line nothing changes).
             if (crazy) {
                 GetRacingLines()->Switch(car_state->id, 1);
             } else {
@@ -514,6 +517,8 @@ static inline void UpdateCar(OrbitCarState* car_state, DeityCar* car) {
         car_state->factor = GetOrbitRampValue(&car_state->sf);
         car_state->park = diff > gOrbitConfigParams.parkLon;
         car_state->suicide = diff > gOrbitConfigParams.suicideLon;
+        // orbit.val gives infinite_turbo_lon and low_gravity_lon 2400 in every table, so both flags are set
+        // unless the truck is 2400 or more ahead of its target.
         car_state->infTurbo = diff < gOrbitConfigParams.infTurboLon;
         car_state->tree = diff < gOrbitConfigParams.treeLon;
         car_state->lowGrav = diff < gOrbitConfigParams.lowGravLon;
@@ -568,8 +573,8 @@ int GetOrbitSuicide(int i) {
 
 
 // Car i's orbit speed factor (1 while orbit is not active). When the factor is above maxSf - 0.01 and the car's dist
-// is below boostLon, adds a boost (kept in boost): 0.5 inside gOrbitBoostBounds when there are bounds, else 0.6
-// falling to 0 as the line segment's curvature rises to 0.002.
+// is below boostLon, adds a boost (kept in boost): 0.6 falling to 0 as the line segment's curvature rises to 0.002.
+// The 0.5 inside gOrbitBoostBounds never applies, since nothing sets gOrbitBoostBounds.
 f32 GetOrbitSpeedFactor(int i) {
     if (IsOrbitActive()) {
         OrbitCarState* s = gOrbitCarStates->At(i);
@@ -596,7 +601,9 @@ f32 GetOrbitSpeedFactor(int i) {
     return 1.0f;
 }
 
-f32 GetOrbitSideOffset(int i, f32* wander) {
+// Car i's crazy-line blend (0..1, the lane ramp); the wander offset comes back in *wander. Both 0 while orbit
+// is not active.
+f32 GetOrbitWanderBlend(int i, f32* wander) {
     if (IsOrbitActive()) {
         OrbitCarState* s = gOrbitCarStates->At(i);
         *wander = OscValue(&s->wander);
@@ -647,7 +654,7 @@ void CheckTurtleEnabled(f32 left) {
     }
 }
 
-int IsWithinOrbitRjDistance(int i) { return gOrbitCarStates->data[i].dist < gOrbitConfigParams.rjLon; }
+int IsBehindOrbitRjDistance(int i) { return gOrbitCarStates->data[i].dist < gOrbitConfigParams.rjLon; }
 
 int GetOrbitTurboTap(void) { return gOrbitConfigParams.turboTap; }
 
