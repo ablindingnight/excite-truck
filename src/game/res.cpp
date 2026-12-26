@@ -333,7 +333,7 @@ void SwapResSetHeader(ResSetHeader* h) {
     SwapWordLocal(&h->loadSize);
     SwapWordLocal(&h->unk28);
     SwapWordLocal(&h->tocCrc);
-    SwapWordLocal(&h->unk30);
+    SwapWordLocal(&h->headerCrc);
 }
 
 // For a set with its own table of contents: checks the table's CRC, then each entry that lies within the loaded

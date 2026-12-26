@@ -59,7 +59,7 @@ struct ResSetHeader {
     s32 loadSize;      // offset 0x24
     u32 unk28;
     u32 tocCrc;        // offset 0x2C
-    u32 unk30;
+    u32 headerCrc;     // offset 0x30
 };
 
 // Reference-counted mounted .res archive managed by res.cpp.

@@ -61,7 +61,7 @@ struct GroundHeader {
     GLayer* layers;  // offset 0x20
     s32 numItems;    // offset 0x24
     GItem* items;    // offset 0x28
-    u32 unk2C;       // offset 0x2C
+    u32 runBytes;    // offset 0x2C
     u8* runs;        // offset 0x30
     f32 GetHeight(ValVec3* normal, f32 x, f32 z);
     GTile* TileAt(int tx, int tz);
