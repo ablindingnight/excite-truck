@@ -1890,7 +1890,7 @@ void DropdownList::DrawCanvas(void* context) {
     const char* label = list->Get(*selected, 0);
     char buffer[80];
     sprintf(buffer, "%-*s `", columns, label ? label : "");
-    DrawCanvasText(left + 1, top + 1, buffer, gColorBlack);
+    DrawDebugText(left + 1, top + 1, buffer, gColorBlack);
 }
 Input::Input(int x, int y, int width, int height, char* buffer, int capacity, int stride, int font, bool clear)
     : UIWidget(x, y, x + width, y + height + 3, 0) {
@@ -2444,7 +2444,7 @@ void IntSlider::Draw(void) {
 // Draws its canvas at the widget's position.
 void CanvasWidget::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
-    BlitCanvasToScreen(canvas, left, top);
+    CopyCanvasToCurrent(canvas, left, top);
 }
 // Scroll bar for a list view (total rows, first row shown, page size), vertical or horizontal, with track and thumb
 // images.
@@ -2681,7 +2681,7 @@ void MenuGrid::DrawCanvas(void* context) {
     for (int m = 0; m < table->count; m++) {
         MenuHitEntryNew* entry = &table->entries[m];
         EntryList* list = entry->list;
-        DrawCanvasText(x + 2, y + 2, entry->label, gColorBlack);
+        DrawDebugText(x + 2, y + 2, entry->label, gColorBlack);
         if (m == this->menu) {
             int h = (list->count + 1) * 10;
             FillCanvasRect(x, y + 10, x + 50, h + y, gColorWhite);
@@ -2690,7 +2690,7 @@ void MenuGrid::DrawCanvas(void* context) {
                     FillCanvasRect(x + 1, y + 11 + i * 10, x + 49, y + 9 + (i + 1) * 10, gColorBlack);
                 }
                 int c = i == item ? gColorYellow : gColorBlack;
-                DrawCanvasText(x + 2, y + 12 + i * 10, GetTableEntry(list, i)->label, c);
+                DrawDebugText(x + 2, y + 12 + i * 10, GetTableEntry(list, i)->label, c);
             }
         }
         x += 50;

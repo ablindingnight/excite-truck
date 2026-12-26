@@ -39,8 +39,8 @@ struct MSphere {
 struct RNode {
     MPrim* prim;   // offset 0x0
     u8 clip;       // offset 0x4
-    u32 mtx;       // offset 0x8, light set
-    u32 mat;       // offset 0xC
+    u32 light_set;  // offset 0x8
+    u32 bone_command;  // offset 0xC, a BoneCmd* (0: the rest pose; 0xFFFFFFFF: none)
     RNode* next;   // offset 0x10
 };
 
@@ -69,7 +69,7 @@ struct Bin {
 };
 
 struct LightSrc {
-    u32 mtx;        // offset 0x0
+    u32 light_set;  // offset 0x0
     ValVec3 pos;      // offset 0x4
     u8 pad[0x10];
 };
@@ -153,17 +153,17 @@ ModelNode* GetModelNodeSlot(s32 i) { return &gModelNodes.data[i]; }
 
 ModelInfo* GetModelInfoByIndex(s32 i) { return gModelNodes.data[i].info; }
 
-// Queues one primitive on a texture node's list; the bone command mat is kept only when the element's flag 1 is set.
-void SetupRenderNode(MElem* elem, TexNode* texture_node, u32 mtx, u32 mat, u8 clip) {
+// Queues one primitive on a texture node's list; bone_command is kept only when the element's flag 1 is set.
+void SetupRenderNode(MElem* elem, TexNode* texture_node, u32 light_set, u32 bone_command, u8 clip) {
     RNode* n = gSurfaceNodes.Alloc();
     if (n) {
         n->prim = elem->prim;
         n->clip = clip;
-        n->mtx = mtx;
+        n->light_set = light_set;
         if (elem->flags & 1) {
-            n->mat = mat;
+            n->bone_command = bone_command;
         } else {
-            n->mat = 0xFFFFFFFF;
+            n->bone_command = 0xFFFFFFFF;
         }
         n->next = texture_node->list;
         texture_node->list = n;
@@ -227,9 +227,9 @@ void TexNode::DrawList(void) {
     if (list) {
         BeginTexturedDraw(tex);
         for (RNode* n = list; n; n = n->next) {
-            UseGxLightSet(n->mtx);
-            if (n->mat != 0xFFFFFFFF) {
-                ApplyBoneCmd((BoneCmd*)n->mat);
+            UseGxLightSet(n->light_set);
+            if (n->bone_command != 0xFFFFFFFF) {
+                ApplyBoneCmd((BoneCmd*)n->bone_command);
             }
             SetModelClip(n->clip);
             DrawSurfWithState(&n->prim->surface);
@@ -261,15 +261,14 @@ void DrawTexPriorityBin(int pri) {
 
 MPrim* fn_802C57B0(MPrim* prim) { return prim; }
 
-/* Draws the queued surfaces of one element. */
 // Queues each queued-type surface of the element on the texture node of this instance and notes the draw size for the
 // texture.
-static inline void DrawElemSurfs(MElem* elem, int inst, u32 mtx, u32 mat, u8 cl, f32 dist) {
+static inline void QueueElemSurfs(MElem* elem, int inst, u32 light_set, u32 bone_command, u8 cl, f32 dist) {
     MSurfList* sl = elem->list;
     for (int j = 0; j < sl->n; j++) {
         if (IsQueued(sl->surfs[j]->type)) {
             TexNode* texture_node = sl->surfs[j]->tex[inst];
-            SetupRenderNode(elem, texture_node, mtx, mat, cl);
+            SetupRenderNode(elem, texture_node, light_set, bone_command, cl);
             NoteTextureDrawSize(texture_node->tex, dist, fn_802C57B0(elem->prim)->surface.size);
         }
     }
@@ -277,7 +276,7 @@ static inline void DrawElemSurfs(MElem* elem, int inst, u32 mtx, u32 mat, u8 cl,
 
 // Queues the elements of a model that are in the element mask and not culled by their sphere; draws them at once
 // unless queueing is on.
-void DrawModelElements(s32 i, u32 mtx, u32 mat, u8 clip, f32 dist) {
+void DrawModelElements(s32 i, u32 light_set, u32 bone_command, u8 clip, f32 dist) {
     ModelNode* slot;
     s32 inst;
     u8 c;
@@ -299,7 +298,7 @@ void DrawModelElements(s32 i, u32 mtx, u32 mat, u8 clip, f32 dist) {
             if (slot->spheres && !TestSphereVisibility(&slot->spheres[e].c, &c, slot->spheres[e].r)) {
                 continue;
             }
-            DrawElemSurfs(elem, inst, mtx, mat, c, dist);
+            QueueElemSurfs(elem, inst, light_set, bone_command, c, dist);
         }
     }
     if (!gModelQueueing) {
@@ -444,7 +443,7 @@ void InitializeModelBuffers(void) {
     gTextureNodes.Init(1024, "model:texnode[]");
     gSortedTextureNodes.Init(1024, "model:sort[]");
     gTextureRemaps.Init(128, "model:remap[]");
-    gModelLightSource.mtx = 0xFFFFFFFF;
+    gModelLightSource.light_set = 0xFFFFFFFF;
     lbl_8055D00C = 1;
 }
 
@@ -499,7 +498,8 @@ struct MJointTable : MExtra {
     MJoint joints[1];  // offset 0x2C
 };
 
-// Byte-swaps an 'MRJT' joint table for mrModelFixup: its count n, then the 12 words at the start of each joint.
+// Byte-swaps an 'MRJT' joint table for mrModelFixup: its count n, then each joint's 12-word matrix, 0x20 bytes in,
+// after its name (JointEntry, jointdata.h).
 static inline void FixJoints(MJointTable* joints) {
     SwapWord(&joints->n);
     int j;
@@ -825,33 +825,34 @@ void mrModelDraw(s32 i) {
     }
 }
 
-// Draws model i at mtx with only the elements whose bit is in mask, when its bounding sphere is visible there (nothing
-// when i is -1); gModelElementMask is put back after.
-void DrawModelMasked(s32 i, const ValMatrix* mtx, u32 mat, u32 mask) {
+// Draws model i at frame with only the elements whose bit is in mask, when its bounding sphere is visible there
+// (nothing when i is -1); gModelElementMask is put back after.
+void DrawModelMasked(s32 i, const ValMatrix* frame, u32 bone_command, u32 mask) {
     if (i != -1) {
         u32 old = gModelElementMask;
         gModelElementMask = mask;
         ModelNode* slot = GetModelNodeSlot(i);
         ValVec3 c;
-        Transform(&c, &slot->info->center, mtx);
+        Transform(&c, &slot->info->center, frame);
         u8 clip;
         f32 dist;
         f32 r = slot->info->radius;
         if (TestSphereVisibilityDepth(&c, &clip, &dist, r)) {
-            DrawModelElements(i, AddLightSet(mtx), mat, clip, dist);
+            DrawModelElements(i, AddLightSet(frame), bone_command, clip, dist);
         }
         gModelElementMask = old;
     }
 }
 
-// Queues model i's bit-2 elements whose sphere comes within range of gModelLightSource.pos; nothing while its mtx
-// is 0xFFFFFFFF (as InitializeModelBuffers sets it) or i is -1.
+// Queues model i's bit-2 elements whose sphere comes within range of gModelLightSource.pos; nothing while its light_set
+// is 0xFFFFFFFF or i is -1. Nothing calls it, and only InitializeModelBuffers sets gModelLightSource (light_set to
+// 0xFFFFFFFF; pos is never written), so it never queues anything.
 void mrDrawModelLightRange(s32 i, f32 range) {
     ModelInfo* info;
     MSphere* sp;
     int e;
     f32 radius;
-    if (gModelLightSource.mtx != 0xFFFFFFFF && i != -1) {
+    if (gModelLightSource.light_set != 0xFFFFFFFF && i != -1) {
         info = GetModelInfoByIndex(i);
         if (info->nElems > 0) {
             radius = 1000.0f;
@@ -862,7 +863,7 @@ void mrDrawModelLightRange(s32 i, f32 range) {
                                 (range + sp[e].r) * (range + sp[e].r))) {
                         continue;
                     }
-                    DrawElemSurfs(&info->elems[e], 0, gModelLightSource.mtx, 0xFFFFFFFF, 0, radius);
+                    QueueElemSurfs(&info->elems[e], 0, gModelLightSource.light_set, 0xFFFFFFFF, 0, radius);
                 }
             }
         }
@@ -901,9 +902,9 @@ void DrawModelWithTexture(s32 i, const ValMatrix* frame, s32 tex) {
     if (TestSphereVisibilityDepth(&c, &clip, &dist, r)) {
         if (gModelQueueing) {
             TexNode* texture_node = FindTexNodeByTex(tex);
-            u32 mtx = AddLightSet(frame);
+            u32 light_set = AddLightSet(frame);
             for (int e = 0; e < info->nElems; e++) {
-                SetupRenderNode(&info->elems[e], texture_node, mtx, 0xFFFFFFFF, clip);
+                SetupRenderNode(&info->elems[e], texture_node, light_set, 0xFFFFFFFF, clip);
             }
         } else {
             BeginTexturedDrawWithMatrix(tex, frame);
@@ -928,14 +929,14 @@ void UseDefaultLightSet(void) {
     UseGxLightSet(0);
 }
 
-void GetModelBounds(s32 i, f32* a, f32* b, f32* c, f32* d, f32* e, f32* g) {
+void GetModelBounds(s32 i, f32* minX, f32* maxX, f32* minY, f32* maxY, f32* minZ, f32* maxZ) {
     ModelNode* slot = GetModelNodeSlot(i);
-    *a = slot->info->box[0];
-    *b = slot->info->box[1];
-    *c = slot->info->box[2];
-    *d = slot->info->box[3];
-    *e = slot->info->box[4];
-    *g = slot->info->box[5];
+    *minX = slot->info->box[0];
+    *maxX = slot->info->box[1];
+    *minY = slot->info->box[2];
+    *maxY = slot->info->box[3];
+    *minZ = slot->info->box[4];
+    *maxZ = slot->info->box[5];
 }
 
 void GetModelBox(s32 i, f32* box) {
@@ -1000,6 +1001,8 @@ void BeginModelQueue(void) {
     ClearSurfaceNodes();
 }
 
+// Draws every queued texture node and ends queueing. Pass 0 already draws all bins (DrawTexPriorityBin(0)), so passes
+// 1-8 and a later mrDrawFinalPriority find empty lists.
 void DrawAllTexPriorities(void) {
     for (int i = 0; i < 9; i++) {
         DrawTexPriorityBin(i);
@@ -1052,7 +1055,7 @@ void DrawModelShadowVolume(s32 i, const ValMatrix* frame, u32 mask, f32 t) {
 // If model i is visible at frame, draws its bit-3 elements with cull_mode, handing each with flag 1 a texture scroll
 // command (a, b, range); skips those whose sphere is range or more from the camera.
 void mrDrawScrollingModelInRange(s32 i, const ValMatrix* frame, s32 cull_mode, f32 a, f32 b, f32 range) {
-    u32 mat = (u32)mrCreateTextureScrollCommand(a, b, range);
+    u32 scrollCmd = (u32)mrCreateTextureScrollCommand(a, b, range);
     s32 saved = SwapCullMode(cull_mode);
     u32 old = gModelElementMask;
     gModelElementMask = 8;
@@ -1063,7 +1066,7 @@ void mrDrawScrollingModelInRange(s32 i, const ValMatrix* frame, s32 cull_mode, f
     f32 dist;
     f32 r = slot->info->radius;
     if (TestSphereVisibilityDepth(&c, &clip, &dist, r)) {
-        u32 mtx = AddLightSet(frame);
+        u32 light_set = AddLightSet(frame);
         ModelInfo* info = slot->info;
         if (!gModelQueueing) {
             ClearSurfaceNodes();
@@ -1084,7 +1087,7 @@ void mrDrawScrollingModelInRange(s32 i, const ValMatrix* frame, s32 cull_mode, f
                     near = PSVECDistance(&w, eye) - sp->r < range;
                 }
                 if (near) {
-                    DrawElemSurfs(elem, inst, mtx, mat, cl, dist);
+                    QueueElemSurfs(elem, inst, light_set, scrollCmd, cl, dist);
                 }
             }
         }
@@ -1104,6 +1107,7 @@ void fn_802C8218(int on) {
     lbl_8055D00C = mode;
 }
 
+// The value goes nowhere: drSetWaterWavePeriod and drSetWaterWaveAmplitude are empty stubs that take no argument.
 void mrSetWaterWavePeriod(f32) {
     drSetWaterWavePeriod();
 }

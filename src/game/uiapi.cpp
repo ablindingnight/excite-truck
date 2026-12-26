@@ -1608,7 +1608,7 @@ inline CvsImage::~CvsImage(void) {
 
 inline void CvsImage::DrawFrame(int x, int y, unsigned int frame) {
     unsigned int rem = frame % (unsigned int)frameCount;
-    if (value != 0) DrawCanvasRegion(value, x, y - frameHeight * rem);
+    if (value != 0) AlphaBlitCanvasToCurrent(value, x, y - frameHeight * rem);
 }
 
 inline void CvsImage::Rect(int x, int y, int* left, int* top, int* right, int* bottom) {

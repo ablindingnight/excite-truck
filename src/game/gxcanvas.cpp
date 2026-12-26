@@ -65,7 +65,7 @@ void InitializeCanvasBuffer(gxCanvas* c, int w, int h, s8 fmt);
 void DrawDebugTextCharacter(int x, int y, int ch, u32 color);
 
 // Expand a 555 pixel to opaque 8888 (the low bits of each channel are left zero).
-u32 ConvertRgb5ToRgba8(u16 color) {
+u32 ConvertRgb555ToArgb8888(u16 color) {
     return 0xFF000000 | ((color & 0x7C00) << 9) | ((color & 0x3E0) << 6) | ((color & 0x1F) << 3);
 }
 
@@ -73,7 +73,8 @@ u32 ConvertRgb565ToArgb8888(u16 color) {
     return 0xFF000000 | ((color & 0xF800) << 8) | ((color & 0x7E0) << 5) | ((color & 0x1F) << 3);
 }
 
-// Allocate a w by h pixel buffer in the default format (RGB555 unless changed).
+// Allocate a w by h pixel buffer in gCanvasDefaultFormat: 3 (RGB555) until SetVideoMode sets it from the video mode, 4
+// (RGB565) for mode 2, the only mode the game sets.
 void SetCanvasSize(gxCanvas* c, int w, int h) { InitializeCanvasBuffer(c, w, h, gCanvasDefaultFormat.fmt); }
 
 // Every canvas made here gets flags 0x82; the stride is the row size in bytes; the clip starts as the whole canvas.
@@ -92,7 +93,9 @@ void FreeCanvasPixels(gxCanvas* c) {
     memset(c, 0, sizeof(gxCanvas));
 }
 
-// Load a "CANV" resource (version 1); a byte-swapped one has its header and every 32-bit pixel rotated to native order.
+// Load a "CANV" resource (version 1): a gxCanvas header, then the pixels. On the first fetch (ResourceGet's got), the
+// header words are byte-swapped, data is pointed past the header, and each pixel's bytes R, G, B, A are turned into
+// ARGB8888.
 gxCanvas* gxCanvasGet(const char* name) {
     u32 ver;
     s32 size;
@@ -153,7 +156,7 @@ gxCanvas* SetCurrentCanvas(gxCanvas* c) {
 }
 
 // Address of a pixel in a 16-bit canvas (the stride is in bytes).
-u16* GetPixelAddress(gxCanvas* c, int x, int y) { return (u16*)((u8*)c->data + x * 2 + c->stride * y); }
+u16* GetCanvasPixel16(gxCanvas* c, int x, int y) { return (u16*)((u8*)c->data + x * 2 + c->stride * y); }
 
 u32* GetCanvasPixel32(gxCanvas* c, int x, int y) { return (u32*)((u8*)c->data + x * 4 + c->stride * y); }
 
@@ -230,9 +233,9 @@ int ClipBlitToCanvas(gxCanvas* c, int* dx, int* dy, int* sx, int* sy, int* w, in
 }
 
 void SetCanvasPixel16(int x, int y, u32 color);
-void SetPixelColor(int x, int y, u32 color);
+void SetCanvasPixel32(int x, int y, u32 color);
 
-// Plot a point on the current canvas; canvases with flag value 4 (treated as the display) ignore it.
+// Plot a point on the current canvas. A display canvas (flag 0x4) is skipped; no canvas in the game sets that flag.
 void gxPoint(int x, int y, u32 color) {
     gxCanvas* c = gCurrentCanvas;
     if (c->flags & 4) {
@@ -242,7 +245,7 @@ void gxPoint(int x, int y, u32 color) {
     if (gxIs16(fmt)) {
         SetCanvasPixel16(x, y, color);
     } else if (fmt == 5) {
-        SetPixelColor(x, y, color);
+        SetCanvasPixel32(x, y, color);
     } else {
         GamePanic("gxPoint: bad format %d", gxFmt(c));
     }
@@ -255,7 +258,7 @@ void SetCanvasPixel16(int x, int y, u32 color) {
         if (gCurrentCanvas->fmt == 3) {
             pixel_color = color;
         }
-        *GetPixelAddress(gCurrentCanvas, x, y) = pixel_color;
+        *GetCanvasPixel16(gCurrentCanvas, x, y) = pixel_color;
     }
 }
 
@@ -265,7 +268,7 @@ static inline u32 gx565To8888(u32 color) {
 
 // Writes one pixel of the current canvas if it is inside the clip bounds; the top 16 bits of color are taken as a
 // 5-6-5 colour.
-void SetPixelColor(int x, int y, u32 color) {
+void SetCanvasPixel32(int x, int y, u32 color) {
     if (IsPointInCanvas(gCurrentCanvas, x, y)) {
         u32* dst_pixel = GetCanvasPixel32(gCurrentCanvas, x, y);
         *dst_pixel = gx565To8888(color >> 16);
@@ -305,7 +308,7 @@ void FillCanvasRect16(int x0, int y0, int x1, int y1, u32 color) {
     if (gCurrentCanvas->fmt == 3) {
         pixel_color = color;
     }
-    u16* dst_pixel = GetPixelAddress(gCurrentCanvas, x0, y0);
+    u16* dst_pixel = GetCanvasPixel16(gCurrentCanvas, x0, y0);
     int skip = (gCurrentCanvas->stride - w * 2) / 2;
     do {
         int n = w;
@@ -352,7 +355,7 @@ void FillCanvasRect4444(int x0, int y0, int x1, int y1, u32 color) {
     int h = y1 - y0;
     int b = (color & 0x1F) << 3;
     pixel_color = (b >> 4) | (((color >> 2) & 0xF0) | ((color >> 3) & 0xF00));
-    u16* dst_pixel = GetPixelAddress(gCurrentCanvas, x0, y0);
+    u16* dst_pixel = GetCanvasPixel16(gCurrentCanvas, x0, y0);
     int skip = (gCurrentCanvas->stride - w * 2) / 2;
     do {
         int n = w;
@@ -365,11 +368,11 @@ void FillCanvasRect4444(int x0, int y0, int x1, int y1, u32 color) {
 }
 
 void copy_16_to_16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy);
-void BlitCanvasRegion(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy);
-void CopyCanvasRegionWithFormatConversion(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy);
+void CopyCanvas32To32(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy);
+void CopyCanvas16To32(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy);
 void CopyCanvas32To16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy);
-void BlitAlphaSourceOver(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy);
-void AlphaBlitCanvasTo16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy);
+void AlphaBlitCanvas4444To16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy);
+void AlphaBlitCanvas32To16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy);
 void AlphaBlitCanvas32(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy);
 
 // Copy a rectangle between canvases by source and destination format: 16 to 16, 32 to 32, 16 to 32 and 32 to 16.
@@ -377,9 +380,9 @@ void CopyCanvasRegion(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
     if (gxIs16(src->fmt) && gxIs16(dst->fmt)) {
         copy_16_to_16(src, x0, y0, x1, y1, dst, dx, dy);
     } else if (src->fmt == 5 && dst->fmt == 5) {
-        BlitCanvasRegion(src, x0, y0, x1, y1, dst, dx, dy);
+        CopyCanvas32To32(src, x0, y0, x1, y1, dst, dx, dy);
     } else if (gxIs16(src->fmt) && dst->fmt == 5) {
-        CopyCanvasRegionWithFormatConversion(src, x0, y0, x1, y1, dst, dx, dy);
+        CopyCanvas16To32(src, x0, y0, x1, y1, dst, dx, dy);
     } else if (src->fmt == 5 && gxIs16(dst->fmt)) {
         CopyCanvas32To16(src, x0, y0, x1, y1, dst, dx, dy);
     } else {
@@ -390,11 +393,11 @@ void CopyCanvasRegion(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
 // Alpha blit between canvases (16 to 16, 32 to 32, 32 to 16); a 16-bit source is read as ARGB4444.
 void BlitCanvasAlpha(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy) {
     if (gxIs16(src->fmt) && gxIs16(dst->fmt)) {
-        BlitAlphaSourceOver(src, x0, y0, x1, y1, dst, dx, dy);
+        AlphaBlitCanvas4444To16(src, x0, y0, x1, y1, dst, dx, dy);
     } else if (src->fmt == 5 && dst->fmt == 5) {
         AlphaBlitCanvas32(src, x0, y0, x1, y1, dst, dx, dy);
     } else if (src->fmt == 5 && gxIs16(dst->fmt)) {
-        AlphaBlitCanvasTo16(src, x0, y0, x1, y1, dst, dx, dy);
+        AlphaBlitCanvas32To16(src, x0, y0, x1, y1, dst, dx, dy);
     } else {
         GamePanic("unsupported alpha blit (%d -> %d)", gxFmt(src), gxFmt(dst));
     }
@@ -407,8 +410,8 @@ void copy_16_to_16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst,
     if (!ClipBlitToCanvas(dst, &dx, &dy, &x0, &y0, &w, &h)) {
         return;
     }
-    u16* src_pixel = GetPixelAddress(src, x0, y0);
-    u16* dst_pixel = GetPixelAddress(dst, dx, dy);
+    u16* src_pixel = GetCanvasPixel16(src, x0, y0);
+    u16* dst_pixel = GetCanvasPixel16(dst, dx, dy);
     int copy_width = w;
     int copy_height = h;
     int sskip = (src->stride - copy_width * 2) / 2;
@@ -425,8 +428,8 @@ void copy_16_to_16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst,
         return;
     }
     if (src->fmt == 4 && dst->fmt == 3) {
-        src_pixel = GetPixelAddress(src, x0, y0);
-        dst_pixel = GetPixelAddress(dst, dx, dy);
+        src_pixel = GetCanvasPixel16(src, x0, y0);
+        dst_pixel = GetCanvasPixel16(dst, dx, dy);
         w = copy_width;
         h = copy_height;
         sskip = (src->stride - copy_width * 2) / 2;
@@ -441,8 +444,8 @@ void copy_16_to_16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst,
             dst_pixel += dskip;
         } while (--h > 0);
     } else if (src->fmt == 3 && dst->fmt == 4) {
-        src_pixel = GetPixelAddress(src, x0, y0);
-        dst_pixel = GetPixelAddress(dst, dx, dy);
+        src_pixel = GetCanvasPixel16(src, x0, y0);
+        dst_pixel = GetCanvasPixel16(dst, dx, dy);
         w = copy_width;
         h = copy_height;
         sskip = (src->stride - copy_width * 2) / 2;
@@ -457,8 +460,8 @@ void copy_16_to_16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst,
             dst_pixel += dskip;
         } while (--h > 0);
     } else if (src->fmt == 1 && dst->fmt == 4) {
-        src_pixel = GetPixelAddress(src, x0, y0);
-        dst_pixel = GetPixelAddress(dst, dx, dy);
+        src_pixel = GetCanvasPixel16(src, x0, y0);
+        dst_pixel = GetCanvasPixel16(dst, dx, dy);
         w = copy_width;
         h = copy_height;
         sskip = (src->stride - copy_width * 2) / 2;
@@ -478,7 +481,7 @@ void copy_16_to_16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst,
 }
 
 // Copies the region of src (32 bit pixels) to (dx, dy) of dst (also 32 bit), clipped to dst.
-void BlitCanvasRegion(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy) {
+void CopyCanvas32To32(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy) {
     int w = x1 - x0;
     int h = y1 - y0;
     if (!ClipBlitToCanvas(dst, &dx, &dy, &x0, &y0, &w, &h)) {
@@ -498,14 +501,14 @@ void BlitCanvasRegion(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
     } while (--h > 0);
 }
 
-void CopyCanvasRegionWithFormatConversion(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx,
+void CopyCanvas16To32(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx,
                                           int dy) {
     int w = x1 - x0;
     int h = y1 - y0;
     if (!ClipBlitToCanvas(dst, &dx, &dy, &x0, &y0, &w, &h)) {
         return;
     }
-    u16* src_pixel = GetPixelAddress(src, x0, y0);
+    u16* src_pixel = GetCanvasPixel16(src, x0, y0);
     u32* dst_pixel = GetCanvasPixel32(dst, dx, dy);
     int sskip = (src->stride - w * 2) / 2;
     int dskip = (dst->stride - w * 4) / 4;
@@ -522,7 +525,7 @@ void CopyCanvasRegionWithFormatConversion(gxCanvas* src, int x0, int y0, int x1,
         do {
             int n = w;
             do {
-                *dst_pixel++ = ConvertRgb5ToRgba8(*src_pixel++);
+                *dst_pixel++ = ConvertRgb555ToArgb8888(*src_pixel++);
             } while (--n > 0);
             src_pixel += sskip;
             dst_pixel += dskip;
@@ -548,7 +551,7 @@ void CopyCanvas32To16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
         return;
     }
     u32* src_pixel = GetCanvasPixel32(src, x0, y0);
-    u16* dst_pixel = GetPixelAddress(dst, dx, dy);
+    u16* dst_pixel = GetCanvasPixel16(dst, dx, dy);
     int sskip = (src->stride - w * 4) / 4;
     int dskip = (dst->stride - w * 2) / 2;
     if (dst->fmt == 3) {
@@ -574,8 +577,9 @@ void CopyCanvas32To16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
     }
 }
 
-// Copy to the current canvas, or hand over to the display blit when the current canvas is the display.
-void BlitCanvasToScreen(gxCanvas* src, int x, int y) {
+// Copy all of src to the current canvas at (x, y). A display canvas (flag 0x4) goes to BlitCanvasToDisplay instead,
+// which is empty in the game; no canvas sets that flag.
+void CopyCanvasToCurrent(gxCanvas* src, int x, int y) {
     if (gCurrentCanvas->flags & 4) {
         BlitCanvasToDisplay(src, x, y);
         return;
@@ -584,17 +588,19 @@ void BlitCanvasToScreen(gxCanvas* src, int x, int y) {
 }
 
 // Alpha-blit a whole canvas onto the current one.
-void DrawCanvasRegion(gxCanvas* src, int x, int y) { BlitCanvasAlpha(src, 0, 0, src->w, src->h, gCurrentCanvas, x, y); }
+void AlphaBlitCanvasToCurrent(gxCanvas* src, int x, int y) {
+    BlitCanvasAlpha(src, 0, 0, src->w, src->h, gCurrentCanvas, x, y);
+}
 
 // ARGB4444 source over a 555/565 destination.
-void BlitAlphaSourceOver(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy) {
+void AlphaBlitCanvas4444To16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy) {
     int w = x1 - x0;
     int h = y1 - y0;
     if (!ClipBlitToCanvas(dst, &dx, &dy, &x0, &y0, &w, &h)) {
         return;
     }
-    u16* src_pixel = GetPixelAddress(src, x0, y0);
-    u16* dst_pixel = GetPixelAddress(dst, dx, dy);
+    u16* src_pixel = GetCanvasPixel16(src, x0, y0);
+    u16* dst_pixel = GetCanvasPixel16(dst, dx, dy);
     int sskip = (src->stride - w * 2) / 2;
     int dskip = (dst->stride - w * 2) / 2;
     if (dst->fmt == 3) {
@@ -633,20 +639,19 @@ void BlitAlphaSourceOver(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas
     }
 }
 
-// ARGB8888 source over a 555/565 destination.
 // Returns the destination blend weight (255 - alpha).
 static inline u32 RemainingOpacity(u32 alpha) { return 0xFF - alpha; }
 
 // Blends a 32 bit ARGB region over a 16 bit canvas by the source alpha (format 3 or 4); any other format is a fatal
 // error.
-void AlphaBlitCanvasTo16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy) {
+void AlphaBlitCanvas32To16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy) {
     int w = x1 - x0;
     int h = y1 - y0;
     if (!ClipBlitToCanvas(dst, &dx, &dy, &x0, &y0, &w, &h)) {
         return;
     }
     u32* src_pixel = GetCanvasPixel32(src, x0, y0);
-    u16* dst_pixel = GetPixelAddress(dst, dx, dy);
+    u16* dst_pixel = GetCanvasPixel16(dst, dx, dy);
     int sskip = (src->stride - w * 4) / 4;
     int dskip = (dst->stride - w * 2) / 2;
     u32 pixel;
@@ -773,7 +778,9 @@ void DrawCanvasLine(int x0, int y0, int x1, int y1, u32 color) {
     }
 }
 
-// Load an "STMP" resource (version 3); if it was byte-swapped, fix its header and turn the row offsets into pointers.
+// Load an "STMP" resource (version 3). On the first fetch (ResourceGet's got), the header words and the 8888 palette
+// are byte-swapped, rows and runs are pointed past the header, and each row offset (from the start of the runs) becomes
+// a pointer.
 gxStamp* LoadStampWithVersionCheck(const char* name) {
     bool swapped = 0;
     s32 size = 0;
@@ -859,7 +866,7 @@ void DrawStampFrame(gxStamp* st, int x, int y, int frame, u16* pal) {
     // Decode each RLE scanline, clipping left-edge pixels and skipping transparent runs.
     for (; row < rowEnd; row++) {
         run = st->rows[st->h * frame + row];
-        u16* dst_pixel = GetPixelAddress(gCurrentCanvas, ox, row + oy);
+        u16* dst_pixel = GetCanvasPixel16(gCurrentCanvas, ox, row + oy);
     col = 0;
     while (col < colEnd) {
         n = *run++;
@@ -930,8 +937,9 @@ void GetStampOffset(gxStamp* st, s32* ox, s32* oy) {
     *oy = st->oy;
 }
 
-// Debug text, 8 pixels a character; characters outside 0x20 to 0x7F are drawn as '#'.
-void DrawCanvasText(int x, int y, const char* str, u32 color) {
+// Debug text, 8 pixels a character; characters outside 0x20 to 0x7F are drawn as '#'. DrawDebugTextCharacter is empty
+// in the game, so nothing is drawn.
+void DrawDebugText(int x, int y, const char* str, u32 color) {
     char ch;
     while ((ch = *str++) != 0) {
         if (ch < ' ' || (u8)ch > 0x7F) {
@@ -947,4 +955,5 @@ int GetDebugTextWidth(const char* str) { return strlen(str) * 8; }
 
 int GetDebugTextHeight(void) { return 8; }
 
+// Empty in the game: debug text draws nothing.
 void DrawDebugTextCharacter(int x, int y, int ch, u32 color) {}

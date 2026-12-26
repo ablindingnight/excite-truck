@@ -95,13 +95,14 @@ void DrawDebugFrameAxes(const ValMatrix* m, u32 c0, u32 c1) {
     EndTexturedDraw();
 }
 
-// Loads the white texture and sphere.mod, and takes the sphere's radius as half its height.
+// Loads the white texture and sphere.mod, and sets the sphere's radius to half of |min z - max x| of its box: the six
+// box values are taken out of order, so it is not half the height.
 void LoadDebugGeometry(void) {
-    f32 x0, y0, x1, y1, z0, z1;
+    f32 minX, maxX, maxY, minZ, minY, maxZ;
     gDebugWhiteTexture = LoadTextureByName("white_zr.tex", 0);
     gDebugSphereModel = mrModelLoad("sphere.mod", 0, 0);
-    GetModelBounds(gDebugSphereModel, &x0, &y0, &z0, &x1, &y1, &z1);
-    gDebugSphereRadius = FAbs(y1 - y0) / 2;
+    GetModelBounds(gDebugSphereModel, &minX, &maxX, &minY, &maxY, &minZ, &maxZ);
+    gDebugSphereRadius = FAbs(minZ - maxX) / 2;
 }
 
 void FreeDebugGeometry(void) {

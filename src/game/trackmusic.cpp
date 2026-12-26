@@ -60,8 +60,8 @@ extern FixedSimpleArray<long, 128> gTrackMusicShuffle;
 extern long gTrackMusicShuffleIndex;
 extern GameSound *gTrackMusicGoalLineSound;
 extern ILayout *gTrackMusicLayout;
-/* The two menu songs, the current and the saved song (-1 = none)
-   and the music-on flag. */
+// The post-race and pre-race song names (MP3 slots 1 and 2); the song to play (-1 = none); the song when the menu
+// opened (gTrackMusicPrevIndex, never read back); and the last muted value given to UpdateTrackMusic.
 const char *gPostRaceMusicName = "mus_postrace";
 const char *gPreRaceMusicName = "mus_prerace";
 long gTrackMusicIndex = -1;
@@ -86,6 +86,7 @@ extern char gRaceSongName[0x40];
 
 // For the race song (gRaceSongName), "mus_postrace" and "mus_prerace" not loaded yet whose "<name>.sng" set is loaded:
 // waits for that set, loads "<name>.mp3" into MP3 slot 0, 1 or 2, logs "Tried to load %s!" and marks it loaded.
+// Nothing writes gRaceSongName, so it stays empty and the race-song check looks for ".sng".
 void LoadTrackMusicFiles(void) {
     char buf[0x40];
     if (!gRaceMusicLoaded && IsResourceSetLoaded(FormatSongFileName(gRaceSongName, buf, sizeof(buf)))) {
@@ -255,10 +256,13 @@ long GetContestSongIndex(const char *name) {
 
 extern long gTrackMusicSongCount;
 extern long gTrackMusicSelection;
+// gTrackMusicSelection's values below 0; 0 to 9 are the page's song rows.
+enum { kTrackMusicDefaultSong = -2, kTrackMusicRandomSong = -1 };
 extern long gTrackMusicPage;
 extern long gTrackMusicPageCount;
-// Sets gTrackMusicIndex to GetContestSongIndex for the current event's "name" ("invalid_contest" if absent), keeping a
-// current preset 1 or 2 over a preset 0 result; requests an MP3 abort first when that changes a set index (not -1).
+// Sets gTrackMusicIndex to GetContestSongIndex for the current event's "name" ("invalid_contest" if absent); requests
+// an MP3 abort first when that changes a set index (not -1). The preset 1 and 2 checks change nothing: every preset
+// index is -1.
 void SelectEventTrackMusic(void) {
     ValueNode *object = GetEvent(GetPhysicsRaceOpts()->event)->node;
     const char *name = object->GetString("name", "invalid_contest");
@@ -290,9 +294,9 @@ void SetTrackMusicEntry(long mode, const char *label, const char *name) {
 void ApplyTrackMusicSelection(void) {
     ClearMp3TrackRequest();
     RequestMp3Abort();
-    if (gTrackMusicSelection == -2) {
+    if (gTrackMusicSelection == kTrackMusicDefaultSong) {
         gTrackMusicIndex = GetTrackMusicPresetIndex(0);
-    } else if (gTrackMusicSelection == -1) {
+    } else if (gTrackMusicSelection == kTrackMusicRandomSong) {
         gTrackMusicIndex = NextRandomSong();
     } else {
         gTrackMusicIndex = gTrackMusicSelection + gTrackMusicPage * 10;
@@ -305,16 +309,16 @@ void ChangeTrackMusicPage(long dir) {
     long sel = gTrackMusicSelection;
     long page;
     long count;
-    if (sel == -2 && gTrackMusicSongCount > 0) {
+    if (sel == kTrackMusicDefaultSong && gTrackMusicSongCount > 0) {
         if (dir == 1) {
-            gTrackMusicSelection = -1;
+            gTrackMusicSelection = kTrackMusicRandomSong;
             ApplyTrackMusicSelection();
         }
         return;
     }
-    if (sel == -1) {
+    if (sel == kTrackMusicRandomSong) {
         if (dir == -1) {
-            gTrackMusicSelection = -2;
+            gTrackMusicSelection = kTrackMusicDefaultSong;
             ApplyTrackMusicSelection();
         }
         return;
@@ -327,7 +331,7 @@ void ChangeTrackMusicPage(long dir) {
         return;
     }
     if (count == 0) {
-        gTrackMusicSelection = -2;
+        gTrackMusicSelection = kTrackMusicDefaultSong;
     } else if (sel >= 0 && sel + page * 10 >= count) {
         gTrackMusicSelection = (count - 1) % 10;
     }
@@ -342,15 +346,15 @@ void ChangeTrackMusicSelection(long step) {
     long old = gTrackMusicSelection;
     long value = gTrackMusicSongCount;
     long digit;
-    if (value == 0) gTrackMusicSelection = -2;
+    if (value == 0) gTrackMusicSelection = kTrackMusicDefaultSong;
     else {
         digit = 9;
         if ((gTrackMusicPage + 1) * 10 >= value) digit = (value - 1) % 10;
-        if (old == -2) { if (step == 1) gTrackMusicSelection = 0; }
-        else if (old == -1) { if (step == 1) gTrackMusicSelection = 0; }
+        if (old == kTrackMusicDefaultSong) { if (step == 1) gTrackMusicSelection = 0; }
+        else if (old == kTrackMusicRandomSong) { if (step == 1) gTrackMusicSelection = 0; }
         else {
             gTrackMusicSelection += step;
-            if (gTrackMusicSelection < 0) gTrackMusicSelection = -2;
+            if (gTrackMusicSelection < 0) gTrackMusicSelection = kTrackMusicDefaultSong;
             if (gTrackMusicSelection > digit) gTrackMusicSelection = digit;
         }
     }
@@ -360,18 +364,19 @@ void ChangeTrackMusicSelection(long step) {
 extern unsigned char gTrackMusicDefaultAll;
 extern unsigned char gTrackMusicRandomAll;
 // Clears the MP3 request and saves the menu's choice for the current event ("name", or "invalid_contest"): -2 saves
-// kTrackMusicOff and -1 kTrackMusicShuffle, for all of the identity's entries when gTrackMusicDefaultAll or
-// gTrackMusicRandomAll is set; a song saves kTrackMusicFixedSong with its name and becomes gTrackMusicIndex.
+// kTrackMusicOff and -1 kTrackMusicShuffle; a song saves kTrackMusicFixedSong with its name and becomes
+// gTrackMusicIndex. The all-entries branches never run: only OpenTrackMusicMenu writes gTrackMusicDefaultAll and
+// gTrackMusicRandomAll, to 0, and tmuslyt.val has no All buttons.
 void SaveTrackMusicChoice(void) {
     ValueNode *ev;
     ClearMp3TrackRequest();
-    if (gTrackMusicSelection == -2) {
+    if (gTrackMusicSelection == kTrackMusicDefaultSong) {
         ev = GetEvent(GetPhysicsRaceOpts()->event)->node;
         SetTrackMusicEntry(kTrackMusicOff, "", ev->GetString("name", "invalid_contest"));
         if (gTrackMusicDefaultAll) {
             SetAllTrackMusic(kTrackMusicOff, IdentGetCurrentSlot());
         }
-    } else if (gTrackMusicSelection == -1) {
+    } else if (gTrackMusicSelection == kTrackMusicRandomSong) {
         ev = GetEvent(GetPhysicsRaceOpts()->event)->node;
         SetTrackMusicEntry(kTrackMusicShuffle, "", ev->GetString("name", "invalid_contest"));
         if (gTrackMusicRandomAll) {
@@ -441,7 +446,8 @@ extern unsigned char gTrackMusicSongCountChanged;
 extern unsigned char gTrackMusicRequestSuppressionEnabled;
 extern long gTrackMusicRequestWindowStartTime;
 // Sets gTrackMusicMuted to 1 and clears the song count changed and request suppression flags and the window start.
-// Unless the replay screen is active or the arena done, a preset 1 gTrackMusicIndex returns to preset 0 with an abort.
+// Unless the replay screen is active or the arena done, with no song set (gTrackMusicIndex -1) it clears the track
+// request and requests an MP3 abort (every preset index is -1).
 void ResetTrackMusic(void) {
     gTrackMusicMuted = 1;
     gTrackMusicSongCountChanged = 0;
@@ -513,9 +519,10 @@ long GetTrackMusicMode(void) {
  
 extern VolumeHandle* gTrackMusicVolumeHandle;
 extern long gTrackMusicRequestWindowStartTime;
-// Loads any pending race, pre-race and post-race songs and reloads the song list when the MP3 track count changes.
-// With a song set, it requests gTrackMusicIndex when no track is requested (outside the 4 s window; a shuffled event
-// moves on to a random song), and turns MP3 off or on when muted changes.
+// Loads any pending race, pre-race and post-race songs and reloads the song list when the MP3 track count changes. With
+// a song set, it requests gTrackMusicIndex when no track is requested (a shuffled event moves on to a random song) and
+// turns MP3 off or on when muted changes. The 4 s request window is never on (ResetTrackMusic only clears
+// gTrackMusicRequestSuppressionEnabled), and the one caller passes muted 0, so this only ever turns MP3 on.
 void UpdateTrackMusic(unsigned char muted) {
     long count;
     long loading;
@@ -547,6 +554,7 @@ void UpdateTrackMusic(unsigned char muted) {
     if (gTrackMusicIndex == -1) {
         return;
     }
+    // None of the three tests below is ever true: every preset index is -1, and -1 returned above.
     if (gTrackMusicIndex == GetTrackMusicPresetIndex(0) && loading) {
         gTrackMusicIndex = GetTrackMusicPresetIndex(2);
         ClearMp3TrackRequest();
@@ -605,8 +613,9 @@ void SetTrackMusicCallbacks(int (*key_callback)(int), void (*draw_callback)(void
     gTrackMusicDrawCallback = draw_callback;
 }
 
-// Draws the custom-course menu: a page of 10 names with their numbers, the cursor, the option buttons,
-// the page counter and the page arrows.
+// Draws the track music menu (tmuslyt.val), where the player picks an SD-card song for this track: after the draw
+// callback, a dimmed screen, a page of up to 10 songs with their numbers, the cursor, the Default button and (when
+// there are MP3s) the Random button, the prompts, the page counter and the page arrows.
 void DrawTrackMusicMenu(void) {
     ValMatrix camera;
 
@@ -684,13 +693,14 @@ void DrawTrackMusicMenu(void) {
             DrawTextElementf(&nameBox, "%s", buf);
             DrawTextElementf(&numBox, "%d.", i + 1);
         }
-        // Draw the Default / Default All and (when MP3s exist) Random / Random All option buttons.
+        // Draw the Default and (when MP3s exist) Random buttons. tmuslyt.val has no default_all_item or
+        // random_all_item, so the All buttons below are never drawn.
         TextElem *opt = gTrackMusicLayout->Find("default_item");
         if (opt != 0) {
             long selected = 0;
             long style;
             TextElem box;
-            selected = gTrackMusicSelection == -2 && gTrackMusicDefaultAll == 0;
+            selected = gTrackMusicSelection == kTrackMusicDefaultSong && gTrackMusicDefaultAll == 0;
             style = selected ? 3 : 6;
             DrawThreePartBar(gTrackMusicLayout, "sdbar_art", style, gTrackMusicLayout->FindGart("default_box"));
             box = *opt;
@@ -704,7 +714,7 @@ void DrawTrackMusicMenu(void) {
             long selected = 0;
             long style;
             TextElem box;
-            if (gTrackMusicSelection == -2 && gTrackMusicDefaultAll == 1) {
+            if (gTrackMusicSelection == kTrackMusicDefaultSong && gTrackMusicDefaultAll == 1) {
                 selected = 1;
             }
             style = selected ? 3 : 6;
@@ -721,7 +731,7 @@ void DrawTrackMusicMenu(void) {
                 long selected = 0;
                 long style;
                 TextElem box;
-                if (gTrackMusicSelection == -1 && gTrackMusicRandomAll == 0) {
+                if (gTrackMusicSelection == kTrackMusicRandomSong && gTrackMusicRandomAll == 0) {
                     selected = 1;
                 }
                 style = selected ? 3 : 6;
@@ -737,7 +747,7 @@ void DrawTrackMusicMenu(void) {
                 long selected = 0;
                 long style;
                 TextElem box;
-                if (gTrackMusicSelection == -1 && gTrackMusicRandomAll == 1) {
+                if (gTrackMusicSelection == kTrackMusicRandomSong && gTrackMusicRandomAll == 1) {
                     selected = 1;
                 }
                 style = selected ? 3 : 6;
@@ -767,9 +777,9 @@ void DrawTrackMusicMenu(void) {
 }
 extern void ChangeTrackMusicPage(long dir);
 extern void SaveTrackMusicChoice(void);
-// Key handler of the track music mode: up/down move the selection, right/left the page, key 0x53 calls
-// gTrackMusicKeyCallback with 0 and saves the choice, and pause and escape do nothing more. Those keys play
-// PlayDashPressSound and return 1; any other key returns 0.
+// Key handler of the track music mode: up/down move the selection, right/left the page, 'S' (the 1 button, the "Back"
+// prompt) calls gTrackMusicKeyCallback with 0 and saves the choice, and pause and escape do nothing more. Those keys
+// play PlayDashPressSound and return 1; any other key returns 0.
 int HandleTrackMusicKey(int key) {
     switch (key) {
     case kKeyUp:
@@ -784,9 +794,9 @@ int HandleTrackMusicKey(int key) {
     case kKeyLeft:
         ChangeTrackMusicPage(-1);
         break;
-    case 0x53: {
+    case 'S': {
         int (*hook)(int) = gTrackMusicKeyCallback;
-        hook(key == 0x58);
+        hook(key == 'X');
         SaveTrackMusicChoice();
         break;
     }
@@ -802,9 +812,6 @@ int HandleTrackMusicKey(int key) {
 
 extern unsigned char gTrackMusicDefaultAll;
 extern unsigned char gTrackMusicRandomAll;
-// Update of the track music mode: when the MP3 song count changed, resets the selection to -2 and, with songs,
-// reselects the event's music and moves to its saved choice (-1 for shuffle, gTrackMusicIndex's page and row for a
-// song). Then sets gTrackMusicPageCount to the 10-song pages (at least 1) and moves a page past it back to 0.
 // Points the track music cursor at the current event's shuffle slot or fixed song.
 static inline void SelectEventMusicCursor(void) {
     long mode;
@@ -812,7 +819,7 @@ static inline void SelectEventMusicCursor(void) {
     object = GetEvent(GetPhysicsRaceOpts()->event)->node;
     mode = FindTrackMusicEntry(object->GetString("name", "invalid_contest"))->mode;
     if (mode == kTrackMusicShuffle) {
-        gTrackMusicSelection = -1;
+        gTrackMusicSelection = kTrackMusicRandomSong;
     } else if (mode == kTrackMusicFixedSong) {
         if (gTrackMusicIndex >= 0) {
             gTrackMusicPage = gTrackMusicIndex / 10;
@@ -820,11 +827,14 @@ static inline void SelectEventMusicCursor(void) {
         }
     }
 }
+// Update of the track music mode: when the MP3 song count changed, resets the selection to -2 and, with songs,
+// reselects the event's music and moves to its saved choice (-1 for shuffle, gTrackMusicIndex's page and row for a
+// song). Then sets gTrackMusicPageCount to the 10-song pages (at least 1) and moves a page past it back to 0.
 void UpdateTrackMusicMenu(void) {
     long count;
 
     if (gTrackMusicSongCountChanged) {
-        gTrackMusicSelection = -2;
+        gTrackMusicSelection = kTrackMusicDefaultSong;
         if (gTrackMusicSongCount > 0) {
             SelectEventTrackMusic();
             SelectEventMusicCursor();
@@ -849,7 +859,7 @@ void OpenTrackMusicMenu(void) {
     }
     SetPrimaryOnlyFlag();
     SetVolumeClamped(gTrackMusicVolumeHandle, 0.0f);
-    gTrackMusicSelection = -2;
+    gTrackMusicSelection = kTrackMusicDefaultSong;
     gTrackMusicPage = 0;
     gTrackMusicPrevIndex = gTrackMusicIndex;
     gTrackMusicDefaultAll = 0;
@@ -870,8 +880,8 @@ extern unsigned char gPreRaceMusicLoaded;
 extern void ShuffleTrackMusic(void);
 extern long FindFreeTrackMusicEntry(void);
 
-// The module's statics: tag, list terminator, marker, then the two lists.
-// ModuleTag comes from game/common.h (via game/ilayout.h).
+// The module's data: the saved entries, the song and shuffle lists, the race song name, the request window, the
+// goal-line sound, the menu layout, callbacks and state, the volume handle and the loaded flags.
 TrackMusicEntry gTrackMusicSaveData[kIdentitySlotCount * kTrackMusicEntriesPerIdentity];
 FixedSimpleArray<const char*, 128> gTrackMusicSongs;
 FixedSimpleArray<long, 128> gTrackMusicShuffle;

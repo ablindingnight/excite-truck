@@ -5,10 +5,13 @@ struct gxClipRect {
     s32 left, top, right, bottom;
 };
 
-// Existing software canvas record; field names are reconstructed. The provider stores the new current canvas and returns the previous one.
+// A software canvas: pixel format, flags, pixels, size, row stride and clip rectangle (0x24 bytes; a "CANV" resource is
+// this header, then its pixels).
 struct gxCanvas {
     s8 fmt;     // offset 0x0: pixel format, 1 ARGB4444, 3 RGB555, 4 RGB565, 5 ARGB8888
-    u8 flags;   // offset 0x1: 0x82 for canvases made in memory; flag value 4 is treated as the display canvas
+    // Flags: 0x82 from InitializeCanvasBuffer, 0x80 for the ROM-font canvas and both CANV files; flag 0x4 marks the
+    // display canvas (drawing skips it), and nothing sets it.
+    u8 flags;   // offset 0x1
     void* data; // offset 0x4: the pixels
     s32 w;      // offset 0x8
     s32 h;      // offset 0xC
@@ -29,8 +32,8 @@ gxCanvas* gxCanvasGet(const char* name);
 gxCanvas* SetCurrentCanvas(gxCanvas* c);
 void gxPoint(int x, int y, u32 color);
 void FillCanvasRect(int x0, int y0, int x1, int y1, u32 color);
-void BlitCanvasToScreen(gxCanvas* src, int x, int y);
-void DrawCanvasRegion(gxCanvas* src, int x, int y);
+void CopyCanvasToCurrent(gxCanvas* src, int x, int y);
+void AlphaBlitCanvasToCurrent(gxCanvas* src, int x, int y);
 void DrawCanvasLine(int x0, int y0, int x1, int y1, u32 color);
 gxStamp* LoadStampWithVersionCheck(const char* name);
 void FreeStamp(gxStamp* st);
@@ -39,7 +42,7 @@ s32 GetStampWidth(gxStamp* st);
 s32 GetStampHeight(gxStamp* st);
 s32 GetStampFrameCount(gxStamp* st);
 void GetStampOffset(gxStamp* st, s32* ox, s32* oy);
-void DrawCanvasText(int x, int y, const char* str, u32 color);
+void DrawDebugText(int x, int y, const char* str, u32 color);
 int GetDebugTextWidth(const char* str);
 int GetDebugTextHeight(void);
 void ReleaseCanvas(gxCanvas* c);

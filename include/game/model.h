@@ -21,14 +21,14 @@ void FreeModelPrims(ModelInfo* model);
 s32 mrModelLoad(const char* name, s32 inst, const char* prefix);
 void ReleaseModel(s32 i);
 void mrModelDraw(s32 i);
-void DrawModelMasked(s32 i, const ValMatrix* mtx, u32 mat, u32 mask);
+void DrawModelMasked(s32 i, const ValMatrix* frame, u32 bone_command, u32 mask);
 void DrawWholeModel(s32 i, const ValMatrix* frame);
 void DrawModelWithMask(s32 i, u32 mask);
 void DrawModelWithTexture(s32 i, const ValMatrix* frame, s32 tex);
 void mrSetBillboardBoneVectors(const ValMatrix* frame);
 void UseLightSetForFrame(const ValMatrix* frame);
 void UseDefaultLightSet(void);
-void GetModelBounds(s32 i, f32* a, f32* b, f32* c, f32* d, f32* e, f32* g);
+void GetModelBounds(s32 i, f32* minX, f32* maxX, f32* minY, f32* maxY, f32* minZ, f32* maxZ);
 void GetModelBox(s32 i, f32* box);
 f32 GetModelRadius(s32 i);
 u32 ParseHexMask(const char* name);
@@ -54,7 +54,7 @@ void fn_802C8218(int on);
 
 BoneCmd* mrCreateTextureScrollCommand(f32 a, f32 b, f32 c);
 BoneCmd* mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n);
-// Adds the block to the init stream, returns its packet offset.
+// A bone-vector command with words (NewBoneVectorCmdWithWords), passed as DrawModelMasked's bone_command.
 BoneCmd* mrCreateBoneVectorWordCommand(int start, const ValVec3* bone_vectors, int n, int wstart, const u32* words,
                                        int word_count);
 BoneCmd* NewBoneFrameCmd(int start, const ValMatrix* bone_frames, int n);

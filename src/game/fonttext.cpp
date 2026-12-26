@@ -102,8 +102,8 @@ void DrawTextWithFormatting(Font* f, u16* pal, u32 flags, int x, int y, const ch
             x += f->advance[*character++];
         }
     } else {
-        DrawCanvasText(x + 1, y + 1, buf, gColorBlack);
-        DrawCanvasText(x, y, buf, gColorWhite);
+        DrawDebugText(x + 1, y + 1, buf, gColorBlack);
+        DrawDebugText(x, y, buf, gColorWhite);
     }
 }
 

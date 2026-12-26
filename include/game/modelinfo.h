@@ -54,7 +54,7 @@ struct ModelInfo {
     s32 maxInst;          // offset 0x18
     f32 radius;           // offset 0x1C
     ValVec3 center;         // offset 0x20
-    f32 box[6];           // offset 0x2C
+    f32 box[6];           // offset 0x2C: min x, max x, min y, max y, min z, max z
     u32 pad44;
 };
 
