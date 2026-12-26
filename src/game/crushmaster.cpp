@@ -498,6 +498,8 @@ void CrushResults::Update(int score, int killScore, int bonus) {
     }
 }
 
+// CreateCrushMaster constructs the crush mode handler, loading
+// crush_nogo.val, white_zr.tex, ovradar.tex and chal_prerace.sfx.
 inline CrushMaster::CrushMaster(void)
     : win_message_timer(0.0f), kill_message_timer(2.0f), lame_kill_message_timer(1.5f),
       awesome_kill_message_timer(1.5f) {

@@ -1128,6 +1128,8 @@ void Numeric::UpdateText(void) {
     WidgetMarkDirty(this);
 }
 void Numeric::PropertyChanged(int, void*) {UpdateText();}
+// CreateWidgetFromDesc builds a spin control here, watching target's
+// backing buffer when non-empty and formatting its initial text.
 SpinCtl::SpinCtl(int x, int y, OptionValue* target, int style_id, int left, int right, int lineY)
     : UILabel(x, y, 0, style_id, 0, 0), target(target) {
     this->arrowLeftX = left;
@@ -2354,6 +2356,8 @@ void SimpleSlider::OnAddedToWindow(void) {
         AddNotify(1, focus, 4);
     }
 }
+// CreateWidgetFromDesc binds the slider to a four-byte integer from minimum to maximum - 1.
+// The slider takes its height from slider1.img when that image is available.
 IntSlider::IntSlider(int x, int y, int width, int height, int* value, int minimum, int maximum)
     : UIWidget(x, y, x + width, y + height, 0), value(value) {
     this->minimum = minimum;

@@ -296,6 +296,8 @@ public:
     virtual void Shutdown(void);
     virtual void Update(void);
 
+    // Starts a tutorial challenge for gCurrentTutorialTask and subclasses,
+    // resetting progress, timers and flags (with stuntsDone = 1) and placing tokens.
     virtual void Start(void) {
         ChallengeBase::Start();
         got = 0;
@@ -478,6 +480,8 @@ public:
     }
     virtual int Draw(int a);
     virtual int DrawResults(int a);
+    // A player stunt completes every matching requirement whose rank it meets or exceeds.
+    // Type 5 also counts for 4, and type 12 also counts for 11.
     virtual void Notify(s32 type, int car, int rank) {
         if (gCarBodies[car]->type == 'PCAR' && done < stunts.count && !IsDone()) {
             int i;

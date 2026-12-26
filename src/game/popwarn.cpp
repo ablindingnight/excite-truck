@@ -134,6 +134,8 @@ public:
         timer = 2.0f;
         nunchukAttached = HasNunchuk(chan);
     }
+    // Polls HasNunchuk for UICustom during DisplayControllerTypeWarning:
+    // resets a 2 s timer while attached, else counts down and closes the popup.
     virtual void Update(void) {
         nunchukAttached = HasNunchuk(chan);
         if (nunchukAttached) {
@@ -425,6 +427,8 @@ void ShowWiiStrap(void) {
 // The E3 track picker: cup tiles, track images and their names.
 class CupSelect : public UICustomControl {
 public:
+    // HandleE3TrackSelection builds the E3 track picker here, loading its
+    // tile art, track strip and centered 0.7-scale font for two entries.
     CupSelect(int selection) {
         tileSel = gArtGet("tile_cup_s.art");
         tile = gArtGet("tile_cup.art");

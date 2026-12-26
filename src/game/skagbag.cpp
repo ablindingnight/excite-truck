@@ -65,6 +65,8 @@ inline void SkagBag::Scatter(SkagPoint* point, int j) {
         memset(point->slots, 0, sizeof(point->slots));
     }
 
+// LoadSkagBags builds each root bag from the rad-1 node, scattering
+// ChildCount(node, 1) points and placing them in the kSkagRootSpan square.
 inline SkagBag::SkagBag(ValueNode* node)
         : DynamicSimpleArray<SkagPoint>(ChildCount(node, 1)) {
         int j = 0;

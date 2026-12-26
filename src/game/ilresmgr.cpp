@@ -154,6 +154,8 @@ public:
         }
         return l;
     }
+    // LineFor picks again when the car is due and in the region. Outside it the deadline moves
+    // one second later. Before the green flag the result always comes from car 0.
     virtual IdealLineRes* Get(int car) {
         CarLine* c = &cars[car];
         f32 now = gPhysicsTime;

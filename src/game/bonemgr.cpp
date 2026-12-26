@@ -37,6 +37,8 @@ public:
     StackAlloc(u8* b, const char* n, s32 s) : AllocBuf(n, s, b) {}
     virtual ~StackAlloc(void) { delete[] buf; }
     bool Fits(s32 a) const { return a + used + 8 <= size; }  // the block and its two words
+    // BoneMgr::NewCmd and NewWords allocate 4-byte-aligned blocks here,
+    // panicking on overflow and framing each block with header and size words.
     void* Alloc(s32 n) {
         s32 a = (n + 3) & ~3;
         if (!Fits(a)) {

@@ -640,6 +640,8 @@ class WorldMorph_ASE : public ActionSequenceEvent {
 public:
     WorldMorph_ASE(void) { state = 0; }
     virtual ~WorldMorph_ASE(void) { state = 0; }
+    // ActionSequence::Handles checks whether this world morph affects any
+    // ID in ids[0..n-1], via CheckRegionExists when grouped or direct index match.
     virtual int Handles(const int* ids, int n) {
         for (int i = 0; i < n; i++) {
             if (group) {
@@ -929,6 +931,8 @@ class EmbeddedTrackEffect_ASE : public ActionSequenceEvent {
 public:
     EmbeddedTrackEffect_ASE(void) { state = 0; }
     virtual ~EmbeddedTrackEffect_ASE(void) { state = 0; }
+    // The embedded effect loader converts length and delay from seconds to frames.
+    // A valid effect ID puts the event in state 1.
     virtual int Load(ValueNode* node) {
         f32 len = node->GetFloat("length", 0.0f);
         f32 dly = node->GetFloat("delay", 0.0f);
@@ -1288,6 +1292,8 @@ public:
         }
         return 0;
     }
+    // After the delay the trigger starts the named sequence forward with rumble disabled.
+    // The trigger finishes even if the sequence is missing.
     virtual void Update(void) {
         if (state == 2 && gPhysicsTime - start >= delay) {
             ActionSequence* sequence = LoadActionSequence(seq);

@@ -37,6 +37,8 @@ void UnloadAudioBankQueue(s32) {
 
 void SpuPlayBankSpeech(s32 a, s32 b) { StrmPlayBankSample(gSpuBank, a, b); }
 
+// SetBankVolumesForPause calls this for modes 0 and 1.
+// The null stream bank ignores both calls.
 void SpuSetBankPauseVolume(int mode, int on) {
     f32 v = mode == 1 ? 1.0f : 0.5f;
 #ifdef __MWERKS__

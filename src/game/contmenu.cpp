@@ -160,6 +160,8 @@ public:
         }
         return OptionItem::Key(key);
     }
+    // The controller menu requests rumble strength 1.0 for half a second after the test starts.
+    // It requests zero afterward, then updates the option.
     virtual void Update(void) {
         if (GetMilliseconds() / 1000.0f - start < 0.5f) {
             // NOTE (form unproven, verdict: legitimate source; Codex locator lead, 2026-11-04): the two named argument locals give the original's

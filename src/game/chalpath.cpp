@@ -371,6 +371,8 @@ struct PathScreenBuf {
         RedrawNodes();
         return 0;
     }
+    // While the player picks a challenge, PageUp opens the selected event's records.
+    // The prompt returns afterward and the UI pulse updates from elapsed time.
     static int ShowRecords(int) {
         if (gChallengePickingEvent) {
             gShowingChallengeRecords = 1;

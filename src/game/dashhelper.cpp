@@ -162,6 +162,8 @@ public:
 
 class DashSoundPlayer {
 public:
+    // CreateDashSoundPlayer builds the UI sound pool here, creating three
+    // instances each of rd_press.sfx and rd_accept.sfx and syncing volume.
     DashSoundPlayer(void) {
         int i;
         int j;
@@ -185,6 +187,8 @@ public:
             }
         }
     }
+    // The constructor and UpdateDashSoundVolume apply effects_volume to each loaded sound.
+    // The volume starts at 1.0 before the SOUND option is read.
     void UpdateVolume(void) {
         f32 vol = 1.0f;
         int i;

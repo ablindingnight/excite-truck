@@ -348,6 +348,8 @@ namespace {
 // (add_anim_to_wait_for) are waited for before the follow-up boxes.
 class ScoreAccumulator : public IContest, public UICustomControl {
 public:
+    // ShowCupEventScreen constructs this control, publishing gScoreAccumulator,
+    // setting sel and next to -1 and clearing all tally, cup and unlock flags.
     ScoreAccumulator(void) {
         gScoreAccumulator = this;
         inner = 0;

@@ -71,6 +71,8 @@ int QueryGroundAt(s16* flags, ValVec3* pos, ValVec3* normal, s32* material, f32 
     return ProjectToGround(flags, &from, pos, normal, material);
 }
 
+// Sphere collision probes 0.5 + maxDist below the point and projects it onto the ground plane.
+// The second probe starts at that projection and requests the material.
 int ProjectPointToGround(s16* flags, const ValVec3* at, ValVec3* outPos, ValVec3* outNormal, s32* material,
                          f32 maxDist) {
     ValVec3 probe_pos;

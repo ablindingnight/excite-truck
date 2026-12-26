@@ -18,6 +18,8 @@
 // Steps *out through a table of values, showing the matching label.
 class ValueMulti : public MenuWidget {
 public:
+    // ShowUnitsMenu builds this cycler from fixed label and value tables,
+    // selecting the index matching *out (or 0 if no entry matches).
     template <int N>
     ValueMulti(int* out, const FixedTable<const char*, N>& labels, const FixedTable<int, N>& values) {
         index = 0;

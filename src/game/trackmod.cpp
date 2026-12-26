@@ -136,6 +136,8 @@ public:
 public:
     XFadeList(void) { count = 0; }
     virtual void Update(MList* ctx) {}
+    // The pass 4 callback collects visible fades in list order.
+    // DrawFade draws a model only beyond its start distance.
     virtual void Draw(MList* ctx) {
         XFade* vis[48];
         int n = 0;

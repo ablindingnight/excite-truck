@@ -1501,6 +1501,8 @@ inline StaticOb::StaticOb(ObstacleObjDesc* obstacle_desc, const ValMatrix* place
     }
 }
 
+// A static obstacle registers as a shadow caster only if InitShadow succeeds.
+// Only one-sided objects join gStaticObjectList.
 inline StaticObject::StaticObject(const void* msg, const char* mdl, FacingFn fn, const ShadowDesc* s, int one_sided)
     : AnimModel(msg, mdl) {
     facing = fn;

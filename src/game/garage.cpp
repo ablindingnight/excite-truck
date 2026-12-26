@@ -170,6 +170,8 @@ namespace {
 // The slot strip: one animated slot per entry of a garage list, plus the icon frame art.
 class SlotStrip : public UICustomControl {
 public:
+    // CarSlotList's base constructor allocates n zeroed SlotAnim entries,
+    // loads caricona.art and cariconb.tex and resets the selection to 0.
     SlotStrip(int n) {
         count = n;
         slots = new ("icon") SlotAnim[count];
@@ -618,6 +620,8 @@ public:
             delete objects;
         }
     }
+    // UICustom entry hook for DisplayCarUnlockScreen: unloads any preview
+    // model, clears text and reveal state, resets hold to 20 s and hides prompts.
     virtual void Enter(void) {
         ui->UnloadModel();
         shown = -1;
@@ -763,6 +767,8 @@ class ChassisList : public SessionScreen {
 public:
     ChassisList(int n) : list(n), title("EventPath:CONGRATULATIONS") {}
     virtual ~ChassisList(void) {}
+    // Appends a chassis entry for MakeColorList and the career/challenge
+    // unlock builders, filling its special chassis name when is_extreme is set.
     virtual void Add(const char* name, int a, int is_extreme) {
         ChassisEntry* entry = &list.data[list.count++];
         SafeStrCopy(entry->name, name, sizeof(entry->name));

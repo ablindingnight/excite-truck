@@ -138,6 +138,8 @@ public:
             }
         }
     }
+    // Race-listener callback via NotifyAllListeners; records any spawned body
+    // whose descriptor name matches a TreeClass into that class's drops list.
     virtual void Added(Body* o) {
         ValueNode* n = o->Desc();
         if (n) {

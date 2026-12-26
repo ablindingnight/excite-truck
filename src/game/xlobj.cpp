@@ -72,6 +72,8 @@ struct Obj : Item {
         this->y = y;
         scale = tex_scale;
     }
+    // AddRacingLine builds this 2x4 XZ texture-projection matrix from pos,
+    // unit dir, scale and v (u centered at 0.5 across the road, v along dir).
     void SetMtx(void) {
         V2 direction = dir;
         V2 position = pos;

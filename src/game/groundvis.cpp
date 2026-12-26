@@ -218,6 +218,8 @@ inline void PushGroundNodeSize(GroundStack* s, s16 size) {
     n->size = size;
 }
 
+// SplitNode pushes one child onto the ground stack here.
+// The last two edge arguments arrive in order 3, 2 and go into their numbered slots.
 inline void PushGroundNode(GroundStack* s, s16 x, s16 y, s16 size, int morph_corner, f32 blend, u16* e0, u16* e1,
                            u16* e3, u16* e2) {
     GroundNode* n = &s->nodes[s->count++];

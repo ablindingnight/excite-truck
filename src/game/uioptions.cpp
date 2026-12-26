@@ -210,6 +210,8 @@ public:
             armed = on;
         }
     }
+    // Handles keys for UICustom in ShowOptionsMenu; Enter while armed runs
+    // ConfirmEraseBody and sets widget window result 6 on confirmation.
     virtual int Key(int key) {
         switch (key) {
         case 0xD:

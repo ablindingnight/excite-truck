@@ -85,6 +85,8 @@ public:
         SafeDelete(best);
         SafeDelete(best2);
     }
+    // PushStatInt saves a new integer record here. The popup also requires the value
+    // to beat each available comparison record.
     virtual int PushInt(long v) {
         IntStatistic* s = (IntStatistic*)stat;
         if (s->IsNewRecord(v)) {
@@ -110,6 +112,8 @@ public:
         SafeDelete(best);
         SafeDelete(best2);
     }
+    // A new time or other real record is saved here. PushStatReal shows a popup only
+    // when the value also beats each available comparison record.
     virtual int PushReal(f32 v) {
         RealStatistic* s = (RealStatistic*)stat;
         if (s->IsNewRecord(v)) {

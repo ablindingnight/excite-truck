@@ -176,6 +176,8 @@ class ProfileMenu {
 public:
     ProfileMenu() : entering(true) {}
 
+    // Runs DisplayProfileMenu's dialog, playing transition-in on first entry
+    // when enabled and transition-out (re-arming entering) on a -1 back result.
     int Show(MenuDesc& desc) {
         if (entering && gProfileMenuTransitionInEnabled) {
             UIPlayTransitionIn(desc.layout);

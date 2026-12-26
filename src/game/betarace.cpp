@@ -849,6 +849,8 @@ inline Coins::Coins(void) {
 // The race clock: time limit from the event, the finish timeout and the warning sounds.
 namespace {
 struct RaceTimer {
+    // BetaMaster's race timer reads time_limit (default 300 s) and
+    // finish_timeout, creates clocktick.sfx and timeout.sfx, and resets state.
     RaceTimer(void) {
         limit = GetEvent(GetPhysicsRaceOpts()->event)->node->GetFloat("time_limit", 300.0f);
         limit0 = limit;

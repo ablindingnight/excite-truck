@@ -308,6 +308,8 @@ public:
 // Race the pictures are loaded and never shown.
 class CourseTex : public DynoTex, public UICustomControl {
 public:
+    // ChooseMultiplayerEvent registers one preview texture per unlocked event,
+    // stripping any leading "career_" prefix from the event name.
     CourseTex(const PathEventList* unlocks) : DynoTex(unlocks->count, 0) {
         for (int i = 0; i < unlocks->count; i++) {
             char buf[0x21];

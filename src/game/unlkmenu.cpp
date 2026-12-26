@@ -30,6 +30,8 @@ namespace {
 
 class UnlockList : public UICustomControl {
 public:
+    // ShowUnlockMenu builds the unlockable list control here, loading its
+    // font and lock icon, formatting the reputation rating and logging each item.
     UnlockList(void) {
         font = gTextGetFont("uifnt.gtx");
         image = gxGetImage("chcklock.img");

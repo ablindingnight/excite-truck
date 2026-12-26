@@ -227,6 +227,8 @@ long FindSongIndex(const char *name) {
     return GetTrackMusicPresetIndex(0);
 }
 
+// Resolves a contest's configured song name for GetContestSongIndex:
+// null if missing or off, a random song if shuffled, else the stored name.
 const char *GetContestSongName(const char *name) {
     TrackMusicEntry* p = FindTrackMusicEntry(name);
     if (p != 0) {

@@ -1226,6 +1226,8 @@ struct NodeList {
         tail = &n->next;
         n->next = 0;
     }
+    // Removes and returns the front pending QueueNode for
+    // AsyncSetQueue::Process, resetting tail when the list empties.
     QueueNode* PopFront(void) {
         QueueNode* n = head;
         QueueNode* r = 0;
@@ -1427,6 +1429,8 @@ public:
             Wait(set->name);
         }
     }
+    // Scans pending sets for WaitForResource and CheckGet, returning the
+    // first queued node whose TOC contains name (or null if none does).
     QueueNode* FindNodeFor(const char* name) {
         QueueNode* found = 0;
         QueueNode* n = pending.head;
