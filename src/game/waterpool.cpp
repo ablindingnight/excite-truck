@@ -124,8 +124,8 @@ public:
     virtual s32 Name(void) = 0;
     virtual s32 Data(void) = 0;
     virtual int Unk14(void) = 0;
-    virtual void Unk18(void) = 0;
-    virtual void Unk1C(void) = 0;
+    virtual void OnBegin(void) = 0;
+    virtual void OnEnd(void) = 0;
     virtual void Show(void) = 0;
     virtual void Hide(void) = 0;
     virtual u8 Shown(void) = 0;
@@ -139,8 +139,8 @@ public:
     virtual s32 Name(void) { return name; }
     virtual s32 Data(void) { return data; }
     virtual int Unk14(void) { return 0; }
-    virtual void Unk18(void) { Begin(); }
-    virtual void Unk1C(void) { End(); }
+    virtual void OnBegin(void) { Begin(); }
+    virtual void OnEnd(void) { End(); }
     virtual void Show(void) { shown = 1; }
     virtual void Hide(void) { shown = 0; }
     virtual u8 Shown(void) { return shown; }
