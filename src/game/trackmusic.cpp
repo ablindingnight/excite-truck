@@ -1,5 +1,5 @@
 // Saved event music / SD MP3 picker menu: maps per-identity event selections to tracks or SD MP3 files.
-// Talks to: sdmp3, trackmusic, musicplr, mcsys, ident, menu; called by options/event menus.
+// Talks to: sdmp3, musicplr, mcsys, ident, menu.
 // Adapted from upstream (github.com/orangedude27/excite-truck, CC0).
 #include "game/sdmp3.h"
 #include "game/trackmusic.h"

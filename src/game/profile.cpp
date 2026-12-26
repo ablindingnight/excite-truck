@@ -1,5 +1,5 @@
 // Player profile management: loading, saving, creating, deleting, and displaying profile slots
-// on memory card. Talks to: achieve, ident, mcsys, rmemcard, uiapi, locale. Called by: popwarn.
+// on memory card. Talks to: achieve, ident, mcsys, rmemcard, uiapi, locale.
 #include "game/achieve.h"
 #include "game/mem.h"
 #include <stdio.h>

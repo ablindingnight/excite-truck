@@ -1,4 +1,4 @@
-// Wireless privacy warning shown by name entry, and memory card status registration.
+// Wireless privacy warning shown by name entry.
 // Called by: nameent. Where this unit begins and ends is unproven.
 #include "game/common.h"
 #include "game/mcstatus_runtime.h"

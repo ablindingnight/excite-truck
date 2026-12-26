@@ -1,7 +1,7 @@
 // Weather: fog, precipitation and lightning settings from the track's
 // "weather" table, the lightning flash state machine, and rain/thunder sounds.
 // Updated in the physics tick (phystask calls UpdateWeatherEffects).
-// Talks to: phystask, trkefx, sound, random; precip and sunflare read it.
+// Talks to: phystask, trkefx, sound, random.
 #include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
