@@ -102,7 +102,7 @@ void ShutdownEfxSystems(void) {
     ClearArtAnims();
     FreeShadowVolumes();
     ResetChunkSystemList();
-    InitParticleManager();
+    ShutdownParticleManager();
     FreeTrackEffectTables();
 }
 
@@ -168,7 +168,7 @@ void FreeAllEfx(void) {
 // Puts every effect back to its starting state (for a restart) and reseeds the effects random generator with 0.
 void ResetAllEfx(void) {
     InitBirdFlocks();
-    ResetAllItems();
+    ResetParticleSystems();
     ResetFireEffects();
     ResetSparkSystems();
     ResetSkidMarks();
@@ -185,9 +185,9 @@ void ResetAllEfx(void) {
     SetRandomSeed(0);
 }
 
-void EfxResetParticleTime(void) { ResetParticleTime(); }
+void EfxResetParticleTime(void) { ParticlePreUpdate(); }
 
-void EfxUpdateParticles(void) { UpdateParticleSystems(); }
+void EfxUpdateParticles(void) { ParticlePostUpdate(); }
 
 void UpdateEfxCarData(void);
 void SortEfxCars(void);

@@ -30,14 +30,14 @@
 
 struct Particle {
     Particle(void);
-    ValVec3 pos;  // offset 0x0
-    ValVec3 vel;  // offset 0xC
-    f32 birth;   // offset 0x18
-    u8 rot;      // offset 0x1C
-    u8 frame;    // offset 0x1D
-    u8 spin;     // offset 0x1E
-    f32 angVel;  // offset 0x20
-    f32 size;    // offset 0x24
+    ValVec3 pos;     // offset 0x0
+    ValVec3 vel;     // offset 0xC
+    f32 birth;       // offset 0x18
+    u8 rot;          // offset 0x1C
+    u8 frame;        // offset 0x1D
+    u8 spin;         // offset 0x1E
+    f32 angVel;      // offset 0x20
+    f32 alphaScale;  // offset 0x24
 };
 
 struct QuadBatch {
@@ -81,8 +81,8 @@ struct PartSys : PartParams {
     void Update(f32 time);
     void Draw(void);
     s32 Tex(void) const { return tex; }
-    void Add(const ValVec3* pos, const ValVec3* vel, f32 angVel, f32 size);
-    void EmitSized(const ValVec3* pos, const ValVec3* dir, f32 size);
+    void Add(const ValVec3* pos, const ValVec3* vel, f32 angVel, f32 alphaScale);
+    void EmitWithAlpha(const ValVec3* pos, const ValVec3* dir, f32 alphaScale);
     void EmitEffect(const ValVec3* pos, const ValVec3* dir, f32 scale);
     void EmitSpinning(const ValVec3* pos, const ValVec3* dir, f32 angVel);
     void Integrate(ValVec3* out, const Particle* particle, f32 age);
@@ -146,18 +146,19 @@ struct TypeTable {
 typedef void (PartSys::*DrawFn)(Particle*, int);
 
 f32 gParticleTime;  // particle clock
-u8 allow_particle_add;   // between pre- and post-update; the game's name (partemit.cpp's "allow_particle_add is false")
+// On from the pre-update to the post-update. PartSys::Add's warning names ParticlePreUpdate() and
+// ParticlePostUpdate(); the menu pair does the same job.
+u8 allow_particle_add;   // the game's name (partemit.cpp's "allow_particle_add is false")
 u8 lbl_8055F73D;  // written, never read
 PartSys* gFirstPartSys;  // first system in draw order
-u8 gPartSysNeedsSort;     // needs sorting
+u8 gPartSysNeedsSort;     // needs sorting; written, never read
 s32 lbl_8055F748;  // written, never read
 u8 gParticleAddWarned;
 
 SysList gPartSysList;    // every system, in draw order
 SysList gParamPartSysList;    // systems made from explicit params
 TypeTable gPartTypes;  // systems shared by table name
-// A buffer whose user was stripped (type unproven); the linker keeps it because this unit addresses its .bss from
-// the section start.
+// A 0x200-byte buffer whose user is gone.
 u8 lbl_804B3CC0[0x200];
 
 void ClearPartSysList(SysList* systems);
@@ -166,9 +167,14 @@ void AddToPartSysList(SysList* systems, PartSys* sys);
 int RemoveParticleSystem(SysList* systems, PartSys* sys);
 void SortPartSysByPriority(SysList* all);
 void OnPartSysCreated(const char* name, PartSys* s);
-void OnParticleManagerInit(void);
+void OnParticleManagerShutdown(void);
 
-// Empties the particle system lists and the type table, and marks the systems as needing a sort.
+// Two sets of entry points. The race calls ResetParticleGlobals, SortParticleSystems, ResetParticleSystems,
+// ParticlePreUpdate and ParticlePostUpdate (from efxman); the car-select menu calls BeginMenuParticles,
+// SortPartSystems, MenuParticlePreUpdate and MenuParticlePostUpdate (from stuntpart).
+
+// Empties the particle system lists and the type table, and marks the systems as needing a sort (gPartSysNeedsSort,
+// written, never read).
 void ResetParticleGlobals(void) {
     ClearPartSysList(&gPartSysList);
     ClearPartSysList(&gParamPartSysList);
@@ -187,11 +193,13 @@ void SortParticleSystems(void) {
     gPartSysNeedsSort = 0;
 }
 
+// The menu's ResetParticleGlobals; also sets lbl_8055F73D.
 void BeginMenuParticles(void) {
     ResetParticleGlobals();
     lbl_8055F73D = 1;
 }
 
+// The menu's copy of SortParticleSystems.
 void SortPartSystems(void) {
     if (gPartSysList.count > 0) {
         SortPartSysByPriority(&gPartSysList);
@@ -200,41 +208,45 @@ void SortPartSystems(void) {
     gPartSysNeedsSort = 0;
 }
 
-void SetParticleTimeStep(f32 time) {
+// The menu's ParticlePreUpdate: sets the particle time to the given time (the menu passes a running total)
+// and allows adding.
+void MenuParticlePreUpdate(f32 time) {
     gParticleTime = time;
     allow_particle_add = 1;
 }
 
-// Updates every particle system with the particle time.
-void UpdateAllItems(void) {
+// The menu's ParticlePostUpdate: stops adding, then updates every particle system with the particle time.
+void MenuParticlePostUpdate(void) {
     allow_particle_add = 0;
     for (int i = 0; i < gPartSysList.count; i++) {
         gPartSysList.items[i]->Update(gParticleTime);
     }
 }
 
-// Clears the type table and both system lists.
-void InitParticleManager(void) {
-    OnParticleManagerInit();
+// At race end: clears the type table and both system lists.
+void ShutdownParticleManager(void) {
+    OnParticleManagerShutdown();
     gPartTypes.Clear();
     ClearSysList(&gParamPartSysList);
     ClearSysList(&gPartSysList);
 }
 
-// Sets the particle time to 0 and resets every particle system.
-void ResetAllItems(void) {
+// For a race restart: sets the particle time to 0 and resets every particle system.
+void ResetParticleSystems(void) {
     gParticleTime = 0.0f;
     for (int i = 0; i < gPartSysList.count; i++) {
         gPartSysList.items[i]->Reset();
     }
 }
 
-void ResetParticleTime(void) {
+// Once a race frame, before UpdateAllEfx: sets the particle time to the world time and allows adding.
+void ParticlePreUpdate(void) {
     gParticleTime = GetWorldTime();
     allow_particle_add = 1;
 }
 
-void UpdateParticleSystems(void) {
+// Once a race frame, after the draw: stops adding, then updates every particle system with the particle time.
+void ParticlePostUpdate(void) {
     allow_particle_add = 0;
     for (int i = 0; i < gPartSysList.count; i++) {
         gPartSysList.items[i]->Update(gParticleTime);
@@ -311,12 +323,15 @@ void ProcessPartSystemRelease(PartSys* sys) {
     }
 }
 
+// EmitEffect at scale 1.
 void EmitParticles(PartSys* sys, const ValVec3* pos, const ValVec3* dir) { sys->EmitEffect(pos, dir, 1.0f); }
 
-void EmitDustTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 size) {
-    sys->EmitSized(pos, dir, size);
+// PartSys::EmitWithAlpha.
+void EmitDustTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 alphaScale) {
+    sys->EmitWithAlpha(pos, dir, alphaScale);
 }
 
+// PartSys::EmitSpinning; also used for water splashes and stunt sparks, not only trails.
 void EmitParticleTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel) {
     sys->EmitSpinning(pos, dir, angVel);
 }
@@ -608,7 +623,7 @@ int PowerOf4Sqrt(int n) {
 
 void OnPartSysCreated(const char* name, PartSys* s) {}
 
-void OnParticleManagerInit(void) {}
+void OnParticleManagerShutdown(void) {}
 
 struct PartTweak : TweakBase {
     virtual ~PartTweak(void);
@@ -737,12 +752,12 @@ void PartSys::Draw(void) {
 }
 
 // When the system can emit, adds a particle at the position with a velocity worked out from the direction and the
-// system's velocity scale, spread and upward kick, and the given size (no spin).
-void PartSys::EmitSized(const ValVec3* pos, const ValVec3* dir, f32 size) {
+// system's velocity scale, spread and upward kick, and the given alphaScale (no spin).
+void PartSys::EmitWithAlpha(const ValVec3* pos, const ValVec3* dir, f32 alphaScale) {
     if (CanEmit()) {
         ValVec3 velocity;
         CalcParticleVelocity(&velocity, dir, &spread, &velScale, upKick, 1.0f);
-        Add(pos, &velocity, 0.0f, size);
+        Add(pos, &velocity, 0.0f, alphaScale);
     }
 }
 
@@ -754,8 +769,8 @@ void PartSys::EmitEffect(const ValVec3* pos, const ValVec3* dir, f32 scale) {
     }
 }
 
-// When the system can emit, adds a particle like EmitSized (size 1) with the spin angVel plus a random amount
-// within the system's angSpread.
+// When the system can emit, adds a particle like EmitWithAlpha (alphaScale 1) with the spin angVel plus a random
+// amount within the system's angSpread.
 void PartSys::EmitSpinning(const ValVec3* pos, const ValVec3* dir, f32 angVel) {
     if (CanEmit()) {
         ValVec3 velocity;
@@ -786,10 +801,10 @@ static void CheckMaxParticles(s32 have, s32 want) {
     }
 }
 
-// Puts a particle born now (gParticleTime) at tail (slot 0 when empty) with pos, vel and size: type 0 takes a random
-// rot (randomRot), type 1 a random start frame (randomFrame), type 2 a random spin (randomRot) and angVel; another
-// type is fatal. Warns once when called while allow_particle_add is off.
-void PartSys::Add(const ValVec3* pos, const ValVec3* vel, f32 angVel, f32 size) {
+// Puts a particle born now (gParticleTime) at tail (slot 0 when empty) with pos, vel and alphaScale: type 0 takes a
+// random rot (randomRot), type 1 a random start frame (randomFrame), type 2 a random spin (randomRot) and angVel;
+// another type is fatal. Warns once when called while allow_particle_add is off.
+void PartSys::Add(const ValVec3* pos, const ValVec3* vel, f32 angVel, f32 alphaScale) {
     if (!allow_particle_add && !gParticleAddWarned) {
         gParticleAddWarned = 1;
         DebugPrint("%s", "particle: added particle outside of ParticlePreUpdate() and ParticlePostUpdate()");
@@ -798,7 +813,7 @@ void PartSys::Add(const ValVec3* pos, const ValVec3* vel, f32 angVel, f32 size) 
     particle.pos = *pos;
     particle.vel = *vel;
     particle.birth = gParticleTime;
-    particle.size = size;
+    particle.alphaScale = alphaScale;
     switch (type) {
     case 0:
         particle.rot = randomRot ? EfxRandomMod(4) : 0;
@@ -824,8 +839,8 @@ void PartSys::Add(const ValVec3* pos, const ValVec3* vel, f32 angVel, f32 size) 
     }
 }
 
-// The particle editor hook. The game never calls it, so the linker strips it; what
-// remains is its warning string and TweakBase's table.
+// The particle editor hook. The game never calls it, so the linker strips it; what remains is its warning string,
+// TweakBase's table, and PartTweak's vtable and methods. Only CreateEditInterface itself is gone.
 // Do not remove the construction: without it the table is missing from the linked game.
 TweakBase* CreateEditInterface(int editMode) {
     if (!editMode) {
@@ -860,8 +875,8 @@ static inline int Byte(f32 x) {
 
 
 // Draws n particles as camera-facing quads in batches of eight, each moved by Integrate for its age and sized by the
-// size terms; the colour and alpha ramps run over age / maxLife, alpha is scaled by the particle's size and faded
-// toward nearAlpha near the camera, and rot turns the texture by quarter turns.
+// size terms; the colour and alpha ramps run over age / maxLife, alpha is scaled by the particle's alphaScale and
+// faded toward nearAlpha near the camera, and rot turns the texture by quarter turns.
 void PartSys::DrawSprites(Particle* particle, int n) {
     f32 t0;
     ValMatrix* cam;
@@ -890,7 +905,7 @@ void PartSys::DrawSprites(Particle* particle, int n) {
         SubtractVec3(&d, m.pos, pos);
         f32 ratio = GetVec3SquaredLength(d) / (1.0f + farDist * farDist);
         fade = Clamp(nearAlpha + ratio * (1.0f - nearAlpha), 0.0f, 1.0f);
-        color = ARGB(Byte(particle->size * (fade * (255.0f * (alphaConst + alphaRamp * t)))),
+        color = ARGB(Byte(particle->alphaScale * (fade * (255.0f * (alphaConst + alphaRamp * t)))),
                      Byte(255.0f * (redConst + redRamp * t)),
                      Byte(255.0f * (greenConst + greenRamp * t)),
                      Byte(255.0f * (blueConst + blueRamp * t)));
@@ -938,7 +953,7 @@ void PartSys::DrawAnimated(Particle* particle, int n) {
         SubtractVec3(&d, m.pos, pos);
         f32 ratio = GetVec3SquaredLength(d) / (1.0f + farDist * farDist);
         f32 fade = Clamp(nearAlpha + ratio * (1.0f - nearAlpha), 0.0f, 1.0f);
-        u32 color = ARGB(Byte(particle->size * (fade * (255.0f * (alphaConst + alphaRamp * t)))),
+        u32 color = ARGB(Byte(particle->alphaScale * (fade * (255.0f * (alphaConst + alphaRamp * t)))),
                          Byte(255.0f * (redConst + redRamp * t)),
                          Byte(255.0f * (greenConst + greenRamp * t)),
                          Byte(255.0f * (blueConst + blueRamp * t)));
@@ -1014,7 +1029,7 @@ void PartSys::DrawRotating(Particle* particle, int n) {
         TVtx* v = q;
         for (int k = 0; k < 4; k++, v++) {
             f32 lit = 255.0f * ParticleLightFraction(v->pos, pos, inv, shade);
-            u8 al = ClampByte((int)(particle->size * (fade * (255.0f * (alphaConst + alphaRamp * t)))));
+            u8 al = ClampByte((int)(particle->alphaScale * (fade * (255.0f * (alphaConst + alphaRamp * t)))));
             u8 r = Byte(lit * (redConst + redRamp * t));
             u8 g = Byte(lit * (greenConst + greenRamp * t));
             u8 bl = Byte(lit * (blueConst + blueRamp * t));

@@ -1,8 +1,8 @@
 // Car models: the drawable car bound to a racer's physics state -
 // LOD models from "<car>.car/lod.val" (with mirror/shadow LODs and per-LOD wheel/rider flags), bone
-// surfaces, the xray efx mesh, the four wheels and the cockpit gauges (speedometer, tachometer, oil,
-// water, fuel, volt needles and the speedo slider). Car 0 draws every car each pass, the player's own
-// car last.
+// surfaces, the efx mesh (the flapping parts, from efxmesh.val), the four wheels and the cockpit gauges
+// (speedometer, tachometer, oil, water, fuel, volt needles and the speedo slider). Car 0 draws every car
+// each pass, the car the drawn view follows last.
 // CarModel::DrawModels draws all eight.
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
 #include "game/shadowvol.h"
@@ -63,11 +63,11 @@ struct CarDrawState;
 
 struct Joint;
 
-// The car lighting colours (two packed colours and an alpha).
+// The car lighting colours (two packed colours) and the saved light scale.
 struct CarTint {
-    u32 c0;     // offset 0x0
-    u32 c1;     // offset 0x4
-    f32 alpha;  // offset 0x8
+    u32 c0;               // offset 0x0
+    u32 c1;               // offset 0x4
+    f32 savedLightScale;  // offset 0x8
 };
 
 struct BoneArg {
@@ -166,7 +166,7 @@ void Gauge::Draw(const ValMatrix* f) {
 }
 
 // Reads two sample points (val1 and val2) and fits straight lines for the slider's y and z position against the source
-// value; the position values look converted from inches (the constant is 0.0254). No node means a fixed slider at zero.
+// value; the positions are given in inches. No node means a fixed slider at zero.
 void SetupNeedleSliderFromNodes(NeedleSlider* s, ValueNode* node, const char* name, const f32* src, f32 scale,
                                 f32 offset) {
     s->src = src;
@@ -198,7 +198,7 @@ void CalculateSliderPosition(NeedleSlider* s, f32* y, f32* z) {
     *z = s->bz + *s->src * s->kz;
 }
 
-// Builds the car's models from "<car>.car": waits for the resource set, loads the LODs and details, wheels and xray
+// Builds the car's models from "<car>.car": waits for the resource set, loads the LODs and details, wheels and efx
 // mesh, and takes the driver's color. Car 0 also sets the default lighting. The player's wheel follows the
 // draw_player_wheel option.
 CarModel::CarModel(CarDesc* r, const CarDef* d) {
@@ -222,7 +222,7 @@ CarModel::CarModel(CarDesc* r, const CarDef* d) {
     SafeSprintf(dir, 64, "%s.car", d->vehicleName);
     LoadDetails(d->vehicleName, d->vehicle, inst, dir);
     CreateWheels(r);
-    LoadXrayData(r, d->vehicleName, dir);
+    LoadEfxMesh(r, d->vehicleName, dir);
     gCarModels[index] = this;
     r->lodModel = lodModels[1];
     color = FindDriver(d->driver)->color;
@@ -239,7 +239,7 @@ CarModel::CarModel(CarDesc* r, const CarDef* d) {
 
 // Unloads everything the constructor loaded.
 CarModel::~CarModel(void) {
-    UnloadXray();
+    UnloadEfxMesh();
     int i;
     for (i = 0; i < numLods; i++) {
         drawModels[i] = -1;
@@ -290,7 +290,7 @@ void CarModel::UpdateLodBasedOnDistance(void) {
     }
 }
 
-f32 CarModel::ApplyLightScale(void) { return SetRenderLightScale(gCarLighting.alpha * car->light_scale); }
+f32 CarModel::ApplyLightScale(void) { return SetRenderLightScale(gCarLighting.savedLightScale * car->light_scale); }
 
 // 1 for a boosting car or the player's model (set only for a 'PCAR' in a Crush event; drawn in the second pass), else
 // 0.
@@ -300,14 +300,14 @@ int CarModel::GetDrawPass(void) {
 
 
 // Draws all cars in one call, from car 0's model: sets each LOD, then lights the cars and draws all other cars' riders,
-// then their body surfaces, then their wheels, and the car being viewed last.
-void CarModel::DrawModels(u32 pass) {
+// then their body surfaces, then their wheels, and the car being viewed last. skip_pass: the draw pass to skip.
+void CarModel::DrawModels(u32 skip_pass) {
     if (index != 0) {
         return;
     }
     CarModel** model_slot = gCarModels;
     for (int i = 0; *model_slot && i < kRaceCarSlots; model_slot++, i++) {
-        if (pass != (*model_slot)->GetDrawPass()) {
+        if (skip_pass != (*model_slot)->GetDrawPass()) {
             (*model_slot)->UpdateLodBasedOnDistance();
         }
     }
@@ -323,14 +323,14 @@ void CarModel::DrawModels(u32 pass) {
             n++;
         }
     }
-    gCarLighting.alpha = SetRenderLightScale(1.0f);
+    gCarLighting.savedLightScale = SetRenderLightScale(1.0f);
     u32 old_ambient = SetRenderAmbientColor(gCarLighting.c0);
     u32 old_light = SetRenderLightColor(gCarLighting.c1);
-    // Draw opponent riders, bone surfaces, and wheels in three passes, then draw the view car.
+    // Draw opponent riders, bone surfaces, and wheels in three loops, then draw the view car.
     for (int i = 0; i < n; i++) {
         CarModel* draw_model = list[i];
         u32 t = draw_model->GetDrawPass();
-        if (t != pass) {
+        if (t != skip_pass) {
             if (t) {
                 ApplyStuntFog(draw_model->index);
             }
@@ -343,7 +343,7 @@ void CarModel::DrawModels(u32 pass) {
     for (int i = 0; i < n; i++) {
         CarModel* draw_model = list[i];
         u32 t = draw_model->GetDrawPass();
-        if (t != pass) {
+        if (t != skip_pass) {
             if (t) {
                 ApplyStuntFog(draw_model->index);
             }
@@ -356,7 +356,7 @@ void CarModel::DrawModels(u32 pass) {
     for (int i = 0; i < n; i++) {
         CarModel* draw_model = list[i];
         u32 t = draw_model->GetDrawPass();
-        if (t != pass) {
+        if (t != skip_pass) {
             if (t) {
                 ApplyStuntFog(draw_model->index);
             }
@@ -367,7 +367,7 @@ void CarModel::DrawModels(u32 pass) {
         }
     }
     u32 t = mine->GetDrawPass();
-    if (t != pass) {
+    if (t != skip_pass) {
         if (t) {
             ApplyStuntFog(mine->index);
         }
@@ -376,7 +376,7 @@ void CarModel::DrawModels(u32 pass) {
             RestoreStuntFog();
         }
     }
-    SetRenderLightScale(gCarLighting.alpha);
+    SetRenderLightScale(gCarLighting.savedLightScale);
     SetRenderLightColor(old_light);
     SetRenderAmbientColor(old_ambient);
 }
@@ -435,7 +435,7 @@ void CarModel::DrawBoneSurfs(void) {
             }
         }
     }
-    DrawXrayMesh();
+    DrawEfxMesh();
 }
 
 // Draws the four spinning wheels.
@@ -448,7 +448,7 @@ void CarModel::DrawWheels(void) {
 }
 
 // The viewed car: when the camera shows the body, the rider and body (and wheels for LODs without a mirror); when it
-// shows the suspension instead, the wheel spin is updated and the xray suspension is drawn.
+// shows the suspension instead, the wheels are drawn at LOD 0 and the xray suspension is drawn.
 void CarModel::DrawViewDetails(void) {
     if (ViewShowsCarBody(-1)) {
         DrawRider();
@@ -461,15 +461,16 @@ void CarModel::DrawViewDetails(void) {
     } else if (ViewShowsCarSuspension(-1) || gCarModelUpdateForced) {
         ApplyLightScale();
         for (int i = 0; i < 4; i++) {
-            wheels[i]->UpdateSpin(car->wheels[i].angle);
+            wheels[i]->DrawLod0(car->wheels[i].angle);
         }
         DrawXraySusp();
     }
 }
 
-// Draws the xray (x-ray style) mesh over the body, for LODs 0 to 2, posing it with the camera-facing vector.
-void CarModel::DrawXrayMesh(void) {
-    if (xray != -1 && curLod <= 2) {
+// Draws the efx mesh (the flapping parts, from efxmesh.val) over the body, for LODs 0 to 2, posing it with the
+// camera-facing vector.
+void CarModel::DrawEfxMesh(void) {
+    if (efxModel != -1 && curLod <= 2) {
         CarDrawState* c = car;
         ValVec3 v;
         MulVecT(&v, &GetCameraMatrix()->rot.x, &c->pose.rot);
@@ -477,11 +478,11 @@ void CarModel::DrawXrayMesh(void) {
         *facing_vector = v;
         facing_vector = &car->meshPoints[facingNeg];
         ScaleVector(facing_vector, v, -1.0f);
-        s32 h = (s32)mrCreateBoneVectorCommand(1, &car->meshPoints[1], xrayBones);
+        s32 h = (s32)mrCreateBoneVectorCommand(1, &car->meshPoints[1], numEfxBones);
         if (curLod <= 1 && !(car->flags & 0x20)) {
-            DrawModelMasked(xray, &scaled, h, suspGroup);
+            DrawModelMasked(efxModel, &scaled, h, groupMask);
         } else {
-            DrawModelMasked(xray, &frame, h, xrayMask);
+            DrawModelMasked(efxModel, &frame, h, suspGroupMask);
         }
     }
 }
@@ -497,9 +498,9 @@ void CarModel::DrawSecondPass(void) {
 // For the car being viewed from the dashboard view, draws the dashboard on top of the scene.
 void CarModel::PostDraw(void) {
     if (index == GetViewCar(-1) && ViewShowsDashboard(-1)) {
-        gCarLighting.alpha = SetRenderLightScale(car->light_scale);
+        gCarLighting.savedLightScale = SetRenderLightScale(car->light_scale);
         DrawDashboardOverlay();
-        SetRenderLightScale(gCarLighting.alpha);
+        SetRenderLightScale(gCarLighting.savedLightScale);
     }
 }
 
@@ -620,13 +621,14 @@ void CarModel::Set(const AnimSlot* s) {
     }
 }
 
-// Draws the car's shadow volume from the LOD set by distance (none when too far, or for the viewed car when the view
-// hides its shadow). The volume is stretched by how far the car is above the ground and by the light angle.
+// Draws the car's shadow volume with the last shadow LOD whose start distance the car has passed (none when the car
+// is nearer than the first one's, and none for the viewed car when the view hides its shadow). The volume is
+// stretched by how far the car is above the ground and by the light angle.
 void CarModel::DrawShadow(void) {
     f32 r = GetViewAspectScale(-1);
     f32 s = Sq(r);
-    f32 scale = GetSquaredDistanceToCamera(&frame.pos);
-    s = scale * s;
+    f32 dist_sq = GetSquaredDistanceToCamera(&frame.pos);
+    s = dist_sq * s;
     int i = numShadows - 1;
     while (i >= 0 && s < Sq(shadows[i].dist)) {
         i--;
@@ -813,9 +815,9 @@ void CarModel::CreateWheels(CarDesc* r) {
     }
 }
 
-// Reads the "boneset" node of "<name>.car/efxmesh.val" into the model (the xray model, facing, bone and suspension
-// values) and r->xrayMesh; without it, xray is -1, xrayBones 0 and xrayMesh empty.
-void CarModel::LoadXrayData(CarDesc* r, const char* name, const char* dir) {
+// Reads the "boneset" node of "<name>.car/efxmesh.val" into the model (the efx model, facing, bone and suspension
+// values) and r->efxMesh; without it, efxModel is -1, numEfxBones 0 and efxMesh empty.
+void CarModel::LoadEfxMesh(CarDesc* r, const char* name, const char* dir) {
     char values_path[256];
     SafeSprintf(values_path, 256, "%s.car/efxmesh.val", name);
     ValueTable* table = TryLoadValueTable(values_path);
@@ -823,29 +825,29 @@ void CarModel::LoadXrayData(CarDesc* r, const char* name, const char* dir) {
         ValueNode* node = table->FindChild("boneset");
         char model_path[256];
         SafeSprintf(model_path, 256, "%s.car/%s", name, node->GetValue("model_name"));
-        xray = mrModelLoad(model_path, 0, dir);
+        efxModel = mrModelLoad(model_path, 0, dir);
         facingPos = node->GetIntValue("facing_pos");
         facingNeg = node->GetIntValue("facing_neg");
-        xrayBones = node->GetIntValue("num_bones");
+        numEfxBones = node->GetIntValue("num_bones");
         if (node->Has("group_mask")) {
-            suspGroup = ParseHexMask(node->GetValue("group_mask"));
+            groupMask = ParseHexMask(node->GetValue("group_mask"));
         } else {
-            suspGroup = 0xFFFFFFFF;
+            groupMask = 0xFFFFFFFF;
         }
-        xrayMask = 1 << node->GetIntValue("suspension_group");
-        SafeSprintf(r->xrayMesh, 32, "%s.car/%s", name, node->GetValue("mesh_name"));
+        suspGroupMask = 1 << node->GetIntValue("suspension_group");
+        SafeSprintf(r->efxMesh, 32, "%s.car/%s", name, node->GetValue("mesh_name"));
         FreeValueTable(table);
     } else {
-        xray = -1;
-        xrayBones = 0;
-        r->xrayMesh[0] = 0;
+        efxModel = -1;
+        numEfxBones = 0;
+        r->efxMesh[0] = 0;
     }
 }
 
-void CarModel::UnloadXray(void) {
-    if (xray != -1) {
-        mrModelUnload(xray);
-        xray = -1;
+void CarModel::UnloadEfxMesh(void) {
+    if (efxModel != -1) {
+        mrModelUnload(efxModel);
+        efxModel = -1;
     }
 }
 
@@ -886,6 +888,8 @@ struct PlayerCarDrawState : CarDrawState {
     s32 carIndex;  // offset 0xFA8
 };
 
+// The ghost car: world.cpp's CreateRaceCars makes a PlayerCarModel ("GhostCarObject") for a type 'S' def, but such
+// a def panics first, so it is never built.
 PlayerCarModel::PlayerCarModel(CarDesc* r, CarDef* d) : CarModel(r, d) {}
 
 PlayerCarModel::~PlayerCarModel(void) {}

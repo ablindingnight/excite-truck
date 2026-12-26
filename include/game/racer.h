@@ -14,7 +14,7 @@ struct CarDesc : RigidDesc {  // kind: 'PCAR' for a player's car; size: sizeof(C
     s32 index;         // offset 0xE0
     s32 lodModel;      // offset 0xE4
     s32 color;         // offset 0xE8
-    char xrayMesh[32]; // offset 0xEC
+    char efxMesh[32];  // offset 0xEC
     f32 wheelSize[4];  // offset 0x10C
 };
 

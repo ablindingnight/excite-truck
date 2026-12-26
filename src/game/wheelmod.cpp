@@ -1,7 +1,8 @@
 // WheelMod models ("wheelmod"): wheel classes loaded from "<class>.val" (tire/rim
 // diameter and width, up to 8 distance LODs of left/right models in slow- and fast-spin remaps, and a
 // shadow), the wheels of each car (registered per car and wheel slot), their pose from the car's wheel
-// state, LOD/shadow drawing, and an animation object that draws an attached car wheel.
+// state, LOD/shadow drawing, and WheelAnim, which draws a wheel knocked off a car (a loose wheel) with
+// that car's wheel model.
 // Talks to: carmodel, model, res, world, ground.
 #include <math.h>
 #include "game/shadowvol.h"
@@ -78,10 +79,10 @@ s32 gWheelClassCount;          // classes loaded
 WheelMod* gWheelMods[64];   // by car * 4 + wheel
 
 void InitializeWheelClassTabs(void);
-void UnloadWheelLodModels(void);
+void FreeWheelClasses(void);
 void ClearWheelModTable(void);
 void CheckWheelsFreed(void);
-WheelClass* FindOrCreateWheel(const char* name);
+WheelClass* FindOrLoadWheelClass(const char* name);
 s32 GetWheelSlotIndex(s32 car, s32 index);
 u32 CreateModelMaskFromState(u32 state);
 
@@ -92,7 +93,7 @@ void InitWheelMods(void) {
 
 void FreeWheelMods(void) {
     CheckWheelsFreed();
-    UnloadWheelLodModels();
+    FreeWheelClasses();
 }
 
 WheelMod* CreateWheelMod(const char* cls, s32 car, s32 index) {
@@ -255,7 +256,7 @@ void LoadWheelClassData(WheelClass* wheel_class, const char* name) {
 }
 
 // Returns the loaded wheel class whose name matches (ignoring case), else loads one into the next gWheelClasses slot.
-WheelClass* FindOrCreateWheel(const char* name) {
+WheelClass* FindOrLoadWheelClass(const char* name) {
     for (int i = 0; i < gWheelClassCount; i++) {
         if (!strcasecmp(gWheelClasses[i].name, name)) {
             return &gWheelClasses[i];
@@ -295,7 +296,7 @@ void WheelModStripped(void) { GamePanic("wheelmod: can't change classes of an at
 
 // Unloads every loaded class's lod models (slow and fast, both sides, where not -1) and its shadow models, then
 // deletes gWheelClasses and sets the class count to 0.
-void UnloadWheelLodModels(void) {
+void FreeWheelClasses(void) {
     for (int i = 0; i < gWheelClassCount; i++) {
         WheelLod* lods = gWheelClasses[i].lods;
         for (int l = 0; l < gWheelClasses[i].numLods; l++) {
@@ -320,7 +321,7 @@ void UnloadWheelLodModels(void) {
 // Finds or loads the named class, sets side 0 for wheel indices 0 and 2 (else 1), clears detached, sets an identity
 // mtx and registers in gWheelMods by car and wheel index (panics on a duplicate).
 WheelMod::WheelMod(const char* name, s32 car_index, s32 i) {
-    cls = FindOrCreateWheel(name);
+    cls = FindOrLoadWheelClass(name);
     int left = 0;
     state = 0;
     car = car_index;
@@ -331,11 +332,11 @@ WheelMod::WheelMod(const char* name, s32 car_index, s32 i) {
     side = !left;
     detached = 0;
     mtx.Identity();
-    CheckEntryDuplicate();
+    Register();
 }
 
 WheelMod::WheelMod(const char* name) {
-    cls = FindOrCreateWheel(name);
+    cls = FindOrLoadWheelClass(name);
     state = 0;
     car = -1;
     index = -1;
@@ -346,11 +347,12 @@ WheelMod::WheelMod(const char* name) {
 
 WheelMod::~WheelMod(void) {
     if (!detached) {
-        ValidateEntry();
+        Unregister();
     }
 }
 
-// Poses the wheel from 'wheel_state' in the car frame 'car_frame', scaled by 'scale'.
+// Poses the wheel from 'wheel_state' in the car frame 'car_frame', scaled by 'scale'. A wheel knocked off the car
+// (flag 8) only gets state 3, and mtx keeps its last pose on the car.
 void WheelMod::PoseFromState(const CarDrawWheel* wheel_state, const ValMatrix* car_frame, f32 scale) {
     if (wheel_state->flags & 8) {
         state = 3;
@@ -383,13 +385,13 @@ void WheelMod::PoseFromState(const CarDrawWheel* wheel_state, const ValMatrix* c
 
 void WheelMod::DrawSpinning(f32 unused, int lod0) {
     if (state != 3) {
-        RotateForSpin(lod0 ? 0 : GetLODFromDistance(&mtx.pos), spin);
+        DrawLod(lod0 ? 0 : GetLODFromDistance(&mtx.pos), spin);
     }
 }
 
-void WheelMod::UpdateSpin(f32 unused) {
+void WheelMod::DrawLod0(f32 unused) {
     if (state != 3) {
-        RotateForSpin(0, spin);
+        DrawLod(0, spin);
     }
 }
 
@@ -413,16 +415,17 @@ void WheelMod::DrawShadowLod(f32 d2, f32 height) {
     DrawModelShadowVolume(shadow->lods[i].model, &mtx, -1, shadow->baseLen + height);
 }
 
-void WheelMod::DrawShadow(const ValMatrix* wheel_frame, f32 height) {
+void WheelMod::DrawShadow(const ValMatrix* wheel_frame, f32 length) {
     if (cls->shadow.count > 0) {
-        DrawModelShadowVolume(cls->shadow.lods[0].model, wheel_frame, -1, height);
+        DrawModelShadowVolume(cls->shadow.lods[0].model, wheel_frame, -1, length);
     }
 }
 
 
 // Picks the highest shadow lod whose dist is at most the wheel's squared camera distance (times the squared view
 // aspect scale); under offDist2, if wheel_frame is above the ground found with hint, draws its volume there, of
-// length baseLen + that height.
+// length baseLen + that height. The distance is taken at mtx.pos, not wheel_frame: for a knocked-off wheel that is
+// where it last was on the car (PoseFromState stops updating mtx).
 void WheelMod::DrawGroundShadow(const ValMatrix* wheel_frame, s16 hint) {
     WheelShadow* s = &cls->shadow;
     f32 zoom = GetViewAspectScale(-1);
@@ -459,7 +462,7 @@ int WheelMod::GetLODFromDistance(const ValVec3* pos) {
 
 // Draws lod's slow or fast (bit 0x10 of state) model for the wheel's side at a copy of mtx, turned about x by
 // spin_angle (negated except for wheel indices 0 and 2) when the lod has spin, with rot.x scaled by the class scale.
-void WheelMod::RotateForSpin(int lod, f32 spin_angle) {
+void WheelMod::DrawLod(int lod, f32 spin_angle) {
     int left = index == 0 || index == 2;
     u32 fast = (state >> 4) & 1;
     WheelLod* l = &cls->lods[lod];
@@ -490,7 +493,7 @@ void CheckWheelsFreed(void) {
 
 WheelMod* GetWheelMod(s32 car, s32 index) { return gWheelMods[GetWheelSlotIndex(car, index)]; }
 
-void WheelMod::CheckEntryDuplicate(void) {
+void WheelMod::Register(void) {
     s32 i = GetWheelSlotIndex(car, index);
     if (gWheelMods[i]) {
         GamePanic("wheelmod: duplicate wheel entry: car %d, wheel %d", car, index);
@@ -498,7 +501,7 @@ void WheelMod::CheckEntryDuplicate(void) {
     gWheelMods[i] = this;
 }
 
-void WheelMod::ValidateEntry(void) {
+void WheelMod::Unregister(void) {
     s32 i = GetWheelSlotIndex(car, index);
     if (!gWheelMods[i]) {
         GamePanic("wheelmod: could not find wheel entry: car %d, wheel %d", car, index);

@@ -2425,11 +2425,11 @@ void CarBody::AddTuningEntries(TweakVisitor* tune_sink) {
     tune_sink->Add("Tire Slip", &body->slip, "", 0.1f, 6.0f, 0.1f);
 }
 
-// Loads the body's mesh from cfg->xrayMesh, with a body particle system when it has verts and an aerial one when it has
-// nAerials (each 0 otherwise); with no xrayMesh named, all three are 0.
+// Loads the body's mesh from cfg->efxMesh, with a body particle system when it has verts and an aerial one when it has
+// nAerials (each 0 otherwise); with no efxMesh named, all three are 0.
 void CarBody::LoadMesh(const CarDesc* cfg) {
-    if (cfg->xrayMesh[0]) {
-        CarMesh* m = LoadCarMesh(cfg->xrayMesh);
+    if (cfg->efxMesh[0]) {
+        CarMesh* m = LoadCarMesh(cfg->efxMesh);
         mesh = m;
         if (m->nVerts > 0) {
             body_particle_system = CreatePSysObjFromDesc(m);

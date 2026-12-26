@@ -583,9 +583,9 @@ void RestoreStuntFog(void) {
     SetFogEnabled(gSavedStuntFogEnabled);
 }
 
-void SetMenuParticleTimeStep(f32 t) { SetParticleTimeStep(t); }
+void SetMenuParticleTimeStep(f32 t) { MenuParticlePreUpdate(t); }
 
-void UpdateMenuParticles(void) { UpdateAllItems(); }
+void UpdateMenuParticles(void) { MenuParticlePostUpdate(); }
 
 void InitUIStuntEmitters(void) {
     BeginMenuParticles();

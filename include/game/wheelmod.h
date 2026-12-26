@@ -14,23 +14,23 @@ struct WheelMod {
     ~WheelMod(void);
     void PoseFromState(const CarDrawWheel* wheel_state, const ValMatrix* car_frame, f32 scale);
     void DrawSpinning(f32 unused, int lod0);
-    void UpdateSpin(f32 unused);
+    void DrawLod0(f32 unused);
     void DrawModel(const ValMatrix* wheel_frame);
     void DrawShadowLod(f32 d2, f32 height);
-    void DrawShadow(const ValMatrix* wheel_frame, f32 height);
+    void DrawShadow(const ValMatrix* wheel_frame, f32 length);
     void DrawGroundShadow(const ValMatrix* wheel_frame, s16 hint);
     int GetLODFromDistance(const ValVec3* pos);
-    void RotateForSpin(int lod, f32 spin_angle);
-    void CheckEntryDuplicate(void);
-    void ValidateEntry(void);
+    void DrawLod(int lod, f32 spin_angle);
+    void Register(void);
+    void Unregister(void);
     f32 GetTireRadius(void);
 
     WheelClass* cls;  // offset 0x0
-    u32 state;        // offset 0x4: 3 = hidden, 0x10 = fast
+    u32 state;        // offset 0x4: 3 = knocked off the car, so not drawn on it; 0x10 = fast
     s32 car;          // offset 0x8
     s32 index;        // offset 0xC
     s32 side;         // offset 0x10: 0 left, 1 right
-    u8 detached;      // offset 0x14
+    u8 detached;      // offset 0x14: not a car's wheel (CarUIModel's preview wheels)
     ValMatrix mtx;    // offset 0x18
     f32 spin;         // offset 0x48
 };

@@ -77,20 +77,20 @@ public:
     void UpdateLodBasedOnDistance(void);
     f32 ApplyLightScale(void);
     int GetDrawPass(void);
-    void DrawModels(u32 pass);
+    void DrawModels(u32 skip_pass);
     void DrawRider(void);
     void DrawBoneSurfs(void);
     void DrawWheels(void);
     void DrawViewDetails(void);
-    void DrawXrayMesh(void);
+    void DrawEfxMesh(void);
     void DrawDashboardOverlay(void);
     void DrawXraySusp(void);
     s32 GetSecondLodModel(void);
     f32 GetWheelTireRadius(int wheel_index);
     void LoadDetails(const char* name, s32 x, s32 inst, const char* dir);
     void CreateWheels(CarDesc* r);
-    void LoadXrayData(CarDesc* r, const char* name, const char* dir);
-    void UnloadXray(void);
+    void LoadEfxMesh(CarDesc* r, const char* name, const char* dir);
+    void UnloadEfxMesh(void);
     void InitializeDashboardGauges(u8* data);
 
     CarDrawState* car;          // offset 0x3C
@@ -128,12 +128,12 @@ public:
     ShadowLod shadows[16];  // offset 0x400
     s32 numShadows;         // offset 0x480
     f32 shadowRadius;       // offset 0x484
-    s32 xray;               // offset 0x488
+    s32 efxModel;           // offset 0x488
     s32 facingPos;          // offset 0x48C
     s32 facingNeg;          // offset 0x490
-    s32 xrayBones;          // offset 0x494
-    u32 suspGroup;          // offset 0x498
-    u32 xrayMask;           // offset 0x49C
+    s32 numEfxBones;        // offset 0x494
+    u32 groupMask;          // offset 0x498
+    u32 suspGroupMask;      // offset 0x49C
     ValMatrix scaled;           // offset 0x4A0
     f32 scale;              // offset 0x4D0
     WheelMod* wheels[4];        // offset 0x4D4
