@@ -1,6 +1,6 @@
-// Files: the file id table over the file systems (the disc, and
-// "nand:"/"sd:" paths on their own file systems), with reads, writes, printf and directory search.
-// Talks to: filecd (disc) and the NAND and SD layers; used by res and the save code.
+// Files: the file id table over the file systems (the disc; "nand:" and "sd:" paths would go to their own file
+// systems, but the game never makes either), with reads, writes, printf and directory search.
+// Talks to: filecd (disc) and sysconfig's CreateSdFileSystem (which returns 0); used by res and the save code.
 #include <stdio.h>
 #include <string.h>
 #include <stdarg.h>
@@ -84,6 +84,8 @@ FileSystem* GetFileSystemForPath(const char* path) {
 
 FileFinder* GetDefaultFileFinder(void) { return GetFileSystem(NULL)->Finder(); }
 
+// The slot for file id; panics on a bad file_id or a slot not in use. The range test lets 16 through, one past the
+// 16 slots.
 FileEntry* ValidateFileEntry(int id, const char* file, int line) {
     if (id < 0 || id == -1 || id > 0x10) {
         GamePanic("file: bad file_id %d (%s, %d)", id, file, line);
@@ -135,7 +137,8 @@ int AddFileEntry(const char* name, File* file) {
     return -1;
 }
 
-// Creates the file through GetFileSystem; returns its number, or -1 on failure.
+// Creates the file through GetFileSystem (so a plain name goes to the disc, which cannot create files); returns its
+// number, or -1 on failure.
 int FileCreate(const char* name) {
     File* file = GetFileSystem(name)->Create(name);
     if (file) {
@@ -177,8 +180,8 @@ void ReadFileBuffer(int id, void* buf, s32 len) {
     }
 }
 
-// Reads until *len bytes are read, the file ends or a read fails; *len gets the count read (negative after a failed
-// read).
+// Reads until a read returns 0 or less: the file ends, a read fails, or the 0-byte read that follows the last of the
+// *len bytes; *len gets the count read (negative after a failed read).
 void FileReadBytes(int id, void* buf, s32* len) {
     FileEntry* entry = ValidateFileEntry(id, "file.cpp", 322);
     s32 want = *len;

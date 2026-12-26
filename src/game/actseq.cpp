@@ -51,7 +51,6 @@
 // Unit-local vector with constructors (port ODR: the SDK and other units define a different Vec).
 // A ValVec3 with constructors: the dir2 default copies dir1 as its base vector (aids cleanup 2026-11-30).
 
-// Copies at most n - 1 characters and always terminates.
 
 class Body;
 class SurfBody;

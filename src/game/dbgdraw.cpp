@@ -1,4 +1,4 @@
-// Debug drawing: a basis from a direction, wire boxes along a frame, arrow
+// Debug drawing: a basis from a direction, boxes along a frame, arrow
 // heads, camera-facing triangles, axis tripods and a scaled "sphere.mod" drawn at a point, all with the
 // "white_zr.tex" texture.
 // Talks to: mrender, model, texture.
@@ -53,10 +53,10 @@ void BuildBasisFromDirection(const ValVec3* dir, Mat3* out) {
 // Halves red, green and blue and keeps the alpha.
 u32 HalveColor(u32 color) { return ((color >> 1) & 0x7F7F7F) | (color & 0xFF000000); }
 
-// Wire box of the unit cube [-1,1]^3 placed by the frame: c0 for the -z face, c1 for the edges along z
-// and the +z face.
+// Solid box of the unit cube [-1,1]^3 placed by the frame: c0 on the -z face, c1 on the +z face, the sides
+// shading from c0 to c1.
 
-void DrawDebugFrameAxes(const ValMatrix* m, u32 c0, u32 c1) {
+void DrawDebugFrameBox(const ValMatrix* m, u32 c0, u32 c1) {
     BeginTexturedDrawWorld(gDebugWhiteTexture);
     if (BeginStripDraw(0x11)) {
         ValVec3 pos;
@@ -110,7 +110,7 @@ void FreeDebugGeometry(void) {
     mrModelUnload(gDebugSphereModel);
 }
 
-// Arrow head (a four-sided pyramid) at pos pointing along dir.
+// Arrow head (two crossed triangles) at pos pointing along dir.
 void DrawDebugArrow(const ValVec3* pos, const ValVec3* dir, f32 size, u32 color) {
     Mat3 basis;
     TVtx vertices[5];
@@ -141,7 +141,7 @@ void DrawDebugArrow(const ValVec3* pos, const ValVec3* dir, f32 size, u32 color)
     ResetTevAlpha();
 }
 
-// Draws sphere.mod scaled to the radius at the point.
+// Draws sphere.mod scaled to the radius at the point; the color argument is ignored.
 void DrawDebugSphere(const ValVec3* pos, f32 radius, u32) {
     ValMatrix frame;
     frame.rot.SetScale(radius / gDebugSphereRadius);
@@ -162,7 +162,7 @@ void DrawDebugBox(const ValVec3* a, const ValVec3* b, f32 width, u32 c0, u32 c1)
     SetLength(&f.rot.x, width / 2);
     SetLength(&f.rot.y, width / 2);
     AddVec3(&f.pos, *a, f.rot.z);
-    DrawDebugFrameAxes(&f, c0, c1);
+    DrawDebugFrameBox(&f, c0, c1);
 }
 
 // A line as a thin box from a to b.
@@ -212,12 +212,12 @@ void DrawAxisIndicator(const ValMatrix* m, f32 len, f32 width) {
     DrawLineSegment(&m->pos, &p, 0xFF0000FF, width);
 }
 
-// Draws the wire box of a frame with each axis scaled.
+// Draws the box of a frame with each axis scaled.
 void ScaleAndDrawDebugFrame(const ValMatrix* m, f32 sx, f32 sy, f32 sz, u32 color) {
     ValMatrix f;
     f.pos = m->pos;
     ScaleVector(&f.rot.x, m->rot.x, sx);
     ScaleVector(&f.rot.y, m->rot.y, sy);
     ScaleVector(&f.rot.z, m->rot.z, sz);
-    DrawDebugFrameAxes(&f, color, color);
+    DrawDebugFrameBox(&f, color, color);
 }

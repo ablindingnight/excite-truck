@@ -177,7 +177,7 @@ UILayout* BuildMenuLayout(const MenuDesc* desc) {
             elem->dy = 35;
             strcpy(elem->style, item->name);
             strcpy(elem->name, "text");
-        } else if (t == 10) {
+        } else if (t == UIMAP_STRING_LIST) {
             elem = &f->descs[n++];
             elem->type = kWidgetListBox;
             elem->x = 200;
@@ -186,7 +186,7 @@ UILayout* BuildMenuLayout(const MenuDesc* desc) {
             elem->dy = 80;
             strcpy(elem->style, item->name);
             row_step = elem->dy + 5;
-        } else if (t == 5) {
+        } else if (t == UIMAP_CONTROL) {
             if (item->name) {
                 elem = &f->descs[n++];
                 elem->type = kWidgetCustom;

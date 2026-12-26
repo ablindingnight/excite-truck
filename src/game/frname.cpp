@@ -1,5 +1,5 @@
-// Friendly name screen: the player name entry ("friendly_name") with the car icons ("caricona.art",
-// "caricons0.tex", ...). Called by: recscreen.
+// Stunt records screen ("tricks.lyt"): each best stunt record with where it was set ("friendly_name") and its car
+// icon ("caricona.art", "caricons0.tex", ...). Called by: recscreen.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -28,15 +28,14 @@
 
 
 
-// Copies at most n - 1 characters and always terminates.
 #include "game/strcopy.h"
-void* gFriendlyNames;  // the FriendlyNames state on the screen's stack, while there is one
+void* gGroupHider;  // the GroupHider state on the screen's stack, while there is one
 
 
 // A record line's car icon menu state (shared layout with recscreen).
 #include "game/recordicon.h"
 
-// One stat record line on the friendly-name screen.
+// One stunt record line on the stunt records screen.
 struct RecordLine {
     RecordLine(void);
     void FindBest(u32 type);
@@ -63,16 +62,16 @@ struct CarIconTable;
 #include "game/statistic.h"
 
 // The HUD groups the stunt-records screen hides, a menu state built and torn down on the screen's stack
-// (gFriendlyNames points at it).
-class FriendlyNames : public UICustomControl {
+// (gGroupHider points at it).
+class GroupHider : public UICustomControl {
 public:
-    FriendlyNames(void) {
-        gFriendlyNames = this;
+    GroupHider(void) {
+        gGroupHider = this;
     }
-    virtual ~FriendlyNames(void) { gFriendlyNames = 0; }
+    virtual ~GroupHider(void) { gGroupHider = 0; }
     virtual void Enter(void);
 
-    FixedSimpleArray<int, 30> names;  // offset 0x18
+    FixedSimpleArray<int, 30> groups;  // offset 0x18
 };
 
 
@@ -80,8 +79,8 @@ public:
 static inline void HideOtherDifficulties(int line, RecordLine* l) {
     for (int d = 0; d < 3; d++) {
         if (d != l->difficulty) {
-            FriendlyNames* names = (FriendlyNames*)gFriendlyNames;
-            names->names.Push(line + 1 + d * 10);
+            GroupHider* hider = (GroupHider*)gGroupHider;
+            hider->groups.Push(line + 1 + d * 10);
         }
     }
 }
@@ -100,7 +99,7 @@ void RunStuntRecordsScreen(void) {
     for (int i = 0; i < sizeof(lines) / sizeof(lines[0]); i++) {
         lines[i].widget.icons = gCarIcons;
     }
-    FriendlyNames hider;
+    GroupHider hider;
     lines[0].FindBest(kStatJump);
     HideOtherDifficulties(0, &lines[0]);
     lines[1].FindBest(kStatDrift);
@@ -158,7 +157,8 @@ void RunStuntRecordsScreen(void) {
 
 
 
-// Starts a stunt record line blank with its car icon hidden; RunStuntRecordsScreen fills five of its seven lines.
+// Starts a stunt record line blank with its car icon hidden; RunStuntRecordsScreen fills five of its seven lines
+// (tricks.lyt has widgets for five).
 RecordLine::RecordLine(void) {
     label = "";
     SafeStrCopy(value, "", 0x14);
@@ -245,8 +245,8 @@ void RecordIcon::Draw(void) {
     DrawCarIcon(sx, sy, fw, fh, e, c);
 }
 
-void FriendlyNames::Enter(void) {
-    for (int i = 0; i < names.count; i++) {
-        UIHideGroup(names[i]);
+void GroupHider::Enter(void) {
+    for (int i = 0; i < groups.count; i++) {
+        UIHideGroup(groups[i]);
     }
 }

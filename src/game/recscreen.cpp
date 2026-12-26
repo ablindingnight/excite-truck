@@ -83,7 +83,6 @@ void HandleRecordsMenu(void) {
     }
 }
 
-// Copies at most n - 1 characters and always terminates.
 
 
 

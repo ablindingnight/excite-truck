@@ -2,6 +2,7 @@
 // by a hitch constraint between the "hitch" joints of the two models (or fixed offsets for the
 // alternative low hitch). The trailer's yaw is damped towards the car's; if the hitch stays stretched
 // for 5 seconds while the car is moving it is reglued behind the car.
+// FillCarDefs makes trailers only for race type bits 0x1000 and 0x400, which none of the four event types has.
 // Talks to: carbody (base), joint, rigid, phystask, obstacles.
 #include "game/mem.h"
 #include "game/common.h"
@@ -28,18 +29,6 @@
 #include "game/trailer.h"
 #include "game/physmsg.h"
 
-
-                   
-struct Joint;
-  // joint position
-
-class CarBody;
-
-struct RVec3;
-struct RPacket;
-struct BodyDesc;
-
-
 class Trailer : public CarBody {
 public:
     Trailer(void);
@@ -55,7 +44,7 @@ public:
     RVec3 hitchCar;     // offset 0x2748: on the car
     CarBody* car;      // offset 0x2754
     f32 slack;         // offset 0x2758: time the hitch has been stretched
-    u8 detached;       // offset 0x275C
+    u8 detached;       // offset 0x275C: only ever set to 0
     u8 low;            // offset 0x275D: alternative (low) hitch
 };
 
@@ -198,7 +187,10 @@ void Trailer::Reset(void) {
     Reglue();
 }
 
-// inline: only the vtable refers to it
+// Damps the trailer's yaw rate towards the car's. On the high hitch it steers straight; on the low one it steers by
+// the car's sideways offset, its own yaw rate and the speed difference along its length. It steps the hitch spring
+// and reglues after 5 s stretched with the car over 5 mph; the low hitch also posts its two ends as a fence message
+// and clears both bodies' stuck state.
 inline void Trailer::Update(void) {
     RVec3 torque;
     RVec3 dav;

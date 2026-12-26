@@ -1,6 +1,7 @@
 // Minimal world: a tiny rigid-body sandbox where trucks are dropped on a
-// ring of radius 325 around the origin and kept circling at a set speed. The slot table mirrors each
-// body for the caller.
+// ring of radius 325 around the origin and held on it. Their speed around the ring is gMinWorldTargetSpeed.speed,
+// which nothing sets, so each step zeroes their horizontal velocity. The slot table mirrors each body for the caller.
+// Only caruimod.cpp's track scene uses it, and gCarUITrackScene is only ever set to 0.
 #include "game/v2.h"
 #include <string.h>
 #include "game/common.h"
@@ -32,8 +33,8 @@ struct MWSpeed {
 };
 
 s32 gMinWorldBodyCount;      // body count
-MWSpeed gMinWorldTargetSpeed;  // target speed
-u8 gMinWorldReleased;
+MWSpeed gMinWorldTargetSpeed;  // target speed: never set (0)
+u8 gMinWorldReleased;  // written, never read
 f32 gMinWorldStepTime;  // step accumulator
 u8 gMinWorldTimeoutWarned;
 MinWorldSlot gMinWorldSlots[2];
@@ -104,7 +105,6 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
     a.Set(body->angular_velocity.x, body->angular_velocity.y, body->angular_velocity.z);
     f32 h;
     f32 depth;
-    // Snapshot the colliding body's orientation axes before applying impact response.
     axisZ.Set(body->rot[2].x, body->rot[2].y, body->rot[2].z);
     axisY.Set(body->rot[1].x, body->rot[1].y, body->rot[1].z);
     axisX.Set(body->rot[0].x, body->rot[0].y, body->rot[0].z);
@@ -118,7 +118,6 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
         f32 v = -PSVECDotProduct(&n, &axisX);
         f32 u3 = Mul(u * u, u);
         f32 v3 = Mul(v * v, v);
-        // Two complete scaled-vector additions; keep each lane X then Z.
         AddScaledVec3(&a, a, axisX, u3);
         AddScaledVec3(&a, a, axisZ, v3);
         ScaleVector(&a, a, 0.98f);

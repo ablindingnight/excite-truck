@@ -38,7 +38,6 @@ struct Tweak {
 };
 }  // namespace
 
-  // visit the car's tweaks
 void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step);
 
 s32 gGarageTweakSelection;      // selected row (-1: restore defaults)
@@ -109,6 +108,7 @@ void FreeGarageTweak(void) {
 
 void ResetTweakFadeTimer(void) { gTweakInputTime = GetMilliseconds(); }
 
+// Empty in the game. The garage tweak mode's leave hook (gameloop).
 void LeaveGarageTweaks(void) {}
 
 // Draws the garage.val tweak list: "RESTORE DEFAULTS", then each tweak's value with +/- off its default, the
@@ -168,8 +168,9 @@ void DrawGarageTweaks(void) {
     FlushDashDrawing();
 }
 
-// Tweak list keys: up/down pick a row, left/right step the selected tweak within its range and apply the setup;
-// 0x58 on "RESTORE DEFAULTS" resets all tweaks. Returns 0.
+// Tweak list keys: up/down pick a row, left/right step the selected tweak within its range, copy the left wheels to
+// the right ones and apply the setup; 0x58 on "RESTORE DEFAULTS" resets all tweaks and applies the setup without
+// that copy, so the right wheels keep the values of the last step. Returns 0.
 int HandleGarageInput(int key) {
     CollectCarTweaks();
     int handled = 0;

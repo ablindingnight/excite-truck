@@ -65,7 +65,6 @@ static f32 FarClip(void) { return 2250.0f; }
 // The menu state the car view sits in; it only tracks whether it is active.
 #include "game/caruimod.h"
 
-// Copies at most n - 1 characters and always terminates.
 
 static inline int IsFront(int i) { return i == 0 || i == 1; }
 static inline int IsLeft(int i) {

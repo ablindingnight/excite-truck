@@ -25,7 +25,7 @@ public:
     u8 visible;       // offset 0x20
     u32 color;        // offset 0x24
     gArtSet* art;          // offset 0x28
-    u8 valid;         // offset 0x2C
+    u8 valid;         // offset 0x2C: which caricona.art picture goes behind the icon (VehicleChoice.extreme: 0 or 1)
 };
 
 // Apply the saved vehicle/color choice without copying it.

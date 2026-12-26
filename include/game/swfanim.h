@@ -8,7 +8,6 @@ struct Sw2Item;
 
 class SwfAnim {
 public:
-    void SwapShapeData(unsigned long i);
     SwfAnim();
     ~SwfAnim();
     void DrawItem(const Sw2Item* item);

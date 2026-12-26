@@ -55,6 +55,7 @@ void ResetMemCardChunks(void) {
     lbl_8055FFC5 = 0;
 }
 
+// Empty in the game. EndMemoryCardOperation (rmemcard) calls it.
 void MemCardSystemEndOperation(void) {}
 
 const char* MemCardCookieToString(u32 cookie) {
@@ -81,6 +82,7 @@ void AddMemCardChunk(u32 cookie, u32 version, void* data, s32 size, void (*cb)(i
     c->cb = cb;
 }
 
+// Empty in the game. LoadMemoryCardSystem (mmain) calls it with 1 before MemCardSystemLoad.
 void OnLoadMemoryCardSystem(int) {}
 
 u32 GetMemCardFileSize(void);
@@ -88,7 +90,8 @@ int FindMemCardChunk(u32 cookie, u32 version, s32 size);
 
 // Reads the save file and, when its size, 'MCSH' header (version 4) and CRC32 check out and every chunk matches a
 // registered cookie, version and size, copies each chunk to its owner between kChunkPreLoad and kChunkLoaded. When the
-// load fails and a chunk was not loaded, every chunk callback gets kChunkNotLoaded; a failed read saves afresh.
+// load fails and a chunk was not loaded, every chunk callback gets kChunkNotLoaded; then a failed read saves afresh,
+// and any other failure only prints "Loading error...".
 int MemCardSystemLoad(void) {
     u32 total;
     int i;
@@ -215,6 +218,7 @@ int MemCardSystemSave(void) {
 
 int SaveMemCard(void) { return MemCardSystemSave(); }
 
+// Empty in the game. Called at start-up (app) and before MemCardSystemLoad (mmain, profile).
 void MemCardSystemPrepare(void) {}
 
 u32 GetMemCardFileSize(void) {
