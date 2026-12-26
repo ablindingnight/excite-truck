@@ -143,7 +143,7 @@ static inline void SetSound(UISoundSlot* slot, const char* bank, float volume) {
 void UIBeginMode(int mode) {
     bool lite;
     int i;
-    InitializeBinkAudioMemory();
+    InitBinkMemory();
     gUIMode = mode;
     lite = mode == 0;
     bool timer = !lite;

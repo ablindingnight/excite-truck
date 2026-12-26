@@ -537,7 +537,7 @@ void BeginGroundModelBatch(Surf* model, s32 tex) {
             if (hasAlpha) {
                 SetupGroundCpuLitAlphaTev();
             } else {
-                SetupTextureStage();
+                SetupGroundCpuLitTev();
             }
             SetCpuLightTexture();
         } else if (hasAlpha) {

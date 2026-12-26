@@ -236,7 +236,7 @@ void HandleHomeButtonActivation(void) {
         if (HBMCalc(gHomeButtonControllers) >= 0) {
             UpdateWpadSettings();
             UpdateRumbleAllowed();
-            SpuResetRemoteVolumes();
+            SpuApplySpeakerVolume();
             DebugPrint("homebtn: leaving home menu");
             DebugPrint("Select Btn:%d", HBMGetSelectBtnNum());
             DebugPrint("Reassigned:%d", HBMIsReassignedControllers());

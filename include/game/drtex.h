@@ -31,11 +31,11 @@ enum TexFormat {
 struct GXTexDesc {
     u32 format;      // offset 0x0
     u32 mode;        // offset 0x4
-    u32 flags;       // offset 0x8
+    u32 flags;       // offset 0x8 (never read)
     u32 zhint;       // offset 0xC
     u32 wrap;        // offset 0x10
-    u32 wrapT;       // offset 0x14
-    u32 mips;        // offset 0x18
+    u32 zmode;       // offset 0x14
+    u32 texFlags;    // offset 0x18
     u8 alpha_ref;        // offset 0x1C
     s32 lods;        // offset 0x20
     s32 w;           // offset 0x24

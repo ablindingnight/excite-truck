@@ -27,20 +27,20 @@
 struct TTHeader {
     u16 w;        // offset 0x0
     u16 h;        // offset 0x2
-    s8 fmt;       // offset 0x4
-    u8 flags;     // offset 0x5 (0x80: fixed up)
-    u8 wrapS;     // offset 0x6
-    u8 wrapT;     // offset 0x7
+    s8 lods;      // offset 0x4 (LOD count; drtex mip-maps only above 2)
+    u8 format;    // offset 0x5 (low 7 bits: the format, see TexFormat in drtex.h; 0x80: fixed up)
+    u8 wrap;      // offset 0x6 (bit 0 S repeat, bit 1 T repeat)
+    u8 zmode;     // offset 0x7 (z mode: bit 0 test, bit 1 write; 7 also draws in two passes)
     u8 prio;      // offset 0x8
     u8 prio2;     // offset 0x9
     u8 alpha_ref;      // offset 0xA
-    u8 mips;      // offset 0xB
+    u8 texFlags;  // offset 0xB (bit 0 desc flag 1, bit 1 linear filtering (else nearest), bit 2 no dst alpha)
     u16 zhint;    // offset 0xC
     u8 padE[6];
     u32 data;     // offset 0x14
 };
 
-// What the GX layer gets to build a texture object (0x34).
+// One texture table entry (0x4C).
 
 struct TexListEntry {
     s32 refs;         // offset 0x0
@@ -50,7 +50,7 @@ struct TexListEntry {
     TTHeader* res;    // offset 0x2C
     u8 shared;        // offset 0x30 (resource supplied by the caller)
     s32 kind;         // offset 0x34
-    f32 size;         // offset 0x38 (smallest on-screen size this frame)
+    f32 pixelSize;    // offset 0x38 (smallest pixel footprint this frame; small means drawn large)
     s32 mip0Bytes;    // offset 0x3C
     GXTex* mip0;      // offset 0x40
     void* mip0Mem;    // offset 0x44
@@ -172,11 +172,11 @@ void DestroyTextureCache(void);
 void UnloadTextureMip(s32 id);
 void DropTextureRef(s32 id);
 TexListEntry* AllocTexListEntry(void);
-TTHeader* CreateTextureHeader(int w, int h, u8 fmt, u8 flags, u16 zhint, u8 wrapT);
+TTHeader* CreateTextureHeader(int w, int h, u8 lods, u8 format, u16 zhint, u8 zmode);
 void ReleaseTexResources(GXTex* gx);
 void LogTextureEvent(const char* name, const char* what);
 
-// Stripped from the DOL; only their strings remain.
+// Stripped from the DOL; only its string remains.
 int TexBitsPerTexel(int fmt) {
     GamePanic("texture: get_bits_per_texel: unknown tex type %d", fmt);
     return 0;
@@ -206,7 +206,7 @@ void InitializeTextureList(void) {
 
 // Forgets the lightmap (when loaded) and null textures, panics if any entry still has references, then destroys the
 // mip0 cache and deletes the texture entry array.
-void ReleaseTextureCache(void) {
+void ReleaseTextureList(void) {
     if (gLightMapTexture != -1) {
         gxForgetTexture(gLightMapTexture);
         gLightMapTexture = -1;
@@ -245,7 +245,7 @@ char* StripExtensionAndAddTm0(char* dst, int capacity, const char* name) {
 const char* gMip0Name = "mip-0";
 
 // Returns the Span of the texture's ".tm0" resource (found by swapping the name's extension), or 0 when there is none.
-s32 LoadTextureSpan(const char* name) {
+s32 GetMip0Bytes(const char* name) {
     char buf[32];
     u32 ver;
     s32 span = 0;
@@ -258,29 +258,49 @@ s32 LoadTextureSpan(const char* name) {
     return span;
 }
 
-// Fills a GXTexDesc from a tt_texture header: format from flags & 0x7F, lods from fmt, flag 1 from the low bit of
-// mips, and the wraps, zhint, mips, alpha_ref, size and data; mode as given and data as user. Kind 2, 6 or 5 (the
-// user argument) adds flag 1, 2 or 4.
-void InitializeTextureDescriptor(GXTexDesc* desc, const TTHeader* header, s32 mode, UPtrInt data, s32 user) {
+// A model material's type (MSurf::type, also the texture kind); GetMaterialTypeName returns the MMT_* names.
+enum MaterialType {
+    kMmtBaseLayer = 0,
+    kMmtUntexturedBaseLayer = 1,
+    kMmtBaseLayerWithSimpleSpecular = 2,
+    kMmtChrome = 3,
+    kMmtEnvLayer = 4,
+    kMmtDecalLayer = 5,
+    kMmtDecalEnvLayer = 6,
+    kMmtZWrite = 7,
+    kMmtGlass = 8,
+    kMmtGlassEnvLayer = 9,
+    kMmtGlassDecal = 10,
+    kMmtGlassDecalEnvLayer = 11,
+    kMmtDirtLayer = 12,
+    kMmtInvalid = 13,
+    kMmtUnknown = 14
+};
+
+// Fills a GXTexDesc from a tt_texture header: format from format & 0x7F, flag 1 from bit 0 of texFlags, and the
+// lods, wrap, zmode, zhint, texFlags, alpha_ref, size and data; mode as given and gx as user. Kind
+// kMmtBaseLayerWithSimpleSpecular, kMmtDecalEnvLayer or kMmtDecalLayer adds flag 1, 2 or 4. drtex never reads
+// desc->flags.
+void InitializeTextureDescriptor(GXTexDesc* desc, const TTHeader* header, s32 mode, UPtrInt gx, s32 kind) {
     memset(desc, 0, sizeof(GXTexDesc));
-    desc->flags = header->mips & 1;
-    desc->format = header->flags & 0x7F;
-    desc->wrapT = header->wrapT;
-    desc->wrap = header->wrapS;
+    desc->flags = header->texFlags & 1;
+    desc->format = header->format & 0x7F;
+    desc->zmode = header->zmode;
+    desc->wrap = header->wrap;
     desc->zhint = header->zhint;
-    desc->mips = header->mips;
+    desc->texFlags = header->texFlags;
     desc->alpha_ref = header->alpha_ref;
     desc->mode = mode;
-    desc->lods = header->fmt;
+    desc->lods = header->lods;
     desc->w = header->w;
     desc->h = header->h;
     desc->data = (struct TexImage*)header->data;
-    desc->user = (struct GXTex*)data;
-    if (user == 2) {
+    desc->user = (struct GXTex*)gx;
+    if (kind == kMmtBaseLayerWithSimpleSpecular) {
         desc->flags |= 1;
-    } else if (user == 6) {
+    } else if (kind == kMmtDecalEnvLayer) {
         desc->flags |= 2;
-    } else if (user == 5) {
+    } else if (kind == kMmtDecalLayer) {
         desc->flags |= 4;
     }
 }
@@ -297,7 +317,7 @@ GXTex* CreateSceneTexture(const TTHeader* header, const char* name, int render_t
 // Once per header (flag 0x80 not yet set): byte-swaps data, w, h and zhint, turns data from an offset into a pointer,
 // calls SwizzlePalettedTexture on a descriptor built from it, and sets flag 0x80.
 void FixupTextureHeader(TTHeader* header, const char* name, UPtrInt data, s32 kind) {
-    if (!(header->flags & 0x80)) {
+    if (!(header->format & 0x80)) {
         GXTexDesc desc;
         SwapWord(&header->data);
         SwapHalf(&header->w);
@@ -306,7 +326,7 @@ void FixupTextureHeader(TTHeader* header, const char* name, UPtrInt data, s32 ki
         header->data = (u32)((u8*)header + header->data);  // offset -> pointer
         InitializeTextureDescriptor(&desc, header, 0, data, kind);
         SwizzlePalettedTexture(&desc, name);
-        header->flags |= 0x80;
+        header->format |= 0x80;
     }
 }
 
@@ -332,25 +352,7 @@ TTHeader* LoadTextureHeader(const char* name, s32 kind) {
     return h;
 }
 
-// A model material's type (the MMT_* names GetMaterialTypeName prints).
-enum MaterialType {
-    kMmtBaseLayer = 0,
-    kMmtUntexturedBaseLayer = 1,
-    kMmtBaseLayerWithSimpleSpecular = 2,
-    kMmtChrome = 3,
-    kMmtEnvLayer = 4,
-    kMmtDecalLayer = 5,
-    kMmtDecalEnvLayer = 6,
-    kMmtZWrite = 7,
-    kMmtGlass = 8,
-    kMmtGlassEnvLayer = 9,
-    kMmtGlassDecal = 10,
-    kMmtGlassDecalEnvLayer = 11,
-    kMmtDirtLayer = 12,
-    kMmtInvalid = 13,
-    kMmtUnknown = 14
-};
-
+// Nothing in the game calls it.
 const char* GetMaterialTypeName(u32 type) {
     switch (type) {
     case kMmtBaseLayer:
@@ -387,6 +389,7 @@ const char* GetMaterialTypeName(u32 type) {
     return "<unknown>";
 }
 
+// Always 1, so LoadTextureFile's "disabling caching" branch never runs.
 int CanShareCachedTextureKind(const char* name, s32 kind, s32 cur) { return 1; }
 
 int IsSpecialTextureName(const char* name) { return *name == '*'; }
@@ -414,7 +417,7 @@ s32 LoadTextureFile(const char* name, s32 key, TTHeader* res, s32 kind) {
     if (strlen(name) >= 32) {
         GamePanic("texture: \"%s\" is really too long (%d >= %d)", name, strlen(name), 32);
     }
-    if (*name == 0 && kind == 1) {
+    if (*name == 0 && kind == kMmtUntexturedBaseLayer) {
         name = "white.tex";
     }
     bool shared = res != 0;
@@ -430,7 +433,7 @@ s32 LoadTextureFile(const char* name, s32 key, TTHeader* res, s32 kind) {
                 if (!CanShareCachedTextureKind(name, kind, gTextureList[i].kind)) {
                     DebugPrint("texture: disabling caching on %s", name);
                     gTextureList[i].mip0Bytes = 0;
-                    gTextureList[i].kind = 14;
+                    gTextureList[i].kind = kMmtUnknown;
                 }
                 t->refs++;
                 return i;
@@ -446,7 +449,7 @@ s32 LoadTextureFile(const char* name, s32 key, TTHeader* res, s32 kind) {
         res = LoadTextureHeader(name, kind);
         if (!res) {
             DebugPrint("texture: missing texture %s", name);
-            res = LoadTextureHeader("badtex.tex", 14);
+            res = LoadTextureHeader("badtex.tex", kMmtUnknown);
         }
     } else {
         FixupTextureHeader(res, name, 0, kind);
@@ -461,7 +464,7 @@ s32 LoadTextureFile(const char* name, s32 key, TTHeader* res, s32 kind) {
     t->key = key;
     if (!IsSpecialTextureName(name)) {
         SafeStrCopy(t->name, name, 32);
-        s32 span = shared ? 0 : LoadTextureSpan(name);
+        s32 span = shared ? 0 : GetMip0Bytes(name);
         t->mip0Bytes = span;
         if (span < 16000) {
             t->mip0Bytes = 0;
@@ -481,9 +484,9 @@ s32 LoadTextureFile(const char* name, s32 key, TTHeader* res, s32 kind) {
     return slot;
 }
 
-s32 LoadTextureByName(const char* name, s32 key) { return LoadTextureFile(name, key, 0, 14); }
+s32 LoadTextureByName(const char* name, s32 key) { return LoadTextureFile(name, key, 0, kMmtUnknown); }
 
-s32 LoadTextureResourceHeader(const char* name, TTHeader* res) { return LoadTextureFile(name, 0, res, 14); }
+s32 LoadTextureResourceHeader(const char* name, TTHeader* res) { return LoadTextureFile(name, 0, res, kMmtUnknown); }
 
 s32 LoadTextureKind(const char* name, s32 kind) { return LoadTextureFile(name, 0, 0, kind); }
 
@@ -601,6 +604,7 @@ int GetTexturePriority2(s32 id) {
     return gTextureList[id].res->prio2;
 }
 
+// Stripped from the DOL; only its strings remain.
 void TexSummary(void) {
     DebugPrint("gxTextureSummary:");
     for (int i = 0; i < 512; i++) {
@@ -625,6 +629,7 @@ TexListEntry* AllocTexListEntry(void) {
     return &gTextureList[slot];
 }
 
+// Stripped from the DOL; only their strings remain.
 void TexGrab(void) { GamePanic("gxGrabTexture not supported"); }
 
 void TexGrabOpaque(s32 id) {
@@ -635,18 +640,19 @@ void TexGrabOpaque(s32 id) {
 
 void TexCopy(void) { GamePanic("gxCopyTexture not supported"); }
 
-// Takes a free texture slot for a w by h render target ("rtarg", kind 14, one reference): a new header with format 3
-// for flag 1, else 2, the kBlendAlpha z hint and wrapT 3 (2 with flag 0x20), less 2 with flag 0x40, and a render
-// target scene texture. Returns the slot index; the third argument is unused.
+// Takes a free texture slot for a w by h render target ("rtarg", kMmtUnknown, one reference): a new header with 1
+// LOD, format 3 for flag 1, else 2, the kBlendAlpha z hint and z mode 3 (test and write); flag 0x20 makes it 2
+// (write only), flag 0x40 drops the write (1, test only), both give 0. Then a render target scene texture. Returns
+// the slot index; the third argument is unused.
 s32 CreateRenderTargetTexture(int w, int h, int unused, u32 flags) {
     const char* name = "rtarg";
     int z = kBlendAlpha;
-    u8 wrap = 3;
+    u8 zmode = 3;
     if (flags & 0x20) {
-        wrap = 2;
+        zmode = 2;
     }
     if (flags & 0x40) {
-        wrap &= ~2;
+        zmode &= ~2;
     }
     int fmt = (flags & 1) ? 3 : 2;
     TexListEntry* entry = AllocTexListEntry();
@@ -656,9 +662,9 @@ s32 CreateRenderTargetTexture(int w, int h, int unused, u32 flags) {
     entry->mip0Bytes = 0;
     entry->mip0 = 0;
     entry->mip0Mem = 0;
-    entry->kind = 14;
+    entry->kind = kMmtUnknown;
     strcpy(entry->name, name);
-    entry->res = CreateTextureHeader(w, h, 1, fmt, z, wrap);
+    entry->res = CreateTextureHeader(w, h, 1, fmt, z, zmode);
     entry->gx = CreateSceneTexture(entry->res, "<rt>", 1, 0, entry->kind);
     return entry - gTextureList;
 }
@@ -687,20 +693,20 @@ void SetRenderTexture(s32 id) {
     }
 }
 
-// Allocates ("tt tex") a TTHeader with the given w, h, fmt, flags, zhint and wrapT, and wrapS 0, prio 5, prio2 50,
-// mips 2, data 0 and alpha_ref 0.
-TTHeader* CreateTextureHeader(int w, int h, u8 fmt, u8 flags, u16 zhint, u8 wrapT) {
+// Allocates ("tt tex") a TTHeader with the given w, h, lods, format, zhint and zmode, and wrap 0, prio 5, prio2 50,
+// texFlags 2, data 0 and alpha_ref 0.
+TTHeader* CreateTextureHeader(int w, int h, u8 lods, u8 format, u16 zhint, u8 zmode) {
     TTHeader* header = new ("tt tex") TTHeader;
     header->w = w;
     header->h = h;
-    header->fmt = fmt;
-    header->flags = flags;
+    header->lods = lods;
+    header->format = format;
     header->zhint = zhint;
-    header->wrapS = 0;
+    header->wrap = 0;
     header->prio = 5;
     header->prio2 = 50;
-    header->wrapT = wrapT;
-    header->mips = 2;
+    header->zmode = zmode;
+    header->texFlags = 2;
     header->data = 0;
     header->alpha_ref = 0;
     return header;
@@ -714,6 +720,7 @@ GXTex* LoadTextureMip0(void* res, UPtrInt data, s32 kind) {
 
 void ReleaseTexResources(GXTex* gx) { ReleaseTextureResources(gx); }
 
+// Empty in the shipped game, so every call to it does nothing.
 void LogTextureEvent(const char* name, const char* what) {}
 
 u8 gTextureCacheEnabled = 1;    // mip0 streaming on
@@ -728,8 +735,9 @@ s32 GetTextureMaxDimension(s32 id) {
     return w;
 }
 
-// Sets up the mip0 cache: a 0x177000-byte heap in MEM2 with 0x80 alignment, left inactive; free lists of 2 loads and
-// 10 discard records; zeroed loadedBytes and startTime; and one slot per texture (tex = its index) at frame 0.
+// Sets up the mip0 cache: a 0x177000-byte heap in MEM2 with 0x80 alignment and active 0, so a failed Alloc returns 0
+// instead of panicking; free lists of 2 loads and 10 discard records; zeroed loadedBytes and startTime; and one
+// slot per texture (tex = its index) at frame 0.
 inline TexCache::TexCache(void) {
     mip.mem = 0;
     mip.heap = 0;
@@ -783,7 +791,7 @@ void DestroyTextureCache(void) {
     gTextureCache = 0;
 }
 
-// Cancels a pending mip load for this texture and detaches its discard entries.
+// Clears load from every discard record that waits for it.
 static inline void ForgetMipLoadInDiscards(TexCache* cache, MipLoad* load) {
     for (MipDiscard* discard = cache->discards; discard; discard = discard->next) {
         if (discard->load == load) {
@@ -794,7 +802,7 @@ static inline void ForgetMipLoadInDiscards(TexCache* cache, MipLoad* load) {
 
 // Finds the first pending mip load for texture id: clears it from the discard records, cancels its stream if still
 // reading, releases the stream, GX texture and memory, and returns it to the free loads. Only one load is handled.
-static inline void CancelMipLoads(TexCache* cache, s32 id) {
+static inline void CancelMipLoad(TexCache* cache, s32 id) {
     for (MipLoad* load = cache->loads; load; load = load->next) {
         if (load->tex == id) {
             ForgetMipLoadInDiscards(cache, load);
@@ -827,7 +835,7 @@ void UnloadTextureMip(s32 id) {
         entry->mip0Mem = 0;
         LogTextureEvent(entry->name, "quick-unload");
     } else if (slot->state == 1) {
-        CancelMipLoads(cache, id);
+        CancelMipLoad(cache, id);
     }
     slot->state = 0;
 }
@@ -859,7 +867,7 @@ void ProcessTextureDiscards(TexCache* cache, s32 frame) {
     }
 }
 
-static inline void LoadTextureMipmap(TexCache* cache, MipLoad* load) {
+static inline void StartMip0Read(TexCache* cache, MipLoad* load) {
     load->wait = -1;
     load->res->Load((u8*)load->mem, gTextureList[load->tex].mip0Bytes, 0);
     LogTextureEvent(gTextureList[load->tex].name, "LOADING");
@@ -867,7 +875,7 @@ static inline void LoadTextureMipmap(TexCache* cache, MipLoad* load) {
 
 // Opens the ".tm0" stream for texture id's name into load, with the id and a new GX handle; panics if the stream is
 // missing or its version is not 15; moves the load from the free list to the active loads.
-static inline void LoadTextureResource(TexCache* cache, MipLoad* load, s32 id) {
+static inline void OpenMip0Stream(TexCache* cache, MipLoad* load, s32 id) {
     char buf[32];
     u32 ver;
     load->res = ResourceGetStream(StripExtensionAndAddTm0(buf, 32, gTextureList[id].name), 'TEX ', &ver);
@@ -908,11 +916,12 @@ static inline int QueueTextureMipDiscard(TexCache* cache, s32 id, s32 frame, Mip
     return ok;
 }
 
-// Slot a scores lower than b (so a can be evicted for b).
+// Slot a scores lower than b: a is wanted more, so b can be evicted for a.
 static inline int ScoreLess(const MipSlot* a, const MipSlot* b) { return a->score < b->score; }
 
 // Starts loading mip0 for texture id, evicting resident textures from victim on if the heap is
-// full. Returns non-zero if the load started.
+// full. Returns non-zero if the load started. With no free GX texture (HasFreeTextureSlot) it starts nothing and
+// only queues victim's mip0 for discard, when victim has one.
 static inline int StartMipLoad(TexCache* cache, s32 id, MipSlot* victim) {
     int started = 0;
     MipLoad* load = cache->freeLoads;
@@ -933,9 +942,9 @@ static inline int StartMipLoad(TexCache* cache, s32 id, MipSlot* victim) {
                 load->wait++;
             }
             if (load->mem) {
-                LoadTextureResource(cache, load, id);
+                OpenMip0Stream(cache, load, id);
                 if (load->wait == 0) {
-                    LoadTextureMipmap(cache, load);
+                    StartMip0Read(cache, load);
                 }
                 started = 1;
             } else {
@@ -951,7 +960,8 @@ static inline int StartMipLoad(TexCache* cache, s32 id, MipSlot* victim) {
     return started;
 }
 
-// Starts loading the best candidate mip0, evicting resident ones that score worse if needed.
+// Starts loading the best candidate's mip0 when there is one and a free load. Residents scoring lower than it are
+// cut off the list into cache->cut and kept; the rest, highest score first, are the ones StartMipLoad may evict.
 void StartBestMipLoad(TexCache* cache) {
     if (cache->best && cache->freeLoads) {
         MipSlot* slot;
@@ -1011,9 +1021,9 @@ void ProcessTextureLoadCompletion(TexCache* cache) {
     }
 }
 
-void SetTextureSizeScale(int w, f32 fov) { gTextureSizeScale = 2.0f * fov / w; }
+void SetTextureSizeScale(int w, f32 tanHalfFov) { gTextureSizeScale = 2.0f * tanHalfFov / w; }
 
-// Keeps the smallest on-screen size seen this frame for texture id: scale * gTextureSizeScale * the larger of 1 and
+// Keeps the smallest pixel footprint seen this frame for texture id: scale * gTextureSizeScale * the larger of 1 and
 // dist. Skips -1, a disabled texture cache and textures with no mip0 bytes.
 void NoteTextureDrawSize(s32 id, f32 dist, f32 scale) {
     if (id == -1) {
@@ -1028,7 +1038,7 @@ void NoteTextureDrawSize(s32 id, f32 dist, f32 scale) {
     }
     f32 d = MaxF(1.0f, dist);
     f32 v = scale * (gTextureSizeScale * d);
-    entry->size = MinF(entry->size, v);
+    entry->pixelSize = MinF(entry->pixelSize, v);
 }
 
 void TouchTexture(s32 id) {
@@ -1038,12 +1048,12 @@ void TouchTexture(s32 id) {
     }
 }
 
-// Starts a frame for the texture cache: every entry gets size 1e12f and 0 uses, best, resident and cut are cleared, and
-// every 256th call (the first included) stores startTime from GetMilliseconds.
+// Starts a frame for the texture cache: every entry gets pixelSize 1e12f and 0 uses, best, resident and cut are
+// cleared, and every 256th call (the first included) stores startTime from GetMilliseconds.
 void ResetTextureCacheStats(void) {
     static s32 frame;
     for (int i = 0; i < 512; i++) {
-        gTextureList[i].size = 1e12f;
+        gTextureList[i].pixelSize = 1e12f;
         gTextureList[i].uses = 0;
     }
     TexCache* cache = gTextureCache;
@@ -1091,9 +1101,9 @@ static inline void Rank(TexCache* cache, MipSlot* slot, f32 score) {
     }
 }
 
-// For a referenced texture with a mip0 to stream: when it has uses, scores it as twice its largest side times its
-// smallest on-screen size this frame, minus 1, and stamps a resident slot with the cache frame; with no uses the
-// score is 4. Then hands it to Rank.
+// For a referenced texture with a mip0 to stream: when it has uses, scores it as the mip0's largest side (twice the
+// header's) times its smallest pixel footprint this frame, minus 1 (a lower score is wanted more), and stamps a
+// resident slot with the cache frame; with no uses the score is 4. Then hands it to Rank.
 static inline void RankVisibleTexture(int i) {
     TexListEntry* entry = &gTextureList[i];
     int stream = entry->mip0Bytes != 0;
@@ -1102,7 +1112,7 @@ static inline void RankVisibleTexture(int i) {
             f32 dim = (f32)(GetTextureMaxDimension(i) * 2);
             TexCache* cache = gTextureCache;
             MipSlot* slot = &cache->slots[i];
-            f32 score = dim * entry->size - 1.0f;
+            f32 score = dim * entry->pixelSize - 1.0f;
             slot->score = score;
             if (slot->state == 2) {
                 slot->frame = cache->frame;

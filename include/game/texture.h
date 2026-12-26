@@ -8,7 +8,7 @@ struct TTHeader;
 // Defined in res.cpp. achview and betarace use it to check for optional resources.
 int ResourceExists(const char* name);
 void InitializeTextureList(void);
-void ReleaseTextureCache(void);
+void ReleaseTextureList(void);
 struct GXTex* GetGxTexture(s32 id);
 s32 LoadTextureByName(const char* name, s32 key);  // load a texture, or find it if it is already loaded
 s32 LoadTextureResourceHeader(const char* name, TTHeader* res);
@@ -28,7 +28,7 @@ void DestroyTextureEntry(s32 id);
 void BeginRenderTarget(s32 id);
 void EndRenderTarget(s32 id);
 void SetRenderTexture(s32 id);
-void SetTextureSizeScale(int w, f32 fov);
+void SetTextureSizeScale(int w, f32 tanHalfFov);
 void NoteTextureDrawSize(s32 id, f32 dist, f32 scale);
 void TouchTexture(s32 id);
 void ResetTextureCacheStats(void);

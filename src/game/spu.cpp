@@ -1,6 +1,7 @@
-// Low-level Wii AX/SPU audio layer: ARAM sample cache, voice channel pool, WPAD speaker
-// routing, and streaming audio playback. Originally imported from github.com/orangedude27/excite-truck (CC0); now
-// typed C++. Talks to: voicesnd, strmbank, spubank, res, mem, kernel, Revolution AX/WPAD SDK.
+// Low-level Wii AX audio layer: the sample table and cache, the 32-voice pool, Wii Remote speaker output and stream
+// refills. Originally imported from github.com/orangedude27/excite-truck (CC0). Called by voicesnd, sdmp3, kernel,
+// discerr, homebtn, rjoy and sounddash; uses res, mem, kernel, log, discerr, homebtn, rjoy, sysconfig, callhook and
+// the Revolution AX/AI/WPAD/WENC SDK.
 #include "revolution/WPAD/WPAD.h"
 #include "game/kernel.h"
 #include "game/spu.h"
@@ -58,7 +59,6 @@ char gDtkResetSeen;
 
 
 extern struct SpuVoice* gSpuVoices;  // holds the voice table pointer
-#define SPU_VOICES gSpuVoices
 extern struct SpuSample *gSpuSamples;                                  // sample table (256 x 0xB0)
 
 // DSP ADPCM header, as written by the SDK's DSPADPCM tool.
@@ -106,7 +106,7 @@ static inline void PortSwapDspAdpcm(DSPADPCMHeader* h) {
 // A cached sample (the table holds 256). Field names follow their use here and in the voice code.
 typedef struct SpuSample {
     char name[0x20];
-    int locked;           // 0x20
+    int type;             // 0x20
     bool adpcm;           // 0x24
     bool loop;            // 0x25
     DSPADPCMHeader adpcmInfo; // 0x28
@@ -182,7 +182,7 @@ extern float gRemoteSpeakerVolumes[];
 
 int gSpuAppliedOutputMode = kSpuOutputModeUnapplied;  // output mode last applied
 
-extern void SpuRemotePlayCallback(s32 channel, s32 result);
+extern void OnRemoteSpeakerOn(s32 channel, s32 result);
 void MarkRemoteSpeakerReady(s32 chan, s32 result);
 // Per-remote speaker state (4 remotes).
 typedef struct SpuRemote {
@@ -197,10 +197,10 @@ extern char gSpuPackageNames[][0x20];  // names of the loaded sound packages
 extern int gSpuPackageCount;
 extern int gSpuCacheCount;
 extern struct SpuSample **gSpuCache;
-extern int LoadSpuPackageSample(ResEntry* entry, u32 , ResourceSet* , void* );
+extern int CacheSetEntrySample(ResEntry* entry, u32 , ResourceSet* , void* );
 extern int LoadSpuSampleToCache(char *name);
 extern int gSpuActiveVoiceCount;
-extern OSAlarm gSpuAlarm;  // the Spu alarm
+extern OSAlarm gSpuSpeakerAlarm;  // 150 Hz alarm that runs SendRemoteSpeakerAudio
 extern void *gSpuAramBuffer;
 extern unsigned int gSpuAramBufferSize;  // ARAM buffer size
 // Copies `size` bytes to "ARAM" (main memory here) and flushes them.
@@ -212,12 +212,8 @@ void CopyToAram(void *dst, void *src, int size, int dir) {
 
 extern unsigned char gSpuRunning;
 
-// Copies at most n - 1 characters of src to dst and terminates it.
-
-
-
-// Never called (stripped from the game): the ARAM allocator functions, kept because the game has their messages.
-// The bodies are guesses.
+// Not in the game's code: the ARAM allocator functions are gone, but their messages are still in the game. These
+// bodies only hold those messages.
 void SpuAramMessages(int i, char *name, int size, unsigned int base, unsigned int end) {
     DebugPrint("reacquire %d!\n", i);
     GamePanic("Spu: Can't fit %s into ARAM (%d bytes)", name, size);
@@ -225,8 +221,9 @@ void SpuAramMessages(int i, char *name, int size, unsigned int base, unsigned in
     DebugPrint("aram_base: %08x  last_end: %08x", base, end);
 }
 
-// Looks up the SFX0 resource `name` (version 3); the first time a byte-swapped copy is seen its header and
-// 16-bit PCM data are swapped, its data offset becomes a pointer and the data is flushed for the DSP.
+// Looks up the SFX0 resource `name` (version 3); on the first fetch since it was loaded (ResourceGet's `got`), its
+// little-endian header and 16-bit PCM data are swapped, its data offset becomes a pointer and the data is flushed
+// for the DSP.
 SpuSampleRes *SpuGetSampleResource(const char* name) {
     u32 version;
     bool first;
@@ -274,8 +271,8 @@ extern volatile unsigned char gSpuUpdating;
 
 extern "C" void AXSetVoiceAdpcmLoop(AXVPB *vpb, SpuAdpcmLoop *loop);
 
-// Never called (stripped from the game): ARQ and Spu test functions, kept because the game has their messages.
-// The bodies are guesses.
+// Not in the game's code: the ARQ and Spu test functions are gone, but their messages are still in the game.
+// These bodies only hold those messages.
 void SpuTestMessages(void *req, void *pending, unsigned int addr) {
     GamePanic("spu: unknown arq request %p (vs %p)", req, pending);
     DebugPrint("aram addr = %x", addr);
@@ -291,8 +288,9 @@ void SpuTestMessages(void *req, void *pending, unsigned int addr) {
     DebugPrint("forgot sample!");
 }
 
-// Spu alarm: for every voice playing a streaming sample, refills the half of its buffer that playback has just
-// left (with silence while muted) and flushes it for the DSP.
+// AX frame callback (registered with AXRegisterCallback in SpuBegin): for every started voice on a stream, refills
+// the half of its buffer that playback has just left (with silence during a disc error) and flushes it for the DSP;
+// then sets gSpuUpdatePending for UpdateSpuVoices.
 void RefillStreamingVoiceBuffers(void) {
     int level;
     int i;
@@ -305,9 +303,9 @@ void RefillStreamingVoiceBuffers(void) {
         int muted = IsDiscErrorActive();
         gSpuRefilling = 1;
         for (i = 0; i < 0x20; i++) {
-            v = &SPU_VOICES[i];
+            v = &gSpuVoices[i];
             s = v->sample;
-            if (v->active && s != 0 && s->locked == 1 && !v->start) {
+            if (v->active && s != 0 && s->type == 1 && !v->start) {
                 unsigned int pos = *(unsigned int *)&v->vpb->pb.addr.currentAddressHi;  // high and low word in one read
                 if (s->adpcm) {
                     pos >>= 1;
@@ -347,7 +345,7 @@ void RefillStreamingVoiceBuffers(void) {
     }
 }
 
-// Never called (stripped from the game): the game has 1.0, 0.0 and 32768 together here. Its body is unproven.
+// Not in the game's code.
 float SpuClampVolume(float volume) { return volume > 1.0f ? 1.0f : (volume < 0.0f ? 0.0f : volume); }
 // Converts a 0..1 volume to a remote-speaker mix level (0..0x8000), rounding to nearest.
 unsigned short ConvertVolumeToSpeakerMix(float volume) {
@@ -368,7 +366,7 @@ void MarkRemoteSpeakerReady(s32 chan, s32 result) {
     }
 }
 
-void SpuRemotePlayCallback(s32 channel, s32 result) {
+void OnRemoteSpeakerOn(s32 channel, s32 result) {
     if (result == 0) WPADControlSpeaker(channel, 4, MarkRemoteSpeakerReady);
 }
 
@@ -376,7 +374,7 @@ void SpuHandleWpadConnect(int channel, int result) {
     DebugPrint("spu: WPAD connect callback(%d) : %s", channel,
                  result < 0 ? "disconnect" : "connect");
     gSpuRemotes[channel].ready = 0;
-    if (result >= 0) WPADControlSpeaker(channel, 1, SpuRemotePlayCallback);
+    if (result >= 0) WPADControlSpeaker(channel, 1, OnRemoteSpeakerOn);
 }
 
 
@@ -423,7 +421,7 @@ int QuitSpu(int phase, int mode) {
 
 void SetRemoteSpeakerVolume(int channel, float volume);
 
-void SpuResetRemoteVolumes(void) {
+void SpuApplySpeakerVolume(void) {
     for (int i = 0; i < 4; i++) {
         SetRemoteSpeakerVolume(i, GetWpadSpeakerVolume());
     }
@@ -431,15 +429,16 @@ void SpuResetRemoteVolumes(void) {
 
 extern void *gSpuAramAllocation;
 extern void *gSpuAramBase;
-extern PtrInt gSpuZeroAram;  // ARAM address of the zero area
+extern PtrInt gSpuZeroAram;  // 128 KB of zeros (all of aram_buf) that non-looping voices loop into at their end
 
 extern "C" long long OSGetTime(void);
 
 extern void RefillStreamingVoiceBuffers(void);
 extern void SendRemoteSpeakerAudio(OSAlarm*, OSContext*);
 
-// Starts the Spu: takes an ARAM buffer, starts AI/AX, allocates the sample, voice and cache tables, acquires the
-// 32 voices, clears the zero area at the end of ARAM, and starts the refill callback and the 150 Hz alarm.
+// Starts the Spu: takes a 128 KB MEM2 buffer ("aram_buf") and fills it with zeros, starts AI/AX, allocates the
+// sample, voice and cache tables, acquires the 32 voices, registers the stream refill as the AX frame callback,
+// starts DTK and the 150 Hz Wii Remote speaker alarm.
 void SpuBegin(void) {
     float *vol;
     int i;
@@ -457,11 +456,11 @@ void SpuBegin(void) {
     AXInit();
     AXSetMode(0);
     gSpuSamples = new ("SpuSample") SpuSample[0x100];
-    SPU_VOICES = new ("SpuChannel") SpuVoice[0x20];
+    gSpuVoices = new ("SpuChannel") SpuVoice[0x20];
     gSpuCache = new ("Spucache") SpuSample *[0x100];
     gSpuCacheCount = 0;
     memset(gSpuSamples, 0, 0x100 * sizeof(SpuSample));
-    memset(SPU_VOICES, 0, 0x20 * sizeof(SpuVoice));
+    memset(gSpuVoices, 0, 0x20 * sizeof(SpuVoice));
     for (i = 0; i < 0x20; i++) {
         vpb = AXAcquireVoice(0x1F, 0, 0);
         if (vpb == 0) {
@@ -469,8 +468,8 @@ void SpuBegin(void) {
         }
         AXSetVoiceState(vpb, 0);
         AXSetVoiceType(vpb, 0);
-        SPU_VOICES[i].channel = i;
-        SPU_VOICES[i].vpb = vpb;
+        gSpuVoices[i].channel = i;
+        gSpuVoices[i].vpb = vpb;
     }
     gSpuZeroAram = (PtrInt)gSpuAramAllocation + (gSpuAramBufferSize - 0x20000);
     SetMemAlignment(0x20);
@@ -480,15 +479,15 @@ void SpuBegin(void) {
     delete[] zero;
     AXRegisterCallback(RefillStreamingVoiceBuffers);
     InitDtk();
-    OSCreateAlarm(&gSpuAlarm);
-    OSSetPeriodicAlarm(&gSpuAlarm, OSGetTime(), OS_NSEC_TO_TICKS(6666667), SendRemoteSpeakerAudio);
+    OSCreateAlarm(&gSpuSpeakerAlarm);
+    OSSetPeriodicAlarm(&gSpuSpeakerAlarm, OSGetTime(), OS_NSEC_TO_TICKS(6666667), SendRemoteSpeakerAudio);
     vol = gRemoteSpeakerVolumes;
     for (i = 0; i < 4; i++) {
         *vol++ = 1.0f;
     }
     RegisterResetCallback(QuitSpu, "Spu");
     gSpuRunning = 1;
-    SpuResetRemoteVolumes();
+    SpuApplySpeakerVolume();
 }
 
 extern unsigned char gSpuRunning;
@@ -497,23 +496,23 @@ extern unsigned char gSpuRunning;
 // referenced, frees the tables and quits AX.
 void SpuShutdown(void) {
     int i;
-    OSCancelAlarm(&gSpuAlarm);
+    OSCancelAlarm(&gSpuSpeakerAlarm);
     gSpuRunning = 0;
     DtkEnd();
     for (i = 0; i < 0x20; i++) {
-        if (SPU_VOICES[i].active != 0) {
-            GamePanic("Spu: channel %s still in use", SPU_VOICES[i].sample);
+        if (gSpuVoices[i].active != 0) {
+            GamePanic("Spu: channel %s still in use", gSpuVoices[i].sample);
         }
-        AXFreeVoice(SPU_VOICES[i].vpb);
-        SPU_VOICES[i].vpb = 0;
+        AXFreeVoice(gSpuVoices[i].vpb);
+        gSpuVoices[i].vpb = 0;
     }
     for (int j = 0; j < 0x100; j++) {
         if (gSpuSamples[j].refs > 0) {
             GamePanic("Spu: sample %s still in use", gSpuSamples[j].name);
         }
     }
-    delete[] SPU_VOICES;
-    SPU_VOICES = 0;
+    delete[] gSpuVoices;
+    gSpuVoices = 0;
     delete[] gSpuSamples;
     gSpuSamples = 0;
     delete[] gSpuCache;
@@ -527,11 +526,11 @@ void SpuShutdown(void) {
     }
 }
 
-// C name: still an address name (fn_XXXXXXXX); it can switch once it has a real name.
+// Empty. VoiceSoundMixer::vf40 / vf44 call it, and nothing calls those.
 extern "C" void fn_802E5824(void) {
 }
 
-// C name: still an address name (fn_XXXXXXXX); it can switch once it has a real name.
+// Empty. VoiceSoundMixer::vf40 / vf44 call it, and nothing calls those.
 extern "C" void fn_802E5828(void) {
 }
 
@@ -549,7 +548,7 @@ int LoadSpuSampleToCache(char *name) {
 }
 
 // Resource callback: continue while the sample named by this entry loads.
-int LoadSpuPackageSample(ResEntry* entry, u32, ResourceSet*, void*) {
+int CacheSetEntrySample(ResEntry* entry, u32, ResourceSet*, void*) {
     return LoadSpuSampleToCache(entry->name);
 }
 
@@ -558,7 +557,7 @@ extern int gSpuPackageCount;
 extern int gSpuCacheCount;
 extern struct SpuSample **gSpuCache;
 extern int LoadSpuSampleToCache(char *name);
-int SpuResourceFilter(ResEntry* entry, u32 type, ResourceSet*, void*) {
+int CacheSetSfx0Entry(ResEntry* entry, u32 type, ResourceSet*, void*) {
     if (type == 'SFX0') return LoadSpuSampleToCache(entry->name);
     return 1;
 }
@@ -566,7 +565,7 @@ int SpuResourceFilter(ResEntry* entry, u32 type, ResourceSet*, void*) {
 void LoadSpuSampleSet(const char *name) {
     SafeStrCopy(gSpuPackageNames[gSpuPackageCount++], name, 0x20);
     LoadResourceSetNow(name);
-    ForEachResourceInSet(LoadSpuPackageSample, 0, name);
+    ForEachResourceInSet(CacheSetEntrySample, 0, name);
 }
 
 // Caches the sample named by format "*%s/%s" with (package, sample).
@@ -582,7 +581,7 @@ void SpuCacheSample(const char *package, const char *sample) {
 void LoadSpuPackage(const char *name) {
     SafeStrCopy(gSpuPackageNames[gSpuPackageCount++], name, 0x20);
     LoadResourceSetNow(name);
-    ForEachResourceInSet(SpuResourceFilter, 0, name);
+    ForEachResourceInSet(CacheSetSfx0Entry, 0, name);
 }
 
 // Releases every cached sample and unloads the sound packages.
@@ -618,10 +617,10 @@ SpuSample *GetSpuSample(const char* name) {
         base = name;
     }
     free = -1;
-    // Reuse an already-loaded unlocked sample with the same basename or reserve the first free slot.
+    // Reuse an already-loaded resident sample with the same basename or reserve the first free slot.
     for (i = 0; i < 0x100; i++) {
         if (gSpuSamples[i].refs != 0) {
-            if (strcasecmp(base, gSpuSamples[i].name) == 0 && gSpuSamples[i].locked == 0) {
+            if (strcasecmp(base, gSpuSamples[i].name) == 0 && gSpuSamples[i].type == 0) {
                 gSpuSamples[i].refs++;
                 return &gSpuSamples[i];
             }
@@ -632,7 +631,8 @@ SpuSample *GetSpuSample(const char* name) {
     if (free < 0) {
         GamePanic("Spu: out of samples (%s)", name);
     }
-    // Load and validate the sample resource, compute playback duration, and populate the slot header.
+    // Load and validate the sample resource, compute playback duration, and populate the slot header. The magic
+    // check cannot fire: the game writes 0xCFFE into the header first.
     res = SpuGetSampleResource(name);
     if (res == 0) {
         return 0;
@@ -657,7 +657,7 @@ SpuSample *GetSpuSample(const char* name) {
     }
     s->size = alignedSize;
     s->refs = 1;
-    s->locked = 0;
+    s->type = 0;
     s->adpcm = res->format == 1;
     s->loop = res->loop;
     if (s->adpcm) {
@@ -716,7 +716,7 @@ SpuSample *CreateSpuStream(const char *name, u32 size, int format, int (*fill)(v
     s->addr = (unsigned int)(UPtrInt)OSCachedToPhysical(s->data);
     s->size = size;
     s->refs = 1;
-    s->locked = 1;
+    s->type = 1;
     s->adpcm = format == 1;
     s->fill = fill;
     s->fillArg = arg;
@@ -745,11 +745,11 @@ float GetSpuSampleLength(SpuSample *sample) {
 
 extern struct SpuVoice* gSpuVoices;
 extern struct SpuVoice* gSpuVoices;
-// Starts a voice for sample `s` on the first free voice (stopped, centered, full volume); returns it, or 0 when
-// all 32 are busy.
+// Takes the first free voice for `sample` (not playing, centered, front, full volume, no remotes, pitch = the
+// sample's rate) and marks it for setup by UpdateSpuVoices; returns it, or 0 when all 32 are busy.
 SpuVoice *SpuAllocVoice(SpuSample *sample) {
     for (int i = 0; i < 0x20; i++) {
-        SpuVoice *v = &SPU_VOICES[i % 0x20];
+        SpuVoice *v = &gSpuVoices[i % 0x20];
         if (!v->active) {
             OSDisableInterrupts();
             v->active = 1;
@@ -820,6 +820,7 @@ void SetSpuVoiceDepth(SpuVoice *v, float depth) {
 
 void SetSpuVoicePitch(SpuVoice *voice, float pitch) { voice->pitch = pitch; }
 
+// Empty in the game.
 void SetSpuVoiceParam0(SpuVoice *, f32) {}
 
 void SetSpuVoiceParam1(SpuVoice *, f32) {}
@@ -842,9 +843,11 @@ extern int gSpuAppliedOutputMode;  // output mode last applied
 extern int gSpuRemotesUsedIndex;
 extern unsigned int gSpuRemotesUsed[10];  // remotes used in each of the last 10 updates
 
-// Per-frame voice update (from the AX callback): applies output-mode changes, stops and starts voices (setting up
-// their addresses for in-memory or streaming PCM16/ADPCM samples), and sets pitch, volume, pan and remote-speaker
-// mixes for playing voices; records which remotes were used over the last 10 frames.
+// Voice update, run by the voice mixer (VoiceSoundMixer::SetListeners and StopAll) and by drIdle during a disc
+// error; does nothing unless the AX callback has set gSpuUpdatePending since the last run. Applies output-mode
+// changes, stops and starts voices (setting up their addresses for in-memory or streaming PCM16/ADPCM samples),
+// and sets pitch, volume, pan and remote-speaker mixes for playing voices; records which remotes were used over
+// the last 10 updates.
 void UpdateSpuVoices(void) {
     int off;            // byte offset of voice i (and of history entry i)
     unsigned int used;  // remotes used this update
@@ -880,7 +883,7 @@ void UpdateSpuVoices(void) {
         bool muted = IsHomeButtonActive() || IsDiscErrorActive();
         level = OSDisableInterrupts();
         for (i = 0, off = 0; i < 0x20; i++, off += sizeof(SpuVoice)) {
-            v = (SpuVoice *)((unsigned char *)SPU_VOICES + off);
+            v = (SpuVoice *)((unsigned char *)gSpuVoices + off);
             wasPlaying = v->wasPlaying;
             int starting = v->start;
             v->wasPlaying = v->play;
@@ -900,7 +903,7 @@ void UpdateSpuVoices(void) {
                     v->start = 0;
                     wasPlaying = 0;
                     s = v->sample;
-                    if (s->locked == 0 && !s->adpcm) {
+                    if (s->type == 0 && !s->adpcm) {
                         AXPBADDR addr;
                         AXSetVoiceType(v->vpb, 0);
                         start = (int)s->addr / 2;
@@ -921,7 +924,7 @@ void UpdateSpuVoices(void) {
                         addr.currentAddressHi = start >> 16;
                         addr.currentAddressLo = start;
                         AXSetVoiceAddr(v->vpb, &addr);
-                    } else if (s->locked == 0 && s->adpcm) {
+                    } else if (s->type == 0 && s->adpcm) {
                         AXPBADDR addr;
                         AXPBADPCM adpcm;
                         AXSetVoiceType(v->vpb, 0);
@@ -951,7 +954,7 @@ void UpdateSpuVoices(void) {
                         adpcm.yn2 = s->adpcmInfo.yn2;
                         AXSetVoiceAddr(v->vpb, &addr);
                         AXSetVoiceAdpcm(v->vpb, &adpcm);
-                    } else if (s->locked == 1 && !s->adpcm) {
+                    } else if (s->type == 1 && !s->adpcm) {
                         AXPBADDR addr;
                         AXSetVoiceType(v->vpb, 0);
                         start = (int)s->addr / 2;
@@ -967,7 +970,7 @@ void UpdateSpuVoices(void) {
                         addr.currentAddressLo = start;
                         AXSetVoiceAddr(v->vpb, &addr);
                         s->rate = 2.0f;
-                    } else if (s->locked == 1) {
+                    } else if (s->type == 1) {
                         AXPBADDR addr;
                         DSPADPCMHeader hdr;
                         AXPBADPCM adpcm;
@@ -1001,7 +1004,7 @@ void UpdateSpuVoices(void) {
                         adpcm.yn2 = hdr.yn2;
                         AXSetVoiceAdpcm(v->vpb, &adpcm);
                     } else {
-                        GamePanic("spu: bad sample type %d", s->locked);
+                        GamePanic("spu: bad sample type %d", s->type);
                     }
                     AXPBSRC src;
                     memset(&src, 0, sizeof(src));
@@ -1075,14 +1078,15 @@ void UpdateSpuVoices(void) {
     }
 }
 
-// Never called (stripped from the game): stream track functions, kept because the game has their messages.
-// The bodies are guesses.
+// Not in the game's code: the stream track functions are gone, but their messages are still in the game. These
+// bodies only hold those messages.
 void SpuStreamMessages(char *name) {
     GamePanic("spu: can't open stream %s", name);
     DebugPrint("spu: queued track %s", name);
     GamePanic("spu: sound stream destroy timeout!");
 }
 
+// Returns "!!" for every sample.
 const char* SpuGetSampleName(SpuSample *) {
     return "!!";
 }
@@ -1116,6 +1120,6 @@ void SpuNotifyRemoteConnection(int channel, int result) {
 char gSpuPackageNames[8][0x20];
 unsigned int gSpuRemotesUsed[10];
 float gRemoteSpeakerVolumes[4];
-OSAlarm gSpuAlarm;
+OSAlarm gSpuSpeakerAlarm;
 short gSpuRemoteSamples[4 * 0x28];
 SpuRemote gSpuRemotes[4];

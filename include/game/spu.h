@@ -1,7 +1,8 @@
 #ifndef GAME_SPU_H
 #define GAME_SPU_H
 
-// Low-level Wii AX/DSP voice and audio output-mode interface (spu.cpp; called by voicesnd, mixer, sdmp3, kernel).
+// Low-level Wii AX/DSP voice and audio output-mode interface (spu.cpp; called by voicesnd, sdmp3, kernel, discerr,
+// homebtn, rjoy and sounddash; mixer and sysconfig use SoundOutputMode).
 #include "game/common.h"
 
 enum SpuOutputModeCacheState {
@@ -19,7 +20,7 @@ enum SoundOutputMode {
 struct SpuSample;
 struct SpuVoice;
 
-void SpuResetRemoteVolumes(void);
+void SpuApplySpeakerVolume(void);
 void SpuBegin(void);
 void SpuShutdown(void);
 void SpuCacheSample(const char* package, const char* sample);
@@ -50,7 +51,7 @@ void InitDtk(void);
 void DtkEnd(void);
 void SpuFormatVoiceStatus(int voice, char* text);
 void SpuNotifyRemoteConnection(int channel, int result);
-// C name: still address names (fn_XXXXXXXX); they can switch once they have real names.
+// Empty. VoiceSoundMixer::vf40 / vf44 call them, and nothing calls those.
 extern "C" {
 void fn_802E5824(void);
 void fn_802E5828(void);

@@ -3235,8 +3235,9 @@ MovieWidget::MovieWidget(UIDesc* desc, const char* name) : UIWidget(desc) {
 MovieWidget::~MovieWidget(void) {
     if (movie) FreeMovieInfo(movie);
 }
-// Opens the movie by name and opens it again when the name changed. With notify, when the movie has ended (or could
-// not be opened) it calls the callback and sets the window result; the movie is updated every frame.
+// Opens the movie by name and opens it again when the name changed. With notify, when the movie has ended it calls
+// the callback and sets the window result, but no movie reports that it ended and an open always gives a movie; the
+// movie is updated every frame.
 void MovieWidget::Update(void) {
     UIWidget::Update();
     if (!movie) {

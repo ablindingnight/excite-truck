@@ -107,12 +107,12 @@ int TextureFormatUsesAlpha(u32 fmt) {
     return 1;
 }
 
-// Sets the filter (nearest when mips & 2 is 0), wrap modes, z hint, alpha reference and the flag
+// Sets the filter (nearest when texFlags & 2 is 0), wrap modes, z hint, alpha reference and the flag
 // bits from the descriptor.
 void InitializeTextureObject(GXTex* t, const GXTexDesc* d) {
     int wrap_s = d->wrap & 1;
     int wrap_t = (d->wrap & 2) >> 1 != 0;
-    if (!(d->mips & 2)) {
+    if (!(d->texFlags & 2)) {
         GXInitTexObjFilter(&t->obj, GX_NEAR, GX_NEAR);
         if (t->hasAlpha) {
             GXInitTexObjFilter(&t->obj2, GX_NEAR, GX_NEAR);
@@ -125,16 +125,16 @@ void InitializeTextureObject(GXTex* t, const GXTexDesc* d) {
     t->zhint = d->zhint;
     t->alphaRef = d->alpha_ref;
     t->flags = 0;
-    if (d->wrapT & 1) {
+    if (d->zmode & 1) {
         t->flags |= 4;
     }
-    if (d->wrapT & 2) {
+    if (d->zmode & 2) {
         t->flags |= 2;
     }
-    if (d->wrapT == 7) {
+    if (d->zmode == 7) {
         t->flags |= 8;
     }
-    if (d->mips & 4) {
+    if (d->texFlags & 4) {
         t->flags |= 0x40;
     }
     if (TextureFormatUsesAlpha((u8)d->format)) {

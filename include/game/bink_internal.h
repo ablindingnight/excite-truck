@@ -245,7 +245,7 @@ typedef struct BinkIO8011 {
 
 #define BINKFILE(io) ((BinkFile8011 *)(io)->iodata.bytes)
 
-// A streamed music/voice player (0x388 bytes). Only the fields named here are understood.
+// A Bink movie player (0x388 bytes). Only the fields named here are understood.
 typedef struct StreamPlayer {
     u32 width;                          // 0x00
     u32 height;                         // 0x04

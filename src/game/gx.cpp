@@ -245,7 +245,7 @@ u32 gGxRenderFlags;   // render flags
 u32 gGxDirtyBits;   // dirty flags
 u8 gGxAlphaRef;    // alpha ref
 u8 gGxLightingOn;    // lighting on
-u32 gGxTevColor2;   // tev color 2
+u32 gGxTevColor2;   // TEV register 1's color (the surface's tevColor)
 s32 gLastFinishedFrame;   // last finished frame
 s32 gGxFrame;   // frame
 u8 gWaitingForDrawDone;    // waiting for draw done
@@ -1717,7 +1717,7 @@ void SetupTextureEffectStages(void) {
 void SetupChannelOne(void) {
     GXSetNumChans(1);
     GXSetChanCtrl(GX_COLOR1, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    SetupTevSwapModes();
+    ResetSpecularTevSwap();
 }
 
 static inline bool TexChanged(void) { return memcmp(&gGxAppliedTexState, &gGxTexState, sizeof(TexState)) != 0; }
@@ -1733,7 +1733,7 @@ void ApplyGxTexState(void) {
         switch (gGxTexState.mode) {
         case 1:
             gGxModelViewDirty = 1;
-            ConfigureTextureStage0();
+            SetupNormalTexGenTev();
             gTevCleanup = ResetTevSwap0;
             break;
         case 5:
@@ -1747,13 +1747,13 @@ void ApplyGxTexState(void) {
                 SetupTevEnvA();
                 gTevCleanup = ResetTevSwap01;
             } else {
-                SetupTextureAndTevStages();
+                SetupEnvIndirectTev();
                 gTevCleanup = ResetTevSwapTableAndIndirect;
             }
             break;
         case 4:
             SetupGxLights();
-            SetupTevNormalTexGen();
+            SetupSpecularTev();
             gTevCleanup = SetupChannelOne;
             gGxModelViewDirty = 1;
             break;
@@ -1762,10 +1762,10 @@ void ApplyGxTexState(void) {
                 SetupTextureEffectStages();
             } else {
                 if (gGxTexState.base2) {
-                    ConfigureRenderPipeline();
+                    SetupTexEnvIndirectBase2Tev();
                     gTevCleanup = ResetTevSwap012AndIndirect;
                 } else {
-                    ConfigureTextureAndTevStages();
+                    SetupTexEnvIndirectTev();
                     gTevCleanup = ResetTevSwapAndIndirect;
                 }
                 gGxModelViewDirty = 1;

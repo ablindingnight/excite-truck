@@ -34,8 +34,8 @@ void CopyMovieBaseName(char* dst, const char* src, int n) {
     dst[n - 1] = 0;
 }
 
-// Clears the movie, stores its base name (up to 0x3F characters) and opens that Bink movie, falling back to the movie
-// "missing"; returns whether a movie was opened.
+// Clears the movie, stores its base name (up to 0x3F characters) and opens that Bink movie. OpenBinkMovie never
+// returns 0, so the fallback to the movie "missing" does not run and this always returns 1.
 int OpenMovieInfo(MovieInfo* movie, const char* name, int flag) {
     memset(movie, 0, sizeof(MovieInfo));
     CopyMovieBaseName(movie->name, name, 0x40);
@@ -59,7 +59,7 @@ int PopMovieStack(void) {
     return 0;
 }
 
-// Opens a movie on top of the stack; returns 0 (and drops it) if none could be opened.
+// Opens a movie on top of the stack and returns 1; OpenMovieInfo always opens one, so the drop never runs.
 int PushMovieInfo(const char* name) {
     MovieStackEntry* m = new ("single_movie_info") MovieStackEntry;
     if (OpenMovieInfo(m, name, 1)) {

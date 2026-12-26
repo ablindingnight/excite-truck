@@ -67,12 +67,12 @@ void InitVideo(int unused) {
     AllocAnimStreamBuffers();
 }
 
-// Frees the animation stream buffers, render state, joint pool and texture cache, and shuts down the GX video.
+// Frees the animation stream buffers, render state, joint pool and texture list, and shuts down the GX video.
 void ShutdownVideo(void) {
     FreeAnimStreamBuffers();
     ShutdownRenderState();
     DeleteJointPool();
-    ReleaseTextureCache();
+    ReleaseTextureList();
     ShutdownGxVideo();
 }
 

@@ -3,7 +3,8 @@
 // warps, the ground layers - followed by the Bink movie player on its own SimpleHeap: open/close,
 // per-frame decode, and drawing the frame as a YUV quad.
 // The movie player opens any name as "video/<name>.bik"; the TEV setups also cover the glare pass.
-// Talks to: gx, kernel (DrawVideoFrame), file, movieinfo; the Bink library is in the unk_8011*.c units.
+// Talks to: gx, kernel (DrawVideoFrame), file, movieinfo; the Bink library is binkcore.c, binkdec.c, binkax.c and
+// binkaudio.c.
 #include "game/bink.h"
 extern "C" {
 #include "game/bink_internal.h"
@@ -102,7 +103,7 @@ void ResetTevSwapModes(void) {
 }
 
 // One stage: texture color with the vertex alpha, blended over the screen by source alpha.
-void SetupTextureStage0(void) {
+void SetupGlareTev(void) {
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetNumTexGens(1);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
@@ -123,8 +124,8 @@ void EndGlareTev(void) {
 
 // Two stages with an indirect lookup: a normal-generated coordinate reads an indirect map (map 5) that offsets
 // the lookup into the env map (map 6). The ambient map (map 7) gives stage 0 its alpha only; its color is the channel
-// color (COLOR0A0) times constant color 2.
-void SetupTextureAndTevStages(void) {
+// color (COLOR0A0) times TEV register 2 (C2, which gx loads from gBoneWords[1]).
+void SetupEnvIndirectTev(void) {
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX3x4, GX_TG_NRM, GX_TEXMTX4, GX_TRUE, GX_PTTEXMTX4);
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX1, GX_FALSE, GX_PTIDENTITY);
     GXSetNumTexGens(2);
@@ -152,7 +153,7 @@ void SetupTextureAndTevStages(void) {
     GXLoadTexObj(GetEnvMapTexObj(), GX_TEXMAP6);
 }
 
-// Undo SetupTextureAndTevStages: default swap table and blend mode, no indirect stages.
+// Undo SetupEnvIndirectTev: default swap table and blend mode, no indirect stages.
 void ResetTevSwapTableAndIndirect(void) {
     GXSetTevSwapModeTable(GX_TEV_SWAP1, GX_CH_RED, GX_CH_RED, GX_CH_RED, GX_CH_ALPHA);
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
@@ -163,7 +164,7 @@ void ResetTevSwapTableAndIndirect(void) {
 }
 
 // One stage: the texture (map 0, coordinates from the normal) times the vertex color.
-void ConfigureTextureStage0(void) {
+void SetupNormalTexGenTev(void) {
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX4, GX_FALSE, GX_PTIDENTITY);
     GXSetNumTexGens(1);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
@@ -179,8 +180,8 @@ void ResetTevSwap0(void) {
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
 }
 
-// Two stages: vertex color times constant color 2, then a position-generated lookup (texture matrix 5) of the "env A"
-// texture (map 7).
+// Two stages: vertex color times TEV register 2 (gBoneWords[1]), then a position-generated lookup (texture matrix 5)
+// of the "env A" texture (map 7).
 void SetupTevEnvA(void) {
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX5, GX_FALSE, GX_PTIDENTITY);
     GXSetNumTexGens(1);
@@ -205,8 +206,8 @@ void ResetTevSwap01(void) {
     GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
 }
 
-// Two stages like SetupTextureAndTevStages, but stage 0 uses the vertex's own texture coordinate on map 0.
-void ConfigureTextureAndTevStages(void) {
+// Two stages like SetupEnvIndirectTev, but stage 0 uses the vertex's own texture coordinate on map 0.
+void SetupTexEnvIndirectTev(void) {
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX3x4, GX_TG_NRM, GX_TEXMTX4, GX_TRUE, GX_PTTEXMTX4);
     GXSetNumTexGens(2);
@@ -240,7 +241,7 @@ void ResetTevSwapAndIndirect(void) {
 }
 
 // Three stages: map 0 times vertex color, the indirect env-map lookup (maps 5, 6), then map 1's alpha as output alpha.
-void ConfigureRenderPipeline(void) {
+void SetupTexEnvIndirectBase2Tev(void) {
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX3x4, GX_TG_NRM, GX_TEXMTX4, GX_TRUE, GX_PTTEXMTX4);
     GXSetNumTexGens(2);
@@ -280,8 +281,9 @@ void ResetTevSwap012AndIndirect(void) {
     GXSetTevDirect(GX_TEVSTAGE1);
 }
 
-// Two stages: the texture times the first vertex color channel, then COLOR1 times constant color 1's alpha added.
-void SetupTevNormalTexGen(void) {
+// Two stages: the texture times the first vertex color channel, then the specular channel COLOR1 times A1 (the alpha
+// of TEV register 1, which gx loads from gGxTevColor2) added.
+void SetupSpecularTev(void) {
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetNumTexGens(1);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
@@ -299,13 +301,13 @@ void SetupTevNormalTexGen(void) {
     GXSetNumTevStages(2);
 }
 
-void SetupTevSwapModes(void) {
+void ResetSpecularTevSwap(void) {
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
 }
 
-// Two stages over maps 1 and 0, coordinates from the position; output alpha is constant alpha 0; blended by source
-// alpha.
+// Two stages over maps 1 and 0, coordinates from the position; output alpha is TEV register 0's alpha (A0); blended
+// by source alpha.
 void SetupOceanTev(void) {
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
@@ -333,7 +335,7 @@ void EndOceanTev(void) {
     ApplyGxBlendMode();
 }
 
-// Two stages over maps 1 and 0; the output alpha is the texture alpha times constant alpha 1.
+// Two stages over maps 1 and 0; the output alpha is the texture alpha times konst alpha 1.
 void SetupGroundTev(void) {
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
@@ -354,7 +356,7 @@ void SetupGroundTev(void) {
     GXSetNumTevStages(2);
 }
 
-// Three stages over maps 1, 0 and 2; the last stage's alpha is map 2's alpha times constant alpha 1.
+// Three stages over maps 1, 0 and 2; the last stage's alpha is map 2's alpha times konst alpha 1.
 void SetupGroundAlphaTev(void) {
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
@@ -427,8 +429,8 @@ void SetupGroundBatchAlphaTev(void) {
     GXSetNumTevStages(3);
 }
 
-// One stage: map 1 times constant color 1, alpha from the texture times constant alpha 1.
-void SetupTextureStage(void) {
+// One stage: map 1 times konst color 1, alpha from the texture times konst alpha 1.
+void SetupGroundCpuLitTev(void) {
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetNumTexGens(1);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP1, GX_COLOR_NULL);
@@ -442,7 +444,7 @@ void SetupTextureStage(void) {
     GXSetNumTevStages(1);
 }
 
-// Two stages: map 1 times constant color 1, then map 2's alpha times constant alpha 1 as the output alpha.
+// Two stages: map 1 times konst color 1, then map 2's alpha times konst alpha 1 as the output alpha.
 void SetupGroundCpuLitAlphaTev(void) {
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetNumTexGens(1);
@@ -504,7 +506,8 @@ void SetupGroundLayersTev(void) {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 }
 
-// Two stages: the normal-generated env map (map 2) scaled by color 1's alpha, then added to map 0 times vertex color.
+// Two stages: the normal-generated env map (map 2) scaled by A1 (TEV register 1's alpha), then added to map 0 times
+// vertex color.
 void SetupTevEnvMapModulation(void) {
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX4, GX_FALSE, GX_PTIDENTITY);
@@ -529,7 +532,8 @@ void ResetTevEnvMapModulation(void) {
     GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
 }
 
-// One open movie: Bink stream, name ("video/<name>.bik"), loop flag, frame clock in milliseconds, video textures.
+// One open movie: Bink stream, name ("video/<name>.bik"), loop flag (stored, never read), frame clock in
+// milliseconds, video textures.
 struct BinkMovie {
     u32 magic;        // offset 0x0
     StreamPlayer* bink;        // offset 0x4
@@ -556,9 +560,9 @@ BinkMovie* CreateBinkMovie(void) {
 void DeleteBinkMovie(BinkMovie* m) { operator delete(CheckBinkMovie(m)); }
 
 // Memory callbacks for the Bink library: take from and give back to the movie heap.
-void* AllocateMemory(u32 size) { return gBinkHeap->Alloc(size); }
+void* AllocFromBinkHeap(u32 size) { return gBinkHeap->Alloc(size); }
 
-void FreeHeapBlock(void* p) { gBinkHeap->Free(p); }
+void FreeToBinkHeap(void* p) { gBinkHeap->Free(p); }
 
 // When a Bink movie is open, frees its video memory and closes it.
 void CloseBinkMovie(BinkMovie* m) {
@@ -569,7 +573,8 @@ void CloseBinkMovie(BinkMovie* m) {
     }
 }
 
-// (Re)open the movie file, allocate its video frames and start its frame clock.
+// (Re)open the movie file, allocate its video frames and start its frame clock. It first opens the file and reads
+// 0x20 bytes it does not use; BinkOpen then opens the file again.
 void LoadBinkMovie(BinkMovie* m) {
     CloseBinkMovie(m);
     int fd = LoadFileWithName(m->name);
@@ -578,6 +583,8 @@ void LoadBinkMovie(BinkMovie* m) {
         ReadFileBuffer(fd, hdr, 0x20);
         FileClose(&fd);
     }
+    // BinkOpen flags: 0x400 = the caller supplies the frame buffers (registered below); 0x100000 = decode the alpha
+    // plane when the file has one.
     m->bink = BinkOpen(m->name, 0x100400);
     if (m->bink) {
         DebugPrint("bink: opened %s", m->name);
@@ -593,11 +600,11 @@ void LoadBinkMovie(BinkMovie* m) {
     }
 }
 
-void* gBinkAudioMemoryFuncs[2] = {(void*)AllocateMemory, (void*)FreeHeapBlock};
+void* gBinkAudioMemoryFuncs[2] = {(void*)AllocFromBinkHeap, (void*)FreeToBinkHeap};
 
 // Give the Bink library its memory functions and sound system, and make a 6 MB movie heap in MEM2.
-void InitializeBinkAudioMemory(void) {
-    BinkSetMemory(AllocateMemory, FreeHeapBlock);
+void InitBinkMemory(void) {
+    BinkSetMemory(AllocFromBinkHeap, FreeToBinkHeap);
     BinkSetSoundSystem((void*)BinkOpenAX, gBinkAudioMemoryFuncs);
     SetMemAlignment(0x80);
     UseMem2ForNextAlloc();
@@ -613,9 +620,8 @@ void FreeBinkMemory(void) {
     gBinkMemory = 0;
 }
 
-/* Bounded copy and append (n = buffer size), the same pair as carmodel's. */
-
-// Open "video/<name>.bik"; any extension on name is replaced.
+// Open "video/<name>.bik"; any extension on name is replaced. Always returns a movie: when the file cannot be opened
+// its bink is 0, nothing is drawn, and UpdateBinkMovie tries again each update.
 BinkMovie* OpenBinkMovie(const char* name, int loop) {
     BinkMovie* r = CreateBinkMovie();
     BinkMovie* m = CheckBinkMovie(r);
@@ -638,8 +644,8 @@ void UnloadBinkMovie(BinkMovie* m) {
     DeleteBinkMovie(m);
 }
 
-// Decode a frame, reopening the movie if it ended in error. The clock steps 32 ms a frame: it shows the next frame
-// once 30 ms have passed (not while the Home menu is up) and resyncs when more than 150 ms behind.
+// Decode a frame, reopening the movie if it ended in error or is not open. The clock steps 32 ms a frame: it shows
+// the next frame once 30 ms have passed (not while the Home menu is up) and resyncs when more than 150 ms behind.
 void UpdateBinkMovie(BinkMovie* r) {
     BinkMovie* m = CheckBinkMovie(r);
     if (m->bink && m->bink->done) {
@@ -677,6 +683,7 @@ void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
     if (!m->bink) {
         return;
     }
+    // First draws a white 60 by 40 quad at the 2D origin with texture -1 (the null texture).
     Begin2DDraw(-1);
     TVtx v[4];
     for (int i = 0; i < 4; i++) {
@@ -711,7 +718,9 @@ void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
     GXSetTevKColor(GX_KCOLOR2, k);
     GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
     ResetGxState();
+    // The result of GetMilliseconds is not used.
     GetMilliseconds();
 }
 
+// Always 0: a movie never reports that it ended.
 int IsBinkPlaybackFinished(BinkMovie*) { return 0; }

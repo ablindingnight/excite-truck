@@ -30,7 +30,7 @@ typedef struct BinkFrameBuffers8011 {
 #ifdef __cplusplus
 struct BinkMovie;
 
-void InitializeBinkAudioMemory(void);
+void InitBinkMemory(void);
 void FreeBinkMemory(void);
 BinkMovie* OpenBinkMovie(const char* name, int loop);
 void UnloadBinkMovie(BinkMovie* m);
