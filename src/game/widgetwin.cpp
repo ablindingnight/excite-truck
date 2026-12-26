@@ -157,16 +157,16 @@ void PollWindowInput(void) {
         if (gActiveWindow) {
             switch (p.op) {
             case 1:
-                gActiveWindow->HandlePressRelease(gPointerX, gPointerY);
+                gActiveWindow->ReleasePrimary(gPointerX, gPointerY);
                 break;
             case 3:
-                gActiveWindow->HandleRelease(gPointerX, gPointerY);
+                gActiveWindow->ReleaseSecondary(gPointerX, gPointerY);
                 break;
             case 0:
-                gActiveWindow->HandlePress(gPointerX, gPointerY);
+                gActiveWindow->PressPrimary(gPointerX, gPointerY);
                 break;
             case 2:
-                gActiveWindow->PressB(gPointerX, gPointerY);
+                gActiveWindow->PressSecondary(gPointerX, gPointerY);
                 break;
             case 8:
                 gActiveWindow->UpdatePointer(gPointerX, gPointerY);
@@ -288,7 +288,7 @@ void WidgetWindowEnableGroup(Window* window, int group) { window->EnableGroup(gr
 
 void WidgetWindowDisableGroup(Window* window, int group) { window->DisableGroup(group); }
 
-void WidgetWindowMoveGroup(Window* window, int group, int a, int b) { window->MoveGroup(group, a, b); }
+void WidgetWindowMoveGroup(Window* window, int group, int dx, int dy) { window->MoveGroup(group, dx, dy); }
 
 Window* GetActiveWidgetWindow(void) { return gActiveWindow; }
 
@@ -311,7 +311,7 @@ s32 RunWindow(Window* w) {
     if (IsRaceAbortRequested()) {
         return -1;
     }
-    if (w->noSound) {
+    if (w->isDialog) {
         PlayUISound(kUISoundPopup);
     } else {
         ResumeGameTime();
@@ -416,12 +416,12 @@ s32 RunWindow(Window* w) {
     gActiveWindow = prev;
     if (prev) {
         prev->UpdatePointer(gPointerX, gPointerY);
-        if (!w->noSound) {
+        if (!w->isDialog) {
             gActiveWindow->PlayOpenSound();
         }
     }
     PopAnimState();
-    if (!w->noSound) {
+    if (!w->isDialog) {
         PauseGameTime();
     }
     return gWidgetWindowResult;

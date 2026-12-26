@@ -218,4 +218,4 @@ int SelectJumpCam(int player, int cam) {
     return 0;
 }
 
-int IsPlayerActive(int player) { return gJumpCamStates[player].active; }
+int IsJumpCamActive(int player) { return gJumpCamStates[player].active; }

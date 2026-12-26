@@ -9,6 +9,6 @@ void UpdateJumpCams(void);
 void InitializeSoundEffects(void);
 void FreeJumpCams(void);
 void ClearJumpCamStates(void);
-int IsPlayerActive(int player);
+int IsJumpCamActive(int player);
 
 #endif

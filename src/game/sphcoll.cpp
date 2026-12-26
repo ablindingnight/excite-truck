@@ -180,10 +180,10 @@ int CollideSpherePolyhedron(const ValVec3* sphere_center, PolyShape* shape, RVec
     return 0;
 }
 
-// Friction impulse at contact point pt (normal n) between volumes a and b: the opposing tangential
-// relative velocity, scaled by -1000 and clamped to half of mu * (a's + b's friction).
+// Friction impulse at contact_point between shape and other_shape: the opposing tangential relative velocity,
+// scaled by -1000 and clamped to half of normal_force * (the two shapes' friction added).
 void ComputeFrictionImpulse(RVec3* out, const RVec3* contact_point, const RVec3* normal, CollShape* shape,
-                            CollShape* other_shape, f32 friction_scale) {
+                            CollShape* other_shape, f32 normal_force) {
     RVec3 normal_velocity;
     RVec3 rel;
     RVec3 shape_velocity;
@@ -211,7 +211,7 @@ void ComputeFrictionImpulse(RVec3* out, const RVec3* contact_point, const RVec3*
     SubtractVec3(&rel, rel, normal_velocity);
     ScaleVector(&f, rel, -1000.0f);
     f32 mag = PSVECMag(&f);
-    f32 lim = 0.5f * friction_scale * (shape->Skin() + other_shape->Skin());
+    f32 lim = 0.5f * normal_force * (shape->Skin() + other_shape->Skin());
     if (mag > lim) {
         f32 k = lim / mag;
         ScaleVector(&f, f, k);
@@ -449,6 +449,7 @@ UPtrInt CollShape::GetData(void) {
     return (UPtrInt)this->data; }
 
 // Contact between p and q along n; volumes without an owner hand the test to q with the normal flipped.
+// a, b: shapes to report the response as; null at every caller in the game.
 void DispatchSphereContact(CollShape* shape, CollShape* other_shape, const RVec3* contact_point, const RVec3* normal,
                            CollShape* a, CollShape* b, f32 penetration, f32 u, f32 v) {
     if (shape->owner || a) {
@@ -500,6 +501,7 @@ void SphereCollidePoint(SphereShape* sphere, const RVec3* contact_point, int sur
 
 // Sphere (c, r) of p against sphere (d, s) of q: reports the contact (normal flattened in y) to the
 // volume that has an owner.
+// a, b: shapes to report the response as; null at every caller in the game.
 int CollideSpheresAt(CollShape* shape, const RVec3* sphere_center, CollShape* other_shape, const RVec3* other_center,
                      CollShape* a, CollShape* b, f32 sphere_radius, f32 other_radius) {
     RVec3 dd;
@@ -604,6 +606,7 @@ void CollShape::CollideSphereWithGround(const RVec3* sphere_center, RVec3* slip,
     }
 }
 
+// a, b: shapes to report the response as; null at every caller in the game.
 int CollideSphereSphere(SphereShape* sphere, SphereShape* other_sphere, CollShape* a, CollShape* b) {
     f32 s = other_sphere->radius;
     return CollideSpheresAt(sphere, &sphere->world_center, other_sphere, &other_sphere->world_center, a, b,
@@ -790,9 +793,10 @@ static inline void Clip(f32* v, f32 extent, u32* inside_mask, u32 bit) {
 }
 
 // Sphere against box (offset by `off` in its own frame): clamps the sphere centre into the box, leaving x open when
-// `dir` (the owning body's centre in box space) is level with the box and the sphere is on its other x side; backs a
-// centre fully inside out along the relative velocity; scrapes cars on cars by alignment. Returns 1 on a contact.
-int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, const RVec3* dir) {
+// `owner_in_box` (the owning body's centre in box space) is level with the box and the sphere is on its other x
+// side; backs a centre fully inside out along the relative velocity; scrapes cars on cars by alignment. Returns 1 on
+// a contact.
+int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, const RVec3* owner_in_box) {
     ValMatrix f;
     RVec3 w;
     RVec3 contact_point;
@@ -840,7 +844,7 @@ int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, c
     c.z = sphere->world_center.z;
     InverseTransformPoint(&local_point, c, &f);
     RVec3* p = &local_point;
-    if (!dir || local_point.x * dir->x > 0.0f || FAbs(dir->y) > box->HalfY()) {
+    if (!owner_in_box || local_point.x * owner_in_box->x > 0.0f || FAbs(owner_in_box->y) > box->HalfY()) {
         Clip(&p->x, box->half.x, &in, 1);
     }
     Clip(&p->y, box->half.y, &in, 2);
@@ -1015,10 +1019,10 @@ void CollideTubeFlatSphere(TubeShape* tube, FlatSphereShape* flat_sphere) {
 }
 
 // Sets flat sphere p's radius from how edge-on it is to box q, then collides them.
-void CollideFlatSphereBox(FlatSphereShape* flat_sphere, BoxShape* box, const RVec3* off, const RVec3* dir) {
+void CollideFlatSphereBox(FlatSphereShape* flat_sphere, BoxShape* box, const RVec3* off, const RVec3* owner_in_box) {
     RVec3 c = box->GetPosition();
     FlatRadius(flat_sphere, &c);
-    CollideSphereWithBox(flat_sphere, box, off, dir);
+    CollideSphereWithBox(flat_sphere, box, off, owner_in_box);
 }
 
 // Sets both flat spheres' radii from how edge-on they are to each other, then collides them.
@@ -1223,6 +1227,7 @@ int CollideCapsuleCapsule(TubeShape* tube, TubeShape* other_tube) {
     return 0;
 }
 
+// Bounding radius (radius + half length); Rad() is the tube's own radius.
 f32 TubeBase::Radius(void) {
     return this->rad + this->half; }
 
@@ -1620,7 +1625,7 @@ void FlatSphereShape::Collide(CollShape* other) {
 
 void FlatSphereShape::CollideGround(void) {}
 
-// Nothing calls this, so the linker stripped it. It must exist: it is where SphereShape's inline destructor comes out.
+// Nothing calls this, so the linker stripped it.
 // The parameters are a guess (SphereShape's own).
 AttachedSphereShape::AttachedSphereShape(StaticCollObject* obj, u32 swap) : SphereShape(obj, swap) {}
 
@@ -2348,6 +2353,7 @@ void BoxShape::Collide(CollShape* other) {
     }
 }
 
+// The normal is always up, (0, 1, 0), whatever face the ray hits.
 int BoxShape::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) {
     if (IntersectRayBox(from, dir, t, this->GetFrame(), this->HalfX(), this->HalfY(), this->HalfZ())) {
         n->Set(0.0f, 1.0f, 0.0f);
@@ -2625,7 +2631,7 @@ PolyShape::PolyShape(const ValMatrix* id, const char* name, f32 s0, f32 s1) : Co
     FreeValueTable(t);
 }
 
-// Axis-aligned bounds of the extents (0x24 min, 0x30 max) through the frame, padded by 1.5 in x and z.
+// The box spanned by the moved min and max corners only, padded by 1.5 in x and z.
 void PolyShape::GetBounds(RVec3* lo, RVec3* hi) const {
     RVec3 pts[2];  // the two corners
     TransformPointByMtx(&pts[0], this->lo, this->frame);
@@ -2771,6 +2777,7 @@ int MeshShape::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* 
     return 0;
 }
 
+// Returns min and max in mesh space, unlike every other GetBounds.
 void MeshShape::GetBounds(RVec3* lo, RVec3* hi) const {
     *lo = this->min;
     *hi = this->max;

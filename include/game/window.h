@@ -29,10 +29,10 @@ public:
     void CloseWidgets(void);
     void PlayOpenSound(void);
     void CallFade(int phase, f32* times, f32 t);
-    void HandlePress(s32 px, s32 py);
-    void HandlePressRelease(s32 px, s32 py);
-    void PressB(s32 px, s32 py);
-    void HandleRelease(s32 px, s32 py);
+    void PressPrimary(s32 px, s32 py);
+    void ReleasePrimary(s32 px, s32 py);
+    void PressSecondary(s32 px, s32 py);
+    void ReleaseSecondary(s32 px, s32 py);
     void UpdatePointer(s32 px, s32 py);
     void ScrollHoverUp(s32 px, s32 py);
     void ScrollHoverDown(s32 px, s32 py);
@@ -56,7 +56,7 @@ public:
     void ShowGroup(int group, f32 t);
     void EnableGroup(int group);
     void DisableGroup(int group);
-    void MoveGroup(int group, int a, int b);
+    void MoveGroup(int group, int dx, int dy);
     void SetAnimContext(int animIndex, const UIContext* context);
     void AddWidget(UIWidget* widget, int group);
     void FocusWidgetById(int id);
@@ -72,7 +72,8 @@ public:
     void (*open)(void);      // offset 0x438
     void (*close)(Window* w);  // offset 0x43C
     void (*fade)(int phase, f32* times, f32 t);  // offset 0x440: times[0] fades in, times[1] out
-    void (*fadeStyle)(UIContext* s, u32 mask, s32 x, s32 y, s32 h, s32 dh, int a, f32 t);  // offset 0x444
+    void (*fadeStyle)(UIContext* context, u32 groupMask, s32 x, s32 y, s32 w, s32 h, int zero,
+                      f32 alpha);  // offset 0x444
     UIWidget* hover;           // offset 0x448
     UIWidget* pressed;         // offset 0x44C
     UIWidget* focus;           // offset 0x450
@@ -91,7 +92,7 @@ public:
     u8 pad49C[0x4A0 - 0x49C];
     MenuEntry menu[64];      // offset 0x4A0
     UIContext animContexts[31];  // offset 0x6A0
-    u8 noSound;              // offset 0xDE4
+    u8 isDialog;             // offset 0xDE4
 };
 
 // window.cpp's functions, as it defines them.

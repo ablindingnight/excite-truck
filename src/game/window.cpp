@@ -1,5 +1,5 @@
-// Menu window: a window holds up to 256 widgets, its background (".img" or
-// the plain "dialog" frame), 31 animation contexts, the pointer press/release/move routing with hover,
+// Menu window: a window holds up to 256 widgets, its background (an image, when the name has ".img" in it; the
+// name "dialog" marks a pop-up), 31 animation contexts, the pointer press/release/move routing with hover,
 // press and keyboard focus, the menu cursor over registered menu items (next/previous/spatial
 // moves), widget groups that fade or disable together, and drawing the widgets in their animation contexts.
 // Main type: Window, built from a .lyt layout. Talks to: widgets, uiapi, uianime, uictx, image, res.
@@ -70,8 +70,8 @@ void SuppressKeySound(void) { gKeySoundSuppressed = 1; }
 
 void AllowKeySound(void) { gKeySoundSuppressed = 0; }
 
-// bg ending in ".img" loads that image; the name "dialog" sets noSound (which later skips the black clear and
-// auto-focuses).
+// A bg with ".img" anywhere in its name loads that image; the name "dialog" sets isDialog (a pop-up: it later skips
+// the black clear and auto-focuses).
 Window::Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f) {
     UIContext* s;
     this->x = x;
@@ -92,7 +92,7 @@ Window::Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f) {
     disabledGroups = 0;
     hiddenGroups = 0;
     SetCanvasSize(&canvas_storage, 4, 4);
-    noSound = 0;
+    isDialog = 0;
     stamp = 0;
     canvas = 0;
     image = 0;
@@ -104,7 +104,7 @@ Window::Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f) {
                 DebugPrint("UI: missing background %s", bg);
             }
         } else if (strcasecmp(bg, "dialog") == 0) {
-            noSound = 1;
+            isDialog = 1;
         }
     }
     for (int i = 0; i < 0x20; i++) {
@@ -162,6 +162,8 @@ void Window::CloseWidgets(void) {
     SuppressKeySound();
 }
 
+// Empty in the game. RunWindow (widgetwin.cpp) calls it on the window underneath when a non-dialog window
+// closes.
 void Window::PlayOpenSound(void) {}
 
 // Run the window's fade callback, if it has one.
@@ -171,8 +173,9 @@ void Window::CallFade(int phase, f32* times, f32 t) {
     }
 }
 
-// Primary press: find the widget under the pointer, give it focus if it can take it, and forward the press.
-void Window::HandlePress(s32 px, s32 py) {
+// Primary press: find the widget under the pointer, give it focus if it can take it, and forward the press. A press
+// on nothing or on a widget that cannot take focus clears the focus.
+void Window::PressPrimary(s32 px, s32 py) {
     if (!pressed) {
         s32 lx = px - x;
         s32 ly = py - y;
@@ -196,7 +199,7 @@ void Window::HandlePress(s32 px, s32 py) {
 }
 
 // Releases the primary press on the pressed widget (position relative to the window) and clears the pressed widget.
-void Window::HandlePressRelease(s32 px, s32 py) {
+void Window::ReleasePrimary(s32 px, s32 py) {
     UIWidget* pressed_widget = pressed;
     px -= x;
     py -= y;
@@ -207,7 +210,7 @@ void Window::HandlePressRelease(s32 px, s32 py) {
 }
 
 // Secondary press: same lookup as the primary press, but it only moves focus to a widget that can take it.
-void Window::PressB(s32 px, s32 py) {
+void Window::PressSecondary(s32 px, s32 py) {
     if (!pressed) {
         s32 lx = px - x;
         s32 ly = py - y;
@@ -227,7 +230,7 @@ void Window::PressB(s32 px, s32 py) {
 }
 
 // Releases the secondary press on the pressed widget and clears the pressed widget.
-void Window::HandleRelease(s32 px, s32 py) {
+void Window::ReleaseSecondary(s32 px, s32 py) {
     UIWidget* pressed_widget = pressed;
     px -= x;
     py -= y;
@@ -299,6 +302,7 @@ void Window::ProcessInput(u16 key) {
 }
 
 // Move focus to the next shown, enabled, focusable widget after the current one, wrapping around.
+// With no focus the loop starts at 0 and visits only 1..count-1, so widget 0 is never picked.
 void Window::FocusNextWidget(void) {
     int i = focus ? FindWidgetIndex(focus) : 0;
     if (i >= 0) {
@@ -316,6 +320,7 @@ void Window::FocusNextWidget(void) {
 }
 
 // Like FocusNextWidget, but goes backward from the focused widget.
+// With no focus the loop starts at 0 and visits only 1..count-1, so widget 0 is never picked.
 void Window::FocusPrevWidget(void) {
     int i = focus ? FindWidgetIndex(focus) : 0;
     for (int n = 0; n < count - 1; n++) {
@@ -556,7 +561,8 @@ gArtSet* Window::GetCursor(void) {
     return 0;
 }
 
-// Update every widget, then step the cursor backward if its current entry is hidden or disabled.
+// Update every widget, then step the cursor backward if its current entry is hidden or disabled, or it is on no
+// entry.
 void Window::UpdateWidgets(void) {
     UIWidget* widget;
     for (int i = 0; i < count; i++) {
@@ -577,7 +583,8 @@ void Window::UpdateWidgets(void) {
     }
 }
 
-// Updates every widget's background.
+// The tick for the open windows other than the active one (TickOpenWindows(0); with `all` set, the active one
+// too): calls each widget's UpdateBackground, which by default only runs its fade.
 void Window::TickWidgets(void) {
     for (int i = 0; i < count; i++) {
         widgets[i]->UpdateBackground();
@@ -601,7 +608,7 @@ void Window::DrawContent(void) {
         f32 screenY;
         CalculateScreenPosition(&screenX, &screenY, 0, 0);
         DrawImageFrame(image, 0, screenX, screenY, 0.0f);
-    } else if (IsFirstLayout() && !noSound) {
+    } else if (IsFirstLayout() && !isDialog) {
         SetRenderClearColor(0xFF000000);
         ClearRenderScreen(3);
     }
@@ -715,12 +722,12 @@ void Window::DisableGroup(int group) {
     }
 }
 
-// Shift every widget in the group by (a, b).
-void Window::MoveGroup(int group, int a, int b) {
+// Shift every widget in the group by (dx, dy).
+void Window::MoveGroup(int group, int dx, int dy) {
     u32 group_mask = GetWidgetGroupMask(group);
     for (int i = 0; i < count; i++) {
         if (group_mask & widgets[i]->group) {
-            widgets[i]->MoveBy(a, b);
+            widgets[i]->MoveBy(dx, dy);
         }
     }
 }
@@ -730,7 +737,7 @@ void Window::SetAnimContext(int animIndex, const UIContext* context) { animConte
 // Append the widget and tag it with its group mask; in a "dialog" window the first focusable widget takes focus.
 void Window::AddWidget(UIWidget* widget, int group) {
     widgets[count++] = widget;
-    if (widget->CanFocus() && !focus && noSound) {
+    if (widget->CanFocus() && !focus && isDialog) {
         UpdateFocus(widget);
     }
     widget->group = GetWidgetGroupMask(group);

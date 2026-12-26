@@ -18,7 +18,7 @@ void ShowWidgetGroup(Window* window, int group, f32 t);
 int WidgetWindowIsGroupVisible(Window* window, int group);
 void WidgetWindowEnableGroup(Window* window, int group);
 void WidgetWindowDisableGroup(Window* window, int group);
-void WidgetWindowMoveGroup(Window* window, int group, int a, int b);
+void WidgetWindowMoveGroup(Window* window, int group, int dx, int dy);
 Window* GetActiveWidgetWindow(void);
 void WidgetWindowAddWidget(Window* w, UIWidget* widget, int group);
 s32 RunWindow(Window* w);

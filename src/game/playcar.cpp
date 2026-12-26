@@ -111,14 +111,14 @@ ReplayPkt* gReplayPacketBuffers[kLocalPlayerSlots];
 s32 gHybridDriverCount;
 f32 lbl_8055E51C;  // written, never read
 u8 gDriverWarningShown;
-u8 gHideHybridRider;
+u8 gHideHybridRider;  // debug switch: never set to anything but 0
 u8 gCheckCarProgress;
-u8 gShowDriverWarnings;
+u8 gShowDriverWarnings;  // debug switch: never set to anything but 0
 s32 gRecordedFrameCount;
 u8 gForceAiDriver;
-u8 gForcePlayerDriver;
-u8 gDisableLowSpeedSteeringAssist;
-u8 gAirliftEnabled;
+u8 gForcePlayerDriver;  // debug switch: never set to anything but 0
+u8 gDisableLowSpeedSteeringAssist;  // debug switch: never set to anything but 0
+u8 gAirliftEnabled;  // debug switch: never set to anything but 0
 u8 gAirliftHeld;
 
 
@@ -563,7 +563,7 @@ void HybridDriver::UpdateControls(void) {
             }
         } else if (info->mode == 1) {
             SwitchActive(ai);
-        } else if (!IsPlayerDrivingCar(index) || IsPlayerActive(index)) {
+        } else if (!IsPlayerDrivingCar(index) || IsJumpCamActive(index)) {
             SwitchActive(ai);
         } else {
             SwitchActive(player);
@@ -586,23 +586,23 @@ void HybridDriver::UpdateControls(void) {
         help_held = 0;
     }
     // Track forward progress for stuck-car respawns and trigger the one-shot off-road warning.
-    u8 off = 0;
-    if (GetGameMode()->CheckCarStuck(index, &off)) {
-        if ((can_progress = !off)) {
+    u8 stuck = 0;
+    if (GetGameMode()->CheckCarStuck(index, &stuck)) {
+        if ((can_progress = !stuck)) {
             progress_time = MaxF(progress_time, now);
         }
     } else {
         f32 dist = body->src->Ideal()->travel;
         f32 moved = dist - progress_distance;
-        int stopped;
-        int lap = (body->src->State()->flags >> 2) & 1;
-        stopped = NearZero(body->damage);
-        if (stopped) {
-            stopped = now - body->placement_time >= 5.0f;
+        int canBeStuck;
+        int wrongWay = (body->src->State()->flags >> 2) & 1;
+        canBeStuck = NearZero(body->damage);
+        if (canBeStuck) {
+            canBeStuck = now - body->placement_time >= 5.0f;
         }
-        if (lap && stopped) {
+        if (wrongWay && canBeStuck) {
             can_progress = 0;
-        } else if (moved > 6.0f * Mph(40.0f) || moved < -500.0f || !stopped || !IsPositionOffRoad(&body->mtx.pos)) {
+        } else if (moved > 6.0f * Mph(40.0f) || moved < -500.0f || !canBeStuck || !IsPositionOffRoad(&body->mtx.pos)) {
             progress_distance = dist;
             progress_time = MaxF(progress_time, now);
             can_progress = 1;
@@ -979,18 +979,16 @@ extern u8 gDisableLowSpeedSteeringAssist;
 extern u8 gAirliftEnabled;
 extern u8 gAirliftHeld;
 
-// C name: still address names (fn_XXXXXXXX, carbody.cpp); they can switch once they have real names.
+// Two carbody stubs: fn_8018AE5C returns a zero vector, fn_8018AE54 returns 0.
 extern "C" {
 RVec3* fn_8018AE5C(CarBody* car);
 f32 fn_8018AE54(CarBody* );
 }
 
 
-// The player driver's frame: reads the controller into steering, throttle, brake and clutch, applies the
-// arcade assists (in-air pitch and roll control, a nose-down push while boosting) and the replay/rumble hooks,
-// then works out the force-feedback wobble from the wheels and the car's spin.
-
-// The game had a second build-kind test here (see game/buildquery.h). What the original tested is unknown.
+// The player driver's frame: reads the controller into steering, throttle, brake and clutch (pitch and roll are
+// passed straight on), applies two ground pushes (the low-speed launch push with a steering kick, and the braking
+// force) and the control lock, then works out the rumble from jolts, wheel slip and spin.
 void PlayerDriver::ReadControls(void) {
     RVec3 rx;
     f32 cl;
@@ -1000,9 +998,9 @@ void PlayerDriver::ReadControls(void) {
     f32 dir;
     f32 c;
     RVec3 at2;
-    f32 grip;
+    f32 rearSlip;
     MatRows spin;
-    f32 side;
+    f32 foreJolt;
     f32 st;
     f32 air;
     f32 sn;
@@ -1017,7 +1015,7 @@ void PlayerDriver::ReadControls(void) {
     f32 targetSpeed;
     RVec3 u;
     int hold;
-    f32 yaw;
+    f32 sideJolt;
     // Update auto-reverse and forward player steering and throttle inputs to the car.
     UpdateAutoReverse();
     f32 fwd;
@@ -1097,10 +1095,12 @@ void PlayerDriver::ReadControls(void) {
         body->AddForceAt(rx, at);
     }
     if (body->groundedWheels >= 3 && input->Brake() > 0.1f) {
-        // Pushes the nose down; the push fades as the car steers.
+        // While braking on the ground: an extra backward force along the car (no turning moment), 3000 * the push
+        // scale (`air`) * brake, fading with steering; not when reversing faster than 8 mph.
         f32 forceScale = -3000.0f;
         CarBody* pushed = body;
         f32 lean = pushed->SteerAmount();
+        // A build-kind test (game/buildquery.h); always true in retail.
         BuildKind build = BuildMode();
         if (build == kBuildRetail) {
             PcAddScaled(&f, &pushed->mtx.rot.z.x, &pushed->mtx.rot.y.x, 0.0f);
@@ -1185,17 +1185,17 @@ void PlayerDriver::ReadControls(void) {
     if (body->src->State()->impaired) {
         LockControls();
     }
-    // Compute 4-frame collision jolt wobble, wheel grip, and chassis roughness.
-    yaw = -PSVECDotProduct(&jolt, &body->mtx.rot.x);
-    side = FAbs(PSVECDotProduct(&jolt, &body->mtx.rot.z));
-    if (yaw < 0.0f) {
+    // Compute 4-frame collision jolt wobble, rear wheel slip, and chassis roughness.
+    sideJolt = -PSVECDotProduct(&jolt, &body->mtx.rot.x);
+    foreJolt = FAbs(PSVECDotProduct(&jolt, &body->mtx.rot.z));
+    if (sideJolt < 0.0f) {
         s = -1.0f;
     } else {
         s = 1.0f;
     }
     sum = 0.0f;
     mag = 0.0f;
-    joltHist[gPhysicsFrame % 4] = (yaw + s * (0.4f * side)) * 0.1f;
+    joltHist[gPhysicsFrame % 4] = (sideJolt + s * (0.4f * foreJolt)) * 0.1f;
     for (i = 0; i < 4; i++) {
         f32 h;
         h = joltHist[i];
@@ -1208,15 +1208,15 @@ void PlayerDriver::ReadControls(void) {
     f32 gb;
     wob *= joltScale;
     wob *= 0.009f;
-    f32 gr = body->wheels[3].comp;
-    f32 gl = body->wheels[2].comp;
-    grip = gl + gr;
+    f32 slip3 = body->wheels[3].comp;
+    f32 slip2 = body->wheels[2].comp;
+    rearSlip = slip2 + slip3;
     rough = PSVECMag(&body->push);
     lim = body->stallTime;
     lim = MinF(1.0f, 10.0f * lim);
     ga = 0.33f * 0.1f * rough + lim;
     roughness_rumble = 0.8f * roughness_rumble + 0.33f * 0.1f * 0.12f * rough;
-    gb = roughness_rumble + 0.2f * Clamp(grip, 0.0f, 1.0f);
+    gb = roughness_rumble + 0.2f * Clamp(rearSlip, 0.0f, 1.0f);
     fn_8018AE54(body);
     // Drive force-feedback rumble channels from bounce, wobble, roughness, and slip.
     odd = (gPhysicsFrame >> 1) & 1;
@@ -1237,7 +1237,7 @@ void PlayerDriver::ReadControls(void) {
         ScaleVector(&w, c5->avel, -0.05f);
         // mag is used a second time here, for the spin vector's length.
         mag = PSVECMag(&w);
-        f32 slip;
+        f32 frontGrip;
         if (mag > 0.0001f) {
             f32 inv;
             inv = 1.0f / mag;
@@ -1270,10 +1270,10 @@ void PlayerDriver::ReadControls(void) {
         f32 ref;
         v = &body->mtx.rot.x;
         MulVec(&u, v, &spin.x);
-        f32 sr2 = c5->wheels[1].comp;
-        f32 sl2 = c5->wheels[0].comp;
-        slip = MaxF(0.0f, 1.0f - 0.5f * (sl2 + sr2));
-        str *= slip;
+        f32 slip1 = c5->wheels[1].comp;
+        f32 slip0 = c5->wheels[0].comp;
+        frontGrip = MaxF(0.0f, 1.0f - 0.5f * (slip0 + slip1));
+        str *= frontGrip;
         ref = 0.1f;
         ref = MaxF(ref, body->speed);
         turn = PSVECDotProduct(&body->vel, &u) / ref;
@@ -1368,6 +1368,7 @@ void PlayerDriver::Update(void) {
     GetPhysStats()->bounce_z = body->GetBounceZ();
 }
 
+// 0x20: a human drives this car.
 u32 PlayerDriver::Flags(void) { return 0x20; }
 
 void PlayerDriver::OnImpulse(const RVec3* impulse, const RVec3* imp_, int a_, u8* other_) {
