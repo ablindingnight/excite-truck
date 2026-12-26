@@ -56,7 +56,7 @@ struct DamagePart {
     Vec anchor;       // offset 0x24
     f32 size;          // offset 0x30
     s32 num_anchors;           // offset 0x34
-    s32 x38;           // offset 0x38
+    s32 first_pin_index;  // offset 0x38, first panel vertex to pin when num_anchors is nonzero
     s32 mirror;        // offset 0x3C
 };
 
@@ -490,7 +490,8 @@ static inline void BreakAtBox(CarBody* car, DamagePart* part_desc) {
     ValVec3 center_offset;
     AddVec3(&center_offset, b->min, b->max);
     ScaleVector(&center_offset, center_offset, -0.5f);
-    ShedPanel(car, 1 << part_desc->bit, &center_offset, &b->min, &b->max, part_desc->num_anchors, &part_desc->x38);
+    ShedPanel(car, 1 << part_desc->bit, &center_offset, &b->min, &b->max, part_desc->num_anchors,
+              &part_desc->first_pin_index);
 }
 
 // A collision impulse `imp` at body point `at` (negated when `flip`) from car `other` (-1: the world) of

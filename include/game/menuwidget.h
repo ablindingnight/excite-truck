@@ -14,11 +14,11 @@ static inline void SetItem(MenuWidgetBase* w, u8 selected, s32 player);
 // units including only this header reference the shared vtables without emitting duplicates.
 class MenuWidgetBase {
 public:
-    MenuWidgetBase(u8 f8 = 0);  // mroll's ColorPick starts with flag8 set
+    MenuWidgetBase(u8 ownSelection = 0);  // mroll's ColorPick starts with usesOwnSelection set
 
     u8 selected;  // offset 0x0
     s32 id;    // offset 0x4
-    u8 flag8;  // offset 0x8
+    u8 usesOwnSelection;  // offset 0x8
 
     virtual int UsesOwnSelection(void);
     virtual int IsSelected(void);  // returns selected (mroll tests the result as an int)
@@ -43,10 +43,10 @@ static inline void SetItem(MenuWidgetBase* w, u8 selected, s32 player) {
     w->id = player;
 }
 
-inline MenuWidgetBase::MenuWidgetBase(u8 f8) {
+inline MenuWidgetBase::MenuWidgetBase(u8 ownSelection) {
     selected = 0;
     id = -1;
-    flag8 = f8;
+    usesOwnSelection = ownSelection;
 }
 
 #endif

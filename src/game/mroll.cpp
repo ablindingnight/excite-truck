@@ -590,7 +590,7 @@ CarPicker::CarPicker(s32* carClassOut, s32* idOut, ColorPick* colors, StatPanel*
     this->stats = stats;
     this->screen = screen;
     this->list = FilterAvailableCars(6);
-    flag8 = 1;
+    usesOwnSelection = 1;
     this->index = 0;
     int n = this->list->Count();
     for (int i = 0; i < n; i++) {

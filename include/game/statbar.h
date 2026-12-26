@@ -25,12 +25,12 @@ public:
     StatBar(void) {
         index = -1;
         value = 0;
-        flag = 0;
+        smallCaptions = 0;
         font = gTextGetFont("uifnt_o.gtx");
     }
     virtual ~StatBar(void) {
         value = 0;
-        flag = 0;
+        smallCaptions = 0;
         ReleaseGTextFont(font);
         font = 0;
     }
@@ -51,7 +51,7 @@ public:
             SafeSprintf(buf, 0x1E, "UICar:STAT_%i_TEXT_%i", index, lvl);
             int align = 10;
             f32 size = 0.43f;
-            if (*flag) {
+            if (*smallCaptions) {
                 size = 0.37f;
                 align = 9;
             }
@@ -61,12 +61,12 @@ public:
     virtual void Set(int i, s32* v, u8* f) {
         value = v;
         index = i + 1;
-        flag = f;
+        smallCaptions = f;
     }
 
     GTextFont* font;    // offset 0x18
     s32 index;        // offset 0x1C: stat number + 1 (-1 = none)
-    u8* flag;         // offset 0x20
+    u8* smallCaptions;  // offset 0x20
     s32* value;       // offset 0x24
 };
 
