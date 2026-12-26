@@ -879,7 +879,7 @@ inline void CrushMaster::FillResults(RaceStandings* r) {
 
 // Once GetTimeToGreenFlag is below 0 and nothing is loading, draws an arrow over each active car but the drawn view's.
 inline void CrushMaster::DrawEffects(void) {
-    if (GetTimeToGreenFlag() < 0.0f && !IsLoadingActive()) {
+    if (GetTimeToGreenFlag() < 0.0f && !IsLoadingWaiting()) {
         int n = GetRealCarSlotCount();
         int i;
         for (i = 0; i < n; i++) {

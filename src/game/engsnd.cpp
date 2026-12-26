@@ -106,7 +106,7 @@ static inline f32 Smooth(f32 a) {
 EngineSound* CreateEngineSound(CarBody* car) { return new ("eng_snd") EngineSound(car); }
 
 void UpdateEngineSoundFade(void) {
-    int quiet = IsLoadingActive() || IsArenaOver();
+    int quiet = IsLoadingWaiting() || IsArenaOver();
     if (quiet) {
         gEngineSoundFade = MaxF(0.0f, gEngineSoundFade - kFrameTime);
     } else {

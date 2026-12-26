@@ -662,7 +662,7 @@ void SetAiSteerDamping(AIDriver* driver, int on) {
 // time is 8 or more, the car is respawned and the time cleared. The lost time grows by 254 / 59.94 per call when not
 // on track, else shrinks by that (not below 0).
 void UpdateAiLostTime(AIDriver* driver) {
-    if (IsLoadingActive()) {
+    if (IsLoadingWaiting()) {
         driver->flags |= kAiNoLostTime;
     }
     int ok = 1;

@@ -1,8 +1,9 @@
-// Chunk systems: debris pieces thrown off cars, terrain and wood. Systems
-// are created by name from the track effect tables ("type", "model_base", "instance",
-// "remap_texture"), shared through a reference-counted bucket, and each keeps a pool of chunks that
-// tumble with one of six random spins, fall, bounce once on the ground and sink away. Car chunks are
-// tinted with a dimmed copy of each car's colour.
+// Chunk systems: debris pieces thrown off cars, terrain and wood. Emitters get their systems by table name
+// ("type", "model_base", "grav_f"; "instance" and "remap_texture" are read, but no shipped table has them),
+// shared through a reference-counted bucket; sparks.cpp makes the car debris and per-surface terrain systems
+// itself, outside the bucket. Each system keeps a pool of chunks that tumble on one of six shared spins. Car and
+// terrain chunks bounce until slow (one car chunk in three only falls), then sink for 2 s; wood chunks never
+// test the ground. Flying chunks go at age 5 s. Car chunks are tinted with a dimmed copy of each car's colour.
 // Main types: CarChunks, TerrainChunks, WoodChunks.
 // Talks to: efxman, trkefx, model, ground, random.
 #include "game/chunks.h"
@@ -38,7 +39,7 @@ struct Remap;
 
 
 
-// A random tumble: an axis, a speed and this frame's rotation (0x34).
+// A random tumble: an axis, a speed and its rotation at the current world time (0x34).
 struct Spin {
     Spin(void) {}
     ValVec3 axis;  // offset 0x0
@@ -54,7 +55,7 @@ struct Chunk {
     ValMatrix frame;   // offset 0x0
     ValVec3 vel;  // offset 0x30
     f32 age;      // offset 0x3C
-    s16 slot;     // offset 0x40
+    s16 groundFlags;  // offset 0x40
     s32 state;    // offset 0x44
     u8 model;     // offset 0x48
     u8 spin;      // offset 0x49
@@ -83,7 +84,7 @@ public: CarChunks(ValueNode* node, const char* base);
     virtual void Reset(void);
     virtual void Update(void);
     virtual void Draw(void);
-    virtual void Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int color);
+    virtual void Spawn(const ValVec3* pos, const ValVec3* vel, int groundFlags, int color);
     void LoadModels(const char* base);
     void FreeModels(void);
     void InitColors(void);
@@ -104,7 +105,7 @@ public:
     virtual void Reset(void);
     virtual void Update(void);
     virtual void Draw(void);
-    virtual void Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int a);
+    virtual void Spawn(const ValVec3* pos, const ValVec3* vel, int groundFlags, int color);
     void LoadModels(const char* base, int inst, const char* remap);
     void FreeModels(void);
     void Step(void);
@@ -123,7 +124,7 @@ public:
     virtual void Reset(void);
     virtual void Update(void);
     virtual void Draw(void);
-    virtual void Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int a);
+    virtual void Spawn(const ValVec3* pos, const ValVec3* vel, int groundFlags, int color);
     void LoadModels(const char* base, int inst, const char* remap);
     void FreeModels(void);
     void Step(void);
@@ -158,13 +159,7 @@ struct TypeName {
     s32 type;
 };
 
-// A texture remap request (0x2C).
-
-
-
-
-// Passed with the system name to BeginProfileZone, an empty stub in this build (ground.cpp), so
-// "owner" is read from the string itself (a developer's name), not from any use.
+// Owner and category for the car and terrain Steps' profile zone; BeginProfileZone is empty.
 const char* gChunkOwnerName = "Andrew";
 const char* gChunkProfileCategory = "chunk";
 
@@ -206,7 +201,7 @@ void ResetChunkSystems(void) {
 }
 
 // Turns each of the six spins to world time times its speed about its axis, then updates each system in gChunkSystems.
-void UpdateSpinRotations(void) {
+void UpdateChunkSystems(void) {
     f32 t = GetWorldTime();
     Spin* spin = gChunkSpins;
     for (int i = 0; i < 6; i++, spin++) {
@@ -230,11 +225,11 @@ void DrawAllChunkSystems(void) {
 // Makes a car (1), terrain (2) or wood (3) chunk system; node, if given, supplies only grav_f. Other types panic.
 Chunks* CreateChunkSystem(ValueNode* node, int type, const char* base, int inst, const char* remap) {
     switch (type) {
-    case 1:
+    case CHUNK_TYPE_CAR:
         return new ("car chunk sys") CarChunks(node, base);
-    case 2:
+    case CHUNK_TYPE_TERRAIN:
         return new ("ter chunk sys") TerrainChunks(node, base, inst, remap);
-    case 3:
+    case CHUNK_TYPE_WOOD:
         return new ("wood chunk sys") WoodChunks(node, base, inst, remap);
     default:
         GamePanic("chunk: invalid chunk type %d", type);
@@ -308,7 +303,7 @@ void RemapModelTexture(const char* model, int id, const char* tex) {
 
 // Returns the chunk type named "car" (1), "terrain" (2) or "wood" (3), matched case-sensitively; other names panic.
 int ParseChunkTypeName(const char* name) {
-    TypeName t[3] = {{"car", 1}, {"terrain", 2}, {"wood", 3}};
+    TypeName t[3] = {{"car", CHUNK_TYPE_CAR}, {"terrain", CHUNK_TYPE_TERRAIN}, {"wood", CHUNK_TYPE_WOOD}};
     for (u32 i = 0; i < 3; i++) {
         if (strcmp(name, t[i].name) == 0) {
             return t[i].type;
@@ -388,7 +383,7 @@ void CarChunks::Draw(void) {
 
 // Adds a chunk at pos with vel, coloured like car number color, on a random spin and model; two in three bounce on the
 // ground, the others fall without touching it. Nothing is added when the pool is full or there are no models.
-void CarChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int color) {
+void CarChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int groundFlags, int color) {
     if (count >= 160 || !numModels) {
         return;
     }
@@ -398,7 +393,7 @@ void CarChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int colo
     chunk->frame.rot = gChunkSpins[spin_index].rot;
     chunk->vel = *vel;
     chunk->age = 0.0f;
-    chunk->slot = slot;
+    chunk->groundFlags = groundFlags;
     chunk->state = EfxRandomMod(3) ? CHUNK_BOUNCING : CHUNK_FALLING;
     chunk->model = EfxRandomMod(numModels);
     chunk->spin = spin_index;
@@ -463,8 +458,8 @@ void CarChunks::Step(void) {
         ScaleVector(&velocity, src_chunk->vel, drag);
         velocity.y = velocity.y - kGravity * dt * grav;
         ValVec3 position = src_chunk->frame.pos;
-        s16 slot = src_chunk->slot;
-        if (state == 2) {
+        s16 groundFlags = src_chunk->groundFlags;
+        if (state == CHUNK_BOUNCING) {
             AddScaledVec3(&position, position, velocity, dt);
             ValVec3 hit = position;
             ValVec3 nrm;
@@ -472,18 +467,18 @@ void CarChunks::Step(void) {
             nrm.y = 1.0f;
             nrm.z = 0.0f;
             s32 id = 0;
-            if (GetGroundAt(&slot, &hit, &nrm, &id)) {
+            if (GetGroundAt(&groundFlags, &hit, &nrm, &id)) {
                 if (BounceChunkOffPlane(&position, &velocity, &hit, &nrm)) {
                     spin = EfxRandomMod(6);
                     if (velocity.y < 0.2f) {
                         nage = 0.0f;
-                        state = 1;
+                        state = CHUNK_RESTING;
                     }
                 }
             } else {
-                state = 3;
+                state = CHUNK_FALLING;
             }
-        } else if (state == 3) {
+        } else if (state == CHUNK_FALLING) {
             AddScaledVec3(&position, position, velocity, dt);
         } else {
             if (!(nage < 2.0f)) {
@@ -497,12 +492,12 @@ void CarChunks::Step(void) {
             velocity.z = 0.0f;
         }
         out->frame.pos = position;
-        int fly = state == 2 || state == 3;
+        int fly = state == CHUNK_BOUNCING || state == CHUNK_FALLING;
         const RMat33* rot = fly ? &gChunkSpins[spin].rot : &src_chunk->frame.rot;
         out->frame.rot = *rot;
         out->vel = velocity;
         out->age = nage;
-        out->slot = slot;
+        out->groundFlags = groundFlags;
         out->state = state;
         out->model = src_chunk->model;
         out->spin = spin;
@@ -545,8 +540,8 @@ void TerrainChunks::Draw(void) {
     }
 }
 
-// Adds a bouncing terrain chunk at pos with vel, random spin and model, unless the pool is full; a is ignored.
-void TerrainChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int a) {
+// Adds a bouncing terrain chunk at pos with vel, random spin and model, unless the pool is full; color is ignored.
+void TerrainChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int groundFlags, int color) {
     if (count >= 256) {
         return;
     }
@@ -556,8 +551,8 @@ void TerrainChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int 
     chunk->frame.rot = gChunkSpins[spin_index].rot;
     chunk->vel = *vel;
     chunk->age = 0.0f;
-    chunk->slot = slot;
-    chunk->state = 2;
+    chunk->groundFlags = groundFlags;
+    chunk->state = CHUNK_BOUNCING;
     chunk->model = RandomInt(0, numModels);
     chunk->spin = spin_index;
     count++;
@@ -609,8 +604,8 @@ void TerrainChunks::Step(void) {
         ScaleVector(&velocity, src_chunk->vel, drag);
         velocity.y = velocity.y - kGravity * dt * grav;
         ValVec3 position = src_chunk->frame.pos;
-        s16 slot = src_chunk->slot;
-        if (state == 2) {
+        s16 groundFlags = src_chunk->groundFlags;
+        if (state == CHUNK_BOUNCING) {
             AddScaledVec3(&position, position, velocity, dt);
             ValVec3 hit = position;
             ValVec3 nrm;
@@ -618,18 +613,18 @@ void TerrainChunks::Step(void) {
             nrm.y = 1.0f;
             nrm.z = 0.0f;
             s32 id = 0;
-            if (GetGroundAt(&slot, &hit, &nrm, &id)) {
+            if (GetGroundAt(&groundFlags, &hit, &nrm, &id)) {
                 if (BounceChunkOffPlane(&position, &velocity, &hit, &nrm)) {
                     spin = EfxRandomMod(6);
                     if (velocity.y < 0.2f) {
                         nage = 0.0f;
-                        state = 1;
+                        state = CHUNK_RESTING;
                     }
                 }
             } else {
-                state = 3;
+                state = CHUNK_FALLING;
             }
-        } else if (state == 3) {
+        } else if (state == CHUNK_FALLING) {
             AddScaledVec3(&position, position, velocity, dt);
         } else {
             if (!(nage < 2.0f)) {
@@ -643,12 +638,12 @@ void TerrainChunks::Step(void) {
             velocity.z = 0.0f;
         }
         out->frame.pos = position;
-        int fly = state == 2 || state == 3;
+        int fly = state == CHUNK_BOUNCING || state == CHUNK_FALLING;
         const RMat33* rot = fly ? &gChunkSpins[spin].rot : &src_chunk->frame.rot;
         out->frame.rot = *rot;
         out->vel = velocity;
         out->age = nage;
-        out->slot = slot;
+        out->groundFlags = groundFlags;
         out->state = state;
         out->model = src_chunk->model;
         out->spin = spin;
@@ -688,8 +683,9 @@ void WoodChunks::Draw(void) {
     }
 }
 
-// Adds a wood chunk at pos with vel, random spin and model, unless the pool is full or has no models (slot, a unused).
-void WoodChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int a) {
+// Adds a wood chunk at pos with vel, random spin and model, unless the pool is full or has no models
+// (groundFlags and color are not used).
+void WoodChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int groundFlags, int color) {
     if (count >= 128 || !numModels) {
         return;
     }
@@ -731,7 +727,7 @@ void WoodChunks::FreeModels(void) {
 }
 
 // Moves the chunks aged 0 to under 5 s a frame on (vel slowed by drag, pulled down by grav) and ages them by dt,
-// packing them to the front; the others are dropped. (WoodChunks::Update calls it.)
+// packing them to the front; the others are dropped. It never tests the ground. (WoodChunks::Update calls it.)
 void WoodChunks::Step(void) {
     f32 dt = GetWorldFrameTime();
     f32 drag = 1.0f - 1.5f * dt;

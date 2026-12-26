@@ -538,7 +538,7 @@ void UpdateTrackMusic(unsigned char muted) {
     }
     gTrackMusicSongCount = count;
 
-    loading = IsLoadingActive() && !IsReplayScreenActive();
+    loading = IsLoadingWaiting() && !IsReplayScreenActive();
     busy = 1;
     if (!IsArenaDone() && !IsReplayScreenActive()) {
         busy = 0;

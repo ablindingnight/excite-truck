@@ -756,7 +756,7 @@ void ProcessGreenFlagActivation(void) {
             ReleaseCar(&gDeityProxyList[i]);
         }
     }
-    if (gWaitingForGreenFlag == 1 && IsLoadingActive()) {
+    if (gWaitingForGreenFlag == 1 && IsLoadingWaiting()) {
         gGreenFlagMessageTime += kFrameTime;
     }
     if (gWaitingForGreenFlag == 1 && now > gGreenFlagMessageTime) {

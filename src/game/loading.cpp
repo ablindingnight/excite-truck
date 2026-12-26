@@ -94,7 +94,8 @@ const char* gNoRecordText = "---";
 
 TipCam gTipCams[MAX_TIP_CAMS];
 RaceGoals gLoadingRaceGoals;
-// gLoadingState: whether the loading screen is up.
+// gLoadingState is what LoadingFrame draws: nothing, the full loading screen or only the LOADING text. LoadingBegin
+// sets it active, LoadingFinish done, LoadingShutdown idle. The in-race screen's flag is gLoadingActive.
 enum LoadingState {
     kLoadingIdle = 0,    // no loading screen
     kLoadingActive = 1,  // loading
@@ -165,7 +166,7 @@ void LoadingSkip(void) {
 
 // Starts the loading screen: both the start time and the tip camera's start are now, and it is active and not
 // skipping.
-void LoadingResetTimers(void) {
+void LoadingActivate(void) {
     gTipCameraStartTime = gLoadingStartTime = GetMilliseconds();
     gLoadingSkipTime = 0;
     gLoadingActive = 1;
@@ -208,7 +209,7 @@ void OrthonormalizeFrame(ValMatrix* f) {
     OrthonormalizeBasis(f->rot, up);
 }
 
-void LoadingExit(void) {
+void LoadingOpenOptions(void) {
     EnterVolumeDash(0);
 }
 
@@ -228,7 +229,7 @@ void LoadTipsSequence(void) {
     ValueNode* node;
     int i;
 
-    LoadingResetTimers();
+    LoadingActivate();
     gTipCamCount = 0;
     gCurrentTipCam = 0;
     table = TryLoadValueTable("camera3.val");
@@ -245,6 +246,7 @@ void LoadTipsSequence(void) {
                     if (!GetNamedCameraPose(cam1, &tc->start, &tc->start_fov)) {
                         GamePanic("tips: can't find camera1 %s", cam1);
                     }
+                    // The camera2 panic prints cam1's name.
                     if (!GetNamedCameraPose(cam2, &tc->end, &tc->end_fov)) {
                         GamePanic("tips: can't find camera2 %s", cam1);
                     }
@@ -265,7 +267,7 @@ void LoadTipsSequence(void) {
     }
 }
 
-void LoadingStop2(void) {
+void LoadingStopForOverlays(void) {
     LoadingStop();
 }
 
@@ -330,7 +332,7 @@ void LoadingUpdate(void) {
 
         GetTipsCamera(&cam, &fov);
         SetSavedCameraPose(&cam, 0, fov);
-        SetRacingCamera(0x15, -1);
+        SetRacingCamera(kCamSavedPose, -1);
     }
 }
 
@@ -345,6 +347,7 @@ void DrawLoadingBackground(int alpha) {
 
 
 // Writes the player's record of that kind for the event and difficulty, or the no record text when there is none.
+// Only the goals panel's record rows call it, and the panel never lists them.
 void GetRecordString(u32 kind, char* buf, int size) {
     u32 value = StatsGetValue(IdentGetCurrentSlot(), kind, gLoadingEvent, gLoadingDifficulty, -1);
 
@@ -388,7 +391,7 @@ void DrawLoadingScreen(int alpha, f32 t) {
     if (gLoadingTutorial) {
         bar_color = 0;
     }
-    // Draw the difficulty-tinted progress bar backdrop, frame, and track title/subtitle.
+    // The title bar art (back layer tinted by difficulty, front layer faded by alpha), then the title and subtitle.
     DrawTexturedQuad(x0, y0, x1 - x0, y0 - y1, gLoadingBarBackTopTexture, 0.0f, 0.0f, 1.0f, 1.0f, bar_color);
     DrawTexturedQuad(x0, y1, x1 - x0, y1 - y2, gLoadingBarBackBottomTexture, 0.0f, 0.0f, 1.0f, 1.0f, bar_color);
     DrawTexturedQuad(x0, y0, x1 - x0, y0 - y1, gLoadingBarTopTexture, 0.0f, 0.0f, 1.0f, 1.0f, color);
@@ -398,7 +401,7 @@ void DrawLoadingScreen(int alpha, f32 t) {
     DrawColoredText(gLoadingTitle, gLoadingFont, title_x, title_y, color, 9, 1.1f * (16.0f / 15.0f), 0.0f, 1.0f);
     DrawColoredText(gLoadingSubtitle, gLoadingFont, sub_x, sub_y, color, 9, 1.1f * (12.0f / 15.0f), 0.0f, 1.0f);
     show_goals = !gShowLoadingTip;
-    // Slide in the loading tip panel when tips are shown.
+    // The tip panel (not in tutorials): in place at t = 0, moving right off the screen as t rises.
     if (!gLoadingTutorial && gShowLoadingTip) {
         f32 eased = Ease(t);
         f32 panelSlide = gScreenWidth * (4.0f * eased);
@@ -412,7 +415,8 @@ void DrawLoadingScreen(int alpha, f32 t) {
         DrawWrappedText(gLoadingTipText, gLoadingFont, -1, 0x11, 0, 20.0f + box_x, box_y - 50.0f, 410.0f,
                         1.1f * (7.0f / 15.0f), 0.0f, 1.0f);
     }
-    // Slide in the 1P race-goals panel (stars, time limit, laps, or saved records).
+    // The 1P goals panel: stars, time limit and laps; it moves right off the screen as t rises. The record
+    // rows (cases 0-7) are never listed.
     if (!gLoadingTutorial && show_goals && GetNumPlayers() == 1) {
         f32 eased = Ease(t);
         f32 panel_x = gScreenWidth * (eased * 4.0f) - 160.0f;
@@ -421,12 +425,12 @@ void DrawLoadingScreen(int alpha, f32 t) {
 
         int rows[3] = {10, 8, 9};
         for (int i = 0; i < sizeof(rows) / sizeof(rows[0]); i++) {
-            int kind = rows[i];
+            int row = rows[i];
             const char* label = "";
             char value[0x40] = {0};
             f32 y;
 
-            switch (kind) {
+            switch (row) {
             case 4:
                 label = StatsGetLabel(kStatFinish);
                 GetRecordString(kStatFinish, value, sizeof(value));
@@ -496,7 +500,7 @@ void DrawLoadingScreen(int alpha, f32 t) {
             }
             y = -5.0f - 36.0f * i;
             DrawColoredText(label, gLoadingFont, 20.0f + panel_x, y, color, 0x11, 0.91 * (11.0 / 15.0), 0.0f, 1.0f);
-            if (kind != 8) {
+            if (row != 8) {
                 DrawColoredText(value, gLoadingFont, 320.0f + panel_x - 20.0f, y, color, 0x12, 0.91 * (11.0 / 15.0),
                                 0.0f, 1.0f);
             } else {
@@ -536,17 +540,18 @@ int LoadingDraw(void) {
     return 1;
 }
 
-// While the loading screen is active (and not skipping, with no fade and no last key channel): key 0x58 skips it and
-// Escape calls LoadingExit, which opens the volume dash. Returns 1 while it is active, even when the key did nothing.
+// While the loading screen is active (not skipping, no world fade, and the key from pad channel 0): 'X' (the 2
+// button) skips it and Escape (the + button) calls LoadingOpenOptions, which opens the volume dash. Returns 1
+// while it is active, even when the key did nothing.
 int LoadingHandleKey(int key) {
     if (gLoadingActive) {
         if (!gLoadingSkipping && !GetWorldFadeAlpha() && !GetLastKeyChannel()) {
             switch (key) {
-            case 0x58:
+            case 'X':
                 LoadingSkip();
                 break;
             case kKeyEscape:
-                LoadingExit();
+                LoadingOpenOptions();
                 break;
             }
         }
@@ -557,10 +562,11 @@ int LoadingHandleKey(int key) {
 
 s32 gLastLoadingTip = -1;  // last tip shown
 
-// Starts the loading screen: the title from the track's name (a tutorial event has the tutorial title instead) and
-// the subtitle from the event, the race goals (laps, the stars of the passing grade from the grade table, which keep
-// their old value when the difficulty has no table, the time limit), and a random tip for the event type (up to 10
-// tries not to repeat the last one); the tip is shown unless the event is kEventExcite.
+// Starts the loading screen: the title from the friendly name of the track's environ (its country; a tutorial event
+// has the tutorial title instead) and the subtitle from the event, the race goals (laps, the stars of the passing
+// grade from the grade table, which keep their old value when the difficulty has no table, the time limit), and a
+// random tip for the event type (up to 10 tries not to repeat the last one); the tip is shown unless the event is
+// kEventExcite.
 void LoadingBegin(const EventInfo* info, s32 difficulty) {
     static char s_key[0x40];
     s32 type;
@@ -570,7 +576,7 @@ void LoadingBegin(const EventInfo* info, s32 difficulty) {
     int tip;
 
     gLoadingState = kLoadingActive;
-    LoadingResetTimers();
+    LoadingActivate();
     gLoadingTitle = GetTrackFriendlyName(GetTrackEnviron(GetTrack(info->track)->name));
     gLoadingSubtitle = info->node->GetString("friendly_name", GetEventDisplayName(info->id));
     gLoadingTutorial = info->node->Has("tutorial");
@@ -615,7 +621,7 @@ void LoadingBegin(const EventInfo* info, s32 difficulty) {
     gLoadingTipText = GetLocalizedString(s_key);
 }
 
-void LoadingStop3(void) {
+void LoadingStopForLoadScreen(void) {
     LoadingStop();
 }
 
@@ -636,7 +642,8 @@ void DrawLoadingTextOnly(void) {
     DrawLoadingText(-1);
 }
 
-BOOL IsLoadingActive(void) {
+// Whether the loading screen is up and not being skipped; IsLoading also counts a skip.
+BOOL IsLoadingWaiting(void) {
     return gLoadingActive && !gLoadingSkipping;
 }
 
@@ -652,14 +659,14 @@ BOOL IsLoadingFading(void) {
     return 0;
 }
 
-// Draws a frame of the loading screen (its elements, then the full screen or only the text, by state); returns 1 when
-// it did, 0 when idle.
+// Draws a frame of the loading screen (BeginUIFrame, then the full screen or only the text, by state); returns 1
+// when it did, 0 when idle.
 BOOL LoadingFrame(void) {
     if (gLoadingState != kLoadingIdle) {
         ValMatrix ctx;
 
         ResetTransformMatrix(&ctx);
-        DrawLoadingScreenElements(&ctx);
+        BeginUIFrame(&ctx);
         switch (gLoadingState) {
         case kLoadingDone:
             DrawLoadingTextOnly();

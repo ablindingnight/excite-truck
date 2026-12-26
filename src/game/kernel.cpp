@@ -1,8 +1,8 @@
 // Kernel: the program entry, system init/shutdown order, stack overrun guard,
 // millisecond/microsecond clocks, the reset/power-off path with its veto callbacks, and the overlay that
-// draws a planar YUV(A) video frame through indirect texturing (two colour-ramp lookup textures turn the
-// chroma planes into RGB).
-// KernelInit's bring-up order: OS, memory, files, save storage, pads, SPU, MP3, GX, HOME menu.
+// draws a planar YUV(A) video frame through indirect texturing (two small offset textures let the indirect
+// stages read Bink's linear planes as GX tiles; TEV constants turn YUV into RGB).
+// KernelInit's bring-up order: OS, files, memory, save storage, pads, SPU, MP3, GX, HOME menu.
 // DrawVideoFrame is the YUV movie frame overlay; "check_stack" is the stack guard.
 // Talks to: app, mem, file, bg, rmemcard, strmfile, gx.
 #include "game/prof.h"
@@ -54,20 +54,6 @@ s32 WPADGetStatus(void);
 
 }
 
-// GXColor: the SDK's.
-
-// GXColorS10: the SDK's.
-
-
-
-
-
-// GXTexObj: the SDK's.
-
-// Textures of one frame buffer: luma, the two chroma planes and alpha.
-
-
-
 struct KStack {
     s32 size;     // offset 0x0
     u32* top;     // offset 0x4
@@ -107,8 +93,11 @@ void FreeVideoMemory(Video* video) {
 // The smallest power of two above x (an exact power of two gives the next one up).
 u32 NextPowerOfTwo(u32 x) { return 1 << (32 - __cntlzw(x)); }
 
-// A colour ramp: column k holds (k - 128, row - 128) in its two channels.
-void FillVideoRampRows(u8* dst, u32 w, u32 pitch) {
+// An indirect offset table: texel (k, row) holds i / 4 - k and i % 4 - row, each plus 128, where
+// i = row * (w >> 3) + k; only the first w >> 3 texels of a row are written. Through DrawVideoFrame's indirect
+// matrix the first is a step of 8 texels and the second a step of one row: together they send each 8-byte
+// group of a linear Bink row to where GX's 8x4 tiles keep it.
+void FillVideoOffsetRows(u8* dst, u32 w, u32 pitch) {
     u8* p;
     const u32 columns = w >> 3;
     int a;
@@ -163,7 +152,7 @@ int InitVideoTexObj(u32 w, u32 h, int fmt, int wrap, GXTexObj* obj, void* image)
 
 u32 AlignUpTo128(u32 n) { return (n + 0x7F) & ~0x7F; }
 
-// The ramp texture width for width w: w >> 3 rounded up to a multiple of 4, then up to a power of two.
+// The offset texture width for width w: w >> 3 rounded up to a multiple of 4, then up to a power of two.
 u32 GetVideoTileCount(u32 w) {
     u32 n = ((w >> 3) + 3) & ~3;
     if (n & (n - 1)) {
@@ -172,29 +161,31 @@ u32 GetVideoTileCount(u32 w) {
     return n;
 }
 
-// Builds one 4-row ramp texture in buf and returns its size in bytes, rounded up to 128.
-u32 BuildVideoRampTexture(u8* buf, GXTexObj* obj, u32* outW, u32* outH, u32 w) {
+// Builds one 4-row offset texture in buf and returns its size in bytes, rounded up to 128.
+u32 BuildVideoOffsetTexture(u8* buf, GXTexObj* obj, u32* outW, u32* outH, u32 w) {
     u8 tmp[0x800];
     u32 n = GetVideoTileCount(w);
     *outW = n;
     *outH = 4;
     u32 size = AlignUpTo128(n << 3);
-    FillVideoRampRows(tmp, w, n);
+    FillVideoOffsetRows(tmp, w, n);
     SwizzleRowsToTiles(buf, tmp, n, 4, 2);
     DCFlushRange(buf, size);
-    InitVideoTexObj(n, 4, 3, 1, obj, buf);
+    InitVideoTexObj(n, 4, GX_TF_IA8, GX_REPEAT, obj, buf);
     return size;
 }
 
-void BuildVideoRampTextures(Video* video, u8* buf) {
-    u32 size = BuildVideoRampTexture(buf, &video->ramp1, &video->rampW[0], &video->rampW[1], video->info.width);
-    BuildVideoRampTexture(buf + size, &video->ramp2, &video->rampW2[0], &video->rampW2[1], video->info.cWidth);
+void BuildVideoOffsetTextures(Video* video, u8* buf) {
+    u32 size = BuildVideoOffsetTexture(buf, &video->lumaOffsetTex, &video->lumaOffsetTexSize[0],
+                                       &video->lumaOffsetTexSize[1], video->info.width);
+    BuildVideoOffsetTexture(buf + size, &video->chromaOffsetTex, &video->chromaOffsetTexSize[0],
+                            &video->chromaOffsetTexSize[1], video->info.cWidth);
 }
 
 // Lays out one frame's planes (luma, alpha, then the two chroma planes, each rounded up to 128 bytes; a plane
-// that is not wanted takes none) and the size of the two ramp textures. Outputs the plane offsets, the size
+// that is not wanted takes none) and the size of the two offset textures. Outputs the plane offsets, the size
 // of one frame and the plane pitches.
-void CalculateVideoBufferOffsets(BinkFrameBuffers8011* i, u32* offU, u32* offV, u32* offA, u32* frame, u32* ramps,
+void CalculateVideoBufferOffsets(BinkFrameBuffers8011* i, u32* offCr, u32* offCb, u32* offA, u32* frame, u32* ramps,
                                  u32* lumaW, u32* chromaW) {
     u32 wy;
     if (i->frames[0].y.wanted) {
@@ -222,18 +213,18 @@ void CalculateVideoBufferOffsets(BinkFrameBuffers8011* i, u32* offU, u32* offV, 
     *ramps = AlignUpTo128(GetVideoTileCount(i->width) << 3) + AlignUpTo128(GetVideoTileCount(i->cWidth) << 3);
     u32 ya = sy + sa;
     *offA = sy;
-    *offU = ya;
-    *offV = sc + ya;
+    *offCr = ya;
+    *offCb = sc + ya;
     *frame = ya + sc * 2;
     *lumaW = wy | wa;
     *chromaW = wc;
 }
 
-// Allocates one block for the ramp textures and every frame's planes, points each wanted plane at its place and makes
-// its texture object. Returns 0 (and frees the block) only if the allocation fails; otherwise 1.
+// Allocates one block for the offset textures and every frame's planes, points each wanted plane at its place and
+// makes its texture object. Returns 0 (and frees the block) only if the allocation fails; otherwise 1.
 int AllocateVideoFrames(Video* video) {
-    u32 offU, offV, offA, frame, ramps, lumaW, chromaW;
-    CalculateVideoBufferOffsets(&video->info, &offU, &offV, &offA, &frame, &ramps, &lumaW, &chromaW);
+    u32 offCr, offCb, offA, frame, ramps, lumaW, chromaW;
+    CalculateVideoBufferOffsets(&video->info, &offCr, &offCb, &offA, &frame, &ramps, &lumaW, &chromaW);
     void* mem = radmalloc(ramps + frame * video->info.count + 0x7F);
     if (mem) {
         video->mem = mem;
@@ -242,35 +233,35 @@ int AllocateVideoFrames(Video* video) {
             if (video->info.frames[k].y.wanted) {
                 video->info.frames[k].y.buffer = p;
                 video->info.frames[k].y.pitch = lumaW;
-                if (!InitVideoTexObj(lumaW, video->info.height, 1, 0, &video->tex[k].y, p)) {
+                if (!InitVideoTexObj(lumaW, video->info.height, GX_TF_I8, GX_CLAMP, &video->tex[k].y, p)) {
                     goto fail;
                 }
             }
             if (video->info.frames[k].cr.wanted) {
-                video->info.frames[k].cr.buffer = p + offU;
+                video->info.frames[k].cr.buffer = p + offCr;
                 video->info.frames[k].cr.pitch = chromaW;
-                if (!InitVideoTexObj(chromaW, video->info.cHeight, 1, 0, &video->tex[k].u, p + offU)) {
+                if (!InitVideoTexObj(chromaW, video->info.cHeight, GX_TF_I8, GX_CLAMP, &video->tex[k].cr, p + offCr)) {
                     goto fail;
                 }
             }
             if (video->info.frames[k].cb.wanted) {
-                video->info.frames[k].cb.buffer = p + offV;
+                video->info.frames[k].cb.buffer = p + offCb;
                 video->info.frames[k].cb.pitch = chromaW;
-                if (!InitVideoTexObj(chromaW, video->info.cHeight, 1, 0, &video->tex[k].v, p + offV)) {
+                if (!InitVideoTexObj(chromaW, video->info.cHeight, GX_TF_I8, GX_CLAMP, &video->tex[k].cb, p + offCb)) {
                     goto fail;
                 }
             }
             if (video->info.frames[k].a.wanted) {
                 video->info.frames[k].a.buffer = p + offA;
                 video->info.frames[k].a.pitch = lumaW;
-                if (!InitVideoTexObj(lumaW, video->info.height, 1, 0, &video->tex[k].a, p + offA)) {
+                if (!InitVideoTexObj(lumaW, video->info.height, GX_TF_I8, GX_CLAMP, &video->tex[k].a, p + offA)) {
                     goto fail;
                 }
             }
             p += frame;
         }
         video->frameSize = frame;
-        BuildVideoRampTextures(video, p);
+        BuildVideoOffsetTextures(video, p);
         return 1;
     }
 fail:  // no memory, or a plane's texture object could not be made
@@ -280,7 +271,7 @@ fail:  // no memory, or a plane's texture object could not be made
 
 // Draws the current video frame as a quad at (x, y), w * sx wide and h * sy high. alpha of 0.99 or more gives vertex
 // alpha 255 and 0.01 or less gives 0; in between it is scaled to 0..255. The planes are combined in four TEV stages
-// using indirect lookups into the two ramp textures; stage 3 multiplies in the vertex alpha (and the frame's own
+// using indirect lookups into the two offset textures; stage 3 multiplies in the vertex alpha (and the frame's own
 // alpha plane when it has one), and the blend is SRCALPHA unless alpha is 255 with no alpha plane.
 void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 alpha) {
     int hasAlpha;
@@ -308,10 +299,10 @@ void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f3
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 0);
     GXClearVtxDesc();
     GXLoadTexObj(&video->tex[video->info.current_frame].y, GX_TEXMAP0);
-    GXLoadTexObj(&video->ramp1, GX_TEXMAP1);
-    GXLoadTexObj(&video->ramp2, GX_TEXMAP2);
-    GXLoadTexObj(&video->tex[video->info.current_frame].u, GX_TEXMAP3);
-    GXLoadTexObj(&video->tex[video->info.current_frame].v, GX_TEXMAP4);
+    GXLoadTexObj(&video->lumaOffsetTex, GX_TEXMAP1);
+    GXLoadTexObj(&video->chromaOffsetTex, GX_TEXMAP2);
+    GXLoadTexObj(&video->tex[video->info.current_frame].cr, GX_TEXMAP3);
+    GXLoadTexObj(&video->tex[video->info.current_frame].cb, GX_TEXMAP4);
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
@@ -389,22 +380,22 @@ void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f3
     GXSetTevKColor(GX_KCOLOR2, k2);
     GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
     GXSetIndTexMtx(GX_ITM_0, gVideoIndTexMtx, 4);
-    f32 ys = (f32)(video->info.width >> 3) / (f32)video->rampW[0];
-    f32 yt = (f32)video->info.height / (f32)video->rampW[1];
-    f32 cs = (f32)(video->info.cWidth >> 3) / (f32)video->rampW2[0];
-    f32 ct = (f32)video->info.cHeight / (f32)video->rampW2[1];
+    f32 ys = (f32)(video->info.width >> 3) / (f32)video->lumaOffsetTexSize[0];
+    f32 yt = (f32)video->info.height / (f32)video->lumaOffsetTexSize[1];
+    f32 cs = (f32)(video->info.cWidth >> 3) / (f32)video->chromaOffsetTexSize[0];
+    f32 ct = (f32)video->info.cHeight / (f32)video->chromaOffsetTexSize[1];
     gVideoLumaTexMtx[0][0] = ys;
     gVideoLumaTexMtx[1][1] = yt;
     gVideoChromaTexMtx[0][0] = cs;
     gVideoChromaTexMtx[1][1] = ct;
-    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, 0x1E, GX_FALSE, 0x7D);
-    GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, 0x21, GX_FALSE, 0x7D);
-    GXSetTexCoordGen2(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX0, 0x24, GX_FALSE, 0x7D);
-    GXSetTexCoordGen2(GX_TEXCOORD3, GX_TG_MTX2x4, GX_TG_TEX1, 0x27, GX_FALSE, 0x7D);
-    GXLoadTexMtxImm(gVideoIdentityTexMtx, 0x1E, GX_MTX_2x4);
-    GXLoadTexMtxImm(gVideoLumaTexMtx, 0x21, GX_MTX_2x4);
-    GXLoadTexMtxImm(gVideoChromaTexMtx, 0x24, GX_MTX_2x4);
-    GXLoadTexMtxImm(gVideoIdentityTexMtx, 0x27, GX_MTX_2x4);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX1, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen2(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX2, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen2(GX_TEXCOORD3, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX3, GX_FALSE, GX_PTIDENTITY);
+    GXLoadTexMtxImm(gVideoIdentityTexMtx, GX_TEXMTX0, GX_MTX_2x4);
+    GXLoadTexMtxImm(gVideoLumaTexMtx, GX_TEXMTX1, GX_MTX_2x4);
+    GXLoadTexMtxImm(gVideoChromaTexMtx, GX_TEXMTX2, GX_MTX_2x4);
+    GXLoadTexMtxImm(gVideoIdentityTexMtx, GX_TEXMTX3, GX_MTX_2x4);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     int x1;
     int x0;
@@ -431,11 +422,13 @@ void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f3
     GXTexCoord2f32(0.0f, 1.0f);
 }
 
-void FlushVideoLumaPlane(Video* video) {
+// Stores the current frame's planes (all of them, from the luma plane on) from the CPU cache to memory.
+void StoreVideoFrame(Video* video) {
     DCStoreRange(video->info.frames[video->info.current_frame].y.buffer, video->frameSize);
 }
 
-// Clears the busy mark of the frame after the current one (wrapping to 0).
+// Clears the busy mark of the frame after the current one (wrapping to 0). Nothing waits on the busy marks:
+// DrawVideoFrame sets them and only this clears them.
 void ClearNextVideoBusy(Video* video) {
     int next = video->info.current_frame + 1;
     if (next >= video->info.count) {
@@ -550,7 +543,8 @@ void ShutdownSystems(void) {
     CallHooksEnd();
 }
 
-// Parses the command line and starts up; runs AppMain and shuts down. Reaching the end is a panic.
+// Passes an empty command line to ParseCommandLine (so none of its switches is set), starts up, runs AppMain
+// and shuts down. Reaching the end is a panic.
 int main(void) {
     char cmd[0x100] = {0};
     if (ParseCommandLine(cmd) && KernelInit()) {

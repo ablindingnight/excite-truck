@@ -663,7 +663,7 @@ void UpdateBinkMovie(BinkMovie* r) {
             }
             m->time += 0x20;
         }
-        FlushVideoLumaPlane(&m->video);
+        StoreVideoFrame(&m->video);
     }
 }
 

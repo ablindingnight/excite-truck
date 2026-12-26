@@ -6,11 +6,12 @@
 #include "game/bink.h"
 #include <revolution/GX/GXTexture.h>
 
+// Texture objects of one frame: luma, Cr, Cb and alpha.
 struct VidTexSet {
-    GXTexObj y;  // offset 0x0
-    GXTexObj u;  // offset 0x20
-    GXTexObj v;  // offset 0x40
-    GXTexObj a;  // offset 0x60
+    GXTexObj y;   // offset 0x0
+    GXTexObj cr;  // offset 0x20
+    GXTexObj cb;  // offset 0x40
+    GXTexObj a;   // offset 0x60
 };
 
 struct Video {
@@ -18,10 +19,11 @@ struct Video {
     BinkFrameBuffers8011 info;  // offset 0x100
     void* mem;          // offset 0x178
     u32 frameSize;      // offset 0x17C
-    u32 rampW[2];       // offset 0x180
-    u32 rampW2[2];      // offset 0x188
-    GXTexObj ramp1;     // offset 0x190
-    GXTexObj ramp2;     // offset 0x1B0
+    u32 lumaOffsetTexSize[2];    // offset 0x180
+    u32 chromaOffsetTexSize[2];  // offset 0x188
+    GXTexObj lumaOffsetTex;      // offset 0x190
+    GXTexObj chromaOffsetTex;    // offset 0x1B0
+    // Set by DrawVideoFrame, cleared by ClearNextVideoBusy; nothing waits on them.
     s32 busy[2];        // offset 0x1D0
 };
 
@@ -43,7 +45,7 @@ struct KDate {
 void FreeVideoMemory(Video* video);
 int AllocateVideoFrames(Video* video);
 void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 alpha);
-void FlushVideoLumaPlane(Video* video);
+void StoreVideoFrame(Video* video);
 void ClearNextVideoBusy(Video* video);
 s32 GetMilliseconds(void);
 s64 GetMicroseconds(void);

@@ -265,7 +265,7 @@ void ExtractColorComponents(u32 c, u8* a, u8* r, u8* g, u8* b) {
 }
 
 // Starts a render frame for a loading screen: full viewport, cleared screen, given camera, 82.5 degree projection.
-void DrawLoadingScreenElements(const ValMatrix* camera_frame) {
+void BeginUIFrame(const ValMatrix* camera_frame) {
     SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
     ClearRenderScreen(3);
     BeginRenderFrame();

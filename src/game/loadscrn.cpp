@@ -37,7 +37,7 @@ public:
         start = GetMilliseconds();
     }
     virtual void Exit(void) {
-        LoadingStop3();
+        LoadingStopForLoadScreen();
         StopMusicTrack();
         SetMusicPlayerVolume(volume);
     }
@@ -84,7 +84,7 @@ void FinishLoadingScreen(void) {
     LoadingFinish();
     ValMatrix view;
     ResetTransformMatrix(&view);
-    DrawLoadingScreenElements(&view);
+    BeginUIFrame(&view);
     FillScreen(0xFF000000);
     DrawLoadingTextOnly();
     FinishUIFrame();

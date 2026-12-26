@@ -960,7 +960,7 @@ void InitRaceOverlays(void) {
 
 // Unloads the game mode's overlays, shuts the overlays down and deletes every race overlay (a kept gResultsOverlay is
 // only detached), clears gOverlaySet, then frees the dashboard volume handle, dash helper, dash sound player and dash
-// text and calls LoadingStop2.
+// text and calls LoadingStopForOverlays.
 void ShutdownRaceOverlays(void) {
     int i;
     GetGameMode()->UnloadOverlays();
@@ -1000,7 +1000,7 @@ void ShutdownRaceOverlays(void) {
     DeleteDashSoundPlayer();
     FreeDashText();
     EnableKeyboardBindings();
-    LoadingStop2();
+    LoadingStopForOverlays();
 }
 
 // Sets the dashboard volume to 1 and resets the intro, results, closure, arena, post- and pre-race overlays and each

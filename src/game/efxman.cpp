@@ -207,7 +207,7 @@ void UpdateAllEfx(void) {
     UpdateCarLights();
     UpdateWaterPools();
     UpdateParticleEmitters();
-    UpdateSpinRotations();
+    UpdateChunkSystems();
     UpdateFences();
     UpdatePrecip();
     UpdateStuntParts(GetWorldFrameTime());

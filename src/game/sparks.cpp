@@ -141,7 +141,7 @@ void InitializeSparkEffects(void) {
     gShortSparks = new ("short sparks") SparkSys(0x80, 0.5f);
     gLongSparks = new ("long sparks") SparkSys(0x60, 1.0f);
     gGlassShards = new ("glass shards") ShardSys(0x60);
-    gDebrisChunks = CreateDefaultChunkSystem(1, "debris", 0, 0);
+    gDebrisChunks = CreateDefaultChunkSystem(CHUNK_TYPE_CAR, "debris", 0, 0);
     gExplosionSequencePtr = FXSequence::Load("expseq.val");
     gExplosions.count = 0;
     LoadTerrainChunkData();
@@ -261,7 +261,7 @@ void LoadTerrainChunkData(void) {
             node = node->FindChild("chunk");
         }
         if (node) {
-            tc->sys = CreateDefaultChunkSystem(2, "terchunk", n, node->GetString("texture", ""));
+            tc->sys = CreateDefaultChunkSystem(CHUNK_TYPE_TERRAIN, "terchunk", n, node->GetString("texture", ""));
             tc->thresh = node->GetFloat("skid_thresh", 2.5f);
             int k = node->GetInt("skid_chance", 20);
             k = MAX(k, 0);

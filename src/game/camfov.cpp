@@ -121,7 +121,7 @@ f32 CalculateCameraFieldOfView(const CamRec* cr) {
     int boost = (car->IsBoosting() || car->usingBoost) && car->OnGas();
     if (cr->prevMode != cr->mode) {
         r = boost ? r : fov;
-    } else if (IsPhysicsPaused() || IsLoadingActive() || cr->car->groundedWheels < 1) {
+    } else if (IsPhysicsPaused() || IsLoadingWaiting() || cr->car->groundedWheels < 1) {
         r = cr->lastFov;
     } else if (boost && GetDeityCar(cr->car->index)->State()->mode != 1) {
         r = Lerp(cr->lastFov, r, 0.05f);

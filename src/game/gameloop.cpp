@@ -611,7 +611,7 @@ void UpdateGameInput(void) {
             }
         }
     }
-    if (!IsHomeButtonActive() && !IsPopupActive() && !IsLoadingActive() && TutorialAllowsPause() &&
+    if (!IsHomeButtonActive() && !IsPopupActive() && !IsLoadingWaiting() && TutorialAllowsPause() &&
         !GetWorldFadeAlpha() && gCurrentGameMode == gGameModeTable) {
         int missing_controller = CheckForMissingController();
         if (missing_controller != -1) {

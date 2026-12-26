@@ -873,7 +873,7 @@ static inline void FillBackfire(BackfireEvt* ev, CarBody* car) {
 void CarBody::PreStep(void) {
     ContactSet* sol;
     // Clamp controls while loading, refresh solver wheel contacts, and track boost hold.
-    if (IsLoadingActive()) {
+    if (IsLoadingWaiting()) {
         steerInput = 0.0f;
         throttleInput = 0.0f;
         brake_input = 1.0f;
