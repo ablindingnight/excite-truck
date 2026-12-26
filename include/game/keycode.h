@@ -1,10 +1,9 @@
 #ifndef GAME_KEYCODE_H
 #define GAME_KEYCODE_H
 
-// Key codes in the game's key queue (QueueKey/ReadKey): ASCII for printable keys and Enter/Escape/
-// Backspace; other keys are the Windows virtual-key code + 0x100 (the PC original's keyboard). The Wii
-// pad is mapped onto them (joy.cpp: the d-pad sends the arrows; InitKeyMaps). The pad channel is ORed
-// in at bits 12-15 (QueueJoyKey).
+// QueueKey and ReadKey use ASCII for printable keys, Enter, Escape, Backspace and Tab.
+// Extended keys use the Windows virtual-key code plus 0x100. The d-pad sends arrow keys.
+// QueueJoyKey adds the pad channel in bits 12-15.
 const unsigned int kKeyBackspace = 0x08;
 const unsigned int kKeyTab = 0x09;  // focus the next widget (the previous one with shift held)
 const int kKeyEnter = '\r';

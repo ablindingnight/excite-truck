@@ -1,8 +1,7 @@
 #ifndef GAME_DYNOTEX_H
 #define GAME_DYNOTEX_H
 
-// A list of named textures drawn by id (gart.cpp; "dynotex" is its allocation tag). Shared by gart, evpath, multievt and
-// widgets, which each had their own view. Self-contained (built-in types only): widgets.cpp has its own u32 typedef.
+// A list of named textures drawn by id. gart.cpp allocates the entries under the tag "dynotex".
 class DynoTex {
 public:
     struct Entry {

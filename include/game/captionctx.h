@@ -1,7 +1,6 @@
 #ifndef GAME_CAPTIONCTX_H
 #define GAME_CAPTIONCTX_H
-// A menu caption's context value (MenuItem's caption constructor; widgets' menu entries). Builtin types only, so
-// the raw-typedef widgets.cpp can include it.
+// The caption value stored by a text MenuItem. NoCaption selects the default.
 
 // What a text item's caption is, as the item stores it.
 enum CaptionKind { kCaptionNone };

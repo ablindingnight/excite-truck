@@ -7,10 +7,9 @@
 // The collision shape base class. Every unit that builds or uses
 // shapes includes this one declaration.
 //
-// The empty slots (vf0C, vf14, vf28, InvalidatePosition, vf4C), SetSurface and the destructor are inline. vf18 is the first
-// non-inline virtual and sphcoll defines it.
+// UpdatePosition, CollideGround, Reset and InvalidatePosition are empty inline methods. DrawDebug is in phystask.cpp.
+// IntersectRay returns zero by default. OnHit in sphcoll.cpp is the first out-of-line virtual method.
 
-// game/common.h
 class CollVolume;
 class RigidBody;
 class StaticCollObject;

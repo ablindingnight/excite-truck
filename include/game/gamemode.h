@@ -32,7 +32,7 @@ public:
 
 inline ISubTaskMgr::~ISubTaskMgr(void) {}
 
-// The default ("csubtasktmgr", subtask.cpp): it decides nothing. The race modes derive theirs from it.
+// The default task manager allows laps and supplies no drive, grid or respawn target. Race modes can override it.
 class CSubTaskMgr : public ISubTaskMgr {
 public:
     virtual ~CSubTaskMgr(void) {}

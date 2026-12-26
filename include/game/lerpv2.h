@@ -1,6 +1,6 @@
 #ifndef GAME_LERPV2_H
 #define GAME_LERPV2_H
-// 2D point linear interpolation (used by aicar, pickup, ringchal, and tutorial).
+// 2D point linear interpolation.
 #include "game/v2.h"
 #include "game/mathutil.h"
 

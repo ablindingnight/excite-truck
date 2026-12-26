@@ -1,7 +1,7 @@
 #ifndef GAME_GRADES_H
 #define GAME_GRADES_H
-// An event's grade thresholds (grades.cpp): five score cutoffs and the passing grade, loaded from the
-// event's grades table (used by gradesched, eventpath, loading, and pathcareer).
+// An event's grade thresholds (grades.cpp): five score cutoffs (D's is always 0) and the passing grade, loaded from
+// the event's grades table.
 #include "game/common.h"
 
 class Grades {

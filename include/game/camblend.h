@@ -5,7 +5,6 @@
 
 #include "game/rvec.h"
 
-// game/common.h
 struct CamRec;
 
 // camframe.cpp's camera-frame blend: out = a..b at t (rotation through quaternions, position lerped). One declaration

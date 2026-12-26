@@ -3,12 +3,11 @@
 
 #include <types.h>
 
-// Byte reversal of loaded file data. The game's data files are little-endian and the console is big-endian,
-// so every loader reverses the bytes of each 16- and 32-bit field in place after reading. Use SwapWord and
-// SwapHalf; SwapWordLocal is an alias of SwapWord that caches the byte pointer locally.
+// Convert little-endian file fields to host order when the loader requests a swap.
+// Use SwapHalf for 16-bit fields and SwapWord for 32-bit fields. SwapWordLocal saves the byte pointer first.
 //
 // PORT: on a little-endian host the file data is already in host order and NOTHING must be reversed. This
-// header controls file-to-host conversion: without __MWERKS__ the Swap helpers are
+// header controls file-to-host conversion: with neither __MWERKS__ nor GAME_FILE_DATA_NEEDS_SWAP the Swap helpers are
 // empty. ReverseWordBytes below always reverses bytes. A big-endian port target would define GAME_FILE_DATA_NEEDS_SWAP.
 
 // Always reverse a four-byte word. The calling loader decides whether to swap.

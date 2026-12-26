@@ -4,8 +4,8 @@
 
 #include "game/common.h"
 
-// A background-updated object: bg.cpp keeps a list of them (RegisterBgTaskObject adds one under a name, RemoveBgObject removes
-// it) and calls Update each frame. res.cpp's AsyncSetQueue and soundmgr.cpp's SoundManager derive from it.
+// RegisterBgTaskObject adds an object to the background list. RemoveBgObject takes it off.
+// Update runs on each background pass, either on demand or after more than 16 ms.
 class BgObject {
 public:
     virtual ~BgObject(void) {}

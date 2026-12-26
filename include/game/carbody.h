@@ -28,11 +28,9 @@ enum CbJointState {
 struct EngineCurve;
 
 // The car body (0x2700 bytes): the rigid body every car, net car and trailer is.
-// One declaration for carbody, netcar, springcar and trailer. carbody.cpp reaches the body through these fields (a few
-// raw offsets remain); from 0x1EC an fXXXX name is the field's offset where its role is not known yet.
+// From 0x1EC onward, an fXXXX field name gives the offset of a field whose purpose is still unknown.
 
 struct DeityBlob;  // deity.h: the car's AI/race controller interface (CarBody::src; DeityCar implements it)
-// carstate.cpp: saved per-vehicle damage state
 class SphereGroup;
 struct CarLayout;
 struct CarDesc;
@@ -95,8 +93,7 @@ struct CarDrawPart {
     u32 mask;    // offset 0x30
 };
 
-// The car's draw state: what CarBody::FillDrawState writes into the frame buffer at its a8 offset (0xFA8 bytes) for the
-// renderer and damage code.
+// CarBody::FillDrawState writes this 0xFA8-byte record at buf + draw_state_offset for rendering and damage display.
 struct CarDrawState : public AnimSlot {
     f32 engine_rpm;                  // offset 0x34
     f32 drive_throttle;                  // offset 0x38

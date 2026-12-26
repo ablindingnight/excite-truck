@@ -1,6 +1,6 @@
 #ifndef GAME_AISTUB_H
 #define GAME_AISTUB_H
-// Handles computer driver events during race state changes.
+// Empty hooks for AI race events. The key handler returns zero.
 #include "game/common.h"
 
 void OnAiGridSetup(int n);

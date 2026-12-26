@@ -8,7 +8,7 @@
 #include "game/argb.h"
 #include "game/valvec3.h"
 
-// The game runs at the NTSC field rate: one physics step and one frame are 1/59.94 s.
+// One physics tick is 1/59.94 s. A frame can run several ticks.
 #define kFramesPerSecond 59.94f
 #define kFrameTime (1.0f / kFramesPerSecond)
 // Gravity in m/s^2.

@@ -1,8 +1,8 @@
 #ifndef GAME_CARTYPES_H
 #define GAME_CARTYPES_H
 
-// A car's driver type, a character code: CarDef::type (raceload), CarBody's kind at 0x1F0 (car_type) and the
-// race entry types. CarTypeIsReal (cartype.cpp) says which ones race.
+// A driver's character code in CarDef::type and CarBody::def.type (offset 0x1F0 in CarBody).
+// CarTypeIsReal tests whether that entry counts as a racing car.
 enum CarType {
     kCarPlayer = 'P',    // a human player
     kCarComputer = 'Q',  // a computer driver (raceload's default)

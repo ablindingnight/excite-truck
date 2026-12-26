@@ -4,8 +4,9 @@
 // drivers (playcar), the null and park drivers (aidriver). The defaults are inline.
 // This header only declares the slots: springcar, which drives one, has no copy of the defaults. The units that
 // derive drivers include idriver_inl.h.
-// Each slot takes the widest argument list any caller or override uses (the controller passes Init the
-// car descriptor and vf1C a time; AIDriver's vf38/vf3C take the hit vectors).
+// Each slot takes the widest argument list any caller or override uses.
+// Init takes the car descriptor. ApplyPackets takes two packets and an interpolation fraction.
+// OnHit receives force and contact position. OnImpulse receives impulse and contact position.
 #include "game/common.h"
 
 class CarBody;

@@ -87,7 +87,7 @@ public:
     virtual void OnHit(const RVec3* force, const RVec3* at, int kind, u8* other);
     virtual void OnImpulse(const RVec3* impulse, const RVec3* at, int kind, u8* other);
     virtual void OnPlaced(void);
-    // Read-only accessor for the AI driver's CarBody.
+    // Returns the driver's CarBody. The caller can modify it.
     CarBody* Body(void) const { return body; }
     // The lines blend over 1.5 s when the car changes line.
     struct Followers {
@@ -171,8 +171,8 @@ public:
         // The time of the last impulse from a 'PCAR' body (set in OnImpulse); the steer damping comes on when flag 0x20
         // is set or more than 1 s after it.
         f32 bumped;
-        // Set by SteerAIAroundObstacles each time it finds a gap: now, but at most 4/59.94 s past the old value and not
-        // below now - 0.9.
+        // On finding a gap, take the earlier of now and the old time plus four ticks.
+        // Then raise it to at least now - 0.9 s.
         f32 last_obstacle_time;
         f32 turbo;
         f32 overheat;

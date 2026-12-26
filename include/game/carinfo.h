@@ -9,8 +9,7 @@ struct CarDef;
 
 struct CarDrawState;  // game/carbody.h
 
-// carinfo.cpp's per-slot car record (0xBC; GetCarInfo returns one of the eight). The names draw, lap,
-// state, driver and slot come from the units that read them.
+// GetCarInfo returns one of eight 0xBC-byte records. Each holds the draw state pointer, race state and car setup.
 
 struct CarInfo {
     u8 active;         // offset 0x0
@@ -29,7 +28,7 @@ void InitializeCarInfo(int idx, CarDrawState* draw, const CarDef* setup);
 s32 GetRealCarSlotCount(void);
 CarInfo* GetCarInfo(int i);
 CarInfo* GetCarInfoByOrder(int i);
-CarInfo* GetCarInfoByIndex(int i);  // the same record without the range check
+CarInfo* GetCarInfoByIndex(int i);  // Same as GetCarInfo. Neither checks the index.
 void SetCarParamsAndOrder(int idx, const DState* p);
 void SetCarSetupType(int idx, s32 type);
 void SetCarDrawState(int idx, CarDrawState* draw);

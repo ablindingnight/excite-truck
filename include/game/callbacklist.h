@@ -1,6 +1,6 @@
 #ifndef GAME_CALLBACKLIST_H
 #define GAME_CALLBACKLIST_H
-// Small fixed-size lifecycle callback lists owned by sysupdate.cpp (run on system exit/reset).
+// sysupdate.cpp keeps one list per exit code. ExitWithCallbacks runs the selected list.
 #include "types.h"
 
 #ifdef __cplusplus

@@ -7,7 +7,7 @@
 #include "game/v2.h"
 
 struct LineInfo;  // aiexc.h
-struct ResExt;  // idealres.cpp: an extension block chained after the points
+struct ResExt;  // resext.h, an extension in the resource's linked list
 
 struct IdealPoint {
     // Point and heading at fraction t of the way to the next point.

@@ -1,6 +1,6 @@
 #ifndef GAME_DRAWABLE_H
 #define GAME_DRAWABLE_H
-// An updatable object that also draws (drawlist.cpp keeps the list; carelem and cargear's managers are ones).
+// An updatable object with car initialization and destruction callbacks.
 #include "game/common.h"
 #include "game/updatable.h"
 

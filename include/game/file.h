@@ -1,6 +1,6 @@
 #ifndef GAME_FILE_H
 #define GAME_FILE_H
-// file.cpp's functions that other files call, as it defines them.
+// File and file system interfaces. file.cpp manages the handles. sysconfig.cpp supplies CreateSdFileSystem.
 #include "game/common.h"
 
 class FileFinder;
