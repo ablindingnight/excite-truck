@@ -186,7 +186,7 @@ void RacingOverlay::DrawTimerBox(f32 fade, const char* title, int showLaps, cons
         box.color = -1;
     }
     fade = FadeCurve(fade);
-    box.pos.x = Lerp(box.pos.x, 50.0f + (box.pos.x + box.w) + GetPlayerViewBoxRight(gRaceInfo->player), fade);
+    box.pos.x = Lerp(box.pos.x, 50.0f + (box.pos.x + box.w) + GetPlayerViewRightMargin(gRaceInfo->player), fade);
     row = 0;
     if (gRaceInfo->active) {
         if (showLaps) {
@@ -454,8 +454,9 @@ void RacingOverlay::UpdateLapInfo(void) {
     }
 }
 
-// Per-frame overlay draw. gRaceInfo->flags bits pick the parts: 1 lap counter, 2 place, 0x10 damage bar, 0x20 hit bars,
-// 0x40 lap panel, 0x200 wrong way, 0x400 reset, 0x1000 map or progress, 0x2000 standings, 0x4000 score.
+// Per-frame overlay draw. gRaceInfo->flags bits pick the parts: 1 lap counter, 2 place, 8 heat gauge (engine-heat
+// events), 0x10 damage bar, 0x20 hit bars, 0x40 lap panel, 0x200 wrong way, 0x400 reset, 0x1000 map or progress,
+// 0x2000 standings, 0x4000 score.
 void RacingOverlay::Draw(void) {
     if (!gRaceInfo->flags) {
         return;
@@ -499,13 +500,13 @@ void RacingOverlay::Draw(void) {
     if (gRaceInfo->flags & 0x10) {
         CarDrawState* t = gRaceInfo->truck;
         const char* text = "DAMAGE";
-        int r = 100.0f * (1.0f - t->damage[0]);
-        int g = 100.0f * (1.0f - t->damage[1]);
-        int b = 100.0f * (1.0f - t->damage[2]);
+        int health = 100.0f * (1.0f - t->damage[0]);
+        int shown = 100.0f * (1.0f - t->damage[1]);
+        int minHealth = 100.0f * (1.0f - t->damage[2]);
         if (AreRivalsEnabled()) {
-            AddDashboardTextRow(text, r, g, b, 7, 1.0f);
+            AddDashboardRowC(text, health, shown, minHealth, 7, 1.0f);
         } else {
-            AddDashboardRow(text, r, g, 6, 1.0f);
+            AddDashboardRow(text, health, shown, 6, 1.0f);
         }
     }
     if (gRaceInfo->flags & 0x20) {
@@ -599,7 +600,7 @@ void RacingOverlay::DrawProgress(void) {
     QueueColoredRectangle(-165.0f, y, 330.0f, 5.0f, 0xC80000C8);
     lapLen = GetCenterLineLength();
     total = lapLen * GetRaceProgress()->laps;
-    for (i = 0; i < GetHumanPlayerCount(); i++) {
+    for (i = 0; i < GetRealCarSlotCount(); i++) {
         CarDrawState* truck = GetCarInfo(i)->draw;
         f32 t = 0.0f;
         int lap = GetCarInfo(i)->params.lap;
@@ -612,7 +613,7 @@ void RacingOverlay::DrawProgress(void) {
 
 // List two places above and two below the player (shifted near the ends), the player's own line in another color.
 void RacingOverlay::DrawStandings(void) {
-    int n = GetHumanPlayerCount();
+    int n = GetRealCarSlotCount();
     int place = gRaceInfo->stats->place;
     int before = 2;
     int after = 2;
@@ -637,7 +638,7 @@ void RacingOverlay::DrawStandings(void) {
     DrawFormattedString(1.0f, -0x100, 9, -280.0f, y, "%d. %s", gRaceInfo->stats->place,
                         gRaceInfo->racer->setup.driverName);
     y -= 20.0f;
-    for (i = gRaceInfo->stats->place + 1; i <= gRaceInfo->stats->place + after && i <= GetHumanPlayerCount(); i++) {
+    for (i = gRaceInfo->stats->place + 1; i <= gRaceInfo->stats->place + after && i <= GetRealCarSlotCount(); i++) {
         DrawFormattedString(1.0f, -1, 9, -280.0f, y, "%d. %s", i, GetCarInfoByOrder(i - 1)->setup.driverName);
         y -= 20.0f;
     }

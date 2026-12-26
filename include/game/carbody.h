@@ -116,7 +116,8 @@ struct CarDrawState : public AnimSlot {
     u8 pad230[0x238 - 0x230];
     ValVec3 sway_angle;               // offset 0x238
     u8 pad244[0x28C - 0x244];
-    f32 damage[3];            // offset 0x28C (racing: the dashboard damage colours)
+    // damage, display_damage and min_damage (CarBody::FillDrawState); racing.cpp shows them as the dashboard damage bar
+    f32 damage[3];            // offset 0x28C
     s32 damage_state;                 // offset 0x298
     u32 model_flags;                 // offset 0x29C (flag bits 0x10000000/0x20000000)
     f32 water_temp;           // offset 0x2A0 (the water gauge reads it)

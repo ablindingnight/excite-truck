@@ -769,7 +769,7 @@ extern void ChangeTrackMusicPage(long dir);
 extern void SaveTrackMusicChoice(void);
 // Key handler of the track music mode: up/down move the selection, right/left the page, key 0x53 calls
 // gTrackMusicKeyCallback with 0 and saves the choice, and pause and escape do nothing more. Those keys play
-// PlayNextSound and return 1; any other key returns 0.
+// PlayDashPressSound and return 1; any other key returns 0.
 int HandleTrackMusicKey(int key) {
     switch (key) {
     case kKeyUp:
@@ -796,7 +796,7 @@ int HandleTrackMusicKey(int key) {
     default:
         return 0;
     }
-    PlayNextSound();
+    PlayDashPressSound();
     return 1;
 }
 

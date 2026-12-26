@@ -102,16 +102,16 @@ void DrawCarPlaceTags(void) {
     if (IsReplayPlaying()) {
         return;
     }
-    for (i = 0; i < GetHumanPlayerCount(); i++) {
+    for (i = 0; i < GetRealCarSlotCount(); i++) {
         order[i] = i;
     }
-    qsort(order, GetHumanPlayerCount(), sizeof(int), CompareCameraDistances);
+    qsort(order, GetRealCarSlotCount(), sizeof(int), CompareCameraDistances);
     f32 lift = 2.0f;
     f32 nearDist = 100.0f;
     f32 farDist = 7056.0f;
     int car;
     int j;
-    for (j = 0; j < GetHumanPlayerCount(); j++) {
+    for (j = 0; j < GetRealCarSlotCount(); j++) {
         car = order[j];
         CarInfo* car_info;
         CarDrawState* car_obj;

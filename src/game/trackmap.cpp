@@ -289,7 +289,7 @@ static inline f32 MapTextureV(const V2& origin, f32 size, f32 y, f32 halfScale) 
 static inline void PrepareTruckIcons(TruckDraw* draw, int me, int view) {
     int i;
     memset(draw->icons, 0, sizeof(draw->icons));
-    draw->count = GetHumanPlayerCount();
+    draw->count = GetRealCarSlotCount();
     for (i = 0; i < draw->count; i++) {
         CarInfo* r = GetCarInfo(i);
         draw->icons[i].part = FindDriver(r->setup.driver)->color;  // the driver's colour picks its map icon
@@ -465,7 +465,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     mrDrawIndexedColorTriangles(verts, 41, idx, 180);
     EndTexturedDraw();
     GetCarInfo(view);
-    for (int truck = 0; truck < GetHumanPlayerCount(); truck++) {
+    for (int truck = 0; truck < GetRealCarSlotCount(); truck++) {
         bool self = truck == GetViewCar(map->player);
         if (self) {
             continue;

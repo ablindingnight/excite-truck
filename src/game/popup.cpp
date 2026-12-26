@@ -312,7 +312,7 @@ int HandlePopupInput(int key) {
                     gTutorialInstructionSounds[gNextInstructionSound]->SetVolume(vol);
                     gTutorialInstructionSounds[gNextInstructionSound]->Play();
                 } else {
-                    PlayDashSounds();
+                    PlayDashAcceptSound();
                 }
                 gNextInstructionSound = (gNextInstructionSound + 1) % 4u;
                 break;

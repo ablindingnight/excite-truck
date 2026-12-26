@@ -314,7 +314,7 @@ void DisableHumanAwards(void) {
     if (Disabled()) {
         return;
     }
-    int n = GetHumanPlayerCount();
+    int n = GetRealCarSlotCount();
     for (int i = 0; i < n; i++) {
         DisableCarAwards(i);
     }
@@ -741,7 +741,7 @@ static inline void CommitAndRecordScore(StatsModule* m) {
         }
     }
     if (!IsMultiplayer() && m->score != 0) {
-        for (int i = 0; i < GetHumanPlayerCount(); i++) {
+        for (int i = 0; i < GetRealCarSlotCount(); i++) {
             CarInfo* c = GetCarInfo(i);
             if (c->setup.type == kCarPlayer) {
                 StatsAddHighScore(IdentGetCurrentSlot(), m->desc.event, m->desc.difficulty, c->setup.driverName,

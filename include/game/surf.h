@@ -14,7 +14,7 @@ struct Surf {
     u8 dlBlocks;   // offset 0xB
     u32 vfmt;      // offset 0xC
     void* fmtDL;   // offset 0x10
-    u32 tex;       // offset 0x14
+    u32 tevColor;  // offset 0x14
     f32 size;      // offset 0x18, used by NoteTextureDrawSize
     s32 nverts;    // offset 0x1C
     void* verts;   // offset 0x20

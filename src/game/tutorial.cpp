@@ -823,12 +823,13 @@ void DrawTutorial3D(void) {
     }
 }
 
-// Gives key to the current task's Key (the first argument is unused). When it handles the key, plays PlayDashSounds
-// unless gTutorialKeyNoClick is set, clears that flag and returns 1; returns 0 when there is no task or it declines.
+// Gives key to the current task's Key (the first argument is unused). When it handles the key, plays
+// PlayDashAcceptSound unless gTutorialKeyNoClick is set, clears that flag and returns 1; returns 0 when there is no
+// task or it declines.
 int HandleTutorialKey(int unused, int key) {
     if (gCurrentTutorialTask && gCurrentTutorialTask->Key(key)) {
         if (!gTutorialKeyNoClick) {
-            PlayDashSounds();
+            PlayDashAcceptSound();
         }
         gTutorialKeyNoClick = 0;
         return 1;

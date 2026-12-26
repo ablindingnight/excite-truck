@@ -241,10 +241,10 @@ void CalculateRaceRate(RaceResult* result) {
     }
 }
 
-// For results 0 to the human count - 1 that are not finished: sets flags 1, 4 and 8, time -1 and the rate (which
+// For results 0 to the real car count - 1 that are not finished: sets flags 1, 4 and 8, time -1 and the rate (which
 // comes out as -1).
 void FinishRemainingPlayers(void) {
-    int n = GetHumanPlayerCount();
+    int n = GetRealCarSlotCount();
     for (int i = 0; i < n; i++) {
         if (i < gRaceResults->n) {
             RaceResult* r = &gRaceResults->r[i];

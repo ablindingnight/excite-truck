@@ -360,11 +360,11 @@ int FindEfxCarJoint(EfxInfo* model, const char* name, ValMatrix** out) {
     return FindJointMatrixByName(CarAt(idx)->GetSecondLodModel(), name, out);
 }
 
-// Loads the efx data of each human player's car.
+// Loads the efx data of each car slot's car.
 void LoadPlayerCarEffects(void) {
-    int n = GetHumanPlayerCount();
+    int n = GetRealCarSlotCount();
     gEfxCarTable = new ("efx car tab") EfxInfo[n];
-    for (int i = 0; i < GetHumanPlayerCount(); i++) {
+    for (int i = 0; i < GetRealCarSlotCount(); i++) {
         CarInfo* car_info = GetCarInfo(i);
         s32 model = CarAt(i)->GetSecondLodModel();
         gEfxCarTable[i].LoadEffectFile(car_info->setup.vehicleName, model, car_info->setup.vehicle_groups);
@@ -379,8 +379,8 @@ void FreeEfxCarTable(void) {
 EfxInfo* GetEffectInfo(s32 i) { return &gEfxCarTable[i]; }
 
 void InitializeEfxCars(RaceSetup* a) {
-    gEfxCars.cars = new ("EfxCarInfo tab") EfxCar[GetHumanPlayerCount()];
-    gEfxCars.count = GetHumanPlayerCount();
+    gEfxCars.cars = new ("EfxCarInfo tab") EfxCar[GetRealCarSlotCount()];
+    gEfxCars.count = GetRealCarSlotCount();
     gEfxCars.flag = 0;
     memset(gEfxCars.cars, 0, gEfxCars.count * sizeof(EfxCar));
 }

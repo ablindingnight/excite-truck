@@ -1121,7 +1121,7 @@ void QueuePrevCameraTarget(int i) { gPendingCameraOffsets[i] = -1; }
 
 void QueueNextCameraTarget(int i) { gPendingCameraOffsets[i] = 1; }
 
-int GetCamPlayerCount(void) { return GetHumanPlayerCount(); }
+int GetCamPlayerCount(void) { return GetRealCarSlotCount(); }
 
 void SetSavedCameraPose(const ValMatrix* pose, int view_index, f32 fov) {
     CamRec* record = &gCameraRecords[view_index];

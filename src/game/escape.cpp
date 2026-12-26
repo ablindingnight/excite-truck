@@ -101,7 +101,7 @@ static int HandleEscapeConfirmKey(int key) {
     default:
         return 0;
     }
-    PlayNextSound();
+    PlayDashPressSound();
     return 1;
 }
 
@@ -403,7 +403,7 @@ int HandleEscapeMenuKey(int key) {
     default:
         return 0;
     }
-    PlayNextSound();
+    PlayDashPressSound();
     return 1;
 }
 

@@ -380,7 +380,7 @@ int HandleVolumeDashKey(int key) {
         return 0;
     }
     if (play_sound != 0) {
-        PlayNextSound();
+        PlayDashPressSound();
     }
     return 1;
 }

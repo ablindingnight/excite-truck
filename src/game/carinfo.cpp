@@ -17,7 +17,7 @@
 struct CarMgr {
     CarInfo cars[kRaceCarSlots];  // offset 0x0
     s32 count;        // offset 0x5E0
-    s32 humans;       // offset 0x5E4
+    s32 realSlots;    // offset 0x5E4
     s32 order[kRaceCarSlots];     // offset 0x5E8
 };
 
@@ -54,7 +54,7 @@ void FreeCarInfo(void) {
 }
 
 // Fills slot idx with a copy of the setup, its draw state and whether it is driven. The car count rises to idx + 1,
-// and so does the human count when the setup's type is a real car (CarTypeIsReal).
+// and so does the real car count when the setup's type is a real car (CarTypeIsReal).
 void InitializeCarInfo(int idx, CarDrawState* draw, const CarDef* setup) {
     CarInfo* car_info = &gCarManager->cars[idx];
     s32 type = setup->type;
@@ -65,13 +65,13 @@ void InitializeCarInfo(int idx, CarDrawState* draw, const CarDef* setup) {
     if (idx >= gCarManager->count) {
         gCarManager->count = idx + 1;
     }
-    if (CarTypeIsReal(setup->type, 0) && idx >= gCarManager->humans) {
-        gCarManager->humans = idx + 1;
+    if (CarTypeIsReal(setup->type, 0) && idx >= gCarManager->realSlots) {
+        gCarManager->realSlots = idx + 1;
     }
 }
 
 // One more than the highest slot given a real car type.
-s32 GetHumanPlayerCount(void) { return gCarManager->humans; }
+s32 GetRealCarSlotCount(void) { return gCarManager->realSlots; }
 
 CarInfo* GetCarInfo(int i) { return &gCarManager->cars[i]; }
 

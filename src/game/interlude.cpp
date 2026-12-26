@@ -1327,7 +1327,7 @@ void UpdateInterludeMessage(void) {
             }
             message_text = gInterludeMessage.title;
             if (strlen(message_text)) {
-                DrawCenteredText(message_text);
+                DrawBottomCenteredText(message_text);
             }
         }
     }

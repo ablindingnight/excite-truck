@@ -26,7 +26,7 @@ struct CarInfo {
 void InitializeCarManager(void);
 void FreeCarInfo(void);
 void InitializeCarInfo(int idx, CarDrawState* draw, const CarDef* setup);
-s32 GetHumanPlayerCount(void);
+s32 GetRealCarSlotCount(void);
 CarInfo* GetCarInfo(int i);
 CarInfo* GetCarInfoByOrder(int i);
 CarInfo* GetCarInfoByIndex(int i);  // the same record without the range check

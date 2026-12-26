@@ -1,8 +1,9 @@
-// Crush challenge master: the "crushmaster" game mode. The player hunts AI trucks
-// in an arena before the clock runs out; kills are graded by distance and speed ("cr_kill_ok"/"cr_awesome"),
-// a radar points at the remaining trucks and crushed trucks respawn away from the forbidden zones
-// ("crush_nogo.val"). Tuning comes from the config's "crush_table". It shares the results overlay with the
-// ring challenge.
+// Crush challenge master: the "crushmaster" game mode. The player hunts AI trucks in an arena before the clock runs
+// out; kills are graded by closing speed and the killer's speed ("cr_kill_ok"/"cr_awesome"), a radar points at the
+// remaining trucks, and a truck still in play that is respawned is put back where it is or at a clear spot nearby, off
+// water and out of the forbidden zones ("crush_nogo.val"); crushed trucks stay out. Tuning comes from the race event's
+// table named by the difficulty's "crush_table" (crush_easy or crush_hard). It shares the results overlay with the ring
+// challenge.
 // Talks to: amaster, arenabnd, gradesched, ovlayout, stdoverlay, artanim, phystask.
 // CrushResults, CrushMaster, and CrushSubTaskMgr are file-local to this mode.
 #include "game/raceopts.h"
@@ -113,20 +114,20 @@ static inline void SetLen(ValVec3* v, f32 len) {
 
 // "crush_table" settings.
 struct CrushTuning {
-    f32 speedA;         // offset 0x0
-    f32 speedB;         // offset 0x4
-    f32 speedATime;     // offset 0x8
-    f32 speedBTime;     // offset 0xC
-    u8 alwaysRadar;     // offset 0x10
-    u8 infTurbo;        // offset 0x11
+    f32 speedA;           // offset 0x0
+    f32 speedB;           // offset 0x4
+    f32 speedATime;       // offset 0x8
+    f32 speedBTime;       // offset 0xC
+    u8 alwaysRadar;       // offset 0x10
+    u8 infTurbo;          // offset 0x11
     u8 pad12[2];
-    s32 pointsPerKill;  // offset 0x14
-    u8 timeInSeconds;   // offset 0x18
+    s32 pointsPerKill;    // offset 0x14
+    u8 timeInSeconds;     // offset 0x18
     u8 pad19[3];
-    f32 killOk;         // offset 0x1C
-    f32 awesome;        // offset 0x20
-    f32 killDist;       // offset 0x24
-    f32 killSpeed;      // offset 0x28
+    f32 killOk;           // offset 0x1C
+    f32 awesome;          // offset 0x20
+    f32 killFactorDist;   // offset 0x24
+    f32 killFactorSpeed;  // offset 0x28
 };
 
 namespace {
@@ -162,7 +163,7 @@ public:
         outOfTimeText[3] = 0;
     }
     ~CrushResults(void) { Unload(); }
-    void Update(int score, int kills, int bonus);
+    void Update(int score, int killScore, int bonus);
     void Load(void);
     void Init(void);
 };
@@ -188,9 +189,9 @@ struct CrushTarget {
     void Retarget(int i);
     void Step(int i, const V2& pos);
 
-    u8 b0;        // offset 0x0
+    u8 b0;        // offset 0x0: set to 0 by Reset, never read
     u8 pad1[0xF];
-    s32 f10;      // offset 0x10
+    s32 f10;      // offset 0x10: set to -1 by Reset, never read
     f32 x;        // offset 0x14
     f32 y;        // offset 0x18
     f32 speed;    // offset 0x1C
@@ -218,7 +219,7 @@ struct CrushCar {
     s32 kill_count;       // offset 0x8
     s32 awesome_kills;       // offset 0xC
     bool awesome_kill[kRaceCarSlots];  // offset 0x10
-    f32 deactivation_time;      // offset 0x18
+    f32 deactivation_time;      // offset 0x18: written, never read
 };
 
 namespace {
@@ -234,7 +235,7 @@ public:
     virtual int IsCarActive(int car) const;
     virtual int IsDone(void) const;
     virtual int GetOverlayFlags(int p);
-    virtual void RespawnCarNearPlace(int car, int b);
+    virtual void RespawnCarNearPlace(int car, int place);
     virtual void FillResults(RaceStandings* r);
     virtual void DrawEffects(void);
     virtual int GetStartPosition(Respawn* out, int idx, int c);
@@ -282,7 +283,7 @@ public:
 class CrushSubTaskMgr : public CSubTaskMgr {
 public:
     CrushSubTaskMgr(CrushMaster* m) {
-        nCars = GetHumanPlayerCount();
+        nCars = GetRealCarSlotCount();
         master = m;
     }
     // implicit dtor
@@ -313,7 +314,7 @@ static inline void Rotate(V2* v, f32 a) {
     v->y = tx * sn + v->y * cs;
 }
 
-int IsTurboButtonPressed(int chan) {
+int IsAButtonHeld(int chan) {
     JoyStatus joy_status;
     int r = 0;
     if (ReadJoyStatus(&joy_status, chan) && joy_status.buttons[GetJoyButtonMap()[12]]) {
@@ -469,14 +470,15 @@ f32 CalculateSpeedInterpolation(f32 t) {
                      gCrushTuningValues.speedB, t);
 }
 
-// Grades killer's hit on victim (OnCarContact): killDist times the size of their velocity difference plus killSpeed
-// times killer's speed; returns 2 from awesome up, 1 from killOk up, else 0 (crush_table's cr_awesome, cr_kill_ok).
+// Grades killer's hit on victim (OnCarContact): killFactorDist times the distance between their velocities plus
+// killFactorSpeed times killer's speed; returns 2 from awesome up, 1 from killOk up, else 0 (crush_table's cr_awesome,
+// cr_kill_ok).
 int CalculateKillRating(int killer, int victim) {
     CarBody* race_car = GetRaceCarRec(killer);
     CarBody* victim_car = GetRaceCarRec(victim);
     f32 relative_speed = PSVECDistance(&race_car->vel, &victim_car->vel);
     f32 killer_speed = race_car->speed;
-    f32 rating = gCrushTuningValues.killDist * relative_speed + gCrushTuningValues.killSpeed * killer_speed;
+    f32 rating = gCrushTuningValues.killFactorDist * relative_speed + gCrushTuningValues.killFactorSpeed * killer_speed;
     int r = 0;
     if (rating >= gCrushTuningValues.awesome) {
         r = 2;
@@ -490,13 +492,13 @@ CSubTaskMgr* CrushMaster::CreateDeityTaskMgr(void) {
     return new ("subtaskmgr") CrushSubTaskMgr(this);
 }
 
-// Fills the result texts while layout is set: kills, and the bonus counted from timeLeft over to timeBonus in the 1 s
-// after start (timeLeft and bonusTitle blank with noBonus); then calls UpdateScore.
-void CrushResults::Update(int score, int kills, int bonus) {
+// Fills the result texts while layout is set: the kill points, and the bonus counted from timeLeft over to timeBonus in
+// the 1 s after start (timeLeft and bonusTitle blank with noBonus); then calls UpdateScore.
+void CrushResults::Update(int score, int killScore, int bonus) {
     if (layout) {
         int shown;
         int n;
-        FormatIntegerBuffer(countText, 0x14, kills);
+        FormatIntegerBuffer(countText, 0x14, killScore);
         shown = bonus;
         n = 0;
         if (bonus && start > 0.0f) {
@@ -547,28 +549,28 @@ inline CrushMaster::~CrushMaster(void) {
     gxForgetTexture(radarTex);
 }
 
-// A table of the config file by (hashed) name.
+// The race event's child named by the current difficulty's value for name (crush_table: crush_easy or crush_hard).
 static inline ValueNode* FindTable(const char* name) {
     const char* key = GetDifficultyTuningString(name);
     return GetRaceEventInfo()->node->FindChild(key);
 }
 
-// Original helper structure unconfirmed.
+// Makes the results layout manager, then loads and resets the results.
 inline void CrushResults::Init(void) {
     layout = new ("ArtAnimManager") ArtAnimManager(1);
     Load();
     Reset();
 }
 
-// Loads crushlyt.val, sets up a record for each of the first nCars cars (the human player count; the human flag from
-// IsPlayerCar) and reads the tuning values from the crush_table node: timeout 180, AI speeds and times, radar,
-// infinite turbo, points per kill 10 and the rest, each with its default; then the spawn points point0, point1, ...
-// of the event's "spawns" node (up to the room there is, 16) and initializes the results.
+// Loads crushlyt.val, sets up a record for each car slot up to the last real car, AI included (GetRealCarSlotCount; the
+// human flag from IsPlayerCar), and reads the tuning values from the event's crush table (FindTable): timeout 180, AI
+// speeds and times, radar, infinite turbo, points per kill 10 and the rest, each with its default; then the spawn
+// points point0, point1, ... of the event's "spawns" node (up to the room there is, 16) and initializes the results.
 inline void CrushMaster::LoadOverlays(void) {
     int i;
     ValueNode* node;
     layout.p = LoadOverlayLayout("crushlyt.val");
-    nCars = GetHumanPlayerCount();
+    nCars = GetRealCarSlotCount();
     for (i = 0; i < nCars; i++) {
         cars[i].human = IsPlayerCar(i);
         cars[i].Restart();
@@ -585,8 +587,8 @@ inline void CrushMaster::LoadOverlays(void) {
     gCrushTuningValues.timeInSeconds = node->GetBool("show_time_in_seconds", 0);
     gCrushTuningValues.killOk = node->GetFloat("cr_kill_ok", 10.0f);
     gCrushTuningValues.awesome = node->GetFloat("cr_awesome", 30.0f);
-    gCrushTuningValues.killDist = node->GetFloat("killfactor_dist", 1.0f);
-    gCrushTuningValues.killSpeed = node->GetFloat("killfactor_speed", 0.2f);
+    gCrushTuningValues.killFactorDist = node->GetFloat("killfactor_dist", 1.0f);
+    gCrushTuningValues.killFactorSpeed = node->GetFloat("killfactor_speed", 0.2f);
     spawns.count = 0;
     ValueNode* spawn_node = GetRaceEventInfo()->node->FindChild("spawns");
     if (spawn_node) {
@@ -656,6 +658,7 @@ inline void CrushMaster::UnloadOverlays(void) {
 }
 
 
+// The player drives while any AI truck is alive; after the last kill the AI driver takes the truck. car is not used.
 inline int CrushMaster::IsPlayerDriving(int car) { return AliveAI() != 0; }
 
 
@@ -684,10 +687,10 @@ inline void CrushMaster::Finish(f32 now) {
 
 // Starts the pre-race sound 6.75 s before the green flag (one player, no tutorial or replay) and keeps the end time
 // at now + timeout until the green flag. Keeps the human cars' engine heat at 0 with infinite turbo and sets inactive
-// AI cars' to 0.9. While not done: when no AI car is alive it shows the win message and then finishes with the
-// challenge complete text; when the time is up with AI cars left it finishes with the timed out text. Once done and
-// the kill message is over, it updates the results from player 0's score, the points of their kills (points per kill
-// times kills) and their bonus.
+// AI cars' to 0.9. While not done: when no AI car is alive it starts the win message timer (0 s long, so the message
+// never shows) and finishes on the next update with the challenge complete text; when the time is up with AI cars left
+// it finishes with the timed out text. Once done and the kill message is over, it updates the results from player 0's
+// score, the points of their kills (points per kill times kills, an awesome kill counting twice) and their bonus.
 inline void CrushMaster::Update(void) {
     f32 now = gPhysicsTime;
     int i;
@@ -731,8 +734,8 @@ inline void CrushMaster::Update(void) {
         }
     } else if (!kill_message_timer.Active()) {
         CrushCar* player_car = &cars[GetPlayerCarIndex(0)];
-        int kills = player_car->kill_count + player_car->awesome_kills;
-        results.Update(player_car->Score(), gCrushTuningValues.pointsPerKill * kills, player_car->bonus);
+        int scoredKills = player_car->kill_count + player_car->awesome_kills;
+        results.Update(player_car->Score(), gCrushTuningValues.pointsPerKill * scoredKills, player_car->bonus);
     }
 }
 
@@ -766,6 +769,7 @@ inline int CrushMaster::IsCarActive(int car) const {
 
 inline int CrushMaster::IsDone(void) const { return finishTime > 0.0f; }
 
+// Flag 8 only: the heat gauge, when the event has engine heat (RacingOverlay::Draw).
 inline int CrushMaster::GetOverlayFlags(int p) { return 8; }
 
 // A free spot near position, dropped onto the ground.
@@ -787,10 +791,10 @@ static inline void NormV2(V2* d) {
 
 
 
-// Respawns an active crush car near where it is (b is not used): RestoreDamage, then when it is over water or its
-// spot is not clear, launches it toward a clear spot nearby if it is over water and outside the forbidden zone, or
-// else sets it at that spot 3 m up at 20 mph; otherwise it stays, at rest, set back on its wheels if tipped over.
-inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
+// Respawns an active crush car near where it is (place is not used): RestoreDamage, then when it is over water or its
+// spot is not clear, launches it toward a clear spot nearby if it is over water and outside the forbidden zone, or else
+// sets it at that spot 3 m up at 20 mph; otherwise it stays, at rest, set back on its wheels if tipped over.
+inline void CrushMaster::RespawnCarNearPlace(int car, int place) {
     f32 t;
     int jump;
     CarBody* rec;
@@ -876,7 +880,7 @@ inline void CrushMaster::FillResults(RaceStandings* r) {
 // Once GetTimeToGreenFlag is below 0 and nothing is loading, draws an arrow over each active car but the drawn view's.
 inline void CrushMaster::DrawEffects(void) {
     if (GetTimeToGreenFlag() < 0.0f && !IsLoadingActive()) {
-        int n = GetHumanPlayerCount();
+        int n = GetRealCarSlotCount();
         int i;
         for (i = 0; i < n; i++) {
             if (i != GetViewCar(-1) && IsCarActive(i)) {
@@ -905,10 +909,11 @@ inline int CrushMaster::GetStartPosition(Respawn* out, int idx, int c) {
     return 0;
 }
 
-static inline void UpdateTextElementFormat(ILayout* layout, const char* from, const char* to, f32 t, const char* fmt,
-                                           ...);
+static inline void DrawBlendedTextElem(ILayout* layout, const char* from, const char* to, f32 t, const char* fmt,
+                                       ...);
 
-// The kill icon column (its locals colour as an inlined body).
+// Draws a column of stars, one per AI truck: the first kill_count are full and the rest dimmed; an awesome kill adds a
+// second star offset from its own, and each kill's points are drawn on its star.
 inline void CrushMaster::DrawKills(int car) const {
     const CrushCar* cc = &cars[car];
     int n = nCars - 1;
@@ -945,13 +950,14 @@ inline void CrushMaster::DrawKills(int car) const {
     }
 }
 
-// Draws the view's overlay: the radar (always, or while the turbo button is held, and only for an active car), the
-// kills (DrawKills), the time left (in seconds or as a race time) with the stop watch art while AI cars are alive,
-// the lame kill, kill, awesome kill and win messages with their easing, and the score (the points of the kills only).
+// Draws the view's overlay: the radar (always, or while the A button is held, and only for an active car), the kills
+// (DrawKills), the time left (in seconds or as a race time) with the stop watch art while AI cars are alive, the lame
+// kill, kill, awesome kill and win messages with their easing (the win message timer is 0 s long, so it never shows),
+// and the score (the points of the kills only).
 inline void CrushMaster::DrawOverlay(int view) const {
     int car = GetViewCar(view);
     int radar = 1;
-    if (!gCrushTuningValues.alwaysRadar && !IsTurboButtonPressed(view)) {
+    if (!gCrushTuningValues.alwaysRadar && !IsAButtonHeld(view)) {
         radar = 0;
     }
     if (layout.p) {
@@ -975,27 +981,27 @@ inline void CrushMaster::DrawOverlay(int view) const {
             DrawLayoutArtByName(layout.p, "stop_watch_art", "stop_watch_artset", 0);
         }
         if (lame_kill_message_timer.Active()) {
-            UpdateTextElementFormat(layout.p, "lame_kill_msg_0", "lame_kill_msg",
-                                    Ease(lame_kill_message_timer.Progress()), 0);
+            DrawBlendedTextElem(layout.p, "lame_kill_msg_0", "lame_kill_msg",
+                                Ease(lame_kill_message_timer.Progress()), 0);
         }
         if (kill_message_timer.Active()) {
-            UpdateTextElementFormat(layout.p, "kill_msg_0", "kill_msg", Ease(kill_message_timer.Progress()), 0);
+            DrawBlendedTextElem(layout.p, "kill_msg_0", "kill_msg", Ease(kill_message_timer.Progress()), 0);
         }
         if (awesome_kill_message_timer.Active()) {
-            UpdateTextElementFormat(layout.p, "awesome_kill_msg_0", "awesome_kill_msg",
-                                    Ease(awesome_kill_message_timer.Progress()), 0);
+            DrawBlendedTextElem(layout.p, "awesome_kill_msg_0", "awesome_kill_msg",
+                                Ease(awesome_kill_message_timer.Progress()), 0);
         }
         if (win_message_timer.Active()) {
-            UpdateTextElementFormat(layout.p, "player_wins_msg_0", "player_wins_msg",
-                                    Ease(win_message_timer.Progress()), 0);
+            DrawBlendedTextElem(layout.p, "player_wins_msg_0", "player_wins_msg",
+                                Ease(win_message_timer.Progress()), 0);
         }
     }
     DrawScoreOverlays(GetViewCar(view),
                       gCrushTuningValues.pointsPerKill * (cars[car].awesome_kills + cars[car].kill_count));
 }
 
-static inline void UpdateTextElementFormat(ILayout* layout, const char* from, const char* to, f32 t, const char* fmt,
-                                           ...) {
+static inline void DrawBlendedTextElem(ILayout* layout, const char* from, const char* to, f32 t, const char* fmt,
+                                       ...) {
     TextElem* text_elem = layout->Find(from);
     TextElem* to_elem = layout->Find(to);
     TextElem draw_elem;
@@ -1004,6 +1010,7 @@ static inline void UpdateTextElementFormat(ILayout* layout, const char* from, co
     } else {
         draw_elem = *to_elem;
     }
+    // Every caller in this file passes fmt 0, so only the plain draw below runs.
     if (fmt) {
         va_list args;
         char buf[0x80];
@@ -1075,8 +1082,8 @@ inline int CrushMaster::DrawIntro(int view) {
     f32 end1 = full0 - 0.15f;
     f32 in1 = end1 - 0.8f;
     f32 full1 = in1 - 0.3f;
-    TextElem* text_elem = layout.p->Find("intro_head_0");
-    TextElem* heading = layout.p->Find("intro_head_1");
+    TextElem* head_from = layout.p->Find("intro_head_0");
+    TextElem* head_to = layout.p->Find("intro_head_1");
     if (t < full1) {
         UpdateDashHelper();
     }
@@ -1084,15 +1091,15 @@ inline int CrushMaster::DrawIntro(int view) {
         if (t < end0) {
             f32 k = LerpRange(in0, full0, 0.0f, 1.0f, t);
             TextElem* body = layout.p->Find("star_body_0");
-            TextElem* denom = layout.p->Find("star_body_1");
+            TextElem* body_to = layout.p->Find("star_body_1");
             DrawScoreOverlays(GetViewCar(view), 0);
-            if (text_elem && heading && body && denom) {
+            if (head_from && head_to && body && body_to) {
                 char buf[0x14];
-                text_elem->DrawBlendedElement(heading, Ease(k), GetLocalizedString("PreRaceOverlay:STARS_NEEDED"));
+                head_from->DrawBlendedElement(head_to, Ease(k), GetLocalizedString("PreRaceOverlay:STARS_NEEDED"));
                 FormatIntegerBuffer(buf, sizeof(buf), GetGradeScoreThreshold(GetPassingGrade()));
                 TextElem e = *body;
                 e.pos.x -= 0.5f * GetTextElemWidth(&e, buf);
-                e.DrawBlendedElement(denom, Ease(k), buf);
+                e.DrawBlendedElement(body_to, Ease(k), buf);
             }
         }
         if (t < end1) {
@@ -1103,9 +1110,9 @@ inline int CrushMaster::DrawIntro(int view) {
             k = LerpRange(in1, full1, 0.0f, 1.0f, t);
             body = layout.p->Find("time_body_0");
             timer = layout.p->Find("timer");
-            if (text_elem && heading && body && timer) {
+            if (head_from && head_to && body && timer) {
                 char buf[0x14];
-                text_elem->DrawBlendedElement(heading, Ease(k), GetLocalizedString("PreRaceOverlay:TIME_LIMIT"));
+                head_from->DrawBlendedElement(head_to, Ease(k), GetLocalizedString("PreRaceOverlay:TIME_LIMIT"));
                 f32 left = endTime - GetWorldTime();
                 left = MaxF(0.0f, left);
                 FormatRaceTime(buf, sizeof(buf), left);
@@ -1261,7 +1268,6 @@ inline int CrushSubTaskMgr::CanCountLaps(int car, s32 ai) { return 0; }
 inline int CrushSubTaskMgr::vf1C(int x) { return 0; }
 
 // An awesome kill throws the victim ahead of the killer.
-// Original helper structure unconfirmed.
 static inline void Punt(int attacker, int victim) {
     ValVec3 tgt;
     RVec3 imp;
@@ -1292,7 +1298,8 @@ static inline void Punt(int attacker, int victim) {
 }
 
 // When two active cars touch and one is a player car, grades its hit (CalculateKillRating): 1 or 2 kills the victim
-// (2 also Punts it) and once no AI is alive sets the killer's bonus; 0 starts the lame kill message.
+// (2 also Punts it) and once no AI is alive sets the killer's bonus. Every graded contact first clears the kill and
+// awesome kill messages; 0 starts the lame kill message only if it is not already showing.
 inline void CrushSubTaskMgr::OnCarContact(int a, int b, const RVec3* point, const RVec3* vector) {
     if (master->IsCarActive(a) && master->IsCarActive(b)) {
         CrushMaster* m;
@@ -1303,15 +1310,15 @@ inline void CrushSubTaskMgr::OnCarContact(int a, int b, const RVec3* point, cons
             victim = a;
         }
         if (victim != -1) {
-            int grade;
+            int rating;
             if (a == victim) {
                 a = b;
             }
-            grade = CalculateKillRating(a, victim);
+            rating = CalculateKillRating(a, victim);
             m = master;
             m->kill_message_timer.Clear();
             m->awesome_kill_message_timer.Clear();
-            if (grade >= 1) {
+            if (rating >= 1) {
                 f32 now;
                 m->lame_kill_message_timer.Clear();
                 DeityBlob* victimController = GetDeityCarByIndex(victim);
@@ -1321,8 +1328,8 @@ inline void CrushSubTaskMgr::OnCarContact(int a, int b, const RVec3* point, cons
                 m->cars[victim].active = 0;
                 m->cars[victim].deactivation_time = now;
                 m->kill_message_timer.Start();
-                m->cars[a].awesome_kill[m->cars[a].kill_count++] = grade == 2;
-                if (grade == 2) {
+                m->cars[a].awesome_kill[m->cars[a].kill_count++] = rating == 2;
+                if (rating == 2) {
                     m->cars[a].awesome_kills++;
                 }
                 if (m->AliveAI() == 0) {
@@ -1331,7 +1338,7 @@ inline void CrushSubTaskMgr::OnCarContact(int a, int b, const RVec3* point, cons
                     f32 v = 0.5f + left;
                     m->cars[a].bonus = Round(v);
                 }
-                if (grade == 2) {
+                if (rating == 2) {
                     m->awesome_kill_message_timer.Start();
                     Punt(a, victim);
                 }

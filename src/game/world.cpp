@@ -442,7 +442,7 @@ void UpdateWorld(void) {
     for (i = 0; i < gAnimObjectCount; i++) {
         gWorldAnimObjects[i]->Update(w->phobs);
     }
-    for (i = 0; i < GetHumanPlayerCount(); i++) {
+    for (i = 0; i < GetRealCarSlotCount(); i++) {
         SetCarParamsAndOrder(i, &gWorld->racers[i]);
     }
     FormatRaceTimes();

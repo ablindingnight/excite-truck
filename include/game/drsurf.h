@@ -6,8 +6,8 @@
 
 // Surf::fmt, the vertex format: it picks the draw function (DrawSurfByFormat) and the vertex struct. The game's
 // prefix is VF_ (its panic string names VF_DXL_NMATRIX_LMSURF); these are the game's formats, not
-// revolution/VF.h's VF_OK / VF_ERROR_*. The other names follow the draw functions. 0x10 and 0x12 (skinned
-// normals, two texture modes) and 0x1A / 0x1B (colour-facing surfaces) stay numbers for now.
+// revolution/VF.h's VF_OK / VF_ERROR_*. The other names follow the draw functions. 0x10 and 0x12 (skinned positions
+// with normals passed through; texture mode 2 and 1) and 0x1A / 0x1B (colour-facing surfaces) stay numbers.
 enum VertexFormat {
     VF_NRM_TEX = 0xA,
     VF_CLR16_TEX = 0xB,
@@ -33,8 +33,8 @@ struct Surf;
 
 void InitVertexFormats(void);
 void ShutdownVertexFormats(void);
-// Packed xyz floats, RGBA colour word, and uv floats: 24 bytes per vertex.
-void DrawColVtxTriangles(const void* vertices, int unused, const u16* idx, int n);
+// Draws n indices of TVtx vertices (xyz, an ARGB colour word, uv: 24 bytes each) as triangles; vertexCount is not read.
+void DrawColVtxTriangles(const void* vertices, int vertexCount, const u16* idx, int n);
 void drSurfSetVtxDesc(Surf* s);
 void drSurfDraw(Surf* s);
 void drSurfDrawTwoPass(Surf* s);

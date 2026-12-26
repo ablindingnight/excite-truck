@@ -334,11 +334,11 @@ static void fn_8000545C(void) {}
 
 static void fn_80005460(void) {}
 
-// Takes the physics mode; the race info is split with two or more human players in mode 2, and not active in mode 0.
+// Takes the physics mode; the race info is split with two or more cars in mode 2, and not active in mode 0.
 void InitRaceInfo(void) {
     gRaceInfoData.mode = GetPhysicsMode();
     gRaceInfoData.split = 0;
-    if (gRaceInfoData.mode == 2 && GetHumanPlayerCount() > 1) {
+    if (gRaceInfoData.mode == 2 && GetRealCarSlotCount() > 1) {
         gRaceInfoData.split = 1;
     }
     gRaceInfoData.active = 1;
@@ -516,7 +516,7 @@ void fn_80005B6C(void) {}
 void fn_80005B70(int unk) {}
 
 // With OptPaTest(), compares gRaceInfo->time with the event's "pa_sample_request_t": up to that time it draws
-// "%.1f seconds til grab" (the time to go), then "Please trigger PA" for 2.0f seconds, in DrawPlayerNameBox.
+// "%.1f seconds til grab" (the time to go), then "Please trigger PA" for 2.0f seconds, in DrawPlayerMessageBox.
 void DrawPaTestPrompt(void) {
     char buf[32];
     f32 t;
@@ -526,17 +526,17 @@ void DrawPaTestPrompt(void) {
         now = gRaceInfo->time;
         if (now > t) {
             if (now - t < 2.0f) {
-                DrawPlayerNameBox("Please trigger PA", 0);
+                DrawPlayerMessageBox("Please trigger PA", 0);
             }
         } else {
             sprintf(buf, "%.1f seconds til grab", t - now);
-            DrawPlayerNameBox(buf, 0);
+            DrawPlayerMessageBox(buf, 0);
         }
     }
 }
 
 // Not referenced in the final game; kept for their strings.
-static void DrawWaitingForOthers(void) { DrawPlayerNameBox("Other players are still racing", 0); }
+static void DrawWaitingForOthers(void) { DrawPlayerMessageBox("Other players are still racing", 0); }
 
 static void DrawPressPrompt(char* buf, const char* button, const char* action) {
     sprintf(buf, "Press  %s  to  %s", button, action);
@@ -753,7 +753,7 @@ int ResultsOverlay::HandleMenuKey(int player, u32 type, int key) {
         case kPageMenu:
             if (k == 'X') {
                 EndRaceFromResults(selection == 2, selection == 1);
-                PlayDashSounds();
+                PlayDashAcceptSound();
                 handled = 1;
             } else if (k == kKeyUp || k == kKeyDown) {
                 MoveSelection(k == kKeyUp ? -1 : 1);
@@ -763,7 +763,7 @@ int ResultsOverlay::HandleMenuKey(int player, u32 type, int key) {
                     }
                 }
                 UpdateUIPulse(1);
-                PlayNextSound();
+                PlayDashPressSound();
             }
             break;
         case kPageSecond:
@@ -885,7 +885,7 @@ const f32 kOverlayRestartDelay = 0.05f;
 const f32 kOverlayReplayDelay = 0.1f;
 } // namespace
 
-// Draws a row for each of the first GetHumanPlayerCount() cars in race order, 54 apart from GetDashScreenTop() - 24:
+// Draws a row for each of the first GetRealCarSlotCount() cars in race order, 54 apart from GetDashScreenTop() - 24:
 // sprite 0 of art, then the score (flag 1), the time as seconds:hundredths or "--:--" (flag 2) or else the place with
 // its suffix, then the driver's name.
 void ResultsOverlay::DrawTimes(void) {
@@ -899,7 +899,7 @@ void ResultsOverlay::DrawTimes(void) {
     char buf[8];
     f32 t;
 
-    for (i = 0; i < GetHumanPlayerCount(); i++) {
+    for (i = 0; i < GetRealCarSlotCount(); i++) {
         r = GetCarInfoByOrder(i);
         x = x0;
         y = y0 - 54.0f * i;

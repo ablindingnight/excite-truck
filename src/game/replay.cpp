@@ -790,7 +790,7 @@ void RunReplay(void) {
                     break;
                 }
                 if (handled) {
-                    PlayNextSound();
+                    PlayDashPressSound();
                 }
             }
         }

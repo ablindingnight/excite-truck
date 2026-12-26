@@ -1,8 +1,10 @@
-// Surface drawing ("drgc/surf"): draws NDL2 surfaces through their display lists, one path per vertex
-// format - plain, two-bone skinned, camera-facing (moved along the camera's side vector), morph targets, "y-morph" wobble,
-// shadow-volume extrusion and the distance-faded environment layer. Large deformed meshes are queued
-// and run through the locked cache in one batch. Also loads (byte-swaps and relocates) surfaces and
-// builds/caches per-format vertex descriptor display lists. Called by: drtex, gndtex, gx, model, mrender.
+// Surface drawing ("drgc/surf"): draws NDL2 surfaces through their display lists, one path per vertex format - plain,
+// two-bone skinned, camera-facing (moved along the camera's side vector), morph targets, "y-morph" wobble,
+// shadow-volume extrusion and the distance-faded bound_*.mod track models (format 0x17). Formats 0x18, 0x1A and 0x1B
+// are queued while their queue has room (0x400 jobs each), and ProcessDeformQueues writes their positions through the
+// locked cache before each camera change and at frame end; no shipped model has or is converted to these formats. Also
+// loads (byte-swaps and relocates) surfaces and builds/caches per-format vertex descriptor display lists. Called by:
+// achview, drtex, gendrawlist, gndtex, gx, homebtn, mlist, model, mrender, tristrip, world.
 #include "game/bonemgr.h"
 #include "game/drsurf.h"
 #include "game/byteswap.h"
@@ -37,10 +39,6 @@
 #include "game/v2.h"
 #include "game/vec3_inl.h"
 #include <revolution/GX/GXHardware.h>
-
-// GXVtxDescList: the SDK's.
-
-
 
 // Two-bone weighted vertex.
 struct SkinVtx {
@@ -115,7 +113,7 @@ struct SkinMorphVtx {
 
 struct DLEntry {
     u32 key;   // offset 0x0
-    u8 b;      // offset 0x4
+    u8 b9;     // offset 0x4
     void* dl;  // offset 0x8
     u32 size;  // offset 0xC
 };
@@ -135,7 +133,7 @@ struct DeformQueue {
 
 static f32 gGxMorphWeights[0x4C];       // morph weights
 static DLEntry gVertexFormatLists[0x80];   // vertex format display lists
-static DeformQueue gTwoBoneQueue;     // two-bone
+static DeformQueue gTwoBoneQueue;     // two-bone (never filled: nothing queues on it)
 static DeformQueue gBoneDeltaQueue;     // camera-facing (DirVtx)
 static DeformQueue gYMorphQueue;     // y-morph
 static DeformQueue gBoneDeltaYMorphQueue;     // camera-facing + y-morph
@@ -143,7 +141,7 @@ static DeformQueue gBoneDeltaYMorphQueue;     // camera-facing + y-morph
 f32 gShadowExtrusion;   // shadow extrusion
 u8 gDrawMirrored;    // mirrored
 u32 gBoundVertexFormat;   // bound vertex format
-u8 gBoundVertexFormatB9;
+u8 gBoundVertexFormatB9;  // set with gBoundVertexFormat, never read
 s32 gVertexFormatCount;   // cached formats
 u8* gVertexFormatDLBuffer;   // format DL buffer
 u8* gVertexFormatDLCursor;   // format DL cursor
@@ -338,7 +336,8 @@ static inline void ApplyYMorph(ValVec3* o, const ValVec3& p, const Vertex* v) {
 
 // Format 0x18: a dynamic position array. While gYMorphQueue has room the surface is queued, and ProcessDeformQueues
 // later copies the positions as they are (no morph). When the queue is full it is filled here with ApplyYMorph. Then
-// draws it with CLR0 and TEX0. Adds the vertex count to gYMorphVertexCount.
+// draws it with CLR0 and TEX0. Adds the vertex count to gYMorphVertexCount. The distance to the camera (PSVECDistance)
+// is worked out and not used.
 void DrawYMorphSurf(Surf* s) {
     YMorphVtx* v = (YMorphVtx*)s->verts;
     PSVECDistance(&gGxCamera.pos, &v->pos);
@@ -363,7 +362,6 @@ void DrawYMorphSurf(Surf* s) {
     }
 }
 
-// Sets o to v skinned by its two gBoneVectors offsets (weights / 255), then moved by its morph targets (ApplyMorph).
 // Blends a vertex position by its two bone vectors, each weighted by its byte weight / 255.
 template <class Vertex>
 static inline void BlendBoneVectors(ValVec3* p, const Vertex* v) {
@@ -375,6 +373,7 @@ static inline void BlendBoneVectors(ValVec3* p, const Vertex* v) {
     AddScaledVec3(p, *p, *bb, w1);
 }
 
+// Sets o to v skinned by its two gBoneVectors offsets (weights / 255), then moved by its morph targets (ApplyMorph).
 static inline void SkinMorphVertex(ValVec3* o, const SkinMorphVtx* v) {
 
     ValVec3 p;
@@ -569,18 +568,19 @@ void DrawOffsetMatrixSurf(Surf* s) {
     gGxResetCurrentMtx = 1;
 }
 
-// A vertex colour with its low byte (the fog amount) as a field.
-union FogColor {
+// A vertex colour with its low byte, the alpha, as a field.
+union FadeColor {
     u32 w;
     struct {
         u32 rgb : 24;
-        u32 a : 8;
+        u32 alpha : 8;
     } f;
 };
 
-// Fills the colours and texture coordinates of a surface that fades out with distance: the low byte of each colour falls
-// with the distance to the camera, and the texture coordinates are moved by a common offset.
-static inline void SurfFog(Surf* s, int n, u32* col, f32* uv) {
+// Fills the colours and texture coordinates of a distance-faded surface: each colour keeps its rgb, and its alpha is
+// scaled by 1 - fadeRate * the squared distance to the camera (in model space), clamped to 0..255; every uv moves by
+// uvOffset. uvOffset is gBoneVectors[1].x, y and fadeRate is gBoneVectors[1].z.
+static inline void FillDistanceFade(Surf* s, int n, u32* col, f32* uv) {
     int i;
     f32* t;
     f32* suv;
@@ -592,8 +592,8 @@ static inline void SurfFog(Surf* s, int n, u32* col, f32* uv) {
     c = col;
     suv = (f32*)s->uv;
     ValVec3 d;
-    V2C off(gBoneVectors[1].x, gBoneVectors[1].y);
-    f32 k = gBoneVectors[1].z;
+    V2C uvOffset(gBoneVectors[1].x, gBoneVectors[1].y);
+    f32 fadeRate = gBoneVectors[1].z;
     SubtractVec3(&d, gGxCamera.pos, gGxModelMatrix.pos);
     const Vec* r = &gGxModelMatrix.rot.x;
     MulVecTSelf(&d, r);
@@ -602,25 +602,25 @@ static inline void SurfFog(Surf* s, int n, u32* col, f32* uv) {
     while (i < n) {
         f32 dist = PSVECSquareDistance(p, &d);
         u32 v = *src;
-        int x = MAX((int)((u8)v * (1.0f - dist * k)), 0);
+        int x = MAX((int)((u8)v * (1.0f - dist * fadeRate)), 0);
         int lo = MinI(x, 0xFF);
-        FogColor o;
+        FadeColor o;
         o.w = v & ~0xFF;
-        o.f.a = lo;
+        o.f.alpha = lo;
         *c = o.w;
         p++;
         src++;
         c++;
         i++;
-        t[0] = suv[0] + off.x;
-        t[1] = suv[1] + off.y;
+        t[0] = suv[0] + uvOffset.x;
+        t[1] = suv[1] + uvOffset.y;
         suv += 2;
         t += 2;
     }
 }
 
-// Format 0x17: draws the surface with SurfFog's colours (low byte fading with camera distance) and shifted texture
-// coordinates, both in dynamic arrays; nothing when either cannot be allocated.
+// Format 0x17: draws the surface with FillDistanceFade's colours (alpha fading with the squared camera distance) and
+// shifted texture coordinates, both in dynamic arrays; nothing when either cannot be allocated.
 void DrawDistanceFadedSurface(Surf* s) {
     int n = s->nverts;
     u32* col = (u32*)AllocDynData(n * sizeof(*col));
@@ -628,7 +628,7 @@ void DrawDistanceFadedSurface(Surf* s) {
     if (!col || !uv) {
         return;
     }
-    SurfFog(s, n, col, uv);
+    FillDistanceFade(s, n, col, uv);
     GXSetArray(GX_VA_POS, s->verts, 0xC);
     GXSetArray(GX_VA_CLR0, col, 4);
     GXSetArray(GX_VA_TEX0, uv, 8);
@@ -794,12 +794,12 @@ void DrawSurfTwoPass(Surf* s) {
     GXCallDisplayList(s->dl, s->dlSize);
 }
 
-// Sets the GX lighting, lightmap and texture mode from the surface's flags and format (and gGxTevColor2 from tex with
-// flags & 4), then applies them.
+// Sets the GX lighting, lightmap and texture mode from the surface's flags and format (and gGxTevColor2 from tevColor
+// with flags & 4), then applies them.
 void SetSurfRenderState(Surf* s) {
     gGxLightingOn = (s->flags >> 3) & 1;
     gGxTexState.lmap = (s->flags >> 4) & 1;
-    gGxTexState.mode = 6;
+    gGxTexState.mode = 6;  // overwritten on every path of the switch below
     switch (s->fmt) {
     case 0x10:
         gGxTexState.mode = 2;
@@ -822,10 +822,10 @@ void SetSurfRenderState(Surf* s) {
         break;
     }
     if (s->flags & 4) {
-        if (gGxTevColor2 != s->tex) {
+        if (gGxTevColor2 != s->tevColor) {
             gGxDirtyBits |= 0x20;
         }
-        gGxTevColor2 = s->tex;
+        gGxTevColor2 = s->tevColor;
     }
     UpdateGxDrawState();
     ApplyGxTexState();
@@ -845,7 +845,7 @@ void GetSurfVertexDescList(const Surf* s, void** dl, u32* size) {
     DLEntry* e = gVertexFormatLists;
     const u8 b = s->b9;
     for (int i = gVertexFormatCount; i > 0; i--) {
-        if (e->key == key && e->b == b) {
+        if (e->key == key && e->b9 == b) {
             *dl = e->dl;
             *size = e->size;
             return;
@@ -854,7 +854,7 @@ void GetSurfVertexDescList(const Surf* s, void** dl, u32* size) {
     }
     e = &gVertexFormatLists[gVertexFormatCount++];
     e->key = key;
-    e->b = b;
+    e->b9 = b;
     GXBeginDisplayList(gVertexFormatDLCursor, (u32)(gVertexFormatDLBuffer + 0x4000 - gVertexFormatDLCursor));
     SetSurfVertexDesc(key);
     u32 n = GXEndDisplayList();
@@ -1035,8 +1035,8 @@ void ShutdownVertexFormats(void) {
 }
 
 // Draws n indexed TVtx vertices as GX triangles in immediate mode (colour turned from ARGB to RGBA), with lighting
-// and lightmap off and texture mode 0; unused is ignored.
-void DrawColVtxTriangles(const void* vertices, int unused, const u16* idx, int n) {
+// and lightmap off and texture mode 0; vertexCount is not read.
+void DrawColVtxTriangles(const void* vertices, int vertexCount, const u16* idx, int n) {
     const TVtx* verts = (const TVtx*)vertices;
     gGxLightingOn = 0;
     gGxTexState.lmap = 0;
@@ -1144,14 +1144,15 @@ static inline void CopyXYZ(f32* pout, u8* in, int pc, int stride) {
 
 void ProcessDeformQueues(void) {
     DeformQueue* q;
-    // Run queued two-bone vertex skinning jobs directly into their destination buffers.
+    // Nothing queues two-bone jobs (the skinned draws skin at once), so this loop has no work.
     for (int k = 0; k < gTwoBoneQueue.count; k++) {
         SkinJob(&gTwoBoneQueue.jobs[k]);
     }
     gTwoBoneQueue.count = 0;
     OSSetGQR6(OS_GQR_TYPE_S16, 8);
     OSSetGQR6(OS_GQR_TYPE_S16, 8);
-    // Stream Y-morph jobs via double-buffered locked-cache DMA and pack XYZ positions.
+    // Y-morph (0x18) jobs: copies each vertex's xyz through the locked cache (double-buffered); the y-morph is not
+    // applied here (see DrawYMorphSurf).
     q = &gYMorphQueue;
     int count = q->count;
     if (count) {
@@ -1301,7 +1302,8 @@ void ProcessDeformQueues(void) {
         gBoneDeltaYMorphQueue.count = 0;
     }
     OSSetGQR6(OS_GQR_TYPE_S16, 8);
-    // Stream camera-facing (DirVtx) jobs via double-buffered locked-cache DMA and pack XYZ positions.
+    // Camera-facing (0x1A, DirVtx) jobs: copies each vertex's xyz through the locked cache (double-buffered); the side
+    // offset is not added here (see DrawDirectionalSurf).
     q = &gBoneDeltaQueue;
     count = q->count;
     if (count) {
