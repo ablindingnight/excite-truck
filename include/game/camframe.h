@@ -3,12 +3,12 @@
 
 #include "game/common.h"
 
-// Camera-frame helpers shared by the camera units (camfov, camstate). A camera keeps its rows at
+// Camera-frame helper shared by the camera units (blimpcam, camfov, camstate). A camera keeps its rows at
 // +0x58/+0x64/+0x70 (right, up, view axis) and its position at +0x7C.
 
 #include <revolution/MTX/vec.h>
 
-// Rebuilds the camera pose's rows (CamRec::pose, 0x58) as an orthonormal basis that keeps the view axis (row 2).
+// Rebuilds the camera pose's rows (CamRec::pose, 0x58) as an orthonormal basis that keeps the right axis (row 0).
 static inline void Orthonormalize(ValMatrix* p) {
     RVec3 x;
     RVec3 y;

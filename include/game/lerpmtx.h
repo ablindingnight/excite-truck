@@ -1,6 +1,6 @@
 #ifndef GAME_LERPMTX_H
 #define GAME_LERPMTX_H
-// Linear interpolation of 3x4 transform frames and physics-to-draw pose blending (panelvol, wheel, mutphob, ball).
+// Linear interpolation of 3x4 transform frames and physics-to-draw pose blending (cammgr, cardmg, collvol, ball).
 #include "game/common.h"
 #include "game/rmtx.h"
 #include "game/floatops.h"

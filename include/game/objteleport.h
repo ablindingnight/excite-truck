@@ -3,8 +3,8 @@
 
 #include "game/common.h"
 
-// A teleport target (ringchal): the pose a car is put at (placecar's PlaceCarAtTeleport reads the origin and the
-// forward axis basis.z), whether it is set, and its radius.
+// A teleport target (ringchal): the pose a car is put at (placecar's PlaceCarAtTeleport reads mtx.pos and the
+// forward axis mtx.rot.z), whether it is set, and its radius.
 struct ObjTeleport {
     ObjTeleport(void) {
         triggered = 0;

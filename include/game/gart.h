@@ -5,8 +5,8 @@
 // throughout. Width, height and count return zero for a null set; pass a live set to draw or release.
 typedef struct gArtSet gArtSet;  // C includers need the typedef
 
-void gArtStartCheck(void);                            // begin a 2D art batch
-void HandleArtCleanup(void);                            // end it
+void gArtStartCheck(void);                            // panics if any art set is already open at UI startup
+void HandleArtCleanup(void);                          // forgets every art set still open at UI shutdown
 gArtSet* gArtGet(const char* name);                 // load (or share) a set by file name
 void gArtForget(gArtSet* art_set);                        // release
 void DrawArtPictureAtPosition(gArtSet* art_set, int idx, float x, float y,

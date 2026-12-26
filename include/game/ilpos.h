@@ -1,7 +1,6 @@
 #ifndef GAME_ILPOS_H
 #define GAME_ILPOS_H
-// Position on a track centre line: segment start, fraction along the segment, and mode (idealline.cpp;
-// used by deity and AI followers).
+// Position on a track centre line: segment start, fraction along the segment, and mode (idealline.cpp).
 #include "game/centerline.h"
 
 struct ILPos {

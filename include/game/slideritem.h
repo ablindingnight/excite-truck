@@ -1,6 +1,6 @@
 #ifndef GAME_SLIDERITEM_H
 #define GAME_SLIDERITEM_H
-// Slider range and menu-row helper structs (used by menu and opsound).
+// Slider range and slider-row structs (MenuRange feeds the slider MenuItem constructor: menuitem.h, opsound.cpp).
 #include "game/common.h"
 
 struct MenuRange {
