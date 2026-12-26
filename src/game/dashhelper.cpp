@@ -1458,11 +1458,10 @@ void DeleteDashSoundPlayer(void) {
     gDashSoundPlayerPtr = 0;
 }
 
-// Plays the dashboard's "rd_press.sfx" on the next of its three copies (the turn index is shared with
-// PlayDashAcceptSound).
-void PlayDashPressSound(void) {
+// Plays the next of the three copies of the row's sound and advances the turn index both rows share.
+static inline void PlayDashSound(int row) {
     DashSoundPlayer* p = gDashSoundPlayerPtr;
-    GameSound* sound = p->sounds[0][p->index];
+    GameSound* sound = p->sounds[row][p->index];
     if (sound) {
         sound->Play();
         if (++p->index >= 3) {
@@ -1471,18 +1470,13 @@ void PlayDashPressSound(void) {
     }
 }
 
+// Plays the dashboard's "rd_press.sfx" on the next of its three copies (the turn index is shared with
+// PlayDashAcceptSound).
+void PlayDashPressSound(void) { PlayDashSound(0); }
+
 // Plays the dashboard's "rd_accept.sfx" on the next of its three copies (the turn index is shared with
 // PlayDashPressSound).
-void PlayDashAcceptSound(void) {
-    DashSoundPlayer* p = gDashSoundPlayerPtr;
-    GameSound* sound = p->sounds[1][p->index];
-    if (sound) {
-        sound->Play();
-        if (++p->index >= 3) {
-            p->index = 0;
-        }
-    }
-}
+void PlayDashAcceptSound(void) { PlayDashSound(1); }
 
 void UpdateDashSoundVolume(void) { gDashSoundPlayerPtr->UpdateVolume(); }
 

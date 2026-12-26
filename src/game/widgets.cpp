@@ -3464,13 +3464,7 @@ void TextBox::InitRotation(float x, float y, float z) {
     rotation.z = DegToRad(z);
     TurnEuler(&asset->xf.rot, rotation);
 }
-// The start of the next character: 3 bytes on after a lead byte 0xE0 to 0xEF, 2 after 0xC0 to 0xDF, else 1.
-static inline const char* NextResourceTextGlyphNew(const char* text) {
-    const unsigned char* utf8 = (const unsigned char*)text;
-    if ((*utf8 & 0xf0) == 0xe0) return text + 3;
-    if ((*utf8 & 0xe0) == 0xc0) return text + 2;
-    return text + 1;
-}
+
 // The text box's top edge, kept in a one-float struct.
 struct ResourceOrigin{float y;};
 // Word-wraps the text to the box width and draws it one line per row. Flag 16 centers the block vertically, flag 4
@@ -3504,7 +3498,7 @@ void TextBox::Draw(void) {
             memset(firstPass, 0, sizeof(firstPass));
             char* destination = firstPass;
             do {
-                const char* next = NextResourceTextGlyphNew(text);
+                const char* next = NextTextGlyph(text);
                 int n = next - text;
                 for (int i = 0; i < n; i++)
                     *destination++ = *text++;
@@ -3531,7 +3525,7 @@ void TextBox::Draw(void) {
         memset(output, 0, sizeof(output));
         int size = 0;
         while (scale * CalculateTextWidth(font, output, (1.0f)) < width && *text && *text != '\n') {
-            const char* next = NextResourceTextGlyphNew(text);
+            const char* next = NextTextGlyph(text);
             int n = next - text;
             for (int i = 0; i < n; i++)
                 output[size++] = *text++;

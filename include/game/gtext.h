@@ -86,4 +86,12 @@ struct GTextStyle {
     f32 gap_scale;    // offset 0x10
 };
 
+// The text renderer steps over one, two or three bytes according to the lead byte.
+static inline const char* NextTextGlyph(const char* text) {
+    const unsigned char* bytes = (const unsigned char*)text;
+    if ((*bytes & 0xF0) == 0xE0) return text + 3;
+    if ((*bytes & 0xE0) == 0xC0) return text + 2;
+    return text + 1;
+}
+
 #endif

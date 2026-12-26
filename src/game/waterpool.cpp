@@ -793,6 +793,20 @@ void WaterPool::SplashBody(const ValVec3* position, const ValVec3* vel, f32 body
     }
 }
 
+// Emits one splash particle 0.5 above at, moving at the car's velocity plus kicks along its x axis (by the wheel's
+// side) and its y axis (at most 5.0), with a random spin from 0 to M_PI that turns against the side.
+static inline void SplashAtWheel(EfxCar* car, const ValVec3* wheel_pos, ValVec3& at) {
+    at.y += 0.5f;
+    f32 kick = 0.2f + 0.1f * (car->speed * (wheel_pos->x > 0.0f ? 1.0f : -1.0f));
+    ValVec3 v;
+    AddScaledVec3(&v, car->vel, car->m.rot.x, kick);
+    f32 up = 0.2f + 0.1f * car->speed;
+    up = MinF(5.0f, up);
+    AddScaledVec3(&v, v, car->m.rot.y, up);
+    f32 dir = wheel_pos->x > 0.0f ? 1.0f : -1.0f;
+    EmitParticleTrail(gSplashParticles, &at, &v, -dir * EfxRandomFloat(0.0f, M_PI));
+}
+
 // When the wheel's world position is in the pool, emits one splash particle 0.5 above it, based on the car velocity
 // plus kicks along rot.x and rot.y (at most 5.0f), with a random spin of 0 to M_PI, negative for wheels at x > 0.
 void WaterPool::SplashWheel(EfxCar* car, int wheel) {
@@ -801,15 +815,7 @@ void WaterPool::SplashWheel(EfxCar* car, int wheel) {
     MulVecM(&at, wheel_pos, &car->m.rot);
     AddVec3(&at, at, car->m.pos);
     if (ContainsPoint(&at)) {
-        at.y += 0.5f;
-        f32 kick = 0.2f + 0.1f * (car->speed * (wheel_pos->x > 0.0f ? 1.0f : -1.0f));
-        ValVec3 v ;
-        AddScaledVec3(&v, car->vel, car->m.rot.x, kick);
-        f32 up = 0.2f + 0.1f * car->speed;
-        up = MinF(5.0f, up);
-        AddScaledVec3(&v, v, car->m.rot.y, up);
-        f32 dir = wheel_pos->x > 0.0f ? 1.0f : -1.0f;
-        EmitParticleTrail(gSplashParticles, &at, &v, -dir * EfxRandomFloat(0.0f, M_PI));
+        SplashAtWheel(car, wheel_pos, at);
     }
 }
 
@@ -900,15 +906,7 @@ void WaterShallow::SplashWheel(EfxCar* car, int wheel) {
     MulVecM(&at, wheel_pos, &car->m.rot);
     AddVec3(&at, at, car->m.pos);
     if (ContainsPoint(&at)) {
-        at.y += 0.5f;
-        f32 kick = 0.2f + 0.1f * (car->speed * (wheel_pos->x > 0.0f ? 1.0f : -1.0f));
-        ValVec3 v ;
-        AddScaledVec3(&v, car->vel, car->m.rot.x, kick);
-        f32 up = 0.2f + 0.1f * car->speed;
-        up = MinF(5.0f, up);
-        AddScaledVec3(&v, v, car->m.rot.y, up);
-        f32 dir = wheel_pos->x > 0.0f ? 1.0f : -1.0f;
-        EmitParticleTrail(gSplashParticles, &at, &v, -dir * EfxRandomFloat(0.0f, M_PI));
+        SplashAtWheel(car, wheel_pos, at);
     }
 }
 

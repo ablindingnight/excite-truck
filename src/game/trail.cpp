@@ -907,6 +907,18 @@ WaterTrail::WaterTrail(ValueNode* cfg) { Init(cfg->GetValue("texture")); }
 
 WaterTrail::~WaterTrail(void) { DestroyParticleSystem(sys); }
 
+// Emits one particle at p moving at the car's velocity plus kicks along its x axis (by side) and its y axis (at
+// most 2.5), with a random spin from 0 to pi that turns against side.
+static inline void EmitWheelTrail(PartSys* const& sys, EfxCar* body, RVec3& p, f32 side) {
+    RVec3 v;
+    f32 k = 0.2f + 0.05f * (side * body->speed);
+    AddScaledVec3(&v, body->vel, body->m.rot.x, k);
+    f32 up = 0.2f + 0.09f * body->speed;
+    up = MinF(2.5f, up);
+    AddScaledVec3(&v, v, body->m.rot.y, up);
+    EmitParticleTrail(sys, &p, &v, -side * EfxRandomFloat(0.0f, M_PI));
+}
+
 // Skips wheels beyond a squared camera distance of 2500 (50) or with angular speed squared under 100. Otherwise emits
 // a particle behind the wheel (0.25 up), moving at the car's velocity plus (0.2 + 0.05 * speed * side) along the
 // car's x axis and (0.2 + 0.09 * speed, at most 2.5) along its y axis, with a random spin from 0 to pi whose sign is
@@ -919,18 +931,8 @@ void WaterTrail::Emit(const EfxEntry* racer, int wheel) {
     f32 side = wh->pos.x > 0.0f ? 1.0f : -1.0f;
     f32 back = wh->angular_speed > 0.0f ? 1.0f : -1.0f;
     RVec3 p(wh->pos.x, 0.25f + wh->pos.y, wh->pos.z - 0.4f * back);
-    RVec3 v;
-    EfxCar* body;
-    f32 k;
-    f32 up;
     Xform(&p, racer->car);
-    body = racer->car;
-    k = 0.2f + 0.05f * (side * body->speed);
-    AddScaledVec3(&v, body->vel, body->m.rot.x, k);
-    up = 0.2f + 0.09f * body->speed;
-    up = MinF(2.5f, up);
-    AddScaledVec3(&v, v, body->m.rot.y, up);
-    EmitParticleTrail(sys, &p, &v, -side * EfxRandomFloat(0.0f, M_PI));
+    EmitWheelTrail(sys, racer->car, p, side);
 }
 
 // Makes the "trail water" particle system: 256 particles living 0.5 s, white, fading out, size 0.5 with a 0.2 ramp.
@@ -981,18 +983,8 @@ void MudTrail::Emit(const EfxEntry* racer, int wheel) {
     f32 side = wh->pos.x > 0.0f ? 1.0f : -1.0f;
     f32 back = wh->angular_speed > 0.0f ? 1.0f : -1.0f;
     RVec3 p(wh->pos.x, 0.25f + wh->pos.y, wh->pos.z - 0.4f * back);
-    RVec3 v;
-    EfxCar* body;
-    f32 k;
-    f32 up;
     Xform(&p, racer->car);
-    body = racer->car;
-    k = 0.2f + 0.05f * (side * body->speed);
-    AddScaledVec3(&v, body->vel, body->m.rot.x, k);
-    up = 0.2f + 0.09f * body->speed;
-    up = MinF(2.5f, up);
-    AddScaledVec3(&v, v, body->m.rot.y, up);
-    EmitParticleTrail(sys, &p, &v, -side * EfxRandomFloat(0.0f, M_PI));
+    EmitWheelTrail(sys, racer->car, p, side);
 }
 
 // Emits a particle at the touch point with a random spin when the car's touch phase is full, then advances that phase

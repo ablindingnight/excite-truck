@@ -706,14 +706,6 @@ void DrawText2D(const char* text, GTextFont* font, u32 color, int align, f32 x, 
     }
 }
 
-// Returns the start of the next UTF-8 character (1-3 byte sequences).
-static inline const char* NextGlyph(const char* text_cursor) {
-    const unsigned char* utf8_bytes = (const unsigned char*)text_cursor;
-    if ((*utf8_bytes & 0xF0) == 0xE0) return text_cursor + 3;
-    if ((*utf8_bytes & 0xE0) == 0xC0) return text_cursor + 2;
-    return text_cursor + 1;
-}
-
 void DrawWrappedText(const char* text, GTextFont* font, u32 color, int align, int ingame, f32 x, f32 y, f32 maxw,
                      f32 scale, f32 z, f32 xs) {
     const char* text_cursor = text;
@@ -726,7 +718,7 @@ void DrawWrappedText(const char* text, GTextFont* font, u32 color, int align, in
         int n = 0;
         while (scale * CalculateTextWidth(font, buf, xs) < maxw && *text_cursor && *text_cursor != '\n' &&
                *text_cursor != '|') {
-            const char* next = NextGlyph(text_cursor);
+            const char* next = NextTextGlyph(text_cursor);
             int len = next - text_cursor;
             for (int j = 0; j < len; j++) {
                 buf[n++] = *text_cursor++;
