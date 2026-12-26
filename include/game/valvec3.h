@@ -165,9 +165,9 @@ struct Mat3 {
         m[2].y = t;
         return *this;
     }
-    ValVec3 x;
-    ValVec3 y;
-    ValVec3 z;
+    ValVec3 x;  // First row (basis_x when read by key).
+    ValVec3 y;  // Second row (basis_y when read by key).
+    ValVec3 z;  // Third row (basis_z when read by key).
 };
 
 #endif

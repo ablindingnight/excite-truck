@@ -99,7 +99,7 @@ struct SolverWheelRow {
 
 // Working vector: copies transfer xyz only; scalar construction initializes x only.
 struct SolverVector : ValVec3 {
-    f32 w;
+    f32 w;  // Fourth component, used for values such as inverse mass or substep time in seconds.
     SolverVector() {}
     SolverVector(f32 scalar) { x = scalar; }
     SolverVector(f32 x_, f32 y_, f32 z_) {

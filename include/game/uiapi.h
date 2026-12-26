@@ -68,7 +68,7 @@ struct UIDesc {
     float scale;        // 0x1C
     char style[0x20];   // 0x20 style name
     char name[0x40];    // 0x40 text / resource name ('#' = style reference)
-    int field80, field84;
+    int field80, field84;  // field84 sets the CustomText text effect or the Column background color.
     int group;          // 0x88 the widget's group in its window: the number UIHideGroup and UIShowGroup take
     int animIndex;      // 0x8C the "anim_index" of the screen's animation file that moves and fades this widget
     int offColor, onColor, highlightColor;
@@ -76,7 +76,7 @@ struct UIDesc {
     // ControlButton and CustomText read param2..param4 as a rotation (x, y, z, floats).
     u32 param0;         // 0x9C
     int param1;         // 0xA0
-    int param2, param3, param4, param5;
+    int param2, param3, param4, param5;  // param2-4: float angle bits or a param2 flag. param5: backdrop or tab flag.
     u8 rest[0x80];      // 0xB4 (descriptor stride 0x134)
 };
 
