@@ -434,7 +434,7 @@ These were found earlier:
 | `stp` and `cvs` images | `src/game/uiapi.cpp`, `StpImage`, `CvsImage` | vtables 0x8033D528, 0x8033D504 |
 | Fire managers | `src/game/fire.cpp`, `InitializeFireSystems`, `ReleaseFireResources` | 0x80297ED8 (makes four of the eight); the only stores to the other four are zeros, 0x80298000 to 0x80298054, in `ReleaseFireResources` |
 | `SpawnBigRing` | `src/game/fire.cpp`; its callers are in `src/game/trackobj.cpp` | 0x802981EC; 0x801FB84C, 0x801FBCBC |
-| Engine fire | `src/game/fire.cpp`, `UpdateFireCarEffects`; `src/game/cardmg.cpp` | 0x8018F194, 0x8018EFB0 |
+| Engine fire | `src/game/fire.cpp`, `UpdateFireCarEffects`; `src/game/cardmg.cpp`, `ApplyCarImpactDamage` | 0x8029C084; 0x8018F194, 0x8018EFB0 |
 | Tutorial challenges | `src/game/tutorial.cpp`, `CreateTutorialChallenges`, `FreestyleChallenge` | event codes are sent at 0x8018E368, 0x80185290, 0x80184B50, 0x80155AB4, 0x8014AAB4 |
 | Score-screen switches | `src/game/evpath.cpp`, `ShowCupEventScreen` (`ScoreTally`, `ScoreAccumulator`), `BrowseCareerEvent`; `src/game/achview.cpp`, `TallyRunAchievements`, `MenuDoAchievementsViewer` | 0x802820F8, 0x80281370; 0x80284134; 0x8025A2B0, 0x8025A5AC |
 | AI infinite turbo and low gravity | `src/game/orbit.cpp`, `UpdateCar` (inlined in `UpdateOrbitPositions`); `src/game/aicar.cpp`, `UpdateAiCarControls` | 0x80166D0C to 0x80166D6C; 0x80198AB0, 0x80198C30 |
