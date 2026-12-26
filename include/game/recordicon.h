@@ -32,7 +32,7 @@ public:
 extern "C" {
 static inline void ConfigureRecordChoice(RecordIcon* icon, const VehicleChoice& c) {
     int color = c.color;
-    icon->valid = c.flag;
+    icon->valid = c.extreme;
     VehicleInfo* v = GetVehicle(c.vehicle);
     icon->icon = icon->icons->Find(v->chassis);
     icon->color = v->colors[color];

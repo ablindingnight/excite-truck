@@ -1,7 +1,6 @@
 // Stats and records: per-identity statistics (best jump, drift, air spin...)
 // and per-contest high score lists, kept in one 0x3E7D0-byte memory card chunk ('Stat') whose
-// strings live in a small interned pool. Defaults come from stats.val. The "Stats:",
-// "RealStatistic" and "IntStatistic" messages give the names.
+// strings live in a small interned pool. Defaults come from stats.val.
 // Talks to: ident, mcsys, driver, locale; read by the records screens, awards and loading.
 #include "game/strcopy.h"
 #include "game/driver.h"
@@ -33,9 +32,8 @@
 
 typedef void (*IdentCallback)(int slot, int event);
 
-#define NUM_IDENTITIES 4
 #define MAX_STATS_PER_IDENTITY 640
-#define NUM_STAT_SLOTS 3
+#define NUM_DIFFICULTIES 3
 #define NUM_HS_LISTS 240
 #define NUM_HIGH_SCORES 5
 #define STRING_POOL_SIZE 0x1000
@@ -50,14 +48,14 @@ typedef void (*IdentCallback)(int slot, int event);
 
 #define COPY_STRING(dst_, src_, size_) SafeStrCopy((dst_), (src_), (size_))
 
-// One stored value of a stat; set is nonzero once a value has been recorded.
+// One difficulty's value of a stat; set is nonzero once a value has been recorded.
 struct StatValue {
     u32 value;    // offset 0x0
-    u32 choice;   // offset 0x4, packed vehicle/color
+    u32 choice;   // offset 0x4: PackChoice of the vehicle index, trim colour index and extreme bit
     u8 set;       // offset 0x8
 };
 
-// One stat of one identity: a type, a contest name and NUM_STAT_SLOTS values.
+// One stat of one identity: a type, a contest name and one value per difficulty.
 class StatEntry {
 public:
     StatEntry(void) { type = 0; }
@@ -65,13 +63,13 @@ public:
 
     u32 type;                         // offset 0x0
     const char* name;                 // offset 0x4
-    StatValue values[NUM_STAT_SLOTS]; // offset 0x8
+    StatValue values[NUM_DIFFICULTIES]; // offset 0x8
 };
 
 // HighScore: game/highscore.h.
 struct HighScoreList {
     const char* name;                      // offset 0x0
-    s32 key;                               // offset 0x4
+    s32 difficulty;                        // offset 0x4
     HighScore entries[NUM_HIGH_SCORES];    // offset 0x8
     s32 count;                             // offset 0x6C
     u8 used;                               // offset 0x70
@@ -84,13 +82,12 @@ struct IdentityStats {
 };
 
 struct StatsChunk {
-    IdentityStats identities[NUM_IDENTITIES];  // offset 0x0
+    IdentityStats identities[kIdentitySlotCount];  // offset 0x0
     HighScoreList lists[NUM_HS_LISTS];         // offset 0x36B10
     char strings[STRING_POOL_SIZE];            // offset 0x3D7D0
 };
 
-// The stats of one identity, kept in its memory card block. A class of its own: its delete has one more level than the
-// shared array's.
+// The stats of one identity, kept in its memory card block.
 class StatList : public SimpleArray<StatEntry> {
 public:
     StatList(StatEntry* storage, int n) : SimpleArray<StatEntry>(storage, n) {}
@@ -142,29 +139,29 @@ char* FormatStatValue(u32 type, s32 value, char* buf, int size);
 StatType GetStatTypeFromIndex(u32 index);
 void StatsInitImpl(void);
 void StatsShutdownImpl(void);
-u32 GetStatValue(int identity, u32 type, const char* name, int slot, u32 def);
-s32 GetHighScoreCount(int identity, const char* name, s32 key);
-HighScore* GetHighScore(int identity, const char* name, s32 key, int index);
-int AddHighScore(int identity, s32 event, s32 key, const char* player, s32 score, s32 grade, f32 time);
-int GetHighScoreRank(int identity, s32 event, s32 key, s32 score, f32 time);
-void UnpackChoice(u32 packed, s32* vehicle, s32* color, bool* flag);
+u32 GetStatValue(int identity, u32 type, const char* name, int difficulty, u32 def);
+s32 GetHighScoreCount(int identity, const char* name, s32 difficulty);
+HighScore* GetHighScore(int identity, const char* name, s32 difficulty, int index);
+int AddHighScore(int identity, s32 event, s32 difficulty, const char* player, s32 score, s32 grade, f32 time);
+int GetHighScoreRank(int identity, s32 event, s32 difficulty, s32 score, f32 time);
+void UnpackChoice(u32 packed, s32* vehicle, s32* trim, bool* extreme);
 const char* GetContestName(s32 event);
 StatEntry* GetOrCreateStat(int identity, u32 type, const char* name);
 BOOL GetDefaultStat(u32 type, const char* name, u32* out);
-u32 PackChoice(s32 vehicle, s32 color, s32 flag);
+u32 PackChoice(s32 vehicle, s32 trim, s32 extreme);
 void MarkIdentityUsed(int identity);
-int CompareStatValues(StatEntry* a, int a_slot, StatEntry* b, int b_slot);
-void StatsSaveCallback(int event);
+int CompareStatValues(StatEntry* a, int a_difficulty, StatEntry* b, int b_difficulty);
+void StatsSaveEvent(int event);
 void StatsIdentityCallback(int identity, int event);
 void StatsFirstLoad(void);
 
-u8 gStatsInitialized;              // initialized
+u8 gStatsInitialized;              // set by StatsInit, cleared by StatsShutdown; nothing reads it
 StatsChunk* gStatsMemoryCard;     // memory card chunk
 StringPool* gStatsStrings;     // string pool
 ValueTable* gStatsTable;     // stats.val
 u8 gStatsFirstLoad;              // first load pending
 StatEntry gNullStatEntry;       // returned when a stat has no contest
-StatList* gStatLists[NUM_IDENTITIES];
+StatList* gStatLists[kIdentitySlotCount];
 
 const char* StatsGetLabel(u32 type) {
     return GetStatLabel(type);
@@ -188,35 +185,35 @@ void StatsShutdown(void) {
     StatsShutdownImpl();
 }
 
-u32 StatsGetValue(int identity, u32 type, s32 event, int slot, u32 def) {
+u32 StatsGetValue(int identity, u32 type, s32 event, int difficulty, u32 def) {
     const char* name = GetContestName(event);
 
     if (name != NULL) {
-        return GetStatValue(identity, type, name, slot, def);
+        return GetStatValue(identity, type, name, difficulty, def);
     }
     return def;
 }
 
-s32 StatsGetHighScoreCount(int identity, s32 event, s32 key) {
-    return GetHighScoreCount(identity, GetContestName(event), key);
+s32 StatsGetHighScoreCount(int identity, s32 event, s32 difficulty) {
+    return GetHighScoreCount(identity, GetContestName(event), difficulty);
 }
 
-HighScore* StatsGetHighScore(int identity, s32 event, s32 key, int index) {
-    return GetHighScore(identity, GetContestName(event), key, index);
+HighScore* StatsGetHighScore(int identity, s32 event, s32 difficulty, int index) {
+    return GetHighScore(identity, GetContestName(event), difficulty, index);
 }
 
-int StatsAddHighScore(int identity, s32 event, s32 key, const char* player, s32 score, s32 grade, f32 time) {
-    return AddHighScore(identity, event, key, player, score, grade, time);
+int StatsAddHighScore(int identity, s32 event, s32 difficulty, const char* player, s32 score, s32 grade, f32 time) {
+    return AddHighScore(identity, event, difficulty, player, score, grade, time);
 }
 
-int StatsGetHighScoreRank(int identity, s32 event, s32 key, s32 score, f32 time) {
-    return GetHighScoreRank(identity, event, key, score, time);
+int StatsGetHighScoreRank(int identity, s32 event, s32 difficulty, s32 score, f32 time) {
+    return GetHighScoreRank(identity, event, difficulty, score, time);
 }
 
 VehicleChoice StatsUnpackChoice(u32 packed) {
     VehicleChoice c;
 
-    UnpackChoice(packed, &c.vehicle, &c.color, &c.flag);
+    UnpackChoice(packed, &c.vehicle, &c.color, &c.extreme);
     return c;
 }
 
@@ -238,12 +235,12 @@ void Statistic::SetRaw(u32 v) {
 }
 
 // If event has a contest name, gets or creates the identity's stat of this type for it and looks up its default;
-// otherwise uses gNullStatEntry with no default. Starts with the entry's value for slot, and dirty cleared.
-Statistic::Statistic(int identity, u32 type, s32 event, int slot) {
+// otherwise uses gNullStatEntry with no default. Starts with the entry's value for difficulty, and dirty cleared.
+Statistic::Statistic(int identity, u32 type, s32 event, int difficulty) {
     const char* name;
 
     this->identity = identity;
-    this->slot = slot;
+    this->difficulty = difficulty;
     this->type = type;
     this->event = event;
     name = GetContestName(event);
@@ -254,12 +251,12 @@ Statistic::Statistic(int identity, u32 type, s32 event, int slot) {
         entry = &gNullStatEntry;
         has_default = 0;
     }
-    value = entry->values[this->slot].value;
+    value = entry->values[this->difficulty].value;
     dirty = 0;
 }
 
 BOOL Statistic::HasValue(void) {
-    return entry->values[slot].set || dirty;
+    return entry->values[difficulty].set || dirty;
 }
 
 u32 Statistic::GetType(void) {
@@ -275,36 +272,37 @@ char* Statistic::Format(char* buf, int size) {
 }
 
 VehicleChoice Statistic::GetChoice(void) {
-    return StatsUnpackChoice(entry->values[slot].choice);
+    return StatsUnpackChoice(entry->values[difficulty].choice);
 }
 
 BOOL Statistic::IsBetterThan(const Statistic* other) const {
-    return CompareStatValues(entry, slot, other->entry, other->slot) < 0;
+    return CompareStatValues(entry, difficulty, other->entry, other->difficulty) < 0;
 }
 
-// When dirty and not on gNullStatEntry, writes value into the entry's slot, marks it set, stores the player 0 vehicle
-// choice (index, trim, extreme) and calls MarkIdentityUsed. Clears dirty either way.
+// When dirty and not on gNullStatEntry, writes value as the entry's value for difficulty, marks it set, stores the
+// player 0 vehicle choice (index, trim, extreme) and calls MarkIdentityUsed. Clears dirty either way.
 void Statistic::Commit(void) {
     if (dirty && entry != &gNullStatEntry) {
         VehicleInfo* v;
         VehicleColor* c;
 
-        entry->values[slot].value = value;
-        entry->values[slot].set = 1;
+        entry->values[difficulty].value = value;
+        entry->values[difficulty].set = 1;
         v = GetPlayerVehicle(0);
         c = GetVehicleColor(v, 0);
-        entry->values[slot].choice = PackChoice(v->index, c->trim, c->extreme);
+        entry->values[difficulty].choice = PackChoice(v->index, c->trim, c->extreme);
         MarkIdentityUsed(identity);
     }
     dirty = 0;
 }
 
 void Statistic::Revert(void) {
-    value = entry->values[slot].value;
+    value = entry->values[difficulty].value;
     dirty = 0;
 }
 
-RealStatistic::RealStatistic(int identity, u32 type, s32 event, int slot) : Statistic(identity, type, event, slot) {}
+RealStatistic::RealStatistic(int identity, u32 type, s32 event, int difficulty)
+    : Statistic(identity, type, event, difficulty) {}
 
 f32 RealStatistic::GetDefault(void) {
     return *(f32*)GetDefaultPtr();
@@ -356,7 +354,8 @@ BOOL RealStatistic::IsNewRecord(f32 v) {
     return 1;
 }
 
-IntStatistic::IntStatistic(int identity, u32 type, s32 event, int slot) : Statistic(identity, type, event, slot) {}
+IntStatistic::IntStatistic(int identity, u32 type, s32 event, int difficulty)
+    : Statistic(identity, type, event, difficulty) {}
 
 s32 IntStatistic::GetDefault(void) {
     return *GetDefaultPtr();
@@ -438,6 +437,8 @@ StatEntry* CreateStat(int identity, u32 type, const char* name) {
     return e;
 }
 
+// StatsCheck is empty and StatsCheck2 and StatsCheck3 only call it in turn, so the calls in GetOrCreateStat and
+// GetStatValue do nothing.
 void StatsCheck(void) {}
 
 void StatsCheck2(void) {
@@ -471,8 +472,9 @@ const StatTypeInfo* GetStatTypeInfo(s32 type) {
     return NULL;
 }
 
-// Finds the list with this name and key (identity -1 is the shared set), or with create makes one in an unused slot.
-HighScoreList* FindHighScoreList(int identity, const char* name, s32 key, BOOL create) {
+// Finds the list with this name and difficulty (an identity below 0 means the chunk's shared set, which no caller
+// uses), or with create makes one in an unused slot.
+HighScoreList* FindHighScoreList(int identity, const char* name, s32 difficulty, BOOL create) {
     HighScoreList* empty;
     int i;
     HighScoreList* list;
@@ -486,7 +488,7 @@ HighScoreList* FindHighScoreList(int identity, const char* name, s32 key, BOOL c
     for (i = 0; i < NUM_HS_LISTS; i++, list++) {
         if (!list->used) {
             empty = list;
-        } else if (list->key == key && list->name != NULL && strcasecmp(name, list->name) == 0) {
+        } else if (list->difficulty == difficulty && list->name != NULL && strcasecmp(name, list->name) == 0) {
             return list;
         }
     }
@@ -499,7 +501,7 @@ HighScoreList* FindHighScoreList(int identity, const char* name, s32 key, BOOL c
     }
     memset(empty, 0, sizeof(HighScoreList));
     empty->name = gStatsStrings->Intern(name);
-    empty->key = key;
+    empty->difficulty = difficulty;
     empty->used = 1;
     return empty;
 }
@@ -585,12 +587,12 @@ void StatsInitImpl(void) {
     DebugPrint("Stats: allocating %d bytes for memcard chunk", sizeof(StatsChunk));
     gStatsMemoryCard = (StatsChunk*)operator new(sizeof(StatsChunk), "StatsMC");
     memset(gStatsMemoryCard, 0, sizeof(StatsChunk));
-    for (i = 0; i < NUM_IDENTITIES; i++) {
+    for (i = 0; i < kIdentitySlotCount; i++) {
         gStatLists[i] =
             new ("stats_array") StatList(gStatsMemoryCard->identities[i].stats, MAX_STATS_PER_IDENTITY);
     }
     gStatsStrings = new ("stats_strings") StringPool(gStatsMemoryCard->strings, STRING_POOL_SIZE);
-    AddMemCardChunk('Stat', 7, gStatsMemoryCard, sizeof(StatsChunk), StatsSaveCallback);
+    AddMemCardChunk('Stat', 7, gStatsMemoryCard, sizeof(StatsChunk), StatsSaveEvent);
     IdentRegisterCallback(StatsIdentityCallback);
     gStatsTable = LoadValueTable("stats.val");
     gStatsFirstLoad = 1;
@@ -602,15 +604,16 @@ void StatsShutdownImpl(void) {
 
     FreeValueTable(gStatsTable);
     delete gStatsStrings;
-    for (i = 0; i < NUM_IDENTITIES; i++) {
+    for (i = 0; i < kIdentitySlotCount; i++) {
         delete gStatLists[i];
     }
     delete gStatsMemoryCard;
     gStatsMemoryCard = NULL;
 }
 
-// Looks up the default for this contest in stats.val, falling back to default_default_stats; real distances are
-// divided by the current unit scale. Returns 0 when the name is NULL or the type has no default key.
+// Looks up the default for this contest in stats.val, falling back to default_default_stats (the only node the
+// shipped stats.val has). A distance default is in the current short-distance unit (feet or meters) and is divided
+// by its conv to give meters. Returns 0 when the name is NULL or the type has no default key.
 BOOL GetDefaultStat(u32 type, const char* name, u32* out) {
     const StatTypeInfo* info;
     ValueNode* node;
@@ -664,22 +667,22 @@ StatEntry* GetOrCreateStat(int identity, u32 type, const char* name) {
     return e;
 }
 
-// Returns the value in slot of the identity's stat of this type and contest name, or def when there is no such stat or
-// the slot is not set. Does not create a stat.
-u32 GetStatValue(int identity, u32 type, const char* name, int slot, u32 def) {
+// Returns the value for difficulty of the identity's stat of this type and contest name, or def when there is no
+// such stat or the difficulty is not set. Does not create a stat.
+u32 GetStatValue(int identity, u32 type, const char* name, int difficulty, u32 def) {
     StatEntry* e;
 
     StatsCheck3();
     e = FindStat(identity, type, name);
-    if (e == NULL || !e->values[slot].set) {
+    if (e == NULL || !e->values[difficulty].set) {
         return def;
     }
-    return e->values[slot].value;
+    return e->values[difficulty].value;
 }
 
-s32 GetHighScoreCount(int identity, const char* name, s32 key) {
+s32 GetHighScoreCount(int identity, const char* name, s32 difficulty) {
     if (name != NULL) {
-        HighScoreList* list = FindHighScoreList(identity, name, key, 0);
+        HighScoreList* list = FindHighScoreList(identity, name, difficulty, 0);
         if (list != NULL) {
             return list->count;
         }
@@ -687,9 +690,9 @@ s32 GetHighScoreCount(int identity, const char* name, s32 key) {
     return 0;
 }
 
-HighScore* GetHighScore(int identity, const char* name, s32 key, int index) {
+HighScore* GetHighScore(int identity, const char* name, s32 difficulty, int index) {
     if (name != NULL) {
-        HighScoreList* list = FindHighScoreList(identity, name, key, 0);
+        HighScoreList* list = FindHighScoreList(identity, name, difficulty, 0);
         if (list != NULL && index < list->count) {
             return &list->entries[index];
         }
@@ -723,23 +726,25 @@ int FindHighScorePos(HighScoreList* list, s32 event, s32 score, f32 time) {
     return i;
 }
 
-int GetHighScoreRank(int identity, s32 event, s32 key, s32 score, f32 time) {
+// Where score would place in the identity's list for the event and difficulty; makes the list if it is missing.
+// NUM_HIGH_SCORES when the event has no contest name.
+int GetHighScoreRank(int identity, s32 event, s32 difficulty, s32 score, f32 time) {
     const char* name = GetContestName(event);
 
     if (name != NULL) {
-        return FindHighScorePos(FindHighScoreList(identity, name, key, 1), event, score, time);
+        return FindHighScorePos(FindHighScoreList(identity, name, difficulty, 1), event, score, time);
     }
     return NUM_HIGH_SCORES;
 }
 
-// Puts a high score into the identity's list for the event's contest and key (made if missing): the player name
+// Puts a high score into the identity's list for the event's contest and difficulty (made if missing): the player name
 // interned in the pool, score, grade, time and player 0's packed vehicle choice, at its FindHighScorePos place, the
 // last of NUM_HIGH_SCORES dropping out. Returns 1 when placed; 0 below the list or with no contest name.
-int AddHighScore(int identity, s32 event, s32 key, const char* player, s32 score, s32 grade, f32 time) {
+int AddHighScore(int identity, s32 event, s32 difficulty, const char* player, s32 score, s32 grade, f32 time) {
     const char* name = GetContestName(event);
 
     if (name != NULL) {
-        HighScoreList* list = FindHighScoreList(identity, name, key, 1);
+        HighScoreList* list = FindHighScoreList(identity, name, difficulty, 1);
         int pos = FindHighScorePos(list, event, score, time);
 
         if (pos < NUM_HIGH_SCORES) {
@@ -765,14 +770,14 @@ int AddHighScore(int identity, s32 event, s32 key, const char* player, s32 score
     return 0;
 }
 
-u32 PackChoice(s32 vehicle, s32 color, s32 flag) {
-    return (flag << 16) | (color << 8) | vehicle;
+u32 PackChoice(s32 vehicle, s32 trim, s32 extreme) {
+    return (extreme << 16) | (trim << 8) | vehicle;
 }
 
-void UnpackChoice(u32 packed, s32* vehicle, s32* color, bool* flag) {
+void UnpackChoice(u32 packed, s32* vehicle, s32* trim, bool* extreme) {
     *vehicle = packed & 0xFF;
-    *color = (packed >> 8) & 0xFF;
-    *flag = ((packed >> 16) & 0xFF) != 0;
+    *trim = (packed >> 8) & 0xFF;
+    *extreme = ((packed >> 16) & 0xFF) != 0;
 }
 
 const char* GetContestName(s32 event) {
@@ -787,13 +792,14 @@ void MarkIdentityUsed(int identity) {
     IdentSelectSlot(cur);
 }
 
-// Returns -1 when a's value in a_slot beats b's in b_slot (lower for STF_COMPARE_LOWER, higher for STF_COMPARE_HIGHER,
-// as real or int by the data type), else 1; a set value beats an unset one, two unset give 0. Bad types panic.
-int CompareStatValues(StatEntry* a, int a_slot, StatEntry* b, int b_slot) {
-    StatValue* av = &a->values[a_slot];
+// Returns -1 when a's value in a_difficulty beats b's in b_difficulty (lower for STF_COMPARE_LOWER, higher for
+// STF_COMPARE_HIGHER, as real or int by the data type), else 1; a set value beats an unset one, two unset give 0. Bad
+// types panic.
+int CompareStatValues(StatEntry* a, int a_difficulty, StatEntry* b, int b_difficulty) {
+    StatValue* av = &a->values[a_difficulty];
 
     if (av->set) {
-        StatValue* bv = &b->values[b_slot];
+        StatValue* bv = &b->values[b_difficulty];
         if (bv->set) {
             switch (a->type & STF_DATA_TYPE_MASK) {
             case STF_DATA_TYPE_REAL:
@@ -829,7 +835,7 @@ int CompareStatValues(StatEntry* a, int a_slot, StatEntry* b, int b_slot) {
         }
         return -1;
     }
-    return b->values[b_slot].set;
+    return b->values[b_difficulty].set;
 }
 
 u32 PoolOffsetToPtr(u32 offset) {
@@ -863,7 +869,7 @@ void FixupHighScoreLists(HighScoreList* lists, int n, NameFixup fix) {
 void FixupNames(NameFixup fix) {
     int i;
 
-    for (i = 0; i < NUM_IDENTITIES; i++) {
+    for (i = 0; i < kIdentitySlotCount; i++) {
         IdentityStats* id = &gStatsMemoryCard->identities[i];
         int j;
 
@@ -886,7 +892,7 @@ void StatsNamesToOffsets(void) {
 static inline void SyncStatCounts(void) {
     int i;
 
-    for (i = 0; i < NUM_IDENTITIES; i++) {
+    for (i = 0; i < kIdentitySlotCount; i++) {
         gStatLists[i]->count = gStatsMemoryCard->identities[i].count;
     }
 }
@@ -894,7 +900,7 @@ static inline void SyncStatCounts(void) {
 // The 'Stat' memory card chunk's callback. Before a save it turns the name pointers into pool offsets; after a save
 // (or event 5) and after a load it turns them back, a load also copying the counts into gStatLists and running
 // StatsFirstLoad the first time. kChunkNotLoaded (sent to all chunks when any missed) zeroes the chunk and counts.
-void StatsSaveCallback(int event) {
+void StatsSaveEvent(int event) {
     switch (event) {
     case kChunkPreLoad:
         break;

@@ -5,7 +5,7 @@
 
 void InitializeWeatherEffects(void);
 void ShutdownPrecip(void);
-void ResetRainEffects(void);
+void ResetPrecip(void);
 void UpdatePrecip(void);
 void DrawLightning(void);
 void ApplyWeatherFog(void);

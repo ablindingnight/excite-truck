@@ -126,7 +126,7 @@ typedef char CarIconNameSize32[(sizeof(IconName<32>) == 32) ? 1 : -1];
 // Sets the car model and colour displayed for a record entry.
 inline void CarIconWidget::SetChoice(StatChoice choice) {
     color = choice.color;
-    valid = choice.flag;
+    valid = choice.extreme;
     VehicleInfo* v = GetVehicle(choice.vehicle);
     index = set->Find(v->chassis);
     tint = v->colors[color];

@@ -7,11 +7,11 @@
 
 class StatEntry;  // stats.cpp
 
-// A tracked statistic (stats.cpp): one identity/type/event/slot record with a default and a committed value; Real
+// A tracked statistic (stats.cpp): one identity/type/event/difficulty record with a default and a committed value; Real
 // and Int variants. awards, carpick, evpath, frname, mstats and recscreen use it.
 class Statistic {
 public:
-    Statistic(int identity, u32 type, s32 event, int slot);
+    Statistic(int identity, u32 type, s32 event, int difficulty);
     s32 GetEvent(void);
     u32* GetDefaultPtr(void);
     u32* GetValuePtr(void);
@@ -28,7 +28,7 @@ public:
     s32 identity;       // offset 0x0
     u32 type;           // offset 0x4
     s32 event;          // offset 0x8
-    s32 slot;           // offset 0xC
+    s32 difficulty;     // offset 0xC
     u8 has_default;     // offset 0x10
     u32 default_value;  // offset 0x14
     StatEntry* entry;   // offset 0x18
@@ -39,7 +39,7 @@ public:
 // The name is the game's: stats.cpp panics with "RealStatistic: stat type %x has invalid compare type %x!".
 class RealStatistic : public Statistic {
 public:
-    RealStatistic(int identity, u32 type, s32 event, int slot);
+    RealStatistic(int identity, u32 type, s32 event, int difficulty);
     f32 GetDefault(void);
     f32 GetValue(void);
     void SetValue(f32 v);
@@ -49,7 +49,7 @@ public:
 // The name is the game's: stats.cpp panics with "IntStatistic: stat type %x has invalid compare type %x!".
 class IntStatistic : public Statistic {
 public:
-    IntStatistic(int identity, u32 type, s32 event, int slot);
+    IntStatistic(int identity, u32 type, s32 event, int difficulty);
     s32 GetDefault(void);
     s32 GetValue(void);
     void SetValue(s32 v);

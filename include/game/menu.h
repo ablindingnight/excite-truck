@@ -13,7 +13,7 @@ inline MenuItem SliderRow(const char* label, f32* value, f32 lo, f32 hi) {
 
 static MenuItem sMenuEnd;  // the end row
 
-int MenuDoRollCall(int flag);
+int MenuDoRollCall(int smallCaptions);  // mroll.cpp: 0 = race, 1 = backed out
 
 // What UIDoMappedDialog and the OK / yes-no boxes return. The keys give these by custom: Escape backs out,
 // Enter accepts. A dialog built with its own items can return other numbers.

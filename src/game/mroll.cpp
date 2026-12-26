@@ -1,8 +1,8 @@
-// Car select widgets: the per-player join/leave widget ("JoinLeaveWidget"),
+// Car select widgets: the join/leave widget for both players ("JoinLeaveWidget"),
 // the car icons ("caricona.art"), colour and stat labels ("UICar:COLOR%d", "UICar:STAT_%i_TEXT_%i")
 // and the list selection state.
 // Roll call: MenuDoRollCall, CarPicker, ColorPick.
-// Talks to: carstats, driver, carclass, gart, gtext, interlude.
+// Talks to: carstats, carclass, driver, caruimod, gart, gtext, pathcareer, rjoy, uiapi, controls.
 #include "game/driver.h"
 #include "game/keybd.h"
 #include "game/carstats.h"
@@ -59,10 +59,10 @@ extern const s32 kStatLevelThresholds[3] = {0, 4, 7};
 
 // One player's joined slot ("get_player_info").
 struct JoinSlot {
-    s32 id;      // offset 0x0
+    s32 pad;     // offset 0x0
     u32 car_class;    // offset 0x4
     u32 car;     // offset 0x8
-    u32 color;   // offset 0xC
+    u32 rgb;     // offset 0xC
 };
 
 
@@ -76,7 +76,7 @@ u32 gRollCallResult;
 void ClearJoinSlots(void) {
     JoinSlot* j = gJoinSlots;
     for (int i = 0; i < 2; i++) {
-        (j++)->id = -1;
+        (j++)->pad = -1;
     }
 }
 
@@ -84,29 +84,29 @@ void ClearJoinSlots(void) {
 int CountActivePlayers(void) {
     int n = 0;
     for (int i = 0; i < 2; i++) {
-        if (gJoinSlots[i].id >= 0) {
+        if (gJoinSlots[i].pad >= 0) {
             n++;
         }
     }
     return n;
 }
 
-// Car, colour and slot of the id-th joined player (slots with id < 0 are empty).
+// Car, colour and slot of the id-th joined player (slots with pad < 0 are empty).
 void GetPlayerInfoByIndex(int id, u32* car, u32* color, s32* slot) {
     JoinSlot* s = gJoinSlots;
     int n = 0;
     int i;
     for (i = 0; i < 2; i++) {
-        if (s->id >= 0) {
+        if (s->pad >= 0) {
             if (n == id) {
                 if (car) {
                     *car = gJoinSlots[i].car;
                 }
                 if (color) {
-                    *color = gJoinSlots[i].color;
+                    *color = gJoinSlots[i].rgb;
                 }
                 if (slot) {
-                    *slot = gJoinSlots[i].id;
+                    *slot = gJoinSlots[i].pad;
                 }
                 return;
             }
@@ -120,21 +120,7 @@ void GetPlayerInfoByIndex(int id, u32* car, u32* color, s32* slot) {
 // One row of a player's car choice list: a menu value widget (selected flag, value = id).
 typedef MenuWidgetBase CarSelItem;
 
-
-
-// Copies at most n - 1 characters and always terminates.
-
-
-
-
-
-
-
-
 static inline s32 Min(s32 a, s32 b) { return b < a ? b : a; }
-
-// The body colour chooser of the car picker.
-
 
 // The body colour chooser of the car picker: a menu value widget (MenuWidgetBase at +0) that is also a menu
 // state (UICustomControl at +0x10).
@@ -235,7 +221,7 @@ public:
         cur = selection;
         Refresh();
     }
-    // True when the list is active and every row has been set.
+    // True when the list is active (neither row overrides IsConfirmable, which returns 1, so this is just active).
     u8 Confirmable(void) {
         if (active) {
             for (int i = 0; i < count; i++) {
@@ -266,12 +252,12 @@ inline void CarSel::SetSlot(s32 controller_slot) {
 }  // namespace
 
 // The stat panel of the car picker: the car's stats, one bar and caption per stat.
-// garage.cpp has the same panel without the constructor (it calls Clear()); the game was built from both copies.
+// garage.cpp has its own copy of this panel (same layout, with Clear() in place of this constructor).
 struct StatPanel {
     CarStats stats;        // offset 0x0
     StatBar bars[5];       // offset 0x2C
     char text[5][0x64];    // offset 0xF4
-    u8 flag;               // offset 0x2E8
+    u8 smallCaptions;      // offset 0x2E8
 
     StatPanel(void);
     void SetFlag(int v);
@@ -344,7 +330,7 @@ public:
     FocusGroup groups[2];  // offset 0x18
     u8 allReady;           // offset 0x58
 
-    // True when every player has joined and confirmed (state 4); none may be in state 2 or 3.
+    // True when both groups are ready (state 4).
     u32 AllReady(void) {
         int n = 0;
         for (int i = 0; i < 2; i++) {
@@ -359,7 +345,7 @@ public:
         return n >= 2;
     }
 
-    // Counts the groups past the join prompt that have not confirmed yet.
+    // 2 when group k is past the join prompt and not ready, else 0 (each pass of the loop tests group k).
     int Unconfirmed(int k) {
         int n = 0;
         for (int i = 0; i < 2; i++) {
@@ -456,7 +442,7 @@ static inline void AddFocus(JoinLeaveWidget* w, CarSel* s, int join, int car, in
 int PollRollCallDone(int* out);
 
 // One player's half of the roll-call screen: the car view, colour chooser, stat panel, car picker and the
-// choice list over them. The chooser and stat panel are built by their (out-of-line) constructors.
+// choice list over them.
 struct RollPanel {
     CarUIScreen screen;  // offset 0x0
     ColorPick color;     // offset 0x124
@@ -465,11 +451,11 @@ struct RollPanel {
     CarSel sel;          // offset 0x51C
     s32 colorIndex;      // offset 0x578
 
-    RollPanel(JoinSlot* s, int flag) : screen(0), color(&s->color, &colorIndex, &screen), stats(),
-        picker((s32*)&s->car_class, (s32*)&s->car, &color, &stats, &screen), sel(&s->id, (u8*)&screen) {
+    RollPanel(JoinSlot* s, int smallCaptions) : screen(0), color(&s->rgb, &colorIndex, &screen), stats(),
+        picker((s32*)&s->car_class, (s32*)&s->car, &color, &stats, &screen), sel(&s->pad, (u8*)&screen) {
         sel.AddSelectionItem(&picker);
         sel.AddSelectionItem(&color);
-        stats.SetFlag(flag);
+        stats.SetFlag(smallCaptions);
     }
     ~RollPanel(void) {
     }
@@ -479,16 +465,17 @@ struct RollPanel {
 struct RollPanels {
     RollPanel p1;  // offset 0x0
     RollPanel p2;  // offset 0x57C
-    RollPanels(int flag) : p1(&gJoinSlots[0], flag), p2(&gJoinSlots[1], flag) {}
+    RollPanels(int smallCaptions) : p1(&gJoinSlots[0], smallCaptions), p2(&gJoinSlots[1], smallCaptions) {}
     char* Text(int player, int i) { return (&p1)[player].stats.text[i]; }
     s32* Value(int player, int i) { return &(&p1)[player].stats.stats.stats[i].value; }
 };
 
-// MenuDoRollCall: both players pick a car and colour ("rollcall2.lyt"); returns 1 to go on, 0 to go back.
-int MenuDoRollCall(int flag) {
+// MenuDoRollCall: both players pick a car and colour ("rollcall2.lyt"). Returns 0 to race (both ready and the first
+// player presses Enter), 1 when the roll call is backed out of or a controller is pulled.
+int MenuDoRollCall(int smallCaptions) {
     CarStatsInit();
     LoadCarClassFile();
-    RollPanels pp(flag);
+    RollPanels pp(smallCaptions);
     JoinLeaveWidget w;
     AddFocus(&w, &pp.p1.sel, 3, 1, 5, 7, 9);
     AddFocus(&w, &pp.p2.sel, 4, 2, 6, 8, 10);
@@ -565,7 +552,7 @@ int MenuDoRollCall(int flag) {
 }
 
 
-void StatPanel::SetFlag(int v) { flag = v; }
+void StatPanel::SetFlag(int v) { smallCaptions = v; }
 
 void CarSel::AddSelectionItem(CarSelItem* item) {
     int n = count;
@@ -662,7 +649,7 @@ int AreFirstTwoControllersConnected(void) {
     return r;
 }
 
-// Not in the game: it decides where the StatBar virtuals land.
+// Not in the game, and never called.
 void StatBarRefresh(StatBar* stat_bar) {
     stat_bar->Draw();
     stat_bar->Update();
@@ -672,7 +659,7 @@ void StatBarRefresh(StatBar* stat_bar) {
 
 
 
-// Colour chooser input: right/left step through the car's colours; bumping an end leaves the menu.
+// Colour chooser input: right/left step through the car's colours; bumping an end plays the error sound.
 int ColorPick::Key(int key) {
     int handled = 0;
     if (this->IsSelectedForKeyChannel()) {
@@ -851,6 +838,7 @@ void JoinLeaveWidget::Enter(void) {
 
 
 // Every tenth frame, drops players whose controller is gone back to the join prompt.
+// Every frame, ends the roll call (result 0) when either of the first two controllers is gone.
 void JoinLeaveWidget::Update(void) {
     if (++gJoinLeaveFrames % 10 == 0) {
         for (u32 i = 0; i < 2; i++) {
@@ -929,7 +917,7 @@ int JoinLeaveWidget::Key(int key) {
             this->groups[free].state = 2;
         }
         break;
-    case 0x6F:
+    case 'o':
         break;
     default:
         return 0;

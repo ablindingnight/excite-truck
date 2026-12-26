@@ -1,6 +1,6 @@
 // Precipitation (users of the "weather" table): rain and snow particle
 // volumes that follow the camera (points kept inside the view frustum, refilled as they fall out,
-// pushed by wind and camera motion), rain splashes spawned from "droplet" sources on track objects,
+// pushed by wind and camera motion), rain splashes spawned from the cars' "droplet" sources (efx.val),
 // "mist" point clouds read from the track effect tables, a full-screen flash/tint and a lightning
 // model.
 // Talks to: weather, efxman, mrender, partman, trkefx, model.
@@ -44,8 +44,6 @@ struct PartSys;
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 #include <math.h>
-
-// A track object carrying droplet sources.
 
 
 #include "game/worldstate.h"
@@ -113,7 +111,7 @@ public:
     ValVec3 dir;      // offset 0x38
 };
 
-// A cloud of points read from a "mist" node of the track effect tables.
+// A cloud of points read from a track effect node whose name starts with "mist" (no shipped track has one).
 class Mist {
 public:
     Mist(ValueNode* node);
@@ -133,7 +131,7 @@ public:
     f32 pointScale;   // offset 0x30
     u32 color;        // offset 0x34
     f32 density;      // offset 0x38
-    f32 alpha;        // offset 0x3C
+    f32 fogDensity;   // offset 0x3C, the fog density set by the last Update
 };
 
 const char* gSnowQuadTexName = "snowquad.tex";
@@ -146,7 +144,7 @@ SnowSystem* gSnowSystemPtr;
 RainSystem* gRainSystemPtr;
 s32 gMistCount;
 PartSys* gRainDropletParticles;
-s32 gPrecipModel;
+s32 gPrecipLightningModel;
 s32 gPrecipWhiteTexture;
 f32 gPrecipDeltaTime;
 s32 gPrecipLastTime;
@@ -172,7 +170,7 @@ static inline int Alpha(f32 a) {
 }
 
 // Frame time in seconds; while loading it comes from the millisecond clock, limited to 0.05 s.
-f32 CalculateDeltaTime(void) {
+f32 CalculatePrecipDeltaTime(void) {
     if (IsLoading()) {
         s32 now = GetMilliseconds();
         s32 d = now - gPrecipLastTime;
@@ -203,17 +201,17 @@ void InitializeWeatherEffects(void) {
     if (node) {
         model = node->GetString("lightning_model", model);
     }
-    gPrecipModel = mrModelLoad(model, 0, 0);
+    gPrecipLightningModel = mrModelLoad(model, 0, 0);
 }
 
 void FreeMists(void);
 
-// Frees what the weather effects loaded: the lightning model (gPrecipModel), the white flash texture, the mists, the
-// rain droplet particles and the snow and rain systems.
+// Frees what the weather effects loaded: the lightning model (gPrecipLightningModel), the white flash texture, the
+// mists, the rain droplet particles and the snow and rain systems.
 void ShutdownPrecip(void) {
-    if (gPrecipModel != -1) {
-        mrModelUnload(gPrecipModel);
-        gPrecipModel = -1;
+    if (gPrecipLightningModel != -1) {
+        mrModelUnload(gPrecipLightningModel);
+        gPrecipLightningModel = -1;
     }
     gxForgetTexture(gPrecipWhiteTexture);
     FreeMists();
@@ -232,10 +230,10 @@ void ShutdownPrecip(void) {
 }
 
 void ResetMists(void);
-void UpdatePrecipSystems(void);
+void UpdateMists(void);
 void DrawMists(void);
 
-void ResetRainEffects(void) {
+void ResetPrecip(void) {
     if (gRainSystemPtr) {
         gRainSystemPtr->Reset();
     }
@@ -247,14 +245,14 @@ void ResetRainEffects(void) {
 
 // Steps the rain, snow and mists.
 void UpdatePrecip(void) {
-    gPrecipDeltaTime = CalculateDeltaTime();
+    gPrecipDeltaTime = CalculatePrecipDeltaTime();
     if (gRainSystemPtr) {
         gRainSystemPtr->Update();
     }
     if (gSnowSystemPtr) {
         gSnowSystemPtr->Update();
     }
-    UpdatePrecipSystems();
+    UpdateMists();
 }
 
 // Turns the fog on with the weather's colour and range, when the weather has fog.
@@ -300,12 +298,12 @@ void DrawLightning(void) {
         DrawTexturedScreenRect(0, 0, gScreenWidth, gScreenHeight, 0.0f, 0.0f, 1.0f, 1.0f, a << 24 | 0xE6F0FF);
         EndWeatherDraw();
     }
-    if (!(FAbs(s->lightning) <= FLT_EPSILON) && gPrecipModel != -1) {
+    if (!(FAbs(s->lightning) <= FLT_EPSILON) && gPrecipLightningModel != -1) {
         ValMatrix m;
         m.pos = GetCameraMatrix()->pos;
         m.rot.SetRotY(s->angle);
         SetDrawAlpha(MinF(1.0f, 2.0f * s->lightning));
-        DrawWholeModel(gPrecipModel, &m);
+        DrawWholeModel(gPrecipLightningModel, &m);
         ResetTevAlpha();
     }
 }
@@ -333,7 +331,7 @@ int ReadDroplet(Droplet* droplet, ValueNode* node) {
 }
 
 // Makes the droplet particle system and reads up to 4 "droplet" sources (source1 to source4) of each car.
-void InitializeRainEffects(void) {
+void InitializeRainDroplets(void) {
     PartParams pd;
     char key[32];
     pd.type = 0;
@@ -372,12 +370,12 @@ void InitializeRainEffects(void) {
     }
 }
 
-// Makes a rain system of 512 times the density (0 to 1) streaks, and the droplet effects (InitializeRainEffects).
+// Makes a rain system of 512 times the density (0 to 1) streaks, and the droplet effects (InitializeRainDroplets).
 void InitializeRainSystem(f32 density) {
     f32 d = Clamp(density, 0.0f, 1.0f);
     int n = 512.0f * d;
     gRainSystemPtr = new ("rain system") RainSystem(n, 0);
-    InitializeRainEffects();
+    InitializeRainDroplets();
 }
 
 void InitializeSnowSystem(f32 density) {
@@ -401,7 +399,8 @@ void InitPrecipitation(WeatherDef* config) {
 // For each active car with dist (a squared distance, 7.5 squared) up to 56.25 and droplet sources, emits splash
 // particles from random points on each source facing into the rain: 1 to cnt particles, where cnt follows the
 // source's area and the angle to the rain. Their velocity is the car's velocity plus 3 times the rain direction
-// reflected off the surface.
+// reflected off the surface. The rain direction is the rain system's vel, which is in camera space; the source
+// normals and the car's velocity are in world space, and the code mixes them as they are.
 void SplashRainOnCars(const EfxEntry* hits, int n) {
     int m;
     int k2;
@@ -481,7 +480,7 @@ void ResetMists(void) {
     }
 }
 
-void UpdatePrecipSystems(void) {
+void UpdateMists(void) {
     for (int i = 0; i < gMistCount; i++) {
         gMists[i]->Update();
     }
@@ -760,8 +759,8 @@ void RainSystem::Update(void) {
     lastPos = cam->pos;
 }
 
-// Draws the count points as tri strip quads of tex shaped by vel (BeginPrecipStrip with 0.015f and alpha 0xFF), with
-// the texture LOD bias at gRainTexLodBias meanwhile. Draws nothing when count is under 1.
+// Draws the count points as tri strip quads of tex shaped by vel (BeginPrecipStrip with 0.015 and alpha 0xFF).
+// Draws nothing when count is under 1. gRainTexLodBias goes to SwapTexLodBias, which ignores it.
 void RainSystem::Draw(void) {
     if (count < 1) {
         return;
@@ -875,7 +874,8 @@ void RainSystem::Spawn(void) {
 static inline u32 MistColorV(const ValVec3& c) { return ARGB(0xFF, Alpha(c.x), Alpha(c.y), Alpha(c.z)); }
 
 // Reads a mist node: "max" points, "size", "center", "rad", "hit", "v", "density", "texture" and "color" (each channel
-// clamped to 0-255, alpha 0xFF), sets pointScale to log2(0.5f / size), and snaps center to the ground or panics.
+// clamped to 0-255, alpha 0xFF), sets pointScale to log2(0.5 / size) (it goes to SwapTexLodBias, which ignores it),
+// and snaps center to the ground or panics.
 Mist::Mist(ValueNode* node) {
     count = node->GetIntValue("max");
     pts = new ("mist pts") RVec3[count];
@@ -903,7 +903,7 @@ void Mist::Reset(void) {
         pts[i].Set(center.x + EfxRandomFloat(0.7f * -rad, 0.7f * rad), center.y + EfxRandomFloat(0.0f, hit),
                    center.z + EfxRandomFloat(0.7f * -rad, 0.7f * rad));
     }
-    alpha = 0.0f;
+    fogDensity = 0.0f;
 }
 
 // While camera 0 is farther than rad from center: moves the points inside at v (per second) and puts the ones that
@@ -941,11 +941,11 @@ void Mist::Update(void) {
         a = density * (1.0f - (f32)sqrt(d2) / rad);
     }
     bool off = FAbs(a) <= FLT_EPSILON;
-    if (off != (FAbs(alpha) <= FLT_EPSILON)) {
+    if (off != (FAbs(fogDensity) <= FLT_EPSILON)) {
         SetFogColor(color);
     }
     StoreAndSetFogRange(0.5f, 50.0f, a);
-    alpha = a;
+    fogDensity = a;
 }
 
 // Draws the points as billboards (0.5 * size) with an alpha of 2.55 per unit the camera is beyond half of rad from the

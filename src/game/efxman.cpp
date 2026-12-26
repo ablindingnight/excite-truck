@@ -178,7 +178,7 @@ void ResetAllEfx(void) {
     ResetEmittersAndTints();
     ResetChunkSystems();
     ResetTerrainTrails();
-    ResetRainEffects();
+    ResetPrecip();
     ResetCarTags();
     ResetStuntParts();
     ResetLapStates();

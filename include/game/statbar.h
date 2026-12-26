@@ -81,7 +81,7 @@ template <class Panel> static inline void SetPanelCar(Panel* panel, const char* 
             } else {
                 panel->text[i][0] = 0;
             }
-            panel->bars[i].Set(i, &panel->stats.stats[i].value, &panel->flag);
+            panel->bars[i].Set(i, &panel->stats.stats[i].value, &panel->smallCaptions);
         }
     } else {
         memset(&panel->stats, 0, sizeof(CarStats));

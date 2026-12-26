@@ -146,7 +146,7 @@ struct StatPanel {
     CarStats stats;        // offset 0x0
     StatBar bars[5];       // offset 0x2C
     char text[5][0x64];    // offset 0xF4
-    u8 flag;               // offset 0x2E8
+    u8 smallCaptions;      // offset 0x2E8
 
     void Clear(void) {
         memset(&stats, 0, sizeof(CarStats));
