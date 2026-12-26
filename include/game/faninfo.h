@@ -2,7 +2,9 @@
 #define GAME_FANINFO_H
 // One cell of the ground "fan" grids (faninfo.cpp; GetFanCell looks one up by position and size): the objects
 // standing in it (xlobj's item list), the trees drawn in it (tree.cpp's TCell list) and its ground bits
-// (0-5 materials present, 6-8 dominant material, 10-13 ?, 14-22 height, 23/24 xlobj flags).
+// (0-5 materials present, 6-8 dominant material, 10-13 view-test bound (groundvis scales a node's radius by
+// (field + 1) * 1.5), 14-22 height plus 12, 23 no skags, 24 has a road object). Bits 0-22 but 9 come from the
+// track's faninfo.fnf; without one, FanInfoSetVisibilityMasks sets 10-22.
 #include "game/common.h"
 
 struct Item;   // xlobj.cpp: a placed object

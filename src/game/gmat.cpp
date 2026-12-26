@@ -350,14 +350,14 @@ u32 AddGMatVertex(GMat* g, const ValVec3* v) {
     return (u16)(g->verts.count - 1);
 }
 
-// Takes 24 index slots into out from g's list for in's material bits (list 0 when layer > 4 and g is not merged),
-// adding a block when needed; returns whether it got them.
-int BeginGroundBatch(GMat* g, GBatch* out, FanCell* in, s16 layer) {
+// Takes 24 index slots into out from g's list for in's material bits (list 0 when the half size is over 4 and g is
+// not merged), adding a block when needed; returns whether it got them.
+int BeginGroundBatch(GMat* g, GBatch* out, FanCell* in, s16 half) {
     if (!g) {
         return false;
     }
     int key;
-    if (layer <= 4 || g->merged) {
+    if (half <= 4 || g->merged) {
         key = in->bits & 63;
     } else {
         key = 0;
@@ -388,9 +388,9 @@ int BeginGroundBatch(GMat* g, GBatch* out, FanCell* in, s16 layer) {
 }
 
 // Ends the pending ground batch: takes the unused part of its 24 entries off the block's count, adds a strip with
-// alpha 1 - alpha for layer 4 when the alpha is under 1 (and there is room), and adds the batch's index array to the
-// cell's items.
-void EndGroundBatch(GMat* g, FanCell* ctx, GBatch* batch, s16 layer, f32 alpha) {
+// alpha 1 - alpha for half size 4 (a size-8 node) when the alpha is under 1 (and there is room), and adds the
+// batch's index array to the cell's items.
+void EndGroundBatch(GMat* g, FanCell* ctx, GBatch* batch, s16 half, f32 alpha) {
     if (!g) {
         return;
     }
@@ -400,7 +400,7 @@ void EndGroundBatch(GMat* g, FanCell* ctx, GBatch* batch, s16 layer, f32 alpha) 
     GBlock* head = pending_list->head;
     head->count -= 24 - used;
     g->pending = 0;
-    int fade = layer == 4 && alpha < 1.0f;
+    int fade = half == 4 && alpha < 1.0f;
     if (fade) {
         if (g->strips.HasRoom()) {
             GStrip* strip = g->strips.Add();

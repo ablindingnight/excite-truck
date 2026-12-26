@@ -1,5 +1,6 @@
-// Ground visibility: sets up and tears down the terrain subsystems,
-// keeps the active ground set, and walks the terrain quadtree to build per-frame visibility masks.
+// Ground visibility: sets up and tears down the terrain subsystems, keeps the active ground set, has the fan
+// cells' visibility masks filled in when the track has no faninfo.fnf (FanInfoSetVisibilityMasks), and each
+// frame walks the terrain quadtree to build the visible ground's triangle fans and queue its skag objects.
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.
 #include "game/objplace.h"
 #include "game/shadowvol.h"
@@ -52,7 +53,7 @@ struct GroundNode {
     s16 y;      // offset 0x2
     s16 size;   // offset 0x4
     s16 morph_corner;   // offset 0x6
-    f32 scale;     // offset 0x8
+    f32 blend;     // offset 0x8
     u16* edge[4];  // offset 0xC: vertex ids along each side (0xFFFF = not computed, 0xFFFE = skipped)
 };
 
@@ -85,12 +86,12 @@ s32 gWaterLayerThreshold;
 u8 gHasSwellMap;           // has a swell map
 u8 crystalMode;           // crystal mode
 s32 waterLayer = -1;     // water layer
-u16* gGroundWeightTable;         // visibility masks
+u16* gGroundWeightTable;         // the quadtree walk's edge vertex ids (AllocGroundWeightTable)
 s32 gGroundViewQuadrant;          // view quadrant
 f32 gGroundDistanceBias;
 
 static GroundStack gGroundNodeStack;
-static s32 gGroundMaskOffsets[40];  // per-level mask offsets
+static s32 gGroundEdgeOffsets[40];  // start of each size level's block in gGroundWeightTable
 // One side of the view cone: the tangent and secant of its half angle.
 struct ViewCone {
     f32 tanHalf;  // offset 0x0
@@ -109,8 +110,8 @@ struct ViewCone {
 // The camera as the quadtree walk sees it.
 struct GroundView {
     ValMatrix cam;  // offset 0x0
-    ViewCone coneV;   // offset 0x30
-    ViewCone coneH;   // offset 0x38
+    ViewCone coneSide;  // offset 0x30
+    ViewCone coneUp;    // offset 0x38
     f32 znear;        // offset 0x40
     f32 zfar;         // offset 0x44
 };
@@ -130,8 +131,9 @@ void LoadXLObjects(void);
 void SetGroundLightColors(void);
 void ApplyActiveGroundSet(void);
 
-// Mask level for a node of size n: log2(n) for powers of two, from the float exponent.
-static inline int MaskLevel(int n) {
+// Size level of a node of size n: log2(n) for powers of two, from the float exponent; picks its edge block
+// and LOD distance.
+static inline int SizeLevel(int n) {
     if (n >= 2) {
         union {
             f32 f;
@@ -147,8 +149,8 @@ void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
 
 static inline int NodeVisible(const ValVec3* center, f32 radius, f32 k, f32* dist) {
     // How far outside each cone a node may still lie and count as seen.
-    f32 padH = 40.0f;
-    f32 padV = 18.0f;
+    f32 padUp = 40.0f;
+    f32 padSide = 18.0f;
     ValVec3 d;
     SubtractVec3(&d, *center, gGroundView.cam.pos);
     f32 depth = PSVECDotProduct(&d, &gGroundView.cam.rot.z);
@@ -157,9 +159,9 @@ static inline int NodeVisible(const ValVec3* center, f32 radius, f32 k, f32* dis
         return 0;
     }
     f32 ax = AbsD(PSVECDotProduct(&d, &gGroundView.cam.rot.x));
-    if (gGroundView.coneV.Holds(ax, depth, padV, radius, k)) {
+    if (gGroundView.coneSide.Holds(ax, depth, padSide, radius, k)) {
         f32 ay = AbsD(PSVECDotProduct(&d, &gGroundView.cam.rot.y));
-        if (gGroundView.coneH.Holds(ay, depth, padH, radius, k)) {
+        if (gGroundView.coneUp.Holds(ay, depth, padUp, radius, k)) {
             *dist = GetHorizontalDistance(center, &gGroundView.cam.pos);
             return 1;
         }
@@ -204,7 +206,7 @@ inline SkagPoint* GetSkagPoint(SkagBag* l, int item_index) { return &l->data[ite
 inline int GetSkagPointCount(SkagBag* l) { return l->count; }
 
 inline u16* GetGroundEdgeBuffer(int n) {
-    u16* p = gGroundWeightTable + gGroundMaskOffsets[MaskLevel(n)];
+    u16* p = gGroundWeightTable + gGroundEdgeOffsets[SizeLevel(n)];
     memset(p, -1, (n + 1) * 8);
     return p;
 }
@@ -214,14 +216,14 @@ inline void PushGroundNodeSize(GroundStack* s, s16 size) {
     n->size = size;
 }
 
-inline void PushGroundNode(GroundStack* s, s16 x, s16 y, s16 size, int morph_corner, f32 scale, u16* e0, u16* e1,
+inline void PushGroundNode(GroundStack* s, s16 x, s16 y, s16 size, int morph_corner, f32 blend, u16* e0, u16* e1,
                            u16* e3, u16* e2) {
     GroundNode* n = &s->nodes[s->count++];
     n->x = x;
     n->y = y;
     n->size = size;
     n->morph_corner = morph_corner;
-    n->scale = scale;
+    n->blend = blend;
     n->edge[0] = e0;
     n->edge[1] = e1;
     n->edge[2] = e2;
@@ -243,7 +245,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
     s16 endY[4] = {1, -1, -1, 1};
     s16 step = GetGroundNodeHalfSize(n);
     if (GetGroundNodeHalfSize(n) >= 4) {
-        SetFanCellTreeFade(cell, GetGroundNodeHalfSize(n), n->scale);
+        SetFanCellTreeFade(cell, GetGroundNodeHalfSize(n), n->blend);
     }
     s32 used = 0;
     SkagBag* bag = 0;
@@ -253,7 +255,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
                 s16 by = n->y - step;
                 bag = GetSkagBag(&used, bx, by, step * 2, GetFanCellMaterialIndex(cell));
     }
-    f32 alpha = LerpRange(0.0f, 0.6f, 0.0f, 1.0f, n->scale);
+    f32 alpha = LerpRange(0.0f, 0.6f, 0.0f, 1.0f, n->blend);
     ValV3 corner[5];
     RVec3* centerp = bag ? &corner[4] : 0;
 
@@ -375,7 +377,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
     StoreGroundBatchCount(&buf);
     EndGroundBatch(gGroundMaterial, cell, &buf, GetGroundNodeHalfSize(n), alpha);
 
-    if (bag && (GetGroundNodeHalfSize(n) < 8 || (GetGroundNodeHalfSize(n) == 8 && n->scale > 0.5f))) {
+    if (bag && (GetGroundNodeHalfSize(n) < 8 || (GetGroundNodeHalfSize(n) == 8 && n->blend > 0.5f))) {
         int material_index = GetFanCellMaterialIndex(cell);
         for (int j = 0; j < GetSkagPointCount(bag); j++) {
             SkagPoint* ground_item = GetSkagPoint(bag, j);
@@ -394,12 +396,12 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
 }
 
 // Allocates gGroundWeightTable, the quadtree walk's edge vertex ids: for each node size 2, 4, ... up to n, a block of
-// four rows of size + 1 ids, its start kept in gGroundMaskOffsets. InitGroundVis calls it with 0x400.
+// four rows of size + 1 ids, its start kept in gGroundEdgeOffsets. InitGroundVis calls it with 0x400.
 void AllocGroundWeightTable(int n) {
     int lvl = 1;
     int ofs = 0;
     for (int s = 2; s <= n; s *= 2) {
-        gGroundMaskOffsets[lvl] = ofs;
+        gGroundEdgeOffsets[lvl] = ofs;
         ofs += (s + 1) * 4;
         lvl++;
     }
@@ -572,7 +574,7 @@ static inline void SplitNode(const GroundNode& cur, f32 blend) {
     m2 = p + s * 2;
     m3 = p + s * 3;
     PushGroundNodeSize(&gGroundNodeStack, -q);
-    // Children go on the stack far-to-near for the view quadrant.
+    // Children are pushed nearest first for the view quadrant, so the farthest comes off the stack first.
     switch (gGroundViewQuadrant) {
     case 3:
         PushGroundNode(&gGroundNodeStack, cur.x - o, cur.y - o, q, 2, blend, m3, cur.edge[1] + q, m1, cur.edge[2] + q);
@@ -606,8 +608,8 @@ static inline f32 GroundCellRadius(int half) {
     return radius;
 }
 
-// Computes a quadtree node's world center and vertical LOD scale factor.
-static inline f32 GroundNodeCenterScale(GroundNode* n, FanCell* cell, int half, ValVec3& center) {
+// Computes a quadtree node's world center and k, the factor on its radius in the view tests (NodeVisible).
+static inline f32 GroundNodeCenterBound(GroundNode* n, FanCell* cell, int half, ValVec3& center) {
     f32 k;
     if (half > 64) {
         center.x = n->x * gGroundCellSize;
@@ -643,18 +645,18 @@ void BuildVisibleGround(const ValMatrix* cam) {
     // Keep both the tangent and reciprocal cosine of each half angle for the ground visibility tests.
     f32 aspect = GetViewportAspect();
     f32 fov = GetEffectiveFov();
-    f32 hfov = 2.0f * (f32)atan((f32)tan(fov / 2.0f) / aspect);
-    gGroundView.coneV.tanHalf = tan(fov / 2.0f);
-    f32 cosV = (f32)sin(M_PI / 2.0f - fov / 2.0f);
-    gGroundView.coneV.secHalf = 1.0f / cosV;
-    gGroundView.coneH.tanHalf = tan(hfov / 2.0f);
-    f32 cosH = (f32)sin(M_PI / 2.0f - hfov / 2.0f);
-    gGroundView.coneH.secHalf = 1.0f / cosH;
+    f32 fovY = 2.0f * (f32)atan((f32)tan(fov / 2.0f) / aspect);
+    gGroundView.coneSide.tanHalf = tan(fov / 2.0f);
+    f32 cosSide = (f32)sin(M_PI / 2.0f - fov / 2.0f);
+    gGroundView.coneSide.secHalf = 1.0f / cosSide;
+    gGroundView.coneUp.tanHalf = tan(fovY / 2.0f);
+    f32 cosUp = (f32)sin(M_PI / 2.0f - fovY / 2.0f);
+    gGroundView.coneUp.secHalf = 1.0f / cosUp;
     f32 tmp;
     GetProjectionParams(&tmp, &gGroundView.znear, &gGroundView.zfar, &tmp);
 
-    // Seed the quadtree stack with the full 1024x1024 root node and initialize its edge weights.
-    u16* root = gGroundWeightTable + gGroundMaskOffsets[MaskLevel(0x400)];
+    // Seed the quadtree stack with the full 1024x1024 root node and mark its edge vertex ids unset (0xFFFF).
+    u16* root = gGroundWeightTable + gGroundEdgeOffsets[SizeLevel(0x400)];
     memset(root, -1, (0x400 + 1) * 8);
     PushGroundNode(&gGroundNodeStack, 0, 0, 0x400, 0, 1.0f, root, root + 0x401, root + 0x802, root + 0xC03);
 
@@ -674,7 +676,7 @@ void BuildVisibleGround(const ValMatrix* cam) {
         f32 radius = GroundCellRadius(half);
         ValVec3 center;
         f32 blend;
-        f32 k = GroundNodeCenterScale(n, cell, half, center);
+        f32 k = GroundNodeCenterBound(n, cell, half, center);
         if (!NodeVisible(&center, radius, k, &dist)) {
             continue;
         }
@@ -689,7 +691,7 @@ void BuildVisibleGround(const ValMatrix* cam) {
             if (0.0f > e) {
                 e = 0.0f;
             }
-            int lvl = MaskLevel(n->size);
+            int lvl = SizeLevel(n->size);
             draw = e >= gGroundLodDistances[lvl - 1];
             if (!draw) {
                 f32 f = InvLerp(gGroundLodDistances[lvl - 1], gGroundLodDistances[lvl - 2], e);
@@ -703,7 +705,7 @@ void BuildVisibleGround(const ValMatrix* cam) {
         } else {
             int h = n->size / 2;
             if (h == 4) {
-                SetFanCellTreeFade(cell, h, n->scale);
+                SetFanCellTreeFade(cell, h, n->blend);
             }
             GroundNode cur;
             cur = *n;

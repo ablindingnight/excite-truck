@@ -1,6 +1,7 @@
-// Multiplayer event menu ("multi_evt.lyt" / "multi_country.lyt" /
-// "multi_course.lyt"): choosing the location, course, event and difficulty for a multiplayer race,
-// remembering the last choices ("last_mp_event_count", ...), and the stats table beside the course list.
+// Two race menus. The Single Race menu ("track1.lyt"), behind the main menu's hidden DEBUG TRACK button, picks
+// the location, event and difficulty and shows the location's preview movie and the event's stats table; a
+// testing mode that no caller asks for opens "multi_evt.lyt" instead. The Versus menus ("multi_country.lyt",
+// then "multi_course.lyt") pick the location and course. Both remember the last choice in the last_mp_* options.
 // The pickers and pages are classes.
 // Talks to: eve, race, options, eventpath, mroll, gart.
 #include "game/multievt.h"
@@ -29,6 +30,8 @@
 #include "game/strcopy.h"
 
 
+// last_mp_eve holds the track index; last_mp_event_count the event's index within that track. The Single Race
+// and Versus menus share them; last_mp_difficulty is the Single Race menu's alone.
 const char* gLastMpEventCountKey = "last_mp_event_count";
 const char* gLastMpEveKey = "last_mp_eve";
 const char* gLastMpDifficultyKey = "last_mp_difficulty";
@@ -43,7 +46,7 @@ const char* gLastMpDifficultyKey = "last_mp_difficulty";
 #include "game/keycode.h"
 #include "game/sortwrap.h"
 
-struct NameEntry {
+struct DifficultyName {
     s32 id;
     const char* name;
 };
@@ -51,14 +54,14 @@ struct NameEntry {
 int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing);
 
 
-// The difficulty names (Difficulty picker page and the replay movie path).
-extern const NameEntry gMultiDifficultyNames[3] = {{0, "Easy"}, {1, "Medium"}, {2, "Hard"}};
+// The difficulty names and ids of the Single Race difficulty row (DiffPicker).
+extern const DifficultyName gMultiDifficultyNames[3] = {{0, "Easy"}, {1, "Medium"}, {2, "Hard"}};
 
 char gCareerEventTextureName[0x24];
 PathEventList* gEventUnlockList;
 u8 gMultiEventTesting;
 u8 gUseSoloRace;
-char* gMultiEventStatsText;
+char* gMultiEventTitleText;
 u8 gMultiCourseChosen;
 s32 gMultiEventMenuIndex = -1;
 
@@ -300,7 +303,9 @@ public:
     }
 };
 
-// Course texture page: a DynoTex of the event pictures plus the chosen course.
+// Course picture page: a DynoTex of the career path events' pictures, showing the chosen event's picture and
+// name (#trackmap, #course_name). Only multi_evt.lyt has those elements; track1.lyt has neither, so in Single
+// Race the pictures are loaded and never shown.
 class CourseTex : public DynoTex, public UICustomControl {
 public:
     CourseTex(const PathEventList* unlocks) : DynoTex(unlocks->count, 0) {
@@ -342,15 +347,15 @@ public:
 
 // One course row on the course list.
 struct CourseSlot {
-    char name[50];   // offset 0x0
-    char name2[50];  // offset 0x32
+    char cup[50];     // offset 0x0
+    char course[50];  // offset 0x32
     s32 open;        // offset 0x64
 };
 
 // One location on the location list.
 struct GroupEntry {
     const char* name;  // offset 0x0
-    u8 flag;           // offset 0x4
+    u8 gated;          // offset 0x4
     u8 pad5[0x3];
 };
 
@@ -385,7 +390,7 @@ public:
     void Refresh(void);
     void Select(s32 id_);
     char* Name(void);
-    const char* CourseName(int i);
+    const char* CupName(int i);
     s32 CourseId(int i);
     DynoTex* Tex(void);
     s32* IdPtr(void);
@@ -409,7 +414,7 @@ void MultiEvtTestingCheck(void) {
 int UpdateMultiplayerEventMenu(s32* out) {
     const char* names[3] = {"Select Location", "Select Event", "Select Difficulty"};
     const char* src = names[UIGetMenuIndex()];
-    SafeStrCopy(gMultiEventStatsText, src, 0x100);
+    SafeStrCopy(gMultiEventTitleText, src, 0x100);
     if (gMultiEventTesting && !AreFirstTwoControllersConnected()) {
         *out = -1;
         return 1;
@@ -421,9 +426,11 @@ void SaveMultiEventMenuIndex(struct Window*) { gMultiEventMenuIndex = UIGetMenuI
 
 void RestoreMultiEventMenuIndex(void) { UISetMenuIndex(gMultiEventMenuIndex); }
 
-// The multiplayer event menu: location, course, event count and AI strength, with the course picture,
-// preview movie and stats. Starts from the remembered choices and remembers the new ones; returns 0 when
-// backed out. In testing mode only the unlocked multiplayer events are offered.
+// The Single Race menu (ChooseSingleRaceEvent): three rows, location (#track), event (#event_count) and
+// difficulty (#ai_strength), with the location's preview movie and the event's stats. Starts from the
+// remembered choices and saves the new ones, also when backed out; returns 0 when backed out. Testing mode
+// needs the first two controllers, opens multi_evt.lyt and offers only the unlocked Excite events of the
+// career paths.
 int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     if (testing && !AreFirstTwoControllersConnected()) {
         return 0;
@@ -463,9 +470,9 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     }
     DiffPicker level(*diff);
     StatsPage stats(&events);
-    char statsText[0x100];
-    statsText[0] = 0;
-    gMultiEventStatsText = statsText;
+    char titleText[0x100];
+    titleText[0] = 0;
+    gMultiEventTitleText = titleText;
     MenuItem items[] = {
         MenuItem(RestoreMultiEventMenuIndex),
         MenuItem(SaveMultiEventMenuIndex),
@@ -474,7 +481,7 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
         MenuItem("#ai_strength", 0x10, 0, (MenuArg)&level, 0),
         MenuItem(kKeyEscape, kUIDialogBack),
         MenuItem(kKeyEnter, kUIDialogOk),
-        CaptionItem("#title", statsText, sizeof(statsText)),
+        CaptionItem("#title", titleText, sizeof(titleText)),
         CaptionItem("#course_name", tex.name, 0),
         MenuItem("#trackmap", UIMAP_DYNO_TEXTURE, &tex, 0, 0),
         MenuItem("#trackmap", UIMAP_INT, &tex.id, 0, 0),
@@ -495,8 +502,8 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     SetOptionInt(0, gLastMpEveKey, *track);
     SetOptionInt(0, gLastMpEventCountKey, *eve);
     SetOptionInt(0, gLastMpDifficultyKey, *diff);
-    gMultiEventStatsText = 0;
-    // Deleted through the base class: it tests the pointer once.
+    gMultiEventTitleText = 0;
+    // gEventUnlockList is the FixedSimpleArray made above, freed as a PathEventList: its storage is inside it.
     delete gEventUnlockList;
     gEventUnlockList = 0;
     if (r == -1) {
@@ -511,12 +518,13 @@ int ChooseSingleRaceEvent(s32* track, s32* eve, s32* diff) { return ChooseMultip
 
 int ChooseMultiplayerCourse(s32* key, const PathEventList* list);
 
-// Multiplayer event choice: starts from the remembered track/event, runs the pickers and remembers the
-// result. Returns 0 when backed out.
-int ProcessMultiplayerEventChoice(s32* track, s32* eve, s32* extra) {
+// The Versus course choice (RunMultiplayerEvents): starts from the remembered track and event, runs the location
+// and course menus (ChooseMultiplayerCourse) and remembers the choice. *difficulty is always 0. Returns 0 when
+// backed out.
+int ProcessMultiplayerEventChoice(s32* track, s32* eve, s32* difficulty) {
     *track = -1;
     *eve = 0;
-    *extra = 0;
+    *difficulty = 0;
     SyncOptionInt(0, gLastMpEveKey, track);
     SyncOptionInt(0, gLastMpEventCountKey, eve);
     FixedSimpleArray<PathEvent, 0x80> list;
@@ -617,15 +625,15 @@ int DisplayCourseSelectionMenu(s32* key, const char* sel, PathEventList* list) {
     screen.Select(*key);
     MenuItem items[] = {
         MenuItem("__first", UIMAP_CONTROL, &screen, 0, 0),
-        CaptionItem("#course_1", screen.CourseName(0), 0),
+        CaptionItem("#course_1", screen.CupName(0), 0),
         MenuItem("#course_1", UIMAP_BUTTON, 0, screen.CourseId(0), 0),
-        CaptionItem("#course_2", screen.CourseName(1), 0),
+        CaptionItem("#course_2", screen.CupName(1), 0),
         MenuItem("#course_2", UIMAP_BUTTON, 0, screen.CourseId(1), 0),
-        CaptionItem("#course_3", screen.CourseName(2), 0),
+        CaptionItem("#course_3", screen.CupName(2), 0),
         MenuItem("#course_3", UIMAP_BUTTON, 0, screen.CourseId(2), 0),
-        CaptionItem("#course_4", screen.CourseName(3), 0),
+        CaptionItem("#course_4", screen.CupName(3), 0),
         MenuItem("#course_4", UIMAP_BUTTON, 0, screen.CourseId(3), 0),
-        CaptionItem("#course_5", screen.CourseName(4), 0),
+        CaptionItem("#course_5", screen.CupName(4), 0),
         MenuItem("#course_5", UIMAP_BUTTON, 0, screen.CourseId(4), 0),
         MenuItem("#trackmap", UIMAP_DYNO_TEXTURE, screen.Tex(), 0, 0),
         MenuItem("#trackmap", UIMAP_INT, screen.IdPtr(), 0, 0),
@@ -661,7 +669,7 @@ int ChooseMultiplayerCourse(s32* key, const PathEventList* list) {
     return gMultiCourseChosen;
 }
 
-const char* LoadCareerEventTexture(int event_id) {
+const char* CareerEventTextureName(int event_id) {
     const char* name = GetEvent(event_id)->node->GetValue("name");
     const char* prefix = "career_";
     if (!strncmp(name, prefix, strlen(prefix))) {
@@ -671,14 +679,13 @@ const char* LoadCareerEventTexture(int event_id) {
     return gCareerEventTextureName;
 }
 
-// SortArray order of CountryScreen's locations: those whose flag is clear (the adding event is not gated) first, then
-// by name.
+// SortArray order of CountryScreen's locations: the ones not gated first, then by name.
 int CompareGroupEntries(const GroupEntry* a, const GroupEntry* b) {
-    u8 fa = a->flag;
-    if (fa && !b->flag) {
+    u8 fa = a->gated;
+    if (fa && !b->gated) {
         return 1;
     }
-    if (b->flag && !fa) {
+    if (b->gated && !fa) {
         return -1;
     }
     return strcasecmp(a->name, b->name);
@@ -701,13 +708,13 @@ void CountryScreen::Refresh(void) {
         e = list->At(i);
         if (!strcasecmp(group, e->track)) {
             CourseSlot* c = &slots[e->index];
-            SafeStrCopy(c->name, e->bracket, 50);
+            SafeStrCopy(c->cup, e->bracket, 50);
             if (e->unlocked) {
-                SafeStrCopy(c->name2, e->name, 50);
+                SafeStrCopy(c->course, e->name, 50);
                 c->open = 1;
             } else {
                 const char* locked = GetLocalizedString("UIMulti:LOCKED_COURSE_NAME");
-                SafeStrCopy(c->name2, locked, 50);
+                SafeStrCopy(c->course, locked, 50);
                 c->open = 0;
             }
         }
@@ -731,7 +738,7 @@ CountryScreen::CountryScreen(PathEventList* events) {
         if (isNew) {
             GroupEntry* g = groups.Add();
             g->name = e->track;
-            g->flag = e->gated;
+            g->gated = e->gated;
         }
         if (e->unlocked && e->gated) {
             anyNew = 1;
@@ -761,9 +768,9 @@ const char* CountryScreen::Name(int i) {
     return "";
 }
 
-char* CountryScreen::Course(int i) { return slots[i].name2; }
+char* CountryScreen::Course(int i) { return slots[i].course; }
 
-char* CountryScreen::Cup(int i) { return slots[i].name; }
+char* CountryScreen::Cup(int i) { return slots[i].cup; }
 
 s32* CountryScreen::Lock(int i) { return &slots[i].open; }
 
@@ -792,7 +799,7 @@ void CourseScreen::Refresh(void) {
 static inline void AddIfInGroup(const char* group, PathEvent* e, CourseScreen* s) {
     if (!strcasecmp(group, e->track)) {
         s->events.Push(e);
-        s->tex.Add(e->id, LoadCareerEventTexture(e->id));
+        s->tex.Add(e->id, CareerEventTextureName(e->id));
     }
 }
 
@@ -816,7 +823,7 @@ void CourseScreen::Select(s32 id_) {
 
 char* CourseScreen::Name(void) { return name; }
 
-const char* CourseScreen::CourseName(int i) {
+const char* CourseScreen::CupName(int i) {
     if (i < events.count) {
         return events[i]->bracket;
     }

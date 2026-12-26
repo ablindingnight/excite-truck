@@ -2,6 +2,7 @@
 // particle grids with distance sticks and pinned anchors. Uniform meshes share the global wind,
 // non-uniform meshes ("flag") get a random per-particle wind field, and manual meshes are added from
 // a value table. FabricTMH is the track model handler that creates them from track objects.
+// No shipped value table has the "anchor" key every mesh needs, so no shipped track has a fabric.
 // Talks to: world, trkefx, efxman, mrender, texture, base64.
 #include "game/mem.h"
 #include <revolution/MTX/vec.h>
@@ -36,7 +37,7 @@ struct Quad {
 struct Stick {
     u16 a;     // offset 0x0
     u16 b;     // offset 0x2
-    f32 rest;  // offset 0x4
+    f32 restSq;  // offset 0x4
 };
 
 struct Anchor {
@@ -69,7 +70,7 @@ struct Fabric {
     f32 lod;          // offset 0x28
     s32 cols;         // offset 0x2C
     s32 rows;         // offset 0x30
-    s32 id;           // offset 0x34
+    s32 piece;        // offset 0x34
     u8 visible;       // offset 0x38
     f32 gravity;      // offset 0x3C
     f32 wind;         // offset 0x40
@@ -87,9 +88,10 @@ struct WindFabric {
 #include "game/vec3_inl.h"
 #include "game/trackinst.h"
 
-// Track object data for a fabric: corner records indexed by the three corner fields.
+// A fabric track object's data: the mesh table's name (16 bytes), three corners, and three indices that pick
+// the ul, ur and ll corners.
 struct FabricData {
-    u8 pad0[0x10];
+    char table[0x10];
     TVtx corners[3];  // offset 0x10
     s32 indices[3];  // offset 0x58
 };
@@ -100,7 +102,7 @@ public:
     ~UniformFabricMan(void);
     void Update(MList* ctx);
     void Draw(void);
-    void Add(Quad* quad, void* tex, ValueNode* node, s32 id);
+    void Add(Quad* quad, void* texName, ValueNode* node, s32 id);
 
     Fabric fabrics[32];  // offset 0x0
     s32 count;           // offset 0x900
@@ -112,7 +114,7 @@ public:
     ~NonUniformFabricMan(void);
     void Update(MList* ctx);
     void Draw(void);
-    void Add(Quad* quad, void* tex, ValueNode* node, s32 id);
+    void Add(Quad* quad, void* texName, ValueNode* node, s32 id);
 
     WindFabric fabrics[8];  // offset 0x0
     s32 count;              // offset 0x2A0
@@ -162,6 +164,22 @@ UniformFabricInst* gUniformFabricMLO;
 NonUniformFabricInst* gNonUniformFabricMLO;
 
 static const char* gFabricAnchorStyles[5] = {"top corners", "all corners", "top row", "left corners", "left column"};
+
+// The anchor styles, gFabricAnchorStyles' order + 1 (ValidateAnchorStyle).
+enum {
+    kAnchorTopCorners = 1,
+    kAnchorAllCorners,
+    kAnchorTopRow,
+    kAnchorLeftCorners,
+    kAnchorLeftColumn
+};
+
+// The mesh table flags ParseFabricFlags reads ("flag", "career_win", "rigid").
+enum {
+    kFabricFlagMesh = 1,
+    kFabricCareerWin = 2,
+    kFabricRigid = 4
+};
 
 
 
@@ -220,15 +238,15 @@ int ValidateAnchorStyle(const char* name) {
 u32 ParseFabricFlags(ValueNode* node) {
     u32 flags = 0;
     if (node->GetBool("flag", 0)) {
-        flags |= 1;
+        flags |= kFabricFlagMesh;
     }
     if (node->GetBool("career_win", 0)) {
-        flags |= 2;
+        flags |= kFabricCareerWin;
     }
     if (node->GetBool("rigid", 0)) {
-        flags |= 4;
+        flags |= kFabricRigid;
     }
-    if ((flags & 1) && (flags & 4)) {
+    if ((flags & kFabricFlagMesh) && (flags & kFabricRigid)) {
         GamePanic("mesh: flags can't be rigid");
     }
     return flags;
@@ -276,9 +294,10 @@ void ValidateAndSetupQuadCorners(Quad* quad, ValueNode* node, const ValMatrix* f
 static inline void SetStick(Stick* stick, const RVec3* vertices, int a, int b) {
     stick->a = a;
     stick->b = b;
-    stick->rest = PSVECSquareDistance(&vertices[a], &vertices[b]);
+    stick->restSq = PSVECSquareDistance(&vertices[a], &vertices[b]);
 }
-// Builds horizontal, vertical, and diagonal constraint sticks for the cloth grid.
+// Builds the grid's sticks: one between each pair of row neighbours, then one between each pair of column
+// neighbours (no diagonals); restSq is the squared length.
 void BuildFabricSticks(Fabric* f) {
     Stick* s;
     int n;
@@ -313,17 +332,17 @@ inline int Fabric::AnchorCount(int style) {
     int cols = this->cols;
     int n;
     switch (style) {
-    case 1:
-    case 4:
+    case kAnchorTopCorners:
+    case kAnchorLeftCorners:
         n = 2;
         break;
-    case 2:
+    case kAnchorAllCorners:
         n = 4;
         break;
-    case 3:
+    case kAnchorTopRow:
         n = cols;
         break;
-    case 5:
+    case kAnchorLeftColumn:
         n = rows;
         break;
     default:
@@ -343,23 +362,23 @@ void InitializeFabricAnchors(Fabric* f, int style) {
     a = new ("fabric anchors") Anchor[n];
     k = 0;
     switch (style) {
-    case 2:
+    case kAnchorAllCorners:
         SetAnchor(&a[k++], f->cur, (f->rows - 1) * f->cols);
         SetAnchor(&a[k++], f->cur, f->cols * f->rows - 1);
-    case 1:
+    case kAnchorTopCorners:
         SetAnchor(&a[k++], f->cur, 0);
         SetAnchor(&a[k++], f->cur, f->cols - 1);
         break;
-    case 3:
+    case kAnchorTopRow:
         for (i = 0; i < f->cols; i++) {
             SetAnchor(&a[k++], f->cur, i);
         }
         break;
-    case 4:
+    case kAnchorLeftCorners:
         SetAnchor(&a[0], f->cur, 0);
         SetAnchor(&a[1], f->cur, (f->rows - 1) * f->cols);
         break;
-    case 5:
+    case kAnchorLeftColumn:
         for (i = 0; i < f->rows; i++) {
             SetAnchor(&a[k++], f->cur, f->cols * i);
         }
@@ -453,10 +472,10 @@ void InitFabric(Fabric* f, const Quad* quad, const char* tex, int style, u32 fla
     if (d > h) {
         h = d;
     }
-    if (flags & 4) {
+    if (flags & kFabricRigid) {
         f->cols = 2;
         f->rows = 2;
-    } else if (!(flags & 1)) {
+    } else if (!(flags & kFabricFlagMesh)) {
         f->cols = ClampI((int)(w * quad->colDensity), 2, 8);
         f->rows = ClampI((int)(h * quad->rowDensity), 2, 4);
     } else {
@@ -488,7 +507,7 @@ void DeleteFabricResources(Fabric* f) {
 }
 
 // Verlet step with one force for every particle.
-void IntegrateFabric(Fabric* f, const ValVec3* force, f32 drag) {
+void IntegrateUniformFabric(Fabric* f, const ValVec3* force, f32 drag) {
     f32 k1;
     ValVec3 a;
     RVec3* prev_vertex;
@@ -510,7 +529,7 @@ void IntegrateFabric(Fabric* f, const ValVec3* force, f32 drag) {
 }
 
 // Verlet step with a force per particle.
-void IntegrateFabricVerlet(Fabric* f, const ValVec3* forces, f32 drag) {
+void IntegrateNonUniformFabric(Fabric* f, const ValVec3* forces, f32 drag) {
     f32 k1 = 2.0f - drag;
     f32 k2 = -(1.0f - drag);
     f32 step = (1.0f / 60.0f) * (1.0f / 60.0f);
@@ -529,7 +548,7 @@ void IntegrateFabricVerlet(Fabric* f, const ValVec3* forces, f32 drag) {
     f->prev = cur_vertex;
 }
 
-// Pulls or pushes both ends of each stick equally toward its rest length, one pass (rest holds the squared length).
+// Pulls or pushes both ends of each stick equally toward its rest length, one pass (restSq holds the squared length).
 void RelaxFabricSticks(Fabric* f) {
     int i;
     for (i = 0; i < f->numSticks; i++) {
@@ -540,7 +559,7 @@ void RelaxFabricSticks(Fabric* f) {
         f32 k;
         SubtractVec3(&d, *second_vertex, *first_vertex);
         const f32 lengthSq = GetVec3SquaredLength(d);
-        k = 0.5f - stick->rest / (stick->rest + lengthSq);
+        k = 0.5f - stick->restSq / (stick->restSq + lengthSq);
         first_vertex->AddScaled(d, 0.5f * k);
         second_vertex->AddScaled(d, -0.5f * k);
     }
@@ -639,11 +658,11 @@ void UniformFabricMan::Update(MList* ctx) {
             GetWindVelocity(&w);
             ScaleVector(&force, w, wind);
             force.y -= gravity;
-            IntegrateFabric(f, &force, f->drag);
+            IntegrateUniformFabric(f, &force, f->drag);
             RelaxFabricSticks(f);
             UpdateFabricAnchors(f);
         }
-        f->visible = IsMListPieceVisible(ctx, f->id);
+        f->visible = IsMListPieceVisible(ctx, f->piece);
     }
 }
 
@@ -665,8 +684,8 @@ static inline void ReadFabricPhysics(Fabric& f, ValueNode* node) {
     f.drag = node->GetFloat("drag");
 }
 
-// Adds a visible uniform fabric for MList piece id from quad, tex and node; a 33rd panics (AddFabricMesh calls it).
-void UniformFabricMan::Add(Quad* quad, void* tex, ValueNode* node, s32 id) {
+// Adds a visible uniform fabric for MList piece id from quad, texName and node; a 33rd panics (AddFabricMesh calls it).
+void UniformFabricMan::Add(Quad* quad, void* texName, ValueNode* node, s32 id) {
     Fabric* f;
     int style;
     if (count >= 32) {
@@ -674,8 +693,8 @@ void UniformFabricMan::Add(Quad* quad, void* tex, ValueNode* node, s32 id) {
     }
     f = &fabrics[count];
     style = ValidateAnchorStyle(node->GetValue("anchor"));
-    InitFabric(f, quad, (const char*)tex, style, ParseFabricFlags(node));
-    f->id = id;
+    InitFabric(f, quad, (const char*)texName, style, ParseFabricFlags(node));
+    f->piece = id;
     ReadFabricPhysics(*f, node);
     count++;
 }
@@ -703,11 +722,11 @@ void NonUniformFabricMan::Update(MList* ctx) {
         if (run) {
             ValVec3 forces[32];
             GenerateFabricForces(forces, f->f.count, f->f.gravity, f->f.wind, &f->random);
-            IntegrateFabricVerlet(&f->f, forces, f->f.drag);
+            IntegrateNonUniformFabric(&f->f, forces, f->f.drag);
             RelaxFabricSticks(&f->f);
             UpdateFabricAnchors(&f->f);
         }
-        f->f.visible = IsMListPieceVisible(ctx, f->f.id);
+        f->f.visible = IsMListPieceVisible(ctx, f->f.piece);
     }
 }
 
@@ -722,7 +741,7 @@ void NonUniformFabricMan::Draw(void) {
 
 // Adds a fabric (more than 8 is fatal) from the quad and texture, with the node's anchor, flags, gravity (times
 // 9.81), wind, drag and random_wind; it starts visible with the given id.
-void NonUniformFabricMan::Add(Quad* quad, void* tex, ValueNode* node, s32 id) {
+void NonUniformFabricMan::Add(Quad* quad, void* texName, ValueNode* node, s32 id) {
     WindFabric* f;
     int style;
     if (count >= 8) {
@@ -730,8 +749,8 @@ void NonUniformFabricMan::Add(Quad* quad, void* tex, ValueNode* node, s32 id) {
     }
     f = &fabrics[count];
     style = ValidateAnchorStyle(node->GetValue("anchor"));
-    InitFabric(&f->f, quad, (const char*)tex, style, ParseFabricFlags(node));
-    f->f.id = id;
+    InitFabric(&f->f, quad, (const char*)texName, style, ParseFabricFlags(node));
+    f->f.piece = id;
     ReadFabricPhysics(f->f, node);
     f->random = node->GetVec3("random_wind");
     count++;
@@ -763,7 +782,7 @@ void ManualFabricMan::Update(void) {
         GetWindVelocity(&w);
         ScaleVector(&force, w, wind);
         force.y -= gravity;
-        IntegrateFabric(f, &force, f->drag);
+        IntegrateUniformFabric(f, &force, f->drag);
         RelaxFabricSticks(f);
         UpdateFabricAnchors(f);
     }
@@ -777,8 +796,8 @@ void ManualFabricMan::Draw(void) {
     }
 }
 
-// Adds a manual fabric from node, its corners placed by frame (more than 4, or a "flag" one, panics); it gets id -1
-// and starts visible.
+// Adds a manual fabric from node, its corners placed by frame (more than 4, or a "flag" one, panics). Manual
+// fabrics are always stepped and drawn: their piece (-1) and visible are never read.
 void ManualFabricMan::Add(ValueNode* node, const ValMatrix* frame) {
     u32 flags;
     Fabric* f;
@@ -789,7 +808,7 @@ void ManualFabricMan::Add(ValueNode* node, const ValMatrix* frame) {
         GamePanic("mesh: exceeded manual fabric limit");
     }
     flags = ParseFabricFlags(node);
-    if (flags & 1) {
+    if (flags & kFabricFlagMesh) {
         GamePanic("mesh: only uniform meshes can be added manually");
     }
     f = &fabrics[count];
@@ -797,7 +816,7 @@ void ManualFabricMan::Add(ValueNode* node, const ValMatrix* frame) {
     style = ValidateAnchorStyle(node->GetValue("anchor"));
     ValidateAndSetupQuadCorners(&quad, node, frame);
     InitFabric(f, &quad, tex, style, flags);
-    f->id = -1;
+    f->piece = -1;
     ReadFabricPhysics(*f, node);
     count++;
 }
@@ -846,7 +865,7 @@ void AddFabricMesh(TObj* track_obj, const void* data, MList* scene, s32 id) {
     }
     tex = GetImageRefName(track_obj->info->elems);
     ReadFabricQuad(&quad, data, node);
-    if (!(ParseFabricFlags(node) & 1)) {
+    if (!(ParseFabricFlags(node) & kFabricFlagMesh)) {
         gUniformFabricManager->Add(&quad, tex, node, id);
         if (scene && !gUniformFabricMLO) {
             UniformFabricInst* inst = new ("uniformfabricMLO") UniformFabricInst;
@@ -863,9 +882,11 @@ void AddFabricMesh(TObj* track_obj, const void* data, MList* scene, s32 id) {
     }
 }
 
+// The name and the three indices are each reversed as one byte run, so the index order is reversed too; the
+// corners are swapped word by word.
 void FabricTMH::Swap(TObj* track_obj) {
     FabricData* d = (FabricData*)track_obj->Data();
-    SwapBytesN(d->pad0, 16);
+    SwapBytesN((u8*)d->table, 16);
     SwapVectorPairs((u8*)d->corners, 3);
     SwapBytesN((u8*)d->indices, 12);
 }

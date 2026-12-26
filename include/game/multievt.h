@@ -5,7 +5,7 @@
 #include "game/common.h"
 
 int ChooseSingleRaceEvent(s32* track, s32* eve, s32* diff);
-int ProcessMultiplayerEventChoice(s32* track, s32* eve, s32* extra);
+int ProcessMultiplayerEventChoice(s32* track, s32* eve, s32* difficulty);
 
 extern u8 gUseSoloRace;
 
