@@ -41,7 +41,7 @@ int AllocUIStyle(const UIStyleInputFields* input);
 void ReleaseUIStyleRecord(int i);
 int GetUIStyleFlags(int i);
 f32 GetStyledTextWidth(int i, const char* text);
-int GetStyleMargin(int i, int axis, int mode);
+int GetStyleTextOffset(int i, int axis, int frame);
 void ConvertTextRect(int style, const char* text, int x, int y, int* a, int* b, int* c, int* d);
 void CalculateTextBounds(int style, const char* text, f32 x, f32 y, f32* outLeft, f32* outTop, f32* outRight,
                          f32* outBottom);
@@ -49,7 +49,7 @@ int FindNearestCharacterIndex(int style, const char* text, int targetX, int targ
 void CalculateTextCursorPosition(int style, const char* text, int n, int* outX, int* outY);
 int CalculateStyleTextWidth(int style, const char* text);
 int CalculateStyleTextHeight(int style, const char* text);
-void DrawStyledTextWithEffects(int style, int x, int y, const char* text, u32 frame);
+void DrawStyledCanvasText(int style, int x, int y, const char* text, u32 frame);
 void DrawStyledText(int style, int x, int y, int depth, int width, int height, const char* text, u32 q, u8 flag,
                     f32 scale);
 void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, f32 unused, const char* text, u32 frame,

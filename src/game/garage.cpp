@@ -62,29 +62,31 @@
 enum GarageGroup { kGarageGroupContinue = 2 };
 
 
-// Two (0, 2) value pairs built by the constructor.
+// The car last picked (its id) and its car class, for a list of several cars and for a one-car list. The id starts at
+// 0, which is no car's, so the list opens on its first car; the class starts at 2 (Featherweight) and nothing reads it.
 struct GaragePair {
     GaragePair(void) { Clear(); }
     void Clear(void) {
-        c = 0;
-        a = 0;
-        d = 2;
-        b = 2;
+        single_car = 0;
+        car = 0;
+        single_car_class = 2;
+        car_class = 2;
     }
-    s32 a;  // offset 0x0
-    s32 b;  // offset 0x4
-    s32 c;  // offset 0x8
-    s32 d;  // offset 0xC
+    s32 car;               // offset 0x0
+    s32 car_class;         // offset 0x4
+    s32 single_car;        // offset 0x8
+    s32 single_car_class;  // offset 0xC
 };
 
-// Garage-wide state.
+// The garage's picks for the current profile (cleared when the profile changes), and whether the list being shown has
+// one car.
 struct GarageFlags {
     GarageFlags(void) {
         profile_slot = -1;
-        alt = 0;
+        one_car_list = 0;
     }
     s32 profile_slot;              // offset 0x0, profile slot
-    bool alt;              // offset 0x4
+    bool one_car_list;     // offset 0x4
     u8 pad5[0x3];
     GaragePair pairs[4];   // offset 0x8
 };
@@ -92,7 +94,7 @@ struct GarageFlags {
 
 static GarageFlags gGarageSelections;
 static char
-    gGarageUnlockPointsText[0x70];  // "#unlock_pts" text; its own object (third in .bss, so the menu shares one base)
+    gGarageUnlockPointsText[0x70];  // The "#unlock_pts" caption; nothing writes it, so it is always empty.
 namespace {
 class CarPick;
 }
@@ -110,7 +112,8 @@ struct SlotAnim {
     s32 sel;    // offset 0x4
     f32 t;      // offset 0x8
 
-    // One step of the press animation.
+    // One frame of the flip: t climbs to 1 while the slot squashes flat, then shown takes sel and t climbs from -1 back
+    // to 0 while it grows back.
     void Step(f32 dt) {
         if (sel != shown) {
             t = t + 6.0f * dt;
@@ -138,9 +141,7 @@ struct CarEntry {
 };
 
 
-// The stat panel: the car's stats, one bar and caption per stat.
-// mroll.cpp has the same panel with its own constructor. The game was built from both copies: one shared type
-// would make this file call that constructor instead of building the panel here and calling Clear().
+// The stat panel: the car's stats, one bar and caption per stat. mroll.cpp has its own copy of this panel.
 struct StatPanel {
     CarStats stats;        // offset 0x0
     StatBar bars[5];       // offset 0x2C
@@ -214,7 +215,7 @@ public:
 // The car slot list: one animated slot and one entry per car of `list`, starting on the car `car` points at.
 class CarSlotList : public SlotStrip {
 public:
-    CarSlotList(SessionScreen* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui);
+    CarSlotList(SessionScreen* list, s32* carClassOut, s32* car, StatPanel* panel, CarUIScreen* ui);
     virtual ~CarSlotList(void) {
         delete[] entries;
         if (--gCarIconsRefCount == 0) {
@@ -232,7 +233,7 @@ public:
     // Selected paint index of the current vehicle.
     u32 GetSelColor(void) const {
         VehicleInfo* vehicle = FindVehicleNamed(chassis, 0);
-        if (gGarageSelections.alt) {
+        if (gGarageSelections.one_car_list) {
             return GetVehicleColor(vehicle, 0)->body;
         }
         return GetVehicleColor(vehicle, 0)->trim;
@@ -243,19 +244,19 @@ public:
         const char* name = list->Name(sel);
         VehicleInfo* info = FindVehicleNamed(name, 0);
         const char* base = name;
-        if (GetVehicleColor(info, 0)->extreme && list->IsExtreme(sel)) {
+        if (GetVehicleColor(info, 0)->extreme && list->HasExtreme(sel)) {
             name = list->ExtremeName(sel);
         }
         VehicleInfo* vehicle = FindVehicleNamed(name, 0);
         SafeStrCopy(chassis, vehicle->chassis, 0x20);
-        if (list->IsExtreme(sel)) {
+        if (list->HasExtreme(sel)) {
             SafeSprintf(this->name, 0x40, "\\extreme_star %s", vehicle->display_name + 1);
         } else {
             SafeStrCopy(this->name, vehicle->display_name, 0x40);
         }
-        icon = list->IsExtreme(sel) ? 5 : -1;
+        icon = list->HasExtreme(sel) ? 5 : -1;
         *car = vehicle->id;
-        *color = vehicle->car_class;
+        *carClassOut = vehicle->car_class;
         SetPanelCar(panel, vehicle->chassis);
         ui->nextTint = list->Unlocked(sel) == 0;
         s32 races = -1;
@@ -264,7 +265,7 @@ public:
             aaas = -1;
             races = -1;
         }
-        if (!list->IsExtreme(sel) && races >= 0 && aaas >= 0) {
+        if (!list->HasExtreme(sel) && races >= 0 && aaas >= 0) {
             SafeSprintf(racesText, 0x10, "%d/%d", AchievementsGetModelStat(0, chassis), races);
             SafeSprintf(aaaText, 0x10, "%d/%d", AchievementsGetModelStat(1, chassis), aaas);
         } else {
@@ -281,7 +282,7 @@ public:
         ui->SetAnim(anim ? anim : vehicle->colors[col]);
     }
 
-    s32* color;         // offset 0x30
+    s32* carClassOut;   // offset 0x30
     s32* car;           // offset 0x34
     StatPanel* panel;   // offset 0x38
     char racesText[0x10];  // offset 0x3C
@@ -299,8 +300,8 @@ public:
 // The car list, the garage's current list while it runs.
 class CarPick : public CarSlotList {
 public:
-    CarPick(SessionScreen* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui)
-        : CarSlotList(list, color, car, panel, ui) {
+    CarPick(SessionScreen* list, s32* carClassOut, s32* car, StatPanel* panel, CarUIScreen* ui)
+        : CarSlotList(list, carClassOut, car, panel, ui) {
         gGarageCarPick = this;
     }
     virtual ~CarPick(void) { gGarageCarPick = 0; }
@@ -310,7 +311,7 @@ public:
 // The paint list: one entry per colour of the chosen car.
 class ColorPick : public CarSlotList {
 public:
-    ColorPick(SessionScreen* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui, u32* out);
+    ColorPick(SessionScreen* list, s32* carClassOut, s32* car, StatPanel* panel, CarUIScreen* ui, u32* out);
     virtual ~ColorPick(void) { delete colors; }
     virtual int Key(int key);
     virtual void DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha);
@@ -359,8 +360,9 @@ struct SlotIter {
     CarEntry* cur;
 };
 
-inline ColorPick::ColorPick(SessionScreen* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui, u32* out)
-    : CarSlotList(list, color, car, panel, ui) {
+inline ColorPick::ColorPick(SessionScreen* list, s32* carClassOut, s32* car, StatPanel* panel, CarUIScreen* ui,
+                            u32* out)
+    : CarSlotList(list, carClassOut, car, panel, ui) {
     ui2 = ui;
     colors = list;
     this->out = out;
@@ -376,7 +378,7 @@ inline ColorPick::ColorPick(SessionScreen* list, s32* color, s32* car, StatPanel
 // Runs the garage: the car dialog (carchoose2a.lyt) when there is more than one car, then the paint dialog
 // (carchoose2b.lyt; Escape there goes back to the cars); a dialog result of 3 opens the tune menu and starts over.
 // Writes the car to *vehicle and the paint to *color; returns 0 when cancelled.
-int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* screen, int bar) {
+int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* screen, int difficulty) {
     int cur = IdentGetCurrentSlot();
     if (gGarageSelections.profile_slot != cur) {
         gGarageSelections.profile_slot = cur;
@@ -384,7 +386,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
             gGarageSelections.pairs[i++].Clear();
         }
     }
-    gGarageSelections.alt = screen->Count() == 1;
+    gGarageSelections.one_car_list = screen->Count() == 1;
     LoadCarClassFile();
     CarStatsInit();
     int dialog_result = -1;
@@ -393,13 +395,15 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
         ui.slot = GetLastKeyChannel();
         StatPanel panel;
         panel.Clear();
-        s32* sel = gGarageSelections.alt ? &gGarageSelections.pairs[slot].d : &gGarageSelections.pairs[slot].b;
-        CarPick cars(screen, sel,
-                     gGarageSelections.alt ? &gGarageSelections.pairs[slot].c : &gGarageSelections.pairs[slot].a,
+        s32* carClassOut = gGarageSelections.one_car_list ? &gGarageSelections.pairs[slot].single_car_class
+                                                          : &gGarageSelections.pairs[slot].car_class;
+        CarPick cars(screen, carClassOut,
+                     gGarageSelections.one_car_list ? &gGarageSelections.pairs[slot].single_car
+                                                    : &gGarageSelections.pairs[slot].car,
                      &panel, &ui);
         for (;;) {
             // Show the vehicle picker when more than one chassis is available.
-            if (!gGarageSelections.alt) {
+            if (!gGarageSelections.one_car_list) {
                 MenuItem items[] = {
                     MenuItem("#car_model", UIMAP_MODEL_VIEW, &ui, 0, 0),
                     MenuItem("#car_model", UIMAP_TEXT, cars.Chassis(), 0, 0),
@@ -417,7 +421,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
                     MenuItem("#stat_art_5", UIMAP_INT, &panel.stats.stats[4].value, 0, 0),
                     CaptionItem("#unlock_pts", gGarageUnlockPointsText, 0),
                     MenuItem("#locker", UIMAP_INT, &cars.locker, 0, 0),
-                    CaptionItem("#car_bar_color", BarArt(bar), 0),
+                    CaptionItem("#car_bar_color", BarArt(difficulty), 0),
                     MenuItem("#races_run", UIMAP_TEXT, cars.racesText, 0, 0),
                     CaptionItem("#aaa", cars.aaaText, 0),
                     MenuItem(0, UIMAP_CONTROL, &cars, 0, 0),
@@ -432,13 +436,15 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
                 dialog_result = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
             }
             // Open the paint picker directly for a single chassis, or after confirming a car.
-            if (gGarageSelections.alt || dialog_result == -2) {
+            if (gGarageSelections.one_car_list || dialog_result == -2) {
                 HeapMark mark("choosevehicle2");
                 SessionScreen* colors = MakeColorList(cars);
-                s32* csel = gGarageSelections.alt ? &gGarageSelections.pairs[slot].d : &gGarageSelections.pairs[slot].b;
-                ColorPick paint(colors, csel,
-                                gGarageSelections.alt ? &gGarageSelections.pairs[slot].c
-                                                      : &gGarageSelections.pairs[slot].a,
+                s32* paintListClassOut = gGarageSelections.one_car_list
+                                             ? &gGarageSelections.pairs[slot].single_car_class
+                                             : &gGarageSelections.pairs[slot].car_class;
+                ColorPick paint(colors, paintListClassOut,
+                                gGarageSelections.one_car_list ? &gGarageSelections.pairs[slot].single_car
+                                                               : &gGarageSelections.pairs[slot].car,
                                 &panel, &ui, color);
                 MenuItem items[] = {
                     MenuItem(0, UIMAP_CONTROL, &paint, 0, 0),
@@ -448,7 +454,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
                     CaptionItem("#color_name", paint.colorText, 0),
                     MenuItem("#car_position", UIMAP_CONTROL, &ui.state, 0, 0),
                     MenuItem("#locker", UIMAP_INT, &cars.locker, 0, 0),
-                    CaptionItem("#car_bar_color", BarArt(bar), 0),
+                    CaptionItem("#car_bar_color", BarArt(difficulty), 0),
                     CaptionItem("#races_run", cars.racesText, 0),
                     CaptionItem("#aaa", cars.aaaText, 0),
                     MenuItem(kKeyEscape, kUIDialogBack),
@@ -457,9 +463,9 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
                 };
                 MenuDesc desc = {"carchoose2b.lyt", items, CarChoose2bMenuCallback, 0, 0};
                 int color_result = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
-                if (color_result == -2 && gGarageSelections.alt) {
+                if (color_result == -2 && gGarageSelections.one_car_list) {
                     dialog_result = color_result;
-                } else if (color_result == -1 && !gGarageSelections.alt) {
+                } else if (color_result == -1 && !gGarageSelections.one_car_list) {
                     continue;
                 }
             }
@@ -471,7 +477,8 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
     }
     CarStatsShutdown();
     FreeCarClassFile();
-    s32* selected_vehicle = gGarageSelections.alt ? &gGarageSelections.pairs[slot].c : &gGarageSelections.pairs[slot].a;
+    s32* selected_vehicle = gGarageSelections.one_car_list ? &gGarageSelections.pairs[slot].single_car
+                                                           : &gGarageSelections.pairs[slot].car;
     *vehicle = *selected_vehicle;
     return dialog_result != -1;
 }
@@ -486,7 +493,7 @@ static inline void DisplaySelectedColor(ColorPick* cp, VehicleInfo* vehicle) {
 
 void ColorPick::ShowSelectionColor(void) {
     VehicleInfo* vehicle = FindVehicleNamed(chassis, 0);
-    if (gGarageSelections.alt) {
+    if (gGarageSelections.one_car_list) {
         GetVehicleColor(vehicle, 0)->body = sel;
     } else {
         GetVehicleColor(vehicle, 0)->trim = sel;
@@ -517,9 +524,6 @@ int ConfirmGarageCar(int) {
     return 0;
 }
 
-// The same bounded copy written with a destination cursor.
-
-
 // Picks a random car for the garage and shows it.
 int PickRandomGarageCar(int) {
     s32 sel = RandomInt(1, gGarageCarPick->count - 1);
@@ -530,14 +534,12 @@ int PickRandomGarageCar(int) {
 }
 
 
-// Reference-counted car icon manager shared by the car menus.
-
-CarSlotList::CarSlotList(SessionScreen* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui)
+CarSlotList::CarSlotList(SessionScreen* list, s32* carClassOut, s32* car, StatPanel* panel, CarUIScreen* ui)
     : SlotStrip(list->Count()) {
     pos = this->sel;
     icons = CarIconTable::Acquire();
     this->list = list;
-    this->color = color;
+    this->carClassOut = carClassOut;
     this->car = car;
     this->panel = panel;
     this->ui = ui;
@@ -551,7 +553,7 @@ CarSlotList::CarSlotList(SessionScreen* list, s32* color, s32* car, StatPanel* p
         if (e->vehicle->id == *this->car) {
             sel = i;
         }
-        e->extreme = this->list->IsExtreme(i);
+        e->extreme = this->list->HasExtreme(i);
         for (int k = 0; k < 2; k++) {
             const char* name = this->list->Name(i);
             if (k == 1 && e->extreme) {
@@ -584,13 +586,9 @@ CarSlotList::CarSlotList(SessionScreen* list, s32* color, s32* car, StatPanel* p
 }
 
 
-// The menu screens' shared UI objects (uiobjs.cpp).
-
-
-// The car unlock screen's state (vtable __vt__12UnlockScreen): walks `list`, revealing each unlocked car with the
-// trophy cue.
-
-
+// One car of the car unlock screen: shows entry index of list with the trophy sound, and starts the
+// "reveal_car" animation once its model has loaded. The prompts, and Enter, come 2 s after the model
+// loads, or 20 s after the screen opens.
 class UnlockScreen : public UICustomControl {
 public:
     UnlockScreen(SessionScreen* list, CarUIScreen* ui, StatPanel* panel, u32* color) {
@@ -777,7 +775,7 @@ public:
     virtual const char* Name(int i) { return list[i].name; }
     virtual int Unlocked(int i) { return list[i].unlocked; }
     virtual const char* ExtremeName(int i) { return list[i].extreme; }
-    virtual int IsExtreme(int i) { return list[i].isExtreme; }
+    virtual int HasExtreme(int i) { return list[i].isExtreme; }
     virtual const char* Title(int i) { return list[i].title; }
 
     DynamicSimpleArray<ChassisEntry> list;  // offset 0x4
@@ -796,9 +794,9 @@ void SlotStrip::Update(void) {
 }
 
 
-// Car list input: left/right step through the cars (bumping an end plays the error cue); up/down toggle an extreme
-// car's extreme paint once its slot has settled (its t is a whole number); a car that is not extreme plays the error
-// cue.
+// Car list input: Left/Right step through the cars (bumping an end plays the error cue); Up/Down switch between the car
+// and its extreme version once its slot has settled (its t is a whole number); a car whose extreme version the list
+// does not offer plays the error cue.
 int CarPick::Key(int key) {
     s32 sel = this->sel;
     CarEntry* entry = &entries[sel];
@@ -826,8 +824,8 @@ int CarPick::Key(int key) {
         }
         return 1;
     }
-    // Up/Down: for an extreme car whose slots[sel].t is a whole number, toggle its extreme paint; a car that is not
-    // extreme plays the error sound.
+    // Up/Down: once slots[sel].t is a whole number, switch between the car and its extreme version; a car with no
+    // extreme version in the list plays the error sound.
     case kKeyUp:
     case kKeyDown: {
         u8 extreme = entry->extreme;
@@ -872,12 +870,12 @@ void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alp
     f32 v2, u2, v1, u1;  // the icon's texture rectangle
     CarEntry* entry = &entries[i];
     VehicleColor* paint = GetVehicleColor(entry->vehicle, 0);
-    u32 color = PaintColor(entry, gGarageSelections.alt ? paint->body : paint->trim);
+    u32 color = PaintColor(entry, gGarageSelections.one_car_list ? paint->body : paint->trim);
     if (entry->value) {
         color = entry->value;
     }
     int locked = list->Unlocked(i) == 0;
-    int extreme = !locked && list->IsExtreme(i) ? 1 : 0;
+    int extreme = !locked && list->HasExtreme(i) ? 1 : 0;
     u32 frame = locked ? 0xFF808080 : -1;
     DrawArtPictureRect(art, x, y, 0.0f, w, h, shown && extreme, frame);
     f32 fade = GetWidgetWindowFade();
@@ -932,7 +930,7 @@ static inline void SetVehicleColor(VehicleInfo* vehicle, int i, int color) {
 
 static inline void ShowChangedColor(ColorPick* cp) {
     VehicleInfo* vehicle = FindVehicleNamed(cp->chassis, 0);
-    if (gGarageSelections.alt) {
+    if (gGarageSelections.one_car_list) {
         SetVehicleColor(vehicle, 0, cp->sel);
     } else {
         SetVehicleColor(vehicle, 1, cp->sel);
@@ -940,10 +938,10 @@ static inline void ShowChangedColor(ColorPick* cp) {
     DisplaySelectedColor(cp, vehicle);
 }
 
-// Remembers the picked colour as the car's body (alt) or trim colour and shows it.
+// Remembers the picked colour as the car's body (one-car list) or trim colour and shows it.
 inline void ColorPick::ApplyColor(s32 color_index) {
     VehicleInfo* vehicle = FindVehicleNamed(chassis, 0);
-    if (gGarageSelections.alt) {
+    if (gGarageSelections.one_car_list) {
         GetVehicleColor(vehicle, 0)->body = color_index;
     } else {
         GetVehicleColor(vehicle, 0)->trim = color_index;

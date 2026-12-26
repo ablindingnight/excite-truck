@@ -14,13 +14,13 @@ public:
     virtual const char* Name(int i) = 0;              // 0x18
     virtual int Unlocked(int i) = 0;                  // 0x1C
     virtual const char* ExtremeName(int i) = 0;       // 0x20
-    virtual int IsExtreme(int i) = 0;                 // 0x24
+    virtual int HasExtreme(int i) = 0;                // 0x24
     virtual const char* Title(int i) = 0;             // 0x28
 };
 
 void ShowUnlockedCarsBetweenPoints(int lo, int hi, SessionScreen* extra, u32* color);
 
-int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* screen, int bar);
+int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* screen, int difficulty);
 void DisplayCarUnlockScreen(SessionScreen* list, u32* color);
 SessionScreen* CreateChassisList(int n);
 SessionScreen* FilterAvailableCars(u32 flags);

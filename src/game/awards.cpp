@@ -1,10 +1,13 @@
 // Race awards: the "StatsModule" that watches a race's statistics. One StatHandler
 // per tracked stat type (int or real) holds the player's record plus the best other event's record; pushing
-// a value that beats them queues a "live update" pop-up (awards_lyt.val). It also takes the place, score,
-// grade and race time once per race, feeds achievements and the high-score table, and runs the records
-// animation (awards_pr.val / awardsart.art). Single-player only (Off() = more than one player).
+// a value that beats them queues a "live update" pop-up (awards_lyt.val, box art awardsart.art). It also takes
+// the place, score, grade and race time once per race, feeds achievements and the high-score table, and runs the
+// records animation (a_records.val). awards_pr.val is loaded and freed but never used. Single-player only
+// (IsMultiplayer: more than one player turns it all off).
 // Handlers: IntStatHandler / RealStatHandler.
-// Talks to: stats, achieve, betarace, ovlayout and artanim (pop-ups), ident.
+// Talks to: stats (records, high scores), achieve, ident, ovlayout (pop-up layout), artanim (records animation),
+// gradesched, stdoverlay (continue prompt), racerslot (crash camera). Called by: phystask, gameloop, deity, betarace,
+// crushmaster, ringchal, zone, stunts, overlay, replay, amaster.
 #include "game/achieve.h"
 
 struct HighScore;
@@ -95,7 +98,7 @@ public:
         return 0;
     }
     IntStatistic* best;   // offset 0x8
-    IntStatistic* best2;  // offset 0xC
+    IntStatistic* best2;  // offset 0xC: always 0 (the constructor sets it to 0 and nothing else writes it)
 };
 }  // namespace
 
@@ -120,7 +123,7 @@ public:
         return 0;
     }
     RealStatistic* best;   // offset 0x8
-    RealStatistic* best2;  // offset 0xC
+    RealStatistic* best2;  // offset 0xC: always 0 (the constructor sets it to 0 and nothing else writes it)
 };
 }  // namespace
 
@@ -130,7 +133,7 @@ struct Popup {
     u8 shown;         // offset 0x1
     f32 time;         // offset 0x4
     StatHandler* h;   // offset 0x8
-    s32 aC;           // offset 0xC
+    s32 aC;           // offset 0xC: never read; only cleared with the whole array
     Popup* next;      // offset 0x10
 };
 
@@ -148,9 +151,9 @@ struct RecordRow {
 // One ArtAnimManager binding: what a named layout element shows.
 #include "game/valuebinding.h"
 
-// The records animation (awards_pr.val, "records_anim").
-struct Results {
-    Results(void) : anim(0), moveSfx(0), landSfx(0), failSfx(0) {}
+// The records animation (a_records.val; its ArtAnimManager is tagged "records_anim").
+struct RecordsAnimation {
+    RecordsAnimation(void) : anim(0), moveSfx(0), landSfx(0), failSfx(0) {}
     void Reset(void);
     s32 state;                  // offset 0x0
     f32 t;                      // offset 0x4
@@ -169,8 +172,10 @@ struct Results {
     FixedStr<100> newRecordTitle;  // offset 0x200
     FixedStr<18> name;          // offset 0x264
     FixedStr<64> timeHeading;   // offset 0x276
-    ValVec4 scales[9];             // offset 0x2B8: bar, score, grade, time, then the five rows
-    ValVec4 nameScale;             // offset 0x348
+    // offset 0x2B8: the player's bar, score, grade and time, then place numbers 1-5;
+    // each read as an ArtXform (x = scale, y/z/w = offset)
+    ValVec4 xforms[9];
+    ValVec4 tableXform;            // offset 0x348
 };
 
 static inline void StopSfx(GameSound* o) {
@@ -179,21 +184,21 @@ static inline void StopSfx(GameSound* o) {
     }
 }
 
-// Puts the records display back to state 0 with every scale and nameScale at (1, 0, 0, 0), and stops its art
+// Puts the records display back to state 0 with every xform and tableXform at (1, 0, 0, 0), and stops its art
 // animations and its move, land and fail sounds.
-inline void Results::Reset(void) {
+inline void RecordsAnimation::Reset(void) {
     state = 0;
     t = 0.0f;
     n = 0;
-    scales[0].Set(1.0f, 0.0f, 0.0f, 0.0f);
-    scales[1].Set(1.0f, 0.0f, 0.0f, 0.0f);
-    scales[2].Set(1.0f, 0.0f, 0.0f, 0.0f);
-    scales[3].Set(1.0f, 0.0f, 0.0f, 0.0f);
+    xforms[0].Set(1.0f, 0.0f, 0.0f, 0.0f);
+    xforms[1].Set(1.0f, 0.0f, 0.0f, 0.0f);
+    xforms[2].Set(1.0f, 0.0f, 0.0f, 0.0f);
+    xforms[3].Set(1.0f, 0.0f, 0.0f, 0.0f);
     int i = 4;
     while (i < 9) {
-        scales[i++].Set(1.0f, 0.0f, 0.0f, 0.0f);
+        xforms[i++].Set(1.0f, 0.0f, 0.0f, 0.0f);
     }
-    nameScale.Set(1.0f, 0.0f, 0.0f, 0.0f);
+    tableXform.Set(1.0f, 0.0f, 0.0f, 0.0f);
     if (anim) {
         anim->StopAll();
     }
@@ -219,26 +224,27 @@ struct StatsModule {
     void Reset(void);
     ~StatsModule(void);
     StatDesc desc;
-    GameSound* sfx;           // offset 0x8
-    gArtSet* art;                // offset 0xC
+    GameSound* levelUpSfx;    // offset 0x8
+    gArtSet* popupArt;        // offset 0xC
     u8 paused;                // offset 0x10
-    u8 off[4];                // offset 0x11
+    u8 awardsOff[4];          // offset 0x11
     FixedSimpleArray<StatHandler*, 7> handlers;  // offset 0x18
-    ILayout* layout;          // offset 0x40
+    ILayout* popupLayout;     // offset 0x40
     Popup popups[30];         // offset 0x44
     PopupQueue q;             // offset 0x29C
-    ILayout* recLayout;       // offset 0x2A4
+    ILayout* recLayout;       // offset 0x2A4: awards_pr.val; loaded and freed, never used
     s32 place;                // offset 0x2A8
     s32 score;                // offset 0x2AC
     s32 grade;                // offset 0x2B0
     s32 rank;                 // offset 0x2B4
     f32 time;                 // offset 0x2B8
     u8 hasTime;               // offset 0x2BC
-    Results results;          // offset 0x2C0
+    RecordsAnimation results; // offset 0x2C0
 };
 
 }  // namespace
 
+// Set by InitAwards, cleared by ShutdownAwards; nothing reads it.
 u8 gAwardsInitialized;
 StatsModule* gStatsModule;
 
@@ -252,14 +258,14 @@ static inline int CarSlot(int car) {
 
 static inline u8 CarOff(StatsModule* m, int car) {
     int slot = CarSlot(car);
-    return slot >= 0 ? m->off[slot] : 1;
+    return slot >= 0 ? m->awardsOff[slot] : 1;
 }
 
 void CreateStatsModule(void);
 void ResetStatsModule(void);
 void DisableCarAwards(int car);
 void EnableCarAwards(int car);
-void PauseGame(void);
+void PauseStatsModule(void);
 void ResumeStatsModule(void);
 void SubmitAwardScore(void);
 void FreeStatsModule(void);
@@ -276,8 +282,8 @@ void ClearAwardDisplayObjects(void);
 int IsAwardCarActive(int car);
 int IsMultiplayer(void);
 int HasEarnedRequiredGrade(void);
-void UpdateRecordAnimation(Results* r, StatsModule* m);
-void SetupRecordAnimation(Results* r);
+void UpdateRecordAnimation(RecordsAnimation* r, StatsModule* m);
+void SetupRecordAnimation(RecordsAnimation* r);
 
 void InitAwards(void) {
     if (Disabled()) {
@@ -324,7 +330,7 @@ void PauseAwardsIfEnabled(void) {
     if (Disabled()) {
         return;
     }
-    PauseGame();
+    PauseStatsModule();
 }
 
 void ResumeAwards(void) {
@@ -526,9 +532,10 @@ static inline const char* LiveValueName(void) {
 }
 
 
-// Records animation update: fills the texts once, then plays the bar in, pauses it at the new place and
-// grows the record rows.
-void UpdateRecordAnimation(Results* r, StatsModule* m) {
+// Records animation update, run every frame: refills the texts, starts the animation, and when the player's bar reaches
+// the player's high-score place pauses it and plays the land or fail sound; then grows the player's row when ranked, or
+// shifts the whole table by 20 when not.
+void UpdateRecordAnimation(RecordsAnimation* r, StatsModule* m) {
     if (!r->anim || !gStatsModule) {
         return;
     }
@@ -630,25 +637,26 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
         GamePanic("RecordsAnimation: invalid state %d", r->state);
         break;
     }
-    // Apply the pulse scale and row offset to highlight a newly ranked high-score slot.
+    // When ranked: grows the bar, score, grade, time and the rank's place number to 1.2 times and slides all but the
+    // bar sideways as t goes to 1.
     if (ranked) {
         f32 s = 1.0f + 0.2f * r->t;
-        r->scales[0].x = s;
-        r->scales[1].x = s;
-        r->scales[1].y = -19.0f * r->t;
-        r->scales[2].x = s;
-        r->scales[2].y = 3.0f * r->t;
-        r->scales[3].x = s;
-        r->scales[3].y = 27.0f * r->t;
-        (r->scales + 4)[rank].x = s;
-        (r->scales + 4)[rank].y = -36.0f * r->t;
+        r->xforms[0].x = s;
+        r->xforms[1].x = s;
+        r->xforms[1].y = -19.0f * r->t;
+        r->xforms[2].x = s;
+        r->xforms[2].y = 3.0f * r->t;
+        r->xforms[3].x = s;
+        r->xforms[3].y = 27.0f * r->t;
+        (r->xforms + 4)[rank].x = s;
+        (r->xforms + 4)[rank].y = -36.0f * r->t;
     }
-    r->nameScale.x = 1.0f;
-    r->nameScale.y = 0.0f;
-    r->nameScale.z = 0.0f;
-    r->nameScale.w = 0.0f;
+    r->tableXform.x = 1.0f;
+    r->tableXform.y = 0.0f;
+    r->tableXform.z = 0.0f;
+    r->tableXform.w = 0.0f;
     if (!ranked) {
-        r->nameScale.z += 20.0f * r->t;
+        r->tableXform.z += 20.0f * r->t;
     }
     r->anim->Update();
 }
@@ -685,24 +693,24 @@ inline void StatsModule::Reset(void) {
 // Loads the awards layouts and art, makes levelup.sfx and the stat handlers (indices 1 to 7), takes the race's
 // event and difficulty and turns awards off in all four slots; then Resets.
 inline StatsModule::StatsModule(void) {
-    layout = LoadOverlayLayout("awards_lyt.val");
+    popupLayout = LoadOverlayLayout("awards_lyt.val");
     recLayout = LoadOverlayLayout("awards_pr.val");
     paused = 0;
     EventDesc* race_opts = GetPhysicsRaceOpts();
     desc.event = race_opts->event;
     desc.difficulty = race_opts->difficulty;
-    for (int i = 0; i < sizeof(off) / sizeof(off[0]); i++) {
-        off[i] = 1;
+    for (int i = 0; i < sizeof(awardsOff) / sizeof(awardsOff[0]); i++) {
+        awardsOff[i] = 1;
     }
     for (int i = 1; i <= 7; i++) {
         StatHandler* handler = StatHandler_Create(StatsGetTypeFromIndex(i), &desc);
         *handlers.Add() = handler;
     }
-    sfx = CreateSound2D("levelup.sfx", kSndClassCountdown);
-    if (sfx) {
-        SetGameSoundVolume(sfx, 0.5f);
+    levelUpSfx = CreateSound2D("levelup.sfx", kSndClassCountdown);
+    if (levelUpSfx) {
+        SetGameSoundVolume(levelUpSfx, 0.5f);
     }
-    art = gArtGet("awardsart.art");
+    popupArt = gArtGet("awardsart.art");
     Reset();
 }
 
@@ -716,7 +724,7 @@ void DisableCarAwards(int car) {
     StatsModule* m = gStatsModule;
     int slot = CarSlot(car);
     if (slot >= 0) {
-        m->off[slot] = 1;
+        m->awardsOff[slot] = 1;
     }
 }
 
@@ -724,11 +732,11 @@ void EnableCarAwards(int car) {
     StatsModule* m = gStatsModule;
     int slot = CarSlot(car);
     if (slot >= 0) {
-        m->off[slot] = 0;
+        m->awardsOff[slot] = 0;
     }
 }
 
-void PauseGame(void) { gStatsModule->paused = 1; }
+void PauseStatsModule(void) { gStatsModule->paused = 1; }
 
 void ResumeStatsModule(void) { gStatsModule->paused = 0; }
 
@@ -761,14 +769,14 @@ void SubmitAwardScore(void) {
 
 // Frees what the constructor made; the records animation and its sounds are left to ClearAwardDisplayObjects.
 inline StatsModule::~StatsModule(void) {
-    if (art) {
-        gArtForget(art);
+    if (popupArt) {
+        gArtForget(popupArt);
     }
-    art = 0;
-    if (sfx) {
-        delete sfx;
+    popupArt = 0;
+    if (levelUpSfx) {
+        delete levelUpSfx;
     }
-    SafeDelete<ILayout>(layout);
+    SafeDelete<ILayout>(popupLayout);
     SafeDelete<ILayout>(recLayout);
     for (int i = 0; i < handlers.count; i++) {
         delete handlers[i];
@@ -807,7 +815,7 @@ static inline Popup* PopQueue(StatsModule* m) {
 }
 
 // Shows handler's 3 s pop-up: one already up for it restarts (at 2.75 s once shown); else a free slot, or the
-// queue's head when none is free, is queued and sfx plays.
+// queue's head when none is free, is queued and levelup.sfx plays.
 static inline void ShowPopup(StatsModule* m, StatHandler* handler) {
     Popup* found = 0;
     Popup* free = 0;
@@ -832,7 +840,7 @@ static inline void ShowPopup(StatsModule* m, StatHandler* handler) {
         free->shown = 0;
         free->time = 3.0f;
         free->h = handler;
-        GameSound* fx = m->sfx;
+        GameSound* fx = m->levelUpSfx;
         if (fx) {
             fx->Play();
         }
@@ -1008,9 +1016,8 @@ void PushCarRaceTime(int car, int valid, f32 t) {
     }
 }
 
-// Live-update pop-up draw: the head of the queue slides in from the right for its first quarter second and
-// out for its last, showing the stat's label, its value (the art for the difficulty) and the title.
-
+// The pop-up to draw: counts the head's time down by dt and drops spent ones. While the crash camera is on for
+// car it returns none; a head already shown is then dropped in its last quarter second, else held at 2.75 s.
 static inline Popup* NextPopup(StatsModule* m, int car, f32 dt) {
     while (m->q.head) {
         Popup* popup = m->q.head;
@@ -1038,13 +1045,14 @@ static inline Popup* NextPopup(StatsModule* m, int car, f32 dt) {
     return 0;
 }
 
-// x mapped from lo..hi to 0..1 and clamped (the shape betarace, carbody and actseq use).
+// Live-update pop-up draw: the head of the queue slides in from the right for its first quarter second and
+// out for its last, showing the stat's label, its value (in the difficulty's value text) and the title.
 void DrawLivePopup(int car) {
     if (IsMultiplayer()) {
         return;
     }
     StatsModule* m = gStatsModule;
-    if (!m->layout) {
+    if (!m->popupLayout) {
         return;
     }
     if (!m->q.head) {
@@ -1056,7 +1064,7 @@ void DrawLivePopup(int car) {
         return;
     }
     TextElem draw_text;
-    GartElem* box = m->layout->FindGart("live_update_box");
+    GartElem* box = m->popupLayout->FindGart("live_update_box");
     if (!box) {
         return;
     }
@@ -1067,11 +1075,11 @@ void DrawLivePopup(int car) {
         GartElem draw_box;
         draw_box = *box;
         draw_box.pos.x += slide;
-        draw_box.DrawOverlayBox(-1, m->art);
+        draw_box.DrawOverlayBox(-1, m->popupArt);
     }
-    TextElem* msg = m->layout->Find("live_update_message");
-    TextElem* val = m->layout->Find(LiveValueName());
-    TextElem* title = m->layout->Find("live_update_title");
+    TextElem* msg = m->popupLayout->Find("live_update_message");
+    TextElem* val = m->popupLayout->Find(LiveValueName());
+    TextElem* title = m->popupLayout->Find("live_update_title");
     if (msg && val && title) {
         char num[0x14];
         char label[0x40];
@@ -1099,8 +1107,8 @@ void StartRecordAnimation(void) {
     SetupRecordAnimation(&gStatsModule->results);
 }
 
-// Binds the record texts and scales to a_records.val; returns the animation id.
-static inline int BindRecords(Results* r, int diff) {
+// Binds the record texts and xforms to a_records.val; returns the animation id.
+static inline int BindRecords(RecordsAnimation* r, int diff) {
     ValueBinding bindings[36] = {
         MakeIntCmd("player_score", &r->n),
         CreateCommandWithText("record_score_1", r->rows[0].score.Get()),
@@ -1128,22 +1136,22 @@ static inline int BindRecords(Results* r, int diff) {
         CreateCommandWithText("new_time_record_title", r->newRecordTitle.Get()),
         CreateCommandWithText("time_heading", r->timeHeading.Get()),
         CreateCommandWithText("player_name", r->name.Get()),
-        MakeVec4Cmd("player_bar", &r->scales[0]),
-        MakeVec4Cmd("player_score", &r->scales[1]),
-        MakeVec4Cmd("player_grade", &r->scales[2]),
-        MakeVec4Cmd("player_time", &r->scales[3]),
-        MakeVec4Cmd("1", &r->scales[4]),
-        MakeVec4Cmd("2", &r->scales[5]),
-        MakeVec4Cmd("3", &r->scales[6]),
-        MakeVec4Cmd("4", &r->scales[7]),
-        MakeVec4Cmd("5", &r->scales[8]),
+        MakeVec4Cmd("player_bar", &r->xforms[0]),
+        MakeVec4Cmd("player_score", &r->xforms[1]),
+        MakeVec4Cmd("player_grade", &r->xforms[2]),
+        MakeVec4Cmd("player_time", &r->xforms[3]),
+        MakeVec4Cmd("1", &r->xforms[4]),
+        MakeVec4Cmd("2", &r->xforms[5]),
+        MakeVec4Cmd("3", &r->xforms[6]),
+        MakeVec4Cmd("4", &r->xforms[7]),
+        MakeVec4Cmd("5", &r->xforms[8]),
         gBindingEnd,
     };
     return r->anim->Add("a_records.val", bindings);
 }
 
 // Records animation setup: binds the layout, loads the sounds and resets.
-void SetupRecordAnimation(Results* r) {
+void SetupRecordAnimation(RecordsAnimation* r) {
     r->anim = new ("records_anim") ArtAnimManager(16);
     int diff = GetDifficultyLevel();
     r->animId = BindRecords(r, diff);
@@ -1162,7 +1170,7 @@ void DrawAwardResults(void) {
     StatsModule* m = gStatsModule;
     UpdateRecordAnimation(&m->results, m);
     if (m->results.anim) {
-        m->results.anim->Draw((ArtXform*)&m->results.nameScale);
+        m->results.anim->Draw((ArtXform*)&m->results.tableXform);
     }
     if (m->results.state == 3) {
         DrawContinueOverlay();

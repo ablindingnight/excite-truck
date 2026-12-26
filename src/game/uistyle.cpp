@@ -25,11 +25,11 @@
 #include <math.h>
 struct UIStyleRecordFields {
     GTextFont* TextFont(void) const { return text_font; }
-    u8 active; // Three bytes of natural alignment, not semantic fields.
+    u8 active; // 1 while the slot is in use.
     BitmapFont* bitmap_font;
     GTextFont* text_font;
     u32 foreground_colors[5];
-    u32 background_colors[5]; // +8 is the font resource used by these helpers.
+    u32 background_colors[5];
     f32 height;      // +0x34
     int alignment_flags;
     int off_text_effect, on_text_effect, off_offset_x, off_offset_y, on_offset_x, on_offset_y, ext_art, button_picture;
@@ -59,7 +59,7 @@ f32 GetStyleTextScale(UIStyleRecordFields* style);
 
 
 extern UIStyleRecordFields gDefaultUIStyle;
-void LoadInputFieldStyles(void);
+void LoadUIStyleTable(void);
 
 
 
@@ -118,7 +118,7 @@ int IsArtFileName(const char* name);
 u32 FixLowColorAlpha(u32 color);
 void SetUIStyle(int i, const UIStyleInputFields* input);
 int CountCharacterOccurrences(const signed char* text, signed char value);
-f32 CalculateMultilineTextWidth(GTextFont* font, const char* text, int n);
+f32 CalculatePrefixTextWidth(GTextFont* font, const char* text, int n);
 void FreeUIStyles(void);
 UIStyleRecordFields* GetUIStyle(int i);
 f32 GetStyleTextScale(UIStyleRecordFields* style);
@@ -128,7 +128,7 @@ u32 ParseUIStyleColor(const char* text);
 void CalculateScreenPositionF(f32* px, f32* py, f32 x, f32 y);
 u32 BlendStyleARGB(u32 a, u32 b, f32 t);
 void ParseUIStyleColors(UIStyleBlock* out, ValueNode* node);
-void LoadInputFieldStyles(void);
+void LoadUIStyleTable(void);
 
 // Fill all 256 style slots with the default (alignment 9 = left + top), then load styles.val over them.
 void InitUIStyles(void) {
@@ -136,7 +136,7 @@ void InitUIStyles(void) {
     gDefaultUIStyle.alignment_flags = 9;
     for (int i = 0; i < 256; i++)
         gUIStyles[i] = gDefaultUIStyle;
-    LoadInputFieldStyles();
+    LoadUIStyleTable();
 }
 
 void UIStyleEnd(void) {FreeUIStyles();}
@@ -200,15 +200,16 @@ f32 GetStyledTextWidth(int i, const char* text) {
     return 0.0f;
 }
 
-// The style's text offset on axis 0 (x) or 1 (y): the "on" offset, or the "off" one when mode is 2.
-int GetStyleMargin(int i, int axis, int mode) {
+// The style's text offset on axis 0 (x) or 1 (y): the "off" offset only when frame is exactly 2, else the "on"
+// offset. (DrawStyledLabel picks by frame & 1 instead.)
+int GetStyleTextOffset(int i, int axis, int frame) {
     UIStyleRecordFields* s = GetUIStyle(i);
     if (axis == 0) {
-        if (mode == 2) return s->off_offset_x;
+        if (frame == 2) return s->off_offset_x;
         return s->on_offset_x;
     }
     if (axis == 1) {
-        if (mode == 2) return s->off_offset_y;
+        if (frame == 2) return s->off_offset_y;
         return s->on_offset_y;
     }
     return 0;
@@ -225,7 +226,7 @@ int CountCharacterOccurrences(const signed char* text, signed char value) {
 }
 
 // Width of the first n characters of text (one line cut out of a multi-line string).
-f32 CalculateMultilineTextWidth(GTextFont* font, const char* text, int n) {
+f32 CalculatePrefixTextWidth(GTextFont* font, const char* text, int n) {
     char buffer[2048];
     strncpy(buffer, text, n);
     buffer[n] = 0;
@@ -285,9 +286,9 @@ void CalculateTextBounds(int style, const char* text, f32 x, f32 y, f32* outLeft
             if (s->bitmap_font) width = StyleMaximum(width, (f32)CalculateFontStringWidth(s->bitmap_font, text, n));
             if (s->TextFont()) {
                 if (s->height < 1.0f)
-                    width = StyleMaximum(width, CalculateMultilineTextWidth(s->TextFont(), text, n));
+                    width = StyleMaximum(width, CalculatePrefixTextWidth(s->TextFont(), text, n));
                 else {
-                    width = StyleMaximum(width, (s->height * CalculateMultilineTextWidth(s->text_font, text, n)) /
+                    width = StyleMaximum(width, (s->height * CalculatePrefixTextWidth(s->text_font, text, n)) /
                                                     GetGTextFontHeight(s->text_font));
                 }
             }
@@ -478,10 +479,13 @@ int CalculateStyleTextHeight(int style, const char* text) {
     return imageHeight;
 }
 
-// Old bitmap-font drawing path: draws the stamp frame, then panics if the style has no gtext font.
-void DrawStyledTextWithEffects(int style, int x, int y, const char* text, u32 frame) {
+// The old gxFont text path, called by the DrawCanvas methods (UILabel, ListBox, Input). It draws the stamp frame but
+// never the text: given a text, it panics if the style has no gtext font, and skips the text if it has one. No shipped
+// style loads a stamp (styles.val's stamp names are .art files, which load as art sets), so in the game it draws
+// nothing.
+void DrawStyledCanvasText(int style, int x, int y, const char* text, u32 frame) {
     UIStyleRecordFields* s = GetUIStyle(style);
-    u32 alternate = frame & 1;
+    u32 onLook = frame & 1;
     if (s->stamp) {
         u32 remainder = frame % GetStampFrameCount(s->stamp);
         DrawStampFrame(s->stamp, x, y, remainder, 0);
@@ -501,8 +505,8 @@ void DrawStyledTextWithEffects(int style, int x, int y, const char* text, u32 fr
                 const char* end = strchr(text, 10);
                 int n = end ? (end - text) : (int)strlen(text);
                 FormatAndDrawText(s->bitmap_font, 0, s->alignment_flags,
-                                  x + (alternate ? s->on_offset_x : s->off_offset_x),
-                                  y + (alternate ? s->on_offset_y : s->off_offset_y), text, n);
+                                  x + (onLook ? s->on_offset_x : s->off_offset_x),
+                                  y + (onLook ? s->on_offset_y : s->off_offset_y), text, n);
                 y += height;
                 end = strchr(text, 10);
                 text = end;
@@ -547,21 +551,21 @@ void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, 
     UIStyleRecordFields* s = GetUIStyle(style);
     u8 alpha = 255;
     f32 glow = 0.0f;
-    u32 glowColor = s->foreground_colors[frame];
-    u32 alternate = frame & 1;
-    if ((alternate ? s->on_text_effect : s->off_text_effect) == 1) GetUIPulseGlow(&alpha, &glow, &glowColor, 0);
-    int effect = alternate ? s->on_text_effect : s->off_text_effect;
+    u32 effectColor = s->foreground_colors[frame];
+    u32 onLook = frame & 1;
+    if ((onLook ? s->on_text_effect : s->off_text_effect) == 1) GetUIPulseGlow(&alpha, &glow, &effectColor, 0);
+    int effect = onLook ? s->on_text_effect : s->off_text_effect;
     u32 cycleColor = 0xFFFFFFFF;
     if (effect == 5 || effect == 6) {
         f32 phase = (f32)fmod((double)(2.0f * M_PI * GetElapsedSeconds()), 3.0f * M_PI);
         f32 t = 1.0f;
         if (phase < M_PI) t = 1.0f - (f32)sin((double)phase);
-        if (alternate)
+        if (onLook)
             cycleColor = BlendStyleARGB(s->foreground_colors[3], s->foreground_colors[1], t);
         else
             cycleColor = BlendStyleARGB(s->foreground_colors[2], s->foreground_colors[0], t);
     }
-    // Compute pulse/cycle text effects, then draw the label's image, art set, or colored backdrop.
+    // Draw the picture: the image, else the art set, else, for the "on" look (odd frames) only, a colored backdrop.
     if (s->image) {
         f32 px, py;
         CalculateScreenPositionF(&px, &py, x, y);
@@ -610,7 +614,7 @@ void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, 
                                GetPictureWidth(s->button_art, s->button_picture),
                                GetArtHeight(s->button_art, overlay), overlay, 0xFFFFFFFF);
         }
-    } else if (alternate) {
+    } else if (onLook) {
         f32 px, py;
         CalculateScreenPositionF(&px, &py, x, y);
         if (s->alignment_flags & 16)
@@ -639,8 +643,8 @@ void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, 
             strncpy(line, text, n);
             line[n] = 0;
             f32 px, py;
-            f32 lineX = x + (alternate ? s->on_offset_x : s->off_offset_x);
-            f32 lineY = y + (alternate ? s->on_offset_y : s->off_offset_y);
+            f32 lineX = x + (onLook ? s->on_offset_x : s->off_offset_x);
+            f32 lineY = y + (onLook ? s->on_offset_y : s->off_offset_y);
             CalculateScreenPositionF(&px, &py, lineX, lineY);
             int flags = 0;
             u32 color = s->foreground_colors[frame];
@@ -666,7 +670,7 @@ void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, 
                 case 1:
                 case 4: {
                     f32 scale = GetStyleTextScale(s);
-                    DrawColoredText(line, s->TextFont(), px, py, glowColor, flags, scale, textZ, 1.0f);
+                    DrawColoredText(line, s->TextFont(), px, py, effectColor, flags, scale, textZ, 1.0f);
                     break;
                 }
                 case 5:
@@ -688,7 +692,8 @@ void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, 
 
 // Read styles.val: each "style" node picks a slot by style_index or style_name and overrides the defaults
 // (font, size, alignment, "off" and "on" colors, stamp, ext_art, button picture and position).
-void LoadInputFieldStyles(void) {
+// Nodes with any other name (styles.val has one, style_0) are skipped; the name test ignores case.
+void LoadUIStyleTable(void) {
     UIStyleInputFields defaults = {
         "uifnt.gtx", 25.0f, 20, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 4, 0, 0}, 0, 0xFFFFFFFF, 0.0f, 0.0f, 0xFFFFFFFF};
     defaults.off.foreground = 0xFFD6003C;
@@ -779,6 +784,8 @@ f32 GetStyleTextScale(UIStyleRecordFields* style) {
 
 // Fill a slot from the input fields. Foreground colors 0 to 3 are off, on, off-highlighted and on-highlighted.
 // The resource name picks the picture: ".img" an image, ".art" an art set, anything else a stamp.
+// A .fnt font name gets uifnt.gtx instead. No bitmap font or button art is ever loaded, and button_picture always
+// ends as -1.
 void InitUIStyle(UIStyleRecordFields* style, const UIStyleInputFields* input) {
     style->active = 1;
     style->bitmap_font = 0;
@@ -825,6 +832,7 @@ void InitUIStyle(UIStyleRecordFields* style, const UIStyleInputFields* input) {
 }
 // UI style slots that styles.val may name with style_name (gUIStyleNames); other slots, up to 255, are
 // given by number (style_index). kStyleMax is LookupStyleValue's result for an unknown name.
+// LoadUIStyleTable does not skip it, so a node with an unknown style_name overwrites slot 26.
 enum UIStyleId {
     kStyleButton = 0,
     kStyleCheckBox = 1,

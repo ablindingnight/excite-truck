@@ -448,7 +448,7 @@ void UILabel::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     int frame = Frame();
     const char* text = Text();
-    DrawStyledTextWithEffects(textStyle, textX, textY, text, frame);
+    DrawStyledCanvasText(textStyle, textX, textY, text, frame);
 }
 int UILabel::Frame(void) {
     return 0;
@@ -1657,9 +1657,9 @@ void MutableMulti::Draw(void) {
     gArtSet* previousArrow = GetBlinkerArt(0);
     gArtSet* nextArrow = GetBlinkerArt(1);
     float previousOffset = ObservedArrowOffset(&previousTime), nextOffset = ObservedArrowOffset(&nextTime);
-    float baseX = x + (float)GetStyleMargin(style_id, 0, 3);
+    float baseX = x + (float)GetStyleTextOffset(style_id, 0, 3);
     GetStyledTextWidth(style_id, provider->Current());
-    y -= (float)GetStyleMargin(style_id, 1, 3);
+    y -= (float)GetStyleTextOffset(style_id, 1, 3);
     float previousX = baseX - GetPictureWidth(previousArrow, previousFrame) - previousOffset;
     float nextX = baseX;
     nextX += nextOffset;
@@ -1789,7 +1789,7 @@ void ListBox::DrawCanvas(void* context) {
         drawY = this->top;
         drawX = left;
         const char* label = list->Get(index, 0);
-        DrawStyledTextWithEffects(7, drawX + 2, drawY + row * rowHeight + 2, label, selected | disabled);
+        DrawStyledCanvasText(7, drawX + 2, drawY + row * rowHeight + 2, label, selected | disabled);
     }
 }
 // Draws the visible rows from the view's start in style 7; the selected row highlighted, flagged entries disabled.
@@ -1936,7 +1936,7 @@ void Input::DrawCanvas(void* context) {
     x = left;
     y = top;
     SetCanvasClip((gxCanvas*)context, x, y, x + Width(), bottom);
-    DrawStyledTextWithEffects(font, left, top, buffer, focused != 0);
+    DrawStyledCanvasText(font, left, top, buffer, focused != 0);
     if ((int) focused != 0) {
         CalculateTextCursorPosition(font, buffer, cursor, &cursorX, &cursorY);
         DrawCanvasLine(cursorX + left, cursorY + top + 2, cursorX + left, cursorY + top + 0xC, gColorYellow);
