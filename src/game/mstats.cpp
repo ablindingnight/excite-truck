@@ -1,6 +1,6 @@
 // Records screen: browses the profile's best results by track and event
 // in two lists, with the selected event's statistics beside them.
-// Main type: RecordsState. Talks to: stats, eve, race, ident, uitable, opsound.
+// Main type: RecordsState. Talks to: stats, eve, race, ident, uitable, uianime.
 #include <string.h>
 #include "game/common.h"
 #include "game/mstats.h"
@@ -21,17 +21,14 @@
 
 
 
-// A text grid shown by a menu list element.
 #include "game/uitable.h"
 
 #include "game/statstable.h"
 
-// A menu state; most slots are empty defaults.
 #include "game/menustate.h"
 #include "game/keycode.h"
 
 class RecordsState : public UICustomControl {
-public:
 public:
     RecordsState(void);
     virtual ~RecordsState(void);

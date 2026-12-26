@@ -6,6 +6,7 @@
 class FileFinder;
 class FileSystem;
 
+// The file interface: all pure apart from the empty destructor.
 class File {
 public:
     virtual s32 Read(void* dst, s32 len) = 0;

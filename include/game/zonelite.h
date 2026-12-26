@@ -8,5 +8,6 @@ void UnloadLapModels(void);
 void UpdateAndDrawLapBanner(void);
 void ResetLapStates(void);
 void SetLapBannerLine(const V2* pos, const V2* dir);
+void SetZoneLiteFreeLaps(u8 on);
 
 #endif

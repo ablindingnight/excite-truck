@@ -1,5 +1,5 @@
 // DVD file system (filecd): the disc as a read-only file system and its files,
-// read through an aligned bounce buffer with retries while the drive reports a problem.
+// read through an aligned bounce buffer.
 // Talks to: file (registered there).
 #include "game/file.h"
 #include <string.h>
@@ -11,16 +11,6 @@
 #include <revolution/DVD/dvdfs.h>
 #include <revolution/OS/OSError.h>
 #include <revolution/VI/vi.h>
-
-// DVDCommandBlock: the SDK's.
-
-// DVDFileInfo: the SDK's.
-
-
-class FileSystem;
-
-// The file interface: all pure apart from the empty destructor.
-
 
 extern u8 gDiscReadBuffer[0x20000];  // read buffer
 
@@ -66,8 +56,9 @@ public:
     virtual s32 Size(void) { return size; }
     virtual FileSystem* Disk(void) { return disk; }
     // Reads len bytes from the current position through the shared 0x20000 byte buffer: whole 0x20 byte blocks from a
-    // 4 byte aligned position, at most 0x20000 a call. A failed read is retried while the drive status is not 0.
-    // Returns the bytes copied, 0 when len is 0 or nothing was read, or -1 on failure.
+    // 4 byte aligned position, at most 0x20000 a call. The Wii SDK's DVDReadAsyncPrio always returns 1, so there the
+    // drive-status retry loop never runs and the result is the bytes copied (len, or less when the 0x20000 cap cuts
+    // it), or 0 when len is 0. The 0 and -1 returns after the loop are only for a read call that fails.
     virtual s32 Read(void* dst, s32 len) {
         if (len == 0) {
             return 0;
@@ -165,6 +156,7 @@ public:
         DebugPrint("filecd: open writable not supported (%s)", name);
         return NULL;
     }
+    // Opens the file and seeks to its end, then returns NULL; the FileCD stays open in its node.
     virtual File* OpenAppend(const char* name) {
         FileCD* file = OpenCD(name);
         if (file) {

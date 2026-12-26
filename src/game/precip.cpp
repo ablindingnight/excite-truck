@@ -870,7 +870,6 @@ void RainSystem::Spawn(void) {
     }
 }
 
-// The helper's original structure is unconfirmed.
 static inline u32 MistColorV(const ValVec3& c) { return ARGB(0xFF, Alpha(c.x), Alpha(c.y), Alpha(c.z)); }
 
 // Reads a mist node: "max" points, "size", "center", "rad", "hit", "v", "density", "texture" and "color" (each channel

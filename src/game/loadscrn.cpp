@@ -17,7 +17,6 @@
 
 
 
-// A menu state; most slots are empty defaults.
 #include "game/menustate.h"
 #include "game/mathutil.h"
 

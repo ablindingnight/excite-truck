@@ -984,7 +984,7 @@ BoneCmd* mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n
 }
 
 BoneCmd* NewBoneFrameCmd(int start, const ValMatrix* bone_frames, int n) {
-    return CreateCameraBoneCommand(start, bone_frames, n);
+    return NewBoneMatrixCmd(start, bone_frames, n);
 }
 
 BoneCmd* mrCreateTextureScrollCommand(f32 a, f32 b, f32 c) {

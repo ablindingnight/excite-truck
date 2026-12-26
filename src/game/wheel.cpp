@@ -26,14 +26,6 @@
 #include "game/mathutil.h"
 #include "game/units.h"
 
-
-
-
-struct RPacket;
-struct BodyDesc;
-class CollVolume;
-
-
 // A loose wheel's description.
 struct WheelDesc : RigidDesc {
     f32 radius;  // offset 0x18
@@ -101,20 +93,6 @@ void Wheel::Init(BodyDesc* bd) {
     uses_ground_collision = 1;
     time = 0.0f;
     gLooseWheels[gLooseWheelCount++] = this;
-}
-
-
-static inline void LerpV(RVec3* d, const RVec3* a, const RVec3* b, f32 t) {
-    f32 x = Lerp(a->x, b->x, t);
-    f32 y = Lerp(a->y, b->y, t);
-    f32 z = Lerp(a->z, b->z, t);
-    d->x = x;
-    d->y = y;
-    d->z = z;
-}
-
-static inline RVec3 LerpV(const RVec3& a, const RVec3& b, f32 t) {
-    return RVec3(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t), Lerp(a.z, b.z, t));
 }
 
 

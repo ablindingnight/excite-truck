@@ -5,7 +5,6 @@
 #include "game/cscript.h"
 #include "game/cammgr.h"
 #include "game/gx.h"
-#include "game/cammgr.h"
 #include "game/mem.h"
 #include "game/physics.h"
 #include "game/common.h"
@@ -141,7 +140,7 @@ void InterpolateCameraAnimation(CamRec* cam) {
             if (frame >= 0 && frame <= gScriptMovieEndFrame - gScriptMovieStartFrame &&
                 gScriptMovieStartFrame <= gScriptMovieEndFrame && frame % 2 == 0) {
                 char name[0x100];
-                // The original literal is followed by four extra NUL bytes in .data (cause unknown).
+                // The game's string has four more NUL bytes after it.
                 DebugPrint("script: screenshot on tick %d / %d\0\0\0\0", frame,
                            gScriptMovieEndFrame - gScriptMovieStartFrame);
                 SafeSprintf(name, sizeof(name), "sd:\\%s_%04d.baz", gScriptMovieName, frame / 2);

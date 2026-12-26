@@ -83,7 +83,6 @@ struct StuntPart {
 };
 
 struct StuntEmitters {
-    // Original helper structure unconfirmed.
     void MakeTrail(void) {
         PartParams r;
         r.maxParticles = 0x60;

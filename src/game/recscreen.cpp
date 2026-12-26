@@ -1,5 +1,5 @@
-// Records screen: the records/achievements layout ("records.lyt",
-// "achievements", "tricks", "times", "track") with the car icon textures ("caricons0.tex", ...).
+// Records screen: the records menu ("records.lyt": "achievements", "tricks", "times") and one event's records
+// ("ep_records.lyt"), with the car icon textures ("caricons0.tex", ...).
 // Picks between achievements, tricks and times and opens the matching screen.
 // Talks to: achview, frname, carpick, stats, locale, uidraw.
 #include "game/mem.h"
@@ -182,12 +182,12 @@ void ShowEventRecordsMenu(int event, int difficulty) {
         sMenuEnd,
     };
     MenuDesc desc = {"ep_records.lyt", items, NULL, 0, 0};
-    Window* music = GetActiveWidgetWindow();
-    if (music) {
+    Window* active = GetActiveWidgetWindow();
+    if (active) {
         UIHideGroup(kUIGroupBehindPopup);
     }
     UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
-    if (music) {
+    if (active) {
         UIShowGroup(kUIGroupBehindPopup);
     }
     if (--gCarIconsRefCount == 0) {

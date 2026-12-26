@@ -48,9 +48,9 @@ struct LapState {
 u8 gLapBannerOn;
 u8 gZoneLiteFreeLaps;
 V2 gZoneLinePos;  // line position
-V2 gZoneLineNormal;  // line normal
+V2 gZoneLineNormal;  // line normal: InitLapBanner sets it, nothing reads it
 V2 gZoneLineDir;  // line direction
-s32 gZoneLightTexture = -2;  // light texture
+s32 gZoneLightTexture = -2;  // "zonelite.tex": loaded and forgotten, never drawn
 
 static ValVec3 gZoneLineStart;
 static ValVec3 gZoneLineEnd;
@@ -149,14 +149,14 @@ void UnloadLapModels(void) {
     }
 }
 
-// The helper's original structure is unconfirmed.
 static inline s32 LapShown(int view) {
     return gLapDisplays[view].shown;
 }
 
 // Tracks the drawn view's car's lap, showing the old lap for 3 s after each lap change (a new car or a lower lap shows
 // at once), and draws the banner model at gZoneLineMatrix: "finish.mod" once the shown lap reaches the race's laps (or
-// with free laps on), else "start.mod", "lap2.mod" or "lap3.mod" for laps 0 to 2. Nothing when gLapBannerOn is 0.
+// with free laps on), else "start.mod", "lap2.mod" or "lap3.mod" for laps 0 to 2, and none for later laps. Nothing
+// when gLapBannerOn is 0.
 void UpdateAndDrawLapBanner(void) {
     if (!gLapBannerOn) {
         return;

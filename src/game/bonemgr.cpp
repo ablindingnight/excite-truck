@@ -1,6 +1,6 @@
-// Bone manager: bone pose commands built in a 100K stack allocator ("StackAlloc", each block framed by
-// a used marker and its size) - a set of vectors or matrices for a range of bone slots, optionally with
-// a list of extra words - and applied by copying them into the shared bone vector/matrix/word tables.
+// Bone manager: bone pose commands built in a 100K stack allocator ("StackAlloc" named "BoneHandleAlloc", each
+// block framed by a used marker and its size) - a set of vectors or matrices for a range of bone slots, optionally
+// with a list of extra words - and applied by copying them into the shared bone vector/matrix/word tables.
 // Applying no command applies the default pose (80 zero vectors).
 // Called by: animobj, carmodel, drsurf, gmat, gx, model.
 #include "game/bonemgr.h"
@@ -66,7 +66,7 @@ struct BoneWords {
 // A pose command; the vectors or matrices follow the header.
 struct BoneCmd {
     u8* Data(void) { return (u8*)(this + 1); }
-    s32 type;          // offset 0x0
+    s32 type;          // offset 0x0, always 7; never read
     s32 start;         // offset 0x4
     s32 count;         // offset 0x8
     s32 mtx;           // offset 0xC
@@ -122,10 +122,10 @@ public:
 
 u8 gBoneWordsChanged;
 BoneMgr* gBoneManager;
-BoneCmd* gLastBoneCmd;
+BoneCmd* gLastBoneCmd;  // set by ApplyBoneCmd, never read
 ValMatrix gBoneMatrices[22];
 RVec3 gBoneVectors[81];
-Mtx33 gBoneIdentityMatrix;
+Mtx33 gBoneIdentityMatrix;  // set to identity by InitializeBoneManager, never read
 u32 gBoneWords[4];
 
 void CopyBoneVectors(int start, const RVec3* src, int n) {
@@ -161,6 +161,8 @@ void FreeBoneMgr(void) {
     gBoneManager = 0;
 }
 
+// Empties the command allocator and marks the default pose to be built again; BeginGxFrame calls it at each frame
+// start. The constructor leaves rest, flag and dirty unset; they are first set here.
 void ResetBoneMgr(void) {
     BoneMgr* m = gBoneManager;
     m->alloc.used = 0;
@@ -190,7 +192,7 @@ BoneCmd* NewBoneVectorCmd(int start, const ValVec3* v, int n) {
     return m->NewCmd(start, v, n, sizeof(RVec3), 0, 0);
 }
 
-BoneCmd* CreateCameraBoneCommand(int start, const ValMatrix* v, int n) {
+BoneCmd* NewBoneMatrixCmd(int start, const ValMatrix* v, int n) {
     BoneMgr* m = gBoneManager;
     return m->NewCmd(start, v, n, sizeof(ValMatrix), 1, 0);
 }

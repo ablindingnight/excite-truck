@@ -10,7 +10,7 @@ void FreeBoneMgr(void);
 void ResetBoneMgr(void);
 BoneCmd* NewBoneVectorCmdWithWords(int start, const ValVec3* v, int n, int wstart, const u32* w, int wn);
 BoneCmd* NewBoneVectorCmd(int start, const ValVec3* v, int n);
-BoneCmd* CreateCameraBoneCommand(int start, const ValMatrix* v, int n);
+BoneCmd* NewBoneMatrixCmd(int start, const ValMatrix* v, int n);
 BoneCmd* NewTextureScrollCmd(f32 a, f32 b, f32 c);
 void ApplyBoneCmd(BoneCmd* command);
 void SetBillboardBoneVectors(const ValMatrix* frame);
