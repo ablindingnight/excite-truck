@@ -2,7 +2,8 @@
 // ("moveout_timer_f", "pass_hys_min", ...), wake/sleep/pit/wreck messages, racing-line following,
 // passing and pushing, overheat and turbo management, and the per-frame steering and throttle.
 // The AIDriver object is 0x30C bytes.
-// Run each tick by UpdateAiDrivers, which StepCarBodies (carbody.cpp) calls through UpdateAiDriversHook.
+// Run on odd physics frames only, by UpdateAiDrivers, which StepCarBodies (carbody.cpp) calls through
+// UpdateAiDriversHook.
 // Talks to: idealline, proxer (nearby cars), aiobst, orbit (rubber-banding), deity, carbody.
 #include "game/orbit.h"
 #include "game/vec3_inl.h"
@@ -114,14 +115,14 @@ f32 gAiMinOverheatTime;
 f32 gAiMaxOverheatTime;
 AIVec lbl_80434A10;  // never used
 
-// How far v is along the ramp that starts at lo and is range long (0 at lo, 1 at lo + range). Three users: the two
-// line-switch blends and the steering scale.
+// How far v is along the ramp that starts at lo and is range long (0 at lo, 1 at lo + range). Three users, all the
+// 1.5 s line-switch blend: the speed, the position and the lateral offset.
 static inline f32 AiRamp(f32 v, f32 lo, f32 range) { return (v - lo) / range; }
 
 #include "game/idriver_inl.h"
 
-// A driver that keeps itself in gAiDriverList: its out-of-line destructor unregisters it. IDriver's Init, Connect and
-// Stop stay pure, as does v48.
+// A driver for gAiDriverList; nothing adds to that list, and the out-of-line destructor only removes it. IDriver's
+// Init, Connect and Stop stay pure, as does v48.
 class ListedDriver : public IDriver {
 public:
     virtual ~ListedDriver(void);
@@ -185,13 +186,13 @@ int GetAiTalkFlag(AIDriver* d, int car) {
     return 0;
 }
 
-f32 CalculateAiLookaheadTime(f32 t, f32 a, f32 b, f32 len) {
-    f32 k = Clamp(1.0f - t / len, 0.0f, 1.0f);
+f32 CalculateAiLookaheadTime(f32 curvature, f32 a, f32 b, f32 len) {
+    f32 k = Clamp(1.0f - curvature / len, 0.0f, 1.0f);
     return Lerp(a, b, k);
 }
 
-f32 GetAITemperance(f32 t, f32 len) {
-    f32 x = 1.0f - t / len;
+f32 GetAITemperance(f32 curvature, f32 len) {
+    f32 x = 1.0f - curvature / len;
     f32 lo = gAiMinTemperance;
     return Clamp(x, lo, 1.0f);
 }
@@ -263,12 +264,12 @@ void ToAiCarLocalXZ(AIDriver* driver, V2* v) { TransformPointToLocalXZ(v, v, &dr
 
 // Notes times.bumped when a 'PCAR' body bumps the car. Under DbgFlag(0x20) a hard bump makes that car rival, and
 // a second one from rival kicks it upward and clears rival.
-void AIDriver::OnImpulse(const RVec3* pt, const RVec3* imp, int a, u8* other) {
+void AIDriver::OnImpulse(const RVec3* impulse, const RVec3* at, int kind, u8* other) {
     int isCar = other && ((RigidBody*)other)->type == 'PCAR';
     if (isCar) {
         times.bumped = now.time;
         if (DbgFlag(0x20)) {
-            f32 impulse_length_sq = PSVECDotProduct(pt, pt);
+            f32 impulse_length_sq = PSVECDotProduct(impulse, impulse);
             if (impulse_length_sq > 562500.0f) {
                 s32 id = ((CarBody*)other)->index;
                 s32 cur = rival;
@@ -276,7 +277,7 @@ void AIDriver::OnImpulse(const RVec3* pt, const RVec3* imp, int a, u8* other) {
                     CarBody* car = GetRaceCarRec(cur);
                     f32 up_impulse = 2000.0f + impulse_length_sq / 5000.0f;
                     up_impulse = MaxF(up_impulse, 5000.0f);
-                    car->AddImpulse(1.0f, RVec3(500.0f, up_impulse, 500.0f), *imp);
+                    car->AddImpulse(1.0f, RVec3(500.0f, up_impulse, 500.0f), *at);
                     rival = -1;
                 } else {
                     rival = id;
@@ -305,9 +306,10 @@ void AIDriver::OnPlaced(void) {
     wander.t0 = gPhysicsTime;
 }
 
-// On a hit: raises hitBrake for a 'PCAR' ahead moving askew over 10 mph or a crossing car, and stuck for kind 0x3EA
-// or a kind under 1000 pushing back under 50 mph (0x6D: under 5 mph, not mode 1); 0x6D also clears talk.f2.
-void AIDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
+// On a hit: raises hitBrake for a 'PCAR' ahead moving askew over 10 mph or a crossing car, and stuck for kind 1002
+// (0x3EA, the 'spring' surface) or a kind under 1000 pushing back under 50 mph (0x6D: under 5 mph, not mode 1); 0x6D
+// also clears talk.f2.
+void AIDriver::OnHit(const RVec3* force, const RVec3* at, int kind, u8* other) {
     if (other) {
         RigidBody* other_body = (RigidBody*)other;
         if (other_body->type == 'PCAR') {
@@ -328,8 +330,8 @@ void AIDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
             hitBrake += 0.1f;
         }
     }
-    if (kind < 1000 && PSVECDotProduct(dir, &body->world.rot.z) < 0.0f) {
-        RVec3 n = *dir;
+    if (kind < 1000 && PSVECDotProduct(force, &body->world.rot.z) < 0.0f) {
+        RVec3 n = *force;
         SafeNormalizeVector(&n);
         if (FAbs(PSVECDotProduct(&n, &body->world.rot.z)) > 0.5f) {
             f32 v = now.speed;
@@ -374,18 +376,18 @@ AICommand gAICommands[4] = {
 
 // The "wreck" entry of gAICommands: an impulse along world z, applied 10 along world x from the car, so it also turns.
 void AIDriver::Wreck(void) {
-    RVec3 pos;
+    RVec3 impulse;
     RVec3 at;
-    RVec3 imp;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = Lbf(3000.0f);
+    RVec3 offset;
+    impulse.x = 0.0f;
+    impulse.y = 0.0f;
+    impulse.z = Lbf(3000.0f);
     CarBody* car = body;
-    imp.x = 10.0f;
-    imp.y = 0.0f;
-    imp.z = 0.0f;
-    AddVec3(&at, car->world.pos, imp);
-    body->AddImpulse(1.0f, pos, at);
+    offset.x = 10.0f;
+    offset.y = 0.0f;
+    offset.z = 0.0f;
+    AddVec3(&at, car->world.pos, offset);
+    body->AddImpulse(1.0f, impulse, at);
 }
 
 // AIDriver::AIDriver (aidriver.cpp's new AIDriver calls it).
@@ -795,24 +797,25 @@ void RefreshAiDrivingState(AIDriver* driver) {
 
 
 
-// Target lateral offset: the lane blend (plus the wander), scaled by the throttle response, pushed back when
-// the car is over the lane edge and finally clamped to the track width.
-f32 GetAiSideOffset(AIDriver* driver, f32 t, int steer) {
-    f32 wander;
+// Target lateral offset: the lane blend (plus the wander), scaled by the temperance (GetAITemperance), pushed back
+// when the car is over the lane edge and finally clamped to the track width. Its one caller passes steer 0, so the
+// lane push and the clamp never run.
+f32 GetAiSideOffset(AIDriver* driver, f32 curvature, int steer) {
+    f32 orbitWander;
     f32 out = 0.0f;
     driver->wander.cur = LerpClamped(driver->wander.start, driver->wander.tgt,
                                      (driver->now.time - driver->wander.t0) / driver->wander.dur);
-    f32 k = GetOrbitSideOffset(driver->index, &wander);
-    driver->wander.cur = Lerp(driver->wander.cur, wander, k);
-    f32 slow = gAiMoveoutFactor * (5.0f * gAiCarWidth * driver->tuning.cur.moveout);
-    f32 fast = 1.5f * gAiCarWidth * gAiYellowMoveoutFactor;
-    f32 resp = GetAITemperance(t, driver->line_length);
+    f32 k = GetOrbitSideOffset(driver->index, &orbitWander);
+    driver->wander.cur = Lerp(driver->wander.cur, orbitWander, k);
+    f32 moveout = gAiMoveoutFactor * (5.0f * gAiCarWidth * driver->tuning.cur.moveout);
+    f32 yellowMoveout = 1.5f * gAiCarWidth * gAiYellowMoveoutFactor;
+    f32 temperance = GetAITemperance(curvature, driver->line_length);
     int calm = IsCalm(driver);
     f32 gain;
     if (calm) {
-        gain = resp * slow;
+        gain = temperance * moveout;
     } else {
-        gain = resp * fast;
+        gain = temperance * yellowMoveout;
     }
     f32 push = 0.0f;
     if (steer && driver->aim.valid) {
@@ -843,7 +846,7 @@ f32 GetAiSideOffset(AIDriver* driver, f32 t, int steer) {
 }
 
 
-void LerpRVec3(AIDriver* d, AITarget* out, AITarget* a, AITarget* b, f32 t) {
+void LerpAiTarget(AIDriver* d, AITarget* out, AITarget* a, AITarget* b, f32 t) {
     V2 c = V2C(Lerp(a->x, b->x, t), Lerp(a->y, b->y, t));
     out->x = c.x;
     out->y = c.y;
@@ -866,7 +869,7 @@ f32 PingPongSmoothStep(f32 a, f32 b, f32 p, f32 x) {
 
 class CenterLine;
 
-void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t);
+void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 curvature);
 
 
 // The speed bonus toward another car: n . (a - b). A template.
@@ -879,8 +882,8 @@ f32 DotDiff(const V* n, const V* a, const V* b) {
 
 // The grid (mode 1) target: the line target moved grid.lane sideways, at the pit speed paced on grid.ahead (or,
 // with none, another such car), plus a per-car wobble; then deity->GetGridTarget.
-void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 t) {
-    ComputeAiTargetLine(driver, target, t);
+void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 curvature) {
+    ComputeAiTargetLine(driver, target, curvature);
     DState* g = driver->now.state;
     f32 grid_lane = g->grid.lane;
     target->x = target->x + driver->drive.lineSide.x * grid_lane;
@@ -920,7 +923,7 @@ void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 t) {
     }
     target->speed =
         target->speed + PingPongSmoothStep(-Mph(2.0f), Mph(2.0f), 5.0f, driver->now.time + 1.72f * driver->index);
-    target->k = 0.7f;
+    target->lookaheadTime = 0.7f;
     if (driver->body->link == 0) {
         target->speed = 0.0f;
         driver->flags |= kAiNoLostTime;
@@ -932,8 +935,8 @@ void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 t) {
 
 f32 GetAiDriverSkill(AIDriver* driver) { return GetAiRaceSkill(driver->index); }
 
-f32 CalculateAiLookaheadTime(f32 t, f32 a, f32 b, f32 len);
-f32 GetAiSideOffset(AIDriver* driver, f32 t, int steer);
+f32 CalculateAiLookaheadTime(f32 curvature, f32 a, f32 b, f32 len);
+f32 GetAiSideOffset(AIDriver* driver, f32 curvature, int steer);
 f32 GetAiDriverSkill(AIDriver* driver);
 
 
@@ -947,13 +950,13 @@ static inline f32 InitialLineCurvature(AIDriver* driver, LineInfo* prm) {
     return Lerp(point.seg->curvature, NextPoint(&point)->curvature, point.t);
 }
 
-// Picks the initial lookahead distance and base target speed from line curvature.
+// Sets target->lookaheadTime from the line's curvature and returns the lookahead distance (at least params.minDist).
 static inline f32 InitialTargetDistance(AIDriver* driver, AITarget* target) {
     LineInfo* prm = driver->line;
     f32 curvature = InitialLineCurvature(driver, prm);
-    target->k = driver->tuning.cur.lookahead * CalculateAiLookaheadTime(curvature, prm->params.minT,
+    target->lookaheadTime = driver->tuning.cur.lookahead * CalculateAiLookaheadTime(curvature, prm->params.minT,
                                                  prm->params.maxT, driver->ideal->GetLine()->Length(3));
-    f32 ahead = target->k * driver->now.speed;
+    f32 ahead = target->lookaheadTime * driver->now.speed;
     ahead = MaxF(driver->line->params.minDist, ahead);
     return ahead;
 }
@@ -1043,7 +1046,7 @@ static inline void ChaseLineTargets(AIDriver* driver, AITarget* target) {
 // The AI's line target: the line point at a lookahead set by the curvature (kept in aim) and the speed at 0.65 of
 // it, scaled by skill and eased down while held or in mode 3, plus the side offset; with DbgFlag(0x20) it chases the
 // rival when near (ChaseLineTargets). Then deity->GetDriveTarget.
-void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t) {
+void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 curvature) {
     f32 ahead = InitialTargetDistance(driver, target);
     driver->TargetLineAhead(ahead, target, &target->speed, &driver->aim.offset);
     driver->aim.pos = *target;
@@ -1055,7 +1058,7 @@ void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t) {
             target->speed *
             Lerp(1.0f, 0.8f, LerpRange(driver->times.held, driver->times.held + 10.0f, 0.0f, 1.0f, driver->now.time));
     }
-    f32 side = GetAiSideOffset(driver, t, 0);
+    f32 side = GetAiSideOffset(driver, curvature, 0);
     target->x += driver->drive.lineSide.x * side;
     target->y = target->y + driver->drive.lineSide.y * side;
     if (driver->mode == kAiModeFinished) {
@@ -1068,8 +1071,8 @@ void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t) {
     driver->deity->GetDriveTarget(target, &target->speed, &driver->flags);
 }
 
-void ComputeAiOffsetTargetLine(AIDriver* driver, AITarget* target, f32 t) {
-    ComputeAiTargetLine(driver, target, t);
+void ComputeAiOffsetTargetLine(AIDriver* driver, AITarget* target, f32 curvature) {
+    ComputeAiTargetLine(driver, target, curvature);
     f32 lane_offset = driver->startLane;
     target->x = target->x + driver->drive.lineSide.x * lane_offset;
     target->y = target->y + driver->drive.lineSide.y * lane_offset;
@@ -1086,7 +1089,7 @@ void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos);
 void ComputeAiDriveTarget(AIDriver* driver, AITarget* target) {
     driver->flags = 0;
     f32 dt = driver->now.time - driver->lines.switchTime;
-    f32 t;
+    f32 curvature;
     bool blend = dt < 1.5f;
     if (blend) {
         f32 k = dt / 1.5f;
@@ -1096,20 +1099,20 @@ void ComputeAiDriveTarget(AIDriver* driver, AITarget* target) {
         IdealPoint* bn = b->next;
         f32 va = Lerp(a->curvature, an->curvature, driver->lines.cur.il.t);
         f32 vb = Lerp(b->curvature, bn->curvature, driver->lines.prev.il.t);
-        t = Lerp(vb, va, k);
+        curvature = Lerp(vb, va, k);
     } else {
         IdealPoint* a = driver->lines.cur.il.seg;
-        t = Lerp(a->curvature, a->next->curvature, driver->lines.cur.il.t);
+        curvature = Lerp(a->curvature, a->next->curvature, driver->lines.cur.il.t);
     }
     if (driver->mode == kAiModeGrid) {
-        ComputeAiGridTarget(driver, target, t);
+        ComputeAiGridTarget(driver, target, curvature);
     } else {
-        ComputeAiTargetLine(driver, target, t);
+        ComputeAiTargetLine(driver, target, curvature);
         if (driver->now.time - driver->times.start < driver->startBlend) {
             AITarget tmp = *target;
-            ComputeAiOffsetTargetLine(driver, &tmp, t);
+            ComputeAiOffsetTargetLine(driver, &tmp, curvature);
             f32 k = (driver->now.time - driver->times.start) / driver->startBlend;
-            LerpRVec3(driver, target, &tmp, target, Sq(k));
+            LerpAiTarget(driver, target, &tmp, target, Sq(k));
         }
     }
     BlendAiToPitLine(driver, target);
@@ -1223,18 +1226,18 @@ void PickAiSideOffset(AIDriver* driver, f32 side_hint) {
     if (!(driver->wander.next < driver->now.time) && side_hint == 0.0f) {
         return;
     }
-    bool on = GetPhysicsRaceOpts()->type != kEventZone;
-    if (on) {
-        int one = driver->mode == kAiModeGrid;
+    bool wanderOn = GetPhysicsRaceOpts()->type != kEventZone;
+    if (wanderOn) {
+        int onGrid = driver->mode == kAiModeGrid;
         f32* tbl;
-        if (one) {
+        if (onGrid) {
             tbl = sAiWanderTiming + 3;
         } else {
             tbl = sAiWanderTiming;
         }
         driver->wander.t0 = driver->now.time;
         driver->wander.next = GetRandomFloatInRange(3, tbl[0], tbl[1]);
-        if (!one) {
+        if (!onGrid) {
             driver->wander.next *= gAiMoveoutTimerFactor;
         }
         f32 current = driver->wander.cur;
@@ -1244,7 +1247,7 @@ void PickAiSideOffset(AIDriver* driver, f32 side_hint) {
         driver->wander.start = current;
         driver->wander.next = next;
         driver->wander.dur = tbl[2];
-        if (one) {
+        if (onGrid) {
             driver->wander.tgt = GetRandomFloatInRange(3, -0.5f, 0.5f);
         } else {
             driver->wander.tgt = GetRandomFloatInRange(3, -1.0f, 1.0f);
@@ -1292,9 +1295,9 @@ void UpdateAiStuckState(AIDriver* driver) {
     driver->tick++;
 }
 
-// True when the driver had a line segment and the car has moved onto a different one.
-static inline bool SegChanged(AIDriver* driver, IdealLineRes* seg) {
-    return driver->lines.cur.line && driver->lines.cur.line != seg;
+// True when the driver had a line and the car has moved onto a different line.
+static inline bool LineChanged(AIDriver* driver, IdealLineRes* line) {
+    return driver->lines.cur.line && driver->lines.cur.line != line;
 }
 
 // Copies deity->Line() into lines.cur (and line, line_length, turn); on a line change the old one goes to
@@ -1305,7 +1308,7 @@ void UpdateAiLinePosition(AIDriver* driver, f32 at_time) {
     driver->line = pos->line->blips;
     driver->turn = IdealPointTurnsCounterclockwise(pos->il.seg);
     CarBody* car = driver->body;
-    bool changed = SegChanged(driver, pos->line);
+    bool changed = LineChanged(driver, pos->line);
     if (changed) {
         driver->lines.prev = driver->lines.cur;
         driver->lines.switchTime = gPhysicsTime;
@@ -1538,8 +1541,8 @@ struct CarList {
     void Add(AIDriver* driver) { cars[count++] = driver; }
 };
 
-// Updates every active AI driver: paused/scripted ones only get the base update and path step, the rest
-// run the full pipeline; then each listed driver's v48.
+// Updates every active AI driver: paused or asleep ones are refreshed and idled (full brake, no throttle or steering,
+// out of the proxer); the rest run the full pipeline. The v48 loop never runs: nothing adds to gAiDriverList.
 void UpdateAiDrivers(void) {
     CarList full;
     CarList hold;
@@ -1552,7 +1555,7 @@ void UpdateAiDrivers(void) {
     paused = IsPhysicsFrozen();
     for (i = 0; i < kRaceCarSlots; i++) {
         driver = gAiDrivers[i];
-        if (driver && EvaluateBuildQueryCase(i) && driver->connected) {
+        if (driver && IsAiUpdateFrame(i) && driver->connected) {
             if (paused || driver->asleep) {
                 hold.Add(driver);
             } else {
@@ -1676,7 +1679,7 @@ int CheckFollowTarget(AIDriver* driver, const NearCar* nearby_car);
 int ConsiderAvoidTarget(AIDriver* driver, const NearCar* nearby_car);
 int ConsiderPassTarget(AIDriver* driver, const NearCar* nearby_car);
 
-// How many nearby cars each check may react to per frame.
+// How many nearby cars each check may react to per frame. The follow budget is 0, so CheckFollowTarget never runs.
 struct NearBudget {
     s32 avoid;
     s32 follow;
@@ -1798,21 +1801,21 @@ f32 DotVec2Difference(const V2* n, const V2* a, const V2* b);
 
 
 // Above 10 mph, asks FindAIObstacleGap for a gap point. When there is one it replaces target_pos, the time is noted
-// (the current time, at most the last time + 4 frames, then at least now - 0.9), obstacle_offset becomes the car-
-// direction component of (gap - old target) and flag 0x800 is set (0x40 too when the raw speed is above 40). When
-// there is none, for 0.9 s after the last one target_pos is pushed along the car's direction by obstacle_offset
+// (the current time, at most the last time + 4 frames, then at least now - 0.9), obstacle_offset becomes the component
+// of (gap - old target) along the car's x (sideways) axis and flag 0x800 is set (0x40 too when the raw speed is above
+// 40). When there is none, for 0.9 s after the last one target_pos is pushed along that axis by obstacle_offset
 // fading out.
 void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos) {
     if (driver->now.speed > Mph(10.0f)) {
         s32 o = GetOrbitSuicide(driver->index);
         CarBody* car = driver->body;
         V2 hit;
-        V2C dir;
-        dir.SetXZ(car->world.rot.x);
-        f32 l = (f32)sqrt(Len2(dir.x, dir.y));
+        V2C side;
+        side.SetXZ(car->world.rot.x);
+        f32 l = (f32)sqrt(Len2(side.x, side.y));
         l = MaxF(0.01f, l);
         f32 inv = 1.0f / l;
-        ScaleVector2f(&dir, &dir, inv);
+        ScaleVector2f(&side, &side, inv);
         if (FindAIObstacleGap(driver->body, &hit, 0, o)) {
             f32 t = driver->now.time;
             f32 lo = t - 0.9f;
@@ -1820,7 +1823,7 @@ void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos) {
             t = MinF(t, hi);
             t = MaxF(t, lo);
             driver->times.last_obstacle_time = t;
-            driver->obstacle_offset = DotVec2Difference(&dir, &hit, target_pos);
+            driver->obstacle_offset = DotVec2Difference(&side, &hit, target_pos);
             *target_pos = hit;
             if (driver->now.speed > 40.0f) {
                 driver->flags |= kAiNoThrottle;
@@ -1830,8 +1833,8 @@ void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos) {
             f32 dt = driver->now.time - driver->times.last_obstacle_time;
             if (dt < 0.9f) {
                 f32 k = driver->obstacle_offset * (1.0f - dt / 0.9f);
-                target_pos->x = target_pos->x + dir.x * k;
-                target_pos->y = target_pos->y + dir.y * k;
+                target_pos->x = target_pos->x + side.x * k;
+                target_pos->y = target_pos->y + side.y * k;
             }
         }
     }
@@ -1972,7 +1975,7 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
         V2 ex;
         V2 tgt;
         AddScaled(&tgt, &line->drive.linePos, at, &line->drive.lineSide);
-        // The game copies the point here and never reads the copy (perhaps left from the blend tested above).
+        // The game copies the point here and never reads the copy.
         ex = tgt;
         static_cast<V2&>(*target) = LerpV2(*target, tgt, driver->avoid.weight);
     }
@@ -2020,7 +2023,7 @@ int CheckFollowTarget(AIDriver* driver, const NearCar* nearby_car) {
 }
 
 // Counts a follow candidate in tail.count and, when tail is unset or prediction_time is sooner than tail.time,
-// notes the time and fills tail with it (if the car has an ideal follower).
+// notes the time and fills tail with it (if the car has an ideal follower). Never runs: see kNearBudget.
 void ConsiderFollowTarget(AIDriver* driver, s32 id, f32 prediction_time, f32 predicted_side, f32 relative_speed) {
     driver->tail.count++;
     int ok = 1;
@@ -2050,7 +2053,7 @@ static inline int SignDiffers(f32 a, f32 b) { return SignBit(a) != SignBit(b); }
 
 // Following: while the driver tails another car (tail.valid), pick the side to pass on, ease the lateral line toward a
 // point beside it and match its speed; then pull the target point toward the follow line by the follow weight,
-// which fades out once the car is no longer close.
+// which fades out once the car is no longer close. The tail.valid branch never runs: nothing sets tail.valid.
 
 void SteerAroundFollowedCar(AIDriver* driver, AITarget* target) {
     int fade = 1;
@@ -2133,15 +2136,15 @@ int ConsiderPassTarget(AIDriver* driver, const NearCar* nearby_car) {
         f32 lim = gAiCarLength + 5.0f * gAiCarLength;
         f32 k = IsCalm(driver) ? 0.5f : 1.0f;
         f32 lateralVelocity = nearby_car->vel.x;
-        f32 z = AddScaledF(nearby_car->rel.x, lateralVelocity, k);
+        f32 predictedSide = AddScaledF(nearby_car->rel.x, lateralVelocity, k);
         driver->pass.prediction_time = k;
-        f32 x = AddScaledF(nearby_car->rel.y, nearby_car->vel.y, k);
+        f32 predictedAhead = AddScaledF(nearby_car->rel.y, nearby_car->vel.y, k);
         bool ahead = nearby_car->rel.y > 0.5f * gAiCarLength;
-        // The predicted distance x is under six car lengths ahead and no more than five behind.
-        bool in_window = x < lim && x > -5.0f * gAiCarLength && ahead;
-        bool aligned = FAbs(z) < hi;
+        // The predicted distance predictedAhead is under six car lengths ahead and no more than five behind.
+        bool in_window = predictedAhead < lim && predictedAhead > -5.0f * gAiCarLength && ahead;
+        bool aligned = FAbs(predictedSide) < hi;
         if (IsAwake(nearby_car->other) && in_window && aligned) {
-            SetAiPassTarget(driver, nearby_car, nearby_car->rel.y, x);
+            SetAiPassTarget(driver, nearby_car, nearby_car->rel.y, predictedAhead);
             r = 1;
         }
     }
@@ -2166,8 +2169,8 @@ void SetAiPassTarget(AIDriver* driver, const NearCar* nearby_car, f32 distance, 
 }
 
 
-// Lane blending while passing: eases the target lines towards the pass line (by how far into the pass zone the
-// car is) and, when the pass slows down, nudges the lateral offset away from the other car.
+// While passing: eases the target speed toward the other car's and the lookahead time toward the pass's prediction
+// time, as the predicted gap (pass.nextDist) closes to one car length; then nudges the lateral offset away from it.
 void UpdateAiPass(AIDriver* driver, AITarget* target) {
     if (driver->pass.hold > 0) {
         driver->pass.hold--;
@@ -2182,11 +2185,12 @@ void UpdateAiPass(AIDriver* driver, AITarget* target) {
         bool ok = !driver->tail.valid || driver->tail.car != driver->pass.car;
         if (driver->pass.car != driver->rival && ok) {
             if ((f32)AbsD(driver->pass.side) < gAiPushLatSensitivity * gAiCarWidth) {
-                // Ease the speed and the line weight towards the pass, by how far into the pass zone the car is.
+                // Ease the speed and the lookahead time towards the pass, by how far into the pass zone the car is.
                 f32 target_speed = target->speed;
                 driver->pass.speed = target->speed =
                     LerpRange(lo, hi, driver->pass.carSpeed, target_speed, driver->pass.nextDist);
-                target->k = LerpRange(lo, hi, driver->pass.prediction_time, target->k, driver->pass.nextDist);
+                target->lookaheadTime =
+                    LerpRange(lo, hi, driver->pass.prediction_time, target->lookaheadTime, driver->pass.nextDist);
                 if (driver->avoid.right.valid) {
                     driver->pass.hold = 30;
                 }
@@ -2232,19 +2236,21 @@ void CheckAiCrowdedSides(AIDriver* driver) {
 
 
 
-// The AI driver's per-frame controls: steering toward the line (or the recovery steer when it is far off), the
-// throttle/brake/gear from CalculateThrottleBrakeSplit with speed caps, launch and pit overrides, the reverse-out push, the
-// turbo decision and an extra downhill push along the ground when the car is over the turbo speed.
+// The AI driver's per-frame controls: steering toward the line (or, when the target is not more than 1 m ahead, the
+// steer by its sideways offset), the throttle/brake/gear from CalculateThrottleBrakeSplit with speed caps, launch and
+// pit overrides, the reverse-out push, the turbo decision and an extra downhill push along the ground when the car is
+// over the turbo speed.
 void UpdateAiCarControls(AIDriver* d) {
     f32 zero;
     f32 throttle = 1.0f;
     zero = 0.0f;
     f32 brake = 0.0f;
     f32 steer;
-    // Choose steering (wide recovery vs target line) and split throttle, brake, and gear.
+    // Steer by angle when the target is more than 1 m ahead, else by the target's sideways offset with no turbo; then
+    // split throttle, brake and gear.
     int rev = d->drive.target.speed < zero;
-    int wide = rev ? d->drive.target.y < -1.0f : d->drive.target.y > 1.0f;
-    if (wide) {
+    int targetAhead = rev ? d->drive.target.y < -1.0f : d->drive.target.y > 1.0f;
+    if (targetAhead) {
         V2 v;
         v.x = 0.0f;
         v.y = 1.0f;
@@ -2272,7 +2278,7 @@ void UpdateAiCarControls(AIDriver* d) {
     s32 sign = 1;
     CarBody* car = d->body;
     CalculateThrottleBrakeSplit(&throttle, &brake, &sign, d->drive.target.speed,
-                                PSVECDotProduct(&car->mtx.rot.z, &car->vel), d->drive.target.k);
+                                PSVECDotProduct(&car->mtx.rot.z, &car->vel), d->drive.target.lookaheadTime);
     f32 handbrake = 0.0f;
     if (d->mode == kAiModeGrid && GetGreenFlagTime() < d->now.time) {
         brake = 0.0f;

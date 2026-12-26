@@ -45,7 +45,7 @@ struct LogoMotion {
 
 void UIHideGroup(s32 group);
 void UIShowGroup(s32 group);
-void UIMoveGroup(s32 group, s32 x, s32 y);
+void UIMoveGroup(s32 group, s32 dx, s32 dy);
 f32 GetUIFrameTime(void);
 
 // A menu widget that eases into place over `time` seconds (0x60 bytes): the thank-you screen's logo

@@ -25,8 +25,8 @@ public:
     virtual void Update(void);
     virtual void Reset(void);
     virtual void PostRace(void);
-    virtual void OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other);
-    virtual void OnImpulse(const RVec3* pt, const RVec3* imp, int a, u8* other);
+    virtual void OnHit(const RVec3* force, const RVec3* at, int kind, u8* other);
+    virtual void OnImpulse(const RVec3* impulse, const RVec3* at, int kind, u8* other);
     virtual void Lap(void);
     virtual void OnPlaced(void);
 };

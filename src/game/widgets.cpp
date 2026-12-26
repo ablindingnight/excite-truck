@@ -484,7 +484,7 @@ CheckBox::CheckBox(int x, int y, const char* text, bool* flag, int style_id)
 int CheckBox::HandleKey(int key) {
     return UIWidget::HandleKey(key);
 }
-gText::gText(int x, int y, int width, UIImage* value, void* watched) : UIImageButton(x, y, width, 0, 0, value) {
+gText::gText(int x, int y, int kind, UIImage* value, void* watched) : UIImageButton(x, y, kind, 0, 0, value) {
     this->watched = (int*)watched;
     if (watched) AddNotify(0, watched, 4);
 }
@@ -761,16 +761,17 @@ void BackWidget::Close(void) {
     active = 0;
 }
 // An image button for one choice of the watched int: value is this button's choice number.
-RadioButton::RadioButton(int x, int y, int kind, void* watched, UIImage* child) : UIImageButton(x, y, 0, 0, 0, child) {
+RadioButton::RadioButton(int x, int y, int value, void* watched, UIImage* child)
+    : UIImageButton(x, y, 0, 0, 0, child) {
     this->watched = (int*)watched;
-    value = kind;
+    this->value = value;
     if (watched) AddNotify(0, watched, 4);
 }
 int RadioButton::HandleKey(int key) {return UIWidget::HandleKey(key);}
 // Like RadioButton; the tab whose value equals the watched int shows its window group and the other tabs hide theirs.
-TabButton::TabButton(int x, int y, int kind, void* watched, UIImage* child) : UIImageButton(x, y, 0, 0, 0, child) {
+TabButton::TabButton(int x, int y, int value, void* watched, UIImage* child) : UIImageButton(x, y, 0, 0, 0, child) {
     this->watched = (int*)watched;
-    value = kind;
+    this->value = value;
     if (watched) AddNotify(0, watched, 4);
     AddNotify(1, GetUiWindowOpenedFlag(), 1);
 }

@@ -16,8 +16,8 @@ int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten);
 // The drive targets passed to the control sink.
 struct AITarget : V2 {
     AITarget(void) {}
-    f32 speed;  // offset 0x8
-    f32 k;      // offset 0xC
+    f32 speed;          // offset 0x8
+    f32 lookaheadTime;  // offset 0xC
 };
 
 // A nearby car from a proximity pair: the other car's number, its position and velocity relative to this car, and
@@ -51,8 +51,8 @@ struct NearCar {
     s32 other;   // offset 0x18
 };
 
-// The car found on one side (hit is valid when valid is set); Car() gives its number, or -1. AIDriver::Avoid has one
-// per side (filled by ConsiderAvoidTarget): the car to pass.
+// The close car found on one side (hit is valid when valid is set); Car() gives its number, or -1. AIDriver::Avoid has
+// one per side (filled by ConsiderAvoidTarget); the avoid lane's edge is kept clear of it.
 struct SideHit {
     u8 valid;
     NearCar hit;
@@ -84,8 +84,8 @@ public:
     virtual void Connect(void);
     virtual void Stop(void);
     virtual void Reset(void);
-    virtual void OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other);
-    virtual void OnImpulse(const RVec3* pt, const RVec3* imp, int a, u8* other);
+    virtual void OnHit(const RVec3* force, const RVec3* at, int kind, u8* other);
+    virtual void OnImpulse(const RVec3* impulse, const RVec3* at, int kind, u8* other);
     virtual void OnPlaced(void);
     // Read-only accessor for the AI driver's CarBody.
     CarBody* Body(void) const { return body; }
@@ -131,7 +131,7 @@ public:
         f32 weight;
         f32 line;
         f32 side;
-        u8 valid;
+        u8 valid;  // never set: CheckFollowTarget never runs (kNearBudget)
         s32 count;
         f32 lateral_heading;
         f32 predicted_lateral;
@@ -215,7 +215,9 @@ public:
         u8 f1;
         u8 f2;
         s32 follower_count;
-        u8 liftTimer;  // set to 20 on the cars alongside; above 10 the AI lifts off near its target speed
+        // Set to 20 on one side car (the left one when turn is 0, else the right); above 10 the AI lifts off near its
+        // target speed.
+        u8 liftTimer;
     };
     void QueryTransitionTargets(f32 ahead, f32 at,
                                 V2* prev_pos, V2* prev_dir, ILPos* prev_il,

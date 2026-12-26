@@ -129,9 +129,9 @@ public:
     virtual int HandleKey(int pressed);
     unsigned short key;            // 0x244
     void* action;       // 0x248
-    void* param;        // 0x24C
+    void* result;       // 0x24C
     UIHotKey(void* p, unsigned short k, void* a) : UIWidget(0, 0, 0, 0, 0) {
-        param = p;
+        result = p;
         action = a;
         key = k;
     }
@@ -336,7 +336,7 @@ public:
 class gText
     : public UIImageButton {  // allocation tags "gText"/"imgstamproll"
 public:
-    gText(int x, int y, int width, UIImage* value, void* watched);
+    gText(int x, int y, int kind, UIImage* value, void* watched);
     virtual ~gText(void);                        // empty
     virtual int Frame(void);
 #ifdef __MWERKS__
@@ -406,7 +406,7 @@ public:
 class RadioButton
     : public UIImageButton {  // allocation tags "RadioButton"/"BRadioButton"
 public:
-    RadioButton(int x, int y, int kind, void* watched, UIImage* child);
+    RadioButton(int x, int y, int value, void* watched, UIImage* child);
     virtual void Open(void);
     virtual void Hover(void);
     virtual void Unhover(void);
@@ -420,7 +420,7 @@ public:
 class TabButton
     : public UIImageButton {  // allocation tags "TabButton"/"BTabButton"
 public:
-    TabButton(int x, int y, int kind, void* watched, UIImage* child);
+    TabButton(int x, int y, int value, void* watched, UIImage* child);
     virtual void Open(void);
     virtual void Draw(void);
     virtual void Focus(void);

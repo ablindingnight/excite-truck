@@ -43,7 +43,7 @@ public:
     virtual s32 Total(void) const { return 0; }         // 0x38
     virtual void Crash(const CarBody* rc) = 0;       // 0x3C
     virtual int Pending(f32* out) const { return 0; }   // 0x40
-    virtual int Count(void) const { return 0; }         // 0x44
+    virtual int AirRanked(void) const { return 0; }     // 0x44
     virtual void Fill(StuntFactory* l) const = 0;          // 0x48
 };
 

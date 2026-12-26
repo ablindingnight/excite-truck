@@ -12,7 +12,7 @@ void InitRaceAi(RaceSetup* race);
 void FreeAIRaceData(void);
 void ResetRaceAi(void);
 void ActivateAiCars(void);
-int EvaluateBuildQueryCase(int i);
+int IsAiUpdateFrame(int i);
 void UpdateAICarStates(void);
 void UpdateProxer(void);
 f32 GetAiTunable(const char* key, f32 def);

@@ -1,5 +1,7 @@
-// UI API layer: UIShowGroup/UIHideGroup/UIMoveGroup/UIGetMenuIndex and menu-state glue on the
-// active window. Talks to: widgetwin, widgets, uitable, bink, keybd, joy; called by menus.
+// UI API layer: UIBegin/UIEnd (UIBeginMode, UIEndMode), the widget factory, the mapped dialogs (OpenMappedWindow,
+// UIDoMappedDialog), the group helpers (UIShowGroup/UIHideGroup/UIMoveGroup), the OK and yes/no boxes, the UI sounds
+// and the menu-state glue on the active window (UIGetMenuIndex). Talks to: widgetwin, widgets, uitable, bink, keybd,
+// joy; called by menus.
 // Adapted from upstream (github.com/orangedude27/excite-truck, CC0).
 #include "game/namedcam.h"
 #include "game/bink.h"
@@ -71,7 +73,7 @@ class Window;
 
 gArtSet* GetUIArrowImage(int dir, int set);
 s32 StartsWithDollar(u8* text);
-// Name of the last layout UIBegin saw (first .data object of the unit).
+// The layout of the last mapped dialog that closed (UIDoMappedDialog); UIBegin sets it back to "__first".
 char gLastLayoutName[100] = "__OOPS_NO_LAST_LAYOUT__";
 // Layout names that are copied and compared: the first layout and the "no layout" name.
 char* gFirstLayoutName = "__first";
@@ -87,7 +89,7 @@ gArtSet* UIGetArrowImage(int dir, int set) {
 
 extern gArtSet* gBlinkerLeftArt;
 extern gArtSet* gBlinkerRightArt;
-// The lite-mode blinker art (0 = left, else right).
+// The full-mode blinker art (blinkerlt2.art, blinkerrt2.art; 0 = left, else right); not loaded in lite mode.
 gArtSet* GetBlinkerArt(s32 side) {
     return side == 0 ? gBlinkerLeftArt : gBlinkerRightArt;
 }
@@ -136,7 +138,8 @@ static inline void SetSound(UISoundSlot* slot, const char* bank, float volume) {
     memset(slot->voices, 0, sizeof(slot->voices));
 }
 
-// UIBegin: mode 0 = lite (only the two lite arrows), 1 = arcade-style sounds, else race-day sounds.
+// UIBegin: mode 0 = lite (only the two lite arrows), 1 = the a_*.sfx sounds, else mostly the rd_*.sfx ones.
+// UIBegin, the only caller, passes 1.
 void UIBeginMode(int mode) {
     bool lite;
     int i;
@@ -340,12 +343,12 @@ void PollMappedDialog(Window*) {
     }
 }
 
-// Image/text reference handed to buttons ("StyleImage", "rimg", "timg").
+// A button's label: text drawn in a UI text style ("StyleImage", "rimg", "timg").
 class UIImageRef : public UIImage {
 public:
-    UIImageRef(const char* resource_name, int text_style) {
-        flags = text_style;
-        name = resource_name;
+    UIImageRef(const char* label, int text_style) {
+        style = text_style;
+        text = label;
     }
     virtual ~UIImageRef(void);
     virtual void Extra(void);
@@ -353,11 +356,12 @@ public:
     virtual void Rect(int x, int y, int* left, int* top, int* right, int* bottom);
     virtual int Frames(void);
 
-    const char* name;  // 0x4
-    int flags;         // 0x8
+    const char* text;  // 0x4
+    int style;         // 0x8
 };
 
-// make_image's drawers: "stp" sprite tables and "cvs" canvases.
+// make_image's drawers: "stp" sprite tables and "cvs" canvases. They never draw: DrawFrame is a slot of its own
+// that nothing calls, and their Draw slots are UIImage's empty ones.
 class StpImage : public UIImage {
 public:
     StpImage(const char* name) { value = LoadStampWithVersionCheck(name); }
@@ -370,37 +374,37 @@ public:
 
 class CvsImage : public UIImage {
 public:
-    CvsImage(char* name, s32 div) {
+    CvsImage(char* name, s32 frames) {
         gxCanvas* c;
         if (ResourceExists(name)) {
             c = gxCanvasGet(name);
             value = c;
-            count = c->h / div;
+            frameHeight = c->h / frames;
         } else {
             value = 0;
-            count = 0;
+            frameHeight = 0;
         }
-        divisor = div;
+        frameCount = frames;
     }
     virtual ~CvsImage(void);
     virtual void DrawFrame(int x, int y, unsigned int frame);
     virtual void Rect(int x, int y, int* left, int* top, int* right, int* bottom);
     virtual int Frames(void);
     gxCanvas* value;  // 0x4
-    s32 count;    // 0x8
-    s32 divisor;  // 0xC
+    s32 frameHeight;  // 0x8
+    s32 frameCount;   // 0xC
 };
 
-// Makes the image for the extension of path (compared ignoring case): "stp" StpImage, "cvs" CvsImage (with div), "img"
-// ImgImage (width, height), "art" ArtImage; any other extension panics.
-UIImage* make_image(char *path, s32 div, s32 width, s32 height) {
+// Makes the image for the extension of path (compared ignoring case): "stp" StpImage, "cvs" CvsImage (with frames),
+// "img" ImgImage (width, height), "art" ArtImage; any other extension panics.
+UIImage* make_image(char *path, s32 frames, s32 width, s32 height) {
     char *name = strrchr(path, 0x2e);
     static char canvasSuffix[] = "cvs";
     if (strcasecmp(name + 1, "stp") == 0) {
         return new ("simg") StpImage(path);
     }
     if (strcasecmp(name + 1, canvasSuffix) == 0) {
-        return new ("cimg") CvsImage(path, div);
+        return new ("cimg") CvsImage(path, frames);
     }
     if (strcasecmp(name + 1, "img") == 0) {
         return new ("iimg") ImgImage(path, width, height);
@@ -463,8 +467,7 @@ void FreeMappedLayouts(const MenuDesc* map) {
 }
 
 // Widget factory: builds the widget(s) for one parsed UI descriptor and adds them to the window.
-// Constructors live in widgets.cpp (plain functions returning the object); styles are looked up by name and kind
-// in the window's style table (FindMenuItemByName). Cross-checked against the PS2 Test Drive: Eve of Destruction twin.
+// Styles are looked up by name and kind in the window's style table (FindMenuItemByName).
 extern StringList* gGenericList;
 extern StringList* gGenericMenuList;
 extern int gUIWidgetAnimIndex;
@@ -696,6 +699,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         break;
     case kWidgetUnsupportedStamproll:
         DebugPrint("Stamprolls are not supported anymore, talk to Chris if you think you want one.");
+        // Falls through: a stamproll is built as an Art widget.
     case kWidgetArt: {
         int useStyle = desc->flags == 2 || desc->flags == 4 || desc->flags == 5;
         value = FindStyle(styles, desc->style, UIMAP_INT);
@@ -849,6 +853,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
     case kWidgetMutableChoice: {
         MenuItem* list = FindStyle(styles, desc->style, 0x10);
         s32 left, x, right, line;
+        // Its results are not used.
         GetSpinCtlLayout(&left, &x, &right, &line, desc->x, desc->y, desc->dx);
         p = new ("MutableMulti") MutableMulti(desc->x, desc->y, desc->dx, desc->dy, desc->flags,
                                (MenuWidget*)(list ? (void*)list->arg0 : &sDefaultMulti));
@@ -864,6 +869,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
             list = (const char*)multi->arg0;
         }
         if (desc->dx > 0) {
+            // The count is not used.
             CountNullTerminatedStrings(list);
             if (desc->dx - 37 <= 10) {
                 break;
@@ -1106,7 +1112,7 @@ extern const char* gLastMappedLayoutName;
 
 
 // Builds a window from a mapping: layout widgets, the optional back layout, hot keys and mapped functions.
-void OpenMappedWindow(Window** out, const MenuDesc* map, int x, int y, int flags, int widgetWindow) {
+void OpenMappedWindow(Window** out, const MenuDesc* map, int x, int y, int flags, int bareWindow) {
     MenuItem* styles = map->items;
     UILayout* layout;
     // Load or build the layout, apply its optional camera, and size the window to any background image.
@@ -1147,17 +1153,19 @@ void OpenMappedWindow(Window** out, const MenuDesc* map, int x, int y, int flags
         y = (gScreenHeight - h) / 2;
     }
     Window* win;
-    if (widgetWindow) {
+    if (bareWindow) {
         win = new ("WidgetTWindow") Window("", x, y, w, h, flags);
     } else {
         win = CreateWidgetWindow(map->foreLayout->name, x, y, w, h, flags);
     }
     *out = win;
     UIDesc* d;
+    // Walks to the end of the descriptors and does nothing with it.
     for (d = layout->descs; d->type != kWidgetEnd; d++) {
     }
     if (layout->hasBack) {
         map->backLayout = LoadLayoutFile("back.lyt");
+        // Walks to the end of the descriptors and does nothing with it.
         for (d = map->backLayout->descs; d->type != kWidgetEnd; d++) {
         }
     }
@@ -1236,16 +1244,16 @@ void OpenMappedWindow(Window** out, const MenuDesc* map, int x, int y, int flags
 
 
 // UIDoMappedDialog: builds the mapped window, runs it until it returns a result, then tears it down.
-int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
+int UIDoMappedDialog(MenuDesc* desc, int x, int y, int windowFlags) {
     int result;
     fn_802D08C4(1);
     int mem = GetHeapUsedBytes(0);
     Window* win;
     const MenuDesc* map = (const MenuDesc*)desc;
-    OpenMappedWindow(&win, map, x, y, modal, 0);
+    OpenMappedWindow(&win, map, x, y, windowFlags, 0);
     ResetEventQueue();
     ClearKeyQueue();
-    s32 (*poll)(s32*) = gUIDialogPoll;
+    s32 (*savedPoll)(s32*) = gUIDialogPoll;
     win->FocusWidgetById(0);
     gUIDialogPoll = (s32 (*)(s32*))desc->poll;
     const char* layout = desc->layout;
@@ -1257,7 +1265,7 @@ int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
     }
     FinishUiAnimsForLayout();
     DeleteUnmanagedWindow(win);
-    gUIDialogPoll = poll;
+    gUIDialogPoll = savedPoll;
     FreeMappedLayouts(map);
     int now = GetHeapUsedBytes(0);
     if (now != mem) {
@@ -1268,7 +1276,7 @@ int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
     return result;
 }
 
-// Plays a movie inside the playvid layout (skipped while a movie cannot play).
+// Plays a movie inside the playvid layout (skipped while a movie is on the movie stack).
 void UIPlayVideo(const char* movie) {
     if (HasPushedMovie() == 0) {
         DebugPrint("UI: playing video '%s' in a layout", movie);
@@ -1344,11 +1352,11 @@ void UIEnableGroup(s32 group) {
     }
 }
 
-// Moves a group of the active window to (x, y); panics when no window is active.
-void UIMoveGroup(s32 group, s32 x, s32 y) {
+// Moves a group of the active window by (dx, dy); panics when no window is active.
+void UIMoveGroup(s32 group, s32 dx, s32 dy) {
     Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {
-        WidgetWindowMoveGroup(temp, group, x, y);
+        WidgetWindowMoveGroup(temp, group, dx, dy);
     } else {
         GamePanic("UIMoveGroup(): No active window");
     }
@@ -1423,7 +1431,7 @@ void PlayUISound(s32 sound_index) {
 
 int default_ok_dialog_poll(int*);
 
-// UIOkBox: title + message with a single OK button (group 31 is hidden while it shows).
+// Title + message with a single OK button (group 31 is hidden while it shows).
 void ShowOkDialogWithPoll(const char* title, const char* message, int (*poll)(int*)) {
     int result = 2;
     const char* caption = "Button - OK";
@@ -1466,7 +1474,7 @@ public:
     u8 defaultYes;  // 0x18
 };
 
-// UIYesNoBox: returns 1 for yes.
+// Returns 1 for yes.
 int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), int defaultYes) {
     Window* active = GetActiveWidgetWindow();
     if (active) {
@@ -1538,14 +1546,14 @@ int default_ok_dialog_poll(int*) {
 
 
 // ---- Deferred inline code ----
-// From here to __sinit nothing is an ordinary definition: these are the implicit destructors and the header-inline
-// defaults of UICustomControl (menustate.h), UIWidget and UIImage (uiwidget.h). The order in which the classes below
-// declare their members matters; the order of the definitions that follow them does not.
+// From here on: the inline members of UIHotKey (uiwidget.h) and of this file's UIImageRef, StpImage, CvsImage,
+// UICustom and UIYesNoHandler, then the unit's globals. The order in which the classes below declare their members
+// matters; the order of the definitions that follow them does not.
 inline int UIHotKey::HandleKey(int pressed) {
     if ((u32)pressed == key) {
         s32 (*callback)(s32) = (s32 (*)(s32))action;
-        if (callback == 0 || callback((s32)(PtrInt)param) != 0) {
-            SetWidgetWindowResult((s32)(PtrInt)param);
+        if (callback == 0 || callback((s32)(PtrInt)result) != 0) {
+            SetWidgetWindowResult((s32)(PtrInt)result);
         }
         return 1;
     }
@@ -1559,11 +1567,11 @@ inline void UIImageRef::Extra(void) {
 }
 
 inline void UIImageRef::Draw(int x, int y, int kind, int width, int height, int frame) {
-    DrawStyledText(flags, x, y, 0, width, height, name, frame, 0, 1.0f);
+    DrawStyledText(style, x, y, 0, width, height, text, frame, 0, 1.0f);
 }
 
 inline void UIImageRef::Rect(int x, int y, int* left, int* top, int* right, int* bottom) {
-    ConvertTextRect(flags, name, x, y, left, top, right, bottom);
+    ConvertTextRect(style, text, x, y, left, top, right, bottom);
 }
 
 inline int UIImageRef::Frames(void) {
@@ -1599,8 +1607,8 @@ inline CvsImage::~CvsImage(void) {
 }
 
 inline void CvsImage::DrawFrame(int x, int y, unsigned int frame) {
-    unsigned int rem = frame % (unsigned int)divisor;
-    if (value != 0) DrawCanvasRegion(value, x, y - count * rem);
+    unsigned int rem = frame % (unsigned int)frameCount;
+    if (value != 0) DrawCanvasRegion(value, x, y - frameHeight * rem);
 }
 
 inline void CvsImage::Rect(int x, int y, int* left, int* top, int* right, int* bottom) {
@@ -1609,11 +1617,11 @@ inline void CvsImage::Rect(int x, int y, int* left, int* top, int* right, int* b
     *top = y;
     width = value != 0 ? value->w : 0;
     *right = *left + width;
-    *bottom = *top + count;
+    *bottom = *top + frameHeight;
 }
 
 inline int CvsImage::Frames(void) {
-    return divisor;
+    return frameCount;
 }
 
 

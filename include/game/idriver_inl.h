@@ -16,8 +16,8 @@ inline int IDriver::FillPacket(u8* packet) { return 0; }
 inline void IDriver::Update(void) {}
 inline void IDriver::Reset(void) {}
 inline void IDriver::PostRace(void) {}
-inline void IDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {}
-inline void IDriver::OnImpulse(const RVec3* pt, const RVec3* imp, int a, u8* other) {}
+inline void IDriver::OnHit(const RVec3* force, const RVec3* at, int kind, u8* other) {}
+inline void IDriver::OnImpulse(const RVec3* impulse, const RVec3* at, int kind, u8* other) {}
 inline void IDriver::Lap(void) {}
 inline void IDriver::OnPlaced(void) {}
 

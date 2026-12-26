@@ -1,7 +1,7 @@
 #ifndef GAME_STUNTTYPE_H
 #define GAME_STUNTTYPE_H
 
-// Stunt::Type(): indexes gStuntNames, gStuntLabels, gSuperStuntLabels and gStuntFinalStatsLabels. Names follow
+// Tracker::Type(): indexes gStuntNames, gStuntLabels, gSuperStuntLabels and gStuntFinalStatsLabels. Names follow
 // gStuntLabels (kStuntCarWreck's key in gStuntNames reuses "car_hit_car").
 enum StuntType {
     kStuntAir = 0,

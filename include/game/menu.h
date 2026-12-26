@@ -26,6 +26,6 @@ enum UIDialogResult {
 };
 // A window position (x or y) that centres the window on the screen.
 enum UIWindowPos { kUICentred = -999 };
-int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal);
+int UIDoMappedDialog(MenuDesc* desc, int x, int y, int windowFlags);
 
 #endif

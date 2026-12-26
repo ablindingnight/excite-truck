@@ -1624,7 +1624,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
         TryShowPopup(4, 1);
     }
     f58 = 0.0f;
-    SetPlayerBoostFlag(id, meterObj->Count());
+    SetPlayerBoostFlag(id, meterObj->AirRanked());
     f32 v = 0.0f;
     if (meterObj->Pending(&v)) {
         race_car->StartDriveBoost(v);

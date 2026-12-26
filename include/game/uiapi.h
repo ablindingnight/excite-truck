@@ -78,7 +78,8 @@ struct UIDesc {
     u8 rest[0x80];      // 0xB4 (descriptor stride 0x134)
 };
 
-// Layout + mapping a window is built from (UIDoMappedDialog and friends).
+// A layout a window is built from (loaded from a .lyt file, or built by BuildMenuLayout when the name starts with
+// '$'), for UIDoMappedDialog and friends.
 struct UILayout {
     u32 unk0;
     char name[0x20];    // 0x04 layout / background image name
@@ -116,7 +117,7 @@ void UIHideGroup(s32 group);
 void UIShowGroup(s32 group);
 void UIDisableGroup(s32 group);
 void UIEnableGroup(s32 group);
-void UIMoveGroup(s32 group, s32 x, s32 y);
+void UIMoveGroup(s32 group, s32 dx, s32 dy);
 void UISetMenuIndex(s32 menu_index);
 s32 UIGetMenuIndex(void);
 f32 GetUIFrameTime(void);

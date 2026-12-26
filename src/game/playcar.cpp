@@ -182,8 +182,8 @@ public:
     virtual void Update(void);
     virtual void Reset(void);
     virtual void PostRace(void);
-    virtual void OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other);
-    virtual void OnImpulse(const RVec3* a_, const RVec3* b_, int c, u8* d_);
+    virtual void OnHit(const RVec3* force, const RVec3* at, int kind, u8* other);
+    virtual void OnImpulse(const RVec3* impulse, const RVec3* at, int kind, u8* other);
     virtual void Lap(void);
     virtual void OnPlaced(void);
     virtual void UpdateControls(void);
@@ -221,8 +221,8 @@ public:
     virtual void Stop(void);
     virtual void Update(void);
     virtual void Reset(void);
-    virtual void OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other);
-    virtual void OnImpulse(const RVec3* impulse, const RVec3* imp_, int a_, u8* other_);
+    virtual void OnHit(const RVec3* force, const RVec3* at, int kind, u8* other);
+    virtual void OnImpulse(const RVec3* impulse, const RVec3* at, int kind, u8* other);
     virtual void OnPlaced(void);
     virtual void ReadControls(void);
     virtual void SaveOptions(FieldSaver* saver);
@@ -716,20 +716,21 @@ void HybridDriver::Reset(void) {
 void HybridDriver::PostRace(void) {
     InitPlayerTires(this); }
 
-void HybridDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
-    active->OnHit(dir, b, kind, other); }
+void HybridDriver::OnHit(const RVec3* force, const RVec3* at, int kind, u8* other) {
+    active->OnHit(force, at, kind, other); }
 
 // Does nothing with no active driver. When the player driver is active, gShowDriverWarnings is set, no warning has been
-// shown and c is not 1, prints "Hit object!" for playerIndex (setting gDriverWarningShown); then forwards to active.
-void HybridDriver::OnImpulse(const RVec3* a_, const RVec3* b_, int c, u8* d_) {
+// shown and kind is not 1, prints "Hit object!" for playerIndex (setting gDriverWarningShown); then forwards to
+// active.
+void HybridDriver::OnImpulse(const RVec3* impulse, const RVec3* at, int kind, u8* other) {
     if (!active) {
         return;
     }
-    if (active == player && gShowDriverWarnings && !gDriverWarningShown && c != 1) {
+    if (active == player && gShowDriverWarnings && !gDriverWarningShown && kind != 1) {
         gDriverWarningShown = 1;
         PhobPrintPlayer(playerIndex, "Hit object!");
     }
-    active->OnImpulse(a_, b_, c, d_);
+    active->OnImpulse(impulse, at, kind, other);
 }
 
 void HybridDriver::Lap(void) {
@@ -1355,7 +1356,7 @@ void Recorder::SetMaxGear(int gear) {
 int Recorder::IsDigitalThrottle(void) {
     return cfg[1]; }
 
-void PlayerDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
+void PlayerDriver::OnHit(const RVec3* force, const RVec3* at, int kind, u8* other) {
     last_hit_frame = gPhysicsFrame; }
 
 // Copies the car's lap, driven wheel speed and x and z bounce to the physics stats.
@@ -1371,7 +1372,7 @@ void PlayerDriver::Update(void) {
 // 0x20: a human drives this car.
 u32 PlayerDriver::Flags(void) { return 0x20; }
 
-void PlayerDriver::OnImpulse(const RVec3* impulse, const RVec3* imp_, int a_, u8* other_) {
+void PlayerDriver::OnImpulse(const RVec3* impulse, const RVec3* at, int kind, u8* other) {
     jolt += *impulse;
 }
 

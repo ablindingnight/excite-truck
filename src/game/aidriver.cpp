@@ -187,8 +187,9 @@ void ActivateAiCars(void) {
 }
 
 // The local is always 1, so only case 1 runs; the game still contains the other cases. kBuildDebug only supplies
-// that value, this is not a debug feature. The order of the cases matters.
-int EvaluateBuildQueryCase(int i) {
+// that value, this is not a debug feature. The order of the cases matters. Case 1 is gPhysicsFrame & 1, so AI
+// drivers and the proxer update only on odd physics frames.
+int IsAiUpdateFrame(int i) {
     BuildKind build = kBuildDebug;
     switch (build) {
     case 0: return i >= 0 && ((i + gPhysicsFrame) & 1);
@@ -215,7 +216,7 @@ void UpdateAICarStates(void) {
             OnAiCarDeactivated(car_info->idx);
         }
     }
-    if (EvaluateBuildQueryCase(-1)) {
+    if (IsAiUpdateFrame(-1)) {
         gProxer->Process();
     }
     TickCatchup();

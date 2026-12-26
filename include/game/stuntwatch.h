@@ -1,7 +1,7 @@
 #ifndef GAME_STUNTWATCH_H
 #define GAME_STUNTWATCH_H
-// Something told about every awarded stunt (achievements, statistics, the tutorial): stunts.cpp's trackers
-// notify them.
+// Something told about every awarded stunt (the only one is the tutorial's StuntChallenge): stunts.cpp's
+// trackers notify them.
 #include "game/common.h"
 
 class StuntWatcher {
