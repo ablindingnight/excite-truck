@@ -92,7 +92,7 @@ RecordsState::~RecordsState(void) {}
 // environment), and selects the first.
 void RecordsState::Enter(void) {
     int row;
-    TrackInfo* track;
+    Track* track;
     int found;
     int t;
     int e;

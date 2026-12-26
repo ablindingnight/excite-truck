@@ -6,8 +6,6 @@
 
 #include "game/event.h"
 
-typedef Track TrackInfo;
-
 struct Unlockable {
     const char* type;  // offset 0x0
     const char* name;  // offset 0x4
@@ -53,6 +51,6 @@ EventInfo* GetEvent(int i);
 EventInfo* FindTrackEvent(int track, int n);
 Unlockable* GetUnlockable(int i);
 int GetUnlockableCount(void);
-TrackInfo* GetTrack(int i);
+Track* GetTrack(int i);
 
 #endif

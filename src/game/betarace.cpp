@@ -2104,7 +2104,7 @@ static char kHomeTrack[] = "scotland";
 f32 CalculateTimeLimit(int event, int difficulty) {
     char buf[0x104];
     EventInfo* event_info;
-    TrackInfo* t;
+    Track* t;
     const char* key;
     WaitForResourceSet("ghostcar.res");
     event_info = GetEvent(event);

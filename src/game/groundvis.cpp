@@ -68,12 +68,7 @@ struct GroundStack {
 #include "game/sky.h"
 #include "game/terchunk.h"
 
-#ifdef __MWERKS__
-u32 AddGMatVertex(GMat* t,
-                  const ValVec3* p);  // defined u16 in gmat.cpp; keep the 32-bit return declaration on Wii builds
-#else
-u16 AddGMatVertex(GMat* g, const ValVec3* v);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
-#endif
+u32 AddGMatVertex(GMat* g, const ValVec3* v);
 
 // tree.cpp
 void InitTrees(void);

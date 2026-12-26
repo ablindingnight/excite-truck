@@ -182,7 +182,7 @@ void CareerAdjustDamage(int, struct PlayerLook*) {}
 // Lets the player pick a car and color; a track whose vehicle_map names a default vehicle offers only that one.
 int LoadTrackVehicleMap(s32* vehicle, u32* color, int track, int which) {
     SetNumPlayers(1);
-    TrackInfo* t = GetTrack(track);
+    Track* t = GetTrack(track);
     const char* def = 0;
     if (t && t->node && HasChild(t->node, "vehicle_map")) {
         def = t->node->FindChild("vehicle_map")->GetString("default_vehicle", 0);

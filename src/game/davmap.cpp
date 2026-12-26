@@ -193,7 +193,7 @@ int GetNumRacers(s32 track) {
         return GetNumPlayers();
     } else {
         int best = 0;
-        TrackInfo* t = GetTrack(track);
+        Track* t = GetTrack(track);
 
         for (int i = 0; i < t->events; i++) {
             EventInfo* event = FindTrackEvent(track, i);

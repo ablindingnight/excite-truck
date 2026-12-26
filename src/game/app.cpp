@@ -266,7 +266,7 @@ void SetDirectToTrackName(const char* name) {
 int FindContest(int* out_track, int* out_eve, const char* name) {
     int found = 0;
     for (int track_idx = 0; track_idx < GetNumTracks(); track_idx++) {
-        TrackInfo* track = GetTrack(track_idx);
+        Track* track = GetTrack(track_idx);
         for (int eve_idx = 0; eve_idx < track->events; eve_idx++) {
             if (strcasecmp(FindTrackEvent(track_idx, eve_idx)->node->GetString("name", ""), name) == 0) {
                 *out_track = track_idx;

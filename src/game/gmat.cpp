@@ -339,14 +339,15 @@ void ResetGMatGeometry(GMat* g) {
     g->merged = merged;
 }
 
-u16 AddGMatVertex(GMat* g, const ValVec3* v) {
+u32 AddGMatVertex(GMat* g, const ValVec3* v) {
     if (!g) {
         return 0;
     }
     if (g->verts.HasRoom()) {
         g->verts.Push(*v);
     }
-    return g->verts.count - 1;
+    // Ground batches store vertex indices as u16, so the index is cut to 16 bits even though the result is a u32.
+    return (u16)(g->verts.count - 1);
 }
 
 // Takes 24 index slots into out from g's list for in's material bits (list 0 when layer > 4 and g is not merged),

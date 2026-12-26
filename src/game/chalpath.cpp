@@ -518,7 +518,7 @@ int ChooseChallengeVehicle(s32* vehicle, u32* color, int track, int bar) {
         return 1;
     }
     SetNumPlayers(1);
-    TrackInfo* t = GetTrack(track);
+    Track* t = GetTrack(track);
     const char* chassis = 0;
     if (t && t->node && HasChild(t->node, "vehicle_map")) {
         chassis = t->node->FindChild("vehicle_map")->GetString("default_vehicle", 0);

@@ -523,7 +523,7 @@ int ProcessMultiplayerEventChoice(s32* track, s32* eve, s32* extra) {
     BuildPathEventList(&list);
     s32 key = -1;
     if (*track >= 0 && *track < GetNumTracks()) {
-        TrackInfo* t = GetTrack(*track);
+        Track* t = GetTrack(*track);
         if (*eve >= 0 && *eve < t->events) {
             s32 id = FindTrackEvent(*track, *eve)->id;
             if (list.Find(id) >= 0) {

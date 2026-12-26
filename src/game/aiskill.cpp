@@ -158,7 +158,7 @@ f32 GetSkillTableValue(ValueNode* node, const char* key, const char* table, Race
 // track, the difficulty blends in the event, in the track, else 0.05 and 1.5. Without rivals adds the event's srd/sfd.
 void CalculateSkillTableValues(V2* out, RaceOpts* race_opts) {
     EventInfo* ev = GetEvent(race_opts->event);
-    TrackInfo* trk = GetTrack(ev->track);
+    Track* trk = GetTrack(ev->track);
     if (!ReadSpeedFactorRange(out, ev->node, "Contest Table") &&
         !ReadSpeedFactorRange(out, trk->node, "Eve Table") &&
         !GetSkillRangeValues(out, ev->node, race_opts, "Contest Table") &&
@@ -175,7 +175,7 @@ void CalculateSkillTableValues(V2* out, RaceOpts* race_opts) {
 
 f32 GetRaceTrackSpeedFactor(const RaceOpts* race_opts) {
     EventInfo* ev = GetEvent(race_opts->event);
-    TrackInfo* trk = GetTrack(ev->track);
+    Track* trk = GetTrack(ev->track);
     return trk->node->GetFloat("rtt_speed_factor", 1.0f);
 }
 

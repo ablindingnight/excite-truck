@@ -282,7 +282,7 @@ void ValidatePlayerCount(const char* arg) {
 // Direct-to-track start of one event. A negative player count gives each player the pad of the same number;
 // otherwise they all use the last key channel.
 void GameDoEve(int track, int eve) {
-    TrackInfo* track_info = GetTrack(track);
+    Track* track_info = GetTrack(track);
     EventInfo* event_info = FindTrackEvent(track, eve);
     DebugPrint("GameDoEve: eve [%s] contest [%s] at %s", track_info->title,
                 event_info->node->GetString("name", GetEventTypeDisplayName(event_info->type)), track_info->name);
@@ -304,7 +304,7 @@ void GameDoEve(int track, int eve) {
 
 // Uses the event's "track" value if it has one, else the track's name.
 void SetRaceTrackFromEvent(RaceSetup* setup, int track, int eve) {
-    TrackInfo* track_info = GetTrack(track);
+    Track* track_info = GetTrack(track);
     EventInfo* event_info = FindTrackEvent(track, eve);
     if (event_info->node->Has("track")) {
         SafeStrCopy(setup->track, event_info->node->GetValue("track"), sizeof(setup->track));
