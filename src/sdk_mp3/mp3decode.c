@@ -8,9 +8,8 @@ static s32 lbl_8055DD8C;
 
 /* Frame decode, TMCCMP3Decode (formerly MP3_DecodeFrame; API name from the game's
  * "mp3: TMCCMP3Decode returns ..." diagnostic at the verified caller, not a linker symbol): header, side info, main data, then per granule the scalefactors, Huffman
- * decode, dequantization, stereo processing, antialias, IMDCT and synthesis. Draft: 931 of 933; behaviour verified against the original in a PPC simulation
- * (200 random frames, heavy stages stubbed, bit readers from the original). */
-s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 ctx, s32 unused, s32* frame_bytes, s32 mode) {
+ * decode, dequantization, stereo processing, antialias, IMDCT and synthesis. */
+s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 input_bytes, s32 unused, s32* frame_bytes, s32 mode) {
     u32 bits;
     s16 table_select[2][2][3];
     s8 gr;
@@ -47,7 +46,7 @@ s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 ctx, s32 unused, s
     s16 big_values[2][2];
     s16 preflag[2][2];
     s16 bound[2];
-    d->input_bytes = ctx;
+    d->input_bytes = input_bytes;
     n = d->input_bitpos = 0;
     gMp3Output = out;
     if (((s16) MP3_FindSync(d->input_bytes, buf, &d->input_bitpos)) == 0) {

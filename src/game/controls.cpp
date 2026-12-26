@@ -466,8 +466,6 @@ void ControlsTable::Fill(void) {
     for (int row = 0; row < 17; row++) {
         const char* title = get_control_info(gDefaultControls[row].key)->displayName;
         Set(row, 0, title, 0);
-        // The original calls the configuration object's virtual slot +0x70.
-        // Its class name and the map's concrete type are deliberately unknown.
         ControlValueTableHandle map = inputConfig->OptionSection();
         LoadInputBinding(&input, gDefaultControls[row].key, map);
         char text[20];

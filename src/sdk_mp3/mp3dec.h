@@ -116,7 +116,7 @@ void MP3_DecodeScalefactors(MP3Decoder* d, u8* ring, u32 flags, s16* sf_long, s1
                  s16* is_scale);
 /* TMCCMP3Decode: formerly MP3_DecodeFrame. Name from the diagnostic string "mp3: TMCCMP3Decode returns ..."
  * at its verified caller (strongly supported API name, not an original linker symbol). */
-s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 ctx, s32 unused, s32* frame_bytes, s32 mode);
+s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 input_bytes, s32 unused, s32* frame_bytes, s32 mode);
 /* TMCCMP3GetInfo: formerly MP3_GetInfo. Name from the directly identified Wii Photo Channel counterpart
  * (its caller prints "TMCCMP3GetInfo() failed."); not an original Excite Truck symbol. ET's version keeps
  * its own void signature (Photo's returns a status). */
@@ -125,7 +125,7 @@ s32 MP3_ParseHeader(MP3Decoder* d, u8* buf);
 void MP3_Fill(u32* p, u32 value, u32 size);
 /* TMCCMP3Init: formerly MP3_Create. Name from the diagnostic string "mp3: TMCCMP3Init fails" at its
  * verified caller (strongly supported API name, not an original linker symbol). */
-MP3Decoder* TMCCMP3Init(u8* header, u32 b, s32 buf, s32 size);
+MP3Decoder* TMCCMP3Init(u8* header, u32 input_bytes, s32 heap, s32 size);
 void MP3_Delete(u32 p);
 void MP3_ArenaInit(s32 base, s32 size);
 void* MP3_ArenaAlloc(u32 size);

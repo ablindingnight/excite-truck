@@ -1,10 +1,11 @@
 /* Nintendo-supplied SDK MP3 (Layer III) decoder, 0x800BC538-0x800C6204 in REXE01 (the same tables ship in
- * the Wii Photo Channel). It is three translation units: MWCC addresses
- * pooled tables from the start of each unit's .rodata, and the original does so from 0x802F34E8 (dequantizer)
- * and 0x802F3D60 (Huffman decoder), which puts unit boundaries at text 0x800BF048 and 0x800C0440.
+ * the Wii Photo Channel). It is four translation units: MWCC addresses
+ * pooled tables from the start of each unit's .rodata, and the original does so from 0x802F3418 (frame decoder),
+ * 0x802F34E8 (dequantizer) and 0x802F3D60 (Huffman decoder), which puts unit boundaries at text 0x800BDF4C,
+ * 0x800BF048 and 0x800C0440.
  * Build: cflags_rvl_tp, GC/3.0a3, plus -use_lmw_stmw on -inline noauto (every function saves with stmw;
  * WENCGetEncodeData right after the decoder does not, so it is a separate object). */
-/* Unit 3 of 3: Huffman decoding, IMDCT, synthesis, side info, decoder allocation (0x800C0440-0x800C6204). */
+/* Unit 4 of 4: Huffman decoding, IMDCT, synthesis, side info, decoder allocation (0x800C0440-0x800C6204). */
 #include "mp3dec.h"
 #include "mp3layer3_tables.inc"
 
@@ -1344,8 +1345,8 @@ void MP3_WindowShortBlocks(s32* out, s32* in1, s32* in2, s32* in3) {
     out[35] = 0;
 }
 
-/* IMDCT stage dispatcher: window stage, then the butterfly stage on win + 1 and src advanced by 4 bytes
- * (mode 0) or 2 bytes. win/src are byte-addressed in the original (addi 1 / 4 / 2). */
+/* Polyphase synthesis dispatcher: samples 0 and 16, then mirrored samples 1..15 and 31..17 on win + 1 with src
+ * advanced by 4 bytes (mode 0, interleaved stereo) or 2 bytes. */
 void MP3_Synthesize32(s32* dst, u8* src, s32 win, s32 mode) {
     if (mode == 0) {
         MP3_SynthesizeSamples0And16(dst, gMp3SynthesisWindow0And16, win, src, 0x3ff, mode);
@@ -1574,10 +1575,10 @@ void MP3_SynthesizeSamples0And16(s32* v, const s32* w, s32 pos, u8* out, s32 mas
 
 /* TMCCMP3Init, formerly MP3_Create: API name from the game's "mp3: TMCCMP3Init fails"
  * diagnostic at the verified caller (strongly supported, not an original linker symbol). */
-MP3Decoder* TMCCMP3Init(u8* header, u32 b, s32 buf, s32 size) {
+MP3Decoder* TMCCMP3Init(u8* header, u32 input_bytes, s32 heap, s32 size) {
     MP3Decoder* d;
 
-    MP3_ArenaInit(buf, size);
+    MP3_ArenaInit(heap, size);
     d = MP3_ArenaAlloc(sizeof(MP3Decoder));
     MP3_Fill((u32*)d, 0, sizeof(MP3Decoder));
     d->lsf = 0;
@@ -1594,7 +1595,7 @@ MP3Decoder* TMCCMP3Init(u8* header, u32 b, s32 buf, s32 size) {
     d->tables_ready[6] = 0;
     d->is_init = 0;
     d->synth_pos = 0x400;
-    d->input_bytes = b;
+    d->input_bytes = input_bytes;
     MP3_ParseHeader(d, header);
     return d;
 }

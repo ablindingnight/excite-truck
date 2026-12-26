@@ -586,7 +586,6 @@ void ApplyTerrainBrush(ValVec3* pos, Brush* b, void (*cb)(s16, s16, int)) {
     u32 height;
     s16 signedZ;
     int maskZ;
-    // The spacing and coordinate temporaries are guesses.
     f32 spacing;
     f32 coordinateX = pos->x;
     spacing = 2.0f;

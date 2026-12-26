@@ -4,7 +4,7 @@
 #include "game/common.h"
 
 struct PickupCounts {
-    s32 n[6];  // offset 0x0: per-type counts, [5] = all groups done
+    s32 n[6];  // offset 0x0: per-type counts, [5] = number of groups already finished
 };
 
 void InitPickups(void);

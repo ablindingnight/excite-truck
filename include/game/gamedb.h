@@ -18,7 +18,7 @@ struct Unlockable {
 struct VehicleInfo {
     s32 index;              // offset 0x0
     s32 id;                 // offset 0x4
-    s32 base;               // offset 0x8: id of the non-extreme version
+    s32 base;               // offset 0x8: twin id (extreme/non-extreme pair, or own id if none)
     char display_name[0x20];  // offset 0xC
     char chassis[0x20];     // offset 0x2C
     char texture[0x10];     // offset 0x4C
