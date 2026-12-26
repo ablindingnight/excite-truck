@@ -114,8 +114,8 @@ void CalculateCameraPoseFromCar(CamRec* c) {
 
 
 
-// Camera frame (0x58) = the car-relative frame (0xC0), moved 0.8 up and along z by wheel 1's mount z less 55 in and
-// 0.1; while the car's look_back is set, UpdateCameraFrameFromCar instead.
+// Camera pose = cr->carFrame moved, in its own axes, 0.8 up and along z by wheel 1's mount z less 55 in and 0.1;
+// while car->look_back is set, UpdateCameraFrameFromCar runs instead.
 void UpdateCameraFrame(CamRec* cr) {
     CarBody* car = cr->car;
     if (car->look_back) {
@@ -165,10 +165,10 @@ void UpdateOverheadCamera(int unused, CamRec* cr) {
 }
 
 
-// Aims the camera frame (0x58) from its position (0x7C) at the look point (0x4C), with world y as up
-// (the car's forward axis when looking straight down). A positive `dist` pulls the camera toward that
-// distance by `stiff`; the fov follows from `width` / `zoom` and the remaining distance unless `fov` is
-// given.
+// Aims cr->pose from cr->pose.pos at cr->look_at with world y up (for a vertical sightline it takes the car's
+// forward x and z). A positive `dist` moves it 1 - `stiff` of the gap toward that distance. A positive `fov` is
+// used as is; else the angle comes from the remaining distance and 100 ft (divided by `zoom` when it is over 0.1),
+// clamped to 18.75-112.5 degrees.
 void UpdateCameraOrientation(CamRec* cr, f32 fov, f32 dist, f32 zoom, f32 stiff) {
     f32 dx = cr->look_at.x - cr->pose.pos.x;
     f32 dy = cr->look_at.y - cr->pose.pos.y;
@@ -283,8 +283,8 @@ struct CamPreset {
 };
 
 
-// Rotation (0x58, 3x3) from the rotation vector w (axis * angle), Rodrigues' formula; identity for a
-// tiny angle. fov goes to 0xBC.
+// Sets cr->pose.rot from rotation (axis * angle, Rodrigues' formula; identity for a tiny angle)
+// and stores fov in cr->fov.
 void UpdateCameraPose(CamRec* cr, const ValVec3& rotation, f32 fov) {
     SetRotVec(&cr->pose.rot, rotation);
     cr->fov = fov;
@@ -314,8 +314,9 @@ void SetupFixedCameraPose(CamRec* cr) {
     cr->fov = DegToRad(fovv);
 }
 
-// As SetupFixedCameraPose, but the offset follows the car's first point (0x2450) instead of the preset's.
-// The car point is read before the pose is replaced by the car frame.
+// The camera offset is wheels[1].local + (0.8, 0.65, -1.75) in the car frame;
+// the preset gives only the rotation and fov.
+// The wheel position is read before the car frame is copied into the camera pose.
 void SetupWheelCameraPose(CamRec* cr) {
     CamPreset preset = {{1.7f, 0.4f, -0.3f}, {8.0f, -21.0f, 0.0f}, 65.25f};
     ValMatrix local_frame;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose
@@ -329,7 +330,9 @@ void SetupWheelCameraPose(CamRec* cr) {
     cr->fov = DegToRad(fovv);
 }
 
-// As SetupFixedCameraPose, but the offset follows the car's second point (0x2538) instead of the preset's.
+// The camera offset is wheels[3].local + (0.85, 0.9, 2.0) in the car frame;
+// the preset gives only the rotation and fov.
+// The wheel position is read before the car frame is copied into the camera pose.
 void SetupReverseWheelCameraPose(CamRec* cr) {
     CamPreset preset = {{1.9f, 0.7f, 0.1f}, {0.7f, 193.0f, -21.9f}, 64.3f};
     ValMatrix local_frame;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose

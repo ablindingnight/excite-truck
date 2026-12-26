@@ -684,9 +684,9 @@ static inline void ClampToBox(RVec3* local_point, const RVec3* ext) {
     local_point->z = Clamp(local_point->z, -ext->z, ext->z);
 }
 
-// collide_explicit_sphere_box: sphere p (centre c, radius r) against box q (half extents at 0x24). The closest
-// box point gives the compression; a sphere centre already inside the box ("delta_length" ~ 0) is treated as
-// tunneling and pushed back along the box body's velocity when it moves fast enough.
+// collide_explicit_sphere_box: sphere (sphere_center, sphere_radius) against box (half extents box->half).
+// The closest box point gives the compression. For a centre in or very near the box (delta_length < 0.01),
+// a box body moving at least 10 mph gives a contact normal along its velocity and 10 inches of compression.
 int collide_explicit_sphere_box(CollShape* shape, BoxShape* box, const RVec3* sphere_center, u32 debug,
                                 f32 sphere_radius) {
     ValMatrix f = *box->GetFrame();

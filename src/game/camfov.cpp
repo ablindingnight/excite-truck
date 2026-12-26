@@ -110,8 +110,9 @@ extern f32 gReferenceFov;
 extern f32 gBoostFov;  // boost fov
 extern f32 gNormalFov;  // normal fov
 
-// The view angle for the camera: blended from the last one (0x194) toward the speed-based angle, or
-// toward the boost angle while boosting (not while an AI driver is in mode 1).
+// The view angle. On a camera mode change it jumps to its target (the grid is not checked); otherwise it holds
+// cr->lastFov while paused, waiting for loading or airborne, and else blends toward the speed angle, or, when
+// boosting on gas off the grid (race state mode 1), toward the boost angle if IsBoosting(), else the normal angle.
 f32 CalculateCameraFieldOfView(const CamRec* cr) {
     f32 fov;
     f32 r = ScaleFovForSplitScreen(!cr->car->IsBoosting() ? gNormalFov : gBoostFov);

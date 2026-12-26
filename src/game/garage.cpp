@@ -1,5 +1,5 @@
 // Garage screen: the car locker ("#locker", "ChassisList", "c_list"), colour labels
-// ("UICar:COLOR%d"), trophy and car reveal cues ("trophy_snd", "a_trophy1.sfx", "reveal_car"),
+// ("UICar:COLOR%d"), trophy sound ("trophy_snd", "a_trophy1.sfx"), car reveal animation ("reveal_car"),
 // and chassis list entries.
 // Also saves the chosen colour; UnlockScreen shows the unlocks.
 // Talks to: caruimod (3D truck), driver, carstats, carclass, unlocks, gart, uiobjs.

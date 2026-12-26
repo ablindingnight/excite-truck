@@ -7,7 +7,7 @@
 // Surf::fmt, the vertex format: it picks the draw function (DrawSurfByFormat) and the vertex struct. The game's
 // prefix is VF_ (its panic string names VF_DXL_NMATRIX_LMSURF); these are the game's formats, not
 // revolution/VF.h's VF_OK / VF_ERROR_*. The other names follow the draw functions. 0x10 and 0x12 (skinned positions
-// with normals passed through; texture mode 2 and 1) and 0x1A / 0x1B (colour-facing surfaces) stay numbers.
+// with normals passed through; texture mode 2 and 1) and 0x1A / 0x1B (camera-facing surfaces) stay numbers.
 enum VertexFormat {
     VF_NRM_TEX = 0xA,
     VF_CLR16_TEX = 0xB,

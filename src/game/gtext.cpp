@@ -1123,7 +1123,7 @@ void FlushIngameText(void) {
 void ClearIngameText(void) { gIngameText.count = 0; }
 
 // Formats the text into a 128-byte buffer (vsprintf, with no length check: 127 characters fit) and draws it with the
-// style's font, colour, alignment and scale, at z 1.
+// style's font, colour, alignment, scale and gap scale, at z 1.
 void DrawTextFormatted(GTextStyle* style, f32 x, f32 y, const char* fmt, ...) {
     char buf[128];
     va_list ap;
