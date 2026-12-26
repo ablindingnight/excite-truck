@@ -296,6 +296,7 @@ There are three layers here, and the first has a confusing name.
 | Replays | [replay.cpp](../src/game/replay.cpp), [physreplay.cpp](../src/game/physreplay.cpp) |
 | Options | [options.cpp](../src/game/options.cpp) |
 | Career progress | [eventpath.cpp](../src/game/eventpath.cpp), [pathcareer.cpp](../src/game/pathcareer.cpp) |
+| Slips and leftovers in the original game | [retail_quirks.md](retail_quirks.md) |
 
 Things that trip people up:
 
