@@ -25,9 +25,9 @@
 
 // CarInfo: game/carinfo.h; its draw state: game/carbody.h (0x2C8 = distance along this lap).
 
-s32 gSplitScreenCarTexture;  // car icon texture
+s32 gSplitScreenCarTexture;  // car icon texture; 0 until first loaded, -2 once forgotten
 
-// One vertex at (x, y) in bar space: x in [-1, 1] across the divider, y in [0, 1] down the screen.
+// One vertex at (x, y) in bar space: x in [-1, 1] across the divider, y in [0, 1] up the screen.
 void DrawBarVertex(u32 color, int idx, f32 x, f32 y, f32 u, f32 v) {
     f32 px = gScreenWidth * Lerp(0.49f, 0.51f, (x - -1.0f) / 2.0f);
     f32 py = gScreenHeight * Lerp(0.93f, 0.07f, y);
@@ -142,7 +142,7 @@ void DrawSplitScreenDivider(void) {
     EndTexturedDraw();
 }
 
-// Prints the START label at 0.07 of the screen height and the FINISH label at 0.93.
+// Prints the START label at 0.07 of the screen height from the bottom and the FINISH label at 0.93.
 void DrawSplitScreenMessages(void) {
     ValMatrix saved = *GetCameraMatrix();
     ValMatrix m;
@@ -158,7 +158,7 @@ void DrawSplitScreenMessages(void) {
     SetRenderCamera(&saved);
 }
 
-void LoadCarTexture(void) { gSplitScreenCarTexture = LoadTextureByName("mpov_car.tex", 0); }
+void LoadSplitScreenCarTexture(void) { gSplitScreenCarTexture = LoadTextureByName("mpov_car.tex", 0); }
 
 void ForgetSplitScreenCarTexture(void) {
     if (gSplitScreenCarTexture != -2) {

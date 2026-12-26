@@ -31,11 +31,11 @@ struct IdentInfo {
     s32 current;                          // offset 0x0
     IdentSlot slots[kIdentitySlotCount];           // offset 0x4
     char default_names[kIdentitySlotCount][NAME_LEN];  // offset 0x64
-    s32 unkAC[kIdentitySlotCount];                 // offset 0xAC
+    s32 unkAC[kIdentitySlotCount];                 // offset 0xAC: written, never read
 };
 
 struct IdentField {
-    s32 tag;
+    s32 tag;  // written, never read
     s32 unk4;
     void** ptr;              // offset 0x8, set to this slot's copy
     u32 size;                // offset 0xC
@@ -47,7 +47,7 @@ s32 gIdentCallbackCount;
 s32 gIdentFieldCount;
 IdentInfo* gIdentInfoPtr;
 IdentInfo* gIdentInfoData;
-u8 gIdentInitialized;
+u8 gIdentInitialized;  // written, never read
 u32 gIdentInfoSize = sizeof(IdentInfo);
 IdentCallback gIdentCallbacks[10];
 IdentField gIdentFields[4];
@@ -132,7 +132,7 @@ void IdentMarkSlotUsed(void) {
     gIdentInfoData->slots[gIdentInfoData->current].state = 2;
 }
 
-// The slot's name, or the localized "empty slot" text when it is empty.
+// The slot's name, or the localized "empty slot" text when it is empty. The IsCareerModeActive result is not used.
 const char* IdentGetSlotName(int slot) {
     IsCareerModeActive();
     IdentSlot* s = &gIdentInfoData->slots[slot];

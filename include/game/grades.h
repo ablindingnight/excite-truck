@@ -18,7 +18,7 @@ public:
 };
 
 // grades.cpp's functions, as it defines them.
-const char*GetGradeDisplayName(int grade);
+const char* GetGradeDisplayName(int grade);
 int FindGrade(const char* name);
 
 #endif

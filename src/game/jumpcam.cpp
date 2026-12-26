@@ -1,7 +1,7 @@
 // JumpCam: jump points read from the event's jump file; when the local
 // player launches off one, the camera switches to a jump view with heart/whoosh sounds.
 // Talks to: cammgr, phystask, ground, sound, options.
-#include "game/musicplr.h"
+#include "game/menumus.h"
 #include "game/vidsetup.h"
 #include "game/deity.h"
 

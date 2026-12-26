@@ -297,7 +297,7 @@ void gameloop_begin(RaceSetup* setup) {
     LoadUiFont();
     StartAwardRecordAnimation();
     LoadTutorialAssets();
-    LoadCarTexture();
+    LoadSplitScreenCarTexture();
     InitRaceOverlays();
     InitEscapeMenu();
     InitVolumeDash();

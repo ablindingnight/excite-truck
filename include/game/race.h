@@ -11,11 +11,11 @@ void SetEventRefFromId(RaceOpts* obj, s32 id);
 
 void RaceInit(void);
 void RaceShutdown(void);
-const char*GetEventTypeName(u32 type);
-const char*GetEventTypeDisplayName(u32 type);
+const char* GetEventTypeName(u32 type);
+const char* GetEventTypeDisplayName(u32 type);
 u32 FindEventType(const char* name);
 int FindTrack(const char* name);
-const char*GetTrackFriendlyName(const char* name);
-const char*GetTrackEnviron(const char* name);
+const char* GetTrackFriendlyName(const char* name);
+const char* GetTrackEnviron(const char* name);
 
 #endif

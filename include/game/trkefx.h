@@ -5,7 +5,7 @@
 
 void InitTrackEffectTables(void);
 void FreeTrackEffectTables(void);
-ValueNode*FindTrackEffectNode(const char* name);
+ValueNode* FindTrackEffectNode(const char* name);
 ValueTable* GetTrackEffectTable(int index);
 
 #endif

@@ -18,7 +18,6 @@
 
 // Nothing in this unit calls the shared helpers below, so their copies are written out here as weak functions.
 // Their original header context is unproven.
-// Forward declaration for the weak Dot body; its inline header would define that body twice.
 
 // The race and tree-hit listener interfaces.
 // The constructors below are stripped by the linker.
@@ -113,9 +112,8 @@ DECL_WEAK void Mat3::SetEuler(f32 y, f32 x, f32 z) {
     MultiplyMat3(this, &r, this);
 }
 
-// RVec3's and ValMatrix's own members, given a body here under their link names. The shipped game has five such
-// copies in this file (here and below) with no caller left; the code that used them is gone, most likely removed by
-// the linker.
+// RVec3's and ValMatrix's own members, given a body here under their link names. This file has five such copies
+// (here and below); achview, ball, panelvol, ppsys and nine other units use them.
 extern "C" {
 
 DECL_WEAK void __ct__5RVec3Ffff(RVec3* out, f32 x, f32 y, f32 z) { out->Set(x, y, z); }

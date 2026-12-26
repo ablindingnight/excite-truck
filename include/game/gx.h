@@ -27,7 +27,7 @@ void WaitGxFrame(void);
 void ResetGraphicsState(void);
 void DirtyAllGxState(void);
 void SetGxRenderFlags(u32 flags);
-void*AllocDynData(u32 size);
+void* AllocDynData(u32 size);
 void SetBlendMode(u32 blend);
 void SetGxFogColor(u8 r, u8 g, u8 b);
 void SetFogRange(f32 start, f32 end, f32 depth);

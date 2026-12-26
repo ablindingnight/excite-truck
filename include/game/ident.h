@@ -19,11 +19,11 @@ int IdentGetCurrentSlot(void);
 void IdentSetSlotName(const char* name);
 void IdentClearSlot(void);
 void IdentMarkSlotUsed(void);
-const char*IdentGetSlotName(int slot);
+const char* IdentGetSlotName(int slot);
 BOOL IdentIsSlotUsed(int slot);
 BOOL IdentIsSlotEmpty(int slot);
 void IdentRegisterCallback(IdentCallback cb);
 void IdentSetDefaultName(const char* name, int slot);
-char*IdentGetDefaultName(int slot);
+char* IdentGetDefaultName(int slot);
 
 #endif

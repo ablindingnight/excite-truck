@@ -92,6 +92,7 @@ void UpdateMusicFadeAndLoad(void) {
                 sprintf(buf, "%s.sng", gMusicPlayerSongNames[i]);
                 if (IsResourceSetLoaded(buf)) {
                     WaitForResourceSet(buf);
+                    // One part only: the voice loads the right stream, <name>.2.sfx, itself.
                     for (part = 0; part < 1; part++) {
                         sprintf(buf, "%s%s.sfx", gMusicPlayerSongNames[i], part == 1 ? ".2" : "");
                         t->voice = CreateSound2DInPlace(buf, kSndClassUi, t->buf, sizeof(Sound2D));

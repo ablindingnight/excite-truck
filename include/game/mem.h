@@ -9,7 +9,7 @@ void ShutdownMemorySystems(void);
 void SetMemAlignment(s32 align);
 void UseMem2ForNextAlloc(void);
 s32 GetHeapUsedBytes(int arena);
-void*MemAlloc(const char* name, u32 size);
+void* MemAlloc(const char* name, u32 size);
 void* MemAllocPhys(const char* name, u32 size);
 void MemFreeType1(void* p);
 void MemFreeType2(void* p);

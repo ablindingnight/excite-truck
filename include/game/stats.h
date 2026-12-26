@@ -6,7 +6,7 @@ struct HighScore;
 #include "game/common.h"
 #include "game/vehchoice.h"
 
-const char*StatsGetLabel(u32 type);
+const char* StatsGetLabel(u32 type);
 char* StatsFormatValue(u32 type, u32 value, char* buf, int size);
 u32 StatsGetTypeFromIndex(u32 index);
 void StatsInit(void);

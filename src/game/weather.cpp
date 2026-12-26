@@ -13,8 +13,6 @@
 #include "game/statepacket.h"
 #include "game/mathutil.h"
 
-// Restarts a playing sound, else plays it.
-
 struct WeatherState {
     s32 lightning;   // offset 0x0 (0 off, 1 idle, 2 flash, 3 thunder)
     f32 flash;       // offset 0x4
@@ -70,9 +68,9 @@ void InitializeWeatherSettings(void) {
 
 // A roll of 300 that comes up 0 while idle (state 1), or a forced strike in any state, starts a strike: state 2 (a
 // flash with a random angle) when RandomInt(4, 10) is under 6 or the strike is forced, else state 3 (a flash with
-// thunder due 0.5 to 1.5 later); otherwise, while a flash is above its target, such a roll only picks a new target. The
-// flash eases half the gap a call toward a random target of 1.5 to 3, then back to 0, then the state returns to 1. The
-// thunder plays once its time has come.
+// thunder due 0.5 to 1.5 later); otherwise, while a flash is above its target, such a roll only picks a new target
+// between the flash and 1. The flash eases half the gap a call toward a random target of 1.5 to 3, then back to 0,
+// then the state returns to 1. The thunder plays once its time has come.
 void UpdateWeatherLightning(void) {
     WeatherState* w = &gWeatherStateData;
     f32 now = gPhysicsTime;

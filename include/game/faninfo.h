@@ -22,7 +22,7 @@ struct FanCell {
 
 void InitFanGround(void);
 void EndFanGround(void);
-FanCell*GetFanCell(short x, short z, int size);
+FanCell* GetFanCell(short x, short z, int size);
 void ComputeFanCellMaterial(short x, short z, int size);
 void FillDefaultFanCells(void);
 void FanInfoSetVisibilityMasks(void);

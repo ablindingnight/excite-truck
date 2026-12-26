@@ -11,7 +11,7 @@ void UnloadEves(void);
 int GetEveMode(void);
 int GetNumTracks(void);
 int GetNumEvents(void);
-const char*GetEventDisplayName(int i);
+const char* GetEventDisplayName(int i);
 int GetEventSizeClass(int i);
 
 #endif

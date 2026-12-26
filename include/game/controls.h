@@ -8,6 +8,6 @@ int GetControllerConfig(void);
 void SetControllerConfig(int value);
 void InitDrivingOptions(void);
 void ResetAllControls(void);
-const char*GetControllerConfigName(int index);
+const char* GetControllerConfigName(int index);
 
 #endif

@@ -3,7 +3,7 @@
 // splitscr.cpp's functions that other files use, as it defines them.
 #include "game/common.h"
 
-void LoadCarTexture(void);
+void LoadSplitScreenCarTexture(void);
 void ForgetSplitScreenCarTexture(void);
 void DrawSplitScreenOverlay(void);
 

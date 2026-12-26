@@ -5,8 +5,7 @@ struct StatePacket;
 
 #include "game/common.h"
 
-// The race's weather settings (weather.cpp; GetWeatherDef returns the current one). Shared by its readers
-// (carlights, sunflare) for the port (one definition).
+// The race's weather settings (weather.cpp; GetWeatherDef returns the current one).
 struct WeatherDef {
     s32 precip;      // offset 0x0 (0 none, 1 rain, 2 snow)
     u8 night;        // offset 0x4
@@ -27,7 +26,7 @@ void ClearWeatherEffects(void);
 void ResetLightning(void);
 void UpdateWeatherEffects(void);
 void SetPlayerLightning(StatePacket* race);
-WeatherDef*GetWeatherDef(void);
+WeatherDef* GetWeatherDef(void);
 void ForceLightning(void);
 
 #endif

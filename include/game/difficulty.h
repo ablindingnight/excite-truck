@@ -7,10 +7,10 @@ int GetDifficultyLevelIndex(const char* name);
 void InitializeDifficulty(void);
 int GetDifficultyLevel(void);
 f32 GetDifficultyFloat(const char* key);
-const char*GetDifficultyTuningString(const char* key);
+const char* GetDifficultyTuningString(const char* key);
 int GetDifficultyTuningBool(const char* key);
 void FreeDifficulty(void);
-const char*GetDifficultyString(const char* key, int level, int event);
+const char* GetDifficultyString(const char* key, int level, int event);
 bool GetDifficultyBool(const char* key, int level, int event);
 
 #endif

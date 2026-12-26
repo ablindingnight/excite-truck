@@ -39,6 +39,6 @@ void LoadUmat(void);
 void FreeUMats(void);
 void LoadUMats(void);
 UMat* GetUMat(u32 i);
-ValueNode*GetUMatGlobalParams(void);
+ValueNode* GetUMatGlobalParams(void);
 
 #endif

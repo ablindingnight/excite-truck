@@ -116,7 +116,8 @@ RecPath* PathFollower::GetPath(int i) {
     return 0;
 }
 
-// Makes the path of that name the current one; returns 0 if there is none.
+// Makes the path of that name the current one, keeping the time and key index (both callers then call SetTime);
+// returns 0 if there is none.
 int PathFollower::SelectPath(const char* name) {
     for (int i = 0; i < file->count; i++) {
         if (strcmp(file->paths[i].name, name) == 0) {
@@ -182,7 +183,7 @@ static inline void LerpPos(ValMatrix* m, const PathKey* a, const PathKey* b, f32
 
 // The pose interpolates position and rotation (renormalised) between the two keys; the velocity is the position
 // difference over the segment's duration (at least 0.00001), and the angular velocity is the rotation vector of the
-// difference of the two rotations over that duration.
+// componentwise difference of the two quaternions (b - a, not the turn from a to b) over that duration.
 int PathFollower::Eval(ValMatrix* pose, ValVec3* vel, ValVec3* angvel) {
     PathKey* a = 0;
     PathKey* b = 0;

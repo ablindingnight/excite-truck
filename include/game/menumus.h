@@ -14,6 +14,7 @@ void StopInterludeSong(void);
 void OnInterludeSongCut(void);
 void SetRaceMusicVolume(f32 volume);
 void SetRaceMusicFadeTarget(f32 target);
+void SetRaceMusicPaused(u8 paused);
 void OnKioskKeySequenceMatched(int unused);
 void PlayMenuSong(int unused);
 void LoadTrackMusic(const RaceSetup* setup);
