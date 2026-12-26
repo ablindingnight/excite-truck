@@ -184,6 +184,8 @@ struct SaveTask {
         state = kSaveIdle;
         w.state = kWriterDone;
     }
+    // Advances the async NAND save state machine for ProcessSaveTask, writing
+    // banner.bin first and then the named save file before Finish or Fail.
     void Update(void) {
         w.Update();
         switch (state) {

@@ -133,6 +133,8 @@ struct CrushTuning {
 namespace {
 class CrushResults : public ChallengeResults {
 public:
+    // Initializes CrushMaster's embedded results state, clearing the layout
+    // and sound pointers and filling the ten three-digit text buffers with "000".
     CrushResults(void) {
         InitChallengeResults(this);
     }
@@ -953,6 +955,8 @@ inline void CrushMaster::DrawOverlay(int view) const {
                       gCrushTuningValues.pointsPerKill * (cars[car].awesome_kills + cars[car].kill_count));
 }
 
+// DrawBlendedTextElem blends two layout entries or copies the destination if the source is absent.
+// A format string overrides the default text. CrushMaster::DrawOverlay uses the default.
 static inline void DrawBlendedTextElem(ILayout* layout, const char* from, const char* to, f32 t, const char* fmt,
                                        ...) {
     TextElem* text_elem = layout->Find(from);

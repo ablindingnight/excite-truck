@@ -267,6 +267,8 @@ public:
         c = MIN(c, 255);
         FillScreen((c << 24) | 0xFFFFFF);
     }
+    // MenuTimer leaves an untimed dialog open until a choice starts the countdown.
+    // A matching fade bit fades playing music over the last 400 ms. Expiry finishes the dialog.
     virtual void Update(void) {
         if (dur == 0 && kind == 1) {
             return;
@@ -302,6 +304,8 @@ public:
             }
         }
     }
+    // After 750 ms, an enabled Enter or Escape starts a waiting dialog's 500 ms screen fade.
+    // A timed dialog ignores the key if fewer than 500 ms remain.
     virtual int Key(int key) {
         s32 now = GetMilliseconds();
         if (now < start + 750) {

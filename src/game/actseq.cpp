@@ -796,6 +796,8 @@ public:
     }
     virtual const char* Name(void) { return "PhysPath_ASE"; }
     virtual int State(void) { return state; }
+    // Starts a physics-path sequence event for ActionSequence::Start, moving
+    // from state 1 to 2 and respawning any player car inside its kill bound.
     virtual int Begin(int direction) {
         if (state == 1) {
             startFrame = gPhysicsFrame;

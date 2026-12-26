@@ -3105,6 +3105,8 @@ inline int BetaMaster::CanContinue(void) const {
 
 inline int BetaMaster::HasClosure(void) { return 1; }
 
+// ClosureOverlay::Draw calls this to drive the race finish screen, binding
+// results animations or out-of-time text, winner banners and continue UI.
 inline int BetaMaster::DrawClosure(int view) const {
     // The slot is const in the game, but this override updates the cars and the finish animations, so it works through a
     // non-const view of itself.

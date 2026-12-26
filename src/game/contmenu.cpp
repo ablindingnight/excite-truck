@@ -90,6 +90,8 @@ public:
             focused = 0;
         }
     }
+    // Draws one controller rumble or speaker row and its Enable/Disable states
+    // for UICustom in MenuDoControlUnified.
     virtual void Draw(void) {
         int on;
         int off;

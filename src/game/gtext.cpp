@@ -328,6 +328,8 @@ static inline int EscAdv(const char*& text, f32 h, FloatVal& adv) {
     return 0;
 }
 
+// DrawOutlinedText calls this via gTextDrawFn while a text warp is active,
+// passing each UTF-8 glyph position through gTextWarpFn before drawing.
 void DrawWarpedTextRun(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs, f32 spacing) {
     const char* text_cursor = text;
     strlen(text_cursor);

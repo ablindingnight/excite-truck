@@ -1294,6 +1294,8 @@ public:
     virtual ~AsyncSetQueue(void) { RemoveBgObject(this); }
     virtual void Update(void);
 
+    // Advances the front pending resource set for Update, Add, Flush and Wait,
+    // starting idle loads and popping finished sets while busy guards re-entry.
     void Process(void) {
         if (!busy) {
             int done;
@@ -1384,6 +1386,8 @@ public:
         }
         return found;
     }
+    // Wait polls a matching queued load in 10 ms steps, calling KeepSystemAlive, then runs Process.
+    // It clears the loaded set's pending flag even if the queue had no match.
     void Wait(const char* name) {
         for (QueueNode* n = pending.First(); n; n = n->next) {
             if (!strcasecmp(name, n->name)) {

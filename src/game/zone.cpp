@@ -389,6 +389,8 @@ struct ZoneHud : public ResultsScreen {
         InitText(failText);
     }
     ~ZoneHud(void) { Clear(); }
+    // Deletes and clears the gate-challenge ArtAnimManager layout and all six
+    // result sound handles for ~ZoneHud and ZoneMaster::UnloadOverlays.
     void Clear(void) {
         if (layout) {
             delete layout;
@@ -652,6 +654,8 @@ public:
         }
         return 0;
     }
+    // ZoneMaster::UpdateCars scores a gate here. The time bonus sets the rating.
+    // A full streak adds perfect-level points. The car gains time and starts the gate timers.
     void ScoreGate(ZoneCar* zone_car) {
         int bonus_points;
         int max_bonus;
@@ -2381,6 +2385,8 @@ inline void ZoneMaster::LoadOverlays(void) { hud.Open(); }
 inline void ZoneHud::Reset(void) { ResetState(); }
 
 
+// Binds the a_zone_finish.val animation fields, seeds default text strings
+// and creates the six gate-challenge result sounds for ZoneHud::Open.
 inline void ZoneHud::Init(void) {
     ValueBinding b[] = {
         MakeIntCmd("time_left", &show_time_left),

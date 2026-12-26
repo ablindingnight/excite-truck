@@ -302,6 +302,8 @@ public:
     virtual ~SunTMH(void);
     virtual void Swap(TObj* track_obj);
     virtual void Init(TObj* track_obj);
+    // SunTMH sets the sun colour and light direction, with separate values for rain.
+    // It raises low sun angles to kMinSunElevation.
     virtual void Apply(void) {
         ValVec3 d;
         f32 ny;

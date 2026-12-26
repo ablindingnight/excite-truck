@@ -167,6 +167,8 @@ public:
         }
     }
     f32 DropHeight(void) { return 60.0f; }
+    // Ball::Drop picks near the car's two-second projection with race flag 0x10000.
+    // Otherwise it steps along the ideal line by whole segments and keeps the segment fraction.
     void PickDrop(V2* xz, s16* h) {
         if (GetPhysicsRaceOpts()->type & 0x10000) {
             RigidBody* car_body = GetRaceCarRec(car);

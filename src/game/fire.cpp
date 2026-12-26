@@ -1352,6 +1352,8 @@ void BackfireMan::Reset(void) {
 // Draws the exhaust torches.
 void BackfireMan::Draw(void) { torch->Draw(); }
 
+// BackfireMan::Event starts a burst here when the low four state bits equal 1.
+// A negative mode picks a random exhaust order slot. Other modes select an exhaust by index.
 inline void BackfireMan::Fire(int car, const BackfireEvt* ev) {
     // Only a car in state 1 starts a backfire.
     u32 st = entries[car].state & 0xF;

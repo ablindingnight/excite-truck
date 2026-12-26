@@ -83,6 +83,8 @@ struct StuntPart {
 };
 
 struct StuntEmitters {
+    // Builds the reentry puff particle emitter (entrypuff.tex) for the
+    // StuntEmitters constructor with 96 max particles and a 0.5 s lifetime.
     void MakeTrail(void) {
         PartParams r;
         r.maxParticles = 0x60;
@@ -111,6 +113,8 @@ struct StuntEmitters {
         r.angConst = 1.0f;
         entryPuffEmitter = CreateParticleSystem(&r, "reentry", "entrypuff.tex");
     }
+    // Builds the invcblespark particle emitter (spark.tex) for the
+    // StuntEmitters constructor with a 0.3 s lifetime and parabolic size curve.
     void MakeSpark(void) {
         PartParams e;
         f32 t2;

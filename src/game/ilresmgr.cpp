@@ -197,6 +197,8 @@ public:
         }
         StoreLine(car, lines[bi].line, gPhysicsTime);
     }
+    // LineSet collects up to eight ideal lines on each racer's starting side.
+    // If any match, the racer index modulo the match count selects the line.
     virtual void Assign(void) {
         int n;
         f32 now;

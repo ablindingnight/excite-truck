@@ -215,6 +215,8 @@ public:
         }
         if (ResourceExists(name)) resource = mrModelLoad(name, 0, 0);
     }
+    // Spins the preview model and positions it in front of the camera for
+    // ModelWidget::UpdateViewportDimensions so its bounds fit the viewport.
     virtual void Update(int x, int y, int width, int height, float delta) {
         if (resource != (-1)) {
             angle += speed * delta;
@@ -1036,6 +1038,8 @@ Column::Column(UIDesc* desc, UITable* provider, int column) : UIWidget(desc) {
                desc->onColor, desc->highlightColor, (int)desc->scale, desc->field84);
 }
 
+// The Column constructor calls this to allocate the column's text style,
+// record its alignment offsets and subscribe to table change updates.
 void Column::InitWidget(int width, int height, UITable* table, int columnIndex, const char* font, int flags,
                         int value, int unused, int first, int second, int lineHeight, int third) {
     int horizontal = 0;
@@ -2950,6 +2954,8 @@ void CircleList::Draw(void) {
         DeleteUIContext(dst);
     }
 }
+// CreateWidgetFromDesc builds this bottom navigation bar, loading uifnt.gtx
+// and caching up to 33 labels, group masks, availability flags and widths.
 BottomBar::BottomBar(int x, int y, const StringList* list, int* selectedInput)
     : UIWidget(x, y, 0, 0, 0), selected(selectedInput) {
     count = list->used;

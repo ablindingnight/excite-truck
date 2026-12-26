@@ -460,6 +460,8 @@ static inline void UpdateBestAward(u32 type, int ev, int diff, int& bestEv, int&
     }
 }
 
+// StatHandler_Create uses this to find the profile's best recorded integer result
+// across all event and difficulty pairs except the current pair.
 inline IntStatHandler::IntStatHandler(u32 type, const StatDesc* d)
     : StatHandler(new ("int_stat") IntStatistic(IdentGetCurrentSlot(), type, d->event, d->difficulty)) {
     int bestEv = -1;
@@ -482,6 +484,8 @@ inline IntStatHandler::IntStatHandler(u32 type, const StatDesc* d)
 
 
 
+// StatHandler_Create uses this to find the profile's best recorded floating-point result
+// across all event and difficulty pairs except the current pair.
 inline RealStatHandler::RealStatHandler(u32 type, const StatDesc* d)
     : StatHandler(new ("real_stat") RealStatistic(IdentGetCurrentSlot(), type, d->event, d->difficulty)) {
     int bestEv = -1;

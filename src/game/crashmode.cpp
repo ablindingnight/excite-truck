@@ -73,6 +73,8 @@ namespace {
 class CrashMode : public Updatable {
 public:
 public:
+    // InitializeCrashMode constructs this handler, loading the crash layout,
+    // four textures, five sounds and the crash_scores table from crash.val.
     CrashMode(void) {
         gCrashMode = this;
         layout = LoadOverlayLayout("crashlyt.val");

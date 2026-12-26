@@ -262,6 +262,8 @@ void LoadSkagBags(void) {
 // A random bag of the array.
 SkagBag* GetRandomSkagBag(const DynamicSimpleArray<SkagBag*>* v) { return v->data[RandomIntInRange(0, 0, v->count)]; }
 
+// Child-grid constructor called by SkagGrid::SkagGrid. It draws points
+// round-robin from four parent bags into the child square and records counts.
 SkagBag::SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used)
     : DynamicSimpleArray<SkagPoint>(ChildCount(node, rad)) {
     f32 half = rad / 2 * kSkagRootSpan;

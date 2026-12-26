@@ -384,6 +384,8 @@ public:
     virtual int InProgress(const CarBody* rc) = 0;  // 0x94
     virtual void Ended(f32 d) {}               // 0x98
 
+    // TimedTracker adds speed times frame time while the stunt continues without damage.
+    // At the end or top rank, Finish scores only above the minimum distance with a positive rank.
     virtual f32 Rate(const CarBody* race_car) {
         f32 r = 0.0f;
         if (NearZero(((CarBody*)race_car)->Damage()) && InProgress(race_car)) {
@@ -543,6 +545,8 @@ class DriftTracker : public TimedTracker {
 
 public:
     DriftTracker(StuntFactory* h, int c, struct CountSound* cs);
+    // Checks whether the car is actively drifting for TimedTracker::Rate,
+    // tracking air time and driving the looping drift sound volume.
     virtual int InProgress(const CarBody* race_car) {
         u8 was;
         f32 amount;
@@ -640,6 +644,8 @@ public:
         mult = 1.0f;
         Hide();
     }
+    // CountTracker collects a nonempty combo when time runs out or a capped stunt reaches top rank.
+    // It skips the stat flush at the cap and refreshes the display while the combo continues.
     virtual f32 Rate(const CarBody* race_car) {
         f32 r;
         int full;
@@ -1016,6 +1022,8 @@ public:
             hits[i].timer = 0.0f;
         }
     }
+    // TrackerArray rates truck hits here. A wreck or an expired hit timer ends a hit.
+    // The strongest completed hit sets the rank used for scoring.
     virtual f32 Rate(const CarBody* rc) {
         f32 r;
         int i;

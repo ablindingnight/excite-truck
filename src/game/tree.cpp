@@ -219,6 +219,8 @@ f32 ScaledHorizontalLength(const RVec3* v, f32 k) {
 }
 
 
+// Builds the grounded, scaled tree matrix and its cylinder collision frame
+// for InitTreeRec, writing the terrain normal out to normal.
 void TransformTreeMatrix(ValMatrix* src, ValMatrix* dst, RVec3* normal, const TRot* placement,
                          const TreeType* tree_type) {
     src->pos.x = placement->x;

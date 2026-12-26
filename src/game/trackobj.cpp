@@ -1471,6 +1471,8 @@ static inline FacingFn PickFacing(u32 flags) {
 }
 
 
+// CreateWallGob builds this static obstacle for ObstacleObjDesc::Create,
+// loading its model and adding a light-culled static shadow when configured.
 inline StaticOb::StaticOb(ObstacleObjDesc* obstacle_desc, const ValMatrix* placement_frame, ValMatrix* collision_frame,
                           s32 object_id) {
     FacingFn fn = PickFacing(obstacle_desc->flags);

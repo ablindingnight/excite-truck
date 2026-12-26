@@ -118,6 +118,8 @@ void DrawCarLights(void);
 
 void DrawCarLightEffects(int) { DrawCarLights(); }
 
+// DrawCarLights uses half the texture width and a full height for nonnegative light types.
+// A negative type maps the whole texture onto the glow quad.
 void DrawCarLightQuad(const ValVec3* center, const ValVec3* right, const ValVec3* up, f32 w, f32 h, u32 color,
                       s32 type) {
     QuadIdx idx = {{0, 1, 2, 1, 2, 3}};
@@ -251,6 +253,8 @@ void AddCarLight(LightSet* s, const ValMatrix* frame, const ValVec3* dir, f32 w,
     s->count++;
 }
 
+// InitializeCarLights calls this per light joint to read any effect-node
+// color, size and light_type overrides and append the light to s.
 void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color, int unused, ValVec3 dir, f32 rad) {
     ValMatrix* frame;
     const RVec3 def(color);

@@ -195,6 +195,8 @@ public:
     virtual ~ChallengeBase(void) {}
     virtual void Init(void) {}
     virtual void Shutdown(void) {}
+    // LoadTutorialAssets calls this to build help pages from the challenge's numbered desc keys.
+    // Each optional lyt key names a command in tutcmd.val.
     virtual void Load(void) {
         char buf[0x10];
         ValueTable* cmds;
@@ -389,6 +391,8 @@ public:
 // the stunts are done fails it (result 4).
 class StuntChallenge : public Challenge, public StuntWatcher {
 public:
+    // CreateTutorialChallenges builds this stunt challenge, reading its
+    // required stunt entries and finish_delay and registering as a StuntWatcher.
     StuntChallenge(ValueNode* n) : Challenge(n) {
         StuntReq* r;
         const char* type;

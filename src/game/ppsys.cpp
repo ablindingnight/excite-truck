@@ -276,6 +276,8 @@ PSysObj* CreatePSysObjFromDesc(const PSysDesc* desc) {
 
 void DeletePSysObj(PSysObj* sys) { delete sys; }
 
+// SetupPanel uses this to add particles, connect edges and pin vertices to matrices.
+// An edge with near-zero stiffness gets a stiffness of 1.
 void PSys::Init(int vertex_count, const PanelVert* vertices, int edge_count, const PEdgeDesc* edges, int pin_count,
                 const PPinDesc* pins) {
     int i;
