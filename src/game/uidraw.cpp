@@ -46,7 +46,7 @@ void InitializeUIDrawingContext(void) {
     xf.pos.z = 0.0f;
     gRootUIContext = CreateUIContext(&xf);
     AppendNodeToUIList(gRootUIContext);
-    InitializeFontSystem();
+    gTextBegin();
     InitializeBackgroundSystem();
     gArtStartCheck();
     ResetGTime();
@@ -198,9 +198,9 @@ void DrawMarqueeText(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32
         wy = y0 - (-l + r);
     }
     if (wrap) {
-        DrawTextWithOutlineAndAlignment(text, font, color, align, x, wy, scale, a);
+        DrawVerticalText(text, font, color, align, x, wy, scale, a);
     }
-    DrawTextWithOutlineAndAlignment(text, font, color, align, x, y0, scale, a);
+    DrawVerticalText(text, font, color, align, x, y0, scale, a);
 }
 
 // Same wrap-around scroll for text moving along y, wrapping over the 480-high screen plus margin.

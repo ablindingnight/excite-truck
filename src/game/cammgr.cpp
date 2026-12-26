@@ -1,6 +1,6 @@
-// Camera manager: the per-player camera records, camera type dispatch
-// ("Unrecognized camera type (%d) (id=%d)", "Physcam: get_camera_frame: ..."), crash and cheer
-// sound cues ("crash_vol", "cheer3.sfx") and the per-slot shake levels.
+// Camera manager: the per-player camera records, camera type dispatch ("Unrecognized camera type (%d) (id=%d)",
+// "Physcam: get_camera_frame: ..."), the crash-camera sound fade ("crash_vol", "cheer3.sfx"; it never starts, as
+// nothing sets gCrashCameraActive) and the per-car zoom timers.
 // UpdateCameraTracking, called from phystask for each view, lets interludes take over, picks jump
 // cameras, dispatches on the camera modes, adds shake and rumble, writes pose and FOV into the state
 // packet and sets the sound listener.
@@ -194,7 +194,7 @@ void CalculateEasedPosition(FunkyFov* f, ValVec3* out, const ValVec3* from, cons
 }
 
 extern f32 gPassByRangeSq;  // pass-by range squared
-extern u8 gShakeCamPosition;   // shake position
+extern u8 gShakeCamPosition;   // 1 adds position jitter to the pass-by rumble; nothing sets it, so 0
 extern u8 gShakeCamRotation;   // shake rotation
 extern f32 gCamTrackLookahead;  // track distance ahead of the camera
 extern f32 gCamShakeMinSpeed;  // slowest speed that shakes
@@ -256,8 +256,9 @@ void UpdateCameraRumble(CamLink* link, int paused, ValMatrix* pose, const ValVec
     }
 }
 
-// Trackside camera aimed by a rotation vector, with the same pass-by rumble as UpdateCameraRumble.
-void UpdateTracksideCamera(CamRec* c, const ValVec3& w, const ValVec3* eye, f32 fov) {
+// The R_FIXED TV camera: posed by a rotation vector, with the same pass-by rumble as UpdateCameraRumble. Never reached:
+// TvCamera::Load turns R_FIXED into FIXED plus kTvCamRumble, so physcam's kTvCamRFixed case never runs.
+void UpdateRumbleFixedTvCamera(CamRec* c, const ValVec3& w, const ValVec3* eye, f32 fov) {
     UpdateCameraPose(c, w, fov);
     if (IsPhysicsPaused()) {
         return;
@@ -358,7 +359,7 @@ void AdjustCameraNearPlane(CamView* p) {
 }
 
 void InitFixedCameraFrame(void);
-void UpdateIdealFollower(void);
+void InitTracksideCameraFrame(void);
 int HandleCameraZoomEvent(const void* event_data);
 
 // Camera manager start-up: initialises the four camera records, the named/fixed cameras, the crash
@@ -402,7 +403,7 @@ void InitializeCameraManager(int nViews) {
     }
     ClearNamedCamTransitions();
     InitFixedCameraFrame();
-    UpdateIdealFollower();
+    InitTracksideCameraFrame();
     InitializeScriptNodeVariables();
     InitCamCycles();
     ResetCameraHeightParameters();
@@ -415,7 +416,8 @@ void InitializeCameraManager(int nViews) {
 void ResetCameraMountSelection(s32 mount_index);
 extern f32 gCrashCameraStartTime;
 
-// Resets the four players' camera records, the shake table, the split-screen rects and the shake levels.
+// Resets the four camera records, the TV camera, the crash state and volume, the shake table, the mount selection, the
+// height tracking and the zoom timers.
 void ResetCameraManager(void) {
     ResetTvCamera();
     CamRec* c = gCameraRecords;
@@ -485,7 +487,7 @@ ValMatrix* GetCameraPose(int i) { return &GetCameraRecord(i)->pose; }
 
 CamRec* GetCameraRec(int i) { return GetCameraRecord(i); }
 
-void UpdateCameraMode(CamRec* c, u8* own, int idx);
+void UpdateCameraMode(CamRec* c, u8* useCamGround, int idx);
 void UpdateChaseCameraShake(CamRec* c, int idx);
 
 // Chase-camera modes: the ten follow modes and 0xE.
@@ -511,7 +513,7 @@ static inline f32 CameraRumble(CamRec* c) {
 }
 
 // Per-frame camera update for player idx: run the current camera type, blend from last frame's pose by the
-// tick alpha, and fill the view (pose, fov, rumble, flags). The shake levels decay unless paused.
+// tick alpha, and fill the view (pose, fov, rumble, flags). The zoom timers count down unless paused.
 void UpdateCameraTracking(CamView* view, int idx) {
     SetSplitScreenView(view, idx);
     if (ApplyInterludeCamera(view, idx)) {
@@ -536,10 +538,10 @@ void UpdateCameraTracking(CamView* view, int idx) {
     c->car = GetRaceCarRec(c->target);
     ValVec3 pos;
     pos.Set(c->pose.pos);
-    u8 own = 0;
+    u8 useCamGround = 0;
     int flags;
     if (c->car) {
-        UpdateCameraMode(c, &own, idx);
+        UpdateCameraMode(c, &useCamGround, idx);
         flags = GetCamModeFlags(c->mode);
         if (c->car->look_back) {
             flags |= 0x20;
@@ -570,7 +572,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
     view->modeB = c->mode;
     view->car = c->target;
     view->flags = flags;
-    if (own) {
+    if (useCamGround) {
         view->carId = c->camGroundHint;
     } else {
         view->carId = c->car->hint[0];
@@ -604,8 +606,9 @@ int GetCamModeFlags(int mode) { return GetCameraModeFlags(mode); }
 CamRec* GetCameraRecord(int i) { return &gCameraRecords[i]; }
 extern f32 gCrashCameraStartTime;
 
-// Crash camera: for three seconds after a crash, fade the crash volume out and back in (the cheer the
-// other way) and swing the camera once round a pivot ahead of it; then restore the volume and resume.
+// Crash camera: for three seconds after a crash, fade the crash volume out and back in (the cheer the other way) and
+// swing the camera once round a pivot ahead of it; then restore the volume and resume. Never runs: gCrashCameraActive
+// is only cleared, and gCrashCameraStartTime is only set to -999.
 void HandleCrashCameraEffect(CamRec* c) {
     f32 t = 0.001f * GetMilliseconds() - gCrashCameraStartTime;
     if (t > 3.0f) {
@@ -658,15 +661,16 @@ void ApplyFreeCamPose(CamRec* c) {
     c->fov = gCameraFov;
 }
 
-extern f32 gCamMountBlendTime;  // mount blend time (aim, up, fov)
-extern f32 gCamMountPosBlendTime;  // mount blend time (position)
+extern f32 gCamMountBlendTime;  // blend time for the eye, up and fov (ka)
+extern f32 gCamMountPosBlendTime;  // blend time for the aim point (kb)
 
-// A fixed camera mount: offset and look point in the car frame, field of view, enabled.
+// A mount: aim point and eye in the frame at racing line 0's first point, field of view, and whether the blend is
+// eased.
 struct CamMount {
-    f32 off[3];  // offset 0x0
-    f32 look[3]; // offset 0xC
+    f32 aim[3];  // offset 0x0
+    f32 eye[3];  // offset 0xC
     f32 fov;     // offset 0x18
-    u8 on;       // offset 0x1C
+    u8 eased;    // offset 0x1C
 };
 
 f32 gCameraFov = DegToRad(kDefaultFovDeg);  // default field of view
@@ -694,37 +698,38 @@ const CamMount gCamMounts[3] = {
     {{0.1f, 1.1f, -0.2f}, {-9.5f, 2.5f, 4.2f}, DegToRad(60.0f), 0},
 };
 
-// Mount camera points averaged over the ideal-line frames: two points in the frame, and its up vector.
+// Mount camera points averaged over the ideal-line frames: the aim point and eye in the frame, and its up vector.
 struct MountView {
-    ValVec3 a;   // offset 0x0
-    ValVec3 b;   // offset 0xC
+    ValVec3 aim; // offset 0x0
+    ValVec3 eye; // offset 0xC
     ValVec3 up;  // offset 0x18
 };
 
-// Fixed mount camera on the ideal line: for the current and the next mount, place both mount points in
-// the line's frame, then blend from one mount to the other over time. The frame is written as an average of two
-// samples, but both are taken at the same point (IdealFollower f(0, 0)), so the average is that one frame.
+// Mount camera at the first point of racing line 0 (a fresh IdealFollower): for the From and To mounts, place both
+// mount points in that frame, then blend from one mount to the other over time. The frame is written as an average of
+// two samples, but both are taken at the same point, so the average is that one frame. From and To are always mount 0
+// (ResetCameraMountSelection(0)) and mount.start stays 0, so nothing blends: the camera holds mount 0.
 
 void UpdateIdealLineCamera(CamRec* c) {
     RVec3 m[2][2] = {
-        RVec3(gCamMounts[gCamMountFrom].off[0], gCamMounts[gCamMountFrom].off[1], gCamMounts[gCamMountFrom].off[2]),
-        RVec3(gCamMounts[gCamMountFrom].look[0], gCamMounts[gCamMountFrom].look[1], gCamMounts[gCamMountFrom].look[2]),
-        RVec3(gCamMounts[gCamMountTo].off[0], gCamMounts[gCamMountTo].off[1], gCamMounts[gCamMountTo].off[2]),
-        RVec3(gCamMounts[gCamMountTo].look[0], gCamMounts[gCamMountTo].look[1], gCamMounts[gCamMountTo].look[2])};
+        RVec3(gCamMounts[gCamMountFrom].aim[0], gCamMounts[gCamMountFrom].aim[1], gCamMounts[gCamMountFrom].aim[2]),
+        RVec3(gCamMounts[gCamMountFrom].eye[0], gCamMounts[gCamMountFrom].eye[1], gCamMounts[gCamMountFrom].eye[2]),
+        RVec3(gCamMounts[gCamMountTo].aim[0], gCamMounts[gCamMountTo].aim[1], gCamMounts[gCamMountTo].aim[2]),
+        RVec3(gCamMounts[gCamMountTo].eye[0], gCamMounts[gCamMountTo].eye[1], gCamMounts[gCamMountTo].eye[2])};
     MountView out[2];
     f32 t;
     f32 half = 0.5f;
-    // Build averaged world-space offset, look-at, and up vectors for the source and target mounts.
+    // Build the averaged aim point, eye and up vector for the source and target mounts.
     for (int i = 0; i < 2; i++) {
         int j;
         int k;
         MountView* o = &out[i];
-        o->a.x = 0.0f;
-        o->a.y = 0.0f;
-        o->a.z = 0.0f;
-        o->b.x = 0.0f;
-        o->b.y = 0.0f;
-        o->b.z = 0.0f;
+        o->aim.x = 0.0f;
+        o->aim.y = 0.0f;
+        o->aim.z = 0.0f;
+        o->eye.x = 0.0f;
+        o->eye.y = 0.0f;
+        o->eye.z = 0.0f;
         o->up.x = 0.0f;
         o->up.y = 0.0f;
         o->up.z = 0.0f;
@@ -754,14 +759,14 @@ void UpdateIdealLineCamera(CamRec* c) {
             ValVec3 res;
             MulVecM(&res, &in, &fr[k].rot);
             AddVec3(&res, res, fr[k].pos);
-            o->a.AddScaled(res, half);
+            o->aim.AddScaled(res, half);
         }
         RVec3 in2 = m[i][1];
         for (k = 0; k < 2; k++) {
             ValVec3 res2;
             MulVecM(&res2, &in2, &fr[k].rot);
             AddVec3(&res2, res2, fr[k].pos);
-            o->b.AddScaled(res2, half);
+            o->eye.AddScaled(res2, half);
         }
         for (k = 0; k < 2; k++) {
             f32* d = &o->up.x;
@@ -774,13 +779,13 @@ void UpdateIdealLineCamera(CamRec* c) {
     // Interpolate camera position, target, up vector, and FOV between the two mounts.
     t = gPhysicsTime - c->mount.start;
     f32 ka;
-    ka = gCamMounts[gCamMountFrom].on ? Ease(t / gCamMountBlendTime) : t / gCamMountBlendTime;
+    ka = gCamMounts[gCamMountFrom].eased ? Ease(t / gCamMountBlendTime) : t / gCamMountBlendTime;
     f32 kb;
-    kb = gCamMounts[gCamMountFrom].on ? Ease(t / gCamMountPosBlendTime) : t / gCamMountPosBlendTime;
+    kb = gCamMounts[gCamMountFrom].eased ? Ease(t / gCamMountPosBlendTime) : t / gCamMountPosBlendTime;
     MountView* o0 = &out[0];
     MountView* o1 = &out[1];
-    RVec3 bl(Lerp(o0->b.x, o1->b.x, ka), Lerp(o0->b.y, o1->b.y, ka), Lerp(o0->b.z, o1->b.z, ka));
-    RVec3 al(Lerp(o0->a.x, o1->a.x, kb), Lerp(o0->a.y, o1->a.y, kb), Lerp(o0->a.z, o1->a.z, kb));
+    RVec3 bl(Lerp(o0->eye.x, o1->eye.x, ka), Lerp(o0->eye.y, o1->eye.y, ka), Lerp(o0->eye.z, o1->eye.z, ka));
+    RVec3 al(Lerp(o0->aim.x, o1->aim.x, kb), Lerp(o0->aim.y, o1->aim.y, kb), Lerp(o0->aim.z, o1->aim.z, kb));
     RVec3 up(Lerp(o0->up.x, o1->up.x, ka), Lerp(o0->up.y, o1->up.y, ka), Lerp(o0->up.z, o1->up.z, ka));
     PSVECNormalize(&up, &up);
     c->fov = Lerp(gCamMounts[gCamMountFrom].fov, gCamMounts[gCamMountTo].fov, ka);
@@ -843,9 +848,9 @@ void InitFixedCameraFrame(void) {
     BuildFixedCameraFrame(&gFixedCameraFrame, f.line->Points(), 0.0f, 2.088f);
 }
 
-void UpdateIdealFollower(void) {
+void InitTracksideCameraFrame(void) {
     IdealFollower f(0, 0);
-    // The start longitude on the ideal line (a negative argument selects the default lead time).
+    // The start longitude on the ideal line (a negative argument uses GetStartLeadTime).
     ILPos pos = f.convert_meters_to_ilpos(GetGridStartLongitude(-1.0f));
     if (!pos.seg) {
         pos.seg = f.line->Points();
@@ -885,16 +890,17 @@ void ApplyFreeCamPose(CamRec* c);
 void UpdateIdealLineCamera(CamRec* c);
 extern f32 gCameraPushShakeGain;
 
-// Camera rumble target for a car speed: rumble per speed, capped at 1.
-static inline f32 RumbleForSpeed(f32 speed) {
+// The speed fraction (CamRec::speedFrac) for a car speed: 0.03 per unit, capped at 1.
+static inline f32 SpeedFracForSpeed(f32 speed) {
     f32 r = 0.3f * 0.1f * speed;
     return MinF(1.0f, r);
 }
 
-// Runs camera type c->mode for one frame: follows the car's frame, flags cuts (a mode change other than
-// between 4 and 25, or a new car), smooths the rumble, dispatches on the type and finally arms the hit
-// shake from the car's impact speed. Sets *own for types that fill the sound pose themselves.
-void UpdateCameraMode(CamRec* c, u8* own, int idx) {
+// Runs camera type c->mode for one frame: follows the car's frame, flags cuts (a mode change other than between 4 and
+// kCamAnimation, or a new car), smooths speedFrac, dispatches on the type and finally arms the hit shake from the jump
+// in the car's acceleration (CarBody::push). Sets *useCamGround for types whose view takes the camera's own ground
+// flags (camGroundHint).
+void UpdateCameraMode(CamRec* c, u8* useCamGround, int idx) {
     CarBody* car = c->car;
     const ValVec3* off = &car->offset;
     c->carFrame = car->mtx;
@@ -907,7 +913,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     ValVec3 d;
     MulVecM(&d, off, &c->carFrame.rot);
     AddVec3(&c->carFrame.pos, c->carFrame.pos, d);
-    // Detect mode or car switches, reset ground hints, and smooth speed rumble.
+    // Detect mode or car switches, reset ground hints, and smooth the speed fraction.
     if (c->mode != c->prevMode && !(c->mode == 4 && c->prevMode == kCamAnimation) && !(c->prevMode == 4 && c->mode == kCamAnimation)) {
         c->reset = 1;
     }
@@ -924,7 +930,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     c->eye.y = c->carFrame.pos.y;
     c->eye.z = c->carFrame.pos.z;
     if (!IsPhysicsPaused()) {
-        f32 r = RumbleForSpeed(c->car->speed);
+        f32 r = SpeedFracForSpeed(c->car->speed);
         if (!c->reset && !c->carReset) {
             c->speedFrac = Lerp(c->speedFrac, r, 0.05f);
         } else {
@@ -969,11 +975,11 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             break;
         case kCamBlimp:
             UpdateBlimpCamera(c);
-            *own = 1;
+            *useCamGround = 1;
             break;
         case kCamFree:
             ApplyFreeCamPose(c);
-            *own = 1;
+            *useCamGround = 1;
             break;
         case kCamSavedPose:
         {
@@ -981,12 +987,12 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             c->vel.x = 0.0f;
             c->vel.y = 0.0f;
             c->vel.z = 0.0f;
-            *own = 1;
+            *useCamGround = 1;
             break;
         }
         case kCamNamed:
             UpdateNamedCameraView(c);
-            *own = 1;
+            *useCamGround = 1;
             break;
         case kCamChaseFromPrevious:
             UpdateChaseCameraFromPreviousMode(c);
@@ -1000,7 +1006,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             break;
         case kCamTv:
             UpdateTvCameraMode(c->mode, c);
-            *own = 1;
+            *useCamGround = 1;
             break;
         case kCamLeft:
             camera_car(c, 1);
@@ -1049,7 +1055,8 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     PushScriptCamNode(c);
     c->prevMode = c->mode;
     c->lastFov = c->fov;
-    // Trigger or decay impact push shake for eligible camera modes.
+    // In the push-shake modes start a hit shake when the push beats the current one; in every other mode, or on a
+    // reset, clear it.
     if (IsPushShakeCamMode(c->mode) && !c->reset && !c->carReset) {
         f32 w;
         f32 now = gPhysicsTime;
@@ -1142,7 +1149,7 @@ void StartCameraTransition(CarBody* car) {
         if (c->car == car) {
             c->carReset = 1;
             c->reset = 1;
-            c->speedFrac = RumbleForSpeed(c->car->speed);
+            c->speedFrac = SpeedFracForSpeed(c->car->speed);
             c->shake_strength = 0.0f;
             c->shakeStartTime = 0.0f;
             c->prev.pose = c->pose;
@@ -1161,7 +1168,7 @@ void GetCameraPoseAndFov(int view_index, ValMatrix* out, f32* fov) {
     *fov = record->fov;
 }
 
-void UpdateCamMode(CamRec* c, u8* own, int idx) { UpdateCameraMode(c, own, idx); }
+void UpdateCamMode(CamRec* c, u8* useCamGround, int idx) { UpdateCameraMode(c, useCamGround, idx); }
 
 // The zoom timer of car i; 0 for an index out of range.
 f32 GetCamZoomTimer(int i) {

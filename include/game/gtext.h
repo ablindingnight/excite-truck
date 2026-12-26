@@ -2,16 +2,16 @@
 #define GAME_GTEXT_H
 
 struct TTHeader;
-// Shared raw font record and APIs from the native gtext producer. Glyph remains private.
+// The font record as stored in a .gtx resource ('GTEX', version 8); Glyph is defined in gtext.cpp.
 struct Glyph;
 struct GTextFont {
     long tex;
-    unsigned char height, ascent, b6;
+    unsigned char height, ascent, descent;
     GTextFont* outline;
     unsigned short count;
     Glyph* glyphs;
     unsigned long unk14;
-    TTHeader* texName;
+    TTHeader* texHeader;
 };
 typedef char FontSize28[sizeof(GTextFont) == 0x1C ? 1 : -1];
 GTextFont* gTextGetFont(const char* name);
@@ -23,11 +23,11 @@ struct GTextStyle;
 
 typedef void (*XformFn)(f32 x, f32 y, f32* ox, f32* oy);
 
-void InitializeFontSystem(void);
+void gTextBegin(void);
 void LoadEscapeSequenceData(void);
 void FreeEscSequences(void);
 void FreeFontTracker(void);
-void SetOutlineColor(u32 mask);
+void SetOutlineColor(u32 color);
 void SetDefaultOutlineColor(void);
 float CalculateTextWidth(GTextFont* font, const char* text, float xs);
 int GetGTextFontHeight(GTextFont* font);
@@ -38,8 +38,8 @@ void DrawTextJustified(const char* text, GTextFont* font, u32 color, int align, 
                        f32 z, f32 xs);
 void DrawWrappedText(const char* text, GTextFont* font, u32 color, int align, int ingame, f32 x, f32 y, f32 maxw,
                      f32 scale, f32 z, f32 xs);
-void DrawTextWithOutlineAndAlignment(const char* text, GTextFont* font, unsigned long color, int align, float x,
-                                     float y, float scale, float z);
+void DrawVerticalText(const char* text, GTextFont* font, unsigned long color, int align, float x, float y, float scale,
+                      float z);
 void gTextDraw(const char* text, GTextFont* font, f32 x, f32 y);
 void DrawTextScaled1(const char* text, GTextFont* font, unsigned long color, int align, float x, float y, float z);
 void PrintfGText(GTextFont* font, unsigned long color, int align, float x, float y, float z, const char* fmt, ...);
@@ -47,20 +47,20 @@ void PrintFormattedText(GTextFont* font, u32 color, int align, f32 x, f32 y, f32
                         ...);
 void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, int align, const ValMatrix* xform, f32 scale,
                       f32 xs, const char* fmt, ...);
-void DrawOutlinedTextF(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, f32 scale, f32 xs, const char* fmt,
-                       ...);
-GTextFont* LoadTextFont(const char* font);
-void FreeTextBuffer(void);
+void PrintfGText2D(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, f32 scale, f32 xs, const char* fmt, ...);
+GTextFont* InitIngameText(const char* font);
+void FreeIngameText(void);
 int HasTextBuffer(void);
 void SetGTextDrawing(u8 drawing);
 void QueueText(const char* text, u32 color, int align, int wide, f32 x, f32 y, f32 scale);
-void RenderTextWithOutline(void);
+void FlushIngameText(void);
 void ClearIngameText(void);
 void DrawTextFormatted(GTextStyle* style, f32 x, f32 y, const char* fmt, ...);
 int SwapTextDrawState(int);
 void SetTextTransform(XformFn fn);
 
-// A font with the look of its text: DrawTextFormatted and the profile screen draw with it.
+// A font with its colour, alignment, scale and gap scale; the uiobjs styles, the profile screen and the E3 track picker
+// draw with it.
 struct GTextStyle {
     GTextStyle(void) {}
     GTextStyle(const char* name) {
@@ -68,22 +68,22 @@ struct GTextStyle {
         color = -1;
         align = 9;
         scale = 1.0f;
-        width_scale = 1.0f;
+        gap_scale = 1.0f;
         font = gTextGetFont(name);
     }
     ~GTextStyle(void) {
         ReleaseGTextFont(font);
         font = 0;
     }
-    f32 Width(const char* text) const { return CalculateTextWidth(font, text, width_scale) * scale; }
+    f32 Width(const char* text) const { return CalculateTextWidth(font, text, gap_scale) * scale; }
     void Draw(const char* text, f32 x, f32 y, f32 z) const {
-        DrawColoredText(text, font, x, y, color, align, scale, z, width_scale);
+        DrawColoredText(text, font, x, y, color, align, scale, z, gap_scale);
     }
     GTextFont* font;  // offset 0x0
     u32 color;        // offset 0x4
     int align;        // offset 0x8
     f32 scale;        // offset 0xC
-    f32 width_scale;  // offset 0x10
+    f32 gap_scale;    // offset 0x10
 };
 
 #endif

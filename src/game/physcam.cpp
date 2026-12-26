@@ -622,8 +622,9 @@ void UpdateTvCamera(int mode, CamRec* r) {
             case kTvCamCloseup:
                 UpdateTvCloseupCamera(r);
                 break;
+            // Never reached: Load turns R_FIXED into kTvCamFixed plus kTvCamRumble.
             case kTvCamRFixed:
-                UpdateTracksideCamera(r, GetTvCameraAngles(tv), &tv->pos, GetTvCameraFov(tv));
+                UpdateRumbleFixedTvCamera(r, GetTvCameraAngles(tv), &tv->pos, GetTvCameraFov(tv));
                 break;
             case kTvCamFixed:
                 UpdateCameraPose(r, GetTvCameraAngles(tv), GetTvCameraFov(tv));

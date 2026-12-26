@@ -1,7 +1,9 @@
-// SD card MP3 player: scans the SD card for .mp3 files (EXCITE TRUCK folder
-// first, then the root), reads ID3 tags, and decodes the chosen track on its own thread into a ring of
-// PCM that two streamed voices (left/right) pull from, waiting for the voices to drain when the sample
-// rate or channel count changes. Built-in tracks can also be played from 'MMP3' resources.
+// SD card MP3 player: scans the SD card's EXCITE TRUCK folder (not its subfolders) for .mp3 files and, only when it has
+// none, the root and up to 8 folder levels below; reads the ID3 title, artist and album into gMp3TagInfo, which nothing
+// reads (the menu shows file names); and decodes the chosen track on its own thread into a ring of PCM that two
+// streamed voices (left/right) pull from, waiting for the voices to drain when the sample rate or channel count
+// changes. LoadMp3Resource keeps the race, post-race and pre-race 'MMP3' songs as tracks -2, -3 and -4, but nothing
+// asks for them: GetTrackMusicPresetIndex returns -1.
 // Custom soundtracks; runs as the "mp3" background task. Talks to: spu, kernel, bg, res.
 #include "game/sdmp3.h"
 #include "game/bg.h"
@@ -74,19 +76,19 @@ struct Res {
 };
 
 struct DriveCache {
-    void* buf;   // offset 0x0
-    void* buf2;  // offset 0x4
-    u16 a;       // offset 0x8
-    u16 b;       // offset 0xA
-    u32 c;       // offset 0xC
-    u32 pad10;
+    void* pages;       // offset 0x0
+    void* buffers;     // offset 0x4
+    u16 numFatPages;   // offset 0x8
+    u16 numDataPages;  // offset 0xA
+    u32 fatBufSize;    // offset 0xC
+    u32 dataBufSize;
 };
 
 struct Drive {
-    u8 pad0[4];
+    u8 part[4];
     DriveCache* cache;  // offset 0x4
-    char letter;         // offset 0x8
-    u8 flags;           // offset 0x9
+    char drive;         // offset 0x8
+    u8 stat;            // offset 0x9
     u8 padA[2];
 };
 
@@ -121,8 +123,8 @@ static TagInfo gMp3TagInfo;
 static Res gMp3Resources[3];
 static Drive gSdDrive;
 static DriveCache gSdDriveCache;
-static u8 gSdDriveCacheBuffer[0x140];
-static u8 gSdDriveCacheBuffer2[0x1000];
+static u8 gSdCachePages[0x140];
+static u8 gSdCacheSectors[0x1000];
 static Mp3Track gMp3ScannedTracks[100];  // scanned on the thread
 static Mp3Track gMp3Tracks[100];  // the main thread's copy
 static u8 gMp3ThreadStack[0x4000] ALIGN(32);  // thread stack
@@ -226,7 +228,7 @@ struct FileReader : Mp3Reader {
 
 Mp3Reader* CreateMemoryReader(u8* data, int size) { return new MemReader(data, size); }
 
-Mp3Reader* LoadMp3File(const char* path) {
+Mp3Reader* OpenMp3File(const char* path) {
     FileReader* r = new FileReader(path);
     if (r->fp) {
         return r;
@@ -290,45 +292,46 @@ const char* GetErrorString(int err) {
     return "???";
 }
 
-void ReportSdCardInsertion(int drive) {
+void OnSdCardInserted(int drive) {
     OSReport(" mp3: SD card inserted (%c)\n", drive);
     gSdInserted = 1;
     gSdChangedSignal.Raise();
 }
 
-void ReportSdCardRemoval(int drive) {
+void OnSdCardRemoved(int drive) {
     OSReport(" mp3: SD card removed (%c)\n", drive);
     gSdInserted = 0;
     gSdChangedSignal.Raise();
 }
 
-// Sets up gSdDriveCache (buffers, 4, 4, 1) for gSdDrive, then calls VFInit(0x20000), registers the SD card insert and
-// remove callbacks and attaches the drive (each nonzero result is fatal) and sets gSdInserted from the drive's flags.
+// Sets up gSdDriveCache for gSdDrive (8 cache pages and 8 sector buffers; 4 FAT pages, 4 data pages, FAT buffer
+// size 1), then calls VFInit(0x20000), registers the SD card insert and remove callbacks and attaches the drive (each
+// nonzero result is fatal) and sets gSdInserted from bit 4 of the drive's stat.
 void InitSdDrive(void) {
     DriveCache* c = &gSdDriveCache;
-    c->buf = gSdDriveCacheBuffer;
-    c->buf2 = gSdDriveCacheBuffer2;
-    c->a = 4;
-    c->b = 4;
-    c->c = 1;
+    c->pages = gSdCachePages;
+    c->buffers = gSdCacheSectors;
+    c->numFatPages = 4;
+    c->numDataPages = 4;
+    c->fatBufSize = 1;
     gSdDrive.cache = c;
     if (VFInit(0x20000)) {
         GamePanic("FAInit fails");
     }
-    if (VFSetMediaCallback(0, ReportSdCardInsertion, ReportSdCardRemoval)) {
+    if (VFSetMediaCallback(0, OnSdCardInserted, OnSdCardRemoved)) {
         GamePanic("FARegistCB fails");
     }
     if (VFAttachDrive(0, 0, 0, &gSdDrive)) {
         GamePanic("FAAttach fails");
     }
-    gSdInserted = (gSdDrive.flags >> 4) & 1;
+    gSdInserted = (gSdDrive.stat >> 4) & 1;
 }
 
 void ShutdownSdDrive(void) {
-    if (VFUnmountDrive(gSdDrive.letter, 1)) {
+    if (VFUnmountDrive(gSdDrive.drive, 1)) {
         DebugPrint("FAUnmount fails");
     }
-    if (VFDetachDrive(gSdDrive.letter)) {
+    if (VFDetachDrive(gSdDrive.drive)) {
         GamePanic("FADetach fails");
     }
 }
@@ -471,7 +474,7 @@ void InitMp3TrackList(void) {
 // Opens track idx for the decoder thread: idx -2 to -4 reads 'MMP3' resource slot 0 to 2 from memory (blank title),
 // others the scanned SD track dir/file (its file name as the title). Sets *size and returns the reader; on failure
 // returns 0, sleeping 1 s if the thread is running.
-Mp3Reader* LoadMp3Track(int idx, s32* size) {
+Mp3Reader* OpenMp3Track(int idx, s32* size) {
     int k;
     Mp3Reader* r = 0;
     if (idx <= -2) {
@@ -488,7 +491,7 @@ Mp3Reader* LoadMp3Track(int idx, s32* size) {
         char* file = gMp3ScannedTracks[idx].file;
         SafeSprintf(path, 0x40A, "%s/%s", gMp3ScannedTracks[idx].dir, file);
         DebugPrint("+OpenSd(%s)...", path);
-        r = LoadMp3File(path);
+        r = OpenMp3File(path);
         DebugPrint("-OpenSD(%s): %p", path, r);
         if (r) {
             DebugPrint("mp3: file %s is %d bytes", path, r->Size());
@@ -509,7 +512,7 @@ Mp3Reader* LoadMp3Track(int idx, s32* size) {
     return r;
 }
 
-void CompactMp3Buffer(void) {
+void WrapPcmRingOverflow(void) {
     if (gMp3WritePosition >= gPcmBufferSize) {
         int n = gMp3WritePosition - gPcmBufferSize;
         memcpy(gPcmBuffer, gPcmBuffer + gPcmBufferSize, n);
@@ -557,8 +560,10 @@ static inline int Min(int a, int b) {
     return b;
 }
 
-// The complete decode loop. Sets the caller's progress flag when a frame is used;
-// the scan scratch (skip, i) is still the caller's.
+// Decodes frames from gMp3Buffer into the PCM ring while the ring has room for two frames, first finding the frame sync
+// in the next 0x400 bytes. Sets decoded after each decode. Sets done when the call's first decode fails or after more
+// than 30 errors; the decoder does not set used on an error, so a later error moves on by the previous frame's size and
+// still advances the write position by one frame.
 static inline void PumpMp3Frames(int n, s32 pcm, const MP3Info& info, int off, int& pos, int& errs, int& done,
                                  bool& decoded, s32 read_position, int& skip, int& i) {
     s32 used = 0;
@@ -607,7 +612,7 @@ static inline void PumpMp3Frames(int n, s32 pcm, const MP3Info& info, int off, i
             gMp3WritePosition += pcm;
         }
         decoded = 1;
-        CompactMp3Buffer();
+        WrapPcmRingOverflow();
     }
 }
 
@@ -628,7 +633,8 @@ static inline void CopyMp3Text(char* dest, const char* text, int length) {
     CopyMp3Field(dest, text, size - 1);
 }
 
-// The complete ID3v2.2 frame reader.
+// Walks the ID3v2.2 frames from position and copies the TT2, TP1 and TAL text (0x1F characters each) into gMp3TagInfo;
+// stops at a zero byte or a zero frame size.
 static inline void ReadMp3V22Frames(int n, int& position) {
     while (position + 6 < n) {
         if (!gMp3Buffer[position]) {
@@ -696,7 +702,7 @@ void* Mp3ThreadMain(void* arg) {
         if (!r && gRequestedMp3Track != -1 && gRequestedMp3Track < gScannedTrackCount) {
             pos = 0;
             size = 0;
-            r = LoadMp3Track(gRequestedMp3Track, &size);
+            r = OpenMp3Track(gRequestedMp3Track, &size);
             errs = 0;
             if (r && r->Seek(r->Size() - 0x80) && r->Read(gMp3Id3Tag, 0x80) &&
                 strncmp((char*)gMp3Id3Tag, "TAG", 3) == 0) {

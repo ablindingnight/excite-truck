@@ -66,7 +66,7 @@ void BeginUIText(void) {
 
 void EndUITextDraw(void) {
     if (HasTextBuffer()) {
-        RenderTextWithOutline();
+        FlushIngameText();
     }
     gUITextDrawing = 0;
     SetGTextDrawing(0);

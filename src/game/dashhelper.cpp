@@ -623,20 +623,20 @@ void DrawCenterTextRows(int player) {
     }
 }
 
-// Sets up the in-game text buffer (0x60 items) with this font, which becomes the dashboard text font (LoadTextFont),
+// Sets up the in-game text buffer (0x60 items) with this font, which becomes the dashboard text font (InitIngameText),
 // then takes the text height (0.7333 of the font's) and the widest digit, and loads the big text font (bigtext.gtx).
 void LoadDashFonts(const char* font) {
-    gDashTextFont = LoadTextFont(font);
+    gDashTextFont = InitIngameText(font);
     gDashTextHeight = 11.0f / 15.0f * GetGTextFontHeight(gDashTextFont);
     gDashDigitWidth = GetMaxDigitWidth();
     gDashBigTextFont = gTextGetFont("bigtext.gtx");
 }
 
 // Releases the big text font, frees the in-game text buffer with its font, which is the dashboard text font
-// (FreeTextBuffer), and clears gDashTextFont.
+// (FreeIngameText), and clears gDashTextFont.
 void FreeDashText(void) {
     ReleaseGTextFont(gDashBigTextFont);
-    FreeTextBuffer();
+    FreeIngameText();
     gDashTextFont = 0;
 }
 
@@ -1317,7 +1317,7 @@ void DrawArcSegment(u32 color, int segs, s32 tex, f32 x, f32 y, f32 outerRadius,
 
 void FlushDashDrawing(void) {
     DrawQueuedRectangles();
-    RenderTextWithOutline();
+    FlushIngameText();
 }
 
 void ClearDashDrawing(void) {

@@ -219,8 +219,8 @@ void Mode6Draw(void) {}
 
 int Mode6Key(int key) { return 0; }
 
-// False for the race, escape menu and volume dash modes; the draw of every other mode runs with the text draw state
-// swapped to 0 and restored afterwards.
+// False for the race, escape menu and volume dash modes; the draw of every other mode is bracketed by
+// SwapTextDrawState(0) and a restore, which do nothing.
 int ShouldSaveTextStateForDraw(void) {
     switch (gCurrentGameMode - gGameModeTable) {
     case kModeRace:

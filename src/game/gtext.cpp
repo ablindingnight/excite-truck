@@ -75,7 +75,7 @@ struct TextItem {
     f32 x;            // offset 0x40
     f32 y;            // offset 0x44
     u32 color;        // offset 0x48
-    u32 masked;       // offset 0x4C
+    u32 outlineColor; // offset 0x4C
     f32 scale;        // offset 0x50
     f32 xs;           // offset 0x54
 };
@@ -136,24 +136,25 @@ u32 gDefaultOutlineColor = ARGB(0xFF, 0, 0, 0);
 u32 gTextColor;          // the current text colour
 IngameText gIngameText;   // the in-game text font and count
 FixedSimpleArray<EscSeq, 48> gTextEscapeSequences;
-FixedSimpleArray<ArtItem, 16> gUiArtItems;
+FixedSimpleArray<ArtItem, 16> gEscArtQueue;
 u32 gOutlineColor = ARGB(0xFF, 0, 0, 0);  // the outline colour
 u8 gGTextDrawing;
 FontTracker* gFontTrackerPtr;  // the loaded fonts
 TextItem* gIngameTextBuffer;     // the in-game text buffer
-XformFn gText3DTransform;       // the screen transform for 3D text
-bool gDrawingBlackText;          // drawing black text
+// When set, moves each glyph's place before it is drawn (SetTextTransform; the thank-you screen's drift).
+XformFn gTextWarpFn;
+// Set when the text is opaque black (0xFF000000), the drop-shadow colour: the warp is then read at the text's own
+// place, so the shadow keeps its offset.
+bool gDrawingTextShadow;
 
-void DrawFormattedTextWithEscapes(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs,
-                                  f32 spacing);
-void RenderTextWithFormatting(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs,
-                              f32 spacing);
+void DrawWarpedTextRun(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs, f32 spacing);
+void DrawTextRun(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs, f32 spacing);
 
 void DrawGlyphCharacter(GTextFont* font, u16 codepoint, f32 x0, f32 y0, f32 x1, f32 y1, f32 z);
 void CalculateTextAlignmentOffset(const char* text, GTextFont* font, f32* x, f32* y, int align, f32 scale, f32 xs);
 void BeginFontUi(GTextFont* font, u32 color);
-void BindGTextFont(GTextFont* font, const ValMatrix* xform, u32 color);
-void BeginFontWorld(GTextFont* font, u32 color);
+void BeginFontXform(GTextFont* font, const ValMatrix* xform, u32 color);
+void BeginFont2D(GTextFont* font, u32 color);
 void EndGTextDraw(void);
 void DrawGlyphQuad(GTextFont* font, int codepoint, f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1);
 
@@ -205,6 +206,7 @@ int ForgetFontEntry(GTextFont* font) {
     return 0;
 }
 
+// Does nothing.
 void ApplyTextColorOverride(u32* color) {}
 
 u32 ApplyOutlineColor(u32 color) {
@@ -224,9 +226,9 @@ GTextFont* LoadOutlineFont(const char* name) {
 
 // Draws the queued escape-sequence pictures (art scaled by 1 / the top UI context's scale, or a textured quad) under
 // xform when given, then empties the queue.
-void DrawUiArtItems(const ValMatrix* xform) {
-    for (int i = 0; i < gUiArtItems.count; i++) {
-        ArtItem* art_item = &gUiArtItems[i];
+void DrawEscArtQueue(const ValMatrix* xform) {
+    for (int i = 0; i < gEscArtQueue.count; i++) {
+        ArtItem* art_item = &gEscArtQueue[i];
         EscSeq* escape = &gTextEscapeSequences[art_item->esc];
         u32 color = escape->takeColor ? art_item->color : ApplyTopUIAlpha((art_item->color & 0xFF000000) | 0xFFFFFF);
         if (escape->art) {
@@ -261,10 +263,10 @@ void DrawUiArtItems(const ValMatrix* xform) {
             EndTexturedDraw();
         }
     }
-    gUiArtItems.count = 0;
+    gEscArtQueue.count = 0;
 }
 
-void ClearEscArtQueue(void) { gUiArtItems.count = 0; }
+void ClearEscArtQueue(void) { gEscArtQueue.count = 0; }
 
 // If text starts with '\' and a known escape name, queues its picture h times its scale tall at x, y, z (centred
 // on h), sets *adv and returns the escape's length; else 0.
@@ -274,7 +276,7 @@ static inline int EscDraw(const char* text, f32 x, f32 y, f32 z, f32 h, u32 colo
         for (int i = 0; i < gTextEscapeSequences.count; i++) {
             EscSeq* escape = &gTextEscapeSequences[i];
             if (strncasecmp(text + 1, escape->Name(), strlen(gTextEscapeSequences[i].Name())) == 0) {
-                art_item = gUiArtItems.Add();
+                art_item = gEscArtQueue.Add();
                 f32 post = 0.0f;
                 art_item->esc = i;
                 if (escape->art) {
@@ -326,8 +328,7 @@ static inline int EscAdv(const char*& text, f32 h, FloatVal& adv) {
     return 0;
 }
 
-void DrawFormattedTextWithEscapes(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs,
-                                  f32 spacing) {
+void DrawWarpedTextRun(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs, f32 spacing) {
     const char* text_cursor = text;
     strlen(text_cursor);
     while (*text_cursor) {
@@ -344,12 +345,12 @@ void DrawFormattedTextWithEscapes(const char* text, GTextFont* font, f32 x, f32 
         x += xs * (scale * glyph->pre);
         text_cursor += next - text_cursor;
         f32 tx, ty;
-        if (gDrawingBlackText) {
-            gText3DTransform(x - 2.0f, 2.0f + y, &tx, &ty);
+        if (gDrawingTextShadow) {
+            gTextWarpFn(x - 2.0f, 2.0f + y, &tx, &ty);
             tx += 2.0f;
             ty -= 2.0f;
         } else {
-            gText3DTransform(x, y, &tx, &ty);
+            gTextWarpFn(x, y, &tx, &ty);
         }
         DrawGlyphCharacter(font, codepoint, tx, ty + h, tx + scale * font->glyphs[codepoint].width, ty, z);
         x += scale * font->glyphs[codepoint].width;
@@ -357,8 +358,7 @@ void DrawFormattedTextWithEscapes(const char* text, GTextFont* font, f32 x, f32 
     }
 }
 
-void RenderTextWithFormatting(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs,
-                              f32 spacing) {
+void DrawTextRun(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs, f32 spacing) {
     const char* text_cursor = text;
     strlen(text_cursor);
     while (*text_cursor) {
@@ -380,7 +380,7 @@ void RenderTextWithFormatting(const char* text, GTextFont* font, f32 x, f32 y, f
     }
 }
 
-// Skips a leading byte 1.
+// Skips the byte-1 mark that starts each lang.lng string; color is not used.
 void SkipTextControlPrefix(const char** text, u32* color) {
     const char* text_start = *text;
     if ((u8)*text_start == 1) {
@@ -388,7 +388,7 @@ void SkipTextControlPrefix(const char** text, u32* color) {
     }
 }
 
-DrawFn gTextDrawFn = RenderTextWithFormatting;
+DrawFn gTextDrawFn = DrawTextRun;
 void DrawOutlinedText(const char* text, GTextFont* font, u32 color, int align, const ValMatrix* xform, f32 x, f32 y,
                       f32 scale, f32 z, f32 xs, f32 spacing) {
     u32 text_color;
@@ -400,7 +400,7 @@ void DrawOutlinedText(const char* text, GTextFont* font, u32 color, int align, c
     px = x;
     py = y;
     text_color = color;
-    gDrawingBlackText = color == 0xFF000000;
+    gDrawingTextShadow = color == 0xFF000000;
     SkipTextControlPrefix(&str, &text_color);
     passes = 1;
     if (font->outline) {
@@ -417,7 +417,7 @@ void DrawOutlinedText(const char* text, GTextFont* font, u32 color, int align, c
             pass_color = ApplyOutlineColor(pass_color);
         }
         if (xform) {
-            BindGTextFont(pass_font, xform, pass_color);
+            BeginFontXform(pass_font, xform, pass_color);
         } else {
             BeginFontUi(pass_font, pass_color);
         }
@@ -426,14 +426,14 @@ void DrawOutlinedText(const char* text, GTextFont* font, u32 color, int align, c
         if (outline) {
             ClearEscArtQueue();
         } else {
-            DrawUiArtItems(xform);
+            DrawEscArtQueue(xform);
         }
         passes--;
     }
 }
 
 // Creates the cleared font tracker; calling it twice is fatal.
-void InitializeFontSystem(void) {
+void gTextBegin(void) {
     if (gFontTrackerPtr) {
         GamePanic("Font system already loaded! (gTextBegin() called twice)");
     }
@@ -510,16 +510,16 @@ GTextFont* gTextGetFont(const char* name) {
         entry->font->outline = LoadOutlineFont(name);
         return entry->font;
     }
-    bool ok = 0;
+    bool first = 0;
     bool swapped = 0;
     s32 size = 0;
     u32 version;
-    GTextFont* f = (GTextFont*)ResourceGet(name, 'GTEX', &version, &size, &ok, &swapped);
+    GTextFont* f = (GTextFont*)ResourceGet(name, 'GTEX', &version, &size, &first, &swapped);
     if (f != NULL) {
         if (version != 8) {
             GamePanic("gText: Font \"%s\" has bad version %d", name, version);
         }
-        if (!ok) {
+        if (!first) {
             GamePanic("Duplicate fonts allocated (%s).  Why? How? Arrrrrrggggg.", name);
         }
     } else {
@@ -530,9 +530,9 @@ GTextFont* gTextGetFont(const char* name) {
         SwapHalf(&f->count);
         SwapWord(&f->unk14);
         SwapWord(&f->glyphs);
-        SwapWord(&f->texName);
+        SwapWord(&f->texHeader);
         f->glyphs = (Glyph*)((u8*)f->glyphs + (u32)f);
-        f->texName = (TTHeader*)((u8*)f->texName + (u32)f);
+        f->texHeader = (TTHeader*)((u8*)f->texHeader + (u32)f);
         for (int i = 0; i < f->count; i++) {
             SwapUV(&f->glyphs[i]);
             SwapWord(&f->glyphs[i].pre);
@@ -547,7 +547,7 @@ GTextFont* gTextGetFont(const char* name) {
     if (strlen(tex) > 16) {
         GamePanic("gText: Texture name %s is longer than %d, it's %d", tex, 16, strlen(tex));
     }
-    s32 texture = LoadTextureResourceHeader(tex, f->texName);
+    s32 texture = LoadTextureResourceHeader(tex, f->texHeader);
     if (texture == -1) {
         DebugPrint("gText: Failed to extract texture with font- returning NULL font.");
         return NULL;
@@ -566,11 +566,11 @@ void ReleaseGTextFont(GTextFont* font) {
     ForgetFontEntry(font);
 }
 
-void SetOutlineColor(u32 mask) { gOutlineColor = mask; }
+void SetOutlineColor(u32 color) { gOutlineColor = color; }
 
 void SetDefaultOutlineColor(void) { gOutlineColor = gDefaultOutlineColor; }
 
-// adv is the one-float FloatVal: an escape's width is handed back through it.
+// Like EscAdv, for the text at index i: gives the escape's advance in adv and returns its length, else 0.
 static inline int EscWidth(const char* text, int& i, f32 h, FloatVal& adv) {
     EscSeq* escape;
     if (text[i] == '\\') {
@@ -629,12 +629,11 @@ int GetGTextFontHeight(GTextFont* font) { return font->height; }
 int GetGTextFontAscent(GTextFont* font) { return font->ascent; }
 
 void SetTextTransform(XformFn fn) {
-    gText3DTransform = fn;
-    gTextDrawFn = (fn == NULL) ? RenderTextWithFormatting : DrawFormattedTextWithEscapes;
+    gTextWarpFn = fn;
+    gTextDrawFn = (fn == NULL) ? DrawTextRun : DrawWarpedTextRun;
 }
 
-// Draws the text (not empty) with the font in the color (after ApplyTextColorOverride), outlined when the font has an
-// outline font.
+// Draws the text (not empty) with the font in the color, outlined when the font has an outline font.
 void DrawColoredText(const char* text, GTextFont* font, f32 x, f32 y, u32 color, int align, f32 scale, f32 z, f32 xs) {
     u32 text_color = color;
     ApplyTextColorOverride(&text_color);
@@ -663,8 +662,7 @@ void DrawGTextXform(const char* text, GTextFont* font, u32 color, int align, con
     }
 }
 
-void DrawTextWithOutline(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 scale, f32 z,
-                         f32 xs) {
+void DrawText2D(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 scale, f32 z, f32 xs) {
     int i;
     u32 text_color;
     f32 py;
@@ -688,7 +686,7 @@ void DrawTextWithOutline(const char* text, GTextFont* font, u32 color, int align
                 pass_font = font->outline;
                 pass_color = ApplyOutlineColor(text_color);
             }
-            BeginFontWorld(pass_font, pass_color);
+            BeginFont2D(pass_font, pass_color);
             while (text[i]) {
                 u16 codepoint;
                 const char* next;
@@ -764,8 +762,7 @@ void DrawWrappedText(const char* text, GTextFont* font, u32 color, int align, in
     }
 }
 
-void DrawTextWithOutlineAndAlignment(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 scale,
-                                     f32 z) {
+void DrawVerticalText(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 scale, f32 z) {
     ApplyTextColorOverride(&color);
     f32 y0 = y;
     strlen(text);
@@ -784,7 +781,7 @@ void DrawTextWithOutlineAndAlignment(const char* text, GTextFont* font, u32 colo
         if (align & 8) {
             x += font->height * scale;
         } else if (align & 0x20) {
-            x += font->b6 * scale;
+            x += font->descent * scale;
         } else if (align & 0x10) {
             x += font->height * scale / 2.0f;
         }
@@ -815,8 +812,7 @@ void DrawTextWithOutlineAndAlignment(const char* text, GTextFont* font, u32 colo
 
 void gTextDraw(const char* text, GTextFont* font, f32 x, f32 y) { DrawTextScaled1(text, font, -1, 9, x, y, 0.0f); }
 
-// Draws the text (not empty) at scale 1 in the color (after ApplyTextColorOverride), outlined when the font has an
-// outline font.
+// Draws the text (not empty) at scale 1 in the color, outlined when the font has an outline font.
 void DrawTextScaled1(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z) {
     u32 text_color = color;
     ApplyTextColorOverride(&text_color);
@@ -844,8 +840,8 @@ void PrintFormattedText(GTextFont* font, u32 color, int align, f32 x, f32 y, f32
     DrawColoredText(buf, font, x, y, color, align, scale, z, xs);
 }
 
-// The caller proves that x, y, z come before the color, and the color before the scale. The format
-// last is a choice, not a proof, like the rest of the order.
+// Formats the text into a 128-byte buffer (vsprintf, with no length check: 127 characters fit) and draws it under
+// xform.
 void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, int align, const ValMatrix* xform, f32 scale,
                       f32 xs, const char* fmt, ...) {
     char buf[128];
@@ -855,13 +851,13 @@ void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, int align
     DrawGTextXform(buf, font, color, align, xform, x, y, scale, z, xs);
 }
 
-void DrawOutlinedTextF(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, f32 scale, f32 xs, const char* fmt,
-                       ...) {
+void PrintfGText2D(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, f32 scale, f32 xs, const char* fmt,
+                   ...) {
     char buf[128];
     va_list ap;
     va_start(ap, fmt);
     vsprintf(buf, fmt, ap);
-    DrawTextWithOutline(buf, font, color, align, x, y, scale, z, xs);
+    DrawText2D(buf, font, color, align, x, y, scale, z, xs);
 }
 
 // Draws one glyph as a quad in the current text color; nothing for a space.
@@ -878,8 +874,8 @@ void DrawGlyphCharacter(GTextFont* font, u16 codepoint, f32 x0, f32 y0, f32 x1, 
     }
 }
 
-// Moves x and y for the alignment flags: x by the first glyph's pre (flag 1), the text width (flag 2) or half of it
-// (flag 4); y by the font height (flag 8), its b6 (0x20) or half the height (0x10).
+// Moves x and y for the alignment flags: x by the first glyph's pre (1), the text width (2) or half of it (4); y, times
+// the UI context scale, by the font height (8, top), its descent (0x20, baseline) or half the height (0x10).
 void CalculateTextAlignmentOffset(const char* text, GTextFont* font, f32* x, f32* y, int align, f32 scale, f32 xs) {
     if (align & 1) {
         const char* next;
@@ -894,7 +890,7 @@ void CalculateTextAlignmentOffset(const char* text, GTextFont* font, f32* x, f32
     if (align & 8) {
         *y -= context_scale * (font->height * scale);
     } else if (align & 0x20) {
-        *y -= context_scale * (font->b6 * scale);
+        *y -= context_scale * (font->descent * scale);
     } else if (align & 0x10) {
         *y -= context_scale * (font->height * scale) / 2.0f;
     }
@@ -907,19 +903,20 @@ void BeginFontUi(GTextFont* font, u32 color) {
     BeginTexturedDrawWithMatrix(font->tex, &ctx->xf);
 }
 
-void BindGTextFont(GTextFont* font, const ValMatrix* xform, u32 color) {
+void BeginFontXform(GTextFont* font, const ValMatrix* xform, u32 color) {
     gTextColor = ApplyTopUIAlpha(color);
     BeginTexturedDrawWithMatrix(font->tex, xform);
 }
 
-void BeginFontWorld(GTextFont* font, u32 color) {
+void BeginFont2D(GTextFont* font, u32 color) {
     gTextColor = ApplyTopUIAlpha(color);
     Begin2DDraw(font->tex);
 }
 
 void EndGTextDraw(void) { EndTexturedDraw(); }
 
-// Draws one glyph as a quad with separate z values at its two sides in the current text color; nothing for a space.
+// Draws one glyph turned a quarter turn, for vertical text (u runs along y, v along x), with z0 along its y0 edge and
+// z1 along its y1 edge, in the current text color; nothing for a space.
 void DrawGlyphQuad(GTextFont* font, int codepoint, f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1) {
     if (codepoint != ' ') {
         u32 color = gTextColor;
@@ -963,7 +960,7 @@ f32 CalculateTextRenderWidth(int idx) {
 }
 
 // Moves the queued text's x and y for the alignment flags like CalculateTextAlignmentOffset, with differences: flag 1
-// scales the first glyph's pre by the text's xs, the width has no UI context scale and y is not scaled.
+// scales the first glyph's pre by the text's xs, and neither the width nor the y moves have the UI context scale.
 void AdjustTextAlignment(int idx, int align) {
     GTextFont* font = gIngameText.font;
     f32 scale = gIngameTextBuffer[idx].scale;
@@ -981,7 +978,7 @@ void AdjustTextAlignment(int idx, int align) {
     if (align & 8) {
         gIngameTextBuffer[idx].y -= font->height * scale;
     } else if (align & 0x20) {
-        gIngameTextBuffer[idx].y -= font->b6 * scale;
+        gIngameTextBuffer[idx].y -= font->descent * scale;
     } else if (align & 0x10) {
         gIngameTextBuffer[idx].y -= font->height * scale / 2.0f;
     }
@@ -989,7 +986,7 @@ void AdjustTextAlignment(int idx, int align) {
 
 // Allocates the in-game text buffer (0x60 items) and loads the named font as the in-game text font, with no text yet;
 // returns the font.
-GTextFont* LoadTextFont(const char* font) {
+GTextFont* InitIngameText(const char* font) {
     gIngameTextBuffer = new ("gText ingame buffer") TextItem[0x60];
     gIngameText.font = gTextGetFont(font);
     gIngameText.count = 0;
@@ -997,7 +994,7 @@ GTextFont* LoadTextFont(const char* font) {
 }
 
 // Releases the in-game text font and frees its buffer.
-void FreeTextBuffer(void) {
+void FreeIngameText(void) {
     ReleaseGTextFont(gIngameText.font);
     gIngameText.font = NULL;
     delete[] gIngameTextBuffer;
@@ -1016,12 +1013,12 @@ void QueueText(const char* text, u32 color, int align, int wide, f32 x, f32 y, f
     text_color = color;
     SkipTextControlPrefix(&str, &text_color);
     if (gIngameText.count >= 0x60) {
-        RenderTextWithOutline();
+        FlushIngameText();
     }
     strncpy(gIngameTextBuffer[gIngameText.count].text, str, 0x40);
     gIngameTextBuffer[gIngameText.count].text[0x3F] = 0;
     gIngameTextBuffer[gIngameText.count].color = text_color;
-    gIngameTextBuffer[gIngameText.count].masked = ApplyOutlineColor(text_color);
+    gIngameTextBuffer[gIngameText.count].outlineColor = ApplyOutlineColor(text_color);
     gIngameTextBuffer[gIngameText.count].x = x;
     gIngameTextBuffer[gIngameText.count].y = y;
     gIngameTextBuffer[gIngameText.count].scale = scale;
@@ -1050,9 +1047,9 @@ int GetQueuedTextLength(void) {
 static inline const char* ItemText(TextItem*& items, int idx) { return items[idx].text; }
 
 // Draws and empties the in-game text queue (QueueText when it is full, FlushDashDrawing, EndUITextDraw): first in
-// the font's outline font, if it has one, with each item's masked colour, then in the font with its colour. Escape
-// pictures are drawn once: ClearEscArtQueue drops the outline pass's, DrawUiArtItems draws the main pass's.
-void RenderTextWithOutline(void) {
+// the font's outline font, if it has one, with each item's outline colour, then in the font with its colour. Escape
+// pictures are drawn once: ClearEscArtQueue drops the outline pass's, DrawEscArtQueue draws the main pass's.
+void FlushIngameText(void) {
     struct DrawState {
         GTextFont* f;
         u32* cp;
@@ -1078,7 +1075,7 @@ void RenderTextWithOutline(void) {
                 y1 = h + y0;
                 int j;
                 if (passes == 2) {
-                    state.cp = &item->masked;
+                    state.cp = &item->outlineColor;
                 } else {
                     state.cp = &item->color;
                 }
@@ -1117,7 +1114,7 @@ void RenderTextWithOutline(void) {
         if (passes == 2) {
             ClearEscArtQueue();
         } else {
-            DrawUiArtItems(NULL);
+            DrawEscArtQueue(NULL);
         }
     }
     gIngameText.count = 0;
@@ -1125,8 +1122,8 @@ void RenderTextWithOutline(void) {
 
 void ClearIngameText(void) { gIngameText.count = 0; }
 
-// Formats the text into a 128-byte buffer (vsprintf, with no length check: 127 characters fit) and draws it in the
-// style at scale 1.
+// Formats the text into a 128-byte buffer (vsprintf, with no length check: 127 characters fit) and draws it with the
+// style's font, colour, alignment and scale, at z 1.
 void DrawTextFormatted(GTextStyle* style, f32 x, f32 y, const char* fmt, ...) {
     char buf[128];
     va_list ap;

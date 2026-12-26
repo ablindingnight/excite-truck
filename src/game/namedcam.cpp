@@ -410,8 +410,8 @@ void CalculateNamedCameraBlend(CamRec* camera, int slot) {
     gReturnCamRecords[slot].target = gReturnCamRecords[slot].nextTarget;
     gReturnCamRecords[slot].mode = gReturnCamRecords[slot].nextMode;
     gReturnCamRecords[slot].car = GetRaceCarRec(gReturnCamRecords[slot].target);
-    u8 own = 0;
-    UpdateCamMode(&gReturnCamRecords[slot], &own, slot);
+    u8 useCamGround = 0;
+    UpdateCamMode(&gReturnCamRecords[slot], &useCamGround, slot);
     if (IsArenaOver()) {
         GetTipsCamera(&camera->pose, &camera->fov);
         return;

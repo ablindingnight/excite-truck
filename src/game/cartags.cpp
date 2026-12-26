@@ -136,7 +136,7 @@ void DrawCarPlaceTags(void) {
             char buf[8];
             u32 color = AlphaRGB(LerpRange(nearDist, farDist, 1.0f, 0.0f, distance_sq), 0xFFFFFF);
             // The factors of 0.6f * 0.7f are unproven: only the product is known.
-            DrawOutlinedTextF(gCarTagFont, color, 0x44, scr.x, scr.y, 0.0f, 0.6f * 0.7f, 1.0f, "%s",
+            PrintfGText2D(gCarTagFont, color, 0x44, scr.x, scr.y, 0.0f, 0.6f * 0.7f, 1.0f, "%s",
                         FormatIntegerWithSuffix(car_info->params.place, buf));
         }
         if (AreRivalsEnabled()) {
