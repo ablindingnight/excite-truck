@@ -526,11 +526,11 @@ void SpuShutdown(void) {
     }
 }
 
-// Empty. VoiceSoundMixer::vf40 / vf44 call it, and nothing calls those.
+// Empty. VoiceSoundMixer::vf40 calls it, and nothing calls vf40.
 extern "C" void fn_802E5824(void) {
 }
 
-// Empty. VoiceSoundMixer::vf40 / vf44 call it, and nothing calls those.
+// Empty. VoiceSoundMixer::vf44 calls it, and nothing calls vf44.
 extern "C" void fn_802E5828(void) {
 }
 

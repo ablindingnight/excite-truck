@@ -1,6 +1,6 @@
 #ifndef GAME_PROF_H
 #define GAME_PROF_H
-// Times game tasks and displays their running costs.
+// Profiler, mostly stripped from the release build: counts render frames and physics ticks and keeps the running time.
 #include "game/common.h"
 
 int InitializeProfileData(void);
