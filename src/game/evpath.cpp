@@ -133,7 +133,7 @@ public:
         cup = c;
         still = s;
         for (int i = 0; i < cup->Count(); i++) {
-            fill[i] = cup->Get(i)->Unlocked() ? 1.0f : 0.0f;
+            fill[i] = cup->Get(i)->Passed() ? 1.0f : 0.0f;
         }
         perfect = cup->AllDone();
     }
@@ -375,16 +375,16 @@ public:
     virtual int Threshold(int grade) { return inner->Threshold(grade); }
     virtual int Passing(void) { return inner->Passing(); }
     virtual int PassScore(void) { return inner->PassScore(); }
-    virtual int Unlocked(void) {
+    virtual int Passed(void) {
         int pass_score = PassScore();
         return pass_score <= Best();
     }
     virtual int Open(void) { return inner->Open(); }
     virtual int Done(void) {
-        int max_grade = MaxGrade();
-        return max_grade <= Best();
+        int top_grade_score = TopGradeScore();
+        return top_grade_score <= Best();
     }
-    virtual int MaxGrade(void) { return inner->MaxGrade(); }
+    virtual int TopGradeScore(void) { return inner->TopGradeScore(); }
     virtual void Enter(void);
     virtual void Update(void);
     virtual int Key(int key);
@@ -787,7 +787,7 @@ inline void EvEventBar::Reset(void) {
         char pass[20];
         FormatIntegerBuffer(pass, 20, contest->PassScore());
         StrNCat(text, pass + 1, 30);
-        if (contest->Unlocked()) {
+        if (contest->Passed()) {
             unlocked = 1;
         } else {
             unlocked = 0;
@@ -836,9 +836,9 @@ public:
         }
         return br->Get(i);
     }
-    virtual int Unlocked(void) {
+    virtual int Passed(void) {
         for (int i = 0; i < Count(); i++) {
-            if (!Get(i)->Unlocked()) {
+            if (!Get(i)->Passed()) {
                 return 0;
             }
         }
@@ -916,10 +916,10 @@ int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath*
     int cur = *event;
     if (res->improved) {
         int done;
-        if (br->Unlocked()) {
+        if (br->Passed()) {
             done = br->Get(cur)->Done();
         } else {
-            done = br->Get(cur)->Unlocked();
+            done = br->Get(cur)->Passed();
         }
         if (done && cur < n - 1) {
             cur++;
@@ -1094,7 +1094,7 @@ void FreeEvPathAssets(void) { FreeEvPathUIObjects(); }
 int ShowCupSelectionScreen(s32* sel, IPath* path);
 int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath* path);
 
-// The career event browser: starts on the selected event (or the first one not yet unlocked), then lets the
+// The career event browser: starts on the selected event (or the first one not yet passed), then lets the
 // player pick brackets and events; plays the tier/path/career rewards the last result earned. Returns 1 with the
 // chosen event in *sel, 0 when backed out.
 int BrowseCareerEvent(s32* sel, IPath* path, const CareerResult* res) {
@@ -1107,10 +1107,10 @@ int BrowseCareerEvent(s32* sel, IPath* path, const CareerResult* res) {
     if (fresh) {
         for (int i = 0; i < path->Count(); i++) {
             IBracket* cup = path->Get(i);
-            if (!cup->Unlocked()) {
+            if (!cup->Passed()) {
                 b = i;
                 for (int j = 0; j < cup->Count(); j++) {
-                    if (!cup->Get(j)->Unlocked()) {
+                    if (!cup->Get(j)->Passed()) {
                         e = j;
                         break;
                     }
@@ -1211,7 +1211,7 @@ static inline void RefreshCup(EvCupBar* cup_bar) {
             int n = cup_bar->cup->Count();
             int done = 0;
             for (int i = 0; i < n; i++) {
-                if (cup_bar->cup->Get(i)->Unlocked()) {
+                if (cup_bar->cup->Get(i)->Passed()) {
                     done++;
                 }
             }
@@ -1269,7 +1269,7 @@ inline void EvCupBar::Update(void) {
         f32 step = GetUIFrameTime() / 0.5f;
         for (int i = 0; i < cup->Count(); i++) {
             f32* f = &fill[i];
-            *f = Clamp(*f + (cup->Get(i)->Unlocked() ? step : -step), 0.0f, 1.0f);
+            *f = Clamp(*f + (cup->Get(i)->Passed() ? step : -step), 0.0f, 1.0f);
         }
         f32 fade = GetUIFrameTime() / 0.1f;
         if (this == gSelectedCupBar) {
@@ -1307,7 +1307,7 @@ inline void EvCupBar::Update(void) {
 
 
 // When the bar has a cup and shows stars, draws the event's stars on an arc under its icon: a star that is not
-// unlocked is empty; an unlocked one is full when its fill is 1, else the empty star with the full star drawn over
+// passed is empty; a passed one is full when its fill is 1, else the empty star with the full star drawn over
 // it, scaled by 2 - fill.
 inline void EvCupBar::Draw(void) {
     if (!cup || !showStars) {
@@ -1325,7 +1325,7 @@ inline void EvCupBar::Draw(void) {
         f32 a = start + step * (i - 0.5f * (cup->Count() - 1));
         x = cx + radius * (f32)cos(a);
         y = cy + radius * (f32)sin(a);
-        if (cup->Get(i)->Unlocked()) {
+        if (cup->Get(i)->Passed()) {
             if (!(FAbs(fill[i] - 1.0f) <= FLT_EPSILON)) {
                 GetUIObjects()->DrawImage("star_small_empty", 20, -1, x, y);
                 GetUIObjects()->DrawImageScaled("star_small_full", 20, -1, x, y, 2.0f - fill[i]);
@@ -1354,7 +1354,7 @@ static inline void RefreshEvent(EvEventBar* event_bar) {
         char pass[20];
         FormatIntegerBuffer(pass, 20, event_bar->contest->PassScore());
         StrNCat(event_bar->text, pass + 1, 30);
-        if (!event_bar->passed && event_bar->contest->Unlocked()) {
+        if (!event_bar->passed && event_bar->contest->Passed()) {
             GetUIObjects()->PlaySound("scoreup_passevent");
             PlayBarAnim(event_bar, "event_passed_");
         }
@@ -1362,7 +1362,7 @@ static inline void RefreshEvent(EvEventBar* event_bar) {
             GetUIObjects()->PlaySound("scoreup_perfectevent");
             PlayBarAnim(event_bar, "event_perfected_");
         }
-        if (event_bar->contest->Unlocked()) {
+        if (event_bar->contest->Passed()) {
             event_bar->unlocked = 1;
         } else {
             event_bar->unlocked = 0;
@@ -1399,7 +1399,7 @@ inline void EvEventBar::Enter(void) {
         JumpTo(GetX(), GetY());
         baseX = GetX();
         slide = 0.0f;
-        passed = contest->Unlocked();
+        passed = contest->Passed();
         perfected = contest->Done();
         RefreshEvent(this);
     } else {
@@ -1430,7 +1430,7 @@ inline void EvEventBar::Update(void) {
         } else {
             UIHideGroup(gEventBars.Find(this) + 21);
         }
-        passed = contest->Unlocked();
+        passed = contest->Passed();
         perfected = contest->Done();
     } else {
         UIHideGroup(gEventBars.Find(this) + 11);
@@ -1551,7 +1551,7 @@ inline void ScoreAccumulator::Enter(void) {
         tally->acc = 0.0f;
         counted = 0;
         shown = 0;
-        perfect = Unlocked();
+        perfect = Passed();
         GetUIObjects()->PlaySound("scoreup_tally");
         UIHideGroup(kUIGroupPrompts);
         wait = 1.0f;

@@ -376,12 +376,12 @@ public:
 class CreditsPrompt;
 CreditsPrompt* gCreditsPrompt;
 
-// Shows the credits prompt, and lets the credits key open them, once every cup of career path 1 is unlocked.
+// Shows the credits prompt, and lets the credits key open them, once every cup of career path 1 is passed.
 class CreditsPrompt : public UICustomControl {
 public:
     CreditsPrompt(void) {
         gCreditsPrompt = this;
-        unlocked = IsCareerPathFullyUnlocked(1);
+        unlocked = IsCareerPathPassed(1);
     }
     virtual ~CreditsPrompt(void) { gCreditsPrompt = 0; }
     virtual void Enter(void) {

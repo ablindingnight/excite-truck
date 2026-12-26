@@ -1,10 +1,12 @@
 #ifndef GAME_EVENTPATH_H
 #define GAME_EVENTPATH_H
-// eventpath.cpp's functions that other files call, as it defines them.
+// The contest, bracket and path interfaces, the career result structs, and the functions other files call:
+// eventpath.cpp's, plus BrowseCareerEvent (evpath.cpp) and RunEventStart (gamedo.cpp).
 #include "game/common.h"
 #include "game/gtime.h"
 
 // Career contest/bracket interfaces shared with pathcareer and the event-path screen.
+// passed = meets its grade; open (the game's "unlocked") = may be played.
 class IContest {
 public:
     virtual ~IContest(void) {}
@@ -21,10 +23,10 @@ public:
     virtual int Threshold(int grade) = 0;         // 0x34
     virtual int Passing(void) = 0;                // 0x38
     virtual int PassScore(void) = 0;              // 0x3C
-    virtual int Unlocked(void) = 0;               // 0x40
+    virtual int Passed(void) = 0;                 // 0x40
     virtual int Open(void) = 0;                   // 0x44
     virtual int Done(void) = 0;                   // 0x48
-    virtual int MaxGrade(void) = 0;               // 0x4C
+    virtual int TopGradeScore(void) = 0;          // 0x4C
 };
 
 class IBracket {
@@ -35,7 +37,7 @@ public:
     virtual int Difficulty(void) = 0;            // 0x14
     virtual int Count(void) = 0;                 // 0x18
     virtual IContest* Get(int i) = 0;            // 0x1C
-    virtual int Unlocked(void) = 0;              // 0x20
+    virtual int Passed(void) = 0;                // 0x20
     virtual int Open(void) = 0;                  // 0x24
     virtual int AllDone(void) = 0;               // 0x28
     virtual int Gated(void) = 0;                 // 0x2C
@@ -55,7 +57,9 @@ struct CareerResult {
     u8 improved;    // offset 0x0
     s32 delta;      // offset 0x4
     s32 event;      // offset 0x8
-    u8 newly[7];    // offset 0xC: [4] tier, [5] path done, [6] career done
+    // What this event made newly true: [0] contest passed, [1] contest at S, [2] bracket passed, [3] bracket all
+    // at S, [4] every bracket of the path passed, [5] path done (all at S), [6] career done.
+    u8 newly[7];    // offset 0xC
 };
 
 struct RaceStandings;

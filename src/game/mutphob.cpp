@@ -1,10 +1,12 @@
 // Mutable physics objects: the chunks a scripted-object event (soevent) knocks off
 // an object. A pool of rigid bodies, each with one inline collision shape (sphere, tube, hinged tube or a
 // box bounded by a sphere) set up from a "phob_config" (inline or by name from trk_sobj.val or
-// race.res/sobj.val). A chunk lives "max_life" seconds and is then parked below the world (y -1000);
-// a hinged chunk instead swings back to its rest pose and is parked once it is upright again and no
-// car is touching it.
-// The oldest chunk is reused when the pool is full. Talks to: rigid, collvol, sphcoll, surftype, eve.
+// race.res/sobj.val). A chunk lives "max_life" seconds and is then parked below the world (y -1000).
+// A hinged chunk is the object itself bending and springing back (the shrubs and trees in race.res/sobj.val): it
+// swings back to its rest pose and is parked once max_life has passed, it is upright again, and the car that hit
+// it, if any, has moved away.
+// The oldest chunk is reused when the pool is full.
+// Talks to: soevent (its caller), phystask, rigid, collvol, sphcoll, surftype.
 #include "game/sphcoll.h"
 #include "game/physics.h"
 #include <string.h>
@@ -131,9 +133,9 @@ MutPhob* GetFreeOrOldestMutPhob(void) {
         if (!gMutPhobs[i]->IsActive()) {
             return gMutPhobs[i];
         }
-        if (!oldest || gMutPhobs[i]->time < t) {
+        if (!oldest || gMutPhobs[i]->spawnTime < t) {
             oldest = gMutPhobs[i];
-            t = oldest->time;
+            t = oldest->spawnTime;
         }
     }
     oldest->Park();
@@ -182,11 +184,11 @@ void MutPhob::Init(BodyDesc* d) {
     gMutPhobCount++;
 }
 
-// Parks the chunk with no model at (0, -1000, 0) and an inactive shape.
+// Parks the chunk with no model at (0, -1000, 0) and its collision shape off.
 void MutPhob::Reset(void) {
     model = -1;
     mask = -1;
-    time = 0.0f;
+    spawnTime = 0.0f;
     src = 0;
     car = 0;
     shapeType = 0;
@@ -209,7 +211,7 @@ void MutPhob::Update(void) {
     if (kind == MP_HINGED) {
         RigidBody::Update();
         SwingUpright(now);
-    } else if (now < time + maxLife) {
+    } else if (now < spawnTime + maxLife) {
         RigidBody::Update();
         ScaleVector(&vel, vel, 1.0f - 0.01f * kFrameTime);
         ScaleVector(&avel, avel, 1.0f - 0.01f * kFrameTime);
@@ -245,11 +247,12 @@ void MutPhob::FillDrawState(u8* buf) {
     p->color = 0;
 }
 
-// Sends a spawn message for the chunk's effect (when it has one) at the hit; a hinged chunk hit by a different car
-// remembers that car and goes inactive.
-void MutPhob::OnHit(const RVec3* f, const RVec3* at, int hit_kind, void* c) {
-    RigidBody::OnHit(f, at, hit_kind, c);
-    RigidBody* o = (RigidBody*)c;
+// Sends a spawn message for the chunk's effect (when it has one) at the hit, when another body hit it, with that
+// body's velocity and hint. A hinged chunk hit by a different car remembers that car and turns its collision shape
+// off, so the car drives through; the chunk stays in use.
+void MutPhob::OnHit(const RVec3* f, const RVec3* at, int surface, void* other) {
+    RigidBody::OnHit(f, at, surface, other);
+    RigidBody* o = (RigidBody*)other;
     if (effect > 0 && o) {
         Spawn m;
         m.pos = *at;
@@ -270,7 +273,7 @@ void MutPhob::Place(int model_id, int model_mask, const ValMatrix* xf, const RVe
     model = model_id;
     mask = model_mask;
     home = *xf;
-    time = gPhysicsTime;
+    spawnTime = gPhysicsTime;
     src = source;
     car = 0;
     kind = config->kind;
@@ -284,7 +287,7 @@ void MutPhob::Place(int model_id, int model_mask, const ValMatrix* xf, const RVe
     CollVolume::Transform();
 }
 
-// Parks the chunk below the world.
+// Parks the chunk below the world. A hinged chunk first turns its scripted object back on (shown and solid).
 void MutPhob::Park(void) {
     if (kind == MP_HINGED && src) {
         SetStaticCollEnabled(src, 1);
@@ -326,10 +329,12 @@ void MutPhob::InitializeShape(const PhobConfig* config) {
         new (shape) TubeShape(this, &mtx, config->spring, config->friction, config->a, config->b);
         break;
     case MP_CUBE: {
-        f32 h = 0.5f * config->a;
+        // A BoxSphereShape is 0xC4 bytes, so on the Wii it runs past shapeBuf and the object; no shipped chunk is a
+        // cube. BoxSphereShape takes full sizes, so the box is len/2 a side.
+        f32 side = 0.5f * config->a;
         shapeType = 'SPHR';
-        shapeRadius = h;
-        new (shape) BoxSphereShape(&mtx, &center, this, config->spring, config->friction, 1.0f, h, h, h);
+        shapeRadius = side;
+        new (shape) BoxSphereShape(&mtx, &center, this, config->spring, config->friction, 1.0f, side, side, side);
         break;
     }
     default:
@@ -341,10 +346,11 @@ void MutPhob::InitializeShape(const PhobConfig* config) {
     SetActive(1);
 }
 
-// A hinged chunk swings back upright; parked when it is and no car is near.
+// A hinged chunk swings back upright. It is parked once max_life has passed, it is upright again (z dot at least
+// 0.99), and the car that hit it, if any, is more than 1 + shapeRadius from home.
 void MutPhob::SwingUpright(f32 now) {
     f32 d = PSVECDotProduct(&mtx.rot.z, &home.rot.z);
-    if (now < time + maxLife || d < 0.99f ||
+    if (now < spawnTime + maxLife || d < 0.99f ||
         (car && PSVECSquareDistance(&car->mtx.pos, &home.pos) < (1.0f + shapeRadius) * (1.0f + shapeRadius))) {
         RVec3 axis;
         PSVECCrossProduct(&mtx.rot.z, &home.rot.z, &axis);
@@ -359,6 +365,7 @@ void MutPhob::SwingUpright(f32 now) {
     }
 }
 
+// MutPhob sends no replay packets (sizes 0).
 s32 MutPhob::GetPacketSize(const RPacket* p) { return 0; }
 
 void MutPhob::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {

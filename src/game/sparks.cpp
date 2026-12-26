@@ -394,12 +394,12 @@ void FreePaintSplatEmitter(void) {
 }
 
 
-// For a collision whose impulse (the magnitude of vectorA) is 500 or more (n = 0.002 * magnitude, at most 0x60):
+// For a collision whose impulse is 500 or more (n = 0.002 * magnitude, at most 0x60):
 // throws n debris chunks and 1.5 * n sparks of each kind from the point, and, for a terrain surface 0 to 7 with a
 // chunk system, n / 3 terrain chunks. Returns the message size.
 int ProcessImpactEffects(const void* evp) {
     const CollisionMessage* ev = (const CollisionMessage*)evp;
-    f32 mag = PSVECMag(&ev->vectorA);
+    f32 mag = PSVECMag(&ev->impulse);
     int n = MinI(MaxI((int)(0.002f * mag), 0), 0x60);
     s16 hint = GetEfxCar(ev->car)->hint;
     if (n > 0) {
@@ -416,10 +416,10 @@ int ProcessImpactEffects(const void* evp) {
             d.x = d.x + EfxRandomFloat(-spread, spread);
             d.y = d.y + (lift + EfxRandomFloat(-2.5f, 2.5f));
             d.z = d.z + EfxRandomFloat(-spread, spread);
-            f32 dot = PSVECDotProduct(&ev->vectorB, &d);
+            f32 dot = PSVECDotProduct(&ev->normal, &d);
             f32 s = -dot + EfxRandomFloat(-1.5f, 3.0f);
             s = Clamp(s, 0.0f, cap);
-            AddScaledVec3(&d, d, ev->vectorB, s);
+            AddScaledVec3(&d, d, ev->normal, s);
             gDebrisChunks->Spawn(&ev->position, &d, hint, ev->car);
         }
         int m = 1.5f * n;
@@ -443,9 +443,9 @@ int ProcessImpactEffects(const void* evp) {
             d.x = d.x + EfxRandomFloat(-spread, spread);
             d.y = d.y + EfxRandomFloat(-2.5f, 2.5f);
             d.z = d.z + EfxRandomFloat(-spread, spread);
-            f32 s = -PSVECDotProduct(&ev->vectorB, &d);
+            f32 s = -PSVECDotProduct(&ev->normal, &d);
             s = MaxF(0.0f, s);
-            AddScaledVec3(&d, d, ev->vectorB, s);
+            AddScaledVec3(&d, d, ev->normal, s);
             sys->Spawn(&ev->position, &d, hint, ev->car);
         }
     }

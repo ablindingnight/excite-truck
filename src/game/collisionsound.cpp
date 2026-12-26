@@ -1,7 +1,6 @@
-// Collision sounds and their replay messages.
-// "CollisionSoundMan": picks and plays crash and scrape sounds from contacts, from pooled sound slots,
-// and registers replay message handlers so they replay too.
-// Talks to: sound, physreplay, deity, carbody.
+// Contact response for physics shapes: impact, spark and trail messages, car-to-car contact, and crash sounds
+// from 16 pooled 3D sound slots ("CollisionSoundMan").
+// Talks to: sound, physreplay, sparks and trail (physics messages), amaster, deity, carbody.
 #include "game/raceopts.h"
 #include "game/amaster.h"
 #include "game/mem.h"
@@ -27,14 +26,15 @@
 #include "game/deity.h"
 #include "game/physmsg.h"
 
-// A collision-sound value.
+// One crash-sound slot: its 3D sound (which reads pos and vel by pointer), the two shapes it last played for,
+// and when.
 struct Entry {
-    inline Entry(void);  // inline member constructor
+    inline Entry(void);
     virtual inline ~Entry(void);
     ValVec3 pos, vel;
     Sound3D* sound;
-    const CollShape *key1, *key2;
-    float time;
+    const CollShape *shape1, *shape2;
+    float startTime;
 };
 struct SoundTuple;
 struct SndPool {
@@ -58,7 +58,7 @@ struct CollisionSoundManager {
     void InitializeSounds(void);
     void ClearEntries(void);
     int IsRecent(const CollShape* first, const CollShape* second);
-    void Play(const RVec3* position, CollShape* first, CollShape* second, int secondKind, float amplitude);
+    void Play(const RVec3* position, CollShape* first, CollShape* second, int secondSurface, float amplitude);
     Node* BuildSubtree(Node* part, int count);
     Node* FindNode(Node* node, u32 key);
     SoundTuple* NextSound(u32 key);
@@ -82,11 +82,11 @@ struct SoundTuple {
     float gain;
 };
 struct KeyInfo {
-    int pool, first, second;
+    int pool, first, second;  // {pool, surface, surface}
 };
 
 extern const KeyInfo gCollisionKeyInfo[43];
-extern int gCollisionEffectFrames[kRaceCarSlots];
+extern int gLastTrailFrame[kRaceCarSlots];
 extern CollisionSoundManager* gCollisionSoundManagerPtr;
 
 
@@ -104,13 +104,13 @@ struct SoundMessage {
 typedef char SoundMessageSize[(sizeof(SoundMessage) == 0x14) ? 1 : -1];
 int CompareNodeKeys(const Node* a, const Node* b);
 
-// True when one side of a contact is a car (kSurfaceCar, 109) and the other is surface 1 or 110.
-int IsCarAgainstWorld(const CollShape* self, int kind) {
+// True when one side of a contact is a car (kSurfaceCar, 109) and the other is ground surface 1 or a wall (110).
+int IsCarAgainstSparkSurface(const CollShape* self, int otherSurface) {
     int result = 0;
     int kinds[2];
     kinds[0] = self->surface;
     int selected = -1;
-    kinds[1] = kind;
+    kinds[1] = otherSurface;
     if (kinds[0] == kSurfaceCar)
         selected = 0;
     else if (kinds[1] == kSurfaceCar)
@@ -150,6 +150,7 @@ extern const SoundInfo gCollisionSoundInfo[13]={
 #include "dumpdata/gCollisionSoundInfo.inc"
 };
 // Creates the manager and hooks the replay events for collision sounds and collision messages.
+// Nothing records these messages: PhysReplayRecordMessage is empty, so the handlers never run.
 void InitializeCollisionSoundManager() {
     CollisionSoundManager* manager = new ("CollisionSoundMan") CollisionSoundManager;
     gCollisionSoundManagerPtr = manager;
@@ -159,26 +160,29 @@ void InitializeCollisionSoundManager() {
 
 void ResetCollisionSounds() {
     gCollisionSoundManagerPtr->ResetHistory();
-    memset(gCollisionEffectFrames, 0, sizeof(gCollisionEffectFrames));
+    memset(gLastTrailFrame, 0, sizeof(gLastTrailFrame));
 }
 
-// Handles one contact. The shape that has an owner goes first (swapped, with vectors negated, if needed). Then, in
-// order:
-// a collision message for hard hits (impact over 5000, relative speed over 8), a surface message for a car moving over
-// 5 units/s against surface 1 or 110, one trail effect per car per frame, car-to-car contact handling, and finally
-// the crash sound. Only the collision message is skipped for kinds of 8 or more other than 107, 109 and 110 (it also
-// needs a car shape).
-void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& position, const RVec3& inputA,
-                              const RVec3& inputB, int kind) {
-    RVec3 vectorA = inputA;
-    RVec3 vectorB = inputB;
+// Handles one contact. The shape that has an owner goes first (swapped, with the vectors negated, if needed). Then,
+// in order, each with its own gate:
+// - an impact message: the first shape a car, the second surface a ground one or rubber, car or wall (107, 109,
+//   110), the impulse along the normal over 5000 and a relative speed over 8;
+// - a spark message: the first shape moving over 5 units/s, and one side a car against ground surface 1 or a wall;
+// - one trail message per car per physics frame, on ground surfaces only;
+// - car-to-car contact, when the second surface is a car (109);
+// - the crash sound, for an impulse over 500 when the pair has not just played one.
+// Surfaces 0-7 are ground surfaces, 100 and up object surfaces.
+void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& position, const RVec3& impulseIn,
+                              const RVec3& normalIn, int secondSurface) {
+    RVec3 impulse = impulseIn;
+    RVec3 normal = normalIn;
     if (!first->owner) {
         CollShape* temp = first;
         first = second;
         second = temp;
-        ScaleVector(&vectorA, vectorA, -1.0f);
-        ScaleVector(&vectorB, vectorB, -1.0f);
-        if (second) kind = second->surface;
+        ScaleVector(&impulse, impulse, -1.0f);
+        ScaleVector(&normal, normal, -1.0f);
+        if (second) secondSurface = second->surface;
     }
     RVec3 firstVelocity, relative, secondVelocity;
     first->Body()->VelAt(&firstVelocity, &position);
@@ -190,24 +194,24 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
         secondVelocity.z = 0.0f;
     }
     SubtractVec3(&relative, firstVelocity, secondVelocity);
-    float impact = PSVECDotProduct(&vectorB, &vectorA);
+    float impact = PSVECDotProduct(&normal, &impulse);
     bool allowed = true;
     int special = 0;
-    u32 offset = (u32)kind - 107u;
+    u32 offset = (u32)secondSurface - 107u;
     if (offset <= 3u) {
         if ((1u << offset) & 13u) special = 1;
     }
-    if (!special && kind >= 8) allowed = false;
+    if (!special && secondSurface >= 8) allowed = false;
     CarBody* firstCar = GetCarBodyFromContact(first);
     if (firstCar && allowed && Sq(impact) > 25000000.0f && GetVec3SquaredLength(relative) > 64.0f) {
         CarBody* secondCar = second ? GetCarBodyFromContact(second) : 0;
         CollisionMessage message;
         ScaleVector(&message.velocity, firstVelocity, 0.5f);
         AddScaledVec3(&message.velocity, message.velocity, secondVelocity, 0.5f);
-        message.vectorA = vectorA;
+        message.impulse = impulse;
         message.position = position;
-        message.vectorB = vectorB;
-        message.kind = kind;
+        message.normal = normal;
+        message.kind = secondSurface;
         message.car = firstCar->index;
         AppendPhysMsg(kPhysMsgImpact, &message, sizeof(message));
         CollisionMessage queued = message;
@@ -220,7 +224,7 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
             PhysReplayRecordMessage(kReplayCollision, &queuedOther, sizeof(queuedOther));
         }
     }
-    if (GetVec3SquaredLength(firstVelocity) > 25.0f && IsCarAgainstWorld(first, kind)) {
+    if (GetVec3SquaredLength(firstVelocity) > 25.0f && IsCarAgainstSparkSurface(first, secondSurface)) {
         SurfaceMessage surface;
         surface.position = position;
         surface.velocity = firstVelocity;
@@ -228,42 +232,43 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
         surface.car = firstCar ? firstCar->index : -1;
         AppendPhysMsg(kPhysMsgSpark, &surface, sizeof(surface));
     }
-    if (firstCar && kind < 8 && gCollisionEffectFrames[firstCar->index] < gPhysicsFrame) {
+    if (firstCar && secondSurface < 8 && gLastTrailFrame[firstCar->index] < gPhysicsFrame) {
         TrailEvent effect;
         effect.pos = position;
         effect.vel = firstVelocity;
-        effect.dir = vectorB;
+        effect.dir = normal;
         effect.force = impact;
         effect.who = firstCar->index;
-        effect.surface = kind;
+        effect.surface = secondSurface;
         AppendPhysMsg(kPhysMsgTrailSurface, &effect, sizeof(effect));
-        gCollisionEffectFrames[firstCar->index] = gPhysicsFrame;
+        gLastTrailFrame[firstCar->index] = gPhysicsFrame;
     }
-    if (firstCar && kind == kSurfaceCar) {
+    if (firstCar && secondSurface == kSurfaceCar) {
         CarBody* other = GetCarBodyFromContact(second);
-        HandleCarContact(firstCar, other, &position, &vectorA);
-        NotifyDeityCarContact(firstCar, other, &position, &vectorA);
+        HandleCarContact(firstCar, other, &position, &impulse);
+        NotifyDeityCarContact(firstCar, other, &position, &impulse);
     }
-    RVec3 magnitudeVector;
-    if (kind == 110)
-        ScaleVector(&magnitudeVector, vectorA, 0.65f);
+    RVec3 soundImpulse;
+    if (secondSurface == 110)
+        ScaleVector(&soundImpulse, impulse, 0.65f);
     else
-        magnitudeVector = vectorA;
+        soundImpulse = impulse;
     if (!gCollisionSoundManagerPtr->IsRecent(first, second)) {
-        // Only contacts whose vector is longer than 500 make a sound; amplitude is 0.3 + 0.7 * length / 35000 (length
-        // capped at 35000; kind 110 is scaled by 0.65 first).
-        bool loud = GetVec3SquaredLength(magnitudeVector) > 250000.0f;
+        // Only contacts whose impulse is longer than 500 make a sound; amplitude is 0.3 + 0.7 * length / 35000 (length
+        // capped at 35000; a wall's (110) is scaled by 0.65 first).
+        bool loud = GetVec3SquaredLength(soundImpulse) > 250000.0f;
         if (loud) {
-            float magnitude = PSVECMag(&magnitudeVector);
+            float magnitude = PSVECMag(&soundImpulse);
             float capped = MinF(35000.0f, magnitude);
             float amplitude = 0.3f + 0.7f * (capped / 35000.0f);
             SoundMessage message(1234, position, amplitude);
             PhysReplayRecordMessage(kReplaySound, &message, sizeof(message));
-            gCollisionSoundManagerPtr->Play(&position, first, second, kind, amplitude);
+            gCollisionSoundManagerPtr->Play(&position, first, second, secondSurface, amplitude);
         }
     }
 }
 
+// Empty in the game. sphcoll calls it when a body enters water.
 void CollisionSoundWaterEntry(CollShape* shape, const RVec3* at, const RVec3* velocity) {}
 
 // Removes the two replay handlers and frees the manager.
@@ -309,12 +314,13 @@ void CollisionSoundManager::ResetHistory(void) {
     ClearEntries();
 }
 
-// True if the same pair of shapes already played a sound within the last 0.5 s.
+// True if the same first and second shape, in that order, already played a sound within the last 0.5 s.
 int CollisionSoundManager::IsRecent(const CollShape* first, const CollShape* second) {
     CollisionSoundSlot* entry = entries;
     int found = 0;
     for (int i = 0; found == 0 && i < 16; i++) {
-        found = entry->value.key1 == first && entry->value.key2 == second && entry->value.time > gPhysicsTime - 0.5f;
+        found = entry->value.shape1 == first && entry->value.shape2 == second &&
+                entry->value.startTime > gPhysicsTime - 0.5f;
         entry++;
     }
     return found;
@@ -328,19 +334,20 @@ inline u32 PairKey(int first, int second) {
 }
 
 // Picks the next sound for this pair of surfaces and plays it from the next of the 16 slots (round robin) at the
-// contact position; volume is the contact amplitude times the sound's own gain, capped at 1.
-void CollisionSoundManager::Play(const RVec3* position, CollShape* first, CollShape* second, int secondKind,
+// contact position; volume is the contact amplitude times the sound's own gain, capped at 1. The slot's old sound is
+// stopped if it has not finished, and the slot only moves on when Rebind succeeds.
+void CollisionSoundManager::Play(const RVec3* position, CollShape* first, CollShape* second, int secondSurface,
                                  float amplitude) {
-    u32 key = PairKey(first->surface, secondKind);
+    u32 key = PairKey(first->surface, secondSurface);
     SoundTuple* choice = NextSound(key);
     Entry* entry = &entries[next].value;
     const char* name = choice->name;
     Sound* device = entry->sound->dev;
     if (device->State() != 3) device->Stop();
     if (device->Rebind(name)) {
-        entry->key1 = first;
-        entry->key2 = second;
-        entry->time = gPhysicsTime;
+        entry->shape1 = first;
+        entry->shape2 = second;
+        entry->startTime = gPhysicsTime;
         float gain = MinF(1.0f, amplitude * choice->gain);
         entry->vel = RVec3(0.0f, 0.0f, 0.0f);
         entry->pos.x = position->x;
@@ -387,25 +394,25 @@ void CollisionSoundManager::BuildTree(void) {
     root = BuildSubtree(nodes, 43);
 }
 
-// Creates the 16 3D sound slots with no pair assigned (time -5 so nothing counts as recent).
+// Creates the 16 3D sound slots with no pair assigned (startTime -5 so nothing counts as recent).
 void CollisionSoundManager::InitializeSounds(void) {
     const char* name = gCollisionSoundInfo[0].name;
     for (int i = 0; i < 16; i++) {
         Entry* entry = &entries[i].value;
         entry->sound = Create3DSound(name, kSndClassCrash, &entry->vel, &entry->pos);
-        entry->key1 = 0;
-        entry->key2 = 0;
-        entry->time = -5.0f;
+        entry->shape1 = 0;
+        entry->shape2 = 0;
+        entry->startTime = -5.0f;
     }
     next = 0;
 }
 
-// Sets key1 and key2 of the 16 entries to 0 and their time to -5 (position, velocity and sounds are kept).
+// Sets shape1 and shape2 of the 16 entries to 0 and their startTime to -5 (position, velocity and sounds are kept).
 void CollisionSoundManager::ClearEntries(void) {
     for (int i = 0; i < 16; i++) {
-        entries[i].value.key1 = 0;
-        entries[i].value.key2 = 0;
-        entries[i].value.time = -5.0f;
+        entries[i].value.shape1 = 0;
+        entries[i].value.shape2 = 0;
+        entries[i].value.startTime = -5.0f;
     }
 }
 
@@ -452,11 +459,11 @@ SoundTuple* CollisionSoundManager::NextSound(u32 key) {
     return result;
 }
 
-// Collision sound pools and the table of material pairs.
+// Surface pair -> sound pool.
 // DUMP_DATA gCollisionKeyInfo {s32,s32,s32}
 extern const KeyInfo gCollisionKeyInfo[43]={
 #include "dumpdata/gCollisionKeyInfo.inc"
 };
 
-int gCollisionEffectFrames[kRaceCarSlots];
+int gLastTrailFrame[kRaceCarSlots];
 CollisionSoundManager* gCollisionSoundManagerPtr;

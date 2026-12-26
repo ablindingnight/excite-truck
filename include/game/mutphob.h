@@ -22,8 +22,9 @@ public:
     virtual s32 GetPacketSize(const RPacket* p);
     virtual void ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb);
     virtual s32 FillPacket(RPacket* p);
+    // In use (has a model). SetActive only turns the collision shape on or off.
     virtual int IsActive(void) { return model != -1; }
-    virtual void OnHit(const RVec3* f, const RVec3* at, int hit_kind, void* c);
+    virtual void OnHit(const RVec3* f, const RVec3* at, int surface, void* other);
     void Place(int model_id, int model_mask, const ValMatrix* xf, const RVec3* off, const PhobConfig* config,
                StaticCollObject* source);
     void Park(void);
@@ -32,7 +33,7 @@ public:
     s32 model;        // offset 0x1EC
     s32 mask;         // offset 0x1F0
     ValMatrix home;        // offset 0x1F4
-    f32 time;         // offset 0x224
+    f32 spawnTime;    // offset 0x224
     StaticCollObject* src;  // offset 0x228: the scripted object
     CollVolume* car;  // offset 0x22C: the car that hit a hinged chunk
     s32 kind;         // offset 0x230
@@ -42,6 +43,8 @@ public:
     f32 shapeRadius;  // offset 0x240
     CollShape* shape; // offset 0x244
 #ifdef __MWERKS__  // the Wii size: the pointers make the shapes larger on a 64-bit PC
+    // A cube's BoxSphereShape (0xC4 bytes) runs 0x70 bytes past this buffer and the object; no shipped chunk is
+    // a cube.
     u8 shapeBuf[0x54];  // offset 0x248: one of the three shapes, built in place (a SphereShape exactly)
 #else
     u8 shapeBuf[sizeof(BoxSphereShape)];  // one of the three shapes, built in place: the largest

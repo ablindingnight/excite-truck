@@ -230,26 +230,26 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
         if (!LoadTrackVehicleMap(&vehicle, &color, GetEvent(sel)->track, which)) {
             continue;
         }
-        // Snapshot the selected contest's unlock and completion state before launching the event.
+        // Snapshot the selected contest's passed and top-grade state before launching the event.
         int bi = -1;
         int ci = -1;
-        int wasUnlocked = 0;
-        int wasOpen = 0;
-        int bracketUnlocked = 0;
+        int wasPassed = 0;
+        int wasDone = 0;
+        int bracketPassed = 0;
         int bracketDone = 0;
-        int prevDone = 1;
+        int wasPathPassed = 1;
         for (int i = 0; i < path->Count(); i++) {
             IBracket* b = path->Get(i);
-            int unl = b->Unlocked();
-            prevDone = prevDone && unl;
+            int passed = b->Passed();
+            wasPathPassed = wasPathPassed && passed;
             for (int k = 0; k < b->Count(); k++) {
                 IContest* c = b->Get(k);
                 if (sel == c->EventId()) {
                     bi = i;
                     ci = k;
-                    wasUnlocked = c->Unlocked();
-                    wasOpen = c->Done();
-                    bracketUnlocked = unl;
+                    wasPassed = c->Passed();
+                    wasDone = c->Done();
+                    bracketPassed = passed;
                     bracketDone = b->AllDone();
                 }
             }
@@ -261,7 +261,7 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
         bool hadSpecial = special && IsSpecialChassisUnlocked(v->chassis);
         int hadExtreme = IsExtremeChassisUnlocked();
         int hadCareer = IsCareerComplete();
-        // Configure player slot, score limiter, and passing grade (0 when the event's bracket is already unlocked,
+        // Configure player slot, score limiter, and passing grade (0 when the event's bracket is already passed,
         // else the
         // contest's own passing grade), then run the selected career event.
         FreeEvPathAssets();
@@ -270,7 +270,7 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
         SetPlayerController(GetLastKeyChannel(), 0);
         int lim = IsCareerDone(0) == 0;
         AchSetScoreLimiter(lim);
-        if (path->Get(bi)->Unlocked()) {
+        if (path->Get(bi)->Passed()) {
             gCareerPassingGrade = 0;
         } else {
             gCareerPassingGrade = path->Get(bi)->Get(ci)->Passing();
@@ -309,24 +309,24 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
             TallyRunAchievements();
             AchievementsCommitSession();
             if (path->IsCareer()) {
-                int nowUnlocked = path->Get(bi)->Get(ci)->Unlocked();
-                int nowOpen = path->Get(bi)->Get(ci)->Done();
-                int nowBracketUnlocked = path->Get(bi)->Unlocked();
+                int nowPassed = path->Get(bi)->Get(ci)->Passed();
+                int nowDone = path->Get(bi)->Get(ci)->Done();
+                int nowBracketPassed = path->Get(bi)->Passed();
                 int nowBracketDone = path->Get(bi)->AllDone();
                 int nowPaths = IsEventPathDone(path);
-                int nowPrev = 1;
+                int nowPathPassed = 1;
                 for (int i = 0; i < path->Count(); i++) {
-                    nowPrev = nowPrev && path->Get(i)->Unlocked();
+                    nowPathPassed = nowPathPassed && path->Get(i)->Passed();
                 }
                 int nowCareer = IsCareerComplete();
                 res.delta = newBest - oldBest;
                 res.improved = res.delta > 0;
                 res.event = sel;
-                res.newly[0] = !wasUnlocked && nowUnlocked;
-                res.newly[1] = !wasOpen && nowOpen;
-                res.newly[2] = !bracketUnlocked && nowBracketUnlocked;
+                res.newly[0] = !wasPassed && nowPassed;
+                res.newly[1] = !wasDone && nowDone;
+                res.newly[2] = !bracketPassed && nowBracketPassed;
                 res.newly[3] = !bracketDone && nowBracketDone;
-                res.newly[4] = !prevDone && nowPrev;
+                res.newly[4] = !wasPathPassed && nowPathPassed;
                 res.newly[5] = !oldPaths && nowPaths;
                 res.newly[6] = !hadCareer && nowCareer;
             }

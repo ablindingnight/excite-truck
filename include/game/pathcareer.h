@@ -21,10 +21,10 @@
 
 #include "game/achquery.h"
 
-// One event of a bracket at one difficulty: its grade table, best (the saved score), bestGrade (GetEventTopGrade: the
-// first set score cutoff of the grade table, a score rather than a grade), and the flags unlocked (set from
-// IsContestPassed), open (IsContestOpen) and done (HasContestTopGrade). Its destructor invalidates it
-// (Invalidate).
+// One event of a bracket at one difficulty: its grade table, best (the saved score), topGradeScore
+// (GetEventTopGradeScore: the first set score cutoff of the grade table, a score rather than a grade), and the flags
+// passed (set from IsContestPassed), open (IsContestOpen) and done (HasContestTopGrade). Its destructor invalidates
+// it (Invalidate).
 class Contest : public IContest {
 public:
     Contest(void) {
@@ -56,8 +56,8 @@ public:
     int Difficulty(void) { return difficulty; }
     int Passing(void) { return grades.passing; }
     int PassScore(void) { return grades.GetThreshold(Passing()); }
-    int MaxGrade(void) { return bestGrade; }
-    int Unlocked(void);
+    int TopGradeScore(void) { return topGradeScore; }
+    int Passed(void);
     int Open(void);
     int Done(void);
     int LoadEvent(ValueNode* n);
@@ -65,17 +65,17 @@ public:
     u8 valid;          // offset 0x4
     ValueNode* node;   // offset 0x8
     s32 event;         // offset 0xC
-    u8 unlocked;       // offset 0x10
+    u8 passed;         // offset 0x10
     u8 open;           // offset 0x11
     u8 done;           // offset 0x12
     Grades grades;     // offset 0x14
-    s32 bestGrade;     // offset 0x2C
+    s32 topGradeScore; // offset 0x2C
     s32 difficulty;    // offset 0x30
     s32 best;          // offset 0x34
     u8 hasBest;        // offset 0x38
 };
 
-// A group of up to 6 contests with an id, a name, a difficulty and a text, flagged unlocked, open, all done and gated.
+// A group of up to 6 contests with an id, a name, a difficulty and a text, flagged passed, open, all done and gated.
 // Its destructor clears it (Clear).
 class Bracket : public IBracket {
 public:
@@ -86,7 +86,7 @@ public:
     int Difficulty(void) { return difficulty; }
     int Count(void) { return contests.count; }
     IContest* Get(int i) { return &contests.data[i]; }
-    int Unlocked(void) { return unlocked; }
+    int Passed(void) { return passed; }
     int Open(void) { return open; }
     int AllDone(void) { return allDone; }
     int Gated(void) { return gated; }
@@ -100,13 +100,14 @@ public:
     s32 difficulty;              // offset 0x14
     FixedSimpleArray<Contest, 6> contests;  // offset 0x18
     char text[100];              // offset 0x18C
-    u8 unlocked;                 // offset 0x1F0
+    u8 passed;                   // offset 0x1F0
     u8 open;                     // offset 0x1F1
     bool allDone;                // offset 0x1F2
     u8 gated;                    // offset 0x1F3
 };
 
-// A career or challenge path: up to 6 brackets (career says which kind). Its destructor unloads it (Unload).
+// A career or challenge path: up to 6 brackets. career is 1 for both kinds (both loaders pass 1). Its destructor
+// unloads it (Unload).
 class Path : public IPath {
 public:
     Path(void) : table(0) {}
@@ -124,7 +125,7 @@ public:
 void TallyRunAchievements(void);
 Path* GetCareerPath(int i);
 Path* GetChallengePath(int i);
-bool IsCareerPathFullyUnlocked(int i);
+bool IsCareerPathPassed(int i);
 int IsCareerPathDone(int i);
 int IsCareerDone(int i);
 int IsEventPathDone(IPath* p);

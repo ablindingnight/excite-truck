@@ -797,7 +797,7 @@ void SaveMainMenuIndex(struct Window*) { gMainMenuIndex = UIGetMenuIndex(); }
 
 // When the career difficulty menu opens: selects gCareerDifficultyIndex, first reset (1 in gMainMenuMode 2, 2 in mode
 // 3, else 0) when the mode has changed; mode 1 disables group 2 and hides 3, mode 2 disables group 3 once
-// IsCareerPathFullyUnlocked(1) (else hides it), and groups 11-13 hide for the career paths not done.
+// IsCareerPathPassed(1) (else hides it), and groups 11-13 hide for the career paths not done.
 void SetupCareerDifficultyMenu(void) {
     static s32 sLastMode = 6;
     if (sLastMode != gMainMenuMode) {
@@ -823,7 +823,7 @@ void SetupCareerDifficultyMenu(void) {
         UIHideGroup(3);
         break;
     case 2:
-        if (IsCareerPathFullyUnlocked(1)) {
+        if (IsCareerPathPassed(1)) {
             UIDisableGroup(3);
         } else {
             UIHideGroup(3);

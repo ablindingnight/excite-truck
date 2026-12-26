@@ -19,8 +19,8 @@ struct SurfaceMessage {
 struct CollisionMessage {
     RVec3 velocity;  // offset 0x0
     RVec3 position;  // offset 0xC
-    RVec3 vectorA;   // offset 0x18: the impulse
-    RVec3 vectorB;   // offset 0x24: the contact's normal
+    RVec3 impulse;   // offset 0x18
+    RVec3 normal;    // offset 0x24: the contact's normal
     s32 car;         // offset 0x30
     s32 kind;        // offset 0x34: the surface
     CollisionMessage() {}
