@@ -162,6 +162,8 @@ static inline ImpRec* AllocImp(void) {
     return 0;
 }
 
+// CollShape::Push, Corner::Hit and PushNearbyBodies apply the impulse here
+// even if there is no room to record the hit.
 void RigidBody::Push(CollShape* obj, void* by, const RVec3* impulse, const RVec3* at, int kind, const RVec3* at2,
                      void* c, f32 weight) {
     if (nImp < 16) {

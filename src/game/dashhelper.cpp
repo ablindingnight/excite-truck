@@ -124,6 +124,8 @@ public:
         art = 0;
     }
 
+    // LoadDashboardAssets sets up the center box here. With at least four
+    // pictures, the box keeps up to eight sizes and one margin for all sides.
     void Init(const char* name, f32 m) {
         art = gArtGet(name);
         if (!art) {

@@ -46,6 +46,8 @@ void ResetLooseWheels(void) {
 
 void ClearLooseWheels(void) { gLooseWheelCount = 0; }
 
+// DetachWheelFromCar reuses the next loose wheel if the pool has any.
+// It takes the supplied motion and the original wheel's radius.
 void SpawnLooseWheel(int car, int index, const ValMatrix* pose, const RVec3* linear_velocity,
                      const RVec3* angular_velocity) {
     if (gLooseWheelCount >= 1) {

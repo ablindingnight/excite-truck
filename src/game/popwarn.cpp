@@ -456,6 +456,8 @@ public:
         }
         pos = Lerp(pos, sel, 0.05f);
     }
+    // UICustom sends the E3 cup selector left and right presses. Trying to move
+    // past either end plays the error sound and leaves the selection alone.
     virtual int Key(int key) {
         switch (key) {
         case kKeyLeft:

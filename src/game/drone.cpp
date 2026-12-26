@@ -432,6 +432,8 @@ void HermiteDrone::Start(const HermiteEntry* path_entry) {
     WriteQuaternionMatrix(frame.rot, &path_data->keys[0].rot);
 }
 
+// UpdateLoop, UpdateReverse and UpdateRestock use this Hermite segment for
+// the drone position. Missing outer keys use the segment delta for tangents.
 void HermiteDrone::Curve(const HermiteKey* k0, const HermiteKey* k1, const HermiteKey* k2, const HermiteKey* k3,
                          f32 u) {
     ValVec3 m0;

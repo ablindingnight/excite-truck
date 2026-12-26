@@ -27,6 +27,8 @@
 // Steps *value through a NULL-terminated list of labels.
 class StringMulti : public MenuWidget {
 public:
+    // SetupDisplayAudioMenu uses this for both selectors. Each keeps the value
+    // pointer and a list of label pointers counted up to the null terminator.
     StringMulti(int* value, const char* label, ...) {
         va_list args;
         va_start(args, label);

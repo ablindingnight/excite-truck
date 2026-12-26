@@ -126,6 +126,8 @@ FixedSimpleArray<Role, 8> gOrbitRoles;
 
 struct OrbitCarState {
     OrbitCarState(void);
+    // ResetOrbit clears each car's lane and role settings, randomizes its wander
+    // start and sets the timer for its next speed adjustment.
     void Reset(void) {
         sf.from = sf.to = 1.0f;
         sf.t0 = sf.t1 = 0.0f;

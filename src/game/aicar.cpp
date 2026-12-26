@@ -1385,6 +1385,8 @@ void ApplyAiRaceSpeedPolicy(AIDriver* driver) {
 }
 
 
+// Computes throttle, brake and direction for UpdateAiCarControls.
+// A near-zero target speed returns full brake and no drive direction.
 void CalculateThrottleBrakeSplit(f32* throttle, f32* brake, s32* sign, f32 target_speed, f32 current_speed,
                                  f32 response_time) {
     f32 acceleration = (Mph(3.0f) + (target_speed - current_speed)) / response_time;

@@ -177,6 +177,8 @@ public:
         IdealLineRes* l = PickLine(cars[car].line);
         StoreLine(car, l, now);
     }
+    // For a set of racing lines, RacingLines::Snap picks the closest point in
+    // the XZ plane and records its line and the current physics time for the car.
     virtual void Snap(int car, const f32* pos) {
         V2 p;
         f32 best;

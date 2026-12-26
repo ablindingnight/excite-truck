@@ -15,6 +15,8 @@
 extern const s16 kAnimObjectInitialFlags = -2;  // initial signed surface state for animation slots
 
 
+// ProjectPointToGround projects the point onto the plane found at the probe.
+// It accepts only points less than maxDist from that plane.
 int ProjectToGroundPlane(const ValVec3* from, const ValVec3* at, ValVec3* outPos, ValVec3* outNormal, s16* flags,
                          s32* material, f32 maxDist) {
     ValVec3 ground_pos = *from;

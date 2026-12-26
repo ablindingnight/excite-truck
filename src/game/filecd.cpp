@@ -21,6 +21,8 @@ namespace {
 #pragma global_optimizer off
 class FileCD : public File {
 public:
+    // FileDisk::OpenCD uses this to trim the path and open the file on DVD.
+    // The saved size stays zero if DVDOpen fails.
     FileCD(FileSystem* disk, const char* name) {
         this->disk = disk;
         if (strncmp(name, ".\\", 2) == 0) {

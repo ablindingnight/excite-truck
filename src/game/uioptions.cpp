@@ -75,6 +75,8 @@ struct OptValues {
 // A choice list drawn with its own font (the aspect ratio).
 class VideoList : public UICustomControl {
 public:
+    // ShowOptionsMenu builds the aspect list from a null-terminated set of
+    // labels. The list keeps the label pointers and the selection pointer.
     VideoList(s32* selection, const char* label, ...) {
         va_list ap;
         int i;

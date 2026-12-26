@@ -494,6 +494,8 @@ public:
             DrawObject(list);
         }
     }
+    // TrackMod::Link adds a rotator here. The first one puts the rotation list
+    // in the scene, and each entry records its matrix slot, pose and speed.
     virtual void Add(MList* scene, const TObj* o, s32 id) {
         RotList* l;
         f32 speed;
@@ -578,6 +580,8 @@ public:
             }
         }
     }
+    // TrackMod::Link adds a model fade here. The camera distance is measured
+    // from the model box center offset by the object's position.
     virtual void Add(MList* scene, const TObj* o, s32 id) {
         XFadeList* l;
         XFade* f;
@@ -644,6 +648,8 @@ public:
     ScrollingTMH(void) { list = 0; }
     virtual ~ScrollingTMH(void) {}
     virtual void Draw(TObj* list) {}
+    // TrackMod::Link registers a scrolling model and its piece here. The U and V
+    // rates stay zero if the track effect is missing.
     virtual void Add(MList* scene, const TObj* o, s32 id) {
         ScrollList* l;
         Scroll* s;

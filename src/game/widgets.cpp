@@ -1206,6 +1206,8 @@ int SpinCtl::HandleKey(int key) {
 int SpinCtl::Frame(void) {
     return !focus ? 0 : *focus == token;
 }
+// CreateWidgetFromDesc uses this for a spin control. It positions the label
+// and arrows and reads the current option text.
 SpinText::SpinText(int x, int y, OptionValue* target, int style_id, int left, int right, int lineY, const char* label,
                    int alignment)
     : UILabel(x, y, 0, style_id, 0, 0), target(target) {
@@ -1699,6 +1701,8 @@ void MutableMulti::Draw(void) {
         }
     }
 }
+// CreateWidgetFromDesc and DropdownList use this to size the list rows and
+// watch the selection. A viewport scrolls to bring the selection into view.
 ListBox::ListBox(int x, int y, int width, int height, StringList* list, int* selected, ListViewport* view)
     : UIWidget(x, y, x + width, y + height, 0) {
     active = 0;
@@ -1900,6 +1904,8 @@ void DropdownList::DrawCanvas(void* context) {
     sprintf(buffer, "%-*s `", columns, label ? label : "");
     DrawDebugText(left + 1, top + 1, buffer, gColorBlack);
 }
+// CreateWidgetFromDesc binds the input buffer here. The cursor starts at
+// the end of the text after any requested clear.
 Input::Input(int x, int y, int width, int height, char* buffer, int capacity, int stride, int font, bool clear)
     : UIWidget(x, y, x + width, y + height + 3, 0) {
     if (clear) buffer[0] = 0;
@@ -2103,6 +2109,8 @@ void CDetect::ReleasePrimary(int, int) {
     ClearWindowFocus();
     WidgetMarkDirty(this);
 }
+// CreateWidgetFromDesc binds the slider to a value and range here. It stores
+// the sign of the rate separately and makes room for the background.
 Slider::Slider(int x, int y, int width, int height, float* value, float minimum, int rate, float maximum)
     : UIWidget(x, y, x + width, y + height, 0) {
     this->value = value;

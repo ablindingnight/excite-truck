@@ -147,6 +147,8 @@ static inline int SizeLevel(int n) {
 
 void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
 
+// BuildVisibleGround checks depth and both padded view cones here.
+// A node that passes also gets its horizontal distance from the camera.
 static inline int NodeVisible(const ValVec3* center, f32 radius, f32 k, f32* dist) {
     // How far outside each cone a node may still lie and count as seen.
     f32 padUp = 40.0f;

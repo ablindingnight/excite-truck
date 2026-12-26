@@ -264,6 +264,8 @@ public:
             }
         }
     }
+    // Timed, count, car-hit and other stunt trackers scale their points here.
+    // Rank scoring and watcher notification also run without a popup.
     virtual void Score(f32* pts) {  // 0x8C
         *pts *= GetDifficultyFloat("score_scale");
         *pts *= gStuntScoreScale[car];
@@ -920,6 +922,8 @@ public:
         active = 0;
     }
     virtual f32 Rate(const CarBody* race_car);
+    // On a star sequence award from TrackerArray, the throw tracker saves the
+    // sequence and targets every car slot except the one that earned it.
     virtual void Award(f32 v, CarBody* race_car, int kind) {
         if (kind == kAwardStarSequence) {
             int i;
@@ -1644,6 +1648,8 @@ static inline void LoadStuntRankData(Tracker* t) {
 namespace {
 class TrackerArray : public Meter {
 public:
+    // CreateTrackerArray builds nine stunt trackers for one car and loads their
+    // rank data. Air, drift and close calls share the count sound.
     TrackerArray(StuntFactory* hud, int car_index, f32* hispeed) {
         int i;
         Unused2(&hispeed);

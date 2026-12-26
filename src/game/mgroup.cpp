@@ -68,6 +68,8 @@ MorphGroup* GetMorphGroup(int i);
 namespace {
 // Models blended by the states of up to two morph groups.
 struct OmlList {
+    // LoadOmlLists reads the morph groups here, then loads one model per group
+    // combination up to the model array's capacity.
     OmlList(ValueNode* node) {
         char groupKey[0x20];
         char modelKey[0x20];

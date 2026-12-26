@@ -360,6 +360,8 @@ void DrawWarpedTextRun(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f
     }
 }
 
+// DrawOutlinedText uses this run when no transform is set. Each escape
+// supplies its own advance, and ordinary UTF-8 characters use glyph spacing.
 void DrawTextRun(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs, f32 spacing) {
     const char* text_cursor = text;
     strlen(text_cursor);

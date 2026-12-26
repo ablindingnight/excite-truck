@@ -455,6 +455,8 @@ public:
         return result != 0;
     }
     virtual int IsPassed(void) const { return result == 1; }
+    // Stunt challenges map four TutorialEvent codes to notifications while
+    // unfinished. The base challenge receives every event.
     virtual void Event(int event, int car, int value) {
         if (!IsDone()) {
             switch (event) {

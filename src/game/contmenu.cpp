@@ -140,6 +140,8 @@ public:
         SyncOptionBool(pad + 8, "force_feedback", &value);
     }
     virtual void Save(void) { SetOptionBooleanValue(pad + 8, "force_feedback", value); }
+    // When UICustom sends left to the focused item, turning rumble on starts
+    // a half-second test. Right turns rumble off without resetting the timer.
     virtual int Key(int key) {
         if (focused) {
             switch (key) {
@@ -199,6 +201,8 @@ public:
         mask |= 1 << this->pad;
     }
     virtual void Save(void) { SetOptionBooleanValue(pad + 8, "controller_speaker", value); }
+    // When UICustom sends left to the focused item, turning the speaker on
+    // queues a sample for Update. Right clears the option.
     virtual int Key(int key) {
         if (focused) {
             switch (key) {

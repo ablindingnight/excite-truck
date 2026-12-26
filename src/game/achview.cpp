@@ -323,6 +323,8 @@ public:
         SetTrophy(view, category, lvl);
         SafeSprintf(text, 0x50, "%s", AchievementsGetLevelModel(category, shownLevel));
     }
+    // UICustom refreshes the five trophy levels here. The displayed level
+    // selects one group, and the trophy level splits the other two sets.
     virtual void Update(void) {
         // "ep_trophy.lyt" numbers its five level rows ("#cnt1"...) 1 to 5; each has a second bar in group i + 5 and a
         // third in group i + 10.

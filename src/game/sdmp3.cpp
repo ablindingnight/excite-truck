@@ -268,6 +268,7 @@ enum Mp3Error {
     kMp3BytesDiscErr = -10
 };
 
+// Supplies the decoder status text for PumpMp3Frames error reports.
 const char* GetErrorString(int err) {
     switch (err) {
     case kMp3NoErr:

@@ -923,6 +923,8 @@ static void PortHostOrderSurf(Surf* s) {
 }
 #endif
 
+// FixupVertexSurf gets the format list length here in 32-byte blocks
+// before it relocates the surface display list.
 void FixupSurfaceHeader(Surf* s, u32 base) {  // one surface: header swap, file offsets to pointers, format DL
     // Byte order first, then file offsets to pointers.
     SwapWordLocal(&s->nverts);

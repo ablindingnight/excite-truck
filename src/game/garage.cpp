@@ -593,6 +593,8 @@ CarSlotList::CarSlotList(SessionScreen* list, s32* carClassOut, s32* car, StatPa
 // loads, or 20 s after the screen opens.
 class UnlockScreen : public UICustomControl {
 public:
+    // DisplayCarUnlockScreen passes the list, car view, stats and optional color
+    // here. The sound is added only if the UI objects were created.
     UnlockScreen(SessionScreen* list, CarUIScreen* ui, StatPanel* panel, u32* color) {
         this->list = list;
         this->ui = ui;

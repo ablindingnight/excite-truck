@@ -167,6 +167,8 @@ struct HeatTune {
     f32 maxSpeed;                // 0x34: added to the boost top speed in heat mode
     f32 boostTimePerAirTime;     // 0x38: the landing boost time per second of air time, in heat mode
     f32 boostTime;               // 0x3C: the landing boost time, in heat mode
+    // RegisterCarBodyTunables sets the heat and boost defaults on its first
+    // pass. The E3 demo raises both ground and air cooling rates by half.
     void Reset(f32 burn, int e3) {
         fadeRateGround = 0.05f * (e3 ? 1.5f : 1.0f);
         fadeRateAir = 0.1f * (e3 ? 1.5f : 1.0f);

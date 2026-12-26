@@ -488,6 +488,8 @@ struct EditContext {
         active = 0;
         rects = r;
     }
+    // Layout::Edit takes the first hit in list order. Each rectangle with a
+    // handler is relative to its target, or to the origin if it has none.
     EditRect* HitTest(const ValPoint& point) {
         ElemBase none;
         int i;
@@ -563,6 +565,8 @@ T* FindIn(const char* name, DynamicSimpleArray<T>* a) {
 namespace {
 class Layout : public ILayout {
 public:
+    // LoadOverlayLayout builds the elements and edit rectangles if the table
+    // loads. It tries to register the layout with the editor either way.
     Layout(const char* name) : cmd(this) {
         arts = 0;
         texts = 0;

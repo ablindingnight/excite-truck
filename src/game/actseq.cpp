@@ -693,6 +693,8 @@ public:
     }
     virtual const char* Name(void) { return "WorldMorph_ASE"; }
     virtual int State(void) { return state; }
+    // ActionSequence::Start sets the frame used to time a ready morph's delay.
+    // Reversing the sequence swaps the endpoints.
     virtual int Begin(int dir) {
         if (state == 1) {
             startFrame = gPhysicsFrame;
@@ -1074,6 +1076,8 @@ public:
         start = gPhysicsTime;
         return 0;
     }
+    // ActionSequence::Update switches the surfaces and event IDs after the delay.
+    // When the change expires it restores the surfaces and clears the IDs.
     virtual void Update(void) {
         if (state == 2) {
             f32 now = gPhysicsTime;

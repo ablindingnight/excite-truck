@@ -212,6 +212,8 @@ struct ZoneCar {
         }
         streak = 0;
     }
+    // Gate and frame updates adjust the time bar only in sudden death. A drop
+    // to near zero ends the combo and streak and returns zero to UpdateCars.
     int AddTime(f32 dt) {
         int r = 1;
         if (gZoneSuddenDeath) {
@@ -368,6 +370,8 @@ static inline void InitText(char* text) {
 namespace {
 struct ZoneHud : public ResultsScreen {
     void Open(void);
+    // ZoneMaster starts its HUD with no layout or sounds and initializes the
+    // text for the score, bonuses and results.
     ZoneHud(void) {
         layout = 0;
         timeBonusSound = 0;
@@ -446,6 +450,8 @@ struct ZoneHud : public ResultsScreen {
         SafeStrCopy(challengeComplete1, "", 0x14);
         SafeStrCopy(challengeComplete2, "", 0x14);
     }
+    // ZoneMaster and ZoneHud both reset the display here. The result flags
+    // clear, the layout stops if present and the HUD sounds stop.
     void ResetState(void) {
         state = 0;
         start = -1.0f;
