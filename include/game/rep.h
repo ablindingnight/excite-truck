@@ -1,6 +1,6 @@
 #ifndef GAME_REP_H
 #define GAME_REP_H
-// rep.cpp's functions that other files call, as it defines them.
+// RepInit registers a 12-byte memory-card chunk. RepShutdown is empty and RepGetRating returns zero.
 #include "game/common.h"
 
 int RepGetRating(void);

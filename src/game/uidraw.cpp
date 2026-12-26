@@ -246,15 +246,15 @@ void DrawColoredQuad(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 z) {
     EndTexturedDraw();
 }
 
-// A vertex at (x, y, z) with the colour and the texture coordinates (u, w).
-TVtx CreateUIVertex(u32 color, f32 x, f32 y, f32 z, f32 u, f32 w) {
+// A vertex at (x, y, z) with the colour and the texture coordinates (u, v).
+TVtx CreateUIVertex(u32 color, f32 x, f32 y, f32 z, f32 u, f32 v) {
     TVtx r;
     r.pos.x = x;
     r.pos.y = y;
     r.pos.z = z;
     r.color = color;
     r.u = u;
-    r.v = w;
+    r.v = v;
     return r;
 }
 
@@ -447,14 +447,14 @@ void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, s32 tex, f32 u0, f32 v0, f32 u
     EndTexturedDraw();
 }
 
-// Sets a vertex's position, colour and texture coordinates (u, w).
-void SetUIVertex(TVtx* vertex, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w) {
+// Sets a vertex's position, colour and texture coordinates (u, v).
+void SetUIVertex(TVtx* vertex, u32 color, f32 x, f32 y, f32 z, f32 u, f32 v) {
     vertex->pos.x = x;
     vertex->pos.y = y;
     vertex->pos.z = z;
     vertex->color = color;
     vertex->u = u;
-    vertex->v = w;
+    vertex->v = v;
 }
 
 // Writes value as decimal digits with a comma every three digits, filling the buffer from the end. Values too big for

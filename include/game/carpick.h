@@ -1,6 +1,6 @@
 #ifndef GAME_CARPICK_H
 #define GAME_CARPICK_H
-// Car pick screen (carpick.cpp): its function, as it defines it.
+// Shows one cup's best event times and the cars that set them. Left and right change cups.
 #include "game/common.h"
 
 void RunTimeRecordsScreen(void);

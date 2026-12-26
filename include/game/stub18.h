@@ -1,6 +1,6 @@
 #ifndef GAME_STUB18_H
 #define GAME_STUB18_H
-// stub18.cpp's functions that other files use, as it defines them.
+// Empty application lifecycle hooks from a stripped unit (stub18.cpp).
 #include "game/common.h"
 
 void OnAppInit(void);

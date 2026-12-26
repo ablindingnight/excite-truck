@@ -6,6 +6,6 @@
 void InitializeProfileSlot(void);
 void SelectAndLoadProfile(void);
 int RunDemoProfileMenu(void);
-void ShowSoundtrackMenu(void);
+void ShowSoundtrackMenu(void);  // empty in the shipped game
 
 #endif
