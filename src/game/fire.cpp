@@ -1,6 +1,7 @@
-// Fire effects: engine fires, ground (ring) fires under burning cars,
-// the big ring fires, boost flames from the rear wheels, exhaust backfire torches drawn as
-// textured cross quads, and event-driven torch fires.
+// Fire effects: engine fires on wrecked cars, boost flames from the rear wheels, backfire flames at the exhausts
+// (ExhaustTorchMan, textured cross quads), obstacle torch fires (TorchFireMan) and the zone gate fire (SpawnFireAt).
+// The ring fire, ring slot, big ring and ground fire managers are here too, but nothing makes them, so their code
+// never runs.
 // Talks to: efxman, event, partman, mrender, texture, ground.
 #include "game/event.h"
 #include "game/vec3_inl.h"
@@ -97,11 +98,11 @@ public:
 
 struct EngineEntry {
     EngineEntry(void);
-    ValVec3 pos;     // offset 0x0
+    ValVec3 arm;     // offset 0x0
     ValVec3 spread;  // offset 0xC
-    u8 has;          // offset 0x18
+    u8 has;          // offset 0x18: written, never read
     u8 on;           // offset 0x19
-    f32 t;           // offset 0x1C
+    f32 start_time;  // offset 0x1C
 };
 
 class EngineFireMan {
@@ -161,7 +162,7 @@ public:
 struct BoostEntry {
     ValVec3 pts[2];  // offset 0x0
     u8 pad18[0x24 - 0x18];
-    f32 t;      // offset 0x24
+    f32 linger; // offset 0x24
     u8 active;  // offset 0x28
 };
 
@@ -170,7 +171,7 @@ public:
     BoostEntry* Entry(int i) { return &entries[i]; }
     BoostFireMan(void);
     ~BoostFireMan(void);
-    void SetT(int car_index);
+    void KeepLit(int car_index);
     void SetActive(int car_index);
     void Reset(void);
     void Update(int car_index, const EfxCar* car, f32 dt, f32 dist);
@@ -217,10 +218,10 @@ public:
 
 struct BackfireEntry {
     u32 state;             // offset 0x0
-    f32 a;                 // offset 0x4
-    f32 b;                 // offset 0x8
-    s32 c;                 // offset 0xC
-    const ValMatrix* d;    // offset 0x10
+    f32 strength;          // offset 0x4
+    f32 time_left;         // offset 0x8
+    s32 order_index;       // offset 0xC
+    const ValMatrix* exhaust; // offset 0x10
 };
 
 class BackfireMan {
@@ -251,6 +252,7 @@ public:
     s32 count;              // offset 0xA4
 };
 
+// gRingFireMan, gRingSlots, gBigRingMan and gGroundFire are never made: always 0, so every use is skipped.
 RingFireMan* gRingFireMan;
 RingSlots* gRingSlots;
 EngineFireMan* gEngineFireManager;
@@ -259,23 +261,24 @@ GroundFire* gGroundFire;
 BoostFireMan* gBoostFireManager;
 BackfireMan* gBackfireManager;
 TorchFireMan* gTorchFireManager;
-PartSys* gTorchFireParticles;  // torch emitter
+// The zone gate fire (SpawnFireAt): made only in zone events, else 0. TorchFireMan has its own "torch fire" system.
+PartSys* gZoneGateFire;
 
-// Passed with the system name to BeginProfileZone, an empty stub in this build (ground.cpp), so
-// "owner" is read from the string itself (a developer's name), not from any use.
+// The owner passed with the system name to BeginProfileZone, an empty stub in this build (ground.cpp). Its two
+// callers are in RingFireMan and RingSlots, which are never made.
 const char* gFireOwnerName = "Andrew";
 const char* gFireProfileCategory = "fire";
 const char* gFireTextureName = "firefull.tex";
-const char* gBigFireFaceTexture = "bfface.tex";
-const char* gBigFireEdgeTexture = "bfedge.tex";
-// Unused in ET: only its texture name survives in .data.
+const char* gBackfireFaceTexture = "bfface.tex";
+const char* gBackfireEdgeTexture = "bfedge.tex";
+// Nothing uses it; only its string is left.
 static const char* FireBaseTex(void) { return "firebase.tex"; }
 const char* gBoostFireTextureName = "fireboost.tex";
 
 static const int gBackfireFrameOrder[8] = {0, 7, 3, 2, 5, 4, 6, 1};
 
 int HandleBackfireEvent(const void* ev);
-int HandleEventSetT(const void* ev);
+int HandleJumpBoostFireEvent(const void* ev);
 int HandleBoostFireEvent(const void* ev);
 void UpdateFireCarEffects(const EfxEntry* car_entry, int n);
 int HandleFireEvent(const void* ev);
@@ -333,13 +336,13 @@ void InitializeFireParticles(PartParams* e) {
 void InitializeTorchFire(void) {
     PartParams particles;
     InitializeFireParticles(&particles);
-    gTorchFireParticles = CreateParticleSystem(&particles, "torch fire", gFireTextureName);
+    gZoneGateFire = CreateParticleSystem(&particles, "torch fire", gFireTextureName);
 }
 
 void InitFireModule(void) {}
 
 // Makes the engine, backfire, torch and boost fire managers, the torch fire particles only for zone events, and hooks
-// up the per-car fire updates.
+// up the per-car fire updates. The ring fire, ring slot, big ring and ground fire managers are never made.
 void InitializeFireSystems(void) {
     gEngineFireManager = new ("EngineFireMan") EngineFireMan;
     gBackfireManager = new ("BackfireMan") BackfireMan;
@@ -348,7 +351,7 @@ void InitializeFireSystems(void) {
     if (GetWorldRaceOpts()->type == kEventZone) {
         InitializeTorchFire();
     } else {
-        gTorchFireParticles = 0;
+        gZoneGateFire = 0;
     }
     RegisterEfxCallback(UpdateFireCarEffects);
 }
@@ -356,9 +359,9 @@ void InitializeFireSystems(void) {
 // Destroys the torch fire particles and deletes the boost, ground, big ring, ring slot and ring fire managers, each
 // only if it exists, then deletes the torch, backfire and engine fire managers.
 void ReleaseFireResources(void) {
-    if (gTorchFireParticles) {
-        DestroyParticleSystem(gTorchFireParticles);
-        gTorchFireParticles = 0;
+    if (gZoneGateFire) {
+        DestroyParticleSystem(gZoneGateFire);
+        gZoneGateFire = 0;
     }
     if (gBoostFireManager) {
         delete gBoostFireManager;
@@ -388,8 +391,8 @@ void ReleaseFireResources(void) {
     gEngineFireManager = 0;
 }
 
-// Resets the engine, backfire and torch fire managers and, when they exist, the ring slots, ring fire, big ring,
-// ground fire and boost fire.
+// Resets the engine, backfire, torch and boost fire managers and, when they exist, the ring slots, ring fire, big
+// ring and ground fire.
 void ResetFireEffects(void) {
     gEngineFireManager->Reset();
     gBackfireManager->Reset();
@@ -442,17 +445,20 @@ void UpdateFireEffects(void) {
     }
 }
 
+// Never reached: its two trackobj callers need ObstacleObjDesc flag 2, which nothing sets. gBigRingMan is never
+// made, so a call would crash.
 void SpawnBigRing(const ValMatrix* frame, f32 radius) { gBigRingMan->Spawn(frame, radius); }
 
-// Emits a torch fire particle and a large fire smoke puff at the position, moving up at 1.
+// Emits a torch fire particle and a large fire smoke puff at the position, moving up at 1. ZoneMaster::MarkHitGates
+// calls it for both ends of each hit gate that is not a ring.
 void SpawnFireAt(const ValVec3* pos) {
     RVec3 velocity(0.0f, 1.0f, 0.0f);
-    EmitParticles(gTorchFireParticles, pos, &velocity);
+    EmitParticles(gZoneGateFire, pos, &velocity);
     SpawnLargeFireSmoke(pos, &velocity);
 }
 
-// Ground fire manager setup; dead-stripped from the game but its name remains.
-void fn_ground_dead(RingFireMan* m) {
+// Not a game function: it holds the "ground fire" string of code that is gone from the game; e is left unset.
+void GroundFireStrings(RingFireMan* m) {
     PartParams e;
     m->emitter = CreateParticleSystem(&e, "ground fire", gFireTextureName);
 }
@@ -581,14 +587,14 @@ EngineFireMan::EngineFireMan(void) {
     for (int i = 0; i < n; i++) {
         EfxInfo* model = GetEffectInfo(i);
         if (CheckEffectKeyExists(model, "engine")) {
-            cars[i].pos = GetEffectNodeVector(model, "engine", "arm");
+            cars[i].arm = GetEffectNodeVector(model, "engine", "arm");
             cars[i].spread = GetNodeVector3(model, "engine", "spread", ValV3(0.0f, 0.0f, 0.0f));
             cars[i].has = 1;
         } else {
             cars[i].has = 0;
         }
         cars[i].on = 0;
-        cars[i].t = -1.0f;
+        cars[i].start_time = -1.0f;
     }
     CreateEmitter();
     seq = FXSequence::Load("expseq.val");
@@ -629,12 +635,12 @@ void EngineFireMan::Draw(void) {
     f32 now = GetWorldTime();
     ValVec3 emit_pos;
     for (int i = 0; i < GetEfxCarCount(); i++) {
-        if (cars[i].t > 0.0f) {
+        if (cars[i].start_time > 0.0f) {
             const EfxCar* car = GetEfxCar(i);
-            MulVecM(&emit_pos, &cars[i].pos, &car->m.rot);
+            MulVecM(&emit_pos, &cars[i].arm, &car->m.rot);
             AddVec3(&emit_pos, emit_pos, car->m.pos);
-            if (!seq->Play(now - cars[i].t, &emit_pos)) {
-                cars[i].t = -1.0f;
+            if (!seq->Play(now - cars[i].start_time, &emit_pos)) {
+                cars[i].start_time = -1.0f;
             }
         }
     }
@@ -644,10 +650,10 @@ void EngineFireMan::Draw(void) {
 void EngineFireMan::Set(int car_index, u8 on) {
     if (on != cars[car_index].on) {
         if (on) {
-            cars[car_index].t = GetWorldTime();
+            cars[car_index].start_time = GetWorldTime();
             const EfxCar* car = GetEfxCar(car_index);
             ValVec3 emit_pos;
-            MulVecM(&emit_pos, &cars[car_index].pos, &car->m.rot);
+            MulVecM(&emit_pos, &cars[car_index].arm, &car->m.rot);
             AddVec3(&emit_pos, emit_pos, car->m.pos);
         }
         cars[car_index].on = on;
@@ -659,7 +665,7 @@ void EngineFireMan::Set(int car_index, u8 on) {
 void EngineFireMan::Emit(EngineEntry* engine) {
     const EfxCar* car = GetEfxCar(engine - cars);
     ValVec3 emit_pos;
-    MulVecM(&emit_pos, &engine->pos, &car->m.rot);
+    MulVecM(&emit_pos, &engine->arm, &car->m.rot);
     AddVec3(&emit_pos, emit_pos, car->m.pos);
     emit_pos.x = emit_pos.x + GetRandomFloatInRange(0, -engine->spread.x, engine->spread.x);
     emit_pos.y = emit_pos.y + GetRandomFloatInRange(0, -engine->spread.y, engine->spread.y);
@@ -667,8 +673,8 @@ void EngineFireMan::Emit(EngineEntry* engine) {
     EmitParticles(emitter, &emit_pos, &car->vel);
 }
 
-// A function that nothing calls; the game keeps its constants 0.1f and 0.05f.
-static f32 SparkFade(f32 a) {
+// Not a game function: nothing calls it; it holds the constants 0.1f and 0.05f.
+static f32 UnusedConstants(f32 a) {
     f32 d = 0.1f * a;
     return d + 0.05f;
 }
@@ -1027,8 +1033,8 @@ void GroundFire::Refresh(const EfxCar* c) {
     gRingFireMan->Move(ring, &center, &e1, &e2, c->hint);
 }
 
-// Resets, creates the "boost fire" particle system (500 particles living 0.5 s) and hooks up the boost events (type
-// 14 sets the boost on, type 13 sets t to 1).
+// Resets, creates the "boost fire" particle system (500 particles living 0.5 s) and hooks up the boost events
+// (kPhysMsgBoostFire turns the boost on; kPhysMsgJumpBoost keeps the flame lit for 1 s).
 BoostFireMan::BoostFireMan(void) {
     Reset();
     PartParams particles;
@@ -1058,40 +1064,40 @@ BoostFireMan::BoostFireMan(void) {
     particles.unk89 = 1;
     emitter = CreateParticleSystem(&particles, "boost fire", gBoostFireTextureName);
     RegisterEventHandler(HandleBoostFireEvent, kPhysMsgBoostFire);
-    RegisterEventHandler(HandleEventSetT, kPhysMsgCameraZoom);
+    RegisterEventHandler(HandleJumpBoostFireEvent, kPhysMsgJumpBoost);
 }
 
 // Removes the two event handlers and destroys the particle system.
 BoostFireMan::~BoostFireMan(void) {
-    EventUnInstallHandler(HandleEventSetT);
+    EventUnInstallHandler(HandleJumpBoostFireEvent);
     EventUnInstallHandler(HandleBoostFireEvent);
     DestroyParticleSystem(emitter);
 }
 
-// Sets the car's t to 1.
-void BoostFireMan::SetT(int car_index) { Entry(car_index)->t = 1.0f; }
+// Keeps the car's boost flame lit for 1 s.
+void BoostFireMan::KeepLit(int car_index) { Entry(car_index)->linger = 1.0f; }
 
 // Turns the car's boost on.
 void BoostFireMan::SetActive(int car_index) { Entry(car_index)->active = 1; }
 
-// Turns every car's boost off and sets t to -1.
+// Turns every car's boost off and sets linger to -1.
 void BoostFireMan::Reset(void) {
     for (int i = 0; i < kRaceCarSlots; i++) {
-        entries[i].t = -1.0f;
+        entries[i].linger = -1.0f;
         entries[i].active = 0;
     }
 }
 
-// A damaged car stops its boost. While the boost is on (or t is above 0) and dist is under 40000, emits particles at
-// the two boost points for 1 to 4 sub steps (speed times dt), each placed back along the car's velocity (with
-// gravity); then clears the boost and counts t down by dt.
+// A damaged car stops its boost. While the boost is on (or linger is above 0) and the car is within 200 of the
+// camera (dist is squared), emits particles at the two boost points for 1 to 4 sub steps (speed times dt), each
+// placed back along the car's velocity (with gravity); then clears the boost and counts linger down by dt.
 void BoostFireMan::Update(int car_index, const EfxCar* car, f32 dt, f32 dist) {
     BoostEntry* boost_entry = Entry(car_index);
     if (!((f32)__fabs(car->damage) <= FLT_EPSILON)) {
         boost_entry->active = 0;
-        boost_entry->t = 0.0f;
+        boost_entry->linger = 0.0f;
     }
-    if (boost_entry->active || boost_entry->t > 0.0f) {
+    if (boost_entry->active || boost_entry->linger > 0.0f) {
         if (dist < 40000.0f) {
             Calc(car_index, car);
             const ValVec3* vel = &car->vel;
@@ -1112,7 +1118,7 @@ void BoostFireMan::Update(int car_index, const EfxCar* car, f32 dt, f32 dist) {
             }
         }
         boost_entry->active = 0;
-        boost_entry->t = boost_entry->t - dt;
+        boost_entry->linger = boost_entry->linger - dt;
     }
 }
 
@@ -1216,12 +1222,12 @@ void ExhaustTorchMan::CellUV(int idx, f32* u0, f32* u1, f32* v0, f32* v1) {
     *v1 = *v0 - cell;
 }
 
-// Loads the big fire face and edge textures and sets the grid (the square root of 16 = 4), the shift (log2 of the
+// Loads the backfire face and edge textures and sets the grid (the square root of 16 = 4), the shift (log2 of the
 // grid), the cell size (1 / grid) and unk1F4 (16 - 2 * shift). The exact square root or log2 failing would panic
-// (never, with 16).
+// (never, with 16). unk1F4 is only written.
 void ExhaustTorchMan::Load(void) {
-    faceTex = LoadTextureByName(gBigFireFaceTexture, 0);
-    edgeTex = LoadTextureByName(gBigFireEdgeTexture, 0);
+    faceTex = LoadTextureByName(gBackfireFaceTexture, 0);
+    edgeTex = LoadTextureByName(gBackfireEdgeTexture, 0);
     if (!GetExactSquareRoot(&grid, 16) || !GetExactLog2(&shift, grid)) {
         GamePanic("fire: numerical error with backfire textures");
     }
@@ -1338,7 +1344,7 @@ void BackfireMan::Reset(void) {
         } else {
             entries[i].state = 0;
         }
-        entries[i].d = 0;
+        entries[i].exhaust = 0;
     }
     torch->Reset();
 }
@@ -1347,7 +1353,7 @@ void BackfireMan::Reset(void) {
 void BackfireMan::Draw(void) { torch->Draw(); }
 
 inline void BackfireMan::Fire(int car, const BackfireEvt* ev) {
-    // The game compares st unsigned in this chain.
+    // Only a car in state 1 starts a backfire.
     u32 st = entries[car].state & 0xF;
     if (st == 1) {
     } else if (st != 1) {
@@ -1360,21 +1366,21 @@ inline void BackfireMan::Fire(int car, const BackfireEvt* ev) {
     BackfireEntry* backfire_entry = &entries[ev->Car()];
     if (ev->mode < 0) {
         backfire_entry->state = 2;
-        backfire_entry->a = ev->x;
-        backfire_entry->b = EfxRandomFloat(0.5f, 1.0f);
-        backfire_entry->c = EfxRandomMod(n);
-        backfire_entry->d = GetCarExhaustFrame(model, gBackfireFrameOrder[backfire_entry->c] % n);
+        backfire_entry->strength = ev->x;
+        backfire_entry->time_left = EfxRandomFloat(0.5f, 1.0f);
+        backfire_entry->order_index = EfxRandomMod(n);
+        backfire_entry->exhaust = GetCarExhaustFrame(model, gBackfireFrameOrder[backfire_entry->order_index] % n);
     } else {
         backfire_entry->state = 0x12;
-        backfire_entry->a = ev->x;
-        backfire_entry->b = EfxRandomFloat(0.05f, 0.1f);
-        backfire_entry->c = 0;
-        backfire_entry->d = GetCarExhaustFrame(model, ev->mode % n);
+        backfire_entry->strength = ev->x;
+        backfire_entry->time_left = EfxRandomFloat(0.05f, 0.1f);
+        backfire_entry->order_index = 0;
+        backfire_entry->exhaust = GetCarExhaustFrame(model, ev->mode % n);
     }
 }
 
 // Fires the backfire for the event's car, when that is a valid car number (Fire also returns unless the car's state
-// is 1).
+// is 1). Its only sender, carbody's FillBackfire, always sends mode -1 and x 1.0f, so state 0x12 never happens.
 void BackfireMan::Event(const BackfireEvt* ev) {
     if (ev->Car() < 0) {
         return;
@@ -1388,32 +1394,33 @@ void BackfireMan::Event(const BackfireEvt* ev) {
 }
 
 // Off: a car whose state is not 0 goes to state 3; its exhaust frame is cleared. On: state 3 goes back to 1; in state
-// 2 the timer b counts down by the world frame time and below 0 the car goes back to state 1, else (when not marked
-// 0x10) there is a 1 in 40 chance to step c to the next of the 8 entries of the frame order (the exhaust is that
-// entry mod the exhaust count). Then the torch is set to the car's exhaust frame.
+// 2 time_left counts down by the world frame time and below 0 the car goes back to state 1, else (when not marked
+// 0x10, which never happens: see Event) there is a 1 in 40 chance to step order_index to the next of the 8 entries
+// of the frame order (the exhaust is that entry mod the exhaust count). Then the torch is set to the car's exhaust
+// frame.
 void BackfireMan::Tick(int car_index, int on) {
     BackfireEntry* backfire_entry = &entries[car_index];
     if (!on) {
         if (backfire_entry->state != 0) {
             backfire_entry->state = 3;
         }
-        backfire_entry->d = 0;
+        backfire_entry->exhaust = 0;
     } else if (backfire_entry->state == 3) {
         backfire_entry->state = 1;
     } else if ((backfire_entry->state & 0xF) == 2) {
-        backfire_entry->b = backfire_entry->b - GetWorldFrameTime();
-        if (backfire_entry->b < 0.0f) {
+        backfire_entry->time_left = backfire_entry->time_left - GetWorldFrameTime();
+        if (backfire_entry->time_left < 0.0f) {
             backfire_entry->state = 1;
-            backfire_entry->b = 0.0f;
-            backfire_entry->d = 0;
+            backfire_entry->time_left = 0.0f;
+            backfire_entry->exhaust = 0;
         } else if (!(backfire_entry->state & 0x10) && EfxRandomMod(40) == 0) {
             EfxInfo* model = GetEffectInfo(car_index);
             int n = model->n;
-            backfire_entry->c = (backfire_entry->c + 1) % 8;
-            backfire_entry->d = GetCarExhaustFrame(model, gBackfireFrameOrder[backfire_entry->c] % n);
+            backfire_entry->order_index = (backfire_entry->order_index + 1) % 8;
+            backfire_entry->exhaust = GetCarExhaustFrame(model, gBackfireFrameOrder[backfire_entry->order_index] % n);
         }
     }
-    torch->Set(car_index, backfire_entry->d);
+    torch->Set(car_index, backfire_entry->exhaust);
 }
 
 // Makes the torch fire particle system and hooks up the fire events (type 9).
@@ -1493,9 +1500,9 @@ int HandleBackfireEvent(const void* ev) {
     return 0x10;
 }
 
-// Sets t to 1 for the car in the event. Returns 4.
-int HandleEventSetT(const void* ev) {
-    gBoostFireManager->SetT(*(const int*)ev);
+// Keeps the event's car's boost flame lit for 1 s (a jump boost). Returns the event's size (4).
+int HandleJumpBoostFireEvent(const void* ev) {
+    gBoostFireManager->KeepLit(*(const int*)ev);
     return 4;
 }
 
@@ -1506,8 +1513,9 @@ int HandleBoostFireEvent(const void* ev) {
 }
 
 // Unless the world frame time is (nearly) 0, for each car entry: the engine fire is on when the entry is active and
-// the car's state is 11, the backfire manager is ticked with the active flag, the ground fire (when it exists) is on
-// when active in state 12, and the boost fire (when it exists) is updated with the entry's distance.
+// the car's damage state is 11 (wrecked with an engine fire; cardmg.cpp picks 10, 11 or 12 at random once damage
+// passes 1.0), the backfire manager is ticked with the active flag, the ground fire for damage state 12 is skipped
+// (never made), and the boost fire is updated with the entry's distance.
 void UpdateFireCarEffects(const EfxEntry* car_entry, int n) {
     f32 dt = GetWorldFrameTime();
     if (FAbs(dt) <= FLT_EPSILON) {
@@ -1517,10 +1525,10 @@ void UpdateFireCarEffects(const EfxEntry* car_entry, int n) {
         EfxCar* car = car_entry->car;
         s32 idx = car_entry->index;
         u8 on = car_entry->active;
-        gEngineFireManager->Set(idx, on && car->state == 11);
+        gEngineFireManager->Set(idx, on && car->damage_state == 11);
         gBackfireManager->Tick(idx, on);
         if (gGroundFire) {
-            gGroundFire->Toggle(idx, on && car->state == 12);
+            gGroundFire->Toggle(idx, on && car->damage_state == 12);
         }
         if (gBoostFireManager) {
             gBoostFireManager->Update(idx, car, dt, car_entry->dist);

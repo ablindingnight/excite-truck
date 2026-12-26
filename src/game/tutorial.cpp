@@ -1,6 +1,7 @@
-// Tutorial challenges: the challenge list for a tutorial event ("challenge" entries:
-// stunt challenges with a list of required stunts, freestyle challenges with a score threshold), their HUD
-// pop-ups and results screen, and the save-slot progress through the tutorial events.
+// Tutorial challenges: the challenge list for a tutorial event ("challenge" entries: stunt challenges, passed by
+// crossing the "end" line in time after any listed stunts), their HUD pop-ups and results screen, and the
+// save-slot progress through the tutorial events. FreestyleChallenge (a score threshold) has no challenge in the
+// game data, and nothing sends its score event.
 // Talks to: amaster (race rules), stunts, physics, ovlayout, dashhelper, eve, ident.
 #include "game/namedcam.h"
 #include "game/arenabnd.h"
@@ -96,12 +97,12 @@ public:
     virtual void Start(void) = 0;                         // 0x20
     virtual int IsDone(void) const = 0;                         // 0x24
     virtual int IsPassed(void) const = 0;                       // 0x28
-    virtual int State(void) = 0;                          // 0x2C
+    virtual int IsLeaving(void) = 0;                      // 0x2C
     virtual int Key(int k) = 0;                           // 0x30
-    virtual f32 Time(void) = 0;                           // 0x34
-    virtual int Get(f32* out, int i) { return 0; }        // 0x38
-    virtual int Query(void* car, int i, int c) = 0;       // 0x3C
-    virtual void Event(int a, int b, int c) = 0;          // 0x40
+    virtual f32 IntroTime(void) = 0;                      // 0x34
+    virtual int GetStartSpeed(f32* out, int car) { return 0; }  // 0x38
+    virtual int Query(void* out, int car, int mode) = 0;  // 0x3C
+    virtual void Event(int event, int car, int value) = 0;  // 0x40
     virtual int Draw(int a) = 0;                          // 0x44
     virtual int DrawResults(int a) = 0;                   // 0x48
     virtual void Draw3D(void) = 0;                        // 0x4C
@@ -112,13 +113,15 @@ public:
 };
 
 const char* gTutorialLevelKey = "tutorial_level";
-s32 gTutorialLevelReached = 1;  // tutorial level reached
-s32 gTutorialLevel = 1;  // tutorial level saved
-s32 gTutorialEvent = -1;
-s32 gTutorialFirstLevel = -1;
+// gTutorialLevel before the last new pass (InitTutorial and Challenge::Update set it); ChalList::Update uses it to
+// show the next queued popup once, on the pass that takes the level past CountMandatoryChallenges.
+s32 gTutorialPrevLevel = 1;
+s32 gTutorialLevel = 1;  // 1 + the challenges passed, over the tutorial events in order; saved as tutorial_level
+s32 gTutorialEvent = -1;  // written by RunTutorialEvent, never read
+s32 gTutorialChallengesBefore = -1;
 
 u8 gTutorialPassedNewLevel;     // passed a new level
-u8 gTutorialSkipRequested;     // skip requested
+u8 gTutorialKeyNoClick;     // the key being handled plays no click (HandleTutorialKey reads and clears it)
 ILayout* gChallengeListLayout;  // challist.val
 ILayout* gTutorialOverlayLayout;  // tutovr.val
 s32 gTutorialBarTopTexture;  // bar1_top.tex
@@ -142,7 +145,8 @@ struct HelpPage {
     IOverlayCmd* lyt;   // offset 0x4
 };
 
-// A token to collect: a point (coin) or a line to cross.
+// A line to cross (the challenge's "end" line; Challenge::Init makes only that one) or a point (coin), which
+// nothing makes.
 struct TutorialToken {
     TutorialToken(void) {}
     void SetLine(Bound* p, const V2* points);
@@ -259,12 +263,12 @@ public:
             resultTime = gPhysicsTime;
         }
     }
-    virtual int Get(f32* out, int i) {
-        *out = speed[i];
+    virtual int GetStartSpeed(f32* out, int car) {
+        *out = startSpeed[car];
         return 1;
     }
-    virtual int Query(void* car, int i, int c);
-    virtual f32 Time(void) { return 5.0f; }
+    virtual int Query(void* out, int car, int mode);
+    virtual f32 IntroTime(void) { return 5.0f; }
     virtual const char* Title(void) { return node->GetString("title", ""); }
     virtual int TimedOut(void) = 0;  // 0x64
 
@@ -272,11 +276,12 @@ public:
     s32 result;                // offset 0x8
     f32 resultTime;            // offset 0xC
     u8 resultSet;              // offset 0x10
-    f32 speed[kRaceCarSlots];              // offset 0x14
+    f32 startSpeed[kRaceCarSlots];  // offset 0x14
     FixedSimpleArray<HelpPage, 8> pages;  // offset 0x34
 };
 
-// A timed challenge: collect the tokens (and, in the subclasses, do the stunts) before the time runs out.
+// A timed challenge: cross the "end" line before time_limit runs out, without crashing (StuntChallenge also needs
+// its stunts first).
 class Challenge : public ChallengeBase {
 public:
     Challenge(ValueNode* n) : ChallengeBase(n) {
@@ -294,10 +299,10 @@ public:
         got = 0;
         time = 0.0f;
         passed = 0;
-        endTime = 0.0f;
+        resultsTime = 0.0f;
         cont = 0;
         crashed = 0;
-        ready = 1;
+        stuntsDone = 1;
         for (int i = 0; i < tokens.count; i++) {
             tokens[i].Place();
         }
@@ -305,14 +310,14 @@ public:
 
     virtual int IsDone(void) const { return result != 0; }
     virtual int IsPassed(void) const { return result == 1; }
-    virtual int State(void) {
+    virtual int IsLeaving(void) {
         return IsDone() && cont;
     }
-    virtual void Event(int a, int b, int c) {
+    virtual void Event(int event, int car, int value) {
         if (!IsDone()) {
-            switch (a) {
+            switch (event) {
             case 0:
-                if (gCarBodies[b]->type == 'PCAR') {
+                if (gCarBodies[car]->type == 'PCAR') {
                     SetResult(2);
                     crashed = 1;
                 }
@@ -322,7 +327,7 @@ public:
     }
     virtual int Draw(int a) {
         f32 now = gPhysicsTime;
-        if (now > Time() && !IsPassed()) {
+        if (now > IntroTime() && !IsPassed()) {
             char buf[0x14];
             DrawArtElem(gChallengeListLayout->FindArt("timer_art"), -1, gTutorialTimerTexture);
             DrawTextElemDefault(gChallengeListLayout->Find("timer_title"));
@@ -332,26 +337,26 @@ public:
         return 0;
     }
     virtual int DrawResults(int a) {
-        if (endTime > 0.5f) {
+        if (resultsTime > 0.5f) {
             DrawTextElemDefault(gChallengeListLayout->Find("continue"));
         }
         return 1;
     }
-    virtual int AllowPause(void) { return endTime < 0.5f; }
+    virtual int AllowPause(void) { return resultsTime < 0.5f; }
     void DrawResultsText(const char* body);
     virtual void Camera(void);
     virtual void Draw3D(void);
     virtual int Key(int k) {
-        if (endTime > 0.5f) {
+        if (resultsTime > 0.5f) {
             if (k == 'X') {
                 if (cont) {
-                    gTutorialSkipRequested = 1;
+                    gTutorialKeyNoClick = 1;
                 }
                 cont = 1;
                 return 1;
             }
             if (k == 0x1Bu) {
-                gTutorialSkipRequested = 1;
+                gTutorialKeyNoClick = 1;
                 return 1;
             }
         }
@@ -363,13 +368,13 @@ public:
 
     s32 needed;      // offset 0x80
     f32 limit;       // offset 0x84
-    u8 passed;       // offset 0x88
-    f32 endTime;     // offset 0x8C
+    u8 passed;       // offset 0x88: written, never read (IsPassed reads result)
+    f32 resultsTime; // offset 0x8C
     u8 cont;         // offset 0x90
     u8 crashed;      // offset 0x91
     s32 got;         // offset 0x94
     f32 time;        // offset 0x98
-    u8 ready;        // offset 0x9C
+    u8 stuntsDone;   // offset 0x9C
     s32 model;       // offset 0xA0
     u8 padA4[0xCC - 0xA4];
     f32 radius;      // offset 0xCC
@@ -380,7 +385,8 @@ public:
     FixedSimpleArray<TutorialToken, 16> tokens;  // offset 0xE0
 };
 
-// A stunt challenge: also do the listed stunts (only stunts: the stunts alone pass it).
+// A stunt challenge: also do the listed stunts (only stunts: the stunts alone pass it). Crossing the line before
+// the stunts are done fails it (result 4).
 class StuntChallenge : public Challenge, public StuntWatcher {
 public:
     StuntChallenge(ValueNode* n) : Challenge(n) {
@@ -424,13 +430,13 @@ public:
     virtual void Update(void) {
         int all = AllStunts();
         if (all) {
-            ready = 1;
+            stuntsDone = 1;
             stuntTime += kFrameTime;
             if (onlyStunts && stunts.count > 0) {
                 SetResult(1);
             }
         } else {
-            ready = 0;
+            stuntsDone = 0;
         }
         Challenge::Update();
         if (!all && got >= needed) {
@@ -445,24 +451,24 @@ public:
         return result != 0;
     }
     virtual int IsPassed(void) const { return result == 1; }
-    virtual void Event(int a, int b, int c) {
+    virtual void Event(int event, int car, int value) {
         if (!IsDone()) {
-            switch (a) {
+            switch (event) {
             case 2:
-                Notify(0x10, b, 5);
+                Notify(0x10, car, 5);
                 break;
             case 1:
-                Notify(0x11, b, 5);
+                Notify(0x11, car, 5);
                 break;
             case 3:
-                Notify(0x12, b, 5);
+                Notify(0x12, car, 5);
                 break;
             case 4:
-                Notify(0x13, b, 5);
+                Notify(0x13, car, 5);
                 break;
             }
         }
-        Challenge::Event(a, b, c);
+        Challenge::Event(event, car, value);
     }
     virtual int Draw(int a);
     virtual int DrawResults(int a);
@@ -497,7 +503,8 @@ public:
     f32 finishDelay;            // offset 0x5B8
 };
 
-// A freestyle challenge: reach a score in the time.
+// A freestyle challenge: reach a score in the time. No challenge in the game data has this type, and nothing
+// sends event 5, so it can only time out.
 class FreestyleChallenge : public Challenge {
 public:
     FreestyleChallenge(ValueNode* n) : Challenge(n) {
@@ -521,9 +528,9 @@ public:
         }
     }
     virtual int IsPassed(void) const { return passedScore; }
-    virtual void Event(int a, int b, int c) {
-        if (a == 5 && !ended) {
-            if (c >= threshold) {
+    virtual void Event(int event, int car, int value) {
+        if (event == 5 && !ended) {
+            if (value >= threshold) {
                 passedScore = 1;
             }
             ended = 1;
@@ -544,7 +551,7 @@ public:
     }
     virtual int DrawResults(int a);
     virtual int IsDone(void) const { return ended; }
-    virtual int State(void) { return ended; }
+    virtual int IsLeaving(void) { return ended; }
 
     u8 passedScore;  // offset 0x56C
     u8 ended;        // offset 0x56D
@@ -572,11 +579,11 @@ public:
     virtual void Start(void);
     virtual int IsDone(void) const { return done; }
     virtual int IsPassed(void) const { return done; }
-    virtual int State(void) { return done; }
+    virtual int IsLeaving(void) { return done; }
     virtual int Key(int k);
-    virtual f32 Time(void) { return 0.0f; }
-    virtual int Query(void* car, int i, int c) { return 0; }
-    virtual void Event(int a, int b, int c) {}
+    virtual f32 IntroTime(void) { return 0.0f; }
+    virtual int Query(void* out, int car, int mode) { return 0; }
+    virtual void Event(int event, int car, int value) {}
     virtual int Draw(int a);
     virtual int DrawResults(int a) { return 1; }
     virtual void Camera(void) {
@@ -584,7 +591,7 @@ public:
         f32 fov;
         GetTipsCamera(&cam, &fov);
         SetSavedCameraPose(&cam, 0, fov);
-        SetRacingCamera(0x15, -1);
+        SetRacingCamera(kCamSavedPose, -1);
     }
     virtual void Draw3D(void) {}
     virtual int AllowStunts(void) { return 0; }
@@ -610,7 +617,7 @@ public:
     virtual int GetGridTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) {
         if (gCarBodies[car]) {
             *speed = 0.0f;
-            gTutorialChallenges[gTutorialChallengeIndex]->Get(speed, car);
+            gTutorialChallenges[gTutorialChallengeIndex]->GetStartSpeed(speed, car);
         }
         return 0;
     }
@@ -624,7 +631,7 @@ namespace {
 
 }  // namespace
 
-int GetTutorialLevelInEvent(void) { return gTutorialLevel - gTutorialFirstLevel; }
+int GetTutorialLevelInEvent(void) { return gTutorialLevel - gTutorialChallengesBefore; }
 
 // Clears gCurrentTutorialTask, pushes a ChalList, then for each "challenge" child of the race event's node pushes a
 // StuntChallenge (type "stunt") or a FreestyleChallenge (type "freestyle"); other types add nothing.
@@ -647,11 +654,11 @@ void CreateTutorialChallenges(void) {
     }
 }
 
-// For escape menu choice 3 while a tutorial task is active: sets gTutorialChallengeIndex to 0, restarts the physics
-// and returns 1. Returns 0 otherwise.
-int handle_tutorial_restart_key(int key) {
+// Escape menu choice 3 (quit) during a tutorial goes back to the challenge list (index 0) and restarts the
+// physics; returns 1. Returns 0 otherwise.
+int HandleTutorialQuitChoice(int choice) {
     if (IsTutorialTaskActive()) {
-        switch (key) {
+        switch (choice) {
         case 3:
             gTutorialChallengeIndex = 0;
             RestartPhysics();
@@ -698,17 +705,17 @@ int CountChallengesBeforeSet(int n) {
 
 void CreateTutorialChallenges(void);
 
-// Reads the save slot's tutorial_level (default 1) into gTutorialLevel and gTutorialLevelReached, clears the new-level
-// and skip flags, creates and inits the challenges; the current task is the list (index 0) when there are challenges,
-// otherwise none (index -1).
+// Reads the save slot's tutorial_level (default 1) into gTutorialLevel and gTutorialPrevLevel, clears the new-level
+// and no-click flags, creates and inits the challenges; the current task is the list (index 0) when there are
+// challenges, otherwise none (index -1).
 void InitTutorial(void) {
     int i;
     int slot = IdentGetCurrentSlot();
     gTutorialLevel = 1;
     SyncOptionInt(slot + 0xC, gTutorialLevelKey, &gTutorialLevel);
     gTutorialPassedNewLevel = 0;
-    gTutorialLevelReached = gTutorialLevel;
-    gTutorialSkipRequested = 0;
+    gTutorialPrevLevel = gTutorialLevel;
+    gTutorialKeyNoClick = 0;
     CreateTutorialChallenges();
     if (gTutorialChallenges.count > 1) {
         gTutorialChallengeIndex = 0;
@@ -781,7 +788,7 @@ void StartTutorialChallenge(void) {
     if (gCurrentTutorialTask) {
         gCurrentTutorialTask->Start();
     }
-    gTutorialSkipRequested = 0;
+    gTutorialKeyNoClick = 0;
 }
 
 // Updates the current challenge, if any.
@@ -792,9 +799,9 @@ void UpdateTutorial(void) {
 }
 
 // Passes the event to the current challenge, if any.
-void TutorialEvent(int a, int b, int c) {
+void TutorialEvent(int event, int car, int value) {
     if (gCurrentTutorialTask) {
-        gCurrentTutorialTask->Event(a, b, c);
+        gCurrentTutorialTask->Event(event, car, value);
     }
 }
 
@@ -817,29 +824,30 @@ void DrawTutorial3D(void) {
 }
 
 // Gives key to the current task's Key (the first argument is unused). When it handles the key, plays PlayDashSounds
-// unless gTutorialSkipRequested is set, clears that flag and returns 1; returns 0 when there is no task or it declines.
+// unless gTutorialKeyNoClick is set, clears that flag and returns 1; returns 0 when there is no task or it declines.
 int HandleTutorialKey(int unused, int key) {
     if (gCurrentTutorialTask && gCurrentTutorialTask->Key(key)) {
-        if (!gTutorialSkipRequested) {
+        if (!gTutorialKeyNoClick) {
             PlayDashSounds();
         }
-        gTutorialSkipRequested = 0;
+        gTutorialKeyNoClick = 0;
         return 1;
     }
     return 0;
 }
 
-// The current challenge's time, or 0 without one.
-f32 GetTutorialTime(void) {
+// The current task's intro wait before the green flag (GetArenaIntroTime uses it): 5 s for a challenge, 0 for the
+// list or with no task.
+f32 GetTutorialIntroTime(void) {
     if (gCurrentTutorialTask) {
-        return gCurrentTutorialTask->Time();
+        return gCurrentTutorialTask->IntroTime();
     }
     return 0.0f;
 }
 
-int GetTutorialTaskState(void) {
+int IsTutorialTaskLeaving(void) {
     if (gCurrentTutorialTask) {
-        return gCurrentTutorialTask->State();
+        return gCurrentTutorialTask->IsLeaving();
     }
     return 0;
 }
@@ -916,11 +924,11 @@ int CountMandatoryChallenges(void) {
 
 void CompleteAllTutorials(void) {
     int n;
-    int bonus;
+    int total;
     n = CountChallengesBeforeSet(CountTutorialEvents() - 1);
-    bonus = CountEventChallenges(FindTutorialEvent(CountTutorialEvents() - 1));
-    bonus += n;
-    SetOptionInt(IdentGetCurrentSlot() + 0xC, gTutorialLevelKey, bonus + 1);
+    total = CountEventChallenges(FindTutorialEvent(CountTutorialEvents() - 1));
+    total += n;
+    SetOptionInt(IdentGetCurrentSlot() + 0xC, gTutorialLevelKey, total + 1);
 }
 
 // The index of the event whose "tutorial" value is n, or -1.
@@ -943,7 +951,9 @@ int CountTutorialEvents(void) {
     return n;
 }
 
-// The player count is set to the actual count here, as in GameDoEve.
+// Runs tutorial event n for one player: the last key channel's pad, the slot's name, and the event's player_car
+// and player_color when set. gTutorialEvent and gTutorialChallengesBefore are set while it runs; then it clears
+// the player and the achievement session and saves the memory card.
 void RunTutorialEvent(int n) {
     EventInfo* e;
     u32 color;
@@ -972,10 +982,10 @@ void RunTutorialEvent(int n) {
         SetPlayer(player, driver, vehicle, color);
     }
     gTutorialEvent = n;
-    gTutorialFirstLevel = CountChallengesBeforeSet(n);
+    gTutorialChallengesBefore = CountChallengesBeforeSet(n);
     RunEventByIndex(ev, &standings);
     gTutorialEvent = -1;
-    gTutorialFirstLevel = -1;
+    gTutorialChallengesBefore = -1;
     LeagueClearPlayer(0);
     AchievementsClearSession();
     GetTutorialLevel();
@@ -1000,7 +1010,7 @@ int CountEventChallenges(int event) {
     return count;
 }
 
-int HandleTutorialMenuChoice(int key) { return handle_tutorial_restart_key(key); }
+int HandleTutorialMenuChoice(int choice) { return HandleTutorialQuitChoice(choice); }
 
 namespace {
 
@@ -1049,8 +1059,9 @@ inline void Challenge::Collect(void) {
 }
 
 // After ChallengeBase::Update, until done: collects tokens and counts time, setting result 3 once time reaches limit
-// and 1 when got >= needed while ready. Once done: first returns to the car camera and finishes every car, then counts
-// endTime; on cont, raises gTutorialLevel if the next level was passed, goes back to the list and restarts the physics.
+// and 1 when got >= needed while stuntsDone. Once done: first returns to the car camera and finishes every car, then
+// counts resultsTime; on cont, raises gTutorialLevel if the next level was passed, goes back to the list and restarts
+// the physics.
 inline void Challenge::Update(void) {
     ChallengeBase::Update();
     if (!IsDone()) {
@@ -1059,22 +1070,22 @@ inline void Challenge::Update(void) {
         if (time >= limit) {
             SetResult(3);
         }
-        if (got >= needed && ready) {
+        if (got >= needed && stuntsDone) {
             SetResult(1);
             passed = 1;
         }
     } else {
-        if (FAbs(endTime) <= FLT_EPSILON) {
+        if (FAbs(resultsTime) <= FLT_EPSILON) {
             StartReturnToCarCam(0);
             for (int i = 0; i < GetRacerCount(); i++) {
                 GetGameMode()->OnCarFinish(gCarBodies[i], i);
             }
         }
-        endTime += kFrameTime;
+        resultsTime += kFrameTime;
         if (cont) {
             if (IsPassed() && GetTutorialLevelInEvent() == gTutorialChallengeIndex) {
                 gTutorialPassedNewLevel = 1;
-                gTutorialLevelReached = gTutorialLevel;
+                gTutorialPrevLevel = gTutorialLevel;
                 gTutorialLevel++;
             } else {
                 gTutorialPassedNewLevel = 0;
@@ -1088,14 +1099,14 @@ inline void Challenge::Update(void) {
 }
 
 // Wrapped boundary index (index modulo the point count).
-static inline int InitWrappedBoundaryIndex(const Bound* boundary, int index) {
+static inline int WrapBoundIndex(const Bound* boundary, int index) {
     return index % boundary->n;
 }
 
 // Squared length of the boundary edge ending at point index (wrapped).
-static inline f32 InitBoundaryEdgeSquaredLength(const V2* pts, const Bound* boundary, int index) {
-    return CalculateDistanceSquared(&pts[InitWrappedBoundaryIndex(boundary, index - 1)],
-                                    &pts[InitWrappedBoundaryIndex(boundary, index)]);
+static inline f32 BoundEdgeLen2(const V2* pts, const Bound* boundary, int index) {
+    return CalculateDistanceSquared(&pts[WrapBoundIndex(boundary, index - 1)],
+                                    &pts[WrapBoundIndex(boundary, index)]);
 }
 
 }  // namespace
@@ -1108,13 +1119,13 @@ inline void TutorialToken::SetLine(Bound* p, const V2* points) {
     int best = -1;
     f32 max = -999.0f;
     for (int k = 1; k <= p->n; k++) {
-        f32 length = InitBoundaryEdgeSquaredLength(points, p, k);
+        f32 length = BoundEdgeLen2(points, p, k);
         if (length > max) {
             max = length;
             best = k;
         }
     }
-    V2* pa = &p->pts[InitWrappedBoundaryIndex(p, best - 1)];
+    V2* pa = &p->pts[WrapBoundIndex(p, best - 1)];
     FromGround(&ends[0], pa);
     V2* pb = &path->pts[best % path->n];
     FromGround(&ends[1], pb);
@@ -1165,7 +1176,8 @@ namespace {
 
 // Loads "growcoin.mod" (radius is half its largest box size; a failed load is only logged), "zonelite.tex" and
 // "levelup.sfx", reads draw_pillars and pillar_color ("#" hex, -1 when unreadable), and with an "end" child makes a
-// line token from its boundary and adds one to needed.
+// line token from its boundary and adds one to needed. The model is never drawn: it only sizes radius (for coin
+// tokens, which nothing makes) and gates Draw3D.
 inline void Challenge::Init(void) {
     ValueNode* n;
     const char* name = "growcoin.mod";
@@ -1215,7 +1227,7 @@ inline void Challenge::Shutdown(void) {
 }
 
 // Once the challenge is done: more than 4.0f after resultTime, saves the tips camera pose and calls
-// SetRacingCamera(0x15, -1); before that, SetRacingCamera(0x20, -1).
+// SetRacingCamera(kCamSavedPose, -1); before that, SetRacingCamera(kCamNamedBlend, -1).
 inline void Challenge::Camera(void) {
     if (IsDone()) {
         if (gPhysicsTime - resultTime > 4.0f) {
@@ -1223,9 +1235,9 @@ inline void Challenge::Camera(void) {
             f32 fov;
             GetTipsCamera(&cam, &fov);
             SetSavedCameraPose(&cam, 0, fov);
-            SetRacingCamera(0x15, -1);
+            SetRacingCamera(kCamSavedPose, -1);
         } else {
-            SetRacingCamera(0x20, -1);
+            SetRacingCamera(kCamNamedBlend, -1);
         }
     }
 }
@@ -1274,7 +1286,7 @@ inline void Challenge::DrawResultsText(const char* body) {
         LayoutToScreenPos(&x, &y, t->pos.x, t->pos.y, t->elemJust);
         DrawFormattedText(t->scale, t->color, t->just, x, y, art->w - 100.0f, "%s", body);
     }
-    if (endTime > 0.5f) {
+    if (resultsTime > 0.5f) {
         DrawTextElemDefault(gChallengeListLayout->Find("continue"));
     }
 }
@@ -1326,7 +1338,8 @@ inline int FreestyleChallenge::DrawResults(int a) {
 }
 
 inline int ChalList::Key(int k) {
-    // Only when not fading: Up/Down wrap through the unlocked entries plus the last one, 'X' picks, Esc asks to skip.
+    // Only when not fading: Up/Down wrap through the unlocked entries plus the last one, 'X' picks; Esc is eaten
+    // with no click.
     if (GetWorld()->fade == 0) {
         if (!exit) {
             switch (k) {
@@ -1358,11 +1371,12 @@ inline int ChalList::Key(int k) {
                 pick = 1;
                 return 1;
             case kKeyEscape:
-                gTutorialSkipRequested = 1;
+                gTutorialKeyNoClick = 1;
                 return 1;
             }
         } else {
-            // On the exit prompt, 'X' confirms the final exit slot and 'S' cancels back to the list.
+            // On the exit prompt, 'X' confirms the final exit slot and 'S' cancels back to the list. Never
+            // reached: nothing sets exit to 1 (Init, Start and this branch only clear it).
             switch (k) {
             case 'X':
                 sel = gTutorialChallenges.count;
@@ -1404,12 +1418,13 @@ inline void ChalList::Start(void) {
                DrawTutorialPopup, 0);
 }
 
-// Tries popup 8 once when gTutorialLevel is past CountMandatoryChallenges but gTutorialLevelReached is not. Holds every
-// car braked at rest at (0, 999 + 20 * i, 0). On a pick, clears the open request, marks done and starts challenge sel
-// (physics mode 0x8002), or for the exit entry fades out and ends the race unless a fade is already running.
+// Shows the next queued popup (popup 8) once, on the pass that takes gTutorialLevel past CountMandatoryChallenges.
+// Holds every car braked at rest at (0, 999 + 20 * i, 0). On a pick, clears the open request, marks done and starts
+// challenge sel (physics mode 0x8002), or for the exit entry fades out and ends the race unless a fade is already
+// running.
 inline void ChalList::Update(void) {
     int i;
-    if (gTutorialLevelReached <= CountMandatoryChallenges() && gTutorialLevel > CountMandatoryChallenges() && !told) {
+    if (gTutorialPrevLevel <= CountMandatoryChallenges() && gTutorialLevel > CountMandatoryChallenges() && !told) {
         TryShowPopup(8, 1);
         told = 1;
     }
@@ -1481,11 +1496,11 @@ static inline void DrawEntry(ChalList* list, TextElem* el, int i, TextElem* e1, 
             d.pos.x += dx;
             DrawLayoutArtPart(gChallengeListLayout, &d, "pass_dot_art", 2);
         } else {
-            int done = i <= GetTutorialLevelInEvent();
+            int open = i <= GetTutorialLevelInEvent();
             GartElem d = *star;
             d.pos.y += dy;
             d.pos.x += dx;
-            if (!done) {
+            if (!open) {
                 d.color = 0x55FFFFFF;
             }
             DrawLayoutArtPart(gChallengeListLayout, &d, "pass_dot_art", 3);
@@ -1519,7 +1534,7 @@ inline void ChalList::DrawEntries(TextElem* e1, TextElem* e2, GartElem* but, Gar
 
 // With exit set, draws the "Tutorial:EXIT_HEAD" / "Tutorial:EXIT_BODY" popup; otherwise pulses the UI while the fade
 // alpha is above 100, draws the bars, mode_title, the event's friendly_name as list_title, "continue" and the entries.
-// Returns 1.
+// Returns 1. The popup is never drawn: nothing sets exit to 1 (Init, Start and Key only clear it).
 inline int ChalList::Draw(int a) {
     if (exit) {
         DrawTutorialPopup(GetLocalizedString("Tutorial:EXIT_HEAD"), GetLocalizedString("Tutorial:EXIT_BODY"));
@@ -1552,15 +1567,15 @@ inline int ChalList::Draw(int a) {
 struct V2;
 namespace {
 
-// Gives car idx its respawn place from the node's "place_%d" triangle: the middle of its longest side facing the far
-// corner, moved onto racing line 0 and turned along it unless on_racingline is off, put on the ground with "speed" mph
-// forward (kept in speed[idx]). Returns 1, or 0 with speed[idx] 0 when there is no such child.
-inline int ChallengeBase::Query(void* carp, int idx, int c) {
-    speed[idx] = 0.0f;
+// Gives the car its respawn place from the node's "place_%d" triangle: the middle of its longest side facing the
+// far corner, moved onto racing line 0 and turned along it unless on_racingline is off, put on the ground with
+// "speed" mph forward (kept in startSpeed[car]). Returns 1, or 0 with startSpeed[car] 0 when there is no such child.
+inline int ChallengeBase::Query(void* out, int car, int mode) {
+    startSpeed[car] = 0.0f;
     if (node) {
         char buf[0x10];
         ValueNode* place;
-        SafeSprintf(buf, sizeof(buf), "place_%d", idx);
+        SafeSprintf(buf, sizeof(buf), "place_%d", car);
         place = node->FindChild(buf);
         if (place) {
             V2 pts[3];
@@ -1572,7 +1587,7 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
             pos.y = 0.0f;
             dir.x = 0.0f;
             dir.y = 0.0f;
-            // Start at the midpoint of place_<idx>'s longest triangle side, facing the opposite corner.
+            // Start at the midpoint of place_<car>'s longest triangle side, facing the opposite corner.
             best = LongestTriangleSide(place, pts, &pos);
             f32 inv;
             dir.x = pts[(best + 2) % 3].x - pos.x;
@@ -1591,11 +1606,11 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
                 inv = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
                 ScaleVector2f(&dir, &dir, inv);
             }
-            CarPlace* placement = (CarPlace*)carp;
+            CarPlace* placement = (CarPlace*)out;
             PlaceCarOnGround(placement, &pos, &dir);
             spd = Mph(place->GetFloat("speed", 0.0f));
             ScaleVector(&placement->vel, placement->place.rot.z, spd);
-            speed[idx] = spd;
+            startSpeed[car] = spd;
             return 1;
         }
     }

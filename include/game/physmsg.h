@@ -17,7 +17,8 @@ enum PhysMsg {
     kPhysMsgEmitterSpawn = 10,            // HandleEmitterSpawnEvent (partemit.cpp)
     kPhysMsgEmitterFx = 11,               // HandleEmitterFxEvent (partemit.cpp)
     kPhysMsgStaticObjectVisibility = 12,  // UpdateStaticObjectVisibility (trackobj.cpp)
-    kPhysMsgCameraZoom = 13,              // HandleCameraZoomEvent (cammgr.cpp); HandleEventSetT (fire.cpp)
+    // a jump boost: HandleCameraZoomEvent (cammgr.cpp), HandleJumpBoostFireEvent (fire.cpp)
+    kPhysMsgJumpBoost = 13,
     kPhysMsgBoostFire = 14,               // HandleBoostFireEvent (fire.cpp)
     kPhysMsgStuntPower = 15,              // a StuntPowerEv (stuntpart.cpp)
     kPhysMsgStuntReentry = 16,            // StuntReentryHandler (stuntpart.cpp)

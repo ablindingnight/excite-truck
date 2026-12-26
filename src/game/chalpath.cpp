@@ -161,23 +161,23 @@ public:
 
 
 
-// The unlock animation shown in the challenge unlock box: it flashes briefly, then lets the box continue. Its
-// members (and its table) come out after the unit's __sinit, which builds the static instance.
+// Holds the challenge unlock box for 1.5 s: hides Continue and eats every key until then. Its members (and its
+// table) come out after the unit's __sinit, which builds the static instance.
 class UnlockAnim : public UICustomControl {
 public:
     virtual ~UnlockAnim(void) {}
     virtual void Enter(void) {
-        flash.Begin();
+        hold.Begin();
         UIHideGroup(kChalGroupContinue);
     }
     virtual void Update(void) {
-        if (flash.Update()) {
+        if (hold.Update()) {
             UIShowGroup(kChalGroupContinue);
         }
     }
-    virtual int Key(int key) { return flash.done == 0; }
+    virtual int Key(int key) { return hold.done == 0; }
 
-    UnlockFlash flash;  // offset 0x18
+    UnlockHold hold;  // offset 0x18
 };
 
 int ResetPathFlags(int*);

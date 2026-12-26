@@ -28,7 +28,7 @@ struct EfxCar {
     f32 speed;       // offset 0x50
     f32 drive_throttle;         // offset 0x54
     f32 damage;       // offset 0x58
-    s32 state;       // offset 0x5C
+    s32 damage_state; // offset 0x5C
     s32 model_flags;         // offset 0x60
     s32 placement_serial;         // offset 0x64
     u32 flags;       // offset 0x68

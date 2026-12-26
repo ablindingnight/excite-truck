@@ -408,7 +408,7 @@ void InitializeCameraManager(int nViews) {
     ResetCameraHeightParameters();
     gCrashVolumeHandle = AllocateVolumeHandle("crash_vol");
     gCameraCheerSound = CreateSound2D("cheer3.sfx", kSndClassUi);
-    RegisterEventHandler(HandleCameraZoomEvent, kPhysMsgCameraZoom);
+    RegisterEventHandler(HandleCameraZoomEvent, kPhysMsgJumpBoost);
     ResetCameraManager();
 }
 

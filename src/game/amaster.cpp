@@ -154,7 +154,7 @@ int IsPlayerDrivingCar(int car) {
     return gCurrentArenaMaster->IsPlayerDriving(car);
 }
 
-int IsCarRacing(int car) { return gCurrentArenaMaster->IsCarRacing(car) && !GetTutorialTaskState(); }
+int IsCarRacing(int car) { return gCurrentArenaMaster->IsCarRacing(car) && !IsTutorialTaskLeaving(); }
 
 int IsArenaDone(void) { return gCurrentArenaMaster->IsDone(); }
 
@@ -218,7 +218,7 @@ int DrawArenaTimesPage(void) {
 
 f32 GetArenaIntroTime(void) {
     if (IsTutorialTaskActive()) {
-        return GetTutorialTime();
+        return GetTutorialIntroTime();
     } else {
         return gCurrentArenaMaster->GetIntroTime();
     }

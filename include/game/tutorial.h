@@ -2,7 +2,8 @@
 #define GAME_TUTORIAL_H
 
 struct EventInfo;
-// tutorial.cpp's functions that other files call, as it defines them.
+// Most of tutorial.cpp's functions that other files call; CreateChallengeSubTaskMgr is in gamemode.h and
+// QueryTutorialTask in respawn.h.
 #include "game/common.h"
 
 void InitTutorial(void);
@@ -11,12 +12,12 @@ void LoadTutorialAssets(void);
 void UnloadTutorialAssets(void);
 void StartTutorialChallenge(void);
 void UpdateTutorial(void);
-void TutorialEvent(int a, int b, int c);
+void TutorialEvent(int event, int car, int value);
 int DrawTutorial(void);
 void DrawTutorial3D(void);
 int HandleTutorialKey(int unused, int key);
-f32 GetTutorialTime(void);
-int GetTutorialTaskState(void);
+f32 GetTutorialIntroTime(void);
+int IsTutorialTaskLeaving(void);
 int IsTutorialDone(void);
 void UpdateTutorialCamera(void);
 int IsTutorialTaskActive(void);
@@ -28,7 +29,7 @@ void CompleteAllTutorials(void);
 int FindTutorialEvent(int n);
 int CountTutorialEvents(void);
 void RunTutorialEvent(int n);
-int HandleTutorialMenuChoice(int key);
+int HandleTutorialMenuChoice(int choice);
 int CountEventChallenges(int event);
 
 #endif

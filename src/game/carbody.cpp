@@ -1189,7 +1189,7 @@ void CarBody::PreStep(void) {
                 FAbs(overheatTime) <= FLT_EPSILON && NearZero(damage)) {
                 jump_boost_active = 1;
                 s32 id = index;
-                AppendPhysEvent(13, &id, 4);
+                AppendPhysEvent(kPhysMsgJumpBoost, &id, 4);
                 car_sound->PlayTurboTap();
                 AwardBetaCar(index, kAwardJumpBoost, 0.0f);
                 TutorialEvent(1, index, 0);

@@ -32,12 +32,12 @@ TutorialChoice gTutorialChoice;
 
 // Returns the set that holds the first lesson not yet passed.
 int GetCurrentLessonSet(void) {
-    int passed = GetTutorialLevel();
+    int level = GetTutorialLevel();
     int count = CountTutorialEvents();
     int total = 0;
     for (int i = 0; i < count; i++) {
         total += CountEventChallenges(FindTutorialEvent(i));
-        if (passed <= total) {
+        if (level <= total) {
             return i;
         }
     }
@@ -48,7 +48,7 @@ int GetCurrentLessonSet(void) {
 // passed, i + 14 for the set being worked on, and i + 18 (also disabling group i + 1) for the sets not yet reached.
 void RefreshTutorialMenu(void) {
     UISetMenuIndex(gTutorialChoice.index);
-    int passed = GetTutorialLevel();
+    int level = GetTutorialLevel();
     int count = CountTutorialEvents();
     int total = 0;
     for (int i = 0; i < count; i++) {
@@ -56,10 +56,10 @@ void RefreshTutorialMenu(void) {
         UIHideGroup(i + 10);
         UIHideGroup(i + 14);
         UIHideGroup(i + 18);
-        if (passed <= total) {
+        if (level <= total) {
             UIDisableGroup(i + 1);
             UIShowGroup(i + 18);
-        } else if (passed > total + n) {
+        } else if (level > total + n) {
             UIShowGroup(i + 10);
         } else {
             UIShowGroup(i + 14);

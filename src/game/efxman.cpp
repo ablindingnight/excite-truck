@@ -420,7 +420,7 @@ void UpdateEfxCarData(void) {
         effect_car->speed = draw->speed;
         effect_car->drive_throttle = draw->drive_throttle;
         effect_car->damage = draw->damage[0];
-        effect_car->state = draw->damage_state;
+        effect_car->damage_state = draw->damage_state;
         effect_car->model_flags = draw->model_flags;
         effect_car->placement_serial = draw->placement_serial;
         effect_car->i6C = model->color;

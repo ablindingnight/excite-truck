@@ -58,7 +58,7 @@ class Window;
 // "ep_completecup.lyt", "unlock_crr_chal.lyt"), as they number it.
 enum EvPathGroup { kPathGroupContinue = 0x1D };
 
-void LoadScreenAssets(void);
+void LoadEvPathUIObjects(void);
 
 
 
@@ -67,16 +67,16 @@ struct AnimName {
 };
 
 
-// The "cup unlocked" flash shown in the unlock message box (menu item type 5).
-class EventUnlockFx : public UICustomControl {
+// Holds a career box for 1.5 s: hides Continue and eats every key until then (menu item type 5).
+class UnlockBoxHold : public UICustomControl {
 public:
     virtual void Enter(void);
     virtual void Update(void);
     virtual int Key(int key);
-    UnlockFlash flash;  // offset 0x18
+    UnlockHold hold;  // offset 0x18
 };
 
-u8 gAchievementDemo;
+u8 gAchievementDemo;  // Never set: only BrowseCareerEvent writes it, to 0, so achview's demo branch never runs.
 UIObjectsImpl* gEventPathObjects;
 bool gEvPathScreenShown;
 u8 gCareerUnlockSoundPlayed;
@@ -92,17 +92,17 @@ EvCupBar* gNextCupBar;
 EvEventBar* gSelectedEventBar;
 ScoreAccumulator* gScoreAccumulator;
 u8 gAdvanceToNextCup;  // first showing of the cup screen: advance to the next cup
-static EventUnlockFx gEventUnlockFx;            // unlock flash widget
+static UnlockBoxHold gUnlockBoxHold;            // the career boxes' 1.5 s hold
 static FixedSimpleArray<EvCupBar*, 5> gCupBars;      // events of the current path
 static char gEvPathCupHelp[100];                // the selected cup's help text
 static FixedSimpleArray<EvEventBar*, 5> gEventBars;  // the event browser's events
-static char sBrowseTitle[32];                 // gEventBars + 0x20
-static char sBrowseDesc[32];                  // gEventBars + 0x40
-static char sBrowseBest[20];                  // gEventBars + 0x60
+static char sBrowseTitle[32];                 // the browsed event's track name (written, never read)
+static char sBrowseDesc[32];                  // its course name, for #course_name
+static char sBrowseBest[20];                  // its best time, for #best_time
 
 namespace {
 
-// A cup on the event path screen (vtable __vt__EvCupBar, 0xD0 bytes): eases into place, shows the
+// A cup on the event path screen (0xD0 bytes): eases into place, shows the
 // cup's icon, its progress and a star per event. Every live marker is listed in gCupBars.
 class EvCupBar : public LogoMover {
 public:
@@ -112,7 +112,7 @@ public:
         style = 0;
         progress[0] = 0;
         gCupBars.Push(this);
-        title[0] = 0;
+        iconFile[0] = 0;
         frame = 0;
     }
     virtual ~EvCupBar(void) {
@@ -146,7 +146,7 @@ public:
     s32 baseX;           // offset 0x6C
     s32 style;         // offset 0x70
     char progress[10]; // offset 0x74: "done/total"
-    char title[50];    // offset 0x7E: icon file
+    char iconFile[50]; // offset 0x7E: icon file
     s32 frame;         // offset 0xB0: icon frame
     f32 fill[5];       // offset 0xB4: star fill per event
     u8 padC8[4];       // offset 0xC8
@@ -154,7 +154,7 @@ public:
     u8 showStars;      // offset 0xCD
 };
 
-// An event of the bracket screen (vtable __vt__Q220@unnamed@evpath_cpp@10EvEventBar): eases into place and slides out while it is the
+// An event of the bracket screen: eases into place and slides out while it is the
 // current one; shows "best/pass" and the best grade and plays the passed / perfected / grade-up
 // animations when they change. Every live bar is listed in gEventBars.
 class EvEventBar : public LogoMover {
@@ -182,9 +182,8 @@ public:
 
 }  // namespace
 
-// (The cup screen reads a bracket's slot 0x2C, Gated, as its done state; Text 0x30 is the help text.)
-// Makes event i current (none when out of range) and copies its caption.
-static inline void SelectEvent(int i) {
+// Makes cup bar i the selected one (none when out of range) and copies its help text.
+static inline void SelectCup(int i) {
     gEvPathCupHelp[0] = 0;
     if (i >= 0 && i < gCupBars.count) {
         EvCupBar* cup_bar = gCupBars[i];
@@ -198,7 +197,7 @@ static inline void SelectEvent(int i) {
 }
 
 // Loads the screen's images, fonts and sounds.
-void LoadScreenAssets(void) {
+void LoadEvPathUIObjects(void) {
     gEventPathObjects = CreateUIObjects();
     gEventPathObjects->AddImage("meter_unlockable", "ep_ticker.art", 4);
     gEventPathObjects->AddImage("meter_minor", "ep_ticker.art", 3);
@@ -238,11 +237,12 @@ void FreeEvPathUIObjects(void) {
     gEventPathObjects = 0;
 }
 
-UIObjectsImpl* GetUIObjects(void) { return gEventPathObjects; }
+UIObjectsImpl* GetEvPathUIObjects(void) { return gEventPathObjects; }
 
 
-// Shows the "event unlocked" message box.
-void ShowEventUnlockedMessage(const char* title, const char* message) {
+// A box for a car unlock or rank up (ep_unlock.lyt). Never shown: its only caller, ShowPassedUnlocks, needs
+// ScoreTally::unlocks, which is always 0.
+void ShowUnlockableMessage(const char* title, const char* message) {
     MenuItem items[] = {
         CaptionItem("#title", title, 0),
         CaptionItem("#message", message, 0),
@@ -254,15 +254,15 @@ void ShowEventUnlockedMessage(const char* title, const char* message) {
     UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
-void EvPathTick(int x, f32* out, f32 t) {
-    gEvPathScreenShown = x == 2;
-    UiAnimeTick(x, out, t);
+void EvPathFade(int which, f32* out, f32 t) {
+    gEvPathScreenShown = which == 2;
+    UiAnimeTick(which, out, t);
 }
 
 int CheckCareerUnlockSound(void) {
     if (!gCareerUnlockSoundPlayed && gEvPathScreenShown) {
         gCareerUnlockSoundPlayed = 1;
-        GetUIObjects()->PlaySound("unlocked_career");
+        GetEvPathUIObjects()->PlaySound("unlocked_career");
     }
     return 0;
 }
@@ -302,11 +302,11 @@ void ShowCareerDifficultyUnlocked(int level) {
     SafeSprintf(buf, 100, "EventPath:CAREER_DIFFICULTY_%d_UNLOCKED", level);
     CareerLevel index = (CareerLevel)(level - 1);
     MenuItem items[] = {
-        MenuItem(0, UIMAP_CONTROL, &gEventUnlockFx, 0, 0),
+        MenuItem(0, UIMAP_CONTROL, &gUnlockBoxHold, 0, 0),
         CaptionItem("title", GetLocalizedString("EventPath:CONGRATULATIONS"), 0),
         CaptionItem("message", GetLocalizedString(buf), 0),
         MenuItem(kKeyEnter, kUIDialogOk),
-        MenuItem(EvPathTick),
+        MenuItem(EvPathFade),
         sMenuEnd,
     };
     // Install the dynamic layout and items.
@@ -318,11 +318,12 @@ void ShowCareerDifficultyUnlocked(int level) {
     UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
+// The score being counted up.
 struct ScoreTally {
     s32 from;   // offset 0x0
     s32 to;     // offset 0x4
     f32 rate;   // offset 0x8: points per second
-    u8 unlocks; // offset 0xC: announce unlocks passed on the way
+    u8 unlocks; // offset 0xC: announce unlocks passed on the way (never set: always 0)
     f32 acc;    // offset 0x10: counted so far
 
     ScoreTally(int from, int to) {
@@ -342,6 +343,9 @@ struct ScoreTally {
 };
 
 namespace {
+// The finished event's score while it counts up (menu item type 5 through its UICustomControl part at +4). It
+// stands in for the event on the bracket screen, reporting the counted value as the best; queued animations
+// (add_anim_to_wait_for) are waited for before the follow-up boxes.
 class ScoreAccumulator : public IContest, public UICustomControl {
 public:
     ScoreAccumulator(void) {
@@ -392,13 +396,13 @@ public:
     IContest* inner;          // offset 0x1C
     ScoreTally* tally;         // offset 0x20
     s32 sel;                   // offset 0x24
-    u8 perfect;                // offset 0x28
+    u8 passedAtStart;          // offset 0x28
     u8 counted;                // offset 0x29
     u8 shown;                  // offset 0x2A
     u8 showCup;                // offset 0x2B: then the cup-completed box
     IBracket* cup;            // offset 0x2C
     IBracket* nextCup;        // offset 0x30
-    u8 showUnlock;             // offset 0x34: then the difficulty-unlocked box
+    u8 showUnlock;             // offset 0x34: then the career challenge box (never set: always 0)
     s32 unlockLevel;           // offset 0x38
     u8 quit;                   // offset 0x3C: then leave the screen
     FixedSimpleArray<AnimName, 10> anims;  // offset 0x40
@@ -408,12 +412,13 @@ public:
 };
 }
 
-// "Career difficulty N unlocked" message box.
-void ShowCareerDifficultyUnlockMessage(int difficulty) {
+// The "Challenge" box: how to unlock career difficulty N. BrowseCareerEvent shows it once every cup of the path is
+// newly passed.
+void ShowCareerChallengeMessage(int difficulty) {
     char buf[100];
     SafeSprintf(buf, 100, "EventPath:CAREER_DIFFICULTY_%d_UNLOCK_INSTRUCTIONS", difficulty);
     MenuItem items[] = {
-        MenuItem(0, UIMAP_CONTROL, &gEventUnlockFx, 0, 0),
+        MenuItem(0, UIMAP_CONTROL, &gUnlockBoxHold, 0, 0),
         CaptionItem("title", GetLocalizedString("EventPath:CHALLENGE"), 0),
         CaptionItem("message", GetLocalizedString(buf), 0),
         MenuItem(kKeyEnter, kUIDialogOk),
@@ -421,7 +426,7 @@ void ShowCareerDifficultyUnlockMessage(int difficulty) {
     };
     MenuDesc desc = {"unlock_crr_chal.lyt", 0, 0, 0, 0};
     desc.items = items;
-    GetUIObjects()->PlaySound("passed_career");
+    GetEvPathUIObjects()->PlaySound("passed_career");
     UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
@@ -480,15 +485,15 @@ void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
     } else {
         SafeSprintf(unlock, 100, "%s_unlock", cup->Id());
     }
-    const char* file = GetUIObjects()->GetFile(unlock);
-    int frame = GetUIObjects()->GetFrame(unlock);
+    const char* file = GetEvPathUIObjects()->GetFile(unlock);
+    int frame = GetEvPathUIObjects()->GetFrame(unlock);
     MenuItem items[] = {
-        MenuItem(0, UIMAP_CONTROL, &gEventUnlockFx, 0, 0),
+        MenuItem(0, UIMAP_CONTROL, &gUnlockBoxHold, 0, 0),
         CaptionItem("bg_image", file, 0),
         MenuItem("bg_image", UIMAP_INT, &frame, 0, 0),
         MenuItem("path", UIMAP_CONTROL, &bar, 0, 0),
         CaptionItem("cup_name", bar.cup ? bar.cup->Name() : "", 0),
-        CaptionItem("cup_icon", bar.title, 0),
+        CaptionItem("cup_icon", bar.iconFile, 0),
         MenuItem("cup_icon", UIMAP_INT, &bar.frame, 0, 0),
         CaptionItem("title", GetLocalizedString("EventPath:CONGRATULATIONS"), 0),
         CaptionItem("message", GetLocalizedString(msg), 0),
@@ -557,7 +562,7 @@ int ShowCupSelectionScreen(s32* sel, IPath* path) {
         MenuItem(kKeyUp, 0, SelectUngatedCup),
         MenuItem(kKeyEnter, -2, ConfirmCup),
         MenuItem(kKeyEscape, -1, CanLeaveCupScreen),
-        MenuItem(EvPathTick),
+        MenuItem(EvPathFade),
         sMenuEnd,
     };
     MenuDesc desc = {"ep_chcup.lyt", 0, PollFrontEndSelectionMenu, 0, 0};
@@ -565,13 +570,13 @@ int ShowCupSelectionScreen(s32* sel, IPath* path) {
     // Highlight or advance to the next cup, run the dialog, and reset temporary cup-bar globals.
     if (gAdvanceToNextCup) {
         gAdvanceToNextCup = 0;
-        SelectEvent(*sel);
+        SelectCup(*sel);
         if (*sel < path->Count() - 1) {
             (*sel)++;
             gNextCupBar = &bars[*sel];
         }
     } else {
-        SelectEvent(*sel);
+        SelectCup(*sel);
     }
     int picked = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1) == kUIDialogOk;
     if (picked) {
@@ -594,7 +599,7 @@ int CanLeaveCupScreen(int) {
     return 1;
 }
 
-// Moves the cursor to the current event's slot; returns whether it is selectable.
+// Moves the cursor to the current cup's slot; returns whether it is selectable.
 int ConfirmCup(int) {
     int i = gCupBars.Find(gSelectedCupBar);
     if (i >= 0) {
@@ -633,7 +638,7 @@ int SelectUngatedCup(int) {
             }
         }
         if (gLastUngatedCupBar) {
-            SelectEvent(gCupBars.Find(gLastUngatedCupBar));
+            SelectCup(gCupBars.Find(gLastUngatedCupBar));
         }
     }
     return 0;
@@ -655,7 +660,7 @@ int SelectGatedCup(int) {
             }
         }
         if (gLastGatedCupBar) {
-            SelectEvent(gCupBars.Find(gLastGatedCupBar));
+            SelectCup(gCupBars.Find(gLastGatedCupBar));
         }
     }
     return 0;
@@ -667,17 +672,17 @@ int SelectNextCupOfSameState(int) {
         int i = gCupBars.Find(gSelectedCupBar);
         EvCupBar* cur = gCupBars[i];
         if (cur->Cup()) {
-            u32 done = cur->cup->Gated();
+            u32 gated = cur->cup->Gated();
             int k;
             for (k = i + 1; k < gCupBars.count; k++) {
                 EvCupBar* cup_bar = gCupBars[k];
                 IBracket* c = cup_bar->Cup();
-                if (c && c->Gated() == done) {
+                if (c && c->Gated() == gated) {
                     break;
                 }
             }
             if (k < gCupBars.count) {
-                SelectEvent(k);
+                SelectCup(k);
             }
         }
     } else {
@@ -686,23 +691,23 @@ int SelectNextCupOfSameState(int) {
     return 0;
 }
 
-// Previous event in the same state as the current one.
+// Previous cup in the same state (gated or not) as the current one.
 int SelectPrevCupOfSameState(int) {
     if (gSelectedCupBar) {
         int i = gCupBars.Find(gSelectedCupBar);
         EvCupBar* cur = gCupBars[i];
         if (cur->Cup()) {
-            u32 done = cur->cup->Gated();
+            u32 gated = cur->cup->Gated();
             int k;
             for (k = i - 1; k >= 0; k--) {
                 EvCupBar* cup_bar = gCupBars[k];
                 IBracket* c = cup_bar->Cup();
-                if (c && c->Gated() == done) {
+                if (c && c->Gated() == gated) {
                     break;
                 }
             }
             if (k >= 0) {
-                SelectEvent(k);
+                SelectCup(k);
             }
         }
     } else {
@@ -713,7 +718,7 @@ int SelectPrevCupOfSameState(int) {
 
 
 
-// Plays the "back to slot" animation, then the unlock animation for the newly opened event.
+// Plays the "back to slot" animation, then the unlock animation for the newly opened cup.
 void PlaySlotUnlockAnimation(void) {
     if (gCupBars.Find(gSelectedCupBar) >= 0 && IsUiAnimeForward()) {
         char buf[0x1E];
@@ -769,15 +774,7 @@ static inline void SelectBar(int i, bool select = true) {
 
 
 
-// Copies s to d, at most n bytes in all, always terminating.
-
-// The score being counted up (object at ScoreAccumulator + 0x20).
-
 namespace {
-
-// The finished event's score while it counts up (vtable __vt__ScoreAccumulator; menu item type 5 through its
-// UICustomControl part at +4). It stands in for the event on the bracket screen, reporting the counted value
-// as the best; queued animations (add_anim_to_wait_for) are waited for before the follow-up boxes.
 
 // The bar's caption without animations: "best/pass", whether it is passed, its best grade.
 inline void EvEventBar::Reset(void) {
@@ -819,8 +816,7 @@ inline EvEventBar::~EvEventBar(void) {
     gEventBars.Remove(this);
 }
 
-// The bracket as the event screen shows it (vtable __vt__Q220@unnamed@evpath_cpp@11BracketView): event `index` is replaced by the score
-// accumulator while it counts.
+// The bracket as the event screen shows it: event `index` is replaced by the score accumulator while it counts.
 class BracketView : public IBracket {
 public:
     BracketView(void) : br(0) {}
@@ -872,9 +868,6 @@ int CheckContestEvent(int);
 int SelectNextEventBar(int);
 int SelectPreviousEventBar(int);
 
-// The bracket's event screen: a bar per event (at most five) with best/pass and grade, the bracket's cup
-// marker, the selected event's title, best time and map; after a result the improved event's score counts
-// up first. Returns 1 when an event was picked (its index in *event).
 // The improved event counts up from its old best.
 static inline void StartTally(ScoreAccumulator& acc, IContest* contest, int delta) {
     if (delta > 0) {
@@ -884,6 +877,10 @@ static inline void StartTally(ScoreAccumulator& acc, IContest* contest, int delt
         t->acc = 0.0f;
     }
 }
+
+// The bracket's event screen: a bar per event (at most five) with best/pass and grade, the bracket's cup
+// marker, the selected event's title, best time and map; after a result the improved event's score counts
+// up first. Returns 1 when an event was picked (its index in *event).
 int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath* path) {
     int diff = br->Difficulty();
     ScoreAccumulator acc;
@@ -958,7 +955,7 @@ int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath*
         MenuItem("path_1", UIMAP_CONTROL, &cup, 0, 0),
         CaptionItem("cup_name_1", cup.cup ? cup.cup->Name() : "", 0),
         CaptionItem("cup_events_passed_1", cup.progress, 0),
-        CaptionItem("cup_icon", cup.title, 0),
+        CaptionItem("cup_icon", cup.iconFile, 0),
         MenuItem("cup_icon", UIMAP_INT, &cup.frame, 0, 0),
         CaptionItem("#course_name", sBrowseDesc, 0),
         CaptionItem("#best_time", sBrowseBest, 0),
@@ -1002,7 +999,7 @@ int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath*
         MenuItem(kKeyEnter, -2, CheckContestEvent),
         MenuItem(kKeyEscape, -1, CanLeaveEventScreen),
         MenuItem(kKeyPageUp, 0, ShowSelectedEventRecords),
-        MenuItem(EvPathTick),
+        MenuItem(EvPathFade),
         sMenuEnd,
     };
     // Run the cup-event selection dialog, return the chosen slot, and clear browse state.
@@ -1086,7 +1083,7 @@ int SelectPreviousEventBar(int) {
     return 0;
 }
 
-void LoadEvPathAssets(void) { LoadScreenAssets(); }
+void LoadEvPathAssets(void) { LoadEvPathUIObjects(); }
 
 void FreeEvPathAssets(void) { FreeEvPathUIObjects(); }
 
@@ -1156,14 +1153,14 @@ int BrowseCareerEvent(s32* sel, IPath* path, const CareerResult* res) {
             delete list;
         }
         if ((result.newly[4] && cup->Difficulty() == 1) || (result.newly[5] && cup->Difficulty() == 2)) {
-            int last = !result.newly[6];
-            ShowCredits(last, cup->Difficulty() == 2, 1);
+            int fadeOutFirst = !result.newly[6];
+            ShowCredits(fadeOutFirst, cup->Difficulty() == 2, 1);
         }
         if (result.newly[5]) {
             return 0;
         }
         if (result.newly[4] && cup->Difficulty() < 2) {
-            ShowCareerDifficultyUnlockMessage(cup->Difficulty() + 1);
+            ShowCareerChallengeMessage(cup->Difficulty() + 1);
         }
         memset(&result, 0, sizeof(result));
         if (go) {
@@ -1220,11 +1217,11 @@ static inline void RefreshCup(EvCupBar* cup_bar) {
             cup_bar->progress[0] = 0;
         }
     }
-    const char* title = GetUIObjects()->GetFile(cup_bar->cup->Id());
+    const char* title = GetEvPathUIObjects()->GetFile(cup_bar->cup->Id());
     if (title) {
-        SafeStrCopy(cup_bar->title, title, 50);
+        SafeStrCopy(cup_bar->iconFile, title, 50);
     }
-    cup_bar->frame = GetUIObjects()->GetFrame(cup_bar->cup->Id());
+    cup_bar->frame = GetEvPathUIObjects()->GetFrame(cup_bar->cup->Id());
 }
 
 // Starts the marker: the logo mover's Enter unless still; with a cup it sets m.vis to 0, jumps to its own position,
@@ -1244,7 +1241,7 @@ inline void EvCupBar::Enter(void) {
     }
 }
 
-// Can the event be picked: it has a bracket that is open (or everything is unlocked).
+// Can the cup be picked: it has a bracket that is open (or everything is unlocked).
 static inline int Selectable(EvCupBar* cup_bar) { return cup_bar->Cup() && (IsUnlockAll() || cup_bar->cup->Open()); }
 
 // The cup marker's frame: motion (unless still), caption, its menu items' visibility, the stars easing
@@ -1285,7 +1282,7 @@ inline void EvCupBar::Update(void) {
             if (GetSpecialUiAnimeState(buf) == 2) {
                 StopSpecialUiAnime(buf);
                 gNextCupBar = 0;
-                SelectEvent(gCupBars.Find(this));
+                SelectCup(gCupBars.Find(this));
             }
         }
     } else {
@@ -1327,13 +1324,13 @@ inline void EvCupBar::Draw(void) {
         y = cy + radius * (f32)sin(a);
         if (cup->Get(i)->Passed()) {
             if (!(FAbs(fill[i] - 1.0f) <= FLT_EPSILON)) {
-                GetUIObjects()->DrawImage("star_small_empty", 20, -1, x, y);
-                GetUIObjects()->DrawImageScaled("star_small_full", 20, -1, x, y, 2.0f - fill[i]);
+                GetEvPathUIObjects()->DrawImage("star_small_empty", 20, -1, x, y);
+                GetEvPathUIObjects()->DrawImageScaled("star_small_full", 20, -1, x, y, 2.0f - fill[i]);
             } else {
-                GetUIObjects()->DrawImage("star_small_full", 20, -1, x, y);
+                GetEvPathUIObjects()->DrawImage("star_small_full", 20, -1, x, y);
             }
         } else {
-            GetUIObjects()->DrawImage("star_small_empty", 20, -1, x, y);
+            GetEvPathUIObjects()->DrawImage("star_small_empty", 20, -1, x, y);
         }
     }
 }
@@ -1355,11 +1352,11 @@ static inline void RefreshEvent(EvEventBar* event_bar) {
         FormatIntegerBuffer(pass, 20, event_bar->contest->PassScore());
         StrNCat(event_bar->text, pass + 1, 30);
         if (!event_bar->passed && event_bar->contest->Passed()) {
-            GetUIObjects()->PlaySound("scoreup_passevent");
+            GetEvPathUIObjects()->PlaySound("scoreup_passevent");
             PlayBarAnim(event_bar, "event_passed_");
         }
         if (!event_bar->perfected && event_bar->contest->Done()) {
-            GetUIObjects()->PlaySound("scoreup_perfectevent");
+            GetEvPathUIObjects()->PlaySound("scoreup_perfectevent");
             PlayBarAnim(event_bar, "event_perfected_");
         }
         if (event_bar->contest->Passed()) {
@@ -1372,10 +1369,10 @@ static inline void RefreshEvent(EvEventBar* event_bar) {
             const char* name = GetGradeDisplayName(grade);
             if (strcasecmp(name, event_bar->grade) != 0) {
                 if (grade == 0) {
-                    GetUIObjects()->PlaySound("scoreup_AAA");
+                    GetEvPathUIObjects()->PlaySound("scoreup_AAA");
                     PlayBarAnim(event_bar, "gradeup_S_");
                 } else {
-                    GetUIObjects()->PlaySound("scoreup_gradeup");
+                    GetEvPathUIObjects()->PlaySound("scoreup_gradeup");
                     PlayBarAnim(event_bar, "gradeup_");
                 }
             }
@@ -1449,10 +1446,10 @@ inline int ScoreAccumulator::Best(void) const {
 }
 
 
-// Enter (0xD) while the score is still counting jumps the count to its target and returns 1 (key used); else 0.
+// Enter while the score is still counting jumps the count to its target and returns 1 (key used); else 0.
 inline int ScoreAccumulator::Key(int key) {
     switch (key) {
-    case 0xD: {
+    case kKeyEnter: {
         if (tally && !counted) {
             tally->acc = (f32)(tally->to - tally->from);
             return 1;
@@ -1475,9 +1472,9 @@ inline int ScoreAccumulator::AnimsBusy(void) {
     wait = MaxF(0.0f, t);
     return wait > FLT_EPSILON;
 }
-void ShowEventUnlockedMessage(const char* title, const char* message);
+void ShowUnlockableMessage(const char* title, const char* message);
 
-// Pops up every unlockable the count passed.
+// Would pop up every unlockable the count passed; never does, as unlocks is always 0.
 static inline void ShowPassedUnlocks(ScoreTally* t, s32 lo) {
     s32 hi = t->Value();
     if (t->unlocks) {
@@ -1493,14 +1490,14 @@ static inline void ShowPassedUnlocks(ScoreTally* t, s32 lo) {
                     SafeStrCopy(title, GetLocalizedString("EventPath:RANK_UP_TITLE"), 20);
                     SafeStrCopy(msg, u->name, 200);
                 }
-                ShowEventUnlockedMessage(title, msg);
+                ShowUnlockableMessage(title, msg);
             }
         }
     }
 }
 
 // Score tally frame: counts the score up to its target, then once the animations end selects a bar and, as flagged,
-// shows the cup screen and the difficulty-unlocked box and closes; unlockables pop up as the count passes them.
+// shows the cup screen and closes. The career challenge box and the unlockable pop-ups have flags that are never set.
 inline void ScoreAccumulator::Update(void) {
     ScoreTally* t = tally;
     if (!t) {
@@ -1510,7 +1507,7 @@ inline void ScoreAccumulator::Update(void) {
         s32 v = t->Value();
         if (v == t->to) {
             counted = 1;
-            GetUIObjects()->StopSound("scoreup_tally");
+            GetEvPathUIObjects()->StopSound("scoreup_tally");
         }
     } else {
         if (!shown && !AnimsBusy()) {
@@ -1525,7 +1522,7 @@ inline void ScoreAccumulator::Update(void) {
                 ShowCupCompletionScreen(cup, nextCup);
             }
             if (showUnlock) {
-                ShowCareerDifficultyUnlockMessage(unlockLevel);
+                ShowCareerChallengeMessage(unlockLevel);
             }
             if (quit) {
                 SetWidgetWindowResult(-1);
@@ -1544,15 +1541,15 @@ inline void ScoreAccumulator::Update(void) {
 }
 
 
-// As the screen opens, with a tally: starts the count at the old best, plays "scoreup_tally" and hides group
-// 0x1F until Update shows it; with no tally it marks the count done.
+// As the screen opens, with a tally: starts the count at the old best, plays "scoreup_tally" and hides the prompts
+// group (kUIGroupPrompts) until Update shows it; with no tally it marks the count done.
 inline void ScoreAccumulator::Enter(void) {
     if (tally) {
         tally->acc = 0.0f;
         counted = 0;
         shown = 0;
-        perfect = Passed();
-        GetUIObjects()->PlaySound("scoreup_tally");
+        passedAtStart = Passed();
+        GetEvPathUIObjects()->PlaySound("scoreup_tally");
         UIHideGroup(kUIGroupPrompts);
         wait = 1.0f;
     } else {
@@ -1563,16 +1560,16 @@ inline void ScoreAccumulator::Enter(void) {
 }
 
 
-inline void EventUnlockFx::Enter(void) {
-    flash.Begin();
+inline void UnlockBoxHold::Enter(void) {
+    hold.Begin();
     UIHideGroup(kPathGroupContinue);
 }
 
-inline void EventUnlockFx::Update(void) {
-    if (flash.Update()) {
+inline void UnlockBoxHold::Update(void) {
+    if (hold.Update()) {
         UIShowGroup(kPathGroupContinue);
     }
 }
 
-inline int EventUnlockFx::Key(int key) { return flash.done == 0; }
+inline int UnlockBoxHold::Key(int key) { return hold.done == 0; }
 

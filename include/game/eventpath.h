@@ -72,9 +72,9 @@ struct CareerRun {
     RaceStandings* out;  // offset 0xC
 };
 
-// Both career screens wait for the unlock flash before accepting input again.
-struct UnlockFlash {
-    UnlockFlash(void) { start = 0.0f; }
+// Both career screens hold their boxes for 1.5 s before accepting input again.
+struct UnlockHold {
+    UnlockHold(void) { start = 0.0f; }
 
     void Begin(void) {
         start = GetElapsedSeconds();

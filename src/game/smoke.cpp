@@ -181,7 +181,7 @@ void UpdateSmokeEffects(const EfxEntry* car_entry, int n) {
     const EfxEntry* p = car_entry;
     for (int i = 0; i < n; car_entry++, p++, i++) {
         if (p->active && p->dist < 10000.0f) {
-            int state = p->car->state;
+            int state = p->car->damage_state;
             gEngineSmokeManager->Update(car_entry->index, state);
             gExhaustSmokeManager->Update(car_entry->index);
             gRadiatorSmokeManager->Update(car_entry->index, state);
