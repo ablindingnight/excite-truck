@@ -38,6 +38,20 @@ allows it is 0, so that code never runs. The computer drivers only avoid and pas
 A looping drift sound, a looping "count-up" sound and the chime that ends the count-up are all in the stunt code,
 and none can play: the drift sound is never created, and the switch that would start the count-up is never turned.
 
+**Trucks never catch fire.**
+The game has an engine fire and a ground fire for a wrecked truck, and damage rules that would start them. Those
+rules sit behind a setting that no kind of event turns on, so no truck's engine ever catches fire. The ground fire
+and the ring fires are never even created. The backfire and boost flame effects are separate and still run.
+
+**The tutorial has only one kind of challenge.**
+Every tutorial challenge is a list of stunts to do within a time limit. The code also has a "reach this score"
+challenge and coins to collect. Neither is used: the disc's 18 challenges are all stunt lists.
+
+**No pop-ups while your score counts up.**
+After an event, the score screen could pop up a box for each car unlock and rank-up as the count passes it, and at
+the end a box that says how to unlock the next difficulty. The switches for these are never set. Unlocked cars and
+the new difficulty are still shown on later screens.
+
 ## For modders
 
 ### Five switches that nothing sets
@@ -128,6 +142,37 @@ Menu images can be of four kinds by file ending: `img`, `art`, `stp` and `cvs`. 
 but their drawing function was given a different shape from the one the menus call, so they show nothing. No menu
 on the disc uses them. A mod layout should use `img` or `art`.
 
+### Fire effects that are never made
+
+Of the eight fire managers in `src/game/fire.cpp`, `InitializeFireSystems` makes four: engine, backfire, torch and
+boost. `gRingFireMan`, `gRingSlots`, `gBigRingMan` and `gGroundFire` are only ever cleared, so their classes never
+run.
+
+`SpawnBigRing` would call through the empty `gBigRingMan` with no check, and crash. It is safe in the shipped game
+because the obstacle flag that leads to it (2) is never set. A mod that sets that flag must make the manager first.
+
+### The engine fire and its damage rules are switched off
+
+The engine fire lights only in damage state 11, and the ground fire in state 12. Both states are set in one place,
+inside a block that runs only when the race type has the bit 0x4000. The race type is always 0 or one of the game's
+four event types, and none has that bit. So the block never runs, and the other eight tests of that bit always go
+the other way. What those damage rules would feel like has not been worked out.
+
+### The tutorial's unused challenge kind and coins
+
+`CreateTutorialChallenges` makes a `StuntChallenge` for a challenge of type `stunt` and a `FreestyleChallenge` for
+type `freestyle`, which passes when the score reaches its `score_threshold`. The disc has 18 challenges, all of
+type `stunt`. A freestyle challenge could not pass anyway: it waits for an event code (5) that nothing sends, so it
+could only run out of time. The tutorial's coin tokens are never made either, so the coin model `growcoin.mod` is
+never drawn. It only sizes the unused coins, and its load is what lets the finish line's light wall draw.
+
+### Score-screen switches that are never set
+
+The score screen after an event has three switches that the shipped game only ever clears: one in `ScoreTally` for
+the car-unlock and rank-up boxes during the count, one in `ScoreAccumulator` for a box at the end that says how to
+unlock the next difficulty, and `gAchievementDemo`, which would make the achievement view count 50 past the saved
+total. That box still appears after a cup, through another path.
+
 ## Also known
 
 These were found earlier:
@@ -158,3 +203,8 @@ These were found earlier:
 | Drift sound | `src/game/stunts.cpp`, `DriftTracker` | 0x801581DC |
 | Count-up sounds | `src/game/stunts.cpp`, `CountSound` | 0x8015847C, 0x8015E4A4, 0x8015E754 |
 | `stp` and `cvs` images | `src/game/uiapi.cpp`, `StpImage`, `CvsImage` | vtables 0x8033D528, 0x8033D504 |
+| Fire managers | `src/game/fire.cpp`, `InitializeFireSystems` | the only stores are zeros, 0x80298000 to 0x80298054 |
+| `SpawnBigRing` | `src/game/fire.cpp`; its callers are in `src/game/trackobj.cpp` | 0x802981EC; 0x801FB84C, 0x801FBCBC |
+| Engine fire | `src/game/fire.cpp`, `UpdateFireCarEffects`; `src/game/cardmg.cpp` | 0x8018F194, 0x8018EFB0 |
+| Tutorial challenges | `src/game/tutorial.cpp`, `CreateTutorialChallenges`, `FreestyleChallenge` | event codes are sent at 0x8018E368, 0x80185290, 0x80184B50, 0x80155AB4, 0x8014AAB4 |
+| Score-screen switches | `src/game/evpath.cpp`, `ScoreTally`, `ScoreAccumulator`; `src/game/achview.cpp` | 0x802820F8, 0x80281370, 0x80284134 |
