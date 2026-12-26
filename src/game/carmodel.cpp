@@ -1,8 +1,8 @@
 // Car models: the drawable car bound to a racer's physics state -
 // LOD models from "<car>.car/lod.val" (with mirror/shadow LODs and per-LOD wheel/rider flags), bone
 // surfaces, the efx mesh (the flapping parts, from efxmesh.val), the four wheels and the cockpit gauges
-// (speedometer, tachometer, oil, water, fuel, volt needles and the speedo slider). Car 0 draws every car
-// each pass, the car the drawn view follows last.
+// (speedometer, tachometer, oil, water, fuel, volt needles and the speedo slider). Car 0 draws the cars whose draw pass
+// is not the skipped one, the car the drawn view follows last.
 // CarModel::DrawModels draws all eight.
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
 #include "game/shadowvol.h"

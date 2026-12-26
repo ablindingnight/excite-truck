@@ -1,6 +1,7 @@
 // Layer weights: the six terrain material weight maps (matmap_b/g/r and
 // matmap2_b/g/r), editor painting into them, and saving them back as two .tga images.
-// Talks to: texture, drtex, simpletga, res.
+// Talks to: texture (loading, lookup and release), drtex (pixel reads and writes), simpletga (.tga creation and
+// saving). res is only included.
 #include "game/faninfo.h"
 #include "game/drtex.h"
 #include "game/gxtex.h"

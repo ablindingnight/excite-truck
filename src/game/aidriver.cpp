@@ -187,8 +187,9 @@ void ActivateAiCars(void) {
 }
 
 // The local is always 1, so only case 1 runs; the game still contains the other cases. kBuildDebug only supplies
-// that value, this is not a debug feature. The order of the cases matters. Case 1 is gPhysicsFrame & 1, so AI
-// drivers and the proxer update only on odd physics frames.
+// that value, this is not a debug feature. The order of the cases matters. Case 1 is gPhysicsFrame & 1. Only
+// UpdateAiDrivers (aicar.cpp), which picks the drivers to run, and UpdateAICarStates, before it runs the proxer's
+// Process, test it, so those two steps happen only on odd physics frames.
 int IsAiUpdateFrame(int i) {
     BuildKind build = kBuildDebug;
     switch (build) {

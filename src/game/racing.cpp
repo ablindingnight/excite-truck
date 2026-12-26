@@ -311,7 +311,7 @@ RacingOverlay::~RacingOverlay(void) {
 }
 
 // Request racing camera 0x17 while the time window below holds (useStartCamera picks which window). useStartCamera
-// is only ever 0, so the second window is the one used.
+// is only ever 0, so the second window is the one used, and only while bit 0x20 of the truck's raceFlags is clear.
 void RacingOverlay::ChooseCamera(void) {
     if (useStartCamera) {
         if (gRaceInfo->time - gRaceInfo->info->start < kRaceStartLeadTime - 0.25f) {
