@@ -139,7 +139,7 @@ int SelectPrevControl(int);
 int SelectNextControl(int);
 
 // The controller-type option cycler on the controls menu (vtable __vt__20ControlsChoiceFields: the MenuWidget base virtuals plus
-// these): steps through the control types GetControlCount counts, -1 = none.
+// these): steps through the control types GetBindingAliasCount counts, -1 = none.
 class ControlsChoiceFields : public MenuWidget {
 public:
     ControlsChoiceFields(const Binding* value);
@@ -327,7 +327,7 @@ for (int i = 0; i < 29; i++) {
     const ControlActionDescriptorFields* defaults = FindDefaultControl(all_controls[i].key);
     if (defaults) {
         input.type = 0;
-        if (!reset) SaveInputBinding(&input, all_controls[i].key, table);
+        if (!reset) LoadInputBinding(&input, all_controls[i].key, table);
         if (input.type == 0) SetOptionString(table, all_controls[i].key, defaults->defaultValue);
     } else
         SetOptionString(table, all_controls[i].key, "");
@@ -385,7 +385,7 @@ int ShowControlPopup(int) {
     initial.pad = gControlsController;
     initial.latched = 0;
     ControlValueTableHandle table = gControlsDriver->OptionSection();
-    SaveInputBinding(&initial, gDefaultControls[gSelectedControl].key, table);
+    LoadInputBinding(&initial, gDefaultControls[gSelectedControl].key, table);
     ControlsChoiceFields choice(&initial);
     MenuItem items[] = {
         MenuItem("#title", UIMAP_TEXT, gControlsTable->Get(gSelectedControl, 0, 0), 0, 0),
@@ -469,7 +469,7 @@ void ControlsTable::Fill(void) {
         // The original calls the configuration object's virtual slot +0x70.
         // Its class name and the map's concrete type are deliberately unknown.
         ControlValueTableHandle map = inputConfig->OptionSection();
-        SaveInputBinding(&input, gDefaultControls[row].key, map);
+        LoadInputBinding(&input, gDefaultControls[row].key, map);
         char text[20];
         if (input.type == 0) {
             SafeStrCopy(text, gNothingText, 20);
@@ -493,7 +493,7 @@ void ControlsChoiceFields::UpdateControlLabel(void) {
 }
 
 void ControlsChoiceFields::Step(int direction) {
-    int count = GetControlCount(this) + 1;
+    int count = GetBindingAliasCount(this) + 1;
     selected++;
     selected = (selected + (count + direction)) % count - 1;
     UpdateControlLabel();
@@ -502,7 +502,7 @@ void ControlsChoiceFields::Step(int direction) {
 // Starts the cycler on the lowest input index whose binding has value's type and bits (-1 if none) and sets the label.
 ControlsChoiceFields::ControlsChoiceFields(const Binding* value) {
     selected = -1;
-    int i = GetControlCount(this);
+    int i = GetBindingAliasCount(this);
     while (i-- > 0) {
         Binding candidate;
         candidate.pad = 0;

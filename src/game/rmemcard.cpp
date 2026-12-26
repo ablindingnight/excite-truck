@@ -54,7 +54,7 @@ struct Writer;
 void SetWriteResult(s32 result, void* block);
 inline void ReportNandFailure(const char* what, s32 err);
 
-// Starts one NAND call; a refused call ends the write. The game keeps the call's name twice at each of these five
+// Starts one NAND call; a refused call ends the write. The game keeps the call's name twice at each of these four
 // places, so something besides the failure report used it here; what that was is unknown.
 #define NAND_START(call, name, next, closeOnFail)                                                                      \
     {                                                                                                                  \
@@ -112,6 +112,8 @@ struct Writer {
                                          (NANDAsyncCallback)SetWriteResult, &block),
                            "NANDOpenAsync", kWriterOpening, 0);
             } else {
+                // A full file table (MAXFILES) turns saving off and shows dialog 5 at once; the task's error also
+                // stays set, and HandleMemcardAsyncError may show dialog 5 again.
                 if (res == NAND_RESULT_MAXFILES) {
                     gSavingDisabled = 1;
                     ShowNandDialog(5);
@@ -391,7 +393,7 @@ int test_banner_ok(void) {
     return ok;
 }
 
-int ValidateNANDFile(const char* name) {
+int CanOpenNANDFileForRead(const char* name) {
     NANDFileInfo file;
     int ok = 0;
     if (NANDOpen(name, &file, NAND_ACCESS_READ) == 0) {
@@ -494,15 +496,15 @@ int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
     const bool first = gFirstMemcardRead;
     gFirstMemcardRead = false;
     int banner = test_banner_ok();
-    int have = ValidateNANDFile(name);
-    if (!banner && !have) {
+    int memcard = CanOpenNANDFileForRead(name);
+    if (!banner && !memcard) {
         DebugPrint("rmemcard: new user, missing both banner and memcard");
         if (first) {
             ValidateMemoryCardSpace(size);
         }
         return 0;
     }
-    if (!banner || !have) {
+    if (!banner || !memcard) {
         DebugPrint("rmemcard: new user, missing either banner or memcard");
         if (PromptDeleteCorruptSave()) {
             ValidateMemoryCardSpace(size);

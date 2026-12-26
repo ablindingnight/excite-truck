@@ -81,7 +81,8 @@ void ReleaseTexture(GXTex* t) {
     }
 }
 
-// True for the formats that carry alpha: 0x3, 0x40, 0x41, 0x43, 0x46, 0x47, 0x4A and 0x4B.
+// True for the formats whose own texels carry alpha; they get render flag 0x100: 0x3, 0x40, 0x41, 0x43, 0x46,
+// 0x47, 0x4A and 0x4B. Not 0x44, whose alpha comes from a second texture.
 int TextureFormatUsesAlpha(u32 fmt) {
     switch (fmt) {
     case 0x3:
@@ -294,6 +295,7 @@ GXTex* create_generic_texture(const GXTexDesc* d, const char* name) {
     t->hasAlpha = 0;
     void* data = d->data->tex;
     t->data = data;
+    // 8 * pixels / bits per pixel, as in the game: 4 times the real size for I4 and a quarter for 16-bit formats.
     t->dataSize = (w * h * 8) / bits;
     DCFlushRange(data, t->dataSize);
     int mip = MipMapped(d->lods);
@@ -364,7 +366,7 @@ void SwizzlePal8Texture(GXTexDesc* d, const char*) {
 }
 
 // Makes a compressed (GX_TF_CMPR) texture over d->data->tex in d->user or a new slot, mip-mapped when lods > 2.
-GXTex* InitializeTextureFromDescriptor(const GXTexDesc* d, const char* name) {
+GXTex* CreateCmprTexture(const GXTexDesc* d, const char* name) {
     GXTex* t = d->user ? d->user : AllocateTextureSlot(name);
     SafeStrCopy(t->name, name, 32);
     s32 w = d->w;
@@ -387,10 +389,10 @@ GXTex* InitializeTextureFromDescriptor(const GXTexDesc* d, const char* name) {
     return t;
 }
 
-// Makes the compressed texture (InitializeTextureFromDescriptor) plus obj2, an I4 texture over d->data->alpha, and
+// Makes the compressed texture (CreateCmprTexture) plus obj2, an I4 texture over d->data->alpha, and
 // reapplies InitializeTextureObject so obj2 gets the filter and wrap too (drCreateTexture uses it for 0x11 and 0x44).
 GXTex* InitializeTextureWithAlpha(const GXTexDesc* d, const char* name) {
-    GXTex* t = InitializeTextureFromDescriptor(d, name);
+    GXTex* t = CreateCmprTexture(d, name);
     s32 w = d->w;
     s32 h = d->h;
     t->hasAlpha = 1;
@@ -474,7 +476,7 @@ GXTex* drCreateTexture(const GXTexDesc* d, const char* name) {
     case 0x17:
     case kTexCmpr:
     case kTexCmprAlpha:
-        t = InitializeTextureFromDescriptor(d, name);
+        t = CreateCmprTexture(d, name);
         break;
     case 0x11:
     case kTexCmprI4Alpha:

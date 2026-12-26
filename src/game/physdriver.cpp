@@ -362,40 +362,40 @@ inline void PhysDriver::Init(void) {
     const char* pov[4] = {"POV Front", "POV Back", "POV Left", "POV Right"};
     for (k = 0; k < 4; k++) {
         BindInputKey(sel[k], pov[k], option_section);
-        SaveInputBinding(&dpad[k], sel[k], option_section);
+        LoadInputBinding(&dpad[k], sel[k], option_section);
     }
     // Bind driving controls, force-feedback curves, digital/pedal flags, and free-shift gears.
-    SaveInputBinding((&steerLeftButton), "steer_left", option_section);
-    SaveInputBinding((&steerRightButton), "steer_right", option_section);
-    SaveInputBinding((&steer2LeftButton), "steer2_left", option_section);
-    SaveInputBinding((&steer2RightButton), "steer2_right", option_section);
-    SaveInputBinding((&throttleButton), "throttle", option_section);
-    SaveInputBinding((&brakingButton), "braking", option_section);
-    SaveInputBinding((&digThrottleButton), "dig_throttle", option_section);
-    SaveInputBinding((&digBrakingButton), "dig_braking", option_section);
-    SaveInputBinding((&throttle2Button), "throttle2", option_section);
-    SaveInputBinding((&braking2Button), "braking2", option_section);
-    SaveInputBinding((&viewButton), "view", option_section);
-    SaveInputBinding((&raceInfoButton), "race_info", option_section);
-    SaveInputBinding((&carInfoButton), "car_info", option_section);
-    SaveInputBinding((&mirrorControlButton), "mirror_control", option_section);
-    SaveInputBinding((&eBrakeButton), "e_brake", option_section);
-    SaveInputBinding((&reverseButton), "reverse", option_section);
-    SaveInputBinding((&altReverseButton), "alt_reverse", option_section);
-    SaveInputBinding((&clutchButton), "clutch", option_section);
-    SaveInputBinding((&upshiftButton), "upshift", option_section);
-    SaveInputBinding((&downshiftButton), "downshift", option_section);
-    SaveInputBinding((&helpButton), "help", option_section);
-    SaveInputBinding((&airliftButton), "airlift", option_section);
-    SaveInputBinding((&hornButton), "horn", option_section);
-    SaveInputBinding((&horn2Button), "horn2", option_section);
-    SaveInputBinding((&lookLeftButton), "look_left", option_section);
-    SaveInputBinding((&lookRightButton), "look_right", option_section);
-    SaveInputBinding((&lookBackButton), "look_back", option_section);
-    SaveInputBinding((&pitchUpButton), "pitch_up", option_section);
-    SaveInputBinding((&pitchDownButton), "pitch_down", option_section);
-    SaveInputBinding((&rollLeftButton), "roll_left", option_section);
-    SaveInputBinding((&rollRightButton), "roll_right", option_section);
+    LoadInputBinding((&steerLeftButton), "steer_left", option_section);
+    LoadInputBinding((&steerRightButton), "steer_right", option_section);
+    LoadInputBinding((&steer2LeftButton), "steer2_left", option_section);
+    LoadInputBinding((&steer2RightButton), "steer2_right", option_section);
+    LoadInputBinding((&throttleButton), "throttle", option_section);
+    LoadInputBinding((&brakingButton), "braking", option_section);
+    LoadInputBinding((&digThrottleButton), "dig_throttle", option_section);
+    LoadInputBinding((&digBrakingButton), "dig_braking", option_section);
+    LoadInputBinding((&throttle2Button), "throttle2", option_section);
+    LoadInputBinding((&braking2Button), "braking2", option_section);
+    LoadInputBinding((&viewButton), "view", option_section);
+    LoadInputBinding((&raceInfoButton), "race_info", option_section);
+    LoadInputBinding((&carInfoButton), "car_info", option_section);
+    LoadInputBinding((&mirrorControlButton), "mirror_control", option_section);
+    LoadInputBinding((&eBrakeButton), "e_brake", option_section);
+    LoadInputBinding((&reverseButton), "reverse", option_section);
+    LoadInputBinding((&altReverseButton), "alt_reverse", option_section);
+    LoadInputBinding((&clutchButton), "clutch", option_section);
+    LoadInputBinding((&upshiftButton), "upshift", option_section);
+    LoadInputBinding((&downshiftButton), "downshift", option_section);
+    LoadInputBinding((&helpButton), "help", option_section);
+    LoadInputBinding((&airliftButton), "airlift", option_section);
+    LoadInputBinding((&hornButton), "horn", option_section);
+    LoadInputBinding((&horn2Button), "horn2", option_section);
+    LoadInputBinding((&lookLeftButton), "look_left", option_section);
+    LoadInputBinding((&lookRightButton), "look_right", option_section);
+    LoadInputBinding((&lookBackButton), "look_back", option_section);
+    LoadInputBinding((&pitchUpButton), "pitch_up", option_section);
+    LoadInputBinding((&pitchDownButton), "pitch_down", option_section);
+    LoadInputBinding((&rollLeftButton), "roll_left", option_section);
+    LoadInputBinding((&rollRightButton), "roll_right", option_section);
     GetOrSetOptionFloat(option_section, "ff_deadband_width", &gForceFeedbackDeadbandWidth);
     GetOrSetOptionFloat(option_section, "ff_torque_gain", &gForceFeedbackTorqueGain);
     GetOrSetOptionFloat(option_section, "ff_inband_damping", &gForceFeedbackInbandDamping);
@@ -425,9 +425,9 @@ inline void PhysDriver::Init(void) {
     int j;
     for (j = 0; j < 6; j++) {
         sprintf(buf, "free_g%d", j + 1);
-        SaveInputBinding((&freeG[j]), buf, option_section);
+        LoadInputBinding((&freeG[j]), buf, option_section);
     }
-    SaveInputBinding((&freeRev), "free_reverse", option_section);
+    LoadInputBinding((&freeRev), "free_reverse", option_section);
     // Assign the player's controller channel to every binding and mark Wii Remote mode.
     s32 c = ch;
     steerLeftButton.pad = c;

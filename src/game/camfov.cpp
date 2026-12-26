@@ -1,4 +1,4 @@
-// Camera field of view: per-mode FOV and distance tables, the widescreen FOV correction and
+// Camera field of view: per-mode FOV and distance tables, the split-screen FOV correction and distance offsets, and
 // camera blend helpers ("physcam: %d != %d (tv = %d)"). Called by: cammgr, camstate, namedcam, physcam.
 #include "game/camfov.h"
 #include "game/world.h"
@@ -33,8 +33,8 @@ extern f32 gCamLiftParams[];
 
 extern CamRect gCamRects[kWorldViewSlots];
 
-// Places the camera at `pos` looking at `target` with `up` as the up hint; nothing changes the frame
-// when the target is too close or straight above/below.
+// Places the camera at `pos` looking at `target` with `up` as the up hint. The position is always set; the
+// rotation is left as it was when the target is too close or straight above or below.
 void SetupCameraLookAt(const ValVec3& pos, const ValVec3& target, CamRec* cr, const RVec3& up) {
     cr->pose.pos.x = pos.x;
     cr->pose.pos.y = pos.y;
@@ -252,13 +252,13 @@ void UpdateCameraHeightTracking(CamRec* cr, ValVec3* pos, ValVec3* target) {
 
 int IsCamGroundType(s32 n) { return n <= 8; }
 
-// Extra eye distance by mode (wider on a wide screen).
-static inline f32 BackOffset(int mode, int wide) {
+// Extra eye distance by mode (farther when there is more than one view).
+static inline f32 BackOffset(int mode, int splitScreen) {
     switch (mode) {
     case 8:
-        return wide ? 6.0f : 1.75f;
+        return splitScreen ? 6.0f : 1.75f;
     default:
-        return wide ? 4.0f : 0.0f;
+        return splitScreen ? 4.0f : 0.0f;
     }
 }
 
@@ -268,8 +268,8 @@ static inline f32 CarScale(CarBody* car) { return car->scale; }
 // trailing frame behind the car on the launch, on carReset or when prev is not a valid mode), blends the target height
 // and eye distance between the modes, side-steps the eye as the car moves sideways, keeps it above ground and aims it.
 void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
-    int wide = GetPhysViewCount() > 1;
-    f32 off = BackOffset(mode, wide);
+    int splitScreen = GetPhysViewCount() > 1;
+    f32 off = BackOffset(mode, splitScreen);
     int seven = mode == kCamDown;
     f32 carDistance = c->car->chase_camera_dist;
     f32 dist = carDistance + off;
@@ -411,7 +411,8 @@ f32 EaseQuadratic(f32 t, f32 a) {
 }
 
 // Updates the chase camera, including its pose and field of view. Mode 4 has a separate
-// trailing-frame path when the view count exceeds four or the TV flag is set.
+// trailing-frame path when the view count exceeds four or the TV flag is set. Only mode 4 reaches it, so its
+// mode 8 case never runs.
 
 void UpdatePhysicsChaseCamera(int mode, int prev, CamRec* c) {
     int tv = (GetPhysicsRaceOpts()->type >> 17) & 1;
@@ -547,8 +548,8 @@ void UpdateChaseCameraView(CamRec* c) {
     f32 on;
     f32 s;
     f32 lift;
-    int wide = GetPhysViewCount() > 1;
-    f32 dist = AddScaledF(wide ? 8.0f : 4.0f, 1.0f - Mul(0.35f, c->speedFrac), c->car->chase_camera_dist);
+    int splitScreen = GetPhysViewCount() > 1;
+    f32 dist = AddScaledF(splitScreen ? 8.0f : 4.0f, 1.0f - Mul(0.35f, c->speedFrac), c->car->chase_camera_dist);
     lift = CarHeight(c->car) + 2.1f;
     if (c->prevMode != 9) {
         c->trailPose = c->carFrame;
@@ -557,11 +558,11 @@ void UpdateChaseCameraView(CamRec* c) {
     on = c->car->look_back ? 1.0f : 0.0f;
     c->fov = CalculateViewAngleScale(c, &dist);
     ValVec3 target = c->carFrame.pos;
-    target.y += (wide ? 2.5f : 2.0f) * CarScale(c->car);
+    target.y += (splitScreen ? 2.5f : 2.0f) * CarScale(c->car);
     if (FAbs(on - c->view_direction_state) <= FLT_EPSILON) {
-        f32 altitude = c->car->forwardSpeed;
-        int below = altitude < -0.1f;
-        int moving = !NearZero(on);
+        f32 forwardSpeed = c->car->forwardSpeed;
+        int reversing = forwardSpeed < -0.1f;
+        int lookingBack = !NearZero(on);
         ValVec3 d;
         SubtractVec3(&d, target, c->trailPose.pos);
         f32 len = PSVECMag(&d);
@@ -570,7 +571,7 @@ void UpdateChaseCameraView(CamRec* c) {
         ScaleVector(&c->trailPose.rot.z, d, inv);
         f32 t = Ramp(PSVECMag(&c->carVel), Mph(3.0f), Mph(63.0f));
         f32 k;
-        if ((moving && !below) || (below && !moving)) {
+        if ((lookingBack && !reversing) || (reversing && !lookingBack)) {
             k = t;
             k *= 0.1f;
         } else {
@@ -579,7 +580,7 @@ void UpdateChaseCameraView(CamRec* c) {
         s = Lerp(k, c->headingEase, 0.9f);
         c->headingEase = s;
         ValVec3 f = c->carFrame.rot.z;
-        if (moving) {
+        if (lookingBack) {
             ScaleVector(&f, f, -1.0f);
         }
         f.y *= 0.2f;

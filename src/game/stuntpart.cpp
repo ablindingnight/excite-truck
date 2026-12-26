@@ -110,7 +110,7 @@ struct StuntEmitters {
         r.sizeConst = 1.8f;
         r.angRamp = 0.8f;
         r.angConst = 1.0f;
-        e1 = CreateParticleSystem(&r, "reentry", "entrypuff.tex");
+        entryPuffEmitter = CreateParticleSystem(&r, "reentry", "entrypuff.tex");
     }
     void MakeSpark(void) {
         PartParams e;
@@ -145,18 +145,18 @@ struct StuntEmitters {
         e.sizeConst = 0.001f;
         e.angRamp = 0.0f;
         e.angConst = 2.0f;
-        e0 = CreateParticleSystem(&e, "invcblespark", "spark.tex");
+        sparkEmitter = CreateParticleSystem(&e, "invcblespark", "spark.tex");
     }
     StuntEmitters(void) {
         MakeSpark();
         MakeTrail();
     }
     ~StuntEmitters(void) {
-        DestroyParticleSystem(e0);
-        DestroyParticleSystem(e1);
+        DestroyParticleSystem(sparkEmitter);
+        DestroyParticleSystem(entryPuffEmitter);
     }
-    PartSys* e0;  // offset 0x0
-    PartSys* e1;  // offset 0x4
+    PartSys* sparkEmitter;      // offset 0x0
+    PartSys* entryPuffEmitter;  // offset 0x4
 };
 
 struct SavedFog {
@@ -327,7 +327,7 @@ void UpdateStuntTrail(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
                            Lerp(stunt_part->pts[i * 2].y, stunt_part->pts[i * 2 + 1].y, r),
                            Lerp(stunt_part->pts[i * 2].z, stunt_part->pts[i * 2 + 1].z, r));
                     AddScaledVec3(&q, q, car->m.rot.y, -1.0f);
-                    EmitCopy(gStuntEmittersPtr->e1, q, car->vel);
+                    EmitCopy(gStuntEmittersPtr->entryPuffEmitter, q, car->vel);
                 }
             }
         } else {
@@ -368,7 +368,7 @@ void UpdateStuntReentry(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
         AddScaledVec3(&pos, pos, car->m.rot.y, EfxRandomFloat(0.0f, 2.0f * hy));
         ValVec3 vel = car->vel;
         if (car->turbo_time_left >= 1.5f - FLT_EPSILON) {
-            EmitCopySpin(gStuntEmittersPtr->e0, pos, vel, 1.0f);
+            EmitCopySpin(gStuntEmittersPtr->sparkEmitter, pos, vel, 1.0f);
         }
     }
 }
@@ -420,6 +420,7 @@ void DrawStuntTrail(void* cam, StuntPart* stunt_part, const EfxCar* car) {
     EndTexturedDraw();
 }
 
+// Empty: the reentry sparks are emitted in UpdateStuntReentry.
 void DrawStuntReentry(void* cam, StuntPart* p, const EfxCar* car) {}
 
 // When sparkAmt is above 0.001, draws two strips in gStuntEntryPuffTexture on opposite sides of the car: arcs of 5
@@ -604,7 +605,7 @@ void EmitUIStuntSpin(const ValMatrix* frame, const ValVec3* vel, f32 radius_x, f
     f32 ang = EfxRandomFloat(-M_PI, M_PI);
     RVec3 pos = MtxEllipsePoint(frame, ang, radius_x, radius_z);
     AddScaledVec3(&pos, pos, frame->rot.y, EfxRandomFloat(0.0f, 2.0f * half_height));
-    EmitCopySpin(gStuntEmittersPtr->e0, pos, *vel, 1.0f);
+    EmitCopySpin(gStuntEmittersPtr->sparkEmitter, pos, *vel, 1.0f);
 }
 
 void DrawMenuParticles(void) { DrawParticleSystems(0); }

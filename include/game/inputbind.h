@@ -3,6 +3,6 @@
 // inputbind.cpp's functions that other files call, as it defines them.
 #include "game/common.h"
 
-int GetControlCount(void*);
+int GetBindingAliasCount(void*);
 
 #endif

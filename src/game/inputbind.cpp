@@ -184,7 +184,8 @@ void InitializeJoyStatus(int reset) {
     gMouse.button2_down = (buttons >> 2) & 1;
 }
 
-void SaveInputBinding(Binding* binding, const char* key, int section) {
+// Reads the binding saved under key (the current one is the default) and binds it.
+void LoadInputBinding(Binding* binding, const char* key, int section) {
     char buf[32] = {0};
     GetBindingName(buf, sizeof(buf), binding);
     LoadOptionString(section, key, buf, sizeof(buf));
@@ -198,7 +199,8 @@ void SaveBinding(Binding* binding, const char* key, int section) {
 }
 
 // Reads the pads and mouse and keeps them as the earlier state that WasBindingPressed and GetPrevBindingAxis read;
-// CDetect::ReleasePrimary calls it as the Set Control dialog opens.
+// CDetect::ReleasePrimary calls it as the Set Control dialog opens. The pads are read twice
+// (InitializeJoyStatus(1) two times) before the copy.
 void ResetInputBindState(void) {
     gMouse.x = 0.0f;
     gMouse.y = 0.0f;
@@ -521,7 +523,7 @@ int ControlExists(const Binding* binding) {
     return type != 0;
 }
 
-int GetControlCount(void*) {
+int GetBindingAliasCount(void*) {
     InitializeInputBindings();
     return 21;
 }

@@ -34,6 +34,8 @@
 
 extern CamGate gFlyCamGate;
 
+// Dead zone 0.2. Positive input is (f - 0.2) / 0.8 and negative input (f + 0.2) / 1.2, so full stick gives +1 one
+// way and about -0.67 the other.
 f32 ApplyFlyPadDeadzone(f32 f) {
     if (f > 0.0f) {
         return MaxF(0.0f, (f - 0.2f) / 0.8f);
@@ -63,7 +65,7 @@ void UpdateFlyCam(void) {
     s32 mouse_x;
     s32 mouse_y;
     s32 buttons;
-    bool free;
+    bool allowEdgePan;
     f32 turn;
     f32 dt;
     f32 speed;
@@ -72,7 +74,7 @@ void UpdateFlyCam(void) {
 
     GetMouseState(&mouse_x, &mouse_y, &buttons);
     gate = gFlyCamGate;
-    free = !gate || gate(mouse_x, mouse_y);
+    allowEdgePan = !gate || gate(mouse_x, mouse_y);
     dt = MinF((f32)(s32)(GetMilliseconds() - gFreeCamLastTime) / 1000.0f, 1.0f / 30.0f);
     gFreeCamLastTime = GetMilliseconds();
     ValVec3 right = gFreeCamPose.rot.x;
@@ -109,7 +111,7 @@ void UpdateFlyCam(void) {
     RVec3 in2(dt * (side * rate), 0.0f, dt * (vert * rate));
     CamMove(&gFreeCamPose, &in2);
     h = gFreeCamPose.pos.y - GetGroundHeightNoHint(gFreeCamPose.pos.x, gFreeCamPose.pos.z);
-    if (free) {
+    if (allowEdgePan) {
         f32 t = Clamp(InvLerp(20.0f, 500.0f, h), 0.0f, 1.0f);
         f32 px = 0.0f;
         f32 py = 0.0f;
@@ -167,7 +169,7 @@ s32 gBlimpCamMode;
 u32 gBlimpCamFlags;
 CamGate gFlyCamGate;
 s32 gDebugCamControlMode;
-s32 gBlimpCamCar;  // the car the replay camera follows (-1: none)
+s32 gBlimpSourceCar;  // the car blimp mode 3 looks from (-1: none)
 f32 gFreeCamYaw;
 f32 gFreeCamPitch;
 u32 gFreeCamLastTime;
@@ -255,7 +257,8 @@ void UpdateDebugCamera(int player) {
         UpdateFlyCam();
         return;
     }
-    // Keyboard free-camera: damped translation, Euler rotation, and FOV keys.
+    // Keyboard free-camera: damped translation, Euler rotation, and FOV keys. Never runs: a control mode of 0 is
+    // moved to 1 above.
     if (gDebugCamControlMode == 0) {
         f32 dt;
         int shift;
@@ -349,7 +352,7 @@ void UpdateDebugCamera(int player) {
         u32 now = GetMilliseconds();
         u32 last = gOrbitCamLastTime;
         f32 dt;
-        const f32 maxStep = 0.1f;
+        const f32 minStep = 0.1f;  // at least 0.1 s per update
         f32 speed;
         f32 lo;
         f32 yawRate;
@@ -361,7 +364,7 @@ void UpdateDebugCamera(int player) {
         f32 x;
         f32 z;
         gOrbitCamLastTime = now;
-        dt = MaxF(0.001f * (f32)(now - last), maxStep);
+        dt = MaxF(0.001f * (f32)(now - last), minStep);
         yawRate = dt;
         yawRate *= yawUnit;
         speed = 4.0f * (0.25f * (10.0f * dt));
@@ -417,7 +420,7 @@ void UpdateDebugCamera(int player) {
         f32 roll;
         f32 lift;
         gPadCamLastTime = now;
-        dt = MaxF(0.001f * (f32)(now - last), 0.1f);
+        dt = MaxF(0.001f * (f32)(now - last), 0.1f);  // at least 0.1 s per update
         turn = dt * DegToRad(30.0f);
         speed = 0.25f * (10.0f * dt);
         fovRate = dt * DegToRad(2.0f);
@@ -555,12 +558,12 @@ void UpdateDebugCamera(int player) {
             gFreeCamPose.pos.y = MaxF(gFreeCamPose.pos.y, floor);
         }
         gBlimpCamState.car = id;
-    } else if (gBlimpCamMode == 3 && player && gBlimpCamCar >= 0) {
+    } else if (gBlimpCamMode == 3 && player && gBlimpSourceCar >= 0) {
         gBlimpCamState.car = GetCameraTarget(0);
     }
 }
 
-// Sets camera c from gFreeCamPose by gBlimpCamMode: 3 looks from car gBlimpCamCar (moved by its pos) at the camera
+// Sets camera c from gFreeCamPose by gBlimpCamMode: 3 looks from car gBlimpSourceCar (moved by its pos) at the camera
 // target, 4 places it in the target car's frame, others take it as it is.
 void UpdateBlimpCamera(CamRec* c) {
     if (c->reset && !IsIndependentBlimpCameraMode(gBlimpCamMode)) {
@@ -569,13 +572,13 @@ void UpdateBlimpCamera(CamRec* c) {
     }
     switch (gBlimpCamMode) {
     case 3:
-        if (gBlimpCamCar >= 0) {
+        if (gBlimpSourceCar >= 0) {
             s32 idx;
             CarBody* source_car;
             CarBody* target_car;
             ValMatrix f;
             idx = GetCameraTarget(0);
-            source_car = GetRaceCarRec(gBlimpCamCar);
+            source_car = GetRaceCarRec(gBlimpSourceCar);
             target_car = GetRaceCarRec(idx);
             f = source_car->mtx;
             AddVec3(&f.pos, f.pos, gFreeCamPose.pos);
@@ -604,20 +607,20 @@ s32 GetBlimpCamMode(void) {
     return gBlimpCamMode;
 }
 
-// Mode 3, or the current mode again, steps gBlimpCamCar to the next car, skipping the camera target once. A new mode
+// Mode 3, or the current mode again, steps gBlimpSourceCar to the next car, skipping the camera target once. A new mode
 // sets up gBlimpCamState (mode 2) or gFreeCamPose (going into or out of modes 3 and 4).
 void SetDebugCameraMode(s32 mode) {
     if (mode == 3 || gBlimpCamMode == mode) {
         s32 first = GetCameraTarget(0);
-        if (!GetRaceCarRec(++gBlimpCamCar)) {
-            gBlimpCamCar = 0;
+        if (!GetRaceCarRec(++gBlimpSourceCar)) {
+            gBlimpSourceCar = 0;
         }
-        if (gBlimpCamCar == first) {
-            if (!GetRaceCarRec(++gBlimpCamCar)) {
-                gBlimpCamCar = 0;
+        if (gBlimpSourceCar == first) {
+            if (!GetRaceCarRec(++gBlimpSourceCar)) {
+                gBlimpSourceCar = 0;
             }
         }
-        DebugPrint("blimpcam: car %d look at car %d", gBlimpCamCar, first);
+        DebugPrint("blimpcam: car %d look at car %d", gBlimpSourceCar, first);
     }
     if (gBlimpCamMode == mode) {
         return;

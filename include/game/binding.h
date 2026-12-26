@@ -27,7 +27,7 @@ struct Binding {
 };
 
 void InitializeJoyStatus(int reset);
-void SaveInputBinding(Binding* binding, const char* key, int section);
+void LoadInputBinding(Binding* binding, const char* key, int section);
 void SaveBinding(Binding* binding, const char* key, int section);
 void ResetInputBindState(void);
 int FindValidInputBinding(Binding* out);
