@@ -256,6 +256,8 @@ static inline f32 InvMass(f32 m) { return 1.0f / m; }
 
 static inline f32 VDot(const RVec3* a, const RVec3* b) { return PSVECDotProduct(a, b); }
 
+// Resolves a pair from DispatchSphereContact. Volume hits return before
+// the normal and friction impulses for solid contact.
 void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* contact_point, const RVec3* normal,
                          CollShape* a, CollShape* b, f32 penetration, f32 u, f32 v) {
     RVec3 pa;

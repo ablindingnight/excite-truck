@@ -301,6 +301,8 @@ void UpdateJoystickInput(Remote* remote, const KPADStatus* status) {
 }
 
 s8 gLastRemoteErrors[8] = {6, 6, 6, 6};
+// Polls the four remotes for JoyUpdate and drIdle, updating connection
+// state, controller input and HOME requests.
 void UpdateRemoteControllerStatus(void) {
     s32 now = GetMilliseconds();
     // Throttle polling to ~15 ms and toggle IR pointer tracking when the HOME menu opens or closes.

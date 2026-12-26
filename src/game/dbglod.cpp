@@ -85,6 +85,7 @@ void DrawLodDebugInfo(void) {
     EndUITextDraw();
 }
 
+// LOD key handler for HandleGameKey. The detail factor ranges from 0.2 to 20.
 int HandleDebugInput(int key) {
     int handled = 1;
     // Dispatch developer keyboard shortcuts for DMA testing, LOD scaling, and debug draw toggles.

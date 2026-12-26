@@ -430,6 +430,8 @@ void SaveOptionsMenuIndex(struct Window*) { gOptionsMenuIndex = UIGetMenuIndex()
 
 void RestoreOptionsMenuIndex(void) { UISetMenuIndex(gOptionsMenuIndex); }
 
+// Opens separate sound, display and control menus. No game source calls
+// this dialog. MenuDoDemo uses ShowOptionsMenu.
 void RunOptionsScreen(void) {
     int done = 0;
     do {
@@ -548,6 +550,8 @@ int UpdateOptionsScreen(int* result) {
 
 static const MenuDesc gOptionsMenuDesc = {"options_uni.lyt", 0, UpdateOptionsScreen, 0, 0};
 
+// MenuDoDemo opens this options dialog. Normal exit writes volumes, icon set and
+// track music mode (when MP3s exist) and saves if a card is present; erase clears the slot.
 void ShowOptionsMenu(void) {
     int run;
     // Load current display, audio, track-music, volume, and icon-set settings into choice widgets.

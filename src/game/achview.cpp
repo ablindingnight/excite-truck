@@ -468,6 +468,8 @@ public:
             UIShowGroup(kAchGroupContinue);
         }
     }
+    // Achievement keys from UICustom. Confirm can skip to the final count.
+    // Up and down request a change of category while browsing.
     virtual int Key(int key) {
         if (started || Flashing()) {
             SuppressKeySound();

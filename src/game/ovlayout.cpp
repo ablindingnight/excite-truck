@@ -709,6 +709,8 @@ public:
             }
         }
     }
+    // Called during HUD/dash draws (betarace, crashmode, garagetweak, tedash, tunedash).
+    // While editing, it handles clicks and drags and draws the layout tools.
     virtual void Edit(void) {
         EditContext* edit_context;
         if (editing) {

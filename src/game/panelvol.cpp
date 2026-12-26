@@ -178,6 +178,8 @@ inline void CalculatePanelMatrix(PanelVol* panel, ValMatrix* out, const RVec3* p
 
 inline const RVec3* GetBodyAngVel(RigidBody* car) { return &car->avel; }
 
+// Builds the four-vertex panel for ShedPanel, including any pins to the car.
+// Its initial motion comes from the car's velocity and spin.
 static inline void SetupPanel(PanelVol* panel, CarBody* car, s32 part, const ValVec3* off, const ValVec3* lo,
                               const ValVec3* hi, int n, const s32* ids) {
     int i;

@@ -492,6 +492,8 @@ gText::~gText(void) {}
 ArtWidget::ArtWidget(UIDesc* desc, const char* text, void* value) : UIWidget(desc) {
     Initialize(desc->flags, text, desc->param0, value, desc->param1, desc->param2 != 0);
 }
+// The ArtWidget constructor calls this to set up the selected mode, fitting
+// text to the widget or looking up the image for a bar or picture.
 void ArtWidget::Initialize(int initMode, const char* initText, int initIndex, void* value, int initColor,
                            bool initNativeSize) {
     watched = (int*)value;
@@ -968,6 +970,8 @@ void ColorRect::DrawCanvas(void* context) {
 CustomText::CustomText(int x, int y, const char* label, int* value, int width)
     : StaticText(x, y, label, 8, value, width) {}
 
+// Builds a styled label for CreateWidgetFromDesc. Nonzero rotation angles
+// also give the label a drawing transform.
 CustomText::CustomText(UIDesc* desc, const char* label, int* value)
     : StaticText(desc->x, desc->y, label, 8, value, desc->kind) {
     mode = (u32)desc->flags >> 31;

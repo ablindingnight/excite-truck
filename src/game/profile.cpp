@@ -49,6 +49,8 @@ class ProfileKeyboardState : public UICustomControl {
 public:
     virtual ~ProfileKeyboardState(void);
     virtual void Enter(void);
+    // The four-row keyboard wraps the selection and edits up to sixteen characters.
+    // Its setup has no caller. New profiles use RunNameEntryMenu.
     virtual int Key(int key) {
         switch (key) {
             case kKeyPause: {
@@ -105,6 +107,8 @@ public:
         }
         return 1;
     }
+    // Draws the four-row profile keyboard and frames the selected key.
+    // Only SetupNameEntry creates this control, and that function has no caller.
     virtual void Draw(void) {
         f32 x, y;
         CalculateScreenPosition(&x, &y, this->x, this->y);

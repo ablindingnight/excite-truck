@@ -52,6 +52,8 @@ public:
     virtual ~McChoiceState(void) {}
     virtual void Enter(void) { UISetMenuIndex(accept == 0); }
     virtual void Unfocus(void) { vertical = 0; }  // 0x60
+    // Memory card key handler for UICustom. The dialog orientation selects
+    // which pair of arrows moves between the two choices.
     virtual int Key(int key) {
         switch (key) {
         case kKeyLeft:

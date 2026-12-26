@@ -1338,6 +1338,8 @@ inline int FreestyleChallenge::DrawResults(int a) {
     return 1;
 }
 
+// HandleTutorialKey sends keys here while the challenge list is active.
+// Up and down wrap past locked entries. The exit prompt has its own choices.
 inline int ChalList::Key(int k) {
     // Only when not fading: Up/Down wrap through the unlocked entries plus the last one, 'X' picks; Esc is eaten
     // with no click.
@@ -1458,6 +1460,8 @@ inline void ChalList::Update(void) {
 u8 gChallengeElemsWarned;
 namespace {
 
+// Draws one row for ChalList::DrawEntries, pulsing the selected row and
+// marking progress through the challenges.
 static inline void DrawEntry(ChalList* list, TextElem* el, int i, TextElem* e1, TextElem* e2, GartElem* but,
                              GartElem* star) {
     TextElem te = *el;

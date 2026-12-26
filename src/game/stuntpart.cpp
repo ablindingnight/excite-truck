@@ -256,6 +256,8 @@ static f32 Smooth(f32 t) {
 }
 
 
+// Builds the two edges of a car's trail for UpdateStuntParts. Trail opacity
+// and facing affect the chance of a puff between the edges.
 void UpdateStuntTrail(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
     stunt_part->phase = fmod(stunt_part->phase + 8.0f * dt, 1.0);
     // Grow opacity when triggered, not held and at power 0.35+; else fade; clear on wheel[2] contact or flag 8.

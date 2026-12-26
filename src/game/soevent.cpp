@@ -177,6 +177,8 @@ void ParseEffectParameters(SoEffects* effects, ValueNode* node) {
     }
 }
 
+// Reads a spawn for ProcessEventElement. A spawn node can list up to
+// twelve pieces, with one default piece when the list is empty.
 void ParseSpawnConfig(SoSpawn* spawn_config, ValueNode* node) {
     // If the spawn node exists: min_speed, phob config, effect_id, model and chunk1..chunk12 (up to the first missing
     // one); otherwise model -1 and no chunks.

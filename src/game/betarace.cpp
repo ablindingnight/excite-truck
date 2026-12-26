@@ -216,6 +216,8 @@ class BetaCar;
 // Points for each finishing place, read from place_bonus.val (multiplayer: base + rate per second).
 namespace {
 struct PlaceBonus {
+    // CarResult builds this table of finishing bonuses. If no table loads,
+    // it falls back to one entry worth zero.
     PlaceBonus(void) {
         table = 0;
         n = 0;

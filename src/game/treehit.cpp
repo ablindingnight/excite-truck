@@ -86,6 +86,8 @@ class TreeHit : public IHitListener, public IPickupListener {
 public:
     virtual void Added(SurfBody* unused_body) {}
     virtual void Removed(SurfBody* unused_body) {}
+    // Tree hit callback for ProcessCarEvent. The repeat delay on the same tree
+    // limits how often one car can trigger a shake or drop.
     virtual void Hit(SurfBody* tree, int car, const RVec3* unused_impulse) {
         int id = tree->GetEventId() - gTreeHandleBase;
         if (id >= 0 && id < gTreeCount) {

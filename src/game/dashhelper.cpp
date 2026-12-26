@@ -1265,6 +1265,8 @@ void DrawNineSliceBox(u32 color, f32 x, f32 y, f32 w, f32 h, gArtSet* art) {
     DrawArtPictureRect(art, pos.x, pos.y, 0.0f, pw, h - b - GetArtHeight(art, 2), 8, color);
 }
 
+// DrawOverlayArc uses pairs of points on the outer and inner edges
+// to build a textured strip.
 void DrawArcSegment(u32 color, int segs, s32 tex, f32 x, f32 y, f32 outerRadius, f32 innerRadius, f32 start, f32 step,
                     f32 u0, f32 v0, f32 u1, f32 v1) {
     V2 d;

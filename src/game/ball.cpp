@@ -124,6 +124,8 @@ public:
     virtual void Status(const char** text, u8* flash);
     virtual void Input(RigidBody* src, u8* pressed);
     virtual bool GetPos(f32* xz, f32* vxz);
+    // Places the ball for Drop and LaunchFrom. On a normal launch the forward
+    // speed is scaled and added to the supplied velocity.
     void Launch(const ValMatrix* in, const RVec3* v, s16 ground_hint, f32 speed_scale) {
         RVec3 p;
         GetBallPhysicsTime();

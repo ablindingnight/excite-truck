@@ -732,6 +732,8 @@ void DrawPrio999Decals(ValVec3* verts, int nverts) {
     }
 }
 
+// Draws decals and tree shadows as fans for GMat::Draw. Road objects
+// use strips with an opacity texture.
 void DrawTransparentObjects(ValVec3* verts, int nverts) {
     // Draw the queued transparent entries (all but priority 999) grouped by texture, then clear their items.
     Item* head;

@@ -1142,6 +1142,8 @@ static inline void CopyXYZ(f32* pout, u8* in, int pc, int stride) {
     }
 }
 
+// FinishGxFrame (before GXFlush) and SetGxCamera (before changing camera side)
+// drain the queued vertex jobs, moving morph and directional positions through the locked cache.
 void ProcessDeformQueues(void) {
     DeformQueue* q;
     // Nothing queues two-bone jobs (the skinned draws skin at once), so this loop has no work.

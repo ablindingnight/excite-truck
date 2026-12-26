@@ -389,6 +389,8 @@ void SkipTextControlPrefix(const char** text, u32* color) {
 }
 
 DrawFn gTextDrawFn = DrawTextRun;
+// DrawColoredText, DrawTextJustified, DrawGTextXform and DrawTextScaled1 share this pass.
+// It draws the optional outline first and leaves embedded art for the main pass.
 void DrawOutlinedText(const char* text, GTextFont* font, u32 color, int align, const ValMatrix* xform, f32 x, f32 y,
                       f32 scale, f32 z, f32 xs, f32 spacing) {
     u32 text_color;
@@ -662,6 +664,8 @@ void DrawGTextXform(const char* text, GTextFont* font, u32 color, int align, con
     }
 }
 
+// Aligns and draws the UTF-8 line from PrintfGText2D, with an extra pass
+// if the font has an outline.
 void DrawText2D(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 scale, f32 z, f32 xs) {
     int i;
     u32 text_color;
@@ -706,6 +710,8 @@ void DrawText2D(const char* text, GTextFont* font, u32 color, int align, f32 x, 
     }
 }
 
+// Wraps lines to fit the given width. DrawLoadingScreen draws them at once
+// and DrawFormattedText queues them for the game.
 void DrawWrappedText(const char* text, GTextFont* font, u32 color, int align, int ingame, f32 x, f32 y, f32 maxw,
                      f32 scale, f32 z, f32 xs) {
     const char* text_cursor = text;
@@ -754,6 +760,8 @@ void DrawWrappedText(const char* text, GTextFont* font, u32 color, int align, in
     }
 }
 
+// DrawMarqueeText uses this for vertical text. Each glyph advances down
+// the column, with a separate outline pass when the font has one.
 void DrawVerticalText(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 scale, f32 z) {
     ApplyTextColorOverride(&color);
     f32 y0 = y;

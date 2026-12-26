@@ -467,6 +467,8 @@ inline void UpdateOrbitRole(OrbitCarState* car_state, DeityCar* car) {
     }
 }
 
+// UpdateOrbitPositions uses the gap to the target distance to adjust a car's
+// speed factor and lane. Without a role the factor returns to one.
 static inline void UpdateCar(OrbitCarState* car_state, DeityCar* car) {
     // Update the role; with a role, diff (distance minus the role's target) drives the speed factor ramp, the lane
     // switches and the flags; without one the flags clear and factor is 1.

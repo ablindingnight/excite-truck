@@ -705,6 +705,8 @@ int GetCameraTypeIndex(const char* name) {
 
 #define REGION_MISSING "can't load region sphere - value '%s' is missing!"
 
+// Reads a camera region for LoadCameraFile. The sphere needs a centre,
+// a radius and a list of camera indices.
 int RegionSphere::Load(ValueNode* node) {
     int j;
     int i;

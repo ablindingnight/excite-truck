@@ -534,6 +534,8 @@ int PickRandomGarageCar(int) {
 }
 
 
+// CarPick and ColorPick share this setup for the garage list. It looks up
+// each vehicle and its icons and shows the selected car.
 CarSlotList::CarSlotList(SessionScreen* list, s32* carClassOut, s32* car, StatPanel* panel, CarUIScreen* ui)
     : SlotStrip(list->Count()) {
     pos = this->sel;
@@ -626,6 +628,8 @@ public:
         UIHideGroup(kUIGroupPrompts);
         revealed = 0;
     }
+    // Updates the unlock display for UICustom. The selection sets the car
+    // and message, and the reveal waits for the model to load.
     virtual void Update(void) {
         if (index >= 0 && index < list->Count()) {
             if (index != shown) {

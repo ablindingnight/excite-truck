@@ -94,6 +94,8 @@ struct Writer {
         state = kWriterCreate;
         DebugPrint("rmemcard: Starting to write %db to %s", len, name);
     }
+    // Advances the NAND write for SaveTask::Update as each create, open,
+    // write or close request finishes.
     void Update(void) {
         s32 res;
         switch (state) {

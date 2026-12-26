@@ -231,6 +231,8 @@ struct ZoneCar {
         }
         return r;
     }
+    // ZoneMaster::Reset clears the gate and combo counts for each car and
+    // starts it with three lives and the configured time on its clock.
     void Reset(void) {
         memset(hits, 0, sizeof(hits));
         tC0.start = -999.0f;
@@ -935,6 +937,8 @@ CSubTaskMgr* CreateZoneSubTask(void) { return new ("zstm") ZoneSubTask; }
 extern Tune gZoneTuning;
 void LoadZoneTuneParams(Tune* tuning, ValueNode* node);
 
+// Sets up the gate challenge for CreateZoneMaster, including the levels,
+// race and results overlays and one ZoneCar per entry.
 ZoneMaster::ZoneMaster(const RaceSetup* race)
     : level_timer(0.8f), perfect_level_timer(0.8f), time_gain_timer(1.0f), time_penalty_timer(1.0f),
       expired_bonus_timer(2.0f) {

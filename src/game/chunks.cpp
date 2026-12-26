@@ -438,6 +438,8 @@ void CarChunks::InitColors(void) {
     }
 }
 
+// Steps the bouncing and falling pieces for CarChunks::Update, packing
+// the survivors and their colours at the front of the array.
 void CarChunks::Step(void) {
     // Step active car debris under drag and gravity, bouncing off terrain or sinking once settled.
     f32 dt = GetWorldFrameTime();
@@ -588,6 +590,8 @@ void TerrainChunks::FreeModels(void) {
     }
 }
 
+// Steps the debris for TerrainChunks::Update, testing bounces against
+// the ground and packing the surviving pieces together.
 void TerrainChunks::Step(void) {
     // Step active terrain chunks under drag and gravity, bouncing off terrain or sinking once settled.
     f32 dt = GetWorldFrameTime();

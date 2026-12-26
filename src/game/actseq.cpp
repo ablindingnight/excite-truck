@@ -324,6 +324,8 @@ void ActSeqStartForward(ActionSequence* s) { s->StartForward(); }
 
 void ActSeqStartReverse(ActionSequence* s) { s->StartReverse(); }
 
+// Steps running events for UpdateActionSequences. Outside a run, the highest
+// player lap can enable or disable the sequence.
 void ActionSequence::Update(void) {
     // Running (state 2): update the events still in state 2; once none are, rearm to state 1 (autoReset) or finish (3).
     if (state == 2) {
@@ -650,6 +652,8 @@ public:
         }
         return 0;
     }
+    // Reads a terrain morph for CreateActionSequenceEvent by group name or
+    // index and converts the duration and delay to frames.
     virtual int Load(ValueNode* node) {
         group = 0;
         index = -1;

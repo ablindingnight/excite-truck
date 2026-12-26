@@ -1986,6 +1986,8 @@ void makect(int nc, int *ip, f32 *c)
 
 #define CDFT_RECURSIVE_N 512  /* length of the recursive FFT mode, <= (L1 cache size) / 16 */
 
+// rdft and ddct use this forward complex transform. The length selects
+// a small fixed transform or a larger pass with bit reversal.
 void cftfsub(int n, f32 *a, int *ip, int nw, f32 *w)
 {
     void bitrv2(int n, int *ip, f32 *a);
