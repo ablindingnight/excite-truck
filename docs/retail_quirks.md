@@ -52,6 +52,108 @@ After an event, the score screen could pop up a box for each car unlock and rank
 the end a box that says how to unlock the next difficulty. The switches for these are never set. Unlocked cars and
 the new difficulty are still shown on later screens.
 
+**Computer trucks never overheat and fall more slowly.**
+In the game's tuning file for the computer drivers (`orbit.val`), two settings that every event uses turn on
+"infinite turbo" and "low gravity" for a computer truck unless it is 2400 or more ahead of where it means to be,
+which in practice it never is. So in every event but Crush, a computer truck's engine heat is set back to 0 on every
+step and it can hold turbo as long as it likes, and after 0.3 seconds in the air it falls under normal gravity, where
+your truck falls under 1.7 times gravity. Off the same jump it stays up longer and lands farther. This may be meant:
+the same file's other settings show its author knew which way the test runs. The PC port keeps it as it is. Not
+tested in the game.
+
+**Crush events skip their win message.**
+The win-message timer in a Crush event is built with a length of 0 seconds (the knock-out message timers get 1.5 to
+2.0 seconds). When the last rival is crushed, the timer is never active, so the event ends on the very next update
+and the win banner never appears. Not tested in the game.
+
+**Backing out of the Controller menu can leave the Wii Remote buzzing.**
+Turning rumble on in the Controller menu gives a half-second test buzz. Leaving the menu with the confirm row stops
+every remote's motor; backing out with B does not. So if you press B within that half second, the remote keeps
+buzzing for up to 5 seconds, until the motor's own time limit stops it. Not tested in the game.
+
+**Rain splashes on the Wolf truck change with the camera.**
+On a rainy track, rain splashes off the bodies of the Wolf and its E version, the only trucks made to take them. The
+game works out the rain's direction as seen from the camera but compares it with the truck's body as it sits in the
+world. So how many splashes land, and where they fly, change with the way the camera faces, most when it looks
+sideways or back. Not tested in the game.
+
+**Five trucks are missing one piece of their shadow.**
+A truck's shadow model is drawn in numbered pieces. The test for piece number 32 always says "no" on the Wii, and the
+shadow models of the Blaster, Raven, Razor, Serpent and Summit, and of their E versions, each have one piece with
+that number. So that piece is never drawn, on the truck select screen or in a race. Which piece it is was not looked
+at. Not tested in the game.
+
+**One crash sound loses its tail.**
+All 16 collision sound slots are created with `crash1.sfx` and keep its 1.18-second stop limit when reused for other
+crash sounds. `crash3.sfx` lasts about 1.33 seconds at normal pitch, so roughly its last 0.15 seconds are cut off.
+Not tested in the game.
+
+**A new best race time shows no record pop-up.**
+Setting a new best race time still saves the time and shows it on the records screen, but the code drops the return
+value instead of queuing a pop-up the way the other record paths do. Not tested in the game.
+
+**Backing out of the SD-card song menu keeps the song you moved onto.**
+Moving the cursor in the SD-card song menu applies each highlighted song right away. Although the previous song index
+is saved when the menu opens, nothing reads it back when you press Back, so there is no cancel. Not tested in the
+game.
+
+**Trucks still racing when a race ends may not be ranked.**
+When a race ends, every truck that has not finished is marked, the computer trucks too. The game then sorts the
+results, but its rule for comparing two such trucks says "the other one first" both ways round. So the order those
+trucks are given is whatever the sort happens to leave. Whether the game fixes their places some other way first was
+not checked. Not tested in the game.
+
+**Moving track objects hit as if they were 60 times faster.**
+Some track objects move along a set path. The game works out their speed correctly and then multiplies it by 59.94
+once more before it hands it to the physics. The object itself still moves at the right pace, but a truck that
+touches it meets something that seems to move about 60 times faster than it does, and its turning speed is off too.
+That could show as a harder shove or a louder hit. Not tested in the game.
+
+**Some camera views lose the shake of a track change.**
+When the track changes during a race, the game can shake the camera. In some camera views, the replay's Down and Up
+views among them, the camera code clears the shake just before it would be shown, so those views do not shake. Which
+other views are affected was not checked. Not tested in the game.
+
+**"Pulse" menu text stays steady.**
+Menu text effect 4 (`pulse`, used five times in `styles.val`) draws plain steady colour instead of pulsing; only
+effect 1 (`menu_button`) runs the pulse glow calculation. Not tested in the game.
+
+**A two-player roll call closes when a remote drops out.**
+On the two-player roll call screen, the game is meant to send a player whose remote drops out back to the join
+prompt. But the same code ends the screen on any frame where the first or second remote is missing, so the screen
+closes at once instead. Not tested in the game.
+
+**Effects on moving track objects are left behind.**
+When an effect rides a moving track object, the game multiplies the object's step by the frame time where it should
+divide by it. So the effect gets about 1/3,600 of the object's motion at 60 frames a second, and is left behind
+instead of carried along. Which objects on the disc carry such effects was not checked. Not tested in the game.
+
+**A damaged frame in your own SD-card music can end the song or replay a scrap.**
+If a piece of an MP3 on the SD card is damaged, the player either stops the song (when the damage comes first in a
+batch of frames) or steps on as if the bad piece had the last good piece's length, playing a moment of old sound and
+skipping. Also, a folder inside the music folder whose name ends in ".mp3" is listed as a song. Not tested in the
+game.
+
+**Every other truck has the same icon on the track map.**
+The game stores each truck's driver colour as its map icon and then never uses it: the map draws one icon for the
+truck you are watching and another for every other truck. Whether the map art has an icon for each colour was not
+checked. Not tested in the game.
+
+**Saving can freeze the game if the Wii runs out of file entries.**
+The very first time the game creates its save, if the Wii's system memory has no free file entries left, the game
+shows an error box. But each frame of that box runs the save again, which opens another box on top, one deeper each
+frame, until the game hangs or crashes. It is very rare: the game checks for room before it saves, so the entries
+would have to run out in between. Not tested in the game.
+
+**Effects never get the texture sharpness they ask for.**
+Rain, snow, sparks, skid marks, trails and fire each ask the game to draw their pictures a little sharper or softer
+than usual. The function that should do that ignores the request, so they are all drawn at the normal setting. How
+much this shows was not judged. Not tested in the game.
+
+**Bits of broken wood fall through the ground.**
+When a tree or a sign breaks, its wooden bits fly off and fall. Unlike the other kinds of debris, they never test for
+the ground, so they keep falling through it until they vanish after 5 seconds. Not tested in the game.
+
 ## For modders
 
 ### Five switches that nothing sets
@@ -173,6 +275,124 @@ the car-unlock and rank-up boxes during the count, one in `ScoreAccumulator` for
 unlock the next difficulty, and `gAchievementDemo`, which would make the achievement view count 50 past the saved
 total. That box still appears after a cup, through another path.
 
+### Rivals, trailers, cloth, drones, pickups, mist and jump cameras are still in the code
+
+Several whole or partial systems sit unused behind switches that are never set or files that are not on the disc:
+
+- **Rivals (`carrival`, `carreg`):** `gRivalsEnabled` and `gRivalRatingThreshold` are never set, and the car registry
+  (`gCarRegTable`) is never filled. Turning `gRivalsEnabled` on without filling the registry reaches an empty entry.
+- **Trailers (`raceload`, `trailer`):** trailers are made only for a race type with bit `0x1000` or `0x400`, and none
+  of the four event types has either; no vehicle on the disc sets `is_trailer`. With more than 4 cars, the `0x400`
+  path (one trailer per car) would write past the 8 car slots.
+- **Cloth flags and banners (`fabric`):** a cloth is made only from the old `track.grf` scene file or from a track
+  object with a `fabric` key, and neither is on the disc. Every cloth also needs an `anchor` key, and a missing one
+  stops the game.
+- **Drones, track modifiers and old strip batches (`drone`, `trackmod`, `mlist`):** these run only when `track.grf`
+  is loaded. `mlist` would draw no strips anyway, because `AllocMListDL` always returns 0, and `ScrollingTMH::Add`
+  does not check its 16-entry list.
+- **Pickups (`pickup`):** made only for an event with a `coin_file` key. Only type 1 pickups score (in `betarace`),
+  and all pickups of one type spin in step, because their spin frame comes from the address of the type's record.
+- **Mist (`precip`):** made only for a track effect whose name starts with `mist`; its list has room for 4 and is not
+  checked.
+- **Jump cameras (`jumpcam`):** need a `jump_file` key. Their call to quieten the music is overwritten on every step
+  by `UpdateMusicState`.
+- **Swell maps (`groundvis`):** need a `swlmap.tex`.
+- **Exhaust and camera effects (`smoke`, `cammgr`):** the dark exhaust's `burst` is never raised above 0,
+  `gCrashCameraActive` is only ever set to 0, `gCamMountFrom` and `gCamMountTo` are only ever 0, and
+  `gShakeCamPosition` is never set.
+
+### Four screens that cannot be reached are still linked in
+
+- **Single race track chooser (`multievt`):** opened only from the main menu's debug track item, which
+  `SetUpMainMenu` hides every time, and the menu steps its cursor off hidden items. Inside it, `gUseSoloRace` is
+  always 0, and its layout `track1.lyt` has no `#trackmap` or `#course_name` widget for the map pictures it loads.
+- **Unlock list (`unlkmenu`):** called only under `case 9` of `RunOptionsScreen`, and no options item returns 9. If
+  it were opened, `RepGetRating` always returns 0.
+- **Car tuning menu (`tunemenu`):** called only when the garage car dialog returns 3, which it never does. Backing
+  out of the tuning dialog keeps the slider changes; that may be meant.
+- **In-race garage tweak page (`garagetweak`):** its edit mode is changed only by row 4 of the pause menu's volume
+  screen, whose cursor only ever reaches rows 0 to 2. Its restore-defaults command does not copy the left wheels'
+  values to the right wheels, as its other steps do.
+
+### Dead option switches and unused `gGameFlags` bits
+
+Only bit 0 of `gGameFlags` is ever toggled (`FlagGuard`), so all 15 option bits stay 0 (including the ball's debug
+inputs and AI/sound/sparks test paths). Other switches that stay 0 in retail include `gUseFixedNearFar` (`camproj` /
+`graf` `list1`), `gCarUITrackScene` (`minworld`), `gRaceAbortRequested`, `gShowScore` / `gRecords`,
+`gRoadOpacityImage` and `gSkipLeftoverMaskedDraw`.
+
+### Model drawing pass 0, deform queues and the shift by 32 on a PC
+
+- `DrawAllTexPriorities` starts at pass 0, which draws and clears every texture node list at once, leaving passes 1
+  to 8 and `mrDrawFinalPriority` empty (so band-9 textures draw before shadow volumes and fabric).
+- `drsurf`'s three filled deform queues (formats `0x18`, `0x1A` and `0x1B`) get no work from the disc's models (by a
+  scan of them), and nothing ever adds to the two-bone queue. A mod model in format `0x18` or `0x1A` would be the
+  first to use the queued path, which copies the positions as they are, without the morph or the camera-facing
+  offset.
+- On the Wii, `1 << 32` gives 0, which hides the bit-32 pieces. On a PC processor the same shift usually gives 1,
+  which would draw those pieces whenever the mask's lowest bit is set. Whether the PC port guards this was not
+  checked.
+
+### Input, rumble and material dead ends
+
+- `SetControllerRumbleA`, `SetControllerRumbleB` and `SetControllerForceFeedbackEnabled` are empty; only rumble set C
+  reaches the Wii Remote's motor. `GetControllerInputKind` always returns 3. With `free_shift` on, every player's
+  direct gear buttons would read controller 0; it is off by default and absent from `default.opt`.
+- `ConfirmGarageCar`'s locked-car override requires `buttons[5]` and `buttons[6]` held together, but `rjoy` never
+  writes `buttons[6]`.
+- Per-material texture kinds (2, 5, 6) write `d->flags` in `texture.cpp`, which `drtex` never reads, and
+  `CanShareCachedTextureKind` always returns 1.
+- `water.cpp` computes `deepWaterSubColor` (`deep_water_sub_color`) and passes it to `BeginWaterMaterial`, which
+  ignores its 6th argument and uses a fixed colour.
+- Tree shadows in `xlobj` are filed only in the size 4 grid cells and never moved up to size 8 (the test `t != 1 ||
+  size <= 4` is always false for them), so the larger cells get no tree shadows. Whether that was meant is not known.
+
+### Modding pitfalls and latent crashes
+
+- **Missing Bink movies (`tevbink`):** `OpenBinkMovie` always returns a non-null record, so `missing.bik` is never
+  substituted and an unreadable movie is retried every frame. `IsBinkPlaybackFinished` always returns 0, so a movie
+  widget with `notify` set never closes on its own.
+- **ADPCM audio header check (`spu`):** `GetSpuSample` writes `0xCFFE` into the header right before checking that it
+  equals `0xCFFE`, so a corrupt or non-ADPCM `.sfx` file plays as noise instead of failing.
+- **Options and files (`options`, `file`, `filecd`):** `ParseOptionsFile` copies values into a 16-byte buffer with
+  `strcpy` (safe on `default.opt`, overflows on hand-edited values of 16+ characters). No writable file system exists
+  in retail (`FileCreate` always returns -1), and `ValidateFileEntry` allows index 16 (one past the 16-entry table).
+  On the Wii, `DVDReadAsyncPrio` always returns 1 so `FileCD::Read`'s retry path never runs; a port where it can
+  return 0 makes that path live.
+- **Ground vertex cap and font shutdown (`gmat`, `gtext`):** Exceeding `0x3000` ground vertices silently reuses the
+  last one. If any font is still loaded at `AppShutdown`, `FreeFontTracker` frees a pointer inside the font's own
+  resource, and the memory check stops the game; whether the shipped game ever reaches its shutdown was not checked.
+- **Backwards paths (`pathman`):** Starting an action-sequence path in reverse reads the previous path's length and
+  never wraps a looping path at time 0 (safe in retail because every caller passes `forward = 1`).
+- **Metric default stunt targets (`stats`):** `GetDefaultStat` divides `stats.val` defaults (`350` jump, `250` drift)
+  by the display unit scale, making them more than three times harder on a build whose `units.val` uses metres
+  instead of feet.
+- **Lap titles and unused race overlays (`stdoverlay`, `racing`):** `LapTitleOverlay` draws only on laps 2 and 3, so
+  lap 1 never gets its title and a race of four or more laps would get no last-lap title. In `racing.cpp`, the lap
+  box (`0x40`), damage/hit/standings flags (`0x10`, `0x20`, `0x2000`) and `mode == 1` rows never draw (`IsTimedLap`
+  returns 0, and `NullArenaMaster` is never created).
+
+### Six in-race hint pop-ups are switched off
+
+The game loads six race hints from `popups.val` (good landing, three quake hints, heat jump landing and engine
+overheat) and calls `TryShowPopup` for them, but `TryShowPopup` accepts only IDs 7 and 8 (tutorial pages). None of
+the six race hints ever shows.
+
+### Along two lines through the middle of the world, the ground is read from the wrong side
+
+When the game finds which ground cell a point is in, it rounds toward zero. So in a strip 2 metres wide on the minus
+side of the two centre lines, road, surface and water checks read the next cell over. That only matters where the two
+cells differ. Nothing was measured, and it was not tested in the game.
+
+### Other small things read from the code (not tested in the game)
+
+- Justified text ends a little short of its right edge, because the space is shared out after the last letter too.
+- When a computer truck's way ahead is blocked and the nearest gaps to the left and right are just as far, it picks
+  neither for that moment.
+- At the start of a replay, the first stunt grade pop-up can be missed or shown twice, because the grades from before
+  are kept.
+- In the garage, the caption of the fourth stat bar takes its size from memory that was never set, so it can vary.
+
 ## Also known
 
 These were found earlier:
@@ -199,7 +419,7 @@ These were found earlier:
 | Layout save | `src/game/ovlayout.cpp`, `Layout::Save`; `src/game/file.cpp`, `CreateFileFromName`; `src/game/locale.cpp`, `LocaleUnXlator` | 0x802E353C, 0x80145748, 0x80131294 |
 | Water files | `src/game/waterpool.cpp`, `Load3DWaterPools`, `LoadShallowWater` | names only in main.dol |
 | AI following | `src/game/aicar.cpp`, `ScanAiNearbyCars`, `kNearBudget` | 0x802F9578, 0x80196FCC |
-| AI every second step | `src/game/aidriver.cpp`, `EvaluateBuildQueryCase` | 0x80134A44 |
+| AI every second step | `src/game/aidriver.cpp`, `IsAiUpdateFrame` | 0x80134A44 |
 | Drift sound | `src/game/stunts.cpp`, `DriftTracker` | 0x801581DC |
 | Count-up sounds | `src/game/stunts.cpp`, `CountSound` | 0x8015847C, 0x8015E4A4, 0x8015E754 |
 | `stp` and `cvs` images | `src/game/uiapi.cpp`, `StpImage`, `CvsImage` | vtables 0x8033D528, 0x8033D504 |
@@ -208,3 +428,44 @@ These were found earlier:
 | Engine fire | `src/game/fire.cpp`, `UpdateFireCarEffects`; `src/game/cardmg.cpp` | 0x8018F194, 0x8018EFB0 |
 | Tutorial challenges | `src/game/tutorial.cpp`, `CreateTutorialChallenges`, `FreestyleChallenge` | event codes are sent at 0x8018E368, 0x80185290, 0x80184B50, 0x80155AB4, 0x8014AAB4 |
 | Score-screen switches | `src/game/evpath.cpp`, `ScoreTally`, `ScoreAccumulator`; `src/game/achview.cpp` | 0x802820F8, 0x80281370, 0x80284134 |
+| AI infinite turbo and low gravity | `src/game/orbit.cpp`, `UpdateCar` (inlined in `UpdateOrbitPositions`); `src/game/aicar.cpp`, `UpdateAiCarControls` | 0x80166D0C to 0x80166D6C; 0x80198AB0, 0x80198C30 |
+| Crush win message | `src/game/crushmaster.cpp`, `CrushMaster` (its constructor, inlined in `CreateCrushMaster`) | 0x80172C68 |
+| Controller menu rumble buzz | `src/game/contmenu.cpp`, `MenuDoControlUnified`; `src/game/rjoy.cpp`, `UpdateRumbleMotor` | 0x802634E4, 0x80263550 to 0x8026356C; 0x802E7988 |
+| Rain splashes on Wolf | `src/game/precip.cpp`, `SplashRainOnCars` | 0x802A53B0 |
+| Bit-32 shadow piece and pass 0 | `src/game/model.cpp`, `DrawModelElements`, `DrawModelShadowVolume`, `mrDrawScrollingModelInRange`, `DrawAllTexPriorities` | 0x802C5824, 0x802C7D10, 0x802C7F6C; 0x802C7A60 |
+| Clipped crash sound | `src/game/voicesnd.cpp`, `VoiceSound::Rebind`; `src/game/collisionsound.cpp` | 0x8020B874 |
+| Race-time record pop-up | `src/game/awards.cpp`, `PushCarRaceTime` | 0x801CD7BC |
+| SD song menu Back | `src/game/trackmusic.cpp`, `gTrackMusicPrevIndex` | 0x80211418 |
+| Unfinished race sort | `src/game/recordmgr.cpp`, `CompareRaceResults` | 0x801AEAA4 |
+| Path object 60x velocity | `src/game/pathman.cpp`, `PathMan::Update`; `src/game/path.cpp`, `PathFollower::Eval` | 0x801DAF88, 0x801DB004 to 0x801DB02C |
+| Camera shake cleared | `src/game/cammgr.cpp`, `UpdateCameraTracking` | 0x80267A44, 0x80267A80 |
+| "Pulse" menu text | `src/game/uistyle.cpp`, `DrawStyledText` | 0x8022BAD0 |
+| Six race hint pop-ups | `src/game/popup.cpp`, `TryShowPopup` | 0x801DF080 to 0x801DF098 |
+| Roll call disconnect | `src/game/mroll.cpp`, `JoinLeaveWidget::Update` | 0x80242B1C |
+| Attached emitter lag | `src/game/partemit.cpp`, `UpdateParticleEmitters` | 0x8029F1F8, 0x8029F230, 0x8029F244, 0x8029F264 |
+| SD MP3 bad frame and `.mp3` folder | `src/game/sdmp3.cpp`, `PumpMp3Frames` (inlined in `Mp3ThreadMain`), `ScanMp3Folder` | 0x802EAB28, 0x802EA5D4 |
+| Minimap driver icons | `src/game/trackmap.cpp`, `PrepareTruckIcons` and `TruckDraw::DrawIcon` (both inlined in `DrawTrackMap`) | 0x8001A31C, 0x8001ACEC, 0x8001ACF4 |
+| Ground grid centre strip | `src/game/groundvis.cpp`, `Grid` (inlined in `IsPositionOffRoad`, `GetGroundSurfaceType`, `IsOverWater`) | 0x802B0350, 0x802B045C, 0x802B057C |
+| Full-NAND save re-entry | `src/game/rmemcard.cpp`, `Writer::Update` | 0x802E939C to 0x802E93D0 |
+| Texture LOD bias | `src/game/mrender.cpp`, `SwapTexLodBias`; `src/game/drtex.cpp`, `drGetTextureLodBias` | 0x802C9A4C, 0x802D93E0 |
+| Justified text gap | `src/game/gtext.cpp`, `DrawTextJustified` | 0x802254D8 (caller in `widgets.cpp`) |
+| AI gap tie | `src/game/aiobst.cpp`, `FindGap` (inlined in `FindAIObstacleGap`) | 0x8015FF90, 0x80160020 |
+| Replay grade reset | `src/game/stdoverlay.cpp`, `GradeOverlay::Reset` | 0x8001E964 |
+| Rivals and car registry | `src/game/carrival.cpp`, `gRivalsEnabled`; `src/game/carreg.cpp` | 0x8027AA64, 0x8027AD28 |
+| Trailers | `src/game/raceload.cpp`, `FillCarDefs`; `src/game/trailer.cpp` | 0x801B9188, 0x801B931C |
+| `mlist` strips | `src/game/mlist.cpp`, `FlushRenderQueue`; `src/game/stub15.cpp`, `AllocMListDL` | 0x802CDCCC, 0x802DB2A8 |
+| Pickups and jump cam ducking | `src/game/betarace.cpp`, `CreateBetaMaster`; `src/game/pickup.cpp`, `DrawPickups`; `src/game/jumpcam.cpp`, `menumus.cpp`; `src/game/phob.cpp`, `UpdatePhysicsTick` | 0x8014DFFC, 0x8016826C; 0x80177FD8, 0x80177FE4 |
+| Crash cam and mount blend | `src/game/cammgr.cpp` | 0x802677F0, 0x80268B94, 0x80266580 |
+| Unreachable screens | `src/game/multievt.cpp`; `src/game/popwarn.cpp`, `MenuDoDemo`; `uioptions.cpp`, `garage.cpp`, `garagetweak.cpp`; `src/game/voldash.cpp` (the row 4 case) | 0x80247580 (in `MenuDoDemo`), 0x80239D90, 0x8024E5A4, 0x801DE70C (the restore-defaults code) |
+| `gGameFlags` and dead switches | `src/game/flags.cpp`, `camproj.cpp`, `caruimod.cpp`, `sysupdate.cpp` | 0x8000D7DC, 0x801EA370, 0x8025565C, 0x80127438 |
+| Deform queues | `src/game/drsurf.cpp`, `ProcessDeformQueues` | 0x802D45F4, 0x802D49DC, 0x802D50E8, 0x802D6CA8 |
+| Rumble A/B and input kind | `src/game/rjoy.cpp`, `SetControllerRumbleA`, `GetControllerInputKind` | 0x802E85AC, 0x802E85B0 |
+| Water sub colour | `src/game/gndtex.cpp`, `BeginWaterMaterial` | 0x802DCFCC |
+| Missing Bink and notify | `src/game/tevbink.cpp`, `OpenBinkMovie`, `IsBinkPlaybackFinished`; `src/game/movieinfo.cpp`, `OpenMovieInfo`; `src/game/widgets.cpp` | 0x802ECDC4, 0x802240B8 |
+| ADPCM magic check | `src/game/spu.cpp`, `GetSpuSample` | 0x802E5BEC, 0x802E5BF0 |
+| Options buffer and file checks | `src/game/options.cpp`, `ParseOptionsFile`; `src/game/file.cpp`, `ValidateFileEntry`; `src/game/filecd.cpp`, `FileDisk::Create` | 0x80133CF0; 0x802E3410; 0x802E4070 |
+| Ground cap and font shutdown | `src/game/gmat.cpp`, `AddGMatVertex`; `src/game/gtext.cpp`, `FreeFontTracker` | 0x802B127C; 0x802324D8 |
+| Backwards paths | `src/game/pathman.cpp`, `PathGroup::Start` | 0x801DACD8 to 0x801DAD44 |
+| Metric stunt defaults | `src/game/stats.cpp`, `GetDefaultStat` | 0x8001CB8C |
+| Lap titles and race overlays | `src/game/stdoverlay.cpp`, `LapTitleOverlay::Draw`; `src/game/racing.cpp`, `IsTimedLap` | 0x8001E9B4; 0x80014ADC |
+| Wood chunks | `src/game/chunks.cpp`, `WoodChunks::Step` | 0x80294780 (the function) |
