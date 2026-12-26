@@ -30,7 +30,7 @@ public:
 u8 gSaveSpinnerLit[3];       // which circles are lit
 CardTask* gSaveSpinnerTask;   // the task the saving spinner waits on
 s32 gSaveSpinnerCloseTime;         // when the spinner may close
-s32 gSaveSpinnerPollTime;         // when the task is first polled
+s32 gSaveSpinnerPollTime;         // the task is polled only after this
 u8 gSaveSpinnerDone;          // the task is done
 void (*gMemCardDialogPoll)(void);  // called every poll
 u8 gMemCardRemoved;          // the card was removed
@@ -437,6 +437,8 @@ int UpdateSavingDialog(int* result) {
     return 0;
 }
 
+// Poll of ShowMemoryCardNotFoundDialog's box: closes it with kUIDialogOk while a card is present, which
+// IsMemCardPresent always reports.
 int PollMemCardInserted(int* result) {
     if (IsMemCardPresent()) {
         *result = -2;
@@ -446,7 +448,7 @@ int PollMemCardInserted(int* result) {
 }
 
 // Poll of ShowSettingsCorruptDialog's and ShowOutOfRoomDialog's boxes: closes the box with kUIDialogOk once the card
-// has been seen missing (gMemCardRemoved) and is present again.
+// has been seen missing (gMemCardRemoved) and is present again. IsMemCardPresent always returns 1, so it never does.
 int PollMemCardReinserted(int* result) {
     if (gMemCardDialogPoll) {
         gMemCardDialogPoll();

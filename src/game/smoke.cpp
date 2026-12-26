@@ -51,7 +51,8 @@ public:
 };
 
 // Per-car exhaust state: t counts up to 1 for the next puff, idx steps through gExhaustSmokeOrder, count is the car's
-// exhaust parts, burst is a decaying amount and part is the exhaust part the dark puffs come from.
+// exhaust parts, burst is a decaying amount and part is the exhaust part the dark puffs come from. Nothing sets burst
+// or part after Clear zeroes them, so the dark puffs are never emitted.
 struct ExhaustState {
     f32 t;        // offset 0x0
     u32 idx;      // offset 0x4
@@ -153,8 +154,10 @@ void ResetSmoke(void) {
     gRadiatorSmokeManager->Reset();
 }
 
+// Does nothing.
 void DrawSmoke(int mode) {}
 
+// Only reads the frame time; the cars' smoke is updated by UpdateSmokeEffects, an effects callback.
 void UpdateSmoke(void) {
     if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;
@@ -171,6 +174,7 @@ void SpawnSmallFireSmoke(const ValVec3* position, const ValVec3* velocity) {
     EmitParticles(gMiscSmokeManager->small, position, velocity);
 }
 
+// Does nothing.
 void SpawnExplosionSmoke(const void*, const ValVec3*, f32) {}
 
 // For each active car closer than 10000, updates the engine, exhaust and radiator smoke for its state.
@@ -407,8 +411,8 @@ void ExhaustSmokeMan::InitLight(void) {
     light = CreateParticleSystem(&e, "light exhaust", gSmokeTextureName);
 }
 
-// Makes the "dark exhaust" particle system from smoke.tex: 96 particles living 1.75 s, alpha 0.25 fading out, dark
-// grey (0.15 to 0.3) and growing. Update emits it from the car's part while its burst is above 0.05.
+// Makes the "dark exhaust" particle system from smoke.tex: 96 particles living 1.75 s, alpha 0.25 fading out, dark grey
+// (0.15 to 0.3) and growing. Update would emit it while a burst is above 0.05; none ever is.
 void ExhaustSmokeMan::InitDark(void) {
     PartParams e;
     e.maxParticles = 0x60;

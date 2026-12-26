@@ -381,9 +381,11 @@ void PSys::StepWithForce(const RVec3& ground_org, const RVec3& ground_up, const 
     Step();
 }
 
-// Keeps particles [first, last) out of a box (frame m, half extents half): a particle that ends the step inside
-// is pushed back out through the face it came in by. Optionally returns the weighted mean of the pushed
-// particles (center) and their accumulated push (push).
+// Keeps particles [first, last) out of a box (frame box_frame, half extents half, grown by each radius and 10 in): a
+// particle that ends the step inside is moved onto the face of each axis its previous point (old moved on by the box's
+// vel for one frame, vel / 60) was outside of, or within 0.05 of, on the side its current point is on. Optionally
+// returns the mean of those particles weighted by the squared move (center) and the sum of their moves back times 1000
+// times their masses (push).
 // Inline implementation of PSys::PushFromBox.
 static inline void BoxPush(PSys* sys, const ValMatrix* box_frame, const RVec3& half, const RVec3& vel, int first,
                            int last, RVec3* center, RVec3* push) {
@@ -397,10 +399,10 @@ static inline void BoxPush(PSys* sys, const ValMatrix* box_frame, const RVec3& h
         if (sys->free[i] == 0) {
             continue;
         }
-        f32 w = sys->collision_radii[i];
-        f32 ex = In(10.0f) + (half.x + w);
-        f32 ey = In(10.0f) + (half.y + w);
-        f32 ez = In(10.0f) + (half.z + w);
+        f32 radius = sys->collision_radii[i];
+        f32 ex = In(10.0f) + (half.x + radius);
+        f32 ey = In(10.0f) + (half.y + radius);
+        f32 ez = In(10.0f) + (half.z + radius);
         RVec3 was = sys->pos[i];
         RVec3 p;
         InverseTransformPoint(&p, was, box_frame);

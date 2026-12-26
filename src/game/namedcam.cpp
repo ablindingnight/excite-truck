@@ -62,7 +62,7 @@ struct CamShot {
     f32 fov1;        // offset 0x40
     f32 dur;         // offset 0x44
     f32 start;       // offset 0x48
-    s32 kind;        // offset 0x4C
+    s32 camMode;     // offset 0x4C
 };
 
 static CamShot gNamedCamTransitions[kWorldViewSlots];
@@ -82,7 +82,7 @@ int IsCameraModeAllowed(int mode) {
 f32 GetCamTransitionProgress(int i);
 
 // Starts transition `slot` from pose a to pose b over `dur` (nothing to do when they already match).
-void StartNamedCamTransition(const ValMatrix* from, const ValMatrix* to, int slot, int kind, f32 fovA, f32 fovB,
+void StartNamedCamTransition(const ValMatrix* from, const ValMatrix* to, int slot, int camMode, f32 fovA, f32 fovB,
                              f32 dur) {
     if (FAbs(fovA - fovB) <= FLT_EPSILON) {
         int same = NearZero(PSVECSquareDistance(&from->pos, &to->pos));
@@ -111,23 +111,23 @@ void StartNamedCamTransition(const ValMatrix* from, const ValMatrix* to, int slo
     gNamedCamTransitions[slot].p1.y = to->pos.y;
     gNamedCamTransitions[slot].p1.z = to->pos.z;
     gNamedCamTransitions[slot].fov1 = fovB;
-    gNamedCamTransitions[slot].kind = kind;
+    gNamedCamTransitions[slot].camMode = camMode;
     gNamedCamTransitions[slot].active = 1;
 }
 
 // Name of the default named-camera set (also the format for generated default camera names).
 const char* gDefaultNamedCamName = "rddefault";
 
-// Gives the current pose and field of view of transition slot. Unless its kind is 0x22, the end pose is first taken
-// from GetCamPose. Past the end (or at a negative progress, printed as a clock loop) it gives the end pose and clears
-// active; otherwise it slerps the rotation and lerps the position and fov by Ease(progress).
+// Gives the current pose and field of view of transition slot. Unless its camMode is 0x22 (no camera mode), the end
+// pose is first taken from GetCamPose. Past the end (or at a negative progress, printed as a clock loop) it gives the
+// end pose and clears active; otherwise it slerps the rotation and lerps the position and fov by Ease(progress).
 void InterpolateCameraPose(ValMatrix* out, f32* fov, int slot) {
     f32 t = GetCamTransitionProgress(slot);
-    int kind = gNamedCamTransitions[slot].kind;
-    if (kind != 0x22) {
+    int camMode = gNamedCamTransitions[slot].camMode;
+    if (camMode != 0x22) {
         ValMatrix p;
         f32 f;
-        GetCamPose(slot, kind, &p, &f);
+        GetCamPose(slot, camMode, &p, &f);
         MtxToQuat(p.rot, &gNamedCamTransitions[slot].q1);
         gNamedCamTransitions[slot].p1 = p.pos;
         gNamedCamTransitions[slot].fov1 = f;
@@ -329,7 +329,8 @@ static inline void ResetCam(NamedCam* camera) {
     camera->name[0] = 0;
 }
 
-// Makes sure the default and "house" cameras exist.
+// Makes sure the default and "house" cameras exist; a missing default gets an identity pose and a 90-degree fov. The
+// house camera always gets an 85-degree fov and the name "house"; one added here gets no pose.
 void InitDefaultNamedCams(void) {
     NamedCam* c;
     ResetCam(&gLiveNamedCam);

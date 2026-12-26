@@ -480,6 +480,7 @@ void EndMemoryCardOperation(void) {
 
 void SetNandDialogHost(IMcDialog* h) { gNandDialogHost = h; }
 
+// Always 1.
 int IsMemCardPresent(void) { return 1; }
 
 bool gFirstMemcardRead = true;

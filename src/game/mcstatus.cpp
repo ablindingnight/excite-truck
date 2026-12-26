@@ -34,28 +34,28 @@
 #include "game/keybd.h"
 
 int RunMemCardMenuCheck(int* p);
-int CheckMemCardRetries(int*);
+int PollMemCardStatus(int*);
 inline void SetupMemCardMenuItems(void);
 
   // key
 
 namespace {
 
-// The choice dialog's focus state: accept is focused first; without a custom layout the alternative choice
-// starts focused too.
+// The choice dialog's key handler. Enter selects the first choice. While vertical is set, up and down pick a choice;
+// once it is clear (a custom layout clears it), left and right do. The other pair only silences the key sound.
 class McChoiceState : public UICustomControl {
 public:
     McChoiceState(void) {
         accept = 1;
-        alt = 1;
+        vertical = 1;
     }
     virtual ~McChoiceState(void) {}
     virtual void Enter(void) { UISetMenuIndex(accept == 0); }
-    virtual void Unfocus(void) { alt = 0; }  // 0x60
+    virtual void Unfocus(void) { vertical = 0; }  // 0x60
     virtual int Key(int key) {
         switch (key) {
         case kKeyLeft:
-            if (!alt) {
+            if (!vertical) {
                 UISetMenuIndex(0);
                 UpdateUIPulse(0);
             } else {
@@ -63,7 +63,7 @@ public:
             }
             break;
         case kKeyRight:
-            if (!alt) {
+            if (!vertical) {
                 UISetMenuIndex(1);
                 UpdateUIPulse(0);
             } else {
@@ -71,7 +71,7 @@ public:
             }
             break;
         case kKeyUp:
-            if (alt) {
+            if (vertical) {
                 UISetMenuIndex(0);
                 UpdateUIPulse(0);
             } else {
@@ -79,7 +79,7 @@ public:
             }
             break;
         case kKeyDown:
-            if (alt) {
+            if (vertical) {
                 UISetMenuIndex(1);
                 UpdateUIPulse(0);
             } else {
@@ -92,8 +92,8 @@ public:
         return 1;
     }
 
-    u8 accept;  // offset 0x18
-    u8 alt;     // offset 0x19
+    u8 accept;    // offset 0x18
+    u8 vertical;  // offset 0x19: up and down pick the choice; left and right once clear
 };
 
 // The save progress bar ("mem_bar.art").
@@ -108,7 +108,8 @@ public:
             gArtForget(art);
         }
     }
-    // Left cap, stretched middle and right cap, the filled part drawn over them; a plain bar without art.
+    // The filled part (pictures 3-5, cropped to frac), then the left cap, stretched middle and right cap over it; a
+    // plain bar without art.
     virtual void Draw(void) {
         f32 sx;
         f32 sy;
@@ -413,7 +414,7 @@ public:
         }
         McChoiceState state;
         if (cfg->layout) {
-            state.alt = 0;
+            state.vertical = 0;
         }
         MenuItem items[] = {
             MenuItem("__first", UIMAP_CONTROL, &state, 0, 0),
@@ -454,8 +455,8 @@ public:
             MenuItem("progress", UIMAP_CONTROL, &bar, 0, 0),
             sMenuEnd,
         };
-        retries = 0;
-        MenuDesc desc = {"mc_status.lyt", 0, CheckMemCardRetries, 0, 0};
+        numPolls = 0;
+        MenuDesc desc = {"mc_status.lyt", 0, PollMemCardStatus, 0, 0};
         desc.items = items;
         SkipWindowCloseSound();
         UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
@@ -467,7 +468,7 @@ public:
     u8 layout;           // offset 0x1D: "mc_dialog.lyt" loaded
     u8 bgShown;          // offset 0x1E
     const McDialogCfg* cfg;    // offset 0x20
-    s32 retries;         // offset 0x24
+    s32 numPolls;        // offset 0x24
 };
 
 }  // namespace
@@ -479,13 +480,13 @@ int RunMemCardMenuCheck(int* p) {
     return check && check(p) == 1;
 }
 
-int CheckMemCardRetries(int*) {
+int PollMemCardStatus(int*) {
     SetUiAnimeForward();
     MemCardDialogMgr* m = gMemCardDialogMgr;
-    if (m->retries > 7) {
+    if (m->numPolls > 7) {
         return 1;
     }
-    m->retries++;
+    m->numPolls++;
     return 0;
 }
 

@@ -39,7 +39,7 @@ struct ModeInfo {
     const char* file;  // offset 0x8
     s32 unkC;          // offset 0xC
     u8 default_allow;  // offset 0x10
-    u8 check_names;    // offset 0x11
+    u8 check_names;    // offset 0x11: 1 for career; LoadEves then builds an unused "no name value" line per contest
 };
 
 struct MyoTrack {
@@ -231,6 +231,7 @@ void LoadEves(int mode) {
     SortEves();
     gLoadedTrackCount = gTrackCount;
     gLoadedEventCount = gEventCount;
+    // Career only: builds a "contest has no name value" line for each contest and drops it; nothing tests for a name.
     if (info->check_names) {
         int i;
 

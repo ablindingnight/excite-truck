@@ -459,8 +459,9 @@ void PrepareGroundForView(void) {
     }
 }
 
-// Draws the track: with a graf resource, its terrain chunks and MList through the render queues and model
-// priorities (fewer passes when IsFixedNearFar); else the ground.
+// Draws the track: with a graf resource, its terrain chunks and MList through the render queues and model priorities;
+// else the ground. With IsFixedNearFar it draws list1 instead of list0 and skips queues 1, 2 and 4 with model
+// priorities 2-4, the ground markings, the track object effects, the shadow volumes and the manual fabric.
 void DrawTrackGraf(void) {
     if (gGrafResource) {
         ValMatrix f;
@@ -468,12 +469,12 @@ void DrawTrackGraf(void) {
         DrawTerChunks();
         CalculateBillboardFrame(&f);
         mrSetBillboardBoneVectors(&f);
-        int alt = IsFixedNearFar();
-        CalcMList(alt ? gGrafResource->list1 : gGrafResource->list0, 0, 0, 0, gGrafBoxCullParams[0],
+        int fixedNearFar = IsFixedNearFar();
+        CalcMList(fixedNearFar ? gGrafResource->list1 : gGrafResource->list0, 0, 0, 0, gGrafBoxCullParams[0],
                   gGrafBoxCullParams[1]);
         FlushRenderQueue(0);
         DrawModelPriority(1);
-        if (!alt) {
+        if (!fixedNearFar) {
             PushCameraDepthScale(1.1f);
             FlushRenderQueue(1);
             DrawModelPriority(2);
@@ -488,7 +489,7 @@ void DrawTrackGraf(void) {
         mrSetBillboardBoneVectors(&f);
         FlushRenderQueue(3);
         DrawAllTexPriorities();
-        if (!alt) {
+        if (!fixedNearFar) {
             DrawShadowVolumePass(0);
             DrawManualFabric();
             FlushRenderQueue(4);

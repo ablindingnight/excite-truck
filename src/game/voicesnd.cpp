@@ -88,6 +88,7 @@ public:
         looped = 1;
         Begin();
     }
+    // Replaces the left stream and the sample entry; the right stream, length and maxTime stay the first sample's.
     virtual int Rebind(const char* name) {
         int result = 0;
         SpuSample* created = GetSpuSample(name);
@@ -229,7 +230,8 @@ public:
         }
     }
 
-    // Opens the voice and starts it (once or looped).
+    // Opens the voice and starts it (once or looped). It is marked playing even when no handle opens; only an open
+    // handle resets elapsed.
     void Begin(void) {
         Open();
         if (handle0 != 0) {
@@ -260,8 +262,8 @@ public:
     s32 slot;             // offset 0x40
     s32 frames;           // offset 0x44
     f32 length;           // offset 0x48
-    u32 maxTime;          // offset 0x4C
-    u32 elapsed;          // offset 0x50
+    u32 maxTime;          // offset 0x4C: ms; an unlooped voice stops once elapsed passes it
+    u32 elapsed;          // offset 0x50: ms played (paused or zero-pitch time not counted)
 };
 
 f32 gEffectsVolume = 1.0f;

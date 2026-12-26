@@ -36,7 +36,7 @@ namespace {
 
 // One queued instance.
 struct ObjLoc {
-    u16 kind;   // offset 0x0: rotation index
+    u16 id;     // offset 0x0: the skag point's id; Draw uses its low four bits for the rotation
     RVec3 pos;  // offset 0x4
     f32 scale;  // offset 0x10
 };
@@ -300,7 +300,9 @@ inline MatPlacer::MatPlacer(ValueNode* node, int i) {
     InitializeFromConfig(node, i);
 }
 
-// Spreads the weighted objects over the 128 slots, with gaps when the weights leave room.
+// Spreads the weighted objects over the 128 slots, with gaps when the weights leave room. When the weights add up to
+// more than 128 it first takes 1 off each positive weight in turn, from a random placer, until they fit; the placers
+// keep the lowered weights.
 inline void MatPlacer::Rebuild(void) {
     int total = 0;
     for (int i = 0; i < placers.count; i++) {
@@ -442,7 +444,7 @@ int LayerList::Count(void) {
     return this->count;
 }
 
-// Draws the queued instances with the object's model, each at its position and scale with rotation rots[kind & 15].
+// Draws the queued instances with the object's model, each at its position and scale with rotation rots[id & 15].
 // When scale.dirty is set, the 16 rotations first get a new random scale and yaw. Facing objects then take the
 // billboard frame; others with sway above 0 get rot.y x and z of sway times a sine and cosine of the world time.
 inline void ObjectPlacer::Draw(ValMatrix* x) {
@@ -480,7 +482,7 @@ inline void ObjectPlacer::Draw(ValMatrix* x) {
         for (int k = 0; k < n; k++) {
             ObjLoc* l = &b->data[k];
             x->pos = l->pos;
-            x->rot = this->rots[l->kind & 15].rot;
+            x->rot = this->rots[l->id & 15].rot;
             DrawGroundModel(this->model->surf, x, l->scale);
         }
         b = b->next;
@@ -571,13 +573,13 @@ ObjList* GetPlacedObjectList(SetPlacer* set, u16 id, int layer) {
     return r;
 }
 
-// Adds an instance (pos, kind, scale) to the list from gObjLocAllocator; when no entry can be added it counts the
+// Adds an instance (pos, id, scale) to the list from gObjLocAllocator; when no entry can be added it counts the
 // instance in gObjectsDropped instead.
-void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 kind, f32 scale) {
+void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 id, f32 scale) {
     ObjLoc* l = list->Add(gObjLocAllocator);
     if (l) {
         l->pos = *pos;
-        l->kind = kind;
+        l->id = id;
         l->scale = scale;
     } else {
         gObjectsDropped++;
