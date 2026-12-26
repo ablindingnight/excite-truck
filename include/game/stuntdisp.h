@@ -1,8 +1,7 @@
 #ifndef GAME_STUNTDISP_H
 #define GAME_STUNTDISP_H
 // A stunt pop-up / results line (StuntDisplay) and what hands them out (StuntFactory: the HUD, the results
-// list). betarace implements both; stunts' trackers fill them. Token-identical to betarace.cpp's copies until
-// betarace includes this.
+// list). betarace implements both; stunts' trackers fill them.
 #include "game/common.h"
 #include "game/carbody.h"
 

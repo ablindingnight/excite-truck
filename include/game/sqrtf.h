@@ -1,6 +1,6 @@
 #ifndef GAME_SQRTF_H
 #define GAME_SQRTF_H
-// Single-precision square root wrapper over double sqrt (used by minworld, pickup, and ball).
+// Single-precision square root wrapper over double sqrt.
 #include "types.h"
 
 extern "C" {

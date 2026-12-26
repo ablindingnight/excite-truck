@@ -1,6 +1,6 @@
 #ifndef GAME_STRCAT_H
 #define GAME_STRCAT_H
-// Bounded string append built on SafeStrCopy (used by carmodel, keyboard, locale, res, tevbink, uianime).
+// Bounded string append built on SafeStrCopy.
 #include "game/strcopy.h"
 
 static inline void StrNCat(char* d, const char* s, int n) {

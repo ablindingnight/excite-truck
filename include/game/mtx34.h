@@ -1,7 +1,6 @@
 #ifndef GAME_MTX34_H
 #define GAME_MTX34_H
-// A plain 3x4 matrix (rows of rotation + translation), copied whole (cammgr's camera matrix, trackmap's view,
-// modeinl's copy helper). Plain data.
+// A plain 3x4 matrix (rows of rotation + translation). No file includes this header.
 #include "game/common.h"
 
 struct Mtx34 {

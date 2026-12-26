@@ -1,7 +1,7 @@
 #ifndef GAME_NETCAR_H
 #define GAME_NETCAR_H
-// A network-driven car (netcar.cpp; phob creates them): it extrapolates and blends toward the packets it
-// receives.
+// A network-driven car (netcar.cpp; phystask.cpp creates them): it extrapolates and blends toward the
+// packets it receives.
 #include "game/common.h"
 #include "game/carbody.h"
 

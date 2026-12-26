@@ -1,7 +1,7 @@
 #ifndef GAME_SWFANIM_H
 #define GAME_SWFANIM_H
-// A loaded flash-style animation (swfanim.cpp; widgets' animation widget owns one). Builtin types only, so the
-// raw-typedef widgets.cpp can include it (u32 = unsigned long, u8 = unsigned char).
+// A loaded flash-style animation (swfanim.cpp; widgets' animation widget owns one). It spells out the
+// built-in types: unsigned long for u32, unsigned char for u8.
 
 struct Sw2;
 struct Sw2Item;
