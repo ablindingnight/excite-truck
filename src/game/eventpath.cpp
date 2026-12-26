@@ -74,7 +74,7 @@ static inline int FindByName(const A& items, const char* name) {
     return -1;
 }
 
-// Switches to the career event set, returning the previous mode so LeaveEves can restore it.
+// Switches to the career event set, returning the previous mode so RestoreEventMode can restore it.
 static inline int EnterCareerEves(void) {
     int mode = GetEveMode();
     if (mode != kEveCareer) {
@@ -84,19 +84,6 @@ static inline int EnterCareerEves(void) {
         LoadModeEves(kEveCareer);
     }
     return mode;
-}
-
-// Puts back the eve mode EnterCareerEves returned, unloading the current eves and loading mode's when they differ.
-static inline void LeaveEves(int mode) {
-    int cur = GetEveMode();
-    if (mode != cur) {
-        if (cur != kEveNone) {
-            UnloadEves();
-        }
-        if (mode != kEveNone) {
-            LoadModeEves(mode);
-        }
-    }
 }
 
 s32 GetOracleDifficulty(void);
@@ -267,7 +254,7 @@ void LoadAllSlotPaths(void) {
         }
     }
     gSlotPathsLoaded = 1;
-    LeaveEves(mode);
+    RestoreEventMode(&mode);
 }
 
 // Unloads all four save slots' career and challenge paths; with OptDirectToTrack on, only when they are loaded.
@@ -414,7 +401,7 @@ void AddSneakerHighScores(void) {
         }
     }
     ClearPlayer(0);
-    LeaveEves(mode);
+    RestoreEventMode(&mode);
 }
 
 // Fills a contest reference and finds its event by matching contest_name to the event's name.
@@ -644,7 +631,7 @@ void LoadCareerEventPath(Path* p, int slot, int difficulty) {
         IdentSelectSlot(cur);
     }
     ReleaseEventPathOracle();
-    LeaveEves(mode);
+    RestoreEventMode(&mode);
 }
 
 // Same for a challenge path, from ep_chal.val.
@@ -660,7 +647,7 @@ void LoadChallengeEventPath(Path* p, int slot, int difficulty) {
         IdentSelectSlot(cur);
     }
     ReleaseEventPathOracle();
-    LeaveEves(mode);
+    RestoreEventMode(&mode);
 }
 
 // The next functions look up a contest or bracket by name and answer by its type: 0 for career, 1 for challenge.

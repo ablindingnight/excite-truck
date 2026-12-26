@@ -232,19 +232,25 @@ public: StaticObject(const void* msg, const char* mdl, FacingFn fn, const Shadow
     StaticObject* next;   // offset 0x54
 };
 
+// Sets an ObjDesc's defaults, as both constructors need: no shadow, no sibling or next, drop -10.0f, hasFrame 1,
+// name and model filled with 'a' and handle -1.
+static inline void InitObjectDefaults(ObjDesc* obj) {
+    obj->shadow.model = 0;
+    obj->shadow.extend = 0.0f;
+    obj->shadow.cutoff = 0.0f;
+    obj->shadow.count = 0;
+    obj->sibling = 0;
+    obj->next = 0;
+    obj->drop = -10.0f;
+    obj->hasFrame = 1;
+    memset(obj->name, 'a', sizeof(obj->name));
+    memset(obj->model, 'a', sizeof(obj->model));
+    obj->handle = -1;
+}
+
 // ObjDesc (game/objdesc.h): its inline constructor.
 inline ObjDesc::ObjDesc(int) {
-    shadow.model = 0;
-    shadow.extend = 0.0f;
-    shadow.cutoff = 0.0f;
-    shadow.count = 0;
-    sibling = 0;
-    next = 0;
-    drop = -10.0f;
-    hasFrame = 1;
-    memset(name, 'a', sizeof(name));
-    memset(model, 'a', sizeof(model));
-    handle = -1;
+    InitObjectDefaults(this);
 }
 
 namespace {
@@ -737,17 +743,7 @@ ObstacleDesc::ObstacleDesc(void) {}
 // Sets the defaults: no shadow model, shadow extend, cutoff and count 0, no sibling or next, drop -10.0f, hasFrame 1,
 // name and model filled with 'a' and handle -1.
 ObjDesc::ObjDesc(void) {
-    shadow.model = 0;
-    shadow.extend = 0.0f;
-    shadow.cutoff = 0.0f;
-    shadow.count = 0;
-    sibling = 0;
-    next = 0;
-    drop = -10.0f;
-    hasFrame = 1;
-    memset(name, 'a', sizeof(name));
-    memset(model, 'a', sizeof(model));
-    handle = -1;
+    InitObjectDefaults(this);
 }
 
 // Reads the node's "object" children, in the node's local frame when it has one, as a list linked through sibling

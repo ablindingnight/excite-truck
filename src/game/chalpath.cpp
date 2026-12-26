@@ -482,17 +482,7 @@ public:
             LoadModeEves(m);
         }
     }
-    ~EveModeScope(void) {
-        int now = GetEveMode();
-        if (mode != now) {
-            if (now != kEveNone) {
-                UnloadEves();
-            }
-            if (mode != kEveNone) {
-                LoadModeEves(mode);
-            }
-        }
-    }
+    ~EveModeScope(void) { RestoreEventMode(&mode); }
     int mode;
 };
 

@@ -560,7 +560,7 @@ void TerrainChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int groundFlag
 
 // Loads up to eight models <base>1.mod and on as instance inst, stopping at the first missing one; when remap is not
 // empty, each model's textures are remapped to it first. Unused slots get -1.
-void TerrainChunks::LoadModels(const char* base, int inst, const char* remap) {
+static inline void LoadChunkModels(s32* models, s32& numModels, const char* base, int inst, const char* remap) {
     char name[32];
     for (numModels = 0; numModels < 8; numModels++) {
         SafeSprintf(name, sizeof(name), "%s%d.mod", base, numModels + 1);
@@ -575,6 +575,10 @@ void TerrainChunks::LoadModels(const char* base, int inst, const char* remap) {
     for (int i = numModels; i < 8; i++) {
         models[i] = -1;
     }
+}
+
+void TerrainChunks::LoadModels(const char* base, int inst, const char* remap) {
+    LoadChunkModels(models, numModels, base, inst, remap);
 }
 
 void TerrainChunks::FreeModels(void) {
@@ -700,23 +704,8 @@ void WoodChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int groundFlags, 
     count++;
 }
 
-// Loads up to eight models <base>1.mod and on as instance inst, stopping at the first missing one; when remap is not
-// empty, each model's textures are remapped to it first. Unused slots get -1.
 void WoodChunks::LoadModels(const char* base, int inst, const char* remap) {
-    char name[32];
-    for (numModels = 0; numModels < 8; numModels++) {
-        SafeSprintf(name, sizeof(name), "%s%d.mod", base, numModels + 1);
-        if (!ResourceExists(name)) {
-            break;
-        }
-        if (remap && remap[0]) {
-            RemapModelTexture(name, inst, remap);
-        }
-        models[numModels] = mrModelLoad(name, inst, 0);
-    }
-    for (int i = numModels; i < 8; i++) {
-        models[i] = -1;
-    }
+    LoadChunkModels(models, numModels, base, inst, remap);
 }
 
 void WoodChunks::FreeModels(void) {

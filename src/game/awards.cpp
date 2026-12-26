@@ -442,6 +442,24 @@ int IsStatHandlerOfType(StatHandler* handler, StatType type) {
 
 
 
+// Tests one candidate: when the statistic for event ev at difficulty diff has a value and is better than the best so
+// far (or there is none yet), it becomes the best.
+static inline void UpdateBestAward(u32 type, int ev, int diff, int& bestEv, int& bestD) {
+    Statistic s(IdentGetCurrentSlot(), type, ev, diff);
+    if (s.HasValue()) {
+        if (bestEv < 0) {
+            bestEv = ev;
+            bestD = diff;
+        } else {
+            Statistic b(IdentGetCurrentSlot(), type, bestEv, bestD);
+            if (s.IsBetterThan(&b)) {
+                bestEv = ev;
+                bestD = diff;
+            }
+        }
+    }
+}
+
 inline IntStatHandler::IntStatHandler(u32 type, const StatDesc* d)
     : StatHandler(new ("int_stat") IntStatistic(IdentGetCurrentSlot(), type, d->event, d->difficulty)) {
     int bestEv = -1;
@@ -453,19 +471,7 @@ inline IntStatHandler::IntStatHandler(u32 type, const StatDesc* d)
     for (diff = 0; diff < 3; diff++) {
         for (ev = 0; ev < GetNumEvents(); ev++) {
             if (ev != d->event || diff != d->difficulty) {
-                Statistic s(IdentGetCurrentSlot(), type, ev, diff);
-                if (s.HasValue()) {
-                    if (bestEv < 0) {
-                        bestEv = ev;
-                        bestD = diff;
-                    } else {
-                        Statistic b(IdentGetCurrentSlot(), type, bestEv, bestD);
-                        if (s.IsBetterThan(&b)) {
-                            bestEv = ev;
-                            bestD = diff;
-                        }
-                    }
-                }
+                UpdateBestAward(type, ev, diff, bestEv, bestD);
             }
         }
     }
@@ -487,19 +493,7 @@ inline RealStatHandler::RealStatHandler(u32 type, const StatDesc* d)
     for (diff = 0; diff < 3; diff++) {
         for (ev = 0; ev < GetNumEvents(); ev++) {
             if (ev != d->event || diff != d->difficulty) {
-                Statistic s(IdentGetCurrentSlot(), type, ev, diff);
-                if (s.HasValue()) {
-                    if (bestEv < 0) {
-                        bestEv = ev;
-                        bestD = diff;
-                    } else {
-                        Statistic b(IdentGetCurrentSlot(), type, bestEv, bestD);
-                        if (s.IsBetterThan(&b)) {
-                            bestEv = ev;
-                            bestD = diff;
-                        }
-                    }
-                }
+                UpdateBestAward(type, ev, diff, bestEv, bestD);
             }
         }
     }
