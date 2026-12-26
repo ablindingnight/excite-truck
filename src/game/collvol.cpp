@@ -20,9 +20,7 @@
 
 
 
-// The 3x3 rotation block: copied as one 36-byte struct (word copy), indexed like an array.
-/* The conversion operator is a guess. */
-// The volume description (named as the RigidBody family names it).
+// Static box volume description read by PhobStatic::Init.
 struct BoxVolDesc : BodyDesc {
     ValMatrix mtx;     // offset 0x8
     s32 shape;    // offset 0x38

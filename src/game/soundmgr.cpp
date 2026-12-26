@@ -317,9 +317,9 @@ void SoundManager::Add(GameSound* s) {
     Check();
 }
 
-void SoundManager::Add2(GameSound* s) { Add(s); }
+void SoundManager::Add2D(GameSound* s) { Add(s); }
 
-void SoundManager::Add3(GameSound* s) { Add(s); }
+void SoundManager::Add3D(GameSound* s) { Add(s); }
 
 // Engine, tire squeal, crash, engine start and wind sounds are placed in 3D space.
 int SoundManager::IsPositional(int cls) {
@@ -384,8 +384,8 @@ Sound* SoundManager::Create(const char* desc, int cls) {
     return d;
 }
 
-Sound* SoundManager::Create2(const char* desc, int cls) { return Create(desc, cls); }
+Sound* SoundManager::Create2D(const char* desc, int cls) { return Create(desc, cls); }
 
-Sound* SoundManager::Create3(const char* desc, int cls) { return Create(desc, cls); }
+Sound* SoundManager::Create3D(const char* desc, int cls) { return Create(desc, cls); }
 
 void SoundManager::ReleaseSound(Sound* sound) { sound->Destroy(); }

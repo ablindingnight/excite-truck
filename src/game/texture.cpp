@@ -1,7 +1,7 @@
 // Textures: the 512-slot texture table (reference-counted "TEX "
 // tt_texture resources by name, render targets, the null and lightmap textures) and the mip0 texture
 // cache that streams the full-resolution level of big textures (".tm0") into a 1.5M SimpleHeap by
-// on-screen size, discarding the least useful ones a couple of frames later.
+// texture size and the smallest pixel footprint this frame (lower scores first); victims go two frames after last use.
 // Talks to: drtex (hardware objects), res, gndtex; used by all drawing code.
 #include "game/mrender.h"
 #include "game/drtex.h"
@@ -409,7 +409,7 @@ const char* GetTextureExtractName(const char* name) {
 
 // Returns the gTextureList slot for texture name: a loaded one with the same name and key gains a reference, unless res
 // is given; otherwise a free slot takes res, or the file's header (badtex.tex when it is missing). Empty names
-// and names starting with '.' or '#' give -1 (an empty name of kind 1 means white.tex); a name too long panics.
+// and names starting with '.' or '#' give -1. Empty with kMmtUntexturedBaseLayer uses white.tex. Long names can panic.
 s32 LoadTextureFile(const char* name, s32 key, TTHeader* res, s32 kind) {
     if (strlen(name) >= 16 && !IsSpecialTextureName(name) && !HasPathSlash(name)) {
         GamePanic("texture: \"%s\" is too long (%d >= %d)", name, strlen(name), 16);

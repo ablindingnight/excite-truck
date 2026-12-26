@@ -50,13 +50,13 @@ void TerrainExcavateEnd(void) {}
 void TerrainPickAfterSolLoad(void) {}
 
 // Finds the terrain under screen point (sx, sy); returns 0 when there is none.
-int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* surface_flags, const ValMatrix* cam, int sx, int sy) {
+int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* ground_hint, const ValMatrix* cam, int sx, int sy) {
     ValVec3 dir;
     ValVec3 hit;
     ValVec3 normal;
     ValVec3 p;
     s32 info;
-    s16 local_surface_flags[2];
+    s16 local_hint[2];
     int halfW = gScreenWidth / 2;
     f32 depth = halfW / gProjectionScale;
     ScaleVector(&dir, cam->rot.z, depth);
@@ -65,8 +65,8 @@ int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* surface_flags, co
     f32 dy = -(f32)(sy - gScreenHeight / 2);
     dir.AddScaled(cam->rot.y, dy);
     PSVECNormalize(&dir, &dir);
-    if (surface_flags == NULL) {
-        surface_flags = local_surface_flags;
+    if (ground_hint == NULL) {
+        ground_hint = local_hint;
     }
     f32 step = 10.0f;
     f32 dist = step;
@@ -76,8 +76,8 @@ int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* surface_flags, co
         AddScaledVec3(&p, cam->pos, dir, dist);
         hit = p;
         int back = 0;
-        ResetGroundHint(surface_flags);
-        fail = !GetGroundAt(surface_flags, &hit, &normal, &info);
+        ResetGroundHint(ground_hint);
+        fail = !GetGroundAt(ground_hint, &hit, &normal, &info);
         if (!fail) {
             if (hit.y > p.y) {
                 back = 1;

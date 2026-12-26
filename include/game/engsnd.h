@@ -34,7 +34,7 @@ struct EngineSample {
 
 class EngineSound {
 public:
-    void UpdateSample(f32 engine_rpm, EngineSample* sample, f32 t, f32 vol);
+    void UpdateSample(f32 engine_rpm, EngineSample* sample, f32 throttle, f32 vol);
     EngineSound(CarBody* car);
     virtual ~EngineSound(void);
     static void StartFadeTask(void);

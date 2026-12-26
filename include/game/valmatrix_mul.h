@@ -1,8 +1,8 @@
 #ifndef GAME_VALMATRIX_MUL_H
 #define GAME_VALMATRIX_MUL_H
 
-// Poses placed in frames, as header inlines: panelvol.cpp holds the copies the linker kept, and no function before
-// it calls them.
+// Poses placed in frames, as header inlines: panelvol.cpp holds the copies of MulRigidMtx and
+// CalculateRelativeTransform that the linker kept; gback.cpp holds the copy of ApplyEulerAngles.
 #include "game/common.h"
 #include "game/math_types.h"
 #include "game/mathutil.h"

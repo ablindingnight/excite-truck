@@ -7,14 +7,14 @@
 
 // The torque curve (carbody's BuildEngineTorqueCurve builds it): one parabola above the torque peak and one below it.
 struct EngineCurve {
-    f32 hiA;           // offset 0x0: above the peak, torque = a * x * x + b * x + c
+    f32 hiA;           // offset 0x0: above the peak, hiA * x * x + hiB * x + hiC before falloff and the floor
     f32 hiB;           // offset 0x4
     f32 hiC;           // offset 0x8
     f32 loA;           // offset 0xC: below it
     f32 loB;           // offset 0x10
     f32 loC;           // offset 0x14
     f32 drag;          // offset 0x18: taken off in proportion to x
-    f32 falloffStart;  // offset 0x1C: past this, falloffRate comes off too
+    f32 falloffStart;  // offset 0x1C: above the peak, falloffRate is taken off per rpm past this
     f32 falloffRate;   // offset 0x20
     f32 floor;         // offset 0x24: the least torque above the peak
     f32 peak;          // offset 0x28

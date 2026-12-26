@@ -346,30 +346,30 @@ void Sound3D::Update(Listener* listeners, int n) {
 }
 
 // Starts with gain 0.0f, radius 4.5f and audible set, keeps the vel and pos pointers, creates the device sound with
-// Create3 and adds this to the sound manager when that works; length is the device's, or 0.0f without one.
+// Create3D and adds this to the sound manager when that works; length is the device's, or 0.0f without one.
 Sound3D::Sound3D(const char* name, int cls, ValVec3* vel, ValVec3* pos) : GameSound(name, cls) {
     gain = 0.0f;
     radius = 4.5f;
     audible = 1;
     this->vel = vel;
     this->pos = pos;
-    dev = gSoundManagerPtr->Create3(name, cls);
+    dev = gSoundManagerPtr->Create3D(name, cls);
     if (dev) {
-        gSoundManagerPtr->Add3(this);
+        gSoundManagerPtr->Add3D(this);
     }
     length = dev ? dev->GetLength() : 0.0f;
 }
 
-// Starts with pan 0.0f and depth 1.0f (both marked changed), creates the device sound with Create2 and adds this to
+// Starts with pan 0.0f and depth 1.0f (both marked changed), creates the device sound with Create2D and adds this to
 // the sound manager when that works; length is the device's, or 0.0f without one.
 Sound2D::Sound2D(const char* name, int cls) : GameSound(name, cls) {
     pan = 0.0f;
     panDirty = 1;
     depth = 1.0f;
     depthDirty = 1;
-    dev = gSoundManagerPtr->Create2(name, cls);
+    dev = gSoundManagerPtr->Create2D(name, cls);
     if (dev) {
-        gSoundManagerPtr->Add2(this);
+        gSoundManagerPtr->Add2D(this);
     }
     length = dev ? dev->GetLength() : 0.0f;
 }

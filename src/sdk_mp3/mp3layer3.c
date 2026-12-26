@@ -1345,15 +1345,15 @@ void MP3_WindowShortBlocks(s32* out, s32* in1, s32* in2, s32* in3) {
     out[35] = 0;
 }
 
-/* Polyphase synthesis dispatcher: samples 0 and 16, then mirrored samples 1..15 and 31..17 on win + 1 with src
+/* Polyphase synthesis dispatcher: samples 0 and 16, then mirrored samples 1..15 and 31..17 on win + 1 with pcm
  * advanced by 4 bytes (mode 0, interleaved stereo) or 2 bytes. */
-void MP3_Synthesize32(s32* dst, u8* src, s32 win, s32 mode) {
+void MP3_Synthesize32(s32* ring, u8* pcm, s32 win, s32 mode) {
     if (mode == 0) {
-        MP3_SynthesizeSamples0And16(dst, gMp3SynthesisWindow0And16, win, src, 0x3ff, mode);
-        MP3_SynthesizeMirroredSamples(dst, gMp3SynthesisWindowPairs, win + 1, src + 4, mode);
+        MP3_SynthesizeSamples0And16(ring, gMp3SynthesisWindow0And16, win, pcm, 0x3ff, mode);
+        MP3_SynthesizeMirroredSamples(ring, gMp3SynthesisWindowPairs, win + 1, pcm + 4, mode);
     } else {
-        MP3_SynthesizeSamples0And16(dst, gMp3SynthesisWindow0And16, win, src, 0x3ff, mode);
-        MP3_SynthesizeMirroredSamples(dst, gMp3SynthesisWindowPairs, win + 1, src + 2, mode);
+        MP3_SynthesizeSamples0And16(ring, gMp3SynthesisWindow0And16, win, pcm, 0x3ff, mode);
+        MP3_SynthesizeMirroredSamples(ring, gMp3SynthesisWindowPairs, win + 1, pcm + 2, mode);
     }
 }
 

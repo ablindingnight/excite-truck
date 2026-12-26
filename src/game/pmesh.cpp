@@ -41,7 +41,7 @@ static inline ValVec3* TriNormal(PTri* triangle) {
     return &triangle->n;
 }
 
-// Contact points of a sphere (pos, radius) with the mesh placed at xf (or untransformed). Writes up to
+// Contact points of a sphere (pos, radius) with the mesh placed at mesh_frame (or untransformed). Writes up to
 // *count points to out and returns the number written in *count.
 void FindSphereMeshContacts(PMesh* mesh, const ValVec3* pos, RVec3* out, int* count, const ValMatrix* mesh_frame,
                             f32 radius) {
@@ -150,7 +150,7 @@ void FindSphereMeshContacts(PMesh* mesh, const ValVec3* pos, RVec3* out, int* co
     *count = n;
 }
 
-// Squared distance of p from the line through o along dir (unit).
+// Squared distance of point from the line through origin along dir (unit).
 f32 GetSquaredDistanceToLine(const ValVec3* point, const ValVec3* origin, const ValVec3* dir) {
     ValVec3 d;
     SubtractVec3(&d, *point, *origin);

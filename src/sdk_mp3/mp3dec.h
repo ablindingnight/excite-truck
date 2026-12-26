@@ -159,7 +159,7 @@ void MP3_DCTButterflies8(s32* dst, s32* src, s32* c);
 void MP3_SynthesizeSamples0And16(s32* v, const s32* w, s32 pos, u8* out, s32 mask, s32 mode);
 void MP3_SynthesizeMirroredSamples(s32* v, const s32* w, s32 pos, u8* out, s32 mode);
 void MP3_WindowShortBlocks(s32* out, s32* in1, s32* in2, s32* in3);
-void MP3_Synthesize32(s32* dst, u8* src, s32 win, s32 mode);
+void MP3_Synthesize32(s32* ring, u8* pcm, s32 win, s32 mode);
 void MP3_DCTButterflies16(s32* dst, s32* src, s32* c);
 void MP3_DCTButterflies4(s32* dst, s32* src, s32* c);
 void MP3_DCTButterflies2(s32* dst, s32* src, s32* c);

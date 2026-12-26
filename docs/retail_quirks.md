@@ -229,7 +229,7 @@ the wheel splashes run. The code that reads the files is still there, so a mod c
 Overlay layouts (where on-screen text and pictures sit) can be saved back to a file by a developer tool that is
 still in the game. In the shipped game the save writes nothing, because the game has nowhere to create the file.
 In a build that can write files it would go one step further and stop: writing a layout's text reaches a deliberate
-stop whose debug message reads "LocaleUnXlator - really shouldn't use this in non-DEBUG mode". A port or mod that
+stop whose debug message says the locale code should run only in a debug build. A port or mod that
 gives the game a writable folder should know this.
 
 ### The computer drivers think on every second physics step

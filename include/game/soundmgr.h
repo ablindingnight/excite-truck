@@ -35,13 +35,13 @@ public:
     void SortClasses(void);
     void Check(void);
     void Add(GameSound* s);
-    void Add2(GameSound* s);
-    void Add3(GameSound* s);
+    void Add2D(GameSound* s);
+    void Add3D(GameSound* s);
     int IsPositional(int cls);
     void Remove(GameSound* sound);
     Sound* Create(const char* desc, int cls);
-    Sound* Create2(const char* desc, int cls);
-    Sound* Create3(const char* desc, int cls);
+    Sound* Create2D(const char* desc, int cls);
+    Sound* Create3D(const char* desc, int cls);
     void ReleaseSound(Sound* sound);
     void SetListener(const Listener& listener, int i);
     void SetListenerCount(s32 n);
