@@ -100,7 +100,8 @@ void TrackArtSet(gArtSet* art_set) {
     }
 }
 
-// Removes the set from the list of open sets and frees its node.
+// Removes the set from the list of open sets and frees its node. The set must be on the list: the loop reads each
+// node's set before its null test, so the panic cannot run.
 void UntrackArtSet(gArtSet* art_set) {
     TrackNode* prev = NULL;
     TrackNode* n = gArtSetTrackerList;
@@ -133,8 +134,8 @@ gArtSet* FindArtSetByName(const char* name) {
     return n->set;
 }
 
-// Reads the .tab file: one row a picture, with the columns u0, v0, u1, v1, width and height. A missing file is a
-// fatal error.
+// Reads the .tab file: one row a picture, with the columns u0, v0, u1, v1, width and height. A missing file is a fatal
+// error. The table needs at least one row: the last picture's next is cleared after the loop.
 void LoadArtSetFromTable(gArtSet* art_set, const char* file) {
     if (ResourceExists(file)) {
         StringTable* t = LoadStringTable(file);

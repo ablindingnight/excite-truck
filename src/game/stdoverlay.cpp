@@ -83,7 +83,7 @@ public:
     virtual void Draw(int player, int score);
     virtual void Reset(void);
 
-    s32 grades[kRaceCarSlots];    // offset 0x4
+    s32 grades[kRaceCarSlots];    // offset 0x4: each player's grade at the last Draw; -1 until the first
     GameSound* sound;     // offset 0x24
     Timer popTimer;   // offset 0x28
     Timer fadeTimer;  // offset 0x30
@@ -391,6 +391,8 @@ inline void GradeOverlay::Draw(int player, int score) {
     grades[player] = grade;
 }
 
+// Expires both timers (shared by all players). The remembered grades stay, so after a reset a timer starts only when a
+// player's grade differs from the last one drawn.
 inline void GradeOverlay::Reset(void) {
     fadeTimer.start = -999.0f;
     popTimer.start = -999.0f;
@@ -398,9 +400,9 @@ inline void GradeOverlay::Reset(void) {
 
 inline LapTitleOverlay::~LapTitleOverlay(void) {}
 
-// Notes the time when the player's lap goes up. For 0.8 s after that, on laps up to 3 other than 1 (lap 0 too; and not
-// past the race's laps), draws the two lap title texts (the lap left and right strings, or the final lap ones on the
-// last lap) moving between four layout poses, the keys being at 0, 0.15, 0.65 and 0.8 s.
+// Notes the time when the player's lap goes up. For 0.8 s after that, on laps 2 and 3 (and not past the race's laps),
+// draws the two lap title texts (the lap left and right strings, or the final lap ones on the last lap) moving between
+// four layout poses, the keys being at 0, 0.15, 0.65 and 0.8 s.
 inline void LapTitleOverlay::Draw(int player, int unused) {
     char name[32];
     char leftText[32];

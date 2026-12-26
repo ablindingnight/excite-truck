@@ -29,7 +29,7 @@ struct RaceResult {
     f32 best;    // offset 0x8
     s16 place;   // offset 0xC
     u16 flags;   // offset 0xE
-    s16 x10;     // offset 0x10
+    s16 x10;     // offset 0x10: GetRacePlaceBonus's result (always 0); never read
     s16 bonus;   // offset 0x12
     s16 points;  // offset 0x14
     s16 score;   // offset 0x16
@@ -112,8 +112,8 @@ struct CarLapTable {
 };
 
 struct Lap2 {
-    f32 a;  // offset 0x0
-    f32 b;  // offset 0x4
+    f32 best;  // offset 0x0
+    f32 rate;  // offset 0x4
 };
 
 class RecordMgr {
@@ -197,8 +197,8 @@ int GetEntryPlayerIndex(CarDef* entry) { return entry->flags & 3; }
 
 RaceResult* GetFinishedRaceResult(int i);
 
-// Only in mode 2 with more than 10 entries: passes the place of player 0's finished result (if 1 or more) to the
-// record manager's Bonus.
+// Only in mode 2 with more than 10 entries: passes the place of player 0's finished result (if 1 or more) to the record
+// manager's Bonus. The entry list holds at most kRaceCarSlots (8) cars, so the test never passes.
 void CheckAndApplyBonus(int mode) {
     int ok = mode == 2 && gRaceEntries.count > 10;
     if (ok) {
@@ -286,6 +286,7 @@ int CompareFloatsEpsilon(f32 a, f32 b) {
 
 // qsort order for entry numbers: unfinished results last; among finished ones those with flag 8 after the rest; then
 // the lower score first, then the lower time.
+// Two unfinished results, or two with flag 8, give 1 in either order, never 0.
 int CompareRaceResults(const void* pa, const void* pb) {
     s32 ia = *(const s32*)pa;
     s32 ib = *(const s32*)pb;
@@ -303,7 +304,7 @@ int CompareRaceResults(const void* pa, const void* pb) {
     return !a ? 1 : -1;
 }
 
-f32 GetRaceEntryBestLap(int i, f32* b);
+f32 GetRaceEntryBestLap(int i, f32* rate);
 
 // qsort order for entry numbers: the shorter best lap first; a best lap under 1 counts as 10000.
 int CompareBestLapOrder(const void* pa, const void* pb) {
@@ -390,8 +391,8 @@ void BeginRaceResults(const RaceSetup* setup) {
         }
     }
     for (int i = 0; i < gRaceEntries.count; i++) {
-        gRaceBestLaps[i].a = -1.0f;
-        gRaceBestLaps[i].b = 1.0f;
+        gRaceBestLaps[i].best = -1.0f;
+        gRaceBestLaps[i].rate = 1.0f;
     }
     gRaceResultsLocked = 0;
     gRecordTimeScale = 1000.0f;
@@ -449,7 +450,7 @@ void FinalizeRaceResults(void) {
     }
     if (mode == 1) {
         for (int i = 0; i < gRaceEntries.count; i++) {
-            gRaceBestLaps[i].a = GetRaceBestLap(i, &gRaceBestLaps[i].b);
+            gRaceBestLaps[i].best = GetRaceBestLap(i, &gRaceBestLaps[i].rate);
         }
     }
     qsort(sRaceOrder, gRaceEntries.count, 4, (mode == 1) ? CompareBestLapOrder : CompareRaceResults);
@@ -507,12 +508,12 @@ void FillRaceStandings(RaceStandings* standings) {
     }
 }
 
-// The stored best lap of entry i, and its rate in b.
-f32 GetRaceEntryBestLap(int i, f32* b) {
-    if (b) {
-        *b = gRaceBestLaps[i].b;
+// The stored best lap of entry i, and its rate in rate.
+f32 GetRaceEntryBestLap(int i, f32* rate) {
+    if (rate) {
+        *rate = gRaceBestLaps[i].rate;
     }
-    return gRaceBestLaps[i].a;
+    return gRaceBestLaps[i].best;
 }
 
 RecordMgr* CreateRecordManager(RaceSetup* s) { return new ("RecordMgr") RecordMgr(-1); }

@@ -28,6 +28,7 @@
 
 
 
+// Does not turn: the angle is 0 times 45 degrees.
 void TurnCameraForLookBack(CamRec* cr) {
     CarBody* car = cr->car;
     if (car) {
@@ -43,8 +44,9 @@ void TurnCameraForLookBack(CamRec* cr) {
 
 
 
-// Chase camera: follows the car's camera mount (the second one when the car is flipped), levels the
-// up vector like AdjustCameraForGround, and adds the car's bounce unless snapping.
+// Chase camera: follows the car's camera mount (lookback_head_pos while look_back is set, else head_pos), levels the up
+// vector like AdjustCameraForGround, adds the car's bounce unless snapping, tilts by head_pitch and, while look_back is
+// set, turns half a turn about y.
 void CalculateCameraPoseFromCar(CamRec* c) {
     ValVec3 n;
     ValVec3 pos;
@@ -112,8 +114,8 @@ void CalculateCameraPoseFromCar(CamRec* c) {
 
 
 
-// Camera frame (0x58) = the car-relative frame (0xC0), moved by a lift that follows the car's 0x2458 value;
-// flag 0x260C on the car takes UpdateCameraFrameFromCar instead.
+// Camera frame (0x58) = the car-relative frame (0xC0), moved 0.8 up and along z by wheel 1's mount z less 55 in and
+// 0.1; while the car's look_back is set, UpdateCameraFrameFromCar instead.
 void UpdateCameraFrame(CamRec* cr) {
     CarBody* car = cr->car;
     if (car->look_back) {
@@ -282,10 +284,10 @@ struct CamPreset {
 
 
 // Rotation (0x58, 3x3) from the rotation vector w (axis * angle), Rodrigues' formula; identity for a
-// tiny angle. t goes to 0xBC.
-void UpdateCameraPose(CamRec* cr, const ValVec3& rotation, f32 t) {
+// tiny angle. fov goes to 0xBC.
+void UpdateCameraPose(CamRec* cr, const ValVec3& rotation, f32 fov) {
     SetRotVec(&cr->pose.rot, rotation);
-    cr->fov = t;
+    cr->fov = fov;
 }
 
 

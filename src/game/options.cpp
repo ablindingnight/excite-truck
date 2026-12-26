@@ -48,7 +48,7 @@ struct OptCallback {
 void RemoveOptionSection(int section);
 void HandleOptionEvent(int event);
 void HandleIdentityClear(int slot, int cleared);
-int ParseOptionsFile(const char* name, int quiet, int section);
+int ParseOptionsFile(const char* name, int anyVersion, int section);
 const char* GetSectionName(int section);
 int FindOrCreateOptionItem(OptItem** out, int section, const char* name);
 bool ParseOptionBool(const char* text);
@@ -62,8 +62,8 @@ void OptionsSave(void) { DebugPrint("options.dat"); }
 const char* gDefaultOptionsFileName = "default.opt";
 s32 gOptionsInitialized;           // initialised
 OptionsFile* gOptionsFilePtr;
-s32 gOptionPatchUpCount;           // patch-up count
-OptItem gOptionPatchUps[8];    // patch-ups re-applied after a save loads
+s32 gOptionPatchUpCount;           // patch-up count: LoadOptionsFile sets it to 0 and nothing raises it
+OptItem gOptionPatchUps[8];    // patch-ups copied over the options after a save loads; nothing fills them
 OptCallback gOptionCallbacks[OPT_MAX_CALLBACKS];
 
 int AreOptionsLoaded(void) { return gOptionsFilePtr != 0; }
@@ -316,10 +316,12 @@ int FindOptionSectionIndex(const char* name) {
     return OPT_SECTION_NONE;
 }
 
-// Reads the BOPT resource name line by line: "[SECTION]" switches section, ";", "#" and empty lines are skipped, the
-// first other line must be "version 2" (any line when quiet), and each later "name value" line of section (any section
-// for OPT_SECTION_NONE) is stored as text, type 0. Returns 0 when the resource is missing or the version is wrong.
-int ParseOptionsFile(const char* name, int quiet, int section) {
+// Reads the BOPT resource name line by line: "[SECTION]" switches section (an unknown one is reported and the section
+// stays), ";", "#" and empty lines are skipped, the first other line must be "version 2" (any line when anyVersion),
+// and each later "name value" line of section (any section for OPT_SECTION_NONE) is stored as text, type 0, copied
+// whole (SetOptionString cuts it to 15 characters; this does not). Returns 0 when the resource is missing or the
+// version is wrong.
+int ParseOptionsFile(const char* name, int anyVersion, int section) {
     s32 size = 0;
     u32 info;
     s32 version;
@@ -365,7 +367,7 @@ int ParseOptionsFile(const char* name, int quiet, int section) {
                         DebugPrint("Item %s:%s has no value", GetSectionName(curSection), line);
                     }
                 }
-            } else if ((sscanf(line, "version %d", &version) == 1 && version == 2) || quiet) {
+            } else if ((sscanf(line, "version %d", &version) == 1 && version == 2) || anyVersion) {
                 versionOk = 1;
             } else {
                 DebugPrint("%s: Wrong version", name);

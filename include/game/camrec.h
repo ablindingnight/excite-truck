@@ -108,7 +108,7 @@ void ApplyCamShake(CamShake* s, ValVec3* out, const ValVec3* from, const ValVec3
 FunkyFov* InitFunkyFov(FunkyFov* p);
 void UpdateFunkyFov(FunkyFov* f, s32 now, int paused, int fresh, f32 fov);
 void CalculateEasedPosition(FunkyFov* f, ValVec3* out, const ValVec3* from, const ValVec3* dir, const ValVec3* to);
-void UpdateCameraPose(CamRec* cr, const ValVec3& rotation, f32 t);
+void UpdateCameraPose(CamRec* cr, const ValVec3& rotation, f32 fov);
 void UpdateCameraRumble(CamLink* link, int paused, ValMatrix* pose, const ValVec3* eye, CarBody* car);
 
 // The free camera (cammgr.cpp): its pose and field of view, also the pose saved while tracking.

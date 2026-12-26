@@ -176,7 +176,8 @@ void DrawTextScrollingX(const char* text, GTextFont* font, f32 x, f32 y, f32 a, 
     DrawColoredText(text, font, x0, y, color, align, scale, a, 1.0f);
 }
 
-// Same wrap-around scroll for outlined text, moving along y and wrapping over +-(244 + margin) around the origin.
+// Same wrap-around scroll for vertical (and outlined) text: its scaled width moves along y, wrapping over
+// +-(244 + margin) around the origin.
 void DrawMarqueeText(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 scale, u32 color, int align,
                  f32 speed, f32 t, f32 margin) {
     f32 width = CalculateTextWidth(font, text, 1.0f);
@@ -203,12 +204,13 @@ void DrawMarqueeText(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32
     DrawVerticalText(text, font, color, align, x, y0, scale, a);
 }
 
-// Same wrap-around scroll for text moving along y, wrapping over the 480-high screen plus margin.
+// Same wrap-around scroll for one line of text moving along y (its scaled font height), wrapping over the 480-high
+// screen plus margin.
 void DrawTextScrollingY(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 scale, u32 color, int align,
                  f32 speed, f32 t, f32 margin) {
-    int lines = GetGTextFontHeight(font);
+    int fontHeight = GetGTextFontHeight(font);
     f32 y0 = y + t * speed;
-    f32 height = scale * lines;
+    f32 height = scale * fontHeight;
     f32 l = -240.0f - margin;
     f32 r = 240.0f + margin;
     f32 y1 = y0 - height;
@@ -455,8 +457,9 @@ void SetUIVertex(TVtx* vertex, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w) {
     vertex->v = w;
 }
 
-// Writes value as decimal digits with a comma every three digits, filling the buffer from the end. Values too big
-// for size are clamped to a size-dependent maximum. Returns where the text starts inside buf.
+// Writes value as decimal digits with a comma every three digits, filling the buffer from the end. Values too big for
+// size are clamped to a size-dependent maximum, worked out in 32 bits: from size 15 up the power of ten wraps, so the
+// 16-byte buffers of stunts cap at 1215752191. Returns where the text starts inside buf.
 char* FormatNumberWithCommas(char* buf, int size, u32 value) {
     int n = size - 1;
     int digits = n - (n - 1) / 3;

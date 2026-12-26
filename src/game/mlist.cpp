@@ -121,8 +121,8 @@ public:
 };
 
 struct RenderCtx {
-    u8 vis[0x64];      // offset 0x0
-    s32 mtx[256];      // renderer light-set indices, offset 0x64
+    u8 vis[0x64];        // offset 0x0
+    s32 lightSets[256];  // offset 0x64
 };
 
 struct Surf;
@@ -195,8 +195,8 @@ u8 CheckBoxFrustumCull(const MLBox* box, ValVec4 eye, f32 a, f32 b) {
     return ~code & 0x15;
 }
 
-// qsort order of texture batches: GetTexturePriority, then GetTexturePriority2, then a tex of -1 after the other,
-// then the names (strcasecmp). SortAndInitializeRenderBatches uses it.
+// qsort order of texture batches: GetTexturePriority, then GetTexturePriority2, then a tex of -1 after the other (1
+// whenever a's is -1, even if b's is too), then the names (strcasecmp). SortAndInitializeRenderBatches uses it.
 int CompareMLBatches(const void* pa, const void* pb) {
     const MLBatch* a = (const MLBatch*)pa;
     const MLBatch* b = (const MLBatch*)pb;
@@ -317,6 +317,7 @@ static inline u8 CullBox(const MLBox* box, const u8* vis, const ValVec4& eye, f3
 // Culls list against the camera for this frame and makes it gDrawnMList: fills the light set slots, then a fixed
 // visible byte and one visibility byte per sphere, box (0 unless its sphere shows) and piece (0 unless its flags match
 // its parent's byte); then updates each object and saves the context to gMListScratch for FlushRenderQueue.
+// The identity fill starts at slot n, not n + 1, so it overwrites the last given set; graf passes n = 0.
 void CalcMList(MList* list, int unused, const ValMatrix* mats, int n, f32 a, f32 b) {
     SetScratchOwner("mlist: calc");
     ValMatrix ident;
@@ -324,13 +325,13 @@ void CalcMList(MList* list, int unused, const ValMatrix* mats, int n, f32 a, f32
     ident.Identity();
     RenderCtx* ctx = (RenderCtx*)gScratchBuffer;
     s32 id = AddLightSet(&ident);
-    ctx->mtx[0] = id;
+    ctx->lightSets[0] = id;
     for (int i = 0; i < n; i++) {
-        ctx->mtx[i + 1] = AddLightSet(mats);
+        ctx->lightSets[i + 1] = AddLightSet(mats);
         mats++;
     }
     for (int j = n; j < 256; j++) {
-        ctx->mtx[j] = id;
+        ctx->lightSets[j] = id;
     }
     MLArray<MLSphere> sa = list->a;
     ValMatrix cam = gMListCamera = *GetCameraMatrix();
@@ -388,7 +389,7 @@ void ClearDrawnMList(void) { gDrawnMList = 0; }
 
 void UpdateMatrixSlot(MList* m, int i, const ValMatrix* mtx) {
     RenderCtx* ctx = (RenderCtx*)gScratchBuffer;
-    ctx->mtx[i] = AddLightSet(mtx);
+    ctx->lightSets[i] = AddLightSet(mtx);
 }
 
 void HideMListPiece(MList* list, int piece_index) {
@@ -432,7 +433,7 @@ void FlushRenderQueue(int pri) {
     ctx = (RenderCtx*)gScratchBuffer;
     id = AddLightSet(&ident);
     UseGxLightSet(id);
-    ctx->mtx[0] = id;
+    ctx->lightSets[0] = id;
     cur = 0;
     for (i = r.lo; i < r.hi; i++) {
         MLBatch* e = &ea.p[i];
@@ -455,7 +456,7 @@ void FlushRenderQueue(int pri) {
                         break;
                     }
                 }
-                s32 mt = ctx->mtx[s.mtx];
+                s32 mt = ctx->lightSets[s.mtx];
                 if (cur != mt) {
                     cur = mt;
                     UseGxLightSet(mt);

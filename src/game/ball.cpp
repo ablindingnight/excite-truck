@@ -1,6 +1,7 @@
 // Ball: the "Ball" physics object, a rigid sphere ("ball-volume") parked under the track per car.
-// A player throws it (Drop only runs with debug flag 0x80) ("Arming" -> "Press" status), and it explodes on a hard
-// enough hit, pushing every body within range away ("explode.sfx"). Registered via assoc as an IBallListener.
+// A player throws it (Drop only runs with debug flag 0x80) ("Arming" -> "Press" status), and it explodes on a hit of
+// kind 100 to 999 (the surface number of what it hit), pushing every body within range away ("explode.sfx"). Registered
+// via assoc as an IBallListener.
 // Called by: phystask. Its body table creates the ball with CreateBall. playcar finds the ball through assoc
 // and sends it input as an IBallListener.
 #include "game/mem.h"
@@ -400,9 +401,9 @@ void Ball::Update(void) {
         resetPending = 0;
     }
     if (state == 0 && timer < GetBallPhysicsTime()) {
-        u32 model = GetRaceCarRec(car)->type;
+        u32 carType = GetRaceCarRec(car)->type;
         int st = 1;
-        if (model == 'ACAR') {
+        if (carType == 'ACAR') {
             st = 2;
         }
         state = st;

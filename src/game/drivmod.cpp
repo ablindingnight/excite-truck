@@ -61,7 +61,7 @@ struct DriverModel {
     Joint* rhand;       // offset 0x24
     Joint* hand;        // offset 0x28
     u8 pad2C[0x4];
-    f32 yaw;         // offset 0x30
+    f32 pitch;       // offset 0x30: "butt"'s tilt about X, added to the seat's and bone 0's X turns
     ValMatrix body;       // offset 0x34
     ValMatrix wheelMtx;   // offset 0x64
     ValMatrix rest;       // offset 0x94
@@ -86,7 +86,7 @@ static inline void LerpS(ValVec3* out, const ValVec3& a, const ValVec3& b, f32 t
     out->Set(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t), Lerp(a.z, b.z, t));
 }
 // Builds the driver for a skeleton with a "butt" helper (0 without one): makes the wheel and hand joints, loads
-// driver01.mod, takes the seat offset and yaw from "butt", and makes a 7-point ragdoll from bones 4 to 9 and a point
+// driver01.mod, takes the seat offset and pitch from "butt", and makes a 7-point ragdoll from bones 4 to 9 and a point
 // 50 in below bones 7 and 4, held to the seat frame, to the steering wheel at the hands, and to the body.
 DriverModel* CreateFullBodyDriverModel(const char* name, int skel, int inst) {
     gDriverModelName = name;
@@ -121,7 +121,7 @@ DriverModel* CreateFullBodyDriverModel(const char* name, int skel, int inst) {
     driver_model->butt = butt->pos;
     f32 by = butt->rot.y.y;
     f32 bz = butt->rot.y.z;
-    driver_model->yaw = atan2(bz, by);
+    driver_model->pitch = atan2(bz, by);
     driver_model->butt.x -= bones[0].rest.pos.x;
     driver_model->butt.y -= bones[0].rest.pos.y;
     driver_model->butt.z -= bones[0].rest.pos.z;
@@ -332,7 +332,7 @@ static inline void OffsetOrigin(ValMatrix* m, const ValVec3* p) {
     AddVec3(&m->pos, m->pos, off);
 }
 // Draws the driver of car (nothing unless show and d are set): sets gear_gate_x/y from the gear, turns the steering
-// wheel by steer_amount (60 degrees each way), tilts the seat frame by sway and yaw, steps the ragdoll, bends
+// wheel by steer_amount (60 degrees each way), tilts the seat frame by sway and pitch, steps the ragdoll, bends
 // bone 3 by sway and steering, aims bones 4 to 9 at its points, and draws the model.
 void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     ValMatrix pose[32];
@@ -405,7 +405,7 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     f32 roll = -car->sway_angle.x;
     f32 lim = DegToRad(10.0f);
     roll = Clamp(roll, -lim, lim);
-    SetRotVec(rot, RVec3(car->sway_angle.z + d->yaw, 0.0f, roll));
+    SetRotVec(rot, RVec3(car->sway_angle.z + d->pitch, 0.0f, roll));
     Mat3Mul(&d->rest.rot, &rot, &d->body.rot);
     d->rest.pos = d->body.pos;
     ComputeJointWorldMatrix(&d->wheelMtx, d->wheel, &m);
@@ -440,7 +440,7 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     ComputeRiderBonePoses(pose, pts, links.l, 6, bones, &m);
     AddScaledVec3(&pose[9].pos, pose[9].pos, pose[8].rot.x, In(3.0f));
     AddScaledVec3(&pose[6].pos, pose[6].pos, pose[5].rot.x, In(3.0f));
-    TurnEuler(&pose[0].rot, RVec3(d->yaw, 0.0f, 0.0f));
+    TurnEuler(&pose[0].rot, RVec3(d->pitch, 0.0f, 0.0f));
     ValVec3 root = pose[0].pos;
     for (int i = 0; i < n; i++) {
         pose[i].pos.x -= root.x;
