@@ -138,7 +138,7 @@ inline void FillTimeRecordRows(CarPickScreen* s) {
     memset(s->names, 0, sizeof(s->names));
     memset(s->rows, 0, sizeof(s->rows));
     for (int i = 0; i < MinI(s->all->Count(), 6); i++) {
-        SafeStrCopy(s->names[i].name, s->all->Get(i)->Name(), 0x20);
+        SafeStrCopy(s->names[i].name, s->all->Get(i)->Name(), 0x20);  // 32 bytes including NUL
         s->names[i].state = i == s->cur ? 6 : 7;
     }
     int unlocked = 0;

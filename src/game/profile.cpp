@@ -367,7 +367,7 @@ void InitializePlayerProfiles(int emptyAvailable) {
             gProfileSlotAvailable[slot] = emptyAvailable;
         } else {
             char key[100];
-            SafeSprintf(key, 100, "PlayerName:%d", slot + 1);
+            SafeSprintf(key, 100, "PlayerName:%d", slot + 1);  // 100 bytes including NUL
             const char* src = GetLocalizedString(key);
             SafeStrCopy(name, src, 18);
             FormatIntegerBuffer(description, 100, AchievementsGetForSlot(0, slot));

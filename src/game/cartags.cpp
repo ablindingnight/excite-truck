@@ -67,7 +67,7 @@ void DrawCarGemIcon(int car, int gem, f32 t) {
     f32 size;
     position.y += 2.5f;
     TransformWorldToScreen(&position, &scr);
-    color = AlphaRGB(LerpRange(1.0f, 0.0f, 1.0f, 0.0f, t), 0xFFFFFF);
+    color = AlphaRGB(LerpRange(1.0f, 0.0f, 1.0f, 0.0f, t), 0xFFFFFF);  // white RGB
     size = LerpRange(1.0f, 0.0f, 24.0f, 14.0f, t);
     if (IsScreenPointVisible(&scr, 0.0f)) {
         DrawGArtPictureAt(gCarTagGemArt, gem, scr.x - 0.5f * size, scr.y - 0.5f * size, 0.0f, size, size, color);

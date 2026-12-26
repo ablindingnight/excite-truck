@@ -214,7 +214,7 @@ void InitializeWiiControllers(void) {
     KPADInit();
     while (WPADGetStatus() != 3) {
     }
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {  // controller channels 0 to 3
         gOldWpadConnectCallbacks[i] = WPADSetConnectCallback(i, HandleWpadConnect);
     }
     RegisterResetCallback(HandleWPADShutdown, "Joy");

@@ -330,7 +330,7 @@ void CrashMode::Update(void) {
     CarBody* race_car;
     int done;
     CrashState* crash_state;
-    if (GetPhysicsRaceOpts()->type & 0x4000) {
+    if (GetPhysicsRaceOpts()->type & 0x4000) {  // this bit disables CrashMode updates
         return;
     }
     for (i = 0; i < gCarBodyCount; i++) {

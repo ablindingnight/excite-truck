@@ -402,7 +402,7 @@ void DrawRaceFrame(void) {
     DrawWhiteout();
     DrawLetterboxBars(0);
     if (GetWorldFadeAlpha() && IsLoadingDone()) {
-        FillScreen(GetWorldFadeAlpha() << 24);
+        FillScreen(GetWorldFadeAlpha() << 24);  // alpha in the high byte
     }
     FinishRenderFrame();
     GetViewCount();

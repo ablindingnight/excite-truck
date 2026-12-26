@@ -438,7 +438,7 @@ void copy_16_to_16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst,
             int n = w;
             do {
                 u16 pixel = *src_pixel++;
-                *dst_pixel++ = (pixel & 0x1F) | ((pixel >> 1) & 0x7FE0);
+                *dst_pixel++ = (pixel & 0x1F) | ((pixel >> 1) & 0x7FE0);  // blue in the low five bits
             } while (--n > 0);
             src_pixel += sskip;
             dst_pixel += dskip;
@@ -489,7 +489,7 @@ void CopyCanvas32To32(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
     }
     u32* src_pixel = GetCanvasPixel32(src, x0, y0);
     u32* dst_pixel = GetCanvasPixel32(dst, dx, dy);
-    int sskip = (src->stride - w * 4) / 4;
+    int sskip = (src->stride - w * 4) / 4;  // four bytes per pixel
     int dskip = (dst->stride - w * 4) / 4;
     do {
         int n = w;
@@ -611,7 +611,7 @@ void AlphaBlitCanvas4444To16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCa
             do {
                 u16 pixel = *src_pixel++;
                 int alpha = ((pixel >> 8) & 0xF0) >> 4;
-                u32 inv_alpha = 15 - alpha;
+                u32 inv_alpha = 15 - alpha;  // maximum four-bit alpha
                 u8 r = (inv_alpha * ((*dst_pixel >> 7) & 0xF8) + alpha * ((pixel >> 4) & 0xF0)) / 15;
                 u8 g = (inv_alpha * ((*dst_pixel >> 2) & 0xF8) + alpha * (pixel & 0xF0)) / 15;
                 u8 b = (inv_alpha * ((*dst_pixel & 0x1F) << 3) + alpha * ((pixel & 0xF) << 4)) / 15;
@@ -710,7 +710,7 @@ static inline u32 BlendCanvasARGBPixel(u32 src_pixel, u32 dst_pixel) {
     } else {
         u32 inv_alpha = RemainingOpacity(alpha);
         u8 r = dst_pixel >> 16;
-        r = (inv_alpha * r + alpha * ((src_pixel >> 16) & 0xFF)) >> 8;
+        r = (inv_alpha * r + alpha * ((src_pixel >> 16) & 0xFF)) >> 8;  // mask to one color byte
         u8 g = dst_pixel >> 8;
         g = (inv_alpha * g + alpha * ((src_pixel >> 8) & 0xFF)) >> 8;
         u8 b = (inv_alpha * (dst_pixel & 0xFF) + alpha * (src_pixel & 0xFF)) >> 8;
@@ -855,7 +855,7 @@ void DrawStampFrame(gxStamp* st, int x, int y, int frame, u16* pal) {
     colStart = c->bounds.left - ox < 0 ? 0 : c->bounds.left - ox;
     colEnd = st->w < c->bounds.right - ox ? st->w : c->bounds.right - ox;
     if (pal) {
-        if (c->fmt == 3) {
+        if (c->fmt == 3) {  // RGB555 canvas
             lut = pal;
         } else {
             lut = pal + 0x100;

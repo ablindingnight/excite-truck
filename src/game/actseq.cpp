@@ -233,7 +233,7 @@ inline void ASText::Draw(void) {
             }
         }
         u32 color = AlphaRGB(alpha, 0xFFFFFF) & ~0xFF;
-        DrawFormattedString(1.2f, color, 12, 0.0f, 130.0f, "%s", title);
+        DrawFormattedString(1.2f, color, 12, 0.0f, 130.0f, "%s", title);  // top center
         char buf[0x40];
         SafeStrCopy(buf, text, 0x40);
         f32 y = 100.0f;
@@ -277,7 +277,7 @@ int ActionSequence::Load(ValueNode* node) {
         DebugPrint("ActionSequence: required value \"name\" is not present in the table");
         return 0;
     }
-    SafeStrCopy(name, node->GetValue("name"), 0x14);
+    SafeStrCopy(name, node->GetValue("name"), 0x14);  // 20 bytes including NUL
     ValueNode* child;
     for (int i = 0; (child = node->GetChildAt(i)) != 0; i++) {
         if (strcasecmp(child->GetName(), "event") == 0) {
@@ -1398,7 +1398,7 @@ void Obstacle_ASE::Update(void) {
         for (int i = 0; i < bodies.count; i++) {
             bodies[i]->Respawn();
         }
-        state = 3;
+        state = 3;  // action finished
     }
 }
 
@@ -1656,7 +1656,7 @@ Text_ASE::~Text_ASE(void) { state = 0; }
 
 int Text_ASE::Load(ValueNode* node) {
     length = node->GetFloat("length", 5.0f);
-    SafeStrCopy(title, node->GetString("title", ""), 0x40);
+    SafeStrCopy(title, node->GetString("title", ""), 0x40);  // 64 bytes including NUL
     SafeStrCopy(text, node->GetString("text", ""), 0x40);
     state = 1;
     return 1;

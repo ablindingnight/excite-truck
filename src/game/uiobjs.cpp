@@ -81,7 +81,7 @@ void UIObjectsImpl::DrawImage(const char* name, u32 flags, int color, f32 x, f32
         } else if (flags & 4) {
             x -= 0.5f * w;
         }
-        if (flags & 0x40) {
+        if (flags & 0x40) {  // align to the bottom
             y += h;
         } else if (flags & 0x10) {
             y += 0.5f * h;

@@ -138,7 +138,7 @@ void SyncProfileEffectsVolume(int ident, int event) {
         break;
     case kIdentPreSave:
     case kIdentLeaving:
-        GetOrSetOptionFloat(4, "effects_volume", &v);
+        GetOrSetOptionFloat(4, "effects_volume", &v);  // SOUND section
         SetOptionFloatValue(ident + 0xC, "player_sfx_vol", v);
         break;
     case kIdentCleared:

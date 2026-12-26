@@ -350,10 +350,10 @@ void CheckReadHuff8Bundle(Bundle8011 *bundle, BitReader8011 *bits, BinkColorTree
         u32 word = *next;
         len = (value | (word << count)) & (0xFFFFFFFFU >> (32 - width));
         value = word >> (width - count);
-        count = count + 32 - width;
+        count = count + 32 - width;  // bits per input word
         next++;
     } else {
-        len = value & (0xFFFFFFFFU >> (32 - width));
+        len = value & (0xFFFFFFFFU >> (32 - width));  // start with all 32 bits set
         value >>= width;
         count -= width;
     }
@@ -387,8 +387,8 @@ void CheckReadHuff8Bundle(Bundle8011 *bundle, BitReader8011 *bits, BinkColorTree
             w = trees->maxBits[last];
             if (count >= w) {
                 e = trees->lookup[last][value & (ones >> (32 - w))];
-                last = trees->symbols[last][e & 15];
-                e >>= 4;
+                last = trees->symbols[last][e & 15];  // low nibble indexes the symbol
+                e >>= 4;  // remaining bits give the code length
                 value >>= e;
                 count -= e;
             } else {
@@ -1272,7 +1272,7 @@ u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u3
     } else {
         readColors = NewCheckReadHuff8Bundle;
     }
-    OpenReadBundle(bufs[0], &types, 0x200, width, 4, 1, 0);
+    OpenReadBundle(bufs[0], &types, 0x200, width, 4, 1, 0);  // 512 values before the width term
     OpenReadBundle(bufs[1], &subTypes, 0x200, width >> 1, 4, 1, 0);
     OpenReadBundle(bufs[2], &colors, 0x200, width, 8, 64, 0);
     OpenReadBundle(bufs[3], &pattern, 0x200, width, 8, 8, 0);
@@ -4602,7 +4602,7 @@ void readlossy(s8* block, BitReader8011* bits, u32 limit) {
         for (i = 0; i < nzCount; i++) {
             if (avail == 0) {
                 bit = *next;
-                avail = 31;
+                avail = 31;  // one bit used from the new word
                 next++;
                 value = bit >> 1;
             } else {

@@ -301,7 +301,7 @@ public:
             const char* label = "Accept";
             if (image2) {
                 DrawImageFrame(image2, 0, 4.0f + (ax + 0.5f * CalculateTextWidth(font2, label, 1.0f)), 3.0f + ay, 0.0f);
-                PrintFormattedText(font2, 0xFFFFFFFF, 9, ax, ay, 0.0f, 0.5f, 1.0f, "%s", label);
+                PrintFormattedText(font2, 0xFFFFFFFF, 9, ax, ay, 0.0f, 0.5f, 1.0f, "%s", label);  // align top left
             } else {
                 PrintFormattedText(font2, 0xFFFFFFFF, 0xC, ax, ay, 0.0f, 0.5f, 1.0f, "%s - Accept", "A");
             }

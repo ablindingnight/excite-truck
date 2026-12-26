@@ -169,7 +169,7 @@ void ShuffleTrackMusic(void) {
         gTrackMusicShuffle.Push(i);
     }
     for (i = 0; i < gTrackMusicShuffle.count; i++) {
-        long index = RandomInt(6, gTrackMusicShuffle.count);
+        long index = RandomInt(6, gTrackMusicShuffle.count);  // camera shake and music share this random stream
         Swap(gTrackMusicShuffle[i], gTrackMusicShuffle[index]);
     }
     gTrackMusicShuffleIndex = 0;

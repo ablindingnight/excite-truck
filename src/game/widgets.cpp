@@ -1146,7 +1146,7 @@ SpinCtl::SpinCtl(int x, int y, OptionValue* target, int style_id, int left, int 
 void SpinCtl::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
         focus = window->AddMenuEntry(token, this);
-        AddNotify(1, focus, 4);
+        AddNotify(1, focus, 4);  // watch four bytes
     }
 }
 // Draws the label and, if the two arrow positions differ, an arrow at each end, each only when the target can still
@@ -4304,7 +4304,7 @@ void TopTabDisplay::Draw(void) {
             textX = nextX + (width / 2.0f);
             textY = rowY - (frameHeight / 2.0f);
             unsigned int color = active ? -1U : 0xFF707070U;
-            DrawColoredText(text, font, textX, textY, color, 0x14, (1.0f), (0.0f), (1.0f));
+            DrawColoredText(text, font, textX, textY, color, 0x14, (1.0f), (0.0f), (1.0f));  // center on both axes
             nextX += width;
             DrawArtPictureAtPosition(frame, 2, nextX, rowY, (0.0f));
             nextX += ((9.0f) + lastWidth);

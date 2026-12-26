@@ -1565,7 +1565,7 @@ void ZoneMaster::DrawLevel(int p, ZoneCar* zone_car) const {
                 TextElem m;
                 m = *it;
                 m.scale *= 0.3f;
-                m.color = 0xFFFFFF;
+                m.color = 0xFFFFFF;  // transparent white
                 it->DrawBlendedElement(&m, a, "PERFECT LEVEL");
             }
             ArtElem* star = mainLyt->FindArt("perfect_star_art");

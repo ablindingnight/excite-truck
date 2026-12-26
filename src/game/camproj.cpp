@@ -74,7 +74,7 @@ void ReleaseTrackGrafLists(void) { ClearGrafLists(); }
 // Black for a size class 2 event, else 0xFFC9C9EA.
 void SetWorldClearColor(void) {
     if (gRaceCameraProjection.large) {
-        SetRenderClearColor(0xFF000000);
+        SetRenderClearColor(0xFF000000);  // opaque black
     } else {
         SetRenderClearColor(0xFFC9C9EA);
     }

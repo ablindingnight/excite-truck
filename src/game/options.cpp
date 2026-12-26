@@ -454,7 +454,7 @@ void HandleIdentityClear(int slot, int cleared) {
     switch (cleared) {
     case 0:
         DebugPrint("Opt: Identity called to say that %d was cleared", slot);
-        RemoveOptionSection(slot + 12);
+        RemoveOptionSection(slot + 12);  // player sections start at 12
         break;
     }
 }

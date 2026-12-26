@@ -298,7 +298,7 @@ inline void OverheatOverlay::Draw(int player, int unused) {
             if (text_elem && b) {
                 item.InterpolateElement(text_elem, b, LerpRange(1.0f, 1.4f, 0.0f, 1.0f, gPhysicsTime - s->start));
                 item.color = LerpPackedColor(text_elem->color, b->color, PulseFast());
-                item.color &= 0xFFFFFFu;
+                item.color &= 0xFFFFFFu;  // retain RGB without alpha
                 u32 aBits = (u32)alpha << 24;
                 item.color |= aBits;
                 u32 glowColor = LerpPackedColor(b->color, text_elem->color, PulseFast());

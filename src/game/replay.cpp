@@ -420,7 +420,7 @@ void RunDebugReplay(void) {
             FormatAndPrintText(1.0f, 0xFFFFFFFF, 10, x, y, "%1.1f", t);
             y += -25.0f;
             if (IsScriptRecording()) {
-                FormatAndPrintText(1.0f, 0xFFFF0000, 10, x, y, "R");
+                FormatAndPrintText(1.0f, 0xFFFF0000, 10, x, y, "R");  // align top right
             }
             y += -25.0f;
             if (!IsScriptRecording()) {

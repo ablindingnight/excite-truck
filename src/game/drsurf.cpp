@@ -178,7 +178,7 @@ static inline void Skin2(const SkinVtx* v, ValVec3* out, int n) {
 void DrawSurfClr16Tex(Surf* s) {
     GXSetArray(GX_VA_POS, s->verts, 0xC);
     GXSetArray(GX_VA_CLR0, s->attr, 2);
-    GXSetArray(GX_VA_TEX0, s->uv, 4);
+    GXSetArray(GX_VA_TEX0, s->uv, 4);  // four-byte texture coordinate stride
     GXCallDisplayList(s->dl, s->dlSize);
 }
 
@@ -204,7 +204,7 @@ void DrawSkinnedSurfTwoTex(Surf* s) {
     ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (out) {
         Skin2(v, out, n);
-        GXSetArray(GX_VA_POS, out, 0xC);
+        GXSetArray(GX_VA_POS, out, 0xC);  // 12 bytes per position
         GXSetArray(GX_VA_TEX0, s->uv, 4);
         GXSetArray(GX_VA_TEX1, s->attr, 4);
         GXCallDisplayList(s->dl, s->dlSize);

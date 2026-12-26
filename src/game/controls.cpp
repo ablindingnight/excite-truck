@@ -322,7 +322,7 @@ Binding input;
 ControlValueTableHandle table;
 input.pad = controller;
 input.latched = 0;
-table = controller + 8;
+table = controller + 8;  // offset from the CONTROL section
 for (int i = 0; i < 29; i++) {
     const ControlActionDescriptorFields* defaults = FindDefaultControl(all_controls[i].key);
     if (defaults) {

@@ -310,7 +310,7 @@ inline void CarBody::ListDamageParts(CarDrawState* draw_state) {
     DamagePart* part_desc = gDamageParts;
     f32 t = gPhysicsTickAlpha;
     draw_state->nParts = 0;
-    for (i = 0; i < 17; i++) {
+    for (i = 0; i < 17; i++) {  // damage part slots
         if (joint_state->on && joint_state->state != kPartIntact && joint_state->state != kPartStaysAttached) {
             if (joint_state->state == kPartGone) {
                 draw_state->model_flags &= ~(1 << part_desc->bit);
@@ -647,7 +647,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
                                 joint_state->valid = 0;
                             }
                         } else {
-                            int roll = RandomInt(4, 10);
+                            int roll = RandomInt(4, 10);  // stream 4: race-seeded RNG (damage, weather, etc.)
                             if (joint_state->state == kPartHanging) {
                                 if (roll < 2) {
                                     joint_state->state = kPartGone;

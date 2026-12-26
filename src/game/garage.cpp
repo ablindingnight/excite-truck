@@ -655,7 +655,7 @@ public:
                 }
                 const char* text = GetLocalizedString(message);
                 if (text != message) {
-                    SafeStrCopy(message, text, 0x80);
+                    SafeStrCopy(message, text, 0x80);  // 128 bytes including NUL
                 }
                 SafeStrCopy(title, list->Title(index), 0x80);
                 ui->SetShine((vehicle->flags >> 2) & 1);

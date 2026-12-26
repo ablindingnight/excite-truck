@@ -137,7 +137,7 @@ void DrawScrollingRect(f32 x, u32 color, int flags, f32 y, f32 z, f32 w, f32 h, 
         SetUIVertex(&v[2], color, wx0, wy1, z, 0.0f, 1.0f);
         SetUIVertex(&v[3], color, wx1, wy1, z, 1.0f, 1.0f);
         u16 idx[6] = {0, 3, 1, 0, 2, 3};
-        mrDrawIndexedColorTriangles(v, 4, idx, 6);
+        mrDrawIndexedColorTriangles(v, 4, idx, 6);  // four vertices supplied
     }
     TVtx v[4] ALIGN(16);
     SetUIVertex(&v[0], color, x0, y0, z, 0.0f, 0.0f);

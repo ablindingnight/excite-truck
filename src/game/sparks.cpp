@@ -183,7 +183,7 @@ void ResetSparkSystems(void) {
     gLongSparks->Reset();
     gGlassShards->Reset();
     gDebrisChunks->Reset();
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 8; i++) {  // terrain surface slots
         if (gTerChunkSystems[i].sys) {
             gTerChunkSystems[i].sys->Reset();
         }

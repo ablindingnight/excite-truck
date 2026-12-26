@@ -214,7 +214,7 @@ void CollectActivePhobs(void) {
 
 void ResetWorldMorphs(void) {
     int i;
-    for (i = 0; i < 75; i++) {
+    for (i = 0; i < 75; i++) {  // terrain morph weights
         gPrevWorldMorphWeights[i] = 0.0f;
         gWorldMorphWeights[i] = 0.0f;
         SetHeightMorphWeight(i, 0.0f);

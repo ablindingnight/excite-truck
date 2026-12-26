@@ -187,7 +187,7 @@ void CarUIModel::Load(const char* carName) {
     f32 wheelbase = setup.wheelbase;
     f32 ftrack = setup.ftrack;
     f32 rtrack = setup.rtrack;
-    rideHeight = setup.wheels[3].rideHeight;
+    rideHeight = setup.wheels[3].rideHeight;  // right rear wheel
     FreeValueTable(table);
     for (i = 0; i < 4; i++) {
         int left = IsLeft(i);

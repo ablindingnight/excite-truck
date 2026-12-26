@@ -426,7 +426,7 @@ s32 LoadTextureFile(const char* name, s32 key, TTHeader* res, s32 kind) {
     }
     int slot = -1;
     int i;
-    for (i = 0; i < 512; i++) {
+    for (i = 0; i < 512; i++) {  // texture list capacity
         TexListEntry* t = &gTextureList[i];
         if (t->refs > 0) {
             if (strcasecmp(t->name, GetTextureExtractName(name)) == 0 && t->key == key && !shared) {

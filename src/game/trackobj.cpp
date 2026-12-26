@@ -650,7 +650,7 @@ static inline void ReadShape(ObstacleDesc* obstacle_desc, ValueNode* node) {
         obstacle_desc->shape.f[1] = node->GetFloat("ring_rad");
         break;
     case kObstPolyhedra:
-        SafeStrCopy(obstacle_desc->shape.name, node->GetString("phys_model", ""), 16);
+        SafeStrCopy(obstacle_desc->shape.name, node->GetString("phys_model", ""), 16);  // 16 bytes including NUL
         if (!obstacle_desc->shape.name[0]) {
             char* dot;
             SafeStrCopy(obstacle_desc->shape.name, node->GetString("model", ""), 16);

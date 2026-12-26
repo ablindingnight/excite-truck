@@ -1248,7 +1248,7 @@ void ExhaustTorchMan::DrawEdge(const ValVec3* center, int frame, const ValVec3* 
     AddScaledVec3(&corners[1], corners[0], *right, 2.0f * len);
     AddScaledVec3(&corners[2], corners[0], *up, -2.0f * len);
     AddScaledVec3(&corners[3], corners[1], *up, -2.0f * len);
-    AddStripDrawVertex(corners[0], u0, v0, 0xC0FFFFFF, 0);
+    AddStripDrawVertex(corners[0], u0, v0, 0xC0FFFFFF, 0);  // white with alpha 192
     AddStripDrawVertex(corners[1], u1, v0, 0xC0FFFFFF, 0);
     AddStripDrawVertex(corners[2], u0, v1, 0xC0FFFFFF, 1);
     AddStripDrawVertex(corners[3], u1, v1, 0xC0FFFFFF, 1);

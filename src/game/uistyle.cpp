@@ -300,11 +300,11 @@ void CalculateTextBounds(int style, const char* text, f32 x, f32 y, f32* outLeft
         dy = 0.0f;
         if (s->alignment_flags & 2)
             dx = -width;
-        else if (s->alignment_flags & 4)
+        else if (s->alignment_flags & 4)  // center horizontally
             dx = (-width) / 2.0f;
         if (s->alignment_flags & 64)
             dy = -height;
-        else if (s->alignment_flags & 16)
+        else if (s->alignment_flags & 16)  // center vertically
             dy = (-height) / 2.0f;
         else if (s->alignment_flags & 32) {
             dy = 0.0f;

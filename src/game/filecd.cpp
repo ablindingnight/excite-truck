@@ -67,7 +67,7 @@ public:
         }
         s32 aligned = pos & ~3;
         s32 skip = pos - aligned;
-        s32 n = (len + skip + 0x1F) & ~0x1F;
+        s32 n = (len + skip + 0x1F) & ~0x1F;  // round up to 32 bytes
         if (n > 0x20000) {
             n = 0x20000;
         }

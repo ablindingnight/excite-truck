@@ -885,7 +885,7 @@ void CarBody::PreStep(void) {
         turboTimeLeft = gTurboTimes.a;
     }
     GetCarContactSet(index, &sol);
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {  // one pass per wheel
         CbWheel* w = &wheels[i];
         const MassVec& g = sol->ref[i];
         w->plane.ground.Set(g.x, g.y, g.z);
@@ -924,7 +924,7 @@ void CarBody::PreStep(void) {
     }
     if (smoothed_throttle - throttleInput > 0.2f) {
         smoothed_throttle = 0.0f;
-        if (RandomInt(4, 10) < 3) {
+        if (RandomInt(4, 10) < 3) {  // ten possible rolls, 0 through 9
             car_sound->PlayBackfire();
             BackfireEvt ev;
             FillBackfire(&ev, this);

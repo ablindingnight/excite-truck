@@ -1199,8 +1199,8 @@ void ArtElem::DrawLerped(const ArtElem* to, u32 c0, u32 c1, s32 tex, f32 t) cons
 
 u32 LerpPackedColor(u32 a, u32 b, f32 t) {
     return ARGB(InterpolateAndClampValue(a >> 24, b >> 24, t),
-                InterpolateAndClampValue((a >> 16) & 0xFF, (b >> 16) & 0xFF, t),
-                InterpolateAndClampValue((a >> 8) & 0xFF, (b >> 8) & 0xFF, t),
+                InterpolateAndClampValue((a >> 16) & 0xFF, (b >> 16) & 0xFF, t),  // red starts at bit 16
+                InterpolateAndClampValue((a >> 8) & 0xFF, (b >> 8) & 0xFF, t),  // green starts at bit 8
                 InterpolateAndClampValue(a & 0xFF, b & 0xFF, t));
 }
 

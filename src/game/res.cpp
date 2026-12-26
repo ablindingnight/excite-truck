@@ -607,7 +607,7 @@ int LoadResourceFile(ResourceSet* set, int idx) {
         s32 size = e->size + 0x80;
         u8* mem;
         UseMem2ForNextAlloc();
-        SetMemAlignment(0x80);
+        SetMemAlignment(0x80);  // next allocation on a 128-byte boundary
         mem = (u8*)MemAllocPhys(e->name, size);
         if (mem) {
             u32 start = GetMilliseconds();

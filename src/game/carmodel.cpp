@@ -669,7 +669,7 @@ f32 CarModel::GetWheelTireRadius(int wheel_index) { return wheels[wheel_index]->
 // light, the rider, the xray models, and the body surface groups from bone.mvl (or bone.val when that is missing).
 void CarModel::LoadDetails(const char* name, s32 x, s32 inst, const char* dir) {
     char path[256];
-    SafeSprintf(path, 256, "%s.car/lod.val", name);
+    SafeSprintf(path, 256, "%s.car/lod.val", name);  // 256 bytes including NUL
     ValueTable* table = LoadValueTable(path);
     ValueNode* node;
     int k = 4;

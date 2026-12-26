@@ -1248,7 +1248,7 @@ void PickAiSideOffset(AIDriver* driver, f32 side_hint) {
         driver->wander.next = next;
         driver->wander.dur = tbl[2];
         if (onGrid) {
-            driver->wander.tgt = GetRandomFloatInRange(3, -0.5f, 0.5f);
+            driver->wander.tgt = GetRandomFloatInRange(3, -0.5f, 0.5f);  // stream 3: race-seeded RNG (AI, orbit, etc.)
         } else {
             driver->wander.tgt = GetRandomFloatInRange(3, -1.0f, 1.0f);
         }

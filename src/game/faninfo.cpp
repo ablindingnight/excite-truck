@@ -187,7 +187,7 @@ void ComputeFanCellMaterial(short x, short z, int size) {
 void FillDefaultFanCells(void) {
     if (!gFanInfoLoaded) {
         for (short s = 4; s <= 0x40; s *= 2) {
-            for (short x = s - 0x200; x < 0x200; x += s * 2) {
+            for (short x = s - 0x200; x < 0x200; x += s * 2) {  // half the grid span
                 for (short z = s - 0x200; z < 0x200; z += s * 2) {
                     GetFanCell(x, z, s);
                     SetMaterial(GetFanCell(x, z, s), 2, 1);

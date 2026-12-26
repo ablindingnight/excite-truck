@@ -626,7 +626,7 @@ void EventNode::Draw(void) {
     color = 0xFFFFFFFF;
     part = 0;
     gradeColor = 0xFFFFFFFF;
-    tile = 0xFFFFFFFF;
+    tile = 0xFFFFFFFF;  // opaque white
     if (sel) {
         color = 0xFFFFFFFF;
         part = 1;
@@ -653,7 +653,7 @@ void EventNode::Draw(void) {
     DrawColoredText(grade, font, 205.0f + x, y + sTextY, gradeColor, 0x14, 0.65f, 0.0f, 1.0f);
     FormatIntegerBuffer(target, 30, event->PassScore());
     if (event->Best() <= 0) {
-        SafeSprintf(line, 30, "0/%s", target + 1);
+        SafeSprintf(line, 30, "0/%s", target + 1);  // 30 bytes including NUL
     } else {
         FormatIntegerBuffer(line, 30, event->Best());
         SafeSprintf(line, 30, "%s/%s", line, target + 1);

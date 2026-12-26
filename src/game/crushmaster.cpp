@@ -408,7 +408,7 @@ void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
     vertices[0].color = dark;
     u16 idx[6] = {0, 1, 2, 0, 4, 3};
     BeginTexturedDrawWorld(gCrushWhiteTexture);
-    mrDrawIndexedColorTriangles(vertices, 5, idx, 6);
+    mrDrawIndexedColorTriangles(vertices, 5, idx, 6);  // two triangles, six indices
     EndTexturedDraw();
     i = 5;
     TVtx* vertex = vertices;
