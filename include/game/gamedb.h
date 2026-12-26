@@ -10,7 +10,7 @@ struct Unlockable {
     const char* type;  // offset 0x0
     const char* name;  // offset 0x4
     s32 points;        // offset 0x8
-    u8 unlocked;       // offset 0xC
+    u8 unlocked;       // offset 0xC: LoadUnlockables sets 0; nothing else sets it
     s32 order;         // offset 0x10
 };
 

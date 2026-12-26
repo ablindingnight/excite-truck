@@ -14,8 +14,8 @@ struct EventInfo;
 #include "game/tutmenu.h"
 
 
-// MenuItem: game/menu.h.
-// MenuDesc: game/menu.h.
+// MenuItem: game/menuitem.h.
+// MenuDesc: game/menuitem.h.
 // The highlighted set, remembered per identity slot.
 struct TutorialChoice {
     TutorialChoice(void) {

@@ -4,7 +4,7 @@
 #include "game/trackmusic.h"
 #include "game/common.h"
 
-void SetPauseState(u8 paused);
+void SetRaceMusicPaused(u8 paused);
 
 void InitializeMusicBuffer(void);
 void ShutdownMusicPlayer(void);

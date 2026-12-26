@@ -188,8 +188,8 @@ ControlActionInfoFields* get_control_info(const char* key);
 ControlActionDescriptorFields* FindDefaultControl(const char* key);
 
 
-// MenuItem: game/menu.h.
-// MenuDesc: game/menu.h.
+// MenuItem: game/menuitem.h.
+// MenuDesc: game/menuitem.h.
 int ShowControlPopup(int);
 
 

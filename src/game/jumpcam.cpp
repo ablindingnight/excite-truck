@@ -129,7 +129,7 @@ void HandleJumpCameraActivation(int player) {
                     gJumpCamHeartSound->Stop();
                 }
             } else {
-                SetPauseState(1);
+                SetRaceMusicPaused(1);
                 SetPrimaryOnlyFlag();
                 if (gJumpCamHeartSound) {
                     gJumpCamHeartSound->PlayLoop();
@@ -164,7 +164,7 @@ void HandleJumpCameraActivation(int player) {
                 SetJumpCamGlare(-1, 0);
                 ClearSoundPrimaryOnly();
                 SetPhysicsSpeedMode(kPhysicsRealTime);
-                SetPauseState(0);
+                SetRaceMusicPaused(0);
                 gJumpCamStates[player].blend = 0.0f;
             }
         }

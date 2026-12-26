@@ -14,6 +14,6 @@ void PlaceCarOnLine(CarPlace* placement, CenterLine* follower, f32 side, f32 dis
 void PlaceCarAtLinePos(CarPlace* placement, const ILPos* line_pos, f32 side);
 void PlaceCarAtLineOffset(CarPlace* placement, CenterLine* follower, f32 side, f32 dist);
 void PlaceCarAtTeleport(CarPlace* placement, const ObjTeleport* teleport);
-void InitCarStart(Respawn* respawn, int car, int mode);
+void InitCarStart(Respawn* respawn, int car, int carType);
 
 #endif

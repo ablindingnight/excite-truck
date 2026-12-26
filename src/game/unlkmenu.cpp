@@ -23,8 +23,8 @@
 #include "game/unlkmenu.h"
 
 
-// MenuItem: game/menu.h.
-// MenuDesc: game/menu.h.
+// MenuItem: game/menuitem.h.
+// MenuDesc: game/menuitem.h.
 
 namespace {
 

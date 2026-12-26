@@ -2,7 +2,7 @@
 // fixed-width columns, "UITB"), cycling name/value lists, a list of 16-character names and the option
 // values the menus edit (a float slider shown with "%1.*f" and an integer value), all with clamped
 // stepping and 0..1 fractions for sliders.
-// Talks to: stats; used by uiapi and many menu screens.
+// Used by uiapi, widgets and many menu screens (StatsTable and ControlsTable derive from UITable).
 #include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
@@ -19,6 +19,7 @@
 
 #include "game/floatvalue.h"
 
+// An integer option value. Nothing in the game makes one.
 class IntValue : public OptionValue {
 public:
     virtual void GetPtr(void** target, int* size);
@@ -246,6 +247,7 @@ void CycleList::Prev(void) {
     }
 }
 
+// Selects entry i, taking count off until it is below count (a negative i is kept as it is).
 void CycleList::Set(int i) {
     cur = i;
     while (cur >= count) {
@@ -262,12 +264,12 @@ const char* CycleList::NameAt(int i) {
 }
 
 // Copies n names into fixed-size buffers and records the selected index.
-NameList::NameList(const char** src, int n, int a) {
+NameList::NameList(const char** src, int n, int selected) {
     for (int i = 0; i < n; i++) {
         strcpy(names[i], src[i]);
     }
     count = n;
-    selected_index = a;
+    selected_index = selected;
 }
 
 NameList::~NameList(void) { count = 0; }

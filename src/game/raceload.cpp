@@ -41,7 +41,8 @@ EventInfo* gRaceEventInfo;
 
 // Fills each car's vehicle and driver names and type: computer, or player (with the player number in the low 2 bits
 // of flags) when the driver belongs to a league player. Option bit 0x1000 turns the second half into trailers and
-// 0x400 appends one trailer car per car.
+// 0x400 appends one trailer car per car. No event type has either bit, so neither runs; the 0x400 trailers would
+// copy tmp's unset qualTime.
 void FillCarDefs(RaceSetup* setup) {
     CarDef* s;
     CarDef tmp;
@@ -109,7 +110,7 @@ void ForCarResource(void (*fn)(const char* name), const char* car) {
 }
 
 // Panics if the event's weather value differs (ignoring case) from the "res" value of the "weather" node in
-// weather.val ("none" if the file is missing).
+// weather.val ("none" if the file is missing). res is read after FreeValueTable releases the table.
 void CheckWeatherResource(void) {
     const char* contest = gRaceEventInfo->node->GetValue("weather");
     const char* res = "none";
@@ -186,13 +187,13 @@ void PreloadTrack(RaceSetup* setup) {
     LoadTimerProgress();
 }
 
-// Unloads gRaceSpeechBank and zeroes it, calls ReleaseSoundSamples and RoadSoundRaceLoad, and clears gRaceEventInfo,
+// Unloads gRaceSpeechBank and zeroes it, calls ReleaseSoundSamples and RoadSoundRaceUnload, and clears gRaceEventInfo,
 // gHasTrackResource, gHasTrackWeather and the three track file name strings. rs is not used.
 void UnloadTrackData(RaceSetup* rs) {
     UnloadAudioBankQueue(gRaceSpeechBank);
     gRaceSpeechBank = 0;
     ReleaseSoundSamples();
-    RoadSoundRaceLoad();
+    RoadSoundRaceUnload();
     gRaceEventInfo = 0;
     gHasTrackResource = 0;
     gHasTrackWeather = 0;

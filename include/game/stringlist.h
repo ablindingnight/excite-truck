@@ -1,8 +1,7 @@
 #ifndef GAME_STRINGLIST_H
 #define GAME_STRINGLIST_H
 #include "game/ptrint.h"
-// Actual producer fields. count is capacity; used+8 is live entries.
-// added+12 keeps the existing producer name; no new initialization guarantee.
+// count is the capacity and used the number of items; Add also adds 1 to added.
 // The name is the game's allocation tag "StringList" (uitable.cpp).
 class StringList {
 public:
@@ -15,7 +14,7 @@ public:
     signed long count;     // offset 0x0
     signed long len;       // offset 0x4
     signed long used;      // offset 0x8
-    signed long added;     // offset 0xC
+    signed long added;     // offset 0xC: never set by the constructor; ListBox watches it for changes
     char** items;  // offset 0x10
 };
 #ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC

@@ -1,5 +1,5 @@
 // Birds: flocks from "birds.val". Each flock has a leader boid that wanders around a
-// ground point and up to 32 birds that follow it; a boid turns toward its target at a turn rate scaled by its
+// ground point and up to 32 birds that follow it; a boid turns, always the same way, at a turn rate scaled by its
 // distance band and speeds up the farther it is. Drawn with up to four bird models.
 // Part of the effects systems (InitBirdFlocks, UpdateFlocks, DrawBirds).
 // Talks to: efxman (driven from there), ground, model, valtable.
@@ -161,7 +161,7 @@ inline void Flock::Init(void) {
     Boid* bird;
     BoidDesc desc;
     RVec3 pos;
-    memset(&desc, 0, 0);
+    memset(&desc, 0, 0);  // size 0: clears nothing; all four fields are set below
     pos = pt;
     desc.turn = flockTurn;
     desc.radius = flockRad;
@@ -187,10 +187,10 @@ void InitBirdFlocks(void) {
     }
 }
 
-// Steers a bird toward the target in the x-z plane and moves it. The turn is a random fraction (none when pointing
-// within 3 degrees of the target and farther than half the radius), scaled by the squared distance (from 0 at (radius
-// / 3) squared up to full at radius squared), times the turn rate and the frame time; speed goes from speedMin to
-// speedMax as the squared distance goes from 0 to radius squared.
+// Turns a bird in the x-z plane and moves it; the turn is always the same way, whichever side the target is on. The
+// turn is a random fraction (none when pointing within 3 degrees of the target and farther than half the radius),
+// scaled by the squared distance (from 0 at (radius / 3) squared up to full at radius squared), times the turn rate
+// and the frame time; speed goes from speedMin to speedMax as the squared distance goes from 0 to radius squared.
 inline void UpdateBoid(Boid* bird, const RVec3* target) {
     V2 dir;
     dir.x = bird->vel.x;

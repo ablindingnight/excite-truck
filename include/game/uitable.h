@@ -16,7 +16,7 @@ struct EntryList {
 
 TableEntry* GetTableEntry(EntryList* list, int i);
 
-// Shared actual owner710 declaration. Setter definitions remain out of line.
+// The UI table (magic 'UITB'): rows of fixed-width text cells that Column widgets show (uitable.cpp).
 class UITable {
 public:
     UITable(int row_count, int column_count, const int* column_widths);

@@ -46,7 +46,7 @@ public:
 
 void RoadSoundInit(void);
 void RoadSoundShutdown(void);
-void RoadSoundRaceLoad(void);
+void RoadSoundRaceUnload(void);
 RoadSound* CreateRoadSound(CarBody* car);
 
 #endif

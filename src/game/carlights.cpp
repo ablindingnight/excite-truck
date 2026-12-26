@@ -1,5 +1,5 @@
 // Car lights: head, tail and accessory light glows read from each car
-// model's light nodes, drawn as camera-facing flares and car-aligned glow quads.
+// model's light nodes, drawn as car-aligned flares and camera-facing glow quads.
 // Light nodes are named like "left headlight"; textures lights.tex and glowz.tex.
 // Talks to: efxman, mrender, texture, weather (night and rain).
 #include "game/argb.h"
@@ -42,7 +42,7 @@ struct QuadIdx {
 
 
 
-// Rotates a local light offset (x, y, z) by the car's 3x3 orientation matrix.
+// Rotates a local vector (x, y, z) by the car's 3x3 orientation matrix.
 static inline void Rotate(ValVec3* out, const Mat3* axes, f32 x, f32 y, f32 z) {
     ValVec3 v;
     SetVec(&v, x, y, z);
@@ -52,13 +52,13 @@ static inline void Rotate(ValVec3* out, const Mat3* axes, f32 x, f32 y, f32 z) {
 
 
 
-s32 gCarLightsTexture = -1;  // flare texture
-s32 gCarGlowTexture = -1;  // glow texture
+s32 gCarLightsTexture = -1;  // lights.tex: the crossed flare quads
+s32 gCarGlowTexture = -1;  // glowz.tex: the camera-facing glow
 LightSet gCarLightSets[kRaceCarSlots];
 
-void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color, int unused, ValVec3 off, f32 rad);
+void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color, int unused, ValVec3 dir, f32 rad);
 
-// Empties the cars' light sets and loads lights.tex and glowz.tex; at night or when precip is 1 it adds the head,
+// Empties the cars' light sets and loads lights.tex and glowz.tex; at night or in rain (precip 1) it adds the head,
 // tail and "acc light 1".."acc light 8" lights that each car's model has a joint for.
 void InitializeCarLights(void) {
     LightSet* light_set = gCarLightSets;
@@ -82,8 +82,8 @@ void InitializeCarLights(void) {
             SetVec(&front, 0.0f, 0.0f, 1.0f);
             ValVec3 back;
             SetVec(&back, 0.0f, 0.0f, -1.0f);
-            ValVec3 up;
-            SetVec(&up, 0.0f, 0.0f, 1.0f);
+            ValVec3 accDir;
+            SetVec(&accDir, 0.0f, 0.0f, 1.0f);
             model = GetEffectInfo(i);
             LightSet* currentSet = lightSet;
             AddCarEfxLight(currentSet, model, "left headlight", white, 0, front, 0.35f);
@@ -91,15 +91,16 @@ void InitializeCarLights(void) {
             AddCarEfxLight(currentSet, model, "left taillight", red, 0, back, 0.15f);
             AddCarEfxLight(currentSet, model, "right taillight", red, 0, back, 0.15f);
             const char* accFmt = "acc light %d";
-            for (int j = 0; j < kRaceCarSlots; j++) {
+            for (int j = 0; j < 8; j++) {
                 char buf[0x40];
                 SafeSprintf(buf, 0x40, accFmt, j + 1);
-                AddCarEfxLight(currentSet, model, buf, acc, 0, up, 0.15f);
+                AddCarEfxLight(currentSet, model, buf, acc, 0, accDir, 0.15f);
             }
         }
     }
 }
 
+// Forgets lights.tex and glowz.tex. The loop over the cars is empty in the game.
 void FreeCarLights(void) {
     gxForgetTexture(gCarLightsTexture);
     gxForgetTexture(gCarGlowTexture);
@@ -148,6 +149,7 @@ void DrawCarLightQuad(const ValVec3* center, const ValVec3* right, const ValVec3
 // Draws every car's lights in two passes, skipping cars with flag 8 or too far from the camera: two crossed quads per
 // light with lights.tex, each brighter the more squarely the camera faces it, then a camera-facing glow with glowz.tex.
 // A light's quads shrink toward half size as the light points away from the camera.
+// The first pass grows the height by k times the width, not the height; the glow pass uses the height.
 void DrawCarLights(void) {
     f32 maxDist = 40000.0f;
     const ValMatrix* cam = GetCameraMatrix();
@@ -175,9 +177,9 @@ void DrawCarLights(void) {
             SubtractVec3(&d, position, eye);
             if (GetVec3SquaredLength(d) > 0.1f) {
                 PSVECNormalize(&d, &d);
-                ValVec3 dir;
-                MulVecM(&dir, &light->off, axes);
-                f32 t = PSVECDotProduct(&d, &dir);
+                ValVec3 worldDir;
+                MulVecM(&worldDir, &light->dir, axes);
+                f32 t = PSVECDotProduct(&d, &worldDir);
                 t = Clamp(t, 0.0f, 1.0f);
                 f32 k = 1.0f - t;
                 ValVec3 a;
@@ -221,9 +223,9 @@ void DrawCarLights(void) {
             SubtractVec3(&d, position, eye);
             if (GetVec3SquaredLength(d) > 0.1f) {
                 PSVECNormalize(&d, &d);
-                ValVec3 dir;
-                MulVecM(&dir, &light->off, axes);
-                f32 t = PSVECDotProduct(&d, &dir);
+                ValVec3 worldDir;
+                MulVecM(&worldDir, &light->dir, axes);
+                f32 t = PSVECDotProduct(&d, &worldDir);
                 t = Clamp(t, 0.0f, 1.0f);
                 f32 k = 1.0f - t;
                 DrawCarLightQuad(&position, &right, &up, (light->w + k * light->w) / 2.0f,
@@ -236,10 +238,10 @@ void DrawCarLights(void) {
 }
 
 // Appends a light to s, storing color as its red, green and blue bytes (AddCarEfxLight calls it).
-void AddCarLight(LightSet* s, const ValMatrix* frame, const ValVec3* off, f32 w, f32 h, u32 color, s32 type) {
+void AddCarLight(LightSet* s, const ValMatrix* frame, const ValVec3* dir, f32 w, f32 h, u32 color, s32 type) {
     CarLight* light = &s->lights[s->count];
     light->frame = frame;
-    light->off = *off;
+    light->dir = *dir;
     light->h = h;
     light->w = w;
     light->r = color >> 16;
@@ -249,7 +251,7 @@ void AddCarLight(LightSet* s, const ValMatrix* frame, const ValVec3* off, f32 w,
     s->count++;
 }
 
-void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color, int unused, ValVec3 off, f32 rad) {
+void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color, int unused, ValVec3 dir, f32 rad) {
     ValMatrix* frame;
     const RVec3 def(color);
     // Start with the real width default; the property path updates it below.
@@ -277,6 +279,6 @@ void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color
             h = rad;
             type = 0;
         }
-        AddCarLight(s, frame, &off, w, h, packed_color, type);
+        AddCarLight(s, frame, &dir, w, h, packed_color, type);
     }
 }

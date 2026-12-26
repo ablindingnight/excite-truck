@@ -65,8 +65,8 @@ public:
     f32 volume;        // offset 0x28
 };
 
-// MenuItem: game/menu.h.
-// MenuDesc: game/menu.h.
+// MenuItem: game/menuitem.h.
+// MenuDesc: game/menuitem.h.
 
 
 void ShowKioskLoadScreen(int track, int eve, int difficulty) {

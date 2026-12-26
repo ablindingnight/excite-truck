@@ -45,7 +45,7 @@ struct BlurTex {
     s32 w;         // offset 0x44
     s32 h;         // offset 0x48
     u8 mip;        // offset 0x4C
-    u8 valid;      // offset 0x4D
+    u8 valid;      // offset 0x4D: 0 at setup and in InitGlareStreaks, 1 after each copy; nothing reads it
     u8 pad4E[2];
 };
 
@@ -143,6 +143,7 @@ void InitGlareStreaks(int n) {
 
 void SetGlarePower(int i, f32 power) { gGlareStreaks.s[i].power = power; }
 
+// Empty in the game. vidsetup's SetJumpCamGlare calls it.
 void SetGlareForJumpCam(void) {}
 
 void SetupGlareDraw(void);
@@ -195,7 +196,8 @@ static inline void GlareVtx(GVtx* buf, int* n, Streak* s, f32 fx, f32 fy, u32 co
     vertex->color = color;
 }
 
-// Draws one light streak as a framed quad: an outer ring (lit at the edge, faded inside) as a strip.
+// Draws one light streak as a framed quad in one 24-vertex strip: a lit outer band, a ring fading inside it to
+// alpha 0, and an alpha-0 center. pass is not read.
 void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k) {
     f32 powerv = s->power;
     int alpha = (int)(k * (255.0f * powerv));
@@ -241,7 +243,7 @@ void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k) {
 
 void ClearGlareStreaks(void) { gGlareStreaks.count = 0; }
 
-// Sets the drawing state for the glare quads: indexed position, texture and color vertices, a viewport of the blur
+// Sets the drawing state for the glare quads: indexed position, texture and color vertices, a viewport of the frame
 // size, an orthographic projection, vertex colors, no depth test or write, and the alpha test for alpha above 0.
 void SetupGlareDraw(void) {
     GXVtxDescList desc[4] = {{GX_VA_POS, GX_INDEX8}, {GX_VA_TEX0, GX_INDEX8}, {GX_VA_CLR0, GX_INDEX8}, {GX_VA_NULL, GX_NONE}};

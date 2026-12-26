@@ -23,7 +23,7 @@ public:
 
 class NameList {
 public:
-    NameList(const char** src, int n, int a);
+    NameList(const char** src, int n, int selected);
     ~NameList(void);
     int Count(void);
     int SelectedIndex(void);

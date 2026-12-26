@@ -12,8 +12,8 @@
 #include "game/fixedtable.h"
 #include "game/unitmenu.h"
 
-// MenuItem: game/menu.h.
-// MenuDesc: game/menu.h.
+// MenuItem: game/menuitem.h.
+// MenuDesc: game/menuitem.h.
 
 // Steps *out through a table of values, showing the matching label.
 class ValueMulti : public MenuWidget {

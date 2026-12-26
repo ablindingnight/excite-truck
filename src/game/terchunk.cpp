@@ -43,17 +43,17 @@ struct VisibleList {
 };
 
 int gMultiViewTerChunkRange = 7;              // chunk window
-int gForcedTerChunk = -1;             // forced chunk
+int gForcedTerChunk = -1;             // forced chunk; only InitTerrainChunks sets it (to -1)
 int gTerrainChunkCount;                  // chunk count
 TerrainChunk* gTerrainChunks;        // chunks
 ModelPool* gTerrainChunkModels;           // chunk models
 s32 gFarModel;                  // far model
 s32 gFarModel2;                  // two-sided far model
-int gSingleViewTerChunkRange;                  // chunk window in replays
-u8 gTerChunksDisabled;                   // terrain disabled
-int gTerChunkPrefetch;                  // prefetch chunk
+int gSingleViewTerChunkRange;                  // chunk window with one view
+u8 gTerChunksDisabled;                   // terrain disabled; nothing sets it
+int gTerChunkPrefetch;                  // prefetch chunk; nothing reads it
 u8 gTerChunkPrefetchRequested;                   // prefetch requested
-int gNearestTerChunks[4];               // nearest chunk per player
+int gNearestTerChunks[4];               // nearest chunk per view; nothing reads it
 VisibleList gVisibleTerChunks;          // drawn chunk models
 ValVec3 gTerChunkPrefetchPos;              // prefetch position
 
@@ -99,7 +99,7 @@ ValVec3* GetTerChunkPrefetchPos(void) { return &gTerChunkPrefetchPos; }
 
 // Reads terchunk.val's "chunklist": for each of its count chunks the "chunk<i>" position and a model slot for
 // "trk<i>.mo0" in a new model pool. Loads farmodel.mod and farmodel_2.mod when they exist, sets the single-view window
-// to 7, and clears the forced chunk, prefetch, nearest chunk per player and drawn list.
+// to 7, and clears the forced chunk, prefetch, nearest chunk per view and drawn list.
 void InitTerrainChunks(void) {
     gSingleViewTerChunkRange = 7;
     ValueTable* table = LoadValueTable("terchunk.val");
@@ -163,7 +163,7 @@ void FreeTerChunks(void) {
     gVisibleTerChunks.count = 0;
 }
 
-// Draws farmodel.mod with cull mode 2 (1 when race opts flag 2 is set), then farmodel_2.mod with cull mode 0, each
+// Draws farmodel.mod with cull mode 2 (1 in mirror mode), then farmodel_2.mod with cull mode 0, each
 // through its own model queue, and puts the cull mode back.
 void DrawTerrainFarModels(void) {
     RaceOpts* f = GetWorldRaceOpts();
@@ -252,13 +252,15 @@ void UpdateTerrainChunkStreaming(void) {
     }
 }
 
+// Draws the bit-3 (scrolling) elements of the chunks DrawTerChunks drew (it leaves out bits 2 and 3), with an identity
+// matrix and a texture scroll command of (1 - the world time's fraction, 0, range 50).
 void DrawVisibleTerChunks(void) {
     f32 frac = (f32)fmod(GetWorldTime(), 1.0);
-    s32 color = (s32)mrCreateTextureScrollCommand(1.0f - frac, 0.0f, 50.0f);
+    s32 scrollCmd = (s32)mrCreateTextureScrollCommand(1.0f - frac, 0.0f, 50.0f);
     ValMatrix m;
     m.Identity();
     for (int i = 0; i < (int)gVisibleTerChunks.count; i++) {
-        DrawModelMasked(gVisibleTerChunks.insts[i], &m, color, 8);
+        DrawModelMasked(gVisibleTerChunks.insts[i], &m, scrollCmd, 8);
     }
 }
 

@@ -60,7 +60,7 @@ void IncreaseVolumeDashValue(int row) {
     switch (row) {
     case 0:
         gVolumeDashMusicVolume = MinF(0.1f + gVolumeDashMusicVolume, 1.0f);
-        SetMenuMusicVolume(gVolumeDashMusicVolume);
+        SetRaceMusicVolume(gVolumeDashMusicVolume);
         break;
     case 1:
         gVolumeDashEffectsVolume = MinF(0.1f + gVolumeDashEffectsVolume, 1.0f);
@@ -71,13 +71,13 @@ void IncreaseVolumeDashValue(int row) {
     }
 }
 
-// Steps row down: row 0 lowers gVolumeDashMusicVolume by 0.1f (not below 0.0f) and applies it with SetMenuMusicVolume,
+// Steps row down: row 0 lowers gVolumeDashMusicVolume by 0.1f (not below 0.0f) and applies it with SetRaceMusicVolume,
 // row 1 lowers gVolumeDashEffectsVolume the same way but does not apply it, row 4 calls PrevEditMode.
 void DecreaseVolumeDashValue(int row) {
     switch (row) {
     case 0:
         gVolumeDashMusicVolume = MaxF(gVolumeDashMusicVolume - 0.1f, 0.0f);
-        SetMenuMusicVolume(gVolumeDashMusicVolume);
+        SetRaceMusicVolume(gVolumeDashMusicVolume);
         break;
     case 1:
         gVolumeDashEffectsVolume = MaxF(gVolumeDashEffectsVolume - 0.1f, 0.0f);
@@ -90,7 +90,7 @@ void DecreaseVolumeDashValue(int row) {
 
 void SaveVolumeDashVolumes(void) {
     SetMusicPlayerVolume(gVolumeDashMusicVolume);
-    SetMenuMusicVolume(gVolumeDashMusicVolume);
+    SetRaceMusicVolume(gVolumeDashMusicVolume);
     SetEffectsVolume(gVolumeDashEffectsVolume);
     SetOptionFloatValue(4, "music_volume", gVolumeDashMusicVolume);
     SetOptionFloatValue(4, "effects_volume", gVolumeDashEffectsVolume);
@@ -289,7 +289,7 @@ void DrawVolumeDash(void) {
 }
 
 void UpdateVolumeDash(void) {
-    SetMenuMusicVolume(gVolumeDashMusicVolume);
+    SetRaceMusicVolume(gVolumeDashMusicVolume);
     SetEffectsVolume(gVolumeDashEffectsVolume);
     UpdateDashSoundVolume();
     if (gVolumeDashSelection == 2 && CanSelectSdMusicVolume() == 0)

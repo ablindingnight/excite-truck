@@ -30,44 +30,46 @@
 #include "game/league.h"
 #include "game/vec3_inl.h"
 #include "game/v2ops.h"
+#include "game/cartypes.h"
+#include "game/physstate.h"
 
 // Respawn, CarPlace: game/respawn.h.
 
 
-// Chooses the start mode (0 to 4) from the event type, the physics mode and the request code (0x50 to 0x54; 0x54
-// gives mode 1).
+// Chooses the start mode (0 to 4) from the event type, the physics mode and the car's type (kCarPlayer to
+// kCarTrailer; kCarExtra and kCarTrailer give mode 1 in a race).
 // Modes 0, 3 and 4 put cars in start slots; modes 1 and 2 put them on the grid.
-int GetCarStartMode(int mode) {
+int GetCarStartMode(int carType) {
     EventDesc* d = GetPhysicsRaceOpts();
     int r = 1;
     if (d->type & kEventRaceFlag) {
-        int a = GetPhysicsMode();
-        int z = (a == 0);
-        switch (mode) {
-        case 0x51:
-            if (z || a == 1) {
+        int physMode = GetPhysicsMode();
+        int longIntro = (physMode == kPhysModeLongIntro);
+        switch (carType) {
+        case kCarComputer:
+            if (longIntro || physMode == kPhysModePlayerDrives) {
                 r = 0;
             }
             break;
-        case 0x50:
-        case 0x52:
-            if (z) {
+        case kCarPlayer:
+        case kCarRemote:
+            if (longIntro) {
                 r = 0;
             }
-            if (a == 1) {
+            if (physMode == kPhysModePlayerDrives) {
                 r = 3;
             }
             if (GetPhysicsFlags() & 0x400) {
                 r = 4;
             }
             break;
-        case 0x53:
+        case kCarExtra:
             break;
         }
     } else {
         r = 2;
     }
-    if (IsPhysicsFrozen() && (mode == 0x50 || mode == 0x51)) {
+    if (IsPhysicsFrozen() && (carType == kCarPlayer || carType == kCarComputer)) {
         r = 0;
     }
     return r;
@@ -105,10 +107,11 @@ void CalculateCarPositionAndDirection(CarPlace* placement, const ILPos* line_pos
     placement->line_start_point = 0;
 }
 
-// Places the car dist along the line (as an ilpos distance when byIlpos is set, otherwise in meters).
-void PlaceCarAlongLine(CarPlace* placement, CenterLine* follower, int byIlpos, f32 side, f32 dist, f32 angle) {
+// Places the car dist along the line: found from the line's start point through type 3 segments when
+// fromStart is set, otherwise by convert_meters_to_ilpos (wrapped to the lap).
+void PlaceCarAlongLine(CarPlace* placement, CenterLine* follower, int fromStart, f32 side, f32 dist, f32 angle) {
     ILPos p;
-    if (byIlpos) {
+    if (fromStart) {
         p = follower->GetILPosAtDistance(dist);
     } else {
         p = follower->convert_meters_to_ilpos(dist);
@@ -122,12 +125,12 @@ f32 GetLeagueCarLength(void) { return GetLeague(-1)->carLen; }
 // Grid start: two columns (odd and even slots on opposite sides), one row for each pair of cars, behind the point
 // 100 units before the line's furthest ilpos point. When the respawn mode is 1 the car starts moving forward at the
 // pit speed. Race option flag 1 skips that base.
-void PlaceCarOnGrid(Respawn* respawn, int car, int mode) {
+void PlaceCarOnGrid(Respawn* respawn, int car, int carType) {
     CenterLine* f = GetDeityCar(car)->Line();
     f32 row = GetAiCarHalfLength();
     f32 len = GetLeagueCarLength();
     row = 0.61f + (len + row);
-    if (mode != 0x53 && mode != 0x54) {
+    if (carType != kCarExtra && carType != kCarTrailer) {
         car = GetCarStartSlot(car);
     }
     f32 side;
@@ -182,8 +185,7 @@ void BuildOrthonormalBasis(ValMatrix* m, const ValVec3* up, const V2* direction)
     m->rot.z.y = f.y;
     m->rot.z.z = f.z;
 }
-// Distance from the start mark to the first start slot (half the 20-unit slot spacing). A whole
-// number, so it is loaded, not folded.
+// Distance from the start mark to the first start slot (half the 20-unit slot spacing).
 const f32 kFirstSlotOffset = 10;
 
 static inline void Add2(V2* o, const V2* a, const V2* v, f32 k) {
@@ -193,7 +195,8 @@ static inline void Add2(V2* o, const V2* a, const V2* v, f32 k) {
 
 // Puts a car at a ground position facing dir. The ground is sampled under three points (half a unit behind, and ahead
 // to the left and to the right); the up vector comes from the plane through them, or the ground normal at the center
-// if any sample fails. The car is lifted 0.6286 along up and starts at rest.
+// if any sample fails. The center is dropped onto the ground either way.
+// The car is lifted 0.6286 along up and starts at rest.
 void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
     V2 n = *dir;
     ValMatrix m;
@@ -246,7 +249,8 @@ void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
 
 // Start slots are 20 units apart along the center line, from 210 units past its start point (200 plus a 10 unit
 // first-slot offset) when there is one, else from distance 0.
-void PlaceCarInStartSlot(Respawn* respawn, int slot, int mode) {
+// The car type argument is not used.
+void PlaceCarInStartSlot(Respawn* respawn, int slot, int carType) {
     f32 spacing = 20.0f;
     if (GetUtilCenterline()->line->start) {
         IdealPoint* st = GetUtilCenterline()->line->start;
@@ -285,20 +289,20 @@ void PlaceCarAtTeleport(CarPlace* placement, const ObjTeleport* teleport) {
 // Fills in a start or respawn for the car: from the respawn handler if it takes it (not asked while physics is frozen),
 // otherwise by start mode, either
 // a start slot or the grid.
-void InitCarStart(Respawn* respawn, int car, int mode) {
+void InitCarStart(Respawn* respawn, int car, int carType) {
     memset(respawn, 0, sizeof(Respawn));
-    if (IsPhysicsFrozen() || !HandleCarRespawn(respawn, car, mode)) {
-        int m = GetCarStartMode(mode);
+    if (IsPhysicsFrozen() || !HandleCarRespawn(respawn, car, carType)) {
+        int m = GetCarStartMode(carType);
         respawn->mode = m;
         switch (m) {
         case 0:
         case 3:
         case 4:
-            PlaceCarInStartSlot(respawn, car, mode);
+            PlaceCarInStartSlot(respawn, car, carType);
             break;
         case 1:
         case 2:
-            PlaceCarOnGrid(respawn, car, mode);
+            PlaceCarOnGrid(respawn, car, carType);
             break;
         default:
             GamePanic("physics/PlaceCar: unknown start mode %d", m);

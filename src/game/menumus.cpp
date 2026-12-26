@@ -1,6 +1,7 @@
-// Menu music: the track's music, the pre-race and post-race songs streamed as
+// Race music: the track's music, the pre-race and post-race songs streamed as
 // three sounds, which one plays depending on loading and race state, the goal-line sting after a race,
 // and the master volume fade.
+// The menu and interlude song calls here are empty; the menu songs are in musicplr.
 // The pre-race song is "mus_prerace.sng".
 // Talks to: sound, trackmusic (music choices per track), loading, world.
 #include "game/menumus.h"
@@ -45,7 +46,7 @@ f32 gRaceMusicVolume;  // music volume
 f32 gRaceMusicFade;  // fade
 f32 gRaceMusicFadeTarget;  // fade target
 f32 gPostRaceMusicDuck;  // post-race duck
-u8 gRaceMusicMuted;   // muted
+u8 gRaceMusicMuted;   // set while an SD-card song plays (HasTrackMusic): the built-in songs get no volume
 MusicTrack gRaceMusicTracks[3];
 char gTrackMusicSongName[0x20];  // track song
 const char* gPreraceSongName = "mus_prerace.sng";
@@ -86,6 +87,7 @@ void UpdateMusicVolume(void) {
 
 // Sets gRaceMusicVolume from GetMenuMusicVolume, resets fade, duck and pause, and makes each named song's Sound2D
 // once its .sng set has loaded (flagging the song); ends with UpdateMusicVolume.
+// LoadSoundPackage is given the track song's name for all three sets.
 void LoadMusicTracks(void) {
     gRaceMusicPaused = 0;
     gRaceMusicVolume = GetMenuMusicVolume();
@@ -264,9 +266,11 @@ void StopInterludeSong(void) {}
 
 void OnInterludeSongCut(void) {}
 
-void SetPauseState(u8 paused) { gRaceMusicPaused = paused; }
+// Only stores gRaceMusicPaused: UpdateMusicState sets it from IsEscapeMenuActive before the volume is next set,
+// so the jump camera's calls change nothing.
+void SetRaceMusicPaused(u8 paused) { gRaceMusicPaused = paused; }
 
-void SetMenuMusicVolume(f32 volume) {
+void SetRaceMusicVolume(f32 volume) {
     gRaceMusicVolume = volume;
     UpdateMusicVolume();
 }
@@ -279,6 +283,7 @@ void PlayMenuSong(int) {}
 
 // Queues the race's three .sng sets (mus_<setup->track>.sng, mus_prerace.sng, mus_postrace.sng) and names their
 // sounds the same with .sfx. PreloadRace calls it.
+// With one part per song the ".2" name is never made.
 void LoadTrackMusic(const RaceSetup* setup) {
     const char* track = setup->track;
     int i;

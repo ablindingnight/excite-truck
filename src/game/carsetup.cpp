@@ -37,6 +37,7 @@ void ClearCarTweaks(void) {
     }
 }
 
+// Empty in the game (CarTypeEnd calls it).
 void CarSetupEnd(void) {}
 
 // Fills the setup with the default car: 3250 lb, 60 inch tracks and a 108 inch wheelbase, four gears (3.8, 2.2, 1.65,
@@ -150,6 +151,7 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* table) {
         AddScaledVec3(&s->modelOffset, s->modelOffset, node->GetVec3("model_offset"), In(1.0f));
     }
 
+    // Only checks that both nodes are there (FindChild panics on a missing one); carbody and carmodel read them.
     table->FindChild("Front");
     table->FindChild("Rear");
     for (int i = 0; i < 4; i++) {

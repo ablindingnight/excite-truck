@@ -24,8 +24,8 @@
 #include "game/contmenu.h"
 
 
-// MenuItem: game/menu.h.
-// MenuDesc: game/menu.h.
+// MenuItem: game/menuitem.h.
+// MenuDesc: game/menuitem.h.
 
 int gControllerRow;      // the selected row
 int gLastControllerRow = 4;  // the last row
@@ -48,7 +48,7 @@ public:
     int selected;  // offset 0x18
 };
 
-// An on/off option row.
+// An on/off option row. It holds uifnt_o.gtx in font while it exists; Draw does not use font.
 class OptionItem : public UICustomControl {
 public:
     OptionItem(void) {
@@ -61,7 +61,7 @@ public:
         ReleaseGTextFont(font);
         font = 0;
     }
-    virtual void Unk60(void) {}
+    virtual void Unk60(void) {}  // empty; nothing calls it
     virtual void Exit(void) {}
     virtual void Save(void) {}
     virtual int Key(int key) {
@@ -230,7 +230,7 @@ public:
 };
 
 // Moves the selected row up, not above the first.
-int PreviousControlPage(int) {
+int SelectPrevControllerRow(int) {
     if (--gControllerRow < 0) {
         gControllerRow = 0;
     }
@@ -251,7 +251,7 @@ int IsLastControllerRow(int) { return gControllerRow == gLastControllerRow; }
 
 // Shows the dialog with a rumble row and a speaker row for each of the two controllers and the decide row. Enter on
 // the decide row saves the four settings (and the memory card when one is present) and stops the rumble; Escape
-// leaves without saving.
+// leaves without saving or stopping the rumble.
 void MenuDoControlUnified(void) {
     RumbleItem rumble[2];
     SpeakerItem speaker[2];
@@ -266,7 +266,7 @@ void MenuDoControlUnified(void) {
         MenuItem("c2rumble", UIMAP_CONTROL, &rumble[1], 0, 0),
         MenuItem("c2speaker", UIMAP_CONTROL, &speaker[1], 0, 0),
         MenuItem("decide", UIMAP_CONTROL, &decide, 0, 0),
-        MenuItem(kKeyUp, 0, PreviousControlPage),
+        MenuItem(kKeyUp, 0, SelectPrevControllerRow),
         MenuItem(kKeyDown, 0, SelectNextControllerRow),
         MenuItem(kKeyEnter, -2, IsLastControllerRow),
         MenuItem(kKeyEscape, kUIDialogBack),

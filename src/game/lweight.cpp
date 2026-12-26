@@ -233,6 +233,7 @@ int PaintLayerWeight(short x, short z, int layer, u8 value, f32 strength) {
                 if (locked != -1) {
                     u8 old = next[locked];
                     next[locked] = keepVal;
+                    // Not taken while strength is 0 to 1: the blend only lowers the water weight.
                     if (old > keepVal) {
                         next[layer] -= old - keepVal;
                     } else {

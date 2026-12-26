@@ -1,6 +1,6 @@
 // Unlockables: the "schedule" of things unlocked by Excite points and the
-// special chassis unlocked by races run / AAA grades, from common.res/unlock.val, plus the event
-// paths that explain an unlock.
+// special chassis unlocked by races run / AAA grades, from common.res/unlock.val, plus the EventPath
+// texts that say why one unlocked.
 // Talks to: achieve, locale; read by garage, evpath, unlkmenu, popwarn.
 #include "game/achieve.h"
 #include <string.h>
@@ -170,6 +170,7 @@ void UnlocksInit(void) {
     gAllUnlocked = 0;
 }
 
+// Releases unlock.val; gUnlockables and gChassisUnlocks keep their pointers into it. AppShutdown calls it.
 void UnlocksShutdown(void) {
     FreeValueTable(gUnlockTable);
     gUnlockTable = NULL;
@@ -294,6 +295,7 @@ const char* GetAllExtremesChassis(void) {
     return NULL;
 }
 
+// Text saying why the all-extremes chassis unlocked: all extreme cars unlocked, else career completed.
 const char* GetExtremeUnlockReason(void) {
     if (AllExtremeCarsUnlocked()) {
         return GetLocalizedString("EventPath:CAR_UNLOCK_REASON_ALL_EXTREME_CARS_UNLOCKED");
