@@ -425,18 +425,18 @@ These were found earlier:
 | Loose wheel shadow | `src/game/wheelmod.cpp`, `WheelMod::DrawGroundShadow` | 0x801F14D0 |
 | Picture boxes | `src/game/widgets.cpp`, `gTextImage::Rect`, `ArtImage::Rect` | 0x802226AC, 0x80222888 |
 | Cube chunk | `src/game/mutphob.cpp`, `MutPhob::InitializeShape` | 0x801D44EC to 0x801D4538 |
-| Layout save | `src/game/ovlayout.cpp`, `Layout::Save`; `src/game/file.cpp`, `CreateFileFromName`; `src/game/locale.cpp`, `LocaleUnXlator` | 0x802E353C, 0x80145748, 0x80131294 |
+| Layout save | `src/game/ovlayout.cpp`, `Layout::Save`, `WriteTabularTextLayout`; `src/game/file.cpp`, `FileShutdown`, `CreateFileFromName`; `src/game/locale.cpp`, `LocaleUnXlator` | 0x80148534, 0x80145748; 0x802E353C (the only store to `gWritableFileSystem`, a 0), 0x802E3D68; 0x80131294 |
 | Water files | `src/game/waterpool.cpp`, `Load3DWaterPools`, `LoadShallowWater` | names only in main.dol |
 | AI following | `src/game/aicar.cpp`, `ScanAiNearbyCars`, `kNearBudget` | 0x802F9578, 0x80196FCC |
 | AI every second step | `src/game/aidriver.cpp`, `IsAiUpdateFrame` | 0x80134A44 |
 | Drift sound | `src/game/stunts.cpp`, `DriftTracker` | 0x801581DC |
 | Count-up sounds | `src/game/stunts.cpp`, `CountSound` | 0x8015847C, 0x8015E4A4, 0x8015E754 |
 | `stp` and `cvs` images | `src/game/uiapi.cpp`, `StpImage`, `CvsImage` | vtables 0x8033D528, 0x8033D504 |
-| Fire managers | `src/game/fire.cpp`, `InitializeFireSystems` | the only stores are zeros, 0x80298000 to 0x80298054 |
+| Fire managers | `src/game/fire.cpp`, `InitializeFireSystems`, `ReleaseFireResources` | 0x80297ED8 (makes four of the eight); the only stores to the other four are zeros, 0x80298000 to 0x80298054, in `ReleaseFireResources` |
 | `SpawnBigRing` | `src/game/fire.cpp`; its callers are in `src/game/trackobj.cpp` | 0x802981EC; 0x801FB84C, 0x801FBCBC |
 | Engine fire | `src/game/fire.cpp`, `UpdateFireCarEffects`; `src/game/cardmg.cpp` | 0x8018F194, 0x8018EFB0 |
 | Tutorial challenges | `src/game/tutorial.cpp`, `CreateTutorialChallenges`, `FreestyleChallenge` | event codes are sent at 0x8018E368, 0x80185290, 0x80184B50, 0x80155AB4, 0x8014AAB4 |
-| Score-screen switches | `src/game/evpath.cpp`, `ScoreTally`, `ScoreAccumulator`; `src/game/achview.cpp` | 0x802820F8, 0x80281370, 0x80284134 |
+| Score-screen switches | `src/game/evpath.cpp`, `ShowCupEventScreen` (`ScoreTally`, `ScoreAccumulator`), `BrowseCareerEvent`; `src/game/achview.cpp`, `TallyRunAchievements`, `MenuDoAchievementsViewer` | 0x802820F8, 0x80281370; 0x80284134; 0x8025A2B0, 0x8025A5AC |
 | AI infinite turbo and low gravity | `src/game/orbit.cpp`, `UpdateCar` (inlined in `UpdateOrbitPositions`); `src/game/aicar.cpp`, `UpdateAiCarControls` | 0x80166D0C to 0x80166D6C; 0x80198AB0, 0x80198C30 |
 | Crush win message | `src/game/crushmaster.cpp`, `CrushMaster` (its constructor, inlined in `CreateCrushMaster`) | 0x80172C68 |
 | Controller menu rumble buzz | `src/game/contmenu.cpp`, `MenuDoControlUnified`; `src/game/rjoy.cpp`, `UpdateRumbleMotor` | 0x802634E4, 0x80263550 to 0x8026356C; 0x802E7988 |
@@ -448,7 +448,7 @@ These were found earlier:
 | Unfinished race sort | `src/game/recordmgr.cpp`, `CompareRaceResults` | 0x801AEAA4 |
 | Path object 60x velocity | `src/game/pathman.cpp`, `PathMan::Update`; `src/game/path.cpp`, `PathFollower::Eval` | 0x801DAF88, 0x801DB004 to 0x801DB02C |
 | Camera shake cleared | `src/game/cammgr.cpp`, `UpdateCameraTracking` | 0x80267A44, 0x80267A80 |
-| "Pulse" menu text | `src/game/uistyle.cpp`, `DrawStyledText` | 0x8022BAD0 |
+| "Pulse" menu text | `src/game/uistyle.cpp`, `DrawStyledText`, `DrawStyledLabel` | 0x8022BAD0 (the wrapper), 0x8022BD40 (only effect 1 reaches the glow call at 0x8022BDDC) |
 | Six race hint pop-ups | `src/game/popup.cpp`, `TryShowPopup` | 0x801DF080 to 0x801DF098 |
 | Roll call disconnect | `src/game/mroll.cpp`, `JoinLeaveWidget::Update` | 0x80242B1C |
 | Particle motion inherited from an object | `src/game/partemit.cpp`, `UpdateParticleEmitters` | 0x8029F1F8, 0x8029F230, 0x8029F244, 0x8029F264 |
@@ -460,6 +460,7 @@ These were found earlier:
 | Justified text gap | `src/game/gtext.cpp`, `DrawTextJustified` | 0x802254D8 (caller in `widgets.cpp`) |
 | AI gap tie | `src/game/aiobst.cpp`, `FindGap` (inlined in `FindAIObstacleGap`) | 0x8015FF90, 0x80160020 |
 | Replay grade reset | `src/game/stdoverlay.cpp`, `GradeOverlay::Reset` | 0x8001E964 |
+| Garage fourth stat bar | `src/game/garage.cpp`, `SelectVehicleAndColor`, `DisplayCarUnlockScreen`; `include/game/statbar.h`, `StatBar::Draw` | 0x8024DAE0, 0x8024FBD8; 0x8024122C (reads the flag at 0x802412F8) |
 | Rivals and car registry | `src/game/carrival.cpp`, `gRivalsEnabled`; `src/game/carreg.cpp` | 0x8027AA64, 0x8027AD28 |
 | Trailers | `src/game/raceload.cpp`, `FillCarDefs` / `src/game/trailer.cpp`, `FillTrailerDamageEntries` and `Trailer::Init` | 0x80009EF4, 0x80009F38 / 0x801B9188, 0x801B931C |
 | `mlist` strips | `src/game/mlist.cpp`, `FlushRenderQueue`; `src/game/stub15.cpp`, `AllocMListDL` | 0x802CDCCC, 0x802DB2A8 |
