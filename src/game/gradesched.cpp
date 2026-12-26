@@ -1,7 +1,7 @@
 // Grade schedule: the race grades' score thresholds for the current event, from the
 // event's own grade table, else grades.val, else built-in defaults.
 // Main functions: GetGradeScoreThreshold, FindGradeForScore.
-// Talks to: grades, eve; used by betarace, crushmaster, ringchal, zone and stdoverlay.
+// Talks to: grades, eve.
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/gradesched.h"

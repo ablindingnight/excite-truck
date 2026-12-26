@@ -3,7 +3,7 @@
 // (z/blend/alpha flags, fog, lights, projection, viewport, camera and texture-matrix uploads), the
 // texture-environment presets, region screenshots, visibility (z peek) tests and a couple of debug
 // helpers.
-// Talks to: kernel, drsurf, drtex, tevbink, discerr; called by mrender and vidsetup.
+// Talks to: kernel, drsurf, drtex, tevbink, discerr.
 #include "game/strcopy.h"
 #include "game/bonemgr.h"
 #include "game/bg.h"

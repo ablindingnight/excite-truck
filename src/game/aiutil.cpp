@@ -1,5 +1,5 @@
 // Small 2D vector helpers and stubs, next to a 20-entry pointer list that nothing
-// here uses any more. Called by: boostman, xlobj.
+// here uses any more.
 #include "game/common.h"
 #include "game/mem.h"
 #include "game/moduletag.h"

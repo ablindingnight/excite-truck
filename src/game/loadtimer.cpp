@@ -1,7 +1,7 @@
 // Loading-stage timer and full-screen fade. AppInit brackets its steps with
 // LoadTimerBegin("app_begin", ...) / LoadTimerProgress().
 // LoadTimerMark and LoadTimerProgress drive the loading bars from hard-coded expected durations.
-// Talks to: mrender, kernel; used by app and raceload.
+// Talks to: mrender, kernel.
 #include "game/vidsetup.h"
 #include <string.h>
 #include "game/common.h"

@@ -1,7 +1,7 @@
 // Car layouts: each car's damage bones, bone links, wheel bones and
 // bounds from its .car directory, shared by name and reference counted.
-// Also holds PlayMovieFile, the full-screen movie call, a stub returning 0.
-// Talks to: res; used by cardmg and carmodel.
+// Also holds two stubs: PlayMovieFile, the full-screen movie call, which returns 0, and ShowOptionsCredits (empty).
+// Talks to: res.
 #include "game/mem.h"
 #include <stdio.h>
 #include <string.h>

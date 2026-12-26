@@ -1,6 +1,5 @@
 // Image helpers: null-safe wrappers around the gx image module.
 // Get, release, picture count, size, bounds test, draw and cropped draw.
-// Called from: window, widgets, uiapi, uistyle, keyboard, mcstatus, popwarn, unlkmenu.
 #include <string.h>
 #include "game/common.h"
 #include "game/log.h"
