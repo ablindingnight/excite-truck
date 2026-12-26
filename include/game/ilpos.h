@@ -19,7 +19,7 @@ struct ILPos {
     void Pos(V2* o) const { seg->PosAt(t, o); }
     void Dir(V2* o) const { seg->DirAt(t, o); }
     bool Valid(void) const { return seg != 0; }
-    // Distance along the line at this position (zone).
+    // Distance along the line at this position.
     f32 Dist(void) const { return seg->dist + seg->len * t; }
     IdealPoint* seg;  // offset 0x0
     f32 t;            // offset 0x4

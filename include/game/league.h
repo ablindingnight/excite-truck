@@ -3,8 +3,7 @@
 
 #include "game/common.h"
 
-// A league entry (league.cpp allocates four, tag "league"): the car size its races use and its name. Shared by league,
-// eve, aiwidth and placecar, which each had their own view.
+// A league entry (league.cpp allocates four, tag "league"): the car size its races use and its name.
 struct League {
     f32 carWid;     // offset 0x0
     f32 carLen;     // offset 0x4
@@ -16,7 +15,7 @@ struct League {
 void InitializeLeagueData(void);
 void FreeLeagues(void);
 s32 GetLeagueIndex(void);
-League* GetLeague(s32 i);  // league i
+League* GetLeague(s32 i);  // league i, or the current league when i is -1
 int LeagueGetPlayerCount(void);
 void LeagueSetPlayerCount(int n);
 void AssignPlayerDriver(s32 player, int driver);

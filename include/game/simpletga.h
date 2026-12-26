@@ -1,6 +1,6 @@
 #ifndef GAME_SIMPLETGA_H
 #define GAME_SIMPLETGA_H
-// The existing simpletga.cpp image record and API, shared by terrain-map clients.
+// Uncompressed TGA image record, header, and load/save API (simpletga.cpp; TGAHeader also used by gx.cpp).
 #include "types.h"
 
 struct SimpleTGA {

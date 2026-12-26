@@ -6,8 +6,8 @@
 
 class RigidBody;
 
-// Spring joint between a point on its owner body and another body (or fixed world point): trailer hitches
-// and dynamic obstacle links (set up and stepped by obstacles.cpp).
+// Spring joint between a point on its owner body and another body (or a fixed world point). Only the trailer uses it
+// (trailer.cpp); obstacles.cpp defines the functions below.
 struct Hitch {
     Hitch(void) {
         owner = 0;
@@ -27,8 +27,8 @@ struct Hitch {
     RigidBody* owner;  // offset 0x34
 };
 
-void AttachHitchToBody(Hitch* hitch, const RVec3* at, RigidBody* body, f32 k, f32 len);
-void AttachHitch(Hitch* hitch, const RVec3* at, RigidBody* car, const RVec3* carAt, f32 k, f32 len);
+void AttachHitchToBody(Hitch* hitch, const RVec3* at, RigidBody* body, f32 k, f32 limit);
+void AttachHitch(Hitch* hitch, const RVec3* at, RigidBody* car, const RVec3* carAt, f32 k, f32 limit);
 void ApplyJointSpringDamping(Hitch* hitch);
 
 #endif
