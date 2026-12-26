@@ -272,7 +272,7 @@ void DrawWhiteout(void) {
         left = 0.0f;
         left = MaxF(left, x);
         if (!(FAbs(left) <= FLT_EPSILON)) {
-            whiteout = m->layout->FindBox("whiteout");
+            whiteout = m->layout->FindGart("whiteout");
             f32 t = Clamp((left - dur / 2.0f) / (0.1f - dur / 2.0f), 0.0f, 1.0f);
             whiteout->color = ((int)Lerp(0.0f, 255.0f, t) << 24) | 0xFFFFFF;
             whiteout->w = gScreenWidth / GetWidescreenScale();

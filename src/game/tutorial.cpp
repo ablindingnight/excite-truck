@@ -665,7 +665,7 @@ int handle_tutorial_restart_key(int key) {
 // the message at popup_msg wrapped to popup_box's width less 34, the title in popup_title_elem and "continue".
 void DrawTutorialPopup(const char* title, const char* msg) {
     if (gChallengeListLayout) {
-        GartElem* box = gChallengeListLayout->FindBox("popup_box");
+        GartElem* box = gChallengeListLayout->FindGart("popup_box");
         GartElem* head;
         TextElem* t;
         f32 x;
@@ -673,7 +673,7 @@ void DrawTutorialPopup(const char* title, const char* msg) {
         if (box) {
             box->DrawOverlayBox(0x96FFFFFF, gChallengeListLayout->FindSet("popup_box_art"));
         }
-        head = gChallengeListLayout->FindBox("popup_title");
+        head = gChallengeListLayout->FindGart("popup_title");
         if (head) {
             head->DrawOverlayBox(-1, gChallengeListLayout->FindSet("popup_box_art"));
         }
@@ -1540,8 +1540,8 @@ inline int ChalList::Draw(int a) {
         DrawTextElemDefault(gChallengeListLayout->Find("continue"));
         e1 = gChallengeListLayout->Find("elem1");
         e2 = gChallengeListLayout->Find("elem2");
-        but = gChallengeListLayout->FindBox("sel_but");
-        star = gChallengeListLayout->FindBox("pass_star");
+        but = gChallengeListLayout->FindGart("sel_but");
+        star = gChallengeListLayout->FindGart("pass_star");
         DrawEntries(e1, e2, but, star);
     }
     return 1;

@@ -133,7 +133,7 @@ static void DrawEscapeConfirm(void) {
             if (selected) {
                 GetUIPulseGlow(&alpha, &pulse, &item.color, 1);
             }
-            GartElem* art = gEscapeLayout->FindBox(name);
+            GartElem* art = gEscapeLayout->FindGart(name);
             if (art) {
                 if (!IsEscapeMenuItemEnabled(i)) {
                     art->color = (art->color & 0xFFFFFF) | 0x80000000;
@@ -173,7 +173,7 @@ static void DrawMissingControllerPopup(void) {
     f32 x;
     f32 y;
     if (gEscapeLayout) {
-        GartElem* box = gEscapeLayout->FindBox("popup_box");
+        GartElem* box = gEscapeLayout->FindGart("popup_box");
         if (box) {
             box->DrawOverlayBox(0x96FFFFFF, gEscapeLayout->FindSet("popup_box_art"));
         }
@@ -327,7 +327,7 @@ void DrawEscapeMenu(void) {
                 if (!IsEscapeMenuItemEnabled(i)) {
                     item.color = (item.color & 0xFFFFFF) | 0x80000000;
                 }
-                GartElem* art = gEscapeLayout->FindBox(name);
+                GartElem* art = gEscapeLayout->FindGart(name);
                 if (art) {
                     if (!IsEscapeMenuItemEnabled(i)) {
                         art->color = (art->color & 0xFFFFFF) | 0x80000000;

@@ -206,7 +206,7 @@ void DrawVolumeDash(void) {
             if (selected) {
                 GetUIPulseGlow(&alpha, &scale, &box.color, 1);
             }
-            pane = gVolumeDashLayout->FindBox(paneName);
+            pane = gVolumeDashLayout->FindGart(paneName);
             if (pane != 0) {
                 GartElem back = *pane;
                 if (i == 2 && CanSelectSdMusicVolume() == 0) {
@@ -256,7 +256,7 @@ void DrawVolumeDash(void) {
                     rightColor = ((unsigned long)(int)Lerp(255.0f, 0.0f, t) << 24) | 0x00FFFFFF;
                 }
                 SafeSprintf(arrowName, sizeof(arrowName), "%s_left_arrow", textName);
-                arrow = gVolumeDashLayout->FindBox(arrowName);
+                arrow = gVolumeDashLayout->FindGart(arrowName);
                 if (arrow != 0) {
                     GartElem a = *arrow;
                     t = Ramp(now, gVolumeDashLeftTime, 0.4f, -0.4f);
@@ -265,7 +265,7 @@ void DrawVolumeDash(void) {
                     DrawLayoutArtPart(gVolumeDashLayout, &a, "left_arrow_art", 1);
                 }
                 SafeSprintf(arrowName, sizeof(arrowName), "%s_right_arrow", textName);
-                arrow = gVolumeDashLayout->FindBox(arrowName);
+                arrow = gVolumeDashLayout->FindGart(arrowName);
                 if (arrow != 0) {
                     GartElem a = *arrow;
                     t = Ramp(now, gVolumeDashRightTime, 0.4f, -0.4f);

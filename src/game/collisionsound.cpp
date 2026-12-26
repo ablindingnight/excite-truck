@@ -154,8 +154,8 @@ extern const SoundInfo gCollisionSoundInfo[13]={
 void InitializeCollisionSoundManager() {
     CollisionSoundManager* manager = new ("CollisionSoundMan") CollisionSoundManager;
     gCollisionSoundManagerPtr = manager;
-    SetEventHandler(kReplaySound, SkipCollisionSoundEvent);
-    SetEventHandler(kReplayCollision, (ReplayEventHandler)SendCollisionMessage);
+    PhysReplayInstallEventHandler(kReplaySound, SkipCollisionSoundEvent);
+    PhysReplayInstallEventHandler(kReplayCollision, (ReplayEventHandler)SendCollisionMessage);
 }
 
 void ResetCollisionSounds() {

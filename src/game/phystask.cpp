@@ -868,7 +868,7 @@ void InitializeRacePhysics(MemBuffer* bodies) {
     gPhysicsClock.Reset();
     InitializeWeatherSounds();
     ActSeqResetAll();
-    SetEventHandler(kReplayPhobPrint, HandlePhobPrintEvent);
+    PhysReplayInstallEventHandler(kReplayPhobPrint, HandlePhobPrintEvent);
     Seeds();
     KeepSystemAlive();
     ResetRacePhysics();

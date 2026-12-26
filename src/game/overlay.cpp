@@ -849,7 +849,7 @@ void ResultsOverlay::DrawMenu(void) {
                 GetUIPulseGlow(&alpha, &pulse, &text.color, 1);
             }
             frame = selected ? 1 : 2;
-            button = *layout->FindBox(item->button);
+            button = *layout->FindGart(item->button);
             button.pos.x += item->x;
             DrawLayoutArtPart(layout, &button, "menu_artset", frame);
             if (selected) {

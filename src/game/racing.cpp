@@ -173,7 +173,7 @@ void RacingOverlay::DrawTimerBox(f32 fade, const char* title, int showLaps, cons
     GartElem* p;
     int row;
 
-    p = layout->FindBox("timer_box");
+    p = layout->FindGart("timer_box");
     if (p) {
         box = *p;
     } else {
@@ -543,7 +543,7 @@ void RacingOverlay::Draw(void) {
     }
     if (gRaceInfo->flags & 0x1000) {
         if (map) {
-            GartElem* box = layout->FindBox("track_map");
+            GartElem* box = layout->FindGart("track_map");
             if (box) {
                 f32 x;
                 f32 y;
@@ -711,7 +711,7 @@ void RacingOverlay::DrawHeat(void) {
 
     bool blink = heat > 0.66f && on;
     DrawLayoutArt(layout, "temp_icon", zoneArt, 3);
-    box = layout->FindBox("temp_pie");
+    box = layout->FindGart("temp_pie");
     if (box) {
         if (blink || gRaceInfo->truck->overheat > 0.0f) {
             DrawOverlayArc(box->pos.x, box->pos.y, box->w, box->h, box->color, Round(80.0f * heat), start,
@@ -722,7 +722,7 @@ void RacingOverlay::DrawHeat(void) {
         }
     }
     DrawLayoutArt(layout, "temp_gauge", zoneArt, 0);
-    box = layout->FindBox("temp_needle");
+    box = layout->FindGart("temp_needle");
     if (box) {
         f32 y;
         f32 x;

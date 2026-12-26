@@ -1056,7 +1056,7 @@ void DrawLivePopup(int car) {
         return;
     }
     TextElem draw_text;
-    GartElem* box = m->layout->FindBox("live_update_box");
+    GartElem* box = m->layout->FindGart("live_update_box");
     if (!box) {
         return;
     }

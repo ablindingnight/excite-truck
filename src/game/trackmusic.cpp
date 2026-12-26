@@ -630,7 +630,7 @@ void DrawTrackMusicMenu(void) {
         long base;
         long i;
 
-        DrawThreePartBar(gTrackMusicLayout, "sdbar_art", 0, gTrackMusicLayout->FindBox("main_box"));
+        DrawThreePartBar(gTrackMusicLayout, "sdbar_art", 0, gTrackMusicLayout->FindGart("main_box"));
         hilite = AlphaRGB(GetUIPulse(1), 0xFFFF00);
         col.x = 0.0f;
         col.y = 0.0f;
@@ -648,7 +648,7 @@ void DrawTrackMusicMenu(void) {
             step.x = next->pos.x - name->pos.x;
             step.y = next->pos.y - name->pos.y;
         }
-        mark = gTrackMusicLayout->FindBox("item0_box");
+        mark = gTrackMusicLayout->FindGart("item0_box");
         if (mark != 0 && name != 0) {
             CalculateVectorDifference(&cursor, &mark->pos, &name->pos);
         }
@@ -665,7 +665,7 @@ void DrawTrackMusicMenu(void) {
             numBox.pos.x = nameBox.pos.x + col.x;
             numBox.pos.y = nameBox.pos.y + col.y;
             if (row == gTrackMusicSelection) {
-                GartElem *cur = gTrackMusicLayout->FindBox("item0_box");
+                GartElem *cur = gTrackMusicLayout->FindGart("item0_box");
                 if (cur != 0) {
                     GartElem b;
                     b = *cur;
@@ -692,7 +692,7 @@ void DrawTrackMusicMenu(void) {
             TextElem box;
             selected = gTrackMusicSelection == -2 && gTrackMusicDefaultAll == 0;
             style = selected ? 3 : 6;
-            DrawThreePartBar(gTrackMusicLayout, "sdbar_art", style, gTrackMusicLayout->FindBox("default_box"));
+            DrawThreePartBar(gTrackMusicLayout, "sdbar_art", style, gTrackMusicLayout->FindGart("default_box"));
             box = *opt;
             if (selected) {
                 box.color = hilite;
@@ -708,7 +708,7 @@ void DrawTrackMusicMenu(void) {
                 selected = 1;
             }
             style = selected ? 3 : 6;
-            DrawThreePartBar(gTrackMusicLayout, "sdbar_art", style, gTrackMusicLayout->FindBox("default_all_box"));
+            DrawThreePartBar(gTrackMusicLayout, "sdbar_art", style, gTrackMusicLayout->FindGart("default_all_box"));
             box = *opt;
             if (selected) {
                 box.color = hilite;
@@ -725,7 +725,7 @@ void DrawTrackMusicMenu(void) {
                     selected = 1;
                 }
                 style = selected ? 3 : 6;
-                DrawThreePartBar(gTrackMusicLayout, "sdbar_art", style, gTrackMusicLayout->FindBox("random_box"));
+                DrawThreePartBar(gTrackMusicLayout, "sdbar_art", style, gTrackMusicLayout->FindGart("random_box"));
                 box = *opt;
                 if (selected) {
                     box.color = hilite;
@@ -742,7 +742,7 @@ void DrawTrackMusicMenu(void) {
                 }
                 style = selected ? 3 : 6;
                 DrawThreePartBar(gTrackMusicLayout, "sdbar_art", style,
-                                 gTrackMusicLayout->FindBox("random_all_box"));
+                                 gTrackMusicLayout->FindGart("random_all_box"));
                 box = *opt;
                 if (selected) {
                     box.color = hilite;

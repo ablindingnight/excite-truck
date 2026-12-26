@@ -1,5 +1,5 @@
 // Overlay layouts: the .val-driven 2D layout sets used by every HUD/overlay -
-// text, art and gart (solid box) elements and gart sets, their tabular save format for the in-game
+// text, art and gart (gArt picture or box) elements and gart sets, their tabular save format for the in-game
 // overlay editor ("OVEdit"), element lookup and the drawing helpers built on them.
 // Talks to: gart, dashhelper, locale, mrender, file; used by betarace, racing, escape, awards and more.
 #include "game/mem.h"
@@ -77,7 +77,8 @@ FlagName gJustNames[] = {
 };
 f32 gOverlayOffsetX;  // x offset
 f32 gOverlayOffsetY;  // y offset
-u8 gCenterOverlayElems;   // element positions are centred
+// Set while a layout file loads: its positions are in centred units (no info table, or info version below 1).
+u8 gLayoutFileCentered;
 
 static inline void StrCat(char* dest, int capacity, const char* src) {
     while (*dest) {
@@ -141,21 +142,27 @@ int CountNamedChildren(ValueTable* table, const char* name) {
 extern const f32 kLayoutLeftLimit;
 extern const f32 kLayoutWideOffset;
 
-// Gives x - 320 + gOverlayOffsetX. On a widescreen or letterbox display it also subtracts kLayoutWideOffset for just 2
-// and adds it for just 1 (bit 0x20 ignored); just 0 picks 2 when x - 320 is below kLayoutLeftLimit, 1 when above 180.
-f32 OverlayToScreenX(f32 x, int just) {
+// Two spaces: layout units (640x480, origin top-left, y down: the .val files) and centred units (origin at the
+// screen centre, y up). OverlayToScreenX/Y go from layout to centred units; CenteredToLayoutX/Y go the other way,
+// for old centred files.
+// elem_just is an element's elemJust, not the text just flags: 1 right-anchored, 2 left-anchored, 3 and 4 not
+// moved, 0 picks by position; bit 0x20 scales the width (ScaleOverlayWidth).
+// Gives x - 320 + gOverlayOffsetX. On a widescreen or letterbox display it also subtracts kLayoutWideOffset for
+// elem_just 2 and adds it for elem_just 1 (bit 0x20 ignored); elem_just 0 picks 2 when x - 320 is below
+// kLayoutLeftLimit, 1 when above 180.
+f32 OverlayToScreenX(f32 x, int elem_just) {
     x -= 320.0f;
     if (IsWidescreen() || IsLetterbox()) {
-        if (just == 0) {
+        if (elem_just == 0) {
             if (x < kLayoutLeftLimit) {
-                just = 2;
+                elem_just = 2;
             } else if (x > 180.0f) {
-                just = 1;
+                elem_just = 1;
             } else {
-                just = 3;
+                elem_just = 3;
             }
         }
-        switch (just & ~0x20) {
+        switch (elem_just & ~0x20) {
         case 2:
             x -= kLayoutWideOffset;
             break;
@@ -174,9 +181,9 @@ extern const f32 kLayoutLeftLimit = -180.0f;
 extern const f32 kLayoutWideOffset = 106.0f;
 
 
-// With flag 0x20, divides the width by the widescreen scale.
-f32 ScaleOverlayWidth(f32 width, u32 flags) {
-    if (flags & 0x20) {
+// With bit 0x20 of elem_just, divides the width by the widescreen scale.
+f32 ScaleOverlayWidth(f32 width, u32 elem_just) {
+    if (elem_just & 0x20) {
         width /= gWidescreenScale;
     }
     return width;
@@ -184,9 +191,9 @@ f32 ScaleOverlayWidth(f32 width, u32 flags) {
 
 f32 OverlayToScreenY(f32 y) { return 240.0f - y + gOverlayOffsetY; }
 
-f32 LayoutXToScreen(f32 x) { return x + 320.0f; }
+f32 CenteredToLayoutX(f32 x) { return x + 320.0f; }
 
-f32 LayoutYToScreen(f32 y) { return 240.0f - y; }
+f32 CenteredToLayoutY(f32 y) { return 240.0f - y; }
 
 // Reads the key's value as a number, or as "a/b" a fraction.
 f32 ParseFraction(ValueNode* node, const char* key) {
@@ -198,15 +205,15 @@ f32 ParseFraction(ValueNode* node, const char* key) {
     return atof(text);
 }
 
-// Reads an element's name, x, y and elem_just. When gCenterOverlayElems is set (a layout file with no info, or info
+// Reads an element's name, x, y and elem_just. When gLayoutFileCentered is set (a layout file with no info, or info
 // version below 1), x and y are converted from centered layout units: x + 320, 240 - y.
 void ParseElementPosition(ElemBase* elem, ValueNode* node) {
     elem->name = node->GetValue("name");
     elem->pos.x = node->GetFloat("x");
     elem->pos.y = node->GetFloat("y");
-    if (gCenterOverlayElems) {
-        elem->pos.x = LayoutXToScreen(elem->pos.x);
-        elem->pos.y = LayoutYToScreen(elem->pos.y);
+    if (gLayoutFileCentered) {
+        elem->pos.x = CenteredToLayoutX(elem->pos.x);
+        elem->pos.y = CenteredToLayoutY(elem->pos.y);
     }
     elem->elemJust = node->GetInt("elem_just", 0);
 }
@@ -255,7 +262,8 @@ void GartSet::Parse(ValueNode* node) {
     handle = gArtGet(resource);
 }
 
-// One row of the tabular text layout: element i of the list.
+// One row of the tabular text layout: element i of the list. LocaleUnXlator panics in this build, so a layout
+// with any text element cannot be saved.
 static inline void WriteElemLine(SimpleArray<TextElem>* elements, int i, char* text_buf, char* just, int file) {
     TextElem* elem = &elements->data[i];
     const char* default_text = LocaleUnXlator(text_buf, elem->defText);
@@ -340,7 +348,8 @@ void SetRectPosition(Rect* r, int handle_index) {
     r->w = s;
 }
 
-// Draws the text at the element's position, scale, color and justification.
+// Draws the text at the element's position, scale, color and justification. The text is used as the printf
+// format, so a % in it is read; only DrawDigitText passes "%s".
 void TextElem::DrawElement(const char* text) const {
     f32 y = OverlayToScreenY(pos.y);
     DrawFormattedString(scale, color, just, OverlayToScreenX(pos.x,
@@ -348,15 +357,15 @@ void TextElem::DrawElement(const char* text) const {
 }
 
 // Draws the text at the element's position, color and justification in the big text font, at once and at the element's
-// scale (DrawElement queues it at 11/15 of the scale).
-void TextElem::DrawColored(const char* text) const {
+// scale (DrawElement queues it at 11/15 of the scale). The text is used as the printf format, as in DrawElement.
+void TextElem::DrawBigText(const char* text) const {
     f32 y = OverlayToScreenY(pos.y);
     DrawFormattedColoredText(scale, color, just, OverlayToScreenX(pos.x,
                              elemJust), y, text);
 }
 
 // Draws the text at the element's position in the digit font, at the element's scale; nothing without that font.
-void TextElem::DrawString(const char* text) const {
+void TextElem::DrawDigitText(const char* text) const {
     f32 y = OverlayToScreenY(pos.y);
     DrawFormattedTextElement(scale, color, just, OverlayToScreenX(pos.x,
                              elemJust), y, "%s", text);
@@ -393,9 +402,9 @@ extern char kLayoutScale[];
 extern char kLayoutExtension[5];
 }
 
-class LayoutCmd : public EditHandler {
+class SaveButton : public EditHandler {
 public:
-    LayoutCmd(Layout* layout);
+    SaveButton(Layout* layout);
     virtual void Click(void);
     virtual const char* Label(void) { return kLayoutSave; }
     virtual u32 Color(void) { return 0x40000000; }
@@ -439,6 +448,9 @@ public:
     virtual const char* Label(void) { return kLayoutScale; }
 };
 
+// Colour handle: each click picks the next of four bytes of the element's u32 colour, and dragging edits it.
+// Colours are ARGB and the Wii is big-endian, so byte 0 is alpha: the labels (Blue, Green, Red, Alpha, an order
+// that would fit a little-endian machine) are not the bytes edited, which are alpha, red, green and blue.
 template <typename T>
 class ChannelHandler : public EditHandler {
 public:
@@ -548,7 +560,6 @@ T* FindIn(const char* name, DynamicSimpleArray<T>* a) {
 
 
 
-// Unnamed namespace: that decides where the strings of these inline methods (Save, Edit) land.
 namespace {
 class Layout : public ILayout {
 public:
@@ -563,9 +574,9 @@ public:
         copy_overlay_layout_name(this->name, name, 0x20, 0);
         table = TryLoadValueTable(name);
         if (table) {
-            gCenterOverlayElems = 1;
+            gLayoutFileCentered = 1;
             if (table->HasChild("info")) {
-                gCenterOverlayElems = table->FindChild("info")->GetInt("version", 1) < 1;
+                gLayoutFileCentered = table->FindChild("info")->GetInt("version", 1) < 1;
             }
             arts = LoadElems<ArtElem>(table, "art");
             texts = LoadElems<TextElem>(table, "text");
@@ -578,11 +589,13 @@ public:
     virtual ~Layout(void);
     virtual TextElem* Find(const char* name) { return FindIn(name, texts); }
     virtual ArtElem* FindArt(const char* name) { return FindIn(name, arts); }
-    virtual GartElem* FindBox(const char* name) { return FindIn(name, garts); }
+    virtual GartElem* FindGart(const char* name) { return FindIn(name, garts); }
     virtual gArtSet* FindSet(const char* name) {
         GartSet* gart_set = FindIn(name, sets);
         return gart_set ? gart_set->handle : 0;
     }
+    // Saving a layout that has text elements stops the game in this build: WriteElemLine calls LocaleUnXlator,
+    // which panics outside DEBUG.
     virtual void Save(void) {
         int file;
         char* base;
@@ -610,7 +623,7 @@ public:
     }
     virtual void ToggleEdit(void) { editing = !editing; }
     virtual int IsEditing(void) { return editing; }
-    // Renders the active Gart element overlay in layout edit mode.
+    // In layout edit mode, draws every gart element at alpha 0x70 in its own colour, 0xC0 white when hovered.
     inline void DrawGartEditor(void) {
         u32 col;
         EditContext* edit_context;
@@ -652,46 +665,46 @@ public:
             }
         }
     }
-    // Renders editable layout rectangles and selection highlights.
+    // Draws every edit handle rect except those of the element being dragged.
     inline void DrawRectangleEditor(void) {
         const char* label;
-        EditRect* selected;
+        EditRect* edit_rect;
         int i;
         EditContext* edit_context;
         u32 col;
         edit_context = ctx;
         for (i = 0; i < edit_context->rects->count; i++) {
-            selected = &edit_context->rects->data[i];
-            if (selected->target && edit_context->active && selected->target == edit_context->active->target) {
+            edit_rect = &edit_context->rects->data[i];
+            if (edit_rect->target && edit_context->active && edit_rect->target == edit_context->active->target) {
                 continue;
             }
-            if (selected == edit_context->hover) {
-                col = selected->handler->HoverColor();
+            if (edit_rect == edit_context->hover) {
+                col = edit_rect->handler->HoverColor();
             } else {
-                col = selected->handler->Color();
+                col = edit_rect->handler->Color();
             }
-            if (selected->target) {
-                QueueColoredRectangle(OverlayToScreenX(selected->target->pos.x + selected->r.x, 4),
-                                      OverlayToScreenY(selected->target->pos.y + selected->r.y), selected->r.w,
-                                      selected->r.h, col);
+            if (edit_rect->target) {
+                QueueColoredRectangle(OverlayToScreenX(edit_rect->target->pos.x + edit_rect->r.x, 4),
+                                      OverlayToScreenY(edit_rect->target->pos.y + edit_rect->r.y), edit_rect->r.w,
+                                      edit_rect->r.h, col);
             } else {
-                QueueColoredRectangle(OverlayToScreenX(selected->r.x, 4), OverlayToScreenY(selected->r.y),
-                                      selected->r.w, selected->r.h, col);
+                QueueColoredRectangle(OverlayToScreenX(edit_rect->r.x, 4), OverlayToScreenY(edit_rect->r.y),
+                                      edit_rect->r.w, edit_rect->r.h, col);
             }
-            label = selected->handler->Label();
+            label = edit_rect->handler->Label();
             if (label) {
-                if (!selected->target) {
-                    DrawFormattedString(0.6f, -1, 9, OverlayToScreenX(selected->r.x, 4),
-                                        OverlayToScreenY(selected->r.y), "%s", label);
-                } else if (selected == edit_context->hover) {
+                if (!edit_rect->target) {
+                    DrawFormattedString(0.6f, -1, 9, OverlayToScreenX(edit_rect->r.x, 4),
+                                        OverlayToScreenY(edit_rect->r.y), "%s", label);
+                } else if (edit_rect == edit_context->hover) {
                     DrawFormattedString(0.6f, -1, 12,
-                                        OverlayToScreenX(selected->r.x + selected->target->pos.x, 4),
-                                        OverlayToScreenY(selected->r.y + selected->target->pos.y - 10.0f),
+                                        OverlayToScreenX(edit_rect->r.x + edit_rect->target->pos.x, 4),
+                                        OverlayToScreenY(edit_rect->r.y + edit_rect->target->pos.y - 10.0f),
                                         "%s", label);
                     QueueColoredRectangle(OverlayToScreenX(20.0f, 4), OverlayToScreenY(60.0f), 150.0f, 15.0f,
                                           0x40000000);
                     DrawFormattedString(0.6f, -1, 9, OverlayToScreenX(20.0f, 4), OverlayToScreenY(60.0f),
-                                        "%s", selected->target->name);
+                                        "%s", edit_rect->target->name);
                 }
             }
         }
@@ -748,7 +761,7 @@ public:
     DynamicSimpleArray<GartElem>* garts;     // offset 0x34
     u8 pad38[0x4];
     DynamicSimpleArray<GartSet>* sets;       // offset 0x3C
-    LayoutCmd cmd;                 // offset 0x40
+    SaveButton cmd;                // offset 0x40
     DynamicSimpleArray<EditRect>* rects;     // offset 0x48
     EditContext* ctx;              // offset 0x4C
 };
@@ -868,12 +881,11 @@ void copy_overlay_layout_name(char* dest, const char* src, int capacity, int pad
     SafeStrCopy(dest, src, capacity);
 }
 
-LayoutCmd::LayoutCmd(Layout* layout) { owner = layout; }
+SaveButton::SaveButton(Layout* layout) { owner = layout; }
 
 ILayout::ILayout(void) {}
 
-// Inline like the other handler methods; the order of the declarations matters.
-inline void LayoutCmd::Click(void) { owner->Save(); }
+inline void SaveButton::Click(void) { owner->Save(); }
 
 struct TextCmd {
     const char* elem;  // offset 0x0
@@ -971,7 +983,8 @@ static inline DynamicSimpleArray<T>* ReadCommandArray(ValueNode* node, const cha
 
 
 // Keeps the layout without owning it and reads the node's "text_cmd", "gart_cmd" and "box_cmd" children into
-// the texts, garts and boxes lists. CreateOverlayLayoutCmd makes one of these.
+// the texts, garts and boxes lists. CreateOverlayLayoutCmd makes one of these. ownsLayout is only ever set to 0,
+// so the destructor never deletes the layout.
 inline OverlayCmd::OverlayCmd(ILayout* source_layout, ValueNode* node) {
     ownsLayout = 0;
     layout = source_layout;
@@ -1015,7 +1028,8 @@ f32 GetTextElemWidth(const TextElem* item, const char* text) {
     return 0.0f;
 }
 
-// Formats into the 0x200-byte buffer and panics if the result does not fit.
+// Formats into the 0x200-byte buffer, then panics when the result is 0x200 characters or longer: too late to stop
+// the overrun, since vsprintf has already written past the buffer.
 static inline void FormatOverlayText(char* buf, const char* fmt, va_list args) {
     vsprintf(buf, fmt, args);
     if (strlen(buf) >= 0x200) {
@@ -1036,7 +1050,7 @@ void DrawTextElementf(TextElem* item, const char* fmt, ...) {
     }
 }
 
-// Formats the text like printf and draws it with DrawColored; does nothing if text_elem is 0. Panics when the
+// Formats the text like printf and draws it with DrawBigText; does nothing if text_elem is 0. Panics when the
 // result is 0x200 characters or longer.
 void DrawColoredTextElementf(TextElem* text_elem, const char* fmt, ...) {
     if (text_elem) {
@@ -1045,7 +1059,7 @@ void DrawColoredTextElementf(TextElem* text_elem, const char* fmt, ...) {
         va_start(args, fmt);
         FormatOverlayText(buf, fmt, args);
         va_end(args);
-        text_elem->DrawColored(buf);
+        text_elem->DrawBigText(buf);
     }
 }
 
@@ -1063,7 +1077,7 @@ void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...) {
     }
 }
 
-// Formats the text like printf and draws it with DrawString (the digit font); does nothing if item is 0.
+// Formats the text like printf and draws it with DrawDigitText (the digit font); does nothing if item is 0.
 // Panics when the result is 0x200 characters or longer.
 void PrintTextElem(TextElem* item, const char* fmt, ...) {
     if (item) {
@@ -1072,11 +1086,11 @@ void PrintTextElem(TextElem* item, const char* fmt, ...) {
         va_start(args, fmt);
         FormatOverlayText(buf, fmt, args);
         va_end(args);
-        item->DrawString(buf);
+        item->DrawDigitText(buf);
     }
 }
 
-// Finds the text element called name in the layout and draws the printf style text with DrawString (the digit
+// Finds the text element called name in the layout and draws the printf style text with DrawDigitText (the digit
 // font); does nothing if there is none. Panics when the result is 0x200 characters or longer.
 void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...) {
     TextElem* text_elem = layout->Find(name);
@@ -1086,7 +1100,7 @@ void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...) {
         va_start(args, fmt);
         FormatOverlayText(buf, fmt, args);
         va_end(args);
-        text_elem->DrawString(buf);
+        text_elem->DrawDigitText(buf);
     }
 }
 
@@ -1117,7 +1131,7 @@ void DrawArtElem(const ArtElem* art, u32 color, s32 tex) {
 }
 
 void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int part) {
-    GartElem* b = layout->FindBox(box);
+    GartElem* b = layout->FindGart(box);
     gArtSet* art = layout->FindSet(set);
     if (b && art) {
         DrawGartElemPart(b, art, part);
@@ -1125,7 +1139,7 @@ void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int 
 }
 
 void DrawLayoutArt(ILayout* layout, const char* box, gArtSet* art, int part) {
-    GartElem* b = layout->FindBox(box);
+    GartElem* b = layout->FindGart(box);
     if (b && art) {
         DrawGartElemPart(b, art, part);
     }
@@ -1278,7 +1292,7 @@ inline void OverlayCmd::Draw(void) {
     for (i = 0; i < boxes->count; i++) {
         c = boxes->At(i);
         gArtSet* art = layout->FindSet(c->art);
-        GartElem* b = layout->FindBox(c->elem);
+        GartElem* b = layout->FindGart(c->elem);
         if (b && art) {
             b->DrawOverlayBox(c->color, art);
         }

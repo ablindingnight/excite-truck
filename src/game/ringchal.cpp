@@ -1491,9 +1491,9 @@ inline void RingChalMaster::DrawRings(void) const {
     // Draw challenge timer and look up ring-set HUD layout elements.
     arena.timer.Draw(l);
     setScore = l->Find("ring_set_score");
-    setIcon = l->FindBox("ring_set_icon");
-    arrowIcon = l->FindBox("arrow_icon");
-    starScore = l->FindBox("star_score");
+    setIcon = l->FindGart("ring_set_icon");
+    arrowIcon = l->FindGart("arrow_icon");
+    starScore = l->FindGart("star_score");
     // Draw each set row: star icon, completed score/flying stars, or active pulse.
     for (i = 0; i < arena.nSets; i++) {
         GartElem icon = *setIcon;
@@ -1622,11 +1622,11 @@ inline void RingChalMaster::DrawRings(void) const {
         DrawLayoutArtPart(l, &arrow, "arrow_art", 0);
     }
     if (IsWidescreen()) {
-        target = l->FindBox("target_ring_ws");
+        target = l->FindGart("target_ring_ws");
     } else {
-        target = l->FindBox("target_ring");
+        target = l->FindGart("target_ring");
     }
-    next = l->FindBox("next_ring");
+    next = l->FindGart("next_ring");
     GartElem tr = *target;
     s = arena.curSet;
     // On set advance, play sound and animate next ring scaling and sliding to target.

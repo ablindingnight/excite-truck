@@ -912,8 +912,8 @@ static inline void UpdateTextElementFormat(ILayout* layout, const char* from, co
 inline void CrushMaster::DrawKills(int car) const {
     const CrushCar* cc = &cars[car];
     int n = nCars - 1;
-    GartElem* icon = layout.p->FindBox("ring_set_icon");
-    GartElem* hit = layout.p->FindBox("ring_set_hit");
+    GartElem* icon = layout.p->FindGart("ring_set_icon");
+    GartElem* hit = layout.p->FindGart("ring_set_hit");
     if (!hit) {
         hit = icon;
     }

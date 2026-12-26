@@ -2,7 +2,7 @@
 #define GAME_TEXTELEM_H
 // A layout's elements (ovlayout.cpp reads them from .val tables): the element base (name, position,
 // justification); text elements add scale, justification, colour and default text; art (textured quad) and gart
-// (coloured box) elements add a size, then UVs or a colour. The type names are the game's.
+// (gArt picture or box) elements add a size, then UVs or a colour. The type names are the game's.
 #include "game/common.h"
 #include "game/ilayout.h"
 #include "game/v2.h"
@@ -12,8 +12,8 @@ struct TextElem : ElemBase {
     void Read(ValueNode* n) { Parse(n); }
     void Parse(ValueNode* node);  // ovlayout: reads a text element
     void DrawElement(const char* text) const;
-    void DrawColored(const char* text) const;
-    void DrawString(const char* text) const;
+    void DrawBigText(const char* text) const;
+    void DrawDigitText(const char* text) const;
     void DrawBlendedElement(const TextElem* item, f32 t, const char* fmt, ...) const;
     void DrawBlendedColoredElement(const TextElem* item, f32 t, const char* fmt, ...) const;
     void InterpolateElement(const TextElem* from, const TextElem* to, f32 t);

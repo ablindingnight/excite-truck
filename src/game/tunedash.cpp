@@ -89,7 +89,7 @@ int DrawTuneDash(void) {
             n1 = gTuneDashLayout->Find("name1");
             n2 = gTuneDashLayout->Find("name2");
             text_elem = gTuneDashLayout->Find("value1");
-            list = gTuneDashLayout->FindBox("listbox");
+            list = gTuneDashLayout->FindGart("listbox");
             if (n1 && n2 && text_elem && list) {
                 normal = n1->color;
                 u32 selected = n2->color;

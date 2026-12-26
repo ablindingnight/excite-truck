@@ -30,7 +30,7 @@ public:
     virtual ~ILayout(void) {}
     virtual TextElem* Find(const char* name) = 0;
     virtual ArtElem* FindArt(const char* name) = 0;
-    virtual GartElem* FindBox(const char* name) = 0;
+    virtual GartElem* FindGart(const char* name) = 0;
     virtual gArtSet* FindSet(const char* name) = 0;
     virtual void Edit(void) = 0;
     virtual void ToggleEdit(void) = 0;

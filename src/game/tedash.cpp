@@ -411,7 +411,7 @@ void UpdateTedashMaterialText(void) {
 }
 
 void DrawTedashBox(const char* name) {
-    GartElem* b = gTedashLayout->FindBox(name);
+    GartElem* b = gTedashLayout->FindGart(name);
     b->DrawBox(b->color);
 }
 
@@ -422,7 +422,7 @@ void DrawTedashStats(void) {
     DrawTedashBox("stats_box");
     TextElem* num = gTedashLayout->Find("stats_colnumber");
     TextElem* name = gTedashLayout->Find("stats_colname");
-    f32 row = (gTedashLayout->FindBox("stats_col"))->h;
+    f32 row = (gTedashLayout->FindGart("stats_col"))->h;
     for (int i = 0; i < gTedashStats.count; i++) {
         stat = gTedashStats.At(i);
         if (stat->peak < *stat->value) {
@@ -765,7 +765,7 @@ static inline void CopyBrushPosition(V2* dst, const V2* src) {
 // Draws the "Brushes" dropdown; while gBrushListCooldown waits (hovering it restarts it) lists the rescanned brushes
 // as "brush:<i>" items from "brush_col" down, or "No Brushes", otherwise just the current brush's name or "<no brush>".
 void UpdateBrushSelector(void) {
-    f32 row = (gTedashLayout->FindBox("matmap_col"))->h;
+    f32 row = (gTedashLayout->FindGart("matmap_col"))->h;
     const TextElem* src = gTedashLayout->Find("brush_col");
     TextElem t;
     t.name = src->name;
@@ -801,7 +801,7 @@ void UpdateBrushSelector(void) {
 // Draws the "Layers" dropdown; while gLayerListCooldown waits lists the current material's layers as "layer:<i>"
 // items from "layer_col" down, or "No Layers", otherwise just the name of layer gTedashLayer.
 void PopulateLayerDropdown(void) {
-    f32 row = (gTedashLayout->FindBox("matmap_col"))->h;
+    f32 row = (gTedashLayout->FindGart("matmap_col"))->h;
     DrawTedashText(gTedashLayout->Find("layer_dropdown"), "Layers");
     TextElem t = *gTedashLayout->Find("layer_col");
     char item_name[0x20];
@@ -852,7 +852,7 @@ void UpdateObjectStatistics(void) {
     DrawTedashText(gTedashLayout->Find("object_clump"), "%s", clump_name);
     TextElem num = *gTedashLayout->Find("objcolnumber");
     TextElem name = *gTedashLayout->Find("objcolname");
-    f32 row = (gTedashLayout->FindBox("stats_col"))->h;
+    f32 row = (gTedashLayout->FindGart("stats_col"))->h;
     char item_name[0x20];
     for (int i = 0; i < list.count; i++) {
         ObjItem* it = &list.data[i];

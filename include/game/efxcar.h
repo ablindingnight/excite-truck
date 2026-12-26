@@ -11,7 +11,7 @@ struct EfxWheel {
     ValVec3 normal;   // offset 0x18, of the ground there
     f32 angular_speed;        // offset 0x24
     f32 compression;         // offset 0x28
-    u32 flags;        // offset 0x2C (8: in water)
+    u32 flags;        // offset 0x2C (8: knocked off the car)
     u8 contact;       // offset 0x30: on the ground
     f32 tire_radius;  // offset 0x34
     s32 surface;      // offset 0x38

@@ -1,7 +1,9 @@
-// Replay recording: a ring of frames (time + data handle) over a packet heap,
-// the recorded header packet (unpacked from 16-bit fixed point and blended between two frames), playback
-// of every physics object's packets and of the event packets (up to 16 installed handlers, by type).
-// Talks to: phystask, collisionsound (handlers), replay.
+// Packet replay, unused in the game: the record calls are empty and nothing sets gPhysicsPacketPlayback, so
+// ProcessReplayData never runs. The race replay re-runs the physics on recorded input (replay.cpp, playcar.cpp).
+// What is here: a ring of frames (time + data handle) over a packet heap, the recorded header packet (unpacked
+// from 16-bit fixed point and blended between two frames), playback of every physics object's packets and of the
+// event packets (up to 16 installed handlers, by type).
+// Talks to: phystask, collisionsound, deity, physcam, physdriver, playcar; replay.cpp does not use it.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -17,8 +19,8 @@
 
 
 
-// One recorded frame (0xC), an element of FramePool::mFrames (its allocation tag). Was "Frame", a name other units use for
-// 0x30 poses (port ODR).
+// One recorded frame (0xC): the physics frame it was taken on, and its data's offset in the heap. An element of
+// FramePool::mFrames (its allocation tag).
 struct ReplayFrame {
     s32 time;    // offset 0x0
     s32 unk4;    // offset 0x4
@@ -44,7 +46,7 @@ struct FramePool {
     s32 unk10;         // offset 0x10
     s32 unk14;         // offset 0x14
     ReplayFrame* frames;     // offset 0x18
-    u32 count;         // offset 0x1C
+    u32 capacity;      // offset 0x1C
     u32 head;          // offset 0x20
     u32 tail;          // offset 0x24
 };
@@ -70,13 +72,13 @@ struct Replay {
     FramePool pool;  // offset 0x4
 };
 
-// The header packet of a frame (0xC) and its unpacked form.
+// The first packet of each frame (0xC); InterpolateHeaderPacket unpacks it into PhysStats.
 struct HeaderPacket {
     s32 unk0;  // offset 0x0
     u8 lap;   // offset 0x4
-    u16 x;     // offset 0x6
-    u16 y;     // offset 0x8
-    u16 z;     // offset 0xA
+    u16 driven_wheel_speed;  // offset 0x6
+    u16 bounce_x;            // offset 0x8
+    u16 bounce_z;            // offset 0xA
 };
 
 
@@ -99,8 +101,8 @@ u8* gLastReplayData;
 namespace {
 
 extern const f32 kUnitMax;
-extern const f32 kReplayXMin;
-extern const f32 kReplayXSpan;
+extern const f32 kReplayWheelSpeedMin;
+extern const f32 kReplayWheelSpeedSpan;
 
 }  // namespace
 
@@ -115,9 +117,9 @@ static inline f32 Unpack(u32 packed_fraction, f32 lo, f32 hi) {
     return Lerp(lo, hi, f);
 }
 
-static inline f32 UnpackX(u32 packed_fraction) {
+static inline f32 UnpackWheelSpeed(u32 packed_fraction) {
     const f32 f = ReplayFraction(packed_fraction);
-    return kReplayXMin + f * kReplayXSpan;
+    return kReplayWheelSpeedMin + f * kReplayWheelSpeedSpan;
 }
 
 
@@ -130,7 +132,7 @@ FramePool::FramePool(void) {
     heap = 0;
     size = unk8 = unkC = unk10 = unk14 = 0;
     frames = 0;
-    count = head = tail = 0;
+    capacity = head = tail = 0;
 }
 
 FramePool::~FramePool(void) {
@@ -139,11 +141,11 @@ FramePool::~FramePool(void) {
     size = unk8 = unkC = unk10 = unk14 = 0;
     delete[] frames;
     frames = 0;
-    count = head = tail = 0;
+    capacity = head = tail = 0;
 }
 
 void FramePool::Initialize(u32 frame_count, s32 heap_size) {
-    count = frame_count;
+    capacity = frame_count;
     frames = new ("FramePool::mFrames") ReplayFrame[frame_count];
     size = heap_size;
     heap = VirtualMemoryCreate(heap_size);
@@ -153,7 +155,7 @@ void FramePool::Initialize(u32 frame_count, s32 heap_size) {
 // Resets the pool: every frame gets time -1 and zero unk4 and handle, unk8 and unk14 go to 0, unkC and unk10 to size,
 // head and tail to 0, and the data heap is reset.
 void FramePool::Reset(void) {
-    for (u32 i = 0; i < count; i++) {
+    for (u32 i = 0; i < capacity; i++) {
         frames[i].time = -1;
         frames[i].unk4 = 0;
         frames[i].handle = 0;
@@ -174,22 +176,24 @@ u32 FramePool::GetFirstIndex(void) { return head; }
 u32 FramePool::GetLastIndex(void) { return GetPrevIndex(tail); }
 
 u32 FramePool::GetNextIndex(u32 i) {
-    return (i + 1 < count) ? i + 1 : 0;
+    return (i + 1 < capacity) ? i + 1 : 0;
 }
 
 u32 FramePool::GetPrevIndex(u32 i) {
-    return (i != 0) ? i - 1 : count - 1;
+    return (i != 0) ? i - 1 : capacity - 1;
 }
 
+// The frames in use, head to tail. When head == tail it returns capacity, the full ring, never 0.
 u32 FramePool::GetCount(void) {
     if (head < tail) {
         return tail - head;
     }
-    return tail + (count - head);
+    return tail + (capacity - head);
 }
 
 s32 Replay::GetMaxSize(void) { return 0x100000; }
 
+// n and secs only feed the message: the pool always gets 50 frames and 0x5000 bytes.
 void Replay::CalculateBufferSize(s32* dataSize, s32* frames, u32 avail) {
     int n = avail / ((GetRacerCount() + 1) * 0x44 + 0xC);
     n = MinI(n, 0x7E90);
@@ -212,8 +216,9 @@ Replay::~Replay(void) {}
 
 void Replay::Enable(void) { enabled = 1; }
 
-// Returns 0 unless HasFrames (a nonzero frame count and enabled); else locks the data of the frame at time into
+// Returns 0 unless HasFrames (in effect, enabled: GetCount is never 0); else locks the data of the frame at time into
 // *frame_before and of the next into *frame_after (the same at the end), sets *t to the fraction into it, returns 1.
+// 0x2200 is Lock's flags argument, which Lock does not use.
 int Replay::LockFrames(u8** frame_before, u8** frame_after, f32* t, s32 time) {
     if (!HasFrames()) {
         return 0;
@@ -260,9 +265,9 @@ ReplayFrame* Replay::GetFrameAfter(u32 i) {
 }
 
 u32 Replay::GetFrameIndexAt(s32 time) {
-    int elapsed_frames = time - GetStartTime();
+    int elapsed_ticks = time - GetStartTime();
     u32 i = pool.GetFirstIndex();
-    int n = elapsed_frames / 6;
+    int n = elapsed_ticks / 6;
     while (n--) {
         i = pool.GetNextIndex(i);
     }
@@ -271,27 +276,29 @@ u32 Replay::GetFrameIndexAt(s32 time) {
 
 f32 Replay::GetFrameFraction(s32 time) { return ((time - GetStartTime()) % 6) / 6.0f; }
 
-// Replay X spans [-300, 300]. Keep these three constants together before the unpack literals.
+// The packed wheel speed spans [-300, 300]; the bounces span [-4, 4].
 namespace {
 
 const f32 kUnitMax = 1.0f;
-const f32 kReplayXMin = -300.0f;
-const f32 kReplayXSpan = 600.0f;
+const f32 kReplayWheelSpeedMin = -300.0f;
+const f32 kReplayWheelSpeedSpan = 600.0f;
 
 }  // namespace
 
 void InterpolateHeaderPacket(PhysStats* header, const HeaderPacket* from, const HeaderPacket* to, f32 t) {
     header->unk0 = from->unk0;
     header->lap = from->lap;
-    header->driven_wheel_speed = LerpScaleFirst(UnpackX(from->x), UnpackX(to->x), t);
-    header->bounce_x = LerpScaleFirst(Unpack(from->y, -4.0f, 4.0f), Unpack(to->y, -4.0f, 4.0f), t);
-    header->bounce_z = LerpScaleFirst(Unpack(from->z, -4.0f, 4.0f), Unpack(to->z, -4.0f, 4.0f), t);
+    header->driven_wheel_speed =
+        LerpScaleFirst(UnpackWheelSpeed(from->driven_wheel_speed), UnpackWheelSpeed(to->driven_wheel_speed), t);
+    header->bounce_x = LerpScaleFirst(Unpack(from->bounce_x, -4.0f, 4.0f), Unpack(to->bounce_x, -4.0f, 4.0f), t);
+    header->bounce_z = LerpScaleFirst(Unpack(from->bounce_z, -4.0f, 4.0f), Unpack(to->bounce_z, -4.0f, 4.0f), t);
 }
 
 void ApplyReplayHeaderBlend(const HeaderPacket* from, const HeaderPacket* to, f32 t) {
     InterpolateHeaderPacket(GetPhysStats(), from, to, t);
 }
 
+// Never reached in the game: gPhysicsPacketPlayback is always 0.
 // Packet playback (UpdatePhobs calls it instead of stepping the physics): blends the header packet between the frames
 // around gPhysicsFrame, has each rigid body in the list apply its packets from both, and on a new frame runs its event
 // packets through the installed handlers (type byte below 16 with a handler). Pauses the physics at the replay's end.
@@ -337,6 +344,7 @@ void ProcessReplayData(CollVolume** list, int n) {
     }
 }
 
+// Always 0 in the game: only ResetPhysReplay writes gPhysicsPacketPlayback, with 0.
 int IsPhysicsPacketPlayback(void) { return gPhysicsPacketPlayback; }
 
 void ResetPhysReplay(void) {
@@ -353,6 +361,7 @@ void CreateReplay(void) {
     gPhysicsReplay = new ("ReplayPacketQueue::recording") Replay;
 }
 
+// Empty in the game.
 void PhysReplayAddBody(void* p) {}
 
 void FreePhysReplay(void) {
@@ -364,11 +373,13 @@ void FreePhysReplay(void) {
 
 void EnablePhysicsReplay(void) { gPhysicsReplay->Enable(); }
 
+// Empty in the game.
 void PhysReplayRecordBodies(CollVolume** list, int n) {}
 
+// Empty in the game.
 void PhysReplayRecordMessage(int, const void*, int) {}
 
-void SetEventHandler(int type, ReplayEventHandler handler) { gReplayEvents.handlers[type] = handler; }
+void PhysReplayInstallEventHandler(int type, ReplayEventHandler handler) { gReplayEvents.handlers[type] = handler; }
 
 void PhysReplayUninstallEventHandler(ReplayEventHandler handler) {
     for (int i = 0; i < 16; i++) {

@@ -1,7 +1,7 @@
-// Water pools: the flat water plane, rippling 3D pools (a damped wave
-// height field drawn as an environment-mapped strip mesh) and flat shallows, with wheel and body
-// splashes from the cars.
-// Talks to: efxman, partman, trkefx, model, mrender, world.
+// Water pools: the flat water plane, rippling 3D pools (a damped wave height field drawn as an environment-mapped
+// strip mesh) and flat shallows, with wheel and body splashes from the cars. No shipped track has water3d.val,
+// water2d.val or flatwtr.mod: only the wheel splashes (SplashCarInWater) run in the game.
+// Talks to: efxman, partman, trkefx, model, mrender, world, water, betarace (AddBetaRacePuddle), carmodel.
 #include "game/mem.h"
 #include "game/partsys.h"
 #include <string.h>
@@ -39,10 +39,10 @@
 
 struct PoolDesc {
     f32 scale;      // offset 0x0
-    f32 visc;       // offset 0x4
-    f32 rate;       // offset 0x8
+    f32 unk4;       // offset 0x4: never read
+    f32 wave_slow;  // offset 0x8: slows the waves; at 1 they stop spreading
     f32 damping;    // offset 0xC
-    f32 amount;     // offset 0x10
+    f32 ripple_rate;  // offset 0x10: added to the ripple timer each update
     f32 ripple_amplitude;      // offset 0x14
     u32 color;      // offset 0x18
     u8 minAlpha;    // offset 0x1C
@@ -170,7 +170,7 @@ s32 gShallowWaterCount;           // shallow count
 PartSys* gSplashParticles;         // splash emitter
 s32 lbl_8055F7FC;  // written, never read
 
-// Editing interface hooks; dead-stripped from the game but their strings remain.
+// Not a game function: it holds the strings of stripped editing code.
 void LoadFlatWaterSettings(ValueNode* node, WaterIface* w) {
     GamePanic("water iface");
     GamePanic("Flat Water");
@@ -197,7 +197,8 @@ void SplashCars(const EfxEntry* car_entry, int n);
 void OnWaterPoolsFreed(void);
 
 // Loads the flat water model, the 3D pools and the shallows, creates the splash particles and checks the pool spacing.
-// Registers SplashCars as an efx callback when HasWater() or there is any pool or shallow.
+// Registers SplashCars as an efx callback when HasWater() or there is any pool or shallow. HasWater() is always 1
+// (it tests the array gWaterSystems against 0), so this always registers.
 void InitWaterPools(void) {
     lbl_8055F7FC = 0;
     LoadFlatWaterModel();
@@ -264,8 +265,7 @@ void OnWaterPoolsFreed(void) {}
 
 WaterIface::~WaterIface(void) { Close(); }
 
-// The game has 0.9f, 0.05f and 0.1f among this unit's constants before those of SplashCars, although
-// their first users are three later functions, so this unused function used them here.
+// Not a game function: it holds constants of stripped editing code.
 static f32 RippleDamp(f32 a, f32 b) {
     f32 d = 0.9f * a;
     d += 0.05f * b;
@@ -273,7 +273,8 @@ static f32 RippleDamp(f32 a, f32 b) {
 }
 
 // Unless the world frame time is 0, for each of the n entries with dist under 2500.0f, car speed over 2.5f and active
-// set: calls WaterPool::SplashCar per pool, WaterShallow::SplashCar per shallow, then SplashCarInWater if HasWater().
+// set: calls WaterPool::SplashCar per pool, WaterShallow::SplashCar per shallow, then SplashCarInWater if HasWater()
+// (always: HasWater() is always 1).
 void SplashCars(const EfxEntry* car_entry, int n) {
     f32 far = 2500.0f;
     if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
@@ -339,8 +340,8 @@ void CheckWaterPoolSpacing(void) {
 }
 
 // Makes a WaterPool from each child of "water3d.val" (when it loads) with its "origin", "right", "up" and
-// "texture_name" and the same defaults for all (scale 0.25, damping 0.9875, amount and ripple_amplitude 0.05, white,
-// alpha 0x20 to 0xE4). Panics on more than 8 pools.
+// "texture_name" and the same defaults for all (scale 0.25, damping 0.9875, ripple_rate and ripple_amplitude
+// 0.05, white, alpha 0x20 to 0xE4). Panics on more than 8 pools.
 void Load3DWaterPools(void) {
     gWaterPoolCount = 0;
     ValueTable* table = TryLoadValueTable("water3d.val");
@@ -348,10 +349,10 @@ void Load3DWaterPools(void) {
         PoolDesc pool_desc;
         memset(&pool_desc, 0, sizeof(pool_desc));
         pool_desc.scale = 0.25f;
-        pool_desc.visc = 0.0f;
-        pool_desc.rate = 0.0f;
+        pool_desc.unk4 = 0.0f;
+        pool_desc.wave_slow = 0.0f;
         pool_desc.damping = 0.9875f;
-        pool_desc.amount = 0.05f;
+        pool_desc.ripple_rate = 0.05f;
         pool_desc.ripple_amplitude = 0.05f;
         pool_desc.color = -1;
         pool_desc.minAlpha = 0x20;
@@ -422,6 +423,7 @@ void CreateWaterSplashParticles(void) {
         tex = node->GetString("splash_texture", tex);
         shading = node->GetFloat("shading", shading);
     }
+    // Always true: HasWater() is always 1.
     if (HasWater() || gWaterPoolCount > 0 || gShallowWaterCount > 0) {
         PartParams particle_params;
         particle_params.type = 2;
@@ -456,7 +458,7 @@ void FreeWaterSplashParticles(void) {
     }
 }
 
-// For each wheel without flag 8 at or below the water height, emits min(horizontal speed / 4, 6) splash trail
+// For each wheel still on the car at or below the water height, emits min(horizontal speed / 4, 6) splash trail
 // particles on the water within 0.5 of it, moving with the car's x/z velocity plus kicks along its x and y axes that
 // grow with speed and random spread, with a random upward speed.
 void SplashCarInWater(EfxCar* car) {
@@ -541,7 +543,7 @@ WaterPool::WaterPool(const PoolDesc* pool_desc, const PoolGeom* geometry, const 
     AddBetaRacePuddle(&c, radius);
 }
 
-// More editing interface hooks.
+// Not a game function: it holds the strings of stripped editing code.
 void HandleWaterEditCommand(ValueNode* n, f32 theta, f32 x, f32 y) {
     GamePanic("theta %f", theta);
     GamePanic("origin %f %f", x, y);
@@ -573,21 +575,21 @@ void WaterPool::GetSphere(ValVec3* out_center, f32* out_radius) {
 }
 
 // Each time the timer reaches 1, adds a random ripple (up to ripple_amplitude) at a random inner point and takes 1
-// off the timer; the timer grows by the pool's amount each call. Then runs the water simulation.
+// off the timer; the timer grows by the pool's ripple_rate each call. Then runs the water simulation.
 void WaterPool::Update(void) {
     if (timer >= 1.0f - FLT_EPSILON) {
-        f32 amount = EfxRandomFloat(-desc.ripple_amplitude, desc.ripple_amplitude);
+        f32 height = EfxRandomFloat(-desc.ripple_amplitude, desc.ripple_amplitude);
         int y = EfxRandomInt(1, ny - 2);
         int x = EfxRandomInt(1, nx - 2);
-        AddHeight(x, y, amount);
-        timer = timer + (desc.amount - 1.0f);
+        AddHeight(x, y, height);
+        timer = timer + (desc.ripple_rate - 1.0f);
     } else {
-        timer = timer + desc.amount;
+        timer = timer + desc.ripple_rate;
     }
     UpdateSimulation();
 }
 
-static inline void DrawVertex(const PoolVtx& v, int idx) { AddStripDrawVertex(v.pos, v.s, v.t, v.color, idx); }
+static inline void DrawVertex(const PoolVtx& v, int strip) { AddStripDrawVertex(v.pos, v.s, v.t, v.color, strip); }
 
 // Saves the camera position in eye, then draws the height grid with the pool's texture as strips between each pair
 // of rows, filling the two-row vertex cache row by row with SetVertex (position, reflection mapping and alpha).
@@ -619,7 +621,7 @@ void WaterPool::Draw(void) {
 }
 
 // Unless the car is farther from the pool centre (in x and z) than the radius, calls SplashWheel for each wheel
-// without flag 8, then SplashBody at the centre of the car's second LOD model with 0.8f * its radius.
+// still on the car, then SplashBody at the centre of the car's second LOD model with 0.8f * its radius.
 void WaterPool::SplashCar(const EfxEntry* car_entry) {
     if (Sq(car_entry->car->m.pos.x - center.x) + Sq(car_entry->car->m.pos.z - center.z) > Sq(radius)) {
         return;
@@ -678,11 +680,11 @@ void WaterPool::SetVertex(PoolVtx* vertex, int x, int y) {
 }
 
 // Steps the wave heights once: for each inner cell, writes damp * (a * h + c * (sum of its 4 neighbours) - prev) into
-// prev, clamped to s16, with c = (4.5 * (1 - rate) * GetWorldFrameTime())^2, a = 2 - 4c and damp = 0.9 + 0.1 *
+// prev, clamped to s16, with c = (4.5 * (1 - wave_slow) * GetWorldFrameTime())^2, a = 2 - 4c and damp = 0.9 + 0.1 *
 // damping; then swaps cur and prev.
 void WaterPool::UpdateSimulation(void) {
     f32 damp = 0.9f + 0.1f * desc.damping;
-    f32 c = 4.5f * (1.0f - desc.rate) * GetWorldFrameTime();
+    f32 c = 4.5f * (1.0f - desc.wave_slow) * GetWorldFrameTime();
     c = Sq(c);
     f32 a = 2.0f - 4.0f * c;
     for (int y = 1; y < ny - 1; y++) {
@@ -718,7 +720,9 @@ void WaterPool::AddHeight(int x, int y, f32 amount) {
 
 
 // Returns 1 when the dots of the point's x/z offset from origin with (dxx, dxz) and (dyx, dyz) are within 0.5 to
-// nx - 1.5 and 0.5 to ny - 1.5 and its y is below origin.y - 0.1f; else 0.
+// nx - 1.5 and 0.5 to ny - 1.5 and its y is below origin.y - 0.1f; else 0. The dots are not divided by the step
+// length squared, so they are cell indices only for unit steps: with shorter steps this reaches past the far edge,
+// with longer ones it stops short of it.
 int WaterPool::ContainsPoint(const ValVec3* position) {
     int in = 0;
     V2C d;
@@ -747,7 +751,7 @@ void WaterPool::SplashBody(const ValVec3* position, const ValVec3* vel, f32 body
     V2C d;
     V2C v;
     ValPoint q;
-    ValPoint dir;
+    ValPoint swapped_dir;
     // Skip unless the body's bottom is more than 0.1 below the surface, or if its horizontal speed is about 0;
     // find the entry cell, skipping border cells.
     if (position->y - body_radius > origin.y - 0.1f) {
@@ -760,10 +764,12 @@ void WaterPool::SplashBody(const ValVec3* position, const ValVec3* vel, f32 body
         return;
     }
     f32 dy = position->y - origin.y;
-    f32 depth = sqrt(Sq(body_radius) - Sq(dy));
+    f32 waterline_radius = sqrt(Sq(body_radius) - Sq(dy));
     f32 speed = sqrtf(Len2(v.x, v.y));
     f32 inv = 1.0f / speed;
-    AddScaled(&q, &d, depth * inv, &v);
+    AddScaled(&q, &d, waterline_radius * inv, &v);
+    // Cell indices only for unit steps (see ContainsPoint): shorter steps pick a cell nearer the origin, longer
+    // ones a cell farther out.
     int gx = Round(Dot2D(q.x, q.y, dxx, dxz));
     int gy = Round(Dot2D(q.x, q.y, dyx, dyz));
     if (gx < 1 || gx >= nx - 1 || gy < 1 || gy >= ny - 1) {
@@ -771,18 +777,18 @@ void WaterPool::SplashBody(const ValVec3* position, const ValVec3* vel, f32 body
     }
     // Set the hit cell of the current height grid to -32768 and emit min(speed / 4, 10) splash particles.
     cur[gx + gy * nx] = -32768;
-    f32 dirx = v.y * inv;
+    f32 swapped_x = v.y * inv;
     SetVec(&base, origin.x + q.x, origin.y + 0.25f, origin.z + q.y);
-    dir.x = dirx;
-    dir.y = v.x * inv;
+    swapped_dir.x = swapped_x;
+    swapped_dir.y = v.x * inv;
     f32 a = 2.0f < 0.125f * speed ? 2.0f : 0.125f * speed;
     int n = (int)(0.25f * speed) < 10 ? (int)(0.25f * speed) : 10;
     for (int k = 0; k < n; k++) {
-        SetVec(&pos, base.x + dir.x * EfxRandomFloat(-0.5f, 0.5f), base.y,
-               base.z + dir.y * EfxRandomFloat(-0.5f, 0.5f));
-        SetVec(&w, v.x + dir.x * (4.0f * EfxRandomFloat(-a, a)),
+        SetVec(&pos, base.x + swapped_dir.x * EfxRandomFloat(-0.5f, 0.5f), base.y,
+               base.z + swapped_dir.y * EfxRandomFloat(-0.5f, 0.5f));
+        SetVec(&w, v.x + swapped_dir.x * (4.0f * EfxRandomFloat(-a, a)),
                (3.0f < (0.1f * speed) ? 3.0f : (0.1f * speed)) + 2.0f * EfxRandomFloat(0.0f, a),
-               v.y + dir.y * (4.0f * EfxRandomFloat(-a, a)));
+               v.y + swapped_dir.y * (4.0f * EfxRandomFloat(-a, a)));
         EmitParticles(gSplashParticles, &pos, &w);
     }
 }
@@ -852,7 +858,7 @@ void WaterShallow::Draw(void) {
 }
 
 // Does nothing when the car is farther from the shallow's center (in x and z) than its radius; otherwise calls
-// SplashWheel for each wheel without flag 8.
+// SplashWheel for each wheel still on the car.
 void WaterShallow::SplashCar(const EfxEntry* car_entry) {
     if (Sq(car_entry->car->m.pos.x - center.x) + Sq(car_entry->car->m.pos.z - center.z) > Sq(radius)) {
         return;
@@ -906,7 +912,7 @@ void WaterShallow::SplashWheel(EfxCar* car, int wheel) {
     }
 }
 
-// Creates the editing interface. Stripped from the game, but it is why the abstract base's vtable is there.
+// Not a game function: it stands in for the stripped code that made the editing interface.
 int WaterCreateEditIface(void) {
     WaterIface* w = new WaterIface;
     return w->Unk14();

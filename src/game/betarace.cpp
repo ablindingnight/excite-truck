@@ -1066,7 +1066,7 @@ inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
     int pal;
     StuntEvent* cur;
     CarHud* car_hud = beta_car->hud;
-    layout->FindBox("stunt_column_info");
+    layout->FindGart("stunt_column_info");
     static LocString sAir("Stunt:AIR");
     static LocString sOffroad("Stunt:OFFROAD");
     static LocString sDrift("Stunt:DRIFT");
@@ -1695,9 +1695,9 @@ inline void DrawBonanza(BetaMaster* master, int id) {
     DrawText(coins->obj, "bonanza_title");
     FormatIntegerBuffer(buf, sizeof(buf), car->count);
     DrawLayoutTextF(coins->obj, "bonanza_score", buf);
-    GartElem* start_star = coins->obj->FindBox("star_0");
-    GartElem* mid_star = coins->obj->FindBox("star_1");
-    GartElem* end_star = coins->obj->FindBox("star_2");
+    GartElem* start_star = coins->obj->FindGart("star_0");
+    GartElem* mid_star = coins->obj->FindGart("star_1");
+    GartElem* end_star = coins->obj->FindGart("star_2");
     for (int k = 0; k < ARRAY_COUNT(car->flash); k++) {
         if (car->flash[k] > -FLT_EPSILON) {
             f32 u = 1.0f - car->flash[k] / 0.6f;
@@ -1952,9 +1952,9 @@ void BetaCar::DrawBonusStar(ILayout* layout, int n) {
         GartElem* to_star;
         f32 t;
         SafeSprintf(buf, sizeof(buf), "bonus_star_start_%d", n);
-        from_star = layout->FindBox(buf);
+        from_star = layout->FindGart(buf);
         SafeSprintf(buf, sizeof(buf), "bonus_star_end_%d", n);
-        to_star = layout->FindBox(buf);
+        to_star = layout->FindGart(buf);
         t = result.SinceFinish(this);
         if (from_star && to_star) {
             GartElem star_elem;
