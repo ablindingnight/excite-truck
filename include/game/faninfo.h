@@ -18,6 +18,10 @@ struct FanCell {
     u32 bits;      // offset 0x8
 };
 
+// FanCell::bits flags: the cell has no skags (xlobj sets it for a road object in it when "road_inhibits_skags" is on;
+// the default cell has it too), and the cell has a road object (xlobj).
+enum FanCellFlag { kFanCellNoSkags = 0x800000, kFanCellOnRoad = 0x1000000 };
+
 // faninfo.cpp's functions, as it defines them (PaintLayerWeight is lweight.cpp's).
 
 void InitFanGround(void);

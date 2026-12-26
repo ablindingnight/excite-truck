@@ -8,16 +8,22 @@
 
 struct FanCell;
 
+// Item::type: the first two kinds are Shadow items (a placed object's "xlo_info" decal and a tree shadow), road
+// objects are Obj items, and a new Item is unset.
+enum XLItemType { kXLObjectDecal = 0, kXLTreeShadow = 1, kXLRoadObject = 2, kXLUnset = 3 };
+
 struct Item : BlockList<u16*, 4> {
     Item(void) {
         Clear();
-        type = 3;
+        type = kXLUnset;
         on = 1;
     }
     u32 Type(void) { return type; }
     struct Shadow* AsShadow(void) { return (struct Shadow*)this; }
     struct Obj* AsObj(void) { return (struct Obj*)this; }
-    int InhibitsSkags(void) { return type == 2 && GetUMatGlobalParams()->GetBool("road_inhibits_skags", 1); }
+    int InhibitsSkags(void) {
+        return type == kXLRoadObject && GetUMatGlobalParams()->GetBool("road_inhibits_skags", 1);
+    }
     u32 type;    // offset 0x8
     u8 on;       // offset 0xC
     Item* next;  // offset 0x10

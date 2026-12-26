@@ -784,7 +784,7 @@ static inline FanCell* CellAt(const ValVec3* p) {
 int IsPositionOffRoad(const ValVec3* p) {
     if (HasGroundWeightTable()) {
         if (InWorld(p)) {
-            return !(CellAt(p)->bits & 0x1000000);
+            return !(CellAt(p)->bits & kFanCellOnRoad);
         }
         return 1;
     }

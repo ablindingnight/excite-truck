@@ -24,7 +24,10 @@ int SnapToGround(ValVec3* pos);
 int GetGroundPointAndNormal(ValVec3* pos, ValVec3* normal, s32* material);
 void BeginHeightDeforms(void);
 void EndHeightDeforms(void);
-void GetGroundHeightAt(f32 x, f32 z, f32* y, int fixed);
+// Registers *y to follow the ground's height deforms at (x, z), where the ground there morphs. It returns no
+// height: UpdateHeightDeforms rewrites *y each tick, keeping its offset from the ground (as it is now when fixed,
+// else as it is with no morph).
+void AddGroundHeightDeform(f32 x, f32 z, f32* y, int fixed);
 void UpdateHeightDeforms(void);
 
 #endif

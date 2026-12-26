@@ -130,6 +130,6 @@ void BeginHeightDeforms(void) { ResetHeightDeforms(); }
 
 void EndHeightDeforms(void) { ClearHeightDeforms(); }
 
-void GetGroundHeightAt(f32 x, f32 z, f32* y, int fixed) { AddHeightDeform(y, fixed != 0, x, z); }
+void AddGroundHeightDeform(f32 x, f32 z, f32* y, int fixed) { AddHeightDeform(y, fixed != 0, x, z); }
 
 void UpdateHeightDeforms(void) { ApplyHeightDeforms(); }

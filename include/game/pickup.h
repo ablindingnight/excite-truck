@@ -3,8 +3,18 @@
 // Places pickup objects and handles collecting their rewards.
 #include "game/common.h"
 
+enum CoinAreaPickupType {
+    kCoinAreaCoin = 1,
+    kCoinAreaRedCoin = 2,
+    kCoinAreaBlueCoin = 3,
+    kCoinAreaStar = 4,
+    kCoinAreaTypeEnd = 6
+};
+
+// What CollectPickups returns: n[0..4] the pickups taken in this call, by type, and n[5] the number of done groups
+// (enabled or not). All six are 0 when the car was not tracked on the last physics frame.
 struct PickupCounts {
-    s32 n[6];  // offset 0x0: per-type counts, [5] = number of groups already finished
+    s32 n[6];  // offset 0x0
 };
 
 void InitPickups(void);

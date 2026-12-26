@@ -3,6 +3,8 @@
 // point bound, its colour pattern by ring), single coins/stars at bound points and "poop" lists of loose
 // coins. Pickups are kept in groups (one per table, with a bounding circle) and drawn spinning; a car
 // collects a pickup when it falls in the car's footprint.
+// No shipped race event has a "coin_file" key, so the shipped game makes no pickups (betarace's Coins starts
+// them only for that key).
 // Talks to: betarace (scoring), arenabnd, ground, model, mrender.
 #include "game/ptrint.h"
 #include "game/pickup.h"
@@ -56,11 +58,11 @@ struct PickupType {
 
 PickupType gPickupTypes[] = {
     {0, "growcoin.mod", 0xFFFFFF00, 0x5FFFFFFF},
-    {1, "growcoin.mod", 0xFFFFFF00, 0x5FFFFFFF},
-    {2, "growcoin.mod", 0xFFFF0000, 0x5FFFFFFF},
-    {3, "growcoin.mod", 0xFF0000FF, 0x5FFFFFFF},
-    {4, "growstar.mod", 0xFFFFFF00, 0x5FFFFFFF},
-    {6},
+    {kCoinAreaCoin, "growcoin.mod", 0xFFFFFF00, 0x5FFFFFFF},
+    {kCoinAreaRedCoin, "growcoin.mod", 0xFFFF0000, 0x5FFFFFFF},
+    {kCoinAreaBlueCoin, "growcoin.mod", 0xFF0000FF, 0x5FFFFFFF},
+    {kCoinAreaStar, "growstar.mod", 0xFFFFFF00, 0x5FFFFFFF},
+    {kCoinAreaTypeEnd},
 };
 
 struct Pickup {
@@ -77,7 +79,7 @@ struct Pickup {
 struct PickupGroup {
     s32 id;       // offset 0x0
     u8 enabled;   // offset 0x4
-    V2 c;         // offset 0x8
+    V2 center;    // offset 0x8
     f32 radius;   // offset 0x10
     s32 first;    // offset 0x14
     s32 count;    // offset 0x18
@@ -133,17 +135,17 @@ inline void PickupObjMan::BeginGroup(Bound* bound, int id) {
     if (bound) {
         int i;
         g->hasBound = 1;
-        g->c = CalculateBoundCenter(bound);
+        g->center = CalculateBoundCenter(bound);
         g->radius = 0.0f;
         for (i = 0; i < bound->n; i++) {
-            f32 dd = DistanceSquared2D(g->c, bound->pts[i]);
+            f32 dd = DistanceSquared2D(g->center, bound->pts[i]);
             g->radius = MaxF(g->radius, dd);
         }
         g->radius = 1.1f * (f32)sqrt(g->radius);
     } else {
         g->hasBound = 0;
-        g->c.x = 0.0f;
-        g->c.y = 0.0f;
+        g->center.x = 0.0f;
+        g->center.y = 0.0f;
         g->radius = 0.0f;
     }
     g->first = objs.count;
@@ -155,8 +157,8 @@ inline void PickupObjMan::BeginGroup(Bound* bound, int id) {
 }
 
 // Adds a pickup of the type on the ground at the position, raised by the type's yoff plus the hover, not taken, and
-// counted in its type. It joins the current group; when not grouping it starts a group of its own after a group with
-// a bound (or the first).
+// counted in its type, and has the ground's height deforms move pos.y as the ground morphs (AddGroundHeightDeform). It
+// joins the current group. The branch for no open group never runs: every maker calls BeginGroup before its first Add.
 inline void PickupObjMan::Add(int type, const V2& pos, f32 hover) {
     Pickup* pickup = &objs.data[objs.count++];
     pickup->type = 0;
@@ -167,7 +169,7 @@ inline void PickupObjMan::Add(int type, const V2& pos, f32 hover) {
     pickup->pos.y += pickup->type->yoff;
     pickup->pos.y += pickup->hover;
     pickup->taken = 0;
-    GetGroundHeightAt(pickup->pos.x, pickup->pos.z, &pickup->pos.y, 1);
+    AddGroundHeightDeform(pickup->pos.x, pickup->pos.z, &pickup->pos.y, 1);
     get_pickup_type_info(type)->count++;
     if (grouping) {
         groups.Back().count++;
@@ -229,8 +231,8 @@ PickupTrack gPickupTracks[kRaceCarSlots];
 
 
 
-// Loads the model of each of the 5 pickup types and clears its count; for a model that loaded, takes the radius (half
-// the largest box side) and yoff (minus the box's lowest y). Is not grouping.
+// Loads the model of each of the 5 pickup types and clears its count, then takes the radius (half the largest box
+// side) and yoff (minus the box's lowest y); mrModelLoad never returns -1, so the test always passes. Is not grouping.
 inline PickupObjMan::PickupObjMan(void) {
     PickupType* t = gPickupTypes;
     int i;
@@ -258,7 +260,7 @@ inline PickupObjMan::PickupObjMan(void) {
 // The table entry for the pickup type; an unknown type is fatal.
 PickupType* get_pickup_type_info(int type) {
     PickupType* t;
-    for (t = gPickupTypes; t->type != 6; t++) {
+    for (t = gPickupTypes; t->type != kCoinAreaTypeEnd; t++) {
         if (t->type == type) {
             return t;
         }
@@ -278,12 +280,12 @@ struct StripTable {
 };
 
 const StripTable gCoinStripNames = {{
-    {"coin_strip_blue", "coin_strip_blue_%d_%d", 3},
-    {"coin_strip_red", "coin_strip_red_%d_%d", 2},
-    {"coin_strip_yellow", "coin_strip_yellow_%d_%d", 1},
-    {"coin_strip_star", "coin_strip_star_%d_%d", 4},
-    {"coin_strip", "coin_strip_%d_%d", 1},
-    {0, 0, 6},
+    {"coin_strip_blue", "coin_strip_blue_%d_%d", kCoinAreaBlueCoin},
+    {"coin_strip_red", "coin_strip_red_%d_%d", kCoinAreaRedCoin},
+    {"coin_strip_yellow", "coin_strip_yellow_%d_%d", kCoinAreaCoin},
+    {"coin_strip_star", "coin_strip_star_%d_%d", kCoinAreaStar},
+    {"coin_strip", "coin_strip_%d_%d", kCoinAreaCoin},
+    {0, 0, kCoinAreaTypeEnd},
 }};
 
 
@@ -330,20 +332,21 @@ inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* manager, co
     rainbow = strcasecmp(node->GetName(), "coin_strip_rainbow") == 0;
     count = 1;
     id = -1;
-    type = 6;
+    type = kCoinAreaTypeEnd;
     if (rainbow) {
         count = 5;
     } else {
         StripTable names = gCoinStripNames;
-        for (s = names.e; s->type != 6; s++) {
+        for (s = names.e; s->type != kCoinAreaTypeEnd; s++) {
             pre = s->prefix;
             if (strncasecmp(node->GetName(), pre, strlen(pre)) == 0) {
                 break;
             }
         }
+        // Never true: s points into names.e, and the "coin_strip" entry matches every name Match lets in.
         if (!s) {
             DebugPrint("CoinStrip: table name \"%s\" doesn't make much sense to me!", node->GetName());
-            type = 1;
+            type = kCoinAreaCoin;
         } else {
             sscanf(node->GetName(), s->fmt, &count, &id);
             type = s->type;
@@ -357,7 +360,7 @@ inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* manager, co
     steps = MaxI((int)(len / params[1]), 1);
     spacing = len / (f32)steps;
     manager->BeginGroup(b, id);
-    s32 rainbowTypes[5] = {1, 2, 3, 2, 1};
+    s32 rainbowTypes[5] = {kCoinAreaCoin, kCoinAreaRedCoin, kCoinAreaBlueCoin, kCoinAreaRedCoin, kCoinAreaCoin};
     f32 along = 0.0f;
     int last;
     seg = b->pts;
@@ -380,7 +383,7 @@ inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* manager, co
             t = 1.0f;
         }
         CalculateVectorDifference(&dir, &seg[1], &seg[0]);
-        // The unit normal of the segment. There is no third vector: perp starts as a copy of dir.
+        // The unit normal of the segment: dir turned a quarter turn, scaled to length 1.
         V2 perp = dir;
         V2 base;
         Perpendicular(&perp);
@@ -410,7 +413,7 @@ inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* manager, co
 }
 
 // Sets the 16 pickup spin frames to rotations about Y that turn once a second (from the physics frame plus the tick
-// alpha), each offset by 1/16 of a turn.
+// alpha), each offset by 1/16 of a turn. Pickup::Draw picks one frame per type, so only four are drawn.
 void UpdatePickupSpinFrames(void) {
     ValMatrix* m = gPickupSpinFrames;
     int i;
@@ -513,7 +516,8 @@ void ResetPickups(void) {
 }
 
 // Draws an untaken pickup whose type has a nonzero model handle: lights it with the type's colour (ambient at half),
-// sets the alpha from the colour's top byte, and draws the model at pos in one of the 16 spin frames.
+// sets the alpha from the colour's top byte, and draws the model at pos in the spin frame picked from its type's
+// address, so all pickups of one type turn together.
 inline void Pickup::Draw(void) {
     if (type && type->handle && !taken) {
         u32 col = type ? type->color : 0xFFFFFFFF;
@@ -546,13 +550,12 @@ void DrawPickups(void) {
         g = &gPickupObjManager->groups[i];
         if (g->enabled) {
             if (g->hasBound) {
-                f32 len = (f32)sqrt(DistanceSquared2D(c, g->c));
+                f32 len = (f32)sqrt(DistanceSquared2D(c, g->center));
                 f32 r = g->radius;
                 if (!(len - r < 600.0f)) {
                     continue;
                 }
             }
-            // The count is read again here.
             for (j = 0; j < gPickupObjManager->GroupSize(i); j++) {
                 gPickupObjManager->GroupPickup(i, j)->Draw();
             }
@@ -560,7 +563,7 @@ void DrawPickups(void) {
     }
 }
 
-// Marks the groups whose pickups are all gone.
+// Turns the 16 spin frames, then marks the groups whose pickups are all gone.
 inline void PickupObjMan::UpdateGroups(void) {
     UpdatePickupSpinFrames();
     for (int i = 0; i < groups.count; i++) {
@@ -619,7 +622,7 @@ PickupCounts CollectPickups(int player) {
                 done++;
             } else if (g->enabled) {
                 if (g->hasBound) {
-                    V2C d(pos.x - g->c.x, pos.y - g->c.y);
+                    V2C d(pos.x - g->center.x, pos.y - g->center.y);
                     if (!((f32)sqrt(Len2(d.x, d.y)) < r + g->radius)) {
                         continue;
                     }
@@ -633,7 +636,7 @@ PickupCounts CollectPickups(int player) {
                         rad = pickup->type ? pickup->type->radius : 0.0f;
                         if (l.x + rad > lo.x && l.x - rad < hi.x && l.z + rad > lo.y && l.z - rad < hi.y) {
                             pickup->taken = 1;
-                            res.n[pickup->type ? pickup->type->type : 6]++;
+                            res.n[pickup->type ? pickup->type->type : kCoinAreaTypeEnd]++;
                             break;
                         }
                     }
@@ -794,17 +797,18 @@ inline int SinglesPickupMaker::Make(ValueNode* node, PickupObjMan* manager, cons
         return 0;
     }
     if (strncasecmp("star", node->GetName(), 4) == 0) {
-        type = 4;
+        type = kCoinAreaStar;
     } else if (strncasecmp("coin", node->GetName(), 4) == 0) {
-        type = 1;
+        type = kCoinAreaCoin;
     } else {
+        // Never reached: Match lets in only names that start with "star" or "coin".
         DebugPrint("SinglesPickupMaker: can't find CoinAreaPickupType for table %s", node->GetName());
         return 0;
     }
     id = -1;
-    if (type == 1) {
+    if (type == kCoinAreaCoin) {
         sscanf(node->GetName(), "coin%d", &id);
-    } else if (type == 4) {
+    } else if (type == kCoinAreaStar) {
         sscanf(node->GetName(), "star%d", &id);
     }
     b = ParseBoundPoints(node);
@@ -831,7 +835,7 @@ inline int PoopPickupMaker::Make(ValueNode* node, PickupObjMan* manager, const f
     sscanf(node->GetName(), "poop_%d", &id);
     manager->BeginGroup(0, id);
     for (i = 0; (c = node->GetChildAt(i)) != 0; i++) {
-        manager->Add(1, c->GetPoint("loc"), c->GetFloat("hit"));
+        manager->Add(kCoinAreaCoin, c->GetPoint("loc"), c->GetFloat("hit"));
     }
     manager->grouping = 0;
     return 1;

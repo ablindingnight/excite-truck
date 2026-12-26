@@ -2868,9 +2868,9 @@ void StaticCollObject::DropToGround(void) {
     CollShape* s = shape;
     s32 type = s->type;
     if (type == 'SPHR') {
-        GetGroundHeightAt(((SphereShape*)s)->world_center.x, ((SphereShape*)s)->world_center.z,
-                          &((SphereShape*)s)->world_center.y, 0);
-        GetGroundHeightAt(pose.pos.x, pose.pos.z, &pose.pos.y, 0);
+        AddGroundHeightDeform(((SphereShape*)s)->world_center.x, ((SphereShape*)s)->world_center.z,
+                              &((SphereShape*)s)->world_center.y, 0);
+        AddGroundHeightDeform(pose.pos.x, pose.pos.z, &pose.pos.y, 0);
     }
     if (type == 'TUBE') {
         f32 dir = pose.rot.z.y > 0.0f ? -1.0f : 1.0f;
@@ -2878,7 +2878,7 @@ void StaticCollObject::DropToGround(void) {
         f32 r = dir * len;
         ValVec3 end;
         AddScaledVec3(&end, pose.pos, pose.rot.z, r);
-        GetGroundHeightAt(end.x, end.z, &pose.pos.y, 0);
+        AddGroundHeightDeform(end.x, end.z, &pose.pos.y, 0);
     }
 }
 

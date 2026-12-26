@@ -211,7 +211,7 @@ inline int BoostMan::AddArea(ValueNode* node) {
                 BoostVtx* vertex = &area->verts[x * area->ny + y];
                 vertex->pos.From(p);
                 vertex->pos.y = GetUndeformedGroundHeight(vertex->pos.x, vertex->pos.z);
-                GetGroundHeightAt(vertex->pos.x, vertex->pos.z, &vertex->pos.y, 0);
+                AddGroundHeightDeform(vertex->pos.x, vertex->pos.z, &vertex->pos.y, 0);
                 vertex->color = -1;
                 vertex->u = t;
                 vertex->v = 1.0f - s;

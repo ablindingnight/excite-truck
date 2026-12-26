@@ -1317,12 +1317,12 @@ void LoadTrackObjectVolumes(void) {
     TerrainPickAfterSolLoad();
     for (object = gStaticObList; object; object = object->next) {
         if (!object->vol) {
-            GetGroundHeightAt(object->frame.pos.x, object->frame.pos.z, &object->frame.pos.y, 0);
+            AddGroundHeightDeform(object->frame.pos.x, object->frame.pos.z, &object->frame.pos.y, 0);
         }
     }
     for (object = gStaticObjects; object; object = object->next) {
         if (!object->vol) {
-            GetGroundHeightAt(object->frame.pos.x, object->frame.pos.z, &object->frame.pos.y, 0);
+            AddGroundHeightDeform(object->frame.pos.x, object->frame.pos.z, &object->frame.pos.y, 0);
         }
     }
 }

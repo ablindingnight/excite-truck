@@ -126,7 +126,7 @@ void InitFanGround(void) {
     gDefaultFanCell.bits = 0x200;
     // Materials present: bit 2; dominant material: 2.
     SetMaterial(&gDefaultFanCell, 4, 2);
-    gDefaultFanCell.bits |= 0x800000;
+    gDefaultFanCell.bits |= kFanCellNoSkags;
 }
 
 void EndFanGround(void) {

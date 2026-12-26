@@ -1,9 +1,11 @@
 // Path drones: track model handlers for linear and Hermite object paths
 // ("LinearPathTMH", "HermitePathTMH") that spawn drone objects from named pools at random
 // intervals, and the drone handlers ("LinearDroneTMH", "HermiteDroneTMH") whose managers own the
-// drones and move them along the paths: linear segments with interpolated speed and up vector, or
+// drones and move them along the paths: linear segments with interpolated speed and side vector, or
 // Hermite curves with slerped key orientations that loop, reverse (turning the key rotations around)
 // or restock at the end.
+// Made only through graf's factory table for track.grf, which the disc does not have, so none of this runs in the
+// shipped game.
 // Talks to: trkefx (track model handlers), model, mrender, random.
 #include "game/mem.h"
 #include <string.h>
@@ -42,12 +44,13 @@
 // One key of a linear path (0x20).
 struct LinearKey {
     ValVec3 pos;  // offset 0x0
-    ValVec3 up;  // offset 0xC
+    ValVec3 side;  // offset 0xC
     f32 speed0;  // offset 0x18
     f32 speed1;  // offset 0x1C
 };
 
-// A linear path's object data; the name is the drone pool.
+// A linear path's object data; the name is the drone pool. A drone object's data is read through this struct too
+// (and HermitePathData): only its name, the pool it joins.
 struct LinearPathData {
     char name[0x10];       // offset 0x0
     LinearKey keys[24];    // offset 0x10
@@ -60,7 +63,7 @@ struct LinearPathData {
 struct HermiteKey {
     ValVec3 pos;  // offset 0x0
     Quat rot;   // offset 0xC
-    f32 v;      // offset 0x1C
+    f32 lightScale;  // offset 0x1C
     f32 rate;   // offset 0x20
 };
 
@@ -110,7 +113,7 @@ struct LinearDrone {
         path = 0;
     }
     ~LinearDrone(void);
-    void Init(const TObj* track_obj, LinearPathData* path_data);
+    void Init(const TObj* track_obj, LinearPathData* drone_data);
     void Update(f32 dt);
     void Draw(void);
     void Start(LinearPathData* path_data);
@@ -133,7 +136,7 @@ public:
         entry = 0;
     }
     ~HermiteDrone(void);
-    void Init(const TObj* track_obj, HermitePathData* path_data);
+    void Init(const TObj* track_obj, HermitePathData* drone_data);
     void Update(f32 dt);
     void Draw(void);
     void Start(const HermiteEntry* path_entry);
@@ -151,14 +154,13 @@ public:
     f32 t;                // offset 0x40
     Quat q0;              // offset 0x44
     Quat q1;              // offset 0x54
-    f32 v0;               // offset 0x64
-    f32 v1;               // offset 0x68
-    f32 v;                // offset 0x6C
+    f32 lightScale0;      // offset 0x64
+    f32 lightScale1;      // offset 0x68
+    f32 lightScale;       // offset 0x6C
 };
 
 
-// The Linear/Hermite twins are class templates. Template, parameter and member names (DronePools, DroneMan, DroneTMH,
-// Restock, Take, sInst) are invented.
+// Linear and Hermite drones share these templates.
 // A named pool of drones.
 template <class D, int N> struct DronePool {
     char name[0x10];
@@ -278,8 +280,8 @@ TrackMod* CreateHermiteDroneTMH(void) { return new ("HermiteDroneTMH") HermiteDr
 
 LinearDrone::~LinearDrone(void) {}
 
-void LinearDrone::Init(const TObj* track_obj, LinearPathData* path_data) {
-    name = path_data->name;
+void LinearDrone::Init(const TObj* track_obj, LinearPathData* drone_data) {
+    name = drone_data->name;
     path = 0;
     model = track_obj->model;
     frame.Identity();
@@ -340,22 +342,22 @@ void LinearDrone::Advance(f32 dt) {
     } else {
         frame.pos = next_pos;
     }
-    // Up is lerped between the segment's two keys and forward turns toward the next segment's direction when one
-    // follows (else the key's up and this segment's direction); y is then z cross x.
+    // The side (x) vector is lerped between the segment's two keys and forward (z) turns toward the next segment's
+    // direction when one follows (else the key's side vector and this segment's direction); up (y) is then z cross x.
     if (seg + 2 < path->count) {
         const ValVec3* p2 = &path->keys[seg + 2].pos;
         ValVec3 d2;
         SubtractVec3(&d2, *p2, p1->pos);
         f32 u = inv * PSVECDistance(&frame.pos, &p0->pos);
-        ValVec3 up;
-        up.Set(Lerp(p0->up.x, p1->up.x, u), Lerp(p0->up.y, p1->up.y, u), Lerp(p0->up.z, p1->up.z, u));
-        frame.rot.x = up;
+        ValVec3 side;
+        side.Set(Lerp(p0->side.x, p1->side.x, u), Lerp(p0->side.y, p1->side.y, u), Lerp(p0->side.z, p1->side.z, u));
+        frame.rot.x = side;
         ValVec3 dir;
         dir.Set(Lerp(d.x, d2.x, u), Lerp(d.y, d2.y, u), Lerp(d.z, d2.z, u));
         frame.rot.z = dir;
         PSVECNormalize(&frame.rot.z, &frame.rot.z);
     } else {
-        frame.rot.x = p0->up;
+        frame.rot.x = p0->side;
         ScaleVector(&frame.rot.z, d, inv);
     }
     PSVECCrossProduct(&frame.rot.z, &frame.rot.x, &frame.rot.y);
@@ -363,8 +365,8 @@ void LinearDrone::Advance(f32 dt) {
 
 HermiteDrone::~HermiteDrone(void) {}
 
-void HermiteDrone::Init(const TObj* track_obj, HermitePathData* path_data) {
-    name = path_data->name;
+void HermiteDrone::Init(const TObj* track_obj, HermitePathData* drone_data) {
+    name = drone_data->name;
     entry = 0;
     model = track_obj->model;
     frame.Identity();
@@ -408,14 +410,14 @@ void HermiteDrone::Update(f32 dt) {
 
 void HermiteDrone::Draw(void) {
     if (entry) {
-        f32 old = SetRenderLightScale(v);
+        f32 old = SetRenderLightScale(lightScale);
         DrawWholeModel(model, &frame);
         SetRenderLightScale(old);
     }
 }
 
 // Sends the drone out on path_entry's path (Take calls it): at key 0's position and rotation, seg 0, t 0, with q0/q1
-// and v0/v1 from keys 0 and 1.
+// and lightScale0/lightScale1 from keys 0 and 1.
 void HermiteDrone::Start(const HermiteEntry* path_entry) {
     entry = path_entry;
     HermitePathData* path_data = path_entry->data;
@@ -423,9 +425,9 @@ void HermiteDrone::Start(const HermiteEntry* path_entry) {
     t = 0.0f;
     q0 = path_data->keys[0].rot;
     q1 = path_data->keys[1].rot;
-    v0 = path_data->keys[0].v;
-    v1 = path_data->keys[1].v;
-    v = v0;
+    lightScale0 = path_data->keys[0].lightScale;
+    lightScale1 = path_data->keys[1].lightScale;
+    lightScale = lightScale0;
     frame.pos = path_data->keys[0].pos;
     WriteQuaternionMatrix(frame.rot, &path_data->keys[0].rot);
 }
@@ -465,7 +467,7 @@ inline HermitePathData* HermiteDrone::PathData(void) {
 }
 
 // Moves a looping drone by dt: steps seg on (wrapping at count) when the key's rate takes u to 1, then sets the
-// position on the Hermite curve around seg, the rotation slerped from q0 to q1 and v lerped.
+// position on the Hermite curve around seg, the rotation slerped from q0 to q1 and lightScale lerped.
 void HermiteDrone::UpdateLoop(f32 dt) {
     HermitePathData* data = PathData();
     HermiteKey* k = data->Loop(data->count + seg);
@@ -479,11 +481,11 @@ void HermiteDrone::UpdateLoop(f32 dt) {
         seg = (seg + 1) % data->count;
         k = entry->data->Loop(entry->data->count + seg);
         q0 = q1;
-        v0 = v1;
+        lightScale0 = lightScale1;
         HermitePathData* rotPath = entry->data;
         q1 = rotPath->Loop(rotPath->count + (seg + 1))->rot;
         HermitePathData* speedPath = entry->data;
-        v1 = speedPath->Loop(speedPath->count + (seg + 1))->v;
+        lightScale1 = speedPath->Loop(speedPath->count + (seg + 1))->lightScale;
     }
     HermitePathData* path_data = entry->data;
     HermiteKey* keys = path_data->keys;
@@ -491,7 +493,7 @@ void HermiteDrone::UpdateLoop(f32 dt) {
     int n = count + seg;
     Curve(&keys[(n - 1) % count], k, &keys[(n + 1) % count], &keys[(n + 2) % count], u);
     Turn(u);
-    v = Lerp(v0, v1, u);
+    lightScale = Lerp(lightScale0, lightScale1, u);
 }
 
 // As UpdateLoop for a path run forward then back (seg wrapping at 2 * count): rotations on the way back are turned by
@@ -508,9 +510,9 @@ void HermiteDrone::UpdateReverse(f32 dt) {
         seg = (seg + 1) % (path_data->count * 2);
         k = PathData()->Ping(seg);
         q0 = q1;
-        v0 = v1;
+        lightScale0 = lightScale1;
         q1 = PathData()->Ping(seg + 1)->rot;
-        v1 = PathData()->Ping(seg + 1)->v;
+        lightScale1 = PathData()->Ping(seg + 1)->lightScale;
         int next = seg + 1;
         if (next >= path_data->count && next < path_data->count * 2) {
             Mtx33 m;
@@ -542,7 +544,7 @@ void HermiteDrone::UpdateReverse(f32 dt) {
         Curve(previous, k, PingK(keys, count, seg + 1), PingK(keys, count, seg + 2), u);
     }
     Turn(u);
-    v = Lerp(v0, v1, u);
+    lightScale = Lerp(lightScale0, lightScale1, u);
 }
 
 
@@ -562,9 +564,9 @@ void HermiteDrone::UpdateRestock(f32 dt) {
         seg++;
         k = entry->data->Clamp(seg);
         q0 = q1;
-        v0 = v1;
+        lightScale0 = lightScale1;
         q1 = entry->data->Clamp(seg + 1)->rot;
-        v1 = entry->data->Clamp(seg + 1)->v;
+        lightScale1 = entry->data->Clamp(seg + 1)->lightScale;
     } else {
         HermitePools::Restock(this);
         entry = 0;
@@ -576,7 +578,7 @@ void HermiteDrone::UpdateRestock(f32 dt) {
     int prev = currentSegment - 1;
     Curve(path_data->Clamp(prev), k, path_data->Clamp(currentSegment + 1), path_data->Clamp(currentSegment + 2), u);
     Turn(u);
-    v = Lerp(v0, v1, u);
+    lightScale = Lerp(lightScale0, lightScale1, u);
 }
 
 LinearPathTMH::LinearPathTMH(void) {
@@ -624,6 +626,7 @@ void LinearPathTMH::Update(void) {
     }
 }
 
+// Never called: graf draws only the Sky and Sun handlers (3 and 6).
 void LinearPathTMH::Draw(TObj* list) { DrawModels(list); }
 
 HermitePathTMH::HermitePathTMH(void) { count = 0; }
@@ -736,14 +739,16 @@ template <class D, class E, int N> void DronePools<D, E, N>::Take(E* data) {
 }
 
 template <class MAN, class P> void DroneTMH<MAN, P>::Add(MList* scene, const TObj* track_obj, s32 id) {
-    P* path_data = (P*)track_obj->Data();
+    P* drone_data = (P*)track_obj->Data();
     if (!man) {
         man = new ("DroneManager") MAN;
         AddMListObject(scene, man);
     }
-    man->AddDrone(const_cast<TObj*>(track_obj), path_data);
+    man->AddDrone(const_cast<TObj*>(track_obj), drone_data);
 }
 
+// Never called: graf draws only the Sky and Sun handlers (3 and 6). The drones are drawn by DroneMan::Draw from
+// the scene list.
 template <class MAN, class P> void DroneTMH<MAN, P>::Draw(TObj* list) {
     if (man) {
         man->Draw(0);
@@ -777,11 +782,11 @@ template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::Update(
 
 template <class D, class P, class PL, int M> int DroneMan<D, P, PL, M>::DrawPass(void) { return 3; }
 
-template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::AddDrone(TObj* track_obj, P* path_data) {
+template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::AddDrone(TObj* track_obj, P* drone_data) {
     if (count >= M) {
         GamePanic("path: exceeded total drone limit");
     }
-    drones[count].Init(track_obj, path_data);
+    drones[count].Init(track_obj, drone_data);
     pools.Add(&drones[count]);
     count++;
 }

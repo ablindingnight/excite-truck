@@ -2471,7 +2471,7 @@ inline Pickup::Pickup(ValueNode* node) {
     pos.z = c.y;
     pos.y = 0.0f;
     SnapToGround(&pos);
-    GetGroundHeightAt(pos.x, pos.z, &pos.y, 1);
+    AddGroundHeightDeform(pos.x, pos.z, &pos.y, 1);
     FromGround(&mid, &c);
     ResetGroundHint(track);
     SnapToGroundWithHint(track, &mid);
@@ -3524,11 +3524,11 @@ inline void BetaMaster::Start(void) {
     }
     for (i = 0; i < pointTokens.count; i++) {
         Token* t = pointTokens[i];
-        GetGroundHeightAt(t->pos.x, t->pos.z, &t->pos.y, 1);
+        AddGroundHeightDeform(t->pos.x, t->pos.z, &t->pos.y, 1);
     }
     for (i = 0; i < invTokens.count; i++) {
         Token* t = invTokens[i];
-        GetGroundHeightAt(t->pos.x, t->pos.z, &t->pos.y, 1);
+        AddGroundHeightDeform(t->pos.x, t->pos.z, &t->pos.y, 1);
     }
     EventDesc* d = GetPhysicsRaceOpts();
     f32 lim = CalculateTimeLimit(GetPhysicsRaceOpts()->event, d->difficulty);

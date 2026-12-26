@@ -1,8 +1,9 @@
 // Extra ground layers ("xlobj"): textured decals laid over the ground - the
 // racing-line road strips built from the path sets, tree shadows and placed ground objects. Each decal
 // is filed under its texture ("xlte" entries sorted by priority) and binned into the ground cells it
-// touches at every grid level; per frame the ground builder hands each cell's triangle strips to the
-// decals over it, which then draw them with their own texture matrix.
+// touches: shadows into the size 4 cells (placed-object decals also into the size 8 cells), road objects
+// into the one cell of their own size. Per frame the ground builder hands each cell's fan index lists (the
+// code calls them strips) to the decals over it, which then draw them with their own texture matrix.
 // Talks to: gndtex, groundvis, idealline, texture, mrender.
 #include "game/ilpos.h"
 #include "game/texture.h"
@@ -66,7 +67,7 @@ struct Obj : Item {
     s16 X(void) { return x; }
     s16 Y(void) { return y; }
     void Init(int x, int y, XScale* tex_scale) {
-        type = 2;
+        type = kXLRoadObject;
         this->x = x;
         this->y = y;
         scale = tex_scale;
@@ -158,7 +159,7 @@ inline void FillA(Shadow* shadow, ValueNode* node, const ValMatrix* object_frame
     AddScaled(&org, &org, -0.5f, &side);
     AddScaled(&org, &org, -0.5f, &along);
     shadow->SetFrame(&side, &along, &org);
-    shadow->type = 0;
+    shadow->type = kXLObjectDecal;
 }
 
 // Lays a type 1 shadow from pos along the light direction (flattened to x/z): "size" times scale gives its width (x),
@@ -189,7 +190,7 @@ inline void FillB(Shadow* shadow, ValueNode* node, const V2* pos, f32 scale) {
         ScaleVector2f(&along, &along, k);
     }
     shadow->SetFrame(&side, &along, &org);
-    shadow->type = 1;
+    shadow->type = kXLTreeShadow;
 }
 
 // The items that touch one square.
@@ -231,7 +232,12 @@ struct Grid {
     BlockAllocator<Item*, 4>* pool;  // offset 0xC
 };
 
-// Must stay defined after Grid, with the constructor above SetName.
+// TexEntry::prio values: entries at kXLPrioBeforeMap are drawn before the world map and ocean (tree shadows are
+// made with it), the rest after; kXLPrioDecalDefault is the prio of a placed object's decal whose "xlo_info" node
+// sets none.
+enum XLTexPrio { kXLPrioDecalDefault = 888, kXLPrioBeforeMap = 999 };
+
+// One texture's decals: its name, loaded texture (-2 for none), draw priority and item list.
 struct TexEntry {
     TexEntry(const char* texture_name, int priority) {
         name = texture_name;
@@ -267,7 +273,7 @@ FixedSimpleArray<TexEntry*, 16> gXLTexEntries;
 FixedSimpleArray<XScale, 4> gRoadScales;
 TexEntry* gRacingLineTexEntries[4];
 
-static inline TexEntry* FindTex(const char* name, int prio) {
+static inline TexEntry* FindOrAddTexEntry(const char* name, int prio) {
     for (int i = 0; i < gXLTexEntries.Count(); i++) {
         TexEntry* e = gXLTexEntries[i];
         if (strcasecmp(e->name, name) == 0) {
@@ -296,7 +302,8 @@ TexEntry* GetRacingLineTexEntry(int slot, const XScale* tex_scale) {
     return gRacingLineTexEntries[slot];
 }
 
-// A function nothing calls, with an int-to-float conversion; the game keeps its constant here.
+// Nothing calls it and the game's code does not have it; only the constant of its int-to-float
+// conversion is there.
 f32 ShadowCellSize(int n) { return (f32)n; }
 
 // Adds an XScale to gRoadScales with u 0.5f, v 0.04857316f and prio 0 and returns it; v and prio take "tex_scale_v"
@@ -320,6 +327,7 @@ XScale* AddRoadScale(int i) {
     return e;
 }
 
+// Always 0, so FillFanCellItems never skips a road object.
 int IsFanCellHidden(FanCell* c) { return 0; }
 
 inline f32 Ceil(f32 x) { return ceil(x); }
@@ -338,8 +346,8 @@ inline s16 LowBit(s16 v) {
 // Put a texture's shadows, or its road objects of this cell size, in the grid.
 inline void AddTexItems(Grid& grid, TexEntry* te) {
     switch (te->head->Type()) {
-    case 0:
-    case 1:
+    case kXLObjectDecal:
+    case kXLTreeShadow:
         if (grid.size == 4) {
             f32 h = grid.size * kMapCellSize;
             f32 step = 2.0f * h;
@@ -358,7 +366,7 @@ inline void AddTexItems(Grid& grid, TexEntry* te) {
             }
         }
         break;
-    case 2:
+    case kXLRoadObject:
         for (Item* it = te->head; it; it = it->next) {
             Obj* o = it->AsObj();
             if (grid.size == LowBit(o->X())) {
@@ -369,7 +377,7 @@ inline void AddTexItems(Grid& grid, TexEntry* te) {
     }
 }
 
-// A coarser grid also gets the items of the four cells one size down around each of its cells.
+// For the size 8 grid only: also gets the type 0 decals (up to 64) in the four size 4 cells under each of its cells.
 inline void Grid::FillCoarse(void) {
     if (size > 4 && size <= 8) {
         int cell_size = size;
@@ -379,9 +387,9 @@ inline void Grid::FillCoarse(void) {
                 for (int k = 0; k < 4; k++) {
                     for (Item** pp = GetFanChildCell(x, y, cell_size, k)->items; *pp; pp++) {
                         u32 t = (*pp)->Type();
-                        if (t <= 1) {
+                        if (t <= kXLTreeShadow) {
                             if (near.Find(*pp) == -1 && near.HasRoom()) {
-                                if (t != 1 || size <= 4) {
+                                if (t != kXLTreeShadow || size <= 4) {
                                     near.Push(*pp);
                                 }
                             }
@@ -397,8 +405,8 @@ inline void Grid::FillCoarse(void) {
 }
 
 // Bins the texture entries' items into a temporary grid of this cell size (AddTexItems, then FillCoarse), then gives
-// each fan cell of the size its 0-ended run of items in gFanCellItems; a cell with a road object (type 2) gets bit
-// 0x1000000, plus 0x800000 when "road_inhibits_skags" is on. XLEndAddObjects calls it for sizes 4 to 64.
+// each fan cell of the size its 0-ended run of items in gFanCellItems; a cell with a road object (type 2) gets
+// kFanCellOnRoad, plus kFanCellNoSkags when "road_inhibits_skags" is on. XLEndAddObjects calls it for sizes 4 to 64.
 void FillFanCellItems(s16 size) {
     int d = size * 2;
     int k = 0x400 / d;
@@ -416,15 +424,15 @@ void FillFanCellItems(s16 size) {
                 int cnt = c->count;
                 for (int j = 0; j < cnt; j++) {
                     Item* it = c->data[j];
-                    if (it->type == 2 && IsFanCellHidden(cell)) {
+                    if (it->type == kXLRoadObject && IsFanCellHidden(cell)) {
                         continue;
                     }
                     gFanCellItems->Push(it);
                     if (it->InhibitsSkags()) {
-                        cell->bits |= 0x800000;
+                        cell->bits |= kFanCellNoSkags;
                     }
-                    if (it->type == 2) {
-                        cell->bits |= 0x1000000;
+                    if (it->type == kXLRoadObject) {
+                        cell->bits |= kFanCellOnRoad;
                     }
                 }
             }
@@ -558,20 +566,21 @@ Shadow* AddTreeShadow(ValueNode* node, const V2* pos, f32 scale) {
     Shadow* s = gTreeShadowList->Add();
     FillB(s, node, pos, scale);
     const char* tex = node->GetValue("texture");
-    TexEntry* te = FindTex(tex, 999);
+    TexEntry* te = FindOrAddTexEntry(tex, kXLPrioBeforeMap);
     s->next = te->head;
     te->head = s;
     gXLObjectCount++;
     return s;
 }
 
-// Allocate and fill a shadow, then link it into its texture list.
-// This out-of-line operation is also called by ringchal.cpp.
+// Adds a type 0 decal (FillA) for a placed object's "xlo_info" node to gTreeShadowList, links it at the head of the
+// texture entry for the node's "texture" (made with the node's "prio", default 888, if new), counts it and returns
+// it. ringchal.cpp's ObjSet::CreateShadows calls it.
 Shadow* CreateShadowEntry(ValueNode* node, const ValMatrix* object_frame) {
     Shadow* shadow = gTreeShadowList->Add();
     FillA(shadow, node, object_frame);
     const char* tex = node->GetValue("texture");
-    TexEntry* texture_entry = FindTex(tex, node->GetInt("prio", 888));
+    TexEntry* texture_entry = FindOrAddTexEntry(tex, node->GetInt("prio", kXLPrioDecalDefault));
     shadow->next = texture_entry->head;
     texture_entry->head = shadow;
     gXLObjectCount++;
@@ -599,6 +608,7 @@ void XLEndAddObjects(void) {
 
 void SetXLItemOn(Item* it, u8 on) { it->on = on; }
 
+// Zeroes the two debug counts and empties the fan allocator. The walk over every entry's items does nothing.
 void ResetXLStrips(void) {
     gXlObjTriangleCount = 0;
     gXlObjFanCount = 0;
@@ -649,9 +659,10 @@ static inline void DrawEntryStrips(Item* it, void* verts, int nverts) {
     }
 }
 
-// Draws the queued items of each priority-999 texture entry: shadows (types 0 and 1) as fans, each with its own texture
-// matrix, and road objects (type 2) as strips over the SWL map with the road opacity texture. Entries with texture -2
-// are only cleared.
+// Draws, before the world map and ocean, the queued items of each priority 999 texture entry: shadows (types 0 and
+// 1) in the one-texture ground mode, skipping ones turned off, and road objects (type 2) in the three-layer mode over
+// the SWL map with the road opacity texture; each item uses its own texture matrix. Entries with texture -2 are only
+// cleared.
 void DrawPrio999Decals(ValVec3* verts, int nverts) {
     u16 **d;
     Block<u16*> *c;
@@ -662,7 +673,7 @@ void DrawPrio999Decals(ValVec3* verts, int nverts) {
     int j;
     for (i = 0; i < gXLTexEntries.count; i++) {
         te = gXLTexEntries[i];
-        if (te->prio != 999) {
+        if (te->prio != kXLPrioBeforeMap) {
             continue;
         }
         head = te->head;
@@ -671,8 +682,8 @@ void DrawPrio999Decals(ValVec3* verts, int nverts) {
         }
         if (te->tex != -2) {
             switch (head->type) {
-            case 0:
-            case 1:
+            case kXLObjectDecal:
+            case kXLTreeShadow:
                 BeginTexturedDrawWorld(te->tex);
                 BeginXLObjectFans();
                 for (Item* it = te->head; it; it = it->next) {
@@ -698,7 +709,7 @@ void DrawPrio999Decals(ValVec3* verts, int nverts) {
                 EndXLObjectFans();
                 EndTexturedDraw();
                 break;
-            case 2: {
+            case kXLRoadObject: {
 
                 BeginTexturedDrawWorld(GetSwlMapTexture());
                 BeginVertexStrips();
@@ -733,7 +744,7 @@ void DrawTransparentObjects(ValVec3* verts, int nverts) {
     TexEntry* te;
     for (i = 0; i < gXLTexEntries.count; i++) {
         te = gXLTexEntries[i];
-        if (te->prio == 999) {
+        if (te->prio == kXLPrioBeforeMap) {
             continue;
         }
         head = te->head;
@@ -743,8 +754,8 @@ void DrawTransparentObjects(ValVec3* verts, int nverts) {
         if (te->tex != -2) {
             switch (head->type) {
 
-            case 0:
-            case 1:
+            case kXLObjectDecal:
+            case kXLTreeShadow:
                 BeginTexturedDrawWorld(te->tex);
                 BeginXLObjectFans();
                 for (it = te->head; it; it = it->next) {
@@ -769,7 +780,7 @@ void DrawTransparentObjects(ValVec3* verts, int nverts) {
                 EndXLObjectFans();
                 EndTexturedDraw();
                 break;
-            case 2: {
+            case kXLRoadObject: {
 
                 // Render layered road-decal strips with the swl map, ground layer, and road opacity textures.
                 BeginTexturedDrawWorld(GetSwlMapTexture());

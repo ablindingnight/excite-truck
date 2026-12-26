@@ -57,7 +57,7 @@ static inline void SwapBytesN(unsigned char* p, int n) {
     }
 }
 
-// Sixteen bytes.
+// Reverses the order of 16 bytes as one run (not word by word).
 static inline void SwapBytes16(unsigned char* p) {
     for (int i = 0; i < 8; i++) {
         unsigned char t = p[i];
