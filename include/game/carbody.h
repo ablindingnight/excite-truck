@@ -102,7 +102,7 @@ struct CarDrawState : public AnimSlot {
     f32 drive_throttle;                  // offset 0x38
     f32 steer_amount;                  // offset 0x3C
     f32 brake_input;                  // offset 0x40
-    f32 drive_brake;                  // offset 0x44
+    f32 drive_clutch;                 // offset 0x44
     u32 gear;                  // offset 0x48
     f32 speedXZ;              // offset 0x4C
     f32 f50;                  // offset 0x50
@@ -130,7 +130,7 @@ struct CarDrawState : public AnimSlot {
     u32 raceFlags;            // offset 0x2C0: bits 0x10/0x20 read by overlay/racing
     f32 overheat;             // offset 0x2C4
     f32 lapDist;              // offset 0x2C8: distance along this lap
-    f32 alpha;                // offset 0x2CC
+    f32 light_scale;          // offset 0x2CC
     f32 scale;                 // offset 0x2D0
     f32 turbo_time_left;                 // offset 0x2D4
     s32 placement_serial;                 // offset 0x2D8
@@ -160,7 +160,7 @@ public:
     virtual s32 FillPacket(RPacket* pk_);    // 0x34
     virtual void OnHit(const RVec3* a, const RVec3* b, int c, void* d);  // 0x48
     virtual void OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other, void* by);  // 0x4C
-    virtual void SetState(const CarPlace* state);  // 0x54: places the car at a pose
+    virtual void SetState(const CarPlace* placement);  // 0x54: places the car at a pose
     virtual void Lap(void);           // 0x58: the car completed a lap
     virtual void PostStep(void);          // 0x5C
 
@@ -187,7 +187,7 @@ public:
     u32 GetGearCount(void);
     void SetLink(u32 v);
     f32 GetBoostStrength(void);
-    f32 GetTopSpeed(void);
+    f32 GetBoostTopSpeed(void);
     int HasReachedJumpAirTime(void);
     void ApplySetup(void);
     void UpdateFlappingParts(void);
@@ -196,7 +196,7 @@ public:
     void SetHandbrake(f32 handbrake);
     void RequestGear(s32 gear);
     void MarkPlacementTime(void);
-    void StartDriveBoost(f32 duration);
+    void StartDriveBoost(f32 fraction);
     void StartTurbo(void);
     void StartSpinout(void);
     void AddTuningEntries(TweakVisitor* tune_sink);
@@ -280,7 +280,7 @@ public:
     f32 handbrake_input;                   // offset 0x25EC
     f32 steerAmount;                   // offset 0x25F0
     f32 drive_throttle;                   // offset 0x25F4
-    f32 drive_brake;                   // offset 0x25F8
+    f32 drive_clutch;                  // offset 0x25F8
     f32 requested_drive_throttle;                   // offset 0x25FC
     f32 pitchInput;                   // offset 0x2600
     f32 rollInput;                   // offset 0x2604

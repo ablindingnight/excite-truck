@@ -102,10 +102,10 @@ public:
 class UIDragArea : public UIWidget {
 public:
     virtual void PressPrimary(int x, int y);
-    virtual void ReleasePrimary(int a, int b) { enabled = 0; }
+    virtual void ReleasePrimary(int a, int b) { dragging = 0; }
     virtual void PointerMove(int x, int y);
     int offsetX, offsetY;        // 0x244
-    unsigned char enabled;       // 0x24C
+    unsigned char dragging;      // 0x24C
 };
 
 // Text label base of the "choice"/caption widgets (abstract): draws Text() with
@@ -205,7 +205,7 @@ public:
     float height;    // 0xC
 };
 
-// A widget drawn by an owned child image. Its MoveBy, Slot28 and HitTest and its
+// A widget drawn by an owned child image. Its MoveBy, Draw and HitTest and its
 // subclasses' small slots are inline members defined in widgets.cpp (the TU-end copies).
 class UIImageButton : public UIWidget {
 public:
@@ -517,11 +517,11 @@ public:
     virtual void PropertyChanged(int, void*);
     virtual int Frame(void);
     virtual const char* Text(void) { return text; }
-    void RefreshText(void);
+    void UpdateText(void);
     char text[80];               // 0x254
     OptionValue* target;  // 0x2A4
     int* focus;                  // 0x2A8
-    int token, left, right, lineY;  // 0x2AC
+    int token, arrowLeftX, arrowRightX, lineY;  // 0x2AC
 };
 
 class SpinText : public UILabel {  // allocation tag "SpinText"
@@ -538,7 +538,7 @@ public:
     char text[80];               // 0x254
     OptionValue* target;  // 0x2A4
     int* focus;                  // 0x2A8
-    int token, left, right, lineY;  // 0x2AC
+    int token, arrowLeftX, arrowRightX, lineY;  // 0x2AC
     int labelLeft, labelRight, label_style_id;  // 0x2BC
     const char* label;           // 0x2C8
     int side;                    // 0x2CC
@@ -568,7 +568,7 @@ public:
     gArtSet* background;            // 0x24C
     gArtSet* marker;                // 0x250
     int markerWidth;             // 0x254
-    float elapsed;               // 0x258
+    float savedFrac;             // 0x258
 };
 
 class IntNumeric : public UILabel {  // allocation tag "IntNumeric"
@@ -577,7 +577,7 @@ public:
                int style_id);
     virtual void PropertyChanged(int, void*);
     virtual const char* Text(void) { return text; }
-    void UpdateDisplay(void);
+    void UpdateText(void);
     float scale, bias;           // 0x254
     int* value;                  // 0x25C
     const char* format;          // 0x260
@@ -646,7 +646,7 @@ public:
     virtual int HandleKey(int key);
     virtual int CanFocus(void);
     virtual void Update(void);
-    void UpdateSelection(void);
+    void ScrollToSelection(void);
     StringList* list;            // 0x244
     ListViewport* view;  // 0x248
     int unknown24C, columns, rows, rowHeight;  // 0x24C
@@ -816,7 +816,7 @@ public:
     virtual void PointerMove(int x, int y);
     MenuHitTableNew* table;      // 0x244
     unsigned char active;        // 0x248
-    int row, column;             // 0x24C
+    int menu, item;              // 0x24C
 };
 
 class CircleList : public UIWidget {  // allocation tag "CircleList"
@@ -852,8 +852,8 @@ public:
     float widths[33];              // 0x2F4
     int groups[33];                 // 0x378
     GTextFont* font;               // 0x3FC
-    float period, scale, speed;    // 0x400
-    float first, second, pulse;    // 0x40C
+    float spacing, scale, startX;  // 0x400
+    float unused40C, unused410, pulse;  // 0x40C
     unsigned char gap418[4];       // 0x418
     bool locked;                   // 0x41C
 };
@@ -877,9 +877,9 @@ public:
     virtual void Draw(void);
     virtual void Update(void);
     float x, y;                  // 0x244
-    int selected;                // 0x24C
+    int choice;                  // 0x24C
     gArtSet* image;                 // 0x250
-    float width, height, alpha;  // 0x254
+    float width, height, fade;   // 0x254
     UIContext* asset;            // 0x260
     CycleList* list;             // 0x264
 };
@@ -920,14 +920,14 @@ public:
     virtual void PropertyChanged(int, void*);
     virtual void Update(void);
     int frame, mode;             // 0x244
-    float elapsed;               // 0x24C
+    float fadeStart;             // 0x24C
     void* context;               // 0x250
     int token;                   // 0x254
     int* focus;                  // 0x258
     int (*callback)(void*);      // 0x25C
-    bool active, pressed;        // 0x260
+    bool active, fadingOut;      // 0x260
     int speed;                   // 0x264
-    float alpha, blend;          // 0x268
+    float alpha, fadeFromAlpha;  // 0x268
     float x, y, width, height;   // 0x270
     gArtSet* image;                 // 0x280
     UIContext* asset;            // 0x284
@@ -936,16 +936,16 @@ public:
 
 class TextBox : public UIWidget {  // allocation tag "TextBox"
 public:
-    TextBox(const char* context, UIDesc* desc);
+    TextBox(const char* body, UIDesc* desc);
     virtual ~TextBox(void);
     virtual void Draw(void);
     void InitRotation(float x, float y, float z);
-    const char* context;         // 0x244 the text it draws
+    const char* body;            // 0x244 the text it draws
     GTextFont* font;             // 0x248
-    int style, flags;            // 0x24C
+    int color, flags;            // 0x24C
     float scale;                 // 0x254
-    unsigned char localized;     // 0x258
-    char text[64];               // 0x259
+    unsigned char drawAllLines;  // 0x258
+    char overflowText[64];       // 0x259
     bool owned;                  // 0x299
     UIContext* asset;            // 0x29C
 };
@@ -981,7 +981,7 @@ public:
     gArtSet* image;                 // 0x244
     UIContext* asset;            // 0x248
     float x, y, height, width;   // 0x24C
-    int value;                   // 0x25C
+    int speed;                   // 0x25C
 };
 class ControlButton : public UIWidget {  // allocation tag "ControlButton"
 public:

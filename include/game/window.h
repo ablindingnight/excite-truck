@@ -24,7 +24,7 @@ public:
     // window.cpp's members.
     void PlayKeySound(int key);
     int FindWidgetIndex(UIWidget* widget);
-    void MoveMenuCursor(int horizontal, int negative);
+    void MoveMenuCursor(int horizontal, int positive);
     void OpenWidgets(void);
     void CloseWidgets(void);
     void PlayOpenSound(void);
@@ -98,9 +98,9 @@ public:
 
 void SuppressKeySound(void);
 // One-line wrappers the game keeps; each calls Window::MoveMenuCursor.
-void MoveMenuHorizontal(Window* win);
-void MoveMenuHorizontalBack(Window* win);
-void MoveMenuVertical(Window* win);
-void MoveMenuVerticalBack(Window* win);
+void MoveMenuLeft(Window* win);
+void MoveMenuRight(Window* win);
+void MoveMenuUp(Window* win);
+void MoveMenuDown(Window* win);
 
 #endif

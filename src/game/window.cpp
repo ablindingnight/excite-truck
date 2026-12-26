@@ -419,7 +419,7 @@ void Window::MenuCursorPrev(void) {
 
 // Spatial cursor move: only entries more than 10 units away along the chosen axis count, scored by that distance plus
 // 300 per unit of sideways offset past 10, and the lowest score wins.
-void Window::MoveMenuCursor(int horizontal, int negative) {
+void Window::MoveMenuCursor(int horizontal, int positive) {
     int n;
     int i;
     int cur;
@@ -452,21 +452,22 @@ void Window::MoveMenuCursor(int horizontal, int negative) {
         if (!Visible(widget) || !widget->enabled) {
             continue;
         }
+        // dx and dy are how far the entry is to the left of or above the current one.
         dx = pos[0] - widget->left;
         s32 dy = pos[1] - widget->top;
         if (horizontal) {
-            if (dx * Sign(negative) <= 10) {
+            if (dx * Sign(positive) <= 10) {
                 continue;
             }
         } else {
-            if (dy * Sign(negative) <= 10) {
+            if (dy * Sign(positive) <= 10) {
                 continue;
             }
         }
         if (horizontal) {
-            score = dx * Sign(negative) + Max0(abs(dy) - 10) * 300;
+            score = dx * Sign(positive) + Max0(abs(dy) - 10) * 300;
         } else {
-            score = dy * Sign(negative) + Max0(abs(dx) - 10) * 300;
+            score = dy * Sign(positive) + Max0(abs(dx) - 10) * 300;
         }
         if (score < bestScore) {
             best = i;
@@ -478,13 +479,13 @@ void Window::MoveMenuCursor(int horizontal, int negative) {
     }
 }
 
-void MoveMenuHorizontal(Window* win) { win->MoveMenuCursor(1, 0); }
+void MoveMenuLeft(Window* win) { win->MoveMenuCursor(1, 0); }
 
-void MoveMenuHorizontalBack(Window* win) { win->MoveMenuCursor(1, 1); }
+void MoveMenuRight(Window* win) { win->MoveMenuCursor(1, 1); }
 
-void MoveMenuVertical(Window* win) { win->MoveMenuCursor(0, 0); }
+void MoveMenuUp(Window* win) { win->MoveMenuCursor(0, 0); }
 
-void MoveMenuVerticalBack(Window* win) { win->MoveMenuCursor(0, 1); }
+void MoveMenuDown(Window* win) { win->MoveMenuCursor(0, 1); }
 
 // Put the cursor on the i-th menu entry (list position, not id).
 void Window::SetMenuIndex(int i) {

@@ -1,8 +1,8 @@
 // Car body: truck chassis, suspension and wheel setup ("Chassis", "Front", "Rear", "susp_y",
 // "squishy", "car_box", "car-volume"), terrain morph kicks, and per-car tuning accessors.
-// CarBody is 0x2700 bytes. Each tick StepCarBodies runs the AI drivers, then every car's pre-step, the
-// mass lists and the rigid-body integrator, then applies drag, boost and air control; the player's truck
-// (type tag PCAR) gets its own steering response and speed limiting.
+// CarBody is 0x2700 bytes. Each tick StepCarBodies runs the AI drivers, then every car's pre-step (air control
+// and lift), the mass lists and the rigid-body integrator, then applies the grounded drag and boost forces; the
+// player's truck (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, cardyn (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
 #include "game/cardmg.h"
 #include "game/sphcoll.h"
@@ -219,25 +219,25 @@ u8 gZoneLimiterShown;  // the zone-mode limiter message was shown
 // Both sides add back the linear drag term. Extra falloff starts at the power rpm.
 void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
     f32 powerPointTorque, highB, lin, peakRpm, idleRpm;
-    f32 torqueRpm, peak, hp, d, a, slope, con, low, peak2, b;
+    f32 torqueRpm, peak, scaledPowerTorque, d, a, slope, con, low, peak2, b;
     curve->falloffStart = v[1];
     curve->drag = 1.3515152f * (v[5]);
     curve->peak = v[3];
     powerPointTorque = 5252.0f * v[0] / MaxF(v[1], 0.00001f);  // torque at the hp point
     torqueRpm = v[3];
     peak = 1.3515152f * v[2];
-    hp = 1.3515152f * powerPointTorque;
+    scaledPowerTorque = 1.3515152f * powerPointTorque;
     curve->floor = 0.0f;
     // The span from peak torque to the falloff start.
     d = curve->falloffStart;
     d = d - torqueRpm;
-    a = (hp - peak) / MaxF(Sq(d), 0.00001f);
+    a = (scaledPowerTorque - peak) / MaxF(Sq(d), 0.00001f);
     // The parabola's slope factor, worked out but never used.
     slope = -2.0f * a;
     // Past falloffStart the torque falls by falloffRate per rpm. The 1.0f is a scale of one, written like the
     // 1.3515152f conversions above.
     curve->falloffStart = 1.0f * curve->falloffStart;
-    curve->falloffRate = hp / 8000.0f;
+    curve->falloffRate = scaledPowerTorque / 8000.0f;
     con = a * Sq(torqueRpm);
     low = 0.3f * v[2];
     peak2 = 1.3515152f * v[2];
@@ -287,9 +287,9 @@ f32 CarBody::GetBoostStrength(void) {
     return look.boost_strength_factor * boost_strength;
 }
 
-// The car's top speed (callers apply Mph): look.boost_top_speed plus the max-speed tuning of the drive boost while
-// driveBoostActive, else of heat mode, else of the landing boost ("OK-Landing Max Speed").
-f32 CarBody::GetTopSpeed(void) {
+// The top speed while boosting (callers apply Mph): look.boost_top_speed plus the max-speed tuning of the drive
+// boost while driveBoostActive, else of heat mode, else of the landing boost ("OK-Landing Max Speed").
+f32 CarBody::GetBoostTopSpeed(void) {
     f32 speed_offset;
     if (driveBoostActive) {
         speed_offset = driveTune.maxSpeed;
@@ -409,7 +409,7 @@ CarBody::CarBody(void) {
     gCarBodies[gCarBodyCount++] = this;
 }
 
-  // carlayout.cpp
+// carsnd.cpp
 CarSoundBase* CreateCarSound(CarBody* p);
 struct BodyDesc;
 
@@ -543,8 +543,9 @@ static inline RVec3 BodyPoint(const CarBody* car, f32 x, f32 y, f32 z) {
     return r;
 }
 
-// Builds the body's collision: two wheel contact corners at the "wheel" joint, then a group of twelve spheres
-// sized from the model's bounding box (front, middle and rear rows) and a box around the whole body.
+// Builds the body's collision: two roof corners (the "wheel" joint's x and z, both sides, 4 in above the model's
+// top; StepCarBodies hits them only while the truck is upside down), then a group of twelve spheres sized from the
+// model's bounding box (front, middle and rear rows) and a box around the whole body.
 void CarBody::BuildCollision(CarDesc* desc) {
     f32 minX = 0.0f;
     f32 maxX = 0.0f;
@@ -558,7 +559,7 @@ void CarBody::BuildCollision(CarDesc* desc) {
     f32 mass = 4938240000.0f;
     f32 invMass = 0.5f / mass;
     damp = 0.3f;
-    // Add left/right wheel contact corners from the "wheel" joint and offset the model bounds into body space.
+    // Add the two roof corners at the "wheel" joint's x and z, then offset the model bounds into body space.
     GetModelBounds(model, &minX, &maxX, &minY, &maxY, &minZ, &maxZ);
     Joint* wheel = CreateJoint(model, "wheel", -1);
     if (wheel) {
@@ -579,49 +580,51 @@ void CarBody::BuildCollision(CarDesc* desc) {
         maxZ -= In(30.0f);
     }
     front_extent_z = maxZ;
-    // Populate the body's sphere group with 12 bumper/side spheres spanning rear, middle, and front rows.
+    // Populate the body's sphere group with 12 bumper/side spheres spanning front, middle and rear rows.
     SphereGroup* shape = new ("car-volume") SphereGroup(&mtx, this);
     body_shape = shape;
     const f32 midRadius = 0.36f * 1.25f;
-    f32 zRear = maxZ - midRadius;
+    f32 zFront = maxZ - midRadius;
     f32 yMid = midRadius + minY;
     f32 a = maxX - midRadius;
     f32 b = 0.8f * a;
-    f32 yRear = 0.36f + minY;
+    f32 yFront = 0.36f + minY;
     f32 h = 0.5f * (maxY - minY);
     f32 zMid = 0.5f * (minZ + maxZ);
-    f32 zRearMid = 0.5f * (zRear + zMid);
-    f32 ySide = minY + h;
-    RVec3 rear(0.7f, 0.1f, 1.0f);
-    RVec3 mid(0.7f, 0.1f, 1.0f);
-    f32 xSide = maxX - h;
-    f32 zFront = 0.45f + minZ;
-    f32 yFront = 0.45f + minY;
-    f32 xFront = maxX - 0.45f;
     f32 zFrontMid = 0.5f * (zFront + zMid);
-    RVec3 front(0.7f, 0.1f, 1.0f);
-    AddSpherePart(body_shape, BodyPoint(this, -b, In(10.0f) + yRear, zRear), mid, 0.36f, stiff, damp, mass,
+    f32 ySide = minY + h;
+    // midMat, frontMat and rearMat: AddSpherePart ignores these.
+    RVec3 midMat(0.7f, 0.1f, 1.0f);
+    RVec3 frontMat(0.7f, 0.1f, 1.0f);
+    f32 xSide = maxX - h;
+    f32 zRear = 0.45f + minZ;
+    f32 yRear = 0.45f + minY;
+    f32 xRear = maxX - 0.45f;
+    f32 zRearMid = 0.5f * (zRear + zMid);
+    RVec3 rearMat(0.7f, 0.1f, 1.0f);
+    AddSpherePart(body_shape, BodyPoint(this, -b, In(10.0f) + yFront, zFront), frontMat, 0.36f, stiff, damp, mass,
                   invMass);
-    AddSpherePart(body_shape, BodyPoint(this, 0.0f, In(10.0f) + yRear, zRear), mid, 0.36f, stiff, damp, mass,
+    AddSpherePart(body_shape, BodyPoint(this, 0.0f, In(10.0f) + yFront, zFront), frontMat, 0.36f, stiff, damp, mass,
                   invMass);
-    AddSpherePart(body_shape, BodyPoint(this, b, In(10.0f) + yRear, zRear), mid, 0.36f, stiff, damp, mass, invMass);
-    AddSpherePart(body_shape, BodyPoint(this, -a, In(10.0f) + yMid, zRearMid), mid, midRadius, stiff, damp, mass,
+    AddSpherePart(body_shape, BodyPoint(this, b, In(10.0f) + yFront, zFront), frontMat, 0.36f, stiff, damp, mass,
                   invMass);
-    AddSpherePart(body_shape, BodyPoint(this, a, In(10.0f) + yMid, zRearMid), mid, midRadius, stiff, damp, mass,
+    AddSpherePart(body_shape, BodyPoint(this, -a, In(10.0f) + yMid, zFrontMid), frontMat, midRadius, stiff, damp, mass,
                   invMass);
-    AddSpherePart(body_shape, BodyPoint(this, 0.8f * -xSide, In(10.0f) + ySide, zMid), rear, h, stiff, damp, mass,
+    AddSpherePart(body_shape, BodyPoint(this, a, In(10.0f) + yMid, zFrontMid), frontMat, midRadius, stiff, damp, mass,
                   invMass);
-    AddSpherePart(body_shape, BodyPoint(this, 0.8f * xSide, In(10.0f) + ySide, zMid), rear, h, stiff, damp, mass,
+    AddSpherePart(body_shape, BodyPoint(this, 0.8f * -xSide, In(10.0f) + ySide, zMid), midMat, h, stiff, damp, mass,
                   invMass);
-    AddSpherePart(body_shape, BodyPoint(this, -xFront, In(10.0f) + yFront, zFrontMid), front, 0.45f, stiff, damp,
+    AddSpherePart(body_shape, BodyPoint(this, 0.8f * xSide, In(10.0f) + ySide, zMid), midMat, h, stiff, damp, mass,
+                  invMass);
+    AddSpherePart(body_shape, BodyPoint(this, -xRear, In(10.0f) + yRear, zRearMid), rearMat, 0.45f, stiff, damp,
                   mass, invMass);
-    AddSpherePart(body_shape, BodyPoint(this, xFront, In(10.0f) + yFront, zFrontMid), front, 0.45f, stiff, damp,
+    AddSpherePart(body_shape, BodyPoint(this, xRear, In(10.0f) + yRear, zRearMid), rearMat, 0.45f, stiff, damp,
                   mass, invMass);
-    AddSpherePart(body_shape, BodyPoint(this, -xFront, In(10.0f) + yFront, zFront), front, 0.45f, stiff, damp, mass,
+    AddSpherePart(body_shape, BodyPoint(this, -xRear, In(10.0f) + yRear, zRear), rearMat, 0.45f, stiff, damp, mass,
                   invMass);
-    AddSpherePart(body_shape, BodyPoint(this, 0.0f, In(10.0f) + yFront, zFront), front, 0.45f, stiff, damp, mass,
+    AddSpherePart(body_shape, BodyPoint(this, 0.0f, In(10.0f) + yRear, zRear), rearMat, 0.45f, stiff, damp, mass,
                   invMass);
-    AddSpherePart(body_shape, BodyPoint(this, xFront, In(10.0f) + yFront, zFront), front, 0.45f, stiff, damp, mass,
+    AddSpherePart(body_shape, BodyPoint(this, xRear, In(10.0f) + yRear, zRear), rearMat, 0.45f, stiff, damp, mass,
                   invMass);
     // Use one box for the whole sphere group. PCAR takes different friction flags from other bodies.
     RVec3 center(0.5f * (maxX + minX), 0.5f * (maxY + minY), 0.5f * (maxZ + minZ));
@@ -690,7 +693,7 @@ void CarBody::ResetBody(void) {
     throttleInput = 0.0f;
     steerInput = 0.0f;
     clutch_engagement = 1.0f;
-    drive_brake = 0.0f;
+    drive_clutch = 0.0f;
     drive_throttle = 0.0f;
     steerAmount = 0.0f;
     requested_drive_throttle = 0.0f;
@@ -900,14 +903,14 @@ void CarBody::PreStep(void) {
             spinout_time_left = MinF(spinout_time_left, 0.5f);
         }
         if (groundedWheels > 2) {
-            f32 roll = PSVECDotProduct(&avel, &mtx.rot.y);
-            if (FAbs(roll) < 2.0f) {
+            f32 yawRate = PSVECDotProduct(&avel, &mtx.rot.y);
+            if (FAbs(yawRate) < 2.0f) {
                 f32 a = LerpRange(0.0f, 1.0f, 0.0f, 1.0f, spinout_time_left);
                 f32 m = Mass();
                 f32 gain = LerpRange(Mph(10.0f), Mph(30.0f), 0.0f, 1.0f, speed);
                 f32 k = gain * (m * 100.0f * kGravity * 0.305f * a);
                 RVec3 t;
-                ScaleVector(&t, mtx.rot.y, roll > 0.0f ? k : -k);
+                ScaleVector(&t, mtx.rot.y, yawRate > 0.0f ? k : -k);
                 AddTorque(t);
             }
         }
@@ -973,6 +976,8 @@ void CarBody::PreStep(void) {
             }
         }
     }
+    // landing_settle_frame 0: three or more wheels down. 1-6: the frames after it drops to one or two wheels, while
+    // the spin is damped. 7: in the air, or those frames are over.
     if (groundedWheels == 0) {
         landing_settle_frame = 7;
     } else if (groundedWheels >= 3) {
@@ -1191,7 +1196,7 @@ void CarBody::PreStep(void) {
                 AddImpulse(1.0f, RVec3(0.0f, 10.0f * Mass(), 0.0f), mtx.pos);
             }
         }
-        f32 top = Mph(GetTopSpeed());
+        f32 top = Mph(GetBoostTopSpeed());
         air_speed = MinF(air_speed, 0.9f * top);
         f32 flat = sqrt(Sq(vel.x) + Sq(vel.z));
         int nosedive = 0;
@@ -1521,25 +1526,25 @@ void CarBody::PreStep(void) {
     }
     if (groundedWheels < 3) {
         f32 grav = gravity_boost;
-        f32 gravUp = down_gravity_boost;
+        f32 gravDown = down_gravity_boost;
         if (groundedWheels == 0) {
             f32 pitch = pitchInput;
             if (pitch < -0.01f) {
                 f32 ap = AbsFloat(pitch);
                 grav = Lerp(grav, 0.5f * grav, ap);
-                gravUp = Lerp(gravUp, 0.5f * gravUp, ap);
+                gravDown = Lerp(gravDown, 0.5f * gravDown, ap);
             } else if (pitch > 0.01f) {
                 f32 ap = AbsFloat(pitch);
                 grav = Lerp(grav, 0.5f + grav, ap);
-                gravUp = Lerp(gravUp, 0.5f + gravUp, ap);
+                gravDown = Lerp(gravDown, 0.5f + gravDown, ap);
             }
         }
         if (!jump_boost_active && airTime >= 0.3f) {
             f32 s = Lerp(1.0f, gAirGravityScale, air_gravity_blend);
             grav = grav * s;
-            gravUp = gravUp * s;
+            gravDown = gravDown * s;
         }
-        airLift = airLift + (vel.y > 0.0f ? grav : gravUp);
+        airLift = airLift + (vel.y > 0.0f ? grav : gravDown);
         AddForceAt(RVec3(0.0f, airLift * (kGravity * -mass), 0.0f), mtx.pos);
         air_gravity = kGravity * (1.0f + airLift);
     }
@@ -1588,10 +1593,11 @@ static inline void ReadWheelVector(GVec4& dst, MVec4 s) {
     dst.Set(p.x, p.y, p.z, s.W());
 }
 
-// One physics step for every live car: run each body's pre-step (CarBody::PreStep), feed contacts, accumulated forces
-// and the body state into the solver records, step the solver, then per car apply drag, boost, lift and
-// air-control forces, read the solved pose and velocities back, rebuild the four wheels' contact state, and work
-// out the throttle/brake/steer limits (water, offroad, airborne, boost) before the drive model update.
+// One physics step for every live car: run each body's pre-step (CarBody::PreStep, which does air control and lift),
+// feed contacts, accumulated forces and the body state into the solver records, step the solver, then per car apply
+// the grounded drag and boost forces (three or more wheels down), read the solved pose and velocities back, rebuild
+// the four wheels' contact state, and work out the throttle/brake/steer limits (water, offroad, airborne, boost)
+// before the drive model update.
 void StepCarBodies(void) {
     MassSet* mass;
     ContactSet* contact;
@@ -1710,7 +1716,7 @@ void StepCarBodies(void) {
             RVec3 force;
             ScaleVector(&force, car->vel, drag);
             GetPhysicsRaceOpts();
-            f32 top = Mph(car->GetTopSpeed());
+            f32 top = Mph(car->GetBoostTopSpeed());
             if (car->IsBoosting() && car->speed < top && car->brake_input < 0.1f &&
                 car->GetGear() > 0) {
                 f32 weightScale = kGravity * car->GetBoostStrength();
@@ -1723,9 +1729,9 @@ void StepCarBodies(void) {
                 AddScaledVec3(&force, force, car->mtx.rot.z, k);
             }
             if (car->boostTime > -2.0f || car->brake_input > 0.25f || car->boost > 0.01f) {
-                f32 fwd = PSVECDotProduct(RightOf(car), &car->vel);
+                f32 sideSpeed = PSVECDotProduct(RightOf(car), &car->vel);
                 f32 b = MaxF(2.0f + car->boostTime, car->brake_input);
-                f32 k = 0.55181247f * (-fwd * car->Mass()) * Clamp(b, 0.0f, 1.0f);
+                f32 k = 0.55181247f * (-sideSpeed * car->Mass()) * Clamp(b, 0.0f, 1.0f);
                 AddScaledVec3(&force, force, car->mtx.rot.x, k);
             }
             speed = PSVECMag(&car->vel);
@@ -1841,10 +1847,10 @@ void StepCarBodies(void) {
             w->local.Set(x->wheel_anchors[j].x, x->wheel_anchors[j].y, x->wheel_anchors[j].z);
             w->local.y -= w6[j];
             u32 fl;
-            f32 up = PSVECDotProduct(&force, &car->mtx.rot.z);
+            f32 fwd = PSVECDotProduct(&force, &car->mtx.rot.z);
             V2 pl;
             pl.x = PSVECDotProduct(&force, RightOf(car));
-            pl.y = up;
+            pl.y = fwd;
             w->plane.force_right = pl.x;
             w->plane.force_forward = pl.y;
             bool gr = force.y > 0.01f;
@@ -1963,7 +1969,7 @@ void StepCarBodies(void) {
         vmax = car->speed_limit;
         boosting = IsBoostActive(car);
         if (boosting && car->OnGas()) {
-            vmax = Mph(car->GetTopSpeed()) - Mph(10.0f);
+            vmax = Mph(car->GetBoostTopSpeed()) - Mph(10.0f);
         }
         vmax += Mph(Mul(gExtraSpeedBoostTuning[0], car->boost));
         off = IsPositionOffRoad(&car->mtx.pos);
@@ -1993,7 +1999,7 @@ void StepCarBodies(void) {
         }
         out = throttle;
         car->drive_throttle = out;
-        car->drive_brake = clutch;
+        car->drive_clutch = clutch;
         GVec4 a = GVec4(x->drag_and_height);
         a.w = car->setupA.collideCmHeight - car->setupA.cmHeight;
         f32 zeroMagnitude = FAbs(car->spinout_time_left);
@@ -2075,7 +2081,8 @@ void CarBody::PostUpdate(void) {
 
 // Fills this car's render snapshot (0xFA8 bytes at buf + draw_state_offset): the body pose interpolated
 // two physics steps, state flags and gauges, and the four wheels (interpolated hub positions, suspension and
-// spin). If a wheel sinks below its contact height, the whole body is lifted by the deepest one.
+// spin). If a wheel is pushed past its compression limit (max_compression), the body is lifted by the largest
+// overshoot.
 void CarBody::FillDrawState(u8* buf) {
     CarDrawState* draw_state = (CarDrawState*)(buf + this->draw_state_offset);
     memset(draw_state, 0, sizeof(CarDrawState));
@@ -2093,7 +2100,7 @@ void CarBody::FillDrawState(u8* buf) {
     draw_state->steer_amount = this->steerAmount;
     draw_state->drive_throttle = this->drive_throttle;
     draw_state->brake_input = this->brake_input;
-    draw_state->drive_brake = this->drive_brake;
+    draw_state->drive_clutch = this->drive_clutch;
     draw_state->gear = GetGear();
     draw_state->f50 = 100.0f;
     if (gBlinkNonCollidingCars && this->nAdded == 0) {
@@ -2173,7 +2180,7 @@ void CarBody::FillDrawState(u8* buf) {
         draw_wheel++;
     }
     draw_state->lapDist = this->src->Ideal()->travel;
-    draw_state->alpha = this->light_scale;
+    draw_state->light_scale = this->light_scale;
     draw_state->scale = this->scale;
     draw_state->placement_serial = this->placement_serial;
     // Refresh damage visuals, lift the chassis and parts out of any wheel over-compression, and update flapping parts.
@@ -2197,9 +2204,11 @@ void CarBody::FillDrawState(u8* buf) {
     }
 }
 
-// Collision response: scales the impulse `imp` at the world point `at` by the mass ratio of the two cars
-// for a car-on-car hit (and drops it when this car is the heavier one hit from the front), by the body
-// stiffness otherwise, and passes it on in centre-of-mass space when it is large enough.
+// Collision response to the impulse `imp` at the world point `at`. For a car-on-car hit it is scaled by the two
+// cars' speeds along it: by other / this (up to 5) when the other car is over 15 mph and 1.5 times faster, by
+// other / this (down to 0.2) when this car is the faster one, and to 0 when this car is struck over 20 in behind its
+// middle with a forward push. It is then scaled by damage_factor and passed on in centre-of-mass space when it is
+// large enough.
 void CarBody::OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other, void* by) {
     ClearStuck();
     f32 mag = PSVECMag(imp);
@@ -2285,9 +2294,9 @@ void CarBody::ClearStuck(void) {
 }
 
 
-// Puts the car down at `state` (place: a frame for the body origin; vel; line_start_point; surface_flags) at rest:
+// Puts the car down at `placement` (place: a frame for the body origin; vel; line_start_point; surface_flags) at rest:
 // clears the impulses, wheel loads and gear state.
-void CarBody::SetState(const CarPlace* state) {
+void CarBody::SetState(const CarPlace* placement) {
     ValMatrix frame;
     RVec3 off;
     RVec3 rotated;
@@ -2299,18 +2308,18 @@ void CarBody::SetState(const CarPlace* state) {
     torque.z = 0.0f;
     ClearImpulses();
     ClearStuck();
-    frame = state->place;
+    frame = placement->place;
     ScaleVector(&off, offset, -1.0f);
     MulVecM(&rotated, &off, &frame.rot);
     AddVec3(&frame.pos, frame.pos, rotated);
     mtx = frame;
     Transform();
-    block.vel.x = state->vel.x;
-    block.vel.y = state->vel.y;
-    block.vel.z = state->vel.z;
-    vel.x = state->vel.x;
-    vel.y = state->vel.y;
-    vel.z = state->vel.z;
+    block.vel.x = placement->vel.x;
+    block.vel.y = placement->vel.y;
+    block.vel.z = placement->vel.z;
+    vel.x = placement->vel.x;
+    vel.y = placement->vel.y;
+    vel.z = placement->vel.z;
     avel.x = 0.0f;
     avel.y = 0.0f;
     avel.z = 0.0f;
@@ -2322,12 +2331,12 @@ void CarBody::SetState(const CarPlace* state) {
     push.x = 0.0f;
     push.y = 0.0f;
     push.z = 0.0f;
-    *hint = state->surface_flags;
+    *hint = placement->surface_flags;
     GroundUpdateHeightHint(hint, frame.pos.x, frame.pos.z);
     gCarGears[index].Clear(index);
     f32 speed = driven_wheel_speed;
     ResetMassListCar(index, &frame, speed);
-    ResetCarCenterLines(index, 0, state->line_start_point);
+    ResetCarCenterLines(index, 0, placement->line_start_point);
     for (int i = 0; i < nAdded; i++) {
         Shape(i)->InvalidatePosition();
     }
@@ -2346,10 +2355,10 @@ void CarBody::SetState(const CarPlace* state) {
 
 void CarBody::MarkPlacementTime(void) { placement_time = PhysicsTime(); }
 
-void CarBody::StartDriveBoost(f32 duration) {
+void CarBody::StartDriveBoost(f32 fraction) {
     driveBoostActive = 1;
     f32 m = look.boost_duration_factor * GetDriveBoostScale();
-    boostTime = setupA.jbTime * Lerp(m, driveTune.fullBoostTime, duration);
+    boostTime = setupA.jbTime * Lerp(m, driveTune.fullBoostTime, fraction);
 }
 
 int CarBody::HasReachedJumpAirTime(void) { return airTime > driveTune.minJumpAirTime; }
@@ -2557,6 +2566,8 @@ void CarBody::SetHandbrake(f32 handbrake) { handbrake_input = handbrake; }
 
 void CarBody::RequestGear(s32 gear) { gCarGears[index].request = gear; }
 
+// Two requests with the same body, both in the game: RequestAutoShift from the player driver and the interludes,
+// RequestAiAutoShift from the AI.
 void CarBody::RequestAutoShift(void) { gCarGears[index].request = -10; }
 
 void CarBody::RequestAiAutoShift(void) { gCarGears[index].request = -10; }
@@ -2567,13 +2578,14 @@ void CarBody::SetPitchInput(f32 pitch) { pitchInput = pitch; }
 
 void CarBody::SetRollInput(f32 roll) { rollInput = roll; }
 
+// Always 0 in the shipped game; the camera and rumble still read them.
 f32 CarBody::GetBounceX(void) { return 0.0f; }
 
 f32 CarBody::GetBounceY(void) { return 0.0f; }
 
 f32 CarBody::GetBounceZ(void) { return 0.0f; }
 
-// C name: still address names (fn_XXXXXXXX); they can switch once they have real names.
+// Two stubs playcar calls: one returns 0, the other a zero vector.
 extern "C" {
 f32 fn_8018AE54(CarBody*) { return 0.0f; }
 
@@ -2612,13 +2624,13 @@ static inline f32 CbReattach(CbWheel* w) {
 // the wipers when precip is 1.
 void CarBody::RestoreDamage(void) {
     RestoreDamageState(this, !IsReplayPlaying() ? &state : &saved);
-    GVec4 load;
+    GVec4 radii;
     for (int i = 0; i < 4; i++) {
-        load[i] = CbReattach(&wheels[i]);
+        radii[i] = CbReattach(&wheels[i]);
     }
     CrossSet* x;
     GetMassListCx(index, &x);
-    x->wheel_radii = MVec4(load.x, load.y, load.z, load.w);
+    x->wheel_radii = MVec4(radii.x, radii.y, radii.z, radii.w);
     x->toe_offsets = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
     x->camber_angles = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
     if (damaged_wheel >= 0) {
@@ -2688,7 +2700,7 @@ void CarBody::ApplyPackets(const RPacket* cur_, const RPacket* prev_, f32 t, s32
     f32 steer = steerAmount * wheel_lock;
     wheels[2].steer = 0.0f;
     wheels[3].steer = 0.0f;
-    drive_brake = 1.0f;
+    drive_clutch = 1.0f;
     wheels[1].steer = wheels[0].steer = steer;
     clutch_engagement = 1.0f;
     v0 = PkUnpack(prev->throttle, 255.0f, 0.0f, 1.0f);

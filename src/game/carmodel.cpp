@@ -290,7 +290,7 @@ void CarModel::UpdateLodBasedOnDistance(void) {
     }
 }
 
-f32 CarModel::ApplyLightScale(void) { return SetRenderLightScale(gCarLighting.alpha * car->alpha); }
+f32 CarModel::ApplyLightScale(void) { return SetRenderLightScale(gCarLighting.alpha * car->light_scale); }
 
 // 1 for a boosting car or the player's model (set only for a 'PCAR' in a Crush event; drawn in the second pass), else
 // 0.
@@ -497,7 +497,7 @@ void CarModel::DrawSecondPass(void) {
 // For the car being viewed from the dashboard view, draws the dashboard on top of the scene.
 void CarModel::PostDraw(void) {
     if (index == GetViewCar(-1) && ViewShowsDashboard(-1)) {
-        gCarLighting.alpha = SetRenderLightScale(car->alpha);
+        gCarLighting.alpha = SetRenderLightScale(car->light_scale);
         DrawDashboardOverlay();
         SetRenderLightScale(gCarLighting.alpha);
     }
@@ -571,7 +571,7 @@ void CarModel::DrawDashboardOverlay(void) {
         ScaleVector(&bone_vectors[1], k, s);
         s = car->brake_input;
         ScaleVector(&bone_vectors[2], k, s);
-        s = 1.0f - car->drive_brake;
+        s = 1.0f - car->drive_clutch;
         ScaleVector(&bone_vectors[3], k, s);
         bone_vectors[20] = bone_vectors[1];
         bone_vectors[21] = bone_vectors[21];  // no-op self-copies, kept on purpose

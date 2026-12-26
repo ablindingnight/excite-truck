@@ -1083,7 +1083,7 @@ void PlayerDriver::ReadControls(void) {
         rx.x += car->mtx.rot.x.x * g;
         rx.y = rx.y + car->mtx.rot.x.y * g;
         rx.z = rx.z + car->mtx.rot.x.z * g;
-        f32 tr = body->drive_brake;
+        f32 tr = body->drive_clutch;
         m = 30000.0f * air * tr;
         ScaleVector(&rx, rx, m);
         PcAddScaled(&at, &car->mtx.pos.x, &car->mtx.rot.z.x, -2.0f);
