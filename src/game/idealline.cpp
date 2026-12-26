@@ -30,9 +30,7 @@
 
 // How far p is along dir from origin (dot product with the offset).
 f32 DotFromOrigin2D(const V2* dir, const V2* p, const V2* origin) {
-    V2 d;
-    CalculateVectorDifference(&d, p, origin);
-    return Dot2D(dir->x, dir->y, d.x, d.y);
+    return ProjectFromOrigin(dir, p, origin);
 }
 
 CenterLine::CenterLine(void) { Init(); }

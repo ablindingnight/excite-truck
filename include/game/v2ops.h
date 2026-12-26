@@ -1,7 +1,7 @@
 #ifndef GAME_V2OPS_H
 #define GAME_V2OPS_H
-// 2D vector arithmetic through pointers (boostman, xlobj). The linker kept aiutil's copies of the first five and
-// boostman's of AddScaled and Dot.
+// 2D vector arithmetic through pointers (boostman, xlobj). The linker kept aiutil's copies of NormalizeVector,
+// CalculateVectorDifference, ScaleVector2f, AddVector2D and CalculateDistanceSquared; boostman's of AddScaled and Dot.
 #include "game/v2.h"
 #include "game/dot3.h"
 
@@ -16,6 +16,13 @@ inline void CalculateVectorDifference(V2* r, const V2* a, const V2* b) {
     f32 y = a->y - b->y;
     r->x = x;
     r->y = y;
+}
+
+// How far p is along dir, measured from origin: dir . (p - origin). dir need not have unit length.
+inline f32 ProjectFromOrigin(const V2* dir, const V2* p, const V2* origin) {
+    V2 d;
+    CalculateVectorDifference(&d, p, origin);
+    return Dot2D(dir->x, dir->y, d.x, d.y);
 }
 
 inline void ScaleVector2f(V2* r, const V2* a, f32 s) {
