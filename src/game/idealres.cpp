@@ -50,10 +50,10 @@ void SwapThreeWords(u32* v) {
     SwapWord(&v[2]);
 }
 
-// Type 2 extension: a count, two more words, then count points with 16-bit x and y and a 32-bit index.
+// Type 2 extension: a count, the cell size, the road width, then count points with 16-bit x and y and a 32-bit index.
 void SwapExtType2Data(ResExt* extension) {
     SwapWord(&extension->count);
-    SwapWord(&extension->unkC);
+    SwapWord(&extension->cellSize);
     SwapWord(&extension->width);
     for (int i = 0; i < extension->count; i++) {
         XPoint* point = &extension->pts[i];

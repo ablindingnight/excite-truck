@@ -19,7 +19,7 @@ struct ResExt {
         f32 fdata[1];
         struct {           // type 2: a line on the road
             s32 count;     // offset 0x8
-            u32 unkC;      // offset 0xC
+            u32 cellSize;  // offset 0xC
             f32 width;     // offset 0x10
             XPoint pts[1]; // offset 0x14
         };
