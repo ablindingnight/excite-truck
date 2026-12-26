@@ -21,10 +21,10 @@ That place is the spot where the wheel came off and, once the truck is repaired,
 lying next to you has no shadow once that place is more than about 250 metres from the camera. Not tested in the
 game.
 
-**Three messages are in the game but never appear.**
-"Don't leave the road!", "Hit object!" and a blinking "Please try again" are all still in the code. A switch that
-turns them on is never set, so nobody sees them. The first two could not appear even with the switch on: the
-function that would print them is empty in the shipped game.
+**Three messages stay hidden.**
+The game clears a warning switch when it sets up a driver and never turns it on. Even with the switch on,
+the off-road and impact warnings go to an empty print function. The blinking retry prompt has its own
+drawing code and can still appear if a mod turns the switch on and triggers a warning.
 
 **A hidden "airlift" control does nothing.**
 The game has a control named "airlift" that would lift your truck back onto the track. It has no button by default,
@@ -52,14 +52,15 @@ After an event, the score screen could pop up a box for each car unlock and rank
 the end a box that says how to unlock the next difficulty. The switches for these are never set. Unlocked cars and
 the new difficulty are still shown on later screens.
 
-**Computer trucks never overheat and fall more slowly.**
-In the game's tuning file for the computer drivers (`orbit.val`), two settings that every event uses turn on
-"infinite turbo" and "low gravity" for a computer truck unless it is 2400 or more ahead of where it means to be,
-which in practice it never is. So in every event but Crush, a computer truck's engine heat is set back to 0 on every
-step and it can hold turbo as long as it likes, and after 0.3 seconds in the air it falls under normal gravity, where
-your truck falls under 1.7 times gravity. Off the same jump it stays up longer and lands farther. This may be meant:
-the same file's other settings show its author knew which way the test runs. The PC port keeps it as it is. Not
-tested in the game.
+**Computer trucks can shed engine heat and fall more slowly.**
+The system that keeps computer trucks near their targets gives them two advantages. The settings in
+`orbit.val` turn both on unless a truck is at least 2400 units ahead of its target. This system is off
+in Crush and in turtle mode (when the player cannot finish in time). The driver skips the heat clearing
+when turbo is forbidden.
+
+With the first advantage, the driver clears engine heat on each control update. With the second, the truck
+avoids an increase in the extra downward force after 0.3 seconds fully airborne without an active jump
+boost. Pitch and lift still affect the flight. Not tested in the game.
 
 **Crush events skip their win message.**
 The win-message timer in a Crush event is built with a length of 0 seconds (the knock-out message timers get 1.5 to
@@ -123,16 +124,20 @@ On the two-player roll call screen, the game is meant to send a player whose rem
 prompt. But the same code ends the screen on any frame where the first or second remote is missing, so the screen
 closes at once instead. Not tested in the game.
 
-**Effects on moving track objects are left behind.**
-When an effect rides a moving track object, the game multiplies the object's step by the frame time where it should
-divide by it. So the effect gets about 1/3,600 of the object's motion at 60 frames a second, and is left behind
-instead of carried along. Which objects on the disc carry such effects was not checked. Not tested in the game.
+**Particles can trail behind moving objects.**
+The point that gives off particles follows the object. To work out how much speed the particles inherit,
+the game multiplies the distance moved in one step by the time per frame where it should divide. At about
+60 frames a second this gives roughly 1/3,600 of the expected contribution. Particles can also have their
+own speed. Which objects use this effect and how it looks in play have not been checked.
 
-**A damaged frame in your own SD-card music can end the song or replay a scrap.**
-If a piece of an MP3 on the SD card is damaged, the player either stops the song (when the damage comes first in a
-batch of frames) or steps on as if the bad piece had the last good piece's length, playing a moment of old sound and
-skipping. Also, a folder inside the music folder whose name ends in ".mp3" is listed as a song. Not tested in the
-game.
+**Damaged SD-card music can stop or skip.**
+On a decoding error the player stops decoding the track if it has no frame length yet in this batch or
+if the error count has passed 30. Otherwise it skips ahead by the last good frame length and advances
+the sound buffer by one block. A scrap of old audio could play again.
+
+The normal music folder scan can also list a folder ending in `.mp3` as a song. This happens when the
+scan has no levels left to descend. A scan with levels left treats it as a folder. Neither effect has
+been tested in play.
 
 **Every other truck has the same icon on the track map.**
 The game stores each truck's driver colour as its map icon and then never uses it: the map draws one icon for the
@@ -163,7 +168,7 @@ shipped game always behaves as "0". They look like switches for the developers' 
 
 | Switch | At 0 (the shipped game) | At 1, as the code reads |
 | :--- | :--- | :--- |
-| `gShowDriverWarnings` | No driver warnings. | Would print "Don't leave the road!" when a wheel leaves the road and "Hit object!" on a hit, but the print function is empty in the shipped game. So only "Please try again" shows, blinking, until the driver is reset. The game clears the switch each time a driver is set up, so set it after that. |
+| `gShowDriverWarnings` | No driver warnings. | Turn it on after driver setup, which clears it. Off-road and impact warnings go to an empty print function. A warning can still make the retry prompt blink during racing until the driver resets. |
 | `gHideHybridRider` | The driver figure is drawn. | The driver figure is hidden. |
 | `gForcePlayerDriver` | The game picks the player or the computer driver for your truck (the computer drives it at some moments, such as right after the truck is placed). | The player always drives. |
 | `gDisableLowSpeedSteeringAssist` | Below 10 mph at nearly full throttle, with three wheels down, your truck gets a helping push. | No push. |
@@ -349,28 +354,32 @@ inputs and AI/sound/sparks test paths). Other switches that stay 0 in retail inc
 
 ### Modding pitfalls and latent crashes
 
-- **Missing Bink movies (`tevbink`):** `OpenBinkMovie` always returns a non-null record, so `missing.bik` is never
-  substituted and an unreadable movie is retried every frame. `IsBinkPlaybackFinished` always returns 0, so a movie
-  widget with `notify` set never closes on its own.
-- **ADPCM audio header check (`spu`):** `GetSpuSample` writes `0xCFFE` into the header right before checking that it
-  equals `0xCFFE`, so a corrupt or non-ADPCM `.sfx` file plays as noise instead of failing.
-- **Options and files (`options`, `file`, `filecd`):** `ParseOptionsFile` copies values into a 16-byte buffer with
-  `strcpy` (safe on `default.opt`, overflows on hand-edited values of 16+ characters). No writable file system exists
-  in retail (`FileCreate` always returns -1), and `ValidateFileEntry` allows index 16 (one past the 16-entry table).
-  On the Wii, `DVDReadAsyncPrio` always returns 1 so `FileCD::Read`'s retry path never runs; a port where it can
-  return 0 makes that path live.
-- **Ground vertex cap and font shutdown (`gmat`, `gtext`):** Exceeding `0x3000` ground vertices silently reuses the
-  last one. If any font is still loaded at `AppShutdown`, `FreeFontTracker` frees a pointer inside the font's own
-  resource, and the memory check stops the game; whether the shipped game ever reaches its shutdown was not checked.
-- **Backwards paths (`pathman`):** Starting an action-sequence path in reverse reads the previous path's length and
-  never wraps a looping path at time 0 (safe in retail because every caller passes `forward = 1`).
-- **Metric default stunt targets (`stats`):** `GetDefaultStat` divides `stats.val` defaults (`350` jump, `250` drift)
-  by the display unit scale, making them more than three times harder on a build whose `units.val` uses metres
-  instead of feet.
-- **Lap titles and unused race overlays (`stdoverlay`, `racing`):** `LapTitleOverlay` draws only on laps 2 and 3, so
-  lap 1 never gets its title and a race of four or more laps would get no last-lap title. In `racing.cpp`, the lap
-  box (`0x40`), damage/hit/standings flags (`0x10`, `0x20`, `0x2000`) and `mode == 1` rows never draw (`IsTimedLap`
-  returns 0, and `NullArenaMaster` is never created).
+- **Missing movies.** `OpenBinkMovie` returns a record even when opening the movie fails. The caller
+  skips the fallback movie and can retry the unreadable movie on each update. `IsBinkPlaybackFinished`
+  always returns 0, so a widget waiting for that signal cannot close itself that way.
+- **ADPCM audio.** `GetSpuSample` writes `0xCFFE` into the header immediately before testing for that
+  value. A bad file can pass this check. What it sounds like depends on the data.
+- **Options and files.** `ParseOptionsFile` copies a value into 16 bytes with `strcpy`. A value of
+  16 bytes or more overflows the buffer once the terminator is included. The supplied values fit.
+  `FileCreate` returns -1 in the shipped game. `ValidateFileEntry` accepts index 16 in a 16-entry table.
+  In the buffered read loop, `FileCD::Read` retries only after a negative result and a nonzero drive
+  status. A zero result leaves the loop without a retry.
+- **Ground vertices and font shutdown.** At the limit of `0x3000` ground vertices, adding another returns
+  the last index. For each font still tracked at shutdown, `FreeFontTracker` destroys the texture entry
+  before releasing the font. The texture header is inside the font resource, so freeing it separately
+  risks an invalid free. Whether the shipped game reaches this shutdown was not checked.
+- **Backwards paths.** A reverse start takes the length before selecting the new path, so it can start
+  at the previous path's length. A looping path going backwards does not wrap at zero. The shipped
+  callers start forwards.
+- **Metric stunt targets.** `GetDefaultStat` divides the jump and drift defaults (350 and 250) by the
+  display scale. With the same defaults, a scale of 1 for metres gives distance targets about 3.28 times
+  those at the shipped scale of 3.279 for feet.
+- **Lap titles and race overlays.** For ordinary lap numbers, `LapTitleOverlay` shows titles only on
+  laps 2 and 3. A four-lap race would have no title on its final lap. The separate lap panel needs
+  flag `0x40` and fewer than three views. Only the unused single-player `NullArenaMaster` setup supplies
+  that flag. Damage and hits have their own flags (`0x10` and `0x20`). Standings need `0x2000` and
+  one view. Other rows check `mode == 1`. The timed-lap test alone does not control these displays.
+  Whether the shipped game sets the other flags was not checked.
 
 ### Six in-race hint pop-ups are switched off
 
@@ -410,7 +419,7 @@ These were found earlier:
 | Quirk | File | Retail address |
 | :--- | :--- | :--- |
 | Five switches | `src/game/playcar.cpp` | the only store is at 0x8018FDF8 (a 0) |
-| "Please try again" | `src/game/racing.cpp`, `RacingOverlay::DrawTryAgain` | 0x80016248 |
+| Blinking retry prompt | `src/game/racing.cpp`, `RacingOverlay::DrawTryAgain` | 0x80016248 |
 | Braking push | `src/game/playcar.cpp`, `PlayerDriver::ReadControls` | 0x80191F3C to 0x80192048 |
 | Wii Remote flag | `src/game/physdriver.cpp`, `PhysDriver::Init` | 0x8017FEC4 |
 | Loose wheel shadow | `src/game/wheelmod.cpp`, `WheelMod::DrawGroundShadow` | 0x801F14D0 |
@@ -442,7 +451,7 @@ These were found earlier:
 | "Pulse" menu text | `src/game/uistyle.cpp`, `DrawStyledText` | 0x8022BAD0 |
 | Six race hint pop-ups | `src/game/popup.cpp`, `TryShowPopup` | 0x801DF080 to 0x801DF098 |
 | Roll call disconnect | `src/game/mroll.cpp`, `JoinLeaveWidget::Update` | 0x80242B1C |
-| Attached emitter lag | `src/game/partemit.cpp`, `UpdateParticleEmitters` | 0x8029F1F8, 0x8029F230, 0x8029F244, 0x8029F264 |
+| Particle motion inherited from an object | `src/game/partemit.cpp`, `UpdateParticleEmitters` | 0x8029F1F8, 0x8029F230, 0x8029F244, 0x8029F264 |
 | SD MP3 bad frame and `.mp3` folder | `src/game/sdmp3.cpp`, `PumpMp3Frames` (inlined in `Mp3ThreadMain`), `ScanMp3Folder` | 0x802EAB28, 0x802EA5D4 |
 | Minimap driver icons | `src/game/trackmap.cpp`, `PrepareTruckIcons` and `TruckDraw::DrawIcon` (both inlined in `DrawTrackMap`) | 0x8001A31C, 0x8001ACEC, 0x8001ACF4 |
 | Ground grid centre strip | `src/game/groundvis.cpp`, `Grid` (inlined in `IsPositionOffRoad`, `GetGroundSurfaceType`, `IsOverWater`) | 0x802B0350, 0x802B045C, 0x802B057C |
@@ -452,13 +461,13 @@ These were found earlier:
 | AI gap tie | `src/game/aiobst.cpp`, `FindGap` (inlined in `FindAIObstacleGap`) | 0x8015FF90, 0x80160020 |
 | Replay grade reset | `src/game/stdoverlay.cpp`, `GradeOverlay::Reset` | 0x8001E964 |
 | Rivals and car registry | `src/game/carrival.cpp`, `gRivalsEnabled`; `src/game/carreg.cpp` | 0x8027AA64, 0x8027AD28 |
-| Trailers | `src/game/raceload.cpp`, `FillCarDefs`; `src/game/trailer.cpp` | 0x801B9188, 0x801B931C |
+| Trailers | `src/game/raceload.cpp`, `FillCarDefs` / `src/game/trailer.cpp`, `FillTrailerDamageEntries` and `Trailer::Init` | 0x80009EF4, 0x80009F38 / 0x801B9188, 0x801B931C |
 | `mlist` strips | `src/game/mlist.cpp`, `FlushRenderQueue`; `src/game/stub15.cpp`, `AllocMListDL` | 0x802CDCCC, 0x802DB2A8 |
-| Pickups and jump cam ducking | `src/game/betarace.cpp`, `CreateBetaMaster`; `src/game/pickup.cpp`, `DrawPickups`; `src/game/jumpcam.cpp`, `menumus.cpp`; `src/game/phob.cpp`, `UpdatePhysicsTick` | 0x8014DFFC, 0x8016826C; 0x80177FD8, 0x80177FE4 |
+| Pickups and jump cam ducking | `src/game/betarace.cpp`, `CreateBetaMaster` / `src/game/pickup.cpp`, `DrawPickups` / `src/game/phystask.cpp`, `UpdatePhysicsTick` (calls `UpdateJumpCams` at 0x80177FD8 and `UpdateMusicState` at 0x80177FE4) / `src/game/jumpcam.cpp`, `src/game/menumus.cpp` | 0x8014DFFC / 0x8016826C / 0x80177FD8, 0x80177FE4 |
 | Crash cam and mount blend | `src/game/cammgr.cpp` | 0x802677F0, 0x80268B94, 0x80266580 |
 | Unreachable screens | `src/game/multievt.cpp`; `src/game/popwarn.cpp`, `MenuDoDemo`; `uioptions.cpp`, `garage.cpp`, `garagetweak.cpp`; `src/game/voldash.cpp` (the row 4 case) | 0x80247580 (in `MenuDoDemo`), 0x80239D90, 0x8024E5A4, 0x801DE70C (the restore-defaults code) |
 | `gGameFlags` and dead switches | `src/game/flags.cpp`, `camproj.cpp`, `caruimod.cpp`, `sysupdate.cpp` | 0x8000D7DC, 0x801EA370, 0x8025565C, 0x80127438 |
-| Deform queues | `src/game/drsurf.cpp`, `ProcessDeformQueues` | 0x802D45F4, 0x802D49DC, 0x802D50E8, 0x802D6CA8 |
+| Deform queues | `src/game/drsurf.cpp`, `DrawDirectionalSurf`, `DrawYMorphSurf`, `DrawDirYMorphSurf` and `ProcessDeformQueues` | 0x802D45F4, 0x802D49DC, 0x802D50E8, 0x802D6CA8 |
 | Rumble A/B and input kind | `src/game/rjoy.cpp`, `SetControllerRumbleA`, `GetControllerInputKind` | 0x802E85AC, 0x802E85B0 |
 | Water sub colour | `src/game/gndtex.cpp`, `BeginWaterMaterial` | 0x802DCFCC |
 | Missing Bink and notify | `src/game/tevbink.cpp`, `OpenBinkMovie`, `IsBinkPlaybackFinished`; `src/game/movieinfo.cpp`, `OpenMovieInfo`; `src/game/widgets.cpp` | 0x802ECDC4, 0x802240B8 |
