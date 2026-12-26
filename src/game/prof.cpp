@@ -1,6 +1,6 @@
-// Profiler ("prof:" in its messages). Most of it was stripped from the release
-// build; what remains resets the per-frame counters, keeps the running time total and dumps the trace
-// list on shutdown.
+// Profiler ("prof:" in its messages), mostly stripped from the release build. It counts render frames and physics
+// ticks and keeps a running time total. Shutdown removes its background task. Nothing sets the trace count, so the
+// trace list is never printed.
 // ProfUpdate is a background task. Talks to: kernel, bg.
 #include "game/prof.h"
 #include "game/bg.h"

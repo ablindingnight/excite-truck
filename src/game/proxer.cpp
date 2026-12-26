@@ -209,7 +209,9 @@ int DoCarsOverlap(int i, int j) {
 // are close, and the time until one reaches the other. time starts at 123 (close pairs keep it); 8 is a stand-in for
 // within 5 car lengths and not closing faster than 2 mph, and a stored
 // time can be larger than 8.
-// aFlag says the first car is approaching the second, bFlag the reverse; cars heading toward each other get both.
+// aFlag and bFlag mark the pair for the first and the second car. Close pairs, and cars heading toward each other,
+// get both. For cars going the same way only the trailing car is flagged: when it would reach the other within 8 s,
+// or when it is within five car lengths, even if the gap is not shrinking.
 void Proxer::Process(void) {
     f32 d;
     f32 gap = GetLeague(-1)->carLen;
@@ -238,7 +240,7 @@ void Proxer::Process(void) {
         close = AbsFloat(dy) < gap * two && DoCarsOverlap(pairs[k].a, pairs[k].b);
         pairs[k].close = close;
         pairs[k].time = 123.0f;
-        // Estimate closing time and set approach flags when both cars share a section bit.
+        // Estimate closing time and set the two cars' flags when they share a section bit.
         if (a->sec & b->sec) {
             Pair* q = &pairs[k];
             if (!pairs[k].close) {
@@ -303,9 +305,9 @@ void Proxer::Process(void) {
     }
 }
 
-// Sort order for one car's pairs: pairs where this car is approaching come first; of those, pairs that are
-// not close come before close ones, two close pairs compare equal, and not-close pairs are ordered by the smaller time
-// to reach (times within 0.01 s are equal). A missing pair sorts last.
+// Pairs flagged for this car sort first. Among those, pairs that are not close come before close ones.
+// Two flagged close pairs tie. Two flagged pairs that are not close sort by time to reach, with differences
+// below 0.01 s tied. Two unflagged pairs tie. A missing pair sorts last.
 int Proxer::Compare(Pair* pair, Pair* other_pair) {
     if (pair && other_pair) {
         u8 fp = key == pair->a ? pair->aFlag : pair->bFlag;
