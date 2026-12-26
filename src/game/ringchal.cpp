@@ -281,6 +281,8 @@ public:
     RingResults(void);
     ~RingResults(void) { Unload(); }
     void Update(int score, int rings, int bonus);
+    static const char* ScoreKey(void) { return "ring_score"; }
+    static const char* FinishFile(void) { return "a_ring_finish.val"; }
     void Load(void);
 };
 
@@ -410,33 +412,7 @@ inline Arena::Arena(void) {
 
 // Starts with no layout and no sounds, and fills each text buffer, countText through outOfTimeText, with "000".
 inline RingResults::RingResults(void) {
-    layout = 0;
-    sBonus = 0;
-    sNoBonus = 0;
-    result_sound = 0;
-    transition_sound = 0;
-    levelup_sound = 0;
-    timeout_sound = 0;
-    memset(countText, '0', 3);
-    countText[3] = 0;
-    memset(timeBonus, '0', 3);
-    timeBonus[3] = 0;
-    memset(bonusTitle, '0', 3);
-    bonusTitle[3] = 0;
-    memset(finalScore, '0', 3);
-    finalScore[3] = 0;
-    memset(grade, '0', 3);
-    grade[3] = 0;
-    memset(noBonusScore, '0', 3);
-    noBonusScore[3] = 0;
-    memset(timeLeft, '0', 3);
-    timeLeft[3] = 0;
-    memset(challenge_complete_1, '0', 3);
-    challenge_complete_1[3] = 0;
-    memset(challenge_complete_2, '0', 3);
-    challenge_complete_2[3] = 0;
-    memset(outOfTimeText, '0', 3);
-    outOfTimeText[3] = 0;
+    InitChallengeResults(this);
 }
 
 inline PlayerData::PlayerData(int i) {
@@ -1173,30 +1149,7 @@ inline f32 RingChalMaster::GetIntroTime(void) { return 7.75f; }
 // difficulty_level (the difficulty level + 1); puts starting text in four buffers and makes the six result sounds
 // (pr_ringchal1.sfx, pr_ringchal1_nobonus.sfx, pr_ringchal2.sfx, pr_transition.sfx, levelup.sfx, timeout.sfx).
 inline void RingResults::Load(void) {
-    ValueBinding b[16] = {
-        MakeIntCmd("time_left", &time_left_event),
-        MakeIntCmd("time_bonus", &time_bonus_event),
-        MakeIntCmd("grade", &grade_event),
-        MakeIntCmd("final_score", &final_score_event),
-        CreateCommandWithText("ring_score", countText),
-        CreateCommandWithText("time_bonus", timeBonus),
-        CreateCommandWithText("time_bonus_title_caps", bonusTitle),
-        CreateCommandWithText("final_score", finalScore),
-        CreateCommandWithText("grade", grade),
-        CreateCommandWithText("final_score_no_time_bonus", noBonusScore),
-        CreateCommandWithText("time_left", timeLeft),
-        CreateCommandWithText("challenge_complete_1", challenge_complete_1),
-        CreateCommandWithText("challenge_complete_2", challenge_complete_2),
-        CreateCommandWithText("out_of_time_message", outOfTimeText),
-        MakeModelIntCmd("difficulty_level", &difficulty_level),
-        gBindingEnd,
-    };
-    SafeStrCopy(noBonusScore, "100", 0x14);
-    SafeStrCopy(timeBonus, "50", 0x14);
-    SafeStrCopy(finalScore, "150", 0x14);
-    FormatTime(timeLeft, 0x14, 2, 75.0f);
-    difficulty_level = GetDifficultyLevel() + 1;
-    finish_animation = layout->Add("a_ring_finish.val", b);
+    BindChallengeResults(this);
     sBonus = CreateSound2D("pr_ringchal1.sfx", kSndClassCountdown);
     sNoBonus = CreateSound2D("pr_ringchal1_nobonus.sfx", kSndClassCountdown);
     result_sound = CreateSound2D("pr_ringchal2.sfx", kSndClassCountdown);

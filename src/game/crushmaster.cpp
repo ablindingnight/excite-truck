@@ -134,36 +134,12 @@ namespace {
 class CrushResults : public ChallengeResults {
 public:
     CrushResults(void) {
-        layout = 0;
-        sBonus = 0;
-        sNoBonus = 0;
-        result_sound = 0;
-        transition_sound = 0;
-        levelup_sound = 0;
-        timeout_sound = 0;
-        memset(countText, '0', 3);
-        countText[3] = 0;
-        memset(timeBonus, '0', 3);
-        timeBonus[3] = 0;
-        memset(bonusTitle, '0', 3);
-        bonusTitle[3] = 0;
-        memset(finalScore, '0', 3);
-        finalScore[3] = 0;
-        memset(grade, '0', 3);
-        grade[3] = 0;
-        memset(noBonusScore, '0', 3);
-        noBonusScore[3] = 0;
-        memset(timeLeft, '0', 3);
-        timeLeft[3] = 0;
-        memset(challenge_complete_1, '0', 3);
-        challenge_complete_1[3] = 0;
-        memset(challenge_complete_2, '0', 3);
-        challenge_complete_2[3] = 0;
-        memset(outOfTimeText, '0', 3);
-        outOfTimeText[3] = 0;
+        InitChallengeResults(this);
     }
     ~CrushResults(void) { Unload(); }
     void Update(int score, int killScore, int bonus);
+    static const char* ScoreKey(void) { return "kill_score"; }
+    static const char* FinishFile(void) { return "a_crush_finish.val"; }
     void Load(void);
     void Init(void);
 };
@@ -613,30 +589,7 @@ inline void CrushMaster::LoadOverlays(void) {
 // Adds a_crush_finish.val to layout as finish_animation, bound to the result texts, events and difficulty_level
 // (sample texts set first), and creates its six sounds.
 inline void CrushResults::Load(void) {
-    ValueBinding bindings[16] = {
-        MakeIntCmd("time_left", &time_left_event),
-        MakeIntCmd("time_bonus", &time_bonus_event),
-        MakeIntCmd("grade", &grade_event),
-        MakeIntCmd("final_score", &final_score_event),
-        CreateCommandWithText("kill_score", countText),
-        CreateCommandWithText("time_bonus", timeBonus),
-        CreateCommandWithText("time_bonus_title_caps", bonusTitle),
-        CreateCommandWithText("final_score", finalScore),
-        CreateCommandWithText("grade", grade),
-        CreateCommandWithText("final_score_no_time_bonus", noBonusScore),
-        CreateCommandWithText("time_left", timeLeft),
-        CreateCommandWithText("challenge_complete_1", challenge_complete_1),
-        CreateCommandWithText("challenge_complete_2", challenge_complete_2),
-        CreateCommandWithText("out_of_time_message", outOfTimeText),
-        MakeModelIntCmd("difficulty_level", &difficulty_level),
-        gBindingEnd,
-    };
-    SafeStrCopy(noBonusScore, "100", 0x14);
-    SafeStrCopy(timeBonus, "50", 0x14);
-    SafeStrCopy(finalScore, "150", 0x14);
-    FormatTime(timeLeft, 0x14, 2, 75.0f);
-    difficulty_level = GetDifficultyLevel() + 1;
-    finish_animation = layout->Add("a_crush_finish.val", bindings);
+    BindChallengeResults(this);
     sBonus = CreateSound2D("pr_crushchal1.sfx", kSndClassCountdown);
     sNoBonus = CreateSound2D("pr_crushchal1_nobonus.sfx", kSndClassCountdown);
     result_sound = CreateSound2D("pr_crushchal2.sfx", kSndClassCountdown);

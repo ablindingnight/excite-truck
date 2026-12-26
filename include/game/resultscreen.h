@@ -10,6 +10,8 @@
 #include "game/gradesched.h"
 #include "game/locale.h"
 #include "game/strcopy.h"
+#include "game/difficulty.h"
+#include "game/valuebinding.h"
 
 namespace {
 
@@ -192,6 +194,67 @@ struct ChallengeResults : ResultsScreen {
         layout->Update();
     }
 };
+
+// Starts with no layout and no sounds, and fills each text buffer, countText through outOfTimeText, with "000".
+inline void InitChallengeResults(ChallengeResults* result) {
+    result->layout = 0;
+    result->sBonus = 0;
+    result->sNoBonus = 0;
+    result->result_sound = 0;
+    result->transition_sound = 0;
+    result->levelup_sound = 0;
+    result->timeout_sound = 0;
+    memset(result->countText, '0', 3);
+    result->countText[3] = 0;
+    memset(result->timeBonus, '0', 3);
+    result->timeBonus[3] = 0;
+    memset(result->bonusTitle, '0', 3);
+    result->bonusTitle[3] = 0;
+    memset(result->finalScore, '0', 3);
+    result->finalScore[3] = 0;
+    memset(result->grade, '0', 3);
+    result->grade[3] = 0;
+    memset(result->noBonusScore, '0', 3);
+    result->noBonusScore[3] = 0;
+    memset(result->timeLeft, '0', 3);
+    result->timeLeft[3] = 0;
+    memset(result->challenge_complete_1, '0', 3);
+    result->challenge_complete_1[3] = 0;
+    memset(result->challenge_complete_2, '0', 3);
+    result->challenge_complete_2[3] = 0;
+    memset(result->outOfTimeText, '0', 3);
+    result->outOfTimeText[3] = 0;
+}
+
+// Binds the result texts, events and difficulty_level to the finish animation, which result->layout adds. The
+// sample texts are set first. Result names its score key (ScoreKey) and animation file (FinishFile).
+template <class Result>
+inline void BindChallengeResults(Result* result) {
+    ValueBinding bindings[16] = {
+        MakeIntCmd("time_left", &result->time_left_event),
+        MakeIntCmd("time_bonus", &result->time_bonus_event),
+        MakeIntCmd("grade", &result->grade_event),
+        MakeIntCmd("final_score", &result->final_score_event),
+        CreateCommandWithText(result->ScoreKey(), result->countText),
+        CreateCommandWithText("time_bonus", result->timeBonus),
+        CreateCommandWithText("time_bonus_title_caps", result->bonusTitle),
+        CreateCommandWithText("final_score", result->finalScore),
+        CreateCommandWithText("grade", result->grade),
+        CreateCommandWithText("final_score_no_time_bonus", result->noBonusScore),
+        CreateCommandWithText("time_left", result->timeLeft),
+        CreateCommandWithText("challenge_complete_1", result->challenge_complete_1),
+        CreateCommandWithText("challenge_complete_2", result->challenge_complete_2),
+        CreateCommandWithText("out_of_time_message", result->outOfTimeText),
+        MakeModelIntCmd("difficulty_level", &result->difficulty_level),
+        gBindingEnd,
+    };
+    SafeStrCopy(result->noBonusScore, "100", 0x14);
+    SafeStrCopy(result->timeBonus, "50", 0x14);
+    SafeStrCopy(result->finalScore, "150", 0x14);
+    FormatTime(result->timeLeft, 0x14, 2, 75.0f);
+    result->difficulty_level = GetDifficultyLevel() + 1;
+    result->finish_animation = result->layout->Add(result->FinishFile(), bindings);
+}
 
 }  // namespace
 
