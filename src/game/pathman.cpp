@@ -1,8 +1,8 @@
-// RecPath manager: objects register with a path file ("pathman" clients); paths
-// that contain "loop" restart forever, others are started by name - from action sequences through
-// path groups (all clients of an object, or "*", that have the path) or from the console ("pathman"
-// command: "<object> <path>" or "<path>"). Every frame the active clients step along their path and
-// their pose, velocity and spin are pushed to the object.
+// Path manager: objects register with a path file ("pathman" clients); paths
+// that contain "loop" restart forever, others are started by name from action sequences through
+// path groups (all clients of an object, or "*", that have the path). A "pathman" console command
+// ("<object> <path>" or "<path>") is built in, but nothing registers it. Every frame the active clients step along
+// their path and their pose, velocity and spin are pushed to the object.
 // Talks to: path, actseq, obstacles, ground.
 #include "game/path.h"
 #include "game/updlist.h"
@@ -188,8 +188,9 @@ inline f32 PathGroup::Time(void) {
     return r;
 }
 
-// Starts every client of the group on the group's path at speed, at time 0 (or at the group's Length() when speed is
-// negative); prints "pathman: client %d already active (%s)" for a client that was already active.
+// Starts every client of the group on the group's path at speed, at time 0. A negative speed starts at the group's
+// Length() instead, which is read before the clients select the path: the longest of the paths they were on before.
+// Prints "pathman: client %d already active (%s)" for a client that was already active.
 inline void PathGroup::Start(f32 speed) {
     f32 t = (speed >= 0.0f) ? 0.0f : Length();
     for (int i = 0; i < count; i++) {
@@ -240,9 +241,10 @@ inline void PathMan::Reset(void) {
     }
 }
 
-// For each active (or grounded) client: steps the follower by speed / 59.94 and gives the object the path's pose,
-// velocity and spin (times 59.94; the height from the ground when grounded). Running forwards, at the end a looping
-// client restarts and another stops; running backwards (speed below 0), a non-looping client stops at the start.
+// For each active client: steps the follower by speed / 59.94 and gives the object the path's pose, velocity and spin
+// (times 59.94). The grounded tests never pass: RegisterPathClient sets grounded to 0 and nothing else writes it.
+// Running forwards, at the end a looping client restarts and another stops; running backwards (speed below 0), a
+// non-looping client stops at the start.
 inline void PathMan::Update(void) {
     for (int i = 0; i < count; i++) {
         PathClient* c = &clients[i];
@@ -296,8 +298,8 @@ static inline int Trigger(PathMan* manager, const char* object, const char* path
     return found;
 }
 
-// Console command: "<object> <path>" triggers that path on that object's clients, "<path>" on all clients; prints
-// "pathman: triggered ..." or "... not found" and returns 1.
+// Console command, which nothing registers: "<object> <path>" triggers that path on that object's clients, "<path>"
+// on all clients; prints "pathman: triggered ..." or "... not found" and returns 1.
 inline int PathMan::Run(const char* args) {
     char object[0x40];
     char path[0x40];

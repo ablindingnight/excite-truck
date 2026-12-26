@@ -1,4 +1,4 @@
-// GameSound options menu ("opsound.lyt" / "sound.lyt"): music, sound effect,
+// Sound options menu ("sound.lyt"; the "opsound.lyt" string is unused): music, sound effect,
 // announcer, tyre and video volumes, the sound quality and race music choices and the speaker mixer,
 // saved to option section 4.
 // Talks to: options, mixer.
@@ -30,7 +30,7 @@ inline MenuItem::MenuItem(const char* label, f32* volume, const MenuRange& range
     arg1 = *(const int*)&range.hi;
 }
 
-// GameSound options state behind the menu items.
+// Sound options state behind the menu items.
 class SoundOptions : public UICustomControl {
 public:
     SoundOptions(f32* fx, f32* music, s32* quality, s32* mixer, char* mixerName, f32* announcer, f32* tire,
@@ -54,8 +54,8 @@ public:
     virtual void Enter(void);
     virtual void Changed(int item, void* value);
     virtual void DrawCanvas(gxCanvas*);
-    // Restarts the announcer preview at the announcer volume. The menu calls it only when a sample is loaded, which is
-    // never true right after construction. param is the menu's music volume.
+    // Restarts the announcer preview at the announcer volume. The menu calls it only when sound is set, and nothing
+    // sets it. param is the menu's music volume.
     void ResetPreview(f32 param);
     void UpdateMixerName(void) {
         s32 i = *mixer;
@@ -74,7 +74,7 @@ public:
     f32* announcer;   // offset 0x2C
     f32* tire;        // offset 0x30
     f32* video;       // offset 0x34
-    GameSound* sound;     // offset 0x38
+    GameSound* sound;     // offset 0x38: always 0, nothing sets it
 };
 
 s32 gSoundMenuOpenMode = 2;  // how the menu was opened
@@ -129,7 +129,8 @@ void LoadAudioSettings(void) {
     SyncOptionInt(4, "race_music_enabled", &gOptionsRaceMusicEnabled);
 }
 
-int InitializeSoundOptions(void) {
+// The "default" button: reloads option section 4 from the default options file, then reads it into the globals.
+int SoundMenuDefault(void) {
     OptionsDefault(4);
     LoadAudioSettings();
     return 0;
@@ -141,7 +142,7 @@ static const MenuDesc gImageTestMenu = {"imgtest.lyt", 0, 0, 0, 0};
 
 // Opens the "imgtest.lyt" dialog, centred, with Escape giving kUIDialogBack and Enter giving kUIDialogOk.
 // ShowSoundMenu calls it when its own dialog returns kUIDialogOk.
-void InitializeSoundMenu(void) {
+void ShowImageTestMenu(void) {
     MenuItem items[] = {
         MenuItem(kKeyEscape, kUIDialogBack),
         MenuItem(kKeyEnter, kUIDialogOk),
@@ -154,7 +155,8 @@ void InitializeSoundMenu(void) {
 
 // Loads the audio settings and shows the sound menu: sliders for video, effects, announcer, music and tire volume,
 // the sound quality and in-game music choices and the mixer. Afterwards the music (on when its volume is above 0.01),
-// spotter, tire and video volumes and the race music setting are saved as options.
+// spotter, tire and video volumes and the race music setting are saved as options; the effects volume is saved as it
+// is set (SetEffectsVolume), the quality and the mixer only by ShutdownMixer.
 void ShowSoundMenu(const char* layout) {
     LoadAudioSettings();
     f32 music = gOptionsMusicVolume;
@@ -178,7 +180,7 @@ void ShowSoundMenu(const char* layout) {
     MenuItem items[] = {
         MenuItem(HideSoundMenuGroups),
         MenuItem(0, UIMAP_CONTROL, &opts, 0, 0),
-        MenuItem("default", UIMAP_BUTTON, (void*)InitializeSoundOptions, 0, 0),
+        MenuItem("default", UIMAP_BUTTON, (void*)SoundMenuDefault, 0, 0),
         SliderRow("video_volume", &gOptionsVideoVolume, 0.0f, 1.0f),
         SliderRow("sfx_volume", &gOptionsEffectsVolume, 0.0f, 1.0f),
         SliderRow("announcer_volume", &gOptionsSpotterVolume, 0.0f, 1.0f),
@@ -197,7 +199,7 @@ void ShowSoundMenu(const char* layout) {
     };
     MenuDesc desc = {layout, items, 0, 0, 0};
     if (UIDoMappedDialog(&desc, kUICentred, kUICentred, 1) == kUIDialogOk) {
-        InitializeSoundMenu();
+        ShowImageTestMenu();
     }
     gOptionsMusicEnabled = gOptionsMusicVolume > 0.01f;
     SetOptionFloatValue(4, "music_volume", gOptionsMusicVolume);

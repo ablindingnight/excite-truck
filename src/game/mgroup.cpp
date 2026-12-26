@@ -100,9 +100,9 @@ struct OmlList {
 };
 }  // namespace
 
-s32 gWeightMapModel;            // wlmap model
+s32 gWlMapModel;                // wlmap.mod
 OmlList* gOverlayModelLists;       // overlay model lists
-u8 gMGroupsLocked;             // groups locked
+u8 gMGroupsLocked;             // groups locked; nothing sets it, it is only cleared
 MorphGroup* gMorphGroups;    // morph groups
 
 // The game keeps these strings from the morph-group debug commands.
@@ -161,7 +161,7 @@ void LoadMorphAndRegionData(void) {
         }
         FreeValueTable(regions);
     }
-    gWeightMapModel = mrModelLoad("wlmap.mod", 0, 0);
+    gWlMapModel = mrModelLoad("wlmap.mod", 0, 0);
     gMGroupsLocked = 0;
 }
 
@@ -207,7 +207,7 @@ void DeleteMorphGroups(MorphGroup** head);
 void ClearOmlList(OmlList** head);
 
 void UnloadMorphGroups(void) {
-    mrModelUnload(gWeightMapModel);
+    mrModelUnload(gWlMapModel);
     DeleteMorphGroups(&gMorphGroups);
     ClearOmlList(&gOverlayModelLists);
 }
@@ -277,10 +277,10 @@ int CheckRegionExists(MorphGroup* group, int region) {
     return 0;
 }
 
-// Draws gWeightMapModel, then the overlay lists of each group with t above 0, their models blended by the groups' t
+// Draws gWlMapModel, then the overlay lists of each group with t above 0, their models blended by the groups' t
 // (SplitMorphWeights).
 void DrawMorphGroups(void) {
-    mrModelDraw(gWeightMapModel);
+    mrModelDraw(gWlMapModel);
     for (MorphGroup* g = gMorphGroups; g; g = g->next) {
         if (g->t > 0.0f) {
             for (int i = 0; i < g->lists.count; i++) {
