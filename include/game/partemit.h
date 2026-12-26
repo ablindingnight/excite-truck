@@ -1,5 +1,7 @@
 #ifndef GAME_PARTEMIT_H
 #define GAME_PARTEMIT_H
+// Declares the Spawn physics-event payload and track particle emitter / screen-tint lifecycle API.
+// Implemented by partemit.cpp; used by actseq, betarace, efxman, mutphob, pathman, soevent, and treehit.
 
 #include "game/rvec.h"
 

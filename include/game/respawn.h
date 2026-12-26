@@ -1,5 +1,7 @@
 #ifndef GAME_RESPAWN_H
 #define GAME_RESPAWN_H
+// Declares CarPlace, Respawn, and respawn-query hooks (HandleCarRespawn, GetMasterRespawn, QueryTutorialTask).
+// HandleCarRespawn and GetMasterRespawn live in amaster.cpp, QueryTutorialTask in tutorial.cpp; used by placecar.
 
 #include "game/rmtx.h"
 

@@ -1,5 +1,7 @@
 #ifndef GAME_BONEPOSE_H
 #define GAME_BONEPOSE_H
+// Declares Bone, BoneSet, and skeletal pose transform functions for skinned models.
+// Implemented by boneset.cpp; used by achview, animstream, and drivmod.
 
 #include "game/common.h"
 #include "game/modelinfo.h"

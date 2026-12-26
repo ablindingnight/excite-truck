@@ -1,5 +1,7 @@
 #ifndef GAME_STUB16_H
 #define GAME_STUB16_H
+// Network, car and race hooks in stub16.cpp.
+// These functions do nothing or return zero or a null pointer.
 
 struct RaceSetup;
 

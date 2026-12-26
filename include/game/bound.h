@@ -1,5 +1,7 @@
 #ifndef GAME_BOUND_H
 #define GAME_BOUND_H
+// NewBound allocates a ground-plane polygon inline.
+// arenabnd.cpp loads sets of polygons and tests whether a point lies inside the set.
 
 #include "game/common.h"
 #include "game/mem.h"

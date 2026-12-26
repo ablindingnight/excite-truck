@@ -1,5 +1,7 @@
 #ifndef GAME_FENCE_H
 #define GAME_FENCE_H
+// fence.cpp draws both fence spans from obstacles.cpp and trailer hitches from trailer.cpp.
+// Both send a Fence record in physics message 6.
 
 #include "game/rvec.h"
 

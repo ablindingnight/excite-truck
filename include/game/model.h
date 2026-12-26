@@ -1,5 +1,7 @@
 #ifndef GAME_MODEL_H
 #define GAME_MODEL_H
+// model.cpp loads models and manages instances, remaps, bone commands and the draw queue.
+// The inline UnloadModelHandle releases an instance and resets its handle.
 
 struct Remap;
 // model.cpp's functions that other files call, as it defines them.

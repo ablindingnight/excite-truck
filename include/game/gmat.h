@@ -1,5 +1,7 @@
 #ifndef GAME_GMAT_H
 #define GAME_GMAT_H
+// Declares GBatch and the multi-layer ground material API for building and drawing terrain surface batches.
+// Implemented by gmat.cpp; used by groundvis, objplace, tedash, tree, umat, and xlobj.
 #include "game/common.h"
 
 struct GMat;

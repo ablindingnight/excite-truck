@@ -1,5 +1,7 @@
 #ifndef GAME_GX_H
 #define GAME_GX_H
+// Declares the GX graphics driver API: frame begin/finish, render flags, fog/lights, matrices, screenshots, vis tests.
+// Implemented by gx.cpp; used by 33 renderer, camera, model, and effect units.
 
 struct VisTest;
 // gx.cpp's functions that other files call, as it defines them.

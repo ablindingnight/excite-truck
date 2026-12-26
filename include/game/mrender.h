@@ -1,5 +1,7 @@
 #ifndef GAME_MRENDER_H
 #define GAME_MRENDER_H
+// Declares the mid-level renderer API: viewport/camera setup, 2D/3D strip and rect drawing, frustum tests, draw lists.
+// Implemented by mrender.cpp; used by 101 rendering, UI, HUD, and effect units.
 
 struct DrawListWrapper;
 // mrender.cpp's functions that other files call, as it defines them.

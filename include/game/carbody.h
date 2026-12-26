@@ -1,5 +1,7 @@
 #ifndef GAME_CARBODY_H
 #define GAME_CARBODY_H
+// CarBody ties the wheels and joints of a rigid body to the state it passes to the renderer.
+// carbody.cpp runs the car body module. cardmg.cpp defines CarBody::ListDamageParts.
 
 #include "game/common.h"
 #include "game/animslot.h"

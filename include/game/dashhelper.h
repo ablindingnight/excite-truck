@@ -1,5 +1,6 @@
 #ifndef GAME_DASHHELPER_H
 #define GAME_DASHHELPER_H
+// dashhelper.cpp draws HUD text, boxes and rows, reports view bounds and plays menu sounds.
 
 #include "game/gart.h"
 #include "types.h"

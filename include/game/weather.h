@@ -1,5 +1,7 @@
 #ifndef GAME_WEATHER_H
 #define GAME_WEATHER_H
+// Declares WeatherDef (fog, night, precipitation) and weather sound/lightning update functions.
+// Implemented by weather.cpp; used by phystask, physics, precip, sunflare, carlights, and actseq.
 
 struct StatePacket;
 

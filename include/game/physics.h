@@ -1,5 +1,7 @@
 #ifndef GAME_PHYSICS_H
 #define GAME_PHYSICS_H
+// physics.cpp controls the simulation clock, pause requests, speed and listeners.
+// PhysicsGetStatePacked requests the current StatePacket for the world.
 
 struct RaceOpts;
 // physics.cpp's functions that other files call, as it defines them.

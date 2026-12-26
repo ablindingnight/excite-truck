@@ -1,5 +1,7 @@
 #ifndef GAME_MENU_H
 #define GAME_MENU_H
+// Menu rows, dialog results and window positions.
+// uiapi.cpp runs UIDoMappedDialog and mroll.cpp runs MenuDoRollCall.
 
 #include "game/common.h"
 

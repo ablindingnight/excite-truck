@@ -1,5 +1,7 @@
 #ifndef GAME_UIDRAW_H
 #define GAME_UIDRAW_H
+// uidraw.cpp draws scrolling text and coloured or textured quads for the menus and HUD.
+// It also tracks the pulse, calculates margins and formats numbers with commas.
 struct GTextFont;
 
 // uidraw.cpp's functions, as it defines them.

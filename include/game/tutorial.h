@@ -1,5 +1,7 @@
 #ifndef GAME_TUTORIAL_H
 #define GAME_TUTORIAL_H
+// Declares tutorial challenge lifecycle, input, HUD/3D draw, event-progress queries, and tutorial menu hooks.
+// Implemented by tutorial.cpp; used across 18 race-mode, physics, overlay, and menu units.
 
 struct EventInfo;
 // Most of tutorial.cpp's functions that other files call; CreateChallengeSubTaskMgr is in gamemode.h and

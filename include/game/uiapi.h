@@ -1,5 +1,7 @@
 #ifndef GAME_UIAPI_H
 #define GAME_UIAPI_H
+// Widget and layout types, dialog, group and sound functions for uiapi.cpp.
+// autolyt.cpp handles layouts. PollFrontEndSelectionMenu is a stub in popwarn.cpp.
 
 struct gArtSet;
 // uiapi.cpp's functions that other files call, as it defines them.

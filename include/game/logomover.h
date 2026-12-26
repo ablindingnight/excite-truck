@@ -1,5 +1,7 @@
 #ifndef GAME_LOGOMOVER_H
 #define GAME_LOGOMOVER_H
+// Header-only LogoMotion and LogoMover UI control for easing menu groups between screen coordinates.
+// Calls UI group helpers from uiapi.cpp; used by evpath.cpp and popwarn.cpp.
 
 #include "game/ease.h"
 #include "game/floatops.h"

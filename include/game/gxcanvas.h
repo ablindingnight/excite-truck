@@ -1,5 +1,7 @@
 #ifndef GAME_GXCANVAS_H
 #define GAME_GXCANVAS_H
+// gxCanvas describes a software pixel buffer. gxClipRect holds its clipping bounds.
+// gxcanvas.cpp draws and copies pixels, decodes stamp runs and draws debug text.
 #include "types.h"
 struct gxClipRect {
     s32 left, top, right, bottom;

@@ -1,5 +1,7 @@
 #ifndef GAME_JOY_H
 #define GAME_JOY_H
+// JoyInfo and JoyStatus hold controller state.
+// joy.cpp polls the pads, maps buttons to keys and selects the input channel.
 
 #include "game/common.h"
 #include "game/math_types.h"

@@ -1,5 +1,7 @@
 #ifndef GAME_STUNTPART_H
 #define GAME_STUNTPART_H
+// Declares stunt particle event payloads (StuntPowerEv, StuntSparkEv), in-race/menu stunt emitters and fog controls.
+// Implemented by stuntpart.cpp; used by carbody, carmodel, caruimod, and efxman.
 
 #include "game/common.h"
 

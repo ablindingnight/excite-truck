@@ -1,5 +1,7 @@
 #ifndef GAME_CARUIMOD_H
 #define GAME_CARUIMOD_H
+// CarUIState tracks activation. CarUIScreen loads and draws the menu car and moves the camera around it.
+// caruimod.cpp implements both controls for the garage and mroll screens.
 #include "game/common.h"
 #include "game/menucustomview.h"
 #include "game/menustate.h"

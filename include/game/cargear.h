@@ -1,5 +1,7 @@
 #ifndef GAME_CARGEAR_H
 #define GAME_CARGEAR_H
+// cargear.cpp keeps a shift table and gearbox state for each car.
+// carbody.cpp requests a specific gear or selects automatic shifting with -10.
 
 #include "game/common.h"
 

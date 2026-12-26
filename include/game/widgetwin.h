@@ -1,5 +1,7 @@
 #ifndef GAME_WIDGETWIN_H
 #define GAME_WIDGETWIN_H
+// widgetwin.cpp creates and runs modal windows and tracks their fade.
+// The group functions show, hide, enable and move widgets in a window.
 
 class UIWidget;
 class Window;

@@ -1,5 +1,7 @@
 #ifndef GAME_DROPSOURCE_H
 #define GAME_DROPSOURCE_H
+// Declares Droplet and DropSource for rectangular precipitation droplet emitters.
+// DropSource::DropSource is defined in stub13.cpp; used by precip.cpp.
 
 #include "game/common.h"
 

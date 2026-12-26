@@ -1,5 +1,7 @@
 #ifndef GAME_GROUNDVIS_H
 #define GAME_GROUNDVIS_H
+// Declares terrain visibility setup, quadtree ground building, sky/tree/placer draws, and surface/water queries.
+// Implemented by groundvis.cpp; used by graf, gmat, world, carbody, deity, tedash, and tree.
 
 #include "game/common.h"
 

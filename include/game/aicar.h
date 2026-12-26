@@ -1,5 +1,7 @@
 #ifndef GAME_AICAR_H
 #define GAME_AICAR_H
+// Per-car AI driver class (AIDriver, 0x30C bytes), target/proximity structs, and AI update hooks.
+// Implemented by aicar.cpp (FindAIObstacleGap lives in aiobst.cpp); used by aidriver, carbody, proxer, and stunts.
 #include "game/common.h"
 #include "game/idriver.h"
 #include "game/idealline.h"
