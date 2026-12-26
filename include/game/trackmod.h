@@ -6,8 +6,9 @@
 
 #include "game/model.h"
 
-// Base handler interface for track-embedded animated models (trackmod.cpp; derived by drone and fabric,
-// dispatched by graf.cpp).
+// The track-object handler base (TrackMod; trackmod.cpp, derived also by drone and fabric). graf.cpp
+// makes and calls the handlers only when a track.grf loads, and no .grf ships, so none runs in the
+// retail game. CalculateBillboardFrame and NormalizeVec3, declared here, are live.
 struct TNode;
 class MList;  // mlist.cpp: the batched render list
 
@@ -19,6 +20,7 @@ public:
     virtual void Release(TObj* o) {}                               // 0x14
     virtual void Apply(void) {}                                    // 0x18
     virtual void Update(void) {}                                   // 0x1C
+    // graf calls Draw only on Sky (handler 3) and Sun (handler 6), with a null list; nothing calls DrawTree.
     virtual void Draw(TObj* list) = 0;                             // 0x20
     virtual void DrawTree(TNode* tree) {}                          // 0x24
     virtual void Add(MList* scene, const TObj* o, s32 id) {}        // 0x28

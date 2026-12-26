@@ -210,7 +210,7 @@ void ShowControlsMenu(int controller) {
     SaveControllerAssignments();
     LeagueSetPlayerCount(1);
     SetPlayerController(controller, 0);
-    ResetPhysicsFlagsAndState();
+    ResetPhysDrivers();
     gControlsDriver = GetOrCreatePhysDriver(FindDriverIndex(controller));
     ControlsTable table(controller);
     gControlsTable = &table;

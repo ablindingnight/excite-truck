@@ -38,7 +38,7 @@ namespace {
 struct ObjLoc {
     u16 id;     // offset 0x0: the skag point's id; Draw uses its low four bits for the rotation
     RVec3 pos;  // offset 0x4
-    f32 scale;  // offset 0x10
+    f32 alpha;  // offset 0x10: the fade alpha DrawGroundModel takes (1 or the cell's fade)
 };
 
 }  // namespace
@@ -444,7 +444,7 @@ int LayerList::Count(void) {
     return this->count;
 }
 
-// Draws the queued instances with the object's model, each at its position and scale with rotation rots[id & 15].
+// Draws the queued instances with the object's model, each at its position and alpha with rotation rots[id & 15].
 // When scale.dirty is set, the 16 rotations first get a new random scale and yaw. Facing objects then take the
 // billboard frame; others with sway above 0 get rot.y x and z of sway times a sine and cosine of the world time.
 inline void ObjectPlacer::Draw(ValMatrix* x) {
@@ -483,7 +483,7 @@ inline void ObjectPlacer::Draw(ValMatrix* x) {
             ObjLoc* l = &b->data[k];
             x->pos = l->pos;
             x->rot = this->rots[l->id & 15].rot;
-            DrawGroundModel(this->model->surf, x, l->scale);
+            DrawGroundModel(this->model->surf, x, l->alpha);
         }
         b = b->next;
     } while (b);
@@ -573,14 +573,14 @@ ObjList* GetPlacedObjectList(SetPlacer* set, u16 id, int layer) {
     return r;
 }
 
-// Adds an instance (pos, id, scale) to the list from gObjLocAllocator; when no entry can be added it counts the
+// Adds an instance (pos, id, alpha) to the list from gObjLocAllocator; when no entry can be added it counts the
 // instance in gObjectsDropped instead.
-void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 id, f32 scale) {
+void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 id, f32 alpha) {
     ObjLoc* l = list->Add(gObjLocAllocator);
     if (l) {
         l->pos = *pos;
         l->id = id;
-        l->scale = scale;
+        l->alpha = alpha;
     } else {
         gObjectsDropped++;
     }

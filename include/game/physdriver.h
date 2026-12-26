@@ -26,7 +26,7 @@ public:
     virtual void SetGear(s32 g) = 0;     // 0x24
     virtual void SetThrottle(f32 v) = 0;  // 0x28
     virtual int Horn(void) = 0;           // 0x2C
-    virtual int ThrottlePressed(void) = 0;           // 0x30
+    virtual int ThrottleJustPressed(void) = 0;           // 0x30
     virtual int Reverse(void) = 0;           // 0x34
     virtual int Help(void) = 0;           // 0x38
     virtual int Airlift(void) = 0;           // 0x3C
@@ -64,7 +64,7 @@ public:
     virtual void SetGear(s32 requested_gear);
     virtual void SetThrottle(f32 throttle_input);
     virtual int Horn(void);
-    virtual int ThrottlePressed(void);
+    virtual int ThrottleJustPressed(void);
     virtual int Reverse(void);
     virtual int Help(void);
     virtual int Airlift(void);
@@ -84,8 +84,8 @@ public:
     virtual void Buttons(void);
     virtual void SetRumble(u8 on);
     virtual void PushTiltHistory(void);
-    s32 car;        // offset 0x4: local player slot
-    s32 ch;         // offset 0x8: controller channel of that player (-1 when none)
+    s32 player;     // offset 0x4: local player slot
+    s32 ch;         // offset 0x8: controller channel of that player (4 when none: InitializeLeagueData)
     f32 steer;      // offset 0xC
     f32 steerAdd;   // offset 0x10: second steering input (steer2 buttons), added to steer by Steer()
     f32 brake;      // offset 0x14
@@ -109,7 +109,7 @@ public:
     u8 shiftHeld;         // offset 0x59: a shift button is down, so one press changes one gear
     u8 reverseHeld;         // offset 0x5A
     u8 helpHeld;         // offset 0x5B
-    u8 force_feedback_enabled;         // offset 0x5C: set by Init, sent to the controller as the rumble enable
+    u8 force_feedback_enabled;         // offset 0x5C: 0 until Init, then 1; gates UpdateRumbleEffects
     u8 throttleJustPressed;         // offset 0x5D
     u8 b5E;         // offset 0x5E
     u8 pad5F;
@@ -151,29 +151,29 @@ public:
     DButton rollLeftButton;   // offset 0x2AC
     DButton rollRightButton;   // offset 0x2BC
     DButton dpad[4];  // offset 0x2CC
-    f32 rumA[3];    // offset 0x30C: rumble set by SetRumbleA, sent to the controller by UpdateRumbleEffects
-    f32 rumB[3];    // offset 0x318: rumble set by SetRumbleB
-    f32 rumC[2];    // offset 0x324: Wii Remote rumble set by SetRumbleC
-    f32 lookInput;       // offset 0x32C: look left/right axis, eased toward its target
+    f32 rumA[3];    // offset 0x30C: rumble set by SetRumbleA; UpdateRumbleEffects passes it to an empty stub
+    f32 rumB[3];    // offset 0x318: rumble set by SetRumbleB; UpdateRumbleEffects passes it to an empty stub
+    f32 rumC[2];    // offset 0x324: Wii Remote rumble set by SetRumbleC; only the first value reaches the motor
+    f32 lookInput;       // offset 0x32C: look left/right axis, eased toward its target; nothing uses Look()'s value
     f32 pitchInput;       // offset 0x330
     f32 rollInput;       // offset 0x334
     u8 lookBackHeld;        // offset 0x338
     u8 pad339[3];
     f32 f33C;       // offset 0x33C
-    bool forced;      // offset 0x340: option game_pad; steering, throttle and brake use the digital ramps
+    bool gamePad;     // offset 0x340: option game_pad; steering, throttle and brake use the digital ramps
     bool freeShift;   // offset 0x341: option free_shift; gears come from the freeG buttons directly
-    bool steering_gain_boost;        // offset 0x342: set per frame from the pad's flag 8; steering is scaled by 1.5 (linear analog branch, is_wii_remote 0)
-    bool linear_steering;        // offset 0x343: skip the steering curve (certain controller kinds)
+    bool steering_gain_boost;        // offset 0x342: pad flag 8: linear steering times 1.5; never set (no pad has it)
+    bool linear_steering;        // offset 0x343: input kind 4 or pad flag 2 or 8; skips the curve. Never set
     bool is_wii_remote;  // offset 0x344
     bool digThrottle;  // offset 0x345: option digital_throttle; cleared when the player has pedals
     bool digBraking;  // offset 0x346: option digital_braking; cleared when the player has pedals
     u8 pad347;
-    s32 driving_option_section;       // offset 0x348: 0x10 with rivals, else player + 0xC
-    s32 option_section;       // offset 0x34C: option section for this controller, channel + 8
+    s32 driving_option_section;       // offset 0x348: PLAYER_CAREER (16) with rivals, never on; else PLAYER0 + player
+    s32 option_section;       // offset 0x34C: this controller's section, CONTROL + the channel it was built with
     u8 rumble;      // offset 0x350: rumble allowed (SetRumble); off stops the motor
 };
 
-int ResetPhysicsFlagsAndState(void);
+int ResetPhysDrivers(void);
 void FreePhysDrivers(void);
 void PhysDriverUpdate(f32 dt);
 void UpdatePhysDrivers(f32 dt);

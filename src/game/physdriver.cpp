@@ -33,6 +33,8 @@ bool gPhysDriversReady;
 
 PhysDriver* gPhysDrivers[kLocalPlayerSlots];
 
+// The ff_ options, read by PhysDriver::Init. Only the torque gain is used (UpdateRumbleEffects); nothing reads the
+// other five.
 f32 gForceFeedbackDeadbandWidth = 0.15f;
 f32 gForceFeedbackTorqueGain = 1.0f;
 f32 gForceFeedbackInbandDamping = 0.3f;
@@ -56,7 +58,7 @@ f32 ApplyDeadzoneAndOvershoot(f32 x, f32 dead, f32 over) {
 }
 
 // Forget all drivers (the pointers are cleared, not freed) and set the input up again.
-int ResetPhysicsFlagsAndState(void) {
+int ResetPhysDrivers(void) {
     gPhysDriversReady = true;
     gDriverInputInitialized = false;
     gDriverSmoothing = false;
@@ -67,7 +69,7 @@ int ResetPhysicsFlagsAndState(void) {
     return 1;
 }
 
-// Turn force feedback off for every slot and delete the drivers.
+// Delete the drivers. The force feedback off call made for each slot is an empty stub.
 void FreePhysDrivers(void) {
     for (int i = 0; i < kLocalPlayerSlots; i++) {
         SetControllerForceFeedbackEnabled(0, i);
@@ -92,8 +94,8 @@ inline void PhysDriver::Update(f32 dt) {
     u8 dbrk;
     DButton* b;
     // Reinitialize if controller changed and detect analog steering/pedal capability flags.
-    if (GetPlayerController(car) != ch) {
-        DebugPrint("driver: controller changed for player %d", car);
+    if (GetPlayerController(player) != ch) {
+        DebugPrint("driver: controller changed for player %d", player);
         Init();
     }
     dthr = digThrottle;
@@ -102,6 +104,8 @@ inline void PhysDriver::Update(f32 dt) {
     linear_steering = 0;
     s32 c = throttleButton.pad;
     JoyStatus info;
+    // Input kind 4 and pad flags 2 and 8 would mark other controllers. None fires: GetControllerInputKind returns 3
+    // and the Wii Remote reports only flags 0x10 and 0x20.
     if (GetControllerInputKind(c) == 4) {
         linear_steering = 1;
         dthr = 0;
@@ -119,7 +123,7 @@ inline void PhysDriver::Update(f32 dt) {
         }
     }
     // Update primary steering (digital ramp or analog curve/smoothing) and secondary steering.
-    if (forced || IsDigitalBinding(&steerLeftButton) || IsDigitalBinding(&steerRightButton)) {
+    if (gamePad || IsDigitalBinding(&steerLeftButton) || IsDigitalBinding(&steerRightButton)) {
         f32 rate;
         f32 ret = 1.9f * (rate = 2.5f * steerSpeed);
         f32 tot = ret + rate;
@@ -188,7 +192,7 @@ inline void PhysDriver::Update(f32 dt) {
     } else if (dthr && ControlExists(&digThrottleButton)) {
         b = &digThrottleButton;
     }
-    if (forced || dthr || IsDigitalBinding(b)) {
+    if (gamePad || dthr || IsDigitalBinding(b)) {
         f32 up = 6.0f * thrSpeed;
         f32 down = 1.5f * up;
         if (IsBindingPressed(b)) {
@@ -199,7 +203,7 @@ inline void PhysDriver::Update(f32 dt) {
     } else {
         throttle = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(b), thrDead, thrOver);
     }
-    if (forced || IsDigitalBinding(&throttle2Button)) {
+    if (gamePad || IsDigitalBinding(&throttle2Button)) {
         f32 up = 6.0f * thrSpeed;
         f32 down = 1.5f * up;
         if (IsBindingPressed(&throttle2Button)) {
@@ -217,7 +221,7 @@ if (!ControlExists(&brakingButton)) {
 } else if (dbrk && ControlExists(&digBrakingButton)) {
     bb = &digBrakingButton;
 }
-if (forced || dbrk || IsDigitalBinding(bb)) {
+if (gamePad || dbrk || IsDigitalBinding(bb)) {
     f32 up = 12.0f * brkSpeed;
     f32 down = 6.0f * brkSpeed;
     if (brake > 0.0f) {
@@ -232,7 +236,7 @@ if (forced || dbrk || IsDigitalBinding(bb)) {
 } else {
     brake = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(bb), brkDead, brkOver);
 }
-    if (forced || IsDigitalBinding(&braking2Button)) {
+    if (gamePad || IsDigitalBinding(&braking2Button)) {
         f32 up = 12.0f * brkSpeed;
         f32 down = 6.0f * brkSpeed;
         if (brakeAdd > 0.0f) {
@@ -247,7 +251,7 @@ if (forced || dbrk || IsDigitalBinding(bb)) {
     } else {
         brakeAdd = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(&braking2Button), brkDead, brkOver);
     }
-    // Read e-brake, reverse, clutch, auxiliary buttons, and look/pitch/roll camera axes.
+    // Read e-brake, reverse, clutch, the other buttons, the look axis and the pitch / roll air-control axes.
     eBrakeInput = GetJoystickAxisValue(&eBrakeButton);
     if (!freeShift) {
         reverseHeld = IsBindingPressed(&reverseButton) || IsBindingPressed(&altReverseButton);
@@ -322,7 +326,7 @@ inline void PhysDriver::Init(void) {
     bool pedals;
     JoyStatus info;
     char buf[0x40];
-    ch = GetPlayerController(car);
+    ch = GetPlayerController(player);
     steerDead = 0.05f;
     thrDead = 0.05f;
     brkDead = 0.15f;
@@ -332,7 +336,7 @@ inline void PhysDriver::Init(void) {
     steerOver = 0.1f;
     thrOver = 0.5f;
     brkOver = 0.1f;
-    forced = 0;
+    gamePad = 0;
     freeShift = 0;
     // Load steering, throttle, and brake dead-zone/speed options and clamp ranges.
     GetOrSetOptionFloat(option_section, "steer_dead_spot", &steerDead);
@@ -346,7 +350,7 @@ inline void PhysDriver::Init(void) {
     GetOrSetOptionFloat(option_section, "brake_speed", &brkSpeed);
     GetOrSetOptionFloat(option_section, "nonlinear_steering", &nonlin);
     force_feedback_enabled = 1;
-    SyncOptionBool(option_section, "game_pad", &forced);
+    SyncOptionBool(option_section, "game_pad", &gamePad);
     SyncOptionBool(option_section, "free_shift", &freeShift);
     b5E = 1;
     nonlin2 = Clamp(nonlin - 1.0f, 0.0f, 1.0f);
@@ -428,7 +432,8 @@ inline void PhysDriver::Init(void) {
         LoadInputBinding((&freeG[j]), buf, option_section);
     }
     LoadInputBinding((&freeRev), "free_reverse", option_section);
-    // Assign the player's controller channel to every binding and mark Wii Remote mode.
+    // Assign the player's controller channel to every binding but the free-shift ones (freeG and freeRev keep pad 0),
+    // and mark Wii Remote mode.
     s32 c = ch;
     steerLeftButton.pad = c;
     steerRightButton.pad = c;
@@ -472,8 +477,8 @@ inline void PhysDriver::Init(void) {
     is_wii_remote = 1;
 }
 
-// Send the stored rumble values (most scaled by the torque gain) while the race runs and rumble is on; otherwise stop
-// it.
+// Pass the stored rumble values on while the race runs and rumble is on (most scaled by the torque gain); otherwise
+// stop the motor. Sets A and B go to empty stubs; only set C drives the Wii Remote, and its second value is unused.
 inline void UpdateRumbleEffects(PhysDriver* driver) {
     f32 k = gForceFeedbackTorqueGain;
     if (!IsPhysicsPaused() && !IsPhysicsPacketPlayback() && !IsInterludePlaying() && driver->force_feedback_enabled &&
@@ -489,7 +494,8 @@ inline void UpdateRumbleEffects(PhysDriver* driver) {
     }
 }
 
-// Only runs before InitDriverInput; it panics, so the real update is UpdatePhysDrivers.
+// Does nothing once InitDriverInput has run (ResetPhysDrivers clears the flag and runs InitDriverInput at once);
+// before that it panics (GamePanic exits). The drivers are updated by UpdatePhysDrivers.
 void PhysDriverUpdate(f32 dt) {
     if (!gDriverInputInitialized) {
         PhysDriver* d;
@@ -505,7 +511,7 @@ void PhysDriverUpdate(f32 dt) {
 }
 
 int PhysDriver::IsDigitalSteer(void) {
-    return forced || IsDigitalBinding(&steerLeftButton) || IsDigitalBinding(&steerRightButton);
+    return gamePad || IsDigitalBinding(&steerLeftButton) || IsDigitalBinding(&steerRightButton);
 }
 
 // Update every driver each frame; while paused or in playback, zero their rumble values and stop the motors instead.
@@ -547,7 +553,7 @@ void UpdatePhysDrivers(f32 dt) {
 // Read the "smoothing" option, mark input ready, and re-run Init on any driver that already exists.
 void InitDriverInput(void) {
     PhysDriver* d;
-    SyncOptionBool(8, "smoothing", &gDriverSmoothing);
+    SyncOptionBool(8, "smoothing", &gDriverSmoothing);  // section 8 is CONTROL, the first controller's
     gDriverInputInitialized = true;
     for (int i = 0; i < kLocalPlayerSlots; i++) {
         d = gPhysDrivers[i];
@@ -557,9 +563,9 @@ void InitDriverInput(void) {
     }
 }
 
-// Create the driver for player slot i; option_section is the controller's channel + 8.
+// Create the driver for player slot i; option_section is CONTROL + the controller's channel.
 inline PhysDriver::PhysDriver(int i) {
-    car = i;
+    player = i;
     ch = GetPlayerController(i);
     rumble = 0;
     if (AreRivalsEnabled()) {
@@ -607,7 +613,7 @@ inline PhysDriver::PhysDriver(int i) {
     rumC[0] = 0.0f;
     lookInput = 0.0f;
     lookBackHeld = 0;
-    forced = 0;
+    gamePad = 0;
     freeShift = 0;
     steering_gain_boost = 0;
     linear_steering = 0;
@@ -702,26 +708,26 @@ void PhysDriver::SetThrottle(f32 throttle_input) {
 // index).
 void PhysDriver::Buttons(void) {
     if (IsBindingJustPressed(&raceInfoButton)) {
-        PostPlayerButtonEvent(car, 2, 0);
+        PostPlayerButtonEvent(player, 2, 0);
     }
     if (IsBindingJustPressed(&carInfoButton)) {
-        PostPlayerButtonEvent(car, 1, 0);
+        PostPlayerButtonEvent(player, 1, 0);
     }
     if (IsBindingJustPressed(&mirrorControlButton)) {
-        PostPlayerButtonEvent(car, 3, 0);
+        PostPlayerButtonEvent(player, 3, 0);
     }
     if (IsBindingJustPressed(&viewButton)) {
-        PostPlayerButtonEvent(car, 0, 0);
+        PostPlayerButtonEvent(player, 0, 0);
     }
     for (int i = 0; i < 4; i++) {
         if (IsBindingJustPressed(&dpad[i])) {
-            PostPlayerButtonEvent(car, 4, i);
+            PostPlayerButtonEvent(player, 4, i);
             break;
         }
     }
 }
 
-// Turns rumble on or off; turning it off calls StopRumble on the driver's channel when it has one (ch >= 0).
+// Turns rumble on or off; turning it off stops the motor on the driver's channel.
 void PhysDriver::SetRumble(u8 on) {
     rumble = on;
     if (!on && ch >= 0) {
@@ -731,14 +737,14 @@ void PhysDriver::SetRumble(u8 on) {
 
 // Feed the Wii Remote tilt history, except in camera mode 0x11.
 void PhysDriver::PushTiltHistory(void) {
-    if (ch >= 0 && GetCameraMode(car) != kCamBlimp) {
+    if (ch >= 0 && GetCameraMode(player) != kCamBlimp) {
         PushRemoteTiltHistory(ch);
     }
 }
 
 int PhysDriver::Horn(void) { return hornHeld; }
 
-int PhysDriver::ThrottlePressed(void) { return throttleJustPressed; }
+int PhysDriver::ThrottleJustPressed(void) { return throttleJustPressed; }
 
 int PhysDriver::Airlift(void) { return airliftHeld; }
 
@@ -755,11 +761,11 @@ f32 PhysDriver::Roll(void) { return rollInput; }
 int PhysDriver::LookBack(void) { return lookBackHeld; }
 
 int PhysDriver::IsDigitalBrake(void) {
-    return forced || IsDigitalBinding(&brakingButton);
+    return gamePad || IsDigitalBinding(&brakingButton);
 }
 
 int PhysDriver::IsDigitalThrottle(void) {
-    return forced || IsDigitalBinding(&throttleButton);
+    return gamePad || IsDigitalBinding(&throttleButton);
 }
 
 u8 PhysDriver::IsWiiRemote(void) { return is_wii_remote; }

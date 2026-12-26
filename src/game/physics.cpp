@@ -146,7 +146,7 @@ void BeginPhysicsInit(const RaceOpts* opts, const char* name, const s32* seed) {
     gPhysicsInitBuffer = CreateMemBuffer(0x10000);
     gPhysicsInitStream = CreateMemStream(gPhysicsInitBuffer);
     ResetMemStreamPosition(gPhysicsInitStream);
-    ResetPhysicsFlagsAndState();
+    ResetPhysDrivers();
     OnPhysicsInit();
     InstallPgfxHandler();
     ResetAssocEntries();
@@ -365,7 +365,8 @@ void FormatRaceTimes(void) {
     const char* fmts[] = {"%s%s%01d:%02d%c%02d", "%s%02d%c%02d", "%s%s%01d:%02d%c%01d", "%s%02d%c%01d"};
 }
 
-// Updates the physics drivers with the time since the last call, limited to 0.01 to 0.25 s.
+// Advances gLastDriverUpdateTime. Its PhysDriverUpdate call (dt limited to 0.01 to 0.25 s) does nothing once physics
+// has started; UpdatePhysDrivers (phystask) updates the drivers.
 void UpdatePhysicsDeltaTime(void) {
     f32 t = gPhysicsTime;
     f32 dt = t - gLastDriverUpdateTime;

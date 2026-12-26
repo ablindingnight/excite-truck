@@ -702,7 +702,7 @@ void CarBody::ResetBody(void) {
     smoothed_throttle = 0.0f;
     look_back = 0;
     boostHeld = 0;
-    throttle_pressed = 0;
+    throttle_just_pressed = 0;
     self_right_time = 0.0f;
     airTime = 0.0f;
     f2594 = 0.0f;

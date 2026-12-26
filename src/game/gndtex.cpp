@@ -1,8 +1,7 @@
-// Ground texture renderer: the TEV/texgen setups for the ground layers (up to
-// three bound layer textures blended by mode), the indexed triangle-strip emitter the ground builder
-// draws through, the per-instance model batcher that lights small objects from the ground lightmap
-// (a CPU texel fetch from the 512x512 RGBA8 layer or a per-model texture matrix) and the indirect
-// ripple pass.
+// Ground texture renderer: the TEV/texgen setups for the ground layer pass (the SWL map, the layer's textures and
+// its weight map) and for three small modes (xlobj shadows, xlobj road objects, water), the indexed triangle-fan
+// emitter gmat draws through, the per-instance model batcher that lights small objects from the ground lightmap
+// (a CPU texel fetch from the 512x512 RGBA8 layer or a per-model texture matrix) and the indirect ripple pass.
 // Talks to: gx, tevbink, texture, drsurf, gmat.
 #include "game/drsurf.h"
 #include "game/tev.h"
@@ -65,16 +64,16 @@ u8 gGroundTevDirty;   // tev setup dirty
 s32 gLastGroundTevAlpha;  // last tev alpha
 s32 gBoundGroundLayers;  // bound layers
 void* gBoundGroundVerts;  // bound vertex array
-s32 gBoundGroundVertCount;
+s32 gBoundGroundVertCount;  // set with gBoundGroundVerts, never read
 u8 gGroundTwoPass;      // two-pass models
 Surf* gLastGroundModel;  // last model
-u8 gGroundDrawing;
+u8 gGroundDrawing;  // 1 between BeginGroundDraw and EndGroundDraw, never read
 u8 gGroundCpuLighting;  // cpu lighting
-u8 gGroundDepthPrepass;  // depth prepass
+u8 gGroundCrystalMode;  // crystal mode (the umat key crystal_mode), set by BeginGroundMaterial
 u8 gGroundModelBatching;  // batched models
 u8* gLightmapTexels;  // lightmap texels
 u8 gWaterRippleOn;   // ripple on
-f32 gGroundTexUvScale = 1.0f;
+f32 gWaterMaskUvScale = 1.0f;
 #ifdef __MWERKS__
 GXTex* gGroundTextures[3];
 #else
@@ -93,17 +92,19 @@ void SetupTextureAlphaTest(void) {
     GXSetAlphaCompare(GX_GREATER, t->alphaRef, GX_AOP_OR, GX_NEVER, 0);
 }
 
-// Which bound textures a mode uses: mode 0 one, mode 2 two, mode 1 three.
+enum { kGroundModeShadow, kGroundModeRoad, kGroundModeWater };
+
+// Which bound textures a mode uses: kGroundModeShadow one, kGroundModeWater two, kGroundModeRoad three.
 void GetGroundLayerTextures(GXTex** out, int mode) {
     switch (mode) {
-    case 0:
+    case kGroundModeShadow:
         out[0] = gGroundTextures[0];
         break;
-    case 2:
+    case kGroundModeWater:
         out[0] = gGroundTextures[0];
         out[1] = gGroundTextures[1];
         break;
-    case 1:
+    case kGroundModeRoad:
         out[0] = gGroundTextures[0];
         out[1] = gGroundTextures[1];
         out[2] = gGroundTextures[2];
@@ -113,7 +114,7 @@ void GetGroundLayerTextures(GXTex** out, int mode) {
 
 int GetGroundTevChannel(int mode, int layer_index) {
     int r = 0xFF;
-    if (mode == 2) {
+    if (mode == kGroundModeWater) {
         if (layer_index == 0) {
             r = 4;
         }
@@ -128,7 +129,7 @@ void SetupGroundTevPassthrough(void) {
     GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_APREV, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
 }
 
-// Sets TEV stages 0-3 for ground mode 1 (three layers, used by DrawVertexStrip); SetupGroundTextureRendering calls it.
+// Sets TEV stages 0-3 for kGroundModeRoad (three layers, DrawVertexStrip); SetupGroundTextureRendering calls it.
 void SetupTextureEnvironment(void) {
     GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
     GXSetTevOp(GX_TEVSTAGE1, GX_PASSCLR);
@@ -155,7 +156,7 @@ void LoadGroundTexMatrices(void) {
     GXLoadTexMtxImm(second_matrix, GX_TEXMTX1, GX_MTX_2x4);
 }
 
-void LoadOceanTextureMatrix(void) {
+void LoadMapTexMatrix(void) {
     f32 s = gBoneVectors[1].x;
     f32 m[2][4] = {{0.0f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.0f, 0.5f}};
     m[0][0] = s;
@@ -163,10 +164,10 @@ void LoadOceanTextureMatrix(void) {
     GXLoadTexMtxImm(m, GX_TEXMTX0, GX_MTX_2x4);
 }
 
-void LoadGroundTexMatrix(void) {
+void LoadWaterMaskTexMatrix(void) {
     f32 m[2][4] = {{0.0f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.0f, 0.5f}};
-    m[0][0] = gGroundTexUvScale;
-    m[1][2] = gGroundTexUvScale;
+    m[0][0] = gWaterMaskUvScale;
+    m[1][2] = gWaterMaskUvScale;
     GXLoadTexMtxImm(m, GX_TEXMTX0, GX_MTX_2x4);
 }
 
@@ -202,13 +203,13 @@ void SetupGroundTextureRendering(int mode) {
         GetGroundLayerTextures(layers, mode);
         int stages = SetupGroundLayerStages(layers, mode);
         switch (mode) {
-        case 0:
+        case kGroundModeShadow:
             SetupGroundTevPassthrough();
             break;
-        case 1:
+        case kGroundModeRoad:
             SetupTextureEnvironment();
             break;
-        case 2:
+        case kGroundModeWater:
             GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_RASC, GX_CC_TEXC, GX_CC_ZERO);
             GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
@@ -223,16 +224,16 @@ void SetupGroundTextureRendering(int mode) {
         }
         GXSetNumTevStages((u8)stages);
         switch (mode) {
-        case 0:
+        case kGroundModeShadow:
             GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
             break;
-        case 1:
+        case kGroundModeRoad:
             GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX2, GX_FALSE, GX_PTIDENTITY);
             GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
             GXSetTexCoordGen2(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX2, GX_FALSE, GX_PTIDENTITY);
             break;
-        case 2:
-            LoadGroundTexMatrix();
+        case kGroundModeWater:
+            LoadWaterMaskTexMatrix();
             GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
             GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
             break;
@@ -241,9 +242,9 @@ void SetupGroundTextureRendering(int mode) {
     }
 }
 
-// The first layer replaces what is below (dest factor zero) and the others add to it; skipped in the depth prepass.
+// The first layer replaces what is below (dest factor zero) and the others add to it; skipped in crystal mode.
 void SetGroundLayerBlend(int first) {
-    if (gGroundDepthPrepass) {
+    if (gGroundCrystalMode) {
         return;
     }
     if (first) {
@@ -253,16 +254,17 @@ void SetGroundLayerBlend(int first) {
     }
 }
 
-// Loads the ground texture matrices and binds gGroundTextures to maps 0-4, then SetupTextureGeneration (prepass 0)
-// or SetupGroundLayersTev with z compare and update off.
-void SetupTextureMatrices(int prepass) {
+// Loads the ground texture matrices, binds gGroundTextures to maps 0-4 and sets up the TEV. Normal mode binds
+// slots 0-2, slot 2's alpha and slot 3 (the weight map), then calls SetupTextureGeneration; crystal mode binds
+// slots 0-2 with the alphas of slots 1 and 2, calls SetupGroundLayersTev and turns z compare and update off.
+void SetupTextureMatrices(int crystalMode) {
     f32 a[2][4] = {{1.0f / 2048, 0.0f, 0.0f, 0.5f + 1.0f / 1024}, {0.0f, 0.0f, -1.0f / 2048, 0.5f - 1.0f / 1024}};
     GXLoadTexMtxImm(a, GX_TEXMTX2, GX_MTX_2x4);
     f32 b[2][4] = {{1.0f / 2048, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 1.0f / 2048, 0.5f}};
     GXLoadTexMtxImm(b, GX_TEXMTX3, GX_MTX_2x4);
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
     LoadGroundTexMatrices();
-    if (prepass == 0) {
+    if (crystalMode == 0) {
         GXLoadTexObj(&gGroundTextures[0]->obj, GX_TEXMAP0);
         GXLoadTexObj(&gGroundTextures[1]->obj, GX_TEXMAP1);
         GXLoadTexObj(&gGroundTextures[2]->obj, GX_TEXMAP2);
@@ -361,9 +363,9 @@ void EndGroundDraw(void) {
     gGroundDrawing = 0;
 }
 
-void BeginGroundMaterial(int prepass) {
+void BeginGroundMaterial(int crystalMode) {
     BeginGroundTextureState();
-    gGroundDepthPrepass = prepass;
+    gGroundCrystalMode = crystalMode;
 }
 
 void EndGroundMaterial(void) {
@@ -384,13 +386,14 @@ void DrawGroundFans(const u16* idx, int n) {
     }
 }
 
-// Draws one ground layer; in the depth prepass it draws again with color writes off.
+// Draws one block of fans of a ground layer. In crystal mode the colour goes in first with z compare and update
+// off, then the fans are drawn again with colour writes off to lay down the depth. layer is not read.
 void DrawGroundLayer(void* verts, int nverts, const u16* idx, int n, int first, int layer) {
-    SetupTextureMatrices(gGroundDepthPrepass);
+    SetupTextureMatrices(gGroundCrystalMode);
     SetGroundLayerBlend(first);
     SetupVertexAttributes(verts, nverts);
     DrawGroundFans(idx, n);
-    if (gGroundDepthPrepass) {
+    if (gGroundCrystalMode) {
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
         GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
         GXSetColorUpdate(GX_FALSE);
@@ -403,10 +406,10 @@ void BeginXLObjectFans(void) { BeginGroundTextureState(); }
 
 void EndXLObjectFans(void) { ClearGroundVertexArray(); }
 
-// Draws the triangle fans in idx (each a count, then its indices; n entries) in the one-texture ground mode 0;
+// Draws the triangle fans in idx (each a count, then its indices; n entries) in kGroundModeShadow (one texture);
 // xlobj.cpp draws its shadow items (types 0 and 1) through it, one fan at a time.
 void DrawXLObjectFans(void* verts, int nverts, const u16* idx, int n) {
-    SetupGroundTextureRendering(0);
+    SetupGroundTextureRendering(kGroundModeShadow);
     BindGroundFanVerts(verts, nverts);
     const u16* index_cursor = idx;
     int left = n;
@@ -424,10 +427,10 @@ void BeginVertexStrips(void) { BeginGroundTextureState(); }
 
 void EndVertexStrips(void) { ClearGroundVertexArray(); }
 
-// Draws the triangle fans in idx (each a count, then its indices; n entries) in the three-layer ground mode 1;
+// Draws the triangle fans in idx (each a count, then its indices; n entries) in kGroundModeRoad (three layers);
 // xlobj.cpp's DrawEntryStrips draws the road object items (type 2) through it.
 void DrawVertexStrip(void* verts, int nverts, const u16* idx, int n) {
-    SetupGroundTextureRendering(1);
+    SetupGroundTextureRendering(kGroundModeRoad);
     BindGroundStripVerts(verts, nverts);
     const u16* index_cursor = idx;
     int left = n;
@@ -441,10 +444,12 @@ void DrawVertexStrip(void* verts, int nverts, const u16* idx, int n) {
     }
 }
 
-// Starts the ocean material with a base texture and the one given.
-void BeginOceanMaterial(s32 tex) {
+// Starts the material gmat's DrawWorldMap and DrawOcean draw through: slot 0 is the bound base texture (the SWL
+// map), and tex (the worldmap or oceanmap texture) goes in slot 1. TEXMTX0 gives s = position x and t = position
+// z, both times gBoneVectors[1].x, plus 0.5.
+void BeginMapMaterial(s32 tex) {
     BeginGroundTextureState();
-    LoadOceanTextureMatrix();
+    LoadMapTexMatrix();
     SetGroundLayerTexture(tex, 1);
     GXLoadTexObj(&gGroundTextures[0]->obj, GX_TEXMAP0);
     GXLoadTexObj(&gGroundTextures[1]->obj, GX_TEXMAP1);
@@ -452,7 +457,7 @@ void BeginOceanMaterial(s32 tex) {
     SetupOceanTev();
 }
 
-void EndOceanMaterial(void) {
+void EndMapMaterial(void) {
     ClearGroundVertexArray();
     EndOceanTev();
 }
@@ -509,8 +514,8 @@ u32 ReadGroundTexel(int x, int y) {
 #endif
 }
 
-// Starts drawing models over the ground. Batching is used when the model's format is 0x1D; otherwise the lighting
-// comes from the lightmap by CPU (when the first texture is 512 wide) or a texture matrix.
+// Starts drawing models over the ground. Batching is used when the model's format is VF_DXL_NMATRIX_LMSURF;
+// otherwise the lighting comes from the lightmap by CPU (when the first texture is 512 wide) or a texture matrix.
 void BeginGroundModelBatch(Surf* model, s32 tex) {
     BeginGroundTextureState();
     gLastGroundModel = 0;
@@ -518,7 +523,7 @@ void BeginGroundModelBatch(Surf* model, s32 tex) {
     InvertCameraMatrix();
     const GXTex* t = gGroundTextures[1];
     u8 hasAlpha = t->hasAlpha;
-    gGroundModelBatching = fn_802DC628(model)->fmt == 0x1D ? 1 : 0;
+    gGroundModelBatching = fn_802DC628(model)->fmt == VF_DXL_NMATRIX_LMSURF ? 1 : 0;
     gGroundCpuLighting = GXGetTexObjWidth(&gGroundTextures[0]->obj) == 0x200 ? 1 : 0;
     GXLoadTexObj(&gGroundTextures[0]->obj, GX_TEXMAP0);
     GXLoadTexObj(&t->obj, GX_TEXMAP1);
@@ -668,14 +673,16 @@ void DrawGroundModel(Surf* model, const ValMatrix* xf, f32 alpha) {
 
 static inline f32 Log2(f32 x) { return log2(x); }
 
-// Starts a water material; unless ind is -2 it sets up the indirect texture (ripple) scaled by scale.
-void BeginWaterMaterial(s32 target, s32 ind, f32 scale, f32 uvScale, s32 tex, u32) {
-    gGroundTexUvScale = uvScale;
+// Starts the water material: tex (the water mask, watermsk.tex) goes in slot 1 unless it is -2, and unless ind
+// is -2 the indirect texture (ripple) is set up scaled by scale. target and deepColor are not read: TEVREG1 gets
+// a fixed grey 0xC0C0C0 with alpha 0x14.
+void BeginWaterMaterial(s32 target, s32 ind, f32 scale, f32 uvScale, s32 tex, u32 deepColor) {
+    gWaterMaskUvScale = uvScale;
     BeginGroundTextureState();
     if (tex != -2) {
         SetGroundLayerTexture(tex, 1);
     }
-    SetupGroundTextureRendering(2);
+    SetupGroundTextureRendering(kGroundModeWater);
     if (ind != -2) {
         gWaterRippleOn = 1;
         f32 size = 5.0f * scale;

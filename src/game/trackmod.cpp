@@ -1,10 +1,11 @@
-// Track model handlers ("trackmod"): the per-type handlers ("TMH") for
-// special track model objects: camera-facing sprites (point, axis and multi-angle facing), the sky
-// cone mask, the sun and the lighting colours, rotators, cross-faders, flare sources, scrolling
-// textures, the facing test and its per-frame instances. Objects are created by name; their data is
-// byte-swapped on load.
-// Also fog, ambient and shadow colours. TrackMod and TrackInst are the base classes other handlers
-// (fabric, drone) build on. Talks to: graf (creates them), mrender, mlist, model, sunflare, texture.
+// Track model handlers ("trackmod"): the per-type handlers ("TMH") for special track model objects: camera-facing
+// sprites (point, axis and multi-angle facing), the sky cone mask, the sun, the light, ambient, shadow and fog
+// colours, rotators, cross-faders, flare sources, scrolling textures, the facing test and its per-frame instances.
+// graf.cpp makes one handler for each of the first 24 factory-table entries, by index, only when a track.grf loads;
+// each track object uses the handler of its TObj::type. No .grf ships, so none of these handlers runs in the retail
+// game. CalculateBillboardFrame (trees, placed objects, the menu car) and NormalizeVec3 (achview) are the live parts.
+// TrackMod and TrackInst are the base classes other handlers (fabric, drone) build on. Talks to: graf (creates them),
+// mlist, model, mrender, shadowvol, sunflare, texture, trkefx, weather.
 #include "game/shadowvol.h"
 #include "game/mem.h"
 #include "game/matrixutil.h"
@@ -69,14 +70,15 @@ inline f32 TrackAtan2(f32 y, f32 x) { return atan2(y, x); }
 
 inline void NormalizeVec3(ValVec3* v) { PSVECNormalize(v, v); }
 
-static inline f32 MidOf(f32 lo, f32 hi, f32 s) {
+static inline f32 LerpSpanFirst(f32 lo, f32 hi, f32 s) {
     f32 d = hi - lo;
     return lo + d * s;
 }
 
+// One rotating model (0x18).
 struct Rot {
     Rot(void) {}
-    s32 id;        // offset 0x0
+    s32 mtxSlot;   // offset 0x0
     RVec3 pos;         // offset 0x4
     const Mat3* rot;    // offset 0x10
     f32 speed;     // offset 0x14
@@ -98,7 +100,7 @@ public:
             m.rot.SetRotY(a);
             Mat3Mul(&m.rot, &m.rot, r->rot);
             m.pos = r->pos;
-            UpdateMatrixSlot(ctx, r->id, &m);
+            UpdateMatrixSlot(ctx, r->mtxSlot, &m);
         }
     }
     void Check(void) {
@@ -111,6 +113,7 @@ public:
     s32 count;  // offset 0x8
 };
 
+// One cross-fading model (0x1C).
 struct XFade {
     ValVec3 pos;    // offset 0x0
     s32 model;     // offset 0xC
@@ -152,6 +155,7 @@ public:
     s32 count;        // offset 0x544
 };
 
+// One scrolling-texture model (0x10).
 struct Scroll {
     s32 model;    // offset 0x0
     s32 id;       // offset 0x4
@@ -357,6 +361,7 @@ public:
         color = *(u32*)d;
         set = 1;
     }
+    // Ignores the colour Init stores: the ambient is 0xFF646464 in rain, else 0xFF909090.
     virtual void Apply(void) {
         if (GetWeatherDef()->precip == 1) {
             SetRenderAmbientColor(0xFF646464);
@@ -466,8 +471,6 @@ public:
     u32 color;  // offset 0x8
 };
 
-// One rotating model (0x18).
-
 class RotatorTMH : public TrackMod {
 public:
     virtual ~RotatorTMH(void);
@@ -492,7 +495,7 @@ public:
     virtual void Add(MList* scene, const TObj* o, s32 id) {
         RotList* l;
         f32 speed;
-        s32 rid;
+        s32 mtxSlot;
         Rot* r;
         if (!list) {
             RotList* nl = new ("mlro") RotList;
@@ -501,10 +504,10 @@ public:
         }
         l = list;
         speed = o->param1;
-        rid = o->param0;
+        mtxSlot = o->param0;
         l->Check();
         r = &l->rots[l->count];
-        r->id = rid;
+        r->mtxSlot = mtxSlot;
         r->pos.x = o->pos.x;
         r->pos.y = o->pos.y;
         r->pos.z = o->pos.z;
@@ -536,8 +539,7 @@ public:
 // drone's DroneTMH. The delete that never runs has to stay. Spelling unproven.
 static const bool kHandlerOwnsList = false;
 
-// One cross-fading model (0x1C).
-
+// The layout XFaderTMH::Draw reads (0x18). faders is never set; only Draw, which never runs, reads it.
 struct XFader {
     ValVec3 pos;   // offset 0x0
     s32 model;    // offset 0xC
@@ -584,9 +586,9 @@ public:
         }
         f = &l->fades[l->count];
         GetModelBox(o->model, b);
-        f->pos.x = o->pos.x + MidOf(b[0], b[1], 0.5f);
-        f->pos.y = o->pos.y + MidOf(b[2], b[3], 0.5f);
-        f->pos.z = o->pos.z + MidOf(b[4], b[5], 0.5f);
+        f->pos.x = o->pos.x + LerpSpanFirst(b[0], b[1], 0.5f);
+        f->pos.y = o->pos.y + LerpSpanFirst(b[2], b[3], 0.5f);
+        f->pos.z = o->pos.z + LerpSpanFirst(b[4], b[5], 0.5f);
         f->model = o->model;
         f->scale = 1.0f / (*(const f32*)o->Data() - o->param1);
         f->start = o->param1;
@@ -595,7 +597,7 @@ public:
     }
     XFadeList* List(MList* scene);
 
-    XFader* faders;   // offset 0x4
+    XFader* faders;   // offset 0x4: never set (0 from the constructor); only Draw reads it
     XFadeList* list;  // offset 0x8
 };
 
@@ -690,9 +692,9 @@ public:
     }
 };
 
-// One scrolling-texture model (0x10).
-
-// Billboard frame facing the camera, upright.
+// A camera-facing frame with no roll: z is the camera's z axis negated (back toward the viewer), x stays
+// level and y = z cross x tilts with the camera's pitch. When the camera looks straight up or down, x is
+// (1, 0, 0). pos is left unset.
 void CalculateBillboardFrame(ValMatrix* billboard_frame) {
     ValMatrix* cam = GetCameraMatrix();
     billboard_frame->rot.y.x = 0.0f;

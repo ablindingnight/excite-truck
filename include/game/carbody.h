@@ -285,7 +285,7 @@ public:
     f32 smoothed_throttle;                   // offset 0x2608
     u8 look_back;                    // offset 0x260C
     u8 boostHeld;                    // offset 0x260D
-    u8 throttle_pressed;                    // offset 0x260E
+    u8 throttle_just_pressed;               // offset 0x260E
     u8 pad260F[0x2610 - 0x260F];
     s32 link;                    // offset 0x2610
     f32 self_right_time;                   // offset 0x2614

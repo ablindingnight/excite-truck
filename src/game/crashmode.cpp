@@ -366,7 +366,7 @@ void CrashMode::Update(void) {
         done = 0;
         // Handle single-player throttle pumping during the crash window, then respawn after recovery.
         if (crash_state->time < 0.0f && !crash_state->boosted) {
-            if (race_car->throttle_pressed && since < window && GetPhysPlayerCount() == 1) {
+            if (race_car->throttle_just_pressed && since < window && GetPhysPlayerCount() == 1) {
                 crash_state->pump += 0.1f;
                 if (pumpSnd[pumpIdx] && race_car->def.type == kCarPlayer && !IsReplayScreenActive()) {
                     pumpSnd[pumpIdx]->Play();

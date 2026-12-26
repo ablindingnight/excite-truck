@@ -73,7 +73,7 @@ struct ReplayPkt {
     u8 help : 1;
     u8 airlift : 1;
     u8 horn : 1;
-    u8 throttle_pressed : 1;
+    u8 throttle_just_pressed : 1;
 };
 
 // The race-start lead time (seconds), read by racing (RacingOverlay::ChooseCamera). It is the first object of this
@@ -136,7 +136,7 @@ public:
     virtual void SetGear(s32 v) = 0;
     virtual void SetThrottle(f32 t) = 0;
     virtual int Horn(void) = 0;
-    virtual int ThrottlePressed(void) = 0;
+    virtual int ThrottleJustPressed(void) = 0;
     virtual int Reverse(void) = 0;
     virtual int Help(void) = 0;
     virtual int Airlift(void) = 0;
@@ -348,7 +348,7 @@ struct Recorder : public RecorderIface {
     virtual void SetGear(s32 gear);
     virtual void SetThrottle(f32 throttle);
     virtual int Horn(void);
-    virtual int ThrottlePressed(void);
+    virtual int ThrottleJustPressed(void);
     virtual int Reverse(void);
     virtual int Help(void);
     virtual int Airlift(void);
@@ -497,8 +497,8 @@ static inline void SetReverse(Recorder* recorder, u8 reverse) { CurPkt(recorder)
 static inline void SetHelp(Recorder* recorder, u8 help) { CurPkt(recorder).help = help; }
 static inline void SetAirlift(Recorder* recorder, u8 airlift) { CurPkt(recorder).airlift = airlift; }
 static inline void SetHorn(Recorder* recorder, u8 horn) { CurPkt(recorder).horn = horn; }
-static inline void SetThrottlePressed(Recorder* recorder, u8 throttle_pressed) {
-    CurPkt(recorder).throttle_pressed = throttle_pressed;
+static inline void SetThrottleJustPressed(Recorder* recorder, u8 throttle_just_pressed) {
+    CurPkt(recorder).throttle_just_pressed = throttle_just_pressed;
 }
 static inline void SetPitch(Recorder* recorder, int pitch) { CurPkt(recorder).pitch = pitch; }
 static inline void SetRoll(Recorder* recorder, int roll) { CurPkt(recorder).roll = roll; }
@@ -538,7 +538,7 @@ void HybridDriver::UpdateControls(void) {
         SetHelp(rec, rec->src->Help());
         SetAirlift(rec, rec->src->Airlift());
         SetHorn(rec, rec->src->Horn());
-        SetThrottlePressed(rec, rec->src->ThrottlePressed());
+        SetThrottleJustPressed(rec, rec->src->ThrottleJustPressed());
         SetPitch(rec, ConvertRangeToByte(rec->src->Pitch(), -1.0f, 1.0f));
         SetRoll(rec, ConvertRangeToByte(rec->src->Roll(), -1.0f, 1.0f));
     }
@@ -855,7 +855,7 @@ u8 Recorder::IsWiiRemote(void) {
 void PlayerDriver::Stop(void) {
     body->remote_air_control = 0;
     body->SetBoostHeld(0);
-    body->throttle_pressed = 0;
+    body->throttle_just_pressed = 0;
     input->SetRumble(0);
     body->look_back = 0;
     padIndex = -1;
@@ -1047,7 +1047,7 @@ void PlayerDriver::ReadControls(void) {
     } else {
         body->SetThrottle(0.0f);
     }
-    body->throttle_pressed = input->ThrottlePressed();
+    body->throttle_just_pressed = input->ThrottleJustPressed();
     if (GetPhysicsRaceOpts()->type & 0x20000) {
         air = 1.0f;
     } else {
@@ -1338,8 +1338,8 @@ f32 Recorder::Pitch(void) {
     return PadRange(buf->pitch, 0.0f, 255.0f, -1.0f, 1.0f);
 }
 
-int Recorder::ThrottlePressed(void) {
-    return buf->throttle_pressed != 0; }
+int Recorder::ThrottleJustPressed(void) {
+    return buf->throttle_just_pressed != 0; }
 
 f32 Recorder::EBrake(void) {
     u8 b = buf->pedals;

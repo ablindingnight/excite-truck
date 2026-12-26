@@ -426,7 +426,7 @@ static inline void DrawWorldMap(GMat* g) {
     m.y = 0.0f;
     ApplyBoneCmd(NewBoneVectorCmd(1, &m, 1));
     BeginTexturedDrawWorld(GetSwlMapTexture());
-    BeginOceanMaterial(tex);
+    BeginMapMaterial(tex);
     verts = g->verts.At(0);
     n = g->verts.Count();
     for (GBlock* block = g->lists[0].Head(); block; block = block->next) {
@@ -438,7 +438,7 @@ static inline void DrawWorldMap(GMat* g) {
         ApplyBoneCmd(NewBoneVectorCmd(1, &m, 1));
         DrawGroundFansAlpha(verts, n, strip->idx, strip->idx[0] + 1);
     }
-    EndOceanMaterial();
+    EndMapMaterial();
     EndTexturedDraw();
 }
 
@@ -462,7 +462,7 @@ static inline void DrawOcean(GMat* g) {
     m.z = 1.0f;
     ApplyBoneCmd(NewBoneVectorCmd(1, &m, 1));
     BeginTexturedDrawWorld(GetSwlMapTexture());
-    BeginOceanMaterial(tex);
+    BeginMapMaterial(tex);
     ValVec3* c = gOceanCorners;
     for (int k = 0; k < 4; k++, c++) {
         f32 signX = (f32)((k & 1) ? -1 : 1);
@@ -486,7 +486,7 @@ static inline void DrawOcean(GMat* g) {
     }
     u16 idx[14] = {6, 0, 2, 6, 4, 5, 1, 6, 3, 1, 5, 7, 6, 2};
     DrawGroundFansAlpha(gOceanCorners, 8, idx, 14);
-    EndOceanMaterial();
+    EndMapMaterial();
     EndTexturedDraw();
 }
 
