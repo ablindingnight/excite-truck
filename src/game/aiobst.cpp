@@ -103,12 +103,12 @@ void SpawnObstaclesFromList(ValueNode* list, IdealFollower* trk) {
 // Removes the obstacles within each "eraser"'s "rad" of its "p" in list. InitAiObstacles runs it after adding the
 // tube obstacles and before the circles, so it erases tubes only.
 void EraseCoveredObstacles(ValueNode* list) {
-    int erased = 0;
+    int numErasers = 0;
     if (list) {
         ValueNode* node;
         for (int i = 0; (node = list->GetChildAt(i)) != 0; i++) {
             if (IsEraserNode(node)) {
-                erased++;
+                numErasers++;
                 V2C center = node->GetPoint("p");
                 f32 radius_sq = node->GetFloat("rad");
                 radius_sq *= radius_sq;
@@ -124,8 +124,8 @@ void EraseCoveredObstacles(ValueNode* list) {
             }
         }
     }
-    if (erased > 0) {
-        DebugPrint("obst: Read %d eraser%s.", erased, (erased == 1 ? "" : "s"));
+    if (numErasers > 0) {
+        DebugPrint("obst: Read %d eraser%s.", numErasers, (numErasers == 1 ? "" : "s"));
     }
 }
 
@@ -239,10 +239,10 @@ void InitAiObstacles(SolGroup** groups, int n) {
     }
 }
 
-// The lateral bin (-n/2..n/2) that the car's velocity points at.
+// The lateral bin (-n/4..n/4) that the car's velocity points at.
 int GetLateralVelocityBin(int n, const ValVec3* vel, const ValVec3* right) {
-    f32 half = n / 4.0f;
-    return LerpRange(-Mph(30.0f), Mph(30.0f), -half, half, PSVECDotProduct(vel, right));
+    f32 quarter = n / 4.0f;
+    return LerpRange(-Mph(30.0f), Mph(30.0f), -quarter, quarter, PSVECDotProduct(vel, right));
 }
 
 const f32 kWidth = 18;  // the lane width covered by the obstacle bins
@@ -418,6 +418,7 @@ inline IdealFollower* GetTrack(CarBody* rc) { return rc->src->Ideal(); }
 
 // Looks ahead of the car for a gap between the obstacles and the player cars. Returns 1 when it has to steer into one,
 // and then puts the point to aim for in *steer. vel is the caller's local; why it is lent is not known.
+// When the open bins on the two sides are equally far from the centre, it takes neither and returns 0.
 static inline int FindGap(ValMatrix& f, Opts& opts, Obst* obstacle, const ValVec3* vel,
                           V2* steer, int flatten, f32 range) {
     Bins bins;

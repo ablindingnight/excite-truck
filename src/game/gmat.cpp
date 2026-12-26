@@ -142,7 +142,7 @@ struct GMat {
     void LoadTexScales(void);
     void DrawWorldMapAndOcean(void);
     void Draw(void);
-    u8 crystal;                       // offset 0x0
+    u8 showOcean;                     // offset 0x0: no swlmap and crystal mode off
     u8 merged;                        // offset 0x1
     s32 worldmap;                     // offset 0x4
     s32 oceanmap;                     // offset 0x8
@@ -268,7 +268,7 @@ inline void GMat::LoadMaps(ValueNode* node) {
 // Builds a ground material from node: a layer from the "ground" table of each of mat1, mat2, ... until one is
 // missing, then "name", "worldmap" and "oceanmap".
 inline GMat::GMat(ValueNode* node, ValueNode* tune) {
-    crystal = !HasSwlmap() && !GetCrystalMode();
+    showOcean = !HasSwlmap() && !GetCrystalMode();
     ValueNode* ground;
     for (int i = 1;; i++) {
         char mat[16];
@@ -285,6 +285,7 @@ inline GMat::GMat(ValueNode* node, ValueNode* tune) {
         }
     }
     if (layers.count == 0) {
+        // name is not set yet: LoadMaps sets it after.
         GamePanic("gmat: mat %s contains no layers", name);
     }
     LoadMaps(node);
@@ -339,6 +340,7 @@ void ResetGMatGeometry(GMat* g) {
     g->merged = merged;
 }
 
+// A null g gives 0. When the buffer is full, the vertex is dropped and the last index is given again.
 u32 AddGMatVertex(GMat* g, const ValVec3* v) {
     if (!g) {
         return 0;
@@ -492,7 +494,7 @@ inline void GMat::DrawWorldMapAndOcean(void) {
     if (lists[0].head && worldmap != -2) {
         DrawWorldMap(this);
     }
-    if (crystal && oceanmap != -2) {
+    if (showOcean && oceanmap != -2) {
         DrawOcean(this);
     }
     strips.count = 0;

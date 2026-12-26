@@ -927,7 +927,7 @@ public:
         f32 dly = node->GetFloat("delay", 0.0f);
         length = (int)(kFramesPerSecond * len);
         delay = (int)(kFramesPerSecond * dly);
-        effect = FindParticleIdByName(node->GetValue("effect"));
+        effect = FindEmbeddedEffectId(node->GetValue("effect"));
         if (effect < 0) {
             return 0;
         }

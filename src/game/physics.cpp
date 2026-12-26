@@ -211,6 +211,7 @@ void RestartPhysics(void) {
     FadeToPhysicsRestart();
 }
 
+// Stripped from ET; only its strings remain.
 void PrintPhysicsMode(int mode, u32 flags) {
     const char* modes[] = {"Long Intro", "Player-drives", "Pack-off-track", "Immediate"};
     const char* flagNames[] = {"", "Restart Weekend", "Interlude", "No Pause", "Fade From Black", "PRACTICE"};
@@ -326,9 +327,9 @@ void SetPhysicsFrame(s32 frame) {
 
 void PhysicsUpdateFade(void) { UpdateFadeState(); }
 
-// Runs the physics until the frame changes (it returns at once in slow motion, when paused or when
-// taking a screenshot), panicking after 10 s. Keeps a smoothed measure of how long the wait took, then
-// packs the state and the fade alpha.
+// Runs the physics once, and again until the frame changes (only once in slow motion, when paused or when taking a
+// screenshot), panicking after 10 s. Blends 5 percent of the wait into gPhysicsWaitTime; the wait is timed only to
+// the start of the last update, so it is 0 when the first update ends it. Then packs the state and the fade alpha.
 StatePacket* PhysicsGetStatePacked(void) {
     s32 frame = gPhysicsFrame;
     s32 t0 = GetMilliseconds();
@@ -351,14 +352,15 @@ StatePacket* PhysicsGetStatePacked(void) {
         }
         now = GetMicroseconds();
     }
-    f32 dt = 0.001f * (now - start);
-    gPhysicsWaitTime = dt + 0.95f * (gPhysicsWaitTime - dt);
+    f32 waitMs = 0.001f * (now - start);
+    gPhysicsWaitTime = waitMs + 0.95f * (gPhysicsWaitTime - waitMs);
     StatePacket* pkt = PackPhysicsState();
     pkt->fade = UpdateFadeAlpha();
     ApplyInterludeFade(&pkt->fade);
     return pkt;
 }
 
+// Stripped from ET; only its strings remain.
 void FormatRaceTimes(void) {
     const char* fmts[] = {"%s%s%01d:%02d%c%02d", "%s%02d%c%02d", "%s%s%01d:%02d%c%01d", "%s%02d%c%01d"};
 }
@@ -522,6 +524,8 @@ void FadeOutAndResumePhysics(void) {
 
 // Moves alpha toward 255 while fading. While the physics runs, it advances by up to 2 frames and takes 45 frames
 // divided by the slow-motion scale; while paused it uses real time, up to 33 ms a step, and takes 750 ms.
+// While the HOME menu is up, a fade in does not advance, and a fade out is pulled back to alpha 250 at most with
+// hold 7, so it cannot finish.
 static inline void FadeStep(void) {
     if (gPhysFader.state == 1 || gPhysFader.state == 2) {
         if (IsHomeButtonActive()) {

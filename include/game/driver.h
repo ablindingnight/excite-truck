@@ -26,7 +26,7 @@ void SetListDriverColor(s32 id, u32 color);
 void SetPlayer(int slot, s32 id, s32 vehicle, u32 color);
 void SetPlayerName(const char* name, int slot);
 void ClearPlayer(int slot);
-void GetPlayerLook(PlayerLook* out, s32 vehicle);
+void GetPlayerLook(PlayerLook* out, s32 vehicleId);
 VehicleColor* GetVehicleColor(VehicleInfo* vehicle, int slot);
 
 #endif

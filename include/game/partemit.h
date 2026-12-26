@@ -18,7 +18,7 @@ void CleanupParticleEffects(void);
 void ResetEmittersAndTints(void);
 void UpdateParticleEmitters(void);
 void DrawScreenTints(void);
-s32 FindParticleIdByName(const char* name);
+s32 FindEmbeddedEffectId(const char* name);
 void AttachEffectEmitter(const char* name, CollVolume* obj);
 
 #endif

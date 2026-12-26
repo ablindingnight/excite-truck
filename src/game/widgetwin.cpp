@@ -214,7 +214,7 @@ void RunWidgetWindowFrame(void) {
 }
 
 // Runs one display frame: BeginRenderFrame, RenderWidgetWindows, DrawWindowCursor, then FinishRenderFrame and
-// FinishVideoFrame (UIDrawStrippedOverlay is called before them when lbl_8055F024 is set).
+// FinishVideoFrame (UIDrawStrippedOverlay is called before them when gUIStrippedOverlayEnabled is set).
 void ProcessWidgetWindowUpdate(void) {
     BeginRenderFrame();
     RenderWidgetWindows();

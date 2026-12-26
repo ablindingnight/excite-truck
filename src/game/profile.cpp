@@ -286,12 +286,12 @@ void RefreshProfileSlotIcons(void) {
     int current = IdentGetCurrentSlot();
     
     for (int slot = 0; slot < 4; slot++) {
-        unsigned int valid = 1;
-        for (int j = 0; j < 3; j++) if (!IsCareerPathDoneInSlot(j, slot)) valid = 0;
-        for (int j = 0; j < 2; j++) if (!IsChallengePathDoneInSlot(j, slot)) valid = 0;
-        if (valid) UIHideGroup(slot + 1);
+        unsigned int allPathsDone = 1;
+        for (int j = 0; j < 3; j++) if (!IsCareerPathDoneInSlot(j, slot)) allPathsDone = 0;
+        for (int j = 0; j < 2; j++) if (!IsChallengePathDoneInSlot(j, slot)) allPathsDone = 0;
+        if (allPathsDone) UIHideGroup(slot + 1);
         else UIHideGroup(slot + 11);
-        if (slot == current) UISetMenuIndex((slot << 1) + valid);
+        if (slot == current) UISetMenuIndex((slot << 1) + allPathsDone);
     }
 }
 
@@ -382,8 +382,8 @@ void InitProfileSlotMenu(void) {
     UISetMenuIndex(IdentGetCurrentSlot());
 }
 
-// Shows the profile selection menu; confirm is called when a slot is chosen. Returns 1 and the slot, or 0 if
-// cancelled.
+// Shows the profile selection menu; confirm is called when a slot is chosen. Returns 0 if cancelled; otherwise 1,
+// with the dialog's result in *slot (if given): 0 to 3 for a slot, or 4 and 5 for the load and save items.
 int ShowProfileSelectionMenu(int* slot, int (*confirm)(int), int create) {
     MenuItem items[] = {
         MenuItem(InitProfileSlotMenu),
@@ -442,6 +442,7 @@ void InitializeProfileSlot(void) {
     }
 }
 
+// Asks for a profile and makes it the current slot; nothing is read from the memory card.
 void SelectAndLoadProfile(void) {
     int slot;
     if (SelectProfileToLoad(&slot)) {

@@ -91,7 +91,7 @@ public:
 };
 
 struct AnimState {
-    u8 flags[33];         // offset 0x0 (0x1F: skip present, 0x20: skip unpresent)
+    u8 flags[33];         // offset 0x0 (0x1F: no opening time, 0x20: no closing time; see UiAnimeWindowCallback)
     u8 reverse;           // offset 0x21
     AnimState* next;      // offset 0x24
     UiAnimList* present;    // offset 0x28
@@ -103,6 +103,8 @@ struct AnimState {
 
 // Fills track from the "frame" children of sub: each gives a key with "t" plus "scale", "alpha" and "offset", which
 // default to the key before it by child index (1, 1 and (0, 0) for child 0). Logs when sub is missing or has no frames.
+// `keys[j - 1]` is the key before only while every child is a frame: a child of another name before a frame makes it
+// a key not yet written, or one past the end.
 inline void LoadTrack(UiAnimTrack* track, ValueNode* sub) {
     if (sub) {
         UiAnimKey* k;
@@ -314,6 +316,7 @@ void InitUiAnime(void) {
     gUiAnimeStarted = 1;
 }
 
+// Only clears the started flag; the AnimState stack is kept.
 void ResetUiAnime(void) { gUiAnimeStarted = 0; }
 
 // Appends a new AnimState after the current one (or starts the stack) and makes it current, moving the pending
@@ -411,21 +414,21 @@ void LoadPendingUiAnims(const char* name, const char* parent) {
     }
     ValueTable* table = TryLoadValueTable(gUiAnimFileName);
     if (table) {
-        int any = 1;
+        int noParentMatch = 1;
         if (!strcasecmp(parent, "")) {
-            any = 0;
+            noParentMatch = 0;
         } else if (table->HasChild("info")) {
             ValueNode* info = table->FindChild("info");
             const char* key;
             const char* val;
             for (int i = 0; info->GetPair(i, &key, &val); i++) {
                 if (!strncasecmp(key, "parent", 6) && (!strcasecmp(val, "__any") || !strcasecmp(val, parent))) {
-                    any = 0;
+                    noParentMatch = 0;
                     break;
                 }
             }
         }
-        if (any) {
+        if (noParentMatch) {
             gPendingUiAnimeNoParentMatch = 1;
         }
         gPendingPresentAnims = new ("ui_anim_list") UiAnimList(table, "present");

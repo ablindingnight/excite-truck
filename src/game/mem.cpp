@@ -37,8 +37,8 @@ struct StackBlock {
     u32 cookie;          // offset 0x0
     char name[0x20];     // offset 0x4
     u8 inUse;            // offset 0x24
-    u32 size;            // offset 0x28
-    u32 request;         // offset 0x2C
+    u32 size;            // offset 0x28: the data size, rounded up to 64
+    u32 request;         // offset 0x2C: the size asked for; the footer cookie is at its 4-byte alignment
     s32 type;            // offset 0x30
     StackBlock* prev;    // offset 0x34
     u8 pad38[0x4];
@@ -301,6 +301,7 @@ void ShrinkStackBlock(void* p, u32 amount) {
     *(u32*)((u8*)p + off) = STACK_COOKIE;
 }
 
+// Empty in the game.
 void VerifyHeap(void* p) {}
 
 // Starts the heap empty over s bytes at b (InitializeMemorySystem does MEM1 and MEM2); a null b is fatal unless s is 0.
@@ -559,6 +560,7 @@ void LightStack::Collapse(void) {
     }
 }
 
+// Marks the block freed and collapses the stack. Unlike StackHeap::Free it checks no marks and ignores type.
 void LightStack::Free(void* p, int type) {
     ((LightStackHead*)p - 1)->mark = kLightStackFreedMark;
     Collapse();

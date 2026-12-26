@@ -78,7 +78,7 @@ struct EmitterInst {
     s32 fx;          // offset 0x0
     RVec3 pos;        // offset 0x4
     RVec3 vel;        // offset 0x10
-    RVec3 v;          // offset 0x1C
+    RVec3 v;          // offset 0x1C: the "v" key, the emitter's own velocity
     s32 emitter;     // offset 0x28
     s16 slot;        // offset 0x2C
     u8 alwaysOn;     // offset 0x2E
@@ -124,7 +124,7 @@ void ResetEmitterSystems(void);
 int HandleEmitterSpawnEvent(const void* ev);
 int HandleEmitterFxEvent(const void* ev);
 void FireEmitterInst(EmitterInst* instance);
-s32 FindParticleIdFromName(const char* name);
+s32 FindTrackEffectId(const char* name);
 
 // Clears the emitter definition and name tables, loads the track definitions and the placed emitters, and installs the
 // handlers for event types 10 and 11; allocates gFullScreenTints ("fsrecttab"), one entry per player of the world.
@@ -213,7 +213,9 @@ void DrawScreenTints(void) {
     }
 }
 
-s32 FindParticleIdByName(const char* name) {
+// Searches as many names as there are placed emitters, not gEmitterNameCount, without case; ReadEmitterInstance
+// matches names with case.
+s32 FindEmbeddedEffectId(const char* name) {
     for (int i = 0; i < gEmitterInsts.count; i++) {
         if (strcasecmp(gEmitterNames[i].name, name) == 0) {
             return gEmitterNames[i].id;
@@ -229,7 +231,7 @@ void AttachEffectEmitter(const char* name, CollVolume* obj) {
         name++;
     }
     SafeStrCopy(buf, name, 32);
-    s32 fx = FindParticleIdByName(buf);
+    s32 fx = FindEmbeddedEffectId(buf);
     for (int i = 0; i < gEmitterInsts.count; i++) {
         EmitterInst& e = gEmitterInsts[i];
         if (e.fx == fx) {
@@ -317,7 +319,7 @@ void ReadEmitterInstance(ValueNode* node) {
     }
     in->fx = fx;
     in->alwaysOn = node->GetBool("always_on", 0);
-    in->emitter = FindParticleIdFromName(node->GetValue("sys_name"));
+    in->emitter = FindTrackEffectId(node->GetValue("sys_name"));
     const ValVec3& pt = node->GetVec3("pt");
     in->pos.x = pt.x;
     in->pos.y = pt.y;
@@ -369,7 +371,7 @@ EmitterDef* GetEmitterDefinition(s32 id) {
     return (EmitterDef*)search_sorted_array(&id, gEmitterDefs, gEmitterDefCount, sizeof(EmitterDef), CompareIntegers);
 }
 
-s32 FindParticleIdFromName(const char* name) {
+s32 FindTrackEffectId(const char* name) {
     for (int i = 0; i < gEmitterDefCount; i++) {
         if (strcasecmp(gTrackEmitterNames[i].name, name) == 0) {
             return gTrackEmitterNames[i].id;
@@ -461,8 +463,8 @@ void SpawnParticleChunks(const EmitterDef* emitter, const Spawn* spawn) {
     }
 }
 
-// Fogs each player view by its distance to the emitter.
-
+// Adds to each view's tint alpha by its distance to the emitter (fog_density at the centre, nothing at radius) and
+// sets the tint's colour to fog_color; DrawScreenTints shows it only when there is one view.
 void ApplyEmitterFog(const EmitterDef* emitter, const Spawn* spawn) {
     f32 a;
     for (int i = 0; i < GetViewCount(); i++) {

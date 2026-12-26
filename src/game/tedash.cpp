@@ -108,9 +108,9 @@ struct Cmd2 {
 inline f32 Cooldown::Now(void) { return GetMilliseconds() / 1000.0f; }
 
 CamGate gTedashSavedFlyCamGate;
-extern const f32 lbl_80564C88;
-Cooldown gLayerListCooldown(lbl_80564C88);  // layer list
-Cooldown gBrushListCooldown(lbl_80564C88);  // brush list
+extern const f32 kTeDashTwo;
+Cooldown gLayerListCooldown(kTeDashTwo);  // layer list
+Cooldown gBrushListCooldown(kTeDashTwo);  // brush list
 Cooldown gBrushRescanCooldown(5.0f);  // brush rescan
 Cooldown gPaintCooldown(0.05f);  // paint rate
 s32 gTedashLayer;  // current layer
@@ -635,7 +635,7 @@ void ApplyTerrainBrush(ValVec3* pos, Brush* b, void (*cb)(s16, s16, int)) {
 }
 
 // Centre of cell c in world units.
-static inline f32 CellCentre(int c, f32 scale) { return lbl_80564C88 + c * scale; }
+static inline f32 CellCentre(int c, f32 scale) { return kTeDashTwo + c * scale; }
 
 // Draws a vertical line of height h at brush cell (x, z), 0.5 above the heightfield there, in the given colour and
 // alpha (alpha 0 gives black at alpha 0x20), with width 2.0f times the brush grid spacing.
@@ -647,7 +647,7 @@ void DrawBrushCellLine(int x, int z, int alpha, u32 color, f32 h) {
     p.y = 0.5f + GetHeightfieldHeight(0, p.x, p.z);
     ValVec3 q = p;
     p.y += h;
-    f32 w = lbl_80564C88 * (s16)GetBrushGridSpacing();
+    f32 w = kTeDashTwo * (s16)GetBrushGridSpacing();
     if (alpha == 0) {
         color = 0xFF000000;
         alpha = 0x20;
@@ -656,7 +656,7 @@ void DrawBrushCellLine(int x, int z, int alpha, u32 color, f32 h) {
 }
 
 // The cell center offset and line width share this value. The cell spacing uses a separate 2.0f.
-const f32 lbl_80564C88 = 2.0f;
+const f32 kTeDashTwo = 2.0f;
 
 void DrawBrushCell(s16 x, s16 z, int alpha) { DrawBrushCellLine(x, z, alpha, 0xFFFFFFFF, 0.2f); }
 

@@ -83,7 +83,7 @@ public:
 
     gArtSet* art;  // offset 0x0
     struct {
-        s32 part;
+        s32 color;
         f32 angle;
     } icons[kRaceCarSlots];  // offset 0x4
     s32 count;   // offset 0x44
@@ -292,7 +292,8 @@ static inline void PrepareTruckIcons(TruckDraw* draw, int me, int view) {
     draw->count = GetRealCarSlotCount();
     for (i = 0; i < draw->count; i++) {
         CarInfo* r = GetCarInfo(i);
-        draw->icons[i].part = FindDriver(r->setup.driver)->color;  // the driver's colour picks its map icon
+        // never read: DrawIcon picks picture 1 for the viewed truck and 3 for the others
+        draw->icons[i].color = FindDriver(r->setup.driver)->color;
         if (r->draw) {
             draw->icons[i].angle = -Atan2F(r->draw->pose.rot.z.x, r->draw->pose.rot.z.z);
         }
@@ -594,7 +595,7 @@ void DrawRacingLinesOnMap(f32 width) {
     }
 }
 
-void SetTrackMapPass(int pass) { SetGxAlphaUpdate(pass); }
+void SetTrackMapAlphaUpdate(int on) { SetGxAlphaUpdate(on); }
 
 // Renders the racing lines (lineWidth wide) into the map's render target, cleared to 0xFFFFFF with fog off, looking
 // straight down on the world origin from the height at which a 20 degree view spans width: once with lineTex, then
@@ -622,11 +623,11 @@ void RenderTrackMapTexture(TrackMap* map) {
     BeginTexturedDrawWorld(map->lineTex);
     DrawRacingLinesOnMap(map->lineWidth);
     EndTexturedDraw();
-    SetTrackMapPass(0);
+    SetTrackMapAlphaUpdate(0);
     BeginTexturedDrawWorld(map->line2Tex);
     DrawRacingLinesOnMap(map->lineWidth);
     EndTexturedDraw();
-    SetTrackMapPass(1);
+    SetTrackMapAlphaUpdate(1);
     SetFogEnabled(old);
     SetRenderToTexture(-2, 0);
 }

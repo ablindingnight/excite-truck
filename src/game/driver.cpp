@@ -304,18 +304,19 @@ void ClearPlayer(int slot) {
     ResetPlayer(slot);
 }
 
-// The look saved for the player driving this vehicle, or the default look if there is none.
-void GetPlayerLook(PlayerLook* out, s32 vehicle) {
-    int found = -1;
+// The look saved for the first player driving this vehicle, or the default look if there is none or that look is
+// not valid (later players are not tried).
+void GetPlayerLook(PlayerLook* out, s32 vehicleId) {
+    int player = -1;
     int i;
 
-    for (i = 0; i < gNumPlayers && found == -1; i++) {
-        if (vehicle == GetVehicle(GetPlayerDriver(i)->vehicle)->id) {
-            found = i;
+    for (i = 0; i < gNumPlayers && player == -1; i++) {
+        if (vehicleId == GetVehicle(GetPlayerDriver(i)->vehicle)->id) {
+            player = i;
         }
     }
-    if (found != -1 && gPlayerLooks[found].valid) {
-        *out = gPlayerLooks[found].look;
+    if (player != -1 && gPlayerLooks[player].valid) {
+        *out = gPlayerLooks[player].look;
     } else {
         SetDefaultPlayerLook(out);
     }
@@ -336,8 +337,8 @@ void GetDriverTexName(char* buf, u32 size, const char* name, int n) {
 }
 
 // Read the driver and vehicle tables, then turn each driver's vehicle id into a list index (falling back to
-// the driver's list position modulo the vehicle count; in practice the fallback is always taken), and check that no
-// two numbers repeat.
+// the driver's list position modulo the vehicle count; the fallback is always taken: LoadDriver sets each driver's
+// vehicle to -1 and vehicle ids carry bit 0x40000000), and check that no two numbers repeat.
 void LoadDriverLists(void) {
     int i;
 
