@@ -8,9 +8,11 @@ class UIContext {
 public:
     static void* operator new(unsigned long size, const char* tag);
     static void operator delete(void* p);
-    ValMatrix xf;
+    ValMatrix xf;  // CombineUIContexts multiplies the rotations but adds the positions directly.
+    // Multiplies the alpha byte of the draw color. Combined contexts multiply both factors.
     float alpha;
     float height_scale;
+    // Scales art about its centre and multiplies the measured text width.
     float scale;
 };
 typedef char UIContextSize60[sizeof(UIContext) == 60 ? 1 : -1];

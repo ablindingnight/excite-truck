@@ -80,7 +80,7 @@ struct PEdgeDesc {
 struct PanelVert {
     PanelVert(void) {}
     PanelVert(const ValVec3& p, f32 m, f32 r) : pos(p), mass(m), collision_radius(r) {}
-    RVec3 pos;
+    RVec3 pos;  // Init takes this point as given. InitFromDesc transforms it by the owner first.
     f32 mass;
     f32 collision_radius;
 };
@@ -89,6 +89,7 @@ struct PanelVert {
 struct PPinDesc {
     s32 idx;
     const ValMatrix* mtx;
+    // In a car mesh this starts as a vertex number. FixMeshHeaders points it at that vertex's position.
     const ValVec3* at;
 };
 

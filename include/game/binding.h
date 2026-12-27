@@ -20,7 +20,7 @@ struct Binding {
     int type;  // offset 0x0
     int pad;   // offset 0x4
     union {
-        int code;
+        int code;  // CopyBindingEntry also writes the POV direction bits through this member.
         unsigned int bits;  // kind 4: the direction bits
         unsigned char key;
     };                     // offset 0x8

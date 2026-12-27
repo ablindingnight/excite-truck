@@ -57,6 +57,7 @@ struct NearCar {
 // one per side (filled by ConsiderAvoidTarget); the avoid lane's edge is kept clear of it.
 struct SideHit {
     u8 valid;
+    // Side clearance projects rel.x half a second ahead using vel.x.
     NearCar hit;
     f32 best;
     s32 count;
@@ -95,9 +96,9 @@ public:
     CarBody* Body(void) const { return body; }
     // The lines blend over 1.5 s when the car changes line.
     struct Followers {
-        CenterLine prev;
-        CenterLine cur;
-        f32 switchTime;
+        CenterLine prev;  // The old line still follows the front of the car during the blend.
+        CenterLine cur;  // Copy of *deity->Line() used for the new sample during a switch.
+        f32 switchTime;  // Physics time of the line change. Reset uses -999 to start outside the blend.
     };
     // The sub-blocks below are the ones Reset clears one by one.
     struct Aim {
@@ -106,21 +107,22 @@ public:
         u8 valid;
     };
     struct Drive {
-        AITarget target;
+        AITarget target;  // After ToAiCarLocalXZ, x is across the car and y is ahead of it.
         u8 pad10[0x10];
+        // Local target direction. The divisor is at least 0.01 even for a shorter target vector.
         V2 dir;
         V2 linePos;
         f32 line_speed_ahead;
         f32 follow_lookahead_time;
-        V2 lineSide;
+        V2 lineSide;  // Unit vector (dir.y, -dir.x) at the point ahead, used for lane offsets.
         V2 lineDir;
         ILPos ahead;
     };
     struct Avoid {
-        SideHit left;
-        SideHit right;
-        f32 lo;
-        f32 hi;
+        SideHit left;  // Counts rel.x <= 0 even when no hit is kept.
+        SideHit right;  // A hit here can set pass.hold to 30, blocking the nudge until it counts down.
+        f32 lo;  // Starts at -laneHalf. Clearance from the left car can raise this limit.
+        f32 hi;  // Each scan sets hi to laneHalf. Right clearance or negative push can lower it.
         f32 x;
         f32 laneLo;
         f32 laneHi;
@@ -128,7 +130,7 @@ public:
         s32 car;
         f32 weight;
         f32 line;
-        f32 push;
+        f32 push;  // Positive would raise lo and negative would lower hi. All direct stores write zero.
     };
     struct Tail {
         f32 time;
@@ -141,6 +143,7 @@ public:
         f32 predicted_lateral;
         f32 pass_side_offset;
         f32 relSpeed;
+        // Car number for the follow check. The zero follow budget leaves it at -1.
         s32 car;
         s32 lastCar;
     };
@@ -155,6 +158,7 @@ public:
         s32 car;
         s32 lastCar;
         s32 hold;
+        // Lateral bias multiplied by passout before it is added to the side offset.
         f32 nudge;
         f32 lastNudge;
         f32 nudgeDecay;
@@ -185,6 +189,7 @@ public:
     };
     struct Wander {
         f32 cur;
+        // Random target from -1 to 1, or -0.5 to 0.5 on the grid. Zero in kEventZone.
         f32 tgt;
         f32 start;
         f32 t0;
@@ -199,10 +204,10 @@ public:
         f32 brake;
     };
     struct Now {
-        f32 time;
-        f32 speed;
-        f32 laneHalf;
-        f32 lateral;
+        f32 time;  // UpdateAiDriverFlag sees the previous sample before this is set to gPhysicsTime.
+        f32 speed;  // CarBody speed from the length of vel, including motion across the car.
+        f32 laneHalf;  // Half the width left after gAiCarWidth, less 1 ft when calm or 3 ft otherwise.
+        f32 lateral;  // Signed ideal-line offset. The side check adds rel.x to compare nearby cars.
         f32 latSpeed;
         f32 travel;
         f32 trackHalf;
@@ -210,9 +215,10 @@ public:
     };
     struct Tuning {
         AITune* from;
+        // Reset points to cur. Later, Find selects the tune for now.travel and its onT sets the blend time.
         AITune* to;
         f32 start;
-        AITune cur;
+        AITune cur;  // The blend updates passout, moveout, pushSens, lookahead and checks.
     };
     struct Talk {
         u8 car;

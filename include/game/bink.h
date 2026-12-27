@@ -6,9 +6,9 @@
 
 // One video plane buffer request.
 typedef struct BinkPlane8011 {
-    s32 wanted;
-    void *buffer;
-    u32 pitch;
+    s32 wanted;  // Requests storage for this plane in BinkOpen or AllocateVideoFrames.
+    void *buffer;  // ExpandPlane writes the current buffer and takes the old buffer as its previous plane.
+    u32 pitch;  // Bytes between rows. BinkOpen rounds the chroma pitch up to a multiple of 16.
 } BinkPlane8011;
 
 // Frame buffer layout filled in by BinkGetFrameBuffersInfo.
@@ -18,12 +18,12 @@ typedef struct BinkFrameBuffers8011 {
     u32 height;     // 0x08
     u32 cWidth;     // 0x0C chroma width/height
     u32 cHeight;    // 0x10
-    u32 current_frame;
+    u32 current_frame;  // Index into frames. ExpandBink switches slots only if the other slot has a Y buffer.
     struct {
         BinkPlane8011 y;
         BinkPlane8011 cr;
         BinkPlane8011 cb;
-        BinkPlane8011 a;
+        BinkPlane8011 a;  // Optional alpha plane. Bit 20 of the player flags requests it at luma size.
     } frames[2];    // 0x18
 } BinkFrameBuffers8011;
 

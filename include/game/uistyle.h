@@ -4,6 +4,7 @@
 // game's own keys; offset is read as "x,y").
 struct UIStyleBlock {
     unsigned long foreground, foreground_highlighted, background, background_highlighted;
+    // text_effect can be an effect or a color. Column puts its vertical offset here.
     unsigned long text_effect, offset_x, offset_y;
 };
 // Input contract read by the style producer.

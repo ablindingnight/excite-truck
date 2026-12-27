@@ -13,6 +13,7 @@ struct EventQueue {
     // Copies only the bytes in use. Defined in physics.cpp.
     EventQueue& operator=(const EventQueue& src);
 
+    // Bytes in use, including one type byte per event.
     s32 size;
     u8 data[0x1000];
 };

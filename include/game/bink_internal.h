@@ -32,8 +32,8 @@ extern void read_rle_samples(f32 * samples, s32 count, void * reader, f32 * band
 // Bit reader used by the audio and video decoders. Keeps the input start,
 // next word, buffered value and number of bits left.
 typedef struct {
-    u32 value;
-    u32 *next;
+    u32 value;  // Unread bits, with the next bit at the low end.
+    u32 *next;  // Next word to fetch, even while value still holds bits from the last word.
     u32 count;
     u32 *start;
 } BitReader8011;

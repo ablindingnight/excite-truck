@@ -327,6 +327,8 @@ public:
 
 // ListBox, ScrollBtn and ScrollBar share this row count, page size and first visible row.
 struct ListViewport {
+    // start is the first visible row. SetListViewport keeps it at least zero even when page exceeds total.
+    // page is the number of whole rows that fit. End() is one past the last row of the page.
     int total, page, start;
 
     int Total() const { return total; }
@@ -389,8 +391,8 @@ public:
     void Initialize(int initMode, const char* initText, int initIndex, void* value, int initColor, bool initNativeSize);
     int mode;                    // 0x244
     union {                      // 0x248
-        gArtSet* image;
-        GTextFont* font;
+        gArtSet* image;  // The union holds art for kArtImage, mode 6, kArtPulse and kArtBar.
+        GTextFont* font;  // The union holds a font for kArtTextX, kArtMarquee and kArtTextY.
     };
     int* watched;                // 0x24C
     int index;                   // 0x250
