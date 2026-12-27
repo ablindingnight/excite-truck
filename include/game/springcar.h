@@ -11,6 +11,7 @@
 class SpringCar;
 class IDriver;  // idriver.h
 
+// SpringCar lift state, count, time and vertical force. PostStep checks both lifting and gSpringCarLiftEnabled.
 struct Lift {
     void Reset(void) {
         state = 1;
@@ -27,6 +28,8 @@ struct Lift {
     s32 count;  // offset 0xC
 };
 
+// One of eight SpringCar wall slots. Keeps the owning shape, normal, distance and speed ramp.
+// A repeat hit on the same owner resets the time.
 struct SpringWall {
 public:
     int Ramping(void);

@@ -4,6 +4,7 @@
 #include "game/dbgflag.h"
 #include "game/common.h"
 
+// Local guard used by direct_to_track and MenuDoDemo. Sets bit zero of gGameFlags and restores just that bit on exit.
 class FlagGuard {
 public:
     FlagGuard(void) {

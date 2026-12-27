@@ -41,6 +41,7 @@ struct Gauge {
     const f32* src;        // offset 0x50
 };
 
+// Source pointer, slopes and offsets for CarModel's speedoSlider. Converts speedXZ to two dashboard bone values.
 struct NeedleSlider {
     const f32* src;  // offset 0x0
     f32 ky;          // offset 0x4
@@ -49,6 +50,7 @@ struct NeedleSlider {
     f32 bz;          // offset 0x10
 };
 
+// CarModel detail table entry with a distance threshold and noMirror, rider and wheels flags.
 struct LodEntry {
     f32 dist;     // offset 0x0
     u8 noMirror;  // offset 0x4
@@ -56,6 +58,7 @@ struct LodEntry {
     u8 wheels;    // offset 0x6
 };
 
+// CarModel bone surface range and mask. DrawBoneSurfs takes last - first entries from dents[first + 1].
 struct BoneSurf {
     s32 first;  // offset 0x0
     s32 last;   // offset 0x4

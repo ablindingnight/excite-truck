@@ -306,6 +306,7 @@ public:
     gArtSet* handle;                                // 0x250
 };
 
+// Float range arrow that moves the watched value by a step, snaps it to a step multiple and clamps it.
 class ArrowBtn : public UIArrowButton {  // allocation tag "ArrowBtn"
 public:
     ArrowBtn(int x, int y, float* watched, int option, int mode, gArtSet* handle, float low,
@@ -316,6 +317,7 @@ public:
     int option, mode;            // 0x260
 };
 
+// Integer range arrow. Wraps only when high minus low is two, otherwise clamps between low and high minus one.
 class IntArrowBtn : public UIArrowButton {  // allocation tag "IntArrowBtn"
 public:
     IntArrowBtn(int x, int y, int* watched, int low, int high, int step,
@@ -506,6 +508,7 @@ public:
 };
 
 struct Font;
+// UI widget that draws a formatted label. Updates can widen it and preserve the old width for shorter text.
 class RichCaption : public UIWidget {  // no constructor in widgets.cpp
 public:
     inline virtual ~RichCaption(void);           // defined in widgets.cpp
@@ -516,6 +519,7 @@ public:
     Font* renderer;                              // 0x348
 };
 
+// UI label that watches a float and formats it with scale and bias when the value changes.
 class Numeric : public UILabel {  // allocation tag "Numeric"
 public:
     Numeric(int x, int y, float* value, float scale, const char* format, float bias,
@@ -570,6 +574,7 @@ public:
     bool showArrows;             // 0x2D0
 };
 
+// Spin control arrow that calls Inc on its OptionValue for a positive direction and Dec otherwise.
 class SpinArrow : public UIArrowButton {  // allocation tag "SpinArrow"
 public:
     SpinArrow(int x, int y, gArtSet* handle, int direction,
@@ -598,6 +603,7 @@ public:
     float savedFrac;             // 0x258
 };
 
+// UI label that watches an integer. Adds 0.5 to the scaled and biased value before converting to int for display.
 class IntNumeric : public UILabel {  // allocation tag "IntNumeric"
 public:
     IntNumeric(int x, int y, int* value, float scale, const char* format, float bias,
@@ -652,6 +658,7 @@ public:
     int token;                   // 0x2C0
 };
 
+// Multi widget that allocates a text style for the supplied font, alignment and colors and releases it on destruction.
 class CustomMulti : public Multi {  // allocation tag "CustomMulti"
 public:
     CustomMulti(int x, int y, int* value, const char* list, const char* first, int second, int third,
@@ -688,6 +695,7 @@ public:
     unsigned char active;        // 0x268
 };
 
+// ListBox that shows the selected label and draws the list below it only when active.
 class DropdownList : public ListBox {  // no constructor in widgets.cpp
 public:
     DropdownList(int x, int y, int w, int h, StringList* list, int* selected);  // stripped
@@ -847,6 +855,8 @@ public:
     int token;                   // 0x260
 };
 
+// UI widget that tracks a menu and item in a hit table. On release, a valid selection sets the window result
+// only if the callback is absent or succeeds.
 class MenuGrid : public UIWidget {  // no constructor in widgets.cpp
 public:
     virtual void DrawCanvas(void* context);
@@ -858,6 +868,8 @@ public:
     int menu, item;              // 0x24C
 };
 
+// UI widget that spaces the supplied string list around a circle and rotates the text over time.
+// Uses the generic list when the style is missing.
 class CircleList : public UIWidget {  // allocation tag "CircleList"
 public:
     CircleList(struct UIDesc* desc, void* list);
@@ -946,6 +958,7 @@ public:
     void* context;               // 0x264
 };
 
+// Background widget that loads an image by descriptor name and draws it at the specified position and size if found.
 class DynamicLoadBackground
     : public UIWidget {  // allocation tag "DynamicLoadBackground"
 public:
@@ -1023,6 +1036,7 @@ public:
     int token;                   // 0x280
 };
 
+// UI widget that rotates an image about its center using elapsed time and the descriptor speed.
 class RotImage : public UIWidget {  // allocation tag "RotImage"
 public:
     RotImage(UIDesc* desc);
@@ -1048,6 +1062,7 @@ public:
     bool owned;                  // 0x260
 };
 
+// UI background that rotates four textured quads and varies their alpha. Skips textures -1 and -2.
 class ColorBackground
     : public UIWidget {  // allocation tag "ColorBackground"
 public:
@@ -1077,6 +1092,7 @@ public:
     gArtSet* panel;              // 0x258
 };
 
+// UI widget holding the tab box art. Draw passes the image and widget bounds to DrawTabBox.
 class TabBox : public UIWidget {  // allocation tag "TabBox"
 public:
     TabBox(UIDesc* desc);
@@ -1099,6 +1115,8 @@ public:
     unsigned char owned;         // 0x248
 };
 
+// Draws the DynoTex at the selected frame, defaulting to zero without a frame pointer.
+// Draws a colored quad when the DynoTex pointer is null.
 class DynoTexWidget : public UIWidget {  // allocation tag "DynoTexWidget"
 public:
     DynoTexWidget(struct UIDesc* desc, DynoTex* texture, int* frame);

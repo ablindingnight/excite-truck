@@ -9,6 +9,7 @@
 
 class CarUIModel;
 
+// CarUIScreen control. Camera uses its bounds when active. Enter sets active and Exit clears it.
 class CarUIState : public UICustomControl {
 public:
     CarUIState(void) { active = 0; }

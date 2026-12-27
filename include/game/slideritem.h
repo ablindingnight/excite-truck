@@ -3,6 +3,7 @@
 // Slider range and slider-row structs (MenuRange feeds the slider MenuItem constructor: menuitem.h, opsound.cpp).
 #include "game/common.h"
 
+// SliderItem's float limits. The MenuItem overload copies their bits into arg0 and arg1.
 struct MenuRange {
     MenuRange(void) {}
     MenuRange(f32 a, f32 b) {

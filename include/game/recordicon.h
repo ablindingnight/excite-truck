@@ -10,6 +10,7 @@
 
 // Each unit that includes this gets its own copy (frname and recscreen each have one).
 namespace {
+// RecordLine and ShowEventRecordsMenu use this control to draw a car icon in the chosen color when visible.
 class RecordIcon : public UICustomControl {
 public:
     RecordIcon(void) {

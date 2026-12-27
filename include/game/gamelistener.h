@@ -4,6 +4,7 @@
 #include "game/common.h"
 #include "game/raceresultentry.h"
 
+// Optional RunRace listener. Begin and Finish surround the restart loop. End receives the standings inside the loop.
 class GameListener {
 public:
     virtual void Begin(void) = 0;              // 0x8

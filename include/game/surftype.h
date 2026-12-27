@@ -4,6 +4,7 @@
 // reads the first four fields.
 #include "game/common.h"
 
+// One of eight surface entries with grip, slip, drag, sound and effect settings. GetSurfType falls back to entry zero.
 struct SurfType {
     f32 grip;       // offset 0x0
     f32 slip;       // offset 0x4

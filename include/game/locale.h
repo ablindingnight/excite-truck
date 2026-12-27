@@ -11,6 +11,7 @@ struct Unit {
     s32 precis;         // offset 0xC
 };
 
+// Seven unit settings and a metric flag. CurUnits holds a copy of the custom set, which starts with imperial values.
 struct UnitSystem {
     Unit s_dist;    // offset 0x0
     Unit l_dist;    // offset 0x10
@@ -22,6 +23,7 @@ struct UnitSystem {
     bool metric;    // offset 0x70
 };
 
+// Unit settings and separator exposed by gCurrentUnits. Setup chooses a comma for metric and a period otherwise.
 struct CurUnits {
     char sep;        // offset 0x0 (decimal separator)
     u8 pad[7];

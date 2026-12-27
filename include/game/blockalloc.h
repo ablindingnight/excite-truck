@@ -50,6 +50,8 @@ struct BlockAllocator {
     DynamicSimpleArray<Block<T> > blocks;  // offset 0x4
 };
 
+// List of blocks used by ObjList, Cell and Item. Add uses the tail or requests a new block
+// and returns null if allocation fails.
 template <class T, int N>
 struct BlockList {
     void Clear(void) { head = tail = 0; }

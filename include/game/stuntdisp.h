@@ -5,6 +5,8 @@
 #include "game/common.h"
 #include "game/carbody.h"
 
+// StuntEvent and StuntLine accept text and points. StuntLine ignores progress,
+// type, stop and readiness calls.
 class StuntDisplay {
 public:
     virtual ~StuntDisplay(void) {}
@@ -24,6 +26,7 @@ public:
     virtual StuntDisplay* Alloc(void) = 0;
 };
 
+// Stunt meter interface shared by Tracker and TrackerArray. BetaCar holds the array as meterObj.
 class Meter {
 public:
     Meter(void) {}

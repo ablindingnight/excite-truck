@@ -32,6 +32,7 @@ struct Video {
 typedef char VideoSize1D8[sizeof(Video) == 0x1D8 ? 1 : -1];
 #endif
 
+// GetCurrentDate fills these calendar fields, including a one-based month, weekday and milliseconds.
 struct KDate {
     u16 year;   // offset 0x0
     u16 month;  // offset 0x2

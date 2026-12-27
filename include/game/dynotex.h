@@ -4,6 +4,7 @@
 // A list of named textures drawn by id. gart.cpp allocates the entries under the tag "dynotex".
 class DynoTex {
 public:
+    // DynoTex entry storing a resource name, texture and ID. Draw looks up the texture by ID.
     struct Entry {
         char name[0x24];  // offset 0x0
         long tex;         // offset 0x24

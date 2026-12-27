@@ -20,6 +20,7 @@ class ModuleTag;
 
 void RegisterModuleTag(ModuleTag* tag);
 
+// Module tag inserted at the head of gModuleTags on construction.
 class ModuleTag {
 public:
     ModuleTag(void) { RegisterModuleTag(this); }

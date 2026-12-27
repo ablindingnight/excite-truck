@@ -3,6 +3,7 @@
 // gxCanvas describes a software pixel buffer. gxClipRect holds its clipping bounds.
 // gxcanvas.cpp draws and copies pixels, decodes stamp runs and draws debug text.
 #include "types.h"
+// The four clip bounds in gxCanvas, saved and restored around each horizontal or vertical image clamp.
 struct gxClipRect {
     s32 left, top, right, bottom;
 };

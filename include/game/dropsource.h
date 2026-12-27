@@ -13,6 +13,7 @@ struct Droplet {
     ValVec3 tv;      // offset 0x24
 };
 
+// Per-car entry in gDropSources with up to four droplets for SplashRainOnCars.
 struct DropSource {
     DropSource(void);
     Droplet drops[4];  // offset 0x0

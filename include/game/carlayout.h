@@ -30,6 +30,7 @@ struct LayoutLink {
     f32 pop;     // offset 0x10
 };
 
+// One of four wheel entries in CarLayout. The bone ID and three axis scales stay zero when no wheel node is found.
 struct LayoutWheel {
     int boneId;  // offset 0x0
     f32 xScale;  // offset 0x4

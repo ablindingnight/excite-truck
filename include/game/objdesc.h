@@ -12,6 +12,8 @@ struct ShadowGroup {
     s32 id;       // offset 0xC
 };
 
+// Shadow settings in ObjDesc, including the model, extend, cutoff and eight group slots.
+// ParseShadowDescriptor adds groups without a bounds check.
 struct ShadowDesc {
     const char* model;      // offset 0x0
     f32 extend;             // offset 0x4

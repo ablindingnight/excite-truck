@@ -22,6 +22,7 @@ struct McDialogCfg {
     McChoice entries[4];   // offset 0x18
 };
 
+// Memory card dialog interface implemented by the background and manager. InstallMemCardDialogs registers the manager.
 class IMcDialog {
 public:
     virtual void Open(void) = 0;
