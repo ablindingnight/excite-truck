@@ -4,6 +4,9 @@
 // texture-environment presets, region screenshots, visibility (z peek) tests and a couple of debug
 // helpers.
 // Talks to: kernel, drsurf, drtex, tevbink, discerr.
+// BeginGxFrame marks the start of the frame's dynamic data. AllocDynData
+// rounds sizes up to a multiple of 32 and wraps to the start of the buffer.
+// FinishGxFrame flushes two ranges if the end offset is at or below the start.
 #include "game/strcopy.h"
 #include "game/bonemgr.h"
 #include "game/bg.h"

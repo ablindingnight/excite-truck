@@ -2,6 +2,9 @@
 // text, art and gart (gArt picture or box) elements and gart sets, their tabular save format for the in-game
 // overlay editor ("OVEdit"), element lookup and the drawing helpers built on them.
 // Talks to: gart, dashhelper, locale, mrender, file; used by betarace, racing, escape, awards and more.
+// LoadOverlayLayout returns NULL for a layout without a table.
+// DrawTextElemDefault uses the default text if the item exists.
+// DrawLayoutArtPart needs both the item and its named art set.
 #include "game/mem.h"
 #include <stdlib.h>
 #include <stdio.h>

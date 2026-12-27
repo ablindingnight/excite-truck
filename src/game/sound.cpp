@@ -4,6 +4,9 @@
 // interfaces.
 // Classes: Sound2D, Sound3D, SoundDash.
 // Talks to: soundmgr, mixer, voicesnd, musicplr; used by every sound-making system.
+// CreateSound2D, Create3DSound and CreateSoundDash delete the new sound and
+// return NULL if its Sound pointer is null. CreateSound2DInPlace returns
+// NULL in that case without deleting the object.
 #include "game/musicplr.h"
 #include "game/mem.h"
 #include <string.h>

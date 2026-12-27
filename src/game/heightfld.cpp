@@ -5,6 +5,9 @@
 // layer weights move a point.
 // The weighted displacement layers are the terrain morph.
 // ground and groundvis query the terrain. phystask sets the morph weights and speeds.
+// GetHeightfieldHeight reads the height at X and Z. ProjectToGround clears
+// supplied flags before the query and writes the point and optional material
+// only on success.
 #include "game/surftype.h"
 #include "game/floatval.h"
 #include "game/mem.h"

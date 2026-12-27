@@ -1,5 +1,8 @@
 // Random numbers: seven independent Marsaglia "RANMAR" generators (the 177/169/178/53 seeding and
 // a 97-entry lagged table), with integer and float range helpers. Used across AI, effects, and menus.
+// SeedRandomGenerator uses fixed seeds in direct-to-track mode.
+// RandomIntInRange excludes the upper limit when lo is below hi.
+// GetRandomFloatInRange divides an integer from 0 through 99999 by 99999.
 #include "game/common.h"
 #include "game/random.h"
 #include "game/cmdline.h"

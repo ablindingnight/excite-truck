@@ -3,6 +3,9 @@
 // with per-instance texture nodes, and the render queue: surfaces are bucketed per texture node, sorted by
 // priority band and drawn texture by texture.
 // Talks to: texture, drsurf, bonemgr, mrender, gx, res; used by nearly every drawn object.
+// mrModelLoad finds or creates an instance. mrModelDraw tests the bounding
+// sphere before drawing. mrModelUnload releases the node and model info.
+// Draw and unload both skip index -1.
 #include "game/bonemgr.h"
 #include "game/plainvec.h"
 #include "game/drsurf.h"

@@ -1,6 +1,9 @@
 // Debug log: the log file, the debug print (compiled out in this build), and the
 // fatal paths (ABEND / PANIC).
 // The log file is "log.log". Talks to: file, version.
+// LogBuildInfo tries to create log.log on disc. The disc rejects the request,
+// so CloseLogFile has no handle to close. DebugPrint reaches the empty
+// DebugVPrint. GamePanic still calls Abend.
 #include "game/common.h"
 #include "game/file.h"
 #include "game/log.h"

@@ -3,6 +3,9 @@
 // gArt pictures inline ("esc_seq.val"), outlined text, word-wrapped and vertical text, and a buffer of
 // text drawn later in-game.
 // Talks to: gart, texture, res, uidraw, mrender; used by every menu and HUD screen.
+// gTextGetFont shares or loads a font. ReleaseGTextFont checks the outline first.
+// CalculateTextWidth includes escape advances and UI scale. DrawColoredText
+// draws only nonempty strings.
 #include "game/mem.h"
 #include "game/floatval.h"
 #include "game/vec3_inl.h"

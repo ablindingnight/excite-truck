@@ -2,6 +2,9 @@
 // mode, one entry per track with its contests (event type, laps, cars, terrain, purse...), plus the
 // "make your own" eves. The "Eve:" messages give the name.
 // Talks to: res, race, league, carclass; read by app, gamedo, the menus and the race code.
+// LoadModeEves loads events by mode. GetEvent indexes the event table.
+// GetTrack uses the track table for nonnegative indices. Negative indices
+// select custom tracks starting at -1. UnloadEves frees the value tables.
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>

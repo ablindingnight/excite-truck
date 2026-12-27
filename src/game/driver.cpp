@@ -2,6 +2,9 @@
 // dirt.val, the four player slots, and the per-profile vehicle body colours registered with the
 // ident system as 'Drvr'.
 // Talks to: ident (profiles), carclass, locale, eve; read by davmap, the menus and the AI.
+// GetDriver uses an index. FindVehicle checks player vehicles by ID first.
+// FindVehicleNamed counts chassis matches from zero. Both searches fall back
+// to the first vehicle. GetVehicleColor uses the base for extreme vehicles.
 #include "game/ident.h"
 #include "game/mem.h"
 #include <stdio.h>

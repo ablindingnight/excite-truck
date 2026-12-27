@@ -2,6 +2,9 @@
 // text, filled and textured quads, colour fading by the current UI context, the shared pulse/flash
 // timer, TV safe-area margins and number formatting with thousands separators.
 // Talks to: uictx, gtext, gart, gback, mrender; used by all menu screens.
+// CalculateScreenPosition centres the layout coordinates with Y up.
+// DrawColoredQuad and DrawTexturedQuad use the top UI transform and alpha
+// to draw two triangles.
 #include "game/common.h"
 #include "game/mrender.h"
 #include "game/gtime.h"

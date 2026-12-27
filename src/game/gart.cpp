@@ -2,6 +2,9 @@
 // table of pictures (texture rectangles and sizes), drawn as screen quads; open sets are tracked so
 // they can be reported and freed at shutdown. Also a small set of named textures (dynotex).
 // Talks to: texture, res, uidraw, mrender; used across the menus and the HUD.
+// gArtGet uses a fallback path for a missing resource, then shares or loads
+// the set. DrawArtPictureRect draws the selected picture. gArtForget drops
+// a reference and frees the set on the last one.
 #include "game/mem.h"
 #include <stdlib.h>
 #include "game/gart.h"

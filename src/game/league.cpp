@@ -2,6 +2,8 @@
 // loading "<name>.val" for its car width/length, the current league selection, and the player-to-driver
 // table.
 // Talks to: driver; used by aiwidth and the AI.
+// GetLeague(-1) returns the current league. GetPlayerController reads by player.
+// SetPlayerController uses driver for both the index and the value.
 #include "game/mem.h"
 #include <stdio.h>
 #include <string.h>

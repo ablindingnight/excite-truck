@@ -1,6 +1,9 @@
 // Command-line switches: each "-name" found sets a bit in the option word,
 // and "-name:arg" passes arg to the option's handler. AppMain picks its mode from these bits.
 // Talks to: app, gamedo, davmap, locale (handlers).
+// ParseOptions collects flags and runs the handlers. A missing colon gives
+// the handler an empty argument. Either bit in 0x24 also sets the bit read
+// by OptDirectToTrack.
 #include "game/cenvmap.h"
 #include "game/davmap.h"
 #include <string.h>

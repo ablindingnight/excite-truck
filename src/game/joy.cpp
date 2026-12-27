@@ -1,6 +1,9 @@
 // Joystick input: polls the four pads as the "JoyUpdate" background task and
 // turns button presses and stick directions into key events through two key maps, with key repeat.
 // Talks to: rjoy (Wii Remote), keybd (key queue), bg.
+// ReadJoyStatus copies a connected pad's status or clears the output.
+// UpdateMenuJoyPads uses the menu key map for all four pads.
+// ProcessPlayerInput does the same with the game key map.
 #include "game/bg.h"
 
 struct JoyStatus;

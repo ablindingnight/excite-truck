@@ -2,6 +2,8 @@
 // with parent inheritance, typed getters (int/float/bool/enum/scale/vector/point/matrix/real), '@'
 // child links and checksums. Byte-swapped and pointer-relocated in place on load.
 // Nearly every tunable in the game is one of these .val files. Talks to: res, locale, base64.
+// LoadValueTable panics on a missing table and TryLoadValueTable returns NULL.
+// Both panic on a version other than 11. FreeValueTable releases the resource.
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>

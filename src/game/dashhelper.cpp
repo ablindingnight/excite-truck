@@ -2,6 +2,9 @@
 // drawn, but nothing adds to it), the 3-2-1-GO countdown, text/rect/line/nine-slice drawing helpers, the per-view
 // screen layout and the menu sound player.
 // Talks to: gtext, gart, uidraw, mrender, model; used by the race HUDs, escape, cartags and the debug dashes.
+// DrawFormattedString queues text. QueueColoredRectangle adds a rectangle
+// when fewer than 256 are queued. FlushDashDrawing draws the rectangles
+// before it flushes the text.
 #include "game/mem.h"
 #include "game/vidsetup.h"
 #include <stdio.h>

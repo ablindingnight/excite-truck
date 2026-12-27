@@ -3,6 +3,9 @@
 // cache that streams the full-resolution level of big textures (".tm0") into a 1.5M SimpleHeap by
 // texture size and the smallest pixel footprint this frame (lower scores first); victims go two frames after last use.
 // Talks to: drtex (hardware objects), res, gndtex; used by all drawing code.
+// LoadTextureByName reuses a slot on a name and key match. gxForgetTexture
+// ignores -1 and drops a reference for a live slot. The shared path skips
+// ReleaseResource even on the last reference.
 #include "game/mrender.h"
 #include "game/drtex.h"
 #include <string.h>

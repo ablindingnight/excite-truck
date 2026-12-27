@@ -2,6 +2,9 @@
 // [PLAYER0-3]), read from text files ("version 2", "name value" lines) inside BOPT resources, kept in a
 // 'OPTs' save block, with change callbacks and per-identity clearing.
 // Talks to: res, mcsys, ident; read by nearly every system.
+// GetOrSetOptionFloat, SyncOptionInt and SyncOptionBool read stored settings
+// or store the supplied value on a miss. If the table is full, a miss changes
+// the first item's value and type under its existing section and name.
 #include "game/ident.h"
 #include "game/mem.h"
 #include <stdlib.h>

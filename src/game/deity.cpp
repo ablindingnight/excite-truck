@@ -3,6 +3,9 @@
 // line and the "bad_teleport" regions, lifting cars onto bridges), queues lap crossings in time order, ranks the
 // cars and locks the finish order, and runs the race intro countdown ("green flag").
 // Talks to: idealline, phystask, amaster, awards, arenabnd, carbody.
+// GetDeityCarByIndex and IsCarFinished use the same per-car array.
+// GetTimeToGreenFlag subtracts physics time from the green flag message
+// time without clamping the result.
 #include "game/amaster.h"
 #include "game/tunedash.h"
 #include "game/race.h"
