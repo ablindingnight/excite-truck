@@ -759,7 +759,7 @@ static inline void NormV2(V2* d) {
 
 
 // Respawns an active crush car near where it is (place is not used): RestoreDamage, then when it is over water or its
-// spot is blocked, launches it toward the search result if it is over water and outside the forbidden zone, or else
+// spot is not clear, launches it toward the search result if over water and outside the forbidden zone, or else
 // sets it at that spot 3 m up at 20 mph; otherwise it stays, at rest, set back on its wheels if tipped over.
 inline void CrushMaster::RespawnCarNearPlace(int car, int place) {
     f32 t;

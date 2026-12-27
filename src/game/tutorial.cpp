@@ -1048,7 +1048,7 @@ int HandleTutorialMenuChoice(int choice) { return HandleTutorialQuitChoice(choic
 
 namespace {
 
-// Path tokens test speed and direction only on entry. Sphere tokens use a distance test.
+// Collects active tokens for player cars: path tokens test speed/direction on entry only; others use radius.
 inline void Challenge::Collect(void) {
     int n;
     CarBody* car;

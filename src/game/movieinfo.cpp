@@ -1,6 +1,6 @@
 // Movie info: a stack of opened movies (the current one on top) with a "missing"
 // fallback, plus standalone movie handles.
-// MovieWidget in widgets.cpp uses MovieInfo for movies played through tevbink.
+// Main type: MovieInfo. Talks to: tevbink. Handles: MovieWidget; stack: credits, gamedo, mmain, popwarn, uiapi.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"

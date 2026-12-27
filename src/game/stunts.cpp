@@ -996,7 +996,7 @@ public:
 };
 }  // namespace
 
-// Each jump adds the new jump count. Top rank sets it to 1. Ground time over 0.8 s then clears it.
+// Rate adds ++jumps if Init or a jump boost set the flag. Top rank sets jumps to 1. Over 0.8 s grounded clears it.
 namespace {
 class JumpComboTracker : public CountTracker {
 public:
