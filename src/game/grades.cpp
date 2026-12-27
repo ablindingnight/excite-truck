@@ -19,6 +19,7 @@ const char* GetGradeDisplayName(int grade) {
     return gGradeIcons[grade];
 }
 
+// Looks up the exact grade name for IsChallengeContestPassed, returning -1 if no name matches.
 int FindGrade(const char* name) {
     for (int i = 0; i < NUM_GRADES; i++) {
         if (gGradeNames[i] != NULL && strcmp(gGradeNames[i], name) == 0) {

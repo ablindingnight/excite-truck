@@ -199,6 +199,7 @@ void ReleaseFlipBook(FlipBook* b) {
     }
 }
 
+// Finds the first loaded flipbook with a matching name for LoadFlipBookResource, ignoring case.
 FlipBook* FindFlipBookByName(const char* name) {
     for (FlipBook* b = gFlipBooks; b; b = b->next) {
         if (strcasecmp(name, b->name) == 0) {

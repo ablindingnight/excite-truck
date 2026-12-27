@@ -1029,6 +1029,7 @@ void InitVertexFormats(void) {
     ResetVertexFormatState();
 }
 
+// Releases the vertex format display list buffer for CleanupGraphicsAndDisplay and clears its cursor.
 void ShutdownVertexFormats(void) {
     DebugPrint("dr: vertex format dl took %d bytes for %d formats", gVertexFormatDLCursor - gVertexFormatDLBuffer,
                gVertexFormatCount);
@@ -1074,6 +1075,8 @@ void DrawColVtxTriangles(const void* vertices, int vertexCount, const u16* idx, 
     ResetVertexFormatState();
 }
 
+// Sets surface state for FlushRenderQueue and TexNode::DrawList, then chooses
+// two-pass drawing when render flag 8 is set or format-based drawing otherwise.
 void DrawSurfWithState(Surf* s) {
     SetSurfRenderState(s);
     if (gGxRenderFlags & 8) {

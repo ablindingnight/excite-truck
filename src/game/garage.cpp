@@ -340,6 +340,7 @@ inline const char* BarArt(int bar) {
     return a.art[b];
 }
 
+// Builds the paint list for SelectVehicleAndColor with one entry per colour of the chosen chassis.
 static inline SessionScreen* MakeColorList(CarPick& cars) {
     VehicleInfo* vehicle = FindVehicleNamed(cars.Chassis(), 0);
     SessionScreen* colors = CreateChassisList(vehicle->num_colors);
@@ -804,6 +805,8 @@ public:
 
 SessionScreen* CreateChassisList(int n) { return new ("ChassisList") ChassisList(n); }
 
+// Moves the strip a fifth of the way toward the selection and steps each slot
+// with UI frame time. CarSlotList uses the same logic in UpdateAnims.
 void SlotStrip::Update(void) {
     f32 dt = GetUIFrameTime();
     pos = pos + 0.2f * ((f32)sel - pos);

@@ -474,6 +474,7 @@ int HandleEscapeMenuChoice(int choice) {
     return 1;
 }
 
+// Track music key callback that restores the volume panel and its handlers.
 int HandleTrackMusicChoice(int choice) {
     SetGameMode(kModeVolumeDash);
     SetVolumeDashCallbacks(HandleVolumeDashChoice, gVolumeDashFromEscape ? DrawGameMode : NULL);
@@ -700,6 +701,7 @@ void game_loop(void) {
     }
 }
 
+// RunRace initializes both frame vectors to (DemoFar, 0, 0) before entering the race loop.
 void ResetRaceFrameStats(void) {
     lbl_8034F5F8.x = DemoFar;
     lbl_8034F5F8.z = 0.0f;

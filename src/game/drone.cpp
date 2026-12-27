@@ -178,6 +178,7 @@ template <class D, class E, int N> struct DronePools {
     void Draw(void);
     void Add(D* d);
     void InitPool(PoolT* p, const char* n);
+    // Finds the first pool with a matching name for Restock, Take and Add, ignoring case.
     PoolT* Find(const char* name) {
         for (int i = 0; i < count; i++) {
             if (strcasecmp(name, pools[i].name) == 0) {
@@ -365,6 +366,8 @@ void LinearDrone::Advance(f32 dt) {
 
 HermiteDrone::~HermiteDrone(void) {}
 
+// Sets up a Hermite drone for AddDrone with its path name and model,
+// an identity frame and segment -1.
 void HermiteDrone::Init(const TObj* track_obj, HermitePathData* drone_data) {
     name = drone_data->name;
     entry = 0;
@@ -588,6 +591,7 @@ LinearPathTMH::LinearPathTMH(void) {
     count = 0;
 }
 
+// Swaps the linear path name, key vectors, count and interval limits for fixup_display_list.
 void LinearPathTMH::Swap(TObj* track_obj) {
     LinearPathData* path_data = (LinearPathData*)track_obj->Data();
     SwapBytes16((u8*)path_data->name);
@@ -653,6 +657,7 @@ void HermitePathTMH::Init(TObj* track_obj) {
 }
 
 
+// At StartModelHandlers, requests a drone for each Hermite path marked to start at initialization.
 void HermitePathTMH::Apply(void) {
     HermiteEntry* path_entry = paths;
     for (int i = 0; i < count; path_entry++, i++) {
@@ -740,6 +745,7 @@ template <class D, class E, int N> void DronePools<D, E, N>::Take(E* data) {
     }
 }
 
+// TrackMod::Link adds the drone to its manager, creating and attaching the manager on first use.
 template <class MAN, class P> void DroneTMH<MAN, P>::Add(MList* scene, const TObj* track_obj, s32 id) {
     P* drone_data = (P*)track_obj->Data();
     if (!man) {
@@ -784,6 +790,7 @@ template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::Update(
 
 template <class D, class P, class PL, int M> int DroneMan<D, P, PL, M>::DrawPass(void) { return 3; }
 
+// Checks capacity for DroneTMH::Add, then initializes the next drone and adds it to the pools.
 template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::AddDrone(TObj* track_obj, P* drone_data) {
     if (count >= M) {
         GamePanic("path: exceeded total drone limit");

@@ -324,6 +324,8 @@ void BindGroundFanVerts(void* verts, int n) {
     }
 }
 
+// Ground materials, object fans and strips start with no bound vertices,
+// one base texture layer and TEV state marked dirty.
 void BeginGroundTextureState(void) {
     gBoundGroundVerts = 0;
     gBoundGroundVertCount = 0;
@@ -350,6 +352,8 @@ void SetGroundTextureSlot(int i, GXTex* t) {
     gGroundTevDirty = 1;
 }
 
+// Starts the ground pass for DrawUIGround and DrawGround with depth testing,
+// depth writes and an unlit vertex colour channel.
 void BeginGroundDraw(void) {
     UseGxLightSet(0);
     DrawColVtxTriangles(0, 0, 0, 0);

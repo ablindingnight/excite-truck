@@ -105,6 +105,8 @@ static inline f32 Smooth(f32 a) {
 
 EngineSound* CreateEngineSound(CarBody* car) { return new ("eng_snd") EngineSound(car); }
 
+// Background task for EngineSound::StartFadeTask. Fades toward zero while
+// waiting on loading or after the arena ends, otherwise toward engine volume.
 void UpdateEngineSoundFade(void) {
     int quiet = IsLoadingWaiting() || IsArenaOver();
     if (quiet) {
@@ -114,6 +116,8 @@ void UpdateEngineSoundFade(void) {
     }
 }
 
+// When CarBody releases its engine sound, deletes the sample sounds and
+// removes the fade task if this was the last instance.
 EngineSound::~EngineSound(void) {
     for (int i = 0; i < count; i++) {
         delete samples[i].snd;

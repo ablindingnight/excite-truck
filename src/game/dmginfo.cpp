@@ -60,6 +60,7 @@ void InitializeDamageSlots(void) {
     }
 }
 
+// Updates all four damage slots per race car slot for UpdatePhysicsTick.
 void UpdateDamageSlots(void) {
     for (int i = 0; i < kRaceCarSlots; i++) {
         DmgCar* car_info = &gDamageCarInfo[i];

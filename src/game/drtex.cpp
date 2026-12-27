@@ -520,6 +520,7 @@ void ReleaseTextureResources(GXTex* t) {
     }
 }
 
+// Checks whether any of the 450 GX texture slots is free for StartMipLoad.
 int HasFreeTextureSlot(void) {
     for (int i = 0; i < 450; i++) {
         if (!gGxTextureList[i].used) {

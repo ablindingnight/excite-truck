@@ -445,6 +445,7 @@ void CheckNoField(const char* key, ValueNode* node, const char* what) {
     }
 }
 
+// Loads, records and parses a value table for LoadEves only if the name is non-null and the resource exists.
 void LoadEveFile(const char* name) {
     if (name != NULL && ResourceExists(name)) {
         ValueTable* table = LoadValueTable(name);

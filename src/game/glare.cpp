@@ -85,6 +85,7 @@ void InitializeBlurTexture(void) {
     gBlurTexture = new ("blur_tex") BlurTex(gBlurWidth, gBlurHeight, 1);
 }
 
+// Frees the blur image and texture for CleanupGraphicsAndDisplay and clears the global pointer.
 void ClearBlurTexture(void) {
     BlurTex* t = gBlurTexture;
     if (t) {
@@ -152,6 +153,7 @@ void SetupGlareDraw(void);
 void EndGlare(void);
 void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k);
 
+// DrawGlare starts its passes only if a streak has power above 0.01.
 static inline int AnyGlare(void) {
     for (int i = 0; i < gGlareStreaks.count; i++) {
         if (gGlareStreaks.s[i].power > 0.01f) {

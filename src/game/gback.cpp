@@ -84,6 +84,8 @@ void DeallocateBackgrounds(void) {
     }
 }
 
+// Finds the first tracked background by name, ignoring case.
+// CreateBackgroundWithTexture discards the result.
 BackNode* FindBackgroundNodeByName(const char* name) {
     for (BackNode* n = gBackgroundTrackerList; n; n = n->next) {
         if (!strcasecmp(n->bg->name, name)) {
@@ -333,6 +335,8 @@ void UpdateBackgroundMatrix(Background* bg, f32 dt) {
     bg->mtx.rot.z = z;
 }
 
+// CreateBackgroundWithTexture resets the transform, colour, tint and motion
+// when the name differs from the saved background.
 void InitializeBackgroundMatrix(Background* bg) {
     bg->mtx.Identity();
     bg->color = 0xFF000000;

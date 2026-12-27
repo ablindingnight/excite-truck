@@ -74,6 +74,7 @@ FXElem* CreateFlipBookElem(ValueNode* node);
 
 
 
+// Builds a flipbook element for CreateElem and returns null after deleting an invalid element.
 FXElem* CreateFlipBookElem(ValueNode* node) {
     FXElem* elem = new ("FlipBookElem") FlipBookElem(node);
     if (elem && !elem->IsValid()) {

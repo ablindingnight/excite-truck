@@ -303,6 +303,7 @@ int IsChallengePathDoneInSlot(int i, int slot) {
 
 int IsChallengePathDone(int i) { return IsChallengePathDoneInSlot(i, IdentGetCurrentSlot()); }
 
+// IsCareerPathPassed succeeds if every bracket passes, including when the path is empty.
 bool IsPathPassed(IPath* p) {
     for (int i = 0; i < p->Count(); i++) {
         if (!p->Get(i)->Passed()) {
@@ -477,6 +478,7 @@ Oracle::Oracle(s32 d) {
     LoadBracketEventGoals(1, "ep_chal.val");
 }
 
+// On the last ReleaseEventPathOracle, clears the contest and bracket counts and frees the value tables.
 Oracle::~Oracle(void) {
     contests.count = 0;
     brackets.count = 0;

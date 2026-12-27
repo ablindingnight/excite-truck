@@ -323,6 +323,8 @@ void EfxInfo::SetupExhaustEffects(s32 model, u32 flags) {
     }
 }
 
+// Checks for a child key for AddCarEfxLight and EngineFireMan, replacing spaces
+// with underscores. A missing model node returns zero.
 int CheckEffectKeyExists(EfxInfo* model, const char* key) {
     char buf[64];
     CopyWithUnderscores(buf, 64, key);

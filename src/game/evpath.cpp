@@ -836,6 +836,8 @@ public:
         }
         return br->Get(i);
     }
+    // The cup screen's bracket view passes only if every contest returned by Get
+    // passes, including any substitute at the selected index.
     virtual int Passed(void) {
         for (int i = 0; i < Count(); i++) {
             if (!Get(i)->Passed()) {
@@ -845,6 +847,7 @@ public:
         return 1;
     }
     virtual int Open(void) { return br->Open(); }
+    // EvCupBar sets its perfect flag from the Done state of all contests in the view, including any substitute.
     virtual int AllDone(void) {
         for (int i = 0; i < Count(); i++) {
             if (!Get(i)->Done()) {
@@ -1045,6 +1048,7 @@ int CanLeaveEventScreen(int) {
     return 0;
 }
 
+// Accepts Enter on the cup event screen only when the selected bar is registered and has a contest.
 int CheckContestEvent(int) {
     int i = gEventBars.Find(gSelectedEventBar);
     if (i >= 0 && gEventBars[i]->contest) {
@@ -1442,6 +1446,8 @@ inline void EvEventBar::Update(void) {
 }
 
 
+// Grade and completion checks use the running score capped at the tally target,
+// or the underlying contest's best score without a tally.
 inline int ScoreAccumulator::Best(void) const {
     if (tally) {
         s32 v = (s32)((f32)tally->from + tally->acc);

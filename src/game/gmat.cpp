@@ -260,6 +260,8 @@ inline const char* GMat::LayerName(int i) {
     return "<unknown>";
 }
 
+// Loads the world and ocean maps for the GMat constructor, reusing the world map
+// when the ocean texture load returns -2.
 inline void GMat::LoadMaps(ValueNode* node) {
     name = node->GetValue("name");
     worldmap = LoadGroundTexture(node->GetString("worldmap", 0));

@@ -242,6 +242,8 @@ s32 FindFirstFile(const char* pattern, char* name, s32 n) {
     return -1;
 }
 
+// Advances the default file search for TocLib::Reload and LoadBrushFiles.
+// A missing finder triggers a panic.
 s32 FileFindNext(s32 handle, char* name, s32 n) {
     FileFinder* finder = GetDefaultFileFinder();
     if (finder) {
@@ -251,6 +253,7 @@ s32 FileFindNext(s32 handle, char* name, s32 n) {
     return 0;
 }
 
+// Closes the search handle for TocLib::Reload and LoadBrushFiles through the default finder.
 void FileFindClose(s32 handle) {
     FileFinder* finder = GetDefaultFileFinder();
     if (finder) {

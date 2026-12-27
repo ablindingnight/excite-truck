@@ -35,6 +35,7 @@ void GetMouseState(s32* mouse_x, s32* mouse_y, s32* buttons) {
 
 int IsEventQueueEmpty(void) { return gEventQueueHead == gEventQueueTail; }
 
+// PollQueuedEvent reads the queue head and advances it modulo 16 only when an event is available.
 int PopQueuedEvent(CursorState* out) {
     if (!IsEventQueueEmpty()) {
         *out = gEventQueue[gEventQueueHead];

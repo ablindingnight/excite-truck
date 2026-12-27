@@ -731,6 +731,7 @@ void NonUniformFabricMan::Update(MList* ctx) {
     }
 }
 
+// Draws the visible meshes for NonUniformFabricInst::Draw.
 void NonUniformFabricMan::Draw(void) {
     int i;
     for (i = 0; i < count; i++) {

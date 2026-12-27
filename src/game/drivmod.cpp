@@ -34,6 +34,7 @@
 const char* gDriverModelName;
 RVec3 gMissingHelperPos(0.0f, 0.0f, 0.0f);
 
+// Returns a named joint position for CreateDriverModel, or the fallback position if the joint is missing.
 ValVec3* GetDriverHelperPos(int skel, const char* name) {
     ValMatrix* bone;
     if (!FindJointMatrixByName(skel, name, &bone)) {
