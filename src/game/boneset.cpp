@@ -37,6 +37,8 @@ void ReleaseBoneSet(BoneSet* set) {}
 
 s32 GetBoneCount(BoneSet* set) { return set->n; }
 
+// CreateFullBodyDriverModel, CreateDriverModel and DrawDriverModel copy all
+// bones here and get the count after the copy.
 void CopyBoneSet(const BoneSet* set, Bone* out, s32* n) {
     int nb = set->n;
     for (int i = 0; i < nb; i++) {

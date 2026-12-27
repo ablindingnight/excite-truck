@@ -137,6 +137,8 @@ static inline s32 NoModel(void) { return -1; }
 
 struct TextElem;
 
+// FinishAnimation::Release and BetaMaster::UnloadOverlays delete a non-null
+// object here and clear the pointer.
 template <typename T>
 static inline void SafeDelete(T*& p) {
     if (p) {
@@ -264,6 +266,8 @@ struct PlaceBonus {
             n = 1;
         }
     }
+    // Destroying a BetaCar's result frees the place bonus array and zeros the
+    // pointer and count if the array exists.
     ~PlaceBonus(void) {
         if (table) {
             delete[] table;
@@ -911,6 +915,8 @@ struct RaceTimer {
         return MaxF(0.0f, l);
     }
     int Expired(void) const { return now > limit; }
+    // BetaMaster::Update sets the time left to the finish timeout here unless
+    // less time remains. Only that shorter case returns zero.
     int Extend(void) {
         if (!Finishing()) {
             limit = now + finishTimeout;
@@ -2020,6 +2026,8 @@ void BetaCar::DrawBonusStar(ILayout* layout, int n) {
     }
 }
 
+// Retirement marks the result DNF before Finish. The awards system ignores
+// the elapsed time because Retire passes zero for valid.
 void BetaCar::Retire(void) {
     f32 left;
     result.dnf = 1;
@@ -2116,6 +2124,8 @@ void AwardBetaCar(int id, int kind, f32 v) {
     }
 }
 
+// During turbo, PreStep requests stunt reentry when no tracker reports active turbo.
+// The test also returns zero without a master.
 s32 GetBetaMeterTotal(int id) {
     BetaMaster* master = gBetaMaster;
     if (master) {
@@ -2240,6 +2250,7 @@ inline void FinishAnimation::Create(void) {
     Setup();
 }
 
+// InitRaceOverlays creates both finish animations here, then loads the coins layout.
 inline void BetaMaster::LoadOverlays(void) {
     int i;
     for (i = 0; i < ARRAY_COUNT(anims); i++) {
@@ -2322,6 +2333,8 @@ extern f32 hispeedThresh;  // high-speed threshold
 extern f32 scoreFactor;  // score factor
 
 
+// ShutdownRaceOverlays deletes the coins layout, then releases finish
+// animations 1 and 0 in that order.
 inline void BetaMaster::UnloadOverlays(void) {
     int i;
     SafeDelete(coins.obj);
@@ -2424,6 +2437,8 @@ inline void BetaMaster::LoadPuddles(void) {
     }
 }
 
+// LoadArenaMaster tries event triggers if the trigger file fails to load.
+// Both paths try to load puddles.
 inline void BetaMaster::Load(void) {
     LoadInfo();
     if (!LoadTriggers()) {
@@ -3321,6 +3336,8 @@ inline int BetaMaster::IsDone(void) const {
     return r;
 }
 
+// InitDeity gets a challenge task manager here if available, otherwise the
+// result of GameMode::CreateSubTaskMgr.
 inline CSubTaskMgr* BetaMaster::CreateDeityTaskMgr(void) {
     CSubTaskMgr* p = CreateChallengeSubTaskMgr();
     if (p) {
@@ -3702,6 +3719,8 @@ inline void BetaMaster::Hit(Body* body, int car) {
     }
 }
 
+// NotifyAllListeners adds a point or invincibility token here when the body
+// has the matching key. Points take priority if both keys exist.
 inline void BetaMaster::Added(Body* body) {
     if (body->Desc()->Has("points")) {
         pointTokens.Push(new ("pointtoken") PointToken(body));

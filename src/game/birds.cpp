@@ -140,6 +140,7 @@ void LoadBirdFlocks(void) {
     }
 }
 
+// FreeFlocks unloads each flock's models here, then clears its model and bird lists.
 inline Flock::~Flock(void) {
     for (int j = 0; j < models.count; j++) {
         mrModelUnload(models[j]);

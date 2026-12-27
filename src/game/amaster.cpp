@@ -210,6 +210,8 @@ int DrawArenaPreRace(void) { return gCurrentArenaMaster->DrawPreRace(); }
 
 int DrawArenaIntro(int player) { return gCurrentArenaMaster->DrawIntro(player); }
 
+// ResultsOverlay::Draw gets the master's result unless a tutorial is active.
+// Drawing the tutorial returns one to skip the usual times page.
 int DrawArenaTimesPage(void) {
     if (IsTutorialTaskActive()) {
         DrawTutorial();
@@ -218,6 +220,8 @@ int DrawArenaTimesPage(void) {
     return gCurrentArenaMaster->DrawTimesPage();
 }
 
+// ResetDeity uses the tutorial intro time during a tutorial and the master's
+// intro time otherwise.
 f32 GetArenaIntroTime(void) {
     if (IsTutorialTaskActive()) {
         return GetTutorialIntroTime();

@@ -53,6 +53,7 @@ void LoadBoatData(void) {
     }
 }
 
+// ShutdownGroundVis unloads the boat models here and resets the count.
 void UnloadBoatModels(void) {
     int i;
     for (i = 0; i < gBoats.count; i++) {

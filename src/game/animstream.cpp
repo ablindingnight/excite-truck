@@ -342,6 +342,8 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
     }
 }
 
+// DrawTrackObjects combines the bone and object transforms here and submits
+// the bone command with mask -1. DrawModelMasked tests visibility.
 void DrawAnimInst(AnimInst* a, const ValMatrix* m) {
     ValMatrix mat;
     ValMatrix out;
@@ -350,6 +352,8 @@ void DrawAnimInst(AnimInst* a, const ValMatrix* m) {
     DrawModelMasked(a->model, &out, bone_command, -1);
 }
 
+// UpdateTrackAnimsAndSounds gets true only with a resource and both the frame
+// count and duration reached.
 int IsAnimInstFinished(AnimInst* a) {
     AnimRes* resource = a->res;
     if (resource) {

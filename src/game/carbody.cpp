@@ -2303,6 +2303,8 @@ int CarBody::CanBeDamaged(void) {
     return GetGameMode()->CanCarBeDamaged(index);
 }
 
+// ResetBody, OnImpulse, SetState, ResetTrailer and Trailer::Update reset the
+// timer here. Only a stuck body clears the stuck and mass-list flags.
 void CarBody::ClearStuck(void) {
     if (stuck) {
         stuck = 0;
@@ -2677,6 +2679,8 @@ void CarBody::SetLink(u32 v) { link = v; }
 // A quantized value v (0..q) back to lo..hi.
 static inline f32 PkUnpack(u32 v, f32 q, f32 lo, f32 hi) { return LerpRange(0.0f, q, lo, hi, v); }
 
+// CarBody::ApplyPackets copies four bytes each for the previous X and Z
+// before updating the ground height hint.
 static inline void PkCopy(void* dst, const void* src, int n) {
     u8* dst_byte = (u8*)dst;
     const u8* src_byte = (const u8*)src;
@@ -2819,6 +2823,8 @@ s32 CarBody::FillPacket(RPacket* pk_) {
     return 0x44;
 }
 
+// This CollVolume override draws the body particle system's sticks with an
+// identity matrix if the system exists.
 void CarBody::Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* by) {
     ValMatrix m;
     m.Identity();

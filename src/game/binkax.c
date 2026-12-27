@@ -107,6 +107,8 @@ static s32 GoodGetCurrentPosition(void **voices) {
     return current;
 }
 
+// try_a_mix and Pause set ending to one, resume the voices and save the
+// current position and time.
 static void start_streaming(void *voices) {
     StreamTrack *track = (StreamTrack *)((u8 *)voices - offsetof(StreamTrack, voices));
     track->ending = 1;

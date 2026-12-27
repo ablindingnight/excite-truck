@@ -298,6 +298,8 @@ void InitAwards(void) {
     DisableHumanAwards();
 }
 
+// ResetRacePhysics resets stats and disables human awards here outside the E3
+// demo and tutorial tasks.
 void ResetAwardsForRace(void) {
     if (Disabled()) {
         return;
@@ -353,6 +355,8 @@ void SubmitAwards(void) {
     SubmitAwardScore();
 }
 
+// CleanupRaceSession clears the awards init flag and frees the stats module
+// here unless the E3 demo or a tutorial task is active.
 void ShutdownAwards(void) {
     if (Disabled()) {
         return;
@@ -726,6 +730,8 @@ void CreateStatsModule(void) {
 
 void ResetStatsModule(void) { gStatsModule->Reset(); }
 
+// DisableAwardsForCar and DisableHumanAwards turn off awards for an active
+// car's slot. Inactive cars leave the slot flags alone.
 void DisableCarAwards(int car) {
     StatsModule* m = gStatsModule;
     int slot = CarSlot(car);
@@ -734,6 +740,7 @@ void DisableCarAwards(int car) {
     }
 }
 
+// EnableAwardsForCar clears awardsOff for an active car's slot and ignores inactive cars.
 void EnableCarAwards(int car) {
     StatsModule* m = gStatsModule;
     int slot = CarSlot(car);
@@ -798,6 +805,8 @@ void FreeStatsModule(void) {
 // Lets the handler array's own Find search by stat type.
 inline int operator==(StatHandler* handler, StatType type) { return IsStatHandlerOfType(handler, type); }
 
+// PushAwardIntStat, PushStatReal and PushCarRaceTime get the handler index
+// for a stat type. A missing handler calls GamePanic.
 static inline int FindHandler(StatsModule* m, StatType type) {
     int i = m->handlers.Find(type);
     if (i < 0) {

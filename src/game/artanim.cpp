@@ -147,6 +147,7 @@ ValueBinding* FindArtMapEntry(ValueBinding* tab, const char* name, int id) {
     return 0;
 }
 
+// LoadArtAnim reads a text colour in hexadecimal after a leading #, or -1 on failure.
 int ParseHexColor(const char* text) {
     int color = 0;
     if (sscanf(text, "#%x", &color) == 1) {
@@ -217,6 +218,8 @@ f32 GetArtNodeTime(ValueNode* n, ValueNode* named, const f32* base) {
 
 f32 ArtGetKeyTime(ValueNode* n, ValueNode* named, const f32* base) { return GetArtNodeTime(n, named, base); }
 
+// InitEfxSystems starts the art timer and clears elapsed time, selection and
+// the animation count.
 void ResetArtTiming(void) {
     gArtAnimCount = 0;
     gArtTimingStart = GetMilliseconds();
@@ -643,6 +646,8 @@ ArtAnimManager::ArtAnimManager(int n) {
     t = gPhysicsTime;
 }
 
+// ZoneHud::Clear, FinishAnimation::Release, ChallengeResults::Unload and
+// ClearAwardDisplayObjects release animations in reverse order, then delete the list.
 ArtAnimManager::~ArtAnimManager(void) {
     for (int i = list->Count(); i-- > 0;) {
         ReleaseArtAnim(list->At(i)->anim);
@@ -703,6 +708,8 @@ void ArtAnimManager::StopAll(void) {
     }
 }
 
+// ZoneMaster::HandleKey and ChallengeResults::SkipTimeBonus set the start
+// of each active animation to t minus its length.
 void ArtAnimManager::SkipToEnd(void) {
     for (int i = 0; i < list->count; i++) {
         if (list->data[i].active) {

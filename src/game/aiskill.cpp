@@ -296,6 +296,7 @@ void ClearAiSkillActive(void) { gAiSkillActive = 0; }
 
 SkillEntry* GetSkillEntry(int i) { return &gSkillOverrides.entries[i]; }
 
+// PickAiRaceLineTime uses the second float of the type-0 line extension, or 60 if absent.
 f32 GetCarRaceLineTime(int car) {
     ResExt* line_ext = FindIdealLineExtType0(GetDeityCar(car)->Line()->line);
     if (line_ext) {
@@ -334,6 +335,8 @@ void ParseAIStrength(s32* lvl, f32* frac, s32 strength) {
     }
 }
 
+// GetAiDriverSkill gets race skill times gDroneSpeed. Attract mode uses
+// 1 minus 0.01 times the car index.
 f32 GetAiRaceSkill(int car) {
     if (gAiAttractMode) {
         return 1.0f - 0.01f * car;

@@ -327,6 +327,8 @@ void SetSplitScreenView(CamView* p, int idx) {
     p->y = h * (idx % rows);
 }
 
+// UpdateCameraTracking clamps the near plane from 3 to 0.5 over 22.5 to 67.5
+// degrees of FOV. The far plane scales to 80% unless there is one physics view.
 void SetViewClipPlanes(CamView* p) {
     f32 t = InvLerp(DegToRad(22.5f), DegToRad(67.5f), p->fov);
     f32 c = Clamp01(t);
@@ -655,6 +657,8 @@ void HandleCrashCameraEffect(CamRec* c) {
     c->pose = f;
 }
 
+// UpdateCameraMode combines the free camera pose with the car frame and copies
+// the camera FOV. Reset makes the free pose identity first.
 void ApplyFreeCamPose(CamRec* c) {
     if (c->reset) {
         gFreeCamPose.Identity();

@@ -217,6 +217,8 @@ void LoadEventTable(EventInfo* ev) {
     gArenaEventNode = ev->node;
 }
 
+// WorldEndCommon frees the bounds table if present and clears the event node
+// and path. The table pointer stays unchanged.
 void FreeArenaBounds(void) {
     if (gArenaBoundTable) {
         FreeValueTable(gArenaBoundTable);

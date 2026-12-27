@@ -158,6 +158,8 @@ int GetAIYieldState(AIDriver* d, int car) {
     return 0;
 }
 
+// ApplyAiSideClearance gets one and clears talk.car to 0xFF on a byte match,
+// or gets zero without a change.
 int ClearAiTalkCar(AIDriver* driver, int car) {
     if (driver->talk.car == (u8)car) {
         driver->talk.car = 0xFF;
@@ -180,6 +182,7 @@ void CountAIFollower(AIDriver* d, int car) {
     }
 }
 
+// The disabled follow path checks the target driver's talk.f2 here. An empty slot gives zero.
 int GetAiTalkFlag(AIDriver* d, int car) {
     AIDriver* driver = gAiDrivers[car];
     if (driver) {
@@ -423,6 +426,8 @@ void AIDriver::Stop(void) {
     body->nAdded = body->nSub;
 }
 
+// SpringCar and HybridDriver delete through IDriver. Index -1000 skips
+// the slot clear. The live driver count always drops.
 AIDriver::~AIDriver(void) {
     s32 id = index;
     if (id != -1000) {
@@ -648,6 +653,8 @@ void SetAiBrakeInput(AIDriver* driver, f32 brake) {
     driver->body->SetBrake(driver->ctl.brake);
 }
 
+// AIDriver::Connect, UpdateAIDrivingConditions and UpdateAiCarControls set yaw
+// damping here. kAiSteerDamp keeps it on even for a zero request.
 void SetAiSteerDamping(AIDriver* driver, int on) {
     if ((driver->flags & kAiSteerDamp) || on) {
         driver->body->steerYawDamping = 1;

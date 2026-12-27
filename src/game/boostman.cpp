@@ -87,6 +87,7 @@ struct PlayerBoost {
         car = -1;
         Clear();
     }
+    // PlayerBoost::Reset clears the flag, both colours and the timer here and sets last to -1.
     void Clear(void) {
         flag = 0;
         color0 = 0;
