@@ -782,6 +782,7 @@ s32 BinkDoFrame(StreamPlayer *player) {
     }
     player->unk2F8 = 0;
     player->reader.working = 1;
+    // Walk the timing history backward and seed the previous slot one frame earlier on the first decode
     player->frameStart = RADTimerRead();
     old = player->histPos;
     if (--player->histPos < 0) {
@@ -810,6 +811,7 @@ s32 BinkDoFrame(StreamPlayer *player) {
     if (player->done) {
         return 1;
     }
+    // Skip unselected audio packets by size and suspend the callback once for the selected data
     for (i = 0; i < player->numAudio; i++) {
         size = *(u32 *)data;
         data += 4;
@@ -846,6 +848,7 @@ s32 BinkDoFrame(StreamPlayer *player) {
                         player->tracks[j].readPtr -= player->tracks[j].ringSize;
                     }
                 }
+                // Count the new bytes once, then split the copy only if it crosses the ring end
                 level = OSDisableInterrupts();
                 t = &player->tracks[j];
                 t->available += len;
@@ -870,6 +873,7 @@ s32 BinkDoFrame(StreamPlayer *player) {
     if (locked) {
         RADCB_resume_callback(gBinkCallbackHandler, player->queue);
     }
+    // Charge the audio work to idle time and start the decode timer at the video pass
     now = RADTimerRead();
     if (player->decode_video && player->video) {
         u32 set;

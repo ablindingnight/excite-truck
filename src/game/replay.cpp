@@ -409,6 +409,7 @@ void RunDebugReplay(void) {
         ResetTransformMatrix(&cam);
         SetRenderCamera(&cam);
         SetupCameraProjection(1.0f, 1000.0f, DegToRad(kDefaultFovDeg));
+        // Hide the time and recording overlay only while a running movie is inside the inclusive A/B range
         f32 a = 0.0f;
         f32 b = 0.0f;
         GetScriptMovieRange(&a, &b);
@@ -486,6 +487,7 @@ void RunDebugReplay(void) {
                 }
                 SetFreezeRequested(0);
                 break;
+            // Single-step resumes now and pauses again after the next video frame
             case 's':
                 resume = 1;
                 SetFreezeRequested(0);

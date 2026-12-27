@@ -2524,6 +2524,7 @@ void cftf1st(int n, f32 *a, f32 *w)
     wd3r = 1;
     wd3i = 0;
     k = 0;
+    // Use interpolated twiddles at j and the next table values at j + 2
     for (j = 2; j < mh - 2; j += 4) {
         k += 4;
         wk1r = csc1 * (wd1r + w[k]);
@@ -2577,6 +2578,7 @@ void cftf1st(int n, f32 *a, f32 *w)
         x0i = y1i - y3r;
         a[j3 + 2] = wd3r * x0r + wd3i * x0i;
         a[j3 + 3] = wd3r * x0i - wd3i * x0r;
+        // Swap the twiddle components for the two mirrored positions
         j0 = m - j;
         j1 = j0 + m;
         j2 = j1 + m;
@@ -2622,6 +2624,7 @@ void cftf1st(int n, f32 *a, f32 *w)
         a[j3 - 2] = wd3i * x0r + wd3r * x0i;
         a[j3 - 1] = wd3i * x0i - wd3r * x0r;
     }
+    // Finish the three butterflies at mh - 2, mh and mh + 2
     wk1r = csc1 * (wd1r + wn4r);
     wk1i = csc1 * (wd1i + wn4r);
     wk3r = csc3 * (wd3r - wn4r);
@@ -2732,6 +2735,7 @@ void cftb1st(int n, f32 *a, f32 *w)
     wd3r = 1;
     wd3i = 0;
     k = 0;
+    // Use interpolated twiddles at j and the next table values at j + 2
     for (j = 2; j < mh - 2; j += 4) {
         k += 4;
         wk1r = csc1 * (wd1r + w[k]);
@@ -2785,6 +2789,7 @@ void cftb1st(int n, f32 *a, f32 *w)
         x0i = y1i - y3r;
         a[j3 + 2] = wd3r * x0r + wd3i * x0i;
         a[j3 + 3] = wd3r * x0i - wd3i * x0r;
+        // Swap the twiddle components for the two mirrored positions
         j0 = m - j;
         j1 = j0 + m;
         j2 = j1 + m;
@@ -2830,6 +2835,7 @@ void cftb1st(int n, f32 *a, f32 *w)
         a[j3 - 2] = wd3i * x0r + wd3r * x0i;
         a[j3 - 1] = wd3i * x0i - wd3r * x0r;
     }
+    // Finish the three butterflies at mh - 2, mh and mh + 2
     wk1r = csc1 * (wd1r + wn4r);
     wk1i = csc1 * (wd1i + wn4r);
     wk3r = csc3 * (wd3r - wn4r);
@@ -3405,6 +3411,7 @@ void cftf161(f32 *a, f32 *w)
     x0i = x1i - x3r;
     y15r = wk1r * x0r - wk1i * x0i;
     y15i = wk1r * x0i + wk1i * x0r;
+    // Write the four output groups in reverse order, starting with a[24..31]
     x0r = y12r - y14r;
     x0i = y12i - y14i;
     x1r = y12r + y14r;
@@ -3586,6 +3593,7 @@ void cftf162(f32 *a, f32 *w)
     y11i = x1i + x2i;
     y15r = x1r - x2r;
     y15i = x1i - x2i;
+    // Combine each group of four complex y values into eight consecutive output floats
     x1r = y0r + y2r;
     x1i = y0i + y2i;
     x2r = y1r + y3r;
@@ -4076,6 +4084,7 @@ void fastidct8x8d(u8 *dst, s32 stride, s16 *block, const s32 *quant) {
     stride2 = stride * 2;
     t = tmp;
 
+    // Pass 1 transforms columns and copies the dequantized top value down each DC-only column
     for (i = 0; i < 8; i++) {
         if ((block[8] | block[16] | block[24] | block[32] | block[40] | block[48] | block[56]) == 0) {
             s32 dc = (block[0] * quant[0]) >> 11;
@@ -4369,6 +4378,7 @@ void ReadBPLossless(s16 *block, BitReader8011 *bits) {
     next = bits->next;
     value = bits->value;
     BINK_GETBITS(planes, 4);
+    // Pack the coefficient index above a two-bit operation tag
     start = &list[68];
     start[0] = (4 << 2) + 0;
     start[1] = (24 << 2) + 0;
@@ -4403,6 +4413,7 @@ void ReadBPLossless(s16 *block, BitReader8011 *bits) {
                         *p = 0;
                         e = e >> 2;
                         p++;
+                    // Decode four coefficients and put each escape at the front of the list for a later plane
                     group4:  // case 0 jumps here too
                         BINK_GETESC(esc, v, width);
                         if (esc) {
@@ -4451,6 +4462,7 @@ void ReadBPLossless(s16 *block, BitReader8011 *bits) {
         }
         mask >>= 1;
     }
+    // Read only the sign for each new nonzero value on the last plane
     if (planes != 0) {
         p = start;
         while (p < end) {
@@ -4519,6 +4531,7 @@ void ReadBPLossless(s16 *block, BitReader8011 *bits) {
     bits->value = value;
     bits->count = avail;
 
+    // Restore natural order in pairs after copying the first AC value separately
     block[1] = tmp[1];
     ((u32 *)block)[1] = ((u32 *)tmp)[2];
     ((u32 *)block)[2] = ((u32 *)tmp)[4];

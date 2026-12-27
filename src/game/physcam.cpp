@@ -534,6 +534,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
             // Interpolate moving TV cameras along track longitude, then apply camera shake and FOV easing.
             if (tv->moves) {
                 CamRegion* r = &gCamRegions[idx];
+                // Try two longitude ranges in order, allowing either to cross the lap boundary
                 if (gCamRegionsUseLongitude) {
                     f32 f = 0.0f;
                     f32 h = gCamRegionLongitude;

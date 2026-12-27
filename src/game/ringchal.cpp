@@ -1471,6 +1471,7 @@ inline void RingChalMaster::DrawRings(void) const {
                 if (n > arena.stats->At(i)->best) {
                     n = arena.stats->At(i)->best;
                 }
+                // Stars line up first, then leave for the counter at 0.05-second intervals
                 a = 0.2f + 0.05f * arena.stats->At(i)->best;
                 b = 0.25f + 0.05f * arena.stats->At(i)->best;
                 if (dt < b + (0.3f + a)) {

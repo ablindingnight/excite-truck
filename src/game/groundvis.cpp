@@ -270,6 +270,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
     }
     u16 id;
     u16* e;
+    // Blend the fan center from the morph corner while keeping the original center for object placement
     if (1.0f != alpha) {
         RVec3 from;
         e = n->edge[n->morph_corner];
@@ -291,6 +292,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
     }
     InitGroundBatch(&buf, id);
 
+    // Reuse the preceding and following edges' corner indices before allocating missing vertices
     u16 prev = n->edge[3][0];
     for (i = 0; i < 4; i++) {
         e = n->edge[i];
@@ -355,6 +357,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
                 *last = AddGroundVertexAt(n->x + step * endX[i], n->y + step * endY[i]);
             }
         }
+        // Walk the last two edges backward so all four sides wind around the fan in order
         if (i < 2) {
             for (int j = 0; j < n->size; j++) {
                 if (*e == 0xFFFF) {
@@ -381,6 +384,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
     StoreGroundBatchCount(&buf);
     EndGroundBatch(gGroundMaterial, cell, &buf, GetGroundNodeHalfSize(n), alpha);
 
+    // Place objects from the center and two adjacent corners, fading only entries from index used onward
     if (bag && (GetGroundNodeHalfSize(n) < 8 || (GetGroundNodeHalfSize(n) == 8 && n->blend > 0.5f))) {
         int material_index = GetFanCellMaterialIndex(cell);
         for (int j = 0; j < GetSkagPointCount(bag); j++) {

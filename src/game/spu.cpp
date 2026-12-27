@@ -882,6 +882,7 @@ void UpdateSpuVoices(void) {
         }
         bool muted = IsHomeButtonActive() || IsDiscErrorActive();
         level = OSDisableInterrupts();
+        // Acknowledge a fresh start now and load the sample on a later update
         for (i = 0, off = 0; i < 0x20; i++, off += sizeof(SpuVoice)) {
             v = (SpuVoice *)((unsigned char *)gSpuVoices + off);
             wasPlaying = v->wasPlaying;
@@ -902,6 +903,7 @@ void UpdateSpuVoices(void) {
                 if (v->start && v->play) {
                     v->start = 0;
                     wasPlaying = 0;
+                    // AX counts PCM addresses in halfwords and ADPCM addresses in nibbles
                     s = v->sample;
                     if (s->type == 0 && !s->adpcm) {
                         AXPBADDR addr;
@@ -1014,6 +1016,7 @@ void UpdateSpuVoices(void) {
                     AXSetVoiceSrcType(v->vpb, 1);
                     AXSetVoiceSrc(v->vpb, &src);
                 }
+                // HOME and disc errors zero both the playback rate and the volume
                 if (v->play) {
                     AXPBVE ve;
                     AXPBMIX mix;

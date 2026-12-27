@@ -1980,6 +1980,7 @@ void SphereGroup::Collide(CollShape* other) {
             for (int i = 0; i < this->count; i++) {
                 CollideSphereWithBox((SphereShape*)this->vols[i], (BoxShape*)other, 0, &l);
             }
+            // On box surfaces below 8, point the contact normal from the nearest box point to the wheel
             CarBody* car;
             if (other->surface < 8 && IsCarObj(car = (CarBody*)this->owner)) {
                 int id = car->index;
@@ -2067,6 +2068,7 @@ void SphereGroup::Collide(CollShape* other) {
         for (int i = 0; i < this->count; i++) {
             other->Collide(this->vols[i]);
         }
+        // Center each mesh probe 1.1 units up the car's local Y axis from the wheel
         car = (CarBody*)this->owner;
         if (IsCarObj(car)) {
             int id = car->index;

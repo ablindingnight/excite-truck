@@ -323,6 +323,7 @@ void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f3
     } else {
         GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ZERO, GX_LO_CLEAR);
     }
+    // TEV stages 0 and 1 combine Cb and Cr before stage 2 adds luma
     GXSetTevIndirect(GX_TEVSTAGE0, GX_INDTEXSTAGE1, GX_ITF_8, GX_ITB_STU, GX_ITM_0, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE,
                      GX_FALSE, GX_ITBA_OFF);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP4, GX_COLOR_NULL);
@@ -380,6 +381,7 @@ void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f3
     GXSetTevKColor(GX_KCOLOR2, k2);
     GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
     GXSetIndTexMtx(GX_ITM_0, gVideoIndTexMtx, 4);
+    // Scale the offset lookups in eight-pixel columns and single rows for luma and chroma
     f32 ys = (f32)(video->info.width >> 3) / (f32)video->lumaOffsetTexSize[0];
     f32 yt = (f32)video->info.height / (f32)video->lumaOffsetTexSize[1];
     f32 cs = (f32)(video->info.cWidth >> 3) / (f32)video->chromaOffsetTexSize[0];

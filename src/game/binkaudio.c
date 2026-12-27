@@ -164,6 +164,7 @@ void read_rle_samples(f32 *samples, s32 count, void *reader, f32 *bandScales, Pt
             bitsLeft -= 4;
         }
 
+        // Zero runs advance past every band edge they cross, leaving an edge at runEnd for the next run
         if (sampleWidth == 0) {
             runSize = runEnd - sampleIndex;
             memset(out, 0, runSize * 4);

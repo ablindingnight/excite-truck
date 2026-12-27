@@ -2412,6 +2412,7 @@ void UpdateAiCarControls(AIDriver* d) {
     } else {
         d->body->air_gravity_blend = 1.0f;
     }
+    // Project the ideal line onto the terrain, then scale Y by 1.1 for the extra push
     f32 v = d->now.speed;
     if (v > Mph(100.0f)) {
         f32 over = Clamp(d->drive.target.speed - v, 0.0f, Mph(120.0f) * kFrameTime);

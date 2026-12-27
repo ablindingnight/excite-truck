@@ -1192,6 +1192,7 @@ void ProcessDeformQueues(void) {
         pc = 0;
         pdst = 0;
         pout = 0;
+        // Store the previous batch and prefetch the next before copying the current one
         for (;;) {
             LCQueueWait(0);
             if (pc > 0) {

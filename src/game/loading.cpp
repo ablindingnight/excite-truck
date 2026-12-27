@@ -498,6 +498,7 @@ void DrawLoadingScreen(int alpha, f32 t) {
                 break;
             }
             }
+            // Only the time limit uses the digit font and a separate alignment offset
             y = -5.0f - 36.0f * i;
             DrawColoredText(label, gLoadingFont, 20.0f + panel_x, y, color, 0x11, 0.91 * (11.0 / 15.0), 0.0f, 1.0f);
             if (row != 8) {

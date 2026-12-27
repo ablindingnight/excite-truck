@@ -366,6 +366,7 @@ void CarSound::Update() {
     }
     this->underwater = underwater;
 
+    // The skid threshold drops from 35% to 15% of speed once sliding starts
     if (dirtSkid != 0) {
         int shown = 0;
         float spd;

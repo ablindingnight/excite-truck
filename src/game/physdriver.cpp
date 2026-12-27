@@ -164,6 +164,7 @@ inline void PhysDriver::Update(f32 dt) {
             steer = Lerp(steer, prev, 0.4f);
         }
     }
+    // Secondary steering always uses the digital ramp
     f32 rate = 2.5f * steerSpeed;
     f32 ret = 1.9f * rate;
     f32 tot = ret + rate;

@@ -587,6 +587,7 @@ void LoadInterlude(const char* name) {
         GamePanic("Interlude: Couldn't find interlude file %s!!!", name);
         return;
     }
+    // Choose the override, event table name or event type in that order, then fall back to "default"
     ValueTable* value_table = LoadValueTable(name);
     const char* table = gInterludeNameOverride ? gInterludeNameOverride
                         : GetInterludeEventNode()->Has("interlude_name")
@@ -616,6 +617,7 @@ void LoadInterlude(const char* name) {
         if (gInterludeEventCount >= 64) {
             GamePanic("intrlude: too many events!");
         }
+        // Default to the last action time and restart the order at one when the time changes
         InterludeEvent* event = &gInterludeActionList[gInterludeEventCount++];
         int type = node->GetEnum("type", gInterludeEventTypeNames);
         event->type = type;
@@ -2567,6 +2569,7 @@ void DrawInterludeEditor(void) {
     DrawUIText(10, 65, buf, 0xFFC0C0C0);
     sprintf(buf, "F: %3.0f", gCameraFov / DegToRad(1.0f));
     DrawUIText(200, 65, buf, 0xFFFFFF00);
+    // Highlight all events at the selected time on the timeline, then draw the playhead over them
     if (gInterludeEventCount) {
         DrawUIRect(10, 90, 260, 105, 0x40000000);
         f32 dur = MaxF(gInterludeDuration, 0.01f);
@@ -2664,6 +2667,7 @@ void DrawInterludeEditor(void) {
     if (gInterludePicking) {
         DrawInterludePicking();
     }
+    // Wait markers keep their stored height, while world teleports and AI targets use ground height
     if (gInterludeEventCount > 0 && gSelectedInterludeEvent < gInterludeEventCount) {
         SetRenderCamera(GetViewCamera(0));
         SetupViewProjection(0);

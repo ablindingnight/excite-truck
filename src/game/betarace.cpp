@@ -1159,6 +1159,7 @@ inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
             }
         }
     }
+    // Round the stunt value and outline the text at five stars or more
     cur = car_hud->current;
     if (cur) {
         f32 now = GetWorldTime();
@@ -1210,6 +1211,7 @@ inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
                     t1->DrawBlendedElement(t2, a, "%s", names[2]);
                 }
             }
+            // Start at the stunt icon if present and close the gaps between stars on the way to the counter
             stars = layout->FindArt("hi_score_stars");
             if (stars) {
                 ArtElem st;
@@ -1583,6 +1585,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     if (over && overtime < 0.0f) {
         overtime = gPhysicsTime;
     }
+    // Boosting resets the meter object and stops filling it
     int wasFull = IsMeterFull();
     boosting = 0;
     if (GetDeityCarByIndex(id)->State()->flags & 4) {
@@ -1663,6 +1666,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     if (meterObj->Pending(&v)) {
         race_car->StartDriveBoost(v);
     }
+    // Turbo mode 3 routes a crash to the meter only until turbo_crash_seen is set
     int turbo = race_car->IsTurboOn();
     if (gBetaTurboMode < 0 || gBetaTurboMode >= 4) {
         gBetaTurboMode = 0;
