@@ -614,6 +614,7 @@ void HybridDriver::UpdateControls(void) {
             progress_distance = dist - 6.0f * Mph(40.0f) + Mph(40.0f);
         }
     }
+    // An open challenge list or disabled progress check suppresses the Help respawn
     if (IsChalListOpen() || !gCheckCarProgress) {
         progress_time = now;
         can_progress = 1;

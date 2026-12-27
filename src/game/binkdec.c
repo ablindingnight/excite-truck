@@ -3215,6 +3215,7 @@ void cftmdl2(int n, f32 *a, f32 *w)
         a[j2 + 1] = y0i + y2i;
         a[j3] = y0r - y2r;
         a[j3 + 1] = y0i - y2i;
+        // At the mirrored position, exchange the two twiddle sets and swap their components
         j0 = m - j;
         j1 = j0 + m;
         j2 = j1 + m;
@@ -3244,6 +3245,7 @@ void cftmdl2(int n, f32 *a, f32 *w)
         a[j3] = y0r - y2r;
         a[j3 + 1] = y0i - y2i;
     }
+    // The middle butterfly uses one twiddle pair in both component orders
     wk1r = w[m];
     wk1i = w[m + 1];
     j0 = mh;

@@ -767,6 +767,7 @@ void CarModel::LoadDetails(const char* name, s32 x, s32 inst, const char* dir) {
     rider = CreateDriverModel(name, m1, inst);
     const char* xm = use->GetString("xray_model", "xray.mod");
     xraySusp = new ("xray_model") XraySusp(xm);
+    // The first bone surface takes bit 0 if unclaimed, or all bits if no groups are listed
     char bone_path[256];
     SafeSprintf(bone_path, 256, "%s.car/bone.mvl", name);
     if (!ResourceExists(bone_path)) {

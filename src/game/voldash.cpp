@@ -249,6 +249,7 @@ void DrawVolumeDash(void) {
                     canDec = 0;
                     break;
                 }
+                // Fade only blocked directions, but keep both arrows moving on their own timers
                 unsigned long leftColor = 0xFFFFFFFF;
                 unsigned long rightColor = 0xFFFFFFFF;
                 if (!canDec) {

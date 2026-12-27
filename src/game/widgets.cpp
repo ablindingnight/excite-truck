@@ -3778,6 +3778,7 @@ void ButtonList::Draw(void) {
     positions[8] = this->y - 4.0f * this->lineHeight;
 
 
+    // Scale the outer band weights with the item count and keep the center weight at one
     float normal[9] = {0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f};
     normal[0] = LerpRange(3.0f, 4.0f, 0.0f, 0.15f, (float)this->count);
     normal[1] = LerpRange(2.0f, 3.0f, 0.0f, 0.15f, (float)this->count);

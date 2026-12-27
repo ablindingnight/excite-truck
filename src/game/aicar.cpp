@@ -598,6 +598,7 @@ void AIDriver::Reset(void) {
             ResetCenterLinePosition(index);
         }
     }
+    // Refresh the line position and point both ends of the tuning blend at the current settings
     lines.switchTime = -999.0f;
     lines.cur.SetLine(0);
     lines.prev.SetLine(0);
@@ -1890,6 +1891,7 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
         u32 blocked = 0;
         side = 0;
         f32 k = 2.0f;
+        // If the limits cross, collapse the band to one edge even when the yield request fails
         if (driver->avoid.hi < driver->avoid.lo) {
             int lcar;
             int which;
@@ -1942,6 +1944,7 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
                 driver->flags |= kAiNoThrottle;
             }
         }
+        // Measure the error half a second ahead but apply the correction to the current lateral position
         f32 pos = driver->now.lateral + 0.5f * driver->now.latSpeed;
         if (pos < driver->avoid.lo) {
             diff = driver->avoid.lo - pos;

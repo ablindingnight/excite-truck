@@ -301,6 +301,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
             c->zoomTime = 0.0f;
         }
     }
+    // Mode 23 skips the mode blend but still advances its zoom clock while unpaused
     f32 t = 1.6f * c->blendTime;
     t = Clamp(t, 0.0f, 1.0f);
     f32 ease = Ease(t);
@@ -380,6 +381,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
         c->pose.pos.y = c->pose.pos.y > (1.0f + c->carFrame.pos.y) ? c->pose.pos.y : (1.0f + c->carFrame.pos.y);
         SetupCameraLookAt(c->pose.pos, tgt, c, RVec3(0.0f, 1.0f, 0.0f));
     }
+    // Ease eye lift toward 30 feet on a ground miss and toward zero on a hit
     f32 gap;
     if (seven) {
         gap = 2.2f;

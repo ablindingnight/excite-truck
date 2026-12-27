@@ -656,6 +656,7 @@ void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, 
             if (s->alignment_flags & kJustBaseline) flags |= kJustBaseline;
             if (s->alignment_flags & kJustBottom) flags |= kJustBottom;
             f32 textZ = 0.0f;
+            // Effect 2 forces a shadow, while the default path uses the caller's setting
             switch (effect) {
                 case 2:
                     shadow = 1;

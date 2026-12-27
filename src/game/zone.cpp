@@ -2037,6 +2037,7 @@ inline void ZoneMaster::UpdateCars(void) {
                     switch (CheckGateCrossing(zone_car, i)) {
                     case 0:
                         break;
+                    // A miss cannot drop the clock below 1.25 seconds or shorten a clock already below it
                     case 1:
                         zone_car->Miss();
                         zone_car->clock = MaxF(MinF(zone_car->clock, 1.25f), zone_car->clock - gZoneTuning.gatePenalty);
@@ -2064,6 +2065,7 @@ inline void ZoneMaster::UpdateCars(void) {
                         }
                         zone_car->OnGate();
                         ScoreGate(zone_car);
+                        // Carry the gate index across the level change before stepping to the next gate
                         if (zone_car->gates == gZoneTuning.levelupGates) {
                             int idx = zone_car->gate - CurLevel()->gates;
                             finished = !NextLevel();

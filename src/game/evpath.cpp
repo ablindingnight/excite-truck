@@ -918,6 +918,7 @@ int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath*
     DynoTex maps(n, GetDifficultyBool("mirror_mode", br->Difficulty(), -1));
     int start = -1;
     int cur = *event;
+    // After a better score, test Done for a passed cup and Passed otherwise before advancing
     if (res->improved) {
         int done;
         if (br->Passed()) {

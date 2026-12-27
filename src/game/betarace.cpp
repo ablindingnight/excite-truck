@@ -2493,6 +2493,7 @@ inline Pickup::Pickup(ValueNode* node) {
     if (gPickupsAlive++ == 0) {
         LoadPickupModels();
     }
+    // Probe the mean of the bound points twice, adding a height correction to pos only
     c.x = 0.0f;
     c.y = 0.0f;
     for (k = 0;;) {
@@ -2546,6 +2547,7 @@ inline Pickup::Pickup(ValueNode* node) {
     for (int i = 0; i < 8; i++) {
         hit[i] = 0;
     }
+    // Derive the pickup heading from the racing line but leave the trigger box axes unrotated
     trk = GetUtilCenterline();
     if (kind == kPickupSpin) {
         f32 box[6];

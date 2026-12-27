@@ -114,6 +114,7 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
                 room[k] = DistanceAlongAxis(&hit, &from, &dir);
             }
         }
+        // Lateral velocity picks the initial turn sign, but nearby obstacles let clearance override it
         cam->reset = 1;
         s->active = 1;
         s->frame = cam->lastPose;
