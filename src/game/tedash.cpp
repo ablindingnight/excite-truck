@@ -140,6 +140,7 @@ FixedSimpleArray<Brush, 16> gTedashBrushes;
 FixedSimpleArray<Stat, 32> gTedashStats;
 Cursor gTedashCursor;
 
+// Returns the name of mode 0 through 3, or the unknown name outside that range.
 const char* GetTedashModeName(int mode) {
     const char* names[4] = {"Objects", "Advanced", "Material-Map", "Road-Opacity"};
     if (mode >= 0 && (u32)mode < 4) {
@@ -175,6 +176,7 @@ void ChangeTedashMaterial(int step) { gTedashMaterialIndex += step; }
 
 void TedashCurMaterialCommand(const char* name) { ChangeTedashMaterial(1); }
 
+// Toggles the object layer's clump flag, updates the set placer and resolves the skag grids.
 void ToggleClumpFlag(const char* name) {
     bool* clump;
     ExtractTweakersFromLayer(0, (u8**)&clump, GetTedashMaterial()->set_placer, gTedashObjectLayer);
@@ -1068,6 +1070,7 @@ void ClearTedashHover(void) {
 
 int CanFlyCameraFromTedash(s32, s32) { return gTedashCursor.hover[0] == 0; }
 
+// Loads the overlay, clears the brush count and swaps in the Tedash fly camera gate, saving the old gate.
 void LoadTedashValues(void) {
     gTedashLayout = LoadOverlayLayout("tedash.val");
     gTedashObjectLayer = 6;

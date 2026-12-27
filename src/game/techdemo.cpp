@@ -66,6 +66,7 @@ inline TechDemoMaster::TechDemoMaster(void) { AddPhysicsListener(this); }
 
 TriggerMaster* CreateTriggerMaster(void) { return new ("TriggerMaster") TechDemoMaster; }
 
+// Removes the physics listener, then frees and clears each zone's bound.
 inline TechDemoMaster::~TechDemoMaster(void) {
     int i;
     RemovePhysicsListener(this);

@@ -128,6 +128,7 @@ struct RankTable : FixedSimpleArray<struct Rank, 10> {
         }
         data[rank_index].total += points;
     }
+    // Sums the scored counts across ranks.
     int NumScored(void) const {
         int n = 0;
         for (int i = 0; i < count; i++) {
@@ -135,6 +136,7 @@ struct RankTable : FixedSimpleArray<struct Rank, 10> {
         }
         return n;
     }
+    // Sums the point totals across ranks.
     f32 TotalPoints(void) const {
         f32 total = 0.0f;
         for (int i = 0; i < count; i++) {
@@ -399,6 +401,7 @@ public:
     since += kFrameTime;
     return pts;
 }
+    // Clears distance, calls FlushStat, then clears stuntDist.
     virtual void Reset(void) {
         Hide();
         distance = 0.0f;
@@ -482,6 +485,7 @@ public:
         last = d;
         ended = 1;
     }
+    // Clears both landing flags before running TimedTracker::Init.
     virtual void Init(void) {
         pending = 0;
         landing_bonus = 0;
@@ -491,6 +495,7 @@ public:
     }
     virtual f32 Rate(const CarBody* race_car);
     virtual void Stop(const CarBody* race_car);
+    // Sets the landing bonus flag on a good landing or the boost area flag on a boost area jump.
     virtual void Award(f32 v, CarBody* rc, int kind) {
         if (kind == kAwardGoodLanding) {
             landing_bonus = 1;
@@ -632,6 +637,8 @@ public:
         }
     }
 
+    // Requires near-zero damage, speed above 5 and airTime below 0.5.
+    // Side speed must exceed 15% of speed if already sliding, 35% otherwise.
     int Sliding(const CarBody* race_car, u8 was, f32 spd) {
         if (NearZero(race_car->damage) && spd > 5.0f && airTime < 0.5f) {
             f32 side = AbsD(PSVECDotProduct(&race_car->vel, &race_car->mtx.rot.x));
@@ -751,6 +758,7 @@ public:
     virtual s32 Shown(void) const { return count; }  // 0x98
     virtual int Capped(void) const { return 1; }    // 0x9C
 
+    // Clears count before calling FlushStat and restores the multiplier to 1.
     virtual void Reset(void) {
         count = 0;
         FlushStat();
@@ -1016,6 +1024,7 @@ public:
             unreportedJumps = 0;
         }
     }
+    // After CountTracker::Init, sets jumped to 1 and clears groundedTime.
     virtual void Init(void) {
         CountTracker::Init();
         jumped = 1;
@@ -1227,6 +1236,7 @@ public:
     }
     virtual int Capped(void) const { return 0; }
     virtual ~SpinTracker(void) {}
+    // Zeros spins, endedSpins and runSpins.
     virtual void Init(void) {
         CountTracker::Init();
         spins = 0;
@@ -1629,6 +1639,7 @@ inline CloseCallTracker::CloseCallTracker(StuntFactory* h, int c, CountSound* cs
     flags = 0;
 }
 
+// Starts with snd null, so the guarded volume change is skipped.
 inline DriftTracker::DriftTracker(StuntFactory* h, int c, CountSound* cs) : TimedTracker(h, c, 15.0f, kStatDrift) {
     snd = 0;
     if (snd) {
@@ -1737,6 +1748,7 @@ public:
         active = 1;
         car = car_index;
     }
+    // Deletes all trackers before deleting the array's CountSound.
     virtual ~TrackerArray(void) {
         int i;
         for (i = 0; i < list.count; i++) {
@@ -1802,6 +1814,7 @@ public:
             list[i]->Crash(race_car);
         }
     }
+    // Calls Stop on each tracker with the same car, then updates CountSound once.
     virtual void Stop(const CarBody* race_car) {
         int i;
         for (i = 0; i < list.count; i++) {
@@ -1901,6 +1914,7 @@ void AddStuntWatcher(StuntWatcher* w) {
     gStuntWatchers.Push(w);
 }
 
+// Removes the watcher only if Find returns an index other than -1.
 void RemoveStuntWatcher(StuntWatcher* w) {
     int k = gStuntWatchers.Find(w);
     if (k == -1) {

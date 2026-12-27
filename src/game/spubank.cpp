@@ -21,6 +21,7 @@ void StrmSetBankPauseVolume(s32 a);  // strmbank.cpp's definition: an int
 
 s32 gSpuBank;
 
+// Appends .bnk to the name and saves and returns LoadStreamBank's result. NullStrmBank just returns 1.
 s32 SpuQueueLoadBank(const char* name) {
     char buf[32];
     DebugPrint("SpuQueueLoadBank!");

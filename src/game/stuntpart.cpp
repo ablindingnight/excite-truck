@@ -185,6 +185,7 @@ s32 gStuntTrailRed = 150;
 s32 gStuntTrailBlue = 255;
 s32 gStuntTrailGreen = 150;
 
+// Sets the indexed stunt part's trigger and copies the event's power and hold values.
 int HandleStuntPowerEvent(const void* ev) {
     const StuntPowerEv* event = (const StuntPowerEv*)ev;
     gStuntParts[event->index].trig = 1;

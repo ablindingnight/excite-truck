@@ -793,6 +793,7 @@ const char* GetContestName(s32 event) {
     return GetEvent(event)->node->GetString("name", NULL);
 }
 
+// Marks the requested identity slot used, then restores the previous slot.
 void MarkIdentityUsed(int identity) {
     int cur = IdentGetCurrentSlot();
 
@@ -898,6 +899,7 @@ void StatsNamesToOffsets(void) {
     FixupNames(PoolPtrToOffset);
 }
 
+// Copies every identity's count from the stats memory card chunk into the corresponding stat list.
 static inline void SyncStatCounts(void) {
     int i;
 

@@ -22,6 +22,7 @@ void SafeSprintf(char* buf, int size, const char* fmt, ...) {
     buf[size - 1] = 0;
 }
 
+// Copies spaces as underscores. With positive size, terminates at the end of the copy or the last byte if full.
 void CopyWithUnderscores(char* dst, int size, const char* src) {
     int i;
     for (i = 0; i < size && src[i]; i++) {

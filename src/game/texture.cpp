@@ -555,6 +555,7 @@ void BindTexture(s32 id) {
     }
 }
 
+// Sets the stage's ground texture slot to zero for ID -1, otherwise to the texture's gx value.
 void SetGroundLayerTexture(s32 id, int stage) {
     if (id == -1) {
         SetGroundTextureSlot(stage, 0);
@@ -592,6 +593,7 @@ void SetTexturePriorities(s32 id, u8 priority, u8 priority2) {
     }
 }
 
+// Returns false for ID -1. Otherwise tests whether the texture resource's zhint differs from kBlendNone.
 int HasTextureZHint(s32 id) {
     if (id == -1) {
         return 0;
@@ -681,6 +683,7 @@ s32 CreateRenderTargetTexture(int w, int h, int unused, u32 flags) {
 
 s32 gCurrentRenderTexture = -2;
 
+// Releases gx resources, deletes res and clears res and refs without testing the reference count.
 void DestroyTextureEntry(s32 id) {
     TexListEntry* entry = &gTextureList[id];
     ReleaseTextureResources(entry->gx);

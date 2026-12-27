@@ -803,6 +803,7 @@ void SetSpuVoiceVolume(SpuVoice *voice, float volume) {
     voice->volume = volume;
 }
 
+// Stores the requested voice pan except in mono, which forces zero.
 void SetSpuVoicePan(SpuVoice *v, float pan) {
     if (gSpuOutputMode != kSoundMono) {
         v->pan = pan;
@@ -811,6 +812,7 @@ void SetSpuVoicePan(SpuVoice *v, float pan) {
     v->pan = 0.0f;
 }
 
+// Stores the requested depth in surround mode and 1 otherwise.
 void SetSpuVoiceDepth(SpuVoice *v, float depth) {
     if (gSpuOutputMode == kSoundSurround) {
         v->depth = depth;

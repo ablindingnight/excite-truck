@@ -261,6 +261,7 @@ void* Sound3D::operator new(size_t size, const char* tag) {
     return p;
 }
 
+// Returns the block to the pool. When the user count reaches zero, deletes the pool and clears its pointer.
 void Sound3D::operator delete(void* p) {
     gSound3DPool->Free(p);
     if (--gSound3DPoolUsers == 0) {
@@ -437,6 +438,7 @@ Sound2D* CreateSound2D(const char* name, int cls) {
     return s;
 }
 
+// Constructs a Sound2D in place and returns NULL if it has no device.
 Sound2D* CreateSound2DInPlace(const char* name, int cls, void* mem, int) {
     Sound2D* s = new (mem) Sound2D(name, cls);
     if (s->dev) {

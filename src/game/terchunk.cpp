@@ -60,6 +60,7 @@ ValVec3 gTerChunkPrefetchPos;              // prefetch position
 
 int GetTerChunkRange(void) { return GetViewCount() == 1 ? gSingleViewTerChunkRange : gMultiViewTerChunkRange; }
 
+// Loads the far model if the resource exists. Returns -1 if missing.
 s32 CreateFarModelInstance(const char* name) {
     s32 inst = -1;
     if (ResourceExists(name)) {

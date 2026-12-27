@@ -149,6 +149,7 @@ void SoundManager::Update(void) {
     }
 }
 
+// Deletes the one-shot sounds, clears their slots and resets the count.
 void SoundManager::ClearOneShots(void) {
     for (int i = 0; i < numOneShots; i++) {
         delete oneShots[i];

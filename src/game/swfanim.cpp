@@ -108,6 +108,7 @@ void SwfAnim::DrawItem(const Sw2Item* item) {
     EndTexturedDraw();
 }
 
+// Wraps the frame index by numFrames and draws the selected frame's items in order.
 void SwfAnim::DrawFrame(u32 frame) {
     frame %= data->numFrames;
     Sw2Frame* f = &data->frames[frame];

@@ -596,6 +596,7 @@ void DrawIdealLineStrip(IdealLineRes* line, f32 width) {
     EndStripDraw();
 }
 
+// Draws racing lines as strips of the supplied width, stopping at the first null line.
 void DrawRacingLinesOnMap(f32 width) {
     int i;
     IdealLineRes* line;

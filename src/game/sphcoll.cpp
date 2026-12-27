@@ -1458,6 +1458,7 @@ void CollShape::OnHit(const RVec3& force, const RVec3& contact_point, int kind, 
     }
 }
 
+// Passes the push to the body if owned. Otherwise calls OnCarHit on the static object if data is set.
 void CollShape::Push(void* by, const RVec3& impulse, const RVec3& at, int kind, const RVec3* at2, void* c, f32 weight) {
     if (owner) {
         Body()->Push(this, by, &impulse, &at, kind, at2, c, weight);
@@ -1830,6 +1831,7 @@ void OffsetSphereShape::OnHit(const RVec3& force, const RVec3& contact_point, in
     CollShape::OnHit(force, contact_point, kind, c);
 }
 
+// Runs the sphere reset, copies localOffset back to center and clears b78.
 void OffsetSphereShape::Reset(void) {
     SphereShape::Reset();
     this->center.x = this->localOffset.x;
@@ -2169,6 +2171,7 @@ void SphereGroup::Reset(void) {
     this->last_update_frame = -1;
 }
 
+// Sets the car friction flags on the group, its box and each volume.
 void SphereGroup::SetCarFrictionFlags(u32 v) {
     this->car_friction_flags = v;
     this->child->SetCarFrictionFlags(v);
@@ -2180,6 +2183,7 @@ void SphereGroup::SetCarFrictionFlags(u32 v) {
 void CollShape::SetCarFrictionFlags(u32 v) {
     this->car_friction_flags = v; }
 
+// Sets the group's surface and passes it to the child box and each volume.
 void SphereGroup::SetSurface(int v) {
     this->surface = v;
     this->child->SetSurface(v);
@@ -2411,6 +2415,7 @@ void BoxShape::DrawDebug(void) {
     ScaleAndDrawDebugFrame(&x, this->HalfX(), this->HalfY(), this->HalfZ(), 0x50000000);
 }
 
+// Passes each half size minus 0.2 to BoxShape and copies c into centre.
 OrientedBoxShape::OrientedBoxShape(const ValMatrix* a, const RVec3& c, CollVolume* b, f32 s0, f32 s1, f32 hx, f32 hy,
                                    f32 hz)
     : BoxShape(b, a, s0, s1, hx - 0.2f, hy - 0.2f, hz - 0.2f) {
@@ -2863,6 +2868,7 @@ void EnableAllStaticColl(SolGroup* group) {
     }
 }
 
+// Calls NotifyAdded on each item in a non-null group.
 void NotifySolGroupAdded(SolGroup* group) {
     if (group) {
         for (int i = 0; i < group->count; i++) {
@@ -2986,6 +2992,7 @@ void UnloadTrackMesh(void) {
     }
 }
 
+// Tests the track mesh if present. Only a hit writes surface 0x6E and returns 1.
 int RaycastTrackMesh(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal, s32* out) {
     if (gTrackCollisionMesh && RaycastPMesh(gTrackCollisionMesh, from, dir, t, normal)) {
         *out = 0x6E;
