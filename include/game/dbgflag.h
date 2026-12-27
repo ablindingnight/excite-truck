@@ -1,5 +1,7 @@
 #ifndef GAME_DBGFLAG_H
 #define GAME_DBGFLAG_H
+// Simulation code uses DbgFlag to check options in gGameFlags.
+// Bit zero must be set along with at least one bit from the requested mask.
 
 #include "types.h"
 

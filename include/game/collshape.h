@@ -1,5 +1,7 @@
 #ifndef GAME_COLLSHAPE_H
 #define GAME_COLLSHAPE_H
+// CollShape defines the interface for individual collision shapes.
+// Physics uses Collide for contacts and IntersectRay for ray tests.
 
 #include "game/common.h"
 #include "game/ptrint.h"

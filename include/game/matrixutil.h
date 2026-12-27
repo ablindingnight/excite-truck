@@ -1,5 +1,7 @@
 #ifndef GAME_MATRIXUTIL_H
 #define GAME_MATRIXUTIL_H
+// Camera setup builds perpendicular axes from forward and up directions.
+// SetOverheadBasis supplies fixed axes for the overhead camera and map.
 
 #include "game/rmtx.h"
 #include <revolution/MTX/vec.h>

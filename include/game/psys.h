@@ -1,5 +1,7 @@
 #ifndef GAME_PSYS_H
 #define GAME_PSYS_H
+// PSys steps linked particles and relaxes their constraints. Body simulation
+// can supply forces. The driver model and fence ropes read back the resulting points.
 
 #include "game/rmtx.h"
 

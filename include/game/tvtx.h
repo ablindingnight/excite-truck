@@ -1,5 +1,7 @@
 #ifndef GAME_TVTX_H
 #define GAME_TVTX_H
+// TVtx holds position, colour and texture coordinates together.
+// The triangle strip builder fills one record per vertex.
 
 #include "game/common.h"
 #include "game/valvec3.h"

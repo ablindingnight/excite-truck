@@ -1,5 +1,7 @@
 #ifndef GAME_VALVEC3_H
 #define GAME_VALVEC3_H
+// ValVec3 extends Vec. RVec3 adds constructors and Mat3 holds three ValVec3 rows.
+// The shared ValMatrix uses Mat3 for rotation and RVec3 for position.
 
 #include <revolution/MTX/vectype.h>
 #include "types.h"

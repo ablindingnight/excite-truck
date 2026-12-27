@@ -1,5 +1,7 @@
 #ifndef GAME_CARINFO_H
 #define GAME_CARINFO_H
+// Race displays can find a CarInfo record by slot or by order.
+// GetCarInfoByOrder follows the order table before indexing the cars.
 
 struct CarDef;
 

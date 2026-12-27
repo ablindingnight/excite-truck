@@ -1,5 +1,7 @@
 #ifndef GAME_BYTESWAP_H
 #define GAME_BYTESWAP_H
+// File loaders use the swap helpers for byte order and Relocate for pointers.
+// When swapping is off, Relocate still adds the base to non-null pointers.
 
 #include <types.h>
 

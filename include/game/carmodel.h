@@ -1,5 +1,7 @@
 #ifndef GAME_CARMODEL_H
 #define GAME_CARMODEL_H
+// CarModel holds a truck's detail levels and draw passes. The world registers
+// the model for animation and reads gCarModels for the second pass.
 
 struct CarTint;
 // A race car as the world draws it (carmodel.cpp): its LOD models, the dashboard gauges and needle sliders, the

@@ -1,5 +1,7 @@
 #ifndef GAME_EFXMAN_H
 #define GAME_EFXMAN_H
+// The world loads and updates car effects through this manager.
+// Fire effects use the exhaust frames stored in EfxInfo.
 
 struct RaceSetup;
 // Car effect data and the effects manager interface.

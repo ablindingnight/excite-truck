@@ -1,5 +1,7 @@
 #ifndef GAME_DOT_H
 #define GAME_DOT_H
+// Dot sums the products of three adjacent pairs of floats.
+// Mat3Mul uses it for matrix entries even when the output replaces an input.
 
 #include "types.h"
 

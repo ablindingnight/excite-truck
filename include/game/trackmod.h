@@ -1,5 +1,7 @@
 #ifndef GAME_TRACKMOD_H
 #define GAME_TRACKMOD_H
+// TrackMod supplies handlers for special course models. The display graph calls
+// Init and Link for kind 1 models and calls Apply on all 24 handlers at startup.
 
 #include "game/common.h"
 #include "game/tobj.h"

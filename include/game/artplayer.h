@@ -1,5 +1,8 @@
 #ifndef GAME_ARTPLAYER_H
 #define GAME_ARTPLAYER_H
+// ArtAnimManager keeps time for a list of animations. When the results screen
+// pauses the finish animation, the manager shifts its start time each update
+// so it holds its place as the physics clock advances.
 
 #include "game/common.h"
 

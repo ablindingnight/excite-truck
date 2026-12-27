@@ -1,5 +1,7 @@
 #ifndef GAME_SHAPES_H
 #define GAME_SHAPES_H
+// Concrete collision shapes share the CollShape interface.
+// Loose wheels use spheres. Course obstacles can use boxes or tubes.
 
 #include "game/common.h"
 #include "game/rvec.h"

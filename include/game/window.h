@@ -1,5 +1,7 @@
 #ifndef GAME_WINDOW_H
 #define GAME_WINDOW_H
+// Window tracks menu entries, focus and pointer presses. Widgets register
+// their entries here and the input loop sends keys to the active window.
 
 struct gArtSet;
 

@@ -1,5 +1,7 @@
 #ifndef GAME_PATHSET_H
 #define GAME_PATHSET_H
+// PathSet supplies a centre line and a racing line for each car.
+// RacingLines passes only the car index to the racing line source on a switch.
 
 #include "game/common.h"
 

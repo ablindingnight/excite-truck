@@ -1,5 +1,8 @@
 #ifndef GAME_TRAILEVENT_H
 #define GAME_TRAILEVENT_H
+// Physics sends records for effects and object visibility. The trail handler
+// selects a system by surface. It calls Impact when force exceeds 200
+// and Touch otherwise.
 
 #include "game/common.h"
 #include "game/ptrint.h"

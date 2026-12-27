@@ -1,5 +1,7 @@
 #ifndef GAME_IDEALLINE_H
 #define GAME_IDEALLINE_H
+// Race logic tracks progress along the centre line with IdealFollower.
+// Computer drivers use CenterLine to sample the path ahead.
 
 struct ILPos;
 

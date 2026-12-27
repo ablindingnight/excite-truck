@@ -1,5 +1,7 @@
 #ifndef GAME_TEXTURE_H
 #define GAME_TEXTURE_H
+// Texture IDs, render targets and the texture cache. Map drawing can allocate
+// a target here. Optional texture helpers use -2 for a missing or released texture.
 
 struct TTHeader;
 // texture.cpp: textures by id in the texture list.

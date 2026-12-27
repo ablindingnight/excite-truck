@@ -1,5 +1,7 @@
 #ifndef GAME_MTX33_H
 #define GAME_MTX33_H
+// Mtx33 names the same three-row Mat3 as RMat33.
+// Bone transforms and moving course objects use this spelling for rotations.
 
 #include "types.h"
 #include <math.h>

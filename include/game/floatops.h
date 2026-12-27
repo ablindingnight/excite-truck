@@ -1,5 +1,8 @@
 #ifndef GAME_FLOATOPS_H
 #define GAME_FLOATOPS_H
+// Camera code uses Lerp for positions and field of view. Lerp uses t as given.
+// LerpClamped limits t to [0, 1]. LerpRange normalizes and clamps the input
+// before interpolating between the output values.
 
 #include "types.h"
 #include "game/maxf.h"

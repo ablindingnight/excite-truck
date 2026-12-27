@@ -1,5 +1,7 @@
 #ifndef GAME_PLAINVEC_H
 #define GAME_PLAINVEC_H
+// ValV3 derives from RVec3 and takes x, y and z as three floats.
+// Ground drawing stores corners in ValV3 arrays and particle setup builds spread vectors.
 
 #include "game/common.h"
 

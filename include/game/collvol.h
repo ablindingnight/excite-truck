@@ -1,5 +1,7 @@
 #ifndef GAME_COLLVOL_H
 #define GAME_COLLVOL_H
+// CollVolume groups collision shapes for moving and static bodies.
+// Its default draw state blends the previous and current world transforms.
 
 #include "game/common.h"
 #include "game/rmtx.h"

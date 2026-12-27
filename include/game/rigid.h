@@ -1,5 +1,7 @@
 #ifndef GAME_RIGID_H
 #define GAME_RIGID_H
+// RigidBody adds mass, inertia and motion to CollVolume. Loose wheels
+// inherit the body setup and use the same motion update.
 
 #include "game/common.h"
 #include "game/rmtx.h"

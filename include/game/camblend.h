@@ -1,5 +1,7 @@
 #ifndef GAME_CAMBLEND_H
 #define GAME_CAMBLEND_H
+// Camera scripts blend two poses with InterpolateCameraMatrix.
+// AimCamera builds a pose in CamRec from an eye, a target and an up vector.
 
 #include "types.h"
 

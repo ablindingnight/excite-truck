@@ -1,5 +1,7 @@
 #ifndef GAME_CAMREC_H
 #define GAME_CAMREC_H
+// CamRec holds a view's target, mode, field of view and last two poses.
+// The return camera blends the saved pose back towards the truck.
 
 #include "game/common.h"
 

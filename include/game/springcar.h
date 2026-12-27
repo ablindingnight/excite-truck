@@ -1,5 +1,7 @@
 #ifndef GAME_SPRINGCAR_H
 #define GAME_SPRINGCAR_H
+// SpringCar extends CarBody with a driver, lift and eight spring walls.
+// Player and computer cars receive HitWall for contacts with surface 0x3EA.
 
 #include "game/common.h"
 #include "game/carbody.h"
