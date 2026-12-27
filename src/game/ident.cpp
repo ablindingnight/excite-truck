@@ -150,6 +150,8 @@ BOOL IdentIsSlotEmpty(int slot) {
     return gIdentInfoData->slots[slot].state == 0;
 }
 
+// Achievements and audio register for profile events here.
+// Each callback gets a single entry.
 void IdentRegisterCallback(IdentCallback cb) {
     for (int i = 0; i < gIdentCallbackCount; i++) {
         if (gIdentCallbacks[i] == cb) {

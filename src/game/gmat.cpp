@@ -64,6 +64,8 @@ struct BlockAlloc {
         blocks.count = 0;
     }
     ~BlockAlloc(void) { FreeU16Array((u16**)&pool); }
+    // BeginGroundBatch takes an empty, unlinked index block here.
+    // A full pool returns null.
     IdxBlock<T>* Get(void) {
         IdxBlock<T>* b = 0;
         if (blocks.HasRoom()) {
@@ -492,6 +494,8 @@ static inline void DrawOcean(GMat* g) {
     EndTexturedDraw();
 }
 
+// GMat::Draw checks the world map and ocean separately, then clears
+// the strip count even if neither draws.
 inline void GMat::DrawWorldMapAndOcean(void) {
     if (lists[0].head && worldmap != -2) {
         DrawWorldMap(this);

@@ -212,6 +212,8 @@ void* FileCD::operator new(size_t size, const char* tag) {
     return gFileAllocFailReturn;
 }
 
+// FileDisk frees a slot on close or a failed open. A pointer that
+// matches none of the sixteen slots triggers a panic.
 void FileCD::operator delete(void* p) {
     for (int i = 0; i < 0x10; i++) {
         if (p == gFileNodes[i].data) {

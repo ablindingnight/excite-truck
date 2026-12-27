@@ -838,6 +838,8 @@ void RunSoloRace(RaceSetup* setup) {
     RunRace((RaceSetup*)&copy, NULL);
 }
 
+// DrawGameMode uses this for the demo text overlay. It sets the
+// camera and projection, draws the text and flushes the dash.
 void DrawDemoText(void) {
     ValMatrix cam;
     ResetTransformMatrix(&cam);

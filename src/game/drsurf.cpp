@@ -697,6 +697,8 @@ void SetSurfVertexDesc(u32 fmt) {
     GXSetVtxDescv(list);
 }
 
+// DrawSurfByFormat and drSurfSetVtxDesc reuse the last vertex format.
+// Only a change in the masked format runs the display list.
 void ApplySurfVertexDesc(const Surf* s) {
     u32 key = s->VFmt() & ~0x300000;
     u32 b = s->b9;

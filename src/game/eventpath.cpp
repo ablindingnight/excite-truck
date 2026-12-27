@@ -64,6 +64,8 @@ u8 gSlotPathsLoaded;
 Oracle* gEventPathOracle;
 s32 gEventPathOracleRefs;
 
+// Contest and bracket searches get the first matching index,
+// ignoring case, or -1 if the name is missing.
 template <class A>
 static inline int FindByName(const A& items, const char* name) {
     for (int i = 0; i < items.count; i++) {

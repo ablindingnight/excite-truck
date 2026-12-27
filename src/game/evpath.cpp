@@ -106,6 +106,8 @@ namespace {
 // cup's icon, its progress and a star per event. Every live marker is listed in gCupBars.
 class EvCupBar : public LogoMover {
 public:
+    // The cup screens start each bar with no cup, progress text or icon
+    // name. Construction adds it to gCupBars and destruction removes it.
     EvCupBar(void) : LogoMover(0.25f) {
         cup = 0;
         still = 0;
@@ -1023,6 +1025,8 @@ int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath*
     return picked;
 }
 
+// The cup screen uses kKeyPageUp for the selected event records.
+// It suppresses the key sound if the screen or selection is missing.
 int ShowSelectedEventRecords(int) {
     if (gEvPathScreenShown && gSelectedEventBar) {
         s32 difficulty = gSelectedEventBar->contest->Difficulty();

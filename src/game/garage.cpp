@@ -495,6 +495,8 @@ static inline void DisplaySelectedColor(ColorPick* cp, VehicleInfo* vehicle) {
     GetColorName(cp->colorText, sizeof(cp->colorText), cp->sel);
 }
 
+// ColorPick starts the preview with the selected body color for a
+// one-car list or the trim color otherwise.
 void ColorPick::ShowSelectionColor(void) {
     VehicleInfo* vehicle = FindVehicleNamed(chassis, 0);
     if (gGarageSelections.one_car_list) {
@@ -518,6 +520,8 @@ void CarSlotList::SetSelection(s32 selection, int set) {
 
 u32 GetGarageSelectedColor(CarSlotList* slots) { return slots->GetSelColor(); }
 
+// The garage accepts an unlocked car or the two-button override
+// on the last key channel. A rejected choice plays the error sound.
 int ConfirmGarageCar(int) {
     int ok = GetButtonState(GetLastKeyChannel(), 5) && GetButtonState(GetLastKeyChannel(), 6);
     if (ok || gGarageCarPick->list->Unlocked(gGarageCarPick->sel)) {
@@ -687,6 +691,8 @@ public:
             UIShowGroup(kUIGroupPrompts);
         }
     }
+    // The unlock screen takes Enter when either timer is within epsilon
+    // of zero. Otherwise it leaves the key unhandled.
     virtual int Key(int key) {
         if (key == kKeyEnter) {
             if (AbsFloat(wait) <= FLT_EPSILON || AbsFloat(hold) <= FLT_EPSILON) {
@@ -942,6 +948,8 @@ static inline void SetVehicleColor(VehicleInfo* vehicle, int i, int color) {
     }
 }
 
+// On left or right, ApplyColor writes the selected body or trim
+// color again here before refreshing the car and color name.
 static inline void ShowChangedColor(ColorPick* cp) {
     VehicleInfo* vehicle = FindVehicleNamed(cp->chassis, 0);
     if (gGarageSelections.one_car_list) {

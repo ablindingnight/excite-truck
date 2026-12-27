@@ -87,6 +87,8 @@ int ProjectPointToGround(s16* flags, const ValVec3* at, ValVec3* outPos, ValVec3
     return 0;
 }
 
+// Camera, car and sound queries sample ground height with a copy
+// of the caller's hint. A failed projection gives zero.
 f32 GetGroundHeightKeepHint(const s16* flags, f32 x, f32 z) {
     s16 h = *flags;
     ValV3 p(x, 0.0f, z);

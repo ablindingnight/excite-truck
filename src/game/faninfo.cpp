@@ -119,6 +119,8 @@ int GetFanCellIndex(int x, int z, int size) {
 
 void OnFanVisibilityMasksSet(void) {}
 
+// InitGroundVis sets up the fallback fan cell with an empty item
+// list, material 2 and the no-skags flag.
 void InitFanGround(void) {
     InitFanInfo();
     gDefaultFanCell.items = &gEmptyFanItems;

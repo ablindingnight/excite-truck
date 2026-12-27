@@ -466,6 +466,8 @@ const char* GetTrackDisplayName(int i) {
     return GetTrack(i)->title;
 }
 
+// SortEves orders both track tables by the major key, breaking ties
+// with the minor key.
 int CompareSortKeys(const void* a, const void* b) {
     const Track* ta = (const Track*)a;
     const Track* tb = (const Track*)b;

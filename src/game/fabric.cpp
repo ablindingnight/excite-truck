@@ -666,6 +666,7 @@ void UniformFabricMan::Update(MList* ctx) {
     }
 }
 
+// UniformFabricInst draws only the visible meshes in the manager's list.
 void UniformFabricMan::Draw(void) {
     int i;
     for (i = 0; i < count; i++) {

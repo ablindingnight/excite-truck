@@ -785,6 +785,8 @@ static inline FanCell* CellAt(const ValVec3* p) {
     return GetFanCell((s16)(x & ~7) + 4, (s16)(z & ~7) + 4, 4);
 }
 
+// Car physics and the stuck check treat points outside the map as
+// off road only when the ground weight table exists.
 int IsPositionOffRoad(const ValVec3* p) {
     if (HasGroundWeightTable()) {
         if (InWorld(p)) {

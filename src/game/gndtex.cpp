@@ -112,6 +112,8 @@ void GetGroundLayerTextures(GXTex** out, int mode) {
     }
 }
 
+// SetupGroundLayerStages uses channel 4 for the first water layer.
+// Every other color stage here gets 0xff.
 int GetGroundTevChannel(int mode, int layer_index) {
     int r = 0xFF;
     if (mode == kGroundModeWater) {

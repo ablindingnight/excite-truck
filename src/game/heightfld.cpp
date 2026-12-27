@@ -171,6 +171,8 @@ static inline int Sample(int x, int z, f32* out, s32* mat, s16* unused) {
     return 0;
 }
 
+// Sample reads untiled heights here. Each coordinate is masked by
+// its dimension minus one and the material, if requested, is zero.
 int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, s16* unused) {
     if (mat) {
         *mat = 0;
@@ -274,6 +276,8 @@ int SampleHeightPatch(int x, int z, f32* out, s32* mat, s16* unused, ValVec3* no
     return 1;
 }
 
+// Ground projection and height queries turn world x and z into a
+// grid square and fractional offsets for SampleHeightPatch.
 int QueryGroundAtWorldPos(f32* out, s32* mat, s16* unused, ValVec3* normal, f32 x, f32 z) {
     GroundHeader* g = gTrackGround;
     f32 fx = g->scaleX * (x + g->offX);

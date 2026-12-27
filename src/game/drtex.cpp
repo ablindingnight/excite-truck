@@ -48,6 +48,8 @@ GXTex* gGxTextureList;  // texture table
 
 static inline u8 MipMapped(s32 n) { return n > 2; }
 
+// When AllocateTextureSlot runs out of room it lists each occupied
+// slot and its texture dimensions before the panic.
 void DumpTextureInfo(void) {
     DebugPrint(" === DUMPING TEXTURES ===");
     for (int i = 0; i < 450; i++) {

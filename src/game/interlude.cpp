@@ -499,6 +499,8 @@ int GetSingleCarFromMask(u32 mask) {
     return -1;
 }
 
+// The debug teleport adds the entry offset to the first type-zero
+// point's distance, or zero if missing, then turns the car.
 void PlaceInterludeCar(CarPlace* placement, f32 line_offset, f32 yaw) {
     IdealFollower* centerline = GetUtilCenterline();
     IdealPoint* start_point;
@@ -1600,6 +1602,8 @@ void SetTeleportWho(void) {
     }
 }
 
+// The teleport menu saves the exclusion list, using a default for
+// blank input, then stops picking.
 void SetInterludeWaitExcept(void) {
     strcpy(gInterludeWaitExcept, gInterludeInputLine);
     strcpy(gInterludeInputLine, "");
@@ -2174,6 +2178,8 @@ void StepInterludeTenthSecond(void) {
     PausePhysics();
 }
 
+// The interlude editor switches the current key slot for text entry.
+// Enabling input clears the line. Disabling it leaves the line intact.
 void SetInterludeTextInput(int on) {
     if (on) {
         strcpy(gInterludeInputLine, "");
@@ -2208,6 +2214,8 @@ void RunInterludeMenuItem(void) {
 }
 #pragma pop
 
+// Both interlude key handlers wrap Up and Down around the ends
+// of the current menu.
 void MoveInterludeMenuCursor(int step) {
     int i = gInterludeMenuItemIndex + step;
     gInterludeMenuItemIndex = i;
@@ -2271,6 +2279,8 @@ void InitInterludeMenus(void) {
 
 void EndInterludeEditorMenus(void) { FreeInterludeMenus(); }
 
+// WriteInterludeEvent looks up names by zero-based index in a
+// block of consecutive null-terminated strings.
 const char* GetNthPackedString(const char* strings, int n) {
     for (int i = 0; i < n; i++) {
         while (*strings) {

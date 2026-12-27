@@ -66,6 +66,8 @@ void FreeCameraScript(void) {
     gScriptCamNodeCount = 0;
 }
 
+// RunDebugReplay starts a fresh camera script here. The node count,
+// movie flags and frame limits all reset.
 void StartRecordingOnTick(void) {
     gCamScriptRecording = 1;
     gScriptCamNodeCount = 0;
@@ -154,6 +156,8 @@ void InterpolateCameraAnimation(CamRec* cam) {
     }
 }
 
+// RunDebugReplay arms the movie unless a camera script is recording.
+// Camera interpolation can start it during the ten-frame window.
 void StartMovieRecording(const char* name) {
     if (gCamScriptRecording) {
         DebugPrint("script: can't make a movie while recording!");

@@ -181,6 +181,8 @@ void JoyShutdown(void) {
     ShutdownWpadControllers();
 }
 
+// The controls menu uses the number of connected channels as the
+// limit for its rumble shutdown loop.
 int CountActiveControllers(void) {
     int n = 0;
     for (int i = 0; i < 4; i++) {
@@ -191,6 +193,8 @@ int CountActiveControllers(void) {
     return n;
 }
 
+// Button and camera checks get the saved pad state on a connected
+// channel. A disconnected channel returns zero and clears the output.
 int ReadJoyStatus(JoyStatus* out, int chan) {
     int ok = GetControllerConnectionStatus(chan);
     if (ok) {

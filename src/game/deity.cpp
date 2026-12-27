@@ -689,6 +689,8 @@ DeityCar::~DeityCar(void) {
     delete line;
 }
 
+// InitDeity creates one entry per car. Each starts with no car or
+// line follower and with both index and start unset.
 DeityCar::DeityCar(void) {
     memset(&state, 0, sizeof(state));
     car = 0;

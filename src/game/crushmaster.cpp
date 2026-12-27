@@ -284,6 +284,8 @@ static CrushTuning gCrushTuningValues;
 BoundSet* gCrushNoGoBounds;
 s32 gCrushWhiteTexture;
 
+// FindClearCrushSpot and PickTarget rotate their offsets in place.
+// The new y still depends on the original x.
 static inline void Rotate(V2* v, f32 a) {
     f32 cs;
     f32 sn;
@@ -319,6 +321,8 @@ int IsInCrushForbiddenZone(const V2* p) {
     return r;
 }
 
+// Crush placement and path checks reject points over water or inside
+// a no-go bound.
 int IsCrushPositionClear(const V2& p) {
     if (IsOverWater(RVec3(p.x, 10.0f, p.y))) {
         return 0;

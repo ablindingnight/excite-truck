@@ -41,6 +41,8 @@ void SetDefaultGradeScores(void) {
     }
 }
 
+// Loading or ending a grade schedule drops the old schedule and
+// resets all five scores to -1, even if no schedule was loaded.
 void ShutdownGradeSchedule(void) {
     if (gGradeSchedule) {
         delete gGradeSchedule;

@@ -105,6 +105,8 @@ void FileInit(void) {
     }
 }
 
+// ShutdownSystems reports open files before deleting the disc
+// file system and any writable file system.
 void FileShutdown(void) {
     ReportOpenFiles();
     delete gDiscFileSystem;

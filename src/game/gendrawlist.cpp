@@ -32,6 +32,8 @@ public:
 };
 
 
+// CreateGenericDrawList starts with space for n vertices and three
+// indices per triangle in a strip of n vertices.
 GenericDrawList::GenericDrawList(s32 n) {
     verts = new ("DrawList verts") DrawVtx[n];
     max = n;

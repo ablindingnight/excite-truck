@@ -219,6 +219,8 @@ void ShowMemCardStatus(int status) {
     }
 }
 
+// The memory card status dialog shows or hides groups 1 through 3
+// according to the three spinner flags.
 void UpdateMemDialogLines(void) {
     for (int i = 0; i < 3; i++) {
         if (gSaveSpinnerLit[i]) {

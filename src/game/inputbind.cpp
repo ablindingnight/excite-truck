@@ -136,6 +136,8 @@ void GetBindingName(char* out, int len, Binding* binding);
 void CopyBindingEntry(Binding* binding, BindEntry* entry);
 BindEntry* FindMatchingBindingEntry(Binding* binding);
 
+// GetBindingText searches the 21 aliases by name, ignoring case.
+// The first match wins.
 const NamePair* FindInputBindingByName(const char* name) {
     const NamePair* p = gBindingNameAliases;
     for (int i = 0; i < 21; i++, p++) {
@@ -535,6 +537,8 @@ void BindInputByIndex(Binding* binding, int i) {
     BindInputToDevice(binding, gBindingNameAliases[i].name);
 }
 
+// LoadInputBinding and SaveBinding use the entry name or an empty
+// string for an unrecognized binding. The last byte is always zero.
 void GetBindingName(char* out, int len, Binding* binding) {
     BindEntry* entry = FindMatchingBindingEntry(binding);
     if (entry) {
