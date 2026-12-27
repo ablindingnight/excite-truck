@@ -13,6 +13,7 @@ struct MixerCaps {
     s32 hasPan;       // offset 0x8 (the voice mixer reports 0x20)
 };
 
+// SoundManager uses this interface to create voices, set listeners and manage samples.
 class Mixer {
 public:
     Mixer(void) {}

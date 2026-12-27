@@ -6,6 +6,8 @@
 
 #include "game/event.h"
 
+// Entry in gUnlockables with a type, name, point requirement, unlock flag
+// and original load order.
 struct Unlockable {
     const char* type;  // offset 0x0
     const char* name;  // offset 0x4
@@ -31,6 +33,8 @@ struct VehicleInfo {
     u32 groups;             // offset 0xA4
 };
 
+// Driver table entry in gDriverInfoList. Holds identity, rank, vehicle,
+// colour and the pointer to the driver's value node.
 struct DriverInfo {
     s32 index;        // offset 0x0
     s32 id;           // offset 0x4

@@ -633,6 +633,8 @@ public:
 };
 
 class StringList;
+// Scrollable window control backed by a string list and selection pointer.
+// Shares the row count and list size with an optional viewport.
 class ListBox : public UIWidget {  // allocation tag "ListBox"
 public:
     ListBox(int x, int y, int width, int height, StringList* list, int* selected,
@@ -832,6 +834,8 @@ public:
     float radius, rate;          // 0x250
 };
 
+// Navigation widget built from a string list and a shared selection pointer.
+// Keeps labels, widths, groups and availability for up to 33 entries.
 class BottomBar : public UIWidget {  // allocation tag "BottomBar"
 public:
     BottomBar(int x, int y, const StringList* list, int* selectedInput);

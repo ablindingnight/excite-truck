@@ -26,6 +26,8 @@ public:
     virtual int IsConfirmable(void);
 };
 
+// Choice provider for MutableMulti. Supplies the current label and controls
+// movement to the previous or next choice.
 class MenuWidget : public MenuWidgetBase {
 public:
     MenuWidget(void) {}

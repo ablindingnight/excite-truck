@@ -12,6 +12,8 @@ struct CarFlags {
     u8 f[18];  // part states (joints[0..16].state)
 };
 
+// CarBody's damage snapshot. Holds damage values, packed dents, joint states
+// and the broken parts value for saving and restoring the car.
 struct CarState {
     CarColors col;   // offset 0x0
     f32 damage;      // offset 0x290

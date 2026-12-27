@@ -12,6 +12,8 @@ struct FanCell;
 // objects are Obj items, and a new Item is unset.
 enum XLItemType { kXLObjectDecal = 0, kXLTreeShadow = 1, kXLRoadObject = 2, kXLUnset = 3 };
 
+// Entry shared by the XL grid and fan cells. Carries a type, an on flag
+// and a link to the next item.
 struct Item : BlockList<u16*, 4> {
     Item(void) {
         Clear();

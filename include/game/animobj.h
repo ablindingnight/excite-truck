@@ -23,6 +23,8 @@ struct AnimFrame : ValMatrix {
     }
 };
 
+// Base for animated world objects registered in gWorldAnimObjects. Uses a
+// physics data offset to read the frame and flags from an animation slot.
 class AnimObj : public WObj {
 public:
     AnimObj(void);

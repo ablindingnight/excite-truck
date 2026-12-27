@@ -7,6 +7,8 @@
 struct ObjList;
 struct SetPlacer;
 
+// Placement point in a SkagBag. Stores coordinates, an ID, a quadrant field
+// and six object-list pointers resolved through the set placer.
 struct SkagPoint {
     SkagPoint(void);
     f32 x;         // offset 0x0
@@ -19,6 +21,8 @@ struct SkagPoint {
     void Unplace(f32* out, f32 size) const;
 };
 
+// Dynamic array of SkagPoint entries used by the ground renderer. LoadSkagBags
+// builds the root bags in gSkagBagTable for the grid.
 struct SkagBag : DynamicSimpleArray<SkagPoint> {
     void Scatter(SkagPoint* point, int j);
     SkagBag(ValueNode* node);

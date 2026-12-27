@@ -4,6 +4,8 @@
 #include "game/common.h"
 #include "game/valvec3.h"
 
+// SoundManager's listener record. Camera code supplies the target ID and
+// pointers to the listener's pose and velocity.
 struct Listener {
     s32 id;                // offset 0x0: the car it hears from
     const ValMatrix* mtx;  // offset 0x4

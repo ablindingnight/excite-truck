@@ -6,6 +6,8 @@
 
 struct NearCar;
 
+// Proxer's record for two cars. Stores their IDs, relative position and
+// velocity, squared distance and per-car flags for proximity checks.
 struct Pair {
     Pair(void) {
         b = -1;
@@ -50,6 +52,8 @@ struct CarRec {
 class Proxer;
 typedef int (Proxer::*PairCmp)(Pair* a, Pair* b);
 
+// Car proximity tracker installed by CreateProxer. Owns the per-car records
+// and pair array used to sort nearby cars for the AI.
 class Proxer {
 public:
     Proxer(s32 n);

@@ -29,6 +29,8 @@ extern const u8 gBinkHuffLookup14[];
 extern const u8 gBinkHuffLookup15[];
 
 extern void read_rle_samples(f32 * samples, s32 count, void * reader, f32 * bandScales, PtrInt bandEdges);
+// Bit reader used by the audio and video decoders. Keeps the input start,
+// next word, buffered value and number of bits left.
 typedef struct {
     u32 value;
     u32 *next;

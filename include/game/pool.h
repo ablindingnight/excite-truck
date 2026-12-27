@@ -3,6 +3,8 @@
 // Fixed-size block pool allocator (pool.cpp; used by joint, mrender, res, sound, uictx, voicesnd).
 #include "game/common.h"
 
+// Fixed-size block allocator backed by its own or a supplied buffer.
+// Draw list wrappers and UI contexts use separate pools.
 class Pool {
 public:
     Pool(const char* name, s32 count, s32 size);

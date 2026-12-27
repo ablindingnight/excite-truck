@@ -8,6 +8,8 @@
 struct ResEntry;
 class ResourceSet;
 
+// ResourceGetStream links an entry to its set. Load copies resident
+// data immediately or keeps a read handle for Poll.
 class AsyncResource {
 public:
     AsyncResource(void) { Clear(); }

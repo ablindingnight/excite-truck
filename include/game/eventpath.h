@@ -29,6 +29,7 @@ public:
     virtual int TopGradeScore(void) = 0;          // 0x4C
 };
 
+// Event path bracket with indexed contests and separate Open, Passed and AllDone tests.
 class IBracket {
 public:
     virtual ~IBracket(void) {}
@@ -44,6 +45,8 @@ public:
     virtual const char* Text(void) = 0;          // 0x30
 };
 
+// Interface to a profile slot's career or challenge path. Exposes the bracket
+// count, access by index and whether this is a career path.
 class IPath {
 public:
     virtual ~IPath(void) {}

@@ -339,6 +339,8 @@ public:
 // The collision mesh used by the track and by mesh shapes (pmesh.cpp).
 struct PCell;
 struct PTri;
+// Collision mesh referenced by MeshShape. Sphere and ray tests use its arrays
+// of cells, triangles and vertices.
 struct PMesh {
     PCell* cells;    // offset 0x0
     s32 numCells;    // offset 0x4

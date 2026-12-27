@@ -5,6 +5,8 @@
 // The field names come from the effect files that read them.
 #include "game/common.h"
 
+// One of four wheel snapshots in EfxCar. Skid effects check the surface,
+// contact and compression.
 struct EfxWheel {
     ValVec3 pos;      // offset 0x0, on the car
     ValVec3 world;    // offset 0xC, where it touches the ground

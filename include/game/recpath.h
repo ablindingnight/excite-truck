@@ -19,6 +19,8 @@ struct PathFile {
     RecPath paths[1];  // offset 0x4
 };
 
+// Recorded path playback state for one PathMan client. Tracks the path and
+// time and interpolates the pose between keys.
 class PathFollower {
 public:
     PathFollower(void);

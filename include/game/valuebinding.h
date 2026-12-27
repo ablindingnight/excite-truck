@@ -6,6 +6,8 @@
 
 struct ValVec4;
 
+// Entry in a caller's art animation binding table. The name and type identify
+// the value or object referenced by the pointer.
 struct ValueBinding {
     s32 type;          // offset 0x0
     const char* name;  // offset 0x4

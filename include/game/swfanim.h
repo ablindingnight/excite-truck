@@ -6,6 +6,8 @@
 struct Sw2;
 struct Sw2Item;
 
+// Tracks SW2 frames, timing and looping. UISW2Movie unloads even a
+// borrowed animation, but deletes only the one it created.
 class SwfAnim {
 public:
     SwfAnim();

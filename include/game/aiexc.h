@@ -43,6 +43,8 @@ struct LineParams {
     f32 curvDist;  // offset 0x10
 };
 
+// Tuning for a named line, referenced by IdealLineRes and the AI driver.
+// Groups lookahead parameters with exceptions along the line.
 struct LineInfo {
     char name[64];      // offset 0x0
     AIExceptions exc;   // offset 0x40

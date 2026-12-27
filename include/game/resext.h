@@ -11,6 +11,8 @@ struct XPoint {
     s32 idx;  // offset 0x4
 };
 
+// Typed extension linked from IdealLineRes. Its payload can be read as words,
+// floats or a point table with a count, cell size and width.
 struct ResExt {
     u32 type;      // offset 0x0
     ResExt* next;  // offset 0x4

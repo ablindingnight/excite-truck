@@ -3,6 +3,8 @@
 // Abstract interface for editable menu option values (implemented in uitable.cpp; driven by uiapi.cpp).
 #include "game/common.h"
 
+// Value interface used by SpinCtl to format an option, step it up or down
+// and read its position as a fraction.
 class OptionValue {
 public:
     virtual ~OptionValue(void) {}

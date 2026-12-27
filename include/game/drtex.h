@@ -28,6 +28,7 @@ enum TexFormat {
     kTexIA4 = 0x4A,          // GX_TF_IA4
     kTexIA8 = 0x4B           // GX_TF_IA8
 };
+// Texture descriptor holding the image data pointer, size, format code, level count and wrap mode.
 struct GXTexDesc {
     u32 format;      // offset 0x0
     u32 mode;        // offset 0x4

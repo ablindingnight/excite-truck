@@ -4,6 +4,8 @@
 #include "game/mvec4.h"
 #include "game/rvec.h"
 
+// Indexable four-float value. Car physics uses it to read grip data and wheel
+// radii from MVec4 records.
 struct GVec4 {
     GVec4(void) {}
     GVec4(f32 a, f32 b, f32 c, f32 d) { Set(a, b, c, d); }

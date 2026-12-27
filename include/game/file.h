@@ -22,6 +22,8 @@ public:
     virtual ~File(void) {}
 };
 
+// File access interface selected by path. The file layer falls back to the
+// disc implementation for paths without a special handler.
 class FileSystem {
 public:
     virtual ~FileSystem(void) {}

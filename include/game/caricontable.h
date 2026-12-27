@@ -45,6 +45,8 @@ class CarIconTable;
 extern CarIconTable* gCarIcons;  // the shared table
 extern s32 gCarIconsRefCount;  // its reference count
 
+// Shared car icons acquired by the garage and records screens. The table
+// owns the icon array and releases both textures for each entry.
 struct CarIconTable {
     ~CarIconTable(void) {
         for (int i = 0; i < count; i++) {

@@ -8,6 +8,8 @@ struct gArtSet;
 class TrackMap;
 class ILayout;
 
+// Per-player race overlay kept in gOverlaySet. Tracks speed and engine RPM
+// and holds the map, layout and art for the racing display.
 class RacingOverlay : public GameOverlay {
 public:
     RacingOverlay(int player);

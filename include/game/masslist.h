@@ -19,6 +19,8 @@ struct MassVec : MVec4 {
     }
 };
 
+// Per-car body state in gMassLists. Holds the pose, velocities, mass and
+// inverse mass, plus force and torque accumulators.
 struct MassSet {
     MassSet(void);
     MassVec pos;    // offset 0x0
@@ -32,6 +34,8 @@ struct MassSet {
     MassVec torque_accumulator;    // offset 0xA0
 };
 
+// Per-car wheel and suspension state in gContactSetLists. Stores contact
+// forces, normals and reference points alongside the controls.
 struct ContactSet {
     ContactSet(void);
     MVec4 suspension_travel;             // offset 0x0

@@ -12,6 +12,8 @@ struct PhobConfig;
 
 class StaticCollObject;
 
+// Reusable rigid body in gMutPhobs. Keeps a chunk's model, home transform,
+// spawn time, lifetime, source object and collision shape.
 class MutPhob : public RigidBody {
 public:
     virtual void Init(BodyDesc* d);

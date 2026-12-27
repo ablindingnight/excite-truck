@@ -4,6 +4,7 @@
 // Race physics lifecycle callback interface (dispatched by physics.cpp to registered subsystems).
 #include "game/common.h"
 
+// Race callbacks in gPhysicsListeners for setup, start, restart, steps and end.
 class IRaceListener {
 public:
     virtual void Init(void) = 0;  // Init in physics.cpp's dispatch

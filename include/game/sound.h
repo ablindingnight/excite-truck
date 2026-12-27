@@ -9,6 +9,8 @@
 // listeners. The inline helpers are the game units' own requests (set a flag, the sound manager acts on it).
 #include "game/common.h"
 
+// Mixer voice interface stored in GameSound::dev. Provides playback, pause,
+// pitch, volume and spatial controls.
 class Sound {
 public:
     Sound(void) {}
@@ -120,6 +122,8 @@ public:
     s32 event;        // offset 0x50
 };
 
+// Spatial GameSound used by action sequences and collision audio. References
+// the source position and velocity and stores radius, gain and audibility.
 class Sound3D : public GameSound {
 public:
     Sound3D(const char* name, int cls, ValVec3* vel, ValVec3* pos);
@@ -138,6 +142,8 @@ public:
     ValVec3* pos;   // offset 0x74
 };
 
+// GameSound with pan and depth controls. The music player creates these
+// voices in its track buffers.
 class Sound2D : public GameSound {
 public:
     Sound2D(const char* name, int cls);

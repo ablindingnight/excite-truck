@@ -29,6 +29,8 @@ struct UISound {
     f32 volume;       // offset 0x28
 };
 
+// Named UI resources kept by screens such as the event path. Holds up to 32
+// images, 32 fonts and 32 sounds with lookup and playback methods.
 class UIObjectsImpl {
 public:
     virtual ~UIObjectsImpl(void);
