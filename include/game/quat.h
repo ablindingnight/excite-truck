@@ -5,8 +5,8 @@
 #include "game/rmtx.h"
 #include <math.h>
 
-// Four-float rotation quaternion used by the art animation and debug camera
-// code to interpolate orientations.
+// Four floats hold a rotation. QuatSlerp negates its first input in place
+// when the dot product is negative.
 struct Quat {
     f32 x, y, z, w;
 };

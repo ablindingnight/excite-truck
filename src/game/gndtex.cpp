@@ -352,8 +352,8 @@ void SetGroundTextureSlot(int i, GXTex* t) {
     gGroundTevDirty = 1;
 }
 
-// Starts the ground pass for DrawUIGround and DrawGround with depth testing,
-// depth writes and an unlit vertex colour channel.
+// Six callers, all in groundvis.cpp, tree.cpp and water.cpp. Sets gGroundDrawing,
+// enables depth testing and writes, and selects one unlit vertex colour channel.
 void BeginGroundDraw(void) {
     UseGxLightSet(0);
     DrawColVtxTriangles(0, 0, 0, 0);

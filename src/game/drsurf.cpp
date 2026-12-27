@@ -1075,8 +1075,8 @@ void DrawColVtxTriangles(const void* vertices, int vertexCount, const u16* idx, 
     ResetVertexFormatState();
 }
 
-// Sets surface state for FlushRenderQueue and TexNode::DrawList, then chooses
-// two-pass drawing when render flag 8 is set or format-based drawing otherwise.
+// Queued, textured and shadow-volume draws set surface state here.
+// Flag 8 adds a second pass after the format-specific draw.
 void DrawSurfWithState(Surf* s) {
     SetSurfRenderState(s);
     if (gGxRenderFlags & 8) {

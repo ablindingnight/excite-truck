@@ -474,7 +474,8 @@ int HandleEscapeMenuChoice(int choice) {
     return 1;
 }
 
-// Track music key callback that restores the volume panel and its handlers.
+// Back returns to the volume panel and restores its key handler.
+// It restores DrawGameMode only when gVolumeDashFromEscape is set.
 int HandleTrackMusicChoice(int choice) {
     SetGameMode(kModeVolumeDash);
     SetVolumeDashCallbacks(HandleVolumeDashChoice, gVolumeDashFromEscape ? DrawGameMode : NULL);
