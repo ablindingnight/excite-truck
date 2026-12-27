@@ -3,7 +3,7 @@
 // surfaces, the efx mesh (the flapping parts, from efxmesh.val), the four wheels and the cockpit gauges
 // (speedometer, tachometer, oil, water, fuel, volt needles and the speedo slider). Car 0 draws the cars whose draw pass
 // is not the skipped one, the car the drawn view follows last.
-// CarModel::DrawModels draws all eight.
+// CarModel::DrawModels scans up to eight slots, stopping at the first empty one.
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
 #include "game/shadowvol.h"
 #include "game/bonemgr.h"

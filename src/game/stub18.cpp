@@ -1,3 +1,5 @@
+// AppInit in app.cpp calls OnAppInit during startup and OnAppMemCardCallbacksSet after installing the card callbacks.
+// AppShutdown calls OnAppShutdown between road sound and unlocks shutdown.
 // A stripped unit: 3 empty functions and its statics.
 #include "game/common.h"
 #include "game/moduletag.h"
