@@ -180,6 +180,8 @@ public:
     const char* text;     // 0x8
 };
 
+// UI image backed by an art set. Without art its rectangle is 10 by 10.
+// With art, the bottom is x plus the first picture's height.
 class ArtImage : public UIImage {
 public:
     ArtImage(const char* path);  // "aimg"
@@ -331,6 +333,7 @@ struct ListViewport {
     int End() const { return start + page; }
 };
 
+// List viewport arrow. Step moves the start by one within the list and page limits.
 class ScrollBtn : public UIArrowButton {  // allocation tag "ScrollBtn"
 public:
     ScrollBtn(int x, int y, ListViewport* state, int direction,
@@ -340,6 +343,7 @@ public:
     ListViewport* state;  // 0x258
 };
 
+// Image button whose frame is the watched integer, or zero without one.
 class gText
     : public UIImageButton {  // allocation tags "gText"/"imgstamproll"
 public:
@@ -373,6 +377,8 @@ enum ArtMode {
     kArtPulse = 8,       // icons pulsing in size
     kArtBar = 9          // a bar with end caps
 };
+// Window widget whose mode selects art, bars, strips, text or a fill.
+// Its image and font share storage.
 class ArtWidget : public UIWidget {  // allocation tag "ArtWidget"
 public:
     ArtWidget(struct UIDesc* desc, const char* text, void* value);
@@ -395,6 +401,8 @@ public:
     bool nativeSize;             // 0x280
 };
 
+// Window widget that creates a named background on Open, updates and draws it in Draw
+// and frees it on Close.
 class BackWidget : public UIWidget {  // allocation tag "BackWidget"
 public:
     BackWidget(const char* textureName, unsigned char a, unsigned char b, int option, float amount);
@@ -442,6 +450,7 @@ public:
     int value;                   // 0x258
 };
 
+// Window label that refits changed text and reads its frame from an optional integer, or zero.
 class StaticText : public UILabel {  // allocation tag "StaticText"
 public:
     StaticText(int x, int y, const char* label, int style_id, int* value, int width);
@@ -455,6 +464,8 @@ public:
     char text[0x100];            // 0x268
 };
 
+// StaticText whose descriptor constructor allocates a style and, for nonzero rotation,
+// a pose that Draw combines with the current UI context.
 class CustomText : public StaticText {  // allocation tag "CustomText"
 public:
     CustomText(int x, int y, const char* label, int* value, int width);  // stripped
@@ -534,6 +545,8 @@ public:
     int token, arrowLeftX, arrowRightX, lineY;  // 0x2AC
 };
 
+// OptionValue label. With focus, Enter toggles the arrows. Left and right adjust the value
+// only while the arrows are shown.
 class SpinText : public UILabel {  // allocation tag "SpinText"
 public:
     SpinText(int x, int y, OptionValue* target, int style_id, int left, int right, int lineY, const char* label,
@@ -596,6 +609,8 @@ public:
     char text[0x50];             // 0x264
 };
 
+// Window label showing a MenuWidget's current choice. Left and right step available choices
+// when selected by the provider's key channel or by window focus.
 class MutableMulti : public UILabel {  // allocation tag "MutableMulti"
 public:
     MutableMulti(int x, int y, int dx, int dy, int text_style_id, MenuWidget* provider);
@@ -704,6 +719,7 @@ public:
 };
 
 struct Binding;
+// Binding label that opens the key detection dialog on primary release.
 class CDetect : public UILabel {  // allocation tag "CDetect"
 public:
     CDetect(int x, int y, const char* action, Binding* value, int style_id);
@@ -760,6 +776,8 @@ public:
     int token;                   // 0x278
 };
 
+// Window slider with an optional float. With focus, left and right adjust it by one
+// division at a time, stopping at the limits.
 class SimpleSlider : public UIWidget {  // allocation tag "SimpleSlider"
 public:
     SimpleSlider(struct UIDesc* desc, float* value, int divisions, float minimum, float maximum);
@@ -879,6 +897,7 @@ public:
     bool locked;                   // 0x41C
 };
 
+// Bottom bar that watches the selected tab and shows its window group while hiding the other tab groups.
 class BarTab : public BottomBar {  // allocation tag "BarTab"
 public:
     BarTab(int x, int y, void* model, int* watched);
@@ -891,6 +910,8 @@ public:
 };
 
 class CycleList;
+// Window widget that draws its image only for the current CycleList choice.
+// It releases the image and UI context on destruction.
 class MenuImage : public UIWidget {  // allocation tag "MenuImage"
 public:
     MenuImage(UIDesc* desc, void* context);
@@ -906,6 +927,8 @@ public:
 };
 struct MovieInfo;
 
+// MovieWidget uses the top movie while the stack is occupied. With an empty stack it opens by name,
+// reopens on a base name mismatch and frees its movie on destruction.
 class MovieWidget : public UIWidget {  // allocation tag "MovieWidget"
 public:
     MovieWidget(struct UIDesc* desc, const char* name);
@@ -956,6 +979,8 @@ public:
     UIContext* scope;            // 0x288
 };
 
+// Window text box that wraps supplied or localized text to its width and draws overflow text
+// past the height limit unless set to draw all lines.
 class TextBox : public UIWidget {  // allocation tag "TextBox"
 public:
     TextBox(const char* body, UIDesc* desc);
@@ -1006,6 +1031,8 @@ public:
     float x, y, height, width;   // 0x24C
     int speed;                   // 0x25C
 };
+// Window widget that draws a control picture from a 15-picture art set. Modes 0 and 1 map
+// to 4 and 7, and only indices 0 through 14 draw.
 class ControlButton : public UIWidget {  // allocation tag "ControlButton"
 public:
     ControlButton(struct UIDesc* desc);
@@ -1033,6 +1060,8 @@ public:
     float blend, angle;          // 0x268
     bool reverse;                // 0x270
 };
+// Window widget that draws a tab strip only for multiple names. The title uses supplied text
+// or the selected tab's name.
 class TopTabDisplay : public UIWidget {  // allocation tag "TopTabDisplay"
 public:
     TopTabDisplay(void* list, struct UIDesc* desc, void* title);
@@ -1056,6 +1085,8 @@ public:
 
 class SwfAnim;
 class DynoTex;
+// Window widget that loads and unloads a supplied or newly allocated SwfAnim.
+// It deletes only its own allocation.
 class UISW2Movie : public UIWidget {  // allocation tag "UISW2Movie"
 public:
     UISW2Movie(struct UIDesc* desc, SwfAnim* movie);

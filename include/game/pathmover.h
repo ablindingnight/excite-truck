@@ -3,6 +3,8 @@
 // A path follower made by the path manager (pathman.cpp; actseq starts and resets them).
 #include "game/common.h"
 
+// Interface implemented by PathGroup. PhysPath_ASE owns the group it gets,
+// starts it after the delay and resets it on Stop.
 class PathMover {
 public:
     virtual ~PathMover(void) {}

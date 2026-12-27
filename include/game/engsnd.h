@@ -24,6 +24,8 @@ struct FadeWindow {
     f32 gain;   // offset 0x10
 };
 
+// EngineSound sample with a looping sound, inverse RPM for pitch, RPM and throttle
+// fade windows and the current level.
 struct EngineSample {
     GameSound* snd;  // offset 0x0
     f32 invRpm;      // offset 0x4

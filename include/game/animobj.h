@@ -42,6 +42,8 @@ public:
     s16 flags;        // offset 0x38
 };
 
+// Animation object used as the base of StaticObject. It binds a message, owns the loaded
+// model and draws the whole model at its frame.
 class AnimModel : public AnimObj {
 public:
     AnimModel(const void* msg, const char* model);  // msg: the physics message block

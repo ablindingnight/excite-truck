@@ -10,6 +10,8 @@ struct McChoice {
     s32 result;   // offset 0x4
 };
 
+// Memory card dialog settings with a title, message, layout, optional check, initial selection
+// and space for four choices.
 struct McDialogCfg {
     const char* title;     // offset 0x0
     const char* text;      // offset 0x4

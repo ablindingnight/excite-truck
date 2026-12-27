@@ -10,6 +10,7 @@
 #include "game/simplearray.h"
 #include "game/strfunc.h"
 
+// UIObjectsImpl image entry with a name, art file, handle and frame for drawing and sizing.
 struct UIImageDef {
     char name[0x20];  // offset 0x0
     char file[0x20];  // offset 0x20

@@ -12,6 +12,8 @@ struct Viewport {
     ~Viewport(void);
 };
 
+// With near, far and field of view supplied, saves and replaces the camera projection
+// until destruction. The default constructor saves nothing.
 struct Perspective {
     Perspective(void) {}
     Perspective(float near, float far, float fov);

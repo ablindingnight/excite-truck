@@ -3,6 +3,8 @@
 // RAII reference to a loaded ValueNode table (used by arenabnd, trackobj, and betarace).
 #include "game/common.h"
 
+// Named value node lookup used by LoadTuning and LoadTrackObjects. If the arena bound
+// table yields no node, it tries the arena event node.
 struct TableRef {
     TableRef(void) { node = 0; }
     TableRef(const char* what, const char* name);

@@ -16,6 +16,7 @@ struct AITune {
     f32 landing;    // offset 0x18
 };
 
+// One entry in the AIExceptions list, pairing an inclusive travel range with its AI tuning.
 struct AIException {
     f32 onLon;          // offset 0x0
     f32 offLon;         // offset 0x4
@@ -23,6 +24,7 @@ struct AIException {
     AIException* next;  // offset 0x24
 };
 
+// LineInfo's AI tuning. Find takes the newest matching range or falls back to the default.
 class AIExceptions {
 public:
     AIExceptions(void);

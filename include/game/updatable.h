@@ -8,6 +8,8 @@
   // register (updlist.cpp)
 void DecrementUpdatableCount(Updatable* updatable);  // unregister (updlist.cpp)
 
+// Update list base. Construction appends the object. Destruction only decrements the count,
+// and DeleteAllUpdatables works in reverse order.
 class Updatable {
 public:
     Updatable(void) { RegisterUpdatable(this); }

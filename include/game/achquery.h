@@ -4,6 +4,8 @@
 // and the overall total (profile + session + race). Names from achieve.cpp.
 #include "game/common.h"
 
+// Achievement query by category. The profile value is zero for an invalid slot.
+// The total adds session and race values to the profile value.
 struct AchQuery {
     s32 category;  // offset 0x0
     s32 profile;   // offset 0x4

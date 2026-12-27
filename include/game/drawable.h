@@ -4,6 +4,8 @@
 #include "game/common.h"
 #include "game/updatable.h"
 
+// Draw list base. Car init notifications run forward, car destruction notifications in reverse.
+// The destructor clears the last list slot.
 class Drawable : public Updatable {
 public:
     Drawable(void);

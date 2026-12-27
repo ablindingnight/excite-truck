@@ -20,6 +20,7 @@ union MPrim {
     IndexedSurface indexed; // SIND
 };
 
+// MSurfList entry with a type, texture name and texture nodes indexed by model instance.
 struct MSurf {
     u32 type;           // offset 0x0
     char name[16];      // offset 0x4

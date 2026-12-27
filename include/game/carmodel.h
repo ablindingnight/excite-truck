@@ -147,6 +147,8 @@ void InitAllDashboardGauges(void);
 
 extern CarModel* gCarModels[kRaceCarSlots];  // the race's cars
 
+// Ghost car model that uses LOD data selected by car index. CreateRaceCars has a type 'S'
+// branch, but FindCarTypeMap calls GamePanic for 'S' before the switch.
 class PlayerCarModel : public CarModel {
 public:
     PlayerCarModel(CarDesc* r, CarDef* d);

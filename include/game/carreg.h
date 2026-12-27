@@ -38,6 +38,7 @@ struct RegUser {
     s32 slot;    // offset 0xF8
 };
 
+// Holds up to twelve RegUser pointers. Car registry lookup returns the first ID match or null.
 struct RegTable {
     RegTable(void) { count = 0; }
     ~RegTable(void) {}

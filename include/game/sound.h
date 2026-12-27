@@ -170,6 +170,7 @@ public:
     u8 depthDirty;  // offset 0x6D
 };
 
+// Player-specific 2D sound. PreUpdate keeps it active only if a listener ID matches the player.
 class SoundDash : public Sound2D {
 public:
     SoundDash(const char* name, int cls, s32 player, int on);

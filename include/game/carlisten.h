@@ -16,6 +16,7 @@ public:
     virtual void Hit(SurfBody* body, int car, const RVec3* impulse) = 0;
 };
 
+// Race listener interface for body additions, removals, car hits and impulses.
 class IPickupListener {
 public:
     virtual void Added(Body* body) = 0;

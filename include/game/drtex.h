@@ -5,6 +5,7 @@
 #include "game/common.h"
 #include "game/gxtex.h"
 
+// Image planes for GXTexDesc. The paletted texture path rebases nonzero offsets from the image.
 struct TexImage {
     u32* pal;    // offset 0x0
     u8* tex;     // offset 0x4

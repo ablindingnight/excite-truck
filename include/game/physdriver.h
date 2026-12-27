@@ -13,6 +13,8 @@ struct DButton : Binding {
 
 struct ValTable;
 
+// PhysDriver's control interface. The car's replay recorder holds the input source
+// and forwards rumble settings through it.
 class DriverInterface {
 public:
     DriverInterface(void);

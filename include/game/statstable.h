@@ -4,6 +4,8 @@
 #include "game/common.h"
 #include "game/uitable.h"
 
+// Event statistics table in RecordsState and base of StatsPage. Refresh fills seven rows
+// with labels and values for the current slot, including a fallback for missing values.
 class StatsTable : public UITable {
 public:
     StatsTable(void);
