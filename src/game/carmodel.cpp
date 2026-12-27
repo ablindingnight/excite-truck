@@ -877,6 +877,8 @@ static void CarTexName(char* buf, const char* name, int i) {
     SafeSprintf(buf, 64, "%s%2.2d.tga", name, i);
 }
 
+// WorldBeginCommon initializes the dashboard gauges from physics messages,
+// stopping at the first empty car slot or the slot limit.
 void InitAllDashboardGauges(void) {
     u8* data = (u8*)GetPhysMessagePhobs();
     CarModel* m;
@@ -896,6 +898,8 @@ PlayerCarModel::PlayerCarModel(CarDesc* r, CarDef* d) : CarModel(r, d) {}
 
 PlayerCarModel::~PlayerCarModel(void) {}
 
+// AnimObj::Update uses the slot's car index to pick the LOD models, table
+// and count pointer before calling CarModel::Set.
 void PlayerCarModel::Set(const AnimSlot* s) {
     CarModel* src = gCarModels[((const PlayerCarDrawState*)s)->carIndex];
     models = src->lodModels;

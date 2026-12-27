@@ -339,6 +339,8 @@ void CreditItemFields::SetupFade(void) {
     data = GetCreditsFade();
 }
 
+// ShowCreditsPage adds an unnamed quit control and saves its state for
+// deletion after the dialog.
 void CreditItemFields::AddQuitHotkey(void) {
     CreditsQuitHotkey* state = new ("QuitHotkey") CreditsQuitHotkey;
     gCreditStates.Push(state);
@@ -558,6 +560,8 @@ int ShowCreditsPage(ValueNode* node) {
 
 void StartCreditsFadeIn(void) { StartSpecialUiAnime("fade_in"); }
 
+// Window::CallFade ticks the animation. Fade-in state 2 suppresses the
+// close sound and sets the window result to zero.
 void CreditsFadeInTick(int which, f32* out, f32 t) {
     UiAnimeTick(which, out, t);
     if (GetSpecialUiAnimeState("fade_in") == 2) {
@@ -580,6 +584,8 @@ void FadeInCredits(void) {
 
 void StartCreditsFadeOut(void) { StartSpecialUiAnime("fade_out"); }
 
+// Window::CallFade ticks the animation. Fade-out state 2 suppresses the
+// close sound and sets the window result to zero.
 void CreditsFadeOutTick(int which, f32* out, f32 t) {
     UiAnimeTick(which, out, t);
     if (GetSpecialUiAnimeState("fade_out") == 2) {

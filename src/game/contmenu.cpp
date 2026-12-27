@@ -36,6 +36,8 @@ public:
     DecideItem(void) { selected = 0; }
     virtual ~DecideItem(void) {}
     virtual void Exit(void) {}
+    // UICustom::Update selects this item on the last controller row and clears
+    // the selection on every other row.
     virtual void Update(void) {
         if (gControllerRow == gLastControllerRow) {
             selected = 1;

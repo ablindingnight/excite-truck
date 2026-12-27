@@ -41,6 +41,7 @@ struct CornerPool {
         head = 0;
         name = n;
     }
+    // DestroyCornerPool deletes each linked block here before deleting the pool.
     void FreeAll(void) {
         while (head) {
             CornerBlock* next = head->next;

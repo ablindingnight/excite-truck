@@ -75,6 +75,8 @@ GXTex* AllocateTextureSlot(const char* name) {
     return 0;
 }
 
+// ReleaseTextureResources and drReleaseTexture mark the texture unused and
+// free its heap if present.
 void ReleaseTexture(GXTex* t) {
     t->used = 0;
     if (t->heap) {

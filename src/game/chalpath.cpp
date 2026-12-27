@@ -495,6 +495,8 @@ public:
     int mode;
 };
 
+// Once the challenge screen is shown, this poll requests the unlock sound once
+// and returns zero on every call.
 int ResetPathFlags(int*) {
     if (gChallengeScreenShown && !gChallengeUnlockSoundPlayed) {
         gChallengeScreen->sound->Play();

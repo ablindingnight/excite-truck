@@ -189,6 +189,8 @@ static inline int ClampI(int v, int lo, int hi) {
 }
 
 
+// WorldBeginCommon creates all three fabric managers and clears the uniform
+// and non-uniform MLO pointers.
 void InitFabricManagers(void) {
     gUniformFabricManager = new ("UniformFabricMan") UniformFabricMan;
     gNonUniformFabricManager = new ("NonUniformFabricMan") NonUniformFabricMan;
@@ -213,6 +215,8 @@ void UpdateManualFabric(void) { gManualFabricManager->Update(); }
 
 void DrawManualFabric(void) { gManualFabricManager->Draw(); }
 
+// ObstacleObjDesc::Create adds manual fabric with the track effect node and
+// placement frame. A missing node calls GamePanic.
 void AddManualFabric(const char* table, const ValMatrix* frame) {
     ValueNode* node = FindTrackEffectNode(table);
     if (!node) {
@@ -264,6 +268,8 @@ void CalculateFabricCorner(TVtx* out, ValueNode* node, const ValMatrix* frame) {
     out->color = ARGB(0xFF, ClampByte(255.0f * c.x), ClampByte(255.0f * c.y), ClampByte(255.0f * c.z));
 }
 
+// ValidateAndSetupQuadCorners and ReadFabricQuad get the density decode
+// result, or zero for a missing key.
 int GetBase64Value(ValueNode* node, const char* key, f32* out, int size) {
     int r = 0;
     if (node->Has(key)) {
@@ -565,6 +571,8 @@ void RelaxFabricSticks(Fabric* f) {
     }
 }
 
+// UniformFabricMan::Update, NonUniformFabricMan::Update and ManualFabricMan::Update
+// copy each anchor position to its current vertex.
 void UpdateFabricAnchors(Fabric* f) {
     int i;
     for (i = 0; i < f->numAnchors; i++) {
@@ -632,6 +640,7 @@ UniformFabricMan::UniformFabricMan(void) {
     count = 0;
 }
 
+// FreeFabricManagers releases each uniform fabric's resources and clears the count.
 UniformFabricMan::~UniformFabricMan(void) {
     int i;
     for (i = 0; i < count; i++) {
@@ -705,6 +714,7 @@ NonUniformFabricMan::NonUniformFabricMan(void) {
     count = 0;
 }
 
+// FreeFabricManagers releases each entry's embedded fabric resources and clears the count.
 NonUniformFabricMan::~NonUniformFabricMan(void) {
     int i;
     for (i = 0; i < count; i++) {
@@ -763,6 +773,7 @@ ManualFabricMan::ManualFabricMan(void) {
     count = 0;
 }
 
+// FreeFabricManagers releases each manual fabric's resources and clears the count.
 ManualFabricMan::~ManualFabricMan(void) {
     int i;
     for (i = 0; i < count; i++) {

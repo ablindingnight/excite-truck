@@ -346,6 +346,8 @@ void SaveControllerAssignments(void) {
     }
 }
 
+// ShowControlsMenu restores the player count here. SetPlayerController uses
+// the loop index for both slot and value, ignoring the saved controller.
 void RestoreControllerAssignments(void) {
     LeagueSetPlayerCount(gSavedControllerCount);
     for (int i = 0; i < gSavedControllerCount; i++) {
@@ -515,6 +517,8 @@ ControlsChoiceFields::ControlsChoiceFields(const Binding* value) {
     UpdateControlLabel();
 }
 
+// ShowControlPopup gets only type zero for selection -1. Other selections
+// go to BindInputByIndex.
 void ControlsChoiceFields::GetControlBinding(Binding* out) {
     if (selected == -1) {
         out->type = 0;

@@ -261,6 +261,8 @@ void EvPathFade(int which, f32* out, f32 t) {
     UiAnimeTick(which, out, t);
 }
 
+// Once the career screen is shown, this poll requests the unlock sound once
+// per dialog, even if the sound is missing. It always returns zero.
 int CheckCareerUnlockSound(void) {
     if (!gCareerUnlockSoundPlayed && gEvPathScreenShown) {
         gCareerUnlockSoundPlayed = 1;
@@ -595,6 +597,8 @@ int ShowCupSelectionScreen(s32* sel, IPath* path) {
     return picked;
 }
 
+// UIHotKey::HandleKey lets Escape leave cup selection only with a selected
+// cup bar. Otherwise it suppresses the key sound.
 int CanLeaveCupScreen(int) {
     if (gSelectedCupBar == 0) {
         SuppressKeySound();
@@ -829,6 +833,8 @@ public:
     virtual const char* Id(void) { return br->Id(); }
     virtual int Difficulty(void) { return br->Difficulty(); }
     virtual int Count(void) { return br->Count(); }
+    // Six callers, all in evpath.cpp. The stand-in replaces the original contest
+    // only at its assigned index. Other lookups go to the bracket.
     virtual IContest* Get(int i) {
         IContest* r = stand;
         if (r && i == index) {
@@ -1041,6 +1047,8 @@ int ShowSelectedEventRecords(int) {
     return 0;
 }
 
+// Escape closes the dialog only for a listed event bar. A miss suppresses
+// the sound, but the hotkey still consumes Escape.
 int CanLeaveEventScreen(int) {
     if (gEventBars.Find(gSelectedEventBar) >= 0) {
         return 1;

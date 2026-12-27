@@ -281,6 +281,8 @@ TrackMod* CreateHermiteDroneTMH(void) { return new ("HermiteDroneTMH") HermiteDr
 
 LinearDrone::~LinearDrone(void) {}
 
+// DroneMan::AddDrone sets the name, model and identity frame here. The path
+// starts null and the segment starts at -1.
 void LinearDrone::Init(const TObj* track_obj, LinearPathData* drone_data) {
     name = drone_data->name;
     path = 0;
@@ -411,6 +413,8 @@ void HermiteDrone::Update(f32 dt) {
     }
 }
 
+// DronePools::DrawPool draws only with an entry and restores the previous
+// light scale after drawing the whole model.
 void HermiteDrone::Draw(void) {
     if (entry) {
         f32 old = SetRenderLightScale(lightScale);

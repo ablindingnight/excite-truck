@@ -281,6 +281,8 @@ void DrawEnvMapTreeBatch(s32 tex, const ValVec3* pts, u32 stride, int n, f32 w, 
     }
 }
 
+// DrawEnvironmentRingsAtPosition uses the supplied frame to draw environment
+// map trees near the camera.
 void DrawEnvMapTrees(const ValMatrix* cam, const ValMatrix* m) {
     gEnvMapObjectTexture = -1;
     BeginTexturedDrawWorld(-1);

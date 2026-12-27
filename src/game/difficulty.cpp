@@ -54,6 +54,8 @@ public:
             prefix = GetEventString(event);
         }
     }
+    // FreeDifficulty, GetDifficultyString and GetDifficultyBool clear the prefix
+    // and node pointers here, then release and clear the table.
     ~Difficulty(void) {
         prefix = NULL;
         levelNode = NULL;

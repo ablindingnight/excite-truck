@@ -1021,6 +1021,8 @@ void FixupVertexSurf(Surf* s, u32 base, const char* name) {
 }
 
 
+// InitializeGraphicsSystem resets the vertex format count and state here
+// and allocates and invalidates a 16 KiB display list buffer.
 void InitVertexFormats(void) {
     gVertexFormatCount = 0;
     SetMemAlignment(0x20);

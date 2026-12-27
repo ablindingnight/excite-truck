@@ -200,6 +200,8 @@ int Bracket::ValidateAndInitialize(ValueNode* n) {
 
 int Contest::Done(void) { return done; }
 
+// Path::Unload and the Bracket destructor invalidate the contests and clear
+// the count and name.
 void Bracket::Clear(void) {
     for (int i = 0; i < contests.count; i++) {
         contests[i].Invalidate();
@@ -293,6 +295,8 @@ int IsCareerPathDoneInSlot(int i, int slot) {
 
 int IsCareerPathDone(int i) { return IsCareerPathDoneInSlot(i, IdentGetCurrentSlot()); }
 
+// The challenge check switches profile slots and restores the old slot.
+// Both selections notify listeners and rebind the registered fields.
 int IsChallengePathDoneInSlot(int i, int slot) {
     int cur = IdentGetCurrentSlot();
     IdentSelectSlot(slot);
@@ -427,6 +431,8 @@ void InitBracketRef(BracketRef* r, s32 type, ValueNode* n) {
     r->name = n->GetValue("bracket_name");
 }
 
+// Six callers, all in eventpath.cpp. Returns the first contest reference
+// matching the name, or NULL if absent.
 ContestRef* GetContestByString(Oracle* o, const char* name) {
     int idx = FindByName(o->contests, name);
     if (idx < 0) {
@@ -441,6 +447,8 @@ int FindEventPathBracketIndex(Oracle* o, const char* name) {
 
 BracketRef* GetBracketRefByIndex(Oracle* o, int i) { return &o->brackets[i]; }
 
+// Four callers, all in eventpath.cpp. Returns the first bracket reference
+// matching the name, or NULL if absent.
 BracketRef* FindBracketRefByName(Oracle* o, const char* name) {
     int i = FindEventPathBracketIndex(o, name);
     if (i < 0) {

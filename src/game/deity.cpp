@@ -283,6 +283,8 @@ int CanTeleportToPlace(int car_index, s32* place) {
 
 IdealPoint* GetViewedCarSegment(int view) { return gDeityProxyList[GetPlayerCarIndex(view)].racing.seg; }
 
+// TeleportCarNearPlace tests for an absolute ilpos difference strictly
+// below 0x20000, with no wraparound.
 int IsIlposNear(u32 a, u32 b) {
     u32 d = b - a;
     if (a > b) {
@@ -420,6 +422,7 @@ void ApplyPendingCameraOffsets(void) {
     }
 }
 
+// DeityCar::UpdateStuck sets mask 4 when stuck exceeds 29.97 and clears it otherwise.
 void SetFlagBit(u32* flags, u32 bit, int on) {
     if (on) {
         *flags |= bit;
@@ -440,6 +443,8 @@ void DeityCar::UpdateStuck(void) {
     SetFlagBit(&state.flags, 4, over);
 }
 
+// Impairment stores the physics time. Race events also call AwardsCarCollision,
+// whose body leaves the awards unchanged.
 void DeityCar::Impair(int who) {
     state.impaired = 1;
     state.impairedTime = gPhysicsTime;

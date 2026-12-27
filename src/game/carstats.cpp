@@ -83,6 +83,8 @@ CarStats* CarStatsLookup(const char* chassis) {
     return NULL;
 }
 
+// MenuDoRollCall, SelectVehicleAndColor and DisplayCarUnlockScreen clear the
+// car stats flag and count, delete the array and release the table.
 void CarStatsShutdown(void) {
     gCarStatsInitialized = 0;
     delete[] gCarStatsArray;

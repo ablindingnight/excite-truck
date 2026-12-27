@@ -67,6 +67,7 @@ static f32 FarClip(void) { return 2250.0f; }
 
 
 static inline int IsFront(int i) { return i == 0 || i == 1; }
+// CarUIModel::Load and CarUIModel::SetPose treat only wheels 0 and 2 as left.
 static inline int IsLeft(int i) {
     int left = 1;
     if (i != 0 && i != 2) {
@@ -738,6 +739,8 @@ CarUIScreen::CarUIScreen(int m) {
     Init(0);
 }
 
+// MenuDoRollCall, SelectVehicleAndColor and DisplayCarUnlockScreen deactivate
+// each screen, release the model and texture and call DestroyLoader twice.
 CarUIScreen::~CarUIScreen(void) {
     Deactivate();
     delete model;

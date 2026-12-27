@@ -307,6 +307,7 @@ int IsAButtonHeld(int chan) {
     return r;
 }
 
+// CrushSubTaskMgr::OnCarContact requests removal of all four wheels from the victim's car.
 void DetachAllWheels(int id) {
     CarBody* car = GetRaceCarRec(id);
     int i;
@@ -315,6 +316,8 @@ void DetachAllWheels(int id) {
     }
 }
 
+// CrushMaster::RespawnCarNearPlace tests the point against the no-go bounds.
+// No bounds means the point is outside.
 int IsInCrushForbiddenZone(const V2* p) {
     int r = 0;
     if (gCrushNoGoBounds && IsPointInBoundSet(gCrushNoGoBounds, p->x, p->y)) {

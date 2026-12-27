@@ -15,6 +15,7 @@ s32 GetRegUserRating(RegUser* u, s32 key) { return u->map.Find(key); }
 
 int IsRegUserActive(RegUser* u) { return u->active != 0; }
 
+// DrawCarPlaceTags gets the active user's slot, or -1 for an inactive user.
 s32 GetRegUserSlot(RegUser* u) {
     if (u->active == 0) {
         return -1;
