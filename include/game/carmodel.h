@@ -64,6 +64,8 @@ struct BoneSurf {
 
 #include "game/shadowlod.h"
 
+// Animated car registered by CreateRaceCars. Holds the draw state pointer,
+// detail levels, wheel models, gauges and shadow data.
 class CarModel : public AnimObj {
 public:
     CarModel(CarDesc* r, const CarDef* d);

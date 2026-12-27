@@ -17,6 +17,8 @@ struct MenuEntry {
     UIWidget* w;  // offset 0x4
 };
 
+// The mapped dialog's window keeps its widgets, menu cursor and callbacks
+// together with the focused, hovered and pressed controls.
 class Window {
 public:
     Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f);

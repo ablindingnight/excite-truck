@@ -20,6 +20,8 @@ public:
     virtual ~CollShapeBase(void) {}
 };
 
+// Collision geometry with a frame, surface and owner pointer. CollVolume
+// keeps shapes for collision tests and bounds.
 class CollShape : public CollShapeBase {
 public:
     RigidBody* Body(void) { return (RigidBody*)owner; }

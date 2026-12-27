@@ -15,6 +15,8 @@ struct JoyInfo {
     s32 b;     // offset 0xC
 };
 
+// Controller sample kept per channel. Contains the axes, 32 button values,
+// direction, acceleration and low-battery flag.
 struct JoyStatus {
     // separate members: struct copies use lfs/stfs (an array copies as words)
     f32 x;    // offset 0x0

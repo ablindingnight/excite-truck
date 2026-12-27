@@ -39,6 +39,8 @@ public:
 
 struct Listener;
 
+// SoundManager groups sounds by class. Each stores a device pointer, volume,
+// pitch, routing mask and playback flags.
 class GameSound {
 public:
     GameSound(const char* name, int cls);

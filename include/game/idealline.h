@@ -66,6 +66,8 @@ struct TimeArray {
     s32 cap;    // offset 0x8
 };
 
+// CenterLine subclass owned by DeityCar. Tracks progress, lateral motion,
+// speed and timing along the ideal line.
 class IdealFollower : public CenterLine {
 public:
     IdealFollower(int withTimes, IdealLineRes* centerline);

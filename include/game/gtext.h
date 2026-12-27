@@ -6,6 +6,8 @@
 struct TTHeader;
 // The font record as stored in a .gtx resource ('GTEX', version 8); Glyph is defined in gtext.cpp.
 struct Glyph;
+// Font tracked by name and reference count in the text renderer. Holds glyphs,
+// vertical metrics, a texture and an outline font pointer.
 struct GTextFont {
     long tex;
     unsigned char height, ascent, descent;

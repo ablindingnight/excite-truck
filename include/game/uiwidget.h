@@ -21,6 +21,8 @@ struct UIWidgetProperty {
 };
 
 class Window;
+// Base for window controls. Window registers each widget and its group,
+// while the widget tracks bounds, focus, visibility and fades.
 class UIWidget {
 public:
     UIWidget(int l, int t, int r, int b, int k);

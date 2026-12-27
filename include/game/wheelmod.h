@@ -8,6 +8,8 @@
 struct WheelClass;
 struct CarDrawWheel;
 
+// Wheel model with its own pose and spin. CarModel manages four of these
+// and updates them from the car's wheel draw state.
 struct WheelMod {
     WheelMod(const char* name, s32 car_index, s32 i);
     WheelMod(const char* name);

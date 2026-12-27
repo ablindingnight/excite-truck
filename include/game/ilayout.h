@@ -24,6 +24,8 @@ struct ArtElem;
 struct GartElem;
 struct gArtSet;
 
+// Layout interface for the race HUD and results screens. Offers named text
+// and art lookups, editing and saving.
 class ILayout {
 public:
     ILayout(void);

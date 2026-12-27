@@ -3,6 +3,8 @@
 // Position on a track centre line: segment start, fraction along the segment, and mode (idealline.cpp).
 #include "game/centerline.h"
 
+// CenterLine's position on the ideal line. The segment and fraction locate
+// a point along it and give the direction and distance there.
 struct ILPos {
     ILPos(void) {
         seg = 0;

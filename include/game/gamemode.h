@@ -46,6 +46,8 @@ public:
     virtual int GetRespawn(CarPlace* out, int car, s32 ai, int mode);
 };
 
+// Interface for the current arena or race controller in gCurrentArenaMaster.
+// Covers car activity, contacts, overlays, completion and results.
 class GameMode {
 public:
     GameMode(void);  // inline body: game/gamemodector.h

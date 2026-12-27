@@ -44,6 +44,8 @@ struct MExtra {
     s32 n;       // offset 0x8
 };
 
+// Model metadata referenced by gModelNodes. Groups the elements, surface
+// lists and extra chunks with their counts and the model bounds.
 struct ModelInfo {
     s32 nElems;           // offset 0x0
     MElem* elems;         // offset 0x4

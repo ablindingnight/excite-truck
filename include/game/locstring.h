@@ -3,6 +3,7 @@
 // Cached localised string looked up by key (locale.cpp); Get() refreshes whenever gLocaleVersion changes.
 #include "game/common.h"
 
+// Cached text, lookup key and locale version kept by callers such as the race HUD and Crush results.
 class LocString {
 public:
     LocString(const char* k);  // locale.cpp

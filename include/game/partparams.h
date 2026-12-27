@@ -4,6 +4,8 @@
 // Spew_rate; used by fire, smoke, sparks, precip, stuntpart, trail, and waterpool).
 #include "game/common.h"
 
+// Particle system settings for emission, lifetime, motion, size and colour.
+// InitializeTorchFire sets these up for gate fire.
 struct PartParams {
     PartParams(void);
     void Load(ValueNode* node);

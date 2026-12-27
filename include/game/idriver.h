@@ -12,6 +12,8 @@
 class CarBody;
 struct CarDesc;
 
+// SpringCar's controller interface for setup, connection, updates, collision
+// notifications and packet transfer.
 class IDriver {
 public:
     virtual ~IDriver(void);

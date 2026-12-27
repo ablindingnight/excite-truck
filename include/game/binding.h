@@ -14,6 +14,8 @@ enum BindType {
     kBindMouseAxis = 5,    // a mouse axis, one direction or a full range (code 0-7)
     kBindMouseButton = 6   // a mouse button (code 0-2)
 };
+// Input assignment used by PhysDriver buttons. Stores the input type and pad,
+// a code, bit mask or key in shared storage, and a latch flag.
 struct Binding {
     int type;  // offset 0x0
     int pad;   // offset 0x4

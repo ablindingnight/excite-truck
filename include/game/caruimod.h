@@ -20,6 +20,8 @@ public:
     u8 active;  // offset 0x18
 };
 
+// Car preview used by the garage selection and unlock screens. Owns the UI
+// model and tracks loading, camera pose and animation state.
 class CarUIScreen : public MenuCustomView {
 public:
     CarUIScreen(int m);

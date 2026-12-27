@@ -143,6 +143,8 @@ struct CarDrawState : public AnimSlot {
 };
 typedef char CarDrawStateSize[sizeof(CarDrawState) == 0xFA8 ? 1 : -1];
 
+// A race car's rigid body, registered by slot in gRaceCarRecs. Holds its
+// wheels, joints, control inputs and damage state.
 class CarBody : public RigidBody {
 public:
     CarBody(void);

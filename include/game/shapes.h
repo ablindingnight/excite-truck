@@ -193,6 +193,8 @@ public:
 // A box ('BOX '; vtable __vt__8BoxShape): half sizes 0x24, bounding radius 0x30. Adds slot GetFrame. Each builder
 // inlines its own constructor form (overloads below).
 enum BoxWallForm { BOX_WALL };  // selects BoxShape's track wall constructor
+// Box collision shape used by static physics objects and pickup triggers.
+// Stores half extents and a radius for the shape.
 class BoxShape : public CollShape {
 public:
     BoxShape(StaticCollObject* obj, u32 swap);  // from file data, byte-swapped when `swap`

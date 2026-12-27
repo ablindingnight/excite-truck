@@ -60,6 +60,8 @@ struct DeityBlob {
     virtual ~DeityBlob(void) {}               // 0x3C
 };
 
+// One entry in the race's gDeityProxyList. Links a car body to its race state,
+// line followers, lap and finish information and rank.
 class DeityCar : public DeityBlob {
 public:
     DeityCar(void);

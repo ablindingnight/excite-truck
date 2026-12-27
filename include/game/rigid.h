@@ -25,6 +25,8 @@ struct RigidDesc : BodyDesc {
     f32 iz;    // offset 0x14
 };
 
+// Collision volume with mass, inertia, linear and angular motion and accumulated forces.
+// CarBody uses it as its physics base.
 class RigidBody : public CollVolume {
 public:
     RigidBody(void);

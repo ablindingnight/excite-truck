@@ -12,6 +12,8 @@ struct PEdgeDesc;
 struct PPinDesc;
 struct PSysDesc;
 
+// Particle simulation behind PSysObj. Owns storage for particle motion,
+// masses, collision radii and stick, anchor and link constraints.
 class PSys {
 public:
     PSys(int nPart, int nStick, int nAnchor, int nLink);

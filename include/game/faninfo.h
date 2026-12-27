@@ -10,6 +10,8 @@
 struct Item;   // xlobj.cpp: a placed object
 struct TCell;  // tree.cpp: a tree draw cell
 
+// Ground grid cell in gFanInfoGrids. Holds item and TCell pointers plus
+// packed flags and a material index.
 struct FanCell {
     void Clear(void);
 

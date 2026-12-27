@@ -49,6 +49,8 @@ public:
     virtual ~DriverInterface(void) {}    // 0x80
 };
 
+// Player input driver cached in gPhysDrivers. Holds button bindings, steering,
+// pedal and gear state, and rumble settings.
 class PhysDriver : public DriverInterface {
 public:
     PhysDriver(int i);

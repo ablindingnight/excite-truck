@@ -12,6 +12,8 @@
 struct TNode;
 class MList;  // mlist.cpp: the batched render list
 
+// Track renderer interface for gModelHandlers. Object type selects the handler
+// for byte swapping and scene linking.
 class TrackMod {
 public:
     virtual ~TrackMod(void) {}

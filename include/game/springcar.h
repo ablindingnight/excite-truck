@@ -43,6 +43,8 @@ public:
     CollShape* owner;   // offset 0x20
 };
 
+// CarBody used for AI and local player cars. Keeps the driver, lift state
+// and eight wall records alongside the car's physics state.
 class SpringCar : public CarBody {
 public:
     SpringCar(IDriver* controller);

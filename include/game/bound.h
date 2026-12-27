@@ -11,6 +11,8 @@
 // point count, capacity and the (x, z) points, as v2.h V2Cs.
 typedef V2C BoundPt;
 
+// Counted boundary with room for a variable number of points. The arena
+// loader builds it for point and car containment tests.
 struct Bound {
     s32 n;           // offset 0x0
     s32 cap;         // offset 0x4

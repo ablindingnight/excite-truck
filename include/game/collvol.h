@@ -28,6 +28,8 @@ struct PhobPose {
     s16 hint;       // offset 0x30
 };
 
+// Physics object tracked in gPhobArray. Holds up to four shape pointers,
+// ground hints and the previous and current poses used for drawing.
 class CollVolume {
 public:
     CollVolume(void);

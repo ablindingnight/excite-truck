@@ -12,6 +12,8 @@ double cos(double x);
 double sin(double x);
 }
 
+// Three-component value with in-place subtraction and scaled addition.
+// The trophy renderer uses one to save the light direction.
 struct ValVec3 : Vec {
     void Set(float x_, float y_, float z_) {
         x = x_;
@@ -37,6 +39,8 @@ struct ValVec3 : Vec {
     }
 };
 
+// ValVec3 with constructors and in-place addition, used for local values
+// such as the trophy light direction and car forces.
 struct RVec3 : ValVec3 {
     // Leaves the components unset.
     RVec3(void) {}

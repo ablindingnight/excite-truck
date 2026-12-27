@@ -8,6 +8,7 @@ enum RaceCarLimits {
     kRaceCarSlots = 8,
 };
 
+// RaceSetupData holds the event, type, difficulty, AI strength and flags here.
 struct RaceOpts {
     s32 event;       // offset 0x0: the event (GetEvent index)
     u32 type;        // offset 0x4: the event type (0x180302, 0x180304, ...; bit 0x200 = arena)

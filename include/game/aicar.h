@@ -73,6 +73,8 @@ enum AiMode {
 // AIDriver::step: 0 drives; 1 backs a stuck car out (UpdateAiStuckState sets it, UpdateAiStuckRecovery runs it).
 enum AiStep { kAiStepStuck = 1 };
 
+// AI controller registered by car index. Tracks line followers, driving targets,
+// avoidance and passing state, and steering, throttle and brake inputs.
 class AIDriver : public IDriver {
 public:
     AIDriver(void);

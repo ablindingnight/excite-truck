@@ -54,6 +54,8 @@ enum UIMapKind {
     UIMAP_END = 0x7B           // ends the list (MenuItem(void))
 };
 
+// One entry in a MenuDesc item array. Its type selects how the menu uses
+// the name, data and arguments for a widget, key or callback.
 struct MenuItem {
     // A text item with the default caption (captionctx.h).
     MenuItem(const char* n, const char* t, const NoCaption& none) {
@@ -142,6 +144,8 @@ struct MenuItem {
     float* FloatValue(void) const { return (float*)data; }
 };
 
+// Dialog setup passed to UIDoMappedDialog. Pairs a layout name and item array
+// with a poll callback and pointers to the foreground and background layouts.
 struct MenuDesc {
     const char* layout;  // offset 0x0
     MenuItem* items;     // offset 0x4

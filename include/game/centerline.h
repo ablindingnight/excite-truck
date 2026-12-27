@@ -9,6 +9,8 @@
 struct LineInfo;  // aiexc.h
 struct ResExt;  // resext.h, an extension in the resource's linked list
 
+// Point in an IdealLineRes ring. Stores position, direction, speed, curvature
+// and width, with a link to the next point for interpolation.
 struct IdealPoint {
     // Point and heading at fraction t of the way to the next point.
     void PosAt(f32 t, V2* o) const {

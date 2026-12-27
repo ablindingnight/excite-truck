@@ -8,6 +8,8 @@
 
 struct ModelInfo;
 
+// Track object passed to the model handler selected by type. Carries the model,
+// position, rotation and handler data starting at param0.
 struct TObj {
     void* Data(void) { return &param0; }  // the handler's data (0x2C on)
     const void* Data(void) const { return &param0; }

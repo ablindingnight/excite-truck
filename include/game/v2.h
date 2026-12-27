@@ -6,6 +6,7 @@
 #include "game/valvec3.h"
 #include <math.h>
 
+// Two-component vector with an XZ projection used by the AI's local and world coordinate transforms.
 struct V2C : V2 {
     V2C(void) {}
     V2C(const V2& v) : V2(v) {}
