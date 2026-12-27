@@ -470,6 +470,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     }
     local.numSets = hdr.frames;
     local.numIndex = hdr.numIndex;
+    // Playback rate override and original file rate
     if ((flags & 0x1000) && gBinkFrameRateNum != -1) {
         local.fpsNum = gBinkFrameRateNum;
         local.fpsDen = gBinkFrameRateDen;
@@ -530,6 +531,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     *p->histRead = 0;
     *p->reader_idle_time_history = 0;
     *p->reader_thread_time_history = 0;
+    // Audio tables and frame index from memory or the reader
     if (fromMemory) {
         p->audioMaxSize = (u32 *)((u8 *)name + sizeof(hdr));
         p->audioFlags = (u32 *)((u8 *)name + p->numAudio * 4 + sizeof(hdr));
@@ -662,6 +664,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
         p->tracks[track].ringStart = 0;
         if ((AUDIO_VALID(p->audioFlags[p->trackIds[track]]) || AUDIO_DCT(p->audioFlags[p->trackIds[track]])) &&
             gBinkSoundTrackOpen != 0) {
+            // Audio rate adjustment for playback speed
             u32 rate = AUDIO_RATE(p->audioFlags[p->trackIds[track]]);
             if (local.fpsNum != 0 && local.fpsDen != 0) {
                 rate = (s32)((f64)(s32)local.rateDen * ((f64)(s32)rate * (f64)(s32)local.fpsNum) /

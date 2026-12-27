@@ -334,6 +334,7 @@ void UpdateDebugCamera(int player) {
             gCameraFov -= step;
         }
         gCameraFov = Clamp(gCameraFov, lo, hi);
+        // Keyboard motion carried into the free camera pose
         if (!CamIsZero(&spin)) {
             lastSpin = spin;
         }
@@ -388,6 +389,7 @@ void UpdateDebugCamera(int player) {
         } else if (pad.buttons[2]) {
             speed *= 5.0f;
         }
+        // Orbit yaw and smoothed pitch
         yaw = gOrbitCamYaw;
         if (pad.x > 0.0f) {
             s = Clamp(1.2f * pad.x - 0.2f, 0.0f, 1.0f);
@@ -524,6 +526,7 @@ void UpdateDebugCamera(int player) {
         } else if (car) {
             f = &car->mtx;
             MtxToQuat(f->rot, &q);
+            // Follow smoothing or a fresh pose for a new car
             if (id == gBlimpCamState.car) {
                 ValVec3 p;
 

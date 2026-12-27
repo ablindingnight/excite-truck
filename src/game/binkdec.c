@@ -1349,6 +1349,7 @@ u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u3
                         if (i == 63) {
                             tmp[d0[63]] = *colors.cur++;
                         }
+                        // Doubled pixels on two destination rows
                         d0 = dst;
                         d1 = dst + pitch;
                         s = (u16 *)tmp;
@@ -4643,6 +4644,7 @@ void readlossy(s8* block, BitReader8011* bits, u32 limit) {
                             *p = ((e + 4) << 2) + 1;
                             goto group4;
 
+                        // Four groups of four from a single entry
                         case 1:
                             e = e >> 2;
                             *p = (e << 2) + 2;
@@ -4785,6 +4787,7 @@ void readlossy(s8* block, BitReader8011* bits, u32 limit) {
                         }
                             continue;
 
+                        // Sign for a deferred coefficient
                         case 3:
                             e = e >> 2;
                             nz[nzCount++] = e;

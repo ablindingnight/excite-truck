@@ -362,6 +362,7 @@ void Obstacle::Init(BodyDesc* d) {
         ValueNode* node;
         ValueNode* ext;
         PolyPlane pl[8];
+        // Polygon bounds and planes from the shape table
         table = LoadValueTable(q->shape.name);
         n = 0;
         ext = table->FindChild("extents");
@@ -390,6 +391,7 @@ void Obstacle::Init(BodyDesc* d) {
         corners = 0;
         break;
     }
+    // Barrier sphere and wall
     case 11: {
         f32 hx = (q->shape.f[1] - q->shape.f[0]) / 2.0f;
         f32 hy = (q->shape.f[3] - q->shape.f[2]) / 2.0f;
@@ -435,6 +437,7 @@ void Obstacle::Init(BodyDesc* d) {
         int i;
         int j;
         corners = 0;
+        // Contact corners from model joints
         m = LoadModelInfo(q->shape.model);
         for (i = 0; i < m->nExtras; i++) {
             extra = m->extras[i];

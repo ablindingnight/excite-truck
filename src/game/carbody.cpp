@@ -1108,6 +1108,7 @@ void CarBody::PreStep(void) {
             }
         }
     }
+    // Landing force for excess downward speed
     if (airTime > 0.35f) {
         f32 sink = -PSVECDotProduct(&ground_normal, &vel);
         if (sink > Mph(30.0f) &&
@@ -1307,6 +1308,7 @@ void CarBody::PreStep(void) {
         sqrt(Sq(vel.x) + Sq(vel.z));
         air_speed = speed;
     }
+    // Water level against all four wheel positions
     sunk = 0;
     if (HasWater()) {
         sunk = 1;
@@ -1560,6 +1562,7 @@ void CarBody::PreStep(void) {
     }
     target_light_scale = GetTerrainCarLightScale(*hint, mtx.pos.x, mtx.pos.z);
     light_scale = Lerp(light_scale, target_light_scale, 0.1f);
+    // Stuck detection under sustained braking
     f32 cur_speed = speed;
     if (cur_speed < 0.5f && drive_throttle < 0.1f && brake_input > 0.9f) {
         stuckTime += kFrameTime;
@@ -1571,6 +1574,7 @@ void CarBody::PreStep(void) {
         stuck = now_stuck;
         SetMassListFlag(index, now_stuck);
     }
+    // Body squish spring and pitch-triggered force
     if (squishy) {
         RVec3 a;
         ScaleVec(&a, &squish_offset, -30.0f);
@@ -1958,6 +1962,7 @@ void StepCarBodies(void) {
             gas = throttle < 1.0f - cut ? throttle : 1.0f - cut;
         }
         clutch = car->clutch_engagement;
+        // Throttle cuts and clutch limits
         throttle = MaxF(gas, (1.0f / 600.0f) * (1800.0f - rpmT));
         if (rpmT > elem->redline) {
             throttle = 0.0f;
@@ -2018,6 +2023,7 @@ void StepCarBodies(void) {
             a.w *= 0.0f;
         }
         x->drag_and_height = MVec4(a.x, a.y, a.z, a.w);
+        // Engine speed floor and drive controls
         f32 wa;
         f32 gw = elem->engine_torque;
         f32 rx;

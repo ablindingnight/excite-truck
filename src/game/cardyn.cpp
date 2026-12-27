@@ -455,6 +455,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         quaternion.y = integratedQuaternion.y;
         quaternion.z = integratedQuaternion.z;
         quaternion.w = integratedQuaternion.w;
+        // Quaternion length for normalization
         quaternionAndNormScratch.y = quaternion.y * quaternion.y;
         quaternionAndNormScratch.z = quaternion.z * quaternion.z;
         quaternionAndNormScratch.w = quaternion.w * quaternion.w;
@@ -848,6 +849,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         accumulatedForce.y = dragAdjustedForce.y;
         SolverWheelRow* toeAnglesRow = (SolverWheelRow*)&solverRows[wheelParamRowBase + kToeAnglesRow];
         accumulatedForce.z = dragAdjustedForce.z;
+        // Steering limits and toe angles for all four wheels
         steeringInput.x = steeringLimitsRow->frontLeft;
         steeringInput.y = steeringLimitsRow->frontRight;
         steeringInput.z = steeringLimitsRow->rearLeft;
@@ -943,6 +945,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         netEngineTorqueValue.w = (scaledEngineTorque.w + clutchTorque.x);
         negativeOneValue.x = (zero + kSolverNegativeOne);
         netEngineTorque.x = zeroAndOne.y + netEngineTorqueValue.w;
+        // Drive torque split across the wheels
         negativeGearRatio.w = controls.gearRatio * negativeOneValue.x;
         drivelineTorque.x = (clutchTorque.x * negativeGearRatio.w);
         torqueSplitInput.x = driveSplitRow->frontLeft;
@@ -1055,6 +1058,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         wheelTorque.y = brakeAdjustedTorque.y;
         wheelTorque.z = brakeAdjustedTorque.z;
         wheelTorque.w = brakeAdjustedTorque.w;
+        // Rear axle coupling from the wheel speed difference
         rearRateDifference.w = wheelRate.w - wheelRate.z;
         rearCouplingInput.x = solverRows[wheelParamRowBase + kRearCouplingRow].x;
         rearCoupling.x = rearCouplingInput.x;
@@ -1380,6 +1384,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             SolverVector stiffnessDepthCopy;
             stiffnessContactDepth.y = contactDepth.y * contactStiffness.x;
             stiffnessDepthCopy.y = stiffnessContactDepth.y;
+            // Contact damping along the plane normal
             dotScratch.x = (contactPlaneNormal.x * wheelVelocity.x);
             SolverVector normalContactSpeed;
             dotScratch.y = (contactPlaneNormal.y * wheelVelocity.y);
@@ -1635,6 +1640,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             contactForce.y = combinedContactForce.y;
             solverRows[wheelForceRowIndex].y = combinedContactForce.y;
             contactForce.z = combinedContactForce.z;
+            // Tire torque about the wheel axle
             CROSS_XYZ_PRODUCTS(contactArm, opposingTyreForce);
             SolverVector tyreTorque;
             tyreTorque.x = (vectorScratch.x - (opposingTyreForce.y * contactArm.z));

@@ -846,6 +846,7 @@ void debug_event(void) {
     if (gInterludeResetting) {
         gInterludeTimeOffset = -gPhysicsTime;
     }
+    // Dispatch of events due by time t
     while (!blocked && gInterludeEventIndex < gInterludeEventCount) {
         InterludeEvent* event = &gInterludeActionList[gInterludeEventIndex];
         if (!(t >= event->time)) {
@@ -908,6 +909,7 @@ void debug_event(void) {
             camera_play->interpTime = camera_event->interpTime;
             break;
         }
+        // Fade wait across physics messages
         case kIlEventEffect:
             blocked = 1;
             if (!gInterludeFading) {
@@ -999,6 +1001,7 @@ void debug_event(void) {
                     GamePanic("interlude: unhandled teleport where %d", tp->where);
                     break;
                 }
+                // Teleport velocity and trailer reset
                 f32 spd = tp->speed;
                 ScaleVector(&place.vel, place.place.rot.z, spd);
                 car->SetState(&place);

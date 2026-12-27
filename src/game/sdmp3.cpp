@@ -731,6 +731,7 @@ void* Mp3ThreadMain(void* arg) {
                 DebugPrint("mp3: completed aborting current track (trivial)");
             }
         }
+        // Input refill up to the end of the track
         if (r) {
             int left = size - pos;
             if (left < 0x780) {
@@ -882,6 +883,7 @@ void* Mp3ThreadMain(void* arg) {
                         OSSleepTicks((s64)(OS_MSEC_TO_TICKS(50)));
                         gMp3FadingOut = 0;
                     }
+                    // PCM output and buffered bytes across wraparound
                     const s32 rp = gMp3ReadPositions[0];
                     int skip;
                     int i;

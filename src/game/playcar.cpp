@@ -1032,6 +1032,7 @@ void PlayerDriver::ReadControls(void) {
     f32 ga;
     f32 engaged = input->IsDigitalThrottle() ? 1.0f : 0.0f;
     f32 sum;
+    // Mirror-mode flag (0x2) flips steering and roll direction
     if (!((GetPhysicsRaceOpts()->flags & 2))) {
         dir = 1.0f;
     } else {
