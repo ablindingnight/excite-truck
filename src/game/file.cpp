@@ -117,6 +117,7 @@ void FileShutdown(void) {
     }
 }
 
+// FileShutdown scans up to 16 slots and panics on the first open file, naming it.
 void ReportOpenFiles(void) {
     for (int i = 0; i < 0x10; i++) {
         if (gOpenFiles.e[i].used) {

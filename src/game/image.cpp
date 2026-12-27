@@ -37,6 +37,8 @@ int GetImagePictureCount(gArtSet* img) {
     return 1;
 }
 
+// The width is 1 for a null image, 0 for a missing first picture,
+// or the rounded width of picture zero.
 int GetImageWidth(gArtSet* img) {
     if (img) {
         f32 f = GetPictureWidth(img, 0);
@@ -45,6 +47,8 @@ int GetImageWidth(gArtSet* img) {
     return 1;
 }
 
+// The height is 1 for a null image, 0 for a missing first picture,
+// or the rounded height of picture zero.
 int GetImageHeight(gArtSet* img) {
     if (img) {
         f32 f = GetArtHeight(img, 0);
@@ -72,6 +76,7 @@ void DrawImageWithParams(gArtSet* img, int frame, f32 x, f32 y, f32 z, f32 width
     }
 }
 
+// Slider and SimpleSlider draw a cropped picture at Z zero if the image and frame exist.
 void DrawCroppedImage(gArtSet* img, int frame, f32 x, f32 y, f32 unusedZ,
                  f32 width, f32 height, f32 left, f32 top, f32 right, f32 bottom) {
     if (img) {

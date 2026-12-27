@@ -354,6 +354,7 @@ int InterpolateFlipbookFrame(FlipBook* b, f32 t, const ValVec3* pos) {
     return 0;
 }
 
+// FlipBookElem::GetLength sums the frame times here. An empty book gives zero.
 f32 GetFlipBookDuration(FlipBook* b) {
     f32 total = 0.0f;
     for (int i = 0; i < b->count; i++) {

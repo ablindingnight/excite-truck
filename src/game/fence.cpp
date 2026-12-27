@@ -40,6 +40,7 @@ void InitializeFenceArray(void) {
     RegisterEventHandler(HandleFenceEvent, kPhysMsgFence);
 }
 
+// FreeAllEfx removes the fence handler, releases the pole texture and frees the fence array.
 void CleanupFenceResources(void) {
     EventUnInstallHandler(HandleFenceEvent);
     gxForgetTexture(gFencePoleTexture);

@@ -158,6 +158,7 @@ void LoadGroundTexMatrices(void) {
     GXLoadTexMtxImm(second_matrix, GX_TEXMTX1, GX_MTX_2x4);
 }
 
+// BeginMapMaterial loads texture matrix 0 with a common X and Z scale and a 0.5 offset.
 void LoadMapTexMatrix(void) {
     f32 s = gBoneVectors[1].x;
     f32 m[2][4] = {{0.0f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.0f, 0.5f}};
@@ -610,6 +611,8 @@ static inline void FlushBatch(void) {
     gGroundModelBatch.model = 0;
 }
 
+// ObjectPlacer::Draw, DrawTreeModels, DrawTreeBillboards and DrawFarBillboards
+// flush pending models here, then clear ground texture slot 1 and the vertex array.
 void EndGroundModelBatch(void) {
     if (gGroundModelBatch.list.count > 0) {
         FlushBatch();

@@ -92,6 +92,7 @@ void InitializeLeagueData(void) {
     SetCurrentLeagueIndex(0);
 }
 
+// AppShutdown deletes and clears all four league slots and resets the initialization flag.
 void FreeLeagues(void) {
     for (int i = 0; i < 4; i++) {
         delete gLeagues[i];

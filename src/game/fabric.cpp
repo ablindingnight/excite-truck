@@ -801,6 +801,7 @@ void ManualFabricMan::Update(void) {
     }
 }
 
+// DrawManualFabric draws the mesh for every entry in the manual fabric manager.
 void ManualFabricMan::Draw(void) {
     int i;
     for (i = 0; i < count; i++) {

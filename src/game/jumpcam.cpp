@@ -72,6 +72,7 @@ void ReleaseGameSound(GameSound** sound) {
     }
 }
 
+// LoadJumpCameraData stores the point as X and Z here. The radius defaults to 1.
 void ParseJumpPointData(ValueNode* node) {
     JumpPt* j = &gJumpCamPoints[gJumpCamPointCount];
     ValPoint pt = node->GetPoint("pt");
@@ -194,6 +195,8 @@ void FreeJumpCams(void) {
 
 void ClearJumpCamStates(void) { memset(gJumpCamStates, 0, sizeof(gJumpCamStates)); }
 
+// With jump points loaded, each tick visits every racer. Only player trucks
+// in a single physics view reach the jump camera test.
 void UpdateJumpCams(void) {
     if (gJumpCamPointCount > 0) {
         for (int i = 0; i < GetRacerCount(); i++) {
@@ -202,6 +205,8 @@ void UpdateJumpCams(void) {
     }
 }
 
+// CameraRumble gets one and the blend for an active jump camera. Otherwise this
+// returns zero without writing the blend.
 int GetJumpCamBlend(int player, f32* out) {
     if (gJumpCamStates[player].active) {
         *out = gJumpCamStates[player].blend;
@@ -210,6 +215,8 @@ int GetJumpCamBlend(int player, f32* out) {
     return 0;
 }
 
+// UpdateCameraTracking requests TV mode here for an active jump camera.
+// This returns one for a request and zero otherwise.
 int SelectJumpCam(int player, int cam) {
     if (gJumpCamStates[player].active) {
         SetCameraNextMode(kCamTv, cam, 0);

@@ -248,6 +248,7 @@ int FindValidInputBinding(Binding* out) {
     return 0;
 }
 
+// PhysDriver::Init zeros the pad and latch here, binds by device name and saves the binding.
 void BindInputKey(const char* key, const char* name, int section) {
     Binding b;
     b.pad = 0;

@@ -108,6 +108,7 @@ void fn_8013BFE0(LineInfo* li) {}
 void fn_8013BFE4(LineInfo* li) {}
 }
 
+// GetLineInfoByName appends the line and name here with zero references, then takes the first.
 static inline LineCacheEntry* CacheAdd(LineInfo* line_info, Name64 name) {
     LineCacheEntry* entry = &gLineInfoCache.e[gLineInfoCache.count++];
     entry->info = line_info;

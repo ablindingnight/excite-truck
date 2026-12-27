@@ -131,6 +131,7 @@ public:
         lines.count = 0;
     }
     LineSet(ValueNode* set, LineSource* center);
+    // The RacingLines destructor frees the lines and region blocks here and clears both counts.
     virtual ~LineSet(void) {
         FreeLines();
         for (int i = 0; i < regions.count; i++) {
@@ -304,6 +305,7 @@ IdealLineRes* LoadRacingLine(const char* name, LineSource* center) {
     return r;
 }
 
+// LoadRacingLines loads the centre line here and calls GamePanic with the filename on failure.
 inline CenterSource::CenterSource(void) {
     char buf[0x40];
     line = LoadIdealLineResource(BuildTrackFilename(buf, sizeof(buf)));

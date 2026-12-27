@@ -173,6 +173,7 @@ void JoyInit(void) {
 s32* GetJoyButtonMap(void) { return gJoyButtonMap; }
 
 
+// ConfirmGarageCar gets the mapped button state, or zero for a failed read or unmapped button.
 int GetButtonState(int chan, int button) {
     JoyStatus s;
     if (ReadJoyStatus(&s, chan) && gJoyButtonMap[button] >= 0) {

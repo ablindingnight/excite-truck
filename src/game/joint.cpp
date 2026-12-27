@@ -187,6 +187,8 @@ void GetJointPosition(ValVec3* out, const Joint* j) {
     GetJointWorldPosition(out, j, &root);
 }
 
+// A joint with an instance other than -1 submits the full model with its world matrix.
+// DrawModelMasked still tests visibility.
 void DrawJointModel(const Joint* j, const ValMatrix* root) {
     if (j->inst != -1) {
         ValMatrix w;

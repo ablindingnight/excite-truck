@@ -218,6 +218,8 @@ public:
 class CarSlotList : public SlotStrip {
 public:
     CarSlotList(SessionScreen* list, s32* carClassOut, s32* car, StatPanel* panel, CarUIScreen* ui);
+    // The CarPick and ColorPick destructors free their entries here. They free the
+    // shared icons when the reference count drops to zero.
     virtual ~CarSlotList(void) {
         delete[] entries;
         if (--gCarIconsRefCount == 0) {
@@ -332,6 +334,7 @@ u32 GetGarageSelectedColor(CarSlotList* slots);
 
 
 struct BarArts { const char* art[3]; };
+// SelectVehicleAndColor indexes three caption art names by difficulty for both pickers.
 inline const char* BarArt(int bar) {
     static const BarArts arts = {{"car_bar1_e.art", "car_bar1_s.art", "car_bar1_m.art"}};
     BarArts a = *(BarArts*)&arts;
@@ -935,6 +938,7 @@ void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alp
 }
 
 
+// SlotStrip::Draw requests pictures 0, 3 and 6 in order. Only picture 3 uses the paint color.
 void ColorPick::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha) {
     s32 paint_color = entries[i].value;
     DrawArtPictureRect(art, x, y, 0.0f, w, h, 0, -1);
@@ -943,6 +947,7 @@ void ColorPick::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha
     DrawArtPictureRect(art, x, y, 0.0f, w, h, 6, -1);
 }
 
+// ShowChangedColor sets body paint for index zero and trim otherwise, both in colour slot zero.
 static inline void SetVehicleColor(VehicleInfo* vehicle, int i, int color) {
     if (i == 0) {
         GetVehicleColor(vehicle, 0)->body = color;

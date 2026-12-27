@@ -210,6 +210,7 @@ inline GMat::~GMat(void) {
     ForgetGroundTexture(&oceanmap);
 }
 
+// ShutdownGroundVis frees the allocator, deletes the ground materials and clears their count.
 void FreeGroundMaterials(void) {
     FreeGmatAllocator();
     for (int i = 0; i < gGroundMaterials.count; i++) {
@@ -297,6 +298,7 @@ inline GMat::GMat(ValueNode* node, ValueNode* tune) {
     LoadMaps(node);
 }
 
+// InitUMatFromNode adds a ground material only if the list has room.
 void CreateGMaterial(ValueNode* node, ValueNode* tune) {
     if (!gGroundMaterials.HasRoom()) {
         return;

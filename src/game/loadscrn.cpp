@@ -22,6 +22,8 @@
 
 class LoadScreenState : public UICustomControl {
 public:
+    // ShowKioskLoadScreen records the event, difficulty and menu music volume here.
+    // Start is zero and duration is 1000.
     LoadScreenState(EventInfo* event, int difficulty) {
         this->event = event;
         this->difficulty = difficulty;

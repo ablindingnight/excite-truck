@@ -93,6 +93,8 @@ void CopyLeftWheelTuningToRight(CarSetup* t) {
     t->wheels[3] = t->wheels[2];
 }
 
+// InitializeRacePhysics resets the tweak selection, car and count here, loads
+// the layout and starts the input timer.
 void LoadGarageValues(void) {
     gGarageTweakSelection = 0;
     gGarageTweakCar = 0;

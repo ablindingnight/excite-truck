@@ -22,6 +22,8 @@ int gLogFile = -1;
 void DebugVPrint(const char* fmt, va_list args, const char* prefix) {}
 
 
+// KernelInit attempts to create log.log on the read-only disc. Debug printing does nothing.
+// LogBuildInfo returns 1 even though creation fails.
 int LogBuildInfo(void) {
     gLogFile = FileCreate("log.log");
     DebugPrint("========================================================");

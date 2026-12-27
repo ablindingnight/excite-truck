@@ -201,6 +201,7 @@ static inline f32 CatmullRom(f32 p0, f32 p1, f32 p2, f32 p3, f32 t) {
     return Hermite(p1, p2, 0.5f * (p2 - p0), 0.5f * (p3 - p1), t);
 }
 
+// SampleHeightPatch uses Catmull-Rom on the 4 by 4 grid, first along X and then along Z.
 f32 EvalHeightPatch(const f32 g[4][4], f32 fx, f32 fz) {
     f32 col[4];
     for (int i = 0; i < 4; i++) {

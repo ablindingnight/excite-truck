@@ -191,6 +191,8 @@ inline void InitGroundBatch(GBatch* b, u16 vertex_index) {
     b->Add(vertex_index);
 }
 
+// DrawNode scales grid coordinates by cell size and requests height without a normal.
+// The tiled height includes weighted morph layers. AddGMatVertex supplies the index.
 inline u16 AddGroundVertexAt(s16 x, s16 y) {
     ValVec3 p;
     p.x = x * gGroundCellSize;
@@ -768,6 +770,7 @@ void DrawGroundPlacers(void) {
     }
 }
 
+// DrawWorldView updates and draws trees here only if the ground weight table exists.
 void DrawWorldTrees(void) {
     if (HasGroundWeightTable()) {
         BeginGroundDraw();

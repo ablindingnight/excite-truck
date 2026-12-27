@@ -381,6 +381,8 @@ const char* GetNthPackedString(const char* strings, int n);
 void DrawInterludeText(int x, int y, const char* text, int color);
 void DrawInterludeEventDetails(const InterludeEvent* event, int x, int y, int h);
 
+// TruncateToHundredths uses this twice for 10 squared. The loop multiplies by x
+// n times and returns one for nonpositive n.
 f32 PowInt(int n, f32 x) {
     f32 r = 1.0f;
     for (int i = 0; i < n; i++) {
@@ -512,6 +514,7 @@ void PlaceInterludeCar(CarPlace* placement, f32 line_offset, f32 yaw) {
     TurnEuler(&placement->place.rot, RVec3(0.0f, yaw, 0.0f));
 }
 
+// debug_event supplies (sin yaw, cos yaw) as the horizontal direction for ground placement.
 void PlaceCarWithYaw(CarPlace* placement, const V2* pos, f32 yaw) {
     V2 dir;
     f32 c = cos(yaw);
@@ -774,6 +777,7 @@ void InitInterlude(void) {
 
 void EndInterludeEditorMenus(void);
 
+// CleanupRaceSession ends the editor menus and frees the interlude action list here.
 void FreeInterludeActionList(void) {
     EndInterludeEditorMenus();
     if (gInterludeActionList) {
@@ -1592,6 +1596,8 @@ void SetInterludeTeleportFacePoint(void) {
     gInterludeHasTeleportFacePoint = 1;
 }
 
+// RunInterludeMenuItem saves the cursor as the teleport offset, clears the face point
+// flag and starts the second car pick.
 void StartInterludeSecondCarPick(void) {
     gInterludeTeleportOffset = gInterludeCursor;
     gInterludePicking = 0;
@@ -1605,6 +1611,8 @@ void SetTeleportOffset(void) {
     strcpy(gInterludeInputLine, "");
 }
 
+// RunInterludeMenuItem saves the teleport targets in gInterludeWaitWho and clears
+// the input line. An empty line selects nobody.
 void SetTeleportWho(void) {
     strcpy(gInterludeWaitWho, gInterludeInputLine);
     strcpy(gInterludeInputLine, "");
@@ -1703,6 +1711,8 @@ void SelectWaitCrossPoint(void) {
     StartInterludeCarPick();
 }
 
+// RunInterludeMenuItem saves the wait targets in gInterludeWaitWho and clears
+// the input line. An empty line selects all.
 void SetInterludeWaitWho(void) {
     strcpy(gInterludeWaitWho, gInterludeInputLine);
     strcpy(gInterludeInputLine, "");
@@ -1791,6 +1801,8 @@ void SetThinkMovePoint(void) {
     StartInterludeCarPick();
 }
 
+// RunInterludeMenuItem saves the think targets in gInterludeThinkWho and clears
+// the input line. An empty line selects all.
 void SetInterludeThinkWho(void) {
     strcpy(gInterludeThinkWho, gInterludeInputLine);
     strcpy(gInterludeInputLine, "");

@@ -351,6 +351,7 @@ void UpdateBackgroundWidgets(Background* bg) {
     UpdateBackgroundMatrix(bg, GetUIFrameTime());
 }
 
+// DeallocateBackgrounds tests whether the background list has any nodes by counting them.
 int CountBackNodes(void) {
     int n = 0;
     for (BackNode* p = gBackgroundTrackerList; p; p = p->next) {
