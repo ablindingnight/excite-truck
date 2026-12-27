@@ -642,6 +642,8 @@ public:
             NotifyObstacleImpulse(this, at);
         }
     }
+    // Handles the base obstacle hit first. Hits from CollShape or HitVisit report
+    // a car index only when the extra object is a car.
     virtual void OnHit(const RVec3* v, const RVec3* at, int force, void* extra) {
         CollVolume* car = (CollVolume*)extra;
         Obstacle::OnHit(v, at, force, extra);
@@ -657,6 +659,8 @@ public:
     virtual RVec3* Position(void) { return &mtx.pos; }
     virtual RVec3* Velocity(void) { return &vel; }
     virtual s32 GroundHint(void) { return hint[0]; }
+    // Wakes this obstacle. After frame 1, an armed chain wakes once and
+    // disarms. Turning wake off clears only this obstacle's awake flag.
     virtual void SetAwake(int on) {
         if (on) {
             WakeVisit wake;
@@ -665,6 +669,8 @@ public:
             awake = 0;
         }
     }
+    // Converts the velocity change from Obstacle_ASE into a hit scaled by mass
+    // over frame time, applied at the obstacle position plus the offset.
     virtual void Push(RVec3* velocity_delta, RVec3* local_offset) {
         RVec3 push;
         RVec3 at;
@@ -703,6 +709,8 @@ void Obstacle::OnHit(const RVec3* v_, const RVec3* at_, int force, void* extra_)
     RigidBody::OnHit(v_, at_, force, 0);
 }
 
+// Restores the rest pose, updates the collision transform and rearms the chain
+// for Obstacle::Update and DynamicObstacle::Respawn.
 void Obstacle::Reset(void) {
     Wake();
     mtx = restPose;
@@ -727,6 +735,8 @@ inline Obstacle::~Obstacle(void) { gLastChainedObstacle = 0; }
 
 Obstacle* CreateDynamicObstacle(void) { return new ("DynamicObstacle") DynamicObstacle; }
 
+// Registers the pole for CreateTrackObstacle with no rope assigned.
+// The first pole clears the fence rope system pointer.
 FencePole::FencePole(void) {
     if (!gFencePoleCount) {
         gFenceRopeSystem = 0;

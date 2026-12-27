@@ -40,6 +40,8 @@ public:
         StopMusicTrack();
         SetMusicPlayerVolume(volume);
     }
+    // Fades the kiosk loading screen's music over one second and finishes only
+    // after that second has passed and HOME is inactive.
     virtual void Update(void) {
         s32 elapsed = GetMilliseconds() - start;
         f32 f = 1.0f - (f32)elapsed / (f32)duration;
@@ -48,6 +50,7 @@ public:
             Finish(0);
         }
     }
+    // Draws the kiosk loading screen under a black overlay that fades out over 950 milliseconds.
     virtual void Draw(void) {
         DrawLoadingFull();
         int a = 255 - ((GetMilliseconds() - start) * 255) / (duration - 50);

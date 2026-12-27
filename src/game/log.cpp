@@ -48,6 +48,8 @@ void Abend(const char* msg) {
     }
 }
 
+// Fatal error path for callers including AchSchedule and WorldMorph_ASE.
+// Passes the arguments to the empty DebugVPrint before calling Abend.
 void GamePanic(const char* fmt, ...) {
     va_list args;
     va_start(args, fmt);

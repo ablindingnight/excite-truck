@@ -125,6 +125,8 @@ void RecordsState::Enter(void) {
     tracksDirty = 1;
 }
 
+// Adds the two event type names and ID for RecordsState::Update only when
+// the track environment matches the selection, ignoring case.
 static inline void AddEventRow(RecordsState* s, EventInfo* ev, const char* env) {
     if (strcasecmp(GetTrackEnviron(ev->node->GetString("track", GetTrack(ev->track)->name)), env) == 0) {
         int row = s->events.used;

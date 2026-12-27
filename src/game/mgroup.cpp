@@ -262,6 +262,7 @@ void ResetAllMorphGroups(void) {
     gMGroupsLocked = 0;
 }
 
+// Finds the first exactly named morph group for WorldMorph_ASE::Load, or null if none matches.
 MorphGroup* FindMorphGroupByName(const char* name) {
     for (MorphGroup* g = gMorphGroups; g; g = g->next) {
         if (strcmp(name, g->name) == 0) {
@@ -271,6 +272,8 @@ MorphGroup* FindMorphGroupByName(const char* name) {
     return NULL;
 }
 
+// When unlocked, stores the position from WorldMorph_ASE::Set or ResetAllMorphGroups
+// and interpolates each region's weight between its endpoints.
 void SetMorphGroupPosition(MorphGroup* group, f32 t) {
     if (!gMGroupsLocked) {
         group->t = t;
@@ -280,6 +283,7 @@ void SetMorphGroupPosition(MorphGroup* group, f32 t) {
     }
 }
 
+// Checks a grouped WorldMorph_ASE region by index for Handles.
 int CheckRegionExists(MorphGroup* group, int region) {
     for (MorphRegion* r = group->regions; r; r = r->next) {
         if (r->index == region) {

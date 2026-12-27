@@ -493,6 +493,7 @@ LocString::LocString(const char* k) {
 
 void BumpLocaleVersion(void) { gLocaleVersion++; }
 
+// Refreshes text for LocString, falling back to the key and updating the version only on a successful lookup.
 void ResolveLocString(LocString* localized) {
     localized->text = LookupLocalizedString(localized->key);
     if (!localized->text) {

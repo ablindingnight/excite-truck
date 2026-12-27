@@ -490,6 +490,7 @@ u32 ParseWhoList(const char* list) {
     return mask;
 }
 
+// Returns the camera target for LoadInterlude only when the mask names exactly one car in range, otherwise -1.
 int GetSingleCarFromMask(u32 mask) {
     for (int i = 0; i < gInterludeCarCount; i++) {
         if (mask == (1 << i)) {
@@ -1410,6 +1411,7 @@ void AddInterludeFadeEvent(void) {
     qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
 }
 
+// Adds the editor's input line as a text event, sorts the event list and exits text entry.
 void AddInterludeTextEvent(void) {
     TextEvent* text_event = (TextEvent*)AddInterludeEvent();
     text_event->type = 7;
@@ -1425,6 +1427,8 @@ void OpenInterludeEventList(void) { gInterludeEventListOpen = 1; }
 
 void CloseInterludeEventList(void) { gInterludeEventListOpen = 0; }
 
+// The editor removes the selected event from a nonempty list and moves an
+// out-of-range selection back to the last index, or -1 if none remain.
 void DeleteSelInterludeEvent(void) {
     if (gInterludeEventCount > 0) {
         RemoveInterludeEvent(gSelectedInterludeEvent);
@@ -1747,6 +1751,8 @@ void SetInterludeThinkMoveToPoint(void) {
     gInterludeThinkKind = 2;
 }
 
+// Sets up the editor's follow action with X zero and Z five, enabling text
+// entry and car picking for think kind 3.
 void SetInterludeThinkFollow(void) {
     gInterludeThinkKind = 3;
     gInterludeThinkZ = 5.0f;
@@ -1756,6 +1762,8 @@ void SetInterludeThinkFollow(void) {
     SetInterludeTextInput(1);
 }
 
+// Sets up the editor's follow-line action with X zero and Z five, enabling
+// text entry and car picking for think kind 4.
 void SelectThinkFollowLine(void) {
     gInterludeThinkKind = 4;
     gInterludeThinkZ = 5.0f;
@@ -2151,6 +2159,7 @@ u8 gInterludeEditorKeys[] = {
 #include "dumpdata/gInterludeEditorKeys.inc"
 };
 
+// Frees the 33 item arrays and then the menu array for EndInterludeEditorMenus.
 void FreeInterludeMenus(void) {
     for (int i = 0; i < 0x21; i++) {
         delete[] gInterludeMenus[i].items;

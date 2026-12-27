@@ -388,6 +388,7 @@ public:
         layout = 0;
         cfg = 0;
     }
+    // The memory card dialog host opens the background dialog only when the layout resource is absent.
     virtual void Open(void) {
         open = 1;
         layout = ResourceExists("mc_dialog.lyt");

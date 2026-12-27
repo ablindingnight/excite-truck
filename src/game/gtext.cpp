@@ -661,6 +661,7 @@ void DrawTextJustified(const char* text, GTextFont* font, u32 color, int align, 
     }
 }
 
+// Applies the colour override for PrintfGTextXform and draws nonempty text with the supplied transform.
 void DrawGTextXform(const char* text, GTextFont* font, u32 color, int align, const ValMatrix* xform, f32 x, f32 y,
                     f32 scale, f32 z, f32 xs) {
     u32 text_color = color;
@@ -837,6 +838,7 @@ void PrintfGText(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, con
     DrawTextScaled1(buf, font, color, align, x, y, z);
 }
 
+// Formats text for the centred dash labels in a 128-byte buffer and passes it to DrawColoredText.
 void PrintFormattedText(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, f32 scale, f32 xs, const char* fmt,
                         ...) {
     char buf[128];
@@ -857,6 +859,7 @@ void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, int align
     DrawGTextXform(buf, font, color, align, xform, x, y, scale, z, xs);
 }
 
+// Formats the label for DrawCarPlaceTags in a 128-byte buffer and sends it to DrawText2D.
 void PrintfGText2D(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, f32 scale, f32 xs, const char* fmt,
                    ...) {
     char buf[128];

@@ -173,6 +173,7 @@ public:
             }
         }
     }
+    // Restores LocPicker's track and event selection at the first matching pair, leaving it unchanged on a miss.
     virtual void Select(s32 track, s32 eve) {  // 0x34
         for (int i = 0; i < count; i++) {
             if (track == ents[i].track && eve == ents[i].eve) {
@@ -181,6 +182,7 @@ public:
             }
         }
     }
+    // Supplies the selected track and event to StatsPage and CourseTex, also returning the track ID.
     virtual s32 Get(s32* track, s32* eve) {                 // 0x38
         EvPick* q = &ents[cur];
         s32 v1 = q->track;
@@ -809,6 +811,7 @@ static inline void AddIfInGroup(const char* group, PathEvent* e, CourseScreen* s
     }
 }
 
+// Collects matching events and textures for DisplayCourseSelectionMenu and starts with no selection.
 CourseScreen::CourseScreen(const char* group, PathEventList* l) : tex(10, 0) {
     for (int i = 0; i < l->count; i++) {
         AddIfInGroup(group, &l->data[i], this);
@@ -818,6 +821,7 @@ CourseScreen::CourseScreen(const char* group, PathEventList* l) : tex(10, 0) {
     sel = -1;
 }
 
+// Selects the last event matching the ID for DisplayCourseSelectionMenu, or leaves the selection at -1.
 void CourseScreen::Select(s32 id_) {
     sel = -1;
     for (int i = 0; i < events.count; i++) {

@@ -156,6 +156,8 @@ void UpdateJoyPad(JoyPad* p, int chan, KeyMap* m) {
     UpdateJoyRepeat(p);
 }
 
+// Initializes Wii controllers for KernelInit, registers JoyUpdate and sets up
+// the key and button maps with stick arrows enabled.
 void JoyInit(void) {
     InitializeWiiControllers();
     RegisterBackgroundTask(JoyUpdate, "JoyUpdate");

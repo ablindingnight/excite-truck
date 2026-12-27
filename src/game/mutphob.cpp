@@ -223,6 +223,7 @@ void MutPhob::Update(void) {
     }
 }
 
+// Blends all twelve components of the previous and current matrices for MutPhob::FillDrawState.
 static inline void LerpMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t) {
     f32* d = (f32*)out;
     const f32* x = (const f32*)a;

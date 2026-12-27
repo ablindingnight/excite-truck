@@ -702,6 +702,7 @@ void DrawListWrapper::operator delete(void* p) {
     }
 }
 
+// Creates the generic draw list for CreateMrDrawList with a zero count and zeroed bounding sphere.
 DrawListWrapper::DrawListWrapper(int maxVertices) {
     fx = CreateGenericDrawList(maxVertices);
     pos.x = 0.0f;

@@ -433,6 +433,7 @@ void ResetSetPlacer(SetPlacer* set) {
     gObjectsDropped = 0;
 }
 
+// Resets the object and triangle counts and draws each layer for DrawUIGround and DrawGroundPlacers.
 void DrawSetPlacer(SetPlacer* placer) {
     LayerList& layers = placer->layers;
     gGroundObjectsDrawn = 0;

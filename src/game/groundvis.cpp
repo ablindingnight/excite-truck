@@ -425,6 +425,7 @@ void FreeU16Array(u16** p) {
     }
 }
 
+// BuildVisibleGround sets the view quadrant from the X and Z components of the camera's Z axis.
 void SetGroundCameraQuadrant(const ValMatrix* cam) {
     f32 x = cam->rot.z.x;
     if (x * cam->rot.z.z > 0.0f) {
@@ -452,6 +453,7 @@ void DrawGroundObjects(void) {
     DrawOneSidedStaticObjects();
 }
 
+// Rebuilds XL objects for PrepareGroundSceneResources, adding racing lines only when HasSwlmap is false.
 void LoadXLObjects(void) {
     ClearXLObjects();
     if (!HasSwlmap()) {
@@ -541,6 +543,8 @@ void ShutdownGroundVis(void) {
     gActiveGroundSet = 0;
 }
 
+// Without a graf resource, PrepareTrackRenderResources initializes the sky,
+// sets fan visibility masks and loads XL objects.
 void PrepareGroundSceneResources(void) {
     InitSky();
     {
@@ -724,6 +728,8 @@ void BuildVisibleGround(const ValMatrix* cam) {
 
 void BuildGroundForCurrentView(void) { BuildVisibleGround(GetViewCamera(-1)); }
 
+// Draws the car screen's ground layers, trees and placed objects, then clears
+// the owner filter before ending the ground pass.
 void DrawUIGround(void) {
     BeginGroundDraw();
     DrawGMatLayers(gGroundMaterial);
@@ -752,6 +758,7 @@ void DrawGround(void) {
     SetGroundLightColors();
 }
 
+// DrawWorldView draws the ground set placer in its own pass only when a ground weight table exists.
 void DrawGroundPlacers(void) {
     if (HasGroundWeightTable()) {
         BeginGroundDraw();

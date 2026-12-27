@@ -46,6 +46,8 @@ void BeginProfileZone(const char*, const char*) {}
 
 void EndProfileZone(void) {}
 
+// Camera, editor and collision code project X and Z using a ground hint.
+// The result is the ground height on success or zero on failure.
 f32 GetGroundHeightWithHint(s16* flags, f32 x, f32 z) {
     ValV3 p(x, 0.0f, z);
     ValVec3 out;
@@ -113,6 +115,7 @@ int GetGroundAtXZ(const s16* flags, ValVec3* pos, ValVec3* normal, s32* material
     return ProjectToGround(&h, &from, pos, normal, material);
 }
 
+// Returns ground height without a hint, or zero if projection fails.
 f32 GetGroundHeightNoHint(f32 x, f32 z) {
     ValV3 p(x, 0.0f, z);
     ValVec3 out;

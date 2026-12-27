@@ -311,6 +311,7 @@ void GetMassListArrays(MassSet** m, ContactSet** cs, CrossSet** cc, CxEntry** cx
     *n = gMassListUsed;
 }
 
+// Supplies CarPostUpdate with an upward normal and height -100 when the ground query fails.
 static inline void GetGroundPointOrDefault(ValVec3* point, ValVec3* normal, s16* ground_hint, s32* surface) {
     if (!GetGroundAt(ground_hint, point, normal, surface)) {
         normal->x = 0.0f;

@@ -62,6 +62,7 @@ void Grades::Load(ValueNode* table) {
     thresholds[4] = 0;
 }
 
+// Returns the first qualifying grade index for FindGradeForScore and GradeOf, or -1 if none qualifies.
 int Grades::Find(int score) {
     for (int i = 0; i < NUM_GRADES; i++) {
         if (thresholds[i] >= 0 && thresholds[i] <= score) {
