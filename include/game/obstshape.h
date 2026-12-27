@@ -54,6 +54,8 @@ struct ObstacleDesc : RigidDesc {  // kind: 'OBST'
             ValVec3 fire_offset;
         };
         struct {              // "corner_ball": the radius, the radius in height, the centre and the model file
+            // a is the corner_ball radius from "rad" and the default for "y_rad".
+            // b is "y_rad". FlatSphereShape is used when the radii differ by more than FLT_EPSILON.
             f32 a, b;
             ValVec3 centre;
             char model[16];

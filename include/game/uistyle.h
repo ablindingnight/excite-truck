@@ -3,14 +3,15 @@
 // One "off" or "on" block of a styles.val style, in the order ParseUIStyleColors fills it (the field names are the
 // game's own keys; offset is read as "x,y").
 struct UIStyleBlock {
+    // Column stores the horizontal alignment offset in background_highlighted in both blocks.
     unsigned long foreground, foreground_highlighted, background, background_highlighted;
     // text_effect can be an effect or a color. Column puts its vertical offset here.
     unsigned long text_effect, offset_x, offset_y;
 };
 // Input contract read by the style producer.
 struct UIStyleInputFields {
-    const char* fontName;
-    float height;
+    const char* fontName;  // A name containing ".fnt" selects uifnt.gtx. A ".gtx" match then loads the given name.
+    float height;  // Font size from font_size or CustomText scale. Column and CustomMulti leave it zero.
     unsigned long alignment_flags;
     UIStyleBlock off;  // offset 0x0C
     UIStyleBlock on;   // offset 0x28

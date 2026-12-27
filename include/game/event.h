@@ -15,7 +15,7 @@ struct EventQueue {
 
     // Bytes in use, including one type byte per event.
     s32 size;
-    u8 data[0x1000];
+    u8 data[0x1000];  // Each type byte precedes its payload. The last handler supplies the payload length.
 };
 
 // The event registry in eve.cpp. The enabled flag follows the settings pointer.

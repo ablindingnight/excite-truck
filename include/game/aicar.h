@@ -59,7 +59,7 @@ struct SideHit {
     u8 valid;
     // Side clearance projects rel.x half a second ahead using vel.x.
     NearCar hit;
-    f32 best;
+    f32 best;  // now.lateral + rel.x for the selected car. The left keeps the largest and the right the smallest.
     s32 count;
     int Car() const { return valid ? hit.other : -1; }
 };
@@ -102,16 +102,16 @@ public:
     };
     // The sub-blocks below are the ones Reset clears one by one.
     struct Aim {
-        f32 offset;
+        f32 offset;  // Lateral offset at the full lookahead. The second sample updates only speed.
         V2 pos;
-        u8 valid;
+        u8 valid;  // Marks the line sample for the lane push. The only GetAiSideOffset call passes steer = 0.
     };
     struct Drive {
         AITarget target;  // After ToAiCarLocalXZ, x is across the car and y is ahead of it.
         u8 pad10[0x10];
         // Local target direction. The divisor is at least 0.01 even for a shorter target vector.
         V2 dir;
-        V2 linePos;
+        V2 linePos;  // Updated on a valid sample at the greater of one car length and 0.3 s of travel.
         f32 line_speed_ahead;
         f32 follow_lookahead_time;
         V2 lineSide;  // Unit vector (dir.y, -dir.x) at the point ahead, used for lane offsets.
@@ -127,16 +127,16 @@ public:
         f32 laneLo;
         f32 laneHi;
         f32 y;
-        s32 car;
-        f32 weight;
+        s32 car;  // Last car to improve either side. A scan with no hits leaves the old number here.
+        f32 weight;  // Above 0.05, blends the target toward the point at avoid.line.
         f32 line;
         f32 push;  // Positive would raise lo and negative would lower hi. All direct stores write zero.
     };
     struct Tail {
-        f32 time;
-        f32 weight;
-        f32 line;
-        f32 side;
+        f32 time;  // Pair time used to pick the follow target. The follow budget is zero.
+        f32 weight;  // The zero follow budget keeps this speed and position blend weight at zero.
+        f32 line;  // Offset along lineSide that would steer past the car being followed.
+        f32 side;  // The zero follow budget skips this projection of the other car's X at pair time.
         u8 valid;  // never set: CheckFollowTarget never runs (kNearBudget)
         s32 count;
         f32 lateral_heading;
@@ -145,24 +145,25 @@ public:
         f32 relSpeed;
         // Car number for the follow check. The zero follow budget leaves it at -1.
         s32 car;
-        s32 lastCar;
+        s32 lastCar;  // Retail reset and the no-target path set -1. The disabled follow path compares it with car.
     };
     struct Pass {
-        u8 valid;
-        f32 speed;
+        u8 valid;  // Cleared for each scan. Once set, only an equal or nearer pass target can replace this one.
+        f32 speed;  // A nonzero value caps drive.target.speed after ApplyAiRaceSpeedPolicy.
         f32 dist;
-        f32 nextDist;
+        f32 nextDist;  // Signed predicted gap, possibly negative, used to blend speed and lookahead time.
         f32 side;
         f32 carSpeed;
         f32 prediction_time;
-        s32 car;
+        s32 car;  // Number of the car selected by distance. A change picks a new nudgeDecay.
         s32 lastCar;
+        // Calls to UpdateAiPass left before another nudge. A right hit can reload 30.
         s32 hold;
         // Lateral bias multiplied by passout before it is added to the side offset.
         f32 nudge;
         f32 lastNudge;
         f32 nudgeDecay;
-        f32 nudgeTime;
+        f32 nudgeTime;  // The time check passes for a negative value or once now.time is greater.
         u8 f154;
         u8 pad155[0x164 - 0x155];
     };
@@ -172,9 +173,9 @@ public:
         f32 lost;
         f32 finish_time;
         f32 f1E0;
-        f32 start;
+        f32 start;  // Previous sample time saved on entry to mode 0 for the startBlend fade from startLane.
         f32 f1E8;
-        f32 held;
+        f32 held;  // First impaired sample, or -1 on a clear sample. The speed change lasts 10 s.
         f32 f1F0;
         // The time of the last impulse from a 'PCAR' body (set in OnImpulse); the steer damping comes on when flag 0x20
         // is set or more than 1 s after it.
@@ -182,19 +183,20 @@ public:
         // On finding a gap, take the earlier of now and the old time plus four ticks.
         // Then raise it to at least now - 0.9 s.
         f32 last_obstacle_time;
-        f32 turbo;
+        f32 turbo;  // Start of the four-second wait. Setting kAiTurboHeld here writes -1000.
         f32 overheat;
         // The time recorded by UpdateAIDrivingConditions when the car leaves the ground (body->groundedWheels becomes 0).
         f32 airborne_start;
     };
     struct Wander {
+        // Wander after the orbit blend, before multiplication by gain.
         f32 cur;
         // Random target from -1 to 1, or -0.5 to 0.5 on the grid. Zero in kEventZone.
         f32 tgt;
-        f32 start;
-        f32 t0;
+        f32 start;  // Wander value at the last pick. OnPlaced and kEventZone set it to zero.
+        f32 t0;  // Time the blend toward tgt began. The next pick has a separate time.
         f32 dur;
-        f32 next;
+        f32 next;  // Next pick time. The only caller passes zero, so now.time must exceed it.
         f32 offset;
     };
     // The AI's steer, throttle and brake outputs (SetAiBrakeInput writes brake, clamped to 0 to 1).
@@ -210,10 +212,11 @@ public:
         f32 lateral;  // Signed ideal-line offset. The side check adds rel.x to compare nearby cars.
         f32 latSpeed;
         f32 travel;
-        f32 trackHalf;
-        DState* state;
+        f32 trackHalf;  // Half the segment width after the 100-fold increase when the previous section lacks bit 0.
+        DState* state;  // Pointer from deity->State() at Reset. The driver reads mode and impaired through it.
     };
     struct Tuning {
+        // A change starts from the previous destination, even partway through a blend.
         AITune* from;
         // Reset points to cur. Later, Find selects the tune for now.travel and its onT sets the blend time.
         AITune* to;

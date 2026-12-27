@@ -87,7 +87,8 @@ struct PanelVert {
 
 // A particle anchored to a moving frame; a null point uses the particle position.
 struct PPinDesc {
-    s32 idx;
+    s32 idx;  // Particle to pin. AddAnchor clears free[idx] so BoxPush skips it.
+    // Anchor frame for Init. InitFromDesc uses the owner instead.
     const ValMatrix* mtx;
     // In a car mesh this starts as a vertex number. FixMeshHeaders points it at that vertex's position.
     const ValVec3* at;

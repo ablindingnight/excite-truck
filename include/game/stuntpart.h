@@ -7,7 +7,7 @@
 
 // Physics message 15: the airborne car's trail strength and nosedive flag.
 struct StuntPowerEv {
-    s32 index;
+    s32 index;  // Car index into gStuntParts for the trail's power and hold.
     f32 power;
     u8 hold;
 };

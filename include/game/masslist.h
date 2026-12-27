@@ -82,7 +82,7 @@ struct CrossSet {
 };
 
 struct CxEntry {
-    s16 hint[2];
+    s16 hint[2];  // Reset sets hint[0] to -1. Ground queries clear it. StepCarBodies passes it to SetHint.
     s32 surface[4];  // offset 0x4, per wheel
 };
 

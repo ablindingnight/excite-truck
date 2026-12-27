@@ -11,6 +11,7 @@ public:
     ValMatrix xf;  // CombineUIContexts multiplies the rotations but adds the positions directly.
     // Multiplies the alpha byte of the draw color. Combined contexts multiply both factors.
     float alpha;
+    // DrawText2D uses this for line height and Multi uses it for arrow height.
     float height_scale;
     // Scales art about its centre and multiplies the measured text width.
     float scale;
