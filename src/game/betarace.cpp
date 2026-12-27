@@ -3641,8 +3641,8 @@ inline void BetaMaster::b2Body(SurfBody* event, int car) {
 inline void BetaMaster::Hit(SurfBody* event, int car, const RVec3* unused_impulse) { b2Body(event, car); }
 
 namespace {
-// BetaMaster::Hit gets points only for a matching active token. Taking it
-// hides and deactivates it. Other hits return zero.
+// TakePoints hides and deactivates a matching active token and returns its points (default 10).
+// Otherwise it returns zero. BetaMaster::Hit adds the points to the score only above 0.5.
 inline f32 Token::TakePoints(Body* collider) {
     if (collider == body && active) {
         active = 0;

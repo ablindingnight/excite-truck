@@ -382,7 +382,7 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
                     GamePanic("artanim: bad quaternion %s in %s", q, name);
                 }
             }
-            // Missing position, scale, alpha, curve and signal carry over from the previous key
+            // Missing position, scale, alpha, curve and signal use the previous key, or defaults on the first key.
             if (n->Has("xy")) {
                 V2C v = n->GetPoint("xy");
                 AddVector2D(&v, &v, &pxy);

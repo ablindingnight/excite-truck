@@ -8,8 +8,8 @@
 #include "game/respawn.h"
 #include "game/rigid.h"
 
-// Per-car setup record filled by CreateRaceCars. Combines the car definition,
-// slot and starting state with model, colour and wheel sizes.
+// CreateRaceCars sets the car definition, slot and starting state. CarModel adds the model,
+// colour and wheel radii before passing the record to physics.
 struct CarDesc : RigidDesc {  // kind: 'PCAR' for a player's car; size: sizeof(CarDesc)
     Respawn start;     // offset 0x18
     CarDef def;        // offset 0x68
