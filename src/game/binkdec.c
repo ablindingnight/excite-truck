@@ -113,6 +113,7 @@ void ReadHuffTable(BitReader8011 *bits, u8 **lookup, u32 *maxBits, u8 *syms) {
         BINK_GETBIT(bit);
         if (!(bit & 1)) {
             BINK_GETBITS(passes, 2);
+            // Even zero passes can swap adjacent symbols, and each extra pass doubles the group size
             if (passes == 0) {
                 for (i = 0; i < 16; i += 2) {
                     BINK_GETBIT(bit);
@@ -156,6 +157,7 @@ void ReadHuffTable(BitReader8011 *bits, u8 **lookup, u32 *maxBits, u8 *syms) {
                 }
             }
         } else {
+            // Read count + 1 explicit symbols, then append unused symbols in ascending order
             u32 unused;
             u32 count;
             u8 *p;
@@ -375,6 +377,7 @@ void CheckReadHuff8Bundle(Bundle8011 *bundle, BitReader8011 *bits, BinkColorTree
             value >>= 1;
             count--;
         }
+        // Encode the run length as a negative count so the loop decodes just one colour
         if (bit & 1) {
             len = -20 - len;
         }
@@ -497,6 +500,7 @@ void NewCheckReadHuff8Bundle(Bundle8011 *bundle, BitReader8011 *bits, BinkColorT
             value >>= 1;
             count--;
         }
+        // Encode the run length as a negative count so the loop decodes just one colour
         if (bit & 1) {
             len = -20 - len;
         }
@@ -692,6 +696,7 @@ void CheckReadHuff4PairBundle(Bundle8011 *bundle, BitReader8011 *bits) {
         ones = 0xFFFFFFFFU;
         lookup = bundle->lookup;
         symbols = bundle->symbols;
+        // Each nibble lookup can peek into the next word and leave it for the following code
         do {
             len--;
             if (count >= maxBits) {
@@ -799,6 +804,7 @@ void CheckReadHuff4SBundle(Bundle8011 *bundle, BitReader8011 *bits) {
             dst = bundle->data;
             symbols = bundle->symbols;
             lookup = bundle->lookup;
+            // A lookup may peek into the next word without consuming any of its bits
             do {
                 len--;
                 if (count >= maxBits) {
@@ -2146,6 +2152,7 @@ void bitrv2(int n, int *ip, f32 *a) {
                 a[k1] = xr;
                 a[k1 + 1] = xi;
             }
+            // On the diagonal (j == k), only the middle two of the four complex values trade places
             j1 = 2 * k + m2 + ip[k];
             k1 = j1 + m2;
             xr = a[j1];
@@ -2246,6 +2253,7 @@ void bitrv2conj(int n, int *ip, f32 *a) {
                 a[k1] = xr;
                 a[k1 + 1] = xi;
             }
+            // On the diagonal (j == k), conjugate all four values but swap only the middle two
             k1 = 2 * k + ip[k];
             a[k1 + 1] = -a[k1 + 1];
             j1 = k1 + m2;
@@ -3089,6 +3097,7 @@ void cftmdl1(int n, f32 *a, f32 *w)
         x0i = x1i - x3r;
         a[j3] = wk3r * x0r + wk3i * x0i;
         a[j3 + 1] = wk3r * x0i - wk3i * x0r;
+        // At the mirror index, reuse both twiddles with their real and imaginary components exchanged
         j0 = m - j;
         j1 = j0 + m;
         j2 = j1 + m;

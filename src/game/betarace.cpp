@@ -1875,6 +1875,7 @@ void BetaCar::DrawHud(ILayout* layout, int view) const {
     if (IsTutorialTaskActive()) {
         return;
     }
+    // The elapsed-time display moves toward the finish timer over the 0.6 s before the countdown.
     f32 lo = 0.6f + master->timer.FinishTimeout();
     f32 k = Lerp(0.0f, 1.0f, Clamp((master->timer.Left() - lo) / (master->timer.FinishTimeout() - lo), 0.0f, 1.0f));
     f32 limit = master->timer.limit;
@@ -3031,6 +3032,7 @@ inline void DrawMorph(const RVec3& pos, int tex, int realClock) {
     } else {
         DrawWholeModel(*ring, &b);
     }
+    // The Y quarter turn reuses the scaled X pair, bringing the scales to 0.75^6 and 0.75^8.
     q.SetRotY(M_PI / 2.0f);
     Mat3Mul(&b.rot, &b.rot, &q);
     Mat3Mul(&a.rot, &a.rot, &q);

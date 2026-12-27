@@ -1667,6 +1667,7 @@ void SetupTextureEffectStages(void) {
         int in[4];
         GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXC, GX_CC_RASC, GX_CC_ZERO);
+        // Fill the two alpha inputs in priority order from texture, A0 and unlit raster alpha, then pad with konst
         int n = 0;
         if (0x100 & gGxRenderFlags) {
             in[0] = 4;
@@ -1704,6 +1705,7 @@ void SetupTextureEffectStages(void) {
     }
     GXSetNumTevStages((u8)(stage + 1));
     GXSetNumTexGens((u8)(coord + 1));
+    // Indirect texturing forces two coordinate generators and redefines the second one from position
     if (gGxTexState.ind) {
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
         GXSetNumIndStages(1);

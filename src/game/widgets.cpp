@@ -2058,6 +2058,7 @@ int Input::HandleKey(int key) {
             else
                 FocusPrev();
             break;
+        // A full buffer still consumes an insertion key without moving the cursor
         default:
             if (!(key & 0x100) && key > 31u) {
                 text = buffer;

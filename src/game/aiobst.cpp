@@ -449,6 +449,7 @@ static inline int FindGap(ValMatrix& f, Opts& opts, Obst* obstacle, const ValVec
     if (any) {
         int center_bin;
         int mid;
+        // Flatten keeps arrow types and caps distances at range, so no side bin exceeds the open threshold.
         if (flatten) {
             for (int j = 0; j < 64; j++) {
                 bins.bins[j].dist = bins.bins[j].dist >= range ? nearest : range;
@@ -473,6 +474,7 @@ static inline int FindGap(ValMatrix& f, Opts& opts, Obst* obstacle, const ValVec
                 found = 1;
             }
         } else {
+            // With the centre clear, break ties by aiming just left of the right-hand obstacle
             int left = 32 - Abs(mid);
             int n = MinI(left, gObstBinsPerCar / 2 + Abs(mid) + 1);
             int k;

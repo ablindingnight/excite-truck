@@ -71,6 +71,7 @@ void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
         EndStripDraw();
     }
     EndTexturedDraw();
+    // Shift the wider pass by 0.1 along camera Z, carrying the offset through all four vertices
     if (tex2) {
         BeginTexturedDrawWorld(tex2);
         BeginStripDraw(n * 4);

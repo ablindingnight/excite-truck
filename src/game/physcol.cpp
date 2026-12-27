@@ -278,6 +278,7 @@ int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3
                 }
             }
         }
+        // Quadtree hits can shorten the ray without replacing the reported normal, surface or body
         SolGroup* g[2];
         g[0] = gTrackSolGroup;
         g[1] = gGameSolGroup;
@@ -312,6 +313,7 @@ int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3
                 }
             }
         }
+        // The slow path bypasses the surface filter for both static groups
         SolGroup* g[2];
         g[0] = gTrackSolGroup;
         g[1] = gGameSolGroup;

@@ -77,6 +77,7 @@ void FindSphereMeshContacts(PMesh* mesh, const ValVec3* pos, RVec3* out, int* co
             int outside = 0;
             int inside = -1;
             int k;
+            // Count an exact edge hit as outside so the contact still has to pass the feature flags
             for (k = 0; k < 3; k++) {
                 ValVec3 d;
                 SubtractVec3(&d, proj, tv[k]);
@@ -97,6 +98,7 @@ void FindSphereMeshContacts(PMesh* mesh, const ValVec3* pos, RVec3* out, int* co
             {
                 u16 flags = t->flags;
                 ValVec3 cp = proj;
+                // A projection beyond an edge endpoint becomes a vertex test.
                 if (outside == 1) {
                     const int k0 = outIdx[0];
                     cp.x = proj.x + edge[k0].x * (-ed[k0]);

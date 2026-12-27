@@ -122,6 +122,7 @@ int CollideSpherePolyhedron(const ValVec3* sphere_center, PolyShape* shape, RVec
     count = 0;
     PolyPush push[9];
 
+    // Faces count motion in either direction along the normal, while rounded edges use distance alone
     plane = shape->planes;
     for (int i = 0; i < shape->n; plane++, i++) {
         a = AbsD(PSVECDotProduct(&local_velocity, &plane->n));
@@ -154,6 +155,7 @@ int CollideSpherePolyhedron(const ValVec3* sphere_center, PolyShape* shape, RVec
     if (count == 0) {
         return 0;
     }
+    // Weight each push by its squared depth divided by the sum of squared depths
     inv = 1.0f / sum;
     RVec3 projected_center = local_center;
     q = push;
@@ -707,6 +709,7 @@ int collide_explicit_sphere_box(CollShape* shape, BoxShape* box, const RVec3* sp
     SubtractVec3(&d, contact_point, *sphere_center);
     f32 len = sqrt(PSVECDotProduct(&d, &d));
     sphere_radius = 0.2f + (-len + sphere_radius);
+    // For a near-zero separation, the velocity fallback changes the normal but keeps the clamped point
     if (len < 0.01f) {
         if (debug) {
             DebugPrint("-collide_explicit_sphere_box: delta_length = %f", len);
@@ -860,6 +863,7 @@ int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, c
         return 0;
     }
     Clip(&p->z, box->half.z, &in, 4);
+    // Skipping the X test also rules out the velocity adjustment for an inside centre
     if (in == 7) {
         if (pb) {
             pb->VelAt(&sphere_velocity, &c);
@@ -895,6 +899,7 @@ int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, c
         fp = 0.0f;
         k = -1.0f / len;
         ScaleVector(&n, d, k);
+        // Bit 1 can enable friction only when the two shapes agree on bit 2
         if (qb && pb) {
             u32 qf = box->car_friction_flags;
             u32 pf = sphere->car_friction_flags;

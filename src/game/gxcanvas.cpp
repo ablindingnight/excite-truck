@@ -427,6 +427,7 @@ void copy_16_to_16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst,
     if (src->fmt == dst->fmt) {
         return;
     }
+    // For a format change, reread the source and overwrite the raw copy with converted pixels
     if (src->fmt == 4 && dst->fmt == 3) {
         src_pixel = GetCanvasPixel16(src, x0, y0);
         dst_pixel = GetCanvasPixel16(dst, dx, dy);

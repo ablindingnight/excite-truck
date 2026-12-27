@@ -410,6 +410,7 @@ static s32 Open(StreamTrack *track, u32 freq, s32 bits, s32 chans, u32 flags, Bi
     } else {
         total = track->chunk;
     }
+    // Stereo splits one allocation into left and right halves while fill counts cover both channels
     if (chans != 1) {
         vs = &track->voiceSize;
         *vs = track->bufSize >> 1;
@@ -802,6 +803,7 @@ u32 BinkFileReadFrame(BinkIO8011 *io, u32 frame, s32 offset, void *dest, u32 siz
         io->totalTime += x - t;
         io->foregroundTime += x - start;
     } else {
+        // Release ring space after each piece of a wrapped read, with interrupts off only for the counters
         while (size && !io->readError) {
             ReadKickoff(io);
             avail = io->curBufUsed;
@@ -836,6 +838,7 @@ u32 BinkFileReadFrame(BinkIO8011 *io, u32 frame, s32 offset, void *dest, u32 siz
         io->foregroundTime += RADTimerRead() - start;
     }
 
+    // The buffer reports full when less than one 32 KiB read fits.
     x = BINKFILE(io)->fileSize - BINKFILE(io)->bufPos;
     io->curBufSize = (x < io->bufSize) ? x : io->bufSize;
     if (io->curBufUsed + 0x8000 > io->curBufSize)

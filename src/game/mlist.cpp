@@ -435,6 +435,7 @@ void FlushRenderQueue(int pri) {
     UseGxLightSet(id);
     ctx->lightSets[0] = id;
     cur = 0;
+    // AllocMListDL always returns null, so the first matching strip ends each batch and objects still draw
     for (i = r.lo; i < r.hi; i++) {
         MLBatch* e = &ea.p[i];
         open = 0;

@@ -236,6 +236,7 @@ void InitializeSkillOverrides(V2* ovr, const s32* cars) {
         f32 t = i / span;
         gSkillOverrides.entries[slots[i].idx].race = gSkillOverrides.base - t * sk.x;
     }
+    // A race skill override also sets the starting skill unless the driver has a separate start override
     for (i = 0; i < n; i++) {
         SkillSlot* slot = &slots[i];
         DriverInfo* d = 0;

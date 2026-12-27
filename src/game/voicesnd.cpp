@@ -424,6 +424,7 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
                 } else {
                     volume = gVoiceVolumeScale * (p->unscaled ? v : v * gEffectsVolume);
                 }
+                // Paired voices vary volume and request opposite pans. Mono centers both.
                 if (p->handle1) {
                     x = -p->pan + 1.0f;
                     x = Clamp(x, 0.0f, 1.0f);
@@ -451,6 +452,7 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
                     }
                 }
             }
+            // Paused voices in the playing state still count frames while their timeout clocks stand still
             if (p->Playing()) {
                 p->frames++;
                 if (!p->paused && !(FAbs(p->pitch) <= FLT_EPSILON)) p->elapsed += gVoiceDeltaTime;

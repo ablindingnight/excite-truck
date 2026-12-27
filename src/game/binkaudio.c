@@ -254,6 +254,7 @@ s32 Unquant(s32 size, f32 gain, u32 channels, s32 flags, PtrInt fftWork, PtrInt 
             bits.count -= 2;
         }
     }
+    // Transform each channel in its own block and interleave stereo only at PCM output
     p = buffer;
     for (i = 0; i < channels; i++) {
         u32 value;
@@ -352,6 +353,7 @@ BinkAudio8011 *BinkAudioDecompressOpen(u32 rate, u32 channels, u32 flags) {
         frameSize = 512;
     }
     frameBytes = frameSize * channels * 2;
+    // Outside DCT mode, fold all channels into one longer transform without changing the frame byte count
     dct = flags & 1;
     if (!dct) {
         rate *= channels;

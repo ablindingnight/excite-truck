@@ -1250,6 +1250,7 @@ int ApplyInterludeCamera(CamView* view, int idx) {
             GamePanic("intrlude: unknown camtype %d", gInterludePlayer.play.camType);
             break;
         }
+        // The start camera combines rotations before rotating the offset.
         if (gInterludePlayer.play.camType != kIlCamStart) {
             MulRigidMtx(&view->pose, rel, &f);
         } else {
@@ -1258,6 +1259,7 @@ int ApplyInterludeCamera(CamView* view, int idx) {
             AddRotated(&view->pose.pos, &rel.pos, &view->pose.rot);
         }
     }
+    // The blend can ease time twice, once for the move and again for Hermite interpolation
     if (!(FAbs(gInterludePlayer.play.interpTime) <= FLT_EPSILON) && dt < gInterludePlayer.play.interpTime) {
         f32 u = dt / gInterludePlayer.play.interpTime;
         if (gInterludePlayer.play.interpType == kInterpHermite) {

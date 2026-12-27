@@ -311,6 +311,7 @@ void CalculateTextBounds(int style, const char* text, f32 x, f32 y, f32* outLeft
             if (s->bitmap_font) dy = -(f32)GetFontAscentHeight(s->bitmap_font);
             if (s->text_font) dy = -(f32)GetGTextFontAscent(s->text_font);
         }
+        // Add the extra half-character on the right after computing the alignment shift
         width += 0.5f * (GetFontTextWidth(s->bitmap_font, "X") + 1);
         int b = s->on_offset_x;
         int a = s->off_offset_x;
@@ -727,6 +728,7 @@ void LoadUIStyleTable(void) {
             UIStyleInputFields input = defaults;
             input.fontName = node->GetString("font_name", input.fontName);
             input.height = node->GetFloat("font_size", input.height);
+            // Missing or unrecognised alignment values fall back to left and top independently of the copied defaults
             int horizontal = 1;
             if (node->Has("horizontal_alignment")) {
                 const char* value = node->GetValue("horizontal_alignment");

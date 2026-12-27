@@ -1061,6 +1061,7 @@ void CarUIScreen::DrawFloor(f32 a, u32 color) {
     } else {
         y = 0.0f;
     }
+    // Keep the centre alpha out to half the radius and fade only between the two rings
     TVtx vertices[301];
     u16 idx[150 * 9];
     vertices[0].pos.y = y;

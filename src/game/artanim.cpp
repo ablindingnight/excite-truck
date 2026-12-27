@@ -523,6 +523,7 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
     s32 save = SetFogEnabled(0);
     for (int i = 0; i < a->nPaths; i++) {
         ArtPath* path = &a->paths[i];
+        // At a shared key, the earlier pair wins for another 0.001 past its end
         for (int k = 0; k < path->nKeys - 1; k++) {
             ArtKey* from_key = &path->keys[k];
             ArtKey* to_key = &path->keys[k + 1];
@@ -555,6 +556,7 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
                     AddScaledVec3(&m.pos, m.pos, e->xform->pos, parent_scale);
                     elem_scale *= e->xform->scale;
                 }
+                // Rotate the model offset without scaling it, then scale the model axes
                 if (e->type == 2) {
                     MulVecM(&off, &e->model.off, &m.rot);
                     AddVec3(&m.pos, m.pos, off);

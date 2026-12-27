@@ -401,6 +401,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
                            GetCarInfo(view)->draw->speedXZ / Mph(1.0f));
     ILPos path = GetUtilCenterline()->convert_meters_to_ilpos(dist);  // unused
     CarBody* tr = GetRaceCarRec(view);
+    // Look-back reverses the heading. Mirror mode then flips only the right axis.
     CamRec* cam = GetCameraRec(map->player);
     dir.SetXZ(cam->pose.rot.z);
     if (cam->car->look_back) {
@@ -426,6 +427,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     if (GetWorldRaceOpts()->flags & 2) {
         ScaleVector(&basis.rot.x, basis.rot.x, -1.0f);
     }
+    // Build a half-radius disc around vertex 20 and fade the outer ring to zero alpha
     u32 color = ApplyTopUIAlpha(-1);
     f32 zero = 0.0f;
     for (i = 0; i < 21; i++) {
