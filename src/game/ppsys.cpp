@@ -105,6 +105,8 @@ static inline void AddPart(PSys* sys, const RVec3* position, f32 b, f32 collisio
     sys->free[i] = 1;
 }
 
+// Appends a distance constraint between two particles using their
+// initial separation plus extra; stiffness below -0.001 marks it slack.
 static inline void AddStick(PSys* sys, s32 part_a, s32 part_b, f32 extra, f32 stiff) {
     PStick* stick = &sys->sticks[sys->nStick++];
     stick->a = part_a;

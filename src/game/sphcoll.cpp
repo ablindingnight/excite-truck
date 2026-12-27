@@ -784,6 +784,8 @@ const ValMatrix* BoxShape::GetFrame(void) const { return this->frame; }
 
 f32 gCarOnCarFriction = 0.8f;           // 0.8, car-on-car friction
 
+// Clamps *v to [-extent, extent] and sets bit in *inside_mask only when
+// *v was already within bounds.
 static inline void Clip(f32* v, f32 extent, u32* inside_mask, u32 bit) {
     if (*v > extent) {
         *v = extent;
@@ -1519,6 +1521,8 @@ void SphereShape::UpdatePosition(void) {
     AddVec3(&world_center, world_center, f->pos);
 }
 
+// Clears the sphere's water flag, ground slip vector and cached world
+// center.
 void SphereShape::Reset(void) {
     this->in_water = 0;
     this->ground_slip.x = 0.0f;
@@ -2200,6 +2204,8 @@ void SphereGroup::Scale(f32 s) {
     b->half.z = z;
 }
 
+// When swap is set, the tube byte-swaps its radius and half-length,
+// then adds 3.35 to the radius only for surface 0x3EB.
 TubeBase::TubeBase(StaticCollObject* obj, u32 swap) : CollShape(obj, swap) {
     if (swap) {
         SwapWord(&this->rad);
@@ -2326,6 +2332,8 @@ void TubeShape::DrawDebug(void) {
     }
 }
 
+// Constructs a box collision shape from static data, byte-swapping half
+// extents, radius and linked_ends when swap is set.
 BoxShape::BoxShape(StaticCollObject* obj, u32 swap) : CollShape(obj, swap) {
     if (swap) {
         SwapWord(&this->half.x);
@@ -2853,6 +2861,8 @@ void NotifySolGroupAdded(SolGroup* group) {
     }
 }
 
+// Updates a static collision object's enabled state and appends a type
+// 0xC physics event when its state actually changes.
 void SetStaticCollEnabled(StaticCollObject* obj, u32 enabled) {
     if (obj->enabled != enabled) {
         ObjMsg m;
@@ -2907,6 +2917,8 @@ void StaticCollObject::OnCarHit(const RVec3* contact_point, void* car, const RVe
     }
 }
 
+// Copies the IDs, node, shape and pose, then links the shape back
+// to its owner. DropToGround enables the object and updates the shape.
 StaticCollObject::StaticCollObject(u32 a, u32 b, CollShape* s, const ValMatrix* f, ValueNode* node) {
     id = a;
     this->node = node;

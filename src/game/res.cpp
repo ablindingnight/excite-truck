@@ -1491,6 +1491,8 @@ void DeleteAsyncSetQueue(void) {
     }
 }
 
+// Queues an unloaded set if possible. Otherwise get_resource_set
+// adds a reference to a loaded set or loads a missing one directly.
 void QueueResourceSet(const char* name) {
     AsyncSetQueue* q;
     if (!FindResourceByName(gLoadedResourceSets, name) && (q = gAsyncSetQueuePtr) != 0) {

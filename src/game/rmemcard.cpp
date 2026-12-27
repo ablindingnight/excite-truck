@@ -399,6 +399,8 @@ int test_banner_ok(void) {
     return ok;
 }
 
+// Probes whether the named NAND file can be opened for reading, closing
+// it immediately and returning 1 on success or 0 on failure.
 int CanOpenNANDFileForRead(const char* name) {
     NANDFileInfo file;
     int ok = 0;

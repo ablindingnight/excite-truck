@@ -150,6 +150,8 @@ const char* GetTedashModeName(int mode) {
 
 UMat* GetTedashMaterial(void) { return GetUMat(gTedashMaterialIndex); }
 
+// Copies the currently selected object tweaker from gTedashObjectLayer
+// into *out if gTedashSelection is in range, returning 1 on hit or 0.
 int GetTedashSelectedObject(ObjItem* out) {
     FixedSimpleArray<ObjItem, 16> list;
     ExtractTweakersFromLayer(&list, 0, GetTedashMaterial()->set_placer, gTedashObjectLayer);
@@ -181,6 +183,8 @@ void ToggleClumpFlag(const char* name) {
     ResolveSkagGrids(GetTedashMaterial()->set_placer);
 }
 
+// Parses an integer from text after "<prefix>:", returning the value on
+// success or -1 if sscanf does not match.
 int ParsePrefixedInteger(const char* prefix, const char* text) {
     char fmt[0x40];
     int parsed_index;

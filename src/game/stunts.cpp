@@ -160,6 +160,8 @@ struct RankTable : FixedSimpleArray<struct Rank, 10> {
         }
         DebugPrint("Total count: %d (%d unscored) (%.0f points)", count, count - scored, total);
     }
+    // Zeroes the per-rank count, scored, natural and total counters for
+    // all entries in the rank table.
     void Clear(void) {
         int i;
         for (i = 0; i < count; i++) {
@@ -169,6 +171,8 @@ struct RankTable : FixedSimpleArray<struct Rank, 10> {
             data[i].total = 0.0f;
         }
     }
+    // Returns the first non-negative threshold in the rank table, or 0 if
+    // none exists.
     s32 First(void) const {
         int i;
         for (i = 0; i < count; i++) {
@@ -178,6 +182,8 @@ struct RankTable : FixedSimpleArray<struct Rank, 10> {
         }
         return 0;
     }
+    // Returns the last non-negative threshold in the rank table, or 0 if
+    // none exists.
     s32 Last(void) const {
         int i = count;
         while (i-- > 0) {
@@ -215,6 +221,8 @@ public:
         return 0.0f;
     }
     virtual int FindRank(s32 score) const { return Find(score); }  // 0x54
+    // Returns the first rank index whose threshold exceeds score or is
+    // negative, or 0 if no entry matches.
     int Find(s32 score) const {
         for (int i = 0; i < ranks.count; i++) {
             s32 t = ranks.data[i].thresh;
@@ -487,6 +495,8 @@ public:
         }
     }
     virtual int AirRanked(void) const { return Rank() > 0; }
+    // Returns 1 for a pending air stunt and 0 otherwise. While pending,
+    // it writes last scaled to [0, 1] between rank thresholds if out is set.
     virtual int Pending(f32* out) const {
         if (pending) {
             if (out) {
@@ -549,6 +559,8 @@ inline void LoopSound(GameSound* sound) {
 // never run.
 namespace {
 class DriftTracker : public TimedTracker {
+    // Computes drift intensity in [0, 1] from sideways speed ratio (0.15
+    // threshold if already sliding, else 0.35), fading to 0 over 0.125 s of air.
     f32 DriftAmount(const CarBody* race_car, u8 was) const {
         f32 spd = race_car->speed;
         f32 side = AbsD(PSVECDotProduct(&race_car->vel, &race_car->mtx.rot.x));
@@ -1023,6 +1035,8 @@ namespace {
 class CarHitTracker : public Tracker {
 public:
     CarHitTracker(StuntFactory* h, int c);
+    // Returns 0x7FFFFFFF when wrecked, else the completed hit magnitude if
+    // above FLT_EPSILON, otherwise the active hit magnitude (truncated to s32).
     virtual s32 Value(void) const {
         if (wrecked) {
             return 0x7FFFFFFF;
@@ -1187,6 +1201,8 @@ class SpinTracker : public CountTracker {
 public:
     SpinTracker(StuntFactory* h, int c);
     virtual s32 Type(void) const { return kStunt360; }
+    // Scores the spin. If the popup exists and absolute points exceed
+    // FLT_EPSILON, both labels show the angle in degrees (spins * 360).
     virtual void Score(f32* pts) {
         int deg;
         Tracker::Score(pts);
@@ -1784,6 +1800,8 @@ public:
             list[i]->Start(race_car);
         }
     }
+    // Returns 1 if any tracker in the array reports a ranked air stunt,
+    // else 0.
     virtual int AirRanked(void) const {
         int i;
         for (i = 0; i < list.count; i++) {
@@ -1793,6 +1811,8 @@ public:
         }
         return 0;
     }
+    // Returns 1 on the first tracker in the array with a pending stunt
+    // (forwarding out to it), else 0.
     virtual int Pending(f32* out) const {
         int i;
         for (i = 0; i < list.count; i++) {
@@ -1814,6 +1834,8 @@ public:
             list[i]->Land(race_car);
         }
     }
+    // Returns 1 if any tracker in the array has a nonzero Total(), else 0
+    // (boolean presence check, not a sum).
     virtual s32 Total(void) const {
         int i;
         for (i = 0; i < list.count; i++) {
@@ -1863,6 +1885,8 @@ void RemoveStuntWatcher(StuntWatcher* w) {
     gStuntWatchers.RemoveAt(k);
 }
 
+// Case-insensitively looks up name in gStuntNames and returns its stunt
+// type index, or -1 if not found.
 int FindStuntTypeByName(const char* name) {
     int i;
     for (i = 0; i < ARRAY_COUNT(gStuntNames); i++) {

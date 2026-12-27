@@ -17,6 +17,8 @@ struct Phrase {
         memset(this, 0, sizeof(*this));
         id = 0;
     }
+    // Initializes an unused spotter phrase entry with id, sound file list,
+    // text and delay, clearing last and count and setting range to 1000.
     Phrase(int id, const char* file, const char* text, f32 delay) {
         this->id = id;
         this->file = file;

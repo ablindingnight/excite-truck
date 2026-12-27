@@ -684,6 +684,8 @@ u32 GetStatValue(int identity, u32 type, const char* name, int difficulty, u32 d
     return e->values[difficulty].value;
 }
 
+// Returns the stored entry count for an identity's named high-score
+// list at difficulty, or 0 if name is null or no list exists.
 s32 GetHighScoreCount(int identity, const char* name, s32 difficulty) {
     if (name != NULL) {
         HighScoreList* list = FindHighScoreList(identity, name, difficulty, 0);
@@ -694,6 +696,8 @@ s32 GetHighScoreCount(int identity, const char* name, s32 difficulty) {
     return 0;
 }
 
+// Returns a pointer to the indexed high score, or null for a missing
+// list or index >= count. The function assumes a nonnegative index.
 HighScore* GetHighScore(int identity, const char* name, s32 difficulty, int index) {
     if (name != NULL) {
         HighScoreList* list = FindHighScoreList(identity, name, difficulty, 0);
@@ -930,6 +934,8 @@ void StatsSaveEvent(int event) {
     }
 }
 
+// Handles identity notifications by zeroing the slot's saved stats and
+// resetting its stat-list count when an identity is cleared.
 void StatsIdentityCallback(int identity, int event) {
     switch (event) {
     case kIdentCleared:

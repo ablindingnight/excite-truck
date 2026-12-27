@@ -148,6 +148,8 @@ void HandleCarHitSObj(StaticCollObject* obj, const RVec3* pos, CarBody* car) {
     }
 }
 
+// Enables trigger and reads its min_speed (default 0) when node is
+// non-null, else disables it; returns the resulting enabled flag.
 int SetTriggerMinSpeed(SoTrigger* trigger, ValueNode* node) {
     if (node) {
         trigger->enabled = 1;

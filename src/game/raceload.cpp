@@ -150,6 +150,8 @@ void ReleaseTrackResources(void) {
     }
 }
 
+// Waits for pending loads of the main track set and, when flagged,
+// the extra track and weather sets.
 void WaitForTrackResources(void) {
     WaitForResourceSet(gTrackFileName);
     if (gHasTrackResource) {

@@ -525,6 +525,8 @@ int HandleE3TrackSelection(void) {
 }
 
 
+// Ramps menu music volume from 1 to 0 over 50 busy-waited 16 ms steps,
+// stops the track and restores the scale to 1.
 void FadeOutMenuMusic(void) {
     for (int i = 0; i < 50; i++) {
         SetMenuMusicScale(1.0f - i / 49.0f);

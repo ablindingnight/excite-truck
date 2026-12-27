@@ -116,6 +116,8 @@ void SwfAnim::DrawFrame(u32 frame) {
     }
 }
 
+// Clears the data pointer and zeros the current, first and last frames.
+// Enables playback and looping and sets lastTime to GetMilliseconds().
 void SwfAnim::Reset() {
     data = 0;
     this->frame = 0;

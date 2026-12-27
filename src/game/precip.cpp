@@ -233,6 +233,8 @@ void ResetMists(void);
 void UpdateMists(void);
 void DrawMists(void);
 
+// The rain and snow systems reset if present. Each mist cloud gets
+// new point positions and starts with zero fog density.
 void ResetPrecip(void) {
     if (gRainSystemPtr) {
         gRainSystemPtr->Reset();

@@ -378,6 +378,8 @@ void InitializePlayerProfiles(int emptyAvailable) {
     }
 }
 
+// Disables menu groups 1 to kIdentitySlotCount for unavailable profile
+// slots and highlights the active identity slot.
 void InitProfileSlotMenu(void) {
     u8* available = gProfileSlotAvailable;
     for (int i = 0; i < kIdentitySlotCount; i++, available++) {

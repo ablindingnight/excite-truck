@@ -90,6 +90,8 @@ const char* GetControllerErrorString(s32 err) {
     }
 }
 
+// Maps the dead zone to zero and rescales the rest by 1 / (1 - dead).
+// The input sign selects the clamp range, [0, 1.5] or [-1.5, 0].
 f32 ApplyDeadzoneAndClamp(f32 x, f32 dead) {
     f32 k = 1.0f / (1.0f - dead);
     if (x >= 0.0f) {

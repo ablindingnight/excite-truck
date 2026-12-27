@@ -38,6 +38,8 @@ void AppendStringToList(char* list, int size, const char* text) {
     }
 }
 
+// Counts strings in a double-null-terminated string list; uses a
+// do-while loop, so it always counts at least one entry.
 int CountNullTerminatedStrings(const char* list) {
     int n = 0;
     do {

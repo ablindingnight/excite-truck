@@ -10,6 +10,8 @@
 
 
 
+// Formats with vsprintf, then panics if the length is at least size.
+// On success it also writes a zero at buf[size - 1].
 void SafeSprintf(char* buf, int size, const char* fmt, ...) {
     va_list args;
     va_start(args, fmt);

@@ -74,6 +74,8 @@ inline TechDemoMaster::~TechDemoMaster(void) {
     }
 }
 
+// For each untriggered zone with draw set and at least two bound
+// points, Glow draws a green strip at each endpoint within range.
 inline void TechDemoMaster::Draw(void) {
     int i;
     for (i = 0; i < zones.count; i++) {
@@ -86,6 +88,8 @@ inline void TechDemoMaster::Draw(void) {
 
 inline void TechDemoMaster::End(void) {}
 
+// Starts the sequence if a car is inside on or after the required
+// lap. The midpoint sets the rumble position. The done flag stops repeats.
 inline void ActZone::Check(int car) {
     if (!done && (int)GetDeityCarLap(car) >= lap && IsCarInBound(GetRaceCarRec(car), bound)) {
         ValVec3 m;

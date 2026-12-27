@@ -47,6 +47,8 @@ struct RaceResultTable {
         delete[] r;
         r = 0;
     }
+    // Zeroes all n RaceResult entries, setting best to 86400 s (one day),
+    // place to -100 and id to the racer's start slot or -1 past GetRacerCount.
     void Reset(void) {
         for (int i = 0; i < n; i++) {
             RaceResult* e = &r[i];

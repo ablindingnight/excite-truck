@@ -134,6 +134,8 @@ struct ObjSet {
         teles = 0;
         teleport_index = 0;
     }
+    // When loaded, clears the flag and deletes and nulls the infos and
+    // teles arrays.
     ~ObjSet(void) {
         if (loaded) {
             loaded = 0;

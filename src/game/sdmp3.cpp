@@ -464,6 +464,8 @@ int ScanMp3Folder(const char* dir, int depth) {
     return r;
 }
 
+// Clears the track count. With an SD card, it scans EXCITE TRUCK
+// first and searches from the root to depth 8 if it found no tracks.
 void InitMp3TrackList(void) {
     gScannedTrackCount = 0;
     if (gSdInserted) {

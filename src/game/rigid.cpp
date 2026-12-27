@@ -145,6 +145,8 @@ void RigidBody::AddTorque(const RVec3& t) {
     AddVec3(&torque, torque, t);
 }
 
+// Accumulates a weighted linear impulse v applied at world point at,
+// adding weight w to impW, w*v to impF and w*((at - pos) x v) to impT.
 void RigidBody::AddImpulse(f32 w, const RVec3& v, const RVec3& at) {
     RVec3 r;
     RVec3 t;

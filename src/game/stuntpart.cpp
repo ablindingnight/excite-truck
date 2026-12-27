@@ -495,6 +495,8 @@ void FreeStuntParts(void) {
     gStuntEntryPuffTexture = -2;
 }
 
+// Assigns each car slot its index and resets its stunt effects,
+// including reentry, fog, the spark flag and the spark amount.
 void ResetStuntParts(void) {
     for (int i = 0; i < kRaceCarSlots; i++) {
         StuntPart* p = &gStuntParts[i];
