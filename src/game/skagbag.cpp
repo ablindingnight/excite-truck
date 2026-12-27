@@ -103,6 +103,7 @@ struct SkagGrid {
         owns = 0;
     }
     SkagGrid(ValueNode* node, int rad);
+    // FreeSkagBags releases cell bags only for grids that own them.
     ~SkagGrid(void) {
         if (owns) {
             SkagCell* c = &cells[0][0];
@@ -316,6 +317,7 @@ void ClearSkagOwnerFilter(void) { gSkagOwnerFilter = -1; }
 
 void SetSkagOwnerFilter(s32 owner) { gSkagOwnerFilter = owner; }
 
+// ResolveGrid fills all six object list slots for each point in the bag.
 static inline void ResolveBag(SkagBag* bag, SetPlacer* ctx) {
     for (int i = 0; i < bag->count; i++) {
         SkagPoint* p = &bag->data[i];
@@ -325,6 +327,7 @@ static inline void ResolveBag(SkagBag* bag, SetPlacer* ctx) {
     }
 }
 
+// ResolveSkagGrids visits all 1,024 cells here and skips those without a bag.
 static inline void ResolveGrid(SkagGrid* grid, SetPlacer* ctx) {
     SkagCell* cell = grid->cells[0];
     for (u32 k = 0; k < 1024; k++, cell++) {

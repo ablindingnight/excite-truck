@@ -96,6 +96,7 @@ void InitializeRomFont(void) {
     gRomFontTexture = drCreateTexture(&desc, "rom_tex");
 }
 
+// CleanupGraphicsAndDisplay releases the ROM font texture and data here.
 void FreeRomFont(void) {
     if (gRomFontData) {
         ReleaseTextureResources(gRomFontTexture);
@@ -164,6 +165,7 @@ void DrawWrappedString(int x, int y, const char* str) {
     }
 }
 
+// drIdle flattens line breaks in a copy of the disc message before wrapping it.
 void DisplayMessageCentered(const char* msg) {
     char text[1024];
     ClearScreen();

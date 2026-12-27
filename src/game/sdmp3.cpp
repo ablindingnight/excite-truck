@@ -106,6 +106,7 @@ struct Signal {
         Raise();
     }
     void Raise(void) { cur++; }
+    // UpdateMp3 and Mp3ThreadMain check whether a signal changed since the last poll.
     int Poll(void) {
         s32 c = cur;
         if (c != seen) {
@@ -188,6 +189,7 @@ struct MemReader : Mp3Reader {
         return 0;
     }
     virtual int Size(void) { return size; }
+    // Mp3ThreadMain reads a whole block from memory or leaves the position unchanged.
     virtual int Read(void* buf, int n) {
         if (pos >= 0 && pos + n <= size) {
             memcpy(buf, data + pos, n);
@@ -230,6 +232,7 @@ struct FileReader : Mp3Reader {
 
 Mp3Reader* CreateMemoryReader(u8* data, int size) { return new MemReader(data, size); }
 
+// OpenMp3Track keeps the file reader only if the file opened.
 Mp3Reader* OpenMp3File(const char* path) {
     FileReader* r = new FileReader(path);
     if (r->fp) {
@@ -330,6 +333,7 @@ void InitSdDrive(void) {
     gSdInserted = (gSdDrive.stat >> 4) & 1;
 }
 
+// Mp3Shutdown tries to detach the SD drive even if the unmount failed.
 void ShutdownSdDrive(void) {
     if (VFUnmountDrive(gSdDrive.drive, 1)) {
         DebugPrint("FAUnmount fails");
@@ -1114,6 +1118,7 @@ void EnableMp3(void) {
     gMp3Enabled = 1;
 }
 
+// UpdateTrackMusic mutes both MP3 voices and clears the pending restart here.
 void DisableMp3(void) {
     gMp3Enabled = 0;
     gMp3RestartRequested = 0;

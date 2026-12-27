@@ -773,6 +773,7 @@ SpuVoice *SpuAllocVoice(SpuSample *sample) {
     return 0;
 }
 
+// A playing voice triggers GamePanic. A stopped voice is freed, reducing the sample user and active voice counts.
 void FreeSpuVoice(SpuVoice *v) {
     if (v->play != 0) {
         GamePanic("Spu: channel %d/%s is still playing", v->channel, v->sample);

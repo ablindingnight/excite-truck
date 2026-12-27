@@ -403,6 +403,7 @@ void SoundDash::PreUpdate(const Listener* listeners, int n) {
 
 void SoundDash::Update(Listener* listeners, int n) { Sound2D::Update(listeners, n); }
 
+// Creates a SoundDash. If it has no device sound, the factory deletes it and returns null.
 SoundDash* CreateSoundDash(const char* name, int cls, s32 player, int on) {
     SoundDash* sound = new ("SoundDash") SoundDash(name, cls, player, on);
     if (sound && !sound->dev) {
@@ -422,6 +423,7 @@ Sound3D* Create3DSound(const char* name, int cls, ValVec3* vel, ValVec3* pos) {
     return s;
 }
 
+// Creates a Sound2D. If it has no device sound, the factory deletes it and returns null.
 Sound2D* CreateSound2D(const char* name, int cls) {
     Sound2D* s = new ("Sound") Sound2D(name, cls);
     if (s && !s->dev) {

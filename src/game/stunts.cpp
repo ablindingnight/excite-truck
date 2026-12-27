@@ -348,6 +348,8 @@ namespace {
 class TimedTracker : public Tracker {
 public:
     void StopTimed(const CarBody* race_car, int achievement);
+    // AirTracker and DriftTracker supply the minimum distance and stat. Both start
+    // with a multiplier of one.
     TimedTracker(StuntFactory* h, int c, f32 min, StatType stat) : Tracker(h, c) {
         this->stat = stat;
         minDistance = min;
@@ -357,6 +359,7 @@ public:
         blip = 0;
     }
     virtual ~TimedTracker(void) {}
+    // AirTracker and DriftTracker clear the distance counters and hide any popup here.
     virtual void Init(void) {
         Tracker::Init();
         distance = 0.0f;
@@ -370,6 +373,7 @@ public:
             Finish(rc);
         }
     }
+    // Rate and Reset clear pending distance above the minimum and record it if a stat is set.
     void FlushStat(void) {
     if (unreported_distance > minDistance) {
         if (stat) {
@@ -518,6 +522,8 @@ public:
 
 void Unused2(f32** p);
 
+// TrackerArray::Rate gets the timed result. A landing in a boost area sets pending
+// only when the stunt ends.
 inline f32 AirTracker::Rate(const CarBody* race_car) {
     ended = 0;
     f32 r = TimedTracker::Rate(race_car);
@@ -616,6 +622,7 @@ public:
         StopSound(snd);
     }
     virtual void Stop(const CarBody* race_car);
+    // On TrackerArray::Start, a failed Sliding test stops the drift sound if present.
     virtual void Start(const CarBody* race_car) {
         if (snd) {
             u8 was = sliding;
@@ -664,6 +671,7 @@ public:
         popup = 0;
     }
     virtual ~CountTracker(void) {}
+    // CountTracker subclasses reset counts, timer, multiplier and popup here.
     virtual void Init(void) {
         Tracker::Init();
         count = 0;
@@ -713,6 +721,7 @@ public:
             blip->x8 = 0;
         }
     }
+    // Rate and Reset clear positive pending counts here, adding them to the stat if set.
     void FlushStat(void) {
     if (unreportedCount > 0) {
         if (stat) {
@@ -721,6 +730,8 @@ public:
         unreportedCount = 0;
     }
 }
+    // Rate, Stop and Crash score the current rank with its multiplier, then hide the
+    // popup and reset the count and multiplier.
     f32 Collect(const CarBody* rc) {
     f32 pts = Points(Rank()) * mult;
     Score(&pts);
@@ -885,6 +896,8 @@ inline f32 CloseCallTracker::Rate(const CarBody* race_car) {
     return r;
 }
 
+// TrackerArray::Stop credits achievement 4 with the top rank's positive count
+// for a player car in single player outside replay.
 inline void CloseCallTracker::Stop(const CarBody* race_car) {
     CountTracker::Stop(race_car);
     int last = ranks.count - 1;
@@ -1234,6 +1247,8 @@ public:
         grounded_time = 0.0f;
     }
     virtual f32 Rate(const CarBody* race_car);
+    // TrackerArray forwards both spin awards. Only the final award sets the rounded count
+    // for the matching car.
     virtual void Award(f32 spinCount, CarBody* race_car, int kind) {
         if (car2 == race_car->index && (kind == kAwardAirSpins || kind == kAwardAirSpinProgress)) {
             runSpins = spinCount;
@@ -1522,6 +1537,8 @@ inline f32 RingTracker::Rate(const CarBody* race_car) {
     return r;
 }
 
+// TrackerArray::Stop credits achievement 6 with the top rank's positive count
+// for a player car in single player outside replay.
 inline void RingTracker::Stop(const CarBody* race_car) {
     CountTracker::Stop(race_car);
     int last = ranks.count - 1;
@@ -1534,6 +1551,7 @@ inline void RingTracker::Stop(const CarBody* race_car) {
 // The two count-up sounds of the score counter; the loop never plays: nothing sets idle to 0.
 struct CountSound {
     CountSound(const char* loop_name, const char* end_name, int car);
+    // TrackerArray releases the end and loop sounds here after deleting the trackers.
     ~CountSound(void) {
         if (count_end) {
             delete count_end;
@@ -1726,6 +1744,8 @@ public:
         }
         delete cnt;
     }
+    // BetaCar::Reset activates the meter, restores the car's score scale to one
+    // and initializes every stunt tracker.
     virtual void Init(void) {
         int i;
         active = 1;
@@ -1757,6 +1777,8 @@ public:
         return sum;
     }
     virtual void SetActive(u8 on) { active = on; }
+    // The active meter passes each tracker the hit magnitude and other car index
+    // from OnCarContact.
     virtual void Hit(f32 mag, int other) {
         if (active) {
             int i;
@@ -1765,6 +1787,7 @@ public:
             }
         }
     }
+    // While active, the meter forwards bumps from OnCarHitVolume to every tracker.
     virtual void Bump(const CarBody* race_car, int kind, void* other) {
         if (active) {
             int i;

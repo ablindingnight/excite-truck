@@ -244,6 +244,7 @@ void ProjectVectorOntoPlane(ValVec3* out, const ValVec3* v, const ValVec3* a, co
     AddVec3(out, ta, tb);
 }
 
+// UpdateStuntParts takes the car dimensions from the bounding box of its second LOD model.
 void MeasureStuntPart(int idx) {
     StuntPart* p = &gStuntParts[idx];
     f32 box[6];
@@ -341,6 +342,7 @@ void UpdateStuntTrail(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
     }
 }
 
+// UpdateStuntReentry and EmitUIStuntSpin pick a point on an ellipse in the frame's XZ plane.
 static inline RVec3 MtxEllipsePoint(const ValMatrix* m, f32 ang, f32 rx, f32 rz) {
     ValVec3 x = m->rot.x;
     ValVec3 z = m->rot.z;

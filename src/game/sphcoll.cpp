@@ -1686,6 +1686,7 @@ BoxSphereShape::BoxSphereShape(const ValMatrix* m, const RVec3* c, CollVolume* o
     }
 }
 
+// The cube shape used by MutPhob resets its sphere and clears all eight slip vectors.
 void BoxSphereShape::Reset(void) {
     SphereShape::Reset();
     for (int i = 0; i < 8; i++) {
@@ -1832,6 +1833,7 @@ void OffsetSphereShape::Reset(void) {
     this->b78 = 0;
 }
 
+// CarBody and Obstacle create an empty group with zero radii and extents.
 SphereGroup::SphereGroup(const ValMatrix* a, CollVolume* b) : CollShape(a, b, 'GRUP', 0.0f, 0.0f) {
     this->base_radius = 0.0f;
     this->radius = 0.0f;
@@ -1851,6 +1853,7 @@ SphereGroup::~SphereGroup(void) {
 void SphereGroup::UpdatePosition(void) {
     this->child->UpdatePosition(); }
 
+// Collision, ground and ray tests update the group's spheres once per physics frame unless reset.
 void SphereGroup::Update(void) {
     if (gPhysicsFrame != last_update_frame) {
         last_update_frame = gPhysicsFrame;
@@ -2910,6 +2913,8 @@ void StaticCollObject::NotifyRemoved(void) {
     }
 }
 
+// ResolveShapeContact and CollShape::Push report car hits on enabled objects.
+// Only objects with a node also send the car event.
 void StaticCollObject::OnCarHit(const RVec3* contact_point, void* car, const RVec3* impulse) {
     if (enabled) {
         HandleCarHitSObj(this, contact_point, (CarBody*)car);

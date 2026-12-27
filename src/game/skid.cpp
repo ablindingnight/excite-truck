@@ -199,6 +199,7 @@ void InitializeSkidBuffers(void) {
 
 SkidPt::SkidPt(void) {}
 
+// ShutdownSkidMarks frees the wheel slots and the strip and point pools here.
 void FreeSkidBuffers(void) {
     delete[] gSkidWheelSlots;
     gSkidWheelSlots = 0;

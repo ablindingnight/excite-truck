@@ -239,6 +239,8 @@ void CopyStaticCollObjectList(StaticCollObject** obj, int n, StaticCollObject* o
     }
 }
 
+// ReleaseSolGroups uses this callback to notify each object, delete its shape
+// and the object, then free the table.
 void FreeSolTable(SolGroup* t) {
     for (int i = 0; i < t->count; i++) {
         t->items[i]->NotifyRemoved();
@@ -248,6 +250,7 @@ void FreeSolTable(SolGroup* t) {
     MemFreeType1(t);
 }
 
+// BuildStaticCollisionTable counts the linked objects to size the table.
 int CountStaticCollObjects(StaticCollObject* obj) {
     int n = 0;
     while (obj) {

@@ -419,6 +419,7 @@ void DeleteSaveFile(const char* name) {
     }
 }
 
+// PromptDeleteCorruptSave requests deletion of the save and banner if a filename is set.
 void DeleteMemCardFiles(void) {
     if (g_filename) {
         DeleteSaveFile(g_filename);

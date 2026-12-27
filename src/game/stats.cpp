@@ -187,6 +187,7 @@ void StatsShutdown(void) {
     StatsShutdownImpl();
 }
 
+// GetRecordString gets its default when the event has no contest name.
 u32 StatsGetValue(int identity, u32 type, s32 event, int difficulty, u32 def) {
     const char* name = GetContestName(event);
 
