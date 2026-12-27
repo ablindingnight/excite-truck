@@ -648,6 +648,8 @@ void DrawColoredText(const char* text, GTextFont* font, f32 x, f32 y, u32 color,
     }
 }
 
+// Divides the difference between the target and scaled text widths
+// by the byte count. DrawOutlinedText uses the result as spacing.
 void DrawTextJustified(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 scale, f32 width,
                        f32 z, f32 xs) {
     u32 text_color = color;

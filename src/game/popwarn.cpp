@@ -98,6 +98,8 @@ public:
     MenuArt(void) { image = gArtGet("extruck.art"); }
     virtual ~MenuArt(void) { gArtForget(image); }
     virtual void Enter(void) { scroll = 0.0f; }
+    // Advances the kiosk logo by 50 units per second until the scroll
+    // offset exceeds 370, then by 200 while it stays above that mark.
     virtual void Update(void) {
         s32 rate;
         if (scroll > 370.0f) {
@@ -921,6 +923,8 @@ public:
         u8 on;   // offset 0x4
     };
     virtual ~ModeList(void) {}
+    // Shows or hides each listed menu group according to its saved flag
+    // when the custom control opens.
     virtual void Enter(void) {
         for (int i = 0; i < list.count; i++) {
             Entry* e = &list[i];

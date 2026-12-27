@@ -11,6 +11,8 @@
 
 
 struct DmgInfoSlot {
+    // An occupied damage slot fades after half a second and expires after
+    // 1.5 seconds. The fade stops at zero.
     void Update(void) {
         if (id >= 0) {
             age += kFrameTime;

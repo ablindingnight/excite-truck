@@ -54,6 +54,8 @@ struct QuadBatch {
         }
         n = 0;
     }
+    // Draws a full batch of eight quads before copying the next four
+    // vertices. Flush draws any quads left at the end of the pass.
     void Add(const TVtx* quad) {
         if (n >= 8) {
             mrDrawIndexedColorTriangles(v, n * 4, idx, n * 6);

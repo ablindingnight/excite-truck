@@ -148,6 +148,8 @@ public:
     virtual void vf58(void) {}
     virtual void Event(s32* ev) {}
 
+    // Frees each live voice handle and clears its slot, starting with
+    // handle 1. Release and the destructor stop playback separately.
     void CloseHandles(void) {
         if (handle1 != 0) {
             FreeSpuVoice(handle1);

@@ -521,6 +521,8 @@ public:
 // sends event 5, so it can only time out.
 class FreestyleChallenge : public Challenge {
 public:
+    // Uses the last stunt child's score threshold for the freestyle
+    // challenge. With no stunt child the threshold stays zero.
     FreestyleChallenge(ValueNode* n) : Challenge(n) {
         ValueNode* s;
         int i;

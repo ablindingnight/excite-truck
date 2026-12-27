@@ -22,6 +22,8 @@
 namespace {
 // One terrain region moved by a morph group.
 struct MorphRegion {
+    // Reads the morph interval and resolves the named terrain region to
+    // its index. A missing region triggers GamePanic.
     MorphRegion(ValueNode* node, ValueTable* regions) {
         start = node->GetFloat("start_t");
         stop = node->GetFloat("stop_t");

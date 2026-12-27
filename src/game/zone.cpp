@@ -642,6 +642,8 @@ public:
         f32 path_distance = truck->src->Ideal()->travel;
         return NextGate(FindGateBefore(CurLevel(), path_distance));
     }
+    // Advances the level, starts its timer and changes its color.
+    // At the last level it returns zero so the gate check marks a finish.
     int NextLevel(void) {
         int r = 0;
         if (level < levels->n - 1) {

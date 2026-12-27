@@ -129,6 +129,8 @@ public:
         }
         return m;
     }
+    // Decodes the named value into a single float and swaps its byte
+    // order. A failed decode calls GamePanic.
     virtual f32 GetReal(const char* key) {
         f32 v;
         const char* s = GetValue(key);
@@ -268,6 +270,8 @@ public:
             }
         }
     }
+    // Finds the first node whose name matches without regard to case.
+    // A missing name triggers GamePanic.
     virtual ValueNode* FindChild(const char* name) {
         int i;
         for (i = 0; i < count; i++) {

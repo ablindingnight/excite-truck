@@ -181,6 +181,8 @@ public:
 // Turning it on plays a_accept.sfx with mask 1 << pad. Saved as controller_speaker in option set pad + 8.
 class SpeakerItem : public OptionItem {
 public:
+    // Each speaker control starts with a clear change flag and pad mask.
+    // It sets the accept sound's volume to 1.0 or panics if creation fails.
     SpeakerItem(void) {
         changed = 0;
         mask = 0;

@@ -561,6 +561,8 @@ struct StuntIter {
         Set(next);
         return cur != 0;
     }
+    // Saves both neighbors before the current stunt can be unlinked.
+    // Next uses the saved link even after the event returns to the free list.
     void Set(StuntEvent* event) {
         cur = event;
         if (cur) {
@@ -1026,6 +1028,8 @@ struct StuntCIter {
         Set(next);
         return cur != 0;
     }
+    // Keeps the current stunt and its neighbors together as the HUD walks
+    // the pending queue. A null event clears all three pointers.
     void Set(StuntEvent* event) {
         cur = event;
         if (cur) {

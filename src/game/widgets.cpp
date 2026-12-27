@@ -1394,6 +1394,8 @@ void SpinSldr::ReleasePrimary(int x, int y) {
     PointerMove(x, y);
     active = 0;
 }
+// Watches the integer supplied by the widget factory and formats
+// the initial label with its scale and bias before the first change.
 IntNumeric::IntNumeric(int x, int y, int* value, float scale, const char* format, float bias, int style_id)
     : UILabel(x, y, 0, style_id, 0, 0) {
     this->value = value;
@@ -1555,6 +1557,8 @@ CustomMulti::CustomMulti(int x, int y, int* value, const char* list, const char*
     FitToText();
 }
 CustomMulti::~CustomMulti(void) {ReleaseUIStyleRecord(resource);}
+// Binds the choice provider and makes a focus token from the widget
+// position. The next and previous step times start 0.3 seconds in the past.
 MutableMulti::MutableMulti(int x, int y, int dx, int dy, int text_style_id, MenuWidget* provider)
     : UILabel(x, y, 0, text_style_id, dx, dy) {
     float time = GetElapsedSeconds() - (0.3f);
@@ -2797,6 +2801,8 @@ void UIImageButton::MoveTo(int x, int y) {
     posX = x;
     posY = y;
 }
+// Stores the callback and its context for the image button. The
+// button starts unpressed even when holding it can trigger the action.
 IButton::IButton(void* context, int x, int y, int dx, int dy, UIImage* child, int (*callback)(void*), unsigned char a,
                  unsigned char b)
     : UIImageButton(x, y, 0, dx, dy, child) {

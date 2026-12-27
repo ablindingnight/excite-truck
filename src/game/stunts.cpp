@@ -116,6 +116,8 @@ void NotifyStuntWatchers(s32 type, int car, int rank);
 
 namespace {
 struct RankTable : FixedSimpleArray<struct Rank, 10> {
+    // Counts every result. Of the scores that pass the nonzero test,
+    // those close to the rank's listed points also count as natural.
     void Score(int rank_index, f32 points) {
         data[rank_index].count++;
         if (!NearZero(points)) {
@@ -254,6 +256,8 @@ public:
             popup = 0;
         }
     }
+    // Updates an existing stunt popup's label, type and progress. Reaching
+    // the first rank marks it ready. Falling below it leaves readiness alone.
     virtual void Refresh(void) {  // 0x88
         if (popup) {
             popup->Text1("%s", Label());
@@ -440,6 +444,8 @@ namespace {
 class AirTracker : public TimedTracker {
 public:
     AirTracker(StuntFactory* h, int c, struct CountSound* cs);
+    // With race type bit 0x200000, only a boost-area landing earns air
+    // points. The good landing bonus doubles those points.
     virtual f32 Points(int rank) const {
         f32 p = Tracker::Points(rank);
         if (GetPhysicsRaceOpts()->type & 0x200000) {
@@ -965,6 +971,8 @@ public:
     virtual s32 Type(void) const { return kStuntJumpCombo; }
     virtual ~JumpComboTracker(void) {}
     virtual f32 Rate(const CarBody* race_car);
+    // Clears the jump count and ground timer. Any unreported jumps
+    // go to the jump combo stat before their count resets.
     virtual void Reset(void) {
         CountTracker::Reset();
         jumped = 0;
@@ -1189,6 +1197,8 @@ public:
         runSpins = 0.0f;
         grounded_time = 0.0f;
     }
+    // Credits positive spins to the air spin stat before clearing them.
+    // The run total, ended spins and ground timer reset on every call.
     virtual void Reset(void) {
         CountTracker::Reset();
         if (spins > 0) {

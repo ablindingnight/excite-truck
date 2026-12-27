@@ -109,6 +109,8 @@ public:
 // A difficulty marker ("pathcontrol").
 class LevelNode : public UICustomControl {
 public:
+    // The level marker starts open and unselected. It stores the bracket
+    // and index and loads the bar art and font.
     LevelNode(IBracket* l, int i) {
         index = i;
         lv = l;

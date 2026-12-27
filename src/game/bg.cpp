@@ -33,6 +33,8 @@ public:
         running = 0;
         count = 0;
     }
+    // During a background update, removal only marks the task dead.
+    // After the callbacks finish, the last task fills the vacated slot.
     void RemoveAt(int i) {
         if (i < 0 || i >= count) {
             return;

@@ -227,6 +227,8 @@ public:
     virtual int HandleKey(int p, int key);
     virtual CSubTaskMgr* CreateDeityTaskMgr(void);
     void DrawKills(int car) const;
+    // Counts active computer-controlled cars. IsPlayerDriving tests
+    // whether any of those opponents remain.
     int AliveAI(void) const {
         int n = 0;
         int i;

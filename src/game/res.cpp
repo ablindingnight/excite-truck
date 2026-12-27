@@ -1250,6 +1250,8 @@ struct NodeList {
 };
 
 struct TocSizer {
+    // Adds 128 bytes to the load size from the table of contents for
+    // each new queue entry. A missing entry triggers GamePanic.
     s32 LoadSize(const char* name) {
         ResToc* toc = GetToc(name);
         s32 size;
@@ -1329,6 +1331,8 @@ public:
             busy = 0;
         }
     }
+    // Waits for the first pending request to reach status 2, keeping the
+    // system alive between polls, then lets Process advance the queue.
     void Flush(void) {
         QueueNode* n = pending.head;
         if (n) {

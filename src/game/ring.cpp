@@ -38,6 +38,8 @@ struct MechaSimpleArray : SimpleArray<T> {
         buf = 0;
     }
     ~MechaSimpleArray(void) { Free(); }
+    // Releases the owned array and clears its count, data pointer and
+    // capacity before reuse or destruction.
     void Free(void) {
         if (buf) {
             delete[] buf;

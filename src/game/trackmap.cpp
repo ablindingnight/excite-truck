@@ -102,6 +102,8 @@ public:
         art = 0;
         part = -1;
     }
+    // Fills a free marker with the supplied position, art and picture.
+    // An active marker stays untouched so AddTrackMapIcon can try the next.
     int Set(const V2* position, gArtSet* marker_art, int picture) {
         if (!active) {
             art = marker_art;

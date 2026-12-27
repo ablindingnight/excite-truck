@@ -744,6 +744,8 @@ void StartAiPit(AIDriver* driver) {
     }
 }
 
+// Calls StartAiPit for any non-player car. A player car must be in
+// the finished AI mode before it gets the same call.
 void TryPitAiCar(AIDriver* driver, const char* why) {
     if (driver->body->def.type == kCarPlayer) {
         if (driver->now.state->mode == kAiModeFinished) {

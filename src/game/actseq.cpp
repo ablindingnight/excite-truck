@@ -463,6 +463,8 @@ void StopActionSequences(void) {
     }
 }
 
+// Shuts down sequences from the end of the list. Each sequence
+// unloads its events before leaving the list and being deleted.
 void ClearActionSequences(void) {
     int i = gActionSequences.count;
     while (i-- > 0) {
@@ -777,6 +779,8 @@ namespace {
 class PhysPath_ASE : public ActionSequenceEvent {
 public:
     PhysPath_ASE(void) { state = 0; }
+    // Releases the path mover and the optional kill bound separately
+    // when the sequence deletes this event.
     virtual ~PhysPath_ASE(void) {
         state = 0;
         if (mover) {
@@ -835,6 +839,8 @@ public:
             mover = CreatePathGroup(object, path);
         }
     }
+    // Once the delay elapses, the path starts at +1 for direction zero
+    // or -1 otherwise. The event finishes even when it has no mover.
     virtual void Update(void) {
         int elapsed = gPhysicsFrame - (startFrame + delay);
         if (state == 2 && elapsed >= 0) {
@@ -959,6 +965,8 @@ public:
         }
         return 0;
     }
+    // Sends the effect ID on each update after the delay frame.
+    // The last update sends it before marking the event complete.
     virtual void Update(void) {
         int elapsed = gPhysicsFrame - (startFrame + delay);
         if (state == 2 && elapsed > 0) {
@@ -1064,6 +1072,8 @@ namespace {
 // Changes the surface of every body in a group after "delay" seconds, and back after "length".
 class SurfaceChange_ASE : public ActionSequenceEvent, public IHitListener {
 public:
+    // Reads the timing, group and surface type for a surface change.
+    // The event registers as a car listener before entering state 1.
     virtual int Load(ValueNode* node) {
         delay = node->GetFloat("delay", 0.0f);
         length = node->GetFloat("length");
@@ -1198,6 +1208,8 @@ public:
         return 1;
     }
     virtual int State(void) { return state; }
+    // Only a ready event can start. It records physics time and calls
+    // OnStart immediately, before Update handles any delay.
     virtual int Begin(int reverse) {
         if (state == 1) {
             state = 2;

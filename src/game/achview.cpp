@@ -134,6 +134,8 @@ namespace {
 // The trophy model shown in the achievement viewer.
 class AchievementTrophyModel : public MenuCustomView {
 public:
+    // Starts the trophy view hidden with no model and an identity rotation.
+    // It loads the environment texture and sets the initial level number to 5.
     AchievementTrophyModel(void) {
         handle = -1;
         rot.Identity();
@@ -593,6 +595,8 @@ public:
         s32 lvl = level;
         SetTrophy(view, category, lvl);
     }
+    // Shows the trophy for the owner's new level while levelUp is set
+    // and started is still clear. Both faces use the owner's category.
     virtual void Update(void) {
         AchView* o = owner;
         if (o->levelUp && !o->started) {

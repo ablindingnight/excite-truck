@@ -125,6 +125,8 @@ struct MipHeap {
 
 struct TexCache {
     TexCache(void);
+    // Releases the texture load and discard pools, then frees the mip
+    // heap and its backing memory and clears the mip size.
     ~TexCache(void) {
         delete[] loadPool;
         delete[] discardPool;
@@ -396,6 +398,8 @@ int IsSpecialTextureName(const char* name) { return *name == '*'; }
 
 int HasPathSlash(const char* name) { return strchr(name, '/') != 0; }
 
+// For names beginning with '*', the texture loader uses the part
+// after the first slash. Other names pass through unchanged.
 const char* GetTextureExtractName(const char* name) {
     if (IsSpecialTextureName(name)) {
         const char* separator = strchr(name, '/');
