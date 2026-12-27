@@ -274,6 +274,7 @@ CollVolume* BuildLocalPlayerCar(void) {
     return new ("LocalCar (player)") SpringCar(hyb);
 }
 
+// The first HybridDriver allocates an array of 36000 replay packets for each league player.
 void AllocateReplayBuffers(void) {
     s32 n = LeagueGetPlayerCount();
     for (int i = 0; i < n; i++) {
@@ -282,6 +283,7 @@ void AllocateReplayBuffers(void) {
     DebugPrint("playcar: allocating %dK for replay", n * 36000 * sizeof(ReplayPkt) / 1024);
 }
 
+// The last HybridDriver deletes the packet arrays for the current league player count and clears their pointers.
 void FreeReplayPktBuffers(void) {
     s32 n = LeagueGetPlayerCount();
     for (int i = 0; i < n; i++) {
@@ -673,6 +675,7 @@ int QuantizeTo16Bits(f32 x, f32 lo, f32 hi) { return (int)(0.5f + LerpRange(lo, 
 
 ReplayPkt* Recorder::GetPacket(void) { return buf; }
 
+// Calls UpdateControls on each hybrid driver in registration order.
 void UpdateHybridDriverControls(void) {
     HybridDriver** driver_slot = gHybridDrivers;
     for (int i = 0; i < gHybridDriverCount; i++) {
@@ -683,6 +686,7 @@ void UpdateHybridDriverControls(void) {
 
 void UpdatePlayerCarControls(void) { UpdateHybridDriverControls(); }
 
+// Updates the active driver if present, then calls the empty SpotterUpdate hook either way.
 void HybridDriver::Update(void) {
     IDriver* o = active;
     if (o) {

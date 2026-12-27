@@ -144,6 +144,7 @@ FramePool::~FramePool(void) {
     capacity = head = tail = 0;
 }
 
+// Allocates replay frames and a virtual memory heap, then resets the pool.
 void FramePool::Initialize(u32 frame_count, s32 heap_size) {
     capacity = frame_count;
     frames = new ("FramePool::mFrames") ReplayFrame[frame_count];
@@ -204,6 +205,7 @@ void Replay::CalculateBufferSize(s32* dataSize, s32* frames, u32 avail) {
                 *frames * sizeof(ReplayFrame) / 1024, *dataSize / 1024, avail / 1024);
 }
 
+// Initializes the replay pool with 50 frames and a 0x5000-byte heap, then leaves replay disabled.
 Replay::Replay(void) {
     s32 dataSize;
     s32 frames;
@@ -236,6 +238,7 @@ int Replay::LockFrames(u8** frame_before, u8** frame_after, f32* t, s32 time) {
     return 1;
 }
 
+// Calls the empty Unlock hook for the frame at the requested time and its successor.
 void Replay::UnlockHandles(s32 time) {
     u32 i = GetFrameIndexAt(time);
     s32 handle = GetFrame(i)->handle;

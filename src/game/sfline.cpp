@@ -171,6 +171,8 @@ void FreeSFLine(void) {
     UnloadLapModels();
 }
 
+// Submits the start/finish line with the square texture when the list exists.
+// The draw list checks visibility before drawing.
 void DrawSFLine(void) {
     if (gSFLineDrawList) {
         BeginTexturedDrawWorld(gSFLineSquareTexture);

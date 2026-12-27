@@ -62,6 +62,7 @@ void AIExceptions::Load(ValueNode* node) {
     }
 }
 
+// Advances the exception list head before deleting each node.
 AIExceptions::~AIExceptions(void) {
     while (list) {
         AIException* e = list;

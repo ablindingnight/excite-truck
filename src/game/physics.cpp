@@ -505,6 +505,7 @@ void FadeAndRestartPhysics(void) {
     ResumePhysics();
 }
 
+// Restarts physics and fades in immediately in state 3. Otherwise leaves that work to the fade-out callback.
 void FadeToPhysicsRestart(void) {
     if (gPhysFader.state == 3) {
         RestartPhysicsAndFadeIn();

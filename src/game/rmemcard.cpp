@@ -323,6 +323,8 @@ int ShowNandDialog(int which) {
     return r;
 }
 
+// Disables saving and returns one on a nonzero result from dialog zero.
+// Otherwise returns zero without changing the flag.
 int ConfirmDisableSaving(void) {
     if (ShowNandDialog(0)) {
         gSavingDisabled = 1;
@@ -411,6 +413,8 @@ int CanOpenNANDFileForRead(const char* name) {
     return ok;
 }
 
+// Calls NANDDelete between a DebugPrint for the name and one for any error.
+// Neither debug call produces output.
 void DeleteSaveFile(const char* name) {
     DebugPrint("rmemcard: deleting %s", name);
     s32 r = NANDDelete(name);
@@ -479,6 +483,8 @@ void InitializeMemoryCard(void) {
     RegisterResetCallback(NandResetHandler, "NAND");
 }
 
+// Stops polling even on timeout, removes ProcessSaveTask and calls the empty end hook.
+// Frees the async buffer and clears its pointer regardless of the poll result.
 void EndMemoryCardOperation(void) {
     BlockOnSaveTask("MemCardEnd", MemCardEndCallback);
     RemoveBackgroundFunction(ProcessSaveTask);

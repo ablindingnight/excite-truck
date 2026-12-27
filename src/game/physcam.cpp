@@ -462,6 +462,8 @@ void LoadCameraFile(const char* path) {
 
 void LoadCamera3Val(void) { LoadCameraFile("camera3.val"); }
 
+// Prepares camera regions for the current event and joins adjacent longitude windows
+// when event bit 0x100 is set. Restores the previous centerline mode.
 void ReloadCameraStats(void) {
     u32 keep;
     CenterLine* f = GetUtilCenterline();

@@ -704,6 +704,7 @@ void SnowSystem::Spawn(void) {
     }
 }
 
+// Allocates n points, loads the rain texture and stores the view index before calling Reset.
 RainSystem::RainSystem(int n, int view_index) {
     pts = new ("raindrops") RVec3[n];
     max = n;
@@ -899,6 +900,8 @@ Mist::~Mist(void) {
     delete[] pts;
 }
 
+// Scatters points around center by up to 0.7 times rad in x and z and from zero to hit in y.
+// Clears fog density even if there are no points.
 void Mist::Reset(void) {
     for (int i = 0; i < count; i++) {
         pts[i].Set(center.x + EfxRandomFloat(0.7f * -rad, 0.7f * rad), center.y + EfxRandomFloat(0.0f, hit),

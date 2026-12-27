@@ -99,6 +99,7 @@ struct CarLapTable {
             }
         }
     }
+    // Resets each non-null lap table across all car slots.
     void Reset(void) {
         for (int i = 0; i < kRaceCarSlots; i++) {
             if (t[i]) {

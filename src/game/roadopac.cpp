@@ -31,6 +31,7 @@ void LoadRoadOpacityTexture(void) {
     }
 }
 
+// Forgets the road opacity texture and, if present, frees the image and clears its pointer.
 void FreeRoadOpacity(void) {
     ForgetRoadOpacityTexture(&gRoadOpacityTexture);
     if (gRoadOpacityImage) {

@@ -498,6 +498,7 @@ void FreeRingResources(void) {
     gRings.Free();
 }
 
+// Unloads each ring type in order before freeing the ring type array.
 void UnloadRingData(void) {
     int i;
     for (i = 0; i < gRingTypes.count; i++) {

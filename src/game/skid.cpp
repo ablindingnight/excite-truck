@@ -88,6 +88,7 @@ void InitSkidMarks(void) {
     }
 }
 
+// Only when skid marks are ready, frees the buffers, forgets the textures and clears the ready flag.
 void ShutdownSkidMarks(void) {
     if (gSkidMarksReady) {
         FreeSkidBuffers();

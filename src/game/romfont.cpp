@@ -52,6 +52,7 @@ static inline u8* ClearScreen(void) {
     return pixels;
 }
 
+// Replaces every matching character in place up to the terminator. DisplayMessageCentered changes newlines to spaces.
 static inline void Replace(char* text, char from, char to) {
     for (; *text; text++) {
         if (*text == from) {

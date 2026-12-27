@@ -144,6 +144,7 @@ void UpdateRumbleMotor(s32 chanArg, s32 a) {
     WPADControlMotor(chan, cmd);
 }
 
+// Requests 0x80 alignment, selects MEM2 if available and records the pointer for FreeWpadMemory.
 void* AllocateWpadMemory(u32 size) {
     SetMemAlignment(0x80);
     UseMem2ForNextAlloc();
@@ -456,6 +457,7 @@ void PushRemoteTiltHistory(s32 chan) {
 
 void SetRemoteHorizontalGrip(int) {}
 
+// Returns the channel's KPAD status array if connected, otherwise zero.
 KPADStatus* GetRemoteKpadStatus(s32 chan) {
     Remote* r = &gRemoteControllers[chan];
     if (r->connected) {

@@ -96,6 +96,7 @@ SoEvent* FindSoEvent(int id);
 void PlayHitEffects(const SoEffects* effects, const RVec3* pos, CarBody* car, int id);
 void SpawnEventChunks(SoSpawn* spawn_config, StaticCollObject* obj, const RVec3* pos, const RVec3* vel, f32 mass);
 
+// Clears the event count, tries three event tables and sorts the resulting list.
 void LoadSoEvents(void) {
     gSoEventCount = 0;
     ProcessSoEventEntries("race.res/sobj.val");
@@ -229,6 +230,7 @@ void ParseSpawnConfig(SoSpawn* spawn_config, ValueNode* node) {
     }
 }
 
+// Reads the ID and parses the effect and spawn settings into the next event before incrementing the count.
 void ProcessEventElement(ValueNode* node) {
     SoEvent* e = &gSoEvents[gSoEventCount];
     e->id = node->GetIntValue("id");
@@ -252,6 +254,7 @@ void ProcessSoEventEntries(const char* file) {
     }
 }
 
+// Unloads each event's spawn model except -1, leaving the stored model values unchanged.
 void UnloadSpawnedModels(void) {
     for (int i = 0; i < gSoEventCount; i++) {
         if (gSoEvents[i].spawn.model != -1) {

@@ -129,6 +129,7 @@ GameSound::GameSound(const char* name, int cls) {
     }
 }
 
+// With a non-null dev, removes this sound from the manager, releases dev and clears it.
 GameSound::~GameSound(void) {
     if (dev) {
         gSoundManagerPtr->Remove(this);

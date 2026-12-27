@@ -375,6 +375,7 @@ void ExhaustSmokeMan::Update(int i) {
     }
 }
 
+// Zeros all exhaust states, then sets count from GetEffectInfo for each car below GetEfxCarCount.
 void ExhaustSmokeMan::Clear(void) {
     memset(cars, 0, sizeof(cars));
     ExhaustState* s = cars;

@@ -507,6 +507,7 @@ inline void PickupObjMan::Reset(void) {
     }
 }
 
+// Resets the pickup object manager, then sets the pickup track frame to -1 for every car slot.
 void ResetPickups(void) {
     gPickupObjManager->Reset();
     PickupTrack* e = gPickupTracks;

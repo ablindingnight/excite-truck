@@ -182,6 +182,7 @@ inline f32 PathGroup::Length(void) {
     return r;
 }
 
+// Takes the maximum of zero and all follower times in the group.
 inline f32 PathGroup::Time(void) {
     f32 r = 0.0f;
     for (int i = 0; i < count; i++) {
@@ -235,6 +236,7 @@ inline void PathMan::Init(void) {}
 
 inline void PathMan::End(void) {}
 
+// Sets each client's active flag from its loop flag and sets every follower's time to zero.
 inline void PathMan::Reset(void) {
     for (int i = 0; i < count; i++) {
         PathClient* c = &clients[i];

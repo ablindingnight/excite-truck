@@ -151,6 +151,7 @@ public:
             Finish(0);
         }
     }
+    // Only Enter with nunchukAttached clear calls Finish(0) and returns one. Other keys return zero.
     virtual int Key(int key) {
         if (!nunchukAttached && key == kKeyEnter) {
             Finish(0);
@@ -245,6 +246,7 @@ void SetMenuMusicScale(f32 scale) { SetMusicPlayerVolume(scale * gMenuMusicBaseV
 namespace {
 class MenuTimer : public UICustomControl {
 public:
+    // Starts the timer at the current millisecond count with the given duration and mode, fade zero and kind one.
     MenuTimer(s32 ms, s32 timer_mode) {
         dur = ms;
         mode = timer_mode;
@@ -795,6 +797,8 @@ s32 gChallengeMenuMode = 4;
 s32 gMainMenuIndex = -1;
 s32 gCareerDifficultyIndex = -1;
 s32 gChallengeDifficultyIndex = -1;
+// Restores the saved menu index if valid, disables groups 1 through count minus one
+// for the current mode and hides the debug track group.
 void SetUpMainMenu(void) {
     UISetMenuIndex(gMainMenuIndex);
     for (int i = 1; i < gMainMenuModes[gMainMenuMode].count; i++) {

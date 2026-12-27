@@ -95,6 +95,7 @@ static inline f32 Time(void);
 #include "game/collvol.h"
 
 struct ObjInfo {
+    // Starts unloaded with model -1, no shadow or value node, and type 3.
     ObjInfo(void) {
         loaded = 0;
         model = -1;
@@ -150,6 +151,7 @@ struct ObjSet {
     void CheckTeleport(CollVolume* car);
     // The current teleport.
     ObjTeleport* Current(void) const { return &teles->data[teleport_index]; }
+    // Returns the following teleport if one exists, otherwise the current one. Leaves the index unchanged.
     ObjTeleport* Next(void) const {
         int i = teleport_index;
         if (i + 1 < teles->count) {

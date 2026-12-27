@@ -181,6 +181,7 @@ struct MemReader : Mp3Reader {
         this->size = size;
     }
     virtual ~MemReader(void) {}
+    // Accepts offsets from zero through size minus one. A failed seek leaves the position unchanged.
     virtual int Seek(int pos) {
         if (pos >= 0 && pos < size) {
             this->pos = pos;
@@ -521,6 +522,7 @@ Mp3Reader* OpenMp3Track(int idx, s32* size) {
     return r;
 }
 
+// At or past the end, copies any overflow to the front of the PCM ring and subtracts one buffer size.
 void WrapPcmRingOverflow(void) {
     if (gMp3WritePosition >= gPcmBufferSize) {
         int n = gMp3WritePosition - gPcmBufferSize;

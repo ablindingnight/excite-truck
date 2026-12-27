@@ -431,6 +431,7 @@ int IsSingleViewCameraMode(s32 x) {
     return 0;
 }
 
+// Reverses the four bytes of type in a shared static string buffer, leaving the fifth byte zero.
 char* FourCCToString(u32 type) {
     static char text[5];  // the four characters and the terminator (the callers print it with %s)
     *(u32*)text = type;
@@ -577,6 +578,7 @@ int ReadNextPhob(MemStream* stream, CollVolume** out, int pass) {
     return 1;
 }
 
+// Appends the type byte and data only if the new queue size stays below 0x1000. An exact fit is skipped.
 void AppendMessageData(EventQueue* queue, u8 type, const void* data, u32 bytes) {
     if (bytes + queue->size + 1 < 0x1000) {
         queue->data[queue->size] = type;
