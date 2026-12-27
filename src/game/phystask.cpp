@@ -168,6 +168,8 @@ u8 gPhysFrozen;
 u8 gChalListOpenRequest;
 u8 gChalListOpen;
 f32 gPhysicsTickAlpha;
+// Fills two seeds modulo 30000 from a rolling counter plus the current
+// millisecond clock, advancing the counter by 0x9947 and 0x2F1CD.
 void MakeRandomSeeds(s32* out) {
     static s32 seed;
     s32 t = GetMilliseconds();
@@ -212,6 +214,8 @@ void CollectActivePhobs(void) {
     }
 }
 
+// For morph indices 0 through 74, the reset clears the current and
+// previous weights and sets height morph weight and speed to zero.
 void ResetWorldMorphs(void) {
     int i;
     for (i = 0; i < 75; i++) {  // terrain morph weights
@@ -461,6 +465,8 @@ PhobType gPhobTypes[] = {
     {0, 0, 0},
 };
 
+// The lookup returns the first matching four-character type or null
+// when it reaches the entry with type zero.
 PhobType* FindPhobType(u32 type) {
     PhobType* t;
     for (t = gPhobTypes; t->type; t++) {
@@ -1007,6 +1013,8 @@ void ResetRacePhysics(void) {
     RestartPhysListeners();
 }
 
+// Running and post-race physics call UpdatePhysicsTick once for each
+// tick due this frame.
 void RunPhysicsTicks(void) {
     int n;
     int i;

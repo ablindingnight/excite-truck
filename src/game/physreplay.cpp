@@ -264,6 +264,8 @@ ReplayFrame* Replay::GetFrameAfter(u32 i) {
     return pool.GetFrame(pool.GetNextIndex(i));
 }
 
+// Walks forward from the first replay frame by one pool step per six
+// ticks elapsed since the replay start time.
 u32 Replay::GetFrameIndexAt(s32 time) {
     int elapsed_ticks = time - GetStartTime();
     u32 i = pool.GetFirstIndex();
@@ -381,6 +383,8 @@ void PhysReplayRecordMessage(int, const void*, int) {}
 
 void PhysReplayInstallEventHandler(int type, ReplayEventHandler handler) { gReplayEvents.handlers[type] = handler; }
 
+// Clears the first matching callback slot from the 16 replay event
+// handlers and calls GamePanic if the handler is not registered.
 void PhysReplayUninstallEventHandler(ReplayEventHandler handler) {
     for (int i = 0; i < 16; i++) {
         if (gReplayEvents.handlers[i] == handler) {

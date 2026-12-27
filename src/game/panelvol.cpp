@@ -121,6 +121,8 @@ inline CollShape* GetCollVolumeShape(CollVolume* volume, int i) {
 
 inline u32 GetCollisionShapeType(CollShape* shape) { return shape->type; }
 
+// Moves a sphere collision shape's center and applies its owning
+// collision volume's offset when present.
 inline void UpdateSphereCenter(CollShape* shape, const RVec3* center) {
     SphereShape* sphere = (SphereShape*)shape;
     sphere->center.x = center->x;

@@ -174,6 +174,8 @@ public:
         font2 = 0;
         fade = 0.0f;
     }
+    // Without mc_dialog.lyt, the fallback tries backsplt.img and uses
+    // uifnt.gtx for both font slots.
     virtual void Open(void) {
         if ((image = gxGetImage("*uibig.res/backsplt.img")) == 0) {
             DebugPrint("MemCardDialogMgr couldn't get background image backgnd1.img");
@@ -484,6 +486,8 @@ int RunMemCardMenuCheck(int* p) {
     return check && check(p) == 1;
 }
 
+// Keeps mc_status.lyt running in forward animation until eight polls
+// have elapsed, then returns 1 to let the dialog finish.
 int PollMemCardStatus(int*) {
     SetUiAnimeForward();
     MemCardDialogMgr* m = gMemCardDialogMgr;

@@ -353,6 +353,8 @@ public:
 class StrapScreen : public UICustomControl {
 public:
     virtual ~StrapScreen(void) {}
+    // The wrist strap notice starts its timer and hides the 4:3 art in
+    // widescreen mode or the wide art in 4:3 mode.
     virtual void Enter(void) {
         left = 0;
         start = GetMilliseconds();

@@ -356,6 +356,8 @@ void InitDefaultNamedCams(void) {
     strcpy(gHouseNamedCam->name, "house");
 }
 
+// Looks up a named camera and copies its pose and FOV into the output
+// pointers, returning 1 on a hit and 0 otherwise.
 int GetNamedCameraPose(const char* name, ValMatrix* out, f32* fov) {
     NamedCam* c = FindNamedCamera(name);
     if (c) {

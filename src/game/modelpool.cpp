@@ -21,6 +21,8 @@ extern char kLoadPoolTag[];
 struct ModelPool;
 
 struct ModelSlot {
+    // Initializes a model pool slot as unused in state 0 with no model,
+    // instance, load handle or timestamp.
     ModelSlot(void) {
         pool = 0;
         used = 0;
@@ -30,6 +32,8 @@ struct ModelSlot {
         handle = -1;
         stamp = -1;
     }
+    // Releases a loaded slot's model primitives and instance, moving it
+    // from state 2 to state 3 until its load handle is freed.
     void Unload(void) {
         if (state == 2) {
             FreeModelPrims(model);

@@ -929,6 +929,8 @@ public:
     virtual void Save(SaveField* fields);  // 0x08
 };
 
+// Syncs the input device's current gear from the car body and saves
+// the auto_shifting and auto_clutch flags.
 void PlayerDriver::SaveOptions(FieldSaver* saver) {
     SaveField fields[3] = {
         {&autoShift, 1, "auto_shifting"},

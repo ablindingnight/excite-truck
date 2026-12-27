@@ -130,6 +130,8 @@ void InitializeMusicBuffer(void) {
     IdentRegisterCallback(SyncProfileMusicVolume);
 }
 
+// Stops music playback, unregisters the volume option callback and
+// frees both music track buffers.
 void ShutdownMusicPlayer(void) {
     StopMusicTrack();
     RemoveOptionCallback(gMusicOptionCallback, SetMusicVolume);

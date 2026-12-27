@@ -427,6 +427,8 @@ MExtra* FindExtraByTag(ModelInfo* info, u32 tag) {
     return found;
 }
 
+// Finds the first referenced texture node matching tex in gTextureNodes,
+// returning null if none is active.
 TexNode* FindTexNodeByTex(s32 tex) {
     TexNode* t = gTextureNodes.data;
     for (int i = 0; i < gTextureNodes.count; i++, t++) {
@@ -437,6 +439,8 @@ TexNode* FindTexNodeByTex(s32 tex) {
     return 0;
 }
 
+// Allocates the five model, surface, texture, sort and remap pools and
+// resets the light set to all ones.
 void InitializeModelBuffers(void) {
     gModelNodes.Init(640, "model:modelnode[]");
     gSurfaceNodes.Init(2048, "model:surfnode[]");
@@ -713,6 +717,8 @@ void ReleaseModelNode(s32 i) {
     }
 }
 
+// The model info pointer is saved before releasing the node. The last
+// release clears the pointer in the node.
 void mrModelUnload(s32 i) {
     if (i == -1) {
         DebugPrint("mrModelUnload: unloading MODEL_INVALID!!");
@@ -929,6 +935,8 @@ void UseDefaultLightSet(void) {
     UseGxLightSet(0);
 }
 
+// The model box stores a minimum and maximum for each axis in X, Y, Z
+// order. GetModelBox passes six consecutive output slots.
 void GetModelBounds(s32 i, f32* minX, f32* maxX, f32* minY, f32* maxY, f32* minZ, f32* maxZ) {
     ModelNode* slot = GetModelNodeSlot(i);
     *minX = slot->info->box[0];
@@ -948,6 +956,8 @@ f32 GetModelRadius(s32 i) {
 }
 
 
+// The group mask reader expects hexadecimal digits and uppercase A
+// through F. Each character shifts the previous value left four bits.
 u32 ParseHexMask(const char* name) {
     u32 v = 0;
     while (*name) {

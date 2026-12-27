@@ -615,6 +615,8 @@ void CalcParticleVelocity(ValVec3* out, const ValVec3* dir, const ValVec3* sprea
     out->y += emission_scale * kick;
 }
 
+// Returns the square root of 1, 4, 16 or 64 for flipbook particle grids
+// and calls GamePanic on any other frame count.
 int PowerOf4Sqrt(int n) {
     for (int i = 0; i < 4; i++) {
         if (n == 1 << (i * 2)) {

@@ -174,6 +174,8 @@ MutPhob::~MutPhob(void) {
 typedef char SphereShapeFillsShapeBuf[(sizeof(SphereShape) == 0x54) ? 1 : -1];
 #endif
 
+// Initializes the rigid body, constructs its unit sphere shape in
+// shapeBuf, enables ground collision and registers this chunk.
 void MutPhob::Init(BodyDesc* d) {
     RigidBody::Init(d);
     shape = (CollShape*)shapeBuf;

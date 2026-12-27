@@ -697,6 +697,8 @@ void ArenaOverlay::Draw(void) {
     DrawArenaOverlay(player);
 }
 
+// With flag 4 set, the racing overlay gets the first chance at a key.
+// Only unhandled type-1000 events reach HandleMasterKey.
 int ArenaOverlay::HandleKey(int player, u32 type, int key) {
     if ((gRaceInfo->flags & 4) && gOverlaySet.players[player].racing->HandleKey(player, type, key)) {
         return 1;
@@ -1158,6 +1160,8 @@ inline void ClosureOverlay::ChooseCamera(void) {
     }
 }
 
+// Accepts type-1000 key events only from player 0 and forwards them
+// to HandleMasterKey.
 inline int ClosureOverlay::HandleKey(int player, u32 type, int key) {
     if (player != 0) {
         return 0;

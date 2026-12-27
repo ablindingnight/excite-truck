@@ -32,6 +32,8 @@ typedef void (*PopupDrawFn)(const char* arg, const char* text);
 
 namespace {
 struct PopupDef {
+    // Initializes a popup definition with empty strings, no callbacks or
+    // layout, repeat disabled and texture handle -1.
     PopupDef(void) {
         text = "";
         arg = "";
@@ -135,6 +137,8 @@ void StartPopup(int id, int sound) {
     }
 }
 
+// Closes the active popup (clearing the queued list if it was popup 8),
+// marks bit 0 of gPopupsSeen and records the dismiss timestamp.
 void DismissPopup(void) {
     if (gCurrentPopup == 8) {
         gNextQueuedPopup = 0;
@@ -257,6 +261,8 @@ void UpdatePopupPause(void) {
 
 int IsPopupActive(void) { return gCurrentPopup != 0; }
 
+// Starts popup 7 or 8 in single-view mode when no popup is active and
+// it is repeatable or unseen; other IDs always return 0.
 int TryShowPopup(int id, int sound) {
     if ((id == 7 || id == 8) && GetViewCount() == 1 && gCurrentPopup == 0) {
         if (gPopupDefs[id].repeat || !(gPopupsSeen & (1 << id))) {

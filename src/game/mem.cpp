@@ -111,6 +111,8 @@ public:
     virtual void vf30(void) {}
     virtual void vf34(void) {}
     virtual void Dump(int flags);
+    // For alignments over 64 bytes, the heap adds padding if the next
+    // payload would be misaligned. The padding block is marked free.
     virtual void Align(s32 align) {
         if (align > 64) {
             UPtrInt top = (UPtrInt)base + used;

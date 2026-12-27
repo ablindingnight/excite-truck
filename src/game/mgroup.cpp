@@ -126,6 +126,8 @@ void SplitMorphWeights(f32* out, const f32* w, int n, f32 scale) {
     }
 }
 
+// Cross-links every morph group to each overlay model list that
+// references it during morph and region loading.
 void LinkGroupsToLists(void) {
     for (MorphGroup* g = gMorphGroups; g; g = g->next) {
         for (OmlList* l = gOverlayModelLists; l; l = l->next) {
@@ -216,6 +218,8 @@ void UnloadMorphGroups(void) {
     ClearOmlList(&gOverlayModelLists);
 }
 
+// Deletes every MorphGroup in the singly linked list and clears the
+// caller's head pointer.
 void DeleteMorphGroups(MorphGroup** head) {
     MorphGroup* g = *head;
     while (g) {
@@ -226,6 +230,8 @@ void DeleteMorphGroups(MorphGroup** head) {
     *head = NULL;
 }
 
+// Deletes every MorphRegion in the singly linked list and clears the
+// caller's head pointer.
 void ClearMorphRegions(MorphRegion** head) {
     MorphRegion* r = *head;
     while (r) {
@@ -236,6 +242,8 @@ void ClearMorphRegions(MorphRegion** head) {
     *head = NULL;
 }
 
+// Deletes every OmlList entry in the singly linked list and clears the
+// caller's head pointer.
 void ClearOmlList(OmlList** head) {
     OmlList* l = *head;
     while (l) {

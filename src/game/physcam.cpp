@@ -789,6 +789,8 @@ static void SaveRegionSphere(void* file, const RegionSphere* region) {
     }
 }
 
+// Resets a camera region sphere to the origin with radius 10, group 2,
+// no cameras and an empty event mask.
 void RegionSphere::Reset(void) {
     pos.x = 0.0f;
     pos.y = 0.0f;
@@ -799,6 +801,8 @@ void RegionSphere::Reset(void) {
     group = 2;
 }
 
+// The distance in meters selects a center-line segment and a fraction
+// along it. The two endpoints give the interpolated X and Y.
 void GetLinePointAt(CenterLine* src, f32* out, f32 at) {
     ILPos pos = src->convert_meters_to_ilpos(at);
     f32 t = pos.t;

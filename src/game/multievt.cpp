@@ -266,6 +266,8 @@ public:
 // Difficulty picker page.
 class DiffPicker : public MenuWidget {
 public:
+    // The picker starts on the first row with the requested difficulty
+    // ID, or on row zero if none of the three IDs matches.
     DiffPicker(s32 difficulty) {
         cur = 0;
         for (int i = 0; i < 3; i++) {
@@ -671,6 +673,8 @@ int ChooseMultiplayerCourse(s32* key, const PathEventList* list) {
     return gMultiCourseChosen;
 }
 
+// Formats an event's preview texture path into gCareerEventTextureName,
+// stripping any leading "career_" prefix from its name.
 const char* CareerEventTextureName(int event_id) {
     const char* name = GetEvent(event_id)->node->GetValue("name");
     const char* prefix = "career_";

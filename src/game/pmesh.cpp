@@ -233,6 +233,8 @@ void SwapPMesh(PMesh* mesh) {
     }
 }
 
+// The first fetch of a PMsh collision mesh swaps it in place and sets
+// up its cell, vertex and triangle pointers.
 PMesh* LoadPMesh(const char* name) {
     u32 ver = 1;
     bool swapped = 0;

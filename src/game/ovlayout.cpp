@@ -80,6 +80,8 @@ f32 gOverlayOffsetY;  // y offset
 // Set while a layout file loads: its positions are in centred units (no info table, or info version below 1).
 u8 gLayoutFileCentered;
 
+// Appends src onto dest within the remaining buffer capacity for
+// FormatFlagNames, skipping the copy if no room remains.
 static inline void StrCat(char* dest, int capacity, const char* src) {
     while (*dest) {
         capacity--;
@@ -1024,6 +1026,8 @@ void DrawOverlayQuad(f32 x, f32 y, f32 w, f32 h, u32 color, s32 tex, int just, f
     EndTexturedDraw();
 }
 
+// Measures text at the element's scale, skipping a leading 0x01 control
+// byte and returning 0 when item is null.
 f32 GetTextElemWidth(const TextElem* item, const char* text) {
     if (item) {
         if ((u8)*text == 1) {

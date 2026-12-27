@@ -72,6 +72,8 @@ typedef BlockAllocator<ObjLoc, 64> ObjAllocator;
 struct ObjModel {
     ObjModel(void) { tex = -2; }
     ObjModel(ValueNode* source);
+    // Releases the ground object's texture when loaded (tex != -2) and
+    // drops its model info reference if present.
     ~ObjModel(void) {
         if (tex != -2) {
             gxForgetTexture(tex);
