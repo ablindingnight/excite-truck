@@ -24,6 +24,7 @@ struct ObjItem {
 
 struct GMat;
 struct SetPlacer;
+// A named ground set with a material, a placer, four road texture slots and a sky model.
 struct UMat {
     void Free(void);
 

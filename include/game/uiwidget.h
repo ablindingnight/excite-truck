@@ -192,6 +192,7 @@ public:
     gArtSet* image;  // 0x4
 };
 
+// A menu image drawn at the supplied dimensions or at its own size.
 class ImgImage : public UIImage {
 public:
     ImgImage(const char* path, int w, int h);  // "iimg"
@@ -223,6 +224,7 @@ public:
     int posX, posY, kind;        // 0x248
 };
 
+// An image button that can call the menu handler on release or while held.
 class IButton : public UIImageButton {  // allocation tag "IButton"
 public:
     IButton(void* context, int x, int y, int dx, int dy, UIImage* child, int (*callback)(void*), unsigned char a,
@@ -239,6 +241,8 @@ public:
     void* context;               // 0x25C
 };
 
+// A menu button that takes focus on press. A release over it or Enter while focused
+// can call its handler.
 class MenuBtn : public IButton {  // allocation tag "MenuBtn"
 public:
     MenuBtn(void* context, int x, int y, int dx, int dy, UIImage* child,
@@ -319,6 +323,7 @@ public:
     int low, high, step;         // 0x258
 };
 
+// ListBox, ScrollBtn and ScrollBar share this row count, page size and first visible row.
 struct ListViewport {
     int total, page, start;
 
@@ -405,6 +410,7 @@ public:
     int option;                  // 0x254
 };
 
+// A menu button that writes its value on press and shows whether that value is selected.
 class RadioButton
     : public UIImageButton {  // allocation tags "RadioButton"/"BRadioButton"
 public:
@@ -419,6 +425,7 @@ public:
     int value;                   // 0x258
 };
 
+// A menu tab that takes focus on open when the watched value matches its own.
 class TabButton
     : public UIImageButton {  // allocation tags "TabButton"/"BTabButton"
 public:
@@ -509,6 +516,7 @@ public:
     char text[0x50];             // 0x264
 };
 
+// A menu label that displays an OptionValue and steps it with the left and right keys.
 class SpinCtl : public UILabel {  // allocation tag "SpinCtl"
 public:
     SpinCtl(int x, int y, OptionValue* target, int style_id, int left, int right,
@@ -556,6 +564,8 @@ public:
     int direction;               // 0x258
 };
 
+// A menu slider for an OptionValue. Dragging more than 32 units past an edge
+// restores the fraction saved on press.
 class SpinSldr : public UIWidget {  // allocation tag "SpinSldr"
 public:
     SpinSldr(int x, int y, int dx, int dy, OptionValue* provider);
@@ -602,6 +612,7 @@ public:
     int style_id;            // 0x268
 };
 
+// A menu label that displays the choice selected by an integer setting.
 class Multi : public UILabel {  // allocation tag "Multi"
 public:
     Multi(int x, int y, int* value, const char* list, int style_id, int first, int second, int arrow_y);
@@ -669,6 +680,7 @@ public:
     int width, height;           // 0x26C
 };
 
+// A menu text field that tracks the cursor and watches the supplied buffer for changes.
 class Input : public UIWidget {  // allocation tag "Input"
 public:
     Input(int x, int y, int width, int height, char* buffer, int capacity, int stride, int font,
@@ -706,6 +718,8 @@ public:
     Binding* value;              // 0x270
 };
 
+// A menu slider for a floating-point setting. Dragging snaps to steps across
+// the range and can reach either endpoint.
 class Slider : public UIWidget {  // allocation tag "Slider"
 public:
     Slider(int x, int y, int width, int height, float* value, float minimum, int rate, float maximum);
@@ -790,6 +804,7 @@ public:
     gxCanvas* canvas;                            // 0x244
 };
 
+// An integer menu slider. Both the arrow keys and dragging treat maximum as exclusive.
 class IntSlider : public UIWidget {  // allocation tag "IntSlider"
 public:
     IntSlider(int x, int y, int width, int height, int* value, int minimum, int maximum);
@@ -915,6 +930,7 @@ public:
     float x, y, width, height;   // 0x244
     gArtSet* image;                 // 0x254
 };
+// A menu button that tracks focus to animate the opacity of its image.
 class FadeButton : public UIWidget {  // allocation tag "FadeButton"
 public:
     FadeButton(void* context, UIDesc* desc, int (*callback)(void*) , int* frame);
@@ -956,6 +972,7 @@ public:
     UIContext* asset;            // 0x29C
 };
 
+// A menu that scrolls the rows of a CycleList and wraps them at either end.
 class ButtonList : public UIWidget {  // allocation tag "ButtonList"
 public:
     ButtonList(CycleList* list, struct UIDesc* desc);
@@ -1059,6 +1076,7 @@ public:
 };
 
 class MenuCustomView;
+// A menu widget that draws a custom view. It owns only the ModelView it creates.
 class ModelWidget : public UIWidget {  // allocation tag "ModelWidget"
 public:
     ModelWidget(struct UIDesc* desc, const char* name);                          // builds a default view

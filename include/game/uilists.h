@@ -21,6 +21,7 @@ public:
     unsigned char vertical;         // offset 0x18
 };
 
+// Tab names and the selected index for TopTabDisplay.
 class NameList {
 public:
     NameList(const char** src, int n, int selected);

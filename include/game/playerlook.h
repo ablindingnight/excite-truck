@@ -4,6 +4,7 @@
 // Per-car engine/boost/speed tuning modifiers adjusted by race modes (used by carbody and gamemode).
 #include "game/common.h"
 
+// CarBody and cardmg.cpp use these vehicle settings for mass, grip, speed limits, boost and damage.
 struct PlayerLook {
     u8 unk0;  // offset 0x0
     f32 speed_limiter_offset;  // offset 0x4

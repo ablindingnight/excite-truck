@@ -31,6 +31,7 @@ struct MSurfList {
     MSurf** surfs;   // offset 0x4
 };
 
+// A ModelInfo element that pairs a primitive with the surface list used to draw it.
 struct MElem {
     s32 bit;          // offset 0x0
     u32 flags;        // offset 0x4
@@ -38,6 +39,7 @@ struct MElem {
     MPrim* prim;      // offset 0xC
 };
 
+// A tagged ModelInfo extra. The tag tells the reader how to interpret the data.
 struct MExtra {
     u32 tag;     // offset 0x0
     u32 size;    // offset 0x4

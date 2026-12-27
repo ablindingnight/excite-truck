@@ -20,6 +20,7 @@ struct RoadSoundEntry {
     f32 pitch3;             // offset 0x20
 };
 
+// One car's road sounds. The surface selects the voice. Speed affects pitch and volume.
 class RoadSound {
 public:
     RoadSound(CarBody* car);  // inline in roadsnd.cpp

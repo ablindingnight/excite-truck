@@ -32,6 +32,7 @@ struct EngineSample {
     f32 level;       // offset 0x30
 };
 
+// CarBody's engine sounds. RPM sets the pitch and combines with throttle to set volume.
 class EngineSound {
 public:
     void UpdateSample(f32 engine_rpm, EngineSample* sample, f32 throttle, f32 vol);

@@ -5,6 +5,7 @@
 #include "game/simplearray.h"
 #include "game/safedelete.h"
 
+// BlockList links these groups of consecutive slots supplied by BlockAllocator.
 template <class T>
 struct Block : SimpleArray<T> {
     void Init(T* d, int n) {

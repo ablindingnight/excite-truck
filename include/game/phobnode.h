@@ -5,6 +5,7 @@
 
 class CollVolume;
 
+// A pooled list node that links a collision volume into a cell.
 struct PhobNode {
     PhobNode(void) {
         phob = 0;

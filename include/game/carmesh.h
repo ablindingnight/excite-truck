@@ -9,6 +9,8 @@ struct CarMeshAerial {
     s32 point;  // offset 0x4
 };
 
+// CarBody uses this particle system description to map body particles, aerials and wheels to mesh points.
+// CarUIModel uses the wheel points to set bone offsets.
 struct CarMesh : PSysDesc {
     s32 vert[32];   // offset 0x20: the spring vertex each point follows
     s32 first;      // offset 0xA0

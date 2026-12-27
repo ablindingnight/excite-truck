@@ -6,6 +6,7 @@
 
 class FXSeqNode;
 
+// The explosion sequence plays each effect at its own time and position offset.
 class FXSequence {
 public:
     static FXSequence* Load(const char* name);

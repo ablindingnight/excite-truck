@@ -31,6 +31,7 @@ struct Item : BlockList<u16*, 4> {
     Item* next;  // offset 0x10
 };
 
+// A shadow with bounds and a transform. The renderer links shadows by texture.
 struct Shadow : Item {
     void GetBounds(V2* lo, V2* hi) {
         *lo = this->lo;

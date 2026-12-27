@@ -3,6 +3,7 @@
 // locale.cpp: the language file, localized strings, and the number, time and unit formatters.
 #include "game/common.h"
 
+// A UnitSystem entry with a conversion factor, display precision and two suffix names.
 struct Unit {
     const char* name;   // offset 0x0
     const char* sname;  // offset 0x4

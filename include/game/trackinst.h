@@ -6,6 +6,7 @@
 
 class MList;  // mlist.cpp: the batched render list
 
+// An object on an MList. The list updates these objects and sorts them by draw pass.
 class TrackInst {
 public:
     virtual ~TrackInst(void) {}

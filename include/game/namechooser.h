@@ -8,6 +8,8 @@ struct gArtSet;
 
 struct GTextFont;
 
+// The name entry menu's keyboard control. It edits the caller's buffer and tracks
+// the selected key and caps state.
 class NameChooser : public UICustomControl {
 public:
     NameChooser(char* buf, int max);

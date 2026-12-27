@@ -3,6 +3,7 @@
 // Uncompressed TGA image record, header, and load/save API (simpletga.cpp; TGAHeader also used by gx.cpp).
 #include "types.h"
 
+// Image size and pixel pointer. CreateSimpleTGAImage puts the pixels after this header.
 struct SimpleTGA {
     s32 width;    // offset 0x0
     s32 height;   // offset 0x4

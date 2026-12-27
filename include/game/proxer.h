@@ -34,6 +34,7 @@ struct Pair {
     V2 dvel;     // offset 0x24
 };
 
+// Proxer's position, velocity and pair pointers for one car.
 struct CarRec {
     V2 pos;       // offset 0x0
     V2 vel;       // offset 0x8

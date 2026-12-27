@@ -3,6 +3,7 @@
 // The distinct events of the career path: eventpath.cpp fills the list, multievt.cpp's menus show it.
 #include "game/simplearray.h"
 
+// Path event keyed by ID. The event list combines unlocks for repeated IDs.
 struct PathEvent {
     bool operator==(s32 key) const { return id == key; }
     s32 id;               // offset 0x0

@@ -4,6 +4,8 @@
 // the event's grades table.
 #include "game/common.h"
 
+// Event score thresholds and passing grade. Find takes the first nonnegative
+// threshold at or below the score.
 class Grades {
 public:
     Grades(void) {}

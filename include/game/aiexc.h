@@ -5,6 +5,7 @@
 // The value keys ("exception", on_lon/off_lon) are the game's.
 #include "game/common.h"
 
+// The AI driver blends these settings for passing and lookahead as it moves along the line.
 struct AITune {
     f32 onT;        // offset 0x0
     f32 moveout;    // offset 0x4

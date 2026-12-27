@@ -15,6 +15,7 @@ struct CarLight {
     s32 type;                 // offset 0x1C
 };
 
+// Twelve light slots per car and the count used by DrawCarLights.
 class LightSet {
 public:
     LightSet(void);

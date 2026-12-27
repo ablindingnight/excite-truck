@@ -37,6 +37,8 @@ struct LayoutWheel {
     f32 zScale;  // offset 0xC
 };
 
+// Layout cached by car name for CarBody and CarModel. It holds bones, links, wheels,
+// bounds and the physics table.
 struct CarLayout {
     int numBones;               // offset 0x0
     LayoutBone bones[162];      // offset 0x4, indexed from 1

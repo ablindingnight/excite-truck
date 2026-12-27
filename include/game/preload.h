@@ -5,6 +5,7 @@
 // tree and ringchal arena tables show (the 4th word after it is alignment).
 #include "game/common.h"
 
+// Tree and arena preloaders register here to size the tree shadow list before loading.
 class Preloader {
 public:
     Preloader* next;  // offset 0x0

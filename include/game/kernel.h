@@ -14,6 +14,7 @@ struct VidTexSet {
     GXTexObj a;   // offset 0x60
 };
 
+// BinkMovie keeps its frame buffers, texture sets and busy flags here.
 struct Video {
     VidTexSet tex[2];   // offset 0x0
     BinkFrameBuffers8011 info;  // offset 0x100

@@ -4,6 +4,8 @@
 // in the game's strings.
 #include "game/common.h"
 
+// FramePool uses this byte buffer for replay storage. Lock and Addr return a pointer
+// at the requested offset.
 class VirtualMemory {
 public:
     VirtualMemory(int n);
