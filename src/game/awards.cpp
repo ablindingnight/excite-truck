@@ -85,7 +85,7 @@ public:
         SafeDelete(best);
         SafeDelete(best2);
     }
-    // PushStatInt saves a new integer record here. The popup also requires the value
+    // PushAwardIntStat saves a new integer record here. The popup also requires the value
     // to beat each available comparison record.
     virtual int PushInt(long v) {
         IntStatistic* s = (IntStatistic*)stat;

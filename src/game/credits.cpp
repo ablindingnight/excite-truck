@@ -439,10 +439,10 @@ void CreditsFireText::Set(int style, const char* src_text, f32 delay) {
 struct CreditTextBoundsNew {
     f32 left, top, right, bottom;
 };
-// Types the line out: 30 characters a second from the line's offset time (nothing before it), drawn as a styled label
-// with only the characters so far (aligned by the style flags 2 and 4), while fire is spawned at a caret at the end
-// of the typed text plus 0 to 9 units across the next character. While it is still typing the page hold time is
-// reset.
+// Reveals 30 bytes per second after offset by temporarily terminating the text at the byte index.
+// Style flags 2 and 4 align the partial label. Until the cutoff exceeds the byte length, the page hold time
+// resets and fire appears at the full label's left edge plus the partial width and another 0 to 9 units.
+// The extra distance depends on the fractional progress through the byte.
 void CreditsFireText::Draw(void) {
     f32 elapsed = GetCreditsTextElapsedTime();
     if (elapsed < offset) return;

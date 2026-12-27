@@ -1035,7 +1035,7 @@ int HandleTutorialMenuChoice(int choice) { return HandleTutorialQuitChoice(choic
 
 namespace {
 
-// Takes the tokens the player's car touches.
+// Path tokens test speed and direction only on entry. Sphere tokens use a distance test.
 inline void Challenge::Collect(void) {
     int n;
     CarBody* car;

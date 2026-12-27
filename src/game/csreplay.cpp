@@ -1,5 +1,5 @@
 // Replay playback flags: whether replays are enabled and whether one is playing.
-// CSReplayStartReplayPlayback / CSReplayEndReplayPlayback are named from its messages.
+// StartReplayPlayback and EndReplayPlayback print their names with a CSReplay prefix.
 // Talks to: recordmgr.
 #include "game/common.h"
 #include "game/csreplay.h"

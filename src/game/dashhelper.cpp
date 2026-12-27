@@ -1131,7 +1131,7 @@ void ClearDashCenterRows(void) {
     gDashCenterRows.wide = 0;
 }
 
-// Adds a left row with the text (cut to 40 characters), the values a and b (bar percents for types 6 to 9; for types
+// Adds a left row with up to 40 bytes of text, the values a and b (bar percentages for types 6 to 9, for types
 // 1 to 5 a color kind, a counter or a ratio), the type and the slide; c is 0.
 void AddDashboardRow(const char* text, s32 a, s32 b, s32 type, f32 slide) {
     DashRow* row = AddRow(&gDashLeftRows);
@@ -1145,7 +1145,7 @@ void AddDashboardRow(const char* text, s32 a, s32 b, s32 type, f32 slide) {
 }
 
 // Adds the text as center rows of the type: one row if it fits gDashCenterWrapWidth, else split at newlines and wrapped
-// at that width, at the last space where there is one (rows cut to 40 characters).
+// at that width, at the last space where there is one (rows cut to 40 bytes).
 void WrapAndAddTextRows(const char* text, int type) {
     char buf[0x200];
     int n;

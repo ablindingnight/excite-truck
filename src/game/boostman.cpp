@@ -306,7 +306,7 @@ int IsCarInBoostArea(int car) {
 }
 
 // Stores on as the flag of each view slot following car, which BoostMan::Step uses for that slot's area colours once
-// its boost timer runs out; nothing without a boost manager. BetaCar::Update passes its meter's Count().
+// its boost timer runs out; nothing without a boost manager. BetaCar::Update passes its meter's AirRanked().
 void SetPlayerBoostFlag(int car, int on) {
     BoostMan* m = gBoostManager;
     if (m) {

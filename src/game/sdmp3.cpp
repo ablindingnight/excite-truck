@@ -626,7 +626,7 @@ static inline void CopyMp3Field(char* dest, const char* text, int count) {
     dest[count] = 0;
 }
 
-// Copies the first length characters of an ID3v2.3 text frame into dest, at most 0x1F, and ends dest with a 0.
+// Copies up to length bytes of ID3v2.3 text, capped at 31 bytes, then terminates dest.
 static inline void CopyMp3Text(char* dest, const char* text, int length) {
     ++length;  // Include the terminator.
     int size;
@@ -638,8 +638,8 @@ static inline void CopyMp3Text(char* dest, const char* text, int length) {
     CopyMp3Field(dest, text, size - 1);
 }
 
-// Walks the ID3v2.2 frames from position and copies the TT2, TP1 and TAL text (0x1F characters each) into gMp3TagInfo;
-// stops at a zero byte or a zero frame size.
+// Walks ID3v2.2 frames and copies up to 31 bytes for TT2, TP1 and TAL. A zero first ID byte stops the walk.
+// The step includes the six-byte header even for an empty payload.
 static inline void ReadMp3V22Frames(int n, int& position) {
     while (position + 6 < n) {
         if (!gMp3Buffer[position]) {

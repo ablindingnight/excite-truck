@@ -1299,8 +1299,8 @@ inline void RingChalMaster::UnloadOverlays(void) {
 }
 
 
-// The teleport test: 1 when the car is at or facing away from the current teleport (out = held long enough),
-// 0 otherwise; reaching the last teleport clears it.
+// Returns 1 and writes the stuck result while the current teleport is triggered. Moving outside the final
+// teleport clears its trigger and returns 0. No active trigger also returns 0.
 static inline int TeleCheck(Arena& arena, PlayerData* player, u8* out) {
     ObjSet* s;
     if (arena.curSet < arena.nFiles) {

@@ -644,8 +644,8 @@ void UnloadBinkMovie(BinkMovie* m) {
     DeleteBinkMovie(m);
 }
 
-// Decode a frame, reopening the movie if it ended in error or is not open. The clock steps 32 ms a frame: it shows
-// the next frame once 30 ms have passed (not while the Home menu is up) and resyncs when more than 150 ms behind.
+// Decode a frame, reopening the movie on error or if closed. Resync if more than 150 ms behind.
+// After more than 30 ms, step the clock by 32 ms. HOME suppresses only the advance to the next frame.
 void UpdateBinkMovie(BinkMovie* r) {
     BinkMovie* m = CheckBinkMovie(r);
     if (m->bink && m->bink->done) {

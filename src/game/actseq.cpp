@@ -327,7 +327,7 @@ void ActSeqStartReverse(ActionSequence* s) { s->StartReverse(); }
 // Steps running events for UpdateActionSequences. Outside a run, the highest
 // player lap can enable or disable the sequence.
 void ActionSequence::Update(void) {
-    // Running (state 2): update the events still in state 2; once none are, rearm to state 1 (autoReset) or finish (3).
+    // Update state 2 events. Rearm (autoReset) or finish only if none were running when checked.
     if (state == 2) {
         int busy = 0;
         for (int i = 0; i < events.count; i++) {

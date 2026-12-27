@@ -69,8 +69,8 @@ void SyncProfileMusicVolume(int ident, int event) {
 }
 
 const char* gMusicPlayerSongNames[2] = {"mus_ui", "mus_credits"};
-// Background task (run once more than 16 ms have passed, or at once by UpdateSystemNow). When another song is requested
-// the volume fades to 0 over 280 ms and the song switches at 400 ms, when the volume comes back at once. Loads each
+// Background task. A song change normally fades out over 280 ms and switches at 400 ms with the fade reset.
+// A negative elapsed time or a current song index of -1 switches immediately. Loads each
 // song's .sng set when it is ready (and its voice from <name>.sfx), then sets each voice's volume (menu volume times
 // the fade) and loops the current song while music plays; the others are stopped.
 void UpdateMusicFadeAndLoad(void) {

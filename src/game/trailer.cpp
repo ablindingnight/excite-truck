@@ -1,7 +1,7 @@
 // Trailers ("trlr_car"): a car body towed by the car with the same index, held
 // by a hitch constraint between the "hitch" joints of the two models (or fixed offsets for the
-// alternative low hitch). The trailer's yaw is damped towards the car's; if the hitch stays stretched
-// for 5 seconds while the car is moving it is reglued behind the car.
+// alternative low hitch). The trailer's yaw rate is damped towards the car's. Hitch overload time accumulates
+// across separate stretches. The trailer reglues when that time exceeds 5 s and the car is above 5 mph.
 // FillCarDefs makes trailers only for race type bits 0x1000 and 0x400, which none of the four event types has.
 // Talks to: carbody (base), joint, rigid, phystask, obstacles.
 #include "game/mem.h"
@@ -43,7 +43,7 @@ public:
     RVec3 hitchLocal;   // offset 0x273C: on the trailer
     RVec3 hitchCar;     // offset 0x2748: on the car
     CarBody* car;      // offset 0x2754
-    f32 slack;         // offset 0x2758: time the hitch has been stretched
+    f32 slack;         // offset 0x2758: accumulated time above the hitch load limit
     u8 detached;       // offset 0x275C: only ever set to 0
     u8 low;            // offset 0x275D: alternative (low) hitch
 };
@@ -189,7 +189,7 @@ void Trailer::Reset(void) {
 
 // Damps the trailer's yaw rate towards the car's. On the high hitch it steers straight; on the low one it steers by
 // the car's sideways offset, its own yaw rate and the speed difference along its length. It steps the hitch spring
-// and reglues after 5 s stretched with the car over 5 mph; the low hitch also posts its two ends as a fence message
+// and reglues above 5 mph once total overload exceeds 5 s. The low hitch posts its two ends as a fence message
 // and clears both bodies' stuck state.
 inline void Trailer::Update(void) {
     RVec3 torque;

@@ -225,7 +225,7 @@ int CountCharacterOccurrences(const signed char* text, signed char value) {
     return n;
 }
 
-// Width of the first n characters of text (one line cut out of a multi-line string).
+// Width of the first n bytes of text (one line cut out of a multi-line string).
 f32 CalculatePrefixTextWidth(GTextFont* font, const char* text, int n) {
     char buffer[2048];
     strncpy(buffer, text, n);
@@ -343,7 +343,7 @@ int FindNearestCharacterIndex(int style, const char* text, int targetX, int targ
     return bestIndex;
 }
 
-// Pixel position of the cursor after n characters: widths add along a line, a newline drops one line and resets x.
+// Cursor position after up to n bytes. Each byte adds width except a newline, which drops a line and resets x.
 void CalculateTextCursorPosition(int style, const char* text, int n, int* outX, int* outY) {
     UIStyleRecordFields* s = GetUIStyle(style);
     char ch[2] = {0, 0};

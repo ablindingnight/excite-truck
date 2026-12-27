@@ -983,7 +983,7 @@ public:
 };
 }  // namespace
 
-// Turbo-tapped jumps in a row: the n-th adds n counts; the run ends after 0.8 s on the ground.
+// Each jump adds the new jump count. Top rank sets it to 1. Ground time over 0.8 s then clears it.
 namespace {
 class JumpComboTracker : public CountTracker {
 public:
@@ -1335,7 +1335,7 @@ public:
 };
 }  // namespace
 
-// Counts time with wheels down (groundedWheels > 0). When jumped is set (kAwardJumpBoost) bumps jumps and
+// Counts time with any wheel down. If jumped is set by Init or kAwardJumpBoost, Rate increments jumps and
 // unreportedJumps, then adds jumps counts, each restarting the window; jumps drops to 1 at the top rank and to 0
 // after 0.8 s down, when unreportedJumps go to the kStatJumpCombo stat. Ends with CountTracker::Rate.
 inline f32 JumpComboTracker::Rate(const CarBody* race_car) {

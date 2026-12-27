@@ -1,7 +1,7 @@
 // Crush challenge master: the "crushmaster" game mode. The player hunts AI trucks in an arena before the clock runs
 // out; kills are graded by closing speed and the killer's speed ("cr_kill_ok"/"cr_awesome"), a radar points at the
-// remaining trucks, and a truck still in play that is respawned is put back where it is or at a clear spot nearby, off
-// water and out of the forbidden zones ("crush_nogo.val"); crushed trucks stay out. Tuning comes from the race event's
+// remaining trucks. Respawns avoid water and forbidden zones when possible. If all 99 attempts fail, the
+// last point tried is used. Crushed trucks stay out. Tuning comes from the race event's
 // table named by the difficulty's "crush_table" (crush_easy or crush_hard). It shares the results overlay with the ring
 // challenge.
 // Talks to: amaster, arenabnd, gradesched, ovlayout, stdoverlay, artanim, phystask.
@@ -759,7 +759,7 @@ static inline void NormV2(V2* d) {
 
 
 // Respawns an active crush car near where it is (place is not used): RestoreDamage, then when it is over water or its
-// spot is not clear, launches it toward a clear spot nearby if it is over water and outside the forbidden zone, or else
+// spot is blocked, launches it toward the search result if it is over water and outside the forbidden zone, or else
 // sets it at that spot 3 m up at 20 mph; otherwise it stays, at rest, set back on its wheels if tipped over.
 inline void CrushMaster::RespawnCarNearPlace(int car, int place) {
     f32 t;

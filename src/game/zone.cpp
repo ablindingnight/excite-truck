@@ -2140,7 +2140,7 @@ inline void ZoneMaster::UpdateCars(void) {
     }
 }
 
-// Starts the prerace sound once GetTimeToGreenFlag is under 6.75 (unless the replay screen is active). Then runs
+// The first update below 6.75 s marks the cue started even if replay or a missing sound silences it. Then runs
 // UpdateCars, or once done counts results_delay down to 0 and, at 0, updates the hud for player car 0.
 inline void ZoneMaster::Update(void) {
     f32 t = GetTimeToGreenFlag();

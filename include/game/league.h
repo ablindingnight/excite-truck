@@ -1,6 +1,6 @@
 #ifndef GAME_LEAGUE_H
 #define GAME_LEAGUE_H
-// League records and the functions in league.cpp that select a league
+// League records and the functions in league.cpp that set up and look up leagues
 // and match players to drivers and controllers.
 
 #include "game/common.h"

@@ -1088,9 +1088,9 @@ void BoostFireMan::Reset(void) {
     }
 }
 
-// A damaged car stops its boost. While the boost is on (or linger is above 0) and the car is within 200 of the
-// camera (dist is squared), emits particles at the two boost points for 1 to 4 sub steps (speed times dt), each
-// placed back along the car's velocity (with gravity); then clears the boost and counts linger down by dt.
+// Damage magnitude above FLT_EPSILON clears the flame request and linger. While either is active, emit at both
+// boost points in one to four steps only if the view-scaled squared distance is below 40000.
+// Even when too far to emit, clear the request and subtract dt from linger.
 void BoostFireMan::Update(int car_index, const EfxCar* car, f32 dt, f32 dist) {
     BoostEntry* boost_entry = Entry(car_index);
     if (!((f32)__fabs(car->damage) <= FLT_EPSILON)) {

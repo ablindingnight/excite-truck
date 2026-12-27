@@ -658,9 +658,9 @@ void SetAiSteerDamping(AIDriver* driver, int on) {
 
 // Keeps the driver's lost time. While loading is active kAiNoLostTime is set (it is not cleared here; with it set the car
 // counts as on track). Without kAiNoLostTime the driver is on track when its speed is over 15 mph and its distance from
-// the line (blended from the previous line over 1.5 s after a line switch) is under 60; when it is not and the lost
-// time is 8 or more, the car is respawned and the time cleared. The lost time grows by 254 / 59.94 per call when not
-// on track, else shrinks by that (not below 0).
+// the line (blended for 1.5 s after a line switch) is under 60. Off track, a prior lost time of at least 8
+// triggers a respawn and clears the timer before this call adds 254 / 59.94. Each off-track call adds that much.
+// On track, each call subtracts the same amount down to zero.
 void UpdateAiLostTime(AIDriver* driver) {
     if (IsLoadingWaiting()) {
         driver->flags |= kAiNoLostTime;
@@ -2148,7 +2148,7 @@ int ConsiderPassTarget(AIDriver* driver, const NearCar* nearby_car) {
         driver->pass.prediction_time = k;
         f32 predictedAhead = AddScaledF(nearby_car->rel.y, nearby_car->vel.y, k);
         bool ahead = nearby_car->rel.y > 0.5f * gAiCarLength;
-        // The predicted distance predictedAhead is under six car lengths ahead and no more than five behind.
+        // predictedAhead must be strictly between five car lengths behind and six ahead.
         bool in_window = predictedAhead < lim && predictedAhead > -5.0f * gAiCarLength && ahead;
         bool aligned = FAbs(predictedSide) < hi;
         if (IsAwake(nearby_car->other) && in_window && aligned) {

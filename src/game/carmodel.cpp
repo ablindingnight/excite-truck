@@ -267,8 +267,8 @@ CarModel::~CarModel(void) {
 
 int CarModel::IsBoosting(void) { return car->turbo_time_left > FLT_EPSILON; }
 
-// Picks the first LOD whose distance limit is beyond the car's aspect-scaled camera distance, never finer than minLod.
-// The car being viewed is limited to LOD 1 at most.
+// Pick the first LOD whose limit exceeds the scaled distance, then apply minLod and the last available index.
+// The view car's final index is capped at 1 even if minLod is higher.
 void CarModel::UpdateLodBasedOnDistance(void) {
     f32 distance = GetDistanceToCamera(&frame.pos);
     distance *= GetViewAspectScale(-1);
@@ -299,8 +299,8 @@ int CarModel::GetDrawPass(void) {
 }
 
 
-// Draws all cars in one call, from car 0's model: sets each LOD, then lights the cars and draws all other cars' riders,
-// then their body surfaces, then their wheels, and the car being viewed last. skip_pass: the draw pass to skip.
+// Car 0 updates LODs and draws only models outside skip_pass. It draws the other cars' riders, body surfaces
+// and wheels in separate loops, then handles the view car under the same pass test.
 void CarModel::DrawModels(u32 skip_pass) {
     if (index != 0) {
         return;

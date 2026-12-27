@@ -827,7 +827,7 @@ void DrawTextScaled1(const char* text, GTextFont* font, u32 color, int align, f3
     }
 }
 
-// Formats the text into a 128-byte buffer (vsprintf, with no length check: 127 characters fit) and draws it at scale
+// Formats text with unchecked vsprintf (127 bytes plus a terminator fit) and draws it at scale
 // 1.
 void PrintfGText(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, const char* fmt, ...) {
     char buf[128];
@@ -846,7 +846,7 @@ void PrintFormattedText(GTextFont* font, u32 color, int align, f32 x, f32 y, f32
     DrawColoredText(buf, font, x, y, color, align, scale, z, xs);
 }
 
-// Formats the text into a 128-byte buffer (vsprintf, with no length check: 127 characters fit) and draws it under
+// Formats text with unchecked vsprintf (127 bytes plus a terminator fit) and draws it under
 // xform.
 void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, int align, const ValMatrix* xform, f32 scale,
                       f32 xs, const char* fmt, ...) {
@@ -1128,7 +1128,7 @@ void FlushIngameText(void) {
 
 void ClearIngameText(void) { gIngameText.count = 0; }
 
-// Formats the text into a 128-byte buffer (vsprintf, with no length check: 127 characters fit) and draws it with the
+// Formats text with unchecked vsprintf (127 bytes plus a terminator fit) and draws it with the
 // style's font, colour, alignment, scale and gap scale, at z 1.
 void DrawTextFormatted(GTextStyle* style, f32 x, f32 y, const char* fmt, ...) {
     char buf[128];

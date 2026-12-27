@@ -23,7 +23,7 @@ u8 gUITextDrawing;
 u8 gUITextInitialized;
 
 // Draws text at pixel (x, y), counted from the top left, at scale 0.4: queued through the text buffer when there is
-// one and the text is under 63 characters, otherwise drawn directly with the font.
+// one and the text is at most 62 bytes long, otherwise drawn directly with the font.
 void DrawUIOverlayText(int x, int y, const char* text, u32 color, int flags) {
     if (HasTextBuffer() && strlen(text) + 1 < 64) {
         QueueText(text, color, flags, 0, x - gScreenWidth / 2, gScreenHeight / 2 - y, 0.4f);
