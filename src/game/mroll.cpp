@@ -284,6 +284,8 @@ public:
     char name[0x20];       // offset 0x4C
     int unlocked;          // offset 0x6C
 
+    // The car picker calls this at setup and on Next and Prev. A valid index
+    // updates the car, tint for locked vehicles, colors and stats together.
     void Select(void) {
         s32 i = index;
         if (i >= 0 && i < list->Count()) {

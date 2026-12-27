@@ -124,6 +124,8 @@ public:
 // A list of localized choices for one value.
 class ChoiceList : public MenuWidget {
 public:
+    // ShowOptionsMenu uses this for audio and icon choices. The list keeps
+    // the selection pointer and the label pointers up to the null terminator.
     ChoiceList(s32* selection, const char* label, ...) {
         va_list ap;
         int i;
@@ -156,6 +158,8 @@ public:
 // A choice list whose visible length can be cut down (the track music list).
 class ChoiceListVar : public MenuWidget {
 public:
+    // ShowOptionsMenu builds the track music choices here. The full label
+    // count stays in total when TrackCaption changes the available count.
     ChoiceListVar(s32* selection, const char* label, ...) {
         va_list ap;
         int i;

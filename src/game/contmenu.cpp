@@ -64,6 +64,8 @@ public:
     virtual void Unk60(void) {}  // empty; nothing calls it
     virtual void Exit(void) {}
     virtual void Save(void) {}
+    // RumbleItem and SpeakerItem pass their keys here. Left turns a focused
+    // option on and right turns it off. The handler always returns zero.
     virtual int Key(int key) {
         if (focused) {
             switch (key) {

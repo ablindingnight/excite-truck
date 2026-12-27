@@ -172,6 +172,8 @@ public:
     ScrollList(void) { count = 0; }
     virtual int DrawPass(void) { return 3; }
     virtual void Update(MList* ctx) {}
+    // FlushRenderQueue draws the visible pieces in this list. The texture
+    // offsets wrap at unit intervals as world time advances.
     virtual void Draw(MList* ctx) {
         f32 uv[2];
         ValMatrix m;
@@ -570,6 +572,8 @@ public:
         SwapWords(&track_obj->param0, 2);
     }
     virtual void Init(TObj* o) {}
+    // This handler scales model alpha by distance past the start point.
+    // FlushRenderQueue uses a separate XFadeList for track cross-fades.
     virtual void Draw(TObj* list) {
         for (; list; list = list->next) {
             s32 i = list->slot;

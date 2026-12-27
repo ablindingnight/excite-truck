@@ -1199,6 +1199,8 @@ struct NodePool {
         return r;
     }
     QueueNode* Used(void) { return used; }
+    // AsyncSetQueue::Remove returns a node to the free list here only if
+    // it was on the used list.
     void Free(QueueNode* n) {
         int found = 0;
         QueueNode** p = &used;
@@ -1280,6 +1282,8 @@ static inline int TocHas(ResToc* toc, const char* name) {
 class AsyncSetQueue : public BgObject {
 public:
     ResToc* NodeToc(QueueNode* n) { return GetToc(n->name); }
+    // CreateAsyncSetQueue registers this background task with an empty queue
+    // and all 32 nodes on the free list.
     AsyncSetQueue(void) {
         int i;
         pool.cap = 32;

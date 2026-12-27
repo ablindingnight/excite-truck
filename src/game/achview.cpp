@@ -382,6 +382,8 @@ public:
 // One achievement category shown in the viewer.
 class AchView : public UICustomControl {
 public:
+    // The tally and achievement viewer compare the profile and total levels
+    // here. Demo mode uses the profile count plus 50 for the total.
     AchView(int idx, int cat, f32 rate) {
         index = idx;
         q.category = cat;

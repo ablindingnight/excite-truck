@@ -71,6 +71,8 @@ s32 gRemoteDeviceTypes[4];
 
 int IsResetComboEnabled(s32 chan) { return 0; }
 
+// UpdateRemoteControllerStatus uses these names to log a change from
+// one controller status to another.
 const char* GetControllerErrorString(s32 err) {
     switch (err) {
     case WPAD_ERR_OK:

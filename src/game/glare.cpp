@@ -25,6 +25,8 @@
 
 
 struct BlurTex {
+    // InitializeBlurTexture asks for a half-size RGB565 texture. It starts
+    // with linear filtering and no valid image.
     BlurTex(int fw, int fh, u8 half) {
         mip = half;
         if (mip) {

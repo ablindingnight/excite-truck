@@ -1416,6 +1416,8 @@ void IntNumeric::UpdateText(void) {
     WidgetMarkDirty(this);
 }
 void IntNumeric::PropertyChanged(int, void*) {UpdateText();}
+// CreateWidgetFromDesc and CustomMulti use this to index the packed choice
+// strings and watch the selected value.
 Multi::Multi(int x, int y, int* value, const char* list, int style_id, int first, int second, int arrow_y)
     : UILabel(x, y, 0, style_id, 0, 0) {
     this->first = first;
@@ -1539,6 +1541,8 @@ void Multi::UpdateText(void) {
     FitToText();
     WidgetMarkDirty(this);
 }
+// CreateWidgetFromDesc supplies a custom font and colors for this selector.
+// Both states use the same colors and the selector resizes to fit the text.
 CustomMulti::CustomMulti(int x, int y, int* value, const char* list, const char* first, int second, int third,
                          int fourth)
     : Multi(x, y, value, list, 8, 0, 0, 0) {

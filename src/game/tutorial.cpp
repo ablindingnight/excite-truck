@@ -354,6 +354,8 @@ public:
     void DrawResultsText(const char* body);
     virtual void Camera(void);
     virtual void Draw3D(void);
+    // HandleTutorialKey forwards results input here. After half a second,
+    // X continues. A repeated X or Escape skips the click.
     virtual int Key(int k) {
         if (resultsTime > 0.5f) {
             if (k == 'X') {
@@ -437,6 +439,8 @@ public:
         done = 0;
         stuntTime = 0.0f;
     }
+    // UpdateTutorial checks the required stunts here. A stunts-only challenge
+    // can pass before the base challenge checks the course result.
     virtual void Update(void) {
         int all = AllStunts();
         if (all) {

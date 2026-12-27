@@ -146,6 +146,8 @@ const NamePair* FindInputBindingByName(const char* name) {
     return 0;
 }
 
+// Binding and alias lookups share these 122 controls. Outside MWCC,
+// slots 73 through 110 get their keys from scan codes.
 void InitializeInputBindings(void) {
     // Every control that can be bound. The keyboard rows ask for their key when this first runs.
     // DUMP_DATA gBindEntries {cstr,cstr,s32,s32,u8,u8[3],u8,u8[3]} call=73-110:4:ScanCodeToKey(3)

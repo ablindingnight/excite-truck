@@ -100,6 +100,8 @@ public:
         data = buf;
         size = n;
     }
+    // Stats and high scores share names in this pool. A match ignores case
+    // and keeps the spelling of the first entry.
     char* Intern(const char* text) {
         char* p;
 

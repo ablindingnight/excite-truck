@@ -196,6 +196,8 @@ class ValueFileNode : public ValueNodeImpl {
 public:
     ValueFileNode(ValueFile* base);
     virtual ~ValueFileNode(void) {}
+    // ValueFile includes this node in its checksum. Each character contributes
+    // its value plus one constant for keys or another for values.
     virtual u32 Checksum(void) {
         u32 h = 0xBABBA;
         int i;

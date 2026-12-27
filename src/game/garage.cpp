@@ -362,6 +362,8 @@ struct SlotIter {
     CarEntry* cur;
 };
 
+// SelectVehicleAndColor uses this to set the starting color selection,
+// fill the slots from the vehicle colors and show the selection.
 inline ColorPick::ColorPick(SessionScreen* list, s32* carClassOut, s32* car, StatPanel* panel, CarUIScreen* ui,
                             u32* out)
     : CarSlotList(list, carClassOut, car, panel, ui) {

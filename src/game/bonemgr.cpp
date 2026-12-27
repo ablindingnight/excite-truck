@@ -87,6 +87,8 @@ public:
         copyWords = w;
     }
     ~BoneMgr(void) {}
+    // The rest pose, bone and texture scroll commands share this allocator.
+    // It saves and clears the dirty flag and copies the data after the header.
     BoneCmd* NewCmd(int start, const void* src, int n, int elemSize, int mtx, BoneWords* words) {
         int size = n * elemSize;
         u8 flag = dirty;

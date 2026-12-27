@@ -183,6 +183,8 @@ public:
         font = gTextGetFont("uifnt.gtx");
         fade = 0.0f;
     }
+    // MemCardDialogMgr closes this background when there is no layout.
+    // It releases the images and fonts and clears all four handles.
     virtual void Close(void) {
         if (image) {
             ReleaseImage(image);

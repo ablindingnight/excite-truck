@@ -142,6 +142,8 @@ struct RankTable : FixedSimpleArray<struct Rank, 10> {
         }
         return total;
     }
+    // Tracker::Dump prints each rank's counts and points here, then the totals
+    // for all ranks, including how many went unscored.
     void Dump(void) {
         DebugPrint("   Rank         Count   Unscored   Natural   Score");
         DebugPrint("--------------------------------------------------");
@@ -224,6 +226,8 @@ public:
     }
     virtual s32 Value(void) const = 0;                          // 0x58
     virtual int Rank(void) const { return FindRank(Value()); }  // 0x5C
+    // Refresh, Score and Fill use the rank plus the fraction of the way to
+    // the next threshold. The last rank has no fractional part.
     virtual f32 Progress(void) const {                          // 0x60
         int r = Rank();
         f32 f = 0.0f;
@@ -292,6 +296,8 @@ public:
         DebugPrint("\r\n%s:", Label());
         ranks.Dump();
     }
+    // TrackerArray requests a results line for each stunt. An available line
+    // gets the scored count, total points and rank progress.
     virtual void Fill(StuntFactory* factory) const {
         int n = ranks.NumScored();
         StuntDisplay* line = factory->Alloc();
@@ -364,6 +370,8 @@ public:
         unreported_distance = 0.0f;
     }
 }
+    // Stop, Rate, Crash and StopTimed finish a timed stunt here. Both distances
+    // clear even when the stunt earns no points.
     f32 Finish(const CarBody* rc) {
     f32 pts = 0.0f;
     if (distance > minDistance && Rank() > 0) {
@@ -1278,6 +1286,8 @@ public:
             delete snd;
         }
     }
+    // TrackerArray::Init clears the ring counts and stops the sound. If the
+    // sound exists, it uses pan 0 on the replay screen and 2 otherwise.
     virtual void Init(void) {
         int pan;
         int mono;
@@ -1516,6 +1526,8 @@ struct CountSound {
             delete count_loop;
         }
     }
+    // TrackerArray::Rate and Stop update the count loop here. The end cue
+    // plays only on the transition from counting to idle.
     void Update(void) {
         if (count_loop) {
             if (idle == 0) {
@@ -1712,6 +1724,8 @@ public:
             list[i]->Reset();
         }
     }
+    // BetaCar::Update uses the sum of eligible stunt rates to fill the meter.
+    // Unless damage is near zero, only trackers that rate while wrecked count.
     virtual f32 Rate(const CarBody* race_car) {
         f32 sum = 0.0f;
         if (active && !IsCarFinished(race_car->index) && IsCarRacing(race_car->index) && !IsTutorialDone() &&

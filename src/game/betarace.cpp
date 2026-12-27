@@ -364,6 +364,8 @@ class FinishAnimation {
 public:
     FinishAnimation(void) : anim(0), bonusSnd(0), noBonusSnd(0), transitionSnd(0) {}
     ~FinishAnimation(void) { Release(); }
+    // BetaMaster::Restart resets each finish display here. With an animation
+    // loaded, it clears the signals and stops the animation and result sounds.
     void Reset(void) {
         if (anim) {
             state = 0;
@@ -429,6 +431,8 @@ static inline f32 FrameDt(void) { return (SlowMotion() ? GetSlowMotionScale() : 
 
 class StuntEvent : public StuntDisplay {
 public:
+    // CarHud builds its pool with each stunt event unlinked, idle and empty
+    // before assigning the car and putting it on the free list.
     StuntEvent(void) {
         prev = 0;
         next = 0;
@@ -520,6 +524,8 @@ struct StuntQueue {
             tail = event;
         }
     }
+    // StuntIter::Remove and CarHud::Alloc detach an event here. The queue
+    // repairs both ends as needed and clears the event's links.
     void Unlink(StuntEvent* event) {
         if (event->prev) {
             event->prev->next = event->next;
@@ -714,6 +720,8 @@ enum PickupKind {
 
 struct Pickup {
     Pickup(ValueNode* n);
+    // BetaMaster deletes its pickups at teardown. The last one releases the
+    // shared texture and five models.
     ~Pickup(void) {
         if (--gPickupsAlive == 0) {
             gxForgetTexture(gPickupZDrawTexture);
@@ -787,6 +795,8 @@ public:
     void SetResultsView(FinishAnimation* animation);
     void DrawWinner(ILayout* layout) const;
     void Reset(void);
+    // BetaMaster uses this on crashes and certain surface hits. It halves the
+    // meter, resets the tracker and takes one boost, leaving at least one.
     void Wipe(void) {
         fullFlash = 0.0f;
         meter = 0.5f * meter;

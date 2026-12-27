@@ -790,6 +790,8 @@ public:
             MemFreeType1(killBound);
         }
     }
+    // CreateActionSequenceEvent loads a physics path here. A path is required.
+    // The kill bound is optional and the delay is stored in frames.
     virtual int Load(ValueNode* node) {
         if (!node->Has("path")) {
             DebugPrint("PhysPathActionSequenceEvent: no \"path\" was found in the table!");
@@ -1219,6 +1221,8 @@ public:
         }
         return 0;
     }
+    // ActionSequence::Update waits out the delay, then passes the elapsed
+    // time since the delay to OnUpdate. At expiry it calls OnEnd.
     virtual void Update(void) {
         if (state == 2) {
             f32 start_delay = delay;

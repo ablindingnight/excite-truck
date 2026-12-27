@@ -202,6 +202,8 @@ struct MemReader : Mp3Reader {
 };
 
 struct FileReader : Mp3Reader {
+    // OpenMp3File needs the file size as well as an open file. A failed info
+    // query closes the file so the caller discards the reader.
     FileReader(const char* path) {
         fp = VFOpenFile(path, "r");
         size = 0;

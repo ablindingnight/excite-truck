@@ -369,6 +369,8 @@ struct Recorder : public RecorderIface {
     virtual void SetRumble(u8 a);
     virtual void PushTiltHistory(void);
 
+    // HybridDriver::Init starts the player's replay buffer at packet zero.
+    // It saves the driver's control settings only when recording.
     Recorder(s32 n) {
         id = n;
         LeagueGetPlayerCount();

@@ -2587,6 +2587,8 @@ void RingVol::GetBounds(RVec3* lo, RVec3* hi) const {
 void RingVol::DrawDebug(void) {
     DrawDebugSphere(&this->frame->pos, this->inner + this->ring, kRed); }
 
+// Obstacle::Init supplies the planes and bounds directly for this shape.
+// It starts with no curves.
 PolyShape::PolyShape(const ValMatrix* a, const PolyPlane* planes, s32 n, const RVec3* lo, const RVec3* hi, f32 f1,
                      f32 f2)
     : CollShape(a, (CollVolume*)0, 'POLY', f1, f2) {

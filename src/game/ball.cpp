@@ -101,6 +101,8 @@ public:
             resetPending = 1;
         }
     }
+    // Ball::Update uses this for a debug drop. The ball starts at the car's
+    // height plus DropHeight with zero velocity at the chosen spot.
     void Drop(void) {
         s16 h;
         V2C xz;

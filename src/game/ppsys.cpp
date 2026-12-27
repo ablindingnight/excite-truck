@@ -358,6 +358,8 @@ static inline void ApplyAcceleration(PSys* sys, const RVec3* acceleration) {
     }
 }
 
+// The driver model, fence ropes and panel volumes step their particles
+// here, then get every point position and the count.
 void PSys::StepAndGetPoints(RVec3* out, s32* point_count, const RVec3& ground_org, const RVec3& ground_up,
                             const RVec3& push, const RVec3&) {
     org = ground_org;
