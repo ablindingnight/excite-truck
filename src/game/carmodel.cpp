@@ -513,6 +513,7 @@ struct DashVtx {
     V2 uv;
 };
 
+// Builds a white vertex at Z zero with the supplied texture coordinates for DrawDashboardOverlay.
 static inline void SetVtx(DashVtx* out, f32 x, f32 y, f32 s, f32 t) {
     DashVtx vtx;
     vtx.point.pos.Set(x, y, 0.0f);

@@ -119,6 +119,7 @@ public:
     ValMatrix wheels[4];   // offset 0x5D8
 };
 
+// Sets the light direction for CarUIScreen::Draw from a fixed vector, reversed and normalized.
 void SetCarUiLight(void) {
     ValVec3 d;
     ValVec3 v;
@@ -149,6 +150,7 @@ void CarUIModel::Reset(void) {
     rideHeight = 0.0f;
 }
 
+// Initializes the model for CarUIScreen::Init and allocates separate front and rear wheel buffers.
 CarUIModel::CarUIModel(void) {
     Reset();
     start = GetElapsedSeconds();
@@ -412,6 +414,7 @@ static inline void CreateLoader(void) {
     gResourceLoaderCount++;
 }
 
+// Removes the idle loader selected by DestroyLoader and shifts later entries down.
 static inline void RemoveIdleLoader(ResourceLoader* loader, ResourceLoader** slot, int index) {
     if (loader) {
         DeleteAsyncResourceSet(loader->set);

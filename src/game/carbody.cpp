@@ -372,6 +372,8 @@ void RegisterCarBodyTunables(void) {
     firstTime = false;
 }
 
+// CarBody::PostRace fades the state colours after a random delay,
+// subtracting a separate random offset from the state time.
 void FadePostRaceCarState(CarStateBlock* state) {
     f32 fade_delay = GetRandomFloatInRange(4, 0.6f, 0.85f);
     f32 fade_offset = GetRandomFloatInRange(4, 0.05f, 0.25f);

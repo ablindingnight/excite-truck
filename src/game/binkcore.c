@@ -902,6 +902,8 @@ s32 BinkDoFrame(StreamPlayer *player) {
     return 0;
 }
 
+// Accounts for time since the last frame end for BinkNextFrame and BinkPause,
+// clearing the timestamp so the interval is counted once.
 void timeframe(StreamPlayer *p, s32 now) {
     s32 lastEnd = p->frameEnd;
     if (lastEnd != 0) {

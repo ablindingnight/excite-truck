@@ -25,6 +25,8 @@ s32 GetRegUserSlot(RegUser* u) {
 
 int IsRegUserListed(const RegUser* u) { return FindRegEntryById(&gCarRegTable, u->regId) != 0; }
 
+// FindCarRegEntry and IsRegUserListed use the first matching ID in the table.
+// A missing ID returns null.
 RegUser* FindRegEntryById(RegTable* table, s32 id) {
     for (int i = 0; i < table->count; i++) {
         if (id == table->items[i]->id) {

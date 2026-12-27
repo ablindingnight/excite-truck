@@ -296,6 +296,8 @@ static inline void Rotate(V2* v, f32 a) {
     v->y = tx * sn + v->y * cs;
 }
 
+// Checks mapped button 12 for the radar in CrushMaster::DrawOverlay.
+// A failed controller read counts as released.
 int IsAButtonHeld(int chan) {
     JoyStatus joy_status;
     int r = 0;
@@ -721,6 +723,8 @@ inline void CrushMaster::Reset(void) {
     prerace_sound_started = 0;
 }
 
+// DrawEffects and DrawOverlay require both the car's active flag and time
+// remaining above the near-zero threshold.
 inline int CrushMaster::IsCarActive(int car) const {
     const CrushCar* c = &cars[car];
     int r = c->active;
@@ -1141,6 +1145,7 @@ inline void CrushTarget::PickTarget(int car, f32 base, f32 max_angle, f32 min_an
     until = dur + gPhysicsTime;
 }
 
+// Supplies DeityCar with the Crush target position, speed and six AI restriction flags.
 inline int CrushSubTaskMgr::GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) {
     CrushTarget* t = &targets[car];
     *flags = kAiNoPit | kAiNoLostTime | kAiNoOffroadLog | kAiNoPass | kAiNoFollow | kAiNoDodge;
@@ -1177,6 +1182,7 @@ inline void CrushTarget::PickSide(int i) {
     PickTarget(i, CalculateSpeedInterpolation(gPhysicsTime), a1, a0);
 }
 
+// ResetDeityRace picks a side for each Crush target and resets b0 to zero and f10 to -1.
 inline void CrushSubTaskMgr::Reset(void) {
     int i;
     for (i = 0; i < nCars; i++) {

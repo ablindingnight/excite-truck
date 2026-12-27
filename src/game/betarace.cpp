@@ -884,6 +884,7 @@ struct RaceTimer {
         timeout_played = 0;
         limit = limit0;
     }
+    // Releases the tick and timeout sounds when BetaMaster destroys its timer.
     ~RaceTimer(void) {
         if (tick) {
             delete tick;
@@ -989,6 +990,8 @@ public:
         }
         return 1;
     }
+    // DrawEffects and IsDone count a car as active only while it is still racing
+    // and the timer has not passed its limit.
     virtual int IsCarActive(int car) const {
         DState* state = GetDeityCar(car)->State();
         int r = 0;
@@ -1031,6 +1034,7 @@ struct StuntKind {
 
 
 struct StuntCIter {
+    // DrawStunts starts at the head of the pending queue. Reverse iteration starts at the tail.
     StuntCIter(StuntQueue* queue, int reverse) {
         list = queue;
         if (!reverse) {
@@ -1383,6 +1387,8 @@ int FinishAnimation::Update(const CarResult* result, const StuntList* stunts, s3
     return state != 4;
 }
 
+// Records the race clock and place for BetaCar::Retire and BetaCar::Finish,
+// then computes the result with a zero-based place index.
 void CarResult::Finish(const BetaCar* beta_car) {
     s32 finish_place;
     clock = beta_car->master->timer.now;
@@ -2793,6 +2799,8 @@ inline int BetaMaster::GetOverlayFlags(int p) {
     return f;
 }
 
+// Forwards a type 1003 volume hit from ResolveShapeContact to the meter
+// if the race car has a BetaCar.
 inline void BetaMaster::OnCarHitVolume(CarBody* race_car, int type, void* other) {
     if (type == 1003) {
         BetaCar* beta_car = CarFor(race_car);
@@ -3084,6 +3092,7 @@ inline void DrawSpin(const RVec3& pos, const ValMatrix* src) {
 
 inline void UseColor(const Color& c) {}
 
+// Blends the pickup colours for BetaMaster::DrawBig one byte at a time.
 inline Color LerpColor(Color a, Color b, f32 t) {
     Color c;
     ((u8*)&c)[0] = Lerp(((u8*)&a)[0], ((u8*)&b)[0], t);
@@ -3457,6 +3466,7 @@ inline void BetaMaster::Restart(void) {
 }
 
 
+// Frees the HUD's bigSnd and bonusSnd sounds during BetaMaster teardown.
 inline CarHud::~CarHud(void) {
     if (bigSnd) {
         delete bigSnd;
@@ -3625,6 +3635,8 @@ inline void BetaMaster::b2Body(SurfBody* event, int car) {
 inline void BetaMaster::Hit(SurfBody* event, int car, const RVec3* unused_impulse) { b2Body(event, car); }
 
 namespace {
+// BetaMaster::Hit gets points only for a matching active token. Taking it
+// hides and deactivates it. Other hits return zero.
 inline f32 Token::TakePoints(Body* collider) {
     if (collider == body && active) {
         active = 0;

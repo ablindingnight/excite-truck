@@ -155,6 +155,7 @@ Corner* AllocateCornerFromPool(void) {
 
 void InitializeCornerPool(void) { gCornerAllocator = new ("corner-alloc") CornerPool("corners"); }
 
+// CleanupRaceSession frees the corner pool if present and clears the global allocator pointer.
 void DestroyCornerPool(void) {
     CornerPool* pool = gCornerAllocator;
     if (pool) {

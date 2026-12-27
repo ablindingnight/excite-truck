@@ -181,6 +181,8 @@ typedef char CreditDescriptorSize[sizeof(CreditTextDescFields) == 0x3C ? 1 : -1]
 typedef char CreditGroupSize[sizeof(CreditFontGroupFields) == 0x60 ? 1 : -1];
 typedef char CreditBackgroundSize[sizeof(CreditBackgroundFields) == 0xD8 ? 1 : -1];
 #endif
+// Sets up the credits background's fire and smoke groups with empty glyph lists
+// and precomputed lifetime and fade factors.
 inline CreditFontGroupFields::CreditFontGroupFields(const CreditTextDescFields& d)
     : desc(d), resource(gArtGet(desc.resource)), glyphs(d.capacity) {
     inverse_lifetime = (1.0f) / MaxF((0.001f), desc.lifetime);
@@ -511,6 +513,8 @@ void CreditsKeyEnabler::Update(void) {
     else done = 1;
 }
 
+// The credits hotkey sets the window result to -1 when skipping is allowed.
+// Otherwise it suppresses the key sound and leaves the key unhandled.
 int CreditsQuitHotkey::Key(int key) {
     if (CanSkipCredits()) {
         SetWidgetWindowResult(-1);

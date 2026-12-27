@@ -84,6 +84,7 @@ void AddPlayers(DAVMap* map) {
     }
 }
 
+// Checks the first n IDs for a match for MapHasVehicle and MapHasDriver.
 BOOL ListContains(s32 id, s32* list, int n) {
     for (int i = 0; i < n; i++) {
         if (id == list[i]) {

@@ -693,6 +693,7 @@ void RADCB_resume_callback(void *handler, void *callback_node) {
     }
 }
 
+// Suspends the handler and cancels its alarm before freeing it for RADCB_unregister_callback.
 void RADCB_free_handler(void *handler) {
     RadCbHandler *h = (RadCbHandler *)handler;
     if (h != 0) {

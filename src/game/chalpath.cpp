@@ -68,6 +68,7 @@ namespace {
 // An event marker on the challenge map ("eventcontrol").
 class EventNode : public UICustomControl {
 public:
+    // Creates an open, unselected contest node with its art and font for PathScreenBuf::Init.
     EventNode(IContest* e) {
         event = e;
         pulse_pending = 0;
@@ -215,6 +216,7 @@ public:
 
 // The challenge map screen (gChallengeScreen).
 struct PathScreenBuf {
+    // Registers the challenge screen for MenuDoChallengeMode and starts Init with level and event at zero.
     PathScreenBuf(int a) {
         gChallengeScreen = this;
         arg = a;
@@ -284,6 +286,7 @@ struct PathScreenBuf {
         }
     }
 
+    // Redraws the challenge screen's event nodes before its level nodes during setup and navigation.
     static void RedrawNodes(void) {
         for (int i = 0; i < gChallengeScreen->numEvents; i++) {
             RedrawEventNode(i);

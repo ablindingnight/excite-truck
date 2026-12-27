@@ -993,6 +993,8 @@ void CheckReadDelta16Bundle(Bundle8011 *bundle, BitReader8011 *reader) {
     reader->count = bitCount;
 }
 
+// Returns the four-byte-aligned bundle size for ExpandBundleSizes,
+// including the minimum count and the blocks across the width.
 s32 getbunsize(s32 minCount, u32 width, u32 valueBits, u32 perBlock) {
     u32 bitsPerValue = valueBits;
     u32 temp;

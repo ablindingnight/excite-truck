@@ -23,6 +23,7 @@ void ClearReplayFlags(void) {
     gReplayPlaying = 0;
 }
 
+// RunReplay locks race results when it turns recording off and unlocks them when it turns recording on.
 void SetReplayRecording(u8 on) {
     gReplayRecording = on;
     if (on) {

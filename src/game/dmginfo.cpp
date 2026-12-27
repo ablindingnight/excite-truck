@@ -29,6 +29,7 @@ struct DmgInfoSlot {
 };
 
 struct DmgCar {
+    // Clears a car's four slots for InitializeDamageSlots, marking each ID unused with -1.
     void Reset(void) {
         int j;
         for (j = 0; j < 4; j++) {

@@ -229,6 +229,8 @@ public:
         }
         return OptionItem::Key(key);
     }
+    // On a UICustom update, plays the queued speaker sample with the pad mask
+    // before updating the option row.
     virtual void Update(void) {
         if (changed) {
             changed = 0;

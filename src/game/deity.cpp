@@ -407,6 +407,7 @@ void OffsetCameraTarget(int slot, int car) {
     }
 }
 
+// ProcessGreenFlagActivation forwards nonzero camera offsets before checking for pause.
 void ApplyPendingCameraOffsets(void) {
     for (int i = 0; i < 4; i++) {
         int car_offset = TakePendingCameraOffset(i);

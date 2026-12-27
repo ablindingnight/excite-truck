@@ -97,6 +97,8 @@ f32 CalculateCameraPitchOffset(int mode, f32 t) {
     }
 }
 
+// For split screen, CalculateCameraFieldOfView scales the tangent of the
+// half angle by 0.4. A single view keeps the input angle.
 f32 ScaleFovForSplitScreen(f32 fov) {
     if (GetPhysViewCount() > 1) {
         f32 half = fov / 2.0f;

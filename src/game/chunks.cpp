@@ -435,6 +435,7 @@ static inline int Dim(u32 c) {
 }
 
 
+// The CarChunks constructor caches the original colour and an opaque, dimmed version for each car.
 void CarChunks::InitColors(void) {
     int i;
     for (i = 0; CarAt(i) != 0; i++) {
@@ -520,6 +521,8 @@ void CarChunks::Step(void) {
 
 void RemapModelTexture(const char* model, int id, const char* tex);
 
+// Loads terrain debris models for CreateChunkSystem and starts with no pieces.
+// Gravity defaults to 2.1 unless the node overrides it.
 TerrainChunks::TerrainChunks(ValueNode* node, const char* base, int inst, const char* remap) {
     LoadModels(base, inst, remap);
     grav = 2.1f;
@@ -669,6 +672,8 @@ void TerrainChunks::Step(void) {
     EndProfileZone();
 }
 
+// Loads wood debris models for CreateChunkSystem and starts with no pieces.
+// Gravity defaults to 1 unless the node overrides it.
 WoodChunks::WoodChunks(ValueNode* node, const char* base, int inst, const char* remap) {
     LoadModels(base, inst, remap);
     grav = 1.0f;

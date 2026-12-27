@@ -153,6 +153,7 @@ void CopyBoneWords(int start, const u32* src, int n) {
     gBoneWordsChanged = 1;
 }
 
+// InitializeGraphicsSystem installs the bone copy routines and resets the matrices to identity.
 void InitializeBoneManager(void) {
     gBoneManager =
         new ("bonemgr") BoneMgr((BoneCopy)CopyBoneVectors, (BoneCopy)CopyBoneMatrices, (BoneCopy)CopyBoneWords);
@@ -205,6 +206,7 @@ BoneCmd* NewBoneMatrixCmd(int start, const ValMatrix* v, int n) {
     return m->NewCmd(start, v, n, sizeof(ValMatrix), 1, 0);
 }
 
+// Packs a, b and the reciprocal of c squared for mrCreateTextureScrollCommand.
 BoneCmd* NewTextureScrollCmd(f32 a, f32 b, f32 c) {
     f32 v[3];
     v[0] = a;
@@ -239,6 +241,8 @@ void ApplyBoneCmd(BoneCmd* c) {
     m->flag = c->flag;
 }
 
+// Applies four billboard vectors along the frame's positive and negative X
+// and Y axes for mrSetBillboardBoneVectors.
 void SetBillboardBoneVectors(const ValMatrix* frame) {
     RVec3 v[4];
     ScaleVector(&v[0], frame->rot.x, 10.0f);

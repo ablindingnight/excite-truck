@@ -57,6 +57,8 @@ struct BoostArea {
     BoostVtx* Vtx(int x, int y) {
         return &verts[Index(x, y)];
     }
+    // The area destructor and BoostMan::Clear release the bound and vertices
+    // together when the bound is present.
     void Free(void) {
         if (bound) {
             MemFreeType1(bound);
