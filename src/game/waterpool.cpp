@@ -558,6 +558,8 @@ WaterPool::~WaterPool(void) {
     delete[] buf;
 }
 
+// Requires squared distance times squared aspect scale below (250 + radius) squared,
+// then tests the pool sphere on screen.
 int WaterPool::IsVisible(void) {
     f32 z = GetViewAspectScale(-1);
     z = Sq(z);

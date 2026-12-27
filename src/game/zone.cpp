@@ -296,6 +296,8 @@ struct ZoneCar {
             combo_milestone_timer.Start();
         }
     }
+    // Starts the miss timer and ends the combo and streak. Outside sudden death
+    // the call to AddTime leaves the time bar unchanged.
     void Miss(void) {
         miss_timer.Start();
         EndCombo();
@@ -533,6 +535,7 @@ struct EventRing {
         }
         return &data[(head + i + cap) % cap];
     }
+    // Returns the tail slot and drops the oldest event if necessary to keep at most seven.
     Entry* Push(void) {
         Entry* entry = &data[tail];
         tail = (tail + 1) % cap;
@@ -1225,6 +1228,7 @@ void Gate::Scale(f32 factor) {
                  Lerp(mid.z, b.z, factor / d));
 }
 
+// Copies the previous gate's posts, t, ground hint and ring fields before ZoneLevel::Build scales the copy.
 Gate& Gate::operator=(const Gate& gate) {
     GateSeg::operator=(gate);
     t = gate.t;
@@ -1749,6 +1753,8 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* zone_car) const {
     }
 }
 
+// Draws score minus timeBonus. With an active bonus timer and bonus over 50,
+// subtracts int(bonus * (1 - progress)) instead.
 void ZoneMaster::DrawScore(int view, ZoneCar* zone_car) const {
     int score = zone_car->score - zone_car->timeBonus;
     if (zone_car->bonus_timer.Active() && zone_car->bonus > 50) {
@@ -1758,6 +1764,8 @@ void ZoneMaster::DrawScore(int view, ZoneCar* zone_car) const {
     DrawScoreOverlays(GetViewCar(view), score);
 }
 
+// Blends the missed flag using squared miss progress only while the miss timer is active
+// and the time-missed timer is inactive.
 void ZoneMaster::DrawMissedFlag(int p, ZoneCar* zone_car) const {
     if (!zone_car->time_missed_timer.Active() && zone_car->miss_timer.Active()) {
         TextElem* text_elem = mainLyt->Find("missed_start");

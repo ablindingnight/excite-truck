@@ -174,6 +174,7 @@ UIContext* CreateUIContext(const ValMatrix* xform, f32 alpha) {
 
 void DeleteUIContext(UIContext* context) { delete context; }
 
+// Creates a UI context with an identity transform, full alpha and both scales set to one.
 UIContext* CreateIdentityUIContext(void) {
     ValMatrix xf;
     xf.rot.Identity();

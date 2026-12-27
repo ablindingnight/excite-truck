@@ -194,6 +194,8 @@ static inline float InlineWidgetInterpolate(float first, float last, float posit
 // model about Y and fits it to the widget's rectangle. Every member is inline, so the copies follow the TU's code.
 class ModelView : public MenuCustomView { // allocation tag "def_ui_model"
 public:
+    // Starts the model preview at angle zero. Loads the model if present and sets speed to
+    // two pi divided by param0 when nonzero, otherwise zero.
     ModelView(UIDesc* desc) {
         resource = -1;
         angle = (0.0f);
@@ -882,6 +884,7 @@ void UIArrowButton::Update(void) {
         period = (0.3f);
     }
 }
+// Keeps the float pointer, range, option count and direction for Step.
 ArrowBtn::ArrowBtn(int x, int y, float* watched, int option, int mode, gArtSet* handle, float low, float high)
     : UIArrowButton(x, y, handle) {
     this->watched = watched;
@@ -2789,6 +2792,7 @@ void MenuGrid::PointerMove(int x, int y) {
         }
     }
 }
+// Stores the image position and kind, takes ownership of the child and marks the button dirty.
 UIImageButton::UIImageButton(int x, int y, int kind, int dx, int dy, UIImage* child)
     : UIWidget(x, y, x + dx, y + dy, kind) {
     posX = x;

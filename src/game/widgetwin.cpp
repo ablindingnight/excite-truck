@@ -102,6 +102,7 @@ void PresentWindowCloseFrames(void) {
     } while (i++ < 3);
 }
 
+// Ticks the open windows, skipping the active one unless all is nonzero.
 void TickOpenWindows(int all) {
     int i;
     for (i = 0; i < 16; i++) {

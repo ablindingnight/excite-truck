@@ -32,6 +32,7 @@ class ValueNode;
 class AchSchedule {
 public:
     AchSchedule(ValueNode* node);
+    // Frees the schedule's level array and clears its pointer and count.
     ~AchSchedule(void) {
         if (levels != NULL) {
             delete[] levels;

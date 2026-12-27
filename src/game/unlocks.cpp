@@ -206,6 +206,7 @@ int GetUnlockableCount(void) {
     return gUnlockables.count;
 }
 
+// Returns the special chassis name from the unlock requirement, or null if none is found.
 const char* GetSpecialChassis(const char* name) {
     UnlockReq* req = FindUnlockReq(name);
 

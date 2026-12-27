@@ -148,6 +148,8 @@ int RequestAIYield(AIDriver* driver, int car, int v) {
     return r;
 }
 
+// Reads talk.f1 from the connected driver indexed by car, or returns zero.
+// The driver argument d is unused.
 int GetAIYieldState(AIDriver* d, int car) {
     AIDriver* driver = gAiDrivers[car];
     if (driver && driver->connected) {

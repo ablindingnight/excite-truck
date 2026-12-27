@@ -102,6 +102,7 @@ public:
         }
         return Lerp(a, b, t);
     }
+    // Reads three comma-separated floats into a vector. Calls GamePanic if fewer than three convert.
     virtual ValVec3 GetVec3(const char* key) {
         ValVec3 v;
         const char* s = GetValue(key);
@@ -110,6 +111,7 @@ public:
         }
         return v;
     }
+    // Reads a point from two comma-separated floats. Calls GamePanic unless both convert.
     virtual ValPoint GetPoint(const char* key) {
         ValPoint v;
         const char* s = GetValue(key);
@@ -220,6 +222,7 @@ public:
 
 class ValueNodeStatic : public ValueNodeImpl {
 public:
+    // Initializes the shared empty value node with empty names, no pairs, no parent and no file.
     ValueNodeStatic(void) {
         name = "";
         parentName = "";

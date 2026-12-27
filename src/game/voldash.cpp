@@ -88,6 +88,8 @@ void DecreaseVolumeDashValue(int row) {
     }
 }
 
+// Applies music volume to the player and race, sets effects volume, writes both options
+// and updates the dash sound volume.
 void SaveVolumeDashVolumes(void) {
     SetMusicPlayerVolume(gVolumeDashMusicVolume);
     SetRaceMusicVolume(gVolumeDashMusicVolume);

@@ -98,6 +98,7 @@ void Wheel::Init(BodyDesc* bd) {
 }
 
 
+// After the rigid body draw state, stores the car, wheel index, spin about the wheel's X axis and live flag.
 void Wheel::FillDrawState(u8* buf) {
     RigidBody::FillDrawState(buf);
     WheelPose* p = (WheelPose*)(buf + draw_state_offset);
@@ -173,6 +174,7 @@ void Wheel::Update(void) {
     }
 }
 
+// Transforms the collision volume at the new pose, then copies both velocities and the car's first hint.
 void Wheel::InitLoose(const ValMatrix* pose, const RVec3* linear_velocity, const RVec3* angular_velocity,
                       const s16* hint) {
     mtx = *pose;
@@ -190,6 +192,7 @@ s32 Wheel::GetPacketSize(const RPacket* packet) {
     return n;
 }
 
+// Writes the live byte and appends the 32-byte rigid body packet only when live.
 s32 Wheel::FillPacket(RPacket* packet) {
     u8* b = (u8*)packet;
     b[0] = live;

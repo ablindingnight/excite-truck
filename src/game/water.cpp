@@ -66,6 +66,7 @@ struct IdxTable {
 // The shared reflection cube (0x1B8).
 struct Skybox {
     Skybox(const char* sunTex);
+    // At the last skybox release, destroys all six face entries and forgets the sun texture unless its handle is -2.
     ~Skybox(void) {
         for (int i = 0; i < 6; i++) {
             DestroyTextureEntry(faces[i]);
@@ -325,6 +326,8 @@ void ReflectWaterCamera(const ValMatrix* cam, f32 fov) {
     }
 }
 
+// Mirrors the camera about waterHeight by reflecting position and all three axes in Y.
+// The up argument is unused.
 void EnvBase::Mirror(ValMatrix* out, const ValMatrix* in, const ValVec3& up) {
     *out = *in;
     out->rot.x.y *= -1.0f;
@@ -334,6 +337,7 @@ void EnvBase::Mirror(ValMatrix* out, const ValMatrix* in, const ValVec3& up) {
     out->pos.y = out->pos.y + 2.0f * waterHeight;
 }
 
+// Creates a WaterEnvMap. Its IsValid always returns one, so the deletion branch is skipped.
 EnvBase* CreateWaterEnvMap(void) {
     EnvBase* e = new ("waterenvmap") WaterEnvMap;
     if (e && !e->IsValid()) {
@@ -573,6 +577,8 @@ void WaterEnvMap::Render(const ValMatrix* cam, f32 fov) {
     SetRenderCamera(&save);
 }
 
+// Creates a water system for one player. A missing gen_water.tex leaves it invalid,
+// so the factory deletes it and returns null.
 WaterBase* CreateWaterSystem(void) {
     WaterBase* w = new ("water_quad") WaterSystem;
     if (w && !w->IsValid()) {

@@ -173,6 +173,8 @@ void UpdateActionSequencesAndRumble(void) {
     UpdateRumbleSound();
 }
 
+// Clears the rumble position and time, then stops the action sequences.
+// UpdateRumbleSound stops the sound when no time remains.
 void StopActionSequencesAndRumble(void) {
     gRumbleSound.pos.x = 0.0f;
     gRumbleSound.pos.y = 0.0f;
@@ -749,6 +751,7 @@ public:
         }
     }
 
+    // Sets the morph group position if there is a group, otherwise the indexed world morph weight.
     void Set(f32 t) {
         if (group) {
             SetMorphGroupPosition(group, t);
@@ -1141,6 +1144,7 @@ public:
     FixedSimpleArray<SurfEntry, 32> entries;  // offset 0x24
 };
 
+// Removes an entry when its body matches. The scan skips the last entry moved into its place.
 inline void SurfaceChange_ASE::Removed(SurfBody* body) {
     for (int i = 0; i < entries.Count(); i++) {
         if (entries[i].obj == body) {
@@ -1202,6 +1206,7 @@ namespace {
 class TimedEvent_ASE : public ActionSequenceEvent {
 public:
     TimedEvent_ASE(void) { state = 0; }
+    // Readies the event with start time zero. Delay defaults to zero seconds and length to five.
     virtual int Load(ValueNode* node) {
         state = 1;
         start = 0.0f;
@@ -1268,6 +1273,8 @@ public:
     }
     virtual void OnStart(void) { last = -1; }
     virtual void OnWait(void) {}
+    // Forces lightning when the rounded number of intervals since the delay changes.
+    // OnStart sets the previous value to -1.
     virtual void OnUpdate(f32 t) {
         int n = Round(t / interval);
         if (n != last) {
@@ -1345,6 +1352,7 @@ public:
 
 Obstacle_ASE::Obstacle_ASE(void) : state(0) {}
 
+// With nonzero state, unregisters the race listener and resets state and group ID.
 Obstacle_ASE::~Obstacle_ASE(void) {
     if (state) {
         state = 0;
@@ -1682,6 +1690,7 @@ Text_ASE::Text_ASE(void) : state(0) {}
 
 Text_ASE::~Text_ASE(void) { state = 0; }
 
+// Readies the text event. Length defaults to five seconds and title and text to empty strings.
 int Text_ASE::Load(ValueNode* node) {
     length = node->GetFloat("length", 5.0f);
     SafeStrCopy(title, node->GetString("title", ""), 0x40);  // 64 bytes including NUL

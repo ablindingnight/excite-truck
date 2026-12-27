@@ -324,6 +324,7 @@ VoiceSoundMixer::VoiceSoundMixer(void) {
     voices = 0;
 }
 
+// Sets the global mixer, clears 512 voice slots and calls InitDtk even when OptNoSound sets volume scale to zero.
 int VoiceSoundMixer::Begin(void) {
     gVoiceVolumeScale = OptNoSound() ? 0.0f : 1.0f;
     gVoiceSoundMixer = this;

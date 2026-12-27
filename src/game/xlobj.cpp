@@ -252,6 +252,7 @@ struct TexEntry {
         head = 0;
         prio = priority;
     }
+    // Sets the decal texture and stores its name pointer. A -2 result calls GamePanic only for a nonempty name.
     void SetName(const char* n) {
         tex = -2;
         tex = LoadTex(n);
@@ -450,6 +451,8 @@ void FillFanCellItems(s16 size) {
 
 int CompareTexEntryPrio(const void* a, const void* b) { return (*(TexEntry**)a)->prio - (*(TexEntry**)b)->prio; }
 
+// Registers triangle and fan stats, creates the fan allocator and clears the racing line
+// texture entries, tree shadow list and road object pointer.
 void InitXLObjects(void) {
     AddTedashStat("xlobj-tris", &gXlObjTriangleCount);
     AddTedashStat("xlobj-fans", &gXlObjFanCount);

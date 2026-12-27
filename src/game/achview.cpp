@@ -145,6 +145,7 @@ public:
         shown = 0;
         levelNum = 5;
     }
+    // Unloads the trophy model if present and always forgets its environment texture.
     virtual ~AchievementTrophyModel(void) {
         if (handle != -1) {
             mrModelUnload(handle);
@@ -311,6 +312,7 @@ static inline void SetTrophy(AchievementTrophyModel* m, s32 cat, s32 level) {
 // The trophy's menu widget: the viewer, the level and its caption.
 class TrophyController : public UICustomControl {
 public:
+    // Stores the view and category, sets level and shownLevel to lvl and starts with empty text.
     TrophyController(AchievementTrophyModel* v, s32 cat, s32 lvl) {
         view = v;
         category = cat;
@@ -851,6 +853,8 @@ inline void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t) {
 
 inline f32 TrophyDotProduct(const ValVec3* a, const ValVec3* b) { return PSVECDotProduct(a, b); }
 
+// Interpolates the trophy view direction toward the controller vector with a factor of
+// min(1, 4.1 * dt). Turn updates the rotation afterward.
 inline void smooth_trophy_view_direction(Mat3* rot, ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t) {
     f32 s = 4.1f * t;
     f32 k = MinF(1.0f, s);

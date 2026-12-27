@@ -1409,6 +1409,7 @@ void UISetMenuIndex(s32 menu_index) {
     }
 }
 
+// Returns the menu index or zero for an unmatched cursor ID. Calls GamePanic without an active window.
 s32 UIGetMenuIndex(void) {
     Window* w = GetActiveWidgetWindow();
     if (w != 0) {
@@ -1625,6 +1626,8 @@ inline void CvsImage::DrawFrame(int x, int y, unsigned int frame) {
     if (value != 0) AlphaBlitCanvasToCurrent(value, x, y - frameHeight * rem);
 }
 
+// Uses canvas width and one frame's height for the hit rectangle at (x, y).
+// Both are zero with no canvas.
 inline void CvsImage::Rect(int x, int y, int* left, int* top, int* right, int* bottom) {
     int width;
     *left = x;
