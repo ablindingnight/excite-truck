@@ -170,6 +170,8 @@ void InitializeRenderer(void) {
     }
 }
 
+// Removes the render option callback and resets its handle only when options are loaded.
+// Calls mrModelEnd either way.
 void ShutdownRenderState(void) {
     if (AreOptionsLoaded()) {
         RemoveOptionCallback(gRenderOptionCallback, render_options_changed);
@@ -439,6 +441,7 @@ void FillScreen(u32 color) {
     End2DDraw();
 }
 
+// Ignores the color and calls DebugPrint only if the warning flag was clear.
 void mrFullscreenAdd(u32) {
     if (gFullscreenAddWarned) {
         return;
@@ -694,6 +697,7 @@ void* DrawListWrapper::operator new(size_t size, const char* tag) {
     return p;
 }
 
+// Returns the wrapper to the pool. The last user deletes the pool and clears the pool pointer.
 void DrawListWrapper::operator delete(void* p) {
     gDrawListWrapperPool->Free(p);
     if (--gDrawListWrapperPoolUsers == 0) {

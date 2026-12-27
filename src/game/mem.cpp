@@ -182,6 +182,8 @@ int InitializeMemorySystem(u32 unused) {
 
 void VerifyHeap(void* p);
 
+// Shuts down both stack heaps, then clears the MEM1 base and initialization flag.
+// VerifyHeap is empty.
 void ShutdownMemorySystems(void) {
     gMem1Heap.Shutdown();
     gMem2Heap.Shutdown();
@@ -244,6 +246,8 @@ void* operator new(size_t size, const char* name) { return MemAllocTyped(name, s
 
 void* operator new[](size_t size, const char* name) { return MemAllocTyped(name, size, 0); }
 
+// Enabled allocations use type 3 and the default name or <unknown>.
+// With memory disabled, GamePanic does not return.
 void* operator new(size_t size) {
     if (gMemEnabled) {
         return MemAllocTyped(gDefaultNewName ? gDefaultNewName : "<unknown>", size, 3);
@@ -568,6 +572,8 @@ void LightStack::Free(void* p, int type) {
     Collapse();
 }
 
+// Rounds s up to a multiple of 64 and subtracts it from size. Returns base plus that offset
+// only if the offset exceeds used, or zero otherwise.
 void* LightStack::Avail(u32 s) {
     s32 a = MemAlignUp(s, 64);
     if (used < size - a) {

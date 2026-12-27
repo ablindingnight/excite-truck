@@ -562,6 +562,7 @@ int ProcessMultiplayerEventChoice(s32* track, s32* eve, s32* difficulty) {
     return 0;
 }
 
+// Ends the dialog with result -1 if controller 0 or 1 is missing. Otherwise keeps polling.
 int ExitIfControllerMissing(s32* result) {
     if (AreFirstTwoControllersConnected() == 0) {
         *result = -1;

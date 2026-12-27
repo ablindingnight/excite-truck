@@ -167,6 +167,7 @@ struct McMsg {
 namespace {
 class MemCardDialogBg : public IMcDialog {
 public:
+    // Starts the memory card dialog background with both images and both fonts cleared and fade at zero.
     MemCardDialogBg(void) {
         image = 0;
         image2 = 0;
@@ -397,6 +398,8 @@ public:
         }
         bgShown = 1;
     }
+    // Both paths clear open and request kUISoundUnprsnt.
+    // Only the path without a layout closes the background.
     virtual void Close(void) {
         open = 0;
         if (!layout) {

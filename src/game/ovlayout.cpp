@@ -431,6 +431,7 @@ public:
 class ResizeHandler : public EditHandler {
 public:
     virtual u32 Color(void) { return 0xFF0000FF; }
+    // Moves the art position by the drag delta and subtracts the same delta from width and height.
     virtual void Drag(const V2* drag_delta, ElemBase* target) {
         ArtElem* art_elem = (ArtElem*)target;
         art_elem->pos.x += drag_delta->x;
@@ -466,6 +467,7 @@ public:
         return colors[idx];
     }
     virtual u32 HoverColor(void) { return Color() & 0xFF7F7F7F; }
+    // Adds horizontal drag to the selected color byte and clamps it to 0 through 255.
     virtual void Drag(const V2* drag_delta, ElemBase* target) {
         u8* channel = (u8*)&((T*)target)->color + idx;
         f32 dx = drag_delta->x;
@@ -1143,6 +1145,8 @@ void DrawArtElem(const ArtElem* art, u32 color, s32 tex) {
     }
 }
 
+// With both the named Gart element and art handle, the draw request passes the part
+// to DrawArtPictureRect, which skips a missing picture.
 void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int part) {
     GartElem* b = layout->FindGart(box);
     gArtSet* art = layout->FindSet(set);

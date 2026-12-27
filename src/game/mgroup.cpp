@@ -49,6 +49,7 @@ void AddMorphRegions(MorphRegion** head, ValueNode* node, const char* key, Value
 void ClearMorphRegions(MorphRegion** head);
 
 struct MorphGroup {
+    // Copies the name and adds regions from the node. Starts with no next group and t at zero.
     MorphGroup(ValueNode* node, ValueTable* regionTable) {
         SafeStrCopy(name, node->GetValue("name"), sizeof(name));
         regions = NULL;

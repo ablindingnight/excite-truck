@@ -398,6 +398,7 @@ void PanelVol::Update(void) {
     Transform();
 }
 
+// Fills the rigid body draw state first, then writes the model, part and car to the panel pose.
 void PanelVol::FillDrawState(u8* buf) {
     RigidBody::FillDrawState(buf);
     PanelPose* draw_state = (PanelPose*)(buf + draw_state_offset);

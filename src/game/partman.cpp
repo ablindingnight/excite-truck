@@ -526,6 +526,7 @@ s32 FindNextBucketTexture(SysList* buckets, int bucket_index, s32 tex) {
     return -2;
 }
 
+// Tests the particle systems in order and stops at the first matching texture.
 static inline bool ContainsTexture(PartSys* const* items, int n, s32 tex) {
     bool found = false;
     for (int k = 0; !found && k < n; ++k) {
@@ -607,6 +608,7 @@ void SortPartSysByPriority(SysList* all) {
     }
 }
 
+// Scales the direction per axis. The emission scale multiplies the random spread on each axis and the kick on y.
 void CalcParticleVelocity(ValVec3* out, const ValVec3* dir, const ValVec3* spread, const ValVec3* scale, f32 kick,
                           f32 emission_scale) {
     out->x = dir->x * scale->x + emission_scale * GetRandomFloatInRange(0, -spread->x, spread->x);
@@ -767,6 +769,8 @@ void PartSys::EmitWithAlpha(const ValVec3* pos, const ValVec3* dir, f32 alphaSca
     }
 }
 
+// After CanEmit succeeds, Add receives scaled spread and kick, zero angular velocity
+// and an alpha scale of one. Only type 2 stores angular velocity.
 void PartSys::EmitEffect(const ValVec3* pos, const ValVec3* dir, f32 scale) {
     if (CanEmit()) {
         ValVec3 velocity;

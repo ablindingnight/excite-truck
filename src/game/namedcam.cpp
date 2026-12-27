@@ -194,6 +194,8 @@ void ClearNamedCamTransitions(void) {
     }
 }
 
+// Updates the live pose and field of view from active transition 0 before copying them.
+// A completed transition or a reversed clock selects the endpoint.
 void GetCurrentNamedCamPose(ValMatrix* out, f32* fov) {
     if (gNamedCamTransitions[0].active) {
         InterpolateCameraPose(&gLiveNamedCam.pose, &gLiveNamedCam.fov, 0);

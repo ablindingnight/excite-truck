@@ -125,6 +125,7 @@ class ClosureOverlay : public EndOverlay {
 public:
     ClosureOverlay(void) { Reset(); }
     virtual void Enter(void);
+    // Clears the done flag and resets all four player times and the end time to kOverlayNoTime.
     virtual void Reset(void) {
         done = 0;
         for (int i = 0; i < 4; i++) {
@@ -1176,6 +1177,7 @@ inline ArenaIntroOverlay::~ArenaIntroOverlay(void) {}
 
 inline int ArenaIntroOverlay::IsFullScreen(void) { return 1; }
 
+// Deletes the layout if present and calls gArtForget for both the popup and the results art.
 inline ResultsOverlay::~ResultsOverlay(void) {
     if (layout) {
         delete layout;

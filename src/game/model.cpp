@@ -409,6 +409,7 @@ void ReleaseModelSurfaces(void* res, void* info) { ForEachModelPrim((ModelInfo*)
 
 MExtra* FindExtraByTag(ModelInfo* info, u32 tag);
 
+// Returns the model's SPHL data starting at the extra's n field, or zero if the tag is missing.
 MSphere* GetModelSpheres(ModelInfo* info) {
     MExtra* x = FindExtraByTag(info, 'SPHL');
     if (x) {
@@ -1023,6 +1024,7 @@ void DrawAllTexPriorities(void) {
     gModelQueueing = 0;
 }
 
+// Uses the default light set to draw the priority bin. Only priority 9 clears the surface nodes afterward.
 void DrawModelPriority(int pri) {
     UseDefaultLightSet();
     DrawTexPriorityBin(pri);
@@ -1112,6 +1114,7 @@ void mrDrawScrollingModelInRange(s32 i, const ValMatrix* frame, s32 cull_mode, f
     SwapCullMode(saved);
 }
 
+// Stores mode 1 for zero and mode 2 otherwise. WorldBeginCommon passes zero.
 void fn_802C8218(int on) {
     int mode = 1;
     if (on) {

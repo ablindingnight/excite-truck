@@ -172,6 +172,8 @@ PathMover* CreatePathGroup(const char* object, const char* path) { return gPathM
 inline PathGroup::~PathGroup(void) { delete[] data; }
 
 
+// Takes the maximum follower length starting at zero. For negative speed, Start reads this
+// before selecting the new paths.
 inline f32 PathGroup::Length(void) {
     f32 r = 0.0f;
     for (int i = 0; i < count; i++) {

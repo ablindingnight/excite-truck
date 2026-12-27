@@ -303,6 +303,7 @@ void BlendCarContact(int car, int i, const RVec3* pt, const RVec3* n) {
     cs->nrm[i] = nrm;
 }
 
+// Supplies the mass, contact, cross contact and Cx arrays and the number of entries in use.
 void GetMassListArrays(MassSet** m, ContactSet** cs, CrossSet** cc, CxEntry** cx, s32* n) {
     *m = gMassLists;
     *cs = gContactSetLists;

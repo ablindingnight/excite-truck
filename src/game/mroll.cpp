@@ -630,6 +630,7 @@ ColorPick::ColorPick(u32* rgb, s32* sel, CarUIScreen* scr) : MenuWidgetBase(1) {
     label[0] = 0;
 }
 
+// Copies the result and returns one when done. Otherwise returns zero without writing it.
 int PollRollCallDone(int* out) {
     if (gRollCallDone) {
         *out = gRollCallResult;
@@ -644,6 +645,7 @@ int GetRollCallPlayerCount(void) { return CountActivePlayers(); }
 
 void GetRollCallPlayer(int id, u32* car, u32* color, s32* slot) { GetPlayerInfoByIndex(id, car, color, slot); }
 
+// Returns one only if controllers 0 and 1 are both connected.
 int AreFirstTwoControllersConnected(void) {
     int r = 0;
     if (GetControllerConnectionStatus(0) && GetControllerConnectionStatus(1)) {
@@ -787,6 +789,7 @@ void ColorPick::Draw(void) {
 void CarSel::Enter(void) { Refresh(); }
 
 
+// Refreshes and returns one only when active on the last key channel. Otherwise returns zero.
 int CarSel::Key(int key) {
     if (*this->slot != GetLastKeyChannel() || !this->active) {
         return 0;
@@ -799,6 +802,7 @@ int CarSel::Key(int key) {
 const char* CarPicker::Current(void) { return name; }
 
 
+// Advances the index, wraps to zero at the list count and calls Select.
 void CarPicker::Next(void) {
     this->index++;
     if (this->index >= this->list->Count()) {
@@ -815,6 +819,7 @@ void CarPicker::Prev(void) {
     this->Select();
 }
 
+// Returns the current car's unlocked value from the list or zero if the index is out of range.
 int CarPicker::Unlocked(void) {
     s32 i = index;
     if (i >= 0 && i < list->Count()) {

@@ -56,6 +56,7 @@ struct ModelSlot {
 };
 
 struct ModelPool {
+    // Creates the load pool with max_loads and slotSize, allocates n model slots and starts time at zero.
     ModelPool(s32 n, s32 max_loads, s32 slotSize) {
         count = n;
         max = max_loads;

@@ -303,6 +303,7 @@ void ReleaseMList(MList* list) {
 
 void AddMListObject(MList* m, TrackInst* o) { m->objs[m->numObjs++] = o; }
 
+// Clears the hide bit 0x40 for on and sets it for off. Link hides both pieces.
 void SetMListPieceVisible(MList* list, int piece_index, int on) {
     if (on) {
         list->c.p[piece_index].flags &= ~0x40;
@@ -397,6 +398,7 @@ void HideMListPiece(MList* list, int piece_index) {
     ((RenderCtx*)gScratchBuffer)->vis[k] = 0;
 }
 
+// Rejects negative indices. Tests scratch visibility at b.n + a.n + piece_index + 1 otherwise.
 int IsMListPieceVisible(MList* list, int piece_index) {
     if (piece_index < 0) {
         return 0;

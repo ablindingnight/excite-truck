@@ -679,6 +679,7 @@ public:
         AddVec3(&at, mtx.pos, *local_offset);
         OnHit(&push, &at, 100, 0);
     }
+    // Applies the pose to the collision volume, sets both velocities and wakes the obstacle.
     virtual void SetState(const ValMatrix* pose, const RVec3& linear_velocity, const RVec3& angular_velocity) {
         mtx = *pose;
         CollVolume::Transform();
@@ -774,6 +775,7 @@ void FencePole::Init(BodyDesc* d) {
     }
 }
 
+// Creates the fence rope system only when there are fence poles. Passes 5n, 5n - 1 and n for n poles.
 void CreateObstacleParticles(void) {
     s32 n = gFencePoleCount;
     if (n > 0) {

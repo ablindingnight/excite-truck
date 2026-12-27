@@ -55,6 +55,7 @@ inline void SwapAt(T* a, u32 i, u32 j) {
     a[j] = t;
 }
 
+// Swaps each entry except the last with a randomly chosen later entry.
 template <class T>
 void Shuffle(T* a, int n) {
     for (int i = 0; i < n - 1; i++) {
@@ -136,6 +137,7 @@ struct MatPlacer {
     void InitializeFromConfig(ValueNode* node, int index);
     void Rebuild(void);
     int NumPlacers(void) const { return placers.count; }
+    // Sums the placer weights. An empty list gives zero.
     int TotalWeight(void) {
         int total = 0;
         for (int i = 0; i < placers.count; i++) {
@@ -505,6 +507,8 @@ MatPlacer** LayerList::At(int i) {
     return &this->data[i];
 }
 
+// A valid layer receives both output pointers. An invalid layer leaves both outputs
+// untouched and calls the silent DebugPrint.
 void ExtractTweakersFromLayer(SimpleArray<ObjItem>* out, u8** clumpy, SetPlacer* set, int layer) {
     if (layer >= 0 && layer < set->layers.count) {
         set->layers.data[layer]->GetTweakers(out, clumpy);

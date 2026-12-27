@@ -108,6 +108,7 @@ int PathFollower::HasPath(const char* name) {
     return 0;
 }
 
+// Returns zero at or above count. The path lookup has no lower bound check.
 RecPath* PathFollower::GetPath(int i) {
     PathFile* path_file = file;
     if (i < path_file->count) {

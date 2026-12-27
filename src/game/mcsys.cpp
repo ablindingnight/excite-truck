@@ -221,6 +221,7 @@ int SaveMemCard(void) { return MemCardSystemSave(); }
 // Empty in the game. Called at start-up (app) and before MemCardSystemLoad (mmain, profile).
 void MemCardSystemPrepare(void) {}
 
+// Adds the chunk sizes to 0x20D0 and rounds the total file size up to a multiple of 0x2000.
 u32 GetMemCardFileSize(void) {
     s32 total = 0x20D0;
     for (int i = 0; i < gMemCardChunkCount; i++) {
