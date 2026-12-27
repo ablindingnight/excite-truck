@@ -320,6 +320,8 @@ void EnableAwardsForCar(int car) {
     EnableCarAwards(car);
 }
 
+// When awards are enabled, disables them for every slot from zero
+// through the highest slot assigned a real car type.
 void DisableHumanAwards(void) {
     if (Disabled()) {
         return;
@@ -359,6 +361,8 @@ void ShutdownAwards(void) {
     FreeStatsModule();
 }
 
+// Passes the place to the finish stat and to PushFinishPlace while
+// awards are enabled and the car is still active for awards.
 void RecordFinishPlace(int car, long place) {
     if (Disabled()) {
         return;

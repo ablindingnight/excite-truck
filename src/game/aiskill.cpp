@@ -92,6 +92,8 @@ char* BuildDifficultyKey(char* buf, int lvl, const char* key) {
     return buf;
 }
 
+// Checks whether any difficulty supplies the key. GetSkillTableValue
+// checks for the full set only after finding at least one.
 int CheckHasKey(ValueNode* node, const char* key) {
     char buf[32];
     for (int i = 0; i < 3; i++) {

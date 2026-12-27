@@ -69,6 +69,8 @@ u8 gAnimStreamBufferUsed[8];  // buffer in use
 s32 gAnimLoadErrorCount;    // load error throttle
 StreamBuf* gAnimStreamBuffers[8];
 
+// Claims the first unused animation stream buffer. If all eight are
+// busy, the caller clears the instance's resource and returns.
 StreamBuf* AllocAnimStreamBuffer(void) {
     for (int i = 0; i < 8; i++) {
         if (!gAnimStreamBufferUsed[i]) {
@@ -79,6 +81,8 @@ StreamBuf* AllocAnimStreamBuffer(void) {
     return 0;
 }
 
+// Returns an animation buffer to the pool by clearing its used flag.
+// An address outside the pool triggers GamePanic.
 void release_buffer(StreamBuf* buffer) {
     for (int i = 0; i < 8; i++) {
         if (gAnimStreamBuffers[i] == buffer) {

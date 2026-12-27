@@ -436,6 +436,8 @@ ControlsTable::ControlsTable(int controller) : UITable(18, 2, gControlsTableWidt
     Fill();
 }
 
+// Marks every cell of the newly selected controls row with flag 1
+// and keeps the existing text. An out-of-range row is ignored.
 void ControlsTable::HighlightRow(int selectedRow) {
     if (selectedRow >= 0 && selectedRow < used) {
         int column = cols;
@@ -446,6 +448,8 @@ void ControlsTable::HighlightRow(int selectedRow) {
     }
 }
 
+// Clears the highlight flag on every cell of the old controls row
+// before the selection moves. The cell text stays the same.
 void ControlsTable::UnhighlightRow(int selectedRow) {
     if (selectedRow >= 0 && selectedRow < used) {
         int column = cols;

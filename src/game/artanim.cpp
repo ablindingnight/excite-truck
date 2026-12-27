@@ -182,6 +182,8 @@ u32 ParseJustifyFlags(const char* text) {
     return flags;
 }
 
+// Tests for a float key and copies its value only when given an output
+// pointer. A missing key leaves the animation's computed length intact.
 int ReadArtNodeFloat(ValueNode* n, const char* key, f32* out) {
     if (n && n->Has(key)) {
         if (out) {

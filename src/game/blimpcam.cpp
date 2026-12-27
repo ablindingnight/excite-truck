@@ -143,6 +143,8 @@ void UpdateFlyCam(void) {
     TurnEuler(&gFreeCamPose.rot, pitchE);
 }
 
+// Only blimp modes 3 and 4 use the independent camera. Entering
+// either from outside that pair resets the free camera pose.
 BOOL IsIndependentBlimpCameraMode(s32 x) {
     switch (x) {
         case 3:

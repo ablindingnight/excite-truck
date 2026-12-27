@@ -166,6 +166,8 @@ struct CoinCar {
 namespace {
 struct Coins {
     Coins(void);
+    // When coins are enabled, releases any remaining coin object before
+    // freeing the pickup manager and clearing the enabled flag.
     ~Coins(void) {
         if (enabled) {
             if (obj) {
@@ -376,6 +378,8 @@ public:
             StopSound(transitionSnd);
         }
     }
+    // Releases the finish animation and all three sounds. Clearing the
+    // pointers lets the destructor repeat the overlay cleanup safely.
     void Release(void) {
         if (anim) {
             delete anim;
@@ -964,6 +968,8 @@ public:
     virtual void Hit(Body* body, int car);
     virtual void Impulse(Body* unused_body, const RVec3* unused_point);
     BetaCar* CarFor(CarBody* race_car) { return &cars[race_car->index]; }
+    // The finish screen is done only when every player animation has
+    // reached state 4. An empty player list also counts as done.
     int AllDone(int n) const {
         int i;
         for (i = 0; i < n; i++) {
@@ -1877,6 +1883,8 @@ void BetaCar::DrawHud(ILayout* layout, int view) const {
     DrawLapTitleOverlay(id);
 }
 
+// Draws the replay's stunt list before the score. Active cars show
+// the rounded running value and other cars show their final total.
 void BetaCar::DrawResults(ILayout* layout, int view) {
     s32 pts = Round(shown);
     DrawStunts(this, layout, view);
@@ -2763,6 +2771,8 @@ inline void BetaMaster::Update(void) {
     }
 }
 
+// An active tutorial uses its own overlay flags. Otherwise the player
+// count selects the flags and bit 0x40 is cleared.
 inline int BetaMaster::GetOverlayFlags(int p) {
     int f;
     if (IsTutorialTaskActive()) {

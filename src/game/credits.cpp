@@ -396,6 +396,8 @@ CreditBackgroundFields::~CreditBackgroundFields() {
 
 CreditBackgroundFields* GetCreditBackground(void) { return gCreditBackground; }
 
+// Places fire at the credits text cursor and smoke five screen units
+// above it. No particles spawn here while UI frame time is near zero.
 void SpawnCreditsFire(f32 x, f32 y) {
     if (FAbs(GetUIFrameTime()) <= FLT_EPSILON) return;
     f32 screenX, screenY;
@@ -560,6 +562,8 @@ void CreditsFadeInTick(int which, f32* out, f32 t) {
     }
 }
 
+// Runs the centered credits fade dialog with the fade_in animation.
+// At state 2 the tick callback skips the close sound and ends the dialog.
 void FadeInCredits(void) {
     MenuItem items[]={
       MenuItem(StartCreditsFadeIn),
@@ -580,6 +584,8 @@ void CreditsFadeOutTick(int which, f32* out, f32 t) {
     }
 }
 
+// Runs the centered credits fade dialog with the fade_out animation
+// before the movie is popped and optionally before the credits begin.
 void FadeOutCredits(void) {
     MenuItem items[]={
       MenuItem(StartCreditsFadeOut),

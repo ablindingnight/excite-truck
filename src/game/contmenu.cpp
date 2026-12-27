@@ -81,6 +81,8 @@ public:
         }
         return 0;
     }
+    // The current controller row gets both focus and selection. All
+    // other rows clear both flags when they update.
     virtual void Update(void) {
         if (gControllerRow == index) {
             selected = 1;

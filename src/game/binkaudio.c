@@ -21,6 +21,8 @@ f32 gBinkFxpScales[24] = {
 #include "dumpdata/gBinkFxpScales.inc"
 };
 
+// Converts a packed audio value to a float. The low five bits select
+// the scale and bit 28 supplies the sign.
 f32 fxptof(s32 packed) {
     u32 bits = (u32)packed;
     s32 magnitude = (bits & ~0x10000000U) >> 5;

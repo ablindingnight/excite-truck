@@ -46,6 +46,8 @@ public:
         }
     }
 
+    // Removes only the first matching function task. During a background
+    // update the task stays in its slot until the cleanup pass.
     void RemoveFunc(BgFunc fn) {
         int i;
         for (i = 0; i < count; i++) {
@@ -55,6 +57,8 @@ public:
             }
         }
     }
+    // Removes only the first task for this object. The update loop defers
+    // closing the gap until all callbacks have run.
     void RemoveObj(BgObject* obj) {
         int i;
         for (i = 0; i < count; i++) {

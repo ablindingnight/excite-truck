@@ -141,6 +141,8 @@ struct DriveTune {
     f32 unused14;           // 0x14: never used
     f32 boostStrength;      // 0x18: the boost strength during a drive boost
     f32 maxSpeed;           // 0x1C: added to the boost top speed during a drive boost
+    // Sets the drive boost and jump defaults on the first tuning setup.
+    // Full boost time starts at 6 and the minimum jump air time at 1.
     void Reset(void) {
         fullBoostTime = 6.0f;
         minJumpAirTime = 1.0f;
@@ -283,6 +285,8 @@ void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 pow
 }
 static f32 SafeInv(f32 x) { return 1.0f / MaxF(x, 0.01f); }
 
+// Selects drive boost strength while drive boost is active and
+// landing boost strength otherwise. Both use the car's strength factor.
 f32 CarBody::GetBoostStrength(void) {
     f32 boost_strength;
     if (driveBoostActive) {

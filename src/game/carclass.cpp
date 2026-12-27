@@ -37,6 +37,8 @@ CarClass* FindCarClassByName(const char* name) {
     return car_class;
 }
 
+// Finds a named class by ID. A miss returns the end entry, which
+// has no name and carries ID 6.
 CarClass* FindCarClassById(s32 id) {
     CarClass* car_class;
     for (car_class = gCarClasses; car_class->name; car_class++) {

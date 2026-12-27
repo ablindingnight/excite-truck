@@ -317,6 +317,8 @@ void Bucket::Clear(void) { count = 0; }
 
 void Bucket::Reset(void) { count = 0; }
 
+// Matches chunk system names without regard to case over at most
+// 15 characters. Only a match writes the entry index.
 int Bucket::Find(const char* name, int* idx) {
     for (int i = 0; i < count; i++) {
         if (strncasecmp(name, entries[i].name, 15) == 0) {
@@ -334,6 +336,8 @@ void Bucket::Add(Chunks* sys, const char* name) {
     count++;
 }
 
+// Drops one reference to the matching chunk system. A return of one
+// tells ReleaseChunkSystem to delete it. An unknown pointer panics.
 int Bucket::Release(Chunks* sys) {
     for (int i = 0; i < count; i++) {
         if (entries[i].sys == sys) {
@@ -344,6 +348,8 @@ int Bucket::Release(Chunks* sys) {
     return 0;
 }
 
+// Loads the car debris models and colors and starts with no pieces.
+// The optional grav_f setting overrides the gravity factor of 1.
 CarChunks::CarChunks(ValueNode* node, const char* base) {
     LoadModels(base);
     InitColors();

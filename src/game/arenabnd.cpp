@@ -178,6 +178,8 @@ BoundSet* LoadBoundSet(const char* name) {
 
 void DeleteBoundSet(BoundSet* s) { delete s; }
 
+// A point lies in the set if any one bound contains it. The search
+// stops at the first hit and an empty set returns zero.
 inline int BoundSet::Contains(f32 x, f32 y) {
     int i;
     for (i = 0; i < bounds.count; i++) {

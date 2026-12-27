@@ -107,6 +107,8 @@ void ShutdownArenaMaster(void) {
 
 GameMode* GetGameMode(void) { return gCurrentArenaMaster; }
 
+// Resets the master, green flag and car rumble levels. It starts the
+// tutorial challenge and clears the time since the arena ended.
 void ResetMasterState(void) {
     gCurrentArenaMaster->Reset();
     gGreenFlagStarted = 0;

@@ -112,6 +112,8 @@ void ResetCamShake(CamShake* s) {
     s->last = 0;
 }
 
+// Fills 100 camera shake entries with random X and Y angles in
+// radians and a duration, all drawn from random stream 6.
 void InitializeShakeEntries(void) {
     ShakeEntry* entry = gCamShakeTable;
     for (int i = 0; i < 100; i++) {
@@ -848,6 +850,8 @@ void InitFixedCameraFrame(void) {
     BuildFixedCameraFrame(&gFixedCameraFrame, f.line->Points(), 0.0f, 2.088f);
 }
 
+// Builds the trackside camera frame at the grid start on the ideal
+// line. A missing segment falls back to the line's first point.
 void InitTracksideCameraFrame(void) {
     IdealFollower f(0, 0);
     // The start longitude on the ideal line (a negative argument uses GetStartLeadTime).

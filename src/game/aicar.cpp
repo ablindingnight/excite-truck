@@ -1435,6 +1435,8 @@ void ScanAiNearbyCars(AIDriver* driver);
 
 void AiScanNearby(AIDriver* driver) { ScanAiNearbyCars(driver); }
 
+// Only step zero updates the drive target. A stuck driver keeps the
+// current target through this part of the AI update.
 void UpdateAiDriveTargetForState(AIDriver* driver) {
     switch (driver->step) {
     case 0:
@@ -1447,6 +1449,8 @@ void UpdateAiDriveTargetForState(AIDriver* driver) {
 
 int IsPCar(int car_index) { return gCarBodies[car_index]->type == 'PCAR'; }
 
+// Checks for a player car from the supplied place through last place,
+// including the car at the starting place.
 int IsPlayerCarBehind(int place) {
     s32 n = GetRacerCount();
     for (; place <= n; place++) {
@@ -1528,6 +1532,8 @@ void UpdateAiControlsForState(AIDriver* driver) {
     }
 }
 
+// Clears the follower count after the controls update. On an offset
+// line f254 decays by two factors of 0.98. Otherwise it rises toward 1.
 void FinishAiDriverUpdate(AIDriver* driver) {
     driver->talk.follower_count = 0;
     if (driver->onOffsetLine) {

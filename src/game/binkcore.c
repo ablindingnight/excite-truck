@@ -250,6 +250,8 @@ void checksound(StreamPlayer *player) {
     }
 }
 
+// Starts the playback clock only when the start time is zero.
+// The starting frame is the decoded count minus one.
 void inittimer(StreamPlayer *p) {
  if(p->startTime==0) {
   s32 value=RADTimerRead();

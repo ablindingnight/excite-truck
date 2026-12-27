@@ -105,6 +105,8 @@ public:
     BoneWords* NewWords(int start, const u32* w, int n);
     BoneCmd* CmdOrRest(BoneCmd* c);
     StackAlloc alloc;    // offset 0x0
+    // Builds a rest pose of 80 zero vectors the first time a null bone
+    // command needs it after reset. Later requests reuse that command.
     BoneCmd* Rest(void) {
         if (rest == (BoneCmd*)-1) {
             f32 zero[80][3];
@@ -173,6 +175,8 @@ void ResetBoneMgr(void) {
     m->dirty = 0;
 }
 
+// Copies the extra words for a bone vector command into the manager's
+// storage along with their starting index and count.
 inline BoneWords* BoneMgr::NewWords(int start, const u32* w, int n) {
     int bytes = n * 4;
     s32 total = sizeof(BoneWords) - 4 + bytes;

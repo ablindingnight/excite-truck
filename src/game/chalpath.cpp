@@ -477,6 +477,8 @@ struct PathScreenBuf {
 // Switches the loaded eves to a mode for a scope and restores the previous mode after.
 class EveModeScope {
 public:
+    // The challenge menu requests career events. A matching mode stays
+    // loaded and a switch from kEveNone skips the unload step.
     EveModeScope(int m) {
         mode = GetEveMode();
         if (mode != m) {

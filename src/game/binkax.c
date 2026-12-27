@@ -69,6 +69,8 @@ static void clear(void *voices, u32 offset, u32 size) {
     }
 }
 
+// Applies the requested AX state to each available stream voice.
+// Pause passes zero and resume passes one.
 static void set_both_state(void **voices, u16 state) {
     void *v;
     if ((v = voices[0]) != NULL) {
@@ -273,6 +275,8 @@ static void set_addrs(void **voices, s32 restart) {
     }
 }
 
+// Clamps the stream volume to 0 through 32767 and applies a 5/3
+// power curve before updating the voice settings.
 static void Volume(StreamTrack *track, s32 volume) {
     s32 value = volume;
     f32 temp;
