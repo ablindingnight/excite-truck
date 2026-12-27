@@ -41,6 +41,8 @@ struct Particle {
 };
 
 struct QuadBatch {
+    // Prepares indices for eight quads in an empty batch. Each pair of
+    // triangles shares the diagonal from vertex 0 to vertex 2.
     QuadBatch(void) {
         for (int i = 0; i < 8; i++) {
             idx[i * 6 + 0] = i * 4;

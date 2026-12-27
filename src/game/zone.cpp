@@ -282,6 +282,8 @@ struct ZoneCar {
         gate = 0;
         streak = 0;
     }
+    // Counts the gate and combo before scoring. A pending refill adds
+    // time once, and each combo milestone starts the milestone timer.
     void OnGate(void) {
         combo++;
         gates++;

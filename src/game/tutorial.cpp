@@ -317,6 +317,8 @@ public:
     virtual int IsLeaving(void) {
         return IsDone() && cont;
     }
+    // Event 0 for a PCAR marks an unfinished challenge as crashed
+    // and sets its result to 2.
     virtual void Event(int event, int car, int value) {
         if (!IsDone()) {
             switch (event) {
@@ -329,6 +331,8 @@ public:
             }
         }
     }
+    // After the intro the timer shows limit minus elapsed time until
+    // the challenge passes. A failed result still allows the timer.
     virtual int Draw(int a) {
         f32 now = gPhysicsTime;
         if (now > IntroTime() && !IsPassed()) {

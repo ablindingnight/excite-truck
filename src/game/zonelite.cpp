@@ -191,6 +191,8 @@ void UpdateAndDrawLapBanner(void) {
     }
 }
 
+// Clears both lap displays. Each starts with no lap or car selected
+// and no time left to hold the banner.
 void ResetLapStates(void) {
     // A loop over both views, counting down.
     LapState* s = gLapDisplays;

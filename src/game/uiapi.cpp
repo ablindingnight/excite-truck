@@ -317,6 +317,8 @@ void UIEnd(void) { UIEndMode(1); }
 
 int UIIsLite(void) { return gUIMode == 0; }
 
+// Caps the UI step at a quarter second. HOME sets the step to zero
+// but still advances the time stamp used by the next frame.
 void UpdateUIFrameTime(void) {
     int now = GetMilliseconds();
     if (IsHomeButtonActive() == 0) {
@@ -374,6 +376,8 @@ public:
 
 class CvsImage : public UIImage {
 public:
+    // Divides the canvas height by the frame count. A missing resource
+    // leaves the count intact but clears the canvas and frame height.
     CvsImage(char* name, s32 frames) {
         gxCanvas* c;
         if (ResourceExists(name)) {

@@ -233,6 +233,8 @@ public:
         }
     }
 
+    // Allows a line pick when the car's XZ position lies in any region.
+    // An empty region list allows every position.
     int InRegion(CarBody* race_car) {
         int i;
         for (i = 0; i < regions.count; i++) {

@@ -176,6 +176,8 @@ public:
         }
         UpdateVolume();
     }
+    // Releases the press and accept sounds, skipping empty slots in
+    // each bank of three.
     ~DashSoundPlayer(void) {
         int i;
         int j;

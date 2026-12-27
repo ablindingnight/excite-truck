@@ -198,6 +198,8 @@ public:
         armed = 0;
     }
     virtual void Enter(void) { f18 = -1; }
+    // Arms the erase button on menu item 4. Entering or leaving that
+    // item updates the pulse and the selection together.
     virtual void Update(void) {
         u32 on = UIGetMenuIndex() == 4;
         if (armed != on) {
@@ -255,6 +257,8 @@ public:
 
 class SfxCaption : public OptCaption {
 public:
+    // The sound effects caption follows menu item 1 and keeps its
+    // selection while the erase button is armed.
     virtual void Update(void) {
         if (!gEraseButton->Armed()) {
             switch (UIGetMenuIndex()) {
@@ -274,6 +278,8 @@ public:
 
 class MusicCaption : public OptCaption {
 public:
+    // The music caption follows menu item 0 and keeps its selection
+    // while the erase button is armed.
     virtual void Update(void) {
         if (!gEraseButton->Armed()) {
             switch (UIGetMenuIndex()) {
@@ -303,6 +309,8 @@ public:
             UIHideGroup(kOptGroupIconSet);
         }
     }
+    // The icon caption follows menu item 3 and keeps its selection
+    // while the erase button is armed.
     virtual void Update(void) {
         if (!gEraseButton->Armed()) {
             switch (UIGetMenuIndex()) {

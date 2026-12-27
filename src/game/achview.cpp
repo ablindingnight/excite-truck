@@ -356,6 +356,8 @@ public:
             PlayUISound(kUISoundError);
         }
     }
+    // Down steps to a lower trophy level and Up to a higher one.
+    // Both keys count as handled even at the ends of the range.
     virtual int Key(int key) {
         switch (key) {
         case kKeyDown:

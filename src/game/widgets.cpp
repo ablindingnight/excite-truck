@@ -2229,6 +2229,8 @@ void Slider::Draw(void) {
     DrawImageWithParams(background, selected, x, y, (0.0f), width, height);
     DrawCroppedImage(marker, selected, x, y, (0.0f), (float)fill, height, (0.0f), (0.0f), (float)fill / width, (1.0f));
 }
+// Binds the slider to the caller's value and divides its range into equal
+// steps. Both time stamps start 0.3 seconds before the current time.
 SimpleSlider::SimpleSlider(UIDesc* desc, float* value, int divisions, float minimum, float maximum)
     : UIWidget(desc->x, desc->y, desc->x + desc->dx, desc->y + desc->dy, 0) {
     this->value = value;

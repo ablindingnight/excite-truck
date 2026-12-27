@@ -50,6 +50,8 @@ struct IdxBlock : SimpleArray<T> {
 
 template <class T, int N, int M>
 struct BlockAlloc {
+    // Splits one pool into equal blocks and leaves the block list empty.
+    // The gmat allocator uses 84 blocks of 512 indices apiece.
     BlockAlloc(void) : blocks(M) {
         pool = new ("idxbuf[]") T[blocks.cap * N];
         for (int i = 0; i < blocks.cap; i++) {

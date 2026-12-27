@@ -597,6 +597,8 @@ public:
     virtual void Update(void);
     virtual void Impulse(Body* body, const RVec3* pos);
 
+    // Accepts a body only when its descriptor names the same nonnegative
+    // group. A missing group_id defaults to -1 and cannot match.
     int Matches(Body* body) {
         ValueNode* node = body->Desc();
         if (groupId >= 0 && node) {
@@ -718,6 +720,8 @@ public:
         }
         return 0;
     }
+    // Interpolates the morph from the delayed start frame. Reaching the
+    // duration sets state 3 after the update for that frame.
     virtual void Update(void) {
         if (state == 2) {
             int t = gPhysicsFrame - startFrame - delay;
@@ -1271,6 +1275,8 @@ class Trigger_ASE : public ActionSequenceEvent {
 public:
     Trigger_ASE(void) { state = 0; }
     virtual ~Trigger_ASE(void) { state = 0; }
+    // Requires a nonempty actseq name. A valid trigger starts in state 1
+    // with a zero delay unless the node supplies one.
     virtual int Load(ValueNode* node) {
         SafeStrCopy(seq, node->GetString("actseq", ""), 0x14);
         if (!seq[0]) {

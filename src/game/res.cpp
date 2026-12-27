@@ -1185,6 +1185,8 @@ struct QueueNode {
 };
 
 struct NodePool {
+    // Moves the first free node to the front of the used list. A null
+    // return lets the queue flush and try again.
     QueueNode* Alloc(void) {
         QueueNode* n = free;
         QueueNode* r = 0;

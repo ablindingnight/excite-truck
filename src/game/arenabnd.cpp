@@ -32,6 +32,8 @@ struct BoundSet {
             bounds.Push(ParseBoundPoints(node));
         }
     }
+    // Releases each bound before clearing the list and freeing the
+    // value table, if present.
     ~BoundSet(void) {
         int i;
         for (i = 0; i < bounds.count; i++) {

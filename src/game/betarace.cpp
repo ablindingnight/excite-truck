@@ -503,6 +503,8 @@ public:
 
 
 struct StuntQueue {
+    // CarHud builds its free list in reverse pool order. The first event
+    // inserted becomes both head and tail.
     void PushFront(StuntEvent* event) {
         event->prev = 0;
         event->next = head;
@@ -528,6 +530,8 @@ struct StuntQueue {
         event->prev = 0;
         event->next = 0;
     }
+    // Appends an event to the queue. CarHud uses the tail for pending
+    // events and for events returned to the free list.
     void PushBack(StuntEvent* event) {
         event->next = 0;
         event->prev = tail;

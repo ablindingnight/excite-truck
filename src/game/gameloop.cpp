@@ -860,6 +860,8 @@ void SetRacingCamera(s32 cam, int player) {
     }
 }
 
+// Supplies the Edit label. Race reads "Off", tuning reads "Special" and
+// garage tweaks read "Garage". Other modes read "Unknown".
 const char* GetGameModeName(void) {
     switch (gGameModeIndex) {
     case kModeRace:

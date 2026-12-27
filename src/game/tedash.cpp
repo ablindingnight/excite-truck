@@ -442,6 +442,8 @@ void UpdateAdvancedPage(void) {
     DrawTedashText(gTedashLayout->Find("dump_world_model"), "Generate World Model");
 }
 
+// RescanBrushes uses the brush, roadbrush and excavate directories
+// for modes 2, 3 and 5 respectively. Other modes give an empty path.
 const char* GetBrushPath(int mode) {
     switch (mode) {
     case 2:

@@ -750,6 +750,8 @@ public:
     }
     virtual s32 Total(void) const { return turbo; }
     virtual f32 Rate(const CarBody* race_car);
+    // Resets the close-call count and turbo state. Each car slot starts
+    // marked done with no other car attached.
     virtual void Init(void) {
         int i;
         CountTracker::Init();
@@ -1015,6 +1017,8 @@ public:
         return active_hit_magnitude;
     }
     virtual s32 Type(void) const { return kStuntCarWreck; }
+    // Hides the hit display and clears the wreck flag and both
+    // hit magnitudes. Only the timer resets in each car's hit record.
     virtual void Init(void) {
         int i;
         Tracker::Init();
@@ -1062,6 +1066,8 @@ public:
         }
         return r;
     }
+    // Scores and hides any active hit. In solo play outside replays, the
+    // player's last rank entry also supplies the count for achievement 7.
     virtual void Stop(const CarBody* race_car) {
         s32 n;
         if (active_hit_magnitude > FLT_EPSILON) {
@@ -1079,6 +1085,8 @@ public:
         Score(&pts);
         Hide();
     }
+    // Ignores wrecked cars. Each hit restarts that car's 0.3-second
+    // window and keeps the larger hit while the window is open.
     virtual void Hit(f32 mag, int other) {
         if (!Wrecked(other)) {
             CarHit* h = &hits[other];
@@ -1131,6 +1139,8 @@ public:
         value = -999.0f;
     }
     virtual void Reset(void) {}
+    // Scores a positive value and hides the display again. Every rating
+    // clears the value to -999, even when it earns no points.
     virtual f32 Rate(const CarBody* rc) {
         f32 pts = 0.0f;
         if (value > 0.0f) {
@@ -1199,6 +1209,8 @@ public:
         }
     }
     virtual void Crash(const CarBody* race_car);
+    // Rounds the run's spin count before Crash. A positive count then
+    // goes to the air spin stat and clears both spin counters.
     virtual void Stop(const CarBody* race_car) {
         spins = Round(runSpins);
         Crash(race_car);

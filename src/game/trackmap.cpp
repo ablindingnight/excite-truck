@@ -48,6 +48,8 @@
 
 class SFMarker {
 public:
+    // Loads the map marker at the start line. Its angle comes from the
+    // line direction turned a quarter turn from (x, y) to (y, -x).
     SFMarker(void) {
         V2 dir;
         f32 t;

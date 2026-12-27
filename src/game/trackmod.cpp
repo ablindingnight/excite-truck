@@ -92,6 +92,8 @@ public:
         count = 0;
     }
     virtual ~RotList(void) { delete[] rots; }
+    // Applies a Y rotation at speed times world time to each stored
+    // rotation and writes the original position back with it.
     virtual void Update(MList* ctx) {
         for (int i = 0; i < count; i++) {
             Rot* r = &rots[i];
@@ -631,6 +633,8 @@ public:
 class WaterTMH : public TrackMod {
 public:
     virtual ~WaterTMH(void);
+    // Reports unsupported water objects through GamePanic. The swap
+    // loop that follows covers nine words starting at param0.
     virtual void Swap(TObj* track_obj) {
         u8* p;
         int i;

@@ -117,6 +117,8 @@ struct LandingTune {
     f32 maxSpeed;                // 0x1C: "OK-Landing Max Speed" (added to the truck's boost top speed)
     f32 maxSink;                 // 0x20: an OK landing needs a sink speed under this
     f32 unused24;                // 0x24: never used
+    // The first tuning registration sets the landing boost and speed
+    // limits and gives long and short jumps the same tilt limit.
     void Reset(void) {
         maxBoostTime = 2.5f;
         minAirTime = 2.0f;
@@ -266,6 +268,8 @@ static inline int IsBoostActive(const CarBody* car) {
 // Not called.
 static f32 RpmFromRad(f32 angular_speed) { return angular_speed / (2.0f * M_PI / 60.0f); }
 
+// Scales peak power and torque together but applies separate RPM factors.
+// Idle speed and drag pass through unchanged to the curve builder.
 void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 power_scale, f32 torque_rpm_scale,
                                 f32 power_rpm_scale) {
     f32 v[6];

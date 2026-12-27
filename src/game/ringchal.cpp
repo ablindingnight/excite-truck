@@ -102,6 +102,8 @@ struct ObjInfo {
         xlo = 0;
         type = 3;
     }
+    // A loaded entry unloads its model unless the handle is -1, then
+    // clears the shadow and value node pointers.
     ~ObjInfo(void) {
         if (loaded) {
             loaded = 0;

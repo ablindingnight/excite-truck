@@ -460,6 +460,8 @@ static const StatTypeInfo gStatTypes[] = {
     {kStatNone, NULL, NULL},
 };
 
+// Looks up a stat by type. Type zero ends the table, so a request for
+// zero takes the same panic path as any other unknown type.
 const StatTypeInfo* GetStatTypeInfo(s32 type) {
     const StatTypeInfo* info;
 

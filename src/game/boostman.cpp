@@ -123,6 +123,8 @@ inline f32 Dist(const V2* a, const V2* b) { return Distance2D(a, b); }
 namespace {
 class BoostMan : public IRaceListener {
 public:
+    // Loads the booster textures and areas, then clears all four car
+    // assignments and resets the players before listening to physics.
     BoostMan(void) {
         int i;
         lines = LoadTextureByName("bstrlines.tex", 0);

@@ -83,6 +83,8 @@ struct Writer {
     s32 result;        // offset 0x254
     s32 err;           // offset 0x258
 
+    // Copies the file name and keeps the caller's buffer pointer. Each
+    // write starts with cleared status in the create state.
     void Start(const char* name, const void* buf, u32 len) {
         this->buf = buf;
         this->len = len;
