@@ -188,6 +188,7 @@ void AddTreeCellToFanCell(s16 x, s16 z, s16 size, TCell* c) {
     f->head = c;
 }
 
+// Returns the largest power of two up to 512 that divides x + 512.
 s16 GetFanCellSize(s16 x) {
     int m = 0x1FF;
     s16 v = x + 0x200;
@@ -258,6 +259,7 @@ void TransformTreeMatrix(ValMatrix* src, ValMatrix* dst, RVec3* normal, const TR
     ScaleVector(&src->rot.z, src->rot.z, s);
 }
 
+// Builds a tube with the scaled cylinder radius and half height and assigns the supplied surface.
 CollShape* CreateTreeVolume(const TCyl* cylinder, int id, f32 scale) {
     f32 k = 50000.0f;
     f32 r = cylinder->rad * scale;
@@ -376,6 +378,7 @@ void AddTreeShadowsOfType(TreeType* t) {
     }
 }
 
+// Returns the first matching tree list entry by name, or null on a miss.
 TListEntry* FindListEntryByName(TListFile* list_file, const char* name) {
     for (u32 i = 0; i < list_file->n; i++) {
         if (strcmp(list_file->entries[i].name, name) == 0) {
@@ -454,6 +457,7 @@ static inline void FixEntry(TListEntry* entry, u8* base) {
     FixFileArrayHeader(&entry->near, base);
 }
 
+// Swaps the tree list header, rebases its entries from the header's end and fixes each entry.
 void LoadListFile(TListFile* list_file, u8* base) {
     SwapWord(&list_file->n);
     SwapWord(&list_file->entries);
@@ -472,6 +476,7 @@ inline void TCell::Swap() {
     fade = -1.0f;
 }
 
+// Rebases the cell array after swapping its header. Each cell is swapped and its fade set to -1.
 void FixFileArrayHeader(TFileArray<TCell>* a, u8* base) {
     SwapWord(&a->n);
     SwapWord(&a->data);
@@ -481,6 +486,7 @@ void FixFileArrayHeader(TFileArray<TCell>* a, u8* base) {
     }
 }
 
+// Swaps and rebases the tree list array header, then swaps only the matrix in each record.
 void FixTreeArray(TFileArray<TreeRec>* a, u8* base) {
     SwapWord(&a->n);
     SwapWord(&a->data);

@@ -307,6 +307,7 @@ void InitializeTextureDescriptor(GXTexDesc* desc, const TTHeader* header, s32 mo
     }
 }
 
+// Creates the GX texture with mode 3 when render_target is 1 and mode 1 otherwise.
 GXTex* CreateSceneTexture(const TTHeader* header, const char* name, int render_target, UPtrInt data, s32 kind) {
     GXTexDesc desc;
     if (!IsOutsideScene() && name != gMip0Name) {
@@ -792,6 +793,7 @@ void InitTexCache(void) {
 
 
 
+// ReleaseTextureList destroys any texture cache and clears its pointer before deleting the list.
 void DestroyTextureCache(void) {
     TexCache* cache = gTextureCache;
     if (cache) {
@@ -1081,6 +1083,7 @@ void SetTextureCacheEnabled(int on) { gTextureCacheEnabled = on; }
 
 int IsTextureCacheEnabled(void) { return gTextureCacheEnabled; }
 
+// Returns zero only when the cache exists and has no free mip loads.
 int HasFreeMipLoads(void) {
     TexCache* cache = gTextureCache;
     bool full = cache && !cache->freeLoads;

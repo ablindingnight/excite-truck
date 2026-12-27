@@ -542,6 +542,7 @@ public:
     virtual void MoveTo(int x, int y);
 
     UICustomControl* handler;  // 0x244
+    // Links the custom widget and handler to each other and copies position and size to the handler.
     UICustom(int x, int y, int dx, int dy, int kind, UICustomHandler* h) : UIWidget(x, y, x + dx, y + dy, kind) {
         handler = h;
         h->widget = this;
@@ -1322,6 +1323,7 @@ s32 UIGroupIsVisible(s32 group) {
     return result;
 }
 
+// Requests a zero-time group fade-out on the active window. Calls GamePanic if none is active.
 void UIHideGroup(s32 group) {
     Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {
@@ -1330,6 +1332,8 @@ void UIHideGroup(s32 group) {
         GamePanic("UIHideGroup(): No active window");
     }
 }
+// Shows the group with zero fade time. Widgets in other hidden groups stay hidden.
+// Calls GamePanic without an active window.
 void UIShowGroup(s32 group) {
     Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {
@@ -1339,6 +1343,7 @@ void UIShowGroup(s32 group) {
     }
 }
 
+// Disables a group on the active window. Calls GamePanic if none is active.
 void UIDisableGroup(s32 group) {
     Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {
@@ -1347,6 +1352,8 @@ void UIDisableGroup(s32 group) {
         GamePanic("UIDisableGroup(): No active window");
     }
 }
+// Clears the group's disabled bit. Widgets in other disabled groups stay disabled.
+// Calls GamePanic without an active window.
 void UIEnableGroup(s32 group) {
     Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {
@@ -1381,6 +1388,7 @@ static void UIRefocus(void) {
     }
 }
 
+// Copies the animation context into the active window's indexed slot. Calls GamePanic without a window.
 void UIUpdateAnimeContext(s32 animIndex, const UIContext* context) {
     Window* w = GetActiveWidgetWindow();
     if (w != 0) {
@@ -1390,6 +1398,8 @@ void UIUpdateAnimeContext(s32 animIndex, const UIContext* context) {
     }
 }
 
+// Selects a menu entry by index on the active window. An invalid index leaves the cursor unchanged.
+// A missing window calls GamePanic.
 void UISetMenuIndex(s32 menu_index) {
     Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {

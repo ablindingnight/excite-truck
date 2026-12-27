@@ -285,6 +285,7 @@ public:
 
 class SkyTMH : public TrackMod {
 public:
+    // Starts the sky modifier with no object, identity rotation, zero position and mode 1.
     SkyTMH(void) {
         obj = 0;
         mtx.rot.Identity();
@@ -491,6 +492,7 @@ public:
         SwapWords(&track_obj->piece1, 9);
         SwapWord(&track_obj->slot);
     }
+    // Draws the model at the object's position with an extra Y rotation of param1 times world time.
     void DrawObject(TObj* track_obj) {
         f32 a = track_obj->param1 * GetWorldTime();
         ValMatrix m;
@@ -619,6 +621,7 @@ public:
     XFadeList* list;  // offset 0x8
 };
 
+// Creates and adds the fade list to the scene if absent, otherwise reuses it.
 inline XFadeList* XFaderTMH::List(MList* scene) {
     if (!list) {
         XFadeList* nl = new ("xfaderMLO") XFadeList;
@@ -700,6 +703,7 @@ public:
 class FacingTestTMH : public TrackMod {
 public:
     virtual ~FacingTestTMH(void);
+    // Draws only camera-facing models. Graf does not call this override.
     virtual void Draw(TObj* list) {
         for (; list; list = list->next) {
             s32 model = list->model;
@@ -820,6 +824,7 @@ void AxisFacingTMH::DrawTree(TNode* tree) {
     DrawTrackModelTree(tree);
 }
 
+// Sets the billboard bone vectors once and draws each model. Graf does not call this override.
 void AxisFacingTMH::Draw(TObj* list) {
     ValMatrix f;
     CalculateBillboardFrame(&f);
@@ -829,6 +834,7 @@ void AxisFacingTMH::Draw(TObj* list) {
     }
 }
 
+// Uses the same billboard setup and model loop as AxisFacingTMH. Graf does not call this override.
 void PointFacingTMH::Draw(TObj* list) {
     ValMatrix f;
     CalculateBillboardFrame(&f);

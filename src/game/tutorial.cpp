@@ -558,6 +558,8 @@ public:
         }
     }
     virtual int IsPassed(void) const { return passedScore; }
+    // Event 5 would end an unfinished challenge and pass it at or above the score threshold.
+    // The TutorialEvent calls in game code send only events 0 through 4.
     virtual void Event(int event, int car, int value) {
         if (event == 5 && !ended) {
             if (value >= threshold) {
@@ -953,6 +955,7 @@ int CountMandatoryChallenges(void) {
     return total;
 }
 
+// Stores one past the total challenge count as the current slot's tutorial level.
 void CompleteAllTutorials(void) {
     int n;
     int total;

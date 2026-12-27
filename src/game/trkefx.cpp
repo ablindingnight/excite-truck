@@ -32,6 +32,7 @@ void InitTrackEffectTables(void) {
     gTrackEffectTables.count = 0;
 }
 
+// Frees the counted track effect tables and clears the count, loaded flag and initialized flag.
 void FreeTrackEffectTables(void) {
     for (int i = 0; i < gTrackEffectTables.count; i++) {
         FreeValueTable(gTrackEffectTables[i]);

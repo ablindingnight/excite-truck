@@ -194,6 +194,7 @@ void AddTuneFloat(const char* name, f32* value, f32 min, f32 max, f32 step) {
     }
 }
 
+// Adds a named switch backed by the supplied byte unless the tune dash already has 64 items.
 void AddTuneSwitch(const char* name, u8* value) {
     if (gTuneDashItemCount < 0x40) {
         TuneItem* it = &gTuneDashItems[gTuneDashItemCount++];

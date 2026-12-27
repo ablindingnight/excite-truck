@@ -714,6 +714,7 @@ void PaintBrushCell(s16 x, s16 z, int brush_weight) {
     }
 }
 
+// Resets the cooldown and allows painting only when the wait is over.
 int TryStartPaint(const ValVec3* hit) {
     int r = 0;
     if (!gPaintCooldown.Waiting()) {

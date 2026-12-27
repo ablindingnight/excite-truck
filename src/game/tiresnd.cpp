@@ -11,6 +11,7 @@
 #include "game/tiresnd.h"
 
 
+// Requests tire squeal and road sound for the car. Only a valid squeal gets the player index.
 inline TireSound::TireSound(CarBody* car) {
     this->car = car;
     squeal = Create3DSound("squeal.sfx", kSndClassTireSqueal, &this->car->vel, &this->car->mtx.pos);

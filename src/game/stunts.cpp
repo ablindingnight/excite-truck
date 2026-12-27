@@ -1786,6 +1786,7 @@ public:
         }
         cnt->Update();
     }
+    // While active, forwards the award amount, car and kind to every tracker in the list.
     virtual void Award(f32 v, CarBody* race_car, int kind) {
         if (active) {
             int i;

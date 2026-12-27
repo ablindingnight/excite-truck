@@ -123,6 +123,7 @@ public:
 
 class TrackMap {
 public:
+    // Starts all six texture and target fields at -2, as CreateTrackMap does for the selected player.
     TrackMap(void) {
         tex = -2;
         target = -2;

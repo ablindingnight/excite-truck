@@ -41,6 +41,7 @@ struct UiAnimTrack {
         n = 0;
         keys = 0;
     }
+    // Frees the animation keys and restores the track's initial ID, count and pointer.
     ~UiAnimTrack(void) {
         if (keys) {
             delete[] keys;
@@ -307,6 +308,7 @@ void StartSpecialUiAnimeImpl(const char* name);
 void StopSpecialUiAnimeImpl(const char* name);
 int GetSpecialUiAnimeStateImpl(const char* name);
 
+// Clears the UI animation state pointers at startup. Calls GamePanic if already started.
 void InitUiAnime(void) {
     if (gUiAnimeStarted) {
         GamePanic("uiAnime: system started twice");
@@ -396,6 +398,8 @@ void SetUiAnimFileName(const char* name) {
     }
 }
 
+// Builds the default animation filename by adding a_ before the name, trimming from
+// the last dot if present and appending .val.
 void FormatAnimationName(char* dst, int n, const char* name) {
     SafeSprintf(dst, n, "a_%s", name);
     char* dot = strrchr(dst, '.');

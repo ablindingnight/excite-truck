@@ -1236,6 +1236,8 @@ void DrawOneSidedAnimObjects(void) {
     SwapCullMode(old);
 }
 
+// When track object drawing is enabled, draws visible objects that are not one-sided.
+// Uses vol when present, otherwise frame.
 void DrawStaticObList(void) {
     StaticOb* object;
     for (object = gStaticObList; object; object = object->next) {
@@ -1266,6 +1268,7 @@ void DrawOneSidedStaticObjects(void) {
     SwapCullMode(old);
 }
 
+// Offsets a copy of the placement frame along its local Y axis by drop before creating the object.
 void PlaceObjectWithLift(const char* name, const ValMatrix* placement_frame, ValueNode* node) {
     PlacedObj placed_obj;
     placed_obj.frame = *placement_frame;
@@ -1430,6 +1433,7 @@ SoundDesc::~SoundDesc(void) {}
 
 ObstacleObjDesc::~ObstacleObjDesc(void) {}
 
+// After the base read, flag 0x100 applies -drop, sets Y to ground height, then reapplies drop.
 void ObstacleObjDesc::Read(PlacedObj* placed_obj, ValueNode* node) {
     ObjDesc::Read(placed_obj, node);
     if (flags & 0x100) {
@@ -1710,6 +1714,8 @@ static inline void AnimSetup(TrackAnimObj* anim_obj, AnimDesc* anim_desc, ValueN
     anim_obj->tag = gTrackObjectViewTags.cur;
 }
 }  // namespace
+// Saves the frame and allocates a track animation object. Setup checks the pointer,
+// but list insertion dereferences it unconditionally.
 inline void AnimDesc::Create(const PlacedObj* placed_obj) {
     place = placed_obj->frame;
     TrackAnimObj* anim_obj = new ("val-gob") TrackAnimObj;

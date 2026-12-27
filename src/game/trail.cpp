@@ -300,6 +300,7 @@ void FreeTerrainTrails(void) {
 
 inline TrailSys::~TrailSys(void) {}
 
+// ResetAllEfx calls Reset on each occupied terrain trail slot.
 void ResetTerrainTrails(void) {
     int i;
     for (i = 0; i < 8; i++) {
@@ -309,6 +310,7 @@ void ResetTerrainTrails(void) {
     }
 }
 
+// UpdateAllEfx calls Update on each occupied terrain trail slot.
 void UpdateTerrainTrails(void) {
     int i;
     for (i = 0; i < 8; i++) {
@@ -318,6 +320,7 @@ void UpdateTerrainTrails(void) {
     }
 }
 
+// DrawAllEfx passes the mode, but each occupied terrain trail slot gets Draw without it.
 void DrawTerrainTrails(int) {
     int i;
     for (i = 0; i < 8; i++) {
