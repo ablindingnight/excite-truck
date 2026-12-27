@@ -217,6 +217,8 @@ TrackMusicEntry* FindTrackMusicEntry(const char *name) {
     return base + FindFreeTrackMusicEntry();
 }
 
+// GetContestSongIndex uses the first match on up to 63 bytes,
+// ignoring case. The preset fallback returns -1.
 long FindSongIndex(const char *name) {
     long i;
     for (i = 0; i < gTrackMusicSongs.count; i++) {

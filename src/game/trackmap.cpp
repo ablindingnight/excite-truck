@@ -499,6 +499,8 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     DrawFinalMarker(m, &basis, tp, x, y, w, h, radius);
 }
 
+// ShowSetGems takes the first free map marker for a ring position.
+// The slot index is -1 when all sixteen markers are busy.
 int AddTrackMapIcon(const V2* pos, gArtSet* art, int part) {
     int i;
     for (i = 0; i < 16; i++) {

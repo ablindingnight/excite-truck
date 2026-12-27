@@ -594,6 +594,8 @@ void LoadTrees(void) {
 
 void FreeTreePreloader(TreePreloader** preloader);
 
+// ShutdownGroundVis frees the tree types, releases any tree list
+// file and cleans up tree data and the preloader.
 void FreeTrees(void) {
     FreeTreeTypeList();
     if (gTreeListFile) {

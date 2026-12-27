@@ -335,6 +335,8 @@ WheelMod::WheelMod(const char* name, s32 car_index, s32 i) {
     Register();
 }
 
+// CreateWheelModIn constructs a detached wheel in caller storage.
+// It has an identity transform and no car or wheel index yet.
 WheelMod::WheelMod(const char* name) {
     cls = FindOrLoadWheelClass(name);
     state = 0;

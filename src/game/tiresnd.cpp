@@ -23,6 +23,8 @@ inline TireSound::TireSound(CarBody* car) {
 
 TireSound* CreateTireSound(CarBody* car) { return new ("tiresnd") TireSound(car); }
 
+// CarBody deletes the tire sound at teardown. The squeal and road
+// sounds are released independently.
 TireSound::~TireSound(void) {
     if (squeal) {
         delete squeal;

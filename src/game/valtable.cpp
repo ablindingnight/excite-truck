@@ -57,6 +57,8 @@ public:
     }
     virtual int Has(const char* key);
 
+    // ParseTrack walks chassis entries by index. An invalid index
+    // ends the search without writing either output pointer.
     virtual int GetPair(int index, const char** key, const char** value) {
         if (index >= 0 && index < count) {
             ValuePair* p = pairs;
@@ -284,6 +286,8 @@ public:
         GamePanic("ValueTable \"%s\" not found in %d tables", name, count);
         return 0;
     }
+    // The name check used by LoadArtAnim searches all nodes, ignoring
+    // case. Only the indexed GetChild lookup uses child_count.
     virtual int HasChild(const char* name) {
         int i;
         for (i = 0; i < count; i++) {
@@ -293,6 +297,8 @@ public:
         }
         return 0;
     }
+    // Each node contributes its checksum plus a fixed amount to the
+    // file total. The order of the nodes makes no difference.
     virtual u32 Checksum(void) {
         u32 h = 0xFEEDFACE;
         int i;

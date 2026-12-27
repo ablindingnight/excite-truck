@@ -304,6 +304,8 @@ public:
 class IconCaption : public OptCaption {
 public:
     IconCaption(void) { special = 0; }
+    // On opening Options, the icon group is visible and enabled if
+    // special icons are unlocked or the caption's special flag is set.
     virtual void Enter(void) {
         if (AreSpecialIconsUnlocked() || special) {
             UIEnableGroup(kOptGroupIconSet);
@@ -341,6 +343,8 @@ public:
         list = choices;
         enabled = 1;
     }
+    // Opening Options sets up three music choices in per-event mode
+    // and two otherwise, then selects the current mode.
     virtual void Enter(void) {
         s32 m = GetTrackMusicMode();
         if (m == kTrackMusicPerEvent) {

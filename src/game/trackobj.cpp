@@ -217,6 +217,8 @@ public: StaticObject(const void* msg, const char* mdl, FacingFn fn, const Shadow
     virtual ~StaticObject(void);
     virtual void Draw(void);
     virtual void DrawShadow(void);
+    // StaticObject registers a shadow caster when the descriptor names
+    // a model. The descriptor also supplies the extent and cutoff.
     int InitShadow(const ShadowDesc* shadow_desc) {
         if (shadow_desc->model) {
             shadow.h = mrModelLoad(shadow_desc->model, 0, 0);
@@ -1437,6 +1439,8 @@ void ObstacleObjDesc::Read(PlacedObj* placed_obj, ValueNode* node) {
     }
 }
 
+// The obstacle draw hook checks facing against the frame's Z axis
+// when bit zero is set. Otherwise the draw mode is -15.
 void ObstacleObjDesc::Draw(const ValMatrix* object_frame) const {
     int mode;
     if (flags & 1) {
@@ -1460,6 +1464,8 @@ static CollShape* CreatePolyShapeCollision(ObstacleDesc* obstacle_desc);
 static CollShape* CreateObstacleCollisionShape(const ObstacleDesc* obstacle_desc);
 static CollShape* CreateWallCollisionShape(const ObstacleDesc* obstacle_desc);
 
+// Both static obstacle paths give X facing priority over Z.
+// With neither flag set they use FacingNone.
 static inline FacingFn PickFacing(u32 flags) {
     if (flags & 0x20) {
         return FacingX;

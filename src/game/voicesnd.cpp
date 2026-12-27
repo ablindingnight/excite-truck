@@ -113,6 +113,8 @@ public:
         if (Playing() && paused != 0) return 2;
         return state;
     }
+    // GameSound pauses the voice here unless it is stopped or already
+    // paused. A new pause increments the counter and releases the handles.
     virtual void Pause(void) {
         if (paused == 0 && state != 3) {
             paused = 1;

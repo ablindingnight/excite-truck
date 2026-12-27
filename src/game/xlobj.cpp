@@ -241,6 +241,8 @@ enum XLTexPrio { kXLPrioDecalDefault = 888, kXLPrioBeforeMap = 999 };
 
 // One texture's decals: its name, loaded texture (-2 for none), draw priority and item list.
 struct TexEntry {
+    // Racing lines and shadows start a new texture entry with an empty
+    // list. A load result of -2 is fatal only for a nonempty name.
     TexEntry(const char* texture_name, int priority) {
         name = texture_name;
         tex = LoadTex(texture_name);
@@ -275,6 +277,8 @@ FixedSimpleArray<TexEntry*, 16> gXLTexEntries;
 FixedSimpleArray<XScale, 4> gRoadScales;
 TexEntry* gRacingLineTexEntries[4];
 
+// Tree and object shadows share entries by texture name, ignoring
+// case. The first entry keeps its priority on a match.
 static inline TexEntry* FindOrAddTexEntry(const char* name, int prio) {
     for (int i = 0; i < gXLTexEntries.Count(); i++) {
         TexEntry* e = gXLTexEntries[i];

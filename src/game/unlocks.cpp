@@ -117,6 +117,8 @@ static inline void LoadChassisReq(ValueNode* node) {
     c->req.special = node->GetValue("special_chassis");
 }
 
+// UnlocksInit loads the chassis requirements from matching children
+// of the unlock table, ignoring case in the node name.
 void LoadChassisUnlocks(void) {
     ValueNode* node;
 

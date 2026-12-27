@@ -107,6 +107,8 @@ void Wheel::FillDrawState(u8* buf) {
     p->live = live;
 }
 
+// After the collision update a wheel is active above y = -499.5
+// from age 0.3 seconds up to but excluding 40 seconds.
 void Wheel::PostUpdate(void) {
     CollVolume::PostUpdate();
     f32 now = gPhysicsTime;

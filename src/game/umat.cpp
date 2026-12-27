@@ -24,6 +24,8 @@ typedef ValueTable* (*TableLoader)(const char* name);
 
 void ForgetRoadTexture(s32* tex);
 
+// One ground material has four road texture slots and an optional
+// sky model. FreeUMats repeats this cleanup in its loop.
 inline void UMat::Free(void) {
         int k;
         for (k = 0; k < 4; k++) {

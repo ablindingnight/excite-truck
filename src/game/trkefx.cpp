@@ -54,6 +54,8 @@ ValueNode* FindTrackEffectNode(const char* name) {
     return 0;
 }
 
+// Particle and mist setup enumerate the effect tables that loaded.
+// The first request loads them and an out-of-range index returns null.
 ValueTable* GetTrackEffectTable(int index) {
     if (!gTrackEffectsLoaded) {
         LoadEffectFiles();

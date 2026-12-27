@@ -97,6 +97,8 @@ void SaveVolumeDashVolumes(void) {
     UpdateDashSoundVolume();
 }
 
+// The volume keys wrap through three rows and skip unavailable SD
+// music. A move updates the pulse and clears both repeat timers.
 void MoveVolumeDashSelection(int step) {
     int value = (gVolumeDashSelection + step + 3) % 3;
     gVolumeDashSelection = value;
@@ -115,6 +117,8 @@ void InitVolumeDash(void) {
     gVolumeDashLayout = LoadOverlayLayout("vollyt.val");
 }
 
+// Game loop shutdown releases the volume layout and handle and
+// clears both the key and draw callbacks.
 void FreeVolumeDash(void) {
     if (gVolumeDashLayout != 0) {
         delete gVolumeDashLayout;

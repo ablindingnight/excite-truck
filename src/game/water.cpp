@@ -304,6 +304,8 @@ inline WaterBase::~WaterBase(void) {}
 
 int HasWater(void) { return gWaterSystems != 0; }
 
+// DrawWorldView draws the current view's water with fog off, then
+// restores fog. The surf wave pass runs even if the water draw is off.
 void DrawWater(void) {
     int v = GetCurrentViewIndex();
     if (gWaterSystems[v] && gWaterDrawEnabled) {

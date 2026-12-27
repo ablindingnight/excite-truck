@@ -229,6 +229,8 @@ public:
             FreeValueTable(cmds);
         }
     }
+    // UnloadTutorialAssets releases each challenge's page layouts here
+    // and resets the page count.
     virtual void Unload(void) {
         int i;
         for (i = 0; i < pages.count; i++) {
@@ -238,6 +240,8 @@ public:
         }
         pages.count = 0;
     }
+    // Challenge::Start resets the result and queues one tutorial popup
+    // per page in list order.
     virtual void Start(void) {
         int i;
         result = 0;
@@ -430,6 +434,8 @@ public:
         AddStuntWatcher(this);
     }
     virtual ~StuntChallenge(void) { RemoveStuntWatcher(this); }
+    // The stunt tutorial runs the common challenge setup first, then
+    // resets each stunt flag, the completed count and the stunt timer.
     virtual void Start(void) {
         int i;
         Challenge::Start();
@@ -504,6 +510,8 @@ public:
         }
     }
 
+    // StuntChallenge::Update treats an empty list as complete here,
+    // but a stunts-only pass still requires at least one stunt.
     int AllStunts(void) {
         int i;
         for (i = 0; i < stunts.count; i++) {
@@ -538,6 +546,8 @@ public:
         }
     }
     virtual ~FreestyleChallenge(void) {}
+    // The freestyle tutorial clears its score and end flags on start.
+    // Only positive challenge indices start a ring set, at index minus one.
     virtual void Start(void) {
         Challenge::Start();
         passedScore = 0;

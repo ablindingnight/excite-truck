@@ -126,6 +126,8 @@ struct XFade {
 
 class XFadeList : public TrackInst {
 public:
+    // XFadeList draws a visible model only beyond its start distance.
+    // The fade uses the excess distance and resets alpha after the draw.
     void DrawFade(XFade** vis, int i) {
         XFade* f = vis[i];
         f32 d = GetDistanceToCamera(&f->pos);
@@ -347,6 +349,8 @@ public:
     u32 color;   // offset 0x10
 };
 
+// SunTMH::Apply fills in both sun color and direction when the
+// color is zero, before checking the weather.
 inline void SunTMH::Default(void) {
     if (color == 0) {
         color = 0xFDFEE7;

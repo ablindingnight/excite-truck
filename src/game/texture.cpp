@@ -563,6 +563,8 @@ int IsTextureIdInUse(s32 id) {
     return id >= 0 && id < 512 && gTextureList[id].refs > 0;
 }
 
+// CompareTextureNodes gets the name of a referenced texture.
+// The -1 sentinel has its own fallback name.
 const char* GetTextureName(s32 id) {
     if (id == -1) {
         return "TEXTURE_NULL";
@@ -687,6 +689,8 @@ void BeginRenderTarget(s32 id) { BeginTextureRenderTarget(gTextureList[id].gx); 
 
 void EndRenderTarget(s32 id) { EndTextureRenderTarget(gTextureList[id].gx); }
 
+// SetRenderToTexture binds the requested texture unless the ID is
+// -1 or -2. Both sentinels copy the frame buffer and leave -2 current.
 void SetRenderTexture(s32 id) {
     if (id != -1 && id != -2) {
         SetRenderTargetTexture(gTextureList[id].gx);
@@ -729,6 +733,8 @@ void LogTextureEvent(const char* name, const char* what) {}
 
 u8 gTextureCacheEnabled = 1;    // mip0 streaming on
 
+// RankVisibleTexture uses the longer side of the texture as the
+// basis for its size score.
 s32 GetTextureMaxDimension(s32 id) {
     TTHeader* header = gTextureList[id].res;
     s32 w = header->w;

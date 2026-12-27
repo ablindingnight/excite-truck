@@ -199,6 +199,8 @@ int ParseObjectIndex(const char* name) { return ParsePrefixedInteger("object", n
 
 int IsObjectItemName(const char* name) { return ParseObjectIndex(name) != -1; }
 
+// The layer dropdown and loader ignore the current water layer
+// and any name that parses to -1 or fails to parse.
 int IsOtherLayerItemName(const char* name) {
     int i = ParsePrefixedInteger("layer", name);
     int cur = GetWaterLayer();
@@ -1031,6 +1033,8 @@ void RotateCurrentBrush(int op) {
     }
 }
 
+// PollTedashCursor passes a queued event or null. Only an event
+// updates the scaled cursor position, drag and brush rotation.
 void UpdateTedashCursor(CursorState* cursor) {
     gTedashCursor.s.op = 8;
     if (cursor) {
@@ -1071,6 +1075,8 @@ void LoadTedashValues(void) {
     gTedashWorldMapModel = -1;
 }
 
+// Game loop shutdown restores the fly camera gate, drops the layout
+// and map model and clears the terrain editor stats.
 void FreeTedash(void) {
     SetFlyCamGate(gTedashSavedFlyCamGate);
     SafeDelete(gTedashLayout);
@@ -1081,6 +1087,8 @@ void FreeTedash(void) {
     gTedashStats.count = 0;
 }
 
+// The terrain editor polls the cursor and selects the ground material
+// with a layout open. Advanced mode and layer 6 skip the filter update.
 void UpdateTedash(void) {
     if (gTedashLayout) {
         PollTedashCursor();
