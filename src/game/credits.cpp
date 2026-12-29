@@ -320,6 +320,7 @@ void CreditItemFields::Parse(ValueNode* node) {
         GamePanic("ValTable_UIDialogMapping: can't handle item type '%s'", typeName);
 }
 
+// Sets empty name, type 8, UiAnimeTick as data and kMenuCallbackFade as arg0.
 void CreditItemFields::SetupAnime(void) {
     name = "";
     SetType(8);
@@ -388,6 +389,7 @@ CreditBackgroundFields::CreditBackgroundFields() : fire(gCreditsFire), smoke(gCr
     gCreditBackground = this;
 }
 
+// When resource is non-null, forgets it via gArtForget and clears the pointer to zero.
 inline CreditFontGroupFields::~CreditFontGroupFields() {
     if (resource) {
         gArtForget(resource);
@@ -424,6 +426,7 @@ void CreditBackgroundFields::Draw(void) {
     CreditDrawGroup(&fire);
 }
 
+// Clears style_id, text[0], length and offset to zero.
 CreditsFireText::CreditsFireText(void) {
     style_id = 0;
     text[0] = 0;
@@ -431,6 +434,7 @@ CreditsFireText::CreditsFireText(void) {
     offset = (0.0f);
 }
 
+// Stores the style and up to 149 text bytes plus a terminator, measures the stored string and sets offset to delay.
 void CreditsFireText::Set(int style, const char* src_text, f32 delay) {
     style_id = style;
     SafeStrCopy(text, src_text, 150);

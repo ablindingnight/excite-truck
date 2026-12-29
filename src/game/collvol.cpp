@@ -38,6 +38,7 @@ struct RPacket;
 #include "game/rpacket.h"
 
 
+// Clears desc, resets mtx to identity, calls Transform and resets hint.
 CollVolume::CollVolume(void) {
     desc = 0;
     mtx.Identity();

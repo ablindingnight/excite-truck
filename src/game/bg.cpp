@@ -10,6 +10,7 @@
 
 
 struct BgTask {
+    // Clears name, fn, obj and dead to zero.
     BgTask(void) {
         name = 0;
         fn = 0;

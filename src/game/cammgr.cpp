@@ -105,6 +105,7 @@ CamShake* InitCamShake(CamShake* p) {
     return p;
 }
 
+// Resets idx, t, x, y, acc and last on s to zero.
 void ResetCamShake(CamShake* s) {
     s->idx = 0;
     s->t = s->x = s->y = 0.0f;
@@ -157,6 +158,7 @@ FunkyFov* InitFunkyFov(FunkyFov* p) {
     return p;
 }
 
+// Clears acc and last, sets target to gMaxFunkyFov and sets t to 1.0f.
 void ResetFunkyFov(FunkyFov* f) {
     f->acc = 0;
     f->last = 0;

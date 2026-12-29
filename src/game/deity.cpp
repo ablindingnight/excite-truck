@@ -122,6 +122,7 @@ void GetTeleportSpot(CarPlace* t, const ILPos* at) {
     t->vel.y = -0.5f * kGravity;
 }
 
+// Returns forward distance from start to target, adding length first when to is less than from.
 u32 GetForwardTrackDistance(u32 from, u32 to, u32 length) {
     if (to < from) {
         to += length;
@@ -390,6 +391,7 @@ int SortByLapTimeAndRank(const void* pa, const void* pb) {
 
 DState* DeityCar::State2(void) { return &state; }
 
+// Sorts gCarsByPlace with SortByLapTimeAndRank and writes 1-based place into each proxy's state.
 void SortAndAssignPlaces(void) {
     qsort(gCarsByPlace, gDeityCarCount, 4, SortByLapTimeAndRank);
     for (int i = 0; i < gDeityCarCount; i++) {
@@ -658,6 +660,7 @@ void DeityCar::Update(void) {
     }
 }
 
+// Clears *flags to zero, then forwards to gDeityAI->GetDriveTarget when gDeityAI is non-null.
 void DeityCar::GetDriveTarget(V2* pos, f32* speed, u32* flags) {
     *flags = 0;
     if (gDeityAI) {
@@ -665,6 +668,7 @@ void DeityCar::GetDriveTarget(V2* pos, f32* speed, u32* flags) {
     }
 }
 
+// Clears *flags to zero, then forwards to gDeityAI->GetGridTarget when gDeityAI is non-null.
 void DeityCar::GetGridTarget(V2* pos, f32* speed, u32* flags) {
     *flags = 0;
     if (gDeityAI) {

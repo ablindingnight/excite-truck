@@ -146,6 +146,7 @@ void InitializeTextureObject(GXTex* t, const GXTexDesc* d) {
     }
 }
 
+// Packs three 8-bit RGB bytes from rgb into a 16-bit RGB565 value.
 static inline u16 To565(const u8* rgb) {
     u16 r = (rgb[0] << 8) & 0xF800;
     u16 g = (rgb[1] << 3) & 0x07E0;

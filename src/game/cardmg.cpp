@@ -908,6 +908,7 @@ void BreakOffDetachedParts(CarBody* car) {
 // The base registers the real tag; the same initializer fills the hinge and mirror angles.
 class CarDamageModuleTag : public ModuleTag {
 public:
+    // Initializes gDamageParts[0..1] axis.x and gDamageParts[8..9] axis.y from degree constants.
     CarDamageModuleTag() {
         gDamageParts[0].axis.x = DegToRad(-40.0f);
         gDamageParts[1].axis.x = DegToRad(40.0f);

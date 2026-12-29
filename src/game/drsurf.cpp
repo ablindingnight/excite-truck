@@ -175,6 +175,7 @@ static inline void Skin2(const SkinVtx* v, ValVec3* out, int n) {
     }
 }
 
+// Binds POS (stride 12), CLR0 (stride 2) and TEX0 (stride 4) arrays from s and executes its display list.
 void DrawSurfClr16Tex(Surf* s) {
     GXSetArray(GX_VA_POS, s->verts, 0xC);
     GXSetArray(GX_VA_CLR0, s->attr, 2);
@@ -182,6 +183,7 @@ void DrawSurfClr16Tex(Surf* s) {
     GXCallDisplayList(s->dl, s->dlSize);
 }
 
+// Binds POS (stride 12), CLR0 (stride 4) and TEX0 (stride 4) arrays from s and executes its display list.
 void DrawSurfClr32Tex(Surf* s) {
     GXSetArray(GX_VA_POS, s->verts, 0xC);
     GXSetArray(GX_VA_CLR0, s->attr, 4);
@@ -189,6 +191,7 @@ void DrawSurfClr32Tex(Surf* s) {
     GXCallDisplayList(s->dl, s->dlSize);
 }
 
+// Binds POS (stride 12), TEX0 (stride 4) and TEX1 (stride 4) arrays from s and executes its display list.
 void DrawSurfTwoTex(Surf* s) {
     GXSetArray(GX_VA_POS, s->verts, 0xC);
     GXSetArray(GX_VA_TEX0, s->uv, 4);
@@ -211,6 +214,7 @@ void DrawSkinnedSurfTwoTex(Surf* s) {
     }
 }
 
+// Binds POS (stride 12), NRM (stride 3) and TEX0 (stride 4) arrays from s and executes its display list.
 void DrawSurfNrmTex(Surf* s) {
     GXSetArray(GX_VA_POS, s->verts, 0xC);
     GXSetArray(GX_VA_NRM, s->attr, 3);
@@ -224,6 +228,7 @@ void DrawSurfTex(Surf* s) {
     GXCallDisplayList(s->dl, s->dlSize);
 }
 
+// Binds POS (stride 16), NRM (stride 3) and TEX0 (stride 4) arrays from s and executes its display list.
 void DrawUnskinnedSurfNrmTex(Surf* s) {
     GXSetArray(GX_VA_POS, s->verts, 0x10);
     GXSetArray(GX_VA_NRM, s->attr, 3);
@@ -789,6 +794,7 @@ void DrawSurfByFormat(Surf* s) {
     }
 }
 
+// Runs alpha pass 0 via DrawSurfByFormat(s), then switches to pass 1 and calls s->dl directly.
 void DrawSurfTwoPass(Surf* s) {
     SetAlphaPassState(0);
     DrawSurfByFormat(s);
@@ -833,6 +839,7 @@ void SetSurfRenderState(Surf* s) {
     ApplyGxTexState();
 }
 
+// Returns s when s->magic equals 'NDL2', or null otherwise.
 Surf* CheckSurfaceMagic(Surf* s) {
     if (s->magic == 'NDL2') {
         return s;

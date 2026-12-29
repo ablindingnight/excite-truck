@@ -31,12 +31,14 @@ public:
         gCarGears = 0;
     }
     virtual void OnCarDestroyed(s32 a) {}
+    // Calls gCarGears[i].Compute(i) for indices 0 through gCarElemCount - 1.
     virtual void Update(void) {
         int i;
         for (i = 0; i < gCarElemCount; i++) {
             gCarGears[i].Compute(i);
         }
     }
+    // Calls gCarGears[i].Clear(i) for indices 0 through gCarElemCount - 1.
     virtual void Reset(void) {
         int i;
         for (i = 0; i < gCarElemCount; i++) {

@@ -846,6 +846,7 @@ void CarModel::LoadEfxMesh(CarDesc* r, const char* name, const char* dir) {
     }
 }
 
+// Unloads efxModel via mrModelUnload and sets it to -1 when not already -1.
 void CarModel::UnloadEfxMesh(void) {
     if (efxModel != -1) {
         mrModelUnload(efxModel);

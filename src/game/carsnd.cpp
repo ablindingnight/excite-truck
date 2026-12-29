@@ -422,12 +422,14 @@ void CarSound::PlayWaterBounce() {
     }
 }
 
+// If backfire is present, sets its volume to 1.0f and requests playback.
 void CarSound::PlayBackfire() {
     if (backfire != 0) {
         backfire->SetVolume(1.0f);
         backfire->Play();
     }
 }
+// If land is present, sets volume with LerpRange(5.0f, 20.0f, 0.2f, 0.8f, sink) and requests playback.
 void CarSound::Land(float sink) {
     if (land != 0) {
         land->SetVolume(LerpRange(5.0f, 20.0f, 0.2f, 0.8f, sink));

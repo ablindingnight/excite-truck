@@ -613,6 +613,7 @@ inline void CrushResults::Load(void) {
     timeout_sound = CreateSound2D("timeout.sfx", kSndClassCountdown);
 }
 
+// Deletes r.p and sets it to zero when non-null.
 template <class T> void FreeRef(T& r) {
     if (r.p) {
         delete r.p;

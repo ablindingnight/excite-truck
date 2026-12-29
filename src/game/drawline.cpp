@@ -12,6 +12,7 @@ s32 gEfxLineTexture = -1;
 
 int IsValidTextureIndex(s32 tex);
 
+// Stores the texture index returned for efx_line.tex and calls DebugPrint if it is -1 or -2.
 void LoadLineTexture(void) {
     gEfxLineTexture = LoadTextureByName("efx_line.tex", 0);
     if (!IsValidTextureIndex(gEfxLineTexture)) {
@@ -25,6 +26,7 @@ void ForgetLineTexture(void) {
     }
 }
 
+// Returns 1 when tex is neither -1 nor -2, or 0 otherwise.
 int IsValidTextureIndex(s32 tex) {
     if (!(tex != -1 && tex != -2)) {
         return 0;

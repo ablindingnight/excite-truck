@@ -469,6 +469,7 @@ public:
         vsprintf(text1, fmt, ap);
         va_end(ap);
     }
+    // Uses vsprintf without a size limit to format the popup's 80-byte text2 buffer.
     virtual void Text2(const char* fmt, ...) {
         va_list ap;
         va_start(ap, fmt);
@@ -646,18 +647,21 @@ class StuntLine : public StuntDisplay {
 public:
     StuntLine(void) {}
     virtual ~StuntLine(void) {}
+    // Uses vsprintf without a size limit to format the line's 80-byte label buffer.
     virtual void Text0(const char* fmt, ...) {
         va_list ap;
         va_start(ap, fmt);
         vsprintf(label, fmt, ap);
         va_end(ap);
     }
+    // Uses vsprintf without a size limit to format the line's 80-byte mid buffer.
     virtual void Text1(const char* fmt, ...) {
         va_list ap;
         va_start(ap, fmt);
         vsprintf(mid, fmt, ap);
         va_end(ap);
     }
+    // Uses vsprintf without a size limit to format the line's 80-byte value buffer.
     virtual void Text2(const char* fmt, ...) {
         va_list ap;
         va_start(ap, fmt);
@@ -1933,6 +1937,7 @@ void BetaCar::DrawOutOfTime(void) {
     }
 }
 
+// Resets stunts->lines.count, fills stunts from meterObj, and returns animation->Update with the car's coin count.
 int BetaCar::Results(FinishAnimation* animation) {
     stunts->lines.count = 0;
     meterObj->Fill(stunts);
@@ -2139,6 +2144,7 @@ s32 GetBetaMeterTotal(int id) {
     return 0;
 }
 
+// When gBetaMaster is set, appends a puddle with from_file cleared.
 void AddBetaRacePuddle(const ValVec3* pos, f32 radius) {
     BetaMaster* master = gBetaMaster;
     if (master) {
@@ -2837,6 +2843,7 @@ inline void BetaMaster::OnCarHitVolume(CarBody* race_car, int type, void* other)
     }
 }
 
+// Calls Wipe on the BetaCar for race_car when CarFor returns non-null.
 inline void BetaMaster::OnCarCrash(CarBody* race_car) {
     BetaCar* beta_car = CarFor(race_car);
     if (beta_car) {
@@ -3148,6 +3155,7 @@ inline void BetaMaster::DrawOverlay(int view) const {
     }
 }
 
+// Draws the view car's results using gBetaLayout2Player when two views are active or gBetaLayout otherwise.
 inline void BetaMaster::DrawReplayOverlay(int view) {
     BetaCar* beta_car = &cars[GetViewCar(view)];
     if (beta_car) {

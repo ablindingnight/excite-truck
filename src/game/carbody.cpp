@@ -311,6 +311,7 @@ f32 CarBody::GetBoostTopSpeed(void) {
     return look.boost_top_speed + speed_offset;
 }
 
+// Returns heatTune.boostTimePerAirTime when gHeatMode is nonzero, or landingTune.boostTimePerAirTime otherwise.
 f32 GetLandingAirTimeBoostFactor(void) {
     if (gHeatMode) {
         return heatTune.boostTimePerAirTime;
@@ -318,6 +319,7 @@ f32 GetLandingAirTimeBoostFactor(void) {
     return landingTune.boostTimePerAirTime;
 }
 
+// Returns heatTune.boostTime when gHeatMode is nonzero, or landingTune.boostTime otherwise.
 f32 GetLandingBoostTime(void) {
     if (gHeatMode) {
         return heatTune.boostTime;
@@ -670,6 +672,7 @@ CarBody::~CarBody(void) {
     gCarBodyCount--;
 }
 
+// Copies block.place to mtx, calls Transform, RigidBody::Reset and ResetBody.
 void CarBody::Reset(void) {
     mtx = block.place;
     Transform();
@@ -2383,6 +2386,7 @@ void CarBody::StartDriveBoost(f32 fraction) {
 
 int CarBody::HasReachedJumpAirTime(void) { return airTime > driveTune.minJumpAirTime; }
 
+// When IsCarFinished(index) is zero, sets turboTimeLeft to gTurboTimes.a and queues the invulnerable sound.
 void CarBody::StartTurbo(void) {
     if (!IsCarFinished(index)) {
         turboTimeLeft = gTurboTimes.a;

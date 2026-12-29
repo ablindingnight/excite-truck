@@ -521,6 +521,7 @@ void UpdatePhysicsChaseCamera(int mode, int prev, CamRec* c) {
     }
 }
 
+// Sets gCamLiftParams to 8.0f, 0.0f, 0.0f and 80.0f.
 void ResetCameraHeightParameters(void) {
     gCamLiftParams[0] = 8.0f;
     gCamLiftParams[1] = 0.0f;

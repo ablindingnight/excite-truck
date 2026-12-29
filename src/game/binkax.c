@@ -874,6 +874,7 @@ void BinkFileSetInfo(BinkIO8011 *io, void *buf, u32 size, u32 fileSize, u32 simu
     OSRestoreInterrupts(level);
 }
 
+// Cancels pending read requests and calls DVDClose unless dontClose is nonzero.
 void BinkFileClose(BinkIO8011 *io) {
     CancelReadRequests(io);
     if (BINKFILE(io)->dontClose == 0) {

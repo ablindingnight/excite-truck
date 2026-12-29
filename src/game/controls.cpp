@@ -365,6 +365,7 @@ ControlActionInfoFields* get_control_info(const char* key) {
     return 0;
 }
 
+// Case-insensitively searches gDefaultControls[0..16] for key and returns the matching entry or null.
 ControlActionDescriptorFields* FindDefaultControl(const char* key) {
     for (int i = 0; i < 17; i++) {
         if (!strcasecmp(gDefaultControls[i].key, key)) return (ControlActionDescriptorFields*)&gDefaultControls[i];
@@ -496,6 +497,7 @@ void ControlsChoiceFields::UpdateControlLabel(void) {
     }
 }
 
+// Wraps selected by direction across -1..GetBindingAliasCount(this) - 1 and refreshes the label.
 void ControlsChoiceFields::Step(int direction) {
     int count = GetBindingAliasCount(this) + 1;
     selected++;

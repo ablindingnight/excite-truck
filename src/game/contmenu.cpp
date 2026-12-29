@@ -53,6 +53,7 @@ public:
 // An on/off option row. It holds uifnt_o.gtx in font while it exists; Draw does not use font.
 class OptionItem : public UICustomControl {
 public:
+    // Clears selected and focused, sets value to 1 and gets the uifnt_o.gtx font.
     OptionItem(void) {
         selected = 0;
         value = 1;
@@ -204,6 +205,7 @@ public:
             delete sound;
         }
     }
+    // Stores pad and index 2 * pad + 1, syncs controller_speaker with value in section pad + 8 and sets mask bit pad.
     virtual void Load(int pad) {
         this->pad = pad;
         index = pad * 2 + 1;

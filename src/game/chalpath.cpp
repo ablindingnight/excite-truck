@@ -77,6 +77,7 @@ public:
         art = gArtGet("bar7.art");
         font = gTextGetFont("uifnt_o.gtx");
     }
+    // Forgets art, releases font and clears both pointers to zero.
     virtual ~EventNode(void) {
         gArtForget(art);
         art = 0;
@@ -91,6 +92,7 @@ public:
     // New slots, 0x60 on.
     virtual void Dim(void) { open = 1; }
     virtual void Open(void) { open = 0; }
+    // When sel is zero, sets pulse_pending and sel to 1.
     virtual void Select(void) {
         if (!sel) {
             pulse_pending = 1;
@@ -122,6 +124,7 @@ public:
         art = gArtGet("bar7.art");
         font = gTextGetFont("uifnt_o.gtx");
     }
+    // Forgets art, releases font and clears both pointers to zero.
     virtual ~LevelNode(void) {
         gArtForget(art);
         art = 0;
@@ -136,6 +139,7 @@ public:
     // New slots, 0x60 on.
     virtual void Dim(void) { open = 1; }
     virtual void Open(void) { open = 0; }
+    // When sel is zero, sets sel and pulse_pending to 1.
     virtual void Select(void) {
         if (!sel) {
             sel = 1;
@@ -679,6 +683,7 @@ void LevelNode::Exit(void) {}
 
 int LevelNode::Key(int key) { return 0; }
 
+// When pulse_pending and gChallengeScreenShown are both nonzero, calls UpdateUIPulse(0) and clears pulse_pending.
 void LevelNode::Update(void) {
     if (pulse_pending && gChallengeScreenShown) {
         UpdateUIPulse(0);

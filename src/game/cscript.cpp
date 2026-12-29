@@ -78,6 +78,7 @@ void StartRecordingOnTick(void) {
     gScriptMovieStartFrame = -1;
 }
 
+// Passes gPhysicsFrame to DebugPrint and clears gCamScriptRecording, gCameraMovieRunning and gScriptMovieArmed.
 void EndRecordingOnTick(void) {
     DebugPrint("script: end recording on tick %d", gPhysicsFrame);
     gCamScriptRecording = 0;
@@ -180,6 +181,8 @@ int UseScriptMovieTickRate(void) {
     return gCameraMovieRunning || gForceCameraMovie;
 }
 
+// Returns 1 in camera mode 25 when armed before gScriptMovieStartFrame.
+// Otherwise returns 0 while the movie runs or gFreezeRequested when it does not.
 int ShouldFastForwardScriptPhysics(void) {
     if (GetCameraRec(0)->mode == 25 && gScriptMovieArmed && gPhysicsFrame < gScriptMovieStartFrame) {
         return 1;

@@ -329,6 +329,7 @@ int Bucket::Find(const char* name, int* idx) {
     return 0;
 }
 
+// Stores up to 15 name bytes plus a terminator and sys in the next entry, sets refs to 1 and increments count.
 void Bucket::Add(Chunks* sys, const char* name) {
     SafeStrCopy(entries[count].name, name, 16);
     entries[count].sys = sys;
@@ -422,6 +423,7 @@ void CarChunks::LoadModels(const char* base) {
     }
 }
 
+// Unloads each model in models[0..numModels - 1] via mrModelUnload and sets each slot to -1.
 void CarChunks::FreeModels(void) {
     for (int i = 0; i < numModels; i++) {
         mrModelUnload(models[i]);
@@ -544,6 +546,7 @@ void TerrainChunks::Update(void) {
     Step();
 }
 
+// Draws each active chunk in chunks[0..count - 1] with DrawWholeModel.
 void TerrainChunks::Draw(void) {
     Chunk* chunk = chunks;
     for (int i = 0; i < count; chunk++, i++) {
@@ -592,6 +595,7 @@ void TerrainChunks::LoadModels(const char* base, int inst, const char* remap) {
     LoadChunkModels(models, numModels, base, inst, remap);
 }
 
+// Unloads each model in models[0..numModels - 1] via mrModelUnload and sets each slot to -1.
 void TerrainChunks::FreeModels(void) {
     for (int i = 0; i < numModels; i++) {
         mrModelUnload(models[i]);
@@ -695,6 +699,7 @@ void WoodChunks::Update(void) {
     Step();
 }
 
+// Draws each active chunk in chunks[0..count - 1] with DrawWholeModel.
 void WoodChunks::Draw(void) {
     WoodChunk* chunk = chunks;
     for (int i = 0; i < count; chunk++, i++) {
@@ -723,6 +728,7 @@ void WoodChunks::LoadModels(const char* base, int inst, const char* remap) {
     LoadChunkModels(models, numModels, base, inst, remap);
 }
 
+// Unloads each model in models[0..numModels - 1] via mrModelUnload and sets each slot to -1.
 void WoodChunks::FreeModels(void) {
     for (int i = 0; i < numModels; i++) {
         mrModelUnload(models[i]);

@@ -19,6 +19,7 @@ extern char gStackAllocOutOfMemoryFormat[];  // defined in stub16.cpp (not const
 
 class AllocBuf {
 public:
+    // Stores name, size and buffer pointer and sets used to zero.
     AllocBuf(const char* n, s32 s, u8* b) {
         name = n;
         used = 0;
@@ -80,6 +81,7 @@ typedef void (*BoneCopy)(int start, const void* src, int n);
 
 class BoneMgr {
 public:
+    // Allocates 0x19000 bytes for StackAlloc with new[] and saves the vector, matrix and word copy callbacks.
     BoneMgr(BoneCopy v, BoneCopy m, BoneCopy w)
         : alloc(new ("StackAlloc::buf") u8[0x19000], "BoneHandleAlloc", 0x19000) {
         copyVec = v;
@@ -146,6 +148,7 @@ void CopyBoneMatrices(int start, const ValMatrix* src, int n) {
     }
 }
 
+// Copies n words from src into gBoneWords starting at start and sets gBoneWordsChanged to 1.
 void CopyBoneWords(int start, const u32* src, int n) {
     for (int i = 0; i < n; i++) {
         gBoneWords[start + i] = src[i];
@@ -216,6 +219,7 @@ BoneCmd* NewTextureScrollCmd(f32 a, f32 b, f32 c) {
     return m->NewCmd(1, v, 1, sizeof(v), 0, 0);
 }
 
+// Returns c when non-null, or Rest() otherwise.
 inline BoneCmd* BoneMgr::CmdOrRest(BoneCmd* c) {
     if (!c) {
         c = Rest();

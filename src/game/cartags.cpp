@@ -39,6 +39,7 @@ void LoadUiFontAndMapGems(void) {
     gCarTagGemArt = gArtGet("mapgems.art");
 }
 
+// Releases gCarTagFont, forgets gCarTagGemArt and clears both globals to zero.
 void FreeCarTags(void) {
     ReleaseGTextFont(gCarTagFont);
     gCarTagFont = 0;

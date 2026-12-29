@@ -120,6 +120,7 @@ void DrawQueuedRectangles(void);
 class BoxInfo {
 public:
     BoxInfo(void) { art = 0; }
+    // Forgets art via gArtForget when non-null and clears art to zero.
     ~BoxInfo(void) {
         if (art) {
             gArtForget(art);

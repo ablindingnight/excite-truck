@@ -7,6 +7,7 @@
 
 void OnDtkInit(void) {}
 
+// Invokes fn when non-null and returns 0.
 int CallFunctionPointer(void (*fn)(void)) {
     if (fn) {
         fn();

@@ -151,6 +151,7 @@ public:
     virtual void Step(void);
     virtual void End(void);
     virtual ~BoostMan(void);
+    // Calls Free on each boost area in areas and resets areas.count to zero.
     void Clear(void) {
         for (int i = 0; i < areas.count; i++) {
             areas[i].Free();
@@ -337,6 +338,7 @@ static inline void DrawView(BoostMan* m) {
     EndTexturedDraw();
 }
 
+// Calls DrawView on gBoostManager when it is non-null.
 void DrawBoostAreas(void) {
     BoostMan* m = gBoostManager;
     if (m) {
@@ -378,6 +380,7 @@ inline BoostArea* BoostAreaArray::At(int i) {
     return &this->data[i];
 }
 
+// Deletes gBoostManager and clears the pointer to zero when non-null.
 void ClearBoostManager(void) {
     if (gBoostManager) {
         delete gBoostManager;
@@ -404,6 +407,7 @@ void BoostMan::Init(void) {}
 
 void BoostMan::Start(void) {}
 
+// Calls Init(i) for player indices 0 through 3.
 void BoostMan::Restart(void) {
     int i;
     for (i = 0; i < 4; i++) {

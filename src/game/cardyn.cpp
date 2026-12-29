@@ -107,6 +107,7 @@ struct SolverVector : ValVec3 {
         y = y_;
         z = z_;
     }
+    // Stores x_, y_, z_ and w_ in the four vector components.
     SolverVector(f32 x_, f32 y_, f32 z_, f32 w_) {
         x = x_;
         y = y_;

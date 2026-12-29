@@ -87,6 +87,7 @@ struct HermitePathData {
     // The key at an index on a looping path. Callers add the count first, so that a step back from key 0 stays positive.
     HermiteKey* Loop(int i) { return &keys[i % count]; }
     HermiteKey* Ping(int i) { return PingK(keys, count, i); }
+    // Returns &keys[i] when i is in 0..count - 1, or null otherwise.
     HermiteKey* Clamp(int i) {
         if (i >= 0 && i < count) {
             return &keys[i];
@@ -303,6 +304,7 @@ void LinearDrone::Draw(void) {
     }
 }
 
+// Sets path to path_data, seg to 0, resets frame to identity and places frame.pos at keys[0].pos.
 void LinearDrone::Start(LinearPathData* path_data) {
     path = path_data;
     seg = 0;
@@ -641,6 +643,7 @@ void LinearPathTMH::Draw(TObj* list) { DrawModels(list); }
 
 HermitePathTMH::HermitePathTMH(void) { count = 0; }
 
+// On Wii, reverses the 16-byte name and byte-swaps each word in all 48 Hermite keys and the count.
 void HermitePathTMH::Swap(TObj* track_obj) {
     HermitePathData* path_data = (HermitePathData*)track_obj->Data();
     SwapBytes16((u8*)path_data->name);
@@ -840,6 +843,7 @@ template <class D, class E, int N> void DronePools<D, E, N>::Add(D* drone) {
     pool->unused[pool->unusedCount++] = drone;
 }
 
+// Copies up to 16 bytes of n into pool->name, NUL-terminates byte 15, and clears unusedCount and inUseCount.
 template <class D, class E, int N> void DronePools<D, E, N>::InitPool(PoolT* pool, const char* n) {
     strncpy(pool->name, n, 0x10);
     pool->name[15] = 0;

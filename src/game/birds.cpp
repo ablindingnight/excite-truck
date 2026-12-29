@@ -149,6 +149,7 @@ inline Flock::~Flock(void) {
     birds.Clear();
 }
 
+// Deletes each flock in gBirdFlocks and clears the array.
 void FreeFlocks(void) {
     for (int i = 0; i < gBirdFlocks.count; i++) {
         delete gBirdFlocks[i];
@@ -243,6 +244,7 @@ inline void UpdateBoid(Boid* bird, const RVec3* target) {
     bird->pos.AddScaled(bird->vel, dt);
 }
 
+// Updates the leader with pt as its target, then uses the leader's new position as each bird's target.
 inline void Flock::Update(void) {
     UpdateBoid(&lead, &pt);
     for (int j = 0; j < birds.Count(); j++) {
