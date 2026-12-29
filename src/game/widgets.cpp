@@ -1720,8 +1720,8 @@ void MutableMulti::Draw(void) {
         }
     }
 }
-// CreateWidgetFromDesc and DropdownList use this to size the list rows and
-// watch the selection. A viewport scrolls to bring the selection into view.
+// Sizes the rows and columns and watches the selection and list additions.
+// With a viewport, sets its total and page size, watches it and scrolls to the selection.
 ListBox::ListBox(int x, int y, int width, int height, StringList* list, int* selected, ListViewport* view)
     : UIWidget(x, y, x + width, y + height, 0) {
     active = 0;

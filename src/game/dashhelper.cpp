@@ -1147,8 +1147,8 @@ void AddDashboardRow(const char* text, s32 a, s32 b, s32 type, f32 slide) {
     row->slide = slide;
 }
 
-// Adds the text as center rows of the type: one row if it fits gDashCenterWrapWidth, else split at newlines and wrapped
-// at that width, at the last space where there is one (rows cut to 40 bytes).
+// Adds the text as center rows of the type, at most 40 bytes each. Text wider than gDashCenterWrapWidth splits at
+// newlines and at the width, backing up to the last space unless the next byte is a newline or the end.
 void WrapAndAddTextRows(const char* text, int type) {
     char buf[0x200];
     int n;

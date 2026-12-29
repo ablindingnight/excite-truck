@@ -472,9 +472,8 @@ struct RollPanels {
     s32* Value(int player, int i) { return &(&p1)[player].stats.stats.stats[i].value; }
 };
 
-// MenuDoRollCall: both players pick a car and colour ("rollcall2.lyt", or "rollcall2_w.lyt" in widescreen). Returns 0
-// to race (both ready and the first player presses Enter), 1 when the roll call is backed out of or a controller is
-// pulled.
+// Both players choose a truck and colour. Returns 0 to continue and 1 on exit or disconnect.
+// Dialog result 1 opens controls and repeats. Unexpected results trigger GamePanic.
 int MenuDoRollCall(int smallCaptions) {
     CarStatsInit();
     LoadCarClassFile();

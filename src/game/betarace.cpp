@@ -2514,7 +2514,7 @@ inline Pickup::Pickup(ValueNode* node) {
     if (gPickupsAlive++ == 0) {
         LoadPickupModels();
     }
-    // Probe the mean of the bound points twice, adding a height correction to pos only
+    // pos and mid snap to ground at the mean of the bound points. Only pos.y goes to AddGroundHeightDeform.
     c.x = 0.0f;
     c.y = 0.0f;
     for (k = 0;;) {

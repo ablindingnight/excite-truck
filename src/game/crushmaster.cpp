@@ -1,5 +1,5 @@
 // Crush challenge master: the "crushmaster" game mode. The player hunts AI trucks in an arena before the clock runs
-// out; kills are graded by closing speed and the killer's speed ("cr_kill_ok"/"cr_awesome"), a radar points at the
+// out; kills are graded by relative speed and the killer's speed ("cr_kill_ok"/"cr_awesome"), a radar points at the
 // remaining trucks. Respawns avoid water and forbidden zones when possible. If all 99 attempts fail, the
 // last point tried is used. Crushed trucks stay out. Tuning comes from the race event's
 // table named by the difficulty's "crush_table" (crush_easy or crush_hard). It shares the results overlay with the ring

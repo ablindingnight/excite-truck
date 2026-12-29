@@ -2155,7 +2155,7 @@ inline void ZoneMaster::UpdateCars(void) {
 }
 
 // The first update under 6.75 s to green sets prerace_started even if replay or a missing sound blocks play. Then runs
-// UpdateCars, or once done counts results_delay down to 0 and, at 0, updates the hud for player car 0.
+// UpdateCars, or once done counts results_delay down to 0 and, at 0, updates the hud for the car of player 0.
 inline void ZoneMaster::Update(void) {
     f32 t = GetTimeToGreenFlag();
     if (!prerace_started && t < 6.75f) {

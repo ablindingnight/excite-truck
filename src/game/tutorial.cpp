@@ -1055,7 +1055,8 @@ int HandleTutorialMenuChoice(int choice) { return HandleTutorialQuitChoice(choic
 
 namespace {
 
-// Collects active tokens for player cars: path tokens test speed/direction on entry only; others use radius.
+// For each player car, the first active path containing it stops the scan.
+// Only entry tests speed and direction. A radius pickup also stops the scan.
 inline void Challenge::Collect(void) {
     int n;
     CarBody* car;

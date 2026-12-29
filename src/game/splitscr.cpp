@@ -51,7 +51,7 @@ void DrawSplitBar(void) {
     EndTexturedDraw();
 }
 
-// DrawSplitScreenOverlay shows the bar and messages if any view's car is racing.
+// With multiple views, DrawSplitScreenOverlay draws the bar and messages if any view's car is racing.
 int IsAnyViewCarRacing(void) {
     for (int i = 0; i < GetViewCount(); i++) {
         if (IsCarRacing(GetViewCar(i))) {

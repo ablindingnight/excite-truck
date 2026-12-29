@@ -225,7 +225,8 @@ int CountCharacterOccurrences(const signed char* text, signed char value) {
     return n;
 }
 
-// Width of the first n bytes of text (one line cut out of a multi-line string).
+// Width of the first n bytes of text at scale 1 (one line of a multi-line string).
+// The n bytes and their terminator must fit in 2048 bytes.
 f32 CalculatePrefixTextWidth(GTextFont* font, const char* text, int n) {
     char buffer[2048];
     strncpy(buffer, text, n);

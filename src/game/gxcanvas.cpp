@@ -502,8 +502,8 @@ void CopyCanvas32To32(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
     } while (--h > 0);
 }
 
-// Clipped blit from a 16-bit RGB565 or RGB555 canvas to a 32-bit ARGB8888
-// canvas for CopyCanvasRegion.
+// Clips to the destination first. For a nonempty blit, RGB565 and RGB555
+// convert to ARGB8888. Other source formats trigger GamePanic.
 void CopyCanvas16To32(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx,
                                           int dy) {
     int w = x1 - x0;
