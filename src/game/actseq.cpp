@@ -191,6 +191,7 @@ void ShutdownActionSequences(void) {
 
 ActionSequence* LoadActionSequence(const char* name) { return FindActionSequenceByName(name); }
 
+// Requests a start, then adds rumble sound time if rumble is requested and the sequence has it.
 void StartActionSequenceWithRumble(ActionSequence* s, int forward, int rumble, const ValVec3* pos) {
     StartActionSequence(s, forward);
     if (rumble && HasActionSequenceRumble(s)) {
@@ -1096,6 +1097,7 @@ public:
     virtual const char* Name(void) { return "SurfaceChange_ASE"; }
     virtual int State(void) { return state; }
     virtual int IsTrigger(void) { return 0; }
+    // Sets state 2, clears phase and records the physics time. Returns 0 to the sequence's start test.
     virtual int Begin(int reverse) {
         state = 2;
         phase = 0;
@@ -1127,6 +1129,7 @@ public:
         }
     }
     virtual void Rearm(void) { Stop(); }
+    // Sets state to 1 and clears each object's event ID to -1. The saved IDs and current surfaces stay unchanged.
     virtual void Stop(void) {
         state = 1;
         for (int i = 0; i < entries.count; i++) {
@@ -1468,6 +1471,7 @@ void Obstacle_ASE::Impulse(Body* body, const RVec3* pos) {
 
 CameraShake_ASE::CameraShake_ASE(void) : state(0) { bound = 0; }
 
+// Clears the state and frees the bound points if present.
 CameraShake_ASE::~CameraShake_ASE(void) {
     state = 0;
     if (bound) {
@@ -1641,6 +1645,7 @@ int SoundEffect_ASE::Load(ValueNode* node) {
     return 1;
 }
 
+// Deletes the sound effect if present and clears its pointer.
 void SoundEffect_ASE::Unload(void) {
     if (snd) {
         delete snd;
@@ -1760,6 +1765,7 @@ int RingMaster_ASE::Load(ValueNode* node) {
     return 1;
 }
 
+// Deletes the ring sound if present and clears its pointer.
 void RingMaster_ASE::Unload(void) {
     if (snd) {
         delete snd;

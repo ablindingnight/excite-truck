@@ -122,6 +122,7 @@ inline void Shadow::SetMatrix(const V2* side, const V2* along, const V2* origin)
     mtx[1][3] += 1.0f;
 }
 
+// Sets the shadow matrix and takes the x and y bounds of the four corners.
 inline void Shadow::SetFrame(const V2* side, const V2* along, const V2* origin) {
     SetMatrix(side, along, origin);
     lo.x = MinF(origin->x, MinF(origin->x + side->x, MinF(origin->x + along->x, along->x + (origin->x + side->x))));
@@ -220,6 +221,7 @@ struct Grid {
         int cy = Index(y, d);
         return &cells[cy * (0x400 / d) + cx];
     }
+    // Stores the item pointer only if the cell at (x, y) returns a slot from Add.
     void Add(Item* it, int x, int y) {
         Cell* c = CellAt(x, y);
         Item** slot = c->Add(pool);

@@ -349,6 +349,7 @@ EnvBase* CreateWaterEnvMap(void) {
 
 inline EnvBase::~EnvBase(void) {}
 
+// Stores the model load result if the resource exists, or -1 otherwise.
 static inline void LoadModel(s32* out, const char* name) {
     if (ResourceExists(name)) {
         *out = mrModelLoad(name, 0, 0);
@@ -651,6 +652,7 @@ void WaterSystem::Reflect(const ValMatrix* cam, f32 fov) {
     }
 }
 
+// Moves the high alpha byte of ARGB to the low byte to produce RGBA.
 u32 ArgbToRgba(u32 color) {
     u32 a = (color >> 24) & 0xFF;
     u32 r = (color >> 16) & 0xFF;

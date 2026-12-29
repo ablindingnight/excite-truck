@@ -313,6 +313,7 @@ void* VoiceSound::operator new(size_t size, const char* tag) {
     return p;
 }
 
+// Returns the voice to its pool and deletes the pool when the user count reaches zero.
 void VoiceSound::operator delete(void* p) {
     gVoiceSoundPool->Free(p);
     if (--gVoiceSoundPoolUsers == 0) {

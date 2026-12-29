@@ -211,6 +211,7 @@ void InitWaterPools(void) {
     }
 }
 
+// Frees splash particles, shallow water and 3D pools, then unloads the flat water model.
 void FreeWaterPools(void) {
     FreeWaterSplashParticles();
     FreeShallowWater();
@@ -712,6 +713,7 @@ void WaterPool::UpdateSimulation(void) {
     cur = t;
 }
 
+// Adds 32767 times the amount to the height, converts to int and clamps to the signed 16-bit range.
 void WaterPool::AddHeight(int x, int y, f32 amount) {
     s16* h = cur;
     int i = x + y * nx;

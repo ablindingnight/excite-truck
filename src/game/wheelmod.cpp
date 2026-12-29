@@ -485,6 +485,7 @@ void WheelMod::DrawLod(int lod, f32 spin_angle) {
 
 void ClearWheelModTable(void) { memset(gWheelMods, 0, sizeof(gWheelMods)); }
 
+// Calls GamePanic if any of the 64 wheel slots is still occupied.
 void CheckWheelsFreed(void) {
     for (int i = 0; i < 64; i++) {
         if (gWheelMods[i]) {
@@ -495,6 +496,7 @@ void CheckWheelsFreed(void) {
 
 WheelMod* GetWheelMod(s32 car, s32 index) { return gWheelMods[GetWheelSlotIndex(car, index)]; }
 
+// Stores this wheel at index + car * 4 if the slot is free. An occupied slot calls GamePanic.
 void WheelMod::Register(void) {
     s32 i = GetWheelSlotIndex(car, index);
     if (gWheelMods[i]) {
@@ -503,6 +505,7 @@ void WheelMod::Register(void) {
     gWheelMods[i] = this;
 }
 
+// Clears the slot at index + car * 4 if occupied. An empty slot calls GamePanic.
 void WheelMod::Unregister(void) {
     s32 i = GetWheelSlotIndex(car, index);
     if (!gWheelMods[i]) {

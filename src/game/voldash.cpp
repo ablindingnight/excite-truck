@@ -111,6 +111,7 @@ void MoveVolumeDashSelection(int step) {
     gVolumeDashLeftTime = 0.0f;
 }
 
+// Allocates the volume handle, sets it to 1.0, clears both callbacks and loads the volume dash layout.
 void InitVolumeDash(void) {
     gVolumeDashHandle = AllocateVolumeHandle("volume-dash");
     SetVolumeClamped(gVolumeDashHandle, 1.0f);
@@ -295,6 +296,7 @@ void DrawVolumeDash(void) {
     ResetTevAlpha();
 }
 
+// Updates race music, effects and dash sound volume. Moves off selection 2 if SD music volume is unavailable.
 void UpdateVolumeDash(void) {
     SetRaceMusicVolume(gVolumeDashMusicVolume);
     SetEffectsVolume(gVolumeDashEffectsVolume);

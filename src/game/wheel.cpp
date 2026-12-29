@@ -184,6 +184,7 @@ void Wheel::InitLoose(const ValMatrix* pose, const RVec3* linear_velocity, const
     SetHint(*hint);
 }
 
+// Returns 33 bytes for a nonzero live byte and 1 byte for zero.
 s32 Wheel::GetPacketSize(const RPacket* packet) {
     s32 n = 1;
     if (*(u8*)packet) {

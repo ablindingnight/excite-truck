@@ -70,6 +70,7 @@ struct AIVecBase {
 };
 
 struct AIVec : AIVecBase {
+    // Starts empty with capacity 0x80 and data pointing at the built-in buffer.
     AIVec(void) {
         cap = 0x80;
         data = buf;
@@ -168,6 +169,7 @@ int ClearAiTalkCar(AIDriver* driver, int car) {
     return 0;
 }
 
+// Sets the indexed AI driver's lift timer to 20 if that driver exists.
 void SetAiLiftTimer(AIDriver* d, int car) {
     AIDriver* driver = gAiDrivers[car];
     if (driver) {
@@ -175,6 +177,7 @@ void SetAiLiftTimer(AIDriver* d, int car) {
     }
 }
 
+// Increments the indexed driver's follower count if present. The zero follow budget blocks this call.
 void CountAIFollower(AIDriver* d, int car) {
     AIDriver* driver = gAiDrivers[car];
     if (driver) {
@@ -858,6 +861,7 @@ f32 GetAiSideOffset(AIDriver* driver, f32 curvature, int steer) {
 }
 
 
+// Interpolates only x, y and speed, using the same factor for all three.
 void LerpAiTarget(AIDriver* d, AITarget* out, AITarget* a, AITarget* b, f32 t) {
     V2 c = V2C(Lerp(a->x, b->x, t), Lerp(a->y, b->y, t));
     out->x = c.x;
@@ -1083,6 +1087,7 @@ void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 curvature) {
     driver->deity->GetDriveTarget(target, &target->speed, &driver->flags);
 }
 
+// Computes the target line, then adds lineSide scaled by startLane to the target position.
 void ComputeAiOffsetTargetLine(AIDriver* driver, AITarget* target, f32 curvature) {
     ComputeAiTargetLine(driver, target, curvature);
     f32 lane_offset = driver->startLane;
@@ -1389,6 +1394,7 @@ void UpdateAiLineState(AIDriver* driver) {
 
 void LogAiDriverState(AIDriver* d, const char* why) {}
 
+// Always scales target speed by the orbit factor. If the arena is over, also sets the 0x1150 bits.
 void ApplyAiRaceSpeedPolicy(AIDriver* driver) {
     driver->drive.target.speed = driver->drive.target.speed * GetOrbitSpeedFactor(driver->index);
     if (IsArenaOver()) {

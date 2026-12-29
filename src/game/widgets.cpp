@@ -210,6 +210,7 @@ public:
             resource = -1;
         }
     }
+    // Unloads any current model before checking the new resource. A missing resource leaves the handle at -1.
     virtual void Load(const char* name) {
         if (resource != -1) {
             mrModelUnload(resource);
@@ -477,6 +478,7 @@ void UILabel::FitToText(void) {
     MoveTo(newLeft, newTop);
     SetSize(newRight - newLeft, newBottom - newTop);
 }
+// Copies the text, watches one byte at the flag pointer and fits the label to the text.
 CheckBox::CheckBox(int x, int y, const char* text, bool* flag, int style_id)
     : UILabel(x, y, 0, style_id, 0, 0) {
     strcpy(this->text, text);
@@ -838,6 +840,7 @@ int TabButton::HandleKey(int key) {
     }
     return UIWidget::HandleKey(key);
 }
+// Sizes the button to its image and starts it inactive with a repeat period of 0.3.
 UIArrowButton::UIArrowButton(int x, int y, gArtSet* handle)
     : UIWidget(x, y, x + GetImageWidth(handle), y + GetImageHeight(handle), 0) {
     this->handle = handle;
@@ -904,6 +907,7 @@ void ArrowBtn::Step(void) {
     if (*watched < low) *watched = low;
     if (*watched > high) *watched = high;
 }
+// Stores the watched integer's address, the limits and the step size.
 IntArrowBtn::IntArrowBtn(int x, int y, int* watched, int low, int high, int step, gArtSet* handle)
     : UIArrowButton(x, y, handle) {
     this->watched = watched;
@@ -943,6 +947,7 @@ void ScrollBtn::Step(void) {
     }
 }
 
+// Keeps the label and value pointers, copies the label into text and calls FitToText.
 StaticText::StaticText(int x, int y, const char* label, int style_id, int* value, int width)
     : UILabel(x, y, width, style_id, 0, 0) {
     this->label = label;
@@ -2078,6 +2083,7 @@ int Input::HandleKey(int key) {
     }
     return 1;
 }
+// Gets the binding text, watches 16 bytes at the binding pointer and fits the label to the text.
 CDetect::CDetect(int x, int y, const char* action, Binding* value, int style_id)
     : UILabel(x, y, 0, style_id, 0, 0), action(action) {
     this->value = value;
@@ -2838,6 +2844,7 @@ void gTextImage::Draw(int x, int y, int, unsigned int) {
     float zero = (0.0f);
     PrintfGText(resource, -1, 9, screen_x, screen_y, zero, "%s", text);
 }
+// Sets left and top to x and y. Right is x plus text width and bottom is x plus font height.
 void gTextImage::Rect(int x, int y, int* left, int* top, int* right, int* bottom) {
     *left = x;
     *top = y;

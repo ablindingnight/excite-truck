@@ -69,6 +69,7 @@ extern UIObjectsImpl* gAchievementViewObjects;
 extern bool gAchViewShown;
 extern f32 gAchViewFade;
 
+// Creates the achievement view's UI objects and adds three sounds. Only the tally sound has looping enabled.
 void LoadAchievementSounds(void) {
     gAchievementViewObjects = CreateUIObjects();
     gAchievementViewObjects->AddSound("achieve_enter", "a_achieve.sfx", 0);
@@ -321,6 +322,7 @@ public:
         shownLevel = lvl;
     }
     virtual ~TrophyController(void) {}
+    // Copies level to shownLevel, calls SetTrophy and formats the level model name into text.
     virtual void Enter(void) {
         s32 lvl = level;
         shownLevel = lvl;
@@ -588,6 +590,7 @@ public:
 // The two-sided trophy's menu widget: a view and the row it shows.
 class TrophyFace : public UICustomControl {
 public:
+    // Keeps the view and row pointers and copies the row's category and level.
     TrophyFace(AchievementTrophyModel* v, AchView* row) {
         view = v;
         owner = row;
@@ -870,6 +873,7 @@ bool gAchViewShown;
 f32 gAchViewFade;
 ValVec3 gTrophyViewDir;
 
+// Computes the midpoint by adding half the difference to the first endpoint.
 inline f32 GetRangeMidpoint(f32* r) {
     f32 d = r[1] - r[0];
     f32 out = r[0];

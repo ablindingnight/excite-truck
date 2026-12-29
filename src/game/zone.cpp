@@ -199,6 +199,7 @@ struct ZoneCar {
         }
         return 1.0f;
     }
+    // For a positive combo, saves the count and end time before clearing the combo.
     void EndCombo(void) {
         if (combo > 0) {
             lastCombo = combo;
@@ -429,6 +430,7 @@ struct ZoneHud : public ResultsScreen {
             timeoutSound = 0;
         }
     }
+    // Sets start and clears loop and stop for any non-null sound, even one already playing.
     static void Play(GameSound* it) {
         if (it) {
             it->start = 1;
@@ -436,6 +438,7 @@ struct ZoneHud : public ResultsScreen {
             it->stop = 0;
         }
     }
+    // Sets start and clears loop and stop only for a non-null sound that is not playing.
     static void Show(GameSound* it) {
         if (it && !it->playing) {
             it->start = 1;
@@ -544,6 +547,7 @@ struct EventRing {
         }
         return entry;
     }
+    // Returns the head entry and advances with wraparound. An empty ring returns null without advancing.
     Entry* Pop(void) {
         Entry* entry = Get(0);
         if (entry) {
