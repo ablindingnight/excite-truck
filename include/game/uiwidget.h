@@ -943,8 +943,8 @@ public:
 };
 struct MovieInfo;
 
-// MovieWidget uses the top movie while the stack is occupied. With an empty stack it opens by name,
-// reopens on a base name mismatch and frees its movie on destruction.
+// MovieWidget opens the top stacked movie or a movie by name. With the stack empty,
+// a base name change reopens the movie and destruction frees it.
 class MovieWidget : public UIWidget {  // allocation tag "MovieWidget"
 public:
     MovieWidget(struct UIDesc* desc, const char* name);
@@ -996,8 +996,8 @@ public:
     UIContext* scope;            // 0x288
 };
 
-// Window text box that wraps supplied or localized text to its width and draws overflow text
-// past the height limit unless set to draw all lines.
+// Wraps supplied or localized text to the box width. Unless drawing all lines, stops at
+// the first line below the box and draws the overflow label there if it has text.
 class TextBox : public UIWidget {  // allocation tag "TextBox"
 public:
     TextBox(const char* body, UIDesc* desc);

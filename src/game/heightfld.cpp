@@ -1,8 +1,8 @@
-// Track heightfield: the "track.gnd" ground grid - 32x32 tiles of
-// 16-bit heights placed on a 96x96 tile index, each with run-length surface materials and a chain of
-// weighted displacement layers - sampled with Catmull-Rom splines for height and normal; plus a
-// procedural fake heightfield used when there is no track, and deformation records that track how the
-// layer weights move a point.
+// Track heightfield: the loader indexes 32x32 tiles of 16-bit heights from track.gnd on a 96x96 grid,
+// with run-length surface materials and optional weighted displacement layers.
+// ProjectToGround samples a spline patch. GetHeightfieldHeight rounds to a grid point on tiled ground.
+// The only HeightfieldBegin caller passes zero and loads track.gnd. A nonzero argument would
+// generate a fake field. Deformation records track how layer weights move a point.
 // The weighted displacement layers are the terrain morph.
 // ground and groundvis query the terrain. phystask sets the morph weights and speeds.
 // GetHeightfieldHeight reads the height at X and Z. ProjectToGround clears
