@@ -10,6 +10,7 @@ struct ElemBase {
     ElemBase(const ElemBase& o) : name(o.name), pos(o.pos), elemJust(o.elemJust) {}
     const char* name;  // offset 0x0
     V2 pos;            // offset 0x4
+    // Wide and letterbox X anchor. Zero picks by position, 1 shifts right and 2 left. Bit 0x20 scales width.
     s32 elemJust;      // offset 0xC
 };
 

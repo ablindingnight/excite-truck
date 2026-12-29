@@ -113,8 +113,10 @@ public:
     u8 paramDirty[3]; // offset 0x34
     char name[0xD];   // offset 0x37
     s32 cls;          // offset 0x44
+    // Set when inactive or out of class voices. Step skips Update while paused. A playing voice honors stop first.
     u8 paused;        // offset 0x48
     u8 start;         // offset 0x49
+    // Stop request for Step. Starts set. Play, PlayLoop and Restart clear it. Stop sets it.
     u8 stop;          // offset 0x4A
     u8 loop;          // offset 0x4B
     u8 restart;       // offset 0x4C

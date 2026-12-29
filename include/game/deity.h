@@ -101,12 +101,14 @@ public:
     CenterLine* line;      // offset 0x3C
     ILPos ideal;           // offset 0x40
     ILPos racing;          // offset 0x4C
+    // Initialize creates this center-line follower and assigns it to line->link. The DeityCar destructor deletes it.
     IdealFollower* follower;  // offset 0x58
     CarBody* car;             // offset 0x5C
     s32 index;             // offset 0x60
     s32 stuck;             // offset 0x64
     s32 finishLap;         // offset 0x68
     s32 start;             // offset 0x6C
+    // Time of the last counted lap after lap zero. The next lap uses it as its start time. Reset sets zero.
     f32 finishTime;        // offset 0x70
     s32 rank;              // offset 0x74
     u8 locked;             // offset 0x78

@@ -8,6 +8,8 @@
 // The total adds session and race values to the profile value.
 struct AchQuery {
     s32 category;  // offset 0x0
+    // Saved category total for the current profile, or zero without a valid slot. The total also includes session and
+    // race points.
     s32 profile;   // offset 0x4
     s32 total;     // offset 0x8
 };

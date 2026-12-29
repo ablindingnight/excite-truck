@@ -289,6 +289,7 @@ public:
     f32 f254;              // offset 0x254
     f32 f258;              // offset 0x258
     f32 pitBlend;          // offset 0x25C
+    // Pit step 1 approaches the pit line. Step 2 cuts throttle and applies half brake, then sleeps below 1 mph.
     s32 pitStep;           // offset 0x260
     f32 pitLine;           // offset 0x264
     s32 mode;              // offset 0x268 (DState::mode): an AiMode
@@ -301,6 +302,7 @@ public:
     CbWheel* wheels;       // offset 0x298
     SkillEntry* skill;     // offset 0x29C
     f32 stuck;             // offset 0x2A0
+    // Connect sets this flag for AI updates and nearby-car queries. Init and Stop clear it.
     u8 connected;          // offset 0x2A4
     u8 asleep;             // offset 0x2A5
     u8 held;               // offset 0x2A6

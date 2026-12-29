@@ -53,6 +53,7 @@ public:
     u8 pending;           // offset 0x30
     f32 requestTime;      // offset 0x34
     char loadName[0x20];  // offset 0x38
+    // Name of the pending .car resource. A failed request clears it. Once ready, the name moves to loaded.
     char loading[0x20];   // offset 0x58
     char loaded[0x20];    // offset 0x78
     f32 time;             // offset 0x98
@@ -61,6 +62,7 @@ public:
     f32 unkA4;            // offset 0xA4
     ValMatrix cam;            // offset 0xA8
     s32 slot;            // offset 0xD8
+    // Draw uses black fog for a silhouette and skips stunt shine while this is set. A completed load copies nextTint.
     u8 tint;              // offset 0xDC
     bool nextTint;          // offset 0xDD
     s32 unkE0;            // offset 0xE0

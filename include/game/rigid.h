@@ -63,6 +63,8 @@ public:
     Corner* contacts;  // offset 0xD0
     f32 mass;           // offset 0xD4
     RVec3 inertia;      // offset 0xD8
+    // Reciprocal mass in inverse kilograms. Update scales force by this for acceleration and by frame time too for
+    // velocity.
     f32 invMass;        // offset 0xE4
     RVec3 invInertia;   // offset 0xE8
     RMat33 invI;        // offset 0xF4
@@ -70,6 +72,8 @@ public:
     RVec3 avel;         // offset 0x124
     RVec3 force;        // offset 0x130
     RVec3 torque;       // offset 0x13C
+    // World inverse inertia. Update and Flush rotate invI into this matrix for angular acceleration and contact
+    // impulses.
     RMat33 worldInvI;   // offset 0x148
     RVec3 accel;        // offset 0x16C
     RVec3 aaccel;       // offset 0x178
@@ -78,6 +82,7 @@ public:
     RVec3 impT;         // offset 0x194
     f32 impW;           // offset 0x1A0
     ImpRec* imps[16];   // offset 0x1A4
+    // Push queues up to 16 impulses. Update merges contacts from the same body and clears the queue.
     s32 nImp;           // offset 0x1E4
     u8 uses_ground_collision;            // offset 0x1E8
     u8 ground_collision_enabled;            // offset 0x1E9

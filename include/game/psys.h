@@ -45,7 +45,10 @@ public:
     s32 maxStick;       // offset 0x8
     s32 maxAnchor;      // offset 0xC
     s32 maxLink;        // offset 0x10
+    // AddPart takes the next particle index and increments this count. Init and InitFromDesc start again at zero.
     s32 nPart;          // offset 0x14
+    // AddStick appends at this index and increments it. Init and InitFromDesc clear the count before rebuilding
+    // constraints.
     s32 nStick;         // offset 0x18
     s32 nAnchor;        // offset 0x1C
     s32 nLink;          // offset 0x20

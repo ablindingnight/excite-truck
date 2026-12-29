@@ -19,6 +19,8 @@ struct ResEntry {
     u32 info;         // offset 0x24
     s32 size;         // offset 0x28
     s32 offset;       // offset 0x2C
+    // Expected CRC-32 of the body. Validation and extraction compare it. An async read shorter than the entry skips the
+    // comparison.
     u32 crc;          // offset 0x30
     u32 flags;        // offset 0x34 (1 got, 2 referenced, 4 extracted, 8 resident)
     s32 refs;         // offset 0x38
@@ -80,6 +82,7 @@ public:
     char name[0x20];     // offset 0x0
     char path[0x40];     // offset 0x20
     ResEntry* entries;   // offset 0x60
+    // External TOC for sets with header bit 0 set. Unload releases it and leaves the pointer in place.
     ResToc* toc;         // offset 0x64
     ResSetHeader hdr;    // offset 0x68
     s32 refs;            // offset 0x9C

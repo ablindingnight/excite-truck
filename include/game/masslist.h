@@ -27,6 +27,8 @@ struct MassSet {
     MassVec rot[3]; // offset 0x10 (rows)
     MVec4 quat;     // offset 0x40
     MassVec vel;    // offset 0x50
+    // Angular velocity exchanged with the solver. AddMassListCar seeds Z at 0.0001. An invalid position clears all
+    // three axes.
     MassVec angular_velocity;    // offset 0x60
     MVec4 mass;     // offset 0x70 (inertia x, y, z, mass)
     MVec4 invMass;  // offset 0x80 (reciprocals)
@@ -48,6 +50,7 @@ struct ContactSet {
     MassVec wheel_contact_forces[4];       // offset 0xD0, normal plus tyre force (the solver writes it)
     MVec4 nrm[4];         // offset 0x110, per-wheel contact plane normal
     MassVec ref[4];       // offset 0x150, per-wheel contact plane anchor
+    // Solver steering, throttle, clutch and gear ratio. The throttle slot gets zero at 9500 RPM or above.
     MVec4 controls;           // offset 0x190
     MVec4 wheel_brake_inputs;           // offset 0x1A0
     u8 pad1B0[0x40];

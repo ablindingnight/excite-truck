@@ -25,6 +25,7 @@ public:
     void Commit(void);
     void Revert(void);
 
+    // Profile slot for this stat. Commit marks it used only for a dirty entry other than gNullStatEntry.
     s32 identity;       // offset 0x0
     u32 type;           // offset 0x4
     s32 event;          // offset 0x8

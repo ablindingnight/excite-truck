@@ -18,6 +18,7 @@ public:
     signed long cur;             // offset 0xC
     signed long count;           // offset 0x10
     int (*callback)(void*);      // offset 0x14
+    // Enables Right and Left as next and previous in ButtonList. CycleList sets zero and no game code turns it on.
     unsigned char vertical;         // offset 0x18
 };
 

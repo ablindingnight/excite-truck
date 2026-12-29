@@ -420,6 +420,8 @@ public:
     const char* textureName;     // 0x248
     float amount;                // 0x24C
     unsigned char flag250, flag251;  // 0x250
+    // Open overwrites the constructor value with 1 and passes a literal 1 to the background call. Nothing reads this
+    // field.
     int option;                  // 0x254
 };
 
@@ -495,6 +497,7 @@ public:
                     int unused, int first, int second, int lineHeight, int third);
     int style_id;                    // 0x244
     unsigned char gap248[8];     // 0x248
+    // Vertical step per row. InitWidget stores the descriptor scale converted to int. Draw adds it to y after each row.
     int rowHeight;               // 0x250
     UITable* list;               // 0x254
     gArtSet* image;                 // 0x258
@@ -598,6 +601,8 @@ public:
     virtual void ReleasePrimary(int x, int y);
     virtual void PointerMove(int x, int y);
     unsigned char active;        // 0x244
+    // Option behind the slider. Draw reads its fraction. PressPrimary writes a clamped fraction or restores the saved
+    // one.
     OptionValue* provider;  // 0x248
     gArtSet* background;            // 0x24C
     gArtSet* marker;                // 0x250
@@ -910,6 +915,8 @@ public:
     const char* labels[33];        // 0x244
     int count;                     // 0x2C8
     int* selected;                 // 0x2CC
+    // Selectable slots. Entries with low flag bits equal to 1 and slots past the list stay false. Navigation skips
+    // them.
     bool available[33];            // 0x2D0
     float widths[33];              // 0x2F4
     int groups[33];                 // 0x378
@@ -960,6 +967,7 @@ public:
     virtual void Update(void);
     virtual void UpdateBackground(void);
     float x, y, width, height;   // 0x244
+    // Active playback handle opened lazily in Update, reloaded if name changes, and freed in the destructor.
     MovieInfo* movie;            // 0x254
     const char* name;            // 0x258
     bool notify;                 // 0x25C
@@ -1000,6 +1008,7 @@ public:
     float x, y, width, height;   // 0x270
     gArtSet* image;                 // 0x280
     UIContext* asset;            // 0x284
+    // Draw combines the top context and the asset into this owned context, then pushes it.
     UIContext* scope;            // 0x288
 };
 
@@ -1068,6 +1077,7 @@ public:
     gArtSet* image;              // 0x244
     float x, y, height, width;   // 0x248
     int mode;                    // 0x258
+    // SetRotation creates this context. Draw combines it with the current context and pushes the result while owned.
     UIContext* matrix;           // 0x25C
     bool owned;                  // 0x260
 };

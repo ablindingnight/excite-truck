@@ -214,6 +214,7 @@ public:
 
     s32 index;                   // offset 0x1EC
     CarDef def;                  // offset 0x1F0: who drives what (copied from the CarDesc)
+    // BuildCollision puts the 12 body spheres and their box in this group. ResetBody resets it in place.
     SphereGroup* body_shape;             // offset 0x268
     CarLayout* layout;           // offset 0x26C (carlayout.cpp; cardmg walks its deformable points)
     DeityBlob* src;              // offset 0x270
@@ -253,6 +254,7 @@ public:
     CbWheel wheels[4];           // offset 0x23AC
     EngineSound* engineSound;       // offset 0x257C
     TireSound* tireSound;           // offset 0x2580, player cars only
+    // Init creates the car's sound object for landing, boost, water, backfire and overheat. The destructor deletes it.
     CarSoundBase* car_sound;        // offset 0x2584
     // Heat sets this countdown from the tuning. Above 0.001 seconds the drive update selects damage state 10.
     f32 overheatTime;                   // offset 0x2588
@@ -267,6 +269,8 @@ public:
     u8 pad259E[0x25A0 - 0x259E];
     // In heat mode, heat above 0.99 with overheatTime below 0.01 resets heat to heatAfterOverheat.
     f32 engineHeat;                   // offset 0x25A0
+    // Smoothed unit normal of the wheel-contact plane; PreStep lerps 5% toward the cross product of wheel diagonals and
+    // falls back to (0,1,0).
     RVec3 ground_normal;                 // offset 0x25A4
     u8 pad25B0[0x25BC - 0x25B0];
     f32 turboTimeLeft;                   // offset 0x25BC
@@ -281,11 +285,13 @@ public:
     f32 speed;                   // offset 0x25D4
     f32 forwardSpeed;                   // offset 0x25D8
     f32 steerInput;                   // offset 0x25DC
+    // SetThrottle stores the request. ResetBody and the loading wait clear it. OnGas tests for more than 0.5.
     f32 throttleInput;                   // offset 0x25E0
     // SetBrake stores the input directly. Damage can force full braking and overheating can raise the minimum.
     f32 brake_input;                   // offset 0x25E4
     f32 clutch_engagement;                   // offset 0x25E8
     f32 handbrake_input;                   // offset 0x25EC
+    // Steering moves at up to 7.5 per second when the delta has the current sign, otherwise 15. Packets interpolate it.
     f32 steerAmount;                   // offset 0x25F0
     f32 drive_throttle;                   // offset 0x25F4
     f32 drive_clutch;                  // offset 0x25F8
@@ -293,6 +299,8 @@ public:
     f32 pitchInput;                   // offset 0x2600
     f32 rollInput;                   // offset 0x2604
     f32 smoothed_throttle;                   // offset 0x2608
+    // Rear view for the chase camera, head position and map. ResetBody, player stop and hybrid packet playback clear
+    // it.
     u8 look_back;                    // offset 0x260C
     u8 boostHeld;                    // offset 0x260D
     u8 throttle_just_pressed;               // offset 0x260E
@@ -347,7 +355,11 @@ public:
     s32 damaged_wheel;                   // offset 0x26B0
     RVec3 push;                  // offset 0x26B4
     CarMesh* mesh;               // offset 0x26C0
+    // LoadMesh creates this body particle system only for an effects mesh with vertices. FreeFlappingParts leaves the
+    // pointer set.
     PSysObj* body_particle_system;                   // offset 0x26C4
+    // LoadMesh reserves two vertices, one edge and one pin per aerial. FreeFlappingParts deletes the system without
+    // clearing this pointer.
     PSysObj* aerialSys;                   // offset 0x26C8
     f32 light_scale;                   // offset 0x26CC
     f32 target_light_scale;                   // offset 0x26D0

@@ -37,6 +37,7 @@ struct MElem {
     s32 bit;          // offset 0x0
     u32 flags;        // offset 0x4
     MSurfList* list;  // offset 0x8
+    // Primitive record holding the element's Surf; byte-swapped and relocated from file offset in mrModelFixup.
     MPrim* prim;      // offset 0xC
 };
 

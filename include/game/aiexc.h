@@ -8,7 +8,10 @@
 // The AI driver blends these settings for passing and lookahead as it moves along the line.
 struct AITune {
     f32 onT;        // offset 0x0
+    // Moveout multiplier for five car widths. Track exceptions override moveout_factor and blend into the current
+    // value.
     f32 moveout;    // offset 0x4
+    // Scales the passing bias added to the AI side offset. Track exceptions override the pushpass_factor default.
     f32 passout;    // offset 0x8
     f32 pushSens;   // offset 0xC
     f32 lookahead;  // offset 0x10

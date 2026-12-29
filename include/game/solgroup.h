@@ -7,6 +7,8 @@
 // A quadtree node over a group's item indices.
 struct QuadNode {
     u16 first;  // offset 0x0
+    // First excluded slot in the static object index table. Collision and ray queries visit first through end minus
+    // one.
     u16 end;    // offset 0x2
     u16 child;  // offset 0x4
     u16 pad6;  // FlattenSolQuadTree writes zero. The swap path includes this halfword with the three indices.

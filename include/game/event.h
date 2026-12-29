@@ -26,6 +26,7 @@ struct EventInfo {
     s32 id;           // offset 0x0
     s32 track;        // offset 0x4
     u32 type;         // offset 0x8
+    // Event laps, zero if omitted. The beta time limit and the loading screen goals both use this count.
     s32 laps;         // offset 0xC
     s32 drivers;      // offset 0x10: number of racers
     u32 terrain;      // offset 0x14

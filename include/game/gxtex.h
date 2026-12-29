@@ -13,13 +13,16 @@ struct GXTex {
     GXTexObj obj;       // offset 0x24
     u8 pad44[0x20];
     GXTlutObj tlut;     // offset 0x64
+    // RGB565 palette for the base texture. Environment maps and lightmaps reject textures with a palette.
     u16* lut;           // offset 0x70
     u32 lutSize;        // offset 0x74
     GXTexObj obj2;      // offset 0x78
     u8 pad98[0x20];
     GXTlutObj tlut2;    // offset 0xB8
+    // IA8 companion palette. LoadTextureObject binds it to table 1 when hasAlpha is set and this pointer is present.
     u16* lut2;          // offset 0xC4
     u32 lut2Size;       // offset 0xC8
+    // Selects obj2 for alpha on texture map 1 or environment map 4. Lightmaps reject it.
     u8 hasAlpha;        // offset 0xCC
     void* data;         // offset 0xD0
     u32 dataSize;       // offset 0xD4

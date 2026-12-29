@@ -13,6 +13,8 @@ struct CarSetup {
     f32 mz;               // offset 0xC
     f32 ftrack;           // offset 0x10
     f32 rtrack;           // offset 0x14
+    // Axle spacing in meters. The chassis loader converts inches. SetScale derives it from the saved setup for the
+    // wheel anchors.
     f32 wheelbase;        // offset 0x18
     f32 balance;          // offset 0x1C
     f32 collideCmHeight;  // offset 0x20

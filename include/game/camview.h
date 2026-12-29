@@ -36,6 +36,8 @@ struct CamView {
     s32 button_event_count;  // offset 0x6C
     u32 button_event_id;     // offset 0x70
     WorldHitInfo hits[4];    // offset 0x74
+    // Weather state 2 sets this to a quarter of flash for the sky and bolt. State 3 still flashes but clears this
+    // value.
     f32 lightning;   // offset 0xD4
     f32 flash;       // offset 0xD8
     f32 angle;       // offset 0xDC

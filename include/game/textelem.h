@@ -18,6 +18,7 @@ struct TextElem : ElemBase {
     void DrawBlendedColoredElement(const TextElem* item, f32 t, const char* fmt, ...) const;
     void InterpolateElement(const TextElem* from, const TextElem* to, f32 t);
     f32 scale;            // offset 0x10
+    // Text alignment flag mask parsed from the layout 'just' string via gJustNames.
     u32 just;             // offset 0x14
     u32 color;            // offset 0x18
     const char* defText;  // offset 0x1C

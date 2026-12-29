@@ -76,6 +76,8 @@ public:
         }
     }
 
+    // Consecutive failed ground checks. One every 32 frames until the first miss, then every frame. The eleventh miss
+    // respawns the car.
     s32 lost;              // offset 0x2700
     u8 dead;               // offset 0x2704
     s32 f2708;             // offset 0x2708

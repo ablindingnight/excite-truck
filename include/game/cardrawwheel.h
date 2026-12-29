@@ -7,6 +7,7 @@
 // carmodel's per-wheel state and wheelmod's (it reads up to flags at 0x60).
 struct CarDrawWheel {
     ValVec3 pos;     // offset 0x0: interpolated mount point
+    // Wheel ground point copied into the draw state. Wheel effects use it as their world position.
     ValVec3 ground;  // offset 0xC
     ValVec3 normal;  // offset 0x18
     f32 suspensionTravel; // offset 0x24

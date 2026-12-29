@@ -51,8 +51,11 @@ public:
     s32 lastUpdate;             // offset 0x8
     SoundList all;              // offset 0xC
     SoundList classes[9];       // offset 0x14
+    // Four listener slots start with the same identity transform and zero velocity. Only one starts active.
     Listener listeners[4];      // offset 0x5C
     s32 numListeners;           // offset 0x8C
+    // Mixer supplied at construction. Begin sets enabled. The manager uses it to create sounds and calls End on
+    // teardown.
     Mixer* mixer;               // offset 0x90
     GameSound* oneShots[0x20];  // offset 0x94
     s32 numOneShots;            // offset 0x114

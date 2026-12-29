@@ -36,6 +36,7 @@ struct GXTexDesc {
     u32 flags;       // offset 0x8 (never read)
     u32 zhint;       // offset 0xC
     u32 wrap;        // offset 0x10
+    // Depth mode from the texture header. Bits 0 and 1 set test and write flags 4 and 2. Exactly 7 also sets flag 8.
     u32 zmode;       // offset 0x14
     u32 texFlags;    // offset 0x18
     u8 alpha_ref;        // offset 0x1C

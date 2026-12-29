@@ -25,8 +25,12 @@ struct Pair {
 
     u8 close;    // offset 0x0
     f32 time;    // offset 0x4
+    // Priority for car a in Compare. A shared section is required. Close pairs flag both cars, otherwise direction
+    // matters.
     u8 aFlag;    // offset 0x8
     s32 a;       // offset 0xC
+    // Priority for car b in Compare. A shared section is required. Close pairs flag both cars, otherwise direction
+    // matters.
     u8 bFlag;    // offset 0x10
     s32 b;       // offset 0x14
     f32 dist2;   // offset 0x18

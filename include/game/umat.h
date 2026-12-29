@@ -30,8 +30,10 @@ struct UMat {
 
     const char* name;  // offset 0x0
     GMat* material;            // offset 0x4
+    // Ground placement data found by material name. The layer editor updates it and resolves the grids again.
     SetPlacer* set_placer;            // offset 0x8
     UMatTex road[4];   // offset 0xC
+    // Sky model instance for this material, or -1 if no model loaded. SetSkyOrDefault receives either value.
     s32 sky;           // offset 0x2C
 };
 

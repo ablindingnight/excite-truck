@@ -12,6 +12,7 @@ struct MinWorldSlot {
     ValMatrix frame;  // offset 0x0
     u8 valid;              // offset 0x30
     ValVec3 model_offset;           // offset 0x34
+    // Wheel heights passed to SetPose. Only a live track scene limits each copied height to at most -12 inches.
     f32 wheelY[4];         // offset 0x40
     GVec4 spin;            // offset 0x50
     ValVec3 vel;           // offset 0x60

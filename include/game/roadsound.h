@@ -42,6 +42,8 @@ public:
     virtual void Update(void);
 
     CarBody* car;       // offset 0x4
+    // Looped tire squeal. Update sets the volume from wheel compression and stops the loop when the sum is at most
+    // 0.001.
     GameSound* squeal;  // offset 0x8
     RoadSound* road;    // offset 0xC
 };

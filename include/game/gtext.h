@@ -11,8 +11,11 @@ struct Glyph;
 struct GTextFont {
     long tex;
     unsigned char height, ascent, descent;
+    // When present, DrawColoredText draws this font before the fill pass.
     GTextFont* outline;
     unsigned short count;
+    // Glyph metrics and UV table. On first load with swapped set, gTextGetFont byte-swaps the offset and adds the font
+    // base.
     Glyph* glyphs;
     unsigned long unk14;
     TTHeader* texHeader;
@@ -85,6 +88,7 @@ struct GTextStyle {
     }
     GTextFont* font;  // offset 0x0
     u32 color;        // offset 0x4
+    // Draw passes these alignment bits to DrawColoredText. The named-font constructor starts at 9.
     int align;        // offset 0x8
     f32 scale;        // offset 0xC
     f32 gap_scale;    // offset 0x10

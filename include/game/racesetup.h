@@ -25,6 +25,7 @@ struct CarDef {
 };
 
 struct RaceCars {
+    // Per-slot car definitions, including trailers. BeginRaceResults copies only the leading run of real cars.
     CarDef defs[kRaceCarSlots];      // offset 0x0
     s32 count;           // offset 0x3C0
 };

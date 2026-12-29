@@ -25,8 +25,10 @@ struct VehicleInfo {
     char chassis[0x20];     // offset 0x2C
     char texture[0x10];     // offset 0x4C
     char number[8];         // offset 0x5C
+    // Body colors in key order, stopping at the first gap. Missing body_color1 gives DEFAULT_COLOR in slot 0.
     u32 colors[12];         // offset 0x64
     s32 default_color;      // offset 0x94
+    // LoadVehicle leaves 1 to 12 colors. PickVehicleColor uses this count as the divisor for wrapping the index.
     s32 num_colors;         // offset 0x98
     s32 car_class;              // offset 0x9C
     u32 flags;              // offset 0xA0: 2 extreme, 4 shiny

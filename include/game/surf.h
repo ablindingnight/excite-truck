@@ -18,6 +18,8 @@ struct Surf {
     f32 size;      // offset 0x18, used by NoteTextureDrawSize
     s32 nverts;    // offset 0x1C
     void* verts;   // offset 0x20
+    // Secondary vertex attribute array (CLR0, NRM, or TEX1 depending on surface format), relocated from file offset on
+    // load.
     void* attr;    // offset 0x24
     void* uv;      // offset 0x28
     u32 dlSize;    // offset 0x2C

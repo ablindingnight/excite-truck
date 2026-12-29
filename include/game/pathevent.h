@@ -7,6 +7,7 @@
 struct PathEvent {
     bool operator==(s32 key) const { return id == key; }
     s32 id;               // offset 0x0
+    // BuildPathEventList keeps the bracket name here. Multiplayer uses it for the list entry and cup label.
     const char* bracket;  // offset 0x4
     s32 index;            // offset 0x8, the bracket's place in its path
     const char* track;    // offset 0xC

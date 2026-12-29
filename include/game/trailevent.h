@@ -22,6 +22,7 @@ struct SurfaceMessage {
 struct CollisionMessage {
     RVec3 velocity;  // offset 0x0
     RVec3 position;  // offset 0xC
+    // Impact impulse after any owner swap. A second car gets the same impulse. The effects code tests its magnitude.
     RVec3 impulse;   // offset 0x18
     RVec3 normal;    // offset 0x24: the contact's normal
     s32 car;         // offset 0x30

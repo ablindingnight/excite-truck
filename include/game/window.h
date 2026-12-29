@@ -66,6 +66,7 @@ public:
     void FocusWidgetById(int id);
     int FindWidgetAtPosition(s32 px, s32 py);
 
+    // The constructor leaves this null. The destructor checks it before FreeStamp, but no game code assigns a stamp.
     gxStamp* stamp;                // offset 0x0
     gxCanvas* canvas;                // offset 0x4
     gArtSet* image;             // offset 0x8

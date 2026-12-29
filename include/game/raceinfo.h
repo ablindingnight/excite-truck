@@ -20,6 +20,7 @@ struct RaceInfo {
     RaceOpts* event;      // offset 0x8
     RaceProgress* info;   // offset 0xC
     f32 time;             // offset 0x10
+    // Player count at overlay initialization. Sets the viewport count and bounds the player loops.
     s32 numPlayers;       // offset 0x14
     s32 numViews;         // offset 0x18
     s32 player;           // offset 0x1C

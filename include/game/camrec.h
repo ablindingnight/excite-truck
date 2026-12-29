@@ -55,6 +55,7 @@ struct FunkyFov {
 // One player's camera record.
 struct CamRec {
     CamRec(void);  // inline definition below
+    // World view slot used to index gCamRects. InitializeCameraManager assigns every slot up to kWorldViewSlots.
     s32 view_index;             // offset 0x0
     s32 prevMode;       // offset 0x4, the mode last frame
     f32 zoomTime;       // offset 0x8, how long mode 23 has been moving closer
@@ -93,6 +94,8 @@ struct CamRec {
     CamLink link;       // offset 0x188
     f32 eyeLift;        // offset 0x18C, extra eye height while there's no ground under the eye
     f32 f190;           // offset 0x190
+    // FOV in radians retained for the next camera calculation. Reset uses 67.5 degrees. Some modes replace it
+    // immediately.
     f32 lastFov;           // offset 0x194
     f32 headingEase;    // offset 0x198, eased weight for turning the trailing frame
     f32 view_direction_state;           // offset 0x19C

@@ -130,6 +130,8 @@ public:
     s32 color;              // offset 0x3EC
     struct XraySusp* xraySusp;  // offset 0x3F0
     bool drawWheel;           // offset 0x3F4
+    // First LOD within its distance limit, falling back to the last. The view car caps the result at 1 even above
+    // minLod.
     s32 curLod;             // offset 0x3F8
     s32 minLod;             // offset 0x3FC
     ShadowLod shadows[16];  // offset 0x400
