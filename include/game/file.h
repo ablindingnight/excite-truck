@@ -22,8 +22,8 @@ public:
     virtual ~File(void) {}
 };
 
-// File access interface selected by path. The file layer falls back to the
-// disc implementation for paths without a special handler.
+// File access by path. Without a NAND or SD handler for the path, GetFileSystem returns the disc file system.
+// GetFileSystemForPath returns gWritableFileSystem instead, which stays null.
 class FileSystem {
 public:
     virtual ~FileSystem(void) {}
