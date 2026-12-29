@@ -42,6 +42,7 @@ public:
     virtual void vf3C(void) {}
     virtual ~VoiceSoundMixer(void) {}
     virtual const char* Name(void) { return "Voice Mixer"; }
+    // Reports pan support with hasPan set to 0x20 and both noPositional and has3D cleared.
     virtual MixerCaps* Caps(void) {
         MixerCaps* caps = &gVoiceMixerCaps;
         caps->noPositional = 0;

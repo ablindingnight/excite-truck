@@ -285,6 +285,7 @@ void SelectEventTrackMusic(void) {
     }
     gTrackMusicIndex = idx;
 }
+// Stores the mode and contest name and copies up to 63 bytes of the song label without forcing a terminator.
 void SetTrackMusicEntry(long mode, const char *label, const char *name) {
     TrackMusicEntry* e = FindTrackMusicEntry(name);
     memset(e, 0, 4);
@@ -603,6 +604,7 @@ void InitTrackMusicDash(void) {
     gTrackMusicLayout = LoadOverlayLayout("tmuslyt.val");
     gTrackMusicVolumeHandle = AllocateVolumeHandle("TrkMusDash");
 }
+// Frees the track music volume handle, then deletes the layout and clears its pointer.
 void FreeTrackMusicDash(void) {
     FreeVolumeHandle(&gTrackMusicVolumeHandle);
     // The game calls the layout's deleting destructor. Written as a delete through the real type: an explicit call of

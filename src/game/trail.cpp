@@ -63,6 +63,7 @@ struct PaintDesc {
 
 // Two slopes meeting at mid: a over [0, mid], b past it, from v0.
 struct PaintCurve {
+    // Evaluates the curve from v0 with slope a through mid and slope b beyond it.
     f32 At(f32 age) const {
         f32 hi = age - mid;
         f32 lo;

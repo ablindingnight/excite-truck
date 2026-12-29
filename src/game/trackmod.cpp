@@ -400,6 +400,7 @@ public:
         color = *(u32*)d;
         set = 1;
     }
+    // Calls SwapWord on four words. Init reads only the first as the shadow color.
     virtual void Swap(TObj* track_obj) {
         u8* d = GetTObjData(track_obj);
         SwapWord(d);
@@ -407,6 +408,7 @@ public:
         SwapWord(d + 8);
         SwapWord(d + 12);
     }
+    // Sets the shadow color to the loaded value or 0x80000000 if unset.
     virtual void Apply(void) {
         if (set) {
             SetShadowColor(color);
@@ -427,6 +429,7 @@ public:
         set = 0;
     }
     virtual ~SunIntensityTMH(void) {}
+    // Calls SwapWord on four words. Init uses the low byte of the first for intensity.
     virtual void Swap(TObj* track_obj) {
         u8* d = GetTObjData(track_obj);
         SwapWord(d);
@@ -439,6 +442,7 @@ public:
         value = (u8)*(u32*)d / 255.0f;
         set = 1;
     }
+    // Passes the loaded value or 1 if unset to SetSunFlareIntensity. Disabled sun flares skip the update.
     virtual void Apply(void) {
         if (set) {
             SetSunFlareIntensity(value);
@@ -464,6 +468,7 @@ public:
         color = *(u32*)d;
         set = 1;
     }
+    // Calls SwapWord on four words. Init reads only the first as the fog color.
     virtual void Swap(TObj* track_obj) {
         u8* d = GetTObjData(track_obj);
         SwapWord(d);
@@ -471,6 +476,7 @@ public:
         SwapWord(d + 8);
         SwapWord(d + 12);
     }
+    // Applies the loaded fog color or uses 0xC9C9EB when unset.
     virtual void Apply(void) {
         if (set) {
             SetFogColor(color);
@@ -809,6 +815,7 @@ GenericTMH::~GenericTMH(void) {}
 
 void GenericTMH::Draw(TObj* list) { DrawModels(list); }
 
+// Draws a non-null node between its left and right subtrees.
 inline void DrawTrackModelTree(TNode* n) {
     if (n) {
         DrawTrackModelTree(n->left);
@@ -897,6 +904,7 @@ void SkyTMH::Draw(TObj* list) {
     }
 }
 
+// Calls SwapWord on the sun color and each of the three direction components.
 void SunTMH::Swap(TObj* track_obj) {
     u8* d = GetTObjData(track_obj);
     SwapWord(d);

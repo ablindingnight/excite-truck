@@ -39,6 +39,7 @@ u16 gTriStripIndices[174];
 SkidQuad gPrecipStripQuad;
 SkidSpline gSkidTriStrip;
 
+// With at least three vertices, appends the last three indices in ascending order.
 static inline void AddTri(int n) {
     if (n > 2) {
         gTriStripIndices[gTriStripIndexCount++] = n - 3;

@@ -262,6 +262,7 @@ public:
     virtual void Camera(void) {}
     virtual int Key(int k) { return 0; }
     virtual int AllowStunts(void) { return 1; }
+    // Records the first result and its physics time, ignoring later attempts until resultSet is cleared.
     virtual void SetResult(int r) {  // 0x60
         if (!resultSet) {
             result = r;
@@ -463,6 +464,7 @@ public:
             SetResult(4);
         }
     }
+    // A pass is done only once stuntTime exceeds finishDelay. Any other nonzero result is done immediately.
     virtual int IsDone(void) const {
         f32 delay = finishDelay;
         if (IsPassed()) {
@@ -597,6 +599,7 @@ class ChalList : public Task {
 public:
     ChalList(void) {}
     virtual ~ChalList(void) {}
+    // Starts the challenge list at selection 1 with pick and done cleared.
     virtual void Init(void) {
         sel = 1;
         pick = 0;
@@ -618,6 +621,7 @@ public:
     virtual void Event(int event, int car, int value) {}
     virtual int Draw(int a);
     virtual int DrawResults(int a) { return 1; }
+    // Saves the tips camera pose and field of view for view 0, then queues kCamSavedPose for all views.
     virtual void Camera(void) {
         ValMatrix cam;
         f32 fov;
@@ -639,6 +643,7 @@ public:
 
 class ChalSubTaskMgr : public CSubTaskMgr {
 public:
+    // When the tutorial is done, sets the 0x1150 flag bits and returns 1. Otherwise returns 0.
     virtual int GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) {
         if (IsTutorialDone()) {
             *flags |= 0x1150;
@@ -646,6 +651,7 @@ public:
         }
         return 0;
     }
+    // With a car body, zeroes speed before asking the selected challenge for its start speed. Always returns 0.
     virtual int GetGridTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) {
         if (gCarBodies[car]) {
             *speed = 0.0f;
@@ -923,6 +929,7 @@ int TutorialAllowsPause(void) {
     return 1;
 }
 
+// Returns a new challenge subtask manager if the current event has a challenge child, otherwise null.
 CSubTaskMgr* CreateChallengeSubTaskMgr(void) {
     ValueNode* v = GetEvent(GetPhysicsRaceOpts()->event)->node;
     if (HasChild(v, "challenge")) {

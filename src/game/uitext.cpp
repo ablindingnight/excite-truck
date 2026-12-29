@@ -44,6 +44,7 @@ void LoadUiFont(void) {
     }
 }
 
+// Clears the initialization flag, releases any UI font and clears its pointer.
 void FreeUIText(void) {
     gUITextInitialized = 0;
     if (gUiFont) {
@@ -64,6 +65,7 @@ void BeginUIText(void) {
     SetGTextDrawing(1);
 }
 
+// Flushes in-game text only when a text buffer exists, then turns off UI text and GText drawing.
 void EndUITextDraw(void) {
     if (HasTextBuffer()) {
         FlushIngameText();
@@ -78,6 +80,7 @@ int GetUITextHeight(void) { return 0.4f * GetGTextFontHeight(gUiFont); }
 // Draws text 3 pixels above y with flags 9.
 void DrawUIText(int x, int y, const char* text, u32 color) { DrawUIOverlayText(x, y - 3, text, color, 9); }
 
+// Formats into 256 bytes with unbounded vsprintf, then calls DrawUIText, which may queue the text.
 void DrawUITextF(int x, int y, u32 color, const char* fmt, ...) {
     char buf[0x100];
     va_list args;

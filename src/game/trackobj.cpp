@@ -146,6 +146,7 @@ struct StaticOb {
 
 // An animated object (0x6C).
 struct TrackAnimObj {
+    // Reinitializes the animation instance, releases each stream, then frees the instance.
     ~TrackAnimObj(void) {
         InitializeAnimationInstance(anim, 0, 0.0f);
         for (int i = 0; i < count; i++) {
@@ -1641,6 +1642,7 @@ static inline int FacingZ(const ValMatrix* object_frame) { return FacingMode(obj
 
 static inline int FacingX(const ValMatrix* object_frame) { return FacingMode(object_frame, &object_frame->rot.x); }
 
+// Prepends a static collision object to the builder's list and returns its pose address.
 inline ValMatrix* CreateCollisionFrame(SolBuilder* builder, s32 id, s32 event, CollShape* shape,
                                        const ValMatrix* placement_frame, ValueNode* node) {
     StaticCollObject* obj = NewSolObj(id, event, shape, placement_frame, node);

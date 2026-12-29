@@ -406,6 +406,7 @@ public:
         unlocked = IsCareerPathPassed(1);
     }
     virtual ~CreditsPrompt(void) { gCreditsPrompt = 0; }
+    // Shows the credits prompt if the saved career path check passed and hides it otherwise.
     virtual void Enter(void) {
         if (unlocked) {
             UIShowGroup(kOptGroupCreditsPrompt);
@@ -534,6 +535,7 @@ void RunOptionsScreen(void) {
     } while (!done);
 }
 
+// Returns the yes/no dialog result only if the track setting changed and MP3 tracks exist. Otherwise returns 1.
 int ConfirmTrackMusicChange(int) {
     if (sCur.track != sCur.trackOld && HasMp3Tracks()) {
         return ShowYesNoDialogSimple(GetLocalizedString("TrackMusic:CONFIRM_CHANGE_HEAD"),

@@ -11,6 +11,7 @@ VideoModeInfo gVideoModes[7] = {
 #include "dumpdata/gVideoModes.inc"
 };
 
+// Returns the mode entry for indices 0 through 6 and calls GamePanic otherwise.
 VideoModeInfo* VidGetVideoModeInfo(int mode) {
     if (mode >= 0 && mode < 7) {
         return &gVideoModes[mode];

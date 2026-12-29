@@ -1296,6 +1296,7 @@ void UIPlayVideo(const char* movie) {
     }
 }
 
+// Joins the directory and filename with a backslash, omitting the last dot and any suffix after it.
 void MakeTransitionName(const char *directory, const char* filename, char *dest, s32 capacity) {
     const char* end = strrchr(filename, 0x2e);
     if (end == 0) {
@@ -1315,6 +1316,7 @@ void UIPlayTransitionOut(const char* filename) {
     UIPlayVideo(transition_name);
 }
 
+// Queries group visibility in the active widget window. Calls GamePanic if there is no active window.
 s32 UIGroupIsVisible(s32 group) {
     s32 result = 0;
     Window* check = GetActiveWidgetWindow();

@@ -583,6 +583,7 @@ UiAnimList::~UiAnimList(void) {
 
 f32 UiAnimList::Length(void) { return len; }
 
+// Clamps t to [0, 1] and applies each track at len times t.
 void UiAnimList::Apply(f32 t) {
     t = Clamp(t, 0.0f, 1.0f);
     f32 time = len * t;
@@ -591,6 +592,7 @@ void UiAnimList::Apply(f32 t) {
     }
 }
 
+// Deletes the items array if present, then clears both the pointer and the count.
 UiSpecialList::~UiSpecialList(void) {
     if (items) {
         delete[] items;

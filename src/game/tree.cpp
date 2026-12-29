@@ -207,6 +207,7 @@ void LinkTreeCells(SimpleArray<TCell>* a) {
 
 MPrim* GetModelPrim(ModelInfo* model) { return model->elems->prim; }
 
+// Checks the model's image resource before loading the texture and calls GamePanic if it is missing.
 s32 GetTreeTexture(const ModelInfo* model) {
     const char* name = GetImageRefName(model->elems);
     if (!ResourceExists(name)) {
@@ -354,6 +355,7 @@ void FreeTreeTypeList(void) {
     }
 }
 
+// Returns the set's list count if shadow and set are present, or zero otherwise.
 s32 CountTreeShadows(TreeType* t) {
     s32 n = 0;
     if (t->shadow && t->set) {
@@ -749,6 +751,7 @@ void ForEachNearbyTree(const ValVec3* pos, TreeQuery cb) {
     }
 }
 
+// Sums the tree shadow counts across all tree types.
 s32 TreePreloader::Size(void) {
     s32 n = 0;
     for (int i = 0; i < gTreeTypes.count; i++) {

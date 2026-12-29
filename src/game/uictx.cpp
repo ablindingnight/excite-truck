@@ -47,6 +47,7 @@ void* cnode::operator new(size_t size, const char* tag) {
     return node;
 }
 
+// Returns the node to its pool. The last user deletes the pool.
 void cnode::operator delete(void* p) {
     gUIContextNodePool->Free(p);
     if (--gUIContextNodePoolUsers == 0) {
@@ -67,6 +68,7 @@ void* UIContext::operator new(size_t size, const char* tag) {
     return ctx;
 }
 
+// Returns the context to its pool. The last user deletes the pool.
 void UIContext::operator delete(void* p) {
     gUIContextPool->Free(p);
     if (--gUIContextPoolUsers == 0) {

@@ -175,6 +175,7 @@ TreeClass* FindTreeClassById(int id) {
     return 0;
 }
 
+// If the shake has a tree, restores its matrix and entry in gTreesById, then clears the shake's tree pointer.
 void EndTreeShake(Shake* shake) {
     if (shake->tree) {
         *shake->tree = shake->mtx;

@@ -140,6 +140,7 @@ UITable::~UITable(void) {
 
 char* UITable::At(int row, int col) { return buf + row * rowSize + offsets[col]; }
 
+// Returns the cell text after the flag byte and optionally copies the flag to the caller.
 char* UITable::Get(int row, int col, int* flag) {
     char* p = At(row, col);
     if (flag) {
@@ -255,6 +256,7 @@ void CycleList::Set(int i) {
     }
 }
 
+// Reads the name using Set and restores the previous selection before returning.
 const char* CycleList::NameAt(int i) {
     int old = cur;
     Set(i);
