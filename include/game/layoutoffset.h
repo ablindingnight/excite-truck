@@ -7,8 +7,8 @@
 struct LayoutOffset {
     LayoutOffset(f32 dx, f32 dy);
     ~LayoutOffset(void);
-    f32 ox;
-    f32 oy;
+    f32 ox;  // Saves gOverlayOffsetX before adding dx. Replay restores X before either title call.
+    f32 oy;  // Saves gOverlayOffsetY before adding dy. Replay passes zero for dy and still restores the saved Y.
 };
 
 #endif

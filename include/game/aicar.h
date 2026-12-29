@@ -103,7 +103,7 @@ public:
     // The sub-blocks below are the ones Reset clears one by one.
     struct Aim {
         f32 offset;  // Lateral offset at the full lookahead. The second sample updates only speed.
-        V2 pos;
+        V2 pos;  // Copy of the first line target before the side offset. The game sets valid but never reads this copy.
         u8 valid;  // Marks the line sample for the lane push. The only GetAiSideOffset call passes steer = 0.
     };
     // AIDriver's drive target, direction and line sample ahead. UpdateAiDriveTarget converts the target to local XZ.
@@ -117,6 +117,7 @@ public:
         // Set to 0.5 s on awake updates. Only the disabled follow branch uses it to blend toward passLine.
         f32 follow_lookahead_time;
         V2 lineSide;  // Unit vector (dir.y, -dir.x) at the point ahead, used for lane offsets.
+        // Normalized direction at a valid sample. The target uses lineSide. No game code reads lineDir.
         V2 lineDir;
         // Line sample at the larger of one car length and 0.3 times speed. Type 3 overrides the sampled speed.
         ILPos ahead;
@@ -179,7 +180,7 @@ public:
     };
     // AIDriver uses the previous now.time for start on entry to mode 0 and finish_time on entry to mode 3.
     struct Times {
-        f32 f1D4;
+        f32 f1D4;  // Records now.time when targetAhead is false and steering uses target.x. No game code reads it back.
         // The lost time kept by UpdateAiLostTime.
         f32 lost;
         // Previous sample time saved on entry to mode 3. The speed factor falls from 1 to 0.7 over 12 s.
@@ -210,11 +211,13 @@ public:
         f32 t0;  // Time the blend toward tgt began. The next pick has a separate time.
         f32 dur;  // Wander blend time in seconds. Zone stores now.time. Other events use 0.9 on the grid and 4 off it.
         f32 next;  // Next pick time. The only caller passes zero, so now.time must exceed it.
+        // Returned side offset, including the pass nudge scaled by passout. The sole call skips the lane clamp.
         f32 offset;
     };
     // The AI's steer, throttle and brake outputs (SetAiBrakeInput writes brake, clamped to 0 to 1).
     struct Controls {
-        f32 steer;
+        f32 steer;  // Damped steering sent to the body. In the air its magnitude feeds pitch input unless landingSoon.
+        // Clamped input sent to the body. The turbo test requires it to exceed the orbit throttle setting.
         f32 throttle;
         f32 brake;
     };
@@ -226,7 +229,7 @@ public:
         f32 lateral;  // Signed ideal-line offset. The side check adds rel.x to compare nearby cars.
         // Ideal line lateral speed. Avoidance projects half a second ahead. The follow projection is disabled.
         f32 latSpeed;
-        f32 travel;
+        f32 travel;  // Ideal line travel used to find a tuning exception. An asleep driver keeps the previous sample.
         f32 trackHalf;  // Half the segment width after the 100-fold increase when the previous section lacks bit 0.
         DState* state;  // Pointer from deity->State() at Reset. The driver reads mode and impaired through it.
     };
@@ -245,6 +248,7 @@ public:
         u8 f1;  // Yield value kept by the requester on success. If blocked, a nonzero value sets kAiNoThrottle.
         // Cleared on a car hit and on awake line updates. Only the disabled follow path tests it.
         u8 f2;
+        // The zero follow budget prevents the increment. FinishAiDriverUpdate still clears this after controls.
         s32 follower_count;
         // Set to 20 on one side car (the left one when turn is 0, else the right); above 10 the AI lifts off near its
         // target speed.

@@ -18,6 +18,7 @@ struct ResExt {
     ResExt* next;  // offset 0x4
     union {
         u32 data[1];   // offset 0x8
+        // GetCarRaceLineTime reads fdata[1] from the first type 0 extension and returns 60 if none exists.
         f32 fdata[1];
         struct {           // type 2: a line on the road
             s32 count;     // offset 0x8

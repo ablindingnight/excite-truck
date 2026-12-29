@@ -20,9 +20,10 @@ typedef struct BinkFrameBuffers8011 {
     u32 cHeight;    // 0x10
     u32 current_frame;  // Index into frames. ExpandBink switches slots only if the other slot has a Y buffer.
     struct {
+        // ExpandBink switches if the other Y pointer is non-null. StoreVideoFrame starts at the current Y buffer.
         BinkPlane8011 y;
-        BinkPlane8011 cr;
-        BinkPlane8011 cb;
+        BinkPlane8011 cr;  // The first cr request sets the width for both chroma planes in CalculateVideoBufferOffsets.
+        BinkPlane8011 cb;  // With 0x20000 clear, Cb decoding reads from the end of Cr input and writes to cb.buffer.
         BinkPlane8011 a;  // Optional alpha plane. Bit 20 of the player flags requests it at luma size.
     } frames[2];    // 0x18
 } BinkFrameBuffers8011;

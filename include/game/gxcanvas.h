@@ -5,6 +5,10 @@
 #include "types.h"
 // The four clip bounds in gxCanvas, saved and restored around each horizontal or vertical image clamp.
 struct gxClipRect {
+    // right is exclusive. A blit starting there is rejected and one crossing it loses width.
+    // bottom is exclusive. ResetCanvasClip sets it to h, and the stamp stops before that row.
+    // left is inclusive. Clipping a blit here advances the source X by the amount cut from the destination.
+    // top is inclusive. Clipping a blit here advances the source Y and shortens its height.
     s32 left, top, right, bottom;
 };
 

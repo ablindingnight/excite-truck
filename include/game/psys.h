@@ -83,7 +83,8 @@ struct PanelVert {
     PanelVert(void) {}
     PanelVert(const ValVec3& p, f32 m, f32 r) : pos(p), mass(m), collision_radius(r) {}
     RVec3 pos;  // Init takes this point as given. InitFromDesc transforms it by the owner first.
-    f32 mass;
+    f32 mass;  // For a link or stick, this mass weights the other end's correction when that end is free.
+    // The ground test subtracts this radius. For free particles BoxPush adds it and 10 in to each half extent.
     f32 collision_radius;
 };
 

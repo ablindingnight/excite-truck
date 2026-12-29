@@ -9,7 +9,7 @@ struct QuadNode {
     u16 first;  // offset 0x0
     u16 end;    // offset 0x2
     u16 child;  // offset 0x4
-    u16 pad6;
+    u16 pad6;  // FlattenSolQuadTree writes zero. The swap path includes this halfword with the three indices.
 };
 
 // A group of static world objects (track.sol, loaded by LoadSolFile, or a game-supplied one): the objects

@@ -54,12 +54,14 @@ struct ObstacleDesc : RigidDesc {  // kind: 'OBST'
             // For a torch, dy is the full height. The upper and lower corners use dy / 2 and -dy / 2.
             // For a torch, dz is twice the Z value passed to BoxShape and CreateBoxCollisionCorners.
             f32 dx, dy, dz;
+            // Torch hitOffset in local coordinates. The fire message takes its position in world coordinates.
             ValVec3 fire_offset;
         };
         struct {              // "corner_ball": the radius, the radius in height, the centre and the model file
             // a is the corner_ball radius from "rad" and the default for "y_rad".
             // b is "y_rad". FlatSphereShape is used when the radii differ by more than FLT_EPSILON.
             f32 a, b;
+            // The corner_ball "offset" goes to either sphere constructor. Its contact corners come from model joints.
             ValVec3 centre;
             // The corner_ball adds a contact corner at each MRJT entry before choosing the sphere shape.
             char model[16];

@@ -8,7 +8,7 @@
 
 // A float kept in a one-member struct (copied as a struct).
 struct CarDefF {
-    f32 v;
+    f32 v;  // FillCarDefs writes 0 for the original cars. Only a value outside NearZero overrides SetQual's fallback.
 };
 
 // One racer of the setup (0x78): who drives what.

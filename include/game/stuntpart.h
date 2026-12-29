@@ -8,15 +8,15 @@
 // Physics message 15: the airborne car's trail strength and nosedive flag.
 struct StuntPowerEv {
     s32 index;  // Car index into gStuntParts for the trail's power and hold.
-    f32 power;
-    u8 hold;
+    f32 power;  // Lean clamped to -1 through 1. Trail growth requires at least 0.35, a trigger and no hold.
+    u8 hold;  // The nosedive flag makes the trail fade even when power reaches 0.35 and trig is set.
 };
 
 // Physics message 17: a spinning car and the direction of its spark trail.
 struct StuntSparkEv {
     // Car index into gStuntParts. The spark and its direction go to the same entry.
     s32 index;
-    bool flip;
+    bool flip;  // True for air_spin_direction 1. The spark draw negates the angle for both arcs.
 };
 
 void InitializeStuntEffects(void);

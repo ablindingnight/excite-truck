@@ -331,6 +331,7 @@ public:
 struct ListViewport {
     // start is the first visible row. SetListViewport keeps it at least zero even when page exceeds total.
     // page is the number of whole rows that fit. End() is one past the last row of the page.
+    // ListBox copies list->used into total. SetListViewport caps start at total - page, then floors it at zero.
     int total, page, start;
 
     int Total() const { return total; }

@@ -73,6 +73,7 @@ struct UIDesc {
     int animIndex;      // 0x8C the "anim_index" of the screen's animation file that moves and fades this widget
     // TextBox takes offColor directly. CustomText also uses it for the highlighted off text.
     // CustomText uses onColor for both on foregrounds. Column uses highlightColor for the highlighted one.
+    // Column uses highlightColor for both highlighted foregrounds, regardless of offColor and onColor.
     int offColor, onColor, highlightColor;
     // Six words whose meaning depends on the widget kind: a colour, a count, a mode, a speed... TextBox,
     // ControlButton and CustomText read param2..param4 as a rotation (x, y, z, floats).

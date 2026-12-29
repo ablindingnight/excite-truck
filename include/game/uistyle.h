@@ -4,6 +4,9 @@
 // game's own keys; offset is read as "x,y").
 struct UIStyleBlock {
     // Column stores the horizontal alignment offset in background_highlighted in both blocks.
+    // foreground fills slots 0 and 1 for off and on. An alpha of 1 through 31 becomes 255.
+    // foreground_highlighted fills slots 2 and 3. Column gives both the same highlightColor.
+    // background supplies slot 0 off and slot 1 on. Slot 4 repeats the off value.
     unsigned long foreground, foreground_highlighted, background, background_highlighted;
     // text_effect can be an effect or a color. Column puts its vertical offset here.
     // MutableMulti adds the on block's offset_x to the arrow base X.
@@ -14,9 +17,11 @@ struct UIStyleBlock {
 struct UIStyleInputFields {
     const char* fontName;  // A name containing ".fnt" selects uifnt.gtx. A ".gtx" match then loads the given name.
     float height;  // Font size from font_size or CustomText scale. Column and CustomMulti leave it zero.
+    // The file loader replaces 20 with parsed flags, defaulting to left and top. Widgets set flags directly.
     unsigned long alignment_flags;
     UIStyleBlock off;  // offset 0x0C
     UIStyleBlock on;   // offset 0x28
+    // For a non-null stamp name, try .img first, then .art. If neither matches, call LoadStampWithVersionCheck.
     const char* resource;
     // The "button" value is copied into the style, then overwritten with -1 in InitUIStyle.
     unsigned long button_picture;

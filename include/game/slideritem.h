@@ -10,6 +10,8 @@ struct MenuRange {
         lo = a;
         hi = b;
     }
+    // The slider MenuItem constructor copies the bits of lo into arg0 as an int.
+    // The slider MenuItem constructor copies the bits of hi into arg1 as an int.
     f32 lo, hi;
 };
 

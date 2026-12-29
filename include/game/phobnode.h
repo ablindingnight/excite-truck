@@ -22,9 +22,9 @@ struct PhobCell {
 
 // Walk over the objects of a set of grid cells (physcol, ball): the object, its list node and the cell.
 struct PhobIter {
-    CollVolume* p;
-    PhobNode* nd;
-    PhobCell** w;
+    CollVolume* p;  // CollidePhobs and PhysCollideCheckRay copy nd->phob here. PushNearbyBodies leaves it null.
+    PhobNode* nd;  // Restarts at each cell's head and walks next. PushNearbyBodies reads phob straight from this node.
+    PhobCell** w;  // Points into the array from FindCellNeighbors. Advance once per cell, even if its head is null.
 
     PhobIter(PhobCell** cells) : p(0), nd(0), w(cells) {}
 };

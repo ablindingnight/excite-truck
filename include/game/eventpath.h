@@ -93,7 +93,7 @@ struct UnlockHold {
     }
 
     f32 start;
-    u8 done;
+    u8 done;  // Begin clears this. Update sets it after more than 1.5 s or if the clock goes back before start.
 };
 
 void LoadAllSlotPaths(void);
