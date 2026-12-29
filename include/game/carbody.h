@@ -254,14 +254,18 @@ public:
     EngineSound* engineSound;       // offset 0x257C
     TireSound* tireSound;           // offset 0x2580, player cars only
     CarSoundBase* car_sound;        // offset 0x2584
+    // Heat sets this countdown from the tuning. Above 0.001 seconds the drive update selects damage state 10.
     f32 overheatTime;                   // offset 0x2588
+    // IsBoosting tests for more than 0.001 seconds. Even a negative timer above -2 can affect side force.
     f32 boostTime;                   // offset 0x258C
     f32 bad_landing_bounce_time;                   // offset 0x2590
     f32 f2594;                   // offset 0x2594
     f32 boostHeldTime;                   // offset 0x2598
+    // Held boost in heat mode. IsBoostActive accepts either this flag or a boostTime above 0.001.
     u8 usingBoost;                    // offset 0x259C
     u8 driveBoostActive;              // offset 0x259D
     u8 pad259E[0x25A0 - 0x259E];
+    // In heat mode, heat above 0.99 with overheatTime below 0.01 resets heat to heatAfterOverheat.
     f32 engineHeat;                   // offset 0x25A0
     RVec3 ground_normal;                 // offset 0x25A4
     u8 pad25B0[0x25BC - 0x25B0];
@@ -278,6 +282,7 @@ public:
     f32 forwardSpeed;                   // offset 0x25D8
     f32 steerInput;                   // offset 0x25DC
     f32 throttleInput;                   // offset 0x25E0
+    // SetBrake stores the input directly. Damage can force full braking and overheating can raise the minimum.
     f32 brake_input;                   // offset 0x25E4
     f32 clutch_engagement;                   // offset 0x25E8
     f32 handbrake_input;                   // offset 0x25EC
@@ -305,13 +310,17 @@ public:
     f32 spin_right_input_time;                   // offset 0x262C
     f32 spin_buttons_release_time;                   // offset 0x2630
     f32 spin_end_time;                   // offset 0x2634
+    // Zero means no active air spin. Direction 1 uses the negative sign and flips the spark event. 2 uses positive.
     s32 air_spin_direction;                   // offset 0x2638
     s32 air_spin_chain_direction;                   // offset 0x263C
     bool spin_passed_half_turn;                    // offset 0x2640
     u8 pad2641[0x2644 - 0x2641];
+    // Counts spin starts. Below 0.5 seconds aloft, the interrupted-spin award excludes the active spin.
     s32 air_spin_count;                   // offset 0x2644
+    // At least three wheels down set 0. Steps 1 to 6 damp spin unless spinning out. No wheels down set 7.
     s32 landing_settle_frame;                   // offset 0x2648
     f32 stallTime;                   // offset 0x264C
+    // StartSpinout sets four seconds. Below 20 mph the remaining time is capped at half a second.
     f32 spinout_time_left;                   // offset 0x2650
     ValVec3 sway_velocity;                   // offset 0x2654
     ValVec3 sway_angle;                   // offset 0x2660
@@ -321,7 +330,9 @@ public:
     u8 remote_air_control;       // offset 0x2680
     u8 pad2681[0x2684 - 0x2681];
     f32 air_gravity;                   // offset 0x2684
+    // A terrain kick awards a launch only when this timer is near zero. A kick sets it to 1.
     f32 terrain_launch_time;                   // offset 0x2688
+    // The drive update also reports heat here. Overheat gives 10, high event heat gives 6, otherwise 0.
     s32 damage_state;                   // offset 0x268C
     // With bit 0x4000 clear, non-negligible damage sets full brake and zeros throttle before the overheat check.
     f32 damage;                   // offset 0x2690

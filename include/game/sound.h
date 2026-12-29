@@ -104,6 +104,7 @@ public:
     s32 player;       // offset 0x10
     u32 mask;         // offset 0x14
     u8 active;        // offset 0x18
+    // Step can leave this set while paused. It clears it in state 3 when it does not start playback.
     u8 playing;       // offset 0x19
     f32 unk1C;        // offset 0x1C
     f32 unk20;        // offset 0x20

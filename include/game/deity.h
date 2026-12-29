@@ -37,6 +37,7 @@ struct DState {
     f32 best;    // offset 0x18
     f32 last;    // offset 0x1C
     f32 qual;    // offset 0x20
+    // Reset sets 1 on the grid. Ending the green-flag wait sets 0 and finishing sets 3.
     s32 mode;    // offset 0x24
     u8 impaired; // offset 0x28
     f32 impairedTime;  // offset 0x2C

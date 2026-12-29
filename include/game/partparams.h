@@ -21,7 +21,9 @@ struct PartParams {
     ValVec3 spread;         // offset 0x10
     // Scales the direction component on each axis before the random velocity and upward kick are added.
     ValVec3 velScale;       // offset 0x1C
+    // Added to Y velocity after the random spread. The emission scale multiplies this kick too.
     f32 upKick;        // offset 0x28
+    // EmitSpinning adds a random offset from -angSpread to +angSpread. Add stores the result for type 2.
     f32 angSpread;     // offset 0x2C
     // Scales the vertical fall term. Drag changes the fall as well as the velocity damping.
     f32 gravity;       // offset 0x30
@@ -32,6 +34,7 @@ struct PartParams {
     f32 nearAlpha;     // offset 0x40
     // One-based bucket number. Load defaults to 5 and the sort uses priority minus one in nine buckets.
     s32 priority;      // offset 0x44
+    // DrawRotating uses half this value for the lighting applied to each vertex's red, green and blue.
     f32 shading;       // offset 0x48
     f32 sizeAccel;     // offset 0x4C
     // Linear size change per unit of age. The draw routines halve the sum after adding acceleration.
@@ -54,7 +57,9 @@ struct PartParams {
     f32 blueRamp;      // offset 0x70
     // Blue at birth before lighting. A tint override supplies this value and zeroes blueRamp.
     f32 blueConst;     // offset 0x74
+    // Change over one lifetime in the multiplier on angular velocity. The initial spin stays separate.
     f32 angRamp;       // offset 0x78
+    // Initial multiplier on angular velocity. DrawRotating adds the starting angle separately.
     f32 angConst;      // offset 0x7C
     f32 animRamp;      // offset 0x80
     s32 frames;        // offset 0x84

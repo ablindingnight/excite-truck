@@ -81,6 +81,7 @@ public:
     // Starts as the descriptor kind. The physics task can swap the two cars' type tags.
     s32 type;           // offset 0x10
     CollShape* sub[4];  // offset 0x14
+    // Active shape count. SetActive can hide every shape by setting this to zero while keeping nSub.
     s32 nAdded;         // offset 0x24
     s32 nSub;           // offset 0x28
     f32 radius;         // offset 0x2C

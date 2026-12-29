@@ -22,7 +22,9 @@ struct JoyStatus {
     f32 x;    // offset 0x0
     f32 y;    // offset 0x4
     f32 ax2, ax3, ax4, ax5, ax6, ax7;  // offset 0x8
+    // Remote slots 0 through 5 hold 2, 1, B, Minus, A and HOME. Plus goes in slot 7.
     u8 buttons[32];  // offset 0x20
+    // Sideways remote directions. Right maps to up, left to down, up to left and down to right.
     u32 dir;         // offset 0x40
     JoyInfo info;    // offset 0x44
     ValVec3 acc;     // offset 0x54

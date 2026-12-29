@@ -630,6 +630,7 @@ public:
     virtual int HandleKey(int key);
     virtual int Frame(void);
     virtual const char* Text(void);
+    // Supplies the current text and choices. With its own selection it can reject input from another channel.
     MenuWidget* provider;  // 0x254
     int* focus;                  // 0x258
     int token;                   // 0x25C
@@ -692,6 +693,7 @@ public:
     // Row picking starts at view->start when a view is present. ScrollUp and ScrollDown move only the viewport.
     ListViewport* view;  // 0x248
     int unknown24C, columns, rows, rowHeight;  // 0x24C
+    // Points to the caller's row index. Mouse and key changes write the selection back through it.
     int* selected;               // 0x25C
     int direction;               // 0x260
     float elapsed;               // 0x264
@@ -723,8 +725,10 @@ public:
     virtual gArtSet* CursorImage(void);
     virtual int HandleKey(int key);
     virtual void PropertyChanged(int, void*);
+    // Insertion index, initially the string length. Backspace moves it left before shifting the text.
     int state, capacity, stride, cursor;  // 0x244
     char unknown254[0x800];      // 0x254
+    // Edits change the supplied string in place. Insertion leaves room for the trailing zero.
     char* buffer;                // 0xA54
     int font;                    // 0xA58
     gArtSet* first;                 // 0xA5C
@@ -777,6 +781,7 @@ public:
     int InDragArea(int x, int y);
     bool dragging;               // 0x244
     unsigned char gap245[3];
+    // First slider value. The step calculation divides the range into rate minus one intervals.
     float minimum, maximum;      // 0x248
     float* value;                // 0x250
     int rate;                    // 0x254
@@ -820,6 +825,7 @@ public:
     virtual void PressPrimary(int x, int y);
     virtual void ReleasePrimary(int, int);
     virtual void PointerMove(int x, int y);
+    // Dragging moves the viewport start. The thumb uses start and page when page is less than total.
     ListViewport* view;  // 0x244
     gArtSet* track;                 // 0x248
     gArtSet* marker;                // 0x24C

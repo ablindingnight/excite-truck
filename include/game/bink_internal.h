@@ -41,6 +41,7 @@ typedef struct {
 // A decoder bundle: a buffer of values read from the bitstream on demand.
 typedef struct Bundle8011 {
     u8 *cur;           // 0x00 next value to use
+    // Refill requires cur == end. A zero count can put end back at data and leave cur past it.
     u8 *end;           // 0x04
     s32 valueBits;     // 0x08 bits per decoded value
     s32 signMask;      // 0x0C nonzero for a signed-value bundle
@@ -134,11 +135,14 @@ typedef struct StreamTrack {
     void (*Close)(struct StreamTrack *t);                      // 0x1C
     u8 pad20[0x28 - 0x20];
     u32 ringSize;    // 0x28
+    // Base of the audio ring. Both cursors start here and a null base removes the track during opening.
     u8 *ringStart;   // 0x2C
     u8 *ringEnd;     // 0x30
     u8 *writePtr;    // 0x34
+    // Next audio byte to consume. Padding moves it back and an overrun skips old bytes.
     u8 *readPtr;     // 0x38
     PtrInt handle;      // 0x3C
+    // Buffered audio bytes, including silence added to reach fillTarget. A ring overrun discards older bytes.
     u32 available;   // 0x40
     s32 eightBit;    // 0x44  (16-bit data delivered as 8-bit)
     s32 deadline;    // 0x48
@@ -253,6 +257,7 @@ typedef struct StreamPlayer {
     u32 width;                          // 0x00
     u32 height;                         // 0x04
     u32 numSets;                        // 0x08
+    // One-based frame after GotoFrame. Requests for 0 and 1 both select the first frame.
     s32 curSet;                         // 0x0C
     s32 prevSet;                        // 0x10
     u32 fpsNum;                         // 0x14
@@ -323,6 +328,7 @@ typedef struct StreamPlayer {
     s32 stalled;                        // 0x2DC
     u32 videoResult;                    // 0x2E0
     u32 frameWords;                     // 0x2E4
+    // Counts requested audio IDs found in the movie. A track left without a ring is removed from the count.
     int numTracks;                      // 0x2E8
     s32 resyncs;                        // 0x2EC
     StreamTrack *tracks;                // 0x2F0

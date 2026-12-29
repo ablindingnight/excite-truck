@@ -76,10 +76,14 @@ public:
     void (*open)(void);      // offset 0x438
     void (*close)(Window* w);  // offset 0x43C
     void (*fade)(int phase, f32* times, f32 t);  // offset 0x440: times[0] fades in, times[1] out
+    // Below 0.9 alpha this callback can change a copy of the context for one visible widget's draw.
     void (*fadeStyle)(UIContext* context, u32 groupMask, s32 x, s32 y, s32 w, s32 h, int zero,
                       f32 alpha);  // offset 0x444
+    // While a widget is pressed, moving over any other widget clears hover. Motion still goes to the pressed widget.
     UIWidget* hover;           // offset 0x448
+    // Widget held by a pointer press. It takes cursor priority over hover and blocks normal key dispatch.
     UIWidget* pressed;         // offset 0x44C
+    // When no widget is pressed, the focused widget gets the first chance to handle a key.
     UIWidget* focus;           // offset 0x450
     s32 x;                   // offset 0x454
     s32 y;                   // offset 0x458
@@ -93,6 +97,7 @@ public:
     s32 f490;                // offset 0x490
     // Each new entry triggers a sort. Up and down can move the menu cursor when this count exceeds one.
     s32 menuCount;           // offset 0x494
+    // Current menu ID. Adding an entry selects the first sorted ID. ResetMenuCursor sets -1.
     int menuCur;             // offset 0x498
     u8 pad49C[0x4A0 - 0x49C];
     MenuEntry menu[64];      // offset 0x4A0

@@ -17,6 +17,7 @@ enum BindType {
 // Input assignment used by PhysDriver buttons. Stores the input type and pad,
 // a code, bit mask or key in shared storage, and a latch flag.
 struct Binding {
+    // A failed name lookup sets type to zero. IsBindingJustPressed ignores types outside 1 through 6.
     int type;  // offset 0x0
     // Selects the current pad slot. Previous-input checks swap in the old sample except for key bindings.
     int pad;   // offset 0x4
@@ -26,6 +27,7 @@ struct Binding {
         // For kBindKey, CopyBindingEntry saves the low byte of code. FindMatchingBindingEntry compares that byte.
         unsigned char key;
     };                     // offset 0x8
+    // Suppresses repeat presses until IsBindingJustPressed sees a release on a supported binding.
     unsigned char latched;  // offset 0xC
 };
 
