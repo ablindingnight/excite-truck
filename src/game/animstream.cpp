@@ -93,6 +93,7 @@ void release_buffer(StreamBuf* buffer) {
     GamePanic("anim: release_buffer: unknown buffer %p", buffer);
 }
 
+// Creates eight animation stream buffers with size parameter 0x4000 and marks each unused.
 void AllocAnimStreamBuffers(void) {
     for (int i = 0; i < 8; i++) {
         gAnimStreamBuffers[i] = CreateResourceStreamBuf(0x4000);

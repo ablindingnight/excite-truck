@@ -22,6 +22,7 @@ void NormalizeVector(V2* v) {
     v->y *= inv;
 }
 
+// Computes both components of a minus b before storing either one.
 void CalculateVectorDifference(V2* r, const V2* a, const V2* b) {
     f32 x = a->x - b->x;
     f32 y = a->y - b->y;
@@ -29,6 +30,7 @@ void CalculateVectorDifference(V2* r, const V2* a, const V2* b) {
     r->y = y;
 }
 
+// Multiplies both components by s before storing either, so the input can be scaled in place.
 void ScaleVector2f(V2* r, const V2* a, f32 s) {
     f32 x = a->x * s;
     f32 y = a->y * s;
@@ -36,6 +38,7 @@ void ScaleVector2f(V2* r, const V2* a, f32 s) {
     r->y = y;
 }
 
+// Computes both components of a plus b before storing either one.
 void AddVector2D(V2* r, const V2* a, const V2* b) {
     f32 x = a->x + b->x;
     f32 y = a->y + b->y;

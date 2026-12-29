@@ -95,6 +95,7 @@ public:
         mtx.pos = Home(car);
         CollVolume::Transform();
     }
+    // Sets resetPending if the ground check on a copy of the ball's position fails.
     void CheckBounds(void) {
         RVec3 position = mtx.pos;
         if (!SnapToGroundWithHint(hint, &position)) {
@@ -433,6 +434,7 @@ struct BallPose : PhobPose {
     u8 active;  // offset 0x32
 };
 
+// Fills the ball's draw pose from prev and world at gPhysicsTickAlpha, then copies hint[0] and active.
 void Ball::FillDrawState(u8* buf) {
     BallPose* draw_state = (BallPose*)(buf + draw_state_offset);
     InterpolateDrawPose(draw_state->mtx, prev, world, gPhysicsTickAlpha);

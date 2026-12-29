@@ -2464,6 +2464,7 @@ static inline void RemoveFromList(ListedDriver* d) {
 
 ListedDriver::~ListedDriver(void) { RemoveFromList(this); }
 
+// Calls ReactToAICarThrown only when the indexed driver is connected.
 void AiCarThrown(int car) {
     AIDriver* driver = gAiDrivers[car];
     if (driver->connected) {

@@ -90,6 +90,7 @@ AnimPoint::~AnimPoint(void) {}
 
 void AnimObj::DrawShadow(void) {}
 
+// Returns the dot product of the camera-to-frame displacement with the camera's z axis.
 f32 AnimObj::Depth(void) {
     ValMatrix* camera = GetCameraMatrix();
     ValVec3 d;

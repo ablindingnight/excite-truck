@@ -308,6 +308,7 @@ void ResetAwardsForRace(void) {
     DisableHumanAwards();
 }
 
+// Outside the E3 demo and tutorial tasks, sets awardsOff for the car's slot if the car is active.
 void DisableAwardsForCar(int car) {
     if (Disabled()) {
         return;
@@ -315,6 +316,7 @@ void DisableAwardsForCar(int car) {
     DisableCarAwards(car);
 }
 
+// Outside the E3 demo and tutorial tasks, clears awardsOff for the car's slot if the car is active.
 void EnableAwardsForCar(int car) {
     if (Disabled()) {
         return;
@@ -334,6 +336,7 @@ void DisableHumanAwards(void) {
     }
 }
 
+// Sets the stats module's pause flag unless the E3 demo or a tutorial task is active.
 void PauseAwardsIfEnabled(void) {
     if (Disabled()) {
         return;
@@ -341,6 +344,7 @@ void PauseAwardsIfEnabled(void) {
     PauseStatsModule();
 }
 
+// Clears the stats module's pause flag unless the E3 demo or a tutorial task is active.
 void ResumeAwards(void) {
     if (Disabled()) {
         return;
@@ -348,6 +352,7 @@ void ResumeAwards(void) {
     ResumeStatsModule();
 }
 
+// Calls SubmitAwardScore outside the E3 demo and tutorial tasks. Paused stats skip the commit.
 void SubmitAwards(void) {
     if (Disabled()) {
         return;
@@ -377,6 +382,7 @@ void RecordFinishPlace(int car, long place) {
     }
 }
 
+// Forwards score and grade to PushScoreAndGrade unless the E3 demo or a tutorial task is active.
 void PushRaceScoreAndGrade(int car, long score, long grade) {
     if (Disabled()) {
         return;
@@ -384,6 +390,7 @@ void PushRaceScoreAndGrade(int car, long score, long grade) {
     PushScoreAndGrade(car, score, grade);
 }
 
+// Passes the validity flag and time to PushCarRaceTime unless the E3 demo or a tutorial task is active.
 void RecordAwardRaceTime(int car, int valid, f32 t) {
     if (Disabled()) {
         return;
@@ -397,6 +404,7 @@ void AwardsCarCollision(int, int, int) {
     }
 }
 
+// Forwards the integer stat to PushAwardIntStat unless the E3 demo or a tutorial task is active.
 void AddAwardIntStat(StatType type, int car, long v) {
     if (Disabled()) {
         return;
@@ -404,6 +412,7 @@ void AddAwardIntStat(StatType type, int car, long v) {
     PushAwardIntStat(type, car, v);
 }
 
+// Forwards the floating-point stat to PushStatReal unless the E3 demo or a tutorial task is active.
 void RecordAwardStat(StatType type, int car, f32 v) {
     if (Disabled()) {
         return;
@@ -411,6 +420,7 @@ void RecordAwardStat(StatType type, int car, f32 v) {
     PushStatReal(type, car, v);
 }
 
+// Calls DrawLivePopup with the car index unless the E3 demo or a tutorial task is active.
 void DrawAwardPopup(int car) {
     if (Disabled()) {
         return;
@@ -418,6 +428,7 @@ void DrawAwardPopup(int car) {
     DrawLivePopup(car);
 }
 
+// Requests record setup outside the E3 demo and tutorial tasks. Multiplayer skips setup.
 void StartAwardRecordAnimation(void) {
     if (Disabled()) {
         return;
@@ -425,6 +436,7 @@ void StartAwardRecordAnimation(void) {
     StartRecordAnimation();
 }
 
+// Requests the results draw outside the E3 demo and tutorial tasks. Multiplayer skips the draw.
 void DrawAwards(void) {
     if (Disabled()) {
         return;
@@ -432,6 +444,7 @@ void DrawAwards(void) {
     DrawAwardResults();
 }
 
+// Reports done in the E3 demo, during a tutorial task or in multiplayer. Otherwise requires results state 3.
 int IsAwardRecordAnimationDone(void) {
     if (Disabled()) {
         return 1;
@@ -439,6 +452,7 @@ int IsAwardRecordAnimationDone(void) {
     return IsRecordAnimationDone();
 }
 
+// Requests results cleanup outside the E3 demo and tutorial tasks. Multiplayer skips cleanup.
 void ClearAwardDisplay(void) {
     if (Disabled()) {
         return;
@@ -672,6 +686,7 @@ void UpdateRecordAnimation(RecordsAnimation* r, StatsModule* m) {
 }
 
 
+// Stores the new volume and sets volumeDirty only if the volume differs.
 inline void SetGameSoundVolume(GameSound* sound, f32 volume) {
     if (volume != sound->volume) {
         sound->volume = volume;
@@ -773,6 +788,7 @@ static inline void CommitAndRecordScore(StatsModule* m) {
     }
 }
 
+// Calls CommitAndRecordScore only when the stats module is unpaused.
 void SubmitAwardScore(void) {
     StatsModule* m = gStatsModule;
     if (!m->paused) {
@@ -1115,6 +1131,7 @@ void DrawLivePopup(int car) {
     }
 }
 
+// Sets up the stats module's record animation only outside multiplayer.
 void StartRecordAnimation(void) {
     if (IsMultiplayer()) {
         return;
@@ -1192,6 +1209,7 @@ void DrawAwardResults(void) {
     }
 }
 
+// Returns 1 in multiplayer. Otherwise reports whether the results state is 3.
 int IsRecordAnimationDone(void) {
     if (IsMultiplayer()) {
         return 1;

@@ -104,6 +104,7 @@ int CheckHasKey(ValueNode* node, const char* key) {
     return 0;
 }
 
+// Checks the easy_, medium_ and hard_ versions of the key and calls GamePanic on a missing one.
 void CheckDifficultyKeys(ValueNode* node, const char* key, const char* table) {
     char buf[32];
     for (int i = 0; i < 3; i++) {
@@ -120,6 +121,7 @@ int ReadSpeedFactorRange(V2* out, ValueNode* node, const char* table) {
     return r;
 }
 
+// Interpolates the key's values at levels lvl and lvl + 1 using frac.
 f32 InterpolateFloatValue(ValueNode* node, const char* key, int lvl, f32 frac) {
     char lo[32];
     char hi[32];

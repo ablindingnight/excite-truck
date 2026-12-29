@@ -165,6 +165,7 @@ void FreeAIRaceData(void) {
 
 void UpdateRaceAi(void) {}
 
+// Resets catchup and orbit, rebuilds the proxer and calls OnAiRaceReset.
 void ResetRaceAi(void) {
     ResetCatchupState();
     ResetOrbit();
@@ -235,6 +236,7 @@ f32 GetAiTunable(const char* key, f32 def) {
     return def;
 }
 
+// Returns the event AI node's value for the key, or the supplied default if the node or key is absent.
 const char* GetEventAiString(const char* key, const char* def) {
     if (gEventAiNode && gEventAiNode->Has(key)) {
         return gEventAiNode->GetValue(key);

@@ -697,6 +697,7 @@ void ArtAnimManager::PauseAnim(int i) {
     }
 }
 
+// Clears the animation's pause flag without changing its active flag or timing fields.
 void ArtAnimManager::Resume(int i) {
     ArtAnimEntry* item = &list->data[i];
     if (item->paused) {

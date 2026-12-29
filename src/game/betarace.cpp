@@ -275,6 +275,7 @@ struct PlaceBonus {
             n = 0;
         }
     }
+    // Returns the place bonus at the stored index, or zero if the index is negative or at least n.
     s32 Get(void) const {
         if (index >= 0 && index < n) {
             return table[index];
@@ -325,6 +326,7 @@ class Token {
 public:
     f32 TakePoints(Body* collider);
     int TakeInv(Body* collider, int car);
+    // Keeps the body pointer and saves a copy of its position for Show.
     Token(Body* b) {
         const RVec3* p;
         body = b;
@@ -343,6 +345,7 @@ public:
         body->SetAwake(0);
         start = gPhysicsTime + 10.0f;
     }
+    // Passes the saved position, identity rotation and zero velocity and spin to the body.
     void Show(void) {
         ValMatrix frame;
         frame.Identity();
@@ -452,12 +455,14 @@ public:
         text2[0] = 0;
     }
     virtual ~StuntEvent(void) {}
+    // Uses vsprintf without a size limit to format the popup's 80-byte text0 buffer.
     virtual void Text0(const char* fmt, ...) {
         va_list ap;
         va_start(ap, fmt);
         vsprintf(text0, fmt, ap);
         va_end(ap);
     }
+    // Uses vsprintf without a size limit to format the popup's 80-byte text1 buffer.
     virtual void Text1(const char* fmt, ...) {
         va_list ap;
         va_start(ap, fmt);

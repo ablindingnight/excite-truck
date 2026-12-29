@@ -30,6 +30,7 @@ void* FindAssocEntry(s32 a, s32 b) {
     return 0;
 }
 
+// Appends the two keys and value pointer to the 16-entry table without checking capacity.
 void AddAssocEntry(void* value, s32 a, s32 b) {
     gAssocEntries[gAssocEntryCount].b = b;
     gAssocEntries[gAssocEntryCount].a = a;

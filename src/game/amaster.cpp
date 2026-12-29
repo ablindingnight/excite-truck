@@ -193,6 +193,7 @@ void LockArenaResults(void) { gCurrentArenaMaster->LockResults(); }
 
 void UnlockArenaResults(void) { gCurrentArenaMaster->UnlockResults(); }
 
+// Returns 1 if the tutorial handles the key. Otherwise returns the current arena master's result.
 int HandleMasterKey(int p, u16 key) {
     if (HandleTutorialKey(p, key)) {
         return 1;
@@ -257,6 +258,7 @@ int IsArenaOver(void) { return gTimeSinceArenaDone > 4.0f; }
 
 void GameMode::Collide(int a, int b) { AwardsCarCollision(a, b, 2); }
 
+// Returns CanDriveCar after the green flag starts, or zero while the flag is clear.
 int GameMode::IsPlayerDriving(int car) {
     if (gGreenFlagStarted) {
         return CanDriveCar(car);
@@ -264,6 +266,7 @@ int GameMode::IsPlayerDriving(int car) {
     return 0;
 }
 
+// Returns IsCarActive after the green flag starts, or zero while the flag is clear.
 int GameMode::IsCarRacing(int car) {
     if (gGreenFlagStarted) {
         return IsCarActive(car);
