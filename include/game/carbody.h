@@ -273,6 +273,7 @@ public:
     u8 pad25C9[0x25CC - 0x25C9];
     f32 driven_wheel_speed;                   // offset 0x25CC
     f32 engineRpm;                   // offset 0x25D0
+    // Magnitude of the full velocity, including vertical motion. Compared separately with driven_wheel_speed.
     f32 speed;                   // offset 0x25D4
     f32 forwardSpeed;                   // offset 0x25D8
     f32 steerInput;                   // offset 0x25DC
@@ -293,6 +294,7 @@ public:
     u8 pad260F[0x2610 - 0x260F];
     s32 link;                    // offset 0x2610
     f32 self_right_time;                   // offset 0x2614
+    // Landing checks still see the previous time aloft before wheel contact resets it to zero.
     f32 airTime;                   // offset 0x2618
     f32 air_speed;                   // offset 0x261C
     s32 groundedWheels;              // offset 0x2620: the number of wheels on the ground (0 while the car is in the air)
@@ -321,6 +323,7 @@ public:
     f32 air_gravity;                   // offset 0x2684
     f32 terrain_launch_time;                   // offset 0x2688
     s32 damage_state;                   // offset 0x268C
+    // With bit 0x4000 clear, non-negligible damage sets full brake and zeros throttle before the overheat check.
     f32 damage;                   // offset 0x2690
     f32 display_damage;                   // offset 0x2694
     f32 min_damage;              // offset 0x2698

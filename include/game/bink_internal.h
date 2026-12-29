@@ -48,6 +48,7 @@ typedef struct Bundle8011 {
     u32 maxBits;       // 0x20 Huffman code length limit
     u8 *lookup;        // 0x24 code -> (length << 4 | symbol index)
     u32 countBits;     // 0x28 width of the value count
+    // Base of the decoded values. The 16-bit bundle advances end by two bytes per value.
     u8 *data;          // 0x2C
 } Bundle8011;
 

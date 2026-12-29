@@ -99,6 +99,7 @@ public:
 
     f32 pitch;        // offset 0x4
     f32 volume;       // offset 0x8
+    // Create2D or Create3D supplies the device sound. A null result leaves the length at zero.
     Sound* dev;       // offset 0xC
     s32 player;       // offset 0x10
     u32 mask;         // offset 0x14

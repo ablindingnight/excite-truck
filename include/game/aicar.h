@@ -60,6 +60,7 @@ struct SideHit {
     // Side clearance projects rel.x half a second ahead using vel.x.
     NearCar hit;
     f32 best;  // now.lateral + rel.x for the selected car. The left keeps the largest and the right the smallest.
+    // Counts close candidates tested on this side, even rejected hits. Zero relative X counts on the left.
     s32 count;
     int Car() const { return valid ? hit.other : -1; }
 };
@@ -128,9 +129,11 @@ public:
         SideHit right;  // A hit here can set pass.hold to 30, blocking the nudge until it counts down.
         f32 lo;  // Starts at -laneHalf. Clearance from the left car can raise this limit.
         f32 hi;  // Each scan sets hi to laneHalf. Right clearance or negative push can lower it.
+        // Last rel.x to improve either side. A matching sign speeds nudge decay while either hit is valid.
         f32 x;
         f32 laneLo;  // Copy of -now.laneHalf at scan start. Side clearance adjusts lo and leaves laneLo alone.
         f32 laneHi;  // Copy of now.laneHalf at scan start. Side clearance adjusts hi and leaves laneHi alone.
+        // The other car's rel.y at the last improvement on either side. No game code reads this copy.
         f32 y;
         s32 car;  // Last car to improve either side. A scan with no hits leaves the old number here.
         f32 weight;  // Above 0.05, blends the target toward the point at avoid.line.
@@ -144,6 +147,7 @@ public:
         f32 line;  // Offset along lineSide that would steer past the car being followed.
         f32 side;  // The zero follow budget skips this projection of the other car's X at pair time.
         u8 valid;  // never set: CheckFollowTarget never runs (kNearBudget)
+        // The zero follow budget skips the only increment. The multiple-car test never succeeds.
         s32 count;
         // With following disabled, this stays zero. The follow code uses its magnitude to set the gap.
         f32 lateral_heading;
@@ -219,6 +223,7 @@ public:
         f32 steer;  // Damped steering sent to the body. In the air its magnitude feeds pitch input unless landingSoon.
         // Clamped input sent to the body. The turbo test requires it to exceed the orbit throttle setting.
         f32 throttle;
+        // SetAiBrakeInput clamps this to 0 through 1. Direct calls to the car's SetBrake bypass it.
         f32 brake;
     };
     // AIDriver's speed, time and line state. RefreshAiDrivingState updates speed and time even when asleep.
@@ -289,7 +294,9 @@ public:
     s32 mode;              // offset 0x268 (DState::mode): an AiMode
     Now now;               // offset 0x26C
     DeityBlob* deity;      // offset 0x28C
+    // Init registers the driver in gAiDrivers at this car index. Reset starts tick at four times the index.
     s32 index;             // offset 0x290
+    // Init takes the wheels and deity from this car. The driver sends boost input back to it.
     CarBody* body;         // offset 0x294
     CbWheel* wheels;       // offset 0x298
     SkillEntry* skill;     // offset 0x29C

@@ -27,9 +27,11 @@ struct DGridSlot {
 struct DState {
     int PlaceIndex(void) const { return place - 1; }  /* The place counted from 0 */
     u32 flags;   // offset 0x0
+    // One-based race order. Reset uses the starting position and the sort writes each car's new place.
     s32 place;   // offset 0x4
     s32 score;   // offset 0x8, the overlay lists it when flags & 1
     f32 time;    // offset 0xC, the overlay lists it when flags & 2
+    // The finish test uses total laps plus one. A backward crossing can reduce lap but never below zero.
     s32 lap;     // offset 0x10
     f32 lap_time;     // offset 0x14
     f32 best;    // offset 0x18

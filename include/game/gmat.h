@@ -11,6 +11,7 @@ struct FanCell;
 struct GBatch {
     u16* idx;  // The first word holds the number of indices that follow it. InitGroundBatch reserves it with Add(0).
     u16 used;  // Includes the count word. EndGroundBatch returns 24 minus used entries to the block.
+    // Capacity of 24 slots including the count in slot zero. Add ignores writes when full.
     u16 count;
     void Add(u16 v) {
         if (used < count) {

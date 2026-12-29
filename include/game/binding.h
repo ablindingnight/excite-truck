@@ -18,6 +18,7 @@ enum BindType {
 // a code, bit mask or key in shared storage, and a latch flag.
 struct Binding {
     int type;  // offset 0x0
+    // Selects the current pad slot. Previous-input checks swap in the old sample except for key bindings.
     int pad;   // offset 0x4
     union {
         int code;  // CopyBindingEntry also writes the POV direction bits through this member.

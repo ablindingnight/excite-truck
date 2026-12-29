@@ -91,6 +91,7 @@ public:
     u8 b46D[0x20];           // offset 0x46D
     u8 pad48D[0x490 - 0x48D];
     s32 f490;                // offset 0x490
+    // Each new entry triggers a sort. Up and down can move the menu cursor when this count exceeds one.
     s32 menuCount;           // offset 0x494
     int menuCur;             // offset 0x498
     u8 pad49C[0x4A0 - 0x49C];

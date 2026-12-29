@@ -689,6 +689,7 @@ public:
     virtual void Update(void);
     void ScrollToSelection(void);
     StringList* list;            // 0x244
+    // Row picking starts at view->start when a view is present. ScrollUp and ScrollDown move only the viewport.
     ListViewport* view;  // 0x248
     int unknown24C, columns, rows, rowHeight;  // 0x24C
     int* selected;               // 0x25C
@@ -1033,6 +1034,7 @@ public:
     float period, upper, lower;  // 0x260
     float elapsed, nextStamp;    // 0x26C
     int direction;               // 0x274
+    // Each row keeps previous, current and target Y. ScrollRows wraps targets that cross either limit.
     RollingRow* rows;            // 0x278
     int* focus;                  // 0x27C
     int token;                   // 0x280

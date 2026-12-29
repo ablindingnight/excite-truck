@@ -78,6 +78,7 @@ public:
     s32 packet_flags;             // offset 0x4
     s32 draw_state_offset;             // offset 0x8 (draw-state offset)
     BodyDesc* desc;     // offset 0xC
+    // Starts as the descriptor kind. The physics task can swap the two cars' type tags.
     s32 type;           // offset 0x10
     CollShape* sub[4];  // offset 0x14
     s32 nAdded;         // offset 0x24

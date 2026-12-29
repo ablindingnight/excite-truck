@@ -30,6 +30,7 @@ public:
     void Predict(void);
     void GetBlend(Blend* blend);
 
+    // Three packets. Snap copies slot 0 to slots 1 and 2 and backs their frames up by one and two.
     Packet* ptab;     // offset 0x2700
     s32 state;        // offset 0x2704
     ZVec v[3];        // offset 0x2708
