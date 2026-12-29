@@ -546,8 +546,8 @@ int PickRandomGarageCar(int) {
 }
 
 
-// CarPick and ColorPick share this setup for the garage list. It looks up
-// each vehicle and its icons and shows the selected car.
+// CarPick and ColorPick share this setup for the garage list. It looks up the vehicles and their icons,
+// then updates the selected car's name, stats panel and colour animation.
 CarSlotList::CarSlotList(SessionScreen* list, s32* carClassOut, s32* car, StatPanel* panel, CarUIScreen* ui)
     : SlotStrip(list->Count()) {
     pos = this->sel;
@@ -779,8 +779,8 @@ class ChassisList : public SessionScreen {
 public:
     ChassisList(int n) : list(n), title("EventPath:CONGRATULATIONS") {}
     virtual ~ChassisList(void) {}
-    // Appends a chassis entry for MakeColorList and the career/challenge
-    // unlock builders, filling its special chassis name when is_extreme is set.
+    // Appends a chassis for vehicle or color selection or for an unlock screen.
+    // Stores the special chassis name only when is_extreme is set.
     virtual void Add(const char* name, int a, int is_extreme) {
         ChassisEntry* entry = &list.data[list.count++];
         SafeStrCopy(entry->name, name, sizeof(entry->name));

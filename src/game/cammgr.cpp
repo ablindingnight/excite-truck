@@ -591,8 +591,9 @@ void UpdateCameraTracking(CamView* view, int idx) {
     AdjustCameraNearPlane(view);
 }
 
-// Starts a shake of strength on the first camera following car whose current one (shake_strength fading to 0 over
-// 0.5 after shakeStartTime) is weaker. CameraShake_ASE::Update calls it for the cars in its bound, or all without one.
+// CameraShake_ASE::Update requests a shake for each car passing its bound test. The first matching camera
+// where strength exceeds shake_strength * (1 - (now - shakeStartTime) / 0.5) takes the shake. The threshold
+// is not clamped at zero.
 void SetCameraShake(CarBody* car, f32 strength) {
     f32 now = gPhysicsTime;
     for (int i = 0; i < kWorldViewSlots; i++) {
@@ -610,9 +611,9 @@ int GetCamModeFlags(int mode) { return GetCameraModeFlags(mode); }
 CamRec* GetCameraRecord(int i) { return &gCameraRecords[i]; }
 extern f32 gCrashCameraStartTime;
 
-// Crash camera: for three seconds after a crash, fade the crash volume out and back in (the cheer the other way) and
-// swing the camera once round a pivot ahead of it; then restore the volume and resume. Never runs: gCrashCameraActive
-// is only cleared, and gCrashCameraStartTime is only set to -999.
+// The crash camera stays inactive. Its flag is only cleared and its start time is only set to -999. The
+// effect would orbit once in three seconds while fading crash and cheer volumes in opposite directions. On
+// expiry it always restores crash volume. It resumes physics only if the escape menu is closed.
 void HandleCrashCameraEffect(CamRec* c) {
     f32 t = 0.001f * GetMilliseconds() - gCrashCameraStartTime;
     if (t > 3.0f) {

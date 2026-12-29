@@ -970,8 +970,8 @@ int CollideSphereRing(SphereShape* sphere, RingVol* ring) {
     return 0;
 }
 
-// Capsule `tube` (axis = its frame's z through the frame's position, half length `half`, radius `rad`):
-// the cylinder test, then a sphere test at each end.
+// A hit on the cylindrical side of the capsule returns immediately. Otherwise the function tests both end
+// spheres of radius rad, centered at the frame position plus and minus half the length along its z axis.
 int CollideSphereCapsule(CollShape* shape, const RVec3* sphere_center, TubeShape* tube, f32 sphere_radius) {
     if (CollideSphereTubeSide(shape, sphere_center, tube, sphere_radius)) {
         return 1;

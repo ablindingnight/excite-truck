@@ -98,10 +98,9 @@ int IsBracketUnlocked(const char* name);
 void GetBracketPathText(const char* name, char* out, int n);
 bool IsPathPassed(IPath* p);
 
-// Fills a contest from an event_goal node: finds the event whose name matches contest_name, loads its grade table for
-// the current difficulty, topGradeScore (the table's top score cutoff), and reads the player's progress (passed,
-// open, top grade (S) reached, best score).
-// Returns 0 for any other kind of node.
+// Returns 0 for nodes other than event_goal. Uses the first event matching contest_name and panics if none match.
+// Loads the difficulty's grade table if present. Looks up the top score cutoff separately and records the
+// passed, open and top-grade flags and the best score, or zero if there is no score.
 int Contest::LoadEvent(ValueNode* n) {
     node = n;
     valid = 1;

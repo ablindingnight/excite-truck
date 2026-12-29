@@ -344,8 +344,8 @@ void ShutdownSdDrive(void) {
     }
 }
 
-// Copies src into dst, at most n - 1 characters plus a 0; a byte of 0x80 or more is replaced, together with the byte
-// after it, by one '?'.
+// Copies up to n - 1 characters and terminates dst. A byte of 0x80 or more produces one '?' and skips the
+// following byte if it is nonzero.
 void CopyAsciiString(char* dst, const char* src, int n) {
     while (n > 1 && *src) {
         if ((u8)*src < 0x80) {

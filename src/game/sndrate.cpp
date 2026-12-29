@@ -1,5 +1,5 @@
-// One function that returns 12000. Its only caller scales it by 0.001 and stores the result where nothing reads it, so
-// what the number measures is not shown; the file's name is a guess. Called by: playcar.
+// Returns 12000. HybridDriver multiplies it by 0.001 to get t, then stores t and MaxF(0.5f, t - 5.0f).
+// Neither global is read.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/sndrate.h"

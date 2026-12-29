@@ -1,8 +1,8 @@
 #ifndef GAME_JOYDIR_H
 #define GAME_JOYDIR_H
 
-// Direction bits for the d-pad. With no direction held, ProcessJoyPadInput can derive local arrow bits from
-// stick movement past halfway without changing JoyStatus::dir.
+// D-pad direction bits. ProcessJoyPadInput can add stick directions to its local copy only with
+// stickDirs set. Neither the game nor the menu key map enables it.
 enum JoyDir {
     kJoyUp = 0x1,
     kJoyRight = 0x2,

@@ -87,8 +87,9 @@ void EndRecordingOnTick(void) {
 
 int IsScriptRecording(void) { return gCamScriptRecording; }
 
-// While recording, stores cam's pose and fov at the current tick as a node (UpdateCameraMode calls it): 2 at most,
-// the first by tick 10, each next 2 or more ticks on; not recording or full, it prints "script: out of nodes!" once.
+// UpdateCameraMode records at most two camera poses and fields of view with their ticks. The first must be
+// recorded by tick 10 and the second at least two ticks later. Outside recording or when full, the first such
+// call sets gCamScriptNodesWarned and calls DebugPrint, which produces no output.
 void PushScriptCamNode(const CamRec* cam) {
     if (gCamScriptRecording && gScriptCamNodeCount == 0 && gPhysicsFrame > 10) {
         return;

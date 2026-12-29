@@ -445,8 +445,8 @@ void CarChunks::InitColors(void) {
     }
 }
 
-// Steps the bouncing and falling pieces for CarChunks::Update, packing
-// the survivors and their colours at the front of the array.
+// Steps bouncing, falling and resting pieces for CarChunks::Update. Resting pieces sink and expire.
+// Packs the survivors and their colours at the front of the array.
 void CarChunks::Step(void) {
     // Step active car debris under drag and gravity, bouncing off terrain or sinking once settled.
     f32 dt = GetWorldFrameTime();

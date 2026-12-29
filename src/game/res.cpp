@@ -173,8 +173,9 @@ inline ResourceSet::ResourceSet(const char* set_name, const char* set_path, ResS
     Init(set_name, set_path, header, file);
 }
 
-// Sets the name and path, copies the header (or zeroes it), starts with 1 reference, loaded, and keeps the set
-// file's first disc sector (`file`, stored in fd; single resources are streamed from it).
+// Copies the name and path, copies or clears the header and marks the set loaded with one reference.
+// fd holds the file's starting sector in the stream table, or -1 on lookup failure. AsyncResource::Load adds
+// the sector offset to this base for nonresident entries.
 inline void ResourceSet::Init(const char* set_name, const char* set_path, ResSetHeader* header, int file) {
     SafeStrCopy(name, set_name, sizeof(name));
     SafeStrCopy(path, set_path, sizeof(path));

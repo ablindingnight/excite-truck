@@ -185,7 +185,7 @@ GXTex* CreateTextureWithPalette(const GXTexDesc* d, const char* name) {
     SafeStrCopy(t->name, name, 32);
     int n = ci4 ? 16 : 256;
     u32* pal = d->data->pal;
-    SetMemAlignment(0x20);  // next allocation on a 32-byte boundary
+    SetMemAlignment(0x20);  // 32-byte request, already covered by the 64-byte heap alignment
     t->lut = new ("lut_data") u16[n];
     SetMemAlignment(0x20);
     t->lut2 = new ("alpha_lut_data") u16[n];

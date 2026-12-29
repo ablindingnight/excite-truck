@@ -421,8 +421,8 @@ int IsInterludeCarInMask(u32 mask, int car) { return (mask & (1 << car)) != 0; }
 
 f32 gInterludeDuration = 30.0f;  // interlude duration
 
-// A "who" name to a car mask: nobody, all, last, first, player, the eve leader, even or odd lineup
-// slots, or a lineup index. A negative index n gives bit (car count - n), which is past the last car.
+// Maps names and numeric indices to a car mask. "player" uses player 0's car and "eve_leader" uses index 0.
+// For a negative n the shift count is car count - n, beyond the lineup.
 u32 ParseWhoName(const char* who) {
     if (strcmp(who, "nobody") == 0) {
         return 0;

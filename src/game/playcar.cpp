@@ -726,9 +726,9 @@ void HybridDriver::PostRace(void) {
 void HybridDriver::OnHit(const RVec3* force, const RVec3* at, int kind, u8* other) {
     active->OnHit(force, at, kind, other); }
 
-// Does nothing with no active driver. When the player driver is active, gShowDriverWarnings is set, no warning has been
-// shown and kind is not 1, prints "Hit object!" for playerIndex (setting gDriverWarningShown); then forwards to
-// active.
+// Returns if there is no active driver. For the player, if warnings are enabled, none is marked shown
+// and kind differs from 1, marks the warning shown and calls the empty PhobPrintPlayer. Then forwards
+// the impulse to the active driver.
 void HybridDriver::OnImpulse(const RVec3* impulse, const RVec3* at, int kind, u8* other) {
     if (!active) {
         return;
@@ -996,9 +996,9 @@ f32 fn_8018AE54(CarBody* );
 }
 
 
-// The player driver's frame: reads the controller into steering, throttle, brake and clutch (pitch and roll are
-// passed straight on), applies two ground pushes (the low-speed launch push with a steering kick, and the braking
-// force) and the control lock, then works out the rumble from jolts, wheel slip and spin.
+// Reads the player's controls. Race flag 2 reverses steering and roll. Low-speed steering assist
+// and the extra braking force each require at least three grounded wheels. Handles the control lock
+// and sets rumble from jolts and car motion when enabled, or switches it off.
 void PlayerDriver::ReadControls(void) {
     RVec3 rx;
     f32 cl;

@@ -416,9 +416,11 @@ inline int Abs(int x) { return x < 0 ? -x : x; }
 inline int MinI(int a, int b) { return b < a ? b : a; }
 inline IdealFollower* GetTrack(CarBody* rc) { return rc->src->Ideal(); }
 
-// Looks ahead of the car for a gap between the obstacles and the player cars. Returns 1 when it has to steer into one,
-// and then puts the point to aim for in *steer. vel is the caller's local; why it is lent is not known.
-// When the open bins on the two sides are equally far from the centre, it takes neither and returns 0.
+// Looks for a gap among obstacles and player cars. Velocity along f.Right() shifts the centre bin.
+// With flatten, distances at or above range become nearest and smaller ones become range. Side searches
+// then rely on arrows. A blocked centre favours the nearer candidate and rejects a tie. A clear centre
+// checks nearby obstacles right before left at each distance and steers away from the first one found.
+// Returns 1 for a turn and writes the world target if steer is non-null.
 static inline int FindGap(ValMatrix& f, Opts& opts, Obst* obstacle, const ValVec3* vel,
                           V2* steer, int flatten, f32 range) {
     Bins bins;

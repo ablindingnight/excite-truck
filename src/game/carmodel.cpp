@@ -198,9 +198,9 @@ void CalculateSliderPosition(NeedleSlider* s, f32* y, f32* z) {
     *z = s->bz + *s->src * s->kz;
 }
 
-// Builds the car's models from "<car>.car": waits for the resource set, loads the LODs and details, wheels and efx
-// mesh, and takes the driver's color. Car 0 also sets the default lighting. The player's wheel follows the
-// draw_player_wheel option.
+// Waits for the car's resource set and builds its LODs, details and wheels. With a boneset,
+// loads the effects model and records the mesh name for CarBody. Takes the driver's color.
+// Car 0 sets the default lighting. The player's steering wheel follows draw_player_wheel.
 CarModel::CarModel(CarDesc* r, const CarDef* d) {
     car = 0;
     index = r->index;

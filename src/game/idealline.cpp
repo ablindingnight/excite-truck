@@ -451,9 +451,8 @@ int IdealFollower::Track(V2* position, f32* progress) {
     return r;
 }
 
-// The 16.16 ilpos of a position (the segment's own ilpos plus the fraction of the way to the next one).
-// position may be any position on this line; the callers (carbody.cpp, deity.cpp, physcam.cpp) pass the line's
-// own il.
+// Interpolates the 16.16 ilpos along position's segment. When the next point's ilpos is zero,
+// uses the line total as the endpoint. All three callers pass the line's own il.
 u32 CenterLine::GetAbsoluteIlpos(const ILPos* position) {
     u32 a = position->seg->ilpos;
     u32 b = position->seg->next->ilpos;

@@ -303,8 +303,8 @@ void UpdateVolumeDash(void) {
         MoveVolumeDashSelection(-1);
 }
 
-// Volume panel handler for HandleGameKey. Up and down select a row.
-// Left and right adjust its value.
+// Volume panel handler for HandleGameKey. Up and down select a row. Left and right adjust
+// music and effects volume but do nothing on the SD music row.
 int HandleVolumeDashKey(int key) {
     int play_sound = 1;
 

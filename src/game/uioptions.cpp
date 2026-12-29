@@ -356,8 +356,10 @@ public:
     }
     virtual void Exit(void) {}
     virtual int Key(int key) { return 0; }
-    // TrackCaption follows the selected menu row and disables the audio group without MP3 tracks.
-    // When tracks return it restores the current track music mode.
+    // HasMp3Tracks returns 0 or 1. With no tracks, this sets the list to all off, moves selection from row 2
+    // to row 1 if needed, disables the audio group and uses caption style 4. With tracks, it enables the
+    // group and uses style 1 on row 2 or 0 elsewhere. It restores the list from GetTrackMusicMode only when
+    // tracks become available.
     virtual void Update(void) {
         u32 en = HasMp3Tracks();
         if (en == 1) {

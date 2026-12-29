@@ -253,8 +253,8 @@ void AddCarLight(LightSet* s, const ValMatrix* frame, const ValVec3* dir, f32 w,
     s->count++;
 }
 
-// InitializeCarLights calls this per light joint to read any effect-node
-// color, size and light_type overrides and append the light to s.
+// At night or with precip 1, InitializeCarLights tries each light name. Only a matching joint adds a light to s.
+// An effect node can override the colour, size and light_type.
 void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color, int unused, ValVec3 dir, f32 rad) {
     ValMatrix* frame;
     const RVec3 def(color);

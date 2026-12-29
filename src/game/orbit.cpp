@@ -502,9 +502,10 @@ static inline void UpdateCar(OrbitCarState* car_state, DeityCar* car) {
         }
         crazy = diff > gOrbitConfigParams.crazyLon;
         if (diff > gOrbitConfigParams.switchLon && IsOrbitTimePast(&car_state->laneTime)) {
-            // orbit.val gives switchline_lon 99999 in every table, so this branch never runs.
-            // RacingLines ignores the flag: either way the truck moves to another random racing line (with a
-            // single racing line nothing changes).
+            // When diff exceeds switchLon and laneTime has passed, this requests a switch and sets laneTime
+            // 7-15 seconds ahead. RacingLines ignores the crazy flag. SingleLine does nothing. LineSet picks
+            // at random and advances one on a repeat, wrapping to the same line with one entry. It resets
+            // the car's next automatic line change deadline.
             if (crazy) {
                 GetRacingLines()->Switch(car_state->id, 1);
             } else {

@@ -212,8 +212,8 @@ void CopyToAram(void *dst, void *src, int size, int dir) {
 
 extern unsigned char gSpuRunning;
 
-// Not in the game's code: the ARAM allocator functions are gone, but their messages are still in the game. These
-// bodies only hold those messages.
+// This function has no callers. It keeps four ARAM allocation messages present in the game even though
+// the game has no code for this function.
 void SpuAramMessages(int i, char *name, int size, unsigned int base, unsigned int end) {
     DebugPrint("reacquire %d!\n", i);
     GamePanic("Spu: Can't fit %s into ARAM (%d bytes)", name, size);

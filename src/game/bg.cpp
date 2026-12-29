@@ -1,7 +1,6 @@
-// Background tasks ("bg:" in its messages): up to ten per-frame hooks, each a plain function or an
-// object with an Update method, run once a frame (or when 16 ticks have passed); removals during a run
-// are deferred. Run through sysupdate (UpdateSystem / UpdateSystemNow); panics with "bg: too many
-// tasks" when full.
+// Up to ten background tasks, each a function or an object with an Update method.
+// UpdateSystem runs them when more than 16 ms have passed since the last run. UpdateSystemNow
+// runs them immediately. Removals during a run are deferred. Registering past the limit panics.
 #include "game/bg.h"
 #include "game/common.h"
 #include "game/kernel.h"

@@ -163,7 +163,8 @@ void FreeRaceMusic(void) {
     gTrackSongLoaded = 0;
 }
 
-// Puts the race music state back at its start for ResetRacePhysics, with the volume from GetMenuMusicVolume.
+// ResetRacePhysics calls this to reset track music, fades, ducking, pause, race end and loading state.
+// Sets race volume from GetMenuMusicVolume. UpdateMusicState refreshes gRaceMusicMuted separately.
 void ResetRaceMusic(void) {
     ResetTrackMusic();
     gRaceMusicFade = 1.0f;

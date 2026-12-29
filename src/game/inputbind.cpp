@@ -1,7 +1,6 @@
-// Input bindings: named controls ("Joystick Up", "Key_SPACE", ...) for the
-// pads, keyboard and mouse, their current and previous-frame values, edge detection, reading and
-// writing them as option strings and finding the control the player is pressing.
-// Talks to: options, eventq.
+// Named pad, keyboard and mouse bindings, option strings and input detection.
+// ResetInputBindState saves the pad and mouse readings used for comparisons during key detection.
+// GetPrevBindingAxis and WasBindingPressed return zero for keyboard keys.
 #include "game/vidsetup.h"
 #include <string.h>
 #include "game/common.h"

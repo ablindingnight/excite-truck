@@ -210,8 +210,8 @@ public:
     float height;    // 0xC
 };
 
-// A widget drawn by an owned child image. Its MoveBy, Draw and HitTest and its
-// subclasses' small slots are inline members defined in widgets.cpp (the TU-end copies).
+// Owns the child image used for drawing and hit testing. MoveBy, Draw and HitTest are inline
+// near the end of widgets.cpp.
 class UIImageButton : public UIWidget {
 public:
     UIImageButton(int x, int y, int kind, int dx, int dy, UIImage* child);

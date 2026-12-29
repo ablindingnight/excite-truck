@@ -212,8 +212,8 @@ struct ZoneCar {
         }
         streak = 0;
     }
-    // Gate and frame updates adjust the time bar only in sudden death. A drop
-    // to near zero ends the combo and streak and returns zero to UpdateCars.
+    // In sudden death, a drop to near zero ends the combo and streak and returns 0.
+    // Outside sudden death, UpdateCars clears the bar itself when the clock expires.
     int AddTime(f32 dt) {
         int r = 1;
         if (gZoneSuddenDeath) {
@@ -2127,8 +2127,8 @@ inline void ZoneMaster::UpdateCars(void) {
             if (perfect_level_timer.Active() && level_timer.Active()) {
                 level_timer.Start();
             }
-            // Finish the run on final level or timeout and bank the remaining-time bonus. (The lives test never
-            // fires: lives is set to 3 and never lowered.)
+            // The run ends if NextLevel failed, level equals highestLevel or timeLeft is near zero. The
+            // score gains Floor(clock). The lives check cannot fire because lives stays at 3.
             if (finished || NearZero(zone_car->timeLeft) || gZoneTuning.highestLevel == level || zone_car->lives < 0) {
                 if (NearZero(zone_car->timeLeft)) {
                     hud.SetTimedOut();
@@ -2406,7 +2406,7 @@ inline void ZoneHud::Reset(void) { ResetState(); }
 
 
 // Binds the a_zone_finish.val animation fields, seeds default text strings
-// and creates the six gate-challenge result sounds for ZoneHud::Open.
+// and requests the six gate-challenge result sounds for ZoneHud::Open.
 inline void ZoneHud::Init(void) {
     ValueBinding b[] = {
         MakeIntCmd("time_left", &show_time_left),

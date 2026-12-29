@@ -1,7 +1,6 @@
-// Proxer: proximity tracking between every pair of AI cars. Keeps a per-car
-// record (ideal-line position/velocity, lap flip, section flags) and a pair table with the time until
-// one car reaches the other along the track, plus per-car sorted pair lists.
-// Talks to: phystask, idealline, league.
+// Tracks pairs of race cars, including player cars. Build shares each pair between the two cars' lists.
+// Update reads ideal-line position, velocity and section flags. Process checks overlap and estimates
+// closing times for qualifying pairs. UpdateAll instead uses world x and z. SortCar sorts one car's list.
 #include <string.h>
 #include "game/common.h"
 #include "game/model.h"

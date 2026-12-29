@@ -163,15 +163,17 @@ void ResetCollisionSounds() {
     memset(gLastTrailFrame, 0, sizeof(gLastTrailFrame));
 }
 
-// Handles one contact. The shape that has an owner goes first (swapped, with the vectors negated, if needed). Then,
-// in order, each with its own gate:
-// - an impact message: the first shape a car, the second surface a ground one or rubber, car or wall (107, 109,
-//   110), the impulse along the normal over 5000 and a relative speed over 8;
-// - a spark message: the first shape moving over 5 units/s, and one side a car against ground surface 1 or a wall;
-// - one trail message per car per physics frame, on ground surfaces only;
-// - car-to-car contact, when the second surface is a car (109);
-// - the crash sound, for an impulse over 500 when the pair has not just played one.
-// Surfaces 0-7 are ground surfaces, 100 and up object surfaces.
+// If the first shape lacks an owner, this swaps the shapes, negates impulse and normal and takes
+// secondSurface from the new second shape if present. Ground surfaces are 0-7. Rubber is 107, car 109 and
+// wall 110.
+// Impact requires a car first, secondSurface below 8 or in {107, 109, 110}, normal impulse above 5000 in
+// magnitude and relative speed above 8. A second car gets the negated message velocity.
+// Sparks require the first shape's speed at contact to exceed 5 and surfaces 109 and either 1 or 110 in
+// either order. The spark carries the first car's index or -1 if the first shape has no car.
+// A car first and secondSurface below 8 allow at most one trail per car per physics frame. A car first and
+// secondSurface 109 trigger the contact handlers.
+// An ordered pair outside recent history gets a sound request if impulse length exceeds 500. Only
+// secondSurface 110 scales the impulse by 0.65 before this test.
 void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& position, const RVec3& impulseIn,
                               const RVec3& normalIn, int secondSurface) {
     RVec3 impulse = impulseIn;
@@ -268,7 +270,7 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
     }
 }
 
-// Empty in the game. sphcoll calls it when a body enters water.
+// Empty. BoxSphereShape::CollideGround calls it on a surface 7 hit when the shape's in_water flag is clear.
 void CollisionSoundWaterEntry(CollShape* shape, const RVec3* at, const RVec3* velocity) {}
 
 // Removes the two replay handlers and frees the manager.

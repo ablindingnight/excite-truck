@@ -676,7 +676,7 @@ public:
             }
         }
     }
-    // Draws every edit handle rect except those of the element being dragged.
+    // Draws the edit rectangles except those sharing the active handle's non-null target.
     inline void DrawRectangleEditor(void) {
         const char* label;
         EditRect* edit_rect;

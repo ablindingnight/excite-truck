@@ -383,7 +383,8 @@ inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* manager, co
             t = 1.0f;
         }
         CalculateVectorDifference(&dir, &seg[1], &seg[0]);
-        // The unit normal of the segment: dir turned a quarter turn, scaled to length 1.
+        // Rotates a copy of dir to (dir.y, -dir.x) and normalizes it without checking for zero length. The
+        // original dir places the base point.
         V2 perp = dir;
         V2 base;
         Perpendicular(&perp);

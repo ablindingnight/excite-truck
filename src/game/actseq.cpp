@@ -701,8 +701,8 @@ public:
     }
     virtual const char* Name(void) { return "WorldMorph_ASE"; }
     virtual int State(void) { return state; }
-    // ActionSequence::Start sets the frame used to time a ready morph's delay.
-    // Reversing the sequence swaps the endpoints.
+    // For a ready morph, Begin records the physics frame that starts the delay.
+    // ActionSequence::Start passes 1 for reverse, swapping the endpoints.
     virtual int Begin(int dir) {
         if (state == 1) {
             startFrame = gPhysicsFrame;
@@ -778,7 +778,8 @@ public:
 
 namespace {
 
-// Runs an object along a path; player cars inside the kill bound at the start are respawned.
+// Begin requests a respawn for each player car inside the optional kill bound. After the delay, Update starts
+// the matching path group, if any, forward or backward.
 class PhysPath_ASE : public ActionSequenceEvent {
 public:
     PhysPath_ASE(void) { state = 0; }
@@ -910,8 +911,9 @@ public:
 
 namespace {
 
-// Sends a track effect message (position, velocity, effect id) every physics frame from "delay" until "length" has
-// passed.
+// Without run_solo, this trigger needs a non-trigger event to start. Each active update after startFrame + delay
+// tries to queue the position, velocity and effect id, then finishes if elapsed >= length. Even length 0 gets
+// one attempt on the first update past the delay.
 class TrackEffect_ASE : public ActionSequenceEvent {
 public:
     TrackEffect_ASE(void);
@@ -941,7 +943,8 @@ public:
 
 namespace {
 
-// Fires an embedded track effect every physics frame from "delay" until "length" has passed.
+// Each active update after startFrame + delay tries to queue the embedded effect id for matching emitters.
+// The event finishes after that attempt if elapsed >= length, so length 0 still gets one attempt.
 class EmbeddedTrackEffect_ASE : public ActionSequenceEvent {
 public:
     EmbeddedTrackEffect_ASE(void) { state = 0; }
@@ -1171,8 +1174,11 @@ inline void SurfaceChange_ASE::Added(SurfBody* body) {
 
 namespace {
 
-// Switches a named ring set on. With a negative "length" it goes on at once and stays on until the event stops;
-// otherwise it goes on after "delay" seconds and off again after "length".
+// With negative length, ActionSequence::Start begins this event only if a non-trigger event starts.
+// Its first running update ignores delay, tries to enable the named ring set and enters state 3 without
+// disabling the set. For nonnegative length, activation needs start + delay < now <= start + delay + length.
+// Zero length never enables it. An update past the end disables it. The active flag limits the attempt
+// to once until Stop, which always asks to disable the set.
 class RingMaster_ASE : public ActionSequenceEvent {
 public:
     RingMaster_ASE(void);

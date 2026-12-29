@@ -250,8 +250,10 @@ inline void Flock::Update(void) {
     }
 }
 
-// Steps the birds (UpdateAllEfx calls it): gBirdFrameTime is the gPhysicsTime since the last call (one frame's time
-// if the clock went back); each flock's leader steers toward pt and its birds toward the leader.
+// UpdateAllEfx steps each flock by elapsed physics time, or one frame if the clock went back.
+// The leader uses pt and flies at flockSpeed. Followers use the leader's position and vary speed with
+// squared horizontal distance. For both, this distance scales a one-way random turn from zero at radius/3
+// to full at radius. Beyond half the radius, facing within 3 degrees of the target stops the turn.
 void UpdateFlocks(void) {
     f32 now = gPhysicsTime;
     gBirdFrameTime = now - gBirdLastTime;

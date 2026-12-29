@@ -18,7 +18,7 @@ inline void CalculateVectorDifference(V2* r, const V2* a, const V2* b) {
     r->y = y;
 }
 
-// How far p is along dir, measured from origin: dir . (p - origin). dir need not have unit length.
+// Returns dir . (p - origin). For a unit direction this is the signed distance along dir from origin.
 inline f32 ProjectFromOrigin(const V2* dir, const V2* p, const V2* origin) {
     V2 d;
     CalculateVectorDifference(&d, p, origin);

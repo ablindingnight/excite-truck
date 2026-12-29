@@ -1483,8 +1483,8 @@ static inline void PlayDashSound(int row) {
     }
 }
 
-// Plays the dashboard's "rd_press.sfx" on the next of its three copies (the turn index is shared with
-// PlayDashAcceptSound).
+// Plays the current rd_press.sfx copy if present. Only then does the index shared with PlayDashAcceptSound
+// advance to the next of three slots.
 void PlayDashPressSound(void) { PlayDashSound(0); }
 
 // Plays the dashboard's "rd_accept.sfx" on the next of its three copies (the turn index is shared with

@@ -736,7 +736,8 @@ void ArtWidget::Draw(void) {
         break;
     }
 }
-// The constructor's a, b, option and amount are stored but never used: Open sets them to 1, 1, 1 and 30.
+// Open overwrites flag250, flag251, option and amount with 1, 1, 1 and 30. The constructor also
+// passes amount as the base widget's integer kind.
 BackWidget::BackWidget(const char* textureName, unsigned char a, unsigned char b, int option, float amount)
     : UIWidget(0, 0, 0, 0, (int)amount) {
     this->textureName = textureName;
@@ -971,7 +972,7 @@ void ColorRect::DrawCanvas(void* context) {
     FillCanvasRect(rectX, rectY, rectW, rectH, color);
 }
 
-// Nothing calls this, so the linker stripped it. The parameters are a guess.
+// No game call uses this overload. CreateWidgetFromDesc uses the UIDesc constructor below.
 CustomText::CustomText(int x, int y, const char* label, int* value, int width)
     : StaticText(x, y, label, 8, value, width) {}
 
@@ -3274,9 +3275,9 @@ MovieWidget::MovieWidget(UIDesc* desc, const char* name) : UIWidget(desc) {
 MovieWidget::~MovieWidget(void) {
     if (movie) FreeMovieInfo(movie);
 }
-// Opens the movie by name and opens it again when the name changed. With notify, when the movie has ended it calls
-// the callback and sets the window result, but no movie reports that it ended and an open always gives a movie; the
-// movie is updated every frame.
+// Opens by name when needed and reopens on a base name mismatch. A pushed movie matches any name.
+// Neither notify branch runs. Opening returns a movie even if its file fails to load, and the finish check
+// always returns 0. Updates the movie if present.
 void MovieWidget::Update(void) {
     UIWidget::Update();
     if (!movie) {

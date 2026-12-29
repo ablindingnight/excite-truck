@@ -156,7 +156,8 @@ ModelNode* GetModelNodeSlot(s32 i) { return &gModelNodes.data[i]; }
 
 ModelInfo* GetModelInfoByIndex(s32 i) { return gModelNodes.data[i].info; }
 
-// Queues one primitive on a texture node's list; bone_command is kept only when the element's flag 1 is set.
+// If the surface pool has room, prepends a primitive to the texture node's list. Keeps bone_command
+// when element flag 1 is set and stores 0xFFFFFFFF otherwise.
 void SetupRenderNode(MElem* elem, TexNode* texture_node, u32 light_set, u32 bone_command, u8 clip) {
     RNode* n = gSurfaceNodes.Alloc();
     if (n) {

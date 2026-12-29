@@ -239,7 +239,7 @@ struct Grid {
 // sets none.
 enum XLTexPrio { kXLPrioDecalDefault = 888, kXLPrioBeforeMap = 999 };
 
-// One texture's decals: its name, loaded texture (-2 for none), draw priority and item list.
+// One texture's name, loaded texture (-2 for none), draw priority and list of decals, tree shadows or road objects.
 struct TexEntry {
     // Racing lines and shadows start a new texture entry with an empty
     // list. A load result of -2 is fatal only for a nonempty name.
@@ -411,9 +411,9 @@ inline void Grid::FillCoarse(void) {
     }
 }
 
-// Bins the texture entries' items into a temporary grid of this cell size (AddTexItems, then FillCoarse), then gives
-// each fan cell of the size its 0-ended run of items in gFanCellItems; a cell with a road object (type 2) gets
-// kFanCellOnRoad, plus kFanCellNoSkags when "road_inhibits_skags" is on. XLEndAddObjects calls it for sizes 4 to 64.
+// Bins the texture entries' items into a temporary grid (AddTexItems, then FillCoarse) and gives each fan cell
+// a 0-ended run in gFanCellItems. Hidden cells skip road objects. A retained road object sets kFanCellOnRoad
+// and, with "road_inhibits_skags", kFanCellNoSkags. XLEndAddObjects calls this for sizes 4 to 64.
 void FillFanCellItems(s16 size) {
     int d = size * 2;
     int k = 0x400 / d;
@@ -741,8 +741,8 @@ void DrawPrio999Decals(ValVec3* verts, int nverts) {
     }
 }
 
-// Draws decals and tree shadows as fans for GMat::Draw. Road objects
-// use strips with an opacity texture.
+// GMat::Draw calls this after DrawWorldMapAndOcean. It skips priority 999, which DrawPrio999Decals handles.
+// It draws decals and tree shadows as fans and road objects as strips with an opacity texture.
 void DrawTransparentObjects(ValVec3* verts, int nverts) {
     // Draw the queued transparent entries (all but priority 999) grouped by texture, then clear their items.
     Item* head;

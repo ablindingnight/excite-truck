@@ -15,7 +15,8 @@ int GetNumEvents(void);
 const char* GetEventDisplayName(int i);
 int GetEventSizeClass(int i);
 
-// Puts back the eve mode saved earlier, unloading the current eves and loading the saved mode's when they differ.
+// On a mode change, this unloads the current eves unless the current mode is kEveNone. It loads the saved
+// mode's eves unless that mode is kEveNone.
 static inline void RestoreEventMode(const int* savedMode) {
     int cur = GetEveMode();
     if (*savedMode != cur) {

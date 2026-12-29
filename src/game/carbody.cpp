@@ -555,9 +555,9 @@ static inline RVec3 BodyPoint(const CarBody* car, f32 x, f32 y, f32 z) {
     return r;
 }
 
-// Builds the body's collision: two roof corners (the "wheel" joint's x and z, both sides, 4 in above the model's
-// top; StepCarBodies hits them only while the truck is upside down), then a group of twelve spheres sized from the
-// model's bounding box (front, middle and rear rows) and a box around the whole body.
+// If the wheel joint exists, adds two roof corners at opposite x positions, four inches above the model.
+// StepCarBodies tests them only when the car is upside down. Builds a group of twelve spheres and
+// an oriented box from the adjusted model bounds.
 void CarBody::BuildCollision(CarDesc* desc) {
     f32 minX = 0.0f;
     f32 maxX = 0.0f;
@@ -1964,7 +1964,7 @@ void StepCarBodies(void) {
             gas = throttle < 1.0f - cut ? throttle : 1.0f - cut;
         }
         clutch = car->clutch_engagement;
-        // Throttle cuts and clutch limits
+        // Low-rpm throttle floor, throttle cuts and clutch limits
         throttle = MaxF(gas, (1.0f / 600.0f) * (1800.0f - rpmT));
         if (rpmT > elem->redline) {
             throttle = 0.0f;

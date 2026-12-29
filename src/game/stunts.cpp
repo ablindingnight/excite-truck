@@ -827,10 +827,13 @@ public:
 };
 }  // namespace
 
-// Each frame: ends the turbo state after 10 s or when the turbo is off; before the first close call, sets flag 2 when
-// the car is boosting or in the air. A close call counts 0.1 s after it happens (at most one count per frame, with
-// sound, window and Show); flag 1 is set once they rank; then CountTracker::Rate runs, and the top rank clears flags.
-// flags and b2D0 are written, never read.
+// Turbo ends after more than 10 seconds or when the car's turbo is off. A zero count on entry clears flags,
+// sets b2D0 and sets flag 2 for boost or no grounded wheels. Otherwise a grounded car with any wheel at
+// groundH zero clears b2D0.
+// Pending calls older than 0.1 seconds become done. Only the first per update counts, restarts the window
+// and plays the sound if available. If any expired, ground contact without boost clears flag 2.
+// A positive count and rank set flag 1 before CountTracker::Rate. Top rank clears flags afterward. Neither
+// flags nor b2D0 determines the tracker's decisions.
 inline f32 CloseCallTracker::Rate(const CarBody* race_car) {
     f32 now = gPhysicsTime;
     f32 r;
@@ -1482,10 +1485,10 @@ inline f32 ThrowTracker::Rate(const CarBody* race_car) {
     return r;
 }
 
-// When runSpins is set (kAwardAirSpins, kAwardAirSpinProgress) adds endedSpins to spins and, if runSpins rounds
-// above 0, shows a count of spins plus the rounded runSpins (spins alone once a run has ended). After
-// CountTracker::Rate, an ended run calls Crash; an ended run or 0.75 s with wheels down sends spins to kStatAirSpin
-// and clears runSpins. endedSpins is cleared.
+// When runSpins exceeds FLT_EPSILON in magnitude, adds endedSpins to spins. For positive rounded progress,
+// restarts the count at spins plus that progress, or spins alone if endedSpins is set. After CountTracker::Rate,
+// positive endedSpins triggers Crash. On that condition or after more than 0.75 seconds grounded, posts
+// positive spins to kStatAirSpin and clears runSpins. Always clears endedSpins.
 inline f32 SpinTracker::Rate(const CarBody* race_car) {
     f32 r;
     if (!(FAbs(runSpins) <= FLT_EPSILON)) {

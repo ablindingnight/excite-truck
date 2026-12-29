@@ -1,7 +1,6 @@
-// In-race pause ("escape") menu: resume/restart/options/quit, the
-// confirmation dialog and the "missing controller" popup, drawn from esclyt.val. "escape:" in its
-// debug message suggests escape.cpp.
-// Talks to: gameloop, overlay, ovlayout, dashhelper, locale, mixer.
+// In-race pause menu from esclyt.val with Resume, Restart, Options and Quit. Options opens the volume dash
+// and is hidden in the E3 demo. Quit asks for confirmation unless a tutorial task is active.
+// The missing-controller popup takes the place of the menu items.
 #include "game/overlay.h"
 #include "game/common.h"
 #include "game/layoutart.h"

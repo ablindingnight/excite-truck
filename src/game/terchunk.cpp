@@ -50,7 +50,7 @@ ModelPool* gTerrainChunkModels;           // chunk models
 s32 gFarModel;                  // far model
 s32 gFarModel2;                  // two-sided far model
 int gSingleViewTerChunkRange;                  // chunk window with one view
-u8 gTerChunksDisabled;                   // terrain disabled; nothing sets it
+u8 gTerChunksDisabled;                   // Never set. Would skip chunk and far model draws.
 int gTerChunkPrefetch;                  // prefetch chunk; nothing reads it
 u8 gTerChunkPrefetchRequested;                   // prefetch requested
 int gNearestTerChunks[4];               // nearest chunk per view; nothing reads it

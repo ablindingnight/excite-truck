@@ -53,8 +53,8 @@ void FreeCarInfo(void) {
     gCarManagerInitialized = 0;
 }
 
-// Fills slot idx with a copy of the setup, its draw state and whether it is driven. The car count rises to idx + 1,
-// and so does the real car count when the setup's type is a real car (CarTypeIsReal).
+// Copies the setup to slot idx and stores the draw pointer, index and driven flag. Raises the slot count
+// to idx + 1 if needed. Does the same for realSlots only if CarTypeIsReal accepts the setup type.
 void InitializeCarInfo(int idx, CarDrawState* draw, const CarDef* setup) {
     CarInfo* car_info = &gCarManager->cars[idx];
     s32 type = setup->type;

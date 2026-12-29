@@ -219,7 +219,9 @@ void MenuParticlePreUpdate(f32 time) {
     allow_particle_add = 1;
 }
 
-// The menu's ParticlePostUpdate: stops adding, then updates every particle system with the particle time.
+// Clears allow_particle_add and updates each system in gPartSysList with the menu particle time.
+// PartSys::Add still stores particles. The first addition with the flag clear sets gParticleAddWarned and
+// calls the silent DebugPrint once across menu and world updates.
 void MenuParticlePostUpdate(void) {
     allow_particle_add = 0;
     for (int i = 0; i < gPartSysList.count; i++) {
@@ -249,7 +251,9 @@ void ParticlePreUpdate(void) {
     allow_particle_add = 1;
 }
 
-// Once a race frame, after the draw: stops adding, then updates every particle system with the particle time.
+// Once per DrawWorld after the views, this clears allow_particle_add and updates each system in gPartSysList
+// with the world time. PartSys::Add still stores particles. With the flag clear it sets gParticleAddWarned
+// and calls the silent DebugPrint only if neither menu nor world additions have set the latch yet.
 void ParticlePostUpdate(void) {
     allow_particle_add = 0;
     for (int i = 0; i < gPartSysList.count; i++) {
@@ -590,8 +594,9 @@ void SortPartSysByTexture(SysList* systems, s32 first, s32 last) {
     memcpy(systems->items, out, systems->count * sizeof(PartSys*));
 }
 
-// Sorts the list by priority: puts the systems into 9 buckets (priority - 1), orders each bucket by texture (first the
-// one it shares with the previous bucket, last the one it shares with the next) and copies the buckets back in order.
+// Groups systems by texture in nine priority buckets (priority - 1), then copies the buckets back in order.
+// Each bucket puts the previous bucket's choice first and picks a different texture shared with the next
+// nonempty bucket for last, when available. An empty bucket passes no choice on.
 void SortPartSysByPriority(SysList* all) {
     SysList buckets[9];
     BucketPartSystems(buckets, all);

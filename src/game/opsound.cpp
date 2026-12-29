@@ -56,8 +56,8 @@ public:
     virtual void Enter(void);
     virtual void Changed(int item, void* value);
     virtual void DrawCanvas(gxCanvas*);
-    // Restarts the announcer preview at the announcer volume. The menu calls it only when sound is set, and nothing
-    // sets it. param is the menu's music volume.
+    // ResetPreview checks sound before setting parameter 0, then sets the announcer volume without a second
+    // check. ShowSoundMenu would pass the music volume, but skips the call because opts.sound stays null.
     void ResetPreview(f32 param);
     void UpdateMixerName(void) {
         s32 i = *mixer;

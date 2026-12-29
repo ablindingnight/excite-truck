@@ -317,7 +317,7 @@ static inline u8 CullBox(const MLBox* box, const u8* vis, const ValVec4& eye, f3
 }
 // Culls list against the camera for this frame and makes it gDrawnMList: fills the light set slots, then a fixed
 // visible byte and one visibility byte per sphere, box (0 unless its sphere shows) and piece (0 unless its flags match
-// its parent's byte); then updates each object and saves the context to gMListScratch for FlushRenderQueue.
+// the low seven bits of its parent's byte). Updates objects and saves context to gMListScratch for FlushRenderQueue.
 // The identity fill starts at slot n, not n + 1, so it overwrites the last given set; graf passes n = 0.
 void CalcMList(MList* list, int unused, const ValMatrix* mats, int n, f32 a, f32 b) {
     SetScratchOwner("mlist: calc");

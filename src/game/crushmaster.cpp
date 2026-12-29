@@ -739,7 +739,8 @@ inline int CrushMaster::IsCarActive(int car) const {
 
 inline int CrushMaster::IsDone(void) const { return finishTime > 0.0f; }
 
-// Flag 8 only: the heat gauge, when the event has engine heat (RacingOverlay::Draw).
+// Flag 8 only. RacingOverlay::Draw skips it for an active camera racer slot or the viewed car's dashboard.
+// Otherwise it updates speed outside the escape menu and draws heat and overheat for event bit 0x80000.
 inline int CrushMaster::GetOverlayFlags(int p) { return 8; }
 
 // A free spot near position, dropped onto the ground.

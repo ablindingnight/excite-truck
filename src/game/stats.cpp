@@ -802,9 +802,9 @@ void MarkIdentityUsed(int identity) {
     IdentSelectSlot(cur);
 }
 
-// Returns -1 when a's value in a_difficulty beats b's in b_difficulty (lower for STF_COMPARE_LOWER, higher for
-// STF_COMPARE_HIGHER, as real or int by the data type), else 1; a set value beats an unset one, two unset give 0. Bad
-// types panic.
+// A set value beats an unset one. Two unset values give 0. With both set, a's type selects real or signed
+// integer comparison and whether lower or higher wins. Invalid types panic only on this path.
+// Returns -1 if a wins and 1 if b wins or the two set values tie.
 int CompareStatValues(StatEntry* a, int a_difficulty, StatEntry* b, int b_difficulty) {
     StatValue* av = &a->values[a_difficulty];
 

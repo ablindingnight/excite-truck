@@ -252,7 +252,8 @@ if (gamePad || dbrk || IsDigitalBinding(bb)) {
     } else {
         brakeAdd = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(&braking2Button), brkDead, brkOver);
     }
-    // Read e-brake, reverse, clutch, the other buttons, the look axis and the pitch / roll air-control axes.
+    // Reads the e-brake, clutch, other buttons and look, pitch and roll axes. It checks the reverse buttons
+    // only outside free shift. Free shift uses freeRev below.
     eBrakeInput = GetJoystickAxisValue(&eBrakeButton);
     if (!freeShift) {
         reverseHeld = IsBindingPressed(&reverseButton) || IsBindingPressed(&altReverseButton);

@@ -195,8 +195,10 @@ int ReadArtNodeFloat(ValueNode* n, const char* key, f32* out) {
     return 0;
 }
 
-// Returns n's "t" (a number, or a name looked up in named), added to *base when it starts with '+'; *base (0 without
-// base) when n has no "t". LoadArtAnim times paths (from 0) and keys (from the previous key) with it.
+// Reads "t" by name or as a number. A leading '+' adds the base. Missing "t" returns the base (0 without one).
+// LoadArtAnim adds path time t0 to every key. On the first key it relies on t at offset zero to pass a null
+// base via &prev->t. On later keys, '+' or missing "t" uses the previous time, which already includes t0,
+// so the path time is added again.
 f32 GetArtNodeTime(ValueNode* n, ValueNode* named, const f32* base) {
     f32 base_time = base ? *base : 0.0f;
     if (n->Has("t")) {
@@ -680,8 +682,8 @@ void ArtAnimManager::Start(int i) {
     }
 }
 
-// Holds animation i at its current time (Update moves its start_time on while paused); an inactive one is first
-// started at the manager's t, with a warning. Does nothing when i is already paused.
+// Pauses animation i unless already paused. An inactive animation starts at the manager's t first.
+// Update advances start_time while paused to hold the animation time.
 void ArtAnimManager::PauseAnim(int i) {
     ArtAnimEntry* item = &list->data[i];
     if (!item->paused) {
