@@ -113,10 +113,12 @@ public:
         // Local target direction. The divisor is at least 0.01 even for a shorter target vector.
         V2 dir;
         V2 linePos;  // Updated on a valid sample at the greater of one car length and 0.3 s of travel.
-        f32 line_speed_ahead;
+        f32 line_speed_ahead;  // Sampled speed, replaced by 40 for segment type 3. No game code reads it back.
+        // Set to 0.5 s on awake updates. Only the disabled follow branch uses it to blend toward passLine.
         f32 follow_lookahead_time;
         V2 lineSide;  // Unit vector (dir.y, -dir.x) at the point ahead, used for lane offsets.
         V2 lineDir;
+        // Line sample at the larger of one car length and 0.3 times speed. Type 3 overrides the sampled speed.
         ILPos ahead;
     };
     // AIDriver's avoidance hits and counts. Each side counts candidates even when its best hit stays unchanged.
@@ -126,12 +128,12 @@ public:
         f32 lo;  // Starts at -laneHalf. Clearance from the left car can raise this limit.
         f32 hi;  // Each scan sets hi to laneHalf. Right clearance or negative push can lower it.
         f32 x;
-        f32 laneLo;
-        f32 laneHi;
+        f32 laneLo;  // Copy of -now.laneHalf at scan start. Side clearance adjusts lo and leaves laneLo alone.
+        f32 laneHi;  // Copy of now.laneHalf at scan start. Side clearance adjusts hi and leaves laneHi alone.
         f32 y;
         s32 car;  // Last car to improve either side. A scan with no hits leaves the old number here.
         f32 weight;  // Above 0.05, blends the target toward the point at avoid.line.
-        f32 line;
+        f32 line;  // Current lateral position plus the correction measured half a second ahead. Reused as weight fades.
         f32 push;  // Positive would raise lo and negative would lower hi. All direct stores write zero.
     };
     // AIDriver's follow target stays invalid. The zero follow budget skips CheckFollowTarget.
@@ -142,10 +144,12 @@ public:
         f32 side;  // The zero follow budget skips this projection of the other car's X at pair time.
         u8 valid;  // never set: CheckFollowTarget never runs (kNearBudget)
         s32 count;
+        // With following disabled, this stays zero. The follow code uses its magnitude to set the gap.
         f32 lateral_heading;
+        // Own lateral position projected to pair time. The zero follow budget skips this calculation.
         f32 predicted_lateral;
-        f32 pass_side_offset;
-        f32 relSpeed;
+        f32 pass_side_offset;  // Disabled follow code saves off after the wide check. Its sign selects passLine.
+        f32 relSpeed;  // Other car's vel.y relative to this car. The disabled follow code adds it to now.speed.
         // Car number for the follow check. The zero follow budget leaves it at -1.
         s32 car;
         s32 lastCar;  // Retail reset and the no-target path set -1. The disabled follow path compares it with car.
@@ -154,19 +158,21 @@ public:
     struct Pass {
         u8 valid;  // Cleared for each scan. Once set, only an equal or nearer pass target can replace this one.
         f32 speed;  // A nonzero value caps drive.target.speed after ApplyAiRaceSpeedPolicy.
-        f32 dist;
+        f32 dist;  // Current rel.y of the selected pass car. An equal distance lets the later candidate replace it.
         f32 nextDist;  // Signed predicted gap, possibly negative, used to blend speed and lookahead time.
-        f32 side;
-        f32 carSpeed;
+        f32 side;  // Selected rel.x gates both blends and helps set the sign of the nudge increment.
+        f32 carSpeed;  // now.speed plus relative vel.y minus 2 mph. Used for the speed blend and nudge.
+        // Unless kAiNoPass, stores 0.5 s when calm or 1 s otherwise before testing the candidate.
         f32 prediction_time;
         s32 car;  // Number of the car selected by distance. A change picks a new nudgeDecay.
-        s32 lastCar;
+        s32 lastCar;  // Last valid pass car seen by UpdateAiPass. A change picks a new nudgeDecay.
         // Calls to UpdateAiPass left before another nudge. A right hit can reload 30.
         s32 hold;
         // Lateral bias multiplied by passout before it is added to the side offset.
         f32 nudge;
+        // Nudge after decay, saved before UpdateAiPass can add to it. The next decay compares magnitudes.
         f32 lastNudge;
-        f32 nudgeDecay;
+        f32 nudgeDecay;  // Multiplier per scan. Starts at 1 and changes when UpdateAiPass sees a different car.
         f32 nudgeTime;  // The time check passes for a negative value or once now.time is greater.
         u8 f154;
         u8 pad155[0x164 - 0x155];
@@ -176,6 +182,7 @@ public:
         f32 f1D4;
         // The lost time kept by UpdateAiLostTime.
         f32 lost;
+        // Previous sample time saved on entry to mode 3. The speed factor falls from 1 to 0.7 over 12 s.
         f32 finish_time;
         f32 f1E0;
         f32 start;  // Previous sample time saved on entry to mode 0 for the startBlend fade from startLane.
@@ -189,7 +196,7 @@ public:
         // Then raise it to at least now - 0.9 s.
         f32 last_obstacle_time;
         f32 turbo;  // Start of the four-second wait. Setting kAiTurboHeld here writes -1000.
-        f32 overheat;
+        f32 overheat;  // After this time a non-player car can hold turbo even with engineHeat at or above 0.55.
         // The time recorded by UpdateAIDrivingConditions when the car leaves the ground (body->groundedWheels becomes 0).
         f32 airborne_start;
     };
@@ -201,7 +208,7 @@ public:
         f32 tgt;
         f32 start;  // Wander value at the last pick. OnPlaced and kEventZone set it to zero.
         f32 t0;  // Time the blend toward tgt began. The next pick has a separate time.
-        f32 dur;
+        f32 dur;  // Wander blend time in seconds. Zone stores now.time. Other events use 0.9 on the grid and 4 off it.
         f32 next;  // Next pick time. The only caller passes zero, so now.time must exceed it.
         f32 offset;
     };
@@ -217,6 +224,7 @@ public:
         f32 speed;  // CarBody speed from the length of vel, including motion across the car.
         f32 laneHalf;  // Half the width left after gAiCarWidth, less 1 ft when calm or 3 ft otherwise.
         f32 lateral;  // Signed ideal-line offset. The side check adds rel.x to compare nearby cars.
+        // Ideal line lateral speed. Avoidance projects half a second ahead. The follow projection is disabled.
         f32 latSpeed;
         f32 travel;
         f32 trackHalf;  // Half the segment width after the 100-fold increase when the previous section lacks bit 0.
@@ -228,13 +236,14 @@ public:
         AITune* from;
         // Reset points to cur. Later, Find selects the tune for now.travel and its onT sets the blend time.
         AITune* to;
-        f32 start;
+        f32 start;  // Time the destination tuning changed. All five blends use the new destination's onT.
         AITune cur;  // The blend updates passout, moveout, pushSens, lookahead and checks.
     };
     // AIDriver's yield, follower and lift state. A connected recipient records the requesting driver's index.
     struct Talk {
-        u8 car;
-        u8 f1;
+        u8 car;  // Requester's index on the car asked to yield. A matching ClearAiTalkCar writes 0xFF.
+        u8 f1;  // Yield value kept by the requester on success. If blocked, a nonzero value sets kAiNoThrottle.
+        // Cleared on a car hit and on awake line updates. Only the disabled follow path tests it.
         u8 f2;
         s32 follower_count;
         // Set to 20 on one side car (the left one when turn is 0, else the right); above 10 the AI lifts off near its

@@ -14,6 +14,7 @@ struct StuntPowerEv {
 
 // Physics message 17: a spinning car and the direction of its spark trail.
 struct StuntSparkEv {
+    // Car index into gStuntParts. The spark and its direction go to the same entry.
     s32 index;
     bool flip;
 };

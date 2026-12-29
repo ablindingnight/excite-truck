@@ -22,6 +22,7 @@ struct Binding {
     union {
         int code;  // CopyBindingEntry also writes the POV direction bits through this member.
         unsigned int bits;  // kind 4: the direction bits
+        // For kBindKey, CopyBindingEntry saves the low byte of code. FindMatchingBindingEntry compares that byte.
         unsigned char key;
     };                     // offset 0x8
     unsigned char latched;  // offset 0xC

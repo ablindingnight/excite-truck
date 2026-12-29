@@ -6,6 +6,8 @@ struct UIStyleBlock {
     // Column stores the horizontal alignment offset in background_highlighted in both blocks.
     unsigned long foreground, foreground_highlighted, background, background_highlighted;
     // text_effect can be an effect or a color. Column puts its vertical offset here.
+    // MutableMulti adds the on block's offset_x to the arrow base X.
+    // MutableMulti subtracts the on block's offset_y from the arrow Y.
     unsigned long text_effect, offset_x, offset_y;
 };
 // Input contract read by the style producer.
@@ -16,8 +18,12 @@ struct UIStyleInputFields {
     UIStyleBlock off;  // offset 0x0C
     UIStyleBlock on;   // offset 0x28
     const char* resource;
+    // The "button" value is copied into the style, then overwritten with -1 in InitUIStyle.
     unsigned long button_picture;
+    // button_x would shift the picture on frame 1, but InitUIStyle leaves button_art null.
+    // button_y would be added to py on frame 1. The null button_art skips that draw.
     float button_x, button_y;
+    // On frame 1, a nonnegative ext_art requests a picture at px plus the current picture's width.
     unsigned long ext_art;
 };
 // The bits of alignment_flags, here and in the text flags the style passes on: horizontal, then vertical. (The names are

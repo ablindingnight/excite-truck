@@ -50,6 +50,9 @@ struct ObstacleDesc : RigidDesc {  // kind: 'OBST'
         f32 f[9];         // the sizes; what they mean depends on the type
         char name[0x24];  // the file of a "polyhedra" or "phys_mesh"
         struct {              // "torch": the sizes and where the fire sits
+            // For a torch, dx spans both sides. The box and its corners use half of dx.
+            // For a torch, dy is the full height. The upper and lower corners use dy / 2 and -dy / 2.
+            // For a torch, dz is twice the Z value passed to BoxShape and CreateBoxCollisionCorners.
             f32 dx, dy, dz;
             ValVec3 fire_offset;
         };
@@ -58,6 +61,7 @@ struct ObstacleDesc : RigidDesc {  // kind: 'OBST'
             // b is "y_rad". FlatSphereShape is used when the radii differ by more than FLT_EPSILON.
             f32 a, b;
             ValVec3 centre;
+            // The corner_ball adds a contact corner at each MRJT entry before choosing the sphere shape.
             char model[16];
         };
     } shape;          // offset 0x58

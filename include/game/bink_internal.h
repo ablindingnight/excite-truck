@@ -35,7 +35,7 @@ typedef struct {
     u32 value;  // Unread bits, with the next bit at the low end.
     u32 *next;  // Next word to fetch, even while value still holds bits from the last word.
     u32 count;
-    u32 *start;
+    u32 *start;  // Unquant measures bytes from here to next and masks the result with 0x1fffffff.
 } BitReader8011;
 
 // A decoder bundle: a buffer of values read from the bitstream on demand.
