@@ -8,6 +8,7 @@
 class GameSound;
 class CarBody;
 
+// RoadSound's voice and speed settings for one surface sound type, including volume and pitch.
 struct RoadSoundEntry {
     GameSound* voice;      // offset 0x0
     s32 surface;            // offset 0x4

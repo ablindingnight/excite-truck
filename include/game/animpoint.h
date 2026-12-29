@@ -5,6 +5,7 @@
 
 // Sprite-point render state copied from the physics state packet.
 #include "game/animslot.h"
+// AnimPoint's sprite, size and color. Draw skips sprite -1 and passes size as the model element mask.
 struct PointSlot : AnimSlot {
     s32 sprite;     // offset 0x34
     s32 size;       // offset 0x38

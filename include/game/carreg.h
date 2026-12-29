@@ -10,6 +10,7 @@ struct RegPair {
     s32 value;  // offset 0x4
 };
 
+// RegUser's rating table. Find returns the first matching value or zero when no key matches.
 struct RegMap {
     s32 Find(s32 key) const {
         int i;

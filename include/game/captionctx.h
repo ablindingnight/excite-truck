@@ -5,6 +5,7 @@
 // What a text item's caption is, as the item stores it.
 enum CaptionKind { kCaptionNone };
 
+// Holds the caption value that a text MenuItem copies into arg0.
 struct CaptionContext {
     int value;
     CaptionContext(int v = 0) : value(v) {}

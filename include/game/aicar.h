@@ -106,6 +106,7 @@ public:
         V2 pos;
         u8 valid;  // Marks the line sample for the lane push. The only GetAiSideOffset call passes steer = 0.
     };
+    // AIDriver's drive target, direction and line sample ahead. UpdateAiDriveTarget converts the target to local XZ.
     struct Drive {
         AITarget target;  // After ToAiCarLocalXZ, x is across the car and y is ahead of it.
         u8 pad10[0x10];
@@ -118,6 +119,7 @@ public:
         V2 lineDir;
         ILPos ahead;
     };
+    // AIDriver's avoidance hits and counts. Each side counts candidates even when its best hit stays unchanged.
     struct Avoid {
         SideHit left;  // Counts rel.x <= 0 even when no hit is kept.
         SideHit right;  // A hit here can set pass.hold to 30, blocking the nudge until it counts down.
@@ -132,6 +134,7 @@ public:
         f32 line;
         f32 push;  // Positive would raise lo and negative would lower hi. All direct stores write zero.
     };
+    // AIDriver's follow target stays invalid. The zero follow budget skips CheckFollowTarget.
     struct Tail {
         f32 time;  // Pair time used to pick the follow target. The follow budget is zero.
         f32 weight;  // The zero follow budget keeps this speed and position blend weight at zero.
@@ -147,6 +150,7 @@ public:
         s32 car;
         s32 lastCar;  // Retail reset and the no-target path set -1. The disabled follow path compares it with car.
     };
+    // AIDriver's pass target and distances. An equally close candidate can replace a valid target.
     struct Pass {
         u8 valid;  // Cleared for each scan. Once set, only an equal or nearer pass target can replace this one.
         f32 speed;  // A nonzero value caps drive.target.speed after ApplyAiRaceSpeedPolicy.
@@ -167,6 +171,7 @@ public:
         u8 f154;
         u8 pad155[0x164 - 0x155];
     };
+    // AIDriver uses the previous now.time for start on entry to mode 0 and finish_time on entry to mode 3.
     struct Times {
         f32 f1D4;
         // The lost time kept by UpdateAiLostTime.
@@ -188,6 +193,7 @@ public:
         // The time recorded by UpdateAIDrivingConditions when the car leaves the ground (body->groundedWheels becomes 0).
         f32 airborne_start;
     };
+    // AIDriver's wander settings. GetAiSideOffset blends the interpolated value with orbit wander.
     struct Wander {
         // Wander after the orbit blend, before multiplication by gain.
         f32 cur;
@@ -205,6 +211,7 @@ public:
         f32 throttle;
         f32 brake;
     };
+    // AIDriver's speed, time and line state. RefreshAiDrivingState updates speed and time even when asleep.
     struct Now {
         f32 time;  // UpdateAiDriverFlag sees the previous sample before this is set to gPhysicsTime.
         f32 speed;  // CarBody speed from the length of vel, including motion across the car.
@@ -215,6 +222,7 @@ public:
         f32 trackHalf;  // Half the segment width after the 100-fold increase when the previous section lacks bit 0.
         DState* state;  // Pointer from deity->State() at Reset. The driver reads mode and impaired through it.
     };
+    // AIDriver's tuning blend. A change of target restarts the blend from the previous target.
     struct Tuning {
         // A change starts from the previous destination, even partway through a blend.
         AITune* from;
@@ -223,6 +231,7 @@ public:
         f32 start;
         AITune cur;  // The blend updates passout, moveout, pushSens, lookahead and checks.
     };
+    // AIDriver's yield, follower and lift state. A connected recipient records the requesting driver's index.
     struct Talk {
         u8 car;
         u8 f1;

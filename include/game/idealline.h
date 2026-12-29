@@ -49,6 +49,7 @@ public:
     CenterLine* link;    // offset 0x30
 };
 
+// IdealFollower's optional segment times. The follower requests two extra entries when it allocates the array.
 struct TimeArray {
     TimeArray(void) {
         cap = 0;

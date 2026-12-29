@@ -23,6 +23,7 @@ struct UIFont {
     GTextStyle* style;  // offset 0x20
 };
 
+// UIObjectsImpl sound entry. PlaySound scales its volume by the effects volume and checks its loop flag.
 struct UISound {
     char name[0x20];  // offset 0x0
     Sound2D* snd;     // offset 0x20
