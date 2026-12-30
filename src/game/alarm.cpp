@@ -9,7 +9,9 @@
 
 
 struct AlarmEvent {
+    // Unused. No alarm is queued. ProcessAlarmEvents compares this deadline with the physics frame.
     s32 time;                         // offset 0x0
+    // Callback, passed a, b and c. Nothing queues an alarm, so none is ever called.
     void (*fn)(s32 a, s32 b, s32 c);  // offset 0x4
     s32 a;                            // offset 0x8
     s32 b;                            // offset 0xC

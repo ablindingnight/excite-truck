@@ -66,6 +66,7 @@ struct DeityBlob;
 // SimpleArray/FixedSimpleArray have a different header. Element type and state meaning unproven.
 struct AIVecBase {
     ~AIVecBase(void) { data = 0; }
+    // Set to AIVec's buf by its constructor and cleared by this destructor; nothing reads it.
     u8* data;  // offset 0x0
 };
 
@@ -78,9 +79,12 @@ struct AIVec : AIVecBase {
         unkC = 0;
     }
     ~AIVec(void) {}
+    // Capacity, set to 0x80 and never read; the only AIVec, lbl_80434A10, is never used.
     s32 cap;   // offset 0x4
     s32 count; // offset 0x8
+    // Only zeroed by the constructor; never read.
     s32 unkC;  // offset 0xC
+    // 0x600 bytes of storage that data points at; nothing reads them.
     u8 buf[0x600];
 };
 
@@ -88,6 +92,7 @@ class AIDriver;
 class ListedDriver;
 AIDriver* gAiDrivers[kRaceCarSlots];  // AI drivers by car
 struct DriverList {
+    // Nothing adds to this list, so it stays empty and the v48 loop in UpdateAiDrivers never runs.
     ListedDriver* items[kRaceCarSlots];
     s32 count;
 } gAiDriverList;
@@ -374,6 +379,7 @@ inline void AIDriver::Pit(void) { TryPitAiCar(this, "console"); }
 
 // AI debug console commands: name and handler.
 struct AICommand {
+    // Console command word of gAICommands; nothing reads that table, so no command runs from it.
     const char* name;
     void (AIDriver::*fn)(void);
 };
@@ -1719,8 +1725,11 @@ int ConsiderPassTarget(AIDriver* driver, const NearCar* nearby_car);
 
 // How many nearby cars each check may react to per frame. The follow budget is 0, so CheckFollowTarget never runs.
 struct NearBudget {
+    // Close pairs the avoid check may act on in one scan; starts at 4.
     s32 avoid;
+    // Cars CheckFollowTarget may take; the budget starts at 0, so it is never called.
     s32 follow;
+    // Cars the pass check may act on in one scan; starts at 8.
     s32 pass;
 };
 

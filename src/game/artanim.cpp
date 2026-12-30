@@ -46,8 +46,11 @@ struct GTextFont;
 extern const ValueBinding gBindingEnd = {0, 0, 0};
 
 struct ArtJustify {
+    // Word looked for anywhere in the justify string (strstr).
     const char* name;  // offset 0x0
+    // Justify bits ORed in when name is found.
     u32 flag;          // offset 0x4
+    // Nonzero for a horizontal word: a match first clears bits 0-2; otherwise it keeps only those.
     u8 horiz;          // offset 0x8
 };
 
@@ -64,15 +67,22 @@ struct AnimElem {
     };
     union {
         struct {
+            // "scale", default 1, multiplied into the path key's scale when drawn.
             f32 scale;   // offset 0x10
+            // "offset" plus "xy" (its y negated), rotated by the element's matrix when drawn.
             Vec off;       // offset 0x14
+            // "group", default -1: the only group drawn, or the whole model when negative; mapped overrides it.
             s32 group;   // offset 0x20
             s32* mapped;  // offset 0x24, group override
         } model;
         struct {
+            // Flags parsed from "justify", default "center_middle", passed to the text print.
             u32 justify;       // offset 0x10
+            // Parsed from the "color" hex string; the top byte scales the alpha.
             u32 color;         // offset 0x14
+            // "scale", default 1, times 11/15 when the font is "overlay.gtx" (drawn with "uifnt_o.gtx").
             f32 scale;         // offset 0x18
+            // The "text" value; "#name" takes the string mapped to name, if there is one.
             const char* text;  // offset 0x1C
         } text;
     };
@@ -81,7 +91,9 @@ struct AnimElem {
 // One timed key of a path.
 struct ArtKey : TimedKey {
     ArtKey(void);
+    // "scale3", else "scale", else the previous key's, else 1; then global_transform scales it.
     ValVec3 scale;  // offset 0x4
+    // "alpha", else the previous key's, else 1; then global_transform multiplies it.
     f32 alpha;     // offset 0x10
     ValVec3 pos;    // offset 0x14
     Quat q;      // offset 0x20, rotation quaternion

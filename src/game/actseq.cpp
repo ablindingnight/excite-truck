@@ -1207,14 +1207,18 @@ public:
     // No US text event. Begin copies this duration in seconds to the display, default 5.
     f32 length;         // offset 0x8
     char title[0x40];   // offset 0xC
+    // No US text event. Begin copies this body text, empty by default. The display splits lines at ^.
     char text[0x40];    // offset 0x4C
 };
 
 }  // namespace
 
 struct SurfEntry {
+    // No US surfchange event. Added saves the matching body so Update can switch its surface and event ID.
     SurfBody* obj;  // offset 0x0
+    // No US surfchange event. Update restores the saved surface after expiry. Stop alone does not restore it.
     s32 surf;       // offset 0x4
+    // No US surfchange event. Added saves the ID and clears it to -1. Update restores it only during the change.
     s32 event_id;   // offset 0x8
 };
 
@@ -1291,13 +1295,21 @@ public:
     virtual void Removed(SurfBody* body);
     virtual void Hit(SurfBody* unused_body, int unused_car, const RVec3* unused_impulse) {}
 
+    // No US surfchange event. Added saves only bodies with a matching group_id.
     s32 groupId;                      // offset 0x8
+    // No US surfchange event. Surfaces switch strictly after this delay in seconds, default zero.
     f32 delay;                        // offset 0xC
+    // No US surfchange event. Begin records physics time for both thresholds even though it returns 0.
     f32 start;                        // offset 0x10
+    // No US surfchange event. Update restores surfaces on a later tick strictly past delay plus length in seconds.
     f32 length;                       // offset 0x14
+    // No US surfchange event. Begin sets 2 but returns 0. Expiry restores state 1, as does Stop.
     s32 state;                        // offset 0x18
+    // No US surfchange event. Surface ID resolved from surftype and applied to all entries after the delay.
     s32 surftype;                     // offset 0x1C
+    // No US surfchange event. Begin sets 0. Switching sets 1 so only a later update can restore the surfaces.
     s32 phase;                        // offset 0x20
+    // No US surfchange event. Added and Removed maintain up to 32 bodies with saved surfaces and event IDs.
     FixedSimpleArray<SurfEntry, 32> entries;  // offset 0x24
 };
 
@@ -1349,12 +1361,19 @@ public:
 
     void Activate(void);
 
+    // 0 unloaded, 1 ready, 2 running, 3 done. State() returns it.
     s32 state;        // offset 0x4
+    // Name copied with a 30-byte limit. All case-insensitive matches are switched together.
     char name[0x20];  // offset 0x8
+    // Seconds from Begin. Timed sets turn on strictly after the delay. A negative length bypasses it.
     f32 delay;        // offset 0x28
+    // Physics time of Begin; the on and off times count from it.
     f32 start;        // offset 0x2C
+    // "length" in seconds, default -1. Negative: a trigger that leaves the sets on. 0: they never go on.
     f32 length;       // offset 0x30
+    // Latched on the first activation attempt even on a miss. Stop disables matching sets and clears the latch.
     u8 active;        // offset 0x34
+    // "ringon.sfx", played when the first try finds a ring set; Unload deletes it.
     GameSound* snd;     // offset 0x38
 };
 
@@ -1414,9 +1433,13 @@ public:
     virtual void OnUpdate(f32 t) {}
     virtual void OnEnd(void) {}
 
+    // 0 unloaded, 1 ready, 2 waiting or running, 3 done. State() returns it.
     s32 state;   // offset 0x4
+    // "delay" in seconds, default 0, before OnUpdate starts.
     f32 delay;   // offset 0x8
+    // "length" in seconds, default 5: how long OnUpdate runs after the delay.
     f32 length;  // offset 0xC
+    // Physics time of Begin; delay and length are measured from it.
     f32 start;   // offset 0x10
 };
 
@@ -1447,7 +1470,9 @@ public:
     virtual void OnEnd(void) {}
     virtual const char* Name(void) { return "LightningASE"; }
 
+    // Flashes on a change of rounded time since delay / interval. The lone US event keeps 999 s for one flash.
     f32 interval;  // offset 0x14
+    // Number of the interval last flashed; OnStart sets -1 so the first update flashes.
     s32 last;      // offset 0x18
 };
 
@@ -1507,9 +1532,13 @@ public:
         }
     }
 
+    // 0 unloaded, 1 ready, 2 waiting out the delay, 3 done. State() returns it.
     s32 state;        // offset 0x4
+    // Required actseq name. On an exact match Start requests forward motion without rumble if the target is ready.
     char seq[0x14];   // offset 0x8
+    // Delay in seconds before lookup, default zero. The event finishes even if no target is found.
     f32 delay;        // offset 0x1C
+    // Physics time of Begin; delay is measured from it.
     f32 start;        // offset 0x20
 };
 

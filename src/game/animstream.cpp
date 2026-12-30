@@ -24,42 +24,68 @@
 
 // One bone's interpolation state (0x28).
 struct BoneKey {
+    // No US anim_stream. Prior rotation or root position (bone -1 in slot 0). Both keys start at the current pose.
     RVec4 q0;  // offset 0x0
+    // No US anim_stream. Target pose key. At or past t1 it becomes q0 when another key for this bone arrives.
     RVec4 q1;  // offset 0x10
+    // No US anim_stream. Time of q0 in seconds. The blend uses at most t1 minus 0.001 as its start.
     f32 t0;    // offset 0x20
+    // No US anim_stream. Target time. The next key waits for it, then adds its delta to max(0, t1).
     f32 t1;    // offset 0x24
 };
 
 // A decoded keyframe.
 struct AnimKey {
+    // No US anim_stream. Six-bit code minus one. The root is -1 and indexes slot 0.
     s32 bone;  // offset 0x0
+    // No US anim_stream. Seconds to add to the later of zero and the previous target time for this bone.
     f32 t;     // offset 0x4
+    // No US anim_stream. Rotation for a bone, or a position in x, y and z for the root.
     RVec4 q;   // offset 0x8
 };
 
 // An .an0 resource.
 struct AnimRes {
+    // No US anim_stream. Total packed key count. Completion also requires reaching duration.
     s32 numFrames;        // offset 0x0
+    // No US anim_stream. Keys stored inline. A larger total requires the rest from a version 2 .an0 stream.
     s32 resident;         // offset 0x4
+    // No US anim_stream. Required bone count. Initialization rejects a model with fewer bones.
     s32 numBones;         // offset 0x8
+    // No US anim_stream. Duration in seconds. Completion and looping also require all keys to have been applied.
     f32 duration;         // offset 0xC
+    // No US anim_stream. Resource name with its last extension replaced by .an0 for nonresident keys.
     char name[16];        // offset 0x10
+    // No US anim_stream. Resident 8-byte keys with a 6-bit bone code and 10-bit time before the values.
     u64 frames[1];  // offset 0x20
 };
 
 struct AnimInst {
+    // No US anim_stream. Model handle drawn with the computed bone transforms and unloaded on release.
     s32 model;            // offset 0x0
+    // No US anim_stream. Bone set required by the model. Draw computes transforms from this and pose.
     BoneSet* skel;         // offset 0x4
+    // No US anim_stream. Model bone count. Both 32-entry arrays also need slot 0 for the root.
     s32 numBones;         // offset 0x8
+    // No US anim_stream. Nonzero restarts at zero only once all keys are applied and duration is reached.
     u8 loop;              // offset 0xC
+    // No US anim_stream. Set only for argument 1. Required to play a resource with nonresident keys.
     u8 streaming;         // offset 0xD
+    // No US anim_stream. Current resource. Null before playback and on failure to get a stream buffer.
     AnimRes* res;         // offset 0x10
+    // No US anim_stream. Buffer for nonresident keys. Starting a resident animation releases it.
     StreamBuf* buf;            // offset 0x14
+    // No US anim_stream. Next packed key index. Advances only when the key is applied.
     s32 frame;            // offset 0x18
+    // No US anim_stream. Index cached in cur, initially -1. Avoids rereading a key waiting for its bone.
     s32 lastFrame;        // offset 0x1C
+    // No US anim_stream. Decoded key held until playback reaches the target time of its bone.
     AnimKey cur;          // offset 0x20
+    // No US anim_stream. Starts at -t seconds. With a resource, advances by dt after processing keys.
     f32 time;             // offset 0x38
+    // No US anim_stream. Two keys per slot. Root uses slot 0 and bone i uses i + 1.
     BoneKey bones[32];    // offset 0x3C
+    // No US anim_stream. Root position in slot 0, then normalized interpolated bone rotations.
     RVec4 pose[32];       // offset 0x53C
 };
 

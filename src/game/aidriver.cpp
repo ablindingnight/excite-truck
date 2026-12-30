@@ -38,6 +38,7 @@ struct AICarInfo {
     AICarInfo(s32 i);
     ~AICarInfo(void) {}
     s32 idx;    // offset 0x0
+    // The next UpdateAICarStates activates this car in the proxer instead of updating it, then clears this.
     u8 active;  // offset 0x4
 };
 
@@ -70,6 +71,7 @@ public:
     virtual void Stop(void) {}
     virtual u32 Flags(void) { return flag ? 0x100 : 0; }
 
+    // Set by NewParkDriver, clear for CreateParkDriver; Flags returns 0x100 when it is set.
     bool flag;  // offset 0x4
     CarBody* car;  // offset 0x8
 };

@@ -36,9 +36,12 @@
 inline ValMatrix* CarBody::Mtx(void) { return &mtx; }
 
 struct Obst {
+    // Racing-line segment, counted from the line's first point; the obstacles are sorted by it.
     u16 seg;   // offset 0x0
     s16 type;  // offset 0x2 (0 circle, 1 left arrow, 2 right arrow)
+    // Obstacle position on the ground: world x in pos.x, world z in pos.y.
     V2C pos;  // offset 0x4
+    // Radius of a round obstacle; an arrow obstacle would get 0, but US data has no arrows.
     f32 rad;   // offset 0xC
 };
 
@@ -256,7 +259,9 @@ s32 gObstBinsPerCar = (s32)(64.0f * (kGap / kWidth)) + 1;  // bins a car needs
 extern const f32 kBin = 0.015625f;
 
 struct ObstBin {
+    // Distance ahead of the nearest obstacle in this bin, or range if clear; FindGap then adjusts it.
     f32 dist;  // offset 0x0
+    // 0 for round or empty. Types 1 and 2 are left and right arrows, absent from US data.
     s32 type;  // offset 0x4
 };
 
@@ -353,13 +358,17 @@ struct View {
     View(const ValMatrix& f);
     f32 Ahead(const V2C* p, const V2& o) const;  // distance of p ahead of o
     f32 Side(const V2C* p, const V2& o) const;   // distance of p beside o
+    // Forward direction in x-z, scaled by 1 / max(0.01, its length).
     V2 fwd;    // offset 0x0
+    // Stored as (fwd.y, -fwd.x); nothing reads it, Side derives that from fwd.
     V2 right;  // offset 0x8
+    // Position in x-z that Ahead and Side measure from.
     V2 at;     // offset 0x10
 };
 
 struct Opts {
     void Init(void);
+    // The sole caller passes zero. Bins::Add ignores this side argument.
     u8 side;
 };
 
@@ -405,6 +414,7 @@ struct Bins {
             }
         }
     }
+    // 64 lateral bins spanning kWidth, centred on the view.
     ObstBin bins[64];
 };
 

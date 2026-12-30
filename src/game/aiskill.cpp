@@ -28,30 +28,43 @@ struct RaceSetup;
 
 
 struct SkillEntry {
+    // Starting skill, set by InitializeSkillOverrides and SetAISpeedFactor; nothing reads it.
     f32 start;  // offset 0x0
+    // Race skill: PickAiRaceLineTime divides the line time by it, GetAiRaceSkill scales it by gDroneSpeed.
     f32 race;   // offset 0x4
 };
 
 struct SkillTable {
+    // Both sorts start from sk.y. Each subtracts sk.x times the sorted index divided by max(1, count - 1).
     f32 base;              // offset 0x0
+    // No code reads or writes it by name.
     f32 unk4;
+    // Start and race skill per car slot.
     SkillEntry entries[kRaceCarSlots];  // offset 0x8
+    // GetRaceTrackSpeedFactor of the race; written here and never read.
     f32 rtt;               // offset 0x48
 };
 
 struct DriverBonus {
+    // Driver id, matched against SkillSlot::driver.
     s32 id;
+    // The driver's rank, added to its sort score.
     s32 bonus;
 };
 
 struct SkillSlot {
+    // Car slot of this sort record; picks its entry in gSkillOverrides.
     s32 idx;     // offset 0x0
+    // Driver id racing in that slot, from cars; matched to DriverBonus::id.
     s32 driver;  // offset 0x4
+    // Ascending sort key: a random jitter plus the driver's rank, jittered again before the second sort.
     s32 score;   // offset 0x8
 };
 
 struct StrengthDef {
+    // Which blend the strength uses: 0 from easy to medium, 1 from medium to hard.
     s32 level;
+    // Position within that blend, 0 to 1.
     f32 frac;
 };
 
