@@ -317,7 +317,7 @@ void DisableAwardsForCar(int car) {
     DisableCarAwards(car);
 }
 
-// Outside the E3 demo and tutorial tasks, clears awardsOff for the car's slot if the car is active.
+// Outside tutorial tasks, clears awardsOff for an active car's slot. The E3 demo switch stays off in this build.
 void EnableAwardsForCar(int car) {
     if (Disabled()) {
         return;
@@ -345,7 +345,7 @@ void PauseAwardsIfEnabled(void) {
     PauseStatsModule();
 }
 
-// Clears the stats module's pause flag unless the E3 demo or a tutorial task is active.
+// Clears the stats module's pause flag unless a tutorial task is active. The E3 demo flag stays clear.
 void ResumeAwards(void) {
     if (Disabled()) {
         return;
@@ -391,7 +391,7 @@ void PushRaceScoreAndGrade(int car, long score, long grade) {
     PushScoreAndGrade(car, score, grade);
 }
 
-// Passes the validity flag and time to PushCarRaceTime unless the E3 demo or a tutorial task is active.
+// Outside tutorial tasks, forwards the flag and time to PushCarRaceTime, which ignores times when valid is zero.
 void RecordAwardRaceTime(int car, int valid, f32 t) {
     if (Disabled()) {
         return;
@@ -406,7 +406,7 @@ void AwardsCarCollision(int, int, int) {
     }
 }
 
-// Forwards the integer stat to PushAwardIntStat unless the E3 demo or a tutorial task is active.
+// Outside tutorial tasks, forwards the integer stat to PushAwardIntStat, which skips multiplayer.
 void AddAwardIntStat(StatType type, int car, long v) {
     if (Disabled()) {
         return;
@@ -414,7 +414,7 @@ void AddAwardIntStat(StatType type, int car, long v) {
     PushAwardIntStat(type, car, v);
 }
 
-// Forwards the floating-point stat to PushStatReal unless the E3 demo or a tutorial task is active.
+// Outside tutorial tasks, forwards the floating-point stat to PushStatReal, which skips multiplayer.
 void RecordAwardStat(StatType type, int car, f32 v) {
     if (Disabled()) {
         return;
@@ -446,7 +446,7 @@ void DrawAwards(void) {
     DrawAwardResults();
 }
 
-// Reports done in the E3 demo, during a tutorial task or in multiplayer. Otherwise requires results state 3.
+// In this build, reports done during a tutorial task or in multiplayer. Otherwise requires results state 3.
 int IsAwardRecordAnimationDone(void) {
     if (Disabled()) {
         return 1;

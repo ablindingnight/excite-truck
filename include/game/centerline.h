@@ -29,8 +29,8 @@ struct IdealPoint {
     f32 len;           // offset 0x18: distance to the next point
     f32 dist;          // offset 0x1C: running distance from the first point
     f32 speed;         // offset 0x20
-    // AI interpolates curvature between ideal points. Without boost bounds, Orbit maps the current segment's
-    // value to boost.
+    // AI interpolates curvature between ideal points. Active Orbit uses the current segment's value for boost
+    // when factor > maxSf - 0.01 and dist < boostLon. The boost bounds pointer stays null.
     f32 curvature;         // offset 0x24
     f32 width;         // offset 0x28
     f32 lateral_offset;        // offset 0x2C (idealres: lateral): sideways offset from the reference line

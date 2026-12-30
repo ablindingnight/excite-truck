@@ -311,7 +311,7 @@ f32 CarBody::GetBoostTopSpeed(void) {
     return look.boost_top_speed + speed_offset;
 }
 
-// Returns heatTune.boostTimePerAirTime when gHeatMode is nonzero, or landingTune.boostTimePerAirTime otherwise.
+// All four event types enable heat mode, so the airtime multiplier comes from heatTune.boostTimePerAirTime.
 f32 GetLandingAirTimeBoostFactor(void) {
     if (gHeatMode) {
         return heatTune.boostTimePerAirTime;
@@ -319,7 +319,7 @@ f32 GetLandingAirTimeBoostFactor(void) {
     return landingTune.boostTimePerAirTime;
 }
 
-// Returns heatTune.boostTime when gHeatMode is nonzero, or landingTune.boostTime otherwise.
+// All four event types enable heat mode, so the base landing boost duration comes from heatTune.boostTime.
 f32 GetLandingBoostTime(void) {
     if (gHeatMode) {
         return heatTune.boostTime;
