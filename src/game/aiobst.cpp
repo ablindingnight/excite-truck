@@ -51,6 +51,7 @@ void AssignObstacleSegment(Obst* obstacle, IdealFollower* trk) {
     obstacle->seg = ts.seg - trk->line->points;
 }
 
+// Tests for a tube with surface below 1000 and an absolute Y component above 0.9 on its local Z axis.
 int IsVerticalTube(CollShape* shape) {
     return (shape->surface < 1000 && shape->type == 'TUBE') && FAbs(shape->frame->rot.z.y) > 0.9f;
 }

@@ -325,6 +325,7 @@ f32 GetAiQualifyValue(int car) {
     return v + bias;
 }
 
+// Sets both the start and race speed overrides for one car to the same factor.
 void SetAISpeedFactor(int car, f32 speed_factor) {
     gSkillOverrides.entries[car].start = gSkillOverrides.entries[car].race = speed_factor;
 }

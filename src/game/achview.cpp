@@ -856,6 +856,7 @@ void MenuDoAchievementsViewer(void) {
     DeleteAchievementView();
 }
 
+// Linearly interpolates X, Y and Z from the first vector to the second with the same fraction.
 inline void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t) {
     SetVec(&out->x, Lerp(a->x, b->x, t), Lerp(a->y, b->y, t), Lerp(a->z, b->z, t));
 }

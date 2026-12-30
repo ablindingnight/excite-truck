@@ -256,6 +256,7 @@ inline void ASText::Draw(void) {
     }
 }
 
+// Asks the current action text to draw its timed title and message.
 void DrawActionText(void) {
     gActionText.Draw();
 }

@@ -3,6 +3,7 @@
 #include <revolution/AX/AXVPB.h>
 #include <revolution/OS/OSAddress.h>
 
+// Passes the allocation and free callbacks to RADSetMemory.
 void BinkSetMemory(void *malloc_callback, void *free_callback) {
     RADSetMemory(malloc_callback, free_callback);
 }
@@ -87,6 +88,7 @@ static void resume_stream_voices(void *voices) {
     ((StreamTrack *)((u8 *)voices - offsetof(StreamTrack, voices)))->stopping = 0;
 }
 
+// Combines the AX voice's high and low current address halves into one position.
 static s32 get_pos(void* voice) {
  return ((AXVPB *)voice)->pb.addr.currentAddressLo + (((AXVPB *)voice)->pb.addr.currentAddressHi<<16);
 }
@@ -852,6 +854,7 @@ u32 BinkFileReadFrame(BinkIO8011 *io, u32 frame, s32 offset, void *dest, u32 siz
     return amt;
 }
 
+// Rounds a file read buffer up to a 32 KiB boundary. Memory playback skips this size callback.
 u32 BinkFileGetBufferSize(BinkIO8011 *io, u32 size) {
     return (size + 0x7FFF) & 0xFFFF8000;
 }

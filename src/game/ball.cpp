@@ -45,6 +45,7 @@
 #include "game/v2ops.h"
 #include "game/floatops.h"
 
+// Resets the supplied matrix to identity.
 inline void SetRMtxIdentity(ValMatrix* m) {
     m->Identity();
 }
@@ -455,6 +456,7 @@ bool Ball::GetPos(f32* xz, f32* vxz) {
     return false;
 }
 
+// Unused listener method. Writes status text and a flash flag. State 1 gives null text and only state 2 flashes.
 void Ball::Status(const char** text, u8* flash) {
     GetStatus(text, flash);
 }

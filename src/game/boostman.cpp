@@ -55,6 +55,7 @@ struct BoostArea {
     }
     ~BoostArea(void) { Free(); }
     int Index(int x, int y) const { return x * ny + y; }  // Grid index shared by construction and rendering.
+    // Returns a pointer to the boost area vertex at index x times ny plus y.
     BoostVtx* Vtx(int x, int y) {
         return &verts[Index(x, y)];
     }

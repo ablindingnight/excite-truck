@@ -190,6 +190,7 @@ inline int BoundSet::Contains(f32 x, f32 y) {
     return 0;
 }
 
+// Returns whether any bound in the set contains the supplied 2D point.
 int IsPointInBoundSet(BoundSet* s, f32 x, f32 y) {
     return s->Contains(x, y);
 }

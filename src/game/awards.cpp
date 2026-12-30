@@ -469,6 +469,7 @@ void ClearAwardDisplay(void) {
 
 int HasEarnedGrade(void) { return HasEarnedRequiredGrade(); }
 
+// Returns false for a null handler, otherwise compares the handler's stat type with the requested type.
 int IsStatHandlerOfType(StatHandler* handler, StatType type) {
     return handler && type == (StatType)handler->stat->GetType();
 }
@@ -746,6 +747,7 @@ inline StatsModule::StatsModule(void) {
     Reset();
 }
 
+// Allocates a StatsModule and stores it in the global stats module pointer.
 void CreateStatsModule(void) {
     gStatsModule = new ("StatsModule") StatsModule;
 }

@@ -776,6 +776,7 @@ void TryPitAiCar(AIDriver* driver, const char* why) {
     }
 }
 
+// Blends from one tuning value to the next with a clamped fraction of elapsed time over onT.
 static inline f32 Blend(AIDriver* driver, f32 from, f32 to, AITune* tune) {
     return LerpClamped(from, to, (driver->now.time - driver->tuning.start) / tune->onT);
 }

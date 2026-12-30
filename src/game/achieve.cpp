@@ -131,46 +131,57 @@ const char* AchievementsGetCategoryName(int category) {
     return AchGetCategoryName(category);
 }
 
+// Returns the number of successive achievement thresholds met, or zero without usable level data.
 int AchievementsGetLevel(int category, s32 value) {
     return AchGetLevel(category, value);
 }
 
+// Returns 0 for a bad category or no schedule, -1 for missing levels or a bad index, else the one-based threshold.
 s32 AchievementsGetLevelThreshold(int category, int level) {
     return AchGetLevelThreshold(category, level);
 }
 
+// Returns the category's scheduled level count, or zero for an invalid category or missing schedule.
 s32 AchievementsGetLevelCount(int category) {
     return AchGetLevelCount(category);
 }
 
+// Assumes a valid category. Returns its one-based level model or null for a missing schedule or bad level.
 const char* AchievementsGetLevelModel(int category, int level) {
     return AchGetLevelModel(category, level);
 }
 
+// Sums profile, session and race totals. An invalid identity slot contributes zero for the profile only.
 void AchievementsQuery(AchQuery* q) {
     AchQueryValue(q);
 }
 
+// Merges race achievements into the session and clears the race record.
 void AchievementsCommitRace(void) {
     AchCommitRace();
 }
 
+// Discards the race achievement record without adding it to the session.
 void AchievementsClearRace(void) {
     AchClearRace();
 }
 
+// Merges session and race achievements into the current profile, clears both records and marks the slot used.
 void AchievementsCommitSession(void) {
     AchCommitSession();
 }
 
+// Sums the base chassis statistic for this category across the current profile, session and race.
 s32 AchievementsGetModelStat(int category, const char* model) {
     return AchGetModelStat(category, model);
 }
 
+// When world fade alpha is zero, adds the value to race statistics for the model's base chassis.
 void AchievementsAddModelStat(int category, const char* model, s32 value) {
     AchAddModelStat(category, model, value);
 }
 
+// Clears both the session and current race achievement records.
 void AchievementsClearSession(void) {
     AchClearSession();
 }
@@ -254,10 +265,12 @@ void AchFree(void) {
     gAchievementsTable = NULL;
 }
 
+// Returns the address of the achievement category at the supplied index without checking the index.
 AchCategory* AchGetCategory(int category) {
     return &gAchievementCategoryTable[category];
 }
 
+// Returns the localized name stored in the achievement category record.
 const char* AchGetCategoryName(int category) {
     return AchGetCategory(category)->loc_name;
 }
@@ -366,6 +379,7 @@ void AchCommitRace(void) {
     memset(&s_race, 0, sizeof(AchStats));
 }
 
+// Zeros the entire race achievement record, including category totals and model statistics.
 void AchClearRace(void) {
     memset(&s_race, 0, sizeof(AchStats));
 }

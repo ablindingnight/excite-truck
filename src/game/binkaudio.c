@@ -431,6 +431,7 @@ void BinkAudioDecompress(BinkAudio8011 *decoder, s16 **out, u32 *outLen, u8 *src
     }
 }
 
+// Frees the audio decoder handle as a pointer with radfree.
 void close_audio_decoder(PtrInt decoder) {
     radfree((void *)decoder);
 }

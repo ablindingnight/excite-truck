@@ -161,6 +161,7 @@ int IsCarRacing(int car) { return gCurrentArenaMaster->IsCarRacing(car) && !IsTu
 
 int IsArenaDone(void) { return gCurrentArenaMaster->IsDone(); }
 
+// Forwards both cars, the contact position and the hit vector to the current arena master's contact handler.
 void HandleCarContact(CarBody* car, CarBody* other_car, const ValVec3* contact, const ValVec3* hit) {
     gCurrentArenaMaster->OnCarContact(car, other_car, contact, hit);
 }

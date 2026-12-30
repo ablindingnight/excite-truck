@@ -351,6 +351,7 @@ int direct_to_track(const char* name) {
     return 0;
 }
 
+// Unused at startup because main passes no options. Supplies DirectToTrack as the fallback eve name.
 void DirectToTrackDefault(void) {
     direct_to_track("DirectToTrack");  // the default eve's name, not this function's
 }

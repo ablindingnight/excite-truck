@@ -91,6 +91,7 @@ s32 ComputeBoneTransforms(const BoneSet* set, const RVec4* pose, int n, ValMatri
     return (s32)NewBoneFrameCmd(0, skin, nd);
 }
 
+// Rotates the input vector into the output using only the matrix's rotation.
 inline void RotateBoneVector(RVec3* out, const RVec3* in, const ValMatrix* m) {
     MulVecM(out, in, &m->rot);
 }

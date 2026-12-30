@@ -1748,6 +1748,7 @@ void pushmalloc(void **slot, u32 amount) {
     gPushedSlots[gPushedCount++] = slot;
 }
 
+// Returns the padded allocation total accumulated since the last popmalloc, which resets it to zero.
 u32 GetBinkPushedTotal(void) {
     return gPushedTotal;
 }
@@ -4230,10 +4231,12 @@ void fastidct8x8d(u8 *dst, s32 stride, s16 *block, const s32 *quant) {
     }
 }
 
+// Runs the 8 by 8 inverse transform with the selected 64-entry intra quantization table.
 void IntraIdct8x8(void *dest, s32 stride, void *block, s32 quant_index) {
     fastidct8x8(dest, stride, block, gBinkIntraQuant + quant_index * 64);
 }
 
+// Uses the selected 64-entry intra table for the 8 by 8 inverse transform with doubled output width and height.
 void IntraIdct8x8d(void *dest, s32 stride, void *block, s32 quant_index) {
     fastidct8x8d(dest, stride, block, gBinkIntraQuant + quant_index * 64);
 }

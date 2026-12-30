@@ -181,9 +181,11 @@ BlimpCam gBlimpCamState;
 // The applied frame and the keyboard camera's motion are three separate objects.
 ValMatrix gBlimpCamFrame;
 
+// Scales the camera vector in place by the supplied factor.
 static __inline void CamScl(ValVec3* v, f32 k) {
     ScaleVector(v, *v, k);
 }
+// Returns true only when all three camera vector components equal zero exactly.
 static __inline int CamIsZero(const ValVec3* v) {
     return 0.0f == v->x && 0.0f == v->y && 0.0f == v->z;
 }
@@ -608,6 +610,7 @@ void UpdateBlimpCamera(CamRec* c) {
     gBlimpCamFrame = c->pose;
 }
 
+// Returns the current blimp camera mode.
 s32 GetBlimpCamMode(void) {
     return gBlimpCamMode;
 }
@@ -668,10 +671,12 @@ void SetDebugCameraMode(s32 mode) {
     ResetGroundHint(&gBlimpCamState.hint);
 }
 
+// Replaces all blimp camera flags with the supplied mask.
 void SetBlimpCamFlags(u32 hi) {
     gBlimpCamFlags = hi;
 }
 
+// Returns the complete blimp camera flag mask.
 u32 GetBlimpCamFlags(void) {
     return gBlimpCamFlags;
 }
