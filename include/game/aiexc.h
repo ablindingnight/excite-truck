@@ -13,8 +13,11 @@ struct AITune {
     f32 moveout;    // offset 0x4
     // Scales the passing bias added to the AI side offset. Track exceptions override the pushpass_factor default.
     f32 passout;    // offset 0x8
+    // Extends the upper pass blend distance by 0.8 car lengths per unit. The lower distance stays one car length.
     f32 pushSens;   // offset 0xC
+    // Multiplier on the calculated lookahead time. It starts at one and a line exception can override it.
     f32 lookahead;  // offset 0x10
+    // The lift test compares valid sides plus one with the integer part. The speed gap uses the float threshold 2.
     f32 checks;     // offset 0x14
     f32 landing;    // offset 0x18
 };
@@ -23,6 +26,7 @@ struct AITune {
 struct AIException {
     f32 onLon;          // offset 0x0
     f32 offLon;         // offset 0x4
+    // Missing settings inherit the general tuning. The copy for a range wrapping to zero changes onT to 0.1.
     AITune tune;        // offset 0x8
     AIException* next;  // offset 0x24
 };
@@ -35,6 +39,7 @@ public:
     void Load(ValueNode* node);
     AITune* Find(f32 lon);
 
+    // New exceptions go at the head. The first range containing the position wins, including either endpoint.
     AIException* list;  // offset 0x0
     AITune tune;        // offset 0x4
 };
@@ -53,6 +58,7 @@ struct LineParams {
 // Groups lookahead parameters with exceptions along the line.
 struct LineInfo {
     char name[64];      // offset 0x0
+    // General tuning and exception ranges for this line. The driver starts with the defaults and looks up by travel.
     AIExceptions exc;   // offset 0x40
     LineParams params;  // offset 0x60
     void* extra;        // offset 0x74

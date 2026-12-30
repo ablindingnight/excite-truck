@@ -24,6 +24,7 @@ struct Pair {
     void SetPos(const struct CarRec* a, const struct CarRec* b);
 
     u8 close;    // offset 0x0
+    // Process sets 123. Only non-close pairs sharing a section bit can get a closing time or the fallback 8.
     f32 time;    // offset 0x4
     // Priority for car a in Compare. A shared section is required. Close pairs flag both cars, otherwise direction
     // matters.
@@ -35,6 +36,7 @@ struct Pair {
     s32 b;       // offset 0x14
     f32 dist2;   // offset 0x18
     V2 dpos;     // offset 0x1C
+    // Velocity of B minus A. The relative velocity query reverses it when exactly one of car == b and flipped is true.
     V2 dvel;     // offset 0x24
 };
 

@@ -116,6 +116,7 @@ public:
     s32 cls;          // offset 0x44
     // Set when inactive or out of class voices. Step skips Update while paused. A playing voice honors stop first.
     u8 paused;        // offset 0x48
+    // Pending play request. Device state 3 consumes it only when debug flag 0x200 is clear or the class is zero.
     u8 start;         // offset 0x49
     // Stop request for Step. Starts set. Play, PlayLoop and Restart clear it. Stop sets it.
     u8 stop;          // offset 0x4A

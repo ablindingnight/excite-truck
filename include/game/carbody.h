@@ -60,6 +60,7 @@ struct CbWheel {
     f32 steer;       // offset 0x14
     f32 camber_angle;         // offset 0x18
     f32 prevSuspensionTravel; // offset 0x1C
+    // Live contact uses force.y above 0.01. Playback takes bit 0 of the current wheel flags.
     u8 grounded;     // offset 0x20
     ValVec3 contact;   // offset 0x24
     ValVec3 local;     // offset 0x30, body-space mount point
@@ -70,6 +71,7 @@ struct CbWheel {
     s32 groundH;     // offset 0x64, GetGroundSurfaceType's result (an int)
     f32 comp;        // offset 0x68
     s8 sound;        // offset 0x6C
+    // Live stepping keeps mask 0xE. Packing adds ground contact in bit 0 and playback restores the whole byte.
     u32 flags;       // offset 0x70
 };
 
@@ -272,6 +274,7 @@ public:
     f32 boostHeldTime;                   // offset 0x2598
     // Held boost in heat mode. IsBoostActive accepts either this flag or a boostTime above 0.001.
     u8 usingBoost;                    // offset 0x259C
+    // Selects drive boost strength and top speed. The boost manager also requires IsBoosting before counting it.
     u8 driveBoostActive;              // offset 0x259D
     u8 pad259E[0x25A0 - 0x259E];
     // In heat mode, heat above 0.99 with overheatTime below 0.01 resets heat to heatAfterOverheat.
@@ -280,14 +283,17 @@ public:
     // falls back to (0,1,0).
     RVec3 ground_normal;                 // offset 0x25A4
     u8 pad25B0[0x25BC - 0x25B0];
+    // Above epsilon this raises boostTime to at least the remaining turbo time before the frame step counts it down.
     f32 turboTimeLeft;                   // offset 0x25BC
     bool unlimited_turbo;                    // offset 0x25C0
     u8 pad25C1[0x25C4 - 0x25C1];
+    // Above 0.01 seconds the water response continues without another grounded wheel, depth or position test passing.
     f32 timeInWater;                   // offset 0x25C4
     u8 destroys_trees;                    // offset 0x25C8
     u8 pad25C9[0x25CC - 0x25C9];
     // StepCarBodies takes engine_state.y. SetState uses forward velocity and packet playback uses speed magnitude.
     f32 driven_wheel_speed;                   // offset 0x25CC
+    // Live RPM comes from angular speed. Playback blends samples packed over -2000 to 12000 RPM.
     f32 engineRpm;                   // offset 0x25D0
     // Magnitude of the full velocity, including vertical motion. Compared separately with driven_wheel_speed.
     f32 speed;                   // offset 0x25D4
@@ -322,7 +328,9 @@ public:
     bool jump_boost_pending;                    // offset 0x2624
     bool jump_boost_active;                    // offset 0x2625
     u8 pad2626[0x2628 - 0x2626];
+    // Steering below -0.75 stamps the left input. An accepted air spin stamps it again for either direction.
     f32 spin_left_input_time;                   // offset 0x2628
+    // Steering above 0.75 stamps the right input. A tie selects side 2 and an accepted spin clears this stamp.
     f32 spin_right_input_time;                   // offset 0x262C
     // PreStep records the time while the spin buttons are released. No spin test reads this time.
     f32 spin_buttons_release_time;                   // offset 0x2630
@@ -341,6 +349,7 @@ public:
     f32 spinout_time_left;                   // offset 0x2650
     ValVec3 sway_velocity;                   // offset 0x2654
     ValVec3 sway_angle;                   // offset 0x2660
+    // Sway subtracts 1.5 times the saved vector, then keeps 95% of its X plus 5% of local X and clears Y and Z.
     ValVec3 sway_accel;                   // offset 0x266C
     s32 ilpos;                   // offset 0x2678
     s32 steerYawDamping;         // offset 0x267C
@@ -379,7 +388,9 @@ public:
     f32 last_hit_time;                   // offset 0x26DC
     u8 squishy;                    // offset 0x26E0
     u8 pad26E1[0x26E4 - 0x26E1];
+    // The squish spring pulls this offset toward zero. Damage uses X for twist, Z for roll and Y for lean.
     RVec3 squish_offset;                 // offset 0x26E4
+    // Damage adds an impulse contribution. The squish step damps this velocity before using it to move the offset.
     RVec3 squish_velocity;                 // offset 0x26F0
     f32 squish_pitch_input;                   // offset 0x26FC
 

@@ -10,6 +10,7 @@ struct PathKey;  // path.cpp: time, position, rotation (0x20)
 struct RecPath {
     char name[0x10];  // offset 0x0
     s32 count;        // offset 0x10
+    // The stored offset is relative to the path file. The follower uses adjacent keys to sample an interval.
     PathKey* keys;    // offset 0x14
 };
 
@@ -41,6 +42,7 @@ public:
     PathFile* file;  // offset 0x0
     RecPath* path;   // offset 0x4
     s32 idx;         // offset 0x8
+    // Playback time. Stepping walks past crossed keys in either direction. Sampling caps a local copy at the next key.
     f32 t;           // offset 0xC
 };
 

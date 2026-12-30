@@ -25,6 +25,7 @@ struct GXTex {
     // Selects obj2 for alpha on texture map 1 or environment map 4. Lightmaps reject it.
     u8 hasAlpha;        // offset 0xCC
     void* data;         // offset 0xD0
+    // Byte count for flushing texture data. CI4 and CMPR use half the width times the height.
     u32 dataSize;       // offset 0xD4
     u32* srcPal;        // offset 0xD8
     u32 zhint;          // offset 0xDC

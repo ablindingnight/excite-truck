@@ -62,9 +62,11 @@ struct CamRec {
     f32 blendTime;      // offset 0xC, time since the mode changed
     // Active camera mode. Tracking replaces an out-of-range nextMode with 4 before copying it here.
     s32 mode;           // offset 0x10
+    // Pending mode. The camera update replaces values outside 0 through 0x21 with 4 before copying it to mode.
     s32 nextMode;       // offset 0x14
     s32 blendFromMode;  // offset 0x18, the mode being blended away from
     s32 w1C;            // offset 0x1C
+    // Car index copied from nextTarget on update. It selects the car record and identifies the sound listener.
     s32 target;         // offset 0x20
     s32 nextTarget;     // offset 0x24
     ValVec3 smoothed_up;        // offset 0x28
@@ -105,6 +107,7 @@ struct CamRec {
     ValMatrix saved;      // offset 0x1A4, the saved pose (GetCurrentNamedCamPose)
     f32 saved_fov;           // offset 0x1D4
     CamMountTime mount; // offset 0x1D8
+    // Reset sets the hint to -1. Ground projection clears it to zero before querying, even if the query fails.
     s16 camGroundHint;           // offset 0x1EC
     CamPrev prev;       // offset 0x1F0
 };

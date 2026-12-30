@@ -171,6 +171,7 @@ typedef struct StreamTrack {
     s32 panL;        // 0xA8
     s32 panR;        // 0xAC
     s32 ending;      // 0xB0
+    // Pause sets this flag and resume clears it. Ready returns zero while it is set, even if playing is still set.
     s32 stopping;    // 0xB4
     u32 writePos;    // 0xB8  interleaved byte position in the voice buffers
     u32 pending;     // 0xBC  bytes the voices still need
@@ -224,6 +225,7 @@ typedef struct BinkIO8011 {
     void (*close)(struct BinkIO8011 *io);                                                       // 0x14
     s32 (*bg_control)(void*, s32);                                                                                // 0x18
     void *bink;                                                                                 // 0x1C
+    // Read length mismatches and certain DVD states stop the buffered loop and make frame reads return zero.
     volatile u32 readError;       // 0x20
     volatile u32 doingRead;       // 0x24
     volatile u32 bytesRead;       // 0x28
@@ -296,6 +298,7 @@ typedef struct StreamPlayer {
     s32 first_decode_time;                         // 0x25C
     s32 frameStart;                     // 0x260
     s32 frameEnd;                       // 0x264
+    // Zero lets inittimer start the clock. Resume reconstructs the start from the current timer minus pauseTime.
     s32 startTime;                      // 0x268
     s32 timerStartFrame;                // 0x26C  decoded_frame_count - 1 when the timer started
     s32 two_frame_duration_ms;                         // 0x270
@@ -314,6 +317,7 @@ typedef struct StreamPlayer {
     u32 rateNum;                        // 0x2A4
     u32 rateDen;                        // 0x2A8
     s32 histSize;                       // 0x2AC
+    // Timing history runs backward. Decode decrements this index and wraps a negative result to histSize minus one.
     s32 histPos;                        // 0x2B0
     s32 *histFrameStart;                // 0x2B4
     s32 *histIdle;                      // 0x2B8

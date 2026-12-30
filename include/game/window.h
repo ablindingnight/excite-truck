@@ -15,6 +15,7 @@ class UIWidget;
 class Window;
 
 struct MenuEntry {
+    // The menu sorts on this first word and resets the cursor to the lowest id after each insertion.
     s32 id;     // offset 0x0
     UIWidget* w;  // offset 0x4
 };

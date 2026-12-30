@@ -102,10 +102,12 @@ public:
 
     CarDrawState* car;          // offset 0x3C
     s32 index;              // offset 0x40
+    // Loaded model handles copied into drawModels. The unload loop uses these originals and the second LOD uses slot 1.
     s32 lodModels[16];      // offset 0x44
     s32 drawModels[16];     // offset 0x84
     s32 unkC4;              // offset 0xC4
     LodEntry lodTable[16];  // offset 0xC8
+    // Number of LOD entries read. A mirror index at or above this count falls back to count minus one.
     s32 numLods;            // offset 0x148
     s32 mirrorLod;          // offset 0x14C
     s32 numBoneSurfs;       // offset 0x150

@@ -37,6 +37,7 @@ struct CamView {
     s32 flags;       // offset 0x68
     s32 button_event_count;  // offset 0x6C
     u32 button_event_id;     // offset 0x70
+    // Four damage entries for this view. A trailer can replace slot zero after matching trailer ids are cleared.
     WorldHitInfo hits[4];    // offset 0x74
     // Weather state 2 sets this to a quarter of flash for the sky and bolt. State 3 still flashes but clears this
     // value.

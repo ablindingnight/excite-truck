@@ -31,6 +31,7 @@ public:
     void Draw(ArtXform* xf);  // the art transform (or 0)
 
     ArtList* list;  // offset 0x0
+    // Physics time sampled by the manager. Paused entries advance their start time to hold animation time still.
     f32 t;          // offset 0x4
 };
 

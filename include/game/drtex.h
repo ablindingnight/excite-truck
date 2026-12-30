@@ -41,9 +41,11 @@ struct GXTexDesc {
     u32 zmode;       // offset 0x14
     u32 texFlags;    // offset 0x18
     u8 alpha_ref;        // offset 0x1C
+    // Mipmapping requires more than two levels. For mipmapped gen_waterd.tex the generic path uses four locally.
     s32 lods;        // offset 0x20
     s32 w;           // offset 0x24
     s32 h;           // offset 0x28
+    // Image with palette, texture and alpha plane slots. The paletted texture fixup resolves offsets within this image.
     TexImage* data;  // offset 0x2C
     struct GXTex* user;  // offset 0x30
 };

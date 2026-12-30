@@ -86,6 +86,7 @@ public:
     // Push queues up to 16 impulses. Update merges contacts from the same body and clears the queue.
     s32 nImp;           // offset 0x1E4
     u8 uses_ground_collision;            // offset 0x1E8
+    // Both ground checks also require a shape and uses_ground_collision. MutPhob copies groundTest here.
     u8 ground_collision_enabled;            // offset 0x1E9
 };
 

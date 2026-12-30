@@ -39,6 +39,7 @@ public:
     bool Free(void) const { return owner == 0; }
     void Set(CollShape* w, SpringCar* car, const RVec3* other);
 
+    // A free wall takes the shape frame's X axis and flips it if it points against the other wall's normal.
     RVec3 n;           // offset 0x0
     f32 entrySpeed;    // offset 0xC
     f32 targetSpeed;  // offset 0x10

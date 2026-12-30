@@ -29,6 +29,7 @@ public:
     s32 identity;       // offset 0x0
     u32 type;           // offset 0x4
     s32 event;          // offset 0x8
+    // Selects the saved value and vehicle choice within an entry. Revert reads the same difficulty slot.
     s32 difficulty;     // offset 0xC
     u8 has_default;     // offset 0x10
     u32 default_value;  // offset 0x14

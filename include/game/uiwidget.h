@@ -205,6 +205,7 @@ public:
     virtual int Frames(void);
     virtual int PictureCount(void);
 
+    // Image acquired from the path and released on destruction. Drawing wraps the integer frame by the picture count.
     gArtSet* handle;  // 0x4
     float width;     // 0x8
     float height;    // 0xC
@@ -240,6 +241,7 @@ public:
     virtual void Update(void);
     unsigned char active, unknown255, flag256, activate_while_held;  // 0x254
     int (*callback)(void*);      // 0x258
+    // Argument to the button callback. With no callback or a true result, the same value can become the window result.
     void* context;               // 0x25C
 };
 
@@ -256,6 +258,7 @@ public:
     virtual int WantsKey(int key);
     virtual int Frame(void);
     int token;                   // 0x260
+    // Points to the window's menu cursor. A primary press selects this button by writing its token through the pointer.
     int* focus;                  // 0x264
 };
 
@@ -576,6 +579,7 @@ public:
     int labelLeft, labelRight, label_style_id;  // 0x2BC
     const char* label;           // 0x2C8
     int side;                    // 0x2CC
+    // Enter toggles editing and Escape ends it. While editing, Right calls Inc and Left calls Dec on the target.
     bool showArrows;             // 0x2D0
 };
 
@@ -662,6 +666,7 @@ public:
     int first, second, arrow_y;    // 0x25C
     char text[0x50];             // 0x268
     const char** choices;        // 0x2B8
+    // Window menu cursor. A matching token lets the control handle keys and gives its canvas a black background.
     int* focus;                  // 0x2BC
     int token;                   // 0x2C0
 };
@@ -700,6 +705,7 @@ public:
     int unknown24C, columns, rows, rowHeight;  // 0x24C
     // Points to the caller's row index. Mouse and key changes write the selection back through it.
     int* selected;               // 0x25C
+    // Scroll request. -1 selects the first row after scrolling up, 1 the last after scrolling down. Zero stops it.
     int direction;               // 0x260
     float elapsed;               // 0x264
     unsigned char active;        // 0x268
@@ -737,6 +743,7 @@ public:
     char* buffer;                // 0xA54
     int font;                    // 0xA58
     gArtSet* first;                 // 0xA5C
+    // Slider image requested only for stride 1 and positive capacity. Its height sets the input height when present.
     gArtSet* second;                // 0xA60
 };
 
@@ -808,9 +815,11 @@ public:
     virtual void OnAddedToWindow(void);
     virtual void Draw(void);
     virtual int HandleKey(int key);
+    // Points to the caller's setting. The slider draws its fraction of the range and steps it toward either limit.
     float* value;                // 0x244
     float minimum, maximum, step;  // 0x248
     gArtSet* image;                 // 0x254
+    // Points to the window's menu cursor. A token match enables keys and lets each arrow show frame 1 or 2.
     int* focus;                  // 0x258
     int token;                   // 0x25C
     float previousTime, nextTime;  // 0x260
@@ -998,6 +1007,7 @@ public:
     virtual void PropertyChanged(int, void*);
     virtual void Update(void);
     int frame, mode;             // 0x244
+    // Fade start in elapsed seconds. PropertyChanged resets it, as does an update when the clock falls below it.
     float fadeStart;             // 0x24C
     void* context;               // 0x250
     int token;                   // 0x254
@@ -1005,6 +1015,7 @@ public:
     int (*callback)(void*);      // 0x25C
     bool active, fadingOut;      // 0x260
     int speed;                   // 0x264
+    // Fade-out starts from the saved alpha. Mode 0 fades toward zero and mode 1 toward 0.1.
     float alpha, fadeFromAlpha;  // 0x268
     float x, y, width, height;   // 0x270
     gArtSet* image;                 // 0x280

@@ -7,6 +7,7 @@
 struct Unit {
     const char* name;   // offset 0x0
     const char* sname;  // offset 0x4
+    // Formatting multiplies by this factor. The UI unit instead adds it to widths when laying out images and controls.
     f32 conv;           // offset 0x8
     s32 precis;         // offset 0xC
 };
@@ -27,6 +28,7 @@ struct UnitSystem {
 struct CurUnits {
     char sep;        // offset 0x0 (decimal separator)
     u8 pad[7];
+    // Copy of the custom units. The metric flag selects the decimal separator and s_dist formats short distances.
     UnitSystem sys;  // offset 0x8
 };
 

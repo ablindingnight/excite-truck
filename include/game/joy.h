@@ -9,6 +9,7 @@
 // joy.cpp's pad state (ReadJoyStatus fills one; inputbind.cpp keeps arrays of them, 0x64 apart).
 
 struct JoyInfo {
+    // ControlExists checks bit 15 for POV bindings and bits 0 through 7 for axes. Remote input sets it to 0x800F.
     u32 hold;  // offset 0x0
     u32 bits;  // offset 0x4
     s32 a;     // offset 0x8

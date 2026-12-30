@@ -62,6 +62,7 @@ struct PartParams {
     // Initial multiplier on angular velocity. DrawRotating adds the starting angle separately.
     f32 angConst;      // offset 0x7C
     f32 animRamp;      // offset 0x80
+    // Type 1 uses this count to size the frame grid. Animation wraps the frame number modulo this count.
     s32 frames;        // offset 0x84
     u8 randomFrame;    // offset 0x88
     u8 unk89;          // offset 0x89

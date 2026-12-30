@@ -32,6 +32,7 @@ public:
     void Cancel(void);
 
     u32 magic;          // offset 0x0
+    // Matching resource entry. Its offset and size determine the sector range and flag 8 selects a resident copy.
     ResEntry* entry;    // offset 0x4
     ResourceSet* set;   // offset 0x8
     // A value of -1 means no open stream. Poll can still have a buffer to check after a close or a resident copy.

@@ -71,9 +71,11 @@ public:
     s32 tex;              // offset 0xE8
     f32 dist;             // offset 0xEC
     ValVec3 camOffset;        // offset 0xF0
+    // While this menu control is active, the camera uses its rectangle to set viewing distance and offsets.
     CarUIState state;     // offset 0xFC
     u8 shine;             // offset 0x118
     f32 floor_effect_phase;           // offset 0x11C
+    // Mode 1 draws the floor and lights. Mode 0 can start the shadow alpha pass.
     s32 mode;             // offset 0x120
 };
 

@@ -14,6 +14,7 @@ struct CarDrawState;  // game/carbody.h
 // GetCarInfo returns one of eight 0xBC-byte records. Each holds the draw state pointer, race state and car setup.
 
 struct CarInfo {
+    // Set for a player or a connected remote car when the slot is filled or its type changes. Awards test this flag.
     u8 active;         // offset 0x0
     s32 index;         // offset 0x4
     CarDrawState*

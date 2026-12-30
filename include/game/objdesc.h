@@ -28,6 +28,7 @@ public:
     char name[0x20];    // offset 0x0
     ObjDesc* next;      // offset 0x20: next class
     ObjDesc* sibling;   // offset 0x24: next part of a composite
+    // Lift applied to the placed frame. An obstacle with flag 0x100 removes it before sampling ground and reapplies it.
     f32 drop;           // offset 0x28
     u8 forbidden;       // offset 0x2C
     ValMatrix frame;       // offset 0x30

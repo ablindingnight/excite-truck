@@ -34,6 +34,7 @@ public:
     void InitializeShape(const PhobConfig* config);
     s32 model;        // offset 0x1EC
     s32 mask;         // offset 0x1F0
+    // SwingUpright compares the current Z axis with this one and holds the object at this position as it swings.
     ValMatrix home;        // offset 0x1F4
     f32 spawnTime;    // offset 0x224
     StaticCollObject* src;  // offset 0x228: the scripted object

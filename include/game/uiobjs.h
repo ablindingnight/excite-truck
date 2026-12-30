@@ -15,6 +15,7 @@ struct UIImageDef {
     char name[0x20];  // offset 0x0
     char file[0x20];  // offset 0x20
     gArtSet* img;     // offset 0x40
+    // Picture index within the art set. Both the size queries and the scaled and unscaled draws use this picture.
     int frame;        // offset 0x44
 };
 

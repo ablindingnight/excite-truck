@@ -9,6 +9,7 @@ struct ResEntry;
 struct ResData {
     ResEntry* entry;  // offset 0x0
     u32 magic;        // offset 0x4 ('MGI!')
+    // Start of the resource bytes. Reads and CRC checks use the entry size, which can exceed the four bytes shown.
     u8 body[4];       // offset 0x8
 };
 
@@ -23,7 +24,9 @@ struct ResEntry {
     // comparison.
     u32 crc;          // offset 0x30
     u32 flags;        // offset 0x34 (1 got, 2 referenced, 4 extracted, 8 resident)
+    // ResourceGet increments this count. A release at zero calls DebugPrint and still runs the zero-count path.
     s32 refs;         // offset 0x38
+    // Header before the body. At zero references, flag 4 frees the separate allocation and clears this pointer.
     ResData* data;    // offset 0x3C
     void* mem;        // offset 0x40
 };
@@ -55,8 +58,10 @@ struct ResSetHeader {
     u32 flags;         // offset 0xC (1: TOC in the library)
     u32 fileSize;      // offset 0x10
     u32 createTime;    // offset 0x14
+    // File offset of the loaded part of the set. Add an entry offset to get the start of that resource in the file.
     s32 baseOffset;    // offset 0x18
     u32 unk1C;
+    // Entry count for the table CRC and scans. A separate table of contents must report the same count.
     s32 resCount;      // offset 0x20
     s32 loadSize;      // offset 0x24
     u32 unk28;
@@ -89,6 +94,7 @@ public:
     s32 refs;            // offset 0x9C
     void* mem;           // offset 0xA0
     s32 fd;              // offset 0xA4 (first sector)
+    // Link in the loaded set list. Insertion prepends the set and removal rewrites the link that led to it.
     ResourceSet* next;   // offset 0xA8
     u8 loaded;           // offset 0xAC
     u8 pending;          // offset 0xAD
@@ -118,6 +124,7 @@ public:
 
     s32 deadline;     // offset 0x0
     ResourceSet set;  // offset 0x4
+    // Read handle, with -1 for none. Update waits for both read completion and Ready before closing it.
     s32 handle;       // offset 0xB4
     s32 state;        // offset 0xB8
     s32 tries;        // offset 0xBC

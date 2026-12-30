@@ -11,6 +11,7 @@ class CollVolume;
 struct Spawn {
     RVec3 pos;   // offset 0x0
     RVec3 vel;   // offset 0xC
+    // Ground hint passed to the chunk system. A placed emitter supplies its own slot and gets it back after firing.
     s16 slot;   // offset 0x18
     s32 id;     // offset 0x1C
 };

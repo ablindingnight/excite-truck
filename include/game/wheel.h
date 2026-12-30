@@ -22,6 +22,7 @@ public:
     f32 time;   // offset 0x1EC
     s32 car;    // offset 0x1F0
     s32 index;  // offset 0x1F4
+    // PostUpdate requires age above 0 and below 40 seconds and Y above -499.5. Activation also waits for age 0.3.
     u8 live;    // offset 0x1F8
 };
 

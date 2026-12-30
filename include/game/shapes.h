@@ -148,6 +148,7 @@ public:
     ValVec3 box_half;   // offset 0x164
     f32 base_radius;   // offset 0x170
     s32 count;  // offset 0x174: parts
+    // Adding a sphere can grow the bound to its center distance plus its radius plus 0.5. Scale uses base_radius.
     f32 radius;   // offset 0x178
     OrientedBoxShape* child;  // offset 0x17C: the box around them
     s32 last_update_frame;   // offset 0x180
@@ -261,6 +262,7 @@ public:
     RVec3 GetPosition(void);
     RVec3 half;  // offset 0x24
     f32 radius;  // offset 0x30
+    // The sphere test skips centers past +Z for mask 1 and -Z for 2. A linkable box matches itself at both ends.
     s32 linked_ends;     // offset 0x34
 };
 

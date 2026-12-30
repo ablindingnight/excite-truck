@@ -45,6 +45,7 @@ struct MElem {
 struct MExtra {
     u32 tag;     // offset 0x0
     u32 size;    // offset 0x4
+    // Joint and bone counts use this word. In an SPHL extra the first sphere center starts here instead.
     s32 n;       // offset 0x8
 };
 
@@ -56,6 +57,7 @@ struct ModelInfo {
     s32 nLists;           // offset 0x8
     MSurfList** lists;    // offset 0xC
     s32 nExtras;          // offset 0x10
+    // The model loader relocates both the table and each extra pointer before dispatching on the extra's tag.
     MExtra** extras;      // offset 0x14
     s32 maxInst;          // offset 0x18
     f32 radius;           // offset 0x1C

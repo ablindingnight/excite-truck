@@ -8,6 +8,7 @@
 struct Surf {
     u32 magic;     // offset 0x0
     u8 pad4[4];
+    // Draw format. Y morph switches to 0x1B if every vertex has bone index A of 0x4C or 0x4D and index B of zero.
     u8 fmt;        // offset 0x8
     u8 b9;         // offset 0x9
     u8 flags;      // offset 0xA
