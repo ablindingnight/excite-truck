@@ -157,9 +157,13 @@ static inline void SafeDelete(T*& p) {
 
 
 struct CoinCar {
+    // No US event sets coin_file. Grade 0 would enable collection for a player until finish.
     u8 active;     // offset 0x0
+    // No US event sets coin_file. The unused bonanza_score totals coin points, not the number collected.
     s32 count;     // offset 0x4
+    // No US event sets coin_file. Each coin would start a 0.6 s star animation in one of four slots.
     f32 flash[4];  // offset 0x8
+    // No US event sets coin_file. The next coin would restart this flash slot and advance modulo four.
     u32 next;      // offset 0x18
 };
 
@@ -182,9 +186,13 @@ struct Coins {
     s32 Count(int id) { return enabled ? cars[id].count : 0; }
     s32 Collect(int id);
 
+    // Always zero in US races. Only an event with coin_file enables coin pickups and their score display.
     u8 enabled;       // offset 0x0
+    // Unused per-car coin state. Reset clears it only when enabled, and no US event supplies coin_file.
     CoinCar cars[kRaceCarSlots];  // offset 0x4
+    // LoadOverlays loads bonanza.val and UnloadOverlays frees it. DrawBonanza returns early without coin_file.
     ILayout* obj;     // offset 0xE4
+    // No US event sets coin_file, so this is never initialized or used. coin_value would default to 3 points per coin.
     s32 value;        // offset 0xE8
 };
 }  // namespace
@@ -284,10 +292,15 @@ struct PlaceBonus {
         return 0;
     }
 
+    // Place bonuses from place_bonus.val (bonus_1 first), then a 0; a single 0 if none loaded.
     s32* table;     // offset 0x0
+    // Count including the final zero. US place_bonus.val gives six bonuses, so Get accepts indices 0 through 6.
     s32 n;          // offset 0x4
+    // Zero-based finishing place that picks the entry: -1 at first, -2 after BetaCar::Reset.
     s32 index;      // offset 0x8
+    // First place starts at multi_base in multiplayer. US place_bonus.val sets 15, overriding the default of 1.
     s32 multiBase;  // offset 0xC
+    // "multi_rate" (default 1): with more than one player, added to first place's bonus per SinceFinish second.
     s32 multiRate;  // offset 0x10
 };
 }  // namespace
@@ -305,15 +318,25 @@ struct CarResult {
         }
     }
 
+    // Car's points without the place bonus, 0 on a DNF.
     s32 score;         // offset 0x0
+    // Finishing place from the physics state, set by Finish; the lower one wins a tied total.
     s32 place;         // offset 0x4
+    // Place-bonus values, indexed by place - 1.
     PlaceBonus table;  // offset 0x8
+    // Whole seconds left on the race clock at the last Compute; 0 is shown as "-".
     s32 timeLeft;      // offset 0x1C
+    // Place bonus: table's entry with one player; else first place's growing bonus, others 0.
     s32 bonus;         // offset 0x20
+    // score plus bonus: shown, graded, sent to the awards and compared to pick the winner.
     s32 total;         // offset 0x24
+    // Race clock at Finish; only written.
     f32 clock;         // offset 0x28
+    // First multiplayer state-2 time mark, -1 until set. If already counting down, it is aligned to time left.
     f32 finishTime;    // offset 0x2C
+    // Grade of total (FindGradeForScore), -1 for none.
     s32 grade;         // offset 0x30
+    // Set by Retire (race time ran out): score counts 0, no score goes to the awards, out-of-time is drawn.
     u8 dnf;            // offset 0x34
 };
 
@@ -335,9 +358,13 @@ public:
         p = b->Position();
         pos = *p;
     }
+    // The pickup's physics body: hits are matched against it, and Hide, Show and UpdateToken move it.
     Body* body;      // offset 0x0
+    // A hit clears this and hides the token. Only invincibility tokens return mid-race, after the ten-second deadline.
     u8 active;       // offset 0x4
+    // Home position, saved from the body and then put through AddGroundHeightDeform; Show returns there.
     ValVec3 pos;      // offset 0x8
+    // Physics time after which a hidden invincibility token returns: set 10 s ahead by Hide, -999 on restart.
     f32 start;       // offset 0x14
     // TakePoints and TakeInv move the token body to y = -9999 at rest,
     // sleep it, and set start to gPhysicsTime + 10.
@@ -406,26 +433,47 @@ public:
     void Setup(void);
     void Create(void);
 
+    // 0 start, 1 count, 2 wait, 3 exit, 4 done. X after CanContinue skips to 4 on DNF or split screen.
     s32 state;              // offset 0x0
+    // First signal[0] time in state 1, initially -1. Only a positive timestamp starts the one-second bonus ramp.
     f32 bonusStart;         // offset 0x4
+    // Plays a_beta_finish.val: made by Create, deleted by Release, 0 otherwise.
     ArtAnimManager* anim;       // offset 0x8
+    // Set by HandleKey while state is 2: Update then resumes the animation for its exit.
     u8 go;                  // offset 0xC
+    // Plays pr_score.sfx on start only for a positive place bonus.
     GameSound* bonusSnd;        // offset 0x10
+    // Plays pr_score_nobonus.sfx at start for a zero or negative place bonus.
     GameSound* noBonusSnd;      // offset 0x14
+    // pr_transition.sfx, played as the animation resumes for its exit.
     GameSound* transitionSnd;   // offset 0x18
+    // Index of a_beta_finish.val in anim, for Start, PauseAnim and Resume.
     s32 animArg;            // offset 0x1C
+    // Key signals of the art: [0] place_bonus starts the count, [1] grade pauses, [2] total_score ends.
     s32 signal[3];          // offset 0x20
+    // Finishing place as text; bound to one of four place layouts, by player count and widescreen.
     FixedStr<0x14> place;   // offset 0x2C
+    // Ordinal suffix of the place (GetOrdinalSuffix), bound beside it.
     FixedStr<5> suffix;     // offset 0x40
+    // Place bonus text, counting up from 0.
     FixedStr<0x14> bonus;   // offset 0x45
+    // Total less the place bonus; bound to "total_score_no_bonus".
     FixedStr<0x14> base;    // offset 0x59
+    // Total score text; bound to "total_score".
     FixedStr<0x14> total;   // offset 0x6D
+    // Grade name for the total less the place bonus, "" for none; bound to "grade_no_bonus".
     FixedStr<10> grade;     // offset 0x81
+    // Grade name of the full total, "" for none; bound to "grade" with one player only.
     FixedStr<10> grade2;    // offset 0x8B
+    // Labels of the up to 9 stunt result lines, "" past the last.
     FixedStr<0x14> stuntLabel[9];  // offset 0x95
+    // Value texts of the same stunt lines, "" past the last.
     FixedStr<0x14> stuntValue[9];  // offset 0x149
+    // Bonus heading: ResultsOverlay:FINISH_BONUS_<place> with one player, else WINNING_BONUS.
     FixedStr<0x28> title;   // offset 0x1FD
+    // Seconds left on the clock as text, "-" for 0; bound to "time_bonus_value".
     FixedStr<0x14> count;   // offset 0x225
+    // GetDifficultyLevel() + 1, bound to the art's difficulty_level.
     s32 difficulty_level;               // offset 0x23C
 };
 }
@@ -507,19 +555,33 @@ public:
     char* GetText1(void) { return text1; }
     char* GetText0(void) { return text0; }
 
+    // 1 from Alloc until Stop; Tick counts while set, and a crash drops the pending stunts still running.
     u8 running;         // offset 0x4
+    // Set once the stunt reaches its first rank; a stopped stunt that is not ready is dropped unscored.
     u8 ready;           // offset 0x5
+    // Popup age. Past 0.2 s it tries the count sound. Past 1.25 s it pays out unless already collected at the finish.
     f32 age;            // offset 0x8
+    // Tick adds frame time while running. No code uses the accumulated value.
     f32 elapsed;            // offset 0xC
+    // Physics time of Alloc, reset when it becomes current; the pop-up's draw ages from it.
     f32 start;          // offset 0x10
+    // Super label for a positive-scoring popup with at least five stars. A spin can append its angle.
     char text0[0x50];   // offset 0x14
+    // Regular label for a positive-scoring popup below five stars. A spin can append its angle.
     char text1[0x50];   // offset 0x64
+    // Points as text with commas (Text2 from stunts.cpp); never read back.
     char text2[0x50];   // offset 0xB4
+    // Progress for the star row. Advance floors it once stopped and ready. Exactly five triggers the cheer if present.
     f32 value;          // offset 0x104
+    // Points it is worth, added when its pop-up ends or at a finish.
     s32 points;         // offset 0x108
+    // Stunt type; picks the star row, name and icon drawn for it; -1 until set.
     s32 type;           // offset 0x10C
+    // Car index from CarHud's constructor; never read.
     s32 car;            // offset 0x110
+    // Set to 1 by Alloc and SetPoints; never read.
     s32 scored;         // offset 0x114
+    // The CarHud whose pool holds it; never read.
     class CarHud* hud;  // offset 0x118
     StuntEvent* next;   // offset 0x11C
     StuntEvent* prev;   // offset 0x120
@@ -609,6 +671,7 @@ struct StuntIter {
     StuntQueue* list;  // offset 0x0
     StuntEvent* cur;   // offset 0x4
     StuntEvent* next;  // offset 0x8
+    // Previous link saved by Set; never read.
     StuntEvent* prev;  // offset 0xC
 };
 
@@ -640,14 +703,22 @@ public:
         }
         return add;
     }
+    // The 16 StuntEvents that the free and pending queues are built from.
     StuntEvent pool[16];   // offset 0x4
+    // Unused events; Alloc takes the head.
     StuntQueue free;       // offset 0x1244
+    // Events handed out and waiting: running stunts and stopped ones not yet shown.
     StuntQueue pending;    // offset 0x124C
+    // The finished stunt whose pop-up is on show, 0 for none; its points are added when it ends.
     StuntEvent* current;   // offset 0x1254
+    // fcount.sfx after 0.2 s or on a multiplayer bonus change. ACAR gets no sound.
     GameSound* bonusSnd;       // offset 0x1258
+    // cheerhit.sfx, played when a stunt of five stars becomes the pop-up; 0 for an 'ACAR'.
     GameSound* bigSnd;         // offset 0x125C
+    // Set once the current popup passes 0.2 s, even if there is no bonus sound to play.
     u8 played;             // offset 0x1260
     u8 pad1261[0x1268 - 0x1261];
+    // Car index for sound routing and the damage check. Damage holds back all but crash popups.
     s32 racer;             // offset 0x1268
 };
 }  // namespace
@@ -682,9 +753,13 @@ public:
     virtual void SetType(s32 t) {}
     virtual void Stop(void) {}
     virtual void SetReady(u8 r) {}
+    // The stunt's stats label (Text0), shown as a results line.
     char label[0x50];  // offset 0x4
+    // Times the stunt was scored (Text1 "%d"); never read.
     char mid[0x50];    // offset 0x54
+    // Total points as text with commas (Text2), shown beside label on the results.
     char value[0x50];  // offset 0xA4
+    // Total points of the stunt (SetPoints); never read.
     s32 points;           // offset 0xF4
 };
 
@@ -693,6 +768,7 @@ public:
     virtual ~StuntList(void) {}
     virtual StuntLine* Alloc(void);
     const StuntLine* Line(int i) const { return &lines.data[i]; }
+    // Result lines of the stunts, emptied by BetaCar::Results and refilled through Alloc.
     FixedSimpleArray<StuntLine, 16> lines;  // offset 0x4
 };
 
@@ -708,6 +784,7 @@ static inline bool StillRacing(DState* state) {
 
 struct TexRef {
     ~TexRef(void) { gxForgetTexture(h); }
+    // Texture handle, forgotten by the destructor.
     s32 h;
 };
 
@@ -724,6 +801,7 @@ extern s32 gSpinTriggerModel;
 typedef u32 Color;  // r, g, b, a bytes
 
 struct Palette {
+    // Five shades; only c[0] and c[1] are read (DrawBig), and spin pickups draw without the colour.
     Color c[5];
 };
 
@@ -765,25 +843,45 @@ struct Pickup {
     void Update(void);
     int Take(const CarBody* race_car);
 
+    // Ground-snapped, deformed bound centre for effects and drawing. Spin pickups use hits, never the 5 m test.
     ValVec3 pos;            // offset 0x0
+    // Action sequences picked by which: [0] is the node's own; [1] is set only for multi pickups (none).
     ActionSequence* objs[2];         // offset 0xC
+    // Index into objs and offset into colors; only multi pickups toggle it, so it stays 0.
     s32 which;             // offset 0x14
+    // Multi pickups only, which none is: seconds until which flips.
     f32 switchLeft;        // offset 0x18
+    // "switch_time" (default 2 s) of multi pickups; never set here as none is multi.
     f32 switchTime;        // offset 0x1C
+    // trigglow.tex, loaded and released with the pickup; nothing draws with it.
     TexRef tex;            // offset 0x20
+    // The "bound" points' centre on the ground; only written.
     ValVec3 mid;            // offset 0x24
+    // Ground hint used to snap mid; nothing else reads it.
     s16 track[2];          // offset 0x30
+    // Retake wait (s): Take sets the reset time; falls with trigger_resets or off lap, >= a frame while not ready.
     f32 respawn;           // offset 0x34
+    // Always kPickupSpin: the "type" value is read and then overwritten.
     s32 kind;              // offset 0x38
+    // Green, red and blue palettes; GetPalette indexes kind + which, which is past the end for spin pickups.
     Palette colors[3];     // offset 0x3C
+    // Read as colors[3] by GetPalette for spin pickups; never written, and the colour goes unused.
     u8 pad78[0x8C - 0x78];
+    // Ten colours set by the constructor; nothing reads them.
     u32 glow[10];          // offset 0x8C
+    // Spin trigger box on surface 1000. Uses bubble model bounds, with half.z corrected to hz after construction.
     BoxShape* vol;  // offset 0xB4
+    // The box's matrix in the world (AddSolObj): Update moves and turns it, DrawModel draws with it.
     ValMatrix* solid_object;               // offset 0xB8
+    // Heading of the racing line at the pickup; Update adds a 30 degree wobble to it.
     f32 angle;             // offset 0xBC
+    // Object handle of the box; BetaMaster::b2Body matches a hit's event id against it.
     s32 object_handle;               // offset 0xC0
+    // Per car: set by a box hit if the car is no ACAR, respawn and damage are 0 and !IsTutorialDone(); Take clears it.
     u8 hit[kRaceCarSlots];             // offset 0xC4
+    // Gates the take effect and sound; drawing also needs respawn 0 and an active view car that is not an ACAR.
     u8 visible;            // offset 0xCC
+    // The node's name; only written.
     const char* name;      // offset 0xD0
 };
 }

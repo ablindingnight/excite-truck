@@ -215,16 +215,27 @@ public:
     void LaunchFrom(RigidBody* src) { Launch(src->World(), src->Vel(), *src->Hint(), 1.0f); }
     // Unused. No BALL is created. 0 waits for the timer, 1 for release, 2 for launch. ACAR skips 1. No path sets 3.
     s32 state;          // offset 0x1F0
+    // No BALL is created. Debug flag 8 stays off, so the 1.5 s arming deadline is never set.
     f32 timer;          // offset 0x1F4
+    // No BALL is created. The car index selects Home and the owner for drops. ACAR skips straight to state 2.
     s32 car;            // offset 0x1F8
+    // No BALL is created. Init, an explosion or a failed ground snap requests a reset and return home on Update.
     u8 resetPending;    // offset 0x1FC
+    // No BALL is created. With debug mask 0x90 clear, this permits an active ball to explode on hits 100 through 999.
     u8 explodable;      // offset 0x1FD
+    // No BALL is created. Launch sets this gate for GetPos and explosions. Reset and explosions clear it.
     u8 active;          // offset 0x1FE
+    // No BALL is created. Position for chkstart.sfx, updated at launch if the sound exists.
     RVec3 startPos;     // offset 0x200
+    // No BALL is created. Position for explode.sfx, updated from the ball at the hit if the sound exists.
     RVec3 explPos;      // offset 0x20C
+    // No BALL is created. Launch plays chkstart.sfx at startPos if loaded.
     Sound3D* sndStart;   // offset 0x218
+    // No BALL is created. Launch loops chkroll.sfx at the moving ball. An explosion stops it.
     Sound3D* sndRoll;    // offset 0x21C
+    // No BALL is created. An explosion plays explode.sfx at explPos if loaded.
     Sound3D* sndExpl;    // offset 0x220
+    // No BALL is created. Launch rotates this local offset from BallDesc before adding it to the frame position.
     RVec3 launch;       // offset 0x224
 };
 
@@ -441,6 +452,7 @@ void Ball::Update(void) {
 
 // The ball's draw state in the frame buffer (Ball::FillDrawState writes it).
 struct BallPose : PhobPose {
+    // No BALL is created. FillDrawState copies the active flag here. No code reads it through BallPose.
     u8 active;  // offset 0x32
 };
 
