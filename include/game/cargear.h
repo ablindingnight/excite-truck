@@ -7,6 +7,7 @@
 
 // One gear of a car's gearbox.
 struct Gear {
+    // Ratio for one gear. Fetch compares adjacent gears for the shift point and Compute uses the selected ratio.
     f32 ratio;  // offset 0x0
     f32 up;     // offset 0x4: upshift speed
     f32 down0;  // offset 0x8: downshift speed at full load
@@ -20,6 +21,7 @@ struct CarGear {
     void Fetch(int car);
     void Clear(int car);
     void Compute(int car);
+    // Final drive times the selected gear ratio, even mid-shift. Neutral gives zero and reverse scales by -0.67.
     f32 drive_ratio;         // offset 0x0
     // Added before clamping throttle. Zero unless shifting, +0.8 on a downshift above first or -1 on an upshift.
     f32 shift_throttle_adjustment;         // offset 0x4
@@ -29,6 +31,7 @@ struct CarGear {
     // Requests other than -10 and packets set gear directly. Automatic forward shifts test sinceShift and shiftTime.
     s32 gear;       // offset 0x14
     f32 shiftTime;  // offset 0x18
+    // Automatic forward shifts wait over 0.5 seconds, or over 2.5 for a downshift back to prev.
     f32 sinceShift; // offset 0x1C
     s32 count;      // offset 0x20
     f32 rpm_to_speed;        // offset 0x24

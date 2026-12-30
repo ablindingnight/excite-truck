@@ -21,15 +21,19 @@ struct CarSetup {
     // Front share of the load. The rear uses one minus this value. A half share centers the model offset along z.
     f32 balance;          // offset 0x1C
     f32 collideCmHeight;  // offset 0x20
+    // Center of mass height in meters, converted from cm_height in inches. Physics subtracts it from collideCmHeight.
     f32 cmHeight;         // offset 0x24
     f32 airDrag;          // offset 0x28
     // Rear share of drive torque. Each rear wheel gets half this value and each front wheel gets half the remainder.
     f32 torqueBalance;    // offset 0x2C
+    // Starts at 4 and takes the drive multiplier. CarGear copies the result from setupA for the final drive.
     f32 finalDrive;       // offset 0x30
     s32 numGears;         // offset 0x34
     // Transmission ratios in g1, g2, ... order. The gearbox copies the first numGears from setupA.
     f32 gears[6];         // offset 0x38
+    // Peak torque in newton-meters, converted from torque_max in foot-pounds and scaled by the engine multiplier.
     f32 torqueMax;        // offset 0x50
+    // Peak power stored in watts from power_max in horsepower. The curve builder scales it and divides by 746.
     f32 powerMax;         // offset 0x54
     f32 torqueRpm;        // offset 0x58
     f32 powerRpm;         // offset 0x5C
@@ -38,6 +42,7 @@ struct CarSetup {
     f32 idleSpeed;        // offset 0x68
     f32 ebHeat;           // offset 0x6C
     f32 ebStrength;       // offset 0x70
+    // Duration multiplier for both good landing boosts and drive boosts. The jb_time_factor setting defaults to one.
     f32 jbTime;           // offset 0x74
     f32 fsway;            // offset 0x78
     f32 rsway;            // offset 0x7C

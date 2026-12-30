@@ -16,6 +16,7 @@ struct CarMesh : PSysDesc {
     s32 first;      // offset 0xA0
     s32 count;      // offset 0xA4
     CarMeshAerial aerials[4];  // offset 0xA8
+    // Each aerial uses two particles, one edge and one pin. A zero count leaves aerialSys null.
     s32 nAerials;   // offset 0xC8
     s32 wheelPoint[4];  // offset 0xCC
     s32 nPoints;    // offset 0xDC

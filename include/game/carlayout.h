@@ -50,6 +50,7 @@ struct LayoutWheel {
 struct CarLayout {
     int numBones;               // offset 0x0
     LayoutBone bones[162];      // offset 0x4, indexed from 1
+    // Bone links used to spread dents. DentBodyPoint follows either endpoint and skips the point it came from.
     LayoutLink* links;          // offset 0x20EC
     int numLinks;               // offset 0x20F0
     LayoutWheel wheels[4];      // offset 0x20F4
@@ -61,6 +62,7 @@ struct CarLayout {
     // Layout cache key. The loader keeps up to 31 characters and lookup compares the name without regard to case.
     char name[0x20];            // offset 0x243C
     int refs;                   // offset 0x245C
+    // Next layout in the shared cache. Loading prepends a layout and the last release unlinks it.
     CarLayout* next;            // offset 0x2460
 };
 

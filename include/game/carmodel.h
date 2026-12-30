@@ -22,6 +22,7 @@ struct DriverModel;  // drivmod.cpp
 
 struct GaugePair {
     f32 val;    // offset 0x0
+    // Gauge angle from the key position relative to the center. Drawing negates the interpolated angle for Z rotation.
     f32 angle;  // offset 0x4
 };
 
@@ -48,8 +49,10 @@ struct Gauge {
 // Source pointer, slopes and offsets for CarModel's speedoSlider. Converts speedXZ to two dashboard bone values.
 struct NeedleSlider {
     const f32* src;  // offset 0x0
+    // Speedometer slider Y slope in meters per m/s. A missing slider node zeros both Y coefficients.
     f32 ky;          // offset 0x4
     f32 by;          // offset 0x8
+    // Speedometer slider Z slope in meters per m/s. A missing slider node zeros both Z coefficients.
     f32 kz;          // offset 0xC
     f32 bz;          // offset 0x10
 };
@@ -64,6 +67,7 @@ struct LodEntry {
 
 // CarModel bone surface range and mask. DrawBoneSurfs takes last - first entries from dents[first + 1].
 struct BoneSurf {
+    // The bone command starts at dents[first + 1] and takes last minus first vectors. The fallback sets first to zero.
     s32 first;  // offset 0x0
     s32 last;   // offset 0x4
     // Bone surface group mask intersected with the car's model flags. The first surface also gets any unclaimed bit 0.
@@ -123,8 +127,10 @@ public:
     // Points to this car's numLods for the LOD search. The ghost car that would borrow another count is never built.
     s32* lodCount;          // offset 0x174
     s32 chassis;            // offset 0x178
+    // Dashboard wheel joint on the chassis. When drawWheel is set, steering turns it about Z before drawing.
     Joint* wheelBone;       // offset 0x17C
     Joint* shiftLight;      // offset 0x180
+    // Driver model. DrawDriverModel returns early if the current LOD hides the rider or race flag 0x100 is set.
     DriverModel* rider;     // offset 0x184
     // Vehicle layout held for the bone count, axle wheel classes and chassis gauges.
     CarLayout* res;            // offset 0x188
@@ -147,6 +153,7 @@ public:
     s32 minLod;             // offset 0x3FC
     // Search backwards by distance. shadowRadius adds the first model's radius and its center's distance to the origin.
     ShadowLod shadows[16];  // offset 0x400
+    // Loaded shadow count. Search runs backward by distance. The target car also needs the view's shadow flag.
     s32 numShadows;         // offset 0x480
     f32 shadowRadius;       // offset 0x484
     // Optional effects model. A handle of -1 skips it. LOD 2 uses only the suspension mask and higher indices skip it.

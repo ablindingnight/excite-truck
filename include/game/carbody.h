@@ -61,6 +61,7 @@ struct CbWheel {
     // Wheel angle in radians. Applying packets steers wheels 0 and 1 together and zeros 2 and 3.
     f32 steer;       // offset 0x14
     f32 camber_angle;         // offset 0x18
+    // Previous travel for wheel height interpolation. The unused packet decoder would set both travel samples alike.
     f32 prevSuspensionTravel; // offset 0x1C
     // Live contact uses force.y above 0.01. Playback takes bit 0 of the current wheel flags.
     u8 grounded;     // offset 0x20
@@ -74,6 +75,7 @@ struct CbWheel {
     ValVec3 normal;    // offset 0x58, contact plane normal
     s32 groundH;     // offset 0x64, GetGroundSurfaceType's result (an int)
     f32 comp;        // offset 0x68
+    // Surface sound code. Only zero with comp above 0.8 adds to player tire squeal. Packet playback is inactive.
     s8 sound;        // offset 0x6C
     // Live stepping keeps mask 0xE. Packing adds ground contact in bit 0 and playback restores the whole byte.
     u32 flags;       // offset 0x70
@@ -82,10 +84,12 @@ struct CbWheel {
 // One body joint / detachable part slot (18 of them at 0x152C, 0x80 bytes; cardmg's damage parts).
 struct CbJoint {
     ValMatrix* on;     // offset 0x0, the part's bone frame (0: no such part)
+    // Damage point nearest the anchor. Hanging parts bypass the positive index check used for intact parts.
     s32 point;      // offset 0x4
     s32 hub;        // offset 0x8, body point the hinge rides on
     f32 angle;      // offset 0xC
     f32 spin;       // offset 0x10
+    // Upper swing bound in radians, pi/2 for matched joints. Swinging joints reflect and reverse spin at either bound.
     f32 limit;      // offset 0x14
     ValMatrix cur;       // offset 0x18
     ValMatrix prev;      // offset 0x48
@@ -148,10 +152,12 @@ struct CarDrawState : public AnimSlot {
     f32 lapDist;              // offset 0x2C8: distance along this lap
     f32 light_scale;          // offset 0x2CC
     f32 scale;                 // offset 0x2D0
+    // Turbo time copied for drawing only above FLT_EPSILON, zero otherwise. CarModel::IsBoosting uses that threshold.
     f32 turbo_time_left;                 // offset 0x2D4
     s32 placement_serial;                 // offset 0x2D8
     u8 pad2DC[0x2E0 - 0x2DC];
     ValVec3 dents[162];       // offset 0x2E0: the body points, eased toward their dented places
+    // Count of draw parts appended for hanging or swinging joints. Gone parts clear model bits instead.
     s32 nParts;               // offset 0xA78
     CarDrawPart parts[18];    // offset 0xA7C
     RVec3 meshPoints[32];     // offset 0xE24: the flapping parts (CarBody::FillFlappingParts)
@@ -249,7 +255,9 @@ public:
     // Above this speed PCAR slowdown ramps over 5 mph with 3+ wheels grounded, unless boosting on the gas.
     f32 speed_limit;                    // offset 0x5A8
     f32 suspension_y_offset;                    // offset 0x5AC
+    // Steering scale in radians used for yaw and AI steering. The packet path rebuilding front angles is inactive.
     f32 wheel_lock;                    // offset 0x5B0
+    // Base chase distance from the chassis. Camera modes add offsets or scale this value with speed.
     f32 chase_camera_dist;                    // offset 0x5B4
     f32 chase_camera_height;                    // offset 0x5B8
     // Front reach along local Z after the model offset. A trailer loses 30 inches unless the race type has bit 0x1000.
@@ -277,6 +285,7 @@ public:
     u8 helper_point[kDamageHelperSlots];  // offset 0x1E2C: each damage helper's nearest damage point (0xFF: none)
     // Bits for damage helpers that already triggered. A set bit prevents another break at that helper point.
     s32 broken_parts;                   // offset 0x1E3C
+    // Broken light and window helpers set bits 11 through 18 for drawing. Wheel and hood latch helpers set none here.
     u32 damage_model_flags;                   // offset 0x1E40
     CarState state;              // offset 0x1E44: live damage snapshot
     CarState saved;              // offset 0x20F8: saved copy (cardmg)
@@ -293,6 +302,7 @@ public:
     // Time left for a push along the ground normal. The bad landing duration stays zero, so the push never runs.
     f32 bad_landing_bounce_time;                   // offset 0x2590
     f32 f2594;                   // offset 0x2594
+    // Time boost has stayed down. A jump boost can become pending only while this is below 0.15 seconds.
     f32 boostHeldTime;                   // offset 0x2598
     // Held boost after timing, heat and damage checks. IsBoostActive accepts this flag or boostTime > 0.001.
     u8 usingBoost;                    // offset 0x259C
@@ -311,6 +321,7 @@ public:
     u8 pad25C1[0x25C4 - 0x25C1];
     // Above 0.01 seconds the water response continues without another grounded wheel, depth or position test passing.
     f32 timeInWater;                   // offset 0x25C4
+    // Counts like turbo in the tree hit checks. Player tuning can enable it and a Crush event forces it on.
     u8 destroys_trees;                    // offset 0x25C8
     u8 pad25C9[0x25CC - 0x25C9];
     // StepCarBodies takes engine_state.y. SetState uses forward velocity and packet playback uses speed magnitude.
@@ -344,8 +355,10 @@ public:
     u8 look_back;                    // offset 0x260C
     // Boost input used to time a hold. Waiting for loading clears it and packet playback takes it from flag bit 8.
     u8 boostHeld;                    // offset 0x260D
+    // A fresh throttle press can add 0.1 to the crash pump inside the single-player timing window.
     u8 throttle_just_pressed;               // offset 0x260E
     u8 pad260F[0x2610 - 0x260F];
+    // Zero sets the AI grid target speed to zero before the deity's GetGridTarget. The NetCar blend path is unused.
     s32 link;                    // offset 0x2610
     // Self-righting torque can start at 3 accumulated seconds. Below speed 8 the timer advances at 2.5 times normal.
     f32 self_right_time;                   // offset 0x2614
@@ -354,6 +367,7 @@ public:
     f32 air_speed;                   // offset 0x261C
     s32 groundedWheels;              // offset 0x2620: the number of wheels on the ground (0 while the car is in the air)
     bool jump_boost_pending;                    // offset 0x2624
+    // Skips the air gravity scale during a jump boost. Three or more grounded wheels clear it.
     bool jump_boost_active;                    // offset 0x2625
     u8 pad2626[0x2628 - 0x2626];
     // Steering below -0.75 stamps the left input. An accepted air spin stamps it again for either direction.
@@ -397,7 +411,9 @@ public:
     f32 damage;                   // offset 0x2690
     // Shown damage. After the delay it rises by at most half the frame time per update, capped at damage.
     f32 display_damage;                   // offset 0x2694
+    // Zero damage floor saved and restored with CarState and copied to damage[2]. Nothing raises it here.
     f32 min_damage;              // offset 0x2698
+    // While below half a second this timer advances in place of updating display_damage.
     f32 damage_display_delay;                   // offset 0x269C
     f32 crash_time;                   // offset 0x26A0
     s32 crash_place;                   // offset 0x26A4
@@ -415,17 +431,20 @@ public:
     // LoadMesh reserves two vertices, one edge and one pin per aerial. FreeFlappingParts deletes the system without
     // clearing this pointer.
     PSysObj* aerialSys;                   // offset 0x26C8
+    // Stays at 1. The terrain helper always returns 1, so the 0.1 blend passes that same value on for drawing.
     f32 light_scale;                   // offset 0x26CC
     f32 target_light_scale;                   // offset 0x26D0
     s32 placement_serial;                   // offset 0x26D4
     f32 placement_time;                   // offset 0x26D8
     f32 last_hit_time;                   // offset 0x26DC
+    // Enables squish motion and bone deformation. It also gives the first draw damage value a minimum of 0.01.
     u8 squishy;                    // offset 0x26E0
     u8 pad26E1[0x26E4 - 0x26E1];
     // The squish spring pulls this offset toward zero. Damage uses X for twist, Z for roll and Y for lean.
     RVec3 squish_offset;                 // offset 0x26E4
     // Damage adds an impulse contribution. The squish step damps this velocity before using it to move the offset.
     RVec3 squish_velocity;                 // offset 0x26F0
+    // Pitch sampled with a wheel on the ground. Squish motion keeps that input in the air until the next sample.
     f32 squish_pitch_input;                   // offset 0x26FC
 
     f32 GetSpeed(void) const { return speed; }

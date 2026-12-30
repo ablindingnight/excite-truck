@@ -9,6 +9,7 @@ struct CarDrawWheel {
     ValVec3 pos;     // offset 0x0: interpolated mount point
     // Wheel ground point copied into the draw state. Wheel effects use it as their world position.
     ValVec3 ground;  // offset 0xC
+    // Wheel normal copied directly into the draw state. The effects update copies all three components from here.
     ValVec3 normal;  // offset 0x18
     f32 suspensionTravel; // offset 0x24
     f32 steer;      // offset 0x28

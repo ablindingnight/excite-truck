@@ -67,6 +67,7 @@ struct CarIconTable {
         return -1;
     }
 
+    // IconPool allocates 50 slots and fills two per Car node. The second name gets the _e suffix.
     CarIcon* icons;  // offset 0x0
     s32 count;       // offset 0x4
 
