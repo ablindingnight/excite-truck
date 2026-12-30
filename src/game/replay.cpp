@@ -75,6 +75,7 @@ struct PromptTimes {
 };
 
 struct ReplayClock {
+    // Saves the current millisecond reading as the replay clock baseline and zeros elapsed time.
     void Start(void) {
         last = GetMilliseconds();
         time = 0;
@@ -553,6 +554,7 @@ static inline void TouchPrompts(void) {
     gReplayPromptTimes.touched = now;
 }
 
+// Tests touch age < 3000 ms and show age >= 600 ms. The only caller has just set the touch age to zero.
 static inline int PromptsVisible(void) {
     int now = gReplayClock.time;
     return now - gReplayPromptTimes.touched < 3000 && now - gReplayPromptTimes.shown >= 600;

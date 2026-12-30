@@ -149,6 +149,7 @@ void CleanUpSmokeEffects(void) {
     gEngineSmokeManager = 0;
 }
 
+// Clears exhaust state and reloads its counts, then clears each effects car's current radiator point.
 void ResetSmoke(void) {
     gExhaustSmokeManager->Reset();
     gRadiatorSmokeManager->Reset();
@@ -345,6 +346,7 @@ ExhaustSmokeMan::ExhaustSmokeMan(void) {
     Reset();
 }
 
+// Destroys the dark exhaust particle system and then the light one.
 ExhaustSmokeMan::~ExhaustSmokeMan(void) {
     DestroyParticleSystem(dark);
     DestroyParticleSystem(light);
@@ -456,11 +458,13 @@ void ExhaustSmokeMan::Emit(PartSys* emitter, int car, int part) {
     EmitParticles(emitter, &p, &d);
 }
 
+// Initializes the small smoke particle system before the large one.
 MiscSmokeMan::MiscSmokeMan(void) {
     InitSmall();
     InitLarge();
 }
 
+// Destroys the large smoke particle system and then the small one.
 MiscSmokeMan::~MiscSmokeMan(void) {
     DestroyParticleSystem(large);
     DestroyParticleSystem(small);

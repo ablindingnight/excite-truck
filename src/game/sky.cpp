@@ -93,6 +93,7 @@ void DrawSky(void) {
     SetSunFlareDirection(&gSkySunPosition);
 }
 
+// Sets the current sky model to -1 before trying to load and select the sky model.
 void InitSky(void) {
     gCurrentSkyModel = -1;
     LoadSkyModel();

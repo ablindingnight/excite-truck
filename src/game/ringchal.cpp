@@ -260,6 +260,7 @@ public:
 struct PlayerData {
     PlayerData(int i);
     ~PlayerData(void) { IdentGetCurrentSlot(); }
+    // Zeros the player's score and clears the stuck flag and timer.
     void Reset(void) {
         score = 0;
         ClearStuck();
@@ -269,6 +270,7 @@ struct PlayerData {
         stuck = 1;
         stuck_time = 0.0f;
     }
+    // Clears the player's stuck flag and resets the accumulated stuck time to zero.
     void ClearStuck(void) {
         stuck = 0;
         stuck_time = 0.0f;
@@ -1094,6 +1096,7 @@ inline void RingResults::Open(void) {
     Reset();
 }
 
+// Loads freestyle.val as the challenge layout and opens the results overlay.
 inline void RingChalMaster::LoadOverlays(void) {
     layout = LoadOverlayLayout("freestyle.val");
     results.Open();
@@ -1299,6 +1302,7 @@ inline int RingChalMaster::GetRespawn(int car, Respawn* respawn, int c) {
     return 0;
 }
 
+// Unloads the results overlay before deleting the challenge layout.
 inline void RingChalMaster::UnloadOverlays(void) {
     results.Unload();
     delete layout;
@@ -1377,12 +1381,14 @@ inline int RingChalMaster::CheckCarStuck(int car, u8* out) {
     return r;
 }
 
+// Writes the two components of a minus b to r.
 static inline void Sub(V2& r, const V2& a, const V2& b) {
     r.x = a.x - b.x;
     r.y = a.y - b.y;
 }
 
 
+// Scales the 2D vector in place by the reciprocal of its length without checking for zero.
 static inline void Normalize(V2& v) {
     f32 inv = 1.0f / (f32)sqrt(Len2(v.x, v.y));
     ScaleVector2f(&v, &v, inv);

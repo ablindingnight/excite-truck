@@ -177,6 +177,7 @@ struct __declspec(novtable) Mp3Reader {
 };
 
 struct MemReader : Mp3Reader {
+    // Borrows the MP3 data and stores its size. The constructor leaves the read position untouched.
     MemReader(u8* data, int size) {
         this->data = data;
         this->size = size;
@@ -631,6 +632,7 @@ static inline void PumpMp3Frames(int n, s32 pcm, const MP3Info& info, int off, i
     }
 }
 
+// Copies up to count characters with strncpy and writes a terminator at dest[count].
 static inline void CopyMp3Field(char* dest, const char* text, int count) {
     strncpy(dest, text, count);
     dest[count] = 0;

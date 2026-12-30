@@ -21,6 +21,7 @@
 #include "game/vec3_inl.h"
 
 
+// Stores the x and y position of car b relative to car a in dpos.
 inline void Pair::SetPos(const CarRec* a, const CarRec* b) {
     dpos.x = b->pos.x - a->pos.x;
     dpos.y = b->pos.y - a->pos.y;

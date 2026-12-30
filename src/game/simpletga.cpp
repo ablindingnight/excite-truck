@@ -85,6 +85,7 @@ SimpleTGA* LoadTextureImage(const char* name) {
     return img;
 }
 
+// Clears the pixel pointer and frees the single allocation containing the image header and pixels.
 void FreeSimpleTGA(SimpleTGA* img) {
     img->pixels = 0;
     MemFreeType1(img);

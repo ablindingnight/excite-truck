@@ -44,6 +44,7 @@ struct RaceResultTable {
         r = new ("record:RaceResults") RaceResult[n];
         Reset();
     }
+    // Deletes the race result array and clears its pointer.
     ~RaceResultTable(void) {
         delete[] r;
         r = 0;
@@ -75,6 +76,7 @@ struct LapResultTable {
         laps = new ("LapResultTable") LapResult[n];
         Reset();
     }
+    // Deletes the lap result array and clears its pointer.
     ~LapResultTable(void) {
         delete[] laps;
         laps = 0;
@@ -90,6 +92,7 @@ struct LapResultTable {
 };
 
 struct CarLapTable {
+    // Clears all lap table pointers and sets the slot count to kRaceCarSlots.
     CarLapTable(void) {
         memset(t, 0, sizeof(t));
         n = kRaceCarSlots;
@@ -358,6 +361,7 @@ void LockRaceResults(void) {
     LockArenaResults();
 }
 
+// Clears the race results lock. The arena hook only clears an unread flag in Zone and is empty elsewhere.
 void UnlockRaceResults(void) {
     gRaceResultsLocked = 0;
     UnlockArenaResults();

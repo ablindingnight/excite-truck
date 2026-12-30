@@ -77,6 +77,7 @@ void LoadTracks(void) {
     qsort(gTrackListData.entries, gTrackListData.count, sizeof(TrackEntry), CompareTracks);
 }
 
+// Frees the track value table and clears its pointer. The entry count stays unchanged until the next load.
 void FreeTracks(void) {
     FreeValueTable(gTrackListData.table);
     gTrackListData.table = NULL;

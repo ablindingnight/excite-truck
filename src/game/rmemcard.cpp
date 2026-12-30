@@ -183,6 +183,7 @@ inline void ReportNandFailure(const char* what, s32 err) {
 }
 
 struct SaveTask {
+    // Starts the save task in kSaveIdle and its writer in kWriterDone.
     SaveTask(void) {  // run by the unit's static initializer for gMemcardSaveTask
         state = kSaveIdle;
         w.state = kWriterDone;
@@ -279,11 +280,13 @@ struct FileNameGuard {
 void ProcessSaveTask(void);
 int BlockOnSaveTask(const char* what, void (*poll)(void));
 
+// Opens the NAND dialog host and sets the unread gNandDialogHostOpen flag. Nesting uses gNandDialogDepth.
 void OpenNandDialogHost(void) {
     gNandDialogHost->Open();
     gNandDialogHostOpen = 1;
 }
 
+// Closes the NAND dialog host and clears the unread gNandDialogHostOpen flag when nesting returns to zero.
 void CloseNandDialogHost(void) {
     gNandDialogHost->Close();
     gNandDialogHostOpen = 0;

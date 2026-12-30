@@ -53,6 +53,7 @@ void InitShadowVolumes(RaceSetup*) {
     gShadowColor = 0x50000000;
 }
 
+// Frees the static shadows and resets the shadow caster count to zero.
 void FreeShadowVolumes(void) {
     FreeStaticShadows();
     gShadowCasterCount = 0;
@@ -102,6 +103,7 @@ void AddShadowCaster(AnimObj* c) {
     }
 }
 
+// Allocates space for 128 static shadows and starts the count at zero.
 void InitializeStaticShadows(void) {
     gStaticShadows = new ("static shadows") StaticShadow[128];
     gStaticShadowCount = 0;

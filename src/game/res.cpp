@@ -168,6 +168,7 @@ inline void TocLib::Reload(void) {
 
 inline ResourceSet::ResourceSet(void) { loaded = 0; }
 
+// Clears loaded before calling Init with the set name, path, header and file. Init marks the set loaded.
 inline ResourceSet::ResourceSet(const char* set_name, const char* set_path, ResSetHeader* header, int file) {
     loaded = 0;
     Init(set_name, set_path, header, file);
@@ -281,6 +282,7 @@ void AsyncResource::operator delete(void* p) {
     }
 }
 
+// Allocates and returns one async resource slot to the pool, keeping the pool's user count incremented on success.
 void CreateResourcePool(void) {
     void* p = AsyncResource::operator new(sizeof(AsyncResource), "baz");  // creates the pool first
     gAsyncResourcePool->Free(p);
@@ -824,6 +826,7 @@ void ReloadTocLibrary(void) {
     }
 }
 
+// Tests a matching entry. A star bypasses the resident bit check, but a pending set can still trigger GamePanic.
 int ResourceExists(const char* name) {
     int idx;
     return FindResourceEntry(name, &idx, 0) != 0;
@@ -1099,6 +1102,7 @@ inline int AsyncResourceSet::Restart(const char* name) {
 
 inline int AsyncResourceSet::Reload(const char* name) { return Restart(name); }
 
+// Updates the async resource set once and then resets it without looping for completion.
 inline void AsyncResourceSet::Finish(void) {
     Update();
     Reset();

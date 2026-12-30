@@ -434,6 +434,7 @@ int ValidateProfileOverwrite(int slot) {
 int SelectProfileToOverwrite(int* slot) { return ShowProfileSelectionMenu(slot, ValidateProfileOverwrite, 1); }
 int SelectProfileToLoad(int* slot) { return ShowProfileSelectionMenu(slot, 0, 0); }
 
+// Sets the unread gDemoProfileMenuShown flag and returns the DisplayProfileMenu result.
 int RunDemoProfileMenu(void) {
     gDemoProfileMenuShown = 1;
     return DisplayProfileMenu();
@@ -461,6 +462,7 @@ void SelectAndLoadProfile(void) {
     }
 }
 
+// Sets the initial font scale to the control height divided by the font height.
 void ProfileTextState::Enter(void) {
     int fontHeight = GetGTextFontHeight(font.font);
     font.scale = (f32)h / (f32)fontHeight;

@@ -444,6 +444,7 @@ void SetControllerRumbleA(int, f32, f32) {}
 
 int GetControllerInputKind(s32) { return 3; }
 
+// Returns Controller Socket 1 through 4 for channels 0 through 3 without checking the index.
 const char* GetControllerSocketName(s32 chan) {
     const char* names[4] = {"Controller Socket 1", "Controller Socket 2", "Controller Socket 3", "Controller Socket 4"};
     return names[chan];

@@ -46,6 +46,7 @@ s32 gExternalImpulseCount;
 s32 gMaxExternalImpulses;
 ImpRec* gExternalImpulses;
 
+// Starts the rigid body with no cell and clears its uses_ground_collision flag.
 RigidBody::RigidBody(void) {
     cell = 0;
     uses_ground_collision = 0;
@@ -60,6 +61,7 @@ void RigidBody::Init(BodyDesc* d) {
     ResetState();
 }
 
+// Runs CollVolume::Reset before resetting the rigid body's state.
 void RigidBody::Reset(void) {
     CollVolume::Reset();
     ResetState();

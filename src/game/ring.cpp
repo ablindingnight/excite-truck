@@ -33,6 +33,7 @@
 
 template <class T>
 struct MechaSimpleArray : SimpleArray<T> {
+    // Starts the base array with null data and zero capacity and clears the buffer count and pointer.
     MechaSimpleArray(void) : SimpleArray<T>(0, 0) {
         bufCount = 0;
         buf = 0;
@@ -294,6 +295,7 @@ void LoadRingSetsFromTable(void);
 void FreeRingResources(void);
 void UnloadRingData(void);
 
+// Initializes radius scoring and ring types, then loads ring sets if the event names a table that opens.
 void InitRings(void) {
     InitializeRadiusScoreRings();
     LoadRingSetsFromTable();
@@ -397,6 +399,7 @@ void UpdateRingSet(void) {
     }
 }
 
+// Frees ring sets and rings first, then unloads each ring type and frees the type array.
 void ShutdownRings(void) {
     FreeRingResources();
     UnloadRingData();
@@ -497,6 +500,7 @@ void LoadRingSetsFromTable(void) {
     }
 }
 
+// Frees the ring set array and then the ring array, leaving the ring types for UnloadRingData.
 void FreeRingResources(void) {
     gRingSets.Free();
     gRings.Free();
