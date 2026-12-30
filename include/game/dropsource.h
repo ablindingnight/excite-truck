@@ -9,7 +9,9 @@
 struct Droplet {
     ValVec3 n;       // offset 0x0
     ValVec3 origin;  // offset 0xC
+    // First edge of the rain emission area. A random fraction of it offsets the starting point from origin.
     ValVec3 sv;      // offset 0x18
+    // Second edge of the rain emission area. Its random offset adds to the one along sv before the point is rotated.
     ValVec3 tv;      // offset 0x24
 };
 

@@ -14,6 +14,7 @@ struct EfxInfo {
     void LoadEffectFile(const char* car, s32 model, u32 flags);
     void SetupExhaustEffects(s32 model, u32 flags);
     ValueTable* node;  // offset 0x0
+    // Up to eight exhaust joint matrices in number order. Lookup stops at the first missing joint.
     ValMatrix* ex[8];  // offset 0x4
     s32 n;            // offset 0x24
 };

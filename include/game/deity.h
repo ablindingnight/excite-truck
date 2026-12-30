@@ -35,11 +35,13 @@ struct DState {
     f32 time;    // offset 0xC, the overlay lists it when flags & 2
     // The finish test uses total laps plus one. A backward crossing can reduce lap but never below zero.
     s32 lap;     // offset 0x10
+    // Physics time since finishTime. Used for the five-second lap panel test. IsTimedLap always returns zero.
     f32 lap_time;     // offset 0x14
     // Best lap time. A crossing with a lap time replaces a value at or below 0.1, otherwise it keeps the faster time.
     f32 best;    // offset 0x18
     // Duration of the last timed lap, even if it did not improve best.
     f32 last;    // offset 0x1C
+    // Qualifying value for start order. The comparison treats values below 1 as 100000 without changing this field.
     f32 qual;    // offset 0x20
     // Reset sets 1 on the grid. Ending the green-flag wait sets 0 and finishing sets 3.
     s32 mode;    // offset 0x24
@@ -123,7 +125,9 @@ public:
     f32 finishTime;        // offset 0x70
     // Higher values sort first among unfinished cars on the same lap. Queued crossings can override line position.
     s32 rank;              // offset 0x74
+    // Once all player cars finish, every car ignores further lap crossings and rank changes through SetRank.
     u8 locked;             // offset 0x78
+    // Set when this car reaches lap gTotalLaps + 1. Blocks further lap crossings even before the finish order locks.
     u8 finished;           // offset 0x79
     // Reset sets zero. Task managers ignore it for targets, lap checks and fallback respawn, which passes car 0's ai.
     s32 ai;                // offset 0x7C

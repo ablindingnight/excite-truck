@@ -87,9 +87,11 @@ struct GTextStyle {
         DrawColoredText(text, font, x, y, color, align, scale, z, gap_scale);
     }
     GTextFont* font;  // offset 0x0
+    // Packed text color. The named-font constructor starts at opaque white. The empty constructor leaves it unset.
     u32 color;        // offset 0x4
     // Draw passes these alignment bits to DrawColoredText. The named-font constructor starts at 9.
     int align;        // offset 0x8
+    // Multiplies the measured text width as well as scaling the draw. Profile text uses the smaller fit factor.
     f32 scale;        // offset 0xC
     f32 gap_scale;    // offset 0x10
 };

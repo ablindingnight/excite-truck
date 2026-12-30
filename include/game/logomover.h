@@ -27,6 +27,7 @@ struct LogoMotion {
 
     u8 active;     // offset 0x18
     s32 idx;       // offset 0x1C: this item's index in the menu
+    // Zero requests show, nonzero requests hide. Update changes group visibility only when vis differs from lastVis.
     s32 vis;       // offset 0x20
     s32 lastVis;   // offset 0x24
     s32 fromX;     // offset 0x28
@@ -133,6 +134,7 @@ public:
         }
     }
 
+    // Pending visibility and motion for the group. Update handles a jump before starting a queued move.
     LogoMotion m;  // offset 0x18
 };
 

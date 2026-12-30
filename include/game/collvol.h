@@ -19,6 +19,7 @@ class RigidBody;
 // (RigidDesc in rigid.h, collvol.cpp's box volume).
 struct BodyDesc {
     s32 kind;  // offset 0x0
+    // Byte size of the full description. After reading the common header the stream rewinds and maps this many bytes.
     s32 size;  // offset 0x4
 };
 struct RPacket;
@@ -75,6 +76,7 @@ public:
         }
         return 0;
     }
+    // Stays zero. Packet playback would OR the two car packets' flags, but is never enabled. Packing copies this field.
     s32 packet_flags;             // offset 0x4
     s32 draw_state_offset;             // offset 0x8 (draw-state offset)
     BodyDesc* desc;     // offset 0xC
@@ -91,6 +93,7 @@ public:
     ValMatrix mtx;           // offset 0x3C
     s16 hint[2];        // offset 0x6C
     ValMatrix world;         // offset 0x70
+    // Previous world transform for drawing between physics ticks. Reset makes both interpolation endpoints equal.
     ValMatrix prev;          // offset 0xA0
 };
 

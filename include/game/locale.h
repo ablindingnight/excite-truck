@@ -9,6 +9,7 @@ struct Unit {
     const char* sname;  // offset 0x4
     // Formatting multiplies by this factor. The UI unit instead adds it to widths when laying out images and controls.
     f32 conv;           // offset 0x8
+    // Decimal places for the converted value. Zero casts to an integer instead of rounding to a whole number.
     s32 precis;         // offset 0xC
 };
 

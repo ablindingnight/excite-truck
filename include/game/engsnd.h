@@ -32,6 +32,7 @@ struct EngineSample {
     f32 invRpm;      // offset 0x4
     FadeWindow rpm;      // offset 0x8
     FadeWindow throttle; // offset 0x1C
+    // Sample gain before the volume and fadeIn factors. Each update moves it at most 0.2 toward the target.
     f32 level;       // offset 0x30
 };
 
@@ -51,6 +52,7 @@ public:
     f32 otherVolume;          // offset 0x148
     f32 rpmFactor;            // offset 0x14C
     f32 rpm;                  // offset 0x150
+    // Each update closes 5% of the gap to one. The sample volume multiplier is 0.5 plus half this value.
     f32 fadeIn;               // offset 0x154
 };
 

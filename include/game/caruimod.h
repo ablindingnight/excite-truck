@@ -48,6 +48,7 @@ public:
 
     s32 index;            // offset 0x4
     CarUIModel* model;    // offset 0x8
+    // Target packed color. A newly loaded model starts at this color. Later changes restart the transition.
     u32 anim;             // offset 0xC
     // Pending chassis name. Update can request its .car file at once if unloaded. A swap waits more than 0.45 s.
     char carName[0x20];   // offset 0x10
@@ -72,11 +73,13 @@ public:
     s32 slot;            // offset 0xD8
     // Draw uses black fog for a silhouette and skips stunt shine while this is set. A completed load copies nextTint.
     u8 tint;              // offset 0xDC
+    // Garage and roll call request a black tint for a locked car. The preview takes the request when loading finishes.
     bool nextTint;          // offset 0xDD
     s32 unkE0;            // offset 0xE0
     // Track scenes load the sky. Other scenes load a background only in mode zero. Both draw mask 2 for a valid handle.
     s32 bg;               // offset 0xE4
     s32 tex;              // offset 0xE8
+    // Preview distance defaults to 6. An active view rectangle can override it using the smaller angular span.
     f32 dist;             // offset 0xEC
     // Camera position offset. The constructor passes no view to Init, so all three components stay zero.
     ValVec3 camOffset;        // offset 0xF0

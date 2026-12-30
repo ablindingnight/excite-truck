@@ -28,6 +28,7 @@ struct JoyStatus {
     // Sideways remote directions. Right maps to up, left to down, up to left and down to right.
     u32 dir;         // offset 0x40
     JoyInfo info;    // offset 0x44
+    // Remote acceleration scaled by 0.01 in (-Z, Y, -X) order. The trophy view uses it when info.b has bit 0x20.
     ValVec3 acc;     // offset 0x54
     u8 lowBattery;   // offset 0x60
 };

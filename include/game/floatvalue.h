@@ -27,6 +27,7 @@ public:
     // Display step divided by (high - low). SetFrac rounds to this interval and Inc and Dec snap to it.
     f32 step;      // offset 0x14
     f32* value;    // offset 0x18
+    // Decimal places from the unscaled step, capped at four. The only FloatValue uses step 1, so this stays zero.
     s32 decimals;  // offset 0x1C
 };
 

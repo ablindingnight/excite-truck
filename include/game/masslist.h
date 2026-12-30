@@ -25,6 +25,7 @@ struct MassSet {
     MassSet(void);
     MassVec pos;    // offset 0x0
     MassVec rot[3]; // offset 0x10 (rows)
+    // Both pose setters negate the quaternion vector part and keep w. An invalid position resets it to identity.
     MVec4 quat;     // offset 0x40
     MassVec vel;    // offset 0x50
     // Angular velocity exchanged with the solver. AddMassListCar seeds Z at 0.0001. An invalid position clears all
@@ -42,6 +43,7 @@ struct MassSet {
 // forces, normals and reference points alongside the controls.
 struct ContactSet {
     ContactSet(void);
+    // Travel for all four wheels. The body saves each old value first. The preview adds travel to the wheel height.
     MVec4 suspension_travel;             // offset 0x0
     // Wheel spin angles in radians. Each wheel takes its angle before the remainder modulo two pi is stored back.
     MVec4 wheel_angles;            // offset 0x10

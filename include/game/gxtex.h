@@ -17,6 +17,7 @@ struct GXTex {
     GXTlutObj tlut;     // offset 0x64
     // RGB565 palette for the base texture. Environment maps and lightmaps reject textures with a palette.
     u16* lut;           // offset 0x70
+    // Bytes to flush for the RGB565 palette, two per entry. The alpha palette has its own byte count.
     u32 lutSize;        // offset 0x74
     // Second texture object for alpha. Uses TLUT 1 with the indexed image or a separate I4 plane.
     GXTexObj obj2;      // offset 0x78
@@ -35,6 +36,7 @@ struct GXTex {
     // Replaces render mask 0x14E. zmode 7 sets bit 3, which selects two passes when gGroundModelBatching is off.
     u32 flags;          // offset 0xE0
     u8 alphaRef;        // offset 0xE4: alpha-compare reference (gndtex)
+    // Allocation owned by a mode 3 render target. Release frees this pointer and clears it.
     void* heap;         // offset 0xE8
     u32 lastFrame;      // offset 0xEC
     u32 uses;           // offset 0xF0

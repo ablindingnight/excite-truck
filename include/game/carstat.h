@@ -11,6 +11,7 @@ struct CarStat {
 
 // A chassis and its five displayed stats (carstats.cpp's table; garage and mroll read it).
 struct CarStats {
+    // Case-insensitive lookup key for the car's stat table. A missing match calls GamePanic.
     const char* chassis;  // offset 0x0
     CarStat stats[5];     // offset 0x4
 };

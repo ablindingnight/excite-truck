@@ -19,9 +19,12 @@ struct Video {
     // Per-frame plane textures. Drawing binds Y, Cr and Cb to maps 0, 3 and 4 and adds the alpha map when requested.
     VidTexSet tex[2];   // offset 0x0
     BinkFrameBuffers8011 info;  // offset 0x100
+    // Base address for freeing the video frames and offset textures. The first plane may start past this address.
     void* mem;          // offset 0x178
     u32 frameSize;      // offset 0x17C
+    // Luma offset texture width in padded eight-pixel columns and height in rows. They scale the Y plane lookup.
     u32 lumaOffsetTexSize[2];    // offset 0x180
+    // Chroma offset texture width in padded eight-pixel columns and height in rows. The lookup uses cWidth and cHeight.
     u32 chromaOffsetTexSize[2];  // offset 0x188
     GXTexObj lumaOffsetTex;      // offset 0x190
     GXTexObj chromaOffsetTex;    // offset 0x1B0

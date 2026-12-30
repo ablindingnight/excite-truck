@@ -33,6 +33,7 @@ struct EfxCar {
     f32 speed;       // offset 0x50
     f32 drive_throttle;         // offset 0x54
     f32 damage;       // offset 0x58
+    // Read by the smoke and fire effects. Shipped events never set 11 or 12; the ground fire manager stays null.
     s32 damage_state; // offset 0x5C
     s32 model_flags;         // offset 0x60
     s32 placement_serial;         // offset 0x64

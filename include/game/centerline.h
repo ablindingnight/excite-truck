@@ -57,6 +57,7 @@ struct IdealLineRes {
     int Count(void) const { return total >> 16; }  // points in the ring (total = count << 16)
     IdealPoint* Points(void) const { return points; }  // the ring's first point.
 
+    // Version 30 requires segSize to match sizeof(IdealPoint) and resSize to equal 0x30.
     ResHeader hdr;       // offset 0x0
     f32 len[4];          // offset 0x8 (per point type)
     u32 total;           // offset 0x18 (16.16)

@@ -7,6 +7,7 @@ public:
     // DynoTex entry storing a resource name, texture and ID. Draw looks up the texture by ID.
     struct Entry {
         char name[0x24];  // offset 0x0
+        // Texture handle for this id. Draw touches the first match and the destructor forgets each stored handle.
         long tex;         // offset 0x24
         int id;           // offset 0x28
     };
@@ -20,6 +21,7 @@ public:
     Entry* entries;      // offset 0x4
     int max;             // offset 0x8
     int count;           // offset 0xC
+    // Fallback handle for an unmatched id. It stays at -2 here, so a miss draws nothing.
     long current;        // offset 0x10
     unsigned char flip;  // offset 0x14
 };

@@ -19,6 +19,7 @@ public:
 
     u8* buf;          // offset 0x0
     s32 count;        // offset 0x4
+    // Byte stride between slot buffers and maximum load size. A nonpositive request uses the full resource size.
     s32 slotSize;     // offset 0x8
     LoadSlot* slots;  // offset 0xC
 };

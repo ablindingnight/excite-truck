@@ -37,6 +37,7 @@ struct VehicleInfo {
     s32 num_colors;         // offset 0x98
     s32 car_class;              // offset 0x9C
     u32 flags;              // offset 0xA0: 2 extreme, 4 shiny
+    // Mask copied to vehicle_groups. Positive group values set bits, negative values clear them and zero ends the list.
     u32 groups;             // offset 0xA4
 };
 

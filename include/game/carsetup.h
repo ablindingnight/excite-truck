@@ -57,6 +57,7 @@ struct CarSetup {
     // Each front wheel gets this times front_brake_bias and each rear wheel gets this times (1 - front_brake_bias).
     f32 brake;            // offset 0x120
     f32 speedSteering;    // offset 0x124
+    // Steering lock in radians. The mass list uses its sine for the two front steering limits.
     f32 wheelLock;        // offset 0x128
     ValVec3 modelOffset;  // offset 0x12C
 };
@@ -66,6 +67,7 @@ struct TweakMul {
     f32 mass;     // offset 0x0
     // Scales mx, my and mz. Reset sets 1. The mass_moment slider needs garage result 3, absent from the key map.
     f32 inertia;  // offset 0x4
+    // Scales peak power and torque. Reset sets 1. The power slider needs an unmapped garage result of 3.
     f32 engine;   // offset 0x8
     f32 drive;    // offset 0xC
     f32 bump;     // offset 0x10
