@@ -1454,6 +1454,7 @@ void SwapQuadtreeNodeBytes(QuadNode* tree, int i) {
     }
 }
 
+// Forwards the hit to the owning body when present, passing the force and contact point by address.
 void CollShape::OnHit(const RVec3& force, const RVec3& contact_point, int kind, void* c) {
     if (owner) {
         Body()->OnHit(&force, &contact_point, kind, c);
@@ -1598,6 +1599,7 @@ void SphereShape::GetBounds(RVec3* lo, RVec3* hi) const {
     AddScaledVec3(hi, c, e, 1.0f);
 }
 
+// Unused debug draw. Uses at least 0.2 for the radius at world_center. DrawDebugSphere ignores kRed.
 void SphereShape::DrawDebug(void) {
     f32 r = this->radius;
     r = MaxF(r, 0.2f);
@@ -1925,6 +1927,7 @@ void SetSphereGroupBox(CollShape* grp, OrientedBoxShape* box) {
     ((SphereGroup*)grp)->box_half.z = box->half.z;
 }
 
+// Returns the squared distance between two points by taking the dot product of their difference with itself.
 static inline f32 DistSq(const RVec3* a, const RVec3* b) {
     RVec3 d;
     SubtractVec3(&d, *a, *b);
@@ -2438,12 +2441,14 @@ void OrientedBoxShape::UpdatePosition(void) {
     AddVec3(&this->pose.pos, this->pose.pos, f->pos);
 }
 
+// Creates a RAGD shape for the supplied particle system and radius, initially selecting all particles.
 RagdollShape::RagdollShape(const ValMatrix* frame, PSys* strip, CollVolume* owner, f32 r)
     : CollShape(frame, owner, 'RAGD', 1.0f, 1.0f) {
     this->particle_system = strip;
     SetParams(r, 0, -1);
 }
 
+// Stores the radius and particle range for the sphere-group box push. The end is exclusive and -1 means all remaining.
 void RagdollShape::SetParams(f32 r, u32 a, u32 b) {
     radius = r;
     first_particle = a;
@@ -2873,6 +2878,7 @@ SolGroup* LoadSolFile(const char* name) {
     return group;
 }
 
+// Sets the enabled flag on every static collision object in the supplied group.
 void EnableAllStaticColl(SolGroup* group) {
     for (int i = 0; i < group->count; i++) {
         group->items[i]->enabled = 1;
@@ -2923,12 +2929,14 @@ void StaticCollObject::DropToGround(void) {
     }
 }
 
+// Notifies listeners that this static collision object was added only if it has a node.
 void StaticCollObject::NotifyAdded(void) {
     if (node) {
         NotifyListenersObjectAdded(this);
     }
 }
 
+// Notifies listeners of removal only for a static collision object with a node.
 void StaticCollObject::NotifyRemoved(void) {
     if (node) {
         NotifyListenersObjectRemoved(this);

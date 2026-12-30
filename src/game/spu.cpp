@@ -422,6 +422,7 @@ int QuitSpu(int phase, int mode) {
 
 void SetRemoteSpeakerVolume(int channel, float volume);
 
+// Copies the current WPAD speaker volume into the remote speaker volume slots for channels 0 through 3.
 void SpuApplySpeakerVolume(void) {
     for (int i = 0; i < 4; i++) {
         SetRemoteSpeakerVolume(i, GetWpadSpeakerVolume());
@@ -563,6 +564,7 @@ int CacheSetSfx0Entry(ResEntry* entry, u32 type, ResourceSet*, void*) {
     return 1;
 }
 
+// Records and loads the set, then caches samples by resident entry name until a cache load fails.
 void LoadSpuSampleSet(const char *name) {
     SafeStrCopy(gSpuPackageNames[gSpuPackageCount++], name, 0x20);
     LoadResourceSetNow(name);
@@ -579,6 +581,7 @@ void SpuCacheSample(const char *package, const char *sample) {
     }
 }
 
+// Records and loads the package, then caches resident SFX0 entries until a cache load fails.
 void LoadSpuPackage(const char *name) {
     SafeStrCopy(gSpuPackageNames[gSpuPackageCount++], name, 0x20);
     LoadResourceSetNow(name);

@@ -57,6 +57,7 @@ void FreeStreamBankManager(void) {
 
 int LoadStreamBank(const char* name) { return gStreamBank->LoadBank(name); }
 
+// Passes the bank ID to the current stream bank's unload method between two DebugPrint calls.
 void UnloadAudioBank(s32 bank) {
     DebugPrint("+StrmUnloadBank");
     gStreamBank->UnloadBank(bank);
@@ -68,6 +69,7 @@ void StrmPlayBankSample(s32 a, s32 b, s32 c) { gStreamBank->PlaySample(a, b, c);
 // C name: spubank.cpp calls it with a float and it takes an int, which links only under C: the original was C here.
 extern "C" void StrmSetBankPauseVolume(s32 a) { gStreamBank->SetPauseVolume(a); }
 
+// Discards the console type and always constructs a null stream bank.
 StrmBank* CreateNullStreamBank(void) {
     OSGetConsoleType();
     DebugPrint("StrmBank: creating 'null' manager");

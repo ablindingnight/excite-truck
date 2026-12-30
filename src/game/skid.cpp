@@ -97,6 +97,7 @@ void ShutdownSkidMarks(void) {
     }
 }
 
+// Resets skid strip counts and per-wheel slots only when skid marks are ready.
 void ResetSkidMarks(void) {
     if (gSkidMarksReady) {
         ResetSkidSlots();
@@ -166,6 +167,7 @@ int LoadTerrainSkidData(void) {
     return gSkidTypeCount > 0;
 }
 
+// Calls gxForgetTexture once per loaded skid type.
 void ForgetSkidTextures(void) {
     for (int i = 0; i < gSkidTypeCount; i++) {
         gxForgetTexture(gSkidTypes[i].tex);

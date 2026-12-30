@@ -784,6 +784,7 @@ u32 PackChoice(s32 vehicle, s32 trim, s32 extreme) {
     return (extreme << 16) | (trim << 8) | vehicle;
 }
 
+// Reads vehicle and trim from the two low bytes in order and tests the third byte for extreme mode.
 void UnpackChoice(u32 packed, s32* vehicle, s32* trim, bool* extreme) {
     *vehicle = packed & 0xFF;
     *trim = (packed >> 8) & 0xFF;

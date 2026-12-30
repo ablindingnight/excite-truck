@@ -201,6 +201,7 @@ EngineSmokeMan::EngineSmokeMan(void) {
     InitFire();
 }
 
+// Destroys the engine fire, heavy smoke and light smoke particle systems in that order.
 EngineSmokeMan::~EngineSmokeMan(void) {
     DestroyParticleSystem(fire);
     DestroyParticleSystem(heavy);
@@ -337,6 +338,7 @@ void EngineSmokeMan::InitFire(void) {
     fire = CreateParticleSystem(&e, "engine fire smoke", gSmokeTextureName);
 }
 
+// Creates the light and dark exhaust systems, then resets the car records and reloads their counts.
 ExhaustSmokeMan::ExhaustSmokeMan(void) {
     InitLight();
     InitDark();
@@ -526,18 +528,21 @@ void MiscSmokeMan::InitLarge(void) {
     large = CreateParticleSystem(&e, "large fire smoke", gSmokeTextureName);
 }
 
+// Creates the radiator smoke emitter, initializes each car's smoke points and clears the current point selections.
 RadiatorSmokeMan::RadiatorSmokeMan(void) {
     InitEmitter();
     InitCars();
     Reset();
 }
 
+// Deletes the radiator car array, clears its pointer and destroys the smoke emitter.
 RadiatorSmokeMan::~RadiatorSmokeMan(void) {
     delete[] cars;
     cars = 0;
     DestroyParticleSystem(emitter);
 }
 
+// Clears each effects car's current radiator smoke point without discarding the available points.
 void RadiatorSmokeMan::Reset(void) {
     for (int i = 0; i < GetEfxCarCount(); i++) {
         cars[i].cur = 0;

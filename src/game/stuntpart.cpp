@@ -590,6 +590,7 @@ void ApplyStuntFog(int idx) {
     p->ApplyFog(GetEfxCar(idx));
 }
 
+// Restores fog color, range parameters and enable state from the snapshot shared with UI stunt drawing.
 void RestoreStuntFog(void) {
     SetFogColor(gSavedStuntFog.color);
     StoreAndSetFogRange(gSavedStuntFog.a, gSavedStuntFog.b, gSavedStuntFog.c);
@@ -600,6 +601,7 @@ void SetMenuParticleTimeStep(f32 t) { MenuParticlePreUpdate(t); }
 
 void UpdateMenuParticles(void) { MenuParticlePostUpdate(); }
 
+// Begins menu particles, installs a new StuntEmitters instance and then sorts the particle systems.
 void InitUIStuntEmitters(void) {
     BeginMenuParticles();
     gStuntEmittersPtr = new ("uistuntpart") StuntEmitters;
@@ -637,6 +639,7 @@ void SetStuntFog(f32 z, u32 color) {
     StoreAndSetFogRange(z, 1000.0f + z, 1.0f);
 }
 
+// Restores fog color, range parameters and enable state from the snapshot shared with in-game stunt drawing.
 void RestoreUIStuntFog(void) {
     SetFogColor(gSavedStuntFog.color);
     StoreAndSetFogRange(gSavedStuntFog.a, gSavedStuntFog.b, gSavedStuntFog.c);

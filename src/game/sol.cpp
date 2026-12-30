@@ -38,6 +38,7 @@ public:
         head = 0;
         gSolCellCount++;
     }
+    // Deletes the child array when present, recursively destroying the subtrees.
     ~QuadTree(void) {
         if (children) {
             delete[] children;
@@ -212,6 +213,7 @@ void FlattenSolQuadTree(QuadTree* t, int depth, int i) {
     }
 }
 
+// Zeros the static collision cell and entry counts and clears the quadtree flattening state.
 void ResetSolTables(void) {
     gSolCellCount = 0;
     gSolEntryCount = 0;

@@ -46,6 +46,7 @@ void DrawShadowCasters(void);
 void AddShadowCaster(AnimObj* c);
 void StoreStaticShadow(const char* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius);
 
+// Clears the caster count, initializes storage for 128 static shadows and sets the shadow color to 0x50000000.
 void InitShadowVolumes(RaceSetup*) {
     ClearShadowVolumes();
     InitializeStaticShadows();

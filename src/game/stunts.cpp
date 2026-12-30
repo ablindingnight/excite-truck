@@ -261,6 +261,7 @@ public:
     virtual s32 MinThresh(void) const { return ranks.First(); }  // 0x74
     virtual s32 MaxThresh(void) const { return ranks.Last(); }  // 0x78
     virtual s32 Type(void) const = 0;  // 0x7C
+    // Requests a HUD popup only when the tracker has none, keeping any current handle.
     virtual void Show(void) {    // 0x80
         if (!popup) {
             popup = hud->Alloc();
@@ -373,6 +374,7 @@ public:
         stuntDist = 0.0f;
         Hide();
     }
+    // Calls Finish only for a positive tracked distance, leaving the scoring threshold to Finish.
     virtual void Stop(const CarBody* rc) {
         if (distance > 0.0f) {
             Finish(rc);
@@ -557,12 +559,14 @@ inline void TimedTracker::StopTimed(const CarBody* race_car, int achievement) {
 }
 inline void AirTracker::Stop(const CarBody* race_car) { StopTimed(race_car, 3); }
 
+// Requests a single play by setting start and clearing loop and stop.
 inline void PlaySound(GameSound* sound) {
     sound->start = 1;
     sound->loop = 0;
     sound->stop = 0;
 }
 
+// Sets loop and start and clears stop. The only caller skips this because the drift sound stays null.
 inline void LoopSound(GameSound* sound) {
     sound->stop = 0;
     sound->loop = 1;
@@ -614,6 +618,7 @@ public:
         return sliding;
     }
     virtual s32 Type(void) const { return kStuntDrift; }
+    // Deletes the drift sound if present. The constructor here leaves it null.
     virtual ~DriftTracker(void) {
         if (snd) {
             delete snd;
@@ -794,6 +799,7 @@ public:
     CloseCallTracker(StuntFactory* h, int c, struct CountSound* cs);
     virtual const char* Label(void) const { return GetLocalizedString(gStuntLabels[Type()]); }
     virtual s32 Type(void) const { return kStuntTreeRun; }
+    // Deletes the close call tracker sound if the constructor supplied one.
     virtual ~CloseCallTracker(void) {
         if (snd) {
             delete snd;
@@ -975,6 +981,7 @@ class ThrowTracker : public CountTracker {
 public:
     ThrowTracker(StuntFactory* h, int c);
     virtual s32 Type(void) const { return kStuntCarThrow; }
+    // Initializes the count tracker, then clears the throw sequence handle and active flag.
     virtual void Init(void) {
         CountTracker::Init();
         handle = 0;
@@ -1042,6 +1049,7 @@ public:
         jumps = 0;
         unreportedJumps = 0;
     }
+    // Sets jumped on a jump boost award. Rate counts the jump and clears the flag.
     virtual void Award(f32 v, CarBody* rc, int kind) {
         if (kind == kAwardJumpBoost) {
             jumped = 1;
@@ -1142,6 +1150,7 @@ public:
             AchievementsAdd(7, n);
         }
     }
+    // Scores the current rank and hides the popup even when active hit magnitude is zero. Rank still calls Value.
     virtual void Crash(const CarBody* rc) {
         f32 pts = Points(Rank());
         Score(&pts);
@@ -1197,6 +1206,7 @@ public:
     virtual s32 Value(void) const { return Round(value); }
     virtual int Kind(void) const = 0;            // 0x94
     virtual void Set(f32 v) { value = v; }  // 0x98
+    // Initializes the base tracker, hides any popup and sets the pending value to -999.0f.
     virtual void Init(void) {
         Tracker::Init();
         Hide();
@@ -1218,6 +1228,7 @@ public:
         return pts;
     }
     virtual void Crash(const CarBody* rc) {}
+    // Replaces the pending value only when both the car index and the tracker's award kind match.
     virtual void Award(f32 v, CarBody* race_car, int kind) {
         if (car2 == race_car->index && kind == Kind()) {
             value = v;
@@ -1336,6 +1347,7 @@ class RingTracker : public CountTracker {
 public:
     RingTracker(StuntFactory* h, int c);
     virtual s32 Type(void) const { return kStuntRing; }
+    // Deletes the ring sound if present. AI cars start with no ring sound.
     virtual ~RingTracker(void) {
         if (snd) {
             delete snd;
