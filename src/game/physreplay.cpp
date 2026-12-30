@@ -238,7 +238,7 @@ int Replay::LockFrames(u8** frame_before, u8** frame_after, f32* t, s32 time) {
     return 1;
 }
 
-// Calls the empty Unlock hook for the frame at the requested time and its successor.
+// From the first frame, steps (time - start) / 6 slots and calls the empty Unlock on that handle and the next.
 void Replay::UnlockHandles(s32 time) {
     u32 i = GetFrameIndexAt(time);
     s32 handle = GetFrame(i)->handle;
