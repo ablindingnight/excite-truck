@@ -37,6 +37,7 @@ struct SpringWall {
 public:
     int Ramping(void);
     void Apply(SpringCar* car, RVec3* acc);
+    // Tests for a vacant wall slot by checking the owner pointer, independent of the ramp timer.
     bool Free(void) const { return owner == 0; }
     void Set(CollShape* w, SpringCar* car, const RVec3* other);
 

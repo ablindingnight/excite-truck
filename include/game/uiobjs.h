@@ -63,6 +63,7 @@ public:
         }
         return -1;
     }
+    // Returns a pointer into the image definitions by index. The four callers check FindImage first.
     UIImageDef* Image(int i) { return &images.data[i]; }
     // Returns the first font index with this name (any case), or -1. Only GetStyle and SetStyle, unused, call it.
     int FindFont(const char* name) {

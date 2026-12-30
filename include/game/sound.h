@@ -13,10 +13,14 @@
 // pitch, volume and spatial controls.
 class Sound {
 public:
+    // Constructs the device interface without starting playback or assigning a mixer voice.
     Sound(void) {}
+    // Adds no cleanup after the device destructor has run. VoiceSound releases its own handles and streams.
     virtual ~Sound(void) {}
+    // Deletes the NullSound on release. The shipped mixer uses VoiceSound's own Destroy instead.
     virtual void Destroy(void) { delete this; }
     virtual int IsValid(void) = 0;
+    // NullSound returns failure, so collision playback skips Play and slot advance. The shipped mixer uses VoiceSound.
     virtual int Rebind(const char* name) { return 0; }
     virtual void Play(void) = 0;
     virtual void PlayLooped(void) = 0;
@@ -29,13 +33,18 @@ public:
     virtual int Has3D(void) = 0;
     virtual void SetPan(f32 v) = 0;
     virtual void SetDepth(f32 v) = 0;
+    // NullSound ignores parameter 0. The shipped VoiceSound stores it and the preview setter is unused.
     virtual void SetParam0(f32 v) {}
+    // Ignores the initial zero for parameter 1 on NullSound. The shipped VoiceSound stores it.
     virtual void SetParam1(f32 v) {}
+    // Ignores the initial zero for parameter 2 on NullSound. The shipped VoiceSound stores it.
     virtual void SetParam2(f32 v) {}
+    // NullSound ignores the remote mask. With the shipped mixer, GameSound passes it to VoiceSound for storage.
     virtual void SetRemotes(u32 mask) {}
     virtual void Set3D(const ValVec3* vel, const ValVec3* pos) = 0;
     virtual void vf58(void) = 0;
     virtual void Event(s32* ev) = 0;
+    // Returns zero for NullSound despite its timeout. The shipped mixer reads the length from VoiceSound.
     virtual f32 GetLength(void) { return 0.0f; }
 };
 
@@ -49,6 +58,7 @@ public:
     virtual ~GameSound(void);
     virtual void Update(Listener* listeners, int n);
     virtual void Apply(Listener* l, int n);
+    // Leaves the volume cull result intact for ordinary 2D sounds without testing the listeners.
     virtual void PreUpdate(const Listener* l, int n) {}
 
     void Cull(Listener* listeners, int n);
@@ -149,6 +159,7 @@ public:
 class Sound3D : public GameSound {
 public:
     Sound3D(const char* name, int cls, ValVec3* vel, ValVec3* pos);
+    // Leaves position and velocity alone. GameSound removes the sound and releases its device only if one exists.
     virtual ~Sound3D(void) {}
     virtual void Update(Listener* listeners, int n);
     virtual void PreUpdate(const Listener* listeners, int n);
@@ -173,6 +184,7 @@ public:
 class Sound2D : public GameSound {
 public:
     Sound2D(const char* name, int cls);
+    // Adds no cleanup for pan or depth. GameSound removes the sound from the manager only if it has a device.
     virtual ~Sound2D(void) {}
     virtual void Update(Listener* listeners, int n);
 

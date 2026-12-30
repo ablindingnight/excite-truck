@@ -10,12 +10,14 @@ public:
     Timer(f32 duration);
     f32 Now(void) const;
     f32 Progress(void) const;
+    // Restarts the interval at the physics time. The zero-duration crush win timer never becomes active.
     void Start(void) { start = Now(); }
     // Returns true from the start time up to, but excluding, the end of the duration in physics seconds.
     int Active(void) const {
         f32 t = Now() - start;
         return t >= 0.0f && t < len;
     }
+    // Sets the start to -999 seconds so the timer reads as expired without changing its duration.
     void Clear(void) { start = -999.0f; }
 
     // Duration in physics seconds. Active excludes the end and Progress clamps the elapsed fraction to [0, 1].

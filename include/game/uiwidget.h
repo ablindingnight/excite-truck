@@ -28,13 +28,18 @@ public:
     UIWidget(int l, int t, int r, int b, int k);
     UIWidget(struct UIDesc* desc);
     virtual ~UIWidget(void);
+    // Does no widget setup on open. The window can still mark the widget's animation for a fade.
     virtual void Open(void) {}             // 0x0C
+    // Leaves the widget's resources intact when the window closes its widgets in reverse order.
     virtual void Close(void) {}             // 0x10
+    // Leaves the assigned window and group unchanged after the widget joins the window.
     virtual void OnAddedToWindow(void) {}             // 0x14
+    // Unused focus id. No shipped widget passes CanFocus here, and -1 would miss the sole request for zero.
     virtual int FocusId(void) { return -1; }  // 0x18
     virtual void MoveTo(int x, int y);       // 0x1C: move to (x, y)
     virtual void MoveBy(int x, int y);     // 0x20: move by (dx, dy)
     virtual void DrawCanvas(void*);       // 0x24
+    // Draws nothing for widgets such as UIHotKey. The window still handles any fade around the call.
     virtual void Draw(void) {}             // 0x28
     virtual void PreDraw(void) {}             // 0x2C
     virtual void Slot30(void) {}             // 0x30

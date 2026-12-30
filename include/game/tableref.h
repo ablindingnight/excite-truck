@@ -6,6 +6,7 @@
 // Named value node lookup used by LoadTuning and LoadTrackObjects. If the arena bound
 // table yields no node, it tries the arena event node.
 struct TableRef {
+    // Unused default table reference. Starts with a null node and leaves the other word untouched.
     TableRef(void) { node = 0; }
     TableRef(const char* what, const char* name);
     ~TableRef(void);

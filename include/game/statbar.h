@@ -36,7 +36,9 @@ public:
         ReleaseGTextFont(font);
         font = 0;
     }
+    // Leaves the selected stat and caption font in place when the custom control closes.
     virtual void Exit(void) {}
+    // Does no per-frame calculation. Draw reads the value and chooses a caption level only when index is nonnegative.
     virtual void Update(void) {}
     // For a nonnegative index, draws the localized caption for the stat level, adjusting for small captions.
     virtual void Draw(void) {

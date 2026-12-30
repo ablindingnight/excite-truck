@@ -399,6 +399,7 @@ public:
     virtual const char* DynoName(void);
     virtual RVec3* Position(void) { return &pose.pos; }
     virtual int IsEnabled(void) { return enabled; }
+    // Posts physics event 0xC with the object id and new setting only when enabled changes, then stores it.
     virtual void SetEnabled(u32 on) { SetStaticCollEnabled(this, on); }
     // Forwards the surface to the collision shape if one is attached.
     virtual void SetSurface(int surface) {

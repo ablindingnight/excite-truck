@@ -30,6 +30,7 @@ struct CollisionMessage {
     // Car index used for the effect hint and debris. A second car gets its own message with the velocity reversed.
     s32 car;         // offset 0x30
     s32 kind;        // offset 0x34: the surface
+    // Leaves the impact fields unset until collision response fills the message for the first car.
     CollisionMessage() {}
 };
 

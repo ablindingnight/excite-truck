@@ -11,7 +11,9 @@ struct ModelInfo;
 // Track object passed to the model handler selected by type. Carries the model,
 // position, rotation and handler data starting at param0.
 struct TObj {
+    // Unused track graph accessor. Gives handlers writable data starting at param0 for operations such as swapping.
     void* Data(void) { return &param0; }  // the handler's data (0x2C on)
+    // Returns a read-only pointer to the first handler word for the unused track graph's model builders.
     const void* Data(void) const { return &param0; }
 
     s32 kind;         // offset 0x0 (1: it has a handler)

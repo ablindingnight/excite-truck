@@ -7,6 +7,7 @@ extern "C" {
 double sqrt(double x);
 }
 
+// Converts the float to double for sqrt and narrows the square root back to a float.
 static inline f32 SqrtF(f32 v) { return (f32)sqrt(v); }
 
 #endif

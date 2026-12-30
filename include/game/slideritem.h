@@ -5,6 +5,7 @@
 
 // SliderItem's float limits. The MenuItem overload copies their bits into arg0 and arg1.
 struct MenuRange {
+    // Unused default range constructor. Leaves both slider limits unset until a range is assigned.
     MenuRange(void) {}
     // Unused two-float overload. Keeps a as the low limit and b as the high limit without sorting them.
     MenuRange(f32 a, f32 b) {

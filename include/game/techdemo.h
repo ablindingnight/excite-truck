@@ -5,6 +5,7 @@
 
 class TriggerMaster {
 public:
+    // Adds no cleanup after the zone trigger master removes its physics listener and frees the zone bounds.
     virtual ~TriggerMaster(void) {}
     virtual void Draw(void) = 0;
 };

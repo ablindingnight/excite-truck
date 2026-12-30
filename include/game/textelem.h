@@ -9,6 +9,7 @@
 
 // Text element (0x20).
 struct TextElem : ElemBase {
+    // Parses a matching text node into layout position, justification, scale, color and default text.
     void Read(ValueNode* n) { Parse(n); }
     void Parse(ValueNode* node);  // ovlayout: reads a text element
     void DrawElement(const char* text) const;

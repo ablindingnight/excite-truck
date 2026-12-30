@@ -9,6 +9,7 @@
 class StatsTable : public UITable {
 public:
     StatsTable(void);
+    // Leaves the statistics cell buffer, offsets and widths for the UITable destructor to free.
     ~StatsTable(void) {}
     void Refresh(void);
     void Show(s32 event);

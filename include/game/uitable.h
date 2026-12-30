@@ -28,6 +28,7 @@ public:
     void SetVisible(int n);
     void SetPage(int page_index);
     void SetSel(int selection);
+    // Returns the used row count that the records screen wraps through, independent of table capacity.
     int Rows(void) const { return used; }
 
     // Row storage. Each cell starts with a flag byte followed by the text, and At returns the flag address.

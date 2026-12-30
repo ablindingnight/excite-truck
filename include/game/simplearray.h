@@ -35,10 +35,15 @@ struct SimpleArray {
         return *this;
     }
     int Count(void) const { return count; }
+    // Tests whether n more elements would fit, allowing an exact fit and defaulting to one element.
     int HasRoom(int n = 1) const { return count + n <= cap; }
+    // Returns a writable pointer to slot i without checking how many elements are in use.
     T* At(int i) { return &data[i]; }
+    // Indexes the backing array by reference, so callers can replace an element without changing count.
     T& operator[](int i) { return data[i]; }
+    // Unused pickup helper. Returns the last counted element by reference without checking for an empty array.
     T& Back(void) { return *At(count - 1); }
+    // Resets the count without destroying any elements or releasing their storage.
     void Clear(void) { count = 0; }
     // The next free slot, for the caller to fill.
     T* Add(void) { return &data[count++]; }
@@ -69,6 +74,7 @@ struct SimpleArray {
             count--;
         }
     }
+    // Drops the last counted element without moving another into its place. An empty array stays empty.
     void RemoveLast(void) { RemoveAt(Count() - 1); }
     // Removes the first match, moving the last element into any gap. A missing value leaves the array unchanged.
     void Remove(const T& v) {
@@ -86,6 +92,7 @@ struct SimpleArray {
 // N elements stored in the object itself.
 template <class T, int N>
 struct FixedSimpleArray : SimpleArray<T> {
+    // Starts the array empty with room for N elements in its own storage.
     FixedSimpleArray(void) : SimpleArray<T>(storage, N) {}
     T storage[N];  // offset 0xC
 };
@@ -93,7 +100,9 @@ struct FixedSimpleArray : SimpleArray<T> {
 // n elements on the heap, owned.
 template <class T>
 struct DynamicSimpleArray : SimpleArray<T> {
+    // Allocates n elements under the supplied tag or dsa_buf and saves the original pointer for deletion.
     DynamicSimpleArray(int n, const char* tag = "dsa_buf") : SimpleArray<T>(new (tag) T[n], n) { alloc = this->data; }
+    // Deletes the entire allocated array, even when its current count is zero.
     ~DynamicSimpleArray(void) { delete[] alloc; }
     // Returns the unused end to the stack allocator, where the array is the newest block.
     void Shrink(void) {
