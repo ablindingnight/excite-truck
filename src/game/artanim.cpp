@@ -643,6 +643,7 @@ int HandleArtTimingKey(int key) {
     return 0;
 }
 
+// Allocates an ArtList sized for n entries and takes the current physics time as the starting time.
 ArtAnimManager::ArtAnimManager(int n) {
     list = new ("anim_list") ArtList(n);
     t = gPhysicsTime;

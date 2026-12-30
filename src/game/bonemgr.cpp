@@ -168,6 +168,7 @@ void InitializeBoneManager(void) {
     gBoneIdentityMatrix.Identity();
 }
 
+// Deletes the global bone manager and sets its pointer to null.
 void FreeBoneMgr(void) {
     delete gBoneManager;
     gBoneManager = 0;
@@ -202,11 +203,13 @@ BoneCmd* NewBoneVectorCmdWithWords(int start, const ValVec3* v, int n, int wstar
     return m->NewCmd(start, v, n, sizeof(RVec3), 0, words);
 }
 
+// Builds a bone command at start with a copy of n vectors, the matrix flag clear and no extra words.
 BoneCmd* NewBoneVectorCmd(int start, const ValVec3* v, int n) {
     BoneMgr* m = gBoneManager;
     return m->NewCmd(start, v, n, sizeof(RVec3), 0, 0);
 }
 
+// Builds a bone command at start with a copy of n matrices, the matrix flag set and no extra words.
 BoneCmd* NewBoneMatrixCmd(int start, const ValMatrix* v, int n) {
     BoneMgr* m = gBoneManager;
     return m->NewCmd(start, v, n, sizeof(ValMatrix), 1, 0);

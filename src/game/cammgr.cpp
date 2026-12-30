@@ -100,6 +100,7 @@ extern f32 gCamZoomTimers[kRaceCarSlots];
 extern u8 gCrashCameraActive;
 extern f32 gCameraFarPlane;
 
+// Resets the supplied camera shake state in place and returns the same pointer.
 CamShake* InitCamShake(CamShake* p) {
     ResetCamShake(p);
     return p;
@@ -153,6 +154,7 @@ void ApplyCamShake(CamShake* s, ValVec3* out, const ValVec3* from, const ValVec3
     AddVec3(out, *from, v);
 }
 
+// Resets the supplied FunkyFov state in place and returns the same pointer.
 FunkyFov* InitFunkyFov(FunkyFov* p) {
     ResetFunkyFov(p);
     return p;
@@ -855,6 +857,7 @@ void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 ang
     PSVECCrossProduct(&rec->rot.y, &rec->rot.z, &rec->rot.x);
 }
 
+// Offsets from the first ideal point at t = 0, snaps to ground and raises the camera by 2. Uses angle 2.088.
 void InitFixedCameraFrame(void) {
     IdealFollower f(0, 0);
     BuildFixedCameraFrame(&gFixedCameraFrame, f.line->Points(), 0.0f, 2.088f);
@@ -1125,6 +1128,7 @@ void CalculateCameraPose(int idx, int type, ValMatrix* pose, f32* fov) {
     *fov = c.fov;
 }
 
+// Queues the next mode for the given view and updates the cycle request only for view zero.
 void SetCameraNextMode(s32 mode, int view_index, u8 cycle_request) {
     GetCameraRecord(view_index)->nextMode = mode;
     SetPrimaryCameraCycleRequest(view_index, cycle_request);

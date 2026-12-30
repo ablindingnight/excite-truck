@@ -81,6 +81,7 @@ namespace {
 class IntStatHandler : public StatHandler {
 public:
     IntStatHandler(u32 type, const struct StatDesc* d);
+    // Deletes and clears each non-null integer record pointer, best and best2.
     virtual ~IntStatHandler(void) {
         SafeDelete(best);
         SafeDelete(best2);
@@ -108,6 +109,7 @@ namespace {
 class RealStatHandler : public StatHandler {
 public:
     RealStatHandler(u32 type, const struct StatDesc* d);
+    // Deletes and clears each non-null real record pointer, best and best2.
     virtual ~RealStatHandler(void) {
         SafeDelete(best);
         SafeDelete(best2);
@@ -214,6 +216,7 @@ inline void RecordsAnimation::Reset(void) {
 
 // The popup queue: head and the link to append at.
 struct PopupQueue {
+    // Starts an empty popup queue with tail pointing at the head link for the first insertion.
     PopupQueue(void) {
         tail = &head;
         head = 0;
@@ -256,11 +259,13 @@ StatsModule* gStatsModule;
 
 #define Disabled() (OptE3Demo() || IsTutorialTaskActive())
 
+// Returns the low two setup flag bits for an active car or -1 for an inactive car.
 static inline int CarSlot(int car) {
     CarInfo* car_info = GetCarInfo(car);
     return car_info->active ? (car_info->setup.flags & 3) : -1;
 }
 
+// Reads the slot's awardsOff flag for an active car and treats an inactive car as having awards off.
 static inline u8 CarOff(StatsModule* m, int car) {
     int slot = CarSlot(car);
     return slot >= 0 ? m->awardsOff[slot] : 1;
@@ -815,6 +820,7 @@ inline StatsModule::~StatsModule(void) {
     handlers.Clear();
 }
 
+// Deletes the stats module and clears the global pointer.
 void FreeStatsModule(void) {
     delete gStatsModule;
     gStatsModule = 0;
@@ -902,6 +908,7 @@ void PushAwardIntStat(StatType type, int car, long v) {
     }
 }
 
+// Calls GamePanic when a handler has no override for integer stats.
 int StatHandler::PushInt(long v) {
     GamePanic("StatHandler: data type \"int\" is not accepted here!");
     return 0;
@@ -926,6 +933,7 @@ void PushStatReal(StatType type, int car, f32 v) {
     }
 }
 
+// Calls GamePanic when a handler has no override for real stats.
 int StatHandler::PushReal(f32 v) {
     GamePanic("StatHandler: data type \"real\" is not accepted here!");
     return 0;

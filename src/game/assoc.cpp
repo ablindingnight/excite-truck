@@ -14,6 +14,7 @@ static AssocEntry gAssocEntries[16];
 s32 gAssocEntryCount;
 s32 lbl_8055E8DC;  // written, never read
 
+// Resets the count without clearing the entries. Also zeros lbl_8055E8DC, which has no reader.
 void ResetAssocEntries(void) {
     gAssocEntryCount = 0;
     lbl_8055E8DC = 0;

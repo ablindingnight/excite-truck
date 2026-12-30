@@ -413,6 +413,7 @@ void ShutdownCarBodyModule(void) {
     FreeMassList();
 }
 
+// Creates the car element manager first and the gear manager second.
 void CreateCarManagers(void) {
     CreateCarElemMgr();
     CreateCarGearMgr();
@@ -1609,6 +1610,7 @@ void CarBody::PreStep(void) {
 void CarBody::PostStep(void) {
     UpdateFlappingParts(); }
 
+// Copies all four wheel values from MVec4 to GVec4, taking the last value from W().
 static inline void ReadWheelVector(GVec4& dst, MVec4 s) {
     RVec3 p(s.x, s.y, s.z);
     dst.Set(p.x, p.y, p.z, s.W());
@@ -2616,6 +2618,7 @@ f32 CarBody::GetBounceZ(void) { return 0.0f; }
 extern "C" {
 f32 fn_8018AE54(CarBody*) { return 0.0f; }
 
+// Returns a shared zero vector for every car. The only caller stores its magnitude in an unread global.
 RVec3* fn_8018AE5C(CarBody*) {
     static RVec3 s;
     return &s;
@@ -2676,6 +2679,7 @@ s32 CarBody::GetGear(void) { return gCarGears[index].gear; }
 
 u32 CarBody::GetGearCount(void) { return gCarGears[index].count; }
 
+// Applies the hit through RigidBody, then records the current physics time as the car's last hit time.
 void CarBody::OnHit(const RVec3* a, const RVec3* b, int c, void* d) {
     RigidBody::OnHit(a, b, c, d);
     last_hit_time = PhysicsTime();

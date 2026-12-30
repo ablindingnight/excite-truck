@@ -411,6 +411,7 @@ void CalculateCameraPoseFromCarFrame(CamRec* cr) {
     cr->fov = DegToRad(fovv);
 }
 
+// Copies the saved pose and field of view back into the active camera record.
 void RestoreSavedCameraPose(CamRec* cr) {
     cr->pose = cr->saved;
     cr->fov = cr->saved_fov;

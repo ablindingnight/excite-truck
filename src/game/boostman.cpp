@@ -48,6 +48,7 @@ struct BoostVtx {
 };
 
 struct BoostArea {
+    // Starts with null bound and vertex pointers. No event type enables the boost manager that owns these areas.
     BoostArea(void) {
         bound = 0;
         verts = 0;
@@ -83,6 +84,7 @@ struct BoostAreaArray : SimpleArray<BoostArea> {
 };
 
 struct PlayerBoost {
+    // Sets car and last to -1 and clears the flag, colors and timer. No event type enables this boost manager.
     void Reset(void) {
         car = -1;
         Clear();
@@ -112,6 +114,7 @@ class BoostMan;
 void RenderBoostArea(BoostArea* area, u32 color);
 
 
+// Stores color and passes a vertex with idx as the triangle flag. No event type enables this boost manager.
 inline void BoostVtx::Emit(u32 draw_color, int idx) {
     color = draw_color;
     AddStripDrawVertex(pos, u, v, color, idx);
@@ -141,6 +144,7 @@ public:
     }
     void LoadAreas(void);
     int AddArea(ValueNode* node);
+    // Clears the slot's car index to -1 and resets its player boost state. No event type enables this manager.
     void Init(int i) {
         cars[i] = -1;
         players[i].Reset();

@@ -29,6 +29,7 @@ struct BgTask {
 
 class BgTasks {
 public:
+    // Starts the background task list with no entries and its running flag clear.
     BgTasks(void) {
         running = 0;
         count = 0;

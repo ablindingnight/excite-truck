@@ -1771,6 +1771,7 @@ void *popmalloc(s32 bytes) {
     return block;
 }
 
+// Stores the user allocation and free callbacks for subsequent RAD allocations.
 void RADSetMemory(void *malloc_callback, void *free_callback) {
     gRadUserMalloc = malloc_callback;
     gRadUserFree = free_callback;

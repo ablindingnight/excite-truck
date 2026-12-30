@@ -44,6 +44,7 @@ void SetupViewProjectionWithFov(int cam, f32 fov) {
     }
 }
 
+// Sets up projection with the supplied FOV and the view's clip planes. A negative index uses the drawn view.
 void SetupProjectionForView(int cam, f32 fov) {
     f32 nearPlane = GetViewNearPlane(cam);
     SetupCameraProjection(nearPlane, GetViewFarPlane(cam), fov);

@@ -214,6 +214,7 @@ UILayout* BuildMenuLayout(const MenuDesc* desc) {
     return f;
 }
 
+// Deletes the separately allocated descriptor array before deleting the layout.
 void FreeLytFile(UILayout* f) {
     delete[] f->descs;
     delete f;

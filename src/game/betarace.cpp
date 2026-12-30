@@ -479,6 +479,7 @@ public:
         va_end(ap);
     }
     virtual void SetValue(f32 v) { value = v; }
+    // Stores the point value and marks the stunt event as scored.
     virtual void SetPoints(s32 p) {
         points = p;
         scored = 1;
@@ -580,6 +581,7 @@ struct StuntIter {
         }
     }
     StuntEvent* Valid(void) { return cur; }
+    // Advances to the saved next stunt, refreshes both links and reports whether a current stunt remains.
     int Next(void) {
         Set(next);
         return cur != 0;
@@ -923,6 +925,7 @@ struct RaceTimer {
     int Finishing(void) const { return limit - now < finishTimeout; }
     f32 FinishTimeout(void) const { return finishTimeout; }
     f32 Limit(void) const { return limit; }
+    // Returns the time left until the current limit, clamped to zero once the timer reaches it.
     f32 Left(void) const {
         f32 l = limit - now;
         return MaxF(0.0f, l);
@@ -1063,6 +1066,7 @@ struct StuntCIter {
         }
     }
     StuntEvent* operator->(void) { return cur; }
+    // Moves to the saved next stunt, refreshes both links and returns whether the new current event exists.
     int Next(void) {
         Set(next);
         return cur != 0;
@@ -2647,6 +2651,7 @@ inline void BetaMaster::Reset(void) {
 extern f32 gSpinTriggerWobbleSpeed;  // spin trigger wobble speed
 
 
+// Marks the token active and shows it at its saved position. Only invincibility tokens pass the relaunch test.
 static inline void LaunchToken(Token* token) {
     token->active = 1;
     token->Show();
@@ -3242,6 +3247,7 @@ inline int BetaMaster::DrawTimesPage(void) const { return 1; }
 
 static inline ILayout* Overlay(void) { return GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout; }
 
+// Uses text as the format string and interpolates the two elements at t for drawing. Ignores the layout.
 static inline void Blend(const TextElem* text_elem, const TextElem* other_text_elem, const char* text, f32 t,
                          ILayout* l) {
     text_elem->DrawBlendedElement(other_text_elem, t, text);

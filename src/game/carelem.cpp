@@ -21,6 +21,7 @@
 class CarElemMgr : public Drawable {
 public:
     CarElemMgr(void) {}
+    // Deletes the car element array allocated by Init and clears gCarElems.
     virtual void End(void) {
         delete[] gCarElems;
         gCarElems = 0;

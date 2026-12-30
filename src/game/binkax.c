@@ -81,6 +81,7 @@ static void set_both_state(void **voices, u16 state) {
     }
 }
 
+// Sets each non-null stream voice to AX state 1 and clears the track's stopping flag.
 static void resume_stream_voices(void *voices) {
     set_both_state(voices, 1);
     ((StreamTrack *)((u8 *)voices - offsetof(StreamTrack, voices)))->stopping = 0;
@@ -117,6 +118,7 @@ static void start_streaming(void *voices) {
     track->lastTime = RADTimerRead();
 }
 
+// Sets each non-null stream voice to AX state 0 and marks the enclosing track as stopping.
 static void pause_stream_voices(void *voices) {
     set_both_state(voices, 0);
     ((StreamTrack *)((u8 *)voices - offsetof(StreamTrack, voices)))->stopping = 1;
