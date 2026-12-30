@@ -16,6 +16,7 @@ struct VidTexSet {
 
 // BinkMovie keeps its frame buffers, texture sets and busy flags here.
 struct Video {
+    // Per-frame plane textures. Drawing binds Y, Cr and Cb to maps 0, 3 and 4 and adds the alpha map when requested.
     VidTexSet tex[2];   // offset 0x0
     BinkFrameBuffers8011 info;  // offset 0x100
     void* mem;          // offset 0x178

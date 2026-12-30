@@ -405,6 +405,7 @@ public:
     u32 id;                 // offset 0x38
     // The file constructor builds the tagged shape in the supplied storage. An unknown tag leaves this null.
     CollShape* shape;        // offset 0x3C
+    // Gates collision tests and car hits. On change SetStaticCollEnabled tries to queue event 0xC before the store.
     u8 enabled;                  // offset 0x40
     u8 pad41[0x44 - 0x41];
     StaticCollObject* next;  // offset 0x44

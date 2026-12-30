@@ -65,6 +65,7 @@ struct TimeArray {
     void Init(s32 count, s32 extra);
 
     f32* data;  // offset 0x0
+    // Wrap count for line timing, excluding spare slots. Setting a line successfully takes total >> 16 if data exists.
     s32 n;      // offset 0x4
     s32 cap;    // offset 0x8
 };

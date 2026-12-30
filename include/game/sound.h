@@ -104,6 +104,7 @@ public:
     // Dash sounds match this ID to a listener. Engine and squeal sorting favors the car targeted by camera zero.
     s32 player;       // offset 0x10
     u32 mask;         // offset 0x14
+    // Cull starts with playing sounds above volume 0.05 or playing class 0 sounds. PreUpdate can still clear this flag.
     u8 active;        // offset 0x18
     // Step can leave this set while paused. It clears it in state 3 when it does not start playback.
     u8 playing;       // offset 0x19

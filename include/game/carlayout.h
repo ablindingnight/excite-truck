@@ -6,6 +6,7 @@
 
 // One deformable damage bone and its travel limits (carlayout.cpp).
 struct LayoutBone {
+    // Bone array index used to select the matching damage goal and to tell DentBodyPoint which point to dent.
     int id;           // offset 0x0
     ValVec3 min;      // offset 0x4: travel limits, in metres
     ValVec3 max;      // offset 0x10

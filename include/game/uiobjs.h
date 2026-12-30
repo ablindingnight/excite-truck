@@ -27,6 +27,7 @@ struct UIFont {
 // UIObjectsImpl sound entry. PlaySound scales its volume by the effects volume and checks its loop flag.
 struct UISound {
     char name[0x20];  // offset 0x0
+    // UI-owned 2D sound. Loops use PlayLoop. For a playing one-shot the UI calls Restart before Play.
     Sound2D* snd;     // offset 0x20
     u8 loop;          // offset 0x24
     f32 volume;       // offset 0x28

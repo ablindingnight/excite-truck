@@ -19,6 +19,7 @@ struct ResEntry {
     u32 type;         // offset 0x20
     u32 info;         // offset 0x24
     s32 size;         // offset 0x28
+    // Byte offset of the resource body from the set's base. Add baseOffset for a file position.
     s32 offset;       // offset 0x2C
     // Expected CRC-32 of the body. Validation and extraction compare it. An async read shorter than the entry skips the
     // comparison.
@@ -45,6 +46,7 @@ struct ResToc {
     u32 version;          // offset 0x0
     u32 size;             // offset 0x4
     u32 createTime;       // offset 0x8
+    // Number of external table entries. Validation requires the set header's resCount to match before checking them.
     u32 count;            // offset 0xC
     u32 loadSize;         // offset 0x10
     ResEntry entries[1];  // offset 0x14
@@ -126,6 +128,7 @@ public:
     ResourceSet set;  // offset 0x4
     // Read handle, with -1 for none. Update waits for both read completion and Ready before closing it.
     s32 handle;       // offset 0xB4
+    // Internal states 1, 2 and 3 mean idle, reading and loaded. Status updates the set and reports 0, 1 and 2.
     s32 state;        // offset 0xB8
     s32 tries;        // offset 0xBC
     s32 fileSize;     // offset 0xC0

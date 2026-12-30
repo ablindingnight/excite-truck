@@ -56,6 +56,7 @@ public:
     char loadName[0x20];  // offset 0x38
     // Name of the pending .car resource. A failed request clears it. Once ready, the name moves to loaded.
     char loading[0x20];   // offset 0x58
+    // Name held for ReleaseLoader. A ready replacement takes it from loading, and deactivation clears the first byte.
     char loaded[0x20];    // offset 0x78
     f32 time;             // offset 0x98
     f32 pitch;            // offset 0x9C
@@ -74,6 +75,7 @@ public:
     ValVec3 camOffset;        // offset 0xF0
     // While this menu control is active, the camera uses its rectangle to set viewing distance and offsets.
     CarUIState state;     // offset 0xFC
+    // Vehicle flag bit 2 enables menu particles and stunt fog. Tint suppresses this fog in the main draw.
     u8 shine;             // offset 0x118
     f32 floor_effect_phase;           // offset 0x11C
     // Mode 1 draws the floor and lights. Mode 0 can start the shadow alpha pass.

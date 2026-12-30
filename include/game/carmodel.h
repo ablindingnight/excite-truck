@@ -39,6 +39,7 @@ struct Gauge {
     f32 min;               // offset 0x4
     f32 max;               // offset 0x8
     GaugePair pairs[8];    // offset 0xC
+    // When the gauge exists, count stops at the first missing numbered key or eight pairs. Fewer than two panic.
     s32 count;             // offset 0x4C
     const f32* src;        // offset 0x50
 };
@@ -113,6 +114,7 @@ public:
     s32 numBoneSurfs;       // offset 0x150
     BoneSurf boneSurfs[2];  // offset 0x154
     s32* models;            // offset 0x16C
+    // Usually the local distance table. PlayerCarModel::Set uses the table of the car selected by the animation slot.
     LodEntry* lods;         // offset 0x170
     s32* lodCount;          // offset 0x174
     s32 chassis;            // offset 0x178
@@ -139,6 +141,7 @@ public:
     ShadowLod shadows[16];  // offset 0x400
     s32 numShadows;         // offset 0x480
     f32 shadowRadius;       // offset 0x484
+    // Optional effects model. A handle of -1 skips it. LOD 2 uses only the suspension mask and higher indices skip it.
     s32 efxModel;           // offset 0x488
     s32 facingPos;          // offset 0x48C
     s32 facingNeg;          // offset 0x490

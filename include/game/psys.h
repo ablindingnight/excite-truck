@@ -62,6 +62,7 @@ public:
     RVec3* acc;         // offset 0x2C
     f32* collision_radii;           // offset 0x30
     f32* particle_masses;           // offset 0x34
+    // Each particle starts at one. Anchoring it sets zero, which excludes it from BoxPush.
     s32* free;          // offset 0x38
     RVec3 gravity;      // offset 0x3C
     PStick* sticks;     // offset 0x48

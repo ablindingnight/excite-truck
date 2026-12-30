@@ -12,6 +12,7 @@ struct PathEvent {
     s32 index;            // offset 0x8, the bracket's place in its path
     const char* track;    // offset 0xC
     const char* name;     // offset 0x10
+    // True if any occurrence of this event has both bracket and contest open. Duplicate IDs keep earlier unlocks.
     u8 unlocked;          // offset 0x14
     u8 gated;             // offset 0x15
 };

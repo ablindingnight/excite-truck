@@ -22,6 +22,7 @@ struct CarSetup {
     f32 collideCmHeight;  // offset 0x20
     f32 cmHeight;         // offset 0x24
     f32 airDrag;          // offset 0x28
+    // Rear share of drive torque. Each rear wheel gets half this value and each front wheel gets half the remainder.
     f32 torqueBalance;    // offset 0x2C
     f32 finalDrive;       // offset 0x30
     s32 numGears;         // offset 0x34

@@ -30,6 +30,7 @@ struct GXTex {
     u32 dataSize;       // offset 0xD4
     u32* srcPal;        // offset 0xD8
     u32 zhint;          // offset 0xDC
+    // Replaces render mask 0x14E. zmode 7 sets bit 3, which selects two passes when gGroundModelBatching is off.
     u32 flags;          // offset 0xE0
     u8 alphaRef;        // offset 0xE4: alpha-compare reference (gndtex)
     void* heap;         // offset 0xE8

@@ -95,6 +95,7 @@ public:
     f32 brake;      // offset 0x14
     f32 brakeAdd;   // offset 0x18: second brake input (braking2 binding), added to brake
     f32 clutchInput;  // offset 0x1C: clutch pedal 0 to 1; ClutchEngagement is 1 when it is nearly 0
+    // Before throttleAdd is added: a ramp if gamePad, dthr or a digital binding is used, else deadzone and overshoot.
     f32 throttle;   // offset 0x20
     f32 throttleAdd;  // offset 0x24: second throttle input (throttle2 binding), added to throttle
     f32 eBrakeInput;        // offset 0x28
@@ -145,6 +146,7 @@ public:
     DButton lookLeftButton;   // offset 0x1AC
     DButton lookRightButton;   // offset 0x1BC
     DButton lookBackButton;   // offset 0x1CC
+    // Six forward gear bindings. The last pressed slot found wins, then a pressed reverse binding overrides it.
     DButton freeG[6];  // offset 0x1DC
     DButton freeRev;   // offset 0x23C
     DButton viewButton;   // offset 0x24C

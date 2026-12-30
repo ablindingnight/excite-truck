@@ -27,6 +27,7 @@ struct FadeWindow {
 // EngineSound sample with a looping sound, inverse RPM for pitch, RPM and throttle
 // fade windows and the current level.
 struct EngineSample {
+    // Player cars use 2D engine sounds. Other cars use 3D sounds tied to position and velocity. Null drops the sample.
     GameSound* snd;  // offset 0x0
     f32 invRpm;      // offset 0x4
     FadeWindow rpm;      // offset 0x8

@@ -117,6 +117,7 @@ public:
     int IsCareer(void) { return career; }
     void LoadBrackets(const char* file, u8 is_career);
     void Unload(void);
+    // Owned path table. Load frees it if no bracket survives validation. Unload clears the brackets before freeing it.
     ValueTable* table;           // offset 0x4
     FixedSimpleArray<Bracket, 6> brackets;  // offset 0x8
     u8 career;                   // offset 0xBCC

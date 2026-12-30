@@ -24,6 +24,7 @@ public:
     unsigned long lastTime;  // offset 0x0
     unsigned char playing;   // offset 0x4
     unsigned char loop;      // offset 0x5
+    // Current picture. A timed step past last wraps to first when looping and holds at last otherwise.
     unsigned long frame;     // offset 0x8
     unsigned long first;     // offset 0xC
     unsigned long last;      // offset 0x10

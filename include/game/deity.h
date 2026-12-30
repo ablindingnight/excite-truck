@@ -102,6 +102,7 @@ public:
     DState state;          // offset 0x4
     // Racing line linked to the separate center-line follower. Initialize selects the racing line for this car.
     CenterLine* line;      // offset 0x3C
+    // Snapshot of the ideal follower's segment, fraction and mode. ResetCenterLinePosition uses the segment's ilpos.
     ILPos ideal;           // offset 0x40
     ILPos racing;          // offset 0x4C
     // Initialize creates this center-line follower and assigns it to line->link. The DeityCar destructor deletes it.

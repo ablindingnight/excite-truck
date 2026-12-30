@@ -39,6 +39,7 @@ public:
     int IsAtStart(void);
     f32 GetLength(void);
 
+    // Source of the current path and all name lookups. Initialize selects the first path only for a nonempty file.
     PathFile* file;  // offset 0x0
     RecPath* path;   // offset 0x4
     s32 idx;         // offset 0x8

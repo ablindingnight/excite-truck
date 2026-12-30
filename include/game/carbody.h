@@ -116,6 +116,7 @@ struct CarDrawState : public AnimSlot {
     CarDrawWheel wheels[4];   // offset 0x7C
     f32 blink;                // offset 0x22C
     u8 pad230[0x238 - 0x230];
+    // Body sway copied into the draw state. The driver uses negative X for roll, Y for lean and Z for pitch.
     ValVec3 sway_angle;               // offset 0x238
     u8 pad244[0x28C - 0x244];
     // damage, display_damage and min_damage (CarBody::FillDrawState); racing.cpp shows them as the dashboard damage bar
@@ -237,11 +238,13 @@ public:
     s32 model;                   // offset 0x59C
     s32 model_flags;                    // offset 0x5A0
     s32 color;                   // offset 0x5A4
+    // Above this speed PCAR slowdown ramps over 5 mph with 3+ wheels grounded, unless boosting on the gas.
     f32 speed_limit;                    // offset 0x5A8
     f32 suspension_y_offset;                    // offset 0x5AC
     f32 wheel_lock;                    // offset 0x5B0
     f32 chase_camera_dist;                    // offset 0x5B4
     f32 chase_camera_height;                    // offset 0x5B8
+    // Front reach along local Z after the model offset. A trailer loses 30 inches unless the race type has bit 0x1000.
     f32 front_extent_z;                    // offset 0x5BC
     f32 head_pitch;                    // offset 0x5C0
     RVec3 head_pos;                    // offset 0x5C4
@@ -254,6 +257,7 @@ public:
     s32 treehit_class;                    // offset 0x5E8
     f32 boost;                   // offset 0x5EC: catch-up (deity.cpp), 0..1
     f32 air_gravity_blend;                    // offset 0x5F0
+    // A damage tweak below -0.0001 replaces the mass ratio with the magnitude of the tweak. Other tweaks scale it.
     f32 damage_factor;                    // offset 0x5F4
     s32 nPoints;                    // offset 0x5F8
     ValVec3 goal[162];           // offset 0x5FC: spring goals (cardmg)
@@ -301,6 +305,7 @@ public:
     f32 engineRpm;                   // offset 0x25D0
     // Magnitude of the full velocity, including vertical motion. Compared separately with driven_wheel_speed.
     f32 speed;                   // offset 0x25D4
+    // Normally velocity projected onto the car's Z axis. Applying packets sets it to the full speed magnitude.
     f32 forwardSpeed;                   // offset 0x25D8
     f32 steerInput;                   // offset 0x25DC
     // SetThrottle stores the request. ResetBody and the loading wait clear it. OnGas tests for more than 0.5.
@@ -320,10 +325,12 @@ public:
     // Rear view for the chase camera, head position and map. ResetBody, player stop and hybrid packet playback clear
     // it.
     u8 look_back;                    // offset 0x260C
+    // Boost input used to time a hold. Waiting for loading clears it and packet playback takes it from flag bit 8.
     u8 boostHeld;                    // offset 0x260D
     u8 throttle_just_pressed;               // offset 0x260E
     u8 pad260F[0x2610 - 0x260F];
     s32 link;                    // offset 0x2610
+    // Self-righting torque can start at 3 accumulated seconds. Below speed 8 the timer advances at 2.5 times normal.
     f32 self_right_time;                   // offset 0x2614
     // Landing checks still see the previous time aloft before wheel contact resets it to zero.
     f32 airTime;                   // offset 0x2618
@@ -348,6 +355,7 @@ public:
     s32 air_spin_count;                   // offset 0x2644
     // At least three wheels down set 0. Steps 1 to 6 damp spin unless spinning out. No wheels down set 7.
     s32 landing_settle_frame;                   // offset 0x2648
+    // On landing frame 7, PCAR dive above 0.9 with stalling enabled builds up to one second and remaps dive at 0.5-1 s.
     f32 stallTime;                   // offset 0x264C
     // StartSpinout sets four seconds. Below 20 mph the remaining time is capped at half a second.
     f32 spinout_time_left;                   // offset 0x2650

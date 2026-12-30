@@ -15,6 +15,7 @@ public:
     signed long len;       // offset 0x4
     signed long used;      // offset 0x8
     signed long added;     // offset 0xC: never set by the constructor; ListBox watches it for changes
+    // Each slot holds len bytes of text including the terminator, then a flag byte that Get can return separately.
     char** items;  // offset 0x10
 };
 #ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC

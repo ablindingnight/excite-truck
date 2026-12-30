@@ -93,6 +93,7 @@ public:
     float fade_out_remaining, fade_in_remaining, fade_out_rate, fade_in_rate;       // 0x1C: fade timers run 1 to 0; -1 means no fade is running
     Window* window;                               // 0x2C
     UIWidgetProperty properties[32];              // 0x30: values watched for change (AddNotify)
+    // Number of watched properties. AddNotify stores a watch in the next slot and returns its index by post-increment.
     int propertyCount;                            // 0x230
     unsigned char dirty, pad235[3];                          // 0x234: needs redrawing
     unsigned int group;                                    // 0x238: the window group mask this widget belongs to
@@ -240,6 +241,7 @@ public:
     virtual void Unhover(void);
     virtual void Update(void);
     unsigned char active, unknown255, flag256, activate_while_held;  // 0x254
+    // Optional check on context. Where activation is allowed, a zero return blocks setting the window result.
     int (*callback)(void*);      // 0x258
     // Argument to the button callback. With no callback or a true result, the same value can become the window result.
     void* context;               // 0x25C
@@ -305,7 +307,9 @@ public:
     virtual void Update(void);
     virtual void Step(void) = 0;               // the press action
     unsigned char active, pad245[3];             // 0x244
+    // elapsed counts down while pressed and hovered. A negative value triggers Step and the repeat period shortens.
     float elapsed, period;                       // 0x248
+    // Arrow art. HitTest always uses picture 0. Draw maps pressed hover to 1 for three pictures, then wraps by count.
     gArtSet* handle;                                // 0x250
 };
 
@@ -315,6 +319,7 @@ public:
     ArrowBtn(int x, int y, float* watched, int option, int mode, gArtSet* handle, float low,
              float high);
     virtual void Step(void);
+    // Points to the float stepped by mode. Step snaps it to a multiple of the step size and clamps to low through high.
     float* watched;              // 0x254
     float low, high;             // 0x258
     int option, mode;            // 0x260
@@ -326,6 +331,7 @@ public:
     IntArrowBtn(int x, int y, int* watched, int low, int high, int step,
                 gArtSet* handle);
     virtual void Step(void);
+    // Points to the integer stepped in the range low through high minus one. Only a two-value range wraps.
     int* watched;                // 0x254
     int low, high, step;         // 0x258
 };
@@ -456,6 +462,7 @@ public:
     virtual int CanFocus(void);
     virtual void PropertyChanged(int mode, void*);
     virtual int Frame(void);
+    // Points to the selected tab value. Press writes this tab's value. A match shows its group and takes focus on open.
     int* watched;                // 0x254
     int value;                   // 0x258
 };
@@ -486,6 +493,7 @@ public:
     int resource;                // 0x368
     unsigned char mode;          // 0x36C
     unsigned char pad36D[3];
+    // Optional rotation context. Draw combines it with the top UI context for the label and then pops the result.
     UIContext* pose;             // 0x370
 };
 
@@ -554,7 +562,9 @@ public:
     virtual const char* Text(void) { return text; }
     void UpdateText(void);
     char text[80];               // 0x254
+    // Option formatted for the label. Right and Left mute the key sound for a fraction change within FLT_EPSILON.
     OptionValue* target;  // 0x2A4
+    // Points to the window's current menu ID. Only a match with token selects the frame and allows key handling.
     int* focus;                  // 0x2A8
     int token, arrowLeftX, arrowRightX, lineY;  // 0x2AC
 };
@@ -573,7 +583,9 @@ public:
     virtual const char* Text(void) { return text; }
     void UpdateText(void);
     char text[80];               // 0x254
+    // Formats the text. With arrows shown, Right and Left step this option. Otherwise they can move the menu cursor.
     OptionValue* target;  // 0x2A4
+    // The window's menu ID selects the label and any visible arrows. Keys require a pointer and a match with token.
     int* focus;                  // 0x2A8
     int token, arrowLeftX, arrowRightX, lineY;  // 0x2AC
     int labelLeft, labelRight, label_style_id;  // 0x2BC
@@ -641,6 +653,7 @@ public:
     virtual const char* Text(void);
     // Supplies the current text and choices. With its own selection it can reject input from another channel.
     MenuWidget* provider;  // 0x254
+    // Points to the menu cursor. A provider with its own selection uses IsSelectedForKeyChannel instead for keys.
     int* focus;                  // 0x258
     int token;                   // 0x25C
     float previousTime, nextTime;  // 0x260
@@ -661,6 +674,7 @@ public:
     virtual int Frame(void);
     virtual const char* Text(void) { return text; }
     void UpdateText(void);
+    // Points to the choice index. Focused Left and Right wrap at the ends. An invalid index displays "???".
     int* value;                  // 0x254
     int count;                   // 0x258
     int first, second, arrow_y;    // 0x25C
@@ -802,6 +816,7 @@ public:
     gArtSet* background;            // 0x25C
     gArtSet* marker;                // 0x260
     int oldX, oldY, oldWidth, oldHeight;  // 0x264
+    // Pointer to the menu ID. A token match enables slider keys and selects the background and marker pictures.
     int* focus;                  // 0x274
     int token;                   // 0x278
 };
@@ -869,12 +884,14 @@ public:
     virtual void PointerMove(int x, int y);
     virtual int HandleKey(int key);
     int Limit(void) const { return maximum - 1; }  // the highest value the slider can take
+    // Keys and dragging use minimum through maximum minus one. The marker fills its span at that upper limit.
     int* value;                  // 0x244
     gArtSet* background;            // 0x248
     gArtSet* marker;                // 0x24C
     int minimum, maximum;        // 0x250
     bool dragging;               // 0x258
     unsigned char gap259[3];
+    // Pointer to the current menu ID. A token match selects the slider art and lets keys step the integer value.
     int* focus;                  // 0x25C
     int token;                   // 0x260
 };
@@ -928,6 +945,7 @@ public:
     // Selectable slots. Entries with low flag bits equal to 1 and slots past the list stay false. Navigation skips
     // them.
     bool available[33];            // 0x2D0
+    // Scaled label widths, zero in unused slots. The selection spans the chosen label's width plus spacing.
     float widths[33];              // 0x2F4
     int groups[33];                 // 0x378
     GTextFont* font;               // 0x3FC
@@ -979,6 +997,7 @@ public:
     float x, y, width, height;   // 0x244
     // Active playback handle opened lazily in Update, reloaded if name changes, and freed in the destructor.
     MovieInfo* movie;            // 0x254
+    // Borrowed name. With no stacked movie, a base name mismatch frees the old movie and attempts a new open.
     const char* name;            // 0x258
     bool notify;                 // 0x25C
     int (*callback)(void*);      // 0x260
@@ -1011,6 +1030,7 @@ public:
     float fadeStart;             // 0x24C
     void* context;               // 0x250
     int token;                   // 0x254
+    // Losing the menu ID starts a fade. HandleKey needs a match, but WantsKey accepts a null focus pointer.
     int* focus;                  // 0x258
     int (*callback)(void*);      // 0x25C
     bool active, fadingOut;      // 0x260
@@ -1035,6 +1055,7 @@ public:
     const char* body;            // 0x244 the text it draws
     GTextFont* font;             // 0x248
     int color, flags;            // 0x24C
+    // Descriptor scale divided by font height. Both wrapping passes use it. The overflow text draws at scale minus 0.1.
     float scale;                 // 0x254
     unsigned char drawAllLines;  // 0x258
     char overflowText[64];       // 0x259
@@ -1058,11 +1079,14 @@ public:
     GTextFont* font;             // 0x248
     int count;                   // 0x24C
     float stamp, x, y, lineHeight;  // 0x250
+    // period is the full row span in pixels. Current and target positions wrap by that span outside upper and lower.
     float period, upper, lower;  // 0x260
+    // Last time sampled in seconds. Draw uses the difference to raise elapsed when disabled and lower it when enabled.
     float elapsed, nextStamp;    // 0x26C
     int direction;               // 0x274
     // Each row keeps previous, current and target Y. ScrollRows wraps targets that cross either limit.
     RollingRow* rows;            // 0x278
+    // Points to the window menu ID. Only a non-null mismatch selects the unfocused colors and blocks list keys.
     int* focus;                  // 0x27C
     int token;                   // 0x280
 };
@@ -1106,6 +1130,7 @@ public:
     float rate, stamp;           // 0x258
     UIContext* asset;            // 0x260
     bool increasing;             // 0x264
+    // blend rises and falls between zero and one. Alpha is 0.3 plus 0.7 times blend, with rate in seconds per fade.
     float blend, angle;          // 0x268
     bool reverse;                // 0x270
 };
@@ -1143,6 +1168,7 @@ public:
     virtual ~UISW2Movie(void);
     virtual void Draw(void);
     virtual void Update(void);
+    // The widget loads and unloads even a supplied animation. It deletes only the animation it allocated.
     SwfAnim* animation;          // 0x244
     unsigned char owned;         // 0x248
 };

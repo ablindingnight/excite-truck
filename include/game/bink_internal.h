@@ -134,6 +134,7 @@ typedef struct StreamTrack {
     s32 (*Run)(struct StreamTrack *t, s32 run);                // 0x18
     void (*Close)(struct StreamTrack *t);                      // 0x1C
     u8 pad20[0x28 - 0x20];
+    // Audio ring capacity in bytes. The track's maximum size rounds up to a multiple of 256 and caps the fill target.
     u32 ringSize;    // 0x28
     // Base of the audio ring. Both cursors start here and a null base removes the track during opening.
     u8 *ringStart;   // 0x2C
@@ -194,6 +195,7 @@ typedef struct StreamTrack {
 typedef struct BinkFile8011 {
     DVDFileInfo fi;               // 0x00 (io 0x54)
     volatile u32 filePos;         // 0x3C next file offset to read into the ring
+    // Extra leading bytes for a final DVD read rounded up to 32 bytes. The callback shifts the wanted bytes down.
     u32 skip;                     // 0x40
     u32 bufPos;                   // 0x44 file offset of the ring's head
     u8 *bufHead;                  // 0x48 oldest unread byte
@@ -229,6 +231,7 @@ typedef struct BinkIO8011 {
     volatile u32 readError;       // 0x20
     volatile u32 doingRead;       // 0x24
     volatile u32 bytesRead;       // 0x28
+    // The DVD callback charges read time to threadTime if working was set at kickoff or is set at completion.
     volatile u32 working;         // 0x2C
     volatile u32 totalTime;       // 0x30
     volatile u32 foregroundTime;  // 0x34
@@ -236,6 +239,7 @@ typedef struct BinkIO8011 {
     volatile u32 threadTime;      // 0x3C
     volatile u32 bufSize;         // 0x40
     volatile u32 bufHighUsed;     // 0x44
+    // Current read buffer limit. It can shrink to the bytes already held. One refill loop targets 29/32 of it.
     volatile u32 curBufSize;      // 0x48
     volatile u32 curBufUsed;      // 0x4C
     volatile u32 background_suspended;           // 0x50
@@ -286,6 +290,7 @@ typedef struct StreamPlayer {
     s32 *setIndex;                      // 0xEC  file offset of each set (low bit is a flag)
     BinkIO8011 reader;                  // 0xF0  the file reader (BinkFileOpen for DVD files)
     void *readBuffer;                   // 0x234
+    // On file input the reader sizes the buffer. A size >= fileSize * 9 / 10 (integer division) requests preload.
     u32 readBufSize;                    // 0x238
     u32 width2;                         // 0x23C
     u32 height2;                        // 0x240
@@ -343,6 +348,7 @@ typedef struct StreamPlayer {
     u8 pad324[0x328 - 0x324];
     s32 unk328;                         // 0x328
     u8 pad32C[0x330 - 0x32C];
+    // Elapsed timer ticks saved on entering pause. Resume subtracts them from the current timer to restore startTime.
     s32 pauseTime;                      // 0x330
     u8 pad334[0x33C - 0x334];
     s32 tick;                           // 0x33C

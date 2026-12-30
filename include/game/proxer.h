@@ -47,6 +47,7 @@ struct CarRec {
     f32 accel;    // offset 0x10
     u8 flipped;   // offset 0x14
     u8 active;    // offset 0x15
+    // Section mask for pair timing. Any shared bit qualifies. Mask 8 on either car prevents wrapping the lap distance.
     u8 sec;       // offset 0x16
     Pair* table[1];  // offset 0x18 ([3][count])
 

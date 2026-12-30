@@ -92,6 +92,7 @@ struct CamRec {
     s32 region_index;           // offset 0x14C (-1 = none)
     s32 last_region_index;           // offset 0x150 (-1 = none)
     f32 shake_strength;           // offset 0x154
+    // Physics time when the shake started. Chase cameras use the elapsed time to ease its strength over half a second.
     f32 shakeStartTime;           // offset 0x158
     f32 orbitAngle;           // offset 0x15C
     CamShake shakeState; // offset 0x160
@@ -110,6 +111,7 @@ struct CamRec {
     CamMountTime mount; // offset 0x1D8
     // Reset sets the hint to -1. Ground projection clears it to zero before querying, even if the query fails.
     s16 camGroundHint;           // offset 0x1EC
+    // Saves pose, field of view and physics time on a car reset. The time weights push shake over a quarter second.
     CamPrev prev;       // offset 0x1F0
 };
 

@@ -45,6 +45,7 @@ struct EfxEntry {
     EfxCar* car;  // offset 0x0
     s32 index;    // offset 0x4
     f32 dist;     // offset 0x8, to the nearest camera, squared
+    // Cleared if any view of this car hides its body. Effects can also test distance separately.
     u8 active;    // offset 0xC
 };
 typedef void (*EfxCallback)(const EfxEntry* e, int n);

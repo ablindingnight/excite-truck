@@ -82,6 +82,7 @@ public:
     RVec3 impF;         // offset 0x188
     RVec3 impT;         // offset 0x194
     f32 impW;           // offset 0x1A0
+    // Up to 16 pointers into the shared impulse pool. Combining hits from one body fills the gap with the last entry.
     ImpRec* imps[16];   // offset 0x1A4
     // Push queues up to 16 impulses. Update merges contacts from the same body and clears the queue.
     s32 nImp;           // offset 0x1E4

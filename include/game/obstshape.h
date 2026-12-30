@@ -45,6 +45,7 @@ struct ObstacleDesc : RigidDesc {  // kind: 'OBST'
     s32 surface;      // offset 0x48
     f32 friction;     // offset 0x4C
     s32 type;         // offset 0x50: an ObstacleShape
+    // Mask 1 enables chaining, 2 selects its group. Mask 4 turns ground corners on. Mask 8 turns them off and wins.
     u32 flags;        // offset 0x54
     union {
         f32 f[9];         // the sizes; what they mean depends on the type
@@ -69,6 +70,7 @@ struct ObstacleDesc : RigidDesc {  // kind: 'OBST'
     } shape;          // offset 0x58
     // Create stores -1 here. The node's sol_id goes through a local to CreateWallGob. This field is never read.
     s32 solId;        // offset 0x7C
+    // Placement node for path registration. The client ID falls back from path_id to dyno to an empty string.
     ValueNode* node;  // offset 0x80
 };
 

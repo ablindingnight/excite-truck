@@ -9,6 +9,7 @@
 struct Fence {
     s32 type;        // offset 0x0
     s32 id;          // offset 0x4
+    // Number of posts. Drawing needs at least two and submits two vertices per post and six indices per gap.
     s32 count;       // offset 0x8
     RVec3 posts[6];  // offset 0xC
 };
