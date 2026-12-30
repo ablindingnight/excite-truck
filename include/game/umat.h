@@ -14,6 +14,7 @@ struct ObjScale {
     f32 min;   // offset 0x0
     // Upper random scale bound. Dragging caps it at 10 before applying min as the floor.
     f32 max;   // offset 0x4
+    // Cleared after randomizing 16 entries. Only the unused terrain editor can request a fresh batch on the next draw.
     u8 dirty;  // offset 0x8
 };
 
@@ -32,6 +33,7 @@ struct UMat {
     void Free(void);
 
     const char* name;  // offset 0x0
+    // Material found by set name. Supplies active ground layers and surface types. The editor dropdown is unused.
     GMat* material;            // offset 0x4
     // Ground set changes resolve grids with this placer, found by material name. Drawing uses the active set's placer.
     SetPlacer* set_placer;            // offset 0x8

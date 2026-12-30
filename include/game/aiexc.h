@@ -26,10 +26,13 @@ struct AITune {
 
 // One entry in the AIExceptions list, pairing an inclusive travel range with its AI tuning.
 struct AIException {
+    // Inclusive on_lon start. A range crossing the lap boundary also gets a copy starting at zero with onT set to 0.1.
     f32 onLon;          // offset 0x0
+    // Inclusive off_lon end. When on_lon exceeds it, the original ends at 10000 and the copy keeps the old end.
     f32 offLon;         // offset 0x4
     // Missing settings inherit the general tuning. The copy for a range wrapping to zero changes onT to 0.1.
     AITune tune;        // offset 0x8
+    // Previous list head. Find uses the first matching range, so later loads take priority over earlier matches.
     AIException* next;  // offset 0x24
 };
 

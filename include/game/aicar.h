@@ -267,6 +267,7 @@ public:
 
     s32 tick;              // offset 0x4
     Aim aim;               // offset 0x8
+    // Counterclockwise turn test. A 1 selects a negative pit offset and a -2 ft threshold for the passing nudge.
     s32 turn;              // offset 0x18
     f32 lineSpeed;         // offset 0x1C
     Drive drive;           // offset 0x20
@@ -281,6 +282,7 @@ public:
     s32 step;              // offset 0x210: an AiStep
     // Step saved on entering kAiStepStuck if this is 2. The default recovery phase restores it and resets this to 2.
     s32 nextStep;          // offset 0x214
+    // Stuck step entry time. Phases change at 0.1 and 1 second. Either rear wheel off the ground overrides the phase.
     f32 stepTime;          // offset 0x218
     f32 f21C;              // offset 0x21C
     Wander wander;         // offset 0x220
@@ -290,11 +292,13 @@ public:
     f32 wheel_lock;              // offset 0x24C
     // Set when avoidance weight exceeds 0.05, making f254 decay. The zero follow budget leaves tail weight at zero.
     u8 onOffsetLine;       // offset 0x250
+    // Starts at 0. Decays by 0.98 squared on the offset line or rises by 0.01 to 1. Only the update reads it.
     f32 f254;              // offset 0x254
     f32 f258;              // offset 0x258
     f32 pitBlend;          // offset 0x25C
     // Pit step 1 approaches the pit line. Step 2 cuts throttle and applies half brake, then sleeps below 1 mph.
     s32 pitStep;           // offset 0x260
+    // Signed offset half a car width past the track edge. Step 1 advances to 2 when lateral error is under two feet.
     f32 pitLine;           // offset 0x264
     s32 mode;              // offset 0x268 (DState::mode): an AiMode
     Now now;               // offset 0x26C
@@ -311,6 +315,7 @@ public:
     u8 connected;          // offset 0x2A4
     u8 asleep;             // offset 0x2A5
     u8 held;               // offset 0x2A6
+    // Thrown with a player behind, the car queues a spinout for wheel contact even if a random spinout starts at once.
     u8 spinout_pending;               // offset 0x2A7
     // Each passing hit test adds 0.1. Sets a brake floor unless finished, before pit overrides. Decays either way.
     f32 hitBrake;          // offset 0x2A8

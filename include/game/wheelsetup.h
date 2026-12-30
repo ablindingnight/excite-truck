@@ -19,6 +19,7 @@ struct WheelSetup {
     f32 radius;          // offset 0x18
     // Wheel contact stiffness, initially 2000 lbf per inch. Wheel anchor height subtracts load / stiffness.
     f32 contact_stiffness;           // offset 0x1C
+    // Defaults to Lbf(600.0f / kFoot) on all four wheels. Physics packs the four values in wheel index order.
     f32 contact_damping;           // offset 0x20
 };
 
