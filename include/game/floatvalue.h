@@ -22,7 +22,9 @@ public:
     f32 hi;        // offset 0x8
     // Lower end of the fraction range. Dec clamps here and CanDec stops near this value.
     f32 min;       // offset 0xC
+    // Upper end of the slider's value range. Inc clamps here and CanInc stops near this value.
     f32 max;       // offset 0x10
+    // Display step divided by (high - low). SetFrac rounds to this interval and Inc and Dec snap to it.
     f32 step;      // offset 0x14
     f32* value;    // offset 0x18
     s32 decimals;  // offset 0x1C

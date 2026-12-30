@@ -8,6 +8,7 @@
 // A league entry (league.cpp allocates four, tag "league"): the car size its races use and its name.
 struct League {
     f32 carWid;     // offset 0x0
+    // League car_len used for AI and spacing. GetAiCarHalfLength adds one foot to half this length.
     f32 carLen;     // offset 0x4
     char name[32];  // offset 0x8
 };

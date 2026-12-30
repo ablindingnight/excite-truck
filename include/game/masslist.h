@@ -33,6 +33,7 @@ struct MassSet {
     MVec4 mass;     // offset 0x70 (inertia x, y, z, mass)
     MVec4 invMass;  // offset 0x80 (reciprocals)
     MassVec force_accumulator;    // offset 0x90
+    // Torque passed to and from the solver. A stuck car adds zero from Flush to the torque already here.
     MassVec torque_accumulator;    // offset 0xA0
 };
 
@@ -41,8 +42,10 @@ struct MassSet {
 struct ContactSet {
     ContactSet(void);
     MVec4 suspension_travel;             // offset 0x0
+    // Wheel spin angles in radians. Each wheel takes its angle before the remainder modulo two pi is stored back.
     MVec4 wheel_angles;            // offset 0x10
     MVec4 suspension_velocity;            // offset 0x20
+    // Wheel speeds in radians per second. Forward speed divided by each wheel radius gives the starting rates.
     MVec4 wheel_angular_speeds;            // offset 0x30
     MassVec wheel[4];     // offset 0x40, wheel points
     MVec4 engine_state;            // offset 0x80

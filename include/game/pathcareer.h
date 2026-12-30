@@ -93,6 +93,7 @@ public:
     const char* Text(void) { return text; }
     int ValidateAndInitialize(ValueNode* n);
     void Clear(void);
+    // A bracket needs a node, sufficient difficulty and at least one loaded contest to stay in the path.
     u8 valid;                    // offset 0x4
     ValueNode* node;             // offset 0x8
     const char* id;              // offset 0xC
@@ -119,6 +120,7 @@ public:
     void Unload(void);
     // Owned path table. Load frees it if no bracket survives validation. Unload clears the brackets before freeing it.
     ValueTable* table;           // offset 0x4
+    // Brackets kept in file order after validation. If none remain, LoadBrackets frees the table.
     FixedSimpleArray<Bracket, 6> brackets;  // offset 0x8
     u8 career;                   // offset 0xBCC
 };

@@ -53,6 +53,7 @@ public:
     char carName[0x20];   // offset 0x10
     u8 pending;           // offset 0x30
     f32 requestTime;      // offset 0x34
+    // Car name saved when requesting the .car file. Once ready, the model load and shine lookup use that saved name.
     char loadName[0x20];  // offset 0x38
     // Name of the pending .car resource. A failed request clears it. Once ready, the name moves to loaded.
     char loading[0x20];   // offset 0x58

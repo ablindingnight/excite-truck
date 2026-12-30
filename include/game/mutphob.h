@@ -36,6 +36,7 @@ public:
     s32 mask;         // offset 0x1F0
     // SwingUpright compares the current Z axis with this one and holds the object at this position as it swings.
     ValMatrix home;        // offset 0x1F4
+    // Physics time at spawn. Used both to select the oldest chunk for reuse and to test maxLife.
     f32 spawnTime;    // offset 0x224
     StaticCollObject* src;  // offset 0x228: the scripted object
     CollVolume* car;  // offset 0x22C: the car that hit a hinged chunk
@@ -43,6 +44,7 @@ public:
     f32 maxLife;      // offset 0x234
     s32 effect;       // offset 0x238
     u32 shapeType;    // offset 0x23C
+    // SwingUpright skips Park if the recorded car is closer than 1 + shapeRadius to the hinged chunk's home position.
     f32 shapeRadius;  // offset 0x240
     CollShape* shape; // offset 0x244
 #ifdef __MWERKS__  // the Wii size: the pointers make the shapes larger on a 64-bit PC

@@ -22,12 +22,14 @@ union MPrim {
 
 // MSurfList entry with a type, texture name and texture nodes indexed by model instance.
 struct MSurf {
+    // Surface type used for queuing and texture selection. Type 7 gets a Z-only texture based on the first surface.
     u32 type;           // offset 0x0
     char name[16];      // offset 0x4
     TexNode* tex[1];    // offset 0x14 (one per instance)
 };
 
 struct MSurfList {
+    // Number of surface pointers in this list. The loader swaps it before relocating the individual pointers.
     s32 n;           // offset 0x0
     // Array of surface pointers. mrModelFixup swaps and relocates the array pointer and each entry.
     MSurf** surfs;   // offset 0x4

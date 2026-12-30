@@ -9,6 +9,7 @@ struct Motion {
     f32 v1;  // offset 0x4
     f32 a1;  // offset 0x8
     f32 p2;  // offset 0xC
+    // Lead car speed in the interlude. The only caller sets a2 to zero, so the stopped copy is never used.
     f32 v2;  // offset 0x10
     f32 a2;  // offset 0x14
 

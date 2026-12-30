@@ -118,6 +118,7 @@ public:
     s32* models;            // offset 0x16C
     // Usually the local distance table. PlayerCarModel::Set uses the table of the car selected by the animation slot.
     LodEntry* lods;         // offset 0x170
+    // Points to this car's numLods for the LOD search. The ghost car that would borrow another count is never built.
     s32* lodCount;          // offset 0x174
     s32 chassis;            // offset 0x178
     Joint* wheelBone;       // offset 0x17C
@@ -141,6 +142,7 @@ public:
     // minLod.
     s32 curLod;             // offset 0x3F8
     s32 minLod;             // offset 0x3FC
+    // Search backwards by distance. shadowRadius adds the first model's radius and its center's distance to the origin.
     ShadowLod shadows[16];  // offset 0x400
     s32 numShadows;         // offset 0x480
     f32 shadowRadius;       // offset 0x484

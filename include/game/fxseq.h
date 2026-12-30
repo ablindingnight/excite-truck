@@ -14,6 +14,7 @@ public:
     void Free(void);
     int Play(f32 t, const ValVec3* pos);
 
+    // Sequence nodes in table order. Play visits every active node, including both endpoints of its time range.
     FXSeqNode* nodes;  // offset 0x0
     int count;         // offset 0x4
     f32 length;        // offset 0x8

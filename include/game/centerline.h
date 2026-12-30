@@ -32,6 +32,7 @@ struct IdealPoint {
     // AI interpolates curvature between ideal points. Active Orbit uses the current segment's value for boost
     // when factor > maxSf - 0.01 and dist < boostLon. The boost bounds pointer stays null.
     f32 curvature;         // offset 0x24
+    // Full segment width used for AI track and lane limits, the wide test in Project and fixed camera offsets.
     f32 width;         // offset 0x28
     f32 lateral_offset;        // offset 0x2C (idealres: lateral): sideways offset from the reference line
     // Distance along the line at this ideal point. Proxer::Update adds the follower travel to it.

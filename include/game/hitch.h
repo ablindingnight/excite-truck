@@ -25,6 +25,7 @@ struct Hitch {
     f32 load;           // offset 0x2C
     // Stores the XZ distance between hitch points. Stretch uses the full 3D length and never reads this field.
     f32 horizontal_length;            // offset 0x30
+    // The trailer would transform the hitch point and take force there. None of the four event types adds trailers.
     RigidBody* owner;  // offset 0x34
 };
 

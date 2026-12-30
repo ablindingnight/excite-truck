@@ -14,6 +14,7 @@ struct ObjTeleport {
     ~ObjTeleport(void) {}
     // Teleport frame. Ground placement uses its horizontal heading, while ring respawn scales the full Z axis.
     ValMatrix mtx;  // offset 0x0
+    // Set on the new current teleport and cleared on the old one. Respawn at the next teleport requires this flag.
     bool triggered;         // offset 0x30
     u8 valid;       // offset 0x31
     u8 pad32[2];

@@ -10,6 +10,7 @@ struct PathEvent {
     // BuildPathEventList stores the bracket name for both Versus menus. Single Race uses EventFriendlyName instead.
     const char* bracket;  // offset 0x4
     s32 index;            // offset 0x8, the bracket's place in its path
+    // Contest track name used to group events without regard to case. The friendly name is stored separately.
     const char* track;    // offset 0xC
     const char* name;     // offset 0x10
     // True if any occurrence of this event has both bracket and contest open. Duplicate IDs keep earlier unlocks.

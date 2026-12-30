@@ -26,6 +26,7 @@ struct CarSetup {
     f32 torqueBalance;    // offset 0x2C
     f32 finalDrive;       // offset 0x30
     s32 numGears;         // offset 0x34
+    // Transmission ratios in g1, g2, ... order. The gearbox copies the first numGears from setupA.
     f32 gears[6];         // offset 0x38
     f32 torqueMax;        // offset 0x50
     f32 powerMax;         // offset 0x54
@@ -46,6 +47,7 @@ struct CarSetup {
     f32 slip;             // offset 0x114
     f32 loadFactor;       // offset 0x118
     f32 front_brake_bias;           // offset 0x11C
+    // Each front wheel gets this times front_brake_bias and each rear wheel gets this times (1 - front_brake_bias).
     f32 brake;            // offset 0x120
     f32 speedSteering;    // offset 0x124
     f32 wheelLock;        // offset 0x128

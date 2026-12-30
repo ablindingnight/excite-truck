@@ -7,6 +7,7 @@
 struct McMsg;
 struct McChoice {
     const char* title;  // offset 0x0
+    // Value returned on Enter and passed to the menu button. The first choice can return 1 or 0.
     s32 result;   // offset 0x4
 };
 

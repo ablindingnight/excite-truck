@@ -34,9 +34,11 @@ public:
     Packet* ptab;     // offset 0x2700
     s32 state;        // offset 0x2704
     ZVec v[3];        // offset 0x2708
+    // Clear zeros this acceleration. Packet prediction would use it, but race setup creates no network cars.
     ZVec acc;         // offset 0x272C
     f32 t;            // offset 0x2738
     f32 dt;           // offset 0x273C
+    // Set on link loss. The control path needs this clear and state 3, which this build never sets.
     u8 waiting;       // offset 0x2740
     u8 first;         // offset 0x2741
     ValMatrix home;        // offset 0x2744

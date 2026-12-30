@@ -16,6 +16,7 @@ struct FanCell {
     void Clear(void);
 
     Item** items;  // offset 0x0 (the default cell points it at gEmptyFanItems)
+    // First tree cell in this fan cell. Each new TCell links to the previous head.
     TCell* head;   // offset 0x4
     u32 bits;      // offset 0x8
 };

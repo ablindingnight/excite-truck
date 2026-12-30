@@ -15,6 +15,7 @@ struct ShadowGroup {
 // Shadow settings in ObjDesc, including the model, extend, cutoff and eight group slots.
 // ParseShadowDescriptor adds groups without a bounds check.
 struct ShadowDesc {
+    // Model name for loading the shadow and for adding a static shadow. Each path first checks for a name.
     const char* model;      // offset 0x0
     f32 extend;             // offset 0x4
     f32 cutoff;             // offset 0x8

@@ -32,6 +32,7 @@ struct EventInfo {
     // Event laps, zero if omitted. The beta time limit and the loading screen goals both use this count.
     s32 laps;         // offset 0xC
     s32 drivers;      // offset 0x10: number of racers
+    // ParseTrack falls back to opt_terrain for all ones, adds track bits and clears disabled bits. No later reader.
     u32 terrain;      // offset 0x14
     // ParseTrack stores rounds with a default of 1. Race code never reads this field.
     s32 rounds;       // offset 0x18

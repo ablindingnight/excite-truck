@@ -12,6 +12,7 @@ public:
     void Update(void);
 
     const char* key;   // offset 0x0
+    // Cached translation or the key if lookup failed. Get resolves it again when the locale version differs.
     const char* text;  // offset 0x4
     u32 version;       // offset 0x8: the localisation version the text was fetched for
 };

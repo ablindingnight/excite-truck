@@ -124,6 +124,7 @@ public:
     f32 nonlin2;    // offset 0x64: second curve term, from the part of the option above 1
     u8 airliftHeld;         // offset 0x68
     u8 pad69[0x6C - 0x69];
+    // steer_left binding. A press decreases steer on the digital path. The axis path subtracts left from right.
     DButton steerLeftButton;    // offset 0x6C
     DButton steerRightButton;    // offset 0x7C
     // Primary throttle binding. The digital fallback can drive throttle while the press test still uses this one.

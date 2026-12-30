@@ -24,6 +24,7 @@ struct EfxWheel {
 struct EfxCar {
     EfxCar(void);
     ValMatrix m; // offset 0x0
+    // Copied from the car draw state for ring fire placement and spark spawning.
     s16 hint;        // offset 0x30
     ValVec3 vel;     // offset 0x34
     // Direction of the draw velocity, zero when squared speed is at most FLT_EPSILON.
