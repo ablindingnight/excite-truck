@@ -24,6 +24,7 @@ struct RaceInfo {
     s32 numPlayers;       // offset 0x14
     s32 numViews;         // offset 0x18
     s32 player;           // offset 0x1C
+    // Per-player overlay flags. The intro clears masks 0x87 and 0x600 before drawing the active overlay.
     u32 flags;            // offset 0x20
     s32 view;             // offset 0x24
     CarInfo* racer;       // offset 0x28

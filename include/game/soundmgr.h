@@ -13,7 +13,9 @@ class Sound;
 // A list of game sounds (the manager's 'all' list and one per sound class).
 struct SoundList {
     SoundList(void);
+    // Each class points into the same sound table. Inserting or removing a sound shifts the starts of later classes.
     GameSound** first;  // offset 0x0
+    // Add and Remove update both the class count and the total. Allocation walks only this many sounds in each class.
     s32 count;          // offset 0x4
 };
 

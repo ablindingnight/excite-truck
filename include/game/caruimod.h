@@ -66,6 +66,7 @@ public:
     u8 tint;              // offset 0xDC
     bool nextTint;          // offset 0xDD
     s32 unkE0;            // offset 0xE0
+    // Track scenes load the sky. Other scenes load a background only in mode zero. Both draw mask 2 for a valid handle.
     s32 bg;               // offset 0xE4
     s32 tex;              // offset 0xE8
     f32 dist;             // offset 0xEC

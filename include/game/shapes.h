@@ -401,6 +401,7 @@ public:
     ValMatrix pose;     // offset 0x4
     s32 event_id;            // offset 0x34, the scripted event it starts when hit (soevent)
     u32 id;                 // offset 0x38
+    // The file constructor builds the tagged shape in the supplied storage. An unknown tag leaves this null.
     CollShape* shape;        // offset 0x3C
     u8 enabled;                  // offset 0x40
     u8 pad41[0x44 - 0x41];

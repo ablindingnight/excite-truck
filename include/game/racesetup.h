@@ -14,8 +14,10 @@ struct CarDefF {
 // One racer of the setup (0x78): who drives what.
 struct CarDef {
     CarDef(void) {}
+    // Original slots start as computer or player. Trailers can replace or extend them. Controller swaps exchange types.
     s32 type;                 // offset 0x0
     char driverName[0x40];    // offset 0x4
+    // Chassis name used to build the car's physics resource path. Appended trailers take their own vehicle's name.
     char vehicleName[0x20];   // offset 0x44
     CarDefF qualTime;         // offset 0x64: the qualifying time (0 = none)
     s32 driver;               // offset 0x68

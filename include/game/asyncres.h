@@ -34,6 +34,7 @@ public:
     u32 magic;          // offset 0x0
     ResEntry* entry;    // offset 0x4
     ResourceSet* set;   // offset 0x8
+    // A value of -1 means no open stream. Poll can still have a buffer to check after a close or a resident copy.
     s32 handle;         // offset 0xC
     u8* buf;            // offset 0x10
     s32 size;           // offset 0x14

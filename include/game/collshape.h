@@ -63,6 +63,7 @@ public:
     virtual void InvalidatePosition(void) {}
     virtual void DrawDebug(void);
     void CollideSphereWithGround(const RVec3* sphere_center, RVec3* slip, f32 sphere_radius);
+    // Body casts this optional volume to RigidBody. File shapes clear owner and store the static object in data.
     CollVolume* owner;  // 0x04
     u8* data;           // 0x08
     const ValMatrix* frame;  // 0x0C
@@ -70,8 +71,10 @@ public:
     f32 stiff;          // 0x10
     // Contact friction coefficient. Shape pairs average the two values. Ground contact uses this one to limit friction.
     f32 skin;           // 0x14
+    // Shape tag. Static objects read it before construction to choose which shape to build in place.
     s32 type;           // 0x18
     u32 car_friction_flags;            // 0x1C
+    // Collision sounds pair these IDs. A sphere group passes its surface to its child and member shapes.
     s32 surface;        // 0x20
 };
 

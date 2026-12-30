@@ -15,6 +15,7 @@ public:
     const char** names;  // offset 0x0
     const signed long* values;   // offset 0x4
     signed long rows;            // offset 0x8: count, repeated until there are at least five
+    // Index shared by names and values. Next and Prev wrap. Set wraps high indices but keeps negative ones.
     signed long cur;             // offset 0xC
     signed long count;           // offset 0x10
     int (*callback)(void*);      // offset 0x14

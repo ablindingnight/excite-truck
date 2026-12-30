@@ -99,6 +99,7 @@ public:
     void AttachToLines(void);
     void UpdatePathData(void);
     DState state;          // offset 0x4
+    // Racing line linked to the separate center-line follower. Initialize selects the racing line for this car.
     CenterLine* line;      // offset 0x3C
     ILPos ideal;           // offset 0x40
     ILPos racing;          // offset 0x4C

@@ -81,6 +81,7 @@ public:
 
     char name[0x20];     // offset 0x0
     char path[0x40];     // offset 0x20
+    // Points into the external toc, the loaded set memory or the async buffer at baseOffset.
     ResEntry* entries;   // offset 0x60
     // External TOC for sets with header bit 0 set. Unload releases it and leaves the pointer in place.
     ResToc* toc;         // offset 0x64

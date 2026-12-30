@@ -7,6 +7,7 @@
 // Achievement query by category. The profile value is zero for an invalid slot.
 // The total adds session and race values to the profile value.
 struct AchQuery {
+    // Selects the same slot in profile, session and race totals. The career unlock query uses category zero.
     s32 category;  // offset 0x0
     // Saved category total for the current profile, or zero without a valid slot. The total also includes session and
     // race points.

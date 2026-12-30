@@ -23,8 +23,11 @@ struct EventQueue {
 struct EventInfo {
     int IndexInTrack(void);
 
+    // Index in the event table. Sorting tracks rewrites track, leaving this ID in its original slot.
     s32 id;           // offset 0x0
+    // SortEves remaps the original track index. A make-your-own track in slot k becomes -1 - k.
     s32 track;        // offset 0x4
+    // Code from event_type. With bit 0x400 set, ParseTrack rejects a driver count whose double exceeds MAX_CARS.
     u32 type;         // offset 0x8
     // Event laps, zero if omitted. The beta time limit and the loading screen goals both use this count.
     s32 laps;         // offset 0xC
@@ -44,9 +47,11 @@ struct Track {
     // ParseTrack stores the league index or zero. No game code uses this field to choose a league.
     s32 league;         // offset 0x4
     char name[0x20];    // offset 0x8
+    // Track name from name2 or name. ParseTrack combines it with the event type in a separate diagnostic label.
     char title[0x40];   // offset 0x28
     s32 sort_major;     // offset 0x68
     s32 sort_minor;     // offset 0x6C
+    // Contest count. Make-your-own tracks transfer it to num_contests and clear it before disabling their events.
     s32 events;         // offset 0x70
     s32 car_class;      // offset 0x74
     f32 size;          // offset 0x78

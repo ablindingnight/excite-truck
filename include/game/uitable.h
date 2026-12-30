@@ -32,6 +32,7 @@ public:
 
     char* buf;     // offset 0x0
     signed long cols;      // offset 0x4
+    // One past the highest row written since Clear. Set can skip rows, so this includes gaps.
     signed long used;      // offset 0x8
     signed long rows;      // offset 0xC
     signed long visible;   // offset 0x10

@@ -16,13 +16,18 @@ struct Surf {
     void* fmtDL;   // offset 0x10
     u32 tevColor;  // offset 0x14
     f32 size;      // offset 0x18, used by NoteTextureDrawSize
+    // Vertex count for skinning and the temporary draw arrays. The display list has its own byte count.
     s32 nverts;    // offset 0x1C
+    // Source positions. Skinning can bind transformed points or fall back to these vertices if allocation fails.
     void* verts;   // offset 0x20
     // Secondary vertex attribute array (CLR0, NRM, or TEX1 depending on surface format), relocated from file offset on
     // load.
     void* attr;    // offset 0x24
+    // Texture coordinates for TEX0. The distance fade adds its offset to a temporary copy before drawing.
     void* uv;      // offset 0x28
+    // Byte count passed with dl to GXCallDisplayList, even when the draw path builds new vertex arrays.
     u32 dlSize;    // offset 0x2C
+    // Display list shared by the draw paths. FixupVertexSurf converts the file offset after fixing the vertex arrays.
     void* dl;      // offset 0x30
     s32 nfacing;   // offset 0x34: facing entries (4 bytes each from 0x38; SwapSurfaceFacingData swaps them)
     f32 off0;      // offset 0x38

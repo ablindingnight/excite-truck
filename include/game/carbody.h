@@ -222,6 +222,7 @@ public:
     // BuildCollision puts the 12 body spheres and their box in this group. ResetBody resets it in place.
     SphereGroup* body_shape;             // offset 0x268
     CarLayout* layout;           // offset 0x26C (carlayout.cpp; cardmg walks its deformable points)
+    // This car's entry in the DeityCar array. It supplies race state and the ideal follower to other systems.
     DeityBlob* src;              // offset 0x270
     Respawn block;               // offset 0x274: where the car starts
     PlayerLook look;             // offset 0x2C4: the player's tuning factors (camdefs sets the defaults)
@@ -285,6 +286,7 @@ public:
     f32 timeInWater;                   // offset 0x25C4
     u8 destroys_trees;                    // offset 0x25C8
     u8 pad25C9[0x25CC - 0x25C9];
+    // StepCarBodies takes engine_state.y. SetState uses forward velocity and packet playback uses speed magnitude.
     f32 driven_wheel_speed;                   // offset 0x25CC
     f32 engineRpm;                   // offset 0x25D0
     // Magnitude of the full velocity, including vertical motion. Compared separately with driven_wheel_speed.
@@ -362,6 +364,7 @@ public:
     u8 pad26AD[0x26B0 - 0x26AD];
     s32 damaged_wheel;                   // offset 0x26B0
     RVec3 push;                  // offset 0x26B4
+    // Effects mesh for body particles and aerials. An empty mesh name leaves it null. FreeFlappingParts releases it.
     CarMesh* mesh;               // offset 0x26C0
     // LoadMesh creates this body particle system only for an effects mesh with vertices. FreeFlappingParts leaves the
     // pointer set.

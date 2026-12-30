@@ -31,6 +31,7 @@ enum TexFormat {
 };
 // Texture descriptor holding the image data pointer, size, format code, level count and wrap mode.
 struct GXTexDesc {
+    // Texture creation dispatches on the low seven bits of the header format. The ROM font sets 0x48 directly.
     u32 format;      // offset 0x0
     u32 mode;        // offset 0x4
     u32 flags;       // offset 0x8 (never read)

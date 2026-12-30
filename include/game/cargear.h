@@ -25,6 +25,7 @@ struct CarGear {
     s32 request;    // offset 0x8: -10 for automatic
     s32 target;     // offset 0xC
     s32 prev;       // offset 0x10
+    // Requests other than -10 and packets set gear directly. Automatic forward shifts test sinceShift and shiftTime.
     s32 gear;       // offset 0x14
     f32 shiftTime;  // offset 0x18
     f32 sinceShift; // offset 0x1C

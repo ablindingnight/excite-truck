@@ -60,6 +60,7 @@ struct CamRec {
     s32 prevMode;       // offset 0x4, the mode last frame
     f32 zoomTime;       // offset 0x8, how long mode 23 has been moving closer
     f32 blendTime;      // offset 0xC, time since the mode changed
+    // Active camera mode. Tracking replaces an out-of-range nextMode with 4 before copying it here.
     s32 mode;           // offset 0x10
     s32 nextMode;       // offset 0x14
     s32 blendFromMode;  // offset 0x18, the mode being blended away from

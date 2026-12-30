@@ -19,9 +19,11 @@ struct Unlockable {
 // A vehicle (driver.cpp's table).
 struct VehicleInfo {
     s32 index;              // offset 0x0
+    // Listed vehicles set bit 30 on their index. Player slots use -1000. FindVehicle searches players first.
     s32 id;                 // offset 0x4
     s32 base;               // offset 0x8: twin id (extreme/non-extreme pair, or own id if none)
     char display_name[0x20];  // offset 0xC
+    // Chassis key used for the car resource name. LoadVehicle uppercases its first character after copying it.
     char chassis[0x20];     // offset 0x2C
     char texture[0x10];     // offset 0x4C
     char number[8];         // offset 0x5C
@@ -39,6 +41,7 @@ struct VehicleInfo {
 // colour and the pointer to the driver's value node.
 struct DriverInfo {
     s32 index;        // offset 0x0
+    // Driver number from the table, defaulting to its index. FindDriver checks active player slots before the list.
     s32 id;           // offset 0x4
     char name[0x40];  // offset 0x8
     s32 rank;         // offset 0x48 (aiskill adds it to the driver's skill score)

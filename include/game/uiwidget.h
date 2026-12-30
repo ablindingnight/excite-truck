@@ -833,6 +833,7 @@ public:
     // Dragging moves the viewport start. The thumb uses start and page when page is less than total.
     ListViewport* view;  // 0x244
     gArtSet* track;                 // 0x248
+    // Thumb image chosen by scroll direction. The clipped draw path falls back to a beveled rectangle without one.
     gArtSet* marker;                // 0x24C
     bool dragging;               // 0x250
     int horizontal;                // 0x254
