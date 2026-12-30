@@ -17,6 +17,7 @@ s32 gGameTimePrevTick;  // previous tick
 s32 gTimeNow;  // current tick
 u8 gGameTimePaused;   // paused
 
+// Calls ResetGTime when the stored time is more than 10,000,000 milliseconds past the base.
 void CheckTimePrecisionReset(void) {
     if (gTimeNow - gTimeBase > 10000000) {
         DebugPrint("gTime: auto-reset, running out of float precision");

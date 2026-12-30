@@ -30,6 +30,7 @@ void ReleaseImage(gArtSet* img) {
     }
 }
 
+// Returns the art set's picture count, or 1 for a null image.
 int GetImagePictureCount(gArtSet* img) {
     if (img) {
         return CountArtSetPictures(img);
@@ -57,6 +58,7 @@ int GetImageHeight(gArtSet* img) {
     return 1;
 }
 
+// Returns false for a null image. Otherwise checks 0 <= x < width and 0 <= y < height.
 int IsPixelInBounds(gArtSet* img, int x, int y, int) {
     if (img) {
         return x >= 0 && y >= 0 && x < GetImageWidth(img) && y < GetImageHeight(img);

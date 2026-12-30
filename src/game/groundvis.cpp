@@ -420,6 +420,7 @@ void AllocGroundWeightTable(int n) {
 
 void FreeGroundWtab(void) { FreeU16Array(&gGroundWeightTable); }
 
+// Deletes the array if *p is non-null and clears the caller's slot.
 void FreeU16Array(u16** p) {
     if (*p) {
         delete[] *p;
@@ -779,6 +780,7 @@ void DrawWorldTrees(void) {
     }
 }
 
+// Resolves the new set's skag grids only when the pointer changes, then stores it as the active ground set.
 void SetCurrentGroundSet(UMat* g) {
     if (gActiveGroundSet != g) {
         ResolveSkagGrids(g->set_placer);

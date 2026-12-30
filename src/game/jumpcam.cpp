@@ -58,6 +58,7 @@ JumpState gJumpCamStates[kRaceCarSlots];
 
 CameraRacerSlot::CameraRacerSlot(void) {}
 
+// Stores the 2D UI sound returned by CreateSound2D and applies the jump camera effects volume if it exists.
 void LoadSoundWithVolume(GameSound** out, const char* name) {
     *out = CreateSound2D(name, kSndClassUi);
     if (*out) {
@@ -65,6 +66,7 @@ void LoadSoundWithVolume(GameSound** out, const char* name) {
     }
 }
 
+// Deletes a non-null sound and clears the caller's pointer.
 void ReleaseGameSound(GameSound** sound) {
     if (*sound) {
         delete *sound;
@@ -180,6 +182,7 @@ void JumpCamDump(void) {
     }
 }
 
+// Loads jump camera data, syncs effects_volume and requests the heart and whoosh sounds with that volume.
 void InitializeSoundEffects(void) {
     LoadJumpCameraData();
     GetOrSetOptionFloat(4, "effects_volume", &gJumpCamEffectsVolume);

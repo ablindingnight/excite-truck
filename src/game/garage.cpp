@@ -66,6 +66,7 @@ enum GarageGroup { kGarageGroupContinue = 2 };
 // 0, which is no car's, so the list opens on its first car; the class starts at 2 (Featherweight) and nothing reads it.
 struct GaragePair {
     GaragePair(void) { Clear(); }
+    // Sets single_car and car to 0 and both class fields to 2.
     void Clear(void) {
         single_car = 0;
         car = 0;
@@ -148,6 +149,7 @@ struct StatPanel {
     char text[5][0x64];    // offset 0xF4
     u8 smallCaptions;      // offset 0x2E8
 
+    // Zeros the CarStats record and empties each of the five text strings.
     void Clear(void) {
         memset(&stats, 0, sizeof(CarStats));
         for (int i = 0; i < sizeof(text) / sizeof(text[0]); i++) {
@@ -515,6 +517,7 @@ s32 CarSlotList::GetCount(void) { return count; }
 
 CarEntry* CarSlotList::GetEntry(int entry_index) { return &entries[entry_index]; }
 
+// Stores the selection and, when set is nonzero, copies the index to pos as a float.
 void CarSlotList::SetSelection(s32 selection, int set) {
     sel = selection;
     if (set) {

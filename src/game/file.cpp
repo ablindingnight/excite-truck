@@ -98,6 +98,7 @@ FileEntry* ValidateFileEntry(int id, const char* file, int line) {
 
 void ReportOpenFiles(void);
 
+// Clears the open-file entries and calls CreateFileDisk only if gDiscFileSystem is null.
 void FileInit(void) {
     memset(gOpenFiles.e, 0, sizeof(gOpenFiles.e));
     if (!gDiscFileSystem) {

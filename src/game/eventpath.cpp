@@ -507,6 +507,7 @@ void AcquireEventPathOracle(s32 difficulty) {
     }
 }
 
+// Drops one oracle reference. If the new count is zero, deletes the oracle and clears its pointer.
 void ReleaseEventPathOracle(void) {
     if (--gEventPathOracleRefs == 0) {
         delete gEventPathOracle;

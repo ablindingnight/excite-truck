@@ -131,6 +131,7 @@ void LoadMusicTracks(void) {
     UpdateMusicVolume();
 }
 
+// Initializes track music, requests goalline.sfx in the countdown class and clears the loading and world-fade flags.
 void LoadGoalLineSound(void) {
     InitTrackMusic();
     gGoalLineSound = CreateSound2D("goalline.sfx", kSndClassCountdown);

@@ -194,6 +194,7 @@ void RunMultiplayerEvents(void) {
     }
 }
 
+// Passes the filtered screen to SelectVehicleAndColor, deletes the screen and returns the dialog result.
 int ChooseRaceVehicle(s32* id, s32* vehicle, u32* color, int unused) {
     SessionScreen* screen = FilterAvailableCars(1);
     int dialog_result = SelectVehicleAndColor(vehicle, color, 0, screen, 0);
@@ -223,6 +224,7 @@ void RunPlayerRace(void) {
     }
 }
 
+// Calls LeagueClearPlayer for each current player, then sets the player count to one.
 void ResetLeaguePlayers(void) {
     for (int i = 0; i < LeagueGetPlayerCount(); i++) {
         LeagueClearPlayer(i);

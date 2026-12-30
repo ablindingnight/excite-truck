@@ -32,6 +32,7 @@ public:
         const char* resource = node->GetValue("resource");
         book = LoadFlipBookResource(resource, node->FindChild("config"));
     }
+    // Releases the flip book reference if present and clears book.
     virtual ~FlipBookElem(void) {
         if (book) {
             ForgetFlipBook(book);
@@ -180,6 +181,7 @@ FXSequence* FXSequence::Load(const char* name) {
     return seq;
 }
 
+// Deletes the node's effect element if present and clears elem.
 FXSeqNode::~FXSeqNode(void) {
     if (elem) {
         delete elem;

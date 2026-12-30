@@ -383,6 +383,7 @@ MemCardDialogMgr* gMemCardDialogMgr;  // the instance
 
 class MemCardDialogMgr : public IMcDialog {
 public:
+    // Registers this object in gMemCardDialogMgr and clears open, layout and cfg.
     MemCardDialogMgr(void) {
         gMemCardDialogMgr = this;
         open = 0;

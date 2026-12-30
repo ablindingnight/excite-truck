@@ -453,6 +453,7 @@ struct RollPanel {
     CarSel sel;          // offset 0x51C
     s32 colorIndex;      // offset 0x578
 
+    // Adds the car picker then the color picker to the selector and passes smallCaptions to the stats panel.
     RollPanel(JoinSlot* s, int smallCaptions) : screen(0), color(&s->rgb, &colorIndex, &screen), stats(),
         picker((s32*)&s->car_class, (s32*)&s->car, &color, &stats, &screen), sel(&s->pad, (u8*)&screen) {
         sel.AddSelectionItem(&picker);
@@ -556,6 +557,7 @@ int MenuDoRollCall(int smallCaptions) {
 
 void StatPanel::SetFlag(int v) { smallCaptions = v; }
 
+// Appends the item at the old count, increments count and refreshes the selection state of all items.
 void CarSel::AddSelectionItem(CarSelItem* item) {
     int n = count;
     items[n] = item;
@@ -811,6 +813,7 @@ void CarPicker::Next(void) {
 }
 
 
+// Moves back one index, wraps a negative result to Count() - 1 and calls Select.
 void CarPicker::Prev(void) {
     if (--this->index < 0) {
         this->index = this->list->Count() - 1;

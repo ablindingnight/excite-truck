@@ -42,6 +42,7 @@ public:
     virtual void Stop(void) { state = 3; }
     virtual void Pause(void) { state = 2; }
     virtual void Resume(void) { state = 1; }
+    // Sets state to 3 once the clock passes start plus 2000 milliseconds, even if paused, then returns state.
     virtual int State(void) {
         if (start + 2000 < GetMilliseconds()) {
             state = 3;

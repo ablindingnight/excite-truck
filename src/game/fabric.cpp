@@ -505,6 +505,7 @@ void FreeFabricVerts(Fabric* f) {
     delete[] f->verts;
 }
 
+// Deletes the anchor and stick arrays, frees the draw and vertex arrays and calls gxForgetTexture for the fabric.
 void DeleteFabricResources(Fabric* f) {
     delete[] f->anchors;
     delete[] f->sticks;

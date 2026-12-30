@@ -29,6 +29,7 @@ GXTex* gGroundWeightTextures[6];  // weight textures
 
 s32 LoadWeightTexture(const char* name) { return LoadOptionalTexture(name); }
 
+// Passes any handle other than -2 to gxForgetTexture and replaces it with -2.
 void ReleaseTextureHandle(s32* handle) {
     if (*handle != -2) {
         gxForgetTexture(*handle);
@@ -101,6 +102,7 @@ void LoadLayerWeightMaps(void) {
     gLayerWeightsFixed = HasSwlmap();
 }
 
+// Runs ReleaseTextureHandle for all six layers and clears each corresponding ground weight texture pointer.
 void ReleaseLayerWeightTextures(void) {
     for (int i = 0; i < 6; i++) {
         ReleaseTextureHandle(&gLayerWeightTextureHandles[i]);
@@ -146,6 +148,7 @@ void CheckWeightMapSums(void) {
     }
 }
 
+// Checks the weight sums, then calls SaveWeightImage for matmap with layers 0 to 2 and matmap2 with layers 3 to 5.
 void SaveMaterialMapTgas(void) {
     CheckWeightMapSums();
     HeapGuard guard;

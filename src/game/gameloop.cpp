@@ -208,6 +208,7 @@ void DrawTuneMode(void) {
     }
 }
 
+// Returns 1 if HandleTuneInput handles the key. Otherwise returns HandleRaceOverlayKey's result.
 int HandleTuneModeKey(int key) {
     if (HandleTuneInput(key)) {
         return 1;
@@ -411,6 +412,7 @@ void DrawRaceFrame(void) {
     fn_802D08C4(1);
 }
 
+// Returns GetBoolValue for a present key and def for a missing key.
 int ValueNode::GetBool(const char* key, int def) {
     if (Has(key)) {
         return GetBoolValue(key);

@@ -84,6 +84,7 @@ struct IV2 : V2 {
 
 static inline IV2 XZ(const ValVec3& v) { return IV2(v.x, v.z); }
 
+// Returns the componentwise difference a minus b as an IV2.
 static inline IV2 operator-(const IV2& a, const IV2& b) {
     IV2 r;
     r.x = a.x - b.x;
@@ -547,6 +548,7 @@ int CompareInterludeEvents(const void* pa, const void* pb) {
     return 1;
 }
 
+// Zeros the slot, marks its time as -999 and sorts the full event list before decrementing the count.
 void RemoveInterludeEvent(int event_index) {
     memset(&gInterludeActionList[event_index], 0, sizeof(InterludeEvent));
     gInterludeActionList[event_index].time = -999.0f;
@@ -768,6 +770,7 @@ void ClearInterludeState(void) {
     InitInterludeMenus();
 }
 
+// Counts consecutive car records from zero, allocates 64 event slots and calls LoadInterlude for intrlude.val.
 void InitInterlude(void) {
     for (gInterludeCarCount = 0; GetRaceCarRec(gInterludeCarCount); gInterludeCarCount++) {
     }
@@ -1410,6 +1413,7 @@ void AddInterludeCameraEvent(void) {
 
 void CancelInterludeEditorMenu(void) { SetInterludeTextInput(0); }
 
+// Adds a type 2 fadeout, writes its time to the status line and sorts the event list.
 void AddInterludeFadeEvent(void) {
     InterludeEvent* fade_event = AddInterludeEvent();
     fade_event->type = 2;
@@ -1562,6 +1566,7 @@ void AddInterludeSoundEvent(void) {
     qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
 }
 
+// Enables valid entries, text input and picking, then installs AppendPickedCarIndex as the pick callback.
 void StartInterludeCarPick(void) {
     gInterludeShowValidEntries = 1;
     SetInterludeTextInput(1);
@@ -1582,6 +1587,7 @@ void SelectTeleportToPoint(void) {
 
 void SaveInterludeCursor(void) { gInterludeSavedCursor = gInterludeCursor; }
 
+// Copies the cursor to both teleport point fields, marks the face point pending and installs SaveInterludeCursor.
 void SetInterludeTeleportPoint(void) {
     gInterludeTeleportPoint = gInterludeCursor;
     gInterludeAwaitingFacePoint = 1;
@@ -1589,6 +1595,7 @@ void SetInterludeTeleportPoint(void) {
     gInterludePickCallback = SaveInterludeCursor;
 }
 
+// Takes the cursor as the face point, ends the wait, installs interlude_no_action and marks the point present.
 void SetInterludeTeleportFacePoint(void) {
     gInterludeTeleportFacePoint = gInterludeCursor;
     gInterludeAwaitingFacePoint = 0;
@@ -1824,6 +1831,7 @@ void SetThinkExcept(void) {
     gInterludeShowValidEntries = 0;
 }
 
+// Clears the think target and exception strings, zeros the parameter and calls ResetInterludeEntry.
 void CancelInterludeThink(void) {
     strcpy(gInterludeThinkWho, "");
     strcpy(gInterludeThinkExcept, "");
@@ -1851,6 +1859,7 @@ void AddInterludeThinkEvent(void) {
     CancelInterludeThink();
 }
 
+// Parses the input as the duration, displays it to two decimal places and ends text input.
 void SetInterludeDuration(void) {
     f32 duration = atof(gInterludeInputLine);
     gInterludeDuration = duration;
@@ -1882,6 +1891,7 @@ void DisableGlobalEventTime(void) {
     sprintf(gInterludeStatusLine, "Global event time disabled");
 }
 
+// Truncates the entered time to hundredths, enables it for new events, updates the status and ends text input.
 void SetGlobalEventTime(void) {
     gInterludeGlobalEventTime = TruncateToHundredths(atof(gInterludeInputLine));
     gGlobalEventTimeOn = 1;
@@ -1889,6 +1899,7 @@ void SetGlobalEventTime(void) {
     CancelInterludeMenu();
 }
 
+// Fills a debug menu entry with the label, callback, next menu number and check pointer.
 static inline void SetItem(DebugMenuEntry* it, const char* label, void (*fn)(void), s32 next, bool* check) {
     it->label = label;
     it->fn = fn;

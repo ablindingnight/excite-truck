@@ -89,6 +89,7 @@ struct ItemPool {
         data = new (tag) T[n];
         count = 0;
     }
+    // Returns the next slot and increments count while there is capacity. A full pool returns null without advancing.
     T* Alloc(void) {
         if (count < max) {
             return &data[count++];
@@ -360,6 +361,7 @@ TexNode* FindOrCreateTexNode(s32 tex, s32 key, u16 prio) {
     return found;
 }
 
+// Calls gxForgetTexture on every release and sets gTexNodesChanged when the decremented reference count reaches zero.
 void ReleaseTexNode(TexNode* texture_node) {
     gxForgetTexture(texture_node->tex);
     if (--texture_node->refs == 0) {
@@ -803,6 +805,7 @@ void FreeModelPrims(ModelInfo* model) {
     ForEachModelPrim(model, drFreeSurface);
 }
 
+// Calls DebugPrint inside a scene and still passes the loaded model info to GetOrCreateModelInstance.
 s32 mrModelLoad(const char* name, s32 inst, const char* prefix) {
     if (!IsOutsideScene()) {
         DebugPrint("mrModelLoad(%s) in scene!", name);

@@ -32,6 +32,7 @@ int LogBuildInfo(void) {
     return 1;
 }
 
+// Closes the log handle unless it is -1 and restores the -1 sentinel.
 void CloseLogFile(void) {
     if (gLogFile != -1) {
         FileClose(&gLogFile);
@@ -39,6 +40,7 @@ void CloseLogFile(void) {
     }
 }
 
+// Forwards the format and arguments to DebugVPrint with no prefix. That routine produces no output in this build.
 void DebugPrint(const char* fmt, ...) {
     va_list args;
     va_start(args, fmt);
@@ -46,6 +48,7 @@ void DebugPrint(const char* fmt, ...) {
     va_end(args);
 }
 
+// Calls DebugPrint with the message, then attempts a volatile zero store at address zero before an endless loop.
 void Abend(const char* msg) {
     DebugPrint("ABEND: %s", msg);
     *(volatile int*)0 = 0;

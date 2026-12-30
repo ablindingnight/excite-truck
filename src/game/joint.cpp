@@ -147,6 +147,7 @@ Joint* CreateChildJoint(Joint* parent, const char* name, int flags) {
 
 int ModelHasJoint(int model, const char* name) { return FindJointByName(model, name, NULL) != NULL; }
 
+// Calls mrModelUnload unless inst is -1, then returns the joint to its pool.
 void FreeJoint(Joint* j) {
     if (j->inst != -1) {
         mrModelUnload(j->inst);

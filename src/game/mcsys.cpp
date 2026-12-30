@@ -48,6 +48,7 @@ char gCookieText[8];  // cookie as text
 const char* gSaveFileName[2] = {"foo.bar", NULL};  // save file
 MemCardChunk gMemCardChunks[10];
 
+// Zeros the ten chunk records and count, then sets lbl_8055FFC4 to 1 and lbl_8055FFC5 to 0.
 void ResetMemCardChunks(void) {
     memset(gMemCardChunks, 0, sizeof(gMemCardChunks));
     gMemCardChunkCount = 0;

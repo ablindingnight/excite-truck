@@ -434,6 +434,7 @@ void FreeTextureMemory(void) {
 // The three offsets at the start of a texture image, in their stored order: palette, texels, alpha.
 enum TexPlane { kPlanePal, kPlaneTex, kPlaneAlpha, kPlaneCount };
 
+// Calls SwapWord on the plane slot, then turns a nonzero offset into a pointer relative to img.
 static inline void Fix(u8** p, TexImage* img) {
     SwapWord(p);
     if (*p) {

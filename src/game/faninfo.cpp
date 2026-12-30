@@ -103,6 +103,7 @@ void FreeFanGrids(void) {
     }
 }
 
+// Deletes a non-null fan grid as a byte array and clears the caller's pointer.
 void FreeFanCellGrid(FanCell** grid) {
     if (*grid) {
         delete[] (u8*)*grid;

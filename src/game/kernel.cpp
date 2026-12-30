@@ -83,6 +83,7 @@ static KStack gStackCheckState;
 static int (*gResetCallbacks[16])(int, int);
 static const char* gResetCallbackNames[16];
 
+// Calls radfree on video->mem if present and clears that pointer.
 void FreeVideoMemory(Video* video) {
     if (video->mem) {
         radfree(video->mem);
@@ -175,6 +176,7 @@ u32 BuildVideoOffsetTexture(u8* buf, GXTexObj* obj, u32* outW, u32* outH, u32 w)
     return size;
 }
 
+// Builds the luma offset texture at buf and the chroma offset texture immediately after the aligned luma data.
 void BuildVideoOffsetTextures(Video* video, u8* buf) {
     u32 size = BuildVideoOffsetTexture(buf, &video->lumaOffsetTex, &video->lumaOffsetTexSize[0],
                                        &video->lumaOffsetTexSize[1], video->info.width);

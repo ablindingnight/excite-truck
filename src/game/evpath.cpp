@@ -117,6 +117,7 @@ public:
         iconFile[0] = 0;
         frame = 0;
     }
+    // Clears gSelectedCupBar if it points here, then removes this bar from gCupBars.
     virtual ~EvCupBar(void) {
         if (gSelectedCupBar == this) {
             gSelectedCupBar = 0;
@@ -330,6 +331,7 @@ struct ScoreTally {
     u8 unlocks; // offset 0xC: announce unlocks passed on the way (never set: always 0)
     f32 acc;    // offset 0x10: counted so far
 
+    // Stores the score range, clears unlocks and starts the rate at 30.
     ScoreTally(int from, int to) {
         this->from = from;
         this->to = to;
@@ -817,6 +819,7 @@ inline EvEventBar::EvEventBar(void) : LogoMover(0.2f, 1) {
     Reset();
 }
 
+// Clears gSelectedEventBar if it points here, then removes this bar from gEventBars.
 inline EvEventBar::~EvEventBar(void) {
     if (gSelectedEventBar == this) {
         gSelectedEventBar = 0;

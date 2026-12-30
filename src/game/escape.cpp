@@ -56,6 +56,7 @@ s32 gMissingController;  // missing controller index
 // The options item is hidden in the E3 demo build.
 static int AreEscapeOptionsAllowed(void) { return OptE3Demo() == 0; }
 
+// Hides only item 2 when escape options are disallowed. Otherwise every item passes the visibility test.
 static int IsEscapeMenuItemShown(int item) {
     if (AreEscapeOptionsAllowed()) {
         return 1;

@@ -293,6 +293,7 @@ EfxInfo::EfxInfo(void) {
     n = 0;
 }
 
+// Frees the value table if node is set and clears the pointer.
 EfxInfo::~EfxInfo(void) {
     if (node) {
         FreeValueTable(node);
@@ -348,6 +349,7 @@ ValVec3 GetEffectNodeVector(const EfxInfo* model, const char* node, const char* 
     return model->node->FindChild(node)->GetVec3(key);
 }
 
+// Calls GamePanic for a missing table or child. Otherwise reads the child's vector or returns def for a missing key.
 ValVec3 GetNodeVector3(const EfxInfo* model, const char* node, const char* key, ValVec3 def) {
     if (!model->node || !model->node->FindChild(node)) {
         GamePanic("efx: this model doesn't support '%s'", node);
@@ -380,6 +382,7 @@ void FreeEfxCarTable(void) {
 
 EfxInfo* GetEffectInfo(s32 i) { return &gEfxCarTable[i]; }
 
+// Allocates one EfxCar per real car slot, records the count and clears the flag and all entries.
 void InitializeEfxCars(RaceSetup* a) {
     gEfxCars.cars = new ("EfxCarInfo tab") EfxCar[GetRealCarSlotCount()];
     gEfxCars.count = GetRealCarSlotCount();
@@ -389,6 +392,7 @@ void InitializeEfxCars(RaceSetup* a) {
 
 EfxCar::EfxCar(void) {}
 
+// Deletes the EfxCar array and clears its pointer, count and flag.
 void FreeEfxCars(void) {
     delete[] gEfxCars.cars;
     gEfxCars.cars = 0;

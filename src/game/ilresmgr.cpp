@@ -38,6 +38,7 @@ struct RaceSetup;
 struct IdealLineRes;
 struct Bound;
 
+// Truncates the string at its last dot, leaving a string with no dot unchanged.
 void RemoveFileExtension(char* filename) {
     char* extension = strrchr(filename, '.');
     if (extension) {
@@ -98,6 +99,7 @@ public:
     SingleLine(LineSource* center);
     virtual ~SingleLine(void) { FreeIdealLineResources(&line); }
     virtual IdealLineRes* Get(int car) { return line; }
+    // Returns the single racing line for index zero and null for any other index.
     virtual IdealLineRes* GetLine(int i) {
         if (i == 0) {
             return line;
@@ -139,6 +141,7 @@ public:
         }
         regions.count = 0;
     }
+    // Returns lines[i].line for i below the count and null at or above it. The caller must supply a nonnegative index.
     virtual IdealLineRes* GetLine(int i) {
         if (i < lines.count) {
             return lines[i].line;

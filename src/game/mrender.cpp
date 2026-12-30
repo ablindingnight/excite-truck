@@ -505,6 +505,7 @@ void RestoreCameraProjection(void) {
     SetupCameraProjection(gCameraProjection.near, gCameraProjection.far, gCameraProjection.fov);
 }
 
+// Saves the current near plane, far plane and field of view for the destructor, then applies the supplied projection.
 Perspective::Perspective(f32 near, f32 far, f32 fov) {
     this->near = gCameraNear;
     this->far = gCameraFar;

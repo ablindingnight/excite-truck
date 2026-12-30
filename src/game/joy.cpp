@@ -41,6 +41,7 @@ s32 gJoyButtonMap[14];  // key slot -> button index
 u8 gStickArrowsEnabled;      // stick arrows enabled
 s32 gInputChannel;     // owning pad (-1: any)
 
+// Updates the remote controllers, then copies status for channels 0 through 3 into the corresponding joy pads.
 void JoyUpdate(void) {
     UpdateRemoteControllerStatus();
     for (int i = 0; i < 4; i++) {

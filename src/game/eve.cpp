@@ -145,6 +145,7 @@ int GetNumTracks(void) {
     return gTrackCount;
 }
 
+// Nonnegative indices select gTrackTable. A negative index i selects the track in gMakeYourOwnTracks[-1 - i].
 Track* GetTrack(int i) {
     if (i >= 0) {
         return &gTrackTable[i];
@@ -198,6 +199,7 @@ const char* GetEventDisplayName(int i) {
     return GetEventTypeDisplayName(GetEvent(i)->type);
 }
 
+// Returns size class 2 above 16 and class 1 otherwise.
 int GetTrackSizeClass(f32 size) {
     if (size > 16.0f) {
         return 2;

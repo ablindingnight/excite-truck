@@ -139,6 +139,7 @@ void LinkGroupsToLists(void) {
     }
 }
 
+// Walks the morph group list by zero-based index, returning null if the list ends first.
 MorphGroup* GetMorphGroup(int i) {
     MorphGroup* g;
     for (g = gMorphGroups; g && --i >= 0; g = g->next) {
@@ -256,6 +257,7 @@ void ClearOmlList(OmlList** head) {
 }
 
 
+// Requests position zero for each group before clearing the lock. A set lock suppresses all those position writes.
 void ResetAllMorphGroups(void) {
     for (MorphGroup* g = gMorphGroups; g; g = g->next) {
         SetMorphGroupPosition(g, 0.0f);

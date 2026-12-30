@@ -179,6 +179,7 @@ void FreeFlipBookFrames(FlipBook* b) {
     }
 }
 
+// Increments refs. If the old count was zero, links the book at the head of gFlipBooks.
 void AddFlipBookRef(FlipBook* b) {
     if (b->refs++ == 0) {
         b->next = gFlipBooks;

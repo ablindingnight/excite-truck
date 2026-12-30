@@ -62,6 +62,7 @@ Background gSavedBackground;    // the state of the last freed background
 int CountBackNodes(void);
 void InitializeBackgroundMatrix(Background* bg);
 
+// Calls GamePanic if the background tracker list is already set. Otherwise clears the saved background name.
 void InitializeBackgroundSystem(void) {
     if (gBackgroundTrackerList) {
         GamePanic("gBack system started twice.  Next time just call gBackBegin once.");

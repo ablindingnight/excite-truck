@@ -254,6 +254,7 @@ inline void GLayer::Load(ValueNode* ground, const char* mname, ValueNode* tune) 
     surface[0] = ground->GetInt("onroad_surface_type", 0);
 }
 
+// Returns the layer name for an index in range, or "<unknown>" otherwise.
 inline const char* GMat::LayerName(int i) {
     if (i >= 0 && i < layers.count) {
         return layers[i].name;
@@ -588,6 +589,7 @@ int GetLayerCount(GMat* g) { return g->layers.count; }
 
 const char* GetGMatLayerName(GMat* g, int layer_index) { return g->LayerName(layer_index); }
 
+// Returns zero for an out-of-range layer. Otherwise indexes that layer's surface array with offroad unchecked.
 s32 GetGMatLayerSurface(GMat* g, int layer, int offroad) {
     if (layer >= 0 && layer < g->layers.count) {
         return g->layers[layer].surface[offroad];

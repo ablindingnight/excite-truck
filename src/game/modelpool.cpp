@@ -149,6 +149,7 @@ inline ModelSlot* ModelPool::Acquire(const char* name, s32 arg) {
 
 ModelSlot* AcquireModelSlot(ModelPool* pool, const char* name, s32 arg) { return pool->Acquire(name, arg); }
 
+// Unloads the model only in state 2 and marks the slot unused in every state.
 void ReleaseModelSlot(ModelSlot* slot) {
     if (slot->state == 2) {
         slot->Unload();
@@ -156,6 +157,7 @@ void ReleaseModelSlot(ModelSlot* slot) {
     slot->used = 0;
 }
 
+// Returns the stored instance in state 2 and -1 in every other state.
 s32 GetModelSlotInstance(ModelSlot* slot) {
     if (slot->state == 2) {
         return slot->inst;

@@ -124,6 +124,7 @@ int GetGroundTevChannel(int mode, int layer_index) {
     return r;
 }
 
+// Sets TEV stages 0 and 1 to GX_REPLACE, then passes the previous alpha through stage 1.
 void SetupGroundTevPassthrough(void) {
     GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
     GXSetTevOp(GX_TEVSTAGE1, GX_REPLACE);
@@ -167,6 +168,7 @@ void LoadMapTexMatrix(void) {
     GXLoadTexMtxImm(m, GX_TEXMTX0, GX_MTX_2x4);
 }
 
+// Loads GX_TEXMTX0 so the water mask uses scaled X and Z with 0.5 added to both coordinates.
 void LoadWaterMaskTexMatrix(void) {
     f32 m[2][4] = {{0.0f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.0f, 0.5f}};
     m[0][0] = gWaterMaskUvScale;

@@ -502,6 +502,7 @@ const char* StackHeap::GetName(void* p) {
     return b->name;
 }
 
+// Stores the caller's buffer and size and resets both used and peak to zero.
 void LightStack::Init(void* b, u32 s) {
     base = (u8*)b;
     used = 0;

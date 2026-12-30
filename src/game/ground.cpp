@@ -101,6 +101,7 @@ f32 GetGroundHeightKeepHint(const s16* flags, f32 x, f32 z) {
     return 0.0f;
 }
 
+// Saves the starting position, zeros the output Y and projects to the ground with a copy of the caller's hint.
 int SnapToGroundKeepHint(const s16* flags, ValVec3* pos) {
     s16 h = *flags;
     ValVec3 from = *pos;
@@ -108,6 +109,7 @@ int SnapToGroundKeepHint(const s16* flags, ValVec3* pos) {
     return ProjectToGround(&h, &from, pos, 0, 0);
 }
 
+// Projects from (x, pos->y, z) with a copy of the hint and forwards the normal and material outputs.
 int GetGroundAtXZ(const s16* flags, ValVec3* pos, ValVec3* normal, s32* material, f32 x, f32 z) {
     s16 h = *flags;
     ValVec3 from;
