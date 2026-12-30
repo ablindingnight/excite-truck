@@ -18,6 +18,7 @@ struct CarSetup {
     // Axle spacing in meters. The chassis loader converts inches. SetScale derives it from the saved setup for the
     // wheel anchors.
     f32 wheelbase;        // offset 0x18
+    // Front share of the load. The rear uses one minus this value. A half share centers the model offset along z.
     f32 balance;          // offset 0x1C
     f32 collideCmHeight;  // offset 0x20
     f32 cmHeight;         // offset 0x24
@@ -46,6 +47,7 @@ struct CarSetup {
     // Tire slip starts at twice the chassis value on load. The load curve uses a quarter of the tuned slip.
     f32 slip;             // offset 0x114
     f32 loadFactor;       // offset 0x118
+    // Brake multiplier for each front wheel, initially 0.7. Each rear wheel uses one minus this value.
     f32 front_brake_bias;           // offset 0x11C
     // Each front wheel gets this times front_brake_bias and each rear wheel gets this times (1 - front_brake_bias).
     f32 brake;            // offset 0x120
@@ -57,6 +59,7 @@ struct CarSetup {
 // Handling multipliers edited by the garage tuning menu.
 struct TweakMul {
     f32 mass;     // offset 0x0
+    // Scales mx, my and mz. Reset sets 1. The mass_moment slider needs garage result 3, absent from the key map.
     f32 inertia;  // offset 0x4
     f32 engine;   // offset 0x8
     f32 drive;    // offset 0xC

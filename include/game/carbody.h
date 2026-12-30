@@ -98,6 +98,7 @@ struct CbJoint {
 // A loose part in the draw state (0x34 bytes): its frame and its bit in the model's part mask.
 struct CarDrawPart {
     ValMatrix frame;  // offset 0x0
+    // Bit for this damage part. Drawing it with its own frame removes that bit from the remaining bone surface mask.
     u32 mask;    // offset 0x30
 };
 
@@ -105,6 +106,7 @@ struct CarDrawPart {
 struct CarDrawState : public AnimSlot {
     f32 engine_rpm;                  // offset 0x34
     f32 drive_throttle;                  // offset 0x38
+    // Steering copied for display. The dashboard and driver use it to rotate their steering wheels.
     f32 steer_amount;                  // offset 0x3C
     f32 brake_input;                  // offset 0x40
     f32 drive_clutch;                 // offset 0x44
@@ -115,6 +117,7 @@ struct CarDrawState : public AnimSlot {
     u8 pad54[0x64 - 0x54];
     f32 speed;                // offset 0x64
     u8 pad68[0x6E - 0x68];
+    // 0x40 skips impaired cars in tags. 0x20 marks damage. The dashboard's shift light mask 0x02 stays clear.
     u16 flags;                // offset 0x6E
     ValVec3 vel;              // offset 0x70
     CarDrawWheel wheels[4];   // offset 0x7C
@@ -240,6 +243,7 @@ public:
     CarSetup setupA;             // offset 0x32C, the tuned setup
     CarSetup setupB;             // offset 0x464
     s32 model;                   // offset 0x59C
+    // Base vehicle groups for drawing. Zero selects 0x0FF807FF. No event sets type mask 0x400 to add 0x80000000.
     s32 model_flags;                    // offset 0x5A0
     s32 color;                   // offset 0x5A4
     // Above this speed PCAR slowdown ramps over 5 mph with 3+ wheels grounded, unless boosting on the gas.
@@ -261,6 +265,7 @@ public:
     // Init reads the tree hit class with medium as the default. No game code reads the result.
     s32 treehit_class;                    // offset 0x5E8
     f32 boost;                   // offset 0x5EC: catch-up (deity.cpp), 0..1
+    // Blends 1 toward gAirGravityScale at airTime >= 0.3 with fewer than three wheels down and no jump boost.
     f32 air_gravity_blend;                    // offset 0x5F0
     // A damage tweak below -0.0001 replaces the mass ratio with the magnitude of the tweak. Other tweaks scale it.
     f32 damage_factor;                    // offset 0x5F4
@@ -270,11 +275,13 @@ public:
     ValVec3 ease[162];           // offset 0xD94: eased points
     CbJoint joints[18];          // offset 0x152C
     u8 helper_point[kDamageHelperSlots];  // offset 0x1E2C: each damage helper's nearest damage point (0xFF: none)
+    // Bits for damage helpers that already triggered. A set bit prevents another break at that helper point.
     s32 broken_parts;                   // offset 0x1E3C
     u32 damage_model_flags;                   // offset 0x1E40
     CarState state;              // offset 0x1E44: live damage snapshot
     CarState saved;              // offset 0x20F8: saved copy (cardmg)
     CbWheel wheels[4];           // offset 0x23AC
+    // Engine sound created for the car. PostUpdate passes the driver's impairment state when the sound exists.
     EngineSound* engineSound;       // offset 0x257C
     TireSound* tireSound;           // offset 0x2580, player cars only
     // Init creates the car's sound object for landing, boost, water, backfire and overheat. The destructor deletes it.
@@ -283,6 +290,7 @@ public:
     f32 overheatTime;                   // offset 0x2588
     // IsBoosting tests for more than 0.001 seconds. Even a negative timer above -2 can affect side force.
     f32 boostTime;                   // offset 0x258C
+    // Time left for a push along the ground normal. The bad landing duration stays zero, so the push never runs.
     f32 bad_landing_bounce_time;                   // offset 0x2590
     f32 f2594;                   // offset 0x2594
     f32 boostHeldTime;                   // offset 0x2598
@@ -318,15 +326,18 @@ public:
     f32 throttleInput;                   // offset 0x25E0
     // SetBrake stores the input directly. Damage can force full braking and overheating can raise the minimum.
     f32 brake_input;                   // offset 0x25E4
+    // Requested clutch engagement. StepCarBodies limits it by engine speed and throttle, then cuts it during a shift.
     f32 clutch_engagement;                   // offset 0x25E8
     f32 handbrake_input;                   // offset 0x25EC
     // Steering moves at up to 7.5 per second when the delta has the current sign, otherwise 15. Packets interpolate it.
     f32 steerAmount;                   // offset 0x25F0
     f32 drive_throttle;                   // offset 0x25F4
+    // Clutch after the drive limits. Copied for drawing and used to scale low-speed steering assist on the ground.
     f32 drive_clutch;                  // offset 0x25F8
     f32 requested_drive_throttle;                   // offset 0x25FC
     f32 pitchInput;                   // offset 0x2600
     f32 rollInput;                   // offset 0x2604
+    // Throttle history for backfire. A drop over 0.2 clears it before the random test and the next blend.
     f32 smoothed_throttle;                   // offset 0x2608
     // Rear view for the chase camera, head position and map. ResetBody, player stop and hybrid packet playback clear
     // it.
@@ -354,7 +365,9 @@ public:
     f32 spin_end_time;                   // offset 0x2634
     // Zero means no active air spin. Direction 1 uses the negative sign and flips the spark event. 2 uses positive.
     s32 air_spin_direction;                   // offset 0x2638
+    // A trigger locks the side even on a rejected first spin. Air time below 0.5 clears it, allowing either side.
     s32 air_spin_chain_direction;                   // offset 0x263C
+    // Records a negative horizontal dot product during a spin. Returning to a nonnegative dot ends the spin.
     bool spin_passed_half_turn;                    // offset 0x2640
     u8 pad2641[0x2644 - 0x2641];
     // Counts spin starts. Below 0.5 seconds aloft, the interrupted-spin award excludes the active spin.
@@ -388,6 +401,7 @@ public:
     f32 damage_display_delay;                   // offset 0x269C
     f32 crash_time;                   // offset 0x26A0
     s32 crash_place;                   // offset 0x26A4
+    // Time with speed below 0.5, drive throttle below 0.1 and brake above 0.9. More than two seconds sets stuck.
     f32 stuckTime;                   // offset 0x26A8
     u8 stuck;                    // offset 0x26AC
     u8 pad26AD[0x26B0 - 0x26AD];

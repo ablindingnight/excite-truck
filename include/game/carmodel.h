@@ -66,6 +66,7 @@ struct LodEntry {
 struct BoneSurf {
     s32 first;  // offset 0x0
     s32 last;   // offset 0x4
+    // Bone surface group mask intersected with the car's model flags. The first surface also gets any unclaimed bit 0.
     u32 mask;   // offset 0x8
 };
 
@@ -111,6 +112,7 @@ public:
     LodEntry lodTable[16];  // offset 0xC8
     // Number of LOD entries read. A mirror index at or above this count falls back to count minus one.
     s32 numLods;            // offset 0x148
+    // LoadDetails reads "mirror" and may lower minLod. No code reads mirrorLod after the cap at numLods - 1.
     s32 mirrorLod;          // offset 0x14C
     s32 numBoneSurfs;       // offset 0x150
     BoneSurf boneSurfs[2];  // offset 0x154
@@ -141,6 +143,7 @@ public:
     // First LOD within its distance limit, falling back to the last. The view car caps the result at 1 even above
     // minLod.
     s32 curLod;             // offset 0x3F8
+    // Lower bound on the distance-selected detail index. The last level and the view car's cap of 1 can override it.
     s32 minLod;             // offset 0x3FC
     // Search backwards by distance. shadowRadius adds the first model's radius and its center's distance to the origin.
     ShadowLod shadows[16];  // offset 0x400

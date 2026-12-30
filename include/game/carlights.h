@@ -7,6 +7,7 @@
 struct CarLight {
     const ValMatrix* frame;  // offset 0x0
     ValVec3 dir;                  // offset 0x4
+    // Base light height. The crossed quads add k times width to it, while the camera-facing quad adds k times height.
     f32 h;                    // offset 0x10
     f32 w;                    // offset 0x14
     u8 r;                     // offset 0x18

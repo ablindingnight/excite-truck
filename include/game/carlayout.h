@@ -25,6 +25,7 @@ struct LayoutBounds {
 
 // Constraint link connecting two deformable damage bones.
 struct LayoutLink {
+    // One end of a damage link, a bone index from 1 through 161. Damage can follow the link in either direction.
     int i;       // offset 0x0
     // Second bone index, valid from 1 through 161. Damage can traverse the link in either direction.
     int j;       // offset 0x4
@@ -52,9 +53,12 @@ struct CarLayout {
     LayoutLink* links;          // offset 0x20EC
     int numLinks;               // offset 0x20F0
     LayoutWheel wheels[4];      // offset 0x20F4
+    // Alias of the layout's physics table used to look up wheel classes, chassis data and the normal engine sound.
     ValueTable* physics;        // offset 0x2134
+    // Panel boxes indexed by part bit number. ShedPanel gets the bounds and the negative of their midpoint.
     LayoutBounds bounds[32];    // offset 0x2138
     ValueTable* physicsTable;   // offset 0x2438
+    // Layout cache key. The loader keeps up to 31 characters and lookup compares the name without regard to case.
     char name[0x20];            // offset 0x243C
     int refs;                   // offset 0x245C
     CarLayout* next;            // offset 0x2460

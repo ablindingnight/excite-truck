@@ -85,6 +85,7 @@ public:
     // Active shape count. SetActive can hide every shape by setting this to zero while keeping nSub.
     s32 nAdded;         // offset 0x24
     s32 nSub;           // offset 0x28
+    // Largest radius seen by AddShape. Above 20 the body goes on the big list. Otherwise X and Z select the cell.
     f32 radius;         // offset 0x2C
     RVec3 offset;       // offset 0x30
     ValMatrix mtx;           // offset 0x3C

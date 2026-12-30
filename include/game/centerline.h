@@ -28,6 +28,7 @@ struct IdealPoint {
     IdealPoint* next;  // offset 0x14
     f32 len;           // offset 0x18: distance to the next point
     f32 dist;          // offset 0x1C: running distance from the first point
+    // SampleAhead interpolates speed. Orbit reads the current point directly. SpringCar's lift stays disabled.
     f32 speed;         // offset 0x20
     // AI interpolates curvature between ideal points. Active Orbit uses the current segment's value for boost
     // when factor > maxSf - 0.01 and dist < boostLon. The boost bounds pointer stays null.
@@ -39,6 +40,7 @@ struct IdealPoint {
     f32 lon;           // offset 0x30
     // Indexes the line lengths. Type 3 also makes the AI replace its sampled speed ahead with 40.
     u8 type;           // offset 0x34
+    // Ideal line section. AI multiplies the sampled width by 100 if the previous section's low bit is clear.
     u8 section;        // offset 0x35
     u8 pad36[6];
 };

@@ -74,6 +74,7 @@ public:
     f32 skin;           // 0x14
     // Shape tag. Static objects read it before construction to choose which shape to build in place.
     s32 type;           // 0x18
+    // Sphere-box friction selection. Both sides test bit 0 and also test bit 1 if their bit 2 values agree.
     u32 car_friction_flags;            // 0x1C
     // Collision sounds pair these IDs. A sphere group passes its surface to its child and member shapes.
     s32 surface;        // 0x20

@@ -51,6 +51,7 @@ public:
     u32 anim;             // offset 0xC
     // Pending chassis name. Update can request its .car file at once if unloaded. A swap waits more than 0.45 s.
     char carName[0x20];   // offset 0x10
+    // Pending car load. Load starts the wait if loaded[0] is set and backdates it otherwise. Update requires > 0.45 s.
     u8 pending;           // offset 0x30
     f32 requestTime;      // offset 0x34
     // Car name saved when requesting the .car file. Once ready, the model load and shine lookup use that saved name.
@@ -59,6 +60,7 @@ public:
     char loading[0x20];   // offset 0x58
     // Name held for ReleaseLoader. A ready replacement takes it from loading, and deactivation clears the first byte.
     char loaded[0x20];    // offset 0x78
+    // Camera timer starting at 1.5 seconds. Above 2 seconds yaw advances and pitch eases toward 0.197.
     f32 time;             // offset 0x98
     // Activate sets pitch to 0.197. After two seconds Update blends it toward that same value, so it stays put.
     f32 pitch;            // offset 0x9C
@@ -66,6 +68,7 @@ public:
     f32 yaw;              // offset 0xA0
     f32 unkA4;            // offset 0xA4
     ValMatrix cam;            // offset 0xA8
+    // Init sets this controller slot to -1. Garage and CarSel write it, but nothing reads it back.
     s32 slot;            // offset 0xD8
     // Draw uses black fog for a silhouette and skips stunt shine while this is set. A completed load copies nextTint.
     u8 tint;              // offset 0xDC

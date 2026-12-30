@@ -19,7 +19,9 @@ class CarBody;
 
 // Grid slot: the car in front in the same column and the column offset.
 struct DGridSlot {
+    // Previous car in the same starting column, null at its head. AI adjusts grid speed using the distance to that car.
     CarBody* ahead;  // offset 0x0
+    // Starting offset across the line. Positive selects the right side for line assignment. A solo start uses zero.
     f32 lane;     // offset 0x4
 };
 
@@ -111,7 +113,9 @@ public:
     IdealFollower* follower;  // offset 0x58
     CarBody* car;             // offset 0x5C
     s32 index;             // offset 0x60
+    // Counts consecutive updates with velocity along the line below -16/3.6. At 30, sets mask 4 in the race state.
     s32 stuck;             // offset 0x64
+    // Expected lap at the crossing. A match advances it with state.lap. Sorting treats total laps plus one as done.
     s32 finishLap;         // offset 0x68
     // Zero-based starting slot, initially -1. The initial place is one greater than this slot.
     s32 start;             // offset 0x6C
@@ -121,6 +125,7 @@ public:
     s32 rank;              // offset 0x74
     u8 locked;             // offset 0x78
     u8 finished;           // offset 0x79
+    // Reset sets zero. Task managers ignore it for targets, lap checks and fallback respawn, which passes car 0's ai.
     s32 ai;                // offset 0x7C
 };
 

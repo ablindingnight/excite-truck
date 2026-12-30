@@ -21,6 +21,7 @@ struct CarGear {
     void Clear(int car);
     void Compute(int car);
     f32 drive_ratio;         // offset 0x0
+    // Added before clamping throttle. Zero unless shifting, +0.8 on a downshift above first or -1 on an upshift.
     f32 shift_throttle_adjustment;         // offset 0x4
     s32 request;    // offset 0x8: -10 for automatic
     s32 target;     // offset 0xC
