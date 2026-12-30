@@ -19,6 +19,7 @@
 
 CarLayout* gCarLayouts;  // loaded layouts
 
+// Copies the vector and scales the destination from inches to meters.
 static inline void SetInches(ValVec3* dst, const ValVec3& v) {
     *dst = v;
     ScaleVector(dst, *dst, kInch);

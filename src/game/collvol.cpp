@@ -159,6 +159,7 @@ s32 CollVolume::FillPacket(RPacket* p) {
     return 0x14;
 }
 
+// Transforms a local point to world space with the body rotation and position, without the volume offset.
 void CollVolume::Xform(RVec3* out, const RVec3* in) {
     MulVecM(out, in, &mtx.rot);
     AddVec3(out, *out, mtx.pos);

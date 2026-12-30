@@ -358,6 +358,7 @@ CreditsFade::~CreditsFade(void) { gCreditsFade = 0; }
 
 CreditsFade* GetCreditsFade(void) { return gCreditsFade; }
 
+// Returns -1 while the credits text delay is active, then returns the accumulated text time.
 f32 GetCreditsTextElapsedTime(void) {
     if (IsCreditsTextDelayOver()) return gCreditsFade->result;
     return (-1.0f);
@@ -417,6 +418,7 @@ void SpawnCreditsFire(f32 x, f32 y) {
     ValPoint smokePosition={screenX,(5.0f)+screenY};gCreditBackground->smoke.Spawn(smokePosition);
 }
 
+// Updates the fire group first and smoke second, reading the UI frame time separately for each.
 void CreditBackgroundFields::Update(void) {
     CreditUpdateGroup(&fire, GetUIFrameTime());
     CreditUpdateGroup(&smoke, GetUIFrameTime());
@@ -424,6 +426,7 @@ void CreditBackgroundFields::Update(void) {
 
 void CreditBackgroundFields::UpdateBackground(void) { Update(); }
 
+// Draws the credits background's smoke glyphs before its fire glyphs.
 void CreditBackgroundFields::Draw(void) {
     CreditDrawGroup(&smoke);
     CreditDrawGroup(&fire);
@@ -487,6 +490,7 @@ void CreditsFireText::Draw(void) {
     }
 }
 
+// Initializes both the requested credits hold time and the saved hold time to zero.
 CreditsExtraDelay::CreditsExtraDelay(void) {
     value = (0.0f);
     saved = (0.0f);
@@ -494,6 +498,7 @@ CreditsExtraDelay::CreditsExtraDelay(void) {
 
 void CreditsExtraDelay::Set(f32 v) { value = v; }
 
+// Saves the current credits hold time and replaces it with this control's value until Exit.
 void CreditsExtraDelay::Enter(void) {
     saved = gCreditsHoldTime;
     gCreditsHoldTime = value;
@@ -501,6 +506,7 @@ void CreditsExtraDelay::Enter(void) {
 
 void CreditsExtraDelay::Exit(void) { gCreditsHoldTime = saved; }
 
+// Registers this credits key enabler globally and sets its duration to zero.
 CreditsKeyEnabler::CreditsKeyEnabler(void) {
     gCreditsKeyEnabler = this;
     duration = (0.0f);
@@ -510,6 +516,7 @@ CreditsKeyEnabler::~CreditsKeyEnabler(void) { gCreditsKeyEnabler = 0; }
 
 void CreditsKeyEnabler::SetDuration(f32 duration_seconds) { duration = duration_seconds; }
 
+// Clears the done flag and restarts the credits key countdown from the configured duration.
 void CreditsKeyEnabler::Enter(void) {
     done = 0;
     remaining = duration;

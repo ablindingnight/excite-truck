@@ -26,6 +26,7 @@ CarGear* gCarGears;
 class CarGearMgr : public Drawable {
 public:
     CarGearMgr(void) {}
+    // Deletes the car gear array allocated by Init and clears gCarGears.
     virtual void End(void) {
         delete[] gCarGears;
         gCarGears = 0;

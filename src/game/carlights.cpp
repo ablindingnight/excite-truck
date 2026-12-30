@@ -27,6 +27,7 @@ struct EfxInfo;
 
 // A corner of a light's quad.
 struct LightVtx : TVtx {
+    // Places a light vertex at the center plus w times the right vector and h times the up vector.
     void SetPosition(const ValVec3* center, const ValVec3* right, const ValVec3* up, f32 w, f32 h) {
         AddScaledVec3(&pos, *center, *right, w);
         pos.AddScaled(*up, h);

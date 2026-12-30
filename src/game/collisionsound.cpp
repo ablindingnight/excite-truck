@@ -158,6 +158,7 @@ void InitializeCollisionSoundManager() {
     PhysReplayInstallEventHandler(kReplayCollision, (ReplayEventHandler)SendCollisionMessage);
 }
 
+// Clears collision sound history and zeros the last trail frame for every car slot.
 void ResetCollisionSounds() {
     gCollisionSoundManagerPtr->ResetHistory();
     memset(gLastTrailFrame, 0, sizeof(gLastTrailFrame));
@@ -307,6 +308,7 @@ CollisionSoundManager::CollisionSoundManager(void) {
 }
 
 
+// Deletes the item arrays for all six collision sound pools.
 CollisionSoundManager::~CollisionSoundManager(void) {
     for (int i = 0; i < 6; i++)
         delete[] pools[i].items;

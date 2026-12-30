@@ -146,6 +146,7 @@ public:
             pulse_pending = 1;
         }
     }
+    // Clears the level node's focus display and selection flags without changing its open flag.
     virtual void Refresh(void) {
         focus_shown = 0;
         sel = 0;
@@ -173,6 +174,7 @@ public:
 class UnlockAnim : public UICustomControl {
 public:
     virtual ~UnlockAnim(void) {}
+    // Starts the unlock hold and hides the Continue prompt until the hold completes.
     virtual void Enter(void) {
         hold.Begin();
         UIHideGroup(kChalGroupContinue);
@@ -207,10 +209,12 @@ class ChallengeBars {
 public:
     ChallengeBars(int d) { difficulty = d; }
     ~ChallengeBars(void) {}
+    // Selects top bar art by difficulty. The challenge menu uses e and s (0 and 1). The m entry is unused.
     const char* TopArt(void) {
         const char* art[] = {"bar4_top_e.art", "bar4_top_s.art", "bar4_top_m.art"};
         return art[difficulty];
     }
+    // Selects bottom bar art by difficulty. The challenge menu uses e and s (0 and 1). The m entry is unused.
     const char* BottomArt(void) {
         const char* art[] = {"bar4_bot_e.art", "bar4_bot_s.art", "bar4_bot_m.art"};
         return art[difficulty];
@@ -230,6 +234,7 @@ struct PathScreenBuf {
         sound = 0;
         Init();
     }
+    // Clears the global challenge screen pointer before freeing the sound and the event and level nodes.
     ~PathScreenBuf(void) {
         gChallengeScreen = 0;
         Free();
@@ -329,6 +334,7 @@ struct PathScreenBuf {
         }
         RedrawNodes();
     }
+    // Ticks the UI animation and marks the challenge screen shown only when x is 2.
     static void Fade(int x, f32* out, f32 t) {
         UiAnimeTick(x, out, t);
         gChallengeScreenShown = x == 2;

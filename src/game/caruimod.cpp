@@ -161,6 +161,7 @@ CarUIModel::CarUIModel(void) {
     rwheelBuf = MemAlloc("rwheelbuf", GetWheelModSize());
 }
 
+// Frees the front and rear wheel model buffers.
 CarUIModel::~CarUIModel(void) {
     MemFreeType1(fwheelBuf);
     MemFreeType1(rwheelBuf);
@@ -736,6 +737,7 @@ void FreeCarUIAssets(void) {
     ClearTextureRemaps();
 }
 
+// Stores the requested mode and initializes the screen without loading a named view.
 CarUIScreen::CarUIScreen(int m) {
     mode = m;
     Init(0);

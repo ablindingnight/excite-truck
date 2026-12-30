@@ -60,6 +60,7 @@ public:
         focused = 0;
         font = gTextGetFont("uifnt_o.gtx");
     }
+    // Releases the option item's text font and clears the font pointer.
     virtual ~OptionItem(void) {
         ReleaseGTextFont(font);
         font = 0;

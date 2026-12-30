@@ -34,6 +34,7 @@ GTextFont* gCarTagFont;    // font
 gArtSet* gCarTagGemArt;  // gem art
 TagSlot lbl_804BD5D8[kRaceCarSlots];  // never used
 
+// Looks up uifnt_o.gtx and mapgems.art and saves the font and art set for car tags.
 void LoadUiFontAndMapGems(void) {
     gCarTagFont = gTextGetFont("uifnt_o.gtx");
     gCarTagGemArt = gArtGet("mapgems.art");

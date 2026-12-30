@@ -10,11 +10,13 @@
 
 
 
+// Resets tires for all four player slots and zeros all 32 car tweaks.
 void ResetTiresAndTweaks(void) {
     ResetAllPlayerTires();
     ClearCarTweaks();
 }
 
+// Calls CarSetupEnd and then LightSetEnd. Both are empty in this build.
 void CarTypeEnd(void) {
     CarSetupEnd();
     LightSetEnd();

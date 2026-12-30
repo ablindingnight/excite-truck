@@ -374,6 +374,7 @@ ControlActionDescriptorFields* FindDefaultControl(const char* key) {
     return 0;
 }
 
+// Restores the selected controller's default bindings and options, then refills the controls table.
 void ResetControlsToDefault(void) {
     ResetControls(gControlsController, 1, 1);
     gControlsTable->Fill();
@@ -412,6 +413,7 @@ int ShowControlPopup(int) {
     return 0;
 }
 
+// Resets the selected controller to defaults, refreshes the table and returns zero.
 int HandleResetControls(int) {
     ResetControlsToDefault();
     return 0;

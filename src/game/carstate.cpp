@@ -54,6 +54,7 @@ void InitializeCarStateBlocks(const s32* ids, int n) {
     ResetAllCarStates();
 }
 
+// Deletes the car state block array and clears its pointer without resetting the block count.
 void FreeCarStates(void) {
     delete[] gCarStateBlocks;
     gCarStateBlocks = 0;

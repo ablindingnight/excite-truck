@@ -27,6 +27,7 @@
 
 
 struct CornerBlock {
+    // Starts an empty corner block with no next block.
     CornerBlock(void) {
         count = 0;
         next = 0;
@@ -37,6 +38,7 @@ struct CornerBlock {
 };
 
 struct CornerPool {
+    // Starts with an empty block list and keeps the supplied name pointer for block allocations.
     CornerPool(const char* n) {
         head = 0;
         name = n;

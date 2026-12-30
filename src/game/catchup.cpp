@@ -112,6 +112,7 @@ f32 ComputeCatchupAccelerationWithStop(const Motion* m) {
     return ComputeCatchupAcceleration(m);
 }
 
+// Checks for a target stop by interception time. The solver overwrites gCatchupCase's initial -6.
 f32 CalculateCatchupAcceleration(Motion* m) {
     gCatchupCase = -6;
     return ComputeCatchupAccelerationWithStop(m);

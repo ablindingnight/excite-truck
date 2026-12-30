@@ -238,6 +238,7 @@ inline int CrashMode::DrawGauge(int view) {
     return 1;
 }
 
+// Calls the crash gauge for this view. Returns zero for near-zero damage and one otherwise.
 int DrawBoostGauge(int view) {
     CrashMode* m = gCrashMode;
     return m->DrawGauge(view);

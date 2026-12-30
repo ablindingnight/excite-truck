@@ -171,6 +171,7 @@ void StartMovieRecording(const char* name) {
     gCameraMovieRunning = 0;
 }
 
+// Clears running and armed, keeping the frame limits and force flag. The replay pad map lacks the '+' shortcut.
 void CancelScriptMovie(void) {
     gCameraMovieRunning = 0;
     gScriptMovieArmed = 0;
@@ -195,11 +196,13 @@ void SetFreezeRequested(u8 v) { gFreezeRequested = v; }
 
 void SetForceCameraMovie(u8 v) { gForceCameraMovie = v; }
 
+// Rounds seconds to the start frame without arming playback. The replay pad map lacks the '1' shortcut.
 void SetScriptMovieStart(f32 sec) {
     f32 t = sec / kFrameTime;
     gScriptMovieStartFrame = Round(t);
 }
 
+// Rounds seconds to the inclusive end frame for even offsets from start. The replay pad map lacks the '2' shortcut.
 void SetMovieEndFrame(f32 sec) {
     f32 t = sec / kFrameTime;
     gScriptMovieEndFrame = Round(t);

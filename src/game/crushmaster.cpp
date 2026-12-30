@@ -262,6 +262,7 @@ public:
 
 class CrushSubTaskMgr : public CSubTaskMgr {
 public:
+    // Records the real car slot count and keeps the owning CrushMaster pointer for activity checks.
     CrushSubTaskMgr(CrushMaster* m) {
         nCars = GetRealCarSlotCount();
         master = m;
@@ -433,6 +434,7 @@ void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
 }
 
 
+// For nonzero w, returns a parabola peaking at 1 at t = w and crossing zero at t = 0 and t = 2w.
 static inline f32 Parab(f32 t, f32 w) {
     f32 x = t - w;
     return 1.0f - Sq(x) / Sq(w);
@@ -454,6 +456,7 @@ void DrawCarArrowMarker(int id) {
     DrawArrowMarker(&p, 0xFFFFFF00, size);
 }
 
+// Interpolates between the two tuned speeds using t and their configured times, clamping the blend to 0 through 1.
 f32 CalculateSpeedInterpolation(f32 t) {
     return LerpRange(gCrushTuningValues.speedATime, gCrushTuningValues.speedBTime, gCrushTuningValues.speedA,
                      gCrushTuningValues.speedB, t);
@@ -621,6 +624,7 @@ template <class T> void FreeRef(T& r) {
     }
 }
 
+// Unloads the results resources before releasing the mode's own layout and clearing its pointer.
 inline void CrushMaster::UnloadOverlays(void) {
     results.Unload();
     FreeRef(layout);

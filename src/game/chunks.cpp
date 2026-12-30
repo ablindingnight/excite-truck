@@ -434,6 +434,7 @@ void CarChunks::FreeModels(void) {
     }
 }
 
+// Halves the low color byte and rounds down to an integer.
 static inline int Dim(u32 c) {
     int v = 0.5f * (c & 0xFF);
     return MinI(0xFF, v);
