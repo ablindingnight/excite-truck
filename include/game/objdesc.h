@@ -31,6 +31,7 @@ public:
     f32 drop;           // offset 0x28
     u8 forbidden;       // offset 0x2C
     ValMatrix frame;       // offset 0x30
+    // Defaults to 1 and records the result of building the local frame. No game code tests this flag.
     u8 hasFrame;        // offset 0x60
     char model[0x10];   // offset 0x61
     s32 handle;         // offset 0x74, model instance

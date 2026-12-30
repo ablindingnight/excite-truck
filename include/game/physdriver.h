@@ -115,6 +115,7 @@ public:
     u8 helpHeld;         // offset 0x5B
     u8 force_feedback_enabled;         // offset 0x5C: 0 until Init, then 1; gates UpdateRumbleEffects
     u8 throttleJustPressed;         // offset 0x5D
+    // The constructor and Init both set this byte to 1. No game code reads it.
     u8 b5E;         // offset 0x5E
     u8 pad5F;
     f32 nonlin;     // offset 0x60: steering curve strength 0 to 1, option nonlinear_steering

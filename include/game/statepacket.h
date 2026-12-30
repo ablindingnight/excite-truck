@@ -29,6 +29,8 @@ struct StatePacket {
     s32 cams[kWorldViewSlots];               // offset 0x384: the car of each view
     s32 numViews;              // offset 0x394
     s32 serial;                // offset 0x398
+    // FillDeityStatus writes the time left, -1 before the start time is set and zero once racing. No game code reads
+    // it.
     s32 countdown;             // offset 0x39C
     DState racers[kRaceCarSlots];          // offset 0x3A0
     RaceProgress progress;     // offset 0x560 (GetRaceProgress)

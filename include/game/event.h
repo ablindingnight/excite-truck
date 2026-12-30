@@ -30,7 +30,9 @@ struct EventInfo {
     s32 laps;         // offset 0xC
     s32 drivers;      // offset 0x10: number of racers
     u32 terrain;      // offset 0x14
+    // ParseTrack stores rounds with a default of 1. Race code never reads this field.
     s32 rounds;       // offset 0x18
+    // ParseTrack stores purse with a default of 1000. Award code never reads this field.
     s32 purse;        // offset 0x1C
     ValueNode* node;  // offset 0x20: the event's settings
     u8 enabled;       // offset 0x24
@@ -39,6 +41,7 @@ struct EventInfo {
 // ParseTrack reads the track file name and the display title separately.
 struct Track {
     s32 index;          // offset 0x0
+    // ParseTrack stores the league index or zero. No game code uses this field to choose a league.
     s32 league;         // offset 0x4
     char name[0x20];    // offset 0x8
     char title[0x40];   // offset 0x28

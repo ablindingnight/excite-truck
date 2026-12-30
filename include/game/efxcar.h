@@ -34,6 +34,7 @@ struct EfxCar {
     s32 model_flags;         // offset 0x60
     s32 placement_serial;         // offset 0x64
     u32 flags;       // offset 0x68
+    // UpdateEfxCarData copies the model color here. No effect reads this copy.
     s32 i6C;         // offset 0x6C
     EfxWheel wheels[4];  // offset 0x70
 };

@@ -9,6 +9,7 @@ struct CursorState {
     s32 x;   // offset 0x4
     s32 y;   // offset 0x8
     u32 flags;  // offset 0xC
+    // Copied with the cursor event. No game code reads or writes this word separately.
     s32 w10;    // offset 0x10
 };
 

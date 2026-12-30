@@ -41,9 +41,14 @@ public:
     void DrawSticks(const ValMatrix* draw_frame);
 
     u8* mem;            // offset 0x0
+    // Copy of the particle capacity. Storage uses the constructor argument and AddPart uses nPart. This copy is never
+    // read.
     s32 maxPart;        // offset 0x4
+    // Copy of the stick capacity. Allocation uses the argument and AddStick uses nStick. This copy is never read.
     s32 maxStick;       // offset 0x8
+    // Copy of the anchor capacity. The constructor sizes the array from its argument and never reads this copy again.
     s32 maxAnchor;      // offset 0xC
+    // Copy of the link capacity. Allocation and the optional link pointer use the argument. This copy is never read.
     s32 maxLink;        // offset 0x10
     // AddPart takes the next particle index and increments this count. Init and InitFromDesc start again at zero.
     s32 nPart;          // offset 0x14

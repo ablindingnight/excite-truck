@@ -67,6 +67,7 @@ struct ObstacleDesc : RigidDesc {  // kind: 'OBST'
             char model[16];
         };
     } shape;          // offset 0x58
+    // Create stores -1 here. The node's sol_id goes through a local to CreateWallGob. This field is never read.
     s32 solId;        // offset 0x7C
     ValueNode* node;  // offset 0x80
 };

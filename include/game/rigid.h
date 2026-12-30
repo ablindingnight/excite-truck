@@ -66,6 +66,7 @@ public:
     // Reciprocal mass in inverse kilograms. Update scales force by this for acceleration and by frame time too for
     // velocity.
     f32 invMass;        // offset 0xE4
+    // SetMass copies the inverse inertia diagonal here. Dynamics uses the matrices and never reads this vector.
     RVec3 invInertia;   // offset 0xE8
     RMat33 invI;        // offset 0xF4
     RVec3 vel;          // offset 0x118

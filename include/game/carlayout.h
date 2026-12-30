@@ -10,6 +10,7 @@ struct LayoutBone {
     ValVec3 min;      // offset 0x4: travel limits, in metres
     ValVec3 max;      // offset 0x10
     ValVec3 center;   // offset 0x1C
+    // The layout parser stores dmg_dist with an eight-inch default. Damage code never reads it.
     f32 dmgDist;      // offset 0x28
     f32 weakness;     // offset 0x2C
     u8 welded;        // offset 0x30
@@ -32,9 +33,12 @@ struct LayoutLink {
 
 // One of four wheel entries in CarLayout. The bone ID and three axis scales stay zero when no wheel node is found.
 struct LayoutWheel {
+    // The layout parser saves bone_id here. No wheel code looks up a bone through this entry.
     int boneId;  // offset 0x0
     f32 xScale;  // offset 0x4
+    // The layout parser stores y_scale or zero. No game code applies this wheel scale.
     f32 yScale;  // offset 0x8
+    // The layout parser stores z_scale or zero. No game code applies this wheel scale.
     f32 zScale;  // offset 0xC
 };
 

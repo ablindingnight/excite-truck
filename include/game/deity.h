@@ -40,6 +40,7 @@ struct DState {
     // Reset sets 1 on the grid. Ending the green-flag wait sets 0 and finishing sets 3.
     s32 mode;    // offset 0x24
     u8 impaired; // offset 0x28
+    // Impair saves physics time and ClearImpaired writes -1. The packet copies this value but no timer uses it.
     f32 impairedTime;  // offset 0x2C
     DGridSlot grid;  // offset 0x30
 };

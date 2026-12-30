@@ -119,12 +119,16 @@ struct CarDrawState : public AnimSlot {
     f32 damage[3];            // offset 0x28C
     s32 damage_state;                 // offset 0x298
     u32 model_flags;                 // offset 0x29C (flag bits 0x10000000/0x20000000)
+    // FillDrawState leaves the water temperature sample at zero. The gauge clamps it to its key range.
     f32 water_temp;           // offset 0x2A0 (the water gauge reads it)
     u8 pad2A4[0x2A8 - 0x2A4];
     f32 heat;                 // offset 0x2A8
+    // The oil temperature gauge samples zero here. Its converted key values still set the needle limits.
     f32 oil_temp;             // offset 0x2AC
+    // FillDrawState leaves this at zero. The oil pressure gauge reads it only when it has a bone.
     f32 oil_pressure;         // offset 0x2B0
     u8 pad2B4[0x2B8 - 0x2B4];
+    // FillDrawState leaves the fuel sample at zero. The fuel gauge reads it only when it has a bone.
     f32 fuel;                 // offset 0x2B8
     u8 pad2BC[0x2C0 - 0x2BC];
     u32 raceFlags;            // offset 0x2C0: bits 0x10/0x20 read by overlay/racing
@@ -139,6 +143,7 @@ struct CarDrawState : public AnimSlot {
     s32 nParts;               // offset 0xA78
     CarDrawPart parts[18];    // offset 0xA7C
     RVec3 meshPoints[32];     // offset 0xE24: the flapping parts (CarBody::FillFlappingParts)
+    // Set to the mesh point count or zero. Drawing uses the point array and its own bone count instead.
     s32 nMeshPoints;          // offset 0xFA4
 };
 typedef char CarDrawStateSize[sizeof(CarDrawState) == 0xFA8 ? 1 : -1];
@@ -238,6 +243,7 @@ public:
     f32 gravity_boost;                    // offset 0x5DC
     f32 down_gravity_boost;                    // offset 0x5E0
     f32 scale;                    // offset 0x5E4
+    // Init reads the tree hit class with medium as the default. No game code reads the result.
     s32 treehit_class;                    // offset 0x5E8
     f32 boost;                   // offset 0x5EC: catch-up (deity.cpp), 0..1
     f32 air_gravity_blend;                    // offset 0x5F0
@@ -316,6 +322,7 @@ public:
     u8 pad2626[0x2628 - 0x2626];
     f32 spin_left_input_time;                   // offset 0x2628
     f32 spin_right_input_time;                   // offset 0x262C
+    // PreStep records the time while the spin buttons are released. No spin test reads this time.
     f32 spin_buttons_release_time;                   // offset 0x2630
     f32 spin_end_time;                   // offset 0x2634
     // Zero means no active air spin. Direction 1 uses the negative sign and flips the spark event. 2 uses positive.
@@ -337,6 +344,7 @@ public:
     s32 steerYawDamping;         // offset 0x267C
     u8 remote_air_control;       // offset 0x2680
     u8 pad2681[0x2684 - 0x2681];
+    // Stores gravity adjusted for lift. The force uses airLift directly and no game code reads this field.
     f32 air_gravity;                   // offset 0x2684
     // A terrain kick awards a launch only when this timer is near zero. A kick sets it to 1.
     f32 terrain_launch_time;                   // offset 0x2688

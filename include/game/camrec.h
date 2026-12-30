@@ -84,6 +84,7 @@ struct CamRec {
     CarBody* car;       // offset 0x140
     CarBody* lastCar;   // offset 0x144
     s32 tvCameraIndex;           // offset 0x148
+    // TV camera stores the region here. The change test reads last_region_index instead. Reset writes -1.
     s32 region_index;           // offset 0x14C (-1 = none)
     s32 last_region_index;           // offset 0x150 (-1 = none)
     f32 shake_strength;           // offset 0x154

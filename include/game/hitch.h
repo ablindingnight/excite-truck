@@ -23,6 +23,7 @@ struct Hitch {
     f32 limit;          // offset 0x24
     f32 stretch;        // offset 0x28: rest length
     f32 load;           // offset 0x2C
+    // Stores the XZ distance between hitch points. Stretch uses the full 3D length and never reads this field.
     f32 horizontal_length;            // offset 0x30
     RigidBody* owner;  // offset 0x34
 };

@@ -92,6 +92,7 @@ public:
     s32 h;                   // offset 0x460
     u32 hiddenGroups;        // offset 0x464
     u32 disabledGroups;      // offset 0x468
+    // Starts at 1. Hiding more than eight widgets or showing at least eight sets 1 again. No game code reads it.
     u8 b46C;                 // offset 0x46C
     u8 b46D[0x20];           // offset 0x46D
     u8 pad48D[0x490 - 0x48D];

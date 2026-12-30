@@ -112,6 +112,7 @@ public:
     virtual void Reset(void);
     ValVec3 localOffset;     // offset 0x54: the local centre is reset from here
     u8 pad60[0x78 - 0x60];
+    // Reset clears this byte after restoring the local offset. No game code reads it.
     u8 b78;                  // offset 0x78
 };
 

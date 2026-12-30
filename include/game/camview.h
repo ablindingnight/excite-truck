@@ -28,8 +28,10 @@ struct CamView {
     f32 rumble;      // offset 0x50
     f32 focus_distance;         // offset 0x54
     s32 modeB;       // offset 0x58
+    // Camera tracking copies w1C here and the interlude writes 11. No game code reads this mode.
     s32 modeA;       // offset 0x5C
     s32 car;         // offset 0x60
+    // Holds a camera or car ground hint. No game code reads this slot. The view target goes in car.
     s16 carId;       // offset 0x64
     u8 pad66[2];
     s32 flags;       // offset 0x68
