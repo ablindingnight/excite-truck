@@ -197,6 +197,7 @@ void DeityCar::Teleport(CarPlace* t) {
     state.flags &= ~4;
 }
 
+// Clears the car's impairment flag and resets the impairment time to -1.
 void DeityCar::ClearImpaired(void) {
     state.impaired = 0;
     state.impairedTime = -1.0f;
@@ -699,6 +700,7 @@ void InitDeity(EventDesc* race_desc) {
     gForcePlayerCrossing = 0;
 }
 
+// Deletes the car's ideal follower and then its center line.
 DeityCar::~DeityCar(void) {
     delete follower;
     delete line;
@@ -739,6 +741,7 @@ void StoreCenterLineLength(void) {
     gCenterLineLength = GetUtilCenterline()->line->total;
 }
 
+// Stores the green flag time and marks it set for the race start and countdown checks.
 void SetGreenFlagTime(f32 t) {
     gGreenFlagTime = t;
     gGreenFlagTimeSet = 1;

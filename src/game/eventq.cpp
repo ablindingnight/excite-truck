@@ -23,6 +23,7 @@ void ResetEventQueue(void) {
     gEventQueueHead = 0;
 }
 
+// Calls KeepSystemAlive, then returns 0 without touching out. Nothing fills the cursor event queue.
 int PollQueuedEvent(CursorState* out) {
     KeepSystemAlive();
     return PopQueuedEvent(out);

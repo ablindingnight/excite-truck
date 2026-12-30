@@ -589,6 +589,7 @@ int IsChallengeContestPassed(ContestRef* r) {
     return passed;
 }
 
+// Returns true only if the current slot's first high score for this event and difficulty has grade zero.
 int IsChallengeContestDone(ContestRef* r) {
     HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), r->event, GetOracleDifficulty(), 0);
     return h && h->grade == 0;

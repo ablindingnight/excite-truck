@@ -257,6 +257,7 @@ void DrawAllEfx(int mode) {
     }
 }
 
+// Draws registered chunk systems first, then debris and terrain systems. Ignores the integer argument.
 void DrawEfxSystems(int) {
     DrawAllChunkSystems();
     DrawAllSystems();
@@ -362,6 +363,7 @@ ValVec3 GetNodeVector3(const EfxInfo* model, const char* node, const char* key, 
 
 ValMatrix* GetCarExhaustFrame(EfxInfo* model, int exhaust_index) { return model->ex[exhaust_index]; }
 
+// Uses the effects table index to look up a named joint matrix on the car's second LOD model. Returns 1 on success.
 int FindEfxCarJoint(EfxInfo* model, const char* name, ValMatrix** out) {
     u32 idx = model - gEfxCarTable;
     return FindJointMatrixByName(CarAt(idx)->GetSecondLodModel(), name, out);
@@ -378,6 +380,7 @@ void LoadPlayerCarEffects(void) {
     }
 }
 
+// Deletes the per-car effects info array and clears its global pointer.
 void FreeEfxCarTable(void) {
     delete[] gEfxCarTable;
     gEfxCarTable = 0;

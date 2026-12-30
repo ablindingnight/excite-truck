@@ -57,6 +57,7 @@ int gLastDiscState;  // last reported state
 u8 gDiscErrorGxActive;   // private GX active
 int gResetRequestCount;  // reset requests
 
+// Reports the power button press to the OS and sets the flag checked by the reset path.
 void ReportPowerButtonPress(void) {
     OSReport("POWER BUTTON!\n");
     gPowerButtonPressed = 1;
@@ -169,6 +170,7 @@ int IsDiscErrorActive(void) { return gDiscState != kDiscOk; }
 
 int IsResetRequested(void) { return gDiscState == kDiscResetRequested; }
 
+// Registers the DVD status callback for post-retrace updates and the power button callback with the OS.
 void SetupSystemCallbacks(void) {
     VISetPostRetraceCallback(HandleDVDStatus);
     OSSetPowerCallback(ReportPowerButtonPress);

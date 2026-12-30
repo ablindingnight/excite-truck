@@ -1127,6 +1127,7 @@ void SetShadowExtrusion(f32 x) { gShadowExtrusion = x; }
 
 void SetMorphWeight(int i, f32 w) { gGxMorphWeights[i] = w; }
 
+// Zeros the cached vertex format key and its write-only companion byte gBoundVertexFormatB9.
 void ResetVertexFormatState(void) {
     gBoundVertexFormat = 0;
     gBoundVertexFormatB9 = 0;

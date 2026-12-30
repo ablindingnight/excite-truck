@@ -105,6 +105,7 @@ void LoadDebugGeometry(void) {
     gDebugSphereRadius = FAbs(minZ - maxX) / 2;
 }
 
+// Releases the white texture and sphere model references. Leaves both stored handles unchanged.
 void FreeDebugGeometry(void) {
     gxForgetTexture(gDebugWhiteTexture);
     mrModelUnload(gDebugSphereModel);

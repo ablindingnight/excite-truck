@@ -19,6 +19,7 @@ void InitReplayFlags(void) {
     lbl_8055E8A1 = 1;
 }
 
+// Clears the recording and playback flags. Leaves the race results lock alone.
 void ClearReplayFlags(void) {
     gReplayRecording = 0;
     gReplayPlaying = 0;
@@ -34,11 +35,13 @@ void SetReplayRecording(u8 on) {
     }
 }
 
+// Sets the replay playback flag without changing the recording flag.
 void StartReplayPlayback(void) {
     DebugPrint("CSReplayStartReplayPlayback");
     gReplayPlaying = 1;
 }
 
+// Clears the replay playback flag without changing the recording flag.
 void EndReplayPlayback(void) {
     DebugPrint("CSReplayEndReplayPlayback");
     gReplayPlaying = 0;

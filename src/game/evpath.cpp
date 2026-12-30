@@ -164,6 +164,7 @@ class EvEventBar : public LogoMover {
 public:
     EvEventBar(void);
     virtual ~EvEventBar(void);
+    // Stores the contest pointer before resetting the event bar's display from it.
     void SetContest(IContest* c) {
         contest = c;
         Reset();
@@ -235,6 +236,7 @@ void LoadEvPathUIObjects(void) {
     gEventPathObjects->AddSound("unlocked_career", "a_levelup.sfx", 0);
 }
 
+// Deletes the event path UI objects and clears their global pointer.
 void FreeEvPathUIObjects(void) {
     delete gEventPathObjects;
     gEventPathObjects = 0;
@@ -257,6 +259,7 @@ void ShowUnlockableMessage(const char* title, const char* message) {
     UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
+// Marks the event path screen shown only for phase 2, then advances the UI animation.
 void EvPathFade(int which, f32* out, f32 t) {
     gEvPathScreenShown = which == 2;
     UiAnimeTick(which, out, t);
@@ -279,21 +282,25 @@ static inline const char* NewModeLayout(int difficulty) {
     return names[difficulty];
 }
 
+// Selects the EXCITE, SUPER or MIRROR event title key by difficulty index.
 static inline const char* EventTitle(int difficulty) {
     const char* names[3] = {"EventPath:EXCITE_EVENT", "EventPath:SUPER_EVENT", "EventPath:MIRROR_EVENT"};
     return names[difficulty];
 }
 
+// Selects the EXCITE, SUPER or MIRROR cup title key by difficulty index.
 static inline const char* CupTitle(int difficulty) {
     const char* names[3] = {"EventPath:EXCITE_CUP", "EventPath:SUPER_CUP", "EventPath:MIRROR_CUP"};
     return names[difficulty];
 }
 
+// Returns the bottom bar art filename for difficulty 0, 1 or 2, respectively using suffix e, s or m.
 static inline const char* BarBottom(int difficulty) {
     const char* names[3] = {"bar4_bot_e.art", "bar4_bot_s.art", "bar4_bot_m.art"};
     return names[difficulty];
 }
 
+// Returns the top bar art filename for difficulty 0, 1 or 2, respectively using suffix e, s or m.
 static inline const char* BarTop(int difficulty) {
     const char* names[3] = {"bar4_top_e.art", "bar4_top_s.art", "bar4_top_m.art"};
     return names[difficulty];

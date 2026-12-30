@@ -109,6 +109,7 @@ struct HermiteEntry {
 
 // A drone moving along a linear path (0x40).
 struct LinearDrone {
+    // Starts a linear drone with null name and path pointers.
     LinearDrone(void) {
         name = 0;
         path = 0;
@@ -132,6 +133,7 @@ struct HermiteDrone {
 public:
     HermitePathData* PathData(void);
 public:
+    // Starts a Hermite drone with null name and path entry pointers.
     HermiteDrone(void) {
         name = 0;
         entry = 0;
@@ -595,6 +597,7 @@ void HermiteDrone::UpdateRestock(f32 dt) {
     lightScale = Lerp(lightScale0, lightScale1, u);
 }
 
+// Zeros all six linear path slots and starts the path count at zero.
 LinearPathTMH::LinearPathTMH(void) {
     memset(paths, 0, sizeof(paths));
     count = 0;
@@ -811,6 +814,7 @@ template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::AddDron
     count++;
 }
 
+// Registers this collection as the current instance for its drone pool type and starts with no pools in use.
 template <class D, class E, int N> DronePools<D, E, N>::DronePools(void) {
     sInst = this;
     count = 0;

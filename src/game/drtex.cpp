@@ -426,6 +426,7 @@ void InitializeTextureArray(void) {
     }
 }
 
+// Deletes the texture slot array as a byte buffer and clears gGxTextureList.
 void FreeTextureMemory(void) {
     delete[] (u8*)gGxTextureList;
     gGxTextureList = 0;
@@ -607,6 +608,7 @@ void FlushTextureData(GXTex* t) {
 
 f32 drGetTextureLodBias(void) { return 0.0f; }
 
+// Updates GX draw state before saving the texture for the next EFB copy.
 void SetRenderTargetTexture(GXTex* t) {
     UpdateGxDrawState();
     gRenderTargetTex = t;

@@ -28,6 +28,7 @@
 #include "game/maxf.h"
 
 
+// Reads t1 through t4 and gain into a fade window, defaulting to -110000, -100000, 100000, 110000 and 1.
 static inline void LoadWindow(FadeWindow* w, ValueNode* node) {
     w->Init(node->GetFloat("t1", -110000.0f), node->GetFloat("t2", -100000.0f), node->GetFloat("t3", 100000.0f),
             node->GetFloat("t4", 110000.0f), node->GetFloat("gain", 1.0f));
@@ -94,6 +95,7 @@ inline EngineSound::EngineSound(CarBody* car) {
     fadeIn = 0.0f;
 }
 
+// Zeros the shared engine sound fade and registers its background update.
 inline void EngineSound::StartFadeTask(void) {
     gEngineSoundFade = 0.0f;
     RegisterBackgroundTask(UpdateEngineSoundFade, "engsnd");

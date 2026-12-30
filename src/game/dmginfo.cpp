@@ -44,11 +44,13 @@ struct DmgCar {
 
 DmgCar* gDamageCarInfo;
 
+// Allocates one damage record per race car slot and resets all four entries in each record.
 void InitializeDamageInfo(void) {
     gDamageCarInfo = new ("dmg_car_info") DmgCar[kRaceCarSlots];
     InitializeDamageSlots();
 }
 
+// Deletes the race's damage record array and clears gDamageCarInfo.
 void FreeDamageInfo(void) {
     delete[] gDamageCarInfo;
     gDamageCarInfo = 0;

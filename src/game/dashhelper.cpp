@@ -654,6 +654,7 @@ void FreeDashText(void) {
 
 void LoadDashArrowModel(const char* name) { gHelpArrowModel = mrModelLoad(name, 0, 0); }
 
+// Releases the help arrow model reference and sets the handle to -1. No drawing code uses this handle.
 void UnloadHelpArrow(void) {
     mrModelUnload(gHelpArrowModel);
     gHelpArrowModel = -1;
@@ -680,6 +681,7 @@ void FreeCountdownAssets(void) {
     }
 }
 
+// Stores both dashboard art sets. The right list stays empty, so its draw routine returns before using the art.
 void LoadDashRowArts(const char* left, const char* right) {
     gDashLeftRows.art = gArtGet(left);
     gDashRightRows.art = gArtGet(right);
@@ -1120,16 +1122,19 @@ void ClearDashRows(void) {
     ClearDashCenterRows();
 }
 
+// Clears the left row count and keeps the art. The wide flag is only ever set to zero.
 void ClearDashLeftRows(void) {
     gDashLeftRows.count = 0;
     gDashLeftRows.wide = 0;
 }
 
+// Resets the right count and wide flag without releasing the art. No code adds right rows.
 void ClearDashRightRows(void) {
     gDashRightRows.count = 0;
     gDashRightRows.wide = 0;
 }
 
+// Clears the center row count and zeros its unused wide flag.
 void ClearDashCenterRows(void) {
     gDashCenterRows.count = 0;
     gDashCenterRows.wide = 0;
@@ -1329,11 +1334,13 @@ void DrawArcSegment(u32 color, int segs, s32 tex, f32 x, f32 y, f32 outerRadius,
     EndTexturedDraw();
 }
 
+// Draws queued dashboard rectangles first, then flushes the in-game text queue.
 void FlushDashDrawing(void) {
     DrawQueuedRectangles();
     FlushIngameText();
 }
 
+// Discards the queued dashboard rectangles and in-game text without drawing them.
 void ClearDashDrawing(void) {
     gQueuedRectangleCount = 0;
     ClearIngameText();
@@ -1467,6 +1474,7 @@ f32 GetMaxDigitWidth(void) {
 
 void CreateDashSoundPlayer(void) { gDashSoundPlayerPtr = new ("DashSoundPlayer") DashSoundPlayer; }
 
+// Deletes the dashboard sound player and clears its global pointer.
 void DeleteDashSoundPlayer(void) {
     delete gDashSoundPlayerPtr;
     gDashSoundPlayerPtr = 0;
