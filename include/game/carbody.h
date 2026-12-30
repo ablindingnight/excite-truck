@@ -52,6 +52,7 @@ struct CbPlane {
 // A wheel's per-step state in the car body (4 of them at 0x23AC).
 struct CbWheel {
     CbWheel(void) {}
+    // Wheel spin rate for the draw angle correction. FillPacket packs the range [-100, 100] into a byte.
     f32 angularSpeed; // offset 0x0
     f32 rpm;         // offset 0x4
     f32 angle;       // offset 0x8
@@ -124,6 +125,7 @@ struct CarDrawState : public AnimSlot {
     // FillDrawState leaves the water temperature sample at zero. The gauge clamps it to its key range.
     f32 water_temp;           // offset 0x2A0 (the water gauge reads it)
     u8 pad2A4[0x2A8 - 0x2A4];
+    // Engine heat drives the needle. Above 0.66 the pie flashes unless positive overheat holds the alternate arc on.
     f32 heat;                 // offset 0x2A8
     // The oil temperature gauge samples zero here. Its converted key values still set the needle limits.
     f32 oil_temp;             // offset 0x2AC
@@ -228,6 +230,7 @@ public:
     DeityBlob* src;              // offset 0x270
     Respawn block;               // offset 0x274: where the car starts
     PlayerLook look;             // offset 0x2C4: the player's tuning factors (camdefs sets the defaults)
+    // Vehicle state pointer. Null on a lookup miss or with rivals off. PostRace stores state and may fade its colors.
     CarStateBlock* state_block;                    // offset 0x328
     CarSetup setupA;             // offset 0x32C, the tuned setup
     CarSetup setupB;             // offset 0x464
@@ -242,6 +245,7 @@ public:
     f32 front_extent_z;                    // offset 0x5BC
     f32 head_pitch;                    // offset 0x5C0
     RVec3 head_pos;                    // offset 0x5C4
+    // Look-back head offset. Defaults to (0.2 * head.x, head.y + 3, head.z) in inches before conversion to metres.
     RVec3 lookback_head_pos;                    // offset 0x5D0
     f32 gravity_boost;                    // offset 0x5DC
     f32 down_gravity_boost;                    // offset 0x5E0

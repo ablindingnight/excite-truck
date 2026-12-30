@@ -22,6 +22,7 @@ struct VehicleInfo {
     // Listed vehicles set bit 30 on their index. Player slots use -1000. FindVehicle searches players first.
     s32 id;                 // offset 0x4
     s32 base;               // offset 0x8: twin id (extreme/non-extreme pair, or own id if none)
+    // Localized CarName text. CarSlotList::ShowCar skips its first byte and adds the star for an Extreme selection.
     char display_name[0x20];  // offset 0xC
     // Chassis key used for the car resource name. LoadVehicle uppercases its first character after copying it.
     char chassis[0x20];     // offset 0x2C

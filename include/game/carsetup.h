@@ -11,7 +11,9 @@ struct CarSetup {
     f32 mx;               // offset 0x4
     f32 my;               // offset 0x8
     f32 mz;               // offset 0xC
+    // Front track in metres from 60 inches initially or the ftrack value on load. SetScale scales setupB into setupA.
     f32 ftrack;           // offset 0x10
+    // Rear track in metres from 60 inches initially or the rtrack value on load. SetScale scales setupB into setupA.
     f32 rtrack;           // offset 0x14
     // Axle spacing in meters. The chassis loader converts inches. SetScale derives it from the saved setup for the
     // wheel anchors.

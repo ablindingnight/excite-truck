@@ -11,6 +11,7 @@ struct StatePacket;
 struct WeatherDef {
     s32 precip;      // offset 0x0 (0 none, 1 rain, 2 snow)
     u8 night;        // offset 0x4
+    // Track fog color packed as ARGB with alpha 0xFF. ApplyWeatherFog passes it to SetFogColor when hasFog is set.
     u32 fogColor;    // offset 0x8
     f32 fogStart;    // offset 0xC
     f32 fogStop;     // offset 0x10

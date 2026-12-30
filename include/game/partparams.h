@@ -30,6 +30,7 @@ struct PartParams {
     // SetParams clamps the system's copy to 0 through 1 for both velocity damping and fall.
     f32 drag;          // offset 0x34
     u8 randomRot;      // offset 0x38
+    // Far_distance defaults to 1 on load. Particle drawing divides squared distance by 1 + farDist * farDist.
     f32 farDist;       // offset 0x3C
     f32 nearAlpha;     // offset 0x40
     // One-based bucket number. Load defaults to 5 and the sort uses priority minus one in nine buckets.

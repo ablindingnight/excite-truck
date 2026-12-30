@@ -97,6 +97,7 @@ struct Ring {
         active = 1;
         fadeTime = gPhysicsTime;
     }
+    // If active, clears active and sets fadeTime to gPhysicsTime.
     void Stop(void) {
         if (active) {
             active = 0;
@@ -105,6 +106,7 @@ struct Ring {
     }
     int Live(void) { return active && !passed; }
     int Check(CarBody* rec);
+    // Clears active and passed, sets passTime to -1 and sets fadeTime to -100.
     void Reset(void) {
         active = 0;
         passed = 0;

@@ -39,6 +39,7 @@ struct DState {
     f32 qual;    // offset 0x20
     // Reset sets 1 on the grid. Ending the green-flag wait sets 0 and finishing sets 3.
     s32 mode;    // offset 0x24
+    // Impair sets this and ClearImpaired resets it. While set, StillRacing returns false and player controls lock.
     u8 impaired; // offset 0x28
     // Impair saves physics time and ClearImpaired writes -1. The packet copies this value but no timer uses it.
     f32 impairedTime;  // offset 0x2C

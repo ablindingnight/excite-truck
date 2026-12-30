@@ -34,6 +34,7 @@ struct IdealPoint {
     f32 curvature;         // offset 0x24
     f32 width;         // offset 0x28
     f32 lateral_offset;        // offset 0x2C (idealres: lateral): sideways offset from the reference line
+    // Distance along the line at this ideal point. Proxer::Update adds the follower travel to it.
     f32 lon;           // offset 0x30
     // Indexes the line lengths. Type 3 also makes the AI replace its sampled speed ahead with 40.
     u8 type;           // offset 0x34

@@ -49,6 +49,7 @@ public:
     s32 index;            // offset 0x4
     CarUIModel* model;    // offset 0x8
     u32 anim;             // offset 0xC
+    // Pending chassis name. Update can request its .car file at once if unloaded. A swap waits more than 0.45 s.
     char carName[0x20];   // offset 0x10
     u8 pending;           // offset 0x30
     f32 requestTime;      // offset 0x34

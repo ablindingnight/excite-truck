@@ -129,6 +129,7 @@ struct ObjInfo {
 
 namespace {
 struct ObjSet {
+    // Clears loaded, infos, teles and teleport_index (leaving active and time uninitialized).
     ObjSet(void) {
         loaded = 0;
         infos = 0;
@@ -1661,6 +1662,7 @@ inline void RingChalMaster::DrawOverlay(int view) const {
     DrawRings();
 }
 
+// Formats MaxF(0, t) as race time. Draws part 0 if both art lookups succeed and the time if timer exists.
 inline void ArenaTimer::Draw(ILayout* layout) const {
     char buf[0x20];
     FormatRaceTime(buf, 0x20, MaxF(0.0f, t));

@@ -267,6 +267,7 @@ int CompareSoEventIds(const void* a, const void* b) { return ((const SoEvent*)a)
 
 void SortEventList(void) { qsort(gSoEvents, gSoEventCount, sizeof(SoEvent), CompareSoEventIds); }
 
+// Returns null for nonpositive IDs. For a positive ID, searches the sorted event table and returns the match or null.
 SoEvent* FindSoEvent(int id) {
     if (id <= 0) {
         return 0;

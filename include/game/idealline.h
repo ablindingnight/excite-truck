@@ -97,6 +97,7 @@ public:
     }
 
     u32 base;       // offset 0x34: ilpos that Rel() counts from (0 = absolute)
+    // Perpendicular (dir.y, -dir.x). ConsiderFollowTarget dots it with the XZ components of the car's world Z axis.
     V2 perp;        // offset 0x38
     f32 lateral;    // offset 0x40: signed sideways offset from the line
     f32 latSpeed;   // offset 0x44: smoothed sideways speed (per second)

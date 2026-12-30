@@ -31,6 +31,7 @@ s32 gSolEntryCount;  // entries made
 
 class QuadTree {
 public:
+    // Clears count, children and head and increments gSolCellCount.
     QuadTree(void) {
         count = 0;
         children = 0;
@@ -232,6 +233,7 @@ void InsertSolObjects(QuadTree* t, StaticCollObject** list, int n) {
     }
 }
 
+// Walks n next links starting at other_obj, storing each pointer into obj[0..n-1] (does nothing if n <= 0).
 void CopyStaticCollObjectList(StaticCollObject** obj, int n, StaticCollObject* other_obj) {
     for (; n > 0; n--) {
         *obj++ = other_obj;

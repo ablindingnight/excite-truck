@@ -20,6 +20,7 @@ struct QuadNode {
 struct SolGroup {
     s32 count;                     // offset 0x0
     StaticCollObject** items;      // offset 0x4
+    // Count of u16 indices, set from gSolEntryCount. LoadSolFile swaps the count and indices on swapped data.
     s32 index_count;               // offset 0x8
     u16* index;                    // offset 0xC
     QuadNode* nodes;               // offset 0x10

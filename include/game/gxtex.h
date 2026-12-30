@@ -16,6 +16,7 @@ struct GXTex {
     // RGB565 palette for the base texture. Environment maps and lightmaps reject textures with a palette.
     u16* lut;           // offset 0x70
     u32 lutSize;        // offset 0x74
+    // Second texture object for alpha. Uses TLUT 1 with the indexed image or a separate I4 plane.
     GXTexObj obj2;      // offset 0x78
     u8 pad98[0x20];
     GXTlutObj tlut2;    // offset 0xB8

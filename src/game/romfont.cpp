@@ -195,6 +195,7 @@ static void BootScreenUnused(const char* name, int a, int b, int t[6], int dtv, 
     DebugPrint("Screen has been set to interlaced mode");
 }
 
+// Clears the frame buffer, starts LOADING at (450, 380), updates the buffer and starts a 120 by 30 blink there.
 void RenderLoadingScreen(void) {
     ClearScreen();
     DrawWrappedString(-450, 380, "LOADING");

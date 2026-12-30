@@ -31,6 +31,7 @@ struct DrawListWrapper;
 
 
 
+// Sets *q to *o + (*a) * s + (*b) * t.
 static inline void SFCorner(V2* q, V2* o, const V2* a, const V2* b, f32 s, f32 t) {
     q->x = o->x + a->x * s;
     q->y = o->y + a->y * s;

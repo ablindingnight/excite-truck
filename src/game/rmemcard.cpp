@@ -303,6 +303,7 @@ int RunTranslatedNandDialog(const McDialogCfg* dialog) {
 
 void MemCardEndCallback(void) { KeepSystemAlive(); }
 
+// Opens gNandDialogHost when gNandDialogDepth is zero, then increments the depth.
 void AcquireNandDialogHost(void) {
     if (gNandDialogDepth == 0) {
         OpenNandDialogHost();
@@ -316,6 +317,7 @@ void LeaveNandDialog(void) {
     }
 }
 
+// Acquires the dialog host, runs translated gMemcardDialogs[which], releases the host and returns the result.
 int ShowNandDialog(int which) {
     AcquireNandDialogHost();
     int r = RunTranslatedNandDialog(&gMemcardDialogs[which]);
@@ -461,6 +463,7 @@ void PromptNandWearCorrupt(void) {
     }
 }
 
+// On phase 1, calls BlockOnSaveTask with ProcessSaveTask (ignoring the result and mode). Returns 0.
 int NandResetHandler(int phase, int mode) {
     if (phase == 1) {
         BlockOnSaveTask("reset hander", ProcessSaveTask);

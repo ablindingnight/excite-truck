@@ -155,6 +155,7 @@ public:
     DButton pitchDownButton;   // offset 0x29C
     DButton rollLeftButton;   // offset 0x2AC
     DButton rollRightButton;   // offset 0x2BC
+    // Four directional bindings from sel_up, sel_down, sel_left and sel_right. Init assigns all four to pad c.
     DButton dpad[4];  // offset 0x2CC
     f32 rumA[3];    // offset 0x30C: rumble set by SetRumbleA; UpdateRumbleEffects passes it to an empty stub
     f32 rumB[3];    // offset 0x318: rumble set by SetRumbleB; UpdateRumbleEffects passes it to an empty stub

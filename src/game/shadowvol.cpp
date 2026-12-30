@@ -93,6 +93,7 @@ void DrawShadowCasters(void) {
     }
 }
 
+// Appends c to gShadowCasters while gShadowCasterCount is below 64, ignoring further entries.
 void AddShadowCaster(AnimObj* c) {
     if (gShadowCasterCount < 64) {
         gShadowCasters[gShadowCasterCount] = c;

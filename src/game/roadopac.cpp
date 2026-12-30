@@ -24,6 +24,7 @@ void ForgetRoadOpacityTexture(s32* tex) { ForgetOptionalTexture(tex); }
 
 s16 WorldToRoadOpacityPixel(int x) { return (x << 8) / 1024 + 0x80; }
 
+// Tries roadopac.tex and replaces the result with a df_rdopc.tex lookup only when the first result is -2.
 void LoadRoadOpacityTexture(void) {
     gRoadOpacityTexture = LoadTextureIfExists("roadopac.tex");
     if (gRoadOpacityTexture == -2) {

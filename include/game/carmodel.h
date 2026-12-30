@@ -145,6 +145,7 @@ public:
     s32 numEfxBones;        // offset 0x494
     u32 groupMask;          // offset 0x498
     u32 suspGroupMask;      // offset 0x49C
+    // Model and shadow frame. Set scales the rotation axes by k when abs(k - 1) exceeds FLT_EPSILON.
     ValMatrix scaled;           // offset 0x4A0
     f32 scale;              // offset 0x4D0
     WheelMod* wheels[4];        // offset 0x4D4

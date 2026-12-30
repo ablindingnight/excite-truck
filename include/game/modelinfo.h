@@ -29,6 +29,7 @@ struct MSurf {
 
 struct MSurfList {
     s32 n;           // offset 0x0
+    // Array of surface pointers. mrModelFixup swaps and relocates the array pointer and each entry.
     MSurf** surfs;   // offset 0x4
 };
 

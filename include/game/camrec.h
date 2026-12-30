@@ -72,6 +72,7 @@ struct CamRec {
     ValVec3 smoothed_up;        // offset 0x28
     ValVec3 smoothed_bounce;        // offset 0x34
     ValVec3 eye;        // offset 0x40
+    // TV camera target at carFrame.pos with optional shake. UpdateCameraOrientation aims from pose.pos.
     ValVec3 look_at;        // offset 0x4C
     ValMatrix pose;       // offset 0x58
     ValMatrix lastPose;   // offset 0x88

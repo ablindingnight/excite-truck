@@ -12,6 +12,7 @@ class CarBody;
 struct RoadSoundEntry {
     GameSound* voice;      // offset 0x0
     s32 surface;            // offset 0x4
+    // Lower speed from speed1 via Mph. The volume blend runs to speed2 and the pitch blend to speed3.
     f32 speed1;             // offset 0x8
     f32 speed2;             // offset 0xC
     f32 speed3;             // offset 0x10

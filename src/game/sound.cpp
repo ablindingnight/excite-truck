@@ -54,6 +54,7 @@ int InitializeSoundManager(void) {
     return 0;
 }
 
+// Shuts down the music player, deletes and clears gSoundManagerPtr, and calls ShutdownMixer(gNoSoundDevices == 0).
 void ShutdownSound(void) {
     ShutdownMusicPlayer();
     delete gSoundManagerPtr;

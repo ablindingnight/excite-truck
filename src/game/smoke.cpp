@@ -193,6 +193,7 @@ void UpdateSmokeEffects(const EfxEntry* car_entry, int n) {
     }
 }
 
+// Calls InitPos, InitLight, InitHeavy and InitFire to initialize emitter positions and the three smoke systems.
 EngineSmokeMan::EngineSmokeMan(void) {
     InitPos();
     InitLight();

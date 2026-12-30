@@ -243,6 +243,7 @@ Mp3Reader* OpenMp3File(const char* path) {
     return 0;
 }
 
+// If fp is set, calls VFCloseFile and clears fp without checking the close result.
 FileReader::~FileReader(void) {
     if (fp) {
         VFCloseFile(fp);
@@ -1034,6 +1035,7 @@ void WaitForMp3Thread(void) {
     DebugPrint("mp3: thread ended");
 }
 
+// Calls WaitForMp3Thread when ev is 1 and returns 0.
 int Mp3ResetHandler(int ev, int) {
     if (ev == 1) {
         WaitForMp3Thread();
@@ -1113,6 +1115,7 @@ s32 GetRequestedMp3Track(void) { return gRequestedMp3Track; }
 
 void ClearMp3TrackRequest(void) { gRequestedMp3Track = -1; }
 
+// Requests an MP3 restart if gMp3Enabled was zero, then sets gMp3Enabled to 1.
 void EnableMp3(void) {
     if (!gMp3Enabled) {
         gMp3RestartRequested = 1;
@@ -1130,6 +1133,7 @@ void DisableMp3(void) {
     }
 }
 
+// Stores vol in gMp3Volume and calls EnableMp3 if gMp3Enabled is nonzero.
 void SetMp3Volume(f32 vol) {
     gMp3Volume = vol;
     if (gMp3Enabled) {
