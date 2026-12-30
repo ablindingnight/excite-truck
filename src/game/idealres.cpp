@@ -38,6 +38,7 @@ void SwapIdealPointData(IdealPoint* point, IdealLineRes* res) {
 
 void SwapIdealArrayImpl(void* p) {}
 
+// Byte-swaps the first two data words of a type 0 ideal line extension.
 void SwapResExtHeader(ResExt* extension) {
     SwapWord(&extension->data[0]);
     SwapWord(&extension->data[1]);
@@ -229,6 +230,7 @@ f32 GetLapDistanceFalloff(f32 a, f32 lap, f32 b, f32 radius) {
     return Ease(x);
 }
 
+// Returns the straight-line distance in x and y from this point to its next point.
 static inline f32 NextDist(const IdealPoint* point) {
     V2C d(point->pos.x - point->next->pos.x, point->pos.y - point->next->pos.y);
     return sqrt(Len2(d.x, d.y));

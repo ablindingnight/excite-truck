@@ -53,6 +53,7 @@ void CenterLine::Clear(void) {
     line = 0;
 }
 
+// Restores the initial center line state with Clear and also zeros the link.
 void CenterLine::Init(void) {
     Clear();
     link = 0;
@@ -561,6 +562,7 @@ int CenterLine::IsMovingBackward(ValVec3* velocity, f32 threshold) {
     return velocity->x * dir.x + velocity->z * dir.y < -threshold;
 }
 
+// Sets the perpendicular vector to (dir.y, -dir.x), preserving the direction vector's length.
 void IdealFollower::UpdatePerp(void) {
     perp.x = dir.y;
     perp.y = -dir.x;

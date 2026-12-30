@@ -75,6 +75,7 @@ class CenterLine;
 // A ground-plane (x, z) vector.
 struct IV2 : V2 {
     IV2(void) {}
+    // Stores x and y in order. The inactive interlude code uses this pair for world X and Z.
     IV2(f32 x_, f32 y_) {
         x = x_;
         y = y_;
@@ -524,6 +525,7 @@ void PlaceCarWithYaw(CarPlace* placement, const V2* pos, f32 yaw) {
     PlaceCarOnGround(placement, pos, &dir);
 }
 
+// Returns physics time plus the offset. Its callers require active interlude playback or the unused editor.
 f32 GetInterludeTime(void) {
     f32 t = gPhysicsTime;
     return gInterludeTimeOffset + t;
@@ -1369,11 +1371,13 @@ void AppendPickedCarIndex(void) {
     sprintf(gInterludeInputLine, "%s %d", gInterludeInputLine, FindCarNearPoint(&gInterludeCursor));
 }
 
+// Unused editor action. Saves the free camera pose and field of view for the start of a move.
 void SetInterludeCameraHere(void) {
     gInterludeCameraStart = gFreeCamPose;
     gInterludeCameraFov = gCameraFov;
 }
 
+// Unused editor action. Saves the free camera destination and starts text entry for the move duration.
 void SetInterludeDestination(void) {
     gInterludeCameraEnd = gFreeCamPose;
     SetInterludeTextInput(1);
@@ -1482,6 +1486,7 @@ void MoveInterludeEventDown(void) {
     }
 }
 
+// Unused editor action. Starts text entry with the selected event time formatted to two decimal places.
 void BeginInterludeTimeEdit(void) {
     SetInterludeTextInput(1);
     sprintf(gInterludeInputLine, "%.2f", gInterludeActionList[gSelectedInterludeEvent].time);
@@ -1575,6 +1580,7 @@ void StartInterludeCarPick(void) {
     gInterludePickCallback = AppendPickedCarIndex;
 }
 
+// Unused editor action. Starts picking cars and selects their starting positions for teleport.
 void SelectTeleportToStart(void) {
     StartInterludeCarPick();
     gInterludeTeleportWhere = 2;
@@ -1615,6 +1621,7 @@ void StartInterludeSecondCarPick(void) {
     StartInterludeCarPick();
 }
 
+// Unused editor action. Sets the teleport offset to (0, 0, input value) and clears the input line.
 void SetTeleportOffset(void) {
     gInterludeTeleportOffset.Set(0.0f, 0.0f, atof(gInterludeInputLine));
     strcpy(gInterludeInputLine, "");
@@ -1715,6 +1722,7 @@ void AddInterludeTeleportEvent(void) {
     qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
 }
 
+// Unused editor action. Selects the Cross Point wait and starts picking cars.
 void SelectWaitCrossPoint(void) {
     gInterludeWaitKind = 0;
     StartInterludeCarPick();
@@ -1761,6 +1769,7 @@ void AddInterludeWaitEvent(void) {
     qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
 }
 
+// Unused editor action. Selects Park for AI Think and starts picking cars.
 void SelectThinkPark(void) {
     gInterludeThinkKind = 0;
     StartInterludeCarPick();
@@ -1795,11 +1804,13 @@ void SelectThinkFollowLine(void) {
     SetInterludeTextInput(1);
 }
 
+// Unused editor action. Parses the AI Think parameter as an integer and clears the input line.
 void SetInterludeThinkParam(void) {
     gInterludeThinkParam = atoi(gInterludeInputLine);
     strcpy(gInterludeInputLine, "");
 }
 
+// Unused editor action. Selects Use Line for AI Think and starts picking cars.
 void SetInterludeThinkUseLine(void) {
     gInterludeThinkKind = 1;
     StartInterludeCarPick();
@@ -1890,6 +1901,7 @@ void ReloadInterlude(void) {
     }
 }
 
+// Unused editor action. Disables the global event time override and reports it on the status line.
 void DisableGlobalEventTime(void) {
     gGlobalEventTimeOn = 0;
     sprintf(gInterludeStatusLine, "Global event time disabled");

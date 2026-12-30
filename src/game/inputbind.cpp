@@ -462,6 +462,7 @@ int IsBindingJustPressed(Binding* binding) {
     return 0;
 }
 
+// Returns true only for key, pad button, POV and mouse button bindings.
 int IsDigitalBinding(Binding* binding) {
     return binding->type == kBindKey || binding->type == kBindPadButton || binding->type == kBindPov ||
            binding->type == kBindMouseButton;
@@ -528,11 +529,13 @@ int ControlExists(const Binding* binding) {
     return type != 0;
 }
 
+// Initializes input bindings and returns the fixed alias count of 21.
 int GetBindingAliasCount(void*) {
     InitializeInputBindings();
     return 21;
 }
 
+// Looks up the alias name at the supplied index and passes it to BindInputToDevice.
 void BindInputByIndex(Binding* binding, int i) {
     char unused[32] = {0};
     BindInputToDevice(binding, gBindingNameAliases[i].name);

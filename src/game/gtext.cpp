@@ -212,6 +212,7 @@ int ForgetFontEntry(GTextFont* font) {
 // Does nothing.
 void ApplyTextColorOverride(u32* color) {}
 
+// Combines the input alpha with the RGB channels of the current outline color.
 u32 ApplyOutlineColor(u32 color) {
     u32 outline_color = gOutlineColor;
     return ARGB(color >> 24, outline_color >> 16, outline_color >> 8, outline_color);
@@ -637,6 +638,7 @@ int GetGTextFontHeight(GTextFont* font) { return font->height; }
 
 int GetGTextFontAscent(GTextFont* font) { return font->ascent; }
 
+// Stores the text transform and selects warped drawing, or normal drawing for a null transform.
 void SetTextTransform(XformFn fn) {
     gTextWarpFn = fn;
     gTextDrawFn = (fn == NULL) ? DrawTextRun : DrawWarpedTextRun;
@@ -915,11 +917,13 @@ void BeginFontUi(GTextFont* font, u32 color) {
     BeginTexturedDrawWithMatrix(font->tex, &ctx->xf);
 }
 
+// Applies top UI alpha and starts the font draw with the frame's light set, or set 0 if the table is full.
 void BeginFontXform(GTextFont* font, const ValMatrix* xform, u32 color) {
     gTextColor = ApplyTopUIAlpha(color);
     BeginTexturedDrawWithMatrix(font->tex, xform);
 }
 
+// Applies the top UI alpha to the text color and starts a 2D draw with the font texture.
 void BeginFont2D(GTextFont* font, u32 color) {
     gTextColor = ApplyTopUIAlpha(color);
     Begin2DDraw(font->tex);

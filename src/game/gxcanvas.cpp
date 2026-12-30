@@ -88,6 +88,7 @@ void InitializeCanvasBuffer(gxCanvas* c, int w, int h, s8 fmt) {
     ResetCanvasClip(c);
 }
 
+// Frees the pixel buffer and zeros the whole canvas.
 void FreeCanvasPixels(gxCanvas* c) {
     MemFreeType1(c->data);
     memset(c, 0, sizeof(gxCanvas));

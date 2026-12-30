@@ -27,6 +27,7 @@ void CheckTimePrecisionReset(void) {
 
 f32 GetElapsedSeconds(void) { return (gTimeNow - gTimeBase) / 1000.0f; }
 
+// Sets the time base to the current millisecond reading and calls UpdateGlobalTime.
 void ResetGTime(void) {
     gTimeBase = GetMilliseconds();
     UpdateGlobalTime();

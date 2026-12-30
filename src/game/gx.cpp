@@ -858,6 +858,7 @@ void FinishGxFrame(void) {
     GXDisableBreakPt();
 }
 
+// Begins and finishes a GX frame. The draw wait breaks for FIFO recovery after more than ten retraces.
 void WaitGxFrame(void) {
     BeginGxFrame();
     FinishGxFrame();
@@ -895,6 +896,7 @@ void* AllocFrameData(u32 size) { return AllocDynData(size); }
 
 void SetBlendMode(u32 blend) { gGxBlendMode = blend; }
 
+// Stores the fog RGB with zero alpha and marks the fog state dirty.
 void SetGxFogColor(u8 r, u8 g, u8 b) {
     gGxFog.color = CreateGXColor(r, g, b, 0);
     gGxFog.dirty = 1;
@@ -1846,11 +1848,13 @@ void UpdateFrameBuffer(void) {
 
 void SetGxAlphaUpdate(int on) { gGxRenderFlags = on ? gGxRenderFlags | 0x10 : gGxRenderFlags & ~0x10; }
 
+// Saves the destination alpha and enables it in GX with the supplied value, even for zero.
 void SetDestinationAlpha(u8 a) {
     gGxDestinationAlpha = a;
     GXSetDstAlpha(GX_TRUE, a);
 }
 
+// Loads indirect texture matrix 0 with 0.5 on the diagonal, zeros elsewhere and exponent 1.
 void SetHalfIndTexMtx(void) {
     f32 m[2][3] = {{0.5f, 0.0f, 0.0f}, {0.0f, 0.5f, 0.0f}};
     GXSetIndTexMtx(GX_ITM_0, m, 1);
@@ -1866,6 +1870,7 @@ GXTexObj* gxGetThreeStageEnvMap(void) { return GetEnvMapTexObj(); }
 
 GXTexObj* gxGetTwoStageEnvMap(void) { return GetEnvMapTexObj(); }
 
+// Sets the indirect texture matrix and returns the GX texture object in the bound environment map.
 GXTexObj* PrepareIndirectEnvMapTexture(void) {
     SetHalfIndTexMtx();
     return &gBoundEnvMapTex->obj;
@@ -2108,6 +2113,7 @@ void DrawVisTestQuad(VisTest* t, f32 r, const ValVec3* c, const ValVec3* a, cons
     DrawColVtxTriangles(v, 4, i, 6);
 }
 
+// Clears the fog range flag and marks fog dirty. Frame start can restore it when depth exceeds the tolerance.
 void ClearGxFogRange(void) {
     gGxFog.range = 0;
     gGxFog.dirty = 1;

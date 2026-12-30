@@ -175,6 +175,7 @@ public:
         return GetTimeToGreenFlag() > 0.0f ? cars[0].line : cars[car].line;
     }
     virtual void Reset(void);
+    // Stores the car's line and schedules its next check at now plus a random interval from minT to maxT.
     inline void StoreLine(int car, IdealLineRes* line, f32 now) {
         cars[car].next = now + GetRandomFloatInRange(4, minT, maxT);
         cars[car].line = line;
@@ -264,10 +265,12 @@ public:
 // The manager behind GetRacingLines: forwards to the centre line and the racing line source.
 class RacingLines : public PathSet {
 public:
+    // Stores both sources. All cars share the center line. Only a LineSet can supply different racing lines.
     RacingLines(LineSource* racing_source, LineSource* center_source) {
         center = center_source;
         racing = racing_source;
     }
+    // Deletes the center line source first and the racing line source second.
     virtual ~RacingLines(void) {
         delete center;
         delete racing;
@@ -276,6 +279,7 @@ public:
     virtual IdealLineRes* GetRacingLine(int i) { return racing->GetLine(i); }
     virtual IdealLineRes* CenterFor(int car) { return center->Get(car); }
     virtual IdealLineRes* LineFor(int car) { return racing->Get(car); }
+    // Resets center before racing. Only LineSet does work, reassigning each car's line and next check time.
     virtual void Reset(void) {
         center->Reset();
         racing->Reset();
@@ -319,6 +323,7 @@ inline CenterSource::CenterSource(void) {
     }
 }
 
+// Uses ghostline_basename or line_basename. Tries the .ili, then ghostcar.res, then the center line file.
 inline SingleLine::SingleLine(LineSource* center) {
     ValueNode* node = GetLineEventNode();
     line = LoadRacingLine(node->GetString("ghostline_basename", node->GetString("line_basename", "")), center);
@@ -406,6 +411,7 @@ void LineSet::Reset(void) {
     }
 }
 
+// Deletes the global racing lines object and clears its pointer.
 void FreeRacingLines(void) {
     delete gRacingLinesPtr;
     gRacingLinesPtr = 0;

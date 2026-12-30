@@ -183,6 +183,7 @@ int GetButtonState(int chan, int button) {
     return 0;
 }
 
+// Removes JoyUpdate from background processing before shutting down the WPAD controllers.
 void JoyShutdown(void) {
     RemoveBackgroundFunction(JoyUpdate);
     ShutdownWpadControllers();

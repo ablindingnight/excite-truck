@@ -109,6 +109,7 @@ int IdentGetCurrentSlot(void) {
     return gIdentInfoData->current;
 }
 
+// Marks the current identity slot used and copies the supplied name into its 18-byte buffer.
 void IdentSetSlotName(const char* name) {
     gIdentInfoData->slots[gIdentInfoData->current].state = 2;
     SafeStrCopy(gIdentInfoData->slots[gIdentInfoData->current].name, name, NAME_LEN);

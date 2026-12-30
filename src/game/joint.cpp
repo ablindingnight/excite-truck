@@ -103,6 +103,7 @@ JointEntry* FindJointByName(int model, const char* name, char* modelName) {
 
 void CreateJointPool(void) { gJointPoolPtr = new ("Joint Pool") JointPool("Joint Pool", 0x128, sizeof(Joint)); }
 
+// Deletes the joint pool and clears its global pointer.
 void DeleteJointPool(void) {
     delete gJointPoolPtr;
     gJointPoolPtr = NULL;
