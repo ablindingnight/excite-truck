@@ -85,8 +85,11 @@ public:
 
 // A distance constraint between two particles in a PSys::Init mesh.
 struct PEdgeDesc {
+    // First particle index for AddStick. The two indexed positions determine the distance before adding extra.
     s32 a;      // offset 0x0
+    // Second particle index for AddStick. Obstacle edges use the preceding vertex and car springs use the odd index.
     s32 b;      // offset 0x4
+    // Added to the starting distance to get the stick's rest length. A negative value shortens it.
     f32 extra;  // offset 0x8
     f32 stiff;  // offset 0xC: negative = slack
 };
@@ -112,9 +115,12 @@ struct PPinDesc {
 
 // Two particles pulled together along an axis of a moving frame.
 struct PLink {
+    // First particle index. If this particle is fixed, its correction uses 0.01 for the other particle's weight.
     s32 a;      // offset 0x0
+    // Second particle index. If this particle is fixed, its correction uses 0.01 for the first particle's weight.
     s32 b;      // offset 0x4
     f32 c;      // offset 0x8
+    // Local link axis. The solver projects particle separation onto this axis after rotating it by the owner.
     RVec3 d;    // offset 0xC
     const ValMatrix* g;    // offset 0x18
 };

@@ -146,6 +146,7 @@ public:
     static void operator delete(void* p);
 
     u8 pad54[0x10];
+    // PreUpdate clears it. An active sound needs a listener closer than 200 + radius to become audible and stay active.
     u8 audible;     // offset 0x64
     // Largest attenuated listener volume, starting at zero. Devices without 3D support receive this as volume.
     f32 gain;       // offset 0x68

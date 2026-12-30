@@ -27,6 +27,7 @@ public:
 
     // Profile slot for this stat. Commit marks it used only for a dirty entry other than gNullStatEntry.
     s32 identity;       // offset 0x0
+    // Stat key used with the contest name for the entry and default. Also selects how Format prints the value.
     u32 type;           // offset 0x4
     s32 event;          // offset 0x8
     // Selects the saved value and vehicle choice within an entry. Revert reads the same difficulty slot.

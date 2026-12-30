@@ -28,6 +28,7 @@ struct RaceInfo {
     // Per-player overlay flags. The intro clears masks 0x87 and 0x600 before drawing the active overlay.
     u32 flags;            // offset 0x20
     s32 view;             // offset 0x24
+    // CarInfo for the view car. The overlay takes the truck and stats from it, and racing reads the driver name.
     CarInfo* racer;       // offset 0x28
     CarDrawState* truck;  // offset 0x2C
     DState* stats;        // offset 0x30

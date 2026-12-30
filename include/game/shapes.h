@@ -289,6 +289,7 @@ public:
     virtual f32 Radius(void) { return radius; }
     virtual void DrawDebug(void);
     void SetParams(f32 r, u32 a, u32 b);
+    // Adds to the other shape's radius or box Rad in collision tests. The debug sphere draw has no active caller.
     f32 radius;  // offset 0x24
     s32 first_particle;     // offset 0x28
     s32 particle_end;     // offset 0x2C

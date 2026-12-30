@@ -177,6 +177,7 @@ public:
     virtual void Extra(void) {}
     virtual int Frames(void) { return 1; }
 
+    // Font loaded from path for drawing and measuring the label. The bottom bound adds its height to x.
     GTextFont* resource;  // 0x4
     const char* text;     // 0x8
 };

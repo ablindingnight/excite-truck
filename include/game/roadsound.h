@@ -42,10 +42,12 @@ public:
     virtual ~TireSound(void);
     virtual void Update(void);
 
+    // Supplies squeal position and velocity. Each wheel with sound == 0 adds up to 0.25 of compression above 0.8.
     CarBody* car;       // offset 0x4
     // Looped tire squeal. Update sets the volume from wheel compression and stops the loop when the sum is at most
     // 0.001.
     GameSound* squeal;  // offset 0x8
+    // Created for each TireSound. If present, updated after squeal and deleted on destruction.
     RoadSound* road;    // offset 0xC
 };
 

@@ -65,6 +65,7 @@ struct UIDesc {
     int x, y;           // 0x08
     int kind;           // 0x10
     int dx, dy;         // 0x14 size
+    // Text height from the layout. TextBox divides by font height for its scale and Column passes the integer part.
     float scale;        // 0x1C
     char style[0x20];   // 0x20 style name
     char name[0x40];    // 0x40 text / resource name ('#' = style reference)
@@ -78,6 +79,7 @@ struct UIDesc {
     // Six words whose meaning depends on the widget kind: a colour, a count, a mode, a speed... TextBox,
     // ControlButton and CustomText read param2..param4 as a rotation (x, y, z, floats).
     u32 param0;         // 0x9C
+    // Widget argument. CircleList takes its color here. TextBox uses 0 for all lines and 1 for a continuation note.
     int param1;         // 0xA0
     int param2, param3, param4, param5;  // param2-4: float angle bits or a param2 flag. param5: backdrop or tab flag.
     u8 rest[0x80];      // 0xB4 (descriptor stride 0x134)

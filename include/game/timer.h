@@ -17,6 +17,7 @@ public:
     }
     void Clear(void) { start = -999.0f; }
 
+    // Duration in physics seconds. Active excludes the end and Progress clamps the elapsed fraction to [0, 1].
     f32 len;    // offset 0x0
     f32 start;  // offset 0x4
 };

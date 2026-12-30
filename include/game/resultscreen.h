@@ -21,6 +21,7 @@ struct ResultsScreen {
     f32 start;               // offset 0x4
     // After the results delay, allows the race overlay to draw. A bonus skip or the time-left event clears it.
     u8 accept_skip;                   // offset 0x8
+    // Set by X when results can continue. In state 2 the update resumes the animation, plays the sound and enters 3.
     u8 continue_pressed;                   // offset 0x9
     u8 padA[2];
     ArtAnimManager* layout;  // offset 0xC

@@ -21,6 +21,7 @@ struct RaceStandings {
     s32 count;   // offset 0x0
     s32 player_count;    // offset 0x4
     s32 races;   // offset 0x8
+    // RingChalMaster sets 1. Crush, zone and the deity snapshot set 0. No code tests the flag.
     u8 isRingChallenge;  // offset 0xC
     // Awards and achievement commits require this set and unfinished clear. Otherwise AchievementsClearRace runs.
     u8 leader_done; // offset 0xD

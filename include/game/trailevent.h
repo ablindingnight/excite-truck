@@ -21,10 +21,12 @@ struct SurfaceMessage {
 // Message 1: a car hits something. collisionsound sends it, sparks makes sparks and debris of it.
 struct CollisionMessage {
     RVec3 velocity;  // offset 0x0
+    // Impact point used to spawn debris and sparks. The second car's message keeps the same position.
     RVec3 position;  // offset 0xC
     // Impact impulse after any owner swap. A second car gets the same impulse. The effects code tests its magnitude.
     RVec3 impulse;   // offset 0x18
     RVec3 normal;    // offset 0x24: the contact's normal
+    // Car index used for the effect hint and debris. A second car gets its own message with the velocity reversed.
     s32 car;         // offset 0x30
     s32 kind;        // offset 0x34: the surface
     CollisionMessage() {}
@@ -42,10 +44,12 @@ struct BackfireEvt {
 // Message 5, emitted by collision response and read by terrain trails.
 struct TrailEvent {
     ValVec3 pos;     // offset 0x0
+    // First contact velocity. DustTrail::Impact halves X/Z and uses 0.5 * abs(Y) for spread. Touch passes all of vel.
     RVec3 vel;     // offset 0xC
     RVec3 dir;     // offset 0x18
     f32 force;    // offset 0x24
     s32 who;      // offset 0x28
+    // Second surface index. For terrain trails in slots 0 to 7, force above 200 calls Impact, else Touch.
     s32 surface;  // offset 0x2C
 };
 

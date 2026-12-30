@@ -16,6 +16,7 @@ struct XPoint {
 struct ResExt {
     // Selects the swap routine. Type 1 supplies the ideal line offset. Unknown types call GamePanic on swap.
     u32 type;      // offset 0x0
+    // Next ideal line extension. The type 2 search starts at the head if the previous entry has no successor.
     ResExt* next;  // offset 0x4
     union {
         u32 data[1];   // offset 0x8

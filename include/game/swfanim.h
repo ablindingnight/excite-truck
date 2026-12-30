@@ -26,6 +26,7 @@ public:
     unsigned char loop;      // offset 0x5
     // Current picture. A timed step past last wraps to first when looping and holds at last otherwise.
     unsigned long frame;     // offset 0x8
+    // Reset and Load set the first frame to zero. Looping stays enabled, so Update wraps here past last.
     unsigned long first;     // offset 0xC
     unsigned long last;      // offset 0x10
     Sw2* data;               // offset 0x14

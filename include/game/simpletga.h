@@ -21,6 +21,7 @@ struct TGAHeader {
     u16 yOrigin;      // offset 0xA
     u16 width;        // offset 0xC
     u16 height;       // offset 0xE
+    // Bits per pixel. Type 2 accepts 24 or 32, but the loader cannot open input here. The writable file system is null.
     u8 bpp;           // offset 0x10
     u8 descriptor;    // offset 0x11
 };

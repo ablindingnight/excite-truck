@@ -9,6 +9,7 @@
 struct RPacket {
     u16 rot[3];  // offset 0x0
     u8 pad6[2];
+    // 12-byte position for pose interpolation. The previous X/Z ground query clears the hint and discards height.
     RVec3 pos;   // offset 0x8
     RVec3 vel;   // offset 0x14 (RigidBody)
 };
@@ -21,6 +22,7 @@ struct CbPacket : RPacket {
     u8 brake;      // 0x24
     s8 gear;       // 0x25
     u8 wheel[4][5]; // 0x26 per wheel: angle, angular speed, suspension travel, compression, flags
+    // Playback ORs both words. Boost uses current bit 8, teleport uses previous bit 9. FillPacket copies packet_flags.
     u16 flags;     // 0x3A
     // Packing starts from a fixed boost of 1 and writes 255. Playback only decodes it into a local variable.
     u8 boost;      // 0x3C

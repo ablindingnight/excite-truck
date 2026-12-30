@@ -11,6 +11,7 @@ struct Surf {
     // Draw format. Y morph switches to 0x1B if every vertex has bone index A of 0x4C or 0x4D and index B of zero.
     u8 fmt;        // offset 0x8
     u8 b9;         // offset 0x9
+    // Bits 3 and 4 set lighting and lightmap. Bit 2 selects tevColor. Bits 0 and 1 set mode except in 0x10 and 0x12.
     u8 flags;      // offset 0xA
     u8 dlBlocks;   // offset 0xB
     u32 vfmt;      // offset 0xC

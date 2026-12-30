@@ -24,6 +24,7 @@ struct SolGroup {
     s32 index_count;               // offset 0x8
     u16* index;                    // offset 0xC
     QuadNode* nodes;               // offset 0x10
+    // Cleanup callback for this group. The table uses FreeSolTable and the other setup installs ReleaseSolGroup.
     void (*release)(SolGroup* g);  // offset 0x14
 };
 

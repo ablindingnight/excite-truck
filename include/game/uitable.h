@@ -35,9 +35,11 @@ public:
     // One past the highest row written since Clear. Set can skip rows, so this includes gaps.
     signed long used;      // offset 0x8
     signed long rows;      // offset 0xC
+    // Rows per page, initially the full row count. Selection sets the page and drawing stops at the used row count.
     signed long visible;   // offset 0x10
     // Byte stride between rows. Each column adds its width plus one byte to the stride.
     signed long rowSize;   // offset 0x14
+    // Text bytes per column including the terminator. Each cell also starts with a separate flag byte.
     signed long* widths;   // offset 0x18
     signed long* offsets;  // offset 0x1C
     signed long page;      // offset 0x20

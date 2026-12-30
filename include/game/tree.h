@@ -12,6 +12,7 @@ struct TreeRec {
     Shadow* hit;      // offset 0x4
     u8 pad8[0x4];
     ValMatrix mtx;       // offset 0xC
+    // First collision matrix, null with collisions off. If the tree's own Y exceeds -2000 it takes volume Y plus drop.
     ValMatrix* vol;   // offset 0x3C
     f32 drop;       // offset 0x40
 };

@@ -12,6 +12,7 @@ public:
     void Add(const char* text, int flag);
 
     signed long count;     // offset 0x0
+    // Bytes reserved for the string including its terminator. The extra byte at index len holds the item's flag.
     signed long len;       // offset 0x4
     signed long used;      // offset 0x8
     signed long added;     // offset 0xC: never set by the constructor; ListBox watches it for changes
