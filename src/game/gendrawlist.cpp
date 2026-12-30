@@ -44,6 +44,7 @@ GenericDrawList::GenericDrawList(s32 n) {
     maxIdx = index_capacity;
 }
 
+// Deletes the draw list's index array and then its vertex array.
 GenericDrawList::~GenericDrawList(void) {
     delete[] idx;
     delete[] verts;

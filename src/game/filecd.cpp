@@ -123,6 +123,7 @@ public:
         return 1;
     }
     virtual int IsDone(void) { return DVDGetCommandBlockStatus(&info.block) == 0; }
+    // Calls GamePanic for unsupported disc writes. Abend never returns, so the fallback return -1 is unreachable.
     virtual s32 Write(const void* src, s32 len) {
         GamePanic("filecd: write not supported (%s)", name);
         return -1;
@@ -151,11 +152,13 @@ public:
         OSReport("filecd: started DVD services");
     }
     virtual ~FileDisk(void) {}
+    // Returns null because the disc file system does not support file creation.
     virtual File* Create(const char* name) {
         DebugPrint("filecd: create not supported (%s)", name);
         return NULL;
     }
     virtual File* Open(const char* name) { return OpenCD(name); }
+    // Unused writable-open hook for disc files. Logs the unsupported request and returns null.
     virtual File* OpenWrite(const char* name) {
         DebugPrint("filecd: open writable not supported (%s)", name);
         return NULL;

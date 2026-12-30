@@ -271,6 +271,7 @@ void SetupGlareDraw(void) {
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0xFF);
 }
 
+// Ends the glare TEV setup before resetting GX state.
 void EndGlare(void) {
     EndGlareTev();
     ResetGxState();

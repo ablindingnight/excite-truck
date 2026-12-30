@@ -376,6 +376,7 @@ public:
         unlockLevel = 0;
         quit = 0;
     }
+    // Clears the global score accumulator pointer before deleting this accumulator's tally.
     virtual ~ScoreAccumulator(void) {
         gScoreAccumulator = 0;
         delete tally;
@@ -394,11 +395,13 @@ public:
     virtual int Threshold(int grade) { return inner->Threshold(grade); }
     virtual int Passing(void) { return inner->Passing(); }
     virtual int PassScore(void) { return inner->PassScore(); }
+    // Tests whether the current best score, including any tally in progress, has reached the contest's pass score.
     virtual int Passed(void) {
         int pass_score = PassScore();
         return pass_score <= Best();
     }
     virtual int Open(void) { return inner->Open(); }
+    // Returns true once the current best score reaches the top grade threshold, even during a tally.
     virtual int Done(void) {
         int top_grade_score = TopGradeScore();
         return top_grade_score <= Best();
@@ -454,6 +457,7 @@ static inline int TapLeftRight(void) {
     return MatchKeySequence(keys);
 }
 
+// Unused path helper. Tests the last four keys for Left, Left, Right, Right.
 static inline int TapLeftLeftRightRight(void) {
     u16 keys[5] = {kKeyLeft, kKeyLeft, kKeyRight, kKeyRight, 0};
     return MatchKeySequence(keys);
@@ -1592,6 +1596,7 @@ inline void ScoreAccumulator::Enter(void) {
 }
 
 
+// Starts the unlock box hold and hides the Continue prompt until the hold completes.
 inline void UnlockBoxHold::Enter(void) {
     hold.Begin();
     UIHideGroup(kPathGroupContinue);

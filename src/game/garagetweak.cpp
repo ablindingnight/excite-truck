@@ -103,6 +103,7 @@ void LoadGarageValues(void) {
     gTweakInputTime = GetMilliseconds();
 }
 
+// Deletes the garage tweak layout and clears its global pointer.
 void FreeGarageTweak(void) {
     delete gGarageLayout;
     gGarageLayout = 0;

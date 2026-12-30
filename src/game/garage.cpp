@@ -82,6 +82,7 @@ struct GaragePair {
 // The garage's picks for the current profile (cleared when the profile changes), and whether the list being shown has
 // one car.
 struct GarageFlags {
+    // Starts with profile slot -1 and the one-car list flag clear.
     GarageFlags(void) {
         profile_slot = -1;
         one_car_list = 0;
@@ -307,6 +308,7 @@ public:
 // The car list, the garage's current list while it runs.
 class CarPick : public CarSlotList {
 public:
+    // Initializes the base car slot list and registers this picker as gGarageCarPick.
     CarPick(SessionScreen* list, s32* carClassOut, s32* car, StatPanel* panel, CarUIScreen* ui)
         : CarSlotList(list, carClassOut, car, panel, ui) {
         gGarageCarPick = this;
@@ -358,6 +360,7 @@ static inline SessionScreen* MakeColorList(CarPick& cars) {
 
 // Walks the entries of a car slot list; it starts on the first one.
 struct SlotIter {
+    // Keeps the supplied car slot list and points the iterator at entry zero.
     SlotIter(CarSlotList* slots) {
         list = slots;
         Set(0);

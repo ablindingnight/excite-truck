@@ -183,6 +183,7 @@ enum {
 
 
 
+// Raises the value to at least lo, then limits the result to hi.
 static inline int ClampI(int v, int lo, int hi) {
     int a = MaxI(v, lo);
     return MinI(a, hi);
@@ -327,6 +328,7 @@ void BuildFabricSticks(Fabric* f) {
     f->numSticks = n;
 }
 
+// Records the anchor's vertex index and copies the vertex position at that index.
 static inline void SetAnchor(Anchor* anchor, const RVec3* vertices, int vertex_index) {
     anchor->index = vertex_index;
     anchor->pos = vertices[vertex_index];
@@ -502,6 +504,7 @@ void InitFabric(Fabric* f, const Quad* quad, const char* tex, int style, u32 fla
     InitializeFabricAnchors(f, style);
 }
 
+// Deletes the draw vertices and the shared array of current and previous fabric positions.
 void FreeFabricVerts(Fabric* f) {
     delete[] f->draw;
     delete[] f->verts;
@@ -638,6 +641,7 @@ void DrawFabricMesh(const Fabric* f) {
     SwapTexLodBias(old);
 }
 
+// Zeros all 32 uniform fabric records and starts the count at zero.
 UniformFabricMan::UniformFabricMan(void) {
     memset(fabrics, 0, sizeof(fabrics));
     count = 0;
@@ -712,6 +716,7 @@ void UniformFabricMan::Add(Quad* quad, void* texName, ValueNode* node, s32 id) {
     count++;
 }
 
+// Zeros the eight wind fabric records and starts the nonuniform fabric count at zero.
 NonUniformFabricMan::NonUniformFabricMan(void) {
     memset(fabrics, 0, sizeof(fabrics));
     count = 0;
@@ -771,6 +776,7 @@ void NonUniformFabricMan::Add(Quad* quad, void* texName, ValueNode* node, s32 id
     count++;
 }
 
+// Zeros all four manual fabric records and starts the count at zero.
 ManualFabricMan::ManualFabricMan(void) {
     memset(fabrics, 0, sizeof(fabrics));
     count = 0;

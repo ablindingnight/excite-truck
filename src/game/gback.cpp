@@ -348,6 +348,7 @@ void InitializeBackgroundMatrix(Background* bg) {
     bg->vy = 0.0f;
 }
 
+// Updates motion, applies enabled spin and drift using UI frame time, then orthonormalizes the axes.
 void UpdateBackgroundWidgets(Background* bg) {
     UpdateBackgroundMotion(bg);
     UpdateBackgroundMatrix(bg, GetUIFrameTime());

@@ -28,6 +28,7 @@ public:
 namespace {
 class FlipBookElem : public FXElem {
 public:
+    // Reuses a named flipbook on a cache hit. Only a new load applies the optional config. Stores null on failure.
     FlipBookElem(ValueNode* node) {
         const char* resource = node->GetValue("resource");
         book = LoadFlipBookResource(resource, node->FindChild("config"));
@@ -191,6 +192,7 @@ FXSeqNode::~FXSeqNode(void) {
 
 FXSeqNode::FXSeqNode(void) { elem = NULL; }
 
+// Deletes the node array and its owned elements, then deletes the sequence itself.
 void FXSequence::Free(void) {
     delete[] nodes;
     delete this;

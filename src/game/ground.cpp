@@ -57,11 +57,13 @@ f32 GetGroundHeightWithHint(s16* flags, f32 x, f32 z) {
     return 0.0f;
 }
 
+// Ignores the incoming hint and zeros it if supplied. Updates height on a hit and returns whether it hit.
 int SnapToGroundWithHint(s16* flags, ValVec3* pos) {
     ValVec3 from = *pos;
     return ProjectToGround(flags, &from, pos, 0, 0);
 }
 
+// Zeros supplied flags without reading them. Returns hit status. A hit sets height and optional normal and material.
 int GetGroundAt(s16* flags, ValVec3* pos, ValVec3* normal, s32* material) {
     ValVec3 from = *pos;
     return ProjectToGround(flags, &from, pos, normal, material);
@@ -128,11 +130,13 @@ f32 GetGroundHeightNoHint(f32 x, f32 z) {
     return 0.0f;
 }
 
+// Snaps the point's height to the ground without requesting flags, normal or material. Returns zero on a miss.
 int SnapToGround(ValVec3* pos) {
     ValVec3 from = *pos;
     return ProjectToGround(0, &from, pos, 0, 0);
 }
 
+// Returns whether ground was found, updating height and optional normal and material on success without a hint.
 int GetGroundPointAndNormal(ValVec3* pos, ValVec3* normal, s32* material) {
     ValVec3 from = *pos;
     return ProjectToGround(0, &from, pos, normal, material);

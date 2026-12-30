@@ -192,6 +192,7 @@ int ValidateDisplayType(int type) { return type >= 0 && type < 24; }
 
 TrackMod* GetModelHandler(TObj* m) { return gModelHandlers[m->type]; }
 
+// Sets both box culling parameters, the squared distance bias and distance multiplier, to 1.
 void ResetGrafCullParameters(void) {
     gGrafBoxCullParams[0] = 1.0f;
     gGrafBoxCullParams[1] = 1.0f;
@@ -315,6 +316,7 @@ void init_display_list(GNode* root) {
 }
 
 
+// Frees primitives and releases models with a handle other than -1. Kind 1 runs its release hook even for -1.
 void ReleaseGrafModels(GNode* root) {
     GrafReleaser releaser;
     TraverseGrafTree(root, &releaser);

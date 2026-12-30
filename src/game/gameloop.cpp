@@ -278,6 +278,7 @@ int IsRacingCamera(s32 cam) {
     return 0;
 }
 
+// Makes mode 4 the only entry in the racing camera list, regardless of the flags.
 void InitRacingCameras(u32 flags) {
     racing_camera_tab[0] = 4;
     gRacingCameraCount = 1;
@@ -392,6 +393,7 @@ void DrawActiveGameMode(void) {
     }
 }
 
+// Runs the active game mode's draw hook if present, then draws the popup.
 void DrawGameModeAndPopup(void) {
     DrawActiveGameMode();
     DrawPopup();

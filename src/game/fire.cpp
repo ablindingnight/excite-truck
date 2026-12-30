@@ -497,6 +497,7 @@ int RingFireMan::Add(const ValVec3* p, const ValVec3* e1, const ValVec3* e2, s16
     return idx;
 }
 
+// Unused ring fire path. Releases the slot and clears the ring's active flag. The managers are never created.
 void RingFireMan::Remove(int ring_index) {
     gRingSlots->Remove(ring_index);
     rings[ring_index].active = 0;

@@ -218,6 +218,7 @@ inline u16* GetGroundEdgeBuffer(int n) {
     return p;
 }
 
+// Pushes a stack entry with only size set. SplitNode uses a negative size for a marker skipped on pop.
 inline void PushGroundNodeSize(GroundStack* s, s16 size) {
     GroundNode* n = &s->nodes[s->count++];
     n->size = size;
@@ -471,6 +472,7 @@ void LoadXLObjects(void) {
 
 int HasGroundWeightTable(void) { return gGroundWeightTable != 0; }
 
+// Sets the render ambient color to 0x555766 and the light color to 0xFFF5D9.
 void SetGroundLightColors(void) {
     SetRenderAmbientColor(0x555766);
     SetRenderLightColor(0xFFF5D9);
@@ -791,6 +793,7 @@ void SetCurrentGroundSet(UMat* g) {
     gActiveGroundSet = g;
 }
 
+// Tests whether x and z are strictly inside the square extending 512 ground cells each way from the origin.
 static inline int InWorld(const ValVec3* p) {
     f32 half = 1024.0f * gGroundCellSize / 2.0f;
     return p->x > -half && p->x < half && p->z > -half && p->z < half;

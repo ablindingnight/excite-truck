@@ -338,6 +338,7 @@ void BeginGroundTextureState(void) {
     gBoundGroundLayers = 1;
 }
 
+// Clears the cached ground vertex pointer and its unread count without freeing the vertices.
 void ClearGroundVertexArray(void) {
     gBoundGroundVerts = 0;
     gBoundGroundVertCount = 0;
@@ -373,11 +374,13 @@ void EndGroundDraw(void) {
     gGroundDrawing = 0;
 }
 
+// Initializes ground texture state and saves the crystal mode for subsequent ground draws.
 void BeginGroundMaterial(int crystalMode) {
     BeginGroundTextureState();
     gGroundCrystalMode = crystalMode;
 }
 
+// Clears the ground vertex binding cache and resets TEV swap modes for stages 0 through 4.
 void EndGroundMaterial(void) {
     ClearGroundVertexArray();
     ResetTevSwapModes();
@@ -467,6 +470,7 @@ void BeginMapMaterial(s32 tex) {
     SetupOceanTev();
 }
 
+// Clears the ground vertex binding cache, resets TEV swaps on stages 0 and 1 and reapplies the blend mode.
 void EndMapMaterial(void) {
     ClearGroundVertexArray();
     EndOceanTev();
