@@ -95,34 +95,52 @@ struct ArtKey : TimedKey {
     ValVec3 scale;  // offset 0x4
     // "alpha", else the previous key's, else 1; then global_transform multiplies it.
     f32 alpha;     // offset 0x10
+    // Screen-centred, y up. Uses xy or offset with path xy, else the previous position. Global offset applies last.
     ValVec3 pos;    // offset 0x14
     Quat q;      // offset 0x20, rotation quaternion
     s32 curve;     // offset 0x30: linear, hermite, start, stop
+    // First matching interval writes this to dst through next time + 0.001. The final key cannot send a signal.
     s32 signal;    // offset 0x34
 };
 
 struct ArtPath {
+    // Index into the ArtAnim's elems of the element this path moves ("elem_idx").
     s32 elem;     // offset 0x0
+    // Number of keys: the path's "frame" entries.
     s32 nKeys;    // offset 0x4
+    // The path's nKeys timed keys in file order; freed by ReleaseArtAnim.
     ArtKey* keys; // offset 0x8
 };
 
 struct ArtAnim {
+    // Name truncated to 23 characters. Only the art animation viewer reads it, and no game route opens mode 16.
     char name[0x18];  // offset 0x0
+    // Set to 1 by LoadArtAnim and never raised; ReleaseArtAnim frees the anim when it drops to 0.
     s32 refs;         // offset 0x18
+    // Number of elems: the file's "elem" entries.
     s32 nElems;       // offset 0x1C
+    // The models and texts that the paths move and DrawArtAnim draws.
     AnimElem* elems;   // offset 0x20
+    // Number of paths: the file's "path" entries.
     s32 nPaths;       // offset 0x24
+    // The nPaths paths, each the timed keys of one element.
     ArtPath* paths;   // offset 0x28
+    // Largest last-key time across paths, starting at zero, unless __anim_end__ overrides it. Used by SkipToEnd.
     f32 length;       // offset 0x2C
 };
 
 struct ArtAnimEntry {
+    // Name passed to Add; only written.
     char name[100];  // offset 0x0
+    // The loaded animation, this entry's own copy; released by ~ArtAnimManager.
     ArtAnim* anim;   // offset 0x64
+    // Set by Start or PauseAnim, cleared by Add and StopAll; only active entries write signals and draw.
     u8 active;       // offset 0x68
+    // While set, Update holds its time. Set by PauseAnim; cleared by Add, Resume and Start of an inactive entry.
     u8 paused;       // offset 0x69
+    // Start takes physics time when inactive. Pausing slides this origin forward. SkipToEnd sets it to t minus length.
     f32 start_time;          // offset 0x6C
+    // While paused: the manager's t of the last pause or Update; Update adds the time since to start_time.
     f32 tp;          // offset 0x70
 };
 

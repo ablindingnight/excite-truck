@@ -73,14 +73,21 @@ static inline void PlaceBall(const ILPos& pos, V2* xz, f32 off) {
 struct RPacket;
 
 struct BallDesc : public RigidDesc {
+    // Unused. No BALL is created. Its car index would select Home and key the listener registration.
     s32 car;        // offset 0x18
     u8 pad1C[0x4];
+    // Unused. No BALL is created. Init converts the sphere radius from inches.
     f32 radius;     // offset 0x20
+    // Unused. No BALL is created. Init converts stiffness from lbf per inch and multiplies by stiffK squared.
     f32 stiff;      // offset 0x24
+    // Unused. No BALL is created. Init squares this multiplier before scaling the sphere stiffness.
     f32 stiffK;     // offset 0x28
+    // Unused. No BALL is created. The sphere skin would contribute to the mean friction of the contacting shapes.
     f32 skin;       // offset 0x2C
+    // Unused. No BALL is created. If set, hits of kind 100 to 999 explode an active ball (below 1000 with mask 0x90).
     u8 explodable;  // offset 0x30
     u8 pad31[3];
+    // Unused. No BALL is created. Launch rotates this local offset and adds the launching position.
     RVec3 launch;   // offset 0x34
 };
 
@@ -206,6 +213,7 @@ public:
         }
     }
     void LaunchFrom(RigidBody* src) { Launch(src->World(), src->Vel(), *src->Hint(), 1.0f); }
+    // Unused. No BALL is created. 0 waits for the timer, 1 for release, 2 for launch. ACAR skips 1. No path sets 3.
     s32 state;          // offset 0x1F0
     f32 timer;          // offset 0x1F4
     s32 car;            // offset 0x1F8

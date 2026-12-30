@@ -63,12 +63,15 @@ struct ArtXform;  // artanim.cpp
 #include "game/eventtype.h"
 
 struct StatDesc {
+    // The race's event (from GetPhysicsRaceOpts); keys the stat records and the high-score table.
     s32 event;
+    // The race's difficulty, copied with event; keys the same records and table.
     s32 difficulty;
 };
 
 class StatHandler {
 public:
+    // The current profile's int or real statistic for this event and difficulty; owned, deleted here.
     Statistic* stat;  // offset 0x0
 
     StatHandler(Statistic* s) { stat = s; }
@@ -100,6 +103,7 @@ public:
         }
         return 0;
     }
+    // Best record of this type from the other event and difficulty pairs, or 0; a pop-up must beat it too.
     IntStatistic* best;   // offset 0x8
     IntStatistic* best2;  // offset 0xC: always 0 (the constructor sets it to 0 and nothing else writes it)
 };
@@ -128,6 +132,7 @@ public:
         }
         return 0;
     }
+    // Best record of this type from the other event and difficulty pairs, or 0; a pop-up must beat it too.
     RealStatistic* best;   // offset 0x8
     RealStatistic* best2;  // offset 0xC: always 0 (the constructor sets it to 0 and nothing else writes it)
 };
@@ -135,11 +140,16 @@ public:
 
 // A queued "live update" pop-up.
 struct Popup {
+    // 1 from ShowPopup until NextPopup drops the pop-up (or Reset clears them all): the slot is taken.
     u8 used;          // offset 0x0
+    // Set before countdown. Another push gives a shown popup 2.75 s. An active camera slot can hold or drop it.
     u8 shown;         // offset 0x1
+    // Seconds left (3 on queueing): it slides in during the first 0.25 s and out during the last.
     f32 time;         // offset 0x4
+    // Handler whose statistic the pop-up shows; ShowPopup restarts the pop-up already up for it.
     StatHandler* h;   // offset 0x8
     s32 aC;           // offset 0xC: never read; only cleared with the whole array
+    // Next pop-up in the queue, 0 for the last.
     Popup* next;      // offset 0x10
 };
 
@@ -149,8 +159,11 @@ struct Popup {
 
 // One high-score table row as shown.
 struct RecordRow {
+    // Score text of the row, "-" for an empty place; bound to record_score_1 to 5.
     FixedStr<20> score;  // offset 0x0
+    // Grade name of the row, "" if it has none, "-" for an empty place; bound to record_grade_1 to 5.
     FixedStr<20> grade;  // offset 0x14
+    // Race time text of the row, the empty-time string for an empty place; bound to record_time_1 to 5.
     FixedStr<20> time;   // offset 0x28
 };
 
@@ -161,26 +174,44 @@ struct RecordRow {
 struct RecordsAnimation {
     RecordsAnimation(void) : anim(0), moveSfx(0), landSfx(0), failSfx(0) {}
     void Reset(void);
+    // 0 starts, 1 checks the rank on nonzero bar signals, 2 animates the result, 3 finishes.
     s32 state;                  // offset 0x0
+    // Rises to 1 in 12 state-2 updates. Scales and shifts a top-five row or moves the whole table otherwise.
     f32 t;                      // offset 0x4
+    // Plays a_records.val: made by SetupRecordAnimation, deleted by ClearAwardDisplayObjects, else 0.
     ArtAnimManager* anim;            // offset 0x8
+    // Loops pr_recordmove.sfx only from a nonzero bar signal until the rank test stops it.
     GameSound* moveSfx;         // offset 0xC
+    // pr_recordland.sfx, played when the bar stops and the player made the top five.
     GameSound* landSfx;         // offset 0x10
+    // pr_fail.sfx, played instead of landSfx when the player did not make the top five.
     GameSound* failSfx;         // offset 0x14
+    // Signal bound to player_score. On a nonzero signal, pause if rank is negative or the signal minus one is <= rank.
     s32 n;                      // offset 0x18
+    // Index Add returned for a_records.val; Start and PauseAnim take it.
     s32 animId;                 // offset 0x1C
+    // High-score places 1 to 5 as shown; UpdateRecordAnimation refills them from the table each frame it runs.
     RecordRow rows[5];          // offset 0x20
+    // This race's score as text, bound to the "player_score" text.
     FixedStr<20> score;         // offset 0x14C
+    // This race's grade name, "" for none (-1); bound to "player_grade".
     FixedStr<20> grade;         // offset 0x160
+    // This race's time as text, the empty-time string without one; bound to "player_time".
     FixedStr<20> time;          // offset 0x174
+    // Record time: this race's if it is a new record, else the stored one (or empty-time); shown per difficulty.
     FixedStr<20> recordTime;    // offset 0x188
+    // TIME_RECORD title (EXTRA_ for a non-Excite event); "" when this race set a new record.
     FixedStr<100> recordTitle;  // offset 0x19C
+    // NEW_TIME_RECORD title (NEW_EXTRA_ for a non-Excite event) when this race set a new record, else "".
     FixedStr<100> newRecordTitle;  // offset 0x200
+    // Name of the current profile slot; bound to "player_name".
     FixedStr<18> name;          // offset 0x264
+    // Time column heading, "RecordsAnim:TIME", or EXTRA_TIME for a non-Excite event.
     FixedStr<64> timeHeading;   // offset 0x276
     // offset 0x2B8: the player's bar, score, grade and time, then place numbers 1-5;
     // each read as an ArtXform (x = scale, y/z/w = offset)
     ValVec4 xforms[9];
+    // Parent transform of the whole animation (x scale, y/z/w offset): identity, but z = 20 t when unranked.
     ValVec4 tableXform;            // offset 0x348
 };
 
@@ -221,7 +252,9 @@ struct PopupQueue {
         tail = &head;
         head = 0;
     }
+    // First queued pop-up, the only one drawn and timed; 0 when the queue is empty.
     Popup* head;   // offset 0x0
+    // Link ShowPopup appends at: the last pop-up's next, or head when the queue is empty.
     Popup** tail;  // offset 0x4
 };
 
@@ -231,22 +264,38 @@ struct StatsModule {
     StatsModule(void);
     void Reset(void);
     ~StatsModule(void);
+    // The race's event and difficulty, read once by the constructor, for the stat handlers and high-score table.
     StatDesc desc;
+    // levelup.sfx at volume 0.5, played when a pop-up is queued (not when one restarts).
     GameSound* levelUpSfx;    // offset 0x8
+    // awardsart.art, which the pop-up's box draws with; forgotten by the destructor.
     gArtSet* popupArt;        // offset 0xC
+    // Set by PauseStatsModule: stat and race pushes are ignored, and SubmitAwardScore and Reset do nothing.
     u8 paused;                // offset 0x10
+    // Per car slot: 1 ignores that car's pushes; all 1 from the constructor until EnableCarAwards.
     u8 awardsOff[4];          // offset 0x11
+    // The stat handlers for stat indices 1 to 7, made by the constructor and deleted by the destructor.
     FixedSimpleArray<StatHandler*, 7> handlers;  // offset 0x18
+    // awards_lyt.val: the pop-up's box and live_update texts; DrawLivePopup draws nothing without it.
     ILayout* popupLayout;     // offset 0x40
+    // Pool of 30 pop-ups queued through q; with none free ShowPopup takes the queue's head.
     Popup popups[30];         // offset 0x44
+    // The pending pop-ups, in the order queued.
     PopupQueue q;             // offset 0x29C
     ILayout* recLayout;       // offset 0x2A4: awards_pr.val; loaded and freed, never used
+    // First finish place pushed this race, 0 for none; read only to panic on a second push.
     s32 place;                // offset 0x2A8
+    // Zero until pushed. High-score submission needs a nonzero score, a player car and single-player mode.
     s32 score;                // offset 0x2AC
+    // This race's grade from PushScoreAndGrade, -1 until then; shown and stored with the high score.
     s32 grade;                // offset 0x2B0
+    // High-score position after a valid time and nonnegative score. -1 pending, 0 to 4 on the board, 5 outside.
     s32 rank;                 // offset 0x2B4
+    // This race's time in seconds (PushCarRaceTime), -999 until then; a negative value lets a push in.
     f32 time;                 // offset 0x2B8
+    // Set with time by PushCarRaceTime; without it no player time is shown and no rank is found.
     u8 hasTime;               // offset 0x2BC
+    // The after-race records display, reset with the module; its objects are freed by ClearAwardDisplayObjects.
     RecordsAnimation results; // offset 0x2C0
 };
 

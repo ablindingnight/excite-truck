@@ -5,8 +5,11 @@
 #include "game/assoc.h"
 
 struct AssocEntry {
+    // Unused. No BALL is created to register its car, and the PlayCar lookup by index needs debug flag 8.
     s32 a;        // offset 0x0
+    // Unused. The absent BALL registration and the disabled PlayCar lookup both supply zero as the second key.
     s32 b;        // offset 0x4
+    // Unused. No BALL registers or removes its listener. The only lookup needs debug flag 8, which stays off.
     void* value;  // offset 0x8
 };
 
