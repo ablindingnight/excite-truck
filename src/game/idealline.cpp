@@ -393,6 +393,7 @@ void IdealFollower::Start(V2* position, V2* input_dir, int resetTimes, IdealPoin
 
 void IdealFollower::ClearFlag(void) { flag = 0; }
 
+// Tests whether the two ideal line positions differ in segment section or segment type.
 static inline bool Differ(const ILPos& a, const ILPos& b) {
     return a.seg->section != b.seg->section || a.seg->type != b.seg->type;
 }

@@ -481,6 +481,7 @@ int ProjectToGround(s16* flags, const ValVec3* in, ValVec3* out, ValVec3* normal
     return 0;
 }
 
+// Always returns a car light scale of 1 regardless of the terrain hint or position.
 f32 GetTerrainCarLightScale(s16, f32, f32) {
     return 1.0f;
 } // carbody passes (surface flags, x, z); the game ignores them
@@ -572,6 +573,7 @@ inline f32 GroundHeader::GetHeight(ValVec3* normal, f32 x, f32 z) {
     return h;
 }
 
+// Queries the current track ground for height at X and Z and optionally writes the surface normal.
 f32 GetHeightfieldHeight(ValVec3* normal, f32 x, f32 z) {
     return gTrackGround->GetHeight(normal, x, z);
 }

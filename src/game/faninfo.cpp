@@ -134,6 +134,7 @@ void InitFanGround(void) {
     gDefaultFanCell.bits |= kFanCellNoSkags;
 }
 
+// Frees the fan cell grids and clears their pointers during ground visibility shutdown.
 void EndFanGround(void) {
     FreeFanGrids();
 }

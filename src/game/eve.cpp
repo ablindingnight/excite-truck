@@ -108,18 +108,22 @@ ModeInfo* GetModeInfo(int mode) {
     return &gModeInfo[i];
 }
 
+// Loads the track and event tables in arcade mode.
 void LoadArcadeEves(void) {
     LoadEves(kEveArcade);
 }
 
+// Loads the track and event tables in career mode.
 void LoadCareerEves(void) {
     LoadEves(kEveCareer);
 }
 
+// Unused demo loader. Would load demo_eves.val for the kiosk loop, but main passes an empty command line.
 void LoadDemoEves(void) {
     LoadEves(kEveDemo);
 }
 
+// Loads the track and event tables for the supplied mode through LoadEves.
 void LoadModeEves(int mode) {
     LoadEves(mode);
 }
@@ -137,10 +141,12 @@ void UnloadEves(void) {
     gVideotestVehicleMap = NULL;
 }
 
+// Returns the current event mode, which is kEveNone at startup and after unloading.
 int GetEveMode(void) {
     return gEveMode;
 }
 
+// Returns the track count excluding make-your-own tracks. Unloading leaves this count intact.
 int GetNumTracks(void) {
     return gTrackCount;
 }
@@ -153,10 +159,12 @@ Track* GetTrack(int i) {
     return &gMakeYourOwnTracks[-1 - i].track;
 }
 
+// Returns the event count including disabled events. Unloading leaves this count intact.
 int GetNumEvents(void) {
     return gEventCount;
 }
 
+// Returns a pointer to the event at the supplied index without checking bounds or the enabled flag.
 EventInfo* GetEvent(int i) {
     return &gEventTable[i];
 }
@@ -195,6 +203,7 @@ EventInfo* FindTrackEvent(int track, int n) {
     return NULL;
 }
 
+// Looks up the indexed event's type in the display name table. An unknown type triggers GamePanic.
 const char* GetEventDisplayName(int i) {
     return GetEventTypeDisplayName(GetEvent(i)->type);
 }
@@ -207,6 +216,7 @@ int GetTrackSizeClass(f32 size) {
     return 1;
 }
 
+// Returns 2 if the event's track size exceeds 16 and 1 otherwise.
 int GetEventSizeClass(int i) {
     return GetTrackSizeClass(GetTrack(GetEvent(i)->track)->size);
 }
@@ -461,6 +471,7 @@ void LoadEveFile(const char* name) {
     }
 }
 
+// Subtracts the second track's display_order from the first's, using 99 for each missing value.
 int CompareDisplayOrder(const void* a, const void* b) {
     return ((const Track*)a)->node->GetInt("display_order", 99) - ((const Track*)b)->node->GetInt("display_order", 99);
 }

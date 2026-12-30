@@ -65,6 +65,7 @@ struct CarIconTable;
 // (gGroupHider points at it).
 class GroupHider : public UICustomControl {
 public:
+    // Registers this control as the group hider for the stunt records screen.
     GroupHider(void) {
         gGroupHider = this;
     }

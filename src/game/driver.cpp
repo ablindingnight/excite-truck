@@ -166,10 +166,12 @@ VehicleInfo* FindVehicle(s32 id) {
     return &gVehicleInfoList[0];
 }
 
+// Returns the number of vehicles in the table, excluding the separate player vehicles.
 int GetNumVehicles(void) {
     return gVehicleCount;
 }
 
+// Searches players before other drivers, falls back to player zero and uses that driver's vehicle index.
 VehicleInfo* GetDriverVehicle(s32 id) {
     return GetVehicle(FindDriver(id)->vehicle);
 }
@@ -229,18 +231,22 @@ VehicleInfo* FindVehicleByFlags(u32 mask, int n) {
     return &gVehicleInfoList[0];
 }
 
+// Returns the player slot's driver record without checking the slot.
 DriverInfo* GetPlayerDriver(int slot) {
     return &gPlayerDrivers[slot];
 }
 
+// Looks up the vehicle by the index stored in the player slot's driver record.
 VehicleInfo* GetPlayerVehicle(int slot) {
     return GetVehicle(GetPlayerDriver(slot)->vehicle);
 }
 
+// Returns the current player count used by the driver and vehicle searches.
 int GetNumPlayers(void) {
     return gNumPlayers;
 }
 
+// Stores the player count without checking its range.
 void SetNumPlayers(int n) {
     gNumPlayers = n;
 }
@@ -301,10 +307,12 @@ void SetPlayer(int slot, s32 id, s32 vehicle, u32 color) {
     gPlayerVehicles[slot].id = PLAYER_ID;
 }
 
+// Copies the name into the player slot's driver record using the name buffer's capacity.
 void SetPlayerName(const char* name, int slot) {
     SafeStrCopy(gPlayerDrivers[slot].name, name, sizeof(gPlayerDrivers[slot].name));
 }
 
+// Resets the slot's driver to its defaults and clears both validity flags for that slot.
 void ClearPlayer(int slot) {
     ResetPlayer(slot);
 }

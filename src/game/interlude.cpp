@@ -1367,6 +1367,7 @@ void interlude_no_action(void) {}
 
 void StartInterludeTextMessage(void) { SetInterludeTextInput(1); }
 
+// Unused editor callback. Appends the first car index closer than 1.5 to the cursor, or -1, to the input line.
 void AppendPickedCarIndex(void) {
     sprintf(gInterludeInputLine, "%s %d", gInterludeInputLine, FindCarNearPoint(&gInterludeCursor));
 }

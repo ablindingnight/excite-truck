@@ -101,6 +101,7 @@ inline void EngineSound::StartFadeTask(void) {
     RegisterBackgroundTask(UpdateEngineSoundFade, "engsnd");
 }
 
+// Smooths the fade factor with the cubic a * a * (3 - 2 * a) without clamping the input.
 static inline f32 Smooth(f32 a) {
     return (3.0f - 2.0f * a) * Sq(a);
 }

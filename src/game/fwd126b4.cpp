@@ -6,10 +6,12 @@
 #include "game/moduletag.h"
 #include "game/fwd1ea4b4.h"
 
+// Initializes one car state block per vehicle in the supplied map.
 void BeginRaceCarStates(RaceSetup*, DAVMap* dav, int, int) {
     InitCarStateBlocks(dav->vehicles, dav->num_vehicles);
 }
 
+// Frees the global car state blocks and clears the array pointer, leaving the count unchanged.
 void EndRaceCarStates(RaceSetup*, DAVMap*) {
     FreeCarStateBlocks();
 }

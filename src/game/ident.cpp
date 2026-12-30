@@ -105,6 +105,7 @@ void IdentSelectSlot(int slot) {
     IdentNotify(kIdentSelected);
 }
 
+// Returns the index of the currently selected identity slot.
 int IdentGetCurrentSlot(void) {
     return gIdentInfoData->current;
 }
@@ -130,6 +131,7 @@ void IdentClearSlot(void) {
     }
 }
 
+// Marks the current identity slot used by setting its state to 2.
 void IdentMarkSlotUsed(void) {
     gIdentInfoData->slots[gIdentInfoData->current].state = 2;
 }
@@ -144,10 +146,12 @@ const char* IdentGetSlotName(int slot) {
     return s->name;
 }
 
+// Returns true only for an identity slot in state 2, the used state.
 BOOL IdentIsSlotUsed(int slot) {
     return gIdentInfoData->slots[slot].state == 2;
 }
 
+// Returns true only for an identity slot in state 0, the empty state.
 BOOL IdentIsSlotEmpty(int slot) {
     return gIdentInfoData->slots[slot].state == 0;
 }
@@ -164,10 +168,12 @@ void IdentRegisterCallback(IdentCallback cb) {
     gIdentCallbacks[gIdentCallbackCount++] = cb;
 }
 
+// Copies the supplied name into the slot's default name buffer with a limit of NAME_LEN.
 void IdentSetDefaultName(const char* name, int slot) {
     SafeStrCopy(gIdentInfoData->default_names[slot], name, NAME_LEN);
 }
 
+// Returns a writable pointer to the slot's stored default name.
 char* IdentGetDefaultName(int slot) {
     return gIdentInfoData->default_names[slot];
 }

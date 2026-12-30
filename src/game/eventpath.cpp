@@ -360,10 +360,12 @@ void CalculateDifficultyScores(int difficulty, s32* total, s32* max, int clamp) 
     }
 }
 
+// Sums uncapped career high scores and separately totals the top grade scores for this difficulty.
 void CalculateUncappedDifficultyScores(int difficulty, s32* total, s32* max) {
     CalculateDifficultyScores(difficulty, total, max, 0);
 }
 
+// Totals career high scores capped at each contest's top grade score and sums those caps for the maximum.
 void CalculateCappedDifficultyScores(int difficulty, s32* total, s32* max) {
     CalculateDifficultyScores(difficulty, total, max, 1);
 }
@@ -441,6 +443,7 @@ ContestRef* GetContestByString(Oracle* o, const char* name) {
     return &o->contests[idx];
 }
 
+// Returns the first bracket index matching the name without regard to case, or -1 if none matches.
 int FindEventPathBracketIndex(Oracle* o, const char* name) {
     return FindByName(o->brackets, name);
 }

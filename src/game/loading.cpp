@@ -211,6 +211,7 @@ void OrthonormalizeFrame(ValMatrix* f) {
     OrthonormalizeBasis(f->rot, up);
 }
 
+// Opens the volume dash from loading with the escape-menu flag clear and no background draw callback.
 void LoadingOpenOptions(void) {
     EnterVolumeDash(0);
 }
@@ -269,6 +270,7 @@ void LoadTipsSequence(void) {
     }
 }
 
+// Clears the active and skipping flags when the race overlays shut down.
 void LoadingStopForOverlays(void) {
     LoadingStop();
 }
@@ -624,6 +626,7 @@ void LoadingBegin(const EventInfo* info, s32 difficulty) {
     gLoadingTipText = GetLocalizedString(s_key);
 }
 
+// Clears the active and skipping flags on exit from the load screen.
 void LoadingStopForLoadScreen(void) {
     LoadingStop();
 }
@@ -635,12 +638,14 @@ void DrawLoadingFull(void) {
     DrawLoadingText(-1);
 }
 
+// Sets the loading state to done so LoadingFrame draws only the loading text.
 void LoadingFinish(void) {
     gLoadingState = kLoadingDone;
 }
 
 void LoadingNop(void) {}
 
+// Draws the localized loading text with color 0xFFFFFFFF and no background.
 void DrawLoadingTextOnly(void) {
     DrawLoadingText(-1);
 }
@@ -650,6 +655,7 @@ BOOL IsLoadingWaiting(void) {
     return gLoadingActive && !gLoadingSkipping;
 }
 
+// Returns the loading active flag even when skipping is in progress.
 BOOL IsLoading(void) {
     return gLoadingActive;
 }
@@ -718,10 +724,12 @@ void LoadingFadeOut(void) {
     }
 }
 
+// Loads the loading screen fonts, art and bar textures during application initialization.
 void LoadingInitHook(void) {
     LoadingInit();
 }
 
+// Sets the loading state to idle and releases the loading screen textures, fonts and art.
 void LoadingShutdownHook(void) {
     LoadingShutdown();
 }

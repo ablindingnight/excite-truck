@@ -316,6 +316,7 @@ char* FormatIntegerWithCommas(char* buf, s32 size, s32 value) {
     return p;
 }
 
+// Formats the value in the current distance units with the suffix selected by mode.
 void FormatDistanceValue(char* buf, s32 size, int mode, f32 value) {
     FormatUnitValueWithSuffix(buf, size, &gCurrentUnits.sys.s_dist, mode, value);
 }

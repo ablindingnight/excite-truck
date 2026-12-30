@@ -95,6 +95,7 @@ struct MLRange {
 
 template <class T>
 struct MLArray {
+    // Byte-swaps the count and pointer words of the MLArray header when file data swapping is enabled.
     void SwapEndian(void) {
         SwapWords(this, 2);
     }
@@ -314,6 +315,7 @@ void SetMListPieceVisible(MList* list, int piece_index, int on) {
     }
 }
 
+// Returns zero for a hidden sphere and otherwise returns the box frustum test result.
 static inline u8 CullBox(const MLBox* box, const u8* vis, const ValVec4& eye, f32 a, f32 b) {
     return vis[box->ext.sphere] ? CheckBoxFrustumCull(box, eye, a, b) : 0;
 }

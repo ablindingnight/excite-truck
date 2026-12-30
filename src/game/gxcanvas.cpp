@@ -69,6 +69,7 @@ u32 ConvertRgb555ToArgb8888(u16 color) {
     return 0xFF000000 | ((color & 0x7C00) << 9) | ((color & 0x3E0) << 6) | ((color & 0x1F) << 3);
 }
 
+// Expands RGB565 to opaque ARGB8888 by filling the low bits of each color channel with zeros.
 u32 ConvertRgb565ToArgb8888(u16 color) {
     return 0xFF000000 | ((color & 0xF800) << 8) | ((color & 0x7E0) << 5) | ((color & 0x1F) << 3);
 }
@@ -263,6 +264,7 @@ void SetCanvasPixel16(int x, int y, u32 color) {
     }
 }
 
+// Converts the low 16 bits from RGB565 to opaque ARGB8888 with zero padding in each channel.
 static inline u32 gx565To8888(u32 color) {
     return 0xFF000000 | ((color & 0xF800) << 8) | ((color & 0x7E0) << 5) | ((color & 0x1F) << 3);
 }
@@ -539,9 +541,11 @@ void CopyCanvas16To32(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
     }
 }
 
+// Packs the top five bits of each RGB channel into RGB555 and discards alpha.
 static inline u16 ConvertArgb8888ToRgb555(u32 pixel) {
     return gxPack555((pixel >> 16) & 0xFF, (pixel >> 8) & 0xFF, pixel & 0xFF);
 }
+// Drops alpha and packs the high bits of red, green and blue into RGB565.
 static inline u16 ConvertArgb8888ToRgb565(u32 pixel) {
     return gxPack565((pixel >> 16) & 0xFF, (pixel >> 8) & 0xFF, pixel & 0xFF);
 }

@@ -15,6 +15,7 @@ const char* const gGradeIcons[NUM_GRADES] = {"\\GRADE_S", "A", "B", "C", "D"};
 #include "game/grades.h"
 
 
+// Returns the grade's icon string by index without checking the range.
 const char* GetGradeDisplayName(int grade) {
     return gGradeIcons[grade];
 }
@@ -36,6 +37,7 @@ void Grades::Reset(void) {
     }
 }
 
+// Loads the thresholds, forces threshold 4 to zero and defaults an unrecognized passing grade to index 2.
 Grades::Grades(ValueNode* table) {
     Load(table);
 }
@@ -73,6 +75,7 @@ int Grades::Find(int score) {
     return -1;
 }
 
+// Returns the indexed grade threshold, including -1 for an unset entry.
 int Grades::GetThreshold(int grade) {
     return thresholds[grade];
 }

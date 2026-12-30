@@ -218,6 +218,7 @@ int FileReadExact(int id, void* buf, s32 len) {
 
 int FileSeekToPosition(int id, s32 pos) { return ValidateFileEntry(id, "file.cpp", 427)->f->Seek(pos); }
 
+// Checks the file entry and compares Write's result with len. The only file type, FileCD, panics on writes.
 int WriteFileData(int id, const void* buf, s32 len) {
     return ValidateFileEntry(id, "file.cpp", 451)->f->Write(buf, len) == len;
 }

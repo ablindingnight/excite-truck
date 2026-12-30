@@ -317,6 +317,7 @@ void ResetAlphaCompare(void);
 int ResetDisplayAndFlush(int reset, int);
 void OnGxDrawDone(void);
 void OnGxDrawSync(u16 token);
+// Reduces the pixel's high byte by four down to a minimum of zero and preserves the low byte.
 static inline int DarkenPixel(int pixel) {
     return MaxI(pixel & 0xFF, pixel - 0x400);
 }

@@ -442,6 +442,7 @@ void SetGroundCameraQuadrant(const ValMatrix* cam) {
     gGroundViewQuadrant = x > 0.0f ? 1 : 2;
 }
 
+// Returns the straight-line distance between the two points in the XZ plane.
 f32 GetHorizontalDistance(const ValVec3* a, const ValVec3* b) {
     return sqrt(Sq(a->x - b->x) + Sq(a->z - b->z));
 }

@@ -74,6 +74,7 @@ GenericDrawList* CreateGenericDrawList(s32 max) { return new ("GenericDrawList")
 
 void DeleteGenericDrawList(GenericDrawList* list) { delete list; }
 
+// Adds one vertex. A nonzero strip flag appends three indices when the new vertex count exceeds one.
 void AddTriangleStrip(GenericDrawList* list, f32 x, f32 y, f32 z, u32 color, f32 u, f32 v, int strip) {
     list->Add(x, y, z, color, u, v, strip);
 }

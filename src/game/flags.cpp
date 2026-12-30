@@ -7,6 +7,7 @@
 
 u32 gGameFlags;
 
+// Clears all bits in the global game flags at initialization.
 void FlagsInit(void) {
     gGameFlags = 0;
 }

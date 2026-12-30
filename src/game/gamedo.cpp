@@ -253,6 +253,7 @@ void LoadRaceModeEves(const char* name, int headToHead) {
 
 void StartHeadToHeadMode(void) { LoadRaceModeEves("GameDoHeadToHead", 1); }
 
+// Runs the single-player event with difficulty and skip both set to zero.
 void RunEventAtDefaultDifficulty(int track, int eve, RaceStandings* out) {
     RunSinglePlayerEvent(track, eve, out, 0, 0);
 }

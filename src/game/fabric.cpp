@@ -916,6 +916,7 @@ void FabricTMH::Swap(TObj* track_obj) {
 
 void FabricTMH::Init(TObj* o) {}
 
+// Passes the track object and its data to AddFabricMesh with the scene and id.
 void FabricTMH::Add(MList* scene, const TObj* track_obj, s32 id) {
     AddFabricMesh(const_cast<TObj*>(track_obj), track_obj->Data(), scene, id);
 }

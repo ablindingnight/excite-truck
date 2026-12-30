@@ -49,6 +49,7 @@ Tweak gGarageTweaks[32];
 
 class Collector : public TweakVisitor {
 public:
+    // Unused garage editor visitor. Registers a tweak's name, value pointer, unit, limits and step.
     virtual void Add(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step) {
         RegisterTweakVariable(name, value, unit, min, max, step);
     }

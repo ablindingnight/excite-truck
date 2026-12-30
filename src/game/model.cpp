@@ -372,6 +372,7 @@ void ReleaseTexNode(TexNode* texture_node) {
     }
 }
 
+// Computes a 16-bit sorted priority as MakeTexturePriority(5, 100) plus twice the surface type and the Z hint.
 u16 make_sorted_surface_priority(u32 a, u32 b) {
     return MakeTexturePriority(5, 100) + ((u16)(a << 1) + (u16)b);
 }
@@ -700,12 +701,14 @@ static void ReportModelToggle(const char* name, s32 i, int on) {
     }
 }
 
+// Drops a model resource reference. At zero, ReleaseModelSurfaces visits each primitive with empty drFreeSurface.
 void ReleaseModelInfo(ModelInfo* model) {
     ReleaseResourceWithCallback(model, ReleaseModelSurfaces, model);
 }
 
 void OnDashboardGaugesInitialized(void) {}
 
+// Returns the model info pointer stored in the indexed model node without checking the index.
 ModelInfo* GetModelInfo(s32 i) {
     return GetModelInfoByIndex(i);
 }
@@ -802,10 +805,12 @@ s32 GetOrCreateModelInstance(const char* name, ModelInfo* model, s32 inst, const
     return found - gModelNodes.data;
 }
 
+// Calls drBuildSurfaceDisplayList for each model element's primitive. The callback does nothing in this build.
 void BuildModelDisplayLists(ModelInfo* model) {
     ForEachModelPrim(model, drBuildSurfaceDisplayList);
 }
 
+// Calls drFreeSurface for each model element's primitive. The callback does nothing in this build.
 void FreeModelPrims(ModelInfo* model) {
     ForEachModelPrim(model, drFreeSurface);
 }
@@ -828,6 +833,7 @@ static void AsyncModelChecks(const char* name, s32 have, s32 need, int created) 
     }
 }
 
+// Drops a model node reference and releases its texture references if the count reaches zero or less.
 void ReleaseModel(s32 i) {
     ReleaseModelNode(i);
 }
@@ -889,6 +895,7 @@ void mrDrawModelLightRange(s32 i, f32 range) {
     }
 }
 
+// Requests a visibility-tested draw with every element mask bit set and bone command 0xFFFFFFFF.
 void DrawWholeModel(s32 i, const ValMatrix* frame) {
     DrawModelMasked(i, frame, 0xFFFFFFFF, 0xFFFFFFFF);
 }
@@ -936,14 +943,17 @@ void DrawModelWithTexture(s32 i, const ValMatrix* frame, s32 tex) {
     }
 }
 
+// Sets four billboard bone vectors from the frame's X and Y axes scaled by plus and minus ten.
 void mrSetBillboardBoneVectors(const ValMatrix* frame) {
     SetBillboardBoneVectors(frame);
 }
 
+// Saves and selects the frame and current light state, selecting light set zero if the table is full.
 void UseLightSetForFrame(const ValMatrix* frame) {
     UseGxLightSet(AddLightSet(frame));
 }
 
+// Selects light set zero, restoring the identity model matrix when switching from another set.
 void UseDefaultLightSet(void) {
     UseGxLightSet(0);
 }
@@ -960,10 +970,12 @@ void GetModelBounds(s32 i, f32* minX, f32* maxX, f32* minY, f32* maxY, f32* minZ
     *maxZ = slot->info->box[5];
 }
 
+// Writes six model bounds in order as min X, max X, min Y, max Y, min Z and max Z.
 void GetModelBox(s32 i, f32* box) {
     GetModelBounds(i, box, box + 1, box + 2, box + 3, box + 4, box + 5);
 }
 
+// Returns the bounding sphere radius stored in the indexed model's info.
 f32 GetModelRadius(s32 i) {
     return GetModelNodeSlot(i)->info->radius;
 }
@@ -994,14 +1006,17 @@ void AddModelRemaps(const Remap* src, int count) {
     }
 }
 
+// Discards all active texture remaps by zeroing the count while keeping the allocated array.
 void ClearTextureRemaps(void) {
     gTextureRemaps.count = 0;
 }
 
+// Returns the indexed model's resource name or the fallback name if the info is null or lacks the resource tag.
 const char* GetModelName(s32 i) {
     return GetResourceName(GetModelInfoByIndex(i));
 }
 
+// Creates a bone command with the supplied starting index and a copy of the requested vectors.
 BoneCmd* mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n) {
     return NewBoneVectorCmd(start, bone_vectors, n);
 }

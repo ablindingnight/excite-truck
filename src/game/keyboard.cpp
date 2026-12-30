@@ -87,6 +87,7 @@ int FindKeyIndexFromXPosition(int x, int row) {
     return last;
 }
 
+// Accepts columns from zero through the row's entry count inclusive, one past the last entry.
 int IsKeyboardColumnValid(int col, int row) {
     return col >= 0 && col <= CountKeyboardEntries(row);
 }
