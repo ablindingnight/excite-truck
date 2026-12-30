@@ -88,6 +88,7 @@ int AddStripVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int strip) {
     return 0;
 }
 
+// Flushes the triangle strip and clears gTriStripMode, which is never read.
 void EndTriStrip(void) {
     FlushTriStrip();
     gTriStripMode = 0;
@@ -138,6 +139,7 @@ void AddTriStripQuad(f32 x, f32 y, f32 z) {
     AddTri(gTriStripVertexCount);
 }
 
+// Flushes the sprite strip and clears gTriStripMode, which is never read.
 void EndTriStripSprites(void) {
     FlushTriStrip();
     gTriStripMode = 0;
@@ -242,6 +244,7 @@ void AddSkidRibbonSegment(const ValVec3* p, const ValVec3* tan, const ValVec3* s
     gSkidTriStrip.count++;
 }
 
+// Calls FlushTriStrip and clears gTriStripMode, which is never read.
 void EndTriStripMode(void) {
     FlushTriStrip();
     gTriStripMode = 0;

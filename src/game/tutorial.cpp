@@ -271,6 +271,7 @@ public:
             resultTime = gPhysicsTime;
         }
     }
+    // Copies the car's stored start speed to the output and returns 1.
     virtual int GetStartSpeed(f32* out, int car) {
         *out = startSpeed[car];
         return 1;
@@ -1311,6 +1312,7 @@ inline void Challenge::Draw3D(void) {
     SetRenderLightColor(c);
 }
 
+// Draws the top and bottom challenge bars with their respective tutorial textures.
 static inline void DrawBars(void) {
     DrawArtElem(gChallengeListLayout->FindArt("bar_top"), -1, gTutorialBarTopTexture);
     DrawArtElem(gChallengeListLayout->FindArt("bar_bot"), -1, gTutorialBarBottomTexture);
@@ -1322,6 +1324,7 @@ static inline void DrawPassedHead(void) {
     DrawLayoutTextF(gChallengeListLayout, "results1", GetLocalizedString("Tutorial:PASSED_HEAD"));
 }
 
+// Draws the failure art and the localized failed heading in the challenge results layout.
 static inline void DrawFailedHead(void) {
     DrawArtElem(gChallengeListLayout->FindArt("results_art"), -1, gTutorialFailTexture);
     DrawLayoutTextF(gChallengeListLayout, "results1", GetLocalizedString("Tutorial:FAILED_HEAD"));

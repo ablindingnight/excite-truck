@@ -103,10 +103,12 @@ public:
         font = 0;
     }
     virtual void Draw(void) {}
+    // Unused previous choice. Wraps zero to the last entry, otherwise steps back, and sets the unread dirty flag.
     virtual void Prev(void) {
         dirty = 1;
         *value = (count + *value - 1) % count;
     }
+    // Advances the aspect selection with wraparound and sets the unread dirty flag.
     virtual void Next(void) {
         dirty = 1;
         *value = (*value + 1) % count;
@@ -198,6 +200,7 @@ public:
 // The erase-data button: armed while the layout's cursor is on it.
 class EraseButton : public UICustomControl {
 public:
+    // Starts the erase button with selection zero and the armed flag clear.
     EraseButton(void) {
         sel = 0;
         armed = 0;
@@ -340,6 +343,7 @@ public:
 // The race music caption: hides the track music choice while custom soundtracks are off.
 class TrackCaption : public UICustomControl {
 public:
+    // Stores the choice list pointer and starts the track caption enabled.
     TrackCaption(ChoiceListVar* choices) {
         list = choices;
         enabled = 1;
@@ -404,6 +408,7 @@ CreditsPrompt* gCreditsPrompt;
 // Shows the credits prompt, and lets the credits key open them, once every cup of career path 1 is passed.
 class CreditsPrompt : public UICustomControl {
 public:
+    // Registers this credits prompt globally and records whether career path 1 has been passed.
     CreditsPrompt(void) {
         gCreditsPrompt = this;
         unlocked = IsCareerPathPassed(1);

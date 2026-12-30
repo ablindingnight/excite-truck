@@ -519,6 +519,7 @@ void DrawStyledCanvasText(int style, int x, int y, const char* text, u32 frame) 
     }
 }
 
+// Passes q as the frame and flag as the initial shadow setting to DrawStyledLabel, which ignores scale.
 void DrawStyledText(int style, int x, int y, int depth, int width, int height, const char* text, u32 q, u8 flag,
                     f32 scale) {
     DrawStyledLabel(style, x, y, depth, width, height, scale, text, q, flag);

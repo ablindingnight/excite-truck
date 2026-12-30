@@ -788,6 +788,7 @@ ObjDesc* RegisterObjDesc(ValueNode* node) {
     return object_desc;
 }
 
+// Inserts the object descriptor at the head of the supplied list.
 void AddObjDesc(ObjDesc** list, ObjDesc* object_desc) {
     object_desc->next = *list;
     *list = object_desc;
@@ -1537,6 +1538,7 @@ inline StaticObject::StaticObject(const void* msg, const char* mdl, FacingFn fn,
     }
 }
 
+// Prepends the object to the list by linking it to the old head and replacing the head pointer.
 template <class T> void PushObject(T** list, T* object) {
     object->next = *list;
     *list = object;
@@ -1667,16 +1669,19 @@ static inline CollShape* CreateRingVol(const ObstacleDesc* obstacle_desc) {
     return new ("ewcv:ringvol") RingVol(50000.0f, 1.0f, obstacle_desc->shape.f[0], obstacle_desc->shape.f[1]);
 }
 
+// Creates a polygon collision shape from the obstacle's shape name with stiffness 50000 and its friction as skin.
 static inline CollShape* CreatePolyShapeCollision(ObstacleDesc* obstacle_desc) {
     f32 k = 50000.0f;
     return new ("ewcv:polyvol") PolyShape(0, obstacle_desc->shape.name, k, obstacle_desc->friction);
 }
 
+// Creates a sphere centered at the origin with radius shape.f[0], stiffness 50000 and skin 0.2.
 static inline CollShape* CreateObstacleCollisionShape(const ObstacleDesc* obstacle_desc) {
     f32 k = 50000.0f;
     return new ("ewcv:spherevol") SphereShape(0, 0, k, 0.2f, obstacle_desc->shape.f[0], RVec3(0.0f, 0.0f, 0.0f));
 }
 
+// Creates a box from the wall's shape dimensions with stiffness 50000 and skin 0.2.
 static inline CollShape* CreateWallCollisionShape(const ObstacleDesc* obstacle_desc) {
     f32 k = 50000.0f;
     return new ("ewcv:wallvol") BoxShape(k, 0.2f, obstacle_desc->shape.f);
@@ -1752,6 +1757,7 @@ inline EWSound::EWSound(const PlacedObj* o) : pos(o->frame.pos) {
 }
 
 
+// Creates an EWSound from the placed object and adds it to the front of gEWSounds.
 inline void SoundDesc::Create(const PlacedObj* placed_obj) {
     EWSound* event_sound = new ("EWSound") EWSound(placed_obj);
     PushObject(&gEWSounds, event_sound);

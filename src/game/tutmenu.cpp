@@ -18,6 +18,7 @@ struct EventInfo;
 // MenuDesc: game/menuitem.h.
 // The highlighted set, remembered per identity slot.
 struct TutorialChoice {
+    // Starts the tutorial choice with both the menu index and the slot set to -1.
     TutorialChoice(void) {
         index = -1;
         slot = -1;

@@ -159,6 +159,7 @@ void FillTrailerDamageEntries(StatePacket* damage_entries) {
     }
 }
 
+// Unused trailer cleanup. Clears this slot and decrements the count. Shipped events never create trailers.
 Trailer::~Trailer(void) {
     gTrailers[slot] = 0;
     gTrailerCount--;

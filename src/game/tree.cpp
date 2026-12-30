@@ -602,6 +602,7 @@ void InitTrees(void) {
     gTreePreloaderPtr = new ("tree-ixfg") TreePreloader;
 }
 
+// Calls LoadTreeListFile before initializing tree obstacles.
 void LoadTrees(void) {
     LoadTreeListFile();
     InitializeTreeObstacles();

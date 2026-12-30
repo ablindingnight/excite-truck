@@ -351,6 +351,7 @@ void PollMappedDialog(Window*) {
 // A button's label: text drawn in a UI text style ("StyleImage", "rimg", "timg").
 class UIImageRef : public UIImage {
 public:
+    // Stores the text style and the original label pointer without copying the text.
     UIImageRef(const char* label, int text_style) {
         style = text_style;
         text = label;
@@ -516,6 +517,7 @@ class UICustomHandler : public UICustomControl {
 public:
     UICustomHandler(void) {}
     virtual ~UICustomHandler(void) {}
+    // Unused fallback canvas hook. Selects the canvas and fills the control rectangle gray.
     virtual void DrawCanvas(gxCanvas* canvas) {
         SetCurrentCanvas(canvas);
         FillCanvasRect(x, y, x + w, y + h, gColorGray);
@@ -561,6 +563,7 @@ public:
 
 
 struct DefaultBinding : Binding {
+    // Sets the default binding's pad to zero and clears its latch.
     DefaultBinding() {
         pad = 0;
         latched = 0;
@@ -1567,6 +1570,7 @@ void OnDefaultOkDialogPoll(void) {
 }
 
 void OnDefaultOkDialogPoll(void);
+// Calls the empty OnDefaultOkDialogPoll hook and returns zero.
 int default_ok_dialog_poll(int*) {
     OnDefaultOkDialogPoll();
     return 0;
@@ -1610,6 +1614,7 @@ inline StpImage::~StpImage(void) {
     FreeStamp(value);
 }
 
+// Unused virtual method. Draws a stamp using the signed remainder of frame divided by the frame count.
 inline void StpImage::DrawFrame(int x, int y, int frame) {
     s32 rem = frame % GetStampFrameCount(value);
     DrawStampFrame(value, x, y, rem, 0);
@@ -1634,6 +1639,7 @@ inline CvsImage::~CvsImage(void) {
     if (value != 0) ReleaseCanvas(value);
 }
 
+// Unused virtual method. Blits a nonnull canvas shifted up by (frame % frameCount) frame heights.
 inline void CvsImage::DrawFrame(int x, int y, unsigned int frame) {
     unsigned int rem = frame % (unsigned int)frameCount;
     if (value != 0) AlphaBlitCanvasToCurrent(value, x, y - frameHeight * rem);
@@ -1667,11 +1673,13 @@ inline void UICustom::OnAddedToWindow(void) {
     handler->OnAddedToWindow();
 }
 
+// Updates the base widget's properties and fade before calling the handler's Update method.
 inline void UICustom::Update(void) {
     UIWidget::Update();
     handler->Update();
 }
 
+// Runs the base widget's background fade update before calling the handler's UpdateBackground method.
 inline void UICustom::UpdateBackground(void) {
     UIWidget::UpdateBackground();
     handler->UpdateBackground();
@@ -1705,25 +1713,30 @@ inline void UICustom::PointerMove(int x, int y) {
     handler->PointerMove(x, y);
 }
 
+// Sets the widget's hovered flag and then calls the empty OnHover hook.
 inline void UICustom::Hover(void) {
     UIWidget::Hover();
     handler->OnHover();
 }
 
+// Clears the widget's hovered flag and then calls the empty OnUnhover hook.
 inline void UICustom::Unhover(void) {
     UIWidget::Unhover();
     handler->OnUnhover();
 }
 
+// Sets focus, marks the widget dirty if shown and then calls the empty OnFocus hook.
 inline void UICustom::Focus(void) {
     UIWidget::Focus();
     handler->OnFocus();
 }
 
+// Clears focus, marks the widget dirty if shown and then calls the empty OnBlur hook.
 inline void UICustom::Blur(void) {
     UIWidget::Blur();
     handler->OnBlur();
 }
+// Returns 1 for any nonzero handler key result. The base fallback always returns zero.
 inline int UICustom::HandleKey(int key) {
     if (handler->Key(key) != 0) return 1;
     return UIWidget::HandleKey(key);

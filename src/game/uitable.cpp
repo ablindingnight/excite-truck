@@ -174,6 +174,7 @@ void UITable::SetVisible(int n) {
     }
 }
 
+// Stores the page index and increments the change counter even when the page stays the same.
 void UITable::SetPage(int page_index) {
     page = page_index;
     changes++;
@@ -286,16 +287,19 @@ int NameList::SelectedIndex(void) { return selected_index; }
 
 char* NameList::Name(int i) { return names[i]; }
 
+// Returns the stored float pointer and size 4. The default spin control points to gUIDefaultFloatValue.
 void FloatValue::GetPtr(void** target, int* size) {
     *target = value;
     *size = 4;
 }
 
+// Adds one step, snaps and caps at max. The default spin control steps by 0.01 up to 1.
 void FloatValue::Inc(void) {
     f32 v = Snap(*value + step, step);
     *value = (max < v) ? max : v;
 }
 
+// Subtracts one step, snaps and floors at min. The default spin control steps by 0.01 down to 0.
 void FloatValue::Dec(void) {
     f32 v = Snap(*value - step, step);
     *value = (min > v) ? min : v;
@@ -317,6 +321,7 @@ int FloatValue::CanDec(void) {
     return 1;
 }
 
+// Unused because no IntValue is constructed. Returns the stored integer pointer and size 4 through the outputs.
 void IntValue::GetPtr(void** target, int* size) {
     *target = value;
     *size = 4;

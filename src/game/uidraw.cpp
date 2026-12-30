@@ -278,6 +278,7 @@ void BeginUIFrame(const ValMatrix* camera_frame) {
     SetupCameraProjection(1.0f, 1000.0f, DegToRad(kDefaultFovDeg));
 }
 
+// Finishes the render frame before finishing the video frame.
 void FinishUIFrame(void) {
     FinishRenderFrame();
     FinishVideoFrame();
