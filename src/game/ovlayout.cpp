@@ -123,6 +123,7 @@ char* FormatFlagNames(char* buf, int capacity, u32 flags, const FlagName* tbl) {
     return buf;
 }
 
+// Interpolates from a to b using t, rounds the result and clamps it to a byte.
 u8 InterpolateAndClampValue(u32 a, u32 b, f32 t) {
     f32 f = a + t * ((f32)b - (f32)a);
     return ClampByte(Round(f));
@@ -378,6 +379,7 @@ void TextElem::DrawDigitText(const char* text) const {
                              elemJust), y, "%s", text);
 }
 
+// Draws the art part at screen coordinates with adjusted width, original height and the element's color.
 void DrawGartElemPart(const GartElem* elem, gArtSet* art, int part) {
     DrawArtPictureRect(art, OverlayToScreenX(elem->pos.x, elem->elemJust), OverlayToScreenY(elem->pos.y), 0.0f,
                        ScaleOverlayWidth(elem->w, elem->elemJust), elem->h, part, elem->color);
@@ -423,6 +425,7 @@ public:
 class MoveHandler : public EditHandler {
 public:
     virtual u32 Color(void) { return 0xFF00FF00; }
+    // Unused layout editor drag. Adds the delta to the target element's x and y coordinates.
     virtual void Drag(const V2* drag_delta, ElemBase* target) {
         target->pos.x += drag_delta->x;
         target->pos.y += drag_delta->y;
@@ -465,6 +468,7 @@ class ChannelHandler : public EditHandler {
 public:
     ChannelHandler(void) { idx = 0; }
     virtual void Click(void) { idx = (idx + 1) % 4; }
+    // Returns the unused editor's channel color by index in blue, green, red, black order.
     virtual u32 Color(void) {
         u32 colors[4] = {0xFF0000FF, 0xFF00FF00, 0xFFFF0000, 0xFF000000};
         return colors[idx];
@@ -478,6 +482,7 @@ public:
         v = MinF(255.0f, v);
         *channel = MaxF(v, 0.0f);
     }
+    // Returns the unused editor's channel label by index in Blue, Green, Red, Alpha order.
     virtual const char* Label(void) {
         const char* names[4] = {kLayoutBlue, kLayoutGreen, kLayoutRed, kLayoutAlpha};
         return names[idx];
@@ -605,6 +610,7 @@ public:
     virtual TextElem* Find(const char* name) { return FindIn(name, texts); }
     virtual ArtElem* FindArt(const char* name) { return FindIn(name, arts); }
     virtual GartElem* FindGart(const char* name) { return FindIn(name, garts); }
+    // Returns the first matching art set handle by name, ignoring case, or null if no set matches.
     virtual gArtSet* FindSet(const char* name) {
         GartSet* gart_set = FindIn(name, sets);
         return gart_set ? gart_set->handle : 0;
@@ -1180,6 +1186,7 @@ void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int par
 }
 
 
+// Unused layout helper. Returns a V2 with x and y unchanged.
 static inline V2 MakeLayoutPoint(f32 x, f32 y) {
     V2 p = {x, y};
     return p;
@@ -1258,21 +1265,25 @@ void ArtElem::ScaleAroundCenter(f32 scale) {
     pos.y = cy - h / 2.0f;
 }
 
+// Converts the arc position to screen coordinates and draws the segment with the supplied size, angles and UVs.
 void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
                  f32 v0, f32 u1, f32 v1) {
     DrawArcSegment(color, segs, tex, OverlayToScreenX(x, 0), OverlayToScreenY(y), w, h, start, step, u0, v0, u1, v1);
 }
 
+// Unused terrain editor helper. Draws a box at the screen position with adjusted width and original height.
 void GartElem::DrawBox(u32 boxColor) const {
     f32 width = ScaleOverlayWidth(w, elemJust);
     DrawNiceBox(boxColor, OverlayToScreenX(pos.x, elemJust), OverlayToScreenY(pos.y), width, h);
 }
 
+// Draws a nine-slice box from the supplied art and color using the element's screen position and adjusted width.
 void GartElem::DrawOverlayBox(u32 boxColor, gArtSet* art) const {
     f32 width = ScaleOverlayWidth(w, elemJust);
     DrawNineSliceBox(boxColor, OverlayToScreenX(pos.x, elemJust), OverlayToScreenY(pos.y), width, h, art);
 }
 
+// Draws a solid quad using the element's position, dimensions, color and justification with texture id -1.
 void GartElem::DrawSolid(void) const {
     DrawOverlayQuad(pos.x, pos.y, w, h, color, -1, elemJust, 0.0f, 0.0f, 0.0f,
                     0.0f);
@@ -1295,6 +1306,7 @@ LayoutOffset::LayoutOffset(f32 dx, f32 dy) {
     gOverlayOffsetY = gOverlayOffsetY + dy;
 }
 
+// Restores the two global overlay offsets saved when this LayoutOffset was constructed.
 LayoutOffset::~LayoutOffset(void) {
     gOverlayOffsetX = ox;
     gOverlayOffsetY = oy;

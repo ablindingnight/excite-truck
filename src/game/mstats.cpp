@@ -227,6 +227,7 @@ void StatsTable::Refresh(void) {
 
 StatsTable::StatsTable(void) : UITable(7, 2, gStatsTableWidths) {}
 
+// Stores the event id and rebuilds the stats table for that event.
 void StatsTable::Show(s32 event) {
     this->event = event;
     Refresh();

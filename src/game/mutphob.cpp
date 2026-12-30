@@ -373,6 +373,7 @@ void MutPhob::SwingUpright(f32 now) {
 // MutPhob sends no replay packets (sizes 0).
 s32 MutPhob::GetPacketSize(const RPacket* p) { return 0; }
 
+// Unused packet playback hook. Reports zero bytes for both packets without reading either.
 void MutPhob::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {
     *nb = 0;
     *na = 0;

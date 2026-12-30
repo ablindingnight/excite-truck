@@ -108,6 +108,7 @@ inline s32 GetPanelCarModel(CarBody* car) { return car->model; }
 
 inline s32 GetCarBodyColor(CarBody* car) { return car->color; }
 
+// Copies the collision volume offset and explicitly calls the empty CollVolume::PostUpdate base method.
 inline void SetCollVolumeOffset(CollVolume* volume, const ValVec3* off) {
     volume->offset = *off;
     volume->CollVolume::PostUpdate();
@@ -142,6 +143,7 @@ inline void MoveFrameLocal(ValMatrix* m, const RVec3* v) {
     AddVec3(&m->pos, m->pos, t);
 }
 
+// Copies the supplied matrix into the collision volume and calls Transform to update its world pose.
 inline void SetCollVolumeMatrix(CollVolume* volume, const ValMatrix* m) {
     volume->mtx = *m;
     volume->Transform();

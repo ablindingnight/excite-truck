@@ -151,6 +151,7 @@ struct OrbitCarState {
         frozenDist = 0.0f;
         memset(x64, 0, 0x24);
     }
+    // Stores the car index and whether the car belongs to a human player.
     void Set(int i, bool h) {
         id = i;
         human = h;

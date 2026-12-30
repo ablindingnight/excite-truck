@@ -127,6 +127,7 @@ static inline s32 Min(s32 a, s32 b) { return b < a ? b : a; }
 class ColorPick : public MenuWidgetBase, public UICustomControl {
 public:
     ColorPick(u32* rgb, s32* sel, CarUIScreen* scr);
+    // Decrements the roll call color picker count and releases the picker's art.
     virtual ~ColorPick(void) {
         gColorPickCount--;
         gArtForget(art);
@@ -217,6 +218,7 @@ public:
         }
     }
     void SetSlot(s32 controller_slot);
+    // Stores the current selection and refreshes every item using the new index and the active flag.
     void SetCur(s32 selection) {
         cur = selection;
         Refresh();
@@ -232,6 +234,7 @@ public:
         }
         return active;
     }
+    // Sets whether the current item is highlighted and refreshes the list without changing the selection index.
     void SetActive(u8 enabled) {
         active = enabled;
         Refresh();

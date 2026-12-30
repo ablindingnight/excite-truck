@@ -141,6 +141,7 @@ public:
     virtual int IsDone(void);
     virtual const char* GetName(void);
 
+    // Returns true once race time has passed the current player's nonnegative closure entry time.
     int Finished(void) {
         f32 t = times[gRaceInfo->player];
         return t >= 0.0f && gRaceInfo->time - t > 0.0f;
@@ -182,6 +183,7 @@ public:
     ResultsOverlay(void);
     virtual ~ResultsOverlay(void);
     virtual void Enter(void);
+    // Deactivates the results choice and sets the displayed page to kPageNone.
     virtual void Reset(void) {
         gResultsChoice.active = 0;
         shown = kPageNone;
@@ -796,6 +798,7 @@ static inline f32 Clamp01(f32 x) {
     return Clamp(x, 0.0f, kOverlayFullScale);
 }
 
+// Returns a menu x offset that stays at 700 until the delay, slides to zero over 0.25 seconds and stays there.
 static inline f32 SlideIn(f32 t, f32 delay) {
     const f32 fraction = Clamp01((t - delay) / kOverlaySlideDuration);
     return kOverlayOffscreen + fraction * kOverlaySlideDistance;
@@ -1040,6 +1043,7 @@ void ResetRaceOverlays(void) {
     InitRaceInfo();
 }
 
+// Resets the race overlays and records the current millisecond reading as the last overlay time.
 void ResetOverlaysForReplay(void) {
     ResetRaceOverlays();
     gOverlayLastTime = GetMilliseconds();
@@ -1146,6 +1150,7 @@ int SendOverlayKey(int player, u32 type, int key) {
     return 0;
 }
 
+// Allows the escape menu only if the player's next overlay differs from the closure, post-race and results pointers.
 int PlayerOverlayAllowsEscapeMenu(int player) {
     GameOverlay* overlay = gOverlaySet.players[player].next;
     return overlay != gOverlaySet.closure && overlay != gOverlaySet.postRace && overlay != gOverlaySet.results;
@@ -1241,6 +1246,7 @@ inline const char* KioskDeadDriverOverlay::GetName(void) { return "KioskDeadDriv
 
 inline const char* InterludeOverlay::GetName(void) { return "InterludeOverlay"; }
 
+// Marks pre-race done unless this is long intro mode and clears the intro drawing completion flag.
 inline void ArenaPreRaceOverlay::Reset(void) {
     done = !IsLongIntroMode();
     intro_draw_finished = 0;

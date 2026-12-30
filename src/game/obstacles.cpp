@@ -60,6 +60,7 @@ public:
     ObstacleBody(void) {}
     virtual ~ObstacleBody(void) {}
     virtual s32 GetPacketSize(const RPacket* p) { return 0; }
+    // Unused packet playback hook. Leaves the obstacle unchanged and reports zero bytes for each packet.
     virtual void ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {
         *nb = 0;
         *na = 0;
@@ -629,6 +630,7 @@ namespace {
 // Every member is defined in the class.
 class DynamicObstacle : public Obstacle, public Body {
 public:
+    // Notifies race listeners that the dynamic obstacle was removed, then clears its node pointer.
     virtual ~DynamicObstacle(void) {
         NotifyObstacleRemoved(this);
         node = 0;
@@ -690,6 +692,7 @@ public:
         avel = angular_velocity;
         Wake();
     }
+    // Resets the obstacle to its rest pose and immediately puts it to sleep.
     virtual void Respawn(void) {
         Reset();
         Sleep();
@@ -724,6 +727,7 @@ void Obstacle::Reset(void) {
     upright = report_hit_point;
 }
 
+// Marks the obstacle awake and records the current physics time, even if it was already awake.
 void Obstacle::Wake(void) {
     awake = 1;
     wakeTime = gPhysicsTime;

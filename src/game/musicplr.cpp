@@ -182,6 +182,7 @@ f32 GetMenuMusicVolume(void) { return gMenuMusicVolume; }
 
 void SetMusicPlayerVolume(f32 volume) { gMenuMusicVolume = volume; }
 
+// Calls DebugPrint and sets the music playing flag. The track loop starts elsewhere.
 void PlayMusicTrack(void) {
     DebugPrint("music: play!");
     gMusicPlaying = 1;

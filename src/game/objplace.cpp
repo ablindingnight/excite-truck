@@ -96,10 +96,12 @@ struct ObjRot {
         ScaleVector(&rot.y, m.y, scale);
         ScaleVector(&rot.z, m.z, scale);
     }
+    // Picks a scale within the supplied bounds and sets a random Y rotation over a full turn.
     void Randomize(const ObjScale& limits) {
         scale = GetRandomFloatInRange(0, limits.min, limits.max);
         SetRotY(GetRandomFloatInRange(0, 0.0f, 2.0f * M_PI));
     }
+    // Builds a Y rotation and scales all three axes by the stored scale.
     void SetRotY(f32 angle) {
         rot.SetRotY(angle);
         Set(rot);
@@ -277,6 +279,7 @@ inline void ObjectPlacer::InitializeFromConfig(ValueNode* node) {
     scale.dirty = 0;
 }
 
+// Creates the object model from the node, then initializes the placement settings from the same node.
 inline ObjectPlacer::ObjectPlacer(ValueNode* node) {
     model = new ("GroundObject") ObjModel(node);
     InitializeFromConfig(node);
@@ -432,6 +435,7 @@ inline void SetPlacer::ClearLists(void) {
     }
 }
 
+// Clears the placement lists and zeros gObjectsDropped. The drop count is incremented but never consulted.
 void ResetSetPlacer(SetPlacer* set) {
     set->ClearLists();
     gObjectsDropped = 0;

@@ -95,6 +95,7 @@ struct EvPairsRef {
     EvPairsRef(EvPairs* q) : p(q) {}
     // The default form allocates the pairs; "ci-list" is its allocation tag.
     EvPairsRef(void) : p(new ("ci-list") EvPairs(GetNumEvents())) {}
+    // Deletes the event pair array object and clears the stored pointer.
     ~EvPairsRef(void) {
         delete p;
         p = 0;
@@ -143,6 +144,7 @@ public:
         env = 0;
     }
     virtual const char* Current(void) { return ents[cur].name; }
+    // Moves to the previous event, wrapping index zero to the last entry when the list is nonempty.
     virtual void Prev(void) {
         s32 n = count;
         cur = (n + cur - 1) % n;
@@ -283,10 +285,12 @@ public:
         }
     }
     virtual ~DiffPicker(void) {}
+    // Moves the difficulty index back by one and stops at zero.
     virtual void Prev(void) {
         s32 v = cur - 1;
         cur = MaxI(v, 0);
     }
+    // Advances the difficulty index by one without going past 2.
     virtual void Next(void) {
         s32 v = cur + 1;
         cur = v > 2 ? 2 : v;

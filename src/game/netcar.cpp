@@ -83,6 +83,7 @@ ZVec::ZVec(void) { memset(this, 0, sizeof(*this)); }
 // Allocates the table for the last three packets.
 NetCar::NetCar(void) { ptab = new ("netcar:ptab") Packet[3]; }
 
+// Unused network car reset. Resets the body, refreshes the timestamp and clears three packet records.
 void NetCar::Reset(void) {
     CarBody::Reset();
     Clear();
