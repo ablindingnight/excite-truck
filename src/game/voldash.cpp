@@ -297,7 +297,7 @@ void DrawVolumeDash(void) {
     ResetTevAlpha();
 }
 
-// Updates race music, effects and dash sound volume. Moves off selection 2 if SD music volume is unavailable.
+// Updates race music, effects and dash sound volume. With no MP3 tracks, moves from row 2 (SD Card) to Effects.
 void UpdateVolumeDash(void) {
     SetRaceMusicVolume(gVolumeDashMusicVolume);
     SetEffectsVolume(gVolumeDashEffectsVolume);

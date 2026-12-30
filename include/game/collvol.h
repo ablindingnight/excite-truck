@@ -78,7 +78,7 @@ public:
     s32 packet_flags;             // offset 0x4
     s32 draw_state_offset;             // offset 0x8 (draw-state offset)
     BodyDesc* desc;     // offset 0xC
-    // Starts as the descriptor kind. The physics task can swap the two cars' type tags.
+    // Starts as the descriptor kind. SwapCarControllers would exchange the tags, but no swap is queued in this build.
     s32 type;           // offset 0x10
     // Owned shapes in insertion order. Shape() returns the first when nAdded is positive.
     CollShape* sub[4];  // offset 0x14

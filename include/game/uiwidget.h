@@ -756,7 +756,7 @@ public:
     virtual gArtSet* CursorImage(void);
     virtual int HandleKey(int key);
     virtual void PropertyChanged(int, void*);
-    // Insertion index, initially the string length. Backspace moves it left before shifting the text.
+    // cursor is the insertion index, initially the string length. Backspace moves it left before shifting the text.
     int state, capacity, stride, cursor;  // 0x244
     char unknown254[0x800];      // 0x254
     // Edits change the supplied string in place. Insertion leaves room for the trailing zero.

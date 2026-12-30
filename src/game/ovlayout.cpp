@@ -678,7 +678,7 @@ public:
             }
         }
     }
-    // Draws the edit rectangles except those sharing the active handle's non-null target.
+    // Unused in this build. Draws edit rectangles except those sharing the active handle's non-null target.
     inline void DrawRectangleEditor(void) {
         const char* label;
         EditRect* edit_rect;

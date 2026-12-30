@@ -741,7 +741,7 @@ inline int CrushMaster::IsCarActive(int car) const {
 inline int CrushMaster::IsDone(void) const { return finishTime > 0.0f; }
 
 // Flag 8 only. RacingOverlay::Draw skips it for an active camera racer slot or the viewed car's dashboard.
-// Otherwise it updates speed outside the escape menu and draws heat and overheat for event bit 0x80000.
+// Otherwise speed updates outside the escape menu. Crush sets event bit 0x80000, so both heat draw calls run.
 inline int CrushMaster::GetOverlayFlags(int p) { return 8; }
 
 // A free spot near position, dropped onto the ground.

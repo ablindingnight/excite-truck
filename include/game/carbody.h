@@ -285,12 +285,12 @@ public:
     f32 bad_landing_bounce_time;                   // offset 0x2590
     f32 f2594;                   // offset 0x2594
     f32 boostHeldTime;                   // offset 0x2598
-    // Held boost in heat mode. IsBoostActive accepts either this flag or a boostTime above 0.001.
+    // Held boost after timing, heat and damage checks. IsBoostActive accepts this flag or boostTime > 0.001.
     u8 usingBoost;                    // offset 0x259C
     // Selects drive boost strength and top speed. The boost manager also requires IsBoosting before counting it.
     u8 driveBoostActive;              // offset 0x259D
     u8 pad259E[0x25A0 - 0x259E];
-    // In heat mode, heat above 0.99 with overheatTime below 0.01 resets heat to heatAfterOverheat.
+    // All four event types use heat mode. Heat > 0.99 with overheatTime < 0.01 resets engineHeat to heatAfterOverheat.
     f32 engineHeat;                   // offset 0x25A0
     // Smoothed unit normal of the wheel-contact plane; PreStep lerps 5% toward the cross product of wheel diagonals and
     // falls back to (0,1,0).
@@ -377,9 +377,9 @@ public:
     f32 air_gravity;                   // offset 0x2684
     // A terrain kick awards a launch only when this timer is near zero. A kick sets it to 1.
     f32 terrain_launch_time;                   // offset 0x2688
-    // The drive update also reports heat here. Overheat gives 10, high event heat gives 6, otherwise 0.
+    // The drive step sets 10 if overheatTime > 0.001. Otherwise it sets 6 if engineHeat > 0.625 and 0 if not.
     s32 damage_state;                   // offset 0x268C
-    // With bit 0x4000 clear, non-negligible damage sets full brake and zeros throttle before the overheat check.
+    // All four event types lack 0x4000. Non-negligible damage sets full brake and zero throttle before overheat checks.
     f32 damage;                   // offset 0x2690
     // Shown damage. After the delay it rises by at most half the frame time per update, capped at damage.
     f32 display_damage;                   // offset 0x2694
