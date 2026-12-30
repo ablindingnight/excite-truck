@@ -46,6 +46,7 @@ struct CamShake {
 // "funky_fov": on a camera cut, aim the view angle at a scaled (capped) fov, then ease toward it.
 struct FunkyFov {
     FunkyFov(void) {}
+    // Previous update time in milliseconds. Pausing refreshes it without adding the elapsed time to acc.
     s32 last;    // offset 0x0
     s32 acc;     // offset 0x4
     f32 target;  // offset 0x8
@@ -97,6 +98,7 @@ struct CamRec {
     f32 shakeStartTime;           // offset 0x158
     f32 orbitAngle;           // offset 0x15C
     CamShake shakeState; // offset 0x160
+    // TV camera zoom state. With kTvCamFunkyFov the same easing factor blends the field of view and moves the camera.
     FunkyFov funkyFov;   // offset 0x178
     CamLink link;       // offset 0x188
     f32 eyeLift;        // offset 0x18C, extra eye height while there's no ground under the eye

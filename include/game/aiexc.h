@@ -20,6 +20,7 @@ struct AITune {
     f32 lookahead;  // offset 0x10
     // The lift test compares valid sides plus one with the integer part. The speed gap uses the float threshold 2.
     f32 checks;     // offset 0x14
+    // The base value (1) supplies the landing_f fallback and reset copy. Neither result affects AI driving.
     f32 landing;    // offset 0x18
 };
 

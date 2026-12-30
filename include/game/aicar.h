@@ -279,13 +279,16 @@ public:
     u8 wasAirborne;        // offset 0x208
     f32 obstacle_offset;              // offset 0x20C
     s32 step;              // offset 0x210: an AiStep
+    // Step saved on entering kAiStepStuck if this is 2. The default recovery phase restores it and resets this to 2.
     s32 nextStep;          // offset 0x214
     f32 stepTime;          // offset 0x218
     f32 f21C;              // offset 0x21C
     Wander wander;         // offset 0x220
     Controls ctl;          // offset 0x23C
+    // Rises by 0.1 below 2 when actual and requested steer signs differ. Clamped to 0 through 1 for reducing steer.
     f32 steerDamp;         // offset 0x248
     f32 wheel_lock;              // offset 0x24C
+    // Set when avoidance weight exceeds 0.05, making f254 decay. The zero follow budget leaves tail weight at zero.
     u8 onOffsetLine;       // offset 0x250
     f32 f254;              // offset 0x254
     f32 f258;              // offset 0x258
@@ -309,6 +312,7 @@ public:
     u8 asleep;             // offset 0x2A5
     u8 held;               // offset 0x2A6
     u8 spinout_pending;               // offset 0x2A7
+    // Each passing hit test adds 0.1. Sets a brake floor unless finished, before pit overrides. Decays either way.
     f32 hitBrake;          // offset 0x2A8
     char name[8];          // offset 0x2AC
     s32 f2B4;              // offset 0x2B4

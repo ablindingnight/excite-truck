@@ -35,6 +35,7 @@ struct UMat {
     GMat* material;            // offset 0x4
     // Ground set changes resolve grids with this placer, found by material name. Drawing uses the active set's placer.
     SetPlacer* set_placer;            // offset 0x8
+    // Four road textures. Each road_tex1 through road_tex4 name falls back to road_tex and supplies a decal name.
     UMatTex road[4];   // offset 0xC
     // Sky model instance for this material, or -1 if no model loaded. SetSkyOrDefault receives either value.
     s32 sky;           // offset 0x2C

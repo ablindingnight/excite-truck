@@ -45,9 +45,11 @@ struct ResTocHeader {
 struct ResToc {
     u32 version;          // offset 0x0
     u32 size;             // offset 0x4
+    // Checked against the set creation time. A mismatch triggers GamePanic. The terrain editor reload path is unused.
     u32 createTime;       // offset 0x8
     // Number of external table entries. Validation requires the set header's resCount to match before checking them.
     u32 count;            // offset 0xC
+    // Load size checked against the set header. TocSizer adds 0x80 to this value.
     u32 loadSize;         // offset 0x10
     ResEntry entries[1];  // offset 0x14
 };
@@ -93,11 +95,13 @@ public:
     // External TOC for sets with header bit 0 set. Unload releases it and leaves the pointer in place.
     ResToc* toc;         // offset 0x64
     ResSetHeader hdr;    // offset 0x68
+    // Set reference count. Starts at one, can be replaced by the queued count and triggers removal or unload at zero.
     s32 refs;            // offset 0x9C
     void* mem;           // offset 0xA0
     s32 fd;              // offset 0xA4 (first sector)
     // Link in the loaded set list. Insertion prepends the set and removal rewrites the link that led to it.
     ResourceSet* next;   // offset 0xA8
+    // Set by Init and cleared by Unload. The destructor calls Unload only while this is set.
     u8 loaded;           // offset 0xAC
     u8 pending;          // offset 0xAD
 };

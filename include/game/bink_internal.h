@@ -183,6 +183,7 @@ typedef struct StreamTrack {
     u32 prefill;     // 0xC0
     u32 lastPos;     // 0xC4  last voice play position
     u32 threshold;   // 0xC8
+    // Last voice position sample time. Ready reuses a recent position but clears two chunks after a full interval.
     u32 lastTime;    // 0xCC
     u32 interval;    // 0xD0
     u8 padD4[0x17C - 0xD4];
@@ -274,22 +275,26 @@ typedef struct StreamPlayer {
     s32 curSet;                         // 0x0C
     s32 prevSet;                        // 0x10
     u32 fpsNum;                         // 0x14
+    // Frame rate denominator from the header for timing and audio rate adjustment. The override stays disabled.
     u32 fpsDen;                         // 0x18
     s32 done;                           // 0x1C
     u32 flags;                          // 0x20
     s32 videoFlags;                     // 0x24
+    // Header file size. BinkOpen uses it for the buffer threshold and adds eight bytes for the reader's full length.
     u32 fileSize;                       // 0x28
     u8 pad2C[0xB4 - 0x2C];
     s32 unkB4;                          // 0xB4
     void *video;                        // 0xB8  video decoder (0 = audio only)
     u8 *frameBuffer;                    // 0xBC
     u32 blocksWide;                     // 0xC0  width in 16-pixel blocks
+    // Byte count for the frame buffer clear. Allocation reserves 16 more bytes and a zero follows the counted bytes.
     u32 frameBufferSize;                // 0xC4
     u32 largestFrame;                   // 0xC8
     u32 numIndex;                       // 0xCC  frame index entries - 1
     int numAudio;                       // 0xD0  audio tracks in the file
     u32 maxFrameSize;                   // 0xD4
     u32 peak_rate_frame;                          // 0xD8
+    // BinkClose calls BinkPause with 1 to pause every track. No caller requests resume in this build.
     s32 paused;                         // 0xDC
     u8 padE0[0xE4 - 0xE0];
     PtrInt setData;                     // 0xE4  start of the current set's data
@@ -369,6 +374,7 @@ typedef struct BinkAudio8011 {
     u32 frameSize;     // 0x00 samples per transform
     f32 scale;         // 0x04 2 / sqrt(frameSize)
     u32 frameBytes;    // 0x08 output bytes per frame
+    // Last sixteenth of a frame in bytes. Saved for the next overlap and excluded from the returned length.
     u32 overlapBytes;  // 0x0C
     u32 channels;      // 0x10
     s16 *output;       // 0x14

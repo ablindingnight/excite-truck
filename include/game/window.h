@@ -70,6 +70,7 @@ public:
     // The constructor leaves this null. The destructor checks it before FreeStamp, but no game code assigns a stamp.
     gxStamp* stamp;                // offset 0x0
     gxCanvas* canvas;                // offset 0x4
+    // Background loaded for an existing .img resource. DrawContent draws frame zero before the widgets.
     gArtSet* image;             // offset 0x8
     gxCanvas canvas_storage;       // offset 0xC
     UIWidget* widgets[256];    // offset 0x30

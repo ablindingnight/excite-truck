@@ -12,9 +12,12 @@ struct WheelSetup {
     f32 bump;            // offset 0x8
     // Rebound damping for one wheel. Front or rear factors can override the common factor before packing all four.
     f32 rebound;         // offset 0xC
+    // Bump stop height converted from inches. Both setup and the bumpstop_height fallback use 11 inches.
     f32 bumpstopHeight;  // offset 0x10
+    // Bump stop rate. Setup uses 600 lbf per inch, but a missing bumpstop_rate in the node gives zero.
     f32 bumpstopRate;    // offset 0x14
     f32 radius;          // offset 0x18
+    // Wheel contact stiffness, initially 2000 lbf per inch. Wheel anchor height subtracts load / stiffness.
     f32 contact_stiffness;           // offset 0x1C
     f32 contact_damping;           // offset 0x20
 };

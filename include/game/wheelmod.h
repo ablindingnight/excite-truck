@@ -29,6 +29,7 @@ struct WheelMod {
 
     WheelClass* cls;  // offset 0x0
     u32 state;        // offset 0x4: 3 = knocked off the car, so not drawn on it; 0x10 = fast
+    // Car index for slot car * 4 + index. The name-only constructor sets car to -1 and starts detached.
     s32 car;          // offset 0x8
     s32 index;        // offset 0xC
     s32 side;         // offset 0x10: 0 left, 1 right

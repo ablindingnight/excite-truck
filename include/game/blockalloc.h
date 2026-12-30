@@ -23,6 +23,7 @@ struct Block : SimpleArray<T> {
         this->count += n;
         return p;
     }
+    // Next block in the list. Append links the old tail to the new block and clears the new tail's link.
     Block* next;  // offset 0xC
 };
 

@@ -9,6 +9,7 @@
 // A parent/attach transform: uniform scale and an offset.
 struct ArtXform {
     f32 scale;    // offset 0x0
+    // Translation for a parent or element. DrawArtAnim scales both offsets by the parent's scale when present.
     ValVec3 pos;  // offset 0x4
 };
 struct ArtList;   // artanim.cpp

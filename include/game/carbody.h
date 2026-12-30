@@ -64,6 +64,7 @@ struct CbWheel {
     f32 prevSuspensionTravel; // offset 0x1C
     // Live contact uses force.y above 0.01. Playback takes bit 0 of the current wheel flags.
     u8 grounded;     // offset 0x20
+    // Wheel position copied from physics. Detachment starts here and adds 0.3 along the car's local y axis.
     ValVec3 contact;   // offset 0x24
     ValVec3 local;     // offset 0x30, body-space mount point
     // Radius subtracted from maximum compression. Gearing blends radii 0 and 3 by torque balance.

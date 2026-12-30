@@ -11,6 +11,7 @@ struct WorldHitInfo {
     f32 damage;          // offset 0x8
     f32 display_damage;  // offset 0xC
     f32 amount;          // offset 0x10
+    // Unused hit slots get zero. The racing HUD test for KILLED (10 through 12) never runs because flag 0x20 is clear.
     s32 damage_state;    // offset 0x14
 };
 
@@ -36,6 +37,7 @@ struct CamView {
     // Holds a camera or car ground hint. No game code reads this slot. The view target goes in car.
     s16 carId;       // offset 0x64
     u8 pad66[2];
+    // View flags copied to the view camera. Mask 4 shows the target car shadow and mask 8 shows the dashboard.
     s32 flags;       // offset 0x68
     s32 button_event_count;  // offset 0x6C
     u32 button_event_id;     // offset 0x70
@@ -45,6 +47,7 @@ struct CamView {
     // value.
     f32 lightning;   // offset 0xD4
     f32 flash;       // offset 0xD8
+    // Y rotation of the lightning model. SetPlayerLightning takes the weather angle in case 2 and uses zero otherwise.
     f32 angle;       // offset 0xDC
 };
 

@@ -731,7 +731,9 @@ public:
     int* selected;               // 0x25C
     // Scroll request. -1 selects the first row after scrolling up, 1 the last after scrolling down. Zero stops it.
     int direction;               // 0x260
+    // Pointer scroll timer. The input queue supplies no presses, so direction stays zero and Update clears elapsed.
     float elapsed;               // 0x264
+    // Primary press would enable pointer selection until release. No presses enter the queue, so this stays clear.
     unsigned char active;        // 0x268
 };
 
@@ -848,6 +850,7 @@ public:
     gArtSet* image;                 // 0x254
     // Points to the window's menu cursor. A token match enables keys and lets each arrow show frame 1 or 2.
     int* focus;                  // 0x258
+    // Menu entry made from the slider's x and y. Only the matching focus lets the arrow keys change the value.
     int token;                   // 0x25C
     float previousTime, nextTime;  // 0x260
 };
@@ -871,7 +874,9 @@ public:
     gArtSet* track;                 // 0x248
     // Thumb image chosen by scroll direction. The clipped draw path falls back to a beveled rectangle without one.
     gArtSet* marker;                // 0x24C
+    // A thumb press would start a drag until release. No presses enter the queue, so this stays clear.
     bool dragging;               // 0x250
+    // Zero uses y and the bar height for scrolling. Nonzero uses x and the width.
     int horizontal;                // 0x254
     int grabX, grabY;            // 0x258
 };
@@ -951,6 +956,7 @@ public:
     void RefreshNavSelection(void);
     int Count(void);
     int GetGroup(int index);
+    // Text pointers from the list, with unused slots cleared. The selected label is drawn separately.
     const char* labels[33];        // 0x244
     int count;                     // 0x2C8
     int* selected;                 // 0x2CC
@@ -1011,6 +1017,7 @@ public:
     MovieInfo* movie;            // 0x254
     // Borrowed name. With no stacked movie, a base name mismatch frees the old movie and attempts a new open.
     const char* name;            // 0x258
+    // Set from param2 != 0. Neither notification runs. File failure still returns a movie and finish stays false.
     bool notify;                 // 0x25C
     int (*callback)(void*);      // 0x260
     void* context;               // 0x264
@@ -1041,6 +1048,7 @@ public:
     // Fade start in elapsed seconds. PropertyChanged resets it, as does an update when the clock falls below it.
     float fadeStart;             // 0x24C
     void* context;               // 0x250
+    // Menu entry made from left and top. Focus changes start the fade and HandleKey requires a match.
     int token;                   // 0x254
     // Losing the menu ID starts a fade. HandleKey needs a match, but WantsKey accepts a null focus pointer.
     int* focus;                  // 0x258
@@ -1053,6 +1061,7 @@ public:
     float alpha, fadeFromAlpha;  // 0x268
     float x, y, width, height;   // 0x270
     gArtSet* image;                 // 0x280
+    // Local UI context combined with the top context. Draw uses half alpha if disabled, else the fade or mode alpha.
     UIContext* asset;            // 0x284
     // Draw combines the top context and the asset into this owned context, then pushes it.
     UIContext* scope;            // 0x288
@@ -1097,6 +1106,7 @@ public:
     float period, upper, lower;  // 0x260
     // Last time sampled in seconds. Draw uses the difference to raise elapsed when disabled and lower it when enabled.
     float elapsed, nextStamp;    // 0x26C
+    // Row motion after Up (1) or Down (2). After 0.2 seconds the rows snap to their targets and this clears.
     int direction;               // 0x274
     // Each row keeps previous, current and target Y. ScrollRows wraps targets that cross either limit.
     RollingRow* rows;            // 0x278
