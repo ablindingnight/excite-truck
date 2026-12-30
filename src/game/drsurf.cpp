@@ -222,6 +222,7 @@ void DrawSurfNrmTex(Surf* s) {
     GXCallDisplayList(s->dl, s->dlSize);
 }
 
+// Binds positions at a 12-byte stride and texture coordinates at a 4-byte stride, then runs the surface display list.
 void DrawSurfTex(Surf* s) {
     GXSetArray(GX_VA_POS, s->verts, 0xC);
     GXSetArray(GX_VA_TEX0, s->uv, 4);
@@ -501,6 +502,7 @@ void DrawMatrixSkinnedSurf(Surf* s) {
     }
 }
 
+// Binds positions at a 16-byte stride and normals at a 3-byte stride, then runs the surface display list.
 void DrawUnskinnedSurfNrm(Surf* s) {
     GXSetArray(GX_VA_POS, s->verts, 0x10);
     GXSetArray(GX_VA_NRM, s->attr, 3);

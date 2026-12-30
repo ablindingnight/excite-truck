@@ -676,6 +676,7 @@ u32 GetBlimpCamFlags(void) {
     return gBlimpCamFlags;
 }
 
+// Replaces the fly camera's edge pan callback and returns the old one.
 CamGate SetFlyCamGate(CamGate value) {
     CamGate old = gFlyCamGate;
     gFlyCamGate = value;

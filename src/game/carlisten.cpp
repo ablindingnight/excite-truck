@@ -16,12 +16,14 @@ void AddCarListener(IHitListener* l) { gCarListeners.Push(l); }
 
 void RemoveCarListener(IHitListener* l) { gCarListeners.Remove(l); }
 
+// Passes the added surface body to each car listener in list order.
 void NotifyListenersObjectAdded(SurfBody* a) {
     for (int i = 0; i < gCarListeners.count; i++) {
         gCarListeners[i]->Added(a);
     }
 }
 
+// Notifies each car listener of the removed surface body in list order.
 void NotifyListenersObjectRemoved(SurfBody* a) {
     for (int i = 0; i < gCarListeners.count; i++) {
         gCarListeners[i]->Removed(a);

@@ -406,6 +406,7 @@ void InitCarBodyModule(void) {
     CarDamageBegin();
 }
 
+// Ends car damage processing and clears loose wheels before freeing the mass list.
 void ShutdownCarBodyModule(void) {
     CarDamageEnd();
     ClearLooseWheels();
@@ -417,6 +418,7 @@ void CreateCarManagers(void) {
     CreateCarGearMgr();
 }
 
+// Sets the block's surface flags to -1, adds a mass list entry and appends this body to the car list.
 CarBody::CarBody(void) {
     block.surface_flags = -1;
     AddMassListCar();
@@ -2378,6 +2380,7 @@ void CarBody::SetState(const CarPlace* placement) {
 
 void CarBody::MarkPlacementTime(void) { placement_time = PhysicsTime(); }
 
+// Scales jbTime by the duration blend. The only caller needs a boost-area landing unavailable in shipped events.
 void CarBody::StartDriveBoost(f32 fraction) {
     driveBoostActive = 1;
     f32 m = look.boost_duration_factor * GetDriveBoostScale();

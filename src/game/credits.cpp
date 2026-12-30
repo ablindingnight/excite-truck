@@ -328,12 +328,14 @@ void CreditItemFields::SetupAnime(void) {
     arg0 = kMenuCallbackFade;
 }
 
+// Sets up an unnamed type 5 credits item pointing to the shared background.
 void CreditItemFields::SetupBackground(void) {
     name = 0;
     SetType(5);
     data = GetCreditBackground();
 }
 
+// Sets up an unnamed type 5 credits item pointing to the shared fade control.
 void CreditItemFields::SetupFade(void) {
     name = 0;
     SetType(5);
@@ -365,6 +367,7 @@ int IsCreditsTextDelayOver(void) { return NearZero(gCreditsFade->value); }
 
 void ResetCreditsPageHoldTime(void) { gCreditsFade->saved = gCreditsHoldTime; }
 
+// Starts the half-second text delay, copies the page hold time and clears the result timer.
 void CreditsFade::Enter(void) {
     value = (0.5f);
     saved = gCreditsHoldTime;

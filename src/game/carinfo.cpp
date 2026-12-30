@@ -47,6 +47,7 @@ void InitializeCarManager(void) {
     }
 }
 
+// Deletes the car manager and clears both its global pointer and the initialized flag.
 void FreeCarInfo(void) {
     delete gCarManager;
     gCarManager = 0;

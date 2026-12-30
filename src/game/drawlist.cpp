@@ -20,12 +20,14 @@ Drawable::Drawable(void) { gDrawList[gDrawListCount++] = this; }
 
 Drawable::~Drawable(void) { gDrawList[--gDrawListCount] = 0; }
 
+// Sends the new car's index to each drawable in forward list order.
 void NotifyCarInit(s32 car) {
     for (int i = 0; i < gDrawListCount; i++) {
         gDrawList[i]->OnCarInit(car);
     }
 }
 
+// Sends the destroyed car's index to each drawable in reverse list order.
 void NotifyCarDestroyed(s32 car) {
     for (int i = gDrawListCount - 1; i >= 0; i--) {
         gDrawList[i]->OnCarDestroyed(car);

@@ -194,6 +194,7 @@ void EndChunkSpins(void) {}
 
 void ResetChunkSystemList(void) { gChunkSystems.Reset(); }
 
+// Resets each registered chunk system while keeping the systems in the list.
 void ResetChunkSystems(void) {
     for (int i = 0; i < gChunkSystems.count; i++) {
         gChunkSystems.entries[i].sys->Reset();
@@ -216,6 +217,7 @@ void UpdateChunkSystems(void) {
     }
 }
 
+// Calls Draw in registration order, leaving each chunk system to draw its own pieces.
 void DrawAllChunkSystems(void) {
     for (int i = 0; i < gChunkSystems.count; i++) {
         gChunkSystems.entries[i].sys->Draw();
@@ -263,6 +265,7 @@ Chunks* GetOrCreateChunkSystem(const char* name) {
     return sys;
 }
 
+// Drops a chunk system reference and deletes the system only when its count reaches zero.
 void ReleaseChunkSystem(Chunks* sys) {
     if (gChunkSystems.Release(sys)) {
         delete sys;

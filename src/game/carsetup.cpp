@@ -31,6 +31,7 @@ Tweak gCarTweaks[32];
 
 void ResetTweakMultipliers(TweakMul* m);
 
+// Zeros all 32 car tweak records, making every name slot available again.
 void ClearCarTweaks(void) {
     for (int i = 0; i < 32; i++) {
         memset(&gCarTweaks[i], 0, sizeof(Tweak));

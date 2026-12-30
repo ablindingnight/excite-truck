@@ -20,6 +20,7 @@ CarClass gCarClasses[] = {
     {"SUV", 0, 0}, {"Truck", 1, 0}, {"Featherweight", 2, 0}, {"Heavyweight", 3, 0}, {"Extreme", 4, 0}, {0, 6, 0},
 };
 
+// Clears the node pointer of each named car class while preserving its name and ID.
 void ClearCarClassNodes(void) {
     for (CarClass* car_class = gCarClasses; car_class->name; car_class++) {
         car_class->node = 0;
@@ -69,6 +70,7 @@ void LoadCarClassFile(void) {
     }
 }
 
+// Detaches the car class nodes before freeing the value table and clearing its pointer.
 void FreeCarClassFile(void) {
     ClearCarClassNodes();
     FreeValueTable(gCarClassTable);

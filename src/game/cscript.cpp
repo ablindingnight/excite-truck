@@ -60,6 +60,7 @@ void InitializeScriptNodeVariables(void) {
     gScriptCamNodes = new ("cscript_node") ScriptNode[2];
 }
 
+// Deletes the script camera nodes and clears their pointer and count.
 void FreeCameraScript(void) {
     delete[] gScriptCamNodes;
     gScriptCamNodes = 0;

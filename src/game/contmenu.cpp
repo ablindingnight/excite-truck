@@ -141,6 +141,7 @@ public:
 class RumbleItem : public OptionItem {
 public:
     RumbleItem(void) { start = -1000.0f; }
+    // Uses the pad's even menu index and syncs force_feedback with option section pad + 8.
     virtual void Load(int pad) {
         this->pad = pad;
         index = pad * 2;
@@ -200,6 +201,7 @@ public:
             GamePanic("Invalid sound file in SpeakerControl");
         }
     }
+    // Deletes the speaker test's accept sound if present.
     virtual ~SpeakerItem(void) {
         if (sound) {
             delete sound;

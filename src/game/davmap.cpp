@@ -60,6 +60,7 @@ BOOL UseVehicleColors(void) {
     return 0;
 }
 
+// Would assign the vehicle default color to the driver. Both callers skip it because UseVehicleColors returns 0.
 void SetDriverColorFromVehicle(s32 driver, s32 vehicle) {
     VehicleInfo* v = FindVehicle(vehicle);
 

@@ -51,6 +51,7 @@ class Statistic;
 namespace {
 class CarIconWidget : public UICustomControl {
 public:
+    // Starts the icon hidden with no table and loads caricona.art.
     CarIconWidget(void) {
         set = 0;
         visible = 0;

@@ -177,6 +177,7 @@ public:
         hold.Begin();
         UIHideGroup(kChalGroupContinue);
     }
+    // Shows Continue when the hold exceeds 1.5 seconds or the clock moves before its start time.
     virtual void Update(void) {
         if (hold.Update()) {
             UIShowGroup(kChalGroupContinue);

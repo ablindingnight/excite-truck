@@ -183,6 +183,7 @@ inline void Flock::Init(void) {
     }
 }
 
+// Reinitializes each loaded flock, placing its birds at random offsets from the leader.
 void InitBirdFlocks(void) {
     for (int i = 0; i < gBirdFlocks.count; i++) {
         gBirdFlocks[i]->Init();
@@ -294,6 +295,7 @@ inline void Flock::Draw(void) {
     }
 }
 
+// Draws every flock, cycling through its models in bird order.
 void DrawBirds(void) {
     for (int i = 0; i < gBirdFlocks.count; i++) {
         gBirdFlocks[i]->Draw();

@@ -309,6 +309,7 @@ void MenuDoAdvanceCareerControls(void) {
     DebugPrint("MenuDoAdvanceCareerControls: Shouldn't this function do something?");
 }
 
+// Writes the supplied boolean when requested. Otherwise only a missing option receives the supplied default.
 void SetOrSyncOptionBool(ControlValueTableHandle object, const char* key, bool value, int write) {
     bool byteDefault = value;
     if (write) SetOptionBooleanValue(object, key, value);
@@ -433,6 +434,7 @@ int SelectNextControl(int) {
     return 0;
 }
 
+// Finds or creates the controller's driver and fills 17 binding rows followed by Restore Defaults.
 ControlsTable::ControlsTable(int controller) : UITable(18, 2, gControlsTableWidths) {
     this->controller = controller;
     inputConfig = GetOrCreatePhysDriver(FindDriverIndex(controller));

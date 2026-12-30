@@ -755,6 +755,7 @@ static inline void SpotDst(ValVec3* dst, const ValVec3* position) {
     dst->y = GetHeightfieldHeight(0, clear_pos.x, clear_pos.y);
 }
 
+// Divides the direction by its length with a minimum divisor of 0.01.
 static inline void NormV2(V2* d) {
     f32 len = sqrt(Len2(d->x, d->y));
     len = MaxF(0.01f, len);

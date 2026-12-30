@@ -813,6 +813,7 @@ inline void EvEventBar::Reset(void) {
     }
 }
 
+// Registers the bar in gEventBars with no contest, then resets its text, grade and status flags.
 inline EvEventBar::EvEventBar(void) : LogoMover(0.2f, 1) {
     contest = 0;
     gEventBars.Push(this);

@@ -16,6 +16,7 @@ s32 gMouseButtons;
 
 int PopQueuedEvent(CursorState* out);
 
+// Calls KeepSystemAlive and resets both indices. No producer fills the queue in this build.
 void ResetEventQueue(void) {
     KeepSystemAlive();
     gEventQueueTail = 0;
@@ -27,6 +28,7 @@ int PollQueuedEvent(CursorState* out) {
     return PopQueuedEvent(out);
 }
 
+// Copies the mouse coordinates and buttons without consuming an event. All three stay zero in this build.
 void GetMouseState(s32* mouse_x, s32* mouse_y, s32* buttons) {
     *mouse_x = gMouseX;
     *mouse_y = gMouseY;

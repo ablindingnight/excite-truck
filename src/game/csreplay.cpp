@@ -12,6 +12,7 @@ u8 gReplayRecording = 1;
 u8 gReplayPlaying;
 u8 lbl_8055E8A1;  // written, never read
 
+// Enables replay recording and clears playback without changing the race result lock.
 void InitReplayFlags(void) {
     gReplayRecording = 1;
     gReplayPlaying = 0;

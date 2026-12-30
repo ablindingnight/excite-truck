@@ -265,6 +265,7 @@ inline void BoostMan::LoadAreas(void) {
 
 BoostMan* gBoostManager;
 
+// Creates a boost manager only for race type bit 0x200000. No shipped event type sets it.
 void CreateBoostManager(void) {
     if (GetPhysicsRaceOpts()->type & 0x200000) {
         gBoostManager = new ("BoostMan") BoostMan();

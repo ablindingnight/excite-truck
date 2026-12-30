@@ -232,6 +232,7 @@ void DrawTrackObjectEffects(int mode) {
     }
 }
 
+// DrawBoostAreas has no manager here. Then calls DrawSFLine and the current mode's DrawGround.
 void DrawRaceGroundMarkings(int) {
     DrawBoostAreas();
     DrawSFLine();
@@ -287,6 +288,7 @@ f32 EfxRandomFloat(f32 lo, f32 hi) {
     return lo + d * (r / 131071.0f);
 }
 
+// Clears the effects node, the exhaust joint array and the joint count.
 EfxInfo::EfxInfo(void) {
     node = 0;
     memset(ex, 0, sizeof(ex));
@@ -335,6 +337,7 @@ int CheckEffectKeyExists(EfxInfo* model, const char* key) {
     return 0;
 }
 
+// Looks up a child of the effects node using at most 63 bytes of the key, with spaces changed to underscores.
 ValueNode* FindEffectNode(EfxInfo* model, const char* key) {
     char buf[64];
     CopyWithUnderscores(buf, 64, key);

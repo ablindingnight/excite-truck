@@ -292,12 +292,14 @@ void LinearDrone::Init(const TObj* track_obj, LinearPathData* drone_data) {
     seg = -1;
 }
 
+// Advances the drone only while a path is assigned. Reaching the end returns it to the pool.
 void LinearDrone::Update(f32 dt) {
     if (path) {
         Advance(dt);
     }
 }
 
+// Draws the whole model at the drone's current frame only while it has a path.
 void LinearDrone::Draw(void) {
     if (path) {
         DrawWholeModel(model, &frame);
@@ -466,6 +468,7 @@ void HermiteDrone::Curve(const HermiteKey* k0, const HermiteKey* k1, const Hermi
     AddScaledVec3(&frame.pos, a, k2->pos, -2.0f * u3 + 3.0f * u2);
 }
 
+// Sets the frame rotation from the spherical interpolation of q0 and q1 at u.
 void HermiteDrone::Turn(f32 u) {
     Quat q;
     QuatSlerp(&q, &q0, &q1, u);
@@ -780,6 +783,7 @@ template <class MAN, class P> void DroneTMH<MAN, P>::Swap(TObj* o) {}
 // Spelling unproven.
 static const bool kHandlerOwnsManager = false;
 
+// Leaves the scene's drone manager in place because kHandlerOwnsManager is false.
 template <class MAN, class P> DroneTMH<MAN, P>::~DroneTMH(void) {
     if (kHandlerOwnsManager) {
         delete man;
@@ -814,12 +818,14 @@ template <class D, class E, int N> DronePools<D, E, N>::DronePools(void) {
 
 template <class D, class E, int N> DronePools<D, E, N>::~DronePools(void) { sInst = 0; }
 
+// Updates each pool in sequence with the same time step.
 template <class D, class E, int N> void DronePools<D, E, N>::Update(f32 dt) {
     for (int i = 0; i < count; i++) {
         UpdatePool(&pools[i], dt);
     }
 }
 
+// Visits the pools in order and draws from each pool's in-use list.
 template <class D, class E, int N> void DronePools<D, E, N>::Draw(void) {
     for (int i = 0; i < count; i++) {
         DrawPool(&pools[i]);
@@ -851,12 +857,14 @@ template <class D, class E, int N> void DronePools<D, E, N>::InitPool(PoolT* poo
     pool->inUseCount = 0;
 }
 
+// Updates in-use drones in order. Restocking during an update can skip the drone shifted into that slot.
 template <class D, class E, int N> void DronePools<D, E, N>::UpdatePool(PoolT* pool, f32 dt) {
     for (int i = 0; i < pool->inUseCount; i++) {
         pool->inUse[i]->Update(dt);
     }
 }
 
+// Calls Draw on each in-use drone, leaving the path or entry check to the drone.
 template <class D, class E, int N> void DronePools<D, E, N>::DrawPool(PoolT* pool) {
     for (int i = 0; i < pool->inUseCount; i++) {
         pool->inUse[i]->Draw();

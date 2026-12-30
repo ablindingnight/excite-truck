@@ -35,6 +35,7 @@ void ResetCarStateStruct(CarState* s) {
     }
 }
 
+// Resets the state in every car block while preserving the vehicle IDs.
 void ResetAllCarStates(void) {
     for (int i = 0; i < gCarStateBlockCount; i++) {
         ResetCarStateStruct(&gCarStateBlocks[i].state);

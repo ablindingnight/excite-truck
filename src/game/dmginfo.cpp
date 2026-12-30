@@ -54,6 +54,7 @@ void FreeDamageInfo(void) {
     gDamageCarInfo = 0;
 }
 
+// Resets all four damage slots per race car to ID -1 with zero amount and age.
 void InitializeDamageSlots(void) {
     for (int i = 0; i < kRaceCarSlots; i++) {
         gDamageCarInfo[i].Reset();

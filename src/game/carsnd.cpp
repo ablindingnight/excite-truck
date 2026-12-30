@@ -410,12 +410,14 @@ void CarSound::Reset() {
         overheatStart->RouteToPlayer(owner, mode);
 }
 
+// Requests one playback of the dashboard overheat start sound if present.
 void CarSound::PlayOverheatStart() {
     if (overheatStart != 0) {
         overheatStart->Play();
     }
 }
 
+// Requests one playback of the water bounce sound if the car has one.
 void CarSound::PlayWaterBounce() {
     if (waterBounce != 0) {
         waterBounce->Play();
@@ -437,22 +439,26 @@ void CarSound::Land(float sink) {
     }
 }
 
+// Requests one playback of the nice landing sound when available.
 void CarSound::PlayNiceLand() {
     if (niceLand != 0) {
         niceLand->Play();
     }
 }
 
+// Requests one playback of the bad landing sound if present, regardless of vehicle type.
 void CarSound::PlayBadLand() {
     if (badLand != 0) {
         badLand->Play();
     }
 }
+// Requests one playback of the turbo tap sound if available when jump boost starts.
 void CarSound::PlayTurboTap() {
     if (turboTap != 0) {
         turboTap->Play();
     }
 }
+// Requests a single water sink dashboard sound if present.
 void CarSound::PlayWaterSink() {
     if (waterSink != 0) {
         waterSink->Play();

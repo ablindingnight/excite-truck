@@ -102,6 +102,7 @@ struct SolverVector : ValVec3 {
     f32 w;  // Fourth component, used for values such as inverse mass or substep time in seconds.
     SolverVector() {}
     SolverVector(f32 scalar) { x = scalar; }
+    // Initializes x, y and z from three scalars and leaves w unset.
     SolverVector(f32 x_, f32 y_, f32 z_) {
         x = x_;
         y = y_;
@@ -114,16 +115,19 @@ struct SolverVector : ValVec3 {
         z = z_;
         w = w_;
     }
+    // Copies only x, y and z from another solver vector, leaving the destination's w unset.
     SolverVector(const SolverVector& source) {
         x = source.x;
         y = source.y;
         z = source.z;
     }
+    // Builds a solver vector from a ValVec3, leaving the fourth component unset.
     SolverVector(const ValVec3& source) {
         x = source.x;
         y = source.y;
         z = source.z;
     }
+    // Copies x, y and z from an MVec4 and leaves the solver vector's w unset.
     SolverVector(const MVec4& source) {
         x = source.x;
         y = source.y;

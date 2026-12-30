@@ -444,6 +444,7 @@ void ParseEveTable(ValueTable* table, const char* file) {
     }
 }
 
+// Calls GamePanic with the supplied label and key if the node contains that forbidden field.
 void CheckNoField(const char* key, ValueNode* node, const char* what) {
     if (node->Has(key)) {
         GamePanic("Eve: %s shouldn't have a %s field", what, key);

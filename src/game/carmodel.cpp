@@ -137,6 +137,7 @@ void Gauge::ParseDefinition(ValueNode* node, s32 model, const char* name, f32 sc
     max = pairs[last].val;
 }
 
+// Frees the gauge joint if one was created.
 Gauge::~Gauge(void) {
     if (bone) {
         FreeJoint(bone);

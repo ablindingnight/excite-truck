@@ -20,6 +20,7 @@ void LoadLineTexture(void) {
     }
 }
 
+// Releases the line texture if its index is valid, leaving the stored index unchanged.
 void ForgetLineTexture(void) {
     if (IsValidTextureIndex(gEfxLineTexture)) {
         gxForgetTexture(gEfxLineTexture);

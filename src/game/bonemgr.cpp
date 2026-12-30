@@ -136,12 +136,14 @@ RVec3 gBoneVectors[81];
 Mtx33 gBoneIdentityMatrix;  // set to identity by InitializeBoneManager, never read
 u32 gBoneWords[4];
 
+// Copies n vectors into the shared bone vector table starting at slot start.
 void CopyBoneVectors(int start, const RVec3* src, int n) {
     for (int i = 0; i < n; i++) {
         gBoneVectors[start + i] = src[i];
     }
 }
 
+// Copies n matrices into the shared bone matrix table starting at slot start.
 void CopyBoneMatrices(int start, const ValMatrix* src, int n) {
     for (int i = 0; i < n; i++) {
         gBoneMatrices[start + i] = src[i];
@@ -193,6 +195,7 @@ inline BoneWords* BoneMgr::NewWords(int start, const u32* w, int n) {
     return words;
 }
 
+// Builds a bone vector command with a separate copy of the extra words and their destination index.
 BoneCmd* NewBoneVectorCmdWithWords(int start, const ValVec3* v, int n, int wstart, const u32* w, int wn) {
     BoneMgr* m = gBoneManager;
     BoneWords* words = m->NewWords(wstart, w, wn);

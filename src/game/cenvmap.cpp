@@ -381,6 +381,7 @@ void FreeEnvMaps(void) {
     gEnvTextures.count = 0;
 }
 
+// Runs the environment map render step, then binds the environment and ambient textures even on a skipped redraw.
 void UpdateEnvMaps(const ValMatrix* cam, const ValVec3* position, int objects) {
     RenderEnvMap(cam, position, objects);
     LoadEnvironmentMapTexture(GetGxTexture(gEnvMapRenderTarget));
@@ -389,12 +390,14 @@ void UpdateEnvMaps(const ValMatrix* cam, const ValVec3* position, int objects) {
 
 void OnEnvMapAfterTrackDraw(void) {}
 
+// Ends the environment map render target only in capture mode 2.
 void EndEnvironmentMapCapture(void) {
     if (EnvMapSkipsObjectCapture() == 0) {
         EndRenderTarget(gEnvMapRenderTarget);
     }
 }
 
+// Would draw the environment map preview. Nothing sets the preview flag in this build.
 void DrawEnvMapDebug(void) {
     if (gShowEnvMapPreview) {
         DrawEnvMapPreview(gEnvMapRenderTarget);

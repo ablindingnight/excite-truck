@@ -999,6 +999,7 @@ DeityCar* GetDeityCar(int i) { return GetDeityCarByIndex(i); }
 
 s32 GetTotalLaps(void) { return gTotalLaps; }
 
+// Initializes the indexed deity slot for this car and returns a pointer to that slot.
 DeityCar* InitDeityCarSlot(int car_index, CarBody* car) {
     DeityCar* c = &gDeityProxyList[car_index];
     c->Initialize(car_index, car);
@@ -1050,6 +1051,7 @@ f32 GetTimeToGreenFlag(void) {  // until the "green flag!" message, not gGreenFl
 
 s32 GetLeaderLap(void) { return gLeaderLap; }
 
+// Forwards both car indices, the contact point and impulse to the deity AI when present.
 void NotifyDeityCarContact(CarBody* a, CarBody* b, const RVec3* point, const RVec3* vector) {
     if (gDeityAI) {
         gDeityAI->OnCarContact(a->index, b->index, point, vector);
@@ -1095,6 +1097,7 @@ void ResetCenterLinePosition(int car_index) {
     l->SetPosition(&pos, 0, best);
 }
 
+// Calls GamePanic before the start position and qualifying time assignments, leaving both writes unreachable.
 void UpdateQualifyInfo(int i, s32 start, f32 qual) {
     GamePanic("+DeityStuffQualifyInfo(%d, %d, %f)", i, start, qual);
     gDeityProxyList[i].start = start;

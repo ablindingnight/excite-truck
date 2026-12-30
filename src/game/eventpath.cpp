@@ -424,6 +424,7 @@ void MatchContestNameToEventId(ContestRef* r, s32 type, const char* bracket, Val
     }
 }
 
+// Stores the bracket type, the original node and its bracket_name value in the new reference.
 void InitBracketRef(BracketRef* r, s32 type, ValueNode* n) {
     r->type = type;
     r->node = n;
@@ -479,6 +480,7 @@ void Oracle::LoadBracketEventGoals(s32 type, const char* file) {
     }
 }
 
+// Saves the difficulty, then tries to load career goals as type 0 and challenge goals as type 1.
 Oracle::Oracle(s32 d) {
     difficulty = d;
     LoadBracketEventGoals(0, "ep_career.val");

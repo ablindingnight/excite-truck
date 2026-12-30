@@ -803,6 +803,7 @@ void UpdateIdealLineCamera(CamRec* c) {
     AimCamera(bl, al, c, up);
 }
 
+// Sets both camera blend endpoints to the same mount and resets the ground hint.
 void ResetCameraMountSelection(s32 mount_index) {
     gCamMountFrom = mount_index;
     gCamMountTo = mount_index;
@@ -1131,6 +1132,7 @@ void SetCameraNextMode(s32 mode, int view_index, u8 cycle_request) {
 
 void SetCameraNextTarget(s32 target, int view_index) { GetCameraRecord(view_index)->nextTarget = target; }
 
+// Returns the queued camera target offset for this slot and clears it to zero.
 s32 TakePendingCameraOffset(int i) {
     s32 v = gPendingCameraOffsets[i];
     gPendingCameraOffsets[i] = 0;
@@ -1143,6 +1145,7 @@ void QueueNextCameraTarget(int i) { gPendingCameraOffsets[i] = 1; }
 
 int GetCamPlayerCount(void) { return GetRealCarSlotCount(); }
 
+// Copies the pose and field of view into the selected view's saved camera state.
 void SetSavedCameraPose(const ValMatrix* pose, int view_index, f32 fov) {
     CamRec* record = &gCameraRecords[view_index];
     record->saved = *pose;
@@ -1175,6 +1178,7 @@ void StartCameraTransition(CarBody* car) {
 
 void GetCamPose(int idx, int type, ValMatrix* pose, f32* fov) { CalculateCameraPose(idx, type, pose, fov); }
 
+// Copies the selected view's current camera pose and field of view to the two outputs.
 void GetCameraPoseAndFov(int view_index, ValMatrix* out, f32* fov) {
     CamRec* record = &gCameraRecords[view_index];
     *out = record->pose;

@@ -324,6 +324,7 @@ u32 high1secrate(s32 count, u32 *values, s32 offset, s32 *outIndex, s32 *outFlag
     return maxDiff;
 }
 
+// Returns zero if tick matches the last sound tick, otherwise -1 minus the stored tick.
 s32 bink_get_priority_sound(PtrInt entry, s32 tick) {
     StreamPlayer *p = (StreamPlayer *)((u8 *)entry - ((u8 *)((StreamPlayer *)entry)->queue - (u8 *)entry));
     s32 v = p->tick;

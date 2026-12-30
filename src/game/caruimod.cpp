@@ -409,6 +409,7 @@ ResourceLoader* gResourceLoaders[4];
 ValVec3 gCarUICameraTarget;  // camera target
 CarUIScreen* gCarUIScreens[4];
 
+// Allocates one caruimod resource loader and appends it to the shared loader array.
 static inline void CreateLoader(void) {
     ResourceLoader* loader = new ("ResLoader") ResourceLoader("caruimod");
     gResourceLoaders[gResourceLoaderCount] = loader;
@@ -492,6 +493,7 @@ static inline int LoaderReady(const char* name) {
 }
 
 
+// Returns the position from the named joint matrix, assuming the lookup supplied one.
 ValVec3 GetFramePosition(s32 model, const char* name) {
     ValMatrix* joint_frame = 0;
     FindJointMatrixByName(model, name, &joint_frame);
