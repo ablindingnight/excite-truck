@@ -13,6 +13,7 @@ struct Unlockable {
     const char* name;  // offset 0x4
     s32 points;        // offset 0x8
     u8 unlocked;       // offset 0xC: LoadUnlockables sets 0; nothing else sets it
+    // Zero-based order among schedule entries. Equal point costs keep their original order when sorted.
     s32 order;         // offset 0x10
 };
 
@@ -35,6 +36,7 @@ struct VehicleInfo {
     s32 default_color;      // offset 0x94
     // LoadVehicle leaves 1 to 12 colors. PickVehicleColor uses this count as the divisor for wrapping the index.
     s32 num_colors;         // offset 0x98
+    // Class found from the chassis. Both the garage and roll call return it alongside the selected vehicle ID.
     s32 car_class;              // offset 0x9C
     u32 flags;              // offset 0xA0: 2 extreme, 4 shiny
     // Mask copied to vehicle_groups. Positive group values set bits, negative values clear them and zero ends the list.

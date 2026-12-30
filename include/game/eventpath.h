@@ -59,6 +59,7 @@ public:
 struct CareerResult {
     // Set only for a positive change in the best score. The event screen then supplies standings and rechecks progress.
     u8 improved;    // offset 0x0
+    // Change in the career best. A positive change starts the matching event's tally at the previous best.
     s32 delta;      // offset 0x4
     s32 event;      // offset 0x8
     // What this event made newly true: [0] contest passed, [1] contest at S, [2] bracket passed, [3] bracket all
@@ -74,7 +75,9 @@ struct CareerRun {
     s32 track;           // offset 0x0
     // Event index within the track, initially -1. Both searches run backward and keep the lowest matching index.
     s32 index;           // offset 0x4
+    // Career and challenge runs pass this to the race options and the mirror mode check.
     s32 difficulty;      // offset 0x8
+    // Destination for the race listener's standings. RunRaceOrSolo copies the result only for a non-null pointer.
     RaceStandings* out;  // offset 0xC
 };
 

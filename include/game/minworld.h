@@ -17,6 +17,7 @@ struct MinWorldSlot {
     f32 wheelY[4];         // offset 0x40
     // Four wheel angles. Each step adds one turn, takes the remainder modulo a turn and writes it back to physics.
     GVec4 spin;            // offset 0x50
+    // Mode 0 sets particle velocity to -30 mph along frame Z. The body velocity path needs a track flag never set here.
     ValVec3 vel;           // offset 0x60
     ValVec3 avel;          // offset 0x6C
 };

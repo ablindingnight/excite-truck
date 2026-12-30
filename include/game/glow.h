@@ -29,7 +29,9 @@ public:
     Glow(void);
     ~Glow(void);
     void Draw(ZoneVec3* pts, int n, int color);
+    // zonelite.tex supplies the first light wall pass, with scrolling V coordinates based on world time.
     s32 lite;  // offset 0x0
+    // zoneglow.tex supplies the optional second wall pass. A zero handle skips it and points must be nearer than 225.
     s32 glow;  // offset 0x4
 };
 

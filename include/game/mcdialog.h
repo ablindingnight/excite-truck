@@ -14,6 +14,7 @@ struct McChoice {
 // Memory card dialog settings with a title, message, layout, optional check, initial selection
 // and space for four choices.
 struct McDialogCfg {
+    // Dialog heading. All eight NAND entries leave it empty and translation changes only the message and choice labels.
     const char* title;     // offset 0x0
     // Message key in the NAND dialog table. A translated copy supplies the message to DrawMessage or the #msg caption.
     const char* text;      // offset 0x4

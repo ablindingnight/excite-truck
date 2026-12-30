@@ -18,6 +18,7 @@ public:
     virtual f32 GetFrac(void);
     virtual void SetFrac(f32 fraction);
 
+    // Format adds a small bias to lo + value * (hi - lo). GetFrac uses min and max. US layouts omit spin controls.
     f32 lo;        // offset 0x4
     f32 hi;        // offset 0x8
     // Lower end of the fraction range. Dec clamps here and CanDec stops near this value.

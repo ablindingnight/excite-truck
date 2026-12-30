@@ -14,6 +14,7 @@ struct GXTex {
     u8 used;            // offset 0x20
     GXTexObj obj;       // offset 0x24
     u8 pad44[0x20];
+    // RGB565 palette loaded into slot 0. Its entry count also controls palette conversion on flush.
     GXTlutObj tlut;     // offset 0x64
     // RGB565 palette for the base texture. Environment maps and lightmaps reject textures with a palette.
     u16* lut;           // offset 0x70
@@ -38,7 +39,9 @@ struct GXTex {
     u8 alphaRef;        // offset 0xE4: alpha-compare reference (gndtex)
     // Allocation owned by a mode 3 render target. Release frees this pointer and clears it.
     void* heap;         // offset 0xE8
+    // Latest texture or ground layer bind frame. Release compares it with the last finished frame before waiting.
     u32 lastFrame;      // offset 0xEC
+    // Counts binds on both texture paths. Zero skips the frame wait when releasing texture resources.
     u32 uses;           // offset 0xF0
 };
 

@@ -21,8 +21,10 @@ struct Hitch {
     RVec3 local;        // offset 0x10: the point on `owner`, in its local frame
     f32 k;              // offset 0x1C: spring constant
     f32 damp;           // offset 0x20: damping
+    // Unused: no shipped event makes trailers. Extension limit; the spring stops at it, overload counts only past it.
     f32 limit;          // offset 0x24
     f32 stretch;        // offset 0x28: rest length
+    // Unused: no shipped event makes trailers. Length minus rest length; the trailer compares it with limit.
     f32 load;           // offset 0x2C
     // Stores the XZ distance between hitch points. Stretch uses the full 3D length and never reads this field.
     f32 horizontal_length;            // offset 0x30

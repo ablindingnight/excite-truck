@@ -10,6 +10,7 @@ struct League {
     f32 carWid;     // offset 0x0
     // League car_len used for AI and spacing. GetAiCarHalfLength adds one foot to half this length.
     f32 carLen;     // offset 0x4
+    // Base name for the league's .val file and one of the four names used to parse the track's league setting.
     char name[32];  // offset 0x8
 };
 

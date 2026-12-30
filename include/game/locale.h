@@ -17,10 +17,15 @@ struct Unit {
 struct UnitSystem {
     // Short distance unit in meters or feet by default. FormatDistanceValue adds a suffix only in modes 1 and 2.
     Unit s_dist;    // offset 0x0
+    // Long distance in km or miles. US l_dist uses 1/1600 per meter. No formatter reads this field.
     Unit l_dist;    // offset 0x10
+    // Speed defaults to 3.6 for km/h or 2.25 for MPH. US speed uses 2.25. No formatter reads it.
     Unit speed;     // offset 0x20
+    // US liquid_volume uses 0.264 gallons per liter. No formatter reads this field.
     Unit liquid;    // offset 0x30
+    // US eng_disp uses 0.061 cubic inches per cubic centimeter. No formatter reads this field.
     Unit eng;       // offset 0x40
+    // US mass uses 2.2 pounds per kilogram. No formatter reads this field.
     Unit mass;      // offset 0x50
     // Adds ui_width to bar border and image widths. Aligned backgrounds use it to shift position.
     Unit ui;        // offset 0x60

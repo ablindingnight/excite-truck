@@ -64,6 +64,7 @@ struct ModelInfo {
     s32 nExtras;          // offset 0x10
     // The model loader relocates both the table and each extra pointer before dispatching on the extra's tag.
     MExtra** extras;      // offset 0x14
+    // Exclusive upper bound on a new model instance index. A known model and index pair is reused before this check.
     s32 maxInst;          // offset 0x18
     f32 radius;           // offset 0x1C
     ValVec3 center;         // offset 0x20

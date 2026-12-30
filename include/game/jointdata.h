@@ -8,7 +8,9 @@
 
 // One joint record in a model's MRJT chunk: "name model" and the joint's transform.
 struct JointEntry {
+    // A lookup containing a space can match the full name. FindJointByName treats the second word as a model name.
     char name[0x20];  // offset 0x0
+    // MRJT matrix can be returned by address or copied as the joint base. Obstacles also use its position as a corner.
     ValMatrix mtx;    // offset 0x20
 };
 

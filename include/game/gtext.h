@@ -89,6 +89,7 @@ struct GTextStyle {
     void Draw(const char* text, f32 x, f32 y, f32 z) const {
         DrawColoredText(text, font, x, y, color, align, scale, z, gap_scale);
     }
+    // The named constructor acquires the font for measuring and drawing text. The default constructor leaves it unset.
     GTextFont* font;  // offset 0x0
     // Packed text color. The named-font constructor starts at opaque white. The empty constructor leaves it unset.
     u32 color;        // offset 0x4

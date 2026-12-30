@@ -40,7 +40,9 @@ typedef char VideoSize1D8[sizeof(Video) == 0x1D8 ? 1 : -1];
 struct KDate {
     u16 year;   // offset 0x0
     u16 month;  // offset 0x2
+    // Calendar day of the month. The attract movie seed uses this value times 43200.
     u16 day;    // offset 0x4
+    // Calendar hour. The attract movie seed combines hour times 3600 with seconds using XOR.
     u16 hour;   // offset 0x6
     u16 min;    // offset 0x8
     u16 sec;    // offset 0xA

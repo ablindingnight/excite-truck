@@ -11,6 +11,7 @@ public:
     void Refresh(void);
     void Update(void);
 
+    // Borrowed lookup key. A missing translation displays the key itself and leaves the cached version unchanged.
     const char* key;   // offset 0x0
     // Cached translation or the key if lookup failed. Get resolves it again when the locale version differs.
     const char* text;  // offset 0x4

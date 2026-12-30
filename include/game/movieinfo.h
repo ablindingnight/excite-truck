@@ -6,6 +6,7 @@
 #include "game/common.h"
 
 struct MovieInfo {
+    // Requested base name used for matching. A failed Bink open still returns a wrapper, bypassing the fallback.
     char name[0x40];  // offset 0x0
     // Opened Bink movie. Pop unloads the top movie and FreeMovieInfo skips unloading while the stack is in use.
     BinkMovie* handle;       // offset 0x40

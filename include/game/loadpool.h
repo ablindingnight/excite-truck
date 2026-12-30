@@ -17,6 +17,7 @@ public:
     int StartLoad(const char* name, u32 type, u32* info, LoadCallback cb, void* arg, s32 offset, s32 size);
     int FreeSlot(int i);
 
+    // One allocation for all load slots. Slot i reads into the slice starting at i times slotSize.
     u8* buf;          // offset 0x0
     s32 count;        // offset 0x4
     // Byte stride between slot buffers and maximum load size. A nonpositive request uses the full resource size.

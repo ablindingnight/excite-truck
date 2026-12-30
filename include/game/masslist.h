@@ -53,13 +53,16 @@ struct ContactSet {
     // Wheel speeds in radians per second. Forward speed divided by each wheel radius gives the starting rates.
     MVec4 wheel_angular_speeds;            // offset 0x30
     MassVec wheel[4];     // offset 0x40, wheel points
+    // X is engine angular speed, Y is driven wheel speed and W supplies torque. StepCarBodies floors X at 500 RPM.
     MVec4 engine_state;            // offset 0x80
+    // Wheel slip vector with normalized length in W. Above 20000 the step clears slip and halves that wheel's speed.
     MVec4 wheel_slip_state[4];         // offset 0x90
     MassVec wheel_contact_forces[4];       // offset 0xD0, normal plus tyre force (the solver writes it)
     MVec4 nrm[4];         // offset 0x110, per-wheel contact plane normal
     MassVec ref[4];       // offset 0x150, per-wheel contact plane anchor
     // Solver steering, throttle, clutch and gear ratio. The throttle slot gets zero at 9500 RPM or above.
     MVec4 controls;           // offset 0x190
+    // Nonnegative brake inputs. The last two wheels take the greater of the brake and eight times the handbrake.
     MVec4 wheel_brake_inputs;           // offset 0x1A0
     u8 pad1B0[0x40];
 };
@@ -76,6 +79,7 @@ struct CrossSet {
     MVec4 wheel_radii;  // offset 0x70
     MVec4 contact_stiffness;  // offset 0x80
     MVec4 contact_damping;  // offset 0x90
+    // Friction and stiffness fits. The step scales the first pair by grip and the second by slip and airK.
     MVec4 tyre_force_fit;  // offset 0xA0
     MVec4 base_tyre_force_fit;  // offset 0xB0, as set up; StepCarBodies scales the copy above
     MVec4 spring_rates;  // offset 0xC0

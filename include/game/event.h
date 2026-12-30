@@ -39,6 +39,7 @@ struct EventInfo {
     // ParseTrack stores purse with a default of 1000. Award code never reads this field.
     s32 purse;        // offset 0x1C
     ValueNode* node;  // offset 0x20: the event's settings
+    // FindTrackEvent counts enabled contests. All start enabled and the US tables supply no myo_eve entries to disable.
     u8 enabled;       // offset 0x24
 };
 
@@ -53,11 +54,14 @@ struct Track {
     char title[0x40];   // offset 0x28
     // First track sort key. ParseTrack sets both keys to 1, so CompareSortKeys ties every pair in the career sort.
     s32 sort_major;     // offset 0x68
+    // Compared when sort_major ties. Both keys are 1 on every loaded track, so this comparison always returns zero.
     s32 sort_minor;     // offset 0x6C
     // Contest count. Make-your-own tracks transfer it to num_contests and clear it before disabling their events.
     s32 events;         // offset 0x70
+    // US tracks omit car_class and get 1. An explicit class resolving to 6 would panic. No later field read.
     s32 car_class;      // offset 0x74
     f32 size;          // offset 0x78
+    // No US track supplies chassis_allowed. ParseTrack would check the keys and pair count. No later field read.
     ValueNode* chassis; // offset 0x7C
     ValueNode* node;    // offset 0x80
 };

@@ -34,6 +34,7 @@ public:
     void InitializeShape(const PhobConfig* config);
     // Model id copied to the draw state. The value -1 marks an inactive chunk, including one parked below the world.
     s32 model;        // offset 0x1EC
+    // Place keeps the supplied model mask for the draw pose. Reset sets both mask and model to -1.
     s32 mask;         // offset 0x1F0
     // SwingUpright compares the current Z axis with this one and holds the object at this position as it swings.
     ValMatrix home;        // offset 0x1F4
