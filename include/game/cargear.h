@@ -28,6 +28,7 @@ struct CarGear {
     s32 request;    // offset 0x8: -10 for automatic
     // Selected gear carried between updates. During the automatic shift cooldown it reverts to the current gear.
     s32 target;     // offset 0xC
+    // Gear left at the last shift. A downshift back to it between forward gears waits over 2.5 s instead of 0.5 s.
     s32 prev;       // offset 0x10
     // Requests other than -10 and packets set gear directly. Automatic forward shifts test sinceShift and shiftTime.
     s32 gear;       // offset 0x14
@@ -37,6 +38,7 @@ struct CarGear {
     f32 sinceShift; // offset 0x1C
     s32 count;      // offset 0x20
     f32 rpm_to_speed;        // offset 0x24
+    // Divides the RPM to speed conversion and multiplies the selected gear ratio. Reverse adds a factor of -0.67.
     f32 final_drive;        // offset 0x28
     // Ratios and shift speeds. Reverse reuses the corresponding forward ratio with a factor of -0.67.
     Gear gears[7];  // offset 0x2C

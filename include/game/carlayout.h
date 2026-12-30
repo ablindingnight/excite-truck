@@ -13,13 +13,16 @@ struct LayoutBone {
     ValVec3 center;   // offset 0x1C
     // The layout parser stores dmg_dist with an eight-inch default. Damage code never reads it.
     f32 dmgDist;      // offset 0x28
+    // Scales the dent displacement from a push. Comes from the bone node even when a mod overrides the travel limits.
     f32 weakness;     // offset 0x2C
     u8 welded;        // offset 0x30
 };
 
 // Axis-aligned bounding box for a damage bone.
 struct LayoutBounds {
+    // Lower panel corner indexed by part bit. No bounds table leaves it zero. A present table requires each min key.
     ValVec3 min;  // offset 0x0
+    // Upper corner for ShedPanel. The offset applied to the panel is minus half the sum of the two corners.
     ValVec3 max;  // offset 0xC
 };
 
@@ -29,6 +32,7 @@ struct LayoutLink {
     int i;       // offset 0x0
     // Second bone index, valid from 1 through 161. Damage can traverse the link in either direction.
     int j;       // offset 0x4
+    // Scales the push along the link. At lengths of 0.01 or less it scales the whole push instead.
     f32 linear;  // offset 0x8
     f32 planar;  // offset 0xC
     f32 pop;     // offset 0x10
@@ -53,14 +57,17 @@ struct CarLayout {
     // Bone links used to spread dents. DentBodyPoint follows either endpoint and skips the point it came from.
     LayoutLink* links;          // offset 0x20EC
     int numLinks;               // offset 0x20F0
+    // Parsed LF, RF, LR and RR bone IDs and scales. Missing slots stay zero and the game never reads the array.
     LayoutWheel wheels[4];      // offset 0x20F4
     // Alias of the layout's physics table used to look up wheel classes, chassis data and the normal engine sound.
     ValueTable* physics;        // offset 0x2134
     // Panel boxes indexed by part bit number. ShedPanel gets the bounds and the negative of their midpoint.
     LayoutBounds bounds[32];    // offset 0x2138
+    // Owns the layout's physics.val table. The physics member aliases it until the last layout reference goes away.
     ValueTable* physicsTable;   // offset 0x2438
     // Layout cache key. The loader keeps up to 31 characters and lookup compares the name without regard to case.
     char name[0x20];            // offset 0x243C
+    // A case-insensitive name match adds a reference. The last release unlinks and deletes the layout.
     int refs;                   // offset 0x245C
     // Next layout in the shared cache. Loading prepends a layout and the last release unlinks it.
     CarLayout* next;            // offset 0x2460

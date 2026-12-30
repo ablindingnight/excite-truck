@@ -14,6 +14,7 @@ struct CarDrawWheel {
     f32 suspensionTravel; // offset 0x24
     f32 steer;      // offset 0x28
     f32 camber_angle;        // offset 0x2C
+    // Copied to wheel effects. The wheel model sets bit 0x10 only for speeds above 30 in the positive direction.
     f32 angular_speed;       // offset 0x30
     // Wheel spin angle for drawing, backed up from the current angle by the unused fraction of the physics tick.
     f32 angle;               // offset 0x34
@@ -25,6 +26,7 @@ struct CarDrawWheel {
     f32 f48[6];     // offset 0x48
     // Wheel state bits. In PoseFromState, 8 keeps the previous pose and returns. Otherwise 2 takes priority over 4.
     s32 flags;      // offset 0x60
+    // Becomes the effects wheel's contact flag. All four contacts together set bit 0x02 in the effects car flags.
     u8 grounded;    // offset 0x64
     u8 pad65[3];
     s32 groundH;    // offset 0x68

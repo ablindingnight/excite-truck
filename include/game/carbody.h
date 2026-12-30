@@ -120,6 +120,7 @@ struct CarDrawState : public AnimSlot {
     f32 steer_amount;                  // offset 0x3C
     f32 brake_input;                  // offset 0x40
     f32 drive_clutch;                 // offset 0x44
+    // The gear gate reads this as signed. Reverse is -1 and neutral keeps the old X before easing.
     u32 gear;                  // offset 0x48
     // Horizontal speed for the speedometer and slider. The map uses the speed in mph to choose its radius.
     f32 speedXZ;              // offset 0x4C
@@ -131,6 +132,7 @@ struct CarDrawState : public AnimSlot {
     u16 flags;                // offset 0x6E
     ValVec3 vel;              // offset 0x70
     CarDrawWheel wheels[4];   // offset 0x7C
+    // Fill writes one. The unused blink switch would hide body surfaces when nAdded is zero and frame bit 0x04 is set.
     f32 blink;                // offset 0x22C
     u8 pad230[0x238 - 0x230];
     // Body sway copied into the draw state. The driver uses negative X for roll, Y for lean and Z for pitch.
@@ -156,6 +158,7 @@ struct CarDrawState : public AnimSlot {
     u32 raceFlags;            // offset 0x2C0: bits 0x10/0x20 read by overlay/racing
     f32 overheat;             // offset 0x2C4
     f32 lapDist;              // offset 0x2C8: distance along this lap
+    // Fill copies a scale of 1. ApplyLightScale multiplies it by the saved scale. PostDraw sets it directly.
     f32 light_scale;          // offset 0x2CC
     f32 scale;                 // offset 0x2D0
     // Turbo time copied for drawing only above FLT_EPSILON, zero otherwise. CarModel::IsBoosting uses that threshold.
@@ -165,6 +168,7 @@ struct CarDrawState : public AnimSlot {
     ValVec3 dents[162];       // offset 0x2E0: the body points, eased toward their dented places
     // Count of draw parts appended for hanging or swinging joints. Gone parts clear model bits instead.
     s32 nParts;               // offset 0xA78
+    // Frames and masks for hanging or swinging parts. Each matching mask is removed from the remaining body draw.
     CarDrawPart parts[18];    // offset 0xA7C
     RVec3 meshPoints[32];     // offset 0xE24: the flapping parts (CarBody::FillFlappingParts)
     // Set to the mesh point count or zero. Drawing uses the point array and its own bone count instead.
@@ -265,6 +269,7 @@ public:
     f32 wheel_lock;                    // offset 0x5B0
     // Base chase distance from the chassis. Camera modes add offsets or scale this value with speed.
     f32 chase_camera_dist;                    // offset 0x5B4
+    // Added to the chase target height. The eye height uses twice this lift in kCamDown or when looking back.
     f32 chase_camera_height;                    // offset 0x5B8
     // Front reach along local Z after the model offset. A trailer loses 30 inches unless the race type has bit 0x1000.
     f32 front_extent_z;                    // offset 0x5BC
@@ -273,6 +278,7 @@ public:
     RVec3 head_pos;                    // offset 0x5C4
     // Look-back head offset. Defaults to (0.2 * head.x, head.y + 3, head.z) in inches before conversion to metres.
     RVec3 lookback_head_pos;                    // offset 0x5D0
+    // Base boost for rising with fewer than three wheels down. Also the default for down_gravity_boost.
     f32 gravity_boost;                    // offset 0x5DC
     f32 down_gravity_boost;                    // offset 0x5E0
     f32 scale;                    // offset 0x5E4
@@ -346,12 +352,14 @@ public:
     f32 brake_input;                   // offset 0x25E4
     // Requested clutch engagement. StepCarBodies limits it by engine speed and throttle, then cuts it during a shift.
     f32 clutch_engagement;                   // offset 0x25E8
+    // The last two wheel brake inputs take the largest of zero, the regular brake and eight times this value.
     f32 handbrake_input;                   // offset 0x25EC
     // Steering moves at up to 7.5 per second when the delta has the current sign, otherwise 15. Packets interpolate it.
     f32 steerAmount;                   // offset 0x25F0
     f32 drive_throttle;                   // offset 0x25F4
     // Clutch after the drive limits. Copied for drawing and used to scale low-speed steering assist on the ground.
     f32 drive_clutch;                  // offset 0x25F8
+    // Throttle for engine sound after the RPM, wheel speed and spinout cuts but before the speed limit adjustment.
     f32 requested_drive_throttle;                   // offset 0x25FC
     // Pitch control. The dive test negates it and the airborne gravity adjustment uses its original sign.
     f32 pitchInput;                   // offset 0x2600
@@ -385,6 +393,7 @@ public:
     f32 spin_right_input_time;                   // offset 0x262C
     // PreStep records the time while the spin buttons are released. No spin test reads this time.
     f32 spin_buttons_release_time;                   // offset 0x2630
+    // Time the spin leaves the backward-facing phase. Pending spins can score after 0.6 s or with airTime below 0.1 s.
     f32 spin_end_time;                   // offset 0x2634
     // Zero means no active air spin. Direction 1 uses the negative sign and flips the spark event. 2 uses positive.
     s32 air_spin_direction;                   // offset 0x2638
@@ -405,6 +414,7 @@ public:
     ValVec3 sway_angle;                   // offset 0x2660
     // Sway subtracts 1.5 times the saved vector, then keeps 95% of its X plus 5% of local X and clears Y and Z.
     ValVec3 sway_accel;                   // offset 0x266C
+    // Packed position for unused packet playback. The region camera normally gets distance from the ideal follower.
     s32 ilpos;                   // offset 0x2678
     // When set and no player is driving, the solver steers with 4 * steerAmount - 0.6 * yaw rate, clamped to -1..1.
     s32 steerYawDamping;         // offset 0x267C
@@ -425,6 +435,7 @@ public:
     f32 min_damage;              // offset 0x2698
     // While below half a second this timer advances in place of updating display_damage.
     f32 damage_display_delay;                   // offset 0x269C
+    // Starts the 1.5 s crash recovery window. Speed or rotation can extend it to 2.25 s. Only solo presses count.
     f32 crash_time;                   // offset 0x26A0
     s32 crash_place;                   // offset 0x26A4
     // Time with speed below 0.5, drive throttle below 0.1 and brake above 0.9. More than two seconds sets stuck.
@@ -445,10 +456,13 @@ public:
     PSysObj* aerialSys;                   // offset 0x26C8
     // Stays at 1. The terrain helper always returns 1, so the 0.1 blend passes that same value on for drawing.
     f32 light_scale;                   // offset 0x26CC
+    // Target of the 0.1 light scale blend. It stays at 1 because GetTerrainCarLightScale ignores the terrain.
     f32 target_light_scale;                   // offset 0x26D0
+    // SetState increments this counter. Skid marks use the copy in the effects car to detect a new placement.
     s32 placement_serial;                   // offset 0x26D4
     // Placement time in physics seconds. Impact damage has a 3-second guard and the fallback stuck test waits 5.
     f32 placement_time;                   // offset 0x26D8
+    // If hit less than 0.5 s ago and now below 20 mph, skips the force block for three or more grounded wheels.
     f32 last_hit_time;                   // offset 0x26DC
     // Enables squish motion and bone deformation. It also gives the first draw damage value a minimum of 0.01.
     u8 squishy;                    // offset 0x26E0

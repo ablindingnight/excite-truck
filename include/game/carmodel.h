@@ -49,12 +49,15 @@ struct Gauge {
 
 // Source pointer, slopes and offsets for CarModel's speedoSlider. Converts speedXZ to two dashboard bone values.
 struct NeedleSlider {
+    // Points to the current speedXZ for the speedometer slider. Both output coordinates sample it on each calculation.
     const f32* src;  // offset 0x0
     // Speedometer slider Y slope in meters per m/s. A missing slider node zeros both Y coefficients.
     f32 ky;          // offset 0x4
+    // Y at zero input on the line through val1 and val2. A missing slider node zeros both the intercept and slope.
     f32 by;          // offset 0x8
     // Speedometer slider Z slope in meters per m/s. A missing slider node zeros both Z coefficients.
     f32 kz;          // offset 0xC
+    // Z at zero input after converting the two slider points. A missing slider node leaves the Z output at zero.
     f32 bz;          // offset 0x10
 };
 
@@ -70,6 +73,7 @@ struct LodEntry {
 struct BoneSurf {
     // The bone command starts at dents[first + 1] and takes last minus first vectors. The fallback sets first to zero.
     s32 first;  // offset 0x0
+    // The dent command starts at first + 1 and sends last - first vectors. With no surface entries, last is numBones.
     s32 last;   // offset 0x4
     // Bone surface group mask intersected with the car's model flags. The first surface also gets any unclaimed bit 0.
     u32 mask;   // offset 0x8
@@ -112,6 +116,7 @@ public:
     s32 index;              // offset 0x40
     // Loaded model handles copied into drawModels. The unload loop uses these originals and the second LOD uses slot 1.
     s32 lodModels[16];      // offset 0x44
+    // Initial draw list. Each loaded LOD handle is copied here and reset to -1 before the original is unloaded.
     s32 drawModels[16];     // offset 0x84
     s32 unkC4;              // offset 0xC4
     LodEntry lodTable[16];  // offset 0xC8
@@ -131,6 +136,7 @@ public:
     s32 chassis;            // offset 0x178
     // Dashboard wheel joint on the chassis. When drawWheel is set, steering turns it about Z before drawing.
     Joint* wheelBone;       // offset 0x17C
+    // The chassis shift light joint is loaded and freed, but the dashboard draw flag 0x02 stays clear.
     Joint* shiftLight;      // offset 0x180
     // Driver model. DrawDriverModel returns early if the current LOD hides the rider or race flag 0x100 is set.
     DriverModel* rider;     // offset 0x184
@@ -145,7 +151,9 @@ public:
     Gauge volts;            // offset 0x384
     NeedleSlider speedoSlider;    // offset 0x3D8
     u32 GetColor(void) const { return color; }
+    // Driver color copied to the car record and effects car. DrawBoneSurfs also passes it with the dent vectors.
     s32 color;              // offset 0x3EC
+    // Suspension model drawn with the car state and wheels. The xray_model setting defaults to xray.mod.
     struct XraySusp* xraySusp;  // offset 0x3F0
     bool drawWheel;           // offset 0x3F4
     // First LOD within its distance limit, falling back to the last. The view car caps the result at 1 even above

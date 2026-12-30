@@ -17,6 +17,7 @@ struct EngineCurve {
     f32 falloffStart;  // offset 0x1C: above the peak, falloffRate is taken off per rpm past this
     f32 falloffRate;   // offset 0x20
     f32 floor;         // offset 0x24: the least torque above the peak
+    // RPM at peak torque. Both curve evaluations use the lower quadratic at equality and the upper one above it.
     f32 peak;          // offset 0x28
 };
 
@@ -47,8 +48,10 @@ public:
         }
         return t;
     }
+    // Torque after scaling the curve and subtracting RPM times drag. Goes into the fourth engine state component.
     f32 engine_torque;             // offset 0x0
     EngineCurve curve;  // offset 0x4
+    // RPM limit for the upshift search and downshift speed cap. RPM above it cuts throttle.
     f32 redline;            // offset 0x30
 };
 

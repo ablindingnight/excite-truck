@@ -5,7 +5,9 @@
 
 // One light glow of a car: its joint frame, facing direction, size, colour and type.
 struct CarLight {
+    // Both light passes read the frame position through this pointer and transform it by the effects car's pose.
     const ValMatrix* frame;  // offset 0x0
+    // Local direction copied at setup. Its world dot product with the eye-to-light direction controls quad size.
     ValVec3 dir;                  // offset 0x4
     // Base light height. The crossed quads add k times width to it, while the camera-facing quad adds k times height.
     f32 h;                    // offset 0x10
@@ -13,6 +15,7 @@ struct CarLight {
     u8 r;                     // offset 0x18
     u8 g;                     // offset 0x19
     u8 b;                     // offset 0x1A
+    // Selects texture coordinates for the two crossed light quads. The glow pass always uses -1 for the full texture.
     s32 type;                 // offset 0x1C
 };
 
@@ -20,6 +23,7 @@ struct CarLight {
 class LightSet {
 public:
     LightSet(void);
+    // Both the light and glow passes use the first count slots. Initialization resets the count without clearing them.
     CarLight lights[12];  // offset 0x0
     s32 count;            // offset 0x180
 };
