@@ -21,6 +21,7 @@ struct CarDrawWheel {
     f32 force_right;    // offset 0x3C
     f32 force_forward;  // offset 0x40
     f32 v10;        // offset 0x44
+    // All six entries are set to zero when the wheel draw state is filled. No direct reader found.
     f32 f48[6];     // offset 0x48
     // Wheel state bits. In PoseFromState, 8 keeps the previous pose and returns. Otherwise 2 takes priority over 4.
     s32 flags;      // offset 0x60

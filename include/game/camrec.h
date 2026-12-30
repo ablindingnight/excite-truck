@@ -75,6 +75,7 @@ struct CamRec {
     s32 nextTarget;     // offset 0x24
     ValVec3 smoothed_up;        // offset 0x28
     ValVec3 smoothed_bounce;        // offset 0x34
+    // Starts at zero and receives the car frame position before camera dispatch. No direct reader found.
     ValVec3 eye;        // offset 0x40
     // TV camera target at carFrame.pos with optional shake. UpdateCameraOrientation aims from pose.pos.
     ValVec3 look_at;        // offset 0x4C
@@ -113,6 +114,7 @@ struct CamRec {
     // immediately.
     f32 lastFov;           // offset 0x194
     f32 headingEase;    // offset 0x198, eased weight for turning the trailing frame
+    // Physics chase smooths a signed direction. UpdateChaseCameraView saves the look-back flag as 0 or 1.
     f32 view_direction_state;           // offset 0x19C
     f32 focus_distance;           // offset 0x1A0
     ValMatrix saved;      // offset 0x1A4, the saved pose (GetCurrentNamedCamPose)

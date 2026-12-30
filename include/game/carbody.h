@@ -55,6 +55,7 @@ struct CbWheel {
     // Wheel spin rate for the draw angle correction. FillPacket packs the range [-100, 100] into a byte.
     f32 angularSpeed; // offset 0x0
     f32 rpm;         // offset 0x4
+    // Rotation in radians, stored before the solver angle wraps. Drawing adjusts it by angular speed.
     f32 angle;       // offset 0x8
     f32 suspensionTravel; // offset 0xC
     f32 v10;         // offset 0x10
@@ -92,6 +93,7 @@ struct CbJoint {
     // Upper swing bound in radians, pi/2 for matched joints. Swinging joints reflect and reverse spin at either bound.
     f32 limit;      // offset 0x14
     ValMatrix cur;       // offset 0x18
+    // Previous joint frame for drawing. The first valid update sets it equal to the new frame.
     ValMatrix prev;      // offset 0x48
     u8 valid;       // offset 0x78
     s32 state;      // offset 0x7C: CbJointState, stored as s32
@@ -101,6 +103,7 @@ struct CbJoint {
 
 // A loose part in the draw state (0x34 bytes): its frame and its bit in the model's part mask.
 struct CarDrawPart {
+    // Pose for a hanging or swinging part. Sinking moves the position and mirrored drawing flips X on a copy.
     ValMatrix frame;  // offset 0x0
     // Bit for this damage part. Drawing it with its own frame removes that bit from the remaining bone surface mask.
     u32 mask;    // offset 0x30
@@ -332,6 +335,7 @@ public:
     f32 speed;                   // offset 0x25D4
     // Normally velocity projected onto the car's Z axis. Applying packets sets it to the full speed magnitude.
     f32 forwardSpeed;                   // offset 0x25D8
+    // steerAmount moves toward this request at up to 7.5 per second if error times steerAmount is positive, else 15.
     f32 steerInput;                   // offset 0x25DC
     // SetThrottle stores the request. ResetBody and the loading wait clear it. OnGas tests for more than 0.5.
     f32 throttleInput;                   // offset 0x25E0
@@ -346,6 +350,7 @@ public:
     // Clutch after the drive limits. Copied for drawing and used to scale low-speed steering assist on the ground.
     f32 drive_clutch;                  // offset 0x25F8
     f32 requested_drive_throttle;                   // offset 0x25FC
+    // Pitch control. The dive test negates it and the airborne gravity adjustment uses its original sign.
     f32 pitchInput;                   // offset 0x2600
     f32 rollInput;                   // offset 0x2604
     // Throttle history for backfire. A drop over 0.2 clears it before the random test and the next blend.
@@ -366,6 +371,7 @@ public:
     f32 airTime;                   // offset 0x2618
     f32 air_speed;                   // offset 0x261C
     s32 groundedWheels;              // offset 0x2620: the number of wheels on the ground (0 while the car is in the air)
+    // At settle frame 7 with at least 0.3 seconds in air, clear the request before testing lift, heat and damage.
     bool jump_boost_pending;                    // offset 0x2624
     // Skips the air gravity scale during a jump boost. Three or more grounded wheels clear it.
     bool jump_boost_active;                    // offset 0x2625
@@ -397,6 +403,7 @@ public:
     // Sway subtracts 1.5 times the saved vector, then keeps 95% of its X plus 5% of local X and clears Y and Z.
     ValVec3 sway_accel;                   // offset 0x266C
     s32 ilpos;                   // offset 0x2678
+    // When set and no player is driving, the solver steers with 4 * steerAmount - 0.6 * yaw rate, clamped to -1..1.
     s32 steerYawDamping;         // offset 0x267C
     // Wii Remote input gives full pitch and roll gains. Other input quarters both and removes pitch lead.
     u8 remote_air_control;       // offset 0x2680
@@ -419,8 +426,10 @@ public:
     s32 crash_place;                   // offset 0x26A4
     // Time with speed below 0.5, drive throttle below 0.1 and brake above 0.9. More than two seconds sets stuck.
     f32 stuckTime;                   // offset 0x26A8
+    // Set after more than two seconds with speed below 0.5, drive_throttle below 0.1 and brake_input above 0.9.
     u8 stuck;                    // offset 0x26AC
     u8 pad26AD[0x26B0 - 0x26AD];
+    // Wheel whose rotation drives toe and camber offsets. A negative index skips the adjustment.
     s32 damaged_wheel;                   // offset 0x26B0
     RVec3 push;                  // offset 0x26B4
     // Effects mesh for body particles and aerials. An empty mesh name leaves it null. FreeFlappingParts releases it.
@@ -435,6 +444,7 @@ public:
     f32 light_scale;                   // offset 0x26CC
     f32 target_light_scale;                   // offset 0x26D0
     s32 placement_serial;                   // offset 0x26D4
+    // Placement time in physics seconds. Impact damage has a 3-second guard and the fallback stuck test waits 5.
     f32 placement_time;                   // offset 0x26D8
     f32 last_hit_time;                   // offset 0x26DC
     // Enables squish motion and bone deformation. It also gives the first draw damage value a minimum of 0.01.

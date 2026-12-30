@@ -108,6 +108,7 @@ public:
     u8 pad49C[0x4A0 - 0x49C];
     MenuEntry menu[64];      // offset 0x4A0
     UIContext animContexts[31];  // offset 0x6A0
+    // Dialogs play the popup sound, skip game time resume and pause, and focus the first eligible widget.
     u8 isDialog;             // offset 0xDE4
 };
 

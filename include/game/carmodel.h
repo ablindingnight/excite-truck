@@ -40,6 +40,7 @@ struct Gauge {
     Joint* bone;           // offset 0x0
     f32 min;               // offset 0x4
     f32 max;               // offset 0x8
+    // Two to eight value and needle-angle pairs. The gauge interpolates between adjacent entries in file order.
     GaugePair pairs[8];    // offset 0xC
     // When the gauge exists, count stops at the first missing numbered key or eight pairs. Fewer than two panic.
     s32 count;             // offset 0x4C
@@ -119,6 +120,7 @@ public:
     // LoadDetails reads "mirror" and may lower minLod. No code reads mirrorLod after the cap at numLods - 1.
     s32 mirrorLod;          // offset 0x14C
     s32 numBoneSurfs;       // offset 0x150
+    // Bone ranges and group masks. Range zero gets bit 0 if unclaimed. With no entries it covers every bone.
     BoneSurf boneSurfs[2];  // offset 0x154
     // Model handles by detail level. Uses drawModels here because the type S player model cannot be created.
     s32* models;            // offset 0x16C

@@ -8,6 +8,7 @@ struct WorldHitInfo {
     // Car index in a damage slot. A negative id skips the car lookup. The trailer pass is unused here.
     s32 id;              // offset 0x0
     f32 age;             // offset 0x4
+    // Hit car damage, or zero for a negative ID. This build skips trailer updates and dashboard rows for these hits.
     f32 damage;          // offset 0x8
     // Unused hit display value. Empty slots leave it untouched. No shipped event enables trailer hits or the HUD rows.
     f32 display_damage;  // offset 0xC
@@ -49,6 +50,7 @@ struct CamView {
     // Weather state 2 sets this to a quarter of flash for the sky and bolt. State 3 still flashes but clears this
     // value.
     f32 lightning;   // offset 0xD4
+    // The white flash uses half the first view's intensity. Lightning tint uses the current view at full scale.
     f32 flash;       // offset 0xD8
     // Y rotation of the lightning model. SetPlayerLightning takes the weather angle in case 2 and uses zero otherwise.
     f32 angle;       // offset 0xDC

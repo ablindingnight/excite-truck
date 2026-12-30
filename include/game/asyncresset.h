@@ -15,7 +15,9 @@ struct ResData {
 
 // One named, typed, CRC-checked entry inside a resource set's table of contents.
 struct ResEntry {
+    // Name from the resource table. Set and library lookups ignore case. The sample cache uses it too.
     char name[0x20];  // offset 0x0
+    // Four-character type from the file. Both load and stream lookups check it after matching the name.
     u32 type;         // offset 0x20
     // Resource info passed to data and stream callers. Header fixup swaps the word and keeps the low 16 bits.
     u32 info;         // offset 0x24
@@ -68,6 +70,7 @@ struct ResSetHeader {
     u32 unk1C;
     // Entry count for the table CRC and scans. A separate table of contents must report the same count.
     s32 resCount;      // offset 0x20
+    // Bytes to read from baseOffset. An external table must agree. The async buffer must fit offset plus size.
     s32 loadSize;      // offset 0x24
     u32 unk28;
     u32 tocCrc;        // offset 0x2C
@@ -99,6 +102,7 @@ public:
     ResSetHeader hdr;    // offset 0x68
     // Set reference count. Starts at one, can be replaced by the queued count and triggers removal or unload at zero.
     s32 refs;            // offset 0x9C
+    // Owned block for a synchronous set. Async loading leaves this null because the enclosing set owns the buffer.
     void* mem;           // offset 0xA0
     s32 fd;              // offset 0xA4 (first sector)
     // Link in the loaded set list. Insertion prepends the set and removal rewrites the link that led to it.
@@ -142,7 +146,9 @@ public:
     // Open reads bufSize bytes. Update subtracts the base offset from this size for validation.
     s32 fileSize;     // offset 0xC0
     s32 unkC4;
+    // Sector read buffer. The header starts at byte zero and any inline entries start at baseOffset.
     u8* buf;          // offset 0xC8
+    // Capacity rounded up to a multiple of 2048 bytes. Open uses this for the read size, ignoring the file size.
     s32 bufSize;      // offset 0xCC
 };
 

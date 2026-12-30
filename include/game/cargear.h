@@ -26,10 +26,12 @@ struct CarGear {
     // Added before clamping throttle. Zero unless shifting, +0.8 on a downshift above first or -1 on an upshift.
     f32 shift_throttle_adjustment;         // offset 0x4
     s32 request;    // offset 0x8: -10 for automatic
+    // Selected gear carried between updates. During the automatic shift cooldown it reverts to the current gear.
     s32 target;     // offset 0xC
     s32 prev;       // offset 0x10
     // Requests other than -10 and packets set gear directly. Automatic forward shifts test sinceShift and shiftTime.
     s32 gear;       // offset 0x14
+    // Automatic shifts between forward gears need over 0.25 seconds. Fixed requests bypass this timer.
     f32 shiftTime;  // offset 0x18
     // Automatic forward shifts wait over 0.5 seconds, or over 2.5 for a downshift back to prev.
     f32 sinceShift; // offset 0x1C

@@ -26,6 +26,7 @@ struct Item : BlockList<u16*, 4> {
     int InhibitsSkags(void) {
         return type == kXLRoadObject && GetUMatGlobalParams()->GetBool("road_inhibits_skags", 1);
     }
+    // Item kind (XLItemType). Only road objects flag a fan cell on-road and, if road_inhibits_skags is set, no-skags.
     u32 type;    // offset 0x8
     u8 on;       // offset 0xC
     Item* next;  // offset 0x10

@@ -167,11 +167,13 @@ typedef struct StreamTrack {
     s32 channels;    // 0x78  1 = one voice; otherwise left/right voices fed from interleaved data
     void *voices[2]; // 0x7C  AX voices (left, right)
     s16 *bufL;       // 0x84  voice buffers (bufL is also the allocation freed for both)
+    // Stereo right channel in the second half of the allocation. For mono this points just past the buffer.
     s16 *bufR;       // 0x88
     u32 physL;       // 0x8C  physical addresses of the voice buffers
     u32 physR;       // 0x90
     u32 bufSize;     // 0x94  bytes of interleaved data the voice buffers hold
     u32 voiceSize;   // 0x98  bytes per voice buffer
+    // About 50 ms of audio in bytes, rounded up to a multiple of 256. Silence recovery clears two chunks.
     u32 chunk;       // 0x9C
     u32 curRate;     // 0xA0
     // AX opens at 0x7FFF. The power-curve volume callback is installed but never called here.
@@ -215,6 +217,7 @@ typedef struct BinkFile8011 {
     u8 *bufTail;                  // 0x58 next byte to fill
     u32 dontClose;                // 0x5C
     u32 startOfs;                 // 0x60
+    // SetInfo stores the header size field plus 8 bytes. Reads subtract filePos and buffering subtracts bufPos.
     u32 fileSize;                 // 0x64
     u32 simulate;                 // 0x68 simulated read rate (bytes/s), 0 = off
     s32 simTime;                  // 0x6C
@@ -229,6 +232,7 @@ typedef struct BinkFile8011 {
 // reference only; the code here is written from this game's own instructions.
 // The status fields are volatile: the stream callbacks update them from interrupt context.
 typedef struct BinkIO8011 {
+    // Header reader. Offset 0 starts the file and -1 continues at the current position for the tables and index.
     u32 (*readHeader)(struct BinkIO8011 *io, s32 offset, void *dest, u32 size);                // 0x00
     u32 (*readFrame)(struct BinkIO8011 *io, u32 frame, s32 offset, void *dest, u32 size);      // 0x04
     u32 (*getBufferSize)(struct BinkIO8011 *io, u32 size);                                      // 0x08
@@ -276,13 +280,16 @@ typedef struct BinkIO8011 {
 
 // A Bink movie player (0x388 bytes). Only the fields named here are understood.
 typedef struct StreamPlayer {
+    // Display width after any doubling. Bundle sizing rounds up to a multiple of 16. Drawing uses the exact width.
     u32 width;                          // 0x00
+    // Display height after any doubling. Storage counts 16-row blocks. Drawing uses the exact height.
     u32 height;                         // 0x04
     // Frame count from the header. BinkNextFrame wraps to frame one when the current frame reaches this count.
     u32 numSets;                        // 0x08
     // One-based frame after GotoFrame. Requests for 0 and 1 both select the first frame.
     s32 curSet;                         // 0x0C
     s32 prevSet;                        // 0x10
+    // Playback rate numerator from the file header. The override stays off here. Zero gives 2000 ms for two frames.
     u32 fpsNum;                         // 0x14
     // Frame rate denominator from the header for timing and audio rate adjustment. The override stays disabled.
     u32 fpsDen;                         // 0x18
@@ -326,6 +333,7 @@ typedef struct StreamPlayer {
     u8 pad254[0x258 - 0x254];
     s32 decoded_frame_count;                         // 0x258  frames decoded
     s32 first_decode_time;                         // 0x25C
+    // Frame start in milliseconds. The first decode seeds the previous history slot one file frame earlier.
     s32 frameStart;                     // 0x260
     // Decode end time. timeframe adds the gap since this reading to between_frame_time and clears the reading.
     s32 frameEnd;                       // 0x264
@@ -338,6 +346,7 @@ typedef struct StreamPlayer {
     s32 slowest_frame;                         // 0x27C
     u32 slowest2_frame_time;                         // 0x280
     s32 slowest2_frame;                         // 0x284
+    // Audio running flag. Stall recovery toggles sound off and on only when this is set.
     s32 running;                        // 0x288
     s32 decode_video;                         // 0x28C
     u32 memUsed;                        // 0x290
@@ -394,6 +403,7 @@ typedef struct BinkAudio8011 {
     // Last sixteenth of a frame in bytes. Saved for the next overlap and excluded from the returned length.
     u32 overlapBytes;  // 0x0C
     u32 channels;      // 0x10
+    // Decoded samples. Later frames blend in the previous tail. The returned length excludes the new tail.
     s16 *output;       // 0x14
     s32 first;         // 0x18 no previous frame to overlap yet
     u32 numBands;      // 0x1C

@@ -19,6 +19,7 @@ int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten);
 struct AITarget : V2 {
     AITarget(void) {}
     f32 speed;          // offset 0x8
+    // Time horizon for target distance and throttle control. Passing blends it with the predicted time.
     f32 lookaheadTime;  // offset 0xC
 };
 
@@ -310,9 +311,11 @@ public:
     CarBody* body;         // offset 0x294
     CbWheel* wheels;       // offset 0x298
     SkillEntry* skill;     // offset 0x29C
+    // Collision score. Below 15 mph, a score over 100 resets to -200 and triggers stuck or pit handling.
     f32 stuck;             // offset 0x2A0
     // Connect sets this flag for AI updates and nearby-car queries. Init and Stop clear it.
     u8 connected;          // offset 0x2A4
+    // On an update frame, sleeping or paused drivers refresh their state and idle with full brake and zero throttle.
     u8 asleep;             // offset 0x2A5
     u8 held;               // offset 0x2A6
     // Thrown with a player behind, the car queues a spinout for wheel contact even if a random spinout starts at once.
