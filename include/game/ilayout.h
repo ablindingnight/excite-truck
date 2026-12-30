@@ -6,7 +6,9 @@
 
 // What every layout element has.
 struct ElemBase {
+    // Leaves name, position and anchor unset. The empty event queue keeps the editor's HitTest from running.
     ElemBase(void) {}
+    // Shares the name pointer and copies the position and justification when a layout element is copied.
     ElemBase(const ElemBase& o) : name(o.name), pos(o.pos), elemJust(o.elemJust) {}
     const char* name;  // offset 0x0
     V2 pos;            // offset 0x4
@@ -30,6 +32,7 @@ struct gArtSet;
 class ILayout {
 public:
     ILayout(void);
+    // Leaves removal from the editor and cleanup of layout data to the concrete Layout destructor.
     virtual ~ILayout(void) {}
     virtual TextElem* Find(const char* name) = 0;
     virtual ArtElem* FindArt(const char* name) = 0;

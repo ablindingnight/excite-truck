@@ -7,8 +7,11 @@
 // Indexable four-float value. Car physics uses it to read grip data and wheel
 // radii from MVec4 records.
 struct GVec4 {
+    // Writes nothing. Car physics fills its wheel vectors later; the garage zeroes its spin vector by memset.
     GVec4(void) {}
+    // Passes four scalars to Set in x, y, z, w order. Game code constructs populated vectors from MVec4 instead.
     GVec4(f32 a, f32 b, f32 c, f32 d) { Set(a, b, c, d); }
+    // Copies all four components, including w, through Set. No separate GVec4 copy call was found.
     GVec4(const GVec4& v) { Set(v.x, v.y, v.z, v.w); }
     // Stores the four arguments in x, y, z and w order.
     void Set(f32 a, f32 b, f32 c, f32 d) {
@@ -34,6 +37,7 @@ struct GVec4 {
         w = s.W();
         return *this;
     }
+    // Indexes from x without checking the range and returns a reference that can update the selected component.
     f32& operator[](int i) { return (&x)[i]; }
     f32 x, y, z, w;
 };

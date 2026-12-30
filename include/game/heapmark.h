@@ -16,6 +16,7 @@ public:
         heap1 = GetHeapUsedBytes(1);
         other = GetHeapMarkExtra();
     }
+    // Discards the saved heap readings without comparing them or reporting leaks.
     ~HeapMark(void) {}
 
     const char* name;

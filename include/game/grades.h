@@ -8,8 +8,10 @@
 // threshold at or below the score.
 class Grades {
 public:
+    // Leaves the grade thresholds and passing index unset. Contest calls Reset after member construction.
     Grades(void) {}
     Grades(ValueNode* table);
+    // Discards the grade values without resetting them or freeing a source table.
     ~Grades(void) {}
     void Load(ValueNode* table);
     int Find(int score);

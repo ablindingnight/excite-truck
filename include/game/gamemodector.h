@@ -4,6 +4,7 @@
 // zone). modeinl.cpp defines the out-of-line copy itself and does not include this.
 #include "game/gamemode.h"
 
+// Constructs the mode base without loading the arena or resetting race state.
 inline GameMode::GameMode(void) {}
 
 #endif

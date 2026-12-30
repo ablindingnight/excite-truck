@@ -69,6 +69,7 @@ void SetTextTransform(XformFn fn);
 // A font with its colour, alignment, scale and gap scale; the uiobjs styles, the profile screen and the E3 track picker
 // draw with it.
 struct GTextStyle {
+    // Leaves the font and style fields unset in the unused profile name controls.
     GTextStyle(void) {}
     // Looks up the named font and starts with color -1, alignment 9 and both scales at 1.
     GTextStyle(const char* name) {
@@ -84,6 +85,7 @@ struct GTextStyle {
         ReleaseGTextFont(font);
         font = 0;
     }
+    // Measures text with the style's gap scale, then multiplies by the style scale. Only unused name controls call it.
     f32 Width(const char* text) const { return CalculateTextWidth(font, text, gap_scale) * scale; }
     // Passes the text and position to DrawColoredText with the style's font, color, alignment, scale and gap scale.
     void Draw(const char* text, f32 x, f32 y, f32 z) const {

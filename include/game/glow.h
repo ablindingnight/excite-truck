@@ -5,6 +5,7 @@
 
 // A point of a gate or trigger zone.
 struct ZoneVec3 : ValVec3 {
+    // Leaves the point's coordinates unset until the gate or zone code fills them.
     ZoneVec3(void) {}
     // Builds a zone vector from the supplied x, y and z coordinates.
     ZoneVec3(f32 x_, f32 y_, f32 z_) {
@@ -18,8 +19,11 @@ struct ZoneVec3 : ValVec3 {
         this->y = y;
         this->z = z;
     }
+    // Forms a new point by adding corresponding coordinates. No game code uses this overload.
     ZoneVec3 operator+(const ZoneVec3& b) const { return ZoneVec3(x + b.x, y + b.y, z + b.z); }
+    // Unused subtraction operator. Forms a new point by subtracting b from this point one coordinate at a time.
     ZoneVec3 operator-(const ZoneVec3& b) const { return ZoneVec3(x - b.x, y - b.y, z - b.z); }
+    // Scales all three coordinates into a new point. Gate scaling uses interpolation and never calls this operator.
     ZoneVec3 operator*(f32 s) const { return ZoneVec3(x * s, y * s, z * s); }
 };
 
