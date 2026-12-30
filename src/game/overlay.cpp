@@ -842,6 +842,7 @@ void ResultsOverlay::DrawMenu(void) {
         items[0].x = SlideIn(elapsed, 0.0f);
         items[1].x = SlideIn(elapsed, kOverlayRestartDelay);
         items[2].x = SlideIn(elapsed, kOverlayReplayDelay);
+        // Apply each row's slide to both copies. Only the selected button gets a second pass behind its label.
         for (i = 0, item = items; i < 3; i++, item++) {
             if (item->index == 2) {
                 AreRivalsEnabled();

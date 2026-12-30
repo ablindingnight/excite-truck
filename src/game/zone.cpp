@@ -835,6 +835,7 @@ int CheckGateCrossing(ZoneCar* zone_car, int car) {
     b.SetXZ(gate->b);
     ab.x = a.x - b.x;
     ab.y = a.y - b.y;
+    // Add half the truck's width (gateWidth) to the nearer end's 0.65 extension. Ties favor B.
     int nearA = DistanceSquared2D(a, p) < DistanceSquared2D(b, p);
     f32 wa = nearA ? zone_car->gateWidth * 0.5f : 0.0f;
     f32 wb = !nearA ? zone_car->gateWidth * 0.5f : 0.0f;
@@ -865,6 +866,7 @@ int CheckGateCrossing(ZoneCar* zone_car, int car) {
             }
         }
     }
+    // For a ring, test the nose in 3D using half the original post spacing as the radius.
     if (r == 2 && gate->ring) {
         mid.Set(Lerp(gate->a.x, gate->b.x, 0.5f), Lerp(gate->a.y, gate->b.y, 0.5f), Lerp(gate->a.z, gate->b.z, 0.5f));
         ZoneVec3 at;

@@ -327,6 +327,7 @@ void DrawEscapeMenu(void) {
                 if (!IsEscapeMenuItemEnabled(i)) {
                     item.color = (item.color & 0xFFFFFF) | 0x80000000;
                 }
+                // Dim disabled art in the layout. Pulse a copy of the selected button so its stored size stays fixed.
                 GartElem* art = gEscapeLayout->FindGart(name);
                 if (art) {
                     if (!IsEscapeMenuItemEnabled(i)) {

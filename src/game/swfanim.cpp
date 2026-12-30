@@ -161,6 +161,7 @@ void SwfAnim::LoadFile(const char* name) {
     SwapWordLocal(&data->shapes);
     SwapWordLocal(&data->cxforms);
     SwapWordLocal(&data->frames);
+    // Rebase the four tables and every frame's item array. Leave zero extra offsets alone.
     data->textures = (Sw2Texture*)(base + (u32)data->textures);
     data->shapes = (Sw2Shape*)(base + (u32)data->shapes);
     data->cxforms = (Sw2Cxform*)(base + (u32)data->cxforms);
@@ -186,6 +187,7 @@ void SwfAnim::LoadFile(const char* name) {
             i++;
         }
     }
+    // Swap each frame count before walking its items, which each have two indices and six matrix words.
     for (u32 n = 0; n < data->numFrames; n++) {
         Sw2Frame* f = &data->frames[n];
         SwapHalf(&f->count);

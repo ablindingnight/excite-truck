@@ -538,6 +538,7 @@ int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
         }
         return 0;
     }
+    // With a staging buffer, only a full read reaches dst. The direct path can leave partial data there.
     s32 got;
     if (gMemcardAsyncBuffer) {
         if (size > 0x55730) {
@@ -550,6 +551,7 @@ int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
     } else {
         got = NANDRead(&file, dst, (u32)size);
     }
+    // Close on both paths. A close error changes the result only after a full read.
     if (got != size) {
         DebugPrint("rmemcard: NANDRead returns %d", got);
         NANDClose(&file);

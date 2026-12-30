@@ -433,6 +433,7 @@ void UpdateEfxCarData(void) {
         effect_car->model_flags = draw->model_flags;
         effect_car->placement_serial = draw->placement_serial;
         effect_car->i6C = model->color;
+        // Take contacts from the draw state and tire radii from the model. Bit 1 requires four grounded wheels.
         u32 flags = info->active != 0;
         int all = 1;
         for (int j = 0; j < 4; j++) {

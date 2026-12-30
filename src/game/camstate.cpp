@@ -66,6 +66,7 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     CarBody* car = c->car;
     MulVecM(&w, car->look_back ? &car->lookback_head_pos : &car->head_pos, &c->pose.rot);
     AddVec3(&c->pose.pos, c->pose.pos, w);
+    // Fade the ground normal's weight to zero at 30 degrees from the car's up axis.
     s32 material = 0;
     static f32 cosLimit = (f32)cos(DegToRad(30.0f));
     if (!GetGroundAtXZ(c->car->hint, &pos, &n, &material, c->carFrame.pos.x, c->carFrame.pos.z)) {
@@ -90,6 +91,7 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     PSVECCrossProduct(&c->pose.rot.y, &c->pose.rot.z, &c->pose.rot.x);
     PSVECCrossProduct(&c->pose.rot.x, &c->pose.rot.y, &c->pose.rot.z);
     Orthonormalize(&c->pose);
+    // Use raw Z bounce along the car and subtract 90 percent of smoothed Y bounce from the up-axis input.
     if (!c->reset) {
         ScaleVector(&c->smoothed_bounce, c->smoothed_bounce, 0.96f);
         bounce.Set(c->car->GetBounceX(), c->car->GetBounceY(), c->car->GetBounceZ());

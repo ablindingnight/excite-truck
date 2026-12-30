@@ -57,6 +57,7 @@ int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* ground_hint, cons
     ValVec3 p;
     s32 info;
     s16 local_hint[2];
+    // Build a unit ray from the screen center offsets, reversing screen Y along the camera's up axis.
     int halfW = gScreenWidth / 2;
     f32 depth = halfW / gProjectionScale;
     ScaleVector(&dir, cam->rot.z, depth);
@@ -68,6 +69,7 @@ int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* ground_hint, cons
     if (ground_hint == NULL) {
         ground_hint = local_hint;
     }
+    // Advance in steps of 10 until the first retreat. From then on, halve the step on every move in either direction.
     f32 step = 10.0f;
     f32 dist = step;
     int fail;

@@ -2286,6 +2286,7 @@ inline void FinishAnimation::Setup(void) {
         MakeIntCmd("place_bonus", &signal[0]),
         MakeIntCmd("grade", &signal[1]),
         MakeIntCmd("total_score", &signal[2]),
+        // Bind the place and suffix to just one layout. The other three pairs get empty strings.
         CreateCommandWithText("place", !multi && !ws ? place.Get() : ""),
         CreateCommandWithText("place_suffix", !multi && !ws ? suffix.Get() : ""),
         CreateCommandWithText("place_ws", !multi && ws ? place.Get() : ""),
@@ -3444,6 +3445,7 @@ inline void BetaCar::Reset(void) {
     f58 = 0.0f;
     maxBoosts = 1;
     meterObj->Init();
+    // Reset the timing of pending stunts before recycling them. The current stunt goes back as is.
     CarHud* car_hud = hud;
     SoundRoute pan;
     StuntIter it(&car_hud->pending, 0);

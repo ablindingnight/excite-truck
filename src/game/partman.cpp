@@ -389,6 +389,7 @@ void PartParams::Load(ValueNode* node) {
     angConst = node->GetFloat("Angular_constant", 0.0f);
     farDist = node->GetFloat("Far_distance", 1.0f);
     nearAlpha = node->GetFloat("Near_alpha", 0.0f);
+    // Either brightness key wins over color endpoints. Separate RGB settings come last.
     if (node->Has("Bright_ramp") || node->Has("Bright_constant")) {
         redRamp = greenRamp = blueRamp = node->GetFloat("Bright_ramp", 0.0f);
         redConst = greenConst = blueConst = node->GetFloat("Bright_constant", 0.0f);
@@ -409,6 +410,7 @@ void PartParams::Load(ValueNode* node) {
         blueRamp = node->GetFloat("Blue_ramp", 0.0f);
         blueConst = node->GetFloat("Blue_constant", 0.0f);
     }
+    // A tint override discards all three ramps and replaces the starting colors with the tint.
     if (node->Has("tint_override")) {
         ValVec3 tint = node->GetVec3Or("tint_override", ValV3(0.0f, 0.0f, 0.0f));
         redRamp = 0.0f;

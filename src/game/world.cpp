@@ -350,6 +350,7 @@ void WorldEndCommon(RaceSetup* setup) {
     UnloadRaceWallModel();
     ShutdownTrackObjects();
     ShutdownArenaMaster();
+    // Delete the world objects individually, then free both pointer arrays and clear the active world state.
     for (i = 0; i < gWorldObjectCount; i++) {
         delete gWorldObjects[i];
     }
@@ -375,6 +376,7 @@ void WorldEndCommon(RaceSetup* setup) {
     ClearTextureRemaps();
     UnloadTrackGrafForRace();
     ShutdownEfxSystems();
+    // The skip flag bypasses only OnWorldTeardown here. Racing lines and physics still shut down.
     if (!gSkipWorldLifecycleHooks) {
         OnWorldTeardown(setup);
     }

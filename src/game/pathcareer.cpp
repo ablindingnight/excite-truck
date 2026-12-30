@@ -89,6 +89,7 @@ SessionScreen* FilterAvailableCars(u32 flags) {
     }
     int maxPoints = GetMaxExcitePoints();
     limit = !all && !IsCareerDone(0);
+    // Size the list before filtering out locked cars, including space for each unlocked bonus chassis.
     n = 0;
     for (i = 0; i < GetUnlockableCount(); i++) {
         Unlockable* u = GetUnlockable(i);
@@ -106,6 +107,7 @@ SessionScreen* FilterAvailableCars(u32 flags) {
         n++;
     }
     SessionScreen* list = CreateChassisList(n);
+    // Flag special variants when all is set or when showAll is clear and the variant is unlocked.
     bool checkSpecial = !showAll;
     for (int j = 0; j < GetUnlockableCount(); j++) {
         Unlockable* w = GetUnlockable(j);

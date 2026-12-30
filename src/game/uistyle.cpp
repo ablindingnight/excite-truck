@@ -435,6 +435,7 @@ int CalculateStyleTextHeight(int style, const char* text) {
             else
                 top = 0;
         }
+        // A text font overrides the bitmap top extent, even when the alignment gives a top extent of zero.
         if (s->text_font) {
             if (s->alignment_flags & 8) {
                 if (s->height < 1.0f)
@@ -460,6 +461,7 @@ int CalculateStyleTextHeight(int style, const char* text) {
             else
                 bottom = 0;
         }
+        // Scale the lower text extent to the requested height when it is at least one, then use the larger Y offset.
         if (s->text_font) {
             f32 scale;
             if (s->height < 1.0f)

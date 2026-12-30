@@ -888,6 +888,7 @@ int JoinLeaveWidget::Key(int key) {
     int mine = owns ? ctrl : -1;
     int free = c->state == 1 ? ctrl : -1;
     switch (key) {
+    // If Escape reaches state 1, restore state 2 even when player 0 ends the roll call.
     case kKeyEscape:
         if (mine >= 0) {
             FocusGroup* g = &this->groups[mine];
@@ -907,6 +908,7 @@ int JoinLeaveWidget::Key(int key) {
             gRollCallResult = 0;
         }
         break;
+    // Once everyone is ready, only controller 0 can finish. Otherwise confirm a selection or join a free slot.
     case kKeyEnter:
         if (this->AllReady()) {
             if (ctrl == 0) {

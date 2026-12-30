@@ -3708,6 +3708,7 @@ void cftf081(f32 *a, f32 *w)
     y1i = x1i + x3r;
     y3r = x1r + x3i;
     y3i = x1i - x3r;
+    // Use the odd complex inputs for the second butterfly and apply w[1] only to the y5 and y7 pairs.
     x0r = a[2] + a[10];
     x0i = a[3] + a[11];
     x1r = a[2] - a[10];
@@ -3728,6 +3729,7 @@ void cftf081(f32 *a, f32 *w)
     y5i = wn4r * (x0r + x0i);
     y7r = wn4r * (x2r - x2i);
     y7i = wn4r * (x2r + x2i);
+    // Write the upper half first. In each half the last two complex outputs mix real and imaginary parts.
     a[8] = y1r + y5r;
     a[9] = y1i + y5i;
     a[10] = y1r - y5r;

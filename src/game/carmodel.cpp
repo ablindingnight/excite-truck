@@ -567,6 +567,7 @@ void CarModel::DrawDashboardOverlay(void) {
             bone_vectors[i].y = 0.0f;
             bone_vectors[i].z = 0.0f;
         }
+        // Scale the same offset by throttle, brake and one minus clutch. Bone 20 repeats the throttle offset.
         k.x = 0.0f;
         k.y = In(1.0f);
         k.z = In(5.0f);

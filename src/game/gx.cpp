@@ -662,6 +662,7 @@ void InitializeGraphicsSystem(void) {
     SetGxRenderFlags(0x17);
     SetBlendMode(kBlendAlpha);
     gGxDirtyBits = -1;
+    // Use one 640 by 448 I8 level for shadow alpha and clamp sampling at both edges.
     u32 n = GXGetTexBufferSize(0x280, 0x1C0, GX_TF_I8, GX_FALSE, GX_FALSE);
     SetMemAlignment(0x20);
     gShadowAlphaBuffer.buf = new ("shadow alpha mem") u8[n];
@@ -672,6 +673,7 @@ void InitializeGraphicsSystem(void) {
     InitializeBlurTexture();
     gGpHangTime = -1;
     UpdateSystemNow();
+    // Render the loading screen before clearing the black frame count and unblanking video.
     RegisterBackgroundTask(drIdle, "drIdle");
     RenderLoadingScreen();
     gBlackFrameCount = 0;

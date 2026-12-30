@@ -307,6 +307,7 @@ void FixupGround(GroundHeader* g) {
     int maxX = 0;
     int maxZ = 0;
     int i;
+    // Swap the tile data and find the minimum X and Z that will serve as the grid origin.
     for (i = 0; i < g->numTiles; i++) {
         GTile* t = &g->tiles[i];
         SwapWord(&t->base);
@@ -331,6 +332,7 @@ void FixupGround(GroundHeader* g) {
         }
     }
     DebugPrint("ground: grid %d,%d - %d,%d (%d x %d)", minX, minZ, maxX, maxZ, maxX - minX, maxZ - minZ);
+    // Index the 96 by 96 map relative to those minima. Later tiles win at duplicate coordinates.
     for (i = 0; i < g->numTiles; i++) {
         GTile* t = &g->tiles[i];
         if (t->x < gGroundTileOriginX || t->z < gGroundTileOriginZ || t->x - gGroundTileOriginX >= 96 ||

@@ -721,6 +721,7 @@ void LevelNode::Draw(void) {
     } else {
         UIHideGroup(index + 10);
     }
+    // Center the frame on the tile as it grows and shrinks. The highlight color goes to the label.
     if (sel) {
         f32 fx = x - sBigW / 2.0f;
         f32 fy = y + sBigH / 2.0f;
