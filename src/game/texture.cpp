@@ -582,6 +582,7 @@ const char* GetTextureName(s32 id) {
     return "(INVALID)";
 }
 
+// Copies the name with a 32-byte limit only for IDs in 0..511 with a positive reference count.
 void SetTextureName(s32 id, const char* name) {
     if (IsTextureIdInUse(id)) {
         SafeStrCopy(gTextureList[id].name, name, 32);
@@ -649,6 +650,7 @@ TexListEntry* AllocTexListEntry(void) {
 // Stripped from the DOL; only their strings remain.
 void TexGrab(void) { GamePanic("gxGrabTexture not supported"); }
 
+// Unused stub. Calls GamePanic for ID -1 and otherwise returns without grabbing a texture.
 void TexGrabOpaque(s32 id) {
     if (id == -1) {
         GamePanic("gxGrabOpaqueTexture: grabbing NULL texture");
@@ -732,6 +734,7 @@ TTHeader* CreateTextureHeader(int w, int h, u8 lods, u8 format, u16 zhint, u8 zm
     return header;
 }
 
+// Fixes up the mip 0 header and creates a scene texture with the supplied handle and texture kind.
 GXTex* LoadTextureMip0(void* res, UPtrInt data, s32 kind) {
     TTHeader* h = (TTHeader*)res;
     FixupTextureHeader(h, "mip0", 0, kind);
@@ -890,6 +893,7 @@ void ProcessTextureDiscards(TexCache* cache, s32 frame) {
     }
 }
 
+// Sets wait to -1 for polling, starts the mip 0 read into the load buffer and calls LogTextureEvent.
 static inline void StartMip0Read(TexCache* cache, MipLoad* load) {
     load->wait = -1;
     load->res->Load((u8*)load->mem, gTextureList[load->tex].mip0Bytes, 0);
@@ -933,6 +937,7 @@ static inline void DiscardMip(TexCache* cache, s32 id, s32 frame, MipLoad* load,
     }
 }
 
+// Returns 1 if DiscardMip queued the handle and freed the mip memory, or 0 if no discard slot was free.
 static inline int QueueTextureMipDiscard(TexCache* cache, s32 id, s32 frame, MipLoad* load) {
     int ok;
     DiscardMip(cache, id, frame, load, ok);

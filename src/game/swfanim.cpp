@@ -225,6 +225,7 @@ void SwfAnim::Update() {
     }
 }
 
+// Draws the current frame when animation data is present, without advancing the stored frame.
 void SwfAnim::Draw() {
     if (data) {
         DrawFrame(frame);

@@ -1373,6 +1373,7 @@ public:
     }
     virtual f32 Rate(const CarBody* race_car);
     virtual void Stop(const CarBody* race_car);
+    // Adds the rounded award value to the pending count only for ring awards.
     virtual void Award(f32 v, CarBody* rc, int kind) {
         if (kind == kAwardRings) {
             pending += Round(v);
@@ -1542,6 +1543,7 @@ inline f32 SpinTracker::Rate(const CarBody* race_car) {
     return r;
 }
 
+// Delegates crash collection to CountTracker only when spins is positive.
 inline void SpinTracker::Crash(const CarBody* race_car) {
     if (spins > 0) {
         CountTracker::Crash(race_car);
@@ -1659,6 +1661,7 @@ inline SpinTracker::SpinTracker(StuntFactory* h, int c) : CountTracker(h, c, 999
     grounded_time = 0.0f;
 }
 
+// Starts a close call counter with a 2.5f window, requests its own sound and clears the flags.
 inline CloseCallTracker::CloseCallTracker(StuntFactory* h, int c, CountSound* cs)
     : CountTracker(h, c, 2.5f, kStatCloseCall) {
     snd = CreateSoundDash("missflag.sfx", kSndClassCountdown, car, 0);

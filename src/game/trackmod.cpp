@@ -60,6 +60,7 @@ void DrawTrackModelTree(TNode* n);
 
 inline void CopyTrackVertex(TVtx* dst, const TVtx* src) { *dst = *src; }
 
+// Copies x, y and z into three consecutive floats. Only the unused multi-facing draw path calls this.
 inline void CopyVector3Components(f32* dst, const ValVec3& src) {
     dst[0] = src.x;
     dst[1] = src.y;
@@ -105,6 +106,7 @@ public:
             UpdateMatrixSlot(ctx, r->mtxSlot, &m);
         }
     }
+    // Calls GamePanic when the list already holds 16 or more rotations.
     void Check(void) {
         if (count >= 16) {
             GamePanic("trackmod: exceeded rotator limit");
@@ -204,6 +206,7 @@ public:
         data = d;
         id = i;
     }
+    // Hides a visible piece when the camera-to-face vector dotted with its Z axis is zero or positive.
     virtual void Update(MList* ctx) {
         if (IsMListPieceVisible(ctx, id) && !IsFaceFacingCamera(data)) {
             HideMListPiece(ctx, id);
@@ -369,6 +372,7 @@ public:
         set = 0;
     }
     virtual ~AmbientColorTMH(void) {}
+    // Stores the first data word as color and marks it set. Apply chooses ambient color from precipitation.
     virtual void Init(TObj* track_obj) {
         u8* d = GetTObjData(track_obj);
         color = *(u32*)d;
@@ -395,6 +399,7 @@ public:
         set = 0;
     }
     virtual ~ShadowColorTMH(void) {}
+    // Records the first data word as the shadow color and marks it set for Apply.
     virtual void Init(TObj* track_obj) {
         u8* d = GetTObjData(track_obj);
         color = *(u32*)d;
@@ -437,6 +442,7 @@ public:
         SwapWord(d + 8);
         SwapWord(d + 12);
     }
+    // Converts the low byte of the first data word to a 0..1 sun flare intensity and marks it set.
     virtual void Init(TObj* track_obj) {
         u8* d = GetTObjData(track_obj);
         value = (u8)*(u32*)d / 255.0f;
@@ -463,6 +469,7 @@ public:
         set = 0;
     }
     virtual ~FogColorTMH(void) {}
+    // Stores the first data word as the fog color and marks it set for Apply.
     virtual void Init(TObj* track_obj) {
         u8* d = GetTObjData(track_obj);
         color = *(u32*)d;
@@ -507,6 +514,7 @@ public:
         m.pos = track_obj->pos;
         DrawWholeModel(track_obj->model, &m);
     }
+    // Unused draw override. Rotates each model about Y by param1 times world time. RotList updates the live scene.
     virtual void Draw(TObj* list) {
         for (; list; list = list->next) {
             DrawObject(list);
@@ -575,6 +583,7 @@ public:
         faders = 0;
         list = 0;
     }
+    // Leaves the list for scene cleanup because kHandlerOwnsList is false.
     virtual ~XFaderTMH(void) {
         if (kHandlerOwnsList) {
             delete list;
@@ -854,6 +863,7 @@ void PointFacingTMH::Draw(TObj* list) {
 
 MultiFacingTMH::~MultiFacingTMH(void) { gxForgetTexture(tex); }
 
+// Unused draw override. DrawFacing selects one of 32 sprite views per object from the camera direction.
 void MultiFacingTMH::Draw(TObj* list) {
     for (; list; list = list->next) {
         DrawFacing(list);
@@ -916,6 +926,7 @@ void SunTMH::Swap(TObj* track_obj) {
 
 SunTMH::~SunTMH(void) { SetRenderLightColor(-1); }
 
+// Reads a color word followed by a direction vector at byte offset 4. Apply handles defaults and weather.
 void SunTMH::Init(TObj* track_obj) {
     u8* d = GetTObjData(track_obj);
     color = *(u32*)d;

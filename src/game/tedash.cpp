@@ -231,6 +231,7 @@ int IsBrushItemName(const char* name) { return ParsePrefixedInteger("brush", nam
 
 void SelectTedashObject(const char* name) { gTedashSelection = ParseObjectIndex(name); }
 
+// Unused Tedash command. Backdates the brush scan timer, advances the mode modulo four and clears the brush count.
 void NextTedashMode(const char* s) {
     gBrushRescanCooldown.last = -100.0f;
     gTedashMode = (gTedashMode + 1) % 4;
@@ -289,6 +290,7 @@ void SaveWorldModelFile(const char* name) {
     FileClose(&fd);
 }
 
+// Unused Tedash command. Looks up the material, clears gMemPanicIfDisabled and sets it to 1. Generates no map.
 void TedashGenerateWmap(const char* name) {
     GetUMat(gTedashMaterialIndex);
     MemAllowWhenDisabled();
@@ -753,6 +755,7 @@ void UpdateTerrainPainting(void) {
     }
 }
 
+// Unused Tedash drawing code. Shows the save label and selects Objects On only for layer 7.
 void DrawTedashPaintTexts(const char* label) {
     DrawTedashText(gTedashLayout->Find("save_matmap"), label);
     const char* t = AreTedashObjectsOn() ? "Objects On" : "Objects Off";
@@ -838,6 +841,7 @@ void UpdateRoadOpacityPage(void) {
     UpdateBrushSelector();
 }
 
+// Unused Tedash page. Draws the save and object labels, updates the brush selector and draws the layer dropdown.
 void UpdateMaterialMapPage(void) {
     DrawTedashPaintTexts("Save Material Maps");
     UpdateBrushSelector();

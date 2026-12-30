@@ -91,6 +91,7 @@ T* Rebase(T* off, u8* base) {
 }
 
 struct TreeSet {
+    // Deletes the copied near cells, frame cells and tree list in that order via SafeDelete.
     ~TreeSet(void) {
         SafeDelete(near);
         SafeDelete(frames);
@@ -117,6 +118,7 @@ struct TreeModel {
     s32 tris;
 
     void Load(const char* name);
+    // Forgets the texture and releases model info, clearing only the model pointer.
     void Release(void) {
         gxForgetTexture(texture);
         ReleaseModelInfo(model);
@@ -182,6 +184,7 @@ int IsTreeDynoNode(ValueNode* node) { return strcasecmp("dyno", node->GetName())
 
 int IsTreeDyno(ValueNode* node) { return IsTreeDynoNode(node); }
 
+// Finds the fan cell by x, z and size and prepends the tree cell to its linked list.
 void AddTreeCellToFanCell(s16 x, s16 z, s16 size, TCell* c) {
     FanCell* f = GetFanCell(x, z, size);
     c->next = f->head;
@@ -455,6 +458,7 @@ void LoadTreeListFile(void) {
 void FixFileArrayHeader(TFileArray<TCell>* a, u8* base);
 void FixTreeArray(TFileArray<TreeRec>* a, u8* base);
 
+// Rebases three arrays from the end of the file header, swaps only the matrix per tree and calls Swap on each cell.
 static inline void FixEntry(TListEntry* entry, u8* base) {
     FixTreeArray(&entry->list, base);
     FixFileArrayHeader(&entry->frames, base);
@@ -502,6 +506,7 @@ void FixTreeArray(TFileArray<TreeRec>* a, u8* base) {
 
 static inline bool Live(TCell* cell) { return cell->fade >= 0.0f; }
 
+// Sets tree Y to volume Y plus the stored drop only if the volume exists and current tree Y exceeds -2000.
 static inline void Settle(TreeRec* tr) {
     if (tr->vol && tr->mtx.pos.y > -2000.0f) {
         tr->mtx.pos.y = tr->vol->pos.y + tr->drop;
@@ -765,6 +770,7 @@ s32 TreePreloader::Size(void) {
     return n;
 }
 
+// Visits every tree type to add shadows, with the helper skipping types that lack a shadow or tree set.
 void TreePreloader::Load(void) {
     for (int i = 0; i < gTreeTypes.count; i++) {
         AddTreeShadowsOfType(&gTreeTypes[i]);

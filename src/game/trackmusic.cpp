@@ -109,12 +109,14 @@ void LoadTrackMusicFiles(void) {
     }
 }
 
+// Marks pre-race, post-race and race music loaded without checking the resource sets.
 void MarkRaceMusicLoaded(void) {
     gPreRaceMusicLoaded = 1;
     gPostRaceMusicLoaded = 1;
     gRaceMusicLoaded = 1;
 }
  
+// Clears the pre-race, post-race and race music loaded flags together.
 void ClearRaceMusicLoaded(void) {
     gPreRaceMusicLoaded = 0;
     gPostRaceMusicLoaded = 0;
@@ -150,6 +152,7 @@ long CountMp3Tracks(void) {
     return GetMp3TrackCount();
 }
  
+// Returns the current song index and advances modulo the shuffle count. Requires a nonempty shuffle.
 long NextRandomSong(void) {
     long value = gTrackMusicShuffle[gTrackMusicShuffleIndex];
     gTrackMusicShuffleIndex = (gTrackMusicShuffleIndex + 1) % gTrackMusicShuffle.count;
@@ -874,6 +877,7 @@ void OpenTrackMusicMenu(void) {
     gTrackMusicRandomAll = 0;
     SelectEventMusicCursor();
 }
+// Sets the music volume handle to 1.0f, clears primary-only sound and always calls ResumePhysics.
 void CloseTrackMusicMenu(void) {
     SetVolumeClamped(gTrackMusicVolumeHandle, 1.0f);
     ClearSoundPrimaryOnly();

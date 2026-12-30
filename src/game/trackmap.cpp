@@ -98,6 +98,7 @@ public:
     MapMarker(void) { Reset(); }
     ~MapMarker(void) {}
 
+    // Marks the marker inactive, clears its art and resets the picture index to -1 without changing position.
     void Reset(void) {
         active = 0;
         art = 0;

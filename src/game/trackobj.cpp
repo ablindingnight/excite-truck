@@ -198,11 +198,13 @@ struct SolBuilder {
 struct AnimSlot;
 
 struct ShadowRef {
+    // Starts with no shadow model handle (-1) and zero extend and cutoff distances.
     ShadowRef(void) {
         h = -1;
         extend = 0.0f;
         cutoff = 0.0f;
     }
+    // Releases the shadow model reference if the handle differs from -1. Other users can keep the model loaded.
     ~ShadowRef(void) {
         if (h != -1) {
             mrModelUnload(h);
@@ -1138,6 +1140,7 @@ void ResetTrackObjects(void) {
     }
 }
 
+// Calls LoadTrackObjects if the loaded check returns false, which it always does in this build.
 void EnsureTrackObjectsLoaded(RaceSetup*) {
     if (!IsTrackObjectsLoaded()) {
         LoadTrackObjects();
@@ -1294,6 +1297,7 @@ ValMatrix* AddSolObj(CollShape* shape, const ValMatrix* placement_frame, s32 eve
     return &obj->pose;
 }
 
+// Sorts static objects with nonnegative IDs, installs the physics collision table and clears the loading flag.
 void FinishTrackObjects(void) {
     CountAndSortStaticObjects();
     PhysTaskSetSolGroup(BuildStaticCollisionTable(&gTrackSolBuilder->head));
@@ -1774,6 +1778,7 @@ static inline void Unlink(StaticObject** pp, StaticObject* object) {
 
 inline StaticObject::~StaticObject(void) { Unlink(&gStaticObjectList, this); }
 
+// Skips one-sided objects and calls DrawModelMasked with mask -15 for the rest. The draw switch always returns 1.
 inline void StaticObject::Draw(void) {
     if (!one_sided && IsTrackObjDrawEnabled()) {
         DrawModelMasked(model, &frame, -1, -15);
