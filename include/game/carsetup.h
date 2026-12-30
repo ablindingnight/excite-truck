@@ -23,6 +23,7 @@ struct CarSetup {
     f32 collideCmHeight;  // offset 0x20
     // Center of mass height in meters, converted from cm_height in inches. Physics subtracts it from collideCmHeight.
     f32 cmHeight;         // offset 0x24
+    // Initial air drag area. StepCarBodies replaces its solver coefficient with a height term.
     f32 airDrag;          // offset 0x28
     // Rear share of drive torque. Each rear wheel gets half this value and each front wheel gets half the remainder.
     f32 torqueBalance;    // offset 0x2C
@@ -35,27 +36,38 @@ struct CarSetup {
     f32 torqueMax;        // offset 0x50
     // Peak power stored in watts from power_max in horsepower. The curve builder scales it and divides by 746.
     f32 powerMax;         // offset 0x54
+    // After torque RPM scaling, this is where the two torque curves meet. Equality uses the lower curve.
     f32 torqueRpm;        // offset 0x58
+    // Scaled by the power RPM factor to find torque at peak power and where extra falloff starts.
     f32 powerRpm;         // offset 0x5C
+    // Engine drag per RPM. The curve builder multiplies it by 1.3515152 before the torque calculation subtracts drag.
     f32 drag;             // offset 0x60
+    // Copied into CarElem for the gear shift calculations and the throttle cut above this RPM.
     f32 redline;          // offset 0x64
+    // RPM used to fit the lower torque curve at 30 percent of peak torque. Passed without either RPM multiplier.
     f32 idleSpeed;        // offset 0x68
+    // Multiplies the heat added during engine boost along with burnRate and boost_heat_factor. Heat is capped at 1.
     f32 ebHeat;           // offset 0x6C
+    // Scales the usingBoost force below top speed before the 60 to 140 mph blend from 2.4 to 0.6 times strength.
     f32 ebStrength;       // offset 0x70
     // Duration multiplier for both good landing boosts and drive boosts. The jb_time_factor setting defaults to one.
     f32 jbTime;           // offset 0x74
+    // Front sway rate, default 120 lbf per inch. Goes in the first component of sway_rates with zero in the second.
     f32 fsway;            // offset 0x78
+    // Rear sway rate, default 60 lbf per inch. Goes in the third component of sway_rates with zero in the fourth.
     f32 rsway;            // offset 0x7C
     WheelSetup wheels[4];  // offset 0x80
     // Tire grip starts at 1.5 times the clamped chassis value on load. The load curve uses 0.9 times grip.
     f32 grip;             // offset 0x110
     // Tire slip starts at twice the chassis value on load. The load curve uses a quarter of the tuned slip.
     f32 slip;             // offset 0x114
+    // Scales the 800 and 2000 lbf load points used to fit both grip and slip.
     f32 loadFactor;       // offset 0x118
     // Brake multiplier for each front wheel, initially 0.7. Each rear wheel uses one minus this value.
     f32 front_brake_bias;           // offset 0x11C
     // Each front wheel gets this times front_brake_bias and each rear wheel gets this times (1 - front_brake_bias).
     f32 brake;            // offset 0x120
+    // For a PCAR with control flag 0x20, weights the steering reduction from 35 to 100 mph.
     f32 speedSteering;    // offset 0x124
     // Steering lock in radians. The mass list uses its sine for the two front steering limits.
     f32 wheelLock;        // offset 0x128
@@ -64,16 +76,23 @@ struct CarSetup {
 
 // Handling multipliers edited by the garage tuning menu.
 struct TweakMul {
+    // Multiplies chassis mass before mass_factor. Stays at 1 because the garage never opens the tuning sliders.
     f32 mass;     // offset 0x0
     // Scales mx, my and mz. Reset sets 1. The mass_moment slider needs garage result 3, absent from the key map.
     f32 inertia;  // offset 0x4
     // Scales peak power and torque. Reset sets 1. The power slider needs an unmapped garage result of 3.
     f32 engine;   // offset 0x8
+    // Final drive multiplier for the unused gear_ratio slider. It stays at 1 and leaves individual ratios alone.
     f32 drive;    // offset 0xC
+    // Bump damping multiplier for all four wheels, fixed at 1 in normal play. Bump stops use separate settings.
     f32 bump;     // offset 0x10
+    // Multiplies all four rebound dampers after the axle factors. The unused tuning menu leaves it at 1.
     f32 rebound;  // offset 0x14
+    // Four-wheel spring multiplier, fixed at 1 in play. Resting anchors divide wheel load by the resulting rate.
     f32 spring;   // offset 0x18
+    // Multiplies grip before the two look factors are averaged into it. The unused grip slider leaves this at 1.
     f32 grip;     // offset 0x1C
+    // Slip multiplier before tire_slip_factor, fixed at 1 in play. The second tire fit uses a quarter of final slip.
     f32 slip;     // offset 0x20
 };
 

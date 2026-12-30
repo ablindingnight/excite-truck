@@ -23,6 +23,7 @@ public:
     int count;           // offset 0xC
     // Fallback handle for an unmatched id. It stays at -2 here, so a miss draws nothing.
     long current;        // offset 0x10
+    // Reverses the left and right U coordinates for a horizontal mirror. The cup event maps use mirror_mode.
     unsigned char flip;  // offset 0x14
 };
 

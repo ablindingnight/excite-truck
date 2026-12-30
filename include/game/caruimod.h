@@ -18,6 +18,7 @@ public:
     virtual void Exit(void);
     virtual void Draw(void);
 
+    // In a track scene or mode 0, tells the camera to use the control rectangle for distance and offsets.
     u8 active;  // offset 0x18
 };
 
@@ -54,6 +55,7 @@ public:
     char carName[0x20];   // offset 0x10
     // Pending car load. Load starts the wait if loaded[0] is set and backdates it otherwise. Update requires > 0.45 s.
     u8 pending;           // offset 0x30
+    // Time a car change was asked for. Loading starts 0.45 s later. With no car loaded it is -10000, so no wait.
     f32 requestTime;      // offset 0x34
     // Car name saved when requesting the .car file. Once ready, the model load and shine lookup use that saved name.
     char loadName[0x20];  // offset 0x38
@@ -78,6 +80,7 @@ public:
     s32 unkE0;            // offset 0xE0
     // Track scenes load the sky. Other scenes load a background only in mode zero. Both draw mask 2 for a valid handle.
     s32 bg;               // offset 0xE4
+    // showtile.tex for the circular floor drawn in mode 1. The screen releases it on destruction.
     s32 tex;              // offset 0xE8
     // Preview distance defaults to 6. An active view rectangle can override it using the smaller angular span.
     f32 dist;             // offset 0xEC

@@ -29,6 +29,7 @@ struct EfxCar {
     ValVec3 vel;     // offset 0x34
     // Direction of the draw velocity, zero when squared speed is at most FLT_EPSILON.
     ValVec3 dir;     // offset 0x40
+    // Reentry sparks need at least 1.5 s minus float epsilon. Fog checks for blinking below 3 s except in Crush.
     f32 turbo_time_left;      // offset 0x4C
     f32 speed;       // offset 0x50
     f32 drive_throttle;         // offset 0x54
@@ -36,6 +37,7 @@ struct EfxCar {
     // Read by the smoke and fire effects. Shipped events never set 11 or 12; the ground fire manager stays null.
     s32 damage_state; // offset 0x5C
     s32 model_flags;         // offset 0x60
+    // A change since the last skid update resets all four skid slot types to -1 before the new serial is saved.
     s32 placement_serial;         // offset 0x64
     // Effects bits are 1 for active, 2 for all wheels grounded, 4 for impairment and 8 for damage. Bit 8 skips lights.
     u32 flags;       // offset 0x68

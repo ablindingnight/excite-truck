@@ -24,6 +24,7 @@ struct Corner {
     void Stop(void);
 
     Corner* next;  // offset 0x0: the body's list (RigidBody::contacts)
+    // Body-local contact point. Both ground and polygon tests rotate it and add the owning body's position.
     RVec3 pos;     // offset 0x4
     f32 spring;    // offset 0x10
     f32 friction;  // offset 0x14

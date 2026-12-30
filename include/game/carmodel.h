@@ -155,6 +155,7 @@ public:
     s32 color;              // offset 0x3EC
     // Suspension model drawn with the car state and wheels. The xray_model setting defaults to xray.mod.
     struct XraySusp* xraySusp;  // offset 0x3F0
+    // Enables the dashboard steering wheel by default. Only a PCAR reads the draw_player_wheel option.
     bool drawWheel;           // offset 0x3F4
     // First LOD within its distance limit, falling back to the last. The view car caps the result at 1 even above
     // minLod.
@@ -165,12 +166,15 @@ public:
     ShadowLod shadows[16];  // offset 0x400
     // Loaded shadow count. Search runs backward by distance. The target car also needs the view's shadow flag.
     s32 numShadows;         // offset 0x480
+    // First shadow model's radius plus the length of its center vector. Added to body shadow height before scaling.
     f32 shadowRadius;       // offset 0x484
     // Optional effects model. A handle of -1 skips it. LOD 2 uses only the suspension mask and higher indices skip it.
     s32 efxModel;           // offset 0x488
     s32 facingPos;          // offset 0x48C
     s32 facingNeg;          // offset 0x490
+    // Number of bone vectors for the effects mesh draw, taken from meshPoints starting at index 1.
     s32 numEfxBones;        // offset 0x494
+    // Mask for the scaled effects mesh at LOD 0 or 1 with flag 0x20 clear. Other effects draws use suspGroupMask.
     u32 groupMask;          // offset 0x498
     u32 suspGroupMask;      // offset 0x49C
     // Model and shadow frame. Set scales the rotation axes by k when abs(k - 1) exceeds FLT_EPSILON.

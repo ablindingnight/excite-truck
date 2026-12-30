@@ -66,6 +66,7 @@ struct IdealLineRes {
     IdealPoint* start;   // offset 0x20
     ResExt* ext;         // offset 0x24
     LineInfo* blips;     // offset 0x28: the line's tuning (lineinfo.cpp)
+    // Number of relocation offsets. A swapping load swaps them, then swaps and rebases each word they point to.
     s32 nrelocs;         // offset 0x2C
     u32 relocs[1];       // offset 0x30
 };

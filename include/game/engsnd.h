@@ -45,12 +45,15 @@ public:
     static void StartFadeTask(void);
     virtual void Update(int muted);
 
+    // One slot per loaded engine sound. A failed sound creation rolls back count so the next sample reuses the slot.
     EngineSample samples[6];  // offset 0x4
     s32 count;                // offset 0x13C
     CarBody* car;             // offset 0x140
+    // Base volume when any view targets this car. Otherwise it gets 90 percent. Muting overrides both.
     f32 focusVolume;          // offset 0x144
     f32 otherVolume;          // offset 0x148
     f32 rpmFactor;            // offset 0x14C
+    // Engine RPM scaled by rpm_factor. Drives the RPM window and pitch relative to each sample's sample_rpm.
     f32 rpm;                  // offset 0x150
     // Each update closes 5% of the gap to one. The sample volume multiplier is 0.5 plus half this value.
     f32 fadeIn;               // offset 0x154

@@ -27,6 +27,7 @@ struct RPacket;
 // A volume's draw state in the frame buffer (CollVolume::FillDrawState writes it); the
 // kinds that draw more add to it.
 struct PhobPose {
+    // Frame to draw: prev blended toward world by the physics tick fraction, or world itself at a fraction near 1.
     ValMatrix mtx;  // offset 0x0
     s16 hint;       // offset 0x30
 };

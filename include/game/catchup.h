@@ -7,7 +7,9 @@
 struct Motion {
     f32 p1;  // offset 0x0
     f32 v1;  // offset 0x4
+    // Follower acceleration in the catch-up equation. Follow orders use 0.5 plus the requested speed minus car speed.
     f32 a1;  // offset 0x8
+    // Target position. Follow orders put the lead car at zero and the follower at minus the gap.
     f32 p2;  // offset 0xC
     // Lead car speed in the interlude. The only caller sets a2 to zero, so the stopped copy is never used.
     f32 v2;  // offset 0x10

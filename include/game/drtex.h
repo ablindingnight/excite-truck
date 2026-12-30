@@ -33,12 +33,15 @@ enum TexFormat {
 struct GXTexDesc {
     // Texture creation dispatches on the low seven bits of the header format. The ROM font sets 0x48 directly.
     u32 format;      // offset 0x0
+    // For raw textures, 3 makes a render target, in MEM2 if that heap has any size. Other modes use supplied data.
     u32 mode;        // offset 0x4
     u32 flags;       // offset 0x8 (never read)
     u32 zhint;       // offset 0xC
+    // Mask 1 selects S repeat and mask 2 selects T repeat. Clear bits clamp. The alpha texture uses the same settings.
     u32 wrap;        // offset 0x10
     // Depth mode from the texture header. Bits 0 and 1 set test and write flags 4 and 2. Exactly 7 also sets flag 8.
     u32 zmode;       // offset 0x14
+    // With mask 2 clear, both filters are forced to nearest, including on the alpha texture. Mask 4 sets flag 0x40.
     u32 texFlags;    // offset 0x18
     u8 alpha_ref;        // offset 0x1C
     // Mipmapping requires more than two levels. For mipmapped gen_waterd.tex the generic path uses four locally.
