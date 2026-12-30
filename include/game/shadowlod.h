@@ -7,6 +7,7 @@
 struct ShadowLod {
     // Model handle for drawing a shadow volume. Car and wheel cleanup unload their own LOD handles.
     s32 model;  // offset 0x0
+    // Car shadows store the distance and square it during selection. Wheel shadows store the squared distance.
     f32 dist;   // offset 0x4
 };
 

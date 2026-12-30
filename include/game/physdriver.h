@@ -126,6 +126,7 @@ public:
     u8 pad69[0x6C - 0x69];
     // steer_left binding. A press decreases steer on the digital path. The axis path subtracts left from right.
     DButton steerLeftButton;    // offset 0x6C
+    // steer_right binding. A press adds to steer on the button path. The axis path takes right minus left.
     DButton steerRightButton;    // offset 0x7C
     // Primary throttle binding. The digital fallback can drive throttle while the press test still uses this one.
     DButton throttleButton;    // offset 0x8C
@@ -175,6 +176,7 @@ public:
     bool freeShift;   // offset 0x341: option free_shift; gears come from the freeG buttons directly
     bool steering_gain_boost;        // offset 0x342: pad flag 8: linear steering times 1.5; never set (no pad has it)
     bool linear_steering;        // offset 0x343: input kind 4 or pad flag 2 or 8; skips the curve. Never set
+    // Set even if reading the pad fails. Axis steering then uses dead zone and overshoot without the two curves.
     bool is_wii_remote;  // offset 0x344
     bool digThrottle;  // offset 0x345: option digital_throttle; cleared when the player has pedals
     bool digBraking;  // offset 0x346: option digital_braking; cleared when the player has pedals

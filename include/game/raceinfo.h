@@ -22,6 +22,7 @@ struct RaceInfo {
     f32 time;             // offset 0x10
     // Player count at overlay initialization. Sets the viewport count and bounds the player loops.
     s32 numPlayers;       // offset 0x14
+    // View count for this overlay pass. More than two views select the narrow projection, regardless of player count.
     s32 numViews;         // offset 0x18
     s32 player;           // offset 0x1C
     // Per-player overlay flags. The intro clears masks 0x87 and 0x600 before drawing the active overlay.

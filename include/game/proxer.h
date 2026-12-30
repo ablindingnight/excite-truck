@@ -23,6 +23,7 @@ struct Pair {
     void GetRelativeVelocity(int car, V2* out);
     void SetPos(const struct CarRec* a, const struct CarRec* b);
 
+    // Overlap with |dy| below two league car lengths after any lap correction. Close pairs skip the time estimate.
     u8 close;    // offset 0x0
     // Process sets 123. Only non-close pairs sharing a section bit can get a closing time or the fallback 8.
     f32 time;    // offset 0x4
@@ -34,6 +35,7 @@ struct Pair {
     // Priority for car b in Compare. A shared section is required. Close pairs flag both cars, otherwise direction
     // matters.
     u8 bFlag;    // offset 0x10
+    // Higher car index in the pair. Viewing from this car reverses relative position and velocity unless it is flipped.
     s32 b;       // offset 0x14
     f32 dist2;   // offset 0x18
     V2 dpos;     // offset 0x1C
@@ -83,6 +85,7 @@ public:
     s32 key;      // offset 0x4
     Pair* pairs;  // offset 0x8
     s32 stride;   // offset 0xC
+    // One record per car at intervals of stride bytes. Each record has room for three pair pointers per car.
     u8* recs;     // offset 0x10
     f32 lapLen;   // offset 0x14
 };

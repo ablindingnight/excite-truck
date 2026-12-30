@@ -98,6 +98,7 @@ public:
     }
 
     f32 pitch;        // offset 0x4
+    // Cull requires volume above 0.05 for playing sounds outside class 0. The distance gain calculation caps it at 1.
     f32 volume;       // offset 0x8
     // Create2D or Create3D supplies the device sound. A null result leaves the length at zero.
     Sound* dev;       // offset 0xC
@@ -124,6 +125,7 @@ public:
     // Stop request for Step. Starts set. Play, PlayLoop and Restart clear it. Stop sets it.
     u8 stop;          // offset 0x4A
     u8 loop;          // offset 0x4B
+    // Restart request. In device state 1, Step clears it and stops the device if neither stop nor pause takes priority.
     u8 restart;       // offset 0x4C
     u8 volumeDirty;   // offset 0x4D
     u8 pitchDirty;    // offset 0x4E

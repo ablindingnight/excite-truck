@@ -14,6 +14,7 @@ struct XPoint {
 // Typed extension linked from IdealLineRes. Its payload can be read as words,
 // floats or a point table with a count, cell size and width.
 struct ResExt {
+    // Selects the swap routine. Type 1 supplies the ideal line offset. Unknown types call GamePanic on swap.
     u32 type;      // offset 0x0
     ResExt* next;  // offset 0x4
     union {

@@ -260,6 +260,7 @@ public:
     virtual int HandleKey(int key);
     virtual int WantsKey(int key);
     virtual int Frame(void);
+    // Menu entry ID from x + 1000 * y. Pressing the button writes this ID to the window's focus slot.
     int token;                   // 0x260
     // Points to the window's menu cursor. A primary press selects this button by writing its token through the pointer.
     int* focus;                  // 0x264
@@ -410,6 +411,7 @@ public:
     int* watched;                // 0x24C
     // Fallback frame for pulse and image modes, scrolling speed for strips and text.
     int index;                   // 0x250
+    // Color from param1 for scrolling rectangles, moving text and solid fills. All picture draws pass -1U.
     unsigned int color;          // 0x254
     // Text to scroll or an art name. Image changes compare only the first 31 characters, ignoring case.
     const char* text;            // 0x258
@@ -689,6 +691,7 @@ public:
     const char** choices;        // 0x2B8
     // Window menu cursor. A matching token lets the control handle keys and gives its canvas a black background.
     int* focus;                  // 0x2BC
+    // Menu ID x + 1000 * y. Matching focus enables key handling and selects the arrow frames in Draw.
     int token;                   // 0x2C0
 };
 

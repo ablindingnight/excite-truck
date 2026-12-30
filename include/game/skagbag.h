@@ -13,6 +13,7 @@ struct SkagPoint {
     SkagPoint(void);
     f32 x;         // offset 0x0
     f32 y;         // offset 0x4
+    // Point ID kept when copying a point between bags. Used for all six object lists and passed on when drawing.
     u16 id;        // offset 0x8
     u16 quad;      // offset 0xA
     ObjList* slots[6];  // offset 0xC

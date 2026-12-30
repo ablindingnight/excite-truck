@@ -7,6 +7,7 @@
 // One car in the final standings (0x14 bytes).
 struct RaceResultEntry {
     s32 driver; // 0x0
+    // Race and Zone copy the deity place. Crush uses the zero-based car index and rings use 1. The -1 path is dead.
     s32 place;  // 0x4
     s32 score;  // 0x8
     s32 aC;
@@ -21,6 +22,7 @@ struct RaceStandings {
     s32 player_count;    // offset 0x4
     s32 races;   // offset 0x8
     u8 isRingChallenge;  // offset 0xC
+    // Awards and achievement commits require this set and unfinished clear. Otherwise AchievementsClearRace runs.
     u8 leader_done; // offset 0xD
     u8 unfinished;  // offset 0xE: a player is still racing (deity), then the race was aborted (gameloop)
     RaceResultEntry entries[kRaceCarSlots];  // offset 0x10

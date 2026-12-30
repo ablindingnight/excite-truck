@@ -36,6 +36,7 @@ public:
     signed long used;      // offset 0x8
     signed long rows;      // offset 0xC
     signed long visible;   // offset 0x10
+    // Byte stride between rows. Each column adds its width plus one byte to the stride.
     signed long rowSize;   // offset 0x14
     signed long* widths;   // offset 0x18
     signed long* offsets;  // offset 0x1C

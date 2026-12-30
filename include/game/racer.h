@@ -11,8 +11,10 @@
 // CreateRaceCars sets the car definition, slot and starting state. CarModel adds the model,
 // colour and wheel radii before passing the record to physics.
 struct CarDesc : RigidDesc {  // kind: 'PCAR' for a player's car; size: sizeof(CarDesc)
+    // Initial respawn copied into the car's block. Mode starts at zero, but driver connection clears manualStart.
     Respawn start;     // offset 0x18
     CarDef def;        // offset 0x68
+    // Car slot shared by the body and model. The model uses instance zero when the driver index is negative.
     s32 index;         // offset 0xE0
     s32 lodModel;      // offset 0xE4
     s32 color;         // offset 0xE8

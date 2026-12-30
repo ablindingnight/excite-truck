@@ -23,6 +23,7 @@ public:
 
     CarIconTable* icons;  // offset 0x18
     s32 icon;         // offset 0x1C
+    // Both record screens skip drawing the car icon until a record has been selected for display.
     u8 visible;       // offset 0x20
     u32 color;        // offset 0x24
     gArtSet* art;          // offset 0x28

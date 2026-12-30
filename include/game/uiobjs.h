@@ -79,7 +79,9 @@ public:
         return -1;
     }
 
+    // Each entry holds a file, art reference and frame. Cleanup drops the art references before clearing the count.
     FixedSimpleArray<UIImageDef, 32> images;  // offset 0x4
+    // Each named font owns a style until cleanup. No game code calls GetStyle or SetStyle.
     FixedSimpleArray<UIFont, 32> fonts;    // offset 0x910
     // Named UI sounds with a loop flag and individual volume. The destructor deletes the sound objects.
     FixedSimpleArray<UISound, 32> sounds;  // offset 0xD9C

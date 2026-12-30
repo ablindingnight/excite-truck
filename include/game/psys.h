@@ -71,6 +71,7 @@ public:
     PAnchor* anchors;   // offset 0x4C
     PLink* links;       // offset 0x50
     f32 dt;             // offset 0x54
+    // Ground plane origin. Collision uses height along up from here minus the particle radius.
     RVec3 org;          // offset 0x58
     RVec3 up;           // offset 0x64
 };

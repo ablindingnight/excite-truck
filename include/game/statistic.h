@@ -34,7 +34,9 @@ public:
     u8 has_default;     // offset 0x10
     u32 default_value;  // offset 0x14
     StatEntry* entry;   // offset 0x18
+    // Working value for this difficulty. RealStatistic reads the bits as a float and IntStatistic as a signed integer.
     u32 value;          // offset 0x1C
+    // SetRaw makes HasValue true before commit. Commit clears this even for the null entry and Revert clears it too.
     u8 dirty;           // offset 0x20
 };
 

@@ -60,6 +60,7 @@ public:
     // teardown.
     Mixer* mixer;               // offset 0x90
     GameSound* oneShots[0x20];  // offset 0x94
+    // Count stays zero because nothing adds one-shots. ReapOneShots would remove stopped sounds and shift the rest.
     s32 numOneShots;            // offset 0x114
 };
 

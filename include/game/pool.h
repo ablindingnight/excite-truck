@@ -19,6 +19,7 @@ public:
     u8 panic;          // offset 0x4
     u8 external;       // offset 0x5
     const char* name;  // offset 0x8
+    // Base of the block storage. The free list starts here and the destructor frees only storage allocated by the pool.
     u8* mem;           // offset 0xC
     void** free;       // offset 0x10
     s32 elemSize;      // offset 0x14

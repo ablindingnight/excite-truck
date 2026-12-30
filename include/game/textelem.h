@@ -21,6 +21,7 @@ struct TextElem : ElemBase {
     // Text alignment flag mask parsed from the layout 'just' string via gJustNames.
     u32 just;             // offset 0x14
     u32 color;            // offset 0x18
+    // Text from default_text, falling back to XXX BADTEXT XXX. Used for default drawing and the zone miss message.
     const char* defText;  // offset 0x1C
 };
 

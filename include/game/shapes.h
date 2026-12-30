@@ -275,6 +275,7 @@ public:
     OrientedBoxShape(const ValMatrix* a, const RVec3& c, CollVolume* b, f32 s0, f32 s1, f32 hx, f32 hy, f32 hz);
     virtual void UpdatePosition(void);
     virtual ValMatrix* GetPose(void);
+    // Box center in frame coordinates. UpdatePosition rotates this offset and adds the frame position to get pose.pos.
     RVec3 centre;        // offset 0x38
     ValMatrix pose;           // offset 0x44: its own copy of the frame's rotation, and (0x68) its world centre (GetPose)
 };
@@ -313,6 +314,7 @@ public:
 
 // A bounding plane: unit normal plus distance.
 struct PolyPlane {
+    // Local plane normal. The sphere test adds the absolute velocity along it to the signed center distance.
     ValVec3 n;  // offset 0x0
     f32 d;  // offset 0xC
 };
@@ -410,6 +412,7 @@ public:
     // Gates collision tests and car hits. On change SetStaticCollEnabled tries to queue event 0xC before the store.
     u8 enabled;                  // offset 0x40
     u8 pad41[0x44 - 0x41];
+    // Previous head of the static collision list. The table builder follows the links from newest to oldest.
     StaticCollObject* next;  // offset 0x44
     ValueNode* node;         // offset 0x48: its parameters (0: built from file data)
 };

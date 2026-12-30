@@ -21,6 +21,7 @@ struct ImpRec;  // one pending impulse (rigid.cpp)
 
 // A rigid body's description: mass and the inertia diagonal after the BodyDesc head (Init passes them to SetMass).
 struct RigidDesc : BodyDesc {
+    // RigidBody::Init treats this as pounds. The car divides its setup mass by kPound before passing it in.
     f32 mass;  // offset 0x8
     f32 ix;    // offset 0xC
     f32 iy;    // offset 0x10
@@ -60,6 +61,7 @@ public:
     void UpdateCell(void);
     const RVec3* Vel(void);  // inline, defined in ball.cpp after its first use
     f32 Mass(void) const { return mass; }
+    // Head of the contact corner list. AddBodyCorner pushes onto the front and body updates call Hit on each corner.
     Corner* contacts;  // offset 0xD0
     f32 mass;           // offset 0xD4
     RVec3 inertia;      // offset 0xD8

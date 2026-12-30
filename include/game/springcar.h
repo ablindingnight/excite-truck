@@ -44,6 +44,7 @@ public:
     f32 entrySpeed;    // offset 0xC
     f32 targetSpeed;  // offset 0x10
     f32 dist;         // offset 0x14
+    // Elapsed time since the wall was claimed or set again by the same shape. Drives the ramp and the release delay.
     f32 time;         // offset 0x18
     f32 ramp;         // offset 0x1C
     CollShape* owner;   // offset 0x20

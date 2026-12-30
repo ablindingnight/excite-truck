@@ -17,6 +17,7 @@ struct RecPath {
 // A loaded path file: the path count, then the paths.
 struct PathFile {
     s32 count;         // offset 0x0
+    // Variable-length path table in the resource. The follower starts on entry zero when the file has any paths.
     RecPath paths[1];  // offset 0x4
 };
 

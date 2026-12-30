@@ -19,10 +19,12 @@ namespace {
 struct ResultsScreen {
     s32 state;               // offset 0x0
     f32 start;               // offset 0x4
+    // After the results delay, allows the race overlay to draw. A bonus skip or the time-left event clears it.
     u8 accept_skip;                   // offset 0x8
     u8 continue_pressed;                   // offset 0x9
     u8 padA[2];
     ArtAnimManager* layout;  // offset 0xC
+    // Set when skipping the time bonus. Hides the time left and bonus title and prevents a second skip.
     u8 noBonus;              // offset 0x10
     u8 pad11[3];
 
