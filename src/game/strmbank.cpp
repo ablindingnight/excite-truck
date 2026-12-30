@@ -57,7 +57,7 @@ void FreeStreamBankManager(void) {
 
 int LoadStreamBank(const char* name) { return gStreamBank->LoadBank(name); }
 
-// Passes the bank ID to the current stream bank's unload method between two DebugPrint calls.
+// Calls the null stream bank's empty unload method. Both DebugPrint calls are silent.
 void UnloadAudioBank(s32 bank) {
     DebugPrint("+StrmUnloadBank");
     gStreamBank->UnloadBank(bank);

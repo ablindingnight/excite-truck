@@ -376,7 +376,7 @@ void ResetPhysReplay(void) {
     gReplayEventArgument = 3;
 }
 
-// Calls DebugPrint and allocates a disabled Replay. Enabling it after the race leaves packet playback off.
+// Allocates a disabled Replay after a silent DebugPrint call. Enabling it leaves packet playback off.
 void CreateReplay(void) {
     DebugPrint("replay: done creating");
     gPhysicsReplay = new ("ReplayPacketQueue::recording") Replay;

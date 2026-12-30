@@ -1249,7 +1249,7 @@ inline const char* KioskDeadDriverOverlay::GetName(void) { return "KioskDeadDriv
 
 inline const char* InterludeOverlay::GetName(void) { return "InterludeOverlay"; }
 
-// Marks pre-race done unless this is long intro mode and clears the intro drawing completion flag.
+// Unused pre-race overlay. Would set done outside long intro mode and clear the intro drawing completion flag.
 inline void ArenaPreRaceOverlay::Reset(void) {
     done = !IsLongIntroMode();
     intro_draw_finished = 0;

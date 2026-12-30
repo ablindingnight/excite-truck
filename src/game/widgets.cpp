@@ -958,7 +958,7 @@ void IntArrowBtn::Step(void) {
             *watched = low;
     }
 }
-// Stores the viewport and direction for Step. No pointer presses enter the queue to activate the arrow.
+// No US layout builds a scroll bar. Stores the viewport and direction for the arrow step.
 ScrollBtn::ScrollBtn(int x, int y, ListViewport* state, int direction, gArtSet* handle)
     : UIArrowButton(x, y, handle) {
     this->direction = direction;
@@ -3213,7 +3213,7 @@ int BottomBar::Count(void) {
 int BottomBar::GetGroup(int index) {
     return groups[index];
 }
-// Watches four selection bytes when supplied and always watches one byte of the window-open flag.
+// No US layout builds a bar tab. Would watch the optional selection and the window-open flag.
 BarTab::BarTab(int x, int y, void* model, int* watched)
     : BottomBar(x, y, (const StringList*)model, watched), watched(watched) {
     if (watched) AddNotify(0, watched, 4);
@@ -4119,7 +4119,7 @@ ControlButton::ControlButton(UIDesc* desc) : UIWidget(desc) {
     if (!(FAbs(x) <= FLT_EPSILON && FAbs(y) <= FLT_EPSILON && FAbs(z) <= FLT_EPSILON))
         SetRotation(x, y, z);
  }
- // Deletes the matrix only if owned, forgets any remaining image and clears the image pointer.
+ // No US control button owns a rotation matrix. Forgets any remaining image and clears its pointer.
  ControlButton::~ControlButton(void) {
      if (owned) DeleteUIContext(matrix);
      if (image) gArtForget(image);

@@ -108,7 +108,7 @@ public:
             UpdateMatrixSlot(ctx, r->mtxSlot, &m);
         }
     }
-    // Calls GamePanic when the list already holds 16 or more rotations.
+    // Unused without track.grf. Would call GamePanic before adding a seventeenth rotation.
     void Check(void) {
         if (count >= 16) {
             GamePanic("trackmod: exceeded rotator limit");
@@ -209,7 +209,7 @@ public:
         data = d;
         id = i;
     }
-    // Hides a visible piece when the camera-to-face vector dotted with its Z axis is zero or positive.
+    // Unused without track.grf. Would hide a visible piece if the facing test fails.
     virtual void Update(MList* ctx) {
         if (IsMListPieceVisible(ctx, id) && !IsFaceFacingCamera(data)) {
             HideMListPiece(ctx, id);
@@ -376,7 +376,7 @@ public:
         set = 0;
     }
     virtual ~AmbientColorTMH(void) {}
-    // Stores the first data word as color and marks it set. Apply chooses ambient color from precipitation.
+    // Unused without track.grf. Stores the first word as color. Apply would use the weather instead.
     virtual void Init(TObj* track_obj) {
         u8* d = GetTObjData(track_obj);
         color = *(u32*)d;
@@ -404,7 +404,7 @@ public:
         set = 0;
     }
     virtual ~ShadowColorTMH(void) {}
-    // Records the first data word as the shadow color and marks it set for Apply.
+    // Unused without track.grf. Stores the first data word as the shadow color and sets the presence flag.
     virtual void Init(TObj* track_obj) {
         u8* d = GetTObjData(track_obj);
         color = *(u32*)d;
@@ -448,7 +448,7 @@ public:
         SwapWord(d + 8);
         SwapWord(d + 12);
     }
-    // Converts the low byte of the first data word to a 0..1 sun flare intensity and marks it set.
+    // Unused without track.grf. Divides the first word's low byte by 255 for sun flare intensity and marks it set.
     virtual void Init(TObj* track_obj) {
         u8* d = GetTObjData(track_obj);
         value = (u8)*(u32*)d / 255.0f;
@@ -476,7 +476,7 @@ public:
         set = 0;
     }
     virtual ~FogColorTMH(void) {}
-    // Stores the first data word as the fog color and marks it set for Apply.
+    // Unused without track.grf. Stores the first data word as the fog color and sets the presence flag.
     virtual void Init(TObj* track_obj) {
         u8* d = GetTObjData(track_obj);
         color = *(u32*)d;
@@ -522,7 +522,7 @@ public:
         m.pos = track_obj->pos;
         DrawWholeModel(track_obj->model, &m);
     }
-    // Unused draw override. Rotates each model about Y by param1 times world time. RotList updates the live scene.
+    // Unused draw override, with or without track.grf. Would rotate each model about Y by param1 times world time.
     virtual void Draw(TObj* list) {
         for (; list; list = list->next) {
             DrawObject(list);
@@ -594,7 +594,7 @@ public:
         faders = 0;
         list = 0;
     }
-    // Leaves the list for scene cleanup because kHandlerOwnsList is false.
+    // Unused without track.grf. Would leave the list to scene cleanup because kHandlerOwnsList is false.
     virtual ~XFaderTMH(void) {
         if (kHandlerOwnsList) {
             delete list;
@@ -941,7 +941,7 @@ void SunTMH::Swap(TObj* track_obj) {
 
 SunTMH::~SunTMH(void) { SetRenderLightColor(-1); }
 
-// Reads a color word followed by a direction vector at byte offset 4. Apply handles defaults and weather.
+// Unused without track.grf. Reads a color word followed by a direction vector at byte offset 4.
 void SunTMH::Init(TObj* track_obj) {
     u8* d = GetTObjData(track_obj);
     color = *(u32*)d;

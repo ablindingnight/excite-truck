@@ -53,13 +53,13 @@ struct CamShake {
 struct FunkyFov {
     // Leaves the clocks, target and eased fraction for InitFunkyFov in the CamRec constructor.
     FunkyFov(void) {}
-    // Previous update time in milliseconds. Pausing refreshes it without adding the elapsed time to acc.
+    // Reset to zero. No US TV camera updates this millisecond timestamp, even while paused.
     s32 last;    // offset 0x0
-    // Elapsed time driving the FOV ease. A fresh start clears it and paused updates move last without adding time.
+    // Elapsed milliseconds for the FOV ease. Stays at zero because no US TV camera runs the update.
     s32 acc;     // offset 0x4
     // On a fresh update, stores the scaled FOV capped at gMaxFunkyFov as the first endpoint of the TV camera blend.
     f32 target;  // offset 0x8
-    // Eased fraction used for both camera travel and the blend from target FOV to the current FOV.
+    // Reset to 1. No US TV camera uses this easing fraction for camera travel or field of view.
     f32 t;       // offset 0xC
 };
 
@@ -116,7 +116,7 @@ struct CamRec {
     f32 orbitAngle;           // offset 0x15C
     // Per-camera shake samples and timing. Shaky TV cameras use them with car velocity to offset the look-at point.
     CamShake shakeState; // offset 0x160
-    // TV camera zoom state. With kTvCamFunkyFov the same easing factor blends the field of view and moves the camera.
+    // TV zoom state. Reset runs, but no US camera file supplies the TV cameras needed to ease the FOV or position.
     FunkyFov funkyFov;   // offset 0x178
     CamLink link;       // offset 0x188
     f32 eyeLift;        // offset 0x18C, extra eye height while there's no ground under the eye

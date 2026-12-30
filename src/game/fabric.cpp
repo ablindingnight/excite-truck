@@ -641,7 +641,7 @@ void DrawFabricMesh(const Fabric* f) {
     SwapTexLodBias(old);
 }
 
-// Zeros all 32 uniform fabric records and starts the count at zero.
+// Zeros 32 records and the count. No US track supplies track.grf to add uniform fabric.
 UniformFabricMan::UniformFabricMan(void) {
     memset(fabrics, 0, sizeof(fabrics));
     count = 0;
@@ -716,7 +716,7 @@ void UniformFabricMan::Add(Quad* quad, void* texName, ValueNode* node, s32 id) {
     count++;
 }
 
-// Zeros the eight wind fabric records and starts the nonuniform fabric count at zero.
+// Zeros eight wind fabric records and the count. No US track supplies track.grf to add nonuniform fabric.
 NonUniformFabricMan::NonUniformFabricMan(void) {
     memset(fabrics, 0, sizeof(fabrics));
     count = 0;

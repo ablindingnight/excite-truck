@@ -7,7 +7,7 @@
 
 // Physics message 6 carries a fence span (type 0) or the two ends of a trailer hitch (type 1).
 struct Fence {
-    // Ropes use 0 and trailers use 1. Type 1 stores at 63 minus the ID. Type also sets the texture offset and repeat.
+    // Ropes use 0, trailers 1 (stored at 63 minus ID). Also picks texture offset and repeat. Unused: US has neither.
     s32 type;        // offset 0x0
     // Ordinary posts use id directly. The unused type 1 trailer event would use slot 63 minus the car index.
     s32 id;          // offset 0x4

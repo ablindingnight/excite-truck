@@ -30,7 +30,7 @@ s32 SpuQueueLoadBank(const char* name) {
     return gSpuBank;
 }
 
-// Ignores the supplied bank, requests an unload of gSpuBank and clears the stored handle.
+// Ignores the argument and clears gSpuBank. The null stream bank's unload method does nothing.
 void UnloadAudioBankQueue(s32) {
     DebugPrint("SpuQueueUnloadBank!");
     UnloadAudioBank(gSpuBank);

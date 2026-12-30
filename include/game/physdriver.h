@@ -103,12 +103,12 @@ public:
     f32 steerOver;    // offset 0x30: overshoot (full output reached early), option steer_overshoot
     f32 steerSpeed;   // offset 0x34: how fast keys move the steering, option steer_speed
     f32 thrDead;      // offset 0x38: throttle dead zone, option throttle_dead_spot
-    // Throttle axis overshoot. Constructor sets 0.1, Init falls back to 0.5 and ResetControls supplies 0.35.
+    // Throttle axis overshoot, 0.35 from ResetControls. No effect: Button 1 is digital and throttle2 is unbound.
     f32 thrOver;      // offset 0x3C
     // Gamepad and digital throttle ramps rise at 6 times thrSpeed and fall at 9 times thrSpeed.
     f32 thrSpeed;     // offset 0x40
     f32 brkDead;      // offset 0x44: brake dead zone, option brake_dead_spot
-    // brake_overshoot for both brake axes. Starts at 0.1 and affects the input scale before clamping.
+    // Brake axis overshoot, 0.1 from ResetControls. No effect: Button 2 is digital and braking2 is unbound.
     f32 brkOver;      // offset 0x48
     f32 brkSpeed;     // offset 0x4C
     s32 gear;       // offset 0x50: selected gear, -1 reverse, 0 when no gear is selected
@@ -129,20 +129,20 @@ public:
     u8 pad69[0x6C - 0x69];
     // steer_left binding. A press decreases steer on the digital path. The axis path subtracts left from right.
     DButton steerLeftButton;    // offset 0x6C
-    // steer_right binding. A press adds to steer on the button path. The axis path takes right minus left.
+    // Joy Right axis. Steering takes right minus left. The button ramp is unused with the shipped bindings.
     DButton steerRightButton;    // offset 0x7C
     // Primary throttle binding. The digital fallback can drive throttle while the press test still uses this one.
     DButton throttleButton;    // offset 0x8C
-    // Primary braking binding. Update can fall back to digBrakingButton, but IsDigitalBrake checks this one or gamePad.
+    // Button 2 in the US game. IsDigitalBrake tests this binding or gamePad. The fallback binding is empty.
     DButton brakingButton;    // offset 0x9C
     DButton eBrakeButton;    // offset 0xAC
-    // ResetControls leaves dig_throttle unbound. Selected if throttle is missing or digital is requested and it exists.
+    // Unbound in the US game. If Button 1 is missing, Update falls back to this binding and reads zero.
     DButton digThrottleButton;    // offset 0xBC
-    // ResetControls leaves dig_braking unbound. Selected if braking is missing or digital is requested and it exists.
+    // Unbound in the US game. If Button 2 is missing, Update falls back to this binding and reads zero.
     DButton digBrakingButton;    // offset 0xCC
-    // throttle2 sets throttleAdd. Ramp for gamePad or a digital binding. Otherwise use thrDead and thrOver.
+    // Unbound in the US game. Update reads zero for throttleAdd and skips the digital ramp.
     DButton throttle2Button;    // offset 0xDC
-    // braking2 sets brakeAdd. For gamePad or digital input, decay before adding on press. Else use brkDead and brkOver.
+    // Unbound in the US game. Update reads zero for brakeAdd and skips the digital ramp.
     DButton braking2Button;    // offset 0xEC
     DButton reverseButton;    // offset 0xFC
     DButton altReverseButton;   // offset 0x10C
@@ -150,7 +150,7 @@ public:
     DButton horn2Button;   // offset 0x12C
     DButton upshiftButton;   // offset 0x13C
     DButton downshiftButton;   // offset 0x14C
-    // Clutch input rises at 10 per second and falls at 5 for a digital binding. Otherwise it takes the axis value.
+    // No shipped clutch binding. Update would ramp a digital input up at 10 per second and down at 5.
     DButton clutchButton;   // offset 0x15C
     DButton helpButton;   // offset 0x16C
     DButton airliftButton;   // offset 0x17C

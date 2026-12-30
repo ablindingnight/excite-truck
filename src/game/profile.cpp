@@ -261,7 +261,7 @@ int LoadProfileData(void) {
     return 0;
 }
 
-// Requests a memory card save, refreshes the profile slot names and icons and returns zero.
+// Unused because demoprofile.lyt has no save button. Would request a save, refresh the slot labels and return zero.
 int SaveAndUpdateSlotLabels(void) {
     MemCardSystemSave();
     UpdateSlotLabels();

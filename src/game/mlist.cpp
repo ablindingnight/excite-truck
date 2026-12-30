@@ -155,7 +155,7 @@ static inline u8 CullPoint(const ValVec3& center, f32 radius) {
     }
     return gLastCullResult;
 }
-// Tests a copy of the sphere. Returns 0x81 and records depth on success, or 0 with the previous depth unchanged.
+// Unused without track.grf. Tests a copy of the sphere and returns the result of CullPoint.
 static inline u8 Cull(const MLSphere* sphere) {
     MLSphere s = *sphere;
     return CullPoint(s.c, s.r);
@@ -221,7 +221,7 @@ int CompareMLBatches(const void* pa, const void* pb) {
     return strcasecmp(a->name, b->name);
 }
 
-// Compares two track instance pointers for ascending draw pass order, returning zero for equal passes.
+// Unused without track.grf. Compares track instances by subtracting the second draw pass from the first.
 int SortByDrawPass(const void* pa, const void* pb) {
     TrackInst* a = *(TrackInst**)pa;
     TrackInst* b = *(TrackInst**)pb;
@@ -393,13 +393,13 @@ void CalcMList(MList* list, int unused, const ValMatrix* mats, int n, f32 a, f32
 
 void ClearDrawnMList(void) { gDrawnMList = 0; }
 
-// Stores the matrix's light set ID in scratch slot i, or 0 if all 2048 sets are in use.
+// Unused without track.grf. Stores AddLightSet's result for the rotation matrix in scratch slot i.
 void UpdateMatrixSlot(MList* m, int i, const ValMatrix* mtx) {
     RenderCtx* ctx = (RenderCtx*)gScratchBuffer;
     ctx->lightSets[i] = AddLightSet(mtx);
 }
 
-// Hides the specified piece by zeroing its visibility byte after the initial slot and both bounds arrays.
+// Unused without track.grf. Zeros the piece's visibility byte after the initial slot and both bounds arrays.
 void HideMListPiece(MList* list, int piece_index) {
     int k = list->b.n + list->a.n + piece_index + 1;
     ((RenderCtx*)gScratchBuffer)->vis[k] = 0;

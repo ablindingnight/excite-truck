@@ -478,7 +478,7 @@ void ReloadCameraStats(void) {
 
 RVec3 GetTvCameraAngles(TvCamera* tv) { return RVec3(DegToRad(tv->ex.x), DegToRad(tv->ex.y), DegToRad(tv->ex.z)); }
 
-// Converts the TV camera field of view to radians and clamps it to the TV camera limits.
+// Unused without TV camera entries. Converts the field of view to radians and clamps it to the TV limits.
 f32 GetTvCameraFov(TvCamera* tv) {
     f32 x = MinF(gTvCameraMaxFov, DegToRad(tv->fov));
     return MaxF(x, gTvCameraMinFov);
@@ -870,7 +870,7 @@ f32 FindTrackCircleIntersection(CenterLine* track, const f32* center, f32 a, f32
     return FindTrackCircleIntersection(track, center, mid, b, radius_squared);
 }
 
-// Samples the center line at the given distance and passes the coordinates to CamRegionPrint, which does nothing here.
+// Unused without region spheres. Would pass the sampled center line point to the silent CamRegionPrint.
 void LogCamLongitude(const char* name, CenterLine* src, f32 x) {
     f32 v[2];
     GetLinePointAt(src, v, x);
@@ -1182,7 +1182,7 @@ void InitCamCycles(void) {
     LoadCamera3Val();
 }
 
-// Rebuilds TV camera regions for the event, preserves the centerline mode and sets the last type to 0x12.
+// Reloads camera stats and sets the last type to 0x12. No US camera file supplies regions to rebuild.
 void ResetTvCamera(void) {
     ReloadCameraStats();
     gLastTvCameraType = 0x12;

@@ -804,7 +804,7 @@ void HybridDriver::ApplyPackets(const u8* a, const u8* b, f32 t, int* size_a, in
     body->look_back = 0;
 }
 
-// Calls the player and then the AI packet writer. Both inherit IDriver's empty writer and return zero bytes.
+// Unused packet writer. The player and AI would both return zero bytes through IDriver.
 int HybridDriver::FillPacket(u8* packet) {
     u8* p = packet + player->FillPacket(packet);
     p += ai->FillPacket(p);

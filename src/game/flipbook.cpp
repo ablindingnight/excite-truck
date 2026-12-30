@@ -213,7 +213,7 @@ FlipBook* FindFlipBookByName(const char* name) {
 
 u8 LerpByte(u8 a, u8 b, f32 t) { return a + t * ((f32)b - (f32)a); }
 
-// Linearly interpolates alpha, red, green and blue separately at t and packs the four bytes back into ARGB.
+// Unused because expseq.val has no sequences. Would interpolate the four ARGB channels separately.
 u32 LerpColorBytes(u32 c0, u32 c1, f32 t) {
     return ARGB(LerpByte(c0 >> 24, c1 >> 24, t), LerpByte(c0 >> 16, c1 >> 16, t),
                 LerpByte(c0 >> 8, c1 >> 8, t), LerpByte(c0, c1, t));

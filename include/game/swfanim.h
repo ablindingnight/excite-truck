@@ -26,7 +26,7 @@ public:
     unsigned char loop;      // offset 0x5
     // Current picture. A timed step past last wraps to first when looping and holds at last otherwise.
     unsigned long frame;     // offset 0x8
-    // Reset and Load set the first frame to zero. Looping stays enabled, so Update wraps here past last.
+    // No US layout builds an SW2 movie. Reset and Load would set the first frame of the loop to zero.
     unsigned long first;     // offset 0xC
     // Inclusive end frame. Looping stays on, so advancing past this frame wraps to first. The hold branch is unused.
     unsigned long last;      // offset 0x10

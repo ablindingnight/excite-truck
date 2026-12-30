@@ -143,7 +143,7 @@ struct MenuItem {
     int type;          // offset 0x4
     void* data;        // offset 0x8: what the item works on (a value, text or callback)
     MenuArg arg0;      // offset 0xC (a pointer for type-16 items)
-    // Second argument word. Holds an integer limit, the bits of a float limit or the key code, depending on item type.
+    // Key code or float upper limit bits. No US layout uses the integer slider's upper limit.
     int arg1;          // offset 0x10
     // A float item (sliders, arrows, numeric fields) keeps its float here; the other kinds keep ints, strings or code.
     float* FloatValue(void) const { return (float*)data; }

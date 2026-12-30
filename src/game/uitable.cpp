@@ -246,7 +246,7 @@ void CycleList::Next(void) {
     }
 }
 
-// Decrements the selection and wraps a negative result to the last entry.
+// No US layout builds a button list. Would step back and wrap to the last entry.
 void CycleList::Prev(void) {
     if (--cur < 0) {
         cur = count - 1;

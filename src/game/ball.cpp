@@ -92,7 +92,7 @@ public:
     virtual void Init(BodyDesc* desc);
     virtual ~Ball(void);
     virtual void Reset(void);
-    // Moves the ball to the first ideal point's XZ at Y = -1000 + 2 * car and updates the collision transform.
+    // Unused because the game creates no BALL bodies. Would move the ball home and update its collision transform.
     void Rehome(void) {
         mtx.pos = Home(car);
         CollVolume::Transform();

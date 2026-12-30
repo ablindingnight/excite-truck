@@ -429,7 +429,7 @@ UIImage* make_image(char *path, s32 frames, s32 width, s32 height) {
 
 
 extern s32 (*gUIDialogPoll)(s32 *);
-// Copies all four bytes of the argument word into another signed word and returns it.
+// Unused because no US styled text selects CustomMulti. Copies the four bytes of an argument word unchanged.
 s32 UICopyArgumentWord(s32 word) {
     s32 value;
     memcpy(&value, &word, 4);
@@ -573,7 +573,7 @@ struct DefaultBinding : Binding {
 };
 
 struct DefaultListViewport : ListViewport {
-    // Zeros total, page size and start for the default viewport used when no view style is supplied.
+    // Zeros total, page size and start on the default viewport. No US layout builds a list box or scroll bar.
     DefaultListViewport() {
         total = 0;
         page = 0;

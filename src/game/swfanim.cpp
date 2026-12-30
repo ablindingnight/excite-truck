@@ -225,7 +225,7 @@ void SwfAnim::Update() {
     }
 }
 
-// Draws the current frame when animation data is present, without advancing the stored frame.
+// No US layout builds an SW2 movie. Would draw the current frame without advancing it.
 void SwfAnim::Draw() {
     if (data) {
         DrawFrame(frame);

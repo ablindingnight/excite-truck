@@ -183,7 +183,7 @@ public:
     virtual void Extra(void) {}
     virtual int Frames(void) { return 1; }
 
-    // Font loaded from path for drawing and measuring the label. The bottom bound adds its height to x.
+    // Style font. Unused: only mapped text containing .gtx builds this image, and none does. Rect adds its height to x.
     GTextFont* resource;  // 0x4
     const char* text;     // 0x8
 };
@@ -270,7 +270,7 @@ public:
     virtual int HandleKey(int key);
     virtual int WantsKey(int key);
     virtual int Frame(void);
-    // Menu entry ID from x + 1000 * y. Pressing the button writes this ID to the window's focus slot.
+    // Menu ID from x + 1000 * y. HandleKey checks it against focus. No pointer press reaches PressPrimary.
     int token;                   // 0x260
     // Points to the window's menu cursor. A primary press selects this button by writing its token through the pointer.
     int* focus;                  // 0x264
@@ -321,7 +321,7 @@ public:
     virtual int HitTest(int x, int y);
     virtual void Update(void);
     virtual void Step(void) = 0;               // the press action
-    // Stays clear without pointer presses. Hover alone cannot start the repeating Step timer.
+    // No US layout builds a range, spin or scroll arrow. A press would start repeating Step while hovered.
     unsigned char active, pad245[3];             // 0x244
     // elapsed counts down while pressed and hovered. A negative value triggers Step and the repeat period shortens.
     float elapsed, period;                       // 0x248
@@ -428,7 +428,7 @@ public:
     int* watched;                // 0x24C
     // Fallback frame for pulse and image modes, scrolling speed for strips and text.
     int index;                   // 0x250
-    // Color from param1 for scrolling rectangles, moving text and solid fills. All picture draws pass -1U.
+    // Color from param1 for scrolling strips and solid fills. No US art widget uses a moving text mode.
     unsigned int color;          // 0x254
     // Text to scroll or an art name. Image changes compare only the first 31 characters, ignoring case.
     const char* text;            // 0x258
@@ -469,7 +469,7 @@ public:
     virtual void PressPrimary(int, int);
     virtual int HandleKey(int key);
     virtual int Frame(void);
-    // A matching watched value sets frame bit 0. The pointer press that would write the button value never arrives.
+    // No US layout builds a radio button. A matching value would set frame flag 1.
     int* watched;                // 0x254
     int value;                   // 0x258
 };
@@ -595,7 +595,7 @@ public:
     OptionValue* target;  // 0x2A4
     // Points to the window's current menu ID. Only a match with token selects the frame and allows key handling.
     int* focus;                  // 0x2A8
-    // Menu ID from x + 1000 * y. Matching focus enables keys and selects the arrow frames.
+    // No US layout builds a spin control. This menu ID would gate keys and select the arrow frames.
     int token, arrowLeftX, arrowRightX, lineY;  // 0x2AC
 };
 
@@ -617,10 +617,10 @@ public:
     OptionValue* target;  // 0x2A4
     // The window's menu ID selects the label and any visible arrows. Keys require a pointer and a match with token.
     int* focus;                  // 0x2A8
-    // Menu ID from x + 1000 * y. Focus gates keys and highlights the label. Enter toggles arrow editing.
+    // No US layout builds spin text. This menu ID would gate keys and highlight the focused label.
     int token, arrowLeftX, arrowRightX, lineY;  // 0x2AC
     int labelLeft, labelRight, label_style_id;  // 0x2BC
-    // Optional label drawn three units above lineY at labelLeft for side 0 or labelRight for side 1.
+    // No US layout builds spin text. Its optional label would sit at lineY - 3, left for side 0 or right for 1.
     const char* label;           // 0x2C8
     // Label placement. Alignment 1 selects the left position (0). Other values select the right (1).
     int side;                    // 0x2CC
@@ -649,7 +649,7 @@ public:
     virtual void PressPrimary(int x, int y);
     virtual void ReleasePrimary(int x, int y);
     virtual void PointerMove(int x, int y);
-    // Stays clear without pointer presses. A drag would save the fraction and restore it outside the 32-unit margin.
+    // No US layout builds a spin slider. This flag would track a primary drag until release.
     unsigned char active;        // 0x244
     // Option behind the slider. Draw reads its fraction. PressPrimary writes a clamped fraction or restores the saved
     // one.
@@ -721,7 +721,7 @@ public:
     const char** choices;        // 0x2B8
     // Window menu cursor. A matching token lets the control handle keys and gives its canvas a black background.
     int* focus;                  // 0x2BC
-    // Menu ID x + 1000 * y. Matching focus enables key handling and selects the arrow frames in Draw.
+    // Unused in US menus. Multi would compare this ID with focus for keys and arrow frames.
     int token;                   // 0x2C0
 };
 
@@ -761,9 +761,9 @@ public:
     int* selected;               // 0x25C
     // Scroll request. -1 selects the first row after scrolling up, 1 the last after scrolling down. Zero stops it.
     int direction;               // 0x260
-    // Pointer scroll timer. The input queue supplies no presses, so direction stays zero and Update clears elapsed.
+    // No US layout builds a list box. This timer would pace pointer scrolling in Update.
     float elapsed;               // 0x264
-    // Primary press would enable pointer selection until release. No presses enter the queue, so this stays clear.
+    // No US layout builds a list box. A primary press would start pointer selection until release.
     unsigned char active;        // 0x268
 };
 
@@ -867,7 +867,7 @@ public:
     int oldX, oldY, oldWidth, oldHeight;  // 0x264
     // Pointer to the menu ID. A token match enables slider keys and selects the background and marker pictures.
     int* focus;                  // 0x274
-    // Menu ID from x + 1000 * y. Both draw paths test it for selection and HandleKey requires matching focus.
+    // No US layout builds this float slider. Its menu ID would select it for drawing and key handling.
     int token;                   // 0x278
 };
 
@@ -912,9 +912,9 @@ public:
     gArtSet* track;                 // 0x248
     // Thumb image chosen by scroll direction. The clipped draw path falls back to a beveled rectangle without one.
     gArtSet* marker;                // 0x24C
-    // A thumb press would start a drag until release. No presses enter the queue, so this stays clear.
+    // No US layout builds a scroll bar. A thumb press would start a drag until release.
     bool dragging;               // 0x250
-    // Zero uses y and the bar height for scrolling. Nonzero uses x and the width.
+    // No US layout builds a scroll bar. Zero would use y and height, nonzero x and width.
     int horizontal;                // 0x254
     int grabX, grabY;            // 0x258
 };
@@ -943,14 +943,14 @@ public:
     int* value;                  // 0x244
     gArtSet* background;            // 0x248
     gArtSet* marker;                // 0x24C
-    // Exclusive upper bound. Right stops at maximum - 1, which fills the bar. Pointer dragging is inactive.
+    // No US layout builds an integer slider. The highest selectable value would be maximum - 1.
     int minimum, maximum;        // 0x250
     // Stays zero. No queued pointer press starts a drag, so motion and release cannot change the slider value.
     bool dragging;               // 0x258
     unsigned char gap259[3];
     // Pointer to the current menu ID. A token match selects the slider art and lets keys step the integer value.
     int* focus;                  // 0x25C
-    // Menu ID from x + 1000 * y. A matching cursor selects the slider image and lets the keys change the value.
+    // No US layout builds an integer slider. Its menu ID would gate key handling and select the image.
     int token;                   // 0x260
 };
 
@@ -998,7 +998,7 @@ public:
     void RefreshNavSelection(void);
     int Count(void);
     int GetGroup(int index);
-    // Text pointers from the list, with unused slots cleared. The selected label is drawn separately.
+    // No US layout builds a bottom bar or bar tab. These label pointers would come from the list.
     const char* labels[33];        // 0x244
     int count;                     // 0x2C8
     int* selected;                 // 0x2CC
@@ -1009,11 +1009,11 @@ public:
     float widths[33];              // 0x2F4
     int groups[33];                 // 0x378
     GTextFont* font;               // 0x3FC
-    // Gap of 18 between neighboring labels. The selection box adds the same amount to the selected label's width.
+    // No US layout builds a bottom bar or bar tab. The 18-unit label gap would also widen the selection box.
     float spacing, scale, startX;  // 0x400
     float unused40C, unused410, pulse;  // 0x40C
     unsigned char gap418[4];       // 0x418
-    // Stays false. BarTab unlocks when the window opens and its draw path never sees the open flag clear.
+    // No US layout builds a bottom bar or bar tab. A lock would block Left and Right and gray the labels.
     bool locked;                   // 0x41C
 };
 
@@ -1042,7 +1042,7 @@ public:
     int choice;                  // 0x24C
     gArtSet* image;                 // 0x250
     float width, height, fade;   // 0x254
-    // Update sets fade to 0 for the selected choice and 1 otherwise. Draw combines contexts only for a visible image.
+    // No US layout builds a menu image. Update would set fade to 0 for the selected choice and 1 otherwise.
     UIContext* asset;            // 0x260
     CycleList* list;             // 0x264
 };
@@ -1095,7 +1095,7 @@ public:
     // Fade start in elapsed seconds. PropertyChanged resets it, as does an update when the clock falls below it.
     float fadeStart;             // 0x24C
     void* context;               // 0x250
-    // Menu entry made from left and top. Focus changes start the fade and HandleKey requires a match.
+    // No US layout builds a fade button. This menu ID would gate key handling and track focus changes.
     int token;                   // 0x254
     // Losing the menu ID starts a fade. HandleKey needs a match, but WantsKey accepts a null focus pointer.
     int* focus;                  // 0x258
@@ -1108,7 +1108,7 @@ public:
     float alpha, fadeFromAlpha;  // 0x268
     float x, y, width, height;   // 0x270
     gArtSet* image;                 // 0x280
-    // Local UI context combined with the top context. Draw uses half alpha if disabled, else the fade or mode alpha.
+    // No US layout builds a fade button. Draw would combine this local UI context with the top one.
     UIContext* asset;            // 0x284
     // Draw combines the top context and the asset into this owned context, then pushes it.
     UIContext* scope;            // 0x288
@@ -1128,7 +1128,7 @@ public:
     // Descriptor scale divided by font height. Both wrapping passes use it. The overflow text draws at scale minus 0.1.
     float scale;                 // 0x254
     unsigned char drawAllLines;  // 0x258
-    // With param1 set to 1, the first line below the box is replaced by a continuation note and drawing stops.
+    // Empty in US layouts. Only param1 = 1 would build a continuation note for the first line below the box.
     char overflowText[64];       // 0x259
     // InitRotation sets this flag. It pairs the rotated context's push and pop and makes the destructor delete it.
     bool owned;                  // 0x299
@@ -1156,13 +1156,13 @@ public:
     float period, upper, lower;  // 0x260
     // Last time sampled in seconds. Draw uses the difference to raise elapsed when disabled and lower it when enabled.
     float elapsed, nextStamp;    // 0x26C
-    // Row motion after Up (1) or Down (2). After 0.2 seconds the rows snap to their targets and this clears.
+    // No US layout builds a button list. Up would set 1 and Down 2 until the rows finish moving.
     int direction;               // 0x274
     // Each row keeps previous, current and target Y. ScrollRows wraps targets that cross either limit.
     RollingRow* rows;            // 0x278
     // Points to the window menu ID. Only a non-null mismatch selects the unfocused colors and blocks list keys.
     int* focus;                  // 0x27C
-    // Menu ID from left + 1000 * top. After registration the list rejects keys when the window cursor differs.
+    // No US layout builds a button list. Its menu ID would gate key handling once focus is registered.
     int token;                   // 0x280
 };
 
@@ -1190,7 +1190,7 @@ public:
     int mode;                    // 0x258
     // SetRotation creates this context. Draw combines it with the current context and pushes the result while owned.
     UIContext* matrix;           // 0x25C
-    // SetRotation sets this flag for the new matrix. Draw pushes and pops its context and destruction deletes it.
+    // Stays clear. All US control buttons have zero rotation, so none creates its own rotation matrix.
     bool owned;                  // 0x260
 };
 
@@ -1203,7 +1203,7 @@ public:
     virtual void Draw(void);
     float x, y, width, height;   // 0x244
     int texture;                 // 0x254
-    // Elapsed seconds at the last draw or construction. The difference drives the blend and rotation when textured.
+    // No US layout builds a color background. With a texture, elapsed time would drive blending and rotation.
     float rate, stamp;           // 0x258
     UIContext* asset;            // 0x260
     // Direction of the color blend. A step past either end clamps the blend and reverses direction.
@@ -1220,7 +1220,7 @@ public:
     virtual ~TopTabDisplay(void);
     virtual void Draw(void);
     bool fixedOrigin;            // 0x244
-    // Tab names and selection. The selected name also supplies the title when no explicit title is set.
+    // No US layout builds a top tab display. The selected tab name would supply the default title.
     NameList* list;              // 0x248
     const char* title;           // 0x24C
     GTextFont* font;             // 0x250

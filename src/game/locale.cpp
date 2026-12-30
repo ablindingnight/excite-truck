@@ -482,7 +482,7 @@ const char* LocaleLookupString(const char* key) { return LookupLocalizedString(k
 
 const char* LocaleGetString(const char* key) { return GetLocalizedString(key); }
 
-// Calls GamePanic before any text can be copied back to the layout writer.
+// Unused because layout saves cannot create a file. Would call GamePanic before copying text back.
 char* LocaleUnXlator(char* dst, const char* src) {
     GamePanic("LocaleUnXlator - really shouldn't use this in non-DEBUG mode");
     SafeStrCopy(dst, src, 300);

@@ -117,7 +117,7 @@ struct CarDrawState : public AnimSlot {
     f32 engine_rpm;                  // offset 0x34
     // Cockpit throttle scales bone vector 1, copied to 20. The effects record also gets an unused copy.
     f32 drive_throttle;                  // offset 0x38
-    // Steering copied for display. The dashboard and driver use it to rotate their steering wheels.
+    // DrawDriverModel uses this to turn the steering wheel. The dashboard wheel draw needs the unused view mask 8.
     f32 steer_amount;                  // offset 0x3C
     f32 brake_input;                  // offset 0x40
     f32 drive_clutch;                 // offset 0x44
@@ -129,7 +129,7 @@ struct CarDrawState : public AnimSlot {
     u8 pad54[0x64 - 0x54];
     f32 speed;                // offset 0x64
     u8 pad68[0x6E - 0x68];
-    // 0x40 skips impaired cars in tags. 0x20 marks damage. The dashboard's shift light mask 0x02 stays clear.
+    // 0x40 skips impaired cars in tags and 0x20 marks damage. Mask 2 stays clear and the dashboard never draws.
     u16 flags;                // offset 0x6E
     ValVec3 vel;              // offset 0x70
     CarDrawWheel wheels[4];   // offset 0x7C

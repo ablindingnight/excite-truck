@@ -44,7 +44,7 @@ struct CamView {
     // Holds a camera or car ground hint. No game code reads this slot. The view target goes in car.
     s16 carId;       // offset 0x64
     u8 pad66[2];
-    // View flags copied to the view camera. Mask 4 shows the target car shadow and mask 8 shows the dashboard.
+    // Mask 4 shows the target car shadow. The US camera modes in use leave dashboard mask 8 clear.
     s32 flags;       // offset 0x68
     s32 button_event_count;  // offset 0x6C
     // Button event type in the high 16 bits and argument in the low 16. The separate event count gates delivery.

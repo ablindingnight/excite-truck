@@ -15,7 +15,7 @@ struct Unit {
 
 // Seven unit settings and a metric flag. CurUnits holds a copy of the custom set, which starts with imperial values.
 struct UnitSystem {
-    // Short distance unit in meters or feet by default. FormatDistanceValue adds a suffix only in modes 1 and 2.
+    // Short distance unit. The sole FormatDistanceValue call passes mode 1 for the short suffix. Mode 2 is unused.
     Unit s_dist;    // offset 0x0
     // Long distance in km or miles. US l_dist uses 1/1600 per meter. No formatter reads this field.
     Unit l_dist;    // offset 0x10

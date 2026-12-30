@@ -79,7 +79,7 @@ struct UIDesc {
     // Six words whose meaning depends on the widget kind: a colour, a count, a mode, a speed... TextBox,
     // ControlButton and CustomText read param2..param4 as a rotation (x, y, z, floats).
     u32 param0;         // 0x9C
-    // Widget argument. CircleList takes its color here. TextBox uses 0 for all lines and 1 for a continuation note.
+    // Widget argument: art color (CircleList too, unused). TextBox: 0 all lines, 1 clip with a note, else clip only.
     int param1;         // 0xA0
     int param2, param3, param4, param5;  // param2-4: float angle bits or a param2 flag. param5: backdrop or tab flag.
     u8 rest[0x80];      // 0xB4 (descriptor stride 0x134)

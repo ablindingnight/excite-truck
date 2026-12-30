@@ -163,7 +163,7 @@ static inline void MulTSelf(const void* basis, ValVec3* v) {
     v->z = z;
 }
 
-// Truncates the input to an integer and clamps it to 0 through 255 for alpha or color channels.
+// Clamps a truncated value to 0 through 255 for alpha. No US mist nodes use it for color channels.
 static inline int Alpha(f32 a) {
     int i = (int)a;
     i = MaxI(i, 0);
@@ -480,21 +480,21 @@ void FreeMists(void) {
     gMistCount = 0;
 }
 
-// Resets every registered mist, redistributing its points and setting its fog density to zero.
+// No US effect table registers a mist. The loop would redistribute its points and reset fog density.
 void ResetMists(void) {
     for (int i = 0; i < gMistCount; i++) {
         gMists[i]->Reset();
     }
 }
 
-// Calls Update on every mist in array order. Each mist checks its own distance from the camera.
+// No US effect table registers a mist. The loop would update each one in array order.
 void UpdateMists(void) {
     for (int i = 0; i < gMistCount; i++) {
         gMists[i]->Update();
     }
 }
 
-// Calls Draw on each registered mist. The individual mist draws billboards only for positive alpha.
+// No US effect table registers a mist. The loop would call Draw on each one in array order.
 void DrawMists(void) {
     for (int i = 0; i < gMistCount; i++) {
         gMists[i]->Draw();
@@ -909,7 +909,7 @@ Mist::Mist(ValueNode* node) {
     }
 }
 
-// Releases the mist texture and deletes its point array.
+// Unused because no US effect table registers a mist. Releases the texture and deletes the point array.
 Mist::~Mist(void) {
     gxForgetTexture(tex);
     delete[] pts;

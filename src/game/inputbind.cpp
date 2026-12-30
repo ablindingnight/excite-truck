@@ -529,13 +529,13 @@ int ControlExists(const Binding* binding) {
     return type != 0;
 }
 
-// Initializes input bindings and returns the fixed alias count of 21.
+// Unused controls menu helper. Would initialize the bindings and return the alias count of 21.
 int GetBindingAliasCount(void*) {
     InitializeInputBindings();
     return 21;
 }
 
-// Looks up the alias name at the supplied index and passes it to BindInputToDevice.
+// Unused controls menu helper. Would pass the indexed alias name to BindInputToDevice.
 void BindInputByIndex(Binding* binding, int i) {
     char unused[32] = {0};
     BindInputToDevice(binding, gBindingNameAliases[i].name);
