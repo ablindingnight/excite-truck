@@ -46,6 +46,7 @@ public:
             DebugPrint("  item %d: %s / %s / %d", i, u->type, u->name, u->points);
         }
     }
+    // Releases the unlock list's font and image and clears both pointers.
     virtual ~UnlockList(void) {
         ReleaseGTextFont(font);
         font = 0;

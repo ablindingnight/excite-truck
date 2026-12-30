@@ -183,6 +183,7 @@ void StopActionSequencesAndRumble(void) {
     StopActionSequences();
 }
 
+// Clears the started flag, deletes the rumble sound and unloads and deletes all action sequences.
 void ShutdownActionSequences(void) {
     gActionSequencesStarted = 0;
     delete gRumbleSound.snd;
@@ -302,12 +303,14 @@ int ActionSequence::Load(ValueNode* node) {
     return 1;
 }
 
+// Calls Unload on every event in order before the sequence is removed.
 void ActionSequence::Unload(void) {
     for (int i = 0; i < events.count; i++) {
         events[i]->Unload();
     }
 }
 
+// Calls Reset on each event in order without assigning the sequence state.
 void ActionSequence::Reset(void) {
     for (int i = 0; i < events.count; i++) {
         events[i]->Reset();
@@ -454,12 +457,14 @@ void LoadActionSequences(const char* file) {
     FreeValueTable(table);
 }
 
+// Visits every registered action sequence in order and lets each one check whether to update its events.
 void UpdateActionSequences(void) {
     for (int i = 0; i < gActionSequences.count; i++) {
         gActionSequences[i]->Update();
     }
 }
 
+// Calls Stop on every action sequence in order and leaves the sequences registered.
 void StopActionSequences(void) {
     for (int i = 0; i < gActionSequences.count; i++) {
         gActionSequences[i]->Stop();
@@ -478,6 +483,7 @@ void ClearActionSequences(void) {
     }
 }
 
+// Resets the events of every registered action sequence in list order.
 void ResetActionSequences(void) {
     for (int i = 0; i < gActionSequences.count; i++) {
         gActionSequences[i]->Reset();
@@ -589,6 +595,7 @@ public:
     virtual int Load(ValueNode* node);
     virtual const char* Name(void) { return "Obstacle_ASE"; }
     virtual int State(void) { return state; }
+    // Returns a nonzero obstacle event to state 1 so it can begin again. Leaves state zero alone.
     virtual void Stop(void) {
         if (state) {
             state = 1;
@@ -630,6 +637,7 @@ public:
 
 inline void Obstacle_ASE::Removed(Body* body) { bodies.Remove(body); }
 
+// Appends the body to the obstacle list only if its descriptor matches the event's nonnegative group ID.
 inline void Obstacle_ASE::Added(Body* body) {
     if (Matches(body)) {
         bodies.Push(body);
@@ -738,6 +746,7 @@ public:
             }
         }
     }
+    // Returns a nonzero morph event to state 1 without changing the morph position.
     virtual void Rearm(void) {
         if (state) {
             state = 1;
@@ -841,6 +850,7 @@ public:
         }
         return 0;
     }
+    // If state is nonzero, creates a path group from object and path and stores the result as the mover.
     virtual void Reset(void) {
         if (state) {
             mover = CreatePathGroup(object, path);
@@ -857,6 +867,7 @@ public:
             state = 3;
         }
     }
+    // Returns a nonzero path event to state 1 without creating or resetting its mover.
     virtual void Rearm(void) {
         if (state) {
             state = 1;
@@ -987,6 +998,7 @@ public:
         }
     }
     virtual void Rearm(void) { Stop(); }
+    // Returns a nonzero embedded effect to state 1 so Update stops queuing emitter messages.
     virtual void Stop(void) {
         if (state) {
             state = 1;
@@ -1016,6 +1028,7 @@ public:
     virtual int IsTrigger(void) { return !runSolo; }
     virtual int Begin(int reverse);
     virtual void Update(void);
+    // Returns a nonzero sound event to state 1 without stopping playback.
     virtual void Rearm(void) {
         if (state) {
             state = 1;
@@ -1252,6 +1265,7 @@ public:
         }
     }
     virtual void Rearm(void) { Stop(); }
+    // Returns a nonzero timed event to state 1 without calling OnEnd.
     virtual void Stop(void) {
         if (state) {
             state = 1;
@@ -1345,6 +1359,7 @@ public:
         }
     }
     virtual void Rearm(void) { Stop(); }
+    // Returns a nonzero trigger to state 1, cancelling a pending start without stopping a sequence already launched.
     virtual void Stop(void) {
         if (state) {
             state = 1;
@@ -1543,6 +1558,7 @@ void CameraShake_ASE::Update(void) {
     }
 }
 
+// Returns a nonzero shake event to state 1, preventing further shake requests until it begins again.
 void CameraShake_ASE::Stop(void) {
     if (state) {
         state = 1;
@@ -1599,6 +1615,7 @@ void TrackEffect_ASE::Update(void) {
     }
 }
 
+// Returns a nonzero track effect to state 1 so Update stops queuing new spawns.
 void TrackEffect_ASE::Stop(void) {
     if (state) {
         state = 1;
@@ -1728,6 +1745,7 @@ int Text_ASE::Begin(int reverse) {
     return 0;
 }
 
+// Returns a nonzero text event to state 1 without clearing the shared action text.
 void Text_ASE::Stop(void) {
     if (state) {
         state = 1;

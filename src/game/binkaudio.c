@@ -599,6 +599,7 @@ s32 RADCB_unregister_callback(void *handler, void *callback_node, s32 flags) {
     return result;
 }
 
+// Tries callback 2 before 1. Bits 0 and 1 report whether handlers 1 and 2 respectively were freed.
 s32 RADCB_unregister_2_callbacks(void *handler1, void *node1, void *handler2, void *node2, s32 flags) {
     s32 temp = RADCB_unregister_callback(handler2, node2, flags) << 1;
     s32 result = RADCB_unregister_callback(handler1, node1, flags);

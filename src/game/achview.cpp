@@ -158,6 +158,7 @@ public:
         rot.Identity();
         Load(model);
     }
+    // Resets rotation and empties the model and level names without unloading the model.
     virtual void Close(void) {
         rot.Identity();
         model[0] = 0;
@@ -663,6 +664,7 @@ int DrawAchievementTrophyView(AchView* av) {
     return dialog_result;
 }
 
+// Runs the UI animation tick, saves v as the achievement fade and marks the view shown only for x equal to 2.
 void AchViewTick(int x, f32* out, f32 v) {
     UiAnimeTick(x, out, v);
     gAchViewFade = v;

@@ -134,6 +134,7 @@ void AddMaterialRemapsForModel(const char* model, s32 remap, ValueNode* t) {
     ReleaseModelInfo(l);
 }
 
+// Converts inch dimensions to tire and rim radii and full wheel width, then sets scale to 1.
 void InitializeWheelDimensions(WheelClass* wheel_class, ValueNode* node) {
     wheel_class->tireRadius = In(node->GetFloat("tire_diameter")) / 2;
     wheel_class->rimRadius = In(node->GetFloat("rim_diameter")) / 2;

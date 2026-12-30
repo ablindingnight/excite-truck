@@ -416,6 +416,7 @@ public:
             UIHideGroup(kOptGroupCreditsPrompt);
         }
     }
+    // Allows the credits shortcut only while the prompt exists and its saved career check passed.
     static int CanOpen(int) {
         if (gCreditsPrompt && gCreditsPrompt->unlocked) {
             return 1;

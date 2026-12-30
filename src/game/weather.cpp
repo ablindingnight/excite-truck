@@ -29,6 +29,7 @@ u8 gLightningEnabled;  // lightning enabled
 WeatherState gWeatherStateData;
 WeatherDef gWeatherSettings;
 
+// Clears precipitation, fog, night and lightning before the track weather settings are read.
 void ResetWeatherConditions(void) {
     gWeatherSettings.precip = 0;
     gWeatherSettings.hasFog = 0;

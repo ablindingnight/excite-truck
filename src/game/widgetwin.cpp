@@ -95,6 +95,7 @@ void DrawWindowCursor(void) {
     }
 }
 
+// Runs three window updates before RunWindow closes the widgets.
 void PresentWindowCloseFrames(void) {
     int i = 1;
     do {

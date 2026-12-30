@@ -27,6 +27,7 @@
 
 struct LapModel {
     LapModel(const char* n) : name(n), model(-1) {}
+    // Unloads the lap model if its handle differs from -1 and resets the handle to -1.
     ~LapModel(void) {
         if (model != -1) {
             mrModelUnload(model);

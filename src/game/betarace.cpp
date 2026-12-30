@@ -197,6 +197,7 @@ f32 gAiMeterFillScale = 0.3f;
 f32 gAcarStartMeter = 0.3f;  // starting meter of the ACAR
 s32 gBetaTurboMode = 3;
 
+// Formats a time through tenths of a second and prints the result into the text element.
 void FormatTimeDisplay(TextElem* text_elem, f32 secs) {
     char buf[0x20];
     FormatTime(buf, sizeof(buf), 3, secs);
@@ -297,6 +298,7 @@ struct CarResult {
     void Finish(const BetaCar* beta_car);
     void Compute(const BetaCar* beta_car);
     f32 SinceFinish(const BetaCar* beta_car);
+    // Stores the supplied finish time only while the recorded time is negative.
     void SetFinish(f32 t) {
         if (finishTime < 0.0f) {
             finishTime = t;
@@ -484,6 +486,7 @@ public:
     virtual void SetType(s32 t) { type = t; }
     virtual void Stop(void) { running = 0; }
     virtual void SetReady(u8 r) { ready = r; }
+    // Advances elapsed time by the frame duration adjusted for slow motion only while the stunt event is running.
     void Tick(void) {
         if (running) {
             elapsed += FrameDt();
@@ -780,6 +783,7 @@ struct Pickup {
 }
 
 struct Puddle {
+    // Copies the puddle position and radius and records whether the puddle came from a file.
     Puddle(const ValVec3* position, f32 rad, u8 fromFile) {
         pos.Set(*position);
         r = rad;
@@ -1931,6 +1935,7 @@ void BetaCar::DrawResults(ILayout* layout, int view) {
     }
 }
 
+// Draws the out-of-time overlay only when the car's result is marked DNF.
 void BetaCar::DrawOutOfTime(void) {
     if (result.dnf) {
         DrawOutOfTimeOverlay();
@@ -3081,6 +3086,7 @@ inline void DrawMorph(const RVec3& pos, int tex, int realClock) {
     }
 }
 
+// Scales all three basis vectors of the matrix in place by the same factor.
 static inline void ScaleRot(Mat3* m, f32 s) {
     ScaleVector(&m->x, m->x, s);
     ScaleVector(&m->y, m->y, s);
@@ -3365,6 +3371,7 @@ inline int BetaMaster::UsesStuckTimer(void) { return 1; }
 
 inline void BetaMaster::RespawnCarNearPlace(int car_index, int place) { TeleportCarNearPlace(car_index, place); }
 
+// Draws pickups only when coins are enabled.
 inline void BetaMaster::DrawModels(void) {
     if (coins.enabled) {
         DrawPickups();

@@ -715,6 +715,7 @@ s32 GetWorldFadeAlpha(void) {
     return 0xFF;
 }
 
+// Returns the view's rumble as glare power, using the view being drawn for any negative index.
 f32 GetViewGlarePower(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;

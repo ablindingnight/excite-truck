@@ -376,6 +376,7 @@ void Load3DWaterPools(void) {
     }
 }
 
+// Deletes the registered 3D water pools and resets their count to zero.
 void Free3DWaterPools(void) {
     for (int i = 0; i < gWaterPoolCount; i++) {
         delete gWaterPools[i];
@@ -407,6 +408,7 @@ void LoadShallowWater(void) {
     }
 }
 
+// Deletes the shallow water objects and resets the shallow water count to zero.
 void FreeShallowWater(void) {
     for (int i = 0; i < gShallowWaterCount; i++) {
         delete gWaterShallows[i];
@@ -452,6 +454,7 @@ void CreateWaterSplashParticles(void) {
     }
 }
 
+// Destroys the splash particle system if present and clears its pointer.
 void FreeWaterSplashParticles(void) {
     if (gSplashParticles) {
         DestroyParticleSystem(gSplashParticles);
@@ -570,6 +573,7 @@ int WaterPool::IsVisible(void) {
     return s < lim && IsSphereOnScreen(&center, radius);
 }
 
+// Copies the pool's stored sphere center and radius to the two outputs.
 void WaterPool::GetSphere(ValVec3* out_center, f32* out_radius) {
     out_center->x = center.x;
     out_center->y = center.y;

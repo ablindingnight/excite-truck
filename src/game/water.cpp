@@ -319,6 +319,7 @@ void DrawWater(void) {
 
 f32 GetWaterHeight(void) { return gWaterHeight; }
 
+// Passes the camera and field of view to Reflect if the current view has a water system.
 void ReflectWaterCamera(const ValMatrix* cam, f32 fov) {
     int v = GetCurrentViewIndex();
     if (gWaterSystems[v]) {

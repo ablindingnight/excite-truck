@@ -705,6 +705,7 @@ void ArtAnimManager::Resume(int i) {
     }
 }
 
+// Marks every listed animation inactive without removing entries or advancing them to the end.
 void ArtAnimManager::StopAll(void) {
     for (int i = 0; i < list->count; i++) {
         list->data[i].active = 0;

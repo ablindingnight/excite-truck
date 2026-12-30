@@ -76,6 +76,7 @@ void ShutdownVideo(void) {
     ShutdownGxVideo();
 }
 
+// Copies the display to the next frame buffer, resets graphics state, updates the system and advances profiling.
 void FinishVideoFrame(void) {
     ResetGraphicsState();
     UpdateSystemNow();

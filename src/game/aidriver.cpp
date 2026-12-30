@@ -61,6 +61,7 @@ public:
     ParkDriver(bool f) { flag = f; }
     virtual void Init(CarBody* car, CarDesc* desc) { SetCar(car); }
     virtual void SetCar(CarBody* c) { car = c; }
+    // Applies full brake, releases the throttle and centers steering when the parked driver connects.
     virtual void Connect(void) {
         car->SetBrake(1.0f);
         car->SetThrottle(0.0f);

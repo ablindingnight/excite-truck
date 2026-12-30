@@ -66,6 +66,7 @@ struct XScale {
 struct Obj : Item {
     s16 X(void) { return x; }
     s16 Y(void) { return y; }
+    // Marks a road object and stores the point coordinates and texture scale pointer.
     void Init(int x, int y, XScale* tex_scale) {
         type = kXLRoadObject;
         this->x = x;
@@ -202,6 +203,7 @@ struct Cell : BlockList<Item*, 4> {
 };
 
 struct Grid {
+    // Stores the cell size and count, allocates the cells and creates a four-item block pool sized at cnt * 6 / 4.
     Grid(s16 cell_size, int cnt) {
         size = cell_size;
         n = cnt;
@@ -215,6 +217,7 @@ struct Grid {
     int Size(void) const { return size; }
     int Step(void) const { return Size() * 2; }
     int Index(int v, int d) const { return (v - Size() + 0x200) / d; }
+    // Maps x and y to a row-major cell with 0x400 / Step() cells per row.
     Cell* CellAt(int x, int y) {
         int d = Step();
         int cx = Index(x, d);
@@ -294,6 +297,7 @@ static inline TexEntry* FindOrAddTexEntry(const char* name, int prio) {
 
 s32 LoadXLObjTexture(const char* name) { return LoadOptionalTexture(name); }
 
+// Looks up a half-size fan cell. Corner bits 0 and 1 select positive x and y offsets when set and negative when clear.
 FanCell* GetFanChildCell(s16 x, s16 y, int size, int corner) {
     int h = size / 2;
     s16 cx = corner & 1 ? x + h : x - h;

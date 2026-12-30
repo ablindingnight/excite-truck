@@ -101,6 +101,7 @@ void AllocAnimStreamBuffers(void) {
     }
 }
 
+// Frees all eight animation stream buffers without clearing their array slots.
 void FreeAnimStreamBuffers(void) {
     for (int i = 0; i < 8; i++) {
         FreeResourceStreamBuf(gAnimStreamBuffers[i]);

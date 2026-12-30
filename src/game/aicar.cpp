@@ -199,6 +199,7 @@ f32 CalculateAiLookaheadTime(f32 curvature, f32 a, f32 b, f32 len) {
     return Lerp(a, b, k);
 }
 
+// Clamps 1 minus curvature divided by the line's peak curvature to the range from gAiMinTemperance to 1.
 f32 GetAITemperance(f32 curvature, f32 len) {
     f32 x = 1.0f - curvature / len;
     f32 lo = gAiMinTemperance;
@@ -308,6 +309,7 @@ int ShouldBrakeForCrossingCar(RigidBody* a, RigidBody* b) {
     return r;
 }
 
+// Zeros both wander endpoints and starts the interpolation clock at the current physics time.
 void AIDriver::OnPlaced(void) {
     wander.tgt = 0.0f;
     wander.start = 0.0f;

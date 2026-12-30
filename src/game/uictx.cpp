@@ -158,6 +158,7 @@ void PopUIContextNode(cnode* n) {
 // Pops the top stack node (its context is not freed).
 void PopUIContext(void) { PopUIContextNode(gUIContextTrackerPtr->top); }
 
+// Returns the context in the top node, or null when the stack is empty.
 UIContext* GetTopUIContext(void) {
     if (gUIContextTrackerPtr->top) {
         return gUIContextTrackerPtr->top->ctx;

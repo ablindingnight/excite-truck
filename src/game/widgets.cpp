@@ -204,6 +204,7 @@ public:
         if (desc->param0) speed = (2.0f * M_PI) / (float)desc->param0;
         matrix.Identity();
     }
+    // Unloads the model if the resource handle differs from -1 and resets the handle to -1.
     virtual ~ModelView(void) {
         if (resource != -1) {
             mrModelUnload(resource);
@@ -849,6 +850,7 @@ UIArrowButton::UIArrowButton(int x, int y, gArtSet* handle)
     elapsed = (0.0f);
     period = (0.3f);
 }
+// Selects the canvas and queries the picture count twice, then once more if the second result is positive.
 void UIArrowButton::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     GetImagePictureCount(handle);

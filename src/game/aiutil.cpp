@@ -16,6 +16,7 @@ FixedSimpleArray<void*, 20> lbl_8042FD84;  // never used
 
 void FreeArenaBound(void* p) { MemFreeType1(p); }
 
+// Normalizes a two-component vector in place, assuming nonzero length.
 void NormalizeVector(V2* v) {
     f32 inv = 1.0f / (f32)sqrt(Len2(v->x, v->y));
     v->x *= inv;

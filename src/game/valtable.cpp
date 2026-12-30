@@ -238,12 +238,14 @@ public:
 
 class ValueFile : public ValueTable {
 public:
+    // Uses the file data as the node array, swaps both counts and resolves parent links.
     ValueFile(void) {
         nodes = (ValueFileNode*)data;
         SwapWord(&count);
         SwapWord(&child_count);
         ResolveParents();
     }
+    // Returns the node at the supplied index if it is below child_count, otherwise null. Assumes a nonnegative index.
     virtual ValueNode* GetChild(int index) {
         if (index < child_count) {
             return &nodes[index];

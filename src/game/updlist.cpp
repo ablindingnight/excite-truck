@@ -13,6 +13,7 @@ s32 gUpdateListCount;
 
 void ClearUpdateList(void) { gUpdateListCount = 0; }
 
+// Deletes updatables in reverse registration order and resets the list count to zero.
 void DeleteAllUpdatables(void) {
     for (int i = gUpdateListCount - 1; i >= 0; i--) {
         delete gUpdateList[i];

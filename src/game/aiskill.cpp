@@ -65,6 +65,7 @@ u8 gAiAttractMode;
 f32 gDroneSpeed = 1.0f;  // drone speed
 SkillTable gSkillOverrides;
 
+// Calls GamePanic with the table name and key if the node lacks that key.
 void CheckTableElementExists(ValueNode* node, const char* key, const char* table) {
     if (!node->Has(key)) {
         GamePanic("AI: Warning: table \"%s\" has no element \"%s\"", table, key);
@@ -86,6 +87,7 @@ const char* GetDifficultyName(int i) {
     return names[i];
 }
 
+// Writes the difficulty name followed immediately by the key into buf and returns buf.
 char* BuildDifficultyKey(char* buf, int lvl, const char* key) {
     strcpy(buf, GetDifficultyName(lvl));
     strcat(buf, key);
@@ -177,6 +179,7 @@ void CalculateSkillTableValues(V2* out, RaceOpts* race_opts) {
     }
 }
 
+// Reads rtt_speed_factor from the race event's track, defaulting to 1.
 f32 GetRaceTrackSpeedFactor(const RaceOpts* race_opts) {
     EventInfo* ev = GetEvent(race_opts->event);
     Track* trk = GetTrack(ev->track);
@@ -307,12 +310,14 @@ f32 GetCarRaceLineTime(int car) {
     return 60.0f;
 }
 
+// Divides race line time by the car's race skill and varies the result by up to half a percent either way.
 f32 PickAiRaceLineTime(int car, int seed) {
     SkillEntry* skill = GetSkillEntry(car);
     f32 v = GetCarRaceLineTime(car) / skill->race;
     return v + v * GetRandomFloatInRange(seed, -0.005f, 0.005f);
 }
 
+// Adds qualify_bias, defaulting to zero, to the race line time picked with random stream 3.
 f32 GetAiQualifyValue(int car) {
     f32 bias = GetAiTunable("qualify_bias", 0.0f);
     f32 v = PickAiRaceLineTime(car, 3);

@@ -535,6 +535,7 @@ inline f32 View::Ahead(const V2C* p, const V2& o) const {
     return ProjectFromOrigin(&fwd, p, &o);
 }
 
+// Projects p minus o onto the sideways vector (fwd.y, -fwd.x).
 inline f32 View::Side(const V2C* p, const V2& o) const {
     V2 d;
     CalculateVectorDifference(&d, p, &o);

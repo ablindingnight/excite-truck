@@ -61,6 +61,7 @@ StringList::StringList(int capacity, int item_length) {
     }
 }
 
+// Deletes every string buffer up to capacity, then deletes the pointer array.
 StringList::~StringList(void) {
     for (int i = 0; i < count; i++) {
         delete[] items[i];
@@ -125,6 +126,7 @@ UITable::UITable(int row_count, int column_count, const int* column_widths) {
     Clear();
 }
 
+// Zeros the entire row buffer, resets the used count and page to zero and increments the change counter.
 void UITable::Clear(void) {
     memset(buf, 0, rows * rowSize);
     used = 0;
@@ -297,6 +299,7 @@ void FloatValue::Dec(void) {
     *value = (min > v) ? min : v;
 }
 
+// Allows an increment unless the value is within FLT_EPSILON of the maximum.
 int FloatValue::CanInc(void) {
     if (NearEq(max, *value)) {
         return 0;
@@ -304,6 +307,7 @@ int FloatValue::CanInc(void) {
     return 1;
 }
 
+// Allows a decrement unless the value is within FLT_EPSILON of the minimum.
 int FloatValue::CanDec(void) {
     if (NearEq(min, *value)) {
         return 0;

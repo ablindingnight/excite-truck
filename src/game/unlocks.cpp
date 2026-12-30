@@ -195,6 +195,7 @@ s32 GetMaxExcitePoints(void) {
     return 0;
 }
 
+// Returns the unlockable at a zero-based index, or null for any index outside the list.
 Unlockable* GetUnlockable(int i) {
     if (i >= 0 && i < gUnlockables.count) {
         return &gUnlockables[i];
@@ -291,6 +292,7 @@ BOOL IsExtremeChassisUnlocked(void) {
     return IsUnlockAllEnabled() || AllExtremeCarsUnlocked2() || IsCareerComplete();
 }
 
+// Reads all_extremes_chassis from other_unlockables, returning null if the table, child or key is missing.
 const char* GetAllExtremesChassis(void) {
     if (gUnlockTable != NULL && gUnlockTable->HasChild("other_unlockables")) {
         return gUnlockTable->FindChild("other_unlockables")->GetString("all_extremes_chassis", NULL);
@@ -315,6 +317,7 @@ BOOL IsCareerComplete(void) {
     return IsUnlockAllEnabled() || IsCareerDone(2);
 }
 
+// Reads career_completed_chassis from other_unlockables, returning null if the table, child or key is missing.
 const char* GetCareerCompletedChassis(void) {
     if (gUnlockTable != NULL && gUnlockTable->HasChild("other_unlockables")) {
         return gUnlockTable->FindChild("other_unlockables")->GetString("career_completed_chassis", NULL);

@@ -193,6 +193,7 @@ struct Stats {
 struct ZoneCar {
     static const f32 kGateTimeBonus;  // 5.0: seconds in a full sudden-death time bar
     ZoneCar(void);
+    // Returns 1 when the timer is inactive. While active, ramps from 0 to 1 over the second half of gate time progress.
     f32 BonusScale(void) {
         if (gate_time_scale_timer.Active()) {
             return LerpRange(0.5f, 1.0f, 0.0f, 1.0f, gate_time_scale_timer.Progress());
@@ -207,6 +208,7 @@ struct ZoneCar {
             combo = 0;
         }
     }
+    // Starts the end timer only for a positive streak, then clears the streak unconditionally.
     void EndStreak(void) {
         if (streak > 0) {
             streak_end_timer.Start();
@@ -517,6 +519,7 @@ struct ZoneHud : public ResultsScreen {
 
 // Ring of recent events (0xC bytes each).
 struct EventRing {
+    // Starts an empty ring on the eight internal slots with head and tail both at zero.
     EventRing(void) {
         tail = 0;
         cap = 8;
@@ -532,6 +535,7 @@ struct EventRing {
         Gate* gate;  // offset 0x8
     };
     int Count(void) const { return (cap + (tail - head)) % cap; }
+    // For a nonnegative index, returns the entry relative to the head with wraparound, or null at or beyond Count().
     Entry* Get(int i) const {
         if (i >= Count()) {
             return 0;
@@ -665,6 +669,7 @@ public:
         f32 bonus = gZoneTuning.timeBonus * levels->levels[lvl].score;
         return Round(bonus * levels->levels[lvl].mult);
     }
+    // Returns the rounded bonus while BonusAt is positive. The shipped start of -100 leaves no bonus at the gate.
     int TimeBonusPoints(ZoneCar* zone_car) {
         if (gZoneTuning.BonusAt(GetZonePhysicsTime() - zone_car->bonusT) > 0.0f) {
             return Round(gZoneTuning.timeBonus);
@@ -1311,6 +1316,7 @@ ZoneMaster::~ZoneMaster(void) {
     gZoneMaster = 0;
 }
 
+// Sets a human car's rating to 1 and leaves other ratings unchanged.
 void ZoneMaster::SetHumanRating(int car) {
     ZoneCar* zone_car = &cars[car];
     if (zone_car->human) {
@@ -1676,6 +1682,7 @@ int ZoneMaster::IsCarActive(int car) const {
 
 
 
+// Formats the seconds into the main layout's big timer and draws the stopwatch.
 static inline void DrawClock(const ZoneMaster* master, f32 seconds) {
     char buf[0x14];
     FormatTime(buf, 0x14, 3, seconds);

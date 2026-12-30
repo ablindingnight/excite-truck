@@ -147,6 +147,7 @@ void OpenVolumeDash(void) {
     UpdateUIPulse(1);
 }
 
+// Closes the volume panel, sets its handle volume to 1, clears primary-only sound and calls ResumePhysics.
 void CloseVolumeDash(void) {
     gVolumeDashOpen = 0;
     SetVolumeClamped(gVolumeDashHandle, 1.0f);

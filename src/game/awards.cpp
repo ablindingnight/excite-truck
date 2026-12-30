@@ -182,6 +182,7 @@ struct RecordsAnimation {
     ValVec4 tableXform;            // offset 0x348
 };
 
+// Calls Stop on a nonnull record animation sound and leaves the pointer intact.
 static inline void StopSfx(GameSound* o) {
     if (o) {
         o->Stop();
@@ -398,6 +399,7 @@ void RecordAwardRaceTime(int car, int valid, f32 t) {
     PushCarRaceTime(car, valid, t);
 }
 
+// Checks whether awards are disabled and returns either way without recording a collision.
 void AwardsCarCollision(int, int, int) {
     if (Disabled()) {
         return;
