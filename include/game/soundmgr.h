@@ -49,12 +49,14 @@ public:
     void SetListenerCount(s32 n);
 
     u8 enabled;                 // offset 0x4
+    // When set, only active UI sounds count toward requests for available voices.
     u8 primaryOnly;             // offset 0x5
     s32 lastUpdate;             // offset 0x8
     SoundList all;              // offset 0xC
     SoundList classes[9];       // offset 0x14
     // Four listener slots start with the same identity transform and zero velocity. Only one starts active.
     Listener listeners[4];      // offset 0x5C
+    // Listener count passed to both culling and the later sound step. The manager starts with one.
     s32 numListeners;           // offset 0x8C
     // Mixer supplied at construction. Begin sets enabled. The manager uses it to create sounds and calls End on
     // teardown.

@@ -23,8 +23,11 @@ struct ImpRec;  // one pending impulse (rigid.cpp)
 struct RigidDesc : BodyDesc {
     // RigidBody::Init treats this as pounds. The car divides its setup mass by kPound before passing it in.
     f32 mass;  // offset 0x8
+    // X moment passed to SetMass. Car setup divides mx by the pound and two foot factors. SetMass applies them again.
     f32 ix;    // offset 0xC
+    // Y moment passed to SetMass. Obstacles use my or 10000. SetMass converts with Lb and two applications of Ft.
     f32 iy;    // offset 0x10
+    // Z moment passed to SetMass. Cars undo the mass and length conversions first. Obstacles use mz or 10000.
     f32 iz;    // offset 0x14
 };
 

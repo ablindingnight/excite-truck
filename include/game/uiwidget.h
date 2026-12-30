@@ -209,7 +209,9 @@ public:
 
     // Image acquired from the path and released on destruction. Drawing wraps the integer frame by the picture count.
     gArtSet* handle;  // 0x4
+    // Draw width. Both requested dimensions must be positive to override the image size. Bounds use its integer value.
     float width;     // 0x8
+    // Draw height. A nonpositive width or height selects the image's own height. Bounds add it to the top.
     float height;    // 0xC
 };
 
@@ -408,6 +410,7 @@ public:
     virtual void Draw(void);
     virtual void Update(void);
     void Initialize(int initMode, const char* initText, int initIndex, void* value, int initColor, bool initNativeSize);
+    // Selects drawing and cleanup. Image modes reload on a case-insensitive change in the first 31 name characters.
     int mode;                    // 0x244
     union {                      // 0x248
         gArtSet* image;  // The union holds art for kArtImage, mode 6, kArtPulse and kArtBar.
@@ -519,6 +522,7 @@ public:
     virtual void Draw(void);
     void InitWidget(int width, int height, UITable* table, int columnIndex, const char* font, int flags, int value,
                     int unused, int first, int second, int lineHeight, int third);
+    // Label style. Half the difference between its text height and 23 offsets the 25 by 25 icon vertically.
     int style_id;                    // 0x244
     unsigned char gap248[8];     // 0x248
     // Vertical step per row. InitWidget stores the descriptor scale converted to int. Draw adds it to y after each row.
@@ -547,6 +551,7 @@ public:
     inline virtual void Update(void);            // defined in widgets.cpp
     const char* label;                           // 0x244
     char text[256];                              // 0x248
+    // Unused font pointer. No RichCaption is created. Its methods would draw and measure text and delete this font.
     Font* renderer;                              // 0x348
 };
 
@@ -608,6 +613,7 @@ public:
     int labelLeft, labelRight, label_style_id;  // 0x2BC
     // Optional label drawn three units above lineY at labelLeft for side 0 or labelRight for side 1.
     const char* label;           // 0x2C8
+    // Label placement. Alignment 1 selects the left position (0). Other values select the right (1).
     int side;                    // 0x2CC
     // Enter toggles editing and Escape ends it. While editing, Right calls Inc and Left calls Dec on the target.
     bool showArrows;             // 0x2D0

@@ -9,6 +9,7 @@ struct Shadow;   // xlobj.h
 // One placed tree (tree.cpp). SetTreeShadowOn gets the matrix and steps back to the record.
 struct TreeRec {
     u8 pad0[0x4];
+    // Tree shadow handle returned by AddTreeShadow. A null handle makes the shadow toggle a no-op.
     Shadow* hit;      // offset 0x4
     u8 pad8[0x4];
     ValMatrix mtx;       // offset 0xC

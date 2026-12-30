@@ -24,6 +24,7 @@ struct TObj {
     s32 piece0;       // offset 0x1C: its piece in graf's list0
     RVec3 pos;        // offset 0x20
     s32 param0;       // offset 0x2C: first word of the handler's data
+    // Handler-specific second data word. Rotators use it as speed and cross-fades use it as the start value.
     f32 param1;       // offset 0x30
     Mat3 rot;         // offset 0x34
 };

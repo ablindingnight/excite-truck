@@ -14,6 +14,7 @@ struct RoadSoundEntry {
     s32 surface;            // offset 0x4
     // Lower speed from speed1 via Mph. The volume blend runs to speed2 and the pitch blend to speed3.
     f32 speed1;             // offset 0x8
+    // Middle speed converted from mph. Volume changes ranges here, while pitch uses the two outer speeds.
     f32 speed2;             // offset 0xC
     f32 speed3;             // offset 0x10
     f32 vol2;               // offset 0x14
@@ -31,6 +32,7 @@ public:
     void AddSound(ValueNode* node);  // inline in roadsnd.cpp.
 
     CarBody* car;                 // offset 0x4
+    // Number of sound entries, including any whose voice creation failed. The update skips null voices.
     int count;                    // offset 0x8
     RoadSoundEntry entries[8];    // offset 0xC
 };

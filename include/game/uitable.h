@@ -30,6 +30,7 @@ public:
     void SetSel(int selection);
     int Rows(void) const { return used; }
 
+    // Row storage. Each cell starts with a flag byte followed by the text, and At returns the flag address.
     char* buf;     // offset 0x0
     signed long cols;      // offset 0x4
     // One past the highest row written since Clear. Set can skip rows, so this includes gaps.
@@ -41,11 +42,13 @@ public:
     signed long rowSize;   // offset 0x14
     // Text bytes per column including the terminator. Each cell also starts with a separate flag byte.
     signed long* widths;   // offset 0x18
+    // Byte offset of each cell's flag in a row. Every preceding column contributes its width plus one byte.
     signed long* offsets;  // offset 0x1C
     signed long page;      // offset 0x20
     // Change counter watched by Column. Selecting a row increments it again through SetPage.
     signed long changes;   // offset 0x24
     unsigned long magic;     // offset 0x28
+    // Selected row stays at -1. The only SetSel call already needs a nonnegative row, so SetVisible skips it.
     signed long sel;       // offset 0x2C
 };
 #ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC

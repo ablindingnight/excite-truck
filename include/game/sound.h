@@ -112,9 +112,11 @@ public:
     f32 unk1C;        // offset 0x1C
     f32 unk20;        // offset 0x20
     f32 length;       // offset 0x24
+    // Three values start at zero. Only slot 0 has a GameSound setter. Neither device applies them to the audio.
     f32 param[3];     // offset 0x28
     // One flag per device parameter. All three start set and Apply clears each flag before sending its value.
     u8 paramDirty[3]; // offset 0x34
+    // Name of up to 12 bytes. A leak passes it to silent DebugPrint. A failed removal passes it to GamePanic.
     char name[0xD];   // offset 0x37
     // SoundClass value, 0 to 8. Class 0 (UI) skips the 0.05 volume cull and the DbgFlag(0x200) start test.
     s32 cls;          // offset 0x44
@@ -127,9 +129,11 @@ public:
     u8 loop;          // offset 0x4B
     // Restart request. In device state 1, Step clears it and stops the device if neither stop nor pause takes priority.
     u8 restart;       // offset 0x4C
+    // The base update clears this flag and sends volume. Audible 3D sounds bypass it and send calculated gain.
     u8 volumeDirty;   // offset 0x4D
     u8 pitchDirty;    // offset 0x4E
     u8 maskDirty;     // offset 0x4F
+    // Stays zero. A nonzero value would be passed by address and cleared. Both device Event methods are empty.
     s32 event;        // offset 0x50
 };
 
@@ -153,6 +157,7 @@ public:
     // Near distance for attenuation. A listener must be strictly closer than this plus 200 to contribute.
     f32 radius;     // offset 0x6C
     ValVec3* vel;   // offset 0x70
+    // Live position for culling and software pan, depth and Doppler. Neither device accepts a direct 3D position.
     ValVec3* pos;   // offset 0x74
 };
 

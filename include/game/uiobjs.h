@@ -21,6 +21,7 @@ struct UIImageDef {
 
 struct UIFont {
     char name[0x20];   // offset 0x0
+    // Style allocated by AddFont and deleted at teardown. The GetStyle and SetStyle methods have no callers here.
     GTextStyle* style;  // offset 0x20
 };
 

@@ -40,6 +40,7 @@ struct StatePacket {
     f32 morph_weights[75];     // offset 0xDB4
     EventQueue msgs;           // offset 0xEE0
     EventQueue events;         // offset 0x1EE4
+    // Start of the variable-size draw state area. Physics objects fill it and world animation objects read from it.
     u8 phobs[1];               // offset 0x2EE8
 };
 

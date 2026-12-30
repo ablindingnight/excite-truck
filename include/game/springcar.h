@@ -46,6 +46,7 @@ public:
     f32 dist;         // offset 0x14
     // Elapsed time since the wall was claimed or set again by the same shape. Drives the ramp and the release delay.
     f32 time;         // offset 0x18
+    // Blends entry to target speed over 0.2 seconds. Contact with the same wall resets the timer.
     f32 ramp;         // offset 0x1C
     CollShape* owner;   // offset 0x20
 };

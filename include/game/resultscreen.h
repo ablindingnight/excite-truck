@@ -58,6 +58,7 @@ struct ChallengeResults : ResultsScreen {
     char challenge_complete_1[0x14];         // offset 0xB2
     // Second completion line, bound separately as challenge_complete_2 and cleared along with the first on timeout.
     char challenge_complete_2[0x14];         // offset 0xC6
+    // At scoring start, nonempty text selects timeout, otherwise level-up. Only an existing idle sound plays.
     char outOfTimeText[0x14];  // offset 0xDA
     u8 padEE[2];
     s32 difficulty_level;   // offset 0xF0

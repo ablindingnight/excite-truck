@@ -153,6 +153,7 @@ public:
     // Adding a sphere can grow the bound to its center distance plus its radius plus 0.5. Scale uses base_radius.
     f32 radius;   // offset 0x178
     OrientedBoxShape* child;  // offset 0x17C: the box around them
+    // Physics frame of the last child position update. Reset and invalidation set -1 to force another pass.
     s32 last_update_frame;   // offset 0x180
 };
 
@@ -293,6 +294,7 @@ public:
     f32 radius;  // offset 0x24
     s32 first_particle;     // offset 0x28
     s32 particle_end;     // offset 0x2C
+    // Particle system supplied by the caller. Box contacts push its particles and polygon tests read their positions.
     PSys* particle_system;     // offset 0x30
 };
 
@@ -309,7 +311,9 @@ public:
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void) { return ring; }
     virtual void DrawDebug(void);
+    // Radius to the center of the ring's cross section. Collision compares it with the sphere's radial distance.
     f32 inner;  // offset 0x24
+    // Radius of the ring's cross section and local Z half extent. Radius returns this value alone.
     f32 ring;   // offset 0x28
 };
 
@@ -317,6 +321,7 @@ public:
 struct PolyPlane {
     // Local plane normal. The sphere test adds the absolute velocity along it to the signed center distance.
     ValVec3 n;  // offset 0x0
+    // Plane offset from the k property. Collision subtracts it from the local center's dot product with the normal.
     f32 d;  // offset 0xC
 };
 
@@ -338,6 +343,7 @@ public:
     virtual void DrawDebug(void);
     RVec3 lo;        // offset 0x24: bounds
     RVec3 hi;        // offset 0x30
+    // Local planes tested in order up to n. The shape can copy them or build them from plane children.
     PolyPlane planes[8];  // offset 0x3C
     s32 n;           // offset 0xBC: planes
     PolyCurve curves[1];  // offset 0xC0
@@ -372,6 +378,7 @@ public:
     virtual void DrawDebug(void);
     PMesh* mesh;  // offset 0x24: its mesh (built in place at 0x40 from file data)
     RVec3 min;  // offset 0x28: the mesh's bounds
+    // High corner of the vertex bounds. Radius takes the greater distance from the origin to min or max.
     RVec3 max;  // offset 0x34
 };
 
@@ -407,6 +414,7 @@ public:
     void OnCarHit(const RVec3* contact_point, void* car, const RVec3* impulse);
     ValMatrix pose;     // offset 0x4
     s32 event_id;            // offset 0x34, the scripted event it starts when hit (soevent)
+    // Object identifier sent with a visibility change and used to match the static object.
     u32 id;                 // offset 0x38
     // The file constructor builds the tagged shape in the supplied storage. An unknown tag leaves this null.
     CollShape* shape;        // offset 0x3C

@@ -6,6 +6,7 @@
 
 // A quadtree node over a group's item indices.
 struct QuadNode {
+    // First index in this node's range. Collision walks up to but excluding end and looks up the object through index.
     u16 first;  // offset 0x0
     // First excluded slot in the static object index table. Collision and ray queries visit first through end minus
     // one.

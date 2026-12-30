@@ -28,6 +28,7 @@ public:
     unsigned long frame;     // offset 0x8
     // Reset and Load set the first frame to zero. Looping stays enabled, so Update wraps here past last.
     unsigned long first;     // offset 0xC
+    // Inclusive end frame. Looping stays on, so advancing past this frame wraps to first. The hold branch is unused.
     unsigned long last;      // offset 0x10
     Sw2* data;               // offset 0x14
 };

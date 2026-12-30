@@ -13,6 +13,7 @@
 // Message 0: a car scrapes along the world. collisionsound sends it, sparks makes sparks of it.
 struct SurfaceMessage {
     RVec3 velocity;  // offset 0x0
+    // Contact point for sparks. Each emission pair shares a random offset of up to 0.15 along each axis.
     RVec3 position;  // offset 0xC
     s16 material;    // offset 0x18
     s32 car;         // offset 0x1C: -1 when it is no car
@@ -43,6 +44,7 @@ struct BackfireEvt {
 
 // Message 5, emitted by collision response and read by terrain trails.
 struct TrailEvent {
+    // Contact point for dust and mud. Each uses the event velocity and emits only when its accumulator is full.
     ValVec3 pos;     // offset 0x0
     // First contact velocity. DustTrail::Impact halves X/Z and uses 0.5 * abs(Y) for spread. Touch passes all of vel.
     RVec3 vel;     // offset 0xC
