@@ -46,6 +46,7 @@ extern float gVolumeDashStartMusicVolume, gVolumeDashStartEffectsVolume,
 
 extern void IncreaseVolumeDashValue(int row);
 
+// Allows the SD music row only when MP3 tracks are available, so navigation and dimming use the same test.
 int CanSelectSdMusicVolume(void) {
     return HasMp3Tracks();
 }
@@ -155,6 +156,7 @@ void CloseVolumeDash(void) {
     ResumePhysics();
 }
 
+// Dims the unavailable SD music button and label by halving their alpha while preserving RGB.
 static inline unsigned long HalveAlpha(unsigned long color) {
     return ARGB((color >> 24) >> 1, (color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
 }

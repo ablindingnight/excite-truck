@@ -9,6 +9,7 @@ ModuleTag* gModuleTags;
 
 char gBuildString[] = "Oct 10 2006 02:53:03 N-DBG RVL22-NTSC CW-0x4200 RLS dave_b ";
 
+// Returns the stored build identification string for the startup log's silent debug print.
 const char* GetBuildString(void) {
     return gBuildString;
 }

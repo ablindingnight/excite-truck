@@ -347,6 +347,7 @@ void ResetTreeHits(void) {
 
 void ResetTreeHitState(void) {}
 
+// Subtracts the first tree event handle to get the tree index used by shake slots and the matrix table.
 static inline int ObjId(SurfBody* tree) {
     return tree->GetEventId() - gTreeHandleBase;
 }

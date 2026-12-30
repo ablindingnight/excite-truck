@@ -109,6 +109,7 @@ void LoadUIStyleTable(void);
 
 
 
+// Takes the smaller coordinate for the left or top text bound, returning the second value on a tie.
 template <class T> static inline T StyleMinimum(const T& a, const T& b) {
     return a < b ? a : b;
 }
@@ -141,10 +142,12 @@ void InitUIStyles(void) {
 
 void UIStyleEnd(void) {FreeUIStyles();}
 
+// Checks for .img anywhere in the name, case sensitively. No shipped UI style takes the image branch.
 int IsImgFileName(const char* name) {
     return strstr(name, ".img") != 0;
 }
 
+// Checks for .art anywhere in the name after the image test. All shipped style resources match.
 int IsArtFileName(const char* name) {
     return strstr(name, ".art") != 0;
 }
@@ -156,6 +159,7 @@ u32 FixLowColorAlpha(u32 color) {
     return (alpha<<24)|(color&0xFFFFFF);
 }
 
+// Initializes the global style slot already chosen by the table loader or free-slot search.
 void SetUIStyle(int i, const UIStyleInputFields* input) {
     InitUIStyle(&gUIStyles[i], input);
 }
@@ -538,6 +542,7 @@ static inline f32 BlendStyleByte(u32 a, u32 b, f32 t) {
     f32 af = a;
     return Lerp(af, bf, t);
 }
+// Packs the four interpolated style channels into one color in alpha, red, green, blue order.
 static inline u32 PackStyleARGB(u32 alpha, u32 red, u32 green, u32 blue) {
     return ARGB(alpha, red, green, blue);
 }

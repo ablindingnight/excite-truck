@@ -149,6 +149,7 @@ void track_music_identity_changed(int identity, int event) {
     SetAllTrackMusic(kTrackMusicOff, identity);
 }
  
+// Returns the published MP3 count for the Random menu item. The US layout omits the Random All item.
 long CountMp3Tracks(void) {
     return GetMp3TrackCount();
 }
@@ -436,6 +437,7 @@ void InitTrackMusic(void) {
     SelectEventTrackMusic();
 }
  
+// Marks pre-race, post-race and race music loaded so the track music check can skip loading the files.
 void MarkRaceMusicReady(RaceSetup* setup) {
     MarkRaceMusicLoaded();
 }
@@ -472,19 +474,23 @@ void ResetTrackMusic(void) {
     }
 }
 
+// Tests whether the track music index differs from -1, regardless of whether audio is playing.
 long HasTrackMusic(void) {
     return gTrackMusicIndex != -1;
 }
 
+// Reports whether the last published scan lists any MP3 tracks for the options menu or volume controls.
 long HasMp3Tracks(void) {
     return GetMp3TrackCount() > 0;
 }
 
+// Tests for index -1 again in the big-jump fade condition, where the first test already covers that case.
 long HasNoTrackMusic(void) {
     return gTrackMusicIndex == -1;
 }
 
  
+// Passes the race mix level or silence to the MP3 player without starting disabled playback.
 void SetTrackMusicVolume(float volume) {
     SetMp3Volume(volume);
 }

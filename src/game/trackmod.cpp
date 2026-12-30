@@ -600,6 +600,7 @@ public:
             delete list;
         }
     }
+    // Would byte-swap the two Cross Fader words starting at param0. No US track supplies the GRAF resource.
     virtual void Swap(TObj* track_obj) {
         SwapWords(&track_obj->param0, 2);
     }
@@ -660,6 +661,7 @@ inline XFadeList* XFaderTMH::List(MList* scene) {
 class FlareSourceTMH : public TrackMod {
 public:
     virtual ~FlareSourceTMH(void);
+    // Would byte-swap five Flare Source words from param0 on GRAF load. The shipped tracks have no such data.
     virtual void Swap(TObj* track_obj) {
         SwapWords(&track_obj->param0, 5);
     }
@@ -884,6 +886,7 @@ void MultiFacingTMH::Draw(TObj* list) {
 
 SkyTMH::~SkyTMH(void) { obj = 0; }
 
+// Would byte-swap 128 words starting at the sky model's param0. No shipped GRAF invokes this hook.
 void SkyTMH::Swap(TObj* track_obj) {
     SwapWords(&track_obj->param0, 128);
 }

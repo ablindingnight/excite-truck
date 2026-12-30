@@ -220,6 +220,7 @@ s32 GetTreeTexture(const ModelInfo* model) {
     return LoadTextureWithLoader(CheckResourceExists, name);
 }
 
+// Scales the ground normal's XZ length by the trunk base radius to get the tree's downward offset.
 f32 ScaledHorizontalLength(const RVec3* v, f32 k) {
     return k * (f32)sqrt(Sq(v->x) + Sq(v->z));
 }

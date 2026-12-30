@@ -322,6 +322,7 @@ public:
 
     virtual int IsDone(void) const { return result != 0; }
     virtual int IsPassed(void) const { return result == 1; }
+    // Reports a stunt challenge ready to leave only after its completion test passes and the player presses continue.
     virtual int IsLeaving(void) {
         return IsDone() && cont;
     }

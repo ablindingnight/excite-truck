@@ -42,6 +42,7 @@ s32 GetExcitePoints(void) {
     return GetCurrentSlotPoints();
 }
 
+// Reads achievement category 0 for car unlocks, including the current session's points for a valid profile.
 s32 GetCarPoints(void) {
     return AchievementsGet(0);
 }
@@ -130,10 +131,12 @@ void LoadChassisUnlocks(void) {
     }
 }
 
+// Supplies the achievement total for the CAR threshold check in IsUnlocked.
 s32 GetCarPoints2(void) {
     return GetCarPoints();
 }
 
+// Would return the current profile's career points for non-car unlocks. All calls to IsUnlocked request cars.
 s32 GetExcitePoints2(void) {
     return GetExcitePoints();
 }
@@ -179,6 +182,7 @@ void UnlocksShutdown(void) {
     gUnlockTable = NULL;
 }
 
+// Checks the scheduled car's points threshold. The per-car override starts clear and has no setter in this build.
 BOOL IsCarUnlocked(const char* name) {
     return IsUnlocked("car", name);
 }
@@ -204,6 +208,7 @@ Unlockable* GetUnlockable(int i) {
     return NULL;
 }
 
+// Counts all 27 scheduled US unlocks, including ranks and the points limit as well as cars.
 int GetUnlockableCount(void) {
     return gUnlockables.count;
 }
@@ -264,6 +269,7 @@ const char* GetUnlockReason(const char* name) {
     return GetLocalizedString("EventPath:CONGRATULATIONS");
 }
 
+// Always denies this extra bypass for extreme chassis and career completion. The menu override is checked separately.
 BOOL IsUnlockAllEnabled(void) {
     return FALSE;
 }
@@ -280,6 +286,7 @@ BOOL AllExtremeCarsUnlocked(void) {
     return TRUE;
 }
 
+// Tests whether every scheduled car with a special chassis has unlocked it, independently of the career fallback.
 BOOL AllExtremeCarsUnlocked2(void) {
     return AllExtremeCarsUnlocked();
 }
@@ -326,18 +333,22 @@ const char* GetCareerCompletedChassis(void) {
     return NULL;
 }
 
+// Returns the localized career completion reason shown above the newly awarded chassis.
 const char* GetCareerCompletedReason(void) {
     return GetLocalizedString("EventPath:CAR_UNLOCK_REASON_CAREER_COMPLETED");
 }
 
+// Sets the global unlock override in menu case 13, a result the shipped menu never returns.
 void UnlockAll(void) {
     gAllUnlocked = 1;
 }
 
+// Clears the temporary unlock override on entry to each profile's main menu loop.
 void ClearUnlockAll(void) {
     gAllUnlocked = 0;
 }
 
+// Reads the shared cup, car and menu override, which stays clear with the shipped menu bindings.
 int IsUnlockAll(void) {
     return gAllUnlocked;
 }

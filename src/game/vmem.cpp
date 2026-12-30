@@ -24,6 +24,7 @@ VirtualMemory* AllocateVirtualMemory(int n) { return new ("vmem") VirtualMemory(
 
 VirtualMemory* VirtualMemoryCreate(int n) { return AllocateVirtualMemory(n); }
 
+// Copies the resource name into the sector lookup's 260-byte path buffer, reserving the last byte for termination.
 void CopyStringWithLimit(char* dst, const char* src, int n) {
     SafeStrCopy(dst, src, n);
 }

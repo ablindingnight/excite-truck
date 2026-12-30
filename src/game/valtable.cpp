@@ -170,9 +170,11 @@ public:
         return 0;
     }
     virtual ValVec3 GetVec3Or(const char* key, ValVec3 def) { return Has(key) ? GetVec3(key) : def; }
+    // Reads a local or inherited point, using the caller's default only when the key is absent.
     virtual ValPoint GetPointOr(const char* key, ValPoint def) {
         return Has(key) ? GetPoint(key) : def;
     }
+    // Unused matrix reader that returns the supplied default when the key is absent throughout the parent chain.
     virtual ValMatrix GetMatrixOr(const char* key, const ValMatrix& def) {
         return Has(key) ? GetMatrix(key) : def;
     }
@@ -391,6 +393,7 @@ ValueFileNode::ValueFileNode(ValueFile* base) {
     }
 }
 
+// Tests for a key on this node or its parent chain without converting the associated value.
 inline int ValueNodeImpl::Has(const char* key) {
     return FindPairInherited(key) != 0;
 }

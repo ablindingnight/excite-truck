@@ -83,6 +83,7 @@ int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), i
 extern int gUISoundVoiceIndex;
 
 extern s32 (*gUIDialogPoll)(s32 *);
+// Would fetch left or right arrow art from set 2. No shipped layout reaches these spin or choice calls.
 gArtSet* UIGetArrowImage(int dir, int set) {
     return GetUIArrowImage(dir, set);
 }
@@ -94,6 +95,7 @@ gArtSet* GetBlinkerArt(s32 side) {
     return side == 0 ? gBlinkerLeftArt : gBlinkerRightArt;
 }
 
+// Tests for a leading $, which marks a layout built in memory. Only the unreachable garage tuning menu names one.
 s32 StartsWithDollar(u8 *text) {
     return (s8)*text == '$';
 }
@@ -595,10 +597,12 @@ static DefaultBinding sDefaultControl;
 UICustomHandler gUICustomHandlers[16];
 static DefaultListViewport sDefaultView;
 
+// Gives the style entry's viewport, or a shared default with no entry. No US layout has a list box or scrollbar.
 static inline ListViewport* GetListViewport(MenuItem* style) {
     return style ? static_cast<ListViewport*>(style->data) : &sDefaultView;
 }
 
+// Finds the first style of the requested kind by case-insensitive name, accepting a leading # on either side.
 static inline MenuItem* FindStyle(void* styles, const char* name, s32 kind) {
     return (MenuItem*)FindMenuItemByName(styles, name, kind);
 }
@@ -1434,6 +1438,7 @@ s32 UIGetMenuIndex(void) {
     return 0;
 }
 
+// Returns the UI frame interval in seconds, capped at 0.25 and held at zero while HOME is active.
 f32 GetUIFrameTime(void) {
     return gUIFrameTime;
 }
@@ -1490,6 +1495,7 @@ void ShowOkDialogWithPoll(const char* title, const char* message, int (*poll)(in
     }
 }
 
+// Shows the OK popup with its default poll routine and discards the dismissal choice.
 void ShowOkDialog(const char* title, const char* message) {
     ShowOkDialogWithPoll(title, message, 0);
 }
@@ -1530,10 +1536,12 @@ int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), i
 
 
 
+// Starts on Yes and returns true only for Yes. All three callers pass a null poll callback.
 int ShowYesNoDialogWithPoll(const char* title, const char* message, int (*poll)(int*)) {
     return ShowYesNoDialog(title, message, poll, 1);
 }
 
+// Runs the confirmation without a poll callback. Both callers request No as the initial choice.
 int ShowYesNoDialogSimple(const char* title, const char* message, int defaultYes) {
     return ShowYesNoDialog(title, message, 0, defaultYes);
 }
@@ -1542,10 +1550,12 @@ int ShowYesNoDialogSimple(const char* title, const char* message, int defaultYes
 int IsFirstLayout(void) { return strcasecmp(gLastLayoutName, gFirstLayoutName) == 0; }
 
 extern int gUIWidgetAnimIndex;
+// Returns the animation index for the widget under construction, or -1 outside the setup interval.
 int GetUIWidgetAnimIndex(void) {
     return gUIWidgetAnimIndex;
 }
 
+// Returns the previous dialog's layout name or startup marker for choosing the next UI animation.
 const char* GetLastLayoutName(void) {
     return gLastLayoutName;
 }
@@ -1594,22 +1604,27 @@ inline int UIHotKey::HandleKey(int pressed) {
 
 inline UIImageRef::~UIImageRef(void) {}
 
+// Unused virtual hook on text images. It leaves the label and style untouched.
 inline void UIImageRef::Extra(void) {
 
 }
 
+// Draws the button label in its stored style and the supplied frame, using the widget size and ignoring kind.
 inline void UIImageRef::Draw(int x, int y, int kind, int width, int height, int frame) {
     DrawStyledText(style, x, y, 0, width, height, text, frame, 0, 1.0f);
 }
 
+// Computes the styled label bounds at the button origin for the image hit test.
 inline void UIImageRef::Rect(int x, int y, int* left, int* top, int* right, int* bottom) {
     ConvertTextRect(style, text, x, y, left, top, right, bottom);
 }
 
+// Reports four frames so an enabled, selected MenuBtn keeps frame 3 on hover. Disabled buttons use frame 4.
 inline int UIImageRef::Frames(void) {
     return 4;
 }
 
+// Frees the stamp loaded for a bitmap radio button or tab. Shipped layouts create neither control.
 inline StpImage::~StpImage(void) {
     FreeStamp(value);
 }
@@ -1631,10 +1646,12 @@ inline void StpImage::Rect(int x, int y, int* left, int* top, int* right, int* b
     *bottom = *top + GetStampHeight(value);
 }
 
+// Returns the stamp frame count. Bitmap radios and tabs never ask for it and no US layout creates them.
 inline int StpImage::Frames(void) {
     return GetStampFrameCount(value);
 }
 
+// Releases the canvas only if acquired. The bitmap radio and tab paths are unused in shipped layouts.
 inline CvsImage::~CvsImage(void) {
     if (value != 0) ReleaseCanvas(value);
 }
@@ -1656,19 +1673,23 @@ inline void CvsImage::Rect(int x, int y, int* left, int* top, int* right, int* b
     *bottom = *top + frameHeight;
 }
 
+// Returns the requested count even without a canvas. Unused bitmap radios and tabs never query it.
 inline int CvsImage::Frames(void) {
     return frameCount;
 }
 
 
+// Calls the custom control's Enter hook when the window opens its widgets.
 inline void UICustom::Open(void) {
     handler->Enter();
 }
 
+// Gives the custom control its Exit callback before the previous window becomes active again.
 inline void UICustom::Close(void) {
     handler->Exit();
 }
 
+// Notifies the custom control once its widget has a window and group.
 inline void UICustom::OnAddedToWindow(void) {
     handler->OnAddedToWindow();
 }
@@ -1685,30 +1706,37 @@ inline void UICustom::UpdateBackground(void) {
     handler->UpdateBackground();
 }
 
+// Would forward a primary press in window coordinates. This build never queues the press event.
 inline void UICustom::PressPrimary(int x, int y) {
     handler->PressPrimary(x, y);
 }
 
+// Would pass a primary release to the captured control before capture clears. No queued release is produced.
 inline void UICustom::ReleasePrimary(int x, int y) {
     handler->ReleasePrimary(x, y);
 }
 
+// Would relay a secondary press at the local hit position. No producer queues this input.
 inline void UICustom::PressSecondary(int x, int y) {
     handler->PressSecondary(x, y);
 }
 
+// Would send the secondary release position to the captured control. This build queues no such event.
 inline void UICustom::ReleaseSecondary(int x, int y) {
     handler->ReleaseSecondary(x, y);
 }
 
+// Asks the control for cursor art. The inherited null result and null default leave no cursor to draw.
 inline gArtSet* UICustom::CursorImage(void) {
     return handler->CursorImage();
 }
 
+// Relays a changed watch key and value to the handler. Only the unused sound options screen registers watches.
 inline void UICustom::PropertyChanged(int key, void* value) {
     handler->Changed(key, value);
 }
 
+// Passes the window-relative pointer position to the control, including refreshes when a window becomes active.
 inline void UICustom::PointerMove(int x, int y) {
     handler->PointerMove(x, y);
 }
@@ -1742,18 +1770,22 @@ inline int UICustom::HandleKey(int key) {
     return UIWidget::HandleKey(key);
 }
 
+// Asks whether the control accepts widget focus. The shipped handlers inherit the negative answer.
 inline int UICustom::CanFocus(void) {
     return handler->CanFocus();
 }
 
+// Unused canvas callback that passes the generic drawing context to the handler as a gxCanvas.
 inline void UICustom::DrawCanvas(void* context) {
     handler->DrawCanvas((gxCanvas*)context);
 }
 
+// Draws the control in the current animation context. A separate fade needs a style callback and alpha below 0.9.
 inline void UICustom::Draw(void) {
     handler->Draw();
 }
 
+// Unused widget slot that forwards to the control's empty Unk2C hook.
 inline void UICustom::Slot30(void) {
     handler->Unk2C();
 }
@@ -1765,6 +1797,7 @@ inline void UICustom::MoveTo(int x, int y) {
     handler->y = y;
 }
 
+// Selects Yes at index 0 when defaultYes is set, or No at index 1 when the dialog opens with it clear.
 inline void UIYesNoHandler::Enter(void) {
     UISetMenuIndex(defaultYes == 0);
 }

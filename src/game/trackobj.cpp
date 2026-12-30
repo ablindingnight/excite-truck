@@ -349,6 +349,7 @@ SolBuilder* gTrackSolBuilder;
 s32 gNextSolObjectId;
 u8 gPlacedObjectAlternate;
 
+// Moves the placement origin by a signed distance along the object's local Y axis.
 static inline void Lift(ValMatrix* placement_frame, f32 h) {
     placement_frame->pos.AddScaled(placement_frame->rot.y, h);
 }
@@ -587,6 +588,7 @@ inline ObstacleObjDesc::ObstacleObjDesc(ValueNode* node) {
     props = node->FindChild("default_properties");
 }
 
+// Creates the fallback obstacle descriptor for an object outside the composite, animation and sound cases.
 ObjDesc* CreateObstacleDescriptor(ValueNode* node) {
     return new ("ObstacleDI") ObstacleObjDesc(node);
 }
@@ -1661,10 +1663,12 @@ inline ValMatrix* CreateCollisionFrame(SolBuilder* builder, s32 id, s32 event, C
     return &obj->pose;
 }
 
+// Builds a TubeShape from rad and len for the so_tube volume case, unused by shipped object definitions.
 static inline CollShape* CreateTubeCollisionShape(const ObstacleDesc* obstacle_desc) {
     return new ("ewcv:tubevol") TubeShape(50000.0f, 1.0f, obstacle_desc->shape.f[0], obstacle_desc->shape.f[1]);
 }
 
+// Builds a collision ring from inner_rad and ring_rad. No shipped obstacle defines this shape.
 static inline CollShape* CreateRingVol(const ObstacleDesc* obstacle_desc) {
     return new ("ewcv:ringvol") RingVol(50000.0f, 1.0f, obstacle_desc->shape.f[0], obstacle_desc->shape.f[1]);
 }

@@ -235,6 +235,7 @@ public:
         }
         return 1;
     }
+    // Draws the localized Erase Data label in style 0xCB using the armed row's selection state.
     virtual void Draw(void) {
         DrawText(*this, 0xCB, 0, 0, "UIOptions:ERASEDATA", sel);
     }
@@ -279,6 +280,7 @@ public:
             }
         }
     }
+    // Draws the effects volume label in style 0xC9. Its row 1 highlight stays unchanged while Erase is armed.
     virtual void Draw(void) {
         DrawText(*this, 0xC9, 0, 0, "UIOptions:SFXVOLUME", sel);
     }
@@ -300,6 +302,7 @@ public:
             }
         }
     }
+    // Draws the music volume label in style 0xC9. Its row 0 highlight stays unchanged while Erase is armed.
     virtual void Draw(void) {
         DrawText(*this, 0xC9, 0, 0, "UIOptions:MUSICVOLUME", sel);
     }
@@ -333,6 +336,7 @@ public:
             }
         }
     }
+    // Draws the icon set heading in style 0xC9. Its row 3 highlight stays unchanged while Erase is armed.
     virtual void Draw(void) {
         DrawText(*this, 0xC9, 0, 0, "UIOptions:ICONS", sel);
     }
@@ -393,6 +397,7 @@ public:
         }
         enabled = en;
     }
+    // Draws the race music caption in style 0xC9, using the disabled state when no MP3 tracks are available.
     virtual void Draw(void) {
         DrawText(*this, 0xC9, 0, 0, "UIOptions:RACE_MUSIC", sel);
     }

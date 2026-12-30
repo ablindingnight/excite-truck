@@ -295,10 +295,12 @@ SoundSample* FindSoundSample(const char* name) {
     return &gDefaultSoundSample;
 }
 
+// Registers the voice mixer after the null mixer and skips the trial startup and shutdown.
 void CreateVoiceSoundMixer(void) {
     AddSoundMixer(new ("Voicemixer") VoiceSoundMixer, 0);
 }
 
+// Returns the loaded sample count for the unused sound dashboard's list, selection limits and save loop.
 s32 GetSoundSampleCount(void) {
     return gSoundSampleCount;
 }
@@ -326,6 +328,7 @@ void VoiceSound::operator delete(void* p) {
     }
 }
 
+// Starts with a null voice table and leaves allocation of the 512 slots to Begin.
 VoiceSoundMixer::VoiceSoundMixer(void) {
     voices = 0;
 }
