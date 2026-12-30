@@ -25,6 +25,7 @@ struct EngineCurve {
 struct CarElem {
 public:
     void ApplyCurve(f32 x, f32 k);
+    // Zeros both sets of torque curve coefficients, drag and the start of falloff.
     CarElem(void) {
         curve.hiA = curve.hiB = curve.hiC = curve.loA = curve.loB = curve.loC = 0.0f;
         curve.drag = 0.0f;

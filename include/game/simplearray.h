@@ -8,11 +8,13 @@
 // A counted view over storage owned by someone else. The capacity never grows.
 template <class T>
 struct SimpleArray {
+    // Starts empty with the supplied storage and capacity, defaulting to a null pointer and zero capacity.
     SimpleArray(T* d = 0, int n = 0) {
         data = d;
         cap = n;
         count = 0;
     }
+    // Clears the data pointer, count and capacity without freeing the storage.
     ~SimpleArray(void) {
         data = 0;
         count = 0;
@@ -40,6 +42,7 @@ struct SimpleArray {
     void Clear(void) { count = 0; }
     // The next free slot, for the caller to fill.
     T* Add(void) { return &data[count++]; }
+    // Appends a copy of v without checking capacity and returns a pointer to the new element.
     T* Push(const T& v) {
         T* p = &data[count++];
         *p = v;

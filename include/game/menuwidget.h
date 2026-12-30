@@ -45,6 +45,7 @@ static inline void SetItem(MenuWidgetBase* w, u8 selected, s32 player) {
     w->id = player;
 }
 
+// Clears selected, sets the id to -1 and records whether the widget uses its own selection.
 inline MenuWidgetBase::MenuWidgetBase(u8 ownSelection) {
     selected = 0;
     id = -1;

@@ -6,6 +6,7 @@
 // A teleport target (ringchal): the pose a car is put at (placecar's PlaceCarAtTeleport reads mtx.pos and the
 // forward axis mtx.rot.z), whether it is set, and its radius.
 struct ObjTeleport {
+    // Clears the triggered and valid flags and sets the teleport radius to 80.
     ObjTeleport(void) {
         triggered = 0;
         valid = 0;

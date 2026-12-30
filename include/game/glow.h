@@ -6,11 +6,13 @@
 // A point of a gate or trigger zone.
 struct ZoneVec3 : ValVec3 {
     ZoneVec3(void) {}
+    // Builds a zone vector from the supplied x, y and z coordinates.
     ZoneVec3(f32 x_, f32 y_, f32 z_) {
         x = x_;
         y = y_;
         z = z_;
     }
+    // Replaces all three coordinates of this zone vector.
     void Set(f32 x, f32 y, f32 z) {
         this->x = x;
         this->y = y;

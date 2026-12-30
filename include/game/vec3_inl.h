@@ -9,18 +9,21 @@
 
 inline void AddVec3(ValVec3* out, const ValVec3& a, const ValVec3& b) { AddVec(out, &a, &b); }
 
+// Writes a minus b to out, component by component.
 inline void SubtractVec3(ValVec3* out, const ValVec3& a, const ValVec3& b) {
     out->x = a.x - b.x;
     out->y = a.y - b.y;
     out->z = a.z - b.z;
 }
 
+// Writes a plus k times d to out in all three dimensions.
 inline void AddScaledVec3(ValVec3* out, const ValVec3& a, const ValVec3& d, f32 k) {
     out->x = a.x + d.x * k;
     out->y = a.y + d.y * k;
     out->z = a.z + d.z * k;
 }
 
+// Multiplies each component of v by s and writes the result to out.
 inline void ScaleVector(ValVec3* out, const ValVec3& v, f32 s) {
     out->x = v.x * s;
     out->y = v.y * s;

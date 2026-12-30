@@ -91,6 +91,7 @@ public:
     virtual int IsImpaired(void);         // 0x38 (a u8 flag)
     virtual ~DeityCar(void);              // 0x3C
     virtual DState* State2(void);         // 0x40
+    // Writes the race rank unless the finish order is locked. The last player to finish locks it for every car.
     void SetRank(s32 r) {
         if (!locked) {
             rank = r;

@@ -55,11 +55,13 @@ public:
     void Step(Listener* listeners, int n);
     void RouteToPlayer(s32 id, int on);  // on: a SoundRoute (below)
 
+    // Requests a single play by setting start and clearing loop and stop.
     void Play(void) {
         start = 1;
         loop = 0;
         stop = 0;
     }
+    // Requests looping playback by clearing stop and setting loop and start.
     void PlayLoop(void) {
         stop = 0;
         loop = 1;

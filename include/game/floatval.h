@@ -7,10 +7,12 @@
 // steps (a height, the width of a piece of text).
 struct FloatVal {
     FloatVal(f32 a) { v = a; }
+    // Replaces the stored float and returns this FloatVal by reference.
     FloatVal& operator=(f32 a) {
         v = a;
         return *this;
     }
+    // Adds a to v and returns *this. Both uses are in the fake heightfield generator, which the world skips.
     FloatVal& operator+=(f32 a) {
         v += a;
         return *this;

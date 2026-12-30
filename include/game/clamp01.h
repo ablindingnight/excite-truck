@@ -3,6 +3,7 @@
 // Shared 0..1 clamping helpers (upper bound checked first, then lower bound).
 #include "types.h"
 
+// Clamps x to 0..1. Anything not above 0, NaN included, gives 0.
 static inline f32 Clamp01(f32 x) {
     f32 r = 1.0f < x ? 1.0f : x;
     return r > 0.0f ? r : 0.0f;

@@ -18,6 +18,7 @@ public:
     CenterLine(void);
     virtual ~CenterLine(void);
     virtual int SetLine(IdealLineRes* centerline);
+    // If SetLine returns 1, sets the position from pos and dir with no starting segment.
     virtual void Attach(IdealLineRes* line, V2* pos, V2* dir) {
         if (SetLine(line) == 1) {
             SetPosition(pos, dir, 0);
@@ -51,6 +52,7 @@ public:
 
 // IdealFollower's optional segment times. The follower requests two extra entries when it allocates the array.
 struct TimeArray {
+    // Starts with no timing buffer, a segment count of zero and zero capacity.
     TimeArray(void) {
         cap = 0;
         n = 0;
@@ -78,6 +80,7 @@ public:
     IdealFollower(int withTimes, IdealLineRes* centerline);
     // No user destructor: the implicit one is what the game has.
     virtual int SetLine(IdealLineRes* centerline);
+    // If SetLine returns 1, starts at pos and dir with resetTimes set and no starting segment.
     virtual void Attach(IdealLineRes* line, V2* pos, V2* dir) {
         if (SetLine(line) == 1) {
             Start(pos, dir, 1, 0);

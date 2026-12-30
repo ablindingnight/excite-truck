@@ -82,6 +82,7 @@ struct CareerRun {
 struct UnlockHold {
     UnlockHold(void) { start = 0.0f; }
 
+    // Records the current elapsed time in seconds and clears done to begin the hold.
     void Begin(void) {
         start = GetElapsedSeconds();
         done = 0;

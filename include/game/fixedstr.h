@@ -7,6 +7,7 @@
 // A fixed-size string; new ones read "zzz" until they are filled in.
 template <int N>
 struct FixedStr {
+    // Writes three 'z' bytes and a terminator. Leaves any bytes after s[3] untouched.
     FixedStr(void) {
         memset(s, 'z', 3);
         s[3] = 0;

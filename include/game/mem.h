@@ -36,6 +36,7 @@ struct HeapGuard {
             MemAllowWhenDisabled();
         }
     }
+    // Reinstates the disabled-memory panic for allocation and freeing if this guard turned it off.
     ~HeapGuard() {
         if (!open) {
             MemForbidWhenDisabled();
@@ -190,6 +191,7 @@ struct SimpleHeap {
     HeapBlock* used;  // offset 0xC
 };
 
+// Copies bytes forward from src to dst, advancing both pointers after each byte.
 static inline void CopyBytesForward(u8* dst, const u8* src, int n) {
     while (--n >= 0) {
         *dst++ = *src++;

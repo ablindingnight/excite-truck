@@ -46,6 +46,7 @@ static inline void Perpendicular(V2* v) {
     v->y = -t;
 }
 
+// Returns the squared distance between a and b using only x and y.
 template <class A, class B>
 static inline f32 DistanceSquared2D(const A& a, const B& b) {
     V2C d(a.x - b.x, a.y - b.y);

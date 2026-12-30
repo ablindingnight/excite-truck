@@ -38,12 +38,14 @@ public:
     virtual void Draw(void) {}             // 0x28
     virtual void PreDraw(void) {}             // 0x2C
     virtual void Slot30(void) {}             // 0x30
+    // Sets focused even when hidden. Marks the widget dirty only when shown.
     virtual void Focus(void) {              // 0x34
         focused = 1;
         if (shown != 0) {
             dirty = 1;
         }
     }
+    // Clears focused even when hidden. Marks the widget dirty only when shown.
     virtual void Blur(void) {              // 0x38
         focused = 0;
         if (shown != 0) {
@@ -66,6 +68,7 @@ public:
     virtual int HitTest(int x, int y) {       // 0x70: hit test
         return x >= left && x < right && y >= top && y < bottom;
     }
+    // Marks a shown widget dirty for any property change, ignoring the key and value.
     virtual void PropertyChanged(int key, void* value) {  // 0x74: property changed
         if (shown != 0) {
             dirty = 1;
@@ -133,6 +136,7 @@ public:
     unsigned short key;            // 0x244
     void* action;       // 0x248
     void* result;       // 0x24C
+    // Stores the hot key, the window result it posts (an int passed as p) and the optional callback a.
     UIHotKey(void* p, unsigned short k, void* a) : UIWidget(0, 0, 0, 0, 0) {
         result = p;
         action = a;
@@ -151,6 +155,7 @@ public:
     virtual void Draw(int x, int y, int a, unsigned int frame) {}
     virtual void Rect(int x, int y, int* left, int* top, int* right, int* bottom) = 0;
 
+    // Tests the point against Rect, including the left and top edges and excluding the right and bottom.
     virtual int Hit(int x, int y, int testX, int testY) {                      // tests Rect
         int left, top, right, bottom;
         Rect(x, y, &left, &top, &right, &bottom);
@@ -286,6 +291,7 @@ public:
     }
     virtual int HandleKey(int key);
     virtual const char* Text(void) { return text; }
+    // Returns a frame with bit 0 set for a nonzero flag and bit 1 set while hovered.
     virtual int Frame(void) {
         int mode = 0;
         if (hovered) mode = 2;

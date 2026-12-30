@@ -8,11 +8,13 @@
 // BlockList links these groups of consecutive slots supplied by BlockAllocator.
 template <class T>
 struct Block : SimpleArray<T> {
+    // Starts an empty block on the supplied buffer with room for n elements.
     void Init(T* d, int n) {
         this->data = d;
         this->cap = n;
         this->count = 0;
     }
+    // Empties the block and clears its next link while keeping its buffer and capacity.
     void Reset(void) {
         this->count = 0;
         next = 0;

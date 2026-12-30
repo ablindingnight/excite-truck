@@ -28,6 +28,7 @@ struct GaugePair {
 
 // A needle bone driven by one float through a piecewise-linear value->angle table.
 struct Gauge {
+    // Starts the gauge with no joint and no source value pointer.
     Gauge(void) {
         bone = 0;
         src = 0;

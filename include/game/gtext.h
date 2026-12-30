@@ -79,6 +79,7 @@ struct GTextStyle {
         gap_scale = 1.0f;
         font = gTextGetFont(name);
     }
+    // Releases the font and clears the style's font pointer.
     ~GTextStyle(void) {
         ReleaseGTextFont(font);
         font = 0;

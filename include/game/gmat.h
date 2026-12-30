@@ -13,6 +13,7 @@ struct GBatch {
     u16 used;  // Includes the count word. EndGroundBatch returns 24 minus used entries to the block.
     // Capacity of 24 slots including the count in slot zero. Add ignores writes when full.
     u16 count;
+    // Appends one index and increments used if there is room, otherwise leaves the batch unchanged.
     void Add(u16 v) {
         if (used < count) {
             idx[used++] = v;

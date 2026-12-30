@@ -123,6 +123,7 @@ struct ChallengeResults : ResultsScreen {
         }
     }
 
+    // Requests playback only when the sound pointer is non-null.
     static void Play(GameSound* s) {
         if (s) {
             s->Play();

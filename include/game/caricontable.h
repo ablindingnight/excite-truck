@@ -115,6 +115,7 @@ public:
     }
 };
 
+// Counts a reference through IconPool, which tries to load the table on first use, and returns gCarIcons.
 inline CarIconTable* CarIconTable::Acquire(void) {
     IconPool pool;
     return gCarIcons;

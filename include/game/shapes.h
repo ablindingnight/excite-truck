@@ -396,6 +396,7 @@ public:
     virtual RVec3* Position(void) { return &pose.pos; }
     virtual int IsEnabled(void) { return enabled; }
     virtual void SetEnabled(u32 on) { SetStaticCollEnabled(this, on); }
+    // Forwards the surface to the collision shape if one is attached.
     virtual void SetSurface(int surface) {
         if (shape) {
             shape->SetSurface(surface);

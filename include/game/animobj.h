@@ -17,6 +17,7 @@ public:
 // An animated object's pose matrix, initialized to identity on construction.
 struct AnimFrame : ValMatrix {
     AnimFrame(void) { Identity(); }
+    // Assigns the ValMatrix base and returns a reference to this animation frame.
     AnimFrame& operator=(const ValMatrix& m) {
         ValMatrix::operator=(m);
         return *this;

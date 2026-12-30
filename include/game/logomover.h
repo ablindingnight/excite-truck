@@ -67,6 +67,7 @@ public:
         m.vis = 0;
         m.hide_when_done = 0;
     }
+    // Queues a jump to the given x and y for the group update.
     void JumpTo(s32 px, s32 py) {
         m.jumpOn = 1;
         m.jumpX = px;

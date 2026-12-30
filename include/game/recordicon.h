@@ -13,6 +13,7 @@ namespace {
 // RecordLine and ShowEventRecordsMenu use this control to draw a car icon in the chosen color when visible.
 class RecordIcon : public UICustomControl {
 public:
+    // Starts hidden with no icon table and looks up caricona.art.
     RecordIcon(void) {
         icons = 0;
         visible = 0;

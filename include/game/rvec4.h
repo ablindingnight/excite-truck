@@ -8,6 +8,7 @@
 // The default and three-component constructors leave w unspecified.
 struct RVec4 : ValVec4 {
     RVec4(void) {}
+    // Sets x, y and z, leaving w unwritten. Both uses feed only the empty DebugDrawMListBox.
     RVec4(f32 a, f32 b, f32 c) {
         x = a;
         y = b;
@@ -28,6 +29,7 @@ struct RVec4 : ValVec4 {
         w = v.w;
         return *this;
     }
+    // Unused conversion from ValVec3. Copies x, y and z and leaves w unwritten.
     RVec4(const ValVec3& v) {
         x = v.x;
         y = v.y;

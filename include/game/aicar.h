@@ -26,6 +26,7 @@ struct AITarget : V2 {
 // A nearby car from a proximity pair: the other car's number, its position and velocity relative to this car, and
 // this car's flag of the pair.
 struct NearCar {
+    // Clears the pair pointer and flag and sets the other car index to -1.
     NearCar(void) {
         pair = 0;
         other = -1;

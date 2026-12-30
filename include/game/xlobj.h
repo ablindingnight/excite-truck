@@ -15,6 +15,7 @@ enum XLItemType { kXLObjectDecal = 0, kXLTreeShadow = 1, kXLRoadObject = 2, kXLU
 // Entry shared by the XL grid and fan cells. Carries a type, an on flag
 // and a link to the next item.
 struct Item : BlockList<u16*, 4> {
+    // Clears the block list, sets the type to kXLUnset and switches the item on.
     Item(void) {
         Clear();
         type = kXLUnset;

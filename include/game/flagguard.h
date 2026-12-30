@@ -7,6 +7,7 @@
 // Local guard used by direct_to_track and MenuDoDemo. Sets bit zero of gGameFlags and restores just that bit on exit.
 class FlagGuard {
 public:
+    // Saves and sets bit 0. No other bit is set in this build, so all current DbgFlag tests still return false.
     FlagGuard(void) {
         saved = gGameFlags & 1;
         gGameFlags |= 1;

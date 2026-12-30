@@ -112,6 +112,7 @@ template <class Q> static inline void QuatToRotVec(const Q& q, ValVec3* out) {
     }
 }
 
+// Converts the rotation matrix to a quaternion and then to a rotation vector.
 static inline void MtxToRotVec(const Mat3& r, ValVec3* out) {
     Quat q;
     MtxToQuat(r, &q);

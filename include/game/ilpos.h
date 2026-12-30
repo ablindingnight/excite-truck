@@ -6,11 +6,13 @@
 // CenterLine's position on the ideal line. The segment and fraction locate
 // a point along it and give the direction and distance there.
 struct ILPos {
+    // Starts with no segment, a zero fraction and mode 10000.
     ILPos(void) {
         seg = 0;
         mode = 10000;
         t = 0.0f;
     }
+    // Stores the segment, fraction and mode as given, without clamping the fraction.
     ILPos(IdealPoint* s, f32 f, s32 m) {
         seg = s;
         t = f;

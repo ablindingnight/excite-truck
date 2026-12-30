@@ -51,11 +51,13 @@ WheelMod* GetWheelMod(s32 car, s32 index);
 class WheelAnim : public AnimObj {
 public:
     WheelAnim(const void* msg);  // msg: the physics message block
+    // Passes the current pose matrix to DrawModel when a wheel is bound.
     virtual void Draw(void) {
         if (wheel) {
             wheel->DrawModel(&frame);
         }
     }
+    // If a wheel is bound, calls DrawGroundShadow with the current pose and Flags() as the ground hint.
     virtual void DrawShadow(void) {
         if (wheel) {
             wheel->DrawGroundShadow(&frame, Flags());

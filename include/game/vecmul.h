@@ -70,18 +70,21 @@ template <class O, class I, class M> static inline void MulVecT(O* out, const I*
         out->z = Dot3(in->x, r[2].x, in->y, r[2].y, in->z, r[2].z);
     }
 }
+// Writes three floats to the x, y and z members of the pointed-to Vec.
 static inline void SetVec(Vec* v, f32 x, f32 y, f32 z) {
     v->x = x;
     v->y = y;
     v->z = z;
 }
 
+// Stores x, y and z in the first three consecutive floats at v.
 static inline void SetVec(f32* v, f32 x, f32 y, f32 z) {
     v[0] = x;
     v[1] = y;
     v[2] = z;
 }
 
+// Copies just x, y and z from s to d, leaving any other fields alone.
 template <class V>
 static inline void CopyVec(V* d, const V* s) {
     d->x = s->x;
@@ -89,18 +92,21 @@ static inline void CopyVec(V* d, const V* s) {
     d->z = s->z;
 }
 
+// Writes the component sums of a and b to the output Vec.
 static inline void AddVec(Vec* out, const Vec* a, const Vec* b) {
     out->x = a->x + b->x;
     out->y = a->y + b->y;
     out->z = a->z + b->z;
 }
 
+// Subtracts b from a and writes the three differences to out.
 static inline void SubVec(Vec* out, const Vec* a, const Vec* b) {
     out->x = a->x - b->x;
     out->y = a->y - b->y;
     out->z = a->z - b->z;
 }
 
+// Stores v multiplied by k in the three components of o.
 static inline void ScaleVec(Vec* o, const Vec* v, f32 k) {
     o->x = v->x * k;
     o->y = v->y * k;

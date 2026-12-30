@@ -6,6 +6,7 @@
 // Floating-point RGB triple. The default constructor leaves the components untouched.
 struct SColor {
     SColor(void) {}
+    // Stores the RGB floats without clamping. No construction site found in this build.
     SColor(f32 a, f32 b, f32 c) {
         r = a;
         g = b;

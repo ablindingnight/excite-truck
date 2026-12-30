@@ -17,16 +17,19 @@ double sin(double x);
 // Three-component value with in-place subtraction and scaled addition.
 // The trophy renderer uses one to save the light direction.
 struct ValVec3 : Vec {
+    // Sets x, y and z from three separate floats.
     void Set(float x_, float y_, float z_) {
         x = x_;
         y = y_;
         z = z_;
     }
+    // Copies all three coordinates from another ValVec3.
     void Set(const ValVec3& v) {
         x = v.x;
         y = v.y;
         z = v.z;
     }
+    // Subtracts v from this vector in place and returns a reference to the result.
     ValVec3& operator-=(const ValVec3& v) {
         x -= v.x;
         y -= v.y;
@@ -47,17 +50,20 @@ struct RVec3 : ValVec3 {
     // Leaves the components unset.
     RVec3(void) {}
     RVec3(const ValVec3& v) : ValVec3(v) {}
+    // Copies the three components of a ValVec3 into this RVec3 and returns it by reference.
     RVec3& operator=(const ValVec3& v) {
         x = v.x;
         y = v.y;
         z = v.z;
         return *this;
     }
+    // Initializes x, y and z from a, b and c respectively.
     RVec3(f32 a, f32 b, f32 c) {
         x = a;
         y = b;
         z = c;
     }
+    // Adds v to this vector in place and returns a reference to the sum.
     RVec3& operator+=(const ValVec3& v) {
         x += v.x;
         y += v.y;
@@ -132,11 +138,13 @@ struct Mat3 {
         m[2].y = 0.0f;
         m[2].z = 1.0f;
     }
+    // Unused factory for an X rotation in radians. Fills a local matrix with SetRotX and returns it.
     static Mat3 RotX(float a) {
         Mat3 m;
         m.SetRotX(a);
         return m;
     }
+    // Unused factory for a Z rotation in radians. Fills a local matrix with SetRotZ and returns it.
     static Mat3 RotZ(float a) {
         Mat3 m;
         m.SetRotZ(a);

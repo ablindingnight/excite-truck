@@ -31,6 +31,7 @@ inline const char* LocString::Get(void) {
     return text;
 }
 
+// Resolves the string again only when its version differs from the current locale version.
 inline void LocString::Update(void) {
     if (version != gLocaleVersion) {
         ResolveLocString(this);

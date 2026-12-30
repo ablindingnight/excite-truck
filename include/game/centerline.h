@@ -17,6 +17,7 @@ struct IdealPoint {
         o->x = Lerp(pos.x, next->pos.x, t);
         o->y = Lerp(pos.y, next->pos.y, t);
     }
+    // Interpolates both direction components toward the next point at fraction t without normalizing the result.
     void DirAt(f32 t, V2* o) const {
         o->x = Lerp(dir.x, next->dir.x, t);
         o->y = Lerp(dir.y, next->dir.y, t);

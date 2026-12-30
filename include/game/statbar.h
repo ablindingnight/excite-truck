@@ -61,6 +61,7 @@ public:
             DrawColoredText(GetLocalizedString(buf), font, x, y, -0x100, align, size, 0.0f, 1.0f);
         }
     }
+    // Stores the value and small-caption pointers and converts the stat index to a one-based number.
     virtual void Set(int i, s32* v, u8* f) {
         value = v;
         index = i + 1;

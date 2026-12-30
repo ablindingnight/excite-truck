@@ -33,6 +33,7 @@ public:
     }
 
 protected:
+    // Follows next from the head and passes each object's model to mrModelDraw in list order.
     static void DrawModels(TObj* list) {
         for (; list; list = list->next) {
             mrModelDraw(list->model);
