@@ -218,6 +218,7 @@ struct SaveTask {
             break;
         }
     }
+    // After the data write succeeds, Update releases the banner and returns the task to idle.
     void Finish(void) {
         ReleaseResource(banner);
         banner = 0;
@@ -226,6 +227,7 @@ struct SaveTask {
         size = 0;
         state = kSaveIdle;
     }
+    // If either write fails, Update releases the banner and marks the task failed.
     void Fail(void) {
         ReleaseResource(banner);
         banner = 0;

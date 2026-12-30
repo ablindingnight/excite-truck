@@ -24,6 +24,8 @@
 
 
 struct BoundSet {
+    // Takes ownership of table t from LoadBoundSet and appends one
+    // ParseBoundPoints result per child node.
     BoundSet(ValueTable* t) {
         int i;
         ValueNode* node;

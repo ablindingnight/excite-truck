@@ -403,6 +403,7 @@ OrbitCarState::OrbitCarState(void) : sf(gOrbitConfigParams.setSpeed), lane(0.4f)
 // Whether orbit is enabled and the turtle mode is not on.
 int IsOrbitActive(void) { return gOrbitEnabled && !gOrbitTurtle; }
 
+// FreeAIRaceData releases the orbit boost bounds and car states here.
 void FreeOrbit(void) {
     if (gOrbitBoostBounds) {
         DeleteBoundSet(gOrbitBoostBounds);

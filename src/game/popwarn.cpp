@@ -1077,6 +1077,7 @@ s32 gThankYouSlideOffset = 0x352;
 f32 gThankYouLogoTime = 0.7f;
 
 
+// On the unused E3 thank-you screen, jumps the logo to the right and slides it back if present.
 void RestartThankYouLogo(void) {
     if (gThankYouLogo) {
         s32 x = gThankYouLogo->GetX();
@@ -1109,6 +1110,7 @@ void DisplayThankYouScreen(void) {
 }
 
 
+// The unused E3 kiosk menu sets the music scale to zero on Up, Down, Left, Right.
 int CheckKioskKeys(int*) {
     u16 keys[5] = {kKeyUp, kKeyDown, kKeyLeft, kKeyRight, 0};
     if (MatchKeySequence(keys)) {

@@ -935,6 +935,7 @@ namespace {
 class OverlayCmd : public IOverlayCmd {
 public:
     OverlayCmd(ILayout* l, ValueNode* n);
+    // ChallengeBase::Unload frees the command lists here. The page borrows its layout.
     virtual ~OverlayCmd(void) {
         SafeDelete(boxes);
         SafeDelete(garts);
@@ -1238,6 +1239,7 @@ u32 LerpPackedColor(u32 a, u32 b, f32 t) {
 }
 
 
+// DrawBlendedElement copies the first text element and blends position, scale and color.
 void TextElem::InterpolateElement(const TextElem* from, const TextElem* to, f32 t) {
     V2 position = LerpV2(from->pos, to->pos, t);
     f32 newScale = Lerp(from->scale, to->scale, t);
@@ -1259,6 +1261,7 @@ void ArtElem::InterpolateElement(const ArtElem* from, const ArtElem* to, f32 t) 
     h = Lerp(from->h, to->h, t);
 }
 
+// DrawStunts and DrawBonus resize the art without moving its center.
 void ArtElem::ScaleAroundCenter(f32 scale) {
     f32 cx = pos.x + w / 2.0f;
     f32 cy = pos.y + h / 2.0f;
@@ -1292,6 +1295,8 @@ void GartElem::DrawSolid(void) const {
                     0.0f);
 }
 
+// Converts layout coordinates to screen positions.
+// Each output is optional. Justification applies only to X.
 void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, int just) {
     if (ox) {
         *ox = OverlayToScreenX(x, just);

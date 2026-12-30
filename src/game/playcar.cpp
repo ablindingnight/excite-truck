@@ -871,6 +871,7 @@ s32 Recorder::DrivingOptionSection(void) {
 u8 Recorder::IsWiiRemote(void) {
     return cfg[3]; }
 
+// SwitchActive clears the boost input and rumble when leaving this driver.
 void PlayerDriver::Stop(void) {
     body->remote_air_control = 0;
     body->SetBoostHeld(0);
@@ -908,6 +909,7 @@ PlayerDriver::~PlayerDriver(void) {
     input = 0;
 }
 
+// Requests gear 0, changes nonzero auto-reverse states to 4, sets last_hit_frame to -1 and clears roughness rumble.
 void PlayerDriver::Reset(void) {
     input->SetGear(0);
     if (auto_reverse_state) {

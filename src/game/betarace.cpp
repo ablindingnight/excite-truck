@@ -339,6 +339,8 @@ public:
     u8 active;       // offset 0x4
     ValVec3 pos;      // offset 0x8
     f32 start;       // offset 0x14
+    // TakePoints and TakeInv move the token body to y = -9999 at rest,
+    // sleep it, and set start to gPhysicsTime + 10.
     void Hide(void) {
         ValMatrix frame;
         frame.Identity();
@@ -572,6 +574,8 @@ struct StuntQueue {
 };
 
 struct StuntIter {
+    // Positions the iterator at queue->head when reverse is 0 or
+    // queue->tail otherwise; CarHud and BetaCar::Reset pass 0.
     StuntIter(StuntQueue* queue, int reverse) {
         list = queue;
         if (!reverse) {

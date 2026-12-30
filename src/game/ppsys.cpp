@@ -117,6 +117,7 @@ static inline void AddStick(PSys* sys, s32 part_a, s32 part_b, f32 extra, f32 st
     stick->stiff = AbsFloat(stiff);
     stick->slack = stiff < -0.001f;
 }
+// AddAnchorAt and InitFromDesc pin a particle to a local point in the supplied frame.
 static inline void AddAnchor(PSys* sys, s32 part_index, const ValMatrix* anchor_frame, const ValVec3* local_point) {
     PAnchor* anchor = &sys->anchors[sys->nAnchor++];
     anchor->on = 1;
@@ -385,6 +386,7 @@ void PSys::StepAndGetPoints(RVec3* out, s32* point_count, const RVec3& ground_or
     *point_count = k;
 }
 
+// Divides the push by Lb(200) and adds the resulting acceleration to each particle before Step.
 void PSys::StepWithForce(const RVec3& ground_org, const RVec3& ground_up, const RVec3& push, const RVec3&) {
     org = ground_org;
     up = ground_up;

@@ -115,6 +115,8 @@ void CheckDifficultyKeys(ValueNode* node, const char* key, const char* table) {
     }
 }
 
+// Returns 0 without changing out if speed_factor is missing. Otherwise
+// reads the required skill_range (x) and speed_factor (y) and returns 1.
 int ReadSpeedFactorRange(V2* out, ValueNode* node, const char* table) {
     int r = node->Has("speed_factor");
     if (r) {

@@ -51,6 +51,7 @@ struct MechaSimpleArray : SimpleArray<T> {
             this->cap = 0;
         }
     }
+    // The ring loaders discard the old buffer and start with room for n entries.
     void Reserve(int n) {
         Free();
         bufCount = n;

@@ -210,6 +210,7 @@ inline void PathGroup::Start(f32 speed) {
     }
 }
 
+// Unused PathMover override. Returns 1 when no client in the group is active.
 inline int PathGroup::Done(void) {
     for (int i = 0; i < count; i++) {
         if (data[i]->active) {
@@ -226,6 +227,7 @@ inline void PathGroup::Reset(void) {
     }
 }
 
+// DeleteAllUpdatables releases each path client's follower and path file here.
 inline PathMan::~PathMan(void) {
     gPathMan = 0;
     for (int i = 0; i < count; i++) {

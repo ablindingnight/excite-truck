@@ -22,6 +22,8 @@ void ResetAssocEntries(void) {
 
 void ShutdownAssocTable(void) {}
 
+// Returns the first value matching both keys, or null. The only
+// caller is behind DbgFlag(8), which stays off in this build.
 void* FindAssocEntry(s32 a, s32 b) {
     for (int i = 0; i < gAssocEntryCount; i++) {
         if (a == gAssocEntries[i].a && b == gAssocEntries[i].b) {

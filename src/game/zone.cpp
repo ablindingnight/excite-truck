@@ -90,6 +90,8 @@
 f32 GetZonePhysicsTime(void);
 extern u8 gZoneSuddenDeath;
 
+// Clamps x to [lo, hi]; ZoneMaster::UpdateCars uses it to bound
+// the ring-hit index into gRingHitPitches.
 static inline int ClampI(int x, int lo, int hi) {
     if (x > lo) {
         lo = x;
@@ -629,6 +631,8 @@ public:
     virtual void LoadOverlays(void);
     virtual void UnloadOverlays(void);
 
+    // Advances to the next gate in the current level, wrapping from
+    // the last gate back to the first.
     Gate* NextGate(Gate* gate) const {
         Gate* first = CurLevel()->gates;
         if (gate == CurLevel()->gates + CurLevel()->n - 1) {
@@ -2287,6 +2291,8 @@ inline int ZoneMaster::GetStartPosition(Respawn* respawn, int idx, int c) {
     return 1;
 }
 
+// Only active human cars lose their gate, combo and streak here.
+// Every car passes through to GameMode::RespawnCar.
 inline void ZoneMaster::RespawnCar(int car) {
     ZoneCar* zone_car = &cars[car];
     if (zone_car->human && IsCarActive(car)) {

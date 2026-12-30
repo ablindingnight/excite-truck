@@ -274,6 +274,8 @@ char* FormatCarNumber(int n, char* buf) {
     return buf;
 }
 
+// AIDriver::Init formats car slot i's driver number into buf via
+// FormatCarNumber, or passes -40 ("#---") when i is negative.
 char* GetCarNumberString(int i, char* buf) {
     if (i >= 0) {
         FormatCarNumber(GetCarNumber(i), buf);

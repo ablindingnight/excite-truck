@@ -52,6 +52,7 @@ RigidBody::RigidBody(void) {
     uses_ground_collision = 0;
 }
 
+// Sets up the collision volume, mass and inertia from the description, clears contacts and cell, then resets state.
 void RigidBody::Init(BodyDesc* d) {
     CollVolume::Init(d);
     contacts = 0;

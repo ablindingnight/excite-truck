@@ -163,6 +163,7 @@ struct ObjSet {
     DynamicSimpleArray<ObjInfo>* infos;      // offset 0x0
     DynamicSimpleArray<ObjTeleport>* teles;  // offset 0x4
     void Reset(void);
+    // Arena::Deactivate switches off each object present in the set.
     void DisableObjects(void) {
         for (int j = 0; j < infos->count; j++) {
             Shadow* h = infos->data[j].obj;

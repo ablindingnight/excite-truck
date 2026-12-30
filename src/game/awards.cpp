@@ -295,6 +295,8 @@ int HasEarnedRequiredGrade(void);
 void UpdateRecordAnimation(RecordsAnimation* r, StatsModule* m);
 void SetupRecordAnimation(RecordsAnimation* r);
 
+// Skips tutorials. Sets a write-only flag, creates the stats module
+// and calls DisableHumanAwards. The E3 demo flag stays clear here.
 void InitAwards(void) {
     if (Disabled()) {
         return;
@@ -941,6 +943,8 @@ int StatHandler::PushReal(f32 v) {
     return 0;
 }
 
+// PushScoreAndGrade and PushCarRaceTime compute m->rank once via
+// StatsGetHighScoreRank after both hasTime and a non-negative score exist.
 static inline void UpdateRank(StatsModule* m) {
     if (m->rank < 0 && m->hasTime) {
         if (m->score >= 0) {

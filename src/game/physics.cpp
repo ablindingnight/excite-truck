@@ -386,6 +386,8 @@ EventQueue& EventQueue::operator=(const EventQueue& src) {
     return *this;
 }
 
+// UpdatePhysicsState and ResetPhysicsForMode reset race physics and resume running.
+// A restart skips the mode change.
 void ApplyNextPhysicsMode(void) {
     if (gNextPhysicsMode.mode != kPhysModeRestart) {
         gPhysicsMode = gNextPhysicsMode;
@@ -502,6 +504,7 @@ static inline void FadeOut(void (*done)(void)) {
     PausePhysics();
 }
 
+// StartPhysicsMode calls this to restart once the screen is opaque and then fade in.
 void FadeAndRestartPhysics(void) {
     if (gPhysFader.state == 3) {
         RestartPhysicsAndFadeIn();

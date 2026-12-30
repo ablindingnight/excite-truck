@@ -60,6 +60,7 @@ public:
     // ResetPreview checks sound before setting parameter 0, then sets the announcer volume without a second
     // check. ShowSoundMenu would pass the music volume, but skips the call because opts.sound stays null.
     void ResetPreview(f32 param);
+    // The unused sound options screen copies the mixer name, or "N/A" for an invalid index.
     void UpdateMixerName(void) {
         s32 i = *mixer;
         if (i >= 0 && i < GetMixerCount()) {

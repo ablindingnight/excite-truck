@@ -1076,6 +1076,8 @@ s32 GetPlayerCarIndex(int i) {
 
 s32 GetPhysPlayerCount(void) { return gPhysPlayerCount; }
 
+// PhysicsAddMessage uses the registered type size to count message bytes.
+// An unknown type calls GamePanic.
 s32 GetMessageSizeOfType(u32 type) {
     PhobType* t = FindPhobType(type);
     if (t) {

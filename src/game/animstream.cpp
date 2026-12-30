@@ -152,6 +152,8 @@ AnimInst* CreateAnimationInstance(const char* name, int streaming, int flags) {
     return a;
 }
 
+// TrackAnimObj::~TrackAnimObj releases the optional animation buffer,
+// bone set, and model before deleting AnimInst a.
 void FreeAnimationInstance(AnimInst* a) {
     if (a->buf) {
         release_buffer(a->buf);

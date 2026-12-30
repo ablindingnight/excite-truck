@@ -67,6 +67,8 @@ void collide_static_shape_with_volume(CollShape* shape, CollVolume* volume) {
     CollideShapes(volume, shape);
 }
 
+// QuadRay tests enabled shapes that pass the optional surface filter.
+// A hit sets the query flag. The normal stays local.
 void ProcessRayCollision(CollShape* shape, RayQuery* query) {
     if (!query->filter || query->filter(shape->surface)) {
         RVec3 n;
@@ -105,6 +107,7 @@ void ReleaseSolGroups(void) {
     }
 }
 
+// ResetRacePhysics enables static collisions in both the track and game groups if present.
 void EnableTrackCollision(void) {
     if (gTrackSolGroup) {
         EnableAllStaticColl(gTrackSolGroup);

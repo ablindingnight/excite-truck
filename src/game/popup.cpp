@@ -330,6 +330,7 @@ int HandlePopupInput(int key) {
     return 0;
 }
 
+// ChallengeBase::Start and ChalList::Start queue the popup text and drawing data here.
 void QueuePopup(const char* arg, const char* text, PopupDrawFn draw, IOverlayCmd* drawer) {
     PopupDef* d = gQueuedPopups.Add();
     d->draw = draw;

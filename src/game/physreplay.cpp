@@ -140,6 +140,7 @@ FramePool::FramePool(void) {
     capacity = head = tail = 0;
 }
 
+// FreePhysReplay destroys the replay's frame pool, freeing its heap and frame array.
 FramePool::~FramePool(void) {
     delete heap;
     heap = 0;
@@ -301,6 +302,7 @@ const f32 kReplayWheelSpeedSpan = 600.0f;
 
 }  // namespace
 
+// Unused packet playback helper. Copies unk0 and lap from the first packet and blends wheel speed and X/Z bounce.
 void InterpolateHeaderPacket(PhysStats* header, const HeaderPacket* from, const HeaderPacket* to, f32 t) {
     header->unk0 = from->unk0;
     header->lap = from->lap;
@@ -364,6 +366,7 @@ void ProcessReplayData(CollVolume** list, int n) {
 // Always 0 in the game: only ResetPhysReplay writes gPhysicsPacketPlayback, with 0.
 int IsPhysicsPacketPlayback(void) { return gPhysicsPacketPlayback; }
 
+// Clears replay handlers and the replay pointer, keeps packet playback off and sets the event argument to 3.
 void ResetPhysReplay(void) {
     memset(gReplayEvents.handlers, 0, sizeof(gReplayEvents.handlers));
     gReplayEvents.unk200 = 0;

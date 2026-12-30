@@ -102,6 +102,7 @@ struct PickupObjMan {
     void Reset(void);
     ~PickupObjMan(void);
     void BeginGroup(Bound* bound, int id);
+    // EnablePickupGroups turns on all groups with this ID in one pass.
     void EnableGroups(int id) {
         int i;
         for (i = 0; i < groups.count; i++) {
@@ -110,6 +111,7 @@ struct PickupObjMan {
             }
         }
     }
+    // DisablePickupGroups turns off all groups with this ID in one pass.
     void DisableGroups(int id) {
         int i;
         for (i = 0; i < groups.count; i++) {

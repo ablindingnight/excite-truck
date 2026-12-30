@@ -97,6 +97,7 @@ struct CarLapTable {
         memset(t, 0, sizeof(t));
         n = kRaceCarSlots;
     }
+    // EndRaceResults deletes the lap table in each occupied car slot.
     ~CarLapTable(void) {
         for (u32 i = 0; i < kRaceCarSlots; i++) {
             if (t[i]) {

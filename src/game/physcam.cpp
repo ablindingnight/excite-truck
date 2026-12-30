@@ -701,6 +701,8 @@ extern const f32 kRegionEpsilonSq = Sq(0.01f);
 u8 gCamRegionsUseLongitude;
 f32 gCamRegionLongitude;
 
+// TvCamera::Load matches camera names without regard to case.
+// The search skips kTvCamMax and returns it for an unknown name.
 int GetCameraTypeIndex(const char* name) {
     for (int i = 0; i < 18; i++) {
         if (i != kTvCamMax && !strcasecmp(name, gCameraTypeNames[i])) {

@@ -501,6 +501,7 @@ void DrawMists(void) {
     }
 }
 
+// InitializeSnowSystem sets up the points and both textures for the snow system.
 SnowSystem::SnowSystem(int n, int view_index) {
     pts = new ("snowflakes") RVec3[n];
     max = n;
@@ -510,6 +511,7 @@ SnowSystem::SnowSystem(int n, int view_index) {
     Reset();
 }
 
+// ShutdownPrecip releases both snow textures and the point array here.
 SnowSystem::~SnowSystem(void) {
     gxForgetTexture(quadTex);
     quadTex = -1;

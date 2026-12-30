@@ -241,6 +241,7 @@ void AttachEffectEmitter(const char* name, CollVolume* obj) {
     }
 }
 
+// The particle and chunk loaders enable a reference only when its node exists.
 int SetNodePresentFlag(u8* flag, void* node) {
     if (node) {
         *flag = 1;
@@ -250,6 +251,8 @@ int SetNodePresentFlag(u8* flag, void* node) {
     return *flag;
 }
 
+// ParseTrackEffectDefinition loads the particle system and rotation flag here.
+// A missing node disables the reference and clears the system pointer.
 void LoadParticleRef(ParticleRef* particle_ref, ValueNode* node) {
     if (SetNodePresentFlag(&particle_ref->enabled, node)) {
         particle_ref->sys = LoadParticleSystem(node->GetValue("sys_name"));
@@ -259,6 +262,8 @@ void LoadParticleRef(ParticleRef* particle_ref, ValueNode* node) {
     }
 }
 
+// ParseTrackEffectDefinition reads the chunk system and upward speed here.
+// A missing node disables the reference and clears the system pointer.
 void ParseEmitterChunk(ChunkRef* chunk_ref, ValueNode* node) {
     if (SetNodePresentFlag(&chunk_ref->enabled, node)) {
         chunk_ref->sys = GetOrCreateChunkSystem(node->GetValue("sys_name"));
@@ -374,6 +379,7 @@ EmitterDef* GetEmitterDefinition(s32 id) {
     return (EmitterDef*)search_sorted_array(&id, gEmitterDefs, gEmitterDefCount, sizeof(EmitterDef), CompareIntegers);
 }
 
+// ReadEmitterInstance gets the first ID matching the name regardless of case, or -1.
 s32 FindTrackEffectId(const char* name) {
     for (int i = 0; i < gEmitterDefCount; i++) {
         if (strcasecmp(gTrackEmitterNames[i].name, name) == 0) {
@@ -410,6 +416,7 @@ void ReleaseEmitterDefSystems(void) {
     }
 }
 
+// ResetEmittersAndTints resets each emitter's chunk system if present.
 void ResetEmitterSystems(void) {
     EmitterDef* d = gEmitterDefs;
     for (int i = 0; i < gEmitterDefCount; d++, i++) {

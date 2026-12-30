@@ -492,6 +492,8 @@ f32 PickAiOverheatTime(void) { return GetRandomFloatInRange(3, gAiMinOverheatTim
 
 void UpdateAiLinePosition(AIDriver* driver, f32 at_time);
 
+// Clears both avoidance counts and valid flags without erasing hits.
+// Sets left.best to -1000 and right.best to 1000.
 static inline void ResetAvoidanceSides(AIDriver::Avoid& avoid) {
     avoid.left.count = 0;
     avoid.left.best = -1000.0f;
@@ -1432,6 +1434,8 @@ void CalculateThrottleBrakeSplit(f32* throttle, f32* brake, s32* sign, f32 targe
     *sign = target_speed > 0.0f ? 1 : -1;
 }
 
+// UpdateAiDrivers brakes a frozen or asleep AI car with zero
+// throttle, steer, and boost, then sorts and deactivates it in proxer.
 void IdleAiCar(AIDriver* driver) {
     driver->body->SetBrake(1.0f);
     driver->body->SetThrottle(0.0f);
@@ -1765,6 +1769,8 @@ void ScanAiNearbyCars(AIDriver* driver) {
     }
 }
 
+// ApplyAiSideClearance tests the avoided car's slot here. Returns 1
+// for an empty slot or a disconnected driver, otherwise 0.
 int IsAiCarDisconnected(int car) {
     AIDriver* driver = gAiDrivers[car];
     int r = 1;
@@ -2462,6 +2468,8 @@ void UpdateAiCarControls(AIDriver* d) {
     }
 }
 
+// ListedDriver destruction removes the first match by filling its
+// slot with the last entry and shrinking the list. A miss does nothing.
 static inline void RemoveFromList(ListedDriver* d) {
     for (int i = 0; i < gAiDriverList.count; i++) {
         if (gAiDriverList.items[i] == d) {

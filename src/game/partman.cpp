@@ -525,6 +525,8 @@ s32 FindSharedParticleTexture(SysList* first_bucket, SysList* second_bucket, s32
     return -2;
 }
 
+// SortPartSysByPriority checks only the next nonempty bucket for a shared texture.
+// It skips the previous texture.
 s32 FindNextBucketTexture(SysList* buckets, int bucket_index, s32 tex) {
     for (int k = bucket_index + 1; k < 9; k++) {
         if (buckets[k].count > 0) {

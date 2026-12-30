@@ -96,6 +96,8 @@ void InitializeArenaMaster(const RaceSetup* setup) {
 
 void LoadArenaMaster(void) { gCurrentArenaMaster->Load(); }
 
+// WorldEndCommon shuts down tutorial challenges, deletes and clears
+// gCurrentArenaMaster, and zeroes gCarRumbleLevels for all car slots.
 void ShutdownArenaMaster(void) {
     ShutdownTutorialChallenges();
     delete gCurrentArenaMaster;

@@ -307,6 +307,8 @@ FanCell* GetFanChildCell(s16 x, s16 y, int size, int corner) {
     return GetFanCell(cx, cy, h);
 }
 
+// AddRacingLine gets or creates the texture entry for a road slot,
+// using an empty name and tex_scale->prio on first use.
 TexEntry* GetRacingLineTexEntry(int slot, const XScale* tex_scale) {
     if (!gRacingLineTexEntries[slot]) {
         const char* name = "";
@@ -471,6 +473,8 @@ void InitXLObjects(void) {
     gRoadObjects = 0;
 }
 
+// ShutdownXLObjects releases one texture entry, forgetting its texture
+// unless it is -2 before deleting the entry.
 static inline void FreeTexEntry(TexEntry* entry) {
     if (entry) {
         entry->head = 0;
@@ -637,6 +641,8 @@ void ResetXLStrips(void) {
     gXlObjFanAllocator->blocks.count = 0;
 }
 
+// EndGroundBatch stores the strip's index pointer in each available
+// slot and increments gXlObjFanCount only for successful allocations.
 void AddStripToCellItems(FanCell* cell, u16** strip) {
     for (Item** pp = cell->items; *pp; pp++) {
         u16** slot = (*pp)->Add(gXlObjFanAllocator);
@@ -825,6 +831,8 @@ void DrawTransparentObjects(ValVec3* verts, int nverts) {
     }
 }
 
+// Skips missing road entries and case-insensitive name matches.
+// Otherwise forgets the old texture unless it is -2 and loads the new one.
 void SetDecalTextureName(const char* name, int slot) {
     TexEntry* te = gRacingLineTexEntries[slot];
     if (te && strcasecmp(te->name, name) != 0) {

@@ -674,6 +674,8 @@ int ArtAnimManager::Add(const char* name, ValueBinding* map) {
     return -1;
 }
 
+// Starts an inactive animation entry at gPhysicsTime with paused
+// cleared; does nothing if entry i is already active.
 void ArtAnimManager::Start(int i) {
     ArtAnimEntry* item = &list->data[i];
     if (!item->active) {
@@ -738,6 +740,8 @@ void ArtAnimManager::Update(void) {
     }
 }
 
+// Draws every active animation in list at elapsed time t - start_time
+// with transform xf for DrawAwardResults and BetaCar::SetResultsView.
 void ArtAnimManager::Draw(ArtXform* xf) {
     for (int i = 0; i < list->count; i++) {
         ArtAnimEntry* item = &list->data[i];

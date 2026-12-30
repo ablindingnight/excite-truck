@@ -320,6 +320,8 @@ void ActionSequence::Reset(void) {
     }
 }
 
+// FindActionSequenceHandle checks whether any event in this sequence
+// handles an ID in ids[0..n-1].
 int ActionSequence::Handles(const int* ids, int n) {
     for (int i = 0; i < events.count; i++) {
         if (events[i]->Handles(ids, n)) {
@@ -383,6 +385,8 @@ void ActionSequence::Update(void) {
     }
 }
 
+// StopActionSequences stops every event in a loaded sequence and
+// returns it to state 1; does nothing in state 0.
 void ActionSequence::Stop(void) {
     if (state) {
         for (int i = 0; i < events.count; i++) {
@@ -550,6 +554,8 @@ void StartActionSequence(ActionSequence* s, int forward) {
     }
 }
 
+// Returns whether s is in gActionSequences with matching state;
+// backs IsActionSequenceRunning, Ready, and OutsideActiveLaps.
 int CheckActionSequenceState(ActionSequence* s, int state) {
     for (int i = 0; i < gActionSequences.count; i++) {
         if (gActionSequences[i] == s) {
@@ -565,6 +571,8 @@ int IsActionSequenceReady(ActionSequence* s) { return CheckActionSequenceState(s
 
 int IsActionSequenceOutsideActiveLaps(ActionSequence* s) { return CheckActionSequenceState(s, 4); }
 
+// ActSeqFindHandle checks whether registered sequence s handles any
+// ID in ids[0..n-1]; unregistered sequences return 0.
 int FindActionSequenceHandle(ActionSequence* s, const int* ids, int n) {
     for (int i = 0; i < gActionSequences.count; i++) {
         if (gActionSequences[i] == s) {
@@ -574,6 +582,8 @@ int FindActionSequenceHandle(ActionSequence* s, const int* ids, int n) {
     return 0;
 }
 
+// StartActionSequenceWithRumble gets the sequence's hasRumble flag
+// if the sequence is registered, or zero otherwise.
 int HasActionSequenceRumble(ActionSequence* s) {
     for (int i = 0; i < gActionSequences.count; i++) {
         if (gActionSequences[i] == s) {
@@ -756,6 +766,8 @@ public:
             state = 1;
         }
     }
+    // ActionSequence::Stop and Load reset a loaded morph to state 1,
+    // calling Set(pos1) only when delay is zero.
     virtual void Stop(void) {
         if (state) {
             if (delay == 0) {
@@ -877,6 +889,8 @@ public:
             state = 1;
         }
     }
+    // ActionSequence::Stop resets mover when present and returns a
+    // loaded event to state 1.
     virtual void Stop(void) {
         if (state) {
             if (mover) {
@@ -981,6 +995,8 @@ public:
     }
     virtual const char* Name(void) { return "EmbeddedTrackEffect_ASE"; }
     virtual int State(void) { return state; }
+    // ActionSequence::Start begins a ready embedded effect, recording
+    // gPhysicsFrame and entering state 2 while ignoring reverse.
     virtual int Begin(int reverse) {
         if (state == 1) {
             startFrame = gPhysicsFrame;
@@ -1341,6 +1357,8 @@ public:
     }
     virtual const char* Name(void) { return "Trigger_ASE"; }
     virtual int State(void) { return state; }
+    // ActionSequence::Start begins a ready trigger, entering state 2
+    // and recording gPhysicsTime while ignoring reverse.
     virtual int Begin(int reverse) {
         if (state == 1) {
             state = 2;
@@ -1458,6 +1476,8 @@ int Obstacle_ASE::Begin(int reverse) {
     return 0;
 }
 
+// Only a positive resetTimeout leaves the obstacle in state 2. After
+// that many frames, Update respawns every body and enters state 3.
 void Obstacle_ASE::Update(void) {
     if (state == 2 && gPhysicsFrame - startFrame >= resetTimeout) {
         for (int i = 0; i < bodies.count; i++) {
@@ -1536,6 +1556,8 @@ const char* CameraShake_ASE::Name(void) { return "CameraShake_ASE"; }
 
 int CameraShake_ASE::State(void) { return state; }
 
+// ActionSequence::Start begins a ready camera shake, recording
+// gPhysicsFrame and entering state 2 while ignoring reverse.
 int CameraShake_ASE::Begin(int reverse) {
     if (state == 1) {
         startFrame = gPhysicsFrame;
@@ -1594,6 +1616,8 @@ const char* TrackEffect_ASE::Name(void) { return "TrackEffect_ASE"; }
 
 int TrackEffect_ASE::State(void) { return state; }
 
+// ActionSequence::Start begins a ready track effect, recording
+// gPhysicsFrame and entering state 2 while ignoring reverse.
 int TrackEffect_ASE::Begin(int reverse) {
     if (state == 1) {
         startFrame = gPhysicsFrame;
@@ -1679,6 +1703,8 @@ const char* SoundEffect_ASE::Name(void) { return "SoundEffect_ASE"; }
 
 int SoundEffect_ASE::State(void) { return state; }
 
+// ActionSequence::Start begins a ready sound effect, recording
+// gPhysicsFrame and entering state 2 while ignoring reverse.
 int SoundEffect_ASE::Begin(int reverse) {
     if (state == 1) {
         startFrame = gPhysicsFrame;
@@ -1709,6 +1735,8 @@ void SoundEffect_ASE::Update(void) {
     }
 }
 
+// ActionSequence::Stop halts a playing sound and returns a loaded
+// sound event to state 1.
 void SoundEffect_ASE::Stop(void) {
     if (snd && snd->playing) {
         snd->Stop();
@@ -1759,6 +1787,8 @@ void Text_ASE::Stop(void) {
 
 
 
+// On the first try, enables all matching ring sets and plays snd if
+// any matched. Sets active even on a miss, blocking another try.
 void RingMaster_ASE::Activate(void) {
     if (!active) {
         if (ActivateRingSetByName(name)) {
@@ -1800,6 +1830,8 @@ const char* RingMaster_ASE::Name(void) { return "RingMaster_ASE"; }
 
 int RingMaster_ASE::State(void) { return state; }
 
+// ActionSequence::Start begins a ready ring-set event, entering
+// state 2 and recording gPhysicsTime while ignoring reverse.
 int RingMaster_ASE::Begin(int reverse) {
     if (state == 1) {
         state = 2;
@@ -1829,6 +1861,8 @@ void RingMaster_ASE::Update(void) {
     }
 }
 
+// Stop and Rearm disable all matching ring sets, set state to 1,
+// stop snd if playing and clear active.
 void RingMaster_ASE::Stop(void) {
     FindAndDisableRingSet(name);
     state = 1;
