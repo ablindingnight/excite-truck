@@ -32,6 +32,7 @@ public:
     void Park(void);
     void SwingUpright(f32 now);
     void InitializeShape(const PhobConfig* config);
+    // Model id copied to the draw state. The value -1 marks an inactive chunk, including one parked below the world.
     s32 model;        // offset 0x1EC
     s32 mask;         // offset 0x1F0
     // SwingUpright compares the current Z axis with this one and holds the object at this position as it swings.
@@ -40,6 +41,7 @@ public:
     f32 spawnTime;    // offset 0x224
     StaticCollObject* src;  // offset 0x228: the scripted object
     CollVolume* car;  // offset 0x22C: the car that hit a hinged chunk
+    // A hinged chunk swings upright, tracks contact with a new car and restores its source collision when parked.
     s32 kind;         // offset 0x230
     f32 maxLife;      // offset 0x234
     s32 effect;       // offset 0x238

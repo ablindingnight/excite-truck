@@ -62,14 +62,18 @@ public:
     RVec3* old;         // offset 0x28
     // Per-particle acceleration. ResetAccel copies gravity. Integrate adds acceleration times dt squared to position.
     RVec3* acc;         // offset 0x2C
+    // Per-particle radii subtracted from ground clearance and added to the box test extents.
     f32* collision_radii;           // offset 0x30
     // Particle masses. Link and stick corrections weight each end by the other end's mass (0.01 if this end is fixed).
     f32* particle_masses;           // offset 0x34
     // Each particle starts at one. Anchoring it sets zero, which excludes it from BoxPush.
     s32* free;          // offset 0x38
+    // ResetAccel starts every particle at this acceleration, directed down the Y axis.
     RVec3 gravity;      // offset 0x3C
+    // Distance constraints between particle pairs. A slack stick corrects only positive stretch.
     PStick* sticks;     // offset 0x48
     PAnchor* anchors;   // offset 0x4C
+    // Optional particle links. Each correction uses the separation projected onto the link's rotated axis.
     PLink* links;       // offset 0x50
     f32 dt;             // offset 0x54
     // Ground plane origin. Collision uses height along up from here minus the particle radius.
@@ -127,10 +131,12 @@ struct PLink {
 
 // The descriptor prefix of a loaded CarMesh.
 struct PSysDesc {
+    // Panel vertex array relocated from a mesh offset. Pin indices become pointers to positions in this array.
     PanelVert* verts;   // offset 0x0
     PEdgeDesc* edges;   // offset 0x4
     PPinDesc* pins;     // offset 0x8
     PLink* links;       // offset 0xC
+    // Number of particles to allocate from panel vertices. A mesh with none gets no body particle system.
     s32 nVerts;         // offset 0x10
     s32 nEdges;         // offset 0x14
     s32 nPins;          // offset 0x18

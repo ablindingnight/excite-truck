@@ -17,9 +17,11 @@ struct McDialogCfg {
     const char* title;     // offset 0x0
     // Message key in the NAND dialog table. A translated copy supplies the message to DrawMessage or the #msg caption.
     const char* text;      // offset 0x4
+    // On the layout path, a nonnull name replaces mc_dialog.lyt, starts horizontal selection and plays the popup sound.
     const char* layout;    // offset 0x8
     int (*check)(int* p);  // offset 0xC
     s32 select;            // offset 0x10
+    // Number of choices to draw or copy. The layout hides and disables the remaining option groups up to four.
     s32 count;             // offset 0x14
     // Choice titles and return values. Translation replaces the titles in a copy and keeps the results.
     McChoice entries[4];   // offset 0x18

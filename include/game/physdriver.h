@@ -113,6 +113,7 @@ public:
     f32 brkSpeed;     // offset 0x4C
     s32 gear;       // offset 0x50: selected gear, -1 reverse, 0 when no gear is selected
     s32 maxGear;    // offset 0x54: highest gear the car has (SetMaxGear)
+    // Either horn binding can set this. Fewer than 40 frames since pause forces it off.
     u8 hornHeld;         // offset 0x58
     u8 shiftHeld;         // offset 0x59: a shift button is down, so one press changes one gear
     u8 reverseHeld;         // offset 0x5A
@@ -164,6 +165,7 @@ public:
     DButton viewButton;   // offset 0x24C
     DButton raceInfoButton;   // offset 0x25C
     DButton carInfoButton;   // offset 0x26C
+    // Holding mirror_control forces the rear view input. A new press also posts player button event 3.
     DButton mirrorControlButton;   // offset 0x27C
     DButton pitchUpButton;   // offset 0x28C
     DButton pitchDownButton;   // offset 0x29C
@@ -177,6 +179,7 @@ public:
     f32 lookInput;       // offset 0x32C: look left/right axis, eased toward its target; nothing uses Look()'s value
     f32 pitchInput;       // offset 0x330
     f32 rollInput;       // offset 0x334
+    // Rear view request from the look-back binding. Holding the mirror control also sets it.
     u8 lookBackHeld;        // offset 0x338
     u8 pad339[3];
     f32 f33C;       // offset 0x33C

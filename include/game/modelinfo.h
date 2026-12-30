@@ -40,6 +40,7 @@ struct MElem {
     // Bit number for the element mask. The light range pass tests for index 2 directly.
     s32 bit;          // offset 0x0
     u32 flags;        // offset 0x4
+    // Surface list relocated against the model base. Image lookup takes the name of its first surface.
     MSurfList* list;  // offset 0x8
     // Primitive record holding the element's Surf; byte-swapped and relocated from file offset in mrModelFixup.
     MPrim* prim;      // offset 0xC

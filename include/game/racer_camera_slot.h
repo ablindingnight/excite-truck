@@ -10,14 +10,17 @@ struct CameraRacerSlot {
     u8 active;          // offset 0x0
     ValMatrix frame;            // offset 0x4: the camera frame when the orbit started
     f32 fov;            // offset 0x34
+    // Starting yaw from the frame's forward axis, offset by 135 degrees either way before adding time times spin.
     f32 yaw;            // offset 0x38
     // Seeds pos from carFrame.pos on crash entry. Later stores go unread. Smoothing uses the local raised point.
     ValVec3 target;        // offset 0x3C
+    // Smoothed orbit center. The camera starts from this point before moving six units back along its rotated axis.
     ValVec3 pos;           // offset 0x48
     ValVec3 vel;           // offset 0x54
     // Crash orbit time in seconds. Advances by elapsed physics frames and controls yaw and the blend into the orbit.
     f32 t;              // offset 0x60
     f32 spin;           // offset 0x64
+    // Last physics frame sampled. The gap advances orbit time, but only one center step runs per new frame observed.
     s32 frameNo;        // offset 0x68
     CameraRacerSlot(void);
 };

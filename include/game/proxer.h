@@ -88,6 +88,7 @@ public:
     s32 stride;   // offset 0xC
     // One record per car at intervals of stride bytes. Each record has room for three pair pointers per car.
     u8* recs;     // offset 0x10
+    // Center line length for reversing travel and wrapping gaps over half a lap unless either section has flag 8.
     f32 lapLen;   // offset 0x14
 };
 

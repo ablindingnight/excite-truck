@@ -10,6 +10,7 @@ struct CarSetup;
 struct MinWorldSlot {
     MinWorldSlot(void) {}
     ValMatrix frame;  // offset 0x0
+    // Setup puts an invalid slot on the ring. For a valid slot it reuses the frame three units above the terrain.
     u8 valid;              // offset 0x30
     ValVec3 model_offset;           // offset 0x34
     // Wheel heights passed to SetPose. Only a live track scene limits each copied height to at most -12 inches.

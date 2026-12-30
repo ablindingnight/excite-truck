@@ -21,6 +21,7 @@ public:
     virtual ~RecordIcon(void) { gArtForget(art); }
     virtual void Draw(void);
 
+    // Car icon table used to find a chassis and then draw the matching entry. The screen supplies it before use.
     CarIconTable* icons;  // offset 0x18
     s32 icon;         // offset 0x1C
     // Both record screens skip drawing the car icon until a record has been selected for display.

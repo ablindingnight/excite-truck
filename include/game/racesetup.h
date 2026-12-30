@@ -24,6 +24,7 @@ struct CarDef {
     // Vehicle id from the driver map. Appended trailers replace the temporary id with one selected by vehicle flags.
     s32 vehicle;              // offset 0x6C
     u8 flags;                 // offset 0x70 (low two bits: player)
+    // Vehicle mask for model flags and effect loading. The body substitutes 0x0FF807FF for zero in its own flags.
     u32 vehicle_groups;                // offset 0x74
 };
 

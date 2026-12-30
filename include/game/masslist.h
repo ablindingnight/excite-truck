@@ -83,7 +83,9 @@ struct CrossSet {
     MVec4 bump_stop_heights;  // offset 0x100
     MVec4 bump_stop_rates;  // offset 0x110
     MVec4 steering_limits;  // offset 0x120
+    // Steering offsets added before asin. Setup uses opposite pairs. Shipped events never select a damaged wheel.
     MVec4 toe_offsets;  // offset 0x130
+    // Starts at zero for all wheels. Only the unused wheel damage path would vary camber with wheel angle.
     MVec4 camber_angles;  // offset 0x140
     MVec4 drive_split;  // offset 0x150
     MVec4 brake_torque;  // offset 0x160

@@ -41,9 +41,11 @@ public:
     f32 dt;           // offset 0x273C
     // Set on link loss. The control path needs this clear and state 3, which this build never sets.
     u8 waiting;       // offset 0x2740
+    // This flag or link zero gives full weights. Only the unreached state 3 block clears it; races make no net cars.
     u8 first;         // offset 0x2741
     ValMatrix home;        // offset 0x2744
     DeityCar* linkObj;    // offset 0x2774
+    // No net cars in races. Link changes reset the timer. Only unreachable state 3 tests for 0 to 2 to skip prediction.
     s32 lastLink;     // offset 0x2778
     s32 time;         // offset 0x277C
 };

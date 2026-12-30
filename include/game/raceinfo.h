@@ -17,6 +17,7 @@ struct RaceInfo {
     u8 split;             // offset 0x0
     u8 active;            // offset 0x1
     s32 mode;             // offset 0x4
+    // World race options. All four event types have the arena bit 0x200 and the heat bit 0x80000.
     RaceOpts* event;      // offset 0x8
     RaceProgress* info;   // offset 0xC
     f32 time;             // offset 0x10

@@ -13,11 +13,13 @@
 struct CarDesc : RigidDesc {  // kind: 'PCAR' for a player's car; size: sizeof(CarDesc)
     // Initial respawn copied into the car's block. Mode starts at zero, but driver connection clears manualStart.
     Respawn start;     // offset 0x18
+    // Copied for car creation. vehicle_groups gives the model flags. Race setup never sets flag 4 (park driver).
     CarDef def;        // offset 0x68
     // Car slot shared by the body and model. The model uses instance zero when the driver index is negative.
     s32 index;         // offset 0xE0
     s32 lodModel;      // offset 0xE4
     s32 color;         // offset 0xE8
+    // Effects mesh path under the car's .car directory. An empty string skips the mesh load.
     char efxMesh[32];  // offset 0xEC
     f32 wheelSize[4];  // offset 0x10C
 };

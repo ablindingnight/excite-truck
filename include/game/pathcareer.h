@@ -62,6 +62,7 @@ public:
     int Done(void);
     int LoadEvent(ValueNode* n);
     void Invalidate(void);
+    // LoadEvent returns this flag. Only an event_goal can leave it set, and Invalidate clears it.
     u8 valid;          // offset 0x4
     ValueNode* node;   // offset 0x8
     s32 event;         // offset 0xC

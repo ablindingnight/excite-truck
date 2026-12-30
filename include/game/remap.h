@@ -8,6 +8,7 @@
 struct Remap {
     // Image name matched without regard to case. The instance must also match before the replacement is used.
     char from[16];   // offset 0x0
+    // Instance selector for texture remapping. Both the instance and the case-insensitive source name must match.
     s32 inst;        // offset 0x10
     // Texture name copied out on the first matching name and instance. A miss copies the original name.
     char to[16];     // offset 0x14

@@ -56,6 +56,7 @@ public:
     int W(void) const { return w; }
     int H(void) const { return h; }
     s32 h;      // offset 0x10
+    // Back pointer to the UI widget that hosts this control. WatchValue and GetGroup need it to be attached.
     UIWidget* widget;  // offset 0x14
 };
 

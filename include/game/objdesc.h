@@ -17,9 +17,13 @@ struct ShadowGroup {
 struct ShadowDesc {
     // Model name for loading the shadow and for adding a static shadow. Each path first checks for a name.
     const char* model;      // offset 0x0
+    // Shadow extrusion from extend_dist. Static objects use the full amount up to the cutoff and then taper it to zero.
     f32 extend;             // offset 0x4
+    // Aspect-scaled camera distance where a static object's shadow starts shrinking. It reaches zero five units later.
     f32 cutoff;             // offset 0x8
+    // Each group supplies a normal and a mask bit. A negative dot product with the rotated normal clears that bit.
     ShadowGroup groups[8];  // offset 0xC
+    // Number of group children read for shadow masking. The loader assumes they fit the eight slots.
     s32 count;              // offset 0x8C
 };
 

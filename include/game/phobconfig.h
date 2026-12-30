@@ -18,6 +18,7 @@ struct PhobConfig {
     s32 surf;       // offset 0x1C
     u8 groundTest;  // offset 0x20
     s32 effect;     // offset 0x24: hit effect, <= 0 = none
+    // Selects the chunk's collision shape and is copied to the chunk. Hinged and ordinary tubes use different lengths.
     s32 kind;       // offset 0x28
     f32 a;          // offset 0x2C: rad (sphere, tube, hinged) or len (cube)
     f32 b;          // offset 0x30: len (tube) or hit (hinged)

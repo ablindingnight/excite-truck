@@ -47,12 +47,16 @@ struct ChallengeResults : ResultsScreen {
     GameSound* timeout_sound;       // offset 0x2C
     char countText[0x14];   // offset 0x30
     char timeBonus[0x14];   // offset 0x44
+    // Localized time bonus heading for the results layout. Crush and ring challenges clear it when noBonus is set.
     char bonusTitle[0x14];  // offset 0x58
     char finalScore[0x14];  // offset 0x6C
     char grade[0xA];        // offset 0x80
     char noBonusScore[0x14];  // offset 0x8A
+    // Formatted time bonus still to count. Both challenge updates clear the text when noBonus is set.
     char timeLeft[0x14];    // offset 0x9E
+    // First line of the localized completion message. Both challenge modes clear it on timeout.
     char challenge_complete_1[0x14];         // offset 0xB2
+    // Second completion line, bound separately as challenge_complete_2 and cleared along with the first on timeout.
     char challenge_complete_2[0x14];         // offset 0xC6
     char outOfTimeText[0x14];  // offset 0xDA
     u8 padEE[2];
