@@ -84,6 +84,7 @@ void IdentInit(void) {
     }
 }
 
+// Clears the active identity data pointer, frees the identity block and clears its owner pointer.
 void IdentShutdown(void) {
     gIdentInfoData = NULL;
     MemFreeType1(gIdentInfoPtr);

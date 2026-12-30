@@ -366,6 +366,7 @@ void BeginGroundDraw(void) {
     gGroundDrawing = 1;
 }
 
+// Resets GX state, selects full constant alpha for TEV stage 0 and clears the ground drawing flag.
 void EndGroundDraw(void) {
     ResetGxState();
     GXSetTevKAlphaSel(GX_TEVSTAGE0, GX_TEV_KASEL_8_8);

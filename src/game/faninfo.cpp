@@ -34,6 +34,7 @@ void FreeFanCellGrid(FanCell** grid);
 int GetFanCellIndex(int x, int z, int size);
 
 
+// Clears the cell's head and item pointers and resets all its bits.
 void FanCell::Clear(void) {
     head = 0;
     items = 0;
@@ -97,6 +98,7 @@ void InitFanInfo(void) {
     LoadFanInfoFile();
 }
 
+// Frees the fan grids for sizes 4, 8, 16, 32 and 64 and clears their pointers.
 void FreeFanGrids(void) {
     for (u32 s = 4; s < 0x41; s *= 2) {
         FreeFanCellGrid(&gFanInfoGrids[s]);

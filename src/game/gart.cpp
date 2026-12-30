@@ -183,6 +183,7 @@ Picture* GetPictureAtIndex(gArtSet* art_set, int idx) {
     return picture;
 }
 
+// Calls GamePanic if any tracked art set is still open at UI startup.
 void gArtStartCheck(void) {
     if (gArtSetTrackerList) {
         GamePanic("gArt started twice. (tracker != NULL)");

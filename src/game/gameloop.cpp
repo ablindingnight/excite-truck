@@ -202,6 +202,7 @@ void Mode23Enter(void) {}
 
 void Mode23Leave(void) {}
 
+// Unused tune mode. Draws the tune dash, then the race overlay if the dash reported inactive.
 void DrawTuneMode(void) {
     if (!DrawTuneDash()) {
         DrawRaceOverlay();
@@ -258,6 +259,7 @@ void SetGameMode(int mode) {
     gModeOwnerPad = GetLastKeyChannel();
 }
 
+// Passes the pause switch to bank modes 0 and 1 in order. The null stream bank ignores both calls.
 void SetBankVolumesForPause(int x) {
     for (int i = 0; i < 2; i++) {
         SpuSetBankPauseVolume(i, x);
@@ -420,6 +422,7 @@ int ValueNode::GetBool(const char* key, int def) {
     return def;
 }
 
+// Calls the saved game mode's draw callback if present, even while a menu is active.
 void DrawGameMode(void) {
     if (gGameModeTable[gGameModeIndex].draw) {
         gGameModeTable[gGameModeIndex].draw();
@@ -428,6 +431,7 @@ void DrawGameMode(void) {
 
 int HandleVolumeDashChoice(int choice, int key);
 
+// Enters the volume dash and installs its choice handler, drawing the saved mode behind it only for escape entry.
 void EnterVolumeDash(u8 replay) {
     gVolumeDashFromEscape = replay;
     SetGameMode(kModeVolumeDash);

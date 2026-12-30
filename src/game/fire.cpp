@@ -1188,6 +1188,7 @@ void ExhaustTorchMan::Draw(void) {
     }
 }
 
+// Transforms the exhaust part's position and rotation by the car matrix to set the torch pose.
 inline void ExhaustTorchMan::TransformTorchPart(int car_index, const ValMatrix* part) {
     const EfxCar* car = GetEfxCar(car_index);
     TransformPointByMtx(&entries[car_index].pose.pos, part->pos, &car->m);

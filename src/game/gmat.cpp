@@ -40,6 +40,7 @@ void FreeU16Array(u16** p);
 // One block of N indices and the next block of its list.
 template <class T>
 struct IdxBlock : SimpleArray<T> {
+    // Returns the start of the next n entries and advances the block count without checking capacity.
     T* Take(int n) {
         T* p = &this->data[this->count];
         this->count += n;
@@ -89,6 +90,7 @@ struct GTex {
     f32 u;      // offset 0x4
     f32 v;      // offset 0x8
     s32 index;  // offset 0xC
+    // Sets the two texture scales and layer texture index, leaving the texture handle unchanged.
     void Set(f32 nu, f32 nv, int i) {
         u = nu;
         v = nv;
@@ -128,6 +130,7 @@ struct GList : GListData {
 
 // The frame's vertices; the storage is taken from the frame memory again each time.
 struct GVerts : SimpleArray<ValVec3> {
+    // Requests frame storage for n ground vertices and resets the vertex count to zero.
     void Alloc(int n) {
         data = (ValVec3*)AllocFrameData(n * sizeof(ValVec3));
         cap = n;
@@ -184,6 +187,7 @@ void FreeGmatAllocator(void) { SafeDelete(gGmatAllocator); }
 
 void ResetBlockCount(void) { gGmatAllocator->blocks.count = 0; }
 
+// Registers both triangle counters only if swlmap.tex is absent, then always creates the ground allocator.
 void InitGmat(void) {
     AddTedashStat("last-gmat-tris", &gGmatTriangleCount);
     AddTedashStat("last-wmap-tris", &gWorldMapTriangleCount);

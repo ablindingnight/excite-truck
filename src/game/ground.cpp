@@ -67,6 +67,7 @@ int GetGroundAt(s16* flags, ValVec3* pos, ValVec3* normal, s32* material) {
     return ProjectToGround(flags, &from, pos, normal, material);
 }
 
+// Projects at the supplied X and Z, returning 1 with the ground position on success or 0 on failure.
 int QueryGroundAt(s16* flags, ValVec3* pos, ValVec3* normal, s32* material, f32 x, f32 z) {
     ValVec3 from;
     from.Set(x, pos->y, z);

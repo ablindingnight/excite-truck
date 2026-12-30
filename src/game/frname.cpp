@@ -246,6 +246,7 @@ void RecordIcon::Draw(void) {
     DrawCarIcon(sx, sy, fw, fh, e, c);
 }
 
+// Hides the groups recorded for the other difficulties on each record line.
 void GroupHider::Enter(void) {
     for (int i = 0; i < groups.count; i++) {
         UIHideGroup(groups[i]);

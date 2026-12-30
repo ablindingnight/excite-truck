@@ -414,12 +414,14 @@ static inline u32 LerpColor(u32 a, u32 b, f32 t) {
 }
 
 
+// Interpolates texture coordinates and color between two corners along one edge of the fabric.
 static inline void LerpVert(DrawVert* out, TVtx a, TVtx b, f32 t) {
     out->u = Lerp(a.u, b.u, t);
     out->v = Lerp(a.v, b.v, t);
     out->color = LerpColor(a.color, b.color, t);
 }
 
+// Blends the two edge values across a fabric row to get each vertex's texture coordinates and color.
 static inline void LerpVert2(DrawVert* out, const DrawVert& a, const DrawVert& b, f32 t) {
     out->u = Lerp(a.u, b.u, t);
     out->v = Lerp(a.v, b.v, t);

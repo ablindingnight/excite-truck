@@ -1537,6 +1537,7 @@ void ToggleInterludeSoundMusic(void) { gInterludeSoundMusic = !gInterludeSoundMu
 
 void ToggleInterludeSoundRandom(void) { gInterludeSoundRandom = !gInterludeSoundRandom; }
 
+// Unused editor command. Reads the sample number, disables random selection and ends text input.
 void SetInterludeSample(void) {
     gInterludeSoundSample = atoi(gInterludeInputLine);
     gInterludeSoundRandom = 0;
@@ -1579,6 +1580,7 @@ void SelectTeleportToStart(void) {
     gInterludeTeleportWhere = 2;
 }
 
+// Unused editor command. Sets the picking flag, an empty callback and teleport destination mode 0.
 void SelectTeleportToPoint(void) {
     gInterludePicking = 1;
     gInterludePickCallback = interlude_no_action;
@@ -1764,6 +1766,7 @@ void SelectThinkPark(void) {
     StartInterludeCarPick();
 }
 
+// Unused editor command. Sets the picking flag and an empty callback for AI move kind 2. Continue saves X and Z.
 void SetInterludeThinkMoveToPoint(void) {
     gInterludePicking = 1;
     gInterludePickCallback = interlude_no_action;

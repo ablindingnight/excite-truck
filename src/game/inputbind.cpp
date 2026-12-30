@@ -195,6 +195,7 @@ void LoadInputBinding(Binding* binding, const char* key, int section) {
     BindInputToDevice(binding, buf);
 }
 
+// Stores up to 15 bytes of the binding name in the string option, or an empty string if no entry matches.
 void SaveBinding(Binding* binding, const char* key, int section) {
     char buf[32];
     GetBindingName(buf, sizeof(buf), binding);

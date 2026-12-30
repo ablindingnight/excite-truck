@@ -1590,6 +1590,7 @@ inline void UnlockBoxHold::Enter(void) {
     UIHideGroup(kPathGroupContinue);
 }
 
+// Shows Continue when the hold exceeds 1.5 seconds or the clock moves before the start time.
 inline void UnlockBoxHold::Update(void) {
     if (hold.Update()) {
         UIShowGroup(kPathGroupContinue);

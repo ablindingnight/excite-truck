@@ -29,6 +29,7 @@ int FindGrade(const char* name) {
     return -1;
 }
 
+// Sets every grade threshold to -1 so none qualifies for a score.
 void Grades::Reset(void) {
     for (int i = 0; i < sizeof(thresholds) / sizeof(thresholds[0]); i++) {
         thresholds[i] = -1;

@@ -48,6 +48,7 @@ void RemoveFileExtension(char* filename) {
 
 ValueNode* GetLineEventNode(void) { return GetEvent(GetWorldRaceOpts()->event)->node; }
 
+// Appends track.ild to the event's line_basename in the supplied buffer and returns that buffer.
 char* BuildTrackFilename(char* buf, int size) {
     const char* base = GetLineEventNode()->GetString("line_basename", "");
     SafeSprintf(buf, size, "%strack.ild", base);
@@ -178,6 +179,7 @@ public:
         cars[car].next = now + GetRandomFloatInRange(4, minT, maxT);
         cars[car].line = line;
     }
+    // Picks a line, stepping to the next slot on a repeat, and schedules the car's next switch from physics time.
     virtual void Switch(int car) {
         f32 now = gPhysicsTime;
         IdealLineRes* l = PickLine(cars[car].line);

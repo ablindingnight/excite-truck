@@ -42,6 +42,7 @@ public:
             size = info.size;
         }
     }
+    // Closes the DVD file only if it opened and calls DebugPrint if the close fails.
     virtual ~FileCD(void) {
         if (open && !DVDClose(&info)) {
             DebugPrint("filecd: error closing file %s", name);
@@ -143,6 +144,7 @@ public:
 
 class FileDisk : public FileSystem {
 public:
+    // Starts DVD services, marks the disk ready and reports startup.
     FileDisk(void) {
         DVDInit();
         ok = 1;

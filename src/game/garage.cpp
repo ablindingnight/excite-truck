@@ -187,6 +187,7 @@ public:
         tex = LoadTextureByName("cariconb.tex", 0);
         sel = 0;
     }
+    // Deletes the slot animation array, then releases the strip's art and texture.
     virtual ~SlotStrip(void) {
         delete[] slots;
         gArtForget(art);
@@ -628,6 +629,7 @@ public:
             objects->SetSoundVolume("trophy_snd", 1.0f);
         }
     }
+    // Deletes the unlock screen's UI objects if they were created.
     virtual ~UnlockScreen(void) {
         if (objects) {
             delete objects;

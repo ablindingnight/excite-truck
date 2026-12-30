@@ -495,6 +495,7 @@ void ResetHeightDeforms(void) { gHeightDeformCount[0] = 0; }
 
 void ClearHeightDeforms(void) { gHeightDeformCount[0] = 0; }
 
+// Returns the ground height at world X and Z, or -1000 if the height query fails.
 f32 GetTerrainHeightOrDefault(f32 x, f32 z) {
     f32 h = -1000.0f;
     QueryGroundAtWorldPos(&h, 0, 0, 0, x, z);

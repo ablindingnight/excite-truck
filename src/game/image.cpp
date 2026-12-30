@@ -24,6 +24,7 @@ gArtSet* gxGetImage(const char* name) {
     return gArtGet(name);
 }
 
+// Drops one reference to a non-null image and frees the art set on its last release.
 void ReleaseImage(gArtSet* img) {
     if (img) {
         gArtForget(img);
@@ -66,12 +67,14 @@ int IsPixelInBounds(gArtSet* img, int x, int y, int) {
     return 0;
 }
 
+// Draws the requested frame at its own size if the image and frame exist.
 void DrawImageFrame(gArtSet* img, int frame, f32 x, f32 y, f32 z) {
     if (img) {
         DrawArtPictureAtPosition(img, frame, x, y, z);
     }
 }
 
+// Draws an existing image frame at the supplied position and size with color -1.
 void DrawImageWithParams(gArtSet* img, int frame, f32 x, f32 y, f32 z, f32 width, f32 height) {
     if (img) {
         DrawArtPictureRect(img, x, y, z, width, height, frame, -1);

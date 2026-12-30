@@ -177,6 +177,7 @@ inline u32 FanCellSkipsGroundObjects(const FanCell* c) { return (c->bits >> 23) 
 
 inline u32 GetFanCellMaterialIndex(const FanCell* c) { return (c->bits >> 6) & 7; }
 
+// Scales grid coordinates into world X and Z and samples the heightfield for Y and an optional normal.
 inline void GroundCellToWorld(ValVec3* out, ValVec3* a, s16 x, s16 y) {
     out->x = x * gGroundCellSize;
     out->z = y * gGroundCellSize;
@@ -185,6 +186,7 @@ inline void GroundCellToWorld(ValVec3* out, ValVec3* a, s16 x, s16 y) {
 
 inline u16 AddGroundVertex(const ValVec3* p) { return AddGMatVertex(gGroundMaterial, p); }
 
+// Starts a ground batch with a placeholder for the count followed by the first vertex index.
 inline void InitGroundBatch(GBatch* b, u16 vertex_index) {
     b->used = 0;
     b->Add(0);
@@ -209,6 +211,7 @@ inline SkagPoint* GetSkagPoint(SkagBag* l, int item_index) { return &l->data[ite
 
 inline int GetSkagPointCount(SkagBag* l) { return l->count; }
 
+// Returns the edge buffer for this size after filling four rows of n + 1 indices with 0xFFFF.
 inline u16* GetGroundEdgeBuffer(int n) {
     u16* p = gGroundWeightTable + gGroundEdgeOffsets[SizeLevel(n)];
     memset(p, -1, (n + 1) * 8);
@@ -795,6 +798,7 @@ static inline int InWorld(const ValVec3* p) {
 
 // World position to grid cell.
 static inline int Grid(f32 v) { return v / gGroundCellSize; }
+// Finds the size-4 fan cell at the center of the 8 by 8 grid block containing the converted X and Z indices.
 static inline FanCell* CellAt(const ValVec3* p) {
     int x = Grid(p->x);
     int z = Grid(p->z);

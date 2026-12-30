@@ -261,6 +261,7 @@ void DrawBackgroundLayer(Background* bg) {
     EndTexturedDraw();
 }
 
+// Returns jitter in steps of 0.0000001 from random stream 2, including both scaled endpoints.
 static inline f32 Jitter(f32 amount) {
     f32 scale = 10000000.0f;
     int n = amount * scale;
