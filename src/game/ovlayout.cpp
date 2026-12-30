@@ -50,11 +50,13 @@ struct GartSet;
 
 // Gart set (0xC): a named art resource.
 struct GartSet {
+    // Starts a layout art set with no name, resource or handle.
     GartSet(void) {
         name = 0;
         resource = 0;
         handle = 0;
     }
+    // Calls gArtForget only if this set holds a nonzero handle.
     ~GartSet(void) {
         if (handle) {
             gArtForget(handle);
@@ -491,6 +493,7 @@ struct EditRect {
 };
 
 struct EditContext {
+    // Keeps the supplied rectangle array and starts with no hovered or active rectangle.
     EditContext(DynamicSimpleArray<EditRect>* r) {
         hover = 0;
         active = 0;
@@ -965,12 +968,14 @@ static inline void ReadCmd(TextCmd* command, ValueNode* node) {
     command->text = node->GetValue("text");
 }
 
+// Reads the element name, art name and integer index from a gart_cmd node.
 static inline void ReadCmd(GartCmd* command, ValueNode* node) {
     command->elem = node->GetValue("elem");
     command->art = node->GetValue("art");
     command->idx = node->GetIntValue("idx");
 }
 
+// Reads the element and art names and parses the box color as hex, defaulting to 0xFFFFFFFF on a failed scan.
 static inline void ReadCmd(BoxCmd* command, ValueNode* node) {
     command->elem = node->GetValue("elem");
     command->art = node->GetValue("art");
@@ -1121,6 +1126,7 @@ void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...) {
     }
 }
 
+// Draws the text element with its own default text if the element is present.
 void DrawTextElemDefault(TextElem* item) {
     if (item) {
         item->DrawElement(item->defText);
@@ -1206,6 +1212,7 @@ void TextElem::DrawBlendedColoredElement(const TextElem* item, f32 t, const char
     DrawColoredTextElementf(&blended_elem, "%s", buf);
 }
 
+// Blends this element toward the target and draws the result with the interpolated color and supplied texture.
 void ArtElem::DrawLerped(const ArtElem* to, u32 c0, u32 c1, s32 tex, f32 t) const {
     ArtElem blended_elem;
     blended_elem.InterpolateElement(this, to, t);

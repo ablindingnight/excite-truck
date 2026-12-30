@@ -65,6 +65,7 @@ struct Osc {
     f32 half;   // offset 0x8
     f32 start;  // offset 0xC
     f32 Period(void) const { return 2.0f * half; }
+    // Stores the two limits and half the cycle length. Leaves the start time unchanged.
     void Set(f32 low, f32 high, f32 cycle) {
         min = low;
         max = high;

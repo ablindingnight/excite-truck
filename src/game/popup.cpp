@@ -240,6 +240,7 @@ void ClearPopupResources(void) {
     gPopupsSeen = 0;
 }
 
+// Syncs popups_seen with preferences and empties the popup queue by resetting its index and count.
 void SavePopupSeenFlags(void) {
     SyncOptionInt(Prefs(), "popups_seen", &gPopupsSeen);
     gNextQueuedPopup = 0;

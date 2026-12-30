@@ -87,6 +87,7 @@ f32 lbl_8055A46C = 12.5f;  // written, never read
 static inline f32 PadRange(u32 v, f32 inLo, f32 inHi, f32 outLo, f32 outHi) {
     return LerpRange(inLo, inHi, outLo, outHi, (f32)v);
 }
+// Writes the first three components of a plus k times the corresponding components of d to the output vector.
 template <class O> static inline void PcAddScaled(O* o, const f32* a, const f32* d, f32 k) {
     o->x = a[0] + d[0] * k;
     o->y = a[1] + d[1] * k;
@@ -788,12 +789,14 @@ void HybridDriver::ApplyPackets(const u8* a, const u8* b, f32 t, int* size_a, in
     body->look_back = 0;
 }
 
+// Calls the player and then the AI packet writer. Both inherit IDriver's empty writer and return zero bytes.
 int HybridDriver::FillPacket(u8* packet) {
     u8* p = packet + player->FillPacket(packet);
     p += ai->FillPacket(p);
     return p - packet;
 }
 
+// Starts with no car body or input and a pad index of -1.
 PlayerDriver::PlayerDriver(void) {
     body = 0;
     input = 0;

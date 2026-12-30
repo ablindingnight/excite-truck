@@ -885,6 +885,7 @@ void PartSys::Integrate(ValVec3* out, const Particle* particle, f32 age) {
 }
 
 
+// Truncates a floating color component to an integer and clamps the result to 0 through 255.
 static inline int Byte(f32 x) {
     int v = (int)x;
     v = MaxI(v, 0);

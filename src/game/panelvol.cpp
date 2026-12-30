@@ -135,6 +135,7 @@ inline void UpdateSphereCenter(CollShape* shape, const RVec3* center) {
     }
 }
 
+// Rotates a local offset by the frame's rotation and adds it to the frame position.
 inline void MoveFrameLocal(ValMatrix* m, const RVec3* v) {
     RVec3 t;
     MulVec(&t, v, &m->rot.x);

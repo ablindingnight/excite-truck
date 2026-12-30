@@ -162,6 +162,7 @@ void PSys::Integrate(void) {
     }
 }
 
+// Replaces every particle's acceleration with gravity.
 void PSys::ResetAccel(void) {
     for (int i = 0; i < nPart; i++) {
         CopyVec(&acc[i], &gravity);
@@ -258,6 +259,7 @@ void PSys::RelaxConstraints(void) {
     }
 }
 
+// Integrates the particles, relaxes constraints and restores each particle's acceleration to gravity.
 void PSys::Step(void) {
     Integrate();
     RelaxConstraints();
@@ -354,6 +356,7 @@ void SetPanelVelocity(PSys* sys, const RVec3* vel, const RVec3* center, const RV
     SetBodyVelocity(sys, vel, center, avel);
 }
 
+// Adds the same acceleration vector to every particle's current acceleration.
 static inline void ApplyAcceleration(PSys* sys, const RVec3* acceleration) {
     for (int i = 0; i < sys->nPart; i++) {
         AddTo(&sys->acc[i], acceleration);

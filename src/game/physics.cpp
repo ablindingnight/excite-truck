@@ -36,6 +36,7 @@
 #include "game/stub6.h"
 
 struct RaceMode {
+    // Sets mode to 4 and clears the flags and extra byte.
     void Clear(void) {
         mode = 4;
         flags = 0;
@@ -271,6 +272,7 @@ void StartPostRacePhysics(int arg) {
     }
 }
 
+// Starts a fresh fade-out to request race end in fader state 0 (clear) or 3 (opaque).
 void FadeOutAndEndRaceIfIdle(void) {
     if (!IsPhysFaderActive()) {
         FadeOutAndEndRace();
@@ -455,6 +457,7 @@ static inline void FadeIn(void) {
 
 void PhysicsFadeIn(void) { FadeIn(); }
 
+// Bumps the physics message serial, resumes physics and starts fading in.
 void ResumePhysicsAndFadeIn(void) {
     BumpPhysMessageSerial();
     ResumePhysics();
@@ -478,6 +481,7 @@ void ResetPhysicsForMode(void) {
 
 void PhysicsResetForMode(void) { ResetPhysicsForMode(); }
 
+// Resets physics for the mode, resumes physics and starts fading in.
 void RestartPhysicsAndFadeIn(void) {
     ResetPhysicsForMode();
     ResumePhysics();
@@ -607,6 +611,7 @@ void StepPhysicsListener(IRaceListener* listener) { listener->Step(); }
 
 void EndPhysListener(IRaceListener* listener) { listener->End(); }
 
+// Calls the supplied function on physics listeners in array order, checking the listener count before each call.
 void InvokePhysicsListeners(void (*fn)(IRaceListener*)) {
     for (int i = 0; i < gPhysicsListenerCount; i++) {
         fn(gPhysicsListeners[i]);

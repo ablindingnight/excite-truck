@@ -366,6 +366,7 @@ public:
             UIHideGroup(kStrapGroupWideArt);
         }
     }
+    // Unused strap screen. With left clear, sets the window result to -2 after 15 seconds.
     virtual void Update(void) {
         if (!left && GetMilliseconds() - start >= 15000) {
             SetWidgetWindowResult(-2);
@@ -809,6 +810,7 @@ void SetUpMainMenu(void) {
     UIHideGroup(kMainGroupDebugTrack);
 }
 
+// Enables group 4 if the first two controllers are connected and gMainMenuMode is positive. Otherwise disables it.
 int UpdateMultiplayerOption(int*) {
     int ok = AreFirstTwoControllersConnected() && gMainMenuMode > 0;
     (ok ? UIEnableGroup : UIDisableGroup)(4);
@@ -945,6 +947,7 @@ public:
             }
         }
     }
+    // Appends a group ID and its show or hide flag to the menu list.
     void Add(s32 id, u8 on) {
         Entry* e = list.Add();
         e->id = id;

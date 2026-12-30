@@ -247,6 +247,7 @@ public:
 
 class ArenaPreRaceOverlay : public WaitOverlay {
 public:
+    // Unused pre-race overlay. Clears both completion flags and requests physics mode 0 with reset flag 0x1000.
     ArenaPreRaceOverlay(void) {
         done = 0;
         intro_draw_finished = 0;
@@ -418,6 +419,7 @@ void SetRaceInfoPlayer(int player) {
     }
 }
 
+// The enable flag stays clear. Even if set, UIDrawStrippedOverlay has an empty body.
 void DrawOverlayUiHook(void) {
     if (gUIStrippedOverlayEnabled) {
         UIDrawStrippedOverlay();
@@ -674,6 +676,7 @@ void ClosureOverlay::DrawPlayer(int player) {
     }
 }
 
+// All four arena masters return 1 from DrawIntro, so this wrapper skips its own UpdateDashHelper call.
 void ArenaIntroOverlay::Draw(void) {
     if (!DrawArenaIntro(gRaceInfo->player) && gRaceInfo->numViews == gRaceInfo->numPlayers) {
         UpdateDashHelper();
@@ -1247,6 +1250,7 @@ inline void ArenaPreRaceOverlay::ChooseCamera(void) { SetRacingCamera(0xB, -1); 
 
 inline int ArenaPreRaceOverlay::IsDone(void) { return done; }
 
+// Unused pre-race overlay. DrawArenaPreRace returns zero, so Draw would set only the unread intro_draw_finished.
 inline void ArenaPreRaceOverlay::Draw(void) {
     if (!DrawArenaPreRace()) {
         intro_draw_finished = 1;
@@ -1269,6 +1273,7 @@ inline int ArenaPostRaceOverlay::IsDone(void) { return done; }
 
 inline void ArenaPostRaceOverlay::ChooseCamera(void) { SetRacingCamera(0xB, -1); }
 
+// Unused post-race overlay. DrawArenaPostRace returns zero, so Draw would set done.
 inline void ArenaPostRaceOverlay::Draw(void) {
     if (!DrawArenaPostRace()) {
         done = 1;

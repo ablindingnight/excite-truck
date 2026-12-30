@@ -218,6 +218,7 @@ inline int PathGroup::Done(void) {
     return 1;
 }
 
+// Sets every path follower in the group to time zero.
 inline void PathGroup::Reset(void) {
     for (int i = 0; i < count; i++) {
         data[i]->follower->SetTime(0.0f);

@@ -865,6 +865,7 @@ f32 FindTrackCircleIntersection(CenterLine* track, const f32* center, f32 a, f32
     return FindTrackCircleIntersection(track, center, mid, b, radius_squared);
 }
 
+// Samples the center line at the given distance and passes the coordinates to CamRegionPrint, which does nothing here.
 void LogCamLongitude(const char* name, CenterLine* src, f32 x) {
     f32 v[2];
     GetLinePointAt(src, v, x);
@@ -1257,6 +1258,7 @@ u32 GetCameraModeFlags(int mode) {
     return f;
 }
 
+// Stores the camera cycle request for view zero. Other views leave the pending request unchanged.
 void SetPrimaryCameraCycleRequest(int view, u8 requested) {
     if (view == 0) {
         gCameraCycleRequested = requested;

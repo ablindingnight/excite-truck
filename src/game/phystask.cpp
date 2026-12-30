@@ -103,6 +103,7 @@ void StopAllRumble(void);
 struct RPacket;
 struct PhysClock {
     PhysClock(void) { Reset(); }
+    // Requests a clock resync and clears f10 and last. The frame and base are set when the clock resyncs.
     void Reset(void) {
         resync = 1;
         f10 = 0;
@@ -772,6 +773,7 @@ void SetWorldMorphWeight(int i, f32 weight) {
 
 void PhysTaskResetMorphs(void) { ResetWorldMorphs(); }
 
+// Seeds random streams 4, 3 and 5 in that order from their respective stored pairs.
 static inline void Seeds(void) {
     SeedRandomGenerator(4, gRandomSeeds4[0], gRandomSeeds4[1]);
     SeedRandomGenerator(3, gRandomSeeds3[0], gRandomSeeds3[1]);
@@ -884,6 +886,7 @@ void InitializeRacePhysics(MemBuffer* bodies) {
     ResetRacePhysics();
 }
 
+// Calls the empty DeityEnterPostRace, sets the packet replay flag and increments the serial. Playback stays off.
 void EnterPostRacePhysics(void) {
     DeityEnterPostRace();
     EnablePhysicsReplay();
@@ -1030,12 +1033,14 @@ void RunPhysicsTicks(void) {
     }
 }
 
+// Starts replay playback, locks race results and pauses awards if enabled.
 void StartReplayAndPauseAwards(void) {
     StartReplayPlayback();
     LockRaceResults();
     PauseAwardsIfEnabled();
 }
 
+// Ends replay playback, resumes awards if enabled and unlocks race results.
 void EndReplayAndResumeAwards(void) {
     EndReplayPlayback();
     ResumeAwards();

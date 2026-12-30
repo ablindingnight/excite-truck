@@ -64,6 +64,7 @@ void InitPhobList(void) {
     }
 }
 
+// Deletes the big physics object list and frees the node pool and grid arrays. Leaves the three pointers unchanged.
 void FreePhobList(void) {
     delete gBigPhobList;
     delete[] gPhobNodePool;

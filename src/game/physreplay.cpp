@@ -106,6 +106,7 @@ extern const f32 kReplayWheelSpeedSpan;
 
 }  // namespace
 
+// Unused packet playback helper. Maps 0 through 65535 to 0 through 1 and clamps the result to that range.
 static inline f32 ReplayFraction(u32 packed_fraction) {
     f32 f = RP_MIN(kUnitMax, InvLerp(0.0f, 65535.0f, packed_fraction));
     f = MaxF(f, 0.0f);
