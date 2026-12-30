@@ -132,6 +132,7 @@ typedef struct StreamTrack {
     void (*SetPan)(struct StreamTrack *t, s32 pan);           // 0x10
     void (*SetPaused)(struct StreamTrack *t, s32 paused);      // 0x14
     s32 (*Run)(struct StreamTrack *t, s32 run);                // 0x18
+    // Closes track output on setup failure or shutdown. BinkClose releases the audio decoder separately.
     void (*Close)(struct StreamTrack *t);                      // 0x1C
     u8 pad20[0x28 - 0x20];
     // Audio ring capacity in bytes. The track's maximum size rounds up to a multiple of 256 and caps the fill target.
@@ -144,10 +145,12 @@ typedef struct StreamTrack {
     u8 *writePtr;    // 0x34
     // Next audio byte to consume. Padding moves it back and an overrun skips old bytes.
     u8 *readPtr;     // 0x38
+    // Audio decoder returned by BinkAudioDecompressOpen. Frame decoding uses it until BinkClose releases it.
     PtrInt handle;      // 0x3C
     // Buffered audio bytes, including silence added to reach fillTarget. A ring overrun discards older bytes.
     u32 available;   // 0x40
     s32 eightBit;    // 0x44  (16-bit data delivered as 8-bit)
+    // After this frame, checksound can drain below the minimum without masking the length to a block boundary.
     s32 deadline;    // 0x48
     u32 fillTarget;  // 0x4C  bytes to keep buffered
     u8 pad50[0x54 - 0x50];
@@ -171,8 +174,10 @@ typedef struct StreamTrack {
     u32 voiceSize;   // 0x98  bytes per voice buffer
     u32 chunk;       // 0x9C
     u32 curRate;     // 0xA0
+    // AX opens at 0x7FFF. The power-curve volume callback is installed but never called here.
     s32 volume;      // 0xA4
     s32 panL;        // 0xA8
+    // Right gain stays at 0x67F8. Mono uses it on voice 0 and stereo on voice 1. No game call changes pan.
     s32 panR;        // 0xAC
     // Set when streaming starts. With this clear, resume starts the voices only if prefill is complete.
     s32 ending;      // 0xB0
@@ -228,7 +233,9 @@ typedef struct BinkIO8011 {
     u32 (*readFrame)(struct BinkIO8011 *io, u32 frame, s32 offset, void *dest, u32 size);      // 0x04
     u32 (*getBufferSize)(struct BinkIO8011 *io, u32 size);                                      // 0x08
     void (*setInfo)(struct BinkIO8011 *io, void *buf, u32 size, u32 filesize, u32 simulate);   // 0x0C
+    // Reader callback used to fill the buffer. Returning zero stops the startup and resync fill loops.
     u32 (*idle)(struct BinkIO8011 *io);                                                         // 0x10
+    // Closes the reader on file open cleanup, after loading all frame data or when a streaming player closes.
     void (*close)(struct BinkIO8011 *io);                                                       // 0x14
     s32 (*bg_control)(void*, s32);                                                                                // 0x18
     void *bink;                                                                                 // 0x1C
@@ -240,6 +247,7 @@ typedef struct BinkIO8011 {
     // The DVD callback charges read time to threadTime if working was set at kickoff or is set at completion.
     volatile u32 working;         // 0x2C
     volatile u32 totalTime;       // 0x30
+    // Cumulative foreground read time. Decoding saves it in histRead, which has no reader here.
     volatile u32 foregroundTime;  // 0x34
     volatile u32 idleTime;        // 0x38
     volatile u32 threadTime;      // 0x3C
@@ -270,6 +278,7 @@ typedef struct BinkIO8011 {
 typedef struct StreamPlayer {
     u32 width;                          // 0x00
     u32 height;                         // 0x04
+    // Frame count from the header. BinkNextFrame wraps to frame one when the current frame reaches this count.
     u32 numSets;                        // 0x08
     // One-based frame after GotoFrame. Requests for 0 and 1 both select the first frame.
     s32 curSet;                         // 0x0C
@@ -285,6 +294,7 @@ typedef struct StreamPlayer {
     u8 pad2C[0xB4 - 0x2C];
     s32 unkB4;                          // 0xB4
     void *video;                        // 0xB8  video decoder (0 = audio only)
+    // Per-block buffer cleared before each video decode and passed to ExpandBink. The preserve flag stays zero.
     u8 *frameBuffer;                    // 0xBC
     u32 blocksWide;                     // 0xC0  width in 16-pixel blocks
     // Byte count for the frame buffer clear. Allocation reserves 16 more bytes and a zero follows the counted bytes.
@@ -292,6 +302,7 @@ typedef struct StreamPlayer {
     u32 largestFrame;                   // 0xC8
     u32 numIndex;                       // 0xCC  frame index entries - 1
     int numAudio;                       // 0xD0  audio tracks in the file
+    // Default read size from the frame index over histSize frames. Also limits the threshold for calling idle.
     u32 maxFrameSize;                   // 0xD4
     u32 peak_rate_frame;                          // 0xD8
     // BinkClose calls BinkPause with 1 to pause every track. No caller requests resume in this build.
@@ -301,6 +312,7 @@ typedef struct StreamPlayer {
     void *memoryData;                   // 0xE8  set when playing from memory
     s32 *setIndex;                      // 0xEC  file offset of each set (low bit is a flag)
     BinkIO8011 reader;                  // 0xF0  the file reader (BinkFileOpen for DVD files)
+    // Streaming buffer passed to the reader with setInfo and freed after the reader closes.
     void *readBuffer;                   // 0x234
     // On file input the reader sizes the buffer. A size >= fileSize * 9 / 10 (integer division) requests preload.
     u32 readBufSize;                    // 0x238
@@ -309,11 +321,13 @@ typedef struct StreamPlayer {
     s32 *trackIds;                      // 0x244  audio track number of each track
     u32 *audioMaxSize;                  // 0x248  per audio track
     u32 *audioFlags;  // 0x24C
+    // Track IDs read from the file. The game requests only ID 0 and takes its first match.
     s32 *audioIds;                      // 0x250
     u8 pad254[0x258 - 0x254];
     s32 decoded_frame_count;                         // 0x258  frames decoded
     s32 first_decode_time;                         // 0x25C
     s32 frameStart;                     // 0x260
+    // Decode end time. timeframe adds the gap since this reading to between_frame_time and clears the reading.
     s32 frameEnd;                       // 0x264
     // Zero lets inittimer start the clock. Resume reconstructs the start from the current timer minus pauseTime.
     s32 startTime;                      // 0x268
@@ -331,7 +345,9 @@ typedef struct StreamPlayer {
     s32 idleTime;                       // 0x298
     s32 between_frame_time;                         // 0x29C
     s32 openTime;                       // 0x2A0
+    // Header rate numerator. Matches fpsNum here and divides the one-frame adjustment to timing history.
     u32 rateNum;                        // 0x2A4
+    // Header rate denominator. Matches fpsDen here and helps set the audio deadline and frame history.
     u32 rateDen;                        // 0x2A8
     s32 histSize;                       // 0x2AC
     // Timing history runs backward. Decode decrements this index and wraps a negative result to histSize minus one.
@@ -358,6 +374,7 @@ typedef struct StreamPlayer {
     u8 pad2FC[0x300 - 0x2FC];
     UPtrInt planeSizes[9];              // 0x300  video plane buffer sizes, then the buffers (pushmalloc)
     u8 pad324[0x328 - 0x324];
+    // Always zero and never read directly. Cleared with the timers on stall, pause, sound resync or restart.
     s32 unk328;                         // 0x328
     u8 pad32C[0x330 - 0x32C];
     // Elapsed timer ticks saved on entering pause. Resume subtracts them from the current timer to restore startTime.
@@ -509,7 +526,9 @@ typedef struct BinkHeader8011 {
     u32 width;         // 0x14
     u32 height;        // 0x18
     u32 fpsNum;        // 0x1C
+    // Supplies both fpsDen and rateDen. Game opens never request a rate override. Also used to size history.
     u32 fpsDen;        // 0x20
+    // Copied to videoFlags. The header supplies the 0x70000000 mode bits when the caller supplies none.
     u32 flags;         // 0x24
     u32 numAudio;      // 0x28
 } BinkHeader8011;

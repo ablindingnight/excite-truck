@@ -17,6 +17,7 @@ struct Bone {
 // The 'MRBN' record of a model: n bones.
 struct BoneSet : MExtra {
     s32 numDest;    // offset 0xC
+    // First bone in the model's MRBN array. CopyBoneSet copies n entries. Skin writes skip negative destinations.
     Bone bones[1];  // offset 0x10
 };
 

@@ -52,10 +52,15 @@ public:
 // A track's line tuning (lineinfo.cpp fills it from lineinfo.val; IdealLineRes::blips points at it). The value keys are
 // the game's.
 struct LineParams {
+    // First lookahead time for the curvature blend. The driver scales the result by its lookahead setting.
     f32 minT;      // offset 0x0
+    // Second lookahead time for the curvature blend. Zero curvature selects this end for a positive length.
     f32 maxT;      // offset 0x4
+    // Minimum initial distance ahead. The driver takes the larger of this and speed times lookahead time.
     f32 minDist;   // offset 0x8
+    // Multiplies current speed to extend the curvature sample distance. The default of zero leaves curvDist alone.
     f32 curvT;     // offset 0xC
+    // Base distance ahead for sampling line curvature. The driver adds curvT times current speed.
     f32 curvDist;  // offset 0x10
 };
 
@@ -66,6 +71,7 @@ struct LineInfo {
     // General tuning and exception ranges for this line. The driver starts with the defaults and looks up by travel.
     AIExceptions exc;   // offset 0x40
     LineParams params;  // offset 0x60
+    // Both creation paths leave this null. The conditional free on the last cache release never runs.
     void* extra;        // offset 0x74
 };
 

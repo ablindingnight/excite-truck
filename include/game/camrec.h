@@ -48,8 +48,10 @@ struct FunkyFov {
     FunkyFov(void) {}
     // Previous update time in milliseconds. Pausing refreshes it without adding the elapsed time to acc.
     s32 last;    // offset 0x0
+    // Elapsed time driving the FOV ease. A fresh start clears it and paused updates move last without adding time.
     s32 acc;     // offset 0x4
     f32 target;  // offset 0x8
+    // Eased fraction used for both camera travel and the blend from target FOV to the current FOV.
     f32 t;       // offset 0xC
 };
 
@@ -69,6 +71,7 @@ struct CamRec {
     s32 w1C;            // offset 0x1C
     // Car index copied from nextTarget on update. It selects the car record and identifies the sound listener.
     s32 target;         // offset 0x20
+    // Requested car index copied to target by tracking and by the named camera return blend.
     s32 nextTarget;     // offset 0x24
     ValVec3 smoothed_up;        // offset 0x28
     ValVec3 smoothed_bounce;        // offset 0x34
@@ -76,6 +79,7 @@ struct CamRec {
     // TV camera target at carFrame.pos with optional shake. UpdateCameraOrientation aims from pose.pos.
     ValVec3 look_at;        // offset 0x4C
     ValMatrix pose;       // offset 0x58
+    // Pose saved when the physics frame changes. Tracking blends from it except in blimp mode.
     ValMatrix lastPose;   // offset 0x88
     s32 lastFrame;      // offset 0xB8
     f32 fov;            // offset 0xBC
@@ -87,6 +91,7 @@ struct CamRec {
     u8 carReset;        // offset 0x139, reset because the car is new or restarting
     f32 speedFrac;      // offset 0x13C, eased speed, 0 to 1
     CarBody* car;       // offset 0x140
+    // Car pointer from the last comparison. A change sets both carReset and reset and saves the new pointer.
     CarBody* lastCar;   // offset 0x144
     s32 tvCameraIndex;           // offset 0x148
     // TV camera stores the region here. The change test reads last_region_index instead. Reset writes -1.
@@ -96,6 +101,7 @@ struct CamRec {
     f32 shake_strength;           // offset 0x154
     // Physics time when the shake started. Chase cameras use the elapsed time to ease its strength over half a second.
     f32 shakeStartTime;           // offset 0x158
+    // Orbit angle for the X and Z offsets around the car. BumpAngle replaces the initial view index.
     f32 orbitAngle;           // offset 0x15C
     CamShake shakeState; // offset 0x160
     // TV camera zoom state. With kTvCamFunkyFov the same easing factor blends the field of view and moves the camera.
@@ -110,6 +116,7 @@ struct CamRec {
     f32 view_direction_state;           // offset 0x19C
     f32 focus_distance;           // offset 0x1A0
     ValMatrix saved;      // offset 0x1A4, the saved pose (GetCurrentNamedCamPose)
+    // Field of view restored with the saved pose. Reset samples the named camera unless physics is frozen.
     f32 saved_fov;           // offset 0x1D4
     CamMountTime mount; // offset 0x1D8
     // Reset sets the hint to -1. Ground projection clears it to zero before querying, even if the query fails.

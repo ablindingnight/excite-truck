@@ -9,6 +9,7 @@ struct WorldHitInfo {
     s32 id;              // offset 0x0
     f32 age;             // offset 0x4
     f32 damage;          // offset 0x8
+    // Unused hit display value. Empty slots leave it untouched. No shipped event enables trailer hits or the HUD rows.
     f32 display_damage;  // offset 0xC
     f32 amount;          // offset 0x10
     // Unused hit slots get zero. The racing HUD test for KILLED (10 through 12) never runs because flag 0x20 is clear.
@@ -19,6 +20,7 @@ struct WorldHitInfo {
 // rect and what the camera follows; phystask adds the button event, dmginfo the hits and weather the lightning.
 struct CamView {
     ValMatrix pose;  // offset 0x0
+    // Tracking FOV in radians used to set nearZ. The interlude camera path never runs here.
     f32 fov;         // offset 0x30
     f32 tanHalf;     // offset 0x34, tan of half the view angle
     s32 x;           // offset 0x38, viewport rect (split screen)

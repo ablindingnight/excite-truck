@@ -40,6 +40,7 @@ public:
     s32 handle;         // offset 0xC
     // Start of the requested data in dst, past the sector padding. A resident copy starts at dst.
     u8* buf;            // offset 0x10
+    // Requested bytes. A short request skips CRC. Poll reports the full entry size and retries bad CRCs at offset 0.
     s32 size;           // offset 0x14
 };
 

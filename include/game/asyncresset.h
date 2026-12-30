@@ -17,6 +17,7 @@ struct ResData {
 struct ResEntry {
     char name[0x20];  // offset 0x0
     u32 type;         // offset 0x20
+    // Resource info passed to data and stream callers. Header fixup swaps the word and keeps the low 16 bits.
     u32 info;         // offset 0x24
     s32 size;         // offset 0x28
     // Byte offset of the resource body from the set's base. Add baseOffset for a file position.
@@ -89,6 +90,7 @@ public:
     int CanUnload(void);
 
     char name[0x20];     // offset 0x0
+    // Copied path for opening individual entries. The validation failure hook that receives it does nothing.
     char path[0x40];     // offset 0x20
     // Points into the external toc, the loaded set memory or the async buffer at baseOffset.
     ResEntry* entries;   // offset 0x60
@@ -103,6 +105,7 @@ public:
     ResourceSet* next;   // offset 0xA8
     // Set by Init and cleared by Unload. The destructor calls Unload only while this is set.
     u8 loaded;           // offset 0xAC
+    // Set when the queue finishes loading and cleared by Wait. A nonquiet lookup while set calls GamePanic.
     u8 pending;          // offset 0xAD
 };
 
@@ -134,6 +137,7 @@ public:
     s32 handle;       // offset 0xB4
     // Internal states 1, 2 and 3 mean idle, reading and loaded. Status updates the set and reports 0, 1 and 2.
     s32 state;        // offset 0xB8
+    // Only index 0 yields a path. Open attempts and failed validation each advance the index. Restart resets it.
     s32 tries;        // offset 0xBC
     // Open reads bufSize bytes. Update subtracts the base offset from this size for validation.
     s32 fileSize;     // offset 0xC0
