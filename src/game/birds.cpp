@@ -33,15 +33,20 @@
 
 // Struct boundary unproven: 16-byte copied movement configuration; position is separate.
 struct BoidDesc {
+    // Horizontal distance scale. Speed uses squared distance. Random turn gain ramps from radius / 3 to radius.
     f32 radius;    // offset 0x0
+    // Turn limit in degrees per second. Distance and a random factor scale it. Close alignment can suppress it.
     f32 turn;      // offset 0x4
+    // Speed next to the target, and the starting speed.
     f32 speedMin;  // offset 0x8
+    // Speed at radius from the target and beyond.
     f32 speedMax;  // offset 0xC
 };
 
 struct Boid {
     RVec3 pos;      // offset 0x0
     RVec3 vel;      // offset 0xC
+    // Its movement values: the flock_ ones for the leader, the bird_ ones for the rest.
     BoidDesc desc;  // offset 0x18
 };
 
@@ -52,15 +57,25 @@ struct Flock {
     void Draw(void);
     void Update(void);
     void Init(void);
+    // Leader that steers toward pt and that the birds steer toward; not drawn.
     Boid lead;           // offset 0x0
+    // Handles of "model0" to "model3", as present; the birds use them in turn.
     FixedSimpleArray<s32, 4> models;  // offset 0x28
+    // "flock_rad" (default 100): the leader's radius.
     f32 flockRad;        // offset 0x44
+    // "bird_rad" (default 30): the birds' radius; they start within a quarter of it of the leader per axis.
     f32 birdRad;         // offset 0x48
+    // "flock_speed" (default 20): the leader's speed, both minimum and maximum.
     f32 flockSpeed;      // offset 0x4C
+    // "bird_speed_min" (default 30): the birds' speedMin.
     f32 birdSpeedMin;    // offset 0x50
+    // "bird_speed_max" (default 70): the birds' speedMax.
     f32 birdSpeedMax;    // offset 0x54
+    // "flock_turn" (default 45): the leader's turn rate in degrees per second.
     f32 flockTurn;       // offset 0x58
+    // "bird_turn" (default 180): the birds' turn rate in degrees per second.
     f32 birdTurn;        // offset 0x5C
+    // Home point: "pt" on the ground raised by "hit"; the leader starts there and steers toward it.
     RVec3 pt;             // offset 0x60
     FixedSimpleArray<Boid, 32> birds;  // offset 0x6C
 };

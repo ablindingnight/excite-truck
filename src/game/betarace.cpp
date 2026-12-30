@@ -893,8 +893,11 @@ struct Puddle {
         r = rad;
         from_file = fromFile;
     }
+    // Centre of the puddle; the car test uses x and z only.
     ValVec3 pos;  // offset 0x0
+    // Radius: a grounded car inside it, while its meter counts full, has its engine heat lowered.
     f32 r;   // offset 0xC
+    // Always zero in US races. No puddles.val ships, so DrawGround skips the circles added by waterpool.
     u8 from_file;  // offset 0x10
 };
 
@@ -938,36 +941,66 @@ public:
     void Finish(const CarBody* race_car);
 
     s32 id;              // offset 0x0
+    // 0 for an 'ACAR', else 1: IsMeterFull returns this as its answer and never looks at meter.
     s32 mode;            // offset 0x4
+    // The car's stunt pop-ups and their sounds (CarHud), made by InitCar.
     CarHud* hud;         // offset 0x8
+    // Stunt result lines, filled by meterObj for the finish animation.
     StuntList* stunts;   // offset 0xC
+    // The car's stunt trackers (CreateTrackerArray): meter rate, stunt scoring, crashes and landings.
     Meter* meterObj;     // offset 0x10
+    // Points from stunts and point tokens, rounded for results unless DNF. No US event enables the coin bonus.
     f32 score;           // offset 0x14
+    // Shown score: rises at most 1000 * kFrameTime plus half the rest a frame; snaps to score if inactive after green.
     f32 shown;           // offset 0x18
+    // Stunt meter 0 to 1, halved by Wipe; it only feeds meterSmooth (IsMeterFull goes by mode).
     f32 meter;           // offset 0x1C
+    // meter smoothed by a tenth per frame; never read.
     f32 meterSmooth;     // offset 0x20
+    // Saved best score, 0 if none; high_score_title needs a higher shown one, a passing grade, 2+ cars, no tutorial.
     s32 highScore;       // offset 0x24
+    // Set if score differs from the previous shown value by more than epsilon, before stepping shown. Drives fade.
     u8 moving;           // offset 0x28
+    // 0 to 1, rising while moving and falling otherwise; never read.
     f32 fade;            // offset 0x2C
+    // Seconds the meter has counted full; past 3, with no pickups in the race, boosts grows every frame.
     f32 fullTime;        // offset 0x30
+    // Boost count, 1 or more: star sequences add one, Wipe takes one; read only for maxBoosts and flash[0].
     s32 boosts;          // offset 0x34
+    // Highest boosts reached; never read.
     s32 maxBoosts;       // offset 0x38
+    // Never raised. Both full tests use the same fixed car mode. Update counts down the value but no display reads it.
     f32 fullFlash;       // offset 0x3C
+    // Message timers: [1] nice landing, [2] turbo jump, [3] thrown. Wipe sets [0], which nothing shows; [4] stays 0.
     f32 flash[5];        // offset 0x40
+    // Accumulates time while rounded shown beats highScore. Drives the 2 Hz title pulse and resets only on Reset.
     f32 countUp;         // offset 0x54
+    // Reset clears it. Update clears it again unless the inactive-car branch returns early. No reader.
     f32 f58;             // offset 0x58
+    // Only zeroed by Reset; never read.
     f32 f5C;             // offset 0x5C
+    // Only zeroed by Reset; never read.
     f32 f60;             // offset 0x60
+    // Physics time the race time ran out or the car finished, -1 before; its one test changes nothing.
     f32 overtime;        // offset 0x64
     BetaMaster* master;  // offset 0x68
+    // Results computed at finish or retirement and recomputed on inactive updates after the green flag.
     CarResult result;    // offset 0x6C
+    // Last pickup sequence taken this update. A non-null one starts forward at its pickup and is cleared that frame.
     ActionSequence* star;          // offset 0xA4
+    // Turbo mode stays 3. Turbo enables a tracker crash on surface s until the first turbo crash.
     u8 crash_affects_meter;              // offset 0xA8
+    // Allows Wipe on surface s. Mode 3 turbo suppresses it until the first turbo crash re-enables it.
     u8 crash_penalty_enabled;              // offset 0xA9
+    // Stops meter filling; only b2Body in turbo mode 1 sets it, and the mode stays 3.
     u8 meter_fill_disabled;              // offset 0xAA
+    // Set by b2Body (turbo, mode 3, surface 's'); cleared once turbo is off.
     u8 turbo_crash_seen;              // offset 0xAB
+    // boing.sfx, played when a visible pickup is taken; 0 for an 'ACAR'.
     GameSound* starSnd;      // offset 0xAC
+    // counter.sfx, made for a player car; it is only ever stopped, never played.
     GameSound* fullSnd;      // offset 0xB0
+    // zonetex.tex and zonetex4.tex, never drawn with, and in [2] the star icon texture DrawStunts draws with.
     s32 tex[3];          // offset 0xB4
 };
 
@@ -1015,13 +1048,21 @@ struct RaceTimer {
         }
     }
 
+    // Race clock in seconds, advanced a frame at a time while running.
     f32 now;            // offset 0x0
+    // "finish_timeout" of the difficulty (30.99 with more than one player): the final countdown.
     f32 finishTimeout;  // offset 0x4
+    // Race expires only past this time. Extend sets now plus finishTimeout only if outside the final countdown.
     f32 limit;          // offset 0x8
+    // The limit as Start set it; Restart puts it back.
     f32 limit0;         // offset 0xC
+    // Counts after green outside tutorials. Cleared when no unfinished player remains within time.
     u8 running;             // offset 0x10
+    // clocktick.sfx, looped during the final countdown (the last finishTimeout of the clock).
     GameSound* tick;        // offset 0x14
+    // timeout.sfx, played once when the clock runs out.
     GameSound* timeout;     // offset 0x18
+    // 1 once timeout has been played; Restart clears it.
     u8 timeout_played;             // offset 0x1C
 
     int Finishing(void) const { return limit - now < finishTimeout; }
@@ -1125,20 +1166,32 @@ public:
         return r;
     }
 
+    // gPhysicsTime at which the clock jumps to 30 s left (early_finish_t); only demo_eves.val sets it, so it stays -1.
     f32 skipAt;                      // offset 0x10
+    // The race's pickups (from trigger entries of a trigger file or the event), deleted with the master.
     FixedSimpleArray<Pickup*, 0x80> stars;  // offset 0x14
+    // Water pools add cooling circles through AddBetaRacePuddle. No US puddles.val supplies circles for DrawGround.
     FixedSimpleArray<Puddle*, 0x40> puddles;  // offset 0x220
+    // Tokens made from added bodies that have a "points" key.
     FixedSimpleArray<Token*, 0x20> pointTokens;  // offset 0x32C
+    // Tokens made from added bodies that have an "invincibility" key (and no "points").
     FixedSimpleArray<Token*, 0x20> invTokens;  // offset 0x3B8
+    // Plays pickup_coin.sfx on a qualifying point-token hit above 0.5 points, independently of the disabled coin bonus.
     GameSound* coinSnd;                  // offset 0x444
+    // pickup_star.sfx, played to the car that takes an invincibility token.
     GameSound* starSnd;                  // offset 0x448
+    // prerace.sfx, played 8 s before the green flag, only with one player, outside tutorials and replays.
     GameSound* preraceSnd;               // offset 0x44C
+    // Set once the green flag is under 8 s away, even if the sound is skipped; Reset clears it.
     u8 prerace_started;                         // offset 0x450
+    // Finish animations of the two players.
     FinishAnimation anims[2];        // offset 0x454
     RaceTimer timer;                 // offset 0x8D4
     Coins coins;                     // offset 0x8F4
+    // Makes DrawOverlay draw the times page; only ever set to 0.
     u8 show_times_page;                         // offset 0x9E0
     BetaCar cars[kRaceCarSlots];                 // offset 0x9E4
+    // Number of cars Start set up (gCarBodyCount).
     s32 nCars;                       // offset 0xFE4
 };
 }
@@ -1150,8 +1203,11 @@ public:
 class LocString;
 
 struct StuntKind {
+    // Stunt type (kStunt...) this entry matches.
     s32 type;          // offset 0x0
+    // Word in the layout names: the "<name>_star" art and "stunt_<name>" text.
     const char* name;  // offset 0x4
+    // 0 in all six entries; never read.
     s32 x8;            // offset 0x8
     int Is(s32 t) const { return type == t; }
 };
@@ -1187,9 +1243,11 @@ struct StuntCIter {
     }
     StuntEvent* Valid(void) { return cur; }
 
+    // Queue given to the constructor; never read.
     StuntQueue* list;  // offset 0x0
     StuntEvent* cur;   // offset 0x4
     StuntEvent* next;  // offset 0x8
+    // Previous link saved by Set; never read.
     StuntEvent* prev;  // offset 0xC
 };
 

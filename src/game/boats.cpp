@@ -21,7 +21,9 @@
 struct Boat {
     Boat(void) {}
     s32 model;    // offset 0x0
+    // Position from "pt"; DrawBoats draws it there, bobbing 0.6 about half a unit up.
     ValVec3 pos;  // offset 0x4
+    // Random 0 to 10 s offset so the boats bob and roll out of step.
     f32 phase;    // offset 0x10
 };
 

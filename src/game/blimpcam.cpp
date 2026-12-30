@@ -159,10 +159,15 @@ BOOL IsIndependentBlimpCameraMode(s32 x) {
 // The blimp camera: a fixed offset behind and above the car it follows. Its axes and offset are laid out as a
 // pose (the stick modes fly it like one).
 typedef struct BlimpCam {
+    // Unused car-relative pose. Mode 2 would move it with the pad, but the replay controls never select that mode.
     ValMatrix pose;  // offset 0x0
+    // Unused in US play. Mode 2 would blend rotation by 5% for the same car unless flag 4 bypassed smoothing.
     Quat rot;        // offset 0x30
+    // Unused in US play. Mode 2 would move halfway toward the same car unless flag 4 bypassed smoothing.
     ValVec3 pos;      // offset 0x40
+    // Unused in US play. Mode 2 with flag 1 would keep the camera at least one unit above ground.
     s16 hint;        // offset 0x4C
+    // Unused in US play. Mode 2 would snap to a new target before smoothing later updates. Mode 3 also records the ID.
     s32 car;         // offset 0x50
     u8 pad54[4];
 } BlimpCam;
@@ -212,6 +217,7 @@ static inline f32 OrbitKeys(JoyStatus& pad, f32 speed, f32& z) {
 
 /* A row of four rates */
 struct Rate4 {
+    // Unused keyboard rates for (shift << 1) | ctrl. Control mode 0 changes to 1 before the only lookup.
     f32 v[4];
 };
 

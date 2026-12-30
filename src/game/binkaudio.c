@@ -446,14 +446,18 @@ struct RadCbNode {
     s32 result;           // 0x08 the tick's result; finished requests sort by it, highest first
     s32 state;            // 0x0C 1 = active, 2 = suspended
     volatile s32 suspends;         // 0x10 suspend count (shared with interrupt-time code)
+    // Called for active requests on a running handler. A nonzero result queues the completion callback.
     RadCbTick tick;       // 0x14
+    // Called after the scan for nonzero results, in descending unsigned order. Later inserts win ties.
     RadCbDone done;       // 0x18
 };
 typedef struct RadCbHandler {
     s32 state;            // 0x00 0 = new, 1 = running, 2 = suspended
     volatile s32 holds;            // 0x04 suspend count (shared with the alarm handler)
     u8 alarm[0x28];       // 0x08 an OSAlarm of the SDK RAD was built against (0x28 bytes; this SDK's is 0x30)
+    // Registered requests, newest first.
     RadCbNode *list;      // 0x30
+    // Starts at 1. Each call_callbacks increments before checking state, so the first pass uses 2.
     s32 ticks;            // 0x34
     s32 count;            // 0x38 registered requests
     u32 rate;             // 0x3C ticks per second

@@ -27,9 +27,13 @@ public:
         buf = b;
     }
     virtual ~AllocBuf(void) { buf = 0; }
+    // Memory the blocks are cut from; ~StackAlloc deletes it.
     u8* buf;  // offset 0x4
+    // Name given in the out-of-memory panic.
     const char* name;  // offset 0x8
+    // Size of buf in bytes.
     s32 size;  // offset 0xC
+    // Bytes consumed, including four-byte rounding and eight bytes per allocation. ResetBoneMgr rewinds to zero.
     s32 used;  // offset 0x10
 };
 
@@ -61,8 +65,11 @@ public:
 
 // Extra words carried by a command (0x8 + 4 * count).
 struct BoneWords {
+    // First gBoneWords slot the words are copied to.
     s32 start;    // offset 0x0
+    // Number of words.
     s32 count;    // offset 0x4
+    // The words, count of them following the header.
     u32 data[1];  // offset 0x8
 };
 
@@ -70,7 +77,9 @@ struct BoneWords {
 struct BoneCmd {
     u8* Data(void) { return (u8*)(this + 1); }
     s32 type;          // offset 0x0, always 7; never read
+    // First bone slot the command's vectors or matrices go to.
     s32 start;         // offset 0x4
+    // Number of vectors or matrices after the header.
     s32 count;         // offset 0x8
     s32 mtx;           // offset 0xC
     u8 flag;           // offset 0x10

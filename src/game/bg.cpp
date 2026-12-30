@@ -18,9 +18,13 @@ struct BgTask {
         dead = 0;
     }
 
+    // Function run by the task; 0 for an object task.
     BgFunc fn;         // offset 0x0
+    // Object whose Update is the task when fn is 0.
     BgObject* obj;     // offset 0x4
+    // Name the task was added under; CheckForUnfreedHooks hands it to DebugPrint, which is silent here.
     const char* name;  // offset 0x8
+    // Removal during a pass marks this task for cleanup afterwards. A pending turn in the same pass still runs.
     u8 dead;           // offset 0xC
 
     int IsFunc(BgFunc f) { return fn == f && obj == 0; }
@@ -70,8 +74,10 @@ public:
         }
     }
 
+    // 1 while UpdateBackgroundTasks runs the tasks: RemoveAt then only marks them dead.
     u8 running;        // offset 0x0
     s32 count;         // offset 0x4
+    // Task slots in use up to count; removal moves the last one into the gap.
     BgTask tasks[10];  // offset 0x8
 };
 

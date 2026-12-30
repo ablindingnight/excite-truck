@@ -192,8 +192,11 @@ void StartReadHuff4Bundle(Bundle8011 *bundle, BitReader8011 *bits) {
 
 // The 16 context trees used for colors (selected by the previous high nibble).
 typedef struct BinkColorTrees8011 {
+    // The 16 symbols of each context tree; the previous high nibble picks the tree.
     u8 symbols[16][16];  // 0x000
+    // Longest code length of each tree: the bits peeked for a lookup.
     u32 maxBits[16];     // 0x100
+    // Each tree's table: maxBits peeked bits give the code length (high nibble) and symbol index (low).
     u8 *lookup[16];      // 0x140
     s32 last;            // 0x180 previous high nibble
 } BinkColorTrees8011;
@@ -210,7 +213,9 @@ void StartReadHuff8Bundle(Bundle8011 *bundle, BitReader8011 *bits, BinkColorTree
 
 const u8 gBinkLongRunLengths[8] = { 4, 8, 12, 32 };  // run lengths of the long-run symbols 12..15 (.sdata2)
 typedef struct BitWin8011 {
+    // Bits to read next: countBits for the refill's byte count, then maxBits for each Huffman lookup.
     u32 width;
+    // Low width bits set: cuts the looked-up code from the bit buffer.
     u32 mask;
 } BitWin8011;
 
@@ -1105,7 +1110,9 @@ const u8 gBinkHuffMaxBits[16] = {
 // host keeps raw byte order instead of reversing the lanes, and unioned with u32 for 4-byte alignment and word loads.
 // They are separate arrays defined above ExpandPlane: each is addressed from the start of this unit's .rodata.
 typedef union BinkMaskWord {
+    // The four lane mask bytes in display order; the tables are initialised through this member.
     u8 b[4];
+    // The same four bytes as one word, for ExpandPlane's mask-and-OR pixel writes.
     u32 w;
 } BinkMaskWord;
 // 4-pixel masks, colour 1
