@@ -715,6 +715,7 @@ s32 HandlePhobPrintEvent(u8* data, s32) {
 static char kPhysTaskDumpCarsFormat[] = "PhysTaskDumpCars: %2d - (%3.2f, %3.2f, %3.2f) tri %d";
 void CollShape::DrawDebug(void) {}
 
+// Unused base notification hook. It ignores the contact data and leaves the volume unchanged.
 void CollVolume::Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* by) {
 }  // empty; in every collision vtable
 

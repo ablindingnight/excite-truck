@@ -172,6 +172,7 @@ struct Tune {
     f32 gatePenalty;         // offset 0x34
     f32 ringTimeBonus;       // offset 0x38
 
+    // Fades the time bonus to zero. The loaded start of -100 puts normal gate times beyond the bonus window.
     f32 BonusAt(f32 t) const {
         return LerpRange(0.0f, timeBonusLen, timeBonus, 0.0f, t - timeBonusStartT);
     }

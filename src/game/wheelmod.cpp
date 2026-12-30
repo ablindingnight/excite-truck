@@ -98,6 +98,7 @@ void FreeWheelMods(void) {
     FreeWheelClasses();
 }
 
+// Creates a registered wheel for one car and wheel index using the axle's wheel class.
 WheelMod* CreateWheelMod(const char* cls, s32 car, s32 index) {
     return new ("wheel") WheelMod(cls, car, index);
 }
@@ -403,6 +404,7 @@ void WheelMod::DrawLod0(f32 unused) {
     }
 }
 
+// Draws the slow wheel for this side at LOD 0 in the supplied frame with the state-zero mask.
 void WheelMod::DrawModel(const ValMatrix* wheel_frame) {
     DrawModelMasked(cls->lods[0].slow[side], wheel_frame, 0, CreateModelMaskFromState(0));
 }

@@ -410,6 +410,7 @@ void SetVolumeDashCallbacks(int (*key_callback)(int, int), void (*draw_callback)
 }
 
 extern bool gVolumeDashOpen;
+// Reports whether the volume panel is open so input and loading prompts can yield to it.
 bool IsVolumeDashOpen(void) {
     return gVolumeDashOpen;
 }

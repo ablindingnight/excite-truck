@@ -64,6 +64,7 @@ static LapModel gLapModels[4] = {
 static ValMatrix gZoneLineMatrix;
 static LapState gLapDisplays[2];
 
+// Places a banner endpoint on the terrain, interpreting the two input coordinates as world X and Z.
 RVec3 GetBannerGroundPoint(const V2& position) {
     return RVec3(position.x, GetGroundHeightNoHint(position.x, position.y), position.y);
 }
@@ -151,6 +152,7 @@ void UnloadLapModels(void) {
     }
 }
 
+// Returns the lap displayed for this view, which can trail the current lap during the banner hold.
 static inline s32 LapShown(int view) {
     return gLapDisplays[view].shown;
 }

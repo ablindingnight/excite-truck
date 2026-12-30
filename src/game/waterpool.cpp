@@ -158,6 +158,7 @@ public:
 
 
 
+// Includes both endpoints with a float epsilon allowance for water grid coordinates and world X and Z.
 static inline int InRange(f32 v, f32 lo, f32 hi) {
     return v >= lo - FLT_EPSILON && v <= hi + FLT_EPSILON;
 }

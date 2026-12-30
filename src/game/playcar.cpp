@@ -461,6 +461,7 @@ u32 HybridDriver::Flags(void) {
     return 0;
 }
 
+// Forwards the rumble switch to the live driver, which stops an assigned channel when switched off.
 void Recorder::SetRumble(u8 a) {
     src->SetRumble(a); }
 
@@ -483,6 +484,7 @@ void HybridDriver::Connect(void) {
     Reset();
 }
 
+// Stops the active child driver if present and leaves the hybrid with no active driver.
 void HybridDriver::Stop(void) {
     SwitchActive(0); }
 
@@ -652,6 +654,7 @@ void HybridDriver::UpdateControls(void) {
     }
 }
 
+// Unused: reverse and alt_reverse are never bound, so this stays false. Auto reverse can still request gear -1.
 int Recorder::Reverse(void) {
     return buf->reverse != 0; }
 
@@ -665,12 +668,15 @@ f32 Recorder::Brake(void) {
     return PadRange(buf->brake, 0.0f, 255.0f, 0.0f, 1.0f);
 }
 
+// Reads the recorded help button. A new press can respawn the car only when it cannot make progress.
 int Recorder::Help(void) {
     return buf->help != 0; }
 
+// Asks the live driver to save tilt history on grounded frames, subject to the channel and camera checks.
 void Recorder::PushTiltHistory(void) {
     src->PushTiltHistory(); }
 
+// Polls the live driver's display and D-pad buttons for player events independently of the recorded controls.
 void Recorder::Buttons(void) {
     src->Buttons(); }
 
@@ -727,9 +733,11 @@ void HybridDriver::Reset(void) {
     progress_time = 10.0f;
 }
 
+// Resets the player's four tire records for the current vehicle after the race.
 void HybridDriver::PostRace(void) {
     InitPlayerTires(this); }
 
+// Forwards hits to the active driver, including the zero vectors and kind 0x3EA sent by SpringCar::HitWall.
 void HybridDriver::OnHit(const RVec3* force, const RVec3* at, int kind, u8* other) {
     active->OnHit(force, at, kind, other); }
 
@@ -747,6 +755,7 @@ void HybridDriver::OnImpulse(const RVec3* impulse, const RVec3* at, int kind, u8
     active->OnImpulse(impulse, at, kind, other);
 }
 
+// Calls the empty spotter lap hook when the car crosses a lap boundary.
 void HybridDriver::Lap(void) {
     SpotterOnLap(this); }
 
@@ -856,6 +865,7 @@ void PlayerDriver::Connect(void) {
     memset(joltHist, 0, sizeof(joltHist));
 }
 
+// Passes the car throttle to the live driver on connection. The driver clamps it to the range 0 to 1.
 void Recorder::SetThrottle(f32 throttle) {
     src->SetThrottle(throttle); }
 
@@ -865,9 +875,11 @@ void Recorder::SetGear(s32 gear) {
     buf->gear = gear + 1;
 }
 
+// Returns the driving options section shared by the player's shift, clutch and driving assist settings.
 s32 Recorder::DrivingOptionSection(void) {
     return src->DrivingOptionSection(); }
 
+// Reads the cached remote flag for air control. The constructor copies the forced 1 only while recording.
 u8 Recorder::IsWiiRemote(void) {
     return cfg[3]; }
 
@@ -895,6 +907,7 @@ void PlayerDriver::Init(CarBody* car, CarDesc* desc) {
     GetOrSetOptionFloat(input->OptionSection(), "ff_jolt", &joltScale);
 }
 
+// Returns the controller channel's options section for loading the force-feedback jolt scale.
 s32 Recorder::OptionSection(void) {
     return src->OptionSection(); }
 
@@ -1000,6 +1013,7 @@ void PlayerDriver::UpdateAutoReverse(void) {
     }
 }
 
+// Reads the horn bit for reverse timing and boost. The ball listener needs debug mask 8, which stays clear.
 int Recorder::Horn(void) {
     return buf->horn != 0; }
 
@@ -1331,9 +1345,11 @@ void PlayerDriver::ReadControls(void) {
 }
 
 
+// Unused: look_back and mirror_control are never bound, so the live rear-view request stays off.
 int Recorder::LookBack(void) {
     return src->LookBack(); }
 
+// Unused: look_left and look_right are never bound, and ReadControls ignores the value it gets here.
 f32 Recorder::Look(void) {
     return src->Look(); }
 

@@ -1607,6 +1607,7 @@ void CarBody::PreStep(void) {
     }
 }
 
+// Steps the flapping body parts and aerial after the car source update.
 void CarBody::PostStep(void) {
     UpdateFlappingParts(); }
 
@@ -2640,6 +2641,7 @@ f32 CarBody::GetTreeHitImpulseScale(void) {
     return 0.5f;
 }
 
+// Leaves lap state unchanged in the base car. SpringCar passes the crossing on to its driver.
 void CarBody::Lap(void) {
     }
 
@@ -2873,6 +2875,7 @@ int CarBodyModeKey(int key) { return 0; }
 
 void CarBodyModeDraw(void) {}
 
+// Does no extra work in the active object update loop after StepCarBodies.
 void CarBody::Update(void) {
     }
 

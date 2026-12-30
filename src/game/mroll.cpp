@@ -463,6 +463,7 @@ struct RollPanel {
         sel.AddSelectionItem(&color);
         stats.SetFlag(smallCaptions);
     }
+    // Leaves cleanup of each player's selection controls and car screen to their member destructors.
     ~RollPanel(void) {
     }
 };

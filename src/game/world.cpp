@@ -971,6 +971,7 @@ void CreateRaceCars(const RaceSetup* setup) {
     }
 }
 
+// Zeroes the whole race setup on construction, including the setup embedded in the rival race.
 RaceSetup::RaceSetup(void) {
     memset(this, 0, sizeof(*this));
 }

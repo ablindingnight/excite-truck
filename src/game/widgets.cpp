@@ -109,6 +109,7 @@ static inline float MapScopeNew(float screen, float value, float span) {
     return Lerp(0.0f, screen, fraction);
 }
 
+// Sets dirty only when shown. Window drawing checks visibility without testing this flag.
 inline void WidgetMarkDirty(UIWidget* self) {
     if (self->shown) self->dirty = 1;
 }
@@ -134,6 +135,7 @@ static inline void SetListViewport(ListViewport* view, int position) {
     if (position > limit) view->start = limit;
     if (view->start < 0) view->start = 0;
 }
+// Clamps the first visible list position to the available page range. Shipped layouts omit these controls.
 static inline void SetListViewportValue(int position, ListViewport* view) {
     SetListViewport(view, position);
 }
@@ -179,14 +181,17 @@ struct ModelFitBoundsNew {
     ModelAxisRangeNew x, y, z;
     inline float RadiusNew() const;
 };
+// Returns half the bounding box diagonal for the fallback model viewer, unused by the shipped layouts.
 inline float ModelFitBoundsNew::RadiusNew() const {
     return 0.5f * (float)sqrt(Sq(z.Span()) + Len2(x.Span(), y.Span()));
 }
 
+// Takes the magnitude of a slider rate or fade speed. Neither control occurs in shipped layouts.
 static inline int InlineWidgetAbsolute(int value) {
     return value < 0 ? -value : value;
 }
 
+// Linearly blends a scrolling button row over the supplied duration. Shipped layouts have no button lists.
 static inline float InlineWidgetInterpolate(float first, float last, float position, float duration) {
     return first + (position / duration) * (last - first);
 }
@@ -252,6 +257,7 @@ public:
             matrix.pos.z -= center.z;
         }
     }
+    // Draws a loaded model with its fitted matrix. Shipped model widgets use custom views instead.
     virtual void Draw(void) {
         if (resource != -1) DrawWholeModel(resource, &matrix);
     }
@@ -261,10 +267,12 @@ public:
     float angle, speed;  // 0x38
 };
 
+// Saves the original canvas clip rectangle before either half of a split image narrows it. Canvas drawing is unused.
 void CopyClipBounds(const gxCanvas* self, gxClipRect* out) {
     *out = self->bounds;
 }
 
+// Restores the saved canvas bounds after each half of the unused split-image operation.
 void SetBoundsFromRect(gxCanvas* self, const gxClipRect* in) {
     self->bounds = *in;
 }
@@ -349,6 +357,7 @@ void UIWidget::MoveTo(int x, int y) {
     top = y;
     bottom = b;
 }
+// Adds the group displacement to the widget's current left and top and dispatches the resulting position to MoveTo.
 void UIWidget::MoveBy(int x, int y) {
     MoveTo(left + x, top + y);
 }
@@ -375,6 +384,7 @@ void UIWidget::Update(void) {
     }
     UpdateFadeAnimation();
 }
+// Advances the background fade without running the foreground property comparisons.
 void UIWidget::UpdateBackground(void) {
     UpdateFadeAnimation();
 }
@@ -417,12 +427,15 @@ int UIWidget::AddNotify(int key, void* value, int bytes) {
 // Never called (stripped from the game); kept because the game has its message. Its body is unproven.
 void WidgetNotifyRemoveUnknown(void) { GamePanic("Widget: Removing unknown notification"); }
 
+// Would move focus forward on Tab in a text input. Shipped layouts have no such widget.
 void UIWidget::FocusNext(void) {
     window->FocusNextWidget();
 }
+// Drops the window's current focus after the unused control-binding dialog returns.
 void UIWidget::ClearWindowFocus(void) {
     window->UpdateFocus(0);
 }
+// Would move text input focus backward on Tab with key 0xfd held. This input path is unused.
 void UIWidget::FocusPrev(void) {
     window->FocusPrevWidget();
 }
@@ -459,6 +472,7 @@ void UILabel::DrawCanvas(void* context) {
     const char* text = Text();
     DrawStyledCanvasText(textStyle, textX, textY, text, frame);
 }
+// Default frame for numeric labels, absent from US layouts. Shipped styled labels use the StaticText override.
 int UILabel::Frame(void) {
     return 0;
 }
@@ -492,6 +506,7 @@ CheckBox::CheckBox(int x, int y, const char* text, bool* flag, int style_id)
     FitToText();
 }
 
+// Leaves every key unhandled. The shipped layouts contain no check boxes.
 int CheckBox::HandleKey(int key) {
     return UIWidget::HandleKey(key);
 }
@@ -501,6 +516,7 @@ gText::gText(int x, int y, int kind, UIImage* value, void* watched) : UIImageBut
     if (watched) AddNotify(0, watched, 4);
 }
 gText::~gText(void) {}
+// Builds an art widget from its layout mode, image index, color and native-size flag, retaining the watched value.
 ArtWidget::ArtWidget(UIDesc* desc, const char* text, void* value) : UIWidget(desc) {
     Initialize(desc->flags, text, desc->param0, value, desc->param1, desc->param2 != 0);
 }
@@ -1226,6 +1242,7 @@ int SpinCtl::HandleKey(int key) {
     }
     return 0;
 }
+// Selects label frame 1 only when this spin control owns the menu cursor. Shipped layouts omit it.
 int SpinCtl::Frame(void) {
     return !focus ? 0 : *focus == token;
 }
@@ -1410,6 +1427,7 @@ void SpinSldr::PressPrimary(int x, int y) {
         provider->SetFrac(Clamp(ratio, 0.0f, 1.0f));
     }
 }
+// Recomputes an active spin slider's fraction while dragging. No shipped layout starts this drag.
 void SpinSldr::PointerMove(int x, int y) {
     if (active) PressPrimary(x, y);
 }
@@ -2477,6 +2495,7 @@ void IntSlider::ReleasePrimary(int x, int y) {
     PointerMove(x, y);
     dragging = 0;
 }
+// Reuses the press calculation to update an integer drag, including its final sample. This slider is unused.
 void IntSlider::PointerMove(int x, int y) {
     if (dragging) PressPrimary(x, y);
 }
@@ -2597,6 +2616,7 @@ void ScrollBar::PointerMove(int x, int y) {
         }
     }
 }
+// Ends a scrollbar drag without changing the last viewport position. Shipped layouts have no scrollbars.
 void ScrollBar::ReleasePrimary(int, int) {
     dragging = 0;
 }
@@ -2717,6 +2737,7 @@ void UICustomControl::MarkDirty(void) {
     UIWidget* parent = widget;
     if (parent) WidgetMarkDirty(parent);
 }
+// Registers a value for change checks. The unused sound options screen watches seven four-byte values.
 void UICustomControl::WatchValue(int key, void* value, int size) {
     widget->AddNotify(key, value, size);
 }
@@ -2859,6 +2880,7 @@ gTextImage::gTextImage(const char* path, const char* label) {
     text = label;
 }
 inline UIImage::~UIImage(void) {}
+// Releases the style font of a text image. Unused: only text naming a .gtx file builds one, and no menu has such text.
 gTextImage::~gTextImage(void) {
     ReleaseGTextFont(resource);
 }
@@ -2877,9 +2899,11 @@ void gTextImage::Rect(int x, int y, int* left, int* top, int* right, int* bottom
     // bottom is x + height, not y + height, as in the game (RETAIL_BUGS).
     *bottom = x + GetGTextFontHeight(resource);
 }
+// Acquires the art set for a bitmap radio button or tab. Neither control occurs in the shipped layouts.
 ArtImage::ArtImage(const char* path) {
     image = gArtGet(path);
 }
+// Drops the art reference only if acquisition succeeded. The owning bitmap controls are unused.
 ArtImage::~ArtImage(void) {
     if (image) gArtForget(image);
 }
@@ -2917,6 +2941,7 @@ ImgImage::ImgImage(const char* path, int w, int h) {
         height = (float)GetImageHeight(handle);
     }
 }
+// Releases the image handle acquired for an image-backed widget when its owner deletes the child.
 ImgImage::~ImgImage(void) {
     ReleaseImage(handle);
 }
@@ -2953,6 +2978,7 @@ int ImgImage::Hit(int x, int y, int testX, int testY) {
     Rect(x, y, &left, &top, &right, &bottom);
     return testX >= left && testX < right && testY >= top && testY < bottom;
 }
+// Returns the underlying image's picture count. None of the controls that own an ImgImage calls this slot.
 int ImgImage::Frames(void) {
     return GetImagePictureCount(handle);
 }
@@ -3171,15 +3197,19 @@ int BottomBar::HandleKey(int key) {
     }
     return 0;
 }
+// Would mute all tab labels. No US layout has a BarTab and the window open flag stays set after opening.
 void BottomBar::Lock(void) {
     locked = 1;
 }
+// Restores availability and selection colors on opening or drawing an open tab bar. Shipped layouts omit it.
 void BottomBar::Unlock(void) {
     locked = 0;
 }
+// Returns the original list size for the unused tab bar's group visibility loop.
 int BottomBar::Count(void) {
     return count;
 }
+// Looks up the group to show for the selected tab or hide for another tab. This tab control is unused.
 int BottomBar::GetGroup(int index) {
     return groups[index];
 }
@@ -3307,6 +3337,7 @@ MovieWidget::MovieWidget(UIDesc* desc, const char* name) : UIWidget(desc) {
     movie = 0;
     notify = flag;
 }
+// Passes a held movie to FreeMovieInfo even after a failed Bink open. A nonempty movie stack prevents deletion.
 MovieWidget::~MovieWidget(void) {
     if (movie) FreeMovieInfo(movie);
 }
@@ -3339,6 +3370,7 @@ void MovieWidget::UpdateBackground(void) {
     UIWidget::UpdateBackground();
     if (movie) UpdateMovie(movie);
 }
+// Passes the widget rectangle to the renderer without advancing playback. A wrapper with no stream draws nothing.
 void MovieWidget::Draw(void) {
     if (movie) RenderMovieInfo(movie, x, y, width, height);
 }
@@ -3357,6 +3389,7 @@ DynamicLoadBackground::~DynamicLoadBackground(void) {
     if (image) ReleaseImage(image);
     image = 0;
 }
+// Draws frame zero of the loaded background at its layout size. Shipped layouts omit this background widget.
 void DynamicLoadBackground::Draw(void) {
     if (image) DrawImageWithParams(image, 0, x, y, (0.0f), width, height);
 }
@@ -3966,6 +3999,7 @@ void MenuBtn::OnAddedToWindow(void) {
     focus = window->AddMenuEntry(token, this);
     AddNotify(1, focus, 4);
 }
+// Would select the pressed button by its menu token. This build never queues the pointer press.
 void MenuBtn::PressPrimary(int, int) {
     *focus = token;
 }
@@ -4424,9 +4458,11 @@ UISW2Movie::~UISW2Movie(void) {
     if (owned) delete animation;
     animation = 0;
 }
+// Draws the loaded SWF animation through its own renderer. Shipped layouts contain no SWF movie widget.
 void UISW2Movie::Draw(void) {
     animation->Draw();
 }
+// Advances the unused SWF widget's animation on foreground updates, skipping the base widget update.
 void UISW2Movie::Update(void) {
     animation->Update();
 }
@@ -4475,6 +4511,7 @@ ModelWidget::~ModelWidget(void) {
         target = 0;
     }
 }
+// Resets the model view on window open. Trophy views restore their model and rotation while car views do nothing.
 void ModelWidget::Open(void) {
     target->Reset();
 }
@@ -4487,9 +4524,11 @@ void ModelWidget::Update(void) {
     }
     UpdateViewportDimensions(GetUIFrameTime());
 }
+// Updates the background model's viewport and animation without checking for a new model name.
 void ModelWidget::UpdateBackground(void) {
     UpdateViewportDimensions(GetUIFrameTime());
 }
+// Calls the visible view before drawing. Car screens update environment maps and the trophy hook does nothing.
 void ModelWidget::PreDraw(void) {
     target->PreDraw();
 }
@@ -4512,9 +4551,11 @@ void ModelWidget::UpdateViewportDimensions(float dt) {
     viewHeight = MinI(height, gScreenHeight - viewY);
     target->Update(viewX, viewY, viewWidth, viewHeight, dt);
 }
+// Asks the view to handle input without passing the key. All current views report it unhandled.
 int ModelWidget::HandleKey(int) {
     return target->HandleKey();
 }
+// Closes the model view without deleting it. Trophy views clear their names and reset rotation.
 void ModelWidget::Close(void) {
     target->Close();
 }
@@ -4547,6 +4588,7 @@ void DrawClippedImageV(gxCanvas* context, gArtSet* image, int x, int y, int heig
     ClampBoundsToRegion(context, x, middle, x + width, y + height);
     SetBoundsFromRect(context, &saved);
 }
+// Forms a menu token from the widget position by adding X to 1000 times Y.
 int MakeWidgetToken(int x, int y) {
     return x + 1000 * y;
 }
@@ -4608,6 +4650,7 @@ inline int gText::Frame(void) {
 }
 
 
+// Marks the button dirty only if shown. No US layout has a radio button and drawing ignores the flag.
 inline void RadioButton::Open(void) {
     PropertyChanged(0, 0);
 }
@@ -4621,6 +4664,7 @@ inline void RadioButton::Unhover(void) {
     Refresh();
     hovered = 0;
 }
+// Stores this radio button's value when a selection is bound. The shipped UI never presses a radio button.
 inline void RadioButton::PressPrimary(int, int) {
     if (watched) *watched = value;
 }
@@ -4632,6 +4676,7 @@ inline int RadioButton::Frame(void) {
     if (watched && *watched == this->value) selected = 1;
     return (selected != 0) | result;
 }
+// Asks the child image to draw at the image origin using the button's kind, dimensions and current frame.
 inline void UIImageButton::Draw(void) {
     child->Draw(posX, posY, kind, Width(), Height(), Frame());
 }
@@ -4641,10 +4686,12 @@ inline void TabButton::Focus(void) {
     WidgetMarkDirty(this);
     PressPrimary(left, top);
 }
+// Writes the bound tab selection on focus or press. Neither tab button type occurs in the shipped layouts.
 inline void TabButton::PressPrimary(int, int) {
     if (watched) *watched = value;
 }
 inline int TabButton::CanFocus(void) {return 1;}
+// Tests the pointer against the child image at its own origin, letting the image define the hit area.
 inline int UIImageButton::HitTest(int x, int y) {
     return child->Hit(posX, posY, x, y);
 }
@@ -4696,6 +4743,7 @@ inline void UIArrowButton::Unhover(void) {
     hovered = 0;
     if (shown) dirty = 1;
 }
+// Checks image bounds in arrow-local coordinates without testing opacity. The shipped layouts omit these arrows.
 inline int UIArrowButton::HitTest(int x, int y) {
     return IsPixelInBounds(handle, x - left, y - top, 0);
 }
@@ -4714,12 +4762,15 @@ inline void DropdownList::PressPrimary(int x, int y) {
     active = 1;
     PointerMove(x, y - height - 3);
 }
+// Unused dropdown. Subtracts height plus three from Y a second time on press and once on ordinary movement.
 inline void DropdownList::PointerMove(int x, int y) {
     ListBox::PointerMove(x, y - (bottom - top) - 3);
 }
+// Would advance one row up to the last page. US layouts have no list box and no scroll events are queued.
 inline void ListBox::ScrollDown(int, int) {
     SetListViewport(view, view->start + 1);
 }
+// Would move back one row down to zero. US layouts have no list box and no scroll events are queued.
 inline void ListBox::ScrollUp(int, int) {
     SetListViewport(view, view->start - 1);
 }
