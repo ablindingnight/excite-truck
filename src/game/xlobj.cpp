@@ -697,6 +697,7 @@ void DrawPrio999Decals(ValVec3* verts, int nverts) {
             case kXLTreeShadow:
                 BeginTexturedDrawWorld(te->tex);
                 BeginXLObjectFans();
+                // Clear items with fan data even when drawing is switched off.
                 for (Item* it = te->head; it; it = it->next) {
 
                     if (!it->head) {

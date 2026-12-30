@@ -367,6 +367,7 @@ void CalcMList(MList* list, int unused, const ValMatrix* mats, int n, f32 a, f32
     for (int i = 0; i < ba.n; i++, k++) {
         vis[k] = CullBox(&ba.p[i], vis, eye, a, b);
     }
+    // Reserve a visibility byte for every piece but save a distance only on a flag match.
     MLArray<MLPiece> ca = list->c;
     const MLPiece* cp = ca.p;
     for (int i = 0; i < ca.n; i++) {

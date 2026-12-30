@@ -202,6 +202,7 @@ DriverModel* CreateDriverModel(const char* name, int skel, int inst) {
     driver_model->hand = CreateJoint(skel, "hand", -1);
     driver_model->model = mrModelLoad("driver01.mod", 0, 0);
     driver_model->skel = GetModelBoneSet(driver_model->model);
+    // Lower the arm midpoints eight inches and the shoulder midpoint fifty inches.
     ValVec3 left_shoulder = *GetDriverHelperPos(skel, "lshoulder");
     ValVec3 left_hand;
     GetJointPosition(&left_hand, driver_model->lhand);
@@ -241,6 +242,7 @@ DriverModel* CreateDriverModel(const char* name, int skel, int inst) {
         {0, 1, 0.0f, 0.0f}, {1, 2, 0.0f, 0.0f}, {3, 4, 0.0f, 0.0f},
         {4, 5, 0.0f, 0.0f}, {1, 6, -0.5f, 0.1f}, {4, 6, -0.5f, 0.1f},
     };
+    // Pin the shoulders to rest, the hands to the wheel and the chest to the body.
     PPinDesc pins[5] = {
         {0, &driver_model->rest, 0},     {2, &driver_model->wheelMtx, 0}, {3, &driver_model->rest, 0},
         {5, &driver_model->wheelMtx, 0}, {6, &driver_model->body, 0},

@@ -2135,6 +2135,7 @@ void SteerAroundFollowedCar(AIDriver* driver, AITarget* target) {
         followingDestination = target;
     }
     target = followingDestination;
+    // Apply any follow weight above 0.05 before reducing it when fade is set.
     if (driver->tail.weight > 0.05f) {
         f32 at = driver->tail.line;
         driver->onOffsetLine = 1;

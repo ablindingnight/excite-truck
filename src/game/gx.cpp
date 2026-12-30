@@ -543,6 +543,7 @@ void OnGxPreRetrace(u32 count) {
                    src + cap->x + gExternalFrameBuffer.w * (y + cap->y), cap->w * 2);
         }
     }
+    // An active blink also limits scanline updates to retraces 0 and 45 modulo 60.
     if (cap->active) {
         int m = gGxRetracesSinceFlip % 60;
         if (m != 0 && m != 45) {
@@ -562,6 +563,7 @@ void OnGxPreRetrace(u32 count) {
             }
         }
     }
+    // Restore the saved pixels at remainder 0 and fill from the first pixel at 45.
     if (cap->active) {
         u16* dst = gExternalFrameBuffer.cur;
         if (gGxRetracesSinceFlip % 60 < 30) {

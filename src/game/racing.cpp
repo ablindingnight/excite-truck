@@ -188,6 +188,7 @@ void RacingOverlay::DrawTimerBox(f32 offScreen, const char* title, int showLaps,
     }
     offScreen = FadeCurve(offScreen);
     box.pos.x = Lerp(box.pos.x, 50.0f + (box.pos.x + box.w) + GetPlayerViewRightMargin(gRaceInfo->player), offScreen);
+    // Reserve the first row whenever the race is active, even if the lap elements are missing
     row = 0;
     if (gRaceInfo->active) {
         if (showLaps) {
@@ -219,6 +220,7 @@ void RacingOverlay::DrawTimerBox(f32 offScreen, const char* title, int showLaps,
         }
         row = 1;
     }
+    // Move the second time up a row when the first label is empty or absent
     if (label1 && *label1) {
         TextElem* it = layout->Find("best_lap_title");
         if (it) {

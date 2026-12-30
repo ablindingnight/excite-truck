@@ -432,6 +432,7 @@ s32 LoadTextureFile(const char* name, s32 key, TTHeader* res, s32 kind) {
     if (*name == 0 || *name == '.' || *name == '#') {
         return -1;
     }
+    // Keep the first free slot and reuse a name and key match only if res is null
     int slot = -1;
     int i;
     for (i = 0; i < 512; i++) {  // texture list capacity
@@ -470,6 +471,7 @@ s32 LoadTextureFile(const char* name, s32 key, TTHeader* res, s32 kind) {
     t->refs = 1;
     t->uses = 0;
     t->key = key;
+    // Keep mip 0 sizes of 16000 bytes or more only for unshared, ordinary textures
     if (!IsSpecialTextureName(name)) {
         SafeStrCopy(t->name, name, 32);
         s32 span = shared ? 0 : GetMip0Bytes(name);

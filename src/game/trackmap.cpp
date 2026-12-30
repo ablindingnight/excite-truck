@@ -549,6 +549,7 @@ void DrawIdealLineStrip(IdealLineRes* line, f32 width) {
     if (!it.SetLine(line)) {
         return;
     }
+    // Round the texture repeat count to the nearest integer, rounding a half down.
     path = it.line;
     len = path->len[0];
     n = len / width;

@@ -818,6 +818,7 @@ inline void Arena::Step(PlayerData* player) {
         if (ringSetActive && map_marker == -1) {
             ShowSetGems();
         }
+        // On closing a set, raise difficulty up to 2 for a hit or lower it toward 0 for a miss.
         if ((hit > 0 || passed == CountRingsNamed(name) || (passed > 0 && car->Air() > 1)) && ringSetActive) {
             stats->At(curSet)->time = Time();
             Deactivate(curSet);
@@ -851,6 +852,7 @@ inline void Arena::Step(PlayerData* player) {
                     difficulty = 0;
                 }
             }
+            // Advance even after a miss, marking the challenge complete on the last set.
             if (curSet < nSets - 1) {
                 ringSetActive = 0;
                 curSet++;

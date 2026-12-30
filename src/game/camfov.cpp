@@ -565,6 +565,7 @@ void UpdateChaseCameraView(CamRec* c) {
     c->fov = CalculateViewAngleScale(c, &dist);
     ValVec3 target = c->carFrame.pos;
     target.y += (splitScreen ? 2.5f : 2.0f) * CarScale(c->car);
+    // Flip the trailing direction on a look-back change and ease it on steady frames.
     if (FAbs(on - c->view_direction_state) <= FLT_EPSILON) {
         f32 forwardSpeed = c->car->forwardSpeed;
         int reversing = forwardSpeed < -0.1f;
@@ -600,6 +601,7 @@ void UpdateChaseCameraView(CamRec* c) {
     } else {
         ScaleVector(&c->trailPose.rot.z, c->trailPose.rot.z, -1.0f);
     }
+    // Offset the trail from the raised target and the eye from the car itself.
     f32 back = -13.0f * CarScale(c->car);
     AddScaledVec3(&c->trailPose.pos, target, c->trailPose.rot.z, back);
     f32 out = -dist * CarScale(c->car);

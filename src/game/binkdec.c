@@ -606,6 +606,7 @@ void CheckReadHuff4Bundle(Bundle8011 *bundle, BitReader8011 *bits) {
             count--;
         }
         if (!(bit & 1)) {
+            // Look up maxBits at a time but consume only the length in the high nibble
             w.width = bundle->maxBits;
             w.mask = 0xFFFFFFFFU >> (32 - w.width);
             dst = bundle->data;
@@ -910,6 +911,7 @@ void CheckReadDelta16Bundle(Bundle8011 *bundle, BitReader8011 *reader) {
         value >>= width;
         bitCount -= width;
     }
+    // Seed the running value or leave cur past end on a zero count
     if (count != 0) {
         dst = (s16 *)bundle->data;
         if (bundle->signMask != 0) {
@@ -947,6 +949,7 @@ void CheckReadDelta16Bundle(Bundle8011 *bundle, BitReader8011 *reader) {
         bundle->end = (u8 *)((s16 *)bundle->data + count);
         count--;
         dst++;
+        // Read one width for up to eight deltas or repeat the last value if the width is zero
         while (count != 0) {
             n = 8;
             if (count <= 8) n = (s32)count;
@@ -2399,6 +2402,7 @@ void bitrv216neg(f32 *a)
     x14i = a[29];
     x15r = a[30];
     x15i = a[31];
+    // Write pairs with odd input indices first, then those with even indices. Pair 0 stays in place.
     a[2] = x15r;
     a[3] = x15i;
     a[4] = x7r;
@@ -3782,6 +3786,7 @@ void cftf082(f32 *a, f32 *w)
     x0i = a[7] - a[14];
     y7r = wk1r * x0r - wk1i * x0i;
     y7i = wk1r * x0i + wk1i * x0r;
+    // Combine the even y indices into a[0..7] and the odd ones into a[8..15]
     x0r = y0r + y2r;
     x0i = y0i + y2i;
     x1r = y4r + y6r;
@@ -4861,6 +4866,7 @@ void ReadBPLossyWithMotion(u8 *dst, s32 dstStride, BitReader8011 *bits, u32 limi
     u8 *ref = src;
 
     readlossy(block, bits, limit);
+    // Add residue in pairs by output row, starting the third row at block[24]
     row[0] = block[0] + ref[0];
     row[1] = block[1] + ref[1];
     row[2] = block[4] + ref[2];

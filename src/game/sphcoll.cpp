@@ -2495,6 +2495,7 @@ void RagdollShape::Collide(CollShape* other) {
                 spin = body->avel;
                 AddVec3(&c, c, body->offset);
             }
+            // Only the group requests contact outputs and sends a collision response when squared push exceeds 10.
             x = *box->GetPose();
             Shift(&x, &c);
             RVec3 at;
@@ -2526,6 +2527,7 @@ void RagdollShape::Collide(CollShape* other) {
                                                spin, 0, -1, 0, 0);
         }
     } else if (other->type == 'POLY') {
+        // Test each particle as a sphere of radius 0.25 against the polyhedron and move hits by their depth.
         s32 n = 0;
         RVec3* pts;
         RVec3* old;

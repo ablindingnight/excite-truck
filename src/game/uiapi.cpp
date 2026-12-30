@@ -167,6 +167,7 @@ void UIBeginMode(int mode) {
     static const char* sItemNames[8] = {"Item 0", "Item 1", "Item 2", "Item 3",
                                         "Item 4", "Item 5", "Item 6", "Item 7"};
     static long sItemValues[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
+    // In lite mode keep only the third row's left and right blinkers
     for (i = 0; i < 3; i++) {
         for (int j = 0; j < 4; j++) {
             const char* name = art[i][j];
@@ -219,6 +220,7 @@ void UIBeginMode(int mode) {
         gGenericList = 0;
         gGenericMenuList = 0;
     }
+    // Choose sounds by mode, then create four voices per slot with a bank
     memset(gUISounds, 0, sizeof(gUISounds));
     if (mode == 1) {
         const char* accept = "a_accept.sfx";

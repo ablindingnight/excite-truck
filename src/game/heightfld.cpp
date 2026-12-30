@@ -533,6 +533,7 @@ inline f32 GroundHeader::GetHeight(ValVec3* normal, f32 x, f32 z) {
         }
         return 0.0f;
     }
+    // Pair even samples with the next neighbor and odd samples with the previous one on each axis.
     if (normal) {
         int ox = lx ^ 1;
         int oz = lz ^ 1;

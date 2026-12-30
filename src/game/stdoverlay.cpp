@@ -461,6 +461,7 @@ inline void LapTitleOverlay::Draw(int player, int unused) {
             } else {
                 return;
             }
+            // Blend each half's own poses with the same segment index and fraction
             seg = 0;
             if (elapsed < keys[1]) {
                 seg = 0;

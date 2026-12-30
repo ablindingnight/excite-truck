@@ -723,6 +723,7 @@ void ColorPick::Draw(void) {
         CalculateScreenPosition(&x, &y, this->x, this->y);
         f32 w = this->w;
         f32 h = this->h;
+        // Slide the target color to the center over a quarter second
         f32 cell = w / 3.5f;
         s32 now = GetElapsedSeconds() * 1000.0f;
         f32 t = Clamp((now - this->time) / 250.0f, 0.0f, 1.0f);
@@ -757,6 +758,7 @@ void ColorPick::Draw(void) {
                 }
             }
         }
+        // Hide arrows at the limits but keep reducing both flash offsets
         if (this->IsSelected()) {
             if (this->color > 0) {
                 gArtSet* art = GetBlinkerArt(0);

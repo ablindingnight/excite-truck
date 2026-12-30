@@ -97,6 +97,7 @@ int DrawTuneDash(void) {
                 u32 selected = n2->color;
                 FadeTuneDashColor(&normal);
                 FadeTuneDashColor(&selected);
+                // Use the name spacing to size the page containing the selected row
                 f32 rowH = n2->pos.y - n1->pos.y;
                 rows = (int)(list->h / rowH);
                 int first = gTuneDashSelection - gTuneDashSelection % rows;

@@ -606,6 +606,7 @@ PickupCounts CollectPickups(int player) {
         lo.y = 0.0f;
         hi.x = 0.0f;
         hi.y = 0.0f;
+        // With a collision group, expand the sweep in the current car frame by 1.1 times the box half sizes in X and Z.
         car = rec->nAdded > 0 ? (SphereGroup*)rec->sub[0] : 0;
         if (car) {
             ValVec3 l;
@@ -618,6 +619,7 @@ PickupCounts CollectPickups(int player) {
             hi.y = MaxF(l.z, 0.0f) + 1.1f * dims->HalfZ();
             r = SqrtF(Sq(dims->HalfX()) + Sq(dims->HalfZ()));
         }
+        // Test any group bound at the current position, then check live pickups against the sweep.
         for (i = 0; i < gPickupObjManager->groups.count; i++) {
             PickupGroup* g = &gPickupObjManager->groups[i];
             if (g->done) {
@@ -740,6 +742,7 @@ inline int CoinBoxPickupMaker::Make(ValueNode* node, PickupObjMan* manager, cons
         MemFreeType1(b);
         return 0;
     }
+    // Use the longer pair's mean length to choose the column gap count. Edges 1 and 3 win a tie.
     e[0] = Dist(&b->pts[1], &b->pts[0]);
     e[1] = Dist(&b->pts[1], &b->pts[2]);
     e[2] = Dist(&b->pts[3], &b->pts[2]);
@@ -758,6 +761,7 @@ inline int CoinBoxPickupMaker::Make(ValueNode* node, PickupObjMan* manager, cons
     if (strcasecmp(node->GetName(), "coin_box_2") == 0) {
         pick = PickCoinRingRound;
     }
+    // Center the columns, then center each column's pickups using the distance left over on that span.
     manager->BeginGroup(b, -1);
     for (i = 0; i <= nx; i++) {
         f32 t = (0.5f * rest + (f32)i * params[0]) / w;

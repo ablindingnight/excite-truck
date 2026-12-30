@@ -798,6 +798,7 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int place) {
                 jump = 1;
             }
             if (jump) {
+                // Launch from the current position and face along the horizontal part of the launch velocity.
                 t = 4.0f;
                 SubtractVec3(&v, dst, *pos);
                 ScaleVector(&v, v, 1.0f / t);

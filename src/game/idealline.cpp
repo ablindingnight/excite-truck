@@ -184,6 +184,7 @@ int CenterLine::Step(const V2* position) {
         f32 t = il.t;
         r = 2;
         f32 a = Project(s, t, position);
+        // Project on up to 1000 more segments, stopping at a fraction below one
         if (t + a > 1.0f) {
             t = 0.0f;
             r = 2;
@@ -205,6 +206,7 @@ int CenterLine::Step(const V2* position) {
             }
         } else {
             t += a;
+            // For negative t, step back up to ten times from type 0, else set t to zero here
             if (t < 0.0f) {
                 r = 3;
                 int n = 10;

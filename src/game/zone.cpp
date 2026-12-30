@@ -997,6 +997,7 @@ ZoneMaster::ZoneMaster(const RaceSetup* race)
     if (GetEvent(GetPhysicsRaceOpts()->event)->node->GetBool("use_triggers", 1)) {
         triggers = CreateTriggerMaster();
     }
+    // Build levels from the track file and take optional tuning from zoneconf.val
     file = GetEvent(GetPhysicsRaceOpts()->event)->node->GetString("zonefile", "zones");
     SafeSprintf(buf, sizeof(buf), "*%s/%s.va0", GetTrackResourceFileName(), file);
     t = TryLoadValueTable(buf);
@@ -1696,6 +1697,7 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* zone_car) const {
             f32 h = bar->h;
             f32 w = bar->w;
             u32 col;
+            // Draw the full bar, the time left and then the border with fixed 14-unit ends
             AddStripDrawVertex(x, y, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, -1, 0);
             AddStripDrawVertex(x, y - h, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, -1, 0);
             AddStripDrawVertex(x + w, y, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, -1, 1);
@@ -1734,6 +1736,7 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* zone_car) const {
             item.InterpolateElement(a, mainLyt->Find("timer_decrease_1"), t);
             PrintTextElem(&item, "-%.0f", time_penalty);
         }
+        // Start fading the star toward the score only past age 0.7
         now = GetZonePhysicsTime();
         for (i = 0; events.a.Get(i); i++) {
             age = events.a.Get(i)->Age(now, 1.0f);

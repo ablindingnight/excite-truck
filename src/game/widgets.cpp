@@ -517,6 +517,7 @@ void ArtWidget::Initialize(int initMode, const char* initText, int initIndex, vo
     switch (initMode) {
         case kArtStripsY:case kArtStripsX:case kArtFill:break;
         case kArtMarquee:
+            // Fit font height across the marquee and text width down it
             if (fontName) {
                 font = gTextGetFont(fontName);
                 int height = GetGTextFontHeight(font);
@@ -2274,6 +2275,7 @@ void SimpleSlider::Draw(void) {
     float fraction;
     float height;
     float filledWidth;
+    // Center the full image and draw its left fraction, or all of it without a value
     if (value)
         fraction = (*value - minimum) / (maximum - minimum);
     else
@@ -2290,6 +2292,7 @@ void SimpleSlider::Draw(void) {
                      y + (imageHeight - height) / 2.0f, (0.0f), filledWidth, imageHeight, (0.0f), (0.0f), fraction,
                      (1.0f));
 
+    // Use separate 0.3-second flash timers for the two arrows while focused
     previousArrow = GetBlinkerArt(0);
     nextArrow = GetBlinkerArt(1);
     int* current = this->focus;
@@ -4165,6 +4168,7 @@ void DrawTabBoxBackground(float x, float y, float width, float height) {
 // are the four corners.
 void DrawTabFrame(gArtSet* image, float x, float y, float width, float height) {
     if (image) {
+        // Overlap neighboring edge tiles by one unit and fit the last piece to the remaining width.
         float offset = (0.0f);
         int frame = 8;
         while (offset < width) {

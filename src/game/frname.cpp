@@ -110,6 +110,7 @@ void RunStuntRecordsScreen(void) {
     HideOtherDifficulties(3, &lines[3]);
     lines[4].FindBest(kStatJumpCombo);
     HideOtherDifficulties(4, &lines[4]);
+    // Bind seven rows to the menu even though only five went through FindBest.
     MenuItem items[] = {
         MenuItem(NULL, UIMAP_CONTROL, &hider, 0, 0),
         CaptionItem("stunt_name_1", lines[0].label, 0),

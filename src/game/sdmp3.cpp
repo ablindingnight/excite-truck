@@ -982,6 +982,7 @@ int ReadMp3ChannelSamples(void* dst, int n, int channel) {
             gMp3ReadPositions[channel] = 0;
         }
     } else {
+        // Read wrapped data, requiring a full request after an underrun
         int used = gMp3ReadPositions[channel] - wr;
         int toEnd = gPcmBufferSize - gMp3ReadPositions[channel];
         int total = gPcmBufferSize - used;

@@ -205,6 +205,7 @@ static inline void SetupPanel(PanelVol* panel, CarBody* car, s32 part, const Val
     panel->vel.Set(0.0f, 0.0f, 0.0f);
     panel->avel.Set(0.0f, 0.0f, 0.0f);
     ResetGroundHint(GetVolumeGroundHint(panel));
+    // Connect the four panel corners around the perimeter and across both diagonals.
     PanelVert verts[4];
     PEdgeDesc edges[6] = {
         {0, 1, 0, 0}, {1, 3, 0, 0}, {3, 2, 0, 0}, {2, 0, 0, 0}, {0, 3, 0, 0}, {1, 2, 0, 0},
@@ -219,6 +220,7 @@ static inline void SetupPanel(PanelVol* panel, CarBody* car, s32 part, const Val
     panel->e1a = 0;
     panel->e1b = 2;
     SetRMtxIdentity(&panel->rest);
+    // Span Z and the larger of X and Y, choosing X on a tie.
     int xb = 1;
     int yb = 4;
     const RVec3* av;

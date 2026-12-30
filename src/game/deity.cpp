@@ -602,6 +602,7 @@ void DeityCar::Update(void) {
     PathSet* ps = GetRacingLines();
     follower->Attach(ps->CenterFor(index), &p, 0);
     line->Attach(ps->LineFor(index), &p, 0);
+    // When lap counting is off, remap crossing codes to ordinary steps. A force flag can still request a crossing.
     int free = CanCountCarLapCrossings(index) && !gUnlimitedLaps;
     f32 back = 0.0f;
     int r = follower->Track(&p, &back);
@@ -644,6 +645,7 @@ void DeityCar::Update(void) {
     if (GetGameMode()->UsesStuckTimer()) {
         UpdateStuck();
     }
+    // Use the largest gap to a better placed PCAR. Boost rises from 0 to 1 as the gap goes from 2 to 10.
     if (gDeityPlayerCount > 1 && Car()->type == 'PCAR') {
         f32 lead = 0.0f;
         for (int i = 0; i < gDeityCarCount; i++) {

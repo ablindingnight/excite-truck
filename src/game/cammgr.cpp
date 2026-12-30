@@ -556,6 +556,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
         flags = GetCamModeFlags(c->mode);
     }
     UpdateChaseCameraShake(c, idx);
+    // Give the listener the current pose, then blend the view unless this is the blimp
     Listener listener = {c->target, &c->pose, &c->vel};
     SetSoundListener(listener, idx);
     if (c->mode != kCamBlimp) {
@@ -570,6 +571,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
     view->tanHalf = tan(0.5f * c->fov);
     view->rumble = CameraRumble(c);
     view->focus_distance = c->focus_distance;
+    // Copy reset into the view flags and clear both reset fields
     if (c->reset) {
         flags |= 0x10;
     }

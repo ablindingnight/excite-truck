@@ -271,6 +271,7 @@ void WorldBeginCommon(RaceSetup* setup) {
     BeginRaceResults(setup);
     KeepSystemAlive();
     BeginPhysicsInit(&setup->opts, setup->track, &o.car_count);
+    // Set up effects and AI, load the track and race objects, then finish physics setup
     if (!gSkipWorldLifecycleHooks) {
         OnWorldSetup(setup);
     }

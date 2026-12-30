@@ -1094,6 +1094,7 @@ void FlushIngameText(void) {
                 f32 x = item->x;
                 strlen(ItemText(gIngameTextBuffer, i));
                 j = 0;
+                // Handle escapes before decoding and advance over spaces without drawing them
                 while (gIngameTextBuffer[i].text[j]) {
                     f32 adv = h;
                     int skip = EscDraw(gIngameTextBuffer[i].text + j, x, y1, 0.0f, h, *state.cp, &adv);

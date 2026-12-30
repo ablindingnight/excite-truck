@@ -3258,6 +3258,7 @@ inline int BetaMaster::DrawIntro(int view) {
     if (t < full2) {
         UpdateDashHelper();
     }
+    // Skip all three intro panels during a tutorial but leave the dash helper independent.
     if (!IsTutorialTaskActive()) {
     if (t < end0) {
         f32 k = LerpRange(in0, full0, 0.0f, 1.0f, t);
@@ -3291,6 +3292,7 @@ inline int BetaMaster::DrawIntro(int view) {
             FormatTimeDisplay(&e, left);
         }
     }
+    // The lap panel checks heading twice and passes the unchecked text_elem to Blend.
     if (t < end2) {
         f32 k = LerpRange(in2, full2, 0.0f, 1.0f, t);
         TextElem* body = GetLapBody(view);

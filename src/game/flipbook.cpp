@@ -240,6 +240,7 @@ FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg) {
         if (ResourceExists(res)) {
             ValueTable* table = LoadValueTable(res);
             FlipFrame def;
+            // Collect defaults from the whole table before parsing even the first frame.
             frames = 0;
             InitializeFlipFrame(&def);
             int other = 0;
@@ -271,6 +272,7 @@ FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg) {
                 } else {
                     strncpy(b->name, res, sizeof(b->name));
                 }
+                // Subtract the number of skipped children to pack the frame array.
                 other = 0;
                 for (int i = 0; ok; i++) {
                     ValueNode* n = table->GetChild(i);
