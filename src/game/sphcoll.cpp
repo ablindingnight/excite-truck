@@ -45,10 +45,12 @@
 #include "game/floatops.h"
 #include "game/soevent.h"
 
+// Builds a vector from the smaller X, Y and Z components of the two inputs, comparing each axis separately.
 static inline RVec3 VMin(const ValVec3& a, const ValVec3& b) {
     return RVec3(MinF(a.x, b.x), MinF(a.y, b.y), MinF(a.z, b.z));
 }
 
+// Builds a vector from the larger X, Y and Z components of the two inputs, comparing each axis separately.
 static inline RVec3 VMax(const ValVec3& a, const ValVec3& b) {
     return RVec3(MaxF(a.x, b.x), MaxF(a.y, b.y), MaxF(a.z, b.z));
 }
@@ -501,6 +503,7 @@ int CollideSphereWithPoint(CollShape* shape, const RVec3* sphere_center, const R
     return 0;
 }
 
+// Tests the sphere's world center against the point. A penetrating contact can report a hit and apply an impulse.
 void SphereCollidePoint(SphereShape* sphere, const RVec3* contact_point, int surface, CollShape* other_shape) {
     CollideSphereWithPoint(sphere, &sphere->world_center, contact_point, surface, other_shape, sphere->radius);
 }
@@ -993,6 +996,7 @@ int CollideSphereCapsule(CollShape* shape, const RVec3* sphere_center, TubeShape
     return hit;
 }
 
+// Checks the tube side first and then both end spheres on a miss, using the sphere's world center and radius.
 void SphereCollideTube(SphereShape* sphere, TubeShape* tube) {
     CollideSphereCapsule(sphere, &sphere->world_center, tube, sphere->radius);
 }
@@ -1521,6 +1525,7 @@ SphereShape::SphereShape(StaticCollObject* obj, u32 swap) : CollShape(obj, swap)
     this->water_height = 0.0f;
 }
 
+// Adds the collision volume's offset to the supplied position in place.
 void AddCollVolumeOffset(CollVolume* owner, RVec3* position) {
     AddVec3(position, *position, owner->offset);
 }
@@ -1582,6 +1587,7 @@ void SphereShape::Collide(CollShape* other) {
 void SphereShape::CollideGround(void) {
     CollideSphereWithGround(&world_center, &ground_slip, radius); }
 
+// Tests the ray against the world sphere and updates t and the normal only for a nearer accepted hit.
 int SphereShape::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal) {
     return IntersectRaySphere(from, dir, t, normal, &this->world_center, this->radius);
 }
@@ -1833,6 +1839,7 @@ void BoxSphereShape::CollideGround(void) {
     }
 }
 
+// Unused override. No OffsetSphereShape is built. CollShape forwards the hit to the body only if owned.
 void OffsetSphereShape::OnHit(const RVec3& force, const RVec3& contact_point, int kind, void* c) {
     CollShape::OnHit(force, contact_point, kind, c);
 }
@@ -2691,6 +2698,7 @@ void PolyShape::GetBounds(RVec3* lo, RVec3* hi) const {
     lo->z -= 1.5f;
 }
 
+// Returns the greater distance from the origin to the stored lo and hi vectors.
 f32 PolyShape::Radius(void) {
     return (f32)sqrt(MaxF(PSVECDotProduct(&this->lo, &this->lo), PSVECDotProduct(&this->hi, &this->hi)));
 }
@@ -2780,6 +2788,7 @@ MeshShape::MeshShape(StaticCollObject* obj, u32 swap) : CollShape(obj, swap) {
     }
 }
 
+// Calls ReleasePMesh on mesh. The named constructor loads it, while swapped static shapes use embedded data.
 MeshShape::~MeshShape(void) {
     ReleasePMesh(this->mesh);
 }
@@ -2829,6 +2838,7 @@ void MeshShape::GetBounds(RVec3* lo, RVec3* hi) const {
     *hi = this->max;
 }
 
+// Returns the greater of the lengths of the mesh's stored minimum and maximum vectors.
 f32 MeshShape::Radius(void) {
     return (f32)sqrt(MaxF(PSVECDotProduct(&this->min, &this->min), PSVECDotProduct(&this->max, &this->max)));
 }

@@ -178,6 +178,7 @@ struct Writer {
     int IsFailed(void) const { return state == kWriterFailed; }
 };
 
+// Passes the failed NAND operation and error code to DebugPrint, which produces no output in this build.
 inline void ReportNandFailure(const char* what, s32 err) {
     DebugPrint("rmemcard: %s failed (%d)", what, err);
 }

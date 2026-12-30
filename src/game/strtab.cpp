@@ -43,6 +43,7 @@ int ReleaseStringTable(StringTable* t) { return ReleaseResource(t); }
 
 u32 GetStringTableCount(StringTable* t) { return t->count; }
 
+// Returns the string address at the row stride offset plus the selected language column offset.
 const char* GetStringTableEntry(StringTable* t, int row, int lang) {
     return t->data + t->stride * row + t->column[lang];
 }

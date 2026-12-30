@@ -176,6 +176,7 @@ void SetupNormalTexGenTev(void) {
     GXSetNumTevStages(1);
 }
 
+// Selects swap table zero for both raster and texture colors on TEV stage zero.
 void ResetTevSwap0(void) {
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
 }

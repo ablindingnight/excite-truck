@@ -166,14 +166,17 @@ u8 gStatsFirstLoad;              // first load pending
 StatEntry gNullStatEntry;       // returned when a stat has no contest
 StatList* gStatLists[kIdentitySlotCount];
 
+// Looks up the localized label using the stat type's localization key.
 const char* StatsGetLabel(u32 type) {
     return GetStatLabel(type);
 }
 
+// Formats the supplied value according to the stat type and unit flags and returns the caller's buffer.
 char* StatsFormatValue(u32 type, u32 value, char* buf, int size) {
     return FormatStatValue(type, value, buf, size);
 }
 
+// Returns the first stat type whose low byte matches the index and calls GamePanic if none matches.
 u32 StatsGetTypeFromIndex(u32 index) {
     return GetStatTypeFromIndex(index);
 }
@@ -200,18 +203,22 @@ u32 StatsGetValue(int identity, u32 type, s32 event, int difficulty, u32 def) {
     return def;
 }
 
+// Counts high scores for the identity, contest and difficulty, returning zero if the name or list is missing.
 s32 StatsGetHighScoreCount(int identity, s32 event, s32 difficulty) {
     return GetHighScoreCount(identity, GetContestName(event), difficulty);
 }
 
+// Returns the indexed contest score, or null if the name or list is missing or the index is at least the count.
 HighScore* StatsGetHighScore(int identity, s32 event, s32 difficulty, int index) {
     return GetHighScore(identity, GetContestName(event), difficulty, index);
 }
 
+// Returns one if the score enters the contest's top five, or zero for a missing contest name or a rank outside it.
 int StatsAddHighScore(int identity, s32 event, s32 difficulty, const char* player, s32 score, s32 grade, f32 time) {
     return AddHighScore(identity, event, difficulty, player, score, grade, time);
 }
 
+// Returns the insertion rank, creating a missing list for a named contest. A missing name gives NUM_HIGH_SCORES.
 int StatsGetHighScoreRank(int identity, s32 event, s32 difficulty, s32 score, f32 time) {
     return GetHighScoreRank(identity, event, difficulty, score, time);
 }
@@ -224,14 +231,17 @@ VehicleChoice StatsUnpackChoice(u32 packed) {
     return c;
 }
 
+// Returns the event number saved at construction for the race time comparison.
 s32 Statistic::GetEvent(void) {
     return event;
 }
 
+// Returns the address of the raw default value without checking whether a default exists.
 u32* Statistic::GetDefaultPtr(void) {
     return &default_value;
 }
 
+// Returns the address of the working value, which can differ from the stored difficulty entry until commit.
 u32* Statistic::GetValuePtr(void) {
     return &value;
 }
@@ -263,26 +273,32 @@ Statistic::Statistic(int identity, u32 type, s32 event, int difficulty) {
     dirty = 0;
 }
 
+// Reports whether the difficulty entry is set or the statistic has an uncommitted value.
 BOOL Statistic::HasValue(void) {
     return entry->values[difficulty].set || dirty;
 }
 
+// Returns the complete stat type, including the flags used to compare records.
 u32 Statistic::GetType(void) {
     return type;
 }
 
+// Reports whether construction found a default for this stat type and contest.
 BOOL Statistic::HasDefault(void) {
     return has_default;
 }
 
+// Formats the statistic's current working value by type and returns the caller's buffer.
 char* Statistic::Format(char* buf, int size) {
     return FormatStatValue(type, value, buf, size);
 }
 
+// Unpacks the vehicle, color and extreme flag stored for this statistic's difficulty.
 VehicleChoice Statistic::GetChoice(void) {
     return StatsUnpackChoice(entry->values[difficulty].choice);
 }
 
+// Tests whether this stored value beats the other's at their respective difficulties. Set beats unset. Ties fail.
 BOOL Statistic::IsBetterThan(const Statistic* other) const {
     return CompareStatValues(entry, difficulty, other->entry, other->difficulty) < 0;
 }
@@ -313,14 +329,17 @@ void Statistic::Revert(void) {
 RealStatistic::RealStatistic(int identity, u32 type, s32 event, int difficulty)
     : Statistic(identity, type, event, difficulty) {}
 
+// Reads the default value's bits as a float without checking the default flag.
 f32 RealStatistic::GetDefault(void) {
     return *(f32*)GetDefaultPtr();
 }
 
+// Reads the working value's bits as a float, including any uncommitted edit.
 f32 RealStatistic::GetValue(void) {
     return *(f32*)GetValuePtr();
 }
 
+// Stores the float's bit pattern as the working value and marks the statistic dirty.
 void RealStatistic::SetValue(f32 v) {
     SetRaw(*(u32*)&v);
 }
@@ -366,14 +385,17 @@ BOOL RealStatistic::IsNewRecord(f32 v) {
 IntStatistic::IntStatistic(int identity, u32 type, s32 event, int difficulty)
     : Statistic(identity, type, event, difficulty) {}
 
+// Returns the default word as a signed integer without checking whether a default exists.
 s32 IntStatistic::GetDefault(void) {
     return *GetDefaultPtr();
 }
 
+// Reads the working value as a signed integer, including any uncommitted edit.
 s32 IntStatistic::GetValue(void) {
     return *(s32*)GetValuePtr();
 }
 
+// Passes the integer to SetRaw to replace the working value and mark the statistic dirty.
 void IntStatistic::SetValue(s32 v) {
     SetRaw(v);
 }
@@ -409,6 +431,7 @@ BOOL MatchContestName(const char* a, const char* b) {
     return match;
 }
 
+// Requires equal stat types and a case-insensitive name match, with a lone * matching any name on either side.
 BOOL StatEntry::Matches(u32 type, const char* name) const {
     return this->type == type && MatchContestName(this->name, name);
 }
@@ -450,10 +473,12 @@ StatEntry* CreateStat(int identity, u32 type, const char* name) {
 // GetStatValue do nothing.
 void StatsCheck(void) {}
 
+// GetOrCreateStat calls this before FindStat. It runs the empty StatsCheck and leaves the lookup to its caller.
 void StatsCheck2(void) {
     StatsCheck();
 }
 
+// GetStatValue calls this before FindStat. It delegates to StatsCheck2 and does no validation.
 void StatsCheck3(void) {
     StatsCheck2();
 }
@@ -517,6 +542,7 @@ HighScoreList* FindHighScoreList(int identity, const char* name, s32 difficulty,
     return empty;
 }
 
+// Returns the localized string for the matching stat type's loc_key.
 const char* GetStatLabel(u32 type) {
     return GetLocalizedString(GetStatTypeInfo(type)->loc_key);
 }
@@ -785,6 +811,7 @@ int AddHighScore(int identity, s32 event, s32 difficulty, const char* player, s3
     return 0;
 }
 
+// Combines vehicle, trim shifted left 8 bits and extreme shifted left 16 bits with bitwise OR.
 u32 PackChoice(s32 vehicle, s32 trim, s32 extreme) {
     return (extreme << 16) | (trim << 8) | vehicle;
 }
@@ -796,6 +823,7 @@ void UnpackChoice(u32 packed, s32* vehicle, s32* trim, bool* extreme) {
     *extreme = ((packed >> 16) & 0xFF) != 0;
 }
 
+// Reads the event node's name string with a null fallback for a missing attribute.
 const char* GetContestName(s32 event) {
     return GetEvent(event)->node->GetString("name", NULL);
 }
@@ -855,6 +883,8 @@ int CompareStatValues(StatEntry* a, int a_difficulty, StatEntry* b, int b_diffic
     return b->values[b_difficulty].set;
 }
 
+// PoolOffsetToPtr adds the stats string pool's base address to a saved name offset.
+// PoolPtrToOffset subtracts the same base address from a name pointer to get its save offset.
 u32 PoolOffsetToPtr(u32 offset) {
     return offset + (u32)gStatsStrings->data;
 }
@@ -898,10 +928,12 @@ void FixupNames(NameFixup fix) {
     FixupHighScoreLists(gStatsMemoryCard->lists, NUM_HS_LISTS, fix);
 }
 
+// Restores stat and high score name pointers in place from offsets into the stats string pool.
 void StatsNamesToPtrs(void) {
     FixupNames(PoolOffsetToPtr);
 }
 
+// Converts stat and high score name pointers in place to offsets into the stats string pool before saving.
 void StatsNamesToOffsets(void) {
     FixupNames(PoolPtrToOffset);
 }

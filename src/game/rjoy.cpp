@@ -254,6 +254,7 @@ const f32 kMinAxis = -1;
 
 }  // namespace
 
+// Clamps a joystick axis value to the range from -1 to 1.
 static inline f32 Clamp1(f32 x) {
     return Clamp(x, kMinAxis, 1.0f);
 }

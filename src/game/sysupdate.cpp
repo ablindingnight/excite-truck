@@ -30,10 +30,12 @@ void RunCallbackList(s32 list_id) {
     }
 }
 
+// Reads the race abort byte without clearing it. It starts at zero and nothing in this build sets it nonzero.
 int IsRaceAbortRequested(void) {
     return gRaceAbortRequested;
 }
 
+// Writes zero to the race abort byte. This build has no matching request setter.
 void ClearRaceAbortRequest(void) {
     gRaceAbortRequested = 0;
 }
@@ -44,6 +46,7 @@ void UpdateSystem(void) {
     UpdateBackgroundTasksIfDue();
 }
 
+// Runs the Home menu, then the background tasks if more than 16 ms have passed since they last ran.
 void KeepSystemAlive(void) {
     UpdateSystem();
 }

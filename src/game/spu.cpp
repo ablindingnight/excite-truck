@@ -367,6 +367,7 @@ void MarkRemoteSpeakerReady(s32 chan, s32 result) {
     }
 }
 
+// Requests speaker command 4 with MarkRemoteSpeakerReady as the callback only if the preceding command succeeded.
 void OnRemoteSpeakerOn(s32 channel, s32 result) {
     if (result == 0) WPADControlSpeaker(channel, 4, MarkRemoteSpeakerReady);
 }
@@ -805,10 +806,12 @@ void PlaySpuVoiceLooped(SpuVoice *v) {
     }
 }
 
+// Clears the voice's play flag so the mixer can stop playback without freeing the voice.
 void SpuStopVoice(SpuVoice *voice) {
     voice->play = 0;
 }
 
+// Stores the voice volume unchanged for the main and remote speaker mixes.
 void SetSpuVoiceVolume(SpuVoice *voice, float volume) {
     voice->volume = volume;
 }
@@ -840,14 +843,17 @@ void SetSpuVoiceParam1(SpuVoice *, f32) {}
 
 void SetSpuVoiceParam2(SpuVoice *, f32) {}
 
+// Stores the voice's remote speaker mask. The mixer uses the low two bits to select speaker levels.
 void SpuSetVoiceRemotes(SpuVoice *voice, int remotes) {
     voice->remotes = remotes;
 }
 
+// Stores a remote speaker volume at the supplied channel index without changing the other channels.
 void SetRemoteSpeakerVolume(int channel, float volume) {
     gRemoteSpeakerVolumes[channel] = volume;
 }
 
+// Records the requested SPU output mode for the mixer to apply when it differs from the applied mode.
 void SetSpuOutputMode(int mode) {
     gSpuOutputMode = mode;
 }
@@ -1107,6 +1113,7 @@ const char* SpuGetSampleName(SpuSample *) {
     return "!!";
 }
 
+// Sets gDtkResetSeen during phase one of DTK reset. Nothing reads the flag in this build.
 void OnDtkReset(void) {
     gDtkResetSeen = 1;
 }
@@ -1127,10 +1134,12 @@ void InitDtk(void) {
 void DtkEnd(void) {
 }
 
+// Writes an empty status string to the caller's buffer for every voice.
 void SpuFormatVoiceStatus(int voice, char* text) {
     *text = 0;
 }
 
+// Clears speaker readiness for every connection result and requests speaker setup only for nonnegative results.
 void SpuNotifyRemoteConnection(int channel, int result) {
     SpuHandleWpadConnect(channel, result);
 }

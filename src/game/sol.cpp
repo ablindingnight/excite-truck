@@ -73,6 +73,7 @@ SolEntry* gSolEntries;
 SolRect gSolObjectBounds;  // bounds of the object being added
 SolFlatten gSolFlatten;
 
+// Accepts only BOX shapes with surface 0x6E as candidates for linking touching ends.
 int IsLinkableStaticBox(CollShape* shape) {
     return shape->type == 'BOX ' && shape->surface == 0x6E;
 }

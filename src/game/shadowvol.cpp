@@ -80,6 +80,7 @@ void ResetShadowVolumes(void) {}
 
 void RegisterShadowCaster(AnimObj* caster) { AddShadowCaster(caster); }
 
+// Adds a static shadow with the supplied model, transform, color, alpha and radius if fewer than 128 are stored.
 void AddStaticShadow(const char* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius) {
     StoreStaticShadow(model, mtx, color, alpha, radius);
 }

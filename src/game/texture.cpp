@@ -566,6 +566,7 @@ void SetGroundLayerTexture(s32 id, int stage) {
     }
 }
 
+// Reports whether the ID is in the 512-entry texture list and its slot has a positive reference count.
 int IsTextureIdInUse(s32 id) {
     return id >= 0 && id < 512 && gTextureList[id].refs > 0;
 }
@@ -801,6 +802,7 @@ inline TexCache::TexCache(void) {
     frame = 0;
 }
 
+// Allocates the global texture cache, including its mip heap and load and discard pools.
 void InitTexCache(void) {
     gTextureCache = new ("texcache") TexCache;
 }

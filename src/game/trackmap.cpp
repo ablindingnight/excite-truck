@@ -288,6 +288,7 @@ void FreeTrackMap(TrackMap* map) {
 void OnTrackMapFrame(void) {}
 
 
+// Computes texture V as 0.5 minus halfScale times Y, plus the map origin's Y coordinate divided by texture size.
 static inline f32 MapTextureV(const V2& origin, f32 size, f32 y, f32 halfScale) {
     return 1.0f - (0.5f + halfScale * y) + origin.y / size;
 }

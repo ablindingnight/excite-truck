@@ -125,28 +125,34 @@ ILayout* gOverlayResultsLayout2Player;
 ILayout* gOverlayLapTitleLayout;
 Overlay* gStandardOverlays[6];
 
+// Selects the two-player beta layout for exactly two views and the standard beta layout otherwise.
 static inline ILayout* GetLayout(void) {
     return GetViewCount() == 2 ? gOverlayBetaLayout2Player : gOverlayBetaLayout;
 }
 
+// Finds a named text element in the two-player results layout for two views or the standard results layout otherwise.
 static inline TextElem* FindResItem(const char* name) {
     return (GetViewCount() == 2 ? gOverlayResultsLayout2Player : gOverlayResultsLayout)->Find(name);
 }
 
 f32 Pulse(int period) { return SinePulse(gPhysicsFrame, period); }
 
+// Returns a sine pulse from zero to one that repeats every 64 physics frames.
 f32 PulseFast(void) {
     return Pulse(64);
 }
 
+// Stores the timer duration, leaving the start time untouched.
 Timer::Timer(f32 duration) {
     this->len = duration;
 }
 
+// Returns the current physics time used to start the timer and measure elapsed time.
 f32 Timer::Now(void) const {
     return gPhysicsTime;
 }
 
+// Divides elapsed physics time by the timer duration and clamps the fraction to the range from zero to one.
 f32 Timer::Progress(void) const {
     return Clamp((Now() - start) / len, 0.0f, 1.0f);
 }
@@ -198,22 +204,27 @@ void DrawScoreOverlays(int view, int score) {
     gStandardOverlays[2]->Draw(view, score);
 }
 
+// Calls the overheat overlay for the supplied player with zero in the unused second argument.
 void DrawOverheatOverlay(int player) {
     gStandardOverlays[1]->Draw(player, 0);
 }
 
+// Calls the lap title overlay for the supplied player with zero in the unused second argument.
 void DrawLapTitleOverlay(int player) {
     gStandardOverlays[3]->Draw(player, 0);
 }
 
+// Calls the continue overlay with fixed arguments 9 and 17, both ignored by its draw method.
 void DrawContinueOverlay(void) {
     gStandardOverlays[4]->Draw(9, 17);
 }
 
+// Calls the out-of-time overlay to draw the timed-out and disqualified text elements when present.
 void DrawOutOfTimeOverlay(void) {
     gStandardOverlays[5]->Draw(0, 0);
 }
 
+// Drops the score overlay's texture reference through gxForgetTexture on destruction.
 inline ScoreOverlay::~ScoreOverlay(void) {
     gxForgetTexture(tex);
 }
@@ -490,6 +501,7 @@ inline void LapTitleOverlay::Reset(void) {
 
 inline ContinueOverlay::~ContinueOverlay(void) {}
 
+// Draws the default text of the results layout's continue_prompt element if found.
 inline void ContinueOverlay::Draw(int a, int b) {
     DrawTextElemDefault(FindResItem("continue_prompt"));
 }

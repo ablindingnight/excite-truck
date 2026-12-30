@@ -1685,6 +1685,7 @@ inline DriftTracker::DriftTracker(StuntFactory* h, int c, CountSound* cs) : Time
     blip = 0;
 }
 
+// Starts a jump tracker with minimum distance 30.5. The extra car2 copy is unread and cs is unused.
 inline AirTracker::AirTracker(StuntFactory* h, int c, CountSound* cs) : TimedTracker(h, c, 30.5f, kStatJump) {
     car2 = c;
 }
@@ -1955,6 +1956,7 @@ void NotifyStuntWatchers(s32 type, int car, int rank) {
     }
 }
 
+// Appends the watcher pointer to the eight-slot stunt notification list without checking for duplicates.
 void AddStuntWatcher(StuntWatcher* w) {
     gStuntWatchers.Push(w);
 }

@@ -42,6 +42,7 @@
 static inline void EmitCopy(PartSys* emitter, ValVec3 position, ValVec3 velocity) {
     EmitParticles(emitter, &position, &velocity);
 }
+// Passes copies of position and velocity to the spark emitter. It can skip emission and add spread to the spin.
 static inline void EmitCopySpin(PartSys* emitter, ValVec3 position, ValVec3 velocity, f32 spin) {
     EmitParticleTrail(emitter, &position, &velocity, spin);
 }
