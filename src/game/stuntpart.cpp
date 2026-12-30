@@ -150,10 +150,12 @@ struct StuntEmitters {
         e.angConst = 2.0f;
         sparkEmitter = CreateParticleSystem(&e, "invcblespark", "spark.tex");
     }
+    // Creates the spark particle system first and the entry puff system second.
     StuntEmitters(void) {
         MakeSpark();
         MakeTrail();
     }
+    // Destroys the spark and entry puff particle systems.
     ~StuntEmitters(void) {
         DestroyParticleSystem(sparkEmitter);
         DestroyParticleSystem(entryPuffEmitter);
@@ -194,6 +196,7 @@ int HandleStuntPowerEvent(const void* ev) {
     return 0xC;
 }
 
+// Reads a signed index from the event, sets that stunt part's reentry flag and returns 4.
 int StuntReentryHandler(const void* ev) {
     gStuntParts[*(const s32*)ev].reentry = 1;
     return 4;
@@ -231,6 +234,7 @@ void InitStuntPart(StuntPart* stunt_part) {
     stunt_part->fogColor = -1;
 }
 
+// Clears the spark flag and sets the spark amount to zero.
 void ClearStuntSparks(StuntPart* stunt_part) {
     stunt_part->spark = 0;
     stunt_part->sparkAmt = 0.0f;
@@ -585,6 +589,7 @@ inline void StuntPart::ApplyFog(const EfxCar* car) {
     StoreAndSetFogRange(z, 1000.0f + z, 1.0f);
 }
 
+// Applies the indexed stunt part's fog using the effects car at the same index.
 void ApplyStuntFog(int idx) {
     StuntPart* p = &gStuntParts[idx];
     p->ApplyFog(GetEfxCar(idx));
@@ -626,6 +631,7 @@ void EmitUIStuntSpin(const ValMatrix* frame, const ValVec3* vel, f32 radius_x, f
 
 void DrawMenuParticles(void) { DrawParticleSystems(0); }
 
+// Picks an opaque random color and stores the result of stepping the floor fog with turbo time fixed at 10.
 void UpdateMenuStuntFloorEffect(f32* t, f32* out, u32* color, f32 dt) {
     *color = ARGB(0xFF, RandomIntInRange(0, 240, 255), RandomIntInRange(0, 250, 255), RandomIntInRange(0, 140, 255));
     *out = StepStuntFog(t, 10.0f, dt);

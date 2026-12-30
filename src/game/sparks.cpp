@@ -514,6 +514,7 @@ SparkSys::SparkSys(int n, f32 lifetime) {
 
 Spark::Spark(void) {}
 
+// Drops the spark texture reference and deletes the spark array.
 SparkSys::~SparkSys(void) {
     gxForgetTexture(tex);
     delete[] pts;
@@ -648,6 +649,7 @@ ShardSys::ShardSys(int n) {
 
 Shard::Shard(void) {}
 
+// Drops the shard texture reference and deletes the shard array.
 ShardSys::~ShardSys(void) {
     gxForgetTexture(tex);
     delete[] pts;

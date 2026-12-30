@@ -393,6 +393,7 @@ void Sound2D::Update(Listener* listeners, int n) {
     }
 }
 
+// Stores the player ID and sets its first matching mask bit if on is nonzero. Otherwise the mask is zero.
 SoundDash::SoundDash(const char* name, int cls, s32 player, int on) : Sound2D(name, cls) {
     this->player = player;
     RouteToPlayer(player, on);

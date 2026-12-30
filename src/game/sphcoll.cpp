@@ -1049,6 +1049,7 @@ void CollideFlatSphereRing(FlatSphereShape* flat_sphere, RingVol* ring) {
     CollideSphereRing(flat_sphere, ring);
 }
 
+// Returns the determinant of the 3 by 3 matrix using the three components of m.x.
 static inline f32 Det33(const Mat3& m) {
     return m.x.x * (m.y.y * m.z.z - m.y.z * m.z.y) + m.x.y * (m.y.z * m.z.x - m.y.x * m.z.z) +
            m.x.z * (m.y.x * m.z.y - m.y.y * m.z.x);
@@ -1478,6 +1479,7 @@ void CollShape::OnImpulse(const RVec3* impulse, const RVec3* contact_point, int 
     }
 }
 
+// Stores the data pointer and points the shape's frame at the supplied static collision object's pose.
 void CollShape::SetData(u8* q) {
     this->data = q;
     this->SetFrame(&((StaticCollObject*)q)->pose);
@@ -2395,6 +2397,7 @@ int BoxShape::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n
     return 0;
 }
 
+// Returns a copy of the box frame's position.
 RVec3 BoxShape::GetPosition(void) {
     const ValMatrix* o = GetFrame();
     return o->pos;
@@ -2419,6 +2422,7 @@ void BoxShape::GetBounds(RVec3* lo, RVec3* hi) const {
     }
 }
 
+// Unused debug draw. Scales a copy of the frame by the box half extents and draws it in color 0x50000000.
 void BoxShape::DrawDebug(void) {
     ValMatrix x = *this->GetFrame();
     ScaleAndDrawDebugFrame(&x, this->HalfX(), this->HalfY(), this->HalfZ(), 0x50000000);

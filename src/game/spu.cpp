@@ -129,6 +129,7 @@ static inline void PortCopyDspAdpcm(DSPADPCMHeader* dst, const DSPADPCMHeader* s
     PortSwapDspAdpcm(dst);
 }
 
+// Port helper for ADPCM streams, which the game never creates. Calls fill for one DSP header and byte-swaps it.
 static inline void PortFillDspAdpcm(SpuSample* sample, DSPADPCMHeader* header) {
     sample->fill(header, sizeof(*header), sample->fillArg);
     PortSwapDspAdpcm(header);
@@ -415,6 +416,7 @@ void SendRemoteSpeakerAudio(OSAlarm*, OSContext*) {
     }
 }
 
+// Calls AXQuit only in phase 1 and returns zero in every phase.
 int QuitSpu(int phase, int mode) {
     if (phase == 1) AXQuit();
     return 0;
@@ -559,6 +561,7 @@ extern int gSpuPackageCount;
 extern int gSpuCacheCount;
 extern struct SpuSample **gSpuCache;
 extern int LoadSpuSampleToCache(char *name);
+// Returns the cache load result for an SFX0 entry's name and returns 1 for other types.
 int CacheSetSfx0Entry(ResEntry* entry, u32 type, ResourceSet*, void*) {
     if (type == 'SFX0') return LoadSpuSampleToCache(entry->name);
     return 1;
@@ -743,6 +746,7 @@ void FreeSpuStream(SpuSample *smp) {
 
 
 float GetSpuSampleLength(SpuSample *sample) {
+    // Returns the sample's stored length or zero for a null sample.
     if (sample != 0) return sample->length;
     return 0.0f;
 }
@@ -787,6 +791,7 @@ void FreeSpuVoice(SpuVoice *v) {
     gSpuActiveVoiceCount -= 1;
 }
 
+// Clears the voice's loop flag and sets its play request.
 void PlaySpuVoice(SpuVoice *v) {
     v->loop = 0;
     v->play = 1;
@@ -1114,6 +1119,7 @@ int DtkResetHandler(int phase, int mode) {
     return 0;
 }
 
+// Calls the empty OnDtkInit hook and registers DtkResetHandler for system reset.
 void InitDtk(void) {
     OnDtkInit();
     RegisterResetCallback(DtkResetHandler, "DTK");

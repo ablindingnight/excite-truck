@@ -96,6 +96,7 @@ public:
 // Interned strings in a fixed buffer (StatsChunk::strings); a repeat name returns the existing copy.
 class StringPool {
 public:
+    // Saves the supplied string buffer and its size for the pool to use.
     StringPool(char* buf, int n) {
         data = buf;
         size = n;
@@ -177,11 +178,13 @@ u32 StatsGetTypeFromIndex(u32 index) {
     return GetStatTypeFromIndex(index);
 }
 
+// Sets the unread gStatsInitialized flag before StatsInitImpl allocates storage and registers callbacks.
 void StatsInit(void) {
     gStatsInitialized = 1;
     StatsInitImpl();
 }
 
+// Clears the unread gStatsInitialized flag before StatsShutdownImpl releases the table, lists and storage.
 void StatsShutdown(void) {
     gStatsInitialized = 0;
     StatsShutdownImpl();
@@ -233,6 +236,7 @@ u32* Statistic::GetValuePtr(void) {
     return &value;
 }
 
+// Stores the raw value and marks the statistic dirty without updating the entry.
 void Statistic::SetRaw(u32 v) {
     value = v;
     dirty = 1;
@@ -300,6 +304,7 @@ void Statistic::Commit(void) {
     dirty = 0;
 }
 
+// Restores the value for the statistic's own difficulty from the entry and clears the dirty flag.
 void Statistic::Revert(void) {
     value = entry->values[difficulty].value;
     dirty = 0;

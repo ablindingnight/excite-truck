@@ -122,6 +122,7 @@ void SpringCar::Reset(void) {
     dead = 0;
 }
 
+// Runs CarBody::PostRace before the controller hook. The hybrid driver resets the player's tire records.
 void SpringCar::PostRace(void) {
     CarBody::PostRace();
     ctl->PostRace();
@@ -279,6 +280,7 @@ void SpringCar::OnImpulse(const RVec3* impulse, const RVec3* contact_point, int 
     }
 }
 
+// Calls the empty CarBody::Lap, then the controller. The default Lap and the hybrid's spotter hook are empty.
 void SpringCar::Lap(void) {
     CarBody::Lap();
     ctl->Lap();

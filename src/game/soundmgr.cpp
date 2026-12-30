@@ -54,6 +54,7 @@ int IsUnscaledSoundClass(int cls) {
     return 0;
 }
 
+// Starts the sound list with a null first pointer and a count of zero.
 SoundList::SoundList(void) {
     first = NULL;
     count = 0;

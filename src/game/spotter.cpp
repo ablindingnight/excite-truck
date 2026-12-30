@@ -13,6 +13,7 @@ class HybridDriver;
 
 
 struct Phrase {
+    // Zeroes a spare entry in the unused spotter phrase table and explicitly sets its ID to zero.
     Phrase(void) {
         memset(this, 0, sizeof(*this));
         id = 0;

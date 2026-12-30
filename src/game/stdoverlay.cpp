@@ -192,6 +192,7 @@ void ResetOverlays(void) {
     }
 }
 
+// Calls the score overlay and then the grade overlay with the same player index and score. Each checks its layout.
 void DrawScoreOverlays(int view, int score) {
     gStandardOverlays[0]->Draw(view, score);
     gStandardOverlays[2]->Draw(view, score);
@@ -495,6 +496,7 @@ inline void ContinueOverlay::Draw(int a, int b) {
 
 inline OutOfTimeOverlay::~OutOfTimeOverlay(void) {}
 
+// Draws the timed_out and disqualified text elements with DrawTextElemDefault.
 inline void OutOfTimeOverlay::Draw(int a, int b) {
     DrawTextElemDefault(FindResItem("timed_out"));
     DrawTextElemDefault(FindResItem("disqualified"));

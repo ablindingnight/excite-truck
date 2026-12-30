@@ -10,6 +10,7 @@
 
 
 
+// Starts an empty string list with two zero bytes, ignoring the size argument.
 void ClearStringList(char* list, int) {
     list[1] = 0;
     list[0] = 0;

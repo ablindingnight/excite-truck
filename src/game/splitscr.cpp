@@ -116,6 +116,7 @@ void DrawCarPositionIndicators(void) {
     }
 }
 
+// Adds a divider vertex with the given position and color, zero depth and UVs. Nonzero idx requests a triangle.
 static inline void DividerVertex(u32 color, int idx, f32 x, f32 y) {
     RVec3 p(x, y, 0.0f);
     AddStripDrawVertex(p.x, p.y, p.z, 0.0f, 0.0f, color, idx);

@@ -306,6 +306,7 @@ public:
         ranks.Score(Rank(), *pts);
         NotifyStuntWatchers(Type(), car, Rank());
     }
+    // Unused tracker dump. Sends the label and rank details to DebugPrint, which produces no output here.
     void Dump(void) {
         DebugPrint("\r\n%s:", Label());
         ranks.Dump();
@@ -486,6 +487,7 @@ public:
     }
     virtual int InProgress(const CarBody* race_car) { return race_car->groundedWheels == 0; }
     virtual s32 Type(void) const { return kStuntAir; }
+    // Saves the scored air distance and marks the jump ended so Rate can test for a boost-area landing.
     virtual void Ended(f32 d) {
         last = d;
         ended = 1;
@@ -624,6 +626,7 @@ public:
             delete snd;
         }
     }
+    // Resets the timed tracker. StopSound does nothing because the drift sound stays null.
     virtual void Reset(void) {
         TimedTracker::Reset();
         StopSound(snd);
@@ -662,6 +665,7 @@ public:
 };
 }  // namespace
 
+// Calls StopTimed with achievement ID 5. StopSound does nothing because the drift sound stays null.
 inline void DriftTracker::Stop(const CarBody* race_car) {
     StopTimed(race_car, 5);
     StopSound(snd);
@@ -962,6 +966,7 @@ inline void CloseCallTracker::Bump(const CarBody* race_car, int kind, void* othe
 }
 
 struct ThrowTarget {
+    // Initializes only the current and previous throw target states to zero.
     ThrowTarget(void) {
         state = 0;
         prev = 0;
@@ -1170,6 +1175,7 @@ public:
         }
     }
 
+    // Returns false for a missing car and otherwise tests whether its damage is outside the NearZero range.
     int Wrecked(int i) {
         CarBody* race_car = GetRaceCarRec(i);
         return race_car ? !NearZero(race_car->damage) : 0;
@@ -1651,11 +1657,13 @@ inline CarHitTracker::CarHitTracker(StuntFactory* h, int c) : Tracker(h, c) {
 
 inline JumpComboTracker::JumpComboTracker(StuntFactory* h, int c) : CountTracker(h, c, 0.001f, kStatNone) {}
 
+// Starts a count tracker with a 0.5 window and kStatNone, clearing the throw sequence handle and active flag.
 inline ThrowTracker::ThrowTracker(StuntFactory* h, int c) : CountTracker(h, c, 0.5f, kStatNone) {
     handle = 0;
     active = 0;
 }
 
+// Starts a count tracker with a 999 window and kStatNone, saves the car index in car2 and zeros grounded_time.
 inline SpinTracker::SpinTracker(StuntFactory* h, int c) : CountTracker(h, c, 999.0f, kStatNone) {
     car2 = c;
     grounded_time = 0.0f;
