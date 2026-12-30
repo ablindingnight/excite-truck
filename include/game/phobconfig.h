@@ -6,6 +6,7 @@
 // A physics-object (phob) spawn configuration: mutphob's full layout; soevent's spawn events embed one.
 struct PhobConfig {
     f32 maxLife;    // offset 0x0
+    // Mass passed to SetMass with the three inertia values. The default spring scales with mass times gravity.
     f32 mass;       // offset 0x4
     f32 mx;         // offset 0x8: inertia
     f32 my;         // offset 0xC

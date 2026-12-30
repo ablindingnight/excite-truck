@@ -12,9 +12,11 @@ struct PathEvent {
     s32 index;            // offset 0x8, the bracket's place in its path
     // Contest track name used to group events without regard to case. The friendly name is stored separately.
     const char* track;    // offset 0xC
+    // Friendly name from the first occurrence of an event ID. Both multiplayer course copies use a limit of 50.
     const char* name;     // offset 0x10
     // True if any occurrence of this event has both bracket and contest open. Duplicate IDs keep earlier unlocks.
     u8 unlocked;          // offset 0x14
+    // First bracket's gate flag. An unlocked gated event sets anyNew even when its track already has a group.
     u8 gated;             // offset 0x15
 };
 

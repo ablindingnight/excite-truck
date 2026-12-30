@@ -37,6 +37,7 @@ public:
     ZVec v[3];        // offset 0x2708
     // Clear zeros this acceleration. Packet prediction would use it, but race setup creates no network cars.
     ZVec acc;         // offset 0x272C
+    // Blends two packet rotations before advancing by dt. Rotate needs state 3, which this build never sets.
     f32 t;            // offset 0x2738
     f32 dt;           // offset 0x273C
     // Set on link loss. The control path needs this clear and state 3, which this build never sets.
@@ -44,9 +45,11 @@ public:
     // This flag or link zero gives full weights. Only the unreached state 3 block clears it; races make no net cars.
     u8 first;         // offset 0x2741
     ValMatrix home;        // offset 0x2744
+    // Would check mode zero to end a wait and call v24 on loss. Race setup creates no network cars.
     DeityCar* linkObj;    // offset 0x2774
     // No net cars in races. Link changes reset the timer. Only unreachable state 3 tests for 0 to 2 to skip prediction.
     s32 lastLink;     // offset 0x2778
+    // Unused in races. Clear and link changes stamp milliseconds for the state-zero timeout in race state 1.
     s32 time;         // offset 0x277C
 };
 

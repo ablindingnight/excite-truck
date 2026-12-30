@@ -42,7 +42,9 @@ struct ObstacleDesc : RigidDesc {  // kind: 'OBST'
     ObstacleDesc(void);
     int ParseData(ValueNode* settings);
     ValMatrix frame;  // offset 0x18
+    // Surface ID from surf_type, default 100. Only the unused wobble case substitutes 110 in Obstacle::Init.
     s32 surface;      // offset 0x48
+    // Defaults to 1. Most Obstacle::Init shapes take it as friction; the post, wobble box and mesh shapes do not.
     f32 friction;     // offset 0x4C
     s32 type;         // offset 0x50: an ObstacleShape
     // Mask 1 enables chaining, 2 selects its group. Mask 4 turns ground corners on. Mask 8 turns them off and wins.

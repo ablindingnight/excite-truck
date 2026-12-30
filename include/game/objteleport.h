@@ -19,6 +19,7 @@ struct ObjTeleport {
     bool triggered;         // offset 0x30
     u8 valid;       // offset 0x31
     u8 pad32[2];
+    // Defaults to 80. At exactly this distance the car is neither outside the radius nor close enough to advance.
     f32 radius;     // offset 0x34
 };
 

@@ -44,7 +44,9 @@ public:
     CollVolume* car;  // offset 0x22C: the car that hit a hinged chunk
     // A hinged chunk swings upright, tracks contact with a new car and restores its source collision when parked.
     s32 kind;         // offset 0x230
+    // Time from spawn to parking. A hinged object can stay active longer if tilted or still close to the car.
     f32 maxLife;      // offset 0x234
+    // A positive ID would queue an emitter using the other body's velocity and slot. US configs keep the -1 default.
     s32 effect;       // offset 0x238
     // Reset clears this unused tag. Sphere and cube write SPHR, tube and hinged shapes write TUBE.
     u32 shapeType;    // offset 0x23C

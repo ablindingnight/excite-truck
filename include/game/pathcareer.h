@@ -74,6 +74,7 @@ public:
     u8 done;           // offset 0x12
     Grades grades;     // offset 0x14
     s32 topGradeScore; // offset 0x2C
+    // Oracle difficulty saved for an event_goal. Both the grade table lookup and the slot high score use this value.
     s32 difficulty;    // offset 0x30
     s32 best;          // offset 0x34
     u8 hasBest;        // offset 0x38
@@ -176,12 +177,15 @@ inline Contest::~Contest(void) { Invalidate(); }
 
 // The paths of one save slot: 3 career paths and 2 challenge paths.
 struct SlotPaths {
+    // Three ep_career.val paths per slot, indexed by difficulty. GetCareerPath selects the current slot.
     Path career[3];  // offset 0x0
+    // Two ep_chal.val paths per slot. The loader sets the career flag on these paths too.
     Path chal[2];    // offset 0x2370
 };
 
 // The career figures that are saved: points and percent.
 struct CareerSave {
+    // Sum of uncapped scores across three difficulties for this slot. The capped scores go into a separate total.
     s32 points;   // offset 0x0
     s32 percent;  // offset 0x4
 };

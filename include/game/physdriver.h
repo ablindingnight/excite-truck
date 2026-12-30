@@ -98,6 +98,7 @@ public:
     // Before throttleAdd is added: a ramp if gamePad, dthr or a digital binding is used, else deadzone and overshoot.
     f32 throttle;   // offset 0x20
     f32 throttleAdd;  // offset 0x24: second throttle input (throttle2 binding), added to throttle
+    // EBrake returns the raw sample, initially zero. The default e_brake binding is empty.
     f32 eBrakeInput;        // offset 0x28
     f32 steerDead;    // offset 0x2C: dead zone, option steer_dead_spot
     f32 steerOver;    // offset 0x30: overshoot (full output reached early), option steer_overshoot
@@ -116,15 +117,19 @@ public:
     // Either horn binding can set this. Fewer than 40 frames since pause forces it off.
     u8 hornHeld;         // offset 0x58
     u8 shiftHeld;         // offset 0x59: a shift button is down, so one press changes one gear
+    // Ordinary shifting samples either reverse button, both unbound by default. Free shift leaves this flag alone.
     u8 reverseHeld;         // offset 0x5A
+    // Help returns the last held state. The first 40 frames after a pause suppress the horn but leave help alone.
     u8 helpHeld;         // offset 0x5B
     u8 force_feedback_enabled;         // offset 0x5C: 0 until Init, then 1; gates UpdateRumbleEffects
+    // New press of the primary throttle binding. The secondary throttle and SetThrottle do not set this flag.
     u8 throttleJustPressed;         // offset 0x5D
     // The constructor and Init both set this byte to 1. No game code reads it.
     u8 b5E;         // offset 0x5E
     u8 pad5F;
     f32 nonlin;     // offset 0x60: steering curve strength 0 to 1, option nonlinear_steering
     f32 nonlin2;    // offset 0x64: second curve term, from the part of the option above 1
+    // Airlift returns the held sample. The arena respawn test short circuits because gAirliftEnabled stays zero.
     u8 airliftHeld;         // offset 0x68
     u8 pad69[0x6C - 0x69];
     // steer_left binding. A press decreases steer on the digital path. The axis path subtracts left from right.
@@ -135,6 +140,7 @@ public:
     DButton throttleButton;    // offset 0x8C
     // Button 2 in the US game. IsDigitalBrake tests this binding or gamePad. The fallback binding is empty.
     DButton brakingButton;    // offset 0x9C
+    // The e_brake binding starts empty. If bound, it supplies an axis value without the 0.2 held-button threshold.
     DButton eBrakeButton;    // offset 0xAC
     // Unbound in the US game. If Button 1 is missing, Update falls back to this binding and reads zero.
     DButton digThrottleButton;    // offset 0xBC
@@ -144,29 +150,47 @@ public:
     DButton throttle2Button;    // offset 0xDC
     // Unbound in the US game. Update reads zero for brakeAdd and skips the digital ramp.
     DButton braking2Button;    // offset 0xEC
+    // Primary reverse starts unbound. If held it skips alt_reverse. Free shift skips both tests.
     DButton reverseButton;    // offset 0xFC
+    // Unbound fallback for ordinary reverse. Free shift uses its own reverse binding.
     DButton altReverseButton;   // offset 0x10C
+    // First horn control tested. Even a held horn is suppressed for the first 40 frames after a pause.
     DButton hornButton;   // offset 0x11C
+    // The standard preset leaves horn2 empty. It shares the pause guard and is checked only if the first horn is up.
     DButton horn2Button;   // offset 0x12C
+    // Unused: never bound, and the player auto-shifts. Pressed, it would beat downshift and latch, even at max gear.
     DButton upshiftButton;   // offset 0x13C
+    // Unused: never bound, and the player auto-shifts. Pressed without upshift, it would shift down, as far as -1.
     DButton downshiftButton;   // offset 0x14C
     // No shipped clutch binding. Update would ramp a digital input up at 10 per second and down at 5.
     DButton clutchButton;   // offset 0x15C
+    // The help option is sampled as a held button. The player car detects the new press from successive samples.
     DButton helpButton;   // offset 0x16C
+    // The unbound airlift control is still polled. The player never enables the arena respawn check.
     DButton airliftButton;   // offset 0x17C
+    // If assigned, steer2_left subtracts after centering. It starts unbound and digital steering ignores it.
     DButton steer2LeftButton;   // offset 0x18C
+    // Unbound by default. Adds the step the left control subtracts before clamping secondary steering to [-1, 1].
     DButton steer2RightButton;   // offset 0x19C
+    // Unbound by default. The left sample reduces the look target before filtering. ReadControls ignores Look's result.
     DButton lookLeftButton;   // offset 0x1AC
+    // Unbound positive side of the look axis. The filtered target moves lookInput by at most four times dt per update.
     DButton lookRightButton;   // offset 0x1BC
+    // Sampled first for rear view. Mirror control can force it on. Both bindings start empty.
     DButton lookBackButton;   // offset 0x1CC
     // Six forward gear bindings. The last pressed slot found wins, then a pressed reverse binding overrides it.
     DButton freeG[6];  // offset 0x1DC
+    // Defaults to POV Right. Reverse overrides the forward buttons only in free shift, which defaults off.
     DButton freeRev;   // offset 0x23C
+    // A new view press posts event (0, 0) after mirror control and before the direction buttons.
     DButton viewButton;   // offset 0x24C
+    // Unbound by default. A new race_info press posts (2, 0) first and later presses can replace that ID.
     DButton raceInfoButton;   // offset 0x25C
+    // Unbound by default. A car_info press posts (1, 0) over race_info before mirror, view and direction checks.
     DButton carInfoButton;   // offset 0x26C
     // Holding mirror_control forces the rear view input. A new press also posts player button event 3.
     DButton mirrorControlButton;   // offset 0x27C
+    // The pitch_up axis is subtracted from pitch_down. Equal readings cancel before the driver reports pitch.
     DButton pitchUpButton;   // offset 0x28C
     DButton pitchDownButton;   // offset 0x29C
     DButton rollLeftButton;   // offset 0x2AC
