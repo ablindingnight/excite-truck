@@ -73,6 +73,7 @@ int PushMovieInfo(const char* name) {
 
 int PopSingleMovie(void) { return PopMovieStack(); }
 
+// Pops one pushed movie if present, then pushes "uisingle" even if the video file fails to load.
 void ReplaceWithSingleMovie(void) {
     PopSingleMovie();
     PushMovieInfo(gSingleMovieName);

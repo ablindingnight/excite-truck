@@ -18,6 +18,7 @@ struct LSeg {
     LSeg(void) {}
     LSeg(const ValVec3* p, const ValVec3* q) : a(*p), b(*q) {}
     f32 Length(void) const { return PSVECDistance(&a, &b); }
+    // Unused setter. Copies the two positions into a and b. The gate uses the two-pointer constructor.
     void Set(const ValVec3* p, const ValVec3* q) {
         a = *p;
         b = *q;

@@ -206,6 +206,7 @@ void SetupCameraOrientation(ValMatrix* cam, const ValVec3* eye, const ValVec3* t
     PSVECCrossProduct(&cam->rot.z, &cam->rot.x, &cam->rot.y);
 }
 
+// Copies the supplied camera into gRenderCamera and passes that copy to SetGxCamera.
 void SetRenderCamera(const ValMatrix* cam) {
     gRenderCamera = *cam;
     SetGxCamera(&gRenderCamera);
@@ -292,16 +293,19 @@ void Get2DViewMatrix(ValMatrix* m) {
 
 void GetRenderCamera(ValMatrix* out) { *out = gRenderCamera; }
 
+// Calls BindTexture with the supplied id and sets the render draw state to 2.
 void BeginTexturedDraw(int tex) {
     BindTexture(tex);
     gRenderDrawState = 2;
 }
 
+// Selects a light set for the frame, falling back to set 0 when full, then begins the textured draw.
 void BeginTexturedDrawWithMatrix(int tex, const ValMatrix* frame) {
     UseLightSetForFrame(frame);
     BeginTexturedDraw(tex);
 }
 
+// Selects the default light set before beginning the textured draw.
 void BeginTexturedDrawWorld(int tex) {
     UseDefaultLightSet();
     BeginTexturedDraw(tex);
@@ -354,6 +358,7 @@ void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int strip)
     gStripDrawOpen = gStripDrawOpen && !AddStripVertex(x, y, z, u, v, color, strip);
 }
 
+// Ends the triangle strip and returns to textured draw state 2.
 void EndStripDraw(void) {
     EndTriStrip();
     gRenderDrawState = 2;
@@ -385,11 +390,13 @@ int IsScreenPointVisible(const ValVec3* screen_point, f32 margin) {
 
 int IsOutsideScene(void) { return gRenderDrawState == 0; }
 
+// Begins a 2D draw with the weather texture and then selects draw state 3.
 void BeginWeatherDraw(int tex) {
     Begin2DDraw(tex);
     gRenderDrawState = 3;
 }
 
+// Switches to state 2 before textured draw cleanup restores any saved camera and leaves draw state 1.
 void EndWeatherDraw(void) {
     gRenderDrawState = 2;
     EndTexturedDraw();
@@ -600,6 +607,7 @@ f32 SetRenderLightScale(f32 scale) {
     return old;
 }
 
+// Stores the direction and current scale in GX light state and marks it dirty for the next update.
 void SetRenderLightDirection(const ValVec3* dir) {
     gRenderLightDir = *dir;
     ApplyRenderLightScale();

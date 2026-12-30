@@ -173,6 +173,7 @@ void LoadingActivate(void) {
     gLoadingSkipping = 0;
 }
 
+// Clears both the loading active flag and the skip flag.
 void LoadingStop(void) {
     gLoadingActive = 0;
     gLoadingSkipping = 0;
@@ -204,6 +205,7 @@ void GetTipKey(int idx, s32 type, char* buf, u32 size) {
     }
 }
 
+// Orthonormalizes the frame's rotation using positive Y as up, leaving its position alone.
 void OrthonormalizeFrame(ValMatrix* f) {
     RVec3 up(0.0f, 1.0f, 0.0f);
     OrthonormalizeBasis(f->rot, up);

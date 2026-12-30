@@ -172,6 +172,7 @@ void LocaleLoadGenesis(const char* name) {
     DebugPrint("genesis.res");
 }
 
+// Placeholder for a stripped date formatter. Only the format strings remain in the game.
 void LocaleFormatDate(char* buf, u32 size, int day, int month, int year) {
     SafeSprintf(buf, size, "%d/%d/%d", day, month, year);
     SafeSprintf(buf, size, "%d", year);
@@ -470,6 +471,7 @@ void LoadLanguageFile(int lang) {
     }
 }
 
+// Returns the localized text for the key, or "???" if the lookup returns null.
 const char* GetLocalizedString(const char* key) {
     const char* s = LookupLocalizedString(key);
     return s ? s : "???";

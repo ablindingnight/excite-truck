@@ -10,10 +10,12 @@
 
 class MemBuffer {
 public:
+    // Records the buffer size and allocates that many bytes.
     MemBuffer(s32 n) {
         size = n;
         data = new ("MemStream") u8[n];
     }
+    // Deletes the byte array and resets the recorded buffer size to zero.
     ~MemBuffer(void) {
         delete[] data;
         size = 0;
@@ -25,10 +27,12 @@ public:
 
 class MemStream {
 public:
+    // Attaches the stream to the supplied memory buffer at byte position zero.
     MemStream(MemBuffer* buffer) {
         buf = buffer;
         pos = 0;
     }
+    // Clears the buffer pointer and sets the position to 0x2BAD2BAD without freeing the buffer.
     ~MemStream(void) {
         buf = 0;
         pos = 0x2BAD2BAD;
@@ -53,21 +57,25 @@ void SetMemoryStreamPosition(MemStream* stream, s32 pos) { stream->pos = pos; }
 
 s32 GetStreamPosition(MemStream* stream) { return stream->pos; }
 
+// Copies one signed 32-bit value to the current buffer position and advances by its size.
 void WriteValueToStream(MemStream* stream, s32 v) {
     memcpy(stream->buf->data + stream->pos, &v, sizeof(v));
     stream->pos += sizeof(v);
 }
 
+// Copies the requested bytes into the stream buffer and advances the position by that count.
 void MemStreamWrite(MemStream* stream, const void* src, s32 bytes) {
     memcpy(stream->buf->data + stream->pos, src, bytes);
     stream->pos += bytes;
 }
 
+// Reads a signed 32-bit value into the output and advances the stream past it.
 void MemStreamReadS32(MemStream* stream, s32* out) {
     memcpy(out, stream->buf->data + stream->pos, sizeof(*out));
     stream->pos += sizeof(*out);
 }
 
+// Sets *out to the current byte in the buffer and advances by the requested byte count without copying.
 void MemStreamMap(MemStream* stream, void** out, s32 bytes) {
     *out = stream->buf->data + stream->pos;
     stream->pos += bytes;

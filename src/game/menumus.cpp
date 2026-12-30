@@ -272,6 +272,7 @@ void OnInterludeSongCut(void) {}
 // so the jump camera's calls change nothing.
 void SetRaceMusicPaused(u8 paused) { gRaceMusicPaused = paused; }
 
+// Stores the race music volume and immediately calls UpdateMusicVolume to apply the current fade.
 void SetRaceMusicVolume(f32 volume) {
     gRaceMusicVolume = volume;
     UpdateMusicVolume();

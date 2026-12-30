@@ -64,6 +64,7 @@ struct ModelPool {
         slots = new (kModelPoolTag) ModelSlot[count];
         time = 0;
     }
+    // Deletes the model slot array before deleting the load pool.
     ~ModelPool(void) {
         delete[] slots;
         delete loads;

@@ -150,6 +150,7 @@ static inline bool IsQueued(u32 type) {
 
 
 
+// Transforms a point by the frame's rotation and then adds the frame position.
 static inline void Transform(ValVec3* out, const ValVec3* in, const ValMatrix* frame) {
     MulVecM(out, in, &frame->rot);
     AddVec(out, out, &frame->pos);
@@ -1013,11 +1014,13 @@ BoneCmd* mrCreateTextureScrollCommand(f32 a, f32 b, f32 c) {
     return NewTextureScrollCmd(a, b, c);
 }
 
+// Creates a command with copies of the bone vectors and the extra words.
 BoneCmd* mrCreateBoneVectorWordCommand(int start, const ValVec3* bone_vectors, int n, int wstart, const u32* words,
                                        int word_count) {
     return NewBoneVectorCmdWithWords(start, bone_vectors, n, wstart, words, word_count);
 }
 
+// Enables model queueing and resets the surface node count.
 void BeginModelQueue(void) {
     gModelQueueing = 1;
     ClearSurfaceNodes();

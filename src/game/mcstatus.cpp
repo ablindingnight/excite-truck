@@ -45,6 +45,7 @@ namespace {
 // once it is clear (a custom layout clears it), left and right do. The other pair only silences the key sound.
 class McChoiceState : public UICustomControl {
 public:
+    // Defaults to accept and vertical navigation. A supplied dialog layout immediately switches to horizontal.
     McChoiceState(void) {
         accept = 1;
         vertical = 1;
@@ -101,6 +102,7 @@ public:
 // The save progress bar ("mem_bar.art").
 class MemBar : public UICustomControl {
 public:
+    // Stores the fill fraction and requests mem_bar.art. Only the unused ShowMsg path constructs this bar.
     MemBar(f32 fraction) {
         frac = fraction;
         art = gArtGet("mem_bar.art");
@@ -487,6 +489,7 @@ public:
 
 static MemCardDialogMgr gMemCardDialogs;
 
+// Returns 0 for all eight NAND dialogs. Each has a null check callback. A callback would have to return 1.
 int RunMemCardMenuCheck(int* p) {
     int (*check)(int* p) = gMemCardDialogMgr->cfg->check;
     return check && check(p) == 1;

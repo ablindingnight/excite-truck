@@ -133,6 +133,7 @@ void ResetMinWorldCar(int i) {
     ResetMassListCar(i, &m, 30.0f);
 }
 
+// Frees the mass list and resets the mini world body count to zero.
 void ShutdownMinWorld(void) {
     FreeMassList();
     gMinWorldBodyCount = 0;
@@ -150,6 +151,7 @@ void CreateMinWorldCar(void) {
     gMinWorldSlots[i].valid = 1;
 }
 
+// Sets the unread release flag and decrements the body count. Shutdown frees the mass list separately.
 void ReleaseMinWorld(void) {
     gMinWorldReleased = 1;
     gMinWorldBodyCount--;

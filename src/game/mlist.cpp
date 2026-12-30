@@ -154,6 +154,7 @@ static inline u8 CullPoint(const ValVec3& center, f32 radius) {
     }
     return gLastCullResult;
 }
+// Tests a copy of the sphere. Returns 0x81 and records depth on success, or 0 with the previous depth unchanged.
 static inline u8 Cull(const MLSphere* sphere) {
     MLSphere s = *sphere;
     return CullPoint(s.c, s.r);
@@ -390,11 +391,13 @@ void CalcMList(MList* list, int unused, const ValMatrix* mats, int n, f32 a, f32
 
 void ClearDrawnMList(void) { gDrawnMList = 0; }
 
+// Stores the matrix's light set ID in scratch slot i, or 0 if all 2048 sets are in use.
 void UpdateMatrixSlot(MList* m, int i, const ValMatrix* mtx) {
     RenderCtx* ctx = (RenderCtx*)gScratchBuffer;
     ctx->lightSets[i] = AddLightSet(mtx);
 }
 
+// Hides the specified piece by zeroing its visibility byte after the initial slot and both bounds arrays.
 void HideMListPiece(MList* list, int piece_index) {
     int k = list->b.n + list->a.n + piece_index + 1;
     ((RenderCtx*)gScratchBuffer)->vis[k] = 0;

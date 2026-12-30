@@ -48,6 +48,7 @@ MVec4 gMassListWork[0x100];
 s32 gMassListUpdatingCar = -1;
 
 
+// Checks that x, y and z are each between -100000 and 100000 inclusive.
 int IsPositionSane(const ValVec3* position) {
     return position->x >= -100000.0f && position->x <= 100000.0f && position->y >= -100000.0f &&
         position->y <= 100000.0f && position->z >= -100000.0f && position->z <= 100000.0f;
@@ -263,6 +264,7 @@ void ResetMassListCar(int car, const ValMatrix* mtx, f32 forward_speed) {
     lbl_8055E7A8 = 1;
 }
 
+// Copies the selected car's stored world position for wheel i into the output vector.
 void GetMassListWheelPos(int car, int i, ValVec3* out) {
     const ValVec3* p = &gContactSetLists[car].wheel[i];
     out->Set(p->x, p->y, p->z);

@@ -31,10 +31,12 @@ public:
     NullSound(void) { state = 3; }
     virtual ~NullSound(void) {}
     virtual int IsValid(void) { return 1; }
+    // Records the current millisecond reading and marks the null sound as playing.
     virtual void Play(void) {
         start = GetMilliseconds();
         state = 1;
     }
+    // Starts the null sound just like Play, with no separate loop flag or change to the timeout.
     virtual void PlayLooped(void) {
         start = GetMilliseconds();
         state = 1;

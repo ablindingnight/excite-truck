@@ -36,6 +36,7 @@ void InitFrontEndOptions(void) {
     InitDrivingOptions();
 }
 
+// Calls DebugPrint with the demo mode message and then runs MenuDoDemo.
 void HandleDemoMode(void) {
     DebugPrint("mmain: demo mode!");
     MenuDoDemo();
