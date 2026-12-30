@@ -49,6 +49,7 @@ EventType gEventTypes[] = {
     {0, NULL, NULL},
 };
 
+// Compares two track entries by name without regard to case for the track list sort.
 int CompareTracks(const void* a, const void* b) {
     return strcasecmp(((const TrackEntry*)a)->name, ((const TrackEntry*)b)->name);
 }
@@ -144,6 +145,7 @@ const char* GetSkillName(int skill) {
     }
 }
 
+// Returns the track list count. FreeTracks leaves it unchanged until the next load.
 int GetTrackCount(void) {
     return gTrackListData.count;
 }
@@ -168,10 +170,12 @@ const char* GetTrackName(int idx) {
     return "invalid";
 }
 
+// Returns the friendly name for a case-insensitive track match without checking for a failed lookup.
 const char* GetTrackFriendlyName(const char* name) {
     return gTrackListData.entries[FindTrack(name)].friendly_name;
 }
 
+// Returns the environment for a case-insensitive track match without checking for a failed lookup.
 const char* GetTrackEnviron(const char* name) {
     return gTrackListData.entries[FindTrack(name)].environment;
 }

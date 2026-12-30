@@ -62,6 +62,7 @@ void CollideVolumes(CollVolume* volume, CollVolume* other_volume) {
     }
 }
 
+// Calls Collide on each shape in the volume with the supplied static shape.
 void collide_static_shape_with_volume(CollShape* shape, CollVolume* volume) {
     CollideShapes(volume, shape);
 }

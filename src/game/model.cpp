@@ -1021,10 +1021,12 @@ BoneCmd* mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n
     return NewBoneVectorCmd(start, bone_vectors, n);
 }
 
+// Creates a bone matrix command that copies the requested frames starting at the supplied bone index.
 BoneCmd* NewBoneFrameCmd(int start, const ValMatrix* bone_frames, int n) {
     return NewBoneMatrixCmd(start, bone_frames, n);
 }
 
+// Builds a texture scroll command from a, b and the reciprocal of c squared.
 BoneCmd* mrCreateTextureScrollCommand(f32 a, f32 b, f32 c) {
     return NewTextureScrollCmd(a, b, c);
 }
@@ -1059,10 +1061,12 @@ void DrawModelPriority(int pri) {
     }
 }
 
+// Draws texture priority 9 and then clears the surface nodes.
 void mrDrawFinalPriority(void) {
     DrawModelPriority(9);
 }
 
+// Sets the mirrored drawing flag that reverses the choice of front or back face culling.
 void SetModelMirrored(u8 on) {
     SetDrawMirrored(on);
 }
@@ -1154,6 +1158,7 @@ void mrSetWaterWavePeriod(f32) {
     drSetWaterWavePeriod();
 }
 
+// Ignores the wave amplitude and calls the empty drSetWaterWaveAmplitude function.
 void mrSetWaterWaveAmplitude(f32) {
     drSetWaterWaveAmplitude();
 }

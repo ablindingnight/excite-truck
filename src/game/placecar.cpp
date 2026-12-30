@@ -262,14 +262,17 @@ void PlaceCarInStartSlot(Respawn* respawn, int slot, int carType) {
     }
 }
 
+// Places the car at the supplied line position with the requested side offset and no extra rotation.
 void PlaceCarAtLinePos(CarPlace* placement, const ILPos* line_pos, f32 side) {
     CalculateCarPositionAndDirection(placement, line_pos, side, 0.0f);
 }
 
+// Places the car with a side offset at a distance wrapped by the line length, with no extra rotation.
 void PlaceCarAtLineOffset(CarPlace* placement, CenterLine* follower, f32 side, f32 dist) {
     PlaceCarAlongLine(placement, follower, 0, side, dist, 0.0f);
 }
 
+// Places the car using distance from the line start and the supplied side offset, with no extra rotation.
 void PlaceCarOnLine(CarPlace* placement, CenterLine* follower, f32 side, f32 dist) {
     PlaceCarAlongLine(placement, follower, 1, side, dist, 0.0f);
 }

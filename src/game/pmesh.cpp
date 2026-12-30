@@ -37,6 +37,7 @@ struct PTri {
 
 
 
+// Returns a writable pointer to the triangle's stored normal.
 static inline ValVec3* TriNormal(PTri* triangle) {
     return &triangle->n;
 }

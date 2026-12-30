@@ -293,6 +293,7 @@ void FreeReplayPktBuffers(void) {
     }
 }
 
+// Reports playback finished when the next frame reaches the recorded count or the arena finish delay has elapsed.
 int IsPlaybackFinished(void) {
     return gPhysicsFrame + 1 >= gRecordedFrameCount || HasArenaFinishDelayElapsed();
 }
@@ -488,6 +489,7 @@ void HybridDriver::Stop(void) {
 // Ground surface types 0 and 1 count as road: they suppress the off-road driver warning.
 enum RoadSurface { kRoadSurface0, kRoadSurface1 };
 
+// Unused road warning test. Accepts surface 0 or 1. The driver warning switch stays off.
 int is_road_surface(int surface) {
     return surface == kRoadSurface1 || surface == kRoadSurface0;
 }
@@ -503,6 +505,7 @@ static inline void SetReverse(Recorder* recorder, u8 reverse) { CurPkt(recorder)
 static inline void SetHelp(Recorder* recorder, u8 help) { CurPkt(recorder).help = help; }
 static inline void SetAirlift(Recorder* recorder, u8 airlift) { CurPkt(recorder).airlift = airlift; }
 static inline void SetHorn(Recorder* recorder, u8 horn) { CurPkt(recorder).horn = horn; }
+// Stores the throttle press flag in the current replay packet's one-bit field.
 static inline void SetThrottleJustPressed(Recorder* recorder, u8 throttle_just_pressed) {
     CurPkt(recorder).throttle_just_pressed = throttle_just_pressed;
 }
@@ -652,10 +655,12 @@ void HybridDriver::UpdateControls(void) {
 int Recorder::Reverse(void) {
     return buf->reverse != 0; }
 
+// Maps the current packet's throttle byte from 0 through 255 to a value from 0 to 1.
 f32 Recorder::Throttle(void) {
     return PadRange(buf->throttle, 0.0f, 255.0f, 0.0f, 1.0f);
 }
 
+// Maps the current packet's brake byte from 0 through 255 to a value from 0 to 1.
 f32 Recorder::Brake(void) {
     return PadRange(buf->brake, 0.0f, 255.0f, 0.0f, 1.0f);
 }
@@ -898,6 +903,7 @@ void PlayerDriver::SetCar(CarBody* car) {
     index = car->index;
 }
 
+// Clears the player's input pointer on destruction. HybridDriver deletes the recorder separately.
 PlayerDriver::~PlayerDriver(void) {
     input = 0;
 }
@@ -1332,6 +1338,7 @@ f32 Recorder::Look(void) {
 void Recorder::SetRumbleC(f32 a, f32 b) {
     src->SetRumbleC(a, b); }
 
+// Forwards strength, turn and coefficient to the driver. The controller's rumble B output routine is empty.
 void Recorder::SetRumbleB(f32 strength, f32 turn, f32 coefficient) {
     src->SetRumbleB(strength, turn, coefficient);
 }
@@ -1351,10 +1358,12 @@ f32 Recorder::ClutchEngagement(void) {
     return PadRange((u8)((b & 0xF0) | ((b >> 4) & 0xF)), 0.0f, 255.0f, 0.0f, 1.0f);
 }
 
+// Maps the current packet's roll byte from 0 through 255 to the range -1 to 1.
 f32 Recorder::Roll(void) {
     return PadRange(buf->roll, 0.0f, 255.0f, -1.0f, 1.0f);
 }
 
+// Maps the current packet's pitch byte from 0 through 255 to the range -1 to 1.
 f32 Recorder::Pitch(void) {
     return PadRange(buf->pitch, 0.0f, 255.0f, -1.0f, 1.0f);
 }
@@ -1368,6 +1377,7 @@ f32 Recorder::EBrake(void) {
     return PadRange((u8)(((b << 4) & 0xF0) | (b & 0xF)), 0.0f, 255.0f, 0.0f, 1.0f);
 }
 
+// Maps 16-bit steering from the current packet to the range -3 to 3 and ignores speed.
 f32 Recorder::Steer(f32 speed) {
     return PadRange(buf->steer, 0.0f, 65535.0f, -3.0f, 3.0f);
 }
@@ -1394,6 +1404,7 @@ void PlayerDriver::Update(void) {
 // 0x20: a human drives this car.
 u32 PlayerDriver::Flags(void) { return 0x20; }
 
+// Adds the impulse to the player's accumulated jolt regardless of the contact point, kind or other object.
 void PlayerDriver::OnImpulse(const RVec3* impulse, const RVec3* at, int kind, u8* other) {
     jolt += *impulse;
 }

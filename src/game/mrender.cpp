@@ -340,6 +340,7 @@ void EndTexturedDraw(void) {
     gRenderCameraSaved = 0;
 }
 
+// Draws colored triangles in index order, passing the index count as the number of vertices to emit.
 void mrDrawIndexedColorTriangles(const void* vertices, int vertex_count, const u16* idx, int index_count) {
     DrawColVtxTriangles(vertices, vertex_count, idx, index_count);
 }
@@ -354,6 +355,7 @@ int BeginStripDraw(int prim) {
     return 0;
 }
 
+// Adds a vertex once BeginStripDraw has set the flag. AddStripVertex returns zero and EndStripDraw leaves it set.
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int strip) {
     gStripDrawOpen = gStripDrawOpen && !AddStripVertex(x, y, z, u, v, color, strip);
 }
@@ -491,6 +493,7 @@ int TestSphereVisibilityDepth(const ValVec3* center, u8* clip, f32* depth, f32 r
     return 1;
 }
 
+// Tests sphere visibility without depth output. Sets a supplied clip byte to 1 even if the sphere is rejected.
 int TestSphereVisibility(const ValVec3* center, u8* clip, f32 radius) {
     return TestSphereVisibilityDepth(center, clip, NULL, radius);
 }
@@ -508,6 +511,7 @@ void PushCameraDepthScale(f32 scale) {
     SetupCameraProjection(near * scale, far * scale, gCameraProjection.fov);
 }
 
+// Rebuilds the projection from the saved near and far distances and the most recently recorded field of view.
 void RestoreCameraProjection(void) {
     SetupCameraProjection(gCameraProjection.near, gCameraProjection.far, gCameraProjection.fov);
 }
@@ -765,6 +769,7 @@ DrawListWrapper* CreateMrDrawList(int maxVertices) { return new ("mrDrawList") D
 
 void DeleteMrDrawList(DrawListWrapper* draw_list) { delete draw_list; }
 
+// Adds a vertex to the draw list and updates the bounding sphere used to test visibility.
 void AddMrDrawListVertex(DrawListWrapper* draw_list, int color, int strip, f32 x, f32 y, f32 z, f32 u, f32 v) {
     draw_list->Add(color, strip, x, y, z, u, v);
 }

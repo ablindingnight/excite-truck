@@ -8,12 +8,14 @@
 
 u8 gRepChunkData[0xC];
 
+// Registers the 12-byte Rep0 memory card chunk at version zero with no callback.
 void RepInit(void) {
     AddMemCardChunk('Rep0', 0, gRepChunkData, sizeof(gRepChunkData), 0);
 }
 
 void RepShutdown(void) {}
 
+// Returns zero for the unused unlock menu. The rating ignores the registered Rep0 data.
 int RepGetRating(void) {
     return 0;
 }

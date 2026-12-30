@@ -571,6 +571,7 @@ void SnowSystem::Update(void) {
     lastDir = cam.rot.z;
 }
 
+// Limits a snow grid cell's right or bottom edge to the supplied screen extent.
 static inline int ClipGridEdge(s32 limit, int edge) {
     return MinI(limit, edge);
 }

@@ -276,9 +276,11 @@ int CompareAngleRefs(const void* a, const void* b) {
     return (s32)(*pa - *pb);
 }
 
+// Returns a pointer to the lower longitude endpoint at index 2 for the alternate window or 0 otherwise.
 static inline f32* AngleLo(AngleRef* angle_ref) {
     return angle_ref->alt ? &angle_ref->track->longitudes[2] : &angle_ref->track->longitudes[0];
 }
+// Returns a pointer to the upper longitude endpoint at index 3 for the alternate window or 1 otherwise.
 static inline f32* AngleHi(AngleRef* angle_ref) {
     return angle_ref->alt ? &angle_ref->track->longitudes[3] : &angle_ref->track->longitudes[1];
 }
@@ -881,6 +883,7 @@ int IsStrictlyBetween(f32 x, f32 a, f32 b) {
     return a > x && x > b;
 }
 
+// Tests whether x lies between a and b in either order, including both endpoints.
 int IsBetweenInclusive(f32 x, f32 a, f32 b) {
     return x == a || x == b || IsStrictlyBetween(x, a, b);
 }
@@ -1313,6 +1316,7 @@ void camera_car(CamRec* camera, int ci) {
 // Saving the edited camera set (dead in the shipped build; only its strings remain).
 void SaveCameraFiles(const char* qrs, const char* val, const char* txt);
 
+// Unused camera save wrapper retained for its filenames qcamera3.qrs, qcamera3.val and camera3.txt.
 static void SaveCameras(void) {
     SaveCameraFiles("qcamera3.qrs", "qcamera3.val", "camera3.txt");
 }

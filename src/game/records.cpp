@@ -31,6 +31,7 @@ inline s32 Records::GetScore(int i, int level, u8* best) {
     return score[level][i];
 }
 
+// Unused score lookup. The display flag stays clear and gRecords stays null. Ties would count as best.
 s32 CheckIfScoreIsBest(int i, int level, u8* best) {
     return gRecords->GetScore(i, level, best);
 }

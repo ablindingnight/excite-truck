@@ -240,6 +240,7 @@ int CompareOptionItems(const void* a, const void* b) {
     return d;
 }
 
+// Sorts option items by section and then by the first 19 characters of the name, ignoring case.
 void SortOptionItems(void) {
     qsort(gOptionsFilePtr->items, gOptionsFilePtr->count, sizeof(OptItem), CompareOptionItems);
 }

@@ -512,6 +512,7 @@ void PhysDriverUpdate(f32 dt) {
     }
 }
 
+// Treats steering as digital if gamePad is set or either steering binding is digital.
 int PhysDriver::IsDigitalSteer(void) {
     return gamePad || IsDigitalBinding(&steerLeftButton) || IsDigitalBinding(&steerRightButton);
 }
@@ -765,10 +766,12 @@ f32 PhysDriver::Roll(void) { return rollInput; }
 
 int PhysDriver::LookBack(void) { return lookBackHeld; }
 
+// Reports digital braking when gamePad is set or the primary brake binding is digital.
 int PhysDriver::IsDigitalBrake(void) {
     return gamePad || IsDigitalBinding(&brakingButton);
 }
 
+// Reports digital throttle when gamePad is set or the primary throttle binding is digital.
 int PhysDriver::IsDigitalThrottle(void) {
     return gamePad || IsDigitalBinding(&throttleButton);
 }

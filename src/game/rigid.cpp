@@ -143,6 +143,7 @@ void RigidBody::AddForceAt(const RVec3& f, const RVec3& at) {
     }
 }
 
+// Adds the supplied torque vector to the rigid body's accumulated torque.
 void RigidBody::AddTorque(const RVec3& t) {
     AddVec3(&torque, torque, t);
 }
@@ -424,6 +425,7 @@ s32 RigidBody::FillPacket(RPacket* packet) {
     return 0x20;
 }
 
+// Applies the hit force at the contact point through AddForceAt, which also accounts for torque.
 void RigidBody::OnHit(const RVec3* applied_force, const RVec3* at, int kind, void* c) {
     AddForceAt(*applied_force, *at);
 }

@@ -305,6 +305,7 @@ inline void MatPlacer::InitializeFromConfig(ValueNode* node, int index) {
     this->index = index;
 }
 
+// Initializes a material layer from its configuration node and records its layer index.
 inline MatPlacer::MatPlacer(ValueNode* node, int i) {
     InitializeFromConfig(node, i);
 }
@@ -451,6 +452,7 @@ void DrawSetPlacer(SetPlacer* placer) {
     }
 }
 
+// Returns the number of layer pointers in use.
 int LayerList::Count(void) {
     return this->count;
 }
@@ -510,6 +512,7 @@ inline void MatPlacer::Draw(void) {
     }
 }
 
+// Returns the address of the indexed MatPlacer pointer without checking the index.
 MatPlacer** LayerList::At(int i) {
     return &this->data[i];
 }

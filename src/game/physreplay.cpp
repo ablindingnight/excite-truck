@@ -181,10 +181,12 @@ u32 FramePool::GetFirstIndex(void) { return head; }
 
 u32 FramePool::GetLastIndex(void) { return GetPrevIndex(tail); }
 
+// Unused packet playback helper. Returns the next frame index, wrapping to zero at capacity.
 u32 FramePool::GetNextIndex(u32 i) {
     return (i + 1 < capacity) ? i + 1 : 0;
 }
 
+// Unused packet playback helper. Returns the previous frame index, wrapping zero to capacity minus one.
 u32 FramePool::GetPrevIndex(u32 i) {
     return (i != 0) ? i - 1 : capacity - 1;
 }
@@ -252,14 +254,17 @@ void Replay::UnlockHandles(s32 time) {
     pool.heap->Unlock(handle);
 }
 
+// Unused packet playback test. Requires an enabled Replay and a nonzero pool count. Equal indices count as capacity.
 int Replay::HasFrames(void) {
     return pool.GetCount() && enabled;
 }
 
+// Unused packet playback helper. Returns the timestamp at the frame pool head.
 s32 Replay::GetStartTime(void) {
     return pool.GetFrame(pool.GetFirstIndex())->time;
 }
 
+// Unused packet playback helper. Returns the timestamp of the slot before the tail, wrapping if needed.
 s32 Replay::GetEndTime(void) {
     return pool.GetFrame(pool.GetLastIndex())->time;
 }
@@ -268,6 +273,7 @@ int Replay::IsAtEnd(s32 time) { return time >= GetEndTime(); }
 
 ReplayFrame* Replay::GetFrame(u32 i) { return pool.GetFrame(i); }
 
+// Unused packet playback helper. Returns the next frame slot with wraparound and no replay end check.
 ReplayFrame* Replay::GetFrameAfter(u32 i) {
     return pool.GetFrame(pool.GetNextIndex(i));
 }
@@ -304,6 +310,7 @@ void InterpolateHeaderPacket(PhysStats* header, const HeaderPacket* from, const 
     header->bounce_z = LerpScaleFirst(Unpack(from->bounce_z, -4.0f, 4.0f), Unpack(to->bounce_z, -4.0f, 4.0f), t);
 }
 
+// Unused packet playback helper. Copies unk0 and lap, then blends driven wheel speed and both bounce components.
 void ApplyReplayHeaderBlend(const HeaderPacket* from, const HeaderPacket* to, f32 t) {
     InterpolateHeaderPacket(GetPhysStats(), from, to, t);
 }

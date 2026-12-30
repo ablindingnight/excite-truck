@@ -75,6 +75,7 @@ NamedCam* gDefaultCam;
 NamedCam* gHouseNamedCam;
 s32 gNamedCamCount;
 
+// Accepts only camera modes 4, 5, 6, 9 and 23 for the return to the car camera.
 int IsCameraModeAllowed(int mode) {
     return mode == 4 || mode == 5 || mode == 6 || mode == 9 || mode == 23;
 }

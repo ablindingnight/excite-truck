@@ -331,6 +331,7 @@ void WriteGartSetTable(SimpleArray<GartSet>* elements, int file) {
     FilePrintf(file, "end\r\n");
 }
 
+// Unused overlay editor helper. Maps a to c and b to d without clamping or checking for a zero input span.
 f32 RemapRange(f32 a, f32 b, f32 c, f32 d, f32 x) {
     return Lerp(c, d, InvLerp(a, b, x));
 }
@@ -901,6 +902,7 @@ void Layout::BuildEditRects(void) {
     edit_rect->r.h = 15.0f;
 }
 
+// Copies the overlay layout name with SafeStrCopy using the supplied capacity and ignores pad.
 void copy_overlay_layout_name(char* dest, const char* src, int capacity, int pad) {
     SafeStrCopy(dest, src, capacity);
 }
@@ -1022,6 +1024,7 @@ inline OverlayCmd::OverlayCmd(ILayout* source_layout, ValueNode* node) {
     boxes = ReadCommandArray<BoxCmd>(node, "box_cmd");
 }
 
+// Creates an overlay command from the description without taking ownership of the supplied layout.
 IOverlayCmd* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc) {
     return new ("OverlayLayoutCmd") OverlayCmd(layout, desc);
 }

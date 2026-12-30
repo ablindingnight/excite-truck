@@ -395,6 +395,7 @@ void InitializeOrbitParameters(int n, const CarDef* cars, const RaceOpts* race) 
     gOrbitBoostBounds = 0;
 }
 
+// Initializes the orbit ramps and sets wander between minus and plus crazyWid with a random cycle of 8 to 15.
 OrbitCarState::OrbitCarState(void) : sf(gOrbitConfigParams.setSpeed), lane(0.4f) {
     wander.Set(-gOrbitConfigParams.crazyWid, gOrbitConfigParams.crazyWid, GetRandomFloatInRange(3, 8.0f, 15.0f));
 }

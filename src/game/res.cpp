@@ -481,6 +481,7 @@ static void ResCacheSets(void) {
     DebugPrint("uicar.res");
 }
 
+// Unused cache report retained for its format string. DebugPrint would produce no output here.
 static void ResCacheReport(const char* name, s32 bytes, s32 ms, f32 kps) {
     DebugPrint("rescache: %s: copied %d bytes in %d ms (%.1f K/s)", name, bytes, ms, kps);
 }
@@ -866,6 +867,7 @@ void ForEachResourceInSet(int (*cb)(ResEntry*, u32, ResourceSet*, void*), void* 
 
 int ReleaseResource(void* res) { return DecrementResourceReference(res, 0, 0); }
 
+// Drops a reference, calls the optional callback at zero and returns false for a missing entry or nonzero count.
 int ReleaseResourceWithCallback(void* p, void (*cb)(void*, void*), void* arg) {
     return DecrementResourceReference(p, cb, arg);
 }
@@ -1156,10 +1158,12 @@ void AsyncResourceSet::operator delete(void* p) {
     }
 }
 
+// Creates an asynchronous resource set with the buffer size rounded up to a multiple of 0x800 bytes.
 AsyncResourceSet* CreateAsyncResourceSet(s32 size, const char* name) {
     return new ("arsb") AsyncResourceSet(size, name);
 }
 
+// Restarts loading the named resource set and returns whether a load started.
 int RestartAsyncResourceSet(AsyncResourceSet* resource_set, const char* name) {
     return resource_set->Reload(name);
 }

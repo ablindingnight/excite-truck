@@ -113,6 +113,7 @@ struct CarLapTable {
             }
         }
     }
+    // Allocates a lap result table and stores its pointer in the specified car slot.
     void CreateLapTable(int i) {
         t[i] = new ("LapResultTable") LapResultTable;
     }

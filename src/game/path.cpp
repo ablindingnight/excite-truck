@@ -178,6 +178,7 @@ int PathFollower::GetSegment(PathKey** from, PathKey** to, f32* frac) {
     return 0;
 }
 
+// Linearly interpolates all three position components between the path keys, leaving rotation untouched.
 static inline void LerpPos(ValMatrix* m, const PathKey* a, const PathKey* b, f32 f) {
     m->pos = RVec3(Lerp(a->pos.x, b->pos.x, f), Lerp(a->pos.y, b->pos.y, f), Lerp(a->pos.z, b->pos.z, f));
 }

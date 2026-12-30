@@ -544,6 +544,7 @@ void DrawPaTestPrompt(void) {
 // Not referenced in the final game; kept for their strings.
 static void DrawWaitingForOthers(void) { DrawPlayerMessageBox("Other players are still racing", 0); }
 
+// Unused prompt formatter retained for its string. Puts the button before the action in the caller's buffer.
 static void DrawPressPrompt(char* buf, const char* button, const char* action) {
     sprintf(buf, "Press  %s  to  %s", button, action);
 }
@@ -692,6 +693,7 @@ void IntroOverlay::Draw(void) {
     gOverlaySet.players[gRaceInfo->player].active->Draw();
 }
 
+// Forwards the key event to the player's active overlay and returns its result.
 int IntroOverlay::HandleKey(int player, u32 type, int key) {
     return gOverlaySet.players[player].active->HandleKey(player, type, key);
 }
@@ -794,6 +796,7 @@ int ResultsOverlay::HandleMenuKey(int player, u32 type, int key) {
     return handled;
 }
 
+// Clamps the overlay slide fraction to the range from zero to one.
 static inline f32 Clamp01(f32 x) {
     return Clamp(x, 0.0f, kOverlayFullScale);
 }

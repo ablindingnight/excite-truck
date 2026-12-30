@@ -86,6 +86,7 @@ PSys::PSys(int nPart, int nStick, int nAnchor, int nLink) {
 
 PSys::~PSys(void) { delete[] mem; }
 
+// Adds the supplied vector to the destination in place.
 static inline void AddTo(RVec3* out, const RVec3* v) {
     AddVec3(out, *out, *v);
 }
@@ -270,10 +271,12 @@ void PSysBegin(void) {}
 
 void PSysEnd(void) {}
 
+// Creates a particle system with the requested particle, stick and anchor capacities and no link capacity.
 PSysObj* CreatePSysObj(int nPart, int nStick, int nAnchor) {
     return new ("ppsys") PSysObj(nPart, nStick, nAnchor, 0);
 }
 
+// Creates a particle system sized by the description's vertex, edge, pin and link counts.
 PSysObj* CreatePSysObjFromDesc(const PSysDesc* desc) {
     return new ("ppsys") PSysObj(desc->nVerts, desc->nEdges, desc->nPins, desc->nLinks);
 }
@@ -352,6 +355,7 @@ static inline void SetBodyVelocity(PSys* sys, const RVec3* vel, const RVec3* cen
     }
 }
 
+// Sets each panel particle's previous position from linear velocity and rotation about the center.
 void SetPanelVelocity(PSys* sys, const RVec3* vel, const RVec3* center, const RVec3* avel) {
     SetBodyVelocity(sys, vel, center, avel);
 }

@@ -660,6 +660,7 @@ PickupCounts CollectPickups(int player) {
 
 void EnablePickupGroups(int id) { gPickupObjManager->EnableGroups(id); }
 
+// Disables all pickup groups with the supplied id.
 void DisablePickupGroups(int id) {
     gPickupObjManager->DisableGroups(id);
 }
@@ -790,6 +791,7 @@ inline int CoinBoxPickupMaker::Make(ValueNode* node, PickupObjMan* manager, cons
     return 1;
 }
 
+// Accepts names beginning with star or coin, ignoring case.
 inline int SinglesPickupMaker::Match(const char* name) {
     return strncasecmp(name, "star", 4) == 0 || strncasecmp(name, "coin", 4) == 0;
 }

@@ -133,6 +133,7 @@ TextElem* GetDash(int player, int i) {
     return gRacingOverlays[player]->layout->Find(name);
 }
 
+// Looks up the lap_body_0 text element in the specified player's racing layout.
 TextElem* GetLapBody(int player) {
     return gRacingOverlays[player]->layout->Find("lap_body_0");
 }
@@ -146,6 +147,7 @@ TextElem* GetLapBody1(int player) {
     }
 }
 
+// Draws the player's lap counter with a minimum lap of one and the total number hidden.
 void DrawPlayerLapCounter(int player, int lap, int total) {
     DrawLapCounter(gRacingOverlays[player]->layout, MaxI(1, lap), total, 0);
 }

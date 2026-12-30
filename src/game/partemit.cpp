@@ -268,6 +268,7 @@ void ParseEmitterChunk(ChunkRef* chunk_ref, ValueNode* node) {
     }
 }
 
+// Packs the three color components multiplied by 255 as red, green and blue with alpha 255.
 static inline u32 PackEmitterColor(const ValVec3& color) {
     return ARGB(0xFF, 255.0f * color.x, 255.0f * color.y, 255.0f * color.z);
 }

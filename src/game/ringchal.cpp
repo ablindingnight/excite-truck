@@ -1206,6 +1206,7 @@ inline void Arena::DrawModels(void) {
     }
 }
 
+// Draws the arena's active models and those still fading out after a set becomes inactive.
 inline void RingChalMaster::DrawModels(void) {
     arena.DrawModels();
 }
@@ -1230,6 +1231,7 @@ inline void RingChalMaster::DrawReplayOverlay(int view) { DrawOverlay(view); }
 inline int RingChalMaster::GetOverlayFlags(int p) { return 0x1408; }
 
 
+// Reports completion only after the green flag has started, the arena is done and the master is inactive.
 inline int RingChalMaster::IsDone(void) const {
     return HasGreenFlagStarted() && arena.done && !active;
 }

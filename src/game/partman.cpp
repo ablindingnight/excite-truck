@@ -995,6 +995,7 @@ void PartSys::DrawAnimated(Particle* particle, int n) {
 }
 
 
+// Computes the particle light fraction as one minus shade plus shade times the scaled Y offset from the origin.
 static inline f32 ParticleLightFraction(const ValVec3& v, const ValVec3& origin, f32 inv, f32 shade) {
     return 1.0f - shade * (1.0f - inv * (v.y - origin.y));
 }
