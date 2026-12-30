@@ -521,7 +521,8 @@ public:
     int column, iconOffset;      // 0x25C
 };
 
-// ColorRect selects the supplied canvas and passes the widget's rectangle and color to FillCanvasRect.
+// No construction site found in game code. DrawCanvas selects the supplied canvas and fills with the color,
+// passing rectW and rectH as x1 and y1.
 class ColorRect : public UIWidget {  // no constructor in widgets.cpp
 public:
     virtual void DrawCanvas(void* context);

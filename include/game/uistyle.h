@@ -28,7 +28,7 @@ struct UIStyleInputFields {
     // button_x would shift the picture on frame 1, but InitUIStyle leaves button_art null.
     // button_y would be added to py on frame 1. The null button_art skips that draw.
     float button_x, button_y;
-    // On frame 1, a nonnegative ext_art requests a picture at px plus the current picture's width.
+    // For art sets, frame 1 requests the picture at px + current picture width if ext_art as an int is nonnegative.
     unsigned long ext_art;
 };
 // The bits of alignment_flags, here and in the text flags the style passes on: horizontal, then vertical. (The names are
