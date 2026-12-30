@@ -15,6 +15,7 @@ public:
     virtual void Unlock(int offset);
     virtual void Reset(void);
     virtual int vf1C(void);
+    // Owned byte array. Addr adds the requested byte offset directly, with no bounds check.
     u8* buf;   // offset 0x4
     s32 size;  // offset 0x8
 };

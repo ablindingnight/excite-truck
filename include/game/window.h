@@ -75,8 +75,11 @@ public:
     gxCanvas canvas_storage;       // offset 0xC
     UIWidget* widgets[256];    // offset 0x30
     s32 count;               // offset 0x430
+    // Optional callback on the active window during the result loop. Mapped dialogs use it to poll for a result.
     void (*update)(Window* w);  // offset 0x434
+    // Optional callback invoked without arguments after the window has opened its widgets.
     void (*open)(void);      // offset 0x438
+    // Optional callback passed this window before the widgets close in reverse order.
     void (*close)(Window* w);  // offset 0x43C
     void (*fade)(int phase, f32* times, f32 t);  // offset 0x440: times[0] fades in, times[1] out
     // Below 0.9 alpha this callback can change a copy of the context for one visible widget's draw.

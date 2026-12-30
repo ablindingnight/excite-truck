@@ -125,12 +125,14 @@ typedef struct Bundle8011 {
 
 // One decoded stream feeding a voice: callbacks plus a ring buffer of decoded samples (0x17C bytes).
 typedef struct StreamTrack {
+    // Track callback tested before fetching a buffer. AX Ready can mix data itself and always returns zero.
     s32 (*IsActive)(struct StreamTrack *t);                    // 0x00
     s32 (*GetBuffer)(struct StreamTrack *t, u8 **dst, u32 *len); // 0x04
     void (*Commit)(struct StreamTrack *t, u32 len);            // 0x08
     void (*SetVolume)(struct StreamTrack *t, s32 volume);     // 0x0C
     void (*SetPan)(struct StreamTrack *t, s32 pan);           // 0x10
     void (*SetPaused)(struct StreamTrack *t, s32 paused);      // 0x14
+    // Optional track callback given 1 or 0 for the sound request. AX returns the resulting playing flag.
     s32 (*Run)(struct StreamTrack *t, s32 run);                // 0x18
     // Closes track output on setup failure or shutdown. BinkClose releases the audio decoder separately.
     void (*Close)(struct StreamTrack *t);                      // 0x1C
@@ -154,7 +156,9 @@ typedef struct StreamTrack {
     s32 deadline;    // 0x48
     u32 fillTarget;  // 0x4C  bytes to keep buffered
     u8 pad50[0x54 - 0x50];
+    // AX mixes only when available bytes exceed one chunk. Ready returns zero before the generic deadline test.
     u32 minimum;     // 0x54
+    // BinkOpen replaces a zero mask with -1. AX Ready returns zero, so the generic transfer never uses this mask.
     s32 blockMask;   // 0x58
     s32 dirty;       // 0x5C  set when the voices ran dry (silence was written)
     s32 unk60;       // 0x60
@@ -178,6 +182,7 @@ typedef struct StreamTrack {
     u32 curRate;     // 0xA0
     // AX opens at 0x7FFF. The power-curve volume callback is installed but never called here.
     s32 volume;      // 0xA4
+    // Left gain for voice 0 stays at 0x67F8. AX installs Pan as SetPan, but nothing calls it here.
     s32 panL;        // 0xA8
     // Right gain stays at 0x67F8. Mono uses it on voice 0 and stereo on voice 1. No game call changes pan.
     s32 panR;        // 0xAC
@@ -216,6 +221,7 @@ typedef struct BinkFile8011 {
     u8 *bufEnd;                   // 0x54 ring end
     u8 *bufTail;                  // 0x58 next byte to fill
     u32 dontClose;                // 0x5C
+    // Base added to both read offsets. The game opens by path, so this stays zero. Only supplied DVD info sets it.
     u32 startOfs;                 // 0x60
     // SetInfo stores the header size field plus 8 bytes. Reads subtract filePos and buffering subtracts bufPos.
     u32 fileSize;                 // 0x64

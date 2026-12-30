@@ -7,6 +7,7 @@
 #include "game/animslot.h"
 // AnimPoint's sprite, size and color. Draw skips sprite -1 and passes size as the model element mask.
 struct PointSlot : AnimSlot {
+    // Model handle, or -1 to skip drawing. DrawModelMasked takes the size field as its element mask.
     s32 sprite;     // offset 0x34
     s32 size;       // offset 0x38
     u32 color;      // offset 0x3C

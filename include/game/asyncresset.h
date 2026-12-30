@@ -40,13 +40,16 @@ struct ResTocHeader {
     u32 version;     // offset 0x0
     u32 size;        // offset 0x4
     u32 createTime;  // offset 0x8
+    // Entry count in the unused editor reload header. ReloadFile would read entries only if both counts match.
     u32 count;       // offset 0xC
     u32 loadSize;    // offset 0x10
 };
 
 // Table-of-contents header followed by the inline array of ResEntry records.
 struct ResToc {
+    // External TOC version. When the resource needs swapping, GetToc swaps this word and requires zero.
     u32 version;          // offset 0x0
+    // External TOC size field. GetToc requires 0x14 on the byte-swap path before fixing the entries.
     u32 size;             // offset 0x4
     // Checked against the set creation time. A mismatch triggers GamePanic. The terrain editor reload path is unused.
     u32 createTime;       // offset 0x8
@@ -60,10 +63,14 @@ struct ResToc {
 // On-disc 'RST0' archive header for a .res resource set.
 struct ResSetHeader {
     u32 magic;         // offset 0x0 ('RST0')
+    // Resource set header size in bytes. Validation requires 0x34 after the header words are swapped.
     u32 headerSize;    // offset 0x4
+    // Resource set format version. Validation requires 8 before checking the header and file sizes.
     u32 version;       // offset 0x8
     u32 flags;         // offset 0xC (1: TOC in the library)
+    // File size recorded in the set header. A caller-supplied size of zero skips the comparison.
     u32 fileSize;      // offset 0x10
+    // Creation time used to match the set to its external table of contents. A mismatch triggers GamePanic.
     u32 createTime;    // offset 0x14
     // File offset of the loaded part of the set. Add an entry offset to get the start of that resource in the file.
     s32 baseOffset;    // offset 0x18

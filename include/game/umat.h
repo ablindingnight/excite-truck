@@ -32,6 +32,7 @@ struct SetPlacer;
 struct UMat {
     void Free(void);
 
+    // Name from the material node. Both the graphics material and the set placer are looked up by this string.
     const char* name;  // offset 0x0
     // Material found by set name. Supplies active ground layers and surface types. The editor dropdown is unused.
     GMat* material;            // offset 0x4

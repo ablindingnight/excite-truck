@@ -647,6 +647,7 @@ public:
     OptionValue* provider;  // 0x248
     gArtSet* background;            // 0x24C
     gArtSet* marker;                // 0x250
+    // Marker width subtracted from the slider width for drawing. The matching pointer drag calculation is unused.
     int markerWidth;             // 0x254
     float savedFrac;             // 0x258
 };
@@ -707,6 +708,7 @@ public:
     int count;                   // 0x258
     int first, second, arrow_y;    // 0x25C
     char text[0x50];             // 0x268
+    // Owned array of pointers into the supplied list of consecutive strings. The strings stay in the original buffer.
     const char** choices;        // 0x2B8
     // Window menu cursor. A matching token lets the control handle keys and gives its canvas a black background.
     int* focus;                  // 0x2BC
@@ -846,6 +848,7 @@ public:
     int rate;                    // 0x254
     bool negative;               // 0x258
     unsigned char gap259[3];
+    // Track image whose height sets the minimum slider height. Draw uses it. The DrawCanvas path is unused.
     gArtSet* background;            // 0x25C
     gArtSet* marker;                // 0x260
     int oldX, oldY, oldWidth, oldHeight;  // 0x264
@@ -928,6 +931,7 @@ public:
     gArtSet* marker;                // 0x24C
     // Exclusive upper bound. Right stops at maximum - 1, which fills the bar. Pointer dragging is inactive.
     int minimum, maximum;        // 0x250
+    // Stays zero. No queued pointer press starts a drag, so motion and release cannot change the slider value.
     bool dragging;               // 0x258
     unsigned char gap259[3];
     // Pointer to the current menu ID. A token match selects the slider art and lets keys step the integer value.
@@ -956,6 +960,7 @@ public:
     CircleList(struct UIDesc* desc, void* list);
     virtual ~CircleList(void);
     virtual void Draw(void);
+    // Strings arranged around the circle. The widget measures and draws column zero of the used rows.
     StringList* list;            // 0x244
     GTextFont* font;             // 0x248
     unsigned int color;          // 0x24C
@@ -1187,6 +1192,7 @@ public:
     // Elapsed seconds at the last draw or construction. The difference drives the blend and rotation when textured.
     float rate, stamp;           // 0x258
     UIContext* asset;            // 0x260
+    // Direction of the color blend. A step past either end clamps the blend and reverses direction.
     bool increasing;             // 0x264
     // blend rises and falls between zero and one. Alpha is 0.3 plus 0.7 times blend, with rate in seconds per fade.
     float blend, angle;          // 0x268
@@ -1264,6 +1270,7 @@ public:
     // Model name passed to Load. A name longer than 31 characters keeps differing from the saved copy.
     char lastName[32];           // 0x248
     MenuCustomView* target;      // 0x268
+    // Set for a ModelView created by the widget. Only then does the destructor delete the target.
     unsigned char owned;         // 0x26C
     unsigned char pad26D[3];
     int viewX, viewY, viewWidth, viewHeight;  // 0x270: the widget's place in screen pixels

@@ -16,6 +16,7 @@ struct WeatherDef {
     f32 fogStart;    // offset 0xC
     f32 fogStop;     // offset 0x10
     f32 fogDensity;  // offset 0x14
+    // Set when the fog node supplies the weather settings. Gates fog setup and the later clearing of the GX fog range.
     u8 hasFog;       // offset 0x18
     int Clear(void) { return night == 0 && precip == 0; }  // dry daylight (sunflare)
 };

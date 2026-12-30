@@ -6,6 +6,7 @@
 // Base pose and terrain-hint slot shared by animated world objects.
 struct AnimSlot {
     ValMatrix pose;  // offset 0x0
+    // Draw state hint copied to the animation flags. Car effects copy it and terrain chunks read it as the ground hint.
     s16 hint;        // offset 0x30
 };
 

@@ -38,7 +38,9 @@ public:
     s16 Flags(void);
 
     AnimFrame frame;  // offset 0x4
+    // Byte offset assigned by PhysicsAddMessage. Update adds it to the draw state buffer to find this object's slot.
     s32 offset;       // offset 0x34
+    // Starts with the initial animation flags. Set replaces the entire value with the incoming slot hint.
     s16 flags;        // offset 0x38
 };
 

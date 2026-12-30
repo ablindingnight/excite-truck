@@ -47,6 +47,7 @@ struct NearCar {
             other = 0;
         }
     }
+    // Pair used to compute relative motion. Proximity checks use its close flag and prediction uses its time.
     Pair* pair;  // offset 0x0
     V2 rel;      // offset 0x4
     // Pair velocity relative to this car. Prediction uses x sideways and y for the gap ahead.
@@ -266,6 +267,7 @@ public:
                                 V2* cur_pos, V2* cur_dir, ILPos* cur_il, f32* speed, V2* pos);
     void TargetLineAhead(f32 ahead, V2* pos, f32* speed, f32* lateral_offset);
 
+    // Staggers lost-time and disabled-state checks by car. They run when the low seven bits are zero.
     s32 tick;              // offset 0x4
     Aim aim;               // offset 0x8
     // Counterclockwise turn test. A 1 selects a negative pit offset and a -2 ft threshold for the passing nudge.
@@ -278,24 +280,29 @@ public:
     IdealFollower* ideal;  // offset 0x164
     Followers lines;       // offset 0x168
     Times times;           // offset 0x1D4
+    // Whether the previous check found no grounded wheels. Only the transition into the air records a new start time.
     u8 wasAirborne;        // offset 0x208
+    // Sideways shift to the last obstacle gap. With no gap, a share fading to zero over 0.9 s is still applied.
     f32 obstacle_offset;              // offset 0x20C
     s32 step;              // offset 0x210: an AiStep
     // Step saved on entering kAiStepStuck if this is 2. The default recovery phase restores it and resets this to 2.
     s32 nextStep;          // offset 0x214
     // Stuck step entry time. Phases change at 0.1 and 1 second. Either rear wheel off the ground overrides the phase.
     f32 stepTime;          // offset 0x218
+    // Reset clears this value and later sets it to 1.0. No read of the value appears in the game sources.
     f32 f21C;              // offset 0x21C
     Wander wander;         // offset 0x220
     Controls ctl;          // offset 0x23C
     // Rises by 0.1 below 2 when actual and requested steer signs differ. Clamped to 0 through 1 for reducing steer.
     f32 steerDamp;         // offset 0x248
+    // Wheel lock copied from the car body. Divides the steering correction in both forward and reverse.
     f32 wheel_lock;              // offset 0x24C
     // Set when avoidance weight exceeds 0.05, making f254 decay. The zero follow budget leaves tail weight at zero.
     u8 onOffsetLine;       // offset 0x250
     // Starts at 0. Decays by 0.98 squared on the offset line or rises by 0.01 to 1. Only the update reads it.
     f32 f254;              // offset 0x254
     f32 f258;              // offset 0x258
+    // Pit line interpolation weight. Outside grid mode an active pit step adds half the frame time per update.
     f32 pitBlend;          // offset 0x25C
     // Pit step 1 approaches the pit line. Step 2 cuts throttle and applies half brake, then sleeps below 1 mph.
     s32 pitStep;           // offset 0x260
@@ -324,7 +331,9 @@ public:
     f32 hitBrake;          // offset 0x2A8
     char name[8];          // offset 0x2AC
     s32 f2B4;              // offset 0x2B4
+    // Grid lane offset applied along the side of the driving line when computing the start target.
     f32 startLane;         // offset 0x2B8
+    // Time to blend from the lane offset to the normal target. The weight is the elapsed fraction squared.
     f32 startBlend;        // offset 0x2BC
     f32 finish_side;              // offset 0x2C0
     // Chase target index. Reset sets -1 and the debug bit needed to pick a rival stays clear.
