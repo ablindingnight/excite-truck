@@ -291,6 +291,7 @@ int ShedPanel(CarBody* car, s32 part, const ValVec3* off, const ValVec3* lo, con
     return 0;
 }
 
+// Decrements the panel volume count and deletes the panel's particle system.
 PanelVol::~PanelVol(void) {
     gPanelVolCount--;
     DeletePSysObj(strip);

@@ -769,6 +769,7 @@ void HybridDriver::SwitchActive(IDriver* next) {
 
 IDriver* HybridDriver::GetPlayerDriver(void) { return player; }
 
+// Unused packet size query. Player and AI both inherit the zero-byte default, so their sum is zero.
 int HybridDriver::GetPacketSize(const u8* packet) {
     int size = player->GetPacketSize(packet);
     return size + ai->GetPacketSize(packet + size);
@@ -853,6 +854,7 @@ void PlayerDriver::Connect(void) {
 void Recorder::SetThrottle(f32 throttle) {
     src->SetThrottle(throttle); }
 
+// Forwards the original gear and stores (gear + 1) in the packet's three-bit field.
 void Recorder::SetGear(s32 gear) {
     src->SetGear(gear);
     buf->gear = gear + 1;
@@ -890,6 +892,7 @@ void PlayerDriver::Init(CarBody* car, CarDesc* desc) {
 s32 Recorder::OptionSection(void) {
     return src->OptionSection(); }
 
+// Stores the car body pointer and copies the car's index into the player driver.
 void PlayerDriver::SetCar(CarBody* car) {
     body = car;
     index = car->index;
@@ -1342,6 +1345,7 @@ int Recorder::Airlift(void) {
 s32 Recorder::Gear(void) {
     return buf->gear - 1; }
 
+// Repeats the high four bits of the pedals byte in both nibbles and maps the result to clutch engagement from 0 to 1.
 f32 Recorder::ClutchEngagement(void) {
     u8 b = buf->pedals;
     return PadRange((u8)((b & 0xF0) | ((b >> 4) & 0xF)), 0.0f, 255.0f, 0.0f, 1.0f);
@@ -1358,6 +1362,7 @@ f32 Recorder::Pitch(void) {
 int Recorder::ThrottleJustPressed(void) {
     return buf->throttle_just_pressed != 0; }
 
+// Repeats the low nibble of the pedals byte in both halves and maps the byte to handbrake input from 0 to 1.
 f32 Recorder::EBrake(void) {
     u8 b = buf->pedals;
     return PadRange((u8)(((b << 4) & 0xF0) | (b & 0xF)), 0.0f, 255.0f, 0.0f, 1.0f);

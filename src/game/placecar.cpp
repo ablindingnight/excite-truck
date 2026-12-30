@@ -188,6 +188,7 @@ void BuildOrthonormalBasis(ValMatrix* m, const ValVec3* up, const V2* direction)
 // Distance from the start mark to the first start slot (half the 20-unit slot spacing).
 const f32 kFirstSlotOffset = 10;
 
+// Writes the 2D point a plus k times v, one coordinate at a time.
 static inline void Add2(V2* o, const V2* a, const V2* v, f32 k) {
     o->x = a->x + v->x * k;
     o->y = a->y + v->y * k;

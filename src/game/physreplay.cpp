@@ -113,17 +113,20 @@ static inline f32 ReplayFraction(u32 packed_fraction) {
     return f;
 }
 
+// Unused replay header decoder. Clamps packed_fraction / 65535 to [0, 1] and blends lo to hi for bounce.
 static inline f32 Unpack(u32 packed_fraction, f32 lo, f32 hi) {
     const f32 f = ReplayFraction(packed_fraction);
     return Lerp(lo, hi, f);
 }
 
+// Unused packet playback helper. Maps the clamped replay fraction to wheel speed from -300 to 300.
 static inline f32 UnpackWheelSpeed(u32 packed_fraction) {
     const f32 f = ReplayFraction(packed_fraction);
     return kReplayWheelSpeedMin + f * kReplayWheelSpeedSpan;
 }
 
 
+// Unused replay header blend. Multiplies b minus a by t before adding a.
 static inline f32 LerpScaleFirst(f32 a, f32 b, f32 t) {
     b = t * (b - a);
     return a + b;
@@ -363,6 +366,7 @@ void ResetPhysReplay(void) {
     gReplayEventArgument = 3;
 }
 
+// Calls DebugPrint and allocates a disabled Replay. Enabling it after the race leaves packet playback off.
 void CreateReplay(void) {
     DebugPrint("replay: done creating");
     gPhysicsReplay = new ("ReplayPacketQueue::recording") Replay;

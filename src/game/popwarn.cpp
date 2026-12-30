@@ -132,6 +132,7 @@ class PadWait : public UICustomControl {
 public:
     PadWait(s32 channel) { chan = channel; }
     virtual ~PadWait(void) {}
+    // Samples the Nunchuk and sets a two-second timer. Countdown starts after removal and Enter can end it early.
     virtual void Enter(void) {
         timer = 2.0f;
         nunchukAttached = HasNunchuk(chan);

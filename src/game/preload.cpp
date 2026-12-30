@@ -11,6 +11,7 @@
 Preloader* gPreloadList;
 u8 gPreloadersLoaded;
 
+// Inserts this preloader at the head of the global list, linking it to the previous head.
 Preloader::Preloader(void) {
     next = gPreloadList;
     gPreloadList = this;

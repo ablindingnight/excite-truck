@@ -289,11 +289,13 @@ const StripTable gCoinStripNames = {{
 }};
 
 
+// Returns the straight-line distance between two boundary points using their x and y coordinates.
 static inline f32 Dist(const BoundPt* a, const BoundPt* b) {
     V2C d(b->x - a->x, b->y - a->y);
     return sqrt(Len2(d.x, d.y));
 }
 
+// Tests whether the name starts with coin_strip, ignoring case.
 inline int CoinStripPickupMaker::Match(const char* name) {
     const char* p = "coin_strip";
     return strncasecmp(name, p, strlen(p)) == 0;
@@ -662,6 +664,7 @@ void DisablePickupGroups(int id) {
     gPickupObjManager->DisableGroups(id);
 }
 
+// Tests whether the name starts with coin_box, ignoring case.
 inline int CoinBoxPickupMaker::Match(const char* name) {
     const char* p = "coin_box";
     return strncasecmp(name, p, strlen(p)) == 0;
@@ -827,6 +830,7 @@ inline int SinglesPickupMaker::Make(ValueNode* node, PickupObjMan* manager, cons
     return 1;
 }
 
+// Tests whether the name starts with poop, ignoring case.
 inline int PoopPickupMaker::Match(const char* name) {
     const char* p = "poop";
     return strncasecmp(name, p, strlen(p)) == 0;

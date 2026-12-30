@@ -672,6 +672,7 @@ void SnowSystem::Move(f32 turn, const ValMatrix* cam, const ValVec3* d) {
     count = out - pts;
 }
 
+// Copies one snow point into the next array slot and increments the point count.
 void SnowSystem::Add(const ValVec3* p) {
     pts[count] = *p;
     count++;
@@ -721,6 +722,7 @@ RainSystem::RainSystem(int n, int view_index) {
     Reset();
 }
 
+// Releases the rain texture and deletes the array of rain points.
 RainSystem::~RainSystem(void) {
     gxForgetTexture(tex);
     delete[] pts;
@@ -827,6 +829,7 @@ void RainSystem::Move(const ValVec3* d) {
     count = out - pts;
 }
 
+// Copies one rain point into the next array slot and increments the point count.
 void RainSystem::Add(const ValVec3* p) {
     pts[count] = *p;
     count++;
@@ -903,6 +906,7 @@ Mist::Mist(ValueNode* node) {
     }
 }
 
+// Releases the mist texture and deletes its point array.
 Mist::~Mist(void) {
     gxForgetTexture(tex);
     delete[] pts;

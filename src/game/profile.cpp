@@ -304,6 +304,7 @@ void RefreshProfileSlotIcons(void) {
 }
 
 
+// Accepts a nonempty profile slot immediately. For an empty slot, returns the result of the creation prompt.
 int ValidateProfileCreation(int slot) {
     return !IdentIsSlotEmpty(slot) || ShowYesNoDialogWithPoll(GetLocalizedString("Profile:TITLE"),
                                                               GetLocalizedString("Profile:CONFIRM_CREATE"), 0);

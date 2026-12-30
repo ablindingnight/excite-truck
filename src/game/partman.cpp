@@ -429,6 +429,7 @@ void ClearPartSysList(SysList* systems) { systems->count = 0; }
 
 void ClearSysList(SysList* systems) { systems->count = 0; }
 
+// Appends the particle system pointer at the current count, then increments the list count.
 void AddToPartSysList(SysList* systems, PartSys* sys) {
     systems->items[systems->count] = sys;
     systems->count++;
@@ -698,6 +699,7 @@ PartSys::PartSys(const PartParams* params, const char* tex) {
 
 inline Particle::Particle(void) {}
 
+// Releases the particle texture before deleting the particle array.
 PartSys::~PartSys(void) {
     gxForgetTexture(tex);
     delete[] parts;

@@ -45,6 +45,7 @@ PhobNode* AllocPhobNode(void) {
     return 0;
 }
 
+// Pushes the node onto the front of the free list without releasing its storage.
 void FreePhobNode(PhobNode* n) {
     n->next = gFreePhobNodes;
     gFreePhobNodes = n;

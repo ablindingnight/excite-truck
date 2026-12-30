@@ -507,6 +507,7 @@ CollVolume* CreatePhobOfType(BodyDesc* message, s32 pos) {
     return p;
 }
 
+// Forwards the ray, hit outputs and filter to PhysCollideCheckRay with the active physics object list and count.
 int CheckRayActivePhobs(const RVec3* from, const RVec3* to, RVec3* hit, RVec3* n, s32* tri, CollVolume** body,
                         int (*filter)(s32)) {
     return PhysCollideCheckRay(from, to, hit, n, tri, body, gActivePhobs, gActivePhobCount, filter);
@@ -686,6 +687,7 @@ int GetPhysicsTicksToRun(PhysClock* clock) {
     return n;
 }
 
+// Returns current microseconds minus the clock base advanced by 16683 microseconds per elapsed physics frame.
 s64 GetPhysClockDeviation(PhysClock* clock) {
     s64 e = clock->base + (s64)(gPhysicsFrame - clock->frame) * 16683;
     return GetMicroseconds() - e;
@@ -766,6 +768,7 @@ void SwapCarControllers(int a, int b) {
     SetCarSetupType(b, ka);
 }
 
+// Stores the indexed world morph weight and sends the same value to the height field.
 void SetWorldMorphWeight(int i, f32 weight) {
     gWorldMorphWeights[i] = weight;
     SetHeightMorphWeight(i, weight);
@@ -1104,6 +1107,7 @@ void PhobPrint(const char* fmt, ...) {}
 
 void PhobPrintPlayer(s32 pad, const char* fmt, ...) {}
 
+// Packs hi and lo into the upper and lower 16 bits of the player's event id and increments the event count.
 void PostPlayerButtonEvent(int i, u32 hi, u32 lo) {
     gPlayerButtonEvents[i].id = (hi << 16) | (u16)lo;
     gPlayerButtonEvents[i].count++;

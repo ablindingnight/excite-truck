@@ -476,6 +476,7 @@ void ReloadCameraStats(void) {
 
 RVec3 GetTvCameraAngles(TvCamera* tv) { return RVec3(DegToRad(tv->ex.x), DegToRad(tv->ex.y), DegToRad(tv->ex.z)); }
 
+// Converts the TV camera field of view to radians and clamps it to the TV camera limits.
 f32 GetTvCameraFov(TvCamera* tv) {
     f32 x = MinF(gTvCameraMaxFov, DegToRad(tv->fov));
     return MaxF(x, gTvCameraMinFov);
@@ -1176,6 +1177,7 @@ void InitCamCycles(void) {
     LoadCamera3Val();
 }
 
+// Rebuilds TV camera regions for the event, preserves the centerline mode and sets the last type to 0x12.
 void ResetTvCamera(void) {
     ReloadCameraStats();
     gLastTvCameraType = 0x12;

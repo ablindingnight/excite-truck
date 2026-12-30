@@ -301,6 +301,7 @@ s32* GetPhysicsSeed(void) { return &gPhysicsSeed; }
 
 void PausePhysics(void) { gPhysicsPauseRequest = kPauseReqPause; }
 
+// Requests resume and calls an empty AI hook. The task drops the request if a playing replay is finished.
 void ResumePhysics(void) {
     gPhysicsPauseRequest = kPauseReqResume;
     OnAiPhysicsResumed();
@@ -519,11 +520,13 @@ void FadeToPhysicsRestart(void) {
     }
 }
 
+// Starts a fade that requests race end on completion. The immediate resume request replaces FadeOut's pause.
 void FadeOutAndEndRace(void) {
     FadeOut(request_race_end_after_fade);
     ResumePhysics();
 }
 
+// Unused interlude fade. Requests resume now and again when the callback starts the fade-in.
 void FadeOutAndResumePhysics(void) {
     FadeOut(ResumePhysicsAndFadeIn);
     ResumePhysics();
@@ -596,6 +599,7 @@ int UpdateFadeAlpha(void) {
     return a;
 }
 
+// Sets fade alpha to 255 and state to 3. IsPhysFaderActive treats this opaque state as inactive.
 void SetPhysFaderOpaque(void) {
     gPhysFader.alpha = 255;
     gPhysFader.state = 3;

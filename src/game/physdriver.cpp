@@ -631,6 +631,7 @@ PhysDriver* GetOrCreatePhysDriver(int i) {
     return gPhysDrivers[i];
 }
 
+// Stores the channel as the button's pad and clears its latch.
 DButton::DButton(s32 channel) {
     pad = channel;
     latched = 0;
@@ -662,6 +663,7 @@ void PhysDriver::SetRumbleB(f32 a, f32 b, f32 c) {
     rumB[2] = c;
 }
 
+// Stores both rumble inputs. Only the first affects remote strength. SetRemoteRumble ignores the second.
 void PhysDriver::SetRumbleC(f32 a, f32 b) {
     rumC[0] = a;
     rumC[1] = b;
@@ -701,6 +703,7 @@ s32 PhysDriver::Gear(void) { return gear; }
 
 void PhysDriver::SetGear(s32 requested_gear) { gear = requested_gear; }
 
+// Clamps the supplied throttle to the range from zero to one and stores it.
 void PhysDriver::SetThrottle(f32 throttle_input) {
     throttle_input = Clamp(throttle_input, 0.0f, 1.0f);
     throttle = throttle_input;

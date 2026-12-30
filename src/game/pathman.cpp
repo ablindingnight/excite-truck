@@ -84,6 +84,7 @@ namespace {
 
 class PathMan : public Updatable, public ConsoleCmd {
 public:
+    // Registers this object as the global path manager with no clients yet.
     PathMan(void) {
         gPathMan = this;
         count = 0;

@@ -455,6 +455,7 @@ static inline void BoxPush(PSys* sys, const ValMatrix* box_frame, const RVec3& h
     }
 }
 
+// Passes the particle range, box velocity and optional center and push outputs to BoxPush. Ignores spin.
 void PSys::PushFromBox(const ValMatrix* box_frame, const RVec3& half, const RVec3& vel, const RVec3& spin, int first,
                        int last, RVec3* center, RVec3* push) {
     BoxPush(this, box_frame, half, vel, first, last, center, push);
