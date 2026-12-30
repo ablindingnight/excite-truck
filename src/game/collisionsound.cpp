@@ -97,6 +97,7 @@ struct SoundMessage {
     RVec3 position;
     float amplitude;
 
+    // Stores code, position and gain for a collision sound replay message. The recording function is empty.
     SoundMessage(int code, RVec3 p, float gain) : position(p), amplitude(gain) {
         type = code;
     }
@@ -314,6 +315,7 @@ CollisionSoundManager::~CollisionSoundManager(void) {
         delete[] pools[i].items;
 }
 
+// Resets all 16 collision history entries by clearing both shapes and setting each start time to -5.
 void CollisionSoundManager::ResetHistory(void) {
     ClearEntries();
 }

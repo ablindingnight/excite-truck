@@ -352,6 +352,7 @@ void DrawBoostAreas(void) {
     }
 }
 
+// Returns the stored number of boost areas.
 inline int BoostAreaArray::Count(void) const {
     return this->count;
 }
@@ -382,6 +383,7 @@ void RenderBoostArea(BoostArea* area, u32 color) {
     }
 }
 
+// Returns a pointer to the indexed boost area without checking the index.
 inline BoostArea* BoostAreaArray::At(int i) {
     return &this->data[i];
 }
@@ -421,6 +423,7 @@ void BoostMan::Restart(void) {
     }
 }
 
+// Requires boostTime above 0.001 and driveBoostActive. Step separately tests for an increase in boost time.
 static inline int Boosting(const CarBody* rec) {
     return rec->IsBoosting() && rec->driveBoostActive;
 }

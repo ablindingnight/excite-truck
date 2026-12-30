@@ -169,6 +169,7 @@ inline CarSound::CarSound(CarBody *vehicle) {
     this->is_magical_car = (FindVehicle(vehicle->def.vehicle)->flags >> 2) & 1;
 }
 
+// Creates a CarSound for the supplied vehicle and returns it through the CarSoundBase interface.
 CarSoundBase* CreateCarSound(CarBody* vehicle) {
     return new ("carsnd") CarSound(vehicle);
 }
@@ -464,10 +465,12 @@ void CarSound::PlayWaterSink() {
         waterSink->Play();
     }
 }
+// Empty virtual sound method with no caller in this build.
 void CarSound::vf34() {
 
 }
 
+// Queues the sound. For a non-magical car, Update can stop a prior play first and clears the request on Play.
 void CarSound::QueueInvulnerableSound() {
     startPending = 1;
 }

@@ -56,6 +56,7 @@ void DAVMap::Add(s32 driver, s32 vehicle) {
     vehicles[num_vehicles++] = vehicle;
 }
 
+// Always disables the vehicle-based driver color choice in this build.
 BOOL UseVehicleColors(void) {
     return 0;
 }
@@ -95,10 +96,12 @@ BOOL ListContains(s32 id, s32* list, int n) {
     return 0;
 }
 
+// Tests whether the vehicle id occurs among the map's recorded vehicles.
 BOOL MapHasVehicle(s32 id, DAVMap* map) {
     return ListContains(id, map->vehicles, map->num_vehicles);
 }
 
+// Tests whether the driver id occurs among the map's recorded drivers.
 BOOL MapHasDriver(s32 id, DAVMap* map) {
     return ListContains(id, map->drivers, map->num_drivers);
 }
@@ -180,6 +183,7 @@ void BuildAIMap(DAVMap* map, int n, DAVMap* players) {
     }
 }
 
+// Returns true only when the player count is exactly one.
 BOOL IsSinglePlayer(void) {
     return GetNumPlayers() == 1;
 }
@@ -322,14 +326,17 @@ void BuildReversedMap(DAVMap* out, s32 event, const DAVMap* src) {
     }
 }
 
+// Unused command handler. Parses the racer override with atoi. Zero disables it and player count sets the minimum.
 void SetForcedRacers(const char* arg) {
     gForcedRacers = atoi(arg);
 }
 
+// Unused command handler. Copies the fallback chassis name into 64 bytes. The track can supply its own name.
 void SetForceChassis(const char* arg) {
     SafeStrCopy(gForceChassis, arg, sizeof(gForceChassis));
 }
 
+// Unused command handler. Ignores its argument and sets gUseDefaultColors to 1. Nothing reads the flag.
 void SetDefaultColors(const char* arg) {
     gUseDefaultColors = 1;
 }

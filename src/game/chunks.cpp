@@ -239,6 +239,7 @@ Chunks* CreateChunkSystem(ValueNode* node, int type, const char* base, int inst,
     }
 }
 
+// Calls the chunk factory with a null value node and forwards the type, base, instance and remap.
 Chunks* CreateDefaultChunkSystem(int type, const char* base, int inst, const char* remap) {
     return CreateChunkSystem(0, type, base, inst, remap);
 }
@@ -595,6 +596,7 @@ static inline void LoadChunkModels(s32* models, s32& numModels, const char* base
     }
 }
 
+// Loads up to eight numbered terrain chunk models with an optional texture remap, stopping at the first gap.
 void TerrainChunks::LoadModels(const char* base, int inst, const char* remap) {
     LoadChunkModels(models, numModels, base, inst, remap);
 }
@@ -728,6 +730,7 @@ void WoodChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int groundFlags, 
     count++;
 }
 
+// Loads up to eight numbered wood chunk models with an optional texture remap, stopping at the first gap.
 void WoodChunks::LoadModels(const char* base, int inst, const char* remap) {
     LoadChunkModels(models, numModels, base, inst, remap);
 }

@@ -140,6 +140,7 @@ void Corner::Hit(RigidBody* body) {
     }
 }
 
+// Sets the corner's velocity to zero on all three axes.
 void Corner::Stop(void) {
     vel = RVec3(0.0f, 0.0f, 0.0f);
 }

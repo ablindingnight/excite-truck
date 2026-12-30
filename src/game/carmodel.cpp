@@ -488,10 +488,12 @@ void CarModel::DrawEfxMesh(void) {
     }
 }
 
+// Requests the shared model draw with pass 1 skipped. Only model index zero runs the draw loop.
 void CarModel::Draw(void) {
     DrawModels(1);
 }
 
+// Requests the shared model draw with pass 0 skipped. Only model index zero runs the draw loop.
 void CarModel::DrawSecondPass(void) {
     DrawModels(0);
 }

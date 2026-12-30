@@ -342,6 +342,7 @@ int IsCrushPositionClear(const V2& p) {
 // Whether the car is a player's ('PCAR') rather than the AI's.
 int IsPlayerCar(int id) { return (u32)GetRaceCarRec(id)->type == 'PCAR'; }
 
+// Returns the 2D point found by interpolating both coordinates from a to b with fraction t.
 static inline V2 LerpV(const V2* a, const V2* b, f32 t) {
     return V2C(Lerp(a->x, b->x, t), Lerp(a->y, b->y, t));
 }
@@ -480,6 +481,7 @@ int CalculateKillRating(int killer, int victim) {
     return r;
 }
 
+// Creates a CrushSubTaskMgr tied to this CrushMaster and returns it through the base interface.
 CSubTaskMgr* CrushMaster::CreateDeityTaskMgr(void) {
     return new ("subtaskmgr") CrushSubTaskMgr(this);
 }

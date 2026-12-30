@@ -199,6 +199,7 @@ float sqrt_float_value(double x);  // sqrtf wrapper (out of line in the original
 static inline f32 ScalarAbs(f32 v) {
     return abs_float_value(v);
 }  // a by-value wrapper the game needs.
+// Returns sqrt_float_value of the solver input without a separate range check.
 static inline f32 SolverSqrt(f32 v) {
     return sqrt_float_value(v);
 }  // same shape; NOT game/sqrtf.h's SqrtF ((f32)sqrt) - port trap

@@ -812,6 +812,7 @@ void ResetCameraMountSelection(s32 mount_index) {
     ResetGroundHint(gCamGroundHint);
 }
 
+// Allows push shake in camera modes 4, 5, 6, 8, 9 and 23.
 int IsPushShakeCamMode(int mode) {
     return mode == 4 || mode == 5 || mode == 6 || mode == 8 || mode == kCamChaseView || mode == 23;
 }

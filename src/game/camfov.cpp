@@ -55,6 +55,7 @@ void SetupCameraLookAt(const ValVec3& pos, const ValVec3& target, CamRec* cr, co
     Orthonormalize(&cr->pose);
 }
 
+// Accepts camera modes 4, 5, 6, 8 and 23 for chase camera transitions.
 int IsCameraModeValid(int mode) {
     return mode == 4 || mode == 5 || mode == 6 || mode == 8 || mode == 23;
 }
@@ -411,6 +412,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     }
 }
 
+// Blends t with its square using a as the weight of the squared term, without clamping.
 f32 EaseQuadratic(f32 t, f32 a) {
     return (1.0f - a) * t + a * Sq(t);
 }

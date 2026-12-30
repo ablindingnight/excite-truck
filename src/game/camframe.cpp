@@ -53,6 +53,7 @@ void CalculateCameraMatrix(ValMatrix* out, const ValVec3& eye, const ValVec3& ta
     OrthonormalizeBasis(out->rot, up);
 }
 
+// Builds the camera pose matrix from the eye, target and up vector.
 void AimCamera(const ValVec3& eye, const ValVec3& target, CamRec* cam, const ValVec3& up) {
     CalculateCameraMatrix(&cam->pose, eye, target, up);
 }

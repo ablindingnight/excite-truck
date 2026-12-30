@@ -737,6 +737,7 @@ void FreeDeity(void) {
     }
 }
 
+// Caches the utility center line's total length for car ranking.
 void StoreCenterLineLength(void) {
     gCenterLineLength = GetUtilCenterline()->line->total;
 }
@@ -1061,6 +1062,7 @@ void NotifyDeityCarContact(CarBody* a, CarBody* b, const RVec3* point, const RVe
     }
 }
 
+// Forwards reset and start to the indexed car. The only caller passes zero for reset and the placement's start.
 void ResetCarCenterLines(int i, int reset, IdealPoint* start) {
     gDeityProxyList[i].ResetCenterLines(reset, start);
 }

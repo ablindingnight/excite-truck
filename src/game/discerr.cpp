@@ -181,6 +181,7 @@ static void QueueReset(void) {
     OSReport("drQueueReset!");
 }
 
+// Unregisters the VI post-retrace callback by installing a null pointer.
 void ClearPostRetraceCallback(void) {
     VISetPostRetraceCallback((VIRetraceCallback)NULL);
 }

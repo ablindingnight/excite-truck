@@ -21,6 +21,7 @@ struct CarMgr {
     s32 order[kRaceCarSlots];     // offset 0x5E8
 };
 
+// Checks for a connected remote car. The connection stub makes this false in this build.
 static inline int IsRemote(int car, s32 type) {
     return type == kCarRemote && IsRemoteCarConnected(car);
 }

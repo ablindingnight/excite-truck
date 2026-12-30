@@ -389,6 +389,7 @@ void CreditsFade::Update(void) {
     saved = (0.0f) > next ? (0.0f) : next;
 }
 
+// Initializes the fire and smoke fields and registers this object as the credits background.
 CreditBackgroundFields::CreditBackgroundFields() : fire(gCreditsFire), smoke(gCreditsSmoke) {
     gCreditBackground = this;
 }
@@ -400,6 +401,7 @@ inline CreditFontGroupFields::~CreditFontGroupFields() {
         resource = 0;
     }
 }
+// Clears the global credits background pointer on destruction.
 CreditBackgroundFields::~CreditBackgroundFields() {
     gCreditBackground = 0;
 }
@@ -620,6 +622,7 @@ void FadeOutCredits(void) {
     UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
+// Allows skipping when the key enabler exists and is done, or when the credits are marked skippable.
 int CanSkipCredits(void) {
     return (gCreditsKeyEnabler && gCreditsKeyEnabler->done) || gCreditsSkippable;
 }

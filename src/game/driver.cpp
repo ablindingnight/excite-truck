@@ -114,6 +114,7 @@ void DriverShutdown(void) {
     }
 }
 
+// Returns the driver table entry at the supplied index without checking bounds.
 DriverInfo* GetDriver(int i) {
     return &gDriverInfoList[i];
 }
@@ -135,6 +136,7 @@ DriverInfo* FindDriver(s32 id) {
     return &gPlayerDrivers[0];
 }
 
+// Returns the current number of entries in the driver table.
 int GetNumDrivers(void) {
     return gDriverCount;
 }

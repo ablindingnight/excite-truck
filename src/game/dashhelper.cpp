@@ -1019,10 +1019,12 @@ void DrawTextWithBackground(int x, int y, const char* text) {
     DrawFormattedString(GetTextScaleForSize(gDashTextHeight), -1, kJustCenter | kJustMiddle, bx, by, "%s", text);
 }
 
+// Scales the dash font's text width by the requested size over the dash text height and returns an integer.
 int CalculateTextWidthForSize(int size, const char* text) {
     return size * CalculateTextWidth(gDashTextFont, text, 1.0f) / gDashTextHeight;
 }
 
+// Returns the dash font's measured width multiplied by the supplied scale and 11 over 15.
 f32 CalculateDashTextWidth(const char* text, f32 scale) {
     return 11.0f / 15.0f * (scale * CalculateTextWidth(gDashTextFont, text, 1.0f));
 }

@@ -179,6 +179,7 @@ void CancelScriptMovie(void) {
 
 int IsScriptMovieRunning(void) { return gCameraMovieRunning; }
 
+// Requests one physics tick when the camera movie is running or forced, unless an earlier override wins.
 int UseScriptMovieTickRate(void) {
     return gCameraMovieRunning || gForceCameraMovie;
 }
