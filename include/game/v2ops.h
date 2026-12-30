@@ -43,6 +43,7 @@ inline void AddVector2D(V2* r, const V2* a, const V2* b) {
     r->y = y;
 }
 
+// Returns the sum of the squared x and y differences without taking a square root.
 inline f32 CalculateDistanceSquared(const V2* a, const V2* b) {
     V2C d(a->x - b->x, a->y - b->y);
     return d.x * d.x + d.y * d.y;
@@ -56,6 +57,7 @@ inline void AddScaled(V2* r, const V2* a, f32 s, const V2* b) {
     r->y = y;
 }
 
+// Returns the 2D dot product of the pointed-to vectors, pairing x with x and y with y.
 inline f32 Dot(const V2* a, const V2* b) {
     return Dot2D(a->x, a->y, b->x, b->y);
 }

@@ -17,6 +17,7 @@ int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten);
 
 // The drive targets passed to the control sink.
 struct AITarget : V2 {
+    // Leaves the target coordinates, speed and lookahead time for the AI to fill in.
     AITarget(void) {}
     f32 speed;          // offset 0x8
     // Time horizon for target distance and throttle control. Passing blends it with the predicted time.
@@ -67,6 +68,7 @@ struct SideHit {
     f32 best;  // now.lateral + rel.x for the selected car. The left keeps the largest and the right the smallest.
     // Counts close candidates tested on this side, even rejected hits. Zero relative X counts on the left.
     s32 count;
+    // Returns the other car index for a valid hit, else -1. Both call sites check valid first.
     int Car() const { return valid ? hit.other : -1; }
 };
 

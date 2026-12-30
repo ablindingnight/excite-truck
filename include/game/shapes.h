@@ -163,14 +163,17 @@ public:
 class TubeBase : public CollShape {
 public:
     TubeBase(StaticCollObject* obj, u32 swap);  // from file data, byte-swapped when `swap`
+    // Stores the tube's radius and half length with the supplied owner, frame, stiffness and skin.
     TubeBase(CollVolume* o, const ValMatrix* m, f32 k, f32 s, f32 r, f32 h) : CollShape(m, o, 'TUBE', k, s) {
         rad = r;
         half = h;
     }
+    // Starts an ownerless tube with a null frame and takes the skin and both dimensions from the caller.
     TubeBase(f32 k, f32 s, f32 r, f32 h) : CollShape(0, 0, 'TUBE', k, s) {
         rad = r;
         half = h;
     }
+    // Uses a fixed skin of 0.2 for the tree tube. Its frame and owner start null.
     TubeBase(f32 k, f32 r, f32 h) : CollShape(0, 0, 'TUBE', k, 0.2f) {  // tree's form
         rad = r;
         half = h;
@@ -303,6 +306,7 @@ public:
 class RingVol : public CollShape {
 public:
     RingVol(StaticCollObject* obj, u32 swap);  // from file data, byte-swapped when `swap`
+    // Starts a ring with no frame or owner. r locates the cross section's center and w sets its radius.
     RingVol(f32 k, f32 s, f32 r, f32 w) : CollShape(0, 0, 'RING', k, s) {  // trackobj's form
         inner = r;
         ring = w;

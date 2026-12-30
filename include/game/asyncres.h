@@ -12,7 +12,9 @@ class ResourceSet;
 // data immediately or keeps a read handle for Poll.
 class AsyncResource {
 public:
+    // Initializes a resource pool slot with no open handle or bound entry before ResourceGetStream fills it.
     AsyncResource(void) { Clear(); }
+    // Clears the slot without canceling a read. DeleteAsyncResource handles cancellation before deletion.
     ~AsyncResource(void) { Clear(); }
     static void* operator new(size_t size, const char* name);
     static void operator delete(void* p);

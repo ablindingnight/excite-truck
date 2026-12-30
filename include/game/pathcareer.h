@@ -27,6 +27,7 @@
 // it (Invalidate).
 class Contest : public IContest {
 public:
+    // Starts the contest invalid with all five grade thresholds at -1. The passing grade is left alone.
     Contest(void) {
         valid = 0;
         grades.Reset();

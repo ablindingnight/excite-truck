@@ -7,6 +7,7 @@
 
 // Times a block and reports it when it runs long.
 struct ScopeTimer {
+    // Keeps the name pointer and samples the millisecond clock. The diagnostic on scope exit is silent here.
     ScopeTimer(const char* n) {
         name = n;
         start = GetMilliseconds();

@@ -14,6 +14,7 @@ struct MassVec : MVec4 {
         y = y_;
         z = z_;
     }
+    // Assigns through a three-float MassVec and returns this vector. The temporary's w is unset on Wii and zero on PC.
     MassVec& operator=(const ValVec3& v) {
         *this = MassVec(v.x, v.y, v.z);
         return *this;

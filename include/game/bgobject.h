@@ -8,6 +8,7 @@
 // Update runs on each background pass, either on demand or after more than 16 ms.
 class BgObject {
 public:
+    // Leaves removal from the background list to the derived destructors.
     virtual ~BgObject(void) {}
     virtual void Update(void) = 0;  // 0xC
 };

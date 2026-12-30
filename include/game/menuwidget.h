@@ -40,6 +40,7 @@ public:
     virtual int HasNext(void);      // 0x2C (default: always)
 };
 
+// Stores the selection byte and the player's channel id even when the item is unselected.
 static inline void SetItem(MenuWidgetBase* w, u8 selected, s32 player) {
     w->selected = selected;
     w->id = player;

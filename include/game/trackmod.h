@@ -28,6 +28,7 @@ public:
     virtual void Draw(TObj* list) = 0;                             // 0x20
     virtual void DrawTree(TNode* tree) {}                          // 0x24
     virtual void Add(MList* scene, const TObj* o, s32 id) {}        // 0x28
+    // Default: adds o to list0 as piece0 and ignores list1 and piece1. Only the unused track.grf setup links.
     virtual void Link(TObj* o, MList* list0, s32 piece0, MList* list1, s32 piece1) {  // 0x2C
         Add(list0, o, piece0);
     }

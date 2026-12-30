@@ -14,6 +14,7 @@ enum BuildKind {
     kBuildDebug
 };
 
+// Returns the retail constant unconditionally. This code never selects kBuildDebug.
 inline BuildKind BuildMode(void) { return kBuildRetail; }
 
 #endif

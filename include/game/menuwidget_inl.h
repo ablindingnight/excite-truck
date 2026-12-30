@@ -10,6 +10,7 @@ inline int MenuWidgetBase::UsesOwnSelection(void) { return usesOwnSelection; }
 
 inline int MenuWidgetBase::IsSelected(void) { return selected; }
 
+// Requires a selected item whose id matches the last key's channel. Skips the channel lookup if unselected.
 inline int MenuWidgetBase::IsSelectedForKeyChannel(void) const {
     return selected != 0 && id == GetLastKeyChannel();
 }

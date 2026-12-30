@@ -85,6 +85,7 @@ struct GTextStyle {
         font = 0;
     }
     f32 Width(const char* text) const { return CalculateTextWidth(font, text, gap_scale) * scale; }
+    // Passes the text and position to DrawColoredText with the style's font, color, alignment, scale and gap scale.
     void Draw(const char* text, f32 x, f32 y, f32 z) const {
         DrawColoredText(text, font, x, y, color, align, scale, z, gap_scale);
     }

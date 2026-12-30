@@ -8,6 +8,7 @@ void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int par
 
 // Art element (0x28): a textured quad.
 struct ArtElem : BoxElem {
+    // Reads an art node's position, size and four texture coordinates through LoadElementDimensions.
     void Read(ValueNode* n) { LoadElementDimensions(n); }
     void LoadElementDimensions(ValueNode* node);  // ovlayout: reads an art element
     void DrawLerped(const ArtElem* to, u32 c0, u32 c1, s32 tex, f32 t) const;
@@ -21,6 +22,7 @@ struct ArtElem : BoxElem {
 
 // Gart element (0x1C): a coloured box.
 struct GartElem : BoxElem {
+    // Reads a gart node's position, size and color through Parse. A failed hex color scan gives opaque white.
     void Read(ValueNode* n) { Parse(n); }
     void Parse(ValueNode* node);  // ovlayout: reads a gart element
     void DrawBox(u32 boxColor) const;

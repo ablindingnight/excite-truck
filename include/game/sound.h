@@ -67,10 +67,12 @@ public:
         loop = 1;
         start = 1;
     }
+    // Requests a stop and cancels any restart request, leaving start and loop unchanged.
     void Stop(void) {
         stop = 1;
         restart = 0;
     }
+    // Requests a restart by setting restart and clearing stop. A new play still needs start.
     void Restart(void) {
         restart = 1;
         stop = 0;
@@ -89,6 +91,7 @@ public:
             pitch = v;
         }
     }
+    // Stores the Wii Remote mask and flags it for the next sound update, even when it has not changed.
     void SetMask(u32 m) {
         mask = m;
         maskDirty = 1;

@@ -7,6 +7,7 @@
 // Four camera height-tracking parameters for one viewport (camfov.cpp).
 class CamRect {
 public:
+    // Zeros all four height-tracking values for the camera view.
     CamRect(void) {
         v[2] = v[3] = v[1] = v[0] = 0.0f;
     }

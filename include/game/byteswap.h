@@ -24,6 +24,7 @@ static inline void ReverseWordBytes(unsigned char* p) {
 
 #if defined(__MWERKS__) || defined(GAME_FILE_DATA_NEEDS_SWAP)
 
+// On the swap path, reverses all four bytes in place. The little-endian port's alternate body does nothing.
 static inline void SwapWord(void* p) { ReverseWordBytes((unsigned char*)p); }
 
 // Two bytes.
@@ -33,6 +34,7 @@ static inline void SwapHalfB(unsigned char* p) {
     p[1] = t;
 }
 
+// On the swap path, exchanges the first two bytes in place. The little-endian port's alternate body does nothing.
 static inline void SwapHalf(void* p) { SwapHalfB((unsigned char*)p); }
 
 // The same, with the byte pointer in a local: the field's address is then computed once, before the bytes.

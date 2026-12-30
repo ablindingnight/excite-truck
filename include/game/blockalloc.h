@@ -40,6 +40,7 @@ struct BlockAllocator {
         }
         blocks.count = 0;
     }
+    // Deletes the shared element buffer if present. The blocks array releases its own storage afterward.
     ~BlockAllocator(void) { SafeDeleteArray(buffer); }
     // Takes and resets the next block when the pool has room, or returns null when full.
     Block<T>* Alloc(void) {
@@ -59,6 +60,7 @@ struct BlockAllocator {
 // and returns null if allocation fails.
 template <class T, int N>
 struct BlockList {
+    // Drops both ends of the list without freeing blocks or resetting their counts.
     void Clear(void) { head = tail = 0; }
     // Links the block after the tail, or makes it the first block, then clears the new tail's next link.
     void Append(Block<T>* block) {

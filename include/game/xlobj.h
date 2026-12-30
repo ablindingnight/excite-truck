@@ -24,6 +24,7 @@ struct Item : BlockList<u16*, 4> {
     u32 Type(void) { return type; }
     struct Shadow* AsShadow(void) { return (struct Shadow*)this; }
     struct Obj* AsObj(void) { return (struct Obj*)this; }
+    // Checks road_inhibits_skags only for road objects and defaults to true for them if the key is missing.
     int InhibitsSkags(void) {
         return type == kXLRoadObject && GetUMatGlobalParams()->GetBool("road_inhibits_skags", 1);
     }
@@ -35,6 +36,7 @@ struct Item : BlockList<u16*, 4> {
 
 // A shadow with bounds and a transform. The renderer links shadows by texture.
 struct Shadow : Item {
+    // Copies the shadow's stored low and high corners to the two outputs without recalculating them.
     void GetBounds(V2* lo, V2* hi) {
         *lo = this->lo;
         *hi = this->hi;

@@ -10,14 +10,17 @@
 struct V2C : V2 {
     V2C(void) {}
     V2C(const V2& v) : V2(v) {}
+    // Builds a vector from two floats, x then y.
     V2C(f32 ax, f32 ay) {
         x = ax;
         y = ay;
     }
+    // Replaces both coordinates of an existing vector with ax and ay.
     void Set(f32 ax, f32 ay) {
         x = ax;
         y = ay;
     }
+    // Projects the source onto the x-z plane, storing its z coordinate in y.
     void SetXZ(const ValVec3& v) {
         x = v.x;
         y = v.z;
@@ -53,6 +56,7 @@ static inline f32 DistanceSquared2D(const A& a, const B& b) {
     return d.x * d.x + d.y * d.y;
 }
 
+// Returns the length of the two-dimensional difference, including the square root.
 static inline f32 Distance2D(const V2* a, const V2* b) {
     V2C d(a->x - b->x, a->y - b->y);
     return sqrt(d.x * d.x + d.y * d.y);

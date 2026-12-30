@@ -20,6 +20,7 @@ void StopSpecialUiAnime(const char* name);
 int GetSpecialUiAnimeState(const char* name);
 void FinishUiAnimsForLayout(void);
 
+// Clears the current UI animation's reverse flag and returns 1 to the menu callback.
 static inline int AdvanceMenu(void) {
     SetUiAnimeForward();
     return 1;

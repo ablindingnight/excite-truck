@@ -56,6 +56,7 @@ struct CarRec {
     u8 sec;       // offset 0x16
     Pair* table[1];  // offset 0x18 ([3][count])
 
+    // Zeros both velocity components without changing the car's position or acceleration.
     void ClearVel(void) {
         vel.x = 0.0f;
         vel.y = 0.0f;

@@ -22,6 +22,7 @@ public:
     virtual void Enter(void) {}   // 0x0C
     virtual void Exit(void) {}    // 0x10
     virtual void OnAddedToWindow(void) {}
+    // Ignores the property key and value and marks the attached widget dirty only if it is shown.
     virtual void Changed(int key, void* value) {
         MarkDirty();
     }  // 0x18: a property changed (UICustom::PropertyChanged forwards here)

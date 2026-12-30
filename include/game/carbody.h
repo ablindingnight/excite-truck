@@ -51,6 +51,7 @@ struct CbPlane {
 
 // A wheel's per-step state in the car body (4 of them at 0x23AC).
 struct CbWheel {
+    // Leaves wheel state untouched. The car body later clears spin, steering, travel and contact for all four wheels.
     CbWheel(void) {}
     // Wheel spin rate for the draw angle correction. FillPacket packs the range [-100, 100] into a byte.
     f32 angularSpeed; // offset 0x0
@@ -199,8 +200,11 @@ public:
     virtual void Lap(void);           // 0x58: the car completed a lap
     virtual void PostStep(void);          // 0x5C
 
+    // Tests whether boostTime exceeds 0.001, independently of the usingBoost flag.
     bool IsBoosting(void) const { return boostTime > 0.001f; }
+    // Treats the gas as on only when throttleInput is strictly above half.
     bool OnGas(void) const { return throttleInput > 0.5f; }
+    // Tests remaining turbo time against FLT_EPSILON, so a smaller positive remainder still counts as off.
     bool IsTurboOn(void) const { return turboTimeLeft > FLT_EPSILON; }
     void ListDamageParts(CarDrawState* draw_state);  // cardmg.cpp
     void BuildCollision(CarDesc* desc);

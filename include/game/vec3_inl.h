@@ -30,6 +30,7 @@ inline void ScaleVector(ValVec3* out, const ValVec3& v, f32 s) {
     out->z = v.z * s;
 }
 
+// Passes a then b to PSVECCrossProduct with out as the destination, preserving the operand order.
 inline void CalculateVectorCrossProduct(ValVec3* out, const ValVec3& a, const ValVec3& b) {
     PSVECCrossProduct(&a, &b, out);
 }

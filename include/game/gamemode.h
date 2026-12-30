@@ -102,6 +102,7 @@ public:
     virtual void PreStepCars(void) {}
     virtual int CanCarBeDamaged(int car) { return 1; }
     virtual int vfD0(void) { return 0; }
+    // Unused default. Tests whether the green flag has started and the given car is inactive.
     virtual int vfD4(int car) {
         return HasGreenFlagStarted() && !IsCarActive(car);
     }

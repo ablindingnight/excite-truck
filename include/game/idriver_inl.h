@@ -8,6 +8,7 @@ inline IDriver::~IDriver(void) {}
 inline void IDriver::SetCar(CarBody* car) { GamePanic("idriver: SetCar not overridden"); }
 inline u32 IDriver::Flags(void) { return 0; }
 inline int IDriver::GetPacketSize(const u8* packet) { return 0; }
+// Unused packet playback default. Ignores both packets and reports zero bytes consumed from each.
 inline void IDriver::ApplyPackets(const u8* a, const u8* b, f32 t, int* size_a, int* size_b) {
     *size_b = 0;
     *size_a = 0;

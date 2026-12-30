@@ -11,6 +11,7 @@ public:
     f32 Now(void) const;
     f32 Progress(void) const;
     void Start(void) { start = Now(); }
+    // Returns true from the start time up to, but excluding, the end of the duration in physics seconds.
     int Active(void) const {
         f32 t = Now() - start;
         return t >= 0.0f && t < len;

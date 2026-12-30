@@ -8,7 +8,9 @@ enum CaptionKind { kCaptionNone };
 // Holds the caption value that a text MenuItem copies into arg0.
 struct CaptionContext {
     int value;
+    // Unused integer overload. Stores v unchanged, defaulting to zero if no argument is supplied.
     CaptionContext(int v = 0) : value(v) {}
+    // Stores the caption kind as the integer that a text MenuItem puts in arg0.
     CaptionContext(CaptionKind kind) : value(kind) {}
 };
 
@@ -16,7 +18,9 @@ struct CaptionContext {
 // the item builds its context from that kind (CaptionContext c(none)).
 struct NoCaption {
     CaptionKind kind;
+    // Sets kind to kCaptionNone, giving the text item's caption argument a value of zero.
     NoCaption(void) : kind(kCaptionNone) {}
+    // Returns the stored kind. This selects CaptionContext(CaptionKind) over the integer overload.
     operator CaptionKind() const { return (CaptionKind)kind; }
 };
 

@@ -72,6 +72,7 @@ struct SimpleHeap {
             GamePanic("SimpleHeap Destroyed with pending allocations");
         }
     }
+    // Calls GamePanic with the failed allocation size. The panic reaches Abend without printing the message here.
     static void ReportAllocationFailure(s32 size) {
         GamePanic("SimpleHeap: out of memory for %d byte allocation.", size);
     }

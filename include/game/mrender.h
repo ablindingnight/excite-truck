@@ -89,6 +89,7 @@ extern f32 gWidescreenScale;  // widescreen x stretch
 // Current camera origin, shared by gate and vehicle-marker rendering.
 static inline ValVec3* WatcherPos(void) { return &GetCameraMatrix()->pos; }
 
+// Passes the position's x, y and z to the scalar overload with the same UVs, color and strip number.
 template <class V> static inline void AddStripDrawVertex(const V& pos, f32 u, f32 v, u32 color, int strip) {
     AddStripDrawVertex(pos.x, pos.y, pos.z, u, v, color, strip);
 }

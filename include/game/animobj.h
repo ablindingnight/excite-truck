@@ -8,14 +8,18 @@ struct AnimSlot;
 // Base interface for world objects managed by world.cpp.
 class WObj {
 public:
+    // Allows deletion through a world object pointer. The base destructor has no cleanup of its own.
     virtual ~WObj(void) {}
+    // Leaves the world update hook empty. AnimObj receives its packet in a separate update with an argument.
     virtual void Update(void) {}    // 0xC
     virtual void Draw(void) = 0;    // 0x10
+    // Leaves the post-draw pass empty unless a derived object overrides it, as CarModel does.
     virtual void PostDraw(void) {}  // 0x14
 };
 
 // An animated object's pose matrix, initialized to identity on construction.
 struct AnimFrame : ValMatrix {
+    // Sets the frame to identity before AnimObj repeats that step in its constructor body.
     AnimFrame(void) { Identity(); }
     // Assigns the ValMatrix base and returns a reference to this animation frame.
     AnimFrame& operator=(const ValMatrix& m) {
@@ -29,6 +33,7 @@ struct AnimFrame : ValMatrix {
 class AnimObj : public WObj {
 public:
     AnimObj(void);
+    // Leaves resource cleanup to derived objects such as AnimModel, which unloads its model.
     virtual ~AnimObj(void) {}
     virtual void Draw(void) = 0;
     virtual f32 Depth(void);

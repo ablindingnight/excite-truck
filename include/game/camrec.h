@@ -18,7 +18,9 @@ struct CamMountTime {
 // Per-camera flag that a copy-constructed record leaves alone (its copy constructor copies nothing);
 // assignment copies it.
 struct CamLink {
+    // Leaves b alone. Static camera records get their initial zero from static storage.
     CamLink(void) {}
+    // Skips b when CalculateCameraPose makes its local copy of the camera record.
     CamLink(const CamLink&) {}
     u8 b;
 };
@@ -35,6 +37,7 @@ struct CamPrev {
 // class with a constructor, which changes how a record is copied. Their users take the address and pass it on.
 // Camera shake: walks the random shake table (gCamShakeTable), easing between consecutive entries.
 struct CamShake {
+    // Leaves all six fields for InitCamShake to clear in the CamRec constructor.
     CamShake(void) {}
     s32 idx;   // offset 0x0, current table entry
     s32 acc;   // offset 0x4, time into it
@@ -48,6 +51,7 @@ struct CamShake {
 
 // "funky_fov": on a camera cut, aim the view angle at a scaled (capped) fov, then ease toward it.
 struct FunkyFov {
+    // Leaves the clocks, target and eased fraction for InitFunkyFov in the CamRec constructor.
     FunkyFov(void) {}
     // Previous update time in milliseconds. Pausing refreshes it without adding the elapsed time to acc.
     s32 last;    // offset 0x0

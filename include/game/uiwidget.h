@@ -65,6 +65,7 @@ public:
     virtual int HandleKey(int);              // 0x64
     virtual int CanFocus(void) { return 0; }   // 0x68
     virtual int WantsKey(int key) { return 0; }  // 0x6C
+    // Tests the widget bounds directly, including left and top but excluding right and bottom.
     virtual int HitTest(int x, int y) {       // 0x70: hit test
         return x >= left && x < right && y >= top && y < bottom;
     }
@@ -281,10 +282,12 @@ public:
     CheckBox(int x, int y, const char* text, bool* flag,
              int style_id);
     virtual void PressPrimary(int a, int b) { *flag = !*flag; }
+    // Sets hovered for bit 1 of the check box frame. Marks the widget dirty only when shown.
     virtual void Hover(void) {
         if (shown) dirty = 1;
         hovered = 1;
     }
+    // Clears hovered without touching the checked flag. Only a shown check box is marked dirty.
     virtual void Unhover(void) {
         if (shown) dirty = 1;
         hovered = 0;
@@ -821,6 +824,7 @@ public:
 class Slider : public UIWidget {  // allocation tag "Slider"
 public:
     Slider(int x, int y, int width, int height, float* value, float minimum, int rate, float maximum);
+    // Drops the slider's background and marker image references, skipping null images.
     virtual ~Slider(void) {
         ReleaseImage(background);
         ReleaseImage(marker);
@@ -828,16 +832,19 @@ public:
     virtual void OnAddedToWindow(void);
     virtual void DrawCanvas(void* context);
     virtual void Draw(void);
+    // Unused pointer press. Starts dragging and passes the press coordinates to PointerMove for the drag area test.
     virtual void PressPrimary(int x, int y) {
         dragging = 1;
         PointerMove(x, y);
     }
     virtual void ReleasePrimary(int a, int b) { dragging = 0; }
     virtual void PointerMove(int x, int y);
+    // Sets hovered and marks a shown slider dirty. Drawing ignores hovered and highlights by focus.
     virtual void Hover(void) {
         if (shown) dirty = 1;
         hovered = 1;
     }
+    // Clears hovered, leaving dragging alone. Marks the slider dirty only when shown.
     virtual void Unhover(void) {
         if (shown) dirty = 1;
         hovered = 0;
@@ -890,6 +897,7 @@ class ScrollBar
     : public UIWidget {  // allocation tags "VScrollBar"/"HScrollBar"
 public:
     ScrollBar(int x, int y, int width, int height, ListViewport* view, int horizontal);
+    // Drops the scroll bar's track and thumb image references, leaving the viewport alone.
     virtual ~ScrollBar(void) {
         ReleaseImage(track);
         ReleaseImage(marker);

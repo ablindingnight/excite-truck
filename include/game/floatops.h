@@ -15,6 +15,7 @@ inline f32 FAbs(f32 x) { return (f32)__fabs(x); }
 // The blend with t clamped to 0..1, and with t worked out from x in lo..hi.
 // betarace.cpp holds the copy of LerpRange the linker kept.
 inline f32 LerpClamped(f32 a, f32 b, f32 t) { return Lerp(a, b, MaxF(MinF(1.0f, t), 0.0f)); }
+// Clamps the fraction (x - lo) / (hi - lo) to [0, 1] before interpolating from a to b. No zero-span check.
 inline f32 LerpRange(f32 lo, f32 hi, f32 a, f32 b, f32 x) {
     return Lerp(a, b, MaxF(MinF(1.0f, (x - lo) / (hi - lo)), 0.0f));
 }

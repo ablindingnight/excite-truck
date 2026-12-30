@@ -82,6 +82,7 @@ public:
     }
     s32 GetX(void) const { return x; }
     s32 GetY(void) const { return y; }
+    // Sets the unused active flag and saves the widget's group index. GetGroup panics unless one bit is set.
     virtual void Enter(void) {
         m.active = 1;
         m.idx = GetGroup();

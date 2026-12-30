@@ -7,6 +7,7 @@ class CollVolume;
 
 // A pooled list node that links a collision volume into a cell.
 struct PhobNode {
+    // Starts with no collision volume or next node, before the pool links the free list.
     PhobNode(void) {
         phob = 0;
         next = 0;
