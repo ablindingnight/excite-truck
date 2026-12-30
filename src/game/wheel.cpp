@@ -39,6 +39,7 @@ s32 gLooseWheelCount;  // wheels in the pool
 s32 gNextLooseWheel;  // next wheel to throw
 Wheel* gLooseWheels[16];
 
+// Resets both the loose wheel count and the index of the next loose wheel.
 void ResetLooseWheels(void) {
     gLooseWheelCount = 0;
     gNextLooseWheel = 0;

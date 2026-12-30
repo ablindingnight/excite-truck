@@ -81,10 +81,12 @@ public:
     virtual ~VoiceSound(void);
     virtual int IsValid(void);
     virtual void Destroy(void) { delete this; }
+    // Clears the loop flag and calls Begin to request one-shot playback.
     virtual void Play(void) {
         looped = 0;
         Begin();
     }
+    // Sets the loop flag and calls Begin to request looping playback.
     virtual void PlayLooped(void) {
         looped = 1;
         Begin();
@@ -111,6 +113,7 @@ public:
     }
     // State() tests through it and then returns the field directly.
     int Playing(void) const { return state == 1; }
+    // Reports 2 for a paused voice in state 1. Otherwise returns the stored state.
     virtual int State(void) {
         if (Playing() && paused != 0) return 2;
         return state;
@@ -384,6 +387,7 @@ void VoiceSoundMixer::CacheSample(const char* package, const char* sample) { Spu
 
 void VoiceSoundMixer::LoadPackage(const char* package) { LoadSpuPackage(package); }
 
+// Zeros the sample count before releasing SPU samples and packages.
 void VoiceSoundMixer::ReleaseSamples(void) {
     gSoundSampleCount = 0;
     ReleaseSpuSamplesAndPackages();

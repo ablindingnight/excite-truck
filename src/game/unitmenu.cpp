@@ -34,10 +34,12 @@ public:
         }
     }
     virtual ~ValueMulti(void) {}
+    // Steps back with wraparound and writes the unit value. With MPH and KPH this toggles the choice.
     virtual void Prev(void) {
         index = (index + count - 1) % count;
         *out = values[index];
     }
+    // Advances with wraparound and writes the unit value. With MPH and KPH this toggles the choice.
     virtual void Next(void) {
         index = (index + 1) % count;
         *out = values[index];

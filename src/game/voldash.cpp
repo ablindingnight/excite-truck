@@ -159,6 +159,7 @@ static inline unsigned long HalveAlpha(unsigned long color) {
     return ARGB((color >> 24) >> 1, (color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
 }
 
+// Divides elapsed time after the delay by the signed length and clamps the result to 0 through 1.
 static inline float Ramp(float now, float start, float delay, float len) {
     float t = (now - start - delay) / len;
     return Clamp(t, 0.0f, 1.0f);
@@ -400,6 +401,7 @@ extern "C" {
 extern int (*gVolumeDashKeyCallback)(int, int);
 extern void (*gVolumeDashDrawCallback)(void);
 }
+// Stores the volume menu hooks. Both calls pass a key handler and supply a draw hook only from the escape menu.
 void SetVolumeDashCallbacks(int (*key_callback)(int, int), void (*draw_callback)(void)) {
     gVolumeDashKeyCallback = key_callback;
     gVolumeDashDrawCallback = draw_callback;

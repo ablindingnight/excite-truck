@@ -886,6 +886,7 @@ void WaterShallow::SplashCar(const EfxEntry* car_entry) {
     }
 }
 
+// Requires squared camera distance below 22500 and the shallow's bounding sphere on screen.
 int WaterShallow::IsVisible(void) {
     f32 far = 22500.0f;
     return GetSquaredDistanceToCamera(&center) < far && IsSphereOnScreen(&center, radius);

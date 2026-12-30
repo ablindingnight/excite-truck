@@ -183,6 +183,7 @@ u32 ParseWaterColor(const char* text, u32 def) {
     return def;
 }
 
+// Divides the vector in place by its magnitude or 0.001, whichever is larger.
 void NormalizePVec(ValVec3* v) {
     f32 s = 1.0f / MaxF(0.001f, PSVECMag(v));
     ScaleVector(v, *v, s);

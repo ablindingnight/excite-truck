@@ -169,6 +169,7 @@ static inline float BandFraction(float current, float low, float high) {
 struct ModelAxisRangeNew {
     float minimum, maximum;
     inline float Span() const { return maximum - minimum; }
+    // Interpolates without clamping. ModelView passes 0.5 for each axis to find the box center.
     inline float Lerp(float fraction) const {
         float span = maximum - minimum;
         return minimum + span * fraction;
@@ -334,6 +335,7 @@ void UIWidget::UpdateFadeAnimation(void) {
     } else
         fade_in_remaining = (-1.0f);
 }
+// Releases each registered property's buffer with array delete.
 UIWidget::~UIWidget(void) {
     for (int i = 0; i < propertyCount; i++)
         operator delete[](properties[i].buffer);
@@ -350,6 +352,7 @@ void UIWidget::MoveTo(int x, int y) {
 void UIWidget::MoveBy(int x, int y) {
     MoveTo(left + x, top + y);
 }
+// Sets the right and bottom edges from the current left and top plus the requested width and height.
 void UIWidget::SetSize(int width, int height) {
     right = left + width;
     bottom = top + height;
@@ -459,6 +462,7 @@ void UILabel::DrawCanvas(void* context) {
 int UILabel::Frame(void) {
     return 0;
 }
+// Draws styled text at the label origin plus its text offsets, using the widget dimensions and frame.
 void UILabel::Draw(void) {
     DrawStyledText(textStyle, textX + Left(), textY + Top(), background_depth, Width(), Height(), Text(), Frame(), 0,
                    1.0f);
@@ -491,6 +495,7 @@ CheckBox::CheckBox(int x, int y, const char* text, bool* flag, int style_id)
 int CheckBox::HandleKey(int key) {
     return UIWidget::HandleKey(key);
 }
+// Stores the watched integer pointer and registers a four-byte notification when it is non-null.
 gText::gText(int x, int y, int kind, UIImage* value, void* watched) : UIImageButton(x, y, kind, 0, 0, value) {
     this->watched = (int*)watched;
     if (watched) AddNotify(0, watched, 4);
@@ -767,6 +772,7 @@ void BackWidget::Open(void) {
     option = 1;
     active = CreateBackgroundWithTexture(textureName, 1, 1, 1, (30.0f));
 }
+// Frees the active background and clears its handle.
 void BackWidget::Close(void) {
     FreeBackground(active);
     active = 0;
@@ -1088,6 +1094,7 @@ void Column::InitWidget(int width, int height, UITable* table, int columnIndex, 
     AddNotify(0, &table->changes, 4);
     table->SetVisible(height / lineHeight);
 }
+// Releases the column's style record and any image it holds.
 Column::~Column(void) {
     ReleaseUIStyleRecord(style_id);
     if (image) ReleaseImage(image);
@@ -1118,6 +1125,7 @@ void Column::Draw(void) {
         y += rowHeight;
     }
 }
+// Unused because no RichCaption is created. Selects the canvas and draws the formatted label at left, top.
 void RichCaption::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     DrawTextWithFormatting(renderer, 0, 9, left, top, label);
@@ -1336,6 +1344,7 @@ int SpinText::HandleKey(int key) {
     return 0;
 }
 int SpinText::Frame(void) {return 0;}
+// Initializes the arrow button and stores its direction and target option.
 SpinArrow::SpinArrow(int x, int y, gArtSet* handle, int direction, OptionValue* target)
     : UIArrowButton(x, y, handle), direction(direction) {
     this->target = target;
@@ -1360,6 +1369,7 @@ SpinSldr::SpinSldr(int x, int y, int dx, int dy, OptionValue* provider) : UIWidg
     markerWidth = GetImageWidth(marker);
     savedFrac = (-1.0f);
 }
+// Releases the spin slider's background and marker images.
 SpinSldr::~SpinSldr(void) {
     ReleaseImage(background);
     ReleaseImage(marker);
@@ -1403,6 +1413,7 @@ void SpinSldr::PressPrimary(int x, int y) {
 void SpinSldr::PointerMove(int x, int y) {
     if (active) PressPrimary(x, y);
 }
+// Unused pointer release. Applies the final position if active, then clears active. No cursor events arrive.
 void SpinSldr::ReleasePrimary(int x, int y) {
     PointerMove(x, y);
     active = 0;
@@ -1951,6 +1962,7 @@ Input::Input(int x, int y, int width, int height, char* buffer, int capacity, in
 // Never called (stripped from the game); kept because the game has its message. Its body is unproven.
 void WidgetGetLineBadRow(int row) { GamePanic("GetLine: bad row %d", row); }
 
+// Releases the first input image and releases the second only if present.
 Input::~Input(void) {
     ReleaseImage(first);
     if (second) ReleaseImage(second);
@@ -1999,10 +2011,12 @@ void Input::Draw(void) {
         DrawColoredQuad(0xffffff00u, x, y - (3.0f), (1.0f) + x, (3.0f) + (y - height), (0.0f));
     }
 }
+// Unused pointer press. Finds the nearest text cursor using local coordinates and marks the input dirty if shown.
 void Input::PressPrimary(int x, int y) {
     cursor = FindNearestCharacterIndex(font, buffer, x - left, y - top);
     WidgetMarkDirty(this);
 }
+// Marks the input dirty if shown, then calls HandleKey with zero to recheck the cursor against the buffer.
 void Input::PropertyChanged(int, void*) {
     WidgetMarkDirty(this);
     HandleKey(0);
@@ -2221,6 +2235,7 @@ void Slider::PointerMove(int x, int y) {
         *this->value = value;
     }
 }
+// Unused drag test. Pads the original bounds by 20 on all sides and excludes the new right and bottom edges.
 int Slider::InDragArea(int x, int y) {
     return x >= oldX - 20 && x < oldX + oldWidth + 20 && y >= oldY - 20 &&
            y < oldY + oldHeight + 20;
@@ -2399,6 +2414,7 @@ IntSlider::IntSlider(int x, int y, int width, int height, int* value, int minimu
     focus = 0;
     token = MakeWidgetToken(x, y);
 }
+// Releases the integer slider's background and marker images.
 IntSlider::~IntSlider(void) {
     ReleaseImage(background);
     ReleaseImage(marker);
@@ -2456,6 +2472,7 @@ void IntSlider::PressPrimary(int x, int unused) {
     if (value >= limit) value = limit;
     *this->value = value;
 }
+// Unused pointer release. Applies the final position if dragging, then clears dragging.
 void IntSlider::ReleasePrimary(int x, int y) {
     PointerMove(x, y);
     dragging = 0;
@@ -2695,6 +2712,7 @@ void ScrollBar::Draw(void) {
         }
     }
 }
+// Marks the custom control's widget dirty if it is attached and shown.
 void UICustomControl::MarkDirty(void) {
     UIWidget* parent = widget;
     if (parent) WidgetMarkDirty(parent);
@@ -2835,6 +2853,7 @@ IButton::IButton(void* context, int x, int y, int dx, int dy, UIImage* child, in
     unknown255 = 0;
     active = 0;
 }
+// Gets the font by path and keeps the supplied label pointer.
 gTextImage::gTextImage(const char* path, const char* label) {
     resource = gTextGetFont(path);
     text = label;
@@ -3029,6 +3048,7 @@ BottomBar::BottomBar(int x, int y, const StringList* list, int* selectedInput)
     locked = false;
     RefreshNavSelection();
 }
+// Releases the bottom bar's font and clears the font pointer.
 BottomBar::~BottomBar(void) {
     ReleaseGTextFont(font);
     font = 0;
@@ -3132,6 +3152,7 @@ u32 BottomBar::GetSelectionColor(int index) {
     if (index == *selected && (1.0f) == pulse) color = 0xffffd03fu;
     return color;
 }
+// Runs the widget update and sets pulse to 1, enabling the selected entry's gold color.
 void BottomBar::Update(void) {
     UIWidget::Update();
     pulse = (1.0f);
@@ -3313,6 +3334,7 @@ void MovieWidget::Update(void) {
     }
     if (movie) UpdateMovie(movie);
 }
+// Updates the background fade and calls UpdateMovie if a movie exists. Frame advance depends on timing and Home.
 void MovieWidget::UpdateBackground(void) {
     UIWidget::UpdateBackground();
     if (movie) UpdateMovie(movie);
@@ -3330,6 +3352,7 @@ DynamicLoadBackground::DynamicLoadBackground(UIDesc* desc) : UIWidget(desc) {
     image = gxGetImage(path);
     if (!image) DebugPrint("Couldn't load the image %s", path);
 }
+// Releases the dynamically loaded image if present and clears its pointer.
 DynamicLoadBackground::~DynamicLoadBackground(void) {
     if (image) ReleaseImage(image);
     image = 0;
@@ -3666,6 +3689,7 @@ ButtonList::~ButtonList(void) {
     font = 0;
     list = 0;
 }
+// Adds the button list to the window menu and watches the focus value under notification key 1.
 void ButtonList::OnAddedToWindow(void) {
     focus = window->AddMenuEntry(token, this);
     AddNotify(1, focus, 4);
@@ -3915,6 +3939,7 @@ int ButtonList::HandleKey(int key) {
     }
     return 0;
 }
+// Unused query. Accepts Enter, Up and Down if focus is absent or matches the token. Dispatch calls HandleKey.
 int ButtonList::WantsKey(int key) {
     if (focus && token != *focus) return 0;
     return key == kKeyEnter || key == kKeyUp || key == kKeyDown;

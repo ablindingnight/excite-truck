@@ -86,11 +86,13 @@ WheelClass* FindOrLoadWheelClass(const char* name);
 s32 GetWheelSlotIndex(s32 car, s32 index);
 u32 CreateModelMaskFromState(u32 state);
 
+// Initializes the wheel class tables, then clears the wheel mod table.
 void InitWheelMods(void) {
     InitializeWheelClassTabs();
     ClearWheelModTable();
 }
 
+// Checks that all 64 wheel mod slots are empty before freeing the wheel classes.
 void FreeWheelMods(void) {
     CheckWheelsFreed();
     FreeWheelClasses();

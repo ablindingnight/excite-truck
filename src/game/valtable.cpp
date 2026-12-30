@@ -351,11 +351,13 @@ ValueTable* TryLoadValueTable(const char* name) { return LoadValueTableFile(name
 
 void FreeValueTable(ValueTable* table) { ReleaseResource(table); }
 
+// Always returns a null table. The non-PC warning goes to DebugPrint, which produces no output here.
 ValueTable* ValueFileLoadHumanReadable(const char* name, const char*, const char*) {
     DebugPrint("Attempt to call ValueFileLoadHumanReadable() from non-PC platform???");
     return 0;
 }
 
+// Returns the shared empty value node, constructed on first use.
 ValueNode* GetEmptyValueNode(void) {
     static ValueNodeStatic s_empty;
     return &s_empty;
