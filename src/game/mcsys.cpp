@@ -59,6 +59,7 @@ void ResetMemCardChunks(void) {
 // Empty in the game. EndMemoryCardOperation (rmemcard) calls it.
 void MemCardSystemEndOperation(void) {}
 
+// Copies the four cookie bytes in memory order into a shared buffer and adds a null terminator.
 const char* MemCardCookieToString(u32 cookie) {
     gCookieText[4] = 0;
     memcpy(gCookieText, &cookie, 4);

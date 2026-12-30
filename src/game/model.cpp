@@ -79,11 +79,13 @@ struct LightSrc {
 
 template <class T>
 struct ItemPool {
+    // Starts the item pool with no storage, zero capacity and no items in use.
     ItemPool(void) {
         data = 0;
         max = 0;
         count = 0;
     }
+    // Allocates a tagged array of n items, sets the pool capacity to n and resets its used count.
     void Init(int n, const char* tag) {
         max = n;
         data = new (tag) T[n];
@@ -373,6 +375,7 @@ u16 make_sorted_surface_priority(u32 a, u32 b) {
     return MakeTexturePriority(5, 100) + ((u16)(a << 1) + (u16)b);
 }
 
+// Sets this instance's zonly.tex node using the surface type and the base surface's priority minus one.
 void SetZOnlyTexture(MSurf* surface, s32 inst, MSurf* base) {
     u32 type = surface->type;
     s32 tex = LoadTextureByName("zonly.tex", 0);
@@ -402,6 +405,7 @@ void LoadTextureWithPrefix(MSurf* surface, s32 inst, int sorted, const char* pre
     surface->tex[inst] = FindOrCreateTexNode(tex, type, prio);
 }
 
+// Calls the supplied function once per model element in order, passing that element's primitive pointer.
 void ForEachModelPrim(ModelInfo* info, void (*fn)(MPrim*)) {
     for (int i = 0; i < info->nElems; i++) {
         fn(info->elems[i].prim);

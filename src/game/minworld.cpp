@@ -39,6 +39,7 @@ f32 gMinWorldStepTime;  // step accumulator
 u8 gMinWorldTimeoutWarned;
 MinWorldSlot gMinWorldSlots[2];
 
+// Used only by the disabled car UI track scene. Turns (x, y) into the ring tangent (-y, x) in place.
 static inline void Perp(V2* v) {
     f32 t = v->x;
     v->x = -v->y;
@@ -125,6 +126,7 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
     body->angular_velocity = a;
 }
 
+// In the disabled car UI track scene, resets the car at a random ring point with tangent speed 30.
 void ResetMinWorldCar(int i) {
     ValMatrix m;
     GetRandomRingFrame(&m);

@@ -127,6 +127,7 @@ void NetCar::Init(BodyDesc* desc) {
     steerYawDamping = 1;
 }
 
+// Race setup creates no network cars. Calls the empty destroy hook, deletes the three packets and clears ptab.
 NetCar::~NetCar(void) {
     NetCarDestroy(this);
     delete[] ptab;

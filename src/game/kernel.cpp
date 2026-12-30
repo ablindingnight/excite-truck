@@ -145,6 +145,7 @@ void SwizzleRowsToTiles(u8* dst, const u8* src, int w, u32 h, int bpp) {
     }
 }
 
+// Sets the same wrap mode on both axes, nearest filtering and no mipmaps for a video texture. Always returns 1.
 int InitVideoTexObj(u32 w, u32 h, int fmt, int wrap, GXTexObj* obj, void* image) {
     GXInitTexObj(obj, image, (u16)w, (u16)h, (GXTexFmt)fmt, (GXTexWrapMode)wrap, (GXTexWrapMode)wrap, GX_FALSE);
     GXInitTexObjLOD(obj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);

@@ -214,6 +214,7 @@ void ShowSoundMenu(const char* layout) {
     SetOptionInt(4, "race_music_enabled", gOptionsRaceMusicEnabled);
 }
 
+// Only the unused RunOptionsScreen calls this. Opens sound.lyt in mode 0 to hide group 0x1F, then sets mode 2.
 void ShowSoundOptions(void) {
     gSoundMenuOpenMode = 0;
     ShowSoundMenu("sound.lyt");

@@ -190,6 +190,7 @@ void InitializeSoundEffects(void) {
     LoadSoundWithVolume(&gJumpCamWhooshSound, "whoosh.sfx");
 }
 
+// Resets the jump camera point count and releases the whoosh and heartbeat sounds, clearing both pointers.
 void FreeJumpCams(void) {
     gJumpCamPointCount = 0;
     ReleaseGameSound(&gJumpCamWhooshSound);

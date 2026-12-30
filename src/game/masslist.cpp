@@ -368,6 +368,7 @@ static inline void CarPostUpdate(int car) {
     }
 }
 
+// Runs dynamics for every used car. Flagged cars skip the solver result but still refresh wheel contacts.
 void PostUpdateAllCars(void) {
     for (int car = 0; car < gMassListUsed; car++) {
         CarPostUpdate(car);

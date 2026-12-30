@@ -219,6 +219,7 @@ int CompareMLBatches(const void* pa, const void* pb) {
     return strcasecmp(a->name, b->name);
 }
 
+// Compares two track instance pointers for ascending draw pass order, returning zero for equal passes.
 int SortByDrawPass(const void* pa, const void* pb) {
     TrackInst* a = *(TrackInst**)pa;
     TrackInst* b = *(TrackInst**)pb;

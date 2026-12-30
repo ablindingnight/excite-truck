@@ -218,12 +218,14 @@ void SetInputChannel(s32 chan) { gInputChannel = chan; }
 
 s32 GetInputChannel(void) { return gInputChannel; }
 
+// Updates all four pads with the menu map, accepting new key presses only from the owner when one is set.
 void UpdateMenuJoyPads(void) {
     for (int i = 0; i < 4; i++) {
         UpdateJoyPad(&gJoyPads[i], i, &gMenuKeyMap);
     }
 }
 
+// Updates all four pads with the game key map, which accepts input from every channel.
 void ProcessPlayerInput(void) {
     for (int i = 0; i < 4; i++) {
         UpdateJoyPad(&gJoyPads[i], i, &gGameKeyMap);

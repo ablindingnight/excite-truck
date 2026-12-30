@@ -46,6 +46,7 @@ struct Ramp {
     f32 to;    // offset 0x4
     f32 t0;    // offset 0x8
     f32 t1;    // offset 0xC
+    // Stores the change rate and zeros both endpoint values and times so the ramp starts at zero.
     Ramp(f32 change_rate) {
         rate = change_rate;
         from = to = 0.0f;

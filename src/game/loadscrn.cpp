@@ -32,11 +32,13 @@ public:
         volume = GetMenuMusicVolume();
     }
     virtual ~LoadScreenState(void) {}
+    // Waits for race.res, starts loading the event at the chosen difficulty and records the fade start time.
     virtual void Enter(void) {
         WaitForResourceSet("race.res");
         LoadingBegin(event, difficulty);
         start = GetMilliseconds();
     }
+    // Stops the load screen, clears the music playback flag and restores the saved menu music volume.
     virtual void Exit(void) {
         LoadingStopForLoadScreen();
         StopMusicTrack();

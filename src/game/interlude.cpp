@@ -1805,6 +1805,7 @@ void SetInterludeThinkUseLine(void) {
     StartInterludeCarPick();
 }
 
+// Unused editor command. Saves the cursor's X and Z for the AI move and sets up car selection.
 void SetThinkMovePoint(void) {
     gInterludeThinkX = gInterludeCursor.x;
     gInterludeThinkZ = gInterludeCursor.z;
@@ -2201,6 +2202,7 @@ void DrawInterludeText(int x, int y, const char* text, int color) { DrawUIText(x
 
 void DrawInterludeRect(int x0, int y0, int x1, int y1, u32 color) { DrawUIRect(x0, y0, x1, y1, color); }
 
+// Unused editor draw call. Draws the status line at the supplied coordinates with color -1 in a UI text pass.
 void DrawInterludeMessage(int x, int y) {
     BeginUIText();
     DrawInterludeText(x, y, gInterludeStatusLine, -1);

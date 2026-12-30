@@ -479,12 +479,14 @@ const char* LocaleLookupString(const char* key) { return LookupLocalizedString(k
 
 const char* LocaleGetString(const char* key) { return GetLocalizedString(key); }
 
+// Calls GamePanic before any text can be copied back to the layout writer.
 char* LocaleUnXlator(char* dst, const char* src) {
     GamePanic("LocaleUnXlator - really shouldn't use this in non-DEBUG mode");
     SafeStrCopy(dst, src, 300);
     return dst;
 }
 
+// Stores the key pointer and starts with no text and a stale version so the first lookup resolves the key.
 LocString::LocString(const char* k) {
     key = k;
     text = 0;

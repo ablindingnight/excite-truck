@@ -22,6 +22,7 @@
 
 
 
+// Calls the two empty memory card setup hooks, then attempts to load the save file.
 void LoadMemoryCardSystem(void) {
     MemCardSystemPrepare();
     OnLoadMemoryCardSystem(1);

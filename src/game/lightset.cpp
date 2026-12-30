@@ -9,6 +9,7 @@
 
 PlayerTires gPlayerTires[4];
 
+// Resets the tire name and four tire parts for each of the four player slots.
 void ResetAllPlayerTires(void) {
     for (int i = 0; i < 4; i++) {
         ResetPlayerTires(i);

@@ -633,11 +633,13 @@ public:
         NotifyObstacleRemoved(this);
         node = 0;
     }
+    // Initializes the obstacle and stores its descriptor node before notifying race listeners that it was added.
     virtual void Init(BodyDesc* d) {
         Obstacle::Init(d);
         node = ((ObstacleDesc*)d)->node;
         NotifyAllListeners(this);
     }
+    // For impulse kinds below 8, sends the obstacle and contact point to each race listener.
     virtual void OnImpulse(const RVec3* v, const RVec3* at, int force, void* extra, void* by) {
         if (force < 8) {
             NotifyObstacleImpulse(this, at);
@@ -727,6 +729,7 @@ void Obstacle::Wake(void) {
     wakeTime = gPhysicsTime;
 }
 
+// Clears the awake flag if set, leaving the obstacle's velocities and wake time unchanged.
 void Obstacle::Sleep(void) {
     if (awake) {
         awake = 0;

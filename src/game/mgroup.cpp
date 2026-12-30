@@ -93,6 +93,7 @@ struct OmlList {
         }
         dirty = 0;
     }
+    // Unloads every model stored in this overlay list node, in array order.
     ~OmlList(void) {
         for (int i = 0; i < models.count; i++) {
             mrModelUnload(models[i]);
@@ -214,6 +215,7 @@ void LoadOmlLists(OmlList** head, ValueNode* node, const char* key, int unused) 
 void DeleteMorphGroups(MorphGroup** head);
 void ClearOmlList(OmlList** head);
 
+// Unloads wlmap.mod, then deletes the morph groups and overlay model lists and clears both list heads.
 void UnloadMorphGroups(void) {
     mrModelUnload(gWlMapModel);
     DeleteMorphGroups(&gMorphGroups);

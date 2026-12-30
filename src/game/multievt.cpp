@@ -136,6 +136,7 @@ static inline EvPair& PairAtByte(EvPairs* pairs, int offset) { return *(EvPair*)
 class EvPicker : public MenuWidget {
 public:
     EvPicker(void) { f18 = -1; }
+    // Restores f18 to -1 and clears the event picker's selection index and environment pointer.
     virtual ~EvPicker(void) {
         f18 = -1;
         cur = 0;
@@ -247,11 +248,13 @@ public:
     }
     virtual ~LocPicker(void) { cur = 0; }
     virtual const char* Current(void) { return list[cur].name; }
+    // Moves back one location with wraparound, rebuilds its event list and updates the movie path.
     virtual void Prev(void) {
         cur = (list.count + cur - 1) % list.count;
         events->SetEnv(pairs, list[cur].env);
         MoviePath(movie, list[cur].env);
     }
+    // Advances one location with wraparound, rebuilds its event list and updates the movie path.
     virtual void Next(void) {
         cur = (cur + 1) % list.count;
         events->SetEnv(pairs, list[cur].env);
@@ -801,6 +804,7 @@ void CountryScreen::Enter(void) {
 
 void CountryScreen::Update(void) { Refresh(); }
 
+// Saves the menu index and selected event ID and copies up to 49 bytes of the event name.
 void CourseScreen::Refresh(void) {
     sel = UIGetMenuIndex();
     SafeStrCopy(name, events[sel]->name, 50);

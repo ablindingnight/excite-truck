@@ -165,6 +165,7 @@ int ParseMutPhobType(const char* name) {
     return 0;
 }
 
+// Clears the collision shape counts and resets the radius to zero.
 MutPhob::~MutPhob(void) {
     nSub = 0;
     SetActive(0);

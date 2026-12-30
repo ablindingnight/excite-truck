@@ -170,18 +170,21 @@ void ComputeJointWorldMatrix(ValMatrix* out, const Joint* j, const ValMatrix* ro
     *out = d;
 }
 
+// Builds the full joint matrix from an identity root, including parent, base and local transforms.
 void GetJointMatrix(ValMatrix* out, const Joint* j) {
     ValMatrix root;
     root.Identity();
     ComputeJointWorldMatrix(out, j, &root);
 }
 
+// Composes the joint and its parents with the supplied root and returns the resulting position.
 void GetJointWorldPosition(ValVec3* out, const Joint* j, const ValMatrix* root) {
     ValMatrix w;
     ComputeJointWorldMatrix(&w, j, root);
     *out = w.pos;
 }
 
+// Gets the joint position in model space by using an identity root for the joint chain.
 void GetJointPosition(ValVec3* out, const Joint* j) {
     ValMatrix root;
     root.Identity();
@@ -201,6 +204,7 @@ void DrawJointModel(const Joint* j, const ValMatrix* root) {
 s32 GetJointInstance(const Joint* j) { return j->inst; }
 
 
+// Replaces the joint's local rotation with a Z rotation and clears its local translation.
 void SetJointRotationZ(Joint* j, f32 angle) {
     Mat3 r;
     r.SetRotZ(angle);

@@ -105,6 +105,7 @@ public:
         frac = fraction;
         art = gArtGet("mem_bar.art");
     }
+    // Releases the memory bar's reference to mem_bar.art if it was acquired.
     virtual ~MemBar(void) {
         if (art) {
             gArtForget(art);

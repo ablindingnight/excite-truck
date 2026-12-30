@@ -306,6 +306,7 @@ f32 GetCamTransitionProgress(int i) {
     return -1.0f;
 }
 
+// Resets the named camera count and clears the default and house camera pointers before loading a camera file.
 void ClearNamedCams(void) {
     gNamedCamCount = 0;
     gDefaultCam = 0;
