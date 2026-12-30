@@ -10,6 +10,7 @@ struct RaceSetup;
 
 
 
+// Requests a cull bias of 2 before loading track.grf. The setter stores 4 and a valid Graf load resets it to 1.
 void LoadTrackGraf(void) {
     SetGrafCullDistanceBias(2.0f);
     LoadGrafResource("track.grf");
@@ -17,6 +18,7 @@ void LoadTrackGraf(void) {
 
 void UnloadTrackGraf(void) { UnloadGrafResource(); }
 
+// Calls LoadTrackGraf and returns 1 without using the race setup or testing the load result.
 int LoadTrackGrafForRace(RaceSetup*) {
     LoadTrackGraf();
     return 1;

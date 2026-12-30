@@ -201,6 +201,7 @@ void SetupTevEnvA(void) {
     GXLoadTexObj(gxGetEnvATexture(), GX_TEXMAP7);
 }
 
+// Resets both swap selectors to GX_TEV_SWAP0 on TEV stages 0 and 1 after the envA setup.
 void ResetTevSwap01(void) {
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
@@ -301,6 +302,7 @@ void SetupSpecularTev(void) {
     GXSetNumTevStages(2);
 }
 
+// Sets both swap selectors to GX_TEV_SWAP0 for each of TEV stages 0 and 1 in the specular cleanup.
 void ResetSpecularTevSwap(void) {
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
@@ -527,6 +529,7 @@ void SetupTevEnvMapModulation(void) {
     GXSetNumTevStages(2);
 }
 
+// Restores both swap selectors to GX_TEV_SWAP0 on TEV stages 0 and 1 after environment map modulation.
 void ResetTevEnvMapModulation(void) {
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);

@@ -265,6 +265,7 @@ void DrawVisibleTerChunks(void) {
     }
 }
 
+// Saves one pending terrain prefetch position. Another request before the next update replaces it.
 void RequestTerChunkPrefetch(const ValVec3* pos) {
     gTerChunkPrefetchPos = *pos;
     gTerChunkPrefetchRequested = 1;

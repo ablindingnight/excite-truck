@@ -71,6 +71,7 @@ inline f32 TrackAtan2(f32 y, f32 x) { return atan2(y, x); }
 
 inline void NormalizeVec3(ValVec3* v) { PSVECNormalize(v, v); }
 
+// Returns lo + (hi - lo) * s without clamping. The cross-fade code uses 0.5 for each box midpoint.
 static inline f32 LerpSpanFirst(f32 lo, f32 hi, f32 s) {
     f32 d = hi - lo;
     return lo + d * s;
@@ -88,6 +89,7 @@ struct Rot {
 namespace {
 class RotList : public TrackInst {
 public:
+    // Allocates an array of 16 rotation records and starts the list count at zero.
     RotList(void) {
         rots = new ("rotator tab") Rot[16];
         count = 0;
@@ -202,6 +204,7 @@ public:
 
 class FacingTestInst : public TrackInst {
 public:
+    // Saves the matrix pointer and piece id. Update hides a visible piece if it faces away from the camera.
     FacingTestInst(const ValMatrix* d, s32 i) {
         data = d;
         id = i;
@@ -367,6 +370,7 @@ inline void SunTMH::Default(void) {
 
 class AmbientColorTMH : public TrackMod {
 public:
+    // Clears the color and flag. Init fills both, but Apply ignores them and selects ambient color by precipitation.
     AmbientColorTMH(void) {
         color = 0;
         set = 0;
@@ -394,6 +398,7 @@ public:
 
 class ShadowColorTMH : public TrackMod {
 public:
+    // Clears the stored shadow color and its set flag so Apply defaults to 0x80000000.
     ShadowColorTMH(void) {
         color = 0;
         set = 0;
@@ -429,6 +434,7 @@ public:
 
 class SunIntensityTMH : public TrackMod {
 public:
+    // Starts with a zero intensity value and a clear set flag, leaving Apply to use the default intensity of 1.
     SunIntensityTMH(void) {
         value = 0.0f;
         set = 0;
@@ -464,6 +470,7 @@ public:
 
 class FogColorTMH : public TrackMod {
 public:
+    // Clears the stored fog color and its set flag so Apply defaults to 0xC9C9EB.
     FogColorTMH(void) {
         color = 0;
         set = 0;
@@ -501,6 +508,7 @@ class RotatorTMH : public TrackMod {
 public:
     virtual ~RotatorTMH(void);
     RotatorTMH(void) { list = 0; }
+    // When swapping is enabled, reverses the bytes in each of nine words from piece1 and then in slot.
     virtual void Swap(TObj* track_obj) {
         SwapWords(&track_obj->piece1, 9);
         SwapWord(&track_obj->slot);
@@ -554,11 +562,13 @@ public:
     virtual ~OptTerrainTMH(void);
     // 0x30
     virtual void Unk30(void) {}
+    // Byte-swaps param0 when enabled, then converts its one-based index to a bit mask even if swapping is off.
     virtual void Swap(TObj* track_obj) {
         SwapWord(&track_obj->param0);
         track_obj->param0 = 1 << (track_obj->param0 - 1);
     }
     virtual void Draw(TObj* list) {}
+    // Hides piece0 in list0 and piece1 in list1.
     virtual void Link(TObj* o, MList* list0, s32 piece0, MList* list1, s32 piece1) {
         SetMListPieceVisible(list0, piece0, 0);
         SetMListPieceVisible(list1, piece1, 0);
@@ -579,6 +589,7 @@ struct XFader {
 
 class XFaderTMH : public TrackMod {
 public:
+    // Starts both pointers null. Add allocates list on demand. Only the unused Draw reads faders, which stays null.
     XFaderTMH(void) {
         faders = 0;
         list = 0;
@@ -727,6 +738,7 @@ public:
             }
         }
     }
+    // Adds a scene test that uses the object's matrix to hide the given piece when it faces away from the camera.
     virtual void Add(MList* scene, const TObj* o, s32 id) {
         const ValMatrix* data = (const ValMatrix*)o->Data();
         AddMListObject(scene, new ("mlfto") FacingTestInst(data, id));

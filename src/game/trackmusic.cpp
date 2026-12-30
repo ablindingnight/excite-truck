@@ -123,6 +123,7 @@ void ClearRaceMusicLoaded(void) {
     gRaceMusicLoaded = 0;
 }
  
+// Returns the start of the identity's 64-entry block in the track music save data.
 TrackMusicEntry* GetTrackMusicEntries(long identity) {
     long offset = identity * kTrackMusicEntriesPerIdentity;
     return gTrackMusicSaveData + offset;
@@ -605,6 +606,7 @@ void UpdateTrackMusic(unsigned char muted) {
     }
     gTrackMusicMuted = muted;
 }
+// Loads tmuslyt.val and allocates the TrkMusDash volume handle for the track music dashboard.
 void InitTrackMusicDash(void) {
     gTrackMusicLayout = LoadOverlayLayout("tmuslyt.val");
     gTrackMusicVolumeHandle = AllocateVolumeHandle("TrkMusDash");
@@ -619,6 +621,7 @@ void FreeTrackMusicDash(void) {
 }
 extern int (*gTrackMusicKeyCallback)(int);
 extern void (*gTrackMusicDrawCallback)(void);
+// Stores the track music callbacks. The only caller supplies a key handler and leaves the draw callback null.
 void SetTrackMusicCallbacks(int (*key_callback)(int), void (*draw_callback)(void)) {
     gTrackMusicKeyCallback = key_callback;
     gTrackMusicDrawCallback = draw_callback;

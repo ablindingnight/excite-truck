@@ -1941,6 +1941,7 @@ public:
 
 int IsAiCar(int car) { return (u32)gCarBodies[car]->type == 'ACAR'; }
 
+// Sets the car's stunt score scale to 1 and creates its HUD trackers. The constructor ignores hispeed.
 Meter* CreateTrackerArray(StuntFactory* hud, int car, f32* hispeed) {
     gStuntScoreScale[car] = 1.0f;
     return new ("arraytracker") TrackerArray(hud, car, hispeed);

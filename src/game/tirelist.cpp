@@ -22,6 +22,7 @@ void InitializeTireList(void) {
     }
 }
 
+// Deletes the tire array and clears the global pointer.
 void FreeTireList(void) {
     delete[] gTireArray;
     gTireArray = 0;

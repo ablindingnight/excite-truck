@@ -57,6 +57,7 @@ struct RaceSetup;
 
 // An object being placed (0x3C).
 struct PlacedObj {
+    // Initializes the placed object's node pointer and flags to zero.
     PlacedObj(void) {
         node = 0;
         flags = 0;
@@ -104,6 +105,7 @@ struct ReaderList {
 };
 
 s32 gNextObjectHandle = -20000;
+// Returns a null-terminated skip list containing floater and gfx.
 static inline SkipList MakeSkipList() {
     const SkipList skip = {{"floater", "gfx", 0}};
     return skip;

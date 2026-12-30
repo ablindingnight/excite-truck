@@ -82,6 +82,7 @@ struct Cursor {
 
 // A rate limiter on the wall clock: waits period seconds after each Reset (not timer.h's one-shot Timer).
 struct Cooldown {
+    // Sets the last time to -100 seconds and stores the supplied interval as the cooldown period.
     Cooldown(f32 interval) {
         last = -100.0f;
         period = interval;
@@ -217,11 +218,13 @@ int IsOtherLayerItemName(const char* name) {
 // A function nothing calls; the game keeps its constant 2.0f before the -100.0f below.
 static f32 CellToWorld(f32 c) { return c * 2.0f; }
 
+// Unused editor callback. Parses the layer index or stores -1 and sets the layer list's last time to -100.
 void LoadLayerData(const char* name) {
     gTedashLayer = ParsePrefixedInteger("layer", name);
     gLayerListCooldown.last = -100.0f;
 }
 
+// Unused editor callback. Parses the brush index or stores -1 and sets the brush list's last time to -100.
 void SelectTedashBrush(const char* name) {
     gTedashBrush = ParsePrefixedInteger("brush", name);
     gBrushListCooldown.last = -100.0f;
@@ -416,11 +419,13 @@ void DrawTedashText(TextElem* text_elem, const char* fmt, ...) {
     DrawTextElementf(text_elem, "%s", buf);
 }
 
+// Unused editor display. Draws the Material label and current material name in cur_material.
 void UpdateTedashMaterialText(void) {
     UMat* w = GetTedashMaterial();
     DrawTedashText(gTedashLayout->Find("cur_material"), "Material: %s", w->name);
 }
 
+// Unused editor helper. Finds the named layout art and draws its box in the element's own color.
 void DrawTedashBox(const char* name) {
     GartElem* b = gTedashLayout->FindGart(name);
     b->DrawBox(b->color);
@@ -448,6 +453,7 @@ void DrawTedashStats(void) {
     }
 }
 
+// Unused advanced page. Draws the Generate World Map and Generate World Model labels only.
 void UpdateAdvancedPage(void) {
     DrawTedashText(gTedashLayout->Find("generate_wmap"), "Generate World Map");
     DrawTedashText(gTedashLayout->Find("dump_world_model"), "Generate World Model");
@@ -836,6 +842,7 @@ void PopulateLayerDropdown(void) {
     }
 }
 
+// Unused editor page. Draws paint controls with the Save Road-Opacity Map label, then updates the brush selector.
 void UpdateRoadOpacityPage(void) {
     DrawTedashPaintTexts("Save Road-Opacity Map");
     UpdateBrushSelector();
@@ -991,6 +998,7 @@ void HandleTedashDrag(void) {
     }
 }
 
+// Unused cursor conversion. Rescales screen coordinates in place to 640 by 480. The event queue stays empty.
 void ScaleCursorTo640x480(CursorState* cursor) {
     cursor->x = cursor->x * 640 / gScreenWidth;
     cursor->y = cursor->y * 480 / gScreenHeight;
@@ -1205,6 +1213,7 @@ void AddTedashStat(const char* name, u32* value) {
     gTedashStats.Push(stat);
 }
 
+// Unused terrain editor entry. Sets the unread active flag and writes 1 to the already fixed brush scale.
 void EnterTedash(void) {
     gTedashActive = 1;
     gTedashBrushScale = 1;

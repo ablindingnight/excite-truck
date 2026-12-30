@@ -48,11 +48,13 @@ void KeepSystemAlive(void) {
     UpdateSystem();
 }
 
+// Runs the Home menu and then updates background tasks without checking whether they are due.
 void UpdateSystemNow(void) {
     RunHomeMenu();
     UpdateBackgroundTasksNow();
 }
 
+// Checks for callbacks, then calls PlatExitProcess, which panics. All five callback lists stay empty.
 void ExitWithCallbacks(s32 exit_code) {
     RunCallbackList(exit_code);
     PlatExitProcess(exit_code);

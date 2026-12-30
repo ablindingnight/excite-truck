@@ -35,6 +35,7 @@
 struct ActZone {
     void Load(ValueNode* node);
     void Check(int car);
+    // Frees the activity zone's bound with MemFreeType1 and clears its pointer.
     void Free(void) {
         MemFreeType1(bound);
         bound = 0;
