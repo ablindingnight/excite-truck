@@ -515,7 +515,7 @@ public:
     int column, iconOffset;      // 0x25C
 };
 
-// UI widget that selects the supplied canvas and passes its rectangle and color to FillCanvasRect.
+// ColorRect selects the supplied canvas and passes the widget's rectangle and color to FillCanvasRect.
 class ColorRect : public UIWidget {  // no constructor in widgets.cpp
 public:
     virtual void DrawCanvas(void* context);

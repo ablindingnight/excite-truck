@@ -153,7 +153,7 @@ public:
         f32 lateral_heading;
         // Own lateral position projected to pair time. The zero follow budget skips this calculation.
         f32 predicted_lateral;
-        f32 pass_side_offset;  // Disabled follow code saves off after the wide check. Its sign selects passLine.
+        f32 pass_side_offset;  // Disabled follow saves off if car != lastCar or time > 1.1 s. Its sign picks passLine.
         f32 relSpeed;  // Other car's vel.y relative to this car. The disabled follow code adds it to now.speed.
         // Car number for the follow check. The zero follow budget leaves it at -1.
         s32 car;
