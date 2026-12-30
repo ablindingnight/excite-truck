@@ -132,6 +132,7 @@ extern int gUIBegun;
 extern int lbl_8055EF3C;
 extern int gUIWidgetAnimIndex;
 
+// Stores the bank pointer and volume and zeros the voice slots before voice creation.
 static inline void SetSound(UISoundSlot* slot, const char* bank, float volume) {
     slot->bank = bank;
     slot->volume = volume;
@@ -425,12 +426,14 @@ UIImage* make_image(char *path, s32 frames, s32 width, s32 height) {
 
 
 extern s32 (*gUIDialogPoll)(s32 *);
+// Copies all four bytes of the argument word into another signed word and returns it.
 s32 UICopyArgumentWord(s32 word) {
     s32 value;
     memcpy(&value, &word, 4);
     return value;
 }
 
+// Interprets the four bytes of the signed argument as a float by copying the bit pattern.
 float IntBitsToFloat(s32 bits) {
     float value;
     memcpy(&value, &bits, 4);
@@ -565,6 +568,7 @@ struct DefaultBinding : Binding {
 };
 
 struct DefaultListViewport : ListViewport {
+    // Zeros total, page size and start for the default viewport used when no view style is supplied.
     DefaultListViewport() {
         total = 0;
         page = 0;
@@ -1308,11 +1312,13 @@ void MakeTransitionName(const char *directory, const char* filename, char *dest,
     SafeSprintf(dest, capacity, "%s\\%.*s", directory, end - filename, filename);
 }
 
+// Builds the transin name for UIPlayVideo. The only caller's profile entry switch stays off.
 void UIPlayTransitionIn(const char* filename) {
     char transition_name[0x64];
     MakeTransitionName("transin", filename, transition_name, 0x64);
     UIPlayVideo(transition_name);
 }
+// Builds a transout movie name from the layout up to its last dot and passes it to UIPlayVideo.
 void UIPlayTransitionOut(const char* filename) {
     char transition_name[0x64];
     MakeTransitionName("transout", filename, transition_name, 0x64);
@@ -1387,6 +1393,7 @@ static void UIUnfocus(void) {
     }
 }
 
+// Stripped with UIUnfocus. Only the missing-window message survives. Behavior with a window is unknown.
 static void UIRefocus(void) {
     if (GetActiveWidgetWindow() == 0) {
         GamePanic("UIRefocus(): No active window");
@@ -1738,6 +1745,7 @@ inline void UICustom::Slot30(void) {
     handler->Unk2C();
 }
 
+// Moves the widget bounds first, then copies the new x and y into the custom handler.
 inline void UICustom::MoveTo(int x, int y) {
     UIWidget::MoveTo(x, y);
     handler->x = x;

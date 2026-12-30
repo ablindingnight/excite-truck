@@ -94,6 +94,7 @@ static inline int FindChassisUnlock(const char* name) {
     return -1;
 }
 
+// Returns the first chassis requirement matching the name without regard to case, or null if none matches.
 static inline UnlockReq* FindUnlockReq(const char* name) {
     int i = FindChassisUnlock(name);
 

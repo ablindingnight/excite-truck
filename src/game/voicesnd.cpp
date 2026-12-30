@@ -103,6 +103,7 @@ public:
         }
         return result;
     }
+    // Calls Release, then sets state to 3 and clears paused even if there was no first voice handle.
     virtual void Stop(void) {
         Release();
         state = 3;

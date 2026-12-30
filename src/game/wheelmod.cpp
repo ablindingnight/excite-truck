@@ -348,6 +348,7 @@ WheelMod::WheelMod(const char* name) {
     mtx.Identity();
 }
 
+// Unregisters the wheel from its car and wheel slot only when it is not detached.
 WheelMod::~WheelMod(void) {
     if (!detached) {
         Unregister();
@@ -386,12 +387,14 @@ void WheelMod::PoseFromState(const CarDrawWheel* wheel_state, const ValMatrix* c
     }
 }
 
+// Skips state 3. Otherwise uses stored spin and selects LOD 0 when requested or a distance-based LOD.
 void WheelMod::DrawSpinning(f32 unused, int lod0) {
     if (state != 3) {
         DrawLod(lod0 ? 0 : GetLODFromDistance(&mtx.pos), spin);
     }
 }
 
+// Skips state 3 and otherwise calls DrawLod at level zero with stored spin, ignoring the supplied angle.
 void WheelMod::DrawLod0(f32 unused) {
     if (state != 3) {
         DrawLod(0, spin);
@@ -418,6 +421,7 @@ void WheelMod::DrawShadowLod(f32 d2, f32 height) {
     DrawModelShadowVolume(shadow->lods[i].model, &mtx, -1, shadow->baseLen + height);
 }
 
+// Draws the first shadow model with the supplied frame and length when the wheel class has any shadow LODs.
 void WheelMod::DrawShadow(const ValMatrix* wheel_frame, f32 length) {
     if (cls->shadow.count > 0) {
         DrawModelShadowVolume(cls->shadow.lods[0].model, wheel_frame, -1, length);

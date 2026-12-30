@@ -6,6 +6,7 @@
 #include "game/strcopy.h"
 #include "game/vmem.h"
 
+// Records the requested byte count and allocates that many bytes for the virtual memory buffer.
 inline VirtualMemory::VirtualMemory(int n) {
     size = n;
     buf = new ("vmem_buf") u8[n];
@@ -29,6 +30,7 @@ void CopyStringWithLimit(char* dst, const char* src, int n) {
 
 void OnDebugCarLightRead(void) {}
 
+// Deletes the byte array, clears the buffer pointer and sets the recorded size to zero.
 VirtualMemory::~VirtualMemory(void) {
     delete[] buf;
     buf = 0;

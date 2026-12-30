@@ -96,6 +96,7 @@ public:
         } while (label);
         value = selection;
     }
+    // Deletes the label pointer array, releases the font and clears the font pointer.
     virtual ~VideoList(void) {
         delete[] strs;
         ReleaseGTextFont(font);

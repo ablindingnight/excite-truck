@@ -28,6 +28,7 @@ void LoadEffectFiles(void) {
     gTrackEffectsLoaded = 1;
 }
 
+// Marks track effects initialized but not loaded and resets the effect table count to zero.
 void InitTrackEffectTables(void) {
     gTrackEffectsLoaded = 0;
     gTrackEffectsInitialized = 1;

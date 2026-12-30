@@ -317,6 +317,7 @@ void LoadFlatWaterModel(void) {
     mrSetWaterWaveAmplitude(amplitude);
 }
 
+// Releases one flat water model reference when the handle differs from -1. Leaves the handle unchanged.
 void UnloadFlatWaterModel(void) {
     if (gFlatWaterModel != -1) {
         mrModelUnload(gFlatWaterModel);
@@ -556,6 +557,7 @@ void HandleWaterEditCommand(ValueNode* n, f32 theta, f32 x, f32 y) {
     GamePanic("water: tried to create editing interface in non-edit mode");
 }
 
+// Forgets the pool texture, then deletes the vertex array and the separate buffer array.
 WaterPool::~WaterPool(void) {
     gxForgetTexture(tex);
     delete[] verts;

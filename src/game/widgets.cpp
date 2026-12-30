@@ -936,6 +936,7 @@ void IntArrowBtn::Step(void) {
             *watched = low;
     }
 }
+// Stores the viewport and direction for Step. No pointer presses enter the queue to activate the arrow.
 ScrollBtn::ScrollBtn(int x, int y, ListViewport* state, int direction, gArtSet* handle)
     : UIArrowButton(x, y, handle) {
     this->direction = direction;
@@ -3161,6 +3162,7 @@ int BottomBar::Count(void) {
 int BottomBar::GetGroup(int index) {
     return groups[index];
 }
+// Watches four selection bytes when supplied and always watches one byte of the window-open flag.
 BarTab::BarTab(int x, int y, void* model, int* watched)
     : BottomBar(x, y, (const StringList*)model, watched), watched(watched) {
     if (watched) AddNotify(0, watched, 4);

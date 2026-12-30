@@ -62,6 +62,7 @@ void InitTuneDash(void) {
     gTuneDashLayout = LoadOverlayLayout("tunedash.val");
 }
 
+// Resets the tune dashboard item count, deletes its layout and clears the layout pointer.
 void FreeTuneDash(void) {
     gTuneDashItemCount = 0;
     delete gTuneDashLayout;

@@ -251,6 +251,7 @@ public:
             QueuePopup(node->GetString("title", ""), pages[i].desc, DrawTutorialPopup, pages[i].lyt);
         }
     }
+    // Requests popup 8 with sound disabled when no interlude is playing.
     virtual void Update(void) {
         if (!IsInterludePlaying()) {
             TryShowPopup(8, 0);
@@ -291,6 +292,7 @@ public:
 // its stunts first).
 class Challenge : public ChallengeBase {
 public:
+    // Starts with zero needed, reads time_limit with a 10-second fallback and sets the initial radius to 5.5.
     Challenge(ValueNode* n) : ChallengeBase(n) {
         needed = 0;
         limit = n->GetFloat("time_limit", 10.0f);

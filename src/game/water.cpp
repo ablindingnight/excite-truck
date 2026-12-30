@@ -215,6 +215,7 @@ void LoadWaterGraphicsSettings(void) {
     gWaterHeight = waterHeight;
 }
 
+// Maps the drawn view car's speed from 50 to 150 mph onto a surf wave scale clamped to 0.7 through 2.0.
 f32 GetWaterSpeedScale(void) {
     CarInfo* c = GetCarInfo(GetViewCar(-1));
     f32 h = c->draw->speed;
@@ -647,6 +648,7 @@ WaterSystem::~WaterSystem(void) {
     }
 }
 
+// Passes the camera and field of view to env when present. The water reflection switch stays on.
 void WaterSystem::Reflect(const ValMatrix* cam, f32 fov) {
     if (env && gWaterReflectEnabled) {
         env->Render(cam, fov);
@@ -795,6 +797,7 @@ f32 WaterEnvMap::Scale(void) { return scale; }
 
 int WaterEnvMap::IsValid(void) { return 1; }
 
+// Unused environment type. Forgets the texture unless its handle is -2. Water uses WaterEnvMap.
 TexEnv::~TexEnv(void) {
     if (tex != -2) {
         gxForgetTexture(tex);

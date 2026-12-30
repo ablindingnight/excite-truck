@@ -13,6 +13,7 @@ const char* GetBuildString(void) {
     return gBuildString;
 }
 
+// Sets the tag's first byte to the character '1' and prepends the tag to the module list.
 void RegisterModuleTag(ModuleTag* tag) {
     memset(tag, '1', 1);
     tag->next = gModuleTags;

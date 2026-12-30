@@ -68,6 +68,7 @@ void SpawnLooseWheel(int car, int index, const ValMatrix* pose, const RVec3* lin
     }
 }
 
+// Starts a loose wheel with car and wheel indices zero and a zero time stamp.
 Wheel::Wheel(void) {
     index = 0;
     car = 0;

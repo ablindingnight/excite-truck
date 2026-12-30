@@ -36,6 +36,7 @@ struct UiAnimKey : TimedKey {
 };
 
 struct UiAnimTrack {
+    // Starts an empty animation track with ID -1, zero keys and a null key pointer.
     UiAnimTrack(void) {
         id = -1;
         n = 0;
@@ -292,6 +293,7 @@ static inline UIContext* EvalTrack(UiAnimTrack* track, f32 time) {
     return obj;
 }
 
+// Evaluates the track at the supplied time, updates the UI context for its ID and deletes the temporary context.
 inline void UiAnimTrack::Apply(f32 time) {
     UIContext* obj = EvalTrack(this, time);
     UIUpdateAnimeContext(id, obj);
@@ -364,6 +366,7 @@ void PopAnimState(void) {
     }
 }
 
+// Sets the current animation state's indexed flag to 1 only if it was zero.
 void UiAnimeMarkAnimIndex(int i) {
     if (!gCurrentUiAnimeState->flags[i]) {
         gCurrentUiAnimeState->flags[i] = 1;
@@ -392,6 +395,7 @@ void StopSpecialUiAnime(const char* name) { StopSpecialUiAnimeImpl(name); }
 
 int GetSpecialUiAnimeState(const char* name) { return GetSpecialUiAnimeStateImpl(name); }
 
+// Copies a non-null animation filename into the 100-byte buffer. A null argument keeps the previous name.
 void SetUiAnimFileName(const char* name) {
     if (name) {
         SafeStrCopy(gUiAnimFileName, name, 100);
