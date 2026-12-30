@@ -38,6 +38,7 @@ AnimObj::AnimObj(void) {
 // Binds this object to a physics message block (passed as const char* rather than a string name).
 void AnimObj::Bind(const void* msg) { PhysicsAddMessage((s32*)msg, &offset); }
 
+// Uses the offset saved at binding to give this object's Set method its slot in the physics snapshot.
 void AnimObj::Update(u8* data) { Set((const AnimSlot*)(data + offset)); }
 
 // Copies the slot pose into the animation frame and uses its hint as the object's flags.
@@ -46,6 +47,7 @@ void AnimObj::Set(const AnimSlot* s) {
     flags = s->hint;
 }
 
+// Supplies the saved physics hint for the car and wheel shadow ground tests.
 s16 AnimObj::Flags(void) { return flags; }
 
 // Loads the named model and stores its handle before binding the physics message for animation updates.
@@ -54,8 +56,10 @@ AnimModel::AnimModel(const void* msg, const char* model) {
     Bind(msg);
 }
 
+// Releases the model loaded for a static track object after the derived destructor unlinks it.
 AnimModel::~AnimModel(void) { mrModelUnload(model); }
 
+// Unused whole-model draw. Static track objects supply their own rendering method.
 void AnimModel::Draw(void) { DrawWholeModel(model, &frame); }
 
 // Binds to the message block, clears the point and sets its sprite to -1.
@@ -90,8 +94,10 @@ void AnimPoint::Set(const AnimSlot* s) {
     point = static_cast<const PointSlot&>(*s);
 }
 
+// World teardown deletes the panel and mutable object markers without any extra cleanup for their embedded points.
 AnimPoint::~AnimPoint(void) {}
 
+// Every registered caster overrides this empty shadow draw.
 void AnimObj::DrawShadow(void) {}
 
 // Returns the dot product of the camera-to-frame displacement with the camera's z axis.

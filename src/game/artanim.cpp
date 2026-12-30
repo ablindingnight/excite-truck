@@ -146,6 +146,7 @@ struct ArtAnimEntry {
 
 // A manager's animations. A class of its own: its delete has one more level than the shared array's.
 struct ArtList : DynamicSimpleArray<ArtAnimEntry> {
+    // Reserves the manager's animation slots, sixteen for record displays, two for Excite and one for each other event.
     ArtList(int n) : DynamicSimpleArray<ArtAnimEntry>(n) {}
 };
 
@@ -248,6 +249,7 @@ f32 GetArtNodeTime(ValueNode* n, ValueNode* named, const f32* base) {
     return base_time;
 }
 
+// Resolves names or numbers before the path offset. A plus adds to the prior time and missing t reuses it.
 f32 ArtGetKeyTime(ValueNode* n, ValueNode* named, const f32* base) { return GetArtNodeTime(n, named, base); }
 
 // InitEfxSystems starts the art timer and clears elapsed time, selection and
@@ -260,6 +262,7 @@ void ResetArtTiming(void) {
     gArtTimingRunning = 1;
 }
 
+// Forgets the registered animation count at effects shutdown. Managers release their own animation references.
 void ClearArtAnims(void) { gArtAnimCount = 0; }
 
 // Quaternion from a rotation vector (angle = its length).
@@ -491,6 +494,7 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
     return a;
 }
 
+// The loader sets time and rotation. Spin takes priority over q. Without either, it uses the identity rotation.
 ArtKey::ArtKey(void) {}
 
 // Drops a reference to a; at the last, lowers gArtAnimCount (its gArtAnims slot stays), releases its fonts and

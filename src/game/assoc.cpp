@@ -23,6 +23,7 @@ void ResetAssocEntries(void) {
     lbl_8055E8DC = 0;
 }
 
+// Shutdown leaves the fixed association table intact. The next physics setup clears its count.
 void ShutdownAssocTable(void) {}
 
 // Returns the first value matching both keys, or null. The only

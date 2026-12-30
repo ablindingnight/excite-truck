@@ -133,6 +133,7 @@ class CarBody;
 
 
 
+// Marks the spinning pickup ring as unloaded before the first model load and matches the teardown value.
 static inline s32 NoModel(void) { return -1; }
 
 struct TextElem;
@@ -183,6 +184,7 @@ struct Coins {
             enabled = 0;
         }
     }
+    // Results always pass zero coins to the finish animation because no US event supplies coin_file.
     s32 Count(int id) { return enabled ? cars[id].count : 0; }
     s32 Collect(int id);
 
@@ -212,8 +214,10 @@ void FormatTimeDisplay(TextElem* text_elem, f32 secs) {
     PrintTextElem(text_elem, "%s", buf);
 }
 
+// Times the pickup color calculation by physics frame. The spinning model ignores the resulting tint.
 f32 GetSinePulse(int period) { return SinePulse(gPhysicsFrame, period); }
 
+// For an active player view, visible pickups off cooldown compute a 64-frame tint pulse that the spin draw ignores.
 f32 GetPickupColorPulse(void) { return GetSinePulse(64); }
 
 namespace {
@@ -383,24 +387,30 @@ public:
         frame.pos = pos;
         body->SetState(&frame, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
     }
+    // Unused point token. After collection it would stay hidden until reset because it rejects timed relaunch.
     virtual int Ready(void) { return 0; }  // vptr at 0x18
 };
 
 class PointToken : public Token {
 public:
+    // Unused point token. Points would take priority over invincibility. Saves the body's position for reset.
     PointToken(Body* b) : Token(b) {}
 };
 
 class InvToken : public Token {
 public:
+    // Saves the invincibility pickup's return point. Hiding moves only the body. Terrain can change the saved height.
     InvToken(Body* b) : Token(b) {}
+    // Allows an inactive invincibility token to return once more than ten seconds have passed since collection.
     virtual int Ready(void) { return 1; }
 };
 
 // The results-screen animation of one player: place, bonus count-up, grade and stunt list.
 class FinishAnimation {
 public:
+    // Both results slots start without animation or sounds so even an unused slot can be released.
     FinishAnimation(void) : anim(0), bonusSnd(0), noBonusSnd(0), transitionSnd(0) {}
+    // Releases the animation and three sounds even if the results slot missed explicit teardown.
     ~FinishAnimation(void) { Release(); }
     // BetaMaster::Restart resets each finish display here. With an animation
     // loaded, it clears the signals and stops the animation and result sounds.
@@ -486,6 +496,7 @@ public:
 
 
 static inline int SlowMotion(void) { return GetPhysicsSpeedMode() == kPhysicsSlowMotion; }
+// Slow motion stretches both the running stunt timer and the displayed stunt's sound and removal delays.
 static inline f32 FrameDt(void) { return (SlowMotion() ? GetSlowMotionScale() : 1.0f) * kFrameTime; }
 
 class StuntEvent : public StuntDisplay {
@@ -506,6 +517,7 @@ public:
         text1[0] = 0;
         text2[0] = 0;
     }
+    // Events live with the car's HUD. Expiry returns a slot to the free list without destroying it.
     virtual ~StuntEvent(void) {}
     // Uses vsprintf without a size limit to format the popup's 80-byte text0 buffer.
     virtual void Text0(const char* fmt, ...) {
@@ -528,14 +540,18 @@ public:
         vsprintf(text2, fmt, ap);
         va_end(ap);
     }
+    // Stores stunt progress until the HUD rounds it down for a stopped, ready popup.
     virtual void SetValue(f32 v) { value = v; }
     // Stores the point value and marks the stunt event as scored.
     virtual void SetPoints(s32 p) {
         points = p;
         scored = 1;
     }
+    // Identifies crash popups so the HUD can show them even while the car has damage.
     virtual void SetType(s32 t) { type = t; }
+    // Stops elapsed time when the stunt hides its popup. A ready result can still be shown.
     virtual void Stop(void) { running = 0; }
+    // First rank qualifies a stopped stunt for a free display slot. Only crashes can bypass the damage check.
     virtual void SetReady(u8 r) { ready = r; }
     // Advances elapsed time by the frame duration adjusted for slow motion only while the stunt event is running.
     void Tick(void) {
@@ -543,16 +559,27 @@ public:
             elapsed += FrameDt();
         }
     }
+    // Keeps an ongoing stunt in the pending queue even if it already qualifies for a popup.
     int IsRunning(void) { return running; }
+    // Once the stunt stops, a false result sends its slot straight back to the free list.
     int IsReady(void) { return ready; }
+    // Pending artwork draws only whole stars. The HUD rounds progress down before showing the result.
     f32 Value(void) { return value; }
+    // Matches pending and completed stunts to their artwork and lets crash results bypass the damage check.
     s32 Type(void) { return type; }
+    // Restarts the fade clock when a queued result gets the display slot, excluding time spent waiting.
     void Start(void) { start = gPhysicsTime; }
+    // Counts display time in slow-motion-adjusted steps, starting only when this popup becomes current.
     void Age(void) { age += FrameDt(); }
+    // The HUD checks once for a bonus sound after 0.2 seconds and returns the slot after 1.25 seconds.
     f32 GetAge(void) { return age; }
+    // Positive points enable the result artwork. The HUD collects the award when the popup expires.
     s32 Points(void) { return points; }
+    // Supplies the start time for drawing fades. Sound and expiry use the separately accumulated age.
     f32 GetStart(void) { return start; }
+    // Provides the regular label for a scoring popup with fewer than five stars.
     char* GetText1(void) { return text1; }
+    // Scoring results with at least five stars use the super label for both the opening zoom and the blend.
     char* GetText0(void) { return text0; }
 
     // 1 from Alloc until Stop; Tick counts while set, and a crash drops the pending stunts still running.
@@ -646,6 +673,7 @@ struct StuntIter {
             Set(queue->tail);
         }
     }
+    // Tests for a current pending stunt even when the previous one was removed and returned to the pool.
     StuntEvent* Valid(void) { return cur; }
     // Advances to the saved next stunt, refreshes both links and reports whether a current stunt remains.
     int Next(void) {
@@ -664,8 +692,11 @@ struct StuntIter {
             next = 0;
         }
     }
+    // Returns the same event after unlinking so the HUD can recycle it before advancing the iterator.
     StuntEvent* Get(void) { return cur; }
+    // Gives the HUD access to the queued event itself so ticking and reset change the pooled copy.
     StuntEvent* operator->(void) { return cur; }
+    // Detaches the current stunt without advancing. The saved next pointer survives reuse of the removed slot.
     void Remove(void) { list->Unlink(cur); }
 
     StuntQueue* list;  // offset 0x0
@@ -725,7 +756,9 @@ public:
 
 class StuntLine : public StuntDisplay {
 public:
+    // All 16 results rows are built with the list. Each results pass refills them from slot zero.
     StuntLine(void) {}
+    // The list owns these rows and their inline strings. Refilling the results leaves the rows alive.
     virtual ~StuntLine(void) {}
     // Uses vsprintf without a size limit to format the line's 80-byte label buffer.
     virtual void Text0(const char* fmt, ...) {
@@ -748,6 +781,7 @@ public:
         vsprintf(value, fmt, ap);
         va_end(ap);
     }
+    // Results ignore fractional progress and show the formatted point total supplied through Text2.
     virtual void SetValue(f32 v) {}
     virtual void SetPoints(s32 v) { points = v; }
     virtual void SetType(s32 t) {}

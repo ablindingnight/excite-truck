@@ -74,7 +74,9 @@ public:
     // The current profile's int or real statistic for this event and difficulty; owned, deleted here.
     Statistic* stat;  // offset 0x0
 
+    // Takes ownership of the integer or real statistic allocated for this event and difficulty.
     StatHandler(Statistic* s) { stat = s; }
+    // Deleting a handler through the module's list also frees its statistic.
     virtual ~StatHandler(void) { SafeDelete(stat); }
     virtual int PushInt(long v);
     virtual int PushReal(f32 v);
@@ -172,6 +174,7 @@ struct RecordRow {
 
 // The records animation (a_records.val; its ArtAnimManager is tagged "records_anim").
 struct RecordsAnimation {
+    // Starts the records display with null manager and sound pointers for the reset before display setup.
     RecordsAnimation(void) : anim(0), moveSfx(0), landSfx(0), failSfx(0) {}
     void Reset(void);
     // 0 starts, 1 checks the rank on nonzero bar signals, 2 animates the result, 3 finishes.
@@ -518,6 +521,7 @@ void ClearAwardDisplay(void) {
     ClearAwardDisplayObjects();
 }
 
+// Accepts a qualifying saved or current grade for results and replay. Multiplayer always passes.
 int HasEarnedGrade(void) { return HasEarnedRequiredGrade(); }
 
 // Returns false for a null handler, otherwise compares the handler's stat type with the requested type.
@@ -803,6 +807,7 @@ void CreateStatsModule(void) {
     gStatsModule = new ("StatsModule") StatsModule;
 }
 
+// Outside tutorials and E3 mode, a race reset reverts stats and clears award displays unless paused.
 void ResetStatsModule(void) { gStatsModule->Reset(); }
 
 // DisableAwardsForCar and DisableHumanAwards turn off awards for an active
@@ -824,8 +829,10 @@ void EnableCarAwards(int car) {
     }
 }
 
+// Outside tutorials and E3 mode, pauses statistics after replay starts and race results lock.
 void PauseStatsModule(void) { gStatsModule->paused = 1; }
 
+// Outside tutorials and E3 mode, resumes statistics after replay ends and before race results unlock.
 void ResumeStatsModule(void) { gStatsModule->paused = 0; }
 
 // Commits each handler's stat and, outside multiplayer with a nonzero score, adds the race to the high-score table
@@ -1307,8 +1314,10 @@ void ClearAwardDisplayObjects(void) {
     }
 }
 
+// Checks the car is active before requesting both the finish statistic and the finishing place.
 int IsAwardCarActive(int car) { return GetCarInfo(car)->active; }
 
+// Uses player count to gate solo records and award displays and to waive the required grade in multiplayer.
 int IsMultiplayer(void) { return GetNumPlayers() > 1; }
 
 // True in multiplayer, or when the first high score's grade (race's event and difficulty) or the race's grade is

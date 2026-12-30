@@ -212,8 +212,10 @@ AnimRes* LoadAnimationResource(const char* name) {
     return resource;
 }
 
+// No US track loads animation streams. Teardown would release each resource held by the track object.
 void ReleaseAnimRes(AnimRes* r) { ReleaseResource(r); }
 
+// Unused setup. A single stream would loop internally. The track update would restart multiple streams.
 void SetAnimationLoopMode(AnimInst* a, int loop) { a->loop = loop; }
 
 // Starts a on r at time -t, each bone's keys at its current pose; an r with frames past its resident ones is
@@ -257,6 +259,7 @@ void InitializeAnimationInstance(AnimInst* a, AnimRes* r, f32 t) {
 }
 
 
+// Unused stream decoder. All eight calls divide packed time, rotation or position values by 65535 before clamping.
 static inline f32 Dequant(u32 v, f32 lo, f32 range) { return (v - lo) / range; }
 
 // Steps animation a by dt: decodes its packed keys in order (resident, or read from the stream buffer) into each bone's
@@ -392,4 +395,5 @@ int IsAnimInstFinished(AnimInst* a) {
     return 0;
 }
 
+// No US track requests streams. Up to eight nearby live objects matching the view could stream at once.
 int GetMaxStreamedAnims(void) { return 8; }

@@ -59,6 +59,7 @@ ValueTable* gArenaBoundTable;  // external bound table
 ValueNode* gArenaEventNode;   // event values
 char gExternalBoundTablePath[0x80];   // external table path
 
+// Computes the old and used polygon sizes so the parser can return only the unused point storage.
 static inline s32 BoundBytes(s32 n) { return n * sizeof(BoundPt) + 8; }
 
 
@@ -115,6 +116,7 @@ Bound* ParseBoundPoints(ValueNode* node) {
 }
 
 
+// Tests car XZ for path and tutorial bounds. US shakes lack bounds and the tech demo never runs.
 int IsCarInBound(CarBody* car, Bound* b) { return IsPointInBound(b, car->mtx.pos.x, car->mtx.pos.z); }
 
 // Point-in-polygon test: counts the edges whose y range holds y that the point lies on one side
@@ -178,6 +180,7 @@ BoundSet* LoadBoundSet(const char* name) {
     return s;
 }
 
+// Deletes the polygons and table for no-go and teleport regions. The orbit set stays null.
 void DeleteBoundSet(BoundSet* s) { delete s; }
 
 // A point lies in the set if any one bound contains it. The search
@@ -245,4 +248,5 @@ TableRef::TableRef(const char* what, const char* name) {
     }
 }
 
+// Forgets the borrowed info or objects node without releasing its bounds or event table.
 TableRef::~TableRef(void) { node = 0; }

@@ -249,17 +249,22 @@ void DrawArenaPage(void) { gCurrentArenaMaster->DrawPage(); }
 
 void EnterArenaPage(void) { gCurrentArenaMaster->EnterPage(); }
 
+// Mode 15 is never selected. Leaving its arena page would run an empty event hook.
 void LeaveArenaPage(void) { gCurrentArenaMaster->LeavePage(); }
 
+// The game loop never ticks the mode 15 page. No event supplies a page update.
 void UpdateArenaPage(void) { gCurrentArenaMaster->UpdatePage(); }
 
+// The unused arena page would pass every key through to normal input handling.
 int HandleArenaPageKey(int p) { return gCurrentArenaMaster->HandlePageKey(p); }
 
 // True once the master has been done for more than 4 seconds.
 int HasArenaFinishDelayElapsed(void) { return gTimeSinceArenaDone > 4.0f; }
 
+// Requires more than four seconds of consecutive updates reporting the event complete.
 int IsArenaOver(void) { return gTimeSinceArenaDone > 4.0f; }
 
+// Passes the two car indices and code 2 to the collision award hook, which records nothing.
 void GameMode::Collide(int a, int b) { AwardsCarCollision(a, b, 2); }
 
 // Returns CanDriveCar after the green flag starts, or zero while the flag is clear.
@@ -278,10 +283,14 @@ int GameMode::IsCarRacing(int car) {
     return 0;
 }
 
+// Starts track recovery. Zone first resets gate, combo and streak state for an active human only.
 void GameMode::RespawnCar(int car) { TeleportCarToTrack(car); }
 
+// Unused base recovery. Every event overrides it, even Excite which calls the same place-based teleport.
 void GameMode::RespawnCarNearPlace(int car_index, int place) { TeleportCarNearPlace(car_index, place); }
 
+// Seeds Excite standings with the current places and zero scores before the event copies in each car's total.
 void GameMode::FillDefaultResults(RaceStandings* results) { InitializeDeitySnapshot(results); }
 
+// Excite without a challenge child gets the default manager, which always allows laps to count.
 CSubTaskMgr* GameMode::CreateSubTaskMgr(void) { return CreateSubTaskManager(0); }

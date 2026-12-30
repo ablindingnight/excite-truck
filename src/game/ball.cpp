@@ -95,6 +95,7 @@ struct RPacket;
 
 class Ball : public RigidBody, public IBallListener {
 public:
+    // Unused BALL factory. Construction leaves the sphere and body setup to Init.
     Ball(void) {}
     virtual void Init(BodyDesc* desc);
     virtual ~Ball(void);
@@ -178,6 +179,7 @@ public:
             sndRoll->PlayLoop();
         }
     }
+    // Unused debug drop. Adds 60 to car height, applies the launch offset and sets vertical speed to -19.62.
     f32 DropHeight(void) { return 60.0f; }
     // Ball::Drop picks near the car's two-second projection with race flag 0x10000.
     // Otherwise it steps along the ideal line by whole segments and keeps the segment fraction.
@@ -212,6 +214,7 @@ public:
             }
         }
     }
+    // Unused ball input. A press after arming would add 40 along the source's forward axis to its velocity.
     void LaunchFrom(RigidBody* src) { Launch(src->World(), src->Vel(), *src->Hint(), 1.0f); }
     // Unused. No BALL is created. 0 waits for the timer, 1 for release, 2 for launch. ACAR skips 1. No path sets 3.
     s32 state;          // offset 0x1F0
@@ -239,6 +242,7 @@ public:
     RVec3 launch;       // offset 0x224
 };
 
+// Unused ball clock. Debug flag 8 sets a 1.5-second deadline that physics time must strictly pass.
 f32 GetBallPhysicsTime(void) { return gPhysicsTime; }
 
 // A parked position for the car: the first point of the track center line, at height -1000 + 2 * car.
@@ -292,6 +296,7 @@ void PushNearbyBodies(f32 radius, f32 force, const RVec3* center, RigidBody* sel
     }
 }
 
+// Unused BALL factory entry. No shipped spawn request creates the ball that would follow a car.
 CollVolume* CreateBall(void) { return new ("Ball") Ball; }
 
 // The status text and whether it flashes for the state: 0 "Arming", 1 none, 2 "Press  " (flashing), 3 "Exploded";
@@ -502,5 +507,7 @@ void Ball::Input(RigidBody* src, u8* pressed) {
     }
 }
 
+// Supplies the car's linear velocity for shed panels alongside separate angular velocity. Ball launch is unused.
 inline const RVec3* RigidBody::Vel(void) { return &vel; }
+// Shed panels start from a copy of the car's world transform. The other caller belongs to the unused ball.
 inline const ValMatrix* CollVolume::World(void) { return &world; }

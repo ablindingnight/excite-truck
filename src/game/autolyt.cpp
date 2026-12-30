@@ -69,10 +69,12 @@ UILayout* LoadLayoutFile(const char* name) {
     return f;
 }
 
+// Drops a loaded layout reference. A generated foreground has separate cleanup.
 void ReleaseLytFile(UILayout* f) { ReleaseResource(f); }
 
 // From layout functions the linker stripped: only their messages survive in .data.
 static const char* CantWriteMsg(void) { return "Can't write %s"; }
+// Unused error text. Layout loading reports a missing file or a version mismatch directly.
 static const char* CorruptLayoutMsg(void) { return "Corrupt layout %s"; }
 
 // Gives a text element the standard font style at the given scale.
