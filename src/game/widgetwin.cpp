@@ -275,6 +275,7 @@ void DeleteUnmanagedWindow(Window* w) {
     GamePanic("Deleting unmanaged window");
 }
 
+// Stores the widget window result and signals that the window loop has a result.
 void SetWidgetWindowResult(s32 result) {
     gWidgetWindowResult = result;
     gWidgetWindowHasResult = 1;

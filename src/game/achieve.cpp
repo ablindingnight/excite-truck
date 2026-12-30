@@ -110,19 +110,23 @@ void AchievementsInit(void) {
     AchLoad();
 }
 
+// Passes the increment to AchAddValue. Recording gates all categories and only category zero can be capped.
 void AchievementsAdd(int category, s32 value) {
     AchAddValue(category, value);
 }
 
 
+// Looks up the achievement category total for the current identity slot.
 s32 AchievementsGet(int category) {
     return AchievementsGetForSlot(category, IdentGetCurrentSlot());
 }
 
+// Returns the session plus profile total for a valid slot, or zero for an invalid slot.
 s32 AchievementsGetForSlot(int category, int slot) {
     return AchGetValue(category, slot);
 }
 
+// Returns the category's localized name through AchGetCategoryName.
 const char* AchievementsGetCategoryName(int category) {
     return AchGetCategoryName(category);
 }

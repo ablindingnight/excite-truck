@@ -323,6 +323,7 @@ void WorldBeginCommon(RaceSetup* setup) {
     KeepSystemAlive();
 }
 
+// Clears the already zero skip flag and runs WorldBeginCommon. The setup and teardown hooks are empty.
 void BeginWorld(RaceSetup* setup) {
     gSkipWorldLifecycleHooks = 0;
     WorldBeginCommon(setup);
@@ -698,6 +699,7 @@ RaceOpts* GetWorldRaceOpts(void) { return &gWorldRaceSetup.opts; }
 
 void AddWorldObject(WObj* o) { gWorldObjects[gWorldObjectCount++] = o; }
 
+// Registers the animation as a world object and appends it to the animation update list.
 void RegisterAnimObj(AnimObj* anim_obj) {
     AddWorldObject(anim_obj);
     gWorldAnimObjects[gAnimObjectCount++] = anim_obj;

@@ -143,6 +143,7 @@ struct ZoneLevel {
 
 struct ZoneLevels {
     ZoneLevels(ValueTable* table);
+    // Deletes the zone level array and clears its pointer.
     ~ZoneLevels(void) {
         delete[] levels;
         levels = 0;
@@ -310,6 +311,7 @@ struct ZoneCar {
             AddTime(kGateTimeBonus);
         }
     }
+    // Sets the car's gate width to the difference between the first two model box coordinates.
     void SetWidth(CarBody* truck) {
         const ModelInfo* model = GetModelInfo(truck->model);
         gateWidth = model->box[1] - model->box[0];
@@ -369,6 +371,7 @@ struct GateHit {
 
 struct ArtXform;  // artanim.cpp
 
+// Writes three lowercase z characters followed by a null terminator.
 static inline void InitText(char* text) {
     memset(text, 'z', 3);
     text[3] = 0;
@@ -670,6 +673,7 @@ public:
         }
         return r;
     }
+    // Returns the rounded product of the time bonus setting, the level score and its multiplier.
     int MaxBonus(int lvl) const {
         f32 bonus = gZoneTuning.timeBonus * levels->levels[lvl].score;
         return Round(bonus * levels->levels[lvl].mult);
@@ -787,6 +791,7 @@ f32 GetZonePhysicsTime(void) { return gPhysicsTime; }
 
 int IsZoneNodeNamed(const char* name, ValueNode* node) { return strcmp(node->GetName(), name) == 0; }
 
+// Shifts the art position by minus half its width and height so its old position becomes the center.
 void CenterArtElem(ArtElem* art_elem) {
     art_elem->pos.x -= art_elem->w / 2;
     art_elem->pos.y -= art_elem->h / 2;
@@ -798,14 +803,17 @@ void CenterArtElem(ArtElem* art_elem) {
 static inline f32 Dot(const V2& a, const V2& b) { return SumProd(a.x, b.x, a.y, b.y); }
 /* Dot of a turned a quarter (a.y, -a.x) with b. */
 static inline f32 Cross(const V2& a, const V2& b) { return SumProd(a.y, b.x, -a.x, b.y); }
+// Adds the scaled X and Y components of the source vector to the destination in place.
 static inline void AddScaled(V2& d, const V2& v, f32 s) {
     d.x += v.x * s;
     d.y += v.y * s;
 }
+// Multiplies both components of the 2D vector by the supplied scale in place.
 static inline void Scale(V2& v, f32 s) {
     v.x *= s;
     v.y *= s;
 }
+// Writes the 2D point plus the direction multiplied by the signed scale.
 static inline void Offset(V2& q, const V2& p, const V2& d, f32 s) {
     q.x = p.x + d.x * s;
     q.y = p.y + d.y * s;
@@ -931,6 +939,7 @@ Gate* FindGateBefore(ZoneLevel* level_data, f32 path_distance) {
     return previous_gate;
 }
 
+// Selects a packed color by cycling through six entries with the level index.
 u32 GetZoneLevelColor(u32 i) {
     u32 colors[6] = {0xFF00FF00, 0xFFFF4040, 0xFF00FFFF, 0xFFFFFF00, 0xFFFF00FF, 0xFFFF7F00};
     return colors[i % 6];
@@ -1259,6 +1268,7 @@ f32 V2Length(const V2* v) { return sqrt(Len2(v->x, v->y)); }
 
 Gate::Gate(void) {}
 
+// Deletes the level's gate array and clears the gates pointer.
 ZoneLevel::~ZoneLevel(void) {
     delete[] gates;
     gates = 0;
@@ -1286,6 +1296,7 @@ void LoadZoneTuneParams(Tune* tuning, ValueNode* node) {
     tuning->timeBonusStartT = -100.0f;
 }
 
+// Initializes the zone car timers with durations from half a second to 1.65 seconds.
 ZoneCar::ZoneCar(void)
     : bonus_timer(1.0f), miss_timer(1.25f), time_missed_timer(1.25f), gate_hit_timer(1.25f),
       combo_milestone_timer(1.65f), tC0(1.0f), gate_time_scale_timer(0.5f), streak_end_timer(0.5f),
@@ -2012,11 +2023,13 @@ void ZoneShutdown(void) {}
 
 GameMode* CreateZoneMaster(const RaceSetup* race) { return new ("ZoneMaster") ZoneMaster(race); }
 
+// Loads the zonelite and zoneglow textures for the light wall.
 Glow::Glow(void) {
     lite = LoadTextureByName("zonelite.tex", 0);
     glow = LoadTextureByName("zoneglow.tex", 0);
 }
 
+// Releases both light wall texture handles, lite first and glow second.
 Glow::~Glow(void) {
     gxForgetTexture(lite);
     gxForgetTexture(glow);

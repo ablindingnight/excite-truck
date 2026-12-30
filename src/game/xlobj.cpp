@@ -211,6 +211,7 @@ struct Grid {
         cells = new ("tmp") Cell[cnt];
         pool = new ("tmpalloc") BlockAllocator<Item*, 4>(cnt * 6 / 4);
     }
+    // Deletes the grid's item pool before deleting its cell array.
     ~Grid(void) {
         delete pool;
         delete[] cells;

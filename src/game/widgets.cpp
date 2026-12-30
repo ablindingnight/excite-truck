@@ -3995,6 +3995,7 @@ int MenuBtn::HandleKey(int key) {
     }
     return 0;
 }
+// Unused query. Accepts Enter, Up and Down with absent or matching focus. HandleKey requires matching focus.
 int MenuBtn::WantsKey(int key) {
     if (focus && token != *focus) return 0;
     return key == kKeyEnter || key == kKeyUp || key == kKeyDown;
@@ -4190,6 +4191,7 @@ void ColorBackground::Draw(void) {
     }
     stamp = now;
 }
+// Draws a translucent white quad followed by a translucent black quad over the same tab rectangle.
 void DrawTabBoxBackground(float x, float y, float width, float height) {
     DrawColoredQuad(0x40ffffffu, x, y, x + width, y - height, (0.0f));
     DrawColoredQuad(0x99000000u, x, y, x + width, y - height, (0.0f));
@@ -4267,6 +4269,7 @@ void DrawTabFrame(gArtSet* image, float x, float y, float width, float height) {
         DrawArtPictureAtPosition(image, 3, ((2.0f) + (x + width)) - w, y, (0.0f));
     }
 }
+// Draws the tab box background, then its art frame over the same rectangle.
 void DrawTabBox(gArtSet* self, float x, float y, float width, float height) {
     DrawTabBoxBackground(x, y, width, height);
     DrawTabFrame(self, x, y, width, height);
@@ -4277,6 +4280,7 @@ TabBox::TabBox(UIDesc* desc) : UIWidget(desc) {
     this->image = image;
     if (!image) DebugPrint("TabItemBox: unable to load box artwork");
 }
+// Forgets the tab box art set if present and clears the image pointer.
 TabBox::~TabBox(void) {
     if (image) gArtForget(image);
     image = 0;
@@ -4308,6 +4312,7 @@ TopTabDisplay::~TopTabDisplay(void) {
     if (panel) gArtForget(panel);
     panel = 0;
 }
+// Returns the explicit tab title when non-null, otherwise the selected list entry's name.
 static inline const char* NameTabsTitleShared(const TopTabDisplay* tabs, int selected) {
     if (tabs->title) return tabs->title;
     return tabs->list->Name(selected);
@@ -4547,6 +4552,7 @@ int MakeWidgetToken(int x, int y) {
 }
 
 
+// Unused pointer press. Sets active and marks the button dirty if shown. No cursor events arrive.
 inline void IButton::PressPrimary(int, int) {
     active = 1;
     Refresh();
@@ -4574,10 +4580,12 @@ inline int IButton::Frame(void) {
     if (child->Frames() == 3 && result == 3) result = 1;
     return result;
 }
+// Requests a button refresh, then sets the hover flag.
 inline void IButton::Hover(void) {
     Refresh();
     hovered = 1;
 }
+// Requests a button refresh, then clears the hover flag.
 inline void IButton::Unhover(void) {
     Refresh();
     hovered = 0;
@@ -4593,6 +4601,7 @@ inline void IButton::Update(void) {
 }
 
 
+// Uses the watched integer as the image frame, defaulting to frame zero without a pointer.
 inline int gText::Frame(void) {
     if (watched) return *watched;
     return 0;
@@ -4602,10 +4611,12 @@ inline int gText::Frame(void) {
 inline void RadioButton::Open(void) {
     PropertyChanged(0, 0);
 }
+// Requests a refresh before setting the radio button's hover flag.
 inline void RadioButton::Hover(void) {
     Refresh();
     hovered = 1;
 }
+// Requests a refresh before clearing the radio button's hover flag.
 inline void RadioButton::Unhover(void) {
     Refresh();
     hovered = 0;
@@ -4669,6 +4680,7 @@ inline void UIArrowButton::PressPrimary(int, int) {
     elapsed = (0.0f);
     if (shown) dirty = 1;
 }
+// Unused pointer release. Clears active and marks the arrow dirty if shown.
 inline void UIArrowButton::ReleasePrimary(int, int) {
     active = 0;
     if (shown) dirty = 1;
@@ -4679,6 +4691,7 @@ inline void UIArrowButton::Hover(void) {
     elapsed = (0.0f);
     if (shown) dirty = 1;
 }
+// Clears the arrow's hover flag and marks the button dirty only if shown.
 inline void UIArrowButton::Unhover(void) {
     hovered = 0;
     if (shown) dirty = 1;
@@ -4710,25 +4723,30 @@ inline void ListBox::ScrollDown(int, int) {
 inline void ListBox::ScrollUp(int, int) {
     SetListViewport(view, view->start - 1);
 }
+// Unused pointer release. Clears the list box's active flag and scroll direction.
 inline void ListBox::ReleasePrimary(int, int) {
     active = 0;
     direction = 0;
 }
 inline int ListBox::CanFocus(void) {return 1;}
 inline int Input::CanFocus(void) {return 1;}
+// Marks the input dirty if shown, then sets its hover flag.
 inline void Input::Hover(void) {
     WidgetMarkDirty(this);
     hovered = 1;
 }
+// Marks the input dirty if shown, then clears its hover flag.
 inline void Input::Unhover(void) {
     WidgetMarkDirty(this);
     hovered = 0;
 }
 inline gArtSet* Input::CursorImage(void) {return first;}
+// Sets the hover flag before marking the control dirty if shown.
 inline void CDetect::Hover(void) {
     hovered = 1;
     WidgetMarkDirty(this);
 }
+// Clears the hover flag before marking the control dirty if shown.
 inline void CDetect::Unhover(void) {
     hovered = 0;
     WidgetMarkDirty(this);

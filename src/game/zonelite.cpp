@@ -68,6 +68,7 @@ RVec3 GetBannerGroundPoint(const V2& position) {
     return RVec3(position.x, GetGroundHeightNoHint(position.x, position.y), position.y);
 }
 
+// Allows the lap banner only for Excite among the four shipped events. Freestyle and Crush are excluded by name.
 bool ShouldShowLapBanner(void) {
     u32 f = GetWorldRaceOpts()->type;
     return (f & kEventRaceFlag) && f != kEventFreestyle && f != kEventCrush;
