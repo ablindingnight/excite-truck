@@ -109,22 +109,34 @@ public:
 
     s32 state;            // offset 0x4: 0 unloaded, 1 ready, 2 running, 3 done, 4 off lap
     char name[0x14];      // offset 0x8
+    // "reset_time" from the table, default 10; betarace pickups take their respawn time from it.
     f32 resetTime;        // offset 0x1C
+    // With no event running at the start of a state 2 update, auto_reset rearms events and selects 1 instead of 3.
     u8 autoReset;         // offset 0x20
+    // Pickups count down with trigger_resets on or outside the lap window. All US lap-limited sequences leave it on.
     u8 triggerResets;     // offset 0x21
+    // "has_rumble" defaults on. A rumble request then adds 3 s even if Start cannot begin the sequence.
     u8 hasRumble;         // offset 0x22
+    // "first_active_lap" defaults to -1 (off). A lower valid lead player lap moves only a ready sequence from 1 to 4.
     s32 firstLap;         // offset 0x24
+    // "last_active_lap" defaults to -1 (off). Above it the highest player lap moves a ready sequence to 4.
     s32 lastLap;          // offset 0x28
+    // Start passes reverse to Begin for zero. All game callers request forward motion.
     u8 forward;           // offset 0x2C
+    // Events from the "event" sub-tables, room for 64; a loaded sequence's destructor deletes them.
     FixedSimpleArray<ActionSequenceEvent*, 64> events;  // offset 0x30
 };
 
 // Unit-local (port ODR: other units define a different Rumble).
 namespace {
 struct Rumble {
+    // The shared "rumble.sfx" 3D sound, radius 100: made in InitializeRumbleSound, deleted at shutdown.
     Sound3D* snd;  // offset 0x0
+    // Each request adds 3 seconds. With a sound, Update counts down and fades it over the last second.
     f32 time;      // offset 0x4
+    // Velocity given to the 3D sound by address; nothing writes it, so it stays zero.
     ValV3 vel;       // offset 0x8
+    // Where the sound plays: each rumble start copies a position in, StopActionSequencesAndRumble zeroes it.
     ValVec3 pos;     // offset 0x14
 };
 }  // namespace
@@ -136,8 +148,11 @@ struct ASText {
         duration = 0.0f;
     }
     void Draw(void);
+    // Unused in US data. No text event replaces the initial -999 with the physics time of Begin.
     f32 start;       // offset 0x0
+    // Unused in US data. No text event sets the duration in seconds. Above 0.5 the ends fade for 0.25 each.
     f32 duration;    // offset 0x4
+    // Unused in US data. No text event supplies the lines below the title, separated by ^.
     char text[0x40];   // offset 0x8
     char title[0x40];  // offset 0x48
 };
@@ -617,6 +632,7 @@ int HasActionSequenceRumble(ActionSequence* s) {
 
 
 struct ObstacleEffect {
+    // No US obstacle event. Impulse sends this effect_id_N in a spawn message if speed passes the threshold.
     s32 id;     // offset 0x0
     f32 minV2;  // offset 0x4: squared speed needed
 };
@@ -661,16 +677,27 @@ public:
         return 0;
     }
 
+    // No US obstacle event. 0 unloaded, 1 ready, 2 waiting for respawn only with a positive timeout, 3 done.
     s32 state;                             // offset 0x8
+    // No US obstacle event. A negative or missing group_id fails Load. Only matching bodies join.
     s32 groupId;                           // offset 0xC
+    // No US obstacle event. Up to four effect IDs in key order. Impulse stops at the first unmet speed threshold.
     FixedSimpleArray<ObstacleEffect, 4> effects;   // offset 0x10
+    // No US obstacle event. First direction endpoint, default zero. A near-zero squared direction only wakes the body.
     ValV3 dir1;                              // offset 0x3C
+    // No US obstacle event. Second direction endpoint, default dir1. Each body gets its own random blend.
     ValV3 dir2;                              // offset 0x48
+    // No US obstacle event. Push takes this point only for a nontrivial speed and direction. Defaults to zero.
     ValV3 throwPt;                           // offset 0x54
+    // No US obstacle event. First speed endpoint, default zero. A near-zero speed wakes the body without a push.
     f32 speed1;                            // offset 0x60
+    // No US obstacle event. Second speed endpoint, default speed1. Each body draws a separate speed fraction.
     f32 speed2;                            // offset 0x64
+    // No US obstacle event. Only a positive reset_timeout converted to frames schedules a group respawn.
     s32 resetTimeout;                      // offset 0x68
+    // No US obstacle event. Begin stamps this physics frame only for a positive respawn timeout.
     s32 startFrame;                        // offset 0x6C
+    // No US obstacle event. Up to 64 matching bodies. Begin pushes or wakes them. Only a timed reset respawns them.
     FixedSimpleArray<Body*, 64> bodies;            // offset 0x70
 };
 
@@ -816,15 +843,25 @@ public:
         }
     }
 
+    // All US world morphs name a group with mgroup_name. Only the unused single-index path leaves this null.
     MorphGroup* group;  // offset 0x4
+    // Unused in US data. All morphs name groups and leave this at -1. A lone morph_index would need 0 through 74.
     s32 index;       // offset 0x8
+    // "length" in frames: how long the morph takes once delay has passed.
     s32 length;      // offset 0xC
+    // "delay" in frames between Begin and the start of the movement.
     s32 delay;       // offset 0x10
+    // "start_t", else "position_1", default 0: the first end of the morph. Stop sets it if delay is 0.
     f32 pos1;        // offset 0x14
+    // "end_t", else "position_2", default 1: the second end of the morph.
     f32 pos2;        // offset 0x18
+    // Physics frame of Begin; Update measures delay and length from it.
     s32 startFrame;  // offset 0x1C
+    // Begin starts at pos1. Only the unused reverse direction would start at pos2.
     f32 from;        // offset 0x20
+    // Begin aims for pos2. Only the unused reverse direction would aim for pos1.
     f32 to;          // offset 0x24
+    // 0 unloaded, 1 ready, 2 waiting or moving, 3 done. State() returns it.
     s32 state;       // offset 0x28
 };
 
@@ -933,13 +970,21 @@ public:
         }
     }
 
+    // All US path events use "*" for object. Reset collects any client with the requested path.
     char object[0x14];  // offset 0x4
+    // "path" (required): the path that Reset's CreatePathGroup looks for on the clients.
     char path[0x14];    // offset 0x18
+    // Path group built by Reset, NULL if no client matched: Update starts it, Stop resets it.
     PathMover* mover;   // offset 0x2C
+    // "delay" in frames from Begin until the path starts.
     s32 delay;          // offset 0x30
+    // Physics frame of Begin; delay counts from it.
     s32 startFrame;     // offset 0x34
+    // All game starts pass direction 0 for speed +1. A nonzero direction would start the mover at -1.
     s32 dir;            // offset 0x38
+    // Optional "kill_bound": Begin respawns player cars inside it near their race place.
     Bound* killBound;    // offset 0x3C
+    // 0 unloaded, 1 ready, 2 delaying, 3 done as soon as the delay expires, even without a mover.
     s32 state;          // offset 0x40
 };
 
@@ -963,12 +1008,19 @@ public:
     virtual void Rearm(void) { Stop(); }
     virtual void Stop(void);
 
+    // 0 unloaded, 1 ready, 2 running, 3 done. State() returns it.
     s32 state;       // offset 0x4
+    // "delay" in frames from Begin until the shaking starts.
     s32 delay;       // offset 0x8
+    // "length" in frames; the event ends delay + length frames after Begin.
     s32 length;      // offset 0xC
+    // "amount", passed to SetCameraShake for every car that shakes. Required, not negative.
     f32 amount;      // offset 0x10
+    // Unused in US data. No camera shake supplies a bound to limit the shake to cars inside it.
     Bound* bound;     // offset 0x14
+    // US camera shakes leave run_solo off. Start only begins them if a non-trigger reports success.
     u8 runSolo;      // offset 0x18
+    // Physics frame of Begin; delay and length are timed from it.
     s32 startFrame;  // offset 0x1C
 };
 
@@ -994,13 +1046,21 @@ public:
     virtual void Rearm(void) { Stop(); }
     virtual void Stop(void);
 
+    // 0 unloaded, 1 ready, 2 running, 3 done. State() returns it.
     s32 state;       // offset 0x4
+    // US track effects use 9 seconds converted to frames after delay. Even zero would send one spawn.
     s32 length;      // offset 0x8
+    // "delay" in frames; spawns are sent from the first update past it.
     s32 delay;       // offset 0xC
+    // Physics frame of Begin; delay counts from it.
     s32 startFrame;  // offset 0x10
+    // "loc": position put in each emitter spawn message.
     ValV3 loc;         // offset 0x14
+    // "v": velocity put in each emitter spawn message.
     ValV3 v;           // offset 0x20
+    // "effect_id", sent as the id of each emitter spawn message.
     s32 effectId;    // offset 0x2C
+    // All US track effects inherit run_solo on. They can begin without waiting for another event to start.
     u8 runSolo;      // offset 0x30
 };
 
@@ -1066,10 +1126,15 @@ public:
         }
     }
 
+    // 0 unloaded, 1 ready, 2 running, 3 done. State() returns it.
     s32 state;       // offset 0x4
+    // Length in frames after delay. The first update past delay sends even at length zero, then checks for completion.
     s32 length;      // offset 0x8
+    // "delay" in frames; the effect messages are sent from the first update past it.
     s32 delay;       // offset 0xC
+    // Physics frame of Begin; delay counts from it.
     s32 startFrame;  // offset 0x10
+    // FindEmbeddedEffectId of "effect", sent in the emitter effect message. Negative fails the load.
     s32 effect;      // offset 0x14
 };
 
@@ -1097,15 +1162,25 @@ public:
     }
     virtual void Stop(void);
 
+    // 0 unloaded, 1 ready, 2 running, 3 done. State() returns it.
     s32 state;        // offset 0x4
+    // "length" in frames after the delay; only a looped sound uses it.
     s32 length;       // offset 0x8
+    // Delay in frames. Playback waits until the first update strictly past this delay.
     s32 delay;        // offset 0xC
+    // Physics frame of Begin; delay counts from it.
     s32 startFrame;   // offset 0x10
+    // US sound events leave run_solo off. Start only begins them if a non-trigger reports success.
     u8 runSolo;       // offset 0x14
+    // "looped", default 1: loop until length runs out; 0 plays the sound once and finishes.
     u8 looped;        // offset 0x15
+    // "force_max_vol" (default 1; US tables write force_max_volume, so it stays 1): volume 1 on each update past delay.
     u8 forceMaxVol;   // offset 0x16
+    // "loc": the 3D sound is given this position by address; a 2D sound ignores it.
     ValV3 loc;          // offset 0x18
+    // "v", default zero: velocity given by address to the 3D sound.
     ValV3 v;            // offset 0x24
+    // Sound made from "sfx_name", 3D when "is_3d" is set, else 2D; Unload deletes it.
     GameSound* snd;   // offset 0x30
 };
 
@@ -1127,7 +1202,9 @@ public:
     virtual void Rearm(void) { Stop(); }
     virtual void Stop(void);
 
+    // No US text event. Load goes from 0 to 1. Begin copies the text and goes straight to 3.
     s32 state;          // offset 0x4
+    // No US text event. Begin copies this duration in seconds to the display, default 5.
     f32 length;         // offset 0x8
     char title[0x40];   // offset 0xC
     char text[0x40];    // offset 0x4C

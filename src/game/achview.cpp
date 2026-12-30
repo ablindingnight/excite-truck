@@ -88,7 +88,9 @@ u32 ShowAllTrophyLevels(void) { return 0; }
 
 // Achievement categories in viewer order.
 struct AchCategoryRef {
+    // Category id passed to the name, level and query calls. The table lists id 7 before id 6.
     s32 category;
+    // Art file for achievement_icon and the seven icon slots. The art widget uses the text binding as its path.
     const char* name;
 };
 AchCategoryRef gAchievementCategories[7] = {
@@ -99,6 +101,7 @@ AchCategoryRef gAchievementCategories[7] = {
 
 // Trophy size per level.
 struct TrophySizes {
+    // Size per level 1 to 5: AchievementTrophyModel::Place uses 4.3 * s / 2 as the radius that sets camera distance.
     f32 s[5];
 };
 
@@ -291,13 +294,21 @@ public:
         }
     }
 
+    // Level model name stored by SetTrophy; only Reset reads it, to Load it again. Empty when the level has none.
     char model[50];    // offset 0x4
+    // "Level %d" text for a level above 0, else empty. Nothing in the code reads it back.
     char level[20];    // offset 0x36
+    // Update and Draw need this and a loaded model. The back view starts with it set only while browsing.
     bool shown;        // offset 0x4A
+    // Can be 0 before the first award. Place sizes levels 1 to 5 and silently skips positioning at 0 or below.
     s32 levelNum;      // offset 0x4C
+    // Model handle from mrModelLoad, or -1 when none is loaded.
     s32 handle;        // offset 0x50
+    // Place sets rotation and scale before DrawWholeModel. Only a positive level updates the position.
     ValMatrix xform;        // offset 0x54
+    // Trophy orientation: identity on load and reset, rebuilt by Turn while shown, copied into xform by Place.
     Mat3 rot;          // offset 0x84
+    // "tr_env.tex" texture handle: Draw loads it as the environment map and the destructor forgets it.
     s32 env;           // offset 0xA8
 };
 
@@ -385,9 +396,12 @@ public:
     }
 
     AchievementTrophyModel* view;  // offset 0x18
+    // Unlocked level: StepLevel stops here and Update lights the rows up to it. Set from the row's level.
     s32 level;         // offset 0x1C
+    // Model name watched by the trophy widget. Enter and successful level changes rewrite it. Blocked steps do not.
     char text[0x50];   // offset 0x20
     s32 category;      // offset 0x70
+    // Level on show, moved by Down and Up between 1 and level; Update shows group 5 + this.
     s32 shownLevel;    // offset 0x74
 };
 
@@ -581,22 +595,37 @@ public:
         }
     }
 
+    // This category's id, saved count and new total. A tally counts from profile up to total.
     AchQuery q;          // offset 0x18
+    // Row in gAchievementCategories, 0 to 6; picks the category's icon art.
     s32 index;           // offset 0x24
+    // Shown count. A tally climbs it from q.profile to q.total once the view is up and tally >= 0.8; Confirm can skip.
     f32 shown;           // offset 0x28
+    // The shown count as text, bound to the "achievement_value" caption.
     char valueText[20];  // offset 0x2C
+    // Next level's threshold as text for the "next_level_value" caption; empty when there is no next level.
     NameBuffer<20> nextText;   // offset 0x40
+    // Count added to shown per second: 12 in the tally run, 0 when browsing.
     f32 tallyRate;       // offset 0x54
+    // Set while the shown count is still below q.total: Enter sets it (even in the browser), Update recomputes it.
     bool started;        // offset 0x58
+    // Set by Key to leave; Update then stops the trophy anime and passes result to the window.
     u8 closing;          // offset 0x59
     u8 pad5A[0x2];
+    // Closing returns -2 after tally and flash. Browse gives -1 Back, 1 Up, 2 Down, 3 for trophies above level 1.
     s32 result;          // offset 0x5C
+    // Name watched by the trophy model widgets. Empty at level 0, while a tally counts, or if it earns no level.
     NameBuffer<50> modelName;  // offset 0x60
+    // Enter saves the current name. Update starts trophy_present and replaces it only for a new nonempty name.
     NameBuffer<50> previousModelName;
+    // 1 for the tally run, 0 for browsing: picks the layout and which keys close the view.
     u8 counting;         // offset 0xC4
+    // True when q.total gives another level than q.profile; a tally then ends with the trophy sound and flash.
     u8 levelUp;          // offset 0xC5
     u8 padC6[0x2];
+    // Level reached by the shown count, set by ShowValue; also this category's bar value in the viewer.
     s32 level;           // offset 0xC8
+    // UI seconds. Counting needs the view shown and 0.8 s elapsed. A level-up finish resets it for a 1.5 s flash.
     f32 tally;           // offset 0xCC
 };
 
@@ -630,6 +659,7 @@ public:
     }
 
     AchievementTrophyModel* view;  // offset 0x18
+    // Both faces take the model name from this row and set shown after a level-up. The tally has only a front widget.
     AchView* owner;    // offset 0x1C
     s32 category;      // offset 0x20
     s32 level;         // offset 0x24

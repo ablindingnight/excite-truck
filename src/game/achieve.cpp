@@ -59,7 +59,9 @@ struct AchModelStat {
 
 struct AchStats {
     s32 totals[NUM_CATEGORIES];       // offset 0x0: one running total per category
+    // No code uses it by name. It is zeroed with the record, and the profile records save it in 'ACHV'.
     u8 unk20[0x30];                   // offset 0x20
+    // Counters per base chassis name: AchAddModelStat adds to the race record and AchMerge folds them in by name.
     AchModelStat models[NUM_MODELS];  // offset 0x50
 };
 
