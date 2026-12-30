@@ -128,6 +128,7 @@ static inline f32 LerpScaleFirst(f32 a, f32 b, f32 t) {
     return a + b;
 }
 
+// Zeros the heap and frame pointers, size, unk8 through unk14, capacity, head and tail.
 FramePool::FramePool(void) {
     heap = 0;
     size = unk8 = unkC = unk10 = unk14 = 0;
@@ -369,6 +370,7 @@ void CreateReplay(void) {
 // Empty in the game.
 void PhysReplayAddBody(void* p) {}
 
+// Deletes the physics replay if present and clears the global pointer.
 void FreePhysReplay(void) {
     if (gPhysicsReplay) {
         delete gPhysicsReplay;

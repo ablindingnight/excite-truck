@@ -226,6 +226,7 @@ void ResetWorldMorphs(void) {
     }
 }
 
+// Calls StopRumble for all four channels, from zero through three.
 void StopAllRumble(void) {
     int i;
     for (i = 0; i < 4; i++) {
@@ -532,6 +533,7 @@ int GetGroundHeightAndNormal(const RVec3* pos, f32* outY, RVec3* outN, s32* outT
     return 0;
 }
 
+// Appends the volume to gPhobArray and calls PhysReplayAddBody only if the volume is a rigid body.
 void AddPhob(CollVolume* p) {
     gPhobArray[gPhobCount++] = p;
     if (p->IsRigidBody()) {
@@ -888,6 +890,7 @@ void EnterPostRacePhysics(void) {
     gPhysMessageSerial++;
 }
 
+// Calls PostRace on each volume in gPhobArray in index order.
 void PostRacePhobs(void) {
     int i;
     for (i = 0; i < gPhobCount; i++) {
@@ -1039,6 +1042,7 @@ void EndReplayAndResumeAwards(void) {
     UnlockRaceResults();
 }
 
+// Stores the car in slot i. For a player car, also maps the low two flag bits to that slot in gPlayerCarIndices.
 void RegisterRaceCar(CarBody* race_car, int i) {
     gRaceCarRecs[i] = race_car;
     if (race_car->def.type == kCarPlayer) {
@@ -1046,6 +1050,7 @@ void RegisterRaceCar(CarBody* race_car, int i) {
     }
 }
 
+// Returns the race car pointer below kRaceCarSlots and null at or above it. The index must be nonnegative.
 CarBody* GetRaceCarRec(int i) {
     if (i < kRaceCarSlots) {
         return gRaceCarRecs[i];
@@ -1053,6 +1058,7 @@ CarBody* GetRaceCarRec(int i) {
     return 0;
 }
 
+// Reads gPlayerCarIndices using slot zero for a negative index. No upper bound is checked.
 s32 GetPlayerCarIndex(int i) {
     if (i < 0) {
         i = 0;

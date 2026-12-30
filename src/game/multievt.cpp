@@ -299,6 +299,7 @@ public:
     EvPicker* picker;  // offset 0x4C
     StatsPage(EvPicker* p) { picker = p; }
     virtual ~StatsPage(void) {}
+    // Looks up the enabled event selected by the picker and passes its ID to Show.
     virtual void Update(void) {
         s32 a;
         s32 b;
@@ -770,6 +771,7 @@ void CountryScreen::Select(const char* name) {
     }
 }
 
+// Returns the group name below groups.count and an empty string at or above it. The index must be nonnegative.
 const char* CountryScreen::Name(int i) {
     if (i < groups.count) {
         return groups[i].name;
@@ -805,6 +807,7 @@ void CourseScreen::Refresh(void) {
     id = events[sel]->id;
 }
 
+// A case-insensitive track match adds the event. DynoTex adds its career texture only if the resource exists.
 static inline void AddIfInGroup(const char* group, PathEvent* e, CourseScreen* s) {
     if (!strcasecmp(group, e->track)) {
         s->events.Push(e);
@@ -834,6 +837,7 @@ void CourseScreen::Select(s32 id_) {
 
 char* CourseScreen::Name(void) { return name; }
 
+// Returns the bracket below events.count and an empty string at or above it. The index must be nonnegative.
 const char* CourseScreen::CupName(int i) {
     if (i < events.count) {
         return events[i]->bracket;
@@ -841,6 +845,7 @@ const char* CourseScreen::CupName(int i) {
     return "";
 }
 
+// Returns the event ID below the count and -1 at or above it. The caller must supply a nonnegative index.
 s32 CourseScreen::CourseId(int i) {
     if (i < events.count) {
         return events[i]->id;

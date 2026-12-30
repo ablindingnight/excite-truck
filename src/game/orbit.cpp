@@ -569,6 +569,7 @@ void UpdateOrbitPositions(void) {
     }
 }
 
+// Returns the indexed car's suicide flag while orbit is active and zero otherwise.
 int GetOrbitSuicide(int i) {
     if (IsOrbitActive()) {
         return gOrbitCarStates->data[i].suicide;
@@ -618,6 +619,7 @@ f32 GetOrbitWanderBlend(int i, f32* wander) {
     return 0.0f;
 }
 
+// Returns the indexed car's park flag while orbit is active and zero otherwise.
 int GetOrbitPark(int i) {
     if (IsOrbitActive()) {
         return gOrbitCarStates->data[i].park;
@@ -625,6 +627,7 @@ int GetOrbitPark(int i) {
     return 0;
 }
 
+// Returns the indexed car's infTurbo flag while orbit is active and zero otherwise.
 int HasOrbitInfTurbo(int i) {
     if (IsOrbitActive()) {
         return gOrbitCarStates->data[i].infTurbo;
@@ -632,6 +635,7 @@ int HasOrbitInfTurbo(int i) {
     return 0;
 }
 
+// Returns the indexed car's tree flag while orbit is active and zero otherwise.
 int HasOrbitTree(int i) {
     if (IsOrbitActive()) {
         return gOrbitCarStates->data[i].tree;
@@ -639,6 +643,7 @@ int HasOrbitTree(int i) {
     return 0;
 }
 
+// Returns the indexed car's lowGrav flag while orbit is active and zero otherwise.
 int GetOrbitLowGravity(int i) {
     if (IsOrbitActive()) {
         return gOrbitCarStates->data[i].lowGrav;

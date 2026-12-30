@@ -429,6 +429,7 @@ void HybridDriver::Init(CarBody* car, CarDesc* desc) {
     }
 }
 
+// Stores the car and its index, then calls SetCar on the AI driver followed by the player driver.
 void HybridDriver::SetCar(CarBody* car) {
     body = car;
     index = car->index;
@@ -743,6 +744,7 @@ void HybridDriver::OnImpulse(const RVec3* impulse, const RVec3* at, int kind, u8
 void HybridDriver::Lap(void) {
     SpotterOnLap(this); }
 
+// Forwards OnPlaced to the active driver if one is set.
 void HybridDriver::OnPlaced(void) {
     IDriver* o = active;
     if (o) {
@@ -908,6 +910,7 @@ void PlayerDriver::Reset(void) {
 
 extern PlayerTires gPlayerTires[];
 
+// Zeros the three position components and sets all three scale components, a and b to one.
 static inline void ResetPart(TireState* x) {
     x->pos[0] = x->pos[1] = x->pos[2] = 0.0f;
     x->scl[0] = x->scl[1] = x->scl[2] = 1.0f;
@@ -915,6 +918,7 @@ static inline void ResetPart(TireState* x) {
     x->b = 1.0f;
 }
 
+// Copies the vehicle name into the player's tire record and resets all four tire parts.
 void InitPlayerTires(HybridDriver* driver) {
     strcpy(gPlayerTires[driver->playerIndex].name, driver->body->def.vehicleName);
     for (int i = 0; i < 4; i++) {

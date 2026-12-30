@@ -252,6 +252,7 @@ void NetCar::Snap(void) {
     v[0] = v[1] = v[2];
 }
 
+// Slerps the packet rotations at the requested frame and returns the unclamped fraction of the packet interval.
 f32 InterpolatePacketRotation(Quat* out, const Packet* from_packet, const Packet* to_packet, s32 frame) {
     f32 d = PacketFrameTime(to_packet->frame, from_packet->frame);
     f32 k = PacketFrameTime(frame, from_packet->frame) / d;

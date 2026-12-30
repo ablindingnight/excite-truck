@@ -66,6 +66,7 @@ struct QuadBatch {
         }
         n++;
     }
+    // Draws a nonempty batch with four vertices and six indices per quad, then clears the quad count.
     void Flush(void) {
         if (n > 0) {
             mrDrawIndexedColorTriangles(v, n * 4, idx, n * 6);
@@ -685,6 +686,7 @@ void RotateParticleAxes(ValVec3* right_axis, ValVec3* up_axis, f32 angle, const 
     up_axis->z = c * camera_frame->rot.y.z - s * camera_frame->rot.x.z;
 }
 
+// Applies the parameters, allocates maxParticles slots, sets capacity and stores the result of LoadTextureByName.
 PartSys::PartSys(const PartParams* params, const char* tex) {
     SetParams(params);
     parts = new ("particles") Particle[params->maxParticles];

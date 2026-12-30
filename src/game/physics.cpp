@@ -306,6 +306,7 @@ void ResumePhysics(void) {
 
 int IsPhysicsPaused(void) { return gPhysicsPaused; }
 
+// Stores the physics speed mode and sets gPhysicsTickAlpha to 1 only for real time.
 void SetPhysicsSpeedMode(s32 mode) {
     gPhysicsSpeedMode = mode;
     if (gPhysicsSpeedMode == kPhysicsRealTime) {

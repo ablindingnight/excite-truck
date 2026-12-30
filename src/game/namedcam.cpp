@@ -187,6 +187,7 @@ void ReadNamedCamera(ValueNode* reader, const char* def) {
     }
 }
 
+// Zeros the entire named camera transition record for every world view slot.
 void ClearNamedCamTransitions(void) {
     CamShot* shot = gNamedCamTransitions;
     for (int i = 0; i < kWorldViewSlots; i++, shot++) {
@@ -297,6 +298,7 @@ void StartReturnToCarCam(int slot) {
     StartNamedCamTransition(&src->pose, &rel, slot, 0x22, src->fov, DegToRad(o.fov), 2.0f);
 }
 
+// Returns elapsed physics time divided by duration for an active transition, without clamping, or -1 if inactive.
 f32 GetCamTransitionProgress(int i) {
     if (gNamedCamTransitions[i].active) {
         return (gPhysicsTime - gNamedCamTransitions[i].start) / gNamedCamTransitions[i].dur;

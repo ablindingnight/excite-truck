@@ -377,6 +377,7 @@ static inline void ReversePairVector(V2* o, const V2& v) {
     o->x = x * sign;
     o->y = y * sign;
 }
+// Copies both components of v to the output without reversing their signs.
 static inline void CopyV(V2* o, const V2& v) {
     f32 x = v.x;
     f32 y = v.y;

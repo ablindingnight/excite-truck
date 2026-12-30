@@ -88,6 +88,7 @@ inline f32 SquareFloat(f32 x) { return x * x; }
 
 void SetRMtxIdentity(ValMatrix* m);
 
+// Clears owner, sets model to -1, appends this panel to gPanelVols and creates its strip with CreatePSysObj.
 inline PanelVol::PanelVol(void) {
     owner = 0;
     model = -1;
@@ -112,6 +113,7 @@ inline void SetCollVolumeOffset(CollVolume* volume, const ValVec3* off) {
     volume->CollVolume::PostUpdate();
 }
 
+// Returns sub[i] for indices from zero through nAdded - 1 and null otherwise.
 inline CollShape* GetCollVolumeShape(CollVolume* volume, int i) {
     if (i >= 0 && i < volume->nAdded) {
         return volume->sub[i];

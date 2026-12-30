@@ -41,6 +41,7 @@ u8 gTrackCollisionActive;      // collision active
 SolGroup* gTrackSolGroup;  // track.sol
 SolGroup* gGameSolGroup;  // game-supplied
 
+// Calls Collide on each of the volume's nAdded shapes with the supplied shape.
 static inline void CollideShapes(CollVolume* volume, CollShape* shape) {
     int j;
     for (j = 0; j < volume->nAdded; j++) {

@@ -56,6 +56,7 @@ struct PathClient {
 
 class PathGroup : public PathMover {
 public:
+    // Copies the path name with a 16-byte limit and allocates space for n client pointers in an empty group.
     PathGroup(const char* path, int n) {
         cap = n;
         SafeStrCopy(name, path, 0x10);

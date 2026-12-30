@@ -157,6 +157,7 @@ int FindTrack(const char* name) {
     return -1;
 }
 
+// Returns the indexed track list name or "invalid" if the index is outside the list.
 const char* GetTrackName(int idx) {
     if (idx >= 0 && idx < (int)gTrackListData.count) {
         return gTrackListData.entries[idx].name;

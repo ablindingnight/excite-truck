@@ -157,6 +157,7 @@ void RigidBody::AddImpulse(f32 w, const RVec3& v, const RVec3& at) {
     impT.AddScaled(t, w);
 }
 
+// Returns the next external impulse slot and advances the count, or returns null when the global limit is reached.
 static inline ImpRec* AllocImp(void) {
     if (gExternalImpulseCount < gMaxExternalImpulses) {
         return &gExternalImpulses[gExternalImpulseCount++];
@@ -199,6 +200,7 @@ void RigidBody::ClearImpulses(void) {
     impW = 0.0f;
 }
 
+// Computes velocity at the point as vel plus avel crossed with the offset from mtx.pos to the point.
 void RigidBody::VelAt(RVec3* out, const RVec3* point) {
     RVec3 r;
     SubtractVec3(&r, *point, mtx.pos);
@@ -206,6 +208,7 @@ void RigidBody::VelAt(RVec3* out, const RVec3* point) {
     AddVec3(out, *out, vel);
 }
 
+// Writes accel plus aaccel crossed with the offset from mtx.pos to the point.
 void RigidBody::AccelAt(RVec3* out, const RVec3* point) {
     RVec3 r;
     SubtractVec3(&r, *point, mtx.pos);
@@ -369,6 +372,7 @@ void RigidBody::Flush(RVec3* out_force, RVec3* out_torque) {
     UpdateCell();
 }
 
+// Copies the pose to mtx, calls Transform, then stores the supplied linear and angular velocities.
 void RigidBody::SetState(const ValMatrix* pose, const RVec3& linear_velocity, const RVec3& angular_velocity) {
     mtx = *pose;
     Transform();

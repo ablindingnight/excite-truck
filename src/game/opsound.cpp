@@ -47,6 +47,7 @@ public:
         this->video = video;
         sound = 0;
     }
+    // Deletes and clears the preview sound if set. The sound menu leaves this pointer null.
     virtual ~SoundOptions(void) {
         if (sound) {
             delete sound;
@@ -98,6 +99,7 @@ inline void SoundOptions::ResetPreview(f32 param) {
     sound->SetVolume(gOptionsSpotterVolume);
 }
 
+// Hides group 0x1F only in open mode zero, then hides group 1 in every mode.
 void HideSoundMenuGroups(void) {
     if (gSoundMenuOpenMode == 0) {
         UIHideGroup(0x1F);

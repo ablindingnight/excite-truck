@@ -469,6 +469,7 @@ void InitializeMistEffects(void) {
     }
 }
 
+// Deletes each Mist in the counted portion of gMists and resets gMistCount to zero.
 void FreeMists(void) {
     for (int i = 0; i < gMistCount; i++) {
         delete gMists[i];
@@ -598,6 +599,7 @@ void SnowSystem::Draw(void) {
     EndWeatherDraw();
 }
 
+// Fills eight wobble vectors with separate random values from -0.1 to 0.1 for each component.
 void SnowSystem::Wobble(void) {
     for (int i = 0; i < 8; i++) {
         wob[i].Set(GetRandomFloatInRange(0, -0.1f, 0.1f), GetRandomFloatInRange(0, -0.1f, 0.1f),

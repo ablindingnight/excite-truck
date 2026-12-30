@@ -445,6 +445,7 @@ public:
 class ScaleHandler : public EditHandler {
 public:
     virtual u32 Color(void) { return 0xFFC0D9D9; }
+    // Adds 0.01 times the horizontal drag to the text scale and clamps the result to 0.05 through 5.
     virtual void Drag(const V2* drag_delta, ElemBase* target) {
         TextElem* text_elem = (TextElem*)target;
         f32 scale = text_elem->scale + 0.01f * drag_delta->x;
@@ -626,6 +627,7 @@ public:
             FileClose(&file);
         }
     }
+    // Queues X, Y, width and height above the box with no decimals. The 100 by 15 background needs queue space.
     static void DrawInfo(const BoxElem* elem) {
         QueueColoredRectangle(OverlayToScreenX(elem->pos.x, 4), OverlayToScreenY(elem->pos.y - 15.0f), 100.0f, 15.0f,
                               0x40000000);
@@ -1155,6 +1157,7 @@ void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int 
     }
 }
 
+// Looks up the named Gart element and draws the supplied art part only if both the element and art are present.
 void DrawLayoutArt(ILayout* layout, const char* box, gArtSet* art, int part) {
     GartElem* b = layout->FindGart(box);
     if (b && art) {
@@ -1162,6 +1165,7 @@ void DrawLayoutArt(ILayout* layout, const char* box, gArtSet* art, int part) {
     }
 }
 
+// Finds the named art set and draws the requested part only if both the set and the supplied item are present.
 void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int part) {
     gArtSet* art = layout->FindSet(set);
     if (item && art) {
@@ -1208,6 +1212,7 @@ void ArtElem::DrawLerped(const ArtElem* to, u32 c0, u32 c1, s32 tex, f32 t) cons
     DrawArtElem(&blended_elem, LerpPackedColor(c0, c1, t), tex);
 }
 
+// Interpolates the four ARGB channels separately, rounds and clamps each to a byte and repacks the result.
 u32 LerpPackedColor(u32 a, u32 b, f32 t) {
     return ARGB(InterpolateAndClampValue(a >> 24, b >> 24, t),
                 InterpolateAndClampValue((a >> 16) & 0xFF, (b >> 16) & 0xFF, t),  // red starts at bit 16
@@ -1275,6 +1280,7 @@ void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, int just) {
     }
 }
 
+// Saves both overlay offsets for the destructor and adds dx and dy to the current offsets.
 LayoutOffset::LayoutOffset(f32 dx, f32 dy) {
     ox = gOverlayOffsetX;
     oy = gOverlayOffsetY;

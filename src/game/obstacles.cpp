@@ -606,6 +606,7 @@ void Obstacle::VisitChain(VVisit* visitor) {
 namespace {
 
 struct HitVisit : VVisit {
+    // Copies the hit velocity, position and force into the visitor and retains the extra pointer.
     HitVisit(const RVec3* velocity, const RVec3* at_, int force_, void* extra_) {
         v = *velocity;
         at = *at_;
@@ -747,6 +748,7 @@ FencePole::FencePole(void) {
     ropeIndex = -1;
 }
 
+// Decrements the pole count. The last pole deletes the shared rope system if present and clears its pointer.
 FencePole::~FencePole(void) {
     if (--gFencePoleCount == 0 && gFenceRopeSystem) {
         DeletePSysObj(gFenceRopeSystem);

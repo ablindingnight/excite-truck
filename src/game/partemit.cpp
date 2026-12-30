@@ -154,6 +154,7 @@ void CleanupParticleEffects(void) {
     ReleaseEmitterDefSystems();
 }
 
+// Resets the emitter chunk systems, then clears the full-screen tint for each current view.
 void ResetEmittersAndTints(void) {
     ResetEmitterSystems();
     for (int i = 0; i < GetViewCount(); i++) {
@@ -364,6 +365,7 @@ int CompareIntegers(const void* a, const void* b) { return *(const s32*)a - *(co
 
 void SortEmitterDefinitions(void) { qsort(gEmitterDefs, gEmitterDefCount, sizeof(EmitterDef), CompareIntegers); }
 
+// Returns null for a nonpositive ID. Otherwise searches the sorted emitter definitions for that ID.
 EmitterDef* GetEmitterDefinition(s32 id) {
     if (id <= 0) {
         return 0;

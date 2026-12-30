@@ -73,6 +73,7 @@ void DrawRadarBlip(ILayout* layout, V2* pos, V2* dir, int focus, f32 scale, f32 
     }
 }
 
+// Returns the low two flag bits for a player car and zero for any other car.
 int GetCarPlayerIndex(CarBody* car) {
     if (car->def.type == kCarPlayer) {
         return car->def.flags & 3;

@@ -371,6 +371,7 @@ public:
             SetWidgetWindowResult(-2);
         }
     }
+    // Sets the window result to -2 if left is clear and at least 1500 ms have elapsed since entry. Always returns 1.
     virtual int Key(int key) {
         if (!left && GetMilliseconds() - start >= 1500) {
             SetWidgetWindowResult(-2);
@@ -447,6 +448,7 @@ public:
         sel = selection;
         pos = sel;
     }
+    // Forgets both tile art sets, releases the tracks image and deletes the text style.
     virtual ~CupSelect(void) {
         gArtForget(tileSel);
         gArtForget(tile);

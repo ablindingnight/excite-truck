@@ -192,6 +192,7 @@ public:
     virtual int HandleKey(int player, u32 type, int key);
     virtual const char* GetName(void);
 
+    // Changes shown and records the current time in start only when the requested page differs from shown.
     void SetState(Page s) {
         if (s != shown) {
             shown = s;
@@ -587,6 +588,7 @@ inline const char* IntroOverlay::GetName(void) { return "IntroOverlay"; }
 
 inline const char* ResultsOverlay::GetName(void) { return "ResultsOverlay"; }
 
+// Gets the results and popup art sets, loads the results menu layout and calls Reset.
 inline ResultsOverlay::ResultsOverlay(void) {
     art = gArtGet("uielems.art");
     popup = gArtGet("popup1.art");
@@ -691,6 +693,7 @@ int IntroOverlay::HandleKey(int player, u32 type, int key) {
 
 void InterludeOverlay::Draw(void) { UpdateInterludeMessage(); }
 
+// Sets the viewports from the player count, draws the current player's racing overlay, then draws the arena overlay.
 void ArenaOverlay::Draw(void) {
     int player = gRaceInfo->player;
     SetScreenViewports(gRaceInfo->numPlayers);
@@ -1211,6 +1214,7 @@ inline int ResultsOverlay::IsFullScreen(void) { return 1; }
 
 inline void ResultsOverlay::ChooseCamera(void) { SetRacingCamera(0x20, -1); }
 
+// Returns zero for any player except player zero. For player zero, returns the result of HandleMenuKey.
 inline int ResultsOverlay::HandleKey(int player, u32 type, int key) {
     if (player != 0) {
         return 0;
@@ -1248,6 +1252,7 @@ inline void ArenaPreRaceOverlay::Draw(void) {
     }
 }
 
+// For type 1000, returns HandleMasterKey's result for this player and key. Returns zero for other types.
 inline int ArenaPreRaceOverlay::HandleKey(int player, u32 type, int key) {
     if (type == 1000) {
         return HandleMasterKey(player, key);
@@ -1269,6 +1274,7 @@ inline void ArenaPostRaceOverlay::Draw(void) {
     }
 }
 
+// For type 1000, returns HandleMasterKey's result for this player and key. Returns zero for other types.
 inline int ArenaPostRaceOverlay::HandleKey(int player, u32 type, int key) {
     if (type == 1000) {
         return HandleMasterKey(player, key);

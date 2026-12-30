@@ -127,6 +127,7 @@ struct ObjectPlacer {
 struct MatPlacer {
     void GetTweakers(SimpleArray<ObjItem>* out, u8** clumpyOut);
     MatPlacer(ValueNode* node, int index);
+    // Deletes each ObjectPlacer in placers and resets the list count to zero.
     ~MatPlacer(void) {
         for (int k = 0; k < placers.count; k++) {
             delete placers[k];
@@ -170,6 +171,7 @@ struct SetPlacer {
     LayerList layers;
     SetPlacer(void);
     void ClearLists(void);
+    // Deletes the MatPlacer for each layer and clears the layer count.
     ~SetPlacer(void) {
         for (int j = 0; j < layers.count; j++) {
             delete layers.data[j];
@@ -496,6 +498,7 @@ inline void ObjectPlacer::Draw(ValMatrix* x) {
     EndTexturedDraw();
 }
 
+// Calls Draw on each ObjectPlacer with a local matrix for that iteration.
 inline void MatPlacer::Draw(void) {
     for (int i = 0; i < placers.count; i++) {
         ValMatrix x;
@@ -517,6 +520,7 @@ void ExtractTweakersFromLayer(SimpleArray<ObjItem>* out, u8** clumpy, SetPlacer*
     }
 }
 
+// Calls Update on every material layer of the supplied set in list order.
 void UpdateSetPlacer(SetPlacer* placer) {
     LayerList& layers = placer->layers;
     for (int i = 0; i < layers.Count(); i++) {

@@ -198,6 +198,7 @@ void CamRegionPrint(const char* fmt, ...) {}
 
 u32 GetCurrentEventType(void) { return GetWorldRaceOpts()->type; }
 
+// Clears the cam pointer in all 32 region slots and resets the region count to zero.
 void ResetCamRegions(void) {
     for (int i = 0; i < 32; i++) {
         gCamRegions[i].cam = 0;
@@ -870,6 +871,7 @@ void LogCamLongitude(const char* name, CenterLine* src, f32 x) {
     CamRegionPrint("  %s: %.3f  (%.3f, %.3f)", name, x, v[0], v[1]);
 }
 
+// Tests whether x lies strictly between a and b in either order, excluding both endpoints.
 int IsStrictlyBetween(f32 x, f32 a, f32 b) {
     if (a < b) {
         return a < x && x < b;

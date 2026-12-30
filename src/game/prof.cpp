@@ -18,6 +18,7 @@ public:
         max = N;
         count = 0;
     }
+    // For nonnegative i, returns a pointer i places back from the last element or null if i reaches the count.
     T* GetFromEnd(int i) {
         if (count - i - 1 >= 0) {
             return &data[count] - i - 1;

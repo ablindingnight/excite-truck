@@ -975,6 +975,7 @@ void AsyncResource::Cancel(void) {
     }
 }
 
+// Cancels the resource if its handle is not -1, then deletes it in either case.
 void DeleteAsyncResource(AsyncResource* resource) {
     if (resource->handle != -1) {
         resource->Cancel();
@@ -1177,6 +1178,7 @@ struct QueueNode {
         async = CreateAsyncResourceSet(size, n);
         refs = 1;
     }
+    // Finishes and deletes the asynchronous resource set, clears its pointer and empties the node name.
     void Free(void) {
         FinishAsyncResourceSet(async);
         DeleteAsyncResourceSet(async);
@@ -1455,6 +1457,7 @@ public:
         }
         return found;
     }
+    // Calls GamePanic if a pending set's table of contents contains the requested resource name.
     void CheckGet(const char* name) {
         QueueNode* found = FindNodeFor(name);
         if (found) {
@@ -1472,6 +1475,7 @@ public:
 
 AsyncSetQueue* gAsyncSetQueuePtr;
 
+// Asks the global async set queue to check for a pending resource by name if the queue exists.
 void CheckPendingResourceGet(const char* name) {
     AsyncSetQueue* q = gAsyncSetQueuePtr;
     if (q) {
@@ -1485,6 +1489,7 @@ void CreateAsyncSetQueue(void) {
     }
 }
 
+// Deletes the global asynchronous set queue if present and clears its pointer.
 void DeleteAsyncSetQueue(void) {
     if (gAsyncSetQueuePtr) {
         delete gAsyncSetQueuePtr;
@@ -1518,6 +1523,7 @@ void ReleaseResourceSet(const char* name) {
     }
 }
 
+// Calls Wait with the supplied set name if the global asynchronous set queue exists.
 void WaitForResourceSet(const char* name) {
     AsyncSetQueue* q = gAsyncSetQueuePtr;
     if (q) {
@@ -1527,6 +1533,7 @@ void WaitForResourceSet(const char* name) {
 
 int IsResourceSetLoaded(const char* name) { return FindResourceByName(gLoadedResourceSets, name) != 0; }
 
+// Passes a resource name to the async queue if present so it can find and wait for the containing set.
 void WaitForAsyncResourceSet(const char* name) {
     AsyncSetQueue* q = gAsyncSetQueuePtr;
     if (q) {

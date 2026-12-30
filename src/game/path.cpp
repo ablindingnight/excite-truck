@@ -74,6 +74,7 @@ PathFile* LoadPathFile(const char* name) {
 
 void ReleasePathFile(PathFile* path_file) { ReleaseResource(path_file); }
 
+// Starts with no file or path and sets the index and t to zero.
 PathFollower::PathFollower(void) {
     file = 0;
     path = 0;
@@ -223,6 +224,7 @@ int PathFollower::IsAtEnd(void) {
     return 0;
 }
 
+// Returns true only when a path is set and t is zero or negative.
 int PathFollower::IsAtStart(void) {
     if (path) {
         return t <= 0.0f;

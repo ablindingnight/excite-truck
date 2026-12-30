@@ -66,6 +66,7 @@ struct MechaSimpleArray : SimpleArray<T> {
 struct RingType {
     RingType(void) { loaded = 0; }
     ~RingType(void) { Unload(); }
+    // Unloads the model and clears loaded only when the ring type is marked as loaded.
     void Unload(void) {
         if (loaded) {
             mrModelUnload(model);
@@ -89,6 +90,7 @@ struct Ring {
     ValMatrix frame;  // offset 0xC
     void Load(ValueNode* node);
     int FindType(void);
+    // Clears passed, sets passTime to -1, activates the ring and sets fadeTime to the current physics time.
     void Start(void) {
         passed = 0;
         passTime = -1.0f;

@@ -60,6 +60,7 @@ void ClearMutPhobs(void) { gMutPhobCount = 0; }
 
 void MutPhobEnd(void) {}
 
+// Places a free MutPhob or reuses the oldest one after parking it, then returns the placed chunk.
 MutPhob* SpawnMutPhob(int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config,
                       StaticCollObject* src) {
     MutPhob* chunk = GetFreeOrOldestMutPhob();
