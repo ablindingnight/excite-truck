@@ -49,6 +49,7 @@ struct ValVec3 : Vec {
 struct RVec3 : ValVec3 {
     // Leaves the components unset.
     RVec3(void) {}
+    // Copies all three ValVec3 components into the new RVec3 without normalizing them.
     RVec3(const ValVec3& v) : ValVec3(v) {}
     // Copies the three components of a ValVec3 into this RVec3 and returns it by reference.
     RVec3& operator=(const ValVec3& v) {
@@ -107,6 +108,7 @@ struct Mat3 {
         m[2].y = 0.0f;
         m[2].z = sz;
     }
+    // Replaces the matrix with a uniform scale, putting s on all three diagonal entries and zero elsewhere.
     void SetScale(float s) { SetScale(s, s, s); }
     // Sets a rotation of a radians about the y axis (rows: (cos, 0, -sin), (0, 1, 0), (sin, 0, cos)).
     void SetRotY(float a) {

@@ -41,7 +41,9 @@ public:
     virtual void DrawCanvas(void*);       // 0x24
     // Draws nothing for widgets such as UIHotKey. The window still handles any fade around the call.
     virtual void Draw(void) {}             // 0x28
+    // Does no preparation in the visible-widget pass before the window draw callback.
     virtual void PreDraw(void) {}             // 0x2C
+    // Unused widget slot. Returns without changing the widget or notifying its window.
     virtual void Slot30(void) {}             // 0x30
     // Sets focused even when hidden. Marks the widget dirty only when shown.
     virtual void Focus(void) {              // 0x34
@@ -57,18 +59,30 @@ public:
             dirty = 1;
         }
     }
+    // Ignores the primary press after the window picks a widget. The event queue never supplies that press.
     virtual void PressPrimary(int a, int b) {}     // 0x3C
+    // Would leave the widget unchanged on primary release. The queue never supplies a release event.
     virtual void ReleasePrimary(int a, int b) {}     // 0x40
+    // Takes no action at the secondary press position. The queue never supplies event 2.
     virtual void PressSecondary(int x, int y) {}     // 0x44
+    // Ignores secondary release coordinates. No queued event reaches this hook to end a press.
     virtual void ReleaseSecondary(int x, int y) {}     // 0x48
+    // Ignores the local pointer position on window open or restoration. The screen pointer stays at (0, 0).
     virtual void PointerMove(int x, int y) {}     // 0x4C
+    // Unused scroll-up hook. Would ignore the pointer coordinates without changing the scroll position.
     virtual void ScrollUp(int x, int y) {}     // 0x50
+    // Ignores downward scrolling at the supplied point. No event 7 reaches the hovered widget.
     virtual void ScrollDown(int x, int y) {}     // 0x54
+    // Sets the hover flag, before any custom control callback. Opening a window can hover a widget at (0, 0).
     virtual void Hover(void) { hovered = 1; }  // 0x58
+    // Clears the old target's hover flag if a window refresh changes the target at the fixed pointer position.
     virtual void Unhover(void) { hovered = 0; }  // 0x5C
+    // Returns no cursor art. The default cursor also stays null, so the window has no cursor to draw.
     virtual gArtSet* CursorImage(void) { return 0; }   // 0x60
     virtual int HandleKey(int);              // 0x64
+    // Declines focus, so the window skips this widget when looking for a focus target.
     virtual int CanFocus(void) { return 0; }   // 0x68
+    // Unused key query. Claims no key, regardless of its code.
     virtual int WantsKey(int key) { return 0; }  // 0x6C
     // Tests the widget bounds directly, including left and top but excluding right and bottom.
     virtual int HitTest(int x, int y) {       // 0x70: hit test
@@ -80,12 +94,14 @@ public:
             dirty = 1;
         }
     }
+    // Computes the horizontal span from the two edges without adding a pixel or clamping reversed bounds.
     virtual int Width(void) { return right - left; }  // 0x78: width
     virtual void Update(void);               // 0x7C: per-frame update
     virtual void UpdateBackground(void);               // 0x80
 
     int Left(void) const { return left; }
     int Top(void) const { return top; }
+    // Subtracts the top edge from the bottom edge for label and image drawing, with no inclusive endpoint.
     int Height(void) const { return bottom - top; }
 
     void InitializeFragment(int newLeft, int newTop, int newRight, int newBottom, int newKind);
@@ -114,6 +130,7 @@ public:
 class UIDragArea : public UIWidget {
 public:
     virtual void PressPrimary(int x, int y);
+    // Unused drag-area release. Clears dragging without applying a final pointer move.
     virtual void ReleasePrimary(int a, int b) { dragging = 0; }
     virtual void PointerMove(int x, int y);
     int offsetX, offsetY;        // 0x244
@@ -125,6 +142,7 @@ public:
 class UILabel : public UIWidget {
 public:
     UILabel(int x, int y, int width, int style_id, int dx, int dy);
+    // Leaves label text and style cleanup to derived widgets. UIWidget frees the property buffers.
     virtual ~UILabel(void) {}
     virtual void DrawCanvas(void* context);
     virtual void Draw(void);
@@ -157,7 +175,9 @@ class UIImage {
 public:
     virtual inline ~UIImage(void);
 
+    // Drops the supplied width and height and forwards position, kind and the frame as unsigned to the shorter draw.
     virtual void Draw(int x, int y, int a, int b, int c, int frame) { Draw(x, y, a, frame); }
+    // Empty four-argument draw. The unused stamp and canvas images inherit it because DrawFrame is a separate slot.
     virtual void Draw(int x, int y, int a, unsigned int frame) {}
     virtual void Rect(int x, int y, int* left, int* top, int* right, int* bottom) = 0;
 
@@ -167,6 +187,7 @@ public:
         Rect(x, y, &left, &top, &right, &bottom);
         return testX >= left && testX < right && testY >= top && testY < bottom;
     }
+    // Unused one-frame default. Every concrete image drawer supplies its own frame count.
     virtual int Frames(void) { return 1; }
 };
 
@@ -185,7 +206,9 @@ public:
     virtual ~gTextImage(void);
     virtual void Draw(int x, int y, int, unsigned int);
     virtual void Rect(int first, int second, int* left, int* top, int* right, int* bottom);
+    // Unused text image hook. Neither prints the string nor releases its font.
     virtual void Extra(void) {}
+    // Unused one-frame reply for a text image. Neither button that counts frames takes this image as its child.
     virtual int Frames(void) { return 1; }
 
     // Style font. Unused: only mapped text containing .gtx builds this image, and none does. Rect adds its height to x.
@@ -201,7 +224,9 @@ public:
     virtual ~ArtImage(void);
     virtual void Draw(int x, int y, int unused, unsigned int p_frame);
     virtual void Rect(int first, int second, int* left, int* top, int* right, int* bottom);
+    // Unused art image hook. Leaves the stored art handle untouched.
     virtual void Extra(void) {}
+    // Unused art image count. Returns one without looking up the number of pictures in the art.
     virtual int Frames(void) { return 1; }
 
     gArtSet* image;  // 0x4
@@ -248,6 +273,7 @@ class IButton : public UIImageButton {  // allocation tag "IButton"
 public:
     IButton(void* context, int x, int y, int dx, int dy, UIImage* child, int (*callback)(void*), unsigned char a,
             unsigned char b);
+    // Leaves deletion of the button's child image to the UIImageButton destructor.
     virtual ~IButton(void) {}
     virtual void PressPrimary(int, int);
     virtual void ReleasePrimary(int, int);
@@ -286,6 +312,7 @@ class CheckBox : public UILabel {  // allocation tag "CheckBox"
 public:
     CheckBox(int x, int y, const char* text, bool* flag,
              int style_id);
+    // Unused checkbox press. Would invert the caller's flag once, regardless of the press coordinates.
     virtual void PressPrimary(int a, int b) { *flag = !*flag; }
     // Sets hovered for bit 1 of the check box frame. Marks the widget dirty only when shown.
     virtual void Hover(void) {
@@ -316,6 +343,7 @@ class UITable;
 class UIArrowButton : public UIWidget {
 public:
     UIArrowButton(int x, int y, gArtSet* handle);
+    // Unused arrow button destructor. Leaves the supplied art handle alone.
     virtual ~UIArrowButton(void) {}
     virtual void DrawCanvas(void* context);
     virtual void Draw(void);
@@ -366,6 +394,7 @@ struct ListViewport {
     int total, page, start;
 
     int Total() const { return total; }
+    // Returns the first row past the page without clamping it to total. The unused list drag subtracts one.
     int End() const { return start + page; }
 };
 
@@ -420,6 +449,7 @@ class ArtWidget : public UIWidget {  // allocation tag "ArtWidget"
 public:
     ArtWidget(struct UIDesc* desc, const char* text, void* value);
     virtual ~ArtWidget(void);
+    // Unused canvas hook. The art widget draws through its separate Draw method.
     virtual void DrawCanvas(void* context) {}
     virtual void Draw(void);
     virtual void Update(void);
@@ -451,6 +481,7 @@ public:
     virtual ~BackWidget(void);                   // empty: no vptr store
     virtual void Open(void);
     virtual void Close(void);
+    // Leaves the canvas untouched. No shipped layout requests this background widget.
     virtual void DrawCanvas(void* context) {}
     virtual void Draw(void);
     // Background created on Open. Draw updates it before drawing the layer and Close frees it.
@@ -501,9 +532,11 @@ public:
 class StaticText : public UILabel {  // allocation tag "StaticText"
 public:
     StaticText(int x, int y, const char* label, int style_id, int* value, int width);
+    // Leaves the supplied label and watched integer alone when a static text widget is destroyed.
     virtual ~StaticText(void) {}
     virtual void Update(void);
     virtual int Frame(void);
+    // Returns the original label pointer. The separate text buffer holds the last copy used to detect changes.
     virtual const char* Text(void) { return label; }
     const char* label;           // 0x254
     unsigned int unknown258, unknown25C, unknown260;
@@ -519,6 +552,7 @@ public:
     CustomText(struct UIDesc* desc, const char* label, int* value);
     virtual ~CustomText(void);
     virtual void Draw(void);
+    // Reports zero width for text fitting and drawing. A window fade style also receives zero when alpha is below 0.9.
     virtual int Width(void) { return 0; }
     int resource;                // 0x368
     unsigned char mode;          // 0x36C
@@ -685,6 +719,7 @@ public:
 class MutableMulti : public UILabel {  // allocation tag "MutableMulti"
 public:
     MutableMulti(int x, int y, int dx, int dy, int text_style_id, MenuWidget* provider);
+    // Leaves the choice provider and menu cursor intact when the widget is destroyed.
     virtual ~MutableMulti(void) {}
     virtual void OnAddedToWindow(void);
     virtual void Draw(void);
@@ -746,6 +781,7 @@ class ListBox : public UIWidget {  // allocation tag "ListBox"
 public:
     ListBox(int x, int y, int width, int height, StringList* list, int* selected,
             ListViewport* view);
+    // Unused list box destructor. Leaves the list, selection pointer and viewport with their providers.
     virtual ~ListBox(void) {}
     virtual void DrawCanvas(void* context);
     virtual void Draw(void);
@@ -842,6 +878,7 @@ public:
         dragging = 1;
         PointerMove(x, y);
     }
+    // Unused float slider release. Stops dragging without changing the value at the release coordinates.
     virtual void ReleasePrimary(int a, int b) { dragging = 0; }
     virtual void PointerMove(int x, int y);
     // Sets hovered and marks a shown slider dirty. Drawing ignores hovered and highlights by focus.
@@ -943,6 +980,7 @@ public:
     virtual void ReleasePrimary(int x, int y);
     virtual void PointerMove(int x, int y);
     virtual int HandleKey(int key);
+    // Returns maximum minus one for the unused integer slider's drag clamp. The upper bound is exclusive.
     int Limit(void) const { return maximum - 1; }  // the highest value the slider can take
     // Keys and dragging use minimum through maximum minus one. The marker fills its span at that upper limit.
     int* value;                  // 0x244
@@ -1263,6 +1301,7 @@ public:
 class DynoTexWidget : public UIWidget {  // allocation tag "DynoTexWidget"
 public:
     DynoTexWidget(struct UIDesc* desc, DynoTex* texture, int* frame);
+    // Leaves the track map and the event id it reads with their menu; the widget only borrows both pointers.
     virtual ~DynoTexWidget(void) {}
     virtual void Draw(void);
     DynoTex* texture;                // 0x244

@@ -22,7 +22,9 @@ struct Item : BlockList<u16*, 4> {
         on = 1;
     }
     u32 Type(void) { return type; }
+    // Treats this item as a Shadow without checking its type. Both object decals and tree shadows use this cast.
     struct Shadow* AsShadow(void) { return (struct Shadow*)this; }
+    // Casts the item to a road object without a type check so callers can read grid coordinates or its texture matrix.
     struct Obj* AsObj(void) { return (struct Obj*)this; }
     // Checks road_inhibits_skags only for road objects and defaults to true for them if the key is missing.
     int InhibitsSkags(void) {

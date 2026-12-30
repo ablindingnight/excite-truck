@@ -12,7 +12,9 @@ void DecrementUpdatableCount(Updatable* updatable);  // unregister (updlist.cpp)
 // and DeleteAllUpdatables works in reverse order.
 class Updatable {
 public:
+    // Appends this object to the 16-entry update list on construction, without checking for space.
     Updatable(void) { RegisterUpdatable(this); }
+    // Decrements the update count without locating or clearing this object's slot. Bulk deletion runs in reverse.
     virtual ~Updatable(void) { DecrementUpdatableCount(this); }
     virtual void Init(void) = 0;
     virtual void Reset(void) = 0;

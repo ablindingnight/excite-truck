@@ -7,6 +7,7 @@
 #include "game/math_types.h"
 #include "game/vecmul.h"
 
+// Writes the three component sums through out. The output may be either input.
 inline void AddVec3(ValVec3* out, const ValVec3& a, const ValVec3& b) { AddVec(out, &a, &b); }
 
 // Writes a minus b to out, component by component.
@@ -35,6 +36,7 @@ inline void CalculateVectorCrossProduct(ValVec3* out, const ValVec3& a, const Va
     PSVECCrossProduct(&a, &b, out);
 }
 
+// Computes the vector's dot product with itself, giving squared length without a square root.
 inline f32 GetVec3SquaredLength(const ValVec3& v) { return PSVECDotProduct(&v, &v); }
 
 // out = v placed in frame m.

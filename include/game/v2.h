@@ -8,7 +8,9 @@
 
 // Two-component vector with an XZ projection used by the AI's local and world coordinate transforms.
 struct V2C : V2 {
+    // Leaves both coordinates unset for the caller to fill, for example from a world position's X and Z.
     V2C(void) {}
+    // Copies the supplied 2D point into the V2 base, preserving both coordinates without projecting them.
     V2C(const V2& v) : V2(v) {}
     // Builds a vector from two floats, x then y.
     V2C(f32 ax, f32 ay) {

@@ -5,6 +5,7 @@
 
 class UnkStaticS16 {
 public:
+    // Unused wrapper constructor. Stores the supplied signed 16-bit value unchanged.
     UnkStaticS16(s16 v) { val = v; }
     s16 val;
 };
