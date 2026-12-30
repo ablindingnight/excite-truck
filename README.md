@@ -17,10 +17,11 @@ you need your own legally obtained copy of the game to build it.
 | Nintendo SDK libraries | 100% (1,005,004 bytes) | 3,635 / 3,635 | 100% (1,014,962 bytes) |
 
 The 112 data bytes that objdiff does not count are not a mismatch: the linked game is byte-identical. They are
-in one file (`garage`), in its table of float constants, which objdiff scores at 96%. The likely cause is a small function
-(`StatBar::Draw`) that the original build compiled a second time in that file, and whose constants its linker then
-dropped: the split cannot hold bytes that are not in the game, so the comparison is off by a few bytes. This is our own
-reading of the build, not a tool's verdict.
+in one file (`garage`), in its table of float constants, which objdiff scores at 96%. The cause is proven for our
+build and checked against the retail DOL. We compile a small function (`StatBar::Draw`) in that file and again in
+`mroll`; the linker keeps the `mroll` copy and drops this one, together with its own copies of the two caption sizes
+(0.43f and 0.37f, eight bytes). The retail DOL holds one copy of the function. The split cannot hold bytes that are
+not in the game, so the comparison is off by those bytes.
 
 **Readable code is the work now.** A function can match and still not look like code a person wrote. We call that
 a *trick*: something the original developers would not have typed, there only to make this compiler give the right
