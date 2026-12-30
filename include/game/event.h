@@ -51,6 +51,7 @@ struct Track {
     char name[0x20];    // offset 0x8
     // Track name from name2 or name. ParseTrack combines it with the event type in a separate diagnostic label.
     char title[0x40];   // offset 0x28
+    // First track sort key. ParseTrack sets both keys to 1, so CompareSortKeys ties every pair in the career sort.
     s32 sort_major;     // offset 0x68
     s32 sort_minor;     // offset 0x6C
     // Contest count. Make-your-own tracks transfer it to num_contests and clear it before disabling their events.

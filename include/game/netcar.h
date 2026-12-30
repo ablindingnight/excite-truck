@@ -32,6 +32,7 @@ public:
 
     // Three packets. Snap copies slot 0 to slots 1 and 2 and backs their frames up by one and two.
     Packet* ptab;     // offset 0x2700
+    // Lost uses the packet timeout above zero. Only 0 and 1 are assigned, so Update never applies state 3 controls.
     s32 state;        // offset 0x2704
     ZVec v[3];        // offset 0x2708
     // Clear zeros this acceleration. Packet prediction would use it, but race setup creates no network cars.

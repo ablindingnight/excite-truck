@@ -8,6 +8,7 @@
 // pointers to the listener's pose and velocity.
 struct Listener {
     s32 id;                // offset 0x0: the car it hears from
+    // Listener pose. Sound uses its position for distance and its right and forward axes for direction.
     const ValMatrix* mtx;  // offset 0x4
     const ValVec3* vel;    // offset 0x8
 };

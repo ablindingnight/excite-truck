@@ -14,6 +14,7 @@ struct JointEntry {
 
 // A ModelInfo's extra (modelinfo.h) whose tag is 'MRJT': n joint records.
 struct JointChunk : MExtra {
+    // Joint records in the model's MRJT chunk. The chunk count bounds lookup and each record carries its matrix.
     JointEntry entries[1];  // offset 0xC
 };
 

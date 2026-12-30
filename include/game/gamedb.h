@@ -18,6 +18,7 @@ struct Unlockable {
 
 // A vehicle (driver.cpp's table).
 struct VehicleInfo {
+    // Load index stored in packed choices. For colors, extreme vehicles use their base vehicle's index in each slot.
     s32 index;              // offset 0x0
     // Listed vehicles set bit 30 on their index. Player slots use -1000. FindVehicle searches players first.
     s32 id;                 // offset 0x4
@@ -30,6 +31,7 @@ struct VehicleInfo {
     char number[8];         // offset 0x5C
     // Body colors in key order, stopping at the first gap. Missing body_color1 gives DEFAULT_COLOR in slot 0.
     u32 colors[12];         // offset 0x64
+    // default_body_color_idx minus one. A negative value makes PickVehicleColor spread choices by vehicle ID and slot.
     s32 default_color;      // offset 0x94
     // LoadVehicle leaves 1 to 12 colors. PickVehicleColor uses this count as the divisor for wrapping the index.
     s32 num_colors;         // offset 0x98

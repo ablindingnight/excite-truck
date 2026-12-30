@@ -38,6 +38,7 @@ struct PartParams {
     s32 priority;      // offset 0x44
     // DrawRotating uses half this value for the lighting applied to each vertex's red, green and blue.
     f32 shading;       // offset 0x48
+    // Size_acceleration defaults to 0. Adds sizeAccel * age squared / 4 to half size before DrawRotating's 0.001 floor.
     f32 sizeAccel;     // offset 0x4C
     // Linear size change per unit of age. The draw routines halve the sum after adding acceleration.
     f32 sizeRamp;      // offset 0x50
@@ -69,6 +70,7 @@ struct PartParams {
     s32 frames;        // offset 0x84
     // For type 1, choose a random starting frame when set and frame zero otherwise.
     u8 randomFrame;    // offset 0x88
+    // Fire and torch setups set this byte to 1. SetParams copies it with the record. No game code tests it separately.
     u8 unk89;          // offset 0x89
 };
 

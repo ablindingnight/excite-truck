@@ -8,7 +8,9 @@
 // A loaded GX texture slot (drtex.cpp: texture object(s), palettes, data and heap bookkeeping). gndtex binds them
 // for the ground layers and reads alphaRef for its alpha compare.
 struct GXTex {
+    // 32-byte name. For gen_waterd.tex (case-insensitive) with lods > 2, create_generic_texture forces max LOD 3.
     char name[32];      // offset 0x0
+    // Occupies a texture slot until release. Allocation clears the first free record before setting this byte.
     u8 used;            // offset 0x20
     GXTexObj obj;       // offset 0x24
     u8 pad44[0x20];

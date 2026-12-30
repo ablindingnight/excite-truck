@@ -48,6 +48,7 @@ struct CarRec {
     V2 pos;       // offset 0x0
     V2 vel;       // offset 0x8
     f32 accel;    // offset 0x10
+    // Would reverse the pair's sign convention and forward speed. Update clears it before processing each active car.
     u8 flipped;   // offset 0x14
     u8 active;    // offset 0x15
     // Section mask for pair timing. Any shared bit qualifies. Mask 8 on either car prevents wrapping the lap distance.

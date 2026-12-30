@@ -37,6 +37,7 @@ struct MSurfList {
 
 // A ModelInfo element that pairs a primitive with the surface list used to draw it.
 struct MElem {
+    // Bit number for the element mask. The light range pass tests for index 2 directly.
     s32 bit;          // offset 0x0
     u32 flags;        // offset 0x4
     MSurfList* list;  // offset 0x8

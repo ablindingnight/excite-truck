@@ -43,6 +43,7 @@ public:
     s32 kind;         // offset 0x230
     f32 maxLife;      // offset 0x234
     s32 effect;       // offset 0x238
+    // Reset clears this unused tag. Sphere and cube write SPHR, tube and hinged shapes write TUBE.
     u32 shapeType;    // offset 0x23C
     // SwingUpright skips Park if the recorded car is closer than 1 + shapeRadius to the hinged chunk's home position.
     f32 shapeRadius;  // offset 0x240

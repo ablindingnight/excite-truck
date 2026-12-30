@@ -16,6 +16,7 @@ public:
     void Add(int id, const char* name);
     void Draw(int id, int x, int y, int w, int h);
 
+    // Allocated for max entries. Draw takes the first ID match. On a miss current stays -2, so nothing is drawn.
     Entry* entries;      // offset 0x4
     int max;             // offset 0x8
     int count;           // offset 0xC

@@ -10,8 +10,11 @@ struct PhobConfig {
     f32 mx;         // offset 0x8: inertia
     f32 my;         // offset 0xC
     f32 mz;         // offset 0x10
+    // Spring value passed to the collision shape. The fallback is 1.5 times the object's weight divided by 0.03.
     f32 spring;     // offset 0x14
+    // Defaults to 1 and supplies CollShape::skin for all four shapes. The cube's separate friction factor is 1.
     f32 friction;   // offset 0x18
+    // Surface ID from surf_type or 100 if absent. Used for the shape and for hits applied to spawned chunks.
     s32 surf;       // offset 0x1C
     u8 groundTest;  // offset 0x20
     s32 effect;     // offset 0x24: hit effect, <= 0 = none

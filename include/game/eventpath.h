@@ -57,6 +57,7 @@ public:
 
 // What a finished event changed.
 struct CareerResult {
+    // Set only for a positive change in the best score. The event screen then supplies standings and rechecks progress.
     u8 improved;    // offset 0x0
     s32 delta;      // offset 0x4
     s32 event;      // offset 0x8
@@ -69,7 +70,9 @@ struct RaceStandings;
 
 // The event to run and where to put its results.
 struct CareerRun {
+    // Track searched for the event and passed to RunSinglePlayerEvent together with the matching index.
     s32 track;           // offset 0x0
+    // Event index within the track, initially -1. Both searches run backward and keep the lowest matching index.
     s32 index;           // offset 0x4
     s32 difficulty;      // offset 0x8
     RaceStandings* out;  // offset 0xC

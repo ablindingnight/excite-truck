@@ -8,6 +8,7 @@
 // Tree and arena preloaders register here to size the tree shadow list before loading.
 class Preloader {
 public:
+    // Previous list head at construction. Destruction splices this node out through the link that led to it.
     Preloader* next;  // offset 0x0
 
     Preloader(void);

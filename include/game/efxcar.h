@@ -36,6 +36,7 @@ struct EfxCar {
     s32 damage_state; // offset 0x5C
     s32 model_flags;         // offset 0x60
     s32 placement_serial;         // offset 0x64
+    // Effects bits are 1 for active, 2 for all wheels grounded, 4 for impairment and 8 for damage. Bit 8 skips lights.
     u32 flags;       // offset 0x68
     // UpdateEfxCarData copies the model color here. No effect reads this copy.
     s32 i6C;         // offset 0x6C

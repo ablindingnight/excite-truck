@@ -60,6 +60,7 @@ public:
     RVec3* pos;         // offset 0x24
     // Previous particle positions. Integration saves the old position here and velocity setup backs up by v / 60.
     RVec3* old;         // offset 0x28
+    // Per-particle acceleration. ResetAccel copies gravity. Integrate adds acceleration times dt squared to position.
     RVec3* acc;         // offset 0x2C
     f32* collision_radii;           // offset 0x30
     // Particle masses. Link and stick corrections weight each end by the other end's mass (0.01 if this end is fixed).

@@ -97,6 +97,7 @@ public:
     u8 valid;                    // offset 0x4
     ValueNode* node;             // offset 0x8
     const char* id;              // offset 0xC
+    // bracket_name used for progress, unlocks and path text when contests remain. Clear drops the pointer.
     const char* name;            // offset 0x10
     s32 difficulty;              // offset 0x14
     FixedSimpleArray<Contest, 6> contests;  // offset 0x18

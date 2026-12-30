@@ -139,6 +139,7 @@ struct MenuItem {
     int type;          // offset 0x4
     void* data;        // offset 0x8: what the item works on (a value, text or callback)
     MenuArg arg0;      // offset 0xC (a pointer for type-16 items)
+    // Second argument word. Holds an integer limit, the bits of a float limit or the key code, depending on item type.
     int arg1;          // offset 0x10
     // A float item (sliders, arrows, numeric fields) keeps its float here; the other kinds keep ints, strings or code.
     float* FloatValue(void) const { return (float*)data; }
@@ -149,6 +150,7 @@ struct MenuItem {
 struct MenuDesc {
     const char* layout;  // offset 0x0
     MenuItem* items;     // offset 0x4
+    // Optional dialog poll. A nonzero return sets the window result to the value written through the pointer.
     int (*poll)(int*);   // offset 0x8
     mutable struct UILayout* foreLayout;  // offset 0xC: the foreground layout, once loaded
     mutable struct UILayout* backLayout;  // offset 0x10: the background layout, once loaded

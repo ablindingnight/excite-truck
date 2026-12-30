@@ -26,6 +26,7 @@ struct ShadowDesc {
 // An object class read from a value table (0x10C).
 class ObjDesc {
 public:
+    // Case-insensitive lookup key. Initially filled with 'a' without a terminator. Named entries get a bounded copy.
     char name[0x20];    // offset 0x0
     ObjDesc* next;      // offset 0x20: next class
     ObjDesc* sibling;   // offset 0x24: next part of a composite

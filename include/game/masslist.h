@@ -32,6 +32,7 @@ struct MassSet {
     MassVec angular_velocity;    // offset 0x60
     MVec4 mass;     // offset 0x70 (inertia x, y, z, mass)
     MVec4 invMass;  // offset 0x80 (reciprocals)
+    // Force carried into the solver. StepCarBodies adds the flushed force here, with a zero contribution when stuck.
     MassVec force_accumulator;    // offset 0x90
     // Torque passed to and from the solver. A stuck car adds zero from Flush to the torque already here.
     MassVec torque_accumulator;    // offset 0xA0

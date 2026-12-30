@@ -15,6 +15,7 @@ struct McChoice {
 // and space for four choices.
 struct McDialogCfg {
     const char* title;     // offset 0x0
+    // Message key in the NAND dialog table. A translated copy supplies the message to DrawMessage or the #msg caption.
     const char* text;      // offset 0x4
     const char* layout;    // offset 0x8
     int (*check)(int* p);  // offset 0xC

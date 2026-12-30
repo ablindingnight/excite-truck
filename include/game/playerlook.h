@@ -26,6 +26,7 @@ struct PlayerLook {
     f32 f44;  // offset 0x44
     f32 f48;  // offset 0x48
     f32 f4C;  // offset 0x4C
+    // At or above -0.0001 this scales the mass-based damage factor. Below it the magnitude replaces the factor.
     f32 damage_tweak;  // offset 0x50
     f32 environment_damage_factor;  // offset 0x54
     f32 f58;  // offset 0x58

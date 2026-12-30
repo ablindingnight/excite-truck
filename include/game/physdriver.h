@@ -103,10 +103,12 @@ public:
     f32 steerOver;    // offset 0x30: overshoot (full output reached early), option steer_overshoot
     f32 steerSpeed;   // offset 0x34: how fast keys move the steering, option steer_speed
     f32 thrDead;      // offset 0x38: throttle dead zone, option throttle_dead_spot
+    // Throttle axis overshoot. Constructor sets 0.1, Init falls back to 0.5 and ResetControls supplies 0.35.
     f32 thrOver;      // offset 0x3C
     // Gamepad and digital throttle ramps rise at 6 times thrSpeed and fall at 9 times thrSpeed.
     f32 thrSpeed;     // offset 0x40
     f32 brkDead;      // offset 0x44: brake dead zone, option brake_dead_spot
+    // brake_overshoot for both brake axes. Starts at 0.1 and affects the input scale before clamping.
     f32 brkOver;      // offset 0x48
     f32 brkSpeed;     // offset 0x4C
     s32 gear;       // offset 0x50: selected gear, -1 reverse, 0 when no gear is selected
@@ -130,11 +132,16 @@ public:
     DButton steerRightButton;    // offset 0x7C
     // Primary throttle binding. The digital fallback can drive throttle while the press test still uses this one.
     DButton throttleButton;    // offset 0x8C
+    // Primary braking binding. Update can fall back to digBrakingButton, but IsDigitalBrake checks this one or gamePad.
     DButton brakingButton;    // offset 0x9C
     DButton eBrakeButton;    // offset 0xAC
+    // ResetControls leaves dig_throttle unbound. Selected if throttle is missing or digital is requested and it exists.
     DButton digThrottleButton;    // offset 0xBC
+    // ResetControls leaves dig_braking unbound. Selected if braking is missing or digital is requested and it exists.
     DButton digBrakingButton;    // offset 0xCC
+    // throttle2 sets throttleAdd. Ramp for gamePad or a digital binding. Otherwise use thrDead and thrOver.
     DButton throttle2Button;    // offset 0xDC
+    // braking2 sets brakeAdd. For gamePad or digital input, decay before adding on press. Else use brkDead and brkOver.
     DButton braking2Button;    // offset 0xEC
     DButton reverseButton;    // offset 0xFC
     DButton altReverseButton;   // offset 0x10C
@@ -142,6 +149,7 @@ public:
     DButton horn2Button;   // offset 0x12C
     DButton upshiftButton;   // offset 0x13C
     DButton downshiftButton;   // offset 0x14C
+    // Clutch input rises at 10 per second and falls at 5 for a digital binding. Otherwise it takes the axis value.
     DButton clutchButton;   // offset 0x15C
     DButton helpButton;   // offset 0x16C
     DButton airliftButton;   // offset 0x17C
