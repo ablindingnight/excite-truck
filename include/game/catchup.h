@@ -11,7 +11,7 @@ struct Motion {
     f32 a1;  // offset 0x8
     // Target position. Follow orders put the lead car at zero and the follower at minus the gap.
     f32 p2;  // offset 0xC
-    // Lead car speed in the interlude. The only caller sets a2 to zero, so the stopped copy is never used.
+    // Unused: no shipped interlude orders a car to follow. Lead car speed; a2 is zero, so the stop case never runs.
     f32 v2;  // offset 0x10
     f32 a2;  // offset 0x14
 

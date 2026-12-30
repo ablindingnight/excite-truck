@@ -50,7 +50,7 @@ struct BlendFlag {
 
 FlipBook* gFlipBooks;
 
-// Adds two vectors component by component to position a quad corner or offset a flipbook frame.
+// Unused: expseq.val ships with no entries, so no flipbook draws. Adds vectors for a quad corner or frame offset.
 static inline void FlipCornerAdd(ValVec3* o, const ValVec3* a, const ValVec3* b) {
     o->x = a->x + b->x;
     o->y = a->y + b->y;

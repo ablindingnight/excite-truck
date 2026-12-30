@@ -177,7 +177,7 @@ inline u32 FanCellSkipsGroundObjects(const FanCell* c) { return (c->bits >> 23) 
 
 inline u32 GetFanCellMaterialIndex(const FanCell* c) { return (c->bits >> 6) & 7; }
 
-// Scales grid coordinates into world X and Z and samples the heightfield for Y and an optional normal.
+// Scales grid coordinates into world X and Z and takes Y from the heightfield. Every caller passes no normal.
 inline void GroundCellToWorld(ValVec3* out, ValVec3* a, s16 x, s16 y) {
     out->x = x * gGroundCellSize;
     out->z = y * gGroundCellSize;
@@ -802,7 +802,7 @@ static inline int InWorld(const ValVec3* p) {
 
 // World position to grid cell.
 static inline int Grid(f32 v) { return v / gGroundCellSize; }
-// Finds the size-4 fan cell at the center of the 8 by 8 grid block containing the converted X and Z indices.
+// Gives the 8 by 8 fan cell holding p's grid X and Z (size 4 is its half width), looked up by that cell's center.
 static inline FanCell* CellAt(const ValVec3* p) {
     int x = Grid(p->x);
     int z = Grid(p->z);

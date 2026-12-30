@@ -65,7 +65,7 @@ public:
     void CollideSphereWithGround(const RVec3* sphere_center, RVec3* slip, f32 sphere_radius);
     // Body casts this optional volume to RigidBody. File shapes clear owner and store the static object in data.
     CollVolume* owner;  // 0x04
-    // Static object pointer. SetData also takes its pose for the frame. Push calls OnCarHit here if unowned and set.
+    // Static object; SetData takes its pose for the frame. OnCarHit runs on it from Push (if unowned) and tree felling.
     u8* data;           // 0x08
     const ValMatrix* frame;  // 0x0C
     // Contact stiffness. Shape pairs take the larger value. Ground contact scales penetration by this value.
