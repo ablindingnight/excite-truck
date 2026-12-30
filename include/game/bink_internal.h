@@ -240,8 +240,10 @@ typedef struct BinkFile8011 {
 typedef struct BinkIO8011 {
     // Header reader. Offset 0 starts the file and -1 continues at the current position for the tables and index.
     u32 (*readHeader)(struct BinkIO8011 *io, s32 offset, void *dest, u32 size);                // 0x00
+    // Reads an indexed set. A large enough read buffer triggers one bulk request at open for all frame data.
     u32 (*readFrame)(struct BinkIO8011 *io, u32 frame, s32 offset, void *dest, u32 size);      // 0x04
     u32 (*getBufferSize)(struct BinkIO8011 *io, u32 size);                                      // 0x08
+    // Sets reader buffer and file size with simulation off. Preloading passes a null buffer and zero capacity.
     void (*setInfo)(struct BinkIO8011 *io, void *buf, u32 size, u32 filesize, u32 simulate);   // 0x0C
     // Reader callback used to fill the buffer. Returning zero stops the startup and resync fill loops.
     u32 (*idle)(struct BinkIO8011 *io);                                                         // 0x10
@@ -259,7 +261,9 @@ typedef struct BinkIO8011 {
     volatile u32 totalTime;       // 0x30
     // Cumulative foreground read time. Decoding saves it in histRead, which has no reader here.
     volatile u32 foregroundTime;  // 0x34
+    // Read time with working clear at both kickoff and completion. First decode samples it before clearing it.
     volatile u32 idleTime;        // 0x38
+    // Read time charged when working was set at kickoff or completion. First decode samples it before clearing it.
     volatile u32 threadTime;      // 0x3C
     // Ring capacity rounded down to a multiple of 0x8000 bytes. Seeking outside the buffer resets bufEmpty to it.
     volatile u32 bufSize;         // 0x40
@@ -299,6 +303,7 @@ typedef struct StreamPlayer {
     u32 fpsNum;                         // 0x14
     // Frame rate denominator from the header for timing and audio rate adjustment. The override stays disabled.
     u32 fpsDen;                         // 0x18
+    // A reader error sets this flag. The movie update closes the failed player and tries to reopen the movie.
     s32 done;                           // 0x1C
     u32 flags;                          // 0x20
     s32 videoFlags;                     // 0x24
@@ -329,7 +334,9 @@ typedef struct StreamPlayer {
     void *readBuffer;                   // 0x234
     // On file input the reader sizes the buffer. A size >= fileSize * 9 / 10 (integer division) requests preload.
     u32 readBufSize;                    // 0x238
+    // Original header width. Plane setup pads both full and rounded-up half widths to multiples of eight.
     u32 width2;                         // 0x23C
+    // Original header height. Full height and rounded-up half height are each padded to a multiple of eight.
     u32 height2;                        // 0x240
     s32 *trackIds;                      // 0x244  audio track number of each track
     u32 *audioMaxSize;                  // 0x248  per audio track
@@ -347,9 +354,11 @@ typedef struct StreamPlayer {
     s32 startTime;                      // 0x268
     s32 timerStartFrame;                // 0x26C  decoded_frame_count - 1 when the timer started
     s32 two_frame_duration_ms;                         // 0x270
+    // Decode overwrites this start time. Only closing calls endframe, which uses it if nonzero.
     s32 frame_profile_start;                         // 0x274
     u32 slowest_frame_time;                         // 0x278
     s32 slowest_frame;                         // 0x27C
+    // Second-longest duration stays zero. BinkClose ranks at most one interval and no summary reads the result.
     u32 slowest2_frame_time;                         // 0x280
     s32 slowest2_frame;                         // 0x284
     // Audio running flag. Stall recovery toggles sound off and on only when this is set.
@@ -358,7 +367,9 @@ typedef struct StreamPlayer {
     u32 memUsed;                        // 0x290
     s32 decodeTime;                     // 0x294
     s32 idleTime;                       // 0x298
+    // Sums gaps from nonzero frame ends to advance or close. Only the unread gap history samples the total.
     s32 between_frame_time;                         // 0x29C
+    // Open timestamp replaced by elapsed time after the initial seek and before sound setup. No later reader.
     s32 openTime;                       // 0x2A0
     // Header rate numerator. Matches fpsNum here and divides the one-frame adjustment to timing history.
     u32 rateNum;                        // 0x2A4
@@ -367,16 +378,25 @@ typedef struct StreamPlayer {
     s32 histSize;                       // 0x2AC
     // Timing history runs backward. Decode decrements this index and wraps a negative result to histSize minus one.
     s32 histPos;                        // 0x2B0
+    // Unread frame starts stored backward. First decode seeds the old slot one nominal frame earlier.
     s32 *histFrameStart;                // 0x2B4
+    // Unread snapshots of player idle time before the current frame adds its interval.
     s32 *histIdle;                      // 0x2B8
+    // Unread snapshots of cumulative decode time taken before the current frame adds its interval.
     s32 *histDecode;                    // 0x2BC
+    // Unread snapshots of the accumulated gaps between frames, taken at the start of each decode.
     s32 *between_frame_time_history;                       // 0x2C0
+    // Unread foreground read times. Preloading clears the source counter after closing the reader.
     s32 *histRead;                      // 0x2C4
+    // Unread reader idle totals. First decode samples the opening interval before clearing the counter.
     s32 *reader_idle_time_history;                       // 0x2C8
+    // Unread totals for reads begun or finished while working. First decode samples before clearing the counter.
     s32 *reader_thread_time_history;                       // 0x2CC
     u8 pad2D0[0x2D4 - 0x2D0];
+    // Last completed set number. A matching current set skips decoding and also affects silence on sound shutdown.
     u32 last_decoded_frame;                         // 0x2D4
     s32 firstTime;                      // 0x2D8  time the first set last started
+    // Set on a return to the first set after more than 300000 ticks. Decode resets timing and restarts running sound.
     s32 stalled;                        // 0x2DC
     u32 videoResult;                    // 0x2E0
     u32 frameWords;                     // 0x2E4
@@ -385,6 +405,7 @@ typedef struct StreamPlayer {
     s32 resyncs;                        // 0x2EC
     StreamTrack *tracks;                // 0x2F0
     s32 preserve_frame_buffer;                         // 0x2F4
+    // Cleared when seeking, decoding and advancing. No named read or nonzero assignment appears in these sources.
     s32 unk2F8;                         // 0x2F8
     u8 pad2FC[0x300 - 0x2FC];
     UPtrInt planeSizes[9];              // 0x300  video plane buffer sizes, then the buffers (pushmalloc)
@@ -398,6 +419,7 @@ typedef struct StreamPlayer {
     s32 tick;                           // 0x33C
     u8 queue[0x380 - 0x340];            // 0x340  request queue entry
     s32 all_keyframes;                         // 0x380
+    // Stays null here. The game supplies external video buffers, so BinkOpen skips its own frame allocation.
     void *extra;                        // 0x384
 } StreamPlayer;
 
@@ -414,6 +436,7 @@ typedef struct BinkAudio8011 {
     s32 first;         // 0x18 no previous frame to overlap yet
     u32 numBands;      // 0x1C
     u32 *bands;        // 0x20 band edges in coefficients
+    // Integer work array passed through Unquant to the DCT or real FFT. A zero first word triggers table setup.
     s32 *quant;        // 0x24
     void *transform;   // 0x28 DCT or RDFT work area
     s16 *previous;     // 0x2C overlap from the last frame
@@ -539,8 +562,10 @@ typedef struct BinkHeader8011 {
     u32 frames;        // 0x08
     u32 largestFrame;  // 0x0C
     u32 numIndex;      // 0x10
+    // Source width in pixels. Open copies it twice before scaling and rounds it up in groups of 16 for blocksWide.
     u32 width;         // 0x14
     u32 height;        // 0x18
+    // File rate numerator used for playback and history length. The game never requests a rate override.
     u32 fpsNum;        // 0x1C
     // Supplies both fpsDen and rateDen. Game opens never request a rate override. Also used to size history.
     u32 fpsDen;        // 0x20

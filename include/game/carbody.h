@@ -61,6 +61,7 @@ struct CbWheel {
     f32 v10;         // offset 0x10
     // Wheel angle in radians. Applying packets steers wheels 0 and 1 together and zeros 2 and 3.
     f32 steer;       // offset 0x14
+    // Camber from the wheel's lane of the physics vector. Copied to the draw wheel for rotation about Z.
     f32 camber_angle;         // offset 0x18
     // Previous travel for wheel height interpolation. The unused packet decoder would set both travel samples alike.
     f32 prevSuspensionTravel; // offset 0x1C
@@ -111,7 +112,9 @@ struct CarDrawPart {
 
 // CarBody::FillDrawState writes this 0xFA8-byte record at buf + draw_state_offset for rendering and damage display.
 struct CarDrawState : public AnimSlot {
+    // Engine RPM bound to the tachometer. The racing overlay also copies it, but never reads its copy.
     f32 engine_rpm;                  // offset 0x34
+    // Cockpit throttle scales bone vector 1, copied to 20. The effects record also gets an unused copy.
     f32 drive_throttle;                  // offset 0x38
     // Steering copied for display. The dashboard and driver use it to rotate their steering wheels.
     f32 steer_amount;                  // offset 0x3C

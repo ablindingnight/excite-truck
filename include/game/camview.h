@@ -26,8 +26,11 @@ struct CamView {
     f32 tanHalf;     // offset 0x34, tan of half the view angle
     s32 x;           // offset 0x38, viewport rect (split screen)
     s32 y;           // offset 0x3C
+    // View width in pixels, the divisor for near-plane half height. The interlude camera clears it after layout.
     s32 w;           // offset 0x40
+    // View height in pixels. Its ratio to width scales the vertical near-plane extent. The interlude camera clears it.
     s32 h;           // offset 0x44
+    // Near clip distance. It falls from 3 to 0.5 as FOV rises from 22.5 to 67.5 degrees and clamps outside that range.
     f32 nearZ;       // offset 0x48
     f32 farZ;        // offset 0x4C
     f32 rumble;      // offset 0x50
@@ -44,6 +47,7 @@ struct CamView {
     // View flags copied to the view camera. Mask 4 shows the target car shadow and mask 8 shows the dashboard.
     s32 flags;       // offset 0x68
     s32 button_event_count;  // offset 0x6C
+    // Button event type in the high 16 bits and argument in the low 16. The separate event count gates delivery.
     u32 button_event_id;     // offset 0x70
     // Four damage entries for this view. A trailer can replace slot zero after matching trailer ids are cleared.
     WorldHitInfo hits[4];    // offset 0x74
