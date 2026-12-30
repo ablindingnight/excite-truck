@@ -12,6 +12,7 @@ struct RegPair {
 
 // RegUser's rating table. Find returns the first matching value or zero when no key matches.
 struct RegMap {
+    // Returns the first value for key, or 0. Only the rival rating lookup uses it, and rivals are never enabled.
     s32 Find(s32 key) const {
         int i;
         for (i = 0; i < count; i++) {

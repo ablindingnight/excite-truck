@@ -17,6 +17,7 @@ public:
     static void* operator new(size_t size, const char* name);
     static void operator delete(void* p);
 
+    // Sets handle to -1, nulls buf, entry and set, zeros size and restores magic without touching the buffer data.
     void Clear(void) {
         handle = -1;
         buf = 0;

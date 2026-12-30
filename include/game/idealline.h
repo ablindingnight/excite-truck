@@ -56,6 +56,7 @@ struct TimeArray {
         n = 0;
         data = 0;
     }
+    // Deletes the time array's storage if present and clears the data pointer.
     ~TimeArray(void) {
         if (data) {
             delete[] data;
@@ -89,6 +90,7 @@ public:
     int Track(V2* position, f32* progress);
     void UpdatePerp(void);
 
+    // Counts x from base, wrapping at the line total. Nothing sets base above 0, so x comes back unchanged.
     u32 Rel(u32 x) const {
         u32 b = base;
         if (b) {

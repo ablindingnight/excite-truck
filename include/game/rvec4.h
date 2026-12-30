@@ -13,6 +13,7 @@ struct RVec4 : ValVec4 {
         y = b;
         z = c;
     }
+    // Unused four-argument overload. Stores all four components in x, y, z, w order.
     RVec4(f32 a, f32 b, f32 c, f32 d) {
         x = a;
         y = b;

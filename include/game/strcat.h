@@ -3,6 +3,7 @@
 // Bounded string append built on SafeStrCopy.
 #include "game/strcopy.h"
 
+// Appends within the remaining buffer space, counting the existing text and the terminator against n.
 static inline void StrNCat(char* d, const char* s, int n) {
     while (*d) {
         n--;

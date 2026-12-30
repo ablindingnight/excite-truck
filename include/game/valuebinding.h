@@ -23,6 +23,7 @@ inline ValueBinding CreateCommandWithText(const char* name, const char* text) {
     return command;
 }
 
+// Binds the model group number to an integer pointer with type 2. Drawing reads the current group through it.
 inline ValueBinding MakeModelIntCmd(const char* name, s32* v) {
     ValueBinding command;
     command.type = 2;
@@ -31,6 +32,7 @@ inline ValueBinding MakeModelIntCmd(const char* name, s32* v) {
     return command;
 }
 
+// Binds the named integer or signal destination to its pointer with binding type 3.
 inline ValueBinding MakeIntCmd(const char* name, s32* v) {
     ValueBinding command;
     command.type = 3;
@@ -39,6 +41,7 @@ inline ValueBinding MakeIntCmd(const char* name, s32* v) {
     return command;
 }
 
+// Makes a type 4 binding that points to the supplied model name.
 inline ValueBinding MakeModelNameCmd(const char* name, const char* model) {
     ValueBinding command;
     command.type = 4;
@@ -47,6 +50,7 @@ inline ValueBinding MakeModelNameCmd(const char* name, const char* model) {
     return command;
 }
 
+// Binds a type 5 transform by name. Art animation reads the first float as scale and the other three as position.
 inline ValueBinding MakeVec4Cmd(const char* name, ValVec4* v) {
     ValueBinding command;
     command.type = 5;

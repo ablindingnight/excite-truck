@@ -8,6 +8,7 @@
 #include "game/trigf.h"
 
 inline f32 Length(const Vec& v) { return PSVECMag(&v); }
+// Builds a rotation about v by its length, using the identity matrix for lengths at or below 0.0001.
 inline void SetRotVec(RMat33& m, const Vec& v) {
     f32 angle = Length(v);
     if (angle > 0.0001f) {

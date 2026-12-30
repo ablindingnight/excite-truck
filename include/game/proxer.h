@@ -9,6 +9,7 @@ struct NearCar;
 // Proxer's record for two cars. Stores their IDs, relative position and
 // velocity, squared distance and per-car flags for proximity checks.
 struct Pair {
+    // Marks both car IDs as -1 and clears the relative position, relative velocity and close flag.
     Pair(void) {
         b = -1;
         dvel.y = 0.0f;

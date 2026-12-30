@@ -45,6 +45,7 @@ struct SimpleArray {
         *p = v;
         return p;
     }
+    // Returns the first matching element's index, or -1 if none of the counted elements match.
     template <class K>
     int Find(const K& v) const {
         for (int i = 0; i < count; i++) {
@@ -66,6 +67,7 @@ struct SimpleArray {
         }
     }
     void RemoveLast(void) { RemoveAt(Count() - 1); }
+    // Removes the first match, moving the last element into any gap. A missing value leaves the array unchanged.
     void Remove(const T& v) {
         int i = Find(v);
         if (i != -1) {

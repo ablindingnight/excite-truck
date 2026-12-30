@@ -31,6 +31,7 @@ struct NearCar {
         other = -1;
         flag = 0;
     }
+    // Takes relative motion, this car's flag and the other car's ID from the pair, or zeros them when the pair is null.
     NearCar(Pair* p, int car) {
         pair = p;
         if (p) {

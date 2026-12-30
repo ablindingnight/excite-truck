@@ -9,6 +9,7 @@ int GetHeapMarkExtra(void);
 // Heap use at the start of an event, for leak checks.
 class HeapMark {
 public:
+    // Stores the name and the bytes used on heaps 0 and 1; the extra mark is always 0. Nothing reads them back.
     HeapMark(const char* name) {
         this->name = name;
         heap0 = GetHeapUsedBytes(0);

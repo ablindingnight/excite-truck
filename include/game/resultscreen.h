@@ -68,6 +68,7 @@ struct ChallengeResults : ResultsScreen {
     s32 grade_event;  // offset 0x100
     s32 final_score_event;  // offset 0x104
 
+    // Resets score events and skip controls, stops any layout animation and requests that the results sounds stop.
     void Reset(void) {
         state = 0;
         start = -1.0f;
@@ -90,6 +91,7 @@ struct ChallengeResults : ResultsScreen {
         StopSound(timeout_sound);
     }
 
+    // Deletes and clears the layout and each of the six results sounds if present.
     void Unload(void) {
         if (layout) {
             delete layout;
@@ -127,6 +129,7 @@ struct ChallengeResults : ResultsScreen {
         }
     }
 
+    // Skips the time bonus in its first second: jumps the layout to its end and stops the scoring sounds.
     void SkipTimeBonus(void) {
         f32 now = gPhysicsTime;
         if (state == 1 && !noBonus && start > 0.0f && now - start < 1.0f) {
@@ -143,6 +146,7 @@ struct ChallengeResults : ResultsScreen {
         }
     }
 
+    // Formats both scores and the grade, pauses at the grade until continue, then holds at the final score.
     void UpdateScore(int score, int bonus) {
         FormatIntegerBuffer(finalScore, 0x14, score);
         FormatIntegerBuffer(noBonusScore, 0x14, score - bonus);

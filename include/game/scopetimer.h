@@ -11,6 +11,7 @@ struct ScopeTimer {
         name = n;
         start = GetMilliseconds();
     }
+    // On scope exit, sends the name and elapsed time to the silent DebugPrint only when more than 500 ms passed.
     ~ScopeTimer(void) {
         int t = GetMilliseconds() - start;
         if (t > 500) {

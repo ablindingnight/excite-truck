@@ -6,6 +6,7 @@
 #include "game/mathutil.h"
 #include "game/valvec3.h"
 
+// Multiplies the vector by the matrix, computing all three components first for an in-place result.
 template <class O, class I, class M> static inline void MulVec(O* out, const I* in, const M* m) {
     if (out == in) {
         f32 x = Dot3(in->x, m[0].x, in->y, m[1].x, in->z, m[2].x);

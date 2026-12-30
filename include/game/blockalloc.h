@@ -30,6 +30,7 @@ struct Block : SimpleArray<T> {
 // N elements per block.
 template <class T, int N>
 struct BlockAllocator {
+    // Divides one buffer into N elements per block, then resets the count so all blocks are available.
     BlockAllocator(int n) : blocks(n) {
         buffer = new ("buffer_list[]") T[blocks.cap * N];
         for (int i = 0; i < blocks.cap; i++) {
@@ -38,6 +39,7 @@ struct BlockAllocator {
         blocks.count = 0;
     }
     ~BlockAllocator(void) { SafeDeleteArray(buffer); }
+    // Takes and resets the next block when the pool has room, or returns null when full.
     Block<T>* Alloc(void) {
         Block<T>* block = 0;
         if (blocks.HasRoom()) {
@@ -56,6 +58,7 @@ struct BlockAllocator {
 template <class T, int N>
 struct BlockList {
     void Clear(void) { head = tail = 0; }
+    // Links the block after the tail, or makes it the first block, then clears the new tail's next link.
     void Append(Block<T>* block) {
         if (!head) {
             head = block;

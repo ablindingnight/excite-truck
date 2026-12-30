@@ -14,6 +14,7 @@ struct MVec4 : ValVec3 {
 #else
     MVec4(void) { w = 0.0f; }
 #endif
+    // Sets x, y and z (assigning a ValVec3 uses it too). w is left unset on Wii and zeroed on PC.
     MVec4(f32 x_, f32 y_, f32 z_) {  // w left unset (PC: zero, see above)
         x = x_;
         y = y_;
@@ -22,6 +23,7 @@ struct MVec4 : ValVec3 {
         w = 0.0f;
 #endif
     }
+    // Sets x, y, z and w from the four arguments on both Wii and PC.
     MVec4(f32 x_, f32 y_, f32 z_, f32 w_) {
         x = x_;
         y = y_;

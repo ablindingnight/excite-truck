@@ -61,6 +61,7 @@ public:
             wheel->DrawGroundShadow(&frame, Flags());
         }
     }
+    // Updates the base animation and copies the wheel pose, keeping a wheel only when the slot is live.
     virtual void Set(const AnimSlot* anim_slot) {
         AnimObj::Set(anim_slot);
         slot = *(const WheelPose*)anim_slot;

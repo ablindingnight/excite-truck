@@ -67,6 +67,7 @@ struct MenuItem {
         arg1 = 0;
     }
     MenuItem(const char* label, f32* volume, const struct MenuRange& range);  // a slider item (defined out of line)
+    // Stores the supplied menu type, name, data pointer and both arguments without interpreting them.
     MenuItem(const char* n, int t, const void* d, MenuArg a0, int a1) {
         type = t;
         name = n;
@@ -74,6 +75,7 @@ struct MenuItem {
         arg0 = a0;
         arg1 = a1;
     }
+    // Makes a text item with the text pointer in data and the context in the first argument.
     MenuItem(const char* n, const char* t, int context) {
         type = UIMAP_TEXT;
         name = n;
@@ -105,6 +107,7 @@ struct MenuItem {
         arg0 = kMenuCallbackFade;
         arg1 = 0;
     }
+    // Stores the window callback as an unnamed item to run when the menu closes.
     MenuItem(void (*f)(struct Window*)) {
         type = UIMAP_FUNC;
         name = "";
@@ -112,6 +115,7 @@ struct MenuItem {
         arg0 = kMenuCallbackClose;
         arg1 = 0;
     }
+    // Stores the no-argument callback as an unnamed item to run when the menu opens.
     MenuItem(void (*f)(void)) {
         type = UIMAP_FUNC;
         name = "";

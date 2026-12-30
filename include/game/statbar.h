@@ -22,12 +22,14 @@ CarStats* CarStatsLookup(const char* chassis);
 // Stat bar widget shared by car select (mroll.cpp) and garage (garage.cpp).
 class StatBar : public UICustomControl {
 public:
+    // Starts with no stat selected, clears the value and caption pointers and looks up the font.
     StatBar(void) {
         index = -1;
         value = 0;
         smallCaptions = 0;
         font = gTextGetFont("uifnt_o.gtx");
     }
+    // Clears the stat and caption pointers, releases the font and clears its pointer.
     virtual ~StatBar(void) {
         value = 0;
         smallCaptions = 0;
@@ -36,6 +38,7 @@ public:
     }
     virtual void Exit(void) {}
     virtual void Update(void) {}
+    // For a nonnegative index, draws the localized caption for the stat level, adjusting for small captions.
     virtual void Draw(void) {
         f32 x, y;
         CalculateScreenPosition(&x, &y, this->x, this->y);

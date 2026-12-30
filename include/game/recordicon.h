@@ -33,6 +33,7 @@ public:
 
 // Apply the saved vehicle/color choice without copying it.
 extern "C" {
+// Sets the record icon from the chosen chassis and color and copies the extreme flag into valid.
 static inline void ConfigureRecordChoice(RecordIcon* icon, const VehicleChoice& c) {
     int color = c.color;
     icon->valid = c.extreme;

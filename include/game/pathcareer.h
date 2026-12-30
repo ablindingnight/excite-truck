@@ -32,6 +32,7 @@ public:
         grades.Reset();
     }
     ~Contest(void);
+    // Returns the friendly name of the event's track override, falling back to the track selected by its ID.
     const char* TrackName(void) const {
         EventInfo* e = GetEvent(event);
         if (e->node->Has("track")) {
@@ -44,6 +45,7 @@ public:
     const char* TypeDisplayName(void) const { return GetEventTypeDisplayName(GetEvent(event)->type); }
     const char* FriendlyName(void) const { return GetEvent(event)->node->GetValue("friendly_name"); }
     int Best(void) const { return best; }
+    // Returns the grade of the saved best score, or -1 if there is no best score.
     int BestGrade(void) {
         if (hasBest) {
             return GradeOf(best);

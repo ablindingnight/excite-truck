@@ -34,6 +34,7 @@ public:
     void Fetch(int car);
     void Clear(int car);
     void Compute(int car);
+    // Evaluates the low torque curve through the peak. Above it, applies the high curve's falloff and floor.
     f32 Torque(f32 x) {
         f32 t;
         if (x > curve.peak) {

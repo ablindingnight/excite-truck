@@ -17,6 +17,7 @@ struct MenuRange {
 
 // A slider: the range is stored in the item's argument words.
 struct SliderItem {
+    // Unused type 9 slider record. Keeps the name and float pointer and copies the range.
     SliderItem(const char* n, f32* v, MenuRange r) {
         name = n;
         type = 9;

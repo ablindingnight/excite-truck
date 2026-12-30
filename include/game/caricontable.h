@@ -48,6 +48,7 @@ extern s32 gCarIconsRefCount;  // its reference count
 // Shared car icons acquired by the garage and records screens. The table
 // owns the icon array and releases both textures for each entry.
 struct CarIconTable {
+    // Releases both textures for each counted car icon before deleting the icon array.
     ~CarIconTable(void) {
         for (int i = 0; i < count; i++) {
             CarIcon* c = &icons[i];
@@ -79,6 +80,7 @@ private:
 // The constructor name appears in the shared allocation and texture-string symbols.
 class IconPool {
 public:
+    // Counts each acquisition and, on the first, loads two icons per Car if the shared table was allocated.
     IconPool(void) {
         if (gCarIconsRefCount == 0) {
             CarIconTable* table = new ("cimgr") CarIconTable;

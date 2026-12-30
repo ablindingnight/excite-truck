@@ -87,6 +87,7 @@ struct UnlockHold {
         done = 0;
     }
 
+    // Marks the hold done after more than 1.5 seconds or if the clock moves before the start, and returns its status.
     bool Update(void) {
         f32 now = GetElapsedSeconds();
         if (now < start || now - start > 1.5f) {

@@ -20,6 +20,7 @@ static inline void QuatScale(Quat* d, const Quat* s, f32 k) {
     d->w = s->w * k;
 }
 
+// Adds the four quaternion components separately without normalizing the result.
 static inline void QuatAdd(Quat* d, const Quat* a, const Quat* b) {
     d->x = a->x + b->x;
     d->y = a->y + b->y;

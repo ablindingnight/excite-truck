@@ -9,6 +9,7 @@ class RigidBody;
 // Spring joint between a point on its owner body and another body (or a fixed world point). Only the trailer uses it
 // (trailer.cpp); obstacles.cpp defines the functions below.
 struct Hitch {
+    // Clears both body pointers, stretch and load for the trailer hitch. None of the four event types adds trailers.
     Hitch(void) {
         owner = 0;
         other = 0;

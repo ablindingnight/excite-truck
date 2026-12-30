@@ -73,12 +73,14 @@ public:
         restart = 1;
         stop = 0;
     }
+    // Stores a new volume and sets volumeDirty only when the volume changes.
     void SetVolume(f32 v) {
         if (v != volume) {
             volumeDirty = 1;
             volume = v;
         }
     }
+    // Stores a new pitch and sets pitchDirty only when the pitch changes.
     void SetPitch(f32 v) {
         if (v != pitch) {
             pitchDirty = 1;
@@ -169,12 +171,14 @@ public:
     virtual ~Sound2D(void) {}
     virtual void Update(Listener* listeners, int n);
 
+    // Updates pan and sets panDirty only when the new pan differs.
     void SetPan(f32 v) {
         if (v != pan) {
             panDirty = 1;
             pan = v;
         }
     }
+    // Updates depth and sets depthDirty only when the new depth differs.
     void SetDepth(f32 v) {
         if (v != depth) {
             depthDirty = 1;

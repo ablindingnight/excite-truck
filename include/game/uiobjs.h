@@ -54,6 +54,7 @@ public:
     virtual void StopSound(const char* name);
     virtual void SetSoundVolume(const char* name, f32 volume);
 
+    // Returns the first image index matching the name without regard to case, or -1 if absent.
     int FindImage(const char* name) {
         for (int i = 0; i < images.count; i++) {
             if (SameName(images.data[i].name, name)) {
@@ -63,6 +64,7 @@ public:
         return -1;
     }
     UIImageDef* Image(int i) { return &images.data[i]; }
+    // Returns the first font index with this name (any case), or -1. Only GetStyle and SetStyle, unused, call it.
     int FindFont(const char* name) {
         for (int i = 0; i < fonts.count; i++) {
             if (SameName(fonts.data[i].name, name)) {
@@ -71,6 +73,7 @@ public:
         }
         return -1;
     }
+    // Returns the first sound index matching the name without regard to case, or -1 if absent.
     int FindSound(const char* name) {
         for (int i = 0; i < sounds.count; i++) {
             if (SameName(sounds.data[i].name, name)) {

@@ -10,6 +10,7 @@ void SafeDelete(T*& p) {
     }
 }
 
+// Deletes a non-null array and clears the caller's pointer.
 template <class T>
 void SafeDeleteArray(T*& p) {
     if (p) {

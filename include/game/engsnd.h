@@ -9,6 +9,7 @@ class GameSound;
 
 // A fade window: full between lo and hi, fading out over 1/invLo below and 1/invHi above.
 struct FadeWindow {
+    // Sets the full-gain interval from t2 to t3 and stores the gain and reciprocal widths of the two fades.
     void Init(f32 t1, f32 t2, f32 t3, f32 t4, f32 g) {
         lo = t2;
         hi = t3;

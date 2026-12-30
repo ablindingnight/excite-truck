@@ -3,6 +3,7 @@
 // Null-safe helper to stop an optional GameSound (used by betarace, stunts, and zone).
 #include "game/sound.h"
 
+// Requests a stop and cancels restart when a sound is present.
 static inline void StopSound(GameSound* s) {
     if (s) {
         s->stop = 1;

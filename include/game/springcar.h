@@ -15,6 +15,7 @@ class IDriver;  // idriver.h
 
 // SpringCar lift state, count, time and vertical force. PostStep checks both lifting and gSpringCarLiftEnabled.
 struct Lift {
+    // Returns the lift to state 1 and zeros its count, time and vertical force.
     void Reset(void) {
         state = 1;
         count = 0;
@@ -72,6 +73,7 @@ public:
     void SetController(IDriver* controller);
     void CheckLost(void);
     void HitWall(CollShape* w);
+    // Clears the owner of every spring wall without changing its other fields.
     void ClearWalls(void) {
         int i;
         for (i = 0; i < sizeof(walls) / sizeof(walls[0]); i++) {

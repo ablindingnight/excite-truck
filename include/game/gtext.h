@@ -70,6 +70,7 @@ void SetTextTransform(XformFn fn);
 // draw with it.
 struct GTextStyle {
     GTextStyle(void) {}
+    // Looks up the named font and starts with color -1, alignment 9 and both scales at 1.
     GTextStyle(const char* name) {
         font = 0;
         color = -1;

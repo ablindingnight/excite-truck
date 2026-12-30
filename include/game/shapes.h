@@ -72,6 +72,7 @@ public:
 // along it; bounded by the larger. Built only by obstacles' inlined constructor.
 class FlatSphereShape : public SphereShape {
 public:
+    // Uses the larger radius for the bounding sphere and keeps the separate across and along radii.
     FlatSphereShape(CollVolume* o, const ValMatrix* m, f32 k, f32 s, f32 a, f32 b, const ValVec3& c)
         : SphereShape(o, m, k, s, MaxF(a, b), c) {
         across = a;
@@ -400,6 +401,7 @@ public:
             shape->SetSurface(surface);
         }
     }
+    // Returns the shape's surface, or -1 when the object has no shape.
     virtual s32 GetSurface(void) {
         if (shape) {
             return shape->surface;

@@ -29,6 +29,7 @@ void* operator new(size_t size);
 // Temporarily allow allocation and restore the previous permission on scope exit.
 struct HeapGuard {
     u8 open;
+    // Saves the current permission and temporarily allows allocation and freeing while memory is disabled.
     HeapGuard() {
         open = IsMemAllowedWhenDisabled();
         if (!open) {
@@ -54,6 +55,7 @@ struct HeapBlock {
 
 // A best-fit heap in memory that the owner provides (textures, movies). The class name is in the game's strings.
 struct SimpleHeap {
+    // Starts an active heap with no used blocks and one free block in the supplied memory.
     SimpleHeap(void* mem, s32 size, u32 alignment) {
         used = 0;
         align = alignment - 1;
@@ -62,6 +64,7 @@ struct SimpleHeap {
         free = block;
         active = 1;
     }
+    // If used blocks remain, calls Dump, which produces no output here, then calls GamePanic.
     ~SimpleHeap(void) {
         if (used) {
             Dump("~SimpleHeap");
@@ -75,6 +78,7 @@ struct SimpleHeap {
     // A block's data starts one alignment step past the block's own start (align holds the alignment - 1).
     void* Data(HeapBlock* block) { return (u8*)block + align + 1; }
     void* End(HeapBlock* block) { return (u8*)Data(block) + block->size; }
+    // Sets the block magic and owner, clears the next link and deducts the rounded header from the size.
     void InitBlock(HeapBlock* block, s32 size) {
         block->magic = 0xABCFEED0;
         block->next = 0;
@@ -91,6 +95,7 @@ struct SimpleHeap {
         }
         return split;
     }
+    // Takes the smallest fitting block, splitting it if possible. Failure panics only when the heap is active.
     void* Alloc(s32 size) {
         s32 n = RoundUp(size);
         void* res = 0;
@@ -122,6 +127,7 @@ struct SimpleHeap {
         }
         return res;
     }
+    // Sends each used and free block and the KB totals to DebugPrint, which prints nothing in this build.
     void Dump(const char* who) {
         DebugPrint("SimpleHeap dump: %s", who);
         DebugPrint("Allocated:");
@@ -139,6 +145,7 @@ struct SimpleHeap {
         }
         DebugPrint("\t%dK total", nfree >> 10);
     }
+    // Returns the used block to the free list and repeatedly joins adjacent free blocks on either side.
     void Free(void* p) {
         HeapBlock* block = (HeapBlock*)((u8*)p - (align + 1));  // back from the data to its block (see Data)
         HeapBlock** link;  // one cursor for both loops

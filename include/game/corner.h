@@ -8,6 +8,7 @@ class RigidBody;
 // A contact corner: a body-space point on a rigid body that pushes back from the ground (pooled by corners.cpp,
 // linked via RigidBody::contacts at 0xD0; used by rigid, carbody, and obstacles).
 struct Corner {
+    // Starts an unlinked corner at rest at the origin with spring 1000, friction -1000 and no damping.
     Corner(void) {
         pos.x = 0.0f;
         pos.y = 0.0f;

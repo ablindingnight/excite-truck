@@ -16,6 +16,7 @@ inline void Mat3RotY(Mat3* m, f32 a) { m->SetRotY(a); }
 
 inline void Mat3RotZ(Mat3* m, f32 a) { m->SetRotZ(a); }
 
+// Multiplies the two matrices, saving all nine results before writing if the output is either input.
 inline void Mat3Mul(Mat3* o, const Mat3* ma, const Mat3* mb) {
     Vec* out = &o->x;
     const Vec* a = &ma->x;

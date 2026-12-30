@@ -10,12 +10,14 @@ struct GVec4 {
     GVec4(void) {}
     GVec4(f32 a, f32 b, f32 c, f32 d) { Set(a, b, c, d); }
     GVec4(const GVec4& v) { Set(v.x, v.y, v.z, v.w); }
+    // Stores the four arguments in x, y, z and w order.
     void Set(f32 a, f32 b, f32 c, f32 d) {
         x = a;
         y = b;
         z = c;
         w = d;
     }
+    // Builds a four-component vector from an MVec4, copying x, y and z through RVec3 and reading w with W().
     GVec4(MVec4 s) {
         RVec3 p(s.x, s.y, s.z);
         x = p.x;
@@ -23,6 +25,7 @@ struct GVec4 {
         z = p.z;
         w = s.W();
     }
+    // Assigns the first three components through RVec3, takes w from W() and returns this vector by reference.
     GVec4& operator=(MVec4 s) {
         RVec3 p(s.x, s.y, s.z);
         x = p.x;

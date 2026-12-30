@@ -23,6 +23,7 @@ extern u32 gLocaleVersion;  // localisation version (locale.cpp)
 
 inline void LocString::Refresh(void) { ResolveLocString(this); }
 
+// Returns the cached text, looked up again if the locale version changed. A miss gives the key and is retried.
 inline const char* LocString::Get(void) {
     if (version != gLocaleVersion) {
         ResolveLocString(this);

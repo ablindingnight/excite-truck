@@ -61,6 +61,7 @@ BoneCmd* mrCreateBoneVectorWordCommand(int start, const ValVec3* bone_vectors, i
                                        int word_count);
 BoneCmd* NewBoneFrameCmd(int start, const ValMatrix* bone_frames, int n);
 
+// Unloads the model instance and resets its handle to -1 unless it was already -1.
 static inline void UnloadModelHandle(s32* inst) {
     if (*inst != -1) {
         mrModelUnload(*inst);

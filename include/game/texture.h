@@ -44,6 +44,7 @@ static inline s32 LoadOptionalTexture(const char* name) {
     return name && ResourceExists(name) ? LoadTextureByName(name, 0) : -2;
 }
 
+// Releases the optional texture and sets its handle to -2 unless it was already missing.
 static inline void ForgetOptionalTexture(s32* tex) {
     if (*tex != -2) {
         gxForgetTexture(*tex);

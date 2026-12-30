@@ -9,6 +9,7 @@
 
 // A LogoMover's motion state (from 0x18): eases from (fromX, fromY) to (toX, toY).
 struct LogoMotion {
+    // Sets the reciprocal duration and easing, starts at the end of the motion and resets pending requests.
     LogoMotion(f32 time, s32 easing = 2) {
         rate = 1.0f / time;
         ease = easing;
@@ -16,6 +17,7 @@ struct LogoMotion {
         Reset(2);
     }
     bool Done(void) const { return t >= 1.0f; }
+    // Clears pending jumps, moves and hiding, keeping t, and requests show, which Update applies only if n is not 0.
     void Reset(s32 n) {
         active = 0;
         jumpOn = 0;
@@ -70,6 +72,7 @@ public:
         m.jumpX = px;
         m.jumpY = py;
     }
+    // Queues a move and clears the hide flag. Only the unused E3 thank-you screen calls this method.
     void MoveTo(s32 px, s32 py) {
         m.moveOn = 1;
         m.moveX = px;
