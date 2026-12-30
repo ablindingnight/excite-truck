@@ -26,6 +26,7 @@ public:
         size = s;
         buf = b;
     }
+    // Clears the pointer after the derived bone allocator has already deleted its byte array.
     virtual ~AllocBuf(void) { buf = 0; }
     // Memory the blocks are cut from; ~StackAlloc deletes it.
     u8* buf;  // offset 0x4
@@ -39,8 +40,11 @@ public:
 
 class StackAlloc : public AllocBuf {
 public:
+    // Takes ownership of the bone manager's 100 KiB command buffer with no bytes used yet.
     StackAlloc(u8* b, const char* n, s32 s) : AllocBuf(n, s, b) {}
+    // Returns the command buffer at graphics shutdown. A normal bone reset only rewinds it.
     virtual ~StackAlloc(void) { delete[] buf; }
+    // An exact fit is allowed after four-byte rounding and space for the two bookkeeping words.
     bool Fits(s32 a) const { return a + used + 8 <= size; }  // the block and its two words
     // BoneMgr::NewCmd and NewWords allocate 4-byte-aligned blocks here,
     // panicking on overflow and framing each block with header and size words.
@@ -75,6 +79,7 @@ struct BoneWords {
 
 // A pose command; the vectors or matrices follow the header.
 struct BoneCmd {
+    // Vectors or matrices start immediately after the command header. Extra words have their own pointer.
     u8* Data(void) { return (u8*)(this + 1); }
     s32 type;          // offset 0x0, always 7; never read
     // First bone slot the command's vectors or matrices go to.
@@ -100,6 +105,7 @@ public:
         copyMtx = m;
         copyWords = w;
     }
+    // The cached rest pose shares command storage, so destroying the manager needs no separate rest-pose cleanup.
     ~BoneMgr(void) {}
     // The rest pose, bone and texture scroll commands share this allocator.
     // It saves and clears the dirty flag and copies the data after the header.
@@ -281,6 +287,8 @@ void SetBillboardBoneVectors(const ValMatrix* frame) {
     ApplyBoneCmd(NewBoneVectorCmd(0x4C, v, 4));
 }
 
+// Marks only the next bone command so applying it selects unskinned drawing for eligible surfaces.
 void MarkBoneMgrDirty(void) { gBoneManager->dirty = 1; }
 
+// Reset favors unskinned normals. Applying a bone command replaces that choice with the command's saved flag.
 int BoneMgrUsesUnskinnedSurfaces(void) { return gBoneManager->flag; }

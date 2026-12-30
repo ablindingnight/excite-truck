@@ -33,8 +33,10 @@ BoneSet* GetModelBoneSet(s32 model) {
     return 0;
 }
 
+// The skeleton belongs to the model's MRBN chunk. Driver cleanup unloads the model separately.
 void ReleaseBoneSet(BoneSet* set) {}
 
+// Unused animation stream setup. It would initialize one more key slot than the skeleton's bone count.
 s32 GetBoneCount(BoneSet* set) { return set->n; }
 
 // CreateFullBodyDriverModel, CreateDriverModel and DrawDriverModel copy all

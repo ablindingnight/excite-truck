@@ -9,8 +9,10 @@
 #include "game/billboard.h"
 
 
+// Dust marks request four vertices each. The strip always starts successfully and ignores the requested size.
 int BeginBillboards(int n) { return BeginTriStrip(n * 4); }
 
+// Flushes the last dust quads and leaves strip mode even if a full batch already flushed during drawing.
 void EndBillboards(void) { EndTriStrip(); }
 
 // Adds a camera-facing quad to the tri strip: corners at (x, y, z) +/- size along the camera's rot.x and rot.y,

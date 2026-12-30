@@ -376,6 +376,7 @@ void BinkGetFrameBuffersInfo(void *player, void *frame_buffers) {
     out->frames[1].a.wanted = planeValue; out->frames[1].a.buffer = 0; out->frames[1].a.pitch = 0;
 }
 
+// Borrows the movie's frame buffers for decoding. A failed open leaves nothing to register.
 void BinkRegisterFrameBuffers(void *player, void *frame_buffers) { if (player) ((StreamPlayer *)player)->video = frame_buffers; }
 // BinkOpen: opens `name` (or a file image in memory with flag 0x04000000) and sets up the player, its frame
 // buffers, frame index, read buffer and sound tracks. Returns 0 on failure (the reason is in gBinkError).

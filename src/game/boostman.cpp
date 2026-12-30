@@ -57,7 +57,9 @@ struct BoostArea {
         bound = 0;
         verts = 0;
     }
+    // Unused boost areas. A null bound keeps destruction from freeing the bound and vertex storage twice.
     ~BoostArea(void) { Free(); }
+    // Unused boost grid. Each X position would occupy a run of ny vertices with Y varying fastest.
     int Index(int x, int y) const { return x * ny + y; }  // Grid index shared by construction and rendering.
     // Returns a pointer to the boost area vertex at index x times ny plus y.
     BoostVtx* Vtx(int x, int y) {
@@ -87,6 +89,7 @@ struct BoostArea {
 
 // Fixed-capacity array of active boost areas (Count() and At() are defined below near RenderBoostArea).
 struct BoostAreaArray : SimpleArray<BoostArea> {
+    // Unused boost manager storage. The area list would draw from 100 embedded slots and drop rejected entries.
     BoostAreaArray(void) : SimpleArray<BoostArea>(storage, 100) {}
     int Count(void) const;
     BoostArea* At(int i);
@@ -134,8 +137,10 @@ inline void BoostVtx::Emit(u32 draw_color, int idx) {
     AddStripDrawVertex(pos, u, v, color, idx);
 }
 
+// Unused boost grid. Keeping at least two samples per axis would leave both interpolation divisors positive.
 inline int Max(int a, int b) { return b > a ? b : a; }
 
+// Unused boost grid. Two adjacent edges supply lengths for rounding the sample counts in five-unit steps.
 inline f32 Dist(const V2* a, const V2* b) { return Distance2D(a, b); }
 
 
@@ -427,8 +432,10 @@ BoostMan::~BoostMan(void) {
     }
 }
 
+// Unused physics hook. The boost manager would load its areas before registering as a listener.
 void BoostMan::Init(void) {}
 
+// Unused race start hook. Construction and restart would reset the four player slots separately.
 void BoostMan::Start(void) {}
 
 // Calls Init(i) for player indices 0 through 3.
@@ -480,4 +487,5 @@ void BoostMan::Step(void) {
     }
 }
 
+// Unused physics end hook. The destructor would unregister the manager and free its areas and textures.
 void BoostMan::End(void) {}

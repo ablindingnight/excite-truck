@@ -783,9 +783,13 @@ public:
     }
     // Results ignore fractional progress and show the formatted point total supplied through Text2.
     virtual void SetValue(f32 v) {}
+    // Stores the stunt total, though the results animation reads the separately formatted score string.
     virtual void SetPoints(s32 v) { points = v; }
+    // Ignores the type supplied during results collection. The row already has its display label.
     virtual void SetType(s32 t) {}
+    // Unused results callback. Only live stunt popups receive a stop request.
     virtual void Stop(void) {}
+    // Results accept every allocated row, so reaching the first rank need not mark this line ready.
     virtual void SetReady(u8 r) {}
     // The stunt's stats label (Text0), shown as a results line.
     char label[0x50];  // offset 0x4
@@ -799,8 +803,10 @@ public:
 
 class StuntList : public StuntFactory {
 public:
+    // Deleting a car's results list destroys all 16 embedded rows, including those unused in the last pass.
     virtual ~StuntList(void) {}
     virtual StuntLine* Alloc(void);
+    // The finish animation reads the populated rows in allocation order, then clears any unused labels and values.
     const StuntLine* Line(int i) const { return &lines.data[i]; }
     // Result lines of the stunts, emptied by BetaCar::Results and refilled through Alloc.
     FixedSimpleArray<StuntLine, 16> lines;  // offset 0x4
@@ -817,6 +823,7 @@ static inline bool StillRacing(DState* state) {
 
 
 struct TexRef {
+    // Drops one trigglow.tex reference per pickup. Only the last pickup also releases the shared models.
     ~TexRef(void) { gxForgetTexture(h); }
     // Texture handle, forgotten by the destructor.
     s32 h;
@@ -1099,14 +1106,18 @@ struct RaceTimer {
     // 1 once timeout has been played; Restart clears it.
     u8 timeout_played;             // offset 0x1C
 
+    // True below finishTimeout seconds left: 30 solo, 30.99 in multiplayer. Exactly that much does not count.
     int Finishing(void) const { return limit - now < finishTimeout; }
+    // Outside tutorials and active racer views, the elapsed clock slides into place for 0.6 seconds before countdown.
     f32 FinishTimeout(void) const { return finishTimeout; }
+    // In multiplayer's countdown, results state 2 sets a new finish to the limit minus whole seconds left plus 0.1.
     f32 Limit(void) const { return limit; }
     // Returns the time left until the current limit, clamped to zero once the timer reaches it.
     f32 Left(void) const {
         f32 l = limit - now;
         return MaxF(0.0f, l);
     }
+    // At equality the tick may play. Past the limit it stops and the timeout sound plays once if loaded.
     int Expired(void) const { return now > limit; }
     // BetaMaster::Update sets the time left to the finish timeout here unless
     // less time remains. Only that shorter case returns zero.
@@ -1144,6 +1155,7 @@ public:
     virtual void OnCarFinish(CarBody* race_car, int i);
     virtual int HandleKey(int p, int key);
     virtual void DrawGround(void);
+    // The effects pass walks pickups from either trigger source in load order before testing visibility and cooldown.
     Pickup* Star(int i) const { return stars.data[i]; }
     void DrawBig(Pickup* pickup, int on);
     virtual void DrawEffects(void);
@@ -1177,6 +1189,7 @@ public:
     virtual void Removed(Body* unused_body);
     virtual void Hit(Body* body, int car);
     virtual void Impulse(Body* unused_body, const RVec3* unused_point);
+    // Maps each physics body to its own stunt and finish record, including the other car in a contact.
     BetaCar* CarFor(CarBody* race_car) { return &cars[race_car->index]; }
     // The finish screen is done only when every player animation has
     // reached state 4. An empty player list also counts as done.
@@ -1243,6 +1256,7 @@ struct StuntKind {
     const char* name;  // offset 0x4
     // 0 in all six entries; never read.
     s32 x8;            // offset 0x8
+    // Matches one of six stunt kinds for the pending row and for the completed stars' starting position.
     int Is(s32 t) const { return type == t; }
 };
 
@@ -1257,6 +1271,7 @@ struct StuntCIter {
             Set(queue->tail);
         }
     }
+    // Lets drawing inspect queued stunt progress and kind without advancing or removing the event.
     StuntEvent* operator->(void) { return cur; }
     // Moves to the saved next stunt, refreshes both links and returns whether the new current event exists.
     int Next(void) {
@@ -1275,6 +1290,7 @@ struct StuntCIter {
             next = 0;
         }
     }
+    // Ends the pending star pass at the last link. A scoring result can still draw when the queue is empty.
     StuntEvent* Valid(void) { return cur; }
 
     // Queue given to the constructor; never read.
@@ -1285,12 +1301,17 @@ struct StuntCIter {
     StuntEvent* prev;  // offset 0xC
 };
 
+// Only a whole pending star within float epsilon gets drawn. Both car modes bypass the meter comparison.
 inline int NearEq(f32 a, f32 b) { return (f32)__fabs(a - b) <= FLT_EPSILON; }
 // The star meter counts as full in mode 1, never in mode 0, otherwise when it reads 1.
 inline int BetaCar::IsMeterFull(void) const { return mode == 0 ? 0 : mode == 1 ? 1 : NearEq(meter, 1.0f); }
+// Reads alpha. The super label keeps each endpoint's opacity and the expanding stars fade toward transparent.
 inline u8 ColR(u32 color) { return color >> 24; }
+// Reads blue. The super label takes zero blue from the accent and expanding stars keep their own blue.
 inline u8 ColA(u32 color) { return color; }
+// Reads green. The super label takes zero green from the accent and expanding stars keep their own green.
 inline u8 ColB(u32 color) { return color >> 8; }
+// Reads red. The super label takes 0xC1 from the accent and expanding stars keep their own red.
 inline u8 ColG(u32 color) { return color >> 16; }
 
 
@@ -2298,6 +2319,7 @@ inline BetaMaster::BetaMaster(void) {
 }
 
 
+// Creates the Excite race controller and registers it for physics, surface hits and pickup events.
 GameMode* CreateBetaMaster(const RaceSetup*) { return new ("betamaster") BetaMaster; }
 
 
@@ -2355,6 +2377,7 @@ void AddBetaRacePuddle(const ValVec3* pos, f32 radius) {
     }
 }
 
+// Unused popup 3 draw hook. TryShowPopup rejects the request because it only lets ids 7 and 8 reach StartPopup.
 void DrawBetaPopupStub(int, int, int) {}
 
 extern f32 gBetaTimeLimitScale;
@@ -3331,6 +3354,7 @@ inline void DrawSpin(const RVec3& pos, const ValMatrix* src) {
     DrawWholeModel(gPickupBubbleModel, &a);
 }
 
+// The spinning pickup calls this with its interpolated tint, but the draw keeps the existing color state.
 inline void UseColor(const Color& c) {}
 
 // Blends the pickup colours for BetaMaster::DrawBig one byte at a time.
@@ -3343,6 +3367,7 @@ inline Color LerpColor(Color a, Color b, f32 t) {
     return c;
 }
 
+// Spin forces index 3 just past the three declared palettes. Reset keeps which at zero and the draw ignores the tint.
 inline Palette* Pickup::GetPalette(void) { return &colors[kind + which]; }
 
 
@@ -3369,6 +3394,7 @@ inline void BetaMaster::DrawReplayOverlay(int view) {
     }
 }
 
+// Suppresses the shared boost gauge because the car HUD draws it directly for an active racer camera.
 inline int BetaMaster::ShowsBoostGauge(void) { return 0; }
 
 // True when each view's car is a DNF or has its finish animation waiting (state 2); HandleKey, DrawClosure and the
@@ -3384,6 +3410,7 @@ inline int BetaMaster::CanContinue(void) const {
     return 1;
 }
 
+// Enables the finish overlay for both results and timeouts. CanContinue separately gates advancement.
 inline int BetaMaster::HasClosure(void) { return 1; }
 
 // ClosureOverlay::Draw calls this to drive the race finish screen, binding
@@ -3436,9 +3463,11 @@ inline void BetaMaster::DrawPlayerClosure(int view) {
     }
 }
 
+// Unused times page. Its flag stays clear, so the overlay draws the car HUD and award popup instead.
 inline int BetaMaster::DrawTimesPage(void) const { return 1; }
 
 
+// The intro uses the split layout for exactly two views, even though its duration depends on player count.
 static inline ILayout* Overlay(void) { return GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout; }
 
 // Uses text as the format string and interpolates the two elements at t for drawing. Ignores the layout.
@@ -3446,6 +3475,7 @@ static inline void Blend(const TextElem* text_elem, const TextElem* other_text_e
                          ILayout* l) {
     text_elem->DrawBlendedElement(other_text_elem, t, text);
 }
+// Centers the grade target and lap count using the text element's metrics. The layout argument is unused.
 static inline f32 Width(TextElem* text_elem, const char* text, ILayout* l) { return GetTextElemWidth(text_elem, text); }
 
 // The pre-race intro: "stars needed", the time limit and the lap count slide in one after the other.
@@ -3520,6 +3550,7 @@ inline int BetaMaster::DrawIntro(int view) {
     return 1;
 }
 
+// Normal intros allow five seconds for two players and nine otherwise. Tutorials supply their own timing.
 inline f32 BetaMaster::GetIntroTime(void) { return GetNumPlayers() == 2 ? 5.0f : 9.0f; }
 
 // Fills the default standings, then gives each car its result total as its score (FillArenaResults calls it).
@@ -3568,8 +3599,10 @@ inline CSubTaskMgr* BetaMaster::CreateDeityTaskMgr(void) {
     return GameMode::CreateSubTaskMgr();
 }
 
+// Enables flag 4 after 30 consecutive updates moving backward along the line faster than 16 km/h.
 inline int BetaMaster::UsesStuckTimer(void) { return 1; }
 
+// Players move to a safe point on their line; AI may just repair in place. The place argument has no effect.
 inline void BetaMaster::RespawnCarNearPlace(int car_index, int place) { TeleportCarNearPlace(car_index, place); }
 
 // Draws pickups only when coins are enabled.
@@ -3580,18 +3613,25 @@ inline void BetaMaster::DrawModels(void) {
 }
 
 
+// Unused physics end hook. Arena teardown unregisters this controller before the end notification.
 inline void BetaMaster::End(void) {}
 
+// Unused physics init hook. Registration comes after the broadcast, and Start sets up the cars.
 inline void BetaMaster::Init(void) {}
 
+// Ignores new surfaces. The separate Body callback registers invincibility tokens. Its points branch is unused.
 inline void BetaMaster::Added(SurfBody* unused_body) {}
 
+// No surface record to remove. The hit callback passes the surface directly to the car contact handler.
 inline void BetaMaster::Removed(SurfBody* unused_body) {}
 
+// Obstacle removal leaves token entries in their lists. The race controller deletes them at teardown.
 inline void BetaMaster::Removed(Body* unused_body) {}
 
+// Ignores impulses. An undamaged active player can take invincibility on contact unless a tutorial has ended.
 inline void BetaMaster::Impulse(Body* unused_body, const RVec3* unused_point) {}
 
+// The unpaused physics notification does no race work here. Update advances pickups and the race clock.
 inline void BetaMaster::Step(void) {}
 
 
@@ -3881,6 +3921,7 @@ inline void BetaMaster::b2Body(SurfBody* event, int car) {
     }
 }
 
+// Ignores the impulse. The meter test gates pickups and surface 's' triggers landing checks.
 inline void BetaMaster::Hit(SurfBody* event, int car, const RVec3* unused_impulse) { b2Body(event, car); }
 
 namespace {
@@ -3953,6 +3994,7 @@ inline void BetaMaster::Added(Body* body) {
     }
 }
 
+// Hands out the next of 16 result rows and counts it for display. The caller must keep the fill within capacity.
 inline StuntLine* StuntList::Alloc(void) { return &lines.data[lines.count++]; }
 
 // Moves the head of the free list to the back of pending and returns it set up as a running stunt (start

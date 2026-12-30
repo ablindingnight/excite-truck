@@ -142,7 +142,7 @@ void StopGameSound(GameSound* sound) {
     sound->restart = 0;
 }
 
-// Packs the four bytes with red in the top byte and alpha in the lowest.
+// Packs the arguments from high byte to low. The stunt overlay passes alpha, red, green and blue in order.
 u32 PackRgba(u8 r, u8 g, u8 b, u8 a) { return (r << 24) | (g << 16) | (b << 8) | a; }
 
 // a at t = 0, b at t = 1; t is not clamped.

@@ -27,7 +27,9 @@ struct BgTask {
     // Removal during a pass marks this task for cleanup afterwards. A pending turn in the same pass still runs.
     u8 dead;           // offset 0xC
 
+    // Matches a function registration for removal only when its object slot is empty.
     int IsFunc(BgFunc f) { return fn == f && obj == 0; }
+    // Matches the registered object by address and requires an empty function slot.
     int IsObj(BgObject* o) { return fn == 0 && obj == o; }
 };
 
@@ -109,6 +111,7 @@ void UpdateBackgroundTasks(u32 time) {
     gBgLastRunTime = time;
 }
 
+// The global task list is already initialized. Kernel startup leaves any registered callbacks in place.
 void BgBegin(void) {}
 
 // Adds a function as a task; the 11th is a fatal error.
@@ -141,8 +144,10 @@ void RegisterBgTaskObject(BgObject* obj, const char* name) {
     }
 }
 
+// Removes the first match. During dispatch it can still run this pass before the final sweep removes it.
 void RemoveBackgroundFunction(BgFunc fn) { gBackgroundTasks.RemoveFunc(fn); }
 
+// During an update, removing an object marks its slot for cleanup without skipping its pending callback.
 void RemoveBgObject(BgObject* obj) { gBackgroundTasks.RemoveObj(obj); }
 
 // Prints every task that is still added.
@@ -152,6 +157,7 @@ void CheckForUnfreedHooks(void) {
     }
 }
 
+// Runs callbacks immediately and restarts the millisecond interval used by the regular background check.
 void UpdateBackgroundTasksNow(void) { UpdateBackgroundTasks(GetMilliseconds()); }
 
 // Runs the tasks if more than 16 of GetMilliseconds' units have passed since the last run.

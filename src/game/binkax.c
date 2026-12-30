@@ -235,8 +235,10 @@ done:  // also the way out when there is not yet room for a chunk
     return 0;
 }
 
+// Unused AX buffer callback. Returning zero would stop the copy loop before it writes any audio.
 s32 NullTrackGetBuffer(void) { return 0; }
 
+// Unused AX commit callback. The getter supplies no buffer and the US movies have no audio tracks.
 s32 NullTrackCommit(void) { return 0; }
 
 // AX counts 16-bit samples here. The loop end is inclusive.

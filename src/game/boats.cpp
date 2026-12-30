@@ -19,6 +19,7 @@
 
 // Mtx33: mtx33.h.
 struct Boat {
+    // The 32 static slots start empty. Loading each boat supplies its model, position and random starting phase.
     Boat(void) {}
     s32 model;    // offset 0x0
     // Position from "pt"; DrawBoats draws it there, bobbing 0.6 about half a unit up.

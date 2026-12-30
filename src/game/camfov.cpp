@@ -254,6 +254,7 @@ void UpdateCameraHeightTracking(CamRec* cr, ValVec3* pos, ValVec3* target) {
     ApplyCameraZoomOffsets(&cr->view_index, MinF(1.0f, 5.0f * k), pos, target);
 }
 
+// Only collision surfaces numbered 8 or lower can raise a chase camera sample above the hinted ground.
 int IsCamGroundType(s32 n) { return n <= 8; }
 
 // Extra eye distance by mode (farther when there is more than one view).
@@ -266,7 +267,9 @@ static inline f32 BackOffset(int mode, int splitScreen) {
     }
 }
 
+// Unused height helper. Neither mode 9 nor the alternate mode 4 lift is selected in US races.
 static inline f32 CarHeight(CarBody* car) { return car->chase_camera_height; }
+// Chase target and eye heights use the car's fixed scale of one. The mode 9 distance adjustments are unused.
 static inline f32 CarScale(CarBody* car) { return car->scale; }
 // Places a follow camera (mode, previous mode): restarts the mode blend on a reset or terrain launch (snapping the
 // trailing frame behind the car on the launch, on carReset or when prev is not a valid mode), blends the target height
@@ -544,8 +547,10 @@ void ResetCameraHeightTracking(void) {
     }
 }
 
+// Uses the caller's source mode for the chase blend so cycling views can supply the preceding view type.
 void UpdateChaseCameraForMode(int to, int from, CamRec* cam) { UpdatePhysicsChaseCamera(to, from, cam); }
 
+// Uses the camera's saved previous mode for the chase transition when the caller supplies only a destination.
 void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam) { UpdateChaseCameraForMode(to, cam->prevMode, cam); }
 
 f32 GetCameraPitchOffset(int mode, f32 t) { return CalculateCameraPitchOffset(mode, t); }
