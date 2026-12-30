@@ -1576,6 +1576,7 @@ void GetSpinCtlLayout(s32 *left, s32 *centre, s32 *right, s32 *textY, s32 x, s32
     *textY = y + 4;
 }
 
+// Empty hook for an OK dialog with no custom poll. The default wrapper returns zero after calling it.
 void OnDefaultOkDialogPoll(void) {
 }
 

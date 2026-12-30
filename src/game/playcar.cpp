@@ -1353,6 +1353,7 @@ int Recorder::LookBack(void) {
 f32 Recorder::Look(void) {
     return src->Look(); }
 
+// Passes both rumble C values to the driver. Only the push and stall value reaches the Wii Remote motor.
 void Recorder::SetRumbleC(f32 a, f32 b) {
     src->SetRumbleC(a, b); }
 
@@ -1361,12 +1362,15 @@ void Recorder::SetRumbleB(f32 strength, f32 turn, f32 coefficient) {
     src->SetRumbleB(strength, turn, coefficient);
 }
 
+// Sends zero, bounce and wobble plus buzz to the live driver. The rumble A output routine is empty.
 void Recorder::SetRumbleA(f32 a, f32 b, f32 c) {
     src->SetRumbleA(a, b, c); }
 
+// Tests the frame's airlift bit. ReadControls skips this query because gAirliftEnabled stays zero.
 int Recorder::Airlift(void) {
     return buf->airlift != 0; }
 
+// Unused: auto shifting is always on. Undoes the packet's gear offset for manual shifting: 0 is reverse, 1 neutral.
 s32 Recorder::Gear(void) {
     return buf->gear - 1; }
 
@@ -1386,6 +1390,7 @@ f32 Recorder::Pitch(void) {
     return PadRange(buf->pitch, 0.0f, 255.0f, -1.0f, 1.0f);
 }
 
+// Reads the frame press even when e-braking cuts throttle. The e_brake binding defaults to empty.
 int Recorder::ThrottleJustPressed(void) {
     return buf->throttle_just_pressed != 0; }
 
@@ -1400,12 +1405,15 @@ f32 Recorder::Steer(f32 speed) {
     return PadRange(buf->steer, 0.0f, 65535.0f, -3.0f, 3.0f);
 }
 
+// Sends the body's gear count to the live driver, which also clamps its current gear to that limit.
 void Recorder::SetMaxGear(int gear) {
     src->SetMaxGear(gear); }
 
+// Returns the saved throttle mode. ReadControls computes engaged from it but never uses that value.
 int Recorder::IsDigitalThrottle(void) {
     return cfg[1]; }
 
+// Delays low-speed steering assist for ten frames after a hit. It also needs high throttle and three wheels down.
 void PlayerDriver::OnHit(const RVec3* force, const RVec3* at, int kind, u8* other) {
     last_hit_frame = gPhysicsFrame; }
 
@@ -1427,13 +1435,16 @@ void PlayerDriver::OnImpulse(const RVec3* impulse, const RVec3* at, int kind, u8
     jolt += *impulse;
 }
 
+// Clears filtered roughness on placement. Its next contribution goes to the ignored second rumble C input.
 void PlayerDriver::OnPlaced(void) {
     roughness_rumble = 0.0f; }
 
 void PlayerDriver::vf50(void) {}
 
+// Returns steering mode byte zero from the recording setup. No caller reads it through the recorder.
 int Recorder::IsDigitalSteer(void) {
     return cfg[0]; }
 
+// Returns the saved brake mode in slot two. The game queries the physical driver only when saving it.
 int Recorder::IsDigitalBrake(void) {
     return cfg[2]; }

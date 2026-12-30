@@ -326,6 +326,7 @@ void Statistic::Revert(void) {
     dirty = 0;
 }
 
+// Uses Statistic to look up the event and load the difficulty slot whose bits the real accessors read as a float.
 RealStatistic::RealStatistic(int identity, u32 type, s32 event, int difficulty)
     : Statistic(identity, type, event, difficulty) {}
 
@@ -382,6 +383,7 @@ BOOL RealStatistic::IsNewRecord(f32 v) {
     return 1;
 }
 
+// Initializes the event or best record through Statistic. The integer accessors use the stored word directly.
 IntStatistic::IntStatistic(int identity, u32 type, s32 event, int difficulty)
     : Statistic(identity, type, event, difficulty) {}
 

@@ -1131,6 +1131,7 @@ void InitDtk(void) {
     OnDtkInit();
     RegisterResetCallback(DtkResetHandler, "DTK");
 }
+// Empty DTK shutdown hook. The SPU and voice mixer each handle their own voice cleanup after it returns.
 void DtkEnd(void) {
 }
 

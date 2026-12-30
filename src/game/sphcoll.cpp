@@ -453,6 +453,7 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
     other_shape->OnHit(imp, pq, shape->surface, pb);
 }
 
+// Returns the attached pointer as an integer. Tree hits test it for zero before treating it as a SurfBody.
 UPtrInt CollShape::GetData(void) {
     return (UPtrInt)this->data; }
 
@@ -1489,6 +1490,7 @@ void CollShape::SetData(u8* q) {
     this->SetFrame(&((StaticCollObject*)q)->pose);
 }
 
+// Keeps a pointer to the transform. SetData points the shape at the static object's own pose.
 void CollShape::SetFrame(ValMatrix* p_v) {
     this->frame = p_v; }
 
@@ -1584,6 +1586,7 @@ void SphereShape::Collide(CollShape* other) {
     }
 }
 
+// Tests the track mesh if present. Ground projection updates slip on contact and limits its magnitude to 0.02.
 void SphereShape::CollideGround(void) {
     CollideSphereWithGround(&world_center, &ground_slip, radius); }
 
@@ -1685,6 +1688,7 @@ void AttachedSphereShape::OnImpulse(const RVec3* impulse, const RVec3* contact_p
     RVec3 c(x, y, z);
 }
 
+// Reuses the sphere ground test after attachment placement. No game code constructs this shape.
 void AttachedSphereShape::CollideGround(void) {
     SphereShape::CollideGround(); }
 
@@ -1871,6 +1875,7 @@ SphereGroup::~SphereGroup(void) {
     delete this->child;
 }
 
+// Refreshes the child box transform without moving the member spheres or changing their frame stamp.
 void SphereGroup::UpdatePosition(void) {
     this->child->UpdatePosition(); }
 
@@ -2197,6 +2202,7 @@ void SphereGroup::SetCarFrictionFlags(u32 v) {
     }
 }
 
+// Stores the mask passed down by the car's sphere group for the box versus sphere friction test.
 void CollShape::SetCarFrictionFlags(u32 v) {
     this->car_friction_flags = v; }
 
@@ -2560,12 +2566,15 @@ void RagdollShape::Collide(CollShape* other) {
     }
 }
 
+// Exposes the box pose by address. Ragdoll contact shifts a copy and leaves the stored transform intact.
 ValMatrix* OrientedBoxShape::GetPose(void) {
     return &this->pose; }
 
+// Returns the cached group bound, grown to cover each sphere's center distance plus its radius and a 0.5 margin.
 f32 SphereGroup::Radius(void) {
     return this->radius; }
 
+// Unused debug hook for a sphere at the ragdoll frame origin with the configured radius, independent of the strip.
 void RagdollShape::DrawDebug(void) {
     DrawDebugSphere(&this->frame->pos, this->radius, kRed); }
 
@@ -2632,6 +2641,7 @@ void RingVol::GetBounds(RVec3* lo, RVec3* hi) const {
     }
 }
 
+// Unused debug bound at the frame origin with radius inner plus ring. US obstacles omit this volume.
 void RingVol::DrawDebug(void) {
     DrawDebugSphere(&this->frame->pos, this->inner + this->ring, kRed); }
 
@@ -2843,6 +2853,7 @@ f32 MeshShape::Radius(void) {
     return (f32)sqrt(MaxF(PSVECDotProduct(&this->min, &this->min), PSVECDotProduct(&this->max, &this->max)));
 }
 
+// Unused mesh debug hook that supplies the collision mesh and its frame to the wireframe renderer.
 void MeshShape::DrawDebug(void) {
     DrawPMeshWireframe(this->mesh, this->frame); }
 

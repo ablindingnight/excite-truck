@@ -70,14 +70,19 @@ class SurfBody;
 
 class ActionSequenceEvent {
 public:
+    // Virtual cleanup runs for failed factory loads as well as events removed from a sequence. The base body is empty.
     virtual ~ActionSequenceEvent(void) {}
     virtual int Load(ValueNode* t) = 0;            // 0x0C
+    // Empty before deletion. Sound and ring events override it, as does the surface change event absent from US data.
     virtual void Unload(void) {}                   // 0x10
     virtual const char* Name(void) = 0;            // 0x14
     virtual int State(void) = 0;                   // 0x18
+    // By default an event can start in the first pass and its success can enable the trigger pass.
     virtual int IsTrigger(void) { return 0; }      // 0x1C
+    // Declines the ground layer IDs so the search continues. Only world morph events supply a match test.
     virtual int Handles(const int* ids, int n) { return 0; }  // 0x20
     virtual int Begin(int reverse) = 0;            // 0x24
+    // Leaves event state alone during the race setup reset. Path events override this to create their movers.
     virtual void Reset(void) {}                    // 0x28
     virtual void Update(void) = 0;                 // 0x2C
     virtual void Rearm(void) = 0;                  // 0x30
@@ -95,7 +100,9 @@ public:
     void Reset(void);
     int Handles(const int* ids, int n);
     void Start(int forward_direction);
+    // Starts a ready sequence with forward set, so both passes supply zero for the events' reverse argument.
     void StartForward(void) { Start(1); }
+    // Would pass reverse to each event by starting with forward clear. All game start requests select forward.
     void StartReverse(void) { Start(0); }
     void Update(void);
     void Stop(void);
@@ -167,6 +174,7 @@ void InitializeRumbleSound(void) {
     }
 }
 
+// Runs each registered sequence's event reset hooks during race setup, including creation of path movers.
 void ActSeqResetAll(void) { ResetActionSequences(); }
 
 // Updates action sequences first, then runs the rumble sound update in the same physics tick.
@@ -192,6 +200,7 @@ void ShutdownActionSequences(void) {
     ClearActionSequences();
 }
 
+// Finds a sequence by exact name, null on a miss. Used by pickups, trigger events and action zones (none in US data).
 ActionSequence* LoadActionSequence(const char* name) { return FindActionSequenceByName(name); }
 
 // Requests a start, then adds rumble sound time if rumble is requested and the sequence has it.
@@ -209,16 +218,22 @@ int IsActionSequenceReady(ActionSequence* s);
 int IsActionSequenceOutsideActiveLaps(ActionSequence* s);
 int FindActionSequenceHandle(ActionSequence* s, const int* ids, int n);
 
+// Supplies the pickup respawn interval in seconds, using ten for a missing or unregistered sequence.
 f32 ActSeqGetResetTime(ActionSequence* s) { return GetActionSequenceResetTime(s); }
 
+// Reads the registered sequence's trigger_resets flag for the pickup timer. A missing sequence returns false.
 int ActSeqTriggerResets(ActionSequence* s) { return GetActSeqTriggerResets(s); }
 
+// Tells ThrowTracker whether the sequence is still running before it checks which throw targets remain active.
 int ActSeqIsRunning(ActionSequence* s) { return IsActionSequenceRunning(s); }
 
+// Checks readiness for the pickup timer. Until the sequence is ready, Update keeps at least one frame of respawn time.
 int ActSeqCanStart(ActionSequence* s) { return IsActionSequenceReady(s); }
 
+// Tests the lap exclusion only if trigger resets are off. All US sequences with lap limits keep resets on.
 int ActSeqOutsideActiveLaps(ActionSequence* s) { return IsActionSequenceOutsideActiveLaps(s); }
 
+// Whether the sequence handles any of these ground layers; only morph events can. A match starts a throw timer.
 int ActSeqFindHandle(ActionSequence* s, const int* ids, int n) { return FindActionSequenceHandle(s, ids, n); }
 
 // Shows the title and text that Text_ASE::Begin set, until its length runs out (DrawActionText calls it): the title,
@@ -261,6 +276,7 @@ void DrawActionText(void) {
     gActionText.Draw();
 }
 
+// Starts at state zero until Load accepts a named sequence and marks it ready. All US sequence entries have names.
 ActionSequence::ActionSequence(void) : state(0) {}
 
 // Deletes a loaded sequence's events (state not 0); the name becomes "UNLOADED_SEQUENCE" either way.
@@ -331,8 +347,10 @@ int ActionSequence::Handles(const int* ids, int n) {
     return 0;
 }
 
+// Dispatches a registered forward request to StartForward. The sequence itself checks readiness.
 void ActSeqStartForward(ActionSequence* s) { s->StartForward(); }
 
+// Forwards the registry's zero-direction branch to StartReverse. No game caller requests that direction.
 void ActSeqStartReverse(ActionSequence* s) { s->StartReverse(); }
 
 // Steps running events for UpdateActionSequences. Outside a run, the highest
@@ -565,10 +583,13 @@ int CheckActionSequenceState(ActionSequence* s, int state) {
     return 0;
 }
 
+// Tests for registered state 2. Start sets it even when no event begins, until Update finds no busy event.
 int IsActionSequenceRunning(ActionSequence* s) { return CheckActionSequenceState(s, 2); }
 
+// Checks for registered state 1, the only state accepted by Start. An unregistered pointer fails.
 int IsActionSequenceReady(ActionSequence* s) { return CheckActionSequenceState(s, 1); }
 
+// Tests for state 4, which Update sets from the highest player lap. The US pickup path cannot see a true result.
 int IsActionSequenceOutsideActiveLaps(ActionSequence* s) { return CheckActionSequenceState(s, 4); }
 
 // ActSeqFindHandle checks whether registered sequence s handles any
@@ -607,7 +628,9 @@ public:
     Obstacle_ASE(void);
     virtual ~Obstacle_ASE(void);
     virtual int Load(ValueNode* node);
+    // Unused event label Obstacle_ASE. The factory looks for obstacle, which no US action sequence requests.
     virtual const char* Name(void) { return "Obstacle_ASE"; }
+    // Would report busy while a timed obstacle reset is pending. US sequences create no obstacle events.
     virtual int State(void) { return state; }
     // Returns a nonzero obstacle event to state 1 so it can begin again. Leaves state zero alone.
     virtual void Stop(void) {
@@ -615,9 +638,11 @@ public:
             state = 1;
         }
     }
+    // Would return a loaded obstacle to ready without unregistering its listener. No US sequence uses this event.
     virtual void Rearm(void) { Stop(); }
     virtual void Added(Body* body);
     virtual void Removed(Body* body);
+    // Ignores car hits. Effects use the impulse callback instead. No US sequence installs this obstacle listener.
     virtual void Hit(Body* unused_body, int unused_car) {}
     virtual int Begin(int reverse);
     virtual void Update(void);
@@ -649,6 +674,7 @@ public:
     FixedSimpleArray<Body*, 64> bodies;            // offset 0x70
 };
 
+// Drops a removed body from the launch and respawn list. No US action sequence creates the obstacle listener.
 inline void Obstacle_ASE::Removed(Body* body) { bodies.Remove(body); }
 
 // Appends the body to the obstacle list only if its descriptor matches the event's nonnegative group ID.
@@ -667,7 +693,9 @@ namespace {
 // Moves a world morph (by index, or a named morph group) from position_1 to position_2 over "length".
 class WorldMorph_ASE : public ActionSequenceEvent {
 public:
+    // Starts unloaded until the morph group and duration pass validation. US morphs all use group names.
     WorldMorph_ASE(void) { state = 0; }
+    // Clears the event state on deletion. Only Stop performs the zero-delay reset to the first morph position.
     virtual ~WorldMorph_ASE(void) { state = 0; }
     // ActionSequence::Handles checks whether this world morph affects any
     // ID in ids[0..n-1], via CheckRegionExists when grouped or direct index match.
@@ -722,7 +750,9 @@ public:
         Stop();
         return 1;
     }
+    // Unused class label for a world morph, independent of the terrain group named by the event.
     virtual const char* Name(void) { return "WorldMorph_ASE"; }
+    // Reports busy through the delay and morph. The tick reaching the end sets state 3 for the next sequence scan.
     virtual int State(void) { return state; }
     // For a ready morph, Begin records the physics frame that starts the delay.
     // ActionSequence::Start passes 1 for reverse, swapping the endpoints.
@@ -808,6 +838,7 @@ namespace {
 // the matching path group, if any, forward or backward.
 class PhysPath_ASE : public ActionSequenceEvent {
 public:
+    // Initializes only the path event's state. Load sets the path and clears mover before the race reset creates it.
     PhysPath_ASE(void) { state = 0; }
     // Releases the path mover and the optional kill bound separately
     // when the sequence deletes this event.
@@ -838,7 +869,9 @@ public:
         DebugPrint("PhysPathActionSequenceEvent: initialized with object \"%s\", path \"%s\"", object, path);
         return 1;
     }
+    // Unused type label PhysPath_ASE. The mover takes its object and path names from the loaded event.
     virtual const char* Name(void) { return "PhysPath_ASE"; }
+    // Reports busy until the delay expires. The event can finish while the mover is still on its path.
     virtual int State(void) { return state; }
     // Starts a physics-path sequence event for ActionSequence::Start, moving
     // from state 1 to 2 and respawning any player car inside its kill bound.
@@ -922,9 +955,11 @@ public:
     virtual int Load(ValueNode* node);
     virtual const char* Name(void);
     virtual int State(void);
+    // Every US camera shake uses the trigger pass because run_solo defaults off. Another event must start first.
     virtual int IsTrigger(void) { return !runSolo; }
     virtual int Begin(int reverse);
     virtual void Update(void);
+    // Returns a loaded shake to ready on automatic reset. The next Begin records a fresh start frame.
     virtual void Rearm(void) { Stop(); }
     virtual void Stop(void);
 
@@ -951,9 +986,11 @@ public:
     virtual int Load(ValueNode* node);
     virtual const char* Name(void);
     virtual int State(void);
+    // US track effects inherit run_solo from the volcano template and can start in the first pass.
     virtual int IsTrigger(void) { return !runSolo; }
     virtual int Begin(int reverse);
     virtual void Update(void);
+    // Rearms a loaded track effect by restoring state 1. No spawn message is sent during this reset.
     virtual void Rearm(void) { Stop(); }
     virtual void Stop(void);
 
@@ -977,7 +1014,9 @@ namespace {
 // The event finishes after that attempt if elapsed >= length, so length 0 still gets one attempt.
 class EmbeddedTrackEffect_ASE : public ActionSequenceEvent {
 public:
+    // Sets only the initial state to zero. The factory deletes the event in this state if the effect lookup fails.
     EmbeddedTrackEffect_ASE(void) { state = 0; }
+    // Clears the event state on deletion. The embedded effect is referenced by ID and has no local cleanup.
     virtual ~EmbeddedTrackEffect_ASE(void) { state = 0; }
     // The embedded effect loader converts length and delay from seconds to frames.
     // A valid effect ID puts the event in state 1.
@@ -993,7 +1032,9 @@ public:
         state = 1;
         return 1;
     }
+    // Unused class label for the embedded event. The effect lookup uses the table's effect value.
     virtual const char* Name(void) { return "EmbeddedTrackEffect_ASE"; }
+    // Reports busy during the delay and emission. The final message goes out before the event switches to state 3.
     virtual int State(void) { return state; }
     // ActionSequence::Start begins a ready embedded effect, recording
     // gPhysicsFrame and entering state 2 while ignoring reverse.

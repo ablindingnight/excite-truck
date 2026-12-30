@@ -83,6 +83,7 @@ void DeleteAchievementView(void) {
     gAchievementViewObjects = 0;
 }
 
+// Always off. The trophy popup requires a level above one and opens at the row's level instead of forcing five.
 u32 ShowAllTrophyLevels(void) { return 0; }
 
 // Achievement categories in viewer order.
@@ -112,8 +113,11 @@ extern const f32 kTrophyViewFov;
 // CopyFrom is a bounded copy that always terminates.
 template<int N> struct NameBuffer {
     char text[N];
+    // Exposes the writable name array for copies, comparisons, threshold formatting and caption bindings.
     operator char*() { return text; }
+    // Offers read-only access on a const buffer. The viewer uses the mutable conversion at every conversion site.
     operator const char*() const { return text; }
+    // Copies into the fixed array with room for a terminator, using 20 bytes for the threshold and 50 for model names.
     void CopyFrom(const char* src) { SafeStrCopy(text, src, N); }
 };
 typedef char AchievementNameSize20[(sizeof(NameBuffer<20>) == 20) ? 1 : -1];
@@ -324,6 +328,7 @@ public:
         text[0] = 0;
         shownLevel = lvl;
     }
+    // The popup deletes its controller after the dialog. The borrowed trophy model stays with the caller.
     virtual ~TrophyController(void) {}
     // Copies level to shownLevel, calls SetTrophy and formats the level model name into text.
     virtual void Enter(void) {
@@ -405,8 +410,11 @@ public:
         levelUp = currentLevel != bestLevel;
         Refresh();
     }
+    // The tally and menu loops each own a local row. Its inline name buffers need no separate release.
     virtual ~AchView(void) {}
+    // Gives the popup the achievement category stored in the query, which is separate from the row index.
     s32 Category(void) const { return q.category; }
+    // Supplies the displayed achievement level for both the popup controller and its initial trophy model.
     s32 Level(void) const { return level; }
     // An achievement row: its value, level, next threshold and trophy model name.
     virtual void Enter(void) {
@@ -422,6 +430,7 @@ public:
         UIHideGroup(kAchGroupContinue);
         previousModelName.CopyFrom(modelName);
     }
+    // Closing the custom control leaves the achievement row unchanged for the enclosing tally or viewer loop.
     virtual void Exit(void) {}
     // Per-frame row update: swaps in a new trophy, counts the value up towards its best (with the tally
     // sound), then shows the level arrows and markers.
@@ -601,6 +610,7 @@ public:
         category = row->q.category;
         level = row->level;
     }
+    // Front and back controls borrow the row and trophy models. Neither releases them on leaving the viewer.
     virtual ~TrophyFace(void) {}
     // Sets the trophy from the face's stored category and level on entry.
     virtual void Enter(void) {
@@ -861,6 +871,7 @@ inline void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t) {
     SetVec(&out->x, Lerp(a->x, b->x, t), Lerp(a->y, b->y, t), Lerp(a->z, b->z, t));
 }
 
+// Computes a dot product. Turn uses the absolute side result for the tilt test and discards the forward result.
 inline f32 TrophyDotProduct(const ValVec3* a, const ValVec3* b) { return PSVECDotProduct(a, b); }
 
 // Interpolates the trophy view direction toward the controller vector with a factor of
@@ -888,10 +899,12 @@ inline f32 GetRangeMidpoint(f32* r) {
     return out;
 }
 
+// Copies all three axes into the display transform before Place applies the UI scale to the copy.
 inline void CopyTrophyRotation(Mat3* d, const Mat3* s) { *d = *s; }
 
 // C name: still an address name (fn_XXXXXXXX); it can switch once it has a real name.
 extern "C" {
+// Passes the model rotation pointer straight through to the copy in Place.
 inline const Mat3* fn_8025B134(const Mat3* m) { return m; }
 }
 
