@@ -370,6 +370,7 @@ void OnRemoteSpeakerOn(s32 channel, s32 result) {
     if (result == 0) WPADControlSpeaker(channel, 4, MarkRemoteSpeakerReady);
 }
 
+// Clears the remote's ready flag. A nonnegative connection result requests speaker control with OnRemoteSpeakerOn.
 void SpuHandleWpadConnect(int channel, int result) {
     DebugPrint("spu: WPAD connect callback(%d) : %s", channel,
                  result < 0 ? "disconnect" : "connect");
@@ -788,6 +789,7 @@ void PlaySpuVoice(SpuVoice *v) {
     v->play = 1;
 }
 
+// Sets loop and play to 1 when play is zero. Leaves an existing play request unchanged.
 void PlaySpuVoiceLooped(SpuVoice *v) {
     if (v->play == 0) {
         v->loop = 1;
@@ -1101,6 +1103,7 @@ void OnDtkReset(void) {
     gDtkResetSeen = 1;
 }
 
+// Calls OnDtkReset through the function pointer helper in phase 1. Returns zero in every phase.
 int DtkResetHandler(int phase, int mode) {
     if (phase == 1) {
         CallFunctionPointer(OnDtkReset);

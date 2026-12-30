@@ -492,6 +492,7 @@ class OptionPair : public MenuWidget {
 public:
     OptionPair(void) { value = 0; }
     virtual ~OptionPair(void) {}
+    // Returns OPTION 2 for a nonzero value and OPTION 1 for zero.
     virtual const char* Current(void) {
         if (value) {
             return "OPTION 2";
@@ -1545,6 +1546,7 @@ gArtSet* GetUIArrowImage(int dir, int set) {
     return gUIArrowImages[set][dir];
 }
 
+// Sets left to x, centre to x plus half the integer width, right to x plus width minus 26 and text Y to y plus 4.
 void GetSpinCtlLayout(s32 *left, s32 *centre, s32 *right, s32 *textY, s32 x, s32 y, s32 width) {
     *left = x;
     *right = x + width - 0x1A;

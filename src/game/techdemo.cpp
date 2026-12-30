@@ -113,6 +113,7 @@ inline void TechDemoMaster::Step(void) {
     }
 }
 
+// Clears done on the first zones.count action zones so they can trigger again.
 inline void TechDemoMaster::Restart(void) {
     int i;
     for (i = 0; i < zones.count; i++) {
@@ -172,6 +173,7 @@ inline void TechDemoMaster::Start(void) {
     DebugPrint("TechDemoMaster: Loaded %d actzones", zones.count);
 }
 
+// Looks up the action sequence, reads should_draw and lap with defaults 1 and 0, and parses the zone bounds.
 inline void ActZone::Load(ValueNode* node) {
     seq = LoadActionSequence(node->GetValue(SequenceKey));
     draw = node->GetBool("should_draw", 1);

@@ -205,6 +205,7 @@ struct CountSound;
 namespace {
 class Tracker : public Meter {
 public:
+    // Starts with no ranks or popup and stores the car index and the HUD factory.
     Tracker(StuntFactory* factory, int car_index) {
         ranks.count = 0;
         car = car_index;
@@ -216,6 +217,7 @@ public:
 
     int NumRanks(void) const { return ranks.count; }
     virtual int FirstRank(void) const { return 1; }  // 0x4C
+    // Returns zero below FirstRank and the indexed rank's points otherwise, without checking the upper bound.
     virtual f32 Points(int rank) const {             // 0x50
         if (rank >= FirstRank()) {
             return ranks.data[rank].pts;
@@ -264,6 +266,7 @@ public:
             popup = hud->Alloc();
         }
     }
+    // Calls Stop on the current popup if present and clears the tracker pointer to it.
     virtual void Hide(void) {  // 0x84
         if (popup) {
             popup->Stop();
@@ -620,6 +623,7 @@ public:
         TimedTracker::Reset();
         StopSound(snd);
     }
+    // Runs the timed tracker initialization, sets sliding to 1, clears airTime and requests a stop for the drift sound.
     virtual void Init(void) {
         TimedTracker::Init();
         sliding = 1;
@@ -671,6 +675,7 @@ extern f32 gCloseCallSpeed;  // close-call speed
 namespace {
 class CountTracker : public Tracker {
 public:
+    // Stores the statistic and display window for the count tracker, then clears blip and popup.
     CountTracker(StuntFactory* h, int c, f32 w, StatType stat) : Tracker(h, c) {
         this->stat = stat;
         window = w;
@@ -747,6 +752,7 @@ public:
     mult = 1.0f;
     return pts;
 }
+    // Collects a positive count, passing the car to Collect, which scores the run and resets count and multiplier.
     virtual void Stop(const CarBody* race_car) {
         Unused(&race_car);
         if (count > 0) {
@@ -811,6 +817,7 @@ public:
     }
     virtual void Stop(const CarBody* race_car);
     virtual void Bump(const CarBody* race_car, int kind, void* other);
+    // On landing with turbo on and the tracker flag clear, sets the flag and records the physics time.
     virtual void Land(const CarBody* race_car) {
         if (!turbo && race_car->IsTurboOn()) {
             turbo = 1;
@@ -1173,12 +1180,14 @@ class ValueTracker : public Tracker {
 public:
     ValueTracker(StuntFactory* h, int c) : Tracker(h, c) { car2 = c; }
     virtual ~ValueTracker(void) {}
+    // Runs Tracker::Refresh, then sends the label to Text1 again if a popup is present.
     virtual void Refresh(void) {
         Tracker::Refresh();
         if (popup) {
             popup->Text1("%s", Label());
         }
     }
+    // After Tracker::Score, repeats the popup label if the popup exists and the adjusted points fail NearZero.
     virtual void Score(f32* pts) {
         Tracker::Score(pts);
         if (popup && !NearZero(*pts)) {
@@ -1300,12 +1309,14 @@ public:
     CrashTracker(StuntFactory* h, int c);
     virtual int Kind(void) const { return kAwardCrashScore; }
     virtual s32 Type(void) const { return kStuntCrash; }
+    // Runs ValueTracker::Refresh and sends the crash label to Text1 once more if the popup exists.
     virtual void Refresh(void) {
         ValueTracker::Refresh();
         if (popup) {
             popup->Text1("%s", Label());
         }
     }
+    // After ValueTracker::Score, repeats the crash label for an existing popup when the adjusted points fail NearZero.
     virtual void Score(f32* pts) {
         ValueTracker::Score(pts);
         if (popup && !NearZero(*pts)) {
@@ -1769,6 +1780,7 @@ public:
             list[i]->Init();
         }
     }
+    // Calls Reset on each tracker in list order, leaving the array's active flag and score scale alone.
     virtual void Reset(void) {
         int i;
         for (i = 0; i < list.count; i++) {
@@ -1811,6 +1823,7 @@ public:
             }
         }
     }
+    // Forwards the same car to Crash on every listed tracker, without checking active or damage.
     virtual void Crash(const CarBody* race_car) {
         int i;
         for (i = 0; i < list.count; i++) {
@@ -1834,6 +1847,7 @@ public:
             }
         }
     }
+    // Calls Start on each listed tracker in order with the same car.
     virtual void Start(const CarBody* race_car) {
         int i;
         for (i = 0; i < list.count; i++) {
@@ -1862,12 +1876,14 @@ public:
         }
         return 0;
     }
+    // Passes the results factory to each listed tracker's Fill, even if an earlier tracker got no display line.
     virtual void Fill(StuntFactory* factory) const {
         int i;
         for (i = 0; i < list.count; i++) {
             list.data[i]->Fill(factory);
         }
     }
+    // Passes the car to Land on every listed tracker without testing the array's active flag.
     virtual void Land(const CarBody* race_car) {
         int i;
         for (i = 0; i < list.count; i++) {
@@ -1885,6 +1901,7 @@ public:
         }
         return 0;
     }
+    // Calls Dump on each listed tracker. The debug calls for labels, ranks and totals produce no output in this build.
     virtual void Dump(void) {
         int i;
         for (i = 0; i < list.count; i++) {
@@ -1906,6 +1923,7 @@ Meter* CreateTrackerArray(StuntFactory* hud, int car, f32* hispeed) {
     return new ("arraytracker") TrackerArray(hud, car, hispeed);
 }
 
+// Passes the stunt type, car and rank to Notify in watcher list order, checking the count on each iteration.
 void NotifyStuntWatchers(s32 type, int car, int rank) {
     int i;
     for (i = 0; i < gStuntWatchers.count; i++) {

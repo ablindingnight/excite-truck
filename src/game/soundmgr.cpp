@@ -142,6 +142,7 @@ int SoundManager::Throttle(void) {
     return 1;
 }
 
+// When more than 16 ms have elapsed since the last update, processes sounds then passes the listeners to the mixer.
 void SoundManager::Update(void) {
     if (Throttle()) {
         Process();

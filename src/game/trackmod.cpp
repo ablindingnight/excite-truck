@@ -824,6 +824,7 @@ inline void DrawTrackModelTree(TNode* n) {
     }
 }
 
+// Sets billboard bone vectors from the camera-based frame, then draws the model tree in left, node, right order.
 void AxisFacingTMH::DrawTree(TNode* tree) {
     ValMatrix f;
     CalculateBillboardFrame(&f);

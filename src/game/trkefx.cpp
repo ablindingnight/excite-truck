@@ -12,6 +12,7 @@ u8 gTrackEffectsLoaded;  // tables loaded
 u8 gTrackEffectsInitialized;
 FixedSimpleArray<ValueTable*, 4> gTrackEffectTables;
 
+// Tries to load a named value table and appends a nonnull result to the track effect tables.
 void RegisterValueTable(const char* name) {
     ValueTable* table = TryLoadValueTable(name);
     if (table) {
@@ -19,6 +20,7 @@ void RegisterValueTable(const char* name) {
     }
 }
 
+// Tries three effect tables and sets the loaded flag even when some or all of the tables are missing.
 void LoadEffectFiles(void) {
     RegisterValueTable("trkefx.val");
     RegisterValueTable("sh_trkefx.val");

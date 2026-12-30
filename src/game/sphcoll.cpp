@@ -221,6 +221,7 @@ void ComputeFrictionImpulse(RVec3* out, const RVec3* contact_point, const RVec3*
     *out = f;
 }
 
+// Calls SpringCar::HitWall with the wall shape for PCAR and ACAR volumes.
 void NotifyCarHitWall(CollVolume* car, CollShape* wall) {
     u32 t = car->type;
     if (t == 'PCAR' || t == 'ACAR') {
@@ -242,6 +243,7 @@ static inline int IsCarObj(const CollVolume* obj) {
     return 0;
 }
 
+// Caps v at e, then raises it to at least -e. Used for the friction impulse and box coordinates.
 static inline f32 ClampExt(f32 v, f32 e) {
     if (e < v) {
         v = e;
@@ -1850,6 +1852,7 @@ SphereGroup::SphereGroup(const ValMatrix* a, CollVolume* b) : CollShape(a, b, 'G
     this->last_update_frame = -1;
 }
 
+// Deletes the first count shapes in vols, then deletes the child box.
 SphereGroup::~SphereGroup(void) {
     for (int i = 0; i < this->count; i++) {
         delete this->vols[i];
@@ -1914,6 +1917,7 @@ void AddSphereToGroup(CollShape* shape, SphereShape* sphere) {
     group->count++;
 }
 
+// Sets the group's child box and saves its three half extents for subsequent scaling.
 void SetSphereGroupBox(CollShape* grp, OrientedBoxShape* box) {
     ((SphereGroup*)grp)->child = box;
     ((SphereGroup*)grp)->box_half.x = box->half.x;
@@ -2164,6 +2168,7 @@ int SphereGroup::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3
     return 0;
 }
 
+// Resets the first count shapes in vols and sets the cached position update frame to -1.
 void SphereGroup::Reset(void) {
     for (int i = 0; i < this->count; i++) {
         this->vols[i]->Reset();
@@ -2192,6 +2197,7 @@ void SphereGroup::SetSurface(int v) {
     }
 }
 
+// Calls DrawDebug on the child box without a null check, then on each shape in vols up to count.
 void SphereGroup::DrawDebug(void) {
     this->child->DrawDebug();
     for (int i = 0; i < this->count; i++) {
@@ -2545,6 +2551,7 @@ f32 SphereGroup::Radius(void) {
 void RagdollShape::DrawDebug(void) {
     DrawDebugSphere(&this->frame->pos, this->radius, kRed); }
 
+// Constructs the static ring shape and byte-swaps inner and ring when swap is set.
 RingVol::RingVol(StaticCollObject* obj, u32 swap) : CollShape(obj, swap) {
     if (swap) {
         SwapWord(&this->inner);
@@ -2754,6 +2761,7 @@ MeshShape::MeshShape(const ValMatrix* id, const char* name, CollVolume* owner)
     }
 }
 
+// With swap set, points mesh just past this shape and calls SwapPMesh on the embedded data.
 MeshShape::MeshShape(StaticCollObject* obj, u32 swap) : CollShape(obj, swap) {
     if (swap) {
         this->mesh = (PMesh*)(this + 1);
@@ -2817,6 +2825,7 @@ f32 MeshShape::Radius(void) {
 void MeshShape::DrawDebug(void) {
     DrawPMeshWireframe(this->mesh, this->frame); }
 
+// Release callback that calls NotifyRemoved on each of the group's count items.
 void NotifySolGroupRemoved(void* resource, void* user) {
     SolGroup* group = (SolGroup*)resource;
     for (int i = 0; i < group->count; i++) {
@@ -2985,6 +2994,7 @@ StaticCollObject::StaticCollObject(bool swap, u8* vol) {
 
 void LoadTrackMesh(void) { gTrackCollisionMesh = LoadPMesh("track.msh"); }
 
+// If the track collision mesh is present, releases its resource and clears the global pointer.
 void UnloadTrackMesh(void) {
     if (gTrackCollisionMesh) {
         ReleasePMesh(gTrackCollisionMesh);

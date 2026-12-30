@@ -163,6 +163,7 @@ int GetTedashSelectedObject(ObjItem* out) {
     return ok;
 }
 
+// Steps modulo 7 until the index is below the ground object layer count or reaches 6 for All Objects.
 void CycleTedashObjectLayer(int step) {
     do {
         gTedashObjectLayer = (gTedashObjectLayer + step + 7) % 7;
@@ -1061,6 +1062,7 @@ void PollTedashCursor(void) {
     }
 }
 
+// Clears the hover text and, when cursor flag bit 0 is clear, empties any nonempty clicked text.
 void ClearTedashHover(void) {
     gTedashCursor.hover[0] = 0;
     if (gTedashCursor.clicked[0] && !(gTedashCursor.s.flags & 1)) {

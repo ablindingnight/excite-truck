@@ -349,6 +349,7 @@ public:
         }
         return 0;
     }
+    // After resultsTime exceeds 0.5, requests the default continue text. Returns 1 even before that threshold.
     virtual int DrawResults(int a) {
         if (resultsTime > 0.5f) {
             DrawTextElemDefault(gChallengeListLayout->Find("continue"));
@@ -570,6 +571,7 @@ public:
             ended = 1;
         }
     }
+    // Sets ended if time is already greater than limit, then runs Challenge::Update whether or not the test passed.
     virtual void Update(void) {
         if (OutOfTime()) {
             ended = 1;
@@ -577,6 +579,7 @@ public:
         Challenge::Update();
     }
     int OutOfTime(void) { return time > limit; }
+    // Calls Challenge::Draw while freestyle has not ended. Skips it once ended and returns zero in either case.
     virtual int Draw(int a) {
         if (!ended) {
             return Challenge::Draw(a);
@@ -884,6 +887,7 @@ f32 GetTutorialIntroTime(void) {
     return 0.0f;
 }
 
+// Returns the current tutorial task's IsLeaving result, or zero without a task.
 int IsTutorialTaskLeaving(void) {
     if (gCurrentTutorialTask) {
         return gCurrentTutorialTask->IsLeaving();
@@ -899,6 +903,7 @@ int IsTutorialDone(void) {
     return 0;
 }
 
+// Forwards the respawn output, car and mode to the current tutorial task's Query, or returns zero without a task.
 int QueryTutorialTask(Respawn* out, int car, int mode) {
     if (gCurrentTutorialTask) {
         return gCurrentTutorialTask->Query(out, car, mode);
@@ -915,6 +920,7 @@ void UpdateTutorialCamera(void) {
 
 int IsTutorialTaskActive(void) { return gCurrentTutorialTask != 0; }
 
+// Returns the current tutorial task's AllowStunts result, defaulting to 1 when no task is active.
 int TutorialAllowsStunts(void) {
     if (gCurrentTutorialTask) {
         return gCurrentTutorialTask->AllowStunts();
@@ -922,6 +928,7 @@ int TutorialAllowsStunts(void) {
     return 1;
 }
 
+// Returns the current tutorial task's AllowPause result, defaulting to 1 when no task is active.
 int TutorialAllowsPause(void) {
     if (gCurrentTutorialTask) {
         return gCurrentTutorialTask->AllowPause();

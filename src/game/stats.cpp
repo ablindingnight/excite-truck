@@ -213,6 +213,7 @@ int StatsGetHighScoreRank(int identity, s32 event, s32 difficulty, s32 score, f3
     return GetHighScoreRank(identity, event, difficulty, score, time);
 }
 
+// Returns a VehicleChoice with vehicle and trim color from the low two bytes and extreme set if byte 2 is nonzero.
 VehicleChoice StatsUnpackChoice(u32 packed) {
     VehicleChoice c;
 

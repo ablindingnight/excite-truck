@@ -161,6 +161,7 @@ void DrawSplitScreenMessages(void) {
 
 void LoadSplitScreenCarTexture(void) { gSplitScreenCarTexture = LoadTextureByName("mpov_car.tex", 0); }
 
+// Passes the split-screen car texture ID to gxForgetTexture unless it is already -2, then leaves the ID at -2.
 void ForgetSplitScreenCarTexture(void) {
     if (gSplitScreenCarTexture != -2) {
         gxForgetTexture(gSplitScreenCarTexture);

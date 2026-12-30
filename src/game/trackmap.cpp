@@ -74,6 +74,7 @@ public:
 // Truck icons of one map.
 class TruckDraw {
 public:
+    // Requests mapgems.art, zeroes the icon array and count, and sets self to -1.
     TruckDraw(void) {
         art = gArtGet("mapgems.art");
         memset(icons, 0, sizeof(icons));

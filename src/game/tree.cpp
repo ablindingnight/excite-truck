@@ -198,6 +198,7 @@ s16 GetFanCellSize(s16 x) {
     return m + 1;
 }
 
+// Links each tree cell at the head of its fan cell's list, using X to select the fan cell size.
 void LinkTreeCells(SimpleArray<TCell>* a) {
     for (int i = 0; i < a->count; i++) {
         TCell* c = a->At(i);
@@ -305,6 +306,7 @@ static inline void ReadCyl(TreeType* tree_type, ValueNode* node) {
     PSVECNormalize(&tree_type->cyl.axis, &tree_type->cyl.axis);
 }
 
+// Loads the tree model and stores its first primitive, texture ID and the triangle count reported for that primitive.
 inline void TreeModel::Load(const char* name) {
     model = LoadModelWithLoader(LoadModelInfo, name);
     prim = GetModelPrim(model);
@@ -614,6 +616,7 @@ void FreeTrees(void) {
     FreeTreePreloader(&gTreePreloaderPtr);
 }
 
+// Deletes a nonnull tree preloader and clears the caller's pointer to it.
 void FreeTreePreloader(TreePreloader** preloader) {
     if (*preloader) {
         delete *preloader;
@@ -625,6 +628,7 @@ TreePreloader::~TreePreloader(void) {}
 
 void DrawTrees(void) { DrawAllTrees(); }
 
+// Updates tree shakes at world time, then calls DrawAllTrees if trees are enabled.
 void UpdateAndDrawTrees(void) {
     UpdateTreeShakeAnimations(GetWorldTime());
     if (AreTreesEnabled()) {
@@ -703,6 +707,7 @@ void SetFanCellTreeFade(FanCell* fan_cell, s16 lod, f32 blend) {
     }
 }
 
+// Finds the tree record containing this matrix and sets the shadow item's on flag if the item exists.
 void SetTreeShadowOn(ValMatrix* m, u8 on) {
     TreeRec* tr = (TreeRec*)((u8*)m - offsetof(TreeRec, mtx));
     if (tr->hit) {

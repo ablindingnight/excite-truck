@@ -14,6 +14,7 @@ struct Tire {
 
 Tire* gTireArray;
 
+// Allocates 32 tires and sets the f50 field of each one to zero.
 void InitializeTireList(void) {
     gTireArray = new ("tire_list") Tire[32];
     for (int i = 0; i < 32; i++) {

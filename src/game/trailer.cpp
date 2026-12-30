@@ -53,6 +53,7 @@ Trailer* gTrailers[kRaceCarSlots];  // by slot
 
 
 
+// Registers this trailer at the old trailer count, increments the count, takes that slot's car and clears detached.
 inline Trailer::Trailer(void) {
     slot = gTrailerCount++;
     gTrailers[slot] = this;
@@ -111,6 +112,7 @@ RVec3 GetTrailerJointPosition(int model, const char* name, RVec3 def) {
 
 CollVolume* CreateTrailer(void) { return new ("trlr_car") Trailer; }
 
+// Clears the selected trailer's stuck state, repositions it and attaches its hitch, then records placement time.
 void ResetTrailer(int slot) {
     Trailer* t = gTrailers[slot];
     t->ClearStuck();
@@ -180,6 +182,7 @@ void Trailer::Init(BodyDesc* desc) {
     hitchCar.y += In(5.0f);
 }
 
+// Clears detached and slack, runs CarBody::Reset, then repositions the trailer and attaches its hitch.
 void Trailer::Reset(void) {
     detached = 0;
     slack = 0.0f;

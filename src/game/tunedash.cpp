@@ -46,6 +46,7 @@ s32 GetTuneDashIdleTime(void) { return GetMilliseconds() - gTuneLastInputTime; }
 
 int IsTuneDashActive(void) { return GetTuneDashIdleTime() < 3500; }
 
+// Replaces the high byte with alpha fading from 255 at 2500 idle ms to 0 at 3500 ms, preserving the low 24 bits.
 void FadeTuneDashColor(u32* color) {
     f32 ms = GetTuneDashIdleTime();
     f32 t = Clamp((ms - 2500.0f) / 1000.0f, 0.0f, 1.0f);
@@ -53,6 +54,7 @@ void FadeTuneDashColor(u32* color) {
     *color |= (int)Lerp(255.0f, 0.0f, t) << 24;
 }
 
+// Zeroes the item count, selection and last input time, then stores the result of loading tunedash.val.
 void InitTuneDash(void) {
     gTuneDashItemCount = 0;
     gTuneDashSelection = 0;

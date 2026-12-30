@@ -586,6 +586,7 @@ void SetTextureName(s32 id, const char* name) {
     }
 }
 
+// Writes both resource priorities for texture IDs 0 through 511 with a positive reference count.
 void SetTexturePriorities(s32 id, u8 priority, u8 priority2) {
     if (IsTextureIdInUse(id)) {
         gTextureList[id].res->prio = priority;
@@ -602,6 +603,7 @@ int HasTextureZHint(s32 id) {
     return *z != kBlendNone;
 }
 
+// Returns 5 for texture ID -1. Otherwise reads the resource's primary priority directly for sorting.
 int GetTexturePriority(s32 id) {
     if (id == -1) {
         return 5;
@@ -609,6 +611,7 @@ int GetTexturePriority(s32 id) {
     return gTextureList[id].res->prio;
 }
 
+// Returns 50 for texture ID -1. Otherwise reads the resource's secondary priority, used to break primary ties.
 int GetTexturePriority2(s32 id) {
     if (id == -1) {
         return 50;
@@ -1059,6 +1062,7 @@ void NoteTextureDrawSize(s32 id, f32 dist, f32 scale) {
     entry->pixelSize = MinF(entry->pixelSize, v);
 }
 
+// For IDs other than -1, calls NoteTextureDrawSize with distance 1 and scale 0.00001, then sets uses to 1000000.
 void TouchTexture(s32 id) {
     if (id != -1) {
         NoteTextureDrawSize(id, 1.0f, 0.00001f);

@@ -138,6 +138,7 @@ void SetAllTrackMusic(long mode, long identity) {
     }
 }
  
+// On kIdentCleared, clears this identity's track music entries and sets their modes to off.
 void track_music_identity_changed(int identity, int event) {
     if (event != kIdentCleared) {
         return;
@@ -423,6 +424,7 @@ void RegisterTrackMusicSaveData(void) {
     IdentRegisterCallback(&track_music_identity_changed);
 }
  
+// Requests the goal-line sound, requests an MP3 abort, clears the pending track and selects event music.
 void InitTrackMusic(void) {
     gTrackMusicGoalLineSound = CreateSound2D("goalline.sfx", kSndClassCountdown);
     RequestMp3Abort();

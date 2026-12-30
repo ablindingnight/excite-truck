@@ -62,6 +62,7 @@ void FlushTriStrip(void) {
     }
 }
 
+// Ignores the argument, zeroes the vertex and index counts, sets strip mode to 1 and returns 1.
 int BeginTriStrip(int) {
     gTriStripVertexCount = 0;
     gTriStripIndexCount = 0;

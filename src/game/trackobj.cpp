@@ -117,6 +117,7 @@ static const TypeList sTypes = {{
 // A loaded class file (8).
 struct ClassFile {
     ClassFile(const char* path) { table = TryLoadValueTable(path); }
+    // Releases the class file's value table if present and clears the table pointer.
     ~ClassFile(void) {
         if (table) {
             FreeValueTable(table);
@@ -171,6 +172,7 @@ struct TrackAnimObj {
 namespace {
 struct EWSound {
     EWSound(const PlacedObj* o);
+    // Deletes the placed object's sound if present and clears the sound pointer.
     ~EWSound(void) {
         if (snd) {
             delete snd;

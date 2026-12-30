@@ -47,6 +47,7 @@ StrmBank* CreateNullStreamBank(void);
 
 void InitStreamBanks(void) { gStreamBank = CreateNullStreamBank(); }
 
+// Deletes the stream bank if present and clears the global bank pointer.
 void FreeStreamBankManager(void) {
     if (gStreamBank) {
         delete gStreamBank;

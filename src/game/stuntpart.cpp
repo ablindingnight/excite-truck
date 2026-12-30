@@ -199,6 +199,7 @@ int StuntReentryHandler(const void* ev) {
     return 4;
 }
 
+// Sets spark for the indexed stunt part, copies the event's flip flag to sparkFlip and returns 8.
 int HandleStuntSparkEvent(const void* ev) {
     const StuntSparkEv* event = (const StuntSparkEv*)ev;
     gStuntParts[event->index].spark = 1;
@@ -222,6 +223,7 @@ void ResetStuntPartData(StuntPart* stunt_part) {
     stunt_part->hold = 0.0f;
 }
 
+// Clears reentry and its amount, sets fogT to 0.5 and sets fogColor to -1.
 void InitStuntPart(StuntPart* stunt_part) {
     stunt_part->reentry = 0;
     stunt_part->reentryAmt = 0.0f;
@@ -604,6 +606,7 @@ void InitUIStuntEmitters(void) {
     SortPartSystems();
 }
 
+// Deletes the UI stunt emitter owner if present and clears its global pointer.
 void FreeUIStuntEmitters(void) {
     if (gStuntEmittersPtr) {
         delete gStuntEmittersPtr;
@@ -611,6 +614,7 @@ void FreeUIStuntEmitters(void) {
     }
 }
 
+// Requests a spark with base spin 1 at a random angle on the frame's XZ ellipse and a random local Y offset.
 void EmitUIStuntSpin(const ValMatrix* frame, const ValVec3* vel, f32 radius_x, f32 radius_z, f32 half_height) {
     f32 ang = EfxRandomFloat(-M_PI, M_PI);
     RVec3 pos = MtxEllipsePoint(frame, ang, radius_x, radius_z);
@@ -625,6 +629,7 @@ void UpdateMenuStuntFloorEffect(f32* t, f32* out, u32* color, f32 dt) {
     *out = StepStuntFog(t, 10.0f, dt);
 }
 
+// Saves fog settings for restoration, enables fog with the supplied color and sets the range to (z, z + 1000, 1).
 void SetStuntFog(f32 z, u32 color) {
     gSavedStuntFogEnabled = SetFogEnabled(1);
     gSavedStuntFog.color = SetFogColor(color);

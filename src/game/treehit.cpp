@@ -184,6 +184,7 @@ void EndTreeShake(Shake* shake) {
     }
 }
 
+// Takes the current shake slot, advances the index modulo 8 and ends any shake in the slot before returning it.
 Shake* GetNextTreeShake(void) {
     Shake* s = &gTreeShakes[gNextTreeShake];
     gNextTreeShake = (gNextTreeShake + 1) % 8;

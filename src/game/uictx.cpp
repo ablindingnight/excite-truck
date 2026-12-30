@@ -121,6 +121,7 @@ cnode* GetNodeBelowTop(void) {
     return n;
 }
 
+// Allocates and returns an unlinked node holding the supplied context pointer with next set to null.
 cnode* CreateUIContextNode(UIContext* ctx) {
     cnode* n = new ("cnode") cnode;
     n->ctx = ctx;

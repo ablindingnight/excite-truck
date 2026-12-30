@@ -73,6 +73,7 @@ public:
 
 class GradeOverlay : public Overlay {
 public:
+    // Requests gradeup.sfx in the countdown class and initializes each grade slot to -1.
     GradeOverlay(void) : popTimer(0.8f), fadeTimer(0.5f) {
         sound = CreateSound2D("gradeup.sfx", kSndClassCountdown);
         for (int i = 0; i < sizeof(grades) / sizeof(grades[0]); i++) {
