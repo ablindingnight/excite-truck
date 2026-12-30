@@ -163,6 +163,7 @@ static inline void MulTSelf(const void* basis, ValVec3* v) {
     v->z = z;
 }
 
+// Truncates the input to an integer and clamps it to 0 through 255 for alpha or color channels.
 static inline int Alpha(f32 a) {
     int i = (int)a;
     i = MaxI(i, 0);
@@ -310,6 +311,7 @@ void DrawLightning(void) {
     }
 }
 
+// Returns the magnitude of the two vectors' cross product, the area of the parallelogram they span.
 static inline f32 Area(const ValVec3* a, const ValVec3* b) {
     ValVec3 c;
     PSVECCrossProduct(a, b, &c);
@@ -380,6 +382,7 @@ void InitializeRainSystem(f32 density) {
     InitializeRainDroplets();
 }
 
+// Clamps density to [0, 1], then creates snow for view 0 with room for floor(512 * density) points.
 void InitializeSnowSystem(f32 density) {
     f32 d = Clamp(density, 0.0f, 1.0f);
     int n = 512.0f * d;
@@ -477,18 +480,21 @@ void FreeMists(void) {
     gMistCount = 0;
 }
 
+// Resets every registered mist, redistributing its points and setting its fog density to zero.
 void ResetMists(void) {
     for (int i = 0; i < gMistCount; i++) {
         gMists[i]->Reset();
     }
 }
 
+// Calls Update on every mist in array order. Each mist checks its own distance from the camera.
 void UpdateMists(void) {
     for (int i = 0; i < gMistCount; i++) {
         gMists[i]->Update();
     }
 }
 
+// Calls Draw on each registered mist. The individual mist draws billboards only for positive alpha.
 void DrawMists(void) {
     for (int i = 0; i < gMistCount; i++) {
         gMists[i]->Draw();

@@ -34,12 +34,14 @@ const f32 kRacerSlotSlowMotionScale = 3;
 
 CameraRacerSlot gCameraRacerSlots[4];
 
+// Returns the dot product of a minus b with the supplied axis, preserving the sign.
 f32 DistanceAlongAxis(const ValVec3* a, const ValVec3* b, const ValVec3* axis) {
     ValVec3 d;
     SubtractVec3(&d, *a, *b);
     return PSVECDotProduct(&d, axis);
 }
 
+// Rotates the offset by the supplied matrix and adds it to the existing output position.
 static inline void AddRotated(ValVec3* o, const Mat3& m, const ValVec3& v) {
     ValVec3 off;
     MulVecM(&off, &v, &m);

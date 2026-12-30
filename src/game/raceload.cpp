@@ -103,6 +103,7 @@ void FillCarsFromDavMap(RaceSetup* setup, const DAVMap* map) {
     FillCarDefs(setup);
 }
 
+// Formats the car name with a .car suffix in a 32-byte buffer and passes it to the supplied function.
 void ForCarResource(void (*fn)(const char* name), const char* car) {
     char name[32];
     SafeSprintf(name, sizeof(name), "%s.car", car);
@@ -204,12 +205,14 @@ void UnloadTrackData(RaceSetup* rs) {
     gRaceTrackResource[0] = 0;
 }
 
+// Queues the .car resource set for a nonempty car name.
 void QueueCarResource(const char* car) {
     if (*car) {
         ForCarResource(QueueResourceSet, car);
     }
 }
 
+// Releases the .car resource set for a nonempty car name.
 void ReleaseCarResource(const char* car) {
     if (*car) {
         ForCarResource(ReleaseResourceSet, car);
@@ -220,6 +223,7 @@ void QueueRaceTrackRes(RaceSetup* rs) { QueueTrackResources(); }
 
 void ReleaseRaceTrackRes(RaceSetup* rs) { ReleaseTrackResources(); }
 
+// Visits every car in the race setup and requests release of its .car resource set if the vehicle name is nonempty.
 void ReleaseCarResources(RaceSetup* setup) {
     for (int i = 0; i < setup->cars.count; i++) {
         ReleaseCarResource(setup->cars.defs[i].vehicleName);

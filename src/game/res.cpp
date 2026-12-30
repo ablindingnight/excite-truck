@@ -1173,6 +1173,7 @@ struct QueueNode {
     char name[0x40];          // offset 0xC
     AsyncResourceSet* async;  // offset 0x4C
 
+    // Copies the name, creates the async set with the original name and size and starts with one reference.
     void Init(const char* n, s32 size) {
         SafeStrCopy(name, n, sizeof(name));
         async = CreateAsyncResourceSet(size, n);
@@ -1228,6 +1229,7 @@ struct NodePool {
 };
 
 struct NodeList {
+    // Links the node through the current tail pointer, moves tail to the node's next field and clears that link.
     void Append(QueueNode* n) {
         *tail = n;
         tail = &n->next;
@@ -1483,6 +1485,7 @@ void CheckPendingResourceGet(const char* name) {
     }
 }
 
+// Allocates and stores an async set queue only if the table of contents library exists.
 void CreateAsyncSetQueue(void) {
     if (gTocLibrary) {
         gAsyncSetQueuePtr = new ("AsyncSetQ") AsyncSetQueue;

@@ -150,6 +150,7 @@ public:
     int column, row;
     bool upper;
     char shiftLabel[10];
+    // Unused profile keyboard. Toggles uppercase mode and copies the matching localized shift label.
     void ToggleShift() {
         upper = !upper;
         const char* key = upper ? "UIKeyboard:SHIFT_UPPER" : "UIKeyboard:SHIFT_LOWER";
@@ -260,6 +261,7 @@ int LoadProfileData(void) {
     return 0;
 }
 
+// Requests a memory card save, refreshes the profile slot names and icons and returns zero.
 int SaveAndUpdateSlotLabels(void) {
     MemCardSystemSave();
     UpdateSlotLabels();

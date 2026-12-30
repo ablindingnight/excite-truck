@@ -422,6 +422,7 @@ inline RingResults::RingResults(void) {
     InitChallengeResults(this);
 }
 
+// Stores the car index, calls IdentGetCurrentSlot without keeping the result and clears the stuck timer.
 inline PlayerData::PlayerData(int i) {
     index = i;
     IdentGetCurrentSlot();

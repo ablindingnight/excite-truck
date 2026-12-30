@@ -100,6 +100,7 @@ struct FindData {
 };
 
 struct Signal {
+    // Starts with a change pending so the first Poll reports a change even before another Raise.
     Signal(void) {
         seen = 0;
         cur = 0;
@@ -300,12 +301,14 @@ const char* GetErrorString(int err) {
     return "???";
 }
 
+// Reports the drive letter, marks the SD card inserted and raises the SD change signal.
 void OnSdCardInserted(int drive) {
     OSReport(" mp3: SD card inserted (%c)\n", drive);
     gSdInserted = 1;
     gSdChangedSignal.Raise();
 }
 
+// Reports the drive letter, clears the SD inserted flag and raises the SD change signal.
 void OnSdCardRemoved(int drive) {
     OSReport(" mp3: SD card removed (%c)\n", drive);
     gSdInserted = 0;

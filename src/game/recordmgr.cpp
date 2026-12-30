@@ -38,6 +38,7 @@ struct RaceResult {
 };
 
 struct RaceResultTable {
+    // Allocates eight race results and resets every entry, including the slots beyond the racer count.
     RaceResultTable(void) {
         n = 8;
         r = new ("record:RaceResults") RaceResult[n];
@@ -68,6 +69,7 @@ struct LapResult {
 };
 
 struct LapResultTable {
+    // Allocates 501 lap records and clears the x6 field of each one.
     LapResultTable(void) {
         n = 501;
         laps = new ("LapResultTable") LapResult[n];
@@ -77,6 +79,7 @@ struct LapResultTable {
         delete[] laps;
         laps = 0;
     }
+    // Clears only the x6 field in each lap record.
     void Reset(void) {
         for (int i = 0; i < n; i++) {
             laps[i].x6 = 0;

@@ -460,6 +460,7 @@ void PSys::PushFromBox(const ValMatrix* box_frame, const RVec3& half, const RVec
     BoxPush(this, box_frame, half, vel, first, last, center, push);
 }
 
+// Returns the particle count and pointers to the current and previous position arrays.
 void PSys::GetParticles(s32* part_count, RVec3** out_pos, RVec3** out_old) {
     *part_count = nPart;
     *out_pos = pos;

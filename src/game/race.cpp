@@ -82,12 +82,14 @@ void FreeTracks(void) {
     gTrackListData.table = NULL;
 }
 
+// Loads tracks, resets tires and tweaks, then loads arcade events.
 void RaceInit(void) {
     LoadTracks();
     ResetTiresAndTweaks();
     LoadArcadeEves();
 }
 
+// Unloads events, ends car type handling and frees tracks in that order.
 void RaceShutdown(void) {
     UnloadEves();
     CarTypeEnd();

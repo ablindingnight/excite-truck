@@ -27,6 +27,7 @@ Ranmar gRandomGenerators[7];
 void InitializeRandomGenerator(Ranmar* generator, int ij, int kl);
 f32 RanmarNextFloat(Ranmar* generator);
 
+// Resets all seven random generators with the same seeds, 23234 and 17371.
 void ResetAllRandomGenerators(void) {
     for (int i = 0; i < 7; i++) {
         ResetRandomGenerator(i);

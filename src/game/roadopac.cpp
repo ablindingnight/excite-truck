@@ -43,6 +43,7 @@ void FreeRoadOpacity(void) {
 
 s32 GetRoadOpacityTexture(void) { return gRoadOpacityTexture; }
 
+// The road opacity image stays null, so the call to save_simple_tga for roadopac.tga never runs.
 void SaveRoadOpacityTga(void) {
     if (gRoadOpacityImage) {
         save_simple_tga("roadopac.tga", gRoadOpacityImage);

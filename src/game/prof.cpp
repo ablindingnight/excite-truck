@@ -13,6 +13,7 @@
 template <typename T, int N>
 class FixedArray {
 public:
+    // Points data at the embedded storage, sets capacity to N and starts with no entries.
     FixedArray(void) {
         data = storage;
         max = N;

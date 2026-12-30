@@ -415,6 +415,7 @@ void RigidBody::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na,
     *na = 0x20;
 }
 
+// Unused packet recorder. Writes position, packed rotation and velocity and returns 32 bytes.
 s32 RigidBody::FillPacket(RPacket* packet) {
     CollVolume::FillPacket(packet);
     packet->vel = vel;
@@ -425,6 +426,7 @@ void RigidBody::OnHit(const RVec3* applied_force, const RVec3* at, int kind, voi
     AddForceAt(*applied_force, *at);
 }
 
+// Sets the external impulse capacity, starts the count at zero and allocates that many records.
 void AllocExternalImpulseTable(int n) {
     gMaxExternalImpulses = n;
     gExternalImpulseCount = 0;
@@ -433,6 +435,7 @@ void AllocExternalImpulseTable(int n) {
 
 ImpRec::ImpRec(void) {}
 
+// Zeros the external impulse count and capacity and deletes the array without clearing its pointer.
 void FreeExternalImpulseTable(void) {
     gExternalImpulseCount = 0;
     gMaxExternalImpulses = 0;

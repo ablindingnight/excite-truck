@@ -168,6 +168,7 @@ struct Writer {
             break;
         }
     }
+    // ReportNandFailure produces no output here. Sets state to kWriterFailed and saves the error in err.
     void Fail(const char* what, s32 error) {
         ReportNandFailure(what, error);
         state = kWriterFailed;
@@ -311,6 +312,7 @@ void AcquireNandDialogHost(void) {
     gNandDialogDepth++;
 }
 
+// Decrements the NAND dialog depth and closes the host only when the new depth is zero.
 void LeaveNandDialog(void) {
     if (--gNandDialogDepth == 0) {
         CloseNandDialogHost();
@@ -572,6 +574,7 @@ int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
 
 inline void ProcessSaveTask(void) { gMemcardSaveTask.Update(); }
 
+// Gets the writer from the command block, stores the asynchronous result and marks the command done.
 inline void SetWriteResult(s32 result, void* block) {
     Writer* w = *(Writer**)block;
     w->result = result;
@@ -593,6 +596,7 @@ int BlockOnSaveTask(const char* what, void (*poll)(void)) {
     return 1;
 }
 
+// Waits for mcbanner.res, then requests the RVBN banner resource and passes the caller's size pointer through.
 inline void* LoadBanner(s32* size) {
     u32 version;
     WaitForResourceSet("mcbanner.res");

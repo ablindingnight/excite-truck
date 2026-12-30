@@ -203,6 +203,7 @@ void HandleWpadConnect(s32 chan, s32 result) {
     SpuNotifyRemoteConnection(chan, result);
 }
 
+// Clears infoBusy for channels 0 through 3 regardless of the result. Ignores other channel numbers.
 void OnRemoteInfoDone(s32 chan, s32 result) {
     if (chan >= 0 && chan < 4) {
         gRemoteControllers[chan].infoBusy = 0;
@@ -416,6 +417,7 @@ void InitJoyButtonMap(s32* button_map) {
     button_map[6] = 6;
 }
 
+// Copies the channel's current remote status even when disconnected and returns its connected flag.
 u8 GetRemoteStatus(JoyStatus* out, s32 chan) {
     Remote* r = &gRemoteControllers[chan];
     *out = r->status;
@@ -429,6 +431,7 @@ void StopRumble(s32 chan) { SetRemoteRumble(chan, 0.0f, 0.0f); }
 
 void SetControllerForceFeedbackEnabled(int, int) {}
 
+// Stores round(65535 * (strength - 0.01)) clamped to 0 through 65535 for the channel. Ignores the third argument.
 void SetRemoteRumble(s32 chan, f32 strength, f32 b) {
     int x = Round(65535.0f * (strength - 0.01f));
     x = MaxI(x, 0);
