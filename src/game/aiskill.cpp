@@ -82,6 +82,7 @@ f32 GetGhostSkillTime(void* ghost) {
 
 int CompareSkillSlots(const void* a, const void* b) { return ((SkillSlot*)a)->score - ((SkillSlot*)b)->score; }
 
+// Returns easy_, medium_ or hard_ for indices 0, 1 or 2 respectively, without checking bounds.
 const char* GetDifficultyName(int i) {
     const char* names[3] = {"easy_", "medium_", "hard_"};
     return names[i];

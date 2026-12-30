@@ -123,6 +123,7 @@ struct Rumble {
 }  // namespace
 
 struct ASText {
+    // Starts action text at -999.0f with zero duration, outside the draw window at physics time zero.
     ASText(void) {
         start = -999.0f;
         duration = 0.0f;
@@ -168,6 +169,7 @@ void InitializeRumbleSound(void) {
 
 void ActSeqResetAll(void) { ResetActionSequences(); }
 
+// Updates action sequences first, then runs the rumble sound update in the same physics tick.
 void UpdateActionSequencesAndRumble(void) {
     UpdateActionSequences();
     UpdateRumbleSound();
@@ -414,6 +416,7 @@ void ActionSequence::Start(int forward_direction) {
     }
 }
 
+// Replaces the shared rumble sound position and adds three seconds to the remaining time.
 void AddRumbleSoundTime(ActionSequence* s, const ValVec3* pos) {
     gRumbleSound.pos = *pos;
     gRumbleSound.time += 3.0f;
@@ -1290,6 +1293,7 @@ namespace {
 // Flashes lightning every "interval" seconds while running.
 class Lightning_ASE : public TimedEvent_ASE {
 public:
+    // Reads the lightning interval with a 999.0f fallback, then returns the timed event loader's result.
     virtual int Load(ValueNode* node) {
         interval = node->GetFloat("interval", 999.0f);
         return TimedEvent_ASE::Load(node);

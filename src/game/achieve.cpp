@@ -104,6 +104,7 @@ void AchAddModelStat(int category, const char* model, s32 value);
 void AchClearSession(void);
 void AchFree(void);
 
+// Registers achievement storage and callbacks and clears the session before loading achievement definitions.
 void AchievementsInit(void) {
     AchRegister();
     AchLoad();
@@ -313,6 +314,7 @@ void AchRegister(void) {
     AchClearSession();
 }
 
+// Zeros the entire session and race statistics records, leaving the profile records alone.
 void AchClearSession(void) {
     memset(&s_session, 0, sizeof(AchStats));
     memset(&s_race, 0, sizeof(AchStats));

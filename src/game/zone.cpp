@@ -280,6 +280,7 @@ struct ZoneCar {
         lives = 3;
         doneT = -999.9f;
     }
+    // Clears the gate count, current gate pointer and streak before the level change assigns the next gate.
     void ResetGates(void) {
         gates = 0;
         gate = 0;
@@ -449,11 +450,13 @@ struct ZoneHud : public ResultsScreen {
         }
     }
     int Update(ZoneCar* zone_car);
+    // Copies both localized challenge completion lines into the HUD and clears the failure text.
     void SetComplete(void) {
         SafeStrCopy(challengeComplete1, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_1"), 0x14);
         SafeStrCopy(challengeComplete2, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_2"), 0x14);
         SafeStrCopy(failText, "", 0x14);
     }
+    // Sets the localized timeout message and clears both challenge completion lines.
     void SetTimedOut(void) {
         SafeStrCopy(failText, GetLocalizedString("ResultsOverlay:TIMED_OUT"), 0x14);
         SafeStrCopy(challengeComplete1, "", 0x14);
@@ -568,6 +571,7 @@ struct EventRing {
 
 // Owned list of HUD layouts.
 struct LayoutList : FixedSimpleArray<ILayout*, 16> {
+    // Deletes each layout in list order without clearing the stored pointers or count.
     void DeleteAll(void) {
         for (int i = 0; i < count; i++) {
             delete data[i];
@@ -648,6 +652,7 @@ public:
     void UpdateCars(void);
     int Paused(f32 now) { return 0; }
     ZoneLevel* CurLevel(void) const { return &levels->levels[level]; }
+    // Returns the first current-level gate beyond the car's ideal path travel, wrapping to the first if none is ahead.
     Gate* FirstGate(int car) const {
         CarBody* truck = GetRaceCarRec(car);
         f32 path_distance = truck->src->Ideal()->travel;
@@ -2281,12 +2286,14 @@ inline void ZoneMaster::RespawnCar(int car) {
 
 inline void ZoneMaster::RespawnCarNearPlace(int car, int b) { RespawnCar(car); }
 
+// Calls Save on each layout in order for lowercase 's'. The controller sends uppercase 'S' instead.
 inline void ZoneMaster::SaveLayouts(void) {
     for (int i = 0; i < layouts.count; i++) {
         layouts[i]->Save();
     }
 }
 
+// Calls ToggleEdit on each layout in order for lowercase 'e'. The controller has no such mapping.
 inline void ZoneMaster::ToggleLayoutEdit(void) {
     for (int i = 0; i < layouts.count; i++) {
         layouts[i]->ToggleEdit();

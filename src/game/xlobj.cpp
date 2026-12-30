@@ -132,6 +132,7 @@ inline void Shadow::SetFrame(const V2* side, const V2* along, const V2* origin) 
     hi.y = MaxF(origin->y, MaxF(origin->y + side->y, MaxF(origin->y + along->y, along->y + (origin->y + side->y))));
 }
 
+// Rotates the vector in place by a quarter turn, mapping (x, y) to (y, -x).
 inline void RotateV2By90(V2* v) {
     f32 x = v->x;
     v->x = v->y;
@@ -350,6 +351,7 @@ static const s16 gLowBitTable[32] = {
 #include "dumpdata/gLowBitTable.inc"
 };
 
+// Adds 0x200 to the coordinate and uses the remainder modulo 32 to index the low-bit table.
 inline s16 LowBit(s16 v) {
     v += 0x200;
     v %= 32;

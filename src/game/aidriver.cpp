@@ -84,6 +84,7 @@ ValueNode* gEventAiNode;
 s32 gRacingCarCount;  // racing car count
 AICarInfo* gAiCarInfos[kRaceCarSlots];
 
+// Stores the grid index and marks the AI car record active.
 AICarInfo::AICarInfo(s32 i) {
     idx = i;
     active = 1;
@@ -106,6 +107,7 @@ void ClearEventAiNode(void) { gEventAiNode = 0; }
 // Stripped by the linker.
 f32 GetGreenFlagOffset(void) { return Ft(GetAiTunable("flag_offset", 350.0f)); }
 
+// Returns center line length minus the converted flag_offset, which defaults to 350 feet.
 static inline f32 DefaultGreenFlag(void) {
     f32 offset = Ft(GetAiTunable("flag_offset", 350.0f));
     return GetCenterLineLength() - offset;
@@ -289,6 +291,7 @@ f32 GetGreenFlagLon(void) {
     return gGreenFlagLon;
 }
 
+// Calls GetPhysicsFlags but ignores its result and always returns zero extra grid lead.
 u32 GetGridStartExtraLead(void) {
     GetPhysicsFlags();
     return 0;

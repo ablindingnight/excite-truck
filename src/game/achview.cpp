@@ -77,6 +77,7 @@ void LoadAchievementSounds(void) {
     gAchievementViewObjects->AddSound("achieve_tally", "a_tally.sfx", 1);
 }
 
+// Deletes the shared achievement view UI objects and clears their global pointer.
 void DeleteAchievementView(void) {
     delete gAchievementViewObjects;
     gAchievementViewObjects = 0;
@@ -154,6 +155,7 @@ public:
         }
         gxForgetTexture(env);
     }
+    // Resets rotation to identity and calls Load with the stored model name, even when the name is empty.
     virtual void Reset(void) {
         rot.Identity();
         Load(model);
@@ -536,6 +538,7 @@ public:
         return 1;
     }
 
+    // Restores the displayed count from the profile value, then updates the value text and achievement level.
     void Refresh(void) {
         shown = (f32)q.profile;
         ShowValue();
@@ -599,6 +602,7 @@ public:
         level = row->level;
     }
     virtual ~TrophyFace(void) {}
+    // Sets the trophy from the face's stored category and level on entry.
     virtual void Enter(void) {
         s32 lvl = level;
         SetTrophy(view, category, lvl);

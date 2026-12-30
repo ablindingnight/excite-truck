@@ -47,6 +47,7 @@ void AddVector2D(V2* r, const V2* a, const V2* b) {
     r->y = y;
 }
 
+// Returns the squared distance between two 2D points by summing the squared x and y differences.
 f32 CalculateDistanceSquared(const V2* a, const V2* b) {
     V2C d(a->x - b->x, a->y - b->y);
     return Len2(d.x, d.y);

@@ -194,6 +194,7 @@ int GetAiTalkFlag(AIDriver* d, int car) {
     return 0;
 }
 
+// Interpolates from a to b using 1 minus curvature divided by len, clamped to the range 0..1.
 f32 CalculateAiLookaheadTime(f32 curvature, f32 a, f32 b, f32 len) {
     f32 k = Clamp(1.0f - curvature / len, 0.0f, 1.0f);
     return Lerp(a, b, k);
@@ -426,6 +427,7 @@ void AIDriver::Connect(void) {
     AIDriver::Reset();
 }
 
+// Clears the driver's connected flag and sets the body's nAdded count to nSub.
 void AIDriver::Stop(void) {
     connected = 0;
     body->nAdded = body->nSub;
@@ -480,6 +482,7 @@ void AIDriver::Init(CarBody* car, CarDesc* desc) {
 
 void AIDriver::Sleep(void) { asleep = 1; }
 
+// Resets the driver, then clears asleep even if Reset set it. Only the unused wake command calls this.
 void WakeAiDriver(AIDriver* driver) {
     driver->Reset();
     driver->asleep = 0;
@@ -633,6 +636,7 @@ void AIDriver::Reset(void) {
 
 void LogAiDriverEvent(AIDriver* d, const char* why) {}
 
+// Clamps throttle to 0..1, stores it in the AI controls and passes the same value to the car body.
 void SetAiThrottle(AIDriver* driver, f32 throttle) {
     driver->ctl.throttle = Clamp(throttle, 0.0f, 1.0f);
     driver->body->SetThrottle(driver->ctl.throttle);
@@ -653,6 +657,7 @@ void ApplySmoothedAiSteering(AIDriver* driver, f32 steer) {
     driver->body->SetSteerInput(driver->ctl.steer);
 }
 
+// Clamps the brake request to 0..1 and writes the result to both the AI controls and the car body.
 void SetAiBrakeInput(AIDriver* driver, f32 brake) {
     driver->ctl.brake = Clamp(brake, 0.0f, 1.0f);
     driver->body->SetBrake(driver->ctl.brake);

@@ -29,6 +29,7 @@ extern u8 gAnimPointColorTexBuffer[];
 
 #include "game/animpoint.h"
 
+// Initializes the animation frame to identity and sets flags to kAnimObjectInitialFlags (-2).
 AnimObj::AnimObj(void) {
     frame.Identity();
     flags = kAnimObjectInitialFlags;
@@ -39,6 +40,7 @@ void AnimObj::Bind(const void* msg) { PhysicsAddMessage((s32*)msg, &offset); }
 
 void AnimObj::Update(u8* data) { Set((const AnimSlot*)(data + offset)); }
 
+// Copies the slot pose into the animation frame and uses its hint as the object's flags.
 void AnimObj::Set(const AnimSlot* s) {
     frame = s->pose;
     flags = s->hint;
@@ -46,6 +48,7 @@ void AnimObj::Set(const AnimSlot* s) {
 
 s16 AnimObj::Flags(void) { return flags; }
 
+// Loads the named model and stores its handle before binding the physics message for animation updates.
 AnimModel::AnimModel(const void* msg, const char* model) {
     this->model = mrModelLoad(model, 0, 0);
     Bind(msg);
@@ -81,6 +84,7 @@ void AnimPoint::Draw(void) {
     DrawModelMasked(point.sprite, &frame, tex, point.size);
 }
 
+// Applies the base pose and flags, then copies the entire PointSlot including sprite, size and color.
 void AnimPoint::Set(const AnimSlot* s) {
     AnimObj::Set(s);
     point = static_cast<const PointSlot&>(*s);

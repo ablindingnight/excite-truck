@@ -45,6 +45,7 @@ struct Obst {
 DynamicSimpleArray<Obst>* gAiObstacles;   // all obstacles, by segment
 DynamicSimpleArray<Obst*>* gAiObstacleIndex;  // per segment: the first obstacle at or after it
 
+// Locates the obstacle on the racing line and stores its segment index relative to the line's first point.
 void AssignObstacleSegment(Obst* obstacle, IdealFollower* trk) {
     ILPos ts = LocateOnRacingLine(trk, &obstacle->pos);
     obstacle->seg = ts.seg - trk->line->points;
@@ -214,6 +215,7 @@ void BuildObstacleSegmentIndex(IdealFollower* trk) {
 
 void AiObstaclesBeginRace(void) {}
 
+// Deletes and clears the segment index before deleting and clearing the AI obstacle array.
 void FreeAiObstacles(void) {
     SafeDelete(gAiObstacleIndex);
     SafeDelete(gAiObstacles);

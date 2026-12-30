@@ -141,6 +141,7 @@ void DrawArenaReplayOverlay(int player) { gCurrentArenaMaster->DrawReplayOverlay
 
 int GetArenaOverlayFlags(int player) { return gCurrentArenaMaster->GetOverlayFlags(player); }
 
+// Sets gGreenFlagStarted, then calls the arena master's OnGreenFlag. All modes inherit the empty handler.
 void StartGreenFlag(void) {
     gGreenFlagStarted = 1;
     gCurrentArenaMaster->OnGreenFlag();

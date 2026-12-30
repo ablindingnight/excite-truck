@@ -20,11 +20,13 @@ struct AlarmEvent {
 AlarmEvent* gAlarmEvents;
 s32 gAlarmEventCount;
 
+// Allocates 64 alarm slots and clears the count. Nothing queues events, so the count stays zero.
 void InitializeAlarmEvents(void) {
     gAlarmEvents = new ("alarm_event") AlarmEvent[64];
     gAlarmEventCount = 0;
 }
 
+// Deletes the alarm event array and nulls its pointer without resetting the event count.
 void FreeAlarmEvents(void) {
     delete[] gAlarmEvents;
     gAlarmEvents = 0;

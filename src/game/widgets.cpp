@@ -3929,6 +3929,7 @@ void ButtonList::ScrollRows(int delta) {
         if (rows[i].target < lower) rows[i].target += period;
     }
 }
+// Builds the button, derives its menu token from x and y and leaves focus null until window registration.
 MenuBtn::MenuBtn(void* context, int x, int y, int dx, int dy, UIImage* child, int (*callback)(void*))
     : IButton(context, x, y, dx, dy, child, callback, 1, 0) {
     token = MakeWidgetToken(x, y);
@@ -4058,6 +4059,7 @@ ControlButton::ControlButton(UIDesc* desc) : UIWidget(desc) {
     if (!(FAbs(x) <= FLT_EPSILON && FAbs(y) <= FLT_EPSILON && FAbs(z) <= FLT_EPSILON))
         SetRotation(x, y, z);
  }
+ // Deletes the matrix only if owned, forgets any remaining image and clears the image pointer.
  ControlButton::~ControlButton(void) {
      if (owned) DeleteUIContext(matrix);
      if (image) gArtForget(image);
