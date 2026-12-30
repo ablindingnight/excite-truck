@@ -15,9 +15,13 @@
 
 // CarInfo: game/carinfo.h.
 struct CarMgr {
+    // Car records, indexed by slot.
     CarInfo cars[kRaceCarSlots];  // offset 0x0
+    // One more than the highest slot set up; used to clamp race positions.
     s32 count;        // offset 0x5E0
+    // One more than the highest slot given a real car type.
     s32 realSlots;    // offset 0x5E4
+    // Slot at each race position. Place 1 goes first. Nonpositive or out-of-range places map to the last index.
     s32 order[kRaceCarSlots];     // offset 0x5E8
 };
 

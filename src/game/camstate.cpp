@@ -279,8 +279,11 @@ void UpdateTvCloseupCamera(CamRec* cr) {
 
 
 struct CamPreset {
+    // No US TV camera uses this local offset. The two wheel presets would use wheel positions instead.
     Vec off;
+    // No US TV camera uses this rotation vector. The preset routines convert its components from degrees to radians.
     Vec rot;
+    // No US TV camera uses this field of view. Preset routines convert it from degrees to radians.
     f32 fov;
 };
 

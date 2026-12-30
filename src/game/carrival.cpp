@@ -18,6 +18,7 @@ void fn_RegTableUser(RegTable* t) { delete[] t; }
 // carelem/cargear.
 struct RivalRace {
     u8 pad0[0xC];
+    // Unused. Rivals stay disabled and no code populates this setup, so AssignRivalCars never pairs drivers.
     RaceSetup setup;  // offset 0xC
     u8 pad404[0x450 - 0x404];
 };

@@ -65,13 +65,18 @@ struct Joint;
 
 // The car lighting colours (two packed colours) and the saved light scale.
 struct CarTint {
+    // Ambient light colour set while CarModel::DrawModels draws the cars.
     u32 c0;               // offset 0x0
+    // Diffuse light colour for the car models, also handed out by GetCarDiffuseLightColor.
     u32 c1;               // offset 0x4
+    // Light scale in force before car drawing changed it; restored afterwards.
     f32 savedLightScale;  // offset 0x8
 };
 
 struct BoneArg {
+    // First of the two extra words sent with the bone command: the car's colour.
     s32 a;
+    // Second extra word: yellow (kCarBoneYellow).
     s32 b;
 };
 
@@ -511,6 +516,7 @@ void CarModel::PostDraw(void) {
 struct DashVtx {
     struct ColoredPoint {
         ValVec3 pos;
+        // Unused. SetVtx would use opaque white, but GetDashboardOverlayTexture always returns -1 and skips the quad.
         u32 color;
     } point;
     V2 uv;
@@ -894,6 +900,7 @@ void InitAllDashboardGauges(void) {
 
 // The player car's draw state ends with the car it looks like.
 struct PlayerCarDrawState : CarDrawState {
+    // Unused. The ghost model would borrow LOD data by car slot, but its type is absent from the car type map.
     s32 carIndex;  // offset 0xFA8
 };
 

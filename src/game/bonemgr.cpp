@@ -81,8 +81,11 @@ struct BoneCmd {
     s32 start;         // offset 0x4
     // Number of vectors or matrices after the header.
     s32 count;         // offset 0x8
+    // Nonzero if the data are matrices (copyMtx), 0 for vectors (copyVec).
     s32 mtx;           // offset 0xC
+    // The manager's dirty byte when the command was built; applying it sets BoneMgr::flag.
     u8 flag;           // offset 0x10
+    // Extra words applied with the command, or 0.
     BoneWords* words;  // offset 0x14
 };
 
@@ -117,6 +120,7 @@ public:
     }
     BoneWords* NewWords(int start, const u32* w, int n);
     BoneCmd* CmdOrRest(BoneCmd* c);
+    // Stack of commands and word blocks (0x19000 bytes), emptied by ResetBoneMgr.
     StackAlloc alloc;    // offset 0x0
     // Builds a rest pose of 80 zero vectors the first time a null bone
     // command needs it after reset. Later requests reuse that command.
@@ -129,11 +133,17 @@ public:
         }
         return rest;
     }
+    // Takes a command's vectors into the bone tables (CopyBoneVectors).
     BoneCopy copyVec;    // offset 0x14
+    // Takes a command's matrices into the bone tables (CopyBoneMatrices).
     BoneCopy copyMtx;    // offset 0x18
+    // Takes a command's words into gBoneWords (CopyBoneWords).
     BoneCopy copyWords;  // offset 0x1C
+    // Cached command for 80 zero vectors. Reset sets -1 and the first null command builds it.
     BoneCmd* rest;       // offset 0x20
+    // flag of the last applied command (1 after reset); BoneMgrUsesUnskinnedSurfaces returns it.
     u8 flag;             // offset 0x24
+    // MarkBoneMgrDirty sets this for the next command. Creating the rest pose sets it and immediately consumes it.
     u8 dirty;            // offset 0x25
 };
 

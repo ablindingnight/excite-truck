@@ -22,7 +22,9 @@
 // Unit-local (port ODR: other units define a different Tweak).
 namespace {
 struct Tweak {
+    // Name the multipliers are filed under; empty while the entry is free.
     char name[0x20];  // offset 0x0
+    // All nine stay at 1. The garage never returns the result needed to open the tuning menu that could change them.
     TweakMul mul;     // offset 0x20
 };
 }  // namespace

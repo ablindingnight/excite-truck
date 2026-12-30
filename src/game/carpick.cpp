@@ -27,14 +27,18 @@
 
 // One cup name in the header.
 struct CupNameSlot {
+    // Cup name, shown as #cup_name_1 to 5.
     char name[0x20];  // offset 0x0
     s32 state;        // offset 0x20 (6 = current cup, 7 = other)
 };
 
 // One event of the current cup: its best time over the three difficulties.
 struct EventRecordRow {
+    // The event's track name, shown as #event_location_N.
     char name[0x20];    // offset 0x0
+    // The event's friendly name, shown as #event_course_N.
     char course[0x20];  // offset 0x20
+    // Best race time across three difficulties for an open cup. An event without a time uses the empty-time format.
     char value[0x14];   // offset 0x40
     s32 best;           // offset 0x54 difficulty the time was set on
 };
@@ -62,12 +66,18 @@ public:
     void SetTable(CarIconTable* t) { set = t; }
     void SetChoice(StatChoice choice);
 
+    // Car icon table the icon is looked up in.
     CarIconTable* set;  // offset 0x18
+    // The chosen car's entry in the table, found by its chassis name.
     s32 index;       // offset 0x1C
+    // The choice's colour index into the vehicle's colors.
     s32 color;       // offset 0x20
+    // The choice's extreme flag (0 or 1): which caricona.art picture goes behind the icon.
     u8 valid;        // offset 0x24
+    // Only visible for an open cup with a saved time on this row. Draw returns before both pictures when clear.
     u8 visible;      // offset 0x25
     u8 pad26[2];
+    // Colour the car icon is drawn in: the vehicle's colors[color].
     u32 tint;        // offset 0x28
     gArtSet* art;         // offset 0x2C: "caricona.art", the frame
 };
@@ -76,12 +86,19 @@ struct CarPickScreen {
     CarPickScreen(void);
     ~CarPickScreen(void);
 
+    // The career path whose cups are listed: lists[2].
     IPath* all;       // offset 0x0
+    // The three career paths (GetCareerPath 0 to 2); a cup's records show if any has it open.
     IPath* lists[3];  // offset 0x4
+    // Number of the cup shown.
     s32 cur;                  // offset 0x10
+    // Car icon table, loaded once and given to every icon widget.
     CarIconTable* set;   // offset 0x14
+    // Header entries for up to 6 cups; the menu shows the first 5.
     CupNameSlot names[6];     // offset 0x18
+    // Rows for up to 6 events of the cup; the menu shows the first 5.
     EventRecordRow rows[6];   // offset 0xF0
+    // Each row's car icon: the car that set the best time.
     CarIconWidget* icons[6];  // offset 0x300
 };
 }  // namespace

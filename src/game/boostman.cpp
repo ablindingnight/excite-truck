@@ -41,9 +41,13 @@
 // One grid vertex of a boost area. Not a TVtx: its position is a Spot, which is set from a ground point.
 struct BoostVtx {
     void Emit(u32 draw_color, int idx);
+    // No US event enables BoostMan. Grid position uses undeformed ground height plus terrain deformation.
     Spot pos;   // offset 0x0
+    // No US event enables BoostMan. Vertex colour starts at -1 and is replaced for each draw pass.
     u32 color;  // offset 0xC
+    // No US event enables BoostMan. Texture u runs from 0 to 1 across the grid width.
     f32 u;      // offset 0x10
+    // No US event enables BoostMan. Texture v falls from 1 to 0 along the grid length.
     f32 v;      // offset 0x14
 };
 
@@ -69,10 +73,15 @@ struct BoostArea {
             verts = 0;
         }
     }
+    // No US event enables BoostMan. Three points define a trigger rectangle extended beyond the grid on all four sides.
     Bound* bound;     // offset 0x0
+    // No US event enables BoostMan. The nx by ny vertex array is freed with the trigger bound.
     BoostVtx* verts;  // offset 0x4
+    // No US event enables BoostMan. Column count along the length, rounded from length / 5 with a minimum of two.
     s32 nx;           // offset 0x8
+    // No US event enables BoostMan. Vertices across each column, rounded from width / 5 with a minimum of two.
     s32 ny;           // offset 0xC
+    // No US event enables BoostMan. The expanded bound centre gets undeformed ground height and is never read.
     Spot center;      // offset 0x10
 };
 
@@ -98,9 +107,13 @@ struct PlayerBoost {
         last = -1.0f;
         timer = 0.0f;
     }
+    // No US event enables BoostMan. Step resets this view on a car change. -1 means no car.
     s32 car;     // offset 0x0
+    // No US event enables BoostMan. AirRanked would select red arrows only while the yellow timer is nonpositive.
     u8 flag;     // offset 0x4
+    // No US event enables BoostMan. Previous boostTime for a valid car, initially -1.
     f32 last;    // offset 0x8
+    // No US event enables BoostMan. Rising boostTime during drive boost sets 1. The arrow timer can decay below zero.
     f32 timer;   // offset 0xC
     u32 color0;  // offset 0x10: arrows
     u32 color1;  // offset 0x14: lines
@@ -166,8 +179,11 @@ public:
 
     s32 lines;                          // offset 0x4: texture
     s32 arrows;                         // offset 0x8: texture
+    // No US event enables BoostMan. Four view slots track car changes and the two drawing colours.
     PlayerBoost players[4];             // offset 0xC
+    // No US event enables BoostMan. DrawView records the car for Step. Each view starts at -1.
     s32 cars[4];                        // offset 0x6C
+    // Unused. No US event type sets 0x200000 to load areas from booster_file or its default boosters.val.
     BoostAreaArray areas;  // offset 0x7C
 };
 // Adds a boost area for a three-point bound: a rectangle from the middle of points 0 and 1 to point 2, a grid of

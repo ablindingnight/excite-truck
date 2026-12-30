@@ -12,7 +12,9 @@
 
 
 struct CarStateBlock {
+    // Vehicle id the block belongs to.
     s32 id;          // offset 0x0
+    // Reset at allocation. Rivals stay off, so cars discard this block and never restore or save its colours or damage.
     CarState state;  // offset 0x4
 };
 

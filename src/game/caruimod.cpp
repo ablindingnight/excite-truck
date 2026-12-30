@@ -94,29 +94,53 @@ public:
     void DrawEfx(void);
 
     u8 loaded;         // offset 0x0
+    // Elapsed seconds when the paint fade began.
     f32 start;         // offset 0x4
+    // Paint colour the body is fading to.
     s32 anim;          // offset 0x8
+    // Source colour for the quarter-second fade. A new choice during a fade starts at the current blended colour.
     s32 animSet;       // offset 0xC
+    // Body model handle ("low1.mod"), -1 before a load.
     s32 model;         // offset 0x10
+    // Shadow volume model handle ("shadow1.mod"), -1 before a load.
     s32 shadow;        // offset 0x14
+    // Front wheel mod, of the "front" wheel_class in physics.val.
     WheelMod* fwheels;    // offset 0x18
+    // Rear wheel mod, of the "rear" wheel_class in physics.val.
     WheelMod* rwheels;    // offset 0x1C
+    // Memory the front wheel mod is built in, held as long as this object.
     void* fwheelBuf;  // offset 0x20
+    // Memory the rear wheel mod is built in, held as long as this object.
     void* rwheelBuf;  // offset 0x24
+    // Effect model handle from "efxmesh.val", -1 without one.
     s32 efx;           // offset 0x28
+    // Bone that DrawEfx sets to the camera matrix's x axis.
     s32 facingPos;     // offset 0x2C
+    // Bone that DrawEfx sets to the negated axis.
     s32 facingNeg;     // offset 0x30
+    // "num_bones": bones from index 1 sent with the effect model.
     s32 numBones;      // offset 0x34
+    // All 40 US efxmesh.val bonesets omit group_mask, so DrawEfx uses -1 for all groups.
     u32 groupMask;     // offset 0x38
+    // US effects load at_rest positions. DrawEfx updates facing bones and, with a mesh, the four wheel points.
     ValVec3 bones[80]; // offset 0x3C
+    // Boneset mesh, 0 without one: its wheelPoint bones follow the wheel heights.
     CarMesh* boneset;  // offset 0x3FC
+    // Car name given to Load; never read.
     char name[0x20];   // offset 0x400
+    // setup.modelOffset, added to the pose in car space.
     ValVec3 offset;        // offset 0x420
+    // Wheel rest positions in car space, worked out by Load.
     ValVec3 wheelPos[4];   // offset 0x42C
+    // The car's physics values; also given to SetupMinWorldCar.
     CarSetup setup;    // offset 0x45C
+    // The right rear wheel's ride height, used by the camera and the floor.
     f32 rideHeight;    // offset 0x594
+    // Body's world matrix: the pose given to SetPose plus offset.
     ValMatrix frame;       // offset 0x598
+    // Wheel heights given to SetPose.
     f32 wheelY[4];     // offset 0x5C8
+    // World matrix of each wheel, built by SetPose.
     ValMatrix wheels[4];   // offset 0x5D8
 };
 
@@ -383,15 +407,21 @@ void CarUIModel::DrawEfx(void) {
 struct ResourceLoader {
     ResourceLoader(const char* const name) { set = CreateAsyncResourceSet(0x16E360, name); }
     int IsIdle(void) { return GetAsyncResourceSetStatus(set) == 0; }
+    // Name of the resource set it holds; empty when free.
     char name[0x20];        // offset 0x0
+    // The async resource set it loads into.
     AsyncResourceSet* set;  // offset 0x20
+    // Reference count shared by matching active loads. The final release finishes the set and clears its name.
     s32 refs;               // offset 0x24
 };
 
 
 struct WheelHit {
+    // Wheel prefix (lf, rf, lr, rr); never read.
     const char* name;  // offset 0x0
+    // Unused. No US carview.val supplies wheel hit values. This stays zero and has no reader.
     f32 hit;           // offset 0x4
+    // Unused. No US carview.val supplies wheel angles. This stays zero and has no reader.
     f32 angle;         // offset 0x8
 };
 
@@ -1110,7 +1140,9 @@ void CarUIScreen::DrawFloor(f32 a, u32 color) {
 }
 
 struct ColorState {
+    // Fog colour saved while the tinted silhouette is drawn.
     u32 color;  // offset 0x0
+    // Fog range saved with it: the first of GetFogRange's three values (a, b, c).
     f32 a;      // offset 0x4
     f32 b;      // offset 0x8
     f32 c;      // offset 0xC

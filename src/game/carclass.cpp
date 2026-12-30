@@ -9,8 +9,11 @@
 
 
 struct CarClass {
+    // Class name matched by FindCarClassByName; a null name ends the table.
     const char* name;  // offset 0x0
+    // Class number, 0 to 4; the end entry's 6 means no class.
     s32 id;            // offset 0x4
+    // The class's node in carclass.val, or 0 when the file has none.
     ValueNode* node;   // offset 0x8
 };
 

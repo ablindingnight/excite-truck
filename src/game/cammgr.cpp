@@ -80,8 +80,11 @@ int HandleCameraZoomEvent(const void* event_data);
 
 // One random shake sample.
 struct ShakeEntry {
+    // Random radians from +/-gCamShakeMaxX degrees. No US TV camera uses this scale along car velocity.
     f32 x;  // offset 0x0
+    // Random radians from +/-gCamShakeMaxY degrees. No US TV camera uses this vertical scale times car speed.
     f32 y;  // offset 0x4
+    // Milliseconds to ease to the next sample. The table is filled, but no US TV camera advances it.
     s32 n;  // offset 0x8
 };
 
@@ -680,9 +683,12 @@ extern f32 gCamMountPosBlendTime;  // blend time for the aim point (kb)
 // A mount: aim point and eye in the frame at racing line 0's first point, field of view, and whether the blend is
 // eased.
 struct CamMount {
+    // Unused. Physics flag 0x100 stays clear. The ideal-line camera would transform this local aim at line 0.
     f32 aim[3];  // offset 0x0
+    // Unused. Physics flag 0x100 stays clear. The ideal-line camera would transform this local eye at line 0.
     f32 eye[3];  // offset 0xC
     f32 fov;     // offset 0x18
+    // Unused. Physics flag 0x100 stays clear and both mount indices stay zero. Only the source selects easing.
     u8 eased;    // offset 0x1C
 };
 
@@ -713,8 +719,11 @@ const CamMount gCamMounts[3] = {
 
 // Mount camera points averaged over the ideal-line frames: the aim point and eye in the frame, and its up vector.
 struct MountView {
+    // Unused. Without physics flag 0x100 the ideal-line camera never computes this world-space aim.
     ValVec3 aim; // offset 0x0
+    // Unused. Without physics flag 0x100 the ideal-line camera never computes this world-space eye.
     ValVec3 eye; // offset 0xC
+    // Unused. The ideal-line camera would average two frame y axes. Physics flag 0x100 stays clear.
     ValVec3 up;  // offset 0x18
 };
 

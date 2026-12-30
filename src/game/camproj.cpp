@@ -16,7 +16,9 @@
 
 
 struct ProjState {
+    // Far plane of the race projection; always 2250.
     f32 farPlane;  // offset 0x0
+    // Always false in US races. Tracks load with size 12 and only sizes above 16 select the black clear colour.
     bool large;    // offset 0x4
 };
 

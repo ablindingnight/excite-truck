@@ -48,15 +48,22 @@
 
 // One entry of the damageable part table.
 struct DamagePart {
+    // Part number, same as the table index: 0 and 1 are the hinges that hang, 14 to 16 the wipers.
+    // name identifies the part's joint in the car model.
     s32 kind;          // offset 0x0
     const char* name;  // offset 0x4
     s32 bit;           // offset 0x8, the part model visibility bit
     Vec axis;         // offset 0xC, hinge axis
+    // Point on the part whose motion, with the joint's, swings it.
     Vec pivot;        // offset 0x18
+    // Point in the joint's frame; the nearest damage point is the one the part rides on.
     Vec anchor;       // offset 0x24
+    // Bend threshold tested by squared length. A hinged part can also stay attached after crossing it.
     f32 size;          // offset 0x30
+    // Number of pin vertices ShedPanel gets; 0 in all 17 entries.
     s32 num_anchors;           // offset 0x34
     s32 first_pin_index;  // offset 0x38, first panel vertex to pin when num_anchors is nonzero
+    // 1 for the two side mirrors; never read.
     s32 mirror;        // offset 0x3C
 };
 
@@ -69,9 +76,13 @@ DamagePart gDamageParts[17] = {
 // The breakable lights and windows (and the wheel and hood-latch helpers): name, part index, hit radius, body
 // point (-1: none).
 struct LightPart {
+    // Joint name for a light, window or hood latch. $W0 through $W3 select wheel positions instead.
     const char* name;  // offset 0x0
+    // The part's bit in broken_parts and slot in helper_point.
     s32 index;         // offset 0x4
+    // Bend threshold. An unbroken part with a valid helper breaks only above the squared radius.
     f32 radius;        // offset 0x8
+    // Bit set in damage_model_flags when it breaks, if above 0.
     s32 point;         // offset 0xC
 };
 

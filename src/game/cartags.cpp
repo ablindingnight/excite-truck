@@ -27,6 +27,7 @@
 
 struct TagSlot {
     TagSlot(void) {}
+    // Never used; it only gives the unused slot array its size.
     u8 data[0x1C];
 };
 

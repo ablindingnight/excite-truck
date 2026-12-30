@@ -64,36 +64,45 @@ enum SolverWheelParamRowIndex {
 };
 
 struct SolverControlRow {
+    // Steering (scales the limits), throttle (unused here), clutch and drive ratio, written by StepCarBodies.
     f32 steering, throttle, clutchEngagement, gearRatio;
 };
 
 struct SolverSlipRow {
+    // Relaxed tyre slip of one wheel, kept from substep to substep.
     ValVec3 slip;
+    // Slip length times stiffness / friction limit, floored. Above 20000 the wheel's slip is zeroed, its spin halved.
     f32 normalizedLength;
 };
 
 struct SolverTyreFitRow {
+    // Friction coefficient and tyre stiffness over load: each a value at zero load and a slope per unit force.
     f32 frictionIntercept, frictionLoadSlope, stiffnessIntercept, stiffnessLoadSlope;
 };
 
 struct SolverContactPlaneRow {
+    // Ground normal under the wheel, and the ground height, which the solver loads but does not use.
     f32 x, y, z, height;
 };
 
 struct SolverEngineRow {
+    // Engine speed (rad/s), driven wheel speed for StepCarBodies, a lane the solver ignores, and engine torque.
     f32 angularSpeed, drivenWheelSpeed, unusedZ, torque;
 };
 
 struct SolverDragAndHeightRow {
+    // Drag coefficient, unused y and z, then collision height minus centre-of-mass height (zero in a spinout).
     f32 coefficient, unusedY, unusedZ, forceHeightOffset;
 };
 
 struct SolverInverseMassRow {
+    // Reciprocals of the inertia about the body axes (MassSet::invMass x, y, z).
     ValVec3 inverseInertia;
     f32 inverseMass;
 };
 
 struct SolverWheelRow {
+    // Wheel lanes map to x, y, z, w in front-left, front-right, rear-left, rear-right order across the solver rows.
     f32 frontLeft, frontRight, rearLeft, rearRight;
 };
 

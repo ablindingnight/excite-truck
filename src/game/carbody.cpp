@@ -95,7 +95,9 @@
 
 // Two tuning values set together.
 struct F32Pair {
+    // Ten seconds of turbo. StartTurbo skips finished cars. PreStep refreshes the time for unlimited-turbo cars.
     f32 a;  // offset 0x0
+    // Set to 2 with a; never read.
     f32 b;  // offset 0x4
 };
 

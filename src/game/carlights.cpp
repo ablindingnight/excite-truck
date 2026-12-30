@@ -35,6 +35,7 @@ struct LightVtx : TVtx {
 };
 
 struct QuadIdx {
+    // The quad's two triangles: vertices 0 1 2 and 1 2 3.
     u16 i[6];
 };
 
