@@ -40,6 +40,7 @@ public:
     signed long* widths;   // offset 0x18
     signed long* offsets;  // offset 0x1C
     signed long page;      // offset 0x20
+    // Change counter watched by Column. Selecting a row increments it again through SetPage.
     signed long changes;   // offset 0x24
     unsigned long magic;     // offset 0x28
     signed long sel;       // offset 0x2C

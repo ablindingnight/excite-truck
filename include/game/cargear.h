@@ -32,6 +32,7 @@ struct CarGear {
     s32 count;      // offset 0x20
     f32 rpm_to_speed;        // offset 0x24
     f32 final_drive;        // offset 0x28
+    // Ratios and shift speeds. Reverse reuses the corresponding forward ratio with a factor of -0.67.
     Gear gears[7];  // offset 0x2C
 };
 

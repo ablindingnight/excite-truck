@@ -21,6 +21,7 @@ struct CarState {
     f32 min_damage;  // offset 0x294
     s32 damage_state;        // offset 0x298
     s32 broken_parts;        // offset 0x29C
+    // Save and restore use the first 17 bytes for joint states. The fade clears all 18.
     CarFlags flags;  // offset 0x2A0
 };
 

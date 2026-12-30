@@ -81,6 +81,7 @@ public:
 
     FixedSimpleArray<UIImageDef, 32> images;  // offset 0x4
     FixedSimpleArray<UIFont, 32> fonts;    // offset 0x910
+    // Named UI sounds with a loop flag and individual volume. The destructor deletes the sound objects.
     FixedSimpleArray<UISound, 32> sounds;  // offset 0xD9C
 };
 

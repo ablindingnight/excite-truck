@@ -85,6 +85,7 @@ public:
     IDriver* ctl;       // offset 0x270C
     u8 lifting;            // offset 0x2710
     Lift lift;             // offset 0x2714
+    // HitWall prefers a matching shape, then the last free slot. With neither, all eight slots stay unchanged.
     SpringWall walls[8];   // offset 0x2724
 };
 

@@ -19,6 +19,7 @@ struct McDialogCfg {
     int (*check)(int* p);  // offset 0xC
     s32 select;            // offset 0x10
     s32 count;             // offset 0x14
+    // Choice titles and return values. Translation replaces the titles in a copy and keeps the results.
     McChoice entries[4];   // offset 0x18
 };
 

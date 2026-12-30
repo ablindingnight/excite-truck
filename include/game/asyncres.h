@@ -37,6 +37,7 @@ public:
     ResourceSet* set;   // offset 0x8
     // A value of -1 means no open stream. Poll can still have a buffer to check after a close or a resident copy.
     s32 handle;         // offset 0xC
+    // Start of the requested data in dst, past the sector padding. A resident copy starts at dst.
     u8* buf;            // offset 0x10
     s32 size;           // offset 0x14
 };

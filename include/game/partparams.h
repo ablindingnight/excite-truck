@@ -32,6 +32,7 @@ struct PartParams {
     u8 randomRot;      // offset 0x38
     // Far_distance defaults to 1 on load. Particle drawing divides squared distance by 1 + farDist * farDist.
     f32 farDist;       // offset 0x3C
+    // Near_alpha sets the starting fade factor. Squared camera distance blends it toward 1.
     f32 nearAlpha;     // offset 0x40
     // One-based bucket number. Load defaults to 5 and the sort uses priority minus one in nine buckets.
     s32 priority;      // offset 0x44
@@ -62,9 +63,11 @@ struct PartParams {
     f32 angRamp;       // offset 0x78
     // Initial multiplier on angular velocity. DrawRotating adds the starting angle separately.
     f32 angConst;      // offset 0x7C
+    // Animation cycles per particle lifetime. The frame offset is truncated before wrapping.
     f32 animRamp;      // offset 0x80
     // Type 1 uses this count to size the frame grid. Animation wraps the frame number modulo this count.
     s32 frames;        // offset 0x84
+    // For type 1, choose a random starting frame when set and frame zero otherwise.
     u8 randomFrame;    // offset 0x88
     u8 unk89;          // offset 0x89
 };

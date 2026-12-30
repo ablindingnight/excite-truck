@@ -5,6 +5,7 @@
 
 // One of four recent hits for a view, written by dmginfo and trailer and read by the racing HUD.
 struct WorldHitInfo {
+    // Car index in a damage slot. A negative id skips the car lookup. The trailer pass is unused here.
     s32 id;              // offset 0x0
     f32 age;             // offset 0x4
     f32 damage;          // offset 0x8
@@ -30,6 +31,7 @@ struct CamView {
     s32 modeB;       // offset 0x58
     // Camera tracking copies w1C here and the interlude writes 11. No game code reads this mode.
     s32 modeA;       // offset 0x5C
+    // Car index used by GetViewCar and the damage pass. Tracking copies the target and interludes set their own.
     s32 car;         // offset 0x60
     // Holds a camera or car ground hint. No game code reads this slot. The view target goes in car.
     s16 carId;       // offset 0x64

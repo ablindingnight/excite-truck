@@ -17,6 +17,7 @@ public:
     void Reset(void);
     // Find takes the first nonnegative threshold at or below the score. Load forces grade D to zero.
     s32 thresholds[5];  // offset 0x0
+    // Largest passing grade index. Load falls back to 2 if no grade name matches.
     s32 passing;        // offset 0x14
 };
 

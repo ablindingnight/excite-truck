@@ -26,6 +26,7 @@ struct EfxCar {
     ValMatrix m; // offset 0x0
     s16 hint;        // offset 0x30
     ValVec3 vel;     // offset 0x34
+    // Direction of the draw velocity, zero when squared speed is at most FLT_EPSILON.
     ValVec3 dir;     // offset 0x40
     f32 turbo_time_left;      // offset 0x4C
     f32 speed;       // offset 0x50

@@ -91,6 +91,7 @@ struct CamRec {
     // TV camera stores the region here. The change test reads last_region_index instead. Reset writes -1.
     s32 region_index;           // offset 0x14C (-1 = none)
     s32 last_region_index;           // offset 0x150 (-1 = none)
+    // Initial camera shake amplitude. Chase shake eases it down over half a second.
     f32 shake_strength;           // offset 0x154
     // Physics time when the shake started. Chase cameras use the elapsed time to ease its strength over half a second.
     f32 shakeStartTime;           // offset 0x158

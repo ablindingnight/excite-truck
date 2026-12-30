@@ -40,7 +40,9 @@ struct CarSetup {
     f32 fsway;            // offset 0x78
     f32 rsway;            // offset 0x7C
     WheelSetup wheels[4];  // offset 0x80
+    // Tire grip starts at 1.5 times the clamped chassis value on load. The load curve uses 0.9 times grip.
     f32 grip;             // offset 0x110
+    // Tire slip starts at twice the chassis value on load. The load curve uses a quarter of the tuned slip.
     f32 slip;             // offset 0x114
     f32 loadFactor;       // offset 0x118
     f32 front_brake_bias;           // offset 0x11C

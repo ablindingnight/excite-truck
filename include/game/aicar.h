@@ -48,6 +48,7 @@ struct NearCar {
     }
     Pair* pair;  // offset 0x0
     V2 rel;      // offset 0x4
+    // Pair velocity relative to this car. Prediction uses x sideways and y for the gap ahead.
     V2 vel;      // offset 0xC
     u8 flag;     // offset 0x14
     s32 other;   // offset 0x18
@@ -294,6 +295,7 @@ public:
     f32 pitLine;           // offset 0x264
     s32 mode;              // offset 0x268 (DState::mode): an AiMode
     Now now;               // offset 0x26C
+    // The body's src supplies the driver's state, grid target and drive target.
     DeityBlob* deity;      // offset 0x28C
     // Init registers the driver in gAiDrivers at this car index. Reset starts tick at four times the index.
     s32 index;             // offset 0x290
@@ -313,6 +315,7 @@ public:
     f32 startLane;         // offset 0x2B8
     f32 startBlend;        // offset 0x2BC
     f32 finish_side;              // offset 0x2C0
+    // Chase target index. Reset sets -1 and the debug bit needed to pick a rival stays clear.
     s32 rival;             // offset 0x2C4
     LineInfo* line;        // offset 0x2C8
     f32 line_length;              // offset 0x2CC

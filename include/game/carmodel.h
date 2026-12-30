@@ -35,6 +35,7 @@ struct Gauge {
     void ParseDefinition(ValueNode* node, s32 model, const char* name, f32 scale, f32 offset, const f32* source);
     void Draw(const ValMatrix* f);
 
+    // Gauge joint rotated about Z by the negative interpolated angle. A missing gauge leaves it null.
     Joint* bone;           // offset 0x0
     f32 min;               // offset 0x4
     f32 max;               // offset 0x8
@@ -113,6 +114,7 @@ public:
     s32 mirrorLod;          // offset 0x14C
     s32 numBoneSurfs;       // offset 0x150
     BoneSurf boneSurfs[2];  // offset 0x154
+    // Model handles by detail level. Uses drawModels here because the type S player model cannot be created.
     s32* models;            // offset 0x16C
     // Usually the local distance table. PlayerCarModel::Set uses the table of the car selected by the animation slot.
     LodEntry* lods;         // offset 0x170
@@ -121,6 +123,7 @@ public:
     Joint* wheelBone;       // offset 0x17C
     Joint* shiftLight;      // offset 0x180
     DriverModel* rider;     // offset 0x184
+    // Vehicle layout held for the bone count, axle wheel classes and chassis gauges.
     CarLayout* res;            // offset 0x188
     Gauge speedometer;      // offset 0x18C
     Gauge tachometer;       // offset 0x1E0

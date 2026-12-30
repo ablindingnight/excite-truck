@@ -26,6 +26,7 @@ struct LayoutBounds {
 // Constraint link connecting two deformable damage bones.
 struct LayoutLink {
     int i;       // offset 0x0
+    // Second bone index, valid from 1 through 161. Damage can traverse the link in either direction.
     int j;       // offset 0x4
     f32 linear;  // offset 0x8
     f32 planar;  // offset 0xC

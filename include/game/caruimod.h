@@ -59,7 +59,9 @@ public:
     // Name held for ReleaseLoader. A ready replacement takes it from loading, and deactivation clears the first byte.
     char loaded[0x20];    // offset 0x78
     f32 time;             // offset 0x98
+    // Activate sets pitch to 0.197. After two seconds Update blends it toward that same value, so it stays put.
     f32 pitch;            // offset 0x9C
+    // Camera yaw starts at 2.452 radians. Past time 2 it adds one turn per 15 seconds of accumulated dt.
     f32 yaw;              // offset 0xA0
     f32 unkA4;            // offset 0xA4
     ValMatrix cam;            // offset 0xA8
@@ -72,6 +74,7 @@ public:
     s32 bg;               // offset 0xE4
     s32 tex;              // offset 0xE8
     f32 dist;             // offset 0xEC
+    // Camera position offset. The constructor passes no view to Init, so all three components stay zero.
     ValVec3 camOffset;        // offset 0xF0
     // While this menu control is active, the camera uses its rectangle to set viewing distance and offsets.
     CarUIState state;     // offset 0xFC

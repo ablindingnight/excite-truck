@@ -138,7 +138,9 @@ typedef struct StreamTrack {
     u32 ringSize;    // 0x28
     // Base of the audio ring. Both cursors start here and a null base removes the track during opening.
     u8 *ringStart;   // 0x2C
+    // One byte past the ring. Reads wrap here and the distance from writePtr limits the first copy.
     u8 *ringEnd;     // 0x30
+    // Decoded audio write cursor. An exact fit leaves it at ringEnd until the next write wraps to ringStart.
     u8 *writePtr;    // 0x34
     // Next audio byte to consume. Padding moves it back and an overrun skips old bytes.
     u8 *readPtr;     // 0x38
@@ -153,6 +155,7 @@ typedef struct StreamTrack {
     s32 blockMask;   // 0x58
     s32 dirty;       // 0x5C  set when the voices ran dry (silence was written)
     s32 unk60;       // 0x60
+    // Enables mixing even during prefill. Pause uses the separate stopping flag.
     s32 playing;     // 0x64
     s32 latency_ms;       // 0x68
     s32 gain;        // 0x6C  0x10000 = unity
@@ -171,6 +174,7 @@ typedef struct StreamTrack {
     s32 volume;      // 0xA4
     s32 panL;        // 0xA8
     s32 panR;        // 0xAC
+    // Set when streaming starts. With this clear, resume starts the voices only if prefill is complete.
     s32 ending;      // 0xB0
     // Pause sets this flag and resume clears it. Ready returns zero while it is set, even if playing is still set.
     s32 stopping;    // 0xB4
@@ -229,6 +233,7 @@ typedef struct BinkIO8011 {
     void *bink;                                                                                 // 0x1C
     // Read length mismatches and certain DVD states stop the buffered loop and make frame reads return zero.
     volatile u32 readError;       // 0x20
+    // Set before the asynchronous DVD read. A blocking suspend waits for this flag to clear.
     volatile u32 doingRead;       // 0x24
     volatile u32 bytesRead;       // 0x28
     // The DVD callback charges read time to threadTime if working was set at kickoff or is set at completion.
@@ -237,11 +242,13 @@ typedef struct BinkIO8011 {
     volatile u32 foregroundTime;  // 0x34
     volatile u32 idleTime;        // 0x38
     volatile u32 threadTime;      // 0x3C
+    // Ring capacity rounded down to a multiple of 0x8000 bytes. Seeking outside the buffer resets bufEmpty to it.
     volatile u32 bufSize;         // 0x40
     volatile u32 bufHighUsed;     // 0x44
     // Current read buffer limit. It can shrink to the bytes already held. One refill loop targets 29/32 of it.
     volatile u32 curBufSize;      // 0x48
     volatile u32 curBufUsed;      // 0x4C
+    // Stops idle and the completion callback from starting another read. A pending read can finish.
     volatile u32 background_suspended;           // 0x50
     union {
         BinkFile8011 file;        // the DVD file reader's state (BinkFileOpen)

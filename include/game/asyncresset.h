@@ -131,6 +131,7 @@ public:
     // Internal states 1, 2 and 3 mean idle, reading and loaded. Status updates the set and reports 0, 1 and 2.
     s32 state;        // offset 0xB8
     s32 tries;        // offset 0xBC
+    // Open reads bufSize bytes. Update subtracts the base offset from this size for validation.
     s32 fileSize;     // offset 0xC0
     s32 unkC4;
     u8* buf;          // offset 0xC8

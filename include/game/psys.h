@@ -58,9 +58,11 @@ public:
     s32 nAnchor;        // offset 0x1C
     s32 nLink;          // offset 0x20
     RVec3* pos;         // offset 0x24
+    // Previous particle positions. Integration saves the old position here and velocity setup backs up by v / 60.
     RVec3* old;         // offset 0x28
     RVec3* acc;         // offset 0x2C
     f32* collision_radii;           // offset 0x30
+    // Particle masses. Link and stick corrections weight each end by the other end's mass (0.01 if this end is fixed).
     f32* particle_masses;           // offset 0x34
     // Each particle starts at one. Anchoring it sets zero, which excludes it from BoxPush.
     s32* free;          // offset 0x38

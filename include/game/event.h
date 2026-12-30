@@ -43,6 +43,7 @@ struct EventInfo {
 
 // ParseTrack reads the track file name and the display title separately.
 struct Track {
+    // After sorting, regular tracks use their array slot and make-your-own tracks use -1 minus their slot.
     s32 index;          // offset 0x0
     // ParseTrack stores the league index or zero. No game code uses this field to choose a league.
     s32 league;         // offset 0x4

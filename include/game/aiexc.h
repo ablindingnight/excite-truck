@@ -7,6 +7,7 @@
 
 // The AI driver blends these settings for passing and lookahead as it moves along the line.
 struct AITune {
+    // Duration of the blend into this tuning. A split exception's copy at the start of the line uses 0.1.
     f32 onT;        // offset 0x0
     // Moveout multiplier for five car widths. Track exceptions override moveout_factor and blend into the current
     // value.

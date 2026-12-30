@@ -20,6 +20,7 @@ public:
 
     f32 lo;        // offset 0x4
     f32 hi;        // offset 0x8
+    // Lower end of the fraction range. Dec clamps here and CanDec stops near this value.
     f32 min;       // offset 0xC
     f32 max;       // offset 0x10
     f32 step;      // offset 0x14

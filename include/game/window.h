@@ -93,6 +93,7 @@ public:
     s32 h;                   // offset 0x460
     // Mask of hidden groups. Showing one group fades a widget in only if none of its other groups remain hidden.
     u32 hiddenGroups;        // offset 0x464
+    // Mask of disabled groups. Enabling one group leaves a widget disabled if another set bit still matches it.
     u32 disabledGroups;      // offset 0x468
     // Starts at 1. Hiding more than eight widgets or showing at least eight sets 1 again. No game code reads it.
     u8 b46C;                 // offset 0x46C

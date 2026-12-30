@@ -10,7 +10,9 @@ struct UMatTex {
 
 // The random size of one kind of ground object.
 struct ObjScale {
+    // Lower random scale bound. Dragging caps it at max before applying the 0.05 floor.
     f32 min;   // offset 0x0
+    // Upper random scale bound. Dragging caps it at 10 before applying min as the floor.
     f32 max;   // offset 0x4
     u8 dirty;  // offset 0x8
 };
@@ -19,6 +21,7 @@ struct ObjScale {
 struct ObjItem {
     const char* name;  // offset 0x0
     s32* density;      // offset 0x4
+    // Points into the placer. Editing either scale bound marks that same range dirty.
     ObjScale* scale;   // offset 0x8
 };
 

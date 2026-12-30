@@ -12,6 +12,7 @@ struct ObjTeleport {
         radius = 80.0f;
     }
     ~ObjTeleport(void) {}
+    // Teleport frame. Ground placement uses its horizontal heading, while ring respawn scales the full Z axis.
     ValMatrix mtx;  // offset 0x0
     bool triggered;         // offset 0x30
     u8 valid;       // offset 0x31

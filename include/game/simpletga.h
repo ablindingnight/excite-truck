@@ -7,6 +7,7 @@
 struct SimpleTGA {
     s32 width;    // offset 0x0
     s32 height;   // offset 0x4
+    // 32-bit pixels stored directly after the image header and freed with it.
     u32* pixels;  // offset 0x8
 };
 

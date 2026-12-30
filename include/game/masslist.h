@@ -64,6 +64,7 @@ struct CrossSet {
     MVec4 inverse_wheel_mass;  // offset 0x40
     MVec4 inverse_wheel_inertia;  // offset 0x50
     MVec4 drag_and_height;  // offset 0x60: x the drag factor, w the height added where the contact force acts
+    // Wheel radii in setup order. Losing a wheel scales its radius by 0.15 until the radii are rebuilt.
     MVec4 wheel_radii;  // offset 0x70
     MVec4 contact_stiffness;  // offset 0x80
     MVec4 contact_damping;  // offset 0x90

@@ -104,6 +104,7 @@ public:
     f32 steerSpeed;   // offset 0x34: how fast keys move the steering, option steer_speed
     f32 thrDead;      // offset 0x38: throttle dead zone, option throttle_dead_spot
     f32 thrOver;      // offset 0x3C
+    // Gamepad and digital throttle ramps rise at 6 times thrSpeed and fall at 9 times thrSpeed.
     f32 thrSpeed;     // offset 0x40
     f32 brkDead;      // offset 0x44: brake dead zone, option brake_dead_spot
     f32 brkOver;      // offset 0x48
@@ -125,6 +126,7 @@ public:
     u8 pad69[0x6C - 0x69];
     DButton steerLeftButton;    // offset 0x6C
     DButton steerRightButton;    // offset 0x7C
+    // Primary throttle binding. The digital fallback can drive throttle while the press test still uses this one.
     DButton throttleButton;    // offset 0x8C
     DButton brakingButton;    // offset 0x9C
     DButton eBrakeButton;    // offset 0xAC

@@ -58,6 +58,7 @@ struct CbWheel {
     f32 angle;       // offset 0x8
     f32 suspensionTravel; // offset 0xC
     f32 v10;         // offset 0x10
+    // Wheel angle in radians. Applying packets steers wheels 0 and 1 together and zeros 2 and 3.
     f32 steer;       // offset 0x14
     f32 camber_angle;         // offset 0x18
     f32 prevSuspensionTravel; // offset 0x1C
@@ -65,6 +66,7 @@ struct CbWheel {
     u8 grounded;     // offset 0x20
     ValVec3 contact;   // offset 0x24
     ValVec3 local;     // offset 0x30, body-space mount point
+    // Radius subtracted from maximum compression. Gearing blends radii 0 and 3 by torque balance.
     f32 radius;         // offset 0x3C
     f32 compression_limit_y;         // offset 0x40
     CbPlane plane;   // offset 0x44
@@ -106,6 +108,7 @@ struct CarDrawState : public AnimSlot {
     f32 brake_input;                  // offset 0x40
     f32 drive_clutch;                 // offset 0x44
     u32 gear;                  // offset 0x48
+    // Horizontal speed for the speedometer and slider. The map uses the speed in mph to choose its radius.
     f32 speedXZ;              // offset 0x4C
     f32 f50;                  // offset 0x50
     u8 pad54[0x64 - 0x54];
@@ -247,6 +250,7 @@ public:
     // Front reach along local Z after the model offset. A trailer loses 30 inches unless the race type has bit 0x1000.
     f32 front_extent_z;                    // offset 0x5BC
     f32 head_pitch;                    // offset 0x5C0
+    // Forward camera offset from the chassis. It seeds the lookback default before conversion from inches.
     RVec3 head_pos;                    // offset 0x5C4
     // Look-back head offset. Defaults to (0.2 * head.x, head.y + 3, head.z) in inches before conversion to metres.
     RVec3 lookback_head_pos;                    // offset 0x5D0
@@ -259,6 +263,7 @@ public:
     f32 air_gravity_blend;                    // offset 0x5F0
     // A damage tweak below -0.0001 replaces the mass ratio with the magnitude of the tweak. Other tweaks scale it.
     f32 damage_factor;                    // offset 0x5F4
+    // Layout bone count used to pack and restore one dent offset per bone.
     s32 nPoints;                    // offset 0x5F8
     ValVec3 goal[162];           // offset 0x5FC: spring goals (cardmg)
     ValVec3 ease[162];           // offset 0xD94: eased points
@@ -365,6 +370,7 @@ public:
     ValVec3 sway_accel;                   // offset 0x266C
     s32 ilpos;                   // offset 0x2678
     s32 steerYawDamping;         // offset 0x267C
+    // Wii Remote input gives full pitch and roll gains. Other input quarters both and removes pitch lead.
     u8 remote_air_control;       // offset 0x2680
     u8 pad2681[0x2684 - 0x2681];
     // Stores gravity adjusted for lift. The force uses airLift directly and no game code reads this field.
@@ -375,6 +381,7 @@ public:
     s32 damage_state;                   // offset 0x268C
     // With bit 0x4000 clear, non-negligible damage sets full brake and zeros throttle before the overheat check.
     f32 damage;                   // offset 0x2690
+    // Shown damage. After the delay it rises by at most half the frame time per update, capped at damage.
     f32 display_damage;                   // offset 0x2694
     f32 min_damage;              // offset 0x2698
     f32 damage_display_delay;                   // offset 0x269C

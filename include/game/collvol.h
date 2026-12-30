@@ -80,6 +80,7 @@ public:
     BodyDesc* desc;     // offset 0xC
     // Starts as the descriptor kind. The physics task can swap the two cars' type tags.
     s32 type;           // offset 0x10
+    // Owned shapes in insertion order. Shape() returns the first when nAdded is positive.
     CollShape* sub[4];  // offset 0x14
     // Active shape count. SetActive can hide every shape by setting this to zero while keeping nSub.
     s32 nAdded;         // offset 0x24

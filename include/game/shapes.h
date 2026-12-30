@@ -61,7 +61,9 @@ public:
     f32 radius;    // offset 0x24
     RVec3 center;  // offset 0x28
     RVec3 world_center;     // offset 0x34: world centre
+    // Tangential displacement used for ground friction. Its length is capped at 0.02 and a missed projection clears it.
     RVec3 ground_slip;     // offset 0x40
+    // Surface 7 sets the water flag. It gates buoyancy and prevents repeated entry sounds while set.
     u8 in_water;        // offset 0x4C
     f32 water_height;       // offset 0x50
 };

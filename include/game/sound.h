@@ -112,8 +112,10 @@ public:
     f32 unk20;        // offset 0x20
     f32 length;       // offset 0x24
     f32 param[3];     // offset 0x28
+    // One flag per device parameter. All three start set and Apply clears each flag before sending its value.
     u8 paramDirty[3]; // offset 0x34
     char name[0xD];   // offset 0x37
+    // SoundClass value, 0 to 8. Class 0 (UI) skips the 0.05 volume cull and the DbgFlag(0x200) start test.
     s32 cls;          // offset 0x44
     // Set when inactive or out of class voices. Step skips Update while paused. A playing voice honors stop first.
     u8 paused;        // offset 0x48
@@ -143,7 +145,9 @@ public:
 
     u8 pad54[0x10];
     u8 audible;     // offset 0x64
+    // Largest attenuated listener volume, starting at zero. Devices without 3D support receive this as volume.
     f32 gain;       // offset 0x68
+    // Near distance for attenuation. A listener must be strictly closer than this plus 200 to contribute.
     f32 radius;     // offset 0x6C
     ValVec3* vel;   // offset 0x70
     ValVec3* pos;   // offset 0x74

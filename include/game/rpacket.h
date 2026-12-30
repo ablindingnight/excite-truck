@@ -22,6 +22,7 @@ struct CbPacket : RPacket {
     s8 gear;       // 0x25
     u8 wheel[4][5]; // 0x26 per wheel: angle, angular speed, suspension travel, compression, flags
     u16 flags;     // 0x3A
+    // Packing starts from a fixed boost of 1 and writes 255. Playback only decodes it into a local variable.
     u8 boost;      // 0x3C
     u8 pad3D[3];
     s32 ilpos;       // 0x40

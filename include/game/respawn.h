@@ -12,6 +12,7 @@ struct IdealPoint;
 struct CarPlace {
     ValMatrix place;       // offset 0x0
     ValVec3 vel;      // offset 0x30
+    // Starting point passed to the line follower on placement. All direct assignments here supply null.
     IdealPoint* line_start_point;        // offset 0x3C
     s16 surface_flags; // offset 0x40: signed surface flags
 };

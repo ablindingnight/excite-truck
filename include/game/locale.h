@@ -20,6 +20,7 @@ struct UnitSystem {
     Unit liquid;    // offset 0x30
     Unit eng;       // offset 0x40
     Unit mass;      // offset 0x50
+    // Adds ui_width to bar border and image widths. Aligned backgrounds use it to shift position.
     Unit ui;        // offset 0x60
     bool metric;    // offset 0x70
 };

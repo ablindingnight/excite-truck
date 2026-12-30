@@ -224,6 +224,7 @@ public:
     virtual void MoveBy(int dx, int dy);
     virtual void Refresh(void);
     virtual int Frame(void);                    // the draw state
+    // Owned image for draw and hit tests. IButton and MenuBtn map state 3 to 1 for 3 frames; disabled MenuBtn uses 4.
     UIImage* child;          // 0x244
     int posX, posY, kind;        // 0x248
 };
@@ -407,10 +408,13 @@ public:
         GTextFont* font;  // The union holds a font for kArtTextX, kArtMarquee and kArtTextY.
     };
     int* watched;                // 0x24C
+    // Fallback frame for pulse and image modes, scrolling speed for strips and text.
     int index;                   // 0x250
     unsigned int color;          // 0x254
+    // Text to scroll or an art name. Image changes compare only the first 31 characters, ignoring case.
     const char* text;            // 0x258
     char cached[32];             // 0x25C
+    // Starts at 1. With a font, use the smaller text fit ratio. Marquee swaps the width and height constraints.
     float scale;                 // 0x27C
     bool nativeSize;             // 0x280
 };
@@ -425,6 +429,7 @@ public:
     virtual void Close(void);
     virtual void DrawCanvas(void* context) {}
     virtual void Draw(void);
+    // Background created on Open. Draw updates it before drawing the layer and Close frees it.
     Background* active;          // 0x244
     const char* textureName;     // 0x248
     float amount;                // 0x24C
@@ -510,6 +515,7 @@ public:
     unsigned char gap248[8];     // 0x248
     // Vertical step per row. InitWidget stores the descriptor scale converted to int. Draw adds it to y after each row.
     int rowHeight;               // 0x250
+    // Table supplying this column's rows. The page starts at page times visible and stops at used if shorter.
     UITable* list;               // 0x254
     gArtSet* image;                 // 0x258
     int column, iconOffset;      // 0x25C
@@ -809,7 +815,9 @@ public:
     unsigned char gap245[3];
     // First slider value. The step calculation divides the range into rate minus one intervals.
     float minimum, maximum;      // 0x248
+    // Float supplied by the caller. Key steps and pointer drags write the clamped result through this address.
     float* value;                // 0x250
+    // Absolute rate from the constructor. Keys and drags divide the range into rate minus one steps.
     int rate;                    // 0x254
     bool negative;               // 0x258
     unsigned char gap259[3];
@@ -1033,7 +1041,9 @@ public:
     // Losing the menu ID starts a fade. HandleKey needs a match, but WantsKey accepts a null focus pointer.
     int* focus;                  // 0x258
     int (*callback)(void*);      // 0x25C
+    // fadingOut starts on focus loss and clears on focus gain or near the mode's alpha floor.
     bool active, fadingOut;      // 0x260
+    // Fade speed is the magnitude of param0. Mode 0 adds one. Mode 1 negates the speed only for the pulse wave.
     int speed;                   // 0x264
     // Fade-out starts from the saved alpha. Mode 0 fades toward zero and mode 1 toward 0.1.
     float alpha, fadeFromAlpha;  // 0x268
@@ -1146,6 +1156,7 @@ public:
     const char* title;           // 0x24C
     GTextFont* font;             // 0x250
     gArtSet* frame;              // 0x254
+    // The tab_box.art set used for the panel frame. Without it the entire tab draw returns early.
     gArtSet* panel;              // 0x258
 };
 
@@ -1200,6 +1211,7 @@ public:
     virtual void UpdateBackground(void);
     void UpdateViewportDimensions(float dt);
     const char* name;            // 0x244
+    // Model name passed to Load. A name longer than 31 characters keeps differing from the saved copy.
     char lastName[32];           // 0x248
     MenuCustomView* target;      // 0x268
     unsigned char owned;         // 0x26C
