@@ -8,6 +8,7 @@
 class FloatValue : public OptionValue {
 public:
     FloatValue(f32* target, f32 low, f32 high, f32 step_size, f32 minimum, f32 maximum);
+    // Leaves the target float alone. Only the static default spin option exists. US layouts have no spin control.
     virtual ~FloatValue(void) {}
     virtual void GetPtr(void** target, int* size);
     virtual void Format(char* buf, int size);

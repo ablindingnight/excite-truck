@@ -40,6 +40,7 @@ public:
     virtual void Init(BodyDesc* d);  // 0x08
     virtual ~CollVolume(void);       // 0x0C
     virtual void Reset(void);        // 0x10
+    // Leaves the volume unchanged in the physics task's end-of-race pass.
     virtual void PostRace(void) {}   // 0x14
     virtual void vf18(void);         // 0x18
     virtual void Update(void);       // 0x1C (calls Transform)
@@ -51,13 +52,17 @@ public:
         InterpolateDrawPose(draw_state->mtx, prev, world, gPhysicsTickAlpha);
         draw_state->hint = hint[0];
     }
+    // Returns 20 for any packet. Unused: the slot's only caller, Wheel::ApplyPackets, gets Wheel's own override.
     virtual s32 GetPacketSize(const RPacket* p) { return 0x14; }    // 0x2C packet size
     virtual void ApplyPackets(const RPacket* cur, const RPacket* b, f32 t, s32* cur_size, s32* prev_size);  // 0x30
     virtual s32 FillPacket(RPacket* p);    // 0x34
+    // Writes a single zero byte to out. No game code calls this slot.
     virtual void vf38(u8* out) { *out = 0; }      // 0x38
     // 0x3C returns null in CollVolume and this in RigidBody. phystask.cpp uses the result to clear nImp at +0x1E4.
     virtual RigidBody* GetRigidBody(void) { return 0; }
+    // Reports a non-rigid volume by default, leaving rigid-body handling to the override in RigidBody.
     virtual int IsRigidBody(void) { return 0; }  // 0x40
+    // Reports the volume active even when it has no shapes added.
     virtual int IsActive(void) { return 1; }     // 0x44
     void Transform(void);  // the worker Update calls
     void AddShape(CollShape* shape);
@@ -65,8 +70,10 @@ public:
     void SetStatePacketOffset(s32 packet_offset);
     // World is inline, defined in ball.cpp.
     const s16* Hint(void) { return hint; }
+    // Stores the ground hint in the first 16-bit slot and leaves the second hint alone.
     void SetHint(int ground_hint) { hint[0] = ground_hint; }
     const ValMatrix* World(void);
+    // Includes all subshapes or none by changing nAdded, independently of the IsActive result.
     void SetActive(int on) { nAdded = on ? nSub : 0; }
     // The first shape, or 0 when none is active.
     CollShape* Shape(void) { return (nAdded > 0) ? sub[0] : 0; }

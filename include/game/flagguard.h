@@ -12,6 +12,7 @@ public:
         saved = gGameFlags & 1;
         gGameFlags |= 1;
     }
+    // Restores flag 1 on scope exit. No game code sets any other bits in gGameFlags.
     ~FlagGuard(void) { gGameFlags = (gGameFlags & ~1) | saved; }
     u32 saved;
 };

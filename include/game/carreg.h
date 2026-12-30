@@ -34,6 +34,7 @@ struct RegUser {
     u8 pad8C[0xE8 - 0x8C];
     s32 regId;   // offset 0xE8
     u8 padEC[0xF0 - 0xEC];
+    // Tests for any nonzero active value. Registry code reads the field separately and never calls this member.
     int IsActive(void) const { return active != 0; }
     s32 active;  // offset 0xF0
     u8 padF4[0xF8 - 0xF4];
@@ -42,7 +43,9 @@ struct RegUser {
 
 // Holds up to twelve RegUser pointers. Car registry lookup returns the first ID match or null.
 struct RegTable {
+    // Starts the registry with no entries by zeroing count alone.
     RegTable(void) { count = 0; }
+    // Leaves the registered users alone when the table goes out of scope.
     ~RegTable(void) {}
     RegUser* items[12];  // offset 0x0
     s32 count;            // offset 0x30

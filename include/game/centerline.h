@@ -54,7 +54,9 @@ struct ResHeader {
 
 // The resource as loaded and relocated (idealres.cpp's messages name it: "ideal: bad IdealLineRes version").
 struct IdealLineRes {
+    // Uses type directly as an index into the four stored lengths.
     f32 Length(int type) const { return len[type]; }
+    // Drops the fractional bits of total to size the obstacle index for one entry per line segment.
     int Count(void) const { return total >> 16; }  // points in the ring (total = count << 16)
     IdealPoint* Points(void) const { return points; }  // the ring's first point.
 

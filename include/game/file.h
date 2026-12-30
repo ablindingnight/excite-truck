@@ -19,6 +19,7 @@ public:
     virtual int Skip(s32 n) = 0;
     virtual void Flush(void) = 0;
     virtual FileSystem* Disk(void) = 0;
+    // Leaves closing an open disc file to FileCD when the file is deleted.
     virtual ~File(void) {}
 };
 
@@ -26,6 +27,7 @@ public:
 // GetFileSystemForPath returns gWritableFileSystem instead, which stays null.
 class FileSystem {
 public:
+    // Checks nothing on destruction. Before deletion FileShutdown calls GamePanic on the first open file.
     virtual ~FileSystem(void) {}
     virtual File* Create(const char* name) = 0;
     virtual File* Open(const char* name) = 0;
@@ -33,6 +35,7 @@ public:
     virtual File* OpenAppend(const char* name) = 0;
     virtual void Close(File* f) = 0;
     virtual void Print(const char* s) = 0;
+    // Returns no directory finder, so the default disc search fails at FindFirstFile with -1.
     virtual class FileFinder* Finder(void) { return NULL; }
 };
 

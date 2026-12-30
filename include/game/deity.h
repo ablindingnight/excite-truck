@@ -27,6 +27,7 @@ struct DGridSlot {
 
 // A car's race state (0x38), DeityCar's bytes 0x4-0x3B.
 struct DState {
+    // Subtracts one for the standings index. First place maps to zero and an unset place of zero gives -1.
     int PlaceIndex(void) const { return place - 1; }  /* The place counted from 0 */
     u32 flags;   // offset 0x0
     // One-based race order. Reset uses the starting position and the sort writes each car's new place.
@@ -58,16 +59,23 @@ struct DeityBlob {
     virtual void Reset(void) = 0;             // 0x08
     virtual void Update(void) = 0;            // 0x0C
     virtual DState* State(void) = 0;          // 0x10
+    // Unused default returning zero for the self-right test. Every race proxy is a DeityCar and returns one.
     virtual int v14(void) { return 0; }       // 0x14
     virtual IdealFollower* Ideal(void) = 0;   // 0x18
     virtual CenterLine* Line(void) = 0;       // 0x1C
     virtual CarBody* Car(void) = 0;              // 0x20
     virtual void v24(void) = 0;               // 0x24
+    // Unused default that leaves position, speed and flags alone. Race proxies use DeityCar::GetDriveTarget.
     virtual void GetDriveTarget(V2* pos, f32* speed, u32* flags) {}  // 0x28
+    // Unused default that leaves all grid outputs alone. DeityCar clears flags before testing for an AI manager.
     virtual void GetGridTarget(V2* pos, f32* speed, u32* flags) {}  // 0x2C
+    // Unused default that ignores who caused the impairment. Race proxies use DeityCar to set the flag and time.
     virtual void Impair(int who) {}           // 0x30
+    // Unused default that clears nothing. DeityCar clears the impaired flag and sets the time to -1.
     virtual void ClearImpaired(void) {}       // 0x34
+    // Unused default returning zero. Every race proxy uses DeityCar's impaired flag instead.
     virtual int IsImpaired(void) { return 0; }  // 0x38
+    // Adds no cleanup after DeityCar releases its follower and line.
     virtual ~DeityBlob(void) {}               // 0x3C
 };
 

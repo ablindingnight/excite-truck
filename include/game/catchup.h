@@ -15,7 +15,9 @@ struct Motion {
     f32 v2;  // offset 0x10
     f32 a2;  // offset 0x14
 
+    // Forward separation minus the requested spacing. No shipped interlude gives the AI a follow order.
     f32 Dp(void) const { return p2 - p1; }
+    // Lead speed minus follower speed for the catch-up calculation. No US interlude uses either follow order.
     f32 Dv(void) const { return v2 - v1; }
 };
 

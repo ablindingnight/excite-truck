@@ -9,6 +9,7 @@
 // passed = meets its grade; open (the game's "unlocked") = may be played.
 class IContest {
 public:
+    // Leaves contest invalidation and score tally cleanup to the respective derived destructors.
     virtual ~IContest(void) {}
     virtual const char* TrackName(void) const = 0;      // 0xC
     virtual const char* Name(void) const = 0;           // 0x10
@@ -32,6 +33,7 @@ public:
 // Event path bracket with indexed contests and separate Open, Passed and AllDone tests.
 class IBracket {
 public:
+    // Does no work on the bracket's contests when the derived bracket is destroyed.
     virtual ~IBracket(void) {}
     virtual const char* Name(void) = 0;          // 0xC
     virtual const char* Id(void) = 0;            // 0x10
@@ -49,6 +51,7 @@ public:
 // count, access by index and whether this is a career path.
 class IPath {
 public:
+    // Leaves unloading the career or challenge brackets to Path's destructor.
     virtual ~IPath(void) {}
     virtual int Count(void) = 0;            // 0xC
     virtual IBracket* Get(int i) = 0;       // 0x10
@@ -83,6 +86,7 @@ struct CareerRun {
 
 // Both career screens hold their boxes for 1.5 s before accepting input again.
 struct UnlockHold {
+    // Zeros the start time only. Begin sets the clock and clears done when the hold starts.
     UnlockHold(void) { start = 0.0f; }
 
     // Records the current elapsed time in seconds and clears done to begin the hold.

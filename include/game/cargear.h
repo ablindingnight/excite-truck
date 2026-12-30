@@ -16,6 +16,7 @@ struct Gear {
 
 // A car's gearbox state (cargear.cpp keeps one per car, 0x9C apart; carbody fetches and clears it).
 struct CarGear {
+    // Leaves gear ratios and shift speeds unset until Fetch reads the car setup.
     CarGear(void) {}
     void Update(int car);
     void Fetch(int car);

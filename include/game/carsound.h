@@ -6,6 +6,7 @@
 // CarBody's sound interface, implemented by CarSound. Includes update, reset, backfire and landing calls.
 class CarSoundBase {
 public:
+    // Does no further sound cleanup after the derived car sound destructor runs.
     virtual ~CarSoundBase() {}
     virtual void Update() = 0;
     virtual void Reset() = 0;

@@ -12,7 +12,9 @@ class CarUIModel;
 // CarUIScreen control. Camera uses its bounds when active. Enter sets active and Exit clears it.
 class CarUIState : public UICustomControl {
 public:
+    // Starts the control inactive so the camera skips its bounds until activation.
     CarUIState(void) { active = 0; }
+    // Lets the control be destroyed without calling Exit or clearing active first.
     virtual ~CarUIState(void) {}
     virtual void Enter(void);
     virtual void Exit(void);

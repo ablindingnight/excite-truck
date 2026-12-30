@@ -30,11 +30,13 @@ public:
     virtual int GetRespawn(CarPlace* out, int car, s32 ai, int mode) = 0;
 };
 
+// Supplies the empty body that runs when a derived task manager reaches its pure virtual base destructor.
 inline ISubTaskMgr::~ISubTaskMgr(void) {}
 
 // The default task manager allows laps and supplies no drive, grid or respawn target. Race modes can override it.
 class CSubTaskMgr : public ISubTaskMgr {
 public:
+    // Ends the default manager's lifetime without calling Reset or touching any task state.
     virtual ~CSubTaskMgr(void) {}
     virtual int GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags);
     virtual int GetGridTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags);
@@ -51,22 +53,31 @@ public:
 class GameMode {
 public:
     GameMode(void);  // inline body: game/gamemodector.h
+    // Leaves shutdown of the tutorial and clearing the current master pointer to ShutdownArenaMaster.
     virtual ~GameMode(void) {}
     virtual void Update(void);
+    // Unused: all five masters override this empty reset.
     virtual void Reset(void) {}
+    // Adds no mode data to the state packet, preserving the deity and damage fields already filled in.
     virtual void FillStatus(StatePacket* p) {}
+    // Takes no further action after StartGreenFlag sets the race flag.
     virtual void OnGreenFlag(void) {}
+    // Uses the mode's car activity test as its driving permission check.
     virtual int CanDriveCar(int car) { return IsCarActive(car); }
     virtual int IsCarActive(int car) const = 0;
     virtual int IsDone(void) const;
     virtual int IsPlayerDriving(int car);
     virtual int IsCarRacing(int car);
+    // Declines the pre-race overlay, so setup leaves the preRace pointer null in every mode.
     virtual int HasPreRace(void) { return 0; }
+    // Draws nothing on the unused pre-race path. Zero would set only the overlay's unread finish flag.
     virtual int DrawPreRace(void) { return 0; }
     virtual f32 GetIntroTime(void);
     virtual int DrawIntro(int p);
+    // Adds no mode models between the fence and tutorial draws in the effects pass.
     virtual void DrawModels(void) {}
     virtual void DrawEffects(void);
+    // Adds no mode markings after the start and finish line pass.
     virtual void DrawGround(void) {}
     virtual void DrawOverlay(int p) const {}
     virtual void DrawReplayOverlay(int p);

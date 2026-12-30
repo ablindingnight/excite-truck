@@ -10,6 +10,7 @@ enum ChunkType { CHUNK_TYPE_CAR = 1, CHUNK_TYPE_TERRAIN = 2, CHUNK_TYPE_WOOD = 3
 // A set of flying pieces; chunks.cpp has the kinds.
 class Chunks {
 public:
+    // Leaves model cleanup to the concrete chunk system when the system is deleted.
     virtual ~Chunks(void) {}
     virtual void Reset(void) = 0;
     virtual void Update(void) = 0;

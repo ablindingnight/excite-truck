@@ -14,8 +14,11 @@
 // A fixed-size name with a bounded append.
 template <int N> struct IconName {
     char text[N];
+    // Gives callers a writable pointer into the icon name's own text buffer.
     operator char*() { return text; }
+    // Exposes the same text in place for a const icon name. No game caller uses this overload.
     operator const char*() const { return text; }
+    // Appends within the space left in text, counting the terminator against N.
     void Append(const char* s) { StrNCat(text, s, N); }
 };
 
@@ -74,6 +77,7 @@ struct CarIconTable {
 
 private:
     friend class IconPool;
+    // Leaves the icon array pointer and count for the pool loader to set.
     CarIconTable(void) {}
 };
 

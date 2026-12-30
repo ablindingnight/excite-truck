@@ -23,6 +23,7 @@ void RegisterModuleTag(ModuleTag* tag);
 // Module tag inserted at the head of gModuleTags on construction.
 class ModuleTag {
 public:
+    // Calls RegisterModuleTag to mark this unit with '1' and link it to the previous list head.
     ModuleTag(void) { RegisterModuleTag(this); }
 
     u8 flag;          // offset 0x0, set to '1'
@@ -54,6 +55,7 @@ typedef Mat3 MatRows;
 // The game's 0x30 pose: the rotation (a Mat3: three rows), then the origin. A whole pose copies as 9 words then 3, a
 // pose passed by value as 12 straight words, and a Mat3 alone a row at a time.
 struct ValMatrix {
+    // Leaves rotation and position unset. Call Identity to get an unrotated pose at the origin.
     ValMatrix(void) {}
     // The x row. aiobst's gap search calls it.
     ValVec3* Right(void) { return &rot.x; }
@@ -89,6 +91,7 @@ public:
         return def;
     }
     virtual f32 GetFloat(const char* key);                            // 0x24
+    // Looks up the float only when the node has the key, otherwise returning the supplied default.
     virtual f32 GetFloat(const char* key, f32 def) { return Has(key) ? GetFloat(key) : def; }  // 0x28
     virtual s32 GetBoolValue(const char* key);                        // 0x2C (bool: "yes"/"true")
     virtual int GetBool(const char* key, int def);                    // 0x30
@@ -106,6 +109,7 @@ public:
     virtual f32 GetScale(const char* key, f32 t);                     // 0x58
     virtual ValueNode* FindChild(const char* name);                   // 0x5C
     virtual ValueNode* GetChildAt(int index);                         // 0x60
+    // Returns zero without hashing any values. No game caller asks for this checksum.
     virtual u32 Checksum(void) { return 0; }                          // 0x64
 };
 

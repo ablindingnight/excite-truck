@@ -223,7 +223,7 @@ public:
         linked_ends = 0;
         radius = 0.2f + (f32)sqrt(x * x + y * y + z * z);
     }
-    // Half sizes form with every field written here (betarace's spin volume).
+    // Unused half-size constructor. The race spin box uses the seven-argument form.
     BoxShape(f32 x, f32 y, f32 z) {
         owner = 0;
         data = 0;

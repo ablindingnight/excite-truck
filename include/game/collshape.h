@@ -19,6 +19,7 @@ class StaticCollObject;
 // The root of the shapes: only a virtual destructor.
 class CollShapeBase {
 public:
+    // Ends the shape's base lifetime without any cleanup of its own.
     virtual ~CollShapeBase(void) {}
 };
 
@@ -26,10 +27,12 @@ public:
 // keeps shapes for collision tests and bounds.
 class CollShape : public CollShapeBase {
 public:
+    // Treats the owner as a rigid body without checking its type or supplying a body for an unowned shape.
     RigidBody* Body(void) { return (RigidBody*)owner; }
     f32 Stiff(void) const { return stiff; }
     f32 Skin(void) const { return skin; }
-    CollShape(void) {}  // fields set by the builder (betarace's spin box)
+    // Leaves all fields to the derived builder. The three-float BoxShape that uses this path has no game caller.
+    CollShape(void) {}  // The three-float BoxShape initializes its own base fields.
     CollShape(StaticCollObject* obj, u32 swap);  // from file data, byte-swapped when `swap`
     // Parameter form, inlined into every builder; store order as mutphob's copy (the only order that keeps
     // SphereGroup and PolyShape identical).
@@ -43,15 +46,20 @@ public:
         surface = 100;
         car_friction_flags = 0;
     }
+    // Does not delete the owner or frame when a collision volume discards a shape.
     virtual ~CollShape(void) {}
+    // Leaves the shape's position alone when the volume updates its transform.
     virtual void UpdatePosition(void) {}
     virtual void Collide(CollShape* other) = 0;
+    // Applies no ground response when a rigid body asks this shape to collide with the ground.
     virtual void CollideGround(void) {}
+    // Reports a ray miss and leaves the caller's distance and normal untouched.
     virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) { return 0; }
     virtual void OnHit(const RVec3& force, const RVec3& contact_point, int kind, void* c);
     virtual void Push(void* by, const RVec3& impulse, const RVec3& at, int kind, const RVec3* at2, void* c, f32 weight);
     virtual void OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* c,
                            void* by);  // impulse notice, forwarded to the owner (sphcoll)
+    // Preserves all shape state during the volume's reset pass unless a subclass overrides this hook.
     virtual void Reset(void) {}
     virtual void SetData(u8* q);
     virtual UPtrInt GetData(void);
@@ -60,6 +68,7 @@ public:
     virtual f32 Radius(void) = 0;
     virtual void SetSurface(int m) { surface = m; }
     virtual void SetCarFrictionFlags(u32 v);
+    // Does not invalidate cached positions on car placement. SphereGroup marks its cached frame stale.
     virtual void InvalidatePosition(void) {}
     virtual void DrawDebug(void);
     void CollideSphereWithGround(const RVec3* sphere_center, RVec3* slip, f32 sphere_radius);
