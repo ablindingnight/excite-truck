@@ -658,6 +658,9 @@ int AreFirstTwoControllersConnected(void) {
     return r;
 }
 
+const f32 StatBar::kNormalCaptionSize = 0.43f;
+const f32 StatBar::kSmallCaptionSize = 0.37f;
+
 // Not in the game, and never called.
 void StatBarRefresh(StatBar* stat_bar) {
     stat_bar->Draw();

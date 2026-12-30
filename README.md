@@ -10,18 +10,15 @@ you need your own legally obtained copy of the game to build it.
 **Matching is done.** The whole game builds from source and is byte-for-byte the same as the retail `main.dol`
 (754 files). Every commit rebuilds the game and checks the SHA-1 first.
 
-| objdiff, 2026-12-24 | Code | Functions | Data |
+| objdiff, 2026-12-30 | Code | Functions | Data |
 | :--- | :--- | :--- | :--- |
-| **Whole game** | **100%** (3,050,236 / 3,050,236 bytes) | 13,779 / 13,779 | 99.9957% (2,586,222 / 2,586,334 bytes) |
-| Excite Truck's own code | 100% (2,045,232 bytes) | 10,144 / 10,144 | 99.9929% (1,571,260 / 1,571,372) |
+| **Whole game** | **100%** (3,050,236 / 3,050,236 bytes) | 13,779 / 13,779 | 100% (2,586,334 / 2,586,334 bytes) |
+| Excite Truck's own code | 100% (2,045,232 bytes) | 10,144 / 10,144 | 100% (1,571,372 / 1,571,372) |
 | Nintendo SDK libraries | 100% (1,005,004 bytes) | 3,635 / 3,635 | 100% (1,014,962 bytes) |
 
-The 112 data bytes that objdiff does not count are not a mismatch: the linked game is byte-identical. They are
-in one file (`garage`), in its table of float constants, which objdiff scores at 96%. The cause is proven for our
-build and checked against the retail DOL. We compile a small function (`StatBar::Draw`) in that file and again in
-`mroll`; the linker keeps the `mroll` copy and drops this one, together with its own copies of the two caption sizes
-(0.43f and 0.37f, eight bytes). The retail DOL holds one copy of the function. The split cannot hold bytes that are
-not in the game, so the comparison is off by those bytes.
+Objdiff counts all of the code and data as matched, and the rebuilt `main.dol` matches the retail game byte for byte.
+Until recently objdiff left out 112 data bytes, because our `garage` object held its own copies of two caption sizes
+from `StatBar::Draw`. The two sizes now have names and are stored once, in `mroll`.
 
 **Readable code is the work now.** A function can match and still not look like code a person wrote. We call that
 a *trick*: something the original developers would not have typed, there only to make this compiler give the right
@@ -83,8 +80,7 @@ When it works you see this line near the end of the output, followed by a short 
 
     build/REXE01/main.dol: OK
 
-The report lists "Data" just under 100% for the game's own code (99.99%); that is the 112 bytes explained above, and the
-`OK` line is what counts.
+The `OK` line is what counts.
 
 To build the game with your own changes, see "Building with changes" in [docs/porting.md](docs/porting.md).
 

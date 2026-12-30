@@ -50,9 +50,9 @@ public:
             char buf[0x1E];
             SafeSprintf(buf, 0x1E, "UICar:STAT_%i_TEXT_%i", index, lvl);
             int align = 10;
-            f32 size = 0.43f;
+            f32 size = kNormalCaptionSize;
             if (*smallCaptions) {
-                size = 0.37f;
+                size = kSmallCaptionSize;
                 align = 9;
             }
             DrawColoredText(GetLocalizedString(buf), font, x, y, -0x100, align, size, 0.0f, 1.0f);
@@ -68,6 +68,10 @@ public:
     s32 index;        // offset 0x1C: stat number + 1 (-1 = none)
     u8* smallCaptions;  // offset 0x20
     s32* value;       // offset 0x24
+
+private:
+    static const f32 kNormalCaptionSize;
+    static const f32 kSmallCaptionSize;
 };
 
 // A chassis change refreshes all five bar bindings and captions.
