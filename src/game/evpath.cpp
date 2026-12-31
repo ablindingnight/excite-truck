@@ -1,7 +1,19 @@
-// Career event path screen: the career map ("EventPath:..."), unlock
-// announcements ("unlocked_career", "CAREER_DIFFICULTY_%d_UNLOCKED", "CONGRATULATIONS"), the
-// bracket/contest selection lists and the animation wait list ("add_anim_to_wait_for").
-// Talks to: eventpath, unlocks, recscreen, uiobjs, locale, difficulty.
+// Excite Race's career menu for one tier (0 Excite, 1 Super Excite, 2 Mirror; not Challenge, Versus or Tutorial):
+// cup and event screens and reward boxes. It decides no unlock: after a race pathcareer.cpp compares the tier before
+// and after (eventpath.cpp: an event's best is its top high-score row) into a CareerResult (eventpath.h). Words:
+// path = tier, bracket = cup (ep_career.val), contest = event; passed = best grade B or better, done = grade S.
+// 1. Cup screen: Bronze (4 events), Silver, Gold, Platinum (5 each), on tiers 1-2 also Diamond (1 event, "gated":
+//    minimum_difficulty medium, which is tier 1). Left/Right move along the row, Down/Up to and from Diamond. A cup
+//    opens once the one before it is passed (the first always is).
+// 2. Event screen: each event's best/pass score and grade; kKeyPageUp shows its records. Picking one runs the truck
+//    picker and the race (pathcareer.cpp), which shows any trucks the race unlocked and reopens this screen.
+// 3. A better best counts up from the old one (30 points/s; Enter skips). Then, in order, a box per newly[] set: [2]
+//    its cup passed, "You can now play in the Silver Cup!" (last cup: passed, or completed at S); [5] all the tier's
+//    events at S, "You have unlocked Super Excite!" (Mirror on 1; on Mirror "completed Mirror with an S", then [6] the
+//    Mammoth_E truck); credits for [4] on tier 1 or [5] on Mirror; [4] all cups passed, tier 0 or 1, no [5]: the next
+//    tier's rule (all at S). After [5], the tier menu; after [2] without [5], the cup screen and any next cup's unlock.
+// Dead (flag never set, or no caller): ShowUnlockableMessage, showUnlock's challenge box, the Tap* keys, IsUnlockAll,
+// gAchievementDemo. Talks to: pathcareer, eventpath, unlocks, credits, recscreen, uiobjs, locale, difficulty.
 #include "game/credits.h"
 #include "game/uiapi.h"
 #include "game/keybd.h"
@@ -92,9 +104,9 @@ EvCupBar* gLastGatedCupBar;
 EvCupBar* gNextCupBar;
 EvEventBar* gSelectedEventBar;
 ScoreAccumulator* gScoreAccumulator;
-u8 gAdvanceToNextCup;  // first showing of the cup screen: advance to the next cup
+u8 gAdvanceToNextCup;  // a cup was newly passed and has a next one: the cup screen moves on and plays its unlock
 static UnlockBoxHold gUnlockBoxHold;            // the career boxes' 1.5 s hold
-static FixedSimpleArray<EvCupBar*, 5> gCupBars;      // events of the current path
+static FixedSimpleArray<EvCupBar*, 5> gCupBars;      // every live cup bar (EvCupBar)
 static char gEvPathCupHelp[100];                // the selected cup's help text
 static FixedSimpleArray<EvEventBar*, 5> gEventBars;  // the event browser's events
 static char sBrowseTitle[32];                 // the browsed event's track name (written, never read)
@@ -103,8 +115,8 @@ static char sBrowseBest[20];                  // its best time, for #best_time
 
 namespace {
 
-// A cup on the event path screen (0xD0 bytes): eases into place, shows the
-// cup's icon, its progress and a star per event. Every live marker is listed in gCupBars.
+// A cup on the event path screen (0xD0 bytes): shows the cup's icon, its progress and a star per event. It stays where
+// the layout puts it (LogoMover only jumps it to its own place). Every live marker is listed in gCupBars.
 class EvCupBar : public LogoMover {
 public:
     // The cup screens start each bar with no cup, progress text or icon
@@ -132,7 +144,7 @@ public:
     // Menu slot: the bonus slot (5) or the place in the registry.
     int Slot(void) const { return still ? 5 : gCupBars.Find(this); }
 
-    // Shows bracket c; `still` skips the ease-in.
+    // Shows bracket c; with `still` (s) the bar skips the LogoMover steps and takes slot 5.
     void SetCup(IBracket* c, u8 s) {
         cup = c;
         still = s;
@@ -142,19 +154,19 @@ public:
         perfect = cup->AllDone();
     }
 
-    // Returns the assigned bracket. The fifth bar has none on easy because the Diamond cup requires at least medium.
+    // Returns the assigned bracket. The fifth bar has none on tier 0 (easy): Diamond needs medium (tier 1) or above.
     IBracket* Cup(void) const { return cup; }
 
     // The bracket this bar shows; 0 for none.
     IBracket* cup;    // offset 0x60
-    u8 still;          // offset 0x64: no ease-in
+    u8 still;          // offset 0x64: no LogoMover steps, slot 5
     // Fades 0 to 1 in 0.1 s while selected and back otherwise; only Update itself reads it.
     f32 timer;         // offset 0x68
     // x position kept by Enter; never read.
     s32 baseX;           // offset 0x6C
     // Int of the menu item cup_bar_N: 6 while selected, else 7; 0 until first refreshed.
     s32 style;         // offset 0x70
-    char progress[10]; // offset 0x74: "done/total"
+    char progress[10]; // offset 0x74: "passed/total" events
     char iconFile[50]; // offset 0x7E: icon file
     s32 frame;         // offset 0xB0: icon frame
     f32 fill[5];       // offset 0xB4: star fill per event
@@ -165,9 +177,9 @@ public:
     u8 showStars;      // offset 0xCD
 };
 
-// An event of the bracket screen: eases into place and slides out while it is the
-// current one; shows "best/pass" and the best grade and plays the passed / perfected / grade-up
-// animations when they change. Every live bar is listed in gEventBars.
+// An event of the event screen: slides 27 to the left in 0.1 s while it is the current one (by jumps; it never eases);
+// shows "best/pass" and the best grade and plays the passed / perfected / grade-up animations when they change.
+// Every live bar is listed in gEventBars.
 class EvEventBar : public LogoMover {
 public:
     EvEventBar(void);
@@ -323,7 +335,8 @@ static inline const char* BarTop(int difficulty) {
 
 enum CareerLevel { CAREER_EXCITE, CAREER_SUPER, CAREER_MIRROR };
 
-// "Career difficulty N unlocked" box; the layout depends on the new difficulty.
+// The all-S box (CAREER_DIFFICULTY_N_UNLOCKED, newmodeN.lyt): N 1 "You have unlocked Super Excite!", 2 "... Mirror!",
+// 3 "You have completed Mirror with an S!".
 void ShowCareerDifficultyUnlocked(int level) {
     char buf[100];
     SafeSprintf(buf, 100, "EventPath:CAREER_DIFFICULTY_%d_UNLOCKED", level);
@@ -473,8 +486,8 @@ public:
 };
 }
 
-// The "Challenge" box: how to unlock career difficulty N. BrowseCareerEvent shows it once every cup of the path is
-// newly passed.
+// The "Challenge!!" box: "Now, complete all courses with an S to unlock" tier N (1 Super Excite, 2 Mirror).
+// BrowseCareerEvent shows it once every cup of Excite or Super Excite is newly passed, unless every event also hit S.
 void ShowCareerChallengeMessage(int difficulty) {
     char buf[100];
     SafeSprintf(buf, 100, "EventPath:CAREER_DIFFICULTY_%d_UNLOCK_INSTRUCTIONS", difficulty);
@@ -522,8 +535,8 @@ void add_anim_to_wait_for(const char* name) {
 }
 
 
-// "Cup completed" box: congratulations and the next cup (or what this one unlocked), with the cup's
-// marker easing in.
+// "Cup completed" box: with a next cup, "You can now play in the <next> Cup!" and that cup's marker; after the last
+// cup, "You have passed the <cup> Cup!" or, all at S, "You have completed" it. Art: <next>_unlock, else <cup>_unlock.
 void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
     char msg[100];
     if (next) {
@@ -840,7 +853,8 @@ static inline void SelectBar(int i, bool select = true) {
 
 namespace {
 
-// The bar's caption without animations: "best/pass", whether it is passed, its best grade.
+// The bar's caption without animations: "best/pass", whether it is passed, its best grade. `pass + 1` skips the control
+// byte 1 FormatIntegerBuffer puts first (locale.cpp, as for unit names there), so the caption keeps only the best's.
 inline void EvEventBar::Reset(void) {
     if (contest) {
         FormatIntegerBuffer(text, 30, contest->Best());
@@ -960,9 +974,9 @@ static inline void StartTally(ScoreAccumulator& acc, IContest* contest, int delt
     }
 }
 
-// The bracket's event screen: a bar per event (at most five) with best/pass and grade, the bracket's cup
-// marker, the selected event's title, best time and map; after a result the improved event's score counts
-// up first. Returns 1 when an event was picked (its index in *event).
+// The cup's event screen: a bar per event (at most five) with best/pass and grade, the cup's marker, the selected
+// event's course name, best time and map. A better best counts up first; then res->newly[2] (cup passed), [4] (all
+// cups) or [5] (all events at S) closes it. Returns 1 when an event was picked; *event gets the bar's index.
 int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath* path) {
     int diff = br->Difficulty();
     ScoreAccumulator acc;
@@ -1104,8 +1118,8 @@ int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath*
     return picked;
 }
 
-// The cup screen uses kKeyPageUp for the selected event records.
-// It suppresses the key sound if the screen or selection is missing.
+// The event screen's kKeyPageUp: the selected event's records at its tier, once the screen is shown and a bar is
+// selected; else it suppresses the key sound.
 int ShowSelectedEventRecords(int) {
     if (gEvPathScreenShown && gSelectedEventBar) {
         s32 difficulty = gSelectedEventBar->contest->Difficulty();
@@ -1181,9 +1195,9 @@ void FreeEvPathAssets(void) { FreeEvPathUIObjects(); }
 int ShowCupSelectionScreen(s32* sel, IPath* path);
 int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath* path);
 
-// The career event browser: starts on the selected event (or the first one not yet passed), then lets the
-// player pick brackets and events; plays the tier/path/career rewards the last result earned. Returns 1 with the
-// chosen event in *sel, 0 when backed out.
+// The tier's career menu. Fresh (*sel -1) it opens the cup screen on the first cup not passed; with an event (after
+// a race or the truck picker) that cup's event screen. Then the boxes res earned (step 3 at the top). Returns 1
+// with the picked event in *sel; 0 when backed out, or after a box for every event newly at S.
 int BrowseCareerEvent(s32* sel, IPath* path, const CareerResult* res) {
     gAchievementDemo = 0;
     CareerResult result = *res;
@@ -1235,6 +1249,7 @@ int BrowseCareerEvent(s32* sel, IPath* path, const CareerResult* res) {
         if (result.newly[5]) {
             ShowCareerDifficultyUnlocked(cup->Difficulty() + 1);
         }
+        // newly[6], career complete (IsCareerComplete = Mirror all at S): only with newly[5] on Mirror.
         if (result.newly[6]) {
             SessionScreen* list = CreateChassisList(1);
             list->Add(GetCareerCompletedChassis(), 1, 0);
@@ -1262,7 +1277,7 @@ int BrowseCareerEvent(s32* sel, IPath* path, const CareerResult* res) {
     return ok;
 }
 
-// Shows the cars unlocked between two point totals (plus the event's extra vehicles).
+// Shows the extra list's trucks first, then each CAR of unlock.val with lo < points <= hi; nothing if none.
 void ShowUnlockedCarsBetweenPoints(int lo, int hi, SessionScreen* extra, u32* color) {
     SessionScreen* list = CreateChassisList(GetUnlockableCount() + (extra ? extra->Count() : 0));
     if (extra) {
@@ -1283,8 +1298,8 @@ void ShowUnlockedCarsBetweenPoints(int lo, int hi, SessionScreen* extra, u32* co
     delete list;
 }
 
-// Refreshes the cup's caption: the "perfected" animation once, its style (6 when current), its "done/total"
-// progress when it is open, and its icon.
+// Refreshes the cup's caption: "cup_perfected" as it turns all S, its style (6 when current, else 7), its
+// "passed/total" events while it is open and not all S (or while "cup_perfected" plays), and its icon.
 static inline void RefreshCup(EvCupBar* cup_bar) {
     if (cup_bar->cup) {
         if (cup_bar->cup->AllDone() && !cup_bar->perfect) {
@@ -1331,11 +1346,11 @@ inline void EvCupBar::Enter(void) {
     }
 }
 
-// Can the cup be picked: it has a bracket that is open (or everything is unlocked).
+// Can the cup be picked: it has a bracket that is open (IsUnlockAll is never true: no menu item returns 13).
 static inline int Selectable(EvCupBar* cup_bar) { return cup_bar->Cup() && (IsUnlockAll() || cup_bar->cup->Open()); }
 
-// The cup marker's frame: motion (unless still), caption, its menu items' visibility, the stars easing
-// toward done/not done, the highlight fade, and the end of its unlock animation.
+// The cup marker's frame: the LogoMover step (unless still), caption, its menu groups, each star filling toward
+// passed or empty (0.5 s), the highlight fade, and the end of its unlock animation.
 inline void EvCupBar::Update(void) {
     if (!still) {
         LogoMover::Update();
@@ -1433,7 +1448,7 @@ static inline void PlayBarAnim(EvEventBar* event_bar, const char* anim) {
     add_anim_to_wait_for(buf);
 }
 
-// Refreshes the bar: "best/pass", the passed / perfected / grade-up animations, the grade.
+// Refreshes the bar: "best/pass" (as Reset), the passed / perfected / grade-up animations, the grade.
 static inline void RefreshEvent(EvEventBar* event_bar) {
     if (event_bar->contest) {
         FormatIntegerBuffer(event_bar->text, 30, event_bar->contest->Best());
@@ -1589,7 +1604,8 @@ static inline void ShowPassedUnlocks(ScoreTally* t, s32 lo) {
 }
 
 // Score tally frame: counts the score up to its target, then once the animations end selects a bar and, as flagged,
-// shows the cup screen and closes. The career challenge box and the unlockable pop-ups have flags that are never set.
+// shows the cup box and closes. With no tally (no better best) it does nothing, so the box and the close need one.
+// The career challenge box and the unlockable pop-ups have flags that are never set.
 inline void ScoreAccumulator::Update(void) {
     ScoreTally* t = tally;
     if (!t) {
