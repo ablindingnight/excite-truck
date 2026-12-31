@@ -46,24 +46,35 @@ const f32 kBarHeight = 17;
 
 // One row of a text-row list (0x40 bytes).
 struct DashRow {
+    // Up to 40 bytes and a 0. No row is added in shipped play: the damage, warning and impaired-car adders never run.
     char text[0x2C];  // offset 0x0
+    // Bar rows: percent of the colored bar. Text rows: a color (GetDashTextColor), a number or a ratio numerator.
     s32 a;            // offset 0x2C
+    // Bar rows: the white bar's percent. Type 3: color and format (5 suffix, 6 $); 4/5: denominator; 10: picture.
     s32 b;            // offset 0x30
+    // Type 9: glow strength behind the bar, 0 to 100. Type 7: percent of the bar where the grey span or mark starts.
     s32 c;            // offset 0x34
+    // Row style: 1 to 10 in the side-row switches; 11 to 14 for center rows (size and color).
     s32 type;         // offset 0x38
+    // Side rows: 1 puts the row in place, lower values slide it off screen; every writer passes 1.
     f32 slide;        // offset 0x3C
 };
 
 struct DashRowList {
+    // Side rows are sized from this art (LoadDashRowArts); the draws only measure it. Unset for center rows.
     gArtSet* art;            // offset 0x0
+    // Would widen side rows by 56; only ever set to 0, by the three row clears.
     u8 wide;            // offset 0x4
     DashRow rows[10];   // offset 0x8
     s32 count;          // offset 0x288
 };
 
 struct DashRowType {
+    // The entry's own index in gDashRowTypes; never read.
     s32 id;
+    // Art part whose size gives the row's width and height.
     s32 part;
+    // Second art part: the draws ask for its width and drop the result.
     s32 part2;
 };
 
@@ -72,6 +83,7 @@ struct QueuedRect {
     f32 y;
     f32 w;
     f32 h;
+    // color0 colors the left corners, color1 the right ones; every writer sets both the same.
     u32 color0;
     u32 color1;
 };
@@ -87,6 +99,7 @@ struct ScreenBox {
 };
 
 struct ViewLayout {
+    // top to bottom: the view's safe-area edges measured from the view's center, y up (top and right positive).
     f32 top;      // offset 0x0
     f32 left;     // offset 0x4
     f32 right;    // offset 0x8

@@ -24,8 +24,11 @@
 struct ScriptNode {
     // Leaves both camera script slots unfilled. Only the unused debug replay recorder would store tick, pose and FOV.
     ScriptNode(void) {}
+    // The recorded camera pose (CamRec::pose), a matrix, not a frame number.
     ValMatrix frame;  // offset 0x0
+    // Field of view in radians, copied with the pose.
     f32 fov;         // offset 0x30
+    // gPhysicsFrame at which the pose was recorded.
     s32 tick;        // offset 0x34
 };
 

@@ -114,19 +114,31 @@ static inline void SetLen(ValVec3* v, f32 len) {
 
 // "crush_table" settings.
 struct CrushTuning {
+    // AI target speed up to speedATime, then ramping to speedB (ai_speed_a in mph, default 160; held in m/s).
     f32 speedA;           // offset 0x0
+    // AI target speed from speedBTime on (ai_speed_b in mph, default 100; held in m/s).
     f32 speedB;           // offset 0x4
+    // gPhysicsTime, in s, at which the AI target speed starts to move from speedA (ai_speed_a_time, default 60).
     f32 speedATime;       // offset 0x8
+    // gPhysicsTime, in s, at which the AI target speed reaches speedB (ai_speed_b_time, default 120).
     f32 speedBTime;       // offset 0xC
+    // From always_show_radar: DrawOverlay draws the radar without the A button held (still only for an active car).
     u8 alwaysRadar;       // offset 0x10
+    // From infinite_turbo: Update keeps the human cars' engine heat at 0.
     u8 infTurbo;          // offset 0x11
     u8 pad12[2];
+    // Points per kill, an awesome kill counting twice (points_per_kill, default 10).
     s32 pointsPerKill;    // offset 0x14
+    // From show_time_in_seconds: DrawOverlay shows the time left as whole seconds, not as a race time.
     u8 timeInSeconds;     // offset 0x18
     u8 pad19[3];
+    // Lowest CalculateKillRating rating that counts as a kill (cr_kill_ok, default 10).
     f32 killOk;           // offset 0x1C
+    // Lowest CalculateKillRating rating for an awesome kill (cr_awesome, default 30).
     f32 awesome;          // offset 0x20
+    // Weight in the kill rating of the difference between the two cars' velocities, not of a distance.
     f32 killFactorDist;   // offset 0x24
+    // Weight of the killer's speed in the kill rating (killfactor_speed, default 0.2).
     f32 killFactorSpeed;  // offset 0x28
 };
 
@@ -153,6 +165,7 @@ public:
 // Owns the mode's HUD layout.
 struct LayoutRef {
     void Free(void);
+    // The crushlyt.val layout: loaded by LoadOverlays, deleted and zeroed by UnloadOverlays (FreeRef).
     ILayout* p;  // offset 0x0
 };
 
@@ -173,9 +186,13 @@ struct CrushTarget {
     u8 b0;        // offset 0x0: set to 0 by Reset, never read
     u8 pad1[0xF];
     s32 f10;      // offset 0x10: set to -1 by Reset, never read
+    // Target point, world x: set by PickTarget or Retarget; GetDriveTarget gives it to the AI driver.
     f32 x;        // offset 0x14
+    // Target point, world z.
     f32 y;        // offset 0x18
+    // Speed asked of the AI driver on the way to the target, in m/s.
     f32 speed;    // offset 0x1C
+    // gPhysicsTime after which Step picks a new target even if this one was not reached.
     f32 until;    // offset 0x20
 };
 
@@ -194,12 +211,18 @@ struct CrushCar {
         bonus = 0;
         ClearHist();
     }
+    // Cleared when the car is killed or at Finish, set again by Restart; an inactive car has dropped out.
     u8 active;    // offset 0x0
+    // Set by LoadOverlays for a player's car (IsPlayerCar); 0 for an AI car.
     u8 human;     // offset 0x1
     u8 pad2[2];
+    // Time bonus: the seconds left, rounded up, for the killer whose kill leaves no AI car alive; added to Score.
     s32 bonus;    // offset 0x4
+    // Kills this car has made; also the next index into awesome_kill.
     s32 kill_count;       // offset 0x8
+    // How many of the kills were awesome (rating 2); Score counts these a second time.
     s32 awesome_kills;       // offset 0xC
+    // One flag per kill, in order: whether it was awesome (DrawKills adds a second star).
     bool awesome_kill[kRaceCarSlots];  // offset 0x10
     f32 deactivation_time;      // offset 0x18: written, never read
 };
@@ -246,22 +269,36 @@ public:
     void Finish(f32 now);
     // Returns signed time left. The deadline moves until green. Active cars drop out when clamped time is near zero.
     f32 TimeLeft(f32 now) const { return endTime - now; }
+    // Start points point0, point1, ... of the event's "spawns" node; GetStartPosition puts car idx on spawns[idx].
     FixedSimpleArray<V2, 16> spawns; // offset 0x4
+    // Crush state per car, indexed by car id; LoadOverlays sets up the first nCars.
     CrushCar cars[kRaceCarSlots];          // offset 0x90
+    // Real car slots, the player's and the AI's (GetRealCarSlotCount); DrawKills draws nCars - 1 stars.
     s32 nCars;                 // offset 0x170
+    // Times the win message, but is 0 s long: starting it only puts Finish off to the next update.
     Timer win_message_timer;                // offset 0x174
+    // Times the kill message (2 s); Update holds the results back and DrawClosure keeps the overlay while it runs.
     Timer kill_message_timer;                // offset 0x17C
+    // Times the lame kill message (1.5 s), shown for a contact rated 0.
     Timer lame_kill_message_timer;                // offset 0x184
+    // Times the awesome kill message (1.5 s).
     Timer awesome_kill_message_timer;                // offset 0x18C
+    // Set when Update first finds no AI car alive; if it finds that again, it calls Finish.
     u8 complete;                   // offset 0x194
     u8 pad195[3];
+    // "ovradar.tex": the radar's texture.
     s32 radarTex;              // offset 0x198
+    // gPhysicsTime at which time runs out; Update keeps it at now + timeout until the green flag.
     f32 endTime;               // offset 0x19C
+    // gPhysicsTime at which Finish ended the challenge; -1 until then (IsDone tests for > 0).
     f32 finishTime;            // offset 0x1A0
+    // Time limit in s (crush_table timeout, default 180); counted from the green flag.
     f32 timeout;               // offset 0x1A4
     LayoutRef layout;          // offset 0x1A8
     CrushResults results;    // offset 0x1AC
+    // chal_prerace.sfx: Update plays it 6.75 s before the green flag (one player, no tutorial or replay).
     GameSound* sPreRace;          // offset 0x2B4
+    // Set once GetTimeToGreenFlag drops below 6.75, whether or not the sound was played.
     u8 prerace_sound_started;                   // offset 0x2B8
 };
 
