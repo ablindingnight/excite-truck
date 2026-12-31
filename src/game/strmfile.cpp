@@ -11,6 +11,7 @@
 
 
 struct StrmFile {
+    // The files are laid end to end in a made-up sector space: this one is [start, end), 2 KB each.
     s32 start;  // offset 0x0
     s32 end;    // offset 0x4
     s32 size;   // offset 0x8

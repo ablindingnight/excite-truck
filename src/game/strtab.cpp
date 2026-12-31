@@ -9,10 +9,12 @@
 #include "game/strtab.h"
 
 struct StringTable {
+    // count is the rows, stride the bytes per row; unk4 is only byte-swapped.
     u32 count;        // offset 0x0
     u32 unk4;
     u32 column[16];   // offset 0x8 (byte offset of each language within a row)
     u32 stride;       // offset 0x48
+    // Rows at stride * row + column[c]; the only user, gart.cpp, reads c 0-5 as u0, v0, u1, v1, width, height.
     char data[4];     // offset 0x4C
 };
 

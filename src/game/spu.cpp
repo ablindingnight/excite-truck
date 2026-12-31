@@ -150,29 +150,36 @@ typedef struct SpuSampleRes {
     unsigned char format; // 1 = DSP ADPCM
     unsigned short padA;
     unsigned short magic; // 0xCFFE
+    // unkE, unk14, unk18 and unk1C are only byte-swapped on load.
     unsigned short unkE;
     unsigned int rate;    // Hz
     unsigned int unk14;
     unsigned short unk18;
+    // Bits per sample: 16 with format not 1 has the data swapped too.
     unsigned short bits;  // 0x1A
     unsigned short unk1C;
     unsigned short pad1E;
+    // The DSP header, copied into the SpuSample when format is 1.
     DSPADPCMHeader adpcmInfo;
 } SpuSampleRes;
 
 
 // One of the Spu's 32 voices.
 typedef struct SpuVoice {
+    // Its index in gSpuVoices; only printed by the panics.
     int channel;
     AXVPB *vpb;            // 0x04 AXVPB
     float volume;         // 0x08
     float pan;            // 0x0C -1 (left) .. 1 (right)
+    // Starts as sample->rate, which playback multiplies by again, until set.
     float pitch;          // 0x10
     float depth;          // 0x14 -1 (back) .. 1 (front)
     unsigned int remotes; // 0x18 Wii Remote speakers to play on (bit per remote)
     SpuSample *sample;    // 0x1C
+    // Set while the voice is allocated.
     unsigned char active; // 0x20
     unsigned char start;  // 0x21 start requested
+    // Set on the first update after a start is asked for; the voice itself starts on a later update.
     unsigned char startAck; // 0x22
     unsigned char play;   // 0x23 should be playing
     unsigned char wasPlaying; // 0x24 play as of the last update
@@ -193,10 +200,12 @@ extern void OnRemoteSpeakerOn(s32 channel, s32 result);
 void MarkRemoteSpeakerReady(s32 chan, s32 result);
 // Per-remote speaker state (4 remotes).
 typedef struct SpuRemote {
+    // Set by MarkRemoteSpeakerReady, cleared on a new WPAD connect.
     unsigned char ready;
     unsigned char wenc[0x20];  // 0x01 WENC encoder state
     char pad21[3];
     int restart;               // 0x24 restart the encoder with the next block
+    // Only ever zeroed.
     int unk28;
 } SpuRemote;
 extern SpuRemote gSpuRemotes[4];
@@ -268,6 +277,7 @@ SpuSampleRes *SpuGetSampleResource(const char* name) {
     return 0;
 }
 typedef struct SpuAdpcmLoop {
+    // The stream buffer's first byte, the frame header; yn1 and yn2 are set to 0.
     unsigned short predScale;
     unsigned short yn1;
     unsigned short yn2;

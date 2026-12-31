@@ -50,6 +50,7 @@ typedef void (*IdentCallback)(int slot, int event);
 
 // One difficulty's value of a stat; set is nonzero once a value has been recorded.
 struct StatValue {
+    // A float or an integer, as the stat's type says.
     u32 value;    // offset 0x0
     u32 choice;   // offset 0x4: PackChoice of the vehicle index, trim colour index and extreme bit
     u8 set;       // offset 0x8
@@ -62,12 +63,14 @@ public:
     StatEntry(void) { type = 0; }
     BOOL Matches(u32 type, const char* name) const;
 
+    // type: STF_* data type and compare flags, 0 before CreateStat; name: the interned contest name.
     u32 type;                         // offset 0x0
     const char* name;                 // offset 0x4
     StatValue values[NUM_DIFFICULTIES]; // offset 0x8
 };
 
 // HighScore: game/highscore.h.
+// name is the interned contest name; entries are kept best first.
 struct HighScoreList {
     const char* name;                      // offset 0x0
     s32 difficulty;                        // offset 0x4
@@ -78,13 +81,17 @@ struct HighScoreList {
 
 struct IdentityStats {
     StatEntry stats[MAX_STATS_PER_IDENTITY];  // offset 0x0
+    // Stats in use, as saved; SyncStatCounts puts it back into gStatLists.
     s32 count;                                // offset 0x6E00
+    // This identity's lists; identity below 0 uses StatsChunk::lists.
     HighScoreList lists[NUM_HS_LISTS];        // offset 0x6E04
 };
 
 struct StatsChunk {
     IdentityStats identities[kIdentitySlotCount];  // offset 0x0
+    // The lists for no identity (identity below 0).
     HighScoreList lists[NUM_HS_LISTS];         // offset 0x36B10
+    // The names' pool; FixupNames converts between pointers and offsets into it.
     char strings[STRING_POOL_SIZE];            // offset 0x3D7D0
 };
 
@@ -123,11 +130,13 @@ public:
 
     char* data;  // offset 0x0
     s32 size;    // offset 0x4
+    // Only ever cleared, by Intern.
     u8 unk8;     // offset 0x8
     u8 unk9[0xB];
 };
 
 struct StatTypeInfo {
+    // The low byte is the stat's index; an entry with type 0 ends the table.
     StatType type;        // offset 0x0
     const char* key;      // offset 0x4, default_stats key
     const char* loc_key;  // offset 0x8

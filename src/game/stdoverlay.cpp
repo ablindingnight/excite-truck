@@ -52,13 +52,18 @@ public:
     virtual ~ScoreOverlay(void);
     virtual void Draw(int player, int score);
 
+    // betatex2.tex, the texture for "score_star_art".
     s32 tex;  // offset 0x4
+    // Never used.
     u32 unk8;
 };
 
 struct HeatState {
+    // gPhysicsTime when the overheating began; after 1 s the text moves to "overheat_text_end".
     f32 start;  // offset 0x0
+    // 1 while overheating, then falls at 2 per second: the text's alpha.
     f32 level;  // offset 0x4
+    // The truck's engineHeat; over 0.66 with no text up, "overheat_warn" is drawn.
     f32 engine_heat;   // offset 0x8
 };
 
@@ -85,12 +90,15 @@ public:
     virtual void Reset(void);
 
     s32 grades[kRaceCarSlots];    // offset 0x4: each player's grade at the last Draw; -1 until the first
+    // gradeup.sfx: created and deleted but never played.
     GameSound* sound;     // offset 0x24
+    // A change to a grade below 4 starts it, a 0.8 s scale pop; reaching 4 starts fadeTimer (0.5 s).
     Timer popTimer;   // offset 0x28
     Timer fadeTimer;  // offset 0x30
 };
 
 struct LapState {
+    // The last lap seen; a rise restarts the title, timed from start.
     s32 lap;    // offset 0x0
     f32 start;  // offset 0x4
 };

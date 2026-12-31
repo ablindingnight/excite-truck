@@ -62,19 +62,32 @@ static inline void EmitCopySpin(PartSys* emitter, ValVec3 position, ValVec3 velo
 struct StuntPart {
     StuntPart(void);
     void ApplyFog(const EfxCar* car);
+    // The airstream ribbon: 8 pairs of edge points, the first pair at the car.
     ValVec3 pts[16];      // offset 0x0
+    // The ribbon texture's v scroll, 0..1, at 8 per second.
     f32 phase;        // offset 0xC0
+    // Set by the stunt power event, consumed when the ribbon grows.
     u8 trig;          // offset 0xC4
+    // 0..1 ramp while triggered: the most alpha can reach as power goes from 0.35 to 1.
     f32 grow;         // offset 0xC8
     f32 alpha;        // offset 0xCC
+    // 0..1, how much car->dir points along the car's z axis; scales the ribbon.
     f32 facing;       // offset 0xD0
+    // The power event's air pitch lean, -1..1; the ribbon needs 0.35.
     f32 power;        // offset 0xD4
+    // 1 while nosediving into a stall, which stops the ribbon growing.
     f32 hold;         // offset 0xD8
+    // Set by the reentry event, consumed each frame.
     u8 reentry;       // offset 0xDC
+    // 0..1 at 8 per second: the chance of a reentry spark, emitted only while turbo_time_left >= 1.5.
     f32 reentryAmt;   // offset 0xE0
+    // ApplyFog's ramp: +0.25 per second, back to 0.2..0.3 once over 0.5; the fog starts at -1000 * fogT.
     f32 fogT;         // offset 0xE4
+    // A new pale random colour each frame; white (-1) until then.
     u32 fogColor;     // offset 0xE8
+    // Set by the air spin spark event, consumed by UpdateSparkAmount.
     u8 spark;         // offset 0xEC
+    // 0..1, moving at 2 per second; the spark arcs' alpha.
     f32 sparkAmt;     // offset 0xF0
     u8 sparkFlip;     // offset 0xF4
     f32 sizeX;        // offset 0xF8
