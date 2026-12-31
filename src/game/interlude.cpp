@@ -687,7 +687,7 @@ void LoadInterlude(const char* name) {
                 t->yaw = node->GetFloat("yaw", 0.0f);
                 break;
             case kIlWhereWorldPt: {
-                // The point objects are temporaries: the result, the by-value default (the `def` parameter of GetPointOr), then the
+                // The temporary points are the result, the by-value default passed to GetPointOr and the
                 // default built in place.
                 SetV2(t->pt, node->GetPoint("pt"));
                 t->yaw = node->GetFloat("yaw");
@@ -986,7 +986,7 @@ void debug_event(void) {
                     break;
                 }
                 case kIlWhereStart: {
-                    // The game copies the point as two words: a constructor-less copy (IV2's copy constructor moves floats).
+                    // Copies the point as two words. IV2's copy constructor would move floats.
                     ValPoint off = tp->pt;
                     if (GetPhysicsRaceOpts()->type & kEventRaceFlag) {
                         Respawn pose = car->block;

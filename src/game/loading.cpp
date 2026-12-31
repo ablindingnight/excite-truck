@@ -249,7 +249,7 @@ void LoadTipsSequence(void) {
                     if (!GetNamedCameraPose(cam1, &tc->start, &tc->start_fov)) {
                         GamePanic("tips: can't find camera1 %s", cam1);
                     }
-                    // The camera2 panic prints cam1's name.
+                    // If camera2 is missing, GamePanic gets cam1's name but halts without displaying it.
                     if (!GetNamedCameraPose(cam2, &tc->end, &tc->end_fov)) {
                         GamePanic("tips: can't find camera2 %s", cam1);
                     }

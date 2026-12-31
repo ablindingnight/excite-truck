@@ -70,8 +70,8 @@ const f32 DemoNear = 1;
 const f32 DemoFar = 1000;
 static const f32 DemoFov[] = {82.5f * (M_PI / 180.0f)};
 
-// One entry of the game-mode function table gGameModeTable (draw, key, update, enter, leave). Was "GameMode", the name of
-// the real GameMode class (gamemode.h) - port ODR.
+// Each gGameModeTable entry holds draw, key, update, enter and leave callbacks. The separate GameMode
+// class in gamemode.h already uses the shorter name.
 struct GameModeEntry {
     void (*draw)(void);         // offset 0x0
     int (*handleKey)(int key);  // offset 0x4

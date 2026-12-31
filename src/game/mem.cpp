@@ -330,8 +330,8 @@ void StackHeap::Init(void* b, u32 s) {
     }
 }
 
-// Logs the heap's peak use and address range; a block still allocated is fatal ("Memory not freed", after a Dump),
-// else base is cleared. ShutdownMemorySystems calls it for both heaps.
+// Sends peak use and address limits to silent DebugPrint. Nonzero usage triggers Dump and GamePanic.
+// Otherwise clears base. ShutdownMemorySystems calls this for both heaps.
 void StackHeap::Shutdown(void) {
     DebugPrint("stackmem: Max alloc: %dK  Highest address: 0x%x (%dK)", peak / 1024, highest,
                 (u32)(UPtrInt)highest >> 10);
@@ -439,8 +439,8 @@ void StackHeap::Free(void* p, int type) {
     }
 }
 
-// With flags & 1, logs an "Alloc Dump" of the stack's blocks and its used, free and wasted totals; a bad cookie is
-// fatal. Shutdown and Alloc call it before they panic.
+// With flag 1, checks block cookies and passes block details and heap totals to silent DebugPrint.
+// A bad cookie still triggers GamePanic. Shutdown and Alloc call Dump before their own panics.
 void StackHeap::Dump(int flags) {
     if (flags & 1) {
         DebugPrint("==================== Alloc Dump =======================");

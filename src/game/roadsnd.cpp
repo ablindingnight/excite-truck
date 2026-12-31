@@ -80,9 +80,9 @@ static inline f32 BlendRoadVolume(f32 speed, f32 lo, f32 hi, f32 firstVol, f32 l
 }
 
 // The surface is the highest groundH of the 4 wheels (at least 0). Each entry with a voice whose surface matches that
-// surface's soundType loops, at a volume of 0.25 * the car's groundedWheels count times a ramp (0 to vol2 across speed1 to
-// speed2, then vol2 to vol3 across speed2 to speed3) and a pitch interpolated from pitch1 to pitch3 over speed1 to
-// speed3; entries with a voice and another surface are stopped.
+// surface's soundType loops. Volume is 0.25 times groundedWheels times a ramp from 0 to vol2 to vol3 at
+// speed1, speed2 and speed3. Pitch runs from pitch1 to pitch3 over speed1 to speed3. Voices for other
+// surfaces stop.
 void RoadSound::Update(void) {
     CarBody* c = car;
     f32 hi;

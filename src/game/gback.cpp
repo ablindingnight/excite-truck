@@ -70,7 +70,7 @@ void InitializeBackgroundSystem(void) {
     strcpy(gSavedBackground.name, "");
 }
 
-// Original game bug: only the first background is freed. Removing it clears its next pointer, so the list then reads as empty.
+// Original game bug: frees only the first background. Reads the head from the deleted node, then stops.
 void DeallocateBackgrounds(void) {
     if (CountBackNodes()) {
         DebugPrint("gBack: Some backgrounds still set, deallocating now:");

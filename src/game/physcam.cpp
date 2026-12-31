@@ -125,7 +125,7 @@ public:
     virtual void Prepare(CenterLine* line);
 };
 
-// Original source representation unproven; exact physical extent required.
+// The Wii layout requires a 28-byte CamRegion.
 #ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
 typedef char RegionLongitudeExtentMustRemain28[(sizeof(CamRegion) == 0x1C) ? 1 : -1];
 #endif

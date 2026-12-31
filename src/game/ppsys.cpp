@@ -127,7 +127,7 @@ static inline void AddAnchor(PSys* sys, s32 part_index, const ValMatrix* anchor_
     sys->free[part_index] = 0;
 }
 
-// The split into a helper is unproven.
+// Appends a particle pair with its coefficient, axis and frame pointer.
 static inline void AddLink(PSys* sys, s32 part_a, s32 part_b, f32 c, const RVec3* axis, const ValMatrix* g) {
     PLink* link = &sys->links[sys->nLink++];
     link->a = part_a;
@@ -139,8 +139,7 @@ static inline void AddLink(PSys* sys, s32 part_a, s32 part_b, f32 c, const RVec3
     link->g = g;
 }
 
-// The split into a helper is unproven.
-// Anchors particle idx to frame m where it now is (at, in world space).
+// Converts the world point to the anchor frame before attaching the particle.
 static inline void AddAnchorAt(PSys* sys, s32 part_index, const ValMatrix* anchor_frame, const ValVec3* world_point) {
     RVec3 d;
     InverseTransformPoint(&d, *world_point, anchor_frame);

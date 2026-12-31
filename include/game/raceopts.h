@@ -17,8 +17,7 @@ struct RaceOpts {
     u32 flags;       // offset 0x10: 2 = mirror mode (set by gamedo with "Enabling Mirror Mode!!"; IsMirrorMode)
 };
 
-// The started race's options physics keeps (physics.cpp gPhysicsRaceOpts, GetPhysicsRaceOpts): BeginPhysicsInit copies the
-// RaceOpts in, then 4 more bytes.
+// BeginPhysicsInit copies only the RaceOpts base into gPhysicsRaceOpts. Four bytes follow it in EventDesc.
 struct EventDesc : RaceOpts {
     u8 pad14[0x18 - 0x14];
 };

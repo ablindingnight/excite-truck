@@ -466,7 +466,7 @@ void stack_check(void) {
     gStackCheckState.bottom = &gStackCheckState.top[-(n - 1)];
 }
 
-// Finds the deepest word that no longer holds the fill value and logs the usage in K.
+// Finds the deepest changed stack word and passes the used and total sizes in KiB to silent DebugPrint.
 void LogStackUsage(void) {
     u32* top = gStackCheckState.top;
     int size = gStackCheckState.size;

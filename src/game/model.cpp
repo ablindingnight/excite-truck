@@ -465,8 +465,8 @@ void InitializeModelBuffers(void) {
 }
 
 
-// Logs each model node still referenced (with GetModelName), then frees the five pools InitializeModelBuffers
-// made. ShutdownRenderState calls it.
+// Looks up each referenced model name for silent DebugPrint, then frees the five model and texture pools
+// created by InitializeModelBuffers. ShutdownRenderState calls this.
 void mrModelEnd(void) {
     for (int i = 0; i < gModelNodes.count; i++) {
         if (gModelNodes.data[i].refs > 0) {

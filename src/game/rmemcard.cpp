@@ -387,7 +387,7 @@ void ValidateMemoryCardSpace(s32 size) {
     }
 }
 
-// Returns 1 when "banner.bin" opens and is 0xF0A0 bytes long, else 0; prints the outcome.
+// Returns 1 only if banner.bin opens and its length reads as 0xF0A0 bytes. All four diagnostics are silent.
 int test_banner_ok(void) {
     NANDFileInfo file;
     int ok = 0;
@@ -587,8 +587,8 @@ inline void SetWriteResult(s32 result, void* block) {
     w->done = 1;
 }
 
-// Calls poll until gMemcardSaveTask.state is below kSaveStart; returns 1 then, or 0 (printing what and the wait) if
-// GetMilliseconds goes backwards or more than 4000 ms pass.
+// Polls until the save state falls below kSaveStart and returns 1. If the clock goes backwards or more than
+// 4000 ms pass while waiting, calls silent DebugPrint and returns 0.
 int BlockOnSaveTask(const char* what, void (*poll)(void)) {
     s32 start = GetMilliseconds();
     while (gMemcardSaveTask.state >= kSaveStart) {

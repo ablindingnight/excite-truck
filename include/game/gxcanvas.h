@@ -28,8 +28,8 @@ struct gxCanvas {
 // Sprite stamps are owned by gxcanvas.cpp.
 struct gxStamp;
 
-// The canvas format that SetCanvasSize uses; SetVideoMode writes it. The game's object is 8 bytes (the first is the format,
-// the rest read 0 and nothing else touches them), which puts the "canvas" string where the game has it.
+// SetVideoMode writes the canvas format that SetCanvasSize uses. Only the first byte of the eight is used.
+// The remaining seven zero bytes keep the following "canvas" string at its original address.
 struct CanvasDefault {
     // Starts at 3. Video mode 2 supplies format 4 for the window's initial 4 by 4 canvas.
     s8 fmt;      // offset 0x0

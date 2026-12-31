@@ -190,7 +190,7 @@ void gArtStartCheck(void) {
     }
 }
 
-// Forgets every set still open, printing each one.
+// Forgets all remaining art sets. DebugPrint receives their names but produces no output.
 void HandleArtCleanup(void) {
     if (gArtSetTrackerList) {
         DebugPrint("gArt: Doing some cleanup that you should've done yourself:");

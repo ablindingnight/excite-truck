@@ -114,8 +114,7 @@ int InitializeProfileData(void) {
     return 1;
 }
 
-// Removes the ProfUpdate task, then, if any traces were taken, prints each one's time, the time to the next entry and
-// its file and line.
+// Removes the ProfUpdate task. The trace count stays zero, so the silent DebugPrint calls never run.
 void PrintProfileTraceList(void) {
     RemoveBackgroundFunction(ProfUpdate);
     if (gProfileTraceCount) {
@@ -205,6 +204,6 @@ void ProfAdvanceRenderFrame(void) {
 // Returns the physics tick count so far, then counts one more.
 s32 ProfAdvancePhysicsTick(void) { return gPhysicsTickCounter++; }
 
-// PC keyboard scan codes (A, B, F, Space, Left, Right, Up, Down, Enter) and 0xFF (the use is unproven). Their
-// user was stripped; the linker keeps the table because this unit addresses its .data from the section start.
+// Unused table of PC scan codes for A, B, F, Space, Left, Right, Up, Down and Enter, followed by 0xFF.
+// The table remains in the data section even though no code reads it.
 u8 gProfKeys[] = {0x1E, 0x30, 0x21, 0x39, 0xCB, 0xCD, 0xC8, 0xD0, 0x1C, 0xFF};

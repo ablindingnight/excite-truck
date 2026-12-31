@@ -195,7 +195,7 @@ inline f32 PathGroup::Time(void) {
 
 // Starts every client of the group on the group's path at speed, at time 0. A negative speed starts at the group's
 // Length() instead, which is read before the clients select the path: the longest of the paths they were on before.
-// Prints "pathman: client %d already active (%s)" for a client that was already active.
+// An already active client still restarts after a silent DebugPrint call.
 inline void PathGroup::Start(f32 speed) {
     f32 t = (speed >= 0.0f) ? 0.0f : Length();
     for (int i = 0; i < count; i++) {

@@ -232,8 +232,8 @@ u32 GetMemCardFileSize(void) {
     return (total + 0x1FFF) & ~0x1FFF;
 }
 
-// The index of the registered chunk with cookie, or -1 when none has it or its version or size differs (logged as a bad
-// chunk format). MemCardSystemLoad checks each saved chunk with it.
+// Returns the first matching cookie index or -1 if absent. A size or version mismatch on that entry
+// calls silent DebugPrint and returns -1. MemCardSystemLoad checks saved chunks here.
 int FindMemCardChunk(u32 cookie, u32 version, s32 size) {
     for (int i = 0; i < gMemCardChunkCount; i++) {
         MemCardChunk* c = &gMemCardChunks[i];

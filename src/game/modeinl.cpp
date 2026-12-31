@@ -17,7 +17,6 @@
 #include "game/dot3.h"
 
 // Nothing in this unit calls the shared helpers below, so their copies are written out here as weak functions.
-// Their original header context is unproven.
 
 // The race and tree-hit listener interfaces.
 // The constructors below are stripped by the linker.

@@ -16,7 +16,7 @@ extern u8 gDiscReadBuffer[0x20000];  // read buffer
 
 namespace {
 // Read is compiled without the global optimizer: its test of sync, which is always 0, is still in the game's code.
-// A function written inside a class takes the setting in force at the class's closing brace, so the pragmas wrap the class.
+// In-class definitions use the setting at the closing brace, so the pragmas surround the whole class.
 #pragma push
 #pragma global_optimizer off
 class FileCD : public File {

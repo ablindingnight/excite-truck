@@ -1,5 +1,5 @@
 // Wireless privacy warning shown by name entry.
-// Called by: nameent. Where this unit begins and ends is unproven.
+// Called by: nameent.
 #include "game/common.h"
 #include "game/mcstatus_runtime.h"
 #include "game/moduletag.h"

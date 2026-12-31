@@ -359,8 +359,8 @@ f32 GetPlayerSpeedRatio(void) {
     return MaxF(0.7f, r);
 }
 
-// Every 256th call, when the debug prints are on: prints the player's total distance, the hold distance and the
-// player's speed ratio, with the orbit speed factor first when it is not about 1.
+// Sets the due flag every 256th call and clears it otherwise. The debug switch stays off, so the distance
+// and speed values never reach the silent DebugPrint calls.
 void LogSpeedFactorDebugInfo(void) {
     static s32 frame;
     if ((gOrbitDebugPrintDue = (u8)frame++ == 0xFF) && gOrbitDebugPrints) {
@@ -545,7 +545,7 @@ static inline void UpdateCar(OrbitCarState* car_state, DeityCar* car) {
 
 // While orbit is active: takes the physics time, sets the speed factor to 1 (times the player's speed ratio with
 // track_player_speed) and the player's total distance; when the player first passes freezeLon, freezes every car at
-// its distance to the player. Then prints the debug info every 256th call and updates each car state.
+// its distance to the player. Updates the diagnostic flag and each car state without printing anything.
 void UpdateOrbitPositions(void) {
     if (IsOrbitActive()) {
         int frozen = AreOrbitDistancesFrozen();
@@ -656,8 +656,8 @@ int GetOrbitLowGravity(int i) {
     return 0;
 }
 
-// Takes the time left. If turtle mode is off and that is under turtleTime, works out the time the player needs to cover
-// the rest of the race at turtleSpeed; if it is more than the time left, prints two lines and sets gOrbitTurtle.
+// With turtle mode off and less than turtleTime left, compares time needed at turtleSpeed with time left.
+// If the player would run out of time, sets gOrbitTurtle. Both DebugPrint calls are silent.
 void CheckTurtleEnabled(f32 left) {
     if (!gOrbitTurtle && left < gOrbitConfigParams.turtleTime) {
         f32 need = (gOrbitRaceLength - GetOrbitPlayerTotalLon()) / gOrbitConfigParams.turtleSpeed;

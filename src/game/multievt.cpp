@@ -416,7 +416,7 @@ public:
     s32 sel;                        // offset 0x9C
 };
 
-// Never called (stripped from the game); kept because the game has its message. Its body is a guess.
+// Unused reconstruction for the retained message about testing outside Single Race.
 void MultiEvtTestingCheck(void) {
     if (!AreFirstTwoControllersConnected()) {
         GamePanic("Testing mode only allowed from Single Race path");

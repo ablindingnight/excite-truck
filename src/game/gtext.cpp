@@ -197,7 +197,7 @@ int ReleaseFontEntry(int idx) {
     return 0;
 }
 
-// Releases the tracked entry of the font; a font that is not tracked is only logged and gives 0.
+// Releases the tracked font entry. An unknown font goes to silent DebugPrint and returns 0.
 int ForgetFontEntry(GTextFont* font) {
     FontEntry* entry = gFontTrackerPtr->e;
     for (int i = 0; i < gFontTrackerPtr->count; entry++, i++) {
