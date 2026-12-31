@@ -24,6 +24,7 @@
 #define OPT_MAX_CALLBACKS 8
 
 struct OptValue {
+    // One setting in four forms; setters fill all. ParseOptionsFile copies s with no length check.
     bool b;       // offset 0x0
     s32 i;        // offset 0x4
     f32 f;        // offset 0x8
@@ -32,19 +33,24 @@ struct OptValue {
 
 struct OptItem {
     s32 type;        // offset 0x0 (0 file, 1 bool, 2 int, 3 string, 4 float)
+    // Section number; 18 (OPT_SECTION_NONE) is no section.
     s32 section;     // offset 0x4
     OptValue value;  // offset 0x8
+    // Cut to 19 characters; matched ignoring case.
     char name[20];   // offset 0x24
 };
 
 struct OptionsFile {
+    // Never set or read.
     u32 unk0;
     s32 count;                     // offset 0x4
     OptItem items[OPT_MAX_ITEMS];  // offset 0x8
 };
 
 struct OptCallback {
+    // Used in the panic messages only: a save load calls every callback.
     const char* name;
+    // 0 marks a free slot.
     void (*fn)(void);
 };
 

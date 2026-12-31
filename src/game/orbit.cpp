@@ -53,6 +53,7 @@ struct Ramp {
         t0 = t1 = 0.0f;
     }
     f32 Value() const;
+    // Change per second of gOrbitTime; sets how long a ramp takes.
     f32 rate;  // offset 0x10
 };
 
@@ -63,6 +64,7 @@ struct Osc {
     f32 min;    // offset 0x0
     f32 max;    // offset 0x4
     f32 half;   // offset 0x8
+    // gOrbitTime at which a cycle began.
     f32 start;  // offset 0xC
     // Doubles the half-cycle for wrapping both the role distance and the lane wander oscillations.
     f32 Period(void) const { return 2.0f * half; }
@@ -77,38 +79,63 @@ struct Osc {
 };
 
 struct Role : Osc {
+    // The car id holding this role, -1 when free.
     s32 owner;  // offset 0x10
 };
 
 struct OrbitConfig {
+    // orbit.val "speedfactor": sf goes max_sf to min_sf as distance - role target goes min_lon to max_lon.
     f32 minLon;         // offset 0x0
     f32 maxLon;         // offset 0x4
     f32 minSf;          // offset 0x8
+    // The event's "orbit_max_sf", when present, replaces it.
     f32 maxSf;          // offset 0xC
+    // "set_freq": seconds between speed factor updates, give or take 0.5.
     f32 setFreq;        // offset 0x10
+    // "set_speed": the speed factor ramp's change per second.
     f32 setSpeed;       // offset 0x14
+    // "min_close_lon" to "max_close_lon" from the player: sf is clamped to min_close_sf..max_close_sf.
     f32 minCloseLon;    // offset 0x18
     f32 maxCloseLon;    // offset 0x1C
     f32 minCloseSf;     // offset 0x20
     f32 maxCloseSf;     // offset 0x24
+    // "switchline_lon": past this far ahead of target, switch lines every 7-15 s. Ships as 99999: never.
     f32 switchLon;      // offset 0x28
+    // "crazyline_lon": past this far ahead of target, weave ("crazy line").
     f32 crazyLon;       // offset 0x2C
+    // "suicide_lon" (default crazyline_lon): sets the suicide flag past it.
     f32 suicideLon;     // offset 0x30
+    // "park_lon": sets the park flag past it. Ships as 99999, so never.
     f32 parkLon;        // offset 0x34
+    // "infinite_turbo_lon": infTurbo is set below it.
     f32 infTurboLon;    // offset 0x38
+    // "crazyline_wid": the weave goes this far to either side.
     f32 crazyWid;       // offset 0x3C
+    // "tree_destroy_lon": the tree flag is set below it.
     f32 treeLon;        // offset 0x40
+    // "low_gravity_lon": the lowGrav flag is set below it.
     f32 lowGravLon;     // offset 0x44
+    // Targets freeze past this player distance: race length - "freeze_orbit_lon" ('L': lap lengths).
     f32 freezeLon;      // offset 0x48
+    // "hold_cycle_when_deviant": the role's cycle waits while diff is outside min_lon..max_lon.
     u8 holdCycle;       // offset 0x4C
+    // "track_player_speed": scale sf by the player's speed ratio.
     u8 trackSpeed;      // offset 0x4D
+    // "turbo_tap_enabled": AI boost also needs airborne_start over a frame old.
     u8 turboTap;        // offset 0x4E
+    // "turbo_enabled_throttle": the AI boosts only with more throttle than this.
     f32 throttle;       // offset 0x50
+    // Difficulty "orbit_speed_adjust", added to sf.
     f32 speedAdjust;    // offset 0x54
+    // Difficulty "orbit_player_dist_adjust", added to every distance to the player.
     f32 distAdjust;     // offset 0x58
+    // "turtle_enable_time": with less time left, turtle mode may start.
     f32 turtleTime;     // offset 0x5C
+    // "turtle_player_speed_mph" times 4/9: the player speed assumed to reach the finish.
     f32 turtleSpeed;    // offset 0x60
+    // "speedboost_plon": extra sf when at max_sf and farther behind than this.
     f32 boostLon;       // offset 0x64
+    // "rj_plon": farther behind than this, a fast AI truck gets an extra push.
     f32 rjLon;          // offset 0x68
 };
 
@@ -159,18 +186,29 @@ struct OrbitCarState {
     }
     s32 id;          // offset 0x0
     bool human;      // offset 0x4
+    // Inside the close range at the last speed factor update; never read.
     u8 close;        // offset 0x5
+    // The speed factor ramp.
     Ramp sf;         // offset 0x8
+    // gOrbitTime of the next speed factor update.
     f32 setTime;     // offset 0x1C
+    // No racing line switch before this gOrbitTime.
     f32 laneTime;    // offset 0x20
     f32 factor;      // offset 0x24
+    // Along the track from the player (negative behind), plus distAdjust.
     f32 dist;        // offset 0x28
+    // Near the finish the role target is replaced by frozenDist.
     u8 frozen;       // offset 0x2C
     f32 frozenDist;  // offset 0x30
+    // 0 to 1 blend into the crazy line.
     Ramp lane;       // offset 0x34
+    // Side to side offset of the crazy line.
     Osc wander;      // offset 0x48
+    // 0 when none; human cars never take one.
     Role* role;      // offset 0x58
+    // Farther than suicide_lon ahead of target; changes obstacle steering.
     u8 suicide;      // offset 0x5C
+    // Farther than park_lon ahead of target; park_lon ships as 99999, so in effect never.
     u8 park;         // offset 0x5D
     u8 infTurbo;     // offset 0x5E
     u8 tree;         // offset 0x5F

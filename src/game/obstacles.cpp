@@ -635,7 +635,9 @@ struct HitVisit : VVisit {
         extra = extra_;
     }
     virtual void Visit(Obstacle* obstacle);
+    // The hit velocity; each linked obstacle gets 5 times it.
     RVec3 v;
+    // The hit point, moved 80% of the way to each linked obstacle.
     RVec3 at;
     s32 force;
     void* extra;
@@ -999,7 +1001,9 @@ void AttachHitch(Hitch* hitch, const RVec3* a, RigidBody* other, const RVec3* b,
 
 
 static const struct {
+    // A hitch this short or shorter gets no damping.
     f32 value;
+    // Never read.
     u32 reserved;
 } MinJointLength = {0.001f, 0};
 

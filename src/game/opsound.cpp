@@ -70,13 +70,16 @@ public:
         }
     }
 
+    // The values sound.lyt edits; only the uncalled RunOptionsScreen leads to this screen.
     f32* fx;          // offset 0x18
     f32* music;       // offset 0x1C
     s32* quality;     // offset 0x20
     s32* mixer;       // offset 0x24
     char* mixerName;  // offset 0x28
     f32* announcer;   // offset 0x2C
+    // Watched by Enter; Changed never applies it.
     f32* tire;        // offset 0x30
+    // Watched by Enter; Changed never applies it.
     f32* video;       // offset 0x34
     GameSound* sound;     // offset 0x38: always 0, nothing sets it
 };
