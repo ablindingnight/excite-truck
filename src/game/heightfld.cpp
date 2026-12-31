@@ -30,6 +30,7 @@
 struct GTile {
     f32 base;        // offset 0x0
     f32 scale;       // offset 0x4
+    // Returns a writable sample in a tile's 32 by 32 height grid for byte swapping at load time.
     u16& At(int i, int j) { return h[i][j]; }
     u16 h[32][32];   // offset 0x8
     s32 x;           // offset 0x808
@@ -42,6 +43,7 @@ struct GTile {
 struct GLayer {
     f32 base;        // offset 0x0
     f32 scale;       // offset 0x4
+    // Gives the loader a reference to one 16-bit morph layer sample so it can swap the bytes in place.
     u16& At(int i, int j) { return h[i][j]; }
     u16 h[32][32];   // offset 0x8
     s32 weight;      // offset 0x808
@@ -123,6 +125,7 @@ inline GTile* GroundHeader::TileAt(int tx, int tz) {
 
 int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, s16* unused);
 
+// Reads an unscaled tile sample at local X and Z. Normal calculation also reads its neighbors before adding morphs.
 static inline u16 TileH(const GTile* t, int local_x, int local_z) { return t->h[local_x][local_z]; }
 
 // Height (and material, if mat is given) at grid point (x, z): the fake heightfield on untiled ground, else the tile's
@@ -378,6 +381,7 @@ GroundHeader* LoadGroundHeader(void) {
     return g;
 }
 
+// Releases the track.gnd resource when track cleanup calls the height header release hook.
 void ReleaseHeightHeader(void* p) { ReleaseResource(p); }
 
 
@@ -423,6 +427,7 @@ GroundHeader* GenerateHeightField(void) {
     return g;
 }
 
+// Unused fake terrain cleanup would delete the ground header allocated by GenerateHeightField.
 void DeleteHeightHeader(void* p) { delete (GroundHeader*)p; }
 
 // Loads gTrackGround from "track.gnd" with the release FreeTrackHeightfield uses, then the surface types;
@@ -441,6 +446,7 @@ void load_ground(int fake) {
     LoadSurfaceTypes();
 }
 
+// Empty hook after track resource queuing. It makes no separate heightfield request.
 void QueueTrackHeightfield(void) {}
 
 // Undoes load_ground: frees the fake height data if any, releases gTrackGround the way it was loaded and resets the
@@ -457,8 +463,10 @@ void FreeTrackHeightfield(void) {
     ResetSurfaceTypes();
 }
 
+// Loads track.gnd and surface types at world startup. The only caller passes zero, leaving fake terrain unused.
 void HeightfieldBegin(int fake) { load_ground(fake); }
 
+// Empty world shutdown hook. Track resource cleanup releases the heightfield separately.
 void HeightfieldEnd(void) {}
 
 // Projects the point in onto the ground: out gets in's x and z with the spline height there, plus the normal and mat
@@ -486,14 +494,19 @@ f32 GetTerrainCarLightScale(s16, f32, f32) {
     return 1.0f;
 } // carbody passes (surface flags, x, z); the game ignores them
 
+// Stores one terrain morph weight for ground height queries and registered object height adjustments.
 void SetHeightMorphWeight(int i, f32 w) { gHeightMorphWeights[i] = w; }
 
+// Stores zero on reset or the weight change times the physics frame rate for terrain vertical speed.
 void SetHeightMorphSpeed(int i, f32 w) { gHeightMorphSpeeds[i] = w; }
 
+// Unused. The chunk disable flag stays clear. With no chunks the game draws far models instead of calling this.
 void OnHeightfieldFallback(int) {}
 
+// Resets the registration count so the new world's first terrain height adjustment starts at slot zero.
 void ResetHeightDeforms(void) { gHeightDeformCount[0] = 0; }
 
+// Ends terrain height updates for the old world by clearing the count without writing to the registered heights.
 void ClearHeightDeforms(void) { gHeightDeformCount[0] = 0; }
 
 // Returns the ground height at world X and Z, or -1000 if the height query fails.

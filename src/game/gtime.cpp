@@ -25,6 +25,7 @@ void CheckTimePrecisionReset(void) {
     }
 }
 
+// Converts the cached millisecond difference since the current game time base to seconds.
 f32 GetElapsedSeconds(void) { return (gTimeNow - gTimeBase) / 1000.0f; }
 
 // Sets the time base to the current millisecond reading and calls UpdateGlobalTime.
@@ -33,6 +34,7 @@ void ResetGTime(void) {
     UpdateGlobalTime();
 }
 
+// Pauses cached clock updates on leaving a non-dialog window. ResumeGameTime adjusts the base and restarts them.
 void PauseGameTime(void) { gGameTimePaused = 1; }
 
 // Unpauses gTime (RunWindow calls it as a window with sound opens): gTimeBase moves on by the time since the last

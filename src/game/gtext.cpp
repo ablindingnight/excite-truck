@@ -60,6 +60,7 @@ struct EscSeq {
     u8 takeColor;      // offset 0x14
     f32 postspace;     // offset 0x18
 
+    // Returns the escape name matched after a backslash when measuring text or drawing inline art.
     const char* Name(void) const { return name; }
 };
 
@@ -162,6 +163,7 @@ void EndGTextDraw(void);
 void DrawGlyphQuad(GTextFont* font, int codepoint, f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1);
 
 
+// DrawActiveGameMode calls this around the track music draw. Both calls return zero and change no text state.
 int SwapTextDrawState(int) { return 0; }
 
 // The index of the tracked font of that name (case ignored), or -1.
@@ -270,6 +272,7 @@ void DrawEscArtQueue(const ValMatrix* xform) {
     gEscArtQueue.count = 0;
 }
 
+// Discards inline art queued by the outline pass so only the main text pass draws it.
 void ClearEscArtQueue(void) { gEscArtQueue.count = 0; }
 
 // If text starts with '\' and a known escape name, queues its picture h times its scale tall at x, y, z (centred
@@ -576,8 +579,10 @@ void ReleaseGTextFont(GTextFont* font) {
     ForgetFontEntry(font);
 }
 
+// Sets outline RGB for immediate draws and newly queued text. The text color supplies alpha.
 void SetOutlineColor(u32 color) { gOutlineColor = color; }
 
+// Resets the outline to the default black after a temporary color change.
 void SetDefaultOutlineColor(void) { gOutlineColor = gDefaultOutlineColor; }
 
 // Like EscAdv, for the text at index i: gives the escape's advance in adv and returns its length, else 0.
@@ -634,8 +639,10 @@ f32 CalculateTextWidth(GTextFont* font, const char* text, f32 xs) {
     return (w + gaps) * GetTopUIContext()->scale;
 }
 
+// Returns the font's unscaled height for text layout and sizing.
 int GetGTextFontHeight(GTextFont* font) { return font->height; }
 
+// Unused. Baseline alignment would read the font ascent for style bounds and height, but no US style selects it.
 int GetGTextFontAscent(GTextFont* font) { return font->ascent; }
 
 // Stores the text transform and selects warped drawing, or normal drawing for a null transform.
@@ -822,6 +829,7 @@ void DrawVerticalText(const char* text, GTextFont* font, u32 color, int align, f
     }
 }
 
+// Unused. No dialog host call reaches ShowMsg, which would draw progress dots in white at scale 1 and depth zero.
 void gTextDraw(const char* text, GTextFont* font, f32 x, f32 y) { DrawTextScaled1(text, font, -1, 9, x, y, 0.0f); }
 
 // Draws the text (not empty) at scale 1 in the color, outlined when the font has an outline font.
@@ -929,6 +937,7 @@ void BeginFont2D(GTextFont* font, u32 color) {
     Begin2DDraw(font->tex);
 }
 
+// Ends the textured pass after an immediate text run, including each outline or vertical text pass.
 void EndGTextDraw(void) { EndTexturedDraw(); }
 
 // Draws one glyph turned a quarter turn, for vertical text (u runs along y, v along x), with z0 along its y0 edge and
@@ -1017,8 +1026,10 @@ void FreeIngameText(void) {
     gIngameTextBuffer = NULL;
 }
 
+// Checks for allocated text storage, even when the queue contains no strings.
 int HasTextBuffer(void) { return gIngameTextBuffer != NULL; }
 
+// Records UI text begin and end in a flag that nothing reads in this build.
 void SetGTextDrawing(u8 drawing) { gGTextDrawing = drawing; }
 
 // Queues text for the in-game text pass (drawing the queue first when it is full): up to 63 bytes with its colour,
@@ -1060,6 +1071,7 @@ int GetQueuedTextLength(void) {
     return total;
 }
 
+// Returns a queued string for strlen. The flush ignores the result and scans the bytes directly.
 static inline const char* ItemText(TextItem*& items, int idx) { return items[idx].text; }
 
 // Draws and empties the in-game text queue (QueueText when it is full, FlushDashDrawing, EndUITextDraw): first in
@@ -1137,6 +1149,7 @@ void FlushIngameText(void) {
     gIngameText.count = 0;
 }
 
+// Drops queued dashboard text without drawing it or freeing the text buffer.
 void ClearIngameText(void) { gIngameText.count = 0; }
 
 // Formats text with unchecked vsprintf (127 bytes plus a terminator fit) and draws it with the

@@ -32,14 +32,18 @@ struct gxStamp {
     u8* runs;         // offset 0x818
 };
 
+// Unused. Returns the signed format for point, copy and alpha blit panics. The game uses supported formats.
 static inline s8 gxFmt(const gxCanvas* c) { return c->fmt; }
 // Formats other than 5 and 6 are 16-bit, 2 bytes a pixel; format 5 is 32-bit, 4 bytes (gxBpp).
 static inline int gxIs16(s8 fmt) { return fmt != 5 && fmt != 6; }
+// Returns bytes per pixel for window storage. Mode 2 uses format 4 and gets two bytes. Format 5 would get four.
 static inline int gxBpp(s8 fmt) { return fmt == 5 ? 4 : 2; }
 
 // 5-5-5 and 5-6-5 packers; gxColor puts the 565 value in the high half of a color and the 555 value in the low half.
 static inline u16 gxPack555(int r, int g, int b) { return ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3); }
+// Packs the high five red, six green and five blue bits into a 16-bit RGB565 color.
 static inline u16 gxPack565(int r, int g, int b) { return ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | ((b & 0xF8) >> 3); }
+// Packs one color both ways, for the 16 palette constants below: format 4 takes the high RGB565 half, format 3 the low.
 static inline u32 gxColor(u32 r, u32 g, u32 b) { return (gxPack565(r, g, b) << 16) | gxPack555(r, g, b); }
 extern const u32 gColorBlack = gxColor(0, 0, 0);
 extern const u32 gColorDarkBlue = gxColor(0, 0, 0xFF);  // second, the dark blue place; full blue like gColorBlue
@@ -132,6 +136,7 @@ gxCanvas* gxCanvasGet(const char* name) {
     return c;
 }
 
+// Unused canvas resource cleanup would release the reference held by a window or a CVS image.
 void ReleaseCanvas(gxCanvas* c) { ReleaseResource(c); }
 
 // Set the clip rectangle, held inside the canvas.
@@ -160,6 +165,7 @@ gxCanvas* SetCurrentCanvas(gxCanvas* c) {
 // Address of a pixel in a 16-bit canvas (the stride is in bytes).
 u16* GetCanvasPixel16(gxCanvas* c, int x, int y) { return (u16*)((u8*)c->data + x * 2 + c->stride * y); }
 
+// Unused 32-bit canvas paths would locate a pixel by row stride and four bytes per column without clipping.
 u32* GetCanvasPixel32(gxCanvas* c, int x, int y) { return (u32*)((u8*)c->data + x * 4 + c->stride * y); }
 
 // Clip a rectangle to the canvas clip rect in place; returns 0 when nothing is left.
@@ -959,8 +965,10 @@ void DrawDebugText(int x, int y, const char* str, u32 color) {
     }
 }
 
+// Counts eight pixels per byte for a missing font. Style bounds measure "X" this way. The prefix fallback is unused.
 int GetDebugTextWidth(const char* str) { return strlen(str) * 8; }
 
+// Unused null-font ascent fallback returns the debug glyph height of eight pixels.
 int GetDebugTextHeight(void) { return 8; }
 
 // Empty in the game: debug text draws nothing.

@@ -746,6 +746,7 @@ void BuildVisibleGround(const ValMatrix* cam) {
     }
 }
 
+// Builds visible terrain using the camera of the view currently being drawn.
 void BuildGroundForCurrentView(void) { BuildVisibleGround(GetViewCamera(-1)); }
 
 // Draws the car screen's ground layers, trees and placed objects, then clears
@@ -862,10 +863,14 @@ int IsOverWater(const ValVec3& p) {
     return 0;
 }
 
+// Runs the ground sky pass for US tracks, including lightning and the sun flare direction update.
 void DrawGroundSky(void) { SkyDraw(); }
 
+// Unused editor getter for the layer protected from painting (-1 if none). IsOverWater reads the field directly.
 s32 GetWaterLayer(void) { return waterLayer; }
 
+// Reports whether swlmap.tex was found at ground setup. US tracks lack it, so this returns false.
 int HasSwlmap(void) { return gHasSwellMap; }
 
+// Returns the cached crystal flag for ground merging and rendering. Only hugh_test.trk sets it in umat.val.
 int IsCrystalMode(void) { return crystalMode; }

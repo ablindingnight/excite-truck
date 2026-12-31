@@ -190,6 +190,7 @@ struct VisTests {
 };
 
 struct PointLight {
+    // Empty constructor for the seven global point lights. Their count stays zero, so the lighting loop skips them.
     PointLight(void) {}
     ValVec3 pos;    // offset 0x0
     GXColor color;  // offset 0xC
@@ -334,6 +335,7 @@ GXColor CreateGXColor(u8 r, u8 g, u8 b, u8 a) {
     return c;
 }
 
+// Unpacks a packed ARGB word into GX red, green, blue and alpha bytes.
 GXColor ConvertArgbToGxColor(u32 argb) { return CreateGXColor(argb >> 16, argb >> 8, argb, argb >> 24); }
 
 // Makes the external frame buffer (2 bytes a pixel, the render mode's frame buffer width by external height; its
@@ -397,6 +399,7 @@ int ResetDisplayAndFlush(int reset, int) {
     return 0;
 }
 
+// GX draw completion sets the flag polled by FinishGxFrame. Draw sync token 1 clears it.
 void OnGxDrawDone(void) { gGxDrawDone = 1; }
 
 // For OnGxDrawSync: token 1 (BeginGxFrame) starts the draw timer and clears gGxDrawDone; 2 (FinishGxFrame) stores the
@@ -518,6 +521,7 @@ void SetGpHangMetrics(int on) {
     }
 }
 
+// Enables the GPU performance counters and register settings used for hang checks at context startup.
 void EnableGpHangMetrics(void) { SetGpHangMetrics(1); }
 
 // The video pre-retrace callback: checks for a graphics hang (warning at retrace 4000) and counts retraces. From the
@@ -602,6 +606,7 @@ void RegisterGxResetOnce(void) {
     }
 }
 
+// Empty reset hook between clearing the retrace count and copying the display to the frame buffer.
 void OnGxReset(void) {}
 
 // Sets the alpha reference to 0 and the alpha test to pass above 0.
@@ -611,8 +616,10 @@ void ResetAlphaCompare(void) {
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_OR, GX_NEVER, 0);
 }
 
+// Ignores the index from video mode entry 2. GX selects its render mode separately.
 void SetGxVideoModeIndex(u32) {}
 
+// Empty final video shutdown hook called after the texture list is released.
 void ShutdownGxVideo(void) {}
 
 // Starts video and GX: the TV mode and frame buffer, "gc:dyndata" in MEM2, the light sets and the 3 MB FIFO, vertex
@@ -682,8 +689,10 @@ void InitializeGraphicsSystem(void) {
     VIFlush();
 }
 
+// Empty constructor for 2048 slots. AddLightSet copies the supplied matrix and current lighting into a free slot.
 inline GXLightSet::GXLightSet(void) {}
 
+// Tests for a current external frame buffer so disc error handling can decide whether to start video.
 int HasCurrentFrameBuffer(void) { return gExternalFrameBuffer.cur != 0; }
 
 
@@ -876,8 +885,10 @@ void ResetGraphicsState(void) {
     gGxFrameInProgress = 0;
 }
 
+// Marks every render flag dirty for the next state update outside the shadow alpha pass.
 void DirtyAllGxState(void) { gGxDirtyBits = -1; }
 
+// Replaces the pending GX render flags. The state update compares them with the last applied flags.
 void SetGxRenderFlags(u32 flags) { gGxRenderFlags = flags; }
 
 // Takes size bytes (rounded up to 32) from the dynamic data buffer; when 0x177000 would be passed it starts again at
@@ -893,8 +904,10 @@ void* AllocDynData(u32 size) {
     return gDynData;
 }
 
+// Allocates 0x3000 ground positions from the wrapping draw buffer. Sizes round up to a multiple of 32 bytes.
 void* AllocFrameData(u32 size) { return AllocDynData(size); }
 
+// Stores the low 16 bits of the requested blend mode for the next render state update.
 void SetBlendMode(u32 blend) { gGxBlendMode = blend; }
 
 // Stores the fog RGB with zero alpha and marks the fog state dirty.
@@ -1007,6 +1020,7 @@ void SetGxCamera(const ValMatrix* cam) {
     ScaleVector(&gGxCameraSide, gGxCameraSide, inv);
 }
 
+// Caches the ambient texture pointer during environment map updates and clears it at teardown.
 void SetGxAmbientMap(GXTex* p) { gGxAmbientMap = p; }
 
 // Stores the view and the current light state as a light set and returns its number plus 1; 0 when there are already
@@ -1087,6 +1101,7 @@ void SetScreenshotTiles(s32 tx, s32 ty, u8 raw) {
 
 // C name: still an address name (fn_XXXXXXXX); it can switch once it has a real name.
 extern "C" {
+// Writes a flag around race frame presentation and mapped dialogs. Nothing reads it in this build.
 void fn_802D08C4(u8 on) { lbl_8055FD78 = on; }
 }
 
@@ -1134,6 +1149,7 @@ void WriteTgaHeader(s32 fd, int w, int h) {
     WriteFileData(fd, &hdr, sizeof(hdr));
 }
 
+// Unused empty screenshot hook for a running capture with a negative tile index.
 void gxEndScreenshot(void) {}
 
 int gScreenshotFile = -1;  // screenshot file
@@ -1732,6 +1748,7 @@ void SetupChannelOne(void) {
     ResetSpecularTevSwap();
 }
 
+// Outside the shadow alpha pass, compares all texture state bytes to decide whether to repeat setup.
 static inline bool TexChanged(void) { return memcmp(&gGxAppliedTexState, &gGxTexState, sizeof(TexState)) != 0; }
 
 // When gGxTexState differs from the last applied copy (not during the shadow alpha pass), undoes the old TEV setup
@@ -1793,8 +1810,10 @@ void ApplyGxTexState(void) {
     UpdateModelViewMatrix();
 }
 
+// Returns the current light direction by address for shadow volume extrusion in model space.
 ValVec3* GetGxLightDir(void) { return &gGxLight.state.dir; }
 
+// Returns the active video mode for sizing the glare buffer and setting the HOME menu viewport and scissor.
 GXRenderModeObj* GetGxRenderMode(void) { return gRenderMode; }
 
 // Works out the inverse of the camera's matrix (its transpose, and the position turned and negated) and selects
@@ -1822,6 +1841,7 @@ void LoadGxPositionMatrix(const ValMatrix* m, int slot) {
     GXLoadPosMtxImm(gGxPositionMatrix, (u32)(slot * 3));
 }
 
+// Loads an unbatched ground model's transform relative to the camera into GX position matrix slot zero.
 void LoadGxPosMtx0(const ValMatrix* m) { LoadGxPositionMatrix(m, 0); }
 
 // Waits for the drawing to be done, gives the external frame buffer's size and holds it.
@@ -1847,6 +1867,7 @@ void UpdateFrameBuffer(void) {
     gExternalFrameBuffer.cur = gExternalFrameBuffer.buf;
 }
 
+// Sets or clears mask 0x10 in the pending render flags to control alpha writes without changing the other flags.
 void SetGxAlphaUpdate(int on) { gGxRenderFlags = on ? gGxRenderFlags | 0x10 : gGxRenderFlags & ~0x10; }
 
 // Saves the destination alpha and enables it in GX with the supplied value, even for zero.
@@ -1861,14 +1882,19 @@ void SetHalfIndTexMtx(void) {
     GXSetIndTexMtx(GX_ITM_0, m, 1);
 }
 
+// Stores the elevation-selected sky texture for indirect sampling on unit 5, or clears the pointer at teardown.
 void SetBoundEnvMapTex(GXTex* p) { gBoundEnvMapTex = p; }
 
+// Returns the ambient map's GX texture object for texture unit 7 in the indirect environment pass.
 GXTexObj* GetAmbientMapTexObj(void) { return &gGxAmbientMap->obj; }
 
+// Returns the bound environment map's GX texture object for the environment sample on texture unit 6.
 GXTexObj* GetEnvMapTexObj(void) { return &gBoundEnvMap->obj; }
 
+// Supplies unit 6 with the environment map for the non-additive three-stage path with separate base alpha.
 GXTexObj* gxGetThreeStageEnvMap(void) { return GetEnvMapTexObj(); }
 
+// Supplies unit 6 with the environment map for the non-additive two-stage path without separate base alpha.
 GXTexObj* gxGetTwoStageEnvMap(void) { return GetEnvMapTexObj(); }
 
 // Sets the indirect texture matrix and returns the GX texture object in the bound environment map.
@@ -1877,12 +1903,16 @@ GXTexObj* PrepareIndirectEnvMapTexture(void) {
     return &gBoundEnvMapTex->obj;
 }
 
+// Sets indirect matrix 0 and returns the sky map for unit 5 of the ambient environment pass.
 GXTexObj* gxPrepareAmbientIndirectMap(void) { return PrepareIndirectEnvMapTexture(); }
 
+// Prepares indirect matrix 0 and supplies the sky texture on unit 5 for the two-stage environment pass.
 GXTexObj* gxPrepareTwoStageIndirectMap(void) { return PrepareIndirectEnvMapTexture(); }
 
+// Prepares indirect matrix 0 and supplies the sky texture on unit 5 for the three-stage environment pass.
 GXTexObj* gxPrepareThreeStageIndirectMap(void) { return PrepareIndirectEnvMapTexture(); }
 
+// Unused envA path would return the alternate texture object for unit 7. Its texture pointer is never set.
 GXTexObj* gxGetEnvATexture(void) { return &gGxEnvATexture->obj; }
 
 // Applies the blend mode and notes it as the applied one.
@@ -2066,6 +2096,7 @@ VisTest* AllocateVisibilityTest(void*, f32 rate) {
     return t;
 }
 
+// Marks the sun sprite's visibility test slot free for reuse without deleting the pooled object.
 void FreeVisTest(VisTest* t) { t->used = 0; }
 
 // Queues a depth test of screen point p for ResolveVisTests when there is room (off screen, clears hit), eases
@@ -2093,6 +2124,7 @@ int UpdateVisTest(VisTest* t, const ValVec3* p) {
     return t->vis >= 2.0f / 255.0f;
 }
 
+// Empty hook for a visible sun in a single view. Draw sync token 2 resolves queued depth tests separately.
 void DrawVisibilityTest(void*) {}
 
 // Draws a quad whose corners are c plus or minus r * a and c plus or minus r * b (a diamond), with the color's alpha
@@ -2120,10 +2152,13 @@ void ClearGxFogRange(void) {
     gGxFog.dirty = 1;
 }
 
+// Selects texture matrix 0 for the first texture coordinate during the three surf wave draws.
 void EnableTextureMatrix(void) { gGxTexState.texMtx = 1; }
 
+// Switches the first texture coordinate back to the identity after drawing the surf waves.
 void DisableTextureMatrix(void) { gGxTexState.texMtx = 0; }
 
+// Loads a 2-by-4 texture matrix into the GX slot numbered 0x1E plus three times the supplied index.
 void LoadTextureMatrix(int i, const f32 m[2][4]) { GXLoadTexMtxImm(m, (u32)(i * 3 + 0x1E), GX_MTX_2x4); }
 
 // Reports the first overflow and every 64th after it, counts it and clears the overflow and the break point.
@@ -2145,6 +2180,7 @@ void SetIndirectTexture(GXTex* tex, f32 u, f32 v, int scale) {
     GXSetIndTexMtx(GX_ITM_0, m, (s8)scale);
 }
 
+// Clears the indirect flag if ripples ran. EndWaterMaterial disables indirect stages and resets stage 0 to direct.
 void ClearIndirectTexture(void) { gGxTexState.ind = 0; }
 
 // Sets the scanline effect, and clears the blink and the retraces since the flip.
@@ -2155,11 +2191,14 @@ void SetScanlineEffect(u8 on) {
     gGxBlink.pending = 0;
 }
 
+// Tests for a nonnegative screenshot tile. No shipped input starts tiled capture, so this stays false.
 int IsTakingScreenshot(void) { return gScreenshotTile >= 0; }
 
+// Selects no blending on a tree texture change during single-view environment capture in mode 2.
 void SetGxBlendMode(u16 blend) { gGxBlendMode = blend; }
 
 // Two unused functions that use the SimpleHeap class (as tevbink.cpp does): the game keeps the
 // strings of their inline methods although the functions themselves are stripped.
 static void HeapDelete(SimpleHeap* h) { delete h; }
+// Unused wrapper forwards a byte count to SimpleHeap's aligned best-fit allocator and returns its result.
 static void* HeapAlloc(SimpleHeap* h, u32 n) { return h->Alloc(n); }
