@@ -40,11 +40,17 @@ struct ActZone {
         MemFreeType1(bound);
         bound = 0;
     }
+    // Unused: no shipped event has an "actzone". Ends of the longest edge of the bound's first 3 points, on the ground.
     ZoneVec3 pt[2];    // offset 0x0
+    // Unused: the "bound" child's points; a car inside it on lap or later fires seq.
     Bound* bound;  // offset 0x18
+    // Unused: the "act_seq" sequence, started with rumble at the midpoint of pt.
     ActionSequence* seq;       // offset 0x1C
+    // Unused: "lap" (default 0): the car's lap must be at least this.
     s32 lap;       // offset 0x20
+    // Unused: set once seq has started; Start and Restart clear it.
     u8 done;       // offset 0x24
+    // Unused: "should_draw" (default 1): a green glow marks pt until done.
     u8 draw;       // offset 0x25
 };
 
@@ -58,7 +64,9 @@ public:
     virtual void Start(void);
     virtual void Restart(void);
     virtual void Step(void);
+    // Always empty: no shipped event has an "actzone" entry. Start fills it without checking the cap of 64.
     FixedSimpleArray<ActZone, 64> zones;  // offset 0x8
+    // Draws nothing: zones is always empty.
     Glow glow;                    // offset 0xA14
 };
 

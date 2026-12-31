@@ -539,11 +539,14 @@ void ResetTevEnvMapModulation(void) {
 // One open movie: Bink stream, name ("video/<name>.bik"), loop flag (stored, never read), frame clock in
 // milliseconds, video textures.
 struct BinkMovie {
+    // 0x10011001 from CreateBinkMovie; never read (CheckBinkMovie just returns the movie).
     u32 magic;        // offset 0x0
+    // Null while the file is not open; UpdateBinkMovie closes it on error and retries the open every update.
     StreamPlayer* bink;        // offset 0x4
     char name[0x40];  // offset 0x8
     u8 loop;          // offset 0x48
     u8 pad49[3];
+    // Frame clock, ms: over 30 behind, steps 32 and the frame advances (not under HOME); over 150, set to now - 32.
     s32 time;         // offset 0x4C
     Video video;      // offset 0x50
 };

@@ -29,21 +29,29 @@ struct Sw2Shape {
     // Unused: 4 draws a quad, anything else a triangle.
     u8 numPts;      // offset 0x2
     u8 pad;         // offset 0x3
+    // Unused: ARGB, then put through the item's colour transform.
     u32 color;      // offset 0x4
+    // Unused: corner x, y before the item's matrix; all 4 are byte-swapped, the first numPts drawn.
     f32 pts[4][2];  // offset 0x8
 };
 
 struct Sw2Cxform {
+    // Unused: R, G, B, A multipliers; 127 keeps a channel about as it was (channel * mul * 2 / 255).
     s8 mul[4];  // offset 0x0
+    // Unused: R, G, B, A offsets, added doubled after the multiply, then clamped to a byte.
     s8 add[4];  // offset 0x4
 };
 
 struct Sw2Item {
+    // Unused: index into the file's shapes.
     u16 shape;  // offset 0x0
+    // Unused: index into the file's colour transforms.
     u16 cxform; // offset 0x2
+    // Unused: 2x3 matrix: x' = x*m[0] + y*m[2] + m[4], y' = x*m[1] + y*m[3] + m[5], in 640x480 space, y down.
     f32 m[6];   // offset 0x4
 };
 
+// Unused: a frame of count items, drawn in order; LoadFile rebases items, and extra when nonzero; nothing reads extra.
 struct Sw2Frame {
     u16 count;      // offset 0x0
     void* extra;    // offset 0x4
@@ -51,12 +59,19 @@ struct Sw2Frame {
 };
 
 struct Sw2 {
+    // Unused: frames per second; Update steps a frame once 1000 / fps ms (integer) have passed.
     u32 fps;                // offset 0x0
+    // Unused: DrawFrame wraps the frame number by it; Load sets last to numFrames - 1.
     u32 numFrames;          // offset 0x4
+    // Unused: entries in textures; Load fills their handles and Unload forgets them.
     u32 numTextures;        // offset 0x8
+    // Unused: entries in shapes; only LoadFile's byte swap reads it.
     u32 numShapes;          // offset 0xC
+    // Unused: byte-swapped at load; nothing reads it.
     u32 unk10;              // offset 0x10
+    // Unused: like unk10, only byte-swapped at load.
     u32 unk14;              // offset 0x14
+    // Unused: the texture, shape, colour transform and frame tables; LoadFile rebases each from a file offset.
     Sw2Texture* textures;   // offset 0x18
     Sw2Shape* shapes;       // offset 0x1C
     Sw2Cxform* cxforms;     // offset 0x20

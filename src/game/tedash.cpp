@@ -59,24 +59,35 @@ struct UMat;
 #include "game/stub13.h"
 
 struct Brush {
+    // Unused: .tga file name without its extension; "-BAD" is added when the file gave no pixels.
     char name[0x20];  // offset 0x0
+    // Unused: width in cells, each side capped at 16 when w * h is over 256; ApplyTerrainBrush skips 0.
     u32 w;            // offset 0x20
+    // Unused: height in cells; capped as w is, and swapped with w when RotateCurrentBrush turns the brush.
     u32 h;            // offset 0x24
+    // Unused: one level per cell, row by row (y * w + x), from BrushLevel; Sample blends them.
     u8 data[0x100];   // offset 0x28
 
     int Sample(u32 i, u32 j, u32 k) const;
 };
 
 struct Stat {
+    // AddTedashStat fills it (gmat, objplace, tree, xlobj); only the terrain editor, never opened, draws it.
     char name[0x20];  // offset 0x0
+    // The counter to show, such as gTreesDrawn; read only by the unopened terrain editor's stats.
     u32* value;       // offset 0x20
+    // Stays 0: only the terrain editor's stats draw raises it to the largest value seen.
     u32 peak;         // offset 0x24
 };
 
 struct Cursor {
+    // Unused: the latest cursor event scaled to 640x480; op 8 when none came. Nothing queues cursor events.
     CursorState s;        // offset 0x0
+    // Unused: name of the text element last clicked; emptied once cursor flag 1 clears.
     char clicked[0x20];   // offset 0x14
+    // Element under the cursor; set only in the terrain editor, so CanFlyCameraFromTedash always allows edge pans.
     char hover[0x20];     // offset 0x34
+    // Unused: the cursor at the last click or drag step; a drag moves by s.x - prev.x.
     CursorState prev;     // offset 0x54
 };
 
@@ -90,19 +101,27 @@ struct Cooldown {
     static f32 Now(void);
     int Waiting(void) { return Now() - period < last; }
     void Reset(void) { last = Now(); }
+    // Unused: Now() in seconds at the last Reset; -100 so it starts out not waiting.
     f32 last;    // offset 0x0
+    // Unused: seconds: kTeDashTwo for the two list timers, 5 for the brush rescan, 0.05 for painting.
     f32 period;  // offset 0x4
 };
 
 struct DashCmd {
+    // Unused: the text element this command answers to; null leaves it to pred.
     const char* name;
+    // Unused: else a test of the element's name.
     int (*pred)(const char* name);
+    // Unused: called with the element's name for the first command that matches.
     void (*fn)(const char* name);
 };
 
 struct Cmd2 {
+    // Unused: the clicked element this drag command answers to; null leaves it to pred.
     const char* name;
+    // Unused: else a test of the clicked element's name.
     int (*pred)(const char* name);
+    // Unused: gets the cursor's x move and the clicked name; nonzero moves the drag start (prev) to the cursor.
     int (*fn)(int d, const char* name);
 };
 

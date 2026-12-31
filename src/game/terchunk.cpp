@@ -33,12 +33,16 @@ struct BoneCmd;
 // CarInfo: game/carinfo.h.
 
 struct TerrainChunk {
+    // Unused: "chunk<i>" from terchunk.val; the nearest one to the camera centres the drawn window.
     ValV3 pos;     // offset 0x0
+    // Unused: the pooled slot for "trk<i>.mo0", requested while the chunk is in the window.
     ModelSlot* slot;  // offset 0xC
 };
 
 struct VisibleList {
+    // Unused: model instances DrawTerChunks drew this frame, for DrawVisibleTerChunks' scrolling pass.
     s32 insts[0x20];  // offset 0x0
+    // Always 0: reset each DrawTerChunks, and no chunk is ever drawn (terchunk.val counts are all 0).
     u32 count;        // offset 0x80
 };
 

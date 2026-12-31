@@ -8,6 +8,7 @@
 struct Tire {
     Tire(void) {}
     u8 pad0[0x50];
+    // Only zeroed by InitializeTireList; nothing else uses the tire pool.
     s32 f50;  // offset 0x50
     u8 pad54[0x64 - 0x54];
 };

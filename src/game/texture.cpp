@@ -34,29 +34,43 @@ struct TTHeader {
     u8 format;    // offset 0x5 (low 7 bits: the format, see TexFormat in drtex.h; 0x80: fixed up)
     u8 wrap;      // offset 0x6 (bit 0 S repeat, bit 1 T repeat)
     u8 zmode;     // offset 0x7 (z mode: bit 0 test, bit 1 write; 7 also draws in two passes)
+    // Draw-order band for unsorted surfaces (high byte of the node priority); 5 or 6 on most disc textures.
     u8 prio;      // offset 0x8
+    // Order within prio's band (low byte); 50 on 2,679 of the 2,733 disc textures.
     u8 prio2;     // offset 0x9
+    // Alpha compare reference for drawing; 0 on 2,463 of the 2,733 disc textures, mostly 192, 50 or 200 on the rest.
     u8 alpha_ref;      // offset 0xA
     u8 texFlags;  // offset 0xB (bit 0 desc flag 1, bit 1 linear filtering (else nearest), bit 2 no dst alpha)
+    // Blend factors (src << 8 | dst, blendpair.h), not a z hint: on disc alpha, none, add or src-alpha/zero.
     u16 zhint;    // offset 0xC
     u8 padE[6];
+    // A file offset of the picture until FixupTextureHeader makes it a pointer; 0 for render targets.
     u32 data;     // offset 0x14
 };
 
 // One texture table entry (0x4C).
 
 struct TexListEntry {
+    // Holders; 0 marks a free slot. gxForgetTexture panics at 0 and frees the resource on the last one.
     s32 refs;         // offset 0x0
+    // Name the slot is found by; an extraction name is stored as its source texture's name.
     char name[32];    // offset 0x4
+    // Second match key with the name; always 0 (every load passes 0, as do render targets).
     s32 key;          // offset 0x24
     GXTex* gx;        // offset 0x28
+    // The TEX header; its prio, prio2 and zhint are read for sorting. Freed on the last release unless shared.
     TTHeader* res;    // offset 0x2C
     u8 shared;        // offset 0x30 (resource supplied by the caller)
+    // Surface kind of the first load (kMmtUnknown for by-name loads and render targets); its texture and mip 0 use it.
     s32 kind;         // offset 0x34
     f32 pixelSize;    // offset 0x38 (smallest pixel footprint this frame; small means drawn large)
+    // Size of the streamed .tm0 mip 0; 0 (not streamed) when under 16000 bytes, shared or special.
     s32 mip0Bytes;    // offset 0x3C
+    // The streamed mip 0 texture while resident; BindTexture prefers it over gx.
     GXTex* mip0;      // offset 0x40
+    // Cache heap block holding mip 0's pixels while resident.
     void* mip0Mem;    // offset 0x44
+    // Binds since the last cache reset; TouchTexture sets 1000000. With 0 the mip 0 streamer scores it a flat 4.
     s32 uses;         // offset 0x48
 };
 
@@ -64,20 +78,30 @@ namespace {
 
 // A streaming load of one mip0 (0x18).
 struct MipLoad {
+    // The .tm0 stream being read; null once the load completes or is cancelled.
     AsyncResource* res; // offset 0x0
+    // Texture list slot the mip 0 is for.
     s32 tex;            // offset 0x4
+    // Cache heap block the stream reads into; becomes the slot's mip0Mem when done.
     void* mem;          // offset 0x8
+    // Texture handle reserved for the mip 0, filled by LoadTextureMip0 when the read completes.
     GXTex* gx;          // offset 0xC
     s32 wait;           // offset 0x10 (-1 loading, else discards still pending)
+    // Next in the cache's active or free list of loads (2 in the pool).
     MipLoad* next;      // offset 0x14
 };
 
 // A mip0 discarded but kept until the GPU is done with it (0x14).
 struct MipDiscard {
+    // The texture list entry's name, for LogTextureEvent, which is empty.
     const char* name;   // offset 0x0
+    // The mip 0 texture taken off the entry, released once frame comes.
     GXTex* gx;          // offset 0x4
+    // Cache frame at which gx may be released: the slot's last-seen frame + 2, for the GPU to finish.
     s32 frame;          // offset 0x8
+    // A load given the memory freed here; it starts reading only once each gx it waits on is released (wait counts).
     MipLoad* load;      // offset 0xC
+    // Next in the cache's pending or free list of discards (10 in the pool).
     MipDiscard* next;   // offset 0x10
 };
 
@@ -110,19 +134,29 @@ void move_node(T** to, T** from, T* node) {
 
 struct MipSlot {
     void Init(s32 i) { tex = i; }
+    // The texture list index; slot i always holds i.
     s32 tex;         // offset 0x0
     s32 state;       // offset 0x4 (0 none, 1 loading, 2 resident)
+    // Mip 0 largest side * smallest pixel footprint - 1, or 4 when unused; lower is wanted more.
     f32 score;       // offset 0x8
+    // Cache frame when last ranked while resident; discards wait until this + 2.
     s32 frame;       // offset 0xC
+    // Next in the resident list, kept highest score first.
     MipSlot* next;   // offset 0x10
 };
 
 struct MipHeap {
+    // The 0x177000-byte block in MEM2 that heap manages.
     void* mem;          // offset 0x0
+    // Allocator over mem with 0x80 alignment, made inactive so a failed Alloc returns 0.
     SimpleHeap* heap;   // offset 0x4
+    // 0x177000; never read.
     s32 size;           // offset 0x8
+    // Only zeroed by the cache constructor; nothing reads it.
     s32 unkC;           // offset 0xC
+    // Only zeroed by the cache constructor, like unkC.
     s32 unk10;          // offset 0x10
+    // Only zeroed by the cache constructor, like unkC and unk10.
     s32 unk14;          // offset 0x14
 };
 
@@ -141,21 +175,35 @@ struct TexCache {
         mip.size = 0;
     }
 
+    // Loads in flight: from OpenMip0Stream until completed or cancelled.
     MipLoad* loads;          // offset 0x0
+    // Free load records; none free stops StartBestMipLoad and makes HasFreeMipLoads 0.
     MipLoad* freeLoads;      // offset 0x4
+    // The 2 load records, made once.
     MipLoad* loadPool;       // offset 0x8
+    // Mip 0s queued for release, each with its frame.
     MipDiscard* discards;    // offset 0xC
+    // Free discard records; with none free a discard is refused.
     MipDiscard* freeDiscards; // offset 0x10
+    // The 10 discard records, made once.
     MipDiscard* discardPool; // offset 0x14
+    // Mip 0 bytes loaded so far; nothing reads it.
     s32 loadedBytes;         // offset 0x18
+    // GetMilliseconds every 256th ResetTextureCacheStats; nothing reads it.
     u32 startTime;           // offset 0x1C
     MipHeap mip;             // offset 0x20
     SimpleHeap* Heap(void) const { return heapRef->heap; }
+    // Points at mip; Heap() goes through it.
     MipHeap* heapRef;        // offset 0x38
+    // One per texture list entry, by index.
     MipSlot slots[512];      // offset 0x3C
+    // Resident mip 0s ranked this frame, highest score (least wanted) first; StartMipLoad evicts from its head.
     MipSlot* resident;       // offset 0x283C
+    // Residents scoring below best, cut off the list so they are not evicted; never read.
     MipSlot* cut;            // offset 0x2840
+    // Lowest-scoring slot with no mip 0 and a score under 0.75; loaded next, then marked loading.
     MipSlot* best;           // offset 0x2844
+    // Counts UpdateTextureCache calls; discards are due by it.
     s32 frame;               // offset 0x2848
 };
 

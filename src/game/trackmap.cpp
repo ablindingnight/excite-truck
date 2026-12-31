@@ -64,10 +64,15 @@ public:
     }
     ~SFMarker(void) { gArtForget(art); }
 
+    // mapsf.art; its picture 0 is the marker.
     gArtSet* art;     // offset 0x0
+    // The viewed car's lap, set each map draw; never read.
     s32 lap;     // offset 0x4
+    // The start line's point from GetStartLine.
     V2 pos;    // offset 0x8
+    // The view camera's heading, Atan2F(rot.z.x, rot.z.z), set each draw and added to angle.
     f32 camera_angle_offset;   // offset 0x10
+    // The start line's direction turned a quarter turn, as an angle.
     f32 angle;   // offset 0x14
 };
 
@@ -84,6 +89,7 @@ public:
     ~TruckDraw(void) { gArtForget(art); }
     void DrawIcon(int i, f32 x, f32 y, f32 scale);
 
+    // mapgems.art: picture 1 for the viewed truck, 3 for the others.
     gArtSet* art;  // offset 0x0
     struct {
         s32 color;
