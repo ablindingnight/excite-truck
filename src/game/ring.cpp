@@ -1,8 +1,19 @@
-// Rings: the stunt/freestyle rings of a ring challenge. The ring types are the stunt_ring_N.mod / freestyle_ring_N.mod
-// models (N = radius), the contest table's entry named by the tuning string "ring_file_key" lists "ring_set"s of
-// "ring"s (radius + frame64). Sets are switched on and off by name; a car passes a live ring by getting within its
-// radius (plus 1 in radius score mode), and rings fade in and fade out.
-// Talks to: ringchal and betarace (scoring), model, res, phystask.
+// Rings: the stunt rings that "?" bubbles bring up in an Excite race, and Ring Challenge's (Freestyle in the code,
+// ringchal.cpp); Gate Challenge's: zone.cpp. On race load (BetaMaster or RingChalMaster constructor) InitRings reads
+// the event's ring file by difficulty (difficulty.val ring_file_key): 0 = ring_file (Excite Race tier Excite, Challenge
+// Normal, Versus, Tutorial), 1 = ring_file_m (Super Excite, Super), 2 = ring_file_h (Mirror). Excite tracks: 1-4 sets
+// of 5 rings (Tutorial: one set of 3), radius mostly 12 m at difficulty 0, 6 m at 1-2; models stunt_ring_<r>.mod,
+// r = 6, 9, 12 only. All sets start off. Excite: when a player truck takes a "?" bubble, a "ring_set" event
+// (actseq.cpp) in the action sequence it starts switches on the sets of that name, for the event's length (10-20 s) or,
+// with none, until the sequence's other events end. A ring on and not yet passed is hit when a truck's centre is within
+// its radius of the ring's centre, marking it passed. Excite tests only player trucks still racing (unfinished, time
+// left; never the AI) and feeds the RINGS combo (stunts.cpp): rings under 2 s apart add up, 1-5 = 1-5 stars,
+// 5 = SUPER RINGS (Super Rings achievement). Freestyle: its two events set radius_score_mode (freestyle_ring_<r>.mod,
+// +1 m hit radius); 18 one-ring sets (6 spots x 3 sizes), one on at a time (first at the start, next after a hit or a
+// pass of its plane); a hit scores 5/10/15 stars at 12/9/6 m (ringchal.cpp). Passed is one flag per ring for all trucks
+// (Versus: first truck through takes it), cleared only when its set is switched on again or the race (re)starts.
+// Fades: 0.25 s; a passed ring draws with mask 4 and goes off 0.5 s later. No effect: CheckOrder and load warnings
+// (DebugPrint is empty). Talks to: actseq, betarace, ringchal, stunts (via betarace), difficulty, model, phystask.
 #include "game/ring.h"
 #include "game/mem.h"
 #include "game/physics.h"
@@ -97,7 +108,7 @@ struct Ring {
     // The "ring" node's radius: the pass distance (1 more in radius score mode).
     s32 radius;      // offset 0x4
     RingType* type;  // offset 0x8
-    // The "ring" node's "frame64".
+    // The "ring" node's "frame64": its position and axes, packed (Freestyle's plane test uses the z axis).
     ValMatrix frame;  // offset 0xC
     void Load(ValueNode* node);
     int FindType(void);
@@ -125,12 +136,15 @@ struct Ring {
         passTime = -1.0f;
         fadeTime = -100.0f;
     }
-    // Shown: set by Start, cleared by Stop or 0.5 s after the ring is passed.
+    // On (fading in) or off (fading out): set by Start; cleared by Load, Stop, Reset, or the draw 0.5 s after a pass.
     u8 active;       // offset 0x3C
+    // Set by Check on a hit ("passed" = hit; CountRingsPassedByPlayer's "past" is a plane test); one flag for all
+    // trucks. Cleared only by Start and Reset (Stop leaves it set).
     u8 passed;       // offset 0x3D
     // gPhysicsTime when passed, -1 before.
     f32 passTime;    // offset 0x40
-    // When it last appeared or went (-100 at first): it scales and fades over 0.25 s.
+    // gPhysicsTime when it last appeared or went (-100 at first): it scales and fades over 0.25 s, timed by
+    // GetWorldTime (the drawn physics time, up to a tick behind).
     f32 fadeTime;    // offset 0x44
 };
 
@@ -143,12 +157,12 @@ struct RingSet {
     void Enable(void);
     void Disable(void);
     u8 valid;       // offset 0x0
-    // The "ring_set" node's "name", which the set is looked up by.
+    // The ring file "ring_set" node's "name", which the set is looked up by (actseq's "ring_set" events give it).
     char name[30];  // offset 0x1
     // The set's rings are gRings[first] to gRings[first + count - 1].
     s32 first;      // offset 0x20
     s32 count;      // offset 0x24
-    // Set by Enable, cleared by Disable; never read.
+    // Set by Enable; cleared by Disable, Load and ResetRingSystem; never read.
     u8 enabled;     // offset 0x28
 };
 
@@ -250,8 +264,8 @@ inline void RingSet::Load(ValueNode* node) {
     }
 }
 
-// For a set of more than 2 rings, logs "THESE RINGS ARE OUT OF ORDER" when a step from one ring to the next points
-// against the step from the first ring to the second.
+// No effect (DebugPrint prints nothing): for a set of more than 2 rings, would log "THESE RINGS ARE OUT OF ORDER" when
+// a step from one ring to the next points against the step from the first ring to the second.
 inline void RingMaster::CheckOrder(RingSet* set) {
     if (set->count > 2) {
         ValVec3 d0;
@@ -321,7 +335,8 @@ void InitRings(void) {
     LoadRingSetsFromTable();
 }
 
-// Disables every ring set and resets every ring.
+// At each race (re)start (BetaMaster::Reset, RingChalMaster::Reset): clears every set's enabled flag and resets every
+// ring, so it is off at once (no fade-out) and not passed.
 void ResetRingSystem(void) {
     int i;
     for (i = 0; i < gRingSets.count; i++) {
@@ -332,7 +347,8 @@ void ResetRingSystem(void) {
     }
 }
 
-// Enables each set of that name; returns whether there was one.
+// Enables each set of that name; returns whether there was one. Callers: actseq RingMaster_ASE::Activate and
+// Freestyle's Arena::ActivateRingSet.
 int ActivateRingSetByName(const char* name) {
     int found = 0;
     int i;
@@ -346,7 +362,8 @@ int ActivateRingSetByName(const char* name) {
     return found;
 }
 
-// Disables each set of that name.
+// Disables each set of that name. Callers: actseq RingMaster_ASE (a timed set's end, Stop, Rearm) and Freestyle's
+// Arena::Deactivate.
 void FindAndDisableRingSet(const char* name) {
     int i;
     for (i = 0; i < gRingSets.count; i++) {
@@ -357,8 +374,8 @@ void FindAndDisableRingSet(const char* name) {
     }
 }
 
-// How many live rings the player's car is passing now (Ring::Check counts only live rings and marks them passed); 0
-// without a car.
+// The number of new hits (Ring::Check: rings on and not yet passed, each then marked passed) by the truck of car index
+// player now; 0 without a car. Callers: BetaMaster::Update (player trucks only) and Freestyle's Arena::Step.
 int CountPlayerRingEffects(int player) {
     CarBody* rec = GetRaceCarRec(player);
     if (rec) {
@@ -374,7 +391,6 @@ int CountPlayerRingEffects(int player) {
     return 0;
 }
 
-/* Updates the rings of one set, last first. */
 // Draws the set's rings, last first, fading each in or out over 0.25 s by scaling its model and its alpha
 // (SetDrawAlpha): a passed ring is drawn with mask 4, others with mask 2, and a ring that is drawn (alpha above 0.01)
 // and was passed goes inactive 0.5 s after it was passed.
@@ -425,8 +441,9 @@ void ShutdownRings(void) {
     UnloadRingData();
 }
 
-// Goes through the sets: for one of that name where the ring with the same index as the set (gRings[i], not the set's
-// own first ring) has that radius, returns that ring's x and z; (0, 0) when none.
+// Freestyle's map marker (ShowSetGems): for a set of that name whose ring of the same index (gRings[i]: the set's own
+// ring only because every Freestyle set has one) has that radius, that ring's x and z; (0, 0) when none. ShowSetGems
+// passes the radius of the size in the set's name (12/9/6 for _5/_10/_15), so the radius test always holds.
 V2 FindRingPosition(const char* name, int radius) {
     int i;
     for (i = 0; i < gRingSets.count; i++) {
@@ -437,9 +454,9 @@ V2 FindRingPosition(const char* name, int radius) {
     return V2C(0.0f, 0.0f);
 }
 
-// Goes through the sets: for each of that name counts the ring with the same index as the set (gRings[i], not the
-// set's own rings) when the player's car is past it, that is when the dot product of the car-to-ring vector with the
-// ring's own z axis is negative.
+// Freestyle's past-the-plane test (Arena::Step: a miss, and when to switch on the next set): for each set of that
+// name counts the ring with the same index as the set (gRings[i]: the set's own ring only because every Freestyle set
+// has one) when the player's car is past it: the car-to-ring vector dotted with the ring's own z axis is negative.
 int CountRingsPassedByPlayer(const char* name, int player) {
     int n = 0;
     CarBody* rec = GetRaceCarRec(player);
@@ -459,7 +476,7 @@ int CountRingsPassedByPlayer(const char* name, int player) {
     return n;
 }
 
-// The number of ring sets of that name.
+// The number of ring sets of that name (Freestyle's Arena::Step: 1, the past-the-plane count that closes a set).
 int CountRingsNamed(const char* name) {
     int n = 0;
     int i;

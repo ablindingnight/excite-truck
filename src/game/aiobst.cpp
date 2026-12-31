@@ -1,8 +1,19 @@
-// AI obstacles: the computer drivers' list of things to steer around. Upright tubes
-// in the track's object groups and the circles in aiobst.val become round obstacles (or one-sided arrows),
-// sorted by track segment with a per-segment index; aiobst.val "eraser"s delete what they cover. Each frame
-// a driver projects the obstacles ahead into 64 lateral bins and picks the nearest free gap.
-// Talks to: aicar (the user), idealline (segments), solgroup and shapes (object shapes).
+// AI obstacles: the fixed things AI drivers steer around. Built once per world (physcol, at physics init; Retry,
+// Restart and replays keep it): every upright solid tube (IsVerticalTube: within 26 degrees of vertical) of track.sol,
+// the placed objects and trees, less those in an aiobst.val "eraser" (Finland, Mexico Opt1 and Opt2), plus its
+// "circle"s (103 in 7 track sets; none for Kenya). Each is a ground spot and a radius, sorted by centre-line segment.
+// Nothing removes one: a felled tree (treehit: its solid off, model sunk) stays an obstacle until FreeAIRaceData at the
+// world's end. Every mode; only AI drivers read it: computer trucks, and humans' trucks under their AI half (playcar).
+// The search (aicar's SteerAIAroundObstacles, each AI update: odd physics frames, awake, not stuck, over 10 mph): from
+// 3.1 m ahead, the 50 obstacles from the truck's segment on (its deity follower: the same centre line) and each human's
+// truck (2 m round) mark 64 bins across 18 m with their distance, if 0 to range ahead (max(20 m, 0.6 s at its speed)).
+// Open: clear, or far past the nearest obstacle in the middle 13 bins (with those clear, none is). "Ahead": the middle
+// bin shifted by sideways speed (30 mph = 16 bins). Blocked ahead: about 2 m into the nearer open side; no turn on a
+// tie or with none open (as when 13+ mph sideways shifts ahead out of a clear middle). Clear ahead: about 2 m off the
+// first blocked bin within 6 bins plus the shift, right first; none, no turn. Orbit's suicide flag (far ahead of its
+// rubber-band place) swaps blocked and open: it turns only when blocked ahead, away from the first open bin. Unused:
+// arrows (no aiobst.val "type"), Opts side, View::right, the target Spot.
+// Talks to: aicar (the user), physcol (builds it), aidriver (frees it), idealline (segments), solgroup and shapes.
 #include "game/aicar.h"
 #include "game/mem.h"
 #include <string.h>
@@ -36,7 +47,7 @@
 inline ValMatrix* CarBody::Mtx(void) { return &mtx; }
 
 struct Obst {
-    // Racing-line segment, counted from the line's first point; the obstacles are sorted by it.
+    // Centre-line segment (the util centre line), counted from the line's first point; the obstacles are sorted by it.
     u16 seg;   // offset 0x0
     s16 type;  // offset 0x2 (0 circle, 1 left arrow, 2 right arrow)
     // Obstacle position on the ground: world x in pos.x, world z in pos.y.
@@ -48,13 +59,14 @@ struct Obst {
 DynamicSimpleArray<Obst>* gAiObstacles;   // all obstacles, by segment
 DynamicSimpleArray<Obst*>* gAiObstacleIndex;  // per segment: the first obstacle at or after it
 
-// Locates the obstacle on the racing line and stores its segment index relative to the line's first point.
+// Locates the obstacle on trk's line (the centre line) and stores its segment index from the line's first point.
 void AssignObstacleSegment(Obst* obstacle, IdealFollower* trk) {
     ILPos ts = LocateOnRacingLine(trk, &obstacle->pos);
     obstacle->seg = ts.seg - trk->line->points;
 }
 
-// Tests for a tube with surface below 1000 and an absolute Y component above 0.9 on its local Z axis.
+// Tests for a solid tube (surface below 1000; 1000 and up are trigger-only, like the 1003 tree-run tube) whose
+// local Z axis has an absolute Y component above 0.9.
 int IsVerticalTube(CollShape* shape) {
     return (shape->surface < 1000 && shape->type == 'TUBE') && FAbs(shape->frame->rot.z.y) > 0.9f;
 }
@@ -80,7 +92,7 @@ int CountCircleNodes(ValueNode* list) {
 }
 
 // Adds an obstacle for each "circle" in list (aiobst.val's "objects") at its "p": a left or right arrow by its
-// "type", else a circle of radius "rad".
+// "type", else a circle of radius "rad" (US data: 103 circles, radius 3-190 m; no "type").
 void SpawnObstaclesFromList(ValueNode* list, IdealFollower* trk) {
     if (list) {
         ValueNode* node;
@@ -108,7 +120,8 @@ void SpawnObstaclesFromList(ValueNode* list, IdealFollower* trk) {
 }
 
 // Removes the obstacles within each "eraser"'s "rad" of its "p" in list. InitAiObstacles runs it after adding the
-// tube obstacles and before the circles, so it erases tubes only.
+// tube obstacles and before the circles, so it erases tubes only. US data has 3: radius 10 m (Finland), 1 m (Mexico
+// Opt1, Opt2).
 void EraseCoveredObstacles(ValueNode* list) {
     int numErasers = 0;
     if (list) {
@@ -230,7 +243,8 @@ void FreeAiObstacles(void) {
 }
 
 // Builds the AI obstacles (StartTrackCollision passes the track and game groups): their upright tubes less those in
-// aiobst.val's "eraser"s, then its "circle"s, indexed by centre-line segment; makes nothing when there are none.
+// the loaded track's aiobst.val "eraser"s (if it has one), then its "circle"s, indexed by centre-line segment; makes
+// nothing when there are none.
 void InitAiObstacles(SolGroup** groups, int n) {
     IdealFollower* trk = GetUtilCenterline();
     ValueTable* table = TryLoadValueTable("aiobst.val");
@@ -249,7 +263,7 @@ void InitAiObstacles(SolGroup** groups, int n) {
     }
 }
 
-// The lateral bin (-n/4..n/4) that the car's velocity points at.
+// The bin offset for the car's sideways speed along right: -30..30 mph maps to -n/4..n/4, clamped.
 int GetLateralVelocityBin(int n, const ValVec3* vel, const ValVec3* right) {
     f32 quarter = n / 4.0f;
     return LerpRange(-Mph(30.0f), Mph(30.0f), -quarter, quarter, PSVECDotProduct(vel, right));
@@ -294,7 +308,8 @@ int FillNarrowObstacleGaps(ObstBin* bins, f32 range) {
 }
 
 // Returns m, the nearest distance in bins 32 +/- gObstBinsPerCar / 2 (at most x), and moves every bin's distance
-// 2.5 times as far from m (m + 2.5 (dist - m)). FindGap calls it with range.
+// 2.5 times as far from m (m + 2.5 (dist - m)): a bin stays under range only if it was within 0.4 (range - m) of m.
+// FindGap calls it with range; when m = range (the middle bins clear), clear bins stay at range, none over it.
 f32 SpreadObstacleDistances(ObstBin* bins, f32 x) {
     const int n = gObstBinsPerCar / 2 + 1;
     f32 m = x;
@@ -433,7 +448,7 @@ inline void Spot::From(const V2C& v) {
 inline int Abs(int x) { return x < 0 ? -x : x; }
 // Caps the clear-center scan by the nearer array edge and the car's width and sideways motion in bins.
 inline int MinI(int a, int b) { return b < a ? b : a; }
-// Gets the car's ideal-line follower to start the obstacle search at its current segment.
+// Gets the car's deity follower, on the centre line the list is indexed by, to start the search at its segment.
 inline IdealFollower* GetTrack(CarBody* rc) { return rc->src->Ideal(); }
 
 // Looks for a gap among obstacles and player cars. Velocity along f.Right() shifts the centre bin.
@@ -496,7 +511,7 @@ static inline int FindGap(ValMatrix& f, Opts& opts, Obst* obstacle, const ValVec
                 found = 1;
             }
         } else {
-            // With the centre clear, break ties by aiming just left of the right-hand obstacle
+            // With the centre clear, scan outward for the first blocked bin, right side first, and aim away from it
             int left = 32 - Abs(mid);
             int n = MinI(left, gObstBinsPerCar / 2 + Abs(mid) + 1);
             int k;
@@ -517,6 +532,7 @@ static inline int FindGap(ValMatrix& f, Opts& opts, Obst* obstacle, const ValVec
                 }
             }
         }
+        // The target's distance ahead is the bin's spread (or flattened) distance, not the obstacle's own.
         if (found) {
             V2C w;
             TransformPoint2DToWorld(&w, &target, &f);

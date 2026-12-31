@@ -1,4 +1,4 @@
-// Ring sets, activation, and updates.
+// Rings (ring.cpp, its top comment): loading, switching sets on and off by name, hit and pass counts, drawing.
 #ifndef GAME_RING_H
 #define GAME_RING_H
 
