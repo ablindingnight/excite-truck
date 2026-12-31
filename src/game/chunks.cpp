@@ -43,8 +43,11 @@ struct Remap;
 struct Spin {
     // Leaves spin setup to InitChunkSpins, which assigns an axis and speed to each of six shared spins.
     Spin(void) {}
+    // Unit axis of the tumble, picked at random by InitChunkSpins when effects load.
     ValVec3 axis;  // offset 0x0
+    // Tumble rate, radians per second of world time, picked from 3 to 10.
     f32 speed;  // offset 0xC
+    // Tumble at the current world time. Flying chunks and all wood chunks copy it each step.
     RMat33 rot;   // offset 0x10
 };
 
@@ -53,28 +56,43 @@ enum ChunkState { CHUNK_RESTING = 1, CHUNK_BOUNCING = 2, CHUNK_FALLING = 3 };
 
 // A car or terrain chunk (0x4C).
 struct Chunk {
+    // Pose: pos moves by vel; rot follows the shared spin while bouncing or falling, then stays.
     ValMatrix frame;   // offset 0x0
+    // Velocity per second: drag (1 - 0.2 dt) and grav act on it; zeroed once the chunk rests.
     ValVec3 vel;  // offset 0x30
+    // Seconds, set back to 0 on coming to rest; dropped at 2 s resting, or once 5 s is reached in flight.
     f32 age;      // offset 0x3C
+    // Ground hint from Spawn, passed to GetGroundAt, which zeroes it without reading it.
     s16 groundFlags;  // offset 0x40
+    // ChunkState: 1 resting (sinking), 2 bouncing, 3 falling (no ground test).
     s32 state;    // offset 0x44
+    // Index into the system's models, picked at random by Spawn.
     u8 model;     // offset 0x48
+    // Index of the gChunkSpins tumble; a new one is rolled on every bounce.
     u8 spin;      // offset 0x49
+    // Car number given to Spawn; CarChunks::Draw lights the chunk with colors[color].
     u8 color;     // offset 0x4A
 };
 
 // A wood chunk (0x44).
 struct WoodChunk {
+    // Pose: pos moves by vel and rot copies the shared spin, every step.
     ValMatrix frame;  // offset 0x0
+    // Velocity per second: drag (1 - 1.5 dt) and grav act on it.
     ValVec3 vel;  // offset 0x30
+    // Seconds since spawn; the chunk is dropped once it reaches 5.
     f32 age;    // offset 0x3C
+    // Index into WoodChunks::models, picked at random by Spawn.
     u8 model;   // offset 0x40
+    // Index of the gChunkSpins tumble picked by Spawn; it never changes, as wood does not bounce.
     u8 spin;    // offset 0x41
 };
 
 
 struct CarColor {
+    // Opaque half-brightness copy of full; Draw uses it as the ambient colour of that car's chunks.
     u32 dim;   // offset 0x0
+    // The car's own colour; Draw uses it as the light colour of that car's chunks.
     u32 full;  // offset 0x4
 };
 
@@ -91,11 +109,16 @@ public: CarChunks(ValueNode* node, const char* base);
     void InitColors(void);
     void Step(void);
 
+    // Gravity factor: stays 1, as the one car system (debris) is made without a value node.
     f32 grav;               // offset 0x4
+    // Model handles for debris1.mod to debris8.mod (the one system's base), -1 where a slot is unused.
     s32 models[8];          // offset 0x8
+    // Models loaded, 0 to 8, counted up to the first missing file; Spawn adds nothing when it is 0.
     s32 numModels;          // offset 0x28
     Chunk chunks[160];      // offset 0x2C
+    // Live chunks, packed at the front of chunks by Step; Spawn adds none once it is 160.
     s32 count;              // offset 0x2FAC
+    // Colour pair by car number, filled once by InitColors when the system is made.
     CarColor colors[8];     // offset 0x2FB0
 };
 
@@ -111,10 +134,14 @@ public:
     void FreeModels(void);
     void Step(void);
 
+    // Gravity factor: 2.1 unless an emitter table gives grav_f; surface chunks pass no table.
     f32 grav;               // offset 0x4
+    // Model handles for <base>1.mod and on ("terchunk" or a table's model_base), -1 where unused.
     s32 models[8];          // offset 0x8
+    // Models loaded, 0 to 8, up to the first missing file; this pool's Spawn, unlike the others, does not test for 0.
     s32 numModels;          // offset 0x28
     Chunk chunks[256];      // offset 0x2C
+    // Live chunks, packed at the front of chunks by Step; Spawn adds none once it is 256.
     s32 count;              // offset 0x4C2C
 };
 
@@ -130,16 +157,22 @@ public:
     void FreeModels(void);
     void Step(void);
 
+    // Gravity factor: 1 unless the emitter table gives grav_f.
     f32 grav;                // offset 0x4
+    // Model handles for <base>1.mod and on (the effect table's model_base), -1 where unused.
     s32 models[8];           // offset 0x8
+    // Models loaded, 0 to 8, counted up to the first missing file; Spawn adds nothing when it is 0.
     s32 numModels;           // offset 0x28
     WoodChunk chunks[128];   // offset 0x2C
+    // Live chunks, packed at the front of chunks by Step; Spawn adds none once it is 128.
     s32 count;               // offset 0x222C
 };
 
 struct BucketEntry {
+    // Track effect table the system was made from; Find matches 15 characters, ignoring case.
     char name[0x10];  // offset 0x0
     Chunks* sys;      // offset 0x10
+    // Users of the system: GetOrCreateChunkSystem adds one; at 0 after Release the system is deleted.
     s32 refs;         // offset 0x14
 };
 
@@ -152,12 +185,16 @@ struct Bucket {
     void Add(Chunks* sys, const char* name);
     int Release(Chunks* sys);
 
+    // Shared systems by table name; the first count are in use. Release never removes an entry.
     BucketEntry entries[16];  // offset 0x0
+    // Entries in use: Add never checks for 16, and only Clear and Reset lower it.
     s32 count;                // offset 0x180
 };
 
 struct TypeName {
+    // "car", "terrain" or "wood": compared case-sensitively with an effect table's type value.
     const char* name;
+    // The ChunkType for that name: 1 car, 2 terrain, 3 wood.
     s32 type;
 };
 

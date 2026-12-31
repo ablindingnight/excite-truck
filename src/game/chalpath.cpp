@@ -103,11 +103,17 @@ public:
     // Clears only selection. A pending pulse waits for the map to be visible with records closed.
     virtual void Refresh(void) { sel = 0; }
 
+    // The path contest behind this tile: Draw shows its track name, best grade and best/pass score.
     IContest* event;   // offset 0x18
+    // Set by Select while this event is picked, cleared by Refresh: tile part 1, pulsing unless records show.
     u8 sel;     // offset 0x1C
+    // 1 after Dim, 0 after Open. Draw sets the same white either way, so it has no visible effect.
     u8 open;    // offset 0x1D
+    // A pulse restart asked for by Select; Update does it once the map is shown and records are closed.
     u8 pulse_pending;     // offset 0x1E
+    // "bar7.art": Draw uses part 1 for the selected tile and part 0 otherwise.
     gArtSet* art;    // offset 0x20
+    // "uifnt_o.gtx", the font of the tile's track name, grade and scores.
     GTextFont* font;   // offset 0x24
 };
 
@@ -157,13 +163,21 @@ public:
     // Keeps the chosen category highlight large during event choice and shows its bars once the map is visible.
     virtual void Focus(void) { focus_shown = 1; }
 
+    // This marker's category bracket (Time Attack, Freestyle or Crush); Draw shows its Name() as the label.
     IBracket* lv;  // offset 0x18
+    // Set by Select on the current category, cleared by Refresh: selected tile and highlight frame.
     u8 sel;         // offset 0x1C
+    // 1 after Dim, 0 after Open. Draw sets the same white tile either way, so it has no visible effect.
     u8 open;        // offset 0x1D
+    // Set by Focus while picking this category's events: frame stays big, label gold, bars once the map shows.
     u8 focus_shown;         // offset 0x1E
+    // A pulse restart asked for by Select; Update does it once the map is shown.
     u8 pulse_pending;         // offset 0x1F
+    // Category 0 to 2 (Time Attack, Freestyle, Crush): picks the gLevelNodePictures parts and bar group index + 10.
     s32 index;      // offset 0x20
+    // "bar7.art": part gLevelNodePictures[index] when selected (+1 otherwise), 0x12 for the frame.
     gArtSet* art;        // offset 0x24
+    // "uifnt_o.gtx", the font of the marker's label.
     GTextFont* font;       // offset 0x28
 };
 
@@ -193,6 +207,7 @@ public:
     // Consumes keys until the unlock hold passes 1.5 seconds or the clock moves before its start.
     virtual int Key(int key) { return hold.done == 0; }
 
+    // Times the 1.5 s hold on the unlock box: until it is done, Continue stays hidden and keys are eaten.
     UnlockHold hold;  // offset 0x18
 };
 
@@ -228,6 +243,7 @@ public:
         return art[difficulty];
     }
 
+    // Challenge difficulty 0 or 1: picks the bar4 top and bottom art ("_e" or "_s"; "_m" is never picked).
     int difficulty;
 };
 
@@ -482,15 +498,24 @@ struct PathScreenBuf {
             GamePanic("MenuDoChallengeMode: invalid return value from dialog!");
         }
     }
+    // Picked event tile: Prev and Next keep it at level * 2 or level * 2 + 1 (two events a category).
     s32 event;           // offset 0x0
+    // Highlighted category: Prev and Next move it while picking one; kept across a race's rebuild.
     s32 level;           // offset 0x4
+    // Event tiles that Init made (entries of events and evObjs).
     s32 numEvents;       // offset 0x8
+    // Categories (brackets) in the path; bounds Next and the node loops (Init makes nodes for at most 3).
     s32 numLevels;       // offset 0xC
+    // Challenge difficulty 0 or 1 from MenuDoChallengeMode: picks the path and bars, and goes to races.
     s32 arg;             // offset 0x10
     GameSound* sound;        // offset 0x14: "a_levelup.sfx"
+    // The event tiles, bound to "button_custom_0" to "5"; Free deletes them.
     FixedSimpleArray<EventNode*, 6> events;  // offset 0x18
+    // The category markers, bound to "path_custom_0" to "2"; Free deletes them.
     FixedSimpleArray<LevelNode*, 3> levels;  // offset 0x3C
+    // Brackets Init read from the path, used only while Init fills evObjs.
     IBracket* lvObjs[3];  // offset 0x54
+    // Contests behind the tiles, indexed like events: records screen, race start and AllComplete.
     IContest* evObjs[6];      // offset 0x60
 };
 
@@ -512,6 +537,7 @@ public:
     }
     // Restores the event mode from before the challenge menu, leaving no events loaded if it started with none.
     ~EveModeScope(void) { RestoreEventMode(&mode); }
+    // The eve mode from before this scope (not the requested one); the destructor restores it.
     int mode;
 };
 

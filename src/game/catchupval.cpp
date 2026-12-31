@@ -18,16 +18,24 @@
 
 
 struct Catchup {
+    // begin_t: the gap where the ramp toward speed_factor starts. The ramped factor is never read.
     f32 begin;    // offset 0x0
+    // effect_t: the gap span past begin over which the factor ramps from 1 to speed_factor (never read).
     f32 effect;   // offset 0x4
+    // Factor the ramp ends at, capped at 1. It feeds only CatchupState::speed_factor, which is never read.
     f32 speed_factor;    // offset 0x8
+    // compare_car_pct times the car count; CalculateCatchupValues turns it into gCatchupPlaceFromLast.
     f32 compare;  // offset 0xC
 };
 
 struct CatchupState {
+    // Gap to the compared car (seconds, 500 a lap), set only when player 0 is behind it; else left stale.
     f32 dist;   // offset 0x0
+    // Set when player 0 is behind the compared car by under 1000; chooses the ramp or a factor of 1.
     u8 active;  // offset 0x4
+    // 1 to the setting's speed_factor by the gap, 1 when inactive. Nothing reads it, so it changes nothing.
     f32 speed_factor;  // offset 0x8
+    // Id of the compared car, stored when player 0 is behind it; never read.
     s32 car;    // offset 0xC
 };
 

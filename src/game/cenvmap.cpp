@@ -26,7 +26,9 @@
 
 // A sky band texture and the elevation (degrees) it is drawn at.
 struct EnvTex {
+    // Texture id of imapN.tex: blended into imap.tex, or bound itself at or past the last band.
     s32 tex;  // offset 0x0
+    // The N of imapN.tex. Bands load in rising N, so the search takes the first one above the view.
     s32 idx;  // offset 0x4
 };
 

@@ -1154,8 +1154,11 @@ struct ColorState {
     u32 color;  // offset 0x0
     // Fog range saved with it: the first of GetFogRange's three values (a, b, c).
     f32 a;      // offset 0x4
+    // Second of those values, the fog end: saved and put back after the tinted draw.
     f32 b;      // offset 0x8
+    // Third value, the fog range-mode depth (0 turns range mode off): saved and put back with a and b.
     f32 c;      // offset 0xC
+    // Not an alpha: the fog on/off state that SetFogEnabled(1) returned, restored after the tinted draw.
     u8 alpha;   // offset 0x10
 };
 
