@@ -113,6 +113,7 @@ void FindEventAINode(void) {
     gEventAiNode = info->node->FindChild("ai");
 }
 
+// Drops the event's AI settings at race teardown so later lookups fall back to their defaults.
 void ClearEventAiNode(void) { gEventAiNode = 0; }
 
 // Stripped by the linker.
@@ -177,6 +178,7 @@ void FreeAIRaceData(void) {
     DestroyProxer();
 }
 
+// The world update does no AI work here. Physics updates the cars' proximity data separately.
 void UpdateRaceAi(void) {}
 
 // Resets catchup and orbit, rebuilds the proxer and calls OnAiRaceReset.
@@ -239,6 +241,7 @@ void UpdateAICarStates(void) {
     UpdateOrbitPositions();
 }
 
+// Only unused packet playback would update every car's proximity data in one call.
 void UpdateProxer(void) { gProxer->UpdateAll(); }
 
 // The number the event's ai node gives for key, else def.
@@ -258,6 +261,7 @@ const char* GetEventAiString(const char* key, const char* def) {
     return def;
 }
 
+// Supplies the rolling grid speed for AI targets, initial car velocity and trackside camera placement.
 f32 GetAiPitSpeed(void) { return gAiPitSpeed; }
 
 // The driver number of car slot i; -1 for a slot out of range.
@@ -318,6 +322,7 @@ f32 GetGridStartLeadTime(void) {
     return 4.0f + kGridStartLeadFactor * x + n * kGridRowStartDelay;
 }
 
+// Trackside camera setup uses four seconds of grid travel. Physics flag 0x100 stays clear.
 f32 GetDefaultStartLeadTime(void) { return 4.0f; }
 
 // The grid start lead time when physics flag 0x100 is set, else 4.
@@ -335,6 +340,7 @@ f32 GetGridStartLongitude(f32 d) {
     return GetGreenFlagLon() - t * speed;
 }
 
+// Creates the driver for opponents or the AI half of a local car, including through the Zone fallback.
 IDriver* CreateAIDriver(void) { return new ("AIDriver") AIDriver; }
 
 // The driver the game mode makes; if it makes none, an AI driver for a zone event, else a null driver (with a
@@ -376,13 +382,17 @@ CollVolume* CreateAICar(void) {
     return new ("LocalCar (ai)") SpringCar(driver);
 }
 
+// Unused fallback for an unrecognized event or arena type. Zone selects a regular AI driver.
 IDriver* CreateNullDriver(void) { return new ("NullDriver") NullDriver; }
 
+// No local event reaches this fallback. It would give the hybrid a parked driver without flag 0x100.
 IDriver* CreateParkDriver(void) { return new ("ParkDriver") ParkDriver(false); }
 
+// No grid entry sets flag 4. This parked driver would apply full brake and report flag 0x100.
 IDriver* NewParkDriver(void) { return new ("ParkDriver") ParkDriver(true); }
 
 // Stripped by the linker.
 const char* NewParkDriver_rtt_pack_lon(void) { return GetEventAiString("rtt_pack_lon", 0); }
 
+// Sets the size of the skill ranking to the grid count minus trailing extra cars, including player slots.
 s32 GetRacingCarCount(void) { return gRacingCarCount; }

@@ -59,8 +59,10 @@ int IsVerticalTube(CollShape* shape) {
     return (shape->surface < 1000 && shape->type == 'TUBE') && FAbs(shape->frame->rot.z.y) > 0.9f;
 }
 
+// Matches circle names without regard to case so allocation and spawning count the same obstacles.
 int IsCircleNode(ValueNode* node) { return strcasecmp(node->GetName(), "circle") == 0; }
 
+// Identifies eraser regions that can remove tube obstacles before the listed circles are added.
 int IsEraserNode(ValueNode* node) { return strcasecmp(node->GetName(), "eraser") == 0; }
 
 // Counts list's "circle" children (0 when list is NULL); InitAiObstacles sizes gAiObstacles with this plus the tubes.
@@ -194,6 +196,7 @@ void AddTubeObstacles(SolGroup** groups, int n, IdealFollower* trk) {
     }
 }
 
+// Orders obstacles by increasing track segment so each segment can point to the next obstacle at or ahead of it.
 int CompareObstaclesBySegment(const void* a, const void* b) { return ((const Obst*)a)->seg - ((const Obst*)b)->seg; }
 
 // Sorts gAiObstacles by segment and fills gAiObstacleIndex with the first obstacle at or after each segment of trk's
@@ -217,6 +220,7 @@ void BuildObstacleSegmentIndex(IdealFollower* trk) {
     }
 }
 
+// The AI race hook does nothing. Collision setup builds the obstacle list and segment index.
 void AiObstaclesBeginRace(void) {}
 
 // Deletes and clears the segment index before deleting and clearing the AI obstacle array.
@@ -425,8 +429,11 @@ inline void Spot::From(const V2C& v) {
     z = v.y;
 }
 
+// Measures bin distances for choosing the nearer opening and limiting the scan around a clear center.
 inline int Abs(int x) { return x < 0 ? -x : x; }
+// Caps the clear-center scan by the nearer array edge and the car's width and sideways motion in bins.
 inline int MinI(int a, int b) { return b < a ? b : a; }
+// Gets the car's ideal-line follower to start the obstacle search at its current segment.
 inline IdealFollower* GetTrack(CarBody* rc) { return rc->src->Ideal(); }
 
 // Looks for a gap among obstacles and player cars. Velocity along f.Right() shifts the centre bin.
@@ -570,4 +577,5 @@ inline View::View(const ValMatrix& f) {
     right.y = -fwd.x;
 }
 
+// Leaves the caller's side value unchanged. The steering search passes zero into the bin scan.
 inline void Opts::Init(void) {}

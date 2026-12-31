@@ -34,6 +34,7 @@ void FreeAlarmEvents(void) {
     gAlarmEvents = 0;
 }
 
+// Resets the count without freeing the 64 alarm slots. No code queues alarms.
 void ClearAlarmEvents(void) { gAlarmEventCount = 0; }
 
 // Calls and drops queued alarms from the front while their time (a gPhysicsFrame) has come; UpdatePhysicsTick calls

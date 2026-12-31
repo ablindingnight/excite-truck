@@ -31,22 +31,39 @@
 // The master for events without one of their own.
 class NullArenaMaster : public GameMode {
 public:
+    // All events set flag 0x200, so shutdown never deletes this fallback master.
     virtual ~NullArenaMaster(void) {}
+    // Unused fallback. Returning one would ask the caller to use the default standings.
     virtual int UsesDefaultResults(void) { return 1; }
+    // No event selects this master. Its reset would leave all the work to the shared race reset.
     virtual void Reset(void) {}
+    // The unused fallback would skip event work on each tick and leave tutorial updates to the caller.
     virtual void Update(void) {}
+    // No event installs this fallback. Its activity test would accept every car.
     virtual int IsCarActive(int car) const { return 1; }
+    // Unused fallback. Its constant false result would keep the time since completion at zero.
     virtual int IsDone(void) const { return 0; }
+    // The unused master would add nothing over the player's racing display.
     virtual void DrawOverlay(int p) const {}
+    // Unused master. Would leave the standings untouched for the default snapshot.
     virtual void FillResults(RaceStandings* r) {}
+    // No event dispatches here. A results lock would save nothing in this master.
     virtual void LockResults(void) {}
+    // This unused master has no result state to release on unlock.
     virtual void UnlockResults(void) {}
+    // Unused collision override. It would discard both car indices and skip the normal award notification.
     virtual void Collide(int, int) {}
+    // The fallback's four-second intro never supplies the green flag delay.
     virtual f32 GetIntroTime(void) { return 4.0f; }
+    // Unused display masks. Would choose 0x160B for multiple players and 0x564B otherwise.
     virtual int GetOverlayFlags(int p) { return (GetNumPlayers() > 1) ? 0x160B : 0x564B; }
+    // Only this unused master declares the extra virtual method. No caller reads its constant one.
     virtual int vf100(void) { return 1; }
+    // Unused override. Would report player control even before the green flag if the tutorial check allowed it.
     virtual int IsPlayerDriving(int car) { return 1; }
+    // Unused override. Would skip the green flag and car activity checks but leave the caller's tutorial exit check.
     virtual int IsCarRacing(int car) { return 1; }
+    // Unused even as a query. No caller asks this fallback for its constant zero.
     virtual int vfD4(int car) { return 0; }
 };
 
@@ -94,6 +111,7 @@ void InitializeArenaMaster(const RaceSetup* setup) {
     gTimeSinceArenaDone = 0.0f;
 }
 
+// Only Excite overrides Load. It reads event data and triggers, then looks for puddles.val, absent in US races.
 void LoadArenaMaster(void) { gCurrentArenaMaster->Load(); }
 
 // WorldEndCommon shuts down tutorial challenges, deletes and clears
@@ -107,6 +125,7 @@ void ShutdownArenaMaster(void) {
     }
 }
 
+// Returns the current event master for driver, physics and display calls. Shutdown clears the pointer.
 GameMode* GetGameMode(void) { return gCurrentArenaMaster; }
 
 // Resets the master, green flag and car rumble levels. It starts the
@@ -133,14 +152,19 @@ void UpdateArenaMaster(void) {
     }
 }
 
+// Every event supplies its own tick update, leaving this empty default unused.
 void GameMode::Update(void) {}
 
+// Leaves the physics packet unchanged because every event inherits the empty status hook.
 void FillArenaStatus(StatePacket* p) { gCurrentArenaMaster->FillStatus(p); }
 
+// Draws the event's overlay on top of the current player's racing display.
 void DrawArenaOverlay(int player) { gCurrentArenaMaster->DrawOverlay(player); }
 
+// Excite replays show the viewed car's results. The other three events reuse their normal overlay.
 void DrawArenaReplayOverlay(int player) { gCurrentArenaMaster->DrawReplayOverlay(player); }
 
+// Supplies the player's display flags. Only Excite varies them for tutorials and player count.
 int GetArenaOverlayFlags(int player) { return gCurrentArenaMaster->GetOverlayFlags(player); }
 
 // Sets gGreenFlagStarted, then calls the arena master's OnGreenFlag. All modes inherit the empty handler.
@@ -149,6 +173,7 @@ void StartGreenFlag(void) {
     gCurrentArenaMaster->OnGreenFlag();
 }
 
+// Reports whether the green flag has been signalled since reset for Excite car updates and two event finish tests.
 int HasGreenFlagStarted(void) { return gGreenFlagStarted; }
 
 // False once the tutorial is done; otherwise the master decides.
@@ -159,8 +184,10 @@ int IsPlayerDrivingCar(int car) {
     return gCurrentArenaMaster->IsPlayerDriving(car);
 }
 
+// Requires a green flag and an active car, and rejects cars while a tutorial task is leaving.
 int IsCarRacing(int car) { return gCurrentArenaMaster->IsCarRacing(car) && !IsTutorialTaskLeaving(); }
 
+// Reports event completion to the music code, which checks the replay screen separately.
 int IsArenaDone(void) { return gCurrentArenaMaster->IsDone(); }
 
 // Forwards both cars, the contact position and the hit vector to the current arena master's contact handler.
@@ -168,6 +195,7 @@ void HandleCarContact(CarBody* car, CarBody* other_car, const ValVec3* contact, 
     gCurrentArenaMaster->OnCarContact(car, other_car, contact, hit);
 }
 
+// Unused: ApplyCarImpactDamage calls it only under event flag 0x4000, which no shipped event has. Empty award.
 void NotifyCarsCollided(int a, int b) { gCurrentArenaMaster->Collide(a, b); }
 
 // A tutorial task gets the first say about where a car respawns; otherwise the master does.
@@ -178,6 +206,7 @@ int HandleCarRespawn(Respawn* out, int car, int mode) {
     return gCurrentArenaMaster->GetStartPosition(out, car, mode);
 }
 
+// A stuck player can request a return to the track in Excite or Freestyle. The airlift call is disabled.
 void RespawnArenaCar(int car) { gCurrentArenaMaster->RespawnCar(car); }
 
 // The master adjusts the damage first, then it is scaled by the event's damage_factor and the career's adjustment.
@@ -193,8 +222,10 @@ int FillArenaResults(RaceStandings* results) {
     return gCurrentArenaMaster->UsesDefaultResults() == 0;
 }
 
+// After the shared lock is set, only Zone also sets a private flag that no code reads.
 void LockArenaResults(void) { gCurrentArenaMaster->LockResults(); }
 
+// Mirrors the shared unlock in Zone's unused flag. Other events have no extra unlock work.
 void UnlockArenaResults(void) { gCurrentArenaMaster->UnlockResults(); }
 
 // Returns 1 if the tutorial handles the key. Otherwise returns the current arena master's result.
@@ -205,14 +236,19 @@ int HandleMasterKey(int p, u16 key) {
     return gCurrentArenaMaster->HandleKey(p, key);
 }
 
+// No event creates this overlay. The inherited draw result would end it immediately.
 int DrawArenaPostRace(void) { return gCurrentArenaMaster->DrawPostRace(); }
 
+// Draws Freestyle arena models. Excite would draw coin pickups here, but no US event sets coin_file.
 void DrawArenaModels(void) { gCurrentArenaMaster->DrawModels(); }
 
+// Runs event effects between car lights and the lap banner. Freestyle also updates rings here if nobody is stuck.
 void DrawArenaEffects(void) { gCurrentArenaMaster->DrawEffects(); }
 
+// Unused pre-race overlay call. The inherited zero would mark its intro drawing finished.
 int DrawArenaPreRace(void) { return gCurrentArenaMaster->DrawPreRace(); }
 
+// Draws the player's event intro. Every event returns one, so the caller skips the dash helper.
 int DrawArenaIntro(int player) { return gCurrentArenaMaster->DrawIntro(player); }
 
 // ResultsOverlay::Draw gets the master's result unless a tutorial is active.
@@ -235,18 +271,25 @@ f32 GetArenaIntroTime(void) {
     }
 }
 
+// Always false. The overlay set omits the special post-race screen and still supplies results.
 int HasArenaPostRace(void) { return gCurrentArenaMaster->HasPostRace(); }
 
+// Every event declines the separate pre-race overlay. Its regular intro is already allocated.
 int HasArenaPreRace(void) { return gCurrentArenaMaster->HasPreRace(); }
 
+// Called with mode zero. Freestyle clears stuck and uses the next teleport after a trigger, clamping at the last.
 int GetMasterRespawn(int car, Respawn* out, int mode) { return gCurrentArenaMaster->GetRespawn(car, out, mode); }
 
+// Reads the stored boost vibration for the next physics step and the chase camera's alignment adjustment.
 f32 GetCarRumbleLevel(int i) { return gCarRumbleLevels[i]; }
 
+// Stores the PreStep ramp toward one on gas under boost or zero otherwise, limited to twice the frame time.
 void SetCarRumbleLevel(int car_index, f32 rumble) { gCarRumbleLevels[car_index] = rumble; }
 
+// Only unselected mode 15 would draw this page. Every event inherits an empty draw method.
 void DrawArenaPage(void) { gCurrentArenaMaster->DrawPage(); }
 
+// Mode 15 is never entered and its event page has no setup work.
 void EnterArenaPage(void) { gCurrentArenaMaster->EnterPage(); }
 
 // Mode 15 is never selected. Leaving its arena page would run an empty event hook.

@@ -93,6 +93,7 @@ f32 GetGhostSkillTime(void* ghost) {
     return 60.0f;
 }
 
+// Ranks low scores first for start skill, then repeats after another random adjustment for race skill.
 int CompareSkillSlots(const void* a, const void* b) { return ((SkillSlot*)a)->score - ((SkillSlot*)b)->score; }
 
 // Returns easy_, medium_ or hard_ for indices 0, 1 or 2 respectively, without checking bounds.
@@ -281,6 +282,7 @@ void InitializeSkillOverrides(V2* ovr, const s32* cars) {
     }
 }
 
+// Only the unused path command reports here. Its success and failure messages would both be discarded.
 void PrintConsoleMessage(const char* fmt, ...) {}
 
 // Stripped by the linker (the "skill" debug command); keeps its messages in place.
@@ -313,8 +315,10 @@ void SetDroneSpeedSettings(const RaceCars* grid, const RaceSetup*) {
     gAiAttractMode = 0;
 }
 
+// Clears the unused skill activity flag at teardown, leaving the per-car entries intact.
 void ClearAiSkillActive(void) { gAiSkillActive = 0; }
 
+// Looks up skill by original grid slot after the separate start and race rankings.
 SkillEntry* GetSkillEntry(int i) { return &gSkillOverrides.entries[i]; }
 
 // PickAiRaceLineTime uses the second float of the type-0 line extension, or 60 if absent.

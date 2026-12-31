@@ -14,6 +14,7 @@
 
 FixedSimpleArray<void*, 20> lbl_8042FD84;  // never used
 
+// Unused because no event enables the boost manager. Would free the temporary boundary after parsing a boost area.
 void FreeArenaBound(void* p) { MemFreeType1(p); }
 
 // Normalizes a two-component vector in place, assuming nonzero length.
@@ -53,8 +54,11 @@ f32 CalculateDistanceSquared(const V2* a, const V2* b) {
     return Len2(d.x, d.y);
 }
 
+// All four event masters decide completion themselves. This unused default would keep the event open.
 int GameMode::IsDone(void) const { return 0; }
 
+// Unused five-second default. A tutorial or the event master supplies the actual intro time.
 f32 GameMode::GetIntroTime(void) { return 5.0f; }
 
+// All event masters replace this empty effects pass.
 void GameMode::DrawEffects(void) {}
