@@ -23,30 +23,53 @@ struct RaceSetup;
 
 
 
+// For a loaded race wall model, subtract one from the vertical texture offset per 16 units of view car height.
 f32 GetRaceWallTextureHeight(void) { return 16.0f; }
+// Empty terrain picking shutdown hook called before the far terrain models are released.
 void TerrainPickEnd(void) {}
+// Empty terrain picking startup hook called near the end of world setup.
 void TerrainPickBegin(void) {}
+// Adds no extra distance bias. Ground visibility still counts the camera's height above ten units off the ground.
 f32 GetTerrainPickDistanceBias(void) { return 0.0f; }
+// Empty hook after the track animation and sound loops. It runs even when both lists are empty.
 void OnTrackAnimsAndSoundsUpdated(void) {}
+// Unused terrain editor entry hook. It would do nothing when switching to mode 13.
 void TerrEditModeEnter(void) {}
+// Unused terrain editor exit hook. It has no state to release on a mode change.
 void TerrEditModeLeave(void) {}
+// Unused terrain editor update hook. It would do nothing on each editor tick.
 void TerrEditModeUpdate(void) {}
+// Unused terrain editor drawing hook. It submits no graphics.
 void TerrEditModeDraw(void) {}
+// Unused terrain editor key handler. Returns zero for every key, leaving it unhandled.
 int TerrEditModeKey(int) { return 0; }
+// Unused property hook. Ignores the editor context, placed object's node and property table.
 void TerrainPickObjectProps(void* editor_context, ValueNode* object_node, ValueNode* properties) {}
+// Empty placement hook for flag 1. Receives the original descriptor and parent placement after sibling creation.
 void OnObjectPlaced(ObjDesc* descriptor, PlacedObj* object) {}
+// Empty hook between track object property setup and registration of the visibility handler.
 void TerrainPickBeginObjects(RaceSetup* race) {}
+// Empty hook after removal of the object visibility handler and before the collision builder is deleted.
 void TerrainPickEndObjects(void) {}
+// Keeps terrain editing off. Races start in race mode and single-player events skip the editor's reload loop.
 int IsTerrainEditMode(void) { return 0; }
+// Reports false regardless of prior loads, so each request to ensure track objects are loaded calls LoadTrackObjects.
 int IsTrackObjectsLoaded(void) { return 0; }
 
+// Unused default property method. Leaves the editor context and placement untouched.
 void ObjDesc::Props(void* p, PlacedObj* o) {}
+// Unused default object drawing method. Ignores the placement frame and submits no model.
 void ObjDesc::Draw(const ValMatrix* f) const {}
 
+// Lets the ordinary tree pass and the far billboard pass proceed. Each still needs trees to draw.
 int AreTreesEnabled(void) { return 1; }
+// Unused excavation cell hook. Ignores the brush weight and converted world coordinates.
 void TerrainExcavateCell(s32, f32, f32) {}
+// Unused excavation setup hook. Ignores the two corners of the brush area.
 void TerrainExcavateBegin(V2* min_corner, V2* max_corner) {}
+// Unused excavation finish hook. Does nothing after the brush cell loop.
 void TerrainExcavateEnd(void) {}
+// Empty hook after the track.sol lookup and before the pass over static objects still missing a volume.
 void TerrainPickAfterSolLoad(void) {}
 
 // Finds the terrain under screen point (sx, sy); returns 0 when there is none.

@@ -50,9 +50,15 @@ CSubTaskMgr::~CSubTaskMgr(void) {}
 int CSubTaskMgr::GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) { return 0; }
 // Allows lap counting for every car and AI state. The caller still checks the unlimited laps setting.
 int CSubTaskMgr::CanCountLaps(int car, s32 ai) { return 1; }
+// Unused subtask slot. The default manager ignores the argument and returns zero.
 int CSubTaskMgr::vf1C(int x) { return 0; }
+// Leaves the AI's grid target and speed unchanged. The grid driver ignores the zero return value.
 int CSubTaskMgr::GetGridTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) { return 0; }
+// Ignores car contacts passed to the default subtask manager.
 void CSubTaskMgr::OnCarContact(int a, int b, const RVec3* point, const RVec3* vector) {}
+// Does nothing when the lap crossing pass updates the default subtask manager.
 void CSubTaskMgr::Update(void) {}
+// Leaves the default manager unchanged when the race resets after the physics objects.
 void CSubTaskMgr::Reset(void) {}
+// Declines to supply a respawn position, so the caller chooses a spot on the player's safe line or the AI's race line.
 int CSubTaskMgr::GetRespawn(CarPlace* out, int car, s32 ai, int mode) { return 0; }

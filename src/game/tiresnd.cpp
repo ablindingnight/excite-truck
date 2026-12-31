@@ -22,6 +22,7 @@ inline TireSound::TireSound(CarBody* car) {
 }
 
 
+// Creates road and squeal sounds for a player car, tying the squeal to the car's velocity and position.
 TireSound* CreateTireSound(CarBody* car) { return new ("tiresnd") TireSound(car); }
 
 // CarBody deletes the tire sound at teardown. The squeal and road

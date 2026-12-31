@@ -6,6 +6,7 @@
 
 
 struct Tire {
+    // Leaves each tire record untouched. The list initializer then clears the word at offset 0x50 in all 32.
     Tire(void) {}
     u8 pad0[0x50];
     // Only zeroed by InitializeTireList; nothing else uses the tire pool.

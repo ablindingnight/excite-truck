@@ -218,8 +218,10 @@ void SwfAnim::LoadFile(const char* name) {
     }
 }
 
+// Unused movie widget path. Starts with no data, frame zero, playback and looping enabled, and the current time.
 SwfAnim::SwfAnim() { Reset(); }
 
+// Unused movie widget path. The destructor is empty because the widget calls Unload before deleting its animation.
 SwfAnim::~SwfAnim() {}
 
 // When data is loaded and playing and at least 1000 / data->fps ms have passed since lastTime, steps frame and sets

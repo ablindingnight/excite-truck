@@ -59,6 +59,7 @@ public:
     TechDemoMaster(void);
     virtual ~TechDemoMaster(void);
     virtual void Draw(void);
+    // Unused initialization hook. Physics sends Init before the Zone race creates this listener.
     virtual void Init(void) {}
     virtual void End(void);
     virtual void Start(void);
@@ -71,8 +72,10 @@ public:
 };
 
 
+// Registers the new Zone trigger manager for physics callbacks.
 inline TechDemoMaster::TechDemoMaster(void) { AddPhysicsListener(this); }
 
+// Creates the Zone race's trigger listener. Shipped events give it no actzone entries to process.
 TriggerMaster* CreateTriggerMaster(void) { return new ("TriggerMaster") TechDemoMaster; }
 
 // Removes the physics listener, then frees and clears each zone's bound.
@@ -96,6 +99,7 @@ inline void TechDemoMaster::Draw(void) {
     }
 }
 
+// Unused end hook. Zone cleanup removes this listener before physics sends End.
 inline void TechDemoMaster::End(void) {}
 
 // Starts the sequence if a car is inside on or after the required

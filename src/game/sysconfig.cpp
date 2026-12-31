@@ -60,6 +60,7 @@ void InitializeSystemConfig(void) {
     UpdateWpadSettings();
 }
 
+// Empty system shutdown hook. The cached console settings stay intact.
 void SystemConfigEnd(void) {}
 
 // Rumble is on when the Wii Remote motor mode is 1; the speaker volume is the system's value divided by 127.
@@ -68,12 +69,17 @@ void UpdateWpadSettings(void) {
     gWpadSpeakerVolume = SCGetWpadSpeakerVolume() / 127.0f;
 }
 
+// Returns the console aspect ratio. A value of 1 selects widescreen for HOME and forces widescreen in display setup.
 s32 GetSystemAspectRatio(void) { return gSystemAspectRatio; }
 
+// Returns the console's mono, stereo or surround setting for mixer startup, defaulting to stereo.
 s32 GetConsoleSoundMode(void) { return gConsoleSoundMode; }
 
+// Reports the console's progressive setting. NTSC output also needs a DTV connection for 480p.
 int IsProgressiveMode(void) { return gProgressiveMode; }
 
+// Returns the cached Wii Remote motor permission that the controller code copies into its rumble flag.
 bool IsRumbleEnabled(void) { return gRumbleEnabled; }
 
+// Returns the console speaker setting divided by 127 for all four Wii Remote channels.
 f32 GetWpadSpeakerVolume(void) { return gWpadSpeakerVolume; }

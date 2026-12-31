@@ -61,6 +61,7 @@ u8* GetTObjData(TObj* track_obj);
 int IsFaceFacingCamera(const ValMatrix* face_frame);
 void DrawTrackModelTree(TNode* n);
 
+// Unused track.grf helper. Copies the base vertex to each corner of a camera-facing quad.
 inline void CopyTrackVertex(TVtx* dst, const TVtx* src) { *dst = *src; }
 
 // Copies x, y and z into three consecutive floats. Only the unused multi-facing draw path calls this.
@@ -70,8 +71,10 @@ inline void CopyVector3Components(f32* dst, const ValVec3& src) {
     dst[2] = src.z;
 }
 
+// Unused track.grf helper. Supplies the horizontal angle for selecting one of 32 views of an object.
 inline f32 TrackAtan2(f32 y, f32 x) { return atan2(y, x); }
 
+// Normalizes a vector in place, including the trophy's rotation axes when the player tilts it.
 inline void NormalizeVec3(ValVec3* v) { PSVECNormalize(v, v); }
 
 // Returns lo + (hi - lo) * s without clamping. The cross-fade code uses 0.5 for each box midpoint.
@@ -82,6 +85,7 @@ static inline f32 LerpSpanFirst(f32 lo, f32 hi, f32 s) {
 
 // One rotating model (0x18).
 struct Rot {
+    // Unused track.grf rotator. Leaves the slot, position, rotation pointer and speed for Add to fill.
     Rot(void) {}
     // Unused: the MList matrix slot this rotator writes each update.
     s32 mtxSlot;   // offset 0x0
@@ -101,6 +105,7 @@ public:
         rots = new ("rotator tab") Rot[16];
         count = 0;
     }
+    // Unused track.grf cleanup. Frees the rotator array, leaving the rotations it points to in the track objects.
     virtual ~RotList(void) { delete[] rots; }
     // Applies a Y rotation at speed times world time to each stored
     // rotation and writes the original position back with it.
@@ -156,7 +161,9 @@ public:
         }
     }
 public:
+    // Unused track.grf fade list. Starts with none of its 48 entries in use.
     XFadeList(void) { count = 0; }
+    // Unused track.grf update. The fade list checks visibility and distance when it draws.
     virtual void Update(MList* ctx) {}
     // The pass 4 callback collects visible fades in list order.
     // DrawFade draws a model only beyond its start distance.
@@ -173,6 +180,7 @@ public:
             DrawFade(vis, i);
         }
     }
+    // Unused track.grf pass selector. Fading models go in pass 4, which the fixed near/far path skips.
     virtual int DrawPass(void) { return 4; }
 
     // Unused: up to 48; Add panics past that.
@@ -194,8 +202,11 @@ struct Scroll {
 
 class ScrollList : public TrackInst {
 public:
+    // Unused track.grf scroll list. Starts empty until Add registers models and their texture speeds.
     ScrollList(void) { count = 0; }
+    // Unused track.grf pass selector. Groups models with scrolling textures in pass 3.
     virtual int DrawPass(void) { return 3; }
+    // Unused track.grf update. Draw computes texture offsets directly from world time.
     virtual void Update(MList* ctx) {}
     // FlushRenderQueue draws the visible pieces in this list. The texture
     // offsets wrap at unit intervals as world time advances.
@@ -264,6 +275,7 @@ public:
 
 class MultiFacingTMH : public TrackMod {
 public:
+    // Unused track.grf setup. Requests turn.tex for the 32 views of a camera-facing quad.
     MultiFacingTMH(void) { tex = LoadTextureByName("turn.tex", 0); }
     virtual ~MultiFacingTMH(void);
     virtual void Draw(TObj* list);
@@ -340,6 +352,7 @@ public:
 
 class SunTMH : public TrackMod {
 public:
+    // Unused track.grf sun setup. A zero color tells Apply to supply a default sun.
     SunTMH(void) { color = 0; }
     virtual ~SunTMH(void);
     virtual void Swap(TObj* track_obj);
@@ -376,6 +389,7 @@ public:
                     0.5f + (1.0f / 3.46f) * -d.z / (1.0f + ny));
         SetRenderLightDirection(&d);
     }
+    // Unused track.grf sun draw. Sends the stored sun direction to the flare renderer.
     virtual void Draw(TObj* list) { SetSunFlareDirection(&dir); }
     void Default(void);
 
@@ -404,6 +418,7 @@ public:
         color = 0;
         set = 0;
     }
+    // Unused track.grf cleanup. The ambient light handler has no resources to release.
     virtual ~AmbientColorTMH(void) {}
     // Unused without track.grf. Stores the first word as color. Apply would use the weather instead.
     virtual void Init(TObj* track_obj) {
@@ -419,6 +434,7 @@ public:
             SetRenderAmbientColor(0xFF909090);
         }
     }
+    // Unused track.grf guard. Drawing the ambient light handler calls GamePanic.
     virtual void Draw(TObj* list) { GamePanic("AmbientColorTMH: shouldn't draw!"); }
 
     // Unused: set by Init; nothing reads it.
@@ -434,6 +450,7 @@ public:
         color = 0;
         set = 0;
     }
+    // Unused track.grf cleanup. The shadow handler holds its color by value.
     virtual ~ShadowColorTMH(void) {}
     // Unused without track.grf. Stores the first data word as the shadow color and sets the presence flag.
     virtual void Init(TObj* track_obj) {
@@ -457,6 +474,7 @@ public:
             SetShadowColor(0x80000000);
         }
     }
+    // Unused track.grf guard. Drawing the shadow color handler calls GamePanic.
     virtual void Draw(TObj* list) { GamePanic("ShadowColorTMH: shouldn't draw!"); }
 
     // Unused: 0 makes Apply use 0x80000000.
@@ -472,6 +490,7 @@ public:
         value = 0.0f;
         set = 0;
     }
+    // Unused track.grf cleanup. The flare intensity handler stores a number and a flag.
     virtual ~SunIntensityTMH(void) {}
     // Calls SwapWord on four words. Init uses the low byte of the first for intensity.
     virtual void Swap(TObj* track_obj) {
@@ -495,6 +514,7 @@ public:
             SetSunFlareIntensity(1.0f);
         }
     }
+    // Unused track.grf guard. Drawing the sun intensity handler calls GamePanic.
     virtual void Draw(TObj* list) { GamePanic("SunIntensityTMH: shouldn't draw!"); }
 
     // Unused: 0 makes Apply use intensity 1.
@@ -510,6 +530,7 @@ public:
         color = 0;
         set = 0;
     }
+    // Unused track.grf cleanup. The fog handler keeps its color and presence flag by value.
     virtual ~FogColorTMH(void) {}
     // Unused without track.grf. Stores the first data word as the fog color and sets the presence flag.
     virtual void Init(TObj* track_obj) {
@@ -533,6 +554,7 @@ public:
             SetFogColor(0xC9C9EB);
         }
     }
+    // Unused track.grf guard. Drawing the fog color handler calls GamePanic.
     virtual void Draw(TObj* list) { GamePanic("FogColorTMH: shouldn't draw!"); }
 
     // Unused: 0 makes Apply use fog colour 0xC9C9EB.
@@ -544,6 +566,7 @@ public:
 class RotatorTMH : public TrackMod {
 public:
     virtual ~RotatorTMH(void);
+    // Unused track.grf setup. Leaves the rotator list null until the first rotating object is added.
     RotatorTMH(void) { list = 0; }
     // When swapping is enabled, reverses the bytes in each of nine words from piece1 and then in slot.
     virtual void Swap(TObj* track_obj) {
@@ -605,6 +628,7 @@ public:
         SwapWord(&track_obj->param0);
         track_obj->param0 = 1 << (track_obj->param0 - 1);
     }
+    // Unused track.grf draw hook. Optional terrain hides both pieces at link time and draws nothing here.
     virtual void Draw(TObj* list) {}
     // Hides piece0 in list0 and piece1 in list1.
     virtual void Link(TObj* o, MList* list0, s32 piece0, MList* list1, s32 piece1) {
@@ -642,6 +666,7 @@ public:
     virtual void Swap(TObj* track_obj) {
         SwapWords(&track_obj->param0, 2);
     }
+    // Unused track.grf setup. Init does nothing. Link passes the model to Add to set its fade range.
     virtual void Init(TObj* o) {}
     // This handler scales model alpha by distance past the start point.
     // FlushRenderQueue uses a separate XFadeList for track cross-fades.
@@ -704,7 +729,9 @@ public:
     virtual void Swap(TObj* track_obj) {
         SwapWords(&track_obj->param0, 5);
     }
+    // Unused track.grf guard. Initializing a local flare source calls GamePanic.
     virtual void Init(TObj* o) { GamePanic("trackmod: local flare sources not support"); }
+    // Unused track.grf draw hook. The local flare handler emits no graphics.
     virtual void Draw(TObj* list) {}
 };
 
@@ -724,13 +751,17 @@ public:
             SwapWord(p + 8);
         }
     }
+    // Unused track.grf draw hook. The water object handler draws nothing.
     virtual void Draw(TObj* list) {}
 };
 
 class ScrollingTMH : public TrackMod {
 public:
+    // Unused track.grf setup. Defers the scroll list allocation until the first model is added.
     ScrollingTMH(void) { list = 0; }
+    // Unused track.grf cleanup. The scene releases the scroll list separately from this handler.
     virtual ~ScrollingTMH(void) {}
+    // Unused track.grf draw hook. The scene's scroll list applies timed texture offsets only to visible pieces.
     virtual void Draw(TObj* list) {}
     // TrackMod::Link registers a scrolling model and its piece here. The U and V
     // rates stay zero if the track effect is missing.
@@ -765,6 +796,7 @@ public:
 class PinkTriangleTMH : public TrackMod {
 public:
     virtual ~PinkTriangleTMH(void);
+    // Unused track.grf draw hook. The Animation and Unknown slots share this empty implementation.
     virtual void Draw(TObj* list) {}
 };
 
@@ -807,6 +839,7 @@ void CalculateBillboardFrame(ValMatrix* billboard_frame) {
     PSVECCrossProduct(&billboard_frame->rot.z, &billboard_frame->rot.x, &billboard_frame->rot.y);
 }
 
+// Unused track.grf helper. Returns a byte pointer to the object's first parameter.
 u8* GetTObjData(TObj* track_obj) { return (u8*)&track_obj->param0; }
 
 // Whether the frame's forward normal points toward the camera.
@@ -822,58 +855,85 @@ int IsFaceFacingCamera(const ValMatrix* face_frame) {
     return PSVECDotProduct(&v, &face_frame->rot.z) < 0.0f;
 }
 
+// Unused track.grf factory. Creates the simple model handler for drawing a linked list in order.
 TrackMod* CreateGenericTrackModifier(void) { return new ("Generic") GenericTMH; }
 
+// Unused track.grf factory. Creates the point-facing handler, which sets billboard vectors before drawing.
 TrackMod* CreatePointFacingHandler(void) { return new ("PointFacing") PointFacingTMH; }
 
+// Unused track.grf factory. Creates the billboard handler for axis-facing model lists and trees.
 TrackMod* CreateAxisFacingTrackModifier(void) { return new ("AxisFacing") AxisFacingTMH; }
 
+// Unused track.grf factory. Creates the sky handler that centers the model on the camera and masks its parts.
 TrackMod* CreateSkyTrackModifier(void) { return new ("Sky") SkyTMH; }
 
+// Unused track.grf factory. Creates the sun handler for the scene light and flare direction.
 TrackMod* CreateSunTMH(void) { return new ("Sun") SunTMH; }
 
+// Unused track.grf factory. Creates the ambient light handler that chooses a color from the weather.
 TrackMod* CreateAmbientColorModifier(void) { return new ("AmbientColor") AmbientColorTMH; }
 
+// Unused track.grf factory. Creates the handler for a supplied shadow color or the default 0x80000000.
 TrackMod* CreateShadowColorTrackModifier(void) { return new ("ShadowColor") ShadowColorTMH; }
 
+// Unused track.grf factory. Creates the handler that converts a brightness byte to sun flare intensity.
 TrackMod* CreateSunIntensityHandler(void) { return new ("SunIntensity") SunIntensityTMH; }
 
+// Unused track.grf factory. Creates the fog color handler, which defaults to 0xC9C9EB.
 TrackMod* CreateFogColorHandler(void) { return new ("FogColor") FogColorTMH; }
 
+// Unused track.grf factory. Creates the rotator that registers matrix slots for Y rotation over time.
 TrackMod* CreateRotatorTrackModifier(void) { return new ("Rotator") RotatorTMH; }
 
+// Unused track.grf factory. Creates the handler that selects a view of an object from an 8 by 4 texture grid.
 TrackMod* CreateMultiFacingTrackModifier(void) { return new ("MultiFacing") MultiFacingTMH; }
 
+// Unused track.grf factory. Creates the optional terrain handler that hides a piece in each scene list.
 TrackMod* CreateOptTerrain(void) { return new ("OptTerrain") OptTerrainTMH; }
 
+// Unused track.grf factory. Creates the handler that varies model opacity with camera distance.
 TrackMod* CreateXfaderTrackModifier(void) { return new ("XFader") XFaderTMH; }
 
+// Unused track.grf factory. Creates the local flare handler whose Init rejects these objects.
 TrackMod* CreateFlareSource(void) { return new ("FlareSource") FlareSourceTMH; }
 
+// Unused track.grf factory. Creates a water handler that calls GamePanic on byte swap and draws nothing.
 TrackMod* CreateWaterTrackModifier(void) { return new ("Water") WaterTMH; }
 
+// Unused track.grf factory. Creates a placeholder for each of the Animation and Unknown slots.
 TrackMod* CreatePinkTriangleManager(void) { return new ("PinkTriangle") PinkTriangleTMH; }
 
+// Unused track.grf factory. Creates a test handler that hides visible pieces facing away or edge-on to the camera.
 TrackMod* CreateFacingTestTrackModifier(void) { return new ("FacingTest") FacingTestTMH; }
 
+// Unused track.grf factory. Creates the scroll handler, which leaves both speeds zero if the effect node is missing.
 TrackMod* CreateScrollingTrackModifier(void) { return new ("Scrolling") ScrollingTMH; }
 
+// Unused track.grf cleanup. The scene deletes each facing test that this handler registered.
 FacingTestTMH::~FacingTestTMH(void) {}
 
+// Unused track.grf cleanup. The Animation and Unknown placeholders have no extra state to release.
 PinkTriangleTMH::~PinkTriangleTMH(void) {}
 
+// Unused track.grf cleanup. The water object handler owns no model data.
 WaterTMH::~WaterTMH(void) {}
 
+// Unused track.grf cleanup. The local flare handler has no flare instances to free.
 FlareSourceTMH::~FlareSourceTMH(void) {}
 
+// Unused track.grf cleanup. Deleting the optional terrain handler does not restore piece visibility.
 OptTerrainTMH::~OptTerrainTMH(void) {}
 
+// Unused track.grf cleanup. The scene owns the rotator list and the list frees its array.
 RotatorTMH::~RotatorTMH(void) {}
 
+// Unused track.grf cleanup. The point-facing handler keeps no billboard frame to free.
 PointFacingTMH::~PointFacingTMH(void) {}
 
+// Unused track.grf cleanup. The axis-facing handler leaves the model list and tree with their callers.
 AxisFacingTMH::~AxisFacingTMH(void) {}
 
+// Unused track.grf cleanup. The simple model handler has no model list of its own to release.
 GenericTMH::~GenericTMH(void) {}
 
 void GenericTMH::Draw(TObj* list) { DrawModels(list); }

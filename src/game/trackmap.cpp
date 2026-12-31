@@ -62,6 +62,7 @@ public:
         camera_angle_offset = 0.0f;
         angle = Atan2F(dir.y, dir.x);
     }
+    // Releases the shared start and finish marker art when the last track map reference goes away.
     ~SFMarker(void) { gArtForget(art); }
 
     // mapsf.art; its picture 0 is the marker.
@@ -86,6 +87,7 @@ public:
         count = 0;
         self = -1;
     }
+    // Releases the truck icon art when a player's track map deletes its icon renderer.
     ~TruckDraw(void) { gArtForget(art); }
     void DrawIcon(int i, f32 x, f32 y, f32 scale);
 
@@ -106,7 +108,9 @@ public:
 
 class MapMarker {
 public:
+    // Starts a map marker inactive with no art and a picture index of -1.
     MapMarker(void) { Reset(); }
+    // Leaves the marker art with its owner. The marker stores just the supplied pointer.
     ~MapMarker(void) {}
 
     // Marks the marker inactive, clears its art and resets the picture index to -1 without changing position.
@@ -183,6 +187,7 @@ public:
     // Player this map is for: picks the view car and camera.
     s32 player;           // offset 0x44
 
+    // Returns the icon renderer for nearby trucks and the view car at the center of the map.
     TruckDraw* Trucks(void) { return trucks; }
 };
 
@@ -315,6 +320,7 @@ void FreeTrackMap(TrackMap* map) {
     }
 }
 
+// Does nothing on the world frame tick. The race display draws the track map separately.
 void OnTrackMapFrame(void) {}
 
 
@@ -547,6 +553,7 @@ int AddTrackMapIcon(const V2* pos, gArtSet* art, int part) {
     return -1;
 }
 
+// Frees a map marker slot by clearing its active flag and art and setting its picture index to -1.
 void ResetTrackMapMarker(int index) { gTrackMapMarkers[index].Reset(); }
 
 
@@ -639,6 +646,7 @@ void DrawRacingLinesOnMap(f32 width) {
     }
 }
 
+// Turns alpha writes off for the second racing line texture and back on afterward.
 void SetTrackMapAlphaUpdate(int on) { SetGxAlphaUpdate(on); }
 
 // Renders the racing lines (lineWidth wide) into the map's render target, cleared to 0xFFFFFF with fog off, looking

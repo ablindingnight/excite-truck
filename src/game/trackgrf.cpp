@@ -16,6 +16,7 @@ void LoadTrackGraf(void) {
     LoadGrafResource("track.grf");
 }
 
+// Unloads the track graphics. With no track.grf, this shuts down ground visibility.
 void UnloadTrackGraf(void) { UnloadGrafResource(); }
 
 // Calls LoadTrackGraf and returns 1 without using the race setup or testing the load result.
@@ -24,8 +25,11 @@ int LoadTrackGrafForRace(RaceSetup*) {
     return 1;
 }
 
+// Runs the track graphics cleanup when the race world shuts down.
 void UnloadTrackGrafForRace(void) { UnloadTrackGraf(); }
 
+// Builds visible ground for the current view. In single view it also requests a water reflection if available.
 void PrepareTrackGrafView(void) { PrepareGroundForView(); }
 
+// Draws the prepared ground for the current view. The integer argument is ignored.
 void DrawTrackGrafView(int) { DrawTrackGraf(); }

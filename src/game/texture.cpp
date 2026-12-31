@@ -133,6 +133,7 @@ void move_node(T** to, T** from, T* node) {
 }
 
 struct MipSlot {
+    // Unused mip slot helper. Would store the texture index that the cache constructor writes directly.
     void Init(s32 i) { tex = i; }
     // The texture list index; slot i always holds i.
     s32 tex;         // offset 0x0
@@ -192,6 +193,7 @@ struct TexCache {
     // GetMilliseconds every 256th ResetTextureCacheStats; nothing reads it.
     u32 startTime;           // offset 0x1C
     MipHeap mip;             // offset 0x20
+    // Returns the allocator for the texture cache's highest-resolution mip data.
     SimpleHeap* Heap(void) const { return heapRef->heap; }
     // Points at mip; Heap() goes through it.
     MipHeap* heapRef;        // offset 0x38
@@ -276,6 +278,7 @@ void ReleaseTextureList(void) {
     gTextureList = 0;
 }
 
+// Returns the texture list entry's GX texture pointer without substituting a streamed top mip.
 GXTex* GetGxTexture(s32 id) { return gTextureList[id].gx; }
 
 // name.ext -> name.tm0
@@ -446,8 +449,10 @@ const char* GetMaterialTypeName(u32 type) {
 // Always 1, so LoadTextureFile's "disabling caching" branch never runs.
 int CanShareCachedTextureKind(const char* name, s32 kind, s32 cur) { return 1; }
 
+// Tests for a leading asterisk. Such names use the text after the first slash as the texture name.
 int IsSpecialTextureName(const char* name) { return *name == '*'; }
 
+// A forward slash lets a path exceed the usual 15-character name limit. The 31-character limit still applies.
 int HasPathSlash(const char* name) { return strchr(name, '/') != 0; }
 
 // For names beginning with '*', the texture loader uses the part
@@ -542,10 +547,13 @@ s32 LoadTextureFile(const char* name, s32 key, TTHeader* res, s32 kind) {
     return slot;
 }
 
+// Loads a texture by name and key with no header and kind unknown. A matching entry gains a reference.
 s32 LoadTextureByName(const char* name, s32 key) { return LoadTextureFile(name, key, 0, kMmtUnknown); }
 
+// Loads a texture with a supplied header and key zero. A non-null header bypasses reuse of an existing entry.
 s32 LoadTextureResourceHeader(const char* name, TTHeader* res) { return LoadTextureFile(name, 0, res, kMmtUnknown); }
 
+// Loads a texture with key zero and the surface type. An unnamed untextured base layer uses white.tex.
 s32 LoadTextureKind(const char* name, s32 kind) { return LoadTextureFile(name, 0, 0, kind); }
 
 // Drops one reference to texture id (-1 is ignored; panics if the entry has none). A shared entry goes through
@@ -583,6 +591,7 @@ void DropTextureRef(s32 id) {
     }
 }
 
+// Sets the remembered texture ID to -2 so the next bind of a valid texture cannot be skipped as a repeat.
 void ClearBoundTexture(void) { gBoundTexture = -2; }
 
 // Makes texture id the bound one, doing nothing if it already is; -1 binds gNullTexture instead. Counts a use and loads
@@ -706,6 +715,7 @@ void TexGrabOpaque(s32 id) {
     }
 }
 
+// Unused texture copy stub. Calls GamePanic because gxCopyTexture is unsupported.
 void TexCopy(void) { GamePanic("gxCopyTexture not supported"); }
 
 // Takes a free texture slot for a w by h render target ("rtarg", kMmtUnknown, one reference): a new header with 1
@@ -748,8 +758,10 @@ void DestroyTextureEntry(s32 id) {
     entry->refs = 0;
 }
 
+// Passes the target's GX texture to an empty begin hook. SetRenderToTexture selects the render target separately.
 void BeginRenderTarget(s32 id) { BeginTextureRenderTarget(gTextureList[id].gx); }
 
+// In environment map mode 2, passes the target's GX texture to an empty end hook.
 void EndRenderTarget(s32 id) { EndTextureRenderTarget(gTextureList[id].gx); }
 
 // SetRenderToTexture binds the requested texture unless the ID is
@@ -790,6 +802,7 @@ GXTex* LoadTextureMip0(void* res, UPtrInt data, s32 kind) {
     return CreateSceneTexture(h, gMip0Name, 0, data, kind);
 }
 
+// Releases the top mip's GX resources on unload or when a queued discard comes due. Clears matching bindings.
 void ReleaseTexResources(GXTex* gx) { ReleaseTextureResources(gx); }
 
 // Empty in the shipped game, so every call to it does nothing.
@@ -1099,6 +1112,7 @@ void ProcessTextureLoadCompletion(TexCache* cache) {
     }
 }
 
+// Sets the scale for estimating texture detail from the view width and the tangent of half the field of view.
 void SetTextureSizeScale(int w, f32 tanHalfFov) { gTextureSizeScale = 2.0f * tanHalfFov / w; }
 
 // Keeps the smallest pixel footprint seen this frame for texture id: scale * gTextureSizeScale * the larger of 1 and
@@ -1146,8 +1160,10 @@ void ResetTextureCacheStats(void) {
 
 f32 gTextureSizeScale;     // size scale
 
+// Controls top-mip caching. World drawing enables it for up to two views and turns it back on afterward.
 void SetTextureCacheEnabled(int on) { gTextureCacheEnabled = on; }
 
+// Unused mode 4 readout. Reports whether the texture cache is enabled for the LOD display.
 int IsTextureCacheEnabled(void) { return gTextureCacheEnabled; }
 
 // Returns zero only when the cache exists and has no free mip loads.

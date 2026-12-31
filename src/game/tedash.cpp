@@ -99,7 +99,9 @@ struct Cooldown {
         period = interval;
     }
     static f32 Now(void);
+    // Unused terrain dashboard timer. Tests whether the current time minus the interval is still before the last reset.
     int Waiting(void) { return Now() - period < last; }
+    // Unused terrain dashboard timer. Restarts the interval by recording the current time in seconds.
     void Reset(void) { last = Now(); }
     // Unused: Now() in seconds at the last Reset; -100 so it starts out not waiting.
     f32 last;    // offset 0x0
@@ -125,6 +127,7 @@ struct Cmd2 {
     int (*fn)(int d, const char* name);
 };
 
+// Unused terrain dashboard clock. Converts the millisecond counter to floating-point seconds.
 inline f32 Cooldown::Now(void) { return GetMilliseconds() / 1000.0f; }
 
 CamGate gTedashSavedFlyCamGate;
@@ -169,6 +172,7 @@ const char* GetTedashModeName(int mode) {
     return "<unk>";
 }
 
+// Unused terrain dashboard lookup. Returns the material at the selected unsigned index modulo the material count.
 UMat* GetTedashMaterial(void) { return GetUMat(gTedashMaterialIndex); }
 
 // Copies the currently selected object tweaker from gTedashObjectLayer
@@ -191,10 +195,13 @@ void CycleTedashObjectLayer(int step) {
              gTedashObjectLayer != 6);
 }
 
+// Unused objects command. Cycles forward through available object layers, stopping at layer 6 even if it has no data.
 void TedashObjectsCommand(const char* name) { CycleTedashObjectLayer(1); }
 
+// Unused terrain dashboard helper. Adds the step to the material index and leaves wrapping to the lookup.
 void ChangeTedashMaterial(int step) { gTedashMaterialIndex += step; }
 
+// Unused current-material command. Advances the terrain material index by one regardless of the item name.
 void TedashCurMaterialCommand(const char* name) { ChangeTedashMaterial(1); }
 
 // Toggles the object layer's clump flag, updates the set placer and resolves the skag grids.
@@ -218,8 +225,10 @@ int ParsePrefixedInteger(const char* prefix, const char* text) {
     return parsed_index;
 }
 
+// Unused terrain dashboard parser. Reads a signed decimal index after object: and returns -1 if conversion fails.
 int ParseObjectIndex(const char* name) { return ParsePrefixedInteger("object", name); }
 
+// Unused object item test. Accepts a parsed index other than -1 for selection or density dragging.
 int IsObjectItemName(const char* name) { return ParseObjectIndex(name) != -1; }
 
 // The layer dropdown and loader ignore the current water layer
@@ -249,8 +258,10 @@ void SelectTedashBrush(const char* name) {
     gBrushListCooldown.last = -100.0f;
 }
 
+// Unused brush item test. Recognizes a brush: number other than -1 for hovering or selecting a brush.
 int IsBrushItemName(const char* name) { return ParsePrefixedInteger("brush", name) != -1; }
 
+// Unused object selection command. Stores the index parsed from the clicked name for later edits.
 void SelectTedashObject(const char* name) { gTedashSelection = ParseObjectIndex(name); }
 
 // Unused Tedash command. Backdates the brush scan timer, advances the mode modulo four and clears the brush count.
@@ -274,6 +285,7 @@ void SaveRacingLines(int fd) {
     MemForbidWhenDisabled();
 }
 
+// Unused terrain conversion. Multiplies a grid coordinate by the cell size, which both callers set to 2.
 static inline f32 GridToWorld(int v, f32 cell) { return v * cell; }
 
 // The "dump_world_model" command: writes worldmodel.mml, a "worldmap.tex" surface of heightfield points every 16 units
@@ -332,12 +344,16 @@ void TedashSaveMatmap(const char* name) {
     }
 }
 
+// Unused layer menu hover handler. Restarts the two-second interval for showing the layer list.
 void OpenLayerDropdown(const char* name) { gLayerListCooldown.Reset(); }
 
+// Unused brush menu hover handler. Restarts the two-second interval for showing the brush list.
 void OpenBrushDropdown(const char* name) { gBrushListCooldown.Reset(); }
 
+// Unused terrain dashboard label test. Selects Objects On for layer 7 and Objects Off for every other value.
 int AreTedashObjectsOn(void) { return gTedashObjectLayer == 7; }
 
+// Unused object toggle. Changes layer 7 to 6 and any other layer to 7.
 void ToggleTedashObjects(const char* name) { gTedashObjectLayer = gTedashObjectLayer == 7 ? 6 : 7; }
 
 static DashCmd gTedashHoverCommands[4] = {
@@ -571,6 +587,7 @@ void RescanBrushes(void) {
     LoadBrushFiles(name, path, dir, h);
 }
 
+// Unused brush bounds check. Rejects coordinates below -512 or above 512 on either axis.
 int IsOutsideTerrainGrid(int x, int z) { return x < -0x200 || x > 0x200 || z < -0x200 || z > 0x200; }
 
 // The brush grid spacing for the current gTedashMode: 2 for the material map, 4 for road opacity, 1 for mode 5, else 0.
@@ -586,8 +603,10 @@ int GetBrushGridSpacing(void) {
     return 0;
 }
 
+// Unused brush helper. The cell loop offsets both axes by the index minus half the span, rounded down, in grid steps.
 s16 GetBrushGridX(s16 base, int i, u32 n) { return base + (i - n / 2) * (s16)GetBrushGridSpacing(); }
 
+// Unused excavation bounds helper. Centers the Z offset in grid steps for mode 5, outside the dashboard's 0-3 cycle.
 s16 GetBrushGridZ(s16 base, int i, u32 n) { return base + (i - n / 2) * (s16)GetBrushGridSpacing(); }
 
 s32 gTedashBrushScale = 1;  // brush scale (.sdata: defined after the brush-list strings)
@@ -695,6 +714,7 @@ void DrawBrushCellLine(int x, int z, int alpha, u32 color, f32 h) {
 // The cell center offset and line width share this value. The cell spacing uses a separate 2.0f.
 const f32 kTeDashTwo = 2.0f;
 
+// Unused brush preview. Draws a white vertical line 0.2 units high, or a faint black line for zero alpha.
 void DrawBrushCell(s16 x, s16 z, int alpha) { DrawBrushCellLine(x, z, alpha, 0xFFFFFFFF, 0.2f); }
 
 // On the material-map page only: for each square size s of 4, 8, 16, 32 and 64 and each cell stepping 2 * s across the
@@ -940,6 +960,7 @@ int AdjustItemDensity(int drag_delta, const char* name) {
     return changed;
 }
 
+// Unused object scale adjustment. Converts each unit of horizontal drag into a signed scale change of 0.05.
 f32 get_object_scale_delta(int drag_delta) { return 0.05f * drag_delta; }
 
 // Drag command for "obj_scale_min": moves the selected object's minimum scale by 0.05 per unit of horizontal drag,
@@ -1101,6 +1122,7 @@ void ClearTedashHover(void) {
     }
 }
 
+// Installed but unused. Fly camera edge panning checks for an empty hover name in control mode 2, which Wii skips.
 int CanFlyCameraFromTedash(s32, s32) { return gTedashCursor.hover[0] == 0; }
 
 // Loads the overlay, clears the brush count and swaps in the Tedash fly camera gate, saving the old gate.
@@ -1238,4 +1260,5 @@ void EnterTedash(void) {
     gTedashBrushScale = 1;
 }
 
+// Unused mode 21 exit hook. Clears the terrain dashboard's active flag.
 void LeaveTedash(void) { gTedashActive = 0; }

@@ -57,6 +57,7 @@ void LoadSurfaceTypes(void) {
     }
 }
 
+// Clears the unread load flag when the heightfield is freed. All eight surface records retain their values.
 void ResetSurfaceTypes(void) { gSurfaceTypesLoaded = 0; }
 
 // Surface i; a number out of range gives surface 0.

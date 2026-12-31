@@ -62,6 +62,7 @@ VisibleList gVisibleTerChunks;          // drawn chunk models
 ValVec3 gTerChunkPrefetchPos;              // prefetch position
 
 
+// Unused with empty chunk lists. Draw and prefetch select a range by view count, with both ranges set to 7.
 int GetTerChunkRange(void) { return GetViewCount() == 1 ? gSingleViewTerChunkRange : gMultiViewTerChunkRange; }
 
 // Loads the far model if the resource exists. Returns -1 if missing.
@@ -73,6 +74,7 @@ s32 CreateFarModelInstance(const char* name) {
     return inst;
 }
 
+// Unloads a far terrain model and resets its handle to -1 if it was loaded.
 void UnloadTerChunkModel(s32* inst) { UnloadModelHandle(inst); }
 
 // Returns the index of the chunk whose position is nearest to pos (by squared distance, under 1e8); 0 if none is.
@@ -100,6 +102,7 @@ int GetTerChunkInWindow(int center, int range, int dir, int k) {
     return (dir * (k - range) + (gTerrainChunkCount * 100 + center)) % gTerrainChunkCount;
 }
 
+// Returns the saved prefetch position. Streaming never reads it because all shipped chunk lists are empty.
 ValVec3* GetTerChunkPrefetchPos(void) { return &gTerChunkPrefetchPos; }
 
 // Reads terchunk.val's "chunklist": for each of its count chunks the "chunk<i>" position and a model slot for

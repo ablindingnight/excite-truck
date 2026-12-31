@@ -564,11 +564,13 @@ BinkMovie* CreateBinkMovie(void) {
     return m;
 }
 
+// Frees the movie object's storage after the caller closes the movie. The pointer check passes it through unchanged.
 void DeleteBinkMovie(BinkMovie* m) { operator delete(CheckBinkMovie(m)); }
 
 // Memory callbacks for the Bink library: take from and give back to the movie heap.
 void* AllocFromBinkHeap(u32 size) { return gBinkHeap->Alloc(size); }
 
+// Returns a Bink allocation to the 6 MiB movie heap for both the video library and its AX audio backend.
 void FreeToBinkHeap(void* p) { gBinkHeap->Free(p); }
 
 // When a Bink movie is open, frees its video memory and closes it.
