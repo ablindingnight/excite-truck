@@ -1,9 +1,17 @@
-// Car body: truck chassis, suspension and wheel setup ("Chassis", "Front", "Rear", "susp_y",
-// "squishy", "car_box", "car-volume"), terrain morph kicks, and per-car tuning accessors.
-// CarBody is 0x2700 bytes. Each tick StepCarBodies runs the AI drivers, then every car's pre-step (air control
-// and lift), the mass lists and the rigid-body integrator, then applies the grounded drag and boost forces; the
-// player's truck (type tag PCAR) gets its own steering response and speed limiting.
-// Talks to: rigid, masslist, cardyn (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
+// Car body: the physics truck under every car, net car and trailer (0x2700 bytes). Init reads the truck's physics.val
+// ("Chassis", "Front", "Rear") and builds 12 collision spheres and a box. Each tick, StepCarBodies runs the drivers;
+// each car's PreStep adds the arcade forces, in order: spinout, self-righting, landings, air pitch and roll, Turbo
+// Jump, glide, terrain-morph kicks, water, engine heat, yaw steering and air spins, extra gravity; then the solver runs
+// (PostUpdateAllCars, masslist.cpp); drag and boost thrust are queued for the next solve; steering, throttle and clutch
+// are set. Boosts: boostTime (s) is the timed boost, from a nice landing, a crash-recovery pump (crashmode.cpp) or
+// turbo (turboTimeLeft, 10 s: the invulnerability star; the magical truck, Mammoth_E, refills it every tick);
+// usingBoost is the held button, heating engineHeat (0..1) to an overheat; boost (0..1) is the multiplayer catch-up
+// from the race controller (deity.cpp); Turbo Jump (jump_boost_*) is a boost tap at takeoff. Unused: the drive boost
+// (no event has flag 0x200000), squish (no chassis sets "squishy"), the flag-0x4000 rules (no event has it), the
+// hard-landing test (never enabled) and the car packets (ApplyPackets, FillPacket). Units: m, kg, s, rad (units.h
+// converts mph, ft, in, lb); mtx.rot.x, y, z: right, up, forward; airLift: extra weight in g.
+// pitchInput: + is nose down (the "pitch_down" binding), - nose up; in the air nose up floats, nose down drops.
+// Talks to: rigid, masslist, cardyn, aicar, cardmg, sphcoll, carsnd, playcar.
 #include "game/cardmg.h"
 #include "game/sphcoll.h"
 #include "game/amaster.h"
@@ -1229,6 +1237,9 @@ void CarBody::PreStep(void) {
         f32 top = Mph(GetBoostTopSpeed());
         air_speed = MinF(air_speed, 0.9f * top);
         f32 flat = sqrt(Sq(vel.x) + Sq(vel.z));
+        // dive is the nose-up input (pitchInput is + for nose down). Held over 0.9 in a player's truck, it stalls: the
+        // pitch shakes at once, and from 0.5 to 1 s dive ramps from 0.9 to -0.5 (slower glide, 1.5 g more weight).
+        // nosedive flags the stall; despite the name, holding the nose up causes it.
         int nosedive = 0;
         f32 dive = -pitchInput;
         if (gEnableStalling && type == 'PCAR' && dive > 0.0f && dive > 0.9f) {
@@ -1484,6 +1495,8 @@ void CarBody::PreStep(void) {
             ev.flip = air_spin_direction == 1;
             AppendPhysMsg(kPhysMsgStuntSpark, &ev, sizeof(ev));
         }
+        // Air spin (player truck, over 0.5 s in the air above 30 mph): hold brake and boost, then flick the steering
+        // one way and back within 0.6 s.
         if (gEnableAirSpin && type == 'PCAR' && airTime > 0.5f && speed > Mph(30.0f) &&
             !air_spin_direction) {
             int held = 0;
@@ -1628,11 +1641,13 @@ static inline void ReadWheelVector(GVec4& dst, MVec4 s) {
     dst.Set(p.x, p.y, p.z, s.W());
 }
 
-// One physics step for every live car: run each body's pre-step (CarBody::PreStep, which does air control and lift),
-// feed contacts, accumulated forces and the body state into the solver records, step the solver, then per car apply
-// the grounded drag and boost forces (three or more wheels down), read the solved pose and velocities back, rebuild
-// the four wheels' contact state, and work out the throttle/brake/steer limits (water, offroad, airborne, boost)
-// before the drive model update.
+// One physics step for every live car: the player and AI drivers run; then per car PreStep, ground pushes on the body
+// corners of an upside-down truck, and the car's new forces, position and velocities go to the mass list (a stuck car
+// adds no force); the solver runs (PostUpdateAllCars). Then per car: with three or more wheels down before this solve
+// (unless under 20 mph and hit in the last 0.5 s), drag, brake and boost thrust (queued, so they act on the next
+// solve); the pose and wheels read back; the steering, throttle, clutch and brakes for the next solve (the player's
+// truck has its own steering response and speed limiter, the limit lower in water or offroad); src->Update (the race
+// controller).
 void StepCarBodies(void) {
     MassSet* mass;
     ContactSet* contact;
@@ -2116,10 +2131,10 @@ void CarBody::PostUpdate(void) {
 }
 
 
-// Fills this car's render snapshot (0xFA8 bytes at buf + draw_state_offset): the body pose interpolated
-// two physics steps, state flags and gauges, and the four wheels (interpolated hub positions, suspension and
-// spin). If a wheel is pushed past its compression limit (max_compression), the body is lifted by the largest
-// overshoot.
+// Fills this car's render snapshot (0xFA8 bytes at buf + draw_state_offset): the body pose between the last two
+// physics steps, state flags and gauges, and the four wheels (interpolated hub positions, suspension and spin).
+// If a wheel rises past its compression limit (max_compression), the body and its parts are lifted by the largest
+// overshoot and the wheels lowered by it.
 void CarBody::FillDrawState(u8* buf) {
     CarDrawState* draw_state = (CarDrawState*)(buf + this->draw_state_offset);
     memset(draw_state, 0, sizeof(CarDrawState));
@@ -2241,11 +2256,12 @@ void CarBody::FillDrawState(u8* buf) {
     }
 }
 
-// Collision response to the impulse `imp` at the world point `at`. For a car-on-car hit it is scaled by the two
-// cars' speeds along it: by other / this (up to 5) when the other car is over 15 mph and 1.5 times faster, by
-// other / this (down to 0.2) when this car is the faster one, and to 0 when this car is struck over 20 in behind its
-// middle with a forward push. It is then scaled by damage_factor and passed on in centre-of-mass space when it is
-// large enough.
+// Collision response to the impulse `imp` at the world point `at`. A car-on-car hit is scaled when the two cars' speeds
+// along it differ by over 15 mph and by 1.5 times: by other / this, up to 5 when the other is faster, down to 0.2 when
+// this car is (and to 0 then if the hit is over 20 in behind this car's middle and pushes it forward). Every hit is
+// then scaled by damage_factor, one that is not car-on-car also by 0.4 * environment_damage_factor (kind 0x70: by 7
+// instead), and all by 10 (no event has flag 0x4000). Over 500 lbf / 3 it goes to ApplyCarImpactDamage in
+// centre-of-mass space.
 void CarBody::OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other, void* by) {
     ClearStuck();
     f32 mag = PSVECMag(imp);
