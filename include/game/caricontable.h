@@ -13,6 +13,7 @@
 
 // A fixed-size name with a bounded append.
 template <int N> struct IconName {
+    // The name, N bytes with the terminator: the "chassis" key, with "_e" appended (Append) for the second icon.
     char text[N];
     // Gives callers a writable pointer into the icon name's own text buffer.
     operator char*() { return text; }

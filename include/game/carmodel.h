@@ -129,6 +129,7 @@ public:
     s32 lodModels[16];      // offset 0x44
     // Initial draw list. Each loaded LOD handle is copied here and reset to -1 before the original is unloaded.
     s32 drawModels[16];     // offset 0x84
+    // Never read or written by name; meaning unknown (s32 after drawModels).
     s32 unkC4;              // offset 0xC4
     // Owns this car's detail entries. The ghost path that would borrow another car's table is unused.
     LodEntry lodTable[16];  // offset 0xC8

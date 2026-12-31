@@ -34,6 +34,7 @@ public:
     u8* Poll(s32* sizeOut);
     void Cancel(void);
 
+    // Always 0x19AFEE2A (Clear); nothing tests it.
     u32 magic;          // offset 0x0
     // Matching resource entry. Its offset and size determine the sector range and flag 8 selects a resident copy.
     ResEntry* entry;    // offset 0x4

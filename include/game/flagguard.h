@@ -14,6 +14,7 @@ public:
     }
     // Restores flag 1 on scope exit. No game code sets any other bits in gGameFlags.
     ~FlagGuard(void) { gGameFlags = (gGameFlags & ~1) | saved; }
+    // Bit 0 of gGameFlags when the guard began (0 or 1); the destructor puts that bit back.
     u32 saved;
 };
 

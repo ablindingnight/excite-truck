@@ -12,6 +12,7 @@ struct RaceResultEntry {
     s32 place;  // 0x4
     // Write-only: the master's result total (Beta, Crush, rings, Zone), else 0; nothing reads standings scores.
     s32 score;  // 0x8
+    // Never read or written by name; meaning unknown (s32 between score and status).
     s32 aC;
     bool status; // 0x10 (CrushMaster: not a player's car)
     u8 pad11[3];

@@ -13,8 +13,11 @@ struct SColor {
         g = b;
         b_ = c;
     }
+    // Unused: no code builds or reads an SColor. Red.
     f32 r;
+    // Unused: as r. Green.
     f32 g;
+    // Unused: as r. Blue.
     f32 b_;
 };
 

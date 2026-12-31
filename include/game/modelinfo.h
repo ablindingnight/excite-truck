@@ -10,6 +10,7 @@ struct TexNode;
 
 // Indexed models store the triangle count where an NDL2 surface stores its vertex pointer.
 struct IndexedSurface {
+    // Surf::magic's word: GetModelDataTriCount reads it as surface.magic ('SIND' or 'NDL2'), never by this name.
     u32 magic;
     u8 pad4[0x1C];
     // Only SIND uses this count. All US model surfaces are NDL2, so the tree loader uses nverts minus two.

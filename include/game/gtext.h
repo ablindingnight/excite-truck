@@ -104,6 +104,7 @@ struct GTextStyle {
     int align;        // offset 0x8
     // Multiplies the measured text width as well as scaling the draw. Profile text uses the smaller fit factor.
     f32 scale;        // offset 0xC
+    // Scale of the glyphs' pre + post gaps in Width and Draw: 1 from the named constructor, never changed.
     f32 gap_scale;    // offset 0x10
 };
 

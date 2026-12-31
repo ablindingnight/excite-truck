@@ -26,9 +26,13 @@ struct SliderItem {
         data = v;
         range = r;
     }
+    // Unused: no code builds a SliderItem (sliders are MenuItems with a MenuRange). The row's name.
     const char* name;
+    // Unused: as name. Always 9 (the constructor).
     int type;
+    // Unused: as name. The float the slider edits.
     const void* data;
+    // Unused: as name. The slider's low and high limits.
     MenuRange range;
 };
 

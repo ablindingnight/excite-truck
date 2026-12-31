@@ -42,6 +42,7 @@ struct ResEntry {
 struct ResTocHeader {
     // Only the unused terrain editor reload would read this copy of the version. Zero permits the TOC lookup.
     u32 version;     // offset 0x0
+    // Unused: only the never-run TOC reload reads this header, and it skips size (ResToc::size's copy).
     u32 size;        // offset 0x4
     // Unused terrain editor reload. A changed timestamp would refresh a known table only if the entry count matched.
     u32 createTime;  // offset 0x8
@@ -167,6 +168,7 @@ public:
     s32 tries;        // offset 0xBC
     // Open reads bufSize bytes. Update subtracts the base offset from this size for validation.
     s32 fileSize;     // offset 0xC0
+    // Never written or read (the constructor skips it); meaning unknown (s32 between fileSize and buf).
     s32 unkC4;
     // Sector read buffer. The header starts at byte zero and any inline entries start at baseOffset.
     u8* buf;          // offset 0xC8

@@ -5,6 +5,7 @@
 // A fixed-size aggregate table indexed by u32 (shared by unitmenu and sphcoll).
 template <class T, int N>
 struct FixedTable {
+    // The N entries, set by aggregate initializers (sphcoll's box axes, the units menu tables); [] indexes them.
     T entries[N];
 
     // Returns a writable reference to the indexed entry without checking i against N.

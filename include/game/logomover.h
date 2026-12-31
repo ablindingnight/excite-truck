@@ -33,22 +33,32 @@ struct LogoMotion {
     s32 idx;       // offset 0x1C: this item's index in the menu
     // Zero requests show, nonzero requests hide. Update changes group visibility only when vis differs from lastVis.
     s32 vis;       // offset 0x20
+    // Visibility last applied: Reset sets n (2 from the constructor, so the first Update shows); Update copies vis.
     s32 lastVis;   // offset 0x24
+    // Ease start x: a jump sets it to jumpX, a move to the current x; Update lerps from it to toX.
     s32 fromX;     // offset 0x28
+    // Ease start y: a jump sets it to jumpY, a move to the current y; Update lerps from it to toY.
     s32 fromY;     // offset 0x2C
+    // Ease end x: the jump or move target; Update lerps to it, so after a jump the group stays at jumpX.
     s32 toX;       // offset 0x30
+    // Ease end y: the jump or move target; Update lerps to it, so after a jump the group stays at jumpY.
     s32 toY;       // offset 0x34
+    // 1 / duration, per s (4 for the cup bars, 5 for the event bars); Update adds rate x frame time to t.
     f32 rate;      // offset 0x38
     // Motion progress, done at 1 or more (1 at first); a move sets 0, a jump 1.1; Update adds rate x frame time.
     f32 t;         // offset 0x3C
     s32 ease;      // offset 0x40: 1 = quadratic, 2 = smooth, else linear
     // Always 0: only ever cleared (Reset, MoveTo, the destructor), so Update never hides the group at the end.
     bool hide_when_done;        // offset 0x44
+    // Jump target x (JumpTo: the cup and event bars, the thank-you logo); Update puts the group there at once.
     s32 jumpX;     // offset 0x48
+    // Jump target y (JumpTo); Update puts the group there at once.
     s32 jumpY;     // offset 0x4C
     // Jump pending: JumpTo sets it; Update puts the group at jumpX, jumpY at once, then clears it.
     u8 jumpOn;     // offset 0x50
+    // Move target x from MoveTo (only the unused E3 thank-you screen calls it); Update eases toward it.
     s32 moveX;     // offset 0x54
+    // Move target y from MoveTo (only the unused E3 thank-you screen); Update eases toward it.
     s32 moveY;     // offset 0x58
     // Move pending: only MoveTo (the unused E3 thank-you screen) sets it; Update then eases from the current spot.
     u8 moveOn;     // offset 0x5C

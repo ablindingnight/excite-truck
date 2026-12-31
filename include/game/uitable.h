@@ -14,6 +14,7 @@ struct TableEntry {
 struct EntryList {
     // The unused menu grid would index these rows for labels and optional callbacks. No pointer release is queued.
     TableEntry* entries;  // offset 0x0
+    // Unused: no US menu builds the grid; never read or written by name either; meaning unknown (int).
     int unknown4;         // offset 0x4
     // Unused menu grid. Would size the drop-down in 10-pixel rows and limit both drawing and pointer selection.
     int count;            // offset 0x8

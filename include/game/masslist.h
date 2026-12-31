@@ -114,6 +114,7 @@ struct CrossSet {
     MVec4 brake_torque;  // offset 0x160
     // Only X scales the rear wheel speed difference into equal and opposite torques. The nonzero W goes unused.
     MVec4 rear_coupling;  // offset 0x170
+    // Never read or written by name; meaning unknown (MVec4 after rear_coupling, the last of the set).
     MVec4 unk180;  // offset 0x180
 };
 

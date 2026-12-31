@@ -11,6 +11,7 @@ class CarBody;
 
 // Mount camera timing (plain data; copied word by word).
 struct CamMountTime {
+    // Never read or written by name (whole camera copies carry it); meaning unknown (four words before start).
     u32 w[4];   // offset 0x0
     f32 start;  // offset 0x10, when the mount last changed
 };
@@ -22,6 +23,7 @@ struct CamLink {
     CamLink(void) {}
     // Skips b when CalculateCameraPose makes its local copy of the camera record.
     CamLink(const CamLink&) {}
+    // Never read: the only use hands the link to UpdateCameraRumble (TV cameras, not reached), which ignores it.
     u8 b;
 };
 

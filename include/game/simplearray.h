@@ -97,6 +97,7 @@ template <class T, int N>
 struct FixedSimpleArray : SimpleArray<T> {
     // Starts the array empty with room for N elements in its own storage.
     FixedSimpleArray(void) : SimpleArray<T>(storage, N) {}
+    // The N slots inside the object; the constructor points data at them, with cap N.
     T storage[N];  // offset 0xC
 };
 
@@ -114,6 +115,7 @@ struct DynamicSimpleArray : SimpleArray<T> {
             this->cap = this->count;
         }
     }
+    // The heap block from the constructor (data's first value); the destructor deletes it, Shrink trims its end.
     T* alloc;  // offset 0xC
 };
 

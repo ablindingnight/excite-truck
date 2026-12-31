@@ -35,6 +35,7 @@ struct gxStamp;
 struct CanvasDefault {
     // Starts at 3. Video mode 2 supplies format 4 for the window's initial 4 by 4 canvas.
     s8 fmt;      // offset 0x0
+    // Seven zero bytes, never read; they keep the "canvas" string after them at its original address.
     s8 rest[7];  // offset 0x1
 };
 

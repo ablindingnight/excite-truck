@@ -300,11 +300,16 @@ typedef struct BinkIO8011 {
         BinkFile8011 file;        // the DVD file reader's state (BinkFileOpen)
         u8 bytes[160];            // its room on the Wii (the state uses 0x80 of it)
     } iodata;                     // 0x54
+    // Null hook: BinkFileOpen zeroes the reader and never sets it; nothing calls it.
     void (*suspend)(struct BinkIO8011 *io);       // 0xF4
+    // Null hook, as suspend: never set, never called.
     s32 (*trySuspend)(struct BinkIO8011 *io);     // 0xF8
+    // Null hook, as suspend: never set, never called.
     void (*resume)(struct BinkIO8011 *io);        // 0xFC
+    // Null hook, as suspend: never set, never called.
     void (*idleOn)(struct BinkIO8011 *io);        // 0x100
     u8 callbacks[0x1C];           // 0x104 RAD callback registration
+    // Zeroed with the reader (BinkFileOpen), then never touched; meaning unknown (0x24 bytes after the callbacks).
     u8 unk120[0x24];              // 0x120
 } BinkIO8011;
 
@@ -335,6 +340,7 @@ typedef struct StreamPlayer {
     s32 videoFlags;                     // 0x24
     // Header file size. BinkOpen uses it for the buffer threshold and adds eight bytes for the reader's full length.
     u32 fileSize;                       // 0x28
+    // No named fields: only the whole-player memset and memcpy (BinkOpen, BinkClose) touch these bytes.
     u8 pad2C[0xB4 - 0x2C];
     // Frame processing writes -1 just before counting the decoded frame. No later test reads this word.
     s32 unkB4;                          // 0xB4
@@ -656,11 +662,15 @@ typedef StreamTrack StreamChannel;  // the voice side of a track
 
 // Bink movie header fields used for the sound length.
 typedef struct BinkInfo8011 {
+    // StreamPlayer::width (BinkOpen passes the player as this view); the AX opener never reads it.
     u32 width;
+    // StreamPlayer::height through this view; the AX opener never reads it.
     u32 height;
     // The unused AX opener would use the frame count and rate to estimate total audio bytes. US movies are silent.
     u32 frames;        // 0x08
+    // StreamPlayer::curSet through this view; the AX opener never reads it.
     u32 frameNum;
+    // StreamPlayer::prevSet through this view; the AX opener never reads it.
     u32 lastFrameNum;
     // Unused AX rate numerator. Divides the frame count times bytes per second times frameRateDiv. No US Bink audio.
     u32 frameRate;     // 0x14
@@ -673,7 +683,9 @@ s32 NullTrackGetBuffer(void);
 s32 NullTrackCommit(void);
 
 typedef struct StreamAllocator {
+    // AllocFromBinkHeap (BinkOpenAX copies tevbink's pair whole); only the AX opener calls it. US movies are silent.
     void *(*alloc)(u32 size);
+    // FreeToBinkHeap (copied with alloc); only the AX track Close calls it, for a buffer the opener made.
     void (*free)(void *p);
 } StreamAllocator;
 

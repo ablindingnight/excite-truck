@@ -52,6 +52,7 @@ struct BlockAllocator {
         return block;
     }
 
+    // One cap x N element buffer ("buffer_list[]"): the constructor slices it into the blocks, the destructor frees it.
     T* buffer;                            // offset 0x0
     // Pool of blocks over consecutive N-element slices. Clearing the count lets Alloc reuse the slices in order.
     DynamicSimpleArray<Block<T> > blocks;  // offset 0x4

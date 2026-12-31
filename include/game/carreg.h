@@ -6,7 +6,9 @@
 // carreg.cpp's registry of up to 12 objects looked up by id.
 
 struct RegPair {
+    // Unused: nothing registers a RegUser (rivals are off), so no pair is set. The other driver's ID.
     s32 key;    // offset 0x0
+    // Unused: as key. The rating Find returns for that driver.
     s32 value;  // offset 0x4
 };
 
@@ -22,7 +24,9 @@ struct RegMap {
         }
         return 0;
     }
+    // Unused: nothing registers a RegUser (rivals are off), so no table is filled. Up to 11 driver, rating pairs.
     RegPair pairs[11];  // offset 0x0
+    // Unused: nothing registers a RegUser (rivals are off), so no table is filled. Pairs in use; Find scans them.
     s32 count;          // offset 0x58
 };
 

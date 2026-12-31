@@ -70,9 +70,12 @@ public:
         smallCaptions = f;
     }
 
+    // Caption font, uifnt_o.gtx (constructor); Draw writes the caption in it; the destructor releases it.
     GTextFont* font;    // offset 0x18
     s32 index;        // offset 0x1C: stat number + 1 (-1 = none)
+    // The panel's small-caption flag (Set): 1 in the two-player roll call (garage never sets its own); Draw goes small.
     u8* smallCaptions;  // offset 0x20
+    // The stat's 0-10 rating (Set); Draw picks caption level 0 (for 0), 1 (1-3), 2 (4-6) or 3 (7 and up).
     s32* value;       // offset 0x24
 
 private:

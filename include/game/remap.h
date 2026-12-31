@@ -12,6 +12,7 @@ struct Remap {
     s32 inst;        // offset 0x10
     // Texture name copied out on the first matching name and instance. A miss copies the original name.
     char to[16];     // offset 0x14
+    // 0 from each producer's memset, copied with the entry (AddModelRemaps); never read; meaning unknown.
     s32 unk24;       // offset 0x24
     s32* out;        // offset 0x28: if set, receives -1 when copied
 };

@@ -47,6 +47,7 @@ struct ChallengeResults : ResultsScreen {
     GameSound* sNoBonus;  // offset 0x18
     // At time bonus event 2, requests the second challenge cue once per reset. The latch is set before playback.
     GameSound* result_sound;       // offset 0x1C
+    // Latch for result_sound: Reset clears it; UpdateScore sets it at time bonus signal 2 and plays the sound once.
     u8 result_sound_played;            // offset 0x20
     u8 pad21[3];
     // Continue resumes the finish animation at the grade pause and requests the shared cue if the sound exists.
@@ -61,8 +62,11 @@ struct ChallengeResults : ResultsScreen {
     char timeBonus[0x14];   // offset 0x44
     // Localized time bonus heading for the results layout. Crush and ring challenges clear it when noBonus is set.
     char bonusTitle[0x14];  // offset 0x58
+    // Score text, bound as "final_score": "150" as a sample, then UpdateScore formats the score with the bonus.
     char finalScore[0x14];  // offset 0x6C
+    // Grade text, bound as "grade": UpdateScore copies the grade's display name (9 chars at most) or "-".
     char grade[0xA];        // offset 0x80
+    // Bound as "final_score_no_time_bonus": "100" as a sample, then UpdateScore formats score - bonus.
     char noBonusScore[0x14];  // offset 0x8A
     // Formatted time bonus still to count. Both challenge updates clear the text when noBonus is set.
     char timeLeft[0x14];    // offset 0x9E
@@ -73,11 +77,17 @@ struct ChallengeResults : ResultsScreen {
     // At scoring start, nonempty text selects timeout, otherwise level-up. Only an existing idle sound plays.
     char outOfTimeText[0x14];  // offset 0xDA
     u8 padEE[2];
+    // Difficulty level + 1 (BindChallengeResults): the group the finish file's pr_scorebar.mod draws (group_mapping).
     s32 difficulty_level;   // offset 0xF0
+    // The finish file's animation (BindChallengeResults, from layout->Add); UpdateScore starts, pauses, resumes it.
     s32 finish_animation;   // offset 0xF4
+    // Finish file signal on #time_left, 1 from hide_race_dashboard on; once set, UpdateScore clears accept_skip.
     s32 time_left_event;   // offset 0xF8
+    // Finish file signal on #time_bonus: 1 at the tally start, 2 at its end; 1 starts the skip clock, 2 the result cue.
     s32 time_bonus_event;   // offset 0xFC
+    // Finish file signal on #grade, 1 at animation_end; UpdateScore then pauses at the grade (state 2) for continue.
     s32 grade_event;  // offset 0x100
+    // Finish file signal on #final_score, 1 at departure_end; after continue, UpdateScore holds there (state 4).
     s32 final_score_event;  // offset 0x104
 
     // Resets score events and skip controls, stops any layout animation and requests that the results sounds stop.

@@ -28,6 +28,7 @@ void* operator new(size_t size);
 
 // Temporarily allow allocation and restore the previous permission on scope exit.
 struct HeapGuard {
+    // Whether memory was already allowed when the guard began; if not, the destructor forbids it again.
     u8 open;
     // Saves the current permission and temporarily allows allocation and freeing while memory is disabled.
     HeapGuard() {
@@ -53,6 +54,7 @@ struct HeapBlock {
     s32 size;          // offset 0x4
     // Next block in the heap's used or free list; 0 at the end.
     HeapBlock* next;   // offset 0x8
+    // The SimpleHeap the block belongs to (InitBlock); nothing reads it.
     SimpleHeap* heap;  // offset 0xC
 };
 

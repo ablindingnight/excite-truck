@@ -8,6 +8,7 @@ struct Shadow;   // xlobj.h
 
 // One placed tree (tree.cpp). SetTreeShadowOn gets the matrix and steps back to the record.
 struct TreeRec {
+    // pad0, pad8: InitTreeRec writes the terrain normal's x, z there (RVec3 cast; its y, in hit, is cleared); unread.
     u8 pad0[0x4];
     // Tree shadow handle returned by AddTreeShadow. A null handle makes the shadow toggle a no-op.
     Shadow* hit;      // offset 0x4

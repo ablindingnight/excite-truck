@@ -83,6 +83,7 @@ public:
     u8 tint;              // offset 0xDC
     // Garage and roll call request a black tint for a locked car. The preview takes the request when loading finishes.
     bool nextTint;          // offset 0xDD
+    // Never read or written by name; meaning unknown (s32 after nextTint).
     s32 unkE0;            // offset 0xE0
     // Track scenes load the sky. Other scenes load a background only in mode zero. Both draw mask 2 for a valid handle.
     s32 bg;               // offset 0xE4

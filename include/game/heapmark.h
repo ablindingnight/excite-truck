@@ -19,9 +19,13 @@ public:
     // Discards the saved heap readings without comparing them or reporting leaks.
     ~HeapMark(void) {}
 
+    // Write-only: the mark's tag ("msingle:do_event()", "choosevehicle1", "choosevehicle2"); nothing reads it.
     const char* name;
+    // Write-only: bytes used on heap 0 at the mark (GetHeapUsedBytes); nothing reads it.
     int heap0;
+    // Write-only: bytes used on heap 1 at the mark (GetHeapUsedBytes); nothing reads it.
     int heap1;
+    // Write-only: GetHeapMarkExtra(), always 0; nothing reads it.
     int other;
 };
 

@@ -19,7 +19,9 @@ struct ScopeTimer {
             DebugPrint("%s: took %dms", name, t);
         }
     }
+    // The block's name for the over-500 ms message (DebugPrint, silent in this build).
     const char* name;  // offset 0x0
+    // GetMilliseconds() at the start; the destructor reports a block that took over 500 ms.
     int start;         // offset 0x4
 };
 

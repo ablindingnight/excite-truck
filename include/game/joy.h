@@ -13,6 +13,7 @@ struct JoyInfo {
     u32 hold;  // offset 0x0
     // Available buttons, independent of presses. Remote updates advertise codes 0-7 and disconnected reads clear it.
     u32 bits;  // offset 0x4
+    // Never read or written by name; meaning unknown (s32 between bits and b).
     s32 a;     // offset 0x8
     // Flag bits: only remote updates set any (0x10, then 0x20 with the acceleration); tests for 1, 2 and 8 never pass.
     s32 b;     // offset 0xC

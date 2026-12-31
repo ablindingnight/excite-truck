@@ -154,6 +154,7 @@ struct CarDrawState : public AnimSlot {
     u8 pad230[0x238 - 0x230];
     // Body sway copied into the draw state. The driver uses negative X for roll, Y for lean and Z for pitch.
     ValVec3 sway_angle;               // offset 0x238
+    // No named fields: FillDrawState's memset zeroes these bytes with the whole state; nothing else touches them.
     u8 pad244[0x28C - 0x244];
     // damage, display_damage and min_damage (CarBody::FillDrawState); racing.cpp shows them as the dashboard damage bar
     f32 damage[3];            // offset 0x28C

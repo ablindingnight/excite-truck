@@ -567,6 +567,7 @@ public:
     virtual const char* Text(void) { return label; }
     // Drawing reads the live string. A change from the saved copy refits the widget and marks it for redraw.
     const char* label;           // 0x254
+    // unknown258, unknown25C, unknown260: never read or written by name; meaning unknown (three words).
     unsigned int unknown258, unknown25C, unknown260;
     // The label draws with the current integer as its style frame, or frame zero when there is no binding.
     int* value;                  // 0x264
@@ -896,6 +897,7 @@ public:
     virtual void PropertyChanged(int, void*);
     // cursor is the insertion index, initially the string length. Backspace moves it left before shifting the text.
     int state, capacity, stride, cursor;  // 0x244
+    // Unused: no US layout has a text input (kind 11). Never read or written by name; meaning unknown (2 KiB).
     char unknown254[0x800];      // 0x254
     // Edits change the supplied string in place. Insertion leaves room for the trailing zero.
     char* buffer;                // 0xA54

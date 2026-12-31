@@ -15,6 +15,7 @@ struct VideoModeInfo {
     u8 canvas_format;  // offset 0xC
     // Video setup passes the third row's zero to an empty GX setter. The row itself is selected by mode 2.
     s32 index;         // offset 0x10
+    // 0x000F1CCE in all seven modes (vidmode.cpp's gVideoModes, DUMP_DATA); nothing reads it.
     u32 magic;         // offset 0x14
 };
 

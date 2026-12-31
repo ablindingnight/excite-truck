@@ -16,7 +16,9 @@ class MenuWidgetBase {
 public:
     MenuWidgetBase(u8 ownSelection = 0);  // mroll's ColorPick starts with usesOwnSelection set
 
+    // Row selected: 0 at first, SetItem (the roll call's Refresh) sets it; IsSelected and the key-channel test read it.
     u8 selected;  // offset 0x0
+    // Player's controller channel: -1 at first, SetItem gives the roll call slot's; the key-channel test matches it.
     s32 id;    // offset 0x4
     // The roll call car picker uses its own selection for keys and drawing. The color control bypasses this switch.
     u8 usesOwnSelection;  // offset 0x8

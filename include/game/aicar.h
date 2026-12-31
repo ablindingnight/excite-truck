@@ -57,6 +57,7 @@ struct NearCar {
     V2 rel;      // offset 0x4
     // Pair velocity relative to this car. Prediction uses x sideways and y for the gap ahead.
     V2 vel;      // offset 0xC
+    // The pair's flag for this car (1 for each scanned car: the scan stops at a 0); copied into avoid hits, never read.
     u8 flag;     // offset 0x14
     // The pair's other car (-1 by default, 0 for a null pair); the avoid, follow and pass targets take it as their car.
     s32 other;   // offset 0x18
