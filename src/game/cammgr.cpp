@@ -494,8 +494,10 @@ void CleanupCameraManager(void) {
     FreeVolumeHandle(&gCrashVolumeHandle);
 }
 
+// Points into the current view's camera pose for sorting car tags and measuring their distance.
 ValMatrix* GetCameraPose(int i) { return &GetCameraRecord(i)->pose; }
 
+// Gives the script, return transition and track map access to the whole camera record for a view.
 CamRec* GetCameraRec(int i) { return GetCameraRecord(i); }
 
 void UpdateCameraMode(CamRec* c, u8* useCamGround, int idx);
@@ -615,8 +617,10 @@ void SetCameraShake(CarBody* car, f32 strength) {
     }
 }
 
+// Gets the camera flags for the current mode. Tracking adds mask 0x20 if the target car is looking back.
 int GetCamModeFlags(int mode) { return GetCameraModeFlags(mode); }
 
+// Selects a live camera slot by view index, with no bounds check or copy.
 CamRec* GetCameraRecord(int i) { return &gCameraRecords[i]; }
 extern f32 gCrashCameraStartTime;
 
@@ -1144,6 +1148,7 @@ void SetCameraNextMode(s32 mode, int view_index, u8 cycle_request) {
     SetPrimaryCameraCycleRequest(view_index, cycle_request);
 }
 
+// Queues a car index for a view. Camera tracking copies it to the current target on the next update.
 void SetCameraNextTarget(s32 target, int view_index) { GetCameraRecord(view_index)->nextTarget = target; }
 
 // Returns the queued camera target offset for this slot and clears it to zero.
@@ -1153,10 +1158,13 @@ s32 TakePendingCameraOffset(int i) {
     return v;
 }
 
+// Unused debug replay step. The menu pad supplies neither T to enter debug replay nor Page Down to queue -1.
 void QueuePrevCameraTarget(int i) { gPendingCameraOffsets[i] = -1; }
 
+// Unused without T on the menu pad. Page Up would set the debug step to +1 but restarts normal replay.
 void QueueNextCameraTarget(int i) { gPendingCameraOffsets[i] = 1; }
 
+// Bounds the multiplayer replay car search by real car slots. The two TV rumble searches are unused.
 int GetCamPlayerCount(void) { return GetRealCarSlotCount(); }
 
 // Copies the pose and field of view into the selected view's saved camera state.
@@ -1166,10 +1174,13 @@ void SetSavedCameraPose(const ValMatrix* pose, int view_index, f32 fov) {
     record->saved_fov = fov;
 }
 
+// Reads the car the view currently follows, even if a different target is queued.
 u32 GetCameraTarget(int i) { return GetCameraRecord(i)->target; }
 
+// Reads the active view mode for the tilt history check and the recording's single-view test.
 s32 GetCameraMode(int i) { return GetCameraRecord(i)->mode; }
 
+// Always false. The crash orbit never cancels on this flag.
 int IsCrashCameraActive(void) { return gCrashCameraActive; }
 
 // Starts a camera transition for the camera following `car`.
@@ -1190,6 +1201,7 @@ void StartCameraTransition(CarBody* car) {
     }
 }
 
+// Unused transition helper. Every named transition supplies mode 0x22, skipping this pose and field-of-view update.
 void GetCamPose(int idx, int type, ValMatrix* pose, f32* fov) { CalculateCameraPose(idx, type, pose, fov); }
 
 // Copies the selected view's current camera pose and field of view to the two outputs.
@@ -1199,6 +1211,7 @@ void GetCameraPoseAndFov(int view_index, ValMatrix* out, f32* fov) {
     *fov = record->fov;
 }
 
+// Runs the return camera's mode on its saved record before the named blend checks for race end.
 void UpdateCamMode(CamRec* c, u8* useCamGround, int idx) { UpdateCameraMode(c, useCamGround, idx); }
 
 // The zoom timer of car i; 0 for an index out of range.
@@ -1209,6 +1222,7 @@ f32 GetCamZoomTimer(int i) {
     return 0.0f;
 }
 
+// Stores the race camera's 2250 far plane. Multiple physics views use 80 percent of that distance.
 void SetCameraFarPlane(f32 farPlane) { gCameraFarPlane = farPlane; }
 
 // Sets the zoom timer of the car whose number is in the event to 0.5 (ignored out of range); returns 4.

@@ -25,8 +25,10 @@ static inline void SetInches(ValVec3* dst, const ValVec3& v) {
     ScaleVector(dst, *dst, kInch);
 }
 
+// Always fails. Startup skips the random clip after the logo request. The unused kiosk would skip its next logos.
 int PlayMovieFile(const char*) { return 0; }
 
+// Empty credits action in the unused options screen. The active menu calls ShowCredits separately.
 void ShowOptionsCredits(void) {}
 
 // Fallback for a bone missing from the table.
@@ -201,6 +203,7 @@ CarLayout* FindOrLoadCarLayout(const char* car, int unused) {
     return l;
 }
 
+// Shares a layout by vehicle name ignoring case. A hit adds a reference and a newly loaded layout starts with one.
 CarLayout* GetCarLayout(const char* car) { return FindOrLoadCarLayout(car, 0); }
 
 // Drops one reference to layout l; at zero, unlinks it from gCarLayouts and frees it (~CarBody and ~CarModel call it).

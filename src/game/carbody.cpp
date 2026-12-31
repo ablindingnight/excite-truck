@@ -285,6 +285,7 @@ void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 pow
     v[5] = cfg->drag;
     BuildEngineTorqueCurve(curve, v);
 }
+// Unused reciprocal helper. Floors the denominator at 0.01.
 static f32 SafeInv(f32 x) { return 1.0f / MaxF(x, 0.01f); }
 
 // Selects drive boost strength while drive boost is active and
@@ -329,6 +330,7 @@ f32 GetLandingBoostTime(void) {
     return landingTune.boostTime;
 }
 
+// Unused boost-area multiplier. The duration calculation would scale the car factor by this value, fixed at 1.
 f32 GetDriveBoostScale(void) { return driveTune.boostScale; }
 
 // Resets the car body tunables (when asked) and registers them with the debug tuner.
@@ -660,6 +662,7 @@ void CarBody::BuildCollision(CarDesc* desc) {
     }
 }
 
+// Empty step in car initialization between copying the wheel anchors and building collision.
 void CarBody::OnInit(CarDesc* desc) {}
 
 // Tells the draw lists the car is gone, frees its sounds, mesh and particle systems and drops its layout reference.
@@ -2383,6 +2386,7 @@ void CarBody::SetState(const CarPlace* placement) {
     StartCameraTransition(this);
 }
 
+// Timestamps a teleport for damage and stuck checks. The trailer reset path is unused.
 void CarBody::MarkPlacementTime(void) { placement_time = PhysicsTime(); }
 
 // Scales jbTime by the duration blend. The only caller needs a boost-area landing unavailable in shipped events.
@@ -2392,6 +2396,7 @@ void CarBody::StartDriveBoost(f32 fraction) {
     boostTime = setupA.jbTime * Lerp(m, driveTune.fullBoostTime, fraction);
 }
 
+// Tests for more than one second of jump airtime. The following boost-area test always fails in shipped events.
 int CarBody::HasReachedJumpAirTime(void) { return airTime > driveTune.minJumpAirTime; }
 
 // When IsCarFinished(index) is zero, sets turboTimeLeft to gTurboTimes.a and queues the invulnerable sound.
@@ -2402,6 +2407,7 @@ void CarBody::StartTurbo(void) {
     }
 }
 
+// Restarts the four-second spinout timer. Below 20 mph the next step caps it at half a second.
 void CarBody::StartSpinout(void) { spinout_time_left = 4.0f; }
 
 // Re-applies the tuned body setup (mass, inertia, elements, gearing) after a change.
@@ -2586,39 +2592,52 @@ void CarBody::FillFlappingParts(CarDrawState* draw_state) {
 // tutorial and parked drivers; SetSteerInput by the AI (aicar) and the interludes.
 void CarBody::SetSteering(f32 steer) { steerInput = steer; }
 
+// Sets the steering target used to calculate the change from the car's current steering amount.
 void CarBody::SetSteerInput(f32 steer) { steerInput = steer; }
 
+// Stores the raw throttle request before smoothing, adjustment and the overheat limit.
 void CarBody::SetThrottle(f32 throttle) { throttleInput = throttle; }
 
+// Sets braking for all four wheels. A stronger handbrake request can raise the rear pair's braking.
 void CarBody::SetBrake(f32 brake) { brake_input = brake; }
 
+// Stores clutch engagement before the rpm and throttle limit. A shift in progress forces the clutch open.
 void CarBody::SetClutchEngagement(f32 engagement) { clutch_engagement = engagement; }
 
+// Sets the handbrake input. Rear braking takes the largest of zero, normal braking and eight times this input.
 void CarBody::SetHandbrake(f32 handbrake) { handbrake_input = handbrake; }
 
+// Queues a gear for the car's next shift calculation, including -1 for reverse.
 void CarBody::RequestGear(s32 gear) { gCarGears[index].request = gear; }
 
 // Two requests with the same body, both in the game: RequestAutoShift from the player driver and the interludes,
 // RequestAiAutoShift from the AI.
 void CarBody::RequestAutoShift(void) { gCarGears[index].request = -10; }
 
+// Requests automatic shifting for forward AI driving. The gearbox recognizes -10 as the automatic setting.
 void CarBody::RequestAiAutoShift(void) { gCarGears[index].request = -10; }
 
+// Stores the held state for jump boost timing, ordinary boost and engine heat. Waiting for loading clears it.
 void CarBody::SetBoostHeld(int v) { boostHeld = v; }
 
+// Supplies pitch for airborne control and for the body motion calculated with wheels on the ground.
 void CarBody::SetPitchInput(f32 pitch) { pitchInput = pitch; }
 
+// Sets the roll control used in the air and for sideways body movement on wheel contact.
 void CarBody::SetRollInput(f32 roll) { rollInput = roll; }
 
 // Always 0 in the shipped game; the camera and rumble still read them.
 f32 CarBody::GetBounceX(void) { return 0.0f; }
 
+// Unused vertical bounce input. The dormant car pose camera would feed zero to its filter and height correction.
 f32 CarBody::GetBounceY(void) { return 0.0f; }
 
+// Returns zero for the rumble input and bounce statistic. The camera that reads z bounce is unused.
 f32 CarBody::GetBounceZ(void) { return 0.0f; }
 
 // Two stubs playcar calls: one returns 0, the other a zero vector.
 extern "C" {
+// Returns zero without touching the car. The player control loop discards the result before setting up rumble.
 f32 fn_8018AE54(CarBody*) { return 0.0f; }
 
 // Returns a shared zero vector for every car. The only caller stores its magnitude in an unread global.
@@ -2679,8 +2698,10 @@ void CarBody::RestoreDamage(void) {
     timeInWater = 0.0f;
 }
 
+// Reads the engaged gear, which can still differ from the shift request. A negative gear means reverse.
 s32 CarBody::GetGear(void) { return gCarGears[index].gear; }
 
+// Gives the player controls the maximum gear from this car's configured gear count.
 u32 CarBody::GetGearCount(void) { return gCarGears[index].count; }
 
 // Applies the hit through RigidBody, then records the current physics time as the car's last hit time.
@@ -2689,6 +2710,7 @@ void CarBody::OnHit(const RVec3* a, const RVec3* b, int c, void* d) {
     last_hit_time = PhysicsTime();
 }
 
+// Link 0 zeros the AI target speed before the grid query. Release sets 2 and finishing sets 3.
 void CarBody::SetLink(u32 v) { link = v; }
 
 // A quantized value v (0..q) back to lo..hi.
@@ -2871,14 +2893,18 @@ void CarBody::SetScale(f32 new_scale) {
     ApplySetup();
 }
 
+// Starts the menu car's draw mask at 0x0FF807FF before the preview adds its own flag.
 void SetDefaultCarModelMask(u32* flags) { *flags = 0x0FF807FF; }
 
+// Unused car mode key handler. Would report every key as unhandled.
 int CarBodyModeKey(int key) { return 0; }
 
+// Empty draw slot for car mode 9, which the game never selects.
 void CarBodyModeDraw(void) {}
 
 // Does no extra work in the active object update loop after StepCarBodies.
 void CarBody::Update(void) {
     }
 
+// Unused packet size query. Reports the fixed 0x44-byte car body record without inspecting the packet.
 s32 CarBody::GetPacketSize(const RPacket* pk) { return sizeof(CbPacket); }

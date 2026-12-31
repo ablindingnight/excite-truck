@@ -112,12 +112,15 @@ void FreeCarLights(void) {
     }
 }
 
+// Keeps the light sets and textures intact across an effects reset.
 void ResetCarLights(void) {}
 
+// Does no per-frame light work. Drawing uses the current car transform to position each light.
 void UpdateCarLights(void) {}
 
 void DrawCarLights(void);
 
+// Ignores the pass number. Night or rain enables lights. Drawing skips cars with flag 8 or too far from the camera.
 void DrawCarLightEffects(int) { DrawCarLights(); }
 
 // DrawCarLights uses half the texture width and a full height for nonnegative light types.

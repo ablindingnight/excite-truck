@@ -79,11 +79,13 @@ void InitializeCarInfo(int idx, CarDrawState* draw, const CarDef* setup) {
 // One more than the highest slot given a real car type.
 s32 GetRealCarSlotCount(void) { return gCarManager->realSlots; }
 
+// Returns the car record at a fixed slot, regardless of current place or whether the car is active.
 CarInfo* GetCarInfo(int i) { return &gCarManager->cars[i]; }
 
 // The car in position i of the race order (position 0 is first place).
 CarInfo* GetCarInfoByOrder(int i) { return &gCarManager->cars[gCarManager->order[i]]; }
 
+// Lets the effects update and the finish and intro checks read a car by index without going through race order.
 CarInfo* GetCarInfoByIndex(int i) { return &gCarManager->cars[i]; }
 
 // Stores the car's race state (DState: place, score, time, lap and more) and puts it in the order position of its place
@@ -107,4 +109,5 @@ void SetCarSetupType(int idx, s32 type) {
     car_info->active = IsDriven(idx, type);
 }
 
+// Shares the model's draw state with the car record by storing a pointer into the supplied buffer.
 void SetCarDrawState(int idx, CarDrawState* draw) { gCarManager->cars[idx].draw = draw; }

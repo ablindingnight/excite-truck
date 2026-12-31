@@ -20,12 +20,14 @@
 
 class CarElemMgr : public Drawable {
 public:
+    // Registers the engine manager through its bases. Its car array is allocated later by Init.
     CarElemMgr(void) {}
     // Deletes the car element array allocated by Init and clears gCarElems.
     virtual void End(void) {
         delete[] gCarElems;
         gCarElems = 0;
     }
+    // Ignores individual car destruction. The engine records stay allocated until the manager ends.
     virtual void OnCarDestroyed(s32 a) {}
     // Calls gCarElems[i].Compute(i) for indices 0 through gCarElemCount - 1.
     virtual void Update(void) {
@@ -41,14 +43,18 @@ public:
             gCarElems[i].Clear(i);
         }
     }
+    // Loads the new car's engine curve and redline into its slot on the car initialization notification.
     virtual void OnCarInit(s32 car) { gCarElems[car].Update(car); }
+    // Allocates one engine record per physics car slot before the cars supply their individual setups.
     virtual void Init(void) { gCarElems = new ("carelem") CarElem[gCarElemCount]; }
 };
 
 CarElem* gCarElems;
 
+// Creates the engine manager first so its car setup callback runs before the gearbox reads the torque curve.
 void CreateCarElemMgr(void) { new ("carelmgr") CarElemMgr; }
 
+// Rebuilds this engine record from the car's setup and power and rpm factors at initialization.
 void CarElem::Update(int car) { Fetch(car); }
 
 // Builds the engine torque curve from the car's setup: 1.25 times its engine power factor scales the power and torque
@@ -61,6 +67,7 @@ void CarElem::Fetch(int car) {
     redline = src->redline;
 }
 
+// Zeros the last engine torque on reset while keeping the torque curve and redline.
 void CarElem::Clear(int car) { engine_torque = 0.0f; }
 
 // Evaluates the element curve at x (two quadratic pieces) scaled by k.

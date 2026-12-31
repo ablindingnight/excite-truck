@@ -134,6 +134,7 @@ void UpdateCameraFrame(CamRec* cr) {
     TurnCameraForLookBack(cr);
 }
 
+// Unused mounted view wrapper. Would offset the camera from the wheel mount or switch frames for a rear view.
 void UpdateCarMountedCamera(CamRec* p) { UpdateCameraFrame(p); }
 
 
@@ -262,6 +263,7 @@ void AdjustCameraForGround(CamRec* c, const ValVec3* move) {
     Orthonormalize(&c->pose);
 }
 
+// Fallback TV starts 1.5 above ground and clamps its distance-based field of view to 18.75-112.5 degrees.
 void UpdateTvZoomCamera(CamRec* p) { UpdateCameraOrientation(p, -1.0f, -1.0f, -1.0f, 0.0f); }
 
 // The TV close-up camera (kTvCamCloseup): brought within Ft(600) of the car, then aimed at look_at, moved toward 25
@@ -420,6 +422,8 @@ void RestoreSavedCameraPose(CamRec* cr) {
     cr->fov = cr->saved_fov;
 }
 
+// Unused camera mode 0x21 would copy the live named pose and field of view after checking transition zero.
 void UpdateNamedCameraView(CamRec* p) { GetCurrentNamedCamPose(&p->pose, &p->fov); }
 
+// Unused camera mode 0x16 would start the mode 4 chase update from the saved previous mode.
 void UpdateChaseCameraFromPreviousMode(CamRec* p) { UpdateChaseCameraUsingPreviousMode(4, p); }

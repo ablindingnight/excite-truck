@@ -53,6 +53,7 @@ CarClass* FindCarClassById(s32 id) {
     return car_class;
 }
 
+// Looks up a car class record by ID, returning the nameless entry with ID 6 on a miss.
 CarClass* GetCarClassInfo(s32 id) { return FindCarClassById(id); }
 
 // Loads carclass.val and attaches each node whose name matches a class (ignoring case) to that class; other nodes are
@@ -96,6 +97,8 @@ s32 FindCarClassByChassis(const char* chassis) {
     return 6;
 }
 
+// Unused by shipped tracks. Converts a class name to an ID ignoring case, or returns 6 for an unknown name.
 s32 GetCarClassIdByName(const char* name) { return FindCarClassByName(name)->id; }
 
+// Unused unlock list lookup. Returns the class name for a car label or null for an unknown ID.
 const char* GetCarClassNameById(s32 id) { return GetCarClassInfo(id)->name; }

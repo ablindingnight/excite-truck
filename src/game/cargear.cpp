@@ -25,12 +25,14 @@ CarGear* gCarGears;
 
 class CarGearMgr : public Drawable {
 public:
+    // Joins the update and car notification lists behind the engine manager through base construction.
     CarGearMgr(void) {}
     // Deletes the car gear array allocated by Init and clears gCarGears.
     virtual void End(void) {
         delete[] gCarGears;
         gCarGears = 0;
     }
+    // Leaves the gearbox alone when a car goes away. End frees all gearboxes together.
     virtual void OnCarDestroyed(s32 a) {}
     // Calls gCarGears[i].Compute(i) for indices 0 through gCarElemCount - 1.
     virtual void Update(void) {
@@ -46,12 +48,16 @@ public:
             gCarGears[i].Clear(i);
         }
     }
+    // Builds the new car's shift thresholds after the engine manager has supplied its torque curve.
     virtual void OnCarInit(s32 car) { gCarGears[car].Update(car); }
+    // Allocates the gearbox array with the same slot count as the engine records.
     virtual void Init(void) { gCarGears = new ("carelem") CarGear[gCarElemCount]; }
 };
 
+// Creates the manager that computes each car's gear on update and receives car setup notifications.
 void CreateCarGearMgr(void) { new ("carelmgr") CarGearMgr; }
 
+// Reads the final drive and gear ratios and works out shift speeds from the car's engine curve.
 void CarGear::Update(int car) { Fetch(car); }
 
 // Reads the gear ratios and final drive from the car's setup and works out each gear's shift speeds.

@@ -553,6 +553,7 @@ void UpdateChaseCameraForMode(int to, int from, CamRec* cam) { UpdatePhysicsChas
 // Uses the camera's saved previous mode for the chase transition when the caller supplies only a destination.
 void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam) { UpdateChaseCameraForMode(to, cam->prevMode, cam); }
 
+// The return camera offsets by -5.5 along car Z if the next mode is invalid or the car has no active shapes.
 f32 GetCameraPitchOffset(int mode, f32 t) { return CalculateCameraPitchOffset(mode, t); }
 
 // Chase camera: keeps a trailing frame behind the car's frame, eases the view direction toward the

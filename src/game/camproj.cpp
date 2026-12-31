@@ -58,6 +58,7 @@ void ResetCameraProjection(void) {
     SetupCameraProjection(1.0f, 1000.0f, DegToRad(67.5f));
 }
 
+// Empty world shutdown hook. ResetSkyAndFog clears the race projection flag separately.
 void CamProjectionEnd(void) {}
 
 // Race projection: near 1, far 2250 and 37.5 degrees; remembers whether the event's size class is 2.
@@ -70,8 +71,10 @@ void InitRaceCameraProjection(s32* event) {
     gRaceProjectionActive = 1;
 }
 
+// Prepares the ground scene in US races. The two model lists would be prepared only with a track graph.
 void InitWorldRenderBatches(void) { PrepareTrackRenderResources(); }
 
+// World teardown has no track graph in US races, so it skips both model list releases.
 void ReleaseTrackGrafLists(void) { ClearGrafLists(); }
 
 // Black for a size class 2 event, else 0xFFC9C9EA.
@@ -91,6 +94,7 @@ void ResetSkyAndFog(void) {
     gRaceProjectionActive = 0;
 }
 
+// The world calls this each update. No US track has the graph needed to run the 24 model handlers.
 void UpdateTrackModels(void) { UpdateModelHandlers(); }
 
 // Sets the projection and prepares the track view, sets the view's own near and far and draws the sky and lightning,
@@ -106,7 +110,9 @@ void DrawSkyAndTrack(const ValMatrix* unused, int arg) {
     DrawTrackGrafView(arg);
 }
 
+// Unused without a track graph. Zero would select list0. Projection reads the flag separately for view planes.
 int IsFixedNearFar(void) { return gUseFixedNearFar; }
 
+// Unused interlude editor helper. Would set view zero's projection with its current field of view.
 void SetupViewProjection(int cam) { SetupViewProjectionWithFov(cam, GetViewFov(cam)); }
 

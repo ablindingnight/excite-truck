@@ -119,8 +119,10 @@ void ComposeFrameTransform(ValMatrix* resultFrame, const ValMatrix* parentFrame,
     resultFrame->pos.z = resultFrame->pos.z - tempVector[2];
 }
 
+// Empty module startup hook. Each car initializes its damage joints when its body is built.
 void CarDamageBegin(void) {}
 
+// Does no damage cleanup. Car body shutdown clears loose wheels and frees the mass list afterward.
 void CarDamageEnd(void) {}
 
 
