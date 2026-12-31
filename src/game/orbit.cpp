@@ -210,9 +210,11 @@ struct OrbitCarState {
     u8 suicide;      // offset 0x5C
     // Farther than park_lon ahead of target; park_lon ships as 99999, so in effect never.
     u8 park;         // offset 0x5D
+    // infTurbo, tree and lowGrav: set while diff is below the matching _lon limit, 0 without a role.
     u8 infTurbo;     // offset 0x5E
     u8 tree;         // offset 0x5F
     u8 lowGrav;      // offset 0x60
+    // x64, boost and x78 are cleared together; none of them is ever read.
     f32 x64[4];      // offset 0x64
     f32 boost;       // offset 0x74
     f32 x78[4];      // offset 0x78

@@ -66,6 +66,7 @@ struct GartSet {
     void Read(ValueNode* node) { Parse(node); }
     void Parse(ValueNode* node);
     const char* name;      // offset 0x0
+    // The entry's "resource_name", loaded with gArtGet.
     const char* resource;  // offset 0x4
     gArtSet* handle;            // offset 0x8
 };
@@ -509,11 +510,13 @@ public:
         const char* names[4] = {kLayoutBlue, kLayoutGreen, kLayoutRed, kLayoutAlpha};
         return names[idx];
     }
+    // Byte of the element's colour that Drag changes; 0 is alpha (see above).
     s32 idx;  // offset 0x4
 };
 
 struct EditRect {
     Rect r;                // offset 0x0
+    // The element the rectangle moves with; 0 for one fixed on screen.
     ElemBase* target;      // offset 0x10
     EditHandler* handler;  // offset 0x14
     // Places a 10 by 10 edit handle at X equal to ten times its index and Y zero when loading a layout.
@@ -554,6 +557,7 @@ struct EditContext {
     }
     EditRect* active;           // offset 0x0
     EditRect* hover;            // offset 0x4
+    // Set once a press drags; a release without it is a click.
     u8 moved;                   // offset 0x8
     DynamicSimpleArray<EditRect>* rects;  // offset 0xC
     f32 lastX;                  // offset 0x10
@@ -805,15 +809,22 @@ public:
     void AddEditor(void);
     void RemoveFromContainer(void);
 
+    // Edit mode; only the terrain editor (never entered) and zone's 'e' key, unmapped, toggle it.
     bool editing;                  // offset 0x4
+    // The layout's file name; Save replaces its extension.
     char name[0x23];               // offset 0x5
+    // 0 when the file did not load.
     ValueTable* table;             // offset 0x28
+    // The table's "art", "text" and "gart" entries.
     DynamicSimpleArray<ArtElem>* arts;       // offset 0x2C
     DynamicSimpleArray<TextElem>* texts;     // offset 0x30
     DynamicSimpleArray<GartElem>* garts;     // offset 0x34
     u8 pad38[0x4];
+    // The table's "gart_set" entries.
     DynamicSimpleArray<GartSet>* sets;       // offset 0x3C
+    // The editor's Save button.
     SaveButton cmd;                // offset 0x40
+    // Editor handles and drag state: built with the layout, used only in edit mode.
     DynamicSimpleArray<EditRect>* rects;     // offset 0x48
     EditContext* ctx;              // offset 0x4C
 };
@@ -945,17 +956,20 @@ ILayout::ILayout(void) {}
 inline void SaveButton::Click(void) { owner->Save(); }
 
 struct TextCmd {
+    // elem is the layout element to draw at, text the string printed there.
     const char* elem;  // offset 0x0
     const char* text;  // offset 0x4
 };
 
 struct GartCmd {
+    // A gart element, and part idx of the gart_set art to draw in it.
     const char* elem;  // offset 0x0
     const char* art;   // offset 0x4
     s32 idx;           // offset 0x8
 };
 
 struct BoxCmd {
+    // A gart element, the gart_set art and the colour of the box drawn.
     const char* elem;  // offset 0x0
     const char* art;   // offset 0x4
     u32 color;         // offset 0x8

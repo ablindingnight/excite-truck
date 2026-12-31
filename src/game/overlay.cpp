@@ -72,6 +72,7 @@ extern const f32 kGridRowStartDelay = 4.0f;
 #include "game/keycode.h"
 
 struct FrameTimes {
+    // Zeroed by ResetFrameTimes, never read. The next three are also set only there and never read.
     f32 values[128];  // offset 0x0
     s32 unk200;       // offset 0x200
     s32 resetTime;    // offset 0x204
@@ -79,6 +80,7 @@ struct FrameTimes {
 };
 
 struct RetryFlags {
+    // The results menu's choice: restart = replay was picked, retry = restart. Both count only while active.
     u8 restart;  // offset 0x0
     u8 active;   // offset 0x1
     u8 retry;    // offset 0x2
@@ -152,8 +154,10 @@ public:
     }
     void ShowMessage(int player);
 
+    // Race time each player finished, -1 until then.
     f32 times[4];  // offset 0x4
     bool done;     // offset 0x14
+    // Race time when all players had finished; never read.
     f32 endTime;   // offset 0x18
 };
 
@@ -175,8 +179,11 @@ public:
 };
 
 struct OverlayMenuRow {
+    // 0 continue, 1 restart, 2 replay.
     s32 index;           // offset 0x0
+    // Slide-in offset added to the element's x.
     f32 x;               // offset 0x4
+    // Names of the text and button elements in resmenu_lyt.val.
     const char* text;    // offset 0x8
     const char* button;  // offset 0xC
 };
@@ -213,9 +220,12 @@ public:
 
     Page state;      // offset 0x4, the page wanted
     Page shown;      // offset 0x8, the page showing
+    // GetTime() (ms) when the page was last set; times the slide-in.
     s32 start;       // offset 0xC
+    // 0 continue, 1 restart, 2 replay.
     s32 selection;   // offset 0x10
     gArtSet* art;         // offset 0x14
+    // "popup1.art": loaded and released, never drawn.
     gArtSet* popup;       // offset 0x18
     ILayout* layout;  // offset 0x1C
 };
@@ -287,22 +297,28 @@ public:
 };
 
 struct PlayerOverlays {
+    // next is wanted this frame; cur is the one drawn last, told Leave() when they differ.
     GameOverlay* next;    // offset 0x0
     GameOverlay* cur;     // offset 0x4
+    // The player's RacingOverlay, 0 past numPlayers.
     GameOverlay* racing;  // offset 0x8
+    // The normal overlay to go back to: the arena one, else racing.
     GameOverlay* active;  // offset 0xC
 };
 
 struct Overlays {
     GameOverlay* interlude;          // offset 0x0
+    // preRace and postRace are always 0: no mode's HasPreRace or HasPostRace returns 1.
     WaitOverlay* preRace;            // offset 0x4
     WaitOverlay* postRace;           // offset 0x8
     GameOverlay* intro;              // offset 0xC
     PlayerOverlays players[4];       // offset 0x10
+    // Shared by all players in arena events (type bit 0x200), else 0.
     GameOverlay* arena;              // offset 0x50
     GameOverlay* replay;             // offset 0x54
     EndOverlay* closure;             // offset 0x58
     GameOverlay* results;            // offset 0x5C
+    // Always 0.
     GameOverlay* extraOverlay;       // offset 0x60
 };
 
