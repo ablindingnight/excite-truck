@@ -271,8 +271,11 @@ public:
         if (resource != -1) DrawWholeModel(resource, &matrix);
     }
 
+    // Unused: no shipped layout makes a ModelView. The desc name's model, or -1 when it is missing.
     int resource;        // 0x4
+    // Unused: no shipped layout makes a ModelView. The camera frame, turned and pushed back to fit the box.
     ValMatrix matrix;    // 0x8
+    // Unused: no shipped layout makes a ModelView. Spin about y, and its rate: one turn per param0 (0 if 0).
     float angle, speed;  // 0x38
 };
 

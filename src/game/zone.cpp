@@ -105,7 +105,9 @@ static inline int ClampI(int x, int lo, int hi) {
 // One gate: two posts on the ground plane, an optional ring height.
 // The two end posts of a gate.
 struct GateSeg {
+    // Post at "center" minus the turned "tan" times the width; Settle puts it on the ground at Reset.
     ZoneVec3 a;     // offset 0x0
+    // Post at "center" plus the turned "tan" times the width; CheckGateProximity measures from it.
     ZoneVec3 b;     // offset 0xC
 
     void Settle(s16* ground_hint);  // Settles both posts onto the ground, half a unit up
@@ -121,9 +123,13 @@ public:
     void ProjectOntoLine(Gate* prev, Gate* next);
     ZoneVec3 Center(void) const { return ZoneVec3(Lerp(a.x, b.x, 0.5f), Lerp(a.y, b.y, 0.5f), Lerp(a.z, b.z, 0.5f)); }
 
+    // Distance of the gate middle along the racing line; Reset sorts each level's gates by it.
     f32 t;      // offset 0x18
+    // Ground hint for settling the posts.
     s16 h;      // offset 0x1C
+    // Set when the "Zone" node has "ring_y" (39 gates on four shipped tracks): a ring, not posts.
     u8 ring;    // offset 0x1E
+    // Ring centre height, "ring_y"; set only for a ring.
     f32 ringY;  // offset 0x20
 };
 
@@ -134,10 +140,15 @@ struct ZoneLevel {
     void Build(ZoneLevel* prev, ValueNode* child);
     void ReadScore(ValueNode* node, int lvl);
 
+    // Gates in the level: level 1's "Zone" children; later levels copy level 1's count.
     s32 n;         // offset 0x0
+    // The level's gates; later levels are level 1's resized by their first "Zone" "tan".
     Gate* gates;   // offset 0x4
+    // Seconds a scored gate adds to the clock, times lifeBoostFactor (1): 2.0; ScoreGate's AddTime does nothing.
     f32 timeScale;  // offset 0x8
+    // Score multiplier: scoring_level<n> "m", 1 in every shipped zone file.
     s32 mult;      // offset 0xC
+    // Gate score: scoring_level<n> "flag" (1 in every race track's zone file) times score_scale (1.0).
     s32 score;     // offset 0x10
 };
 
@@ -151,22 +162,36 @@ struct ZoneLevels {
         levels = 0;
     }
 
+    // "ZoneLevel" children of the zones table: 10 in every shipped zone file.
     s32 n;              // offset 0x0
+    // The levels in table order; the first holds the gates the others copy.
     ZoneLevel* levels;  // offset 0x4
 };
 
 struct Tune {
+    // Never read: "wide_open_speed_f", 0.9 in zoneconf.val (default 0.95).
     f32 wideOpenSpeedF;      // offset 0x0
+    // Gates per level, 10; a perfect level (all in one streak) never happens, as no time bonus is paid.
     s32 levelupGates;        // offset 0x4
+    // Time left below which DrawMissed draws its arc; timeLeft is only 1 or 0 (no sudden death), and at 0 it is empty.
     f32 lowTimeWarnT;        // offset 0x8
+    // OnGate starts the combo milestone timer each time the combo is a multiple of this: 25.
     s32 awesomeComboX;       // offset 0xC
+    // Never read: "wide_open_increase_t", 5.
     f32 wideOpenIncreaseT;   // offset 0x10
+    // 10: level 9 draws the last gate bar; level stops at 9 (NextLevel), so the level test never ends a run.
     s32 highestLevel;        // offset 0x14
+    // The clock at the start of a run: "big_life_timer", 6 in zoneconf.val (default 40).
     f32 bigLifeTimer;        // offset 0x18
+    // Time bonus, 1; BonusAt is always 0 with the start of -100, so no gate is paid it.
     f32 timeBonus;           // offset 0x1C
+    // Bonus fade length, 3.0; with the start of -100 the bonus and its pie have always faded.
     f32 timeBonusLen;        // offset 0x20
+    // Always -100: LoadZoneTuneParams overwrites the loaded 0.0, so no gate earns a time bonus.
     f32 timeBonusStartT;     // offset 0x24
+    // Times timeScale is the clock time each gate adds: 1, so 2 seconds.
     f32 lifeBoostFactor;     // offset 0x28
+    // Perfect-level points: base_perfect_score (1) times score_scale and level + 1; never paid (no streak).
     s32 basePerfectScore;    // offset 0x2C
     f32 secondaryTimerLen;   // offset 0x30
     f32 gatePenalty;         // offset 0x34

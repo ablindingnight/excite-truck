@@ -58,8 +58,11 @@ static inline void LoadRoadTexMtx(void) {
 
 
 struct XScale {
+    // Across-road texture scale: 1 / the line's first type 2 extension width (AddRoadScale's 0.5 is replaced).
     f32 u;     // offset 0x0
+    // Along-road texture scale: the umat "road" node's tex_scale_v, 0.02 to 0.07 (default 0.04857316).
     f32 v;     // offset 0x4
+    // Priority of the road's texture entry; no shipped umat sets "prio", so it stays 0.
     s32 prio;  // offset 0x8
 };
 
@@ -89,12 +92,19 @@ struct Obj : Item {
         mtx[1][2] = direction.y * sv;
         mtx[1][3] = v + sv * (-position.x * direction.x - position.y * direction.y);
     }
+    // Ground x of the road point (from the extension); its lowest set bit is the cell size it files under.
     s32 x;          // offset 0x14
+    // Ground y of the road point (from the extension).
     s32 y;          // offset 0x18
+    // Racing line position at the point (x and z); the texture is centred on it across the road.
     V2 pos;         // offset 0x1C
+    // Racing line direction at the point, made unit length; v runs along it.
     V2 dir;         // offset 0x24
+    // Texture v offset: distance along the line times scale->v, wrapped to 0..1.
     f32 v;          // offset 0x2C
+    // The line's XScale in gRoadScales; SetMtx reads its u and v.
     XScale* scale;  // offset 0x30
+    // Filled by SetMtx; DrawEntryStrips loads it as texture matrix 0 for this object's strips.
     f32 mtx[2][4];  // offset 0x34
 };
 
@@ -235,9 +245,13 @@ struct Grid {
         }
     }
     void FillCoarse(void);
+    // Fan cell size, 4 to 64 (FillFanCellItems); cells are twice as wide, 0x400 / (2 * size) to a row.
     s16 size;               // offset 0x0
+    // Row-major, (0x400 / (2 * size)) squared of them; CellAt indexes them.
     Cell* cells;            // offset 0x4
+    // Cells in the grid, (0x400 / (2 * size)) squared; never read.
     s32 n;                  // offset 0x8
+    // Four-pointer blocks for the cells' item lists, cnt * 6 / 4 of them; freed with the grid.
     BlockAllocator<Item*, 4>* pool;  // offset 0xC
 };
 
@@ -268,9 +282,13 @@ struct TexEntry {
             GamePanic("XLFanEmitter: Can't find texture %s", name);
         }
     }
+    // Texture name, matched ignoring case; a racing line's starts empty until SetDecalTextureName gives it road_tex.
     const char* name;  // offset 0x0
+    // The loaded texture, or -2 while the name is empty (a racing line's, until renamed); a missing named one panics.
     s32 tex;           // offset 0x4
+    // Draw order (sorted by CompareTexEntryPrio); kXLPrioBeforeMap (999) entries draw before the map.
     s32 prio;          // offset 0x8
+    // This texture's items, newest first; AddTexItems bins the list by its first item's type.
     Item* head;        // offset 0xC
 };
 

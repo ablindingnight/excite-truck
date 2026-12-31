@@ -34,18 +34,27 @@ struct BoneCmd;
 // One side of the suspension.
 struct XraySide {
     int hub;            // offset 0x0: spinning hub model
+    // Unused: never drawn (no camera sets view flag 2). Upper mount "mount_ul"/"mount_ur", aimed 0.3 above the wheel.
     Joint* mountU;      // offset 0x4
+    // Unused: never drawn (no camera sets view flag 2). Lower mount "mount_ll"/"mount_lr", aimed 0.2 below the wheel.
     Joint* mountL;      // offset 0x8
+    // Unused: never drawn (no camera sets view flag 2). "spring" under the lower mount, stretched to springEnd.
     Joint* spring;      // offset 0xC
+    // Unused: never drawn (no camera sets view flag 2). "shock_ul"/"shock_ur", turned along the shaft-to-shock line.
     Joint* shock;       // offset 0x10
+    // Unused: never drawn (no camera sets view flag 2). "shaft" under the lower mount, turned with the shock.
     Joint* shaft;       // offset 0x14
+    // Unused: never drawn (no camera sets view flag 2). "springl"/"springr": where the spring ends (not drawn).
     Joint* springEnd;   // offset 0x18
+    // Unused: never drawn (no camera sets view flag 2). The spring model's height (0.1 if none); stretch divides by it.
     f32 springLen;      // offset 0x1C
     f32 side;           // offset 0x20: -1 left, 1 right
 };
 
 struct XrayContext {
+    // Unused: never drawn (no camera sets view flag 2). The car's "xray_model", always xray.mod (race.res).
     int model;          // offset 0x0
+    // Unused: never drawn (no camera sets view flag 2). Left (side -1), then right (1).
     XraySide sides[2];  // offset 0x4
 };
 

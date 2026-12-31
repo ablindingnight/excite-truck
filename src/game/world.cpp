@@ -92,17 +92,23 @@ struct RaceSetup;
 // The part of a view kept between frames (0x38).
 struct ViewState {
     ViewState(void) {}
+    // The view's camera frame, copied from the world view each UpdateWorld; draws and env maps use it.
     ValMatrix cam;  // offset 0x0
+    // The view's flags: 1 draws car bodies, 2 the x-ray suspension (never set); 0x10, or 0x20 changing, is a cut.
     u32 flags;   // offset 0x30
+    // flags as of the update before; DidViewCut compares flag 0x20 with it.
     u32 prev;    // offset 0x34
 };
 
 struct StartOpts {
+    // The race's car count; BeginPhysicsInit stores it as the physics "seed", read back as the car count.
     s32 car_count;
 };
 
 struct CarTypeMap {
+    // Phob kind for the car: 'PCAR', 'ACAR', 'NCAR' or 'TRLR'; 0 ends gCarTypeMaps.
     s32 tag;
+    // CarDef type it maps (P, Q, R, T); only P and Q occur. S has no entry: an S def would panic.
     s32 type;
     s32 size;  // of the start message
 };
@@ -126,30 +132,48 @@ CarTypeMap* FindCarTypeMap(int type);
 // Unit-local (port ODR: other units define a different WheelSlot).
 namespace {
 struct WheelSlot {
+    // 'WHLP': a loose wheel in gPhobTypes.
     s32 tag;   // offset 0x0
+    // sizeof(WheelSlot), 0x28.
     s32 size;  // offset 0x4
+    // 60 (pounds, as RigidBody::Init takes it).
     f32 body_mass;
+    // X moment 90; the wheel spins about x.
     f32 ix;
+    // Y moment 15.
     f32 iy;
+    // Z moment 15.
     f32 iz;
+    // 18 inches; SpawnLooseWheel replaces it with the car wheel's radius.
     f32 radius;
+    // 500 lbf per inch, times stiffness_scale squared.
     f32 stiffness;
+    // 0.6.
     f32 stiffness_scale;
+    // 0.8, the sphere's skin.
     f32 skin;
 };
 }  // namespace
 
 struct WobHeader {
+    // 'Panl': a panel volume in gPhobTypes.
     s32 tag;   // offset 0x0
+    // sizeof(WobHeader), 8.
     s32 size;  // offset 0x4
 };
 
 struct MutSlot {
+    // 'MUTP': a mutable phob in gPhobTypes.
     s32 tag;   // offset 0x0
+    // sizeof(MutSlot), 0x18.
     s32 size;  // offset 0x4
+    // 100 (pounds).
     f32 body_mass;
+    // X moment 1000, like iy and iz.
     f32 ix;
+    // Y moment 1000.
     f32 iy;
+    // Z moment 1000.
     f32 iz;
 };
 
