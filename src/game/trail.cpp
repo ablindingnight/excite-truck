@@ -43,21 +43,37 @@ struct PartSys;
 
 // Ground-mark particle system description.
 struct PaintDesc {
+    // Mark capacity: 0x834 (2100) for the dust trail.
     s32 max;        // offset 0x0
+    // Seconds a mark lives: 3.5.
     f32 life;       // offset 0x4
+    // Spawn phase step per update: 0.8.
     f32 rate;       // offset 0x8
+    // Share of the car's velocity a mark starts with: 0.3 each way.
     RVec3 velScale;  // offset 0xC
+    // Random +- start speed added per axis: 1, 0.25, 1.
     RVec3 jitter;    // offset 0x18
+    // Upward start speed added: 2.
     f32 lift;       // offset 0x24
+    // Speed lost per second, as a share: 1.1.
     f32 drag;       // offset 0x28
+    // In g (times kGravity): 0, so marks do not fall.
     f32 gravity;    // offset 0x2C
+    // Size at birth: 0.5.
     f32 size0;      // offset 0x30
+    // Size at sizeMid of the life: 3.
     f32 size1;      // offset 0x34
+    // Size at the end of the life: 4.
     f32 size2;      // offset 0x38
+    // Share of the life where the size slope changes: 0.15.
     f32 sizeMid;    // offset 0x3C
+    // Alpha at birth, times the mark's own alpha: 0.25.
     f32 alpha0;     // offset 0x40
+    // Alpha at alphaMid: 1.5; times the mark's alpha and clamped in Draw, so full when that alpha is over 2/3.
     f32 alpha1;     // offset 0x44
+    // Alpha at the end of the life: 0.
     f32 alpha2;     // offset 0x48
+    // Share of the life where the alpha slope changes: 0.3.
     f32 alphaMid;   // offset 0x4C
 };
 
@@ -80,8 +96,11 @@ struct PaintCurve {
 struct Mark {
     Mark(void) {}
     RVec3 pos;  // offset 0x0
+    // Start: the car's velocity scaled and jittered plus lift; loses drag each update.
     RVec3 vel;  // offset 0xC
+    // GetWorldTime when added; the mark is dropped once life has passed.
     f32 born;  // offset 0x18
+    // From the caller: 0.25 to 1 by the rear wheels' compression; multiplies the alpha curve.
     f32 alpha; // offset 0x1C
 };
 
@@ -93,21 +112,33 @@ struct Paint {
     void Update(void);
     void Draw(void);
 
+    // cap marks; Update packs the live ones to the front.
     Mark* marks;     // offset 0x0
     s32 n;           // offset 0x4
     s32 cap;         // offset 0x8
+    // Seconds a mark lives, from the desc (3.5); Update drops older marks.
     f32 life;        // offset 0xC
     f32 invLife;     // offset 0x10
+    // Spawn phase step per Update, from the desc (0.8).
     f32 rate;        // offset 0x14
+    // Spawn phase: while it is at 1, every Add adds a mark; Update takes 1 off then adds rate.
     f32 accum;       // offset 0x18
+    // Share of the car's velocity a new mark starts with, from the desc (0.3 each way).
     RVec3 velScale;   // offset 0x1C
+    // Random velocity added to a new mark, up to +-this per axis (1, 0.25, 1 for the dust trail).
     RVec3 jitter;     // offset 0x28
+    // Upward speed added to a new mark (2 for the dust trail).
     f32 lift;        // offset 0x34
+    // kGravity * the description's value: 0 for the dust trail.
     f32 gravity;     // offset 0x38
+    // Each Update scales a mark's velocity by 1 - drag * frame time (1.1 for the dust trail).
     f32 drag;        // offset 0x3C
+    // Size by age (a share of life), from size0, size1 and size2.
     PaintCurve sizeCurve;   // offset 0x40
+    // Alpha by age, from alpha0, alpha1 and alpha2; times the mark's alpha, clamped to a byte.
     PaintCurve alphaCurve;  // offset 0x50
     s32 tex;         // offset 0x60
+    // Texture LOD bias while drawing: log2(2 / the size at half the life).
     f32 pointSize;   // offset 0x64
 };
 
@@ -149,12 +180,15 @@ public:
     virtual void Impact(const TrailEvent* trail_event) { real->Impact(trail_event); }
     virtual void Touch(const TrailEvent* trail_event) { real->Touch(trail_event); }
 
+    // The first terrain's system of this type, which this one forwards every call to.
     TrailSys* real;  // offset 0x4
 };
 
 struct DustState {
     f32 phase[2];  // offset 0x0 (left, right)
+    // World time of the car's last impact dust; another needs 0.01 s more.
     f32 lastHit; // offset 0x8
+    // Touch phase: dust when it reaches 1, then it steps by 0.1 (one touch in ten).
     f32 touch;   // offset 0xC
 };
 
@@ -174,10 +208,14 @@ public:
     void InitEvent(const char* tex);
     void InitPaint(const char* tex);
 
+    // "small trail dust", 512 particles, from all four wheels near the camera.
     PartSys* small;         // offset 0x4
+    // Medium dust, from the rear wheels only.
     PartSys* medium;        // offset 0x8
+    // "event dust" for impacts and touches.
     PartSys* event;         // offset 0xC
     Paint* paint;      // offset 0x10
+    // Per car slot: the rear wheels' paint phases, last impact time and touch phase.
     DustState st[kRaceCarSlots];   // offset 0x14
 };
 
@@ -190,7 +228,9 @@ public:
     void InitSmall(const char* tex);
     void InitLarge(const char* tex);
 
+    // Unused: no shipped track has an asphalt trail. Small asphalt smoke.
     PartSys* small;  // offset 0x4
+    // Unused: large asphalt smoke.
     PartSys* large;  // offset 0x8
 };
 
@@ -202,6 +242,7 @@ public:
     virtual void Emit(const EfxEntry* racer, int wheel);
     void Init(const char* tex);
 
+    // The grass particles, from each wheel.
     PartSys* sys;  // offset 0x4
 };
 
@@ -213,6 +254,7 @@ public:
     virtual void Emit(const EfxEntry* racer, int wheel);
     void Init(const char* tex);
 
+    // Unused: no shipped track has a sand trail.
     PartSys* sys;  // offset 0x4
 };
 
@@ -224,6 +266,7 @@ public:
     virtual void Emit(const EfxEntry* racer, int wheel);
     void Init(const char* tex);
 
+    // Unused: no shipped track has a water trail.
     PartSys* sys;  // offset 0x4
 };
 
@@ -237,7 +280,9 @@ public:
     virtual void Touch(const TrailEvent* trail_event);
     void Init(const char* tex);
 
+    // Unused: no shipped track has a mud trail.
     PartSys* sys;       // offset 0x4
+    // Unused: per car touch phase, as DustState::touch.
     f32 touch[kRaceCarSlots];  // offset 0x8
 };
 

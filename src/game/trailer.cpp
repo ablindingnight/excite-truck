@@ -38,10 +38,13 @@ public:
     virtual void Update(void);
     void Reglue(void);
 
+    // Unused: no event type makes trailers. Index in gTrailers, the same as the towing car's.
     s32 slot;          // offset 0x2700
+    // Unused: the joint to car's hitch, 1000 lbf/in stiff; Update counts time over its load limit in slack.
     Hitch hitch;       // offset 0x2704
     RVec3 hitchLocal;   // offset 0x273C: on the trailer
     RVec3 hitchCar;     // offset 0x2748: on the car
+    // Unused: the towing car, GetRaceCarRec(slot).
     CarBody* car;      // offset 0x2754
     f32 slack;         // offset 0x2758: accumulated time above the hitch load limit
     u8 detached;       // offset 0x275C: only ever set to 0

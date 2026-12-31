@@ -50,12 +50,17 @@ const f32 kTreeCellScale = 2;
 
 
 // A fan-grid draw cell (0x10): which placed trees it covers.
+// next: the next cell in the same fan cell's list.
 struct TCell {
     TCell* next;  // offset 0x0
+    // Fan-grid cell x the cell is linked into.
     s16 x;        // offset 0x4
     s16 z;        // offset 0x6
+    // Trees from first on in the set's list.
     s16 count;    // offset 0x8
+    // Index in the set's list of the cell's first tree.
     s16 first;    // offset 0xA
+    // -1 after a draw (and at load); each frame 1 (lod < 8), the blend (lod 8) or 0, from SetFanCellTreeFade.
     f32 fade;     // offset 0xC
     void Swap();
 };
@@ -97,13 +102,17 @@ struct TreeSet {
         SafeDelete(frames);
         SafeDelete(list);
     }
+    // A copy of the list entry's placed trees of this type, each set up by InitTreeRec.
     SimpleArray<TreeRec>* list;  // offset 0x0
+    // Cells drawn as models (DrawTreeModels) and by the far batch.
     SimpleArray<TCell>* frames;  // offset 0x4
+    // Cells drawn as billboards (DrawTreeBillboards); FindTreeForCell tests membership here.
     SimpleArray<TCell>* near;    // offset 0x8
 };
 
 // A trunk cylinder.
 struct TCyl {
+    // Midpoint of "cyl_p1" and "cyl_p2" in the model's space.
     RVec3 center;  // offset 0x0
     RVec3 axis;    // offset 0xC
     f32 half;     // offset 0x18

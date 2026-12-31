@@ -313,7 +313,9 @@ public:
     u32 flags;           // offset 0x190
     // "effect" for fabric objects, else ""; no shipped object sets fabric.
     const char* effect;  // offset 0x194
+    // "sobj_event" (default -1), the event given to its solid; 100 in 3 shipped descriptions.
     s32 event;           // offset 0x198
+    // "default_properties" child: the props TerrainPickObjectProps falls back on.
     ValueNode* props;    // offset 0x19C
 };
 }  // namespace
@@ -325,11 +327,17 @@ public:
     virtual ~AnimDesc(void);
     virtual void Create(const PlacedObj* placed_obj);
     bool HasModel(void) const { return animModel != 0; }
+    // Unused: no shipped object has type "animation". The placed frame, copied to the object.
     ValMatrix place;            // offset 0x10C
+    // Unused: "anim_model", else "model".
     const char* animModel;   // offset 0x13C
+    // Unused: "anim_stream", then "anim_stream2" and on to the first missing key.
     const char* streams[8];  // offset 0x140
+    // Unused: at least 1, at most 8.
     s32 numStreams;          // offset 0x160
+    // Unused: "looped" (default 1); never read.
     u8 looped;               // offset 0x164
+    // Unused: "streaming" (default 1): streamed objects play only near the camera.
     u8 streaming;            // offset 0x165
 };
 
