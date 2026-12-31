@@ -46,13 +46,20 @@
 
 
 struct PickupType {
+    // A kCoinArea* type; kCoinAreaTypeEnd ends gPickupTypes.
     s32 type;           // offset 0x0
     const char* model;  // offset 0x4
+    // ARGB: the light colour the model is drawn with; the top byte is the draw alpha.
     u32 color;          // offset 0x8
+    // 0x5FFFFFFF in every entry, never read.
     u32 color2;         // offset 0xC
+    // The loaded model, -1 if it failed to load.
     s32 handle;         // offset 0x10
+    // Half the longest side of the model's box, the reach used when collecting.
     f32 radius;         // offset 0x14
+    // Lifts the model so the bottom of its box sits on the ground.
     f32 yoff;           // offset 0x18
+    // Pickups of this type added; never read.
     s32 count;          // offset 0x1C
 };
 
@@ -75,18 +82,23 @@ struct Pickup {
     void Draw(void);
     PickupType* type;  // offset 0x0
     ValVec3 pos;        // offset 0x4
+    // Extra height above the ground, added after yoff.
     f32 hover;         // offset 0x10
     u8 taken;          // offset 0x14
 };
 
 struct PickupGroup {
+    // EnableGroups and DisableGroups pick groups by it.
     s32 id;       // offset 0x0
     u8 enabled;   // offset 0x4
+    // The group's bounding circle on the ground, 1.1 times the bound's farthest point; only if hasBound.
     V2 center;    // offset 0x8
     f32 radius;   // offset 0x10
+    // The group is objs[first] to objs[first + count - 1].
     s32 first;    // offset 0x14
     s32 count;    // offset 0x18
     u8 hasBound;  // offset 0x1C
+    // No pickup in the group is live.
     u8 done;      // offset 0x1D
 };
 
@@ -94,6 +106,7 @@ struct PickupGroup {
 struct PickupTrack {
     // Leaves each global tracking slot at its zero-initialized values. The unused coin reset would set the frame to -1.
     PickupTrack(void) {}
+    // gPhysicsFrame when pos was stored; -1 for none.
     s32 frame;   // offset 0x0
     ValVec3 pos;  // offset 0x4
 };
@@ -132,6 +145,7 @@ struct PickupObjMan {
     void Add(int type, const V2& pos, f32 hover);
     FixedSimpleArray<Pickup, 5000> objs;       // offset 0x0
     FixedSimpleArray<PickupGroup, 100> groups;  // offset 0x1D4CC
+    // Add puts pickups in the last group; BeginGroup sets it, the makers clear it.
     u8 grouping;                        // offset 0x1E158
 };
 
@@ -283,8 +297,10 @@ PickupType* get_pickup_type_info(int type) {
 }
 
 struct StripName {
+    // prefix picks the row by node name, fmt reads the count and group id from it.
     const char* prefix;  // offset 0x0
     const char* fmt;     // offset 0x4
+    // A kCoinArea* type; kCoinAreaTypeEnd ends the table.
     s32 type;            // offset 0x8
 };
 

@@ -56,18 +56,23 @@ class CarBody;
 
 // One recorded replay frame (8 bytes).
 struct ReplayPkt {
+    // 0..65535 is -3..3.
     u16 steer;
+    // throttle and brake: 0..255 is 0..1.
     u8 throttle;
     u8 brake;
+    // pitch and roll: 0..255 is -1..1.
     u8 pitch;
     u8 roll;
     union {
+        // clutch in the high 4 bits, ebrake in the low 4; 0..15 is 0..1.
         u8 pedals;
         struct {
             u8 clutch : 4;
             u8 ebrake : 4;
         } input;
     };
+    // The gear plus 1.
     u8 gear : 3;
     u8 reverse : 1;
     u8 help : 1;
@@ -199,11 +204,17 @@ public:
     IdealFollower* ideal;   // offset 0x18
     s32 index;              // offset 0x1C
     CarBody* body;          // offset 0x20
+    // Help was down at the last update, so only a new press counts.
     u8 help_held;                 // offset 0x24
+    // Start mode 0: the player drives until handedToAi is set. Reset clears this flag and sets handedToAi.
     bool manualStart;       // offset 0x25
+    // Set by a start mode other than 0, by Reset, or on reaching an ideal line segment of type 0.
     bool handedToAi;        // offset 0x26
+    // def.flags & 3, picks the player's tire records; 0x10000 until Init.
     s32 playerIndex;        // offset 0x28
+    // The last time the car made progress; 6 s without it lets Help respawn the car.
     f32 progress_time;                // offset 0x2C
+    // Ideal line travel at the last progress mark.
     f32 progress_distance;                // offset 0x30
     // Reset writes 0 and then 1 to this flag.
     volatile bool can_progress;      // offset 0x34
@@ -237,16 +248,21 @@ public:
         body->SetSteering(0.0f);
     }
     bool autoShift;    // offset 0x4
+    // "auto_clutch" option, forced on with autoShift; only saved back, nothing else reads it.
     bool autoClutch;   // offset 0x5
+    // Set by Connect and reset to -1 by Stop; never read.
     s32 padIndex;      // offset 0x8
     s32 last_hit_frame;           // offset 0xC: the frame of the last OnHit
+    // Impulses on the car since the last ReadControls, for the jolt rumble.
     RVec3 jolt;        // offset 0x10
     f32 joltScale;     // offset 0x1C ("ff_jolt")
+    // The last 4 frames' jolt, indexed by gPhysicsFrame % 4.
     f32 joltHist[4];   // offset 0x20
     s32 auto_reverse_state; // offset 0x30: 0 without automatic shifting, 3 reversing, 4 driving, 5 and up about to reverse
     CarBody* body;     // offset 0x34
     Recorder* input;         // offset 0x38
     s32 index;         // offset 0x3C
+    // Smoothed rumble from rough ground.
     f32 roughness_rumble;           // offset 0x40
 };
 
@@ -332,9 +348,13 @@ extern u8 gForceAiDriver;
 // The car's replay recorder (0x24): writes packets into the car's replay buffer.
 struct Recorder : public RecorderIface {
     DriverInterface* src;
+    // The current frame's packet, at start + gPhysicsFrame.
     ReplayPkt* buf;
+    // Frames recorded; a playing replay pauses at the last one.
     s32 pos;
+    // Never accessed.
     u8 pad10;
+    // [0] digital steer, [1] digital throttle, [2] digital brake, [3] Wii Remote; set only when recording.
     u8 cfg[4];
     u8 pad15[3];
     ReplayPkt* start;

@@ -138,8 +138,11 @@ struct ViewMsg {
 };
 
 struct PhobType {
+    // A type of 0 ends the table.
     u32 type;               // offset 0x0
+    // What GetMessageSizeOfType returns for the type, in bytes.
     s32 size;               // offset 0x4
+    // NULL if the type cannot be created this way.
     CollVolume* (*create)(void);  // offset 0x8
 };
 
@@ -203,7 +206,9 @@ CarBody* gRaceCarRecs[kRaceCarSlots];
 PhysClock gPhysicsClock;
 EventQueue gPhysMsgBuffer;
 struct MsgBuf2 {
+    // Only its size is ever touched: set to 0 each tick and at race setup.
     EventQueue queue;  // offset 0x0
+    // Never accessed.
     s32 f1004;        // offset 0x1004
 };
 
