@@ -5,10 +5,10 @@
 
 // AwardBetaCar's kind (also passed on to the stunt meters' Award).
 enum AwardKind {
-    kAwardBoostAreaJump = 0,  // a long enough jump landed in a boost area
+    kAwardBoostAreaJump = 0,  // a long enough jump landed in a boost area; never sent (no boost areas, boostman.cpp)
     kAwardGoodLanding = 1,
     kAwardBadLanding = 2,
-    kAwardStarSequence = 3,     // a star was taken; the value carries its action sequence's handle
+    kAwardStarSequence = 3,     // a "?" pickup was taken; the value carries its action sequence's handle
     kAwardCrashScore = 4,       // crash mode's score for the crash
     kAwardRings = 5,            // the number of rings the player went through
     kAwardJumpBoost = 6,        // turbo was tapped on a jump

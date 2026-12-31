@@ -1,10 +1,15 @@
-// Stunt race ("betarace"): BetaMaster is the GameMode behind the normal
-// excite races - per-car scores and stunts, coins and star pickups, the time limit, the place bonus
-// read from place_bonus.val, the HUD layouts (betalyt*.val), the pre-race overlay and the results
-// screen with its finish animation.
-// Per-car state: BetaCar. Created by amaster.
-// Talks to: amaster, stunts, pickup, ring, ovlayout, locale, awards, model.
-// BetaMaster, FinishAnimation, and Pickup are file-local to this mode.
+// Stunt race ("betarace"): BetaMaster is the GameMode of every Excite race (amaster.cpp). Score is in stars: a stunt
+// the trackers rate (stunts.cpp; a big crash is one) pops up once it has ended and the truck is undamaged (a crash's
+// even when damaged); its stars count when the pop-up closes (1.25 s) or at the finish; a crash loses stunts under way.
+// An undamaged truck (not an 'ACAR', the AI) driving through a "?" bubble (code: stars, star) starts its action
+// sequence, a terrain morph; a Star (invincibility token, bonusitems.val) starts turbo, back 10 s on. The clock runs
+// from the green flag to the event's time limit override, else 1.5 x lap_time x laps rounded up to 15 s, ticking the
+// last 30 s; out of time is a DNF (stunt stars 0, out-of-time screen). Place bonus, DNF or not: 50/25/15/10/5 for
+// 1st-5th, then 0 (place_bonus.val); split screen pays only 1st, 15 + 1 a second while the other races on (clock cut to
+// 31 s). Stars + bonus sets the grade (gradesched.cpp) and split-screen winner; time left never scores. Done when no
+// player truck races. Draws its HUD (betalyt*.val), intro, results. Dead in the US: coins (no coin_file), point tokens
+// (no loaded file places a Coin), puddles (no puddles.val or water pool), score_factor, drive boosts (no boost areas),
+// meter value (IsMeterFull), boost count. Talks to: amaster, stunts, pickup, ring, ovlayout, locale, awards, model.
 #include "game/pickup.h"
 #include "game/remap.h"
 #include "game/actseq.h"
@@ -158,13 +163,13 @@ static inline void SafeDelete(T*& p) {
 
 
 struct CoinCar {
-    // No US event sets coin_file. Grade 0 would enable collection for a player until finish.
+    // Coins are off (see top). Grade 0 would enable collection for a player until finish.
     u8 active;     // offset 0x0
-    // No US event sets coin_file. The unused bonanza_score totals coin points, not the number collected.
+    // Coins are off (see top). The unused bonanza_score totals coin points, not the number collected.
     s32 count;     // offset 0x4
-    // No US event sets coin_file. Each coin would start a 0.6 s star animation in one of four slots.
+    // Coins are off (see top). Each coin would start a 0.6 s star animation in one of four slots.
     f32 flash[4];  // offset 0x8
-    // No US event sets coin_file. The next coin would restart this flash slot and advance modulo four.
+    // Coins are off (see top). The next coin would restart this flash slot and advance modulo four.
     u32 next;      // offset 0x18
 };
 
@@ -194,7 +199,7 @@ struct Coins {
     CoinCar cars[kRaceCarSlots];  // offset 0x4
     // LoadOverlays loads bonanza.val and UnloadOverlays frees it. DrawBonanza returns early without coin_file.
     ILayout* obj;     // offset 0xE4
-    // No US event sets coin_file, so this is never initialized or used. coin_value would default to 3 points per coin.
+    // Coins are off (see top), so never set or used. coin_value would default to 3 points per coin.
     s32 value;        // offset 0xE8
 };
 }  // namespace
@@ -848,7 +853,7 @@ struct Palette {
 
 inline void UseColor(const Color& c);
 
-// A star or coin lying on the track; the models are shared by all of them.
+// A "?" morph trigger (a bubble) on the track, kept in BetaMaster::stars; the models are shared by all of them.
 namespace {
 // Pickup::kind, read from the entry's "type" by name (bank, jump, misc, spin, multi); misc is the default.
 enum PickupKind {
@@ -918,7 +923,8 @@ struct Pickup {
     f32 angle;             // offset 0xBC
     // Object handle of the box; BetaMaster::b2Body matches a hit's event id against it.
     s32 object_handle;               // offset 0xC0
-    // Per car: set by a box hit if the car is no ACAR, respawn and damage are 0 and !IsTutorialDone(); Take clears it.
+    // Per car: set by a box hit if the car is no ACAR, respawn and damage are 0 and !IsTutorialDone() (true only in a
+    // tutorial, once its current challenge or the challenge list is done; 0 in other events); Take clears it.
     u8 hit[kRaceCarSlots];             // offset 0xC4
     // Gates the take effect and sound; drawing also needs respawn 0 and an active view car that is not an ACAR.
     u8 visible;            // offset 0xCC
@@ -1006,7 +1012,7 @@ public:
     f32 fade;            // offset 0x2C
     // Seconds the meter has counted full; past 3, with no pickups in the race, boosts grows every frame.
     f32 fullTime;        // offset 0x30
-    // Boost count, 1 or more: star sequences add one, Wipe takes one; read only for maxBoosts and flash[0].
+    // Boost count, 1 or more: each "?" taken adds one, Wipe takes one; read only for maxBoosts and flash[0].
     s32 boosts;          // offset 0x34
     // Highest boosts reached; never read.
     s32 maxBoosts;       // offset 0x38
@@ -1027,7 +1033,7 @@ public:
     BetaMaster* master;  // offset 0x68
     // Results computed at finish or retirement and recomputed on inactive updates after the green flag.
     CarResult result;    // offset 0x6C
-    // Last pickup sequence taken this update. A non-null one starts forward at its pickup and is cleared that frame.
+    // Sequence of the "?" taken this update. A non-null one starts forward at its pickup and is cleared that frame.
     ActionSequence* star;          // offset 0xA4
     // Turbo mode stays 3. Turbo enables a tracker crash on surface s until the first turbo crash.
     u8 crash_affects_meter;              // offset 0xA8
@@ -1037,11 +1043,11 @@ public:
     u8 meter_fill_disabled;              // offset 0xAA
     // Set by b2Body (turbo, mode 3, surface 's'); cleared once turbo is off.
     u8 turbo_crash_seen;              // offset 0xAB
-    // boing.sfx, played when a visible pickup is taken; 0 for an 'ACAR'.
+    // boing.sfx, played when a visible "?" pickup is taken; 0 for an 'ACAR'.
     GameSound* starSnd;      // offset 0xAC
     // counter.sfx, made for a player car; it is only ever stopped, never played.
     GameSound* fullSnd;      // offset 0xB0
-    // zonetex.tex and zonetex4.tex, never drawn with, and in [2] the star icon texture DrawStunts draws with.
+    // zonetex.tex and zonetex4.tex, never drawn with, and in [2] the score-star icon texture DrawStunts draws with.
     s32 tex[3];          // offset 0xB4
 };
 
@@ -1216,9 +1222,9 @@ public:
 
     // gPhysicsTime at which the clock jumps to 30 s left (early_finish_t); only demo_eves.val sets it, so it stays -1.
     f32 skipAt;                      // offset 0x10
-    // The race's pickups (from trigger entries of a trigger file or the event), deleted with the master.
+    // The race's "?" pickups (from trigger entries of a trigger file or the event), deleted with the master.
     FixedSimpleArray<Pickup*, 0x80> stars;  // offset 0x14
-    // Water pools add cooling circles through AddBetaRacePuddle. No US puddles.val supplies circles for DrawGround.
+    // Always empty in the US: no puddles.val ships, and no water pool (no water3d.val) calls AddBetaRacePuddle.
     FixedSimpleArray<Puddle*, 0x40> puddles;  // offset 0x220
     // Tokens made from added bodies that have a "points" key.
     FixedSimpleArray<Token*, 0x20> pointTokens;  // offset 0x32C
@@ -1246,7 +1252,7 @@ public:
 
 // ---------------------------------------------------------------------------------------------------
 // The stunt column, the stunt pop-up, and the score stars of a car's HUD (shared by the race HUD
-// and the results screen).
+// and the replay overlay).
 
 class LocString;
 
@@ -1304,7 +1310,7 @@ struct StuntCIter {
 
 // Only a whole pending star within float epsilon gets drawn. Both car modes bypass the meter comparison.
 inline int NearEq(f32 a, f32 b) { return (f32)__fabs(a - b) <= FLT_EPSILON; }
-// The star meter counts as full in mode 1, never in mode 0, otherwise when it reads 1.
+// The meter (it gates the "?" pickups) counts as full in mode 1, never in mode 0, otherwise when it reads 1.
 inline int BetaCar::IsMeterFull(void) const { return mode == 0 ? 0 : mode == 1 ? 1 : NearEq(meter, 1.0f); }
 // Reads alpha. The super label keeps each endpoint's opacity and the expanding stars fade toward transparent.
 inline u8 ColR(u32 color) { return color >> 24; }
@@ -1719,7 +1725,7 @@ inline f32 CarHud::Advance(void) {
     return add;
 }
 
-// BetaCar calls this each update. It returns zero because no shipped event enables coins with coin_file.
+// BetaCar calls this each update. It returns zero: coins are off (see top).
 // If enabled for an active car, it would add the type 1 count times coin_value to the car total, return that gain
 // and light one of four flash slots per coin in rotation.
 inline s32 Coins::Collect(int id) {
@@ -1778,9 +1784,9 @@ inline int Pickup::Take(const CarBody* race_car) {
     return 0;
 }
 
-// Steps a car each frame: adds coin and finished-stunt points to its score and moves the shown score toward it; after
-// the green flag an inactive car only works out its result. Otherwise fills the boost meter unless boosting (full for
-// 3 s it banks a boost when the race has no stars, else it takes a star); then sets popups, drive boost, turbo flags.
+// Steps a car: adds coin and finished-stunt points, moves the shown score toward it; after the green flag an inactive
+// car only works out its result. Else, unless going the wrong way (deity flag 4), the trackers rate stunts (Rate); any
+// truck but an 'ACAR' ("full" meter) takes a "?" it drove through; then popups, drive boost, turbo flags.
 void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles) {
     f32 add;
     int boosting;
@@ -1826,7 +1832,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     if (over && overtime < 0.0f) {
         overtime = gPhysicsTime;
     }
-    // Boosting resets the meter object and stops filling it
+    // Going the wrong way (deity flag 4) resets the trackers and stops them rating stunts (and the meter filling)
     int wasFull = IsMeterFull();
     boosting = 0;
     if (GetDeityCarByIndex(id)->State()->flags & 4) {
@@ -2372,7 +2378,8 @@ s32 GetBetaMeterTotal(int id) {
     return 0;
 }
 
-// When gBetaMaster is set, appends a puddle with from_file cleared.
+// Unused: its one caller, the WaterPool constructor, needs water3d.val, which does not ship. When gBetaMaster is set,
+// appends a puddle with from_file cleared.
 void AddBetaRacePuddle(const ValVec3* pos, f32 radius) {
     BetaMaster* master = gBetaMaster;
     if (master) {
@@ -2423,8 +2430,8 @@ f32 CalculateTimeLimit(int event, int difficulty) {
     return event_info->node->GetFloat(key);
 }
 
-// Frees what the mode holds (font, layouts, sounds, each car's meter, HUD and textures, stars, puddles, tokens), leaves
-// the listeners, clears gBetaMaster, then calls OnBetaMasterShutdown and ShutdownRings.
+// Frees what the mode holds (font, layouts, sounds, each car's meter, HUD and textures, "?" pickups, puddles, tokens),
+// leaves the listeners, clears gBetaMaster, then calls OnBetaMasterShutdown and ShutdownRings.
 inline BetaMaster::~BetaMaster(void) {
     ReleaseGTextFont(gBetaDigitFont);
     gBetaDigitFont = 0;
@@ -2719,7 +2726,7 @@ static inline void LoadPickupModels(void) {
     gPickupZDrawTexture = LoadTextureByName("zdraw.tex", 0);
 }
 
-// Builds a star trigger from node: trigglow.tex, the node's action sequence and "visible"; "type" is read but kind is
+// Builds a "?" trigger from node: trigglow.tex, the node's action sequence and "visible"; "type" is read but kind is
 // then set to kPickupSpin. Sits on the ground at the centre of the "boundN" points, with a "spinvol" solid box sized
 // from morph_bubble.mod (the first pickup loads it); keeps the racing line's heading in angle for Update to turn it by.
 inline Pickup::Pickup(ValueNode* node) {
@@ -2912,7 +2919,7 @@ static inline void UpdateToken(Token* token) {
     }
 }
 
-// The star loop body is an inline method and the spin block a helper, as the game is built.
+// The "?" pickup loop body is an inline method and the spin block a helper, as the game is built.
 
 inline void Pickup::Update(void) {
     if (solid_object) {
@@ -2948,9 +2955,9 @@ inline void Pickup::Update(void) {
     }
 }
 
-// Steps the stunt race each frame: the stars, the pre-race sound 8 s before the green flag and the clock at it, each
-// car (retired when out of time; coins turned on at grade 0; ring effects scored; a finished car's finish animation),
-// the tokens, then the clock (stopped when no player is racing) and its sounds.
+// Steps the stunt race each frame: the "?" pickups, the pre-race sound 8 s before the green flag and the clock at it,
+// each car (retired when out of time; ring stunts scored; a finished player's results, whose pause in split screen
+// cuts the clock to 31 s), the tokens, then the clock (stopped when no player is racing) and its sounds.
 inline void BetaMaster::Update(void) {
     int found;
     f32 lead;
@@ -3161,8 +3168,8 @@ inline void BetaMaster::DrawGround(void) {
 
 
 // ---------------------------------------------------------------------------------------------------
-// Drawing the morph triggers: a spinning question mark in a bubble, a turning bar, or the full morph
-// gadget.
+// Drawing the morph triggers. Every one is a spin trigger: a question mark in a bubble (DrawSpin). The
+// multi kind's turning question mark and the other kinds' ring gadget never draw; morphbar.mod is never drawn.
 
 f32 GetPickupColorPulse(void);
 
@@ -3645,10 +3652,10 @@ inline void BetaMaster::Step(void) {}
 
 extern f32 gAcarStartMeter;  // starting meter of the ACAR
 
-// Clears the result and the race state (score, star, meter, boosts, flashes); highScore takes the event's saved high
-// score (0 if none) and the meter starts at gAcarStartMeter for an 'ACAR' body. The HUD's pending stunts and its
-// current one go back to the free list and the stunt and star sounds are routed to the player (to the mix in a
-// replay).
+// Clears the result and the race state (score, star = the "?" taken, meter, flashes; boosts back to 1); highScore
+// takes the slot's saved high score for event and difficulty (0 if none); an 'ACAR' meter starts at gAcarStartMeter.
+// The HUD's pending stunts and its current one go back to the free list, and the five-star cheer and the pickup boing
+// are routed to the car's player (to the mix in a replay).
 inline void BetaCar::Reset(void) {
     overtime = -1.0f;
     result.score = 0;
@@ -3715,8 +3722,8 @@ inline void BetaCar::Reset(void) {
     }
 }
 
-// Puts the race back to its start: resets the cars, stars, tokens and anims, stops and rewinds the timer (limit back
-// to limit0) and sets skipAt from the event's "early_finish_t".
+// Puts the race back to its start: resets the cars, "?" pickups, tokens and anims, stops and rewinds the timer
+// (limit back to limit0) and sets skipAt from the event's "early_finish_t".
 inline void BetaMaster::Restart(void) {
     int i;
     for (i = 0; i < nCars; i++) {
@@ -3878,8 +3885,8 @@ inline void BetaMaster::Start(void) {
     }
 }
 
-// For car touching surface body event: with a full meter it marks the stars with the event's id hit (not respawning,
-// car undamaged, tutorial not done); on surface 's' it runs Crash and Wipe as its flags say, then Land.
+// For car touching surface body event: with a full meter it marks the "?" pickups with the event's id hit (not
+// respawning, car undamaged, !IsTutorialDone); on surface 's' it runs Crash and Wipe as its flags say, then Land.
 inline void BetaMaster::b2Body(SurfBody* event, int car) {
     bool turbo;
     int i;
@@ -3956,8 +3963,8 @@ inline int Token::TakeInv(Body* collider, int car) {
 
 }  // namespace
 
-// For an undamaged active player car, while the tutorial is not done: collects points from the bump tokens (score
-// grows by points above 0.5, with the coin sound) and the invincibility tokens (star sound, turbo started).
+// For an undamaged active player car, unless IsTutorialDone (see Pickup::hit): collects points from the point tokens
+// (none in the US; score grows by points above 0.5, with the coin sound) and the Star tokens (pickup_star.sfx, turbo).
 inline void BetaMaster::Hit(Body* body, int car) {
     int i;
     CarBody* race_car = GetRaceCarRec(car);
