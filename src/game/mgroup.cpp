@@ -34,8 +34,10 @@ struct MorphRegion {
         index = regions->FindChild(name)->GetIntValue("index");
         next = NULL;
     }
+    // "start_t" and "stop_t": the region's morph weight at group t 0 and 1.
     f32 start;          // offset 0x0
     f32 stop;           // offset 0x4
+    // The world morph region's "index".
     int index;          // offset 0x8
     MorphRegion* next;  // offset 0xC
 };
@@ -61,8 +63,10 @@ struct MorphGroup {
     ~MorphGroup(void) { ClearMorphRegions(&regions); }
 
     char name[0x20];       // offset 0x0
+    // Morph position, 0 to 1; above 0 its overlay models are drawn.
     f32 t;                 // offset 0x20
     MorphRegion* regions;  // offset 0x24
+    // The overlay model lists that use this group.
     FixedSimpleArray<OmlList*, 8> lists; // offset 0x28
     MorphGroup* next;      // offset 0x54
 };
@@ -100,8 +104,11 @@ struct OmlList {
             mrModelUnload(models[i]);
         }
     }
+    // The morph groups numbered "gidx0" and "gidx1".
     FixedSimpleArray<MorphGroup*, 2> groups;  // offset 0x0
+    // "model0" upward: one per on/off mix of the groups, blended by their t.
     FixedSimpleArray<s32, 4> models;  // offset 0x14
+    // Set each frame a group of this list has t above 0; the list is drawn and it is cleared.
     u8 dirty;          // offset 0x30
     OmlList* next;     // offset 0x34
 };

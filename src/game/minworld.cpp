@@ -28,7 +28,9 @@
 const f32 kMWRingRadius = 325;
 
 struct MWSpeed {
+    // Never used.
     s32 f0;
+    // Never set (0), so each step zeroes the bodies' horizontal velocity.
     f32 speed;  // offset 0x4
 };
 

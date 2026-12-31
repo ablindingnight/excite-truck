@@ -74,7 +74,9 @@ public:
     // The unused silent sound would ignore the event passed by GameSound::Step.
     virtual void Event(s32* ev) {}
 
+    // Unused: the shipped mixer is Voice. GetMilliseconds() at Play; the state turns to stopped 2 s later.
     s32 start;  // offset 0x4
+    // 1 playing, 2 paused, 3 stopped.
     s32 state;  // offset 0x8
 };
 
@@ -105,18 +107,22 @@ public:
 };
 
 struct VolumeHandle {
+    // Factor on the volume while the handle is in use (0 or more).
     f32 volume;         // offset 0x0
+    // Name of whoever holds the handle, 0 when free; printed if never freed.
     const char* owner;  // offset 0x4
 };
 
 struct VolumeHandles {
     VolumeHandle h[8];  // offset 0x0
+    // Slots up to the last one in use; a slot freed below it is not handed out again.
     s32 count;          // offset 0x40
 };
 
 struct MixerList {
     Mixer* list[6];  // offset 0x0
     s32 count;       // offset 0x18
+    // Index in list, 1 = the Voice mixer; saved as the "mixer" option, 0 if out of range.
     s32 current;     // offset 0x1C
 };
 

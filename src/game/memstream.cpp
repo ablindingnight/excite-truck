@@ -22,6 +22,7 @@ public:
     }
 
     u8* data;  // offset 0x0
+    // Never read: the stream functions do no bounds check.
     s32 size;  // offset 0x4
 };
 

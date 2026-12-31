@@ -27,6 +27,7 @@
 // Unit-local (port ODR: other units define a different MusicTrack).
 namespace {
 struct MusicTrack {
+    // Sound file, such as "mus_<track>.sfx" (".2" for the alternate); no sound when empty.
     char name[0x20];  // offset 0x0
     Sound2D* snd[1];  // offset 0x20, one per part (a song has one part)
 };

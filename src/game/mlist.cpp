@@ -33,18 +33,22 @@ class MList;
 
 // A (0x10): bounding sphere of a group.
 struct MLSphere {
+    // World centre and radius. MLists only come from track.grf, which is not shipped.
     ValVec3 c;
     f32 r;
 };
 
 // B (0x20): a box tested against the eye, gated by its sphere.
 struct MLBoxExt {
+    // Each compared with +/- b * (a + squared eye distance to the box); what they mean is not known.
     f32 x, y, z;
+    // Visibility slot of the sphere that gates the box (slot 0 is always visible).
     u16 sphere;
     u16 padE;
 };
 struct MLBox {
     MLBoxExt ext;    // offset 0x0
+    // Box centre.
     ValVec3 c;      // offset 0x10
     f32 pad1C;
 };
@@ -66,17 +70,22 @@ struct MLPrim {
 
 // D (0xC): one strip.
 struct MLStrip {
+    // Drawn when flags equals the low seven bits of visibility byte ref.
     u16 ref;        // offset 0x0
     u16 flags;      // offset 0x2
+    // Light set slot (matrix) the strip draws with.
     u16 mtx;        // offset 0x4
     u16 pad6;
+    // The display list drawn (DrawSurfWithState).
     MLPrim* prim;   // offset 0x8
 };
 
 // E (0x1C): a texture batch over a run of strips.
 struct MLBatch {
+    // Texture name; SortAndInitializeRenderBatches loads it into tex, and ReleaseMList sets tex back to -2.
     char name[16];  // offset 0x0
     s32 tex;        // offset 0x10
+    // The batch's strips are d[start] up to d[end - 1].
     s32 start;      // offset 0x14
     s32 end;        // offset 0x18
 };
@@ -104,19 +113,25 @@ struct MLArray {
     T* p;
 };
 
+// Unused: no track.grf ships, so no MList is ever loaded.
 class MList {
 public:
+    // magic, version: byte-swapped on load and never checked.
     u32 magic;                 // offset 0x0
     u32 version;               // offset 0x4
     u32 flags;                 // offset 0x8 (1: fixed up, 2: prepared)
     u32 unkC;                  // offset 0xC
+    // Spheres, boxes, pieces, strips and texture batches.
     MLArray<MLSphere> a;       // offset 0x10
     MLArray<MLBox> b;          // offset 0x18
     MLArray<MLPiece> c;        // offset 0x20
     MLArray<MLStrip> d;        // offset 0x28
     MLArray<MLBatch> e;        // offset 0x30
+    // One band per draw pass: its batches (by texture priority) and objects (by DrawPass).
     MLRange ranges[5];         // offset 0x38
+    // Track objects updated each frame and drawn with their band.
     s32 numObjs;               // offset 0x88
+    // Never read; AddMListObject does not check it.
     s32 maxObjs;               // offset 0x8C
     TrackInst** objs;          // offset 0x90
 };

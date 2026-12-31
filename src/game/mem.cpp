@@ -107,7 +107,9 @@ public:
 
     void Collapse(void);
 
+    // Unused: no LightStack is ever made, so base, used, size and peak are never set.
     u8* base;  // offset 0x4
+    // Bytes from base to the top, counting block headers, tails and alignment.
     s32 used;  // offset 0x8
     s32 size;  // offset 0xC
     s32 peak;  // offset 0x10
@@ -149,12 +151,16 @@ public:
 
     StackBlock* FindFree(u32 size);
 
+    // Bytes from base to the end of the top block, headers included.
     s32 used;           // offset 0x4
     s32 size;           // offset 0x8
     u8* base;           // offset 0xC
+    // Newest block not yet popped, 0 when empty; each block's prev leads down.
     StackBlock* top;    // offset 0x10
     s32 peak;           // offset 0x14
+    // Starts at 0x02000000, below any Wii address, so it never changes; only silent DebugPrint output reads it.
     u8* lowest;         // offset 0x18
+    // Highest block end so far; only Shutdown's silent DebugPrint reads it.
     u8* highest;        // offset 0x1C
 };
 
