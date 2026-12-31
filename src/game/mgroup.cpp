@@ -57,6 +57,7 @@ struct MorphGroup {
         next = NULL;
         t = 0.0f;
     }
+    // Deletes this morph group's linked list of regions.
     ~MorphGroup(void) { ClearMorphRegions(&regions); }
 
     char name[0x20];       // offset 0x0

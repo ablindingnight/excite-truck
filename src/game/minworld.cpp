@@ -219,6 +219,7 @@ void UpdateMinWorld(f32 dt) {
     }
 }
 
+// Copies a whole min-world slot for the car UI's disabled track scene.
 void GetMinWorldSlot(int i, MinWorldSlot* out) { *out = gMinWorldSlots[i]; }
 
 // Applies the car's setup; a slot with no valid body gets a ring frame, else the body is

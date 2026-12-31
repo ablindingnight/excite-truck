@@ -262,10 +262,13 @@ void UpdateMusicState(void) {
     UpdateTrackMusic(0);
 }
 
+// Unused play hook for interlude music events with a song number. Physics never enables those events.
 void PlayInterludeSong(u32) {}
 
+// Unused stop hook for the interlude song sentinel or a reset after a non-overlapping song.
 void StopInterludeSong(void) {}
 
+// Unused cut hook for immediate interlude music or a reset after a non-overlapping song.
 void OnInterludeSongCut(void) {}
 
 // Only stores gRaceMusicPaused: UpdateMusicState sets it from IsEscapeMenuActive before the volume is next set,
@@ -278,10 +281,13 @@ void SetRaceMusicVolume(f32 volume) {
     UpdateMusicVolume();
 }
 
+// Sets the race music fade target. Each update moves the fade toward it by at most 0.2.
 void SetRaceMusicFadeTarget(f32 target) { gRaceMusicFadeTarget = target; }
 
+// Empty key sequence hook in the E3 kiosk menu, which normal startup skips.
 void OnKioskKeySequenceMatched(int) {}
 
+// Empty menu song hook after the kiosk loop's fatal load check.
 void PlayMenuSong(int) {}
 
 // Queues the race's three .sng sets (mus_<setup->track>.sng, mus_prerace.sng, mus_postrace.sng) and names their

@@ -28,8 +28,11 @@ class LocString;
 // A sound that only keeps its state.
 class NullSound : public Sound {
 public:
+    // Unused silent sound. Would start stopped with no start time set. The shipped mixer is Voice.
     NullSound(void) { state = 3; }
+    // Empty destructor for the unused silent sound. Destroy would delete it through the Sound interface.
     virtual ~NullSound(void) {}
+    // Unused validity check. Would return true in every playback state.
     virtual int IsValid(void) { return 1; }
     // Records the current millisecond reading and marks the null sound as playing.
     virtual void Play(void) {
@@ -41,8 +44,11 @@ public:
         start = GetMilliseconds();
         state = 1;
     }
+    // Unused stop hook. Would set state 3 without changing the start time.
     virtual void Stop(void) { state = 3; }
+    // Unused pause hook. Would set state 2 and leave the two-second timeout running.
     virtual void Pause(void) { state = 2; }
+    // Unused resume hook. Would restore state 1 without restarting the timeout.
     virtual void Resume(void) { state = 1; }
     // Sets state to 3 once the clock passes start plus 2000 milliseconds, even if paused, then returns state.
     virtual int State(void) {
@@ -51,13 +57,21 @@ public:
         }
         return state;
     }
+    // Empty pitch setter on the unused silent sound.
     virtual void SetPitch(f32 v) {}
+    // Empty stereo pan setter on the unused silent sound.
     virtual void SetPan(f32 v) {}
+    // Empty depth setter on the unused silent sound.
     virtual void SetDepth(f32 v) {}
+    // Empty volume setter on the unused silent sound.
     virtual void SetVolume(f32 v) {}
+    // The unused silent sound reports no native 3D support, which would select software positioning.
     virtual int Has3D(void) { return 0; }
+    // Empty position and velocity hook skipped because the silent sound reports no 3D support.
     virtual void Set3D(const ValVec3* vel, const ValVec3* pos) {}
+    // Empty vf58 hook with no caller through the Sound interface.
     virtual void vf58(void) {}
+    // The unused silent sound would ignore the event passed by GameSound::Step.
     virtual void Event(s32* ev) {}
 
     s32 start;  // offset 0x4
@@ -69,14 +83,22 @@ extern LocString gNoSoundName;
 // The mixer used when there is no sound device.
 class NullMixer : public Mixer {
 public:
+    // Clears the capabilities of mixer 0 at startup. The shipped settings select Voice at index 1.
     NullMixer(void) { memset(&caps, 0, sizeof(caps)); }
     virtual ~NullMixer(void);
+    // Unused name lookup for the silent mixer. Would return the localized Sound:NoSound label.
     virtual const char* Name(void) { return gNoSoundName.Get(); }
+    // The unselected silent mixer would return its own zeroed capabilities, so every sound would be plain (mode 2).
     virtual MixerCaps* Caps(void) { return &caps; }
+    // Uncalled mixer hook. The silent mixer returns one here.
     virtual int vf14(void) { return 1; }
+    // Unused start hook. Would return success if the sound manager selected the silent mixer.
     virtual int Begin(void) { return 1; }
+    // Empty listener update for the unselected silent mixer.
     virtual void SetListeners(void* listeners) {}
+    // Unused End hook. The sound manager ends Voice before the mixer list deletes both mixers.
     virtual void End(void) {}
+    // Unused factory. Would create a silent sound regardless of name, mode or scaling.
     virtual Sound* CreateSound(const char* name, int mode, int unscaled) { return new ("Null Sound") NullSound; }
 
     MixerCaps caps;  // offset 0x4
@@ -118,6 +140,7 @@ f32 ApplyVolumeModifiers(f32 volume) {
     return volume;
 }
 
+// Recomputes effects volume by multiplying the base setting by each owned handle's volume.
 void UpdateEffectsVolume(void) { gEffectiveEffectsVolume = ApplyVolumeModifiers(gMixerEffectsVolume); }
 
 // Reads effects_volume and quality from option set 4 and applies them (volume clamped to 0 to 1; quality outside 0 to
@@ -185,12 +208,16 @@ void InitializeAudioMixer(int create) {
     IdentRegisterCallback(SyncProfileEffectsVolume);
 }
 
+// Unused count for the old sound menu. Startup registers two mixers, including the silent one.
 s32 GetMixerCount(void) { return gMixerListData.count; }
 
+// Returns a mixer by unchecked index. Startup and sample operations use Voice at index 1.
 Mixer* GetMixerByIndex(int i) { return gMixerListData.list[i]; }
 
+// Unused old sound menu setter. Would store the index unchecked without switching the running manager's mixer.
 void SetCurrentMixerIndex(s32 i) { gMixerListData.current = i; }
 
+// Returns the current mixer list index.
 s32 GetCurrentMixerIndex(void) { return gMixerListData.current; }
 
 // A volume handle that was never freed is a fatal error. Deletes the mixers when destroy is set, saves mixer,
@@ -265,6 +292,7 @@ const char* MixerQualityName(int quality) {
     return "Sound:Quality:Incredible";
 }
 
+// Returns the cached effects volume after applying volume handle multipliers.
 f32 GetEffectsVolume(void) { return gEffectiveEffectsVolume; }
 
 // Clamps the volume to 0 to 1, stores it in the options and updates the effective volume.
@@ -284,13 +312,16 @@ void SetSoundQuality(s32 quality) {
     }
 }
 
+// Returns the quality index used to select the voice budget.
 s32 GetSoundQuality(void) { return gMixerSoundQuality; }
 
+// Unused mode request. The options menu changes track music instead. The stub only calls silent DebugPrint.
 void MixerSetSoundMode(int) { DebugPrint("mixer: MixerSetSoundMode is a NOOP"); }
 
 // Dead-stripped in the game (sound mode name).
 const char* MixerSoundModeName(void) { return "Surround"; }
 
+// Returns the mono, stereo or surround mode chosen at mixer initialization.
 s32 GetSoundMode(void) { return gSoundMode; }
 
 // Gives out the next of 8 handle slots (volume 1) for the owner; NULL once the slot count reaches 8 (freed slots are
@@ -329,8 +360,11 @@ void SetVolumeClamped(VolumeHandle* volume_handle, f32 volume) {
     }
 }
 
+// Multiplies owned handle volumes starting at 1. Voice saves the result in gVoiceMasterVolume but never reads it.
 f32 GetMasterVolumeModifier(void) { return ApplyVolumeModifiers(1.0f); }
 
+// Needs no extra cleanup when the mixer list deletes its silent entry.
 NullMixer::~NullMixer(void) {}
 
+// Uncalled mixer hook. The base implementation returns zero.
 int Mixer::vf14(void) { return 0; }

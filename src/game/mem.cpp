@@ -218,6 +218,7 @@ void OnWindowOpened(void) {}
 // Stores a one-shot alignment for the next typed allocation. Only requests above 64 can add heap padding.
 void SetMemAlignment(s32 align) { gNextAllocAlign = align; }
 
+// Selects MEM2 for the next typed allocation if its heap has positive size, or MEM1 otherwise.
 void UseMem2ForNextAlloc(void) { gNextAllocFromMem2 = gMem2Heap.size > 0; }
 
 // The bytes used in arena 0 or 1; 0 for any other arena.
@@ -259,10 +260,13 @@ void* MemAllocTyped(const char* name, s32 size, int type) {
 // MemAlloc / MemAllocPhys: allocation types 1 and 2, named by GetAllocationTypeName's table.
 void* MemAlloc(const char* name, u32 size) { return MemAllocTyped(name, size, 1); }
 
+// Allocates a type 2 block for MemFreeType2. All three resource callers request MEM2 and 128-byte alignment.
 void* MemAllocPhys(const char* name, u32 size) { return MemAllocTyped(name, size, 2); }
 
+// Allocates storage for a single object with the supplied name and type 3.
 void* operator new(size_t size, const char* name) { return MemAllocTyped(name, size, 3); }
 
+// Allocates named array storage with type 0 for delete[].
 void* operator new[](size_t size, const char* name) { return MemAllocTyped(name, size, 0); }
 
 // Enabled allocations use type 3 and the default name or <unknown>.
@@ -292,10 +296,14 @@ void MemFree(void* p, int type) {
     }
 }
 
+// Passes a MemAlloc block to MemFree with expected type 1.
 void MemFreeType1(void* p) { MemFree(p, 1); }
 
+// Passes a MemAllocPhys block to MemFree with expected type 2.
 void MemFreeType2(void* p) { MemFree(p, 2); }
 
+// Scalar delete releases storage through MemFree with expected type 3.
+// Array delete releases storage through MemFree with expected type 0.
 void operator delete(void* p) { MemFree(p, 3); }
 
 void operator delete[](void* p) { MemFree(p, 0); }
@@ -306,12 +314,16 @@ void* MemStrippedMalloc(size_t size) {
     return 0;
 }
 
+// Unused free stub. Would call GamePanic without releasing the pointer.
 void MemStrippedFree(void* p) { GamePanic("Do not use free()"); }
 
+// Makes typed allocation and free call GamePanic when memory is disabled.
 void MemForbidWhenDisabled(void) { gMemPanicIfDisabled = 1; }
 
+// Clears the disabled-memory panic flag for typed allocations and frees.
 void MemAllowWhenDisabled(void) { gMemPanicIfDisabled = 0; }
 
+// Tells HeapGuard whether typed allocation and free are allowed while memory is disabled.
 int IsMemAllowedWhenDisabled(void) { return gMemPanicIfDisabled == 0; }
 
 // Shrinks a stack block by the amount (rounded down to a multiple of 64), takes it off the first heap's used count and
@@ -364,6 +376,7 @@ void StackHeap::Shutdown(void) {
     base = 0;
 }
 
+// Returns null for every size, so StackHeap::Alloc skips its block reuse branch.
 StackBlock* StackHeap::FindFree(u32 size) { return 0; }
 
 // Allocates a block of the size rounded up to 64: FindFree always gives 0 here, so no free block is reused; the block
@@ -542,6 +555,7 @@ void LightStack::Align(s32 align) {
     ((LightStackHead*)(b + old))->mark = kLightStackFreedMark;
 }
 
+// Unused LightStack shutdown hook. Would pass peak use and capacity in KiB to the silent debug printer.
 void LightStack::Shutdown(void) { DebugPrint("LightStackAllocator: Max alloc %dK/%dK", peak / 1024, size / 1024); }
 
 // First free byte: used when allocating a block and when collapsing the stack.
@@ -602,6 +616,8 @@ void* LightStack::Avail(u32 s) {
     return 0;
 }
 
+// Unused LightStack dump. Would send current use and capacity in KiB to the silent debug printer, ignoring flags.
 void LightStack::Dump(int flags) { DebugPrint("Lite Allocator, using %dK/%dK", used / 1024, size / 1024); }
 
+// Unused LightStack lookup. Would return "<unknown>" for any pointer.
 const char* LightStack::GetName(void* p) { return "<unknown>"; }

@@ -47,8 +47,10 @@ public:
     virtual void vf10(void);
 };
 
+// Empty constructor for a Metrowerks race listener class with no instance in the game source.
 LongImpl::LongImpl(void) {}
 
+// Unused constructor for an abstract Metrowerks hit listener. The linker strips it.
 ShortImpl::ShortImpl(void) {}
 #endif
 
@@ -57,6 +59,7 @@ int fn_modeinl_Consts(f32 x) {
     return (x == -1.0f) + (x == -2.0f) + (x == 3.0f) + (x == 0.5f) + (x == 0.0f) + (x == 1.0f);
 }
 
+// Installs the GameMode vtable. The ring challenge factory calls this out-of-line constructor for freestyle.
 DECL_WEAK GameMode::GameMode(void) {}
 
 
@@ -115,8 +118,10 @@ DECL_WEAK void Mat3::SetEuler(f32 y, f32 x, f32 z) {
 // (here and below); achview, ball, panelvol, ppsys and nine other units use them.
 extern "C" {
 
+// Constructs an RVec3 in the supplied storage from x, y and z.
 DECL_WEAK void __ct__5RVec3Ffff(RVec3* out, f32 x, f32 y, f32 z) { out->Set(x, y, z); }
 
+// Copy constructs a ValMatrix by copying the source rotation and position.
 DECL_WEAK void __ct__9ValMatrixFRC9ValMatrix(ValMatrix* out, const ValMatrix* m) { *out = *m; }
 
 }  // extern "C"
@@ -150,6 +155,7 @@ DECL_WEAK f32 Lerp(f32 a, f32 b, f32 t) { return a + t * (b - a); }
 // Rounds to the nearest integer, halves away from zero.
 int RoundToNearestInt(f32 x) { return x < 0.0f ? x - 0.5f : x + 0.5f; }
 
+// Squares a float for the trophy view's direction calculation and the panel's basis check.
 f32 SquareFloat(f32 x) { return x * x; }
 
 // out = p in m's frame: subtract the origin, then dot with each axis. out may be p.
@@ -184,13 +190,18 @@ void SetScaleMtx33(Mtx33* m, f32 x, f32 y, f32 z) {
 }
 
 extern "C" {
+// Copies the source RVec3 into the destination vector.
 DECL_WEAK void __as__5RVec3FRC5RVec3(RVec3* out, const RVec3* v) { *out = *v; }
 
+// Leaves the matrix storage untouched on default construction.
 DECL_WEAK void __ct__9ValMatrixFv(ValMatrix*) {}
 }
 
+// Returns zero by default for the intro draw hook, which all four arena modes override.
 int GameMode::DrawIntro(int p) { return 0; }
 
+// Empty replay overlay hook overridden by each arena mode.
 void GameMode::DrawReplayOverlay(int p) {}
 
+// Returns null for freestyle's RingChalMaster so InitDeity creates the standard task manager.
 CSubTaskMgr* GameMode::CreateDeityTaskMgr(void) { return 0; }

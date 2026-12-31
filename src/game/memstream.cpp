@@ -43,18 +43,25 @@ public:
 };
 
 
+// Creates a buffer with its own byte array. Physics requests 64 KiB.
 MemBuffer* CreateMemBuffer(s32 size) { return new ("MemStream") MemBuffer(size); }
 
+// Deletes the buffer and frees its byte array.
 void DeleteMemoryBuffer(MemBuffer* buffer) { delete buffer; }
 
+// Creates a stream at byte offset zero over the supplied buffer without taking ownership of it.
 MemStream* CreateMemStream(MemBuffer* buffer) { return new ("MemStreamPtr") MemStream(buffer); }
 
+// Deletes the stream and leaves the backing buffer intact.
 void DeleteMemStream(MemStream* stream) { delete stream; }
 
+// Rewinds without erasing bytes at physics writer setup and before each of the three reader passes.
 void ResetMemStreamPosition(MemStream* stream) { stream->pos = 0; }
 
+// Sets the byte offset unchecked. The physics reader backs up after probing a body header.
 void SetMemoryStreamPosition(MemStream* stream, s32 pos) { stream->pos = pos; }
 
+// Returns the current byte offset without advancing the stream.
 s32 GetStreamPosition(MemStream* stream) { return stream->pos; }
 
 // Copies one signed 32-bit value to the current buffer position and advances by its size.

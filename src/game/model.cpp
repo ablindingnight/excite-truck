@@ -48,6 +48,7 @@ struct RNode {
 };
 
 struct TexNode {
+    // Starts each of the 1024 texture nodes with zero references so the pool can reuse it.
     TexNode(void) { refs = 0; }
     void DrawList(void);
     s32 tex;       // offset 0x0

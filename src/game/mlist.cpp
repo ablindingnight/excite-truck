@@ -161,6 +161,7 @@ static inline u8 Cull(const MLSphere* sphere) {
     return CullPoint(s.c, s.r);
 }
 
+// Empty debug box hook on the track.grf path, which the shipped tracks skip.
 void DebugDrawMListBox(const Mtx33* r, RVec4 a, RVec4 b, RVec4 c) {}
 
 // Returns 0x15 less bit 0x1, 0x4 or 0x10 for each of box->ext x, y, z above r = b * (a + squared distance eye to
@@ -304,6 +305,7 @@ void ReleaseMList(MList* list) {
     list->flags &= ~2;
 }
 
+// Unused without track.grf. Would append a track instance pointer and increment the count without checking capacity.
 void AddMListObject(MList* m, TrackInst* o) { m->objs[m->numObjs++] = o; }
 
 // Clears the hide bit 0x40 for on and sets it for off. Link hides both pieces.
@@ -391,6 +393,7 @@ void CalcMList(MList* list, int unused, const ValMatrix* mats, int n, f32 a, f32
     ClearScratchOwner();
 }
 
+// Drops the current list pointer after the last track.grf draw pass, skipped on shipped tracks.
 void ClearDrawnMList(void) { gDrawnMList = 0; }
 
 // Unused without track.grf. Stores AddLightSet's result for the rotation matrix in scratch slot i.
