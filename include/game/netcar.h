@@ -34,6 +34,7 @@ public:
     Packet* ptab;     // offset 0x2700
     // US races create no network cars. Only 0 and 1 are assigned, so state 3 controls are unreachable.
     s32 state;        // offset 0x2704
+    // Unused: races make no network cars. Velocity samples that Clear zeroes and Extrapolate and Snap would read.
     ZVec v[3];        // offset 0x2708
     // Clear zeros this acceleration. Packet prediction would use it, but race setup creates no network cars.
     ZVec acc;         // offset 0x272C

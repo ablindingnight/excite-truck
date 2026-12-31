@@ -22,6 +22,7 @@ struct IdealPoint {
         o->x = Lerp(dir.x, next->dir.x, t);
         o->y = Lerp(dir.y, next->dir.y, t);
     }
+    // The point's ground (x, z), from the line resource.
     V2 pos;            // offset 0x0
     V2 dir;            // offset 0x8: unit vector toward the next point (OffsetIdealLine recomputes it)
     u32 ilpos;         // offset 0x10 (16.16): position along the line, read from the file

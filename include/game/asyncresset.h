@@ -111,6 +111,7 @@ public:
     ResEntry* entries;   // offset 0x60
     // External TOC for sets with header bit 0 set. Unload releases it and leaves the pointer in place.
     ResToc* toc;         // offset 0x64
+    // The .res file's header (byte-swapped): resource count, data base offset, create time for the TOC check.
     ResSetHeader hdr;    // offset 0x68
     // Set reference count. Starts at one, can be replaced by the queued count and triggers removal or unload at zero.
     s32 refs;            // offset 0x9C
@@ -149,6 +150,7 @@ public:
 
     // A successful stream request records 500 ms plus one ms per 3000 buffer bytes from now. No timeout reads it.
     s32 deadline;     // offset 0x0
+    // The set being streamed: Open inits it; Update copies in and swaps its header and points its memory at the buffer.
     ResourceSet set;  // offset 0x4
     // Read handle, with -1 for none. Update waits for both read completion and Ready before closing it.
     s32 handle;       // offset 0xB4

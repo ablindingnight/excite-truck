@@ -56,6 +56,7 @@ struct CarSetup {
     f32 fsway;            // offset 0x78
     // Rear sway rate, default 60 lbf per inch. Goes in the third component of sway_rates with zero in the fourth.
     f32 rsway;            // offset 0x7C
+    // Suspension and tire per wheel, 0 and 1 front, 2 and 3 rear; the chassis' factors scale the defaults.
     WheelSetup wheels[4];  // offset 0x80
     // Tire grip starts at 1.5 times the clamped chassis value on load. The load curve uses 0.9 times grip.
     f32 grip;             // offset 0x110

@@ -49,6 +49,7 @@ struct Track {
     s32 index;          // offset 0x0
     // ParseTrack stores the league index or zero. No game code uses this field to choose a league.
     s32 league;         // offset 0x4
+    // The track file name: the event's "track" value, at most 31 characters.
     char name[0x20];    // offset 0x8
     // Track name from name2 or name. ParseTrack combines it with the event type in a separate diagnostic label.
     char title[0x40];   // offset 0x28
@@ -63,6 +64,7 @@ struct Track {
     f32 size;          // offset 0x78
     // No US track supplies chassis_allowed. ParseTrack would check the keys and pair count. No later field read.
     ValueNode* chassis; // offset 0x7C
+    // The track's event-file node; AI skill, vehicle choice, track order and kiosk code read keys (vehicle_map ...).
     ValueNode* node;    // offset 0x80
 };
 

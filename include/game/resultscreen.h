@@ -24,6 +24,7 @@ struct ResultsScreen {
     // Set by X when results can continue. In state 2 the update resumes the animation, plays the sound and enters 3.
     u8 continue_pressed;                   // offset 0x9
     u8 padA[2];
+    // The results animation (an ArtAnimManager) made on open by zone, crush and ring results; 0 when unloaded.
     ArtAnimManager* layout;  // offset 0xC
     // Set when skipping the time bonus. Hides the time left and bonus title and prevents a second skip.
     u8 noBonus;              // offset 0x10

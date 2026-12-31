@@ -119,6 +119,7 @@ public:
     int left, top, right, bottom, kind;           // 0x04: bounds in layout pixels; kind is the constructor's last argument
     unsigned char hovered, focused, shown, enabled;           // 0x18: pointer over it, has keyboard focus, drawn, accepts input
     float fade_out_remaining, fade_in_remaining, fade_out_rate, fade_in_rate;       // 0x1C: fade timers run 1 to 0; -1 means no fade is running
+    // The Window holding it: Window::AddWidget sets it, 0 before. Focus moves go through it.
     Window* window;                               // 0x2C
     UIWidgetProperty properties[32];              // 0x30: values watched for change (AddNotify)
     // Number of watched properties. AddNotify stores a watch in the next slot and returns its index by post-increment.
@@ -1269,6 +1270,7 @@ public:
     virtual void Update(void);
     void UpdateRows(void);
     void ScrollRows(int delta);
+    // The rows' source list (a CycleList), from the constructor; the destructor drops it.
     CycleList* list;       // 0x244
     GTextFont* font;             // 0x248
     int count;                   // 0x24C
@@ -1351,6 +1353,7 @@ public:
     // Unused top tabs. A supplied title would replace the selected tab's name even when the title is an empty string.
     const char* title;           // 0x24C
     GTextFont* font;             // 0x250
+    // Unused: no US layout has a top tab display (widget kind 48). top_tab.art, got by the constructor.
     gArtSet* frame;              // 0x254
     // The tab_box.art set used for the panel frame. Without it the entire tab draw returns early.
     gArtSet* panel;              // 0x258

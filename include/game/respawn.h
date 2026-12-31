@@ -11,7 +11,9 @@ struct IdealPoint;
 // Place-only functions such as PlaceCarOnGround, CalculateCarPositionAndDirection and PlaceCarAtTeleport
 // fill only this part.
 struct CarPlace {
+    // The pose to place (the model origin); SetState moves mtx back from it by the centre-of-mass offset.
     ValMatrix place;       // offset 0x0
+    // Starting velocity, m/s: SetState gives it to the body (spin starts at 0); placers mostly aim it along rot.z.
     ValVec3 vel;      // offset 0x30
     // Starting point passed to the line follower on placement. All direct assignments here supply null.
     IdealPoint* line_start_point;        // offset 0x3C

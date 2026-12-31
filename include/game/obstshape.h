@@ -50,6 +50,7 @@ struct ObstacleDesc : RigidDesc {  // kind: 'OBST'
     s32 type;         // offset 0x50: an ObstacleShape
     // Mask 1 enables chaining, 2 selects its group. Mask 4 turns ground corners on. Mask 8 turns them off and wins.
     u32 flags;        // offset 0x54
+    // Size data ReadShape reads by type: sizes in f, a polyhedra or phys_mesh file name, or a torch or corner_ball.
     union {
         f32 f[9];         // the sizes; what they mean depends on the type
         char name[0x24];  // the file of a "polyhedra" or "phys_mesh"

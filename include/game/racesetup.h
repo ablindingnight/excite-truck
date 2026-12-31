@@ -32,6 +32,7 @@ struct CarDef {
 struct RaceCars {
     // Per-slot car definitions, including trailers. BeginRaceResults copies only the leading run of real cars.
     CarDef defs[kRaceCarSlots];      // offset 0x0
+    // Cars in defs, trailers included: the race map's num_vehicles (1 for a solo race) plus trailers FillCarDefs adds.
     s32 count;           // offset 0x3C0
 };
 
@@ -39,7 +40,9 @@ struct RaceCars {
 // constructor there.
 struct RaceSetupData {
     char track[0x20];    // offset 0x0
+    // The racers (defs and count); raceload fills them from the event's race map.
     RaceCars cars;       // offset 0x20
+    // The event, its type, difficulty, AI level and flags (raceopts.h).
     RaceOpts opts;       // offset 0x3E4
 };
 

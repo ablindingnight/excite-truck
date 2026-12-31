@@ -28,6 +28,7 @@ struct GartElem : BoxElem {
     void DrawBox(u32 boxColor) const;
     void DrawOverlayBox(u32 boxColor, gArtSet* art) const;
     void DrawSolid(void) const;
+    // ARGB box colour from the layout's "color" (#AARRGGBB), white if it does not parse.
     u32 color;  // offset 0x18
 };
 

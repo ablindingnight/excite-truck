@@ -10,6 +10,7 @@ struct CarSetup;
 struct MinWorldSlot {
     // Leaves the pose and wheel data for the caller to fill. The car menu uses the off-track setup path.
     MinWorldSlot(void) {}
+    // The car's pose in the menu scene, from UpdateMinWorldSlots or InitializeCarSlotView; SetupMinWorldCar reads it.
     ValMatrix frame;  // offset 0x0
     // Setup puts an invalid slot on the ring. For a valid slot it reuses the frame three units above the terrain.
     u8 valid;              // offset 0x30

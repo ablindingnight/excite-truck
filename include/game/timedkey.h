@@ -4,6 +4,7 @@
 #include "types.h"
 
 struct TimedKey {
+    // Key time in seconds from the animation's start (uianime "t"; artanim adds the key times up).
     f32 t;  // offset 0x0
 };
 

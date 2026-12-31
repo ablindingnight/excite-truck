@@ -34,6 +34,7 @@ struct WheelMod {
     s32 index;        // offset 0xC
     s32 side;         // offset 0x10: 0 left, 1 right
     u8 detached;      // offset 0x14: not a car's wheel (CarUIModel's preview wheels)
+    // The wheel's draw pose: PoseFromState places it from the car frame and the wheel state; identity until then.
     ValMatrix mtx;    // offset 0x18
     // Angle from the wheel state. Both draw helpers pass it unless state is 3. Only rotating LODs turn.
     f32 spin;         // offset 0x48

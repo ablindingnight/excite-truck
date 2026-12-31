@@ -43,6 +43,7 @@ public:
 
     // Source of the current path and all name lookups. Initialize selects the first path only for a nonempty file.
     PathFile* file;  // offset 0x0
+    // The path of file it follows: Initialize takes the first (0 for an empty file), SelectPath another by name.
     RecPath* path;   // offset 0x4
     s32 idx;         // offset 0x8
     // Playback time. Stepping walks past crossed keys in either direction. Sampling caps a local copy at the next key.

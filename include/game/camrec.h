@@ -83,25 +83,31 @@ struct CamRec {
     s32 target;         // offset 0x20
     // Requested car index copied to target by tracking and by the named camera return blend.
     s32 nextTarget;     // offset 0x24
+    // Eased ground up, used only by cameras never reached (car-pose keeps 95%, in-car TV 90%); (0, 1, 0) on a reset.
     ValVec3 smoothed_up;        // offset 0x28
     ValVec3 smoothed_bounce;        // offset 0x34
     // Starts at zero and receives the car frame position before camera dispatch. No direct reader found.
     ValVec3 eye;        // offset 0x40
     // TV camera target at carFrame.pos with optional shake. UpdateCameraOrientation aims from pose.pos.
     ValVec3 look_at;        // offset 0x4C
+    // Camera pose this update, as the mode sets it; the view gets it blended from lastPose (blimp mode: as is).
     ValMatrix pose;       // offset 0x58
     // Pose saved when the physics frame changes. Tracking blends from it except in blimp mode.
     ValMatrix lastPose;   // offset 0x88
     // Physics frame in which the current pose was last saved to lastPose. Repeated updates that frame skip the copy.
     s32 lastFrame;      // offset 0xB8
+    // Field of view in radians: 97.5 degrees from each tracking update unless the mode sets its own; the view takes it.
     f32 fov;            // offset 0xBC
+    // The target car's draw frame: its mtx moved by offset, taken at each camera update before the mode runs.
     ValMatrix carFrame;   // offset 0xC0
     ValMatrix trailPose;  // offset 0xF0, trails the car (chase cameras)
+    // Sound listener velocity: the car's each update; blimp, TV and saved pose zero it, overhead its y; chase reads it.
     ValVec3 vel;        // offset 0x120
     ValVec3 carVel;     // offset 0x12C
     u8 reset;           // offset 0x138, the camera jumps this frame: no easing
     u8 carReset;        // offset 0x139, reset because the car is new or restarting
     f32 speedFrac;      // offset 0x13C, eased speed, 0 to 1
+    // Target car, GetRaceCarRec(target) at each tracking update; 0 before the first. No mode runs without one.
     CarBody* car;       // offset 0x140
     // Car pointer from the last comparison. A change sets both carReset and reset and saves the new pointer.
     CarBody* lastCar;   // offset 0x144

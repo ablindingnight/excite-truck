@@ -32,6 +32,7 @@ public:
     void Update(void);
     void Draw(ArtXform* xf);  // the art transform (or 0)
 
+    // The animations: an ArtList with room for n, new in the constructor.
     ArtList* list;  // offset 0x0
     // Physics time sampled by the manager. Paused entries advance their start time to hold animation time still.
     f32 t;          // offset 0x4

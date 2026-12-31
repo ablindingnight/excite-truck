@@ -18,6 +18,7 @@ struct FanCell {
     Item** items;  // offset 0x0 (the default cell points it at gEmptyFanItems)
     // First tree cell in this fan cell. Each new TCell links to the previous head.
     TCell* head;   // offset 0x4
+    // Packed: materials (mask 0x3F), main material (0x1C0), size step and height (for culling), no-skags and on-road.
     u32 bits;      // offset 0x8
 };
 

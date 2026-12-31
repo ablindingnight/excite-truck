@@ -18,6 +18,7 @@ class RigidBody;
 // The head of a physics object description (file data): its kind and byte size; the kind-specific data follows
 // (RigidDesc in rigid.h, collvol.cpp's box volume).
 struct BodyDesc {
+    // Four-character phob type ('OBST', 'PCAR' ...); CreatePhobOfType finds the class by it; Init copies it to type.
     s32 kind;  // offset 0x0
     // Byte size of the full description. After reading the common header the stream rewinds and maps this many bytes.
     s32 size;  // offset 0x4
@@ -99,9 +100,13 @@ public:
     s32 nSub;           // offset 0x28
     // Largest radius seen by AddShape. Above 20 the body goes on the big list. Otherwise X and Z select the cell.
     f32 radius;         // offset 0x2C
+    // Where world sits from mtx, in mtx's axes: non-zero for cars (modelOffset, from the centre of mass) and debris.
     RVec3 offset;       // offset 0x30
+    // The physics pose (for a car, its centre of mass). Transform builds world from it and offset.
     ValMatrix mtx;           // offset 0x3C
+    // Ground-query hint: -1 once reset, 0 after a ground query with it; no query reads the value. hint[1]: never used.
     s16 hint[2];        // offset 0x6C
+    // The draw pose: mtx moved by offset, rebuilt by Transform, which first saves the old one in prev.
     ValMatrix world;         // offset 0x70
     // Previous world transform for drawing between physics ticks. Reset makes both interpolation endpoints equal.
     ValMatrix prev;          // offset 0xA0

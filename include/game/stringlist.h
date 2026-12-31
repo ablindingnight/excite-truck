@@ -15,6 +15,7 @@ public:
     signed long count;     // offset 0x0
     // Bytes reserved for the string including its terminator. The extra byte at index len holds the item's flag.
     signed long len;       // offset 0x4
+    // Strings added so far; Add copies into items[used] and stops at count.
     signed long used;      // offset 0x8
     signed long added;     // offset 0xC: never set by the constructor; ListBox watches it for changes
     // Each slot holds len bytes of text including the terminator, then a flag byte that Get can return separately.

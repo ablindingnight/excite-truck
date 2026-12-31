@@ -84,7 +84,9 @@ struct SimpleArray {
         }
     }
 
+    // Element storage, set by the derived or owning type (SimpleArray itself never allocates, grows or frees it).
     T* data;    // offset 0x0
+    // Elements in use, 0 to cap. Add and Push do not check room; HasRoom is the caller's test.
     s32 count;  // offset 0x4
     s32 cap;    // offset 0x8
 };

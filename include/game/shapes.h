@@ -59,6 +59,7 @@ public:
     // Leaves the sphere's owner and frame alone when the sphere or a derived shape is destroyed.
     virtual ~SphereShape(void) {}
     f32 Rad(void) const { return radius; }
+    // Radius; a track.sol sphere of surface 0x3EB gets 3.35 added when its data is first swapped.
     f32 radius;    // offset 0x24
     RVec3 center;  // offset 0x28
     RVec3 world_center;     // offset 0x34: world centre
@@ -282,6 +283,7 @@ public:
     // Builds a vector of the three local half extents for particle pushes without applying the box frame.
     RVec3 HalfSize(void) const { return RVec3(HalfX(), HalfY(), HalfZ()); }
     RVec3 GetPosition(void);
+    // Half extents along the frame's axes.
     RVec3 half;  // offset 0x24
     // Sphere tests use this bound. Walls add half width to the half diagonal. Loaded boxes use the stored radius.
     f32 radius;  // offset 0x30
@@ -446,6 +448,7 @@ public:
     void NotifyAdded(void);
     void NotifyRemoved(void);
     void OnCarHit(const RVec3* contact_point, void* car, const RVec3* impulse);
+    // The object's pose, its shapes' frame. For spheres and tubes DropToGround makes its height follow ground morphs.
     ValMatrix pose;     // offset 0x4
     s32 event_id;            // offset 0x34, the scripted event it starts when hit (soevent)
     // Object identifier sent with a visibility change and used to match the static object.

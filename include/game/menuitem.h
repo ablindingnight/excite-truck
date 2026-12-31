@@ -139,6 +139,7 @@ struct MenuItem {
         arg0 = 0;
         arg1 = 0;
     }
+    // Name a widget is matched by (case-insensitive, with or without a leading #); "" for entries without one.
     const char* name;  // offset 0x0
     int type;          // offset 0x4
     void* data;        // offset 0x8: what the item works on (a value, text or callback)
@@ -152,7 +153,9 @@ struct MenuItem {
 // Dialog setup passed to UIDoMappedDialog. Pairs a layout name and item array
 // with a poll callback and pointers to the foreground and background layouts.
 struct MenuDesc {
+    // The dialog's .lyt file name; OpenMappedWindow loads it.
     const char* layout;  // offset 0x0
+    // The dialog's item array, ended by a UIMAP_END entry; widgets find theirs by name and type.
     MenuItem* items;     // offset 0x4
     // Optional dialog poll. A nonzero return sets the window result to the value written through the pointer.
     int (*poll)(int*);   // offset 0x8

@@ -77,6 +77,7 @@ struct CbWheel {
     f32 radius;         // offset 0x3C
     // Eight inches minus wheel radius in US setups. The largest excess of interpolated wheel Y can raise the body pose.
     f32 compression_limit_y;         // offset 0x40
+    // The wheel's contact plane: ground anchor (PreStep) and contact force along body right and forward (after solve).
     CbPlane plane;   // offset 0x44
     ValVec3 normal;    // offset 0x58, contact plane normal
     s32 groundH;     // offset 0x64, GetGroundSurfaceType's result (an int)
@@ -93,7 +94,9 @@ struct CbJoint {
     // Damage point nearest the anchor. Hanging parts bypass the positive index check used for intact parts.
     s32 point;      // offset 0x4
     s32 hub;        // offset 0x8, body point the hinge rides on
+    // Hinge angle about the part's axis, radians; UpdateHingedParts moves it by spin within the part's limits.
     f32 angle;      // offset 0xC
+    // Hinge angular speed, radians/s: the car's motion drives it; it is damped and held within +-20.
     f32 spin;       // offset 0x10
     // Upper swing bound in radians, pi/2 for matched joints. Swinging joints reflect and reverse spin at either bound.
     f32 limit;      // offset 0x14
@@ -137,6 +140,7 @@ struct CarDrawState : public AnimSlot {
     // 0x40 skips impaired cars in tags and 0x20 marks damage. Mask 2 stays clear and the dashboard never draws.
     u16 flags;                // offset 0x6E
     ValVec3 vel;              // offset 0x70
+    // Per-wheel draw state, written by CarBody::FillDrawState; CarModel::Set poses the wheel models from it.
     CarDrawWheel wheels[4];   // offset 0x7C
     // Fill writes one. The unused blink switch would hide body surfaces when nAdded is zero and frame bit 0x04 is set.
     f32 blink;                // offset 0x22C
@@ -257,6 +261,7 @@ public:
     void SetBoostHeld(int v);
     void SetPitchInput(f32 pitch);
 
+    // Car number (the CarDesc's index); indexes per-car tables such as gCarGears, gHeldEffects and BetaMaster's cars.
     s32 index;                   // offset 0x1EC
     CarDef def;                  // offset 0x1F0: who drives what (copied from the CarDesc)
     // BuildCollision puts the 12 body spheres and their box in this group. ResetBody resets it in place.
@@ -317,6 +322,7 @@ public:
     u32 damage_model_flags;                   // offset 0x1E40
     CarState state;              // offset 0x1E44: live damage snapshot
     CarState saved;              // offset 0x20F8: saved copy (cardmg)
+    // The four wheels, 0 and 1 front, 2 and 3 rear; Init sizes them from the CarDesc and the chassis' axle nodes.
     CbWheel wheels[4];           // offset 0x23AC
     // Engine sound created for the car. PostUpdate passes the driver's impairment state when the sound exists.
     EngineSound* engineSound;       // offset 0x257C

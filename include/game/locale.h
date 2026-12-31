@@ -5,6 +5,7 @@
 
 // A UnitSystem entry with a conversion factor, display precision and two suffix names.
 struct Unit {
+    // Long suffix for mode 2, which no caller asks for (stats pass 1); it is also sname's default.
     const char* name;   // offset 0x0
     // Short suffix for mode 1. US distance stats append the apostrophe for feet after skipping the leading marker.
     const char* sname;  // offset 0x4

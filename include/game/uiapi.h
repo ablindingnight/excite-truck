@@ -61,7 +61,9 @@ enum UIWidgetKind {
 // One widget in a version 5 layout. autolyt.cpp loads or builds it and uiapi.cpp creates the widget.
 struct UIDesc {
     u32 type;           // 0x00 widget kind
+    // Kind-specific flags passed to the widget (text and art options); CustomText takes mask 0x80000000 as its mode.
     int flags;          // 0x04
+    // x and y: position in layout pixels, byte-swapped on load; widgets take them as their left and top.
     int x, y;           // 0x08
     int kind;           // 0x10
     int dx, dy;         // 0x14 size

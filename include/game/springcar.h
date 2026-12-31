@@ -96,6 +96,7 @@ public:
     u8 dead;               // offset 0x2704
     // Cleared after body setup and before the controller connects. No driving or lift code reads this word.
     s32 f2708;             // offset 0x2708
+    // The car's controller (a pad or the AI driver), from the constructor or SetController.
     IDriver* ctl;       // offset 0x270C
     // Always zero. Even with the global lift switch on, PostStep never calls Lift::Step.
     u8 lifting;            // offset 0x2710

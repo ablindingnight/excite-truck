@@ -19,6 +19,7 @@ int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten);
 struct AITarget : V2 {
     // Leaves the target coordinates, speed and lookahead time for the AI to fill in.
     AITarget(void) {}
+    // Target speed, m/s: from line, grid or mode; passing eases, avoidance slows, race policy scales, pass.speed caps.
     f32 speed;          // offset 0x8
     // Time horizon for target distance and throttle control. Passing blends it with the predicted time.
     f32 lookaheadTime;  // offset 0xC
@@ -278,12 +279,18 @@ public:
     s32 turn;              // offset 0x18
     // Unread target speed, reset to 10 mph and saved after pit blending but before passing adjustments.
     f32 lineSpeed;         // offset 0x1C
+    // Line sample ahead (UpdateAIDrivingConditions) and drive target in car-local XZ (UpdateAiDriveTarget, step 0).
     Drive drive;           // offset 0x20
+    // Car avoidance: ScanAiNearbyCars resets sides and limits, ConsiderAvoidTarget fills, ApplyAiSideClearance steers.
     Avoid avoid;           // offset 0x74
+    // Follow target: always invalid, as ScanAiNearbyCars' follow budget is 0 and CheckFollowTarget never runs.
     Tail tail;             // offset 0xEC
+    // Pass target: SetAiPassTarget keeps the nearest car to pass; UpdateAiPass makes it a side nudge and speed cap.
     Pass pass;             // offset 0x11C
     IdealFollower* ideal;  // offset 0x164
+    // The line followers: cur, and prev for the 1.5 s blend after UpdateAiLinePosition switches lines.
     Followers lines;       // offset 0x168
+    // Event times: lost time, start and finish, impairment, bumps, obstacle gaps, turbo and air (Times).
     Times times;           // offset 0x1D4
     // Whether the previous check found no grounded wheels. Only the transition into the air records a new start time.
     u8 wasAirborne;        // offset 0x208
@@ -296,7 +303,9 @@ public:
     f32 stepTime;          // offset 0x218
     // Reset clears this value and later sets it to 1.0. No read of the value appears in the game sources.
     f32 f21C;              // offset 0x21C
+    // Side-offset wander: PickAiSideOffset picks a random target, GetAiSideOffset blends toward it.
     Wander wander;         // offset 0x220
+    // The steer, throttle and brake this update hands the car.
     Controls ctl;          // offset 0x23C
     // Rises by 0.1 below 2 when actual and requested steer signs differ. Clamped to 0 through 1 for reducing steer.
     f32 steerDamp;         // offset 0x248
@@ -315,6 +324,7 @@ public:
     // Signed offset half a car width past the track edge. Step 1 advances to 2 when lateral error is under two feet.
     f32 pitLine;           // offset 0x264
     s32 mode;              // offset 0x268 (DState::mode): an AiMode
+    // This update's sample: speed and time (RefreshAiDrivingState), lane and line position (UpdateAiLineState).
     Now now;               // offset 0x26C
     // The body's src supplies the driver's state, grid target and drive target.
     DeityBlob* deity;      // offset 0x28C
@@ -352,8 +362,11 @@ public:
     LineInfo* line;        // offset 0x2C8
     // Peak curvature of the current line (Length(3)). Side offset scales by 1 minus curvature over it, clamped.
     f32 line_length;              // offset 0x2CC
+    // AiFlag bits (aiflags.h): cleared by each ComputeAiDriveTarget, then set by the step's rules and the deity.
     u32 flags;             // offset 0x2D0
+    // Tuning blend toward the AIExceptions entry for now.travel; Reset starts cur from the line's tune.
     Tuning tuning;         // offset 0x2D4
+    // Yield requests between AI cars and the lift timer (Talk).
     Talk talk;             // offset 0x2FC
     u8 pad308[0x30C - 0x308];
 };

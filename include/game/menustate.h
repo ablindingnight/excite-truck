@@ -71,13 +71,17 @@ public:
     void WatchValue(int key, void* value, int size);
     int GetGroup(void);  // the game's own name (its panic text)
     void MarkDirty(void);
+    // Left edge in layout pixels, from the widget's desc; MoveTo changes it.
     s32 x;      // offset 0x4
+    // Top edge in layout pixels, from the widget's desc; MoveTo changes it.
     s32 y;      // offset 0x8
+    // Width in layout pixels (the desc's dx); fixed after construction.
     s32 w;      // offset 0xC
     int X(void) const { return x; }
     int Y(void) const { return y; }
     int W(void) const { return w; }
     int H(void) const { return h; }
+    // Height in layout pixels (the desc's dy); fixed after construction.
     s32 h;      // offset 0x10
     // Back pointer to the UI widget that hosts this control. WatchValue and GetGroup need it to be attached.
     UIWidget* widget;  // offset 0x14

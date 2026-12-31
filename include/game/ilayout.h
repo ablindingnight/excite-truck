@@ -10,7 +10,9 @@ struct ElemBase {
     ElemBase(void) {}
     // Shares the name pointer and copies the position and justification when a layout element is copied.
     ElemBase(const ElemBase& o) : name(o.name), pos(o.pos), elemJust(o.elemJust) {}
+    // The element's "name" in the layout; Find, FindArt and FindGart match it ignoring case.
     const char* name;  // offset 0x0
+    // Layout "x" and "y" in a 640 x 480 page from the top left, y down: a text's anchor or a box's top left.
     V2 pos;            // offset 0x4
     // Wide and letterbox X anchor. Zero picks by position, 1 shifts right and 2 left. Bit 0x20 scales width.
     s32 elemJust;      // offset 0xC
@@ -18,7 +20,9 @@ struct ElemBase {
 
 // An element with a size (art and boxes).
 struct BoxElem : ElemBase {
+    // Width in layout units, "wid" in the file; drawing divides it by the widescreen scale when elemJust has 0x20.
     f32 w;  // offset 0x10
+    // Height in layout units, "hit" in the file.
     f32 h;  // offset 0x14
 };
 

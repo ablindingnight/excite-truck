@@ -33,6 +33,7 @@ public:
     unsigned long first;     // offset 0xC
     // Inclusive end frame. Looping stays on, so advancing past this frame wraps to first. The hold branch is unused.
     unsigned long last;      // offset 0x10
+    // Unused: no US layout has an SW2 movie (widget kind 52). The "SWF2" resource, swapped in place on first load.
     Sw2* data;               // offset 0x14
 };
 

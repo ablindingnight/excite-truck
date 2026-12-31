@@ -10,6 +10,7 @@
 // and original load order.
 struct Unlockable {
     const char* type;  // offset 0x0
+    // The item's "name" in the unlock table (unlocks.cpp); the car lists and unlock checks match by it.
     const char* name;  // offset 0x4
     s32 points;        // offset 0x8
     u8 unlocked;       // offset 0xC: LoadUnlockables sets 0; nothing else sets it

@@ -41,6 +41,7 @@ public:
     CarBody* car;                 // offset 0x4
     // Number of sound entries, including any whose voice creation failed. The update skips null voices.
     int count;                    // offset 0x8
+    // One voice per "sound" node of roadsnd.val (3 ship); AddSound does not check the limit of 8.
     RoadSoundEntry entries[8];    // offset 0xC
 };
 

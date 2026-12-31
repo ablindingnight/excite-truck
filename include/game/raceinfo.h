@@ -27,6 +27,7 @@ struct RaceInfo {
     s32 numPlayers;       // offset 0x14
     // View count for this overlay pass. US play has at most two views, so the narrow projection is never selected.
     s32 numViews;         // offset 0x18
+    // Player of this overlay pass (SetRaceInfoPlayer); the replay overlay uses 0.
     s32 player;           // offset 0x1C
     // Per-player overlay flags. The intro clears masks 0x87 and 0x600 before drawing the active overlay.
     u32 flags;            // offset 0x20
@@ -34,6 +35,7 @@ struct RaceInfo {
     // CarInfo for the view car. The overlay takes the truck and stats from it, and racing reads the driver name.
     CarInfo* racer;       // offset 0x28
     CarDrawState* truck;  // offset 0x2C
+    // The view car's race state (its CarInfo params): the overlays read lap, times, place, mode, flags, impairment.
     DState* stats;        // offset 0x30
 };
 

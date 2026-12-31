@@ -28,6 +28,8 @@ struct ILPos {
     f32 Dist(void) const { return seg->dist + seg->len * t; }
     IdealPoint* seg;  // offset 0x0
     f32 t;            // offset 0x4
+    // A tag copied between positions, never tested: 10000 new, else 0 (clear, car update or reset, distance lookup).
+    // A camera region would set its group mode, but no shipped camera file has region spheres.
     s32 mode;         // offset 0x8
 };
 

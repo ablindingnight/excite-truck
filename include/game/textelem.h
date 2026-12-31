@@ -18,9 +18,11 @@ struct TextElem : ElemBase {
     void DrawBlendedElement(const TextElem* item, f32 t, const char* fmt, ...) const;
     void DrawBlendedColoredElement(const TextElem* item, f32 t, const char* fmt, ...) const;
     void InterpolateElement(const TextElem* from, const TextElem* to, f32 t);
+    // The layout's "scale" for the text, passed to the font drawing; HUD code often changes it per frame.
     f32 scale;            // offset 0x10
     // Text alignment flag mask parsed from the layout 'just' string via gJustNames.
     u32 just;             // offset 0x14
+    // ARGB from the layout's "color" (#AARRGGBB), white if it does not parse; HUD code often rewrites it.
     u32 color;            // offset 0x18
     // Text from default_text, falling back to XXX BADTEXT XXX. Used for default drawing and the zone miss message.
     const char* defText;  // offset 0x1C

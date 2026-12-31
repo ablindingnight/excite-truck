@@ -50,6 +50,7 @@ struct Shadow : Item {
     V2 lo;           // offset 0x14
     // The greatest corner coordinates set the last cell on each axis. A corner on a boundary stays in the lower cell.
     V2 hi;           // offset 0x1C
+    // Ground-plane map from SetMatrix: for origin + u * side + v * along, row 0 gives u and row 1 gives 1 - v.
     f32 mtx[2][4];   // offset 0x24
 };
 

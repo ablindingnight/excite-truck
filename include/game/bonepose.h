@@ -9,6 +9,7 @@
 
 // One bone of a model.
 struct Bone {
+    // The bone's rest frame (the model's MRBN chunk); poses turn about it, and skinning undoes it.
     ValMatrix rest;  // offset 0x0
     // Only positive indices inherit another bone's world transform. Zero and negative parents use the identity.
     s32 parent;      // offset 0x30

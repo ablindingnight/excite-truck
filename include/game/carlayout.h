@@ -10,6 +10,7 @@ struct LayoutBone {
     int id;           // offset 0x0
     ValVec3 min;      // offset 0x4: travel limits, in metres
     ValVec3 max;      // offset 0x10
+    // The bone's "link_center", inches made metres; damage finds the bone nearest a hit by it.
     ValVec3 center;   // offset 0x1C
     // The layout parser stores dmg_dist with an eight-inch default. Damage code never reads it.
     f32 dmgDist;      // offset 0x28

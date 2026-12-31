@@ -12,6 +12,7 @@ struct TreeRec {
     // Tree shadow handle returned by AddTreeShadow. A null handle makes the shadow toggle a no-op.
     Shadow* hit;      // offset 0x4
     u8 pad8[0x4];
+    // The tree's drawn pose from its placement, rotation scaled by its size; Settle keeps it on its collision solid.
     ValMatrix mtx;       // offset 0xC
     // First collision matrix, null with collisions off. If the tree's own Y exceeds -2000 it takes volume Y plus drop.
     ValMatrix* vol;   // offset 0x3C

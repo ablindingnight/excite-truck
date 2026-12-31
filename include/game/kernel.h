@@ -22,6 +22,7 @@ struct VidTexSet {
 struct Video {
     // Per-frame plane textures. Drawing binds Y, Cr and Cb to maps 0, 3 and 4 and adds the alpha map when requested.
     VidTexSet tex[2];   // offset 0x0
+    // Frame buffer layout from BinkGetFrameBuffersInfo; AllocateVideoFrames points each plane into one allocation.
     BinkFrameBuffers8011 info;  // offset 0x100
     // Base address for freeing the video frames and offset textures. The first plane may start past this address.
     void* mem;          // offset 0x178

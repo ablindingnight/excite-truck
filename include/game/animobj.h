@@ -43,6 +43,7 @@ public:
     void Update(u8* data);
     s16 Flags(void);
 
+    // Draw pose: the physics snapshot slot's pose, copied by Set each update (identity until the first).
     AnimFrame frame;  // offset 0x4
     // Byte offset assigned by PhysicsAddMessage. Update adds it to the draw state buffer to find this object's slot.
     s32 offset;       // offset 0x34

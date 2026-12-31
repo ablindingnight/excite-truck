@@ -26,6 +26,7 @@ struct MassVec : MVec4 {
 // inverse mass, plus force and torque accumulators.
 struct MassSet {
     MassSet(void);
+    // The car's position in the dynamics solver: set from mtx.pos before each step and on reset.
     MassVec pos;    // offset 0x0
     MassVec rot[3]; // offset 0x10 (rows)
     // Both pose setters negate the quaternion vector part and keep w. An invalid position resets it to identity.

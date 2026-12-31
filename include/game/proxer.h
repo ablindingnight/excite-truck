@@ -48,6 +48,7 @@ struct Pair {
 // Proxer's position, velocity and pair pointers for one car.
 struct CarRec {
     V2 pos;       // offset 0x0
+    // Line-relative velocity: x the follower's lateral speed, y its speed along the line.
     V2 vel;       // offset 0x8
     // Smoothed change in signed forward speed per second. Activate zeros it. Only the next smoothing step reads it.
     f32 accel;    // offset 0x10
@@ -88,9 +89,11 @@ public:
     // Locates a car record by advancing i byte strides through recs before casting the result to CarRec.
     CarRec* Rec(int i) { return (CarRec*)(recs + i * stride); }
 
+    // Cars tracked, n from the constructor.
     s32 count;    // offset 0x0
     // Car being sorted. Compare uses that car's flag in each pair and puts flagged pairs first.
     s32 key;      // offset 0x4
+    // One Pair per pair of cars, n(n-1)/2 of them (at least 1); Build points each car's table at its pairs.
     Pair* pairs;  // offset 0x8
     // Bytes per car record include three pointer slots per car. Rec uses the same spacing as the allocation.
     s32 stride;   // offset 0xC

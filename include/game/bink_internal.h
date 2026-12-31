@@ -294,6 +294,7 @@ typedef struct BinkIO8011 {
     volatile u32 curBufUsed;      // 0x4C
     // Stops idle and the completion callback from starting another read. A pending read can finish.
     volatile u32 background_suspended;           // 0x50
+    // The DVD reader's state (BinkFileOpen fills it); only binkax.c's reader functions touch it.
     union {
         BinkFile8011 file;        // the DVD file reader's state (BinkFileOpen)
         u8 bytes[160];            // its room on the Wii (the state uses 0x80 of it)
@@ -441,6 +442,7 @@ typedef struct StreamPlayer {
     int numTracks;                      // 0x2E8
     // Stays zero without audio. One or more dirty tracks within their deadlines after frame one would count once.
     s32 resyncs;                        // 0x2EC
+    // One StreamTrack per chosen sound track: BinkOpen allocates gBinkSoundTrackCount of them, here always 1.
     StreamTrack *tracks;                // 0x2F0
     // Always zero, so each video decode clears the frame buffer before expansion.
     s32 preserve_frame_buffer;                         // 0x2F4

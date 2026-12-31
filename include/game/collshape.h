@@ -76,6 +76,7 @@ public:
     CollVolume* owner;  // 0x04
     // Static object; SetData takes its pose for the frame. OnCarHit runs on it from Push (if unowned) and tree felling.
     u8* data;           // 0x08
+    // Pose the shape sits in, not owned: its volume's mtx, or a static object's pose (SetFrame).
     const ValMatrix* frame;  // 0x0C
     // Contact stiffness. Shape pairs take the larger value. Ground contact scales penetration by this value.
     f32 stiff;          // 0x10

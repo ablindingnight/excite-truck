@@ -75,7 +75,9 @@ public:
     gArtSet* image;             // offset 0x8
     // Each window allocates a 4 by 4 pixel buffer and frees it after deleting its widgets.
     gxCanvas canvas_storage;       // offset 0xC
+    // Widgets in AddWidget order; count says how many (AddWidget does not check the 256 limit).
     UIWidget* widgets[256];    // offset 0x30
+    // Number of widgets in the array; only AddWidget raises it, and nothing lowers it.
     s32 count;               // offset 0x430
     // Optional callback on the active window during the result loop. Mapped dialogs use it to poll for a result.
     void (*update)(Window* w);  // offset 0x434
@@ -115,6 +117,7 @@ public:
     // Current menu ID. Adding an entry selects the first sorted ID. ResetMenuCursor sets -1.
     int menuCur;             // offset 0x498
     u8 pad49C[0x4A0 - 0x49C];
+    // Menu entries (id and widget), menuCount used; AddMenuEntry appends one and sorts them by id.
     MenuEntry menu[64];      // offset 0x4A0
     // Copies of 31 initially identical contexts. Drawing switches context when the next visible widget's index changes.
     UIContext animContexts[31];  // offset 0x6A0

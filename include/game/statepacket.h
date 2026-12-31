@@ -29,6 +29,7 @@ struct PhysStats {
 // weights, message and event queues and the draw states of physics objects.
 struct StatePacket {
     f32 time;                  // offset 0x0: world clock
+    // One CamView per world view slot: the camera pose, projection and what it follows, for drawing the world.
     CamView views[kWorldViewSlots];          // offset 0x4
     s32 cams[kWorldViewSlots];               // offset 0x384: the car of each view
     s32 numViews;              // offset 0x394

@@ -22,6 +22,7 @@ struct JoyInfo {
 struct JoyStatus {
     // separate members: struct copies use lfs/stfs (an array copies as words)
     f32 x;    // offset 0x0
+    // Second axis, -1 to 1: only the Wii Remote sets it, as -4/3 x its tilt angle / pi, clamped.
     f32 y;    // offset 0x4
     f32 ax2, ax3, ax4, ax5, ax6, ax7;  // offset 0x8
     // Remote slots 0 through 5 hold 2, 1, B, Minus, A and HOME. Plus goes in slot 7.

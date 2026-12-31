@@ -91,6 +91,7 @@ public:
     virtual void PushTiltHistory(void);
     s32 player;     // offset 0x4: local player slot
     s32 ch;         // offset 0x8: controller channel of that player (4 when none: InitializeLeagueData)
+    // Steer input, negative left: buttons ramp it within -1 to 1 and recentre it; an axis goes through the dead zone.
     f32 steer;      // offset 0xC
     f32 steerAdd;   // offset 0x10: second steering input (steer2 buttons), added to steer by Steer()
     f32 brake;      // offset 0x14

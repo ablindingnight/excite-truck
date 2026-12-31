@@ -22,6 +22,7 @@ struct WorldHitInfo {
 // One player's view in the state packet (0xE0 bytes). The camera manager fills the pose, the projection, the viewport
 // rect and what the camera follows; phystask adds the button event, dmginfo the hits and weather the lightning.
 struct CamView {
+    // View pose: CamRec::pose blended from lastPose (blimp: unblended), near plane lifted (not blimp, saved pose).
     ValMatrix pose;  // offset 0x0
     // Tracking FOV in radians used to set nearZ. The interlude camera path never runs here.
     f32 fov;         // offset 0x30

@@ -120,7 +120,9 @@ public:
     void UnloadEfxMesh(void);
     void InitializeDashboardGauges(u8* data);
 
+    // This car's draw state in the physics snapshot (InitializeDashboardGauges points it at data + offset); 0 before.
     CarDrawState* car;          // offset 0x3C
+    // Car number from the CarDesc.
     s32 index;              // offset 0x40
     // Loaded model handles copied into drawModels. The unload loop uses these originals and the second LOD uses slot 1.
     s32 lodModels[16];      // offset 0x44

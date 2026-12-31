@@ -19,7 +19,9 @@ struct UIStyleInputFields {
     float height;  // Font size from font_size or CustomText scale. Column and CustomMulti leave it zero.
     // The file loader replaces 20 with parsed flags, defaulting to left and top. Widgets set flags directly.
     unsigned long alignment_flags;
+    // The style's "off" node in styles.val (even frames); widgets that build their own style (Column...) set it.
     UIStyleBlock off;  // offset 0x0C
+    // The style's "on" node (odd frames), filled the same way; widgets that build their own style set it.
     UIStyleBlock on;   // offset 0x28
     // For a non-null stamp name, try .img first, then .art. If neither matches, call LoadStampWithVersionCheck.
     const char* resource;

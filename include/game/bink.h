@@ -19,6 +19,7 @@ typedef struct BinkFrameBuffers8011 {
     u32 cWidth;     // 0x0C chroma width/height
     u32 cHeight;    // 0x10
     u32 current_frame;  // Index into frames. ExpandBink switches slots only if the other slot has a Y buffer.
+    // The two frame slots (count used): requests from BinkGetFrameBuffersInfo, buffers from AllocateVideoFrames.
     struct {
         // ExpandBink switches if the other Y pointer is non-null. StoreVideoFrame starts at the current Y buffer.
         BinkPlane8011 y;

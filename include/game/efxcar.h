@@ -24,9 +24,11 @@ struct EfxWheel {
 // Per-frame snapshot of a car for the effects.
 struct EfxCar {
     EfxCar(void);
+    // The car model's frame, copied each effects update (UpdateEfxCarData); lights and particle effects place by it.
     ValMatrix m; // offset 0x0
     // Copied from the car draw state for ring fire placement and spark spawning.
     s16 hint;        // offset 0x30
+    // The draw state's velocity, copied each effects update; effects emit along it.
     ValVec3 vel;     // offset 0x34
     // Direction of the draw velocity, zero when squared speed is at most FLT_EPSILON.
     ValVec3 dir;     // offset 0x40
@@ -47,12 +49,15 @@ struct EfxCar {
     u32 flags;       // offset 0x68
     // UpdateEfxCarData copies the model color here. No effect reads this copy.
     s32 i6C;         // offset 0x6C
+    // Per-wheel snapshot (position, ground point and contact), copied from the draw state each effects update.
     EfxWheel wheels[4];  // offset 0x70
 };
 
 // One car in the list the effect callbacks get, nearest first.
 struct EfxEntry {
+    // The car's effects snapshot; SortEfxCars fills the list.
     EfxCar* car;  // offset 0x0
+    // The car's slot in the effects array; rain splashes index gDropSources by it.
     s32 index;    // offset 0x4
     f32 dist;     // offset 0x8, to the nearest camera, squared
     // Cleared if any view of this car hides its body. Effects can also test distance separately.

@@ -12,6 +12,7 @@ struct GXTex {
     char name[32];      // offset 0x0
     // Occupies a texture slot until release. Allocation clears the first free record before setting this byte.
     u8 used;            // offset 0x20
+    // The GX texture object drtex builds (format, size, wrap, filter and LOD); drawing binds it by address.
     GXTexObj obj;       // offset 0x24
     u8 pad44[0x20];
     // RGB565 palette loaded into slot 0. Its entry count also controls palette conversion on flush.

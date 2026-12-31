@@ -50,6 +50,7 @@ public:
     void DrawFloor(f32 a, u32 color);
 
     s32 index;            // offset 0x4
+    // The car shown (a CarUIModel, new in Init); Update hands its setup to the menu world.
     CarUIModel* model;    // offset 0x8
     // Target packed color. A newly loaded model starts at this color. Later changes restart the transition.
     u32 anim;             // offset 0xC
@@ -73,6 +74,7 @@ public:
     f32 yaw;              // offset 0xA0
     // Activation sets this to 0.059 alongside the starting view angles. No camera calculation reads it.
     f32 unkA4;            // offset 0xA4
+    // Viewer camera, rebuilt by Camera from yaw and pitch around gCarUICameraTarget (raised clear of the ground).
     ValMatrix cam;            // offset 0xA8
     // Init sets this controller slot to -1. Garage and CarSel write it, but nothing reads it back.
     s32 slot;            // offset 0xD8

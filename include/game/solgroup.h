@@ -20,6 +20,7 @@ struct QuadNode {
 // physcol collides against it, aiobst steers around it.
 struct SolGroup {
     s32 count;                     // offset 0x0
+    // The count objects: pointers made from the loaded track.sol's offsets, or the table put after a built group.
     StaticCollObject** items;      // offset 0x4
     // Count of u16 indices, set from gSolEntryCount. LoadSolFile swaps the count and indices on swapped data.
     s32 index_count;               // offset 0x8

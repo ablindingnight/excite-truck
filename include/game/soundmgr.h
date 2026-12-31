@@ -54,7 +54,9 @@ public:
     u8 primaryOnly;             // offset 0x5
     // Millisecond stamp of the last accepted update. A gap of exactly 16 ms still skips processing.
     s32 lastUpdate;             // offset 0x8
+    // Every sound added: room for 0xF0, new in the constructor; Process and CheckPlaying walk it.
     SoundList all;              // offset 0xC
+    // One slice of all per sound class (9): Add inserts at its class's first and moves the later classes up.
     SoundList classes[9];       // offset 0x14
     // Four listener slots start with the same identity transform and zero velocity. Only one starts active.
     Listener listeners[4];      // offset 0x5C

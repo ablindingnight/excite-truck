@@ -60,6 +60,7 @@ public:
     s32 nStick;         // offset 0x18
     s32 nAnchor;        // offset 0x1C
     s32 nLink;          // offset 0x20
+    // Current particle positions (nPart in use), carved from the block the constructor allocates.
     RVec3* pos;         // offset 0x24
     // Previous particle positions. Integration saves the old position here and velocity setup backs up by v / 60.
     RVec3* old;         // offset 0x28

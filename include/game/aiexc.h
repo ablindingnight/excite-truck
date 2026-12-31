@@ -46,6 +46,7 @@ public:
 
     // New exceptions go at the head. The first range containing the position wins, including either endpoint.
     AIException* list;  // offset 0x0
+    // Default tune, from the AI tunables pushpass_factor, moveout_factor, push_sensitivity and checks (lookahead 1).
     AITune tune;        // offset 0x4
 };
 

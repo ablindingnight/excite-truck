@@ -22,6 +22,7 @@ public:
 
     // Duration in physics seconds. Active excludes the end and Progress clamps the elapsed fraction to [0, 1].
     f32 len;    // offset 0x0
+    // Physics time of the last Start; -999 from Clear, which reads as expired.
     f32 start;  // offset 0x4
 };
 

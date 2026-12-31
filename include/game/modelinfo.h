@@ -62,6 +62,7 @@ struct MExtra {
 // lists and extra chunks with their counts and the model bounds.
 struct ModelInfo {
     s32 nElems;           // offset 0x0
+    // The nElems element records: mrModelFixup turns the file offset into a pointer (swapped on the first load).
     MElem* elems;         // offset 0x4
     s32 nLists;           // offset 0x8
     MSurfList** lists;    // offset 0xC

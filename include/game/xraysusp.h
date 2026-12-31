@@ -14,6 +14,7 @@ struct XraySusp {
     ~XraySusp(void);
     void Draw(const CarDrawState* car, WheelMod* const* wheels);
 
+    // Models and joints, loaded with every car; no camera sets view flag 2, so Draw never runs and none is drawn.
     XrayContext* ctx;  // offset 0x0
 };
 

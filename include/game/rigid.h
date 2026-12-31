@@ -72,6 +72,7 @@ public:
     f32 Mass(void) const { return mass; }
     // Head of the contact corner list. AddBodyCorner pushes onto the front and body updates call Hit on each corner.
     Corner* contacts;  // offset 0xD0
+    // Mass in kg (SetMass converts from pounds).
     f32 mass;           // offset 0xD4
     // Moments converted from lb ft squared to kg m squared. Air control uses x for pitch torque and z for roll.
     RVec3 inertia;      // offset 0xD8
@@ -81,17 +82,24 @@ public:
     // SetMass copies the inverse inertia diagonal here. Dynamics uses the matrices and never reads this vector.
     RVec3 invInertia;   // offset 0xE8
     RMat33 invI;        // offset 0xF4
+    // Velocity of the centre of mass in world axes, m/s.
     RVec3 vel;          // offset 0x118
+    // Angular velocity in world axes, rad/s.
     RVec3 avel;         // offset 0x124
+    // Summed force this step in world axes, N: Update adds gravity; it and Flush add the averaged impulses x 59.94.
     RVec3 force;        // offset 0x130
+    // Summed torque this step about the centre of mass, world axes, N m; the impulse torque joins it the same way.
     RVec3 torque;       // offset 0x13C
     // World inverse inertia. Update and Flush rotate invI into this matrix for angular acceleration and contact
     // impulses.
     RMat33 worldInvI;   // offset 0x148
+    // Acceleration, world axes, m/s^2: force / mass from Update; for cars, the solver's velocity change x 59.94.
     RVec3 accel;        // offset 0x16C
     RVec3 aaccel;       // offset 0x178
     struct PhobCell* cell;         // offset 0x184
+    // Weighted sum of this step's impulses (AddImpulse); Update or Flush divides by impW, adds it to force, zeroes it.
     RVec3 impF;         // offset 0x188
+    // The impulses' weighted torque about mtx.pos, (at - pos) x v; handled like impF.
     RVec3 impT;         // offset 0x194
     f32 impW;           // offset 0x1A0
     // Up to 16 pointers into the shared impulse pool. Combining hits from one body fills the gap with the last entry.
