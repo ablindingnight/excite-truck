@@ -1,8 +1,19 @@
-// Replay viewer: the playback loop with its key/action handling, the
-// on-screen prompt legend (replaylyt.val), camera switching and the "debug replay" A/B-point and
-// movie tool. The "Replay:" / "replay:" strings give the subject.
-// Replays re-run the physics (RestartPhysics) on the recorded input (playcar's Recorder).
-// Talks to: gameloop (caller), physics, playcar, world, cscript, blimpcam.
+// Replays: Replay on the results menu after a race (Continue, Restart, Replay) makes RunRace call ReplayRun to run the
+// race again. Recording (playcar.cpp): every physics tick (1/59.94 s) outside a replay, each player truck's controls
+// (steering, pedals, tilt, gear, buttons) go into an 8-byte packet the truck drives from, 36000 a player (10 min); a
+// race restart starts it over; AI trucks are not recorded. Playback: recording off, results and awards locked,
+// RestartPhysics restarts the race (a fade) with the same seeds, and physics drives the player trucks from the packets
+// and the AI: the same race, in one view. At the last recorded tick or 4 s after the rules call the race done, it
+// starts over. Controls (player 1's Wii Remote, held sideways; button keys: ReplayKeyToAction): hold the +Control Pad
+// for the left, right, up or down camera (modes 12, 13, 14, 7; left and right swap when mirrored), let go for race
+// camera 4; + pauses or resumes (not after the end); A restarts the replay (and unpauses); - views the next truck, AI
+// too (2+ human players); 2 opens the results menu: up and down pick, 2 on Continue or Restart (race again) fades out
+// and leaves, 2 on Replay or 1 closes it. Until the button legend has slid in (0.6 s), A, 2, -, 1 and B only bring it
+// up; it hides 3 s after; HOME pauses. Not for players: the debug replay, a keyboard developer tool opened by
+// 'T'. This build reads no keyboard (keybd.cpp) and no remote button sends 'T' in a replay (in a race, - does), so only
+// a 'T' pressed as a race ends and still queued could open it. Dead: every other action (lock, debug and blimp cameras,
+// overlay switch, so 1 and B only wake the legend), TakeReplayRequest (never true), DrawContinuePrompt, WarnDiverged.
+// Talks to: gameloop, overlay, playcar, joy, physics, world, cscript, blimpcam.
 #include "game/overlay.h"
 #include "game/cscript.h"
 #include "game/csreplay.h"
@@ -54,8 +65,8 @@ int IsPlaybackFinished(void);
 enum ReplayAction {
     kReplayCameras = 0x1,           // Replay:CAMERAS, the d-pad; it lets in the d-pad actions 2-5
     kReplayChangeCar = 0xF,         // Replay:CHANGE_CAR, with more than one player
-    kReplayBasicOverlay = 0x10,     // Replay:BASIC_OVERLAY
-    kReplayAdvancedOverlay = 0x11,  // Replay:ADVANCED_OVERLAY
+    kReplayBasicOverlay = 0x10,     // Replay:BASIC_OVERLAY; only in the advanced set, never used
+    kReplayAdvancedOverlay = 0x11,  // Replay:ADVANCED_OVERLAY, asked for by the 1 button; never allowed
     kReplayExit = 0x13,             // Replay:EXIT: brings up the results
     kReplayRestart = 0x14,          // Replay:RESTART
     kReplayPause = 0x15             // Replay:PAUSE, pause or resume
@@ -97,14 +108,14 @@ PromptTimes gReplayPromptTimes;
 
 u8 lbl_8055D36C;  // written, never read
 u8 gReplayScreenActive;  // replay running
-s32 gReplayAdvancedActions;
+s32 gReplayAdvancedActions;  // advanced action set; stays 0 (see top)
 ILayout* gReplayLayout;
 bool gReplayRequests[2];  // restart / replay requested
 u8 gReplayResultsUp;     // results menu up
 ReplayClock gReplayClock;
 
 
-bool gReplayAdvancedOverlay = 1;  // advanced overlay
+bool gReplayAdvancedOverlay = 1;  // written, never read
 
 // Rebuilds the list of actions the viewer accepts now: change car (with more than one player), then the basic or
 // advanced set, then the d-pad camera actions whenever action 1 is in the list.
@@ -170,9 +181,9 @@ ActionPrompt gReplayPrompts[7] = {
     {kReplayBasicOverlay, "\\1", NULL},
     {kReplayAdvancedOverlay, "\\1", NULL},
 };
-// Draws the button legend from replaylyt.val: the prompts for the allowed actions slide in over 600 ms and slide out
-// again 3 seconds after the last key press. Also draws the title (the paused title blinks) and the name of the camera
-// in use, with left and right swapped when the race is mirrored.
+// Draws the button legend from replaylyt.val (5 rows): the prompts for the allowed actions slide in over 600 ms and out
+// again 3 s after the last press that shows them (not the d-pad or +). Also the title (the paused title blinks) and
+// the name of a held camera (none for camera 4), with left and right swapped when the race is mirrored.
 void DrawReplayPrompts(int camera) {
     // The prompt being listed and its action.
     struct PromptIter {
@@ -281,8 +292,8 @@ s32 gReplayMovieCount;
 
 // CamMode: game/cammgr.h.
 
-// Reads the d-pad to pick a camera: left, right, down and up give the camera modes 12, 13, 7 and 14, and releasing
-// goes back to default mode 4. A change is only accepted after the current mode has lasted a second.
+// Reads remote 0's d-pad to pick a camera: left, right, down and up give modes 12, 13, 7 and 14 (12 and 13 swap when
+// mirrored), letting go gives race camera 4. A change from mode 4 is taken at once, any other after 1 s in the mode.
 int GetReplayCameraInput(void) {
     static s32 camMode = 4;
     int prev = camMode;
@@ -313,7 +324,8 @@ int GetReplayCameraInput(void) {
     return camMode;
 }
 
-// Turns a keyboard key into a replay action number; 0 means none.
+// Turns a key into a replay action number (0 = none). The Wii Remote's buttons arrive as keys (joy.cpp menu map):
+// 2 = Enter, 1 = Escape, A = PageUp, + = Pause, - = Space, B = 'o'; the +Control Pad gives arrows. Others: keyboard.
 int ReplayKeyToAction(int key) {
     switch (key) {
     case kKeyLeft:
@@ -385,10 +397,10 @@ static void DrawContinuePrompt(void) { DebugPrint("Press START to continue"); }
 // Unused replay divergence warning. Its debug message would produce no output.
 static void WarnDiverged(void) { DebugPrint("Replay has diverged!"); }
 
-// Developer tool (key 'T' during a replay): replays with the elapsed time and the A and B clip points on screen.
-// Keys: 1 and 2 set the A and B points, 0 records the clip as numbered .tga frames, '-' previews it, + aborts it,
-// r restarts, p pauses, s steps one frame, F and f turn freezing on and off, t and T turn forced camera movie off/on,
-// page up and down change the viewed car, F1 to F6 pick cameras, escape leaves.
+// Developer tool, opened by key 'T' in a replay (no replay button sends it; see top): replays from the start with the
+// time and the A and B clip points on screen. Keys: 1 and 2 set A and B, 0 records the clip as numbered .tga frames,
+// '-' previews it, '+' aborts it, r restarts, p or Pause (+ button) pauses or resumes, s steps one frame, F/f freeze
+// on/off, t/T forced camera movie off/on, page up (A) and down change the viewed car, F1-F6 cameras, Escape (1) leaves.
 void RunDebugReplay(void) {
     char name[80];
     ValMatrix cam;
@@ -571,10 +583,10 @@ static inline int PromptsVisible(void) {
     return now - gReplayPromptTimes.touched < 3000 && now - gReplayPromptTimes.shown >= 600;
 }
 
-// The replay viewer loop. It restarts physics so the recorded inputs play back, then each frame handles the pause and
-// home-button state, keys (the results menu when it is up, otherwise the replay actions), draws the world, prompts and
-// overlay, and runs the exit fade. At the end it restores the camera and sound, and the menu choice made is passed
-// on through TakeRestartRequest and TakeReplayRequest.
+// The replay screen: recording off, results and awards locked, physics restarted so the race plays again. Each frame:
+// a restart once playback is finished (at most every 2 s), pause and HOME sync, one key (to the results menu when it is
+// up, else a replay action), camera, world, the 60-frame exit fade, then over it the prompts and overlay, or the menu.
+// End: UI sounds only, viewed car and blimp camera restored, recording on, the choice left for TakeRestartRequest.
 void RunReplay(void) {
     static u8 previousPadCapture;
     static u8 resumeAfterCapture;
@@ -858,7 +870,7 @@ void RunReplay(void) {
         UpdateMenuJoyPads();
         FinishVideoFrame();
     }
-    // Restore camera, audio, and recording state, free layout, and record exit choice.
+    // Restore the camera and recording (sound stays UI-only), free the layout, and record the exit choice.
     SetPrimaryOnlyFlag();
     EndReplayAndResumeAwards();
     SetViewTargetCar(player, 0);
@@ -879,7 +891,7 @@ void ReplayRun(void) { RunReplay(); }
 // Reports whether the replay screen is open, including setup and cleanup around control playback.
 int IsReplayScreenActive(void) { return gReplayScreenActive; }
 
-// True once after the replay screen closes with menu selection 1.
+// True once after the replay screen closes with menu selection 1 (Restart: RunRace runs the race again).
 int TakeRestartRequest(void) {
     int result = !gReplayScreenActive && gReplayRequests[0];
     gReplayRequests[0] = 0;
