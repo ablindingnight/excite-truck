@@ -22,8 +22,11 @@
 
 // Static box volume description read by PhobStatic::Init.
 struct BoxVolDesc : BodyDesc {
+    // Unused (nothing makes a 'STAT' description): the volume's frame, copied to mtx by Init.
     ValMatrix mtx;     // offset 0x8
+    // Unused: 0 gives one box shape; any other value gives no shape.
     s32 shape;    // offset 0x38
+    // Unused: the box's half sizes for shape 0.
     RVec3 half;   // offset 0x3C
 };
 

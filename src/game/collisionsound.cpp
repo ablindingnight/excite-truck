@@ -31,20 +31,30 @@
 struct Entry {
     inline Entry(void);
     virtual inline ~Entry(void);
+    // pos and vel are read by the 3D sound through pointers: Play sets pos to the contact point and vel to 0.
     ValVec3 pos, vel;
+    // 3D sound made once per slot with the first table sound; Play rebinds its device to each pick.
     Sound3D* sound;
+    // The two shapes it last played for, in order; IsRecent matches both to skip a repeat.
     const CollShape *shape1, *shape2;
+    // gPhysicsTime of the last play, -5 while empty; IsRecent counts the pair for 0.5 s after it.
     float startTime;
 };
 struct SoundTuple;
 struct SndPool {
+    // This pool's count sounds from the table, made by InitializePools and freed by the destructor.
     SoundTuple* items;
+    // NextSound returns items[index] and steps index, wrapping at count.
     int count, index;
 };
 struct Node {
+    // PairKey of the two surface kinds (smaller in the high 16 bits); the tree is ordered by it.
     u32 key;
+    // Pool NextSound takes a sound from for this pair.
     SndPool* pool;
+    // Subtree of smaller keys, 0 when none.
     Node* left;
+    // Subtree of larger keys, 0 when none.
     Node* right;
 };
 // Wrapper slot for one collision-sound table entry.
@@ -62,23 +72,32 @@ struct CollisionSoundManager {
     Node* BuildSubtree(Node* part, int count);
     Node* FindNode(Node* node, u32 key);
     SoundTuple* NextSound(u32 key);
+    // The six sound pools; NextSound falls back to pools[0] for a pair with no node.
     SndPool pools[6];
+    // One node per gCollisionKeyInfo surface pair, sorted by key and linked into a search tree.
     Node nodes[43];
     Node* root;
+    // The 16 sound slots Play takes in turn; IsRecent scans all of them.
     CollisionSoundSlot entries[16];
+    // The slot Play uses next, 0 to 15; it moves on only when Rebind succeeds.
     int next;
 };
 #ifdef __MWERKS__  // the Wii sizes: the pointers make them larger on a 64-bit PC
 typedef char EntrySize[(sizeof(Entry) == 0x2c) ? 1 : -1];
 typedef char ManagerSize[(sizeof(CollisionSoundManager) == 0x5c0) ? 1 : -1];
 #endif
+// A row of the collision sound table: name is its .sfx file, which Play rebinds a slot to when its turn comes.
 struct SoundInfo {
     const char* name;
+    // Pool 0 to 5 of this row; InitializePools needs the rows grouped by pool, in rising pool order.
     int pool;
+    // Volume scale: Play multiplies the contact amplitude by it and caps the result at 1.
     float gain;
 };
 struct SoundTuple {
+    // The .sfx file name copied from the table row; Play rebinds the slot to it.
     const char* name;
+    // Volume scale from the table row: Play multiplies the contact amplitude by it, capped at 1.
     float gain;
 };
 struct KeyInfo {
@@ -93,8 +112,11 @@ extern CollisionSoundManager* gCollisionSoundManagerPtr;
 
 
 struct SoundMessage {
+    // 1234 at the only construction; nothing reads the message, as PhysReplayRecordMessage is empty.
     int type;
+    // Contact position; never read, as PhysReplayRecordMessage is empty.
     RVec3 position;
+    // Contact amplitude (0.3 to 1); never read, as PhysReplayRecordMessage is empty.
     float amplitude;
 
     // Stores code, position and gain for a collision sound replay message. The recording function is empty.

@@ -21,7 +21,9 @@ typedef void (*OptionHandler)(const char* arg);
 
 struct Option {
     const char* name;
+    // Bit ORed into gCommandLineFlags when the switch is given (0 for none); US startup passes no switches.
     u32 flag;
+    // Called with the text after ':' (may be empty), unless NULL; never called, as US startup passes no switches.
     OptionHandler handler;
 };
 

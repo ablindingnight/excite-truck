@@ -51,6 +51,7 @@ public:
     // Unused controller dialog. Would draw the Decide caption with the selection state of the last row.
     virtual void Draw(void) { DrawText(*this, 0x12, 0, 0, "UIOptions:DECIDE", selected); }
 
+    // Unused dialog: 1 on the last controller row, else 0; Draw passes it as the Decide caption's colour.
     int selected;  // offset 0x18
 };
 
@@ -136,11 +137,16 @@ public:
         DrawText(*this, 0xCA, 445, 2, "UIOptions:DISABLE", off);
     }
 
+    // Unused dialog: "uifnt_o.gtx", held while the row exists; Draw never uses it.
     GTextFont* font;      // offset 0x18
+    // Unused dialog: 1 on the current row, else 0; Draw passes it as the row caption's colour.
     int selected;  // offset 0x1C
+    // Unused dialog: the row, 2 * pad (rumble) or 2 * pad + 1 (speaker), matched with gControllerRow.
     int index;     // offset 0x20
     int pad;       // offset 0x24 (the controller)
+    // Unused dialog: the Enable/Disable switch, synced on Load, flipped by left/right, written by Save.
     bool value;    // offset 0x28
+    // Unused dialog: set on the current row; only then do left and right change value.
     bool focused;  // offset 0x29
 };
 
@@ -192,6 +198,7 @@ public:
         OptionItem::Update();
     }
 
+    // Unused dialog: start of the 0.5 s test rumble, in seconds; -1000 until rumble is switched on.
     f32 start;  // offset 0x2C
 };
 
@@ -256,6 +263,7 @@ public:
         OptionItem::Update();
     }
 
+    // Unused dialog: set when Key switches the speaker on; Update then plays the test sound once.
     bool changed;  // offset 0x2A
     u32 mask;      // offset 0x2C
     GameSound* sound;  // offset 0x30
