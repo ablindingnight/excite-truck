@@ -33,6 +33,7 @@ struct CornerBlock {
         next = 0;
     }
     CornerBlock* next;    // offset 0x0
+    // Corners taken from this block; AllocateCornerFromPool starts a new block at 64.
     s32 count;            // offset 0x4
     Corner corners[64];   // offset 0x8
 };
@@ -51,6 +52,7 @@ struct CornerPool {
             head = next;
         }
     }
+    // Newest block, the one corners are taken from; older ones follow by next.
     CornerBlock* head;  // offset 0x0
     const char* name;   // offset 0x4
 };

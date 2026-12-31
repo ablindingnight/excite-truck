@@ -79,26 +79,36 @@ int ShowCreditsPage(ValueNode* node);
 
 
 struct CreditTextDescFields {
+    // Art set file of this spray; each new glyph takes one of its pictures at random.
     const char* resource;
+    // Spawn picks each glyph's direction (radians) and speed from these two ranges.
     f32 angleMin, angleMax, speedMin, speedMax;
+    // X and Y pull added to glyph velocity per second, then the range Spawn picks spin rates (rad/s) from.
     f32 accelerationX, accelerationY, spinMin, spinMax;
+    // Most glyphs this spray keeps alive; Spawn adds none while full.
     int capacity;
+    // Added to elapsed on each Spawn call; a glyph appears when elapsed passes 1 (one per call at most).
     f32 emissionRate;
+    // Glyph life and fade-in time in seconds, then art scale at birth and how much it grows over the life.
     f32 lifetime, fadeTime, size, sizeDelta;
 };
 struct CreditGlyphFields {
     ValPoint position;
     ValPoint velocity;
+    // Draw rotation and its turn rate (radians), then the seconds of life left.
     f32 angle, angularVelocity, remaining;
+    // Index of the art set picture this glyph draws, picked at random by Spawn.
     u32 glyph;
 };
 struct CreditFontGroupFields {
     CreditFontGroupFields(const CreditTextDescFields& d);
     ~CreditFontGroupFields();
     void Spawn(const ValPoint& position);
+    // The spray's settings, copied from gCreditsFire or gCreditsSmoke.
     CreditTextDescFields desc;
     gArtSet* resource;
     DynamicSimpleArray<CreditGlyphFields> glyphs;
+    // Cached 1/lifetime, 255/lifetime and 1/fadeTime; elapsed counts up by emissionRate to the next glyph.
     f32 inverse_lifetime, lifetime_alpha_scale, inverse_fade_time, elapsed;
 };
 // The credits' menu states: menu items of type 5 point at one. Their declaration order matters.
@@ -110,7 +120,9 @@ public:
     virtual void Enter(void);
     virtual void Update(void);
 
+    // Start-up delay, 0.5 s counted down; text time runs once it reaches 0.
     f32 value;   // offset 0x18
+    // Page hold time left; at 0 Update finishes the page. Typing fire text and the key enabler restart it.
     f32 saved;   // offset 0x1C
     f32 result;  // offset 0x20: seconds since the fade finished
 };
@@ -135,6 +147,7 @@ public:
     virtual void Draw(void);
     void Set(int style, const char* src_text, f32 delay);
 
+    // UI style Draw measures, aligns and draws the text with.
     int style_id;    // offset 0x18
     char text[150];  // offset 0x1C
     int length;      // offset 0xB4
@@ -152,7 +165,9 @@ public:
     virtual void Exit(void);
     void Set(f32 v);
 
+    // Unused: the hold time Enter would install (no credits page adds this control).
     f32 value;  // offset 0x18
+    // Unused: the hold time Enter replaces and Exit puts back.
     f32 saved;  // offset 0x1C
 };
 
@@ -165,8 +180,11 @@ public:
     virtual void Update(void);
     void SetDuration(f32 duration_seconds);
 
+    // Seconds left until keys unlock, counted down by Update.
     f32 remaining;  // offset 0x18
+    // Delay from the page's allow_keys item; Enter copies it into remaining.
     f32 duration;   // offset 0x1C
+    // Set once remaining has run out; CanSkipCredits then allows skipping.
     u8 done;        // offset 0x20
 };
 

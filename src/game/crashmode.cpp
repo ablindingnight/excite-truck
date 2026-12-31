@@ -50,18 +50,27 @@ class CrashMode;
 extern CrashMode* gCrashMode;
 
 struct CrashState {
+    // Boost meter: 0.15 at the crash, +0.1 per throttle press in one-player races, full at 0.9; DrawGauge draws it.
     f32 pump;      // offset 0x0
     f32 time;      // offset 0x4: when the boost (or the timeout) happened
+    // Set when the meter fills; the respawn then gives a 4.5 s boost.
     u8 boosted;    // offset 0x8
+    // Seconds this crash has run; past gMinCrashScoreTime the crash score is picked (not in kEventZone events).
     f32 elapsed;   // offset 0xC
+    // Crash score tally: set from speed at the crash, then speed and spin add to it until scored.
     f32 damage;    // offset 0x10
+    // Set once the score is picked (and awarded, if any); the tally then stops.
     u8 scored;     // offset 0x14
+    // Index of the last scores entry whose thresh the tally passed, or -1.
     s32 score;     // offset 0x18
 };
 
 struct CrashScore {
+    // crash.val damage_thresh: CrashState::damage must exceed it.
     f32 thresh;     // offset 0x0
+    // crash.val's name for the score; copied here and never read.
     char name[32];  // offset 0x4
+    // Amount given to AwardBetaCar for this entry.
     f32 score;      // offset 0x24
 };
 
@@ -115,16 +124,26 @@ public:
     int DrawGauge(int view);
 
     CrashState cars[kRaceCarSlots];      // offset 0x4
+    // "crashlyt.val": the overlay layout of the crash gauge and the whiteout.
     ILayout* layout;         // offset 0xE4
+    // "zonetex.tex": loaded and released, never drawn.
     s32 zoneTex;             // offset 0xE8
+    // "tapbut.tex": art for the tap prompt's arrow, buttons and impact marks.
     s32 tapTex;              // offset 0xEC
+    // "boost1.tex": art of the boost bar.
     s32 boostTex;            // offset 0xF0
+    // "betatex2.tex": loaded and released, never drawn.
     s32 betaTex;             // offset 0xF4
+    // Played when the meter fills, for a player car outside replays.
     Sound2D* boostSnd;       // offset 0xF8
+    // Three "crashpump.sfx" sounds used in turn, one per throttle press (player car, outside replays).
     Sound2D* pumpSnd[3];     // offset 0xFC
     s32 pumpIdx;             // offset 0x108
+    // Played when the window runs out before the meter fills (player car, outside replays).
     Sound2D* failSnd;        // offset 0x10C
+    // The crash_scores entries of crash.val; the shipped file has one (threshold 100, score 1).
     CrashScore scores[4];    // offset 0x110
+    // Entries read into scores; the loader never checks for 4.
     s32 count;               // offset 0x1B0
 };
 }  // namespace

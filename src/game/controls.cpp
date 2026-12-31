@@ -28,11 +28,15 @@
 #include "game/strcopy.h"
 
 struct ControlActionInfoFields {
+    // Row label in the controls table; never shown, as that screen never opens.
     const char* displayName;
+    // Option key the action's binding is stored under.
     const char* key;
 };
 struct ControlActionDescriptorFields {
+    // The action's option key, which FindDefaultControl looks up.
     const char* key;
+    // Binding text ResetControls writes for the action; empty for none.
     const char* defaultValue;
 };
 struct ControlKeyDefaultFields {
@@ -117,6 +121,7 @@ public:
     void HighlightRow(int selectedRow);
     void UnhighlightRow(int selectedRow);
     int controller;     // offset 0x30
+    // Unused screen: the controller's PhysDriver, whose option section Fill reads bindings from.
     PhysDriver* inputConfig;  // offset 0x34
 };
 extern const char* gNothingText;
@@ -151,7 +156,9 @@ public:
     void UpdateControlLabel(void);
     void Step(int direction);
     void GetControlBinding(Binding* out);
+    // Unused popup: input alias index 0 to 20 being shown, or -1 for no binding.
     int selected;
+    // Unused popup: text for the selected input, returned by Current.
     char label[20];
 };
 #ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
