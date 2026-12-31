@@ -36,6 +36,7 @@ struct PartSys;
 
 
 struct ParticleRef {
+    // Set when the definition has this block ("sys_name" and "rotating").
     u8 enabled;  // offset 0x0
     PartSys* sys; // offset 0x4
     u8 rotating; // offset 0x8
@@ -44,24 +45,33 @@ struct ParticleRef {
 struct ChunkRef {
     u8 enabled;    // offset 0x0
     Chunks* sys;   // offset 0x4
+    // Added to the upward velocity of the spawned chunks.
     f32 upwards;   // offset 0x8
 };
 
 // An emitter definition (0x78).
 struct EmitterDef {
     s32 id;            // offset 0x0
+    // k = speedScale * spawn speed; "speed_scale".
     f32 speedScale;    // offset 0x4
+    // Particle count is spew_k + spew_m * k.
     f32 spewK;         // offset 0x8
     f32 spewM;         // offset 0xC
+    // params.pt is pt_k + pt_m * k.
     ValPoint ptK;      // offset 0x10
     ValPoint ptM;      // offset 0x18
+    // v_k + v_m * k: velocity spread; in this and pt, x is used for x and z.
     ValPoint vK;       // offset 0x20
     ValPoint vM;       // offset 0x28
+    // Added to the spawn position.
     RVec3 offset;       // offset 0x30
+    // "v_scale": x scales the spawn velocity's x and z, y its y.
     ValPoint vScale;   // offset 0x3C
+    // Placed emitters only: screen tint, fog_density (0..1) of fogColor at the middle, none past radius.
     f32 radius;        // offset 0x44
     f32 fogDensity;    // offset 0x48
     u32 fogColor;      // offset 0x4C
+    // Event spawns only: spawn this many times, moving by dpos each time; placed emitters spawn once.
     s32 repeat;        // offset 0x50
     RVec3 dpos;         // offset 0x54
     ParticleRef part;  // offset 0x60
@@ -75,12 +85,17 @@ struct EmitterName {
 
 // A placed emitter (0x34).
 struct EmitterInst {
+    // Effect id from its "name"; events and attaching pick emitters by it.
     s32 fx;          // offset 0x0
     RVec3 pos;        // offset 0x4
+    // v, plus its object's movement this frame times kFrameTime.
     RVec3 vel;        // offset 0x10
     RVec3 v;          // offset 0x1C: the "v" key, the emitter's own velocity
+    // The track effect's id, looked up from "sys_name".
     s32 emitter;     // offset 0x28
+    // Ground hint passed to and back from each spawn.
     s16 slot;        // offset 0x2C
+    // "always_on": fires on every unpaused update.
     u8 alwaysOn;     // offset 0x2E
     CollVolume* obj;        // offset 0x30: the physics object it moves with
 };
@@ -90,6 +105,7 @@ struct SpawnParams {
     s32 count;      // offset 0x0
     RVec3 pos;       // offset 0x4
     RVec3 vel;       // offset 0x10
+    // Random spread of position and velocity: x is used for x and z, y for y.
     ValPoint pt;    // offset 0x1C
     ValPoint v;     // offset 0x24
 };

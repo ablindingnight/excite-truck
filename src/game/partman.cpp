@@ -30,11 +30,16 @@
 
 struct Particle {
     Particle(void);
+    // Position and velocity at birth; Integrate moves them by age when drawing.
     ValVec3 pos;     // offset 0x0
     ValVec3 vel;     // offset 0xC
+    // gParticleTime when added.
     f32 birth;       // offset 0x18
+    // Type 0: one of four texture turns.
     u8 rot;          // offset 0x1C
+    // Type 1: the starting animation frame.
     u8 frame;        // offset 0x1D
+    // Type 2: start angle in 1/256 turns, and the spin rate.
     u8 spin;         // offset 0x1E
     f32 angVel;      // offset 0x20
     f32 alphaScale;  // offset 0x24
@@ -99,10 +104,12 @@ struct PartSys : PartParams {
     void DrawRotating(Particle* particle, int n);
     // Allows emission when the accumulator reaches 1 minus FLT_EPSILON and the ring indices differ.
     int CanEmit(void) { return accum >= 1.0f - FLT_EPSILON && head != tail; }
+    // Ring of cap particles, live from head up to tail; head -1 when empty.
     Particle* parts;  // offset 0x8C
     s32 head;         // offset 0x90
     s32 tail;         // offset 0x94
     s32 cap;          // offset 0x98
+    // Gains spewRate each Update; 1 or more allows an emission.
     f32 accum;        // offset 0x9C
     f32 invLife;      // offset 0xA0
     s32 tex;          // offset 0xA4

@@ -37,6 +37,7 @@ class CollShape;
 struct PanelPose : PhobPose {
     s32 model;  // offset 0x34
     s32 part;   // offset 0x38
+    // The body colour, copied from PanelVol::car.
     s32 car;    // offset 0x3C
 };
 
@@ -58,7 +59,9 @@ public:
     CarBody* owner;     // offset 0x1EC
     s32 model;     // offset 0x1F0
     s32 part;      // offset 0x1F4
+    // The owner's body colour (not a car number).
     s32 car;       // offset 0x1F8
+    // f1FC to f210 are set by Init and never read.
     f32 f1FC;      // offset 0x1FC
     f32 f200;      // offset 0x200
     f32 f204;      // offset 0x204
@@ -66,6 +69,7 @@ public:
     f32 f20C;      // offset 0x20C
     f32 f210;      // offset 0x210
     PSysObj* strip; // offset 0x214
+    // When it was shed (-1000 if free); ShedPanel reuses the oldest.
     f32 lastUsed;  // offset 0x218
     s32 org;       // offset 0x21C: corner indices: origin, then two edges
     s32 e0a;       // offset 0x220
@@ -73,7 +77,9 @@ public:
     s32 e1a;       // offset 0x228
     s32 e1b;       // offset 0x22C
     ValMatrix rest;     // offset 0x230: the body relative to the corner frame
+    // The ground point under it, 5 inches up its normal; the strip is stepped with it.
     RVec3 pos;     // offset 0x260
+    // The ground normal, smoothed (9/10 of the old kept each update).
     RVec3 dir;     // offset 0x26C
 };
 

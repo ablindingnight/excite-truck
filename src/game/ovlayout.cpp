@@ -991,8 +991,10 @@ public:
     }
     virtual void Draw(void);
 
+    // Always 0, so the destructor never deletes layout.
     u8 ownsLayout;              // offset 0x4
     ILayout* layout;            // offset 0x8
+    // The node's "text_cmd", "gart_cmd" and "box_cmd" entries.
     DynamicSimpleArray<TextCmd>* texts;   // offset 0xC
     DynamicSimpleArray<GartCmd>* garts;   // offset 0x10
     DynamicSimpleArray<BoxCmd>* boxes;    // offset 0x14
