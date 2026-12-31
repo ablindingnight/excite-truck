@@ -220,6 +220,12 @@ static inline f32 SolverSqrt(f32 v) {
 // 12 substeps. Each one integrates the body under the accumulated force, torque and gravity, then recomputes the
 // forces from controls, driveline, brakes, springs and the tyre contact of each wheel. The force and torque rows are
 // multiplied by 12 on entry and by 0.08333 (about 1/12) on exit.
+// Rows (the enums above) in each substep: the body's position, velocity, spin and quaternion are integrated, its basis
+// is rebuilt from the quaternion, and all are stored first. Force and torque are then cleared, rebuilt from the four
+// wheel contacts (the force also from drag), and stored at the end with suspension travel and speed and wheel angle
+// and rate. Slip and engine rows are updated in place, wheel positions and contact forces are only written, and inverse
+// mass, wheel parameters, controls, brakes and contact planes only read. In a race StepCarBodies reloads position,
+// velocity and spin from the CarBody before each solve.
 void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStart, s16 wheelParamRowStart) {
     MVec4* solverRows = (MVec4*)solverData;
     SolverSlipRow* slipRows = (SolverSlipRow*)solverData;
@@ -589,6 +595,9 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         torqueAccumulatorRow->x = torqueClearValues.x;
         torqueAccumulatorRow->y = torqueClearValues.y;
         torqueAccumulatorRow->z = torqueClearValues.z;
+        // The body rows now hold this substep's final state. The force and torque just cleared are rebuilt below for
+        // the next substep. Per-wheel values hold front left, front right, rear left, rear right in x, y, z, w; body
+        // force, torque and velocity are world x, y, z; each clutch, engine or limit value uses one lane (x, y or w).
         SolverVector contactFullStepDuration;
         SolverVector contactSubstepFraction;
         SolverVector contactSubstepDuration;
@@ -921,6 +930,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         SolverEngineRow* engineStateRow = (SolverEngineRow*)&solverRows[contactRowBase + kEngineStateRow];
         engineSpeedInput.x = engineStateRow->angularSpeed;
         engineSpeed.x = engineSpeedInput.x;
+        // Sum of the four wheel lanes: rotate, add neighbours, then add two of the pairs.
         wheelReductionRotation.x = drivelineSpeedPartsCopy.y;
         wheelReductionRotation.y = drivelineSpeedPartsCopy.z;
         wheelReductionRotation.z = drivelineSpeedPartsCopy.w;
@@ -1195,6 +1205,8 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         suspensionForce.z = dampedSuspensionForces.z;
         suspensionForce.w = dampedSuspensionForces.w;
         // Add bump-stop compression forces and left-right axle sway bar reactions.
+        // Sway x comes from front right minus front left travel and z from rear right minus rear left (y and w go
+        // unused); each axle's two wheels get equal and opposite forces.
         SolverWheelRow* bumpStopHeightsRow = (SolverWheelRow*)&solverRows[wheelParamRowBase + kBumpStopHeightsRow];
         bumpStopHeightInput.x = bumpStopHeightsRow->frontLeft;
         bumpStopHeightInput.y = bumpStopHeightsRow->frontRight;
@@ -1268,6 +1280,9 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         suspensionForce.y = swaySubtractedForceY.y;
         swaySubtractedForceW.w -= swayForceCopy.z;
         suspensionForce.w = swaySubtractedForceW.w;
+        // One wheel per pass, always in lane x: at the end of each pass the per-wheel vectors turn one lane (y to x,
+        // z to y, w to z, x to w), so after four passes they are back in front left, front right, rear left, rear right
+        // order. The per-wheel rows are stepped by one instead. One tyre fit row serves all four wheels.
         wheelAnchorRowIndex = wheelParamRowStart + kWheelAnchorRow;
         contactNormalRowIndex = contactRowStart + kContactNormalRow;
         contactReferenceRowIndex = contactRowStart + kContactReferenceRow;
@@ -1882,6 +1897,9 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
     forceAccumulatorRow->Set(forceAccumulatorOutput);
     torqueAccumulatorRow->Set(torqueAccumulatorOutput);
     }
+        // The rows keep the last substep's force (drag and wheel contacts) and torque (wheel contacts), divided here so
+        // that the next call's 12x gives them back about unchanged. A force or torque StepCarBodies adds in between is
+        // multiplied by 12 but acts only in the first substep: the same impulse as applying it over a whole step.
         // The game takes the row numbers as unsigned here and works out each row's address again.
         f32 rowScale = kSolverSubstepFraction;
         SCALE_ROW_XYZ_ASSIGN(solverRows[(u32)forceRowIndex], solverRows[(u32)forceRowIndex],
