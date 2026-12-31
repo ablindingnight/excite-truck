@@ -24,6 +24,7 @@
 #include "game/mathutil.h"
 #include <math.h>
 struct UIStyleRecordFields {
+    // The style's .gtx font, or 0 without one; the style width, height, cursor and draw code use it.
     GTextFont* TextFont(void) const { return text_font; }
     u8 active; // 1 while the slot is in use.
     // Unused: only ever null (InitUIStyle and the zeroed default), so every bitmap_font branch is dead.
@@ -153,6 +154,7 @@ void InitUIStyles(void) {
     LoadUIStyleTable();
 }
 
+// Frees the UI styles (FreeUIStyles); UIEndMode calls it.
 void UIStyleEnd(void) {FreeUIStyles();}
 
 // Checks for .img anywhere in the name, case sensitively. No shipped UI style takes the image branch.
@@ -203,6 +205,7 @@ void ReleaseUIStyleRecord(int i) {
     s->active = 0;
 }
 
+// The style's alignment flags; MutableMulti::Draw and CreditsFireText::Draw read them.
 int GetUIStyleFlags(int i) {return GetUIStyle(i)->alignment_flags;}
 
 // Width of one line of text in the style's font at the style's scale; 0 without a text font.
@@ -799,6 +802,7 @@ void FreeUIStyles(void) {
     }
 }
 
+// Style record i of gUIStyles, unchecked; the style queries and draws in this file look styles up with it.
 UIStyleRecordFields* GetUIStyle(int i) {return &gUIStyles[i];}
 
 // A style height under 1 means "native font size"; otherwise the font is scaled to that height.

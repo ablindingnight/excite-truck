@@ -33,6 +33,7 @@ public:
             }
         }
     }
+    // Unused: only the units menu makes one, and only RunOptionsScreen, which nothing calls, opens it. Does nothing.
     virtual ~ValueMulti(void) {}
     // Steps back with wraparound and writes the unit value. With MPH and KPH this toggles the choice.
     virtual void Prev(void) {
@@ -44,7 +45,9 @@ public:
         index = (index + 1) % count;
         *out = values[index];
     }
+    // Unused: only the units menu makes one, and nothing opens it in the game. The shown unit's label.
     virtual const char* Current(void) { return labels[index]; }
+    // Unused: nothing calls it, and the units menu is never opened. The shown unit's value.
     virtual int Value(void) { return values[index]; }
 
     // Unused: the shown entry (MPH 0, KPH 1); only the uncalled RunOptionsScreen opens the units menu.

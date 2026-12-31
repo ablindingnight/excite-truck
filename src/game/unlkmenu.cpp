@@ -127,6 +127,7 @@ public:
 }  // namespace
 
 
+// Unused: only the unlock menu's Escape key uses it, and only RunOptionsScreen opens that menu. Calls AdvanceMenu.
 int UnlockMenuForward(int) { return AdvanceMenu(); }
 
 // Build the rating caption from the title buffer and its capacity.
@@ -153,6 +154,7 @@ void ShowUnlockMenu(void) {
 // Loads the car classes (for the class names) while the menu is up.
 void UnlockList::Enter(void) { LoadCarClassFile(); }
 
+// Unused: only the unlock menu makes an UnlockList, and nothing opens it in the game. Frees the car class file.
 void UnlockList::Exit(void) { FreeCarClassFile(); }
 
 // Up and down move the first shown row by one (and note the time for the arrow flash), kept between 0 and count - 3

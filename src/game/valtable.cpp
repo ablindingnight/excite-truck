@@ -31,6 +31,7 @@ class ValueFile;
 class ValueNodeImpl : public ValueNode {
 public:
 public:
+    // Clears parent; the base constructor of the file nodes and the static empty node.
     ValueNodeImpl(void) { parent = 0; }
     // The name, without the 6 character prefix when it starts with '$'.
     virtual const char* GetName(void) {
@@ -40,6 +41,7 @@ public:
         }
         return n;
     }
+    // Does nothing; base destructor of the file nodes and the static empty node.
     virtual ~ValueNodeImpl(void) {}
 
     // Searches this table, then the parents.
@@ -72,7 +74,9 @@ public:
         return 0;
     }
     virtual const char* GetValue(const char* key);
+    // atoi of the key's value (a missing key is fatal); GetInt and 62 direct calls read ints with it.
     virtual s32 GetIntValue(const char* key) { return atoi(GetValue(key)); }
+    // atof of the key's value (a missing key is fatal); the defaulted GetFloat and over 200 direct calls use it.
     virtual f32 GetFloat(const char* key) { return atof(GetValue(key)); }
     // True for "yes" or "true", ignoring case.
     virtual s32 GetBoolValue(const char* key) {
@@ -170,6 +174,7 @@ public:
         }
         return 0;
     }
+    // The key's vector if the node or a parent has it, else def; 23 calls read vectors with defaults through it.
     virtual ValVec3 GetVec3Or(const char* key, ValVec3 def) { return Has(key) ? GetVec3(key) : def; }
     // Reads a local or inherited point, using the caller's default only when the key is absent.
     virtual ValPoint GetPointOr(const char* key, ValPoint def) {
@@ -179,9 +184,11 @@ public:
     virtual ValMatrix GetMatrixOr(const char* key, const ValMatrix& def) {
         return Has(key) ? GetMatrix(key) : def;
     }
+    // Unused: nothing calls it. The key's base64 float if present, else def.
     virtual f32 GetRealOr(const char* key, f32 def) { return Has(key) ? GetReal(key) : def; }
     // Const reads of pair i.
     const char* Key(int i) const { return pairs[i].key; }
+    // Pair i's value; GetChildAt and the file node checksum read it.
     const char* Value(int i) const { return pairs[i].value; }
     // Node name from the file; GetName drops the 6-char "$NNNN$" prefix of a name starting with "$".
     const char* name;          // offset 0x4
@@ -209,6 +216,7 @@ inline const char* ValueNodeImpl::GetValue(const char* key) {
 class ValueFileNode : public ValueNodeImpl {
 public:
     ValueFileNode(ValueFile* base);
+    // Unused: nothing deletes a file node; they sit in the file data, which FreeValueTable releases. Does nothing.
     virtual ~ValueFileNode(void) {}
     // ValueFile includes this node in its checksum. Each character contributes
     // its value plus one constant for keys or another for values.
@@ -241,6 +249,7 @@ public:
         parent = 0;
         file = 0;
     }
+    // Does nothing; the destructor of GetEmptyValueNode's static empty node.
     virtual ~ValueNodeStatic(void) {}
 };
 
@@ -323,6 +332,7 @@ public:
         }
         return h;
     }
+    // Unused: nothing deletes a value file; FreeValueTable releases its resource memory instead. Does nothing.
     virtual ~ValueFile(void) {}
 
 
@@ -357,10 +367,13 @@ ValueTable* LoadValueTableFile(const char* name, int quiet) {
     return f;
 }
 
+// Loads a value table, a missing file being fatal; 48 calls across src/game and caricontable.h.
 ValueTable* LoadValueTable(const char* name) { return LoadValueTableFile(name, 0); }
 
+// Loads a value table or returns 0 when the file is missing; 48 uses, LoadTableWithLoader's two among them.
 ValueTable* TryLoadValueTable(const char* name) { return LoadValueTableFile(name, 1); }
 
+// Releases a value table's resource (ReleaseResource); 99 calls across src/game and caricontable.h.
 void FreeValueTable(ValueTable* table) { ReleaseResource(table); }
 
 // Always returns a null table. The non-PC warning goes to DebugPrint, which produces no output here.

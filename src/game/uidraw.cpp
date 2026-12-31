@@ -343,6 +343,7 @@ void WrapPairToRange(f32* a, f32* b, f32 lo, f32 hi, f32 range) {
 // Stripped from ET; only its constant remains.
 f32 UIDrawStrippedRamp(void) { return 0.25f; }
 
+// Unused: both callers test gUIStrippedOverlayEnabled, which is never set. Does nothing.
 void UIDrawStrippedOverlay(void) {}
 
 // Restarts the shared UI pulse at time t, so the pulse cycle begins from this moment.
@@ -399,6 +400,7 @@ f32 GetUIPulse(int real) {
     return GetUIPulseAt(GetElapsedSeconds(), 2.0f);
 }
 
+// Gives the menu highlight color 0xFFFFCA44; GetUIPulseGlow and LevelNode::Draw (challenge path) use it.
 void GetUIHighlightColor(u32* color) { *color = 0xFFFFCA44; }
 
 
@@ -412,6 +414,7 @@ void GetUIPulseGlow(u8* alpha, f32* grow, u32* color, int real) {
     GetUIHighlightColor(color);
 }
 
+// Sets gUIPulseEnabled (off makes GetUIPulse 1); RenderWidgetWindows clears it for inactive windows, then sets it.
 void SetUIPulseEnabled(int on) { gUIPulseEnabled = on; }
 
 

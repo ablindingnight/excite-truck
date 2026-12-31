@@ -117,10 +117,14 @@ int SetFogEnabled(int on) {
     return old;
 }
 
+// Sets up n glare streak sets (InitGlareStreaks); WorldBeginCommon (1) and UpdateWorld (one per view) call it.
 void VidInitGlare(int n) { InitGlareStreaks(n); }
 
+// Sets view i's glare power (SetGlarePower); DrawWorldView calls it for each drawn view.
 void VidSetGlarePower(int i, f32 power) { SetGlarePower(i, power); }
 
+// Ignores both arguments and calls the empty SetGlareForJumpCam, so does nothing; the jump camera calls it.
 void SetJumpCamGlare(int, int) { SetGlareForJumpCam(); }
 
+// Clears the glare streaks (ClearGlareStreaks); WorldEndCommon calls it.
 void VidClearGlare(void) { ClearGlareStreaks(); }

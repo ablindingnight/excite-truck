@@ -40,14 +40,19 @@ ValueNode* gUMatGlobalParams;  // global_parameters
 FixedSimpleArray<ValueTable*, 16> gUMatTables;
 FixedSimpleArray<UMat, 16> gUMats;
 
+// Loads an optional road texture (LoadOptionalTexture); InitUMatFromNode loads the four road textures with it.
 s32 LoadUMatRoadTexture(const char* name) { return LoadOptionalTexture(name); }
 
+// Forgets a road texture (ForgetOptionalTexture); FreeUMats calls it per road slot (UMat::Free has no caller).
 void ForgetRoadTexture(s32* tex) { ForgetOptionalTexture(tex); }
 
+// True for an "include" node; LoadMaterialTable tests each node. No shipped umat.val has one.
 int IsIncludeDirective(ValueNode* node) { return !strcasecmp("include", node->GetName()); }
 
+// True for the "global_parameters" node; LoadMaterialTable keeps the first as gUMatGlobalParams.
 int IsGlobalParametersNode(ValueNode* node) { return !strcasecmp("global_parameters", node->GetName()); }
 
+// True for an "unified_material_set" node; LoadUMats makes a material set from each.
 int IsUnifiedMaterialSet(ValueNode* node) { return !strcasecmp("unified_material_set", node->GetName()); }
 
 
@@ -70,6 +75,7 @@ void LoadMaterialTable(const char* name) {
     }
 }
 
+// Calls loader on name; LoadMaterialTable and LoadTreeClassData load their tables with TryLoadValueTable through it.
 ValueTable* LoadTableWithLoader(TableLoader loader, const char* name) { return loader(name); }
 
 // Fills one set from its node: name, ground material and set placer, four road textures (road_tex1 to road_tex4, each
@@ -142,4 +148,5 @@ void LoadUMats(void) {
 // Set i, wrapped by the number of sets.
 UMat* GetUMat(u32 i) { return &gUMats[i % gUMats.count]; }
 
+// The global_parameters node (an empty node when no umat.val has one); ground, crystal mode and road scale read it.
 ValueNode* GetUMatGlobalParams(void) { return gUMatGlobalParams; }

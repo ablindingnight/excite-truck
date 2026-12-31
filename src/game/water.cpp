@@ -325,8 +325,10 @@ void FreeWaterSystems(void) {
     }
 }
 
+// Does nothing; base destructor of WaterSystem, which CreateWaterSystem and FreeWaterSystems delete.
 inline WaterBase::~WaterBase(void) {}
 
+// Always 1: it tests the gWaterSystems array (never null), not a system; 11 calls in car, sound, trail and pool code.
 int HasWater(void) { return gWaterSystems != 0; }
 
 // DrawWorldView draws the current view's water with fog off, then
@@ -341,6 +343,7 @@ void DrawWater(void) {
     DrawSurfWaves();
 }
 
+// The water surface height from LoadWaterGraphicsSettings; car bodies, car sounds, trails and splashes read it.
 f32 GetWaterHeight(void) { return gWaterHeight; }
 
 // Passes the camera and field of view to Reflect if the current view has a water system.
@@ -372,6 +375,7 @@ EnvBase* CreateWaterEnvMap(void) {
     return e;
 }
 
+// Does nothing; base destructor of WaterEnvMap, which ~WaterSystem deletes.
 inline EnvBase::~EnvBase(void) {}
 
 // Stores the model load result if the resource exists, or -1 otherwise.
@@ -504,8 +508,10 @@ WaterEnvMap::~WaterEnvMap(void) {
     }
 }
 
+// Copies a 3x3 rotation; WaterEnvMap::RenderFaces copies each skybox face's rotation with it.
 inline void CopySkyboxRotation(Mat3* out, const Mat3* in) { *out = *in; }
 
+// Does nothing, leaving the field of view as it is; WaterEnvMap::RenderFaces calls it.
 inline void AdjustEnvMapFov(f32* fov) {}
 
 // Draws the skybox's sun texture (when it has one) as a white quad 0.6 * scale across at depth 0.9 * scale, from
@@ -814,10 +820,13 @@ void WaterSystem::Draw(void) {
     EndTexturedDraw();
 }
 
+// The reflection render target; WaterSystem::Draw draws the water with it.
 s32 WaterEnvMap::Target(void) { return target; }
 
+// Field of view widening (1.5 with two views, else 1); WaterSystem::Draw divides by it.
 f32 WaterEnvMap::Scale(void) { return scale; }
 
+// Always 1, so CreateWaterEnvMap never deletes the map it makes.
 int WaterEnvMap::IsValid(void) { return 1; }
 
 // Unused environment type. Forgets the texture unless its handle is -2. Water uses WaterEnvMap.
@@ -827,12 +836,17 @@ TexEnv::~TexEnv(void) {
     }
 }
 
+// Unused: nothing makes a TexEnv. Draws nothing.
 void TexEnv::Render(const ValMatrix* cam, f32 fov) {}
 
+// Unused: nothing makes a TexEnv. Returns tex.
 s32 TexEnv::Target(void) { return tex; }
 
+// Unused: nothing makes a TexEnv. Returns 1.
 f32 TexEnv::Scale(void) { return 1.0f; }
 
+// Unused: nothing makes a TexEnv. Returns 1.
 int TexEnv::IsValid(void) { return 1; }
 
+// valid: 1 only when gen_water.tex exists; CreateWaterSystem deletes a system without it.
 int WaterSystem::IsValid(void) { return valid; }

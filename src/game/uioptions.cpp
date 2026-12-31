@@ -60,6 +60,7 @@ int AreSpecialIconsUnlocked(void);
 
 // The options values behind the universal page, with the values on entry.
 struct OptValues {
+    // Does nothing; sCur and sSaved, the options page's current and entry values, are the only objects.
     OptValues(void) {}
     // Display type from GetDisplayType; the "cvideo" list never changes it, so SetDisplayType never runs here.
     s32 aspect;     // offset 0x0
@@ -111,6 +112,7 @@ public:
         ReleaseGTextFont(font);
         font = 0;
     }
+    // Draws nothing, so the cvideo control is blank; UICustom::Draw calls it on the options page.
     virtual void Draw(void) {}
     // Unused previous choice. Wraps zero to the last entry, otherwise steps back, and sets the unread dirty flag.
     virtual void Prev(void) {
@@ -122,8 +124,11 @@ public:
         dirty = 1;
         *value = (*value + 1) % count;
     }
+    // Unused: VideoList's own slot, and nothing calls it. True above the first label.
     virtual int HasPrev(void) { return *value > 0; }
+    // Unused: VideoList's own slot, and nothing calls it. True below the last label.
     virtual int HasNext(void) { return *value < count - 1; }
+    // Unused: VideoList's own slot, and nothing calls it. Gives the selected label.
     virtual const char* Get(void) { return strs[*value]; }
 
     // Unused: the labels (Display:STANDARD, Display:WIDESCREEN); only Get reads them, and nothing calls it.
@@ -160,11 +165,17 @@ public:
         } while (label);
         value = selection;
     }
+    // Frees the label array; runs as ShowOptionsMenu returns, for its audio and icon set lists.
     virtual ~ChoiceList(void) { delete[] strs; }
+    // Steps back one choice, wrapping 0 to the last; MutableMulti's Left key calls it on the icon set row.
     virtual void Prev(void) { *value = (count + *value - 1) % count; }
+    // Steps to the next choice, wrapping at count; MutableMulti's Right key calls it on the icon set row.
     virtual void Next(void) { *value = (*value + 1) % count; }
+    // True above the first choice; MutableMulti asks it before a Left step and to draw the left arrow.
     virtual int HasPrevious(void) { return *value > 0; }
+    // True below the last choice; MutableMulti asks it before a Right step and to draw the right arrow.
     virtual int HasNext(void) { return *value < count - 1; }
+    // The selected label; MutableMulti shows and measures it on the icon set row.
     virtual const char* Current(void) { return strs[*value]; }
 
     // The labels up to the null; Current gives the selected one.
@@ -198,14 +209,23 @@ public:
         total = count;
         value = selection;
     }
+    // Frees the label array; runs as ShowOptionsMenu returns.
     virtual ~ChoiceListVar(void) { delete[] strs; }
+    // Steps back one music mode, wrapping 0 to the last shown; MutableMulti's Left key on the audio row calls it.
     virtual void Prev(void) { *value = (count + *value - 1) % count; }
+    // Steps to the next music mode, wrapping at the shown count; MutableMulti's Right key on the audio row calls it.
     virtual void Next(void) { *value = (*value + 1) % count; }
+    // True above the first music mode; MutableMulti asks it before a Left step and to draw the left arrow.
     virtual int HasPrevious(void) { return *value > 0; }
+    // True below the last shown music mode; MutableMulti asks it before a Right step and to draw the right arrow.
     virtual int HasNext(void) { return *value < count - 1; }
+    // The selected music mode's label; MutableMulti shows and measures it on the audio row.
     virtual const char* Current(void) { return strs[*value]; }
+    // Sets how many music modes show (3 per-event, else 2); TrackCaption::Enter calls it.
     virtual void SetCount(s32 n) { count = n; }
+    // Writes the selected music mode; TrackCaption sets it at Enter, when MP3 tracks appear and while there are none.
     virtual void Set(s32 v) { *value = v; }
+    // Unused: nothing calls it (TrackCaption only uses SetCount and Set). Returns the selected mode.
     virtual s32 Value(void) { return *value; }
 
     // The three track music labels (default, random, customized); Current gives the selected one.
@@ -226,6 +246,7 @@ public:
         sel = 0;
         armed = 0;
     }
+    // Sets f18 to -1, which nothing reads; UICustom::Open calls it as the options page opens.
     virtual void Enter(void) { f18 = -1; }
     // Arms the erase button on menu item 4. Entering or leaving that
     // item updates the pulse and the selection together.
@@ -260,6 +281,7 @@ public:
     virtual void Draw(void) {
         DrawText(*this, 0xCB, 0, 0, "UIOptions:ERASEDATA", sel);
     }
+    // Whether the cursor is on the erase row; the three option captions and UpdateOptionsScreen ask it.
     virtual int Armed(void) { return armed; }
 
     // Only set to -1 at Enter; never read.
@@ -278,11 +300,17 @@ EraseButton* gEraseButton;
 // The music/sound/icon caption widgets share this base.
 class OptCaption : public UICustomControl {
 public:
+    // Starts sel at 0; the base constructor of the effects, music and icon captions ShowOptionsMenu builds.
     OptCaption(void) { sel = 0; }
+    // Does nothing; UICustom::Open calls it for the effects and music captions (IconCaption has its own).
     virtual void Enter(void) {}
+    // Does nothing; UICustom::Close calls it for the effects, music and icon captions.
     virtual void Exit(void) {}
+    // Unused: the effects, music and icon captions all override it, and no plain OptCaption is made. Does nothing.
     virtual void Update(void) {}
+    // Unused: the effects, music and icon captions all override it, and no plain OptCaption is made. Draws nothing.
     virtual void Draw(void) {}
+    // Leaves every key unhandled (0); UICustom::HandleKey asks it for the effects, music and icon captions.
     virtual int Key(int key) { return 0; }
 
     // Text state for Draw: 1 while the cursor is on the caption's row, else 0; left as it was while Erase is armed.
@@ -335,6 +363,7 @@ public:
 
 class IconCaption : public OptCaption {
 public:
+    // Starts special at 0, which nothing changes; ShowOptionsMenu makes the one icon caption.
     IconCaption(void) { special = 0; }
     // On opening Options, the icon group is visible and enabled if
     // special icons are unlocked or the caption's special flag is set.
@@ -389,7 +418,9 @@ public:
         }
         list->Set(m);
     }
+    // Does nothing; UICustom::Close calls it for the race music caption.
     virtual void Exit(void) {}
+    // Leaves every key unhandled (0); UICustom::HandleKey asks it for the race music caption.
     virtual int Key(int key) { return 0; }
     // HasMp3Tracks returns 0 or 1. With no tracks, this sets the list to all off, moves selection from row 2
     // to row 1 if needed, disables the audio group and uses caption style 4. With tracks, it enables the
@@ -447,6 +478,7 @@ public:
         gCreditsPrompt = this;
         unlocked = IsCareerPathPassed(1);
     }
+    // Clears gCreditsPrompt, so CanOpen refuses again; runs as ShowOptionsMenu returns.
     virtual ~CreditsPrompt(void) { gCreditsPrompt = 0; }
     // Shows the credits prompt if the saved career path check passed and hides it otherwise.
     virtual void Enter(void) {
@@ -468,6 +500,7 @@ public:
     bool unlocked;  // offset 0x18
 };
 
+// True once challenge path 1 is done; IconCaption::Enter then shows and enables the icon set row.
 int AreSpecialIconsUnlocked(void) { return IsChallengePathDone(1) != 0; }
 
 // Shows the yes/no dialog for erasing the current slot (titled with its name, text "UIOptions:CONFIRM_ERASE_BODY"),
@@ -493,8 +526,10 @@ int ConfirmEraseBody(int unused) {
     return r;
 }
 
+// Unused: only RunOptionsScreen lists it, and nothing calls that. Saves the menu row in gOptionsMenuIndex.
 void SaveOptionsMenuIndex(struct Window*) { gOptionsMenuIndex = UIGetMenuIndex(); }
 
+// Unused: only RunOptionsScreen lists it, and nothing calls that. Restores the row saved in gOptionsMenuIndex.
 void RestoreOptionsMenuIndex(void) { UISetMenuIndex(gOptionsMenuIndex); }
 
 // Opens separate sound, display and control menus. No game source calls

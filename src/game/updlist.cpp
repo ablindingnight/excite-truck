@@ -11,6 +11,7 @@
 static Updatable* gUpdateList[16];
 s32 gUpdateListCount;
 
+// Empties the update list (count 0) without deleting; InitializeRacePhysics calls it.
 void ClearUpdateList(void) { gUpdateListCount = 0; }
 
 // Deletes updatables in reverse registration order and resets the list count to zero.
@@ -21,8 +22,10 @@ void DeleteAllUpdatables(void) {
     gUpdateListCount = 0;
 }
 
+// Appends an updatable to gUpdateList, unchecked; every Updatable's constructor calls it.
 void RegisterUpdatable(Updatable* updatable) { gUpdateList[gUpdateListCount++] = updatable; }
 
+// Drops the list count by one without looking for the updatable; ~Updatable calls it.
 void DecrementUpdatableCount(Updatable* updatable) { gUpdateListCount--; }
 
 // Calls Init on the update list from index zero up, checking the current count each time.

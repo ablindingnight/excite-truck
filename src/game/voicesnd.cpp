@@ -39,8 +39,11 @@ class VoiceSound;
 class VoiceSoundMixer : public Mixer {
 public:
     VoiceSoundMixer(void);
+    // Unused: nothing calls the mixer's vf3C slot. Does nothing.
     virtual void vf3C(void) {}
+    // Does nothing; ShutdownMixer deletes the voice mixer with the rest of the mixer list.
     virtual ~VoiceSoundMixer(void) {}
+    // Returns "Voice Mixer"; AddSoundMixer tests it for the bogus Dream name, and sound startup prints it silently.
     virtual const char* Name(void) { return "Voice Mixer"; }
     // Reports pan support with hasPan set to 0x20 and both noPositional and has3D cleared.
     virtual MixerCaps* Caps(void) {
@@ -59,7 +62,9 @@ public:
     virtual void CacheSample(const char* package, const char* sample);
     virtual void LoadPackage(const char* package);
     virtual void ReleaseSamples(void);
+    // Unused: nothing calls the mixer's vf40 slot. Calls the empty fn_802E5824.
     virtual void vf40(void) { fn_802E5824(); }
+    // Unused: nothing calls the mixer's vf44 slot. Calls the empty fn_802E5828.
     virtual void vf44(void) { fn_802E5828(); }
     void FreeSlot(Sound* s, int slot);
 
@@ -80,6 +85,7 @@ public:
     VoiceSound(const char* name, int slot, u8 unscaled);
     virtual ~VoiceSound(void);
     virtual int IsValid(void);
+    // Deletes the voice; SoundManager::ReleaseSound calls it as ~GameSound lets its device sound go.
     virtual void Destroy(void) { delete this; }
     // Clears the loop flag and calls Begin to request one-shot playback.
     virtual void Play(void) {
@@ -141,18 +147,31 @@ public:
             }
         }
     }
+    // Stores the pitch for the voice update; GameSound::Update and the Sound3D Doppler mix set it.
     virtual void SetPitch(f32 v) { pitch = v; }
+    // Stores the volume before sample and effects scaling; GameSound::Update and Sound3D::Update (its gain) set it.
     virtual void SetVolume(f32 v) { volume = v; }
+    // Returns 0, so Sound3D::Update mixes gain, pan, depth and Doppler itself and never calls Set3D.
     virtual int Has3D(void) { return 0; }
+    // Stores the pan (-1 left to 1 right); Sound2D::Update and the Sound3D mix set it.
     virtual void SetPan(f32 v) { pan = v; }
+    // Stores the surround depth; Sound2D::Update and the Sound3D mix set it.
     virtual void SetDepth(f32 v) { depth = v; }
+    // Stores effect parameter 0; GameSound::Apply sends it when flagged (the constructor and SetParam0 flag it).
     virtual void SetParam0(f32 v) { param0 = v; }
+    // Stores effect parameter 1; GameSound::Apply sends it at most once, as only the constructor flags it.
     virtual void SetParam1(f32 v) { param1 = v; }
+    // Stores effect parameter 2; GameSound::Apply sends it at most once, as only the constructor flags it.
     virtual void SetParam2(f32 v) { param2 = v; }
+    // Stores the Wii Remote speaker mask; GameSound::Update sends it after each SetMask.
     virtual void SetRemotes(u32 mask) { remote_mask = mask; }
+    // Unused: Sound3D::Update calls it only when Has3D, which is 0 here. Would stop the game (GamePanic).
     virtual void Set3D(const ValVec3* vel, const ValVec3* pos) { GamePanic("SndVoice::Set3D"); }
+    // The sample's length in seconds; the Sound2D and Sound3D constructors copy it into their unread length.
     virtual f32 GetLength(void) { return length; }
+    // Unused: nothing calls a sound's vf58 slot. Does nothing.
     virtual void vf58(void) {}
+    // Unused: GameSound passes on its event only when nonzero, and the event is always 0. Does nothing.
     virtual void Event(s32* ev) {}
 
     // Frees each live voice handle and clears its slot, starting with
@@ -323,6 +342,7 @@ s32 GetSoundSampleCount(void) {
     return gSoundSampleCount;
 }
 
+// Unused: only the sound dashboard (game mode 10, never selected) asks. Sample i of gSoundSamples.
 SoundSample* GetSoundSample(int i) { return &gSoundSamples[i]; }
 
 // Voices are 0x54-byte blocks from a shared pool, created on first use and deleted with its last block.
@@ -404,8 +424,10 @@ void VoiceSoundMixer::LoadSamples(const char* name) {
     LoadSpuSampleSet(name);
 }
 
+// Unused: nothing calls the mixer's CacheSample slot. Caches one sample of a package (SpuCacheSample).
 void VoiceSoundMixer::CacheSample(const char* package, const char* sample) { SpuCacheSample(package, sample); }
 
+// Loads a sound package (LoadSpuPackage); LoadSoundPackage calls it for the track music song.
 void VoiceSoundMixer::LoadPackage(const char* package) { LoadSpuPackage(package); }
 
 // Zeros the sample count before releasing SPU samples and packages.
@@ -568,6 +590,7 @@ VoiceSound::~VoiceSound(void) {
     }
 }
 
+// True when the sample's stream loaded; CreateSound deletes a voice that fails it.
 int VoiceSound::IsValid(void) { return stream0 != 0; }
 
 // Empties a sound's slot (the sound is being destroyed).

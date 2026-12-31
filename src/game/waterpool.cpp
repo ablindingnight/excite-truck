@@ -164,16 +164,22 @@ public:
     virtual void Hide(void) = 0;
     virtual u8 Shown(void) = 0;
 };
+// Unused: only WaterIface derives from it, and nothing makes one. Does nothing.
 inline IWaterIface::~IWaterIface(void) {}
 
 // The water editing interface (only its destructor and accessors survive).
 class WaterIface : public IWaterIface {
 public:
     virtual ~WaterIface(void);
+    // Unused: nothing makes a WaterIface (WaterCreateEditIface has no caller). Returns name.
     virtual s32 Name(void) { return name; }
+    // Unused: nothing makes a WaterIface. Returns data.
     virtual s32 Data(void) { return data; }
+    // Unused: nothing makes a WaterIface. Returns 0.
     virtual int Unk14(void) { return 0; }
+    // Unused: nothing makes a WaterIface. Calls the empty Begin.
     virtual void OnBegin(void) { Begin(); }
+    // Unused: nothing makes a WaterIface. Calls the empty End.
     virtual void OnEnd(void) { End(); }
     virtual void Show(void) { shown = 1; }
     virtual void Hide(void) { shown = 0; }

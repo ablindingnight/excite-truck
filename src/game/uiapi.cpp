@@ -54,6 +54,7 @@ class UIWidget;
 // This unit creates gText objects, so it sees gText's last virtual without the pure specifier (see uiwidget.h).
 #define GTEXT_SLOT8C_PURE
 #include "game/uiwidget.h"
+// Does nothing; base destructor of the widget images, which UIImageButton's destructor deletes with their buttons.
 inline UIImage::~UIImage(void) {}
 
 #include "game/locstring.h"
@@ -319,10 +320,13 @@ void UIEndMode(int mode) {
     FreeBinkMemory();
 }
 
+// Begins the full UI (UIBeginMode 1); AppInit and ReturnFromRace call it.
 void UIBegin(void) { UIBeginMode(1); }
 
+// Ends the full UI (UIEndMode 1); SetupGameDo, before a race loads, and AppShutdown call it.
 void UIEnd(void) { UIEndMode(1); }
 
+// True while gUIMode is 0 (lite): only before the first UIBegin, as every begin uses mode 1. Tested per frame.
 int UIIsLite(void) { return gUIMode == 0; }
 
 // Caps the UI step at a quarter second. HOME sets the step to zero
@@ -377,6 +381,7 @@ public:
 // that nothing calls, and their Draw slots are UIImage's empty ones.
 class StpImage : public UIImage {
 public:
+    // Unused: no .stp file ships and no layout names one, so make_image never builds this. Loads the named stamp.
     StpImage(const char* name) { value = LoadStampWithVersionCheck(name); }
     virtual ~StpImage(void);
     virtual void DrawFrame(int x, int y, int frame);
@@ -468,6 +473,7 @@ void *FindMenuItemByName(void *entry, const char *name, s32 type) {
     return 0;
 }
 
+// Does nothing and returns 0: the action CreateWidgetFromDesc gives a Button or FadeButton with no button style.
 s32 default_button_action(void) { return 0; }
 
 // Releases the mapping's back layout when set and clears it. When the mapping has a name, frees its layout (FreeLytFile
@@ -507,7 +513,9 @@ void GetSpinCtlLayout(s32 * left, s32 * centre, s32 * right, s32 * textY, s32 x,
 // The placeholder two-choice widget ("OPTION 1" / "OPTION 2").
 class OptionPair : public MenuWidget {
 public:
+    // Starts the fallback choice at 0 (OPTION 1); its one object is sDefaultMulti.
     OptionPair(void) { value = 0; }
+    // Does nothing; the destructor of the static sDefaultMulti.
     virtual ~OptionPair(void) {}
     // Returns OPTION 2 for a nonzero value and OPTION 1 for zero.
     virtual const char* Current(void) {
@@ -516,7 +524,9 @@ public:
         }
         return "OPTION 1";
     }
+    // Unused: only democtl.lyt and carchoose2.lyt give a MutableChoice no list, and neither loads. Toggles value 0/1.
     virtual void Prev(void) { value ^= 1; }
+    // Unused: only democtl.lyt and carchoose2.lyt give a MutableChoice no list, and neither loads. Toggles like Prev.
     virtual void Next(void) { value ^= 1; }
     // 0 or 1, toggled by both arrows; it backs sDefaultMulti, a MutableChoice's list when its style has none.
     u32 value;  // offset 0x10
@@ -527,7 +537,9 @@ public:
 
 class UICustomHandler : public UICustomControl {
 public:
+    // Adds nothing to the base constructor; builds gUICustomHandlers, the 16 fallbacks for unstyled Custom widgets.
     UICustomHandler(void) {}
+    // Does nothing; the destructor of the static gUICustomHandlers array.
     virtual ~UICustomHandler(void) {}
     // Unused fallback canvas hook. Selects the canvas and fills the control rectangle gray.
     virtual void DrawCanvas(gxCanvas* canvas) {
@@ -1514,7 +1526,9 @@ void ShowOkDialog(const char* title, const char* message) {
 // Custom handler of the yes/no box: remembers which answer starts selected.
 class UIYesNoHandler : public UICustomControl {
 public:
+    // Stores whether Yes starts selected; ShowYesNoDialog makes one on its stack as the dialog's control.
     UIYesNoHandler(u8 default_yes) { defaultYes = default_yes; }
+    // Does nothing; runs as ShowYesNoDialog returns.
     virtual ~UIYesNoHandler(void) {}
     virtual void Enter(void);
     virtual int Key(int key);
@@ -1615,6 +1629,7 @@ inline int UIHotKey::HandleKey(int pressed) {
     return 0;
 }
 
+// Does nothing, as the label is not owned; UIImageButton's destructor deletes the image with its button.
 inline UIImageRef::~UIImageRef(void) {}
 
 // Unused virtual hook on text images. It leaves the label and style untouched.

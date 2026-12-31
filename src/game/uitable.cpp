@@ -44,6 +44,7 @@ public:
 #include "game/uilists.h"
 #include "game/mathutil.h"
 
+// Unused: only FloatValue's Inc and Dec use it, and no spin control is built. Rounds v to the nearest step s.
 static inline f32 Snap(f32 v, f32 s) { return s * (int)(0.5f + v / s); }
 // Whether a and b differ by no more than FLT_EPSILON.
 static inline int NearEq(f32 a, f32 b) {
@@ -145,6 +146,7 @@ UITable::~UITable(void) {
     delete[] buf;
 }
 
+// Address of a cell (flag byte first) in the table buffer; UITable::Get and Set use it.
 char* UITable::At(int row, int col) { return buf + row * rowSize + offsets[col]; }
 
 // Returns the cell text after the flag byte and optionally copies the flag to the caller.
@@ -191,6 +193,7 @@ void UITable::SetSel(int selection) {
     SetPage(selection / visible);
 }
 
+// Unused: only MenuGrid, which is never constructed, asks for entries. Entry i of a list.
 TableEntry* GetTableEntry(EntryList* list, int i) { return &list->entries[i]; }
 
 // An option edited as a float. The stored value is a 0..1 fraction, shown as low + value * (high - low); minimum and
@@ -211,8 +214,10 @@ FloatValue::FloatValue(f32* target, f32 low, f32 high, f32 step_size, f32 minimu
     step = step_size / (high - low);
 }
 
+// Unused: only the spin controls format values, and no layout has one. Prints the shown value to decimals places.
 void FloatValue::Format(char* buf, int size) { sprintf(buf, "%1.*f", decimals, 0.0004f + (lo + *value * (hi - lo))); }
 
+// Unused: only the spin controls ask, and no layout has one. The value's place between min and max (0 to 1).
 f32 FloatValue::GetFrac(void) { return (*value - min) / (max - min); }
 
 // Sets the value from a 0..1 slider fraction, rounded to the step.
@@ -221,6 +226,7 @@ void FloatValue::SetFrac(f32 fraction) {
     *value = s * (int)(0.5f + Lerp(min, max, fraction) / s);
 }
 
+// Unused: nothing makes an IntValue. Prints the value with fmt.
 void IntValue::Format(char* buf, int size) { sprintf(buf, fmt, *value); }
 
 // A list of names with matching values, one of them current; rows is the count repeated until it reaches at least 5.
@@ -237,10 +243,13 @@ CycleList::CycleList(const char** n, const s32* v, int c, int (*f)(void*)) {
     vertical = 0;
 }
 
+// Does nothing; UIEndMode deletes gGenericButtonList, the one CycleList, with it.
 CycleList::~CycleList(void) {}
 
+// Unused: only NameAt asks, for ButtonList, which no layout has. The current entry's name.
 const char* CycleList::Name(void) { return names[cur]; }
 
+// Unused: only ButtonList's Enter key asks, and no layout has a button list. The current entry's value.
 s32 CycleList::Value(void) { return values[cur]; }
 
 // Moves to the next entry, wrapping around.
@@ -283,12 +292,16 @@ NameList::NameList(const char** src, int n, int selected) {
     selected_index = selected;
 }
 
+// Sets count to 0; UIEndMode deletes gGenericTabList, the one NameList, with it.
 NameList::~NameList(void) { count = 0; }
 
+// Unused: only TopTabDisplay asks, and no layout has one. The number of names.
 int NameList::Count(void) { return count; }
 
+// Unused: only TopTabDisplay asks, and no layout has one. The selected name's index.
 int NameList::SelectedIndex(void) { return selected_index; }
 
+// Unused: only TopTabDisplay asks, and no layout has one. Name i.
 char* NameList::Name(int i) { return names[i]; }
 
 // Returns the stored float pointer and size 4. The default spin control points to gUIDefaultFloatValue.
@@ -367,12 +380,16 @@ void IntValue::Dec(void) {
     *p = lo;
 }
 
+// Unused: nothing makes an IntValue. True unless the value is at max.
 int IntValue::CanInc(void) { return max != *value; }
 
+// Unused: nothing makes an IntValue. True unless the value is at min.
 int IntValue::CanDec(void) { return min != *value; }
 
+// Unused: nothing makes an IntValue. The value's place between min and max (0 to 1).
 f32 IntValue::GetFrac(void) { return (f32)(*value - min) / (f32)(max - min); }
 
+// Unused: nothing makes an IntValue. Sets the value from a 0 to 1 fraction, truncated.
 void IntValue::SetFrac(f32 fraction) { *value = min + (int)(fraction * (max - min)); }
 
 /* Unused, so the linker strips its code, while the object keeps its string */

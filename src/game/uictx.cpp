@@ -180,6 +180,7 @@ UIContext* CreateUIContext(const ValMatrix* xform, f32 alpha) {
     return c;
 }
 
+// Deletes a UI context; 11 calls in widgets.cpp, window.cpp and UiAnimTrack::Apply free contexts with it.
 void DeleteUIContext(UIContext* context) { delete context; }
 
 // Creates a UI context with an identity transform, full alpha and both scales set to one.
