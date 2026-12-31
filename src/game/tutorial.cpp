@@ -1,8 +1,19 @@
-// Tutorial challenges: the challenge list for a tutorial event ("challenge" entries: stunt challenges, passed by
-// crossing the "end" line in time after any listed stunts), their HUD pop-ups and results screen, and the
-// save-slot progress through the tutorial events. FreestyleChallenge (a score threshold) has no challenge in the
-// game data, and nothing sends its score event.
-// Talks to: amaster (race rules), stunts, physics, ovlayout, dashhelper, eve, ident.
+// Tutorials (main menu, tutmenu.cpp): 4 sets of lessons (code: challenge), each an Excite race event (chal_eves.val;
+// BetaMaster, the Excite rules) at difficulty 0, Boulder truck. Basics 1: Drive, Turbo, Jump, Short Jump, Air Turning
+// (the only mandatory set; passing it opens Excite Race and Challenge). Basics 2: Cooling Down, Turbo Jump, Landing
+// Boost, Terrain Morph, Power Item. Stunts 1: Air, Drift, Air Rings, Air Spin. Stunts 2 (plus a computer truck): Tree
+// Runs, Truck Throw, Air Spins, Truck Smash. gTutorialLevel = 1 + lessons passed in order (per slot); a set or lesson
+// opens once all before it are passed. The race opens on the lesson list (ChalList, task 0): d-pad Up/Down moves, the 2
+// button ('X') picks; Exit (last row) ends the race. A pick restarts the physics on that lesson (a StuntChallenge):
+// help pages pop up (see ChallengeBase::Update), then in the 5 s intro the truck drives itself at 20 mph. The clock
+// (time_limit, 11.5-30 s) counts from the start, intro included. Pass (result 1): Basics 1 and Cooling Down, cross the
+// "end" line; Terrain Morph and Power Item, the same after a "?" bubble or a Star token; the other 10 (only_stunts),
+// the stunt alone (each lesson's stunt: see StuntChallenge). Fail: a wreck (2), time up (3), the line before the stunt
+// (4). A stunt pass waits finish_delay (1 s; 2.5 s for Air Spin and Air Spins) for its results, others come at once;
+// after 0.5 s the 2 button returns to the list, a first pass raising the level. Pause menu: Quit = list, Restart =
+// retry. HUD: stunts, heat gauge, map, WRONG WAY (overlay bit 0x200), reset prompt, timer. Dead (US):
+// FreestyleChallenge (no "freestyle" challenge, no event 5), point tokens (only end lines), the exit prompt (exit never
+// 1), CompleteAllTutorials (menu result 14: no button). Talks to: amaster, betarace, stunts, popup, physics.
 #include "game/namedcam.h"
 #include "game/arenabnd.h"
 #include "game/keybd.h"
@@ -270,7 +281,12 @@ public:
             QueuePopup(node->GetString("title", ""), pages[i].desc, DrawTutorialPopup, pages[i].lyt);
         }
     }
-    // Requests popup 8 with sound disabled when no interlude is playing.
+    // While no interlude plays and no popup is up, starts the lesson's help pages (popup 8, no sound); the 2 button
+    // steps through the rest. The help pages and the Congratulations popup are both popup 8, which TryShowPopup starts
+    // only while bit 8 of gPopupsSeen ("popup 8 seen") is clear; starting it sets the bit. Every physics reset (a
+    // lesson pick, Quit, Restart, continue, and RunRace's StartPhysicsMode(0x1200) after the race) reloads the slot's
+    // saved popups_seen, and the race's end stores that reloaded value, so bit 8 never reaches the save: every lesson
+    // start shows its pages, also in races after Basics 1's Congratulations popup and Exit.
     virtual void Update(void) {
         if (!IsInterludePlaying()) {
             TryShowPopup(8, 0);
@@ -316,14 +332,15 @@ public:
     f32 resultTime;            // offset 0xC
     // Set by the first SetResult; later results are ignored until Start.
     u8 resultSet;              // offset 0x10
-    // Per car: Query's Mph of place_<car>'s "speed" (20 or 0 shipped), else 0; read back for the AI grid speed.
+    // Per car: Query's Mph of place_<car>'s "speed" (20; 0 for the computer truck in Tree Runs and Air Spins), else
+    // 0; read back as the intro (grid) speed.
     f32 startSpeed[kRaceCarSlots];  // offset 0x14
     // One page per "desc<n>" key (2 to 4 in chal_eves.val), each queued as a popup at Start.
     FixedSimpleArray<HelpPage, 8> pages;  // offset 0x34
 };
 
-// A timed challenge: cross the "end" line before time_limit runs out, without crashing (StuntChallenge also needs
-// its stunts first).
+// A timed lesson (base of StuntChallenge, the only kind built): crossing the "end" line passes it once the stunts are
+// done (stuntsDone); a wreck (2) or time_limit (3) fails it. StuntChallenge adds stunt passes and result 4.
 class Challenge : public ChallengeBase {
 public:
     // Starts with zero needed, reads time_limit with a 10-second fallback and sets the initial radius to 5.5.
@@ -358,11 +375,11 @@ public:
     virtual int IsDone(void) const { return result != 0; }
     // Unused: both subclasses replace IsPassed. Result 1 is a pass.
     virtual int IsPassed(void) const { return result == 1; }
-    // Reports a stunt challenge ready to leave only after its completion test passes and the player presses continue.
+    // Ready to leave once done (passed or failed) and continue was pressed; IsTutorialTaskLeaving asks it.
     virtual int IsLeaving(void) {
         return IsDone() && cont;
     }
-    // Event 0 for a PCAR marks an unfinished challenge as crashed
+    // Event 0 (CrashCar: a wreck) for a PCAR marks an unfinished challenge as crashed
     // and sets its result to 2.
     virtual void Event(int event, int car, int value) {
         if (!IsDone()) {
@@ -376,8 +393,8 @@ public:
             }
         }
     }
-    // After the intro the timer shows limit minus elapsed time until
-    // the challenge passes. A failed result still allows the timer.
+    // After the intro (5 s) the timer shows limit minus time until a pass. A failure is done at once, so DrawTutorial
+    // draws the results instead.
     virtual int Draw(int a) {
         f32 now = gPhysicsTime;
         if (now > IntroTime() && !IsPassed()) {
@@ -396,13 +413,13 @@ public:
         }
         return 1;
     }
-    // Pause allowed until 0.5 s into the results; TutorialAllowsPause asks it for the stunt challenges.
+    // 1 until 0.5 s into the results; TutorialAllowsPause asks it, which only gates the missing-controller menu.
     virtual int AllowPause(void) { return resultsTime < 0.5f; }
     void DrawResultsText(const char* body);
     virtual void Camera(void);
     virtual void Draw3D(void);
     // HandleTutorialKey forwards results input here. After half a second,
-    // X continues. A repeated X or Escape skips the click.
+    // X (the 2 button) continues. A repeated X, or Escape (the + button), is taken with no click.
     virtual int Key(int k) {
         if (resultsTime > 0.5f) {
             if (k == 'X') {
@@ -426,7 +443,7 @@ public:
 
     // Lines to cross: Init adds 1 for an "end" child, and all 18 shipped challenges have one.
     s32 needed;      // offset 0x80
-    // Seconds allowed ("time_limit", 10 by default; 11.5 to 30 shipped); result 3 when time reaches it.
+    // Seconds allowed ("time_limit", 10 by default; 11.5 to 30 shipped), intro included; result 3 when time reaches it.
     f32 limit;       // offset 0x84
     u8 passed;       // offset 0x88: written, never read (IsPassed reads result)
     // Seconds since IsDone; the first done update finishes the cars, and X and "continue" wait past 0.5.
@@ -437,7 +454,7 @@ public:
     u8 crashed;      // offset 0x91
     // Lines crossed this try; reaching needed passes (result 1) if the stunts are done, else fails it (4).
     s32 got;         // offset 0x94
-    // Seconds since Start, counted until done; the timer shows limit - time.
+    // Seconds since Start on running ticks (help pages pause it), until done; the timer shows limit - time.
     f32 time;        // offset 0x98
     // 1 at Start; each StuntChallenge update sets it to whether every listed stunt is done.
     u8 stuntsDone;   // offset 0x9C
@@ -459,7 +476,10 @@ public:
 };
 
 // A stunt challenge: also do the listed stunts (only stunts: the stunts alone pass it). Crossing the line before
-// the stunts are done fails it (result 4).
+// the stunts are done fails it (result 4). Shipped (lesson: what it needs; stars = the stunt's rank): Terrain Morph a
+// "?" bubble, Power Item a Star token, each then the line; alone: Turbo Jump a Turbo Jump, Landing Boost a nice
+// landing, Air AIR 2, Drift DRIFT 2, Air Rings RINGS 2, Air Spin AIR SPIN 1 (one spin), Tree Runs TREE RUN 2, Truck
+// Throw TRUCK THROW 1, Air Spins AIR SPIN 3 (two spins), Truck Smash TRUCK SMASH 1.
 class StuntChallenge : public Challenge, public StuntWatcher {
 public:
     // CreateTutorialChallenges builds this stunt challenge, reading its
@@ -533,8 +553,8 @@ public:
     }
     // Result 1 is a pass; read by IsDone, DrawResults, the timer draw and the level-up check.
     virtual int IsPassed(void) const { return result == 1; }
-    // Stunt challenges map four TutorialEvent codes to notifications while
-    // unfinished. The base challenge receives every event.
+    // While unfinished, maps TutorialEvent 1 (Turbo Jump), 2 (nice landing), 3 (Star token) and 4 ("?" bubble) to
+    // Notify at rank 5; then the base challenge receives every event (0: a wreck).
     virtual void Event(int event, int car, int value) {
         if (!IsDone()) {
             switch (event) {
@@ -556,8 +576,8 @@ public:
     }
     virtual int Draw(int a);
     virtual int DrawResults(int a);
-    // A player stunt completes every matching requirement whose rank it meets or exceeds.
-    // Type 5 also counts for 4, and type 12 also counts for 11.
+    // A player stunt completes every matching requirement whose rank (stars) it meets or exceeds. A TRUCK SMASH (type
+    // 12) counts for car_hit_car (found as 11); type 5 would count for close_call (4), but no tracker is type 5.
     virtual void Notify(s32 type, int car, int rank) {
         if (gCarBodies[car]->type == 'PCAR' && done < stunts.count && !IsDone()) {
             int i;
@@ -600,7 +620,7 @@ public:
 // sends event 5, so it can only time out.
 class FreestyleChallenge : public Challenge {
 public:
-    // Uses the last stunt child's score threshold for the freestyle
+    // Unused: (see top) uses the last stunt child's score threshold for the freestyle
     // challenge. With no stunt child the threshold stays zero.
     FreestyleChallenge(ValueNode* n) : Challenge(n) {
         ValueNode* s;
@@ -614,7 +634,7 @@ public:
     }
     // Unused: no shipped challenge has type "freestyle". Does nothing.
     virtual ~FreestyleChallenge(void) {}
-    // The freestyle tutorial clears its score and end flags on start.
+    // Unused: (see top) the freestyle tutorial clears its score and end flags on start.
     // Only positive challenge indices start a ring set, at index minus one.
     virtual void Start(void) {
         Challenge::Start();
@@ -627,7 +647,7 @@ public:
     }
     // Unused: no freestyle challenge ships. Returns passedScore, which only event 5 (never sent) sets.
     virtual int IsPassed(void) const { return passedScore; }
-    // Event 5 would end an unfinished challenge and pass it at or above the score threshold.
+    // Unused: (see top) event 5 would end an unfinished challenge and pass it at or above the score threshold.
     // The TutorialEvent calls in game code send only events 0 through 4.
     virtual void Event(int event, int car, int value) {
         if (event == 5 && !ended) {
@@ -637,7 +657,7 @@ public:
             ended = 1;
         }
     }
-    // Sets ended if time is already greater than limit, then runs Challenge::Update whether or not the test passed.
+    // Unused: (see top) sets ended once time passes limit, then runs Challenge::Update either way.
     virtual void Update(void) {
         if (OutOfTime()) {
             ended = 1;
@@ -646,7 +666,7 @@ public:
     }
     // Unused: no freestyle challenge ships. True once time has passed limit; its Update and DrawResults test it.
     int OutOfTime(void) { return time > limit; }
-    // Calls Challenge::Draw while freestyle has not ended. Skips it once ended and returns zero in either case.
+    // Unused: (see top) calls Challenge::Draw while freestyle has not ended; returns zero either way.
     virtual int Draw(int a) {
         if (!ended) {
             return Challenge::Draw(a);
@@ -702,7 +722,7 @@ public:
     virtual int Key(int k);
     // No intro for the list (0 s); GetTutorialIntroTime passes it on.
     virtual f32 IntroTime(void) { return 0.0f; }
-    // Gives no respawn on the list screen (0); QueryTutorialTask asks it.
+    // No start place on the list screen (0); QueryTutorialTask asks it.
     virtual int Query(void* out, int car, int mode) { return 0; }
     // Does nothing; TutorialEvent forwards race events to it while the list is up.
     virtual void Event(int event, int car, int value) {}
@@ -721,7 +741,7 @@ public:
     virtual void Draw3D(void) {}
     // No stunts on the list screen (0); TutorialAllowsStunts asks it.
     virtual int AllowStunts(void) { return 0; }
-    // No pause on the list screen (0); TutorialAllowsPause asks it.
+    // 0 on the list screen; TutorialAllowsPause asks it (it gates only the missing-controller menu).
     virtual int AllowPause(void) { return 0; }
     // Unused: the list draws rows 1 and up, so nothing asks row 0, the list, for its title.
     virtual const char* Title(void) { return "Challenge List"; }
@@ -740,7 +760,7 @@ public:
 
 class ChalSubTaskMgr : public CSubTaskMgr {
 public:
-    // When the tutorial is done, sets the 0x1150 flag bits and returns 1. Otherwise returns 0.
+    // Once the lesson is done, sets flags 0x1150 (a full stop, aiflags.h) and returns 1. Otherwise returns 0.
     virtual int GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) {
         if (IsTutorialDone()) {
             *flags |= 0x1150;
@@ -918,7 +938,7 @@ void UnloadTutorialAssets(void) {
 }
 
 // Takes the challenge at the current index (when valid) as the current one; starts the current one, if any; clears the
-// skip request.
+// no-click flag.
 void StartTutorialChallenge(void) {
     if (gTutorialChallengeIndex >= 0 && gTutorialChallengeIndex < gTutorialChallenges.count) {
         gCurrentTutorialTask = gTutorialChallenges[gTutorialChallengeIndex];
@@ -1053,7 +1073,7 @@ s32 GetTutorialLevel(void) {
 }
 
 
-// The number of challenges in the tutorial events marked mandatory.
+// The number of challenges in the tutorial events marked mandatory (5: only Basics 1 is).
 int CountMandatoryChallenges(void) {
     int n = CountTutorialEvents();
     int total = 0;
@@ -1067,7 +1087,7 @@ int CountMandatoryChallenges(void) {
     return total;
 }
 
-// Stores one past the total challenge count as the current slot's tutorial level.
+// Unused: (see top) stores one past the total challenge count as the current slot's tutorial level.
 void CompleteAllTutorials(void) {
     int n;
     int total;
@@ -1161,8 +1181,8 @@ int HandleTutorialMenuChoice(int choice) { return HandleTutorialQuitChoice(choic
 
 namespace {
 
-// For each player car, the first active path containing it stops the scan.
-// Only entry tests speed and direction. A radius pickup also stops the scan.
+// For each player car, the first active line containing it stops the scan; only an entry counts, moving along dir
+// (dot over 0.1). The radius pickup branch is for point tokens (none, see top).
 inline void Challenge::Collect(void) {
     int n;
     CarBody* car;
@@ -1260,8 +1280,8 @@ static inline f32 BoundEdgeLen2(const V2* pts, const Bound* boundary, int index)
 }  // namespace
 
 // Makes the token a line on the boundary p: ends are the longest edge's end points at height 0 and mid their middle;
-// dir is the unit normal of that edge, signed by the turn the boundary makes at the next point (Collect counts a
-// crossing only with the car's velocity along dir). Clears crossed and arms the token.
+// dir is that edge's unit normal, toward the next point's side (for the shipped triangles, the far corner): Collect
+// counts an entry only while the car moves along dir. Clears crossed and arms the token.
 inline void TutorialToken::SetLine(Bound* p, const V2* points) {
     path = p;
     int best = -1;
@@ -1466,8 +1486,8 @@ inline int StuntChallenge::DrawResults(int a) {
     return 1;
 }
 
-// Draws the bars and the passed head with "Tutorial:PASSED_BODY", or the failed head with "Tutorial:FAILED_BODY_TIME"
-// when out of time, else "Tutorial:FAILED_BODY_CRASH" when crashed, else "Tutorial:FAILED_BODY_STUNT". Returns 1.
+// Unused: (see top) draws the bars and the passed head with "Tutorial:PASSED_BODY", or the failed head with
+// "Tutorial:FAILED_BODY_TIME" when out of time, else "..._CRASH" when crashed, else "..._STUNT". Returns 1.
 inline int FreestyleChallenge::DrawResults(int a) {
     const char* body;
     DrawBars();
@@ -1489,7 +1509,7 @@ inline int FreestyleChallenge::DrawResults(int a) {
 }
 
 // HandleTutorialKey sends keys here while the challenge list is active.
-// Up and down wrap past locked entries. The exit prompt has its own choices.
+// Up and down skip locked rows. The exit prompt's keys never run (see below).
 inline int ChalList::Key(int k) {
     // Only when not fading: Up/Down wrap through the unlocked entries plus the last one, 'X' picks; Esc is eaten
     // with no click.
@@ -1546,7 +1566,8 @@ inline int ChalList::Key(int k) {
 
 // Opens the challenge list: selects the level reached when a new tutorial level was passed (not past the count),
 // clears pick, exit and done, moves the lap banner line out of the way, switches to the "challist" camera and queues
-// the finished popup.
+// the Congratulations popup. Only ChalList::Update shows it, once, after Basics 1 is first completed; any other time
+// the next restart empties the popup queue and it is never seen.
 inline void ChalList::Start(void) {
     V2 b;
     V2 a;
@@ -1571,10 +1592,10 @@ inline void ChalList::Start(void) {
                DrawTutorialPopup, 0);
 }
 
-// Shows the next queued popup (popup 8) once, on the pass that takes gTutorialLevel past CountMandatoryChallenges.
-// Holds every car braked at rest at (0, 999 + 20 * i, 0). On a pick, clears the open request, marks done and starts
-// challenge sel (physics mode 0x8002), or for the exit entry fades out and ends the race unless a fade is already
-// running.
+// Once a race, on the list after the pass that takes gTutorialLevel past CountMandatoryChallenges (Basics 1 done),
+// shows the queued Congratulations popup (popup 8). Holds every car braked at rest at (0, 999 + 20 * i, 0). On a
+// pick, clears the open request, marks done and starts lesson sel (StartPhysicsMode 0x8002: fade, restart), or for
+// the exit entry fades out and ends the race unless a fade is already running.
 inline void ChalList::Update(void) {
     int i;
     if (gTutorialPrevLevel <= CountMandatoryChallenges() && gTutorialLevel > CountMandatoryChallenges() && !told) {
@@ -1722,9 +1743,10 @@ inline int ChalList::Draw(int a) {
 struct V2;
 namespace {
 
-// Gives the car its respawn place from the node's "place_%d" triangle: the middle of its longest side facing the
-// far corner, moved onto racing line 0 and turned along it unless on_racingline is off, put on the ground with
-// "speed" mph forward (kept in startSpeed[car]). Returns 1, or 0 with startSpeed[car] 0 when there is no such child.
+// Gives the car its start place at each race reset (CarBody::Reset; Help respawns go through the deity) from the
+// node's "place_%d" triangle: the middle of its longest side facing the far corner, moved onto racing line 0 and turned
+// along it (no challenge sets on_racingline off), put on the ground with "speed" mph forward (kept in startSpeed[car]).
+// Returns 1, or 0 with startSpeed[car] 0 when there is no such child.
 inline int ChallengeBase::Query(void* out, int car, int mode) {
     startSpeed[car] = 0.0f;
     if (node) {
