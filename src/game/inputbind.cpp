@@ -18,24 +18,32 @@
 
 
 struct Mouse {
+    // -1..1 from the screen centre; nothing writes gMouseX and gMouseY, so it reads -1 (y too).
     f32 x;  // offset 0x0
     f32 y;  // offset 0x4
+    // Buttons 0 to 2, always 0 (gMouseButtons is never written).
     u8 button0_down;  // offset 0x8
     u8 button1_down;  // offset 0x9
     u8 button2_down;  // offset 0xA
 };
 
+// name: what BindInputToDevice matches, ignoring case. label: shown without an alias, NULL shows the key character.
 struct BindEntry {
     const char* name;   // offset 0x0
     const char* label;  // offset 0x4
+    // kBind* type: key, pad axis or button, mouse axis or button, hat.
     s32 type;           // offset 0x8
+    // Which axis, button or hat; for a key, its key byte.
     s32 code;           // offset 0xC
+    // Key character, shown when label is NULL.
     u8 key;             // offset 0x10
     u8 pad11[0x14 - 0x11];
+    // 1 in the data: FindValidInputBinding (rebinding) skips the control.
     u8 used;  // offset 0x14
     u8 pad15[0x18 - 0x15];
 };
 
+// name: a BindEntry name. text: its button text, preferred over the label.
 struct NamePair {
     const char* name;
     const char* text;

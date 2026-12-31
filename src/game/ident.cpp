@@ -24,22 +24,28 @@
 
 struct IdentSlot {
     s32 state;            // offset 0x0 (0 empty, 1 loaded, 2 in use)
+    // Profile name, up to 17 bytes.
     char name[NAME_LEN];  // offset 0x4
 };
 
 struct IdentInfo {
     s32 current;                          // offset 0x0
     IdentSlot slots[kIdentitySlotCount];           // offset 0x4
+    // Fallback name per slot: localized "PlayerName:N", replaced by IdentSetDefaultName.
     char default_names[kIdentitySlotCount][NAME_LEN];  // offset 0x64
     s32 unkAC[kIdentitySlotCount];                 // offset 0xAC: written, never read
 };
 
 struct IdentField {
     s32 tag;  // written, never read
+    // IdentRegisterField's second argument (driver.cpp passes 1); never read.
     s32 unk4;
     void** ptr;              // offset 0x8, set to this slot's copy
+    // Bytes per slot.
     u32 size;                // offset 0xC
+    // Run by IdentClearSlot after zeroing the current copy; may be NULL.
     IdentFieldClear clear;   // offset 0x10
+    // Offset of slot 0's copy in the block; slot i's is size * i further.
     u32 offset;              // offset 0x14
 };
 

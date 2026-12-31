@@ -101,6 +101,7 @@ public:
     // Keeps the center line unchanged when the path set resets. It has no per-car picks or timers.
     virtual void Reset(void) {}
 
+    // The track's center line (BuildTrackFilename); failing to load it panics.
     IdealLineRes* line;  // offset 0x4
 };
 
@@ -121,6 +122,7 @@ public:
     // Keeps the single racing resource on reset. Only a line set needs to rebuild the car assignments.
     virtual void Reset(void) {}
 
+    // The "ghostline_basename" or "line_basename" line, for every car.
     IdealLineRes* line;  // offset 0x4
 };
 
@@ -266,10 +268,14 @@ public:
         return regions.count == 0;
     }
 
+    // The racing line set's line1, line2, ...
     FixedSimpleArray<LineEntry, 16> lines;  // offset 0x4
+    // "legal_transition_regions": a car changes line only inside one; no shipped data has one, so anywhere.
     FixedSimpleArray<Bound*, 16> regions;  // offset 0x90
+    // "min_change_t" (default 15) and "max_change_t" (60): seconds between a car's line changes.
     f32 minT;                        // offset 0xDC
     f32 maxT;                        // offset 0xE0
+    // Each car's line and the race time of its next change.
     CarLine cars[kRaceCarSlots];                 // offset 0xE4
 };
 }  // namespace

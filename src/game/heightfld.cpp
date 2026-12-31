@@ -52,45 +52,60 @@ struct GLayer {
     u16 h[32][32];   // offset 0x8
     // Index into gHeightMorphWeights and gHeightMorphSpeeds, not a weight itself.
     s32 weight;      // offset 0x808
+    // Next GLayer in the chain, -1 at the end.
     s32 next;        // offset 0x80C
 };
 
 struct GItem {
+    // Byte-swapped with the item and never read.
     u32 w[4];
 };
 
 struct GroundHeader {
+    // Cell x = scaleX * (world x + offX), and z likewise.
     f32 offX;        // offset 0x0
     f32 offZ;        // offset 0x4
+    // Cells per world unit.
     f32 scaleX;      // offset 0x8
     f32 scaleZ;      // offset 0xC
+    // 0: sample the generated fake field instead, which the game never makes.
     s32 tiled;       // offset 0x10
     s32 numTiles;    // offset 0x14
     GTile* tiles;    // offset 0x18
     s32 numLayers;   // offset 0x1C
     GLayer* layers;  // offset 0x20
     s32 numItems;    // offset 0x24
+    // Byte-swapped at load and never read.
     GItem* items;    // offset 0x28
+    // Never read.
     u32 runBytes;    // offset 0x2C
+    // Material runs; GTile::rows holds offsets into them.
     u8* runs;        // offset 0x30
     f32 GetHeight(ValVec3* normal, f32 x, f32 z);
     GTile* TileAt(int tx, int tz);
 };
 
 struct FakeField {
+    // Both 256 when GenerateHeightField makes the field (the game never does); coordinates are masked.
     s32 w;       // offset 0x0
     s32 h;       // offset 0x4
+    // Unused: w * h heights, read at z * w + x.
     f32* data;   // offset 0x8
     s32 padC;
 };
 
 // A point whose height follows the layer weights (0x20).
 struct Deform {
+    // The y that ApplyHeightDeforms rewrites.
     f32* out;        // offset 0x0
+    // Height with all the weights at 0, keeping the offset from the ground.
     f32 base;        // offset 0x4
     struct {
+        // Index into gHeightMorphWeights, not a weight.
         s32 weight;  // offset 0x8
+        // Height change at weight 1.
         f32 k;       // offset 0xC
+    // The three layers (of 75) that move this point most.
     } terms[3];
 };
 

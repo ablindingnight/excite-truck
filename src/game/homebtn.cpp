@@ -55,26 +55,41 @@ void HBMSetAdjustFlag(bool on);
 
 
 struct HBMDataInfo {
+    // The layout archive picked by language; the HOME menu library reads all these.
     void* layoutBuf;    // offset 0x0
+    // SpeakerSe.arc, the remote speaker sounds.
     void* spkSeBuf;     // offset 0x4
+    // home.csv.
     void* msgBuf;       // offset 0x8
+    // config.tx_.
     void* configBuf;    // offset 0xC
+    // The library's work memory, memSize (0x80000) bytes.
     void* mem;          // offset 0x10
+    // Always 0: no sound callback.
     void* soundCallback;  // offset 0x14
+    // Always 0.
     s32 backFlag;       // offset 0x18
+    // Holds the SCGetLanguage value, despite the name; picks the layout archive.
     s32 region;         // offset 0x1C
+    // Always 0.
     s32 cursor;         // offset 0x20
     u32 memSize;        // offset 0x24
+    // Always 2.0.
     f32 frameDelta;     // offset 0x28
+    // Widescreen adjust factors, 832/608 and 1 (see HBMSetAdjustFlag).
     f32 adjustX;        // offset 0x2C
     f32 adjustY;        // offset 0x30
+    // Never set, so NULL.
     void* allocator;    // offset 0x34
 };
 
 struct HBMController {
+    // Remote i's KPAD status, refreshed before HBMCalc.
     KPADStatus* kpad;    // offset 0x0
+    // x and y are only ever set 0 here; HBMCalc gets the array.
     f32 x;           // offset 0x4
     f32 y;           // offset 0x8
+    // Only ever set 0 here; HBMCalc gets the array.
     u32 devType;     // offset 0xC
 };
 

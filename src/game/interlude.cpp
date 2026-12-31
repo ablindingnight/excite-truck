@@ -111,7 +111,9 @@ struct CamEvent;
 struct InterludeEvent {
     f32 time;   // offset 0x0: < -1 = deleted
     s32 order;  // offset 0x4: tie-break between events at the same time
+    // 0 debug, 1 camera, 2 effect, 3 sound, 4 teleport, 5 think, 6 wait, 7 text.
     s32 type;   // offset 0x8
+    // The type's data, read by casting the event.
     u8 body[0x300];
 
     // Unused editor save path. Views a camera action as read-only camera data without checking the tag.
@@ -121,6 +123,7 @@ struct InterludeEvent {
 };
 
 struct SoundEvent {
+    // time, order and type as in InterludeEvent, which this overlays.
     f32 time;
     s32 order;
     s32 type;
