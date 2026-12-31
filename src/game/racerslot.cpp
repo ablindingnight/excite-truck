@@ -49,7 +49,8 @@ static inline void AddRotated(ValVec3* o, const Mat3& m, const ValVec3& v) {
 }
 
 // Crash orbit camera: while the player car is crashed and still racing, save the camera frame,
-// check scenery on both sides, then orbit the car in slow motion and blend into that view.
+// check scenery on both sides, then orbit the car in slow motion. There is no real blend: its weight, 9000 times
+// the orbit time, is 1 after the first physics tick, so the view and its 75-degree FOV cut to the orbit.
 // Returns 1 while it owns the camera.
 int UpdateCrashOrbitCamera(CamRec* cam, int i) {
     CarBody* car = cam->car;
@@ -150,7 +151,8 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
     } else {
         cam->reset = 0;
     }
-    // Smoothly track the car, orbit behind it above ground height, and ease into slow-motion camera pose.
+    // Smoothly track the car, orbit behind it above ground height, and ease into the slow-motion camera pose (the
+    // ease is over after one physics tick: a cut).
     s->t += kFrameTime * (gPhysicsFrame - s->frameNo);
     if (gPhysicsFrame != s->frameNo) {
         ValVec3 at = cam->carFrame.pos;

@@ -852,6 +852,7 @@ void TallyRunAchievements(void) {
     BuildKind build = BuildMode();
     if (build == kBuildRetail) {
         for (; i < 7; i++) {
+            // Unused: the 500 rate (category 0); the table has only categories 1-7, so the tally counts 12 a second.
             AchView v(i, gAchievementCategories[i].category, gAchievementCategories[i].category == 0 ? 500.0f : 12.0f);
             v.counting = 1;
             if (v.q.total != v.q.profile) {

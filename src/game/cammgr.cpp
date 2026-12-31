@@ -1175,10 +1175,11 @@ s32 TakePendingCameraOffset(int i) {
     return v;
 }
 
-// Unused debug replay step. The menu pad supplies neither T to enter debug replay nor Page Down to queue -1.
+// Unused: only the debug replay's Page Down calls it (QueuePrevViewTarget), and no pad sends Page Down.
 void QueuePrevCameraTarget(int i) { gPendingCameraOffsets[i] = -1; }
 
-// Unused without T on the menu pad. Page Up would set the debug step to +1 but restarts normal replay.
+// Debug replay only (its Page Up, through QueueNextViewTarget), which only a 'T' still queued from the race opens
+// (cscript.cpp IsScriptRecording). Sets the debug step to +1; in a normal replay Page Up restarts the replay.
 void QueueNextCameraTarget(int i) { gPendingCameraOffsets[i] = 1; }
 
 // Bounds the multiplayer replay car search by real car slots. The two TV rumble searches are unused.

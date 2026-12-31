@@ -22,7 +22,8 @@
 
 
 struct ScriptNode {
-    // Leaves both camera script slots unfilled. Only the unused debug replay recorder would store tick, pose and FOV.
+    // Leaves both camera script slots unfilled. Only the debug replay starts recording tick, pose and FOV (see
+    // IsScriptRecording for how it can open).
     ScriptNode(void) {}
     // The recorded camera pose (CamRec::pose), a matrix, not a frame number.
     ValMatrix frame;  // offset 0x0
@@ -184,7 +185,7 @@ void CancelScriptMovie(void) {
     gScriptMovieArmed = 0;
 }
 
-// Always false in normal replay. Only the unused debug loop can arm a camera movie, so prompts or results draw.
+// Always false: only the debug replay's '0' key arms a camera movie, and no pad sends '0'. So prompts or results draw.
 int IsScriptMovieRunning(void) { return gCameraMovieRunning; }
 
 // Requests one physics tick when the camera movie is running or forced, unless an earlier override wins.
@@ -201,10 +202,12 @@ int ShouldFastForwardScriptPhysics(void) {
     return gCameraMovieRunning ? 0 : gFreezeRequested;
 }
 
-// Unused debug replay setter. A freeze request outside movie playback would let physics run ten ticks at once.
+// Debug replay only (see IsScriptRecording), and there only with 0 (Pause): no pad sends 'F', its freeze key. A
+// freeze request outside movie playback would let physics run ten ticks at once.
 void SetFreezeRequested(u8 v) { gFreezeRequested = v; }
 
-// Unused debug replay override. Would request one physics tick unless fast-forward wins, without starting a movie.
+// Debug replay only (see IsScriptRecording): set at its start, cleared at its end. Requests one physics tick unless
+// fast-forward wins, without starting a movie.
 void SetForceCameraMovie(u8 v) { gForceCameraMovie = v; }
 
 // Rounds seconds to the start frame without arming playback. The replay pad map lacks the '1' shortcut.

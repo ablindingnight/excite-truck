@@ -6,8 +6,9 @@
 // posts 30, 26, 22, 19, 16, 14, 12, 10, 8 and 6 m apart (times 0.6 on medium and hard; in China's events times 1.2 on
 // easy, 0.8 on medium and hard). The run ends at 0 s ("TIMED OUT"; while crashing the clock stays at 0.5 s or more) or
 // after level 10; the whole seconds left (the results' "time bonus") are added to the score, which is graded. Timing
-// out is no failure in itself: the run passes when that grade reaches the needed one (awards.cpp
-// HasEarnedRequiredGrade). After a respawn the next gate ahead is the target.
+// out is no failure in itself. Zone events are only in Challenge (ep_chal.val), where one is passed (and done) once
+// its top high-score row is at S (eventpath.cpp); awards.cpp HasEarnedRequiredGrade only decides whether the results
+// and replay menus start on Retry. After a respawn the next gate ahead is the target.
 // Never happens (the "Unused: (see top)" notes): sudden death, its bar, "TIME MISSED" and the low-time arc
 // (gZoneSuddenDeath is only ever 0); the gate time bonus, ratings over 1, streaks and perfect levels (timeBonusStartT
 // is forced to -100, so TimeBonusPoints is 0); lives (always 3); the keys s, e, tab and r (no pad key map sends them:

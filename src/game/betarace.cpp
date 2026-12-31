@@ -1787,7 +1787,8 @@ inline int Pickup::Take(const CarBody* race_car) {
 
 // Steps a car: adds coin and finished-stunt points, moves the shown score toward it; after the green flag an inactive
 // car only works out its result. Else, unless going the wrong way (deity flag 4), the trackers rate stunts (Rate); any
-// truck but an 'ACAR' ("full" meter) takes a "?" it drove through; then popups, drive boost, turbo flags.
+// truck but an 'ACAR' ("full" meter) takes a "?" it drove through; then popup requests (hints 2-4, which TryShowPopup
+// refuses: it starts only 7 and 8), drive boost, turbo flags.
 void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles) {
     f32 add;
     int boosting;
@@ -2335,7 +2336,7 @@ GameMode* CreateBetaMaster(const RaceSetup*) { return new ("betamaster") BetaMas
 
 // When gBetaMaster exists, passes v and kind to car id's meterObj->Award, first setting flash[3], flash[1] or
 // flash[2] to 1.5 for a terrain launch, a good landing or a jump boost (a good landing also calls TryShowPopup(1, 1)
-// for a kCarPlayer car).
+// for a kCarPlayer car, which shows nothing: TryShowPopup starts only 7 and 8).
 void AwardBetaCar(int id, int kind, f32 v) {
     BetaMaster* master = gBetaMaster;
     if (master) {
