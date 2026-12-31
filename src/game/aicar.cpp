@@ -65,6 +65,7 @@ struct DeityBlob;
 // Inline container, not a four-float vector: data/capacity/count/state at 0/4/8/C, then 0x600 bytes.
 // SimpleArray/FixedSimpleArray have a different header. Element type and state meaning unproven.
 struct AIVecBase {
+    // Clears the pointer to the global AI vector's own buffer during base destruction.
     ~AIVecBase(void) { data = 0; }
     // Set to AIVec's buf by its constructor and cleared by this destructor; nothing reads it.
     u8* data;  // offset 0x0
@@ -78,6 +79,7 @@ struct AIVec : AIVecBase {
         count = 0;
         unkC = 0;
     }
+    // Only the unused static vector needs teardown. Its base clears the pointer to the embedded buffer.
     ~AIVec(void) {}
     // Capacity, set to 0x80 and never read; the only AIVec, lbl_80434A10, is never used.
     s32 cap;   // offset 0x4
@@ -275,6 +277,7 @@ void TransformPointToLocalXZ(V2* out, const V2* in, const ValMatrix* frame) {
     out->y = y;
 }
 
+// Replaces the drive target's world XZ with sideways and forward offsets from the car.
 void ToAiCarLocalXZ(AIDriver* driver, V2* v) { TransformPointToLocalXZ(v, v, &driver->body->world); }
 
 // Notes times.bumped when a 'PCAR' body bumps the car. Under DbgFlag(0x20) a hard bump makes that car rival, and
@@ -373,8 +376,10 @@ void AIDriver::OnHit(const RVec3* force, const RVec3* at, int kind, u8* other) {
 void WakeAiDriver(AIDriver* driver);
 void TryPitAiCar(AIDriver* driver, const char* why);
 
+// Unused command. Would reset the driver before letting it take full updates again.
 void AIDriver::Wake(void) { WakeAiDriver(this); }
 
+// Unused command. Would ask the car to pull over unless already pitting or still racing as a player.
 inline void AIDriver::Pit(void) { TryPitAiCar(this, "console"); }
 
 // AI debug console commands: name and handler.
@@ -486,6 +491,7 @@ void AIDriver::Init(CarBody* car, CarDesc* desc) {
     AIDriver::Reset();
 }
 
+// Moves disabled Crush drivers and cars almost stopped in pit step two to idle updates on the next pass.
 void AIDriver::Sleep(void) { asleep = 1; }
 
 // Resets the driver, then clears asleep even if Reset set it. Only the unused wake command calls this.
@@ -494,6 +500,7 @@ void WakeAiDriver(AIDriver* driver) {
     driver->asleep = 0;
 }
 
+// Reset stores the stream-3 draw directly. The overheat check after the four-second turbo wait adds it to now.
 f32 PickAiOverheatTime(void) { return GetRandomFloatInRange(3, gAiMinOverheatTime, gAiMaxOverheatTime); }
 
 void UpdateAiLinePosition(AIDriver* driver, f32 at_time);
@@ -642,6 +649,7 @@ void AIDriver::Reset(void) {
     tick = index * 4;
 }
 
+// The off-road check calls this stub without recording an event.
 void LogAiDriverEvent(AIDriver* d, const char* why) {}
 
 // Clamps throttle to 0..1, stores it in the AI controls and passes the same value to the car body.
@@ -650,6 +658,7 @@ void SetAiThrottle(AIDriver* driver, f32 throttle) {
     driver->body->SetThrottle(driver->ctl.throttle);
 }
 
+// Keeps just the sign bit for steering, throttle and passing comparisons, distinguishing the two zeros.
 static inline s32 SignBit(f32 x) { return *(s32*)&x & 0x80000000; }
 // Steps ctl.steer toward steer (at most 0.2 a call); grows steerDamp by 0.1 (while under 2) when body->SteerAmount()
 // and ctl.steer differ in sign; scales ctl.steer by 1 - steerDamp (clamped 0..1), clamps it and sends it to the car.
@@ -965,6 +974,7 @@ void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 curvature) {
 }
 
 
+// Supplies the target speed multiplier from the driver's race skill and the shared drone speed scale.
 f32 GetAiDriverSkill(AIDriver* driver) { return GetAiRaceSkill(driver->index); }
 
 f32 CalculateAiLookaheadTime(f32 curvature, f32 a, f32 b, f32 len);
@@ -1174,6 +1184,7 @@ void UpdateAiDriveTarget(AIDriver* driver) {
     ScaleVector2f(&driver->drive.dir, &driver->drive.dir, inv);
 }
 
+// Applies two steps of steering damping decay before the active driver checks for a recent bump.
 void DecayAiSteerDamp(AIDriver* driver) { driver->steerDamp *= 0.97f * 0.97f; }
 
 // Follows now.state->mode into mode: entering 0 notes the start (times.start, startLane), entering 3 the finish
@@ -1408,6 +1419,7 @@ void UpdateAiLineState(AIDriver* driver) {
     }
 }
 
+// Neither the regular active update nor its damage check writes a driver log.
 void LogAiDriverState(AIDriver* d, const char* why) {}
 
 // Always scales target speed by the orbit factor. If the arena is over, also sets the 0x1150 bits.
@@ -1451,6 +1463,7 @@ void IdleAiCar(AIDriver* driver) {
     gProxerPtr->SetActive(driver->index, 0);
 }
 
+// On odd frames, connected drivers refresh speed and time and clear aim even when frozen or asleep.
 void AiRefreshDrivingState(AIDriver* driver) { RefreshAiDrivingState(driver); }
 
 // Logs the state, adds 2 / 59.94 times the speed to gAiDistanceAccumulator, marks the driver active in the proxer,
@@ -1467,6 +1480,7 @@ void UpdateActiveAiCar(AIDriver* driver) {
 
 void ScanAiNearbyCars(AIDriver* driver);
 
+// Scans active drivers for avoidance and passing before target selection. The follow budget is zero.
 void AiScanNearby(AIDriver* driver) { ScanAiNearbyCars(driver); }
 
 // Only step zero updates the drive target. A stuck driver keeps the
@@ -1481,6 +1495,7 @@ void UpdateAiDriveTargetForState(AIDriver* driver) {
     }
 }
 
+// The throw check counts a player body at the same place or farther back even under AI control.
 int IsPCar(int car_index) { return gCarBodies[car_index]->type == 'PCAR'; }
 
 // Checks for a player car from the supplied place through last place,
@@ -1582,6 +1597,7 @@ void FinishAiDriverUpdate(AIDriver* driver) {
 struct CarList {
     s32 count;   // offset 0x0
     AIDriver* cars[kRaceCarSlots]; // offset 0x4
+    // Appends connected drivers in slot order on odd frames, separating frozen or sleeping drivers from active ones.
     void Add(AIDriver* driver) { cars[count++] = driver; }
 };
 
@@ -1695,7 +1711,9 @@ void UpdateAiStuckRecovery(AIDriver* driver) {
     }
 }
 
+// Rejects a NaN pass timer before the finite check. Neither ordinary timer assignment produces one.
 static inline int IsNan(f32 x) { return isnan(x); }
+// Also rejects infinite times. The usual zero and minus one both leave the random delay unused.
 static inline int IsFinite(f32 x) { return isfinite(x); }
 
 // Run first by ScanAiNearbyCars, before it clears the side cars: multiplies pass.nudge by nudgeDecay, and by 0.81 more
@@ -2097,6 +2115,7 @@ void ConsiderFollowTarget(AIDriver* driver, s32 id, f32 prediction_time, f32 pre
     }
 }
 
+// Unused. The zero follow budget leaves tail.valid clear, so neither offset sign comparison runs.
 static inline int SignDiffers(f32 a, f32 b) { return SignBit(a) != SignBit(b); }
 
 
@@ -2488,6 +2507,7 @@ static inline void RemoveFromList(ListedDriver* d) {
     }
 }
 
+// Unused abstract driver. Destruction would replace its list entry with the last driver.
 ListedDriver::~ListedDriver(void) { RemoveFromList(this); }
 
 // Calls ReactToAICarThrown only when the indexed driver is connected.
@@ -2498,7 +2518,9 @@ void AiCarThrown(int car) {
     }
 }
 
+// When a throw target enters state five, lets its connected AI driver check whether to spin out.
 void OnAiCarThrown(int car) { AiCarThrown(car); }
 
+// AI control contributes no flags. A player car's hybrid controller can still add its own.
 u32 AIDriver::Flags(void) { return 0; }
 

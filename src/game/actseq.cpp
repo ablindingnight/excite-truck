@@ -1118,6 +1118,7 @@ public:
             }
         }
     }
+    // When an auto-reset sequence goes idle, returns the loaded effect to ready without changing its ID.
     virtual void Rearm(void) { Stop(); }
     // Returns a nonzero embedded effect to state 1 so Update stops queuing emitter messages.
     virtual void Stop(void) {
@@ -1151,6 +1152,7 @@ public:
     virtual void Unload(void);
     virtual const char* Name(void);
     virtual int State(void);
+    // US sound events leave run_solo off and wait for another event to start before joining the trigger pass.
     virtual int IsTrigger(void) { return !runSolo; }
     virtual int Begin(int reverse);
     virtual void Update(void);
@@ -1196,9 +1198,12 @@ public:
     virtual int Load(ValueNode* node);
     virtual const char* Name(void);
     virtual int State(void);
+    // Unused in US sequences. Text would start in the first pass and could enable the trigger pass.
     virtual int IsTrigger(void) { return 0; }
     virtual int Begin(int reverse);
+    // Unreached empty tick. Text Begin goes straight to done after copying the message.
     virtual void Update(void) {}
+    // Unused text reset. Restores readiness without clearing the shared message or its start time.
     virtual void Rearm(void) { Stop(); }
     virtual void Stop(void);
 
@@ -1248,9 +1253,13 @@ public:
         start = 0.0f;
         return 1;
     }
+    // Unused in US sequences. Removes the surface change listener from the car listener list before deletion.
     virtual void Unload(void) { RemoveCarListener(this); }
+    // Unused class label. The factory would select this event by surfchange, absent from US sequences.
     virtual const char* Name(void) { return "SurfaceChange_ASE"; }
+    // Unused in US sequences. Reports busy from Begin until the original surfaces are restored or Stop resets state.
     virtual int State(void) { return state; }
+    // Unused surface change. Eligible for the first pass, but its Begin returns zero and cannot enable triggers.
     virtual int IsTrigger(void) { return 0; }
     // Sets state 2, clears phase and records the physics time. Returns 0 to the sequence's start test.
     virtual int Begin(int reverse) {
@@ -1283,6 +1292,7 @@ public:
             }
         }
     }
+    // Unused in US sequences. Resets the surface event to ready and clears object event IDs through Stop.
     virtual void Rearm(void) { Stop(); }
     // Sets state to 1 and clears each object's event ID to -1. The saved IDs and current surfaces stay unchanged.
     virtual void Stop(void) {
@@ -1293,6 +1303,7 @@ public:
     }
     virtual void Added(SurfBody* body);
     virtual void Removed(SurfBody* body);
+    // Unused hit callback. Surface changes would follow the event timer, with no response to car impacts.
     virtual void Hit(SurfBody* unused_body, int unused_car, const RVec3* unused_impulse) {}
 
     // No US surfchange event. Added saves only bodies with a matching group_id.
@@ -1353,9 +1364,11 @@ public:
     virtual void Unload(void);
     virtual const char* Name(void);
     virtual int State(void);
+    // An omitted ring duration defaults to -1 and waits for the trigger pass. Timed rings can start in the first pass.
     virtual int IsTrigger(void) { return length < 0.0f; }
     virtual int Begin(int reverse);
     virtual void Update(void);
+    // On auto reset, disables the ring set, stops a playing cue and clears the activation latch.
     virtual void Rearm(void) { Stop(); }
     virtual void Stop(void);
 
@@ -1384,6 +1397,7 @@ namespace {
 // An event that waits "delay" seconds and then runs for "length" seconds, with hooks for each stage.
 class TimedEvent_ASE : public ActionSequenceEvent {
 public:
+    // Starts the lightning event at state zero. Its base Load later sets the timing and marks it ready.
     TimedEvent_ASE(void) { state = 0; }
     // Readies the event with start time zero. Delay defaults to zero seconds and length to five.
     virtual int Load(ValueNode* node) {
@@ -1393,6 +1407,7 @@ public:
         length = node->GetFloat("length", 5.0f);
         return 1;
     }
+    // Reports lightning busy through both the delay and the active interval, then done after OnEnd returns.
     virtual int State(void) { return state; }
     // Only a ready event can start. It records physics time and calls
     // OnStart immediately, before Update handles any delay.
@@ -1421,6 +1436,7 @@ public:
             }
         }
     }
+    // Unused for the sole lightning sequence, which disables auto reset. Stop would return a loaded event to ready.
     virtual void Rearm(void) { Stop(); }
     // Returns a nonzero timed event to state 1 without calling OnEnd.
     virtual void Stop(void) {
@@ -1428,9 +1444,13 @@ public:
             state = 1;
         }
     }
+    // Empty base hook after the timer starts. The only timed event overrides it to reset its lightning marker.
     virtual void OnStart(void) {}
+    // Unused fallback while the timer waits. Lightning overrides this slot even though its delay also needs no work.
     virtual void OnWait(void) {}
+    // Unused active-phase hook. The lightning override receives elapsed time measured from the end of the delay.
     virtual void OnUpdate(f32 t) {}
+    // Unused completion hook. The timer sets state 3 after calling the lightning override.
     virtual void OnEnd(void) {}
 
     // 0 unloaded, 1 ready, 2 waiting or running, 3 done. State() returns it.
@@ -1456,7 +1476,9 @@ public:
         interval = node->GetFloat("interval", 999.0f);
         return TimedEvent_ASE::Load(node);
     }
+    // Sets last to -1 so the first active tick requests lightning. The sole US event never reaches a second interval.
     virtual void OnStart(void) { last = -1; }
+    // Does nothing during the lightning delay. The timer starts calling OnUpdate at one second in the US sequence.
     virtual void OnWait(void) {}
     // Forces lightning when the rounded number of intervals since the delay changes.
     // OnStart sets the previous value to -1.
@@ -1467,7 +1489,9 @@ public:
             last = n;
         }
     }
+    // Leaves the lightning request alone at expiry. The timer marks the event done after this empty hook returns.
     virtual void OnEnd(void) {}
+    // Unused label LightningASE. The event type is lightning and the China pickup looks up the sequence named light.
     virtual const char* Name(void) { return "LightningASE"; }
 
     // Flashes on a change of rounded time since delay / interval. The lone US event keeps 999 s for one flash.
@@ -1483,7 +1507,9 @@ namespace {
 // Starts another action sequence (by name) after "delay" seconds.
 class Trigger_ASE : public ActionSequenceEvent {
 public:
+    // Starts the chained trigger unloaded. All US trigger records supply the target name required to reach ready.
     Trigger_ASE(void) { state = 0; }
+    // Clears the trigger state. It holds only a name, so the sequence registry handles target deletion separately.
     virtual ~Trigger_ASE(void) { state = 0; }
     // Requires a nonempty actseq name. A valid trigger starts in state 1
     // with a zero delay unless the node supplies one.
@@ -1498,7 +1524,9 @@ public:
         state = 1;
         return 1;
     }
+    // Unused class label. The chained sequence lookup takes the actseq name copied by Load.
     virtual const char* Name(void) { return "Trigger_ASE"; }
+    // Reports busy until the delay expires and the trigger tries its lookup. Even a missing target leaves it done.
     virtual int State(void) { return state; }
     // ActionSequence::Start begins a ready trigger, entering state 2
     // and recording gPhysicsTime while ignoring reverse.
@@ -1524,6 +1552,7 @@ public:
             state = 3;
         }
     }
+    // On auto reset, returns the trigger to ready. The next Begin replaces the timestamp but keeps the target name.
     virtual void Rearm(void) { Stop(); }
     // Returns a nonzero trigger to state 1, cancelling a pending start without stopping a sequence already launched.
     virtual void Stop(void) {
@@ -1544,6 +1573,7 @@ public:
 
 }  // namespace
 
+// Unused by US sequences. Starts at zero so failed setup skips listener removal.
 Obstacle_ASE::Obstacle_ASE(void) : state(0) {}
 
 // With nonzero state, unregisters the race listener and resets state and group ID.
@@ -1656,6 +1686,7 @@ void Obstacle_ASE::Impulse(Body* body, const RVec3* pos) {
 
 
 
+// Starts unloaded with no shake boundary. US camera shakes supply no bound, so the car loop skips its position test.
 CameraShake_ASE::CameraShake_ASE(void) : state(0) { bound = 0; }
 
 // Clears the state and frees the bound points if present.
@@ -1699,8 +1730,10 @@ int CameraShake_ASE::Load(ValueNode* node) {
     return 1;
 }
 
+// Unused class label for camera shake. The factory matches camera_shake before loading the duration and amount.
 const char* CameraShake_ASE::Name(void) { return "CameraShake_ASE"; }
 
+// Reports busy through the wait and the last shake tick, which applies the shake before switching to done.
 int CameraShake_ASE::State(void) { return state; }
 
 // ActionSequence::Start begins a ready camera shake, recording
@@ -1740,8 +1773,10 @@ void CameraShake_ASE::Stop(void) {
 }
 
 
+// Starts the track effect at zero before Load supplies the spawn parameters and marks it ready.
 TrackEffect_ASE::TrackEffect_ASE(void) : state(0) {}
 
+// Clears the track event's state at deletion without retracting any spawn messages already queued.
 TrackEffect_ASE::~TrackEffect_ASE(void) { state = 0; }
 
 // Reads a track effect event: length and delay (seconds in the table, kept in frames), loc, v, effect_id and run_solo;
@@ -1759,8 +1794,10 @@ int TrackEffect_ASE::Load(ValueNode* node) {
     return 1;
 }
 
+// Unused type label for a track effect. Spawn messages identify the effect by its numeric ID.
 const char* TrackEffect_ASE::Name(void) { return "TrackEffect_ASE"; }
 
+// Reports busy across the delay and repeated spawns. The final spawn precedes the change to state 3.
 int TrackEffect_ASE::State(void) { return state; }
 
 // ActionSequence::Start begins a ready track effect, recording
@@ -1800,8 +1837,10 @@ void TrackEffect_ASE::Stop(void) {
 
 
 
+// Starts unloaded. Every US sound event has a name, but Load marks it ready only after sound creation succeeds.
 SoundEffect_ASE::SoundEffect_ASE(void) : state(0) {}
 
+// Resets the state at destruction. Unload separately deletes the sound and clears its pointer.
 SoundEffect_ASE::~SoundEffect_ASE(void) { state = 0; }
 
 // Reads a sound event and makes its 3D (is_3d) or 2D sound from sfx_name; fails when the name is missing or no
@@ -1846,8 +1885,10 @@ void SoundEffect_ASE::Unload(void) {
     snd = 0;
 }
 
+// Unused label for the sound event class. The 2D and 3D creation paths both take the clip name from sfx_name.
 const char* SoundEffect_ASE::Name(void) { return "SoundEffect_ASE"; }
 
+// Reports busy through the delay, then until a one-shot plays or a looping sound reaches its stop frame.
 int SoundEffect_ASE::State(void) { return state; }
 
 // ActionSequence::Start begins a ready sound effect, recording
@@ -1894,8 +1935,10 @@ void SoundEffect_ASE::Stop(void) {
 }
 
 
+// Unused in US sequences. Starts text at state zero before Load copies the title and message.
 Text_ASE::Text_ASE(void) : state(0) {}
 
+// Unused text destructor. Clears the event state without changing the message copied into gActionText.
 Text_ASE::~Text_ASE(void) { state = 0; }
 
 // Readies the text event. Length defaults to five seconds and title and text to empty strings.
@@ -1907,8 +1950,10 @@ int Text_ASE::Load(ValueNode* node) {
     return 1;
 }
 
+// Unused class label Text_ASE. Neither title nor message comes from this string.
 const char* Text_ASE::Name(void) { return "Text_ASE"; }
 
+// Unused in US sequences. Text reports done immediately after handing off the message and never reports busy.
 int Text_ASE::State(void) { return state; }
 
 // When ready (state 1), puts title and text in gActionText for length (DrawActionText shows them) and finishes at once.
@@ -1945,8 +1990,10 @@ void RingMaster_ASE::Activate(void) {
     }
 }
 
+// Starts the ring event unloaded. All US ring records supply the name needed to reach the ready state.
 RingMaster_ASE::RingMaster_ASE(void) : state(0) {}
 
+// Clears state at destruction. Stop disables the ring set and Unload releases its sound.
 RingMaster_ASE::~RingMaster_ASE(void) { state = 0; }
 
 // Reads a ring set event (fails without "name") and makes its ringon.sfx sound; length defaults to -1 (on at once).
@@ -1973,8 +2020,10 @@ void RingMaster_ASE::Unload(void) {
     snd = 0;
 }
 
+// Unused class label. Ring activation and expiry use the individual set name copied from the event.
 const char* RingMaster_ASE::Name(void) { return "RingMaster_ASE"; }
 
+// Reports busy until the first tick for untimed rings or until strictly past the end time for timed rings.
 int RingMaster_ASE::State(void) { return state; }
 
 // ActionSequence::Start begins a ready ring-set event, entering

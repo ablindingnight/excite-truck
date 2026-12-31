@@ -36,6 +36,7 @@ class IDriver;
 
 struct AICarInfo {
     AICarInfo(s32 i);
+    // Race cleanup deletes the per-car record without any separate work for its index or active flag.
     ~AICarInfo(void) {}
     s32 idx;    // offset 0x0
     // The next UpdateAICarStates activates this car in the proxer instead of updating it, then clears this.
@@ -51,16 +52,22 @@ struct AICarInfo {
 
 class NullDriver : public IDriver {
 public:
+    // Unused fallback. All four event types bypass this driver, whose setup ignores the car and description.
     virtual void Init(CarBody* car, CarDesc* desc) {}
+    // No shipped event connects the null driver. It would leave the controls untouched.
     virtual void Connect(void) {}
+    // Unused because no shipped event installs this driver. Stopping it would do nothing.
     virtual void Stop(void) {}
 };
 
 // Holds its car still: full brake, no throttle, no steering. Its flags are 0x100 when it is made with true.
 class ParkDriver : public IDriver {
 public:
+    // Neither factory runs in shipped races. Only the parked AI variant would report flag 0x100.
     ParkDriver(bool f) { flag = f; }
+    // Unused parked driver. Setup would save the body for braking on connection and ignore the description.
     virtual void Init(CarBody* car, CarDesc* desc) { SetCar(car); }
+    // No shipped car takes this controller. Rebinding it would change which car receives the brake input.
     virtual void SetCar(CarBody* c) { car = c; }
     // Applies full brake, releases the throttle and centers steering when the parked driver connects.
     virtual void Connect(void) {
@@ -68,7 +75,9 @@ public:
         car->SetThrottle(0.0f);
         car->SetSteering(0.0f);
     }
+    // The parked controller is never selected. Stopping it would leave its full brake input in place.
     virtual void Stop(void) {}
+    // Unused flag query. The AI factory's driver would return 0x100 and the local fallback would return zero.
     virtual u32 Flags(void) { return flag ? 0x100 : 0; }
 
     // Set by NewParkDriver, clear for CreateParkDriver; Flags returns 0x100 when it is set.
