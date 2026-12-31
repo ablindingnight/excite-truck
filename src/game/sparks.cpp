@@ -475,7 +475,7 @@ int HandleExplosionEvent(const void* evp) {
     ValVec3 v;
     SetVec(&v, 0.0f, 0.0f, 0.0f);
     SpawnExplosionSmoke(ev, &v, ev->pos.x);
-    // NOTE (form unproven, verdict: legitimate source): single-use local; it sets the load order. The real form is unknown.
+    // The position X goes in as the scale, which AddExplosionSequence ignores. The US expseq.val has no sequences.
     f32 x = ev->pos.x;
     AddExplosionSequence(&ev->vel, gExplosionSequencePtr, x);
     return 0x14;

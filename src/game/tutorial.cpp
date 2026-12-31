@@ -1227,10 +1227,10 @@ inline void TutorialToken::SetLine(Bound* p, const V2* points) {
 
 namespace {
 
-// Loads "growcoin.mod" (radius is half its largest box size; a failed load is only logged), "zonelite.tex" and
-// "levelup.sfx", reads draw_pillars and pillar_color ("#" hex, -1 when unreadable), and with an "end" child makes a
-// line token from its boundary and adds one to needed. The model is never drawn: it only sizes radius (for coin
-// tokens, which nothing makes) and gates Draw3D.
+// Loads growcoin.mod (radius is half its largest box dimension), zonelite.tex and levelup.sfx. Model failure
+// calls silent DebugPrint. Reads draw_pillars and pillar_color (-1 on parse failure). An end child adds a
+// line token from its boundary and increments needed. The model gates Draw3D and sizes coin tokens, which
+// nothing creates. The model itself is never drawn.
 inline void Challenge::Init(void) {
     ValueNode* n;
     const char* name = "growcoin.mod";
@@ -1573,7 +1573,7 @@ static inline void DrawEntry(ChalList* list, TextElem* el, int i, TextElem* e1, 
 }
 
 // When e1 and e2 are set, draws entries 1 to gTutorialChallenges.count (the last is the exit entry) at layout elements
-// "elem1", "elem2", ...; a missing one logs "Challenge: ran out of elems, ..." once (gChallengeElemsWarned).
+// "elem1", "elem2", etc. The first missing element sets gChallengeElemsWarned and calls silent DebugPrint.
 inline void ChalList::DrawEntries(TextElem* e1, TextElem* e2, GartElem* but, GartElem* star) {
     if (e1 && e2) {
         for (int i = 1; i <= gTutorialChallenges.count; i++) {

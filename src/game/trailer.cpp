@@ -95,7 +95,7 @@ inline void Trailer::Reglue(void) {
     }
 }
 
-// The result is returned through a hidden pointer; this spelling is unproven.
+// Unused trailer setup. Would return the hitch joint position, falling back to def if the lookup fails.
 RVec3 GetTrailerJointPosition(int model, const char* name, RVec3 def) {
     RVec3 out = def;
     if (ModelHasJoint(model, name)) {

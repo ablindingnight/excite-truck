@@ -10,8 +10,7 @@ class CarBody;
 #include "game/halfblack.h"
 
 
-// The StackAlloc overflow message (bonemgr's inline StackAlloc::Alloc prints it). That this stripped unit owns it is
-// unproven.
+// StackAlloc passes this format to GamePanic on overflow. The Wii panic path displays no message.
 extern char gStackAllocOutOfMemoryFormat[] = "StackAlloc(%s:%d)::insufficient memory (max %dK)";
 
 void SpringCarInit(CarBody*, s32) {}

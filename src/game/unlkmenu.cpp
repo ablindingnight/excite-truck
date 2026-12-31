@@ -30,8 +30,8 @@ namespace {
 
 class UnlockList : public UICustomControl {
 public:
-    // ShowUnlockMenu builds the unlockable list control here, loading its
-    // font and lock icon, formatting the reputation rating and logging each item.
+    // Unused: only the uncalled RunOptionsScreen reaches this list. Would load the font and lock icon, format
+    // the reputation rating and send the count and each unlockable to silent DebugPrint.
     UnlockList(void) {
         font = gTextGetFont("uifnt.gtx");
         image = gxGetImage("chcklock.img");

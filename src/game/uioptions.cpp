@@ -558,8 +558,8 @@ int ConfirmTrackMusicChange(int) {
     return 1;
 }
 
-// Sets the effects volume to sfx and the music player volume to music, the display type (logging "WSM: %d") when aspect
-// differs from aspectOld and the mixer sound mode when audio differs from audioOld; force sets both regardless.
+// Applies effects and music volume. Sets the display type on aspect change and mixer mode on audio change.
+// Force applies both even if unchanged. The display branch calls silent DebugPrint.
 void ApplyOptionValues(const OptValues* settings, int force) {
     SetEffectsVolume(settings->sfx);
     SetMusicPlayerVolume(settings->music);

@@ -24,9 +24,9 @@ struct PhysStats {
     f32 bounce_z;            // offset 0x10
 };
 
-// The physics state packet (phystask.cpp allocates it as "PhysMessage"; PackPhysicsState / PhysicsGetStatePacked hand it
-// out, and world.cpp keeps the newest one as the world that is drawn): the views, the racers, the race's progress, stats,
-// morph weights, the message and event queues and the physics objects' draw states.
+// phystask.cpp allocates this as "PhysMessage". world.cpp draws from the newest packet delivered by
+// PackPhysicsState and PhysicsGetStatePacked. It holds the views, racers, race progress, stats, morph
+// weights, message and event queues and the draw states of physics objects.
 struct StatePacket {
     f32 time;                  // offset 0x0: world clock
     CamView views[kWorldViewSlots];          // offset 0x4

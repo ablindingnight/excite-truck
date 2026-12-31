@@ -66,7 +66,7 @@ void UnloadAudioBank(s32 bank) {
 
 void StrmPlayBankSample(s32 a, s32 b, s32 c) { gStreamBank->PlaySample(a, b, c); }
 
-// C name: spubank.cpp calls it with a float and it takes an int, which links only under C: the original was C here.
+// The Wii caller declares one float with C linkage. This integer parameter receives mode, ignored by the null bank.
 extern "C" void StrmSetBankPauseVolume(s32 a) { gStreamBank->SetPauseVolume(a); }
 
 // Discards the console type and always constructs a null stream bank.

@@ -25,7 +25,7 @@ s32 gLoadedSkyModel;                    // loaded sky instance
 ValVec3 gSkySunPosition;                // sun position
 
 // When the direction's elevation above the horizon (atan of -y over the horizontal length) is below kMinSunElevation,
-// prints a message and raises it to that elevation, keeping the horizontal heading.
+// calls silent DebugPrint and raises the elevation to that minimum while keeping the horizontal heading.
 void ClampSunElevation(ValVec3* d) {
     f32 h = sqrt(Sq(d->x) + Sq(d->z));
     f32 up = -d->y;

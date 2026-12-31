@@ -1691,8 +1691,7 @@ static inline CollShape* CreateWallCollisionShape(const ObstacleDesc* obstacle_d
     return new ("ewcv:wallvol") BoxShape(k, 0.2f, obstacle_desc->shape.f);
 }
 
-// The release build compiles this destructor's debug report out, as in JSystem's JSUInputStream::~JSUInputStream; the
-// test that is left has to stay. The reported condition is unproven.
+// The destructor tests for a missing model. The empty branch emits no report.
 inline AnimDesc::~AnimDesc(void) {
     if (!HasModel()) {
         // OS_REPORT(...): compiled out in the release build

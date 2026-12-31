@@ -1653,7 +1653,7 @@ void FlatSphereShape::Collide(CollShape* other) {
 void FlatSphereShape::CollideGround(void) {}
 
 // Nothing calls this, so the linker stripped it.
-// The parameters are a guess (SphereShape's own).
+// This reconstruction forwards both arguments to SphereShape.
 AttachedSphereShape::AttachedSphereShape(StaticCollObject* obj, u32 swap) : SphereShape(obj, swap) {}
 
 // Re-centres the sphere on its attachment (offset by 0x58 / lift), then refreshes it.

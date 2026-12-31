@@ -232,7 +232,7 @@ void SwfAnim::Draw() {
     }
 }
 
-// Resets and loads the "SWF2" resource called name; with no data it prints "SWF: Error loading SW2 animation %s!".
+// Resets and loads the named SWF2 resource. If data is missing, calls silent DebugPrint and returns.
 // Otherwise sets first 0 and last numFrames - 1 and loads each texture by name (handle -1 when its name is empty).
 void SwfAnim::Load(const char* name) {
     Reset();

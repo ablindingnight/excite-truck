@@ -44,7 +44,7 @@ void InitStreamFile(void) {
     gStreamFileOpen = 1;
 }
 
-// Marks the stream files closed and prints how many entries and sectors were used.
+// Marks the stream files closed and passes entry and sector counts to silent DebugPrint.
 void StrmEnd(void) {
     gStreamFileOpen = 0;
     DebugPrint("StrmEnd: used %d of %d entries, %d sectors", gStrmEntryCount, 0x100, gStrmSectorCount);

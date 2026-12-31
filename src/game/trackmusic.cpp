@@ -85,7 +85,7 @@ char* FormatSongFileName(const char* stem, char* dest, long capacity) {
 extern char gRaceSongName[0x40];
 
 // For the race song (gRaceSongName), "mus_postrace" and "mus_prerace" not loaded yet whose "<name>.sng" set is loaded:
-// waits for that set, loads "<name>.mp3" into MP3 slot 0, 1 or 2, logs "Tried to load %s!" and marks it loaded.
+// waits for the set, loads the MP3 into slot 0, 1 or 2, calls silent DebugPrint and marks the slot loaded.
 // Nothing writes gRaceSongName, so it stays empty and the race-song check looks for ".sng".
 void LoadTrackMusicFiles(void) {
     char buf[0x40];

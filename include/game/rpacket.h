@@ -14,7 +14,7 @@ struct RPacket {
     RVec3 vel;   // offset 0x14 (RigidBody)
 };
 
-// CarBody's network/replay state packet (quantized; carbody.cpp packs and unpacks it). SpringCar's packet starts with one.
+// Unused packet replay format. SpringCar starts its packet with this quantized CarBody state.
 struct CbPacket : RPacket {
     // Unused packet playback. Engine RPM maps from -2000 to 12000 onto 16 bits for blending between packets.
     u16 rpm;       // 0x20

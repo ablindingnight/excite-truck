@@ -424,7 +424,7 @@ int UIWidget::AddNotify(int key, void* value, int bytes) {
     memcpy(previous, value, bytes);
     return propertyCount++;
 }
-// Never called (stripped from the game); kept because the game has its message. Its body is unproven.
+// Unused reconstruction for the retained panic string about removing an unknown notification.
 void WidgetNotifyRemoveUnknown(void) { GamePanic("Widget: Removing unknown notification"); }
 
 // Would move focus forward on Tab in a text input. Shipped layouts have no such widget.
@@ -1926,7 +1926,7 @@ void ListBox::ScrollToSelection(void) {
     }
 }
 
-// Nothing calls this, so the linker stripped it. The parameters are a guess.
+// Unused constructor. This reconstruction passes the list and selection to ListBox and stores the dimensions.
 DropdownList::DropdownList(int x, int y, int w, int h, StringList* list, int* selected)
     : ListBox(x, y, w, h, list, selected, 0) {
     width = w;
@@ -1977,7 +1977,7 @@ Input::Input(int x, int y, int width, int height, char* buffer, int capacity, in
         SetSize(Width(), GetImageHeight(second));
     }
 }
-// Never called (stripped from the game); kept because the game has its message. Its body is unproven.
+// Unused reconstruction for the retained GetLine panic string about an invalid row.
 void WidgetGetLineBadRow(int row) { GamePanic("GetLine: bad row %d", row); }
 
 // Releases the first input image and releases the second only if present.

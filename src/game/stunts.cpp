@@ -144,8 +144,7 @@ struct RankTable : FixedSimpleArray<struct Rank, 10> {
         }
         return total;
     }
-    // Tracker::Dump prints each rank's counts and points here, then the totals
-    // for all ranks, including how many went unscored.
+    // Unused tracker dump. Would send per-rank counts, unscored counts and points, then totals, to silent DebugPrint.
     void Dump(void) {
         DebugPrint("   Rank         Count   Unscored   Natural   Score");
         DebugPrint("--------------------------------------------------");

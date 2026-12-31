@@ -140,9 +140,9 @@ inline void SkagPoint::Place(const f32* pt, f32 size, f32 mid) {
         q |= 2;
     }
     u16 map[4] = {2, 3, 1, 0};
-    const f32* u;  /* u and v declared before k (form unproven): k then numbers above them */
+    const f32* u;
     const f32* v;
-    int k = map[q];  /* local quadrant (form unproven): no reload of quad after the store */
+    int k = map[q];  // Remap the quadrant before picking its two axes.
     quad = k;
     s.Set((pt[0] - size * mid) / size, (pt[1] - size * mid) / size);
     u = kAxes[k];
@@ -164,7 +164,7 @@ inline void SkagPoint::Unplace(f32* out, f32 size) const {
     f32 hx = sx / 2;
     f32 sy = y * size;
     f32 hy = sy / 2;
-    int qd = quad;  /* local quadrant (form unproven) */
+    int qd = quad;  // Use the saved quadrant and the next axis modulo four.
     out[0] = size / 2.0f;
     out[1] = size / 2.0f;
     AddScaled(out, kAxes[qd], hx);

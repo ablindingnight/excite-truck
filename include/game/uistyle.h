@@ -31,8 +31,8 @@ struct UIStyleInputFields {
     // For art sets, frame 1 requests the picture at px + current picture width if ext_art as an int is nonnegative.
     unsigned long ext_art;
 };
-// The bits of alignment_flags, here and in the text flags the style passes on: horizontal, then vertical. (The names are
-// the game's own, from the justify table in ovlayout.)
+// Horizontal flags precede vertical flags in alignment_flags and the text flags passed on by the style.
+// The names come from the justify table in ovlayout.
 enum UIJustBits {
     kJustLeft = 0x1,
     kJustRight = 0x2,

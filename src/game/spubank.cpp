@@ -9,7 +9,7 @@
 #include "game/spubank.h"
 #include "game/strmbank.h"
 
-// C name: strmbank.cpp defines it with an int; this float call links only under C, so the original was C here.
+// C linkage keeps the same symbol despite different argument types in the two Wii translation units.
 extern "C" {
 #ifdef __MWERKS__
 void StrmSetBankPauseVolume(f32 volume);
@@ -44,8 +44,8 @@ void SpuPlayBankSpeech(s32 a, s32 b) { StrmPlayBankSample(gSpuBank, a, b); }
 void SpuSetBankPauseVolume(int mode, int on) {
     f32 v = mode == 1 ? 1.0f : 0.5f;
 #ifdef __MWERKS__
-    // BUG in the game: strmbank's StrmSetBankPauseVolume takes an int, but the volume is passed as a float, so it gets whatever
-    // `mode` left behind. Harmless on the Wii, garbage on x86.
+    // BUG in the game: the volume goes out in f1, but the int callee reads r3, still `mode`, and hands that to the
+    // null bank, which ignores it. The host passes mode explicitly.
     StrmSetBankPauseVolume(on ? v : 0.0f);
 #else
     // PORT: the Wii path keeps the game's arguments, see the comment above

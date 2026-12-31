@@ -190,8 +190,8 @@ void NormalizePVec(ValVec3* v) {
 }
 
 // Sets the water defaults, then reads "water_height" and the "near_water_color", "far_water_color",
-// "deep_water_sub_color" and "shim_water_color" strings from the "Graphics" node of "track.val" and logs the colours.
-// Copies waterHeight to gWaterHeight.
+// "deep_water_sub_color" and "shim_water_color" strings from the Graphics node of track.val.
+// Passes the four colours to silent DebugPrint when the node exists. Copies waterHeight to gWaterHeight.
 void LoadWaterGraphicsSettings(void) {
     farWaterColor = 0xE0005030;
     waterHeight = 0.7f;
@@ -203,7 +203,7 @@ void LoadWaterGraphicsSettings(void) {
         ValueNode* node = table->HasChild("Graphics") ? table->FindChild("Graphics") : 0;
         if (node) {
             waterHeight = node->GetFloat("water_height", waterHeight);
-            // farWaterColor takes "near_water_color" and nearWaterColor "far_water_color" (the log below shows N, F).
+            // The near key sets farWaterColor and the far key sets nearWaterColor, in that order.
             farWaterColor = ParseWaterColor(node->GetString("near_water_color", ""), farWaterColor);
             nearWaterColor = ParseWaterColor(node->GetString("far_water_color", ""), nearWaterColor);
             deepWaterSubColor = ParseWaterColor(node->GetString("deep_water_sub_color", ""), deepWaterSubColor);
@@ -273,8 +273,8 @@ void DrawSurfWaves(void) {
 
 WaterBase* CreateWaterSystem(void);
 
-// Loads the water graphics settings, makes one water system per world player (logging "water: system is active" when
-// the first was made), and loads "gen_surf.mod" as gSurfWaveModel when it exists (else -1).
+// Loads graphics settings and creates a water system per player. A non-null first system triggers a silent
+// DebugPrint call. Loads gen_surf.mod into gSurfWaveModel if present and stores -1 otherwise.
 void InitWater(void) {
     LoadWaterGraphicsSettings();
     gWaterSystemCount = GetWorldNumPlayers();
@@ -592,7 +592,7 @@ WaterBase* CreateWaterSystem(void) {
     return w;
 }
 
-/* Scoped auto-inline setting unproven. */
+// Unused helper. The water draw computes this same remainder directly from world time.
 static double WaterScrollOffset(f32 ticks) { return fmod(0.04f * 10.0f * ticks, 1.0); }
 // Which of the four viewport conversions in Draw went through WaterCoordinate is unknown.
 static f32 WaterCoordinate(int index) { return (f32)index; }

@@ -61,9 +61,8 @@ static inline void Replace(char* text, char from, char to) {
     }
 }
 
-// Allocates the font data (0x20120 bytes for encoding 0, else 0x120F00) and runs OSInitFont; if that fails, prints
-// "dr: can't init ROM font!" and frees it. Otherwise makes the 512x512 texture "rom_tex" (gRomFontTexture) from the
-// font sheet holding "A" (gRomFontSheet).
+// Allocates 0x20120 bytes for encoding 0 or 0x120F00 otherwise. If OSInitFont fails, calls silent DebugPrint,
+// frees the data and clears the pointer. On success builds the 512x512 rom_tex texture from the sheet for "A".
 void InitializeRomFont(void) {
     SetMemAlignment(32);
     gRomFontData = (OSFontHeader*)MemAlloc("OSFontData", OSGetFontEncode() == 0 ? 0x20120 : 0x120F00);

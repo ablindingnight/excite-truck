@@ -261,8 +261,7 @@ void MeasureStuntPart(int idx) {
     p->sizeY = box[3] - box[2];
     p->sizeZ = box[5] - box[4];
 }
-// A function nothing calls, known only by its constants (-1, 1, 3, 2). The body (clamp to -1..1,
-// then the 3 - 2t smoothing) is a guess.
+// Unused reconstruction from the retained constants. Clamps t to [-1, 1] before evaluating t squared times (3 - 2t).
 static f32 Smooth(f32 t) {
     t = MIN(MAX(t, -1.0f), 1.0f);
     return t * t * (3.0f - 2.0f * t);

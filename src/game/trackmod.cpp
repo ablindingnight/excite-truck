@@ -575,8 +575,7 @@ public:
     }
 };
 
-// The scene owns the fade list (List() registers it with AddMListObject), so the handler never deletes it, as in
-// drone's DroneTMH. The delete that never runs has to stay. Spelling unproven.
+// The scene owns the fade list registered by AddMListObject. The handler leaves deletion to the scene.
 static const bool kHandlerOwnsList = false;
 
 // The layout XFaderTMH::Draw reads (0x18). faders is never set; only Draw, which never runs, reads it.
