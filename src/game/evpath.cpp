@@ -141,6 +141,7 @@ public:
         perfect = cup->AllDone();
     }
 
+    // Returns the assigned bracket. The fifth bar has none on easy because the Diamond cup requires at least medium.
     IBracket* Cup(void) const { return cup; }
 
     IBracket* cup;    // offset 0x60
@@ -242,6 +243,7 @@ void FreeEvPathUIObjects(void) {
     gEventPathObjects = 0;
 }
 
+// Provides the shared career screen images, fonts and sounds while the path assets are loaded.
 UIObjectsImpl* GetEvPathUIObjects(void) { return gEventPathObjects; }
 
 
@@ -345,6 +347,7 @@ struct ScoreTally {
         unlocks = 0;
         rate = 30.0f;
     }
+    // Empty destructor for the tally allocated on a score increase and deleted when the event screen closes.
     ~ScoreTally(void) {}
 
     // The current value, at most the target.
@@ -382,30 +385,44 @@ public:
         delete tally;
     }
 
+    // Keeps the original track title on the event bar while its improved score counts up.
     virtual const char* TrackName(void) const { return inner->TrackName(); }
+    // Unused on the tally screen. Would return the underlying event's internal name.
     virtual const char* Name(void) const { return inner->Name(); }
+    // Unused tally lookup for the wrapped contest's event type name.
     virtual const char* TypeName(void) const { return inner->TypeName(); }
+    // Would supply the event type's display label, which the score tally never requests.
     virtual const char* TypeDisplayName(void) const { return inner->TypeDisplayName(); }
+    // Forwards the improved event's friendly name to #course_name. The bar gets its track title separately.
     virtual const char* FriendlyName(void) const { return inner->FriendlyName(); }
+    // Keeps the event ID for the map and best time during counting. Records need a selected bar after the tally.
     virtual int EventId(void) { return inner->EventId(); }
+    // Uses the original difficulty for the best time and, once the screen is shown and a bar selected, for records.
     virtual int Difficulty(void) { return inner->Difficulty(); }
     virtual int Best(void) const;
+    // Grades the tally's current score, capped at the new best. Enter can jump straight to that score.
     virtual int BestGrade(void) { return GradeOf(Best()); }
+    // Applies the original contest's grade table to a score supplied by the tally.
     virtual int GradeOf(int score) { return inner->GradeOf(score); }
+    // Unused lookup of a particular grade's score threshold on the wrapped contest.
     virtual int Threshold(int grade) { return inner->Threshold(grade); }
+    // Unused on the improved event bar. Would return the passing grade index.
     virtual int Passing(void) { return inner->Passing(); }
+    // Gets the fixed score needed to pass, used both in the bar text and to test the running total.
     virtual int PassScore(void) { return inner->PassScore(); }
     // Tests whether the current best score, including any tally in progress, has reached the contest's pass score.
     virtual int Passed(void) {
         int pass_score = PassScore();
         return pass_score <= Best();
     }
+    // Unused contest availability query during score counting. Would return the original contest's open flag.
     virtual int Open(void) { return inner->Open(); }
     // Returns true once the current best score reaches the top grade threshold, even during a tally.
     virtual int Done(void) {
         int top_grade_score = TopGradeScore();
         return top_grade_score <= Best();
     }
+    // Supplies the first nonnegative grade threshold cached at load. The tally counts equality as done.
     virtual int TopGradeScore(void) { return inner->TopGradeScore(); }
     virtual void Enter(void);
     virtual void Update(void);
@@ -842,11 +859,16 @@ inline EvEventBar::~EvEventBar(void) {
 // The bracket as the event screen shows it: event `index` is replaced by the score accumulator while it counts.
 class BracketView : public IBracket {
 public:
+    // Starts the cup view with no bracket. The event screen supplies the bracket and replacement slot.
     BracketView(void) : br(0) {}
 
+    // Supplies the original cup name for the event screen caption even when one score is being counted up.
     virtual const char* Name(void) { return br->Name(); }
+    // Uses the wrapped bracket's ID to find the cup icon and its frame.
     virtual const char* Id(void) { return br->Id(); }
+    // Unused view method. Would return the cup difficulty already read directly by the event screen.
     virtual int Difficulty(void) { return br->Difficulty(); }
+    // Keeps the cup's original event count when the score tally replaces one entry for progress checks.
     virtual int Count(void) { return br->Count(); }
     // Six callers, all in evpath.cpp. The stand-in replaces the original contest
     // only at its assigned index. Other lookups go to the bracket.
@@ -867,6 +889,7 @@ public:
         }
         return 1;
     }
+    // Passes the cup's existing open state to its bar while tally progress changes.
     virtual int Open(void) { return br->Open(); }
     // EvCupBar sets its perfect flag from the Done state of all contests in the view, including any substitute.
     virtual int AllDone(void) {
@@ -877,7 +900,9 @@ public:
         }
         return 1;
     }
+    // Unused in the event picker. Would report the original cup's gate status for navigation between cups.
     virtual int Gated(void) { return br->Gated(); }
+    // Unused help lookup on the event screen's fixed cup. Would return the wrapped bracket's text.
     virtual const char* Text(void) { return br->Text(); }
 
     IBracket* br;     // offset 0x4
@@ -1117,8 +1142,10 @@ int SelectPreviousEventBar(int) {
     return 0;
 }
 
+// Loads the career menu's images, fonts and sounds on entry and again after each race.
 void LoadEvPathAssets(void) { LoadEvPathUIObjects(); }
 
+// Releases the shared career screen assets before racing and on leaving the path menu.
 void FreeEvPathAssets(void) { FreeEvPathUIObjects(); }
 
 

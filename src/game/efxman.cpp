@@ -83,6 +83,7 @@ EfxGlobals gEfxCars;
 EfxEntry gEfxEntries[kRaceCarSlots];
 EfxCallback gEfxCallbacks[16];
 
+// Empty race effects hook. The caller starts loading car effects after it returns.
 void OnLoadAllEffects(RaceSetup* a) {}
 
 // Race start: clears the callback list and prepares the track tables, particles, chunk systems and shadow volumes.
@@ -185,8 +186,10 @@ void ResetAllEfx(void) {
     SetRandomSeed(0);
 }
 
+// Samples world time for particle births before effects run. PartSys can still add particles outside this window.
 void EfxResetParticleTime(void) { ParticlePreUpdate(); }
 
+// After drawing all world views, closes the particle addition period and updates each system with the saved time.
 void EfxUpdateParticles(void) { ParticlePostUpdate(); }
 
 void UpdateEfxCarData(void);
@@ -263,8 +266,10 @@ void DrawEfxSystems(int) {
     DrawAllSystems();
 }
 
+// Reports the number of real car slots in the effects array, zero after the array is freed.
 s32 GetEfxCarCount(void) { return gEfxCars.count; }
 
+// Returns a car's effects record by slot, independent of the distance order used for callbacks.
 EfxCar* GetEfxCar(s32 i) { return &gEfxCars.cars[i]; }
 
 // Adds a function that runs each frame with the sorted car list (room for 16; not checked).
@@ -276,10 +281,13 @@ void RegisterEfxCallback(EfxCallback cb) {
 
 u32 NextEfxRandom(void);
 
+// Advances the effects seed once and gives the modulus helper the full 31-bit result.
 u32 EfxRandom(void) { return NextEfxRandom(); }
 
+// Takes one effects random value modulo n for a choice from zero through n minus one. Requires nonzero n.
 u32 EfxRandomMod(u32 n) { return EfxRandom() % n; }
 
+// Chooses 24 through 47 glass shards. The water grid calls never run because no water3d.val ships.
 int EfxRandomInt(int lo, int hi) { return lo + EfxRandomMod(hi - lo); }
 
 // A float in lo..hi from the effects generator, using 17 random bits.
@@ -361,6 +369,7 @@ ValVec3 GetNodeVector3(const EfxInfo* model, const char* node, const char* key, 
     return model->node->FindChild(node)->GetVec3Or(key, def);
 }
 
+// Looks up the model's exhaust joint matrix for torch, backfire and exhaust smoke effects.
 ValMatrix* GetCarExhaustFrame(EfxInfo* model, int exhaust_index) { return model->ex[exhaust_index]; }
 
 // Uses the effects table index to look up a named joint matrix on the car's second LOD model. Returns 1 on success.
@@ -386,6 +395,7 @@ void FreeEfxCarTable(void) {
     gEfxCarTable = 0;
 }
 
+// Returns the real car slot's effects record. Exhaust joints are looked up even if the vehicle has no efx.val.
 EfxInfo* GetEffectInfo(s32 i) { return &gEfxCarTable[i]; }
 
 // Allocates one EfxCar per real car slot, records the count and clears the flag and all entries.
@@ -396,6 +406,7 @@ void InitializeEfxCars(RaceSetup* a) {
     memset(gEfxCars.cars, 0, gEfxCars.count * sizeof(EfxCar));
 }
 
+// Does no explicit setup per car. InitializeEfxCars zeroes the whole array after construction.
 EfxCar::EfxCar(void) {}
 
 // Deletes the EfxCar array and clears its pointer, count and flag.
@@ -471,6 +482,7 @@ void UpdateEfxCarData(void) {
     }
 }
 
+// Empty hook after all registered callbacks receive the car entries sorted by distance.
 void OnEfxSystemsUpdated(void) {}
 
 // qsort order: nearest car first.
@@ -522,6 +534,7 @@ void RunEfxCallbacks(void) {
     }
 }
 
+// Restarts the effects random sequence at zero on both load and reset.
 void SetRandomSeed(u32 seed) { gEfxRandomSeed = seed; }
 
 // Linear congruential generator, kept to 31 bits.

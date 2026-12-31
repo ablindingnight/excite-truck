@@ -293,6 +293,7 @@ void DrawDirectionalSurf(Surf* s) {
     }
 }
 
+// Unused by shipped models. Would scale a signed morph delta by 1/255 before the target weights are applied.
 static inline f32 DecodeMorphDelta(s16 raw) { return (1.0f / 255) * raw; }
 
 // Two-target displacement shared by plain and skinned morph vertices.
@@ -1097,10 +1098,13 @@ void DrawSurfWithState(Surf* s) {
     }
 }
 
+// Sets the pending batch's NDL2 format if both buffer allocations succeed. A matching masked key skips the reload.
 void drSurfSetVtxDesc(Surf* s) { ApplySurfVertexDesc(CheckSurfaceMagic(s)); }
 
+// Draws a changed, unbatched ground model by surface format when one pass is enough.
 void drSurfDraw(Surf* s) { DrawSurfByFormat(s); }
 
+// For a new ground model in two-pass mode, draws by format for pass zero and replays the list for pass one.
 void drSurfDrawTwoPass(Surf* s) { DrawSurfTwoPass(s); }
 
 // Readies a loaded model element's surface (mrModelFixup): swaps its magic and, for 'NDL2', fixes it up from base
@@ -1119,12 +1123,16 @@ void FixupSurf(Surf* s, u32 base, const char* name) {
     }
 }
 
+// Empty per-primitive cleanup on model release. The terrain pool and graph calls to FreeModelPrims are unused.
 void drFreeSurface(MPrim*) {}
 
+// Does nothing on a model's first load. No shipped track graph or terrain chunk pool requests another build.
 void drBuildSurfaceDisplayList(MPrim*) {}
 
+// Stores the visible model's extrusion distance for shadow vertices whose normals oppose the light direction.
 void SetShadowExtrusion(f32 x) { gShadowExtrusion = x; }
 
+// Copies one of 75 world weights to the surface array each view. No shipped model uses these morph weights.
 void SetMorphWeight(int i, f32 w) { gGxMorphWeights[i] = w; }
 
 // Zeros the cached vertex format key and its write-only companion byte gBoundVertexFormatB9.
@@ -1391,6 +1399,8 @@ void ProcessDeformQueues(void) {
     }
 }
 
+// Reverses the shadow volume culling order for mirrored races, selecting back faces for culling first.
 void SetDrawMirrored(u8 on) { gDrawMirrored = on; }
 
+// Switches the trophy draw's environment flag on and off. Surfaces taking the flag 2 branch use mode 5 while on.
 void SetEnvMapActive(u8 on) { gGxEnvMapActive = on; }

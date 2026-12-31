@@ -36,6 +36,7 @@ void GetMouseState(s32* mouse_x, s32* mouse_y, s32* buttons) {
     *buttons = gMouseButtons;
 }
 
+// Always reports an empty cursor queue. Reset zeroes both indices and nothing advances the tail.
 int IsEventQueueEmpty(void) { return gEventQueueHead == gEventQueueTail; }
 
 // PollQueuedEvent reads the queue head and advances it modulo 16 only when an event is available.

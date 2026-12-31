@@ -14,6 +14,7 @@
 
 static EventHandler gEventHandlers[18][4];
 
+// Clears all four handler slots for each of the 18 world event types before registration.
 void ClearEventHandlers(void) { memset(gEventHandlers, 0, sizeof(gEventHandlers)); }
 
 // Adds a handler for the event type; each type has room for 4, and a fifth is silently dropped.
@@ -73,4 +74,5 @@ void DispatchEventQueue(EventQueue* q) {
     }
 }
 
+// Leaves the event handlers intact at world shutdown, between physics teardown and camera cleanup.
 void EventEndWorld(void) {}

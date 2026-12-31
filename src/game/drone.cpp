@@ -778,8 +778,10 @@ template <class MAN, class P> void DroneTMH<MAN, P>::Draw(TObj* list) {
 
 template <class MAN, class P> void DroneTMH<MAN, P>::Update(void) {}
 
+// Unused without track.grf. Leaves the drone object alone before Link would add it to a manager.
 template <class MAN, class P> void DroneTMH<MAN, P>::Init(TObj* o) {}
 
+// Unused drone swap hook. Neither the linear nor the Hermite handler converts any object data here.
 template <class MAN, class P> void DroneTMH<MAN, P>::Swap(TObj* o) {}
 
 // The scene owns the manager (AddMListObject registers it), so the handler never deletes it.
@@ -802,6 +804,7 @@ template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::Update(
     pools.Update(dt);
 }
 
+// Unused in shipped tracks. Assigns linear and Hermite drone managers to scene draw pass 3.
 template <class D, class P, class PL, int M> int DroneMan<D, P, PL, M>::DrawPass(void) { return 3; }
 
 // Checks capacity for DroneTMH::Add, then initializes the next drone and adds it to the pools.
@@ -820,6 +823,7 @@ template <class D, class E, int N> DronePools<D, E, N>::DronePools(void) {
     count = 0;
 }
 
+// Unused drone pool teardown. Clears the pointer that Take and Restock use for this pool type.
 template <class D, class E, int N> DronePools<D, E, N>::~DronePools(void) { sInst = 0; }
 
 // Updates each pool in sequence with the same time step.

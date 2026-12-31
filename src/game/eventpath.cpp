@@ -148,10 +148,13 @@ int Contest::LoadEvent(ValueNode* n) {
     return valid;
 }
 
+// Returns the contest's cached open flag, set for every loaded event. The cup can still be locked.
 int Contest::Open(void) { return open; }
 
+// Reads whether the contest passed when the path loaded, independently of its top-grade flag.
 int Contest::Passed(void) { return passed; }
 
+// Marks the contest invalid on bracket cleanup or destruction without erasing its cached scores.
 void Contest::Invalidate(void) { valid = 0; }
 
 // Fills a bracket from its node. A bracket is dropped when it has a minimum_difficulty above the current one or when
@@ -197,6 +200,7 @@ int Bracket::ValidateAndInitialize(ValueNode* n) {
     return valid;
 }
 
+// Reports whether the saved grade was zero at load. A missing high score leaves the contest short of top grade.
 int Contest::Done(void) { return done; }
 
 // Path::Unload and the Bracket destructor invalidate the contests and clear
@@ -277,10 +281,13 @@ void UnloadAllSlotPaths(void) {
     gSlotPathsLoaded = 0;
 }
 
+// Returns one of the current save slot's three career paths, indexed by difficulty.
 Path* GetCareerPath(int i) { return &gSlotPaths[IdentGetCurrentSlot()].career[i]; }
 
+// Selects one of the two challenge paths stored for the current save slot.
 Path* GetChallengePath(int i) { return &gSlotPaths[IdentGetCurrentSlot()].chal[i]; }
 
+// Checks that all cups in career path 1 passed for the next difficulty's menu state and the options credits prompt.
 bool IsCareerPathPassed(int i) { return IsPathPassed(GetCareerPath(i)); }
 
 // Checks the path in another slot by switching the current slot for the duration of the call.
@@ -292,6 +299,7 @@ int IsCareerPathDoneInSlot(int i, int slot) {
     return r;
 }
 
+// Tests whether every bracket of this career difficulty has all its top grades in the current slot.
 int IsCareerPathDone(int i) { return IsCareerPathDoneInSlot(i, IdentGetCurrentSlot()); }
 
 // The challenge check switches profile slots and restores the old slot.
@@ -304,6 +312,7 @@ int IsChallengePathDoneInSlot(int i, int slot) {
     return r;
 }
 
+// Checks the current slot for top grades throughout a challenge path, including every bracket.
 int IsChallengePathDone(int i) { return IsChallengePathDoneInSlot(i, IdentGetCurrentSlot()); }
 
 // IsCareerPathPassed succeeds if every bracket passes, including when the path is empty.
@@ -448,6 +457,7 @@ int FindEventPathBracketIndex(Oracle* o, const char* name) {
     return FindByName(o->brackets, name);
 }
 
+// Finds the previous bracket by array position for the career unlock check after the first cup.
 BracketRef* GetBracketRefByIndex(Oracle* o, int i) { return &o->brackets[i]; }
 
 // Four callers, all in eventpath.cpp. Returns the first bracket reference
@@ -561,6 +571,7 @@ int IsCareerBracketUnlocked(const BracketRef* b) {
         FindBracketRefByName(gEventPathOracle, GetBracketRefByIndex(gEventPathOracle, i - 1)->name));
 }
 
+// Marks each career contest open regardless of its score. The bracket has its own unlock test.
 int IsCareerContestOpen(ContestRef* r) { return 1; }
 
 // Text for a bracket: empty when passed (COMPLETED) or open (CAREER_UNLOCKED_PATH); only the locked case gives a
@@ -598,6 +609,7 @@ int IsChallengeContestDone(ContestRef* r) {
     return h && h->grade == 0;
 }
 
+// Always allows the challenge contest itself, even when it has never been passed.
 int IsChallengeContestOpen(ContestRef* r) { return 1; }
 
 // Never called (stripped from the game): the contest twin of GetChallengePathString, kept because the game has
@@ -625,6 +637,7 @@ int IsChallengeBracketPassed(BracketRef* b) {
     return 1;
 }
 
+// Treats each accepted challenge bracket as unlocked without checking a previous bracket.
 int IsChallengeBracketUnlocked(BracketRef* b) { return 1; }
 
 // The challenge twin of GetCareerPathString: COMPLETED when its contests are passed, else CHALLENGE_UNLOCKED_PATH.
@@ -773,5 +786,6 @@ void GetBracketPathText(const char* name, char* out, int n) {
     }
 }
 
+// Reads the active path oracle's difficulty for loading goals and looking up career or challenge scores.
 s32 GetOracleDifficulty(void) { return gEventPathOracle->difficulty; }
 

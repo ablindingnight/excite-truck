@@ -106,6 +106,7 @@ static inline f32 Smooth(f32 a) {
     return (3.0f - 2.0f * a) * Sq(a);
 }
 
+// Allocates engine sound for the car being initialized, including cars driven by the AI.
 EngineSound* CreateEngineSound(CarBody* car) { return new ("eng_snd") EngineSound(car); }
 
 // Background task for EngineSound::StartFadeTask. Fades toward zero while

@@ -46,6 +46,7 @@ GXTex* gRenderTargetTex;  // render target
 GXTex* gGxTextureList;  // texture table
 
 
+// Enables mipmapping for texture descriptors with more than two levels.
 static inline u8 MipMapped(s32 n) { return n > 2; }
 
 // When AllocateTextureSlot runs out of room it lists each occupied
@@ -535,8 +536,10 @@ int HasFreeTextureSlot(void) {
     return 0;
 }
 
+// Claims and clears the first free GX slot for a mip-zero stream. Panics if all 450 slots are in use.
 GXTex* LoadTextureHandle(void) { return AllocateTextureSlot("handle"); }
 
+// Returns a cancelled mip load's GX slot to the free pool and frees its texture heap if present.
 void drReleaseTexture(GXTex* t) { ReleaseTexture(t); }
 
 // Binds a base texture to TEXMAP0 (and its alpha companion to TEXMAP1), loading the TLUTs 0 and 1, and sets the blend
@@ -575,6 +578,7 @@ void LoadEnvironmentMapTexture(GXTex* t) {
     gGxTexState.env_has_alpha = t->hasAlpha;
 }
 
+// On GX reset, reloads a bound environment map on unit 2 and its separate alpha texture, if present, on unit 4.
 void drReloadEnvMap(void) { LoadEnvironmentMapTexture(gBoundEnvMap); }
 
 // Binds a lightmap to TEXMAP3 with clamped wrapping; one with alpha or a palette is a fatal error.
@@ -606,6 +610,7 @@ void FlushTextureData(GXTex* t) {
     GXInvalidateTexAll();
 }
 
+// Always gives SwapTexLodBias zero as the old bias. No texture setting is read.
 f32 drGetTextureLodBias(void) { return 0.0f; }
 
 // Updates GX draw state before saving the texture for the next EFB copy.
@@ -629,6 +634,7 @@ void CopyEfbToRenderTarget(void) {
     DirtyAllGxState();
 }
 
+// Returns the current base texture pointer for layer zero when ground drawing begins.
 GXTex* GetBoundBaseTexture(void) { return gBoundBaseTex; }
 
 // One pixel of the blend: each of the four channels is (a * ka + b * kb) / 256.

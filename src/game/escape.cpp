@@ -64,6 +64,7 @@ static int IsEscapeMenuItemShown(int item) {
     return item != 2;
 }
 
+// All pause choices pass the enable check. Only the unused E3 option would hide item 2 from navigation.
 static int IsEscapeMenuItemEnabled(int item) { return 1; }
 
 // Keys for the quit confirmation: up and down switch between yes and no; escape, 'S' or no cancels the dialog;
@@ -408,6 +409,7 @@ int HandleEscapeMenuKey(int key) {
     return 1;
 }
 
+// Reads the pause menu flag. Its choice callback always returns 1. The volume menu can reopen the pause menu.
 int IsEscapeMenuActive(void) { return gEscapeMenuActive; }
 
 // Index of a player with a missing controller, or -1 (also -1 while the menu is open).
