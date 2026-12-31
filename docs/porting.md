@@ -21,8 +21,8 @@ Every unit is built from source, so functions and data can change size. To build
 
 The result is `build/REXE01/main.dol`. The plain `python configure.py` build checks the DOL against the retail SHA-1,
 so with changed code it stops at that check; run it again to go back to a matching build. To try your DOL, put it in
-place of `sys/main.dol` in your own copy of the extracted disc and boot that in Dolphin. `DebugPrint` is compiled out
-in this build; `OSReport` output shows in Dolphin's log.
+place of `sys/main.dol` in your own copy of the extracted disc and boot that in Dolphin. `DebugPrint` does nothing
+in this build (its `DebugVPrint` is empty). `OSReport` output shows in Dolphin's log.
 
 What was tested, all in Dolphin:
 

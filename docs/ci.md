@@ -12,10 +12,14 @@ same steps by hand:
 
 ## What it proves
 
-- Every source file still compiles with the pinned compiler and flags, and configure.py, the unit list and the
-  data-table markers still agree.
+CI compiles the source files of the listed units, checks file types, signatures, sizes and long numeric runs, and
+checks that every include/game header compiles on its own. In more detail:
+
+- Every unit in splits.txt that has a configure.py entry and a source file still compiles with the pinned compiler
+  and flags, and the data-table markers still agree.
 - A header does not depend on something another header happened to include first.
-- No disc file, build output or dumped table has been committed.
+- Apart from the listed exceptions, no tracked file shows the checked signs of a disc file, build output or dumped
+  table.
 
 ## What it does not prove
 

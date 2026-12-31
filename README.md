@@ -147,7 +147,7 @@ Rebuilding Excite Truck line by line means reading the code the way its makers w
 #### Secrets in the code
 - **Magic concrete.** Next to the normal ground types there is "magic_concrete". When two objects both start with it, the game skips their collision, so they pass straight through each other. Our reading is that this keeps moving obstacles from jamming. [surftype.cpp, physcol.cpp]
 - **The champion called SNEAKER.** An entry in a developer menu fills every high-score table, on every difficulty, with "SNEAKER": a score of 500 and a time of 1.1 seconds. [eventpath.cpp, popwarn.cpp]
-- **Turtle mode.** If you fall so far behind that you can't finish in time, the game logs "TURTLE ENABLED" and switches off the catch-up helper that keeps the rivals near you. [orbit.cpp]
+- **Turtle mode.** If you fall so far behind that you can't finish in time, the game switches off the catch-up helper that keeps the rivals near you. The code calls this TURTLE ENABLED, but the message is silent. [orbit.cpp]
 - **Trucks that do donuts.** The cutscene director can order a truck to park, follow a line, follow another truck, or do a "donut": full throttle, with the script steering. [interlude.cpp]
 - **A ball under every track.** Each truck in a race gets a ball parked far below the road. It can be armed, launched and set off, but nothing in the game turns it on. Perhaps a cut weapon, but that's a guess. [ball.cpp]
 - **Codes on the menus.** The show-floor demo listens for up, down, left, right, then turns the menu music off. Two more codes on the course screens, left right left right and left left right right, are written out but never checked. [popwarn.cpp, evpath.cpp]
