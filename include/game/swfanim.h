@@ -21,6 +21,7 @@ public:
     void Load(const char* name);
     void Unload();
 
+    // Unused SW2 timer. After 1000 / fps milliseconds it would advance one frame and discard any excess time.
     unsigned long lastTime;  // offset 0x0
     unsigned char playing;   // offset 0x4
     unsigned char loop;      // offset 0x5

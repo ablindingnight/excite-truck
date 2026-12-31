@@ -24,6 +24,7 @@ public:
     void** free;       // offset 0x10
     s32 elemSize;      // offset 0x14
     s32 count;         // offset 0x18
+    // Outstanding block count since Reset. Only the free list determines whether an allocation can succeed.
     s32 used;          // offset 0x1C
 };
 

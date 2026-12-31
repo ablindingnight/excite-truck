@@ -7,6 +7,7 @@
 struct PathKey;  // path.cpp: time, position, rotation (0x20)
 
 // A named path (0x18).
+// Path lookup needs an exact name. A lowercase loop substring in any path name starts the client looping.
 struct RecPath {
     char name[0x10];  // offset 0x0
     s32 count;        // offset 0x10

@@ -14,6 +14,7 @@ enum CoinAreaPickupType {
 // What CollectPickups returns: n[0..4] the pickups taken in this call, by type, and n[5] the number of done groups
 // (enabled or not). All six are 0 when the car was not tracked on the last physics frame.
 struct PickupCounts {
+    // Unused: no shipped event has coin_file. Counts takes by type (slot 1 is scored); slot 5 counts done groups.
     s32 n[6];  // offset 0x0
 };
 

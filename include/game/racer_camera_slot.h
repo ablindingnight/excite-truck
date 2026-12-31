@@ -9,6 +9,7 @@
 struct CameraRacerSlot {
     u8 active;          // offset 0x0
     ValMatrix frame;            // offset 0x4: the camera frame when the orbit started
+    // Field of view saved on crash orbit entry. The blend from it to 75 degrees finishes on the first physics frame.
     f32 fov;            // offset 0x34
     // Starting yaw from the frame's forward axis, offset by 135 degrees either way before adding time times spin.
     f32 yaw;            // offset 0x38

@@ -28,6 +28,7 @@ struct StatePacket {
     CamView views[kWorldViewSlots];          // offset 0x4
     s32 cams[kWorldViewSlots];               // offset 0x384: the car of each view
     s32 numViews;              // offset 0x394
+    // Snapshot of the physics message serial. A change resets world state before animation and car updates.
     s32 serial;                // offset 0x398
     // FillDeityStatus writes the time left, -1 before the start time is set and zero once racing. No game code reads
     // it.

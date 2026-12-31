@@ -11,6 +11,7 @@ public:
     // Append a copied text entry and its integer flag (stored in the extra byte).
     void Add(const char* text, int flag);
 
+    // Allocated string slots. Add silently stops at capacity and destruction frees even the unused slots.
     signed long count;     // offset 0x0
     // Bytes reserved for the string including its terminator. The extra byte at index len holds the item's flag.
     signed long len;       // offset 0x4

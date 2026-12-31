@@ -40,6 +40,7 @@ public:
     void GetParticles(s32* part_count, RVec3** out_pos, RVec3** out_old);
     void DrawSticks(const ValMatrix* draw_frame);
 
+    // Owns the single allocation partitioned into particle and constraint arrays. The destructor frees it as a unit.
     u8* mem;            // offset 0x0
     // Copy of the particle capacity. Storage uses the constructor argument and AddPart uses nPart. This copy is never
     // read.
@@ -72,6 +73,7 @@ public:
     RVec3 gravity;      // offset 0x3C
     // Distance constraints between particle pairs. A slack stick corrects only positive stretch.
     PStick* sticks;     // offset 0x48
+    // Each enabled anchor snaps its particle to the transformed local point before links and sticks on both passes.
     PAnchor* anchors;   // offset 0x4C
     // Optional particle links. Each correction uses the separation projected onto the link's rotated axis.
     PLink* links;       // offset 0x50
@@ -123,6 +125,7 @@ struct PLink {
     s32 a;      // offset 0x0
     // Second particle index. If this particle is fixed, its correction uses 0.01 for the first particle's weight.
     s32 b;      // offset 0x4
+    // Scale copied from the mesh for the mass-weighted correction along the link's rotated axis.
     f32 c;      // offset 0x8
     // Local link axis. The solver projects particle separation onto this axis after rotating it by the owner.
     RVec3 d;    // offset 0xC
@@ -138,8 +141,11 @@ struct PSysDesc {
     PLink* links;       // offset 0xC
     // Number of particles to allocate from panel vertices. A mesh with none gets no body particle system.
     s32 nVerts;         // offset 0x10
+    // Sets stick capacity and the number of edge records to swap and turn into sticks.
     s32 nEdges;         // offset 0x14
+    // Sizes the anchor array and counts mesh pins to fix up and attach to the owner frame.
     s32 nPins;          // offset 0x18
+    // Directional link capacity and record count. A mesh with particles can still have zero links.
     s32 nLinks;         // offset 0x1C
 };
 

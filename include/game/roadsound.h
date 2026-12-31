@@ -16,7 +16,9 @@ struct RoadSoundEntry {
     f32 speed1;             // offset 0x8
     // Middle speed converted from mph. Volume changes ranges here, while pitch uses the two outer speeds.
     f32 speed2;             // offset 0xC
+    // Upper speed for both the second volume ramp and the full pitch ramp. All three road sounds inherit 60 mph.
     f32 speed3;             // offset 0x10
+    // Volume at speed2 where the ramps meet, before scaling by the fraction of wheels on the ground.
     f32 vol2;               // offset 0x14
     f32 vol3;               // offset 0x18
     f32 pitch1;             // offset 0x1C
@@ -31,6 +33,7 @@ public:
     virtual void Update(void);
     void AddSound(ValueNode* node);  // inline in roadsnd.cpp.
 
+    // Supplies the voices' position and velocity, the highest wheel groundH, grounded wheel count and speed.
     CarBody* car;                 // offset 0x4
     // Number of sound entries, including any whose voice creation failed. The update skips null voices.
     int count;                    // offset 0x8

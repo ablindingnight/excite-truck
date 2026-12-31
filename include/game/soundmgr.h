@@ -48,9 +48,11 @@ public:
     void SetListener(const Listener& listener, int i);
     void SetListenerCount(s32 n);
 
+    // Both mixers return 1 from Begin, so startup proceeds to the music buffer. Destruction clears this flag.
     u8 enabled;                 // offset 0x4
     // When set, only active UI sounds count toward requests for available voices.
     u8 primaryOnly;             // offset 0x5
+    // Millisecond stamp of the last accepted update. A gap of exactly 16 ms still skips processing.
     s32 lastUpdate;             // offset 0x8
     SoundList all;              // offset 0xC
     SoundList classes[9];       // offset 0x14

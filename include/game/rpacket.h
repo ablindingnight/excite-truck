@@ -16,10 +16,15 @@ struct RPacket {
 
 // CarBody's network/replay state packet (quantized; carbody.cpp packs and unpacks it). SpringCar's packet starts with one.
 struct CbPacket : RPacket {
+    // Unused packet playback. Engine RPM maps from -2000 to 12000 onto 16 bits for blending between packets.
     u16 rpm;       // 0x20
+    // Unused packet playback. Stores steerAmount from -1.2 to 1.2 as a byte for the steering blend.
     u8 steer;      // 0x22
+    // Unused packet playback. Encodes drive_throttle from 0 to 1 as a byte for blending with the previous sample.
     u8 throttle;   // 0x23
+    // Unused packet playback. The brake input spans 0 to 255 in storage and 0 to 1 in the two decoded samples.
     u8 brake;      // 0x24
+    // Unused packet playback. The current packet's gear would replace both the gear and its request without blending.
     s8 gear;       // 0x25
     u8 wheel[4][5]; // 0x26 per wheel: angle, angular speed, suspension travel, compression, flags
     // Unused packet flags. Would OR both words and take boost from current bit 8 and teleport from previous bit 9.

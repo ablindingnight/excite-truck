@@ -114,6 +114,7 @@ public:
         param[0] = v;
     }
 
+    // Starts at 1. 2D sends it directly. Playing, audible 3D sound scales it by the weighted Doppler factor.
     f32 pitch;        // offset 0x4
     // Cull requires volume above 0.05 for playing sounds outside class 0. The distance gain calculation caps it at 1.
     f32 volume;       // offset 0x8
@@ -128,6 +129,7 @@ public:
     u8 playing;       // offset 0x19
     f32 unk1C;        // offset 0x1C
     f32 unk20;        // offset 0x20
+    // Unread duration cached by both 2D and 3D constructors. Zero without a device.
     f32 length;       // offset 0x24
     // Three values start at zero. Only slot 0 has a GameSound setter. Neither device applies them to the audio.
     f32 param[3];     // offset 0x28
@@ -148,7 +150,9 @@ public:
     u8 restart;       // offset 0x4C
     // The base update clears this flag and sends volume. Audible 3D sounds bypass it and send calculated gain.
     u8 volumeDirty;   // offset 0x4D
+    // Queues initial and changed pitch for 2D updates. The 3D Doppler calculation bypasses this flag.
     u8 pitchDirty;    // offset 0x4E
+    // Starts set. Every SetMask queues a remote mask write, even for the same mask. The 2D update consumes it.
     u8 maskDirty;     // offset 0x4F
     // Stays zero. A nonzero value would be passed by address and cleared. Both device Event methods are empty.
     s32 event;        // offset 0x50
@@ -174,6 +178,7 @@ public:
     f32 gain;       // offset 0x68
     // Near distance for attenuation. A listener must be strictly closer than this plus 200 to contribute.
     f32 radius;     // offset 0x6C
+    // Borrowed source velocity for listener-relative Doppler. Neither device takes the native Set3D path.
     ValVec3* vel;   // offset 0x70
     // Live position for culling and software pan, depth and Doppler. Neither device accepts a direct 3D position.
     ValVec3* pos;   // offset 0x74
@@ -206,7 +211,9 @@ public:
     u8 pad54[0x10];
     f32 pan;        // offset 0x64
     f32 depth;      // offset 0x68
+    // Forces an initial pan write after the base update. Later SetPan calls queue a write only on change.
     u8 panDirty;    // offset 0x6C
+    // Set initially and on a depth change. The 2D update clears it and writes depth after checking pan.
     u8 depthDirty;  // offset 0x6D
 };
 
@@ -217,6 +224,7 @@ public:
     virtual void Update(Listener* listeners, int n);
     virtual void PreUpdate(const Listener* listeners, int n);
 
+    // On a cull pass that reaches PreUpdate, records any listener matching this player. A miss clears active.
     bool heard;  // offset 0x6E
 };
 

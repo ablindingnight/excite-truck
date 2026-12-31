@@ -13,6 +13,7 @@
 // UIObjectsImpl image entry with a name, art file, handle and frame for drawing and sizing.
 struct UIImageDef {
     char name[0x20];  // offset 0x0
+    // Bounded copy of the image file name returned on a matching lookup for the cup display.
     char file[0x20];  // offset 0x20
     gArtSet* img;     // offset 0x40
     // Picture index within the art set. Both the size queries and the scaled and unscaled draws use this picture.
@@ -31,6 +32,7 @@ struct UISound {
     // UI-owned 2D sound. Loops use PlayLoop. For a playing one-shot the UI calls Restart before Play.
     Sound2D* snd;     // offset 0x20
     u8 loop;          // offset 0x24
+    // Per-sound gain, initially 1. PlaySound multiplies it by effects volume before the loop or one-shot choice.
     f32 volume;       // offset 0x28
 };
 

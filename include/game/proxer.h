@@ -48,9 +48,11 @@ struct Pair {
 struct CarRec {
     V2 pos;       // offset 0x0
     V2 vel;       // offset 0x8
+    // Smoothed change in signed forward speed per second. Activate zeros it. Only the next smoothing step reads it.
     f32 accel;    // offset 0x10
     // Would reverse the pair's sign convention and forward speed. Update clears it before processing each active car.
     u8 flipped;   // offset 0x14
+    // Starts on. When off, Update clears position, velocity and section but leaves the other car data alone.
     u8 active;    // offset 0x15
     // Section mask for pair timing. Any shared bit qualifies. Mask 8 on either car prevents wrapping the lap distance.
     u8 sec;       // offset 0x16
@@ -85,6 +87,7 @@ public:
     CarRec* Rec(int i) { return (CarRec*)(recs + i * stride); }
 
     s32 count;    // offset 0x0
+    // Car being sorted. Compare uses that car's flag in each pair and puts flagged pairs first.
     s32 key;      // offset 0x4
     Pair* pairs;  // offset 0x8
     s32 stride;   // offset 0xC

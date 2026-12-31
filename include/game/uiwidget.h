@@ -14,6 +14,7 @@
 // inlines; slots 1C/20/24/64/7C/80, the constructors and the destructor are ordinary functions of widgets.cpp.
 
 struct UIWidgetProperty {
+    // Watched bytes. When they change, Update refreshes the saved copy and passes this pointer to PropertyChanged.
     void* value;   // 0x0
     int key;       // 0x4
     int bytes;     // 0x8
@@ -213,6 +214,7 @@ public:
 
     // Style font. Unused: only mapped text containing .gtx builds this image, and none does. Rect adds its height to x.
     GTextFont* resource;  // 0x4
+    // No known mapping supplies this label. A value containing .gtx would provide text to print and measure.
     const char* text;     // 0x8
 };
 
@@ -265,6 +267,7 @@ public:
     virtual int Frame(void);                    // the draw state
     // Owned image for draw and hit tests. IButton and MenuBtn map state 3 to 1 for 3 frames; disabled MenuBtn uses 4.
     UIImage* child;          // 0x244
+    // Image origin (moved with the button, also used for hit tests) and kind, passed to the child image when drawing.
     int posX, posY, kind;        // 0x248
 };
 

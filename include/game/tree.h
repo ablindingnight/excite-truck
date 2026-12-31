@@ -15,6 +15,7 @@ struct TreeRec {
     ValMatrix mtx;       // offset 0xC
     // First collision matrix, null with collisions off. If the tree's own Y exceeds -2000 it takes volume Y plus drop.
     ValMatrix* vol;   // offset 0x3C
+    // Tree height above its collision volume, restored when settling a tree whose current Y is above -2000.
     f32 drop;       // offset 0x40
 };
 

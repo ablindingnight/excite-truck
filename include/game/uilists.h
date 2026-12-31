@@ -33,6 +33,7 @@ public:
     char* Name(int i);
 
     char names[4][0x10];  // offset 0x0
+    // Number of names, three for the generic tabs. Only the unbuilt top tab display asks for it.
     signed long count;            // offset 0x40
     signed long selected_index;            // offset 0x44
 };

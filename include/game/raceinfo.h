@@ -15,6 +15,7 @@ struct DState;        // game/deity.h
 // params). One declaration for overlay and racing.
 struct RaceInfo {
     u8 split;             // offset 0x0
+    // Set for nonzero physics modes. The lap timer would reserve a row, but no event enables flag 0x40.
     u8 active;            // offset 0x1
     s32 mode;             // offset 0x4
     // World race options. All four event types have the arena bit 0x200 and the heat bit 0x80000.

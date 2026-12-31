@@ -28,6 +28,7 @@ struct Lift {
     s32 state;  // offset 0x0
     f32 f;      // offset 0x4
     f32 t;      // offset 0x8
+    // Reset clears this unused counter. With lift disabled on every car, it never reaches the fifth qualifying step.
     s32 count;  // offset 0xC
 };
 
@@ -43,6 +44,7 @@ public:
 
     // A free wall takes the shape frame's X axis and flips it if it points against the other wall's normal.
     RVec3 n;           // offset 0x0
+    // Signed velocity along the wall normal at first contact. Drives a 0.2 s ramp toward a clamped rebound target.
     f32 entrySpeed;    // offset 0xC
     f32 targetSpeed;  // offset 0x10
     f32 dist;         // offset 0x14
@@ -85,6 +87,7 @@ public:
     // Consecutive failed ground checks. One every 32 frames until the first miss, then every frame. The eleventh miss
     // respawns the car.
     s32 lost;              // offset 0x2700
+    // Unread marker cleared by Init and Reset and set when SetState places the car.
     u8 dead;               // offset 0x2704
     s32 f2708;             // offset 0x2708
     IDriver* ctl;       // offset 0x270C

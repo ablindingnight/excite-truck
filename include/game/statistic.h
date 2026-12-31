@@ -32,6 +32,7 @@ public:
     s32 event;          // offset 0x8
     // Selects the saved value and vehicle choice within an entry. Revert reads the same difficulty slot.
     s32 difficulty;     // offset 0xC
+    // A named contest can use the shared default if its own entry is missing. Record checks prefer a saved value.
     u8 has_default;     // offset 0x10
     u32 default_value;  // offset 0x14
     StatEntry* entry;   // offset 0x18

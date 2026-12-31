@@ -11,6 +11,7 @@ struct TableEntry {
 struct EntryList {
     TableEntry* entries;  // offset 0x0
     int unknown4;         // offset 0x4
+    // Unused menu grid. Would size the drop-down in 10-pixel rows and limit both drawing and pointer selection.
     int count;            // offset 0x8
 };
 
@@ -33,9 +34,11 @@ public:
 
     // Row storage. Each cell starts with a flag byte followed by the text, and At returns the flag address.
     char* buf;     // offset 0x0
+    // The unused controls menu would walk both columns right to left to set or clear the row highlight.
     signed long cols;      // offset 0x4
     // One past the highest row written since Clear. Set can skip rows, so this includes gaps.
     signed long used;      // offset 0x8
+    // Row capacity. Clear zeros the entire allocation and the generic table fills all 20 rows on setup.
     signed long rows;      // offset 0xC
     // Rows per page, initially the full row count. Selection sets the page and drawing stops at the used row count.
     signed long visible;   // offset 0x10
@@ -45,6 +48,7 @@ public:
     signed long* widths;   // offset 0x18
     // Byte offset of each cell's flag in a row. Every preceding column contributes its width plus one byte.
     signed long* offsets;  // offset 0x1C
+    // Stays on page zero. Recomputing the page requires a selection, but the selected row stays at minus one.
     signed long page;      // offset 0x20
     // Change counter watched by Column. Selecting a row increments it again through SetPage.
     signed long changes;   // offset 0x24

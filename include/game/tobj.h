@@ -21,6 +21,7 @@ struct TObj {
     ModelInfo* info;  // offset 0x8
     TObj* next;       // offset 0xC
     s32 type;         // offset 0x10: which handler
+    // Byte-swapped with model data. Only the unused fade draw reads it as an index from 0 through 47.
     s32 slot;         // offset 0x14
     s32 piece1;       // offset 0x18: its piece in graf's list1
     s32 piece0;       // offset 0x1C: its piece in graf's list0

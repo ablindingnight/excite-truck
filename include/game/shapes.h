@@ -65,6 +65,7 @@ public:
     RVec3 ground_slip;     // offset 0x40
     // Surface 7 sets the water flag. It gates buoyancy and prevents repeated entry sounds while set.
     u8 in_water;        // offset 0x4C
+    // No US object uses the cube shape. It would save surface 7's height to measure water depth above its bottom.
     f32 water_height;       // offset 0x50
 };
 
@@ -81,7 +82,9 @@ public:
     }
     virtual void Collide(CollShape* other);
     virtual void CollideGround(void);
+    // Radius perpendicular to local Y. Near coincident centers use the larger of the two radii.
     f32 across;  // offset 0x54
+    // Fiji boulders use y_rad along local Y. The center direction weights it. The polygon test is unused.
     f32 along;   // offset 0x58
 };
 
@@ -149,6 +152,7 @@ public:
     CollShape* vols[16];  // offset 0x24: the spheres
     SpherePart parts[16];  // offset 0x64: each sphere, unscaled
     ValVec3 box_half;   // offset 0x164
+    // Unscaled bound saved when a sphere enlarges the group. Includes 0.5 beyond center distance plus radius.
     f32 base_radius;   // offset 0x170
     s32 count;  // offset 0x174: parts
     // Adding a sphere can grow the bound to its center distance plus its radius plus 0.5. Scale uses base_radius.
@@ -333,6 +337,7 @@ struct PolyPlane {
 // A rounded edge of a polyhedron volume ("curve": a cylinder around an axis).
 struct PolyCurve {
     ValVec3 center;  // offset 0x0
+    // Unused in US data. A curve would subtract the displacement component along this axis before testing radius.
     ValVec3 axis;    // offset 0xC
     f32 radius;    // offset 0x18
 };

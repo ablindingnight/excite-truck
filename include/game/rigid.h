@@ -67,6 +67,7 @@ public:
     // Head of the contact corner list. AddBodyCorner pushes onto the front and body updates call Hit on each corner.
     Corner* contacts;  // offset 0xD0
     f32 mass;           // offset 0xD4
+    // Moments converted from lb ft squared to kg m squared. Air control uses x for pitch torque and z for roll.
     RVec3 inertia;      // offset 0xD8
     // Reciprocal mass in inverse kilograms. Update scales force by this for acceleration and by frame time too for
     // velocity.

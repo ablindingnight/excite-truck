@@ -12,6 +12,7 @@
 
 // Message 0: a car scrapes along the world. collisionsound sends it, sparks makes sparks of it.
 struct SurfaceMessage {
+    // Both short and long sparks use half the first contact velocity and 5% of its original speed.
     RVec3 velocity;  // offset 0x0
     // Contact point for sparks. Each emission pair shares a random offset of up to 0.15 along each axis.
     RVec3 position;  // offset 0xC
@@ -37,8 +38,10 @@ struct CollisionMessage {
 // Message 4: a car's exhaust bangs. carbody sends it, fire draws the flame.
 struct BackfireEvt {
     s32 car;        // offset 0x0
+    // Always 1. An accepted backfire copies it to strength when the low state nibble is 1.
     f32 x;          // offset 0x4
     f32 engineRpm;  // offset 0x8
+    // Always -1, selecting state 2. The branch choosing an exhaust by mode modulo exhaust count never runs.
     s32 mode;       // offset 0xC
     int Car(void) const { return car; }
 };
@@ -50,6 +53,7 @@ struct TrailEvent {
     // First contact velocity. DustTrail::Impact halves X/Z and uses 0.5 * abs(Y) for spread. Touch passes all of vel.
     RVec3 vel;     // offset 0xC
     RVec3 dir;     // offset 0x18
+    // Above 200 selects Impact instead of Touch. Dust caps the integer particle count at four after scaling by 0.0125.
     f32 force;    // offset 0x24
     s32 who;      // offset 0x28
     // Second surface index. For terrain trails in slots 0 to 7, force above 200 calls Impact, else Touch.
@@ -58,6 +62,7 @@ struct TrailEvent {
 
 // Message 7: a car's window breaks. cardmg sends it, sparks throws the shards.
 struct GlassMsg {
+    // World position of the damaged glass center. Used to sample car velocity there and to emit the shards.
     RVec3 pos;  // offset 0x0
     RVec3 vel;  // offset 0xC
     s16 car;    // offset 0x18
@@ -65,6 +70,7 @@ struct GlassMsg {
 
 // Message 9: an obstacle's torch is lit or put out. obstacles sends it, fire keeps the flame.
 struct TorchFire {
+    // Unused: no US track has a torch obstacle. The transformed fire offset would locate both smoke and particles.
     ValVec3 pos;  // offset 0x0
     UPtrInt key;  // offset 0xC: the obstacle's address, to tell the torches apart
     u8 on;        // offset 0x10
@@ -72,6 +78,7 @@ struct TorchFire {
 
 // Message 12: a static object is switched on or off. sphcoll sends it, trackobj shows or hides the object.
 struct ObjMsg {
+    // Static object ID used for a binary search. Only an exact match changes the object's visibility.
     s32 id;      // offset 0x0
     u8 visible;  // offset 0x4
 };

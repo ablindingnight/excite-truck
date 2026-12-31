@@ -6,6 +6,7 @@
 // A drawable surface resource (drsurf.cpp: magic-checked, byte-swapped and drawn from its display list; gndtex
 // batches them as ground models through drSurfSetVtxDesc/drSurfDraw).
 struct Surf {
+    // Primitive tag. The surface check accepts NDL2 only. Tree triangle counting also recognizes SIND.
     u32 magic;     // offset 0x0
     u8 pad4[4];
     // Draw format. Y morph switches to 0x1B if every vertex has bone index A of 0x4C or 0x4D and index B of zero.
@@ -15,6 +16,7 @@ struct Surf {
     u8 flags;      // offset 0xA
     u8 dlBlocks;   // offset 0xB
     u32 vfmt;      // offset 0xC
+    // Looked up by format and b9. Drawing calls this list in 32-byte blocks only when the masked format changes.
     void* fmtDL;   // offset 0x10
     u32 tevColor;  // offset 0x14
     f32 size;      // offset 0x18, used by NoteTextureDrawSize

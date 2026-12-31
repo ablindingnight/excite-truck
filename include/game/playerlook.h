@@ -8,10 +8,13 @@
 struct PlayerLook {
     u8 unk0;  // offset 0x0
     f32 speed_limiter_offset;  // offset 0x4
+    // Always 1. Scales the base landing time before adding air time and the starting end of the drive boost blend.
     f32 boost_duration_factor;  // offset 0x8
     f32 boost_top_speed;  // offset 0xC
     f32 boost_heat_factor;  // offset 0x10
+    // Always 1. Multiplies both the strength returned by GetBoostStrength and the separate heat boost term.
     f32 boost_strength_factor;  // offset 0x14
+    // Stays at 1, so the torque curve gets a scale of 1.25. The Engine Power tuning control is unreachable.
     f32 engine_power_factor;  // offset 0x18
     f32 f1C;  // offset 0x1C
     f32 torque_rpm_factor;  // offset 0x20

@@ -192,8 +192,11 @@ public:
     DButton mirrorControlButton;   // offset 0x27C
     // The pitch_up axis is subtracted from pitch_down. Equal readings cancel before the driver reports pitch.
     DButton pitchUpButton;   // offset 0x28C
+    // Starts with Joy Up in the default bindings. Pitch reports pitch_down minus pitch_up.
     DButton pitchDownButton;   // offset 0x29C
+    // Unbound after ResetAllControls clears JB Left. The driver subtracts roll_left from roll_right.
     DButton rollLeftButton;   // offset 0x2AC
+    // ResetAllControls clears JB Right. Roll reports right minus left before the car applies its direction sign.
     DButton rollRightButton;   // offset 0x2BC
     // Four directional bindings from sel_up, sel_down, sel_left and sel_right. Init assigns all four to pad c.
     DButton dpad[4];  // offset 0x2CC
