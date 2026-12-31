@@ -168,6 +168,7 @@ void ShutdownPhysics(void) {
     gPhysicsActive = 0;
 }
 
+// Runs one physics state update, which can process several ticks in the running state.
 void PhysicsUpdate(void) { UpdatePhysicsState(); }
 
 // Closes the init stream (-1 marks its end) and runs UpdatePhysicsState until the init is done (at most 10 tries),
@@ -245,6 +246,7 @@ void StartPhysicsMode(int mode, const u8* extra) {
     }
 }
 
+// Unused by the shipped interludes. Would resume physics during fade-out and signal the script before fading in.
 void PhysicsFadeOutResume(void) { FadeOutAndResumePhysics(); }
 
 // Enters the post-race state (unless arg is 3) and then runs the post-race setup; each wait is at most 10 tries.
@@ -289,16 +291,22 @@ void PhysicsAddMessage(s32* data, s32* pos) {
     gPhysMessageSize += GetMessageSizeOfType(data[0]);
 }
 
+// Returns the active physics mode flags, including the 0x400 override used for car placement.
 s32 GetPhysicsFlags(void) { return gPhysicsMode.flags; }
 
+// Returns the current physics mode number without its flags.
 s32 GetPhysicsMode(void) { return gPhysicsMode.mode; }
 
+// Rivals are off, so the null state pointer skips this read. The car fade would need mode 2, but the game sets 1.
 s32 GetPostRaceMode(void) { return gPostRaceMode; }
 
+// Returns the shared event description that physics filled from the race setup.
 EventDesc* GetPhysicsRaceOpts(void) { return &gPhysicsRaceOpts; }
 
+// Despite the name, this points to the car count saved at physics initialization.
 s32* GetPhysicsSeed(void) { return &gPhysicsSeed; }
 
+// Queues a pause for the physics tick to apply. A later resume request can replace it.
 void PausePhysics(void) { gPhysicsPauseRequest = kPauseReqPause; }
 
 // Requests resume and calls an empty AI hook. The task drops the request if a playing replay is finished.
@@ -307,6 +315,7 @@ void ResumePhysics(void) {
     OnAiPhysicsResumed();
 }
 
+// Reports the current physics pause, including the temporary pause for a screenshot.
 int IsPhysicsPaused(void) { return gPhysicsPaused; }
 
 // Stores the physics speed mode and sets gPhysicsTickAlpha to 1 only for real time.
@@ -317,10 +326,13 @@ void SetPhysicsSpeedMode(s32 mode) {
     }
 }
 
+// Returns the physics timing mode used by the tick clock and the state packet wait.
 s32 GetPhysicsSpeedMode(void) { return gPhysicsSpeedMode; }
 
+// The single-view crash orbit sets the scale to 3, its initial value, then selects slow motion separately.
 void SetSlowMotionScale(f32 scale) { gSlowMotionScale = scale; }
 
+// Returns the factor that stretches physics ticks and reduces the number of ticks per fade in slow motion.
 f32 GetSlowMotionScale(void) { return gSlowMotionScale; }
 
 // Sets the frame and the physics time (frame times 0.016683351).
@@ -329,6 +341,7 @@ void SetPhysicsFrame(s32 frame) {
     gPhysicsTime = kFrameTime * frame;
 }
 
+// Advances the physics fade and runs its completion callback when the fade and hold have finished.
 void PhysicsUpdateFade(void) { UpdateFadeState(); }
 
 // Runs the physics once, and again until the frame changes (only once in slow motion, when paused or when taking a
@@ -446,6 +459,7 @@ void UpdatePhysicsState(void) {
     }
 }
 
+// Fade-out callback: marks the race for the physics state update to finish.
 void request_race_end_after_fade(void) { gRaceEndPending = 1; }
 
 // Starts a fade in, to begin 3 frames or 50 ms from now.
@@ -458,6 +472,7 @@ static inline void FadeIn(void) {
     gPhysFader.alpha = 0;
 }
 
+// Starts the race fade-in from opaque, with the fader clock set 50 ms and three physics frames ahead.
 void PhysicsFadeIn(void) { FadeIn(); }
 
 // Bumps the physics message serial, resumes physics and starts fading in.
@@ -482,6 +497,7 @@ void ResetPhysicsForMode(void) {
     ApplyNextPhysicsMode();
 }
 
+// Applies the mode reset without a fade. The race reset zeroes the frame even during replay recording.
 void PhysicsResetForMode(void) { ResetPhysicsForMode(); }
 
 // Resets physics for the mode, resumes physics and starts fading in.
@@ -491,6 +507,7 @@ void RestartPhysicsAndFadeIn(void) {
     FadeIn();
 }
 
+// Reports a fade in progress. Both the clear and fully opaque resting states count as idle.
 int IsPhysFaderActive(void) { return gPhysFader.state != 0 && gPhysFader.state != 3; }
 
 // Starts a fade out that calls done when it finishes, and pauses the physics.
@@ -608,14 +625,19 @@ void SetPhysFaderOpaque(void) {
     gPhysFader.state = 3;
 }
 
+// Would call Init on one listener, but the race registers its listeners after this pass.
 void InitPhysListener(IRaceListener* listener) { listener->Init(); }
 
+// Calls one race listener's Start method after the initial physics reset.
 void StartPhysListener(IRaceListener* listener) { listener->Start(); }
 
+// Calls one listener's Restart method on a physics reset, including the reset before Start.
 void RestartPhysListener(IRaceListener* listener) { listener->Restart(); }
 
+// Calls one listener's Step method before the unpaused tick advances the frame number.
 void StepPhysicsListener(IRaceListener* listener) { listener->Step(); }
 
+// Would call End on one listener, but the race has already removed its listeners by shutdown.
 void EndPhysListener(IRaceListener* listener) { listener->End(); }
 
 // Calls the supplied function on physics listeners in array order, checking the listener count before each call.
@@ -653,16 +675,23 @@ void UnregisterPhysicsListener(IRaceListener* listener) {
     GamePanic("Physics: tried to unregister a state listener that was not registered!");
 }
 
+// Walks the listener list for Init before the race has added any listeners.
 void InitPhysListeners(void) { InvokePhysicsListeners(InitPhysListener); }
 
+// Sends Start in registration order after physics starts running and the fade-in begins.
 void StartPhysListeners(void) { InvokePhysicsListeners(StartPhysListener); }
 
+// Sends Restart to the registered listeners on both the initial race reset and later mode resets.
 void RestartPhysListeners(void) { InvokePhysicsListeners(RestartPhysListener); }
 
+// Sends Step to the listeners on unpaused ticks while the frame number still names the current tick.
 void NotifyPhysicsStep(void) { InvokePhysicsListeners(StepPhysicsListener); }
 
+// Walks the listener list for End after race cleanup has emptied it.
 void EndPhysListeners(void) { InvokePhysicsListeners(EndPhysListener); }
 
+// Appends to the eight-slot listener list without a capacity check. Duplicate registration triggers a panic.
 void AddPhysicsListener(IRaceListener* l) { RegisterPhysicsListener(l); }
 
+// Removes a listener and shifts later entries down in order. A missing listener triggers a panic.
 void RemovePhysicsListener(IRaceListener* listener) { UnregisterPhysicsListener(listener); }

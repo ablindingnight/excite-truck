@@ -176,10 +176,13 @@ void FramePool::Reset(void) {
     heap->Reset();
 }
 
+// The unused packet reader would take a frame slot directly by index, with no wrap or bounds check here.
 ReplayFrame* FramePool::GetFrame(u32 i) { return &frames[i]; }
 
+// The unused packet reader would start at the head slot to find the first timestamp or count forward by frames.
 u32 FramePool::GetFirstIndex(void) { return head; }
 
+// The unused packet reader would take the slot before the tail, wrapping zero to the last slot.
 u32 FramePool::GetLastIndex(void) { return GetPrevIndex(tail); }
 
 // Unused packet playback helper. Returns the next frame index, wrapping to zero at capacity.
@@ -200,6 +203,7 @@ u32 FramePool::GetCount(void) {
     return tail + (capacity - head);
 }
 
+// Supplies 1 MiB for a duration estimate. The pool actually gets 50 frames and a 0x5000-byte heap.
 s32 Replay::GetMaxSize(void) { return 0x100000; }
 
 // n and secs only feed the message: the pool always gets 50 frames and 0x5000 bytes.
@@ -222,8 +226,10 @@ Replay::Replay(void) {
     enabled = 0;
 }
 
+// The destructor body is empty. The frame pool member releases the packet heap and frame array.
 Replay::~Replay(void) {}
 
+// Sets the queue flag checked by HasFrames. This does not switch physics to packet playback.
 void Replay::Enable(void) { enabled = 1; }
 
 // Returns 0 unless HasFrames (in effect, enabled: GetCount is never 0); else locks the data of the frame at time into
@@ -270,8 +276,10 @@ s32 Replay::GetEndTime(void) {
     return pool.GetFrame(pool.GetLastIndex())->time;
 }
 
+// The unused packet reader would treat the final timestamp itself and all later times as the end.
 int Replay::IsAtEnd(s32 time) { return time >= GetEndTime(); }
 
+// The unused packet reader would look up a frame by pool index to lock or unlock its data.
 ReplayFrame* Replay::GetFrame(u32 i) { return pool.GetFrame(i); }
 
 // Unused packet playback helper. Returns the next frame slot with wraparound and no replay end check.
@@ -291,6 +299,7 @@ u32 Replay::GetFrameIndexAt(s32 time) {
     return i;
 }
 
+// The unused packet reader would blend by (ticks since the first sample % 6) / 6.0, with no clamping.
 f32 Replay::GetFrameFraction(s32 time) { return ((time - GetStartTime()) % 6) / 6.0f; }
 
 // The packed wheel speed spans [-300, 300]; the bounces span [-4, 4].
@@ -393,6 +402,7 @@ void FreePhysReplay(void) {
     }
 }
 
+// Enables the packet queue on entry to post-race physics. Packet playback stays off.
 void EnablePhysicsReplay(void) { gPhysicsReplay->Enable(); }
 
 // Empty in the game.
@@ -401,6 +411,7 @@ void PhysReplayRecordBodies(CollVolume** list, int n) {}
 // Empty in the game.
 void PhysReplayRecordMessage(int, const void*, int) {}
 
+// Registers a handler by event type even though the physics packet reader never dispatches these events in play.
 void PhysReplayInstallEventHandler(int type, ReplayEventHandler handler) { gReplayEvents.handlers[type] = handler; }
 
 // Clears the first matching callback slot from the 16 replay event

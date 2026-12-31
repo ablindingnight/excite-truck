@@ -102,6 +102,7 @@ void StopAllRumble(void);
 
 struct RPacket;
 struct PhysClock {
+    // Starts the physics clock ready to synchronize on a real-time tick, with the last sample time cleared.
     PhysClock(void) { Reset(); }
     // Requests a clock resync and clears f10 and last. The frame and base are set when the clock resyncs.
     void Reset(void) {
@@ -443,12 +444,16 @@ char* FourCCToString(u32 type) {
     return text;
 }
 
+// The NCAR factory would create a network car, but race setup supplies no remote car descriptors.
 CollVolume* CreateNetCarInstance(void) { return new ("NetCar") NetCar; }
 
+// The STAT factory would create a static physics object. No race setup message selects it.
 CollVolume* CreatePhobStatic(void) { return new ("PhobStatic") PhobStatic; }
 
+// Creates the physics wheel for one of the five WHLP messages sent during race setup.
 CollVolume* CreateWheelPhob(void) { return new ("WheelPhob") Wheel; }
 
+// Creates a mutable physics body for each of the 64 MUTP slots reserved at race setup.
 CollVolume* CreateMutablePhob(void) { return new ("MutablePhob") MutPhob; }
 
 CollVolume* BuildLocalPlayerCar(void);
@@ -694,6 +699,7 @@ s64 GetPhysClockDeviation(PhysClock* clock) {
     return GetMicroseconds() - e;
 }
 
+// Converts clock error to whole ticks for the packet timeout, truncating toward zero at 16683 microseconds per tick.
 s32 GetPhysicsTickDeviation(PhysClock* clock) { return GetPhysClockDeviation(clock) / 16683; }
 
 // A replayed print event. Nothing in the game records one (PhobPrint and PhysReplayRecordMessage are empty), so the
@@ -714,16 +720,20 @@ s32 HandlePhobPrintEvent(u8* data, s32) {
 // CollShape::DrawDebug (slot 0x4C of the sphcoll shape tables) is empty in the game; the debug format string below
 // is all that is left of its body.
 static char kPhysTaskDumpCarsFormat[] = "PhysTaskDumpCars: %2d - (%3.2f, %3.2f, %3.2f) tri %d";
+// Empty base hook. Only SphereGroup's unused debug draw would call this slot on its children.
 void CollShape::DrawDebug(void) {}
 
 // Unused base notification hook. It ignores the contact data and leaves the volume unchanged.
 void CollVolume::Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* by) {
 }  // empty; in every collision vtable
 
+// Returns the shared lap, driven-wheel speed and bounce readings copied into the physics state packet.
 PhysStats* GetPhysStats(void) { return &gPhysStats; }
 
+// Returns the shared racing line follower used for start positions and other track queries.
 IdealFollower* GetUtilCenterline(void) { return gUtilCenterLine; }
 
+// Returns the physics view count, which can drop to one even with multiple players.
 s32 GetPhysViewCount(void) { return gPhysViewCount; }
 
 // Swaps cars a and b: views showing one now follow the other (gPlayerCarIndices and SetCameraNextTarget), the two
@@ -776,6 +786,7 @@ void SetWorldMorphWeight(int i, f32 weight) {
     SetHeightMorphWeight(i, weight);
 }
 
+// Clears current and previous world morph weights and resets all 75 terrain morph weights and speeds.
 void PhysTaskResetMorphs(void) { ResetWorldMorphs(); }
 
 // Seeds random streams 4, 3 and 5 in that order from their respective stored pairs.
@@ -956,14 +967,19 @@ void CleanupRaceSession(void) {
     DeleteAllUpdatables();
 }
 
+// Installs the track objects' static collision table as the game collision group.
 void PhysTaskSetSolGroup(SolGroup* group) { SetGameSolGroup(group); }
 
+// Returns the body descriptor available to the factory and Init while physics constructs an object.
 BodyDesc* GetCurrentPhobMsg(void) { return gCurrentPhobMsg; }
 
+// Counts ticks since reset or pause before the screenshot override. Counts below 40 suppress the horn.
 s32 GetFramesSincePause(void) { return gFramesSincePause; }
 
+// Would advance the packet serial to release an interlude effect wait. Shipped scripts omit that event.
 void BumpPhysMessageSerial(void) { gPhysMessageSerial++; }
 
+// Returns the physics packet serial for an interlude fade wait that the shipped scripts do not use.
 s32 GetPhysMessageSerial(void) { return gPhysMessageSerial; }
 
 // Puts the race back at its start (at the end of InitializeRacePhysics and from ApplyNextPhysicsMode): frame 0, new
@@ -1076,6 +1092,7 @@ s32 GetPlayerCarIndex(int i) {
     return gPlayerCarIndices[i];
 }
 
+// Returns the league player count saved at physics setup, independent of the current number of views.
 s32 GetPhysPlayerCount(void) { return gPhysPlayerCount; }
 
 // PhysicsAddMessage uses the registered type size to count message bytes.
@@ -1089,26 +1106,36 @@ s32 GetMessageSizeOfType(u32 type) {
     return -1;
 }
 
+// Reports the freeze flag, which stays clear because the physics tick copies a request that stays zero.
 int IsPhysicsFrozen(void) { return gPhysFrozen; }
 
+// Requests a change to the tutorial challenge list flag for the next physics tick to pick up.
 void SetChalListOpenRequest(u8 requested) { gChalListOpenRequest = requested; }
 
+// Returns the tutorial list state latched at tick start for player controls and big-jump sound.
 int IsChalListOpen(void) { return gChalListOpen; }
 
+// Appends a type byte and payload to this tick's messages if the resulting size stays below 4096 bytes.
 void AppendPhysMsg(u8 type, const void* data, u32 n) { AppendMessageData(&gPhysMsgBuffer, type, data, n); }
 
+// Queues a tagged event if the result stays below 4096 bytes. Packing copies and clears the event queue.
 void AppendPhysEvent(u8 type, const void* data, u32 n) { AppendMessageData(&gPhysEventBuffer, type, data, n); }
 
 // Three time converters nothing calls: the linker drops them, and their assert messages are all that is left in the
 // game (the names are from those messages; what they computed is not known).
 void ConvertPTimeToPhysicsTime(void) { GamePanic("ConvertPTimeToPhysicsTime: bad approximation"); }
+// Unused tick-to-PTime stub. It calls GamePanic instead of converting the tick count.
 void ConvertPhysicsTickToPTime(void) { GamePanic("ConvertPhysicsTickToPTime: bad approximation"); }
+// Unused PTime-to-tick stub. It would stop the game without computing a tick count.
 void ConvertPTimeToPhysicsTick(void) { GamePanic("ConvertPTimeToPhysicsTick: bad approximation"); }
 
+// Converts whole ticks of clock error to seconds for a silent diagnostic just before the packet wait timeout panic.
 f32 GetPhysicsTimeDeviation(void) { return (kFrameTime) * GetPhysicsTickDeviation(&gPhysicsClock); }
 
+// Discards the text from the unused interlude debug and physics packet print events.
 void PhobPrint(const char* fmt, ...) {}
 
+// The off-road and impact warnings stay disabled. This empty print routine would display neither message.
 void PhobPrintPlayer(s32 pad, const char* fmt, ...) {}
 
 // Packs hi and lo into the upper and lower 16 bits of the player's event id and increments the event count.
@@ -1160,4 +1187,5 @@ StatePacket* PackPhysicsState(void) {
     return p;
 }
 
+// Returns the start of the physics draw data so dashboard setup can locate each car's state by its offset.
 u8* GetPhysMessagePhobs(void) { return gPhysMessage->phobs; }

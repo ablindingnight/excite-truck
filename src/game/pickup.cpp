@@ -66,8 +66,11 @@ PickupType gPickupTypes[] = {
 };
 
 struct Pickup {
+    // Would clear the type pointer in each coin pickup slot. Shipped events leave this manager unbuilt.
     Pickup(void) { type = 0; }
+    // Would clear one slot's type pointer when the unused coin manager's pickup array is destroyed.
     ~Pickup(void) { type = 0; }
+    // The unused coin system would count a pickup as live if it has a type and has not been taken.
     int Live(void) { return type && !taken; }
     void Draw(void);
     PickupType* type;  // offset 0x0
@@ -89,6 +92,7 @@ struct PickupGroup {
 
 // Car footprint test history: the position the car had last frame.
 struct PickupTrack {
+    // Leaves each global tracking slot at its zero-initialized values. The unused coin reset would set the frame to -1.
     PickupTrack(void) {}
     s32 frame;   // offset 0x0
     ValVec3 pos;  // offset 0x4
@@ -120,7 +124,9 @@ struct PickupObjMan {
             }
         }
     }
+    // The unused coin draw loop would visit this many slots in the group, including pickups already taken.
     int GroupSize(int i) const { return groups.data[i].count; }
+    // The unused coin draw and collection loops would index the pickup array relative to the group's first slot.
     Pickup* GroupPickup(int i, int j) { return &objs[groups[i].first + j]; }
     void UpdateGroups(void);
     void Add(int type, const V2& pos, f32 hover);
@@ -191,6 +197,7 @@ namespace {
 
 class PickupMaker {
 public:
+    // Provides empty base cleanup for the four local makers in the unused coin loader.
     virtual ~PickupMaker(void) {}
     virtual int Match(const char* name) = 0;
     virtual int Make(ValueNode* n, PickupObjMan* m, const f32* params) = 0;
@@ -198,6 +205,7 @@ public:
 
 class CoinStripPickupMaker : public PickupMaker {
 public:
+    // The unused coin loader's local strip maker has no resources of its own to release.
     virtual ~CoinStripPickupMaker(void) {}
     virtual int Match(const char* name);
     virtual int Make(ValueNode* node, PickupObjMan* manager, const f32* params);
@@ -205,6 +213,7 @@ public:
 
 class CoinBoxPickupMaker : public PickupMaker {
 public:
+    // The unused coin loader's local box maker needs no special cleanup on return.
     virtual ~CoinBoxPickupMaker(void) {}
     virtual int Match(const char* name);
     virtual int Make(ValueNode* node, PickupObjMan* manager, const f32* params);
@@ -212,6 +221,7 @@ public:
 
 class SinglesPickupMaker : public PickupMaker {
 public:
+    // The unused coin loader needs no cleanup for the local maker of individual stars and coins.
     virtual ~SinglesPickupMaker(void) {}
     virtual int Match(const char* name);
     virtual int Make(ValueNode* node, PickupObjMan* manager, const f32* params);
@@ -219,6 +229,7 @@ public:
 
 class PoopPickupMaker : public PickupMaker {
 public:
+    // The unused coin loader checks the poop prefix first. Its local maker needs no special cleanup.
     virtual ~PoopPickupMaker(void) {}
     virtual int Match(const char* name);
     virtual int Make(ValueNode* node, PickupObjMan* manager, const f32* params);
@@ -492,6 +503,7 @@ inline PickupObjMan::~PickupObjMan(void) {
     }
 }
 
+// Unused coin cleanup would delete the manager and unload models with handles other than -1. The pointer stays set.
 void FreePickupObjMan(void) { delete gPickupObjManager; }
 
 // For each pickup, snaps its position to the ground, raises it by its type's yoff and its hover and clears taken; then
