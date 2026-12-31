@@ -1,9 +1,19 @@
-// Tree hits: track trees are registered per tree class (from the class's config:
-// "no_wobble", a "drop_model" with its "count" and "drop_hit" height, and up to eight "efx_event_id%d"
-// events). When a car hits a tree the tree wobbles (one of eight shake slots tilts its matrix with a damped
-// sine for two seconds), the class's dropped models are thrown out with random velocity and spin, and the
-// events are posted; knocked-over trees are moved below the world and restored on reset.
-// Talks to: tree, trackobj, phystask, actseq, random.
+// Tree hits: what a truck touching a tree does, in every race (all modes, all 28 courses). tree.cpp makes one class per
+// treeclass.val "dyno" and registers each placed tree (1082-3174 a course, room for 8000): its trunk tube (surface 115
+// "tree", 116 "tree_fragile", or concrete: Finland's tree7, Fiji's 6 boulder classes) and, unless 116 or tree_run no, a
+// wider tree-run tube (surface 1003: TREE RUN close calls, stunts.cpp) carry its handle: gTreeHandleBase (the first of
+// 8000 negative trackobj handles) + its id (gTreesById index). Units: m, m/s, s, N s. Dead: InitializeTreeClass cfg 0.
+// Felling (sphcoll): a truck over 15 mph whose closing hit on a trunk is 100 N s or more fells a 116 tree, or any
+// 115/116 tree on turbo or in Crush; concrete never falls. DestroyTree posts its class's efx_event_id effects (message
+// 10: track-effect particles and wood chunks, 1 m above the base), sinks the drawn tree 9000 m, hides its shadow
+// and disables its trunk solid, so collision skips it (the solid stays put; message 12 matches no StaticOb). No model
+// falls: it vanishes in the effects. The truck takes no damage; its tree-run tube goes off when next touched.
+// A touch that does not fell (Hit; on the car's last-touched tree, only 8 s after its last touch) sways the tree (8 at
+// a time: up to 10 degrees about the world x axis, 9 rad/s, fading over 2 s; not the 7 no_wobble concrete classes) and
+// throws its drops, the same 3 bodies each time: Canada branches 10 m up (5 m for tree4), Fiji coconuts 12 m, up to 2 m
+// off in x and z, falling 1-5 m/s, spun up to 7 rad/s. Once felled, touches do nothing; nor do paused ticks.
+// ResetRacePhysics (start, restart, replay) ends sways, raises felled trees, enables all solids, puts drops back below.
+// Talks to: tree, sphcoll, carlisten (betarace hears hits too), trackobj, obstacles, partemit, phystask, random.
 #include "game/raceopts.h"
 #include "game/faninfo.h"
 #include "game/tree.h"
@@ -41,17 +51,19 @@ struct TreeClass {
     s32 last;            // offset 0x4
     // "name", set only for a class with a "drop_model"; "???INVALID???" before.
     char name[0x20];     // offset 0x8
-    // Shake when hit, unless "no_wobble" (7 shipped classes set it).
+    // Sway when touched, unless "no_wobble" (set by the 7 concrete classes, which never fall).
     bool wobble;         // offset 0x28
     // drop_model's "drop_hit": height above the tree's base where dropped bodies start (5, 10 or 12 on disc).
     f32 dropHit;         // offset 0x2C
     // The class's treeclass.val node.
     ValueNode* cfg;      // offset 0x30
-    // Bodies made from drop_model, placed at y -1000 and collected by name in TreeHit::Added.
+    // Bodies made from drop_model, placed at y -1000 and collected by name in TreeHit::Added. They are do_ball
+    // obstacles: thrown, they roll and settle (trucks can knock them) and stay until thrown again or reset.
     Body** drops;        // offset 0x34
     // drop_model's "count".
     s32 maxDrops;        // offset 0x38
-    // Drop bodies collected so far; all are dropped when a tree of the class is hit.
+    // Drop bodies collected so far (3 in each Canada class and in Fiji's tree1-tree4, none elsewhere); all thrown by a
+    // non-felling touch.
     s32 nDrops;          // offset 0x3C
     // "efx_event_id1" to 8 (default -1); DestroyTree sends each one that is set.
     s32 events[8];       // offset 0x40
@@ -106,8 +118,10 @@ public:
     virtual void Added(SurfBody* unused_body) {}
     // Does nothing; NotifyListenersObjectRemoved calls it when a static collision object with a node is removed.
     virtual void Removed(SurfBody* unused_body) {}
-    // Tree hit callback for ProcessCarEvent. The repeat delay on the same tree
-    // limits how often one car can trigger a shake or drop.
+    // Car touches of enabled solids with a node (StaticCollObject::OnCarHit, ProcessCarEvent) come here, and sphcoll's
+    // re-sent felling touch (tree already sunk: no effect). Skips non-tree handles; a tree-run tube touch only disables
+    // a felled tree's tube; else a tree not the car's last, or the same after over 8 s, sways and throws its drops (not
+    // mid-sway). A light touch before the felling hit (an earlier tick, or another contact in the same one) still does.
     virtual void Hit(SurfBody* tree, int car, const RVec3* unused_impulse) {
         int id = tree->GetEventId() - gTreeHandleBase;
         if (id >= 0 && id < gTreeCount) {
@@ -256,7 +270,8 @@ void CleanUpTreeData(void) {
 }
 
 // Adds the next entry of gTreeClasses with first -1, wobble 1 and config cfg, and reads its 8 events from
-// "efx_event_id1" to "efx_event_id8" (default -1; all -1 when cfg is 0). Returns the class index.
+// "efx_event_id1" to "efx_event_id8" (default -1). Returns the class index. Unused: the cfg 0 case (all -1); the one
+// caller, LoadTreeClassData, passes each dyno node.
 int InitializeTreeClass(ValueNode* cfg) {
     int n = gTreeClassCount;
     TreeClass* c = &gTreeClasses[n];
@@ -329,7 +344,9 @@ void InitializeTreeObstacles(void) {
 }
 
 // Stores the time and, for each of the 8 shake slots holding a tree, tilts the tree's matrix (from its saved copy)
-// about the slot's axis by 10 degrees * sin(9 t), fading to 0 over 2 s from the start; after that ends the shake.
+// about the world x axis by 10 degrees * sin(9 t), fading to 0 over 2 s from the start; after that ends the shake.
+// The tree draw (UpdateAndDrawTrees) calls it each drawn view with the world time, the physics clock, which stops
+// while paused; Hit's 8 s rule reads the same stored time.
 void UpdateTreeShakeAnimations(f32 time) {
     gTreeShakeTime = time;
     for (int i = 0; i < 8; i++) {
@@ -352,7 +369,8 @@ void UpdateTreeShakeAnimations(f32 time) {
 }
 
 // Sets each car slot's last tree hit time to -1000.0f, ends all 8 shakes, and moves each tree below y -2000.0f up by
-// 9000 and turns its shadow on.
+// 9000 and turns its shadow on. Called by InitializeTreeHitSystem and ResetRacePhysics; the latter then turns the
+// solids back on (EnableTrackCollision).
 void ResetTreeHits(void) {
     for (int i = 0; i < kRaceCarSlots; i++) {
         gLastTreeHits[i].time = -1000.0f;
@@ -376,8 +394,11 @@ static inline int ObjId(SurfBody* tree) {
     return tree->GetEventId() - gTreeHandleBase;
 }
 
-// Ends any shake of the hit tree; unless it is already below -2000, posts each of its class's events (phys event 10,
-// 1 above the tree, with the car's vel and hint[0]), then moves the tree 9000 down, disables its body and its shadow.
+// sphcoll's felling rule (ResolveShapeContact) calls it. Ends any shake of the tree; unless it is already below -2000,
+// posts each of its class's events (physics message 10, an emitter spawn from sh_trkefx.val, Kenya's trkefx.val, 1 m
+// above the tree's base, with the car's velocity and ground hint), moves the drawn tree 9000 m down, turns its shadow
+// off and disables its trunk solid (SetEnabled 0: collision skips it, though it stays put; its message 12, which shows
+// or hides a trackobj StaticOb of that id, finds none).
 void DestroyTree(SurfBody* tree, int car) {
     Shake* s = gTreeShakes;
     for (int i = 0; i < 8; i++, s++) {

@@ -1,7 +1,8 @@
 #ifndef GAME_TREEHIT_H
 #define GAME_TREEHIT_H
 
-// Breakable tree collision registration and hit-event API (treehit.cpp).
+// Tree hits (treehit.cpp): tree.cpp sets up and registers the trees, sphcoll.cpp fells them (DestroyTree) and
+// phystask.cpp's ResetRacePhysics stands them back up (ResetTreeHits).
 #include "game/common.h"
 
 class SurfBody;
