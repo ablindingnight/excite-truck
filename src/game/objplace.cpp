@@ -86,7 +86,9 @@ struct ObjModel {
         }
     }
     ModelInfo* model;  // offset 0x0
+    // The surface of the model's first primitive; only it is drawn.
     Surf* surf;        // offset 0x4
+    // -2 when no texture is loaded.
     s32 tex;      // offset 0x8
 };
 
@@ -107,6 +109,7 @@ struct ObjRot {
         rot.SetRotY(angle);
         Set(rot);
     }
+    // Rotation with scale folded in; Draw rewrites it for axis_facing and sway.
     Mat3 rot;   // offset 0x0
     f32 scale;  // offset 0x24
 };
@@ -118,13 +121,19 @@ struct ObjectPlacer {
 
     void InitializeFromConfig(ValueNode* node);
     void Draw(ValMatrix* x);
+    // Slots it takes out of the material's 128 (data "weight", default 1); trimmed if over.
     s32 weight;        // offset 0x0
+    // Data "axis_facing": its objects turn to the camera.
     u8 facing;         // offset 0x4
+    // Data "sway_radius": above 0, the up axis circles by this much.
     f32 sway;          // offset 0x8
     ObjModel* model;   // offset 0xC
+    // Instances queued by QueueObjLoc for Draw.
     ObjList list;      // offset 0x10
+    // 16 random turns and scales; an instance uses rots[id & 15].
     ObjRot rots[16];   // offset 0x18
     ObjScale scale;    // offset 0x298: dirty asks for new rotations
+    // The data's "model" value, also the density tweaker's label.
     const char* name;  // offset 0x2A4
 };
 
@@ -153,10 +162,15 @@ struct MatPlacer {
     }
     void Draw(void);
     void Update(void);
+    // Set, never read.
     s32 index;                                // offset 0x0
+    // Data "clumpy" (default 1): 0 shuffles the slots. Only the terrain editor changes it.
     u8 clumpy;                                // offset 0x4
+    // clumpy at the last Update; a change makes Update just Rebuild.
     u8 wasClumpy;                             // offset 0x5
+    // 0 to 127 shuffled once: the random gap before each placer's slots.
     s32 order[128];                           // offset 0x8
+    // A skag point takes slot id & 127; 0 places nothing.
     ObjectPlacer* slots[128];                 // offset 0x208
     FixedSimpleArray<ObjectPlacer*, 16> placers;     // offset 0x408
 };

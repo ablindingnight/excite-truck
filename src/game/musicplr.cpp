@@ -25,6 +25,7 @@
 namespace {
 struct MusicTrack {
     Sound2D* voice;     // offset 0x0
+    // Memory the voice is built in, sizeof(Sound2D) bytes.
     u8* buf;            // offset 0x4
 };
 }  // namespace

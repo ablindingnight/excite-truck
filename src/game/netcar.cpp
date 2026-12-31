@@ -34,29 +34,40 @@ class CarBody;
 
 // One position packet (0x4D, packed).
 struct Packet {
+    // Never set or read. Net cars never run and nothing fills a packet (see CreateNetCarInstance).
     s32 sent;     // offset 0x0
+    // The sender's physics frame; over 2 seconds old means the link is lost.
     s32 frame;    // offset 0x4
+    // Never set or read.
     u8 b8;        // offset 0x8
     f32 brake;    // offset 0x9
     f32 steer;    // offset 0xD
     f32 throttle; // offset 0x11
+    // -1 leaves the gear alone.
     s32 gear;     // offset 0x15
+    // Never set or read.
     f32 f19;      // offset 0x19
     // The packet copy groups the state byte, position, and orientation.
     struct Pose {
+        // Never set or read.
         u8 b1D;       // offset 0x1D
         RVec3 pos;     // offset 0x1E
         Quat rot;    // offset 0x2A
     } pose;
     u8 pad3A[0x47 - 0x3A];
+    // Never set or read.
     u8 unk47;     // offset 0x47
+    // Snap to this packet; only tested and cleared. No code fills a packet (net cars never run).
     u8 snap;      // offset 0x48
+    // Never set or read.
     s32 f49;      // offset 0x49
 };
 #pragma pack(pop)
 
 struct Blend {
+    // 1 (jump, zero spin) when link is 0 or on the first update, else GetNetCarBlend's (a stub returning 0).
     f32 k;    // offset 0x0
+    // (1, 1, 1) in the same cases: position and velocity jump straight to the prediction.
     RVec3 at;  // offset 0x4
 };
 

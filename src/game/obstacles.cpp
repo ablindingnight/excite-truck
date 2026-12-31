@@ -91,17 +91,25 @@ public:
     ValMatrix restPose;      // offset 0x1EC
     f32 wakeTime;       // offset 0x21C: when it was last woken
     u8 awake;           // offset 0x220: it moves; off again after a second at rest
+    // While awake, it is put back at restPose every frame.
     u8 hold_rest_pose;            // offset 0x221
     u8 path_driven;            // offset 0x222
+    // VisitChain walks the chain only while set; Reset sets it again.
     u8 chainArmed;      // offset 0x223
+    // Next obstacle in a circular chain, or 0.
     Obstacle* chain;    // offset 0x224
+    // Unused: no shipped obstacle is a torch. Where its fire burns, in its own frame (data fire_offset).
     RVec3 hitOffset;    // offset 0x228
+    // Unused: no torch ships. The fire is lit: cleared once it tips past 60 degrees, restored by Reset.
     u8 upright;            // offset 0x234
+    // Unused: no torch ships. Box shapes (case 16): send a fire message each frame.
     u8 report_hit_point;            // offset 0x235
+    // Unused: no tube ships. Most spin about its z axis removed per frame; 0 skips it (tube shapes only).
     f32 spin_friction_limit;           // offset 0x238
 };
 
 // A fence pole ("fencepst"): an obstacle tied to its neighbour by a rope cloth.
+// Unused: no shipped obstacle is a wobble pole, so no FencePole is made.
 class FencePole : public Obstacle {
 public:
     FencePole(void);
@@ -110,10 +118,14 @@ public:
     virtual void Reset(void);
     virtual void Update(void);
     virtual void FillDrawState(u8* buf);
+    // The pole before it in gFencePoles when under 4 units away (roped to it), else 0.
     FencePole* prev;    // offset 0x23C
+    // Always 0, so Reset never calls SetParams.
     RagdollShape* ragdoll_shape;           // offset 0x240
+    // Where the rope ties on, in the post's frame.
     RVec3 anchor;       // offset 0x244
     s32 index;          // offset 0x250
+    // Its rope point's index, -1 before the rope is built.
     s32 ropeIndex;      // offset 0x254
 };
 

@@ -39,10 +39,13 @@
 struct NamedCam {
     // Leaves the live camera and 48 stored cameras at their static initial values.
     NamedCam(void) {}
+    // Set to 1 where a camera is made; never read.
     u8 valid;       // offset 0x0
     u8 pad1[0x3];
     ValMatrix pose;   // offset 0x4
+    // Field of view in radians (the camera file's "fov" is used as is).
     f32 fov;        // offset 0x34
+    // strncpy with 16: a name of 16 or more characters is left without a NUL.
     char name[16];  // offset 0x38
 };
 
@@ -62,8 +65,10 @@ struct CamShot {
     ValVec3 p1;      // offset 0x30
     f32 fov0;        // offset 0x3C
     f32 fov1;        // offset 0x40
+    // dur and start are in seconds of gPhysicsTime.
     f32 dur;         // offset 0x44
     f32 start;       // offset 0x48
+    // Always 0x22 (all three callers), so the end pose is never re-read from GetCamPose.
     s32 camMode;     // offset 0x4C
 };
 

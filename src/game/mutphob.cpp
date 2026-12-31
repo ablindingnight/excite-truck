@@ -41,8 +41,11 @@ enum {
 
 // The render state, written at the body's offset in the frame buffer.
 struct MutPose : PhobPose {
+    // The chunk's model, -1 while parked.
     s32 model;   // offset 0x34
+    // Model mask from the data's "mask" entry (ParseHexMask), -1 while parked.
     s32 mask;    // offset 0x38
+    // Always written 0.
     s32 color;   // offset 0x3C
 };
 
