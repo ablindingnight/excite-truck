@@ -252,24 +252,42 @@ public:
     }
 
     s32 state;            // offset 0x4: 1 playing, 3 stopped
+    // SPU voice for stream0 (the left one for stereo), or null when closed or no voice was free.
     SpuVoice* handle0;        // offset 0x8
+    // SPU voice for stream1 (the right channel); null for a mono sample.
     SpuVoice* handle1;        // offset 0xC
+    // The named .sfx; null if it does not load, and Rebind replaces it.
     SpuSample* stream0;        // offset 0x10
+    // The same name with ".2.sfx": the right channel when it exists (26 ship), else null.
     SpuSample* stream1;        // offset 0x14
+    // The sounds.val entry for the name; its volume multiplies volume in Apply.
     SoundSample* sample;  // offset 0x18
+    // Volume from the game sound, 0 at first; times the sample's, the effects volume unless unscaled.
     f32 volume;           // offset 0x1C
+    // -1 left to 1 right; for a stereo pair it sets each side's volume instead of a pan.
     f32 pan;              // offset 0x20
+    // Playback rate factor, 1 at first; at 0 the elapsed clock stops.
     f32 pitch;            // offset 0x24
+    // Surround depth, 1 at first; the SPU keeps it only in surround mode (else 1).
     f32 depth;          // offset 0x28
+    // Effect parameter 0, sent by GameSound::Apply when set; the SPU ignores it.
     f32 param0;          // offset 0x2C
+    // Effect parameter 1; the SPU ignores it.
     f32 param1;          // offset 0x30
+    // Effect parameter 2; the SPU ignores it.
     f32 param2;          // offset 0x34
+    // Wii Remote speaker mask, 0 at first; the SPU uses the low two bits.
     s32 remote_mask;          // offset 0x38
     u8 unscaled;          // offset 0x3C: volume not scaled by the effects volume
+    // Set by PlayLooped, cleared by Play; a looped voice never times out.
     u8 looped;            // offset 0x3D
+    // Set by Pause, which drops the SPU voices; Resume reopens them if still playing.
     u8 paused;            // offset 0x3E
+    // Index in the mixer's 512 voices; the destructor frees it.
     s32 slot;             // offset 0x40
+    // Mixer updates since Begin while playing, paused ones too; never read.
     s32 frames;           // offset 0x44
+    // stream0's length in seconds (0 if it did not load); maxTime is 1.02 times it plus 0.1 s.
     f32 length;           // offset 0x48
     u32 maxTime;          // offset 0x4C: ms; an unlooped voice stops once elapsed passes it
     u32 elapsed;          // offset 0x50: ms played (paused or zero-pitch time not counted)

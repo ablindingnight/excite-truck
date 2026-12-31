@@ -18,12 +18,16 @@
 
 // What a base chassis needs for its special chassis: races run or AAA grades (either is enough).
 struct UnlockReq {
+    // "races_run": races in the base chassis that unlock the special one (10 for all 19 shipped).
     s32 races_run;        // offset 0x0
+    // "AAAs": AAA grades in the base chassis that unlock it instead (3 for all 19 shipped).
     s32 aaas;             // offset 0x4
+    // "special_chassis": the chassis these unlock.
     const char* special;  // offset 0x8
 };
 
 struct ChassisUnlock {
+    // "base_chassis": the chassis the requirement is for.
     const char* name;  // offset 0x0
     UnlockReq req;     // offset 0x4
 };
@@ -32,6 +36,7 @@ u8 gAllUnlocked;
 ValueTable* gUnlockTable;
 // Chassis unlock table (stored in its own wrapper struct alongside the flat unlockables list).
 struct ChassisTable {
+    // One entry per base chassis (32 at most); a repeated base_chassis overwrites its entry.
     FixedSimpleArray<ChassisUnlock, 32> list;
 };
 FixedSimpleArray<Unlockable, 32> gUnlockables;

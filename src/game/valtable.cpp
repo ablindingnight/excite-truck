@@ -20,6 +20,7 @@
 // One key and its value, both strings.
 struct ValuePair {
     const char* key;
+    // Value text; at load a "|" value becomes the localized string and a leading "~" becomes byte 1.
     const char* value;
 };
 
@@ -182,11 +183,16 @@ public:
     // Const reads of pair i.
     const char* Key(int i) const { return pairs[i].key; }
     const char* Value(int i) const { return pairs[i].value; }
+    // Node name from the file; GetName drops the 6-char "$NNNN$" prefix of a name starting with "$".
     const char* name;          // offset 0x4
+    // Name of the node it inherits from, or empty; ResolveParents panics if it is missing or ambiguous.
     const char* parentName;    // offset 0x8
     s32 count;                 // offset 0xC
+    // The node's own key/value pairs in the file; "@" keys name its children.
     ValuePair* pairs;          // offset 0x10
+    // The parentName node; keys and children it lacks are looked up there.
     ValueNodeImpl* parent;     // offset 0x14
+    // The file holding the node; child names are looked up in it.
     ValueTable* file;          // offset 0x18
 };
 
@@ -320,6 +326,10 @@ public:
     virtual ~ValueFile(void) {}
 
 
+    // count: every node in the file; FindChild, HasChild and Checksum search them all.
+    // child_count: only indexes below this are served by GetChild; FindChild searches every node.
+    // nodes: the node array, read in place from data.
+    // data: start of the file's node data, after the header.
     s32 count;              // offset 0x4
     s32 child_count;
     ValueFileNode* nodes;   // offset 0xC

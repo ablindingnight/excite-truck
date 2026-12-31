@@ -21,9 +21,13 @@
 #include "game/vidmode.h"
 
 struct ClearColor {
+    // Fog start (not red), passed to SetFogRange.
     f32 r;
+    // Fog end (not green).
     f32 g;
+    // Fog depth (not blue); SetFogRange gets 0 instead while fog is off.
     f32 b;
+    // Fog on; SetFogEnabled sets it and returns the old value.
     u8 on;
 };
 

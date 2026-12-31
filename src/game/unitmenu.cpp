@@ -47,10 +47,15 @@ public:
     virtual const char* Current(void) { return labels[index]; }
     virtual int Value(void) { return values[index]; }
 
+    // Unused: the shown entry (MPH 0, KPH 1); only the uncalled RunOptionsScreen opens the units menu.
     int index;                  // offset 0x10
+    // Unused: the values written to out, {0, 1}.
     const int* values;          // offset 0x14
+    // Unused: the labels, "MPH" and "KPH".
     const char* const* labels;  // offset 0x18
+    // Unused: entries in the tables (2).
     int count;                  // offset 0x1C
+    // Unused: the units int it writes; ShowUnitsMenu saves it as the "units" option.
     int* out;                   // offset 0x20
 };
 

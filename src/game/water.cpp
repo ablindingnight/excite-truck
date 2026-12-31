@@ -45,21 +45,26 @@
 
 // A 2x4 texture matrix.
 struct TexMtx {
+    // Rows u and v: 3 scales and an offset each.
     f32 m[2][4];
 };
 
 
 struct PtTable {
+    // Seven (phase, alpha) points from 0 to 2 pi, lerped by get_surface_wave_alpha.
     V2 p[7];
 };
 
 struct RingTable {
+    // The three rings DrawSurfWaves draws, a third of a turn apart.
     struct {
+        // One ring: v scale 0.65, u offset y (0, 0.25, 0.5) and phase offset (0, 0.66 pi, 1.33 pi).
         f32 scale, y, phase;
     } r[3];
 };
 
 struct IdxTable {
+    // A quad as two triangles, {0, 1, 2, 2, 1, 3} at both users.
     u16 i[6];
 };
 
@@ -76,11 +81,17 @@ struct Skybox {
         }
     }
     void RenderSides(void);
+    // Six 256x256 render targets, one per cube face; RenderSides draws them once.
     s32 faces[6];      // offset 0x0
+    // env_sun.tex, or -2 when missing; it never ships, so the sun is never drawn.
     s32 sun;           // offset 0x18
+    // A camera frame looking out of each cube face, at the origin.
     ValMatrix frames[6];   // offset 0x1C
+    // The white quad at z 1, from (-1, 1) to (1, -1), that draws a face.
     TVtx quad[4];     // offset 0x13C
+    // The quad's two triangles: 0 1 2 and 1 2 3.
     u16 idx[6];        // offset 0x19C
+    // Set once RenderSides has drawn the faces; they are not drawn again.
     u8 drawn;          // offset 0x1A8
     u8 pad1A9[0x1B8 - 0x1A9];  // offset 0x1A9: 12 more bytes, not touched in this unit (target new Skybox = 0x1B8)
 };
@@ -114,10 +125,15 @@ public:
     virtual f32 Scale(void);
     virtual int IsValid(void);
 
+    // The shared gWaterSkybox; the last WaterEnvMap to go deletes it.
     Skybox* sky;   // offset 0x4
+    // The 256x256 reflection render target; water draws with it (Target).
     s32 target;    // offset 0x8
+    // "worldmodel.mod", or -1; it never ships, so always -1.
     s32 world;     // offset 0xC
+    // "wenv_mod.mod" if present (9 tracks ship one), else -1; drawn into the reflection.
     s32 envModel;  // offset 0x10
+    // Field of view widening: 1.5 with two views, else 1.
     f32 scale;     // offset 0x14
 };
 
@@ -129,6 +145,7 @@ public:
     virtual f32 Scale(void);
     virtual int IsValid(void);
 
+    // Unused: nothing makes a TexEnv, and nothing sets this.
     s32 tex;  // offset 0x4
 };
 
@@ -140,8 +157,11 @@ public:
     virtual void Draw(void);
     virtual int IsValid(void);
 
+    // Two triangles per cell of the 64 by 16 vertex grid (63 x 15 cells, 0x1626 indexes).
     u16 idx[63][15][6];  // offset 0x4
+    // watermsk.tex if present (29 ship), else -2; passed to the water material.
     s32 mask;            // offset 0x2C50
+    // gen_waterd.tex if present (8 ship), else -2: the deep water texture.
     s32 deep;            // offset 0x2C54
     EnvBase* env;        // offset 0x2C58
     u8 valid;            // offset 0x2C5C

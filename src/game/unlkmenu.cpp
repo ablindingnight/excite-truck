@@ -104,14 +104,23 @@ public:
         }
     }
 
+    // Unused: GetUnlockableCount when built.
     int count;       // offset 0x18
+    // Unused: first row shown; Up and Down move it, kept within 0 to count - 3.
     int top;         // offset 0x1C
+    // Unused: "Game Reputation Rating: <n>", the #rating caption.
     char title[0x80];  // offset 0x20
+    // Unused: 1 for 250 ms after Up; never read.
     int upFlash;     // offset 0xA0
+    // Unused: 1 for 250 ms after Down; never read.
     int downFlash;   // offset 0xA4
+    // Unused: GetMilliseconds at the last Up; not set by the constructor.
     s32 upTime;      // offset 0xA8
+    // Unused: GetMilliseconds at the last Down; not set by the constructor.
     s32 downTime;    // offset 0xAC
+    // Unused: uifnt.gtx, for the rows.
     GTextFont* font; // offset 0xB0
+    // Unused: chcklock.img, the lock icon (frame 3 unlocked or in reach, else 2).
     gArtSet* image;    // offset 0xB4
 };
 

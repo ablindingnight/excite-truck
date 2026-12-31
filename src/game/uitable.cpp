@@ -31,9 +31,13 @@ public:
     virtual f32 GetFrac(void);
     virtual void SetFrac(f32 fraction);
 
+    // Unused: the int it edits; nothing makes an IntValue.
     s32* value;       // offset 0x4
+    // Unused: lower limit.
     s32 min;          // offset 0x8
+    // Unused: upper limit.
     s32 max;          // offset 0xC
+    // Unused: the sprintf format for the value.
     const char* fmt;  // offset 0x10
 };
 
