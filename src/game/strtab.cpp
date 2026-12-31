@@ -1,5 +1,5 @@
-// String tables: 'STAB' resources holding fixed-stride rows of strings with one
-// column per language, byte-swapped on first load.
+// String tables: 'STAB' resources holding fixed-stride rows of strings in up to 16 columns, byte-swapped on first
+// load. The only user, gart, reads columns 0-5 of each row as a picture's coordinates and size.
 // Main functions: LoadStringTable, ReleaseStringTable. Called from: gart.
 #include "game/common.h"
 #include "game/res.h"
@@ -12,7 +12,7 @@ struct StringTable {
     // count is the rows, stride the bytes per row; unk4 is only byte-swapped.
     u32 count;        // offset 0x0
     u32 unk4;
-    u32 column[16];   // offset 0x8 (byte offset of each language within a row)
+    u32 column[16];   // offset 0x8 (byte offset of each column within a row)
     u32 stride;       // offset 0x48
     // Rows at stride * row + column[c]; the only user, gart.cpp, reads c 0-5 as u0, v0, u1, v1, width, height.
     char data[4];     // offset 0x4C
@@ -47,7 +47,7 @@ int ReleaseStringTable(StringTable* t) { return ReleaseResource(t); }
 // Returns the row count that bounds the art loader's loop over picture definitions.
 u32 GetStringTableCount(StringTable* t) { return t->count; }
 
-// Returns the string address at the row stride offset plus the selected language column offset.
+// Returns the string address at the row stride offset plus column[lang] (gart, the only caller, passes 0-5).
 const char* GetStringTableEntry(StringTable* t, int row, int lang) {
     return t->data + t->stride * row + t->column[lang];
 }

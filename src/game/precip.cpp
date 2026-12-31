@@ -122,7 +122,7 @@ public:
     ValVec3 dir;      // offset 0x38
 };
 
-// A cloud of points read from a track effect node whose name starts with "mist" (no shipped track has one).
+// Unused: a cloud of points read from a track effect node whose name starts with "mist" (no shipped table has one).
 class Mist {
 public:
     Mist(ValueNode* node);
@@ -132,23 +132,23 @@ public:
     void Draw(void);
 
     RVec3* pts;         // offset 0x0
-    // The node's "max": how many points.
+    // Unused: the node's "max": how many points.
     s32 count;        // offset 0x4
-    // "size": billboards are drawn at 0.5 * size.
+    // Unused: "size": billboards are drawn at 0.5 * size.
     f32 size;         // offset 0x8
-    // "center", "rad", "hit": points start in a box, 0.7 * rad each way in x and z and 0 to hit above center.
+    // Unused: "center", "rad", "hit": points start in a box, 0.7 * rad each way in x and z and 0 to hit above center.
     ValVec3 center;   // offset 0xC
     f32 rad;          // offset 0x18
     f32 hit;          // offset 0x1C
-    // "v": the points' velocity.
+    // Unused: "v": the points' velocity.
     ValVec3 v;        // offset 0x20
-    // The billboard texture, named by the node's "texture".
+    // Unused: the billboard texture, named by the node's "texture".
     s32 tex;          // offset 0x2C
-    // log2(0.5 / size), the texture LOD bias.
+    // Unused: log2(0.5 / size), the texture LOD bias.
     f32 pointScale;   // offset 0x30
-    // "color": the fog colour.
+    // Unused: "color": the fog colour.
     u32 color;        // offset 0x34
-    // "density": the fog at the center, falling to 0 at rad.
+    // Unused: "density": the fog at the center, falling to 0 at rad.
     f32 density;      // offset 0x38
     f32 fogDensity;   // offset 0x3C, the fog density set by the last Update
 };
@@ -911,9 +911,9 @@ void RainSystem::Spawn(void) {
 // No shipped mist node selects this code. It would truncate and clamp RGB components to bytes and set alpha to 255.
 static inline u32 MistColorV(const ValVec3& c) { return ARGB(0xFF, Alpha(c.x), Alpha(c.y), Alpha(c.z)); }
 
-// Reads a mist node: "max" points, "size", "center", "rad", "hit", "v", "density", "texture" and "color" (each channel
-// clamped to 0-255, alpha 0xFF), sets pointScale to log2(0.5 / size) (it goes to SwapTexLodBias, which ignores it),
-// and snaps center to the ground or panics.
+// Unused: reads a mist node: "max" points, "size", "center", "rad", "hit", "v", "density", "texture" and "color"
+// (each channel clamped to 0-255, alpha 0xFF), sets pointScale to log2(0.5 / size) (it goes to SwapTexLodBias, which
+// ignores it), and snaps center to the ground or panics.
 Mist::Mist(ValueNode* node) {
     count = node->GetIntValue("max");
     pts = new ("mist pts") RVec3[count];
@@ -937,7 +937,7 @@ Mist::~Mist(void) {
     delete[] pts;
 }
 
-// Scatters points around center by up to 0.7 times rad in x and z and from zero to hit in y.
+// Unused: scatters points around center by up to 0.7 times rad in x and z and from zero to hit in y.
 // Clears fog density even if there are no points.
 void Mist::Reset(void) {
     for (int i = 0; i < count; i++) {
@@ -947,9 +947,9 @@ void Mist::Reset(void) {
     fogDensity = 0.0f;
 }
 
-// While camera 0 is farther than rad from center: moves the points inside at v (per second) and puts the ones that
-// left back on the upwind edge at a random height up to hit, with no fog; inside, the fog density is density times
-// 1 - distance / rad. Sets the fog colour when the fog turns on or off, then the fog range (0.5 to 50).
+// Unused: while camera 0 is farther than rad from center: moves the points inside at v (per second) and puts the ones
+// that left back on the upwind edge at a random height up to hit, with no fog; inside, the fog density is density
+// times 1 - distance / rad. Sets the fog colour when the fog turns on or off, then the fog range (0.5 to 50).
 void Mist::Update(void) {
     f32 d2 = PSVECSquareDistance(&GetViewCamera(0)->pos, &center);
     f32 a;
@@ -989,8 +989,8 @@ void Mist::Update(void) {
     fogDensity = a;
 }
 
-// Draws the points as billboards (0.5 * size) with an alpha of 2.55 per unit the camera is beyond half of rad from the
-// center (up to 255), each fading out toward rad from the center; always clears the GX fog range after.
+// Unused: draws the points as billboards (0.5 * size) with an alpha of 2.55 per unit the camera is beyond half of rad
+// from the center (up to 255), each fading out toward rad from the center; always clears the GX fog range after.
 void Mist::Draw(void) {
     int a = Alpha(0.01f * (255.0f * (PSVECDistance(&GetCameraMatrix()->pos, &center) - 0.5f * rad)));
     if (a > 0) {

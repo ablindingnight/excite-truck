@@ -85,7 +85,7 @@ struct Cursor {
     CursorState s;        // offset 0x0
     // Unused: name of the text element last clicked; emptied once cursor flag 1 clears.
     char clicked[0x20];   // offset 0x14
-    // Element under the cursor; set only in the terrain editor, so CanFlyCameraFromTedash always allows edge pans.
+    // Element under the cursor; set only in the terrain editor. The fly camera gate CanFlyCameraFromTedash never runs.
     char hover[0x20];     // offset 0x34
     // Unused: the cursor at the last click or drag step; a drag moves by s.x - prev.x.
     CursorState prev;     // offset 0x54

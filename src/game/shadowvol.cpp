@@ -88,8 +88,8 @@ void ResetShadowVolumes(void) {}
 // Adds a caster to the shadow draw list if it has fewer than 64 entries. Further registrations are ignored.
 void RegisterShadowCaster(AnimObj* caster) { AddShadowCaster(caster); }
 
-// Adds a static shadow with the supplied model, transform, group mask, extend and cutoff distances if fewer than 128
-// are stored.
+// Unused: no shipped object description has a "shadow" node, so the StaticOb constructor never calls this. Would
+// add a static shadow (model, transform, group mask, extend and cutoff distances) while fewer than 128 are stored.
 void AddStaticShadow(const char* model, const ValMatrix* mtx, u32 groupMask, f32 extendDist, f32 cutoffDist) {
     StoreStaticShadow(model, mtx, groupMask, extendDist, cutoffDist);
 }
@@ -154,7 +154,7 @@ void DrawStaticShadows(void) {
     }
 }
 
-// While fewer than 128 are stored, loads model with mrModelLoad and keeps it with a copy of mtx, groupMask,
+// Unused: while fewer than 128 are stored, loads model with mrModelLoad and keeps it with a copy of mtx, groupMask,
 // extendDist and cutoffDist as the next entry of gStaticShadows; otherwise does nothing.
 void StoreStaticShadow(const char* model, const ValMatrix* mtx, u32 groupMask, f32 extendDist, f32 cutoffDist) {
     if (gStaticShadowCount < 128) {

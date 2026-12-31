@@ -246,6 +246,7 @@ void CarUIModel::Unload(void) {
 
 // When efx is -1, loads the efx model, bone settings and boneset mesh named in "<path>/efxmesh.val" (it panics
 // without "boneset") and the bones' "at_rest" positions; without the file it sets no efx, bones or boneset.
+// Without "at_rest" its memset clears nothing (value and size swapped); all 40 US efxmesh.val have "at_rest".
 void CarUIModel::LoadEfx(const char* path) {
     if (efx == -1) {
         ValueNode* node;

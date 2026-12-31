@@ -189,7 +189,8 @@ public:
         target = color;
     }
 
-    // Saves the colour chosen for the old car, then shows the saved colour of v.
+    // Saves the colour chosen for the old car, then shows the saved colour of v (the saved trim at once overwrites
+    // the clamp to v's colour count).
     void SetVehicle(VehicleInfo* vehicle_info) {
         SaveColor();
         vehicle = vehicle_info;

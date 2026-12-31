@@ -41,7 +41,9 @@ struct TTHeader {
     // Alpha compare reference for drawing; 0 on 2,463 of the 2,733 disc textures, mostly 192, 50 or 200 on the rest.
     u8 alpha_ref;      // offset 0xA
     u8 texFlags;  // offset 0xB (bit 0 desc flag 1, bit 1 linear filtering (else nearest), bit 2 no dst alpha)
-    // Blend factors (src << 8 | dst, blendpair.h), not a z hint: on disc alpha, none, add or src-alpha/zero.
+    // The developers' "z hint" (TexZHint's text) is the blend mode: src << 8 | dst (blendpair.h). On disc 0x405
+    // alpha x1325, 0x100 none x1310, 0x401 add x69, 0x400 src-alpha/zero x29. In a sorted model a blended texture
+    // draws after the unblended ones of its surface type (LoadTextureWithPrefix).
     u16 zhint;    // offset 0xC
     u8 padE[6];
     // A file offset of the picture until FixupTextureHeader makes it a pointer; 0 for render targets.

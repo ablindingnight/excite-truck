@@ -484,7 +484,8 @@ int HandleSparkEvent(const void* evp) {
     return sizeof(SurfaceMessage);
 }
 
-// Starts the explosion sequence at the event's vel (SpawnExplosionSmoke is called but does nothing). Returns 0x14.
+// Unused: nothing sends message 2 (kPhysMsgExplosion). Would start the explosion sequence at the event's vel
+// (SpawnExplosionSmoke is called but does nothing). Returns 0x14.
 int HandleExplosionEvent(const void* evp) {
     const SparkEv* ev = (const SparkEv*)evp;
     ValVec3 v;
@@ -506,8 +507,9 @@ int HandleGlassShardEvent(const void* evp) {
     return sizeof(GlassMsg);
 }
 
-// Emits 20 paint splat particles, with the event's vel as the position and its pos as the direction (the emitter
-// exists only with debug flag 8, and this does not check). Returns the message size.
+// Unused: only an exploding ball sends message 8, and no ball is ever launched (DbgFlag is always false). Would emit
+// 20 paint splat particles, with the event's vel as the position and its pos as the direction (the emitter exists
+// only with debug flag 8, and this does not check). Returns the message size.
 int HandlePaintSplatEvent(const void* evp) {
     const SparkEv* ev = (const SparkEv*)evp;
     for (int i = 0; i < 20; i++) {

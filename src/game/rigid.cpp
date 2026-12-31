@@ -34,8 +34,8 @@ class RigidBody;
 // One pending impulse another shape pushed on the body this step (see Push).
 struct ImpRec {
     ImpRec(void);
-    CollShape* obj;  // offset 0x0: the pushing shape (notified through its slot 0x24)
-    // The shape hit, or null; Update merges impulses that share it.
+    CollShape* obj;  // offset 0x0: the pushed body's own shape, null from PushNearbyBodies (notified via slot 0x24)
+    // The other shape in the contact, or null (corner and ball pushes); Update merges impulses that share it.
     void* by;    // offset 0x4
     // The impulse times its weight; NotifyAll divides it by the total weight.
     RVec3 v;     // offset 0x8

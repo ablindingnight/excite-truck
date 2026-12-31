@@ -109,7 +109,8 @@ struct GLayer {
     // Does no texture cleanup here. The ground material already released the active layers' texture handles.
     ~GLayer(void) {}
     u8 pad0[4];
-    // The ground table's tex1, tex2, ... in order.
+    // The ground table's tex1, tex2, ... in order. Room for 6, but Load has u/v scales for only 2, and every US ground
+    // layer has exactly tex1 and tex2.
     FixedSimpleArray<GTex, 6> texs;  // offset 0x4
     // Unused: name of the matN child; only the tile editor shows it, and nothing enters that mode.
     const char* name;         // offset 0x70

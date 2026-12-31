@@ -55,7 +55,7 @@ struct GNode {
             GNode* child; // offset 0x8
             // Unused: GetGrafSubNodeParam returns it for type 0x101; its callers drop the result.
             s32 a;        // offset 0xC
-            // b, c and d are byte-swapped and never read.
+            // Unused: b, c and d are byte-swapped and never read.
             s32 b;        // offset 0x10
             s32 c;        // offset 0x14
             s32 d;        // offset 0x18
@@ -84,7 +84,7 @@ public:
 struct GrafFactory {
     // Never read.
     const char* name;
-    // Makes handler i for a track.grf (none ships); only the first 24 entries are used.
+    // Unused: makes handler i for a track.grf (none ships); only the first 24 entries would be used.
     TrackMod* (*create)(void);
 };
 

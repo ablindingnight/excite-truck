@@ -1681,9 +1681,10 @@ void fn_zone_WideOpen(ILayout* layout, int mode, int mult, f32* out) {
     PrintLayoutText(layout, "wideopen_mult", "%d", mult);
 }
 
-// For a car with a gate, draws the time-bonus pie at "bonus_pie": a green arc of a * 360 degrees from 90 (a falls
-// from 1 to 0 over timeBonusLen, timeBonusStartT after bonusT) with black ticks at both ends, and "bonus_star_art" over
-// it; both are sized by BonusScale, and the star fades out as a drops below 0.2.
+// Never shows in the US game: loading sets timeBonusStartT to -100, so a is always 0, no pie is drawn and the star
+// is drawn with alpha 0. For a car with a gate it would draw the time-bonus pie at "bonus_pie": a green arc of
+// a * 360 degrees from 90 (a falls from 1 to 0 over timeBonusLen, timeBonusStartT after bonusT) with black ticks at
+// both ends, and "bonus_star_art" over it; both are sized by BonusScale, and the star fades out as a drops below 0.2.
 void ZoneMaster::DrawBonus(int p, ZoneCar* zone_car) const {
     if (zone_car->gate) {
         f32 k = zone_car->BonusScale();
@@ -1998,8 +1999,9 @@ void ZoneMaster::DrawGateBonus(int p, ZoneCar* zone_car) const {
     }
 }
 
-// Unless the physics runs in slow motion, draws the view car's HUD: the bonus pie, level message, gate star, timer,
-// missed text and low-time arc, score, gate bonus stars and missed flag, and in sudden death the "sudden_death" art.
+// Unless the physics runs in slow motion, draws the view car's HUD: the bonus pie (never visible), level message,
+// gate star, timer, missed text and low-time arc, score, gate bonus stars and missed flag. The "sudden_death" art
+// would need sudden death, which never starts.
 void ZoneMaster::DrawHud(int view) const {
     int i = GetViewCar(view);
     ZoneCar* zone_car = &cars[i];
