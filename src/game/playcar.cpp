@@ -1,10 +1,19 @@
-// Player car driver: the PlayerDriver/LocalCar side of the car code - input
-// to throttle/steer/brake, replay packet recording ("replaypkt"), force-feedback jolts ("ff_jolt"),
-// the hybrid control mode, and the per-car wrapper objects that forward to the physics car.
-// BuildLocalPlayerCar makes the player's SpringCar ("LocalCar (player)") with a HybridDriver wrapping a
-// PlayerDriver and an AI or park driver. PlayerDriver adds arcade assists and negates steering and roll in
-// mirror mode; its input always goes through a Recorder that stores each tick's input for replays.
-// Talks to: carbody, physdriver, aidriver, physics, amaster, options.
+// Player car: turns a local player's controller into the truck's controls, once a physics tick (59.94 a second).
+// The player's SpringCar ("LocalCar (player)") has a HybridDriver holding a PlayerDriver (the human) and an AIDriver
+// (every US event gets one). StepCarBodies (carbody.cpp) starts each tick with UpdateControls for each player:
+// 1. Record: the live input (PhysDriver) goes into this frame's ReplayPkt and is read back; a replay re-runs from it.
+// 2. Choose: the AI drives on the start grid (race controller mode 1, deity.h), after the finish (mode 3), for 0.4 s
+//    after each respawn, and while the game mode says the player isn't driving (amaster.cpp); else the player drives.
+// 3. Drive: ReadControls sets steering (reversed in mirror mode), throttle, brake, boost ("horn" binding), air pitch
+//    (pitchInput, + is nose down), automatic gears and auto reverse (hold the brake when stopped), two pushes with 3+
+//    wheels down (at most 15000 N to pull away under 10 mph, 1500 N braking), and rumble (CarBody::push, stallTime).
+// 4. Help (A) respawns a stuck truck: 6 s off the road without gaining 107 m, or driving backward (races, Freestyle).
+// Input: one Wii Remote a player, held sideways (rjoy.cpp; PhysDriver maps it by controls.cpp's "NES Grip" bindings):
+// 2 throttle, 1 brake, +Control Pad boost; steering from KPAD acc.z (none under 0.064 g, full 0.46 g), pitch acc.x/y.
+// Unused: air roll, manual gears, reverse button, e-brake, clutch, look, airlift (unbound, or auto_shifting never off);
+// start-mode-0 hand-over (Reset clears it); jolt, turn and slip rumble (rjoy.cpp drops it); driver warnings, forced AI,
+// DbgFlag (switches stay 0); jump camera (no jump_file); packet playback (state snapshots; flag 0); spotter (empty).
+// Talks to: carbody, physdriver, aidriver, deity, physics, amaster, options, csreplay.
 #include "game/amaster.h"
 #include "game/groundvis.h"
 #include "game/physreplay.h"
@@ -56,7 +65,7 @@ class CarBody;
 
 // One recorded replay frame (8 bytes).
 struct ReplayPkt {
-    // 0..65535 is -3..3.
+    // 0..65535 is -3..3; live steering stays in -1..1, + being the steer_right binding (KPAD acc.z < 0).
     u16 steer;
     // throttle and brake: 0..255 is 0..1.
     u8 throttle;
@@ -206,9 +215,9 @@ public:
     CarBody* body;          // offset 0x20
     // Help was down at the last update, so only a new press counts.
     u8 help_held;                 // offset 0x24
-    // Start mode 0: the player drives until handedToAi is set. Reset clears this flag and sets handedToAi.
+    // Start mode 0's player start, never used: Connect's Reset clears this right after Init, before any update.
     bool manualStart;       // offset 0x25
-    // Set by a start mode other than 0, by Reset, or on reaching an ideal line segment of type 0.
+    // Always 1 once Connect's Reset has run, so the hand-over on an ideal line segment of type 0 never happens.
     bool handedToAi;        // offset 0x26
     // def.flags & 3, picks the player's tire records; 0x10000 until Init.
     s32 playerIndex;        // offset 0x28
@@ -253,7 +262,7 @@ public:
     // Set by Connect and reset to -1 by Stop; never read.
     s32 padIndex;      // offset 0x8
     s32 last_hit_frame;           // offset 0xC: the frame of the last OnHit
-    // Impulses on the car since the last ReadControls, for the jolt rumble.
+    // Impulses on the car since the last ReadControls, for the jolt rumble (which reaches no motor: see top).
     RVec3 jolt;        // offset 0x10
     f32 joltScale;     // offset 0x1C ("ff_jolt")
     // The last 4 frames' jolt, indexed by gPhysicsFrame % 4.
@@ -560,7 +569,7 @@ int QuantizeTo4Bits(f32 x, f32 lo, f32 hi);
 
 // Each tick: points the recorder at this frame's packet (storing the inputs in it while recording; pausing physics at
 // the end of playback), switches to the AI or player driver and reads the player's controls, and tracks can_progress,
-// respawning a stuck car on a new Help press; prints "Don't leave the road!" once when off the road.
+// respawning a stuck truck on a new Help press. The "Don't leave the road!" warning never shows (see top).
 void HybridDriver::UpdateControls(void) {
     DState* info = deity->State();
     f32 now = gPhysicsTime;
@@ -571,7 +580,7 @@ void HybridDriver::UpdateControls(void) {
         frame = rec->cap - 1;
     }
     rec->buf = rec->start + frame;
-    // Pack quantized steering/pedal/tilt inputs during replay recording, or pause at end of playback.
+    // Recording is on in every live race (off only during a replay): pack the inputs; a replay pauses at its end.
     if (IsReplayRecording()) {
         if (frame >= rec->pos) {
             gRecordedFrameCount = rec->pos = frame + 1;
@@ -598,7 +607,7 @@ void HybridDriver::UpdateControls(void) {
     if (body->groundedWheels) {
         this->rec->PushTiltHistory();
     }
-    // Decide whether the human driver or AI driver currently controls this car.
+    // Who drives (late = just respawned; gForceAiDriver, OptPaTest, jump camera, manualStart never apply: see top).
     if (!gForcePlayerDriver) {
         bool late = gPhysicsTime - body->placement_time < 0.4f;
         if (info->mode == 3 || gForceAiDriver || OptPaTest() || late) {
@@ -633,7 +642,8 @@ void HybridDriver::UpdateControls(void) {
     } else {
         help_held = 0;
     }
-    // Track forward progress for stuck-car respawns and trigger the one-shot off-road warning.
+    // Stuck test: a mode's CheckCarStuck (Freestyle, only when a teleport fires), else no damage, 5 s since the last
+    // respawn, then backward driving or 6 s off the road; only with gCheckCarProgress (event bit 0x100, not Crush).
     u8 stuck = 0;
     if (GetGameMode()->CheckCarStuck(index, &stuck)) {
         if ((can_progress = !stuck)) {
@@ -832,8 +842,8 @@ int HybridDriver::GetPacketSize(const u8* packet) {
     return size + ai->GetPacketSize(packet + size);
 }
 
-// Applies the player driver's packet, then the ai driver's packet that follows it; *size_a and *size_b are the two
-// drivers' sizes added up. Then calls SpotterOnApplyPackets and clears body->look_back.
+// Unused: packet playback stays off (see top). Applies the player driver's packet, then the ai driver's packet after
+// it; *size_a and *size_b are the two drivers' sizes added up. Then calls SpotterOnApplyPackets and clears look_back.
 void HybridDriver::ApplyPackets(const u8* a, const u8* b, f32 t, int* size_a, int* size_b) {
     int ax;
     int ay;
@@ -864,8 +874,9 @@ PlayerDriver::PlayerDriver(void) {
 
 
 // When the player driver becomes active (and from Init): sets remote_air_control from IsWiiRemote, syncs
-// "auto_shifting" and "auto_clutch" (on by default; auto shifting forces autoClutch on and sets auto_reverse_state 4,
-// else 0) and three more options it drops, gives the input the gear and drive_throttle, takes its id, clears the jolt.
+// "auto_shifting" and "auto_clutch" (always on: no writer of false; auto shifting forces autoClutch on and sets
+// auto_reverse_state 4, else 0) and three more options it drops, gives the input the gear and drive_throttle, takes
+// its id, clears the jolt.
 void PlayerDriver::Connect(void) {
     body->remote_air_control = input->IsWiiRemote();
     body->steerYawDamping = 0;
@@ -922,7 +933,7 @@ void Recorder::SetGear(s32 gear) {
 s32 Recorder::DrivingOptionSection(void) {
     return src->DrivingOptionSection(); }
 
-// Reads the cached remote flag for air control. The constructor copies the forced 1 only while recording.
+// The saved IsWiiRemote answer (PhysDriver::Init always gives 1), saved only while recording; replays reuse it.
 u8 Recorder::IsWiiRemote(void) {
     return cfg[3]; }
 
@@ -1071,9 +1082,9 @@ f32 fn_8018AE54(CarBody* );
 }
 
 
-// Reads the player's controls. Race flag 2 reverses steering and roll. Low-speed steering assist
-// and the extra braking force each require at least three grounded wheels. Handles the control lock
-// and sets rumble from jolts and car motion when enabled, or switches it off.
+// Reads the player's controls into the car: steering and roll (negated by race flag 2, mirror mode), throttle (cut by
+// the e-brake), brake, pitch, gears, boost; the launch and brake pushes (3+ wheels down); the control lock (frozen,
+// tutorial challenge list, impaired); and rumble, of which only push and stallTime reach the motor (see top).
 void PlayerDriver::ReadControls(void) {
     RVec3 rx;
     f32 cl;
@@ -1132,13 +1143,17 @@ void PlayerDriver::ReadControls(void) {
     } else {
         body->SetThrottle(0.0f);
     }
+    // A new throttle press: each adds to the crash-recovery pump (crashmode.cpp, single player).
     body->throttle_just_pressed = input->ThrottleJustPressed();
+    // The push scale: 1.0 under event flag 0x20000, which no US event has, so 0.5.
     if (GetPhysicsRaceOpts()->type & 0x20000) {
         air = 1.0f;
     } else {
         air = 0.5f;
     }
-    // Apply low-speed grounded launch and steering-assist force at the rear of the car.
+    // Launch push (the "low-speed steering assist"): 30000 * air * clutch N along the truck from 2 m behind mtx.pos,
+    // less when steer * avel.y > 0, plus -0.1 * steer * |steer| of it sideways (gone by 40 mph); reversed in reverse
+    // gear under 10 mph, dropped above.
     if (gPhysicsFrame - last_hit_frame > 10 && body->drive_throttle > 0.9f && fwd < Mph(10.0f) &&
         body->groundedWheels >= 3 && !gDisableLowSpeedSteeringAssist) {
         car = body;
@@ -1209,9 +1224,13 @@ void PlayerDriver::ReadControls(void) {
         body->SetBrake(0.0f);
     }
     body->SetHandbrake(input->EBrake());
+    // Air pitch follows the Remote's tilt angle (rjoy.cpp): KPAD acc.x > 0 is pitch_up, so pitchInput < 0, nose up.
+    // 45 degrees of tilt is a third of full input; full input needs 135 degrees.
     body->SetPitchInput(input->Pitch());
     body->SetRollInput(dir * input->Roll());
     cl = input->ClutchEngagement();
+    // Reverse gear: full throttle once forward speed is under 15 mph (or throttle over 0.6); above that, full brake,
+    // and full throttle only under 3500 rpm. (cl = 0 has no effect: the unbound e-brake keeps the clutch at 1.)
     if (input->Reverse() || auto_reverse_state == 3) {
         body->RequestGear(-1);
         car = body;
@@ -1304,7 +1323,7 @@ void PlayerDriver::ReadControls(void) {
     roughness_rumble = 0.8f * roughness_rumble + 0.33f * 0.1f * 0.12f * rough;
     gb = roughness_rumble + 0.2f * Clamp(rearSlip, 0.0f, 1.0f);
     fn_8018AE54(body);
-    // Drive force-feedback rumble channels from bounce, wobble, roughness, and slip.
+    // Rumble: A (bounce, jolt wobble), B (turning), C (ga: push, stall; gb: push, slip); only ga reaches the motor.
     odd = (gPhysicsFrame >> 1) & 1;
     if (!IsPhysicsFrozen() && IsReplayRecording() && !IsChalListOpen() &&
         NearZero(body->damage)) {
