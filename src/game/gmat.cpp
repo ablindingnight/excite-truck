@@ -77,7 +77,9 @@ struct BlockAlloc {
         }
         return b;
     }
+    // One allocation of blocks.cap * N entries, split among the blocks.
     T* pool;                       // offset 0x0
+    // Block headers; count is how many Get has handed out since ResetBlockCount.
     DynamicSimpleArray<IdxBlock<T> > blocks;  // offset 0x4
 };
 
@@ -88,8 +90,10 @@ namespace {
 
 struct GTex {
     s32 tex;    // offset 0x0
+    // u and v scales: tune table texN_uscale and vscale, else 0.2 (tex1), 0.05 (tex2); only layer 0 ones are used.
     f32 u;      // offset 0x4
     f32 v;      // offset 0x8
+    // Texture number k - 1; never read.
     s32 index;  // offset 0xC
     // Sets the two texture scales and layer texture index, leaving the texture handle unchanged.
     void Set(f32 nu, f32 nv, int i) {
@@ -105,15 +109,20 @@ struct GLayer {
     // Does no texture cleanup here. The ground material already released the active layers' texture handles.
     ~GLayer(void) {}
     u8 pad0[4];
+    // The ground table's tex1, tex2, ... in order.
     FixedSimpleArray<GTex, 6> texs;  // offset 0x4
+    // Unused: name of the matN child; only the tile editor shows it, and nothing enters that mode.
     const char* name;         // offset 0x70
     s32 surface[2];           // offset 0x74: on road, off road
+    // Unused: "detail_tex" (default potato.tex); only the never-entered tile editor's layer view binds it.
     s32 detail;               // offset 0x7C
 };
 
 // A see-through strip of the ocean: drawn again with its own alpha.
 struct GStrip {
+    // A batch's index array; DrawWorldMap draws its first fan.
     u16* idx;   // offset 0x0
+    // World map strength over the strip: 1 - the node's alpha.
     f32 alpha;  // offset 0x4
 };
 
@@ -157,15 +166,24 @@ struct GMat {
     void DrawWorldMapAndOcean(void);
     void Draw(void);
     u8 showOcean;                     // offset 0x0: no swlmap and crystal mode off
+    // 1 with no world map, a swlmap or crystal mode: coarse batches then keep their layer mask.
     u8 merged;                        // offset 0x1
+    // "worldmap" texture of the gmat table, -2 without one.
     s32 worldmap;                     // offset 0x4
+    // "oceanmap" texture (default oceanmap.tex); the world map when that does not load.
     s32 oceanmap;                     // offset 0x8
+    // Ground layers mat1, mat2, ...; layer i is drawn over the lists whose mask has bit i.
     FixedSimpleArray<GLayer, 6> layers;      // offset 0xC
+    // Vertices of the visible ground, up to 0x3000, indexed by u16.
     GVerts verts;                     // offset 0x318
+    // Fading batches DrawWorldMap draws again, emptied after each draw.
     FixedSimpleArray<GStrip, 0xC0> strips;   // offset 0x324
     u32 pad930;
+    // One per layer mask (bits & 63). The layers skip list 0, which DrawWorldMap draws; 64 stays empty.
     GList lists[65];                  // offset 0x934
+    // List of the batch open between BeginGroundBatch and EndGroundBatch.
     GList* pending;                   // offset 0xA38
+    // "name" of the gmat table; FindGMatByName matches it.
     const char* name;                 // offset 0xA3C
 };
 

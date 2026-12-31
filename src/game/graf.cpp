@@ -33,15 +33,18 @@
 class MList;  // mlist.cpp: the batched render lists
 
 struct GKid {
+    // Byte-swapped, never read. The disc has no track.grf, so no node of this tree loads.
     s32 key;            // offset 0x0
     struct GNode* node; // offset 0x4
 };
 
 struct GNode {
+    // Unused: 0 group, 0x101 to 0x103 one child (sub), 4 model.
     s32 type;     // offset 0x0
     GNode* next;  // offset 0x4
     union {
         struct {
+            // Unused: a, b and c are byte-swapped and never read.
             s32 a;      // offset 0x8
             s32 b;      // offset 0xC
             s32 c;      // offset 0x10
@@ -50,6 +53,7 @@ struct GNode {
         } group;
         struct {
             GNode* child; // offset 0x8
+            // Unused: GetGrafSubNodeParam returns it for type 0x101; its callers drop the result.
             s32 a;        // offset 0xC
             s32 b;        // offset 0x10
             s32 c;        // offset 0x14

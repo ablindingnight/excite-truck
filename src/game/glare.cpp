@@ -43,26 +43,35 @@ struct BlurTex {
     }
     GXTexObj obj;  // offset 0x0
     u8 pad20[0x20];
+    // The RGB565 copy of the screen.
     u8* data;      // offset 0x40
+    // Size of the copy: half the frame buffer each way.
     s32 w;         // offset 0x44
     s32 h;         // offset 0x48
+    // 1 for half size; GXSetTexCopyDst takes it as its mipmap flag, which shrinks the copy by 2.
     u8 mip;        // offset 0x4C
     u8 valid;      // offset 0x4D: 0 at setup and in InitGlareStreaks, 1 after each copy; nothing reads it
     u8 pad4E[2];
 };
 
 struct Streak {
+    // The area's screen rectangle, x -1 (left) to 1.
     f32 x0, x1;    // offset 0x0
+    // y0 is the top edge and y1 the bottom, 1 to -1.
     f32 y0, y1;    // offset 0x8
+    // The matching part of the screen copy, 0 to 1.
     f32 u0, u1;    // offset 0x10
     f32 v0, v1;    // offset 0x18
+    // Glare strength (alpha 127.5 * power); nothing is drawn until some area is above 0.01.
     f32 power;     // offset 0x20
 };
 
 struct Streaks {
     // Starts with no active streaks. World setup sets the count to one and later adjusts it for view changes.
     Streaks(void) { count = 0; }
+    // One per screen area: whole screen, halves or quadrants (InitGlareStreaks); DrawGlare runs only with one view.
     Streak s[4];   // offset 0x0
+    // Areas in use.
     s32 count;     // offset 0x90
     u8 pad94[0xC];
 };

@@ -45,15 +45,20 @@
 namespace {
 
 struct Inst {
+    // Model matrix; its x and z also give the second uv, 0.5 + pos / 2048.
     ValMatrix xf;     // offset 0x0
+    // 0..1, the instance's vertex alpha.
     f32 alpha;  // offset 0x30
 };
 
 struct Batch {
     // The global ground batch owns its instance storage and leaves the referenced model alone on destruction.
     ~Batch(void) {}
+    // Instances queued for one display-list call.
     FixedSimpleArray<Inst, 10> list;  // offset 0x0
+    // Their model: every DrawGroundModel overwrites it, so all queued ones draw as the latest.
     Surf* model;             // offset 0x214
+    // 1 until the first flush, which also sets the vertex format and the position and uv arrays.
     u8 pending;                // offset 0x218
 };
 

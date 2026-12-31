@@ -25,9 +25,11 @@ public:
 
     DrawVtx* verts;  // offset 0x0
     s32 count;       // offset 0x4
+    // Room in verts; never read, so Add does not check it.
     s32 max;         // offset 0x8
     u16* idx;        // offset 0xC
     s32 nidx;        // offset 0x10
+    // Room in idx, 3 per triangle of a max-vertex strip; never read.
     s32 maxIdx;      // offset 0x14
 };
 
