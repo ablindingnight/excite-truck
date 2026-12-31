@@ -1,6 +1,7 @@
 #ifndef GAME_AWARDS_H
 #define GAME_AWARDS_H
-// awards.cpp's functions that other files call, as it defines them.
+// awards.cpp's functions that other files call, as it defines them. Callers: phystask, gameloop, deity, betarace,
+// crushmaster, ringchal, zone, stunts, overlay, replay, amaster.
 #include "game/common.h"
 #include "game/stattype.h"
 

@@ -1,13 +1,19 @@
-// Race awards: the "StatsModule" that watches a race's statistics. One StatHandler
-// per tracked stat type (int or real) holds the player's record plus the best other event's record; pushing
-// a value that beats them queues a "live update" pop-up (awards_lyt.val, box art awardsart.art). It also takes
-// the place, score, grade and race time once per race, feeds achievements and the high-score table, and runs the
-// records animation (a_records.val). awards_pr.val is loaded and freed but never used. Single-player only
-// (IsMultiplayer: more than one player turns it all off).
-// Handlers: IntStatHandler / RealStatHandler.
-// Talks to: stats (records, high scores), achieve, ident, ovlayout (pop-up layout), artanim (records animation),
-// gradesched, stdoverlay (continue prompt), racerslot (crash camera). Called by: phystask, gameloop, deity, betarace,
-// crushmaster, ringchal, zone, stunts, overlay, replay, amaster.
+// Awards: one player's race records, high scores and lifetime counts, which the unlocks read later. Off with 2 or more
+// players (Versus), in tutorials and the E3 demo (never in the US). Tier (difficulty): Excite, Super Excite, Mirror.
+// 1. A normal race (event type Excite, betarace.cpp) sends the player's stunts (stunts.cpp: Air, Drift, Air Spin, Tree
+//    Run, Jump Combo), then the finish place (Finish, lower wins). A value beating its record at this event and tier
+//    (or stats.val's default) is kept; one also beating its best at all other events and tiers pops up "New Record".
+// 2. At the end the race rules (normal race; Gate, Crush, Ring Challenge) send score, grade and time once (normal race:
+//    stars + place bonus; none for a DNF), shown on the records page. A win, the score and an S grade add to the
+//    lifetime wins, score and S grades, and the truck's counts get a race (and any S); held per race (achieve.cpp).
+// 3. All kept only if the race ran to its end (normal race: any truck finished), not quit or restarted from the pause
+//    menu (gameloop.cpp): SubmitAwards commits the records and a high-score row (score not 0; 5 per event and tier),
+//    saved to the Wii after the event, and the counts join the session. A replay pauses it all: nothing counts.
+// Unlocks (eventpath.cpp, popwarn.cpp, unlocks.cpp): an event passes when its top high-score row has its passing grade;
+// a cup all passed opens the next, S on every event of a tier the next tier; the lifetime score unlocks trucks
+// (unlock.val: Summit 750 to Wasp 20000; capped at 7500 until the Excite tier is all S); 10 races or 3 S in one truck
+// unlock its _E paint job. Only career (Excite Race) saves the counts (pathcareer.cpp); Challenge drops its own. Dead:
+// awards_pr.val (loaded, freed), best2 (always 0), Popup::aC, gAwardsInitialized (unread), AwardsCarCollision (empty).
 #include "game/achieve.h"
 
 struct HighScore;
@@ -91,8 +97,8 @@ public:
         SafeDelete(best);
         SafeDelete(best2);
     }
-    // PushAwardIntStat saves a new integer record here. The popup also requires the value
-    // to beat each available comparison record.
+    // PushAwardIntStat's step: a value beating this event and tier's record (at first, stats.val's default; Finish has
+    // none) is kept until SubmitAwards commits it. Returns 1 (show the pop-up) only if it also beats best.
     virtual int PushInt(long v) {
         IntStatistic* s = (IntStatistic*)stat;
         if (s->IsNewRecord(v)) {
@@ -120,8 +126,8 @@ public:
         SafeDelete(best);
         SafeDelete(best2);
     }
-    // A new time or other real record is saved here. PushStatReal shows a popup only
-    // when the value also beats each available comparison record.
+    // As IntStatHandler::PushInt, for Air and Drift (stats.val: jump 350, drift 250, in the shown unit) and the race
+    // time (no default; lower wins in a normal race, higher in the others). PushCarRaceTime ignores the 1 (no pop-up).
     virtual int PushReal(f32 v) {
         RealStatistic* s = (RealStatistic*)stat;
         if (s->IsNewRecord(v)) {
@@ -263,6 +269,9 @@ struct PopupQueue {
 
 namespace {
 
+// The awards state of a race session (gStatsModule: InitAwards makes it, ShutdownAwards frees it). Talks to: stats
+// (records, high scores), achieve, gradesched, ident, ovlayout (pop-up), artanim (records page), stdoverlay (continue
+// prompt), racerslot (crash camera).
 struct StatsModule {
     StatsModule(void);
     void Reset(void);
@@ -275,7 +284,8 @@ struct StatsModule {
     gArtSet* popupArt;        // offset 0xC
     // Set by PauseStatsModule: stat and race pushes are ignored, and SubmitAwardScore and Reset do nothing.
     u8 paused;                // offset 0x10
-    // Per car slot: 1 ignores that car's pushes; all 1 from the constructor until EnableCarAwards.
+    // Per player number (CarSlot): 1 ignores that truck's pushes. All 1 from the constructor; cleared at the race start
+    // (deity.cpp ReleaseCar); set again on a reset and when a truck finishes, after its score, time and place are sent.
     u8 awardsOff[4];          // offset 0x11
     // The stat handlers for stat indices 1 to 7, made by the constructor and deleted by the destructor.
     FixedSimpleArray<StatHandler*, 7> handlers;  // offset 0x18
@@ -311,7 +321,8 @@ StatsModule* gStatsModule;
 
 #define Disabled() (OptE3Demo() || IsTutorialTaskActive())
 
-// Returns the low two setup flag bits for an active car or -1 for an inactive car.
+// The player number (setup flags & 3) of an active truck (a player's or a remote one: carinfo.cpp IsDriven), else -1
+// (every AI truck).
 static inline int CarSlot(int car) {
     CarInfo* car_info = GetCarInfo(car);
     return car_info->active ? (car_info->setup.flags & 3) : -1;
@@ -384,8 +395,8 @@ void EnableAwardsForCar(int car) {
     EnableCarAwards(car);
 }
 
-// When awards are enabled, disables them for every slot from zero
-// through the highest slot assigned a real car type.
+// When awards are enabled, turns them off for every human truck: DisableCarAwards for each car up to the last real
+// one, which sets the awardsOff of each active car's player number.
 void DisableHumanAwards(void) {
     if (Disabled()) {
         return;
@@ -430,8 +441,8 @@ void ShutdownAwards(void) {
     FreeStatsModule();
 }
 
-// Passes the place to the finish stat and to PushFinishPlace while
-// awards are enabled and the car is still active for awards.
+// Passes the place to the Finish stat and to PushFinishPlace for an active (human) truck. Only deity.cpp calls it, when
+// a truck finishes, which only normal races do.
 void RecordFinishPlace(int car, long place) {
     if (Disabled()) {
         return;
@@ -757,7 +768,8 @@ inline void SetGameSoundVolume(GameSound* sound, f32 volume) {
     }
 }
 
-// Empties the popups and the race result.
+// Unless paused (a replay): puts each record back to its saved value (dropping uncommitted ones), empties the pop-ups,
+// clears the race result and resets the records page.
 inline void StatsModule::Reset(void) {
     if (!paused) {
         for (int i = 0; i < handlers.count; i++) {
@@ -836,7 +848,7 @@ void PauseStatsModule(void) { gStatsModule->paused = 1; }
 void ResumeStatsModule(void) { gStatsModule->paused = 0; }
 
 // Commits each handler's stat and, outside multiplayer with a nonzero score, adds the race to the high-score table
-// under the first kCarPlayer human's driver name.
+// (5 rows per event and tier, by score, then time) under the first kCarPlayer human's driver name.
 static inline void CommitAndRecordScore(StatsModule* m) {
     for (int i = 0; i < m->handlers.count; i++) {
         if (m->handlers[i]) {
@@ -1011,7 +1023,7 @@ static inline void UpdateRank(StatsModule* m) {
 }
 
 // Notes car's finish place while none is set (not in multiplayer, while paused, or for a car with awards off or not
-// active); first place adds achievement 1. A second push panics.
+// active); first place adds achievement 1 (lifetime wins). A second push panics.
 void PushFinishPlace(int car, long place) {
     if (IsMultiplayer()) {
         return;
@@ -1036,8 +1048,8 @@ void PushFinishPlace(int car, long place) {
     }
 }
 
-// Notes car's score and grade while score is 0 (same skips as PushFinishPlace), feeds them to the achievements and
-// the vehicle's model stats and updates the rank; otherwise it panics.
+// Notes car's score and grade while score is 0 (same skips as PushFinishPlace): the score to achievement 0 (lifetime
+// score), an S (grade 0) to 2 (S grades), a race (and an S) to the truck's model stats; updates the rank. Else panics.
 void PushScoreAndGrade(int car, long score, long grade) {
     if (IsMultiplayer()) {
         return;
@@ -1091,7 +1103,7 @@ void GetAwardScoreAndGrade(s32* score, s32* grade) {
 }
 
 // Notes car's race time t while none is set (same skips as PushFinishPlace, plus valid 0), pushing it to the
-// kStatRaceTime handler and updating the rank; otherwise it panics.
+// kStatRaceTime handler (no pop-up) and updating the rank; otherwise it panics.
 void PushCarRaceTime(int car, int valid, f32 t) {
     if (IsMultiplayer()) {
         return;
@@ -1321,7 +1333,8 @@ int IsAwardCarActive(int car) { return GetCarInfo(car)->active; }
 int IsMultiplayer(void) { return GetNumPlayers() > 1; }
 
 // True in multiplayer, or when the first high score's grade (race's event and difficulty) or the race's grade is
-// GetNeededGrade() or better (lower). HasEarnedGrade forwards it; when false, results and replay menus get selection 1.
+// GetNeededGrade() or better (lower). It only moves the cursor: when false, the results and replay menus start on
+// Retry (row 1). Passing an event is eventpath.cpp's test of the high-score table.
 int HasEarnedRequiredGrade(void) {
     if (IsMultiplayer()) {
         return 1;
