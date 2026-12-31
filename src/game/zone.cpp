@@ -1,8 +1,18 @@
-// Gate challenge ("zone") mode: ZoneMaster drives the timed ring/gate
-// challenge - levels of gates read from the event's zones file, crossing tests per car, the timer,
-// time bonuses, the HUD layouts and the pre-race and results overlays.
+// Gate challenge ("zone") mode: ZoneMaster runs it, ZoneHud is its results panel (both file-local). The rules, as
+// zoneconf.val, difficulty.val, the events and every shipped zone file set them: the clock starts at 6 s once the truck
+// first crosses the lap line. Passing between the next gate's two posts scores 1 and adds 2 s; crossing its line
+// outside them costs 4 s, but a miss never takes the clock under 1.25 s. Rings are optional: 1 point each, nothing for
+// a miss. 10 scored gates finish a level. Each zone file has 10 levels on level 1's gates (looping round the lap), the
+// posts 30, 26, 22, 19, 16, 14, 12, 10, 8 and 6 m apart (times 0.6 on medium and hard; in China's events times 1.2 on
+// easy, 0.8 on medium and hard). The run ends at 0 s ("TIMED OUT"; while crashing the clock stays at 0.5 s or more) or
+// after level 10; the whole seconds left (the results' "time bonus") are added to the score, which is graded. Timing
+// out is no failure in itself: the run passes when that grade reaches the needed one (awards.cpp
+// HasEarnedRequiredGrade). After a respawn the next gate ahead is the target.
+// Never happens (the "Unused: (see top)" notes): sudden death, its bar, "TIME MISSED" and the low-time arc
+// (gZoneSuddenDeath is only ever 0); the gate time bonus, ratings over 1, streaks and perfect levels (timeBonusStartT
+// is forced to -100, so TimeBonusPoints is 0); lives (always 3); the keys s, e, tab and r (no pad key map sends them:
+// joy.cpp InitKeyMaps).
 // Talks to: amaster, ovlayout, stdoverlay, artanim, gradesched, model, phystask.
-// ZoneHud and ZoneMaster are file-local to the gate-challenge mode.
 #include "game/amaster.h"
 #include "game/mem.h"
 #include <stdio.h>
@@ -102,7 +112,6 @@ static inline int ClampI(int x, int lo, int hi) {
     return hi;
 }
 
-// One gate: two posts on the ground plane, an optional ring height.
 // The two end posts of a gate.
 struct GateSeg {
     // Post at "center" minus the turned "tan" times the width; Settle puts it on the ground at Reset.
@@ -113,6 +122,7 @@ struct GateSeg {
     void Settle(s16* ground_hint);  // Settles both posts onto the ground, half a unit up
 };
 
+// One gate or ring: two posts on the ground plane, or (ring set) a ring at height ringY between them.
 class Gate : public GateSeg {
 public:
     Gate(void);
@@ -173,27 +183,27 @@ struct ZoneLevels {
 struct Tune {
     // Never read: "wide_open_speed_f", 0.9 in zoneconf.val (default 0.95).
     f32 wideOpenSpeedF;      // offset 0x0
-    // Gates per level, 10; a perfect level (all in one streak) never happens, as no time bonus is paid.
+    // Scored gates that finish a level: "levelup_gates", 10.
     s32 levelupGates;        // offset 0x4
-    // Time left below which DrawMissed draws its arc; timeLeft is only 1 or 0 (no sudden death), and at 0 it is empty.
+    // Unused: (see top) timeLeft below which DrawMissed draws its low-time arc, 0.4.
     f32 lowTimeWarnT;        // offset 0x8
     // OnGate starts the combo milestone timer each time the combo is a multiple of this: 25.
     s32 awesomeComboX;       // offset 0xC
     // Never read: "wide_open_increase_t", 5.
     f32 wideOpenIncreaseT;   // offset 0x10
-    // 10: level 9 draws the last gate bar; level stops at 9 (NextLevel), so the level test never ends a run.
+    // 10: level 9 (LEVEL 10) draws the last gate bar; level stops at 9 (NextLevel), so this test never ends a run.
     s32 highestLevel;        // offset 0x14
     // The clock at the start of a run: "big_life_timer", 6 in zoneconf.val (default 40).
     f32 bigLifeTimer;        // offset 0x18
-    // Time bonus, 1; BonusAt is always 0 with the start of -100, so no gate is paid it.
+    // The gate time bonus, 1: never paid (see top), but MaxBonus rounds it to 1, which TimeBonusPoints (0) never is.
     f32 timeBonus;           // offset 0x1C
-    // Bonus fade length, 3.0; with the start of -100 the bonus and its pie have always faded.
+    // Unused: (see top) the gate time bonus's fade length, 3.0.
     f32 timeBonusLen;        // offset 0x20
     // Always -100: LoadZoneTuneParams overwrites the loaded 0.0, so no gate earns a time bonus.
     f32 timeBonusStartT;     // offset 0x24
     // Times timeScale is the clock time each gate adds: 1, so 2 seconds.
     f32 lifeBoostFactor;     // offset 0x28
-    // Perfect-level points: base_perfect_score (1) times score_scale and level + 1; never paid (no streak).
+    // Unused: (see top) perfect-level points, base_perfect_score (1) times score_scale and level + 1.
     s32 basePerfectScore;    // offset 0x2C
     // Never read: "secondary_timer_len", 3 in zoneconf.val (default 5).
     f32 secondaryTimerLen;   // offset 0x30
@@ -218,11 +228,11 @@ struct Stats {
     s32 one2;     // offset 0x8
     // The car's rating copied at the gate (always 1: no time bonus is paid); indexes hits.
     s32 rating;   // offset 0xC
-    // Perfect-level points at the gate ending a perfect streak; always 0, as the streak never grows.
+    // Unused: (see top) perfect-level points at the gate; always 0.
     s32 perfect;  // offset 0x10
     // The level's score (1 in every zone file a shipped event loads), copied at each scored gate.
     s32 score;    // offset 0x14
-    // TimeBonusPoints at the gate: always 0, so DrawGateBonus's bonus branch never runs.
+    // Unused: (see top) TimeBonusPoints at the gate, always 0 (DrawGateBonus's bonus branch).
     s32 bonus;    // offset 0x18
 };
 
@@ -232,7 +242,7 @@ struct Stats {
 // A car's gate-run state in the zone mode (0x12C). Was named CarState here, the name of
 // carstate.cpp's 0x2B4 physics state.
 struct ZoneCar {
-    static const f32 kGateTimeBonus;  // 5.0: seconds in a full sudden-death time bar
+    static const f32 kGateTimeBonus;  // Unused: (see top) 5.0, seconds in a full sudden-death time bar
     ZoneCar(void);
     // Returns 1 when the timer is inactive. While active, ramps from 0 to 1 over the second half of gate time progress.
     f32 BonusScale(void) {
@@ -357,7 +367,7 @@ struct ZoneCar {
         gateWidth = model->box[1] - model->box[0];
     }
 
-    // 1 to 3 by time bonus; always 1, since TimeBonusPoints (0) never equals MaxBonus (1).
+    // 1 to 3 by gate time bonus; always 1 (see top).
     s32 rating;  // offset 0x0
     // Set to 1 by Reset; never read.
     s32 i4;      // offset 0x4
@@ -393,7 +403,7 @@ struct ZoneCar {
     Timer bonus_timer;  // offset 0x98
     // 1.25 s from each missed gate; DrawMissedFlag draws the missed text while it runs.
     Timer miss_timer;  // offset 0xA0
-    // 1.25 s, started only by AddTime in sudden death (never on), so "TIME MISSED" never shows.
+    // Unused: (see top) 1.25 s of "TIME MISSED", started only by AddTime in sudden death.
     Timer time_missed_timer;  // offset 0xA8
     // 1.25 s from each scored gate; never read.
     Timer gate_hit_timer;  // offset 0xB0
@@ -403,7 +413,7 @@ struct ZoneCar {
     Timer tC0;  // offset 0xC0
     // 0.5 s from each scored gate; BonusScale sets the gate star to size 0, then regrows it over the second half.
     Timer gate_time_scale_timer;  // offset 0xC8
-    // 0.5 s when a positive streak ends; the streak never grows, so it never starts. Never read.
+    // Unused: (see top) 0.5 s when a positive streak ends; never read.
     Timer streak_end_timer;  // offset 0xD0
     // 0.5 s from each scored gate; DrawGateBonus flies a fading gate star into score_star_art in the first half.
     Timer score_star_timer;  // offset 0xD8
@@ -413,7 +423,7 @@ struct ZoneCar {
     s32 combo;      // offset 0xE4
     // Gates scored this level; at levelupGates (10) ResetGates clears it and the level goes up or the run ends.
     s32 gates;      // offset 0xE8
-    // Bar gain of the last AddTime, set only in sudden death (never on), so always 0; never read.
+    // Unused: (see top) bar gain of the last sudden-death AddTime; never read.
     f32 gainT;      // offset 0xEC
     // Zone time the last combo ended; never read.
     f32 comboEndT;  // offset 0xF0
@@ -421,9 +431,9 @@ struct ZoneCar {
     s32 lastCombo;  // offset 0xF4
     // Always 0: AddTime sets it only in its sudden-death branch under !gZoneSuddenDeath, so no refill ever runs.
     u8 refill;      // offset 0xF8
-    // Perfect levels (all levelupGates gates in one streak) this run; never read, and always 0 (no streak).
+    // Unused: (see top) perfect levels (all levelupGates gates in one streak) this run; never read.
     s32 perfectLevels;  // offset 0xFC
-    // Gates in a row each paid the full time bonus; always 0, as TimeBonusPoints (0) never equals MaxBonus (1).
+    // Unused: (see top) gates in a row each paid the full time bonus; always 0.
     s32 streak;     // offset 0x100
     // The gate to cross next: FirstGate sets it once the car's lap is over 0; 0 after Reset and a respawn.
     Gate* gate;  // offset 0x104
@@ -441,7 +451,7 @@ struct ZoneCar {
     s32 done;    // offset 0x11C
     // Zone time the run ended; -999.9 from Reset; never read.
     f32 doneT;   // offset 0x120
-    // Always 3 (Reset); nothing takes a life, so the end test's lives < 0 never fires.
+    // Unused: (see top) lives, always 3, so the end test's lives < 0 never fires.
     s32 lives;   // offset 0x124
     // Truck width, model box max x minus min x (SetWidth at the first gate); half of it extends the gate's nearer end.
     f32 gateWidth;  // offset 0x128
@@ -449,7 +459,8 @@ struct ZoneCar {
 
 
 struct GateHit {
-    // A gate DrawEffects found near the camera; MarkHitGates sets fire at its posts (not rings), DrawHits draws it.
+    // A gate near the camera that DrawEffects found ("hit" means near, not touched by the truck); MarkHitGates sets
+    // fire at its posts (not rings), DrawHits draws it.
     Gate* gate;
     // Camera distance of the gate (sqrt of CheckGateProximity's d2); set, never read.
     f32 dist;
@@ -858,9 +869,9 @@ public:
     void SetTotal(int car) { cars[car].total = cars[car].score; }
     void DrawHits(const FixedSimpleArray<GateHit, 8>* hits);
 
-    // Flipped 0/1 by HandleKey's tab key (9), which the pad key maps never send; never read.
+    // Unused: (see top) flipped 0/1 by HandleKey's tab key (9); never read.
     s32 tabToggle;                                         // offset 0x4
-    // mainLyt, closureLyt and resultLyt; ~ZoneMaster deletes them. The s/e save and edit keys never arrive.
+    // mainLyt, closureLyt and resultLyt; ~ZoneMaster deletes them.
     LayoutList layouts;  // offset 0x8
     void SaveLayouts(void);
     void ToggleLayoutEdit(void);
@@ -874,11 +885,12 @@ public:
     TriggerMaster* triggers;  // offset 0x60
     // Levels from the event's zonefile .va0 (default "zones"), 10 in every shipped one; a missing file is a GamePanic.
     ZoneLevels* levels;  // offset 0x64
-    // Current level, 0 to 9: NextLevel steps it, and failing at the last ends the run; highest_level 10 is never hit.
+    // Current level, 0 to 9 (LEVEL 1 to 10): NextLevel steps it; at 9 it returns 0, so that level's 10th gate
+    // completes the run. highest_level 10 is never reached.
     s32 level;           // offset 0x68
     // 0.8 s from each level-up; DrawLevel shows "LEVEL n" over it, shrinking and fading in its last 40%.
     Timer level_timer;  // offset 0x6C
-    // 0.8 s from a perfect level, which never happens (no time bonus, no streak); so it never runs.
+    // Unused: (see top) 0.8 s from a perfect level.
     Timer perfect_level_timer;  // offset 0x74
     // 1 s from a scored gate (a new one adds to time_gain instead); DrawTimer moves the "+N" text over it.
     Timer time_gain_timer;  // offset 0x7C
@@ -892,7 +904,8 @@ public:
     f32 time_gain;  // offset 0x98
     // Seconds the "-N" text shows: 4.0 a miss, summed while time_penalty_timer runs, even when the clock lost less.
     f32 time_penalty;  // offset 0x9C
-    // zonetex (sudden death: never), zonetex2 gate bar, zonelowt arc (empty), betatex2 stars, zonetex5 pie (never).
+    // zonetex sudden-death bar, zonetex2 gate bar, zonelowt low-time arc, betatex2 stars, zonetex5 bonus pie; the
+    // first, third and fifth never show (see top).
     s32 tex[5];      // offset 0xA0
     // unitring.mod; DrawRing draws it at a ring gate, scaled by post distance / 20.
     s32 ringModel;   // offset 0xB4
@@ -996,7 +1009,7 @@ static inline void TailPoint(V2& q, const V2& p, CarBody* truck) {
     Offset(q, p, dir, -5.0f * kFrameTime);
 }
 
-// Seconds in a full sudden-death time bar: timeLeft runs 0..1 over this, and AddTime(kGateTimeBonus) refills it.
+// Unused: (see top) a full sudden-death time bar is 5 s; AddTime(kGateTimeBonus) refills it.
 const f32 ZoneCar::kGateTimeBonus = 5.0f;
 
 // Did the truck cross the car's gate line between q (5 frames back along its velocity) and p (its nose now)?
@@ -1534,9 +1547,8 @@ inline void GateSeg::Settle(s16* ground_hint) {
     }
 }
 
-/* The bar drawn above the next gate. */
-// Draws a gate bar between the two points, 10 above the higher one, with rows 0 to 0x48 of the bar texture (0x48 to
-// 0x72 for the last level) and fade t.
+// The level-up gate's bar: raises both points to 10 above the higher one (DrawGateBarSegment adds 10 more, so the bar
+// sits 20 up) and draws it with rows 0 to 0x48 of the bar texture (0x48 to 0x72 on the last level), fading in by t.
 inline void ZoneMaster::DrawGateBar(const ValVec3& from, const ValVec3& to, f32 t) {
     ValVec3 a = from;
     ValVec3 b = to;
@@ -1583,8 +1595,8 @@ void ZoneMaster::DrawNextGate(void) {
 }
 
 
-/* Handles the gates hit this frame. */
-// Unless the world frame time is 0, sets fire at both ends of each hit gate that is not a ring.
+// The "hits" are the gates near the camera that DrawEffects found, not gates the truck touched: unless the world frame
+// time is 0, burns a torch fire (SpawnFireAt) at both posts of each one that is not a ring.
 inline void ZoneMaster::MarkHitGates(FixedSimpleArray<GateHit, 8>& hits) {
     Gate* hit_gate;
     ZoneVec3* endpoint;
@@ -1779,9 +1791,9 @@ void fn_zone_LevelTitle(ILayout* layout) {
     layout->Find("level_fade_out");
 }
 
-// From the second level on: while perfect_level_timer runs, "PERFECT LEVEL" in "middle_message" and a row of
-// prev.perfect "perfect_star_art" stars, else while level_timer runs "LEVEL %d". In the timer's last 40% the text
-// shrinks to 0.3 and fades out, and the stars move to "score_star_art".
+// From the second level on, while level_timer runs: "LEVEL %d" in "middle_message"; in the timer's last 40% the text
+// shrinks to 0.3 and fades out. The perfect_level_timer branch ("PERFECT LEVEL" and a row of prev.perfect stars
+// moving to "score_star_art") never runs (see top).
 void ZoneMaster::DrawLevel(int p, ZoneCar* zone_car) const {
     if (level > 0) {
         if (perfect_level_timer.Active()) {
@@ -1821,8 +1833,8 @@ void ZoneMaster::DrawLevel(int p, ZoneCar* zone_car) const {
 }
 
 
-// While the car's time_missed_timer runs, draws "TIME MISSED" in orange (0xFF7F00) with fading alpha, its y following
-// GetZoneGateEnds; when timeLeft is under lowTimeWarnT, draws an arc at (320, 160) whose alpha rises as time falls.
+// Shows nothing (see top). While time_missed_timer runs, draws "TIME MISSED" in orange with fading alpha, its y
+// following GetZoneGateEnds; when timeLeft is under lowTimeWarnT, an arc at (320, 160) whose alpha rises as time falls.
 void ZoneMaster::DrawMissed(int p, ZoneCar* zone_car) const {
     if (zone_car->time_missed_timer.Active()) {
         f32 t = zone_car->time_missed_timer.Progress();
@@ -1897,9 +1909,9 @@ static inline void DrawClock(const ZoneMaster* master, f32 seconds) {
     DrawLayoutArtByName(master->mainLyt, "stop_watch_art", "stop_watch_artset", 0);
 }
 
-// Draws the gate challenge clock for a car: in sudden death a timer_bar strip filled by the time left; otherwise the
-// clock in big_timer with the stop watch, the "+N" and "-N" texts while their timers run, and for each gate event a
-// star flying from ring_bonus_star_0 to ring_bonus_star_1 and then fading into score_star_art.
+// Draws the gate challenge clock for a car: in sudden death (never) a timer_bar strip filled by the time left; else
+// the clock in big_timer with the stop watch, the "+N" and "-N" texts while their timers run, and for each ring passed
+// in the last second (events) a star flying from ring_bonus_star_0 to ring_bonus_star_1, then into score_star_art.
 void ZoneMaster::DrawTimer(int p, ZoneCar* zone_car) const {
     f32 age;
     if (gZoneSuddenDeath) {
@@ -1997,8 +2009,8 @@ void ZoneMaster::DrawMissedFlag(int p, ZoneCar* zone_car) const {
 }
 
 // While score_star_timer runs, flies the scored stars into "score_star_art", fading out: with a time bonus (stats.bonus
-// > 0), "bonus_star_art" in the first half of the timer and "gate_star_art" in the second; without, only the gate star,
-// in the first half.
+// > 0, never), "bonus_star_art" in the first half of the timer and "gate_star_art" in the second; without, only the
+// gate star, in the first half.
 void ZoneMaster::DrawGateBonus(int p, ZoneCar* zone_car) const {
     if (zone_car->score_star_timer.Active()) {
         ArtElem* art_elem;
@@ -2031,8 +2043,8 @@ void ZoneMaster::DrawGateBonus(int p, ZoneCar* zone_car) const {
     }
 }
 
-// Unless the physics runs in slow motion, draws the view car's HUD: the bonus pie (never visible), level message,
-// gate star, timer, missed text and low-time arc, score, gate bonus stars and missed flag. The "sudden_death" art
+// Unless the physics runs in slow motion, draws the view car's HUD: the bonus pie, "TIME MISSED" text and low-time arc
+// (all never visible), level message, gate star, timer, score, gate bonus stars and missed flag. The "sudden_death" art
 // would need sudden death, which never starts.
 void ZoneMaster::DrawHud(int view) const {
     int i = GetViewCar(view);
@@ -2109,7 +2121,7 @@ void ZoneMaster::DrawHits(const FixedSimpleArray<GateHit, 8>* hits) {
 class LocString;
 
 
-// Fills the results strings (gates hit, time bonus counting up over 1 s, time left, ring bonus, totals, grade) and
+// Fills the results strings (gates scored, time bonus counting up over 1 s, time left, ring bonus, totals, grade) and
 // steps a_zone_finish: it starts with the level-up or timeout sound, time_bonus starts the count, grade pauses until
 // continue_pressed starts the outro, final_score holds it. Returns 1 until then.
 int ZoneHud::Update(ZoneCar* zone_car) {
@@ -2501,23 +2513,24 @@ inline void ZoneMaster::RespawnCar(int car) {
 // Respawns the car with RespawnCar, ignoring place; PhysPath_ASE and CrashMode::Update call it.
 inline void ZoneMaster::RespawnCarNearPlace(int car, int b) { RespawnCar(car); }
 
-// Calls Save on each layout in order for lowercase 's'. The controller sends uppercase 'S' instead.
+// Unused: (see top) calls Save on each layout in order, for 's'; the game key map sends uppercase 'S' instead.
 inline void ZoneMaster::SaveLayouts(void) {
     for (int i = 0; i < layouts.count; i++) {
         layouts[i]->Save();
     }
 }
 
-// Calls ToggleEdit on each layout in order for lowercase 'e'. The controller has no such mapping.
+// Unused: (see top) calls ToggleEdit on each layout in order, for 'e', which no pad sends.
 inline void ZoneMaster::ToggleLayoutEdit(void) {
     for (int i = 0; i < layouts.count; i++) {
         layouts[i]->ToggleEdit();
     }
 }
 
-// Keys: 's' saves the layouts, 'e' toggles their editing, tab flips tabToggle, 'r' prints a "Zone" table entry at car
-// 0 (ring_y, center, tan); 'X' sets debugContinue and continue_pressed (HUD state 2) when the results can continue,
-// or, in HUD state 1 within a second of its start with a bonus, skips the results animation to its end. Returns 0.
+// Of its keys only 'X' arrives: it sets debugContinue and continue_pressed (HUD state 2) when the results can continue,
+// or, in HUD state 1 within 1 s of the time-bonus count starting, skips the results to their end. Returns 0.
+// Unused (see top): 's' saves the layouts, 'e' toggles their editing, tab flips tabToggle, 'r' DebugPrints a "Zone"
+// entry at car 0.
 inline int ZoneMaster::HandleKey(int p, int key) {
     if (key == 's') {
         SaveLayouts();
