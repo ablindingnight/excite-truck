@@ -815,8 +815,9 @@ public:
         }
         return 0;
     }
-    // ZoneMaster::UpdateCars scores a gate here. The time bonus sets the rating.
-    // A full streak adds perfect-level points. The car gains time and starts the gate timers.
+    // Scores a passed gate (only caller ZoneMaster::UpdateCars, which then adds 2 s to the clock): adds the level's
+    // gate points (1 on every race track) to the score, fills stats, counts hits[1] and starts the gate star and score
+    // timers. The time-bonus rating (always 1), streak points (always 0) and AddTime (no sudden death) change nothing.
     void ScoreGate(ZoneCar* zone_car) {
         int bonus_points;
         int max_bonus;

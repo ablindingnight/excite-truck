@@ -890,9 +890,15 @@ static inline void FillBackfire(BackfireEvt* ev, CarBody* car) {
     ev->mode = -1;
 }
 
-// Before a physics step: copy the solver's wheel ground points/normals in, run the timers (stun, wheelie, air,
-// boost, heat, spin), apply the self-righting, stunt, landing, ramp, water, slope and steering forces/torques,
-// track boost/overheat state and tricks (flips and spins counted while airborne), and drive the sound/FX hooks.
+// Before each solve, in order: clamp the controls while loading; refill a magical car's turbo; copy the solver's wheel
+// ground points and normals in; spinout torque and backfires; self-righting after 1.2-3 s overturned; lift-off spin
+// damping, bad-landing bounce, the OK/bad-landing check (a good one starts the timed boost), sink and slip forces; air
+// pitch/roll control and side damping, the jump boost, stalls, glide speed; terrain-morph launches; the boost, turbo,
+// overheat and air timers; water drag, lift and crash; engine heat, held boost, over-limit drag, overheat; rumble
+// level; steering and air-spin yaw torque, counting and awarding spins; extra gravity under three wheels down
+// (pitch-scaled in the air); terrain light; the stuck test; each with its sounds and events. Stalls, air spins,
+// launches and over-limit drag are player-car only. Unused: the boost-area award (no event has flag 0x200000), squish
+// (no chassis sets it).
 void CarBody::PreStep(void) {
     ContactSet* sol;
     // Clamp controls while loading, refresh solver wheel contacts, and track boost hold.

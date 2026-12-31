@@ -2304,10 +2304,13 @@ void CheckAiCrowdedSides(AIDriver* driver) {
 
 
 
-// The AI driver's per-frame controls: steering toward the line (or, when the target is not more than 1 m ahead, the
-// steer by its sideways offset), the throttle/brake/gear from CalculateThrottleBrakeSplit with speed caps, launch and
-// pit overrides, the reverse-out push, the turbo decision and an extra downhill push along the ground when the car is
-// over the turbo speed.
+// The AI driver's controls for its normal step: steer toward the target, or by its sideways offset with turbo off when
+// it is not more than 1 m ahead; scale the target speed by Orbit's factor, cap it for passing, split pedals and gear
+// (CalculateThrottleBrakeSplit); apply the grid launch, yield lifts, flag stops, hit braking and pit steps; the
+// reverse-out push (4000 lbf times throttle); the turbo decision (above Orbit's throttle, heat under 0.55 unless past
+// its overheat wait) and Orbit's tree and low-gravity flags; then a catch-up push along the racing line, tilted to the
+// ground's slope (uphill or downhill), when over 100 mph, below target speed, steering nearly straight and more than
+// rj_plon (200-400 m) behind the player.
 void UpdateAiCarControls(AIDriver* d) {
     f32 zero;
     f32 throttle = 1.0f;
