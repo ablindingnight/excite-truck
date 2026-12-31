@@ -1,7 +1,19 @@
-// Stunt trackers: every car's stunt meter is an array of trackers (air, drift, close
-// call, 360, car throw, jump combo, car hit, crash, ring) that time or count a stunt, rank it against the
-// thresholds in stunts.val / stuntdef.val, award points and drive the HUD's stunt pop-up.
-// Talks to: amaster and betarace (scoring), awards, tutorial, sound, locale.
+// Stunts: in an Excite race (betarace.cpp) every truck has a TrackerArray of nine trackers, rated each frame until it
+// finishes, while undamaged (only NICE CRASH rates a wreck). A stunt scores 0-5 stars (the race's points) by rank
+// (stuntdef.val): rank N pays N. It holds a HUD entry once under way (most kinds' stars rise in the stunt column);
+// ended and ranked, it gets its stars there; the entry then pops up (truck undamaged, or NICE CRASH) and joins the
+// score after 1.25 s on show, or at the finish. Ended entries survive wrecks; AI trucks bank alike, unseen. By label:
+// AIR (no wheel down) and DRIFT (a sideways slide over 5 m/s) score metres, 122/204/286/368/450 in the air or
+// 50/90/130/170/210 drifting = 1-5 stars, at the end or at once at 5. Combos (each count restarts a window; scored when
+// it ends or at once at 5 stars): TREE RUN (passing close to a tree over 100 mph; 2.5 s window; 2-6 passes = 1-5),
+// RINGS (player trucks; 2 s; 1-5 rings), TRUCK THROW (your "?" bubble's moving ground throws a truck 1 s aloft; 0.5 s;
+// 1-5). JUMP COMBO: Turbo Jumps (turbo tapped on a jump) under 0.8 s of ground apart; the Nth scores N-1 at once (5 at
+// most, then 1 again). AIR SPIN: 1, 2, 3+ spins in one run (SpinTracker) = 1, 3, 5. TRUCK SMASH: the biggest hit on one
+// truck in 0.3 s (size 1000/4000/7000/10000/13000 = 1-5), 5 if it wrecks. NICE CRASH: your own wreck, 1 if its
+// crashmode damage, judged once 0.1 s in, is over 100 (crash.val). A wreck, a tree hit (Wipe) or driving the wrong way
+// resets the trackers: stunts under way are lost (a smash only on a Wipe; NICE CRASH is kept). The first tree hit of
+// each turbo instead ends them, scoring the ranked ones (a spin run goes on). Dead in the US: boost-area air (type bit
+// 0x200000: no event), drift sound, blips, count-up loop, Dump, six unbuilt kinds (gStuntNames).
 #include "game/actseq.h"
 #include "game/amaster.h"
 #include "game/achieve.h"
@@ -70,6 +82,9 @@ inline int NearZero(f32 x) {
 
 
 
+// Rank-table keys by stunt type (Tracker::Type). No tracker is built for types 1, 2, 5, 6, 8 or 11 (nice_landing,
+// offroad, turbo_close_call, high_speed, roll, car_hit_car), so they never score (see top); a tutorial's car_hit_car
+// finds 11, and tutorial.cpp counts type 12 for it.
 const char* gStuntNames[15] = {
     "air", "nice_landing", "offroad", "drift", "close_call", "turbo_close_call", "high_speed", "360",
     "roll", "car_throw", "jump_combo", "car_hit_car", "car_hit_car", "crash", "ring",
@@ -205,10 +220,11 @@ struct RankTable : FixedSimpleArray<struct Rank, 10> {
 };
 }  // namespace
 
-// A stunt kind with its rank table, its HUD pop-up and its share of the score.
+// The count-up sounds (defined below).
 struct CountSound;
 
-// Meter is one car's stunt meter (game/stuntdisp.h): the tracker array below and every tracker implement it.
+// Tracker: one stunt kind, with its rank table, point tally and HUD pop-up. Meter is one car's stunt meter
+// (game/stuntdisp.h): the tracker array below and every tracker implement it.
 namespace {
 class Tracker : public Meter {
 public:
@@ -305,8 +321,8 @@ public:
             }
         }
     }
-    // Timed, count, car-hit and other stunt trackers scale their points here.
-    // Rank scoring and watcher notification also run without a popup.
+    // Scales the points by score_scale and gStuntScoreScale (both 1 in the US, so stars = rank) and puts them on the
+    // pop-up. Rank scoring and watcher notification also run without a popup.
     virtual void Score(f32* pts) {  // 0x8C
         *pts *= GetDifficultyFloat("score_scale");
         *pts *= gStuntScoreScale[car];
@@ -375,8 +391,8 @@ struct Blip {
 // Leaves the car pointer unchanged before timed and counted stunts settle at race finish.
 inline void Unused(const CarBody** p) {}
 
-// A stunt that lasts: air time, drift time. Scored when it ends, by the distance covered during it (distance adds
-// speed times the frame time each frame).
+// A stunt that lasts: air, drift. Scored by the distance covered during it (speed times the frame time each frame, so
+// metres) when it ends, or at once on reaching the top rank.
 namespace {
 class TimedTracker : public Tracker {
 public:
@@ -505,8 +521,8 @@ public:
 
 int IsAiCar(int car);
 
-// Air time. In modes with event type bit 0x200000 it scores only when the car lands in a boost area, doubled when
-// the landing earns the bonus (kAwardGoodLanding).
+// AIR: metres covered with no wheel down. Only with event type bit 0x200000 (in no US event: see top) would it score
+// just on a boost-area landing, doubled by a good one (kAwardGoodLanding).
 namespace {
 class AirTracker : public TimedTracker {
 public:
@@ -603,7 +619,7 @@ inline void TimedTracker::StopTimed(const CarBody* race_car, int achievement) {
         AchievementsAdd(achievement, n);
     }
 }
-// Settles air distance and credits top-rank scores to achievement 3 for a solo player outside replay.
+// Settles air distance and credits top-rank scores to achievement 3 (Super Air) for a solo player outside replay.
 inline void AirTracker::Stop(const CarBody* race_car) { StopTimed(race_car, 3); }
 
 // Requests a single play by setting start and clearing loop and stop.
@@ -638,8 +654,8 @@ class DriftTracker : public TimedTracker {
 
 public:
     DriftTracker(StuntFactory* h, int c, struct CountSound* cs);
-    // Checks whether the car is actively drifting for TimedTracker::Rate,
-    // tracking air time and driving the looping drift sound volume.
+    // Checks whether the car is drifting for TimedTracker::Rate and tracks air time. The drift-sound part never
+    // runs: snd is always 0.
     virtual int InProgress(const CarBody* race_car) {
         u8 was;
         f32 amount;
@@ -714,7 +730,7 @@ public:
 };
 }  // namespace
 
-// Calls StopTimed with achievement ID 5. StopSound does nothing because the drift sound stays null.
+// Calls StopTimed with achievement ID 5 (Super Drifts). StopSound does nothing because the drift sound stays null.
 inline void DriftTracker::Stop(const CarBody* race_car) {
     StopTimed(race_car, 5);
     StopSound(snd);
@@ -729,8 +745,9 @@ struct CloseCallSlot {
 
 extern f32 gCloseCallSpeed;  // close-call speed
 
-// A stunt that is counted: tree runs, truck throws, jump combos, air spins, rings. Each one extends a short window;
-// the count is scored when the window runs out.
+// A stunt that is counted: tree runs, truck throws, jump combos, air spins, rings. Each count restarts the window;
+// the count scores when it runs out or at the top rank (jump combos: a 0.001 s window, so at once; air spins: 999 s,
+// scored when the spin run ends).
 namespace {
 class CountTracker : public Tracker {
 public:
@@ -836,7 +853,7 @@ public:
         mult = 1.0f;
         Hide();
     }
-    // Collects and clears the count on the meter's crash signal. Even zero records a rank and notifies watchers.
+    // Collects and clears the count on Crash (the first tree hit of a turbo). Even zero records a rank and notifies.
     virtual void Crash(const CarBody* race_car) { Collect(race_car); }
 
     u8 pad24C[0x250 - 0x24C];
@@ -890,7 +907,7 @@ public:
     }
     virtual void Stop(const CarBody* race_car);
     virtual void Bump(const CarBody* race_car, int kind, void* other);
-    // On landing with turbo on and the tracker flag clear, sets the flag and records the physics time.
+    // Run on every tree hit (BetaMaster::b2Body, surface 's'), not a landing: in turbo it sets the flag and its time.
     virtual void Land(const CarBody* race_car) {
         if (!turbo && race_car->IsTurboOn()) {
             turbo = 1;
@@ -902,7 +919,8 @@ public:
     // flags and b2D0 are kept up by Rate (flags bits 1 and 2) but never read.
     s32 flags;               // offset 0x2CC
     u8 b2D0;                 // offset 0x2D0
-    // Set by landing with turbo on: no close calls count until the turbo ends or 10 s have passed.
+    // Set by a tree hit in turbo (Land; a Star token's, or Mammoth_E's endless one): no close calls count until the
+    // turbo ends or 10 s have passed.
     u8 turbo;                // offset 0x2D1
     f32 turboTime;           // offset 0x2D4
     // missflag.sfx, played with each counted close call.
@@ -910,13 +928,12 @@ public:
 };
 }  // namespace
 
-// Turbo ends after more than 10 seconds or when the car's turbo is off. A zero count on entry clears flags,
-// sets b2D0 and sets flag 2 for boost or no grounded wheels. Otherwise a grounded car with any wheel at
-// groundH zero clears b2D0.
-// Pending calls older than 0.1 seconds become done. Only the first per update counts, restarts the window
-// and plays the sound if available. If any expired, ground contact without boost clears flag 2.
-// A positive count and rank set flag 1 before CountTracker::Rate. Top rank clears flags afterward. Neither
-// flags nor b2D0 determines the tracker's decisions.
+// Clears the turbo flag (set by Land; no close calls count while it is set) 10 s after it was set, or once the car's
+// turbo is off. A close call Bump stamped is marked done 0.1 s later; only one per update counts (any others that
+// update are lost), with missflag.sfx and a fresh window. Then CountTracker::Rate. Kept up but never read: flags
+// (zeroed while the count is 0, then flag 2 if boosting or airborne; a call marked done on the ground without boost
+// clears flag 2; flag 1 once the count ranks; its top-rank clear never fires, the count being collected by then) and
+// b2D0 (1 while the count is 0; later cleared when a grounded car has a wheel at groundH 0).
 inline f32 CloseCallTracker::Rate(const CarBody* race_car) {
     f32 now = gPhysicsTime;
     f32 r;
@@ -990,7 +1007,7 @@ inline f32 CloseCallTracker::Rate(const CarBody* race_car) {
     return r;
 }
 
-// TrackerArray::Stop credits achievement 4 with the top rank's positive count
+// TrackerArray::Stop credits achievement 4 (Super Tree Runs) with the top rank's positive count
 // for a player car in single player outside replay.
 inline void CloseCallTracker::Stop(const CarBody* race_car) {
     CountTracker::Stop(race_car);
@@ -1043,19 +1060,19 @@ struct ThrowTarget {
     s32 state;  // offset 0x0
     // The state before the last Update; Rate counts the change to 5.
     s32 prev;   // offset 0x4
-    // Car slot; -1 for the car that hit the star.
+    // Car slot; -1 for the truck that took the "?" bubble.
     s32 car;    // offset 0x8
     // Seconds still to stay aloft in state 4.
     f32 timer;  // offset 0xC
 };
 
-// Throwing other cars with the ground a taken star raises: a car lifted off by that star's moving terrain (faster
-// than 10 mph) and kept up 1 s counts.
+// TRUCK THROW: another truck lifted off by the moving ground (terrain morph over 10 mph) of a "?" bubble this one
+// took (code: star) and kept up 1 s counts.
 namespace {
 class ThrowTracker : public CountTracker {
 public:
     ThrowTracker(StuntFactory* h, int c);
-    // Selects the car throw ranks and labels for opponents launched by a star action sequence.
+    // Selects the car throw ranks and labels for trucks launched by a "?" bubble's action sequence.
     virtual s32 Type(void) const { return kStuntCarThrow; }
     // Initializes the count tracker, then clears the throw sequence handle and active flag.
     virtual void Init(void) {
@@ -1064,8 +1081,8 @@ public:
         active = 0;
     }
     virtual f32 Rate(const CarBody* race_car);
-    // On a star sequence award from TrackerArray, the throw tracker saves the
-    // sequence and targets every car slot except the one that earned it.
+    // On a "?" bubble's sequence award (kAwardStarSequence), the throw tracker saves
+    // the sequence and targets every car slot except the one that earned it.
     virtual void Award(f32 v, CarBody* race_car, int kind) {
         if (kind == kAwardStarSequence) {
             int i;
@@ -1091,7 +1108,7 @@ public:
         }
     }
 
-    // The star's action sequence; 0 when no throw runs.
+    // The "?" bubble's action sequence; 0 when no throw runs.
     ActionSequence* handle;              // offset 0x26C
     ThrowTarget targets[kRaceCarSlots];  // offset 0x270
     // Set while the sequence runs or a thrown car is still aloft.
@@ -1099,7 +1116,8 @@ public:
 };
 }  // namespace
 
-// Rate adds ++jumps if Init or a jump boost set the flag. Top rank sets jumps to 1. Over 0.8 s grounded clears it.
+// JUMP COMBO: a chain of Turbo Jumps (kAwardJumpBoost). The Nth jump counts N and, with a 0.001 s window, scores at
+// once (N-1 stars); over 0.8 s on the ground ends the chain, and the top rank sets it back to one jump.
 namespace {
 class JumpComboTracker : public CountTracker {
 public:
@@ -1156,7 +1174,8 @@ struct CarHit {
     f32 mag;    // offset 0x4
 };
 
-// Hitting another car: rated by the hit's size; the top rank when that car wrecks within 0.3 s of the hit.
+// TRUCK SMASH, hitting another truck: rated by the hit's size; the top rank when it wrecks within 0.3 s of the hit.
+// No Reset, but a Wipe drops its HUD entry, so a hit still open then never banks (later writes go to a freed entry).
 namespace {
 class CarHitTracker : public Tracker {
 public:
@@ -1223,8 +1242,8 @@ public:
         }
         return r;
     }
-    // Scores and hides any active hit. In solo play outside replays, the
-    // player's last rank entry also supplies the count for achievement 7.
+    // Scores and hides any active hit. In solo play outside replays, the player's
+    // last rank entry also supplies the count for achievement 7 (Super Truck Smashes).
     virtual void Stop(const CarBody* race_car) {
         s32 n;
         if (active_hit_magnitude > FLT_EPSILON) {
@@ -1339,7 +1358,9 @@ public:
 };
 }  // namespace
 
-// Air spins (the 360 stunt).
+// AIR SPIN (the 360 stunt). A run is spins within one jump: carbody sends kAwardAirSpins once none is turning and 0.6 s
+// have passed since the last (so one jump can hold two runs), or on landing (a spin still turning then does not count).
+// The run scores at once.
 namespace {
 class SpinTracker : public CountTracker {
 public:
@@ -1627,7 +1648,7 @@ inline f32 ThrowTracker::Rate(const CarBody* race_car) {
 
 // When runSpins exceeds FLT_EPSILON in magnitude, adds endedSpins to spins. For positive rounded progress,
 // restarts the count at spins plus that progress, or spins alone if endedSpins is set. After CountTracker::Rate,
-// positive endedSpins triggers Crash. On that condition or after more than 0.75 seconds grounded, posts
+// positive endedSpins scores the run (Crash). On that condition or after more than 0.75 seconds grounded, posts
 // positive spins to kStatAirSpin and clears runSpins. Always clears endedSpins.
 inline f32 SpinTracker::Rate(const CarBody* race_car) {
     f32 r;
@@ -1691,7 +1712,7 @@ inline f32 RingTracker::Rate(const CarBody* race_car) {
     return r;
 }
 
-// TrackerArray::Stop credits achievement 6 with the top rank's positive count
+// TrackerArray::Stop credits achievement 6 (Super Rings) with the top rank's positive count
 // for a player car in single player outside replay.
 inline void RingTracker::Stop(const CarBody* race_car) {
     CountTracker::Stop(race_car);
@@ -1826,9 +1847,9 @@ inline CountSound::CountSound(const char* loop_name, const char* end_name, int c
     idle = 1;
 }
 
-// Fills the tracker's ranks from its node (named by Name()) in stunts.val, else in stuntdef.val, else stuntdef's
-// "default": each child fills ranks[rank] with thresh, pts (a negative pts takes the matching "default" child's) and
-// adj plus a space, its counts cleared. Run for each tracker a TrackerArray builds.
+// Fills the tracker's ranks from its node (named by Name()) in stunts.val (not on the disc), else in stuntdef.val, else
+// stuntdef's "default": each child fills ranks[rank] with thresh, pts (a negative pts takes the matching "default"
+// child's) and adj plus a space, its counts cleared. Run for each tracker a TrackerArray builds.
 static inline void LoadStuntRankData(Tracker* t) {
     ValueTable* table = TryLoadValueTable("stunts.val");
     ValueTable* def = LoadValueTable("stuntdef.val");
@@ -1876,12 +1897,12 @@ static inline void LoadStuntRankData(Tracker* t) {
     FreeValueTable(def);
 }
 
-// All of a car's trackers behind one Meter.
+// All of a car's trackers behind one Meter. Talks to: amaster and betarace (scoring), awards, tutorial, sound, locale.
 namespace {
 class TrackerArray : public Meter {
 public:
     // CreateTrackerArray builds nine stunt trackers for one car and loads their
-    // rank data. Air, drift and close calls share the count sound.
+    // rank data. Air, drift and close calls are passed the count sound but ignore it.
     TrackerArray(StuntFactory* hud, int car_index, f32* hispeed) {
         int i;
         Unused2(&hispeed);
@@ -1919,15 +1940,17 @@ public:
             list[i]->Init();
         }
     }
-    // Calls Reset on each tracker in list order, leaving the array's active flag and score scale alone.
+    // Calls Reset on each tracker in list order, leaving the array's active flag and score scale alone. On the
+    // wrong-way reset (no Wipe first) a ranked entry is stopped with 0 points: it takes the pop-up slot but shows
+    // nothing.
     virtual void Reset(void) {
         int i;
         for (i = 0; i < list.count; i++) {
             list[i]->Reset();
         }
     }
-    // BetaCar::Update uses the sum of eligible stunt rates to fill the meter.
-    // Unless damage is near zero, only trackers that rate while wrecked count.
+    // Returns the points scored this frame; BetaCar::Update adds them, scaled, to BetaCar::meter, which decides nothing
+    // (betarace.cpp). Unless damage is near zero, only trackers that rate while wrecked run.
     virtual f32 Rate(const CarBody* race_car) {
         f32 sum = 0.0f;
         if (active && !IsCarFinished(race_car->index) && IsCarRacing(race_car->index) && !IsTutorialDone() &&
