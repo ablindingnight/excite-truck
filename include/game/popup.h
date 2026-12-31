@@ -1,6 +1,7 @@
 #ifndef GAME_POPUP_H
 #define GAME_POPUP_H
-// Declares tutorial and queued in-race popup loading, trigger, pause, input, and draw functions.
+// Declares the help popups' load, trigger, pause, input and draw functions; in the US game only the Tutorial's queued
+// popups (popup 8) show (see popup.cpp's top).
 // Implemented by popup.cpp; used by betarace, carbody, gameloop, overlay, phystask, and tutorial.
 
 class IOverlayCmd;

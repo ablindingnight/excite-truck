@@ -1,8 +1,19 @@
-// Tutorial popups: the one-time hint screens ("Nice Landing!", morphs, excite
-// turbo/jump/overheat...) read from popups.val, remembered per save slot in "popups_seen", shown with a
-// box, text and "Press A to continue" (or a caller-supplied draw callback for queued popups), with the
-// music ducked while one is up and an instruction sound per press.
-// Talks to: ovlayout, dashhelper, options, mixer, sound, tutorial.
+// Help popups: boxes that hold the race until the player presses the 2 button. Only the Tutorial's show in the US
+// game: each lesson's help pages and the lesson list's "Congratulations!" box, each shown in slot 8 from a queue.
+// In every mode, each race's physics start loads popups.val, the sounds and the seen bits (LoadPopupDefinitions).
+// Every physics reset (race start, retry, restart, each lesson pick, and the reset RunRace runs after the race) reloads
+// the seen bits and empties the queue (SavePopupSeenFlags); then tutorial.cpp queues its popups (QueuePopup) and calls
+// TryShowPopup(8), which starts the next one if none is up, seen bit 8 is clear and there is one view (Tutorial: one).
+// While one is up: physics stops two ticks later, and the "Popup" volume handle mutes the sound effects (UI-class
+// sounds, the built-in music among them, play on); once paused it draws in place of the race overlays; it takes every
+// key (no escape menu), and the 2 button shows the next page or closes the last, with a tut_instr.sfx sound.
+// Seen bits (bit n: popup n started; bit 0: a popup closed) live in the profile slot's "popups_seen" option but never
+// change it: the reset after each race reloads them before race cleanup stores them, so the option stays 0. They hide
+// nothing either: the queue is refilled only after a reload, and it is empty again once the last page closes.
+// Unused in the US game: ids 1-6, popups.val's six hints (BetaCar::Update, AwardBetaCar and CarBody::PreStep ask;
+// TryShowPopup takes only 7 and 8), and 7 (nothing asks). So DrawPopup's plain box with "Press A to continue",
+// DrawBuiltinPopup and the repeat flag never act, and LoadPopupLayouts' betalyt.val and zonetex.tex are never drawn.
+// Talks to: tutorial (queue, draw callback), options, ident, physics, mixer, sound, world, ovlayout, dashhelper.
 #include "game/vidsetup.h"
 #include <string.h>
 #include "game/common.h"
@@ -43,15 +54,20 @@ struct PopupDef {
         drawer = 0;
         tex = -1;
     }
-    // "repeat" in popups.val: shows again even after it has been seen.
+    // "repeat" in popups.val (false in all six): would show it again once seen. No effect: only 7 and 8 start, and
+    // theirs stays 0 (QueuePopup).
     u8 repeat;            // offset 0x0
+    // The message: popups.val's text, a help page's desc<n>, or Tutorial:FINISHED_BODY.
     const char* text;     // offset 0x4
+    // The title (DrawTutorialPopup's first argument): the lesson's "title" or Tutorial:FINISHED_HEAD; "" in built-ins.
     const char* arg;      // offset 0x8
-    // betalyt.val, which the built-in popups draw from.
+    // betalyt.val, for built-in popups 1 and 2 (never drawn: see top).
     ILayout* layout;      // offset 0xC
+    // A help page's overlay layout (its lyt key; 0 without one), drawn after the page.
     IOverlayCmd* drawer;  // offset 0x10
     // zonetex.tex, drawn on the "stuntbar_bg_circle" art.
     s32 tex;              // offset 0x14
+    // DrawTutorialPopup for every queued popup; none for the built-ins, which use the plain box.
     PopupDrawFn draw;     // offset 0x18
 };
 }  // namespace
@@ -61,24 +77,25 @@ void DrawBuiltinPopup(int id);
 void DismissPopup(void);
 
 
+// Popup slots: 0 = none, 1-6 popups.val's hints (FindPopupIndex), 7 never used, 8 the queued popup being shown.
 PopupDef gPopupDefs[9];
 FixedSimpleArray<PopupDef, 8> gQueuedPopups;  // queued popups
 s32 gPopupsSeen;          // seen bits synchronized through options
 s32 gNextQueuedPopup;          // next queued popup
 ValueTable* gPopupTable;  // popups.val
 s32 gCurrentPopup;          // current popup
-VolumeHandle* gPopupVolumeHandle;          // music volume handle
-Sound2D* gLevelUpSound;     // levelup.sfx
+VolumeHandle* gPopupVolumeHandle;          // "Popup" effects volume handle: 0 while one is up (built-in music plays on)
+Sound2D* gLevelUpSound;     // this file's levelup.sfx: in the US game only for the Congratulations box (see StartPopup)
 s32 gNextInstructionSound;
 Sound2D* gTutorialInstructionSounds[4];  // tut_instr.sfx
-s64 gPopupStartTime = -1;     // when the current popup came up
+s64 gPopupStartTime = -1;     // last start or close time; only "set" (not -1) is read: a resume is owed
 
 // Adds 12 to the current profile slot to select the option section for popup seen flags.
 static inline int Prefs(void) { return IdentGetCurrentSlot() + 0xC; }
 
 
 // For popup 1 loads the overlay layout "betalyt.val"; for popup 2 the same layout and the texture "zonetex.tex" into
-// tex. Other ids do nothing. LoadPopupDefinitions calls it for ids 0 to 8.
+// tex. Other ids do nothing. LoadPopupDefinitions calls it for ids 0 to 8; nothing draws the loads (see top).
 void LoadPopupLayouts(int id) {
     switch (id) {
     case 1:
@@ -94,9 +111,9 @@ void LoadPopupLayouts(int id) {
 // Empty cleanup hook for a built-in popup. The caller already releases its layout and texture.
 void ReleaseBuiltinPopup(int id) {}
 
-// The extra drawing of the built-in popups (DrawPopup calls it after the box and text): 1 (nice_landing) writes "Nice
-// Landing!" into its layout's "morphs_enabled" text, 2 (morph_enabled) blinks the "stuntbar_bg_circle" art every 500
-// ms with a circle inside it, and 3 (morph_activated) calls the empty DrawBetaPopupStub.
+// Unused: (see top) DrawPopup calls it only for a popup without a draw callback. Would add the built-ins' drawing after
+// the box and text: 1 (nice_landing) writes "Nice Landing!" into its layout's "morphs_enabled" text, 2 (morph_enabled)
+// blinks the "stuntbar_bg_circle" art every 500 ms with a circle inside it, 3 (morph_activated) calls the empty stub.
 void DrawBuiltinPopup(int id) {
     PopupDef* popup = &gPopupDefs[id];
     switch (id) {
@@ -124,6 +141,7 @@ void DrawBuiltinPopup(int id) {
 
 // Makes popup id current (id 8 first takes the next queued popup, and does nothing if none is left), sets its bit in
 // gPopupsSeen, records the start time and, when sound is set, plays "levelup.sfx" at the "effects_volume" option.
+// Of the asks that start a popup, only ChalList::Update's (the Congratulations box) wants sound; the others pass 0.
 void StartPopup(int id, int sound) {
     if (id != 8 || gNextQueuedPopup < gQueuedPopups.count) {
         if (id == 8) {
@@ -167,9 +185,10 @@ int FindPopupIndex(const char* name) {
     return 0;
 }
 
-// At race physics start: syncs gPopupsSeen with the slot's "popups_seen" option, reads each "popup" node of
-// "popups.val" (text and repeat, into the def its "name" picks), makes the "Popup" volume handle and the "levelup.sfx"
-// and four "tut_instr.sfx" sounds at "effects_volume", clears the current popup and loads popups 1 and 2's layouts.
+// At each race's physics start: loads gPopupsSeen from the slot's "popups_seen" option (or creates it from 0), reads
+// each "popup" node of "popups.val" (text and repeat, into the def its "name" picks), makes the "Popup" volume handle
+// and the "levelup.sfx" and four "tut_instr.sfx" sounds at "effects_volume", clears the current popup and loads popups
+// 1 and 2's layouts.
 void LoadPopupDefinitions(void) {
     PopupDef* d;
     SyncOptionInt(Prefs(), "popups_seen", &gPopupsSeen);
@@ -211,7 +230,8 @@ void LoadPopupDefinitions(void) {
 }
 
 // At race physics cleanup: frees each popup's layout and texture, the "Popup" volume handle, the level-up and
-// instruction sounds and popups.val, then stores gPopupsSeen in the slot's "popups_seen" option and clears it.
+// instruction sounds and popups.val, then stores gPopupsSeen in the slot's "popups_seen" option and clears it. The
+// value stored is the one RunRace's last reset reloaded, so the option never changes (see top).
 void ClearPopupResources(void) {
     for (u32 i = 0; i < 9; i++) {
         PopupDef* d = &gPopupDefs[i];
@@ -245,15 +265,17 @@ void ClearPopupResources(void) {
     gPopupsSeen = 0;
 }
 
-// Syncs popups_seen with preferences and empties the popup queue by resetting its index and count.
+// Saves nothing, despite its name: at every ResetRacePhysics, reloads gPopupsSeen from the slot's "popups_seen" option
+// (LoadPopupDefinitions has made it by then) and empties the popup queue by resetting its index and count.
 void SavePopupSeenFlags(void) {
     SyncOptionInt(Prefs(), "popups_seen", &gPopupsSeen);
     gNextQueuedPopup = 0;
     gQueuedPopups.count = 0;
 }
 
-// While a popup is current, pauses physics and sets the "Popup" volume handle to 0. Once none is and gPopupStartTime is
-// set (not negative), resumes physics, sets the handle to 1.0f and resets gPopupStartTime to -1.
+// Each physics tick: while a popup is current, asks for a physics pause and sets the "Popup" volume handle to 0 (all
+// but UI-class sounds go quiet). Once none is and gPopupStartTime is set (not negative), asks for a resume, sets the
+// handle to 1.0f and resets gPopupStartTime to -1.
 void UpdatePopupPause(void) {
     if (gCurrentPopup) {
         PausePhysics();
@@ -268,8 +290,8 @@ void UpdatePopupPause(void) {
 // Tests whether a popup is current. A queued popup alone does not count as active.
 int IsPopupActive(void) { return gCurrentPopup != 0; }
 
-// Starts popup 7 or 8 in single-view mode when no popup is active and
-// it is repeatable or unseen; other IDs always return 0.
+// Starts popup 7 or 8 in single-view mode when no popup is active and it is repeatable or unseen, and returns 1 (also
+// for 8 with an empty queue, which starts nothing). Other ids return 0 (popups.val's 1-6 never show); none asks for 7.
 int TryShowPopup(int id, int sound) {
     if ((id == 7 || id == 8) && GetViewCount() == 1 && gCurrentPopup == 0) {
         if (gPopupDefs[id].repeat || !(gPopupsSeen & (1 << id))) {
@@ -281,7 +303,8 @@ int TryShowPopup(int id, int sound) {
 }
 
 // While a popup is up, returns 1 and, once physics is paused, draws it: its draw callback if it has one, else a box,
-// its text, "Press A to continue" and DrawBuiltinPopup; then its drawer and the dash drawing. Returns 0 with none.
+// its text, "Press A to continue" and DrawBuiltinPopup (never: every popup shown has DrawTutorialPopup); then its
+// drawer and the dash drawing. Returns 0 with none.
 int DrawPopup(void) {
     if (gCurrentPopup) {
         if (IsPhysicsPaused()) {
@@ -304,9 +327,9 @@ int DrawPopup(void) {
     return 0;
 }
 
-// While a popup is up, takes every key (returns 1); once physics is paused, 0x58 or Enter shows the next queued popup
-// or dismisses this one, then plays the next of the four "tut_instr.sfx" sounds (dash sounds if it is missing or still
-// playing). Returns 0 with no popup.
+// While a popup is up, takes every key (returns 1); once physics is paused, X (the 2 button) or Enter shows the next
+// queued popup or dismisses this one, then plays the next of four copies of "tut_instr.sfx" in turn (the dash accept
+// sound if that copy is missing or still playing; the turn resets only at load). Returns 0 with no popup.
 int HandlePopupInput(int key) {
     if (gCurrentPopup) {
         if (IsPhysicsPaused()) {
@@ -336,7 +359,9 @@ int HandlePopupInput(int key) {
     return 0;
 }
 
-// ChallengeBase::Start and ChalList::Start queue the popup text and drawing data here.
+// ChallengeBase::Start (one per help page) and ChalList::Start (the Congratulations box) queue the popup text and
+// drawing data here, with repeat 0; ResetRacePhysics empties the queue first (SavePopupSeenFlags). Add does not check
+// the 8-entry limit; a lesson has at most 4 pages (desc1-desc4 in chal_eves.val), so it is never reached.
 void QueuePopup(const char* arg, const char* text, PopupDrawFn draw, IOverlayCmd* drawer) {
     PopupDef* d = gQueuedPopups.Add();
     d->draw = draw;
