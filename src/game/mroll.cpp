@@ -59,8 +59,8 @@ extern const s32 kStatLevelThresholds[3] = {0, 4, 7};
 
 // One player's joined slot ("get_player_info").
 struct JoinSlot {
-    // Not padding: the controller channel, -1 when this player has not joined.
-    s32 pad;     // offset 0x0
+    // The controller channel, -1 when this player has not joined.
+    s32 chan;    // offset 0x0
     // The class and car picked in roll call.
     u32 car_class;    // offset 0x4
     u32 car;     // offset 0x8
@@ -78,7 +78,7 @@ u32 gRollCallResult;
 void ClearJoinSlots(void) {
     JoinSlot* j = gJoinSlots;
     for (int i = 0; i < 2; i++) {
-        (j++)->pad = -1;
+        (j++)->chan = -1;
     }
 }
 
@@ -86,20 +86,20 @@ void ClearJoinSlots(void) {
 int CountActivePlayers(void) {
     int n = 0;
     for (int i = 0; i < 2; i++) {
-        if (gJoinSlots[i].pad >= 0) {
+        if (gJoinSlots[i].chan >= 0) {
             n++;
         }
     }
     return n;
 }
 
-// Car, colour and slot of the id-th joined player (slots with pad < 0 are empty).
+// Car, colour and slot of the id-th joined player (slots with chan < 0 are empty).
 void GetPlayerInfoByIndex(int id, u32* car, u32* color, s32* slot) {
     JoinSlot* s = gJoinSlots;
     int n = 0;
     int i;
     for (i = 0; i < 2; i++) {
-        if (s->pad >= 0) {
+        if (s->chan >= 0) {
             if (n == id) {
                 if (car) {
                     *car = gJoinSlots[i].car;
@@ -108,7 +108,7 @@ void GetPlayerInfoByIndex(int id, u32* car, u32* color, s32* slot) {
                     *color = gJoinSlots[i].rgb;
                 }
                 if (slot) {
-                    *slot = gJoinSlots[i].pad;
+                    *slot = gJoinSlots[i].chan;
                 }
                 return;
             }
@@ -219,7 +219,7 @@ public:
     CarUIScreen* car;       // offset 0x28
     s32 count;              // offset 0x2C
     s32 cur;                // offset 0x30
-    // This player's JoinSlot::pad (controller channel, -1 none).
+    // This player's JoinSlot::chan (controller channel, -1 none).
     s32* slot;              // offset 0x34
     u8 active;              // offset 0x38
     // Controller name shown in "#controller_1" or "#controller_2".
@@ -486,7 +486,7 @@ struct RollPanel {
 
     // Adds the car picker then the color picker to the selector and passes smallCaptions to the stats panel.
     RollPanel(JoinSlot* s, int smallCaptions) : screen(0), color(&s->rgb, &colorIndex, &screen), stats(),
-        picker((s32*)&s->car_class, (s32*)&s->car, &color, &stats, &screen), sel(&s->pad, (u8*)&screen) {
+        picker((s32*)&s->car_class, (s32*)&s->car, &color, &stats, &screen), sel(&s->chan, (u8*)&screen) {
         sel.AddSelectionItem(&picker);
         sel.AddSelectionItem(&color);
         stats.SetFlag(smallCaptions);
@@ -682,7 +682,7 @@ void ResetRollCall(void) { ClearJoinSlots(); }
 // Counts join slots with nonnegative controller numbers. Head-to-head needs both players ready to proceed.
 int GetRollCallPlayerCount(void) { return CountActivePlayers(); }
 
-// Copies requested car, RGB and pad values in active slot order. A missing player index calls GamePanic.
+// Copies requested car, RGB and controller channel values in active slot order. A missing player index calls GamePanic.
 void GetRollCallPlayer(int id, u32* car, u32* color, s32* slot) { GetPlayerInfoByIndex(id, car, color, slot); }
 
 // Returns one only if controllers 0 and 1 are both connected.

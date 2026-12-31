@@ -177,13 +177,13 @@ namespace {
 // Unused in the US game: uiaction.res ships mc_dialog.lyt, so the manager never opens this plain dialog.
 class MemCardDialogBg : public IMcDialog {
 public:
-    // Starts the memory card dialog background with both images and both fonts cleared and fade at zero.
+    // Starts the memory card dialog background with both images and both fonts cleared and textX at zero.
     MemCardDialogBg(void) {
         image = 0;
         image2 = 0;
         font = 0;
         font2 = 0;
-        fade = 0.0f;
+        textX = 0.0f;
     }
     // Without mc_dialog.lyt, the fallback tries backsplt.img and uses
     // uifnt.gtx for both font slots.
@@ -194,7 +194,7 @@ public:
         image2 = 0;
         font2 = gTextGetFont("uifnt.gtx");
         font = gTextGetFont("uifnt.gtx");
-        fade = 0.0f;
+        textX = 0.0f;
     }
     // MemCardDialogMgr closes this background when there is no layout.
     // It releases the images and fonts and clears all four handles.
@@ -232,8 +232,8 @@ public:
         char text[0x200];
         f32 y = 145.0f;
         if (strlen(p)) {
-            DrawColoredText(p, font, 2.0f + fade, y - 2.0f, 0xFF000000, 0xC, 1.0f, 0.0f, 1.0f);
-            DrawColoredText(p, font, fade, y, 0xFFFFFFFF, 0xC, 1.0f, 0.0f, 1.0f);
+            DrawColoredText(p, font, 2.0f + textX, y - 2.0f, 0xFF000000, 0xC, 1.0f, 0.0f, 1.0f);
+            DrawColoredText(p, font, textX, y, 0xFFFFFFFF, 0xC, 1.0f, 0.0f, 1.0f);
         }
         y -= 40.0f;
         strcpy(text, message);
@@ -264,8 +264,8 @@ public:
             } else {
                 brk = &p[(int)i - 1];
             }
-            DrawColoredText(p, font, 2.0f + fade, y - 2.0f, 0xFF000000, 0xC, 0.9f, 0.0f, 1.0f);
-            DrawColoredText(p, font, fade, y, 0xFFFFFFFF, 0xC, 0.9f, 0.0f, 1.0f);
+            DrawColoredText(p, font, 2.0f + textX, y - 2.0f, 0xFF000000, 0xC, 0.9f, 0.0f, 1.0f);
+            DrawColoredText(p, font, textX, y, 0xFFFFFFFF, 0xC, 0.9f, 0.0f, 1.0f);
             if (!keep) {
                 p = brk + 1;
             } else {
@@ -299,7 +299,7 @@ public:
             for (choiceIndex = 0; choiceIndex < cfg->count; choiceIndex++) {
                 f32 angle = 3.0f * (f32)GetMilliseconds() / 1000.0f;
                 f32 pulse = 255.0f * (0.75f + 0.25f * (f32)sin(angle));
-                DrawColoredText(cfg->entries[choiceIndex].title, font, 2.0f + fade, y - 2.0f, 0xFF000000, 0xC, 1.0f,
+                DrawColoredText(cfg->entries[choiceIndex].title, font, 2.0f + textX, y - 2.0f, 0xFF000000, 0xC, 1.0f,
                                 0.0f, 1.0f);
                 u32 color;
                 if (sel == choiceIndex) {
@@ -308,7 +308,7 @@ public:
                 } else {
                     color = 0xC8646464;
                 }
-                DrawColoredText(cfg->entries[choiceIndex].title, font, fade, y, color, 0xC, 1.0f, 0.0f, 1.0f);
+                DrawColoredText(cfg->entries[choiceIndex].title, font, textX, y, color, 0xC, 1.0f, 0.0f, 1.0f);
                 y -= 20.0f;
             }
             ay = -140.0f;
@@ -389,8 +389,8 @@ public:
     // Both are "uifnt.gtx": font for the message and choices, font2 for the accept line.
     GTextFont* font;    // offset 0xC
     GTextFont* font2;   // offset 0x10
-    // Always 0. It is not a fade: it is the x position the centred text is drawn at.
-    f32 fade;    // offset 0x14
+    // The x position the centred text is drawn at; always 0.
+    f32 textX;   // offset 0x14
 };
 
 class MemCardDialogMgr;

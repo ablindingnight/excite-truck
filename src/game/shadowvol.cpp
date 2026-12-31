@@ -26,13 +26,13 @@ public:
     StaticShadow(void) {}
     // Unused: the mrModelLoad handle of the shadow model.
     s32 inst;        // offset 0x0
-    // Unused: despite the name, a mask of the shadow model's groups to draw.
-    u32 color;       // offset 0x4
+    // Unused: a mask of the shadow model's groups to draw.
+    u32 groupMask;   // offset 0x4
     ValMatrix mtx;   // offset 0x8
-    // Unused: despite the name, the shadow length ("extend_dist"), shortened past radius.
-    f32 alpha;       // offset 0x38
+    // Unused: the shadow length ("extend_dist"), shortened past cutoffDist.
+    f32 extendDist;  // offset 0x38
     // Unused: "cutoff_dist": past this camera distance the length shrinks to 0 over 5 units.
-    f32 radius;      // offset 0x3C
+    f32 cutoffDist;  // offset 0x3C
 };
 
 
@@ -49,7 +49,7 @@ void FreeStaticShadows(void);
 void DrawStaticShadows(void);
 void DrawShadowCasters(void);
 void AddShadowCaster(AnimObj* c);
-void StoreStaticShadow(const char* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius);
+void StoreStaticShadow(const char* model, const ValMatrix* mtx, u32 groupMask, f32 extendDist, f32 cutoffDist);
 
 // Clears the caster count, initializes storage for 128 static shadows and sets the shadow color to 0x50000000.
 void InitShadowVolumes(RaceSetup*) {
@@ -88,9 +88,10 @@ void ResetShadowVolumes(void) {}
 // Adds a caster to the shadow draw list if it has fewer than 64 entries. Further registrations are ignored.
 void RegisterShadowCaster(AnimObj* caster) { AddShadowCaster(caster); }
 
-// Adds a static shadow with the supplied model, transform, color, alpha and radius if fewer than 128 are stored.
-void AddStaticShadow(const char* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius) {
-    StoreStaticShadow(model, mtx, color, alpha, radius);
+// Adds a static shadow with the supplied model, transform, group mask, extend and cutoff distances if fewer than 128
+// are stored.
+void AddStaticShadow(const char* model, const ValMatrix* mtx, u32 groupMask, f32 extendDist, f32 cutoffDist) {
+    StoreStaticShadow(model, mtx, groupMask, extendDist, cutoffDist);
 }
 
 // Unused track.grf override. Replaces the shadow pass color with the track value or 0x80000000.
@@ -130,8 +131,8 @@ void FreeStaticShadows(void) {
     gStaticShadowCount = 0;
 }
 
-// Draws each static shadow volume: its alpha is its own within its radius of the camera (distance scaled by the view
-// aspect) and fades to 0 over the next 5; nothing is drawn at 0.
+// Draws each static shadow volume extruded by its extendDist within its cutoffDist of the camera (distance scaled by
+// the view aspect); past that the length falls to 0 over the next 5 units, and nothing is drawn at 0.
 void DrawStaticShadows(void) {
     ValVec3 camPos = GetCameraMatrix()->pos;
     for (int i = 0; i < gStaticShadowCount; i++) {
@@ -140,29 +141,29 @@ void DrawStaticShadows(void) {
         scale *= scale;
         f32 d2 = PSVECSquareDistance(&camPos, &s->mtx.pos);
         d2 *= scale;
-        f32 alpha;
-        if (d2 > Sq(s->radius)) {
+        f32 extendDist;
+        if (d2 > Sq(s->cutoffDist)) {
             f32 dist = sqrt(d2);
-            alpha = LerpRange(0.0f, 5.0f, s->alpha, 0.0f, dist - s->radius);
+            extendDist = LerpRange(0.0f, 5.0f, s->extendDist, 0.0f, dist - s->cutoffDist);
         } else {
-            alpha = s->alpha;
+            extendDist = s->extendDist;
         }
-        if (!(FAbs(alpha) <= FLT_EPSILON)) {
-            DrawModelShadowVolume(s->inst, &s->mtx, s->color, alpha);
+        if (!(FAbs(extendDist) <= FLT_EPSILON)) {
+            DrawModelShadowVolume(s->inst, &s->mtx, s->groupMask, extendDist);
         }
     }
 }
 
-// While fewer than 128 are stored, loads model with mrModelLoad and keeps it with a copy of mtx, color, alpha and
-// radius as the next entry of gStaticShadows; otherwise does nothing.
-void StoreStaticShadow(const char* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius) {
+// While fewer than 128 are stored, loads model with mrModelLoad and keeps it with a copy of mtx, groupMask,
+// extendDist and cutoffDist as the next entry of gStaticShadows; otherwise does nothing.
+void StoreStaticShadow(const char* model, const ValMatrix* mtx, u32 groupMask, f32 extendDist, f32 cutoffDist) {
     if (gStaticShadowCount < 128) {
         StaticShadow* s = &gStaticShadows[gStaticShadowCount];
         s->inst = mrModelLoad(model, 0, 0);
-        s->color = color;
+        s->groupMask = groupMask;
         s->mtx = *mtx;
-        s->alpha = alpha;
-        s->radius = radius;
+        s->extendDist = extendDist;
+        s->cutoffDist = cutoffDist;
         gStaticShadowCount++;
     }
 }
