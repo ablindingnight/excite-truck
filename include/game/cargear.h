@@ -37,6 +37,7 @@ struct CarGear {
     f32 shiftTime;  // offset 0x18
     // Automatic forward shifts wait over 0.5 seconds, or over 2.5 for a downshift back to prev.
     f32 sinceShift; // offset 0x1C
+    // Forward gears, copied from setupA's numGears (Fetch); shifting and GetGearCount stop there.
     s32 count;      // offset 0x20
     // Blended wheel radius times radians per second per RPM, divided by final drive. Divides the automatic shift speed.
     f32 rpm_to_speed;        // offset 0x24

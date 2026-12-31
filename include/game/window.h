@@ -17,6 +17,7 @@ class Window;
 struct MenuEntry {
     // The menu sorts on this first word and resets the cursor to the lowest id after each insertion.
     s32 id;     // offset 0x0
+    // The widget that registered this id (AddMenuEntry, as it joins the window); the menu cursor moves focus over them.
     UIWidget* w;  // offset 0x4
 };
 
@@ -95,7 +96,9 @@ public:
     UIWidget* pressed;         // offset 0x44C
     // When no widget is pressed, the focused widget gets the first chance to handle a key.
     UIWidget* focus;           // offset 0x450
+    // Window left edge, screen pixels (from its opener; centred on request); drawing offsets the view by it.
     s32 x;                   // offset 0x454
+    // Window top edge, screen pixels (from its opener; centred on request); drawing offsets the view by it.
     s32 y;                   // offset 0x458
     // No US layout names a background image. Horizontal centering uses screen width before this unused copy is saved.
     s32 w;                   // offset 0x45C

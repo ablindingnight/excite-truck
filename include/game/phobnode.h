@@ -12,6 +12,7 @@ struct PhobNode {
         phob = 0;
         next = 0;
     }
+    // The volume this node lists (AddPhobNodeToCell); collision, ray and ball-push walks read it, removal matches it.
     CollVolume* phob;  // offset 0x0
     // Next node: in its cell's list, or in the free pool (gFreePhobNodes) while free.
     PhobNode* next;    // offset 0x4
@@ -20,6 +21,7 @@ struct PhobNode {
 struct PhobCell {
     // Starts each grid cell and the separate large-object list with a null head.
     PhobCell(void) { head = 0; }
+    // First node of the cell's list (new nodes go in front); removal unlinks from it, and every cell walk starts here.
     PhobNode* head;  // offset 0x0
 };
 

@@ -9,17 +9,20 @@ struct Glyph;
 // Font tracked by name and reference count in the text renderer. Holds glyphs,
 // vertical metrics, a texture and an outline font pointer.
 struct GTextFont {
+    // Texture loaded with the font (gTextGetFont); every text draw binds it, and the release paths forget it.
     long tex;
     // From the .gtx file, in font pixels: height spaces lines, aligns tops; descent sets baselines; ascent never used.
     unsigned char height, ascent, descent;
     // When present, DrawColoredText draws this font before the fill pass.
     GTextFont* outline;
+    // Glyphs in the font (swapped on load); gTextGetFont swaps that many glyph records.
     unsigned short count;
     // Glyph metrics and UV table. On first load with swapped set, gTextGetFont byte-swaps the offset and adds the font
     // base.
     Glyph* glyphs;
     // Font loading swaps this word but only rebases the neighboring glyph and texture offsets. No later use was found.
     unsigned long unk14;
+    // The .gtx's texture header (swapped and rebased by gTextGetFont), from which the font's texture loads.
     TTHeader* texHeader;
 };
 typedef char FontSize28[sizeof(GTextFont) == 0x1C ? 1 : -1];

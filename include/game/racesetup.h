@@ -17,6 +17,7 @@ struct CarDef {
     CarDef(void) {}
     // Original slots start as computer or player. Trailers can replace or extend them. Controller swaps exchange types.
     s32 type;                 // offset 0x0
+    // Driver's name from the driver list (63 chars kept); high scores save it, the results times page prints it.
     char driverName[0x40];    // offset 0x4
     // Chassis name used to build the car's physics resource path. Appended trailers take their own vehicle's name.
     char vehicleName[0x20];   // offset 0x44

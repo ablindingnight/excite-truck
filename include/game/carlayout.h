@@ -58,10 +58,12 @@ struct LayoutWheel {
 // Layout cached by car name for CarBody and CarModel. It holds bones, links, wheels,
 // bounds and the physics table.
 struct CarLayout {
+    // Last consecutive "bone_N" + 1 (bones[0] unused; 0 with no bone_1); damage points and bone surfaces use it.
     int numBones;               // offset 0x0
     LayoutBone bones[162];      // offset 0x4, indexed from 1
     // Bone links used to spread dents. DentBodyPoint follows either endpoint and skips the point it came from.
     LayoutLink* links;          // offset 0x20EC
+    // The bone table's "link" entries (counted, then filled); 0 without a bone table. DentBodyPoint walks them.
     int numLinks;               // offset 0x20F0
     // Parsed LF, RF, LR and RR bone IDs and scales. Missing slots stay zero and the game never reads the array.
     LayoutWheel wheels[4];      // offset 0x20F4

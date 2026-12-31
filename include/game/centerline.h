@@ -56,6 +56,8 @@ struct ResHeader {
 };
 
 // The resource as loaded and relocated (idealres.cpp's messages name it: "ideal: bad IdealLineRes version").
+// IdealLineRes::start: first point of the point list (relocated on load); distance lookups, start slots begin there.
+// IdealLineRes::ext: first of the extensions (types 0 and 2 ship); the swap, line time and road lines walk them.
 struct IdealLineRes {
     // Uses type directly as an index into the four stored lengths.
     f32 Length(int type) const { return len[type]; }

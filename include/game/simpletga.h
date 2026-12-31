@@ -5,7 +5,9 @@
 
 // Image size and pixel pointer. CreateSimpleTGAImage puts the pixels after this header.
 struct SimpleTGA {
+    // Unused: only the terrain editor (mode 21, never reached) makes these images. Width: pixels in each row.
     s32 width;    // offset 0x0
+    // Unused: only the terrain editor (mode 21) makes these images. Height in pixels; rows are stored bottom first.
     s32 height;   // offset 0x4
     // 32-bit pixels stored directly after the image header and freed with it.
     u32* pixels;  // offset 0x8
@@ -24,7 +26,9 @@ struct TGAHeader {
     u16 xOrigin;      // offset 0x8
     // Unused vertical origin fixed at zero alongside descriptor zero. No US screenshot reaches the TGA header write.
     u16 yOrigin;      // offset 0xA
+    // Unused: no TGA is read or written (tedash never runs; screenshots open no file). Image width in pixels.
     u16 width;        // offset 0xC
+    // Unused for the same reason. Image height in pixels; the reader checks width x height against the pixel count.
     u16 height;       // offset 0xE
     // Bits per pixel. Type 2 accepts 24 or 32, but the loader cannot open input here. The writable file system is null.
     u8 bpp;           // offset 0x10

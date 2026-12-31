@@ -374,6 +374,7 @@ public:
     virtual f32 Radius(void);
     virtual void DrawDebug(void);
     RVec3 lo;        // offset 0x24: bounds
+    // Unused: no shipped table has an "extents" node, so no PolyShape is built. Box max corner, in shape axes.
     RVec3 hi;        // offset 0x30
     // Local planes tested in order up to n. The shape can copy them or build them from plane children.
     PolyPlane planes[8];  // offset 0x3C
@@ -389,6 +390,11 @@ struct PTri;
 // Collision mesh referenced by MeshShape. Sphere and ray tests use its arrays
 // of cells, triangles and vertices.
 // PMesh::verts: the vertex table; SwapPMesh points it into the file data and swaps it; triangles index it.
+// PMesh::tris: the triangle table after the vertices (SwapPMesh); each cell's first..end range indexes it.
+// PMesh::cells: the cell table right after the header (SwapPMesh); tests skip cells by centre and radius.
+// PMesh::numCells: cells in the table; SwapPMesh steps past them to the vertices, the mesh tests loop to it.
+// PMesh::numVerts: vertices; SwapPMesh steps past and swaps them, and MeshShape bounds itself by them.
+// PMesh::numTris: triangles; SwapPMesh swaps them, the wireframe draw loops to it (tests go by cell ranges).
 struct PMesh {
     PCell* cells;    // offset 0x0
     s32 numCells;    // offset 0x4

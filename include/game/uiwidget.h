@@ -20,6 +20,7 @@ struct UIWidgetProperty {
     int key;       // 0x4
     // Sets the size of the saved copy and the number of bytes compared and refreshed on each change.
     int bytes;     // 0x8
+    // Saved copy of the watched bytes (AddNotify allocates it); Update compares and refreshes it, ~UIWidget frees it.
     void* buffer;  // 0xC
 };
 
@@ -239,6 +240,7 @@ public:
     // Unused art image count. Returns one without looking up the number of pictures in the art.
     virtual int Frames(void) { return 1; }
 
+    // Unused: make_image builds ArtImage only for kinds 15 and 27, which no US layout has. The .art set (gArtGet).
     gArtSet* image;  // 0x4
 };
 
@@ -383,6 +385,7 @@ public:
     virtual void Step(void);
     // Points to the float stepped by mode. Step snaps it to a multiple of the step size and clamps to low through high.
     float* watched;              // 0x254
+    // Unused: no US layout has a float range (kind 18). low, high: Step's clamp; step = (high - low) / (option - 1).
     float low, high;             // 0x258
     // Unused float arrows request one interval left or right, then round to a step and clamp to the range.
     int option, mode;            // 0x260
@@ -548,6 +551,7 @@ public:
     virtual int Frame(void);
     // Points to the selected tab value. Press writes this tab's value. A match shows its group and takes focus on open.
     int* watched;                // 0x254
+    // Unused: no US layout has a tab button (kinds 16, 27). Its tab value: a press writes it, a match shows its group.
     int value;                   // 0x258
 };
 
@@ -605,6 +609,7 @@ public:
     int rowHeight;               // 0x250
     // Table supplying this column's rows. The page starts at page times visible and stops at used if shorter.
     UITable* list;               // 0x254
+    // Always null: InitWidget clears it and nothing loads one, so rows flagged above 2 draw no icon.
     gArtSet* image;                 // 0x258
     // The multiplayer track menu reads column 0 for stat names and column 1 for their values on the current page.
     int column, iconOffset;      // 0x25C
@@ -737,6 +742,7 @@ public:
     OptionValue* provider;  // 0x248
     // Unused spin slider. Would draw frame 0 of HGSlider.img eight units below the origin and release it on teardown.
     gArtSet* background;            // 0x24C
+    // Unused: no spin slider is built (no spin control is built). HGTab.img: the marker; Draw shows frame 0.
     gArtSet* marker;                // 0x250
     // Marker width subtracted from the slider width for drawing. The matching pointer drag calculation is unused.
     int markerWidth;             // 0x254
@@ -802,6 +808,7 @@ public:
     void UpdateText(void);
     // Points to the choice index. Focused Left and Right wrap at the ends. An invalid index displays "???".
     int* value;                  // 0x254
+    // Choices split from the packed, zero-ended list (constructor); Left and Right wrap at it, UpdateText checks it.
     int count;                   // 0x258
     // Unused arrows. Only unequal first and second X positions would draw the two images at their shared arrow_y.
     int first, second, arrow_y;    // 0x25C
@@ -892,6 +899,7 @@ public:
     char unknown254[0x800];      // 0x254
     // Edits change the supplied string in place. Insertion leaves room for the trailing zero.
     char* buffer;                // 0xA54
+    // Unused: no US layout has a text input (kind 11). Text style from the layout flags; drawing and cursor use it.
     int font;                    // 0xA58
     // Unused text input cursor. Would hold ibeam.img for CursorImage until the widget releases it.
     gArtSet* first;                 // 0xA5C
@@ -910,6 +918,7 @@ public:
     virtual void PropertyChanged(int, void*);
     virtual const char* Text(void);
     virtual int Frame(void);
+    // Unused: no US layout has a control binding (kind 12). The binding's text (24 bytes); Text returns it.
     char buffer[24];             // 0x254
     const char* action;          // 0x26C, what the control does
     // Unused binding pointer. Would watch 16 bytes for label changes and pass the binding to key detection on release.
@@ -963,6 +972,7 @@ public:
     unsigned char gap259[3];
     // Track image whose height sets the minimum slider height. Draw uses it. The DrawCanvas path is unused.
     gArtSet* background;            // 0x25C
+    // Unused: no US layout has a float range (kind 18). slider2.img: the fill, cropped to the value's width.
     gArtSet* marker;                // 0x260
     // Unused slider drag: bounds saved at construction, used to map X to a value and, padded by 20, to test the drag.
     int oldX, oldY, oldWidth, oldHeight;  // 0x264
@@ -985,6 +995,7 @@ public:
     float* value;                // 0x244
     // Value limits and step (range / divisions). Focused left or right moves the bound value by one clamped step.
     float minimum, maximum, step;  // 0x248
+    // slider2.img (constructor); Draw centres it and shows its left fraction of the range, frame 1 when focused.
     gArtSet* image;                 // 0x254
     // Points to the window's menu cursor. A token match enables keys and lets each arrow show frame 1 or 2.
     int* focus;                  // 0x258
@@ -1047,7 +1058,9 @@ public:
     int Limit(void) const { return maximum - 1; }  // the highest value the slider can take
     // Keys and dragging use minimum through maximum minus one. The marker fills its span at that upper limit.
     int* value;                  // 0x244
+    // Unused: no US layout has an integer range (kind 8). slider1.img: the track art; its height sizes the slider.
     gArtSet* background;            // 0x248
+    // Unused: no US layout has an integer range (kind 8). slider2.img: the fill, drawn as wide as the value.
     gArtSet* marker;                // 0x24C
     // No US layout builds an integer slider. The highest selectable value would be maximum - 1.
     int minimum, maximum;        // 0x250
@@ -1068,9 +1081,11 @@ public:
     virtual void PressPrimary(int x, int y);
     virtual void ReleasePrimary(int x, int y);
     virtual void PointerMove(int x, int y);
+    // Unused: nothing makes a MenuGrid. The menus and their entries; drawing, picking and release index it.
     MenuHitTableNew* table;      // 0x244
     // Unused menu grid. Press would enable pointer tracking through the final hit test on release.
     unsigned char active;        // 0x248
+    // Unused: nothing makes a MenuGrid. menu: picked header (50 px each); item: its entry (10 px rows); -1 for none.
     int menu, item;              // 0x24C
 };
 
@@ -1083,6 +1098,7 @@ public:
     virtual void Draw(void);
     // Strings arranged around the circle. The widget measures and draws column zero of the used rows.
     StringList* list;            // 0x244
+    // Unused: no US layout has a circle list (kind 35). The layout's font (missing is fatal); Draw measures and prints.
     GTextFont* font;             // 0x248
     // The unused circular list would draw every character in the same color from the second layout parameter.
     unsigned int color;          // 0x24C
@@ -1109,6 +1125,7 @@ public:
     int GetGroup(int index);
     // No US layout builds a bottom bar or bar tab. These label pointers would come from the list.
     const char* labels[33];        // 0x244
+    // Unused: no US layout has a bottom bar or bar tab. Labels in use (list's used, 33 slots); loops stop there.
     int count;                     // 0x2C8
     // Unused: no US layout has a bottom bar or bar tab (kinds 36, 37). The selected index it shows and moves.
     int* selected;                 // 0x2CC
@@ -1119,6 +1136,7 @@ public:
     float widths[33];              // 0x2F4
     // Unused bottom bar. Would take a six-bit group from flags shifted right two, or -1 for a missing label slot.
     int groups[33];                 // 0x378
+    // Unused: no US layout has a bottom bar or bar tab (kinds 36, 37). uifnt.gtx: labels are measured and drawn in it.
     GTextFont* font;               // 0x3FC
     // No US layout builds a bottom bar or bar tab. The 18-unit label gap would also widen the selection box.
     float spacing, scale, startX;  // 0x400
@@ -1155,6 +1173,7 @@ public:
     float x, y;                  // 0x244
     // The unused image would keep the parent opacity at the selected cycle index and disappear at other indices.
     int choice;                  // 0x24C
+    // Unused: no US layout has a menu image (kind 38). The image the layout names; Draw shows it while visible.
     gArtSet* image;                 // 0x250
     // The unused image would be square. Both dimensions come from the layout width.
     float width, height, fade;   // 0x254
@@ -1197,6 +1216,7 @@ public:
     virtual void Draw(void);
     // The unused background would draw frame zero from uibig.res at the stored position only if loading succeeded.
     float x, y, width, height;   // 0x244
+    // Unused: no US layout has a dynamic background (kind 41). The uibig.res image, loaded by the constructor.
     gArtSet* image;                 // 0x254
 };
 // A menu button that tracks focus to animate the opacity of its image.
@@ -1230,6 +1250,7 @@ public:
     float alpha, fadeFromAlpha;  // 0x268
     // The unused button would keep its initial screen position but read the current bounds for its draw size.
     float x, y, width, height;   // 0x270
+    // Unused: no US layout has a fade button (kind 42). Its art (gxGetImage); Draw shows frame modulo its count.
     gArtSet* image;                 // 0x280
     // No US layout builds a fade button. Draw would combine this local UI context with the top one.
     UIContext* asset;            // 0x284
@@ -1276,7 +1297,9 @@ public:
     void ScrollRows(int delta);
     // The rows' source list (a CycleList), from the constructor; the destructor drops it.
     CycleList* list;       // 0x244
+    // Unused: no US layout has a button list (kind 44). uifnt.gtx: rows are drawn in it, spaced by its height + 5.
     GTextFont* font;             // 0x248
+    // Unused: no US layout has a button list (kind 44). Rows lit each side, param0 held to 1-3; sets Draw's fades.
     int count;                   // 0x24C
     // Unused: no US layout has a button list (kind 44). stamp: scroll start; x, y: centre row; lineHeight: font + 5.
     float stamp, x, y, lineHeight;  // 0x250
@@ -1300,6 +1323,7 @@ public:
     RotImage(UIDesc* desc);
     virtual ~RotImage(void);
     virtual void Draw(void);
+    // The layout's image (DebugPrint when missing); Draw centres it and turns it about z.
     gArtSet* image;                 // 0x244
     // Its own UI transform: each Draw turns it by elapsed seconds / 30 x speed about z, centred on the widget.
     UIContext* asset;            // 0x248
@@ -1335,11 +1359,13 @@ public:
     ColorBackground(UIDesc* desc);
     virtual ~ColorBackground(void);
     virtual void Draw(void);
+    // Unused: no US layout has a color background (kind 47). Screen x, y and size; Draw lays four quads by them.
     float x, y, width, height;   // 0x244
     // Unused: no US layout has a color background (kind 47). Texture by name (-1 without one), drawn tiled.
     int texture;                 // 0x254
     // No US layout builds a color background. With a texture, elapsed time would drive blending and rotation.
     float rate, stamp;           // 0x258
+    // Unused: no US layout has a color background (kind 47). Own UI context; Draw resets, turns and fades it (0.3-1).
     UIContext* asset;            // 0x260
     // Direction of the color blend. A step past either end clamps the blend and reverses direction.
     bool increasing;             // 0x264
@@ -1361,6 +1387,7 @@ public:
     NameList* list;              // 0x248
     // Unused top tabs. A supplied title would replace the selected tab's name even when the title is an empty string.
     const char* title;           // 0x24C
+    // Unused: no US layout has top tabs (kind 48). uifnt.gtx, from the constructor; Draw needs it for names and title.
     GTextFont* font;             // 0x250
     // Unused: no US layout has a top tab display (widget kind 48). top_tab.art, got by the constructor.
     gArtSet* frame;              // 0x254
@@ -1374,6 +1401,7 @@ public:
     TabBox(UIDesc* desc);
     virtual ~TabBox(void);
     virtual void Draw(void);
+    // Unused: no US layout has a tab box (kind 51). tab_box.art; Draw puts its frame over the box background.
     gArtSet* image;              // 0x244
 };
 

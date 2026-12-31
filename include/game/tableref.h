@@ -10,6 +10,7 @@ struct TableRef {
     TableRef(void) { node = 0; }
     TableRef(const char* what, const char* name);
     ~TableRef(void);
+    // The named node: the external bound table's child when it has one, else the event node's; 0 when neither has it.
     ValueNode* node;  // offset 0x0
     u32 unk4;         // offset 0x4, never read
 };

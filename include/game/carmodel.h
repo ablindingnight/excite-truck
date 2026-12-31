@@ -136,6 +136,7 @@ public:
     s32 numLods;            // offset 0x148
     // LoadDetails reads "mirror" and may lower minLod. No code reads mirrorLod after the cap at numLods - 1.
     s32 mirrorLod;          // offset 0x14C
+    // "bonesurf_N" entries in bone.mvl or .val; when none, 1 that draws every bone with all groups.
     s32 numBoneSurfs;       // offset 0x150
     // Bone ranges and group masks. Range zero gets bit 0 if unclaimed. With no entries it covers every bone.
     BoneSurf boneSurfs[2];  // offset 0x154
@@ -203,6 +204,7 @@ public:
     u32 suspGroupMask;      // offset 0x49C
     // Model and shadow frame. Set scales the rotation axes by k when abs(k - 1) exceeds FLT_EPSILON.
     ValMatrix scaled;           // offset 0x4A0
+    // The draw state's scale, taken by Set: always 1 (CarBody::scale), so the frame is copied unscaled; wheels get it.
     f32 scale;              // offset 0x4D0
     // The four wheel models (CreateWheels, from the car's wheel class); Set poses them, the draws and shadows use them.
     WheelMod* wheels[4];        // offset 0x4D4

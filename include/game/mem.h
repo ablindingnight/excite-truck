@@ -49,7 +49,9 @@ struct SimpleHeap;
 // In front of every allocation of a SimpleHeap.
 struct HeapBlock {
     u32 magic;         // offset 0x0 (0xABCFEED0)
+    // Data bytes after the header (rounded); best fit picks by it, and splits and merges resize it.
     s32 size;          // offset 0x4
+    // Next block in the heap's used or free list; 0 at the end.
     HeapBlock* next;   // offset 0x8
     SimpleHeap* heap;  // offset 0xC
 };
@@ -191,7 +193,9 @@ struct SimpleHeap {
     // Normally a failed allocation panics. The mip cache clears this switch so its heap can return null quietly.
     u8 active;        // offset 0x0
     s32 align;        // offset 0x4 (the alignment - 1)
+    // Head of the free list (one block over the whole memory at first); Free pushes onto it and merges neighbours.
     HeapBlock* free;  // offset 0x8
+    // Head of the used list (new blocks go in front); a heap destroyed with any left panics.
     HeapBlock* used;  // offset 0xC
 };
 

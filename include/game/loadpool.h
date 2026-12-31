@@ -19,6 +19,7 @@ public:
 
     // One allocation for all load slots. Slot i reads into the slice starting at i times slotSize.
     u8* buf;          // offset 0x0
+    // Slots in the pool, from the constructor; slots and buf are sized by it, and every slot loop runs to it.
     s32 count;        // offset 0x4
     // Byte stride between slot buffers and maximum load size. A nonpositive request uses the full resource size.
     s32 slotSize;     // offset 0x8

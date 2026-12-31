@@ -1,6 +1,7 @@
 #ifndef GAME_ASYNCRESSET_H
 #define GAME_ASYNCRESSET_H
 // Resource archives (.res): file headers, table of contents, background loader (res.cpp).
+// ResData::entry: its TOC entry, set as the data loads; release by data pointer and GetResourceName use it.
 #include "game/common.h"
 
 struct ResEntry;
@@ -14,6 +15,7 @@ struct ResData {
 };
 
 // One named, typed, CRC-checked entry inside a resource set's table of contents.
+// ResEntry::mem: the separate extraction buffer (LoadResourceFile); at zero references flag 4 frees and clears it.
 struct ResEntry {
     // Name from the resource table. Set and library lookups ignore case. The sample cache uses it too.
     char name[0x20];  // offset 0x0
@@ -61,6 +63,7 @@ struct ResToc {
     u32 count;            // offset 0xC
     // Load size checked against the set header. TocSizer adds 0x80 to this value.
     u32 loadSize;         // offset 0x10
+    // The count entries, inline: ReloadFile reads them, GetToc swaps each; validation and name lookups scan them.
     ResEntry entries[1];  // offset 0x14
 };
 
@@ -78,11 +81,13 @@ struct ResSetHeader {
     u32 createTime;    // offset 0x14
     // File offset of the loaded part of the set. Add an entry offset to get the start of that resource in the file.
     s32 baseOffset;    // offset 0x18
+    // Swapped with the header (SwapResSetHeader), then never read.
     u32 unk1C;
     // Entry count for the table CRC and scans. A separate table of contents must report the same count.
     s32 resCount;      // offset 0x20
     // Bytes to read from baseOffset. An external table must agree. The async buffer must fit offset plus size.
     s32 loadSize;      // offset 0x24
+    // Swapped with the header (SwapResSetHeader), then never read.
     u32 unk28;
     // CRC of the inline entry array before fixup. Only tocres.res uses it in the US data. Flag 1 selects the library.
     u32 tocCrc;        // offset 0x2C

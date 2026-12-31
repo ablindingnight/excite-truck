@@ -56,7 +56,9 @@ public:
 
     // One slot per loaded engine sound. A failed sound creation rolls back count so the next sample reuses the slot.
     EngineSample samples[6];  // offset 0x4
+    // Samples that loaded, one per "sample" entry (5 in both shipped tables); Update and the destructor loop over them.
     s32 count;                // offset 0x13C
+    // Its car: players get 2D samples (panned per player for two), others 3D at the car; Update reads rpm and throttle.
     CarBody* car;             // offset 0x140
     // Base volume when any view targets this car. Otherwise it gets 90 percent. Muting overrides both.
     f32 focusVolume;          // offset 0x144

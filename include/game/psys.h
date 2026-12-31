@@ -58,7 +58,9 @@ public:
     // AddStick appends at this index and increments it. Init and InitFromDesc clear the count before rebuilding
     // constraints.
     s32 nStick;         // offset 0x18
+    // Anchors in use: one per pin, added by InitFromDesc or by Init (AddAnchorAt); RelaxConstraints applies them.
     s32 nAnchor;        // offset 0x1C
+    // Links in use: AddLink appends one per descriptor link (InitFromDesc); RelaxConstraints applies them.
     s32 nLink;          // offset 0x20
     // Current particle positions (nPart in use), carved from the block the constructor allocates.
     RVec3* pos;         // offset 0x24
@@ -143,6 +145,9 @@ struct PLink {
 };
 
 // The descriptor prefix of a loaded CarMesh.
+// PSysDesc::pins: vertex indices on file, then pointers to their positions (FixMeshHeaders); InitFromDesc pins each.
+// PSysDesc::edges: the edge records (FixMeshHeaders relocates and swaps them); InitFromDesc makes a stick of each.
+// PSysDesc::links: the link records (FixMeshHeaders relocates and swaps them); InitFromDesc adds each as a link.
 struct PSysDesc {
     // Panel vertex array relocated from a mesh offset. Pin indices become pointers to positions in this array.
     PanelVert* verts;   // offset 0x0

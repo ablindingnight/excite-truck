@@ -10,6 +10,7 @@ struct RaceResultEntry {
     s32 driver; // 0x0
     // Race and Zone copy the deity place. Crush uses the zero-based car index and rings use 1. The -1 path is dead.
     s32 place;  // 0x4
+    // Write-only: the master's result total (Beta, Crush, rings, Zone), else 0; nothing reads standings scores.
     s32 score;  // 0x8
     s32 aC;
     bool status; // 0x10 (CrushMaster: not a player's car)
@@ -19,7 +20,9 @@ struct RaceResultEntry {
 // Final race standings, filled by the arena masters, deity or recordmgr; gameloop adds the driver IDs and overwrites
 // unfinished.
 struct RaceStandings {
+    // Entries filled: the cars of the arena master's or deity's results; gameloop_postrace sets each one's driver.
     s32 count;   // offset 0x0
+    // Write-only: the human count (Crush 1, Zone its humans, rings the physics players, else the deity's); never read.
     s32 player_count;    // offset 0x4
     // Count of nonaborted runs in this series. A positive count lets career mode recalculate points and compare scores.
     s32 races;   // offset 0x8

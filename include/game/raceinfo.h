@@ -18,6 +18,7 @@ struct RaceInfo {
     u8 split;             // offset 0x0
     // Set for nonzero physics modes. The lap timer would reserve a row, but no event enables flag 0x40.
     u8 active;            // offset 0x1
+    // Physics mode from InitRaceInfo (it sets split and active); only the lap panel reads it, and that never shows.
     s32 mode;             // offset 0x4
     // World race options. All four event types have the arena bit 0x200 and the heat bit 0x80000.
     RaceOpts* event;      // offset 0x8

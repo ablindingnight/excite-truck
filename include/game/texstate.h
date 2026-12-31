@@ -15,6 +15,7 @@ struct TexState {
     u8 lmap;    // offset 0x9
     // This stays zero, so the environment stage skips the alpha option.
     u8 envA;    // offset 0xA
+    // Set from the bound env map's hasAlpha (LoadEnvironmentMapTexture); never read by name (ApplyGxTexState memcmps).
     u8 env_has_alpha;      // offset 0xB
     // DrawSurfWaves switches coordinate 0 from the identity to texture matrix 0 for the wave draw.
     u8 texMtx;  // offset 0xC

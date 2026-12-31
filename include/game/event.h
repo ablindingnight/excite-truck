@@ -61,6 +61,7 @@ struct Track {
     s32 events;         // offset 0x70
     // US tracks omit car_class and get 1. An explicit class resolving to 6 would panic. No later field read.
     s32 car_class;      // offset 0x74
+    // Always 12 (ParseTrack, no key), so GetEventSizeClass returns 1 and the large race camera projection never runs.
     f32 size;          // offset 0x78
     // No US track supplies chassis_allowed. ParseTrack would check the keys and pair count. No later field read.
     ValueNode* chassis; // offset 0x7C

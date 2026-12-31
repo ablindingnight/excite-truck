@@ -79,6 +79,7 @@ struct CarIconTable {
 
     // IconPool allocates 50 slots and fills two per Car node. The second name gets the _e suffix.
     CarIcon* icons;  // offset 0x0
+    // Icons loaded: two per "Car" node of caricons.val (20 ship: 40 of 50 slots); Find and the destructor scan them.
     s32 count;       // offset 0x4
 
 private:

@@ -65,6 +65,7 @@ public:
     // Mixer supplied at construction. Begin sets enabled. The manager uses it to create sounds and calls End on
     // teardown.
     Mixer* mixer;               // offset 0x90
+    // Room for 32 one-shot sounds, always empty: nothing adds one, so reaping and clearing find none.
     GameSound* oneShots[0x20];  // offset 0x94
     // Count stays zero because nothing adds one-shots. ReapOneShots would remove stopped sounds and shift the rest.
     s32 numOneShots;            // offset 0x114

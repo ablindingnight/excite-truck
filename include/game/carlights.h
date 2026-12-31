@@ -13,8 +13,11 @@ struct CarLight {
     f32 h;                    // offset 0x10
     // Base light width (AddCarLight); each quad is (w + k x w) / 2 wide, k set by the viewing angle.
     f32 w;                    // offset 0x14
+    // Red, 0-255: the effect node's "color" x 255 (else the default colour); the light and glow quads use r, g, b.
     u8 r;                     // offset 0x18
+    // Green, from the same colour (y x 255).
     u8 g;                     // offset 0x19
+    // Blue, from the same colour (z x 255).
     u8 b;                     // offset 0x1A
     // Selects texture coordinates for the two crossed light quads. The glow pass always uses -1 for the full texture.
     s32 type;                 // offset 0x1C
@@ -26,6 +29,7 @@ public:
     LightSet(void);
     // Both the light and glow passes use the first count slots. Initialization resets the count without clearing them.
     CarLight lights[12];  // offset 0x0
+    // Lights added since InitializeCarLights (AddCarLight, unchecked against 12); both draw passes use them.
     s32 count;            // offset 0x180
 };
 

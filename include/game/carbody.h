@@ -129,6 +129,7 @@ struct CarDrawState : public AnimSlot {
     f32 drive_throttle;                  // offset 0x38
     // DrawDriverModel uses this to turn the steering wheel. The dashboard wheel draw needs the unused view mask 8.
     f32 steer_amount;                  // offset 0x3C
+    // Brake input copy (FillDrawState); only the never-run cockpit draw reads it.
     f32 brake_input;                  // offset 0x40
     // Unused: the dashboard never draws. It would move the clutch pedal bone by one minus this clutch input.
     f32 drive_clutch;                 // offset 0x44
@@ -139,6 +140,7 @@ struct CarDrawState : public AnimSlot {
     // Every car draw snapshot carries 100 here. The renderer ignores it and takes blink visibility separately.
     f32 f50;                  // offset 0x50
     u8 pad54[0x64 - 0x54];
+    // Speed copy, m/s (FillDrawState); the effects car data and the view car's surf wave scale (50-150 mph) read it.
     f32 speed;                // offset 0x64
     u8 pad68[0x6E - 0x68];
     // 0x40 skips impaired cars in tags and 0x20 marks damage. Mask 2 stays clear and the dashboard never draws.
@@ -155,6 +157,7 @@ struct CarDrawState : public AnimSlot {
     u8 pad244[0x28C - 0x244];
     // damage, display_damage and min_damage (CarBody::FillDrawState); racing.cpp shows them as the dashboard damage bar
     f32 damage[3];            // offset 0x28C
+    // Damage state copy (FillDrawState); UpdateEfxCarData hands it to the effects car, which smoke and fire test.
     s32 damage_state;                 // offset 0x298
     u32 model_flags;                 // offset 0x29C (flag bits 0x10000000/0x20000000)
     // FillDrawState leaves the water temperature sample at zero. The gauge clamps it to its key range.

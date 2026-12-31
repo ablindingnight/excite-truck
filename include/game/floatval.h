@@ -22,6 +22,7 @@ struct FloatVal {
     operator f32&(void) { return v; }
     // Copies the scalar out of a const FloatVal, including the value returned by a vector's W accessor.
     operator f32(void) const { return v; }
+    // The float itself: the constructor, = and += set it; the two conversions hand it out.
     f32 v;
 };
 

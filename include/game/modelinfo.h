@@ -51,6 +51,7 @@ struct MElem {
 
 // A tagged ModelInfo extra. The tag tells the reader how to interpret the data.
 struct MExtra {
+    // Extra type: 'MRJT' joints, 'MRBN' bones or 'SPHL' spheres (mrModelFixup panics on others); lookups match it.
     u32 tag;     // offset 0x0
     // Fixup swaps this size but follows the offset table to each extra and selects its handler by tag.
     u32 size;    // offset 0x4
@@ -60,6 +61,9 @@ struct MExtra {
 
 // Model metadata referenced by gModelNodes. Groups the elements, surface
 // lists and extra chunks with their counts and the model bounds.
+// ModelInfo::lists: the nLists surface lists (fixup relocates them); instancing, release and type tests walk them.
+// ModelInfo::nExtras: extras in use (swapped); tag lookups loop over them. Fixup takes counts < 16000 as swapped.
+// ModelInfo::nLists: surface lists in use (swapped on load); fixup, instancing, release and type tests loop to it.
 struct ModelInfo {
     s32 nElems;           // offset 0x0
     // The nElems element records: mrModelFixup turns the file offset into a pointer (swapped on the first load).
@@ -73,6 +77,7 @@ struct ModelInfo {
     s32 maxInst;          // offset 0x18
     // Bounding-sphere radius about center (swapped with it on load); culling, the car shadow and splash size use it.
     f32 radius;           // offset 0x1C
+    // Bounding-sphere centre in model axes; draws move it into the frame to cull, shadows and splashes add it.
     ValVec3 center;         // offset 0x20
     f32 box[6];           // offset 0x2C: min x, max x, min y, max y, min z, max z
     // Matches the resource length in bytes for 2419 US models. Fixup swaps it but never uses it to find the elements.

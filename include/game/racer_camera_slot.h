@@ -18,9 +18,11 @@ struct CameraRacerSlot {
     ValVec3 target;        // offset 0x3C
     // Smoothed orbit center. The camera starts from this point before moving six units back along its rotated axis.
     ValVec3 pos;           // offset 0x48
+    // Orbit centre step per physics frame: 0 at crash entry, then eased 20% toward the gap to 0.7 m up the car's y.
     ValVec3 vel;           // offset 0x54
     // Crash orbit time in seconds. Advances by elapsed physics frames and controls yaw and the blend into the orbit.
     f32 t;              // offset 0x60
+    // Orbit yaw rate, rad/s: 13.5 degrees a second against the 135-degree start swing (side from slip or clearance).
     f32 spin;           // offset 0x64
     // Last physics frame sampled. The gap advances orbit time, but only one center step runs per new frame observed.
     s32 frameNo;        // offset 0x68

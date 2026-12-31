@@ -19,6 +19,7 @@ public:
     signed long rows;            // offset 0x8: count, repeated until there are at least five
     // Index shared by names and values. Next and Prev wrap. Set wraps high indices but keeps negative ones.
     signed long cur;             // offset 0xC
+    // Names (and values) in the list, from the constructor; Next, Prev and Set wrap at it.
     signed long count;           // offset 0x10
     // Enter would accept the choice unless this function vetoed it. The unused generic list supplies no function.
     int (*callback)(void*);      // offset 0x14

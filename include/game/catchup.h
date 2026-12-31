@@ -15,6 +15,7 @@ struct Motion {
     f32 p2;  // offset 0xC
     // Unused: no shipped interlude orders a car to follow. Lead car speed; a2 is zero, so the stop case never runs.
     f32 v2;  // offset 0x10
+    // Unused: no shipped interlude orders a car to follow. Lead car acceleration; the only order sets 0.
     f32 a2;  // offset 0x14
 
     // Forward separation minus the requested spacing. No shipped interlude gives the AI a follow order.

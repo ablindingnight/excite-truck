@@ -32,6 +32,7 @@ struct GXTex {
     u32 lut2Size;       // offset 0xC8
     // Selects obj2 for alpha on texture map 1 or environment map 4. Lightmaps reject it.
     u8 hasAlpha;        // offset 0xCC
+    // Texel data, set by the texture builders from the image; DCFlushRange writes dataSize bytes of it to memory.
     void* data;         // offset 0xD0
     // Byte count for flushing texture data. CI4 and CMPR use half the width times the height.
     u32 dataSize;       // offset 0xD4

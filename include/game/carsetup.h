@@ -34,6 +34,7 @@ struct CarSetup {
     f32 torqueBalance;    // offset 0x2C
     // Starts at 4 and takes the drive multiplier. CarGear copies the result from setupA for the final drive.
     f32 finalDrive;       // offset 0x30
+    // Forward gears: transmission "num_gears" (5 in 38 of 42 tables, 4 in 3, 6 in 1; 4 before a load); ratios g1-gN.
     s32 numGears;         // offset 0x34
     // Transmission ratios in g1, g2, ... order. The gearbox copies the first numGears from setupA.
     f32 gears[6];         // offset 0x38

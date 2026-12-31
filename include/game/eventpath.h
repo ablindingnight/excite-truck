@@ -105,6 +105,7 @@ struct UnlockHold {
         return done != 0;
     }
 
+    // Elapsed seconds when the hold began (Begin; 0 before); Update ends it 1.5 s later, or if the clock goes back.
     f32 start;
     u8 done;  // Begin clears this. Update sets it after more than 1.5 s or if the clock goes back before start.
 };

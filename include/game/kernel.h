@@ -54,7 +54,9 @@ struct KDate {
     u16 day;    // offset 0x4
     // Calendar hour. The attract movie seed combines hour times 3600 with seconds using XOR.
     u16 hour;   // offset 0x6
+    // Calendar minute (GetCurrentDate); only the attract movie's random seed uses it (the boot time print is silent).
     u16 min;    // offset 0x8
+    // Calendar second (GetCurrentDate); the attract movie seed mixes it with the hour and minute.
     u16 sec;    // offset 0xA
     // Copies OS milliseconds. Neither the silent startup log nor the attract movie seed uses them.
     s32 msec;   // offset 0xC

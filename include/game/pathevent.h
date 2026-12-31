@@ -7,6 +7,7 @@
 struct PathEvent {
     // Compares only the event id, so a search can find the same event under a different bracket.
     bool operator==(s32 key) const { return id == key; }
+    // The contest's event id (EventId); the course screen finds, selects and names events by it, and == compares it.
     s32 id;               // offset 0x0
     // BuildPathEventList stores the bracket name for both Versus menus. Single Race uses EventFriendlyName instead.
     const char* bracket;  // offset 0x4

@@ -128,6 +128,7 @@ public:
     const char* name;            // offset 0x10
     // Stores current difficulty after the minimum check. The first bracket sets the cup screen title and colors.
     s32 difficulty;              // offset 0x14
+    // The bracket's events (6 at most): ValidateAndInitialize loads one per child, Clear empties; Count and Get use it.
     FixedSimpleArray<Contest, 6> contests;  // offset 0x18
     // Passed or unlocked career cups clear this help. Locked cups keep it. Challenge builds its own text.
     char text[100];              // offset 0x18C
@@ -223,6 +224,7 @@ struct SlotPaths {
 struct CareerSave {
     // Sum of uncapped scores across three difficulties for this slot. The capped scores go into a separate total.
     s32 points;   // offset 0x0
+    // Career completion, 0-100: capped scores x 100 over their maximum, three difficulties; saved in PCRR, never read.
     s32 percent;  // offset 0x4
 };
 

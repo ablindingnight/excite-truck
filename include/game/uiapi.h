@@ -65,6 +65,7 @@ struct UIDesc {
     int flags;          // 0x04
     // x and y: position in layout pixels, byte-swapped on load; widgets take them as their left and top.
     int x, y;           // 0x08
+    // Always 0: no shipped widget sets it (1,427 of 1,427) and built layouts zero it. Becomes the widget's kind.
     int kind;           // 0x10
     int dx, dy;         // 0x14 size
     // Text height from the layout. TextBox divides by font height for its scale and Column passes the integer part.

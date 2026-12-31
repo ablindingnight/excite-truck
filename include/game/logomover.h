@@ -28,6 +28,7 @@ struct LogoMotion {
         hide_when_done = 0;
     }
 
+    // Set by Enter and cleared by Exit and resets; nothing tests it.
     u8 active;     // offset 0x18
     s32 idx;       // offset 0x1C: this item's index in the menu
     // Zero requests show, nonzero requests hide. Update changes group visibility only when vis differs from lastVis.
@@ -38,14 +39,18 @@ struct LogoMotion {
     s32 toX;       // offset 0x30
     s32 toY;       // offset 0x34
     f32 rate;      // offset 0x38
+    // Motion progress, done at 1 or more (1 at first); a move sets 0, a jump 1.1; Update adds rate x frame time.
     f32 t;         // offset 0x3C
     s32 ease;      // offset 0x40: 1 = quadratic, 2 = smooth, else linear
+    // Always 0: only ever cleared (Reset, MoveTo, the destructor), so Update never hides the group at the end.
     bool hide_when_done;        // offset 0x44
     s32 jumpX;     // offset 0x48
     s32 jumpY;     // offset 0x4C
+    // Jump pending: JumpTo sets it; Update puts the group at jumpX, jumpY at once, then clears it.
     u8 jumpOn;     // offset 0x50
     s32 moveX;     // offset 0x54
     s32 moveY;     // offset 0x58
+    // Move pending: only MoveTo (the unused E3 thank-you screen) sets it; Update then eases from the current spot.
     u8 moveOn;     // offset 0x5C
 };
 

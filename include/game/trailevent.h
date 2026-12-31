@@ -60,6 +60,7 @@ struct TrailEvent {
     RVec3 dir;     // offset 0x18
     // Above 200 selects Impact instead of Touch. Dust caps the integer particle count at four after scaling by 0.0125.
     f32 force;    // offset 0x24
+    // Car index (collision response sends these for cars only, once a frame); dust and mud keep per-car state by it.
     s32 who;      // offset 0x28
     // Second surface index. For terrain trails in slots 0 to 7, force above 200 calls Impact, else Touch.
     s32 surface;  // offset 0x2C

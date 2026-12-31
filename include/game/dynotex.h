@@ -23,6 +23,7 @@ public:
     Entry* entries;      // offset 0x4
     // Unread allocation count. Add advances count without checking this limit, and destruction clears it.
     int max;             // offset 0x8
+    // Textures added (names whose resource exists); Draw finds them by id, the destructor forgets them.
     int count;           // offset 0xC
     // Fallback handle for an unmatched id. It stays at -2 here, so a miss draws nothing.
     long current;        // offset 0x10

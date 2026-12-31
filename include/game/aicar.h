@@ -190,6 +190,7 @@ public:
         f32 lastNudge;
         f32 nudgeDecay;  // Multiplier per scan. Starts at 1 and changes when UpdateAiPass sees a different car.
         f32 nudgeTime;  // The time check passes for a negative value or once now.time is greater.
+        // Write-only: UpdateAiPass sets 0; nothing reads it.
         u8 f154;
         u8 pad155[0x164 - 0x155];
     };
@@ -200,10 +201,13 @@ public:
         f32 lost;
         // Previous sample time saved on entry to mode 3. The speed factor falls from 1 to 0.7 over 12 s.
         f32 finish_time;
+        // Write-only: Reset and UpdateAiCarControls set -1000; nothing reads it.
         f32 f1E0;
         f32 start;  // Previous sample time saved on entry to mode 0 for the startBlend fade from startLane.
+        // Write-only: Reset and UpdateAiDriverFlag set -1000; nothing reads it.
         f32 f1E8;
         f32 held;  // First impaired sample, or -1 on a clear sample. The speed change lasts 10 s.
+        // Write-only: Reset sets -1000; nothing reads it.
         f32 f1F0;
         // The time of the last impulse from a 'PCAR' body (set in OnImpulse); the steer damping comes on when flag 0x20
         // is set or more than 1 s after it.
@@ -347,6 +351,7 @@ public:
     u8 connected;          // offset 0x2A4
     // On an update frame, sleeping or paused drivers refresh their state and idle with full brake and zero throttle.
     u8 asleep;             // offset 0x2A5
+    // The car's impaired flag, copied each update (UpdateAiDisabledState); while set, speed eases to 80% over 10 s.
     u8 held;               // offset 0x2A6
     // Thrown with a player behind, the car queues a spinout for wheel contact even if a random spinout starts at once.
     u8 spinout_pending;               // offset 0x2A7

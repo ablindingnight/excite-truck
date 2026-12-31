@@ -72,6 +72,7 @@ struct LineInfo {
     char name[64];      // offset 0x0
     // General tuning and exception ranges for this line. The driver starts with the defaults and looks up by travel.
     AIExceptions exc;   // offset 0x40
+    // Lookahead: lineinfo.val "lookahead" min_t, max_t (the only keys shipped); min_dist 13, curv_dist 60, curv_t 0.
     LineParams params;  // offset 0x60
     // Both creation paths leave this null. The conditional free on the last cache release never runs.
     void* extra;        // offset 0x74

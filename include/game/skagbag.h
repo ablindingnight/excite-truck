@@ -13,6 +13,7 @@ struct SkagPoint {
     SkagPoint(void);
     // After Place, the step from the cell centre toward corner quad (from Scatter's 0-2 point); y goes toward quad + 1.
     f32 x;         // offset 0x0
+    // After Place, the step toward corner quad + 1 (Scatter's random 0-2 before); DrawNode offsets the object by it.
     f32 y;         // offset 0x4
     // Point ID kept when copying a point between bags. Used for all six object lists and passed on when drawing.
     u16 id;        // offset 0x8

@@ -44,6 +44,7 @@ public:
     ValMatrix frame;       // offset 0x30
     // Defaults to 1 and records the result of building the local frame. No game code tests this flag.
     u8 hasFrame;        // offset 0x60
+    // The node's "model" (15 chars kept; 'a'-filled until read); drop height reads its box, static obstacles load it.
     char model[0x10];   // offset 0x61
     s32 handle;         // offset 0x74, model instance
     // The class node's "shadow" child; no shipped class file has one, so model stays 0 and no object shadow is made.

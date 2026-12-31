@@ -8,6 +8,7 @@ struct PathKey;  // path.cpp: time, position, rotation (0x20)
 
 // A named path (0x18).
 // Path lookup needs an exact name. A lowercase loop substring in any path name starts the client looping.
+// RecPath::count: keys in this path (swapped on load); the follower steps through them and stops at the last.
 struct RecPath {
     char name[0x10];  // offset 0x0
     s32 count;        // offset 0x10
@@ -17,6 +18,7 @@ struct RecPath {
 
 // A loaded path file: the path count, then the paths.
 struct PathFile {
+    // Paths in the file (swapped on load); name and index lookups stop there.
     s32 count;         // offset 0x0
     // Variable-length path table in the resource. The follower starts on entry zero when the file has any paths.
     RecPath paths[1];  // offset 0x4
