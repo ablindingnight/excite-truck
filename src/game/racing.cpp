@@ -314,8 +314,10 @@ RacingOverlay::~RacingOverlay(void) {
     arrowsArt = 0;
 }
 
-// Request racing camera 0x17 while the time window below holds (useStartCamera picks which window). useStartCamera
-// is only ever 0, so the second window is the one used, and only while bit 0x20 of the truck's raceFlags is clear.
+// Unused: a RacingOverlay is never a view's next overlay (every event type has the arena bit 0x200, so the active
+// overlay is ArenaOverlay, which has no ChooseCamera). Request racing camera 0x17 while the time window below holds
+// (useStartCamera picks which window). useStartCamera is only ever 0, so the second window is the one used, and only
+// while bit 0x20 of the truck's raceFlags is clear.
 void RacingOverlay::ChooseCamera(void) {
     if (useStartCamera) {
         if (gRaceInfo->time - gRaceInfo->info->start < kRaceStartLeadTime - 0.25f) {
@@ -464,7 +466,7 @@ void RacingOverlay::UpdateLapInfo(void) {
 
 // Per-frame overlay draw. gRaceInfo->flags bits pick the parts: 1 lap counter, 2 place, 8 heat gauge (engine-heat
 // events), 0x10 damage bar, 0x20 hit bars, 0x40 lap panel, 0x200 wrong way, 0x400 reset, 0x1000 map or progress,
-// 0x2000 standings, 0x4000 score.
+// 0x2000 standings, 0x4000 score. No mode's overlay flags have 0x10, 0x20 or 0x2000, so those parts never draw.
 void RacingOverlay::Draw(void) {
     if (!gRaceInfo->flags) {
         return;

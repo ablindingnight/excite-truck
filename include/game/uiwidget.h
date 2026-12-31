@@ -1297,7 +1297,8 @@ public:
     virtual void Update(void);
     void UpdateRows(void);
     void ScrollRows(int delta);
-    // The rows' source list (a CycleList), from the constructor; the destructor drops it.
+    // Unused: no US layout has a button list (kind 44). The rows' source list (a CycleList), from the constructor;
+    // the destructor drops it.
     CycleList* list;       // 0x244
     // Unused: no US layout has a button list (kind 44). uifnt.gtx: rows are drawn in it, spaced by its height + 5.
     GTextFont* font;             // 0x248

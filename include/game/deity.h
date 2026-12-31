@@ -33,8 +33,8 @@ struct DState {
     u32 flags;   // offset 0x0
     // One-based race order. Reset uses the starting position and the sort writes each car's new place.
     s32 place;   // offset 0x4
-    s32 score;   // offset 0x8, the overlay lists it when flags & 1
-    f32 time;    // offset 0xC, the overlay lists it when flags & 2
+    s32 score;   // offset 0x8, the overlay lists it when flags & 1 (never set, so never shown)
+    f32 time;    // offset 0xC, the overlay lists it when flags & 2 (never set, so never shown)
     // The finish test uses total laps plus one. A backward crossing can reduce lap but never below zero.
     s32 lap;     // offset 0x10
     // Physics time since finishTime. Used for the five-second lap panel test. IsTimedLap always returns zero.

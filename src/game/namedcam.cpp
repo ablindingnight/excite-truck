@@ -417,8 +417,8 @@ static inline void DropBehind(CamRec* camera, int slot, ValMatrix* frame) {
 }
 
 // Camera for slot `slot` in the chase modes: behind and above the car, swinging round with the
-// transition and pitched by the car's climb, blended from the slot's camera; the tips camera once the
-// race is over.
+// transition and pitched by the car's climb, blended from the slot's camera; the tips camera from 4 s
+// after the race is done (IsArenaOver).
 void CalculateNamedCameraBlend(CamRec* camera, int slot) {
     ValMatrix blend;
     ValMatrix frame;

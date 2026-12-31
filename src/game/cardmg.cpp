@@ -818,7 +818,8 @@ static inline f32 UnpackDent(u32 b, f32 span, f32 lo, f32 hi) {
     return -In(20.0f) + t * span;
 }
 
-// Restores the damage state saved by SaveDamageState.
+// Restores a damage snapshot (SaveDamageState's layout). The car's own snapshots keep the reset values: rivals are
+// off, so SaveDamageState never runs.
 void RestoreDamageState(CarBody* car, const CarState* q) {
     f32 h = q->damage;
     car->damage = h;
@@ -839,7 +840,8 @@ void RestoreDamageState(CarBody* car, const CarState* q) {
     car->broken_parts = q->broken_parts;
 }
 
-// Saves the damage state (dents packed to bytes, part states) into a snapshot.
+// Unused: only CarBody::PostRace calls it, for a state_block, and there is none (rivals off). Saves the damage state
+// (dents packed to bytes, part states) into a snapshot.
 void SaveDamageState(CarBody* car, CarState* q) {
     q->damage = car->damage;
     q->min_damage = car->min_damage;

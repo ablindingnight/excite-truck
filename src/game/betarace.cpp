@@ -944,7 +944,8 @@ struct Puddle {
     ValVec3 pos;  // offset 0x0
     // Radius: a grounded car inside it, while its meter counts full, has its engine heat lowered.
     f32 r;   // offset 0xC
-    // Always zero in US races. No puddles.val ships, so DrawGround skips the circles added by waterpool.
+    // Unused: no puddle is made in the US (no puddles.val or water3d.val ships). 1 for puddles.val's, which
+    // DrawGround draws; 0 for AddBetaRacePuddle's (waterpool).
     u8 from_file;  // offset 0x10
 };
 
@@ -2368,7 +2369,8 @@ void AwardBetaCar(int id, int kind, f32 v) {
     }
 }
 
-// During turbo, PreStep requests stunt reentry when no tracker reports active turbo.
+// During turbo, PreStep requests stunt reentry when no tracker reports a total: only CloseCallTracker's can be
+// nonzero, its flag for a tree hit in turbo.
 // The test also returns zero without a master.
 s32 GetBetaMeterTotal(int id) {
     BetaMaster* master = gBetaMaster;
@@ -3931,7 +3933,7 @@ inline void BetaMaster::b2Body(SurfBody* event, int car) {
     }
 }
 
-// Ignores the impulse. The meter test gates pickups and surface 's' triggers landing checks.
+// Ignores the impulse. The meter test gates pickups, and surface 's' (a tree hit) runs the trackers' tree-hit Land.
 inline void BetaMaster::Hit(SurfBody* event, int car, const RVec3* unused_impulse) { b2Body(event, car); }
 
 namespace {

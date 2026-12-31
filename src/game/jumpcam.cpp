@@ -1,5 +1,6 @@
 // JumpCam: jump points read from the event's jump file; when the local
 // player launches off one, the camera switches to a jump view with heart/whoosh sounds.
+// No shipped event has a "jump_file", so no point loads: the jump view, its slow motion and heartbeat never run.
 // Talks to: cammgr, phystask, ground, sound, options.
 #include "game/menumus.h"
 #include "game/vidsetup.h"
@@ -124,6 +125,7 @@ void LoadJumpCameraData(void) {
     }
 }
 
+// Unused: UpdateJumpCams calls it only with jump points, and none load (no "jump_file" ships).
 // One racer's jump view (one view, player car only): starts (whoosh) when the car, within 1 s of a jump point, is in
 // the air over 1.0 up; holds slow motion and the heartbeat until 2+ wheels are down after 1 s, or 3 s, counting
 // from the last frame at the jump point.

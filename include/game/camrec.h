@@ -104,7 +104,8 @@ struct CamRec {
     // The target car's draw frame: its mtx moved by offset, taken at each camera update before the mode runs.
     ValMatrix carFrame;   // offset 0xC0
     ValMatrix trailPose;  // offset 0xF0, trails the car (chase cameras)
-    // Sound listener velocity: the car's each update; blimp, TV and saved pose zero it, overhead its y; chase reads it.
+    // Sound listener velocity: the car's each update; blimp, TV (never runs) and saved pose zero it, overhead its y;
+    // chase reads it.
     ValVec3 vel;        // offset 0x120
     // Target car velocity, copied each camera update; chase cameras use its speed and direction (TV shake never runs).
     ValVec3 carVel;     // offset 0x12C

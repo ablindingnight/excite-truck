@@ -386,8 +386,8 @@ void RegisterCarBodyTunables(void) {
     firstTime = false;
 }
 
-// CarBody::PostRace fades the state colours after a random delay,
-// subtracting a separate random offset from the state time.
+// Unused: rivals are off, so no car has a state_block. CarBody::PostRace would fade the state colours after a random
+// delay, subtracting a separate random offset from the state time.
 void FadePostRaceCarState(CarStateBlock* state) {
     f32 fade_delay = GetRandomFloatInRange(4, 0.6f, 0.85f);
     f32 fade_offset = GetRandomFloatInRange(4, 0.05f, 0.25f);
@@ -863,6 +863,7 @@ void CarBody::ResetBody(void) {
 
 // After the race (PostRacePhobs), saves the car's state and damage into its state_block, if any; in post-race mode 2,
 // a non-'PCAR' car without def.flags 4 then has the block faded (FadePostRaceCarState) and copied back into state.
+// Does nothing: state_block is always 0, as rivals are off (gRivalsEnabled has no writer).
 void CarBody::PostRace(void) {
     if (state_block) {
         SaveDamageState(this, &state);
@@ -2434,6 +2435,7 @@ void CarBody::StartSpinout(void) { spinout_time_left = 4.0f; }
 
 // Re-applies the tuned body setup (mass, inertia, elements, gearing) after a change.
 void CarBody::ApplySetup(void) {
+    // Unused: state_block is always 0 (rivals off).
     if (state_block) {
         CopyCarStateBlock(state_block, &state);
         RestoreDamageState(this, &state);

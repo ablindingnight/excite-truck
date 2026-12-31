@@ -715,7 +715,9 @@ void MenuDoDemo(void) {
                     MemCardSystemSave();
                     break;
                 case 11: {
-                    // Quick single-player race using the active profile slot and last controller.
+                    // Unused: only main_2.lyt's DEBUG TRACK button ("action", group 20) returns 11, and
+                    // SetUpMainMenu hides it. Quick single-player race using the active profile slot and last
+                    // controller.
                     FlagGuard guard;
                     SetPlayerName(IdentGetDefaultName(0), 0);
                     LeagueSetPlayerCount(1);

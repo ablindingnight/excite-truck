@@ -92,7 +92,8 @@ void EndRecordingOnTick(void) {
     gScriptMovieArmed = 0;
 }
 
-// Unused because the menu pad lacks T for debug replay. Would select the recording indicator or clip labels.
+// Debug replay only (RunDebugReplay). No button opens it in a replay (the menu keys lack 'T'), but a 'T' from the
+// race's game keys, still queued when the race ends, can. Selects the recording indicator or clip labels.
 int IsScriptRecording(void) { return gCamScriptRecording; }
 
 // UpdateCameraMode records at most two camera poses and fields of view with their ticks. The first must be

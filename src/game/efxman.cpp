@@ -76,6 +76,7 @@ struct EfxGlobals {
 
 
 
+// Always 0: LoadAllEffects sets it from view 0's mode, which stays 0 (world.cpp GetWorldViewMode).
 u8 gEfxSecondaryPassEnabled;
 s32 gEfxCallbackCount;      // callback count
 EfxInfo* gEfxCarTable;
@@ -220,7 +221,8 @@ void UpdateAllEfx(void) {
     OnEfxSystemsUpdated();
 }
 
-// Skid marks are drawn in both modes (mode 1 only with the second pass on); the rest only in the other mode.
+// Skid marks are drawn in both modes (mode 1 only with the second pass on, which it never is); the rest only in the
+// other mode.
 void DrawTrackObjectEffects(int mode) {
     if (mode == 1) {
         if (gEfxSecondaryPassEnabled) {
@@ -243,7 +245,7 @@ void DrawRaceGroundMarkings(int) {
     GetGameMode()->DrawGround();
 }
 
-// Draws each effect subsystem; in mode 1 nothing is drawn unless the second pass is enabled.
+// Draws each effect subsystem; in mode 1 nothing is drawn unless the second pass is enabled (it never is).
 void DrawAllEfx(int mode) {
     if (mode != 1 || gEfxSecondaryPassEnabled) {
         DrawCarLightEffects(mode);

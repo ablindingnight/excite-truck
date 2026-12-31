@@ -32,7 +32,8 @@ struct StatePacket {
     // One CamView per world view slot: the camera pose, projection and what it follows, for drawing the world.
     CamView views[kWorldViewSlots];          // offset 0x4
     s32 cams[kWorldViewSlots];               // offset 0x384: the car of each view
-    // Views this frame: the player view count while a replay records in a split camera mode, else 1; loops use it.
+    // Views this frame: the player view count in a race (recording is on in every race), else 1: in a replay, a
+    // single-view camera mode or packet playback. Loops use it.
     s32 numViews;              // offset 0x394
     // Snapshot of the physics message serial. A change resets world state before animation and car updates.
     s32 serial;                // offset 0x398
@@ -48,7 +49,8 @@ struct StatePacket {
     s32 fade;                  // offset 0xDB0: the screen fade (GetWorldFadeAlpha)
     // All 75 physics weights are installed before drawing each world view, even before the arena-over view test.
     f32 morph_weights[75];     // offset 0xDB4
-    // Message queue dispatched after effects and track models update, immediately before the separate event queue.
+    // Message queue, the last physics tick's only (each tick clears it): dispatched after effects and track models
+    // update, immediately before the separate event queue.
     EventQueue msgs;           // offset 0xEE0
     // Packing clears the source size immediately after copying. The world dispatches these events before updating wind.
     EventQueue events;         // offset 0x1EE4

@@ -496,7 +496,7 @@ void UpdateFireEffects(void) {
 void SpawnBigRing(const ValMatrix* frame, f32 radius) { gBigRingMan->Spawn(frame, radius); }
 
 // Emits a torch fire particle and a large fire smoke puff at the position, moving up at 1. ZoneMaster::MarkHitGates
-// calls it for both ends of each hit gate that is not a ring.
+// calls it for both ends of each "hit" gate (a gate near the camera, not one the truck touched) that is not a ring.
 void SpawnFireAt(const ValVec3* pos) {
     RVec3 velocity(0.0f, 1.0f, 0.0f);
     EmitParticles(gZoneGateFire, pos, &velocity);

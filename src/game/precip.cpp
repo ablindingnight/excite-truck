@@ -131,6 +131,7 @@ public:
     void Update(void);
     void Draw(void);
 
+    // Unused: the cloud's points (count of them), made by the constructor; Reset scatters them.
     RVec3* pts;         // offset 0x0
     // Unused: the node's "max": how many points.
     s32 count;        // offset 0x4
@@ -150,7 +151,8 @@ public:
     u32 color;        // offset 0x34
     // Unused: "density": the fog at the center, falling to 0 at rad.
     f32 density;      // offset 0x38
-    f32 fogDensity;   // offset 0x3C, the fog density set by the last Update
+    // Unused: the fog density set by the last Update.
+    f32 fogDensity;   // offset 0x3C
 };
 
 const char* gSnowQuadTexName = "snowquad.tex";

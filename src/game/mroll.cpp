@@ -276,7 +276,8 @@ struct StatPanel {
     // Only bars[3] is put on screen ("#stat_custom_4"); the other rows show numbers.
     StatBar bars[5];       // offset 0x2C
     char text[5][0x64];    // offset 0xF4
-    // Set by SetFlag, never read.
+    // Set by SetFlag (MenuDoRollCall's argument). StatBar::Draw reads it through the pointer SetPanelCar passes:
+    // nonzero draws the smaller captions.
     u8 smallCaptions;      // offset 0x2E8
 
     StatPanel(void);

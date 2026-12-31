@@ -1,11 +1,12 @@
 // Main game loop ("gameloop" in log strings). gamedo.cpp calls RunRace for every race alike (career, challenge, Versus,
-// single race, tutorial); they differ in race rules (a GameMode class), views (Versus: one per player, split screen)
+// tutorial); they differ in race rules (a GameMode class), views (Versus: one per player, split screen)
 // and the tutorial's pause and quit checks. An attempt restarts physics from black, runs frames, fills the standings,
 // keeps or drops awards; Retry or Replay may follow (replay.cpp). Screen mode: a gGameModeTable row: draws, takes keys.
 // 1. Each frame, each player's view asks cammgr for camera mode 4, the only racing camera (a chase camera), unless
 //    SetRacingCamera set another for this frame (loading tips, start, finish); with one player a crash orbits (mode 5).
-// 2. UpdateWorld runs the physics ticks due (1/59.94 s each, at most 8: driving input, AI, race rules; paused, one runs
-//    for drivers only), then packs the state, placing cameras and sound listener. Then the screen mode's update hook.
+// 2. UpdateWorld runs the physics ticks due (1/59.94 s each, at most 8: driving input, AI, race rules; paused, one
+//    still runs but moves nothing and reads no input), then packs the state, placing cameras and sound listener.
+//    Then the screen mode's update hook.
 // 3. HOME pauses, a lost controller opens its menu, camera and d-pad presses are handled, and HandleGameKey offers each
 //    key to the popup, the screen mode's key hook, then the shared keys. Escape, controller and sound menus pause.
 // 4. Frames stop at race state 3 (the results menu or tutorial ended the race and it faded out) or on the escape
@@ -801,9 +802,9 @@ int HandleCameraKey(int player, int key, s32* cam) {
 // Offers unhandled keys to player one's camera. Pad keys here select no view. Cycling uses a separate path.
 int HandlePlayer1CameraKey(int key, s32* cam) { return HandleCameraKey(0, key, cam); }
 
-// Runs a race: the inner loop repeats while a retry is chosen, then a chosen replay is run, and the outer loop
-// repeats while the replay's menu asked for a restart. The listener gets Begin once, End after each run and Finish at
-// the end.
+// Runs a race: the inner loop repeats while a retry is chosen, then a chosen replay is run (once: TakeReplayRequest is
+// never true), and the outer loop repeats while the replay's menu asked for a restart. The listener gets Begin once,
+// End after each run and Finish at the end.
 void RunRace(RaceSetup* setup, GameListener* listener) {
     int terrEdit = IsTerrainEditMode();  // terrpick: start in the terrain editor (always 0)
     RaceStandings result;

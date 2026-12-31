@@ -52,7 +52,7 @@ public:
     virtual void Award(f32 v, CarBody* rc, int kind) {}  // 0x2C
     // Unused base hook. Eight trackers inherit Tracker's empty Start. DriftTracker tests sliding if it has sound.
     virtual void Start(const CarBody* rc) {}         // 0x30
-    // Takes no action on landing for trackers other than CloseCallTracker, which has its own landing hook.
+    // Run on each tree hit (BetaMaster::b2Body, surface 's'), not a landing; only CloseCallTracker acts on it.
     virtual void Land(const CarBody* rc) {}          // 0x34
     // Unused zero result. TrackerArray tests its children's totals for any nonzero value, and Tracker overrides this.
     virtual s32 Total(void) const { return 0; }         // 0x38

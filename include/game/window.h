@@ -131,7 +131,8 @@ public:
 // window.cpp's functions, as it defines them.
 
 void SuppressKeySound(void);
-// One-line wrappers the game keeps; each calls Window::MoveMenuCursor.
+// Unused: only SpinText::HandleKey calls these (no spin control ships). One-line wrappers the game keeps; each calls
+// Window::MoveMenuCursor.
 void MoveMenuLeft(Window* win);
 void MoveMenuRight(Window* win);
 void MoveMenuUp(Window* win);

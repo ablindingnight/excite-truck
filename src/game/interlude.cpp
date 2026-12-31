@@ -342,7 +342,8 @@ struct AIOrder {
 struct PlayerState {
     // Unused: the camera move playing now (playback state).
     CamPlay play;  // offset 0x0
-    ValMatrix prev;  // offset 0x68: the pose blended from
+    // Unused: the pose a blend starts from, saved on frames without one.
+    ValMatrix prev;  // offset 0x68
     // Unused: the fov a blend starts from, saved on frames without one.
     f32 prevFov;   // offset 0x98
 };

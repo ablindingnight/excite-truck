@@ -148,7 +148,7 @@ public:
     }
     // Returns zero in the unused slot immediately before UsesStuckTimer.
     virtual int vfD8(void) { return 0; }
-    // Enables the race director's UpdateStuck call for this mode.
+    // Enables the race director's UpdateStuck call for this mode. 1 in every mode (BetaMaster's override is 1 too).
     virtual int UsesStuckTimer(void) { return 1; }
     // Leaves the stuck byte alone and asks the hybrid driver to check distance travelled instead.
     virtual int CheckCarStuck(int car, u8* out) { return 0; }

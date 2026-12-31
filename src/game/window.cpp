@@ -426,8 +426,9 @@ void Window::MenuCursorPrev(void) {
     menuCur = menu[next].id;
 }
 
-// Spatial cursor move: only entries more than 10 units away along the chosen axis count, scored by that distance plus
-// 300 per unit of sideways offset past 10, and the lowest score wins.
+// Unused: reached only from SpinText::HandleKey (no spin control ships). Spatial cursor move: only entries more than
+// 10 units away along the chosen axis count, scored by that distance plus 300 per unit of sideways offset past 10,
+// and the lowest score wins.
 void Window::MoveMenuCursor(int horizontal, int positive) {
     int n;
     int i;

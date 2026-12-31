@@ -1,5 +1,6 @@
 // AI catch-up: reads catchup.val per league difficulty (begin_t, effect_t,
-// speed_factor, compare_car_pct), blends it by AI strength, and every eighth frame measures the gap
+// speed_factor, compare_car_pct), blends it by AI strength (always 0: the first level's values), and every eighth
+// frame measures the gap
 // between player zero and the selected comparison car to derive a speed factor.
 // Talks to: aiskill, deity (positions), phystask, aidriver.
 #include <string.h>
@@ -112,8 +113,9 @@ void UpdateCatchupValue(void) {
 }
 
 // Loads the three levels and blends their four settings between level lvl and the next by frac, both from the race
-// options' AI strength. The comparison place counts from the back (1 is the last car): compare rounded and raised to
-// at least 1, then capped at n - 1 (the cap wins). The speed factor is capped at 1.
+// options' AI strength (always 0: lvl 0, frac 0, so the first level's settings). The comparison place counts from
+// the back (1 is the last car): compare rounded and raised to at least 1, then capped at n - 1 (the cap wins). The
+// speed factor is capped at 1.
 void CalculateCatchupValues(s32 n) {
     Catchup tbl[3];
     s32 lvl;

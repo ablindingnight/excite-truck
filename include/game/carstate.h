@@ -12,20 +12,22 @@ struct CarFlags {
     u8 f[18];  // part states (joints[0..16].state)
 };
 
-// CarBody's damage snapshot. Holds damage values, packed dents, joint states
-// and the broken parts value for saving and restoring the car.
+// CarBody's damage snapshot. Holds damage values, packed dents, joint states and the broken parts value for saving
+// and restoring the car. Restores run, but only rivals (off) save one, so it keeps CarStateReset's values.
 struct CarState {
     // Dent goals a restore gives back, a byte per axis, -20 to +20 in; stays 0x80, as only rivals (off) save them.
     CarColors col;   // offset 0x0
     // Damage a restore gives back: stays 0, since only the rivals' (off) vehicle blocks would save or fade it.
     f32 damage;      // offset 0x290
-    // Floor on damage when the car's colors fade toward neutral. Damage snapshots save and restore this floor.
+    // Floor on damage when the car's colors fade toward neutral (only rivals, off, fade). Restores give back the
+    // reset 0.
     f32 min_damage;  // offset 0x294
     // Damage state a restore gives back: stays 0, as only the rivals' (off) vehicle blocks would save it.
     s32 damage_state;        // offset 0x298
-    // Broken part bits saved and restored separately from the individual joint flags.
+    // Broken part bits restored separately from the individual joint flags: the reset 0, as only rivals (off) save.
     s32 broken_parts;        // offset 0x29C
-    // Save and restore use the first 17 bytes for joint states. The fade clears all 18.
+    // Save and restore use the first 17 bytes for joint states (restores give back the reset 0: only rivals, off,
+    // save). The fade, which never runs, clears all 18.
     CarFlags flags;  // offset 0x2A0
 };
 

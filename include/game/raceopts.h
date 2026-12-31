@@ -14,7 +14,8 @@ struct RaceOpts {
     u32 type;        // offset 0x4: the event type (0x180302, 0x180304, ...; bit 0x200 = arena)
     // The run's difficulty level (RunSinglePlayerEvent; 0 after a clear); difficulty, time limits, high scores use it.
     s32 difficulty;  // offset 0x8
-    s32 level;       // offset 0xC: the AI strength level (aiskill, catchupval)
+    // The AI strength level (aiskill, catchupval). Always 0: RunSinglePlayerEvent, the only race setup, clears it.
+    s32 level;       // offset 0xC
     u32 flags;       // offset 0x10: 2 = mirror mode (set by gamedo with "Enabling Mirror Mode!!"; IsMirrorMode)
 };
 

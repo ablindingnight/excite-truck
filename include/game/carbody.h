@@ -174,7 +174,9 @@ struct CarDrawState : public AnimSlot {
     // FillDrawState leaves the fuel sample at zero. The fuel gauge reads it only when it has a bone.
     f32 fuel;                 // offset 0x2B8
     u8 pad2BC[0x2C0 - 0x2BC];
-    u32 raceFlags;            // offset 0x2C0: bits 0x10/0x20 read by overlay/racing
+    // The controller's Flags() (springcar): 0x20 the player's driver is in control, 0x10 can_progress clear, 0x100
+    // gHideHybridRider, 4 no active driver. Bits 0x10/0x20 read by overlay/racing, 0x100 by carmodel.
+    u32 raceFlags;            // offset 0x2C0
     // Positive overheat time selects the alternate temperature arc even outside the high-heat blink interval.
     f32 overheat;             // offset 0x2C4
     f32 lapDist;              // offset 0x2C8: distance along this lap
@@ -280,7 +282,8 @@ public:
     DeityBlob* src;              // offset 0x270
     Respawn block;               // offset 0x274: where the car starts
     PlayerLook look;             // offset 0x2C4: the player's tuning factors (camdefs sets the defaults)
-    // Vehicle state pointer. Null on a lookup miss or with rivals off. PostRace stores state and may fade its colors.
+    // Vehicle state pointer. Null on a lookup miss or with rivals off, and rivals are never on, so always null. With
+    // one, PostRace would store state and could fade its colors.
     CarStateBlock* state_block;                    // offset 0x328
     CarSetup setupA;             // offset 0x32C, the tuned setup
     // Copy of the tuned setupA, made by Init; SetScale rebuilds setupA from it, but the scale is always 1.

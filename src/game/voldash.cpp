@@ -73,7 +73,8 @@ void IncreaseVolumeDashValue(int row) {
 }
 
 // Steps row down: row 0 lowers gVolumeDashMusicVolume by 0.1f (not below 0.0f) and applies it with SetRaceMusicVolume,
-// row 1 lowers gVolumeDashEffectsVolume the same way but does not apply it, row 4 calls PrevEditMode.
+// row 1 lowers gVolumeDashEffectsVolume the same way but does not apply it, row 4 would call PrevEditMode (never:
+// the selection wraps over rows 0 to 2).
 void DecreaseVolumeDashValue(int row) {
     switch (row) {
     case 0:
@@ -348,7 +349,7 @@ int HandleVolumeDashKey(int key) {
         DecreaseVolumeDashValue(gVolumeDashSelection);
         break;
     case kKeyRight:
-        // Right raises a volume or cycles the edit mode. A volume at its limit gets no arrow flash.
+        // Right raises a volume (row 4's edit mode cycle is never reached). A volume at its limit gets no arrow flash.
         switch (gVolumeDashSelection) {
         case 0:
             if (gVolumeDashMusicVolume < 1.0f) {

@@ -417,8 +417,8 @@ void ApplyNextPhysicsMode(void) {
     gPhysicsState = kPhysRunning;
 }
 
-// One step of the state machine: applies a queued controller swap, then acts by gPhysicsState (init, run ticks, apply
-// the next mode, post-race, end), then does any pending race end and post-race work.
+// One step of the state machine: applies a queued controller swap (none is ever queued), then acts by gPhysicsState
+// (init, run ticks, apply the next mode, post-race, end), then does any pending race end and post-race work.
 void UpdatePhysicsState(void) {
     fn_802E4C14(1);
     if (gPendingControllerSwap.set) {

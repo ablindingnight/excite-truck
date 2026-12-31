@@ -282,6 +282,7 @@ if (gamePad || dbrk || IsDigitalBinding(bb)) {
     f32 k = 4.0f * dt;
     lookInput += Clamp(v - lookInput, -k, k);
     lookBackHeld = IsBindingPressed(&lookBackButton);
+    // Never true: mirror_control is never bound (controls.cpp).
     if (IsBindingPressed(&mirrorControlButton)) {
         lookBackHeld = 1;
     }
@@ -722,7 +723,7 @@ void PhysDriver::SetThrottle(f32 throttle_input) {
 }
 
 // Post one event per just-pressed button: 0 view, 1 car info, 2 race info, 3 mirror, 4 d-pad (with its direction
-// index).
+// index). Only 0 and 4 are posted: car_info, race_info and mirror_control are never bound (controls.cpp).
 void PhysDriver::Buttons(void) {
     if (IsBindingJustPressed(&raceInfoButton)) {
         PostPlayerButtonEvent(player, 2, 0);

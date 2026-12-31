@@ -8,7 +8,7 @@
 struct WheelSetup {
     // Subtracted from wheel radius for the preview and suspension positions. Resizing scales it from setupB.
     f32 rideHeight;      // offset 0x0
-    // Spring rate, N/m: 400 lbf/in front and 250 rear, times the axle's "spring_factor" and the tweak spring factor.
+    // Spring rate, N/m: 400 lbf/in front and 250 rear, times Chassis "spring_factor" and the tweak spring factor.
     f32 spring;          // offset 0x4
     // Bump damping, N s/m: 130 lbf s/ft, times Chassis "bump_factor" (else shock_factor) and the tweak bump factor.
     f32 bump;            // offset 0x8

@@ -150,7 +150,8 @@ f32 InterpolateFloatValue(ValueNode* node, const char* key, int lvl, f32 frac) {
 
 
 // When node has easy_skill_range, sets out to skill_range (x) and speed_factor (y), each blended from its easy_,
-// medium_ and hard_ keys by race_opts->level (ParseAIStrength); returns whether it had it. table is unused.
+// medium_ and hard_ keys by race_opts->level (ParseAIStrength; the level is always 0, so the easy_ values); returns
+// whether it had it. table is unused.
 int GetSkillRangeValues(V2* out, ValueNode* node, RaceOpts* race_opts, const char* table) {
     int r = node->Has("easy_skill_range");
     if (r) {
@@ -163,8 +164,9 @@ int GetSkillRangeValues(V2* out, ValueNode* node, RaceOpts* race_opts, const cha
     return r;
 }
 
-// Returns key's easy_/medium_/hard_ values blended by race_opts->level, or 0 when node has none of them; with only
-// some of them GamePanic (naming table) halts the game. CalculateSkillTableValues reads srd and sfd.
+// Returns key's easy_/medium_/hard_ values blended by race_opts->level (always 0: the easy_ value), or 0 when node has
+// none of them; with only some of them GamePanic (naming table) halts the game. CalculateSkillTableValues reads srd
+// and sfd.
 f32 GetSkillTableValue(ValueNode* node, const char* key, const char* table, RaceOpts* race_opts) {
     f32 v = 0.0f;
     if (CheckHasKey(node, key)) {

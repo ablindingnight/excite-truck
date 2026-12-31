@@ -1,5 +1,6 @@
 // Per-vehicle state blocks: a 164-entry colour table that fades back to neutral, a damage state and a
-// flag block, looked up by vehicle id. Called by: carbody, cardmg, fwd1ea4b4.
+// flag block, looked up by vehicle id. Rivals stay off (gRivalsEnabled has no writer), so CarBody::Init drops the
+// block it finds: nothing stores, fades or copies one. Called by: carbody, cardmg, fwd1ea4b4.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -83,9 +84,9 @@ u8 LerpColorByte(u32 from, u32 to, f32 t) {
     return MIN(channel, 255);
 }
 
-// Takes dt off the damage (not below min_damage) and moves every colour entry toward neutral (bytes 0 to 2 toward
-// 0x80, byte 3 toward 0) by the fraction 1 - new damage / max(old damage, 0.001); clears the damage state and the 18
-// flags.
+// Unused: rivals are off, so no car keeps a block. Takes dt off the damage (not below min_damage) and moves every
+// colour entry toward neutral (bytes 0 to 2 toward 0x80, byte 3 toward 0) by the fraction
+// 1 - new damage / max(old damage, 0.001); clears the damage state and the 18 flags.
 void FadeCarStateColors(CarStateBlock* state, f32 dt) {
     CarState* s;
     int i;
@@ -108,7 +109,8 @@ void FadeCarStateColors(CarStateBlock* state, f32 dt) {
     }
 }
 
-// Copies the colours, damage, minimum damage, damage state, broken parts and flags out of the block.
+// Unused: rivals are off, so no car keeps a block. Copies the colours, damage, minimum damage, damage state, broken
+// parts and flags out of the block.
 void CopyCarStateBlock(const CarStateBlock* block, CarState* out) {
     out->col = block->state.col;
     out->damage = block->state.damage;
@@ -118,7 +120,7 @@ void CopyCarStateBlock(const CarStateBlock* block, CarState* out) {
     out->flags = block->state.flags;
 }
 
-// Stores the same fields into the block.
+// Unused: rivals are off, so no car keeps a block. Stores the same fields into the block.
 void StoreCarState(CarStateBlock* state, const CarState* in) {
     state->state.col = in->col;
     state->state.damage = in->damage;
