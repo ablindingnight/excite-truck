@@ -41,9 +41,13 @@ public:
         }
         return GetTrackFriendlyName(GetTrack(e->track)->name);
     }
+    // Unused contest name query. Reads the event node's internal name key through the stored event id.
     const char* Name(void) const { return GetEvent(event)->node->GetValue("name"); }
+    // Unused type lookup. Returns the event type table's internal name for this contest's event.
     const char* TypeName(void) const { return GetEventTypeName(GetEvent(event)->type); }
+    // Unused display-name query. Looks up display_name by event type, independently of the contest's friendly name.
     const char* TypeDisplayName(void) const { return GetEventTypeDisplayName(GetEvent(event)->type); }
+    // Fetches friendly_name directly from the contest's event node without a track-name fallback.
     const char* FriendlyName(void) const { return GetEvent(event)->node->GetValue("friendly_name"); }
     int Best(void) const { return best; }
     // Returns the grade of the saved best score, or -1 if there is no best score.
@@ -53,7 +57,9 @@ public:
         }
         return -1;
     }
+    // Returns the index of the first nonnegative threshold the score meets, or -1 if none qualifies.
     int GradeOf(int score) { return grades.Find(score); }
+    // Unused threshold query. Indexes the contest's grade table directly and can return -1 for an unset grade.
     int Threshold(int grade) { return grades.GetThreshold(grade); }
     int EventId(void) { return event; }
     int Difficulty(void) { return difficulty; }

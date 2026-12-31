@@ -7,6 +7,7 @@
 // and read its position as a fraction.
 class OptionValue {
 public:
+    // Leaves the option's backing value alone. No spin control is built in the shipped menus.
     virtual ~OptionValue(void) {}
     virtual void GetPtr(void** p, int* size) = 0;
     virtual void Format(char* buf, int size) = 0;

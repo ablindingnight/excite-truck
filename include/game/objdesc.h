@@ -46,6 +46,7 @@ public:
 
     ObjDesc(void);
     ObjDesc(int);  // inline, defined in trackobj.cpp
+    // Does not follow the sibling or next links on destruction. The two list walkers delete the descriptions.
     virtual ~ObjDesc(void) {}
     virtual void Read(PlacedObj* placed_obj, ValueNode* node);
     virtual void Create(const PlacedObj* o) = 0;

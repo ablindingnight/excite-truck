@@ -12,6 +12,7 @@ struct ObjTeleport {
         valid = 0;
         radius = 80.0f;
     }
+    // Does no per-target cleanup when the ring challenge discards its teleport array.
     ~ObjTeleport(void) {}
     // Teleport frame. Ground placement uses its horizontal heading, while ring respawn scales the full Z axis.
     ValMatrix mtx;  // offset 0x0

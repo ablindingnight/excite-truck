@@ -16,7 +16,9 @@ struct MixerCaps {
 // SoundManager uses this interface to create voices, set listeners and manage samples.
 class Mixer {
 public:
+    // Does no mixer registration or device setup. The mixer list is populated outside this constructor.
     Mixer(void) {}
+    // Adds no device shutdown when the mixer list deletes an entry.
     virtual ~Mixer(void) {}
     virtual const char* Name(void) = 0;
     virtual MixerCaps* Caps(void) = 0;
@@ -26,9 +28,12 @@ public:
     virtual void SetListeners(void* listeners) = 0;
     virtual void End(void) = 0;
     virtual void StopAll(void);
+    // Null mixer fallback that ignores the sample file. The shipped mixer setting sends racesnd.res to VoiceSoundMixer.
     virtual void LoadSamples(const char* name) {}
     virtual void CacheSample(const char* package, const char* sample);
+    // Null mixer fallback that ignores the package name. The shipped mixer setting selects VoiceSoundMixer.
     virtual void LoadPackage(const char* a) {}
+    // Null mixer fallback that frees no samples. The shipped mixer setting uses VoiceSoundMixer's release instead.
     virtual void ReleaseSamples(void) {}
     virtual void vf3C(void);
     virtual void vf40(void);

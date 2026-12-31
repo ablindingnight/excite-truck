@@ -10,6 +10,7 @@
 // zeroes it so the solver's fourth lanes are deterministic.
 struct MVec4 : ValVec3 {
 #ifdef __MWERKS__
+    // Leaves all four lanes unset for local Wii vectors. The PC constructor initializes w to zero.
     MVec4(void) {}
 #else
     MVec4(void) { w = 0.0f; }
@@ -30,7 +31,9 @@ struct MVec4 : ValVec3 {
         z = z_;
         w = w_;
     }
+    // Assigns a temporary built from x, y and z. Its fourth lane is unset on Wii and zero on PC.
     MVec4& operator=(const ValVec3& v) { return *this = MVec4(v.x, v.y, v.z); }  // w as in the constructor
+    // Returns a const FloatVal containing a copy of w, so conversions leave the vector unchanged.
     const FloatVal W(void) const { return FloatVal(w); }
     f32 w;
 };

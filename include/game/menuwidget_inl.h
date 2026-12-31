@@ -15,10 +15,13 @@ inline int MenuWidgetBase::IsSelectedForKeyChannel(void) const {
     return selected != 0 && id == GetLastKeyChannel();
 }
 
+// Allows every row to confirm, so the two row types leave the decision to the list's active flag.
 inline int MenuWidgetBase::IsConfirmable(void) { return 1; }
 
+// Allows a left step even at the first choice unless the provider supplies a lower limit.
 inline int MenuWidget::HasPrevious(void) { return 1; }
 
+// Allows a right step without testing the choice count. Bounded providers override this at the last item.
 inline int MenuWidget::HasNext(void) { return 1; }
 
 #endif

@@ -22,6 +22,7 @@ void ResolveLocString(LocString* localized);  // fetches the text again
 
 extern u32 gLocaleVersion;  // localisation version (locale.cpp)
 
+// Unused explicit refresh. Looks up the key again and falls back to the key itself on a miss.
 inline void LocString::Refresh(void) { ResolveLocString(this); }
 
 // Returns the cached text, looked up again if the locale version changed. A miss gives the key and is retried.

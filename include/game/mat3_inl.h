@@ -10,10 +10,13 @@
 
 #include "game/dot.h"
 
+// Sets the matrix to an X rotation by angle a in radians, keeping the first row at (1, 0, 0).
 inline void Mat3RotX(Mat3* m, f32 a) { m->SetRotX(a); }
 
+// Sets a Y rotation in radians, with negative sine in the X row and positive sine in the Z row.
 inline void Mat3RotY(Mat3* m, f32 a) { m->SetRotY(a); }
 
+// Writes a Z rotation in radians, leaving the Z axis fixed and rotating the X and Y rows.
 inline void Mat3RotZ(Mat3* m, f32 a) { m->SetRotZ(a); }
 
 // Multiplies the two matrices, saving all nine results before writing if the output is either input.

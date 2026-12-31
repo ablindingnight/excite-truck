@@ -20,7 +20,9 @@ struct ILPos {
     }
     // Point and heading on the line at this position.
     void Pos(V2* o) const { seg->PosAt(t, o); }
+    // Blends the segment's direction with the next one at t and writes both components without normalizing them.
     void Dir(V2* o) const { seg->DirAt(t, o); }
+    // Accepts any non-null segment without checking the fraction or the next point.
     bool Valid(void) const { return seg != 0; }
     // Distance along the line at this position.
     f32 Dist(void) const { return seg->dist + seg->len * t; }

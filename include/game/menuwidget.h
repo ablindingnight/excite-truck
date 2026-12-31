@@ -30,8 +30,10 @@ public:
 // movement to the previous or next choice.
 class MenuWidget : public MenuWidgetBase {
 public:
+    // Starts a choice provider unselected, with player id -1 and selection left to the host.
     MenuWidget(void) {}
 
+    // Ends the choice provider's lifetime without selecting another value or changing the menu cursor.
     virtual ~MenuWidget(void) {}
     virtual const char* Current(void) = 0;  // the label shown for the current value
     virtual void Prev(void) = 0;

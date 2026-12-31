@@ -16,6 +16,7 @@ struct LogoMotion {
         t = 1.0f;
         Reset(2);
     }
+    // Tests whether motion time has reached one. The only call is gated by hide_when_done, which stays clear.
     bool Done(void) const { return t >= 1.0f; }
     // Clears pending jumps, moves and hiding, keeping t, and requests show, which Update applies only if n is not 0.
     void Reset(s32 n) {
@@ -57,6 +58,7 @@ f32 GetUIFrameTime(void);
 // (popwarn.cpp), the event path's cup markers (evpath.cpp).
 class LogoMover : public UICustomControl {
 public:
+    // Starts with motion complete and inactive, using the supplied duration and smooth easing by default.
     LogoMover(f32 time, s32 easing = 2) : m(time, easing) {}
     // Resets the motion state: the same stores as LogoMotion::Reset(1).
     virtual ~LogoMover(void) {
@@ -87,6 +89,7 @@ public:
         m.active = 1;
         m.idx = GetGroup();
     }
+    // Clears only the active flag on exit, leaving queued jumps, moves and visibility requests intact.
     virtual void Exit(void) { m.active = 0; }
     // One frame of motion: shows/hides the menu item, applies a pending jump or move, eases toward the target.
     virtual void Update(void) {

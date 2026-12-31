@@ -47,6 +47,7 @@ public:
 // A group of drawing commands for a layout (ovlayout.cpp's OverlayCmd).
 class IOverlayCmd {
 public:
+    // Leaves the command lists and any owned layout for OverlayCmd to release before base destruction.
     virtual ~IOverlayCmd(void) {}
     virtual void Draw(void) = 0;
 };

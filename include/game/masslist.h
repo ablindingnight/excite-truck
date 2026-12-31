@@ -7,6 +7,7 @@
 
 // A 3-vector in a 4-float slot (w unset). The game has its copy function besides an identical one for MVec4.
 struct MassVec : MVec4 {
+    // Leaves the physics vector unset on Wii. The PC base constructor clears only the fourth component.
     MassVec(void) {}
     // Sets x, y and z (assigning a ValVec3 uses it too). w is left unset on Wii and zeroed on PC.
     MassVec(f32 x_, f32 y_, f32 z_) {

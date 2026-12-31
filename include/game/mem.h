@@ -76,9 +76,11 @@ struct SimpleHeap {
     static void ReportAllocationFailure(s32 size) {
         GamePanic("SimpleHeap: out of memory for %d byte allocation.", size);
     }
+    // Rounds the byte count up to an alignment boundary using align as the low-bit mask.
     s32 RoundUp(s32 size) { return (size + align) & ~align; }
     // A block's data starts one alignment step past the block's own start (align holds the alignment - 1).
     void* Data(HeapBlock* block) { return (u8*)block + align + 1; }
+    // Finds the first byte past a block's data so the free list can detect neighbours in either order.
     void* End(HeapBlock* block) { return (u8*)Data(block) + block->size; }
     // Sets the block magic and owner, clears the next link and deducts the rounded header from the size.
     void InitBlock(HeapBlock* block, s32 size) {
