@@ -38,7 +38,8 @@ public:
     ObjDesc* sibling;   // offset 0x24: next part of a composite
     // Lift applied to the placed frame. An obstacle with flag 0x100 removes it before sampling ground and reapplies it.
     f32 drop;           // offset 0x28
-    // The object file check rejects forbidden trees unless flag 4 is set. Tree drops bypass that check.
+    // "forbidden_in_objects_file" (only the treeclass.val dyno_settings say yes). CreateDynamicObject panics on it
+    // unless flag 4, which no caller passes (LoadTrackObjects gives 3 and 2); tree drops (PlaceObjectWithLift) skip it.
     u8 forbidden;       // offset 0x2C
     // Identity for US placements. A local frame would combine with its parent before the placement transform.
     ValMatrix frame;       // offset 0x30

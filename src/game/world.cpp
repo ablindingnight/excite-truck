@@ -13,7 +13,8 @@
 // US: the 9 On... hooks listed at BeginWorld (empty), UpdateRaceAi (empty: physics drives the AI, aicar.cpp),
 // gSkipWorldLifecycleHooks (only 0), the view mode (stays 0: no default or controls screen binds "mirror_control",
 // event 3's button), the flags marked "never read", terrain chunks (count = 0 in all 8 terchunk.val), track animations
-// (no "animation" objects), cloth (no fabric anchor), track.grf (none ships), car types but P and Q (player, AI).
+// (no "animation" objects), cloth (no fabric anchor), track.grf (none ships), car types but P and Q (player, AI),
+// and the 64 scenery chunks (never placed: no US solid has an event id above 0, so soevent.cpp spawns none).
 #include "game/cenvmap.h"
 #include "game/shadowvol.h"
 #include "game/camproj.h"

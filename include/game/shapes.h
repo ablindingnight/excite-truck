@@ -104,7 +104,8 @@ public:
     f32 attachment_offset_x;     // offset 0x58
 };
 
-// A sphere bounding a box, with the box half sizes and a 24-float cache (constructor called by mutphob).
+// Unused: only mutphob builds one, for a cube chunk, and no chunk is a cube (nor is any chunk placed in the US). A
+// sphere bounding a box, with the box half sizes and a 24-float cache.
 class BoxSphereShape : public SphereShape {
 public:
     BoxSphereShape(const ValMatrix* m, const RVec3* c, CollVolume* o, f32 k, f32 skin, f32 a, f32 hx, f32 hy, f32 hz);
@@ -460,6 +461,9 @@ public:
     void OnCarHit(const RVec3* contact_point, void* car, const RVec3* impulse);
     // The object's pose, its shapes' frame. For spheres and tubes DropToGround makes its height follow ground morphs.
     ValMatrix pose;     // offset 0x4
+    // Never above 0 in the US game: track.sol solids have 0, placed objects and walls -1, trees and pickups their
+    // negative handles (treehit and betarace read them back), and SetEventId runs only in actseq's "surfchange"
+    // event, which no US data has. So no hit ever starts a soevent.
     s32 event_id;            // offset 0x34, the scripted event it starts when hit (soevent)
     // Object identifier sent with a visibility change and used to match the static object.
     u32 id;                 // offset 0x38

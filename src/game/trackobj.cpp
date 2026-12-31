@@ -328,7 +328,7 @@ public:
     u32 flags;           // offset 0x190
     // "effect" for fabric objects, else ""; no shipped object sets fabric.
     const char* effect;  // offset 0x194
-    // "sobj_event" (default -1), the event given to its solid; 100 in 3 shipped descriptions.
+    // "sobj_event" (default -1), the event given to its solid; 100 in 3 shipped descriptions, none of them placed.
     s32 event;           // offset 0x198
     // "default_properties" child: the props TerrainPickObjectProps falls back on.
     ValueNode* props;    // offset 0x19C

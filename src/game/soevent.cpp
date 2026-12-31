@@ -1,7 +1,13 @@
-// Scripted-object events: "soevent" entries from race.res/sobj.val, trk_sobj.val
-// and trackwob.val, sorted by id. When a car hits a scripted object whose id has an event class, the
-// event can play hit effects (some held on the car for "dur" seconds, following it) and spawn up to 12
-// mutable physics objects ("chunk%d", see mutphob) thrown off the object.
+// Scripted-object events: "soevent" entries from race.res/sobj.val, trk_sobj.val and trackwob.val, sorted by id.
+// When a car hits a solid whose event id names an event, the event would play hit effects (some held on the car for
+// "dur" seconds, following it) and spawn up to 12 mutable physics objects ("chunk%d", see mutphob) thrown off it.
+// Never acts in the US game: no US solid has an event id above 0, so FindSoEvent always returns null. All 5,839
+// track.sol solids have 0; placed track objects get -1 (the only descriptions with "sobj_event", 100, are never
+// placed), trees and pickups their negative handles, walls -1; and only the "surfchange" sequence event calls
+// SetEventId, which no US data has. So HandleCarHitSObj runs on every car hit and does nothing, and the hit effects,
+// held effects, chunks and the "no such event class" panic never run. LoadSoEvents still reads the two sign events
+// (100 and 101, race.res/sobj.val) and loads bluesign.mod and redsign.mod, never used; trk_sobj.val ships nowhere and
+// no trackwob.val has a soevent entry.
 // Talks to: mutphob, sphcoll, model, random, eve.
 #include "game/raceopts.h"
 #include "game/sphcoll.h"
@@ -37,7 +43,8 @@ void* search_sorted_array(const void* key, const void* base, u32 count, u32 size
 }
   // racer count
 
-// A hit effect kept playing on a car, at a point in the car's frame, until 'time'.
+// Never active in the US game: PlayHitEffects, the only code that turns active on, never runs (see top). A hit effect
+// kept playing on a car, at a point in the car's frame, until 'time'.
 struct HeldEffect {
     u8 active;   // offset 0x0
     s32 effect;  // offset 0x4
@@ -120,7 +127,8 @@ void LoadSoEvents(void) {
 // Unloads the spawn model for each static object event whose model handle differs from -1.
 void SoEventEnd(void) { UnloadSpawnedModels(); }
 
-// Replays the held effects at their points on each car.
+// Never sends anything in the US game: it runs every physics tick, but no effect is ever held (see top). Replays the
+// held effects at their points on each car.
 void ReplayHeldEffects(void) {
     int n = GetRacerCount();
     f32 now = gPhysicsTime;
@@ -143,7 +151,9 @@ void ReplayHeldEffects(void) {
     }
 }
 
-// A car hit scripted object 'obj' at 'pos'.
+// Never acts in the US game: StaticCollObject::OnCarHit calls it for each hit on an enabled solid, but no US
+// solid has an event id above 0 (see top), so FindSoEvent returns null and the panic is skipped. A car hit scripted
+// object 'obj' at 'pos'.
 void HandleCarHitSObj(StaticCollObject* obj, const RVec3* pos, CarBody* car) {
     if (IsCar(car)) {
         SoEvent* e = FindSoEvent(obj->event_id);
@@ -279,10 +289,11 @@ void UnloadSpawnedModels(void) {
 // Subtracts the second ID from the first to order events and compare a search key with an event.
 int CompareSoEventIds(const void* a, const void* b) { return ((const SoEvent*)a)->id - ((const SoEvent*)b)->id; }
 
-// Sorts the collected static object events by increasing ID for later hit lookups.
+// Sorts the collected static object events by increasing ID for FindSoEvent's search, which never runs in the US.
 void SortEventList(void) { qsort(gSoEvents, gSoEventCount, sizeof(SoEvent), CompareSoEventIds); }
 
-// Returns null for nonpositive IDs. For a positive ID, searches the sorted event table and returns the match or null.
+// Always null in the US game: no US solid has an event id above 0 (see top). Returns null for nonpositive IDs. For a
+// positive ID, searches the sorted event table and returns the match or null.
 SoEvent* FindSoEvent(int id) {
     if (id <= 0) {
         return 0;
@@ -290,7 +301,8 @@ SoEvent* FindSoEvent(int id) {
     return (SoEvent*)search_sorted_array(&id, gSoEvents, gSoEventCount, sizeof(SoEvent), CompareSoEventIds);
 }
 
-// Plays the event's hit effects; the ones with a duration are held on the car.
+// Unused: its only caller, HandleCarHitSObj, never finds an event (no US solid has an event id above 0). Plays the
+// event's hit effects; the ones with a duration are held on the car.
 void PlayHitEffects(const SoEffects* effects, const RVec3* pos, CarBody* car, int id) {
     Spawn m;
     m.pos = *pos;
@@ -316,7 +328,8 @@ void PlayHitEffects(const SoEffects* effects, const RVec3* pos, CarBody* car, in
     }
 }
 
-// Spawns the event's chunks at the object and throws them.
+// Unused: like PlayHitEffects, reached only from HandleCarHitSObj, which never finds an event (see top). Spawns the
+// event's chunks at the object and throws them.
 void SpawnEventChunks(SoSpawn* spawn_config, StaticCollObject* obj, const RVec3* pos, const RVec3* vel, f32 mass) {
     ValMatrix xf;
     xf.rot = obj->pose.rot;

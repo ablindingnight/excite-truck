@@ -1,10 +1,11 @@
-// Mutable physics objects: the chunks a scripted-object event (soevent) knocks off
-// an object. A pool of rigid bodies, each with one inline collision shape (sphere, tube, hinged tube or a
-// box bounded by a sphere) set up from a "phob_config" (inline or by name from trk_sobj.val or
-// race.res/sobj.val). A chunk lives "max_life" seconds and is then parked below the world (y -1000).
-// A hinged chunk is the object itself bending and springing back (the shrubs and trees in race.res/sobj.val): it
-// swings back to its rest pose and is parked once max_life has passed, it is upright again, and the car that hit
-// it, if any, has moved away.
+// Mutable physics objects: the chunks a scripted-object event (soevent) knocks off an object. None is placed in the
+// US game: the only spawner, soevent.cpp's SpawnEventChunks, never runs (no US solid has an event id above 0), so
+// the 64 'MUTP' bodies stay below the world, where Reset puts them. A pool of rigid bodies, each with one inline
+// collision shape (sphere, tube, hinged tube or a box bounded by a sphere) set up from a "phob_config" (inline or by
+// name from trk_sobj.val or race.res/sobj.val). A chunk lives "max_life" seconds and is then parked below the world
+// (y -1000). A hinged chunk is the object itself bending and springing back (the shrubs and trees in
+// race.res/sobj.val, which no "phob_config" key names, so they are never even loaded): it swings back to its rest
+// pose and is parked once max_life has passed, it is upright again, and the car that hit it, if any, has moved away.
 // The oldest chunk is reused when the pool is full.
 // Talks to: soevent (its caller), phystask, rigid, collvol, sphcoll, surftype.
 #include "game/sphcoll.h"
@@ -65,7 +66,8 @@ void ClearMutPhobs(void) { gMutPhobCount = 0; }
 // Empty physics shutdown hook after morph groups unload. Startup resets the mutable object count.
 void MutPhobEnd(void) {}
 
-// Places a free MutPhob or reuses the oldest one after parking it, then returns the placed chunk.
+// Unused: its only caller, soevent.cpp's SpawnEventChunks, never runs (no US solid has an event id above 0). Places a
+// free MutPhob or reuses the oldest one after parking it, then returns the placed chunk.
 MutPhob* SpawnMutPhob(int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config,
                       StaticCollObject* src) {
     MutPhob* chunk = GetFreeOrOldestMutPhob();
@@ -114,7 +116,8 @@ void LoadPhobConfig(PhobConfig* config, ValueNode* node) {
     }
 }
 
-// Looks the named config up in trk_sobj.val, then race.res/sobj.val; a missing name is a fatal error.
+// Unused: no shipped spawn has a "phob_config" key, so ParseSpawnConfig never calls it. Looks the named config up in
+// trk_sobj.val, then race.res/sobj.val; a missing name is a fatal error.
 void LoadPhobConfigByName(PhobConfig* config, const char* name) {
     const char* files[2] = {"trk_sobj.val", "race.res/sobj.val"};
     for (u32 i = 0; i < 2; i++) {
@@ -131,7 +134,7 @@ void LoadPhobConfigByName(PhobConfig* config, const char* name) {
     GamePanic("mut_phob: could not find config '%s'", name);
 }
 
-// A free chunk, or else the oldest one (parked first).
+// Unused: only SpawnMutPhob calls it (never in the US). A free chunk, or else the oldest one (parked first).
 MutPhob* GetFreeOrOldestMutPhob(void) {
     MutPhob* oldest = 0;
     f32 t = 0.0f;
@@ -213,8 +216,9 @@ void MutPhob::Reset(void) {
     RigidBody::Reset();
 }
 
-// A hinged chunk swings upright. Others step the body, slowing velocity and spin by a factor of 1 - 0.01 *
-// 0.016683351 each step, until maxLife has passed and then are parked.
+// Unused: only active phobs are stepped (CollectActivePhobs), and a chunk is active only once Place gives it a model,
+// which never happens in the US. A hinged chunk swings upright. Others step the body, slowing velocity and spin by a
+// factor of 1 - 0.01 * 0.016683351 each step, until maxLife has passed and then are parked.
 void MutPhob::Update(void) {
     f32 now = gPhysicsTime;
     if (kind == MP_HINGED) {
@@ -257,9 +261,10 @@ void MutPhob::FillDrawState(u8* buf) {
     p->color = 0;
 }
 
-// Sends a spawn message for the chunk's effect (when it has one) at the hit, when another body hit it, with that
-// body's velocity and hint. A hinged chunk hit by a different car remembers that car and turns its collision shape
-// off, so the car drives through; the chunk stays in use.
+// Unused: a chunk is hit only by SpawnEventChunks or through its shape, which Reset turns off and only InitializeShape
+// (from Place) turns on; no chunk is placed in the US. Sends a spawn message for the chunk's effect (when it has one)
+// at the hit, when another body hit it, with that body's velocity and hint. A hinged chunk hit by a different car
+// remembers that car and turns its collision shape off, so the car drives through; the chunk stays in use.
 void MutPhob::OnHit(const RVec3* f, const RVec3* at, int surface, void* other) {
     RigidBody::OnHit(f, at, surface, other);
     RigidBody* o = (RigidBody*)other;
@@ -277,7 +282,7 @@ void MutPhob::OnHit(const RVec3* f, const RVec3* at, int surface, void* other) {
     }
 }
 
-// Places the chunk at 'xf' with the settings in 'config'.
+// Unused: only SpawnMutPhob calls it (never in the US). Places the chunk at 'xf' with the settings in 'config'.
 void MutPhob::Place(int model_id, int model_mask, const ValMatrix* xf, const RVec3* off, const PhobConfig* config,
                     StaticCollObject* source) {
     model = model_id;
@@ -297,7 +302,9 @@ void MutPhob::Place(int model_id, int model_mask, const ValMatrix* xf, const RVe
     CollVolume::Transform();
 }
 
-// Parks the chunk below the world. A hinged chunk first turns its scripted object back on (shown and solid).
+// Unused: its callers never run in the US (GetFreeOrOldestMutPhob, from SpawnMutPhob; Update and SwingUpright, on
+// placed chunks). Parks the chunk below the world. A hinged chunk first turns its scripted object back on (shown and
+// solid).
 void MutPhob::Park(void) {
     if (kind == MP_HINGED && src) {
         SetStaticCollEnabled(src, 1);
@@ -318,7 +325,7 @@ void MutPhob::Park(void) {
     model = -1;
 }
 
-// Sets up the chunk's collision shape.
+// Unused: only Place calls it (never in the US). Sets up the chunk's collision shape.
 void MutPhob::InitializeShape(const PhobConfig* config) {
     RVec3 center(0.0f, 0.0f, 0.0f);
     switch (config->kind) {
@@ -356,8 +363,9 @@ void MutPhob::InitializeShape(const PhobConfig* config) {
     SetActive(1);
 }
 
-// A hinged chunk swings back upright. It is parked once max_life has passed, it is upright again (z dot at least
-// 0.99), and the car that hit it, if any, is more than 1 + shapeRadius from home.
+// Unused: only Update calls it, for a placed hinged chunk (none in the US). A hinged chunk swings back upright. It is
+// parked once max_life has passed, it is upright again (z dot at least 0.99), and the car that hit it, if any, is more
+// than 1 + shapeRadius from home.
 void MutPhob::SwingUpright(f32 now) {
     f32 d = PSVECDotProduct(&mtx.rot.z, &home.rot.z);
     if (now < spawnTime + maxLife || d < 0.99f ||

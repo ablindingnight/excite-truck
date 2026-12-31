@@ -1,7 +1,8 @@
 #ifndef GAME_MUTPHOB_H
 #define GAME_MUTPHOB_H
 
-// Dynamic breakable/movable physics obstacle (MutPhob, derived from RigidBody; mutphob.cpp).
+// Dynamic breakable/movable physics obstacle (MutPhob, derived from RigidBody; mutphob.cpp). None is placed in the US
+// game: no US solid has an event id above 0 (see mutphob.cpp's top).
 #include "game/common.h"
 #include "game/rigid.h"
 #ifndef __MWERKS__

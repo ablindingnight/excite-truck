@@ -89,7 +89,9 @@ struct TorchFire {
 struct ObjMsg {
     // Static object ID used for a binary search. Only an exact match changes the object's visibility.
     s32 id;      // offset 0x0
-    // The world copies the shape's enabled state to the matching track object so a felled tree can disappear.
+    // The solid's new enabled state, which trackobj copies to the StaticOb of that id. No US message matches one:
+    // felled trees send it, but no StaticOb shares a tree solid's id (treehit sinks the drawn tree itself), and the
+    // soevent and mutphob senders never run (no US solid has an event id above 0).
     u8 visible;  // offset 0x4
 };
 
