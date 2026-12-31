@@ -1,11 +1,19 @@
-// Crush challenge master: the "crushmaster" game mode. The player hunts AI trucks in an arena before the clock runs
-// out; kills are graded by relative speed and the killer's speed ("cr_kill_ok"/"cr_awesome"), a radar points at the
-// remaining trucks. Respawns avoid water and forbidden zones when possible. If all 99 attempts fail, the
-// last point tried is used. Crushed trucks stay out. Tuning comes from the race event's
-// table named by the difficulty's "crush_table" (crush_easy or crush_hard). It shares the results overlay with the ring
-// challenge.
-// Talks to: amaster, arenabnd, gradesched, ovlayout, stdoverlay, artanim, phystask.
-// CrushResults, CrushMaster, and CrushSubTaskMgr are file-local to this mode.
+// Crush Challenge ("crushmaster"): Challenge mode only, one player, tuned by the event's crush_easy table on the Normal
+// level, crush_hard on Super. CrushMaster runs it, CrushSubTaskMgr steers the 5 computer trucks, CrushResults is its
+// results panel (a ChallengeResults, like Freestyle's). A 7.75 s intro (STARS NEEDED, TIME LIMIT), then a 240.1 s clock
+// from the green flag to "OUT OF TIME!"; no laps. Computer trucks drive to points up to 220 m ahead (a new one within
+// 75 m, or after 10 s at most), slowing 80 to 60 mph (Super 120 to 80) by 120 s race time (from the intro's start).
+// Each touch with your truck is rated: relative speed (m/s) plus 0.22 times your speed. Below cr_kill_ok (16-22, by
+// event and level) is "Too soft!", no score; from it the truck is crushed (15 stars, "Crush"); from cr_awesome (49-59)
+// "Super!", 30 stars, the truck thrown ahead. A crushed truck loses its wheels and stays out. Crushing all 5 ends the
+// run (then the AI drives your truck) with a Time Bonus of the whole seconds left plus 1; a time out gives none. Score
+// = stars + bonus; passing needs a saved best grade of S (135 on Normal, 195 on Super: all 5 must fall). Results show
+// Crushes (stars), Time Bonus, score and grade, no places. Your truck crashes on a hard or upside-down world hit or in
+// water, never on a truck hit; its respawn then stays put, but over water or in a crush_nogo.val zone it moves 15 m or
+// more, clear if 99 tries find one. Help (A) is off: stuck on dry ground, you drive out (a truck on its roof, or on its
+// side with no wheel down, rights itself). Never happens ("Unused: (see top)"): the "Nice Work!" message (0 s timer)
+// and, by the crush tables, the A-button radar, infinite turbo and whole-second timer.
+// Talks to: amaster, arenabnd, radar, cardmg, deity, gradesched, awards, ovlayout, stdoverlay, artanim, phystask.
 #include "game/raceopts.h"
 #include "game/cardmg.h"
 #include "game/mem.h"
@@ -122,14 +130,14 @@ struct CrushTuning {
     f32 speedATime;       // offset 0x8
     // gPhysicsTime, in s, at which the AI target speed reaches speedB (ai_speed_b_time, default 120).
     f32 speedBTime;       // offset 0xC
-    // From always_show_radar: DrawOverlay draws the radar without the A button held (still only for an active car).
+    // From always_show_radar, yes in every table: DrawOverlay draws the radar without the A button (active car only).
     u8 alwaysRadar;       // offset 0x10
-    // From infinite_turbo: Update keeps the human cars' engine heat at 0.
+    // Unused: (see top) infinite_turbo, no in every table: Update would keep the human cars' engine heat at 0.
     u8 infTurbo;          // offset 0x11
     u8 pad12[2];
-    // Points per kill, an awesome kill counting twice (points_per_kill, default 10).
+    // Points per kill, an awesome kill counting twice (points_per_kill: 15 in every table, default 10).
     s32 pointsPerKill;    // offset 0x14
-    // From show_time_in_seconds: DrawOverlay shows the time left as whole seconds, not as a race time.
+    // Unused: (see top) show_time_in_seconds, in no table: DrawOverlay would show whole seconds, not a race time.
     u8 timeInSeconds;     // offset 0x18
     u8 pad19[3];
     // Lowest CalculateKillRating rating that counts as a kill (cr_kill_ok, default 10).
@@ -216,7 +224,7 @@ struct CrushCar {
     // Set by LoadOverlays for a player's car (IsPlayerCar); 0 for an AI car.
     u8 human;     // offset 0x1
     u8 pad2[2];
-    // Time bonus: the seconds left, rounded up, for the killer whose kill leaves no AI car alive; added to Score.
+    // Time bonus: the whole seconds left plus 1, for the killer whose kill leaves no AI car alive; added to Score.
     s32 bonus;    // offset 0x4
     // Kills this car has made; also the next index into awesome_kill.
     s32 kill_count;       // offset 0x8
@@ -339,7 +347,7 @@ static inline void Rotate(V2* v, f32 a) {
     v->y = tx * sn + v->y * cs;
 }
 
-// Checks mapped button 12 for the radar in CrushMaster::DrawOverlay.
+// Unused: (see top) checks mapped button 12 for the radar in CrushMaster::DrawOverlay.
 // A failed controller read counts as released.
 int IsAButtonHeld(int chan) {
     JoyStatus joy_status;
@@ -603,9 +611,9 @@ inline void CrushResults::Init(void) {
 }
 
 // Loads crushlyt.val, sets up a record for each car slot up to the last real car, AI included (GetRealCarSlotCount; the
-// human flag from IsPlayerCar), and reads the tuning values from the event's crush table (FindTable): timeout 180, AI
-// speeds and times, radar, infinite turbo, points per kill 10 and the rest, each with its default; then the spawn
-// points point0, point1, ... of the event's "spawns" node (up to the room there is, 16) and initializes the results.
+// human flag from IsPlayerCar), and reads the tuning values from the event's crush table (FindTable): timeout (240.1
+// shipped, default 180), AI speeds and times, radar, turbo, points per kill (15, default 10) and the rest; then the
+// spawn points point0, point1, ... of the event's "spawns" node (up to the room there is, 16) and inits the results.
 inline void CrushMaster::LoadOverlays(void) {
     int i;
     ValueNode* node;
@@ -706,11 +714,11 @@ inline void CrushMaster::Finish(f32 now) {
 }
 
 // Starts the pre-race sound 6.75 s before the green flag (one player, no tutorial or replay) and keeps the end time
-// at now + timeout until the green flag. Keeps the human cars' engine heat at 0 with infinite turbo and sets inactive
-// AI cars' to 0.9. While not done: when no AI car is alive it starts the win message timer (0 s long, so the message
-// never shows) and finishes on the next update with the challenge complete text; when the time is up with AI cars left
-// it finishes with the timed out text. Once done and the kill message is over, it updates the results from player 0's
-// score, the points of their kills (points per kill times kills, an awesome kill counting twice) and their bonus.
+// at now + timeout until the green flag. Keeps the human cars' engine heat at 0 with infinite turbo (never) and sets
+// inactive AI cars' to 0.9. While not done: when no AI car is alive it starts the win message timer (0 s long, so the
+// message never shows) and finishes on the next update with the challenge complete text; when the time is up with AI
+// cars left it finishes with the timed out text. Once done and the kill message is over, it updates the results from
+// player 0's score, the points of their kills (points per kill times kills, an awesome one counting twice) and bonus.
 inline void CrushMaster::Update(void) {
     f32 now = gPhysicsTime;
     int i;
@@ -976,8 +984,8 @@ inline void CrushMaster::DrawKills(int car) const {
     }
 }
 
-// Draws the view's overlay: the radar (always, or while the A button is held, and only for an active car), the kills
-// (DrawKills), the time left (in seconds or as a race time) with the stop watch art while AI cars are alive, the lame
+// Draws the view's overlay: the radar (always in shipped events; only for an active car), the kills (DrawKills),
+// the time left (as a race time; seconds never: see top) with the stop watch art while AI cars are alive, the lame
 // kill, kill, awesome kill and win messages with their easing (the win message timer is 0 s long, so it never shows),
 // and the score (the points of the kills only).
 inline void CrushMaster::DrawOverlay(int view) const {
