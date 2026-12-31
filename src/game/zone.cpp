@@ -193,8 +193,11 @@ struct Tune {
     f32 lifeBoostFactor;     // offset 0x28
     // Perfect-level points: base_perfect_score (1) times score_scale and level + 1; never paid (no streak).
     s32 basePerfectScore;    // offset 0x2C
+    // Never read: "secondary_timer_len", 3 in zoneconf.val (default 5).
     f32 secondaryTimerLen;   // offset 0x30
+    // Clock seconds a missed gate costs: zone_gate_penalty, 4.0; a miss never takes the clock under 1.25.
     f32 gatePenalty;         // offset 0x34
+    // Bonus each ring hit queues, 1 (zoneconf.val has none); expired entries add into expired_bonus.
     f32 ringTimeBonus;       // offset 0x38
 
     // Fades the time bonus to zero. The loaded start of -100 puts normal gate times beyond the bonus window.
@@ -205,12 +208,19 @@ struct Tune {
 
 extern Tune gZoneTuning;
 struct Stats {
+    // The level's mult (1 in shipped data), copied at each scored gate.
     s32 mult;     // offset 0x0
+    // Always 1: a factor of the gate points.
     s32 one;      // offset 0x4
+    // Always 1: a second factor of the gate points.
     s32 one2;     // offset 0x8
+    // The car's rating copied at the gate (always 1: no time bonus is paid); indexes hits.
     s32 rating;   // offset 0xC
+    // Perfect-level points at the gate ending a perfect streak; always 0, as the streak never grows.
     s32 perfect;  // offset 0x10
+    // The level's score (1 in every zone file a shipped event loads), copied at each scored gate.
     s32 score;    // offset 0x14
+    // TimeBonusPoints at the gate: always 0, so DrawGateBonus's bonus branch never runs.
     s32 bonus;    // offset 0x18
 };
 
@@ -345,35 +355,65 @@ struct ZoneCar {
         gateWidth = model->box[1] - model->box[0];
     }
 
+    // 1 to 3 by time bonus; always 1, since TimeBonusPoints (0) never equals MaxBonus (1).
     s32 rating;  // offset 0x0
+    // Set to 1 by Reset; never read.
     s32 i4;      // offset 0x4
+    // Set to 0 by Reset; never read.
     f32 f8;      // offset 0x8
+    // Gates by rating: [0] misses, [1] scored ones (all rate 1); ZoneHud shows the sum of [1] to [3].
     s32 hits[4];  // offset 0xC
+    // Set to 0 by Reset; never read.
     s32 i1C;      // offset 0x1C
+    // Each set to 4 by Reset; never read.
     s32 i20[10];  // offset 0x20
+    // The last scored gate's breakdown (ScoreGate); copied to prev at a level change.
     Stats stats;  // offset 0x48
+    // stats as of the last level change; DrawLevel draws prev.perfect stars (always 0).
     Stats prev;   // offset 0x64
+    // Points of the last scored gate, mult * score + bonus + perfect: 1; DrawScore's count-up needs over 50.
     s32 bonus;   // offset 0x80
+    // Zone time of the last scored gate; -999.9 until the first gate check sets it to now.
     f32 bonusT;  // offset 0x84
+    // The final score, set by SetTotal; -1 until then. ZoneHud::Update reads it.
     s32 total;   // offset 0x88
+    // Set to -1 by Reset; never read.
     s32 i8C;     // offset 0x8C
+    // Set to 0 by Reset; never read.
     u8 b90;      // offset 0x90
+    // Set to 0 by Reset; never read.
     u8 b91;      // offset 0x91
+    // Set to 0 by Reset; never read.
     u8 b92;      // offset 0x92
+    // The time bar, 0 to 1; without sudden death AddTime leaves it, so it is 1 until the clock reaches 0.
     f32 timeLeft;  // offset 0x94
+    // 1 s from each scored gate; DrawScore counts the score up over it when bonus is over 50 (never).
     Timer bonus_timer;  // offset 0x98
+    // 1.25 s from each missed gate; DrawMissedFlag draws the missed text while it runs.
     Timer miss_timer;  // offset 0xA0
+    // 1.25 s, started only by AddTime in sudden death (never on), so "TIME MISSED" never shows.
     Timer time_missed_timer;  // offset 0xA8
+    // 1.25 s from each scored gate; never read.
     Timer gate_hit_timer;  // offset 0xB0
+    // 1.65 s from each 25th gate of a combo; never read.
     Timer combo_milestone_timer;  // offset 0xB8
+    // 1 s; Reset sets its start to -999 and nothing starts or reads it.
     Timer tC0;  // offset 0xC0
+    // 0.5 s from each scored gate; BonusScale sets the gate star to size 0, then regrows it over the second half.
     Timer gate_time_scale_timer;  // offset 0xC8
+    // 0.5 s when a positive streak ends; the streak never grows, so it never starts. Never read.
     Timer streak_end_timer;  // offset 0xD0
+    // 0.5 s from each scored gate; DrawGateBonus flies a fading gate star into score_star_art in the first half.
     Timer score_star_timer;  // offset 0xD8
+    // Longest combo this run; never read.
     s32 maxCombo;   // offset 0xE0
+    // Gates scored in a row; a miss ends it (EndCombo keeps lastCombo and comboEndT).
     s32 combo;      // offset 0xE4
+    // Gates scored this level; at levelupGates (10) ResetGates clears it and the level goes up or the run ends.
     s32 gates;      // offset 0xE8
+    // Bar gain of the last AddTime, set only in sudden death (never on), so always 0; never read.
     f32 gainT;      // offset 0xEC
+    // Zone time the last combo ended; never read.
     f32 comboEndT;  // offset 0xF0
     s32 lastCombo;  // offset 0xF4
     u8 refill;      // offset 0xF8
