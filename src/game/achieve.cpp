@@ -1,8 +1,19 @@
-// Achievements: eight categories with level schedules from
-// achievements.val, per-profile totals saved under 'ACHV', and race/session accumulators with
-// per-model stats. The "Achievements"/"AchievementsGetValue" prefixes come from its messages.
-// AchievementsCommitRace adds a race to the session. AchievementsCommitSession merges both into the profile.
-// Talks to: ident (profiles), mcsys (save chunk), locale (category names), driver and unlocks.
+// Achievements: lifetime counts per profile, and the tally of one race that feeds them. 8 categories, 5 levels each
+// (achievements.val): 0 Lifetime Score, 1 Lifetime Wins (1st places), 2 Lifetime S Grades, 3 Super Air, 4 Super Tree
+// Runs, 5 Super Drifts, 6 Super Rings, 7 Super Truck Smashes; per truck (_E counts as plain, except Mammoth_E), [0]
+// races finished, [1] S grades. Callers add for one player, not in replays: awards.cpp 0-2 and the truck counts once a
+// race, at the result; stunts.cpp 3-7 at a normal race's finish, the count of 5-star stunts of that kind.
+// 1. Every mode: adds go to s_race only while the world fade is clear. RunRace (gameloop.cpp) moves a race run to its
+//    end and not quit into s_session, else drops it; a pause-menu restart drops it at once (the restarted run counts if
+//    it finishes). A Retry is a new run of the same event; the run before is already kept or dropped.
+// 2. Excite Race (pathcareer.cpp), after each event with a run not quit: new trucks (evpath.cpp), tally (achview.cpp),
+//    AchievementsCommitSession (session into profile); SaveMemCard after every event. Challenge, Versus and Tutorial
+//    clear the session instead: only Excite Race reaches the profile.
+// Score cap, Excite Race (all 3 tiers) until every tier 0 (Excite) event's top high-score row is an S: a race's score
+// add is at most 7500 (unlock.val) less profile + session; the rest is lost (high-score rows keep it).
+// Dead: car_throw and 360 schedules (no category); score levels (achview.cpp shows 1-7); AchStats.unk20 (only saved).
+// Read by unlocks.cpp (truck points vs the score; a truck's 10 races or 3 S open its _E), garage.cpp (truck counts),
+// profile.cpp and pathcareer.cpp (score), achview.cpp (1-7). Talks to: ident, mcsys, locale, world, driver, unlocks.
 #include "game/driver.h"
 #include "game/mem.h"
 #include <string.h>
@@ -25,7 +36,7 @@
 
 struct AchLevel {
     s32 threshold;  // category value needed to reach this level
-    const char* model;  // model_name from achievements.val, used as the level's trophy model name (see AchGetLevelModel)
+    const char* model;  // model_name from achievements.val: the level's trophy model (AchGetLevelModel)
 };
 
 class ValueNode;
@@ -54,7 +65,7 @@ struct AchCategory {
 
 struct AchModelStat {
     char name[0x20];  // base chassis name; an empty name marks an unused slot
-    s32 values[2];  // per-model counters, indexed by category (only 0 and 1 are used)
+    s32 values[2];  // [0] races finished, [1] S grades in this truck (AchievementsAddModelStat's category)
 };
 
 struct AchStats {
@@ -72,7 +83,7 @@ struct AchStats {
 ValueTable* gAchievementsTable;
 u8 gScoreLimiterOn;
 s32 gMaxExcitePoints;
-// Saved totals per profile ('ACHV' chunk); s_session holds finished races not yet saved, s_race the current race.
+// Saved totals per profile ('ACHV' chunk); s_session holds kept races not yet in the profile, s_race this race.
 static AchStats s_profiles[NUM_PROFILES];
 static AchStats s_session;
 static AchStats s_race;
@@ -118,7 +129,7 @@ void AchievementsAdd(int category, s32 value) {
 }
 
 
-// Looks up the achievement category total for the current identity slot.
+// The current profile's saved total plus the session's, not the current race (unlocks.cpp reads the score here).
 s32 AchievementsGet(int category) {
     return AchievementsGetForSlot(category, IdentGetCurrentSlot());
 }
@@ -138,7 +149,8 @@ int AchievementsGetLevel(int category, s32 value) {
     return AchGetLevel(category, value);
 }
 
-// Returns 0 for a bad category or no schedule, -1 for missing levels or a bad index, else the one-based threshold.
+// Returns 0 for a bad category or no schedule, -1 for missing levels or a bad index, else the threshold of the level
+// (one-based).
 s32 AchievementsGetLevelThreshold(int category, int level) {
     return AchGetLevelThreshold(category, level);
 }
@@ -221,7 +233,8 @@ inline AchSchedule::AchSchedule(ValueNode* node) {
     }
 }
 
-// Fetch the localized category names, then load the level list of each "achievement_schedule" table.
+// Fetch the localized category names, then load the level list of each "achievement_schedule" table; one naming no
+// category (car_throw and 360 in the data) only gets a debug line.
 void AchLoad(void) {
     ValueNode* node;
 
@@ -386,7 +399,8 @@ void AchClearRace(void) {
     memset(&s_race, 0, sizeof(AchStats));
 }
 
-// Save the session and any uncommitted race into the current profile, and mark the profile used.
+// Add the session and s_race (empty by now: RunRace commits or drops every run) to the current profile and mark it
+// used. Writing the card is the caller's (pathcareer.cpp SaveMemCard).
 void AchCommitSession(void) {
     AchStats* profile = &s_profiles[IdentGetCurrentSlot()];
 
@@ -398,7 +412,8 @@ void AchCommitSession(void) {
 
 BOOL AchIsRecording(void);
 
-// Add to the race total while recording; category 0 (score) is capped when the score limiter is on.
+// Add to the race total while recording. With the score limiter on, a category 0 (score) add is at most the cap minus
+// the profile + session total (never below 0: see AchSetScoreLimiter); the part cut off is not kept anywhere.
 void AchAddValue(int category, s32 value) {
     if (AchIsRecording()) {
         if (category == 0 && gScoreLimiterOn) {
@@ -411,7 +426,8 @@ void AchAddValue(int category, s32 value) {
     }
 }
 
-// A profile's saved total plus this session's (the current race is not included).
+// A profile's saved total plus this session's (the current race is not included). The file's names come from its
+// message prefixes "Achievements:" and "AchievementsGetValue".
 s32 AchGetValue(int category, int slot) {
     if (slot >= 0 && (u32)slot < NUM_PROFILES) {
         return s_session.totals[category] + s_profiles[slot].totals[category];
@@ -503,7 +519,8 @@ s32 AchGetModelStat(int category, const char* model) {
 }
 
 
-// Add to the current race's counter for the model's base chassis, using the first empty slot for a new one.
+// Add to the current race's counter for the model's base chassis, using the first empty slot for a new one. A full
+// table would write slot -1 (here and in AchMerge), but 50 slots outnumber the 21 names that can fill one.
 void AchAddModelStat(int category, const char* model, s32 value) {
     if (!AchIsRecording()) {
         return;
@@ -526,12 +543,14 @@ void AchAddModelStat(int category, const char* model, s32 value) {
     }
 }
 
-// Counting only happens when the world fade is fully clear.
+// Counting only happens when the world fade is fully clear (never without a world: the fade reads 255 then).
 BOOL AchIsRecording(void) {
     return GetWorldFadeAlpha() == 0;
 }
 
-// Turn the score cap on or off and remember the maximum excite points.
+// Turn the score cap on or off and remember the maximum excite points. pathcareer.cpp turns it on while IsCareerDone(0)
+// is false. The profile + session score passes the cap only while it is off, and once true IsCareerDone(0) stays true
+// (a higher top row never has a worse grade; clearing a profile zeroes both), so a capped add is never negative.
 void AchSetScoreLimiter(u8 enable) {
     gScoreLimiterOn = enable;
     gMaxExcitePoints = GetMaxExcitePoints();

@@ -1,6 +1,7 @@
 #ifndef GAME_ACHIEVE_H
 #define GAME_ACHIEVE_H
-// achieve.cpp's functions that other files call, as it defines them.
+// achieve.cpp's functions that other files call, as it defines them; AchievementsCommitSession and AchSetScoreLimiter
+// are declared in pathcareer.h.
 #include "game/common.h"
 
 struct AchQuery;
