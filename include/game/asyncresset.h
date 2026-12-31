@@ -39,6 +39,7 @@ struct ResEntry {
 struct ResTocHeader {
     u32 version;     // offset 0x0
     u32 size;        // offset 0x4
+    // Unused terrain editor reload. A changed timestamp would refresh a known table only if the entry count matched.
     u32 createTime;  // offset 0x8
     // Entry count in the unused editor reload header. ReloadFile would read entries only if both counts match.
     u32 count;       // offset 0xC
@@ -80,6 +81,7 @@ struct ResSetHeader {
     // Bytes to read from baseOffset. An external table must agree. The async buffer must fit offset plus size.
     s32 loadSize;      // offset 0x24
     u32 unk28;
+    // CRC of the inline entry array before fixup. Only tocres.res uses it in the US data. Flag 1 selects the library.
     u32 tocCrc;        // offset 0x2C
     u32 headerCrc;     // offset 0x30
 };

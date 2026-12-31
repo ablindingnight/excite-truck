@@ -276,6 +276,7 @@ public:
     Aim aim;               // offset 0x8
     // Counterclockwise turn test. A 1 selects a negative pit offset and a -2 ft threshold for the passing nudge.
     s32 turn;              // offset 0x18
+    // Unread target speed, reset to 10 mph and saved after pit blending but before passing adjustments.
     f32 lineSpeed;         // offset 0x1C
     Drive drive;           // offset 0x20
     Avoid avoid;           // offset 0x74
@@ -320,6 +321,7 @@ public:
     s32 index;             // offset 0x290
     // Init takes the wheels and deity from this car. The driver sends boost input back to it.
     CarBody* body;         // offset 0x294
+    // Borrowed wheel array from the car body. Stuck recovery drops its phase if either rear wheel is off the ground.
     CbWheel* wheels;       // offset 0x298
     SkillEntry* skill;     // offset 0x29C
     // Collision score. Below 15 mph, a score over 100 resets to -200 and triggers stuck or pit handling.
@@ -339,10 +341,12 @@ public:
     f32 startLane;         // offset 0x2B8
     // Time to blend from the lane offset to the normal target. The weight is the elapsed fraction squared.
     f32 startBlend;        // offset 0x2BC
+    // Unread finish marker. Reset clears it. Entering mode 3 records +1 for positive lateral position and -1 otherwise.
     f32 finish_side;              // offset 0x2C0
     // Chase target index. Reset sets -1 and the debug bit needed to pick a rival stays clear.
     s32 rival;             // offset 0x2C4
     LineInfo* line;        // offset 0x2C8
+    // Peak curvature of the current line (Length(3)). Side offset scales by 1 minus curvature over it, clamped.
     f32 line_length;              // offset 0x2CC
     u32 flags;             // offset 0x2D0
     Tuning tuning;         // offset 0x2D4

@@ -431,6 +431,7 @@ public:
     // empty on the host (never called).
     virtual void Slot8C(void) {}
 #endif
+    // Optional frame source watched as four bytes. The styled text path passes null, so its frame stays zero.
     int* watched;                // 0x254
 };
 
@@ -463,6 +464,7 @@ public:
         gArtSet* image;  // The union holds art for kArtImage, mode 6, kArtPulse and kArtBar.
         GTextFont* font;  // The union holds a font for kArtTextX, kArtMarquee and kArtTextY.
     };
+    // Optional frame pointer for pulse and image drawing. Without it both branches use the fixed image index.
     int* watched;                // 0x24C
     // Fallback frame for pulse and image modes, scrolling speed for strips and text.
     int index;                   // 0x250
@@ -470,6 +472,7 @@ public:
     unsigned int color;          // 0x254
     // Text to scroll or an art name. Image changes compare only the first 31 characters, ignoring case.
     const char* text;            // 0x258
+    // Image, pulse and bar modes reload art only when the first 31 name characters differ ignoring case.
     char cached[32];             // 0x25C
     // Starts at 1. With a font, use the smaller text fit ratio. Marquee swaps the width and height constraints.
     float scale;                 // 0x27C
@@ -510,6 +513,7 @@ public:
     virtual int Frame(void);
     // No US layout builds a radio button. A matching value would set frame flag 1.
     int* watched;                // 0x254
+    // Unused radio choice. A press would store it through watched and equality would add flag 1 to the frame.
     int value;                   // 0x258
 };
 
@@ -544,6 +548,7 @@ public:
     const char* label;           // 0x254
     unsigned int unknown258, unknown25C, unknown260;
     int* value;                  // 0x264
+    // Copy of the last label. A case-sensitive change refits the text and marks the widget dirty.
     char text[0x100];            // 0x268
 };
 
@@ -600,6 +605,7 @@ public:
     inline virtual ~RichCaption(void);           // defined in widgets.cpp
     virtual void DrawCanvas(void* context);
     inline virtual void Update(void);            // defined in widgets.cpp
+    // Unused RichCaption source string for formatted drawing and measuring changed text. No instance is built.
     const char* label;                           // 0x244
     char text[256];                              // 0x248
     // Unused font pointer. No RichCaption is created. Its methods would draw and measure text and delete this font.
@@ -617,6 +623,7 @@ public:
     float scale, bias;           // 0x254
     float* value;                // 0x25C
     const char* format;          // 0x260
+    // Unused float readout. Would format value times scale plus bias, then replace periods with the separator.
     char text[0x50];             // 0x264
 };
 
@@ -676,6 +683,7 @@ public:
     SpinArrow(int x, int y, gArtSet* handle, int direction,
               OptionValue* target);
     virtual void Step(void);
+    // Unused spin control. Step would increment this target for positive direction and decrement it otherwise.
     OptionValue* target;        // 0x254
     int direction;               // 0x258
 };
@@ -696,10 +704,12 @@ public:
     // Option behind the slider. Draw reads its fraction. PressPrimary writes a clamped fraction or restores the saved
     // one.
     OptionValue* provider;  // 0x248
+    // Unused spin slider. Would draw frame 0 of HGSlider.img eight units below the origin and release it on teardown.
     gArtSet* background;            // 0x24C
     gArtSet* marker;                // 0x250
     // Marker width subtracted from the slider width for drawing. The matching pointer drag calculation is unused.
     int markerWidth;             // 0x254
+    // Unused spin slider. The first press saves the fraction to restore beyond a 32-pixel margin around the slider.
     float savedFrac;             // 0x258
 };
 
@@ -714,6 +724,7 @@ public:
     float scale, bias;           // 0x254
     int* value;                  // 0x25C
     const char* format;          // 0x260
+    // Unused integer readout. Would add 0.5 to the scaled and biased value before truncation and formatting.
     char text[0x50];             // 0x264
 };
 
@@ -758,6 +769,7 @@ public:
     // Points to the choice index. Focused Left and Right wrap at the ends. An invalid index displays "???".
     int* value;                  // 0x254
     int count;                   // 0x258
+    // Unused arrows. Only unequal first and second X positions would draw the two images at their shared arrow_y.
     int first, second, arrow_y;    // 0x25C
     char text[0x50];             // 0x268
     // Owned array of pointers into the supplied list of consecutive strings. The strings stay in the original buffer.
@@ -842,6 +854,7 @@ public:
     // Edits change the supplied string in place. Insertion leaves room for the trailing zero.
     char* buffer;                // 0xA54
     int font;                    // 0xA58
+    // Unused text input cursor. Would hold ibeam.img for CursorImage until the widget releases it.
     gArtSet* first;                 // 0xA5C
     // Slider image requested only for stride 1 and positive capacity. Its height sets the input height when present.
     gArtSet* second;                // 0xA60
@@ -860,6 +873,7 @@ public:
     virtual int Frame(void);
     char buffer[24];             // 0x254
     const char* action;          // 0x26C, what the control does
+    // Unused binding pointer. Would watch 16 bytes for label changes and pass the binding to key detection on release.
     Binding* value;              // 0x270
 };
 
@@ -909,6 +923,7 @@ public:
     // Track image whose height sets the minimum slider height. Draw uses it. The DrawCanvas path is unused.
     gArtSet* background;            // 0x25C
     gArtSet* marker;                // 0x260
+    // Unused slider drag: bounds saved at construction, used to map X to a value and, padded by 20, to test the drag.
     int oldX, oldY, oldWidth, oldHeight;  // 0x264
     // Pointer to the menu ID. A token match enables slider keys and selects the background and marker pictures.
     int* focus;                  // 0x274
@@ -927,6 +942,7 @@ public:
     virtual int HandleKey(int key);
     // Points to the caller's setting. The slider draws its fraction of the range and steps it toward either limit.
     float* value;                // 0x244
+    // Value limits and step (range / divisions). Focused left or right moves the bound value by one clamped step.
     float minimum, maximum, step;  // 0x248
     gArtSet* image;                 // 0x254
     // Points to the window's menu cursor. A token match enables keys and lets each arrow show frame 1 or 2.
@@ -1009,6 +1025,7 @@ public:
     virtual void ReleasePrimary(int x, int y);
     virtual void PointerMove(int x, int y);
     MenuHitTableNew* table;      // 0x244
+    // Unused menu grid. Press would enable pointer tracking through the final hit test on release.
     unsigned char active;        // 0x248
     int menu, item;              // 0x24C
 };
@@ -1024,6 +1041,7 @@ public:
     StringList* list;            // 0x244
     GTextFont* font;             // 0x248
     unsigned int color;          // 0x24C
+    // Unused circle: radius (parameter 0) sets the spacing and text offset; the ring turns at rate, fixed at 0.2094.
     float radius, rate;          // 0x250
 };
 
@@ -1053,10 +1071,12 @@ public:
     bool available[33];            // 0x2D0
     // Scaled label widths, zero in unused slots. The selection spans the chosen label's width plus spacing.
     float widths[33];              // 0x2F4
+    // Unused bottom bar. Would take a six-bit group from flags shifted right two, or -1 for a missing label slot.
     int groups[33];                 // 0x378
     GTextFont* font;               // 0x3FC
     // No US layout builds a bottom bar or bar tab. The 18-unit label gap would also widen the selection box.
     float spacing, scale, startX;  // 0x400
+    // Unused bottom bar. Update sets pulse to 1. An unlocked bar would then show the selected item in gold.
     float unused40C, unused410, pulse;  // 0x40C
     unsigned char gap418[4];       // 0x418
     // No US layout builds a bottom bar or bar tab. A lock would block Left and Right and gray the labels.
@@ -1140,11 +1160,13 @@ public:
     int frame, mode;             // 0x244
     // Fade start in elapsed seconds. PropertyChanged resets it, as does an update when the clock falls below it.
     float fadeStart;             // 0x24C
+    // Unused fade button. Enter would pass this argument to the callback and use it as the result unless vetoed.
     void* context;               // 0x250
     // No US layout builds a fade button. This menu ID would gate key handling and track focus changes.
     int token;                   // 0x254
     // Losing the menu ID starts a fade. HandleKey needs a match, but WantsKey accepts a null focus pointer.
     int* focus;                  // 0x258
+    // Unused fade button. A false callback return would consume Enter and suppress the window result.
     int (*callback)(void*);      // 0x25C
     // fadingOut starts on focus loss and clears on focus gain or near the mode's alpha floor.
     bool active, fadingOut;      // 0x260
@@ -1170,9 +1192,11 @@ public:
     void InitRotation(float x, float y, float z);
     const char* body;            // 0x244 the text it draws
     GTextFont* font;             // 0x248
+    // Text color and layout flags: 16 centers lines vertically, 4 adds half the width to X; no US box sets 2 (justify).
     int color, flags;            // 0x24C
     // Descriptor scale divided by font height. Both wrapping passes use it. The overflow text draws at scale minus 0.1.
     float scale;                 // 0x254
+    // Set when parameter 1 is 0 (10 of 15 US boxes): all lines draw. Else drawing stops at the box's bottom.
     unsigned char drawAllLines;  // 0x258
     // Empty in US layouts. Only param1 = 1 would build a continuation note for the first line below the box.
     char overflowText[64];       // 0x259
@@ -1220,6 +1244,7 @@ public:
     virtual void Draw(void);
     gArtSet* image;                 // 0x244
     UIContext* asset;            // 0x248
+    // Saved screen corner. Draw restores the rotation center at x plus half the width and y minus half the height.
     float x, y, height, width;   // 0x24C
     int speed;                   // 0x25C
 };
@@ -1256,6 +1281,7 @@ public:
     bool increasing;             // 0x264
     // blend rises and falls between zero and one. Alpha is 0.3 plus 0.7 times blend, with rate in seconds per fade.
     float blend, angle;          // 0x268
+    // Unused color background. Nonzero parameter 5 subtracts frame delta / 30 from angle. Zero adds frame delta / 25.
     bool reverse;                // 0x270
 };
 // Window widget that draws a tab strip only for multiple names. The title uses supplied text
@@ -1268,6 +1294,7 @@ public:
     bool fixedOrigin;            // 0x244
     // No US layout builds a top tab display. The selected tab name would supply the default title.
     NameList* list;              // 0x248
+    // Unused top tabs. A supplied title would replace the selected tab's name even when the title is an empty string.
     const char* title;           // 0x24C
     GTextFont* font;             // 0x250
     gArtSet* frame;              // 0x254
@@ -1296,6 +1323,7 @@ public:
     virtual void Update(void);
     // The widget loads and unloads even a supplied animation. It deletes only the animation it allocated.
     SwfAnim* animation;          // 0x244
+    // Unused SW2 widget. Would unload either animation but delete only the one it allocates itself.
     unsigned char owned;         // 0x248
 };
 
@@ -1307,7 +1335,9 @@ public:
     // Leaves the track map and the event id it reads with their menu; the widget only borrows both pointers.
     virtual ~DynoTexWidget(void) {}
     virtual void Draw(void);
+    // Track map renderer from the layout binding. Without one, a translucent block covers the widget's rectangle.
     DynoTex* texture;                // 0x244
+    // Optional pointer to the track map frame number. Read on every draw, with frame zero as the fallback.
     int* frame;                      // 0x248
 };
 

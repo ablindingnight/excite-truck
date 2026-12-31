@@ -21,7 +21,9 @@ public:
     void InitLoose(const ValMatrix* pose, const RVec3* linear_velocity, const RVec3* angular_velocity, const s16* hint);
     // Spawn time. PostUpdate activates the wheel at ages from 0.3 to under 40 seconds only while Y exceeds -499.5.
     f32 time;   // offset 0x1EC
+    // Source car slot saved when a loose wheel is reused. A live wheel pose uses it to find the car's wheel model.
     s32 car;    // offset 0x1F0
+    // Wheel number on the source car. Selects the detached wheel's radius at spawn and its model for a live pose.
     s32 index;  // offset 0x1F4
     // PostUpdate requires age above 0 and below 40 seconds and Y above -499.5. Activation also waits for age 0.3.
     u8 live;    // offset 0x1F8

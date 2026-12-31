@@ -69,6 +69,7 @@ public:
 
     // The constructor leaves this null. The destructor checks it before FreeStamp, but no game code assigns a stamp.
     gxStamp* stamp;                // offset 0x0
+    // Always null, so destruction skips ReleaseCanvas. The separate inline canvas storage still has its pixels freed.
     gxCanvas* canvas;                // offset 0x4
     // Stays null. US layout backgrounds are empty or dialog, so DrawContent never draws a background image.
     gArtSet* image;             // offset 0x8
@@ -110,6 +111,7 @@ public:
     int menuCur;             // offset 0x498
     u8 pad49C[0x4A0 - 0x49C];
     MenuEntry menu[64];      // offset 0x4A0
+    // Copies of 31 initially identical contexts. Drawing switches context when the next visible widget's index changes.
     UIContext animContexts[31];  // offset 0x6A0
     // Dialogs play the popup sound, skip game time resume and pause, and focus the first eligible widget.
     u8 isDialog;             // offset 0xDE4

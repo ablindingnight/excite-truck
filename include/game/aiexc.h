@@ -67,6 +67,7 @@ struct LineParams {
 // Tuning for a named line, referenced by IdealLineRes and the AI driver.
 // Groups lookahead parameters with exceptions along the line.
 struct LineInfo {
+    // Unread copy of the requested name in both loaders. Cache lookup compares its own entry name.
     char name[64];      // offset 0x0
     // General tuning and exception ranges for this line. The driver starts with the defaults and looks up by travel.
     AIExceptions exc;   // offset 0x40

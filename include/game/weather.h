@@ -10,6 +10,7 @@ struct StatePacket;
 // The race's weather settings (weather.cpp; GetWeatherDef returns the current one).
 struct WeatherDef {
     s32 precip;      // offset 0x0 (0 none, 1 rain, 2 snow)
+    // Night enables car lights even without rain and prevents a clear sky for sun flare. Defaults off.
     u8 night;        // offset 0x4
     // Track fog color packed as ARGB with alpha 0xFF. ApplyWeatherFog passes it to SetFogColor when hasFog is set.
     u32 fogColor;    // offset 0x8

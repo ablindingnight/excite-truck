@@ -4,7 +4,9 @@
 #include "game/common.h"
 
 struct UMatTex {
+    // One of four road texture names. A missing numbered key falls back to road_tex. Also names the active decal slot.
     const char* name;  // offset 0x0
+    // Road texture handle retained for release. Ground shutdown forgets each valid handle and resets it to -2.
     s32 tex;           // offset 0x4
 };
 
@@ -20,7 +22,9 @@ struct ObjScale {
 
 // What the terrain editor (tedash) can change of one kind of ground object.
 struct ObjItem {
+    // Unused terrain editor. Would borrow the placement name for both the object list and the selected item label.
     const char* name;  // offset 0x0
+    // Unused terrain editor. Points to the placement weight, adjusted by half the drag delta and clamped to 0-128.
     s32* density;      // offset 0x4
     // Points into the placer. Editing either scale bound marks that same range dirty.
     ObjScale* scale;   // offset 0x8

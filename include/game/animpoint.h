@@ -10,6 +10,7 @@ struct PointSlot : AnimSlot {
     // Model handle, or -1 to skip drawing. DrawModelMasked takes the size field as its element mask.
     s32 sprite;     // offset 0x34
     s32 size;       // offset 0x38
+    // Panel body color or zero for mutable debris. Zero draws without a color command, and sprite -1 skips drawing.
     u32 color;      // offset 0x3C
 };
 
