@@ -1,10 +1,18 @@
-// AI driver: the per-car AI behind each computer opponent - tunables
-// ("moveout_timer_f", "pass_hys_min", ...), wake/sleep/pit/wreck messages, racing-line following,
-// passing and pushing, overheat and turbo management, and the per-frame steering and throttle.
-// The AIDriver object is 0x30C bytes.
-// Run on odd physics frames only, by UpdateAiDrivers, which StepCarBodies (carbody.cpp) calls through
-// UpdateAiDriversHook.
-// Talks to: idealline, proxer (nearby cars), aiobst, orbit (rubber-banding), deity, carbody.
+// AI driver: each computer truck's AIDriver sets a player's controls. On odd physics frames UpdateAiDrivers (from
+// StepCarBodies) runs six passes, each over all connected drivers: refresh; conditions (pit step, stuck score; every
+// 128th update lost time and impairment); nearby-car scan (proxer); target in step 0 (point and skill-scaled speed from
+// the line, then pit line, passing, side clearance, obstacle gaps); controls (turbo, overheat too), or the stuck
+// back-out; finish. Frozen or asleep cars only refresh and brake.
+// Orbit (orbit.cpp; not in Crush) is the rubber band: each AI truck takes a free role, a place to hold relative to
+// player 1 that drifts slowly between two distances (orbit.val: within 360 m behind to 270 m ahead). Its target speed
+// factor runs from max_sf at 30 m or more behind that place to min_sf at 90 m or more ahead (by table, 0.85-1.14 down
+// to 0.42-1.00), clamped mostly tighter from 30 m behind to 240-360 m ahead of player 1; at max_sf and over 50-400 m
+// behind player 1 it gets up to 0.6 more, most on straights. It has infinite turbo and no extra air gravity unless 2400
+// m ahead of its place (nearly always), no collision shapes 210-330 m or more behind it, and seeks obstacles past 150
+// or 600 m ahead (both by table). Over 200-400 m behind player 1, going straight over 100 mph but under target speed,
+// it gets a catch-up push. Unused: following (follow budget 0), Orbit park (park_lon 99999), the debug rival chase
+// (gGameFlags never gets 0x20), the 5-13 s passing-nudge delay (pass_hys_min/max: needs a NaN or infinite nudgeTime,
+// only ever 0 or -1), gAICommands (unread), gAiDriverList (unfilled). AITune: aiexc.h; flags: aiflags.h.
 #include "game/orbit.h"
 #include "game/vec3_inl.h"
 #include "game/v2ops.h"
@@ -693,11 +701,11 @@ void SetAiSteerDamping(AIDriver* driver, int on) {
 
 
 
-// Keeps the driver's lost time. While loading is active this sets kAiNoLostTime. The flag counts the car as on
-// track and is never cleared here. Without kAiNoLostTime the driver is on track when its speed is over 15 mph and
-// its distance from the line (blended for 1.5 s after a line switch) is under 60. Off track, a prior lost time of at
-// least 8 triggers a respawn and clears the timer before this call adds 254 / 59.94. Each off-track call adds
-// that much. On track, each call subtracts the same amount down to zero.
+// Keeps times.lost, about the seconds spent off track; UpdateAiStuckState calls this every 128th update (about 4.3 s).
+// Off track (15 mph or slower, or 60 m or more from the line, blended for 1.5 s after a line switch) it adds 254 /
+// 59.94 (4.24 s), but a total of 8 or more first respawns the car and clears it: from zero, the third bad check in a
+// row respawns. On track it takes the same amount off, down to zero. While loading it sets kAiNoLostTime, which counts
+// the car as on track and is not cleared here.
 void UpdateAiLostTime(AIDriver* driver) {
     if (IsLoadingWaiting()) {
         driver->flags |= kAiNoLostTime;
@@ -1223,9 +1231,9 @@ void PickAiSideOffset(AIDriver* driver, f32 side_hint);
 void LogAiDriverState(AIDriver* d, const char* why);
 
 // Starts a pending spinout on wheel contact. Damage and off-road calls go to empty helpers. The latter needs
-// absolute lateral offset above 1 + trackHalf and flag 8 clear. Picks a side offset and turns steer damping on
-// with flag 0x20 or more than one second since the last bump, else off. Pit step 1 advances within two feet of
-// the pit line and step 2 sleeps below 1 mph. Records airborne_start as the last wheel leaves the ground.
+// absolute lateral offset above 1 + trackHalf and kAiNoOffroadLog clear. Repicks the side wander when it is due, and
+// turns steer damping on with kAiSteerDamp or more than one second since the last bump, else off. Pit step 1
+// advances within two feet of the pit line and step 2 sleeps below 1 mph. Records airborne_start on takeoff.
 void UpdateAIDrivingConditions(AIDriver* driver) {
     if (driver->spinout_pending && driver->body->groundedWheels > 0) {
         driver->spinout_pending = 0;
@@ -1740,9 +1748,9 @@ int CheckFollowTarget(AIDriver* driver, const NearCar* nearby_car);
 int ConsiderAvoidTarget(AIDriver* driver, const NearCar* nearby_car);
 int ConsiderPassTarget(AIDriver* driver, const NearCar* nearby_car);
 
-// How many nearby cars each check may react to per frame. The follow budget is 0, so CheckFollowTarget never runs.
+// How many nearby cars each check may react to per scan. The follow budget is 0, so CheckFollowTarget never runs.
 struct NearBudget {
-    // Close pairs the avoid check may act on in one scan; starts at 4.
+    // Close pairs the avoid check may act on in one scan; starts at 4 and never falls (ConsiderAvoidTarget returns 0).
     s32 avoid;
     // Cars CheckFollowTarget may take; the budget starts at 0, so it is never called.
     s32 follow;
@@ -1866,11 +1874,11 @@ void BlendAiToPitLine(AIDriver* driver, V2* target_pos) {
 f32 DotVec2Difference(const V2* n, const V2* a, const V2* b);
 
 
-// Above 10 mph, asks FindAIObstacleGap for a gap point. When there is one it replaces target_pos, the time is noted
-// (the current time, at most the last time + 4 frames, then at least now - 0.9), obstacle_offset becomes the component
-// of (gap - old target) along the car's x (sideways) axis and flag 0x800 is set (0x40 too when the raw speed is above
-// 40). When there is none, for 0.9 s after the last one target_pos is pushed along that axis by obstacle_offset
-// fading out.
+// Above 10 mph, asks FindAIObstacleGap for a gap point (with Orbit's suicide flag it aims at obstacles instead). A
+// gap replaces target_pos, obstacle_offset keeps its shift along the car's x (sideways) axis, kAiNoTurbo is set, and
+// kAiNoThrottle over 40 m/s (90 mph). The noted time is now, capped at the old one plus 4 frames, then raised to
+// now - 0.9 s: a lone gap leaves no fade, and gaps on each update catch it up. With no gap, until 0.9 s past the
+// noted time target_pos still shifts by obstacle_offset, fading to zero.
 void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos) {
     if (driver->now.speed > Mph(10.0f)) {
         s32 o = GetOrbitSuicide(driver->index);

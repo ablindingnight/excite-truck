@@ -77,7 +77,8 @@ struct SideHit {
 
 struct SkillEntry;
 
-// AIDriver::mode. Only these are named so far; 0 and the others stay numbers.
+// AIDriver::mode, copied from DState::mode: 0 races, 1 and 3 below. Reset's 6 is no mode, so the first update sees a
+// change; UpdateAiDriverFlag panics on a change to any value but 0, 1 and 3.
 enum AiMode {
     kAiModeGrid = 1,     // on the starting grid: ComputeAiGridTarget
     kAiModeFinished = 3  // past the finish: the speed eases off
@@ -152,20 +153,20 @@ public:
     };
     // AIDriver's follow target stays invalid. The zero follow budget skips CheckFollowTarget.
     struct Tail {
-        f32 time;  // Pair time used to pick the follow target. The follow budget is zero.
-        f32 weight;  // The zero follow budget keeps this speed and position blend weight at zero.
+        f32 time;  // Pair time of the follow target. A sooner candidate replaces it.
+        f32 weight;  // Blend weight toward the follow line and speed. Stays zero.
         f32 line;  // Offset along lineSide that would steer past the car being followed.
-        f32 side;  // The zero follow budget skips this projection of the other car's X at pair time.
+        f32 side;  // The other car's lateral position predicted at pair time (GetPredictedLineX).
         u8 valid;  // never set: CheckFollowTarget never runs (kNearBudget)
-        // The zero follow budget skips the only increment. The multiple-car test never succeeds.
+        // Follow candidates this scan, so stays 0. More than one would let the follow run with tail.time 4 s or more.
         s32 count;
         // With following disabled, this stays zero. The follow code uses its magnitude to set the gap.
         f32 lateral_heading;
-        // Own lateral position projected to pair time. The zero follow budget skips this calculation.
+        // Own lateral position projected to pair time.
         f32 predicted_lateral;
         f32 pass_side_offset;  // Disabled follow saves off if car != lastCar or time > 1.1 s. Its sign picks passLine.
         f32 relSpeed;  // Other car's vel.y relative to this car. The disabled follow code adds it to now.speed.
-        // Car number for the follow check. The zero follow budget leaves it at -1.
+        // Car being followed; stays -1.
         s32 car;
         s32 lastCar;  // Retail reset and the no-target path set -1. The disabled follow path compares it with car.
     };
@@ -369,7 +370,7 @@ public:
     f32 line_length;              // offset 0x2CC
     // AiFlag bits (aiflags.h): cleared by each ComputeAiDriveTarget, then set by the step's rules and the deity.
     u32 flags;             // offset 0x2D0
-    // Tuning blend toward the AIExceptions entry for now.travel; Reset starts cur from the line's tune.
+    // Tuning blend toward the AIExceptions entry for now.travel; Reset starts cur from the line's tune. Knobs: aiexc.h.
     Tuning tuning;         // offset 0x2D4
     // Yield requests between AI cars and the lift timer (Talk).
     Talk talk;             // offset 0x2FC
