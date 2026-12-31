@@ -105,8 +105,10 @@ struct EvPairsRef {
     EvPairs* p;
 };
 
+// Unused in the US game: the pickers down to CourseTex serve the Single Race menu behind the hidden button.
 // One course row of the picker.
 struct EvPick {
+    // The event as its track's number and its index within that track.
     s32 track;         // offset 0x0
     s32 eve;           // offset 0x4
     const char* name;  // offset 0x8
@@ -203,8 +205,10 @@ public:
 
     s32 cur;           // offset 0x10
     s32 count;         // offset 0x14
+    // Set to -1 and never read.
     s32 f18;           // offset 0x18
     const char* env;   // offset 0x1C
+    // The rows for env; the 64 is not checked.
     EvPick ents[64];   // offset 0x20
 };
 
@@ -275,6 +279,7 @@ public:
     s32 cur;                        // offset 0x11C
     EvPairs** pairs;                // offset 0x120
     EvPicker* events;               // offset 0x124
+    // The selected location's movie, shown by "#track_movie".
     char movie[0x20];               // offset 0x128
 };
 
@@ -307,6 +312,7 @@ public:
     // Unused debug track menu. Supplies Easy, Medium or Hard for the AI strength selector.
     virtual const char* Current(void) { return gMultiDifficultyNames[cur].name; }
 
+    // 0 Easy, 1 Medium, 2 Hard.
     s32 cur;  // offset 0x10
 };
 
@@ -370,6 +376,7 @@ public:
     }
 
     EvPicker* picker;  // offset 0x30
+    // The chosen event's id for "#trackmap", -1 none; name is its "friendly_name".
     s32 id;            // offset 0x34
     char name[100];    // offset 0x38
 };
@@ -378,12 +385,14 @@ public:
 struct CourseSlot {
     char cup[50];     // offset 0x0
     char course[50];  // offset 0x32
+    // 0 when the course is locked (course then holds the LOCKED_COURSE_NAME text), else 1.
     s32 open;        // offset 0x64
 };
 
 // One location on the location list.
 struct GroupEntry {
     const char* name;  // offset 0x0
+    // The bracket has a "minimum_difficulty" above the first; such locations sort last.
     u8 gated;          // offset 0x4
     u8 pad5[0x3];
 };
@@ -405,8 +414,11 @@ public:
 
     FixedSimpleArray<GroupEntry, 10> groups;  // offset 0x18
     PathEventList* list;                     // offset 0x74
+    // Course rows of the selected location, by the bracket's place in its path.
     CourseSlot slots[5];              // offset 0x78
+    // Highlighted location, -1 until Select.
     s32 sel;                          // offset 0x280
+    // An unlocked event is gated (see GroupEntry); UI group 10 is shown only then.
     u8 anyNew;                        // offset 0x284
 };
 
@@ -428,6 +440,7 @@ public:
 
     FixedSimpleArray<PathEvent*, 10> events;  // offset 0x18
     DynoTex tex;                    // offset 0x4C
+    // The highlighted course's name and id.
     char name[50];                  // offset 0x64
     s32 id;                         // offset 0x98
     s32 sel;                        // offset 0x9C

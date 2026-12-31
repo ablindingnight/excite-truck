@@ -37,12 +37,17 @@ public:
     virtual int Key(int k);
 
     int focus;            // offset 0x18: 0 = tracks, 1 = events
+    // Rows: one per environment with a named event: a track's display name, with the environment in column 1.
     UITable tracks;     // offset 0x1C
     int trackSel;         // offset 0x4C
+    // Set when the track selection changes: rebuild the event list.
     u8 tracksDirty;       // offset 0x50
+    // Rows: the event type's display name, with its type name in column 1.
     UITable events;     // offset 0x54
     int eventSel;         // offset 0x84
+    // Set when the event selection changes: reload its records.
     u8 eventsDirty;       // offset 0x88
+    // The event id of each row of events.
     s32 eventIds[0x40];   // offset 0x8C
     StatsTable stats;     // offset 0x18C
 };

@@ -272,8 +272,10 @@ inline void CarSel::SetSlot(s32 controller_slot) {
 // garage.cpp has its own copy of this panel (same layout, with Clear() in place of this constructor).
 struct StatPanel {
     CarStats stats;        // offset 0x0
+    // Only bars[3] is put on screen ("#stat_custom_4"); the other rows show numbers.
     StatBar bars[5];       // offset 0x2C
     char text[5][0x64];    // offset 0xF4
+    // Set by SetFlag, never read.
     u8 smallCaptions;      // offset 0x2E8
 
     StatPanel(void);
@@ -291,15 +293,20 @@ public:
     virtual void Next(void);
     virtual int Unlocked(void);
 
+    // Where the chosen class and car id are written: this player's JoinSlot.
     s32* carClassOut;         // offset 0x10
     s32* idOut;            // offset 0x14
     ColorPick* colors;     // offset 0x18
     StatPanel* stats;      // offset 0x1C
     CarUIScreen* screen;   // offset 0x20
+    // The vehicles this player can step through (FilterAvailableCars(6)).
     SessionScreen* list;   // offset 0x24
     s32 index;             // offset 0x28
+    // The chosen car's list name, shown by "#carmodel_1" or "#carmodel_2".
     char chassis[0x20];    // offset 0x2C
+    // Its display name, returned by Current().
     char name[0x20];       // offset 0x4C
+    // 0 shows the lock ("#locker_1"/"_2") and tints the car.
     int unlocked;          // offset 0x6C
 
     // The car picker calls this at setup and on Next and Prev. A valid index
@@ -332,7 +339,9 @@ struct FocusGroup {
     int readyLabel;      // offset 0xC
     int backPrompt;      // offset 0x10
     int continuePrompt;  // offset 0x14
+    // State the widgets were last set up for; 0 forces a redraw.
     s32 prev;     // offset 0x18
+    // 1 press to join, 2 choosing the car, 3 the colour, 4 ready.
     s32 state;    // offset 0x1C
 };
 
@@ -350,6 +359,7 @@ public:
     virtual int Key(int key);
 
     FocusGroup groups[2];  // offset 0x18
+    // AllReady() last frame; a change redraws both groups.
     u8 allReady;           // offset 0x58
 
     // True when both groups are ready (state 4).
@@ -471,6 +481,7 @@ struct RollPanel {
     StatPanel stats;     // offset 0x1C0
     CarPicker picker;    // offset 0x4AC
     CarSel sel;          // offset 0x51C
+    // ColorPick keeps its colour index here; only its constructor reads it, before anything has set it.
     s32 colorIndex;      // offset 0x578
 
     // Adds the car picker then the color picker to the selector and passes smallCaptions to the stats panel.
