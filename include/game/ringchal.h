@@ -7,6 +7,8 @@ class GameMode;
 struct RaceSetup;
 
 GameMode* CreateRingChalMaster(const RaceSetup* race);
+// Unused: its one caller, tutorial.cpp's FreestyleChallenge, is made only for a tutorial challenge of type
+// "freestyle", and chal_eves.val has only "stunt" ones. (The events' event_type = freestyle is another key.)
 void StartRingChalSet(int a, int b, int set);
 
 #endif

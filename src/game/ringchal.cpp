@@ -1,8 +1,19 @@
-// Ring challenge master: the "ringchalmaster" game mode. It loads the Freestyle
-// arena's object sets ("object_file_%d", dynos and teleports), counts the ring sets in the ring file, runs the
-// timed ring challenge with its pre-race and results overlays ("ResultsOverlay:*", "PreRaceOverlay:*") and
-// scores rings by size and difficulty.
-// The Freestyle GameMode. Talks to: amaster, ring, gradesched, ovlayout, artanim, locale, model.
+// Ring challenge, Freestyle in the code: amaster's GameMode for event type "freestyle" (kEventFreestyle,
+// freestyle.val). Players meet it only in Challenge ("Ring Challenge", path "Ring"): career_finland_freestyle (time
+// limit 120 s) and career_fiji_freestyle (130 s), one truck, Normal or Super (difficulty 0 or 1). A run: 6 sets, each
+// one ring (3 sizes at one spot) with arrows and a map marker. A hit (the truck's centre within radius + 1 m of the
+// ring's centre) scores stars: radius 12 m = 5, 9 m = 10, 6 m = 15; the next ring is one size smaller. Going past the
+// ring's plane without a hit is a miss: 0 stars, next ring one size larger (both capped). Normal starts at the 5-star
+// ring, Super at the 15. The clock counts down from the green flag; the run ends after set 6 or at 0 ("OUT OF TIME!").
+// Score = stars + whole seconds left, graded by the event's grades; S passes: 105 Normal, 130 Super. At most 75 or 90
+// stars, so S needs 30 or 40 s left. 2.25 s later the results show stars, the time bonus counting up (a button in its
+// first second jumps to the end), grade, a continue wait, final score. Standings: place 1. Laps: 999, no lap finish.
+// Help respawns as in Excite (driving backward or off road: the Reset prompt). Fiji's sets 5 and 6 add a chain of
+// teleports: respawn points (driving in moves nothing). Entering the next one's circle triggers it; leaving it or
+// facing against it is stuck (Reset prompt after 2 s; leaving the last ends the chain); a respawn goes to the next one
+// (or the last again), 25 ft up at 60 mph. While stuck or at a Reset prompt, rings neither count nor show. Never
+// happens: StartRingChalSet (only FreestyleChallenge, for tutorial challenge type "freestyle"; chal_eves.val has only
+// "stunt"); Hard (not offered; neither event has its ring file). Talks to: ring, gradesched, deity.
 #include "game/xlobj.h"
 #include "game/ring.h"
 #include "game/amaster.h"
@@ -270,7 +281,8 @@ public:
     s32 nFiles;                    // offset 0x3C
     // GetDifficultyLevel(); when not 0, Reset starts at difficulty 2.
     s32 initial_difficulty;                       // offset 0x40
-    // Picks the set_<n>_5, _10 or _15 rings (0 to 2); up on a hit, down on a miss.
+    // The ring level 0 to 2 (radius 12, 9, 6 m), not the game's difficulty (that is initial_difficulty): picks the
+    // set_<n>_5, _10 or _15 rings; up on a hit, down on a miss.
     s32 difficulty;                // offset 0x44
     // Set when the last set closes; a time-out sets only done.
     u8 complete;                        // offset 0x48
@@ -315,7 +327,7 @@ struct PlayerData {
     s32 index;  // offset 0x4
     u8 stuck;      // offset 0x8
     u8 pad9[3];
-    // Seconds stuck; past 2, TeleCheck asks for a respawn.
+    // Seconds stuck; past 2, TeleCheck reports the car stuck (the Reset prompt; Help then respawns it).
     f32 stuck_time;     // offset 0xC
 };
 
@@ -821,8 +833,8 @@ inline void Arena::ShowSetGems(void) {
     }
 }
 
-// Does nothing without gRingChalMaster or when b is not 0; otherwise makes set the arena's curSet, activates that
-// set's objects and ring set and moves the track map marker to that set's ring (ShowSetGems).
+// Unused: (see top). Would make set the arena's curSet (unless there is no master or b is not 0), activate that set's
+// objects and ring set and move the track map marker to its ring (ShowSetGems).
 void StartRingChalSet(int a, int b, int set) {
     RingChalMaster* m = gRingChalMaster;
     if (!m || b != 0) {
@@ -848,7 +860,8 @@ inline RingChalMaster::~RingChalMaster(void) {
 }
 
 
-// Advances ring-challenge timers, ring sets, gem pickups, and car progress each frame.
+// One player's ring step, skipped while the player is stuck or the run is done (then it drops the map marker). Closes
+// the set on a hit or once the truck is past the ring, then moves on; else follows the set's teleport chain.
 inline void Arena::Step(PlayerData* player) {
     char name[0x1E];
     SetName(name, 0x1E);
@@ -866,6 +879,7 @@ inline void Arena::Step(PlayerData* player) {
         if (ringSetActive && map_marker == -1) {
             ShowSetGems();
         }
+        // Every shipped set has one ring, so being past it alone closes the set (the Air() term never decides).
         // On closing a set, raise difficulty up to 2 for a hit or lower it toward 0 for a miss.
         if ((hit > 0 || passed == CountRingsNamed(name) || (passed > 0 && car->Air() > 1)) && ringSetActive) {
             stats->At(curSet)->time = Time();
@@ -1120,7 +1134,8 @@ inline void ArenaTimer::Reset(void) { t = limit; }
 // Returns the challenge-wide active flag for any car. It clears after the finish score and time are recorded.
 inline int RingChalMaster::IsCarActive(int car) const { return active; }
 
-// Fills the standings with each player's score, place 1 and status 0, and marks them as a ring challenge.
+// Fills the standings with each player's score (the stars, no time bonus), place 1 and status 0; isRingChallenge is
+// set to 1, but nothing reads it.
 inline void RingChalMaster::FillResults(RaceStandings* out_results) {
     int i;
     out_results->count = players.count;
@@ -1277,7 +1292,7 @@ inline void RingChalMaster::DrawEffects(void) {
 // Reuses the ring timer and set markers in replay, adding the score overlay if the view's car has player data.
 inline void RingChalMaster::DrawReplayOverlay(int view) { DrawOverlay(view); }
 
-// Returns the same 0x1408 display flags for every view, including the map and reset warning flags.
+// The race HUD parts for every view, 0x1408: heat gauge (8), Reset prompt (0x400) and map (0x1000).
 inline int RingChalMaster::GetOverlayFlags(int p) { return 0x1408; }
 
 
@@ -1335,7 +1350,7 @@ inline int RingChalMaster::HandleKey(int p, int key) {
 // Reports player control until the arena is done, regardless of car index.
 inline int RingChalMaster::IsPlayerDriving(int car) { return !arena.done; }
 
-// Ignores the requested race place and sends the car through the normal track teleport.
+// Ignores the requested race place: TeleportCarToTrack, which takes GetRespawn's teleport spot first.
 inline void RingChalMaster::RespawnCarNearPlace(int car, int b) { TeleportCarToTrack(car); }
 
 // Clears players[car]'s stuck state. If the current set's teleport at teleport_index is triggered, fills respawn at the
