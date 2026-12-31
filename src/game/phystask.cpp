@@ -1,10 +1,19 @@
-// Physics objects: the "phob" list built from the track's init stream (cars, trailers,
-// statics, balls, wheels, obstacles, panels, mutables by four-character type), the fixed-rate physics tick
-// (tick scheduling against the hires clock, per-frame subsystem updates, force channels), the state packet
-// sent to the renderer, the view->car map and the event message buffers.
-// Types include PCAR, ACAR, TRLR, STAT, BALL and OBST. UpdatePhysicsTick is the tick; PackPhysicsState
-// builds the state packet each frame; AppendPhysEvent queues events for the world.
-// Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
+// The physics task (phob = physics object): builds the race's objects (gPhobTypes) from the world's init stream, then
+// steps them in ticks of 1/59.94 s (16683 us). Each frame UpdateWorld calls physics.cpp PhysicsGetStatePacked:
+// PhysicsUpdate (it runs RunPhysicsTicks) until gPhysicsFrame moves on (once if paused or in slow motion), then
+// PackPhysicsState. Ticks: in real time those the clock is behind (0 to 8 a call, so 1 to 8 a frame; 9 or more behind,
+// 142 ms, runs 8, drops the rest); in slow motion (1/3 speed, a tick every 3rd frame; in play only the crash orbit, a
+// camera circling a crash: one view, so not Versus; no replay); paused (HOME, escape, volume and music menus, popups,
+// RestartPhysics fade-outs, replay pause; not the race-end fade: its resume wins), 1 a frame.
+// A tick (UpdatePhysicsTick) always runs fade, pause request, damage slots, held effects, music, popup pause and height
+// deforms; unpaused also green flag, terrain morphs, race rules (UpdateArenaMaster), AI, players' input, collisions,
+// car bodies and active objects, weather, lap crossings, gPhysicsFrame + 1. Paused, the green flag and lap checks
+// are skipped and UpdatePhysDrivers only stops rumble. Packet: time, serial (up at each reset and post-race: the world
+// resets), each view's car, camera and button event, object poses, standings (deity = race controller), damage, terrain
+// morphs, msgs (AppendPhysMsg: last tick only), events (AppendPhysEvent: since the last packet). Views: one per player,
+// 1 in replays and loading tips. Unused in the US game (never set or called): fast forward, script fast forward and
+// movie, screenshot (debug replay, keyboard), debug 0x600, profiling, packet playback, network, freeze, controller
+// swap, car setups, history, test morph. Talks to: physics, physdriver, aidriver, carbody, deity, cammgr, world.
 #include "game/round.h"
 #include <stddef.h>
 #include "game/prof.h"
@@ -270,7 +279,8 @@ void ApplyPhysicsPauseRequest(void) {
 }
 
 // When entry 0 has a name, drops it (shifts the rest of gPhysMessageHistory down, clears the last) if gPhysicsTime is
-// more than 5.0f past its time or before it, or when force is set and the last slot is in use.
+// more than 5.0f past its time or before it, or when force is set and the last slot is in use. No entry is ever
+// filled (see HistEntry), so it never drops one.
 void ExpireOldestHistEntry(int force) {
     if (gPhysMessageHistory[0].name[0]) {
         if (gPhysicsTime > gPhysMessageHistory[0].time + 5.0f || gPhysicsTime < gPhysMessageHistory[0].time ||
@@ -331,7 +341,7 @@ void UpdatePhobs(void) {
 }
 
 // When gCarSetupsPending is set, applies the car setup (ApplySetup) to each race car record that exists, then clears
-// the flag.
+// the flag. Nothing sets it (only cleared), so the tick's call does nothing.
 void ApplyPendingCarSetups(void) {
     if (gCarSetupsPending) {
         int i;
@@ -345,9 +355,9 @@ void ApplyPendingCarSetups(void) {
     }
 }
 
-// One physics tick of 1/59.94 s (RunPhysicsTicks runs GetPhysicsTicksToRun of them): applies the pause request (a
-// screenshot counts as paused) and the per-tick updates; unless paused outside packet playback, steps morphs, alarms,
-// AI, drivers, collisions, objects and weather (paused: drivers only). gPhysicsFrame advances when not paused.
+// One tick of 1/59.94 s (see top): steps the fade, applies the pause request, runs damage slots, music, popup pause and
+// more; unpaused, also green flag, terrain morphs, race rules, AI, drivers, collisions, objects, weather, lap crossings
+// and gPhysicsFrame + 1. Paused, UpdatePhysDrivers only stops rumble. A screenshot counts as paused (Unused: see top).
 void UpdatePhysicsTick(void) {
     int busy;
     int net;
@@ -612,9 +622,9 @@ void AppendMessageData(EventQueue* queue, u8 type, const void* data, u32 bytes) 
 
 s64 GetPhysClockDeviation(PhysClock* clock);
 
-// How many physics ticks to run this frame: 1 when profiling, 10 when fast-forwarding, 3 with debug flag 0x600, the
-// whole ticks of elapsed time in slow motion, and in real time the 16683 us ticks the clock has fallen behind (with a
-// limit for playback, network and local play); otherwise 1.
+// How many ticks one PhysicsUpdate runs (see top). Live: in real time, the 16683 us ticks the clock is behind,
+// rounded, 0 to 8 (beyond 8 either way the clock resyncs and the next call runs 1); in slow motion, the whole ticks of
+// elapsed time at 3 x 16683 us each, the fraction kept in gPhysicsTickAlpha; paused, 1. Other branches: see top.
 int GetPhysicsTicksToRun(PhysClock* clock) {
     int n;
     bool fixed;
@@ -751,7 +761,7 @@ s32 GetPhysViewCount(void) { return gPhysViewCount; }
 
 // Swaps cars a and b: views showing one now follow the other (gPlayerCarIndices and SetCameraNextTarget), the two
 // SpringCars trade controllers (ctl), def.type and type, and each car's setup type is set to its new def.type.
-// UpdatePhysicsState runs it for a pending swap.
+// Unused: UpdatePhysicsState would run it for a pending swap, but nothing sets gPendingControllerSwap (physics.cpp).
 void SwapCarControllers(int a, int b) {
     s32 ma;
     s32 mb;
@@ -986,7 +996,7 @@ void PhysTaskSetSolGroup(SolGroup* group) { SetGameSolGroup(group); }
 // Returns the body descriptor available to the factory and Init while physics constructs an object.
 BodyDesc* GetCurrentPhobMsg(void) { return gCurrentPhobMsg; }
 
-// Counts ticks since reset or pause before the screenshot override. Counts below 40 suppress the horn.
+// Counts ticks since reset or pause before the screenshot override. Under 40 (0.67 s) the boost (horn) button is off.
 s32 GetFramesSincePause(void) { return gFramesSincePause; }
 
 // Would advance the packet serial to release an interlude effect wait. Shipped scripts omit that event.
@@ -996,8 +1006,8 @@ void BumpPhysMessageSerial(void) { gPhysMessageSerial++; }
 s32 GetPhysMessageSerial(void) { return gPhysMessageSerial; }
 
 // Puts the race back at its start (at the end of InitializeRacePhysics and from ApplyNextPhysicsMode): frame 0, new
-// random seeds when recording a replay, every phob and race system reset, cameras back on the player cars unless a
-// replay plays, and gPhysMessageSerial bumped.
+// random seeds in a race (replay recording on) but the race's own in its replay, every phob and race system reset,
+// cameras back on the player cars unless a replay plays, and gPhysMessageSerial bumped.
 void ResetRacePhysics(void) {
     int i;
     gNextPhob = 0;
@@ -1055,8 +1065,8 @@ void ResetRacePhysics(void) {
     RestartPhysListeners();
 }
 
-// Running and post-race physics call UpdatePhysicsTick once for each
-// tick due this frame.
+// UpdatePhysicsState's running and post-race states call this: UpdatePhysicsTick once for each tick
+// GetPhysicsTicksToRun gives.
 void RunPhysicsTicks(void) {
     int n;
     int i;
@@ -1157,9 +1167,9 @@ void PostPlayerButtonEvent(int i, u32 hi, u32 lo) {
     gPlayerButtonEvents[i].count++;
 }
 
-// Fills and returns the "PhysMessage" packet: serial, view cars, numViews (1 unless a replay records outside
-// single-view camera modes and packet playback), each view's camera and button event, the time interpolated by
-// gPhysicsTickAlpha, phob draw states, deity, damage and arena status, stats, morphs and both queues (events cleared).
+// Fills and returns the "PhysMessage" packet (see top): serial, view cars, numViews (1 in a replay, recording off, in
+// a single-view camera mode or packet playback), each view's camera and button event, the time interpolated by
+// gPhysicsTickAlpha, phob draw states, deity, damage, arena status, stats, morphs, msgs and events (events cleared).
 StatePacket* PackPhysicsState(void) {
     StatePacket* p = gPhysMessage;
     u8* buf;
