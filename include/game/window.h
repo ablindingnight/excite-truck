@@ -95,7 +95,9 @@ public:
     UIWidget* focus;           // offset 0x450
     s32 x;                   // offset 0x454
     s32 y;                   // offset 0x458
+    // No US layout names a background image. Horizontal centering uses screen width before this unused copy is saved.
     s32 w;                   // offset 0x45C
+    // No US layout overrides screen height. Centering gives Y zero before construction. This saved height is unused.
     s32 h;                   // offset 0x460
     // Mask of hidden groups. Showing one group fades a widget in only if none of its other groups remain hidden.
     u32 hiddenGroups;        // offset 0x464
@@ -103,8 +105,10 @@ public:
     u32 disabledGroups;      // offset 0x468
     // Starts at 1. Hiding more than eight widgets or showing at least eight sets 1 again. No game code reads it.
     u8 b46C;                 // offset 0x46C
+    // All 32 bytes start clear and go unused. Separate masks track hidden and disabled groups.
     u8 b46D[0x20];           // offset 0x46D
     u8 pad48D[0x490 - 0x48D];
+    // Mapped dialogs pass flags through CreateWidgetWindow. The bare window path and this saved copy are unused.
     s32 f490;                // offset 0x490
     // Each new entry triggers a sort. Up and down can move the menu cursor when this count exceeds one.
     s32 menuCount;           // offset 0x494

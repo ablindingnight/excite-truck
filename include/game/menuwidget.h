@@ -18,6 +18,7 @@ public:
 
     u8 selected;  // offset 0x0
     s32 id;    // offset 0x4
+    // The roll call car picker uses its own selection for keys and drawing. The color control bypasses this switch.
     u8 usesOwnSelection;  // offset 0x8
 
     virtual int UsesOwnSelection(void);

@@ -11,6 +11,7 @@ struct ValVec4;
 struct ValueBinding {
     // Zero ends the binding list. Lookup returns the first entry with the requested kind and exact name.
     s32 type;          // offset 0x0
+    // Borrowed name. The art loader takes the first binding with both a matching type and a case-sensitive name.
     const char* name;  // offset 0x4
     const void* ptr;         // offset 0x8
 };

@@ -45,11 +45,15 @@ public:
     u8 useStartCamera;  // offset 0x8: picks which time window ChooseCamera uses; only ever 0 (the constructor)
     f32 engine_rpm;    // offset 0xC: copy of the truck's engine rpm, set by UpdateSpeed
     f32 speed;   // offset 0x10: truck ground speed eased toward the real value by UpdateSpeed
+    // Always 6 after reset. Speed smoothing uses the truck speed directly and never reads this word.
     s32 unk14;   // offset 0x14
     s32 view;    // offset 0x18: view index drawn last frame; Draw calls Enter when it changes
+    // The overlay resets this float to -1000. View changes compare the saved view index and leave this value unused.
     f32 unk1C;   // offset 0x1C
+    // Reset clears this byte. The lap panel tests the separate state word and never reads this byte.
     u8 unk20;    // offset 0x20
     s32 state;   // offset 0x24: lap panel state (kLapPanel*, see UpdateLapInfo); kLapPanelTimedLap is never reached
+    // Reset sets both floats to 1, but only offScreen tracks the lap panel slide. This value goes unread.
     f32 unk28;   // offset 0x28
     f32 offScreen;    // offset 0x2C: lap panel slide, 1 = off screen, 0 = fully in
     u8 pad30[0x34 - 0x30];

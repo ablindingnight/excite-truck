@@ -88,9 +88,11 @@ struct UIDesc {
 // A layout a window is built from (loaded from a .lyt file, or built by BuildMenuLayout when the name starts with
 // '$'), for UIDoMappedDialog and friends.
 struct UILayout {
+    // The loader swaps this word and never tests it. It is 1 in eight US layouts and zero in the other 75.
     u32 unk0;
     char name[0x20];    // 0x04 layout / background image name
     s8 hasBack;         // 0x24 also build back.lyt
+    // Would request the named camera when opening a window in lite mode. Clear in all 83 US layouts.
     s8 hasCamera;       // 0x25
     u8 pad26[2];
     // Lite mode could select a camera by name. All US layouts leave the camera switch clear.

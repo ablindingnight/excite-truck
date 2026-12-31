@@ -13,7 +13,9 @@ struct SimpleTGA {
 
 // The 18 bytes before the pixels of a TGA file.
 struct TGAHeader {
+    // The screenshot header would have no image ID bytes. File creation fails before the header can be written.
     u8 idLength;      // offset 0x0
+    // The 24-bit screenshot would use direct color without a palette. File creation fails before this runs.
     u8 colorMapType;  // offset 0x1
     // Both writers use type 2. The simple reader requires that type and a 24-bit or 32-bit pixel depth.
     u8 imageType;     // offset 0x2
@@ -26,6 +28,7 @@ struct TGAHeader {
     u16 height;       // offset 0xE
     // Bits per pixel. Type 2 accepts 24 or 32, but the loader cannot open input here. The writable file system is null.
     u8 bpp;           // offset 0x10
+    // Zero would mark a lower left origin and no attribute bits. The screenshot cannot open its output file.
     u8 descriptor;    // offset 0x11
 };
 

@@ -188,6 +188,7 @@ struct SimpleHeap {
         } while (merged);
     }
 
+    // Normally a failed allocation panics. The mip cache clears this switch so its heap can return null quietly.
     u8 active;        // offset 0x0
     s32 align;        // offset 0x4 (the alignment - 1)
     HeapBlock* free;  // offset 0x8

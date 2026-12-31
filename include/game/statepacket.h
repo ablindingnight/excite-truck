@@ -40,6 +40,7 @@ struct StatePacket {
     // The world copies each real slot unchanged. Place minus one indexes the order table, defaulting to the last slot.
     DState racers[kRaceCarSlots];          // offset 0x3A0
     RaceProgress progress;     // offset 0x560 (GetRaceProgress)
+    // An unread copy of the last player update's lap, driven wheel speed and bounce, shared across views.
     PhysStats stats;           // offset 0x57C
     u8 pad590[0xDB0 - 0x590];
     s32 fade;                  // offset 0xDB0: the screen fade (GetWorldFadeAlpha)

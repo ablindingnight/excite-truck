@@ -17,6 +17,7 @@ struct Surf {
     u8 flags;      // offset 0xA
     // Fixup divides the GX list length by 32. Drawing converts the count back to bytes for GXCallDisplayList.
     u8 dlBlocks;   // offset 0xB
+    // The display list cache matches the full word and b9. Binding compares only this word with mask 0x300000 cleared.
     u32 vfmt;      // offset 0xC
     // Looked up by format and b9. Drawing calls this list in 32-byte blocks only when the masked format changes.
     void* fmtDL;   // offset 0x10
@@ -39,6 +40,7 @@ struct Surf {
     s32 nfacing;   // offset 0x34: facing entries (4 bytes each from 0x38; SwapSurfaceFacingData swaps them)
     // Format 0x14 would shift matrix 3 along X by this amount. No US model uses that format.
     f32 off0;      // offset 0x38
+    // Unused in US models. Format 0x14 would shift matrix 6 along X. Format 0x1A could swap this second facing word.
     f32 off1;      // offset 0x3C
 
     u32 VFmt(void) const { return vfmt; }  // Name of the getter unproven

@@ -94,6 +94,7 @@ public:
     s32 lost;              // offset 0x2700
     // Unread marker cleared by Init and Reset and set when SetState places the car.
     u8 dead;               // offset 0x2704
+    // Cleared after body setup and before the controller connects. No driving or lift code reads this word.
     s32 f2708;             // offset 0x2708
     IDriver* ctl;       // offset 0x270C
     // Always zero. Even with the global lift switch on, PostStep never calls Lift::Step.

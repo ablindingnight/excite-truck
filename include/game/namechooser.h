@@ -33,6 +33,7 @@ public:
     bool caps;    // offset 0x29: upper case on (starts on); picks which letter of a two-letter key label is used
     int row;      // offset 0x2C: selected key row (0 to 4)
     int col;      // offset 0x30: selected key column in that row
+    // Name entry clears this word after limiting input to 11 characters. No keyboard action reads it.
     int unk34;    // offset 0x34
 };
 

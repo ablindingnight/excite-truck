@@ -98,6 +98,7 @@ public:
     virtual void CollideGround(void);
     virtual void OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* ctx, void* by);
     u8* attach;  // offset 0x54: the attachment
+    // An attached sphere would add this X shift after subtracting its owner's offset. No such shape is built.
     f32 attachment_offset_x;     // offset 0x58
 };
 
@@ -282,6 +283,7 @@ public:
     RVec3 HalfSize(void) const { return RVec3(HalfX(), HalfY(), HalfZ()); }
     RVec3 GetPosition(void);
     RVec3 half;  // offset 0x24
+    // Sphere tests use this bound. Walls add half width to the half diagonal. Loaded boxes use the stored radius.
     f32 radius;  // offset 0x30
     // The sphere test skips centers past +Z for mask 1 and -Z for 2. A linkable box matches itself at both ends.
     s32 linked_ends;     // offset 0x34

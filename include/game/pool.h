@@ -25,6 +25,7 @@ public:
     // Base of the block storage. The free list starts here and the destructor frees only storage allocated by the pool.
     u8* mem;           // offset 0xC
     void** free;       // offset 0x10
+    // Byte stride between free blocks. Reset links each block to the next and terminates the last with null.
     s32 elemSize;      // offset 0x14
     // Reset links blocks one element apart and writes a null link in the last block, at index count minus one.
     s32 count;         // offset 0x18

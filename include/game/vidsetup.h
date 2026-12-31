@@ -7,9 +7,13 @@
 struct VideoModeInfo {
     // Startup selects mode 2. Its 640 pixels at 16 bits each give a 1280-byte screen stride.
     s32 width;         // offset 0x0
+    // Mode 2 sets a height of 480. Screen viewports scale it to 448 lines. Texture targets skip that step.
     s32 height;        // offset 0x4
+    // Mode 2 uses 16 bits per pixel. Converting to bytes before multiplying by 640 gives a 1280-byte screen stride.
     u32 bpp;           // offset 0x8
+    // Mode 2 supplies format 4 for new canvases. Their buffers use two bytes per pixel.
     u8 canvas_format;  // offset 0xC
+    // Video setup passes the third row's zero to an empty GX setter. The row itself is selected by mode 2.
     s32 index;         // offset 0x10
     u32 magic;         // offset 0x14
 };

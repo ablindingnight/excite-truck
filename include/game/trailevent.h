@@ -16,6 +16,7 @@ struct SurfaceMessage {
     RVec3 velocity;  // offset 0x0
     // Contact point for sparks. Each emission pair shares a random offset of up to 0.15 along each axis.
     RVec3 position;  // offset 0xC
+    // The contact carries the first owner's ground hint. Sparks use position and velocity and ignore the hint.
     s16 material;    // offset 0x18
     s32 car;         // offset 0x1C: -1 when it is no car
 };
@@ -41,6 +42,7 @@ struct BackfireEvt {
     s32 car;        // offset 0x0
     // Always 1. An accepted backfire copies it to strength when the low state nibble is 1.
     f32 x;          // offset 0x4
+    // Backfire records the engine speed at the time of the event. The flame handler never reads that copy.
     f32 engineRpm;  // offset 0x8
     // Always -1, selecting state 2. The branch choosing an exhaust by mode modulo exhaust count never runs.
     s32 mode;       // offset 0xC
@@ -68,6 +70,7 @@ struct GlassMsg {
     RVec3 pos;  // offset 0x0
     // Glass fragments inherit five percent of the car velocity at the break point.
     RVec3 vel;  // offset 0xC
+    // Carries the damaged car's ground hint. The shard emitter uses the supplied position and velocity alone.
     s16 car;    // offset 0x18
 };
 

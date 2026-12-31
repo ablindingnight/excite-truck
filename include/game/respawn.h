@@ -22,6 +22,7 @@ struct CarPlace {
 struct Respawn : CarPlace {
     // Grid placement gives mode 1 pit speed and mode 2 zero speed. Driver reset overwrites the initial control flags.
     s32 mode;   // offset 0x44
+    // Start setup clears the whole record. Crush clears this field again after placing a car in a valid spawn slot.
     s32 unk48;  // offset 0x48
     ValueNode* ai_settings;  // offset 0x4C: the car's own AI values, or 0
 };

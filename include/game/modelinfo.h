@@ -12,6 +12,7 @@ struct TexNode;
 struct IndexedSurface {
     u32 magic;
     u8 pad4[0x1C];
+    // Only SIND uses this count. All US model surfaces are NDL2, so the tree loader uses nverts minus two.
     s32 ntris;  // offset 0x20
 };
 
@@ -51,6 +52,7 @@ struct MElem {
 // A tagged ModelInfo extra. The tag tells the reader how to interpret the data.
 struct MExtra {
     u32 tag;     // offset 0x0
+    // Fixup swaps this size but follows the offset table to each extra and selects its handler by tag.
     u32 size;    // offset 0x4
     // Joint and bone counts use this word. In an SPHL extra the first sphere center starts here instead.
     s32 n;       // offset 0x8
@@ -71,6 +73,7 @@ struct ModelInfo {
     f32 radius;           // offset 0x1C
     ValVec3 center;         // offset 0x20
     f32 box[6];           // offset 0x2C: min x, max x, min y, max y, min z, max z
+    // Matches the resource length in bytes for 2419 US models. Fixup swaps it but never uses it to find the elements.
     u32 pad44;
 };
 

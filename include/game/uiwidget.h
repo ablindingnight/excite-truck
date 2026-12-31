@@ -162,7 +162,9 @@ public:
 class UIHotKey : public UIWidget {
 public:
     virtual int HandleKey(int pressed);
+    // Mapping and input both use the low 16 bits. A match consumes the key even if the callback rejects the result.
     unsigned short key;            // 0x244
+    // Optional callback on a key match. Returning zero prevents the window from taking the mapped result.
     void* action;       // 0x248
     // A matching key passes this code to the action. A missing action or a nonzero return sets it as the window result.
     void* result;       // 0x24C
@@ -340,7 +342,9 @@ public:
         if (hovered) mode = 2;
         return (flag[0] != 0) | mode;
     }
+    // The unused checkbox would watch this boolean and combine it with hover for its frame. No press reaches it.
     bool* flag;                  // 0x254
+    // No US layout builds this checkbox. It would copy the widget descriptor's name here and size its label to fit.
     char text[0x100];            // 0x258
 };
 
@@ -577,6 +581,7 @@ public:
     virtual int Width(void) { return 0; }
     // The label uses the style allocated from its descriptor and releases that same style on destruction.
     int resource;                // 0x368
+    // The unused copy of the top flag bit is zero in all US styled text records. The style gets the full flags.
     unsigned char mode;          // 0x36C
     unsigned char pad36D[3];
     // Optional rotation context. Draw combines it with the top UI context for the label and then pops the result.
@@ -609,7 +614,9 @@ public:
 class ColorRect : public UIWidget {  // no constructor in widgets.cpp
 public:
     virtual void DrawCanvas(void* context);
+    // The unused rectangle widget would pass both corners directly. rectW and rectH are the far coordinates.
     int rectX, rectY, rectW, rectH;              // 0x244
+    // The unused rectangle widget would pass this fill color to the routine selected by the canvas format.
     int color;                                   // 0x254
 };
 
@@ -658,6 +665,7 @@ public:
     virtual int Frame(void);
     virtual const char* Text(void) { return text; }
     void UpdateText(void);
+    // The unused spin control would format its option here and resize to the new text on each change.
     char text[80];               // 0x254
     // Option formatted for the label. Right and Left mute the key sound for a fraction change within FLT_EPSILON.
     OptionValue* target;  // 0x2A4
@@ -680,6 +688,7 @@ public:
     virtual int Frame(void);
     virtual const char* Text(void) { return text; }
     void UpdateText(void);
+    // The unused spin widget would format the current value here and keep the fixed label separately.
     char text[80];               // 0x254
     // Formats the text. With arrows shown, Right and Left step this option. Otherwise they can move the menu cursor.
     OptionValue* target;  // 0x2A4
@@ -947,6 +956,7 @@ public:
     float* value;                // 0x250
     // Absolute rate from the constructor. Keys and drags divide the range into rate minus one steps.
     int rate;                    // 0x254
+    // The unused float slider would save the sign of the step here and its magnitude in rate. The sign goes unread.
     bool negative;               // 0x258
     unsigned char gap259[3];
     // Track image whose height sets the minimum slider height. Draw uses it. The DrawCanvas path is unused.
@@ -1014,6 +1024,7 @@ struct gxCanvas;
 class CanvasWidget : public UIWidget {  // no constructor in widgets.cpp
 public:
     virtual void DrawCanvas(void* context);
+    // The unused widget would request a copy at its top left. The destination clips the copy. Display blits do nothing.
     gxCanvas* canvas;                            // 0x244
 };
 

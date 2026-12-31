@@ -2,6 +2,7 @@
 #define GAME_UITABLE_H
 // One line of a drop-down menu: its text and what choosing it calls.
 struct TableEntry {
+    // The unused menu grid would draw this label in yellow for the selected row and black otherwise.
     char label[0x20];          // offset 0x0
     // An unused grid would pass this to the selected action and reuse it as the window result on acceptance.
     void* context;             // offset 0x20
@@ -11,6 +12,7 @@ struct TableEntry {
 
 // The lines of one drop-down menu.
 struct EntryList {
+    // The unused menu grid would index these rows for labels and optional callbacks. No pointer release is queued.
     TableEntry* entries;  // offset 0x0
     int unknown4;         // offset 0x4
     // Unused menu grid. Would size the drop-down in 10-pixel rows and limit both drawing and pointer selection.
@@ -54,6 +56,7 @@ public:
     signed long page;      // offset 0x20
     // Change counter watched by Column. Selecting a row increments it again through SetPage.
     signed long changes;   // offset 0x24
+    // Set to 'UITB' when the table is allocated. No operation checks the tag before accessing rows.
     unsigned long magic;     // offset 0x28
     // Selected row stays at -1. The only SetSel call already needs a nonnegative row, so SetVisible skips it.
     signed long sel;       // offset 0x2C

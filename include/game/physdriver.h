@@ -212,6 +212,7 @@ public:
     // Rear view request from the look-back binding. Holding the mirror control also sets it.
     u8 lookBackHeld;        // offset 0x338
     u8 pad339[3];
+    // Creating a controller driver clears this float. No input calculation reads it.
     f32 f33C;       // offset 0x33C
     bool gamePad;     // offset 0x340: option game_pad; steering, throttle and brake use the digital ramps
     bool freeShift;   // offset 0x341: option free_shift; gears come from the freeG buttons directly

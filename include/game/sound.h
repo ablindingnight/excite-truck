@@ -128,7 +128,9 @@ public:
     u8 active;        // offset 0x18
     // Step can leave this set while paused. It clears it in state 3 when it does not start playback.
     u8 playing;       // offset 0x19
+    // Set to 1 for both 2D and 3D sounds and never read. Pitch and volume each have their own initial value.
     f32 unk1C;        // offset 0x1C
+    // An unused zero in each sound. The duration and the three event parameters are initialized separately.
     f32 unk20;        // offset 0x20
     // Unread duration cached by both 2D and 3D constructors. Zero without a device.
     f32 length;       // offset 0x24

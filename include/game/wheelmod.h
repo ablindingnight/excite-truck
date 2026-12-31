@@ -74,7 +74,9 @@ public:
             wheel = 0;
         }
     }
+    // Each update copies the loose wheel pose. Only a live pose selects a model by car and wheel number.
     WheelPose slot;  // offset 0x3C
+    // Points to model 4 * car + wheel while live, else null. Shadows need a matching level and ground below.
     WheelMod* wheel;    // offset 0x80
 };
 
