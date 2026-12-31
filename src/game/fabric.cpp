@@ -30,19 +30,25 @@
 
 struct Quad {
     TVtx c[4];     // offset 0x0: ul, ur, ll, lr
+    // Unused: grid columns per unit of edge length (3 times that for a flag mesh), then clamped to 2..8.
     f32 colDensity;  // offset 0x60
+    // Unused: grid rows per unit of edge length (3 times that for a flag mesh), then clamped to 2..4.
     f32 rowDensity;  // offset 0x64
 };
 
 struct Stick {
+    // Unused: indices of the stick's two particles in cur.
     u16 a;     // offset 0x0
     u16 b;     // offset 0x2
+    // Unused: their squared distance at setup, which each step pulls them back toward.
     f32 restSq;  // offset 0x4
 };
 
 struct Anchor {
     Anchor(void);
+    // Unused: index in cur of the pinned particle.
     u16 index;  // offset 0x0
+    // Unused: where it was at setup; each step puts it back there.
     ValVec3 pos;  // offset 0x4
 };
 
@@ -57,11 +63,17 @@ namespace {
 struct Fabric {
     int AnchorCount(int style);
 
+    // Unused: one block of 2 * count positions, the two halves behind cur and prev.
     RVec3* verts;      // offset 0x0
+    // Unused: particle positions, row by row (rows * cols); swapped with prev each step.
     RVec3* cur;        // offset 0x4
+    // Unused: the last step's positions; the Verlet step writes the new ones here and swaps.
     RVec3* prev;       // offset 0x8
+    // Unused: each particle's texture coordinates and colour, set once at setup.
     DrawVert* draw;   // offset 0xC
+    // Unused: particles: rows * cols.
     s32 count;        // offset 0x10
+    // Unused: sticks between row and column neighbours, no diagonals; numSticks of them.
     Stick* sticks;    // offset 0x14
     s32 numSticks;    // offset 0x18
     Anchor* anchors;  // offset 0x1C

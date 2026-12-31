@@ -37,16 +37,22 @@
 
 
 struct ModeInfo {
+    // The kEve* code LoadEves asks GetModeInfo for.
     s32 mode;          // offset 0x0
+    // Mode word ("arcade", "career", ...) that IsEveAllowed looks for in a node's "mode" text.
     const char* name;  // offset 0x4
+    // Eve file LoadEves reads first; every row names one (demo_eves.val for demo).
     const char* file;  // offset 0x8
+    // 0 in every row and never read.
     s32 unkC;          // offset 0xC
+    // Whether an eve node with no "mode" text is taken; 1 only for arcade.
     u8 default_allow;  // offset 0x10
     u8 check_names;    // offset 0x11: 1 for career; LoadEves then builds an unused "no name value" line per contest
 };
 
 struct MyoTrack {
     Track track;   // offset 0x0
+    // FixupMyoEves moves the track's event count here; nothing reads it.
     s32 num_contests;     // offset 0x84
 };
 

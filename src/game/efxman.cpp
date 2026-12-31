@@ -67,6 +67,7 @@ void OnStuntPartTrackDraw(void);
 struct EfxGlobals {
     EfxCar* cars;  // offset 0x0
     s32 count;     // offset 0x4
+    // Set to 0 by init, free and each update; never read.
     u8 flag;       // offset 0x8
 };
 

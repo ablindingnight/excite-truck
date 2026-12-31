@@ -152,6 +152,7 @@ struct DeformJob {
 };
 
 struct DeformQueue {
+    // Unused: only formats 0x18, 0x1A and 0x1B queue jobs, and no shipped model has them, so count stays 0.
     DeformJob jobs[0x400];  // offset 0x0
     s32 count;              // offset 0x4000
 };

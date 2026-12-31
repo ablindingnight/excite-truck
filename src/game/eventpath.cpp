@@ -37,15 +37,22 @@ struct HighScore;
 // The oracle's index entries.
 struct ContestRef {
     s32 type;          // offset 0x0: 0 = career, 1 = challenge
+    // Id of the event whose name is contest_name; left unset if no event has it.
     s32 event;         // offset 0x4
+    // Its bracket's bracket_name; set and never read.
     const char* bracket;  // offset 0x8
+    // The event_goal's contest_name.
     const char* name;  // offset 0xC
+    // The event_goal node; its passing_grade is read for challenge goals.
     ValueNode* node;   // offset 0x10
 };
 
 struct BracketRef {
+    // 0 = career (ep_career.val), 1 = challenge (ep_chal.val).
     s32 type;          // offset 0x0
+    // The node's bracket_name, a text key: a cup in career, a category (Time Attack, ...) in challenge.
     const char* name;  // offset 0x4
+    // The bracket node; its children are its event_goal nodes.
     ValueNode* node;   // offset 0x8
 };
 
@@ -53,9 +60,13 @@ struct Oracle {
     Oracle(s32 d);
     ~Oracle(void);
     void LoadBracketEventGoals(s32 type, const char* file);
+    // One per event_goal of ep_career.val and ep_chal.val.
     FixedSimpleArray<ContestRef, 0x8C0> contests;  // offset 0x0
+    // One per bracket node of those two files, career ones first.
     FixedSimpleArray<BracketRef, 0x14> brackets;   // offset 0xAF0C
+    // The two loaded path files, kept while their nodes are referenced; freed by the destructor.
     FixedSimpleArray<ValueTable*, 2> tables;       // offset 0xB008
+    // Difficulty level whose grade_table and high scores are used.
     s32 difficulty;                         // offset 0xB01C
 };
 

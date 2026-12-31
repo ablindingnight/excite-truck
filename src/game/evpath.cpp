@@ -63,6 +63,7 @@ void LoadEvPathUIObjects(void);
 
 
 struct AnimName {
+    // Name of a special UI anime the score screen waits for (AnimsBusy).
     char name[30];
 };
 
@@ -144,17 +145,23 @@ public:
     // Returns the assigned bracket. The fifth bar has none on easy because the Diamond cup requires at least medium.
     IBracket* Cup(void) const { return cup; }
 
+    // The bracket this bar shows; 0 for none.
     IBracket* cup;    // offset 0x60
     u8 still;          // offset 0x64: no ease-in
+    // Fades 0 to 1 in 0.1 s while selected and back otherwise; only Update itself reads it.
     f32 timer;         // offset 0x68
+    // x position kept by Enter; never read.
     s32 baseX;           // offset 0x6C
+    // Int of the menu item cup_bar_N: 6 while selected, else 7; 0 until first refreshed.
     s32 style;         // offset 0x70
     char progress[10]; // offset 0x74: "done/total"
     char iconFile[50]; // offset 0x7E: icon file
     s32 frame;         // offset 0xB0: icon frame
     f32 fill[5];       // offset 0xB4: star fill per event
     u8 padC8[4];       // offset 0xC8
+    // cup->AllDone() as last seen: shows UI group 21 + Slot(); turning 1 starts the "cup_perfected" anime.
     u8 perfect;        // offset 0xCC
+    // Set by RefreshCup: 1 while the cup is open and either not all done or "cup_perfected" plays; Draw needs it.
     u8 showStars;      // offset 0xCD
 };
 
@@ -174,14 +181,20 @@ public:
     virtual void Enter(void);
     virtual void Update(void);
 
+    // The event shown (the ScoreAccumulator while its score counts up); 0 for an empty bar.
     IContest* contest;  // offset 0x60
     f32 slide;           // offset 0x64: 0 in place, 1 slid out
+    // x kept by Enter; Update slides the bar up to 27 left of it.
     s32 baseX;           // offset 0x68
     char text[30];       // offset 0x6C: "best/pass"
     char grade[10];      // offset 0x8A: best grade's name
+    // Int of the menu item event_bar_N: 1 for the selected bar, else 0.
     s32 current;         // offset 0x94
+    // contest->Passed() as last seen: shows UI group 11 + bar index; turning 1 plays "event_passed_".
     u8 passed;           // offset 0x98
+    // contest->Done() as last seen: shows UI group 21 + bar index; turning 1 plays "event_perfected_".
     u8 perfected;        // offset 0x99
+    // Int of the menu item event_grade_N: 1 once passed, else 0.
     s32 unlocked;        // offset 0x9C
 };
 
@@ -334,7 +347,9 @@ void ShowCareerDifficultyUnlocked(int level) {
 
 // The score being counted up.
 struct ScoreTally {
+    // The old best score, where the count starts.
     s32 from;   // offset 0x0
+    // The new best score, where it stops.
     s32 to;     // offset 0x4
     f32 rate;   // offset 0x8: points per second
     u8 unlocks; // offset 0xC: announce unlocks passed on the way (never set: always 0)
@@ -428,19 +443,30 @@ public:
     virtual void Update(void);
     virtual int Key(int key);
 
+    // The event whose score is being counted; IContest calls are forwarded to it, with Best from the tally.
     IContest* inner;          // offset 0x1C
+    // 0 unless the best score went up; Update then does nothing.
     ScoreTally* tally;         // offset 0x20
+    // Index of the bar being counted; Update selects it only if next is below 0.
     s32 sel;                   // offset 0x24
+    // Set by Enter from Passed(); never read.
     u8 passedAtStart;          // offset 0x28
+    // 1 once the count reaches its target (at once with no tally); Key can jump there before that.
     u8 counted;                // offset 0x29
+    // 1 once Update, after the count, has selected a bar and opened the boxes.
     u8 shown;                  // offset 0x2A
     u8 showCup;                // offset 0x2B: then the cup-completed box
+    // The cup just completed, for the cup-completed box.
     IBracket* cup;            // offset 0x2C
+    // The next cup on the path, 0 after the last.
     IBracket* nextCup;        // offset 0x30
     u8 showUnlock;             // offset 0x34: then the career challenge box (never set: always 0)
+    // Only 0; read only when showUnlock is set, which never happens.
     s32 unlockLevel;           // offset 0x38
     u8 quit;                   // offset 0x3C: then leave the screen
+    // Special UI animes started during the count; Update waits for them before going on.
     FixedSimpleArray<AnimName, 10> anims;  // offset 0x40
+    // Seconds AnimsBusy still waits after the last anime ends; 1 while one plays.
     f32 wait;                  // offset 0x178
     s32 next;                  // offset 0x17C: event to select afterwards
     int AnimsBusy(void);
@@ -905,8 +931,11 @@ public:
     // Unused help lookup on the event screen's fixed cup. Would return the wrapped bracket's text.
     virtual const char* Text(void) { return br->Text(); }
 
+    // The real bracket behind this view.
     IBracket* br;     // offset 0x4
+    // The ScoreAccumulator that stands in for event index; 0 when no score went up.
     IContest* stand;  // offset 0x8
+    // Its place in the cup; -1 when no score went up.
     s32 index;         // offset 0xC
 };
 
