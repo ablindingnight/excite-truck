@@ -118,7 +118,7 @@ struct GLayer {
     s32 detail;               // offset 0x7C
 };
 
-// A see-through strip of the ocean: drawn again with its own alpha.
+// A morphing size-8 ground node's fan, drawn again over the ground in the world map texture at 1 - its morph alpha.
 struct GStrip {
     // A batch's index array; DrawWorldMap draws its first fan.
     u16* idx;   // offset 0x0

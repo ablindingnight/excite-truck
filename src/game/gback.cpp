@@ -1,7 +1,7 @@
-// Menu backgrounds ("gBack"): textured quads drawn in camera space behind the
-// menus, kept in a list. A background can slowly spin and drift with random jitter. The state of the
-// last freed background is kept so that one created again with the same texture carries on where it
-// left off.
+// Unused menu backgrounds ("gBack"): no shipped layout has a Back widget, their only maker. Textured quads drawn
+// in camera space behind the menus, kept in a list. A background could slowly spin and drift with random jitter,
+// and the last freed one's state would be kept so that one created again with the same texture carries on where
+// it left off.
 // Talks to: texture, res, uidraw, mrender.
 #include "game/mem.h"
 #include <string.h>
@@ -88,7 +88,7 @@ void InitializeBackgroundSystem(void) {
     strcpy(gSavedBackground.name, "");
 }
 
-// Original game bug: frees only the first background. Reads the head from the deleted node, then stops.
+// Unused: no background is ever made. Original game bug: would free only the first, then read the deleted node.
 void DeallocateBackgrounds(void) {
     if (CountBackNodes()) {
         DebugPrint("gBack: Some backgrounds still set, deallocating now:");
@@ -103,7 +103,7 @@ void DeallocateBackgrounds(void) {
     }
 }
 
-// Finds the first tracked background by name, ignoring case.
+// Unused: finds the first tracked background by name, ignoring case.
 // CreateBackgroundWithTexture discards the result.
 BackNode* FindBackgroundNodeByName(const char* name) {
     for (BackNode* n = gBackgroundTrackerList; n; n = n->next) {
@@ -114,7 +114,7 @@ BackNode* FindBackgroundNodeByName(const char* name) {
     return 0;
 }
 
-// Adds the background to the end of the tracker list with 1 reference (NULL does nothing).
+// Unused: adds the background to the end of the tracker list with 1 reference (NULL does nothing).
 void InitializeBackgroundTracker(Background* bg) {
     if (bg) {
         BackNode* n = gBackgroundTrackerList;
@@ -136,7 +136,7 @@ void InitializeBackgroundTracker(Background* bg) {
     }
 }
 
-// Remembers bg's state.
+// Unused: remembers bg's state.
 void SaveBackgroundState(Background* bg) {
     gSavedBackground.mtx = bg->mtx;
     gSavedBackground.tex = -1;
@@ -160,7 +160,7 @@ void SaveBackgroundState(Background* bg) {
     gSavedBackground.driftMax = bg->driftMax;
 }
 
-// Restores the remembered state into bg.
+// Unused: restores the remembered state into bg.
 void RestoreBackgroundState(Background* bg) {
     const Background* saved = &gSavedBackground;
     bg->mtx = saved->mtx;
@@ -183,11 +183,11 @@ void RestoreBackgroundState(Background* bg) {
     bg->driftMax = saved->driftMax;
 }
 
-// Makes a background from the named texture (NULL when there is no name): the texture and the texScale argument when
-// the resource exists, else texture -1 and scale 0. Unless the texture is the saved background's (whose state is
-// restored instead, texScale included), the spins, drifts and dist come from the arguments and the other drift and
-// spin settings start at their defaults (limits 30, 0.18, 4.5, 0.0015 and 0.035, size 720 by 480). It is added to the
-// tracker list.
+// Unused: makes a background from the named texture (NULL when there is no name): the texture and the texScale
+// argument when the resource exists, else texture -1 and scale 0. Unless the texture is the saved background's (whose
+// state is restored instead, texScale included), the spins, drifts and dist come from the arguments and the other
+// drift and spin settings start at their defaults (limits 30, 0.18, 4.5, 0.0015 and 0.035, size 720 by 480). It is
+// added to the tracker list.
 Background* CreateBackgroundWithTexture(const char* tex, u8 spins, u8 drifts, s32 texScale, f32 dist) {
     if (!tex) {
         return 0;
@@ -222,7 +222,7 @@ Background* CreateBackgroundWithTexture(const char* tex, u8 spins, u8 drifts, s3
     return bg;
 }
 
-// Takes the background's node out of the tracker list and deletes it.
+// Unused: takes the background's node out of the tracker list and deletes it.
 void RemoveBackgroundNode(Background* bg) {
     BackNode* prev = 0;
     BackNode* n = gBackgroundTrackerList;
@@ -245,7 +245,7 @@ void RemoveBackgroundNode(Background* bg) {
     delete n;
 }
 
-// Saves the background's state, forgets its texture, takes it out of the tracker list and deletes it.
+// Unused: saves the background's state, forgets its texture, takes it out of the tracker list and deletes it.
 void FreeBackground(Background* bg) {
     SaveBackgroundState(bg);
     gxForgetTexture(bg->tex);
@@ -253,13 +253,13 @@ void FreeBackground(Background* bg) {
     delete bg;
 }
 
-// m in camera space.
+// Unused: m in camera space.
 void TransformCameraSpaceMatrix(ValMatrix* out, ValMatrix m) {
     MulRigidMtx(out, m, &GetTopUIContext()->xf);
 }
 
 
-// Draws bg as one textured, tinted quad at depth dist, placed by its mtx in camera space (BackWidget::Draw calls it).
+// Unused: draws bg as a textured, tinted quad at depth dist, placed by its mtx in camera space (BackWidget::Draw).
 void DrawBackgroundLayer(Background* bg) {
     f32 scale = bg->texScale;
     f32 dist = bg->dist;
@@ -279,15 +279,15 @@ void DrawBackgroundLayer(Background* bg) {
     EndTexturedDraw();
 }
 
-// Returns jitter in steps of 0.0000001 from random stream 2, including both scaled endpoints.
+// Unused: returns jitter in steps of 0.0000001 from random stream 2, including both scaled endpoints.
 static inline f32 Jitter(f32 amount) {
     f32 scale = 10000000.0f;
     int n = amount * scale;
     return RandomIntInRange(2, -n, n + 1) / scale;
 }
 
-// Random-walks a spinning background's spin within +-spinMax and a drifting one's vx/vy within +-driftMax, pushed
-// back while its position is past +-driftLimit.
+// Unused: random-walks a spinning background's spin within +-spinMax and a drifting one's vx/vy within
+// +-driftMax, pushed back while its position is past +-driftLimit.
 void UpdateBackgroundMotion(Background* bg) {
     if (bg->spins) {
         bg->spin += Jitter(bg->spinJitter);
@@ -323,8 +323,8 @@ void UpdateBackgroundMotion(Background* bg) {
     }
 }
 
-// Moves bg by dt: turns it about z by spin * dt when it spins, moves it by (vx, vy) * dt when it drifts, then
-// re-orthonormalises its rotation.
+// Unused: moves bg by dt: turns it about z by spin * dt when it spins, moves it by (vx, vy) * dt when it drifts,
+// then re-orthonormalises its rotation.
 void UpdateBackgroundMatrix(Background* bg, f32 dt) {
     ValVec3 turn;
     turn.x = 0.0f;
@@ -355,7 +355,7 @@ void UpdateBackgroundMatrix(Background* bg, f32 dt) {
     bg->mtx.rot.z = z;
 }
 
-// CreateBackgroundWithTexture resets the transform, colour, tint and motion
+// Unused: CreateBackgroundWithTexture would reset the transform, colour, tint and motion
 // when the name differs from the saved background.
 void InitializeBackgroundMatrix(Background* bg) {
     bg->mtx.Identity();
@@ -366,7 +366,7 @@ void InitializeBackgroundMatrix(Background* bg) {
     bg->vy = 0.0f;
 }
 
-// Updates motion, applies enabled spin and drift using UI frame time, then orthonormalizes the axes.
+// Unused: updates motion, applies enabled spin and drift using UI frame time, then orthonormalizes the axes.
 void UpdateBackgroundWidgets(Background* bg) {
     UpdateBackgroundMotion(bg);
     UpdateBackgroundMatrix(bg, GetUIFrameTime());

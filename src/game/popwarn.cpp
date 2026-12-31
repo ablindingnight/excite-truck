@@ -964,7 +964,7 @@ int ShowChallengeDifficultyMenu(void) {
     return UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
-// The demo menu's mode buttons list: up to 10 {id, locked} entries.
+// The demo menu's mode buttons list: up to 10 {menu group id, show} entries.
 class ModeList : public UICustomControl {
 public:
     struct Entry {

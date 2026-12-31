@@ -761,8 +761,8 @@ void ArtWidget::Draw(void) {
         break;
     }
 }
-// Open overwrites flag250, flag251, option and amount with 1, 1, 1 and 30. The constructor also
-// passes amount as the base widget's integer kind.
+// Unused, like every BackWidget method: no shipped layout has widget kind 34. Open overwrites flag250, flag251,
+// option and amount with 1, 1, 1 and 30. The constructor also passes amount as the base widget's integer kind.
 BackWidget::BackWidget(const char* textureName, unsigned char a, unsigned char b, int option, float amount)
     : UIWidget(0, 0, 0, 0, (int)amount) {
     this->textureName = textureName;
@@ -773,14 +773,14 @@ BackWidget::BackWidget(const char* textureName, unsigned char a, unsigned char b
     active = 0;
 }
 BackWidget::~BackWidget(void) {}
-// Updates and draws the active background layer, if there is one.
+// Unused: updates and draws the active background layer, if there is one.
 void BackWidget::Draw(void) {
     if (active) {
         UpdateBackgroundWidgets(active);
         DrawBackgroundLayer(active);
     }
 }
-// Opening creates the background from the named texture; Close frees it.
+// Unused: opening creates the background from the named texture; Close frees it.
 void BackWidget::Open(void) {
     flag250 = 1;
     flag251 = 1;
@@ -788,7 +788,7 @@ void BackWidget::Open(void) {
     option = 1;
     active = CreateBackgroundWithTexture(textureName, 1, 1, 1, (30.0f));
 }
-// Frees the active background and clears its handle.
+// Unused: frees the active background and clears its handle.
 void BackWidget::Close(void) {
     FreeBackground(active);
     active = 0;

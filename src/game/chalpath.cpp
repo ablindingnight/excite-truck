@@ -117,7 +117,7 @@ public:
     GTextFont* font;   // offset 0x24
 };
 
-// A difficulty marker ("pathcontrol").
+// A category marker ("pathcontrol"): Time Attack, Freestyle or Crush.
 class LevelNode : public UICustomControl {
 public:
     // The level marker starts open and unselected. It stores the bracket
@@ -216,11 +216,11 @@ IPath* gChallengePath;  // the challenge path
 u8 gChallengeUnlockPending;
 bool gChallengeScreenShown;
 u8 gShowingChallengeRecords;
-u8 gChallengePickingEvent;  // event picking (not difficulty picking)
+u8 gChallengePickingEvent;  // event picking (not category picking)
 u8 gChallengeUnlockSoundPlayed;
 static UnlockAnim sUnlockAnim;
 
-// Per-difficulty values (10, 6, 8), indexed by LevelNode::Draw.
+// Per-category "bar7.art" parts (10, 6, 8) for the selected state (+1 otherwise), indexed by LevelNode::Draw.
 int gLevelNodePictures[3] = {10, 6, 8};
 
 namespace {
@@ -286,7 +286,7 @@ struct PathScreenBuf {
         }
         return true;
     }
-    // Shows the event nodes of the selected difficulty (or all dimmed while picking a difficulty).
+    // Shows the event nodes of the selected category (or all dimmed while picking a category).
     // One event node of RedrawNodes.
     static void RedrawEventNode(int i) {
         if (!gChallengePickingEvent) {
@@ -302,7 +302,7 @@ struct PathScreenBuf {
         }
     }
 
-    // One difficulty node of RedrawNodes.
+    // One category node of RedrawNodes.
     static void RedrawLevelNode(int i) {
         if (!gChallengePickingEvent) {
             if (i == gChallengeScreen->level) {
@@ -330,7 +330,7 @@ struct PathScreenBuf {
         }
     }
 
-    // Builds the map: a "pathcontrol" node per difficulty (at most 3) and an "eventcontrol" node per event
+    // Builds the map: a "pathcontrol" node per category (at most 3) and an "eventcontrol" node per event
     // (at most 6 each), and the level-up sound.
     void Init(void) {
         int i;
@@ -369,7 +369,7 @@ struct PathScreenBuf {
             UIHideGroup(i + 10);
         }
     }
-    // Previous difficulty, or previous event of the chosen difficulty.
+    // Previous category, or previous event of the chosen category.
     static int Prev(int) {
         if (!gChallengePickingEvent) {
             gChallengeScreen->level--;
@@ -385,7 +385,7 @@ struct PathScreenBuf {
         RedrawNodes();
         return 0;
     }
-    // Next difficulty, or next event of the chosen difficulty.
+    // Next category, or next event of the chosen category.
     static int Next(int) {
         if (!gChallengePickingEvent) {
             gChallengeScreen->level++;
@@ -401,7 +401,7 @@ struct PathScreenBuf {
         RedrawNodes();
         return 0;
     }
-    // Difficulty chosen: moves to its first event node.
+    // Category chosen: moves to its first event node.
     static int Accept(int) {
         if (gChallengePickingEvent) {
             return 1;
@@ -425,7 +425,7 @@ struct PathScreenBuf {
         }
         return 0;
     }
-    // Back from event picking to difficulty picking (gChallengePickingEvent set); returns 1 when nothing changed.
+    // Back from event picking to category picking (gChallengePickingEvent set); returns 1 when nothing changed.
     static int Back(int) {
         if (gChallengePickingEvent) {
             gChallengePickingEvent = 0;
@@ -552,7 +552,7 @@ int ResetPathFlags(int*) {
 }
 
 s32 gChallengeVehicleOverride = -1;
-// The difficulty node's highlight frame (used by LevelNode::Draw).
+// The category node's highlight frame (used by LevelNode::Draw).
 static f32 sStart = -100.0f;
 static f32 kSmall = 0.05f;
 static f32 kBig = 0.1f;
@@ -739,7 +739,7 @@ void LevelNode::Update(void) {
     }
 }
 
-// Difficulty node: its tile and label; while selected, a highlight frame grows and shrinks around it, unless the
+// Category node: its tile and label; while selected, a highlight frame grows and shrinks around it, unless the
 // focus is shown, when it stays big.
 void LevelNode::Draw(void) {
     f32 x;

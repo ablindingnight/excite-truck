@@ -116,7 +116,7 @@ Bound* ParseBoundPoints(ValueNode* node) {
 }
 
 
-// Tests car XZ for path and tutorial bounds. US shakes lack bounds and the tech demo never runs.
+// Tests car XZ for action kill bounds and tutorial paths. US shakes lack bounds; the tech demo gets no actzones.
 int IsCarInBound(CarBody* car, Bound* b) { return IsPointInBound(b, car->mtx.pos.x, car->mtx.pos.z); }
 
 // Point-in-polygon test: counts the edges whose y range holds y that the point lies on one side

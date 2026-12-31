@@ -491,8 +491,8 @@ public:
     bool nativeSize;             // 0x280
 };
 
-// Window widget that creates a named background on Open, updates and draws it in Draw
-// and frees it on Close.
+// Unused window widget (no shipped layout has widget kind 34): creates a named background on Open, updates and
+// draws it in Draw and frees it on Close.
 class BackWidget : public UIWidget {  // allocation tag "BackWidget"
 public:
     BackWidget(const char* textureName, unsigned char a, unsigned char b, int option, float amount);
@@ -502,7 +502,7 @@ public:
     // Leaves the canvas untouched. No shipped layout requests this background widget.
     virtual void DrawCanvas(void* context) {}
     virtual void Draw(void);
-    // Background created on Open. Draw updates it before drawing the layer and Close frees it.
+    // Unused: background created on Open. Draw updates it before drawing the layer and Close frees it.
     Background* active;          // 0x244
     // The unused background widget would borrow the layout name and open that texture when the window opens.
     const char* textureName;     // 0x248
@@ -1118,7 +1118,7 @@ public:
     GTextFont* font;               // 0x3FC
     // No US layout builds a bottom bar or bar tab. The 18-unit label gap would also widen the selection box.
     float spacing, scale, startX;  // 0x400
-    // Unused bottom bar. Update sets pulse to 1. An unlocked bar would then show the selected item in gold.
+    // Unused bottom bar. All three start at 0. Update changes only pulse, to 1: unless locked, the selection is gold.
     float unused40C, unused410, pulse;  // 0x40C
     unsigned char gap418[4];       // 0x418
     // No US layout builds a bottom bar or bar tab. A lock would block Left and Right and gray the labels.

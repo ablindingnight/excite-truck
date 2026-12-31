@@ -46,7 +46,7 @@ struct EfxInfo;
 #include "game/raceopts.h"
 #include "game/physmsg.h"
 
-// Ground fire patches: a parallelogram of flames snapped to the ground.
+// Unused ring fire patch (no RingFireMan is made): flames at random points of the ellipse that e1 and e2 span.
 struct FireRing {
     // Never runs (no RingFireMan is made). Centre: flames at it + a * e1 + b * e2, a * a + b * b <= 1.
     ValVec3 patch_center;     // offset 0x0

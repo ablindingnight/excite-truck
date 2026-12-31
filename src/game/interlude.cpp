@@ -336,7 +336,7 @@ struct AIOrder {
     f32 z;      // offset 0x10
 };
 
-// The interlude editor's state (this file's .bss, in address order).
+// Interlude playback and editor state (this file's .bss, in address order).
 struct PlayerState {
     // Unused: the camera move playing now (playback state).
     CamPlay play;  // offset 0x0
