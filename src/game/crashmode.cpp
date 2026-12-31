@@ -136,16 +136,22 @@ f32 gCrashSpinDamage = 100.0f;
 f32 gMinCrashScoreTime = 0.1f;   // minimum time before a crash is scored
 f32 gCrashRecoveryWindow = 1.5f;   // crash recovery window
 
+// Zone skips the timed crash score test regardless of tutorial status. Other events test damage after 0.1 seconds.
 static inline int IsTutorialCrash(void) { return GetPhysicsRaceOpts()->type == kEventZone; }
 
+// In one view, draws the tap arrow between arrow_up and arrow_dn with color -1 only if both endpoints exist.
 inline void DrawArt(ArtElem* art_elem, s32 tex) { DrawArtElem(art_elem, -1, tex); }
 
+// Draws the tap button by name with color -1. Only phases strictly between 0.25 and 0.75 use button_dn.
 inline void DrawArt(ILayout* layout, const char* name, s32 tex) { DrawArtElem(layout->FindArt(name), -1, tex); }
 
+// Wraps four times scaled world time at one for the single-view tap prompt when recovery time is near zero.
 inline f32 Fmod(f32 a, f32 b) { return fmod(a, b); }
 
+// Returns a car body by unchecked index for the crash gauge and the crash update loop.
 inline CarBody* Car(int i) { return gCarBodies[i]; }
 
+// Creates the race's crash mode before updatable initialization. Its constructor installs the global instance.
 void InitializeCrashMode(void) { new ("crashmode") CrashMode(); }
 
 // Stripped helper: the game has 3.0f as this unit's first constant, so a never-called function
@@ -305,8 +311,10 @@ CrashMode::~CrashMode(void) {
     delete layout;
 }
 
+// The updatable Init pass adds nothing. Construction loads the crash display and Reset clears per-car state.
 void CrashMode::Init(void) {}
 
+// The End pass leaves crash resources in place. The destructor releases sounds, textures and layout.
 void CrashMode::End(void) {}
 
 // Clears every car's crash state: no pump, damage, boost or score, and the time mark at -100.

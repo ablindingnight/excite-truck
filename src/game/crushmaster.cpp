@@ -138,9 +138,12 @@ public:
     CrushResults(void) {
         InitChallengeResults(this);
     }
+    // Releases any results layout and cues still held when the crush master destroys its results member.
     ~CrushResults(void) { Unload(); }
     void Update(int score, int killScore, int bonus);
+    // Names the crush animation's kill_score text binding for points from kills before the time bonus.
     static const char* ScoreKey(void) { return "kill_score"; }
+    // Selects a_crush_finish.val when the shared results code adds the crush finish animation to the layout.
     static const char* FinishFile(void) { return "a_crush_finish.val"; }
     void Load(void);
     void Init(void);
@@ -180,6 +183,7 @@ struct CrushTarget {
 // Per-car crush state.
 struct CrushCar {
     s32 Score(void);
+    // Clears the per-kill awesome flags on restart. The two kill counters are reset separately.
     void ClearHist(void) { memset(awesome_kill, 0, kRaceCarSlots); }
     // Starts the car over: active, no kills, no bonus, no deactivation time.
     void Restart(void) {
@@ -240,6 +244,7 @@ public:
         return n;
     }
     void Finish(f32 now);
+    // Returns signed time left. The deadline moves until green. Active cars drop out when clamped time is near zero.
     f32 TimeLeft(f32 now) const { return endTime - now; }
     FixedSimpleArray<V2, 16> spawns; // offset 0x4
     CrushCar cars[kRaceCarSlots];          // offset 0x90
@@ -379,6 +384,7 @@ V2 FindClearCrushSpot(const V2* center, int tries, f32 start_radius, f32 radius_
     return p;
 }
 
+// Halves the low three bytes of 0xFFFFFF00 for the arrow center above other active cars after the start.
 u32 DarkenColor(u32 color) { return ((color >> 1) & 0x7F7F7F) | (color & 0xFF000000); }
 
 // Draws a downward pointing arrow whose tip is at the position: two triangles crossed at the tip, size high and 0.66
@@ -530,6 +536,7 @@ inline CrushMaster::CrushMaster(void)
     prerace_sound_started = 0;
 }
 
+// Creates the arena master for a crush event. The factory ignores its setup argument.
 GameMode* CreateCrushMaster(const RaceSetup*) { return new ("crushmaster") CrushMaster; }
 
 // Deletes sPreRace and the crush_nogo.val zones (gCrushNoGoBounds, then 0) and forgets the white and radar textures.
@@ -639,6 +646,7 @@ inline int CrushMaster::IsPlayerDriving(int car) { return AliveAI() != 0; }
 
 
 
+// Adds the bonus to 15 points per kill in shipped events. Each awesome kill earns another 15.
 inline s32 CrushCar::Score(void) { return bonus + gCrushTuningValues.pointsPerKill * (awesome_kills + kill_count); }
 
 // Ends the challenge at now (Update calls it): deactivates the cars still active, pushes each human car's Score and
@@ -744,6 +752,7 @@ inline int CrushMaster::IsCarActive(int car) const {
     return r;
 }
 
+// Reports a finish only for a strictly positive finish time. Reset puts it back at -1.
 inline int CrushMaster::IsDone(void) const { return finishTime > 0.0f; }
 
 // Flag 8 only. RacingOverlay::Draw skips it for an active camera racer slot or the viewed car's dashboard.
@@ -1008,10 +1017,13 @@ static inline void DrawBlendedTextElem(ILayout* layout, const char* from, const 
     }
 }
 
+// Reuses the view 0 overlay before replay results. Shipped Crush events show an active car's radar without holding A.
 inline void CrushMaster::DrawReplayOverlay(int view) { DrawOverlay(view); }
 
+// Supplies 7.75 seconds for the Crush intro. The unused test start would bypass this query.
 inline f32 CrushMaster::GetIntroTime(void) { return 7.75f; }
 
+// Always advertises a crush results overlay. Permission to continue depends separately on its animation state.
 inline int CrushMaster::HasClosure(void) { return 1; }
 
 // Draws the closure: the overlay while the kill message shows, else the results layout (over the overlay while
@@ -1034,6 +1046,7 @@ inline int CrushMaster::DrawClosure(int view) const {
     return results.state != 4;
 }
 
+// Allows Continue only in results state 2, while the finish animation is paused at the grade event.
 inline int CrushMaster::CanContinue(void) const { return results.CanContinue(); }
 
 // Once the results have started, takes every key (returns 1): 'X' while they wait to continue (CanContinue) sets
@@ -1247,8 +1260,10 @@ inline void CrushSubTaskMgr::Update(void) {
     }
 }
 
+// Disables lap counting for every crush car regardless of its index or AI flag.
 inline int CrushSubTaskMgr::CanCountLaps(int car, s32 ai) { return 0; }
 
+// Unused crush task slot. Ignores its argument and returns zero just like the base implementation.
 inline int CrushSubTaskMgr::vf1C(int x) { return 0; }
 
 // An awesome kill throws the victim ahead of the killer.

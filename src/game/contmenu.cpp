@@ -33,8 +33,11 @@ int gLastControllerRow = 4;  // the last row
 // The "decide" row: confirms the menu.
 class DecideItem : public UICustomControl {
 public:
+    // Unused controller dialog. Starts the Decide row unselected until its first row check.
     DecideItem(void) { selected = 0; }
+    // Unused controller dialog. The local Decide control needs no cleanup beyond its base destructor.
     virtual ~DecideItem(void) {}
+    // Unused Decide control. Closing the custom widget would leave selection alone.
     virtual void Exit(void) {}
     // UICustom::Update selects this item on the last controller row and clears
     // the selection on every other row.
@@ -45,6 +48,7 @@ public:
             selected = 0;
         }
     }
+    // Unused controller dialog. Would draw the Decide caption with the selection state of the last row.
     virtual void Draw(void) { DrawText(*this, 0x12, 0, 0, "UIOptions:DECIDE", selected); }
 
     int selected;  // offset 0x18
@@ -65,8 +69,11 @@ public:
         ReleaseGTextFont(font);
         font = 0;
     }
+    // Uncalled option slot. Neither rumble nor speaker settings use it to load or save a value.
     virtual void Unk60(void) {}  // empty; nothing calls it
+    // Unused controller dialog. The inherited close hook leaves both option values untouched.
     virtual void Exit(void) {}
+    // Unused base save hook. Both controller options provide their own implementations.
     virtual void Save(void) {}
     // RumbleItem and SpeakerItem pass their keys here. Left turns a focused
     // option on and right turns it off. The handler always returns zero.
@@ -141,6 +148,7 @@ public:
 // off. Saved as force_feedback in option set pad + 8.
 class RumbleItem : public OptionItem {
 public:
+    // Unused rumble row. The old start time keeps the motor off until enabling rumble starts a half-second preview.
     RumbleItem(void) { start = -1000.0f; }
     // Uses the pad's even menu index and syncs force_feedback with option section pad + 8.
     virtual void Load(int pad) {
@@ -148,6 +156,7 @@ public:
         index = pad * 2;
         SyncOptionBool(pad + 8, "force_feedback", &value);
     }
+    // Unused controller dialog. Accepting would write force_feedback for this pad in option section 8 or 9.
     virtual void Save(void) { SetOptionBooleanValue(pad + 8, "force_feedback", value); }
     // When UICustom sends left to the focused item, turning rumble on starts
     // a half-second test. Right turns rumble off without resetting the timer.
@@ -215,6 +224,7 @@ public:
         SyncOptionBool(pad + 8, "controller_speaker", &value);
         mask |= 1 << this->pad;
     }
+    // Unused controller dialog. Accepting would save this pad's controller_speaker switch in section 8 or 9.
     virtual void Save(void) { SetOptionBooleanValue(pad + 8, "controller_speaker", value); }
     // When UICustom sends left to the focused item, turning the speaker on
     // queues a sample for Update. Right clears the option.
@@ -270,6 +280,7 @@ int SelectNextControllerRow(int) {
     return 0;
 }
 
+// Unused Enter filter. Ignores the argument and accepts only when the controller selection is on row 4.
 int IsLastControllerRow(int) { return gControllerRow == gLastControllerRow; }
 
 // Shows the dialog with a rumble row and a speaker row for each of the two controllers and the decide row. Enter on

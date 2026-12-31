@@ -22,6 +22,7 @@
 
 
 struct ScriptNode {
+    // Leaves both camera script slots unfilled. Only the unused debug replay recorder would store tick, pose and FOV.
     ScriptNode(void) {}
     ValMatrix frame;  // offset 0x0
     f32 fov;         // offset 0x30
@@ -43,6 +44,7 @@ u8 gFreezeRequested;
 u8 gCamScriptNodesWarned;          // out-of-nodes warned
 char gScriptMovieName[0x100];  // movie name
 
+// Unused without debug recordings. Would index the previous sample for spacing or the final one for movie end.
 static inline ScriptNode* NodeAt(int i) { return &gScriptCamNodes[i]; }
 
 
@@ -87,6 +89,7 @@ void EndRecordingOnTick(void) {
     gScriptMovieArmed = 0;
 }
 
+// Unused because the menu pad lacks T for debug replay. Would select the recording indicator or clip labels.
 int IsScriptRecording(void) { return gCamScriptRecording; }
 
 // UpdateCameraMode records at most two camera poses and fields of view with their ticks. The first must be
@@ -177,6 +180,7 @@ void CancelScriptMovie(void) {
     gScriptMovieArmed = 0;
 }
 
+// Always false in normal replay. Only the unused debug loop can arm a camera movie, so prompts or results draw.
 int IsScriptMovieRunning(void) { return gCameraMovieRunning; }
 
 // Requests one physics tick when the camera movie is running or forced, unless an earlier override wins.
@@ -193,8 +197,10 @@ int ShouldFastForwardScriptPhysics(void) {
     return gCameraMovieRunning ? 0 : gFreezeRequested;
 }
 
+// Unused debug replay setter. A freeze request outside movie playback would let physics run ten ticks at once.
 void SetFreezeRequested(u8 v) { gFreezeRequested = v; }
 
+// Unused debug replay override. Would request one physics tick unless fast-forward wins, without starting a movie.
 void SetForceCameraMovie(u8 v) { gForceCameraMovie = v; }
 
 // Rounds seconds to the start frame without arming playback. The replay pad map lacks the '1' shortcut.

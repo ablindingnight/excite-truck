@@ -111,6 +111,7 @@ typedef int ControlValueTableHandle;
 class ControlsTable : public UITable {
 public:
     ControlsTable(int controller);
+    // Unused controls table. The local table would run its base destructor when ShowControlsMenu returns.
     ~ControlsTable(void) {}
     void Fill(void);
     void HighlightRow(int selectedRow);
@@ -143,6 +144,7 @@ int SelectNextControl(int);
 class ControlsChoiceFields : public MenuWidget {
 public:
     ControlsChoiceFields(const Binding* value);
+    // Unused binding popup. Its stack choice needs no cleanup beyond the menu widget destructor.
     virtual ~ControlsChoiceFields(void) {}
     virtual const char* Current(void);
     virtual void Prev(void);
@@ -234,8 +236,10 @@ void ShowControlsMenu(int controller) {
     RestoreControllerAssignments();
 }
 
+// Returns the controller preset. It stays zero, so reset uses the first preset and the stick debug test fails.
 int GetControllerConfig(void) { return gControllerConfig; }
 
+// Unused kiosk setter. Its only caller would select preset zero just before resetting the controls.
 void SetControllerConfig(int value) { gControllerConfig = value; }
 
 // Creates the driving options (auto_shifting, arc_stability_help, arcade_braking_help, hardcore_mode, draft_meter)
@@ -533,12 +537,16 @@ void ControlsChoiceFields::GetControlBinding(Binding* out) {
     BindInputByIndex(out, selected);
 }
 
+// Unused label lookup. Would index four grip names without a bounds check.
 const char* GetControllerConfigName(int index) { return gControllerConfigNames[index]; }
 
+// Unused binding popup. Returns the stored label for the selected input or the no-binding text.
 const char* ControlsChoiceFields::Current(void) { return label; }
 
+// Unused binding popup. Advances through 21 inputs, wrapping input 20 to no binding and updating the label.
 void ControlsChoiceFields::Next(void) { Step(1); }
 
+// Unused binding popup. Steps back through 21 inputs, wrapping no binding to input 20 and updating the label.
 void ControlsChoiceFields::Prev(void) { Step(-1); }
 
 const char* gControllerConfigNames[] = {"NES Grip", "Remote Grip", "NES Grip (DPAD Steer)", "Remote Grip (DPD Steer)"};

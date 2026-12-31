@@ -173,6 +173,7 @@ public:
 // "QuitHotkey" item: any key ends the credits once keys are enabled.
 class CreditsQuitHotkey : public UICustomControl {
 public:
+    // Adds no setup. Any key can close the credits if skipping was allowed up front or the page timer has finished.
     CreditsQuitHotkey(void) {}
     virtual int Key(int key);
 };
@@ -282,8 +283,10 @@ void ShowCredits(int before, int allowSkip, int after) {
     UpdateMusicTrackIndex(previous);
 }
 
+// Stores the menu item type for parsed and appended credit entries without changing their name or data.
 void CreditItemFields::SetType(int kind) { type = kind; }
 
+// Starts each credits page entry as an end marker. The extra slot after the four appended controls stays that way.
 CreditItemFields::CreditItemFields(void) : MenuItem("", UIMAP_END, 0, 0, 0) {}
 
 // Fills a credits menu item from an "item" node by its "type": "string" (name, text), "firetext", "extra_delay" or
@@ -352,10 +355,13 @@ void CreditItemFields::AddQuitHotkey(void) {
     data = state;
 }
 
+// Registers the stack fade control shared by the pages of this credits run.
 CreditsFade::CreditsFade(void) { gCreditsFade = this; }
 
+// Clears the shared fade pointer when the local control goes out of scope after the credits pages.
 CreditsFade::~CreditsFade(void) { gCreditsFade = 0; }
 
+// Returns the current credits fade control for the custom item appended to each page.
 CreditsFade* GetCreditsFade(void) { return gCreditsFade; }
 
 // Returns -1 while the credits text delay is active, then returns the accumulated text time.
@@ -364,8 +370,10 @@ f32 GetCreditsTextElapsedTime(void) {
     return (-1.0f);
 }
 
+// Checks whether the fade delay is near zero so text time can advance and be read instead of returning -1.
 int IsCreditsTextDelayOver(void) { return NearZero(gCreditsFade->value); }
 
+// Restarts the hold during fire text reveal and on every key enabler update, even after keys are enabled.
 void ResetCreditsPageHoldTime(void) { gCreditsFade->saved = gCreditsHoldTime; }
 
 // Starts the half-second text delay, copies the page hold time and clears the result timer.
@@ -406,6 +414,7 @@ CreditBackgroundFields::~CreditBackgroundFields() {
     gCreditBackground = 0;
 }
 
+// Supplies each credits page with the same fire and smoke controller owned by ShowCredits.
 CreditBackgroundFields* GetCreditBackground(void) { return gCreditBackground; }
 
 // Places fire at the credits text cursor and smoke five screen units
@@ -426,6 +435,7 @@ void CreditBackgroundFields::Update(void) {
     CreditUpdateGroup(&smoke, GetUIFrameTime());
 }
 
+// Closing frames also tick the active page's fire and smoke with UI frame time through the background hook.
 void CreditBackgroundFields::UpdateBackground(void) { Update(); }
 
 // Draws the credits background's smoke glyphs before its fire glyphs.
@@ -498,6 +508,7 @@ CreditsExtraDelay::CreditsExtraDelay(void) {
     saved = (0.0f);
 }
 
+// Unused delay setter. No credits page uses END_DELAY, so its five seconds never replace the normal hold.
 void CreditsExtraDelay::Set(f32 v) { value = v; }
 
 // Saves the current credits hold time and replaces it with this control's value until Exit.
@@ -506,6 +517,7 @@ void CreditsExtraDelay::Enter(void) {
     gCreditsHoldTime = value;
 }
 
+// Unused because no credits page adds the extra delay control. Closing it would restore the saved hold time.
 void CreditsExtraDelay::Exit(void) { gCreditsHoldTime = saved; }
 
 // Registers this credits key enabler globally and sets its duration to zero.
@@ -514,8 +526,10 @@ CreditsKeyEnabler::CreditsKeyEnabler(void) {
     duration = (0.0f);
 }
 
+// Clears the last page's key enabler on teardown, including an early exit. The run's skip flag is separate.
 CreditsKeyEnabler::~CreditsKeyEnabler(void) { gCreditsKeyEnabler = 0; }
 
+// Sets a five-second delay on the last page. Keys unlock on the next update after time falls to FLT_EPSILON or less.
 void CreditsKeyEnabler::SetDuration(f32 duration_seconds) { duration = duration_seconds; }
 
 // Clears the done flag and restarts the credits key countdown from the configured duration.
@@ -574,6 +588,7 @@ int ShowCreditsPage(ValueNode* node) {
     return result != -1;
 }
 
+// Starts fade_in before the credits pages and again after the movie is popped if the caller requests it.
 void StartCreditsFadeIn(void) { StartSpecialUiAnime("fade_in"); }
 
 // Window::CallFade ticks the animation. Fade-in state 2 suppresses the
@@ -598,6 +613,7 @@ void FadeInCredits(void) {
     UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
+// Starts fade_out before the movie is popped and, if requested, before the credits table is even loaded.
 void StartCreditsFadeOut(void) { StartSpecialUiAnime("fade_out"); }
 
 // Window::CallFade ticks the animation. Fade-out state 2 suppresses the

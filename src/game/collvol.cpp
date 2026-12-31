@@ -46,6 +46,7 @@ CollVolume::CollVolume(void) {
     ResetGroundHint(hint);
 }
 
+// Saves the stream's byte offset into the draw buffer before the new collision volume is initialized.
 void CollVolume::SetStatePacketOffset(s32 packet_offset) { draw_state_offset = packet_offset; }
 
 // Starts the volume on description d (type d->kind) with no shapes; Inits such as RigidBody's and PhobStatic's call it.
@@ -95,11 +96,14 @@ void CollVolume::AddShape(CollShape* shape) {
     radius = MaxF(radius, r);
 }
 
+// Unused collision volume slot. It does nothing and is separate from both physics update passes.
 void CollVolume::vf18(void) {}
 
+// Unused packet playback helper. Copies bytes forward for the two 12-byte positions before blending.
 void CopyBytes(void* dst, const void* src, int n) { CopyBytesForward((u8*)dst, (const u8*)src, n); }
 
 
+// Unused packet decoder. Maps 0 through 65535 to -2 pi through 2 pi for each rotation component in both poses.
 static inline f32 Deq(u16 u, f32 lo, f32 hi) { return LerpRange(0.0f, 65535.0f, lo, hi, u); }
 
 
@@ -128,8 +132,10 @@ void CollVolume::ApplyPackets(const RPacket* cur, const RPacket* b, f32 t, s32* 
     *cur_size = 0x14;
 }
 
+// Refreshes the world transform and previous pose. Only active rigid bodies also update their subvolumes here.
 void CollVolume::Update(void) { Transform(); }
 
+// The base volume has no work after the update pass. Derived bodies can supply their own post-update step.
 void CollVolume::PostUpdate(void) {}
 
 
@@ -165,6 +171,7 @@ void CollVolume::Xform(RVec3* out, const RVec3* in) {
     AddVec3(out, *out, mtx.pos);
 }
 
+// Unused STAT factory. The constructor adds no setup. Init would copy the transform and add a box only for shape 0.
 PhobStatic::PhobStatic(void) {}
 
 // Inits a static volume from d, a BoxVolDesc: takes its mtx and, for shape 0, adds one BoxShape of its half sizes;

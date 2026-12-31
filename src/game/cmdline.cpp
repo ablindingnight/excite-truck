@@ -120,6 +120,9 @@ BOOL OptGxTest(void) { return (gCommandLineFlags >> 6) & 1; }
 BOOL OptProfile(void) { return (gCommandLineFlags >> 7) & 1; }
 // The empty command line leaves -car_image off. That switch, -car_icon or direct track entry would suppress tips.
 BOOL OptCarImage(void) { return (gCommandLineFlags >> 8) & 1; }
+// US startup leaves -car_icon off. Car image mode, direct track entry or a tutorial can also suppress loading tips.
 BOOL OptCarIcon(void) { return (gCommandLineFlags >> 12) & 1; }
+// US startup never forces widescreen here. The display test can still select it from the system aspect ratio.
 BOOL OptWidescreen(void) { return (gCommandLineFlags >> 9) & 1; }
+// The empty command line keeps E3 mode off, skipping the kiosk and leaving the initial heat burn rate at 0.4.
 BOOL OptE3Demo(void) { return (gCommandLineFlags >> 10) & 1; }

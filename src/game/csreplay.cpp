@@ -47,6 +47,8 @@ void EndReplayPlayback(void) {
     gReplayPlaying = 0;
 }
 
+// Tests the race recording flag. RunReplay turns recording off on entry and back on when it leaves.
 int IsReplayRecording(void) { return gReplayRecording != 0; }
 
+// Tests race replay playback, independently of the unused physics packet playback flag.
 int IsReplayPlaying(void) { return gReplayPlaying != 0; }

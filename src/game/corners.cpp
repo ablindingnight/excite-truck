@@ -157,6 +157,7 @@ Corner* AllocateCornerFromPool(void) {
     return &block->corners[block->count++];
 }
 
+// Creates the shared corner pool before race physics starts its three passes over the body stream.
 void InitializeCornerPool(void) { gCornerAllocator = new ("corner-alloc") CornerPool("corners"); }
 
 // CleanupRaceSession frees the corner pool if present and clears the global allocator pointer.

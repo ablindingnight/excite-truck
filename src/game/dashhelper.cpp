@@ -119,6 +119,7 @@ void DrawQueuedRectangles(void);
 // Only gDashCenterBox uses it; its art is loaded and freed, never drawn.
 class BoxInfo {
 public:
+    // Starts the global center dashboard box without art. Dashboard setup picks art by player count; it is never drawn.
     BoxInfo(void) { art = 0; }
     // Forgets art via gArtForget when non-null and clears art to zero.
     ~BoxInfo(void) {
@@ -259,8 +260,10 @@ gArtSet* gNiceBoxArt;
 f32 gDashCenterWrapWidth;  // centre text wrap width
 
 
+// Unused row allocator. Would advance the left or center count without checking the ten-row limit.
 static inline DashRow* AddRow(DashRowList* list) { return &list->rows[list->count++]; }
 
+// Unused with both side lists empty. For row type 0, setup picks picture 0 for one player and 3 otherwise.
 int GetDashRowPart(int type) { return gDashRowTypes[type].part; }
 
 int GetDashRowPart2(int type) { return gDashRowTypes[type].part2; }
