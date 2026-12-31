@@ -638,16 +638,22 @@ DButton::DButton(s32 channel) {
     latched = 0;
 }
 
+// Empty interface constructor run before PhysDriver initializes the player's controls.
 DriverInterface::DriverInterface(void) {}
 
+// Empty button hook overridden by the physical driver used for player input.
 void DriverInterface::Buttons(void) {}
 
+// Empty rumble hook bypassed by the physical driver's override.
 void DriverInterface::SetRumble(u8 on) {}
 
+// Empty tilt history hook overridden by the physical driver.
 void DriverInterface::PushTiltHistory(void) {}
 
+// Returns the binding and feedback option section saved as the original controller number plus eight.
 s32 PhysDriver::OptionSection(void) { return option_section; }
 
+// Returns 12 plus the player index for driving options. Section 16 requires rivals, which stay disabled.
 s32 PhysDriver::DrivingOptionSection(void) { return driving_option_section; }
 
 // Stores the three values of rumble set A.
@@ -687,8 +693,10 @@ f32 PhysDriver::Steer(f32 speed) {
     return result;
 }
 
+// Caps the sum of both throttle inputs at one. The second binding defaults to empty.
 f32 PhysDriver::Throttle(void) { return MinF(throttle + throttleAdd, 1.0f); }
 
+// Caps the sum of both brake inputs at one. The second binding defaults to empty.
 f32 PhysDriver::Brake(void) { return MinF(brake + brakeAdd, 1.0f); }
 
 // 1 (fully engaged) while the clutch input is under about 0.08, falling linearly to 0 by about 0.92.
@@ -698,10 +706,13 @@ f32 PhysDriver::ClutchEngagement(void) {
     return MinF(1.0f, t);
 }
 
+// Returns the sampled emergency brake input, zero with the default empty binding.
 f32 PhysDriver::EBrake(void) { return eBrakeInput; }
 
+// Returns the driver's gear before the recorder adds one for packet storage.
 s32 PhysDriver::Gear(void) { return gear; }
 
+// Stores the requested gear directly without checking the shift limits.
 void PhysDriver::SetGear(s32 requested_gear) { gear = requested_gear; }
 
 // Clamps the supplied throttle to the range from zero to one and stores it.
@@ -748,22 +759,31 @@ void PhysDriver::PushTiltHistory(void) {
     }
 }
 
+// Returns the horn state used for boost, forced off while the frames-since-pause count is below 40.
 int PhysDriver::Horn(void) { return hornHeld; }
 
+// Reports a new press of the primary throttle binding on the last input update.
 int PhysDriver::ThrottleJustPressed(void) { return throttleJustPressed; }
 
+// Returns the normally unbound airlift button state. The separate airlift enable flag stays clear.
 int PhysDriver::Airlift(void) { return airliftHeld; }
 
+// Returns the reverse flag sampled when free shift is off. Both bindings default to empty. Auto-reverse is separate.
 int PhysDriver::Reverse(void) { return reverseHeld; }
 
+// Returns the held help button state. The driver checks for a new press when deciding whether to respawn.
 int PhysDriver::Help(void) { return helpHeld; }
 
+// Returns the smoothed look input. Both axes default to unbound and the player update discards the result.
 f32 PhysDriver::Look(void) { return lookInput; }
 
+// Returns pitch-down input minus pitch-up input.
 f32 PhysDriver::Pitch(void) { return pitchInput; }
 
+// Returns right roll minus left roll. The standard horizontal grip clears both bindings.
 f32 PhysDriver::Roll(void) { return rollInput; }
 
+// Returns the look-back flag sampled from look-back or mirror. Both bindings default to empty.
 int PhysDriver::LookBack(void) { return lookBackHeld; }
 
 // Reports digital braking when gamePad is set or the primary brake binding is digital.
@@ -776,4 +796,5 @@ int PhysDriver::IsDigitalThrottle(void) {
     return gamePad || IsDigitalBinding(&throttleButton);
 }
 
+// Returns the Wii Remote flag, which driver initialization sets to one regardless of the status check.
 u8 PhysDriver::IsWiiRemote(void) { return is_wii_remote; }

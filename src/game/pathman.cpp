@@ -69,6 +69,7 @@ public:
     virtual void Start(f32 speed);
     virtual int Done(void);
     virtual void Reset(void);
+    // Appends a client pointer without checking capacity. The caller sizes the group for all matches.
     void Add(PathClient* c) { data[count++] = c; }
 
     PathClient** data;  // offset 0x4
@@ -107,6 +108,7 @@ public:
 u8 gPathMemoryWarned;
 PathMan* gPathMan;
 
+// Creates the registered path manager and starts its client count at zero.
 void InitializePathManager(void) { new ("pathman") PathMan(); }
 
 // Adds a path client for the object: its name, a follower on the loaded path file and, when one of the file's paths
@@ -169,8 +171,10 @@ inline PathMover* PathMan::CreateGroup(const char* object, const char* path) {
     return g;
 }
 
+// Groups clients that have the requested path and match the object name or wildcard, returning null for no matches.
 PathMover* CreatePathGroup(const char* object, const char* path) { return gPathMan->CreateGroup(object, path); }
 
+// Deletes the group's array of client pointers while leaving the clients with the path manager.
 inline PathGroup::~PathGroup(void) { delete[] data; }
 
 
@@ -237,8 +241,10 @@ inline PathMan::~PathMan(void) {
     }
 }
 
+// Empty update list initialization hook for the newly constructed path manager.
 inline void PathMan::Init(void) {}
 
+// Leaves path client cleanup to the destructor after the update list's end pass.
 inline void PathMan::End(void) {}
 
 // Sets each client's active flag from its loop flag and sets every follower's time to zero.

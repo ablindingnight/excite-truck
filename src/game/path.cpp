@@ -72,6 +72,7 @@ PathFile* LoadPathFile(const char* name) {
     return f;
 }
 
+// Releases the path file's resource reference during path manager teardown.
 void ReleasePathFile(PathFile* path_file) { ReleaseResource(path_file); }
 
 // Starts with no file or path and sets the index and t to zero.
@@ -82,8 +83,10 @@ PathFollower::PathFollower(void) {
     t = 0.0f;
 }
 
+// Leaves path file release to the manager that owns the follower.
 PathFollower::~PathFollower(void) {}
 
+// Returns the last key of a nonempty recorded path for the end time and duration queries.
 static inline PathKey* Last(RecPath* path) { return &path->keys[path->count - 1]; }
 
 

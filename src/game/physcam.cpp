@@ -119,7 +119,9 @@ public:
     u8 dual;         // offset 0x14, second window in use
     u8 pad15[0x3];
 
+    // Clears the sphere pointer in each of 32 static regions. Shipped camera files supply no spheres.
     CamRegion(void) { cam = 0; }
+    // Leaves the separately stored region spheres alone when a camera region is destroyed.
     virtual ~CamRegion(void) {}  // vptr at 0x18
     virtual int Weight(CarBody* car, f32* weight, int type);
     virtual void Prepare(CenterLine* line);
@@ -133,6 +135,7 @@ typedef char RegionLongitudeExtentMustRemain28[(sizeof(CamRegion) == 0x1C) ? 1 :
 // A "region_sphere" table from the camera file (0x60); camera regions point at these.
 class RegionSphere {
 public:
+    // Starts a region sphere at the origin with radius 10, group 2, cleared event masks and no cameras.
     RegionSphere(void) { Reset(); }
     void Reset(void);
     int Load(ValueNode* node);
@@ -147,7 +150,9 @@ public:
 // A TV camera: one "cam" table from the camera file (0x60).
 class TvCamera {
 public:
+    // Empty constructor for 200 static TV camera slots. Shipped camera files have no cam entries to load.
     TvCamera(void) {}
+    // Empty destructor for a slot in the static TV camera array.
     ~TvCamera(void) {}
     int Load(ValueNode* node);
     ValVec3 pos;      // offset 0x0, x/y/z
@@ -194,8 +199,10 @@ extern f32 gCamRegionLongitude;
 int CameraModeToCycleIndex(int x);
 
 
+// Discards camera region diagnostic messages.
 void CamRegionPrint(const char* fmt, ...) {}
 
+// Returns the world event type for the longitude test against 0x100. The unused TV update ignores the result.
 u32 GetCurrentEventType(void) { return GetWorldRaceOpts()->type; }
 
 // Clears the cam pointer in all 32 region slots and resets the region count to zero.
@@ -463,6 +470,7 @@ void LoadCameraFile(const char* path) {
     InitDefaultNamedCams();
 }
 
+// Loads camera3.val for named cameras during cycle setup. The camera2.val fallback has no shipped file.
 void LoadCamera3Val(void) { LoadCameraFile("camera3.val"); }
 
 // Prepares camera regions for the current event and joins adjacent longitude windows
@@ -476,6 +484,7 @@ void ReloadCameraStats(void) {
 }
 
 
+// Converts all three fixed TV camera angles from degrees to radians on a path unused by shipped camera data.
 RVec3 GetTvCameraAngles(TvCamera* tv) { return RVec3(DegToRad(tv->ex.x), DegToRad(tv->ex.y), DegToRad(tv->ex.z)); }
 
 // Unused without TV camera entries. Converts the field of view to radians and clamps it to the TV limits.
@@ -1188,6 +1197,7 @@ void ResetTvCamera(void) {
     gLastTvCameraType = 0x12;
 }
 
+// Empty physics camera hook in camera manager cleanup.
 void PhysCameraEnd(void) {}
 
 // When a cycle request is pending and the camera is not resetting, moves the current view of the camera's cycle to the
@@ -1208,6 +1218,7 @@ void AdvanceCameraCycle(CamRec* camera) {
     gCameraCycleRequested = 0;
 }
 
+// Forwards the TV camera mode and record to the updater on the unused jump camera path.
 void UpdateTvCameraMode(int mode, CamRec* camera) { UpdateTvCamera(mode, camera); }
 
 // Maps camera modes 0xB to 0xF to camera cycles 0 to 4; any other mode gives 6.

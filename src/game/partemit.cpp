@@ -365,10 +365,13 @@ void LoadParticleEmitters(void) {
     }
 }
 
+// Resets the emitter instance count during particle effect cleanup.
 void ClearEmitterInsts(void) { gEmitterInsts.count = 0; }
 
+// Subtracts the second signed emitter ID from the first for sorting and lookup.
 int CompareIntegers(const void* a, const void* b) { return *(const s32*)a - *(const s32*)b; }
 
+// Sorts the populated emitter definitions by increasing ID for later searches.
 void SortEmitterDefinitions(void) { qsort(gEmitterDefs, gEmitterDefCount, sizeof(EmitterDef), CompareIntegers); }
 
 // Returns null for a nonpositive ID. Otherwise searches the sorted emitter definitions for that ID.
@@ -442,6 +445,7 @@ void CalculateSpawnParameters(SpawnParams* params, const EmitterDef* emitter, co
     params->v.y = emitter->vK.y + emitter->vM.y * k;
 }
 
+// Samples a random offset between -r and r for particle or chunk position and velocity.
 static inline f32 Rand(f32 r) { return EfxRandomFloat(-r, r); }
 
 // Computes the spawn parameters, then for each of count particles picks a random position and velocity within the

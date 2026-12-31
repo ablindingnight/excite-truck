@@ -78,8 +78,10 @@ void ProcessRayCollision(CollShape* shape, RayQuery* query) {
     }
 }
 
+// Loads track.sol and saves its collision group for track queries.
 void LoadTrackSolution(void) { gTrackSolGroup = LoadSolFile("track.sol"); }
 
+// Stores the collision group built from track objects alongside the track file's group.
 void SetGameSolGroup(SolGroup* group) { gGameSolGroup = group; }
 
 // Sets the active flag, calls NotifySolGroupAdded on the track and game groups and passes them to InitAiObstacles.

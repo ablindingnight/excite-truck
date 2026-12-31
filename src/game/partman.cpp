@@ -85,6 +85,7 @@ struct PartSys : PartParams {
     void Reset(void);
     void Update(f32 time);
     void Draw(void);
+    // Returns the system's texture ID for particle sorting and drawing.
     s32 Tex(void) const { return tex; }
     void Add(const ValVec3* pos, const ValVec3* vel, f32 angVel, f32 alphaScale);
     void EmitWithAlpha(const ValVec3* pos, const ValVec3* dir, f32 alphaScale);
@@ -93,8 +94,10 @@ struct PartSys : PartParams {
     void Integrate(ValVec3* out, const Particle* particle, f32 age);
     void DrawSprites(Particle* particle, int n);
     void DrawAnimated(Particle* particle, int n);
+    // Multiplies a grid edge index by the cell size for type 1 particles' texture coordinates.
     f32 CellOf(int n) { return n * cell; }
     void DrawRotating(Particle* particle, int n);
+    // Allows emission when the accumulator reaches 1 minus FLT_EPSILON and the ring indices differ.
     int CanEmit(void) { return accum >= 1.0f - FLT_EPSILON && head != tail; }
     Particle* parts;  // offset 0x8C
     s32 head;         // offset 0x90
@@ -108,6 +111,7 @@ struct PartSys : PartParams {
 };
 
 struct SysList {
+    // Starts a particle system list with zero entries.
     SysList(void) { count = 0; }
     PartSys* items[64];  // offset 0x0
     s32 count;        // offset 0x100
@@ -131,6 +135,7 @@ struct TweakBase {
     virtual void vf1C(void) = 0;
     virtual void Enable(void) = 0;
 };
+// Empty base destructor for the unused particle editor interface.
 inline TweakBase::~TweakBase(void) {}
 
 struct PartTweak2 {
@@ -138,6 +143,7 @@ struct PartTweak2 {
 };
 
 struct TypeTable {
+    // Starts the particle type table with no registered systems.
     TypeTable(void) { count = 0; }
     void ResetCount(void);
     void Clear(void);
@@ -356,6 +362,7 @@ int FindParticleTypeIndex(const char* name) {
     return 3;
 }
 
+// Zeroes the whole particle parameter block before settings are filled in.
 PartParams::PartParams(void) { memset(this, 0, sizeof(PartParams)); }
 
 // Fills these params from a track effect node: "Type" (an unknown name is fatal), the count, life, spew, spread,
@@ -425,8 +432,10 @@ void PartParams::Load(ValueNode* node) {
     randomFrame = node->GetBool("Random_initial_frame", 0);
 }
 
+// Empties a particle system list at reset by clearing its count without deleting the systems.
 void ClearPartSysList(SysList* systems) { systems->count = 0; }
 
+// Discards a particle system list's entries at shutdown by setting its count to zero.
 void ClearSysList(SysList* systems) { systems->count = 0; }
 
 // Appends the particle system pointer at the current count, then increments the list count.
@@ -447,8 +456,10 @@ int RemoveParticleSystem(SysList* systems, PartSys* sys) {
     return 0;
 }
 
+// Resets the number of searchable particle types without clearing the entry storage.
 void TypeTable::ResetCount(void) { count = 0; }
 
+// Clears the particle type count at shutdown without releasing individual systems.
 void TypeTable::Clear(void) { count = 0; }
 
 // Finds the type by its name (the first 15 characters, case ignored) and gives its index; returns whether it found
@@ -640,8 +651,10 @@ int PowerOf4Sqrt(int n) {
     return 0;
 }
 
+// Empty hook after creating a system from parameters or by name. Reusing a named system skips it.
 void OnPartSysCreated(const char* name, PartSys* s) {}
 
+// Empty shutdown hook called before the particle manager clears its tables.
 void OnParticleManagerShutdown(void) {}
 
 struct PartTweak : TweakBase {
@@ -663,6 +676,7 @@ struct PartTweak : TweakBase {
 };
 
 
+// Calls the empty release hook when destroying an unused particle editor object.
 PartTweak::~PartTweak(void) { Release(); }
 
 // About -sin(a) for a >= 0, from parabola pieces: with x = (a mod 2 pi) - pi, returns 1 - t * t for t = 2x / pi - 1
@@ -699,6 +713,7 @@ PartSys::PartSys(const PartParams* params, const char* tex) {
     this->tex = LoadTextureByName(tex, 0);
 }
 
+// Leaves particle fields for the emission code to fill in.
 inline Particle::Particle(void) {}
 
 // Releases the particle texture before deleting the particle array.
@@ -1065,26 +1080,38 @@ void PartSys::DrawRotating(Particle* particle, int n) {
     batch.Flush();
 }
 
+// Empty destructor for the uninstantiated PartTweak2 class.
 PartTweak2::~PartTweak2(void) {}
 
+// Returns zero for the unused particle editor's vf14 slot.
 int PartTweak::vf14(void) { return 0; }
 
+// Empty release hook for the unused particle editor.
 void PartTweak::Release(void) {}
 
+// Empty base implementation of the unused particle editor's vf18 hook.
 void TweakBase::vf18(void) {}
 
+// Empty base implementation of the unused particle editor's vf1C hook.
 void TweakBase::vf1C(void) {}
 
+// Returns the unused particle editor's signed field at offset 0x04.
 s32 PartTweak::vf0C(void) { return f4; }
 
+// Returns the unused particle editor's signed field at offset 0x118.
 s32 PartTweak::vf10(void) { return f118; }
 
+// Forwards the unused particle editor's vf18 hook to the empty base implementation.
 void PartTweak::vf18(void) { TweakBase::vf18(); }
 
+// Forwards the unused particle editor's vf1C hook to the empty base implementation.
 void PartTweak::vf1C(void) { TweakBase::vf1C(); }
 
+// Sets the unused particle editor's enabled byte to one.
 void PartTweak::Enable(void) { on = 1; }
 
+// Clears the unused particle editor's enabled byte.
 void PartTweak::Disable(void) { on = 0; }
 
+// Returns the unused particle editor's enabled byte.
 u8 PartTweak::IsEnabled(void) { return on; }

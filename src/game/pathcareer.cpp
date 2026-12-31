@@ -162,6 +162,7 @@ void RunCareer(int which) {
     }
 }
 
+// Reports whether the current profile has every top grade in every bracket of the requested career path.
 int IsCareerDone(int i) { return IsCareerPathDone(i); }
 
 // Reloads the slot paths with the sneaker high scores added, then recomputes the career points.
@@ -172,13 +173,16 @@ void AddSneakerScores(void) {
     CalculateCareerPoints();
 }
 
+// Unused. Would read a slot's saved career points for the non-car unlock test.
 s32 GetCareerSlotPoints(int slot) { return gCareerSaves[slot].points; }
 
+// Would read the current profile's career points for a non-car unlock. The game checks only cars here.
 s32 GetCurrentSlotPoints(void) { return GetCareerSlotPoints(IdentGetCurrentSlot()); }
 
 // The grade needed to pass the career event being run (-1 when none is running).
 s32 GetCareerPassingGrade(void) { return gCareerPassingGrade; }
 
+// Empty career damage hook called after the arena adjustments.
 void CareerAdjustDamage(int, struct PlayerLook*) {}
 
 // Lets the player pick a car and color; a track whose vehicle_map names a default vehicle offers only that one.

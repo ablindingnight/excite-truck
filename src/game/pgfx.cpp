@@ -81,4 +81,5 @@ int pgfx_handler(const void* event_data) {
 // Registers pgfx_handler for queued events whose leading type byte is 3 (the payload has its own pgfx type).
 void InstallPgfxHandler(void) { RegisterEventHandler(pgfx_handler, kPhysMsgPgfx); }
 
+// Removes the physics graphics handler at shutdown. A missing handler triggers a panic.
 void UninstallPgfxHandler(void) { EventUnInstallHandler(pgfx_handler); }

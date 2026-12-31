@@ -367,6 +367,7 @@ void PanelVol::Reset(void) {
     dir.z = 0.0f;
 }
 
+// Reports whether a car currently owns this detached panel.
 int PanelVol::IsActive(void) { return owner != 0; }
 
 // For a panel with an owner and a strip: flushes the force and torque, finds the ground under the body (stops when
