@@ -129,65 +129,90 @@ struct SoundEvent {
     s32 type;
     s32 sample;   // offset 0xC: -1 = random; for music, -1 stops the song
     s32 soundType;  // offset 0x10: speech, music
+    // Unused: music: "overlap" (default yes); no marks the song non-overlapping. No shipped interlude has a sound.
     u8 overlap;     // offset 0x14
     u8 imm;         // offset 0x15: immediate
 };
 
 struct TextEvent {
+    // Unused: time, order and type as in InterludeEvent.
     f32 time;
     s32 order;
     s32 type;
+    // Unused: "title": drawn centred on a background for 10 s of physics time.
     char title[0x100];  // offset 0xC
+    // Unused: "msg": drawn at the bottom for the same time.
     char text[0x200];   // offset 0x10C
 };
 
 struct WaitEvent {
+    // Header as in InterludeEvent. No shipped interlude has a wait (only camera and text events).
     f32 time;
     s32 order;
     s32 type;
+    // Unused: "what": only 0, cross_pt.
     s32 kind;           // offset 0xC
+    // Unused: one bit per race car: who minus except.
     u32 mask;           // offset 0x10
+    // Unused: "who" (default all) and "except" (default nobody).
     char who[0x100];    // offset 0x14
     char except[0x100]; // offset 0x114
+    // Unused: cross_pt: the wait ends once a car in mask moves away from this point.
     ValVec3 pt;           // offset 0x214
 };
 
 struct ThinkEvent {
+    // Header as in InterludeEvent. No shipped interlude has a think (only camera and text events).
     f32 time;
     s32 order;
     s32 type;
+    // Unused: one bit per race car: who minus except.
     u32 mask;           // offset 0xC
+    // Unused: "who" (default all) and "except" (default nobody).
     char who[0x100];    // offset 0x10
     char except[0x100]; // offset 0x110
+    // Unused: "how": 0 park, 1 line, 2 target, 3 follow, 4 line_follow, 5 donut.
     s32 kind;           // offset 0x210
+    // Unused: "param" (default 0), handed on with the order.
     s32 param;          // offset 0x214
+    // Unused: "speed", handed on with the order; the editor shows it in mph.
     f32 speed;          // offset 0x218
+    // Unused: "lat" and "lon", or the "pt" point for a target.
     f32 x;              // offset 0x21C
     f32 z;              // offset 0x220
 };
 
 struct TeleportEvent {
+    // Header as in InterludeEvent. No shipped interlude has a teleport (only camera and text events).
     f32 time;
     s32 order;
     s32 type;
+    // Unused: one bit per race car: who minus except.
     u32 mask;           // offset 0xC
+    // Unused: "who" (default all) and "except" (default nobody).
     char who[0x100];    // offset 0x10
     char except[0x100]; // offset 0x110
+    // Unused: "where": 0 world_pt, 1 entry (pt is then "offset" and "spacing" along the line), 2 start.
     s32 where;          // offset 0x210
+    // Unused: "speed" given to each placed car along its heading.
     f32 speed;          // offset 0x214
     IV2 pt;           // offset 0x218: world point (x, z)
+    // Unused: "yaw", the heading of the placed cars.
     f32 yaw;            // offset 0x220
     IV2 offset;       // offset 0x224: second car, from pt
 };
 
 struct DebugEvent {
+    // Header as in InterludeEvent. No shipped interlude has a debug event (only camera and text).
     f32 time;
     s32 order;
     s32 type;
+    // Unused: "msg", at most 23 bytes; read only by silent debug prints and the unused interlude editor.
     char msg[0x100];  // offset 0xC
 };
 
 struct ShowEvent {
+    // Read-only view of a text event, used by the unused editor; header as in InterludeEvent.
     f32 time;
     s32 order;
     s32 type;
@@ -196,46 +221,63 @@ struct ShowEvent {
 };
 
 struct CamEvent {
+    // Unused: header as in InterludeEvent; the move runs from here to end.
     f32 time;
     s32 order;
     s32 type;
+    // Unused: "origin" and "dir": the start pose, in the camType frame.
     ValVec3 pos;  // offset 0xC
     MatRows rot;     // offset 0x18
     ValVec3 v;       // offset 0x3C: per second, in the start frame
     ValVec3 av;      // offset 0x48: per second (axis * angle)
+    // Unused: radians; "fov" in degrees, default 90.
     f32 fov;       // offset 0x54
+    // Unused: time + "duration" (default 9999 s).
     f32 end;       // offset 0x58
+    // Unused: "accel" (default yes): ease the time along the move.
     u8 accel;      // offset 0x5C
     s32 target;    // offset 0x60: car the camera follows, -1 = none
     s32 camType;   // offset 0x64: world, start, car
     s32 interpType;  // offset 0x68: linear, hermite
+    // Unused: "interp_time": seconds to blend from the previous pose, 0 to cut.
     f32 interpTime;  // offset 0x6C
 };
 
 // The camera move being played (the player state starts with it).
 struct CamPlay {
+    // Unused: the move in interlude time; the pose stops advancing at end.
     f32 start;       // offset 0x0
     f32 end;         // offset 0x4
+    // Unused: start pose; v and av move and turn it per second, in its own frame.
     ValVec3 pos;    // offset 0x8
     MatRows rot;       // offset 0x14
     ValVec3 v;         // offset 0x38
     ValVec3 av;        // offset 0x44
+    // Unused: radians; blended from PlayerState::prevFov during interpTime.
     f32 fov;         // offset 0x50
+    // Unused: 1: ease the time along the move.
     u8 accel;        // offset 0x54
+    // Unused: car the camera follows, -1 none.
     s32 target;      // offset 0x58
+    // Unused: the frame of the pose when following: 0 world, 1 the car's start place, 2 the car.
     s32 camType;     // offset 0x5C
+    // Unused: 0 linear, 1 hermite (eased).
     s32 interpType;  // offset 0x60
+    // Unused: seconds of blend from the previous pose.
     f32 interpTime;  // offset 0x64
 };
 
 // The on-screen message an event shows.
 struct Message {
+    // Unused: a text event's "msg", drawn at the bottom.
     const char* title;  // offset 0x0
+    // Unused: a text event's "title", drawn centred on a background.
     const char* text;   // offset 0x4
     f32 time;           // offset 0x8: < 0 = none
 };
 
 struct DebugMenuEntry {
+    // Menus are built each interlude, but only the interlude editor (no game mode reaches it) shows them.
     const char* label;     // offset 0x0
     void (*fn)(void);      // offset 0x4
     s32 next;              // offset 0x8: menu to open, 0x22 = back
@@ -286,15 +328,20 @@ extern s32 gInterludePrevMenuIndex;
 struct AIOrder {
     s32 kind;   // offset 0x0
     s32 param;  // offset 0x4: cars ahead to follow
+    // Unused: target speed. No shipped interlude has a think event, so orders stay empty.
     f32 speed;  // offset 0x8
+    // Unused: target point x (kind 2), else a side offset (donut: the steering input).
     f32 x;      // offset 0xC
+    // Unused: target z (kind 2), else the look-ahead on the line (at least 5) or the follow gap.
     f32 z;      // offset 0x10
 };
 
 // The interlude editor's state (this file's .bss, in address order).
 struct PlayerState {
+    // Unused: the camera move playing now (playback state).
     CamPlay play;  // offset 0x0
     ValMatrix prev;  // offset 0x68: the pose blended from
+    // Unused: the fov a blend starts from, saved on frames without one.
     f32 prevFov;   // offset 0x98
 };
 bool gInterludeEditorHidden;     // hidden

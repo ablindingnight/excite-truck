@@ -23,8 +23,10 @@
 
 
 
+// A key. label: NULL ends its row; two letters are lower and upper case; empty special-key ones get localized text.
 struct KeyDef {
     const char* label;
+    // Width in keys of 32 units: caps 2, space and done 4.
     int width;
     int type;  // 1 character, 2 space, 3 caps, 4 backspace, 5 done
 };

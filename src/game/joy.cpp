@@ -18,18 +18,28 @@ struct JoyStatus;
 #include "game/keycode.h"
 
 struct JoyPad {
+    // GetMilliseconds() of the last repeat, or of the last frame with nothing held.
     u32 lastTime;       // offset 0x0
+    // Repeats of the held input: the first comes after 250 ms, later ones after 125.
     s32 repeat;         // offset 0x4
+    // 1 when a direction or mapped button is down this frame: it means held, not changed.
     u8 changed;         // offset 0x8
+    // Each key slot's button state last frame, to find new presses.
     u8 prev[14];        // offset 0x9
+    // Last frame's direction bits; cleared to make a held arrow repeat.
     u32 prevDir;        // offset 0x18
+    // This remote's latest status, copied by the JoyUpdate background task.
     JoyStatus status;   // offset 0x1C
 };
 
 struct KeyMap {
+    // Always 1 (InitKeyMaps). It gates only the arrow keys, not the button keys.
     u8 enabled;     // offset 0x0
+    // Always 0, so the stick never makes arrow keys.
     u8 stickDirs;   // offset 0x1
+    // 1 (menu map): only pad gInputChannel queues keys, or any pad when that is -1. Game map: 0.
     u8 ownerOnly;   // offset 0x2
+    // Key code per slot (0 none), queued when button gJoyButtonMap[slot] goes down.
     u16 keys[14];   // offset 0x4
 };
 

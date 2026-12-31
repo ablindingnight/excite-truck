@@ -62,6 +62,7 @@ struct HighScore;
 
 // One leg of the tips camera sequence.
 struct TipCam {
+    // The poses of camera3.val's "start_camera" and "end_camera"; the fovs are in radians.
     ValMatrix start;  // offset 0x0
     ValMatrix end;    // offset 0x30
     f32 start_fov;   // offset 0x60

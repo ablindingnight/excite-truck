@@ -36,15 +36,20 @@ void SetJumpCamGlare(int , int );
 struct JumpPt {
     // Leaves the 16 static jump point slots zeroed. No shipped contest selects a jump_file to fill them.
     JumpPt(void) {}
+    // World x, z and radius (default 1) of a jump point. Never filled: no shipped event has a "jump_file".
     f32 x;    // offset 0x0
     f32 z;    // offset 0x4
     f32 rad;  // offset 0x8
 };
 
 struct JumpState {
+    // 1 while the jump camera runs. Stays 0 as shipped: with no jump points UpdateJumpCams does nothing.
     u8 active;   // offset 0x0
+    // Unused: physics time the truck was last inside a jump point's radius.
     f32 time;    // offset 0x4
+    // Unused: the camera rumble level while active (0.85), given out by GetJumpCamBlend.
     f32 blend;   // offset 0x8
+    // Index of the jump point entered; never read.
     s32 jump;    // offset 0xC
 };
 

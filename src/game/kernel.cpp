@@ -55,12 +55,16 @@ s32 WPADGetStatus(void);
 }
 
 struct KStack {
+    // Bytes stack_check fills with 0x53FFEEDD: 0x7400 on the Wii.
     s32 size;     // offset 0x0
+    // A local of stack_check; the fill runs down from it.
     u32* top;     // offset 0x4
+    // Lowest filled word; CheckStackOverrun panics once it changes.
     u32* bottom;  // offset 0x8
 };
 
 struct KError {
+    // gKernelErrors, the one entry {2, "DSI", 0}, is never read.
     u16 code;
     const char* name;
     void (*handler)(void);
