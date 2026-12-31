@@ -1,10 +1,19 @@
-// Camera manager: the per-player camera records, camera type dispatch ("Unrecognized camera type (%d) (id=%d)",
-// "Physcam: get_camera_frame: ..."), the crash-camera sound fade ("crash_vol", "cheer3.sfx"; it never starts, as
-// nothing sets gCrashCameraActive) and the per-car zoom timers.
-// UpdateCameraTracking, called from phystask for each view, lets interludes take over, picks jump
-// cameras, dispatches on the camera modes, adds shake and rumble, writes pose and FOV into the state
-// packet and sets the sound listener.
-// Talks to: phystask (packet), camstate, camfov, physcam, namedcam, cscript, mixer.
+// Camera manager: one camera record (CamRec) per view. Each video frame, as the world takes its physics state
+// (phystask.cpp), UpdateCameraTracking runs per view: screen part, queued car and mode (out of range: 4), the mode
+// (UpdateCameraMode), hit wobble, sound listener, view pose (blended from the last tick's), FOV, rumble, near plane.
+// Modes (CamMode, cammgr.h): each frame gameloop.cpp game_loop queues 4 (intro, countdown too) or SetRacingCamera's:
+// - 0x20: past the finish line (own view), on the results and for 4 s after a tutorial challenge, a 150-degree swing
+//   round the truck (namedcam.cpp); from 4 s after the race is done, the tips camera (camera3.val tips_sequence);
+// - 0x15: a saved pose, set each frame to the tips camera (loading screen, tutorial screens; only one view is drawn).
+// 4 is the race chase camera (camfov.cpp), the only one a player can pick in a race. The crash orbit (racerslot.cpp)
+// takes over in UpdateCameraMode and labels the record 5: one view, a crashed player truck still racing, slow motion.
+// Versus (2 views): left and right halves, far plane 80%, no orbit. Replays (replay.cpp): one view; d-pad left, right,
+// up = truck mounts 0xC-0xE (physcam.cpp), down = chase 7, let go = 4: from 4 at once, else once the view is 1 s old.
+// Switches: UpdateCameraMode. Bumps and camera_shake events wobble 4 for 0.5 s; a Turbo Jump pulls it back. Unused:
+// grid camera 0x17 (all events show the arena overlay: no RacingOverlay asks); modes 0-2, 6, 0xA (start value),
+// 0x10 (debug keys no pad sends); blimp 0x11, movie 0x19 (debug replay); TV 0xB (no jump_file; no arena pre/post-race
+// overlay); interludes (never play); the crash sound fade (gCrashCameraActive never set); GetCamPose; never-set modes
+// (cammgr.h).
 #include "game/camfov.h"
 #include "game/namedcam.h"
 #include "game/world.h"
@@ -130,7 +139,7 @@ void InitializeShakeEntries(void) {
 }
 
 // Advances shake s to time now (only noting now while paused): steps through gCamShakeTable as each sample's n runs
-// out and eases x and y from the current sample to the next. physcam's shakey TV cameras call it.
+// out and eases x and y from the current sample to the next. Only the shakey TV cameras call it (unused, see top).
 void UpdateCamShake(CamShake* s, s32 now, int paused) {
     if (paused) {
         s->last = now;
@@ -176,7 +185,8 @@ extern s32 gFunkyFovEaseStart;  // funky fov ease start time
 extern s32 gFunkyFovEaseEnd;  // funky fov ease end time
 
 // Restarts the funky-FOV zoom when fresh (target gFunkyFovScale * fov, at most gMaxFunkyFov); unless paused, t then
-// eases 0 to 1 over gFunkyFovEaseStart..gFunkyFovEaseEnd of the time since. physcam blends target to fov by t.
+// eases 0 to 1 over gFunkyFovEaseStart..gFunkyFovEaseEnd of the time since. physcam blends target to fov by t (TV
+// cameras only: unused, see top).
 void UpdateFunkyFov(FunkyFov* f, s32 now, int paused, int fresh, f32 fov) {
     if (fresh) {
         f->last = now;
@@ -194,7 +204,7 @@ void UpdateFunkyFov(FunkyFov* f, s32 now, int paused, int fresh, f32 fov) {
 
 extern f32 gEasedPositionGap;
 
-// out = from + dir * (distance to `to`, eased by f->t).
+// out = from + dir * (distance to `to`, eased by f->t). TV cameras only (unused, see top).
 void CalculateEasedPosition(FunkyFov* f, ValVec3* out, const ValVec3* from, const ValVec3* dir, const ValVec3* to) {
     f32 d = PSVECDistance(from, to) - gEasedPositionGap;
     f32 k = f->t;
@@ -211,7 +221,7 @@ extern f32 gCamShakeFullSpeed;  // speed for full shake
 extern f32 gCamShakePosScale;  // position shake
 extern f32 gCamShakeRotScale;  // rotation shake
 
-// Trackside camera rumble: find the car about to pass the camera (just ahead of it along the track and
+// TV camera rumble (unused, see top): find the car about to pass the camera (just ahead of it along the track and
 // nearest in space) and shake the camera's position and orientation by its speed and closeness.
 void UpdateCameraRumble(CamLink* link, int paused, ValMatrix* pose, const ValVec3* eye, CarBody* car) {
     if (paused) {
@@ -344,7 +354,7 @@ void SetViewClipPlanes(CamView* p) {
     p->farZ = gCameraFarPlane * (GetPhysViewCount() == 1 ? 1.0f : 0.8f);
 }
 
-// Keeps the camera's near plane above the ground: lifts it by the deepest corner (not in modes 17/21).
+// Keeps the near plane above the ground: raises the view by its deepest corner (not for blimp 0x11 or held pose 0x15).
 void AdjustCameraNearPlane(CamView* p) {
     ValVec3 near_corner;
     ValVec3 world_corner;
@@ -374,7 +384,8 @@ void InitTracksideCameraFrame(void);
 int HandleCameraZoomEvent(const void* event_data);
 
 // Camera manager start-up: initialises the four camera records, the named/fixed cameras, the crash
-// volume handle and the cheer sound, then resets. phob's start-up passes the view count; nothing here reads it.
+// volume handle and the cheer sound, then resets. Every record starts in mode 0xA. InitializeRacePhysics passes
+// the view count; nothing here reads it.
 void InitializeCameraManager(int nViews) {
     GetPhysicsRaceOpts();
     CamRec* c = gCameraRecords;
@@ -503,12 +514,13 @@ CamRec* GetCameraRec(int i) { return GetCameraRecord(i); }
 void UpdateCameraMode(CamRec* c, u8* useCamGround, int idx);
 void UpdateChaseCameraShake(CamRec* c, int idx);
 
-// Chase-camera modes: the ten follow modes and 0xE.
+// Modes 0-9 and 0xE (in-car, truck-mounted and chase views): the ones with car rumble and the hit wobble check. Only
+// 4-6, 8 and 9 of them can show a wobble: UpdateCameraMode clears the shake in the others.
 static inline bool IsChaseCamMode(int m) {
     return (m >= 0 && m < 10) || m == 0xE;
 }
 
-// The rumble UpdateCameraTracking puts in view->rumble: 0 while paused; the target's jump-camera blend while active;
+// The rumble UpdateCameraTracking puts in view->rumble: 0 while paused; the jump-camera blend (never: no jump_file);
 // in modes 0-9 and 0xE, GetCarRumbleLevel(target), down to half as the camera's z axis turns off the car's; else 0.
 static inline f32 CameraRumble(CamRec* c) {
     f32 rumble;
@@ -624,9 +636,9 @@ int GetCamModeFlags(int mode) { return GetCameraModeFlags(mode); }
 CamRec* GetCameraRecord(int i) { return &gCameraRecords[i]; }
 extern f32 gCrashCameraStartTime;
 
-// The crash camera stays inactive. Its flag is only cleared and its start time is only set to -999. The
-// effect would orbit once in three seconds while fading crash and cheer volumes in opposite directions. On
-// expiry it always restores crash volume. It resumes physics only if the escape menu is closed.
+// Unused: gCrashCameraActive is only ever cleared (see top). The effect would orbit once in three seconds while
+// fading crash and cheer volumes in opposite directions. On expiry it always restores crash volume. It resumes
+// physics only if the escape menu is closed.
 void HandleCrashCameraEffect(CamRec* c) {
     f32 t = 0.001f * GetMilliseconds() - gCrashCameraStartTime;
     if (t > 3.0f) {
@@ -671,8 +683,8 @@ void HandleCrashCameraEffect(CamRec* c) {
     c->pose = f;
 }
 
-// UpdateCameraMode combines the free camera pose with the car frame and copies
-// the camera FOV. Reset makes the free pose identity first.
+// Mode 0x12 (unused: never set, see top): the free camera pose on the car frame, with the camera FOV. Reset makes
+// the free pose identity first.
 void ApplyFreeCamPose(CamRec* c) {
     if (c->reset) {
         gFreeCamPose.Identity();
@@ -731,10 +743,10 @@ struct MountView {
     ValVec3 up;  // offset 0x18
 };
 
-// Mount camera at the first point of racing line 0 (a fresh IdealFollower): for the From and To mounts, place both
-// mount points in that frame, then blend from one mount to the other over time. The frame is written as an average of
-// two samples, but both are taken at the same point, so the average is that one frame. From and To are always mount 0
-// (ResetCameraMountSelection(0)) and mount.start stays 0, so nothing blends: the camera holds mount 0.
+// Unused: mode 0x18 is never set, and it would need physics flag 0x100 (see top). Mount camera at the first point of
+// racing line 0 (a fresh IdealFollower): both points of the From and To mounts in that frame, blended over time. The
+// frame is an average of two samples taken at the same point, so it is that one frame. From and To are always mount
+// 0 (ResetCameraMountSelection(0)) and mount.start stays 0, so nothing would blend: it would hold mount 0.
 
 void UpdateIdealLineCamera(CamRec* c) {
     RVec3 m[2][2] = {
@@ -825,7 +837,8 @@ void ResetCameraMountSelection(s32 mount_index) {
     ResetGroundHint(gCamGroundHint);
 }
 
-// Allows push shake in camera modes 4, 5, 6, 8, 9 and 23.
+// Allows push shake in camera modes 4, 5, 6, 8, 9 and 23 (0x17). 0x17 only arms it: the wobble shows in IsChaseCamMode
+// modes, not 0x17.
 int IsPushShakeCamMode(int mode) {
     return mode == 4 || mode == 5 || mode == 6 || mode == 8 || mode == kCamChaseView || mode == 23;
 }
@@ -871,14 +884,15 @@ void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 ang
     PSVECCrossProduct(&rec->rot.y, &rec->rot.z, &rec->rot.x);
 }
 
-// Offsets from the first ideal point at t = 0, snaps to ground and raises the camera by 2. Uses angle 2.088.
+// Offsets from the first ideal point at t = 0, snaps to ground and raises the camera by 2. Uses angle 2.088. Built
+// at start-up, shown only by mode 0x13, which nothing sets.
 void InitFixedCameraFrame(void) {
     IdealFollower f(0, 0);
     BuildFixedCameraFrame(&gFixedCameraFrame, f.line->Points(), 0.0f, 2.088f);
 }
 
-// Builds the trackside camera frame at the grid start on the ideal
-// line. A missing segment falls back to the line's first point.
+// Builds the trackside camera frame at the grid start on the ideal line. A missing segment falls back to the line's
+// first point. Shown only by mode 0x14, which nothing sets.
 void InitTracksideCameraFrame(void) {
     IdealFollower f(0, 0);
     // The start longitude on the ideal line (a negative argument uses GetStartLeadTime).
@@ -927,10 +941,13 @@ static inline f32 SpeedFracForSpeed(f32 speed) {
     return MinF(1.0f, r);
 }
 
-// Runs camera type c->mode for one frame: follows the car's frame, flags cuts (a mode change other than between 4 and
-// kCamAnimation, or a new car), smooths speedFrac, dispatches on the type and finally arms the hit shake from the jump
-// in the car's acceleration (CarBody::push). Sets *useCamGround for types whose view takes the camera's own ground
-// flags (camGroundHint).
+// Runs camera mode c->mode for one frame: takes the car's frame, flags cuts (a mode change other than between 4 and
+// kCamAnimation, or a new car), smooths speedFrac, lets the crash orbit take over, else switches on the mode; then arms
+// the hit wobble from CarBody::push (modes 4-6, 8, 9, 0x17; in others and on a cut, clears it). *useCamGround picks
+// which ground hint goes into the view's carId, which nothing reads. A cut (reset; view flag 0x10: rain and sparks
+// skip that frame's motion streaks) need not jump: a chase mode eases 0.625 s from a previous 4-6, 8 or 0x17, else,
+// or for a new or placed truck, it looks in from 20 m behind and 10 m above it (7: below) at its usual distance; 0x20
+// eases from the chase view over 2 s; the crash orbit (from its second frame), mounts 0xC-0xE and tips camera jump.
 void UpdateCameraMode(CamRec* c, u8* useCamGround, int idx) {
     CarBody* car = c->car;
     const ValVec3* off = &car->offset;
@@ -1112,8 +1129,8 @@ void UpdateCameraMode(CamRec* c, u8* useCamGround, int idx) {
 }
 
 
-// Where camera type `type` would put player idx's camera right now: runs it on a copy of the record and
-// returns the pose and fov, leaving the live camera alone.
+// Unused (only GetCamPose calls it, see top). Where camera type `type` would put player idx's camera right now: runs
+// it on a copy of the record and returns the pose and fov, leaving the live camera alone.
 void CalculateCameraPose(int idx, int type, ValMatrix* pose, f32* fov) {
     CamRec c = gCameraRecords[idx];
     c.prevMode = kCamSavedPose;
@@ -1183,7 +1200,8 @@ s32 GetCameraMode(int i) { return GetCameraRecord(i)->mode; }
 // Always false. The crash orbit never cancels on this flag.
 int IsCrashCameraActive(void) { return gCrashCameraActive; }
 
-// Starts a camera transition for the camera following `car`.
+// When a truck is placed (CarBody::SetState), the camera following it cuts: speedFrac from its speed, shake cleared,
+// the old pose saved; the push wobble then fades in over 0.25 s.
 void StartCameraTransition(CarBody* car) {
     for (int i = 0; i < kWorldViewSlots; i++) {
         CamRec* c = GetCameraRecord(i);
@@ -1225,7 +1243,8 @@ f32 GetCamZoomTimer(int i) {
 // Stores the race camera's 2250 far plane. Multiple physics views use 80 percent of that distance.
 void SetCameraFarPlane(f32 farPlane) { gCameraFarPlane = farPlane; }
 
-// Sets the zoom timer of the car whose number is in the event to 0.5 (ignored out of range); returns 4.
+// A Turbo Jump (kPhysMsgJumpBoost) sets that car's zoom timer to 0.5 s (ignored out of range); returns 4. The timers
+// count down once per view per frame, so it lasts half as long in Versus.
 int HandleCameraZoomEvent(const void* event_data) {
     const s32* car_index = (const s32*)event_data;
     s32 i = *car_index;

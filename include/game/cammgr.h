@@ -1,7 +1,7 @@
 #ifndef GAME_CAMMGR_H
 #define GAME_CAMMGR_H
-// The camera functions that other files call. Most are in cammgr.cpp; GetBlimpCamMode, SetBlimpCamFlags and
-// SetFlyCamGate are in blimpcam.cpp.
+// The camera functions that other files call. Most are in cammgr.cpp; GetBlimpCamMode, SetBlimpCamFlags,
+// GetBlimpCamFlags and SetFlyCamGate are in blimpcam.cpp.
 #include "game/cscript.h"
 #include "game/common.h"
 
@@ -21,8 +21,11 @@ void CleanupCameraManager(void);
 ValMatrix* GetCameraPose(int i);
 CamRec* GetCameraRec(int i);
 void SetCameraShake(CarBody* car, f32 strength);
-// A camera's mode (CamRec::mode): what UpdateCamera does with it each frame. 4 to 6, 8, 0x17, 0x1B and 0x1D are
+// A camera's mode (CamRec::mode): what UpdateCameraMode does with it each frame. 4 to 6, 8, 0x17, 0x1B and 0x1D are
 // chase cameras that follow on from the previous mode, and 0xF the fourth car camera; they stay numbers so far.
+// Who sets which: cammgr.cpp top. Nothing sets 3, 8, 9, 0xF, 0x12 to 0x14, 0x16, 0x18, 0x1A to 0x1E or 0x21, and only
+// code that never runs sets 0x17. 5 is also the label the crash orbit writes after posing the camera itself
+// (racerslot.cpp); the chase case 5 runs only from debug key F5.
 enum CamMode {
     kCamCarPose = 0,             // CalculateCameraPoseFromCar
     kCamCarMounted = 1,          // UpdateCarMountedCamera
@@ -40,7 +43,7 @@ enum CamMode {
     kCamFree = 0x12,             // ApplyFreeCamPose
     kCamFixed = 0x13,            // gFixedCameraFrame
     kCamTrackside = 0x14,        // gTracksideCamFrame
-    kCamSavedPose = 0x15,        // RestoreSavedCameraPose, held still
+    kCamSavedPose = 0x15,        // RestoreSavedCameraPose; its callers re-save the pose every frame
     kCamChaseFromPrevious = 0x16,  // UpdateChaseCameraFromPreviousMode
     kCamIdealLine = 0x18,        // UpdateIdealLineCamera (car-mounted unless physics flag bit 8)
     kCamAnimation = 0x19,        // InterpolateCameraAnimation
