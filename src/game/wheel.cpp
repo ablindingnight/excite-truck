@@ -28,9 +28,13 @@
 
 // A loose wheel's description.
 struct WheelDesc : RigidDesc {
+    // Sphere radius in inches, 18; SpawnLooseWheel sets the car wheel's radius and Reset sets 1.
     f32 radius;  // offset 0x18
+    // Sphere stiffness in lbf per inch, 500, times stiffK squared.
     f32 stiff;   // offset 0x1C
+    // Stiffness scale, 0.6; its square multiplies stiff.
     f32 stiffK;  // offset 0x20
+    // The sphere's skin, 0.8.
     f32 skin;    // offset 0x24
 };
 

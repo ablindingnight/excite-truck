@@ -62,21 +62,28 @@
 
 // ---- Types defined in this file; the ones with inline code come with the helpers below ----
 struct KeyDetect {
+    // Unused: no layout makes a CDetect. The found binding's text, 23 characters at most.
     char label[24];
+    // Unused: no layout makes a CDetect. The binding the detect dialog fills.
     Binding* binding;
 };
 
 struct RollingRow {
+    // Unused: no layout makes a ButtonList. current: drawn y; previous: y when a scroll starts; target: where it ends.
     float current, previous, target;
 };
 
 // A menu bar: the drop-down menus side by side, each with its label.
 struct MenuHitEntryNew {
+    // Unused: nothing makes a MenuGrid. The menu's entries.
     EntryList* list;
+    // Unused: nothing makes a MenuGrid. The menu's header text (DrawDebugText).
     char label[32];
 };
 struct MenuHitTableNew {
+    // Unused: nothing makes a MenuGrid. Up to 8 menus side by side.
     MenuHitEntryNew entries[8];
+    // Unused: nothing makes a MenuGrid. Menus in use.
     int count;
 };
 
@@ -169,6 +176,7 @@ static inline float BandFraction(float current, float low, float high) {
 }
 
 struct ModelAxisRangeNew {
+    // Unused: no shipped layout makes a ModelView. minimum and maximum: the model box's low and high edge on this axis.
     float minimum, maximum;
     inline float Span() const { return maximum - minimum; }
     // Interpolates without clamping. ModelView passes 0.5 for each axis to find the box center.
@@ -178,6 +186,7 @@ struct ModelAxisRangeNew {
     }
 };
 struct ModelFitBoundsNew {
+    // Unused: no shipped layout makes a ModelView. x, y, z: the model box's range per axis, as GetModelBox fills them.
     ModelAxisRangeNew x, y, z;
     inline float RadiusNew() const;
 };

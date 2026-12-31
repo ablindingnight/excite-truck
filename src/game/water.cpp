@@ -163,7 +163,9 @@ public:
     s32 mask;            // offset 0x2C50
     // gen_waterd.tex if present (8 ship), else -2: the deep water texture.
     s32 deep;            // offset 0x2C54
+    // The reflection map; Reflect renders it and Draw uses its Target and Scale. 0 without gen_water.tex.
     EnvBase* env;        // offset 0x2C58
+    // Set to 1 only when gen_water.tex exists; CreateWaterSystem deletes a system left at 0.
     u8 valid;            // offset 0x2C5C
 };
 

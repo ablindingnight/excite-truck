@@ -43,6 +43,7 @@ class AnimObj;
 struct WheelLod {
     s32 slow[2];  // offset 0x0: left/right model, slow-spin remap
     s32 fast[2];  // offset 0x8: left/right model, fast-spin remap
+    // Lod is used while the squared camera distance is under this; lod0 ships -1 (so 1), lod1 10, lod2 15.
     f32 dist2;    // offset 0x10
     u8 spin;      // offset 0x14: the lod's flags contain 'y'
 };
@@ -52,22 +53,36 @@ struct WheelLod {
 #include "game/animobj.h"
 
 struct WheelShadow {
+    // Shadow volume models <model_base>1.mod on, with squared distances; each class has 2, at 0 and 10.
     ShadowLod lods[8];  // offset 0x0
+    // Shadow lods loaded: 2 in every shipped class; 0 without a "shadow" child.
     s32 count;          // offset 0x40
+    // Added to the height for the shadow volume length: "base_len", 1.4 in every class.
     f32 baseLen;        // offset 0x44
+    // No shadow past this squared distance: "off_dist" (default 500), 250 in every class.
     f32 offDist2;       // offset 0x48
 };
 
 struct WheelClass {
+    // The class and its .val file (Off_34 and others); 15 characters kept, matched ignoring case.
     char name[0x10];     // offset 0x0
+    // Remap set 2i; no shipped class has a slow_remap child, so the slow models keep their textures.
     s32 slowRemap;       // offset 0x10
+    // Remap set 2i + 1; every class's fast_remap swaps in blurred tire and tread textures.
     s32 fastRemap;       // offset 0x14
+    // Half of "tire_diameter" (34 to 56 inches in the shipped classes), through In.
     f32 tireRadius;      // offset 0x18
+    // Half of "rim_diameter" (16 inches, or 23 in one class), through In; never read.
     f32 rimRadius;       // offset 0x1C
+    // The "width" (10 to 35 inches), through In; scale fits lod 0's model to it.
     f32 width;           // offset 0x20
+    // Width over lod 0's model width (1 with no width); DrawLod scales rot.x by it.
     f32 scale;           // offset 0x24
+    // Up to 8 from the "lod" child; every class has 4, and lod 0 loads lod 1's models (no _0 file ships).
     WheelLod lods[8];    // offset 0x28
+    // Lods read, 4 in every class; a camera past the last lod's distance still gets the last.
     s32 numLods;         // offset 0xE8
+    // Shadow models from the "shadow" child; every shipped class has one.
     WheelShadow shadow;  // offset 0xEC
 };
 

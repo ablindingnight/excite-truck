@@ -38,29 +38,42 @@
 #include "game/waterpool.h"
 
 struct PoolDesc {
+    // Unused: no pool is made (no water3d.val). Wave height scale, 0.25: y = origin.y + scale * height / 65535.
     f32 scale;      // offset 0x0
     f32 unk4;       // offset 0x4: never read
     f32 wave_slow;  // offset 0x8: slows the waves; at 1 they stop spreading
+    // Unused: no pool is made (no water3d.val). 0.9875; each step multiplies by 0.9 + 0.1 * damping.
     f32 damping;    // offset 0xC
     f32 ripple_rate;  // offset 0x10: added to the ripple timer each update
+    // Unused: no pool is made (no water3d.val). 0.05: each random ripple adds up to +/- this times 32767.
     f32 ripple_amplitude;      // offset 0x14
+    // Unused: no pool is made (no water3d.val). Vertex RGB, -1 (white); the pool keeps the low 24 bits.
     u32 color;      // offset 0x18
+    // Unused: no pool is made (no water3d.val). Alpha 0x20 where the reflected view ray is vertical.
     u8 minAlpha;    // offset 0x1C
+    // Unused: no pool is made (no water3d.val). Alpha 0xE4 where the reflected view ray is level.
     u8 maxAlpha;    // offset 0x1D
 };
 
 // Origin plus the in-plane right and up extents (x, z).
 struct PoolGeom {
+    // Unused: no water3d.val or water2d.val ships. The "origin" key: the corner of a pool or shallow.
     ValVec3 origin;  // offset 0x0
+    // Unused: no water3d.val or water2d.val ships. The "right" key: one side, as x and z.
     ValPoint right;  // offset 0xC
+    // Unused: no water3d.val or water2d.val ships. The "up" key: the other side, as x and z.
     ValPoint up;     // offset 0x14
 };
 
 // One vertex of the pool's grid. Not a TVtx: its position is plain, so a new array of them needs no setup.
 struct PoolVtx {
+    // Unused: no pool is made (no water3d.val). Grid point on the plane, lifted by its wave height.
     Vec pos;    // offset 0x0
+    // Unused: no pool is made (no water3d.val). desc.color with the view-dependent alpha in the top byte.
     u32 color;  // offset 0xC
+    // Unused: no pool is made (no water3d.val). Texture s from the reflected view ray (0.5 + r.x * m).
     f32 s;      // offset 0x10
+    // Unused: no pool is made (no water3d.val). Texture t from the reflected view ray (0.5 + r.z * m).
     f32 t;      // offset 0x14
 };
 
@@ -81,22 +94,39 @@ public:
     void SplashBody(const ValVec3* position, const ValVec3* vel, f32 body_radius);
     void SplashWheel(EfxCar* car, int wheel);
 
+    // Unused: no pool is made (no water3d.val). One allocation holding both height grids (nx * ny s16 each).
     s16* buf;          // offset 0x0
+    // Unused: no pool is made (no water3d.val). The current heights: drawn and splashed; swapped with prev each step.
     s16* cur;          // offset 0x4
+    // Unused: no pool is made (no water3d.val). The previous heights; each step writes the new ones here and swaps.
     s16* prev;         // offset 0x8
+    // Unused: no pool is made (no water3d.val). Points across, 1.333 per unit of right; 3 or more, nx * ny <= 0x200.
     s32 nx;            // offset 0xC
+    // Unused: no pool is made (no water3d.val). Grid points along up, 1.333 per unit; at least 3.
     s32 ny;            // offset 0x10
+    // Unused: no pool is made (no water3d.val). Copy of the loader's PoolDesc (same for every pool), colour RGB only.
     PoolDesc desc;     // offset 0x14
+    // Unused: no pool is made (no water3d.val). Adds ripple_rate per Update; at 1 it adds a random ripple and drops 1.
     f32 timer;         // offset 0x34
+    // Unused: no pool is made (no water3d.val). Grid point (0, 0); its y is the water surface height.
     ValVec3 origin;        // offset 0x38
+    // Unused: no pool is made (no water3d.val). x step per grid column: right.x / (nx - 1).
     f32 dxx;           // offset 0x44
+    // Unused: no pool is made (no water3d.val). z step per grid column: right's z / (nx - 1).
     f32 dxz;           // offset 0x48
+    // Unused: no pool is made (no water3d.val). x step per grid row: up.x / (ny - 1).
     f32 dyx;           // offset 0x4C
+    // Unused: no pool is made (no water3d.val). z step per grid row: up's z / (ny - 1).
     f32 dyz;           // offset 0x50
+    // Unused: no pool is made (no water3d.val). Grid middle at origin y; read by IsVisible, GetSphere and SplashCar.
     ValVec3 center;        // offset 0x54
+    // Unused: no pool is made (no water3d.val). Centre to origin; IsVisible, GetSphere, SplashCar, AddBetaRacePuddle.
     f32 radius;        // offset 0x60
+    // Unused: no pool is made (no water3d.val). Camera position saved by Draw; SetVertex reflects eye-to-vertex.
     ValVec3 eye;           // offset 0x64
+    // Unused: no pool is made (no water3d.val). Two-row vertex cache (2 * nx) that Draw refills row by row.
     PoolVtx* verts;    // offset 0x70
+    // Unused: no pool is made (no water3d.val). The node's texture_name, loaded; Draw draws with it.
     s32 tex;           // offset 0x74
 };
 
@@ -110,9 +140,13 @@ public:
     int ContainsPoint(const ValVec3* position);
     void SplashWheel(EfxCar* car, int wheel);
 
+    // Unused: no shallow is made (no water2d.val). origin, +right, +up and +right+up, at y of origin.
     ValVec3 corners[4];  // offset 0x0
+    // Unused: no shallow is made (no water2d.val). Midpoint of corners 0 and 3; for culling and the car distance test.
     ValVec3 center;      // offset 0x30
+    // Unused: no shallow is made (no water2d.val). center to corner 0; culls the draw and gates SplashCar.
     f32 radius;      // offset 0x3C
+    // Unused: no shallow is made (no water2d.val). The node's texture_name, loaded; Draw draws with it.
     s32 tex;         // offset 0x40
 };
 
@@ -149,9 +183,12 @@ public:
     void End(void);
 
     u8 pad4[0x10 - 0x4];
+    // Unused: never set; the only maker of a WaterIface has no caller. Name returns it.
     s32 name;  // offset 0x10
     u8 pad14[0x64 - 0x14];
+    // Unused: never set; the only maker of a WaterIface has no caller. Data returns it.
     s32 data;  // offset 0x64
+    // Unused: never made in the game; Show sets it to 1, Hide to 0, Shown returns it.
     u8 shown;  // offset 0x68
 };
 

@@ -15,11 +15,17 @@
 
 struct WeatherState {
     s32 lightning;   // offset 0x0 (0 off, 1 idle, 2 flash, 3 thunder)
+    // Strike brightness: eases half the gap to target per update; SetPlayerLightning scales it per view.
     f32 flash;       // offset 0x4
+    // What flash eases to: 1.5 to 3 at a strike, then 0; a roll while flash is above it picks one between flash and 1.
     f32 target;      // offset 0x8
+    // Physics time the thunder plays for a state 3 strike (0.5 to 1.5 later); -1 when none is due.
     f32 thunderAt;   // offset 0xC
+    // Strike direction, 0 to 2 pi, picked for a state 2 strike; the sky turns the lightning model by it.
     f32 angle;       // offset 0x10
+    // rain.sfx, made only when precip is "rain" (the four Rainy tracks); looped every physics update.
     GameSound* rain;    // offset 0x14
+    // thunder.sfx, made with the rain; played (or restarted) once thunderAt passes.
     GameSound* thunder; // offset 0x18
 };
 
