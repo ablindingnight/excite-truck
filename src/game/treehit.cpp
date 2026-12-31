@@ -59,6 +59,7 @@ struct TreeClass {
 
 // A wobbling tree (0x48).
 struct Shake {
+    // Leaves the slot unset; InitializeTreeHitSystem zeroes all 8 gTreeShakes slots.
     Shake(void) {}
     // Tree id the shake is for; EndTreeShake puts tree back in gTreesById there.
     s32 index;   // offset 0x0
@@ -101,7 +102,9 @@ namespace {
 
 class TreeHit : public IHitListener, public IPickupListener {
 public:
+    // Does nothing; NotifyListenersObjectAdded calls it when a static collision object with a node is added.
     virtual void Added(SurfBody* unused_body) {}
+    // Does nothing; NotifyListenersObjectRemoved calls it when a static collision object with a node is removed.
     virtual void Removed(SurfBody* unused_body) {}
     // Tree hit callback for ProcessCarEvent. The repeat delay on the same tree
     // limits how often one car can trigger a shake or drop.
@@ -170,8 +173,11 @@ public:
             }
         }
     }
+    // Does nothing; NotifyObstacleRemoved calls it when an obstacle body is removed.
     virtual void Removed(Body* unused_body) {}
+    // Does nothing; NotifyObstacleHitByCar calls it when a car hits an obstacle body (trees use the SurfBody Hit).
     virtual void Hit(Body* unused_body, int unused_car) {}
+    // Does nothing; NotifyObstacleImpulse calls it for an impulse on an obstacle body.
     virtual void Impulse(Body* unused_body, const RVec3* unused_point) {}
 };
 
@@ -362,6 +368,7 @@ void ResetTreeHits(void) {
     }
 }
 
+// Does nothing; called by InitializeTreeHitSystem and by ResetWorldState.
 void ResetTreeHitState(void) {}
 
 // Subtracts the first tree event handle to get the tree index used by shake slots and the matrix table.

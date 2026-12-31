@@ -210,10 +210,13 @@ TreePreloader* gTreePreloaderPtr;
 
 FixedSimpleArray<TreeType, 16> gTreeTypes;
 
+// GetTreeTexture's loader: LoadOptionalTexture, so it loads the texture (GetTreeTexture checked it exists).
 s32 CheckResourceExists(const char* name) { return LoadOptionalTexture(name); }
 
+// True when the node is named "dyno"; IsTreeDyno's test.
 int IsTreeDynoNode(ValueNode* node) { return strcasecmp("dyno", node->GetName()) == 0; }
 
+// LoadTreeClassData's filter for treeclass.val: the dyno nodes become tree types.
 int IsTreeDyno(ValueNode* node) { return IsTreeDynoNode(node); }
 
 // Finds the fan cell by x, z and size and prepends the tree cell to its linked list.
@@ -241,6 +244,7 @@ void LinkTreeCells(SimpleArray<TCell>* a) {
     }
 }
 
+// The model's first primitive (its first element's prim); TreeModel::Load keeps it for drawing.
 MPrim* GetModelPrim(ModelInfo* model) { return model->elems->prim; }
 
 // Checks the model's image resource before loading the texture and calls GamePanic if it is missing.
@@ -537,6 +541,7 @@ void FixTreeArray(TFileArray<TreeRec>* a, u8* base) {
     }
 }
 
+// True when the cell's fade is 0 or more (model and near-picture draws reset it to -1); all tree draws test it.
 static inline bool Live(TCell* cell) { return cell->fade >= 0.0f; }
 
 // Sets tree Y to volume Y plus the stored drop only if the volume exists and current tree Y exceeds -2000.
@@ -663,8 +668,10 @@ void FreeTreePreloader(TreePreloader** preloader) {
     }
 }
 
+// Does nothing; FreeTrees deletes the preloader through FreeTreePreloader.
 TreePreloader::~TreePreloader(void) {}
 
+// DrawAllTrees for DrawUIGround (the car screen); unlike UpdateAndDrawTrees it skips shakes and the enable test.
 void DrawTrees(void) { DrawAllTrees(); }
 
 // Updates tree shakes at world time, then calls DrawAllTrees if trees are enabled.

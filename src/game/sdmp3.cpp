@@ -183,14 +183,17 @@ namespace {
 
 // novtable: the game has no table and no destructor of this base.
 struct __declspec(novtable) Mp3Reader {
+    // Does nothing; ends the MemReader and FileReader destructors that DeleteMp3Reader and a failed OpenMp3File run.
     virtual ~Mp3Reader(void) {}
     virtual int Seek(int pos) = 0;
     virtual int Size(void) = 0;
     virtual int Read(void* buf, int n) = 0;
+    // Returns the one static 0x40-byte reader slot, setting gSdReaderInUse (never read); for both reader makers.
     static void* operator new(size_t size) {
         gSdReaderInUse = 1;
         return gSdReaderStorage;
     }
+    // Only clears gSdReaderInUse (never read); the slot is static, so nothing is freed. DeleteMp3Reader, OpenMp3File.
     static void operator delete(void* p) { gSdReaderInUse = 0; }
 };
 

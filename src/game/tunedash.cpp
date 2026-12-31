@@ -45,10 +45,13 @@ ILayout* gTuneDashLayout;       // layout
 s32 gTuneLastInputTime;            // time of the last input
 TuneItem gTuneDashItems[0x40];
 
+// Unused: the tune dash is game mode 19, never selected. Records the time of the last input.
 void TouchTuneDash(void) { gTuneLastInputTime = GetMilliseconds(); }
 
+// Unused: tune dash only (mode 19). Milliseconds since the last input, for its fade and active test.
 s32 GetTuneDashIdleTime(void) { return GetMilliseconds() - gTuneLastInputTime; }
 
+// Unused: tune dash only (mode 19). True for 3.5 s after the last input.
 int IsTuneDashActive(void) { return GetTuneDashIdleTime() < 3500; }
 
 // Replaces the high byte with alpha fading from 255 at 2500 idle ms to 0 at 3500 ms, preserving the low 24 bits.
@@ -213,4 +216,5 @@ void AddTuneSwitch(const char* name, u8* value) {
     }
 }
 
+// Unused: mode 19's enter hook, and nothing selects mode 19. Starts the idle timer.
 void EnterTuneDash(void) { TouchTuneDash(); }

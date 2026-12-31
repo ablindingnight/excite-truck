@@ -88,6 +88,7 @@ class IOverlayCmd;
 // One challenge (and the list screen): the interface the tutorial drives.
 class Task {
 public:
+    // Does nothing; ends each task's destructor when ShutdownTutorialChallenges deletes the tasks.
     virtual ~Task(void) {}                                // 0x08
     virtual void Init(void) = 0;                          // 0x0C
     virtual void Shutdown(void) = 0;                      // 0x10
@@ -100,6 +101,7 @@ public:
     virtual int IsLeaving(void) = 0;                      // 0x2C
     virtual int Key(int k) = 0;                           // 0x30
     virtual f32 IntroTime(void) = 0;                      // 0x34
+    // The list screen's start speed: returns 0, writing nothing; ChalSubTaskMgr::GetGridTarget asks the selected task.
     virtual int GetStartSpeed(f32* out, int car) { return 0; }  // 0x38
     virtual int Query(void* out, int car, int mode) = 0;  // 0x3C
     virtual void Event(int event, int car, int value) = 0;  // 0x40
@@ -150,6 +152,7 @@ struct HelpPage {
 // A line to cross (the challenge's "end" line; Challenge::Init makes only that one) or a point (coin), which
 // nothing makes.
 struct TutorialToken {
+    // Leaves the token unset; Challenge::Init adds the one token (the "end" line) and SetLine fills it.
     TutorialToken(void) {}
     void SetLine(Bound* p, const V2* points);
     // Puts the token on the ground and arms it.
@@ -203,9 +206,13 @@ class FreestyleChallenge;
 // The challenges' common part: help pages, the result and place targets.
 class ChallengeBase : public Task {
 public:
+    // Keeps the challenge's node; the Challenge constructor runs it.
     ChallengeBase(ValueNode* n) { node = n; }
+    // Does nothing; ShutdownTutorialChallenges deletes each challenge.
     virtual ~ChallengeBase(void) {}
+    // Unused: Challenge overrides Init and never calls this one. Does nothing.
     virtual void Init(void) {}
+    // Unused: Challenge overrides Shutdown and never calls this one. Does nothing.
     virtual void Shutdown(void) {}
     // LoadTutorialAssets calls this to build help pages from the challenge's numbered desc keys.
     // Each optional lyt key names a command in tutcmd.val.
@@ -269,11 +276,17 @@ public:
             TryShowPopup(8, 0);
         }
     }
+    // Unused: Challenge's own Draw replaces it, and the subclasses call Challenge::Draw. Returns 0.
     virtual int Draw(int a) { return 0; }
+    // Unused: Challenge and both subclasses have their own DrawResults. Returns 0.
     virtual int DrawResults(int a) { return 0; }
+    // Unused: Challenge::Draw3D replaces it. Does nothing.
     virtual void Draw3D(void) {}
+    // Unused: Challenge::Camera replaces it. Does nothing.
     virtual void Camera(void) {}
+    // Unused: Challenge::Key replaces it. Returns 0.
     virtual int Key(int k) { return 0; }
+    // Always 1, so challenges allow stunts; TutorialAllowsStunts asks the current task (the list says 0).
     virtual int AllowStunts(void) { return 1; }
     // Records the first result and its physics time, ignoring later attempts until resultSet is cleared.
     virtual void SetResult(int r) {  // 0x60
@@ -289,7 +302,9 @@ public:
         return 1;
     }
     virtual int Query(void* out, int car, int mode);
+    // Every challenge's intro lasts 5 s; GetTutorialIntroTime passes it on (the list gives 0).
     virtual f32 IntroTime(void) { return 5.0f; }
+    // The node's "title" (empty if none); the challenge list draws it on each challenge's row.
     virtual const char* Title(void) { return node->GetString("title", ""); }
     virtual int TimedOut(void) = 0;  // 0x64
 
@@ -317,6 +332,7 @@ public:
         limit = n->GetFloat("time_limit", 10.0f);
         radius = 5.5f;
     }
+    // Does nothing; runs inside ~StuntChallenge when ShutdownTutorialChallenges deletes it.
     virtual ~Challenge(void) {}
     virtual void Init(void);
     virtual void Shutdown(void);
@@ -338,7 +354,9 @@ public:
         }
     }
 
+    // Unused: both subclasses replace IsDone, and no plain Challenge is built. Any result counts as done.
     virtual int IsDone(void) const { return result != 0; }
+    // Unused: both subclasses replace IsPassed. Result 1 is a pass.
     virtual int IsPassed(void) const { return result == 1; }
     // Reports a stunt challenge ready to leave only after its completion test passes and the player presses continue.
     virtual int IsLeaving(void) {
@@ -378,6 +396,7 @@ public:
         }
         return 1;
     }
+    // Pause allowed until 0.5 s into the results; TutorialAllowsPause asks it for the stunt challenges.
     virtual int AllowPause(void) { return resultsTime < 0.5f; }
     void DrawResultsText(const char* body);
     virtual void Camera(void);
@@ -400,6 +419,7 @@ public:
         }
         return 0;
     }
+    // Unused: nothing calls TimedOut. True once time has passed limit.
     virtual int TimedOut(void) { return time > limit; }
 
     void Collect(void);
@@ -472,6 +492,7 @@ public:
         finishDelay = n->GetFloat("finish_delay", 1.0f);
         AddStuntWatcher(this);
     }
+    // Stops watching stunts (RemoveStuntWatcher); ShutdownTutorialChallenges deletes it.
     virtual ~StuntChallenge(void) { RemoveStuntWatcher(this); }
     // The stunt tutorial runs the common challenge setup first, then
     // resets each stunt flag, the completed count and the stunt timer.
@@ -510,6 +531,7 @@ public:
         }
         return result != 0;
     }
+    // Result 1 is a pass; read by IsDone, DrawResults, the timer draw and the level-up check.
     virtual int IsPassed(void) const { return result == 1; }
     // Stunt challenges map four TutorialEvent codes to notifications while
     // unfinished. The base challenge receives every event.
@@ -590,6 +612,7 @@ public:
             }
         }
     }
+    // Unused: no shipped challenge has type "freestyle". Does nothing.
     virtual ~FreestyleChallenge(void) {}
     // The freestyle tutorial clears its score and end flags on start.
     // Only positive challenge indices start a ring set, at index minus one.
@@ -602,6 +625,7 @@ public:
             StartRingChalSet(0, 0, gTutorialChallengeIndex - 1);
         }
     }
+    // Unused: no freestyle challenge ships. Returns passedScore, which only event 5 (never sent) sets.
     virtual int IsPassed(void) const { return passedScore; }
     // Event 5 would end an unfinished challenge and pass it at or above the score threshold.
     // The TutorialEvent calls in game code send only events 0 through 4.
@@ -620,6 +644,7 @@ public:
         }
         Challenge::Update();
     }
+    // Unused: no freestyle challenge ships. True once time has passed limit; its Update and DrawResults test it.
     int OutOfTime(void) { return time > limit; }
     // Calls Challenge::Draw while freestyle has not ended. Skips it once ended and returns zero in either case.
     virtual int Draw(int a) {
@@ -629,7 +654,9 @@ public:
         return 0;
     }
     virtual int DrawResults(int a);
+    // Unused: no freestyle challenge ships. Returns ended.
     virtual int IsDone(void) const { return ended; }
+    // Unused: no freestyle challenge ships. Returns ended as well, without waiting for continue.
     virtual int IsLeaving(void) { return ended; }
 
     // Unused: set by event 5 at or over the threshold; IsPassed returns it.
@@ -646,7 +673,9 @@ public:
 class ChalList : public Task {
     void DrawEntries(TextElem* e1, TextElem* e2, GartElem* but, GartElem* star);
 public:
+    // Does nothing; CreateTutorialChallenges makes the one list, first in gTutorialChallenges.
     ChalList(void) {}
+    // Does nothing; ShutdownTutorialChallenges deletes the list along with the challenges.
     virtual ~ChalList(void) {}
     // Starts the challenge list at selection 1 with pick and done cleared.
     virtual void Init(void) {
@@ -656,19 +685,29 @@ public:
         exit = 0;
         told = 0;
     }
+    // Does nothing; ShutdownTutorialChallenges calls it.
     virtual void Shutdown(void) {}
+    // Does nothing; LoadTutorialAssets calls it.
     virtual void Load(void) {}
+    // Does nothing; UnloadTutorialAssets calls it.
     virtual void Unload(void) {}
     virtual void Update(void);
     virtual void Start(void);
+    // Returns done (a pick started a challenge or left); DrawTutorial and IsTutorialDone ask it.
     virtual int IsDone(void) const { return done; }
+    // Unused: nothing asks the list whether it passed. Returns done.
     virtual int IsPassed(void) const { return done; }
+    // Returns done as well; IsTutorialTaskLeaving asks it.
     virtual int IsLeaving(void) { return done; }
     virtual int Key(int k);
+    // No intro for the list (0 s); GetTutorialIntroTime passes it on.
     virtual f32 IntroTime(void) { return 0.0f; }
+    // Gives no respawn on the list screen (0); QueryTutorialTask asks it.
     virtual int Query(void* out, int car, int mode) { return 0; }
+    // Does nothing; TutorialEvent forwards race events to it while the list is up.
     virtual void Event(int event, int car, int value) {}
     virtual int Draw(int a);
+    // Draws nothing and returns 1; DrawTutorial calls it once the list is done.
     virtual int DrawResults(int a) { return 1; }
     // Saves the tips camera pose and field of view for view 0, then queues kCamSavedPose for all views.
     virtual void Camera(void) {
@@ -678,9 +717,13 @@ public:
         SetSavedCameraPose(&cam, 0, fov);
         SetRacingCamera(kCamSavedPose, -1);
     }
+    // Does nothing; DrawTutorial3D calls it while the list is up.
     virtual void Draw3D(void) {}
+    // No stunts on the list screen (0); TutorialAllowsStunts asks it.
     virtual int AllowStunts(void) { return 0; }
+    // No pause on the list screen (0); TutorialAllowsPause asks it.
     virtual int AllowPause(void) { return 0; }
+    // Unused: the list draws rows 1 and up, so nothing asks row 0, the list, for its title.
     virtual const char* Title(void) { return "Challenge List"; }
 
     // Set by X; the next Update clears it and starts challenge sel, or ends the race on the last entry.
@@ -713,7 +756,9 @@ public:
         }
         return 0;
     }
+    // Lets every car count laps (1); as gDeityAI in a challenge event, CanCountCarLapCrossings asks it.
     virtual int CanCountLaps(int car, s32 ai) { return 1; }
+    // Unused: nothing calls the subtask manager's vf1C slot. Returns 0.
     virtual int vf1C(int x) { return 0; }
 };
 
@@ -723,6 +768,7 @@ namespace {
 
 }  // namespace
 
+// gTutorialLevel less the challenges of earlier tutorial events (set by RunTutorialEvent): this event's level.
 int GetTutorialLevelInEvent(void) { return gTutorialLevel - gTutorialChallengesBefore; }
 
 // Clears gCurrentTutorialTask, pushes a ChalList, then for each "challenge" child of the race event's node pushes a
@@ -969,6 +1015,7 @@ void UpdateTutorialCamera(void) {
     }
 }
 
+// True while a tutorial task is current; race modes, awards, escape menu, intros and start/finish line test it.
 int IsTutorialTaskActive(void) { return gCurrentTutorialTask != 0; }
 
 // Returns the current tutorial task's AllowStunts result, defaulting to 1 when no task is active.
@@ -1109,6 +1156,7 @@ int CountEventChallenges(int event) {
     return count;
 }
 
+// HandleEscapeMenuChoice's tutorial hook: HandleTutorialQuitChoice, where quit goes back to the list.
 int HandleTutorialMenuChoice(int choice) { return HandleTutorialQuitChoice(choice); }
 
 namespace {
@@ -1393,6 +1441,7 @@ inline void Challenge::DrawResultsText(const char* body) {
     }
 }
 
+// The countdown timer from Challenge::Draw; DrawTutorial calls it until the stunt challenge is done.
 inline int StuntChallenge::Draw(int a) { return Challenge::Draw(a); }
 
 // Draws the bars and the passed head with "Tutorial:PASSED_BODY", or the failed head with "Tutorial:FAILED_BODY_STUNT"

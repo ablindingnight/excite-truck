@@ -94,6 +94,7 @@ struct PaintCurve {
 };
 
 struct Mark {
+    // Leaves the mark unset; Paint's constructor allocates the desc's max of them and Add fills each one.
     Mark(void) {}
     RVec3 pos;  // offset 0x0
     // Start: the car's velocity scaled and jittered plus lift; loses drag each update.
@@ -144,6 +145,7 @@ struct Paint {
 
 #define NearZero(x) ((f32)__fabs(x) <= FLT_EPSILON)
 
+// True once v has reached 1 (within FLT_EPSILON): the spawn phase tests of the dust, mud and paint code.
 static inline int Full(f32 v) { return v > 1.0f - FLT_EPSILON; }
 
 // Subtracts 1 from v when it has reached 1, then adds step.
@@ -160,24 +162,38 @@ class TrailSys {
 public:
     virtual ~TrailSys(void);
     virtual u32 GetType(void) = 0;
+    // Does nothing; the Reset that ResetTerrainTrails gets for grass trails (no asphalt, sand or water one ships).
     virtual void Reset(void) {}  // 0x10
+    // Does nothing; the Update that UpdateTerrainTrails gets for every trail type but dust.
     virtual void Update(void) {}  // 0x14
+    // Does nothing; the Draw that DrawTerrainTrails gets for every trail type but dust.
     virtual void Draw(void) {}  // 0x18
     virtual void Emit(const EfxEntry* r, int wheel) = 0;         // 0x1C
+    // Does nothing; HandleTrailSurfaceInteraction's impact (force over 200) for every trail type but dust.
     virtual void Impact(const TrailEvent* e) {}  // 0x20
+    // Does nothing; HandleTrailSurfaceInteraction's touch (force 200 or less) for grass; no asphalt/sand/water ships.
     virtual void Touch(const TrailEvent* e) {}  // 0x24
 };
 
 class VirtualTrail : public TrailSys {
 public:
+    // Shares an earlier terrain's system of the same type; CreateTrailSystem makes one per later terrain of that type.
     VirtualTrail(TrailSys* trail_sys) { real = trail_sys; }
+    // Does nothing, leaving the shared system to FreeTerrainTrails, which deletes it from its own slot.
     virtual ~VirtualTrail(void) {}
+    // Returns 0, which is no trail type, so CreateTrailSystem's type search passes over virtual slots.
     virtual u32 GetType(void) { return 0; }
+    // Forwards ResetTerrainTrails' call, so the shared system resets once more for each terrain sharing it.
     virtual void Reset(void) { real->Reset(); }
+    // Forwards UpdateTerrainTrails' call, so the shared system updates once more for each terrain sharing it.
     virtual void Update(void) { real->Update(); }
+    // Forwards DrawTerrainTrails' call, so the shared system draws once more for each terrain sharing it.
     virtual void Draw(void) { real->Draw(); }
+    // Forwards EmitWheelTrails' call for a wheel on this terrain to the shared system.
     virtual void Emit(const EfxEntry* racer, int wheel) { real->Emit(racer, wheel); }
+    // Forwards an impact on this terrain from HandleTrailSurfaceInteraction to the shared system.
     virtual void Impact(const TrailEvent* trail_event) { real->Impact(trail_event); }
+    // Forwards a touch on this terrain from HandleTrailSurfaceInteraction to the shared system.
     virtual void Touch(const TrailEvent* trail_event) { real->Touch(trail_event); }
 
     // The first terrain's system of this type, which this one forwards every call to.
@@ -196,6 +212,7 @@ class DustTrail : public TrailSys {
 public:
     DustTrail(ValueNode* cfg);
     virtual ~DustTrail(void);
+    // Type 1 (dust), which CreateTrailSystem matches when a later terrain also asks for dust.
     virtual u32 GetType(void) { return 1; }
     virtual void Reset(void);
     virtual void Update(void);
@@ -223,6 +240,7 @@ class AsphaltTrail : public TrailSys {
 public:
     AsphaltTrail(ValueNode* cfg);
     virtual ~AsphaltTrail(void);
+    // Unused: no shipped track has an asphalt trail. Type 2, for CreateTrailSystem's type search.
     virtual u32 GetType(void) { return 2; }
     virtual void Emit(const EfxEntry* racer, int wheel);
     void InitSmall(const char* tex);
@@ -238,6 +256,7 @@ class GrassTrail : public TrailSys {
 public:
     GrassTrail(ValueNode* cfg);
     virtual ~GrassTrail(void);
+    // Type 3 (grass), which CreateTrailSystem matches when a later terrain also asks for grass.
     virtual u32 GetType(void) { return 3; }
     virtual void Emit(const EfxEntry* racer, int wheel);
     void Init(const char* tex);
@@ -250,6 +269,7 @@ class SandTrail : public TrailSys {
 public:
     SandTrail(ValueNode* cfg);
     virtual ~SandTrail(void);
+    // Unused: no shipped track has a sand trail. Type 4, for CreateTrailSystem's type search.
     virtual u32 GetType(void) { return 4; }
     virtual void Emit(const EfxEntry* racer, int wheel);
     void Init(const char* tex);
@@ -262,6 +282,7 @@ class WaterTrail : public TrailSys {
 public:
     WaterTrail(ValueNode* cfg);
     virtual ~WaterTrail(void);
+    // Unused: no shipped track has a water trail. Type 5, for CreateTrailSystem's type search.
     virtual u32 GetType(void) { return 5; }
     virtual void Emit(const EfxEntry* racer, int wheel);
     void Init(const char* tex);
@@ -274,6 +295,7 @@ class MudTrail : public TrailSys {
 public:
     MudTrail(ValueNode* cfg);
     virtual ~MudTrail(void);
+    // Unused: no shipped track has a mud trail. Type 6, for CreateTrailSystem's type search.
     virtual u32 GetType(void) { return 6; }
     virtual void Reset(void);
     virtual void Emit(const EfxEntry* racer, int wheel);
@@ -344,6 +366,7 @@ void FreeTerrainTrails(void) {
     }
 }
 
+// Does nothing; the base of every trail destructor, run when FreeTerrainTrails deletes each slot.
 inline TrailSys::~TrailSys(void) {}
 
 // ResetAllEfx calls Reset on each occupied terrain trail slot.
@@ -567,6 +590,7 @@ void DustTrail::Update(void) {
     }
 }
 
+// Draws the dust trail's paint marks; DrawTerrainTrails calls it, directly or through a virtual trail.
 void DustTrail::Draw(void) { paint->Draw(); }
 
 // Skips cars beyond a squared camera distance of 48400 (220) and wheels with angular speed squared under 100.
@@ -854,8 +878,10 @@ void AsphaltTrail::InitLarge(const char* tex) {
     large = CreateParticleSystem(&d, "large trail smoke", tex);
 }
 
+// Makes the grass particles from the node's "texture"; CreateTrailSystem builds it for type grass.
 GrassTrail::GrassTrail(ValueNode* cfg) { Init(cfg->GetValue("texture")); }
 
+// Destroys the grass particle system; FreeTerrainTrails deletes the trail.
 GrassTrail::~GrassTrail(void) { DestroyParticleSystem(sys); }
 
 // Within a squared camera distance of 2500 (50) and with wheel compression of 5 or more, emits a particle at the
@@ -904,8 +930,10 @@ void GrassTrail::Init(const char* tex) {
     sys = CreateParticleSystem(&d, "trail grass", tex);
 }
 
+// Unused: no shipped track has a sand trail. Would make the sand particles from the node's "texture".
 SandTrail::SandTrail(ValueNode* cfg) { Init(cfg->GetValue("texture")); }
 
+// Unused: no shipped track has a sand trail. Destroys its particle system.
 SandTrail::~SandTrail(void) { DestroyParticleSystem(sys); }
 
 // Skips wheels beyond a squared camera distance of 2500 (50) or with compression under 5 and angular speed under 10.
@@ -952,8 +980,10 @@ void SandTrail::Init(const char* tex) {
     sys = CreateParticleSystem(&d, "trail sand", tex);
 }
 
+// Unused: no shipped track has a water trail. Would make the water spray from the node's "texture".
 WaterTrail::WaterTrail(ValueNode* cfg) { Init(cfg->GetValue("texture")); }
 
+// Unused: no shipped track has a water trail. Destroys its particle system.
 WaterTrail::~WaterTrail(void) { DestroyParticleSystem(sys); }
 
 // Emits one particle at p moving at the car's velocity plus kicks along its x axis (by side) and its y axis (at
@@ -1008,8 +1038,10 @@ void WaterTrail::Init(const char* tex) {
     sys = CreateParticleSystem(&d, "trail water", tex);
 }
 
+// Unused: no shipped track has a mud trail. Would make the mud particles from the node's "texture".
 MudTrail::MudTrail(ValueNode* cfg) { Init(cfg->GetValue("texture")); }
 
+// Unused: no shipped track has a mud trail. Destroys its particle system.
 MudTrail::~MudTrail(void) { DestroyParticleSystem(sys); }
 
 // Clears each car's touch phase.

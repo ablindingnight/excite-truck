@@ -127,6 +127,7 @@ static const TypeList sTypes = {{
 
 // A loaded class file (8).
 struct ClassFile {
+    // Loads the value table at path (null when TryLoadValueTable finds none); made only by LoadClassFile.
     ClassFile(const char* path) { table = TryLoadValueTable(path); }
     // Releases the class file's value table if present and clears the table pointer.
     ~ClassFile(void) {
@@ -146,6 +147,7 @@ typedef int (*FacingFn)(const ValMatrix* f);
 struct StaticOb {
     StaticOb(ObstacleObjDesc* obstacle_desc, const ValMatrix* placement_frame, ValMatrix* collision_frame,
              s32 object_id);
+    // Unloads the object's model; DeleteStaticObList runs it for both static lists from ShutdownTrackObjects.
     ~StaticOb(void) { mrModelUnload(model); }
     s32 model;         // offset 0x0
     // Placement frame; with no solid, LoadTrackObjectVolumes makes its y follow the terrain morphs.
@@ -218,7 +220,9 @@ struct EWSound {
 
 
 struct SolBuilder {
+    // Starts with no solids; InitTrackObjects makes the one builder, gTrackSolBuilder, each race.
     SolBuilder(void) { head = 0; }
+    // Only clears head and frees no solids; ShutdownTrackObjects deletes the builder.
     ~SolBuilder(void) { head = 0; }
     // Solids made while placing objects; FinishTrackObjects turns them into the sol group.
     StaticCollObject* head;  // offset 0x0
@@ -326,6 +330,7 @@ public:
     AnimDesc(ValueNode* vn);
     virtual ~AnimDesc(void);
     virtual void Create(const PlacedObj* placed_obj);
+    // Unused: no shipped object has type "animation". Tests animModel for null; only ~AnimDesc calls it.
     bool HasModel(void) const { return animModel != 0; }
     // Unused: no shipped object has type "animation". The placed frame, copied to the object.
     ValMatrix place;            // offset 0x10C
@@ -343,6 +348,7 @@ public:
 
 class SoundDesc : public ObjDesc {
 public:
+    // Takes the ObjDesc defaults; CreateSoundDescriptor makes it for type "sound" descriptions (the ambsound dyno).
     SoundDesc(void) : ObjDesc(0) {}
     virtual ~SoundDesc(void);
     virtual void Create(const PlacedObj* placed_obj);
@@ -432,6 +438,7 @@ static inline int FacingMode(const ValMatrix* object_frame, const ValVec3* axis)
     return (behind ? 0x10 : 0x20) | 1;
 }
 
+// Always returns 1, so the six draw tests on it in this file always pass.
 int IsTrackObjDrawEnabled(void) { return 1; }
 
 // Make the basis right-handed.
@@ -525,10 +532,13 @@ void ParseShadowDescriptor(ShadowDesc* shadow_desc, ValueNode* node) {
     shadow_desc->count = n;
 }
 
+// Tests for type "composite", which no shipped description has; used by ParseObjectDescription.
 int IsCompositeType(const char* type) { return strcasecmp(type, "composite") == 0; }
 
+// Tests for type "animation", which no shipped object has, so ParseObjectDescription never picks CreateAnimDesc.
 int IsAnimationType(const char* type) { return strcasecmp(type, "animation") == 0; }
 
+// Tests for type "sound", which picks CreateSoundDescriptor in ParseObjectDescription's reader table.
 int IsObstacleSoundType(const char* type) { return strcasecmp(type, "sound") == 0; }
 
 ObjDesc* ParseObjectChildren(ValueNode* node);
@@ -592,8 +602,10 @@ inline AnimDesc::AnimDesc(ValueNode* vn) : ObjDesc(0) {
     vn->GetValue("name");
 }
 
+// Unused: no shipped object has type "animation". ParseObjectDescription's reader for it: a new AnimDesc.
 ObjDesc* CreateAnimDesc(ValueNode* node) { return new ("AnimDI") AnimDesc(node); }
 
+// ParseObjectDescription's reader for type "sound": a new SoundDesc, ignoring the node.
 ObjDesc* CreateSoundDescriptor(ValueNode* vn) { return new ("SoundDI") SoundDesc; }
 
 int IsTypeInSkipList(ValueNode* node);
@@ -795,6 +807,7 @@ int ObstacleDesc::ParseData(ValueNode* settings) {
     return 0;
 }
 
+// Does nothing; built as the phys member of each ObstacleObjDesc.
 ObstacleDesc::ObstacleDesc(void) {}
 
 // Sets the defaults: no shadow model, shadow extend, cutoff and count 0, no sibling or next, drop -10.0f, hasFrame 1,
@@ -842,8 +855,10 @@ void AddObjDesc(ObjDesc** list, ObjDesc* object_desc) {
     *list = object_desc;
 }
 
+// FindDynoNode's test: the node is named "dyno".
 int IsDynoNode(ValueNode* node) { return strcasecmp(node->GetName(), "dyno") == 0; }
 
+// FindObjectPropertiesNode's test: the node is named "object_properties".
 int IsObjectPropertiesNode(ValueNode* node) { return strcasecmp(node->GetName(), "object_properties") == 0; }
 
 // Loads the class file named by the format and adds it to the list; one with no table is dropped.
@@ -881,8 +896,10 @@ ValueNode* FindNamedValueNode(int (*pred)(ValueNode*), const char* name) {
     return n;
 }
 
+// The class files' "dyno" node of this name (fatal if none); FindOrCreateObjDesc makes new descriptions from it.
 ValueNode* FindDynoNode(const char* name) { return FindNamedValueNode(IsDynoNode, name); }
 
+// The class files' "object_properties" node of this name (fatal if none); InitTrackObjects looks up anim and sound.
 ValueNode* FindObjectPropertiesNode(const char* name) { return FindNamedValueNode(IsObjectPropertiesNode, name); }
 
 // The description of that name that is already in the list, made from the dyno node when there is none yet.
@@ -1003,6 +1020,7 @@ void LoadTrackObjects(void) {
     LoadObjectDefinitions("trackwob.val", 2);
 }
 
+// qsort order for CountAndSortStaticObjects: ascending id, for UpdateStaticObjectVisibility's binary search.
 int CompareStaticObIds(const void* a, const void* b) { return (*(StaticOb**)a)->id - (*(StaticOb**)b)->id; }
 
 // Counts the objects with an id of 0 or more in gStaticObList and gStaticObjects into gStaticObjectCount and, when
@@ -1485,10 +1503,13 @@ void ParseObstacleShapeData(ObstacleDesc* obstacle_desc, ValueNode* node) {
     }
 }
 
+// Lowers the object handle counter (-20000 each race) by count and returns it; for tree hits (8000), pickups (1).
 s32 AllocObjectHandles(s32 count) { return gNextObjectHandle -= count; }
 
+// Does nothing; FreeObjDescs deletes it at ShutdownTrackObjects. ClearSoundList frees its placed sounds.
 SoundDesc::~SoundDesc(void) {}
 
+// Does nothing; FreeObjDescs and DeleteSiblingObjects delete the obstacle descriptions at ShutdownTrackObjects.
 ObstacleObjDesc::~ObstacleObjDesc(void) {}
 
 // After the base read, flag 0x100 applies -drop, sets Y to ground height, then reapplies drop.
@@ -1513,6 +1534,7 @@ void ObstacleObjDesc::Draw(const ValMatrix* object_frame) const {
     DrawModelMasked(handle, object_frame, -1, mode);
 }
 
+// Unused: nothing calls the Props slot. Would pass the node and default_properties to TerrainPickObjectProps.
 void ObstacleObjDesc::Props(void* p, PlacedObj* o) { TerrainPickObjectProps(p, o->node, props); }
 
 static int FacingNone(const ValMatrix* f);
@@ -1694,10 +1716,13 @@ inline void ObstacleObjDesc::Create(const PlacedObj* placed_obj) {
 }
 
 
+// Unused: PickFacing stores it when neither facing flag is set, but no facing pointer is ever called. Returns -15.
 static inline int FacingNone(const ValMatrix* f) { return -15; }
 
+// Unused: PickFacing's pick for flag 1, stored but never called. FacingMode against the frame's Z axis.
 static inline int FacingZ(const ValMatrix* object_frame) { return FacingMode(object_frame, &object_frame->rot.z); }
 
+// Unused: PickFacing's pick for flag 0x20, stored but never called. FacingMode against the frame's X axis.
 static inline int FacingX(const ValMatrix* object_frame) { return FacingMode(object_frame, &object_frame->rot.x); }
 
 // Prepends a static collision object to the builder's list and returns its pose address.
@@ -1813,12 +1838,16 @@ inline void SoundDesc::Create(const PlacedObj* placed_obj) {
 }
 
 
+// Unused: nothing calls the Props slot. Would pass the node and the sound properties to TerrainPickObjectProps.
 inline void SoundDesc::Props(void* p, PlacedObj* o) { TerrainPickObjectProps(p, o->node, gObstacleSoundProps); }
 
+// Unused: nothing calls this slot. Returns 0.0f.
 inline f32 ObjDesc::vf1C(void) { return 0.0f; }
 
+// Unused: nothing calls this slot, and it does nothing.
 inline void ObjDesc::vf20(void) {}
 
+// Unused: like vf20, an empty slot that nothing calls.
 inline void ObjDesc::vf24(void) {}
 
 // Removes object from the singly linked list that starts at *pp; the list is left as it was if object is not in it.
@@ -1833,6 +1862,7 @@ static inline void Unlink(StaticObject** pp, StaticObject* object) {
     }
 }
 
+// Takes the object off gStaticObjectList, where only one-sided objects are; world teardown deletes it.
 inline StaticObject::~StaticObject(void) { Unlink(&gStaticObjectList, this); }
 
 // Skips one-sided objects and calls DrawModelMasked with mask -15 for the rest. The draw switch always returns 1.

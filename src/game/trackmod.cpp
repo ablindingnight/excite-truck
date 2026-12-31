@@ -936,6 +936,7 @@ AxisFacingTMH::~AxisFacingTMH(void) {}
 // Unused track.grf cleanup. The simple model handler has no model list of its own to release.
 GenericTMH::~GenericTMH(void) {}
 
+// Unused: no track.grf ships. Draws the list's models in order through DrawModels.
 void GenericTMH::Draw(TObj* list) { DrawModels(list); }
 
 // Draws a non-null node between its left and right subtrees.
@@ -975,6 +976,7 @@ void PointFacingTMH::Draw(TObj* list) {
     }
 }
 
+// Unused: no track.grf ships. Releases the turn.tex texture that the constructor loaded.
 MultiFacingTMH::~MultiFacingTMH(void) { gxForgetTexture(tex); }
 
 // Unused draw override. DrawFacing selects one of 32 sprite views per object from the camera direction.
@@ -984,6 +986,7 @@ void MultiFacingTMH::Draw(TObj* list) {
     }
 }
 
+// Unused: no track.grf ships. Only clears the saved sky object pointer.
 SkyTMH::~SkyTMH(void) { obj = 0; }
 
 // Would byte-swap 128 words starting at the sky model's param0. No shipped GRAF invokes this hook.
@@ -991,6 +994,7 @@ void SkyTMH::Swap(TObj* track_obj) {
     SwapWords(&track_obj->param0, 128);
 }
 
+// Unused: no track.grf ships. Saves the sky object whose model and cones Draw uses.
 void SkyTMH::Init(TObj* track_obj) { obj = track_obj; }
 
 // With a sky object and a nonzero mode, centres mtx on the camera and draws the object's model masked: mode 1 draws
@@ -1039,6 +1043,7 @@ void SunTMH::Swap(TObj* track_obj) {
     SwapWord(d + 12);
 }
 
+// Unused: no track.grf ships. Sets the render light color to -1 (all bits set) through SetRenderLightColor.
 SunTMH::~SunTMH(void) { SetRenderLightColor(-1); }
 
 // Unused without track.grf. Reads a color word followed by a direction vector at byte offset 4.

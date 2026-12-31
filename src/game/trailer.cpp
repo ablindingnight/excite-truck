@@ -113,6 +113,7 @@ RVec3 GetTrailerJointPosition(int model, const char* name, RVec3 def) {
     return out;
 }
 
+// Unused: no race makes a trailer (race type flags 0x1000, 0x400 never set). The 'TRLR' factory: a new Trailer.
 CollVolume* CreateTrailer(void) { return new ("trlr_car") Trailer; }
 
 // Clears the selected trailer's stuck state, repositions it and attaches its hitch, then records placement time.

@@ -399,6 +399,7 @@ void UpdatePhysicsDeltaTime(void) {
     gLastDriverUpdateTime = t;
 }
 
+// Copies the size and that many payload bytes; PackPhysicsState copies the message and event queues with it.
 EventQueue& EventQueue::operator=(const EventQueue& src) {
     size = src.size;
     memcpy(data, src.data, src.size);

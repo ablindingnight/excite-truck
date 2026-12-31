@@ -71,6 +71,7 @@ long gTrackMusicIndex = -1;
 long gTrackMusicPrevIndex = -1;
 unsigned char gTrackMusicMuted = 1;
 
+// Returns -1 (no song) for every slot, so each preset test, assignment and return that calls it just gets -1.
 long GetTrackMusicPresetIndex(long slot) { return -1; }
  
 // Builds a song's stream file name ("<name>.mp3") in buf.

@@ -211,6 +211,7 @@ void DrawReplayPrompts(int camera) {
         static LocString s_pauseTitle("Replay:PAUSE_TITLE");
         static LocString s_playTitle("Replay:PLAY_TITLE");
         static struct LabelInit {
+            // Runs once, on the first DrawReplayPrompts call with a layout: sets the 7 prompt labels from Replay: text.
             LabelInit(void) {
                 gReplayPrompts[0].label = s_cameras.Get();
                 gReplayPrompts[1].label = s_changeCar.Get();

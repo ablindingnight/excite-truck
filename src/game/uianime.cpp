@@ -160,6 +160,7 @@ inline void LoadTrack(UiAnimTrack* track, ValueNode* sub) {
     }
 }
 
+// Time of the track's last key (0 with none): the list length, special state test and auto end use it.
 static inline f32 LastTime(const UiAnimTrack* track) { return track->n > 0 ? track->keys[track->n - 1].t : 0.0f; }
 
 // Builds the key tracks ("present" or "unpresent") of an anim file: one per "anim" node with a key child, its id from
@@ -391,26 +392,37 @@ void UiAnimeMarkAnimIndex(int i) {
     }
 }
 
+// Sets the current anim state to play reversed; RunWindow calls it when the window result is not -1.
 void SetUiAnimeReverse(void) { gCurrentUiAnimeState->reverse = 1; }
 
+// Makes the next pushed anim state start reversed; the achievement views call it.
 void SetPendingUiAnimeReverse(void) { gPendingUiAnimeReverse = 1; }
 
+// True when the current anim state is not reversed; PlaySlotUnlockAnimation tests it.
 int IsUiAnimeForward(void) { return gCurrentUiAnimeState->reverse == 0; }
 
+// Clears the current state's reverse flag; RunWindow on result -1 and PollMemCardStatus call it.
 void SetUiAnimeForward(void) { gCurrentUiAnimeState->reverse = 0; }
 
+// Names the anim file for the next layout load (achievement viewer, credits) through SetUiAnimFileName.
 void SetUiAnimFile(const char* name) { SetUiAnimFileName(name); }
 
+// The menus' window fade callback: UiAnimeWindowCallback; set by OpenMappedWindow and many menus.
 void UiAnimeTick(int which, f32* out, f32 t) { UiAnimeWindowCallback(which, out, t); }
 
+// Loads the pending anims for the layout, with the last layout as parent; UIDoMappedDialog calls it.
 void LoadUiAnimsForLayout(const char* name) { LoadPendingUiAnims(name, GetLastLayoutName()); }
 
+// Calls the empty FinishUiAnimsForLayoutImpl, so does nothing; UIDoMappedDialog calls it after RunWindow.
 void FinishUiAnimsForLayout(void) { FinishUiAnimsForLayoutImpl(); }
 
+// Starts a named special anim of the current state (trophy, credits fades, cups, car reveal).
 void StartSpecialUiAnime(const char* name) { StartSpecialUiAnimeImpl(name); }
 
+// Stops a named special anim of the current state; SetTrophy and the event path update call it.
 void StopSpecialUiAnime(const char* name) { StopSpecialUiAnimeImpl(name); }
 
+// A named special anim's state (0 off, 1 running, 2 past its end); the credits and event path poll it.
 int GetSpecialUiAnimeState(const char* name) { return GetSpecialUiAnimeStateImpl(name); }
 
 // Copies a non-null animation filename into the 100-byte buffer. A null argument keeps the previous name.
@@ -465,6 +477,7 @@ void LoadPendingUiAnims(const char* name, const char* parent) {
     gUiAnimFileName[0] = 0;
 }
 
+// Does nothing; FinishUiAnimsForLayout is its only caller.
 void FinishUiAnimsForLayoutImpl(void) {}
 
 
@@ -553,6 +566,7 @@ inline void UiSpecialList::Start(const char* name) {
     }
 }
 
+// StartSpecialUiAnime's body: UiSpecialList::Start on the current state's special list.
 void StartSpecialUiAnimeImpl(const char* name) { gCurrentUiAnimeState->special->Start(name); }
 
 // Stops the special anim `name`.
@@ -564,6 +578,7 @@ inline void UiSpecialList::Stop(const char* name) {
     }
 }
 
+// StopSpecialUiAnime's body: UiSpecialList::Stop on the current state's special list.
 void StopSpecialUiAnimeImpl(const char* name) { gCurrentUiAnimeState->special->Stop(name); }
 
 // 0: `name` is not active, 1: still running, 2: active but past its last key.
@@ -591,6 +606,7 @@ inline int UiSpecialList::State(const char* name) {
     return 0;
 }
 
+// GetSpecialUiAnimeState's body: UiSpecialList::State on the current state's special list.
 int GetSpecialUiAnimeStateImpl(const char* name) { return gCurrentUiAnimeState->special->State(name); }
 
 // The class methods come after the C interface.
@@ -603,6 +619,7 @@ UiAnimList::~UiAnimList(void) {
     len = 0.0f;
 }
 
+// The list's length in seconds (the latest last key); the window callback reads it for present and unpresent.
 f32 UiAnimList::Length(void) { return len; }
 
 // Clamps t to [0, 1] and applies each track at len times t.
@@ -623,6 +640,7 @@ UiSpecialList::~UiSpecialList(void) {
     n = 0;
 }
 
+// Unused: nothing asks the special list for its length (only present and unpresent are asked). Returns 0.
 f32 UiSpecialList::Length(void) { return 0.0f; }
 
 // For each active item, applies its track at the time since its start (t is unused); an item with autoEnd set is made

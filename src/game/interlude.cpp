@@ -98,6 +98,7 @@ static inline IV2 operator-(const IV2& a, const IV2& b) {
     return r;
 }
 
+// Unused: only the interlude editor's teleport setup calls it. Subtracts b from a in place, by component.
 static inline IV2& operator-=(IV2& a, const IV2& b) {
     a.x -= b.x;
     a.y -= b.y;
