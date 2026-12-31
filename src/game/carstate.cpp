@@ -73,6 +73,7 @@ CarStateBlock* FindVehicleBlockById(s32 id) {
     return 0;
 }
 
+// Unused with rivals off. The post-race fade would test damage against both a random delay and a smaller offset.
 f32 GetCarStateTime(CarStateBlock* state) { return state->state.damage; }
 
 // Interpolates one colour byte from from to to, rounded and clamped to 0 to 255.
@@ -127,4 +128,5 @@ void StoreCarState(CarStateBlock* state, const CarState* in) {
     state->state.flags = in->flags;
 }
 
+// With no saved rival block, clears the damage state and sets all 164 colors to RGB (128, 128, 128).
 void CarStateReset(CarState* s) { ResetCarStateStruct(s); }

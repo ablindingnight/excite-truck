@@ -12,8 +12,10 @@
 FixedSimpleArray<IHitListener*, 16> gCarListeners;
 FixedSimpleArray<IPickupListener*, 16> gRaceListeners;
 
+// Appends without a capacity check to the 16 slots for surface additions, removals and car hits.
 void AddCarListener(IHitListener* l) { gCarListeners.Push(l); }
 
+// Drops the first matching surface listener, filling its slot with the last listener if needed.
 void RemoveCarListener(IHitListener* l) { gCarListeners.Remove(l); }
 
 // Passes the added surface body to each car listener in list order.
@@ -41,8 +43,10 @@ void ProcessCarEvent(SurfBody* a, const RVec3* unused, CollVolume* body, const R
     }
 }
 
+// Adds a listener for obstacle creation, removal, hits and impulses without checking the 16-slot limit.
 void AddRaceListener(IPickupListener* l) { gRaceListeners.Push(l); }
 
+// Removes one matching obstacle subscription by moving the last entry into any gap. Surface subscriptions stay intact.
 void RemoveRaceListener(IPickupListener* l) { gRaceListeners.Remove(l); }
 
 // Calls Added on every race listener.

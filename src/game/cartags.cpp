@@ -26,6 +26,7 @@
 #include "game/cartags.h"
 
 struct TagSlot {
+    // Adds no initialization to the unused static array of car tag slots.
     TagSlot(void) {}
     // Never used; it only gives the unused slot array its size.
     u8 data[0x1C];
@@ -49,6 +50,7 @@ void FreeCarTags(void) {
     gCarTagGemArt = 0;
 }
 
+// Leaves the car tag font and gem artwork in place on an effects reset.
 void ResetCarTags(void) {}
 
 void DrawCarPlaceTags(void);

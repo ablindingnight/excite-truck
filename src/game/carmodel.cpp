@@ -98,8 +98,10 @@ void SetDefaultCarLighting(void) {
     gCarLighting.c1 = 0x00FFF5D9;
 }
 
+// Unused LOD debug key 11 asks for the shared car lighting record and discards the pointer.
 CarTint* GetCarLighting(void) { return &gCarLighting; }
 
+// Unused debug key 4 takes the address of the cars' diffuse light color without changing it.
 u32* GetCarDiffuseLightColor(void) { return &gCarLighting.c1; }
 
 // Reads a gauge from the car's value file: the needle pivot "x, y" (named name) and up to 8 keys "value x,y". Each key
@@ -271,6 +273,7 @@ CarModel::~CarModel(void) {
     }
 }
 
+// Turbo time above FLT_EPSILON selects draw pass 1. The player model gets that pass even without turbo.
 int CarModel::IsBoosting(void) { return car->turbo_time_left > FLT_EPSILON; }
 
 // Pick the first LOD whose limit exceeds the scaled distance, then apply minLod and the last available index.
@@ -296,6 +299,7 @@ void CarModel::UpdateLodBasedOnDistance(void) {
     }
 }
 
+// Sets the saved light scale times this car's factor. The draw calls ignore the previous scale returned here.
 f32 CarModel::ApplyLightScale(void) { return SetRenderLightScale(gCarLighting.savedLightScale * car->light_scale); }
 
 // 1 for a boosting car or the player's model (set only for a 'PCAR' in a Crush event; drawn in the second pass), else
@@ -608,6 +612,7 @@ void CarModel::DrawDashboardOverlay(void) {
     }
 }
 
+// Unused suspension draw. No shipped camera selects the suspension flag and the forced update stays off.
 void CarModel::DrawXraySusp(void) { xraySusp->Draw(car, wheels); }
 
 // Takes the car's pose, scales it by the car's scale, and poses the four wheels.
@@ -670,8 +675,10 @@ void CarModel::DrawShadow(void) {
     }
 }
 
+// Effects use the second model for loading, joints, bounds and body splashes regardless of the current draw level.
 s32 CarModel::GetSecondLodModel(void) { return lodModels[1]; }
 
+// Supplies the selected wheel class's tire radius for the car effects update.
 f32 CarModel::GetWheelTireRadius(int wheel_index) { return wheels[wheel_index]->GetTireRadius(); }
 
 // Loads <name>.car/lod.val and finds its highest numbered detail node (detail5 down to detail1) and loads from the
@@ -908,6 +915,7 @@ struct PlayerCarDrawState : CarDrawState {
 // a def panics first, so it is never built.
 PlayerCarModel::PlayerCarModel(CarDesc* r, CarDef* d) : CarModel(r, d) {}
 
+// Unused ghost model destructor. Adds no cleanup to the base car model's teardown.
 PlayerCarModel::~PlayerCarModel(void) {}
 
 // AnimObj::Update uses the slot's car index to pick the LOD models, table
@@ -920,6 +928,7 @@ void PlayerCarModel::Set(const AnimSlot* s) {
     CarModel::Set(s);
 }
 
+// Unused virtual slot returning one. The game never constructs a ghost car to receive the call.
 int PlayerCarModel::vf28(void) { return 1; }
 
 extern const f32 WheelTurnAngle = 60.0f * (M_PI / 180.0f);

@@ -32,6 +32,7 @@ u8 gRivalsEnabled;   // rivals enabled
 s32 gRivalRatingThreshold;  // rating threshold
 u8 gInterludeOption;
 
+// Always false. Rival tags stay off and cars discard the saved state block found during setup.
 int AreRivalsEnabled(void) { return gRivalsEnabled; }
 
 // With gRivalsEnabled, finds for each car of gRivalRace.setup the other car whose driver its driver's reg entry

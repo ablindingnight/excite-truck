@@ -61,8 +61,10 @@ public:
         visible = 0;
         art = gArtGet("caricona.art");
     }
+    // Drops this records icon's reference to the frame artwork when the screen deletes the widget.
     virtual ~CarIconWidget(void) { gArtForget(art); }
     virtual void Draw(void);
+    // Points each records widget at the screen's shared table for matching a chassis to its icon.
     void SetTable(CarIconTable* t) { set = t; }
     void SetChoice(StatChoice choice);
 

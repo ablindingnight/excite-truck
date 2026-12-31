@@ -9,8 +9,10 @@
 
 s32 gCatchupCase;  // solver case
 
+// Unused interlude follow test. A negative product distinguishes opposite signs when choosing a root or braking.
 int HasOppositeSigns(f32 a, f32 b) { return a * b < 0.0f; }
 
+// Unused follow solver tolerance. Treats an absolute value up to ten times FLT_EPSILON as zero.
 int IsCatchupNearZero(f32 x) { return FAbs(x) <= 10.0f * FLT_EPSILON; }
 
 

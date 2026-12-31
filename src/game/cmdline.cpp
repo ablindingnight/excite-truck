@@ -106,12 +106,19 @@ void ParseOptions(const char* cmdline) {
     }
 }
 
+// Always false at US startup. Direct-to-track, PA test and automatic environment map switches would set this flag.
 BOOL OptDirectToTrack(void) { return gCommandLineFlags & 1; }
+// Tests -model_test for the model and texture viewer. The empty startup command line leaves it off.
 BOOL OptModelTest(void) { return (gCommandLineFlags >> 1) & 1; }
+// Always false here. The -pa_test switch would select PlayEves before the direct-to-track branch.
 BOOL OptPaTest(void) { return (gCommandLineFlags >> 2) & 1; }
+// Tests -no_sound only for the voice volume scale. With no startup switches the mixer uses 1.0.
 BOOL OptNoSound(void) { return (gCommandLineFlags >> 3) & 1; }
+// Checks -gx_test first in the startup mode selection. The empty command line skips RunGxTest.
 BOOL OptGxTest(void) { return (gCommandLineFlags >> 6) & 1; }
+// Always false. Profiling never imposes its 500-frame limit, single physics tick or AI driver override.
 BOOL OptProfile(void) { return (gCommandLineFlags >> 7) & 1; }
+// The empty command line leaves -car_image off. That switch, -car_icon or direct track entry would suppress tips.
 BOOL OptCarImage(void) { return (gCommandLineFlags >> 8) & 1; }
 BOOL OptCarIcon(void) { return (gCommandLineFlags >> 12) & 1; }
 BOOL OptWidescreen(void) { return (gCommandLineFlags >> 9) & 1; }

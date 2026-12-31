@@ -91,6 +91,7 @@ public:
     virtual int Key(int key);
     // New slots, 0x60 on.
     virtual void Dim(void) { open = 1; }
+    // Clears the dim flag on the other event in the chosen category. Its unselected tile still draws white.
     virtual void Open(void) { open = 0; }
     // When sel is zero, sets pulse_pending and sel to 1.
     virtual void Select(void) {
@@ -99,6 +100,7 @@ public:
             sel = 1;
         }
     }
+    // Clears only selection. A pending pulse waits for the map to be visible with records closed.
     virtual void Refresh(void) { sel = 0; }
 
     IContest* event;   // offset 0x18
@@ -138,6 +140,7 @@ public:
     virtual int Key(int key);
     // New slots, 0x60 on.
     virtual void Dim(void) { open = 1; }
+    // Clears the dim flag on the other categories while choosing Time Attack, Freestyle or Crush. Tiles stay white.
     virtual void Open(void) { open = 0; }
     // When sel is zero, sets sel and pulse_pending to 1.
     virtual void Select(void) {
@@ -151,6 +154,7 @@ public:
         focus_shown = 0;
         sel = 0;
     }
+    // Keeps the chosen category highlight large during event choice and shows its bars once the map is visible.
     virtual void Focus(void) { focus_shown = 1; }
 
     IBracket* lv;  // offset 0x18
@@ -173,6 +177,7 @@ public:
 // table) come out after the unit's __sinit, which builds the static instance.
 class UnlockAnim : public UICustomControl {
 public:
+    // Adds no cleanup for the static unlock control, which survives each message box.
     virtual ~UnlockAnim(void) {}
     // Starts the unlock hold and hides the Continue prompt until the hold completes.
     virtual void Enter(void) {
@@ -185,6 +190,7 @@ public:
             UIShowGroup(kChalGroupContinue);
         }
     }
+    // Consumes keys until the unlock hold passes 1.5 seconds or the clock moves before its start.
     virtual int Key(int key) { return hold.done == 0; }
 
     UnlockHold hold;  // offset 0x18
@@ -207,7 +213,9 @@ namespace {
 // The map's bars, coloured by difficulty.
 class ChallengeBars {
 public:
+    // Stores the challenge difficulty for the top and bottom bars. Only the e and s artwork is selected.
     ChallengeBars(int d) { difficulty = d; }
+    // Does nothing on leaving the map dialog because the bar selector owns only a difficulty index.
     ~ChallengeBars(void) {}
     // Selects top bar art by difficulty. The challenge menu uses e and s (0 and 1). The m entry is unused.
     const char* TopArt(void) {
@@ -502,6 +510,7 @@ public:
             LoadModeEves(m);
         }
     }
+    // Restores the event mode from before the challenge menu, leaving no events loaded if it started with none.
     ~EveModeScope(void) { RestoreEventMode(&mode); }
     int mode;
 };
@@ -608,10 +617,13 @@ while (scr.Run() != -1) {
 }
 }
 
+// Opening an event widget preserves the selection already set by the challenge map.
 void EventNode::Enter(void) {}
 
+// Leaves the event's art and font in place on dialog close. The node destructor releases them.
 void EventNode::Exit(void) {}
 
+// Passes keys on so the challenge map can handle movement and event selection.
 int EventNode::Key(int key) { return 0; }
 
 // Restarts the UI pulse once after Select, when the screen is shown, and shows group 0x1E while picking events;
@@ -684,10 +696,13 @@ void EventNode::Draw(void) {
 }
 
 
+// Opening the map leaves the category marker's selection and focus flags as set by the last redraw.
 void LevelNode::Enter(void) {}
 
+// Closing the dialog keeps the category marker alive. The map frees it before a race or at teardown.
 void LevelNode::Exit(void) {}
 
+// Declines every key so the map's Up and Down bindings can move between categories or the two events in one.
 int LevelNode::Key(int key) { return 0; }
 
 // When pulse_pending and gChallengeScreenShown are both nonzero, calls UpdateUIPulse(0) and clears pulse_pending.

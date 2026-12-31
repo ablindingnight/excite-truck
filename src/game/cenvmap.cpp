@@ -361,6 +361,7 @@ void LoadEnvironmentMaps(int mode) {
     gDrawEnvMapThisFrame = 1;
 }
 
+// Skips -2. Forgets a valid environment texture and marks the slot -2 even if the handle was already -1.
 void ForgetEnvMapTexture(s32* tex) { ForgetOptionalTexture(tex); }
 
 // Frees the env map textures and render target that LoadEnvironmentMaps made and unbinds the ambient and env maps.
@@ -388,6 +389,7 @@ void UpdateEnvMaps(const ValMatrix* cam, const ValVec3* position, int objects) {
     SetGxAmbientMap(GetGxTexture(gAmbientMapTexture));
 }
 
+// Empty hook between track drawing and the world model queue. Leaves the environment bindings alone.
 void OnEnvMapAfterTrackDraw(void) {}
 
 // Ends the environment map render target only in capture mode 2.
@@ -404,4 +406,5 @@ void DrawEnvMapDebug(void) {
     }
 }
 
+// Unused -autogen_envmap handler. Generates no map, but the parser would still enable direct track entry.
 void SetAutogenEnvMap(const char*) {}

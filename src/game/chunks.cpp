@@ -41,6 +41,7 @@ struct Remap;
 
 // A random tumble: an axis, a speed and its rotation at the current world time (0x34).
 struct Spin {
+    // Leaves spin setup to InitChunkSpins, which assigns an axis and speed to each of six shared spins.
     Spin(void) {}
     ValVec3 axis;  // offset 0x0
     f32 speed;  // offset 0xC
@@ -143,6 +144,7 @@ struct BucketEntry {
 };
 
 struct Bucket {
+    // Starts the shared chunk registry with no occupied slots in its 16-entry array.
     Bucket(void) { count = 0; }
     void Clear(void);
     void Reset(void);
@@ -167,10 +169,13 @@ const char* gChunkProfileCategory = "chunk";
 Spin gChunkSpins[6];
 Bucket gChunkSystems;
 
+// Uses stream zero for the spin axis components, the sign of z and a speed between 3 and 10.
 static inline f32 Rand(f32 lo, f32 hi) { return GetRandomFloatInRange(0, lo, hi); }
 
+// Starts effects setup with an empty chunk registry by clearing its entry count.
 void ClearChunkSystems(void) { gChunkSystems.Clear(); }
 
+// Computes the remaining length for a unit spin axis, first to bound y and then to get the magnitude of z.
 static inline f32 Rest(f32 x, f32 used) { return sqrt(1.0f - Sq(x) - used); }
 
 // Picks gChunkSpins' six random tumbles, each a random unit axis and speed (LoadAllEffects calls it).
@@ -190,8 +195,10 @@ void InitChunkSpins(void) {
     }
 }
 
+// Leaves all six static spin records intact when effects shut down.
 void EndChunkSpins(void) {}
 
+// Drops the list of registered chunk systems at shutdown without calling their individual reset methods.
 void ResetChunkSystemList(void) { gChunkSystems.Reset(); }
 
 // Resets each registered chunk system while keeping the systems in the list.
@@ -317,8 +324,10 @@ int ParseChunkTypeName(const char* name) {
     return 0;
 }
 
+// Makes the bucket empty for new registrations without overwriting the stored entries.
 void Bucket::Clear(void) { count = 0; }
 
+// Stops counting all entries at shutdown without decrementing their references or deleting the systems.
 void Bucket::Reset(void) { count = 0; }
 
 // Matches chunk system names without regard to case over at most
@@ -365,8 +374,10 @@ CarChunks::CarChunks(ValueNode* node, const char* base) {
     count = 0;
 }
 
+// Unloads the car debris models and sets their handles to -1 when the spark effects release the system.
 CarChunks::~CarChunks(void) { FreeModels(); }
 
+// Discards all active car debris during the spark reset while keeping the models and colors ready for new pieces.
 void CarChunks::Reset(void) { count = 0; }
 
 // Steps the chunks, unless the world frame time is 0.
@@ -539,8 +550,10 @@ TerrainChunks::TerrainChunks(ValueNode* node, const char* base, int inst, const 
     count = 0;
 }
 
+// Unloads terrain models and sets handles to -1 on surface system deletion or the last shared emitter release.
 TerrainChunks::~TerrainChunks(void) { FreeModels(); }
 
+// Clears the active terrain pieces on reset, keeping the surface or emitter system and its models loaded.
 void TerrainChunks::Reset(void) { count = 0; }
 
 // Steps the chunks, unless the world frame time is 0.
@@ -693,8 +706,10 @@ WoodChunks::WoodChunks(ValueNode* node, const char* base, int inst, const char* 
     count = 0;
 }
 
+// Unloads the wood models and clears their handles when the final emitter releases the system.
 WoodChunks::~WoodChunks(void) { FreeModels(); }
 
+// Discards all wood pieces but keeps their models. Normal updates drop pieces below age zero or at five seconds.
 void WoodChunks::Reset(void) { count = 0; }
 
 // Steps the chunks, unless the world frame time is 0.

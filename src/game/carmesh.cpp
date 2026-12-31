@@ -60,4 +60,5 @@ CarMesh* LoadCarMesh(const char* name) {
     return mesh;
 }
 
+// Drops a resource reference to the car's flapping-part mesh or the menu model's boneset.
 void ReleaseCarMesh(CarMesh* mesh) { ReleaseResource(mesh); }

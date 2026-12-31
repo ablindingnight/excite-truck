@@ -66,6 +66,7 @@ static f32 FarClip(void) { return 2250.0f; }
 #include "game/caruimod.h"
 
 
+// Treats wheels 0 and 1 as the front pair for preview placement, wheel models and shadows.
 static inline int IsFront(int i) { return i == 0 || i == 1; }
 // CarUIModel::Load and CarUIModel::SetPose treat only wheels 0 and 2 as left.
 static inline int IsLeft(int i) {
@@ -405,7 +406,9 @@ void CarUIModel::DrawEfx(void) {
 
 // A named async resource set shared between car views.
 struct ResourceLoader {
+    // Requests 0x16E360 bytes for a caruimod loader. The asynchronous set rounds the buffer up to 0x16E800.
     ResourceLoader(const char* const name) { set = CreateAsyncResourceSet(0x16E360, name); }
+    // Polls for reuse or removal. States 2 and 3 are busy. State 1 and the default return idle.
     int IsIdle(void) { return GetAsyncResourceSetStatus(set) == 0; }
     // Name of the resource set it holds; empty when free.
     char name[0x20];        // offset 0x0
@@ -783,12 +786,16 @@ CarUIScreen::~CarUIScreen(void) {
     DestroyLoader();
 }
 
+// Unloads any current preview model as the unlock screen starts a fresh reveal.
 void CarUIScreen::UnloadModel(void) { model->Unload(); }
 
+// The unlock screen waits for a loaded model and starts the reveal only if it has not already done so.
 int CarUIScreen::ModelLoaded(void) { return model->loaded; }
 
+// Sets the preview's target color. A fresh load or a zero previous color skips the usual quarter-second fade.
 void CarUIScreen::SetAnim(u32 a) { anim = a; }
 
+// Stores vehicle flag 4 for particles and reflection fog. The main preview uses that fog only without a tint.
 void CarUIScreen::SetShine(u8 a) { shine = a; }
 
 // Asks the view for car name: drops a load in progress and sets pending; Update starts loading it 0.45 s later, or at
@@ -807,8 +814,10 @@ void CarUIScreen::Load(const char* name) {
     }
 }
 
+// Opening the model widget leaves the preview as it is. The screen constructor already initialized it.
 void CarUIScreen::Reset(void) {}
 
+// The widget close hook leaves model and loader cleanup to the preview screen teardown.
 void CarUIScreen::Close(void) {}
 
 // Registers the view in gCarUIScreens (the first one runs LoadCarUIResources(mode)), loads its bg model in a track
@@ -1246,10 +1255,14 @@ void CarUIScreen::Draw(void) {
     SetRenderCamera(&saved);
 }
 
+// Declines every key offered to the model widget so the window can try other controls.
 int CarUIScreen::HandleKey(void) { return 0; }
 
+// Marks the position control active so a track scene or mode 0 preview can frame the car within its rectangle.
 void CarUIState::Enter(void) { active = 1; }
 
+// Stops the camera from using the position control's bounds when the window closes.
 void CarUIState::Exit(void) { active = 0; }
 
+// Draws nothing in the position control. Its rectangle guides the camera and the model widget draws the car.
 void CarUIState::Draw(void) {}
