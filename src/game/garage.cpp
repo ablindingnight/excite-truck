@@ -65,6 +65,7 @@ enum GarageGroup { kGarageGroupContinue = 2 };
 // The car last picked (its id) and its car class, for a list of several cars and for a one-car list. The id starts at
 // 0, which is no car's, so the list opens on its first car; the class starts at 2 (Featherweight) and nothing reads it.
 struct GaragePair {
+    // Sets both picks in each of four pairs to ID 0 and class 2. An unmatched ID selects the first list entry.
     GaragePair(void) { Clear(); }
     // Sets single_car and car to 0 and both class fields to 2.
     void Clear(void) {
@@ -160,8 +161,10 @@ struct StatPanel {
 
 };
 
+// Always returns zero from the vehicle menu poll. A single-car list skips this dialog and goes straight to paint.
 int CarChooseMenuCallback(int* item) { return PollFrontEndSelectionMenu(item); }
 
+// Leaves the paint dialog open on each poll. Its Enter and Escape mappings handle acceptance and backing out.
 int CarChoose2bMenuCallback(int* item) { return PollFrontEndSelectionMenu(item); }
 
 
@@ -236,7 +239,9 @@ public:
     s32 GetCount(void);
     CarEntry* GetEntry(int entry_index);
     void SetSelection(s32 selection, int set);
+    // Provides the selected chassis for the garage model and color list. The tuning shortcut is inactive.
     char* Chassis(void) { return chassis; }
+    // Returns the garage caption buffer, including the star marker when the list has an extreme version.
     char* Name(void) { return name; }
     // Selected paint index of the current vehicle.
     u32 GetSelColor(void) const {
@@ -246,6 +251,7 @@ public:
         }
         return GetVehicleColor(vehicle, 0)->trim;
     }
+    // Reads the slot for an extreme toggle at a whole animation step. The pad never sends random pick key 0x72.
     s32 SelectedCar(void) const { return sel; }  // index of the car shown
     // Shows car `sel` of the list: its name (the extreme version when owned), stats, unlock progress and paint.
     void ShowCar(s32 sel) {
@@ -313,6 +319,7 @@ public:
         : CarSlotList(list, carClassOut, car, panel, ui) {
         gGarageCarPick = this;
     }
+    // Clears the shared car picker pointer when vehicle and color selection ends.
     virtual ~CarPick(void) { gGarageCarPick = 0; }
     virtual int Key(int key);
 };

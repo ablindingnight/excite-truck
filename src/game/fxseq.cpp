@@ -19,6 +19,7 @@ struct FlipBook;
 // One kind of effect a sequence can place.
 class FXElem {
 public:
+    // Unused base destructor for sequence effects. FlipBookElem would release its own book first.
     virtual ~FXElem(void) {}
     virtual int IsValid(void) = 0;
     virtual f32 GetLength(void) = 0;
@@ -40,8 +41,11 @@ public:
         }
         book = NULL;
     }
+    // Unused validity check. The sequence factory would reject a flipbook element with no loaded book.
     virtual int IsValid(void) { return book != NULL; }
+    // Unused flipbook draw from start through end inclusive. Would use time since start and add the node offset.
     virtual void Play(f32 t, const ValVec3* pos) { InterpolateFlipbookFrame(book, t, pos); }
+    // Unused duration lookup for setting a sequence node's end time from its flipbook.
     virtual f32 GetLength(void) { return GetFlipBookDuration(book); }
 
     FlipBook* book;  // offset 0x4
@@ -117,6 +121,7 @@ int FXSeqNode::Init(ValueNode* node) {
     return effect != NULL;
 }
 
+// Unused with the empty expseq.val. Would match seq names case-insensitively in both loader passes.
 static int IsSeqNode(ValueNode* node) { return strcasecmp(node->GetName(), "seq") == 0; }
 
 // The latest end time of its nodes.
@@ -190,6 +195,7 @@ FXSeqNode::~FXSeqNode(void) {
     }
 }
 
+// Unused sequence node constructor. Starts with no element so a failed initialization is safe to clean up.
 FXSeqNode::FXSeqNode(void) { elem = NULL; }
 
 // Unused because expseq.val has no sequences. Would delete the node array and then the sequence.

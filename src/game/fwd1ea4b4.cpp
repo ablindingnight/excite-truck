@@ -8,6 +8,8 @@
 
 
 
+// Creates and resets a state block for each vehicle ID in the race setup map before preload.
 void InitCarStateBlocks(const s32* ids, int n) { InitializeCarStateBlocks(ids, n); }
 
+// Releases the car state array after race unload and clears its pointer, leaving the count unchanged.
 void FreeCarStateBlocks(void) { FreeCarStates(); }

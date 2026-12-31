@@ -56,7 +56,9 @@ public:
         }
         return 0;
     }
+    // Returns the DVD length cached at open for GetFileSize. The append path that would seek there is unused.
     virtual s32 Size(void) { return size; }
+    // Gives FileClose the disc file system responsible for deleting this open file.
     virtual FileSystem* Disk(void) { return disk; }
     // Reads len bytes from the current position through the shared 0x20000 byte buffer: whole 0x20 byte blocks from a
     // 4 byte aligned position, at most 0x20000 a call. The Wii SDK's DVDReadAsyncPrio always returns 1, so there the
@@ -122,14 +124,18 @@ public:
         pos += len;
         return 1;
     }
+    // Reports completion only for DVD status zero. A busy or error status returns false.
     virtual int IsDone(void) { return DVDGetCommandBlockStatus(&info.block) == 0; }
     // Unused because no output file opens. A disc write would call GamePanic and never return.
     virtual s32 Write(const void* src, s32 len) {
         GamePanic("filecd: write not supported (%s)", name);
         return -1;
     }
+    // Unused position query. Would include bytes requested by an asynchronous read even before it finishes.
     virtual s32 Tell(void) { return pos; }
+    // Unused relative seek. Adds the signed offset to the current position and lets Seek check the bounds.
     virtual int Skip(s32 n) { return Seek(pos + n); }
+    // Unused flush operation on a read-only disc file. It submits no DVD command.
     virtual void Flush(void) {}
     static void* operator new(size_t size, const char* tag);
     static void operator delete(void* p);
@@ -151,12 +157,14 @@ public:
         ok = 1;
         OSReport("filecd: started DVD services");
     }
+    // Unused in normal play. Destroying the disc file system would do no extra DVD cleanup.
     virtual ~FileDisk(void) {}
     // Returns null because the disc file system does not support file creation.
     virtual File* Create(const char* name) {
         DebugPrint("filecd: create not supported (%s)", name);
         return NULL;
     }
+    // Tries to open an existing disc file and returns null if the DVD open fails.
     virtual File* Open(const char* name) { return OpenCD(name); }
     // Unused disc hook. Would return null without logging the unsupported request because DebugPrint is silent.
     virtual File* OpenWrite(const char* name) {
@@ -171,7 +179,9 @@ public:
         }
         return NULL;
     }
+    // Deletes the disc file so its destructor closes the DVD handle and its pool slot becomes reusable.
     virtual void Close(File* f) { delete f; }
+    // Unused report route for FilePrintf handle -666. Would pass the supplied text to OSReport as a string.
     virtual void Print(const char* text) { OSReport("%s", text); }
     static void* operator new(size_t size, const char* tag);
     static void operator delete(void* p);
@@ -201,8 +211,10 @@ void* gFileAllocFailReturn;
 u8 gDiscReadBuffer[0x20000];  // read buffer
 FileNode gFileNodes[0x10];
 
+// Uses the static FileDisk buffer for the disc file system, ignoring the allocation size and tag.
 void* FileDisk::operator new(size_t size, const char* tag) { return gFileDiskStorage; }
 
+// Unused in normal play. A delete would leave the disc file system's static storage in place.
 void FileDisk::operator delete(void* p) {}
 
 // File objects come from a fixed table of 16.

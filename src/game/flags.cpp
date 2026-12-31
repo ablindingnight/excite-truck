@@ -12,4 +12,5 @@ void FlagsInit(void) {
     gGameFlags = 0;
 }
 
+// Unreached shutdown hook. Would leave the game flags word unchanged.
 void FlagsShutdown(void) {}

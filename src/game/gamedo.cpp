@@ -52,9 +52,13 @@ struct GameDoSetup : RaceSetup {
 // Keeps the result of one race.
 class ResultListener : public GameListener {
 public:
+    // Empty start callback called once before the retry and restart loops. End copies the standings after each attempt.
     virtual void Begin(void) {}
+    // Copies the latest attempt's standings into the listener, replacing any result from a previous try.
     virtual void End(RaceStandings* r) { result = *r; }
+    // Empty final callback after retries and restarts. Preserves the last standings for the caller.
     virtual void Finish(void) {}
+    // Ends the local race listener's lifetime without extra cleanup, even when no output was requested.
     virtual ~ResultListener(void) {}
 
     RaceStandings result;  // offset 0x4
@@ -251,6 +255,7 @@ void LoadRaceModeEves(const char* name, int headToHead) {
     LoadArcadeEves();
 }
 
+// Starts versus play with career events. Multiplayer handles roll call after event choice, then arcade events reload.
 void StartHeadToHeadMode(void) { LoadRaceModeEves("GameDoHeadToHead", 1); }
 
 // Runs the single-player event with difficulty and skip both set to zero.
@@ -271,6 +276,7 @@ void RunEventByIndex(int index, RaceStandings* out) {
     RunEventAtDefaultDifficulty(track, eve, out);
 }
 
+// Starts a career or challenge event with a results listener at the selected difficulty. Never takes the solo path.
 void RunEventStart(CareerRun* s) { RunSinglePlayerEvent(s->track, s->index, s->out, s->difficulty, 0); }
 
 // Reads the player count of a direct-to-track start; 0 or more than 4 (either sign) is a fatal error.

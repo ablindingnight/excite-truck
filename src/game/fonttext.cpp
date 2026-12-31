@@ -11,6 +11,7 @@
 
 
 struct Font {
+    // Unused bitmap font destructor. Would release the stamp holding its glyph images.
     ~Font(void) { FreeStamp(tex); }
     gxStamp* tex;       // offset 0x0
     s16 glyph[256];     // offset 0x4: stamp frame of each character (negative: not drawn)
@@ -19,6 +20,7 @@ struct Font {
 };
 
 
+// Unused font deletion helper. Styles never fill the bitmap font slot and no RichCaption is created.
 void DeleteFont(Font* f) { delete f; }
 
 // The sum of the advances of the characters; the debug text width when there is no font.
@@ -69,6 +71,7 @@ int GetFontDescentHeight(Font* f) {
     return 0;
 }
 
+// Unused bitmap text metric. Would return the stamp height for a font or the debug text height for null.
 int GetFontTotalHeight(Font* f) { return GetFontAscentHeight(f) + GetFontDescentHeight(f); }
 
 // Formats the text and draws it a character at a time from (x, y). Horizontally flag 2 subtracts the text width from

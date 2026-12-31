@@ -137,6 +137,7 @@ public:
 
 class UniformFabricInst : public TrackInst {
 public:
+    // Unused without a track graph. Would group the uniform fabric object with scene pass 3.
     virtual int DrawPass(void) { return 3; }
     virtual void Update(MList* ctx);
     virtual void Draw(MList* ctx);
@@ -144,6 +145,7 @@ public:
 
 class NonUniformFabricInst : public TrackInst {
 public:
+    // Unused pass selector for the nonuniform flag mesh object. Its scene list would draw it in pass 3.
     virtual int DrawPass(void) { return 3; }
     virtual void Update(MList* ctx);
     virtual void Draw(MList* ctx);
@@ -151,6 +153,7 @@ public:
 
 class FabricTMH : public TrackMod {
 public:
+    // Empty, unused handler draw. Fabric meshes would be drawn through scene instances.
     virtual void Draw(TObj* list) {}
     virtual void Swap(TObj* track_obj);
     virtual void Init(TObj* o);
@@ -212,8 +215,10 @@ void FreeFabricManagers(void) {
     gNonUniformFabricMLO = 0;
 }
 
+// Visits the manual fabric manager after wind updates. Its list stays empty on shipped tracks.
 void UpdateManualFabric(void) { gManualFabricManager->Update(); }
 
+// Unused manual fabric draw. Requires a track graph and a view without fixed near and far planes.
 void DrawManualFabric(void) { gManualFabricManager->Draw(); }
 
 // ObstacleObjDesc::Create adds manual fabric with the track effect node and
@@ -399,6 +404,7 @@ void InitializeFabricAnchors(Fabric* f, int style) {
     f->numAnchors = n;
 }
 
+// Unused fabric anchor constructor. Leaves the attachment points for the style-specific setup to fill.
 Anchor::Anchor(void) {}
 
 
@@ -656,6 +662,7 @@ UniformFabricMan::~UniformFabricMan(void) {
     count = 0;
 }
 
+// Unused scene fabric test. At frame times within FLT_EPSILON of zero, motion stops but visibility still updates.
 static inline BOOL Paused(void) { return FAbs(GetWorldFrameTime()) <= FLT_EPSILON; }
 
 // Steps each uniform fabric under the wind velocity and gravity unless the world is paused, and sets each one's
@@ -844,12 +851,16 @@ void ManualFabricMan::Add(ValueNode* node, const ValMatrix* frame) {
     count++;
 }
 
+// Unused uniform scene update. Would pass the model list to the manager for piece visibility and cloth motion.
 void UniformFabricInst::Update(MList* ctx) { gUniformFabricManager->Update(ctx); }
 
+// Unused draw for uniform fabric. Would draw only visible meshes. All start visible until the first piece check.
 void UniformFabricInst::Draw(MList* ctx) { gUniformFabricManager->Draw(); }
 
+// Unused flag mesh update. Would check visibility even when paused and apply per-vertex forces only when running.
 void NonUniformFabricInst::Update(MList* ctx) { gNonUniformFabricManager->Update(ctx); }
 
+// Unused flag mesh draw. Ignores the list argument and delegates visible nonuniform meshes to their manager.
 void NonUniformFabricInst::Draw(MList* ctx) { gNonUniformFabricManager->Draw(); }
 
 // Fills quad from a track object's fabric data: three corners picked by its indices and a fourth completing the
@@ -914,6 +925,7 @@ void FabricTMH::Swap(TObj* track_obj) {
     SwapBytesN((u8*)d->indices, 12);
 }
 
+// Empty fabric initialization hook for absent track graph objects. Mesh creation belongs to Add.
 void FabricTMH::Init(TObj* o) {}
 
 // Passes the track object and its data to AddFabricMesh with the scene and id.
@@ -921,4 +933,5 @@ void FabricTMH::Add(MList* scene, const TObj* track_obj, s32 id) {
     AddFabricMesh(const_cast<TObj*>(track_obj), track_obj->Data(), scene, id);
 }
 
+// Unused factory for the Fabric track handler. Only a loaded track.grf would request it.
 TrackMod* CreateFabricTMH(void) { return new ("FabricTMH") FabricTMH; }

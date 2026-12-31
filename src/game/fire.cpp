@@ -144,6 +144,7 @@ public:
 
 class GroundFire {
 public:
+    // Unused empty destructor. Fire setup never creates the ground fire controller.
     ~GroundFire(void) {}
     void Reset(void);
     void Update(void);
@@ -168,6 +169,7 @@ struct BoostEntry {
 
 class BoostFireMan {
 public:
+    // Selects a car's boost fire record, which holds the flame points, active flag and linger time.
     BoostEntry* Entry(int i) { return &entries[i]; }
     BoostFireMan(void);
     ~BoostFireMan(void);
@@ -339,6 +341,7 @@ void InitializeTorchFire(void) {
     gZoneGateFire = CreateParticleSystem(&particles, "torch fire", gFireTextureName);
 }
 
+// Empty startup hook. InitializeFireSystems creates the fire managers later.
 void InitFireModule(void) {}
 
 // Makes the engine, backfire, torch and boost fire managers, the torch fire particles only for zone events, and hooks
@@ -463,6 +466,7 @@ void GroundFireStrings(RingFireMan* m) {
     m->emitter = CreateParticleSystem(&e, "ground fire", gFireTextureName);
 }
 
+// Unused ring fire cleanup. Would destroy the particle emitter if a ring manager existed.
 RingFireMan::~RingFireMan(void) { DestroyParticleSystem(emitter); }
 
 // Makes all 4 rings inactive.
@@ -601,6 +605,7 @@ EngineFireMan::EngineFireMan(void) {
     seq = FXSequence::Load("expseq.val");
 }
 
+// Leaves setup to the manager, which starts each entry off and fills arm and spread only when engine settings exist.
 EngineEntry::EngineEntry(void) {}
 
 // Frees the sequence, destroys the particle system and frees the car table.

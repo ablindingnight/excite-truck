@@ -120,6 +120,7 @@ int GetFanCellIndex(int x, int z, int size) {
     return (x - size + 0x200) / (size * 2) + row * (0x400 / (size * 2));
 }
 
+// Empty hook only after fallback height and mask setup. Loading faninfo.fnf skips both the fallback and this call.
 void OnFanVisibilityMasksSet(void) {}
 
 // InitGroundVis sets up the fallback fan cell with an empty item

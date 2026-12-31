@@ -90,8 +90,10 @@ void DrawFlipbookQuad(const ValVec3* center, u32 color, s32 tex, f32 size, f32 u
     EndTexturedDraw();
 }
 
+// Unused flipbook loader test. Matches frame names without regard to case for counting and parsing.
 int IsFlipBookFrameNode(ValueNode* node) { return strcasecmp(node->GetName(), "frame") == 0; }
 
+// Unused without flipbook elements. Recognizes a default node by name regardless of case.
 int IsFlipBookDefaultNode(ValueNode* node) { return strcasecmp(node->GetName(), "default") == 0; }
 
 // Returns node's key read as hex when its text starts with "0x" or "0X", else def (ParseFlipFrameData's "color").
@@ -211,6 +213,7 @@ FlipBook* FindFlipBookByName(const char* name) {
     return 0;
 }
 
+// Unused byte interpolation for flipbook colors and the alpha split between two frames.
 u8 LerpByte(u8 a, u8 b, f32 t) { return a + t * ((f32)b - (f32)a); }
 
 // Unused because expseq.val has no sequences. Would interpolate the four ARGB channels separately.
@@ -303,6 +306,7 @@ FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg) {
     return b;
 }
 
+// Unused flipbook release hook. Drops one reference and frees the frames only when the count reaches zero.
 void ForgetFlipBook(FlipBook* b) { ReleaseFlipBook(b); }
 
 

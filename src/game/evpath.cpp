@@ -1636,5 +1636,6 @@ inline void UnlockBoxHold::Update(void) {
     }
 }
 
+// Consumes keys that reach the unlock box until its hold finishes, then lets the window try other handlers.
 inline int UnlockBoxHold::Key(int key) { return hold.done == 0; }
 

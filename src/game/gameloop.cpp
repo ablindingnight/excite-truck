@@ -192,14 +192,19 @@ s32 gConsecutiveRaces;        // consecutive races
 u8 gVolumeDashFromEscape;
 u8 gHomeButtonWasActive;
 
+// Unused mode 23 draw hook. It submits no overlay graphics.
 void Mode23Draw(void) {}
 
+// Unused mode 23 key handler. Would pass every key on to the common race controls.
 int Mode23Key(int key) { return 0; }
 
+// Unused per-frame hook for mode 23. It changes no race state.
 void Mode23Update(void) {}
 
+// Unused entry hook for mode 23. It initializes no mode data.
 void Mode23Enter(void) {}
 
+// Unused exit hook for mode 23. It has no state to restore when switching modes.
 void Mode23Leave(void) {}
 
 // Unused tune mode. Draws the tune dash, then the race overlay if the dash reported inactive.
@@ -217,8 +222,10 @@ int HandleTuneModeKey(int key) {
     return HandleRaceOverlayKey(key);
 }
 
+// Empty draw hook for the unreachable table entry 6, separate from the similarly named stub at index 3.
 void Mode6Draw(void) {}
 
+// Unused key hook at mode index 6. Always reports the key unhandled.
 int Mode6Key(int key) { return 0; }
 
 // False for the race, escape menu and volume dash modes; the draw of every other mode is bracketed by
@@ -266,6 +273,7 @@ void SetBankVolumesForPause(int x) {
     }
 }
 
+// Resets the race overlays and player displays when the world serial changes during a race.
 void OnWorldResetOverlays(void) { ResetRaceOverlays(); }
 
 // True if cam is in racing_camera_tab.
@@ -720,6 +728,7 @@ void ResetRaceFrameStats(void) {
     lbl_8034F604.y = 0.0f;
 }
 
+// Discards each attempt's loop count before postrace processing. The final iteration counts even if it draws no frame.
 void FinishRaceFrameStats(int frames) {}
 
 // Key 0 steps to the next camera in racing_camera_tab; F1 to F7 and two other keys pick a camera directly.
@@ -772,6 +781,7 @@ int HandleCameraKey(int player, int key, s32* cam) {
     return 0;
 }
 
+// Offers unhandled keys to player one's camera. Pad keys here select no view. Cycling uses a separate path.
 int HandlePlayer1CameraKey(int key, s32* cam) { return HandleCameraKey(0, key, cam); }
 
 // Runs a race: the inner loop repeats while a retry is chosen, then a chosen replay is run, and the outer loop

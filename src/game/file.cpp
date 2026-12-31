@@ -82,6 +82,7 @@ FileSystem* GetFileSystemForPath(const char* path) {
     return gWritableFileSystem;
 }
 
+// Unused editor search helper. The default disc file system supplies no finder for directory scans.
 FileFinder* GetDefaultFileFinder(void) { return GetFileSystem(NULL)->Finder(); }
 
 // The slot for file id; panics on a bad file_id or a slot not in use. The range test lets 16 through, one past the
@@ -170,6 +171,7 @@ void FileClose(int* id) {
     *id = -1;
 }
 
+// Checks the file entry and returns the disc file's original byte length, independent of its read position.
 s32 GetFileSize(int id) { return ValidateFileEntry(id, "file.cpp", 293)->f->Size(); }
 
 void FileReadBytes(int id, void* buf, s32* len);
@@ -205,8 +207,10 @@ void FileReadBytes(int id, void* buf, s32* len) {
     *len = got;
 }
 
+// Submits a DVD stream read at the current offset. Rejection panics. Acceptance advances the position before polling.
 int ReadFileAsync(int id, void* buf, s32 len) { return ValidateFileEntry(id, "file.cpp", 350)->f->ReadAsync(buf, len); }
 
+// Checks whether the disc command for this stream file has returned to status zero.
 int IsFileReadDone(int id) { return ValidateFileEntry(id, "file.cpp", 364)->f->IsDone(); }
 
 // True if all len bytes were read.
@@ -216,6 +220,7 @@ int FileReadExact(int id, void* buf, s32 len) {
     return n == len;
 }
 
+// Sets the disc position from zero through file size inclusive. Out-of-range seeks fail without moving it.
 int FileSeekToPosition(int id, s32 pos) { return ValidateFileEntry(id, "file.cpp", 427)->f->Seek(pos); }
 
 // Checks the file entry and compares Write's result with len. The only file type, FileCD, panics on writes.
@@ -268,6 +273,7 @@ void FileFindClose(s32 handle) {
 
 // C name: still an address name (fn_XXXXXXXX); it can switch once it has a real name.
 extern "C" {
+// Empty hook at track preload, world shutdown and after a mapped window runs. UI setup always selects mode 1.
 void fn_802E3D00(void) {}
 }
 
@@ -295,4 +301,5 @@ int CreateFileFromName(const char* name) {
     return -1;
 }
 
+// Stores a null SD file system during MP3 setup. The factory supplies no file handler.
 void InitSdFileSystem(void) { gSdFileSystem = CreateSdFileSystem(); }

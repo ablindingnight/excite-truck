@@ -69,6 +69,7 @@ public:
     GroupHider(void) {
         gGroupHider = this;
     }
+    // Clears the pointer to the stunt records screen's local group hider on exit.
     virtual ~GroupHider(void) { gGroupHider = 0; }
     virtual void Enter(void);
 

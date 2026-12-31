@@ -49,6 +49,7 @@ void CleanupFenceResources(void) {
     gChainLinkFences = 0;
 }
 
+// Does nothing on the effects tick. The fence chains stay empty without fence events.
 void UpdateFences(void) {}
 
 // Draws each fence with 2 or more posts as a strip: a vertex at every post and one 0.15 above it, u growing by 1 / 5
