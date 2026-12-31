@@ -1,10 +1,19 @@
-// Race flow screens: the per-player "overlay" state machine that picks
-// which screen each viewport shows (intro, pre-race, racing, closure, post-race, results...),
-// creates and destroys those screens, and drives the per-frame draw and key routing. Class names
-// come from the screens' GetName strings.
-// Screens include IntroOverlay, ClosureOverlay and ResultsOverlay.
-// Talks to: gameloop, amaster (race rules), racing, stdoverlay, dashhelper, ovlayout, loading.
-// Overlay screen classes are defined below alongside their per-frame update and draw hooks.
+// Race overlays (made and run here): what each player sees over the 3D view. ChooseOverlays gives each player, each
+// frame, the first of: the intro while car 0 is on the grid (DState mode 1, until "green flag!"); the results once the
+// closure (finish screen) is done; the closure for a finished player (the mode says it stopped; Excite, Freestyle,
+// Crush: also mode 3 = finished, or impaired); else the HUD. The mode (the event's master, amaster.cpp; every type has
+// bit 0x200) draws the intro (stars needed, time limit), its HUD after RacingOverlay's parts (racing.cpp, by the mode's
+// overlay flags; all: heat gauge) and the finish screen, with its Continue prompt. Excite (betarace.cpp): intro also
+// laps; HUD lap, place, WRONG WAY (overlay bit 0x200 + deity flag 4), "Press A to Reset" when stuck (0x400), map, star
+// score, stunts, time; finish: result animation or OUT OF TIME. Tutorials: the same minus intro text, lap, place,
+// score, time. Zone (zone.cpp): map, level, timer, score, gate stars. Freestyle (ringchal.cpp): Reset, map, timer,
+// score, rings. Crush (crushmaster.cpp): radar, kills, time left, kill texts, score. All three end on a results panel.
+// Results (player 0's keys): a lone player first sees the records page (X once its animation ends), then the menu:
+// Next, Retry (preselected if a lone player never got the grade), View Replay. X: EndRaceFromResults fades out to race
+// state 3 (physics runs on); then gameloop.cpp returns (Next), reruns or replays. Never happens (US): RacingOverlay
+// score (gShowScore 0), the plain intro, the closure's HUD, "impaired" text, interlude (editor only), pre-race,
+// post-race, kiosk (never made), times page (no such type), DrawContinue (no caller), stick debug, PA test (never set).
+// Talks to: gameloop, amaster, racing (HUD), awards, replay, physics, stdoverlay, dashhelper, ovlayout, loading.
 #include "game/namedcam.h"
 #include "game/overlay.h"
 #include "game/amaster.h"
@@ -97,8 +106,8 @@ static inline int IsLongIntroMode(void) { return GetPhysicsMode() == kPhysModeLo
 // Reads the cached millisecond timestamp on the replay screen and the current clock otherwise.
 static inline int GetTime(void) { return IsReplayScreenActive() ? gOverlayLastTime : GetMilliseconds(); }
 
-// The closure screen's base: adds the "done" query and the continue prompt. Neither is defined
-// anywhere, so the original link left their vtable slots null.
+// The closure screen's base: adds the "done" query and the continue prompt, both pure here (null slots in the
+// original link); ClosureOverlay defines them.
 class EndOverlay : public GameOverlay {
 public:
     // Adds no setup to the base of the race closure overlay. ClosureOverlay resets its own timers.
@@ -190,7 +199,7 @@ struct OverlayMenuRow {
 
 class ResultsOverlay : public GameOverlay {
 public:
-    // Which page is up: the times, the second page (DrawAwards), the menu.
+    // Which page is up: the times (never), the records page (kPageSecond, DrawAwards), the menu.
     enum Page { kPageNone, kPageTimes, kPageSecond, kPageMenu };
     ResultsOverlay(void);
     virtual ~ResultsOverlay(void);
@@ -342,8 +351,8 @@ static inline RaceInfo* GetRaceInfo(void) { return &gRaceInfoData; }
 RaceInfo* gRaceInfo = GetRaceInfo();
 VolumeHandle* gDashboardVolumeHandle;
 
-// When ReadJoyStatus succeeds for controller 0, queues a 10 by 10 rectangle of colour 0x800000FF at (300 * stick x,
-// 200 * stick y). DrawRaceOverlay calls it when GetControllerConfig() is 3.
+// Unused: (see top) DrawRaceOverlay calls it only when GetControllerConfig() is 3, and only 0 is ever set. Would queue
+// a 10 by 10 rectangle of colour 0x800000FF at (300 * stick x, 200 * stick y) when controller 0 reads.
 static void DrawStickDebug(void) {
     JoyStatus v;
     if (ReadJoyStatus(&v, 0)) {
@@ -458,9 +467,9 @@ void DrawOverlayUiHook(void) {
     }
 }
 
-// Picks every player's next overlay, the first that applies: the interlude (physics flag 0x4000), the pre-race one
-// until it is done, the intro while car 0's mode is 1, and once the closure is done the post-race one until done, then
-// the results. Otherwise each player gets the closure when finished, else their active overlay.
+// Picks every player's next overlay, the first that applies: the interlude (physics flag 0x4000; never), the pre-race
+// one (never made), the intro while car 0's mode is 1, and once the closure is done the post-race one (never made),
+// then the results. Otherwise each player gets the closure when finished, else their active overlay (the arena one).
 void ChooseOverlays(void) {
     int n;
     int i;
@@ -553,8 +562,8 @@ void fn_80005B6C(void) {}
 // Ignores the zero passed between fn_80005B6C and fn_8000545C during race overlay drawing.
 void fn_80005B70(int unk) {}
 
-// With OptPaTest(), compares gRaceInfo->time with the event's "pa_sample_request_t": up to that time it draws
-// "%.1f seconds til grab" (the time to go), then "Please trigger PA" for 2.0f seconds, in DrawPlayerMessageBox.
+// Never draws (see top): OptPaTest() needs a command-line switch. Would draw, up to the event's "pa_sample_request_t"
+// time, "%.1f seconds til grab" (time to go), then "Please trigger PA" for 2.0f seconds (DrawPlayerMessageBox).
 void DrawPaTestPrompt(void) {
     char buf[32];
     f32 t;
@@ -595,8 +604,8 @@ void UpdateOverlayFrameTime(void) {
 // Unused name query for the shared race closure screen.
 inline const char* ClosureOverlay::GetName(void) { return "ClosureOverlay"; }
 
-// When the game mode has a closure that can continue and it is not done, draws the "Continue" button near the bottom
-// right.
+// Unused: (see top) nothing calls it; the modes draw their own continue prompt (DrawContinueOverlay). Would draw
+// "Continue" near the bottom right while the mode's closure can continue and is not done.
 inline void ClosureOverlay::DrawContinue(void) {
     f32 x;
     f32 y;
@@ -611,7 +620,7 @@ inline void ClosureOverlay::DrawContinue(void) {
 // Returns the completion flag that lets overlay selection leave the closure screen.
 inline int ClosureOverlay::IsDone(void) { return done; }
 
-// Shows "Your car is impaired" for the player when the race info's car (gRaceInfo->stats) is impaired.
+// Unused: (see top) Would show "Your car is impaired" when the race info's car (gRaceInfo->stats) is impaired.
 inline void ClosureOverlay::ShowMessage(int player) {
     const char* msg = 0;
     if (gRaceInfo->stats->impaired) {
@@ -639,9 +648,9 @@ inline ResultsOverlay::ResultsOverlay(void) {
     Reset();
 }
 
-// Makes the race overlays: intro (ArenaIntroOverlay for event type bit 0x200), interlude, pre-race (HasArenaPreRace),
-// arena (bit 0x200), replay, a RacingOverlay per player, closure and post-race (HasArenaPostRace); each player's active
-// overlay is the arena one or else their racing one. A kept gResultsOverlay is attached, else a ResultsOverlay is made.
+// Makes the race overlays: intro (ArenaIntroOverlay: every type has bit 0x200), interlude, pre-race (never), arena,
+// replay, a RacingOverlay per player, closure and post-race (never); each player's active overlay is the arena one.
+// gResultsOverlay (a kept results overlay) is never set, so a ResultsOverlay is made.
 void CreateOverlays(void) {
     int arena = (gRaceInfo->event->type >> 9) & 1;
     int n;
@@ -686,8 +695,9 @@ void CreateOverlays(void) {
     gOverlaySet.extraOverlay = 0;
 }
 
-// Notes the choice, pauses the physics and starts the fade-out that ends the race, unless a physics fade is already
-// running.
+// Notes the choice (restart = the View Replay row, retry = Retry), then, unless a fade is already running, starts the
+// fade-out that ends the race. That fade's ResumePhysics replaces this PausePhysics request, so physics runs on under
+// it; only when no fade was started does the pause stand.
 void EndRaceFromResults(bool restart, bool retry) {
     gResultsChoice.restart = restart;
     gResultsChoice.retry = retry;
@@ -695,8 +705,8 @@ void EndRaceFromResults(bool restart, bool retry) {
     FadeOutAndEndRaceIfIdle();
 }
 
-// Until Finished(), draws the player's active overlay unless there is an arena overlay. Once finished, with an arena
-// overlay and a HasClosure game mode, done is whether DrawClosure returns 0; otherwise done is 1 and ShowMessage runs.
+// Every event has the arena overlay and a closure (see top): nothing on the frame it is entered (until Finished()),
+// then done = the mode's DrawClosure returned 0. The HUD branch and the ShowMessage branch never run.
 void ClosureOverlay::Draw(void) {
     if (!Finished()) {
         if (!HasArenaOverlay()) {
@@ -724,14 +734,14 @@ void ArenaIntroOverlay::Draw(void) {
     }
 }
 
-// Clears flags 0x87 and 0x600 of the race info and draws the player's active overlay.
+// Unused: (see top) Would clear flags 0x87 and 0x600 of the race info and draw the player's active overlay.
 void IntroOverlay::Draw(void) {
     gRaceInfoData.flags &= ~0x87;
     gRaceInfoData.flags &= ~0x600;
     gOverlaySet.players[gRaceInfo->player].active->Draw();
 }
 
-// Forwards the key event to the player's active overlay and returns its result.
+// Unused: (see top) Would forward the key event to the player's active overlay and return its result.
 int IntroOverlay::HandleKey(int player, u32 type, int key) {
     return gOverlaySet.players[player].active->HandleKey(player, type, key);
 }
@@ -747,8 +757,8 @@ void ArenaOverlay::Draw(void) {
     DrawArenaOverlay(player);
 }
 
-// With flag 4 set, the racing overlay gets the first chance at a key.
-// Only unhandled type-1000 events reach HandleMasterKey.
+// With flag 4 set the racing overlay would get the first chance at a key, but no mode's overlay flags have 4. So
+// type-1000 events go to HandleMasterKey (the tutorial, then the mode); others return 0.
 int ArenaOverlay::HandleKey(int player, u32 type, int key) {
     if ((gRaceInfo->flags & 4) && gOverlaySet.players[player].racing->HandleKey(player, type, key)) {
         return 1;
@@ -760,7 +770,7 @@ int ArenaOverlay::HandleKey(int player, u32 type, int key) {
 }
 
 // When the wanted page (state) has changed, shows it and notes the start time. Flushes the dash drawing, then draws
-// the page: the menu, the awards, or the times (DrawTimes when DrawArenaTimesPage returns 0).
+// the page: the menu, the records (DrawAwards), or the times (never opens: see top).
 void ResultsOverlay::Draw(void) {
     if (shown != state) {
         shown = state;
@@ -793,9 +803,9 @@ void ResultsOverlay::MoveSelection(int dir) {
     }
 }
 
-// Handles key events of type 1000 and returns 1 for a used 'X'. On the menu page 'X' ends the race (EndRaceFromResults:
-// replay for row 2, retry for row 1) and plays the dash sounds, and Up and Down move the selection with a pulse and a
-// sound; 'X' goes from the times page to the second page, then to the menu once IsAwardRecordAnimationDone().
+// Handles key events of type 1000 and returns 1 for a used 'X'. On the menu 'X' takes the row (EndRaceFromResults:
+// replay for row 2, retry for row 1) and plays the accept sound; Up and Down move the selection with a pulse and the
+// press sound. 'X' on the records page goes to the menu once IsAwardRecordAnimationDone(); the times page never opens.
 int ResultsOverlay::HandleMenuKey(int player, u32 type, int key) {
     int handled = 0;
     int i;
@@ -940,9 +950,9 @@ const f32 kOverlayRestartDelay = 0.05f;
 const f32 kOverlayReplayDelay = 0.1f;
 } // namespace
 
-// Draws a row for each of the first GetRealCarSlotCount() cars in race order, 54 apart from GetDashScreenTop() - 24:
-// sprite 0 of art, then the score (flag 1), the time as seconds:hundredths or "--:--" (flag 2) or else the place with
-// its suffix, then the driver's name.
+// Unused: (see top) the times page never opens; and no code sets DState flags 1 or 2, so the score and time never
+// show. Would draw a row per car in race order, 54 apart from GetDashScreenTop() - 24: sprite 0 of art, the score
+// (flag 1), the time as seconds:hundredths or "--:--" (flag 2) or else the place with its suffix, the driver's name.
 void ResultsOverlay::DrawTimes(void) {
     f32 x0 = GetScreenLeft();
     f32 y0 = GetDashScreenTop() - 24.0f;
@@ -982,7 +992,7 @@ void ResultsOverlay::DrawTimes(void) {
     }
 }
 
-// When the truck has race flag 0x10, draws "Press <reset button> to RESET".
+// Unused: (see top) no KioskDeadDriverOverlay is made. Would draw "Press <reset button> to RESET" on race flag 0x10.
 void KioskDeadDriverOverlay::Draw(void) {
     char buf[0x48];
     if (gRaceInfo->truck->raceFlags & 0x10) {
@@ -1093,7 +1103,7 @@ void ResetOverlaysForReplay(void) {
 
 // Puts the progress, world time and view count in the race info and sets the fixed ResetTransformMatrix camera (z -365)
 // with a 1.4396 fov (0.826 above 2 views); draws the chosen overlays unless the loading screen, a popup or the tutorial
-// draws, then the stick debug (controller config 3), the PA test prompt, the UI hook and the loading fade.
+// draws, then the stick debug and PA test prompt (neither draws), the UI hook (empty) and the loading fade.
 void DrawRaceOverlay(void) {
     ValMatrix cam;
     gRaceInfoData.info = GetRaceProgress();
@@ -1245,8 +1255,8 @@ inline ResultsOverlay::~ResultsOverlay(void) {
     gArtForget(art);
 }
 
-// Resets and picks the first page: the menu with more than one player, else the second page for Excite, Freestyle,
-// Crush and Zone events, else the times. selection is 1 without an earned grade, else 0; gResultsChoice.active is 1.
+// Resets and picks the first page: the menu with more than one player, else the records page for the four event types
+// (else the times; never). selection is 1 (Retry) without an earned grade, else 0 (Next); gResultsChoice.active is 1.
 inline void ResultsOverlay::Enter(void) {
     u32 id;
     Reset();
