@@ -35,30 +35,47 @@
 
 // A tree class (0x60).
 struct TreeClass {
+    // Lowest tree id of the class; -1 until RegisterTreeHit gives it one.
     s32 first;           // offset 0x0
+    // Highest tree id of the class.
     s32 last;            // offset 0x4
+    // "name", set only for a class with a "drop_model"; "???INVALID???" before.
     char name[0x20];     // offset 0x8
+    // Shake when hit, unless "no_wobble" (7 shipped classes set it).
     bool wobble;         // offset 0x28
+    // drop_model's "drop_hit": height above the tree's base where dropped bodies start (5, 10 or 12 on disc).
     f32 dropHit;         // offset 0x2C
+    // The class's treeclass.val node.
     ValueNode* cfg;      // offset 0x30
+    // Bodies made from drop_model, placed at y -1000 and collected by name in TreeHit::Added.
     Body** drops;        // offset 0x34
+    // drop_model's "count".
     s32 maxDrops;        // offset 0x38
+    // Drop bodies collected so far; all are dropped when a tree of the class is hit.
     s32 nDrops;          // offset 0x3C
+    // "efx_event_id1" to 8 (default -1); DestroyTree sends each one that is set.
     s32 events[8];       // offset 0x40
 };
 
 // A wobbling tree (0x48).
 struct Shake {
     Shake(void) {}
+    // Tree id the shake is for; EndTreeShake puts tree back in gTreesById there.
     s32 index;   // offset 0x0
+    // The shaking tree's matrix, out of gTreesById until the shake ends; null for a free slot.
     ValMatrix* tree;  // offset 0x4
+    // The tree's matrix before the shake, put back when it ends.
     ValMatrix mtx;    // offset 0x8
+    // Always x (1, 0, 0): the tilt axis.
     RVec3 axis;   // offset 0x38
+    // gTreeShakeTime at the hit; the shake lasts 2 s.
     f32 start;   // offset 0x44
 };
 
 struct LastHit {
+    // Tree id the car hit last; that tree shakes or drops again only 8 s after the car's latest hit on it.
     s32 id;    // offset 0x0
+    // gTreeShakeTime of that hit; -1000 after ResetTreeHits.
     f32 time;  // offset 0x4
 };
 

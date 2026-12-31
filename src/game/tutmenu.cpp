@@ -23,7 +23,9 @@ struct TutorialChoice {
         index = -1;
         slot = -1;
     }
+    // Menu index to highlight: the last one saved, else the current lesson set on a new slot or after a run moves it.
     int index;
+    // The identity slot the index belongs to; on another slot the index restarts at the current lesson set.
     int slot;
 };
 

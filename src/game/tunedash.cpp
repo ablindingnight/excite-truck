@@ -26,11 +26,16 @@
 
 // A tweakable value: a float stepped between min and max, or an on/off switch.
 struct TuneItem {
+    // Unused: the label; only the tune dash (game mode 19, never selected) shows the items.
     const char* name;  // offset 0x0
     int type;          // offset 0x4, 1 = float, 0 = switch
+    // Unused: points to the tuned variable, an f32 for a float item or a byte flag for a switch; the keys set it.
     void* value;       // offset 0x8
+    // Unused: lower limit for a float item.
     f32 min;           // offset 0xC
+    // Unused: upper limit for a float item.
     f32 max;           // offset 0x10
+    // Unused: change per key press.
     f32 step;          // offset 0x14
 };
 

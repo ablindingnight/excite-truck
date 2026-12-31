@@ -14,19 +14,29 @@
 #include "game/vec3_inl.h"
 
 struct SkidQuad {
+    // Streak vector from each point: the precipitation velocity passed to BeginPrecipStrip.
     ValVec3 dir;  // offset 0x0
+    // Half the streak width: 0.025 or 0.0075 for precip.cpp's two callers.
     f32 half;   // offset 0xC
 };
 
 // The spline ribbon: the previous edge points, tangent and alpha.
 struct SkidSpline {
+    // The previous edge's first point (p - side); its camera distance sets the subdivisions.
     ValVec3 p0;     // offset 0x0
+    // The previous edge's second point (p + side).
     ValVec3 p1;     // offset 0xC
+    // The previous edge's tangent, for the Hermite curve to the next edge.
     ValVec3 tan;    // offset 0x18
+    // The previous edge's alpha, 0 to 1; the curve blends it to the new one.
     f32 alpha;    // offset 0x24
+    // Edges added since InitSkidSpline; the first edge draws nothing.
     s32 count;    // offset 0x28
+    // Edge limit: the skid's total (skid.cpp:138); passing it is fatal.
     s32 max;      // offset 0x2C
+    // Most pieces per span: the argument + 1, 5 from skid.cpp.
     s32 subdiv;   // offset 0x30
+    // Pieces lost per unit of camera distance (0.075 * the view aspect scale); at least 1 is kept.
     f32 scale;    // offset 0x34
 };
 

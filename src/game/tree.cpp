@@ -114,16 +114,22 @@ struct TreeSet {
 struct TCyl {
     // Midpoint of "cyl_p1" and "cyl_p2" in the model's space.
     RVec3 center;  // offset 0x0
+    // Unit direction from "cyl_p2" to "cyl_p1", in the model's space.
     RVec3 axis;    // offset 0xC
+    // Half the distance from cyl_p1 to cyl_p2; the run solid adds 2.5.
     f32 half;     // offset 0x18
+    // "rad": trunk radius before the tree's scale; the run solid adds 7.5.
     f32 rad;      // offset 0x1C
 };
 
 // Each tree type has a near model and a far model.
 struct TreeModel {
     ModelInfo* model;
+    // The model's first primitive, drawn for every tree of the type.
     MPrim* prim;
+    // The model's texture (GetTreeTexture), forgotten on Release.
     s32 texture;
+    // Triangles in prim; a far model must have at most 10 to be drawn as billboards.
     s32 tris;
 
     void Load(const char* name);
@@ -137,36 +143,53 @@ struct TreeModel {
 
 // A tree type (0x60).
 struct TreeType {
+    // "name": the treelist.trl entry this type takes its trees from.
     const char* name;  // offset 0x0
+    // "tree_shadow" child; with one, the type's trees get shadows.
     ValueNode* shadow; // offset 0x4
+    // "near_model": drawn as models in the set's frames cells (DrawTreeModels).
     TreeModel near;      // offset 0x8
+    // "far_model": drawn as camera-facing billboards.
     TreeModel far;       // offset 0x18
+    // Index into treehit.cpp's tree classes (InitializeTreeClass).
     s32 cls;           // offset 0x28
+    // "surf_type" (default "tree", 115) for the trunk solid; tree_fragile (116) types get no run solid.
     s32 surf;          // offset 0x2C
+    // "tree_run" (default 1): adds the wider surface-1003 solid; one shipped type turns it off.
     u8 run;            // offset 0x30
     TCyl cyl;          // offset 0x34
+    // "base_rad": the tree sinks by it times the ground normal's horizontal length.
     f32 baseRad;       // offset 0x54
+    // Null when treelist.trl has no entry for the type.
     TreeSet* set;      // offset 0x58
+    // "sway_radius" (default 0; no shipped file sets it); never read.
     f32 sway;          // offset 0x5C
 };
 
 struct TListEntry {
     char name[0x20];             // offset 0x0
+    // Placed trees ("frame_list" copy), byte-swapped at load.
     TFileArray<TreeRec> list;    // offset 0x20
+    // Cells for the model pass (TreeSet::frames).
     TFileArray<TCell> frames;    // offset 0x28
+    // Cells for the billboard pass (TreeSet::near).
     TFileArray<TCell> near;      // offset 0x30
 };
 
 struct TListFile {
     u32 n;               // offset 0x0
+    // n entries, rebased from a file offset at load.
     TListEntry* entries; // offset 0x4
 };
 
 struct TRot {
     f32 x;      // offset 0x0
     f32 z;      // offset 0x4
+    // Facing: the stored z axis's x, z, normalized.
     f32 dx;     // offset 0x8
+    // Facing: the stored z axis's z, normalized with dx.
     f32 dz;     // offset 0xC
+    // Length of the stored z axis; scales the model and its solids.
     f32 scale;  // offset 0x10
 };
 

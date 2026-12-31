@@ -141,7 +141,9 @@ int GetTutorialLevelInEvent(void);
 
 // A help page: its text and its optional overlay layout.
 struct HelpPage {
+    // "desc<n>" text of the challenge node, shown in a popup at Start.
     const char* desc;  // offset 0x0
+    // The overlay command tutcmd.val holds under the node's "lyt<n>" name, or null.
     IOverlayCmd* lyt;   // offset 0x4
 };
 
@@ -165,19 +167,29 @@ struct TutorialToken {
             SetZoneLiteFreeLaps(1);
         }
     }
+    // Unused: a point token's place (nothing makes one); Place still snaps it to the ground.
     ValVec3 pos;      // offset 0x0
+    // The line's two ground points, drawn as a light wall when pillars are on.
     RVec3 ends[2];  // offset 0xC
+    // Middle of the line (x, z), handed to the lap banner.
     V2 mid;      // offset 0x24
+    // Unit normal of the line (x, z): a crossing counts when the car moves along it (dot over 0.1).
     V2 dir;      // offset 0x2C
+    // The "end" bound, freed at Shutdown; every token has one, so the point branch never runs.
     Bound* path;    // offset 0x34
+    // Unused: never set; Place adds it to pos, which only point tokens use.
     f32 bob;        // offset 0x38
+    // Armed until a car crosses or collects it.
     u8 active;      // offset 0x3C
+    // Per car: inside the bound last update, so a crossing counts once per entry.
     u8 crossed[kRaceCarSlots];  // offset 0x3D
 };
 
 // A challenge required stunt: type and minimum rank.
 struct StuntReq {
+    // nice_landing, turbo_jump, pow_item, morph_trigger are 0x10-0x13, else FindStuntTypeByName.
     s32 type;  // offset 0x0
+    // "rank": the least rank the stunt must score.
     s32 rank;  // offset 0x4
     u8 done;   // offset 0x8
 };
@@ -281,9 +293,13 @@ public:
     virtual const char* Title(void) { return node->GetString("title", ""); }
     virtual int TimedOut(void) = 0;  // 0x64
 
+    // The challenge's node: its title, desc<n> pages and settings.
     ValueNode* node;           // offset 0x4
+    // 0 while running, 1 passed, 2 crashed, 3 out of time, 4 reached the end without every stunt.
     s32 result;                // offset 0x8
+    // gPhysicsTime when the result came; -1000 at Start.
     f32 resultTime;            // offset 0xC
+    // Set by the first SetResult; later results are ignored until Start.
     u8 resultSet;              // offset 0x10
     f32 startSpeed[kRaceCarSlots];  // offset 0x14
     FixedSimpleArray<HelpPage, 8> pages;  // offset 0x34
