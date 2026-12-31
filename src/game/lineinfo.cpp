@@ -26,11 +26,13 @@ struct LineCacheEntry {
 };
 
 struct LineCache {
+    // Starts the shared eight-entry line info cache empty. CacheAdd increases the count on insertion.
     LineCache(void) { count = 0; }
     LineCacheEntry e[8];
     s32 count;  // offset 0x240
 };
 
+// Tests the two stored line names for exact case-sensitive equality after the lookup name is copied to 64 bytes.
 static inline bool StrEq(const char* a, const char* b) { return strcmp(a, b) == 0; }
 
 LineCache gLineInfoCache;
@@ -90,6 +92,7 @@ LineInfo* CreateLineInfo(ValueNode* node, const char* name) {
     return li;
 }
 
+// Sets the five lookahead defaults for a new line info record when lineinfo.val is absent.
 void LineParamsReset(LineParams* params) { InitializeLineParams(params); }
 
 // Makes a line info with the default values and no exceptions.
@@ -103,8 +106,10 @@ LineInfo* CreateLineInfoStruct(const char* name) {
 
 // C name: still address names (fn_XXXXXXXX); they can switch once they have real names.
 extern "C" {
+// First empty hook after loading or creating line info. It leaves the record untouched for fn_8013BFE4.
 void fn_8013BFE0(LineInfo* li) {}
 
+// Second empty hook. LoadLineInfo returns the same record for caching after this call.
 void fn_8013BFE4(LineInfo* li) {}
 }
 

@@ -66,10 +66,13 @@ void AllocMassLists(int n) {
     lbl_8055E7A8 = 1;
 }
 
+// Leaves cross-contact storage alone at allocation. AddMassListCar zeroes the set for each car it adds.
 CrossSet::CrossSet(void) {}
 
+// Leaves contact storage alone until AddMassListCar clears it and sets the control, brake and wheel speed vectors.
 ContactSet::ContactSet(void) {}
 
+// Leaves mass storage alone until AddMassListCar clears it and sets the initial pose and motion.
 MassSet::MassSet(void) {}
 
 // Deletes the five per-car lists AllocMassLists made and zeroes the counts (ShutdownCarBodyModule, ShutdownMinWorld).
@@ -113,6 +116,7 @@ void AddMassListCar(void) {
     ApplyCarSetupToPhysics(car, &out);
 }
 
+// Clears the setup and fills the default vehicle physics values before they are applied to a car.
 void InitCarPhysicsParams(CarSetup* out) { InitializeVehiclePhysicsParams(out); }
 
 #define DEG(d) ((d) * 3.141592653589793 / 180.0)
@@ -270,8 +274,10 @@ void GetMassListWheelPos(int car, int i, ValVec3* out) {
     out->Set(p->x, p->y, p->z);
 }
 
+// Gives the caller the car's contact set, including wheel ground points and normals, without copying it.
 void GetCarContactSet(int car, ContactSet** out) { *out = &gContactSetLists[car]; }
 
+// Returns a pointer to the car's cross-contact data, including wheel anchors and mutable wheel radii.
 void GetMassListCx(int car, CrossSet** out) { *out = &gCrossContactLists[car]; }
 
 // Post-update contact blending and solver passes.
@@ -324,6 +330,7 @@ static inline void GetGroundPointOrDefault(ValVec3* point, ValVec3* normal, s16*
     }
 }
 
+// Copies just X, Y and Z for the position, up vector and wheel points in CarPostUpdate.
 static inline void CopyMassVectorXYZ(ValVec3* out, const ValVec3* in) { out->Set(in->x, in->y, in->z); }
 
 // Car post-update for one car: runs the contact solver on a scratch copy of its tables, keeps the
@@ -377,6 +384,8 @@ void PostUpdateAllCars(void) {
     }
 }
 
+// Empty post-step hook. PostUpdateAllCars runs the per-car integration separately.
 void MassListPostStep(void) {}
 
+// Stores the car's stuck flag. A nonzero value suppresses mass and contact copyback after integration.
 void SetMassListFlag(int car, u8 on) { gMassListFlags[car] = on; }

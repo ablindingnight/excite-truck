@@ -16,6 +16,7 @@ void ResetAllPlayerTires(void) {
     }
 }
 
+// Empty hook after CarSetupEnd in race shutdown. The normal front end never reaches that teardown.
 void LightSetEnd(void) {}
 
 // Resets gPlayerTires[i] to its defaults, no name and four equal presets (ResetAllPlayerTires, HybridDriver::Connect).

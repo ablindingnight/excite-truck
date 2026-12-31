@@ -209,8 +209,10 @@ void NameChooser::Exit(void) {
     font = 0;
 }
 
+// Adds no cleanup when the name dialog deletes its chooser. Exit releases the selector image and font.
 NameChooser::~NameChooser(void) {}
 
+// Unused property callback. Would mark the attached widget dirty, but the chooser watches no values.
 void NameChooser::Changed(int key, void* value) { MarkDirty(); }
 
 // Draw the key grid (table capacity 5 rows of 16; the data has up to 10 keys a row) (each key 32 units wide per unit
@@ -372,6 +374,7 @@ void NameChooser::Backspace(void) {
     AppendUnderscoreIfNeeded(buf, max);
 }
 
+// Toggles which character in each paired key label is drawn and entered.
 void NameChooser::Caps(void) { caps = !caps; }
 
 // Arrows move the selection and Enter accepts; Escape deletes a letter, or returns 0 (unhandled) when the name is
@@ -405,6 +408,7 @@ int NameChooser::Key(int key) {
     return 1;
 }
 
+// Reports whether Done was accepted with more than the cursor in the buffer. The dialog poll reads this flag.
 int NameChooser::IsDone(void) { return done; }
 
 // Length of the name without the cursor.

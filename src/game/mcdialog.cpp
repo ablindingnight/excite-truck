@@ -36,6 +36,7 @@ void (*gMemCardDialogPoll)(void);  // called every poll
 u8 gMemCardRemoved;          // the card was removed
 s32 gMemCardStatusCloseTime;         // when the status box closes
 
+// Unused legacy card dialogs share the mem3line.lyt layout name. Their callback setters do nothing.
 const char* GetMemoryLayoutFile(void) { return "mem3line.lyt"; }
 
 void saving_dialog_exit(struct Window*);
@@ -231,6 +232,7 @@ void UpdateMemDialogLines(void) {
     }
 }
 
+// Unused status poll. Returns true strictly after the 100 ms deadline without writing a result.
 int IsMemCardMessageDone(int* result) { return gMemCardStatusCloseTime < GetMilliseconds(); }
 
 // Shows the mem3line.lyt box "Settings are corrupt" with "A - Continue"; kKeyEnter closes it, as does
@@ -389,8 +391,10 @@ int ShowOverwriteSaveDialog(void) {
     return ShowCardPrompt(overwrite, savedGame, willOverwrite, previous, blank, blank2, saveText, dontSave);
 }
 
+// Unused save menu exit hook. Ignores the window and leaves list cleanup to InitializeSaveMenu.
 void saving_dialog_exit(struct Window*) {}
 
+// Unused save menu entry hook. InitializeSaveMenu sets the spinner deadline before opening the dialog.
 void saving_dialog_enter(void) {}
 
 // Poll of InitializeSaveMenu's dialog: from gSaveSpinnerPollTime steps gSaveSpinnerTask until Done, then returns 1
@@ -448,6 +452,7 @@ void McDialogStrippedImages(void) {
     DebugPrint("*uibig.res/mc_full.img");
 }
 
+// Unused Escape callback for the legacy card prompts. Returns the confirmation dialog result with no poll.
 int ConfirmDontEverSave(int) { return ShowYesNoDialogWithPoll("Don't Ever Save", "Are you sure?", 0); }
 
 // Stripped from ET; only its string remains.

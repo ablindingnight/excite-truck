@@ -19,6 +19,7 @@ void exit(int code);
 
 int gLogFile = -1;
 
+// Discards the message, arguments and prefix. GamePanic still calls Abend after the silent log call.
 void DebugVPrint(const char* fmt, va_list args, const char* prefix) {}
 
 

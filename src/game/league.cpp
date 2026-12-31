@@ -68,8 +68,10 @@ void LoadCarDimensions(void) {
     FreeValueTable(table);
 }
 
+// Selects each of the four leagues during setup, then leaves league zero selected.
 void SetCurrentLeagueIndex(s32 i) { gCurrentLeagueIndex = i; }
 
+// Restores the unset index -1 after each league's dimensions load. GetActiveLeague panics on that value.
 void ResetLeagueIndex(void) { gCurrentLeagueIndex = -1; }
 
 // Creates the four leagues, loads each one's car dimensions, sets every player controller entry to 4, and leaves
@@ -101,6 +103,7 @@ void FreeLeagues(void) {
     gLeaguesInitialized = 0;
 }
 
+// Returns the index left at zero by setup. The bonus calculation forwards it to a stub that returns zero.
 s32 GetLeagueIndex(void) { return gCurrentLeagueIndex; }
 
 // League i, or the current league when i is -1.
@@ -111,14 +114,19 @@ League* GetLeague(s32 i) {
     return gLeagues[i];
 }
 
+// Reads the driver system's player count, separate from the number of cars in a race.
 int LeagueGetPlayerCount(void) { return GetNumPlayers(); }
 
+// Replaces the driver system's player count without initializing slots or checking the range.
 void LeagueSetPlayerCount(int n) { SetNumPlayers(n); }
 
+// Unused direct and demo setup. The first argument is a driver ID and the second is the destination player slot.
 void AssignPlayerDriver(s32 player, int driver) { SetPlayerDriver(player, driver); }
 
+// Resets one driver slot to its numbered player defaults and clears its look validity without changing the count.
 void LeagueClearPlayer(int player) { ClearPlayer(player); }
 
+// Ignores player and stores driver in the slot indexed by driver, even when a different pad was supplied.
 void SetPlayerController(int player, int driver) { gPlayerControllers[driver] = driver; }
 
 // The index of the first player whose controller entry equals driver; -1 if none does.
@@ -132,6 +140,7 @@ int FindDriverIndex(int driver) {
     return -1;
 }
 
+// Reads the slot directly. Setup writes 4 to each entry and controller assignment writes the slot's own index.
 s32 GetPlayerController(int player) { return gPlayerControllers[player]; }
 
 // Sets each of the 4 controller entries to its own index.

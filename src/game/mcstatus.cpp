@@ -50,8 +50,11 @@ public:
         accept = 1;
         vertical = 1;
     }
+    // Adds no cleanup when the local choice control goes out of scope after a layout-based card dialog.
     virtual ~McChoiceState(void) {}
+    // Requests menu index zero on entry because accept stays set. Menu setup also selects the configured index.
     virtual void Enter(void) { UISetMenuIndex(accept == 0); }
+    // Unused slot. Would switch choice navigation to left and right. A custom layout clears vertical directly.
     virtual void Unfocus(void) { vertical = 0; }  // 0x60
     // Memory card key handler for UICustom. The dialog orientation selects
     // which pair of arrows moves between the two choices.
@@ -372,6 +375,7 @@ public:
         FinishRenderFrame();
         FinishVideoFrame();
     }
+    // Empty destructor for the manager's fallback background. Close releases its images and fonts.
     virtual ~MemCardDialogBg(void) {}
 
     gArtSet* image;   // offset 0x4
@@ -475,6 +479,7 @@ public:
         SkipWindowCloseSound();
         UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     }
+    // Clears the manager pointer used by dialog polls at static teardown, beyond the normal menu loop.
     virtual ~MemCardDialogMgr(void) { gMemCardDialogMgr = 0; }
 
     MemCardDialogBg bg;  // offset 0x4
@@ -507,8 +512,10 @@ int PollMemCardStatus(int*) {
     return 0;
 }
 
+// Registers the static dialog manager as the NAND host before the memory card system is prepared.
 void InstallMemCardDialogs(void) { SetNandDialogHost(&gMemCardDialogs); }
 
+// Clears the NAND host without destroying the manager. The normal menu loop never reaches this shutdown call.
 void RemoveMemCardDialogs(void) { SetNandDialogHost(0); }
 
 // Open callback of MemCardDialogMgr::Run's dialog: shows a UI group for each of cfg's choices, disables and hides the

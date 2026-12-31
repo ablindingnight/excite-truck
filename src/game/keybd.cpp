@@ -25,6 +25,7 @@ u8 gKeysHeld[0x100];  // keys held
 
 void PollKeyboardInput(void);
 
+// Empty hook after KeyboardInit clears the queue and disables the keyboard channel.
 void OnKeyboardInit(void) {}
 
 // Clears the time of the last key and the key queue, and sets the keyboard channel to none (-1).
@@ -35,6 +36,7 @@ void KeyboardInit(void) {
     OnKeyboardInit();
 }
 
+// Unused shutdown reset. The first channel already stays at -1, so keyboard polling skips its input branch.
 void ResetKeyboardChannel(void) { gKeyboardChannel[0] = -1; }
 
 // Takes the oldest queued key (0 if none) and returns its code, the low 12 bits; the top 4 bits are the channel (see

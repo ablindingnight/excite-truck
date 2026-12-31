@@ -27,6 +27,7 @@ u8 gLayerWeightsFixed;        // weights fixed (one layer everywhere)
 s32 gLayerWeightTextureHandles[6];    // weight texture handles
 GXTex* gGroundWeightTextures[6];  // weight textures
 
+// Returns -2 for a missing layer map. The six-map loader treats that result as fatal.
 s32 LoadWeightTexture(const char* name) { return LoadOptionalTexture(name); }
 
 // Passes any handle other than -2 to gxForgetTexture and replaces it with -2.
@@ -40,6 +41,7 @@ void ReleaseTextureHandle(s32* handle) {
 // World x and z (-512 to 511) map to weight map pixels 0 to 511, two world units to a pixel; z is flipped.
 short WorldToWeightPixelX(short x) { return (x + 512) / 2; }
 
+// Maps world Z to a flipped weight texture row by halving Z plus 512 before subtracting from 511. No clamp.
 short WorldZToWeightMapY(short z) { return 511 - (z + 512) / 2; }
 
 // Writes the new weight of each layer that changed at this position into its texture.
@@ -168,6 +170,7 @@ void CheckWeightSum(const u8* w, int adj) {
     }
 }
 
+// Unused terrain painting path. Copies the upper four bits into both nibbles before summing layer weights.
 u8 RepeatHighNibble(u8 v) { return (v & 0xF0) | (v >> 4); }
 
 // Repeats each weight's high nibble in its low nibble. If the sum is not 255, the difference goes to
@@ -254,4 +257,5 @@ int PaintLayerWeight(short x, short z, int layer, u8 value, f32 strength) {
     return done;
 }
 
+// Returns the indexed layer's weight map handle. Ground drawing normally binds it to texture slot 3.
 s32 GetWeightTexture(int i) { return gLayerWeightTextureHandles[i]; }

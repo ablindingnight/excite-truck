@@ -652,6 +652,7 @@ void ResetSystem(int mode) {
     }
 }
 
+// Panics with the exit code after the callbacks run. A resource set load failure supplies code 2.
 void PlatExitProcess(int code) { GamePanic("PlatExitProcess(%d)", code); }
 
 // The indirect-texture matrix, then the texture matrix (16-byte aligned).

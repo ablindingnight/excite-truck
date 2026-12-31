@@ -643,6 +643,7 @@ void LoadingFinish(void) {
     gLoadingState = kLoadingDone;
 }
 
+// Empty hook after the loading text frame finishes on return from a race.
 void LoadingNop(void) {}
 
 // Draws the localized loading text with color 0xFFFFFFFF and no background.

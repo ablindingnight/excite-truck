@@ -218,6 +218,7 @@ int MemCardSystemSave(void) {
     return r;
 }
 
+// Returns whether the save task accepted the packed game data. The NAND write can still fail later.
 int SaveMemCard(void) { return MemCardSystemSave(); }
 
 // Empty in the game. Called at start-up (app) and before MemCardSystemLoad (mmain, profile).

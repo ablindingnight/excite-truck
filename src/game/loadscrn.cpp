@@ -31,6 +31,7 @@ public:
         duration = 1000;
         volume = GetMenuMusicVolume();
     }
+    // Adds no cleanup at dialog scope exit. Exit stops loading and music and restores the saved volume.
     virtual ~LoadScreenState(void) {}
     // Waits for race.res, starts loading the event at the chosen difficulty and records the fade start time.
     virtual void Enter(void) {

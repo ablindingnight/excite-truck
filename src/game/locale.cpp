@@ -211,6 +211,7 @@ const char* LookupLocalizedString(const char* key) {
     return 0;
 }
 
+// Resolves the startup language placeholder using the configured index, without testing which file is loaded.
 const char* GetLanguageResName(void) { return gLanguages[gLanguageIndex].res; }
 
 // Loads the language file, takes the custom units as the system ones and uses a comma as the separator for metric
@@ -321,6 +322,7 @@ void FormatDistanceValue(char* buf, s32 size, int mode, f32 value) {
     FormatUnitValueWithSuffix(buf, size, &gCurrentUnits.sys.s_dist, mode, value);
 }
 
+// Forwards to the comma formatter and returns its leading control byte pointer. The formatter ignores size.
 char* FormatIntegerBuffer(char* buf, s32 size, s32 value) { return FormatIntegerWithCommas(buf, size, value); }
 
 // A score of 1000 or more gives the "Locale:OUT_OF_BOUNDS_SCORE" string; any other the number with commas.
@@ -333,6 +335,7 @@ void FormatOutOfBoundsScore(char* buf, s32 size, s32 value) {
 }
 
 
+// Formats race seconds through tenths with digit escapes. The -FLT_MAX sentinel selects the empty time text.
 void FormatRaceTime(char* buf, s32 size, f32 secs) { FormatTime(buf, size, 3, secs); }
 
 // Formats a time (-FLT_MAX gives the "empty time" string). fields 0 to 4 gives hours, minutes, seconds, tenths and
@@ -478,8 +481,10 @@ const char* GetLocalizedString(const char* key) {
     return s ? s : "???";
 }
 
+// Looks up a key without regard to case. A null result ends the loading tip count.
 const char* LocaleLookupString(const char* key) { return LookupLocalizedString(key); }
 
+// Looks up countdown text and substitutes three question marks for a missing key.
 const char* LocaleGetString(const char* key) { return GetLocalizedString(key); }
 
 // Unused because layout saves cannot create a file. Would call GamePanic before copying text back.
@@ -496,6 +501,7 @@ LocString::LocString(const char* k) {
     version = ~gLocaleVersion;
 }
 
+// Advances the language version after unloading and before trying to load the replacement resource set.
 void BumpLocaleVersion(void) { gLocaleVersion++; }
 
 // Refreshes text for LocString, falling back to the key and updating the version only on a successful lookup.

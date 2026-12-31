@@ -15,8 +15,11 @@
 
 
 struct LSeg {
+    // Unused default constructor. The gate bar always supplies both endpoints.
     LSeg(void) {}
+    // Copies both gate endpoints so raising and extending the bar leaves the caller's points unchanged.
     LSeg(const ValVec3* p, const ValVec3* q) : a(*p), b(*q) {}
+    // Measures the leveled span to extend bars shorter than 16 units and to scale the height after any extension.
     f32 Length(void) const { return PSVECDistance(&a, &b); }
     // Unused setter. Copies the two positions into a and b. The gate uses the two-pointer constructor.
     void Set(const ValVec3* p, const ValVec3* q) {

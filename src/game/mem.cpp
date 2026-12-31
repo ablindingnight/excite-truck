@@ -50,6 +50,7 @@ namespace {
 
 class Allocator {
 public:
+    // Empty allocator base constructor. The two StackHeap objects receive their arena bounds later in Init.
     Allocator(void) {}
     virtual void Init(void* base, u32 size) = 0;                   // 0x8
     virtual void Shutdown(void) = 0;                               // 0xC
@@ -71,18 +72,26 @@ public:
 class LightStack : public Allocator {
 public:
     u8* Top(void);
+    // Unused light stack. Collapse tests this signed byte count before looking for a freed block at the top.
     s32 Used(void) const { return used; }
     virtual void Init(void* base, u32 size);
     virtual void Shutdown(void);
     virtual void* Alloc(s32 size, const char* name, int type);
     virtual void Free(void* p, int type);
     virtual void* Avail(u32 size);
+    // Unused light stack range test. Includes the base and excludes the end of the full arena.
     virtual int Contains(void* p) { return (u8*)p >= base && (u8*)p < base + size; }
+    // Unused virtual query for the light stack's byte count, including block headers, tails and alignment.
     virtual u32 GetUsed(void) { return used; }
+    // Unused light stack query. Subtracts the top offset from capacity, so buried freed blocks still count as used.
     virtual u32 GetFree(void) { return size - used; }
+    // Unused virtual query for the full light stack capacity supplied at initialization.
     virtual u32 GetSize(void) { return size; }
+    // Unused empty verification slot. The block cookie walk belongs to StackHeap.
     virtual void Verify(void) {}
+    // Unused light stack slot at 0x30. It takes no arguments and makes no changes.
     virtual void vf30(void) {}
+    // Unused light stack slot at 0x34. It returns without touching the allocator.
     virtual void vf34(void) {}
     virtual void Dump(int flags);
     virtual void Align(s32 align);
@@ -103,12 +112,18 @@ public:
     virtual void* Alloc(s32 size, const char* name, int type);
     virtual void Free(void* p, int type);
     virtual void* Avail(u32 size);
+    // Tests the full half-open arena range. MemFree checks MEM1 and sends every other pointer it handles to MEM2.
     virtual int Contains(void* p) { return (u8*)p >= base && (u8*)p < base + size; }
+    // Unused virtual query for bytes up to the heap top. GetHeapUsedBytes reads the field directly.
     virtual u32 GetUsed(void) { return used; }
+    // Unused virtual query for capacity above the heap top. It does not deduct the next block's overhead.
     virtual u32 GetFree(void) { return size - used; }
+    // Unused virtual query for the arena's original byte capacity, independent of the current heap top.
     virtual u32 GetSize(void) { return size; }
     virtual void Verify(void);
+    // Unused StackHeap slot at 0x30. The empty body leaves the heap untouched.
     virtual void vf30(void) {}
+    // Unused StackHeap slot at 0x34. It performs no work before returning.
     virtual void vf34(void) {}
     virtual void Dump(int flags);
     // For alignments over 64 bytes, the heap adds padding if the next
@@ -157,8 +172,10 @@ const char* GetAllocationTypeName(int type) {
     return "unknown";
 }
 
+// Rounds up by a power-of-two mask. StackHeap uses 4 for cookie offsets and 64 for allocation sizes.
 u32 MemAlignUp(u32 x, u32 a) { return (x + a - 1) & ~(a - 1); }
 
+// Empty marker at memory startup. The unused MemVerifyAll calls it without checking any heap blocks.
 void MemDebugMark(const char* name) {}
 
 // Sets gMem1Heap and gMem2Heap up over the MEM1 and MEM2 arenas and returns 1; KernelInit's argument is unused.
@@ -195,8 +212,10 @@ void ShutdownMemorySystems(void) {
 // Stripped from ET; only its string remains.
 void MemVerifyAll(void) { MemDebugMark("MemVerify"); }
 
+// Empty hook after the new window's widgets open and its first fade callback runs.
 void OnWindowOpened(void) {}
 
+// Stores a one-shot alignment for the next typed allocation. Only requests above 64 can add heap padding.
 void SetMemAlignment(s32 align) { gNextAllocAlign = align; }
 
 void UseMem2ForNextAlloc(void) { gNextAllocFromMem2 = gMem2Heap.size > 0; }
