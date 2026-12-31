@@ -34,14 +34,20 @@ struct LapModel {
             model = -1;
         }
     }
+    // Model file: "start.mod", "lap2.mod", "lap3.mod" or "finish.mod" (all four ship in race.res).
     const char* name;  // offset 0x0
+    // Model handle, -1 if not loaded; [0]'s box x width sets the banner's half-length (else 20).
     s32 model;         // offset 0x4
 };
 
 struct LapState {
+    // The view's car last seen, -1 after ResetLapStates; a new car shows its lap at once.
     s32 car;   // offset 0x0
+    // Lap whose banner is drawn: start, lap2, lap3 for 0 to 2, finish at the race's laps; trails lap during hold.
     s32 shown; // offset 0x4
+    // The car's lap (CarInfo params.lap) as last seen; -1 after ResetLapStates.
     s32 lap;   // offset 0x8
+    // Seconds the old lap stays shown: 3.0 at a lap change, less the world frame time each draw.
     f32 hold;  // offset 0xC
 };
 

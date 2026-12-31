@@ -415,25 +415,41 @@ struct ZoneCar {
     f32 gainT;      // offset 0xEC
     // Zone time the last combo ended; never read.
     f32 comboEndT;  // offset 0xF0
+    // Combo count EndCombo saves when a positive combo ends (miss or respawn); never read.
     s32 lastCombo;  // offset 0xF4
+    // Always 0: AddTime sets it only in its sudden-death branch under !gZoneSuddenDeath, so no refill ever runs.
     u8 refill;      // offset 0xF8
+    // Perfect levels (all levelupGates gates in one streak) this run; never read, and always 0 (no streak).
     s32 perfectLevels;  // offset 0xFC
+    // Gates in a row each paid the full time bonus; always 0, as TimeBonusPoints (0) never equals MaxBonus (1).
     s32 streak;     // offset 0x100
+    // The gate to cross next: FirstGate sets it once the car's lap is over 0; 0 after Reset and a respawn.
     Gate* gate;  // offset 0x104
+    // Seconds left: 6 (big_life_timer), +2 a scored gate, -4 a miss (not under 1.25), min 0.5 in a crash; 0 times out.
     f32 clock;   // offset 0x108
+    // Points: 1 a ring, bonus (1) a scored gate, + timeBonus at the end; graded, copied to total and the results.
     s32 score;   // offset 0x10C
+    // Rings passed this run (one point each); the results show it as ring_bonus.
     s32 ringBonus;  // offset 0x110
+    // Floor(clock) when the run ends, added to score; 0 before. The results count it up; DrawScore takes it off.
     s32 timeBonus;   // offset 0x114
+    // 1 for a player car (kCarPlayer). Only human cars run gates, count for IsDone and draw the effects.
     bool human;  // offset 0x118
+    // 1 once the run ends; UpdateCars then skips the car, and IsCarActive says 0 (perfect_level_timer never runs).
     s32 done;    // offset 0x11C
+    // Zone time the run ended; -999.9 from Reset; never read.
     f32 doneT;   // offset 0x120
+    // Always 3 (Reset); nothing takes a life, so the end test's lives < 0 never fires.
     s32 lives;   // offset 0x124
+    // Truck width, model box max x minus min x (SetWidth at the first gate); half of it extends the gate's nearer end.
     f32 gateWidth;  // offset 0x128
 };
 
 
 struct GateHit {
+    // A gate DrawEffects found near the camera; MarkHitGates sets fire at its posts (not rings), DrawHits draws it.
     Gate* gate;
+    // Camera distance of the gate (sqrt of CheckGateProximity's d2); set, never read.
     f32 dist;
 };
 
@@ -562,31 +578,55 @@ struct ZoneHud : public ResultsScreen {
     // A reader: HandleKey re-reads the state through it after testing it directly.
     int State(void) const { return state; }
 
+    // pr_gatechal1.sfx: played as the results start when the end time bonus is over 0; the X skip stops it.
     GameSound* timeBonusSound;    // offset 0x14
+    // pr_gatechal1_nobonus.sfx: played as the results start when the end time bonus is 0; the X skip stops it.
     GameSound* noTimeBonusSound;  // offset 0x18
+    // pr_gatechal2.sfx: played once when show_time_bonus reaches 2 (a_zone_finish 4.9 s, the tally's end).
     GameSound* resultSound;       // offset 0x1C
+    // 1 once resultSound has played this showing; ResetState clears it.
     u8 resultSoundPlayed;         // offset 0x20
     u8 pad21[0x3];
+    // pr_transition.sfx: played when the player continues from the grade (state 2 to 3).
     GameSound* transitionSound;  // offset 0x24
+    // levelup.sfx: started (if not playing) as the results start when the run did not time out.
     GameSound* levelupSound;     // offset 0x28
+    // timeout.sfx: started (if not playing) as the results start when the run timed out (failText set).
     GameSound* timeoutSound;     // offset 0x2C
+    // "gate_count" text: gates scored, the sum of hits[1] to [3] ("zzz" until the first Update).
     char score[0x14];        // offset 0x30
+    // "time_bonus" text: the time bonus counted up from 0 over 1 s after show_time_bonus starts ("50" sample).
     char bonus[0x14];        // offset 0x44
+    // "time_bonus_title_caps" text: ResultsOverlay:TIME_BONUS_CAPS; empty once the X skip sets noBonus.
     char bonusTitle[0x14];   // offset 0x58
+    // "ring_bonus" text: ringBonus, the rings passed.
     char ringBonusText[0x14];   // offset 0x6C
+    // "final_score" text: total, the car's final score (-1 until SetTotal), by FormatIntegerBuffer ("150" sample).
     char finalScoreText[0x14];  // offset 0x80
+    // "grade" text, 9 characters at most: the grade name for total, or "-" when FindGradeForScore gives -1.
     char grade[0xA];         // offset 0x94
+    // "final_score_no_time_bonus" text: total minus the end time bonus ("100" sample).
     char noBonusText[0x14];  // offset 0x9E
+    // "time_left" text: end clock seconds not yet counted (time_bonus minus shown); empty once the X skip sets noBonus.
     char timeLeft[0x14];     // offset 0xB2
+    // "challenge_complete_1" text: ResultsOverlay:CHALLENGE_COMPLETE_1 when the run ends in time, else empty.
     char challengeComplete1[0x14]; // offset 0xC6
+    // "challenge_complete_2" text: ResultsOverlay:CHALLENGE_COMPLETE_2 when the run ends in time, else empty.
     char challengeComplete2[0x14]; // offset 0xDA
+    // "out_of_time_message" text: ResultsOverlay:TIMED_OUT on a time-out, else empty; picks timeout.sfx.
     char failText[0x14];     // offset 0xEE
     u8 pad102[0x104 - 0x102];
+    // "difficulty_level": GetDifficultyLevel() + 1 (1 easy to 3 hard), the group of pr_scorebar.mod drawn.
     s32 level;   // offset 0x104
+    // a_zone_finish.val handle: Update starts it, pauses at the grade until continue, then at final_score.
     s32 animId;  // offset 0x108
+    // Signal of the "#time_left" path: 1 from a_zone_finish 3.0 s; then Update clears accept_skip.
     s32 show_time_left;    // offset 0x10C
+    // Signal of the "#time_bonus" path: 1 from 3.9 s starts the count-up, 2 from 4.9 s plays resultSound.
     s32 show_time_bonus;    // offset 0x110
+    // Signal of the "#grade" path: 1 from a_zone_finish 7.2 s; Update then pauses there until continue.
     s32 show_grade;    // offset 0x114
+    // Signal of the "#final_score" path: 1 from 7.5 s; Update then pauses the animation for good (state 4).
     s32 show_final_score;    // offset 0x118
 };
 }
@@ -604,8 +644,11 @@ struct EventRing {
     struct Entry {
         int Expired(f32 now) { return now - time >= 1.0f; }
         f32 Age(f32 now, f32 life) { return (now - time) / life; }
+        // Zone time the ring was passed; the entry expires 1 s later, and DrawTimer flies its star by the age.
         f32 time;   // offset 0x0
+        // ringTimeBonus (1) at the push; added to expired_bonus when the entry expires.
         f32 bonus;  // offset 0x4
+        // The ring gate passed; DrawHits draws its ring (mask 4) while the entry lasts.
         Gate* gate;  // offset 0x8
     };
     int Count(void) const { return (cap + (tail - head)) % cap; }
@@ -633,10 +676,15 @@ struct EventRing {
         }
         return entry;
     }
+    // The slots: storage (constructor), 0 in the destructor.
     Entry* data;  // offset 0x0
+    // Slot count, 8; one stays empty, so Push keeps at most 7 entries by dropping the oldest.
     s32 cap;      // offset 0x4
+    // Slot Push fills next; ZoneMaster::Reset zeroes it.
     s32 tail;     // offset 0x8
+    // Oldest entry's slot; Pop and a Push into a full ring advance it, ZoneMaster::Reset zeroes it.
     s32 head;     // offset 0xC
+    // The 8 slots data points at.
     Entry storage[8];
 };
 
@@ -652,6 +700,7 @@ struct LayoutList : FixedSimpleArray<ILayout*, 16> {
 
 template <typename T>
 struct Wrap {
+    // The wrapped value; the only Wrap is ZoneMaster::events (an EventRing, used as events.a).
     T a;
 };
 
@@ -796,45 +845,82 @@ public:
     void SetTotal(int car) { cars[car].total = cars[car].score; }
     void DrawHits(const FixedSimpleArray<GateHit, 8>* hits);
 
+    // Flipped 0/1 by HandleKey's tab key (9), which the pad key maps never send; never read.
     s32 tabToggle;                                         // offset 0x4
+    // mainLyt, closureLyt and resultLyt; ~ZoneMaster deletes them. The s/e save and edit keys never arrive.
     LayoutList layouts;  // offset 0x8
     void SaveLayouts(void);
     void ToggleLayoutEdit(void);
+    // zlmain.val, the HUD layout: clock, bonus pie, stars, level and missed texts and the pre-race intro.
     ILayout* mainLyt;     // offset 0x54
+    // zlclosure.val: loaded and kept in layouts; nothing draws it or looks anything up in it.
     ILayout* closureLyt;  // offset 0x58
+    // zlresult.val: loaded and kept in layouts; nothing draws it or looks anything up in it.
     ILayout* resultLyt;   // offset 0x5C
+    // TriggerMaster made for every zone event (no shipped event sets use_triggers, default 1); ~ZoneMaster deletes it.
     TriggerMaster* triggers;  // offset 0x60
+    // Levels from the event's zonefile .va0 (default "zones"), 10 in every shipped one; a missing file is a GamePanic.
     ZoneLevels* levels;  // offset 0x64
+    // Current level, 0 to 9: NextLevel steps it, and failing at the last ends the run; highest_level 10 is never hit.
     s32 level;           // offset 0x68
+    // 0.8 s from each level-up; DrawLevel shows "LEVEL n" over it, shrinking and fading in its last 40%.
     Timer level_timer;  // offset 0x6C
+    // 0.8 s from a perfect level, which never happens (no time bonus, no streak); so it never runs.
     Timer perfect_level_timer;  // offset 0x74
+    // 1 s from a scored gate (a new one adds to time_gain instead); DrawTimer moves the "+N" text over it.
     Timer time_gain_timer;  // offset 0x7C
+    // 1 s from a missed gate (a new one adds to time_penalty instead); DrawTimer moves the "-N" text over it.
     Timer time_penalty_timer;  // offset 0x84
+    // 2 s, restarted each frame the ring has entries and expired_bonus is over 0; expired_bonus clears after it.
     Timer expired_bonus_timer;  // offset 0x8C
+    // Sum of the bonus (1) of expired ring entries; cleared 2 s after the ring empties. Nothing shows it.
     f32 expired_bonus;  // offset 0x94
+    // Seconds the "+N" text shows: 2.0 a scored gate, summed while time_gain_timer runs.
     f32 time_gain;  // offset 0x98
+    // Seconds the "-N" text shows: 4.0 a miss, summed while time_penalty_timer runs, even when the clock lost less.
     f32 time_penalty;  // offset 0x9C
+    // zonetex (sudden death: never), zonetex2 gate bar, zonelowt arc (empty), betatex2 stars, zonetex5 pie (never).
     s32 tex[5];      // offset 0xA0
+    // unitring.mod; DrawRing draws it at a ring gate, scaled by post distance / 20.
     s32 ringModel;   // offset 0xB4
+    // One ZoneCar per race car (nCars), new in the constructor.
     ZoneCar* cars;  // offset 0xB8
+    // race->cars.count, the length of cars.
     s32 nCars;       // offset 0xBC
+    // Rings passed in the last 1 s (7 at most); their count picks the ringhit pitch, and each flies a star.
     Wrap<EventRing> events;  // offset 0xC0
+    // Player cars; IsDone waits for this many to be inactive. FillResults gives it as player_count.
     s32 nHumans;     // offset 0x130
+    // The results panel (a_zone_finish.val): Update runs it for player 0's car once results_delay is 0.
     ZoneHud hud;     // offset 0x134
+    // 1.5 s from Reset; counts down once IsDone, and at 0 the results panel updates and draws.
     f32 results_delay;         // offset 0x250
+    // chal_prerace.sfx: played once when the green flag is under 6.75 s away, unless the replay screen is up.
     GameSound* prerace;   // offset 0x254
+    // 1 once the green flag is under 6.75 s away, even if prerace did not play; Reset clears it.
     u8 prerace_started;          // offset 0x258
     u8 pad259[0x268 - 0x259];
+    // The effects_volume option (GetOrSetOptionFloat stores 1.0 when it is missing); never read.
     f32 volume;      // offset 0x268
+    // Set by LockResults, cleared by UnlockResults (LockRaceResults / UnlockRaceResults); never read.
     u8 results_locked;         // offset 0x26C
+    // fcount.sfx: played at each scored gate that does not end the level.
     GameSound* fcount;   // offset 0x270
+    // ringhit.sfx: played at each ring passed, pitch gRingHitPitches[rings in events - 1, up to 4] (0.7932 to 1).
     GameSound* ringhit;  // offset 0x274
+    // levelup.sfx: played at each level's 10th scored gate (levelupGates), the last level too; hud has its own handle.
     GameSound* levelup;  // offset 0x278
+    // missflag.sfx: played at each missed gate; AddTime's 0 return (sudden death only) never plays it.
     GameSound* missflag;  // offset 0x27C
+    // Light wall (zonelite.tex, zoneglow.tex); DrawHits draws each run of plain gate posts with it in level_color.
     Glow glow;       // offset 0x280
+    // Gate wall colour, GetZoneLevelColor(level): 6 cycling (0xFF00FF00 first); -1 until Reset.
     s32 level_color;        // offset 0x288
+    // The level-up gate DrawNextGate draws the bar over, kept once it came within 200 of the camera.
     Gate* nextGate;  // offset 0x28C
+    // Zone time nextGate was first shown; DrawNextGate fades the bar in by the time since.
     f32 nextT;       // offset 0x290
+    // Set by X while the results can continue, cleared by Reset; never read.
     u8 debugContinue;  // offset 0x294
     u8 pad295[0x298 - 0x295];
 };
