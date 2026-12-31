@@ -25,11 +25,17 @@ template <int N> struct IconName {
 // One icon (0x38).
 struct CarIcon {
     IconName<32> name;  // offset 0x0 (the "chassis" key, "_e" appended for the second icon)
+    // Base picture drawn before the tint layer. The _e chassis variant uses caricons0e.tex.
     s32 tex;            // offset 0x20
+    // The second picture takes the car color over the base. Locked garage slots tint it black.
     s32 overlay;        // offset 0x24
+    // Both layers and both chassis variants share this left U coordinate. The US table uses four columns.
     f32 u1;             // offset 0x28
+    // The two layers start on the same texture row. The 20 chassis use five V starts spaced one eighth apart.
     f32 v1;             // offset 0x2C
+    // Both icon layers end one quarter of the texture width past the starting U coordinate in every US entry.
     f32 u2;             // offset 0x30
+    // The bottom V is one eighth past the top V for all 20 chassis, including their _e variants.
     f32 v2;             // offset 0x34
 };
 

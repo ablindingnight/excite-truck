@@ -11,6 +11,7 @@ struct CarDrawWheel {
     ValVec3 ground;  // offset 0xC
     // Wheel normal copied directly into the draw state. The effects update copies all three components from here.
     ValVec3 normal;  // offset 0x18
+    // Draw state takes current suspension travel without the wheel position blend. This copy goes unread.
     f32 suspensionTravel; // offset 0x24
     // Wheel yaw copied into the draw pose. Wheels 1 and 3 add a half turn to face the opposite side.
     f32 steer;      // offset 0x28
@@ -22,8 +23,11 @@ struct CarDrawWheel {
     f32 angle;               // offset 0x34
     // Compression sent to effects. Ground contact subtracts 1.4 and floors at zero. Airborne wheels send zero.
     f32 comp;       // offset 0x38
+    // The contact force projected onto the car's right axis is copied here but goes unread in the draw state.
     f32 force_right;    // offset 0x3C
+    // Carries the contact force along the car's forward axis. Wheel drawing does not use this copy.
     f32 force_forward;  // offset 0x40
+    // The source wheel resets this value to zero. Nothing updates it before the unused copy to the draw state.
     f32 v10;        // offset 0x44
     // All six entries are set to zero when the wheel draw state is filled. No direct reader found.
     f32 f48[6];     // offset 0x48

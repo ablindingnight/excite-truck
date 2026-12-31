@@ -30,6 +30,7 @@ struct UnitSystem {
     Unit mass;      // offset 0x50
     // Adds ui_width to bar border and image widths. Aligned backgrounds use it to shift position.
     Unit ui;        // offset 0x60
+    // The custom units inherit false from the imperial set, so initialization always chooses a decimal point.
     bool metric;    // offset 0x70
 };
 

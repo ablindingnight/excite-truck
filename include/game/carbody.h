@@ -129,6 +129,7 @@ struct CarDrawState : public AnimSlot {
     u32 gear;                  // offset 0x48
     // Horizontal speed for the speedometer and slider. The map uses the speed in mph to choose its radius.
     f32 speedXZ;              // offset 0x4C
+    // Every car draw snapshot carries 100 here. The renderer ignores it and takes blink visibility separately.
     f32 f50;                  // offset 0x50
     u8 pad54[0x64 - 0x54];
     f32 speed;                // offset 0x64
@@ -328,6 +329,7 @@ public:
     f32 boostTime;                   // offset 0x258C
     // Time left for a push along the ground normal. The bad landing duration stays zero, so the push never runs.
     f32 bad_landing_bounce_time;                   // offset 0x2590
+    // Body initialization and reset clear this float. No later calculation reads it.
     f32 f2594;                   // offset 0x2594
     // Time boost has stayed down. A jump boost can become pending only while this is below 0.15 seconds.
     f32 boostHeldTime;                   // offset 0x2598

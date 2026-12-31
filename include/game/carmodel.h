@@ -73,6 +73,7 @@ struct LodEntry {
     u8 noMirror;  // offset 0x4
     // Always false. No US detail model has a neck or butt joint. Driver creation checks level 1 and returns null.
     u8 rider;     // offset 0x5
+    // Each detail model is checked for a wheel joint. The chassis joint is created independently of this unused result.
     u8 wheels;    // offset 0x6
 };
 

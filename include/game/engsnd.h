@@ -22,8 +22,11 @@ struct FadeWindow {
     f32 lo;     // offset 0x0
     // Full gain includes t3. Above it, the fade reaches zero at t4 and stays there for larger inputs.
     f32 hi;     // offset 0x4
+    // Below t2 the shortfall times this reciprocal fades the window weight to zero at t1. The sample level can lag.
     f32 invLo;  // offset 0x8
+    // Above t3 this reciprocal scales the excess so the window weight reaches zero at t4. The sample level can lag.
     f32 invHi;  // offset 0xC
+    // The smoothed weight takes this gain before the RPM and throttle weights multiply to set the target level.
     f32 gain;   // offset 0x10
 };
 

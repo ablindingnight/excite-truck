@@ -55,6 +55,7 @@ struct KDate {
     u16 hour;   // offset 0x6
     u16 min;    // offset 0x8
     u16 sec;    // offset 0xA
+    // Copies OS milliseconds. Neither the silent startup log nor the attract movie seed uses them.
     s32 msec;   // offset 0xC
     // OS weekday passed only to the silent date print. The attract seed uses day of month instead.
     s32 wday;   // offset 0x10

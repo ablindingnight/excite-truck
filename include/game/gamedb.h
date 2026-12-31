@@ -56,6 +56,7 @@ struct DriverInfo {
     s32 rank;         // offset 0x48 (aiskill adds it to the driver's skill score)
     s32 vehicle;      // offset 0x4C
     u32 color;        // offset 0x50
+    // LoadDriver sets this to -1 in the table. ResetPlayer sets it to zero in player slots. Neither value is read.
     s32 unk54;        // offset 0x54
     ValueNode* node;  // offset 0x58: the driver's settings ("override_skill", ...)
 };

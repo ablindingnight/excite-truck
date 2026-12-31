@@ -45,6 +45,7 @@ struct LayoutLink {
 struct LayoutWheel {
     // The layout parser saves bone_id here. No wheel code looks up a bone through this entry.
     int boneId;  // offset 0x0
+    // No US wheel node supplies x_scale. Both a missing node and a missing key leave this unused scale at zero.
     f32 xScale;  // offset 0x4
     // The layout parser stores y_scale or zero. No game code applies this wheel scale.
     f32 yScale;  // offset 0x8

@@ -15,6 +15,7 @@ typedef V2C BoundPt;
 // loader builds it for point and car containment tests.
 struct Bound {
     s32 n;           // offset 0x0
+    // Starts at the allocation count. Parsing shrinks it to the accepted point count, or zero for fewer than three.
     s32 cap;         // offset 0x4
     BoundPt pts[1];  // offset 0x8
 };

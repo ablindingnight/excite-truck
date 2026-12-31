@@ -16,6 +16,7 @@ struct CarDrawState;  // game/carbody.h
 struct CarInfo {
     // Set for a player or a connected remote car when the slot is filled or its type changes. Awards test this flag.
     u8 active;         // offset 0x0
+    // Records the manager array slot at setup. The count grows from the index argument and no one reads the saved copy.
     s32 index;         // offset 0x4
     CarDrawState*
         draw;  // offset 0x8: the car's draw state in the frame buffer (CarModel::InitializeDashboardGauges sets it)

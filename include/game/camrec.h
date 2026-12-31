@@ -120,8 +120,10 @@ struct CamRec {
     CamShake shakeState; // offset 0x160
     // TV zoom state. Reset runs, but no US camera file supplies the TV cameras needed to ease the FOV or position.
     FunkyFov funkyFov;   // offset 0x178
+    // Unused TV rumble argument. No US track loads enough TV cameras to call the handler, which ignores this link.
     CamLink link;       // offset 0x188
     f32 eyeLift;        // offset 0x18C, extra eye height while there's no ground under the eye
+    // The normal mode 4 camera saves physics time here before the ground check. The clearance adjustment ignores it.
     f32 f190;           // offset 0x190
     // FOV in radians retained for the next camera calculation. Reset uses 67.5 degrees. Some modes replace it
     // immediately.
@@ -134,6 +136,7 @@ struct CamRec {
     ValMatrix saved;      // offset 0x1A4, the saved pose (GetCurrentNamedCamPose)
     // Field of view restored with the saved pose. Reset samples the named camera unless physics is frozen.
     f32 saved_fov;           // offset 0x1D4
+    // Unused mount timer. The ideal-line blend needs flag 0x100, cleared on physics mode changes after setup.
     CamMountTime mount; // offset 0x1D8
     // Reset sets the hint to -1. Ground projection clears it to zero before querying, even if the query fails.
     s16 camGroundHint;           // offset 0x1EC

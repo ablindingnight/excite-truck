@@ -131,7 +131,9 @@ typedef struct StreamTrack {
     s32 (*GetBuffer)(struct StreamTrack *t, u8 **dst, u32 *len); // 0x04
     // Unused AX stub. Would ignore the byte count passed after a buffer copy. US movies have no audio tracks.
     void (*Commit)(struct StreamTrack *t, u32 len);            // 0x08
+    // Unused AX hook. It would clamp volume to 0 through 32767 before applying a power curve. US movies have no audio.
     void (*SetVolume)(struct StreamTrack *t, s32 volume);     // 0x0C
+    // The unused pan hook would map 0 through 65536 to a fraction for the channel gains. No US movie opens a track.
     void (*SetPan)(struct StreamTrack *t, s32 pan);           // 0x10
     // Unused track pause callback. Close requests pause, but none of the US movies has an audio track.
     void (*SetPaused)(struct StreamTrack *t, s32 paused);      // 0x14
@@ -164,6 +166,7 @@ typedef struct StreamTrack {
     // BinkOpen replaces a zero mask with -1. AX Ready returns zero, so the generic transfer never uses this mask.
     s32 blockMask;   // 0x58
     s32 dirty;       // 0x5C  set when the voices ran dry (silence was written)
+    // No US movie has audio. With tracks, zero on the first would allow registration if a sound handler exists.
     s32 unk60;       // 0x60
     // Enables mixing even during prefill. Pause uses the separate stopping flag.
     s32 playing;     // 0x64
@@ -185,6 +188,7 @@ typedef struct StreamTrack {
     u32 voiceSize;   // 0x98  bytes per voice buffer
     // About 50 ms of audio in bytes, rounded up to a multiple of 256. Silence recovery clears two chunks.
     u32 chunk;       // 0x9C
+    // The unused AX opener would save the requested frequency here. Buffer sizing uses the separate rate field.
     u32 curRate;     // 0xA0
     // AX opens at 0x7FFF. The power-curve volume callback is installed but never called here.
     s32 volume;      // 0xA4
@@ -236,6 +240,7 @@ typedef struct BinkFile8011 {
     // SetInfo stores the header size field plus 8 bytes. Reads subtract filePos and buffering subtracts bufPos.
     u32 fileSize;                 // 0x64
     u32 simulate;                 // 0x68 simulated read rate (bytes/s), 0 = off
+    // Unused delay balance in milliseconds. Simulated reads would wait out a positive balance, but the rate stays zero.
     s32 simTime;                  // 0x6C
     volatile u32 cancelling;      // 0x70 set while CancelReadRequests cancels the pending read
     u32 wasWorking;               // 0x74 io->working when the read started
@@ -260,7 +265,9 @@ typedef struct BinkIO8011 {
     u32 (*idle)(struct BinkIO8011 *io);                                                         // 0x10
     // Closes the reader on file open cleanup, after loading all frame data or when a streaming player closes.
     void (*close)(struct BinkIO8011 *io);                                                       // 0x14
+    // File open installs a suspend and resume hook for background reads. Nothing calls it through this slot.
     s32 (*bg_control)(void*, s32);                                                                                // 0x18
+    // Open points the embedded reader back at the allocated player after the copy. This pointer goes unread.
     void *bink;                                                                                 // 0x1C
     // Read length mismatches and certain DVD states stop the buffered loop and make frame reads return zero.
     volatile u32 readError;       // 0x20
@@ -326,6 +333,7 @@ typedef struct StreamPlayer {
     // Header file size. BinkOpen uses it for the buffer threshold and adds eight bytes for the reader's full length.
     u32 fileSize;                       // 0x28
     u8 pad2C[0xB4 - 0x2C];
+    // Frame processing writes -1 just before counting the decoded frame. No later test reads this word.
     s32 unkB4;                          // 0xB4
     void *video;                        // 0xB8  video decoder (0 = audio only)
     // Per-block buffer cleared before each video decode and passed to ExpandBink. The preserve flag stays zero.
@@ -339,6 +347,7 @@ typedef struct StreamPlayer {
     int numAudio;                       // 0xD0  audio tracks in the file
     // Default read size from the frame index over histSize frames. Also limits the threshold for calling idle.
     u32 maxFrameSize;                   // 0xD4
+    // Start of the first largest jump over the window. The scan skips the final offset. Fallback index is zero.
     u32 peak_rate_frame;                          // 0xD8
     // BinkClose calls BinkPause with 1 to pause every track. No caller requests resume in this build.
     s32 paused;                         // 0xDC
@@ -387,6 +396,7 @@ typedef struct StreamPlayer {
     s32 running;                        // 0x288
     // Always enabled. Decoding still requires the caller's registered video buffers before ExpandBink runs.
     s32 decode_video;                         // 0x28C
+    // Counts each requested allocation plus pending storage before allocation succeeds or fails. It sets no limit.
     u32 memUsed;                        // 0x290
     // Cumulative time from the pre-video timestamp to frame end. History samples it before adding this frame.
     s32 decodeTime;                     // 0x294
@@ -423,12 +433,16 @@ typedef struct StreamPlayer {
     s32 firstTime;                      // 0x2D8  time the first set last started
     // Set on a return to the first set after more than 300000 ticks. Decode resets timing and restarts running sound.
     s32 stalled;                        // 0x2DC
+    // The decoder's return value is saved but never tested before the decoded frame count advances.
     u32 videoResult;                    // 0x2E0
+    // One quarter of the 16 by 16 block count, rounded down. The frame clear uses the full byte count instead.
     u32 frameWords;                     // 0x2E4
     // Counts requested audio IDs found in the movie. A track left without a ring is removed from the count.
     int numTracks;                      // 0x2E8
+    // Stays zero without audio. One or more dirty tracks within their deadlines after frame one would count once.
     s32 resyncs;                        // 0x2EC
     StreamTrack *tracks;                // 0x2F0
+    // Always zero, so each video decode clears the frame buffer before expansion.
     s32 preserve_frame_buffer;                         // 0x2F4
     // Cleared when seeking, decoding and advancing. No named read or nonzero assignment appears in these sources.
     s32 unk2F8;                         // 0x2F8
@@ -590,7 +604,9 @@ typedef struct BinkHeader8011 {
     u32 fileSize;      // 0x04 bytes after the first 8
     // Compressed frame count. Zero aborts opening, otherwise it becomes the number of playable sets.
     u32 frames;        // 0x08
+    // The largest encoded frame sets the space reserved for one frame alongside the file read buffer.
     u32 largestFrame;  // 0x0C
+    // The file reader reserves and reads one more 32-bit offset than this count to include the end of the last frame.
     u32 numIndex;      // 0x10
     // Source width in pixels. Open copies it twice before scaling and rounds it up in groups of 16 for blocksWide.
     u32 width;         // 0x14
@@ -602,6 +618,7 @@ typedef struct BinkHeader8011 {
     u32 fpsDen;        // 0x20
     // Copied to videoFlags. The header supplies the 0x70000000 mode bits when the caller supplies none.
     u32 flags;         // 0x24
+    // Zero in the US movies. No audio tables need entries and the default request for track zero opens nothing.
     u32 numAudio;      // 0x28
 } BinkHeader8011;
 
@@ -635,6 +652,7 @@ typedef StreamTrack StreamChannel;  // the voice side of a track
 typedef struct BinkInfo8011 {
     u32 width;
     u32 height;
+    // The unused AX opener would use the frame count and rate to estimate total audio bytes. US movies are silent.
     u32 frames;        // 0x08
     u32 frameNum;
     u32 lastFrameNum;

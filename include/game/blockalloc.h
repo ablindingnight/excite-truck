@@ -90,6 +90,7 @@ struct BlockList {
     }
 
     Block<T>* head;  // offset 0x0
+    // Add takes space from the last block or links a new one when the list is empty or that block is full.
     Block<T>* tail;  // offset 0x4
 };
 

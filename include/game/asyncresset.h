@@ -37,12 +37,14 @@ struct ResEntry {
 
 // Fixed header at the start of a resource set's table-of-contents block.
 struct ResTocHeader {
+    // Only the unused terrain editor reload would read this copy of the version. Zero permits the TOC lookup.
     u32 version;     // offset 0x0
     u32 size;        // offset 0x4
     // Unused terrain editor reload. A changed timestamp would refresh a known table only if the entry count matched.
     u32 createTime;  // offset 0x8
     // Entry count in the unused editor reload header. ReloadFile would read entries only if both counts match.
     u32 count;       // offset 0xC
+    // The unused TOC reload would replace the byte count only for a new timestamp and an unchanged entry count.
     u32 loadSize;    // offset 0x10
 };
 
@@ -83,6 +85,7 @@ struct ResSetHeader {
     u32 unk28;
     // CRC of the inline entry array before fixup. Only tocres.res uses it in the US data. Flag 1 selects the library.
     u32 tocCrc;        // offset 0x2C
+    // The loader swaps this word but discards the header checksum it computes. It checks the entry table separately.
     u32 headerCrc;     // offset 0x30
 };
 
@@ -144,6 +147,7 @@ public:
     int Status(void);
     int Reload(const char* name);
 
+    // A successful stream request records 500 ms plus one ms per 3000 buffer bytes from now. No timeout reads it.
     s32 deadline;     // offset 0x0
     ResourceSet set;  // offset 0x4
     // Read handle, with -1 for none. Update waits for both read completion and Ready before closing it.

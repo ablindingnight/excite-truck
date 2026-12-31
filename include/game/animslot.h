@@ -18,6 +18,7 @@ struct WheelPose : public AnimSlot {
     s32 index;  // offset 0x38
     // The loose wheel records angular speed about its X axis, but drawing uses only the pose matrix for rotation.
     f32 spin;   // offset 0x3C
+    // A loose wheel keeps its model only after spawn and before 40 seconds have elapsed, with Y above -499.5.
     u8 live;    // offset 0x40
 };
 

@@ -5,6 +5,7 @@
 
 // Position, speed and acceleration of the follower (1) and of the body it follows (2).
 struct Motion {
+    // An AI follow order would start the follower at minus the gap. No US interlude issues that order.
     f32 p1;  // offset 0x0
     // Unused following speed. Interlude orders would subtract it from the lead car's predicted speed at intercept.
     f32 v1;  // offset 0x4

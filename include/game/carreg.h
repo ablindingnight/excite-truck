@@ -30,6 +30,7 @@ struct RegMap {
 struct RegUser {
     s32 id;      // offset 0x0: the driver
     u8 pad4[0x30 - 0x4];
+    // The unused rival picker would look up another driver's rating by ID and get zero for a missing key.
     RegMap map;  // offset 0x30
     u8 pad8C[0xE8 - 0x8C];
     // Unused rival ID. With rivals enabled, a listed match would mark the other driver with gem 2.
@@ -40,6 +41,7 @@ struct RegUser {
     // Unused with rivals off. Nonzero selects the slot check. Zero would test whether the rival is listed instead.
     s32 active;  // offset 0xF0
     u8 padF4[0xF8 - 0xF4];
+    // Unused rival tag comparison against the other driver's ID. An inactive user would return -1 instead.
     s32 slot;    // offset 0xF8
 };
 
@@ -51,6 +53,7 @@ struct RegTable {
     ~RegTable(void) {}
     // Unused pointers searched in order for the first matching driver ID. The global table count stays zero.
     RegUser* items[12];  // offset 0x0
+    // The rival registry stays empty. Rival selection and tags are disabled, so neither runs the ID search.
     s32 count;            // offset 0x30
 };
 

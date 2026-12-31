@@ -71,6 +71,7 @@ public:
     f32 pitch;            // offset 0x9C
     // Camera yaw starts at 2.452 radians. Past time 2 it adds one turn per 15 seconds of accumulated dt.
     f32 yaw;              // offset 0xA0
+    // Activation sets this to 0.059 alongside the starting view angles. No camera calculation reads it.
     f32 unkA4;            // offset 0xA4
     ValMatrix cam;            // offset 0xA8
     // Init sets this controller slot to -1. Garage and CarSel write it, but nothing reads it back.

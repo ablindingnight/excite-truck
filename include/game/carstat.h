@@ -5,6 +5,7 @@
 
 // One named vehicle stat entry (name and 0..10 rating).
 struct CarStat {
+    // The table supplies numbered labels from speed through grip. Loading stops at a missing name or value.
     const char* name;  // offset 0x0
     s32 value;         // offset 0x4
 };

@@ -74,21 +74,31 @@ struct ContactSet {
 struct CrossSet {
     CrossSet(void);
     MVec4 wheel_anchors[4];  // offset 0x0, in body space
+    // Each wheel uses a fixed 50 lb mass. Its reciprocal scales suspension force into a velocity change per substep.
     MVec4 inverse_wheel_mass;  // offset 0x40
+    // The wheel speed update uses a fixed inertia based on 50 lb and a 2.5 ft radius for every wheel.
     MVec4 inverse_wheel_inertia;  // offset 0x50
     MVec4 drag_and_height;  // offset 0x60: x the drag factor, w the height added where the contact force acts
     // Wheel radii in setup order. Losing a wheel scales its radius by 0.15 until the radii are rebuilt.
     MVec4 wheel_radii;  // offset 0x70
+    // Each wheel's contact depth times its stiffness supplies the normal force before damping and limits.
     MVec4 contact_stiffness;  // offset 0x80
+    // The solver weights each damping coefficient by contact, then subtracts its product with normal speed.
     MVec4 contact_damping;  // offset 0x90
     // Friction and stiffness fits. The step scales the first pair by grip and the second by slip and airK.
     MVec4 tyre_force_fit;  // offset 0xA0
     MVec4 base_tyre_force_fit;  // offset 0xB0, as set up; StepCarBodies scales the copy above
+    // Suspension force starts with each wheel's travel times the negative of its spring rate.
     MVec4 spring_rates;  // offset 0xC0
+    // The bump coefficient multiplies only the positive part of the scaled suspension rate for each wheel.
     MVec4 bump_damping;  // offset 0xD0
+    // Rebound uses the negative part of the scaled rate. Subtracting that term adds to the damping coefficient.
     MVec4 rebound_damping;  // offset 0xE0
+    // Front and rear rates occupy X and Z. Each axle's travel difference gives opposite forces on its two wheels.
     MVec4 sway_rates;  // offset 0xF0
+    // Each wheel's bump stop adds force only for travel strictly beyond its own height.
     MVec4 bump_stop_heights;  // offset 0x100
+    // Scales excess travel into a force subtracted from that wheel's damped suspension force.
     MVec4 bump_stop_rates;  // offset 0x110
     // Front wheels scale steering by the sine of wheel lock. Rear limits are zero, leaving only toe in the draw angle.
     MVec4 steering_limits;  // offset 0x120
@@ -98,7 +108,9 @@ struct CrossSet {
     MVec4 camber_angles;  // offset 0x140
     // Each rear wheel gets half the torque balance and each front half the remainder. The solver weights geared speeds.
     MVec4 drive_split;  // offset 0x150
+    // Each front wheel gets brake times front bias. Each rear wheel gets brake times the remaining fraction.
     MVec4 brake_torque;  // offset 0x160
+    // Only X scales the rear wheel speed difference into equal and opposite torques. The nonzero W goes unused.
     MVec4 rear_coupling;  // offset 0x170
     MVec4 unk180;  // offset 0x180
 };

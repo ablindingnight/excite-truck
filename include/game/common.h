@@ -27,6 +27,7 @@ public:
     ModuleTag(void) { RegisterModuleTag(this); }
 
     u8 flag;          // offset 0x0, set to '1'
+    // Registration puts the new tag at the front and links it to the old head. Nothing walks the chain.
     ModuleTag* next;  // offset 0x4
 };
 

@@ -17,6 +17,7 @@ struct GTextFont {
     // Glyph metrics and UV table. On first load with swapped set, gTextGetFont byte-swaps the offset and adds the font
     // base.
     Glyph* glyphs;
+    // Font loading swaps this word but only rebases the neighboring glyph and texture offsets. No later use was found.
     unsigned long unk14;
     TTHeader* texHeader;
 };

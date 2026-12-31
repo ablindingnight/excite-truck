@@ -31,6 +31,7 @@ struct JoyStatus {
     JoyInfo info;    // offset 0x44
     // Remote acceleration scaled by 0.01 in (-Z, Y, -X) order. The trophy view uses it when info.b has bit 0x20.
     ValVec3 acc;     // offset 0x54
+    // Copies the cached low battery warning. An immediate info error of -1 clears the cache. Nothing reads this copy.
     u8 lowBattery;   // offset 0x60
 };
 

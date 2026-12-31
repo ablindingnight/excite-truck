@@ -6,6 +6,7 @@ class DynoTex {
 public:
     // DynoTex entry storing a resource name, texture and ID. Draw looks up the texture by ID.
     struct Entry {
+        // For existing textures Add saves up to 32 name bytes plus a terminator. Draw looks up the ID instead.
         char name[0x24];  // offset 0x0
         // Texture handle for this id. Draw touches the first match and the destructor forgets each stored handle.
         long tex;         // offset 0x24

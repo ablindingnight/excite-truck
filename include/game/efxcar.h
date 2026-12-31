@@ -33,10 +33,13 @@ struct EfxCar {
     // Reentry sparks need at least 1.5 s minus float epsilon. Fog checks for blinking below 3 s except in Crush.
     f32 turbo_time_left;      // offset 0x4C
     f32 speed;       // offset 0x50
+    // Each effects update copies the draw snapshot's drive throttle. No effect reads the copy.
     f32 drive_throttle;         // offset 0x54
+    // Copies the first damage value unchanged. No US chassis enables the 0.01 minimum. Effects never read this copy.
     f32 damage;       // offset 0x58
     // Read by the smoke and fire effects. Shipped events never set 11 or 12; the ground fire manager stays null.
     s32 damage_state; // offset 0x5C
+    // Unused copy. Brake above 0.1 without flag 0x20 sets flag 0x20000000 in the draw state, else 0x10000000.
     s32 model_flags;         // offset 0x60
     // A change since the last skid update resets all four skid slot types to -1 before the new serial is saved.
     s32 placement_serial;         // offset 0x64
