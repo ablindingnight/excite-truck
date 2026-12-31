@@ -13,6 +13,7 @@
 struct Font {
     // Unused bitmap font destructor. Would release the stamp holding its glyph images.
     ~Font(void) { FreeStamp(tex); }
+    // Unused: no Font is ever made; stamp holding the glyph images, one frame each.
     gxStamp* tex;       // offset 0x0
     s16 glyph[256];     // offset 0x4: stamp frame of each character (negative: not drawn)
     s16 advance[256];   // offset 0x204: x distance moved after each character

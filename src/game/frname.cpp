@@ -40,12 +40,19 @@ struct RecordLine {
     RecordLine(void);
     void FindBest(u32 type);
 
+    // The statistic's label (StatsGetLabel).
     const char* label;     // offset 0x0
+    // The best record, formatted; "-" when there is none.
     char value[0x14];      // offset 0x4
+    // The record event's track name; "-" when there is none.
     const char* track;     // offset 0x18
+    // The event's "friendly_name"; text shows it from its second character.
     const char* name;      // offset 0x1C
+    // The place shown: "track - name", "---" when there is no record.
     char text[1000];       // offset 0x20
+    // Difficulty, 0 to 2, of the record (0 when none); the other two difficulties' groups are hidden.
     s32 difficulty;        // offset 0x408
+    // Car icon of the record, hidden when there is none.
     RecordIcon widget;     // offset 0x40C
 };
 
@@ -73,6 +80,7 @@ public:
     virtual ~GroupHider(void) { gGroupHider = 0; }
     virtual void Enter(void);
 
+    // UI groups Enter hides: line + 1 + 10 * difficulty.
     FixedSimpleArray<int, 30> groups;  // offset 0x18
 };
 

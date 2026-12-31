@@ -23,27 +23,38 @@
 
 // One frame (0x30).
 struct FlipFrame {
+    // Seconds this frame lasts. Never loaded: no shipped sequence has a flipbook.
     f32 t;         // offset 0x0
+    // Unused: texture rectangle u1..u2 by v1..v2; by default the whole texture.
     f32 u1;        // offset 0x4
     f32 u2;        // offset 0x8
     f32 v1;        // offset 0xC
     f32 v2;        // offset 0x10
+    // Unused: ARGB, alpha in the high byte; opaque white by default.
     u32 color;     // offset 0x14
+    // Unused: texture id of "tex"; -1 for none, -2 once forgotten.
     s32 tex;       // offset 0x18
+    // Unused: the "size" value / 2 / 1.414.
     f32 size;      // offset 0x1C
+    // Unused: added to the position the flipbook is drawn at.
     RVec3 offset;   // offset 0x20
+    // Unused: what blends from the frame before into this one: 1 uv, 2 color, 4 tex, 8 size and offset.
     u32 blend;     // offset 0x2C
 };
 
 struct FlipBook {
+    // Unused: resource name, to share a loaded book; empty when loaded with a config node, so never shared.
     char name[0x20];    // offset 0x0
+    // Unused: next loaded book in gFlipBooks.
     FlipBook* next;     // offset 0x20
     FlipFrame* frames;  // offset 0x24
+    // Unused: users; the last ReleaseFlipBook deletes the book.
     s32 refs;           // offset 0x28
     s32 count;          // offset 0x2C
 };
 
 struct BlendFlag {
+    // Unused: the bit set when name appears in the "blend" text.
     u32 flag;
     const char* name;
 };

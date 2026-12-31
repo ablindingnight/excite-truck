@@ -74,6 +74,7 @@ static const f32 DemoFov[] = {82.5f * (M_PI / 180.0f)};
 // class in gamemode.h already uses the shorter name.
 struct GameModeEntry {
     void (*draw)(void);         // offset 0x0
+    // Returns nonzero when it used the key.
     int (*handleKey)(int key);  // offset 0x4
     void (*update)(void);       // offset 0x8
     void (*enter)(void);        // offset 0xC
@@ -83,7 +84,9 @@ struct GameModeEntry {
 // Unit-local (port ODR: other units define a different ViewCam).
 namespace {
 struct ViewCam {
+    // Camera mode of this viewport, kept between races in the option "last_race_cam".
     s32 cam;       // offset 0x0
+    // Camera mode to use for the next frame instead of cam (SetRacingCamera); 0x22 for none.
     s32 next;  // offset 0x4
 };
 }  // namespace

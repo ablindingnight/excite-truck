@@ -48,6 +48,7 @@ public:
     // Unused duration lookup for setting a sequence node's end time from its flipbook.
     virtual f32 GetLength(void) { return GetFlipBookDuration(book); }
 
+    // Never made: expseq.val has no sequences. The element's flipbook.
     FlipBook* book;  // offset 0x4
 };
 }  // namespace
@@ -67,6 +68,7 @@ public:
     ~FXSeqNode(void);
     int Init(ValueNode* node);
 
+    // Seconds into the sequence. Never made: expseq.val has no sequences.
     f32 start;       // offset 0x0
     ValVec3 offset;  // offset 0x4
     FXElem* elem;    // offset 0x10

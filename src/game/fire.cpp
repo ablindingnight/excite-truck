@@ -245,17 +245,26 @@ public:
     s32 faceTex;            // offset 0x1E4
     // bfedge.tex, the flame edges.
     s32 edgeTex;            // offset 0x1E8
+    // Frames across the square flame texture; 4.
     s32 grid;               // offset 0x1EC
+    // log2 of grid: idx >> shift is the cell row.
     s32 shift;              // offset 0x1F0
+    // Set by Load to 16 - 2 * shift; never read.
     s32 unk1F4;             // offset 0x1F4
+    // Width of one grid cell in texture coordinates, 1 / grid.
     f32 cell;               // offset 0x1F8
 };
 
 struct BackfireEntry {
+    // 0: no exhausts. 1: idle. 2: firing. 3: car inactive. 0x12, a second kind, never happens.
     u32 state;             // offset 0x0
+    // The event's x (1.0 from its only sender); never read.
     f32 strength;          // offset 0x4
+    // Seconds of the backfire still to run.
     f32 time_left;         // offset 0x8
+    // Position in gBackfireFrameOrder, the order the flame moves round the exhausts.
     s32 order_index;       // offset 0xC
+    // Pose of the exhaust the flame comes out of; 0 when there is none, which puts the torch out.
     const ValMatrix* exhaust; // offset 0x10
 };
 
@@ -283,6 +292,7 @@ public:
     void InitEmitter(void);
 
     PartSys* emitter;          // offset 0x0
+    // One per torch obstacle, told apart by key; no US track has one, so it stays empty.
     TorchFire entries[8];   // offset 0x4
     s32 count;              // offset 0xA4
 };

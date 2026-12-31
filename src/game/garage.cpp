@@ -91,6 +91,7 @@ struct GarageFlags {
     s32 profile_slot;              // offset 0x0, profile slot
     bool one_car_list;     // offset 0x4
     u8 pad5[0x3];
+    // Indexed by SelectVehicleAndColor's slot, which every caller passes as 0.
     GaragePair pairs[4];   // offset 0x8
 };
 
@@ -111,8 +112,10 @@ CarPick* gGarageCarPick;
 
 // Animated slot: shown value chases the selected one.
 struct SlotAnim {
+    // Icon drawn: 0 plain, 1 extreme (car list).
     s32 shown;  // offset 0x0
     s32 sel;    // offset 0x4
+    // Flip progress: up to 1, jumps to -1 and climbs back to 0; the height drawn follows 1 - |t|.
     f32 t;      // offset 0x8
 
     // One frame of the flip: t climbs to 1 while the slot squashes flat, then shown takes sel and t climbs from -1 back
@@ -139,7 +142,9 @@ struct SlotAnim {
 struct CarEntry {
     s32 icon[2];           // offset 0x0
     VehicleInfo* vehicle;  // offset 0x8
+    // Whether the list offers its extreme version.
     u8 extreme;            // offset 0xC
+    // Paint colour drawn instead of the saved paint; 0 (car list) for the saved one.
     u32 value;             // offset 0x10
 };
 
@@ -147,8 +152,11 @@ struct CarEntry {
 // The stat panel: the car's stats, one bar and caption per stat. mroll.cpp has its own copy of this panel.
 struct StatPanel {
     CarStats stats;        // offset 0x0
+    // SetPanelCar binds all five; the menus show only bars[3], as #stat_custom_4.
     StatBar bars[5];       // offset 0x2C
+    // The stat names, for #stat_text_1 to 5.
     char text[5][0x64];    // offset 0xF4
+    // Never set in garage.cpp, yet the stat bar reads it to pick its caption size.
     u8 smallCaptions;      // offset 0x2E8
 
     // Zeros the CarStats record and empties each of the five text strings.
@@ -215,7 +223,9 @@ public:
 
     SlotAnim* slots;  // offset 0x18
     s32 count;        // offset 0x1C
+    // cariconb.tex, drawn behind the slots.
     s32 tex;          // offset 0x20
+    // caricona.art: the slot pictures and the selection frame.
     gArtSet* art;          // offset 0x24
     f32 pos;          // offset 0x28: eased toward sel
     s32 sel;          // offset 0x2C
@@ -296,6 +306,7 @@ public:
         ui->SetAnim(anim ? anim : vehicle->colors[col]);
     }
 
+    // Where ShowCar writes the shown car's class, a GaragePair field that nothing reads.
     s32* carClassOut;   // offset 0x30
     s32* car;           // offset 0x34
     StatPanel* panel;   // offset 0x38
