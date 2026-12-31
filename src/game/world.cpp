@@ -1,11 +1,19 @@
-// World: begin/end of a race world (loading the track, creating and
-// deleting world objects and animations), the per-frame update and draw of every player view, the
-// per-view accessors (viewport, camera fields, player index), the wind, and the track walls from
-// the event's "wall_file".
-// WorldBeginCommon / WorldEndCommon build and tear down everything race-time (track, world objects,
-// effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
-// DrawWorld / DrawWorldView draw each view.
-// Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+// World: the drawing half of a race (physics.cpp runs the race), and the source of views and wind. Once per race
+// gameloop_begin calls BeginWorld, which copies the RaceSetup, starts race systems (race rules (amaster.cpp), AI,
+// effects and more), loads the track, walls and trees, makes the race objects (5 loose wheels, a CarModel per truck, 12
+// loose panels, 64 scenery chunks) and finishes physics init; EndWorld frees it. Each frame (race or replay)
+// UpdateWorld takes the newest physics state packet as gWorld, copies each view's camera (1, or one per split-screen
+// player) and steps animated objects, each truck's place and state, effects, physics events, wind, track sounds and
+// world objects. On a new packet serial (physics restarted the race or began the post-race) ResetWorldState first
+// resets effects and more, and calls gWorldCallback = OnWorldResetOverlays (set by gameloop_begin), which clears the
+// race overlays. DrawWorld draws each view; from 4 s after the race is done (IsArenaOver), only view 0, full screen.
+// Mirror mode (race option flag 2: hard_difficulty, difficulty.val) flips the cameras' right axis, so the picture is
+// mirrored, not the track; playcar.cpp flips steering and roll. No saving here ("ghost save" only names a loading-bar
+// step; EndRaceResults only frees). To the world, unpausing a replay only sets lbl_8055EB08 (never read). Dead in the
+// US: the 9 On... hooks listed at BeginWorld (empty), UpdateRaceAi (empty: physics drives the AI, aicar.cpp),
+// gSkipWorldLifecycleHooks (only 0), the view mode (stays 0: no default or controls screen binds "mirror_control",
+// event 3's button), the flags marked "never read", terrain chunks (count = 0 in all 8 terchunk.val), track animations
+// (no "animation" objects), cloth (no fabric anchor), track.grf (none ships), car types but P and Q (player, AI).
 #include "game/cenvmap.h"
 #include "game/shadowvol.h"
 #include "game/camproj.h"
@@ -185,15 +193,15 @@ struct MutSlot {
 StatePacket* gWorld;  // the world being run
 u8 lbl_8055EB08;  // written, never read
 s32 gLastWorldSerial;
-u8 gWorldRunning;
-u8 gSkipWorldLifecycleHooks;
-u8 gWorldActive;
+u8 gWorldRunning;  // written, never read
+u8 gSkipWorldLifecycleHooks;  // only ever 0
+u8 gWorldActive;  // written, never read
 f32 gWorldFrameTime;  // frame time
 f32 gLastWorldTime;  // last world time
-s32 gWorldFrameNumber;  // frame number
-u8 gWorldUpdated;
+s32 gWorldFrameNumber;  // DrawWorld's frame count; never read
+u8 gWorldUpdated;  // written, never read
 void (*gWorldCallback)(void);
-f32 gWorldUpdateTime;
+f32 gWorldUpdateTime;  // UpdateWorld's time in ms; never read
 s32 gViewCount;  // views
 s32 gWorldPlayerCount;  // players
 s32 gWorldObjectCount;  // world objects
@@ -252,9 +260,9 @@ void AssignPlayerCarIndices(RaceSetup* setup) {
 // Sets the sound player count to 0; WorldEndCommon calls it.
 void ClearWorldSoundPlayers(void) { SetSoundPlayerCount(0); }
 
-// Builds the race world for setup, in order: player sound ids, "race.res" and fresh world state, difficulty, env maps,
-// the car manager, results and physics init, effects, camera projection, AI and track objects, then the track, walls,
-// trees, race objects (the cars among them) and effects, then gauges, render batches and terrain chunks.
+// Builds the race world for setup, in order: sound player ids, "race.res", fresh state, difficulty, env maps, car
+// manager, results, physics init, effects, camera projection, race rules, AI, track objects, track, walls, trees,
+// race objects (cars too), effects, end of physics init, gauges, render batches, chunks.
 void WorldBeginCommon(RaceSetup* setup) {
     s32 t0;
     StartOpts o;
@@ -349,15 +357,17 @@ void WorldBeginCommon(RaceSetup* setup) {
     KeepSystemAlive();
 }
 
-// Clears the already zero skip flag and runs WorldBeginCommon. The setup and teardown hooks are empty.
+// Clears the already zero skip flag and runs WorldBeginCommon. The 9 On... hooks the world calls are all empty:
+// OnWorldSetup, OnWorldBegin, OnWorldUpdate, OnWorldEnd, OnWorldTeardown, OnDashboardGaugesInitialized,
+// OnDrawWorldFocus, OnEnvMapAfterTrackDraw and OnTrackMapFrame. ResetWorldState's gWorldCallback is not one of them.
 void BeginWorld(RaceSetup* setup) {
     gSkipWorldLifecycleHooks = 0;
     WorldBeginCommon(setup);
 }
 
-// Tears down the race world: the UI, terrain pick, glare and physics, then the effects, AI, walls, track objects and
-// world objects, race results, cars, env maps and track graphics, then the physics systems, difficulty, event state,
-// camera projection, height deforms, arena bounds and the tune dash.
+// Tears down the race world: the UI, terrain pick, glare and physics, then the effects, AI, walls, track objects, race
+// rules and world objects, race results, cars, env maps and track graphics, then the physics systems, difficulty, event
+// state, camera projection, height deforms, arena bounds and the tune dash.
 void WorldEndCommon(RaceSetup* setup) {
     int i;
     SetUIActive(0);
@@ -425,10 +435,10 @@ void WorldEndCommon(RaceSetup* setup) {
 // Runs WorldEndCommon; gameloop_end calls it.
 void EndWorld(RaceSetup* setup) { WorldEndCommon(setup); }
 
-// View i's mode, 0 or 3; DispatchWorldPlayerButtonEvents flips it and LoadAllEffects reads view 0's.
+// View i's mode, always 0 in the US (see top): LoadAllEffects reads view 0's, and the event 3 toggle never runs.
 s32 GetWorldViewMode(int i) { return gWorldViewModes[i]; }
 
-// Sets view i's mode; DispatchWorldPlayerButtonEvents sets 0 or 3 and RunReplay sets view 0 to 0.
+// Sets view i's mode; RunReplay sets view 0 to 0. DispatchWorldPlayerButtonEvents would set 0 or 3 on event 3 (none).
 void SetWorldViewMode(int i, s32 v) { gWorldViewModes[i] = v; }
 
 // The world clock (gWorld->time); 47 calls in 21 files.
@@ -446,9 +456,9 @@ StatePacket* GetWorld(void) { return gWorld; }
 // The world's race progress (time and laps); 11 calls in 10 files.
 RaceProgress* GetRaceProgress(void) { return &gWorld->progress; }
 
-// Takes the newest physics state packet as gWorld (frame time clamped to 0..0.5 s), copies each view's pose and flags
-// into gViewCameras (x row negated under race option flag 2) and resets the world state when the serial changes; then
-// updates the objects, player racers, effects, events, wind, terrain streaming and race AI (timed in gWorldUpdateTime).
+// Takes the newest physics state packet as gWorld (frame time clamped to 0..0.5 s), copies each view's pose and
+// flags into gViewCameras (x row negated under race option flag 2), resets the world state on a new serial, then
+// updates objects, each car's place and state, effects, events, wind, track sounds, terrain (none) and AI (empty).
 void UpdateWorld(void) {
     StatePacket* w;
     s64 start;
@@ -751,7 +761,7 @@ void SetWorldCallback(void (*f)(void), const char*) { gWorldCallback = f; }
 // Clears the hook, whatever is passed; gameloop_end calls it with OnWorldResetOverlays.
 void ClearWorldCallback(void (*)(void)) { gWorldCallback = 0; }
 
-// Sets a flag nothing reads; RunReplay calls it.
+// Sets a flag nothing reads; RunReplay calls it when a paused replay resumes.
 void MarkWorldResumed(void) { lbl_8055EB08 = 1; }
 
 // The world's fade, or 255 when there is no world.
