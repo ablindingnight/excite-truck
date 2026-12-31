@@ -254,7 +254,9 @@ public:
         e->Select(lastTrack, lastEve);
         MoviePath(movie, list[cur].env);
     }
+    // Unused debug track menu. Resets the local location index at destruction.
     virtual ~LocPicker(void) { cur = 0; }
+    // Unused debug track menu. Returns the friendly name of the selected location for the track selector.
     virtual const char* Current(void) { return list[cur].name; }
     // Moves back one location with wraparound, rebuilds its event list and updates the movie path.
     virtual void Prev(void) {
@@ -290,6 +292,7 @@ public:
             }
         }
     }
+    // Unused debug track menu. Adds no cleanup after the chosen difficulty ID is saved.
     virtual ~DiffPicker(void) {}
     // Moves the difficulty index back by one and stops at zero.
     virtual void Prev(void) {
@@ -301,6 +304,7 @@ public:
         s32 v = cur + 1;
         cur = v > 2 ? 2 : v;
     }
+    // Unused debug track menu. Supplies Easy, Medium or Hard for the AI strength selector.
     virtual const char* Current(void) { return gMultiDifficultyNames[cur].name; }
 
     s32 cur;  // offset 0x10
@@ -310,7 +314,9 @@ public:
 class StatsPage : public StatsTable, public UICustomControl {
 public:
     EvPicker* picker;  // offset 0x4C
+    // Unused debug track menu. Borrows the event picker so the stats page can look up the selected event ID.
     StatsPage(EvPicker* p) { picker = p; }
+    // Unused debug track menu. Leaves the borrowed event picker to go out of scope after the stats page.
     virtual ~StatsPage(void) {}
     // Looks up the enabled event selected by the picker and passes its ID to Show.
     virtual void Update(void) {
@@ -340,8 +346,11 @@ public:
             Add(unlocks->data[i].id, buf);
         }
     }
+    // Unused debug track menu. Adds no cleanup to the local course texture and control bases.
     virtual ~CourseTex(void) {}
+    // Unused debug track menu. Copies the event ID and friendly name on entry. track1.lyt has no map widget.
     virtual void Enter(void) { Pick(); }
+    // Unused debug track menu. Reads the event picker again on each update, even if the selection stayed put.
     virtual void Update(void) { Pick(); }
     // Takes the chosen course from the event picker.
     void Pick(void) {
@@ -383,6 +392,7 @@ struct GroupEntry {
 class CountryScreen : public UICustomControl {
 public:
     CountryScreen(PathEventList* events);
+    // Adds no cleanup when the location dialog returns. The caller retains the event list.
     virtual ~CountryScreen(void) {}
     virtual void Enter(void);
     virtual void Update(void);
@@ -404,6 +414,7 @@ public:
 class CourseScreen : public UICustomControl {
 public:
     CourseScreen(const char* group, PathEventList* l);
+    // Adds no cleanup to the course screen's event array and map texture collection at dialog exit.
     virtual ~CourseScreen(void) {}
     virtual void Enter(void);
     virtual void Update(void);
@@ -442,8 +453,10 @@ int UpdateMultiplayerEventMenu(s32* out) {
     return 0;
 }
 
+// Unused debug track menu. Saves the focused menu index on exit for the next visit.
 void SaveMultiEventMenuIndex(struct Window*) { gMultiEventMenuIndex = UIGetMenuIndex(); }
 
+// Unused debug track menu. Requests the saved menu index on entry.
 void RestoreMultiEventMenuIndex(void) { UISetMenuIndex(gMultiEventMenuIndex); }
 
 // The Single Race menu (ChooseSingleRaceEvent): three rows, location (#track), event (#event_count) and
@@ -532,8 +545,10 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     return 1;
 }
 
+// Unused debug track menu. Compares location names without regard to case when sorting the location list.
 int CompareStrings(const char** a, const char** b) { return strcasecmp(*a, *b); }
 
+// Unused debug track menu. Selects track1.lyt with no two-pad check or unlock filter and restores difficulty.
 int ChooseSingleRaceEvent(s32* track, s32* eve, s32* diff) { return ChooseMultiplayerEvent(track, eve, diff, 0); }
 
 int ChooseMultiplayerCourse(s32* key, const PathEventList* list);
@@ -792,10 +807,13 @@ const char* CountryScreen::Name(int i) {
     return "";
 }
 
+// Gives a course caption its slot buffer for the event name or the localized locked-course text.
 char* CountryScreen::Course(int i) { return slots[i].course; }
 
+// Gives a cup caption its slot buffer for the bracket name, even for a locked course.
 char* CountryScreen::Cup(int i) { return slots[i].cup; }
 
+// Binds a lock widget to the slot's open flag. Empty and unlocked slots read 1, locked courses read 0.
 s32* CountryScreen::Lock(int i) { return &slots[i].open; }
 
 // Opens the location menu on sel: hides UI groups count + 1 to 10, shows group 10 only when anyNew, fills course rows.
@@ -812,6 +830,7 @@ void CountryScreen::Enter(void) {
     Refresh();
 }
 
+// Rebuilds all five course slots for the focused location, even when group 10 hides slot five.
 void CountryScreen::Update(void) { Refresh(); }
 
 // Saves the menu index and selected event ID and copies up to 49 bytes of the event name.
@@ -849,6 +868,7 @@ void CourseScreen::Select(s32 id_) {
     }
 }
 
+// Gives the course name caption the buffer filled from the focused event.
 char* CourseScreen::Name(void) { return name; }
 
 // Returns the bracket below events.count and an empty string at or above it. The index must be nonnegative.
@@ -867,8 +887,10 @@ s32 CourseScreen::CourseId(int i) {
     return -1;
 }
 
+// Supplies the track map's collection of course textures keyed by event ID.
 DynoTex* CourseScreen::Tex(void) { return &tex; }
 
+// Binds the track map to the current event ID, initially -1 until the course screen refreshes.
 s32* CourseScreen::IdPtr(void) { return &id; }
 
 // Opens the course menu on sel; disables the UI group (i + 1) of each locked course i, hides groups past the last one.
@@ -885,4 +907,5 @@ void CourseScreen::Enter(void) {
     }
 }
 
+// Updates the course caption and map ID from the focused menu entry.
 void CourseScreen::Update(void) { Refresh(); }

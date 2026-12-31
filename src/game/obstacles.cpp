@@ -57,14 +57,18 @@ namespace {
 // A rigid body with no network state: the packet slots report nothing.
 class ObstacleBody : public RigidBody {
 public:
+    // Adds no initialization between RigidBody construction and the obstacle's own setup.
     ObstacleBody(void) {}
+    // Adds no cleanup between destruction of the obstacle and its rigid body base.
     virtual ~ObstacleBody(void) {}
+    // Unused obstacle packet size query. Returns zero without reading the packet.
     virtual s32 GetPacketSize(const RPacket* p) { return 0; }
     // Unused packet playback hook. Leaves the obstacle unchanged and reports zero bytes for each packet.
     virtual void ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {
         *nb = 0;
         *na = 0;
     }
+    // Unused obstacle packet writer. Leaves the packet untouched and reports zero bytes.
     virtual s32 FillPacket(RPacket* p) { return 0; }
 };
 
@@ -77,6 +81,7 @@ public:
     virtual void Reset(void);
     virtual void Update(void);
     virtual void PostUpdate(void);
+    // Reports whether the obstacle is awake for collision checks, shape updates and active rigid body collection.
     virtual int IsActive(void) { return awake; }
     virtual void OnHit(const RVec3* v, const RVec3* at, int force, void* extra);
     void ApplySpinFriction(void);
@@ -121,6 +126,7 @@ public:
 // Wakes each obstacle of a chain.
 class WakeVisit : public VVisit {
 public:
+    // Unused wake visitor. After frame 1 an armed chain would wake and timestamp each other obstacle.
     virtual void Visit(Obstacle* obstacle) { obstacle->Wake(); }
 };
 
@@ -163,6 +169,7 @@ CollVolume* CreateTrackObstacle(void) {
     }
 }
 
+// Leaves wake state, chain links and placement to Init after obstacle allocation.
 Obstacle::Obstacle(void) {}
 
 
@@ -586,6 +593,7 @@ void Obstacle::Update(void) {
     nImp = 0;
 }
 
+// Forwards the active obstacle's post-update to the empty collision volume hook.
 void Obstacle::PostUpdate(void) { CollVolume::PostUpdate(); }
 
 // If the obstacle is in a chain, armed (chainArmed) and past physics frame 1, disarms each other obstacle of the chain
@@ -659,10 +667,15 @@ public:
     }
     // Declared in this order (the table's appended entries follow it); the slot order is Body's.
     virtual ValueNode* Desc(void) { return node; }
+    // Unused name query. Looks up dyno in the placement node with unknown as the fallback.
     virtual const char* DynoName(void) { return node->GetString("dyno", "unknown"); }
+    // Unused Body query for the awake byte. Physics checks the separate IsActive slot.
     virtual u8 IsAwake(void) { return awake; }
+    // Exposes the obstacle position for the token's saved location and the star pickup effect.
     virtual RVec3* Position(void) { return &mtx.pos; }
+    // Unused obstacle effect input. Would supply velocity for the spawn message and its speed test.
     virtual RVec3* Velocity(void) { return &vel; }
+    // Unused obstacle effect input. Would supply the first ground hint as the emitter message's slot.
     virtual s32 GroundHint(void) { return hint[0]; }
     // Wakes this obstacle. After frame 1, an armed chain wakes once and
     // disarms. Turning wake off clears only this obstacle's awake flag.
@@ -740,8 +753,10 @@ void Obstacle::Sleep(void) {
     }
 }
 
+// Clears the shared pointer used to link successive obstacles, even when destroying a different obstacle.
 inline Obstacle::~Obstacle(void) { gLastChainedObstacle = 0; }
 
+// Allocates a dynamic body for do_ball or corner_ball. The do_tube case has no shipped definition.
 Obstacle* CreateDynamicObstacle(void) { return new ("DynamicObstacle") DynamicObstacle; }
 
 // Registers the pole for CreateTrackObstacle with no rope assigned.
@@ -1027,8 +1042,10 @@ void ApplyJointSpringDamping(Hitch* hitch) {
     }
 }
 
+// Runs the fence rope setup. With no wobble posts on shipped tracks the pole count stays zero and no system is made.
 void InitObstacleParticles(void) { CreateObstacleParticles(); }
 
+// Calls the fence rope sampler before car stepping. It returns without sampling because no rope system exists.
 void SampleFenceRopes(void) { SampleFenceRopePoints(); }
 
 

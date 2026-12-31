@@ -37,6 +37,7 @@
 
 // A named camera setup ("namedcam" entries in the camera file).
 struct NamedCam {
+    // Leaves the live camera and 48 stored cameras at their static initial values.
     NamedCam(void) {}
     u8 valid;       // offset 0x0
     u8 pad1[0x3];
@@ -51,6 +52,7 @@ struct NamedCam {
 // A timed camera transition: the start and end rotations as quaternions (x, y, z, w), positions and
 // fields of view, the duration and the start time.
 struct CamShot {
+    // Leaves the static camera transitions inactive until a transition records its endpoints and sets active.
     CamShot(void) {}
     u8 active;       // offset 0x0
     u8 pad1[3];

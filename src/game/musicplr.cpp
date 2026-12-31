@@ -178,8 +178,10 @@ void ReleaseMusicPlayer(void) {
     }
 }
 
+// Reads the stored menu music volume before the song fade is applied.
 f32 GetMenuMusicVolume(void) { return gMenuMusicVolume; }
 
+// Stores the menu music volume without clamping it. The background update applies the fade.
 void SetMusicPlayerVolume(f32 volume) { gMenuMusicVolume = volume; }
 
 // Sets the music playing flag after a silent DebugPrint call. The track loop starts elsewhere.
@@ -188,8 +190,10 @@ void PlayMusicTrack(void) {
     gMusicPlaying = 1;
 }
 
+// Clears the menu playback request. The background update stops the voice while the flag is clear.
 void StopMusicTrack(void) { gMusicPlaying = 0; }
 
+// Unused kiosk music check. Tests the playback request even if no voice has loaded yet.
 int IsMusicTrackPlaying(void) { return gMusicPlaying; }
 
 // Requests another song and notes the time of the request.
@@ -201,4 +205,5 @@ void UpdateMusicTrackIndex(int song) {
     }
 }
 
+// Returns the current song index so credits can request it again afterward, even if a change is pending.
 int GetCurrentSong(void) { return gCurrentSong; }

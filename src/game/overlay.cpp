@@ -89,14 +89,17 @@ struct RetryFlags {
 extern RetryFlags gResultsChoice;
 extern s32 gOverlayLastTime;
 
+// Unused pre-race overlay check. Mode zero would keep Reset from marking the wait complete.
 static inline int IsLongIntroMode(void) { return GetPhysicsMode() == kPhysModeLongIntro; }
 
+// Reads the cached millisecond timestamp on the replay screen and the current clock otherwise.
 static inline int GetTime(void) { return IsReplayScreenActive() ? gOverlayLastTime : GetMilliseconds(); }
 
 // The closure screen's base: adds the "done" query and the continue prompt. Neither is defined
 // anywhere, so the original link left their vtable slots null.
 class EndOverlay : public GameOverlay {
 public:
+    // Adds no setup to the base of the race closure overlay. ClosureOverlay resets its own timers.
     EndOverlay(void) {}
     virtual int IsDone(void) = 0;         // 0x38
     virtual void DrawContinue(void) = 0;  // 0x3C
@@ -123,6 +126,7 @@ extern const f32 kOverlaySlideDuration;
 
 class ClosureOverlay : public EndOverlay {
 public:
+    // Starts race closure unfinished with all four player times and the end time set to -1.
     ClosureOverlay(void) { Reset(); }
     virtual void Enter(void);
     // Clears the done flag and resets all four player times and the end time to kOverlayNoTime.
@@ -155,6 +159,7 @@ public:
 
 class ArenaIntroOverlay : public GameOverlay {
 public:
+    // Calls the empty GameOverlay reset when event flag 0x200 selects the arena intro.
     ArenaIntroOverlay(void) { Reset(); }
     virtual ~ArenaIntroOverlay(void);
     virtual void Draw(void);
@@ -237,6 +242,7 @@ public:
 // Common query interface for the race overlays.
 class WaitOverlay : public GameOverlay {
 public:
+    // Unused base of the pre-race and post-race waits. Leaves completion state to the derived overlays.
     WaitOverlay(void) {}
     virtual int IsDone(void) = 0;         // 0x38
 };
@@ -268,6 +274,7 @@ public:
 
 class ArenaPostRaceOverlay : public WaitOverlay {
 public:
+    // Unused post-race overlay. Starts unfinished until its draw path reports completion.
     ArenaPostRaceOverlay(void) { done = 0; }
     virtual void Reset(void);
     virtual int IsDone(void);

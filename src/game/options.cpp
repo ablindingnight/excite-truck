@@ -69,6 +69,7 @@ s32 gOptionPatchUpCount;           // patch-up count: LoadOptionsFile sets it to
 OptItem gOptionPatchUps[8];    // patch-ups copied over the options after a save loads; nothing fills them
 OptCallback gOptionCallbacks[OPT_MAX_CALLBACKS];
 
+// Tests for an options file object before display setting writes and render callback setup or removal.
 int AreOptionsLoaded(void) { return gOptionsFilePtr != 0; }
 
 // Makes the options table, clears the callbacks, loads the default options file (not finding it is fatal), adds the

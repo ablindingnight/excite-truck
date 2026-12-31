@@ -56,8 +56,10 @@ MutPhob* gMutPhobs[64];
 MutPhob* GetFreeOrOldestMutPhob(void);
 int ParseMutPhobType(const char* name);
 
+// Empties the mutable physics object list by resetting its count without clearing the pointer array.
 void ClearMutPhobs(void) { gMutPhobCount = 0; }
 
+// Empty physics shutdown hook after morph groups unload. Startup resets the mutable object count.
 void MutPhobEnd(void) {}
 
 // Places a free MutPhob or reuses the oldest one after parking it, then returns the placed chunk.
@@ -379,4 +381,5 @@ void MutPhob::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s
     *na = 0;
 }
 
+// Unused packet slot. Reports zero bytes without writing to the packet.
 s32 MutPhob::FillPacket(RPacket* p) { return 0; }

@@ -108,6 +108,7 @@ void HideSoundMenuGroups(void) {
     UIHideGroup(1);
 }
 
+// Unused sound menu exit hook. It does nothing. The old menu writes settings after the dialog returns.
 void sound_menu_exit(struct Window*) {}
 
 // Reads the option section 4 (SOUND) settings into their globals: music_enabled, music_volume, spotter_volume,
@@ -141,6 +142,7 @@ int SoundMenuDefault(void) {
     return 0;
 }
 
+// Unused sound menu Escape hook. Sets forward animation and returns 1 to accept the -1 result.
 int SoundMenuForward(int) { return AdvanceMenu(); }
 
 static const MenuDesc gImageTestMenu = {"imgtest.lyt", 0, 0, 0, 0};
@@ -222,6 +224,7 @@ void ShowSoundOptions(void) {
     gSoundMenuOpenMode = 2;
 }
 
+// Unused sound menu canvas hook. Even the old dialog would call Draw instead.
 void SoundOptions::DrawCanvas(gxCanvas*) {}
 
 // Watches (4 bytes each) the mixer index (key 2), effects volume (0), sound quality (1), music (3), announcer (4),

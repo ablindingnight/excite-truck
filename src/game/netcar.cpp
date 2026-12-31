@@ -78,6 +78,7 @@ RVec3 InterpolatePosition(const RVec3& a, const RVec3& b, const RVec3& t) {
     return RVec3(Lerp(a.x, b.x, t.x), Lerp(a.y, b.y, t.y), Lerp(a.z, b.z, t.z));
 }
 
+// Unused net car constructor helper. Zeroes each of the three vectors and the acceleration vector.
 ZVec::ZVec(void) { memset(this, 0, sizeof(*this)); }
 
 // Allocates the table for the last three packets.

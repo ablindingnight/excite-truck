@@ -71,6 +71,7 @@ namespace {
 typedef BlockAllocator<ObjLoc, 64> ObjAllocator;
 
 struct ObjModel {
+    // Unused default constructor. Sets the texture handle to -2 and leaves the model pointer unset.
     ObjModel(void) { tex = -2; }
     ObjModel(ValueNode* source);
     // Releases the ground object's texture when loaded (tex != -2) and
@@ -112,6 +113,7 @@ struct ObjRot {
 
 struct ObjectPlacer {
     ObjectPlacer(ValueNode* node);
+    // Deletes the placement model when its material's placers are freed.
     ~ObjectPlacer(void) { SafeDelete(model); }
 
     void InitializeFromConfig(ValueNode* node);
@@ -139,6 +141,7 @@ struct MatPlacer {
 
     void InitializeFromConfig(ValueNode* node, int index);
     void Rebuild(void);
+    // Counts placers when clearing lists. The weight trim also asks for this count, but shipped totals stay below 128.
     int NumPlacers(void) const { return placers.count; }
     // Sums the placer weights. An empty list gives zero.
     int TotalWeight(void) {
@@ -163,6 +166,7 @@ struct MatPlacer {
 // The layers of a set: room for six. Count() and At() are ordinary functions, defined further down beside the
 // two functions that call them.
 struct LayerList : SimpleArray<MatPlacer*> {
+    // Starts the set's material list empty with room for six pointers in its own buffer.
     LayerList(void) : SimpleArray<MatPlacer*>(buf, 6) {}
     int Count(void);
     MatPlacer** At(int i);
@@ -204,6 +208,7 @@ FixedSimpleArray<SetPlacer*, 16> gSetPlacers;
 // Only its string survives in the game.
 void ObjDebug(void) { DebugPrint("gmat_set"); }
 
+// Tries to load the ground object's texture. The model constructor panics if the returned handle is -2.
 s32 LoadObjPlaceTexture(const char* name) { return LoadOptionalTexture(name); }
 
 // The triangle count of an indexed surface ('SIND'), the vertex count minus 2 for an 'NDL2' surface, and 1000 for any
@@ -404,10 +409,13 @@ void AddSetPlacer(ValueNode* node) {
     *gSetPlacers.Add() = set;
 }
 
+// Calls the supplied model loader with the name and passes its result back unchanged.
 ModelInfo* LoadModelWithLoader(ModelLoader load, const char* name) { return load(name); }
 
+// Tests for the next numbered material child. The first missing mat entry ends layer loading.
 bool HasChildNode(ValueNode* node, const char* name) { return node->FindChild(name) != 0; }
 
+// Leaves layer storage to LayerList and the set name to NodeSetPlacer.
 SetPlacer::SetPlacer(void) {}
 
 // Returns the first set placer in gSetPlacers whose name matches, ignoring case, or 0 when none does.
@@ -604,4 +612,5 @@ void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 id, f32 alpha) {
     }
 }
 
+// Unused terrain editor query. Returns the layer count for cycling object layers, with 6 kept as a special choice.
 int GetGroundObjectLayerCount(SetPlacer* v) { return v->layers.count; }

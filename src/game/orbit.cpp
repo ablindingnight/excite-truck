@@ -64,6 +64,7 @@ struct Osc {
     f32 max;    // offset 0x4
     f32 half;   // offset 0x8
     f32 start;  // offset 0xC
+    // Doubles the half-cycle for wrapping both the role distance and the lane wander oscillations.
     f32 Period(void) const { return 2.0f * half; }
     // Stores the two limits and half the cycle length. Leaves the start time unchanged.
     void Set(f32 low, f32 high, f32 cycle) {
@@ -430,8 +431,10 @@ void ResetOrbit(void) {
     }
 }
 
+// Reads the current speed factor or lane blend from its ramp, returning the starting value for nearly equal times.
 inline f32 GetOrbitRampValue(const Ramp* ramp) { return ramp->Value(); }
 
+// Unused with shipped Orbit settings. Would delay the role by one frame when distance error leaves the set range.
 inline void DelayRoleStart(Role* role) { role->start += kFrameTime; }
 
 // When the target changed, restarts the ramp from its current value toward the target, taking |change| / rate in
@@ -446,10 +449,13 @@ inline void UpdateRampTarget(Ramp* ramp, f32 target) {
     }
 }
 
+// Sets an Orbit deadline by adding a random interval from stream 3 to the current Orbit time.
 inline void SetOrbitTimer(f32* t, f32 lo, f32 hi) { *t = gOrbitTime + GetRandomFloatInRange(3, lo, hi); }
 
+// Tests for time strictly past a deadline. The lane check requires a distance error above 99999 in shipped races.
 inline int IsOrbitTimePast(f32* t) { return gOrbitTime > *t; }
 
+// Samples the role's oscillating target distance before the frozen-distance override.
 inline f32 get_role_target_distance(const Role* role) { return OscValue(role); }
 
 // Gives up the old role (it becomes free) and takes the new one (which may be none); setTime is 2 to 5 and laneTime 8
@@ -669,8 +675,11 @@ void CheckTurtleEnabled(f32 left) {
     }
 }
 
+// Tests the stored distance against rjLon with a strict less-than for the AI's high-speed forward force.
 int IsBehindOrbitRjDistance(int i) { return gOrbitCarStates->data[i].dist < gOrbitConfigParams.rjLon; }
 
+// Returns the turbo tap setting. When set, the AI's turbo test requires more than one frame since airborne_start.
 int GetOrbitTurboTap(void) { return gOrbitConfigParams.turboTap; }
 
+// Tests for throttle strictly above the Orbit threshold before the AI decides whether to hold turbo.
 int IsAboveOrbitThrottle(f32 throttle) { return throttle > gOrbitConfigParams.throttle; }
