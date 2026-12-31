@@ -36,6 +36,7 @@ void SwapIdealPointData(IdealPoint* point, IdealLineRes* res) {
     SwapWord(&point->lon);
 }
 
+// Empty hook. The relocation loop has already rebased the listed pointers.
 void SwapIdealArrayImpl(void* p) {}
 
 // Byte-swaps the first two data words of a type 0 ideal line extension.
@@ -155,6 +156,7 @@ void SwapIdealLineRes(IdealLineRes* res) {
     }
 }
 
+// Passes the points and start pointer fields to an empty hook. Neither field changes here.
 void SwapIdealArray(void* p) { SwapIdealArrayImpl(p); }
 
 // Walk the ring once and return the point with the largest ilpos.

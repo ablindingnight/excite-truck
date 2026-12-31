@@ -33,8 +33,10 @@ f32 DotFromOrigin2D(const V2* dir, const V2* p, const V2* origin) {
     return ProjectFromOrigin(dir, p, origin);
 }
 
+// Starts with no segment, line or linked follower and a direction of (1, 0).
 CenterLine::CenterLine(void) { Init(); }
 
+// Drops the borrowed line pointer. The line sources release the resources.
 CenterLine::~CenterLine(void) { line = 0; }
 
 // Forgets the line position: il.t, il.mode and the segment to 0, position and offset at 0, direction (1, 0), the wide
@@ -59,6 +61,7 @@ void CenterLine::Init(void) {
     link = 0;
 }
 
+// Returns the step code. On a forward crossing, zero tells Track to estimate the crossing time if requested.
 int CenterLine::Update(V2* position) { return Step(position); }
 
 // Put the follower at a world position, starting the search from start when it is given, then take one step.
@@ -112,6 +115,7 @@ IdealPoint* FindClosestIdealPoint(V2* position, V2* d, IdealLineRes* line) {
     return found;
 }
 
+// Returns false without setting either output. Locate refines a candidate and Step projects from the current segment.
 int CenterLine::TryLocate(const V2* position, IdealPoint** seg, f32* t) const { return 0; }
 
 
@@ -367,6 +371,7 @@ int IdealFollower::SetLine(IdealLineRes* centerline) {
     return r;
 }
 
+// Restarts at the first point facing its direction, clearing speeds and resetting any segment times.
 void IdealFollower::Reset(void) { Start(&line->points->pos, &line->points->dir, 1, 0); }
 
 // Place the follower and clear its speeds; resetTimes also sets every segment's time to a value far in the future.
@@ -391,6 +396,7 @@ void IdealFollower::Start(V2* position, V2* input_dir, int resetTimes, IdealPoin
     prev = 0;
 }
 
+// Zeros the follower flag on both Start paths and on the car reset path.
 void IdealFollower::ClearFlag(void) { flag = 0; }
 
 // Tests whether the two ideal line positions differ in segment section or segment type.
@@ -569,10 +575,13 @@ void IdealFollower::UpdatePerp(void) {
     perp.y = -dir.x;
 }
 
+// Returns length slot zero of the shared center line, independent of the car's racing line.
 f32 GetCenterLineLength(void) { return GetRacingLines()->GetLine(0)->Length(0); }
 
+// Loads the center line and the event's racing source before race AI setup.
 void BeginRacingLines(void) { LoadRacingLines(); }
 
+// Deletes the race's path set and both sources, then clears the shared pointer.
 void EndRacingLines(void) { FreeRacingLines(); }
 
 

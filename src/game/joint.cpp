@@ -21,7 +21,9 @@
 
 class JointPool : public Pool {
 public:
+    // Passes the joint pool name, slot count and slot size to the Pool constructor unchanged.
     JointPool(const char* name, s32 count, s32 size) : Pool(name, count, size) {}
+    // Adds no cleanup to Pool destruction when video shutdown deletes the joint pool.
     virtual ~JointPool(void) {}
 };
 
@@ -101,6 +103,7 @@ JointEntry* FindJointByName(int model, const char* name, char* modelName) {
     return NULL;
 }
 
+// Creates the shared pool of 296 Joint slots during video initialization.
 void CreateJointPool(void) { gJointPoolPtr = new ("Joint Pool") JointPool("Joint Pool", 0x128, sizeof(Joint)); }
 
 // Deletes the joint pool and clears its global pointer.
@@ -146,6 +149,7 @@ Joint* CreateChildJoint(Joint* parent, const char* name, int flags) {
     return j;
 }
 
+// Tests for a case-insensitive match on the first word of an MRJT entry, without copying the model name.
 int ModelHasJoint(int model, const char* name) { return FindJointByName(model, name, NULL) != NULL; }
 
 // Calls mrModelUnload unless inst is -1, then returns the joint to its pool.
@@ -202,6 +206,7 @@ void DrawJointModel(const Joint* j, const ValMatrix* root) {
     }
 }
 
+// Returns the joint's model handle. Suspension setup uses a height of 0.1 if the handle is -1.
 s32 GetJointInstance(const Joint* j) { return j->inst; }
 
 
@@ -220,4 +225,5 @@ void SetJointRotation(Joint* joint, const Mat3* rotation) {
     joint->local.rot = *rotation;
 }
 
+// Exposes the base matrix position. Collision setup reads the wheel's X and Z before freeing the joint.
 ValVec3* GetJointBaseOrigin(Joint* j) { return &j->base.pos; }

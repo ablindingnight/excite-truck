@@ -274,6 +274,7 @@ void GetBindingText(char* out, int len, Binding* binding) {
     out[len - 1] = 0;
 }
 
+// Clears the keyboard binding lockout. No code sets it to a nonzero value in this build.
 void EnableKeyboardBindings(void) { gKeyboardBindingsDisabled = 0; }
 
 // The value of a binding from 0 to 1 (0 when its control does not exist): a pad axis (one direction, or the full range
@@ -436,6 +437,7 @@ int WasBindingPressed(const Binding* binding) {
     return result;
 }
 
+// Tests for a value above 0.2, even if the binding was already held. A missing control reads as zero.
 int IsBindingPressed(const Binding* binding) { return GetJoystickAxisValue(binding) > 0.2f; }
 
 // 1 on the first call that finds the binding pressed (types 1 to 6), then 0 until a call finds it released, which

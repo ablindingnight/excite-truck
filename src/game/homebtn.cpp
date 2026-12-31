@@ -142,6 +142,7 @@ const char* GetHomeButtonArchiveName(void) {
 // Only their strings survive in the game.
 void HomeSoundCallback(int ev) { DebugPrint("homebtn: sound_callback(%d)\n", ev); }
 
+// Unused. Passes both HOME event arguments to DebugPrint, which produces no output.
 void HomeEventCallback(int a, int b) { DebugPrint("homebtn: event_callback(%d, %d)\n", a, b); }
 
 // Loads the layout archive for the console language, SpeakerSe.arc, home.csv, config.tx_ and the sound archive

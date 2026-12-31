@@ -34,6 +34,7 @@ void SetJumpCamGlare(int , int );
 
 
 struct JumpPt {
+    // Leaves the 16 static jump point slots zeroed. No shipped contest selects a jump_file to fill them.
     JumpPt(void) {}
     f32 x;    // offset 0x0
     f32 z;    // offset 0x4
@@ -56,6 +57,7 @@ GameSound* gJumpCamHeartSound;   // heartbeat
 JumpPt gJumpCamPoints[16];
 JumpState gJumpCamStates[kRaceCarSlots];
 
+// Adds no initialization to the four static crash orbit camera slots.
 CameraRacerSlot::CameraRacerSlot(void) {}
 
 // Stores the 2D UI sound returned by CreateSound2D and applies the jump camera effects volume if it exists.
@@ -197,6 +199,7 @@ void FreeJumpCams(void) {
     ReleaseGameSound(&gJumpCamHeartSound);
 }
 
+// Zeros every racer's jump camera state on physics reset, including activation, timing and blend.
 void ClearJumpCamStates(void) { memset(gJumpCamStates, 0, sizeof(gJumpCamStates)); }
 
 // With jump points loaded, each tick visits every racer. Only player trucks
@@ -229,4 +232,5 @@ int SelectJumpCam(int player, int cam) {
     return 0;
 }
 
+// Returns the activation byte used in driver selection. It stays zero without jump points in shipped events.
 int IsJumpCamActive(int player) { return gJumpCamStates[player].active; }

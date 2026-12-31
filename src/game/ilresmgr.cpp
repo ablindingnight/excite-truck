@@ -46,6 +46,7 @@ void RemoveFileExtension(char* filename) {
     }
 }
 
+// Gets the current world event node for the center filename, single racing line and line set selection.
 ValueNode* GetLineEventNode(void) { return GetEvent(GetWorldRaceOpts()->event)->node; }
 
 // Appends track.ild to the event's line_basename in the supplied buffer and returns that buffer.
@@ -72,12 +73,16 @@ char* BuildGhostCarResourcePath(char* buf, int size, const char* name, int ghost
 // One source of lines (centre line, one racing line or a set of them).
 class LineSource {
 public:
+    // Empty base destructor. Each derived source releases its own line resources.
     virtual ~LineSource(void) {}                           // 0x08
     virtual IdealLineRes* GetLine(int i) = 0;              // 0x0C
     virtual IdealLineRes* Get(int car) = 0;                // 0x10
     virtual void Reset(void) = 0;                          // 0x14
+    // SingleLine inherits this no-op when a car attaches. Only LineSet searches for a nearby racing line.
     virtual void Snap(int car, const f32* pos) {}          // 0x18
+    // SingleLine inherits this empty slot. Orbit skips Crush and needs a non-player role to request a switch.
     virtual void Switch(int car) {}                        // 0x1C
+    // SingleLine ignores grid lane assignments. LineSet overrides this to select by side.
     virtual void Assign(void) {}                           // 0x20
 };
 
@@ -87,9 +92,13 @@ namespace {
 class CenterSource : public LineSource {
 public:
     CenterSource(void);
+    // Releases the shared center line when the path set deletes its center source.
     virtual ~CenterSource(void) { FreeIdealLineResources(&line); }
+    // Gives every car the same center resource, regardless of its racing line assignment.
     virtual IdealLineRes* Get(int car) { return line; }
+    // Ignores the line index and returns the sole center resource, including for racing line remapping.
     virtual IdealLineRes* GetLine(int i) { return line; }
+    // Keeps the center line unchanged when the path set resets. It has no per-car picks or timers.
     virtual void Reset(void) {}
 
     IdealLineRes* line;  // offset 0x4
@@ -98,7 +107,9 @@ public:
 class SingleLine : public LineSource {
 public:
     SingleLine(LineSource* center);
+    // Releases the single racing resource, including a center line loaded as the fallback.
     virtual ~SingleLine(void) { FreeIdealLineResources(&line); }
+    // Returns the one racing line for every car, with no per-car choice or timer.
     virtual IdealLineRes* Get(int car) { return line; }
     // Returns the single racing line for index zero and null for any other index.
     virtual IdealLineRes* GetLine(int i) {
@@ -107,6 +118,7 @@ public:
         }
         return 0;
     }
+    // Keeps the single racing resource on reset. Only a line set needs to rebuild the car assignments.
     virtual void Reset(void) {}
 
     IdealLineRes* line;  // offset 0x4
@@ -275,17 +287,24 @@ public:
         delete center;
         delete racing;
     }
+    // Routes indexed center queries to the center source. Its one line serves every index.
     virtual IdealLineRes* GetLine(int i) { return center->GetLine(i); }
+    // Looks up a racing line by index. A null result ends the map and object loops.
     virtual IdealLineRes* GetRacingLine(int i) { return racing->GetLine(i); }
+    // Asks the center source for the car's line. All car followers share that resource.
     virtual IdealLineRes* CenterFor(int car) { return center->Get(car); }
+    // Returns the shared line or the car's pick. A set answers with car zero's pick until the "green flag!" message.
     virtual IdealLineRes* LineFor(int car) { return racing->Get(car); }
     // Resets center before racing. Only LineSet does work, reassigning each car's line and next check time.
     virtual void Reset(void) {
         center->Reset();
         racing->Reset();
     }
+    // Forwards the car and position to the racing source. Only a line set picks a line by XZ distance.
     virtual void Snap(int car, const f32* pos) { racing->Snap(car, pos); }
+    // Drops Orbit's on argument. A line set renews the car's timer even when it has just one line to choose from.
     virtual void Switch(int car, int on) { racing->Switch(car); }
+    // Requests grid assignments from the racing source. A line set keeps the old pick if no side matches.
     virtual void Assign(void) { racing->Assign(); }
 
     LineSource* racing;  // offset 0x4
@@ -417,4 +436,5 @@ void FreeRacingLines(void) {
     gRacingLinesPtr = 0;
 }
 
+// Returns the shared path set installed by LoadRacingLines and cleared by FreeRacingLines.
 PathSet* GetRacingLines(void) { return gRacingLinesPtr; }

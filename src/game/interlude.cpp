@@ -76,15 +76,18 @@ class CenterLine;
 
 // A ground-plane (x, z) vector.
 struct IV2 : V2 {
+    // Unused by shipped actions. Leaves the planar coordinates unset for the caller to fill.
     IV2(void) {}
     // Stores x and y in order. The inactive interlude code uses this pair for world X and Z.
     IV2(f32 x_, f32 y_) {
         x = x_;
         y = y_;
     }
+    // Unused teleport editor path. Copies the V2 base when the subtraction result needs a return copy.
     IV2(const IV2& o) : V2(o) {}
 };
 
+// Unused teleport paths. Drops height and uses world Z as the second coordinate.
 static inline IV2 XZ(const ValVec3& v) { return IV2(v.x, v.z); }
 
 // Returns the componentwise difference a minus b as an IV2.
@@ -111,7 +114,9 @@ struct InterludeEvent {
     s32 type;   // offset 0x8
     u8 body[0x300];
 
+    // Unused editor save path. Views a camera action as read-only camera data without checking the tag.
     const CamEvent* AsCamera() const { return (const CamEvent*)this; }
+    // Views a camera action as writable data during loading and in the unused playback and editing paths.
     CamEvent* AsCamera() { return (CamEvent*)this; }
 };
 
@@ -315,6 +320,7 @@ AIOrder gInterludeCarOrders[kRaceCarSlots];       // each car's standing order
 // Each view's car heading. The game guards this static as an object with a constructor.
 struct CarHeadings {
     ValVec3 heading[4];
+    // Unused interlude camera. Leaves the static vectors untouched until car velocity is stored for the listener.
     CarHeadings(void) {}
 };
 
@@ -417,10 +423,13 @@ f32 TruncateToHundredths(f32 t) {
     return (int)(t * PowInt(2, 10.0f)) / d;
 }
 
+// Treats event times as equal when their absolute difference is at most FLT_EPSILON.
 int FloatsNearlyEqual(f32 a, f32 b) { return NearZero(a - b); }
 
+// Unused editor save path. Converts the camera field of view from radians to degrees for the text file.
 f32 RadiansToDegrees(f32 x) { return 180.0f * x / M_PI; }
 
+// Unused wait, teleport and think actions test the mask for the car's zero-based index.
 int IsInterludeCarInMask(u32 mask, int car) { return (mask & (1 << car)) != 0; }
 
 f32 gInterludeDuration = 30.0f;  // interlude duration
@@ -579,6 +588,7 @@ InterludeEvent* AddInterludeEvent(void) {
     return event;
 }
 
+// Gets the physics event node for the interlude name override in the loader and the unused editor save path.
 ValueNode* GetInterludeEventNode(void) { return GetEvent(GetPhysicsRaceOpts()->event)->node; }
 
 // Loads the interlude for this event (or the override name) from the .val file: its duration and its
@@ -1166,6 +1176,7 @@ void UpdateInterludeAiOrders(void) {
     }
 }
 
+// Returns the active flag. It stays clear in normal play because no reachable mode supplies physics flag 0x4000.
 int IsInterludePlaying(void) { return gInterludeActive; }
 
 
@@ -1365,8 +1376,10 @@ int FindCarNearPoint(const ValVec3* point) {
     return found;
 }
 
+// Unused editor placeholder for menu and picking callbacks. Menu navigation happens outside the callback.
 void interlude_no_action(void) {}
 
+// Unused editor action. Clears the input line and enables text entry for messages and numeric settings.
 void StartInterludeTextMessage(void) { SetInterludeTextInput(1); }
 
 // Unused editor callback. Appends the first car index closer than 1.5 to the cursor, or -1, to the input line.
@@ -1418,6 +1431,7 @@ void AddInterludeCameraEvent(void) {
     SetInterludeTextInput(0);
 }
 
+// Unused camera editor cancel action. Disables text entry and restores the key slot to 0xFF.
 void CancelInterludeEditorMenu(void) { SetInterludeTextInput(0); }
 
 // Adds a type 2 fadeout, writes its time to the status line and sorts the event list.
@@ -1438,10 +1452,13 @@ void AddInterludeTextEvent(void) {
     SetInterludeTextInput(0);
 }
 
+// Unused editor action. Ends text input on menu cancellation or after setting the global event time.
 void CancelInterludeMenu(void) { SetInterludeTextInput(0); }
 
+// Unused editor action. Enables the event list and bracket-key selection without changing the selected index.
 void OpenInterludeEventList(void) { gInterludeEventListOpen = 1; }
 
+// Unused editor action. Hides the event list and disables bracket-key selection, keeping the page.
 void CloseInterludeEventList(void) { gInterludeEventListOpen = 0; }
 
 // The editor removes the selected event from a nonempty list and moves an
@@ -1537,12 +1554,16 @@ void ShiftInterludeEventTimes(void) {
     SetInterludeTextInput(0);
 }
 
+// Unused sound editor action. Flips the overlap setting copied to the next sound event.
 void ToggleInterludeSoundOverlap(void) { gInterludeSoundOverlap = !gInterludeSoundOverlap; }
 
+// Unused sound editor action. Inverts the immediate setting copied into the event's imm field.
 void ToggleInterludeSoundImmediate(void) { gInterludeSoundImmediate = !gInterludeSoundImmediate; }
 
+// Unused sound editor action. Toggles the music choice used to set soundType when adding an event.
 void ToggleInterludeSoundMusic(void) { gInterludeSoundMusic = !gInterludeSoundMusic; }
 
+// Unused sound editor action. Toggles between sample -1 and the selected sample for new events.
 void ToggleInterludeSoundRandom(void) { gInterludeSoundRandom = !gInterludeSoundRandom; }
 
 // Unused editor command. Reads the sample number, disables random selection and ends text input.
@@ -1596,6 +1617,7 @@ void SelectTeleportToPoint(void) {
     gInterludeTeleportWhere = 0;
 }
 
+// Unused teleport picking callback. Copies the cursor to a saved vector that nothing reads.
 void SaveInterludeCursor(void) { gInterludeSavedCursor = gInterludeCursor; }
 
 // Copies the cursor to both teleport point fields, marks the face point pending and installs SaveInterludeCursor.
@@ -2213,8 +2235,10 @@ void FreeInterludeMenus(void) {
     gInterludeMenus = 0;
 }
 
+// Unused editor drawing helper. Passes the position, text and color straight to DrawUIText.
 void DrawInterludeText(int x, int y, const char* text, int color) { DrawUIText(x, y, text, color); }
 
+// Unused editor drawing helper. Sends the menu, text entry and event list rectangles to DrawUIRect.
 void DrawInterludeRect(int x0, int y0, int x1, int y1, u32 color) { DrawUIRect(x0, y0, x1, y1, color); }
 
 // Unused editor draw call. Draws the status line at the supplied coordinates with color -1 in a UI text pass.
@@ -2285,6 +2309,7 @@ void MoveInterludeMenuCursor(int step) {
     }
 }
 
+// Unused editor action. Selects the ten-entry page containing the event after either bracket key.
 void UpdateInterludeListPage(void) { gInterludeListPage = gSelectedInterludeEvent / 10; }
 
 // A key while the input line is on: Enter, Up and Down work the menu, Backspace or Delete drops the last character,
@@ -2321,6 +2346,7 @@ int HandleInterludeEditorKey(int key) {
     return 1;
 }
 
+// Unused editor hook after the text pass. It draws no picking marker.
 void DrawInterludePicking(void) {}
 
 // Builds the editor menus, takes the first 0xFF entry of gInterludeEditorKeys as the slot SetInterludeTextInput writes,
@@ -2336,6 +2362,7 @@ void InitInterludeMenus(void) {
     gInterludeTextInputOn = 0;
 }
 
+// Frees the item arrays of all 33 editor menus and then the menu array when the action list is released.
 void EndInterludeEditorMenus(void) { FreeInterludeMenus(); }
 
 // WriteInterludeEvent looks up names by zero-based index in a

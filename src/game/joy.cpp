@@ -74,6 +74,7 @@ void InitKeyMaps(void) {
     gMenuKeyMap.keys[8] = 0;
 }
 
+// Queues a pad key after ORing the low four bits of its channel into the high nibble of the 16-bit key.
 void QueueJoyKey(int key, int chan) { QueueKey(key | (chan & 0xF) << 12); }
 
 // Queues an arrow key for chan when the pad newly presses exactly one direction (with none pressed, the stick past
@@ -171,6 +172,7 @@ void JoyInit(void) {
     InitJoyButtonMap(gJoyButtonMap);
 }
 
+// Returns the shared 14-entry map from key slots to pad button indices. Unmapped slots start at -1.
 s32* GetJoyButtonMap(void) { return gJoyButtonMap; }
 
 
@@ -213,10 +215,13 @@ int ReadJoyStatus(JoyStatus* out, int chan) {
     return ok;
 }
 
+// Reads the saved pad state for a binding and returns connection status. A disconnected pad clears the output.
 int ReadBindingJoyStatus(JoyStatus* out, int chan) { return ReadJoyStatus(out, chan); }
 
+// Sets the pad for owner-only key maps and wireless checks. A channel of -1 permits any pad.
 void SetInputChannel(s32 chan) { gInputChannel = chan; }
 
+// Returns the selected channel. The wireless warning checks all four pads for -1 and just that channel otherwise.
 s32 GetInputChannel(void) { return gInputChannel; }
 
 // Updates all four pads with the menu map, accepting new key presses only from the owner when one is set.
@@ -233,4 +238,5 @@ void ProcessPlayerInput(void) {
     }
 }
 
+// Always reports menu focus support. The button factory still chooses IButton for param0 equal to 1.
 int JoyUsesMenuFocus(void) { return 1; }

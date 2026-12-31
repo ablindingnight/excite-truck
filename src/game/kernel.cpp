@@ -152,6 +152,7 @@ int InitVideoTexObj(u32 w, u32 h, int fmt, int wrap, GXTexObj* obj, void* image)
     return 1;
 }
 
+// Rounds video plane and offset texture byte counts up to a multiple of 128 with unsigned arithmetic.
 u32 AlignUpTo128(u32 n) { return (n + 0x7F) & ~0x7F; }
 
 // The offset texture width for width w: w >> 3 rounded up to a multiple of 4, then up to a power of two.
@@ -485,8 +486,10 @@ void CheckStackOverrun(void) {
     }
 }
 
+// Empty startup hook between build logging and memory system initialization.
 void OnKernelInit(void) {}
 
+// Empty hook after memory teardown if AppMain returns. The normal front end stays in its menu loop.
 void OnKernelShutdown(void) {}
 
 
