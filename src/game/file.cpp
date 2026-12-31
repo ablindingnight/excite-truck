@@ -35,6 +35,7 @@ FileSystem* gWritableFileSystem;  // writable
 FileSystem* gNandFileSystem;  // nand
 FileSystem* gSdFileSystem;  // sd
 struct FileTable {
+    // Open file slots; a file's id is its index.
     FileEntry e[0x10];  // offset 0x0
     u8 pad[0x10];       // offset 0x280
 };

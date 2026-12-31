@@ -76,16 +76,25 @@ struct Fabric {
     // Unused: sticks between row and column neighbours, no diagonals; numSticks of them.
     Stick* sticks;    // offset 0x14
     s32 numSticks;    // offset 0x18
+    // Unused: the pinned particles, picked by the table's anchor style; numAnchors of them.
     Anchor* anchors;  // offset 0x1C
     s32 numAnchors;   // offset 0x20
     s32 tex;        // offset 0x24
+    // Unused: texture LOD bias, log2(uv span / size); SwapTexLodBias ignores it, so it has no effect.
     f32 lod;          // offset 0x28
+    // Unused: particles across, 2 to 8 (2 when rigid).
     s32 cols;         // offset 0x2C
+    // Unused: particle rows, 2 to 4 (2 when rigid).
     s32 rows;         // offset 0x30
+    // Unused: MList piece whose visibility sets visible; -1 (never read) for manual fabrics.
     s32 piece;        // offset 0x34
+    // Unused: whether Draw draws it: 1 at setup, then the piece's visibility each Update; hidden ones still move.
     u8 visible;       // offset 0x38
+    // Unused: downward acceleration: the node's "gravity", in g, times kGravity.
     f32 gravity;      // offset 0x3C
+    // Unused: factor on the wind (the node's "wind").
     f32 wind;         // offset 0x40
+    // Unused: share of each particle's velocity lost per step (the node's "drag").
     f32 drag;         // offset 0x44
 };
 
@@ -93,6 +102,7 @@ struct Fabric {
 
 struct WindFabric {
     Fabric f;     // offset 0x0
+    // Unused: each particle's force gets +- this times the wind speed, per axis (the node's "random_wind").
     ValVec3 random;  // offset 0x48
 };
 
@@ -117,6 +127,7 @@ public:
     void Add(Quad* quad, void* texName, ValueNode* node, s32 id);
 
     Fabric fabrics[32];  // offset 0x0
+    // Always 0 in shipped play: a fabric needs an "anchor" key, which no value table has.
     s32 count;           // offset 0x900
 };
 
@@ -129,6 +140,7 @@ public:
     void Add(Quad* quad, void* texName, ValueNode* node, s32 id);
 
     WindFabric fabrics[8];  // offset 0x0
+    // Always 0 in shipped play: a fabric needs an "anchor" key, which no value table has.
     s32 count;              // offset 0x2A0
 };
 
@@ -141,6 +153,7 @@ public:
     void Add(ValueNode* node, const ValMatrix* frame);
 
     Fabric fabrics[4];  // offset 0x0
+    // Always 0 in shipped play: a fabric needs an "anchor" key, which no value table has.
     s32 count;          // offset 0x120
 };
 

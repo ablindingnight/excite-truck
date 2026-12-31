@@ -48,9 +48,12 @@ struct EfxInfo;
 
 // Ground fire patches: a parallelogram of flames snapped to the ground.
 struct FireRing {
+    // Never runs (no RingFireMan is made). Centre: flames at it + a * e1 + b * e2, a * a + b * b <= 1.
     ValVec3 patch_center;     // offset 0x0
+    // Unused: half-axes along the ground from the centre; e1 is the longer.
     ValVec3 e1;     // offset 0xC
     ValVec3 e2;     // offset 0x18
+    // Unused: seconds left; Tick removes the patch when it runs out.
     f32 life;   // offset 0x24
     u8 active;  // offset 0x28
 };
@@ -67,16 +70,23 @@ public:
     void Tick(FireRing* ring, f32 dt);
     FireRing* FindFree(void);
 
+    // Never used: gRingFireMan is only ever set to 0, so none of these run.
     FireRing rings[4];  // offset 0x0
+    // Never used: only GroundFireStrings, which is not a game function, sets it.
     PartSys* emitter;      // offset 0xB0
 };
 
 // The scorch decals left by the ground fires.
 struct RingSlot {
+    // Never used (no RingSlots is made). The ring fire that owns the decal; -1 after Remove.
     s32 id;      // offset 0x0
+    // Unused: the decal's four corners on the ground.
     ValVec3 pts[4];  // offset 0x4
+    // Unused: 0 free, 1 fading in, 2 fading out.
     s32 state;   // offset 0x34
+    // Unused: world time of the Add or Remove; FindSlot reuses the oldest fading-out slot.
     f32 time;    // offset 0x38
+    // Unused: opacity, 0 to 1, fading in or out over 4 s.
     f32 alpha;   // offset 0x3C
 };
 
@@ -98,10 +108,14 @@ public:
 
 struct EngineEntry {
     EngineEntry(void);
+    // Unused: where the engine fire comes out, in car space (the "engine" node's "arm").
     ValVec3 arm;     // offset 0x0
+    // Unused: random offset of each particle, up to this either way per axis (the "engine" node's "spread").
     ValVec3 spread;  // offset 0xC
     u8 has;          // offset 0x18: written, never read
+    // Unused: 1 while the car's engine fire burns (damage state 11, which needs event flag 0x4000).
     u8 on;           // offset 0x19
+    // Unused: world time it started, -1 when the explosion sequence has ended.
     f32 start_time;  // offset 0x1C
 };
 
@@ -118,13 +132,16 @@ public:
 
     EngineEntry* cars;  // offset 0x0
     PartSys* emitter;      // offset 0x4
+    // Unused: expseq.val has no "seq" entry, so this is NULL; engine fire never starts, so Draw never uses it.
     FXSequence* seq;    // offset 0x8
 };
 
 struct BigRing {
     PartSys* emitter;  // offset 0x0
+    // Unused: the corners of the ring in the world, up to 12; count of them.
     ValVec3 pts[12];    // offset 0x4
     s32 count;      // offset 0x94
+    // Unused: rises 0.25 per Tick; once it reaches 1, Tick emits along every side and takes 0.75 off.
     f32 t;          // offset 0x98
 };
 
@@ -138,6 +155,7 @@ public:
     void Free(BigRing* ring);
     void Tick(BigRing* ring, f32 now);
 
+    // Never used: gBigRingMan is only ever set to 0, so these never run.
     BigRing rings[2];  // offset 0x0
     s32 count;         // offset 0x138
 };
@@ -154,16 +172,23 @@ public:
     void Start(int idx);
     void Refresh(const EfxCar* c);
 
+    // Never used (no GroundFire is made). The car pose at the last Start or Refresh.
     ValMatrix m;  // offset 0x0
+    // Unused: the patch's centre in car space: a corner of the car model's box.
     ValVec3 off;    // offset 0x30
+    // Unused: car index; -1 after Reset.
     s32 car;    // offset 0x3C
+    // Unused: its ring fire number; -1 for none.
     s32 ring;   // offset 0x40
 };
 
 struct BoostEntry {
+    // Flame points: the car's wheels 2 and 3 in the world, raised 0.5.
     ValVec3 pts[2];  // offset 0x0
     u8 pad18[0x24 - 0x18];
+    // Seconds the flame stays lit on its own (1 after a jump boost); -1 after Reset.
     f32 linger; // offset 0x24
+    // Set by a boost event, cleared by each Update.
     u8 active;  // offset 0x28
 };
 
@@ -184,9 +209,13 @@ public:
 };
 
 struct TorchEntry {
+    // The exhaust part's pose in the world.
     ValMatrix pose;  // offset 0x0
+    // Flame length: 0.1625 times the car's size, changed at random by up to 35% each Set.
     f32 len;     // offset 0x30
+    // Random cell, 0 to 15, of the 4 x 4 grid of flame frames.
     u8 frame;    // offset 0x34
+    // Drawn only when 1; count is the number that are.
     u8 on;       // offset 0x35
 };
 
@@ -208,9 +237,13 @@ public:
     void DrawFaces(void);
 
     TorchEntry entries[kRaceCarSlots];  // offset 0x0
+    // Per car "exhaust_torch_size" of its "engine" effect node, default 1.
     f32 sizes[kRaceCarSlots];           // offset 0x1C0
+    // Torches on; Draw does nothing at 0.
     s32 count;              // offset 0x1E0
+    // bfface.tex, the flame faces.
     s32 faceTex;            // offset 0x1E4
+    // bfedge.tex, the flame edges.
     s32 edgeTex;            // offset 0x1E8
     s32 grid;               // offset 0x1EC
     s32 shift;              // offset 0x1F0

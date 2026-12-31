@@ -141,9 +141,12 @@ public:
     static void operator delete(void* p);
 
     DVDFileInfo info;  // offset 0x4
+    // The path given to DVDOpen: the name without a leading ".\" or "\".
     char name[0x40];   // offset 0x40
     u8 open;           // offset 0x80
+    // File length in bytes; 0 if DVDOpen failed.
     s32 size;          // offset 0x84
+    // Read position in bytes; ReadAsync moves it on before the read is done.
     s32 pos;           // offset 0x88
     FileSystem* disk;  // offset 0x8C
 };
@@ -195,6 +198,7 @@ public:
         return NULL;
     }
 
+    // Always 1, so CreateFileDisk never returns NULL for it.
     u8 ok;  // offset 0x4
 };
 
@@ -203,6 +207,7 @@ public:
 
 struct FileNode {
     u8 used;        // offset 0x0
+    // Room for one FileCD; it starts at offset 1, so the object need not be 4-byte aligned.
     u8 data[sizeof(FileCD)];  // offset 0x1
 };
 
