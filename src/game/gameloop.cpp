@@ -1,10 +1,19 @@
-// Main game loop: the table of game modes (draw / key / update / enter /
-// leave hooks), mode switching, key routing, per-viewport racing cameras, the idle timeout and the
-// race run loop with its post-race bookkeeping. "gameloop" strings name the unit.
-// RunRace has the retry, replay and restart loops; game_loop is one frame of update and DrawRaceFrame
-// draws it. The 25-entry screen-mode table (gGameModeTable, SetGameMode) is unrelated to the GameMode
-// race-rules class.
-// Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
+// Main game loop ("gameloop" in log strings). gamedo.cpp calls RunRace for every race alike (career, challenge, Versus,
+// single race, tutorial); they differ in race rules (a GameMode class), views (Versus: one per player, split screen)
+// and the tutorial's pause and quit checks. An attempt restarts physics from black, runs frames, fills the standings,
+// keeps or drops awards; Retry or Replay may follow (replay.cpp). Screen mode: a gGameModeTable row: draws, takes keys.
+// 1. Each frame, each player's view asks cammgr for camera mode 4, the only racing camera (a chase camera), unless
+//    SetRacingCamera set another for this frame (loading tips, start, finish); with one player a crash orbits (mode 5).
+// 2. UpdateWorld runs the physics ticks due (1/59.94 s each, at most 8: driving input, AI, race rules; paused, one runs
+//    for drivers only), then packs the state, placing cameras and sound listener. Then the screen mode's update hook.
+// 3. HOME pauses, a lost controller opens its menu, camera and d-pad presses are handled, and HandleGameKey offers each
+//    key to the popup, the screen mode's key hook, then the shared keys. Escape, controller and sound menus pause.
+// 4. Frames stop at race state 3 (the results menu or tutorial ended the race and it faded out) or on the escape
+//    menu's Quit; else DrawRaceFrame draws and FinishVideoFrame runs the background tasks, sound mixing included.
+// Unused in the US game: screen modes but race 0, escape menu 1, volume dash 18, track music 24 (only this file calls
+//    SetGameMode; terrain edit is 0; no edit row); debug keys (keybd.cpp reads no keyboard); car info, race info and
+//    mirror buttons (never bound, controls.cpp); RunSoloRace (gUseSoloRace stays 0); network (stub16.cpp), E3 idle and
+//    profile (no switches, kernel.cpp); race abort (never requested); physics flag 0x4000 (only the interlude editor).
 #include "game/aistub.h"
 #include "game/prof.h"
 #include "game/voldash.h"
@@ -116,9 +125,9 @@ void Mode6Draw(void);
 int Mode6Key(int key);
 void DrawDemoText(void);
 
-// Index into gGameModeTable (SetGameMode, gGameModeIndex): which overlay draws and takes keys.
-// Rows 5, 6, 11 and 23 have no name yet. kModeEscapeMenu, kModeVolumeDash and kModeTrackMusic are
-// modal: SetGameMode does not record them in gGameModeIndex.
+// Index into gGameModeTable (SetGameMode, gGameModeIndex): the screen mode, which overlay draws and takes keys. Only
+// 0, 1, 18 and 24 are ever entered (see top); rows 5, 6, 11 and 23 have no name yet. kModeEscapeMenu, kModeVolumeDash
+// and kModeTrackMusic are modal: SetGameMode does not record them in gGameModeIndex.
 enum GameModeIndex {
     kModeRace = 0,
     kModeEscapeMenu = 1,
@@ -180,7 +189,7 @@ static void DrawPressTwo(void) {
 // Six-word static built by an inline constructor (first word stored first).
 
 ViewCam gRacingCams[4];
-s32 racing_camera_tab[8];  // allowed racing cameras
+s32 racing_camera_tab[8];  // allowed racing cameras: only mode 4 (InitRacingCameras)
 ValVec3 lbl_8034F5F8;  // written, never read
 ValVec3 lbl_8034F604;  // written, never read
 
@@ -217,7 +226,7 @@ void DrawTuneMode(void) {
     }
 }
 
-// Returns 1 if HandleTuneInput handles the key. Otherwise returns HandleRaceOverlayKey's result.
+// Unused (see top). Returns 1 if HandleTuneInput handles the key. Otherwise returns HandleRaceOverlayKey's result.
 int HandleTuneModeKey(int key) {
     if (HandleTuneInput(key)) {
         return 1;
@@ -451,9 +460,9 @@ void EnterVolumeDash(u8 replay) {
     SetVolumeDashCallbacks(HandleVolumeDashChoice, gVolumeDashFromEscape ? DrawGameMode : NULL);
 }
 
-// Escape menu choices: 1 restarts the race (the host asks in a network session), 2 opens the volume
-// dash, 3 quits the race. A client in a network session asks the host to exit. Returns to the previous
-// mode unless the volume dash opened.
+// Escape menu and missing-controller menu choices, after the tutorial's quit menu gets its turn: 0 resumes, 1 restarts
+// the race and drops this attempt's awards and achievements, 2 opens the volume dash, 3 quits the race (aborted). The
+// network branches are unused (see top). Returns to the previous screen mode unless the volume dash opened.
 int HandleEscapeMenuChoice(int choice) {
     int resume = 1;
     if (!HandleTutorialMenuChoice(choice)) {
@@ -524,10 +533,11 @@ int HandleVolumeDashChoice(int choice, int key) {
 int HandleCameraKey(int player, int key, s32* cam);
 int HandlePlayer1CameraKey(int key, s32* cam);
 
-// Routes a key: pads with no driver are dropped, then the popup, then (for restricted modes only the owner pad) the
-// mode. Shared keys: Escape opens the escape menu, P toggles pause outside network sessions and the escape menu, Home
-// resets the view target, a few keys do nothing (0x60, Enter, ~, PageUp, PageDown, \\), and any other key goes
-// to the player 1 camera.
+// Routes a key: pads with no driver are dropped, then the popup, then (in the owner-only modes only the owner pad) the
+// screen mode's key hook; then Escape opens the escape menu (if it is not open, no fade runs and the overlay allows).
+// Pads send only X (2 button), T (- button), C (B), S (1), Escape (+ button) and the d-pad arrows (joy.cpp, rjoy.cpp),
+// so the debug keys P (pause), Home (not the HOME button) and \ never come. Other keys go to HandleCameraKey, which
+// acts only on F1 to F7 and two other debug keys.
 void HandleGameKey(int key, int pad) {
     int player = FindDriverIndex(pad);
     if (player < 0) {
@@ -583,8 +593,10 @@ void HandleGameKey(int key, int pad) {
     }
 }
 
-// Handles each viewport's button events: type 3 toggles the view mode, type 0 steps to the
-// next camera, others go to the overlay.
+// Handles each view's button events (physdriver.cpp Buttons): 0, Change Camera, steps through racing_camera_tab,
+// which holds only mode 4, so the camera stays; 4 (d-pad) goes to the overlay. 0 and 3 are ignored once the view's
+// truck has finished. Unused (see top): 3 (mirror) toggles the view mode; 1 (car info) and 2 (race info) would go to
+// the overlay.
 void DispatchWorldPlayerButtonEvents(void) {
     ViewCam* view_cam;
     int i;
@@ -617,7 +629,8 @@ void DispatchWorldPlayerButtonEvents(void) {
     }
 }
 
-// Pauses with the HOME button, opens the missing controller menu, reads player input and keys.
+// Pauses with the HOME button, opens the missing controller menu, reads player input and keys. Unused (see top): the
+// physics flag 0x4000 path, where X or Enter starts physics mode 2 and button events are skipped.
 void UpdateGameInput(void) {
     u32 home_active = IsHomeButtonActive();
     if (home_active != gHomeButtonWasActive) {
@@ -660,7 +673,7 @@ void UpdateGameInput(void) {
     }
 }
 
-// Only in the E3 demo: true after 60000 ms without a button press on any pad.
+// Unused (see top): only in the E3 demo, true after 60000 ms without a button press on any pad.
 int IsPlayerSnoozing(void) {
     JoyStatus pad;
     if (OptE3Demo()) {
@@ -687,8 +700,8 @@ int IsPlayerSnoozing(void) {
     return 0;
 }
 
-// One frame: sets the viewports' cameras, updates the world and physics, reads input and ends
-// the race when it is over or aborted.
+// One frame (see top): sets the views' cameras, updates the world and physics, runs the screen mode's update hook,
+// reads input and ends the race when it is over or quit.
 void game_loop(void) {
     ViewCam* view_cam;
     int i;
@@ -734,7 +747,8 @@ void ResetRaceFrameStats(void) {
 // Discards each attempt's loop count before postrace processing. The final iteration counts even if it draws no frame.
 void FinishRaceFrameStats(int frames) {}
 
-// Key 0 steps to the next camera in racing_camera_tab; F1 to F7 and two other keys pick a camera directly.
+// Key 0 steps to the next camera in racing_camera_tab; F1 to F7 and two other keys pick a camera directly. Those debug
+// keys never come (see top).
 int HandleCameraKey(int player, int key, s32* cam) {
     int n;
     int found;
@@ -788,7 +802,8 @@ int HandleCameraKey(int player, int key, s32* cam) {
 int HandlePlayer1CameraKey(int key, s32* cam) { return HandleCameraKey(0, key, cam); }
 
 // Runs a race: the inner loop repeats while a retry is chosen, then a chosen replay is run, and the outer loop
-// repeats while a restart is requested. The listener gets Begin once, End after each run and Finish at the end.
+// repeats while the replay's menu asked for a restart. The listener gets Begin once, End after each run and Finish at
+// the end.
 void RunRace(RaceSetup* setup, GameListener* listener) {
     int terrEdit = IsTerrainEditMode();  // terrpick: start in the terrain editor (always 0)
     RaceStandings result;
@@ -847,7 +862,7 @@ void RunRace(RaceSetup* setup, GameListener* listener) {
     gameloop_end(setup);
 }
 
-// Runs a race with only the player's car in it.
+// Unused (see top): runs a race with only the player's car in it.
 void RunSoloRace(RaceSetup* setup) {
     RaceSetupData copy;  // the game calls no RaceSetup constructor here
     copy = *setup;
@@ -862,8 +877,8 @@ void RunSoloRace(RaceSetup* setup) {
     RunRace((RaceSetup*)&copy, NULL);
 }
 
-// DrawGameMode uses this for the demo text overlay. It sets the
-// camera and projection, draws the text and flushes the dash.
+// Unused (see top): the draw hook of screen mode 12 (kModeDemoText). Sets the camera and projection, draws "DEMO" and
+// flushes the dash.
 void DrawDemoText(void) {
     ValMatrix cam;
     ResetTransformMatrix(&cam);
@@ -886,8 +901,8 @@ void SetRacingCamera(s32 cam, int player) {
     }
 }
 
-// Supplies the Edit label. Race reads "Off", tuning reads "Special" and
-// garage tweaks read "Garage". Other modes read "Unknown".
+// Unused (see top): the label of the volume dash's edit row 4 ("Edit: ..."), which the dash never draws. Race reads
+// "Off", tuning reads "Special" and garage tweaks read "Garage". Other modes read "Unknown".
 const char* GetGameModeName(void) {
     switch (gGameModeIndex) {
     case kModeRace:
