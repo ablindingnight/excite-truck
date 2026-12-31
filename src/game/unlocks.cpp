@@ -1,7 +1,19 @@
-// Unlockables: the "schedule" of things unlocked by Excite points and the
-// special chassis unlocked by races run / AAA grades, from common.res/unlock.val, plus the EventPath
-// texts that say why one unlocked.
-// Talks to: achieve, locale; read by garage, evpath, unlkmenu, popwarn.
+// Unlocks: which trucks are open, from common.res/unlock.val (read at start-up). Its counts come only from career
+// (Excite Race) events that ran to their end; Challenge, Versus and tutorial runs throw theirs away after each run.
+// 1. Trucks open when the lifetime score ("Lifetime Score") reaches their points: Boulder, Firefly, Wolf 0 (start);
+//    Summit 750, Serpent 1500, Alpine 2500, Raven 3500, Dominator 5000, Rad 6000, Razor 7000, Dynamo 8000, Mongoose
+//    9000, Blaster 10000, Mako 11000, Trekker 12000, Kodiac 13000, Saguaro 15000, Wolverine 17000, Wasp 20000. Until
+//    each Excite-tier event's top-score run is an S, the score stops at 7500 (MAX_EXCITE_POINTS; any more is lost) and
+//    the lists hide Dynamo and up.
+// 2. A truck's _E (also extreme, special chassis; on screen a star, "a new paint job"): 10 races or 3 S grades in it,
+//    repeats included. A race = an event that gave a score (not finishing gives none); _E runs count for the base.
+// 3. Mammoth ("Monster Truck"): every _E open, or Mirror complete (the same S rule on the Mirror tier). Mammoth_E
+//    ("Crazy Monster Truck"): Mirror complete. No flag is saved. Paint is never locked.
+// After each career event RunCareerPath (pathcareer.cpp) shows new trucks, the driven truck's _E and Mammoth (only with
+// the last _E: one opened by Mirror alone just appears); evpath.cpp BrowseCareerEvent then shows Mammoth_E. Career's
+// list greys locked trucks (the garage refuses them); Versus omits them and the 19 _E (Mammoth, Mammoth_E show once
+// open); Challenge and tutorials set the truck. Dead (proof at each): the unlock-all switch, each row's flag, the RANK
+// rows, GetExcitePoints, GetExtremeUnlockReason's career text. Talks to: achieve, pathcareer, locale.
 #include "game/achieve.h"
 #include <string.h>
 #include "game/common.h"
@@ -16,7 +28,7 @@
 #include "game/unlocks.h"
 
 
-// What a base chassis needs for its special chassis: races run or AAA grades (either is enough).
+// What a base chassis needs for its special chassis: races run or AAA (S) grades (either is enough).
 struct UnlockReq {
     // "races_run": races in the base chassis that unlock the special one (10 for all 19 shipped).
     s32 races_run;        // offset 0x0
@@ -32,22 +44,26 @@ struct ChassisUnlock {
     UnlockReq req;     // offset 0x4
 };
 
+// The unlock-all switch: only UnlockAll sets it to 1, on a main-menu result (13) that is never returned, so it stays 0.
 u8 gAllUnlocked;
+// unlock.val, from UnlocksInit to UnlocksShutdown.
 ValueTable* gUnlockTable;
 // Chassis unlock table (stored in its own wrapper struct alongside the flat unlockables list).
 struct ChassisTable {
     // One entry per base chassis (32 at most); a repeated base_chassis overwrites its entry.
     FixedSimpleArray<ChassisUnlock, 32> list;
 };
+// The 27 schedule rows (19 CAR, 7 RANK, 1 MAX_EXCITE_POINTS), sorted by points. The RANK rows (Novice 0 to Excite
+// King 9725) show only in the uncalled unlock menu (unlkmenu.cpp) and evpath.cpp's never-set tally pop-up.
 FixedSimpleArray<Unlockable, 32> gUnlockables;
 ChassisTable gChassisUnlocks;
 
-// The current slot's points (GetCurrentSlotPoints).
+// Unused: only GetExcitePoints2 calls it (see there). The current slot's career points (GetCurrentSlotPoints).
 s32 GetExcitePoints(void) {
     return GetCurrentSlotPoints();
 }
 
-// Reads achievement category 0 for car unlocks, including the current session's points for a valid profile.
+// The lifetime score for the truck unlocks: achievement 0, the saved profile plus this session (not the race running).
 s32 GetCarPoints(void) {
     return AchievementsGet(0);
 }
@@ -64,7 +80,7 @@ int CompareUnlockables(const void* a, const void* b) {
     return d;
 }
 
-// Reads each unlock entry node of unlock.val (type, name, points) and sorts by points.
+// Reads each "schedule" node of unlock.val (type, name, points; 27 in the US data) and sorts by points.
 void LoadUnlockables(void) {
     Unlockable* u;
     int order;
@@ -141,13 +157,14 @@ s32 GetCarPoints2(void) {
     return GetCarPoints();
 }
 
-// Would return the current profile's career points for non-car unlocks. All calls to IsUnlocked request cars.
+// Unused: only IsUnlocked's non-car branch calls it, and IsUnlocked is asked only for cars. Would return career points.
 s32 GetExcitePoints2(void) {
     return GetExcitePoints();
 }
 
-// True when everything is unlocked or the entry is not listed; otherwise true when the entry's points are reached or
-// it is flagged unlocked. Cars compare with GetCarPoints (AchievementsGet 0), all other types with the excite points.
+// True when the entry's points are reached or it is not listed (or for the unlock-all switch or the row's flag, never
+// set). Cars compare with GetCarPoints (AchievementsGet 0), other types with the career points. Only IsCarUnlocked
+// calls it.
 BOOL IsUnlocked(const char* type, const char* name) {
     s32 points;
 
@@ -187,12 +204,14 @@ void UnlocksShutdown(void) {
     gUnlockTable = NULL;
 }
 
-// Checks the scheduled car's points threshold. The per-car override starts clear and has no setter in this build.
+// The schedule row's points check (IsUnlocked). Only FilterAvailableCars calls it, with the CAR rows' names, so an
+// unlisted name (an _E, Mammoth) never comes here. The per-car override starts clear and has no setter in this build.
 BOOL IsCarUnlocked(const char* name) {
     return IsUnlocked("car", name);
 }
 
-// The points of the MAX_EXCITE_POINTS entry; it is a fatal error if there is none.
+// The points of the MAX_EXCITE_POINTS entry (7500; a fatal error if there is none). Until every Excite-tier event has
+// an S, it caps the lifetime score (achieve.cpp) and the truck lists (pathcareer.cpp FilterAvailableCars).
 s32 GetMaxExcitePoints(void) {
     const char* type = "MAX_EXCITE_POINTS";
 
@@ -228,8 +247,8 @@ const char* GetSpecialChassis(const char* name) {
     return NULL;
 }
 
-// A special chassis is unlocked once the base chassis has enough races run or AAA grades
-// (AchievementsGetModelStat 0 and 1).
+// A base truck's _E is open once the base has enough races run or AAA (S) grades (AchievementsGetModelStat 0 and 1,
+// by base chassis). name must be the base truck: an _E or Mammoth has no row (FALSE).
 BOOL IsSpecialChassisUnlocked(const char* name) {
     UnlockReq* req = FindUnlockReq(name);
 
@@ -291,13 +310,13 @@ BOOL AllExtremeCarsUnlocked(void) {
     return TRUE;
 }
 
-// Tests whether every scheduled car with a special chassis has unlocked it, independently of the career fallback.
+// Same as AllExtremeCarsUnlocked (no Mirror path): RunCareerPath's check for announcing Mammoth.
 BOOL AllExtremeCarsUnlocked2(void) {
     return AllExtremeCarsUnlocked();
 }
 
 
-// The all-extremes chassis: unlocked when all are, or when the career is complete.
+// The all-extremes chassis (Mammoth): open when every _E is, or when the career is complete (IsCareerComplete).
 BOOL IsExtremeChassisUnlocked(void) {
     if (gAllUnlocked) {
         return TRUE;
@@ -305,7 +324,7 @@ BOOL IsExtremeChassisUnlocked(void) {
     return IsUnlockAllEnabled() || AllExtremeCarsUnlocked2() || IsCareerComplete();
 }
 
-// Reads all_extremes_chassis from other_unlockables, returning null if the table, child or key is missing.
+// Reads all_extremes_chassis (Mammoth) from other_unlockables, returning null if the table, child or key is missing.
 const char* GetAllExtremesChassis(void) {
     if (gUnlockTable != NULL && gUnlockTable->HasChild("other_unlockables")) {
         return gUnlockTable->FindChild("other_unlockables")->GetString("all_extremes_chassis", NULL);
@@ -313,7 +332,8 @@ const char* GetAllExtremesChassis(void) {
     return NULL;
 }
 
-// Text saying why the all-extremes chassis unlocked: all extreme cars unlocked, else career completed.
+// Text saying why the all-extremes chassis unlocked: all extreme cars unlocked, else career completed. The career text
+// never shows: the only caller (pathcareer.cpp RunCareerPath) asks only when every _E is open.
 const char* GetExtremeUnlockReason(void) {
     if (AllExtremeCarsUnlocked()) {
         return GetLocalizedString("EventPath:CAR_UNLOCK_REASON_ALL_EXTREME_CARS_UNLOCKED");
@@ -322,7 +342,8 @@ const char* GetExtremeUnlockReason(void) {
     }
 }
 
-// True when everything is unlocked or career path 2 is done.
+// True when career tier 2 (Mirror) is done, an S on every event (IsCareerDone); the unlock-all paths are never on.
+// This is what opens Mammoth_E (FilterAvailableCars lists it) and, also, Mammoth.
 BOOL IsCareerComplete(void) {
     if (gAllUnlocked) {
         return TRUE;
@@ -330,7 +351,7 @@ BOOL IsCareerComplete(void) {
     return IsUnlockAllEnabled() || IsCareerDone(2);
 }
 
-// Reads career_completed_chassis from other_unlockables, returning null if the table, child or key is missing.
+// Reads career_completed_chassis (Mammoth_E) from other_unlockables, null if the table, child or key is missing.
 const char* GetCareerCompletedChassis(void) {
     if (gUnlockTable != NULL && gUnlockTable->HasChild("other_unlockables")) {
         return gUnlockTable->FindChild("other_unlockables")->GetString("career_completed_chassis", NULL);
@@ -338,7 +359,7 @@ const char* GetCareerCompletedChassis(void) {
     return NULL;
 }
 
-// Returns the localized career completion reason shown above the newly awarded chassis.
+// Returns the localized career completion reason ("You have completed Excite Race!"), shown over Mammoth_E (evpath).
 const char* GetCareerCompletedReason(void) {
     return GetLocalizedString("EventPath:CAR_UNLOCK_REASON_CAREER_COMPLETED");
 }
