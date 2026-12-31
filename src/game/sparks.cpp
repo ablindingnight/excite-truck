@@ -42,6 +42,7 @@ struct Spark {
     Spark(void);
     ValVec3 pos;  // offset 0x0
     ValVec3 vel;  // offset 0xC
+    // World time it was emitted.
     f32 t;    // offset 0x18
 };
 
@@ -52,12 +53,15 @@ struct Explosion {
 };
 
 struct ExplosionSet {
+    // Unused: the US expseq.val has no sequences, so none is ever added.
     Explosion ex[16];  // offset 0x0
     s32 count;         // offset 0x140
 };
 
 struct SparkEv {
+    // Unused: despite the name, the position, for explosion and paint splat events.
     ValVec3 vel;  // offset 0x0
+    // Unused: the paint splat's direction; an explosion passes x as a scale, which is ignored.
     ValVec3 pos;  // offset 0xC
 };
 
@@ -75,10 +79,14 @@ public:
     Spark* pts;          // offset 0x0
     s32 count;           // offset 0x4
     s32 max;             // offset 0x8
+    // Seconds a spark lives.
     f32 life;            // offset 0xC
     f32 invLife;         // offset 0x10
+    // spark.tex.
     s32 tex;             // offset 0x14
+    // Texture LOD bias while drawing.
     f32 lod;             // offset 0x18
+    // Each view's camera matrix from the last draw, for the streaks.
     ValMatrix views[4];   // offset 0x1C
 };
 
@@ -86,7 +94,9 @@ struct Shard {
     Shard(void);
     ValVec3 pos;   // offset 0x0
     ValVec3 vel;   // offset 0xC
+    // Despite the name, the spin in radians/s about each axis, up to 4 pi either way.
     ValVec3 axis;  // offset 0x18
+    // World time it was emitted.
     f32 t;     // offset 0x24
 };
 
@@ -103,13 +113,18 @@ public:
     Shard* pts;  // offset 0x0
     s32 count;   // offset 0x4
     s32 max;     // offset 0x8
+    // shard.tex.
     s32 tex;     // offset 0xC
+    // Texture LOD bias while drawing.
     f32 lod;     // offset 0x10
 };
 
 struct TerChunk {
+    // terrain_<i>'s chunk pool; every terchunk.val count is 0, so none runs.
     Chunks* sys;    // offset 0x0
+    // The chunk node's "skid_thresh": wheel compression for a skid throw.
     f32 thresh;     // offset 0x4
+    // "skid_chance" and "random_chance", percent; the latter when the wheel spins over 25.
     s32 skid;       // offset 0x8
     s32 rnd;        // offset 0xC
 };

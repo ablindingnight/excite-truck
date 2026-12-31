@@ -30,7 +30,9 @@ struct Listener;
 // Voices per sound class for one quality setting.
 struct VoiceBudget {
     s32 total;     // offset 0x0
+    // The most voices for each of the 9 sound classes.
     s32 cls[9];    // offset 0x4
+    // Never read.
     s32 unk28;     // offset 0x28
 };
 

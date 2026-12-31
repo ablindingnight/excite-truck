@@ -61,11 +61,15 @@ struct SolRect {
 
 // How far FlattenSolQuadTree has got, and the arrays it fills.
 struct SolFlatten {
+    // Index entries given out to nodes so far.
     s32 base;        // offset 0x0
+    // Nodes assigned so far.
     s32 cellCount;   // offset 0x4
+    // gSolCellCount; never read.
     s32 cellsMade;   // offset 0x8
     QuadNode* cells;  // offset 0xC
     s32 entryCount;  // offset 0x10
+    // The table's index_count; never read.
     s32 entryMax;    // offset 0x14
     u16* entries;    // offset 0x18
 };

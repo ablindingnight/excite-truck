@@ -63,11 +63,14 @@ extern struct SpuSample *gSpuSamples;                                  // sample
 
 // DSP ADPCM header, as written by the SDK's DSPADPCM tool.
 typedef struct DSPADPCMHeader {
+    // numSamples, numNibbles, loopFlag, format, currentAddr and the loop yn/predScale are not read.
     unsigned int numSamples;
     unsigned int numNibbles;
+    // Hz; read only from a stream's header.
     unsigned int sampleRate;
     unsigned short loopFlag;
     unsigned short format;
+    // ADPCM nibble offsets: a voice ends at start + loopEnd - 2; a looping one restarts at start + loopStart.
     unsigned int loopStart;
     unsigned int loopEnd;
     unsigned int currentAddr;
@@ -106,6 +109,7 @@ static inline void PortSwapDspAdpcm(DSPADPCMHeader* h) {
 // A cached sample (the table holds 256). Field names follow their use here and in the voice code.
 typedef struct SpuSample {
     char name[0x20];
+    // 0 a resource sample, 1 a stream.
     int type;             // 0x20
     bool adpcm;           // 0x24
     bool loop;            // 0x25
@@ -113,12 +117,14 @@ typedef struct SpuSample {
     int (*fill)(void *dst, int size, int arg); // 0x88 streaming samples: refills the buffer
     int fillArg;          // 0x8C
     unsigned char *data;  // 0x90 streaming samples: the buffer
+    // Holders of the cache entry, 0 when the slot is free; users counts the voices playing it.
     int refs;             // 0x94
     int users;            // 0x98
     unsigned int addr;    // 0x9C (sample data address in ARAM/MEM)
     unsigned int size;    // 0xA0 (bytes, rounded up to 64)
     float length;         // 0xA4 (seconds)
     float rate;           // 0xA8 (relative to 22050 Hz)
+    // The SFX0 resource, released with the last ref.
     struct SpuSampleRes *res; // 0xAC
 } SpuSample;
 

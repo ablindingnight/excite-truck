@@ -32,6 +32,7 @@ struct Phrase {
     s32 id;            // offset 0x0: the table's phrase number
     const char* file;  // offset 0x4: sound file names as the table lists them (a space between)
     const char* text;  // offset 0x8: the table's text
+    // delay, last, count and range are set by the constructors and never read.
     f32 delay;         // offset 0xC
     s32 last;          // offset 0x10
     s32 count;         // offset 0x14
