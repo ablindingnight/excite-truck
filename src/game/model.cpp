@@ -27,6 +27,7 @@
 
 
 struct MSphere {
+    // An element's bounding sphere, in model space.
     ValVec3 c;  // offset 0x0
     f32 r;    // offset 0xC
 };
@@ -53,8 +54,11 @@ struct TexNode {
     void DrawList(void);
     s32 tex;       // offset 0x0
     u16 refs;      // offset 0x4
+    // Priority band in the high byte, order within it in the low byte.
     s16 prio;      // offset 0x6
+    // Render requests queued this frame, emptied by DrawList.
     RNode* list;   // offset 0x8
+    // Keeps apart nodes with the same texture and priority.
     s32 key;       // offset 0xC
 };
 
@@ -65,16 +69,20 @@ struct ModelNode {
     ModelInfo* Info(void) const { return info; }
     s32 refs;            // offset 0x0
     ModelInfo* info;     // offset 0x4
+    // Which tex[] entry of the model's surfaces this instance uses.
     s32 inst;            // offset 0x8
+    // One sphere per element, 0 when the model has none.
     MSphere* spheres;    // offset 0xC
 };
 
 struct Bin {
+    // A priority band's run of gSortedTextureNodes.
     TexNode** first;  // offset 0x0
     s32 count;        // offset 0x4
 };
 
 struct LightSrc {
+    // Nothing calls mrDrawModelLightRange; light_set stays 0xFFFFFFFF (off) and pos is never set.
     u32 light_set;  // offset 0x0
     ValVec3 pos;      // offset 0x4
     u8 pad[0x10];
@@ -544,8 +552,11 @@ static inline void FixJoints(MJointTable* joints) {
 }
 
 struct MBone {
+    // The bone's rest frame matrix, as words for byte swapping.
     u32 words[12];  // offset 0x0
+    // Parent bone index; below 1 the bone hangs from the identity.
     u32 parent;      // offset 0x30
+    // Skin matrix this bone writes, negative for none; numDest of them are queued.
     u32 dest;      // offset 0x34
 };
 

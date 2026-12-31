@@ -59,7 +59,9 @@ extern const s32 kStatLevelThresholds[3] = {0, 4, 7};
 
 // One player's joined slot ("get_player_info").
 struct JoinSlot {
+    // Not padding: the controller channel, -1 when this player has not joined.
     s32 pad;     // offset 0x0
+    // The class and car picked in roll call.
     u32 car_class;    // offset 0x4
     u32 car;     // offset 0x8
     u32 rgb;     // offset 0xC
@@ -136,19 +138,26 @@ public:
     virtual int Key(int key);
     virtual void Draw(void);
 
+    // Car whose colours are offered, 0 until SetVehicle.
     VehicleInfo* vehicle;  // offset 0x28
+    // Index into vehicle->colors.
     s32 color;             // offset 0x2C
     s32* colorOut;         // offset 0x30
     u32* rgbOut;           // offset 0x34
     CarUIScreen* screen;   // offset 0x38
+    // Which picker this is (0 or 1); each keeps its own saved colour per car.
     s32 slot;              // offset 0x3C
     u8 pad40[0x4];
+    // "caricona.art": the swatches and arrows.
     gArtSet* art;            // offset 0x44
     s32 time;              // offset 0x48, ms when the slide started
+    // Swatch strip position, in colour indices, easing over 250 ms to target.
     f32 pos;               // offset 0x4C
     f32 target;            // offset 0x50
+    // Extra gap of the left arrow after a key press: 5, down 1 a frame.
     f32 leftFlash;         // offset 0x54
     f32 rightFlash;        // offset 0x58
+    // The colour's localized name ("UICar:COLOR%d").
     char label[0x40];      // offset 0x5C
 
     // Remembers the chosen colour for the current car.
@@ -206,11 +215,14 @@ public:
     void AddSelectionItem(CarSelItem* item);
 
     CarSelItem* items[4];   // offset 0x18
+    // The 3D car preview, told which controller slot is choosing.
     CarUIScreen* car;       // offset 0x28
     s32 count;              // offset 0x2C
     s32 cur;                // offset 0x30
+    // This player's JoinSlot::pad (controller channel, -1 none).
     s32* slot;              // offset 0x34
     u8 active;              // offset 0x38
+    // Controller name shown in "#controller_1" or "#controller_2".
     char name[0x20];        // offset 0x39
 
     // Marks the current row (when active) and gives every row the slot.

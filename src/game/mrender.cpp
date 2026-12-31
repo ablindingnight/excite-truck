@@ -49,6 +49,7 @@ struct DrawListWrapper {
     void Draw(void);
 
     GenericDrawList* fx;  // offset 0x0
+    // Centre of a bounding sphere grown to hold each vertex; Draw skips it when off screen.
     ValVec3 pos;  // offset 0x4
     f32 radius;  // offset 0x10
     s32 count;   // offset 0x14

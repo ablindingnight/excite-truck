@@ -44,17 +44,24 @@ struct ModelSlot {
         }
     }
 
+    // Model pools serve terrain chunks only; shipped tracks have none, so no slot is ever used.
     u8 used;          // offset 0x0
     ModelPool* pool;  // offset 0x4
     char name[0x20];  // offset 0x8
+    // Never read.
     s32 arg;          // offset 0x28
+    // LoadPool handle of the load, -1 when none.
     s32 handle;       // offset 0x2C
+    // The loaded 'MODL' data, 0 until loaded.
     ModelInfo* model; // offset 0x30
+    // Model instance once loaded, else -1.
     s32 inst;         // offset 0x34
     s32 state;        // offset 0x38 (0 free, 1 loading, 2 loaded, 3 unloading)
+    // ModelPool::time at the last request; the oldest loaded model is unloaded first.
     s32 stamp;        // offset 0x3C
 };
 
+// Unused in the US game: only terrain chunks make a model pool, and every shipped terchunk count is 0.
 struct ModelPool {
     // Creates the load pool with max_loads and slotSize, allocates n model slots and starts time at zero.
     ModelPool(s32 n, s32 max_loads, s32 slotSize) {
@@ -80,7 +87,9 @@ struct ModelPool {
     ModelSlot* slots;  // offset 0x0
     LoadPool* loads;   // offset 0x4
     s32 count;         // offset 0x8
+    // The load pool's size: once this many slots are busy, one is unloaded.
     s32 max;           // offset 0xC
+    // Counts requests, to stamp the slots.
     s32 time;          // offset 0x10
 };
 

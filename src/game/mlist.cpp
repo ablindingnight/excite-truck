@@ -136,8 +136,11 @@ public:
     TrackInst** objs;          // offset 0x90
 };
 
+// Unused without track.grf: the visibility bytes and light sets of an MList.
 struct RenderCtx {
+    // One byte of always-visible, then one per sphere, box and piece; 100 bytes, not checked.
     u8 vis[0x64];        // offset 0x0
+    // Light set per matrix slot (MLStrip::mtx); 0 is the identity.
     s32 lightSets[256];  // offset 0x64
 };
 
