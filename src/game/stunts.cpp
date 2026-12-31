@@ -39,8 +39,10 @@
 #include "game/uidraw.h"
 #include "game/heightfld.h"
 
+// Returns the car's speed magnitude for steering input and air or drift distance accumulation.
 inline f32 CarBody::Speed(void) const { return speed; }
 
+// Returns the number of grounded wheels. Zero means airborne and the ring challenge tests for more than one.
 inline s32 CarBody::Air(void) const { return groundedWheels; }
 
 #define ARRAY_COUNT(a) (sizeof(a) / sizeof((a)[0]))
@@ -102,6 +104,7 @@ f32 gStuntScoreScale[kRaceCarSlots];  // per-car score scale
 static FixedSimpleArray<StuntWatcher*, 8> gStuntWatchers;
 
 struct Rank {
+    // Zeros just the occurrence count in each reserved rank record. Rank loading fills the remaining fields.
     Rank(void) { memset(this, 0, 4); }
     // count: results at this rank; natural: those worth exactly pts. Only the unused Dump reads both.
     s32 count;       // offset 0x0
@@ -216,10 +219,14 @@ public:
         hud = factory;
         popup = 0;
     }
+    // Allows virtual deletion of each stunt tracker without adding cleanup in the common base.
     virtual ~Tracker(void) {}
+    // Clears each loaded rank's tally and point total while keeping its threshold, point value and label.
     virtual void Init(void) { ranks.Clear(); }
 
+    // Counts loaded ranks including the negative threshold row, so the last rank index is one less.
     int NumRanks(void) const { return ranks.count; }
+    // Sets rank 1 as the first rank eligible for base points and the display's ready flag.
     virtual int FirstRank(void) const { return 1; }  // 0x4C
     // Returns zero below FirstRank and the indexed rank's points otherwise, without checking the upper bound.
     virtual f32 Points(int rank) const {             // 0x50
@@ -228,6 +235,7 @@ public:
         }
         return 0.0f;
     }
+    // Finds the first rank whose threshold exceeds the score or is negative, falling back to rank zero if none matches.
     virtual int FindRank(s32 score) const { return Find(score); }  // 0x54
     // Returns the first rank index whose threshold exceeds score or is
     // negative, or 0 if no entry matches.
@@ -241,6 +249,7 @@ public:
         return 0;
     }
     virtual s32 Value(void) const = 0;                          // 0x58
+    // Looks up the current rank from the tracker's integer stunt value.
     virtual int Rank(void) const { return FindRank(Value()); }  // 0x5C
     // Refresh, Score and Fill use the rank plus the fraction of the way to
     // the next threshold. The last rank has no fractional part.
@@ -258,11 +267,17 @@ public:
         }
         return r + f;
     }
+    // Looks up the localized stunt name for the regular popup text using the tracker's stunt type.
     virtual const char* Label(void) const { return GetLocalizedString(gStuntLabels[Type()]); }       // 0x64
+    // Looks up the localized super label by stunt type for a popup when the scaled score is not near zero.
     virtual const char* SuperLabel(void) const { return GetLocalizedString(gSuperStuntLabels[Type()]); }  // 0x68
+    // Looks up the localized stunt label for a row of final race statistics.
     virtual const char* StatsLabel(void) const { return GetLocalizedString(gStuntFinalStatsLabels[Type()]); }  // 0x6C
+    // Returns the rank table key by stunt type. Both car hit and car wreck map to car_hit_car.
     virtual const char* Name(void) const { return gStuntNames[Type()]; }                     // 0x70
+    // Unused without boost areas. Would give the first nonnegative threshold (122 for air), or zero if none.
     virtual s32 MinThresh(void) const { return ranks.First(); }  // 0x74
+    // Unused without boost areas. Would give the last nonnegative threshold (450 for air), or zero if none.
     virtual s32 MaxThresh(void) const { return ranks.Last(); }  // 0x78
     virtual s32 Type(void) const = 0;  // 0x7C
     // Requests a HUD popup only when the tracker has none, keeping any current handle.
@@ -334,8 +349,11 @@ public:
             }
         }
     }
+    // Provides an empty start hook before the meter resets for sustained backward travel.
     virtual void Start(const CarBody* rc) {}
+    // Skips rating a damaged car by default. The crash score tracker opts in.
     virtual int RatesWhileWrecked(void) const { return 0; }  // 0x90
+    // Contributes false to the meter's turbo reentry check unless the tracker overrides it.
     virtual s32 Total(void) const { return 0; }
 
     s32 car;                                 // offset 0x4
@@ -347,12 +365,14 @@ public:
 }  // namespace
 
 struct Blip {
+    // Unused because neither timed tracker installs a blip. Would clear the word at offset 8 after a ranked distance.
     void Clear(void) { x8 = 0; }
     u8 pad0[0x8];
     // Only ever cleared, and no Blip is made: every blip pointer stays 0.
     s32 x8;  // offset 0x8
 };
 
+// Leaves the car pointer unchanged before timed and counted stunts settle at race finish.
 inline void Unused(const CarBody** p) {}
 
 // A stunt that lasts: air time, drift time. Scored when it ends, by the distance covered during it (distance adds
@@ -371,6 +391,7 @@ public:
         popup = 0;
         blip = 0;
     }
+    // Adds no shared cleanup when an air or drift tracker is destroyed.
     virtual ~TimedTracker(void) {}
     // AirTracker and DriftTracker clear the distance counters and hide any popup here.
     virtual void Init(void) {
@@ -421,8 +442,10 @@ public:
         stuntDist = 0.0f;
         since = kFrameTime;
     }
+    // Truncates the accumulated air or drift distance to an integer for ranking and progress.
     virtual s32 Value(void) const { return distance; }
     virtual int InProgress(const CarBody* rc) = 0;  // 0x94
+    // Does nothing when a drift earns points. The air tracker overrides this hook to remember the distance.
     virtual void Ended(f32 d) {}               // 0x98
 
     // TimedTracker adds speed times frame time while the stunt continues without damage.
@@ -457,6 +480,7 @@ public:
         }
         return r;
     }
+    // Finishes air or drift on a tree hit flagged to affect the meter. Distance and rank gate scoring.
     virtual void Crash(const CarBody* rc) { Finish(rc); }
 
     // A stunt shows and scores only past this distance.
@@ -499,7 +523,9 @@ public:
         }
         return p;
     }
+    // Counts the car as airborne for the air stunt when no wheels are grounded.
     virtual int InProgress(const CarBody* race_car) { return race_car->groundedWheels == 0; }
+    // Identifies the air stunt for rank loading, display text and score notifications.
     virtual s32 Type(void) const { return kStuntAir; }
     // Saves the scored air distance and marks the jump ended so Rate can test for a boost-area landing.
     virtual void Ended(f32 d) {
@@ -524,6 +550,7 @@ public:
             landed_in_boost_area = 1;
         }
     }
+    // Reports a positive air rank to SetPlayerBoostFlag. No shipped event type enables its boost manager.
     virtual int AirRanked(void) const { return Rank() > 0; }
     // Returns 1 for a pending air stunt and 0 otherwise. While pending,
     // it writes last scaled to [0, 1] between rank thresholds if out is set.
@@ -576,6 +603,7 @@ inline void TimedTracker::StopTimed(const CarBody* race_car, int achievement) {
         AchievementsAdd(achievement, n);
     }
 }
+// Settles air distance and credits top-rank scores to achievement 3 for a solo player outside replay.
 inline void AirTracker::Stop(const CarBody* race_car) { StopTimed(race_car, 3); }
 
 // Requests a single play by setting start and clearing loop and stop.
@@ -636,6 +664,7 @@ public:
         }
         return sliding;
     }
+    // Identifies the drift stunt for rank loading, popup text and final statistics.
     virtual s32 Type(void) const { return kStuntDrift; }
     // Deletes the drift sound if present. The constructor here leaves it null.
     virtual ~DriftTracker(void) {
@@ -712,6 +741,7 @@ public:
         blip = 0;
         popup = 0;
     }
+    // Adds no cleanup for the five count trackers. The tracker array deletes the shared CountSound separately.
     virtual ~CountTracker(void) {}
     // CountTracker subclasses reset counts, timer, multiplier and popup here.
     virtual void Init(void) {
@@ -789,9 +819,13 @@ public:
             Collect(race_car);
         }
     }
+    // Returns true for every count tracker, so being airborne does not extend the collection timer.
     virtual int Grounded(void) const { return 1; }  // 0x94
+    // Supplies the current stunt count for rank lookup and progress within the rank.
     virtual s32 Value(void) const { return count; }
+    // Unused display query that would return the current count. Rank and progress use Value.
     virtual s32 Shown(void) const { return count; }  // 0x98
+    // Lets a positive count collect at the last rank before the timer expires. The spin tracker opts out.
     virtual int Capped(void) const { return 1; }    // 0x9C
 
     // Clears count before calling FlushStat and restores the multiplier to 1.
@@ -802,6 +836,7 @@ public:
         mult = 1.0f;
         Hide();
     }
+    // Collects and clears the count on the meter's crash signal. Even zero records a rank and notifies watchers.
     virtual void Crash(const CarBody* race_car) { Collect(race_car); }
 
     u8 pad24C[0x250 - 0x24C];
@@ -826,7 +861,9 @@ namespace {
 class CloseCallTracker : public CountTracker {
 public:
     CloseCallTracker(StuntFactory* h, int c, struct CountSound* cs);
+    // Looks up the regular tree run popup label using the same stunt label table as the base tracker.
     virtual const char* Label(void) const { return GetLocalizedString(gStuntLabels[Type()]); }
+    // Identifies the tree run stunt, whose rank settings use the close_call key.
     virtual s32 Type(void) const { return kStuntTreeRun; }
     // Deletes the close call tracker sound if the constructor supplied one.
     virtual ~CloseCallTracker(void) {
@@ -834,6 +871,7 @@ public:
             delete snd;
         }
     }
+    // Returns the flag set on a tree hit during turbo. Rating clears it after 10 seconds or when turbo ends.
     virtual s32 Total(void) const { return turbo; }
     virtual f32 Rate(const CarBody* race_car);
     // Resets the close-call count and turbo state. Each car slot starts
@@ -1017,6 +1055,7 @@ namespace {
 class ThrowTracker : public CountTracker {
 public:
     ThrowTracker(StuntFactory* h, int c);
+    // Selects the car throw ranks and labels for opponents launched by a star action sequence.
     virtual s32 Type(void) const { return kStuntCarThrow; }
     // Initializes the count tracker, then clears the throw sequence handle and active flag.
     virtual void Init(void) {
@@ -1065,7 +1104,9 @@ namespace {
 class JumpComboTracker : public CountTracker {
 public:
     JumpComboTracker(StuntFactory* h, int c);
+    // Selects the jump combo rank table entry and display labels.
     virtual s32 Type(void) const { return kStuntJumpCombo; }
+    // Destroys the jump combo tracker without reporting any remaining jumps.
     virtual ~JumpComboTracker(void) {}
     virtual f32 Rate(const CarBody* race_car);
     // Clears the jump count and ground timer. Any unreported jumps
@@ -1106,7 +1147,9 @@ public:
 }  // namespace
 
 struct CarHit {
+    // Starts each of eight car hit windows inactive. The first accepted hit supplies the magnitude.
     CarHit(void) { timer = 0.0f; }
+    // Tests whether the hit timer exceeds FLT_EPSILON. An accepted hit restarts it at 0.3 seconds.
     bool Active(void) const { return timer > FLT_EPSILON; }
     // timer: the 0.3 s window a hit keeps open (0 closed); mag: the largest hit in it.
     f32 timer;  // offset 0x0
@@ -1129,6 +1172,7 @@ public:
         }
         return active_hit_magnitude;
     }
+    // Uses the car wreck label and car_hit_car ranks even for a hit that expires without a wreck.
     virtual s32 Type(void) const { return kStuntCarWreck; }
     // Hides the hit display and clears the wreck flag and both
     // hit magnitudes. Only the timer resets in each car's hit record.
@@ -1234,7 +1278,9 @@ public:
 namespace {
 class ValueTracker : public Tracker {
 public:
+    // Initializes the common tracker and keeps a second copy of the car index for matching incoming awards.
     ValueTracker(StuntFactory* h, int c) : Tracker(h, c) { car2 = c; }
+    // Adds no cleanup for the stored score and car index when the crash tracker is destroyed.
     virtual ~ValueTracker(void) {}
     // Runs Tracker::Refresh, then sends the label to Text1 again if a popup is present.
     virtual void Refresh(void) {
@@ -1250,8 +1296,10 @@ public:
             popup->Text1("%s", Label());
         }
     }
+    // Rounds the stored crash score to the nearest integer for ranking, with halves rounded away from zero.
     virtual s32 Value(void) const { return Round(value); }
     virtual int Kind(void) const = 0;            // 0x94
+    // Unused setter for the pending stunt value. Matching crash awards write the value directly.
     virtual void Set(f32 v) { value = v; }  // 0x98
     // Initializes the base tracker, hides any popup and sets the pending value to -999.0f.
     virtual void Init(void) {
@@ -1259,6 +1307,7 @@ public:
         Hide();
         value = -999.0f;
     }
+    // Leaves the pending crash score intact on reset. Initialization and rating clear it to -999.
     virtual void Reset(void) {}
     // Scores a positive value and hides the display again. Every rating
     // clears the value to -999, even when it earns no points.
@@ -1274,6 +1323,7 @@ public:
         value = -999.0f;
         return pts;
     }
+    // Ignores the meter's tree hit signal, preserving any pending crash score for the next rating pass.
     virtual void Crash(const CarBody* rc) {}
     // Replaces the pending value only when both the car index and the tracker's award kind match.
     virtual void Award(f32 v, CarBody* race_car, int kind) {
@@ -1294,6 +1344,7 @@ namespace {
 class SpinTracker : public CountTracker {
 public:
     SpinTracker(StuntFactory* h, int c);
+    // Identifies the 360 stunt for rank settings and the labels shown with spin degrees.
     virtual s32 Type(void) const { return kStunt360; }
     // Scores the spin. If the popup exists and absolute points exceed
     // FLT_EPSILON, both labels show the angle in degrees (spins * 360).
@@ -1306,7 +1357,9 @@ public:
             popup->Text0("%s %d", SuperLabel(), deg);
         }
     }
+    // Keeps the last rank from triggering early collection so the spin count can continue to grow.
     virtual int Capped(void) const { return 0; }
+    // Destroys the spin tracker without adding any more spins to the player's statistics.
     virtual ~SpinTracker(void) {}
     // Zeros spins, endedSpins and runSpins.
     virtual void Init(void) {
@@ -1372,7 +1425,9 @@ namespace {
 class CrashTracker : public ValueTracker {
 public:
     CrashTracker(StuntFactory* h, int c);
+    // Accepts CrashMode's score award (kind 4) for the same car. The crash stunt itself has type 13.
     virtual int Kind(void) const { return kAwardCrashScore; }
+    // Identifies the crash stunt for rank loading, display labels and score notifications.
     virtual s32 Type(void) const { return kStuntCrash; }
     // Runs ValueTracker::Refresh and sends the crash label to Text1 once more if the popup exists.
     virtual void Refresh(void) {
@@ -1388,7 +1443,9 @@ public:
             popup->Text1("%s", Label());
         }
     }
+    // Destroys the crash tracker without scoring a pending award.
     virtual ~CrashTracker(void) {}
+    // Allows crash scoring while the car is damaged, subject to the meter's race and tutorial checks.
     virtual int RatesWhileWrecked(void) const { return 1; }
 };
 }  // namespace
@@ -1400,6 +1457,7 @@ namespace {
 class RingTracker : public CountTracker {
 public:
     RingTracker(StuntFactory* h, int c);
+    // Selects ring ranks and labels for Excite race awards when a player enters a live ring's scoring radius.
     virtual s32 Type(void) const { return kStuntRing; }
     // Deletes the ring sound if present. AI cars start with no ring sound.
     virtual ~RingTracker(void) {
@@ -1680,6 +1738,7 @@ struct CountSound {
     s32 wasIdle;  // offset 0xC
 };
 
+// Leaves the high speed threshold pointer untouched during stunt tracker construction.
 inline void Unused2(f32** p) {}
 
 // Builds a count tracker with a 2.0f window and kStatNone for car c, remembering car2 = c. For a car that is not AI it
@@ -1695,6 +1754,7 @@ inline RingTracker::RingTracker(StuntFactory* h, int c) : CountTracker(h, c, 2.0
     }
 }
 
+// Passes the car's stunt display factory and index to the value tracker that handles crash awards.
 inline CrashTracker::CrashTracker(StuntFactory* h, int c) : ValueTracker(h, c) {}
 
 // Builds a tracker for car c with car2 = c, both hit magnitudes 0.0f, wrecked 0 and every hits[] timer set to 0.0f.
@@ -1709,6 +1769,7 @@ inline CarHitTracker::CarHitTracker(StuntFactory* h, int c) : Tracker(h, c) {
     }
 }
 
+// Sets a 0.001-second collection window and disables generic count stats because jumps are reported separately.
 inline JumpComboTracker::JumpComboTracker(StuntFactory* h, int c) : CountTracker(h, c, 0.001f, kStatNone) {}
 
 // Starts a count tracker with a 0.5 window and kStatNone, clearing the throw sequence handle and active flag.
@@ -1881,6 +1942,7 @@ public:
         cnt->Update();
         return sum;
     }
+    // Gates stunt rating, hits, bumps and awards for the car. Crash and finish handling still run.
     virtual void SetActive(u8 on) { active = on; }
     // The active meter passes each tracker the hit magnitude and other car index
     // from OnCarContact.
@@ -1997,6 +2059,7 @@ public:
 };
 }  // namespace
 
+// Checks the car body's ACAR tag so AI cars skip ring and stunt counter sound creation.
 int IsAiCar(int car) { return (u32)gCarBodies[car]->type == 'ACAR'; }
 
 // Sets the car's stunt score scale to 1 and creates its HUD trackers. The constructor ignores hispeed.

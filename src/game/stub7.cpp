@@ -5,6 +5,8 @@
 #include "game/stub7.h"
 
 
+// Does nothing between tire list initialization and alarm event setup.
 void OnRacePhysicsInit(void) {}
 
+// Provides an empty race cleanup hook after freeing the tire list and before freeing the interlude action list.
 void OnRacePhysicsCleanup(void) {}

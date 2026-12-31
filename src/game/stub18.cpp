@@ -11,8 +11,11 @@
 #include "game/stub18.h"
 
 
+// Does nothing between unlock initialization and road sound startup.
 void OnAppInit(void) {}
 
+// Leaves the newly installed memory card callbacks unchanged.
 void OnAppMemCardCallbacksSet(void) {}
 
+// Unused because the front end loops. Would do nothing between road sound and unlock shutdown.
 void OnAppShutdown(void) {}

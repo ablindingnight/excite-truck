@@ -106,6 +106,8 @@ s32 ReadStreamSector(s32 sector, void* buf, s32 len) {
     return f;
 }
 
+// Tests for DVD command status zero for asynchronous resource and set reads.
 int IsStreamReadDone(int id) { return IsFileReadDone(id); }
 
+// Closes the stream file through a local copy of the handle, leaving the caller to mark its own handle invalid.
 void CloseStreamFile(int file) { FileClose(&file); }

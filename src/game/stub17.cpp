@@ -8,4 +8,5 @@
 
 
 
+// Unused graphics test hook. Startup supplies no -gx_test option and the test body is empty.
 void RunGxTest(void) {}

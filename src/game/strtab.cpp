@@ -41,8 +41,10 @@ StringTable* LoadStringTable(const char* name) {
     return t;
 }
 
+// Drops the art loader's table reference and reports whether the resource entry exists with zero references left.
 int ReleaseStringTable(StringTable* t) { return ReleaseResource(t); }
 
+// Returns the row count that bounds the art loader's loop over picture definitions.
 u32 GetStringTableCount(StringTable* t) { return t->count; }
 
 // Returns the string address at the row stride offset plus the selected language column offset.

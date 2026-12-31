@@ -1001,4 +1001,5 @@ void StatsIdentityCallback(int identity, int event) {
     }
 }
 
+// Empty hook after the first Stat load restores names and counts. The callback then clears the first-load flag.
 void StatsFirstLoad(void) {}

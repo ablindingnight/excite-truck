@@ -9,10 +9,14 @@
 
 u8 gSkipLeftoverMaskedDraw;
 
+// Unused mode 3 key callback that would leave the key for the general handler.
 int Stub6ModeKey(int) { return 0; }
 
+// Unused game mode 3 draw callback with no drawing commands.
 void Stub6ModeDraw(void) {}
 
+// Does nothing after physics drivers reset and before the physics debug drawing handler is installed.
 void OnPhysicsInit(void) {}
 
+// Provides an empty shutdown hook before the physics drivers and initialization stream are freed.
 void OnPhysicsShutdown(void) {}

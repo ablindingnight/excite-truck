@@ -5,4 +5,5 @@
 #include "game/stub14.h"
 
 
+// Unused at startup with the empty command line. The -wmapgen handler would ignore its argument.
 void SetWMapGen(const char*) {}

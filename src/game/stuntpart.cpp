@@ -504,6 +504,7 @@ void InitializeStuntEffects(void) {
     gStuntForceTurboFog = GetWorldRaceOpts()->type == kEventCrush;
 }
 
+// Leaves setup of all eight stunt effect slots to ResetStuntParts after array allocation.
 StuntPart::StuntPart(void) {}
 
 // Clears gStuntForceTurboFog, uninstalls the three stunt event handlers, deletes the emitters and gStuntParts, and
@@ -548,6 +549,7 @@ void UpdateStuntParts(f32 dt) {
     }
 }
 
+// Does nothing at the end of the track object effects pass after birds are drawn.
 void OnStuntPartTrackDraw(void) {}
 
 // For each efx car, calls DrawStuntTrail, DrawStuntReentry (empty) and DrawStuntSparks for its stunt part.
@@ -621,8 +623,10 @@ void RestoreStuntFog(void) {
     SetFogEnabled(gSavedStuntFogEnabled);
 }
 
+// The first car view sets the particle clock to accumulated UI time and enables additions for all views.
 void SetMenuParticleTimeStep(f32 t) { MenuParticlePreUpdate(t); }
 
+// Closes the menu particle emission window and updates each particle system at the saved time.
 void UpdateMenuParticles(void) { MenuParticlePostUpdate(); }
 
 // Begins menu particles, installs a new StuntEmitters instance and then sorts the particle systems.
@@ -648,6 +652,7 @@ void EmitUIStuntSpin(const ValMatrix* frame, const ValVec3* vel, f32 radius_x, f
     EmitCopySpin(gStuntEmittersPtr->sparkEmitter, pos, *vel, 1.0f);
 }
 
+// Draws the menu particle systems for a shining car in the main view and its floor reflection.
 void DrawMenuParticles(void) { DrawParticleSystems(0); }
 
 // Picks an opaque random color and stores the result of stepping the floor fog with turbo time fixed at 10.

@@ -41,13 +41,16 @@ namespace {
 
 class Overlay {
 public:
+    // Provides virtual deletion for the six standard overlays, with no shared cleanup in the base.
     virtual ~Overlay(void) {}
     virtual void Draw(int a, int b) = 0;    // 0xC
+    // Leaves the score, continue and out-of-time overlays unchanged when the standard overlays reset.
     virtual void Reset(void) {}  // 0x10
 };
 
 class ScoreOverlay : public Overlay {
 public:
+    // Loads betatex2.tex for the score star. The score overlay releases it on destruction.
     ScoreOverlay(void) { tex = LoadTextureByName("betatex2.tex", 0); }
     virtual ~ScoreOverlay(void);
     virtual void Draw(int player, int score);
@@ -143,6 +146,7 @@ static inline TextElem* FindResItem(const char* name) {
     return (GetViewCount() == 2 ? gOverlayResultsLayout2Player : gOverlayResultsLayout)->Find(name);
 }
 
+// Turns the physics frame into a 0-to-1 sine wave for the heat warning colors, with a 64-frame period in PulseFast.
 f32 Pulse(int period) { return SinePulse(gPhysicsFrame, period); }
 
 // Returns a sine pulse from zero to one that repeats every 64 physics frames.
@@ -283,6 +287,7 @@ inline void ScoreOverlay::Draw(int player, int score) {
     }
 }
 
+// Needs no separate cleanup for the overheat display's per-car state.
 inline OverheatOverlay::~OverheatOverlay(void) {}
 
 // While the truck is overheated the level is 1 (the start time noted on the rise); otherwise it falls by 2 / 59.94 a
@@ -419,6 +424,7 @@ inline void GradeOverlay::Reset(void) {
     popTimer.start = -999.0f;
 }
 
+// Leaves lap title layout cleanup to ShutdownOverlays, which has already deleted the layout.
 inline LapTitleOverlay::~LapTitleOverlay(void) {}
 
 // Notes the time when the player's lap goes up. For 0.8 s after that, on laps 2 and 3 (and not past the race's laps),
@@ -507,6 +513,7 @@ inline void LapTitleOverlay::Reset(void) {
     }
 }
 
+// Destroys the continue overlay without releasing the shared results layout.
 inline ContinueOverlay::~ContinueOverlay(void) {}
 
 // Draws the default text of the results layout's continue_prompt element if found.
@@ -514,6 +521,7 @@ inline void ContinueOverlay::Draw(int a, int b) {
     DrawTextElemDefault(FindResItem("continue_prompt"));
 }
 
+// Has no text to free because the results layout owns the timeout and disqualification messages.
 inline OutOfTimeOverlay::~OutOfTimeOverlay(void) {}
 
 // Draws the timed_out and disqualified text elements with DrawTextElemDefault.

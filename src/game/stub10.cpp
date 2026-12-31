@@ -5,4 +5,5 @@
 #include "game/stub10.h"
 
 
+// Unused empty hook after player setup in the roll call loop that head-to-head mode skips.
 void OnRollCallPlayersInitialized(void) {}

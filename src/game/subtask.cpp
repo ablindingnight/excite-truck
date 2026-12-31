@@ -41,10 +41,14 @@ CSubTaskMgr* CreateSubTaskManager(int type) {
 #endif
 }
 
+// Unused. Rival assignment stays disabled and its private car list stays empty. Would ignore both indices.
 void SetCarRival(int, int) {}
 
+// Needs no manager-specific cleanup when the default race task manager is deleted.
 CSubTaskMgr::~CSubTaskMgr(void) {}
+// Returns zero and leaves all outputs alone. DeityCar clears the flags before calling and ignores the result.
 int CSubTaskMgr::GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) { return 0; }
+// Allows lap counting for every car and AI state. The caller still checks the unlimited laps setting.
 int CSubTaskMgr::CanCountLaps(int car, s32 ai) { return 1; }
 int CSubTaskMgr::vf1C(int x) { return 0; }
 int CSubTaskMgr::GetGridTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) { return 0; }
