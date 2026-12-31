@@ -37,6 +37,7 @@ void UnloadAudioBankQueue(s32) {
     gSpuBank = 0;
 }
 
+// Unused interlude speech path. Passes the bank, sample and zero to a stream player that does nothing.
 void SpuPlayBankSpeech(s32 a, s32 b) { StrmPlayBankSample(gSpuBank, a, b); }
 
 // SetBankVolumesForPause calls this for modes 0 and 1.

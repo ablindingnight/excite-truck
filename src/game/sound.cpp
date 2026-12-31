@@ -62,28 +62,40 @@ void ShutdownSound(void) {
     ShutdownMixer(gNoSoundDevices == 0);
 }
 
+// Reports whether a sound manager exists so UI playback can return before selecting a voice if it is absent.
 int IsSoundActive(void) { return gSoundManagerPtr != NULL; }
 
+// Restricts voice allocation to UI sounds until ClearSoundPrimaryOnly. Active sounds in other classes get paused.
 void SetPrimaryOnlyFlag(void) { gSoundManagerPtr->primaryOnly = 1; }
 
+// Lets active sounds from all classes compete for voices again, subject to the voice budget.
 void ClearSoundPrimaryOnly(void) { gSoundManagerPtr->primaryOnly = 0; }
 
+// Sets how many player slots sound routing searches for a car ID. World cleanup sets the count to zero.
 void SetSoundPlayerCount(s32 n) { gSoundPlayerCount = n; }
 
+// Maps a sound routing slot to a car index. Setup fills the slots with -1 before assigning player cars.
 void SetSoundPlayerId(int i, s32 id) { gSoundPlayerIds[i] = id; }
 
+// Unused mixer slot with an empty default and an empty voice mixer override.
 void Mixer::vf3C(void) {}
 
+// Asks the selected mixer to load race samples. The voice mixer reads sounds.val and loads racesnd.res.
 void LoadSoundSamples(const char* name) { GetMixerByIndex(GetCurrentMixerIndex())->LoadSamples(name); }
 
+// Unused single-sample cache hook. The default mixer method ignores the package and sample names.
 void Mixer::CacheSample(const char* package, const char* sample) {}
 
+// Passes the track package to the mixer even when the pre-race or post-race song triggered the load.
 void LoadSoundPackage(const char* package) { GetMixerByIndex(GetCurrentMixerIndex())->LoadPackage(package); }
 
+// Asks the selected mixer to release race audio. The voice mixer clears sample entries and frees cached packages.
 void ReleaseSoundSamples(void) { GetMixerByIndex(GetCurrentMixerIndex())->ReleaseSamples(); }
 
+// Sets the number of listeners used for sound processing to the physics view count, or one at teardown.
 void SetSoundListenerCount(s32 n) { gSoundManagerPtr->SetListenerCount(n); }
 
+// Updates one listener's ID and its pointers to the camera pose and velocity.
 void SetSoundListener(const Listener& listener, int i) { gSoundManagerPtr->SetListener(listener, i); }
 
 // The SNDCLASS_ name of a sound class (0 to 9).
@@ -408,6 +420,7 @@ void SoundDash::PreUpdate(const Listener* listeners, int n) {
     active = (active & heard) != 0;
 }
 
+// Applies the normal 2D sound update after the separate listener check for the player's car.
 void SoundDash::Update(Listener* listeners, int n) { Sound2D::Update(listeners, n); }
 
 // Creates a SoundDash. If it has no device sound, the factory deletes it and returns null.
@@ -449,6 +462,8 @@ Sound2D* CreateSound2DInPlace(const char* name, int cls, void* mem, int) {
     return NULL;
 }
 
+// Runs the destructor for a music voice built in place, leaving its storage in the track buffer.
 void DestroyGameSound(GameSound* sound) { sound->~GameSound(); }
 
+// Counts failures to allocate the first sample voice. The debug print produces no output.
 void LogSoundGrabFailure(const char* name) { DebugPrint("sound: %08d: grab failed (%s)", ++gSoundGrabFailures, name); }

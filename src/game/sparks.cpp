@@ -512,6 +512,7 @@ SparkSys::SparkSys(int n, f32 lifetime) {
     lod = log2(40.0f / 3.0f);
 }
 
+// Leaves a pooled spark for Emit to fill with a position, velocity and birth time.
 Spark::Spark(void) {}
 
 // Drops the spark texture reference and deletes the spark array.
@@ -528,6 +529,7 @@ void SparkSys::Reset(void) {
     }
 }
 
+// Advances live sparks with drag and gravity and compacts the array, dropping sparks at or past their lifetime.
 void SparkSys::Update(void) { Step(); }
 
 // Draws the sparks for the current view as streaks, each reaching back along its velocity by 5 frame times (shifted
@@ -647,6 +649,7 @@ ShardSys::ShardSys(int n) {
     lod = log2(10.0);
 }
 
+// Leaves a glass shard slot for Emit to fill with position, velocity, spin axis and birth time.
 Shard::Shard(void) {}
 
 // Drops the shard texture reference and deletes the shard array.
@@ -655,6 +658,7 @@ ShardSys::~ShardSys(void) {
     delete[] pts;
 }
 
+// Drops all active glass shards by zeroing the count, keeping the array and texture for reuse.
 void ShardSys::Reset(void) { count = 0; }
 
 // Drops the shards older than 2 s and moves the others by their velocity, which falls under 0.75 of gravity (no

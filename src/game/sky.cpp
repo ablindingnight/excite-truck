@@ -73,8 +73,10 @@ void LoadSkyModel(void) {
     SetCurrentSky(gLoadedSkyModel);
 }
 
+// Unloads the model and writes -1 back through the handle pointer unless it already holds -1.
 void UnloadModelInstance(s32* inst) { UnloadModelHandle(inst); }
 
+// Releases the loaded default sky model without changing the current sky selection.
 void UnloadSky(void) { UnloadModelInstance(&gLoadedSkyModel); }
 
 // Draws the current sky model, when there is one, centred on the camera position with no rotation; always draws the
@@ -99,8 +101,10 @@ void InitSky(void) {
     LoadSkyModel();
 }
 
+// Releases the default sky instance during ground cleanup if a model was loaded.
 void SkyUnload(void) { UnloadSky(); }
 
+// Draws a valid sky model at the camera. Even without one, it checks for lightning and sets the sun flare direction.
 void SkyDraw(void) { DrawSky(); }
 
 // Selects inst, or the loaded sky.mod when inst is -1.

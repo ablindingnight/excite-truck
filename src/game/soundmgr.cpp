@@ -43,6 +43,7 @@ ValMatrix gDefaultListenerMtx;
 ValVec3 gDefaultListenerVel;
 
 
+// Empty startup hook called before the sound manager allocates its list and starts the mixer.
 void OnSoundManagerInit(void) {}
 
 // Only UI sounds ignore the effects volume setting.
@@ -107,14 +108,19 @@ SoundManager::~SoundManager(void) {
     enabled = 0;
 }
 
+// Unused mixer slot at 0x40. The default implementation does nothing.
 void Mixer::vf40(void) {}
 
+// Unused mixer slot at 0x44. The default implementation does nothing.
 void Mixer::vf44(void) {}
 
+// Copies the listener record into slot i, keeping references to its pose and velocity.
 void SoundManager::SetListener(const Listener& listener, int i) { listeners[i] = listener; }
 
+// Sets how many entries in the listener array the manager passes to each sound's cull and step calls.
 void SoundManager::SetListenerCount(s32 n) { numListeners = n; }
 
+// Unused default mixer hook. Leaves all sounds alone.
 void Mixer::StopAll(void) {}
 
 // One update: work out which sounds are active, sort each class, share out the voices, update every sound, check the
@@ -304,6 +310,7 @@ void SoundManager::SortClasses(void) {
     }
 }
 
+// Empty check called after the sound manager inserts a sound and updates the counts.
 void SoundManager::Check(void) {}
 
 // Inserts a sound at the start of its class's slice of the table and shifts the later classes up by one.
@@ -320,8 +327,10 @@ void SoundManager::Add(GameSound* s) {
     Check();
 }
 
+// Inserts a 2D sound at the front of its class in the manager's shared sound list.
 void SoundManager::Add2D(GameSound* s) { Add(s); }
 
+// Registers a 3D sound in the same class lists as 2D sounds, ahead of older entries in its class.
 void SoundManager::Add3D(GameSound* s) { Add(s); }
 
 // Engine, tire squeal, crash, engine start and wind sounds are placed in 3D space.
@@ -387,8 +396,11 @@ Sound* SoundManager::Create(const char* desc, int cls) {
     return d;
 }
 
+// Requests a 2D sound. The factory passes mode 1 to the voice mixer for every class, and the mixer ignores it.
 Sound* SoundManager::Create2D(const char* desc, int cls) { return Create(desc, cls); }
 
+// Requests a device for a 3D sound. Neither registered mixer advertises 3D support, so the mode 0 retry path is idle.
 Sound* SoundManager::Create3D(const char* desc, int cls) { return Create(desc, cls); }
 
+// Calls the device sound's virtual destroy method after the manager removes the game sound from its list.
 void SoundManager::ReleaseSound(Sound* sound) { sound->Destroy(); }

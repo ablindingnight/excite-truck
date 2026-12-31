@@ -46,12 +46,16 @@ void SpotterCheckCount(int n) {
     }
 }
 
+// Unused spotter timer test. Returns true for a strictly positive value.
 int SpotterActive(f32 t) { return t > 0.0f; }
 
+// Unused spotter helper that returns a repeat delay of 2.5.
 f32 SpotterRepeatTime(void) { return 2.5f; }
 
+// Unused spotter helper that doubles its input.
 f32 SpotterScale(f32 t) { return 2.0f * t; }
 
+// Unused spotter helper that returns a default time of 12.
 f32 SpotterDefaultTime(void) { return 12.0f; }
 
 Phrase gSpotterPhrases[129] = {
@@ -130,18 +134,26 @@ Phrase gSpotterPhrases[129] = {
     Phrase(0, NULL, NULL, 0.0f),
 };
 
+// Empty startup hook. Each hybrid driver calls it because the spotter reports that it has not started.
 void SpotterBegin(void) {}
 
+// Empty hook called as the hybrid driver connects. It does not retain the car pointer.
 void SpotterSetCar(CarBody*) {}
 
+// Unused shutdown hook. The hybrid driver skips it because the spotter reports zero.
 void SpotterEnd(void) {}
 
+// Empty spotter reset hook called after the hybrid driver resets both drivers and selects one.
 void SpotterReset(void) {}
 
+// Empty spotter update hook. The hybrid driver calls it even when there is no active driver to update.
 void SpotterUpdate(void) {}
 
+// Unused packet playback hook. It does nothing after the player and AI packets would be applied.
 void SpotterOnApplyPackets(void) {}
 
+// Empty lap notification. The hybrid driver passes itself in and no spotter call plays.
 void SpotterOnLap(HybridDriver*) {}
 
+// Returns zero, so hybrid drivers call the empty startup hook and skip the shutdown hook.
 int IsSpotterStarted(void) { return 0; }

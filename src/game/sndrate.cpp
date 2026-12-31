@@ -8,6 +8,7 @@
 // C name: still an address name (fn_XXXXXXXX); it can switch once it has a real name.
 extern "C" {
 
+// Returns 12000 milliseconds. Driver setup derives 12 and 7 seconds from it, but neither value is read.
 s32 fn_801293A4(void) { return 12000; }
 
 }  // extern "C"

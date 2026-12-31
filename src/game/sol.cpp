@@ -91,6 +91,7 @@ void GetBoxEndsOnGround(CollShape* shape, RVec3* a, RVec3* b) {
     a->y = 0.0f;
 }
 
+// Unused box linking helper. Returns the shape for a surface 110 box in the list built at race setup.
 CollShape* GetStaticCollShape(StaticCollObject* obj) { return obj->shape; }
 
 // For each linkable box in the list ('BOX ' with surface 0x6E), compares its two ends on the ground (centre plus and

@@ -352,6 +352,7 @@ ExhaustSmokeMan::~ExhaustSmokeMan(void) {
     DestroyParticleSystem(light);
 }
 
+// Clears exhaust state and restores each car's count from its effect data.
 void ExhaustSmokeMan::Reset(void) { Clear(); }
 
 // While a burst is above 0.05, emits dark puffs from one part (the puff rate follows the burst) and
@@ -620,6 +621,7 @@ void RadiatorSmokeMan::InitCars(void) {
     }
 }
 
+// Leaves each car's radiator points for InitCars to fill from the radiator effect, with count zero if absent.
 RadiatorCar::RadiatorCar(void) {}
 
 // Emits at the chosen radiator point with its direction scaled by 0.7, added to the car's velocity.

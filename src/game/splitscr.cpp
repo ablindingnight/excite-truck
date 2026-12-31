@@ -160,6 +160,7 @@ void DrawSplitScreenMessages(void) {
     SetRenderCamera(&saved);
 }
 
+// Loads mpov_car.tex for the car position markers on the split-screen progress bar.
 void LoadSplitScreenCarTexture(void) { gSplitScreenCarTexture = LoadTextureByName("mpov_car.tex", 0); }
 
 // Passes the split-screen car texture ID to gxForgetTexture unless it is already -2, then leaves the ID at -2.

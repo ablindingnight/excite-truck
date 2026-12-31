@@ -58,6 +58,7 @@ struct StatValue {
 // One stat of one identity: a type, a contest name and one value per difficulty.
 class StatEntry {
 public:
+    // Sets the fallback stat entry's type to zero. The per-profile entries live in a separately cleared save block.
     StatEntry(void) { type = 0; }
     BOOL Matches(u32 type, const char* name) const;
 
@@ -90,6 +91,7 @@ struct StatsChunk {
 // The stats of one identity, kept in its memory card block.
 class StatList : public SimpleArray<StatEntry> {
 public:
+    // Starts an empty list over one profile's existing stat array, with room for n entries.
     StatList(StatEntry* storage, int n) : SimpleArray<StatEntry>(storage, n) {}
 };
 

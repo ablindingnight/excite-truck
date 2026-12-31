@@ -89,8 +89,10 @@ void AddStaticShadow(const char* model, const ValMatrix* mtx, u32 color, f32 alp
     StoreStaticShadow(model, mtx, color, alpha, radius);
 }
 
+// Unused track.grf override. Replaces the shadow pass color with the track value or 0x80000000.
 void SetShadowColor(u32 color) { gShadowColor = color; }
 
+// Starts shadow setup with an empty caster list by resetting the count.
 void ClearShadowVolumes(void) { gShadowCasterCount = 0; }
 
 // Draws the registered shadow casters (the static shadows are drawn by DrawStaticShadows).

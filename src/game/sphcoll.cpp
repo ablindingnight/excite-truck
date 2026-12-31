@@ -260,6 +260,7 @@ static inline f32 ClampExt(f32 v, f32 e) {
 // event for hard enough player crashes.
 static inline f32 InvMass(f32 m) { return 1.0f / m; }
 
+// Takes the dot product used in the normal and friction impulse denominators.
 static inline f32 VDot(const RVec3* a, const RVec3* b) { return PSVECDotProduct(a, b); }
 
 // Resolves a pair from DispatchSphereContact. Volume hits return before
@@ -789,6 +790,7 @@ int collide_explicit_sphere_box(CollShape* shape, BoxShape* box, const RVec3* sp
     return 0;
 }
 
+// Returns the box's frame pointer for contact, ray and position calculations.
 const ValMatrix* BoxShape::GetFrame(void) const { return this->frame; }
 
 f32 gCarOnCarFriction = 0.8f;           // 0.8, car-on-car friction
@@ -1650,6 +1652,7 @@ void FlatSphereShape::Collide(CollShape* other) {
     }
 }
 
+// Unused ground contact hook for flattened spheres. It adds no contacts.
 void FlatSphereShape::CollideGround(void) {}
 
 // Nothing calls this, so the linker stripped it.
@@ -1955,6 +1958,7 @@ static inline void FromBoxCentre(RVec3* d, SphereGroup* group, BoxShape* box) {
     SubtractVec3(d, fp->pos, c);
 }
 
+// Reads a sphere group's rigid body mass so a lighter group can hand the collision to the heavier one.
 static inline f32 GroupBodyMass(const CollVolume* body) { return ((const RigidBody*)body)->mass; }
 // If both groups have owners and group's owner has less mass, hands over to other_group->Collide(group); else, if
 // the frame positions are closer than the summed radii, collides each sphere of other_group with the box group->child.
@@ -2297,6 +2301,7 @@ void TubeBase::DrawDebug(void) {
     DrawLineSegment(&a, &b, 0x40FFFF00, 2.0f * this->rad);
 }
 
+// Builds a tube in place from a track.sol record, leaving the radius and half-length conversion to TubeBase.
 TubeShape::TubeShape(StaticCollObject* obj, u32 swap) : TubeBase(obj, swap) {}
 
 // Axis-aligned bounds of the volume: both axis end points (org +- axis * k), widened by k.
@@ -2620,6 +2625,7 @@ void RingVol::Collide(CollShape* other) {
     }
 }
 
+// Unused ring ground contact hook. It adds no contacts.
 void RingVol::CollideGround(void) {}
 
 // Axis-aligned bounds: the 8 corners of the local box (+-(r + h), +-(r + h), +-h) through the frame.
@@ -2865,6 +2871,7 @@ void NotifySolGroupRemoved(void* resource, void* user) {
     }
 }
 
+// Releases a track.sol reference and requests notification for each object when the reference count reaches zero.
 void ReleaseSolGroup(void* resource) { ReleaseResourceWithCallback(resource, NotifySolGroupRemoved, 0); }
 
 // Loads the static-object list resource ('SOBL'): on first load byte-swaps it, turns its offsets into
@@ -2931,6 +2938,7 @@ void SetStaticCollEnabled(StaticCollObject* obj, u32 enabled) {
     }
 }
 
+// Unused static object query. Reads dyno from the object's node with unknown as the missing key fallback.
 const char* StaticCollObject::DynoName(void) { return node->GetString("dyno", "unknown"); }
 
 // Refreshes the attached volume and drops it (and the anchor) onto the ground.
@@ -3027,6 +3035,7 @@ StaticCollObject::StaticCollObject(bool swap, u8* vol) {
     DropToGround();
 }
 
+// Tries to load track.msh for collision tests. The file is absent from the shipped tracks, so the pointer stays null.
 void LoadTrackMesh(void) { gTrackCollisionMesh = LoadPMesh("track.msh"); }
 
 // If the track collision mesh is present, releases its resource and clears the global pointer.

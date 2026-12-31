@@ -834,13 +834,16 @@ void SetSpuVoiceDepth(SpuVoice *v, float depth) {
     v->depth = 1.0f;
 }
 
+// Stores the voice pitch used to scale the sample rate when the playing voice's AX source ratio is updated.
 void SetSpuVoicePitch(SpuVoice *voice, float pitch) { voice->pitch = pitch; }
 
 // Empty in the game.
 void SetSpuVoiceParam0(SpuVoice *, f32) {}
 
+// Ignores voice parameter 1 at playback setup and during mixer updates.
 void SetSpuVoiceParam1(SpuVoice *, f32) {}
 
+// Discards voice parameter 2 for each handle before the caller sets its pitch.
 void SetSpuVoiceParam2(SpuVoice *, f32) {}
 
 // Stores the voice's remote speaker mask. The mixer uses the low two bits to select speaker levels.

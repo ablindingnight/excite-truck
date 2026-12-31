@@ -200,6 +200,7 @@ void InitializeSkidBuffers(void) {
     }
 }
 
+// Leaves a pooled skid point for the strip writer to fill when it adds a mark.
 SkidPt::SkidPt(void) {}
 
 // ShutdownSkidMarks frees the wheel slots and the strip and point pools here.

@@ -32,6 +32,7 @@ const f32 kSkagRootSpan = 2;
 u16 GetNextSkagPointId(void);
 namespace {
 
+// Tests the old attempt count against the limit, then increments it even when the test fails.
 static inline bool Retry(int& t, int n) { return t++ < n; }
 
 // Number of points in a bag: the table gives tenths of a point per unit of area. A root bag has radius 1.
@@ -196,6 +197,7 @@ inline SkagGrid::SkagGrid(ValueNode* node, int rad) {
 // Whether the node is called skagbag (ignoring case).
 bool IsSkagbagNode(ValueNode* node) { return strcasecmp("skagbag", node->GetName()) == 0; }
 
+// Gives a root point the current 16-bit ID and advances the counter. Child points copy their source ID.
 u16 GetNextSkagPointId(void) { return gNextSkagPointId++; }
 
 // The first skagbag child with rad 1 (NULL when there is none).
@@ -299,8 +301,10 @@ SkagBag::SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used)
     }
 }
 
+// Wraps each coordinate to five bits and returns the cell in the 32 by 32 grid, with X varying fastest.
 inline SkagCell* SkagGrid::At(s16 x, s16 y) { return &cells[0][(y & 31) * 32 + (x & 31)]; }
 
+// Leaves the point fields for the bag to fill by scattering a root point or copying and placing a child.
 SkagPoint::SkagPoint(void) {}
 
 // Deletes all the grids, the root bags and the root bag table.
@@ -314,8 +318,10 @@ void FreeSkagBags(void) {
     SafeDelete(gSkagBagTable);
 }
 
+// Clears the filter after ground placements so any fan material index can match an existing grid.
 void ClearSkagOwnerFilter(void) { gSkagOwnerFilter = -1; }
 
+// Unused terrain dashboard filter. Grid lookup compares the fan's material index with the selected object layer.
 void SetSkagOwnerFilter(s32 owner) { gSkagOwnerFilter = owner; }
 
 // ResolveGrid fills all six object list slots for each point in the bag.

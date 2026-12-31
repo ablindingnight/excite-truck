@@ -105,6 +105,7 @@ void LoadSoEvents(void) {
     SortEventList();
 }
 
+// Unloads the spawn model for each static object event whose model handle differs from -1.
 void SoEventEnd(void) { UnloadSpawnedModels(); }
 
 // Replays the held effects at their points on each car.
@@ -263,8 +264,10 @@ void UnloadSpawnedModels(void) {
     }
 }
 
+// Subtracts the second ID from the first to order events and compare a search key with an event.
 int CompareSoEventIds(const void* a, const void* b) { return ((const SoEvent*)a)->id - ((const SoEvent*)b)->id; }
 
+// Sorts the collected static object events by increasing ID for later hit lookups.
 void SortEventList(void) { qsort(gSoEvents, gSoEventCount, sizeof(SoEvent), CompareSoEventIds); }
 
 // Returns null for nonpositive IDs. For a positive ID, searches the sorted event table and returns the match or null.

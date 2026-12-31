@@ -39,6 +39,7 @@ struct BodyDesc;
 
 static f32 PlaneDist(const RVec3* n, const RVec3* p, const ValVec3* o);
 
+// Stores the supplied driver for the car to initialize, connect and update.
 SpringCar::SpringCar(IDriver* controller) { ctl = controller; }
 
 // Sets up the car body, then hands it to the controller and resets the lift. The walls are cleared in Reset.
