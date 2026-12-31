@@ -26,15 +26,20 @@
 struct SkidPt {
     SkidPt(void);
     ValVec3 pos;    // offset 0x0
+    // A tenth of the car's velocity when the point was made.
     ValVec3 d1;     // offset 0xC
+    // The ribbon's half-width vector: 0.225 long, or 0.025 when wheel flag 8 is set.
     ValVec3 d2;     // offset 0x18
+    // 0 to 0xFFFF; 0xFF00 draws opaque. CompactSkidStrip lowers it by 0x80.
     u16 alpha;  // offset 0x24
+    // 0 leaves a break in the ribbon here.
     u8 on;      // offset 0x26
 };
 
 struct SkidStrip {
     SkidPt* pts;  // offset 0x0
     s32 n;        // offset 0x4
+    // The type's buffer_size; compaction keeps at most len - 2 points.
     s32 len;      // offset 0x8
 };
 
@@ -43,17 +48,25 @@ struct SkidType {
     void Update(int idx, EfxCar* car, EfxWheel* w);
     void Start(int idx, EfxCar* car, EfxWheel* w);
 
+    // The "texture" the type names.
     s32 tex;            // offset 0x0
+    // Point alpha is alpha_bias + alpha_slope * (compression - max(skid_thresh, 0)), clamped to 0..1.
     f32 bias;           // offset 0x4
     f32 slope;          // offset 0x8
+    // "skid_thresh": the wheel marks when its compression is above this.
     f32 thresh;         // offset 0xC
+    // "buffer_size", 8 to 36: points per strip.
     s32 size;           // offset 0x10
+    // One strip per wheel (gSkidWheelCount).
     SkidStrip* strips;  // offset 0x14
+    // Points in all its strips.
     s32 total;          // offset 0x18
 };
 
 struct SkidSlot {
+    // The skid type the wheel is marking, -1 when none.
     s32 type;  // offset 0x0
+    // When Append last added a point (s; Start does not set it); for 0.2 s after that the newest point just moves.
     f32 time;  // offset 0x4
 };
 

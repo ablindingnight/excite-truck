@@ -24,10 +24,14 @@ class StaticShadow {
 public:
     // Constructs a static shadow slot without filling it. The draw loop visits entries below the active count.
     StaticShadow(void) {}
+    // Unused: the mrModelLoad handle of the shadow model.
     s32 inst;        // offset 0x0
+    // Unused: despite the name, a mask of the shadow model's groups to draw.
     u32 color;       // offset 0x4
     ValMatrix mtx;   // offset 0x8
+    // Unused: despite the name, the shadow length ("extend_dist"), shortened past radius.
     f32 alpha;       // offset 0x38
+    // Unused: "cutoff_dist": past this camera distance the length shrinks to 0 over 5 units.
     f32 radius;      // offset 0x3C
 };
 

@@ -85,6 +85,7 @@ namespace {
 
 struct SkagCell {
     SkagBag* bag;  // offset 0x0
+    // How many of the bag's points the child grid took; groundvis fades only the rest.
     s32 used;      // offset 0x4
 };
 
@@ -113,6 +114,7 @@ struct SkagGrid {
             }
         }
     }
+    // Indexed [y & 31][x & 31]; a child grid fills only every rad-th cell.
     SkagCell cells[32][32];  // offset 0x0
     u8 owns;                 // offset 0x2000
     inline SkagCell* At(s16 x, s16 y);

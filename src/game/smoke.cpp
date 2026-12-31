@@ -44,9 +44,13 @@ public:
     void InitHeavy(void);
     void InitFire(void);
 
+    // Each car's engine position in car space ("engine" arm, else (0, 2, 0)).
     ValVec3 pos[8];  // offset 0x0
+    // Unused: emitted only in damage state 2, which needs event flag 0x4000.
     PartSys* light;     // offset 0x60
+    // Emitted in damage state 6 (engine heat over 0.625 sets it); nothing sets 7.
     PartSys* heavy;     // offset 0x64
+    // Emitted in damage states 10 and 11: 10 while overheating; 11 needs event flag 0x4000.
     PartSys* fire;      // offset 0x68
 };
 
@@ -74,6 +78,7 @@ public:
 
     ExhaustState cars[kRaceCarSlots];  // offset 0x0
     PartSys* light;           // offset 0xA0
+    // Never emitted: nothing gives a car a burst (see ExhaustState).
     PartSys* dark;            // offset 0xA4
 };
 
@@ -84,12 +89,14 @@ public:
     void InitSmall(void);
     void InitLarge(void);
 
+    // Unused: emitted only for obstacle torches (no track has one) and big ring fires (never made).
     PartSys* small;  // offset 0x0
     PartSys* large;  // offset 0x4
 };
 
 // A steam point on a car: position and direction in the car's frame.
 struct RadiatorPoint {
+    // The "arm" and "dir" of one child of the car's "radiator" effect node.
     ValVec3 pos;  // offset 0x0
     ValVec3 dir;  // offset 0xC
 };
@@ -97,7 +104,9 @@ struct RadiatorPoint {
 struct RadiatorCar {
     RadiatorCar(void);
     RadiatorPoint pts[4];  // offset 0x0
+    // The "radiator" node's "count" (not checked against 4), 0 without the node.
     s32 count;             // offset 0x60
+    // A point picked at random while the engine state is 3, else null.
     RadiatorPoint* cur;    // offset 0x64
 };
 

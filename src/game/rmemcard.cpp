@@ -249,8 +249,10 @@ struct SaveTask {
     // The banner.bin data from LoadBanner, released when the save ends.
     void* banner;       // offset 0x260
     s32 bannerSize;     // offset 0x264
+    // SaveGameFile's copy of the game data, in gMemcardAsyncBuffer.
     const void* data;   // offset 0x268
     s32 size;           // offset 0x26C
+    // The save file's name; written after banner.bin.
     char name[0x100];   // offset 0x270
     u8 pad370[8];
 };

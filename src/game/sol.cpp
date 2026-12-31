@@ -22,6 +22,7 @@
 // An object in a quadtree cell (0xC).
 struct SolEntry {
     StaticCollObject* phob;      // offset 0x0
+    // The object's index in the list InsertSolObjects was given.
     s32 index;       // offset 0x4
     SolEntry* next;  // offset 0x8
 };
@@ -47,6 +48,7 @@ public:
 
     SolEntry* head;      // offset 0x0
     s32 count;           // offset 0x4
+    // Four quadrants, or null for a leaf.
     QuadTree* children;  // offset 0x8
 };
 

@@ -51,26 +51,35 @@ s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 n, s32 pcm, s32* u
 
 
 struct MP3Info {
+    // From TMCCMP3GetInfo; only handed to DebugPrint, which is silent here.
     s32 mpegVersion;  // offset 0x0
+    // Hz.
     s32 sampleRate;   // offset 0x4
+    // 1 or 2; others are rejected.
     s32 channelCount; // offset 0x8
+    // Only handed to DebugPrint, which is silent here.
     s32 frameSize;    // offset 0xC
+    // Bytes of PCM per decoded frame, at most 0x1200.
     s32 pcmSize;      // offset 0x10
 };
 
 struct Mp3Track {
+    // The folder, and the file's short (8.3) name in it; the path opens the track.
     char dir[0x200];   // offset 0x0
     char file[0x208];  // offset 0x200
+    // The long file name when there is one; GetMp3TrackName returns it.
     char name[0x208];  // offset 0x408
 };
 
 struct TagInfo {
+    // ID3 tags (title starts as the SD file name); written, never read.
     char title[0x20];   // offset 0x0
     char artist[0x20];  // offset 0x20
     char album[0x20];   // offset 0x40
 };
 
 struct Res {
+    // The 'MMP3' resource LoadMp3Resource got: the race, post-race or pre-race song.
     void* data;  // offset 0x0
     s32 size;    // offset 0x4
 };
@@ -81,21 +90,28 @@ struct DriveCache {
     u16 numFatPages;   // offset 0x8
     u16 numDataPages;  // offset 0xA
     u32 fatBufSize;    // offset 0xC
+    // Never set by the game, so 0.
     u32 dataBufSize;
 };
 
 struct Drive {
+    // Not touched by the game.
     u8 part[4];
     DriveCache* cache;  // offset 0x4
+    // Filled by VFAttachDrive; used to unmount and detach the drive.
     char drive;         // offset 0x8
+    // Bit 4: a card is in.
     u8 stat;            // offset 0x9
     u8 padA[2];
 };
 
 struct FindData {
     u8 pad0[0x22C];
+    // Bit 0x10 marks a folder.
     u8 attr;              // offset 0x22C
+    // The 8.3 name, used to build paths.
     char shortName[0xD];  // offset 0x22D
+    // When not empty, used for the .mp3 test and the shown name.
     char longName[0x20E]; // offset 0x23A
 };
 
@@ -117,6 +133,7 @@ struct Signal {
         }
         return 0;
     }
+    // Raise counts cur up; Poll reports a change when it differs from seen.
     volatile s32 cur;  // offset 0x0
     volatile s32 seen;  // offset 0x4
 };

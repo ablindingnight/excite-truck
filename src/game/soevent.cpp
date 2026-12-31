@@ -52,32 +52,44 @@ struct SoEffect {
 
 struct SoTrigger {
     u8 enabled;    // offset 0x0
+    // "min_speed": a hit must be faster.
     f32 minSpeed;  // offset 0x4
 };
 
 struct SoEffects : SoTrigger {
+    // Entry 0 (id -1) plays the object's own effect; 1 to 3 come from "effect1" to "effect3" (none ships).
     SoEffect effects[4];  // offset 0x8
     s32 count;            // offset 0x28
 };
 
 struct SoChunk {
+    // Set when the chunk node has its own "phob_config", else the spawn's is used.
     u8 ownConfig;       // offset 0x0
     PhobConfig config;  // offset 0x4
+    // The chunk's "offset", in the hit object's frame.
     RVec3 offset;         // offset 0x38
+    // "throw": a velocity also given to the piece.
     RVec3 throwVel;       // offset 0x44
+    // "f_scale": scales the push from the car's velocity and mass.
     f32 forceScale;     // offset 0x50
+    // "rand_f_scale": the most force of the extra random push.
     f32 randScale;      // offset 0x54
+    // "mask" (hex) passed to SpawnMutPhob with the model; -1 without one.
     s32 mask;           // offset 0x58
 };
 
 struct SoSpawn : SoTrigger {
+    // The spawn's phob settings, for chunks without their own.
     PhobConfig config;  // offset 0x8
+    // The spawn's "model", -1 when the event has no spawn.
     s32 model;          // offset 0x3C
+    // "chunk1" to "chunk12"; one default piece when none is listed.
     SoChunk chunks[12]; // offset 0x40
     s32 count;          // offset 0x490
 };
 
 struct SoEvent {
+    // The event node's "id"; the events are sorted by it.
     s32 id;            // offset 0x0
     SoEffects effect;  // offset 0x4
     SoSpawn spawn;     // offset 0x30
