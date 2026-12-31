@@ -1,4 +1,6 @@
-// Sphere groups, static collision data, and collision queries.
+// sphcoll.cpp's calls for other files (what collides with what: its top comment): the contact impulse (corners.cpp),
+// track.sol loading (physcol, trackobj) and object enabling (physcol, soevent, mutphob), and the track mesh: no
+// track.msh ships, so RaycastTrackMesh never hits. gSpringCarLiftEnabled (1, never changed) gates springcar.cpp's lift.
 #ifndef GAME_SPHCOLL_H
 #define GAME_SPHCOLL_H
 

@@ -1,8 +1,19 @@
-// Collision volumes: spheres, flat spheres, sphere groups
-// ("SphereGroupPart") and their parts, the mesh-backed track collision ("track.msh"), bounds and
-// debug drawing, and the per-type collide dispatch ("Unsupported collision type: Sphere-%x").
-// Also boxes and meshes; the collide dispatch produces contacts and friction impulses.
-// Talks to: pmesh, rigid, collvol, carlisten, masslist, ground, dbgdraw.
+// Collision contacts, in all modes and replays. Each unpaused tick (1/59.94 s; paused ticks skip it) physcol.cpp
+// CollidePhobs pairs each active object with its neighbours and the enabled static objects (track.sol, trees, race
+// walls, track objects), calling its shapes' Collide by the other's tag: SPHR sphere, TUBE capsule (trees, track.sol
+// tubes), BOX, GRUP sphere group, PMSH mesh, RAGD shed panel. Then each body's CollideGround meets the height field
+// (ground.cpp). A truck body (carbody.cpp; wheels: cardyn.cpp) is 12 spheres and a box: other spheres and tubes hit the
+// box, and of two trucks the lighter one's spheres hit the heavier one's box; boxes and meshes hit the spheres; trees
+// hit the box's edges as 0.75 m tubes. Wheels ride on meshes and ground-surface (0-7) boxes: a surface at a wheel point
+// takes over the wheel's ground plane when 0.2 m or more above it, blending in from 0.2 m below (BlendCarContact). A
+// contact (ResolveShapeContact; surface ids: surftype.cpp): 1002 (0x3EA), the race walls (world.cpp), only calls
+// SpringCar::HitWall (springs the truck back); 1000 and up (pickups; 1003 (0x3EB), close-call volume, read only in
+// Excite races) touch without a push; else a spring force and friction, and while closing an impulse that bounces 0.2
+// under 20 mph (0 above). A body averages its impulses each tick. A truck over 15 mph whose closing impulse is 100 N s
+// or more fells a fragile tree (116, 0x74), or any tree (115, 0x73) on turbo or in Crush. SI units (units.h); stiffness
+// N per m of depth; skin = friction coefficient. Unused in the US game: track.msh (no file), RING, POLY and FLSR (no
+// race builds one), cube chunks (BoxSphereShape), debug output; car-on-car scrape friction: worked out, never read.
+// Talks to: physcol, rigid, carbody, masslist, springcar, collisionsound, ground, pmesh, treehit, soevent, carlisten.
 #include "game/sphcoll.h"
 #include "game/carlisten.h"
 #include "game/mem.h"
@@ -87,9 +98,10 @@ struct PolyPush {
     f32 d;    // offset 0xC
 };
 
-// Sphere (centre c, radius r, moving along vel) against a polyhedron volume. In the volume's frame it
-// collects every face the sphere reaches (allowing for its motion) and every rounded edge it cuts into,
-// pushes the centre out by their depth-weighted average and returns the contact point, depth and normal.
+// Unused: only POLY volumes call it (see top). Sphere (sphere_center, sphere_radius, moving along vel) against a
+// polyhedron: in its frame, the centre moves in along each face it is outside of (or within its speed along the normal)
+// and out to the radius of each curve's axis it is closer than, each move weighted by its squared size over their sum;
+// the moved point is the contact when it lies within the radius (depth = radius - distance, normal toward the centre).
 int CollideSpherePolyhedron(const ValVec3* sphere_center, PolyShape* shape, RVec3* hit, f32* depth, RVec3* normal,
                             const RVec3& vel, f32 sphere_radius) {
     f32 d;
@@ -184,8 +196,8 @@ int CollideSpherePolyhedron(const ValVec3* sphere_center, PolyShape* shape, RVec
     return 0;
 }
 
-// Friction impulse at contact_point between shape and other_shape: the opposing tangential relative velocity,
-// scaled by -1000 and clamped to half of normal_force * (the two shapes' friction added).
+// Friction force (N; ResolveShapeContact adds it to the spring force) at contact_point: -1000 x shape's sliding
+// velocity relative to other_shape (m/s), capped at normal_force x the two shapes' mean skin (friction).
 void ComputeFrictionImpulse(RVec3* out, const RVec3* contact_point, const RVec3* normal, CollShape* shape,
                             CollShape* other_shape, f32 normal_force) {
     RVec3 normal_velocity;
@@ -254,17 +266,18 @@ static inline f32 ClampExt(f32 v, f32 e) {
 }
 
 
-// Resolves one contact between volumes p and q at point x along normal n (pointing into p) with compression s:
-// volumes tagged 1000+ only report the touch; otherwise a spring push at heights clamped to +-5 ft, and while
-// closing, the restitution and clamped friction impulses through both bodies' inverse inertia, plus a car-hit
-// event for hard enough player crashes.
+// 1 / m: a body's inverse mass, for the impulse denominators.
 static inline f32 InvMass(f32 m) { return 1.0f / m; }
 
 // Takes the dot product used in the normal and friction impulse denominators.
 static inline f32 VDot(const RVec3* a, const RVec3* b) { return PSVECDotProduct(a, b); }
 
-// Resolves a pair from DispatchSphereContact. Volume hits return before
-// the normal and friction impulses for solid contact.
+// One contact from DispatchSphereContact; normal points from other_shape toward shape. other_shape surface 1002: only
+// HitWall. Either surface 1000+: a zero push to both, weight 0.001 (a car's touch also goes to the game mode). Else a
+// spring force 0.5 x k, k = min(depth x the larger stiffness (x0.8 while parting), 222500 N), and friction up to the
+// mean skin x k (not 0.5 k); while closing, an impulse with bounce 0.2 under 20 mph (0 above) plus friction up to the
+// mean skin x it, tree felling, the hit effects. Between two bodies both act 95% of the way to each body's centre
+// height (gap capped at 60 in). u, v: never read.
 void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* contact_point, const RVec3* normal,
                          CollShape* a, CollShape* b, f32 penetration, f32 u, f32 v) {
     RVec3 pa;
@@ -419,7 +432,7 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
             jt = ClampExt(jt, FAbs(j * mu));
             AddScaledVec3(&J, J, tv, jt);
         }
-        // Handle destructible tree hits, apply impulses, and trigger collision sound.
+        // Tree hits (0x73 = 115 "tree", 0x74 = 116 "tree_fragile"; surftype.cpp), then the impulses and hit effects.
         f32 w = 1.0f;
         if (pb && IsCarObj(pb) && (other_surface == 0x73 || other_surface == 0x74)) {
             int fast = ((CarBody*)pb)->destroys_trees || ((CarBody*)pb)->IsTurboOn();
@@ -458,7 +471,7 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
 UPtrInt CollShape::GetData(void) {
     return (UPtrInt)this->data; }
 
-// Contact between p and q along n; volumes without an owner hand the test to q with the normal flipped.
+// Contact between shape and other_shape along normal; a shape without an owner (and no a) swaps the two and flips it.
 // a, b: shapes to report the response as; null at every caller in the game.
 void DispatchSphereContact(CollShape* shape, CollShape* other_shape, const RVec3* contact_point, const RVec3* normal,
                            CollShape* a, CollShape* b, f32 penetration, f32 u, f32 v) {
@@ -510,8 +523,8 @@ void SphereCollidePoint(SphereShape* sphere, const RVec3* contact_point, int sur
     CollideSphereWithPoint(sphere, &sphere->world_center, contact_point, surface, other_shape, sphere->radius);
 }
 
-// Sphere (c, r) of p against sphere (d, s) of q: reports the contact (normal flattened in y) to the
-// volume that has an owner.
+// Sphere (sphere_center, sphere_radius) of shape against sphere (other_center, other_radius) of other_shape: reports
+// the contact (normal's y weighted 0.2, so the push is mostly sideways) to the shape that has an owner.
 // a, b: shapes to report the response as; null at every caller in the game.
 int CollideSpheresAt(CollShape* shape, const RVec3* sphere_center, CollShape* other_shape, const RVec3* other_center,
                      CollShape* a, CollShape* b, f32 sphere_radius, f32 other_radius) {
@@ -546,9 +559,10 @@ int CollideSpheresAt(CollShape* shape, const RVec3* sphere_center, CollShape* ot
 }
 
 
-// Sphere (centre c, radius r) on the ground: every track-mesh hit pushes via CollideSphereWithPoint; then the
-// ground contact gives a spring impulse, a clamped friction force (with d, the slip accumulator, nudged
-// by the tangential velocity), a spin damping torque and the bounce/sound events. Off the ground d is cleared.
+// Sphere (sphere_center, sphere_radius) on the ground (track-mesh hits first: Unused, see top). Within the radius of
+// the ground plane it gets a spring force (depth x stiffness), friction (sliding speed and slip, capped at that x
+// skin), a torque damping its spin about the normal and a third of a stopping impulse, then the hit effects; slip,
+// the sliding distance (at most 0.02 m), is cleared off the ground.
 void CollShape::CollideSphereWithGround(const RVec3* sphere_center, RVec3* slip, f32 sphere_radius) {
     RVec3 hits[64];
     RVec3 pt;
@@ -624,7 +638,7 @@ int CollideSphereSphere(SphereShape* sphere, SphereShape* other_sphere, CollShap
                             sphere->radius, s);
 }
 
-// Sphere (centre c, radius r) against the side of tube q: in tube space, within the half length and off
+// Sphere (sphere_center, sphere_radius) against the side of tube: in tube space, within the half length and off
 // the axis, a contact at the tube surface with the radial normal.
 int CollideSphereTubeSide(CollShape* shape, const RVec3* sphere_center, TubeShape* tube, f32 sphere_radius) {
     const ValMatrix* f = tube->frame;
@@ -678,7 +692,7 @@ int CollideSphereTubeSide(CollShape* shape, const RVec3* sphere_center, TubeShap
     return 0;
 }
 
-// l = (p - frame origin) in the frame's axes.
+// local_point = (world_point - box_frame origin) in the frame's axes.
 static inline void ToBoxSpace(RVec3* local_point, const RVec3* world_point, const ValMatrix* box_frame) {
     f32 dx = world_point->x - box_frame->pos.x;
     f32 dy = world_point->y - box_frame->pos.y;
@@ -696,8 +710,9 @@ static inline void ClampToBox(RVec3* local_point, const RVec3* ext) {
 }
 
 // collide_explicit_sphere_box: sphere (sphere_center, sphere_radius) against box (half extents box->half).
-// The closest box point gives the compression. For a centre in or very near the box (delta_length < 0.01),
-// a box body moving at least 10 mph gives a contact normal along its velocity and 10 inches of compression.
+// The closest box point gives the compression, radius + 0.2 m - distance. For a centre in or very near the box
+// (delta_length < 0.01), a box body moving at least 10 mph gives a contact normal along its velocity and 10 inches of
+// compression. Its one caller passes debug 0 (the prints never run); the GamePanic branch is unreachable.
 int collide_explicit_sphere_box(CollShape* shape, BoxShape* box, const RVec3* sphere_center, u32 debug,
                                 f32 sphere_radius) {
     ValMatrix f = *box->GetFrame();
@@ -739,6 +754,7 @@ int collide_explicit_sphere_box(CollShape* shape, BoxShape* box, const RVec3* sp
                 return 0;
             }
         } else if (rb) {
+            // Unused: rb is null whenever this branch is tested.
             GamePanic("volume: explicit_sphere_box method: code should never get here");
             RVec3 v;
             rb->VelAt(&v, sphere_center);
@@ -793,6 +809,7 @@ int collide_explicit_sphere_box(CollShape* shape, BoxShape* box, const RVec3* sp
 // Returns the box's frame pointer for contact, ray and position calculations.
 const ValMatrix* BoxShape::GetFrame(void) const { return this->frame; }
 
+// No effect: CollideSphereWithBox scales it into its u, v friction, which ResolveShapeContact never reads.
 f32 gCarOnCarFriction = 0.8f;           // 0.8, car-on-car friction
 
 // Clamps *v to [-extent, extent] and sets bit in *inside_mask only when
@@ -807,10 +824,12 @@ static inline void Clip(f32* v, f32 extent, u32* inside_mask, u32 bit) {
     }
 }
 
-// Sphere against box (offset by `off` in its own frame): clamps the sphere centre into the box, leaving x open when
-// `owner_in_box` (the owning body's centre in box space) is level with the box and the sphere is on its other x
-// side; backs a centre fully inside out along the relative velocity; scrapes cars on cars by alignment. Returns 1 on
-// a contact.
+// Sphere against box (offset by `off` in its own frame): the contact is the sphere centre clamped into the box (x left
+// open when `owner_in_box`, the owning body's centre in box space, is level with the box and the sphere is on its
+// other x side); compression radius + 0.2 m - distance; no contact if that point is under 0.05 m from the centre. A
+// centre inside on all 3 axes gets one only when moving toward the box centre at over 30 m/s, pushed back against that
+// motion. The car-on-car scrape friction worked out here (gCarOnCarFriction x heading alignment) goes to u, v, which
+// are never read. Returns 1 on a contact.
 int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, const RVec3* owner_in_box) {
     ValMatrix f;
     RVec3 w;
@@ -937,8 +956,8 @@ int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, c
     return 0;
 }
 
-// Sphere p against ring q (major radius 0x24, tube radius 0x28): in ring space, within the slab, the
-// nearest point of the ring's centre circle gives the contact.
+// Unused: no RING is built (see top). Sphere against ring (major radius 0x24, tube radius 0x28): in ring space,
+// within the slab, the nearest point of the ring's centre circle gives the contact.
 int CollideSphereRing(SphereShape* sphere, RingVol* ring) {
     RVec3 local_center;
     RVec3 a;
@@ -1004,8 +1023,8 @@ void SphereCollideTube(SphereShape* sphere, TubeShape* tube) {
     CollideSphereCapsule(sphere, &sphere->world_center, tube, sphere->radius);
 }
 
-// Sets the flat sphere's radius for a target at contact_point: `across` when the target is level with it, moving to
-// `along` as the target lines up with its axis (frame y). Very close in, the larger of the two.
+// Unused (FLSR only, see top). Sets the flat sphere's radius for a target at contact_point: `across` when the target
+// is level with it, moving to `along` as it lines up with the axis (frame y). Very close in, the larger of the two.
 static inline void FlatRadius(FlatSphereShape* flat_sphere, const RVec3* contact_point) {
     const RVec3* c = contact_point;
     RVec3 d;
@@ -1023,34 +1042,34 @@ static inline void FlatRadius(FlatSphereShape* flat_sphere, const RVec3* contact
     flat_sphere->radius = r;
 }
 
-// Sets flat sphere q's radius from how edge-on it is to sphere p, then collides them.
+// Unused: no race builds an FLSR (see top). Sets flat_sphere's radius from how edge-on it is to sphere, then collides.
 void CollideSphereFlatSphere(SphereShape* sphere, FlatSphereShape* flat_sphere) {
     FlatRadius(flat_sphere, &sphere->world_center);
     CollideSphereSphere(sphere, flat_sphere, 0, 0);
 }
 
-// Sets flat sphere q's radius from how edge-on it is to p, then collides them.
+// Unused: no race builds an FLSR (see top). Sets flat_sphere's radius from how edge-on it is to tube, then collides.
 void CollideTubeFlatSphere(TubeShape* tube, FlatSphereShape* flat_sphere) {
     const ValMatrix* f = tube->frame;
     FlatRadius(flat_sphere, &f->pos);
     SphereCollideTube(flat_sphere, tube);
 }
 
-// Sets flat sphere p's radius from how edge-on it is to box q, then collides them.
+// Unused: no race builds an FLSR (see top). Sets flat_sphere's radius from how edge-on it is to box, then collides.
 void CollideFlatSphereBox(FlatSphereShape* flat_sphere, BoxShape* box, const RVec3* off, const RVec3* owner_in_box) {
     RVec3 c = box->GetPosition();
     FlatRadius(flat_sphere, &c);
     CollideSphereWithBox(flat_sphere, box, off, owner_in_box);
 }
 
-// Sets both flat spheres' radii from how edge-on they are to each other, then collides them.
+// Unused: no race builds an FLSR (see top). Sets both flat spheres' radii by how edge-on they are, then collides.
 void CollideFlatSpheres(FlatSphereShape* flat_sphere, FlatSphereShape* other_flat_sphere) {
     FlatRadius(flat_sphere, &other_flat_sphere->world_center);
     FlatRadius(other_flat_sphere, &flat_sphere->world_center);
     CollideSphereSphere(flat_sphere, other_flat_sphere, 0, 0);
 }
 
-// Sets flat sphere p's radius from how edge-on it is to ring q, then collides them.
+// Unused: no RING is built (see top). Sets the flat sphere's radius from how edge-on it is to the ring, then collides.
 void CollideFlatSphereRing(FlatSphereShape* flat_sphere, RingVol* ring) {
     FlatRadius(flat_sphere, &ring->frame->pos);
     CollideSphereRing(flat_sphere, ring);
@@ -1090,7 +1109,7 @@ int ClosestApproachOfLines(const ValVec3* p0, const ValVec3* d0, const ValVec3* 
     return 0;
 }
 
-// Tube p against tube q: closest points of the two axes (parameters clamped to the half lengths when
+// tube against other_tube: closest points of the two axes (parameters clamped to the half lengths when
 // `clamp`, else out-of-range is a miss); overlapping radii report one contact at the midpoint.
 int CollideTubes(TubeShape* tube, TubeShape* other_tube, int clamp, CollShape* who) {
     Mat3 m;
@@ -1190,7 +1209,7 @@ int CollideTubes(TubeShape* tube, TubeShape* other_tube, int clamp, CollShape* w
     return 1;
 }
 
-// Tube p vs q: the cylinder first, then both end caps as spheres.
+// tube vs other_tube: the cylinders first, then tube's two end caps as spheres against other_tube's side.
 int CollideTubeAndCaps(TubeShape* tube, TubeShape* other_tube) {
     bool hit = false;
     hit |= CollideTubes(tube, other_tube, 0, 0);
@@ -1211,7 +1230,7 @@ int CollideTubeAndCaps(TubeShape* tube, TubeShape* other_tube) {
     return hit;
 }
 
-// Capsule p against capsule q: bounding spheres, then the axis segments, then p's end spheres.
+// Capsule tube against capsule other_tube: bounding spheres, then the axis segments, then tube's end spheres.
 int CollideCapsuleCapsule(TubeShape* tube, TubeShape* other_tube) {
     const ValMatrix* fq = other_tube->frame;
     const ValMatrix* fp = tube->frame;
@@ -1273,8 +1292,9 @@ int IntersectRaySphere(const RVec3* from, const RVec3* dir, f32* t, RVec3* norma
     return 0;
 }
 
-// Impulse magnitude for a contact at `at` with normal n on a body (centre of mass com, inverse inertia
-// iinv, mass, restitution e) moving at v: -(1 + e) v.n / (1/mass + n.((iinv (r x n)) x r)), capped.
+// Impulse magnitude (N s) for a contact at contact_point with normal on a body (centre of mass com, inverse inertia
+// iinv, mass, restitution e) moving at v: -(1 + e) v.n / (1/mass + n.((iinv (r x n)) x r)), at most 100000; 0 if not
+// moving into the contact.
 f32 CalculateContactImpulse(const RVec3* com, const RVec3* contact_velocity, const Mat3* iinv,
                             const RVec3* contact_point, const RVec3* normal, f32 mass, f32 restitution) {
     RVec3 vel;
@@ -1362,7 +1382,7 @@ u8 gBoxEdgeTube[0x30];
 u8 gBoxEdgeTube[sizeof(TubeShape)];
 #endif
 
-// p against box q's edges: the four edges along each of q's x and z axes are tested as tubes of
+// tube (a tree trunk) against box's edges: the four edges along each of box's x and z axes are tested as tubes of
 // radius 0.75 inset by that radius.
 int CollideTubeBoxEdges(TubeShape* tube, BoxShape* box) {
     TubeShape* t;
@@ -1407,10 +1427,10 @@ int CollideTubeBoxEdges(TubeShape* tube, BoxShape* box) {
     return hit;
 }
 
-// Tube surface values that take the edge-tube test.
+// Tree trunk surfaces (surftype.cpp): 0x73 = 115 "tree", 0x74 = 116 "tree_fragile". They take the edge-tube test.
 enum SphBodyType { SPH_TYPE_73 = 0x73, SPH_TYPE_74 = 0x74 };
 
-// Tubes whose surface is 0x73 or 0x74 go to CollideTubeBoxEdges. Any other is tested by collide_explicit_sphere_box
+// Tree trunks (0x73 or 0x74, above) go to CollideTubeBoxEdges. Any other is tested by collide_explicit_sphere_box
 // as a sphere of its radius at the point of its axis nearest the box's centre (clamped to +-half from its centre).
 int CollideTubeWithBox(TubeShape* tube, BoxShape* box) {
     if ((SphBodyType)tube->surface == SPH_TYPE_73 || (SphBodyType)tube->surface == SPH_TYPE_74) {
@@ -1433,7 +1453,7 @@ int CollideTubeWithBox(TubeShape* tube, BoxShape* box) {
     return collide_explicit_sphere_box(tube, box, &c, 0, tube->rad);
 }
 
-// Capsule p against q, with the centre offset kept for a debug view that is compiled out.
+// Capsule tube against box, with the centre offset kept for a debug view that is compiled out.
 int CollideTubeBox(TubeShape* tube, BoxShape* box) {
     const ValMatrix* fq = box->GetFrame();
     const ValMatrix* fp = tube->frame;
@@ -1510,7 +1530,7 @@ CollShape::CollShape(StaticCollObject* obj, u32 swap) {
     this->frame = &obj->pose;
 }
 
-// Sphere volume constructor from file data (byte-swapped when `swap`).
+// Unused: no shipped track.sol holds a sphere. Sphere volume constructor from file data (byte-swapped when `swap`).
 SphereShape::SphereShape(StaticCollObject* obj, u32 swap) : CollShape(obj, swap) {
     if (swap) {
         SwapWord(&this->radius);
@@ -1619,7 +1639,7 @@ void SphereShape::DrawDebug(void) {
     DrawDebugSphere(&this->world_center, r, kRed);
 }
 
-// Collides this flat sphere against `other` by its type tag.
+// Unused: no race builds an FLSR (see top). Collides this flat sphere against `other` by its type tag.
 void FlatSphereShape::Collide(CollShape* other) {
     switch (other->type) {
     case 'RAGD':
@@ -1652,7 +1672,7 @@ void FlatSphereShape::Collide(CollShape* other) {
     }
 }
 
-// Unused ground contact hook for flattened spheres. It adds no contacts.
+// Unused ground contact hook for flattened spheres (no race builds one). It adds no contacts.
 void FlatSphereShape::CollideGround(void) {}
 
 // Nothing calls this, so the linker stripped it.
@@ -1680,7 +1700,7 @@ void AttachedSphereShape::UpdatePosition(void) {
     SphereShape::UpdatePosition();
 }
 
-// Projects v onto the plane of p's frame row 1 (the result feeds a debug view that is compiled out).
+// Projects impulse onto the plane of the frame's row 1 (the result feeds a debug view that is compiled out).
 void AttachedSphereShape::OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* ctx, void* by) {
     CollShape::OnImpulse(impulse, contact_point, kind, ctx, by);
     f32 d = -PSVECDotProduct(&this->frame->rot.y, impulse);
@@ -1695,8 +1715,8 @@ void AttachedSphereShape::OnImpulse(const RVec3* impulse, const RVec3* contact_p
 void AttachedSphereShape::CollideGround(void) {
     SphereShape::CollideGround(); }
 
-// Box volume from full sizes hx, hy, hz (stored halved): its sphere's radius is half the largest size; a is the
-// friction.
+// Unused: no chunk is a cube (see top). Box volume from full sizes hx, hy, hz (stored halved): its sphere's radius is
+// half the largest size; a is the friction.
 BoxSphereShape::BoxSphereShape(const ValMatrix* m, const RVec3* c, CollVolume* o, f32 k, f32 skin, f32 a, f32 hx,
                                f32 hy, f32 hz)
     : SphereShape(o, m, k, skin, 0.5f * MaxF(hx, MaxF(hy, hz)), *c) {
@@ -1711,7 +1731,7 @@ BoxSphereShape::BoxSphereShape(const ValMatrix* m, const RVec3* c, CollVolume* o
     }
 }
 
-// The cube shape used by MutPhob resets its sphere and clears all eight slip vectors.
+// Unused: no chunk is a cube (see top). Resets the sphere and clears all eight slip vectors.
 void BoxSphereShape::Reset(void) {
     SphereShape::Reset();
     for (int i = 0; i < 8; i++) {
@@ -1721,9 +1741,10 @@ void BoxSphereShape::Reset(void) {
     }
 }
 
-// Box (half extents at 0x58) on the ground: each of the eight corners below the track height gets a spring
-// impulse, clamped friction (with its own slip accumulator at 0x64) and the bounce event. In water (surface 7)
-// the box floats instead: buoyancy from the submerged depth on a bobbing water line, and drag.
+// Unused: no chunk is a cube (see top); trucks in water: carbody.cpp CarBody::PreStep. Box (half extents at 0x58) on
+// the ground: each of the eight corners below the ground gets a spring force (x0.2 while rising), clamped friction
+// (its own slip at 0x64) and a stopping impulse. In water (surface 7) the box floats instead: buoyancy from the
+// submerged depth on a bobbing water line, and drag.
 void BoxSphereShape::CollideGround(void) {
     RigidBody* rb = Body();
     int i;
@@ -1815,7 +1836,7 @@ void BoxSphereShape::CollideGround(void) {
             slip[i].z = 0.0f;
         }
     }
-    // Water drag has linear and quadratic terms. A sine wave varies the depth used for buoyancy.
+    // Water drag (never runs: see above) has linear and quadratic terms. A sine wave varies the buoyancy depth.
     if (this->in_water) {
         RVec3 bv;
         RVec3 drag;
@@ -1951,7 +1972,7 @@ static inline f32 DistSq(const RVec3* a, const RVec3* b) {
     return PSVECDotProduct(&d, &d);
 }
 
-// d = p's frame centre relative to box q's centre.
+// d = group's frame centre relative to box's centre.
 static inline void FromBoxCentre(RVec3* d, SphereGroup* group, BoxShape* box) {
     RVec3 c = box->GetPosition();
     const ValMatrix* fp = group->frame;
@@ -1979,9 +2000,11 @@ static inline void HitGroup(SphereGroup* group, SphereGroup* other_group) {
     }
 }
 
-// Collides a sphere group against another shape by that shape's type tag: groups (the heavier side drives), boxes (each
-// member in box space, then the owning car's wheels clamped onto the box), spheres, tubes, rings, ragdolls, polygon
-// volumes and polygon meshes (each member, then the car's wheels against the volume or mesh).
+// Collides a sphere group against another shape by that shape's type tag: a group (HitGroup: the lighter one's members
+// against the heavier one's box; equal masses: the other's against this one's), a box (each member, then a car's
+// wheels clamped onto a box of surface 0-7), a sphere or tube (against this group's box), a ragdoll (its own test), a
+// ring (each member), a polygon volume or mesh (each member, then a car's wheels against it). Wheel hits go to
+// BlendCarContact.
 void SphereGroup::Collide(CollShape* other) {
     s32 type = other->type;
     // Dispatch against another sphere group or an oriented box (including car wheel contacts).
@@ -2074,7 +2097,7 @@ void SphereGroup::Collide(CollShape* other) {
     } else if (type == 'RAGD') {
         other->Collide(this);
     } else if (type == 'POLY') {
-        // Collide sphere volumes and car wheels against a convex polyhedron (meshes are the PMSH branch).
+        // Unused: no POLY is built (see top). Member spheres and car wheels against a convex polyhedron.
         int id;
         CarBody* car;
         Update();
@@ -2131,9 +2154,9 @@ void SphereGroup::Collide(CollShape* other) {
     }
 }
 
-// Ground pass for the sphere group: each member collides with the ground. Then, with a track mesh loaded and a car
-// owner, each of its 4 wheel points (raised 1 along the car's up axis) is tested against the mesh as a sphere of
-// radius 2, and every hit is reported to the car.
+// Ground pass for the sphere group: each member collides with the ground. Then (Unused: no track.msh, see top), with a
+// track mesh loaded and a car owner, each of its 4 wheel points (raised 1 along the car's up axis) is tested against
+// the mesh as a sphere of radius 2, and every hit goes to BlendCarContact.
 void SphereGroup::CollideGround(void) {
     RVec3 hits[64];
     ValVec3 wp;
@@ -2219,7 +2242,7 @@ void SphereGroup::SetSurface(int v) {
     }
 }
 
-// Calls DrawDebug on the child box without a null check, then on each shape in vols up to count.
+// Unused: nothing calls DrawDebug. Calls it on the child box without a null check, then on each shape in vols.
 void SphereGroup::DrawDebug(void) {
     this->child->DrawDebug();
     for (int i = 0; i < this->count; i++) {
@@ -2290,7 +2313,7 @@ int TubeBase::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n
     return 0;
 }
 
-// Debug-draws the tube as a capsule.
+// Unused: nothing calls DrawDebug. Debug-draws the tube as a capsule.
 void TubeBase::DrawDebug(void) {
     ValVec3 mid = this->frame->pos;
     ValVec3 dir = this->frame->rot.z;
@@ -2362,7 +2385,8 @@ void TubeShape::CollideGround(void) {
     CollideSphereWithGround(&b, &zero, r);
 }
 
-// Draws the debug frame scaled to (rad, rad, half): colour 0x40FFFF00 when surface is below 1000, else 0x4000FF80.
+// Unused: nothing calls DrawDebug. Draws the debug frame scaled to (rad, rad, half): colour 0x40FFFF00 when surface
+// is below 1000, else 0x4000FF80.
 void TubeShape::DrawDebug(void) {
     if (this->surface < 1000) {
         f32 x = this->rad;
@@ -2497,8 +2521,9 @@ static inline void Shift(ValMatrix* x, const RVec3* c) {
     AddVec3(&x->pos, x->pos, w);
 }
 
-// Particle sphere against an object: a group collides its box-shaped body (moving with the car, if any), a
-// box itself; the particle system resolves the contact and a hard push plays the hit sound.
+// A shed panel (panelvol.cpp: a part a truck loses, simulated as a particle strip) against an object: its particles
+// are pushed out of a group's box (moving with its body, if any) or a box; a group push of squared length over 10
+// gets the hit effects (ProcessCollisionResponse).
 
 void RagdollShape::Collide(CollShape* other) {
     if (other->type == 'GRUP') {
@@ -2554,7 +2579,7 @@ void RagdollShape::Collide(CollShape* other) {
                                                spin, 0, -1, 0, 0);
         }
     } else if (other->type == 'POLY') {
-        // Test each particle as a sphere of radius 0.25 against the polyhedron and move hits by their depth.
+        // Unused: no POLY is built. Each particle as a sphere of radius 0.25 against the polyhedron, moved by depth.
         s32 n = 0;
         RVec3* pts;
         RVec3* old;
@@ -2583,7 +2608,7 @@ f32 SphereGroup::Radius(void) {
 void RagdollShape::DrawDebug(void) {
     DrawDebugSphere(&this->frame->pos, this->radius, kRed); }
 
-// Constructs the static ring shape and byte-swaps inner and ring when swap is set.
+// Unused: no track.sol holds a ring. Constructs the static ring shape and byte-swaps inner and ring when swap is set.
 RingVol::RingVol(StaticCollObject* obj, u32 swap) : CollShape(obj, swap) {
     if (swap) {
         SwapWord(&this->inner);
@@ -2591,7 +2616,7 @@ RingVol::RingVol(StaticCollObject* obj, u32 swap) : CollShape(obj, swap) {
     }
 }
 
-// Collides this ring against `other` by its type tag.
+// Unused: no RING is built (see top). Collides this ring against `other` by its type tag.
 void RingVol::Collide(CollShape* other) {
     switch (other->type) {
     case 'POLY':
@@ -2628,7 +2653,8 @@ void RingVol::Collide(CollShape* other) {
 // Unused ring ground contact hook. It adds no contacts.
 void RingVol::CollideGround(void) {}
 
-// Axis-aligned bounds: the 8 corners of the local box (+-(r + h), +-(r + h), +-h) through the frame.
+// Unused: no RING is built. Axis-aligned bounds: the 8 corners of the local box (+-(r + h), +-(r + h), +-h) through
+// the frame.
 void RingVol::GetBounds(RVec3* lo, RVec3* hi) const {
     f32 h = this->ring;
     f32 a = this->inner + h;
@@ -2651,7 +2677,7 @@ void RingVol::GetBounds(RVec3* lo, RVec3* hi) const {
 void RingVol::DrawDebug(void) {
     DrawDebugSphere(&this->frame->pos, this->inner + this->ring, kRed); }
 
-// Obstacle::Init supplies the planes and bounds directly for this shape.
+// Unused: no obstacle is a polyhedra (see top). Obstacle::Init supplies the planes and bounds directly for this shape.
 // It starts with no curves.
 PolyShape::PolyShape(const ValMatrix* a, const PolyPlane* planes, s32 n, const RVec3* lo, const RVec3* hi, f32 f1,
                      f32 f2)
@@ -2669,8 +2695,8 @@ PolyShape::PolyShape(const ValMatrix* a, const PolyPlane* planes, s32 n, const R
     this->hi.z = hi->z;
 }
 
-// Polyhedron volume ('POLY') from the named table: extents, then its "plane" (n, k) and
-// "curve" (center, axis, radius) entries.
+// Unused: no track object is a polyhedra (see top). Polyhedron volume ('POLY') from the named table: extents, then
+// its "plane" (n, k) and "curve" (center, axis, radius) entries.
 PolyShape::PolyShape(const ValMatrix* id, const char* name, f32 s0, f32 s1) : CollShape(id, 0, 'POLY', s0, s1) {
     PolyPlane* pl;
     ValueNode* n;
@@ -2699,7 +2725,7 @@ PolyShape::PolyShape(const ValMatrix* id, const char* name, f32 s0, f32 s1) : Co
     FreeValueTable(t);
 }
 
-// The box spanned by the moved min and max corners only, padded by 1.5 in x and z.
+// Unused: no POLY is built. The box spanned by the moved min and max corners only, padded by 1.5 in x and z.
 void PolyShape::GetBounds(RVec3* lo, RVec3* hi) const {
     RVec3 pts[2];  // the two corners
     TransformPointByMtx(&pts[0], this->lo, this->frame);
@@ -2714,21 +2740,21 @@ void PolyShape::GetBounds(RVec3* lo, RVec3* hi) const {
     lo->z -= 1.5f;
 }
 
-// Returns the greater distance from the origin to the stored lo and hi vectors.
+// Unused: no POLY is built. Returns the greater distance from the origin to the stored lo and hi vectors.
 f32 PolyShape::Radius(void) {
     return (f32)sqrt(MaxF(PSVECDotProduct(&this->lo, &this->lo), PSVECDotProduct(&this->hi, &this->hi)));
 }
 
-/* The radius a flat sphere shows to what is below it. */
+/* Unused (only the dead PolyShape::Collide calls it). The radius a flat sphere shows to what is below it. */
 static inline void SetFlatRadiusDown(FlatSphereShape* flat_sphere) {
     RVec3 down(0.0f, -1.0f, 0.0f);
     f32 k = FAbs(PSVECDotProduct(&down, &flat_sphere->frame->rot.y));
     flat_sphere->radius = Lerp(flat_sphere->across, flat_sphere->along, k);
 }
 
-// Takes spheres only ('SPHR', or 'FLSR' after setting its radius for facing down). Tests each contact corner of the
-// owner body (if any), in world space lifted 0.25, as a sphere of 0.25, then the sphere itself, against this volume;
-// each hit goes to DispatchSphereContact.
+// Unused: no POLY is built (see top). Takes spheres only ('SPHR', or 'FLSR' after setting its radius for facing down).
+// Tests each contact corner of the owner body (if any), in world space lifted 0.25, as a sphere of 0.25, then the
+// sphere itself, against this volume; each hit goes to DispatchSphereContact.
 void PolyShape::Collide(CollShape* other) {
     RVec3 pt;
     switch (other->type) {
@@ -2766,7 +2792,7 @@ void PolyShape::Collide(CollShape* other) {
     }
 }
 
-// Debug draw: a line from the frame origin to the foot of each face plane (normal * distance, frame space).
+// Unused: nothing calls DrawDebug. A line from the frame origin to the foot of each face plane (normal * distance).
 void PolyShape::DrawDebug(void) {
     u32 color = kRed;
     RVec3 o = this->frame->pos;
@@ -2976,8 +3002,8 @@ void StaticCollObject::NotifyRemoved(void) {
     }
 }
 
-// ResolveShapeContact and CollShape::Push report car hits on enabled objects.
-// Only objects with a node also send the car event.
+// ResolveShapeContact and CollShape::Push report car hits on enabled objects. Only objects with a node (a value node;
+// track.sol's file objects have none) also send the car event.
 void StaticCollObject::OnCarHit(const RVec3* contact_point, void* car, const RVec3* impulse) {
     if (enabled) {
         HandleCarHitSObj(this, contact_point, (CarBody*)car);
@@ -3046,7 +3072,7 @@ void UnloadTrackMesh(void) {
     }
 }
 
-// Tests the track mesh if present. Only a hit writes surface 0x6E and returns 1.
+// Tests the track mesh if present (never: no track.msh, see top). Only a hit writes surface 0x6E and returns 1.
 int RaycastTrackMesh(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal, s32* out) {
     if (gTrackCollisionMesh && RaycastPMesh(gTrackCollisionMesh, from, dir, t, normal)) {
         *out = 0x6E;
