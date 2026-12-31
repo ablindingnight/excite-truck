@@ -1,7 +1,14 @@
-// Physics camera: the camera definitions file ("camera3.val") with its
-// cam/radius/group/event/fov/shakey/rumble fields, camera region lookup ("find_best_region"),
-// pit-mode checks and the angle/range helpers.
-// Also the TV camera views. Talks to: cammgr, camstate, namedcam, idealline, ground, res.
+// Physics camera: cammgr.cpp calls it while camera poses are made on the simulation side. In the US game it does:
+// 1. InitCamCycles (camera-manager start) sets up the view cycles and loads camera3.val; here only its namedcam
+//    blocks are read, for namedcam.cpp.
+// 2. Each frame, the replay's d-pad views left, right and up (kCamLeft, kCamRight, kCamUp, from replay.cpp) run
+//    camera_car: a fixed mount on the truck from gCamCycleViews. No cycle ever advances, so each keeps its first view.
+// 3. GetCameraModeFlags gives every view its draw flags (world.cpp ViewShows*). Camera modes: CamMode in cammgr.h.
+// Not here: the race camera (mode 4 only, gameloop.cpp) and replay's default and down views: chase cameras, camfov.cpp.
+// Unused: the TV cameras (kCamTv, UpdateTvCamera), region spheres and their longitude windows (metres along the center
+// line): no shipped camera file has a cam or region_sphere block, there is no camera2.val, and kCamTv's only askers
+// are jump cameras (no event has a jump_file) and the arena pre/post-race overlays (never made). Mode 0xF: never set.
+// The file also calls res, and camstate, idealline and ground (those three for unused paths).
 #include "game/camfov.h"
 #include "game/namedcam.h"
 #include "game/camstate.h"
@@ -51,7 +58,7 @@ void UpdateTvCamera(int mode, CamRec* r);
 
 // One selectable camera view.
 struct CamCycleView {
-    s32 type;       // offset 0x0
+    s32 type;       // offset 0x0, 34: a fixed mount (off, rot, fov); else a camera mode (0, 2, or chase 4, 5, 7)
     u8 pad4[0x4];
     Vec off;        // offset 0x8, mount offset in the car frame
     Vec rot;        // offset 0x14, rotation vector (degrees)
@@ -102,12 +109,15 @@ const char* gCameraTypeNames[19] = {
     "HELI", "MAX", "R_FIXED", "S_PAN", "S_ZOOM", "S_CLOSEUP", "HOOD", "FLYCAM", "REPORT_ME",
 };
 
+// Cycles 1 to 4 (kCamLeft, kCamRight, kCamUp, 0xF) own views 0, 1, 2 to 4 and 5 to 7; cycle 0 (kCamTv) none. Only
+// views 0 to 2 are ever shown: side mounts 0.7 m out, turned 90 degrees, and a mount 1.5 m ahead, all 2 m up, with
+// the truck's body and shadow hidden.
 // DUMP_DATA gCamCycleViews {s32,u8[4],f32[3],f32[3],f32,u8,u8,u8[2]}
 CamCycleView gCamCycleViews[8] = {
 #include "dumpdata/gCamCycleViews.inc"
 };
 
-f32 gCamFocusDistance = -1.0f;  // focus distance override (< 0: use the target)
+f32 gCamFocusDistance = -1.0f;  // focus distance override (< 0: use the target); nothing sets it
 
 class RegionSphere;
 
@@ -362,9 +372,8 @@ void TileCamRegionLongitudes(CenterLine* line, u32 id) {
 }
 
 
-// find_best_region: the camera record (index into gCamRegionSpheres) whose region suits `car` best for
-// camera group `type` (-1 = any); regions that do not apply still win over nothing if their camera
-// is enabled.
+// find_best_region: the index into gCamRegionSpheres of the sphere whose region suits `car` best for camera group
+// `type` (-1 = any), or -1 for none; regions that do not apply still win over nothing if they have cameras.
 int find_best_region(CarBody* car, int type) {
     f32 best = -1.0f;
     f32 altBest = -1.0f;
@@ -506,9 +515,9 @@ static inline int PitMode(CenterLine* track) {
     return r ? r->type : 3;
 }
 
-// Per-frame TV (replay) camera: picks the best region's camera on a region change, eases moving cameras
-// along the car's progress through the region, applies shake/funky fov/rumble/focus, then runs the
-// camera's type. Without TV cameras it uses a grid-snapped default; with no region, an overhead view.
+// TV camera, mode kCamTv (unused, see top): on a region change picks a random camera of the best region, eases a
+// moving one by the car's progress through the region, adds shake and funky fov, runs the camera's type, then rumble
+// and focus. With fewer than 2 TV cameras, a grid-snapped zoom camera; with no region, an overhead view.
 
 void UpdateTvCamera(int mode, CamRec* r) {
     IdealFollower* track = r->car->src->Ideal();
@@ -1046,10 +1055,10 @@ int IsInWrappedRange(f32 x, f32 a, f32 b, f32 m) {
     }
     return x >= a && x <= b;
 }
-// How strongly this region applies to the car, into *weight (0 when it has no cameras or the type does not match).
-// When longitudes are used and the car is inside them the weight is 1 and the region is usable; otherwise the weight
-// is 1 within the camera's radius and falls as 1 / (1 + distance past it). Returns whether the region is usable (0
-// when longitudes are used and the car is outside them).
+// How strongly this region applies to the car, into *weight; 0, and not usable, when it has no cameras or `type` is
+// neither -1 (any) nor its group. When longitudes are used and the car is inside them the weight is 1 and the region
+// is usable; otherwise the weight is 1 within the sphere's radius and falls as 1 / (1 + metres past it). Returns
+// whether the region is usable (0 also when longitudes are used and the car is outside them).
 int CamRegion::Weight(CarBody* car, f32* weight, int type) {
     *weight = 0.0f;
     if (!cam->cameraCount) {
@@ -1207,6 +1216,8 @@ void PhysCameraEnd(void) {}
 
 // When a cycle request is pending and the camera is not resetting, moves the current view of the camera's cycle to the
 // next (back to 0 at the end), and resets the camera if the cycle has more than one view. Always clears the request.
+// Never advances in the US game: the only requests that could reach a cycle mode are the replay's actions 8 to 10,
+// and its action list never holds them.
 void AdvanceCameraCycle(CamRec* camera) {
     if (!camera->reset && gCameraCycleRequested) {
         int t = CameraModeToCycleIndex(camera->mode);
@@ -1246,7 +1257,17 @@ int CameraModeToCycleIndex(int x) {
 
 
 
-// HUD/feature flags for the camera used in `mode`.
+// Camera modes used here (names: CamMode in cammgr.h; setters checked across src). Debug keys: no pad sends them.
+// 0 kCamCarPose, in-car view with dashboard; 1 kCamCarMounted and 2 kCamFrame, both the UpdateCameraFrame truck
+//   mount (2 draws the wheels and suspension): set only by debug keys F1 to F3, so never.
+// 4 chase camera: the one race camera to select (gameloop.cpp racing_camera_tab) and the replay's default. 5: set
+//   by the crash orbit camera (racerslot.cpp) while it circles the crashed player truck (one view), and by key F5.
+// 7 kCamDown, a chase camera: replay d-pad down. 0xB kCamTv: unused (see top). 0xC to 0xE kCamLeft, kCamRight,
+//   kCamUp: replay d-pad left, right, up (cycles 1 to 3). 0xF: cycle 4, never set.
+// View types (CamCycleView::type) use the same numbers, except 34: a fixed mount, not a mode (modes stop at 0x21).
+// The view's draw flags for `mode` (world.cpp: 1 truck body, 2 suspension, 4 truck shadow, 8 dashboard), for the
+// viewed truck. Modes 0xC to 0xF take them from their cycle's current view; gTvCamInCar (only the unused TV in-car
+// camera) gives 8.
 u32 GetCameraModeFlags(int mode) {
     int t = CameraModeToCycleIndex(mode);
     u32 f = 0;
@@ -1290,7 +1311,8 @@ void SetPrimaryCameraCycleRequest(int view, u8 requested) {
 
 
 
-// Applies the current view of camera cycle `ci` to camera `p`.
+// Poses `camera` from the current view of cycle `ci`: type 34 mounts it on the truck at the view's offset, rotation
+// and fov; 0, 2 and the chase modes run those cameras. Only the replay's left, right and up views (cycles 1-3) run.
 void camera_car(CamRec* camera, int ci) {
     CamCycle* cyc = &gCamCycles[ci];
     CamCycleView* v = &gCamCycleViews[cyc->first + cyc->cur];
