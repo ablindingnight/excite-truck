@@ -110,22 +110,30 @@ struct PhysClock {
         f10 = 0;
         last = 0;
     }
+    // The physics frame and time in microseconds at the last resync.
     s32 frame;   // offset 0x0
+    // f4 is never accessed; f10 is only cleared.
     s32 f4;      // offset 0x4
     s64 base;    // offset 0x8
     s32 f10;     // offset 0x10
+    // Set: the next real time call takes frame and base afresh.
     u8 resync;   // offset 0x14
+    // GetMicroseconds at the last slow motion call.
     s64 last;    // offset 0x18
 };
 
 struct HistEntry {
+    // Nothing ever fills an entry, so name stays empty; time would expire it after 5 s.
     char name[0x100];  // offset 0x0
     f32 time;          // offset 0x100
+    // Never accessed.
     s32 f104;          // offset 0x104
 };
 
 struct ViewMsg {
+    // Latest button event: type (0 view, 1 car info, 2 race info, 3 mirror, 4 d-pad) << 16 | d-pad index.
     u32 id;     // offset 0x0
+    // Goes up with each event, so a reader can tell a new one.
     s32 count;  // offset 0x4
 };
 

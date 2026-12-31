@@ -15,6 +15,7 @@
 
 
 struct PGfxEvent {
+    // Debug draw: 0 arrow, 1 box, 2 sphere, 3 text, 4 triangle, 5 axes. Nothing queues these.
     u8 type;      // offset 0x0
     u8 pad1[3];
     ValVec3 pos;  // offset 0x4
@@ -23,6 +24,7 @@ struct PGfxEvent {
             ValVec3 to;  // offset 0x10
             f32 size;    // offset 0x1C
             s32 color;   // offset 0x20
+            // The box's second colour (color is its first).
             s32 extra;   // offset 0x24
         } a;
         struct {

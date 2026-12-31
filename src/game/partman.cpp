@@ -113,6 +113,7 @@ struct PartSys : PartParams {
     f32 accum;        // offset 0x9C
     f32 invLife;      // offset 0xA0
     s32 tex;          // offset 0xA4
+    // Type 1: frames per row and column of the texture; cell is 1 / grid.
     s32 grid;         // offset 0xA8
     f32 cell;         // offset 0xAC
 };
@@ -125,6 +126,7 @@ struct SysList {
 };
 
 struct TypeEntry {
+    // Matched ignoring case on the first 15 characters.
     char name[16];  // offset 0x0
     PartSys* sys;      // offset 0x10
     s32 refs;       // offset 0x14
@@ -676,6 +678,7 @@ struct PartTweak : TweakBase {
     virtual u8 IsEnabled(void);
     void Release(void);
 
+    // f4 and f118 are never set; vf0C and vf10 return them.
     s32 f4;               // offset 0x4
     u8 pad8[0x118 - 0x8];
     s32 f118;             // offset 0x118

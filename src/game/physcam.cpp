@@ -57,6 +57,7 @@ struct CamCycleView {
     Vec rot;        // offset 0x14, rotation vector (degrees)
     f32 fov;        // offset 0x20 (degrees)
     u8 hidesCarBody; // offset 0x24, 0 sets camera flag 1 (ViewShowsCarBody)
+    // 0 sets camera flag 4.
     u8 b25;          // offset 0x25
     u8 pad26[0x2];
 };
@@ -144,6 +145,7 @@ public:
     u32 events[2];    // offset 0x10, event types the region applies to (bit per type)
     s32 cameras[16];  // offset 0x18, TV camera indices
     s32 cameraCount;  // offset 0x58
+    // Picks the racing line mode (camera_group_to_line_mode); "group", default 2.
     s32 group;        // offset 0x5C
 };
 
@@ -157,16 +159,19 @@ public:
     int Load(ValueNode* node);
     ValVec3 pos;      // offset 0x0, x/y/z
     ValVec3 ex;       // offset 0xC, ex_1..ex_3
+    // Degrees: the file's "new_fov", or 0.75 times its "fov".
     f32 fov;         // offset 0x18
     u8 moves;        // offset 0x1C, has an "_a" end pose
     u8 flags;        // offset 0x1D, 1 funky_fov, 2 shakey, 4 rumble, 8 focus_blur
     u8 pad1E[2];
+    // from, exFrom and fovFrom are a moving camera's start: copies of pos, ex and fov.
     ValVec3 from;     // offset 0x20
     ValVec3 to;       // offset 0x2C, x_a/y_a/z_a
     ValVec3 exFrom;   // offset 0x38
     ValVec3 exTo;     // offset 0x44, ex_1_a..ex_3_a
     f32 fovFrom;     // offset 0x50
     f32 fovTo;       // offset 0x54, new_fov_a / fov_a
+    // One of the kTvCam* behaviours.
     s32 type;        // offset 0x58
     u8 pad5C[4];
 };

@@ -22,8 +22,11 @@
 // One recorded frame (0xC): the physics frame it was taken on, and its data's offset in the heap. An element of
 // FramePool::mFrames (its allocation tag).
 struct ReplayFrame {
+    // -1 from Reset and never written again, since nothing records frames.
     s32 time;    // offset 0x0
+    // Zeroed by Reset, never read.
     s32 unk4;    // offset 0x4
+    // The data's handle in the pool's heap.
     s32 handle;  // offset 0x8
 };
 
@@ -40,12 +43,15 @@ struct FramePool {
     u32 GetCount(void);
 
     VirtualMemory* heap;  // offset 0x0
+    // The heap's bytes.
     s32 size;          // offset 0x4
+    // unk8 to unk14 are set by Reset (0, size, size, 0) and never read.
     s32 unk8;          // offset 0x8
     s32 unkC;          // offset 0xC
     s32 unk10;         // offset 0x10
     s32 unk14;         // offset 0x14
     ReplayFrame* frames;     // offset 0x18
+    // Frames in the ring. head is the oldest and tail the next free; nothing records, so both stay 0.
     u32 capacity;      // offset 0x1C
     u32 head;          // offset 0x20
     u32 tail;          // offset 0x24
@@ -83,9 +89,11 @@ struct HeaderPacket {
 
 
 struct ReplayEvents {
+    // unk0 is never accessed; unk200 and unk204 are only zeroed.
     u8 unk0[0x200];             // offset 0x0
     s32 unk200;                 // offset 0x200
     s32 unk204;                 // offset 0x204
+    // By event type; only packet playback calls them, and that never runs.
     ReplayEventHandler handlers[16];  // offset 0x208
 };
 

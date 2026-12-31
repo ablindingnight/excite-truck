@@ -42,12 +42,15 @@ struct RaceMode {
         flags = 0;
         memset(extra, 0, sizeof(extra));
     }
+    // 4 (kPhysModeRestart) when cleared; in gNextPhysicsMode it means restart without changing the mode.
     s32 mode;     // offset 0x0
     u32 flags;    // offset 0x4
+    // StartPhysicsMode's extra byte is copied here; never read.
     u8 extra[1];  // offset 0x8
 };
 
 struct PendingCall {
+    // set is only ever cleared, so no controller swap is ever pending.
     u8 set;  // offset 0x0
     s32 a;   // offset 0x4
     s32 b;   // offset 0x8
@@ -57,10 +60,13 @@ struct PendingCall {
 // The screen fade of the physics state. state: 0 idle, 1 fading in, 2 fading out, 3 fully faded out. alpha runs 0 to
 // 255; hold counts UpdateFadeState calls to stay at 255.
 struct Fader {
+    // Physics frame of the last fade step. FadeIn sets it 3 ahead, but the first step just overwrites it.
     s32 frame;          // offset 0x0
+    // GetMilliseconds at the last paused fade step. FadeIn sets it 50 ahead; the first paused step overwrites it.
     s32 time;           // offset 0x4
     s32 hold;           // offset 0x8
     s32 state;          // offset 0xC
+    // Called once when the fade finishes, then cleared; only FadeOut sets one.
     void (*done)(void);  // offset 0x10
     u8 alpha;           // offset 0x14
 };

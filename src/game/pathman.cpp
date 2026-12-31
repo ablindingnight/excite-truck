@@ -44,10 +44,13 @@ namespace {
 
 struct PathClient {
     char name[0x10];         // offset 0x0
+    // Always 0, so Update never follows the ground and groundOffset stays 0.
     u8 grounded;             // offset 0x10
     f32 groundOffset;        // offset 0x14
     u8 active;               // offset 0x18
+    // A path name containing "loop" sets it: moving from the start and after Reset.
     u8 loop;                 // offset 0x19
+    // Path seconds per second; negative runs backwards.
     f32 speed;               // offset 0x1C
     RigidBody* obj;          // offset 0x20
     PathFile* file;          // offset 0x24
@@ -75,6 +78,7 @@ public:
     PathClient** data;  // offset 0x4
     s32 count;          // offset 0x8
     s32 cap;            // offset 0xC
+    // The path name Start() selects for each client.
     char name[0x10];    // offset 0x10
 };
 

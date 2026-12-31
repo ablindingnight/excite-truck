@@ -21,6 +21,7 @@
 
 // One key of a path (0x20).
 struct PathKey {
+    // Seconds from the start of the path.
     f32 t;     // offset 0x0
     ValVec3 pos;  // offset 0x4
     Quat rot;  // offset 0x10
