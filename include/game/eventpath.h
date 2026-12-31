@@ -1,11 +1,12 @@
 #ifndef GAME_EVENTPATH_H
 #define GAME_EVENTPATH_H
-// The contest, bracket and path interfaces, the career result structs, and the functions other files call:
-// eventpath.cpp's, plus BrowseCareerEvent (evpath.cpp) and RunEventStart (gamedo.cpp).
+// The contest, bracket and path interfaces, the career result structs, and some functions other files call: six of
+// eventpath.cpp's (the rest are in pathcareer.h, pathevent.h), BrowseCareerEvent (evpath.cpp), RunEventStart (gamedo).
 #include "game/common.h"
 #include "game/gtime.h"
 
-// Career contest/bracket interfaces shared with pathcareer and the event-path screen.
+// Contest/bracket interfaces of career and challenge paths: pathcareer.h implements them; evpath, chalpath, carpick
+// read them.
 // passed = meets its grade; open (the game's "unlocked") = may be played.
 class IContest {
 public:
@@ -60,14 +61,14 @@ public:
 
 // What a finished event changed.
 struct CareerResult {
-    // Set only for a positive change in the best score. The event screen then supplies standings and rechecks progress.
+    // Set only for a positive change in the best score. The event screen then counts the new best up from the old one.
     u8 improved;    // offset 0x0
     // Change in the career best. A positive change starts the matching event's tally at the previous best.
     s32 delta;      // offset 0x4
-    // Selected event ID. A positive best-score gain starts the tally only on the matching cup entry.
+    // Selected event ID. A positive best-score gain starts the tally only on the matching event bar.
     s32 event;      // offset 0x8
-    // What this event made newly true: [0] contest passed, [1] contest at S, [2] bracket passed, [3] bracket all
-    // at S, [4] every bracket of the path passed, [5] path done (all at S), [6] career done.
+    // What this event made newly true: [0] contest passed, [1] contest at S, [2] bracket passed, [3] bracket all at S,
+    // [4] every bracket of the path passed, [5] path done (all at S), [6] Mirror done; [0], [1], [3] are never read.
     u8 newly[7];    // offset 0xC
 };
 

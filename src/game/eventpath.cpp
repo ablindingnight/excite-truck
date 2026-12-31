@@ -1,11 +1,19 @@
-// Event paths: the career and challenge progressions. Each save slot holds three
-// career paths and two challenge paths (ep_career.val / ep_chal.val) of brackets, each a list of contests
-// ("event_goal" entries naming an event by contest_name). A reference-counted "EventPathOracle" indexes
-// every bracket and contest of both files so lock/unlock state and the path texts can be looked up by name;
-// contests are passed by a grade (career) or a passing grade (challenge).
-// passed = meets its grade; open (the game's "unlocked") = may be played.
-// pathcareer.h declares Contest, Bracket and Path; this file defines their methods.
-// Talks to: eve, ident, stats, grades, driver.
+// Event paths: the pass and S rules. For each save slot it builds 3 career paths (Excite Race tiers 0 Excite, 1 Super
+// Excite, 2 Mirror; ep_career.val) and 2 challenge paths (Challenge 0 Normal, 1 Super; ep_chal.val), and caches per
+// event (contest) and cup (bracket) whether it is passed, at S ("done") and open (the game's "unlocked").
+// Every rule reads only the slot's top high-score row (row 0) for the event and tier. Rows are finished one-player runs
+// with a score, outside tutorials (awards), graded at race end (0 = S to 4 = D) from the score alone, by the event's
+// own grade table (*_eves.val: grades_easy on tier 0, grades_hard on 1-2), so row 0 (best score) has the best grade.
+// Excite Race: an event passes at that table's passing_grade (B in all 20); a cup, when all its events do. Bronze is
+// always open, each later cup once the one before it is passed (file order: Bronze 4 events; Silver, Gold, Platinum 5
+// each; Diamond 1, tiers 1-2 only). Challenge: at ep_chal.val's passing_grade (S in all 6, so passed = done); all open.
+// LoadAllSlotPaths rebuilds the cache at start-up, after every race and on a profile erase. A tier is done when every
+// event is at S: tier 0 opens Super Excite, 1 Mirror, 2 the Mammoth_E truck; Normal opens Super Challenge, and Super
+// the Special Race Icon option (popwarn, unlocks, uioptions). Versus opens a course whose cup is open on any tier.
+// Dead: AddSneakerHighScores (an S row on every event; its only path is MenuDoDemo item 14, which no menu returns) and
+// ContestDescribe (no caller). Never read: both files' bracket-level grade tables, Challenge's pass flags and texts. No
+// effect: the saved career points and percent (points reach only an unlocks.cpp IsUnlocked branch never run).
+// Talks to: pathcareer (the classes), eve, ident, stats, grades, difficulty, valtable, locale, cmdline, driver.
 #include "game/grades.h"
 #include "game/stats.h"
 
@@ -34,7 +42,7 @@ struct HighScore;
 
 // HighScore: game/highscore.h.
 
-// The oracle's index entries.
+// The oracle's index entries (the oracle, a short-lived index of both path files: see AcquireEventPathOracle).
 struct ContestRef {
     s32 type;          // offset 0x0: 0 = career, 1 = challenge
     // Id of the event whose name is contest_name; left unset if no event has it.
@@ -111,7 +119,7 @@ bool IsPathPassed(IPath* p);
 
 // Returns 0 for nodes other than event_goal. Uses the first event matching contest_name and panics if none match.
 // Loads the difficulty's grade table if present. Looks up the top score cutoff separately and records the
-// passed, open and top-grade flags and the best score, or zero if there is no score.
+// passed, open and top-grade flags and best, the score of the slot's top high-score row at this tier (0 if none).
 int Contest::LoadEvent(ValueNode* n) {
     node = n;
     valid = 1;
@@ -170,7 +178,7 @@ void Contest::Invalidate(void) { valid = 0; }
 
 // Fills a bracket from its node. A bracket is dropped when it has a minimum_difficulty above the current one or when
 // none of its contests load. For the rest it records the passed and open states, whether all contests are at top
-// grade, and the path text.
+// grade, the path text, and gated (a minimum_difficulty above easy = tier 0; only Diamond has one: medium).
 int Bracket::ValidateAndInitialize(ValueNode* n) {
     node = n;
     valid = 1;
@@ -298,7 +306,8 @@ Path* GetCareerPath(int i) { return &gSlotPaths[IdentGetCurrentSlot()].career[i]
 // Selects one of the two challenge paths stored for the current save slot.
 Path* GetChallengePath(int i) { return &gSlotPaths[IdentGetCurrentSlot()].chal[i]; }
 
-// Checks that all cups in career path 1 passed for the next difficulty's menu state and the options credits prompt.
+// True when every cup of career tier i is passed. Both callers ask tier 1: with Super Excite open, the tier menu then
+// shows Mirror greyed instead of hidden (popwarn.cpp), and the options menu shows the credits prompt (uioptions.cpp).
 bool IsCareerPathPassed(int i) { return IsPathPassed(GetCareerPath(i)); }
 
 // Checks the path in another slot by switching the current slot for the duration of the call.
@@ -346,8 +355,8 @@ int IsEventPathDone(IPath* p) {
     return 1;
 }
 
-// Adds up the player's best scores over all contests of the career path for a difficulty, and the top-grade scores.
-// With clamp set, each score is limited to its contest's maximum.
+// Adds up the top-row scores over all events of the career path for a difficulty, and their top-grade (S) cutoffs;
+// with clamp set, each score is capped at its cutoff. Only pathcareer.cpp CalculateCareerPoints uses it (see top).
 void CalculateDifficultyScores(int difficulty, s32* total, s32* max, int clamp) {
     s32 sum = 0;
     s32 most = 0;
@@ -390,7 +399,7 @@ void CalculateCappedDifficultyScores(int difficulty, s32* total, s32* max) {
     CalculateDifficultyScores(difficulty, total, max, 1);
 }
 
-// Lists every event that appears on any career path once, noting if it is open on at least one of them.
+// Lists every event of the current slot's career paths once, noting if it is open on any of them (Versus courses).
 void BuildPathEventList(PathEventList* list) {
     for (int k = 0; k < 3; k++) {
         IPath* p = GetCareerPath(k);
@@ -419,7 +428,8 @@ void BuildPathEventList(PathEventList* list) {
     }
 }
 
-// Gives every event a 500 point "SNEAKER" high score at each difficulty.
+// Unused: (see top; reached only from popwarn.cpp MenuDoDemo case 14 via pathcareer.cpp AddSneakerScores). Gives every
+// event a 500 point, grade 0 (S) "SNEAKER" high score at each difficulty.
 void AddSneakerHighScores(void) {
     int mode = EnterCareerEves();
     SetPlayerDriver(0, 0);
@@ -432,7 +442,7 @@ void AddSneakerHighScores(void) {
     RestoreEventMode(&mode);
 }
 
-// Fills a contest reference and finds its event by matching contest_name to the event's name.
+// Fills a contest reference; its event is the last one named contest_name (LoadEvent takes the first; no name repeats).
 void MatchContestNameToEventId(ContestRef* r, s32 type, const char* bracket, ValueNode* n) {
     r->type = type;
     r->bracket = bracket;
@@ -541,7 +551,8 @@ void ReleaseEventPathOracle(void) {
     }
 }
 
-// Career rule: passed when the best grade is as good as or better than the table's passing grade (grade <= passing).
+// Career rule: passed when the top row's grade is as good as or better than the passing_grade of the event's own
+// grade table (grade <= passing): B for every career event, grades_easy on tier 0, grades_hard on tiers 1-2.
 int IsCareerContestPassed(ContestRef* r) {
     HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), r->event, GetOracleDifficulty(), 0);
     if (h) {
@@ -585,8 +596,9 @@ int IsCareerBracketUnlocked(const BracketRef* b) {
 // Marks each career contest open regardless of its score. The bracket has its own unlock test.
 int IsCareerContestOpen(ContestRef* r) { return 1; }
 
-// Text for a bracket: empty when passed (COMPLETED) or open (CAREER_UNLOCKED_PATH); only the locked case gives a
-// message (by the bracket's identifier).
+// The cup screen's help line: empty when passed (COMPLETED) or open (CAREER_UNLOCKED_PATH: both copied, then blanked;
+// neither key is in the US text); only a locked cup gets one, by its identifier (Silver's: "Complete the Bronze Cup
+// with a "B" to unlock.", that is, every Bronze event at B or better).
 void GetCareerPathString(BracketRef* b, char* out, int n) {
     if (IsCareerBracketPassed(b)) {
         SafeStrCopy(out, GetLocalizedString("EventPath:COMPLETED"), n);
@@ -601,8 +613,8 @@ void GetCareerPathString(BracketRef* b, char* out, int n) {
     }
 }
 
-// Challenge rule: passed when the best grade is as good as or better than the contest's passing_grade (grade <=
-// passing).
+// Challenge rule: passed when the top row's grade is as good as or better than the event_goal's passing_grade in
+// ep_chal.val (grade <= passing; S for all 6 events).
 int IsChallengeContestPassed(ContestRef* r) {
     HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), r->event, GetOracleDifficulty(), 0);
     int passed = 0;
@@ -651,6 +663,7 @@ int IsChallengeBracketPassed(BracketRef* b) {
 int IsChallengeBracketUnlocked(BracketRef* b) { return 1; }
 
 // The challenge twin of GetCareerPathString: COMPLETED when its contests are passed, else CHALLENGE_UNLOCKED_PATH.
+// Neither key is in the US text (so "???"), and nothing reads a challenge bracket's text.
 void GetChallengePathString(BracketRef* b, char* out, int n) {
     if (IsChallengeBracketPassed(b)) {
         SafeStrCopy(out, GetLocalizedString("EventPath:COMPLETED"), n);
@@ -735,7 +748,8 @@ int HasContestTopGrade(const char* name) {
     }
 }
 
-// The first score cutoff in the event's grade table that is set (0 or above); a score, not a grade.
+// The first score cutoff in the event's grade table that is set (0 or above); a score, not a grade. Every path
+// event's tables set S, so it is the S cutoff.
 s32 GetEventTopGradeScore(const char* name) {
     ContestRef* r = GetContestByString(gEventPathOracle, name);
     const char* table = GetDifficultyString("grade_table", gEventPathOracle->difficulty, -1);
@@ -780,7 +794,7 @@ int IsBracketPassed(const char* name) {
 }
 
 // Writes the path text of bracket name to out: empty for a career bracket unless locked and not passed; for a challenge
-// one, localized EventPath:COMPLETED when its contests are passed, else EventPath:CHALLENGE_UNLOCKED_PATH.
+// one, EventPath:COMPLETED when its contests are passed, else EventPath:CHALLENGE_UNLOCKED_PATH (both "???": unread).
 void GetBracketPathText(const char* name, char* out, int n) {
     BracketRef* b = FindBracketRefByName(gEventPathOracle, name);
     switch (b->type) {
