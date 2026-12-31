@@ -127,4 +127,5 @@ int GetNeededGrade(void) {
     return career_grade != -1 ? career_grade : GetPassingGrade();
 }
 
+// Deletes any loaded grade schedule and resets all five grade scores to -1 at AI race teardown.
 void EndGradeSchedule(void) { ShutdownGradeSchedule(); }

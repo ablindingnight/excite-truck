@@ -60,6 +60,7 @@ struct Streak {
 };
 
 struct Streaks {
+    // Starts with no active streaks. World setup sets the count to one and later adjusts it for view changes.
     Streaks(void) { count = 0; }
     Streak s[4];   // offset 0x0
     s32 count;     // offset 0x90
@@ -144,6 +145,7 @@ void InitGlareStreaks(int n) {
     gBlurTexture->valid = 0;
 }
 
+// Stores the view's camera rumble as glare power. The single-view glare draw tests for power above 0.01.
 void SetGlarePower(int i, f32 power) { gGlareStreaks.s[i].power = power; }
 
 // Empty in the game. vidsetup's SetJumpCamGlare calls it.
@@ -245,6 +247,7 @@ void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k) {
     }
 }
 
+// Stops processing glare streaks at world teardown by setting the active count to zero.
 void ClearGlareStreaks(void) { gGlareStreaks.count = 0; }
 
 // Sets the drawing state for the glare quads: indexed position, texture and color vertices, a viewport of the frame

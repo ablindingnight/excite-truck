@@ -186,10 +186,13 @@ void TraverseGrafTree(GNode* root, GrafVisitor* visitor) {
     }
 }
 
+// Unused Sanity factory returns null. The handler loop stops before this final table entry.
 TrackMod* CreateSanityTMH(void) { return 0; }
 
+// Unused track.grf fixup would accept handler indices 0 through 23 before swapping a model.
 int ValidateDisplayType(int type) { return type >= 0 && type < 24; }
 
+// Unused track.grf path looks up a model's handler by type without a bounds check in this accessor.
 TrackMod* GetModelHandler(TObj* m) { return gModelHandlers[m->type]; }
 
 // Unused without track.grf. Sets both box culling parameters to 1.
@@ -344,6 +347,7 @@ void StartModelHandlers(void) {
 }
 
 
+// Unused without track.grf. Would store one factory result per slot for indices 0 to 23, excluding Sanity.
 void CreateGrafModelHandler(TrackMod** slot, TrackMod* (*create)(void)) { *slot = create(); }
 
 // Deletes the handler in the slot, if any, and clears the slot.
@@ -504,6 +508,7 @@ void DrawTrackGraf(void) {
     }
 }
 
+// Stores 4 from the track loader's bias of 2. The culling pass that reads it needs the absent track.grf.
 void SetGrafCullDistanceBias(f32 distance_bias) { gGrafBoxCullParams[0] = Sq(distance_bias); }
 
 
@@ -541,6 +546,7 @@ void DrawSkyAndLightning(void) {
     }
 }
 
+// Returns the sky scale used to place the sun flare test along its direction. It stays at 0.5 without psky.mod.
 f32 GetSkyParallaxScale(void) { return gParallaxScale; }
 
 // Loads the ground trees when there is no graf resource.

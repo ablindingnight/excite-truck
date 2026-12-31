@@ -55,8 +55,10 @@ public:
     }
 };
 
+// Unused mode 20 would find player zero's car for collecting, changing and resetting tuning values.
 CarBody* GetLocalRaceCar(void) { return gCarBodies[GetPlayerCarIndex(0)]; }
 
+// Unused garage tweak input would take player zero's setupA to copy left wheel settings to the right.
 CarSetup* GetLocalCarSetup(void) { return &GetLocalRaceCar()->setupA; }
 
 // Appends a tweak row for *value to gGarageTweaks, its current value as the default (Collector::Add calls it).
@@ -110,6 +112,7 @@ void FreeGarageTweak(void) {
     gGarageLayout = 0;
 }
 
+// Unused mode 20 entry would start the five-second wait before the tuning text begins to fade.
 void ResetTweakFadeTimer(void) { gTweakInputTime = GetMilliseconds(); }
 
 // Empty in the game. The garage tweak mode's leave hook (gameloop).

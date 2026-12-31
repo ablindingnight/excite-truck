@@ -328,6 +328,7 @@ public:
 class ColorPick : public CarSlotList {
 public:
     ColorPick(SessionScreen* list, s32* carClassOut, s32* car, StatPanel* panel, CarUIScreen* ui, u32* out);
+    // Deletes the list of paint choices when the garage color dialog closes, including on Back.
     virtual ~ColorPick(void) { delete colors; }
     virtual int Key(int key);
     virtual void DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha);
@@ -372,8 +373,11 @@ struct SlotIter {
         list = slots;
         Set(0);
     }
+    // Points the paint iterator at the requested garage entry without checking its index.
     void Set(int i) { cur = list->GetEntry(i); }
+    // Returns the number of slots to fill from the vehicle's color table.
     int Count(void) { return list->GetCount(); }
+    // Gives the paint loop access to the current slot's vehicle and color value.
     CarEntry* operator->(void) { return cur; }
     CarSlotList* list;
     CarEntry* cur;
@@ -524,8 +528,10 @@ void ColorPick::ShowSelectionColor(void) {
     DisplaySelectedColor(this, vehicle);
 }
 
+// Returns the strip count used to allocate the garage entries and bound the paint loop.
 s32 CarSlotList::GetCount(void) { return count; }
 
+// Returns a pointer into the garage entry array at the iterator's index, with no bounds check.
 CarEntry* CarSlotList::GetEntry(int entry_index) { return &entries[entry_index]; }
 
 // Stores the selection and, when set is nonzero, copies the index to pos as a float.
@@ -536,6 +542,7 @@ void CarSlotList::SetSelection(s32 selection, int set) {
     }
 }
 
+// Reads slot 0 for the chassis (its base if extreme), using body for a one-car list and trim otherwise.
 u32 GetGarageSelectedColor(CarSlotList* slots) { return slots->GetSelColor(); }
 
 // The garage accepts an unlocked car or the two-button override
@@ -792,7 +799,9 @@ struct ChassisEntry {
 // The garage's list of cars ("ChassisList"), filled by the callers.
 class ChassisList : public SessionScreen {
 public:
+    // Creates an empty chassis list with room for n entries and a default congratulations title.
     ChassisList(int n) : list(n), title("EventPath:CONGRATULATIONS") {}
+    // The dynamic array frees the chassis entries. The title pointers need no cleanup.
     virtual ~ChassisList(void) {}
     // Appends a chassis for vehicle or color selection or for an unlock screen.
     // Stores the special chassis name only when is_extreme is set.
@@ -809,18 +818,26 @@ public:
         }
         entry->title = title.Get();
     }
+    // Replaces one entry's default unlock title with a borrowed text pointer.
     virtual void SetTitle(int i, const char* text) { list[i].title = text; }
+    // Counts chassis entries added so far, including locked choices kept in the list.
     virtual int Count(void) { return list.count; }
+    // Returns the chassis name for selection and unlock screens. ShowCar may substitute the extreme version.
     virtual const char* Name(int i) { return list[i].name; }
+    // Reads the entry's unlock flag for car selection without checking the profile again.
     virtual int Unlocked(int i) { return list[i].unlocked; }
+    // Returns the special chassis name shown when the entry offers an extreme version and that version is selected.
     virtual const char* ExtremeName(int i) { return list[i].extreme; }
+    // Reports whether this entry offers an extreme version, regardless of which version is selected.
     virtual int HasExtreme(int i) { return list[i].isExtreme; }
+    // Returns the default or overridden title for copying into an unlock list or its display.
     virtual const char* Title(int i) { return list[i].title; }
 
     DynamicSimpleArray<ChassisEntry> list;  // offset 0x4
     LocString title;              // offset 0x14
 };
 
+// Allocates an empty chassis list of the requested capacity for vehicle, paint or unlock screens.
 SessionScreen* CreateChassisList(int n) { return new ("ChassisList") ChassisList(n); }
 
 // Moves the strip a fifth of the way toward the selection and steps each slot

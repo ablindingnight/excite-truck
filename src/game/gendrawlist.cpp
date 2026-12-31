@@ -68,10 +68,13 @@ void GenericDrawList::Add(f32 x, f32 y, f32 z, u32 color, f32 u, f32 v, int stri
     }
 }
 
+// Walks the start/finish triangle indices to send position, color and texture coordinates directly to GX.
 void GenericDrawList::Draw(void) { DrawColVtxTriangles(verts, count, idx, nidx); }
 
+// Reserves n vertices and 3 * (n - 2) indices. The ground start/finish line requests 186 vertices.
 GenericDrawList* CreateGenericDrawList(s32 max) { return new ("GenericDrawList") GenericDrawList(max); }
 
+// Deletes the start/finish draw list and frees its index and vertex arrays.
 void DeleteGenericDrawList(GenericDrawList* list) { delete list; }
 
 // Adds one vertex. A nonzero strip flag appends three indices when the new vertex count exceeds one.
@@ -79,4 +82,5 @@ void AddTriangleStrip(GenericDrawList* list, f32 x, f32 y, f32 z, u32 color, f32
     list->Add(x, y, z, color, u, v, strip);
 }
 
+// Draws the stored ground start/finish triangles after the wrapper's sphere passes the screen test.
 void DrawGenericDrawList(GenericDrawList* list) { list->Draw(); }

@@ -37,13 +37,17 @@ int ProjectToGroundPlane(const ValVec3* from, const ValVec3* at, ValVec3* outPos
     return 0;
 }
 
+// Marks a ground hint as unset with -1. The next projection clears the supplied value before sampling.
 void ResetGroundHint(s16* flags) { *flags = -1; }
 
 
+// Projects at the car's X and Z, leaving the hint zero. Setup discards the height. Packet playback is unused.
 f32 GroundUpdateHeightHint(s16* flags, f32 x, f32 z) { return GetGroundHeightWithHint(flags, x, z); }
 
+// Empty profiling hook before chunk updates and fire ring ground checks. It records neither label.
 void BeginProfileZone(const char*, const char*) {}
 
+// Empty profiling end hook, also called when a fire ring ground check fails early.
 void EndProfileZone(void) {}
 
 // Camera, editor and collision code project X and Z using a ground hint.
@@ -142,10 +146,14 @@ int GetGroundPointAndNormal(ValVec3* pos, ValVec3* normal, s32* material) {
     return ProjectToGround(0, &from, pos, normal, material);
 }
 
+// Starts a world with an empty list of height adjustments for objects on deforming ground.
 void BeginHeightDeforms(void) { ResetHeightDeforms(); }
 
+// Drops all registered height adjustments at world shutdown without restoring earlier object heights.
 void EndHeightDeforms(void) { ClearHeightDeforms(); }
 
+// Keeps a height pointer if a morph contributes. A nonzero fixed flag measures the offset from current ground.
 void AddGroundHeightDeform(f32 x, f32 z, f32* y, int fixed) { AddHeightDeform(y, fixed != 0, x, z); }
 
+// Recomputes registered heights from their bases and terrain morph weights even when physics is paused.
 void UpdateHeightDeforms(void) { ApplyHeightDeforms(); }

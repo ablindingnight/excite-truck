@@ -64,6 +64,7 @@ struct BlockAlloc {
         }
         blocks.count = 0;
     }
+    // Releases the shared ground index pool and clears its pointer before the block descriptors are destroyed.
     ~BlockAlloc(void) { FreeU16Array((u16**)&pool); }
     // BeginGroundBatch takes an empty, unlinked index block here.
     // A full pool returns null.
@@ -101,6 +102,7 @@ struct GTex {
 struct GLayer {
     GLayer(void);
     void Load(ValueNode* ground, const char* mname, ValueNode* tune);
+    // Does no texture cleanup here. The ground material already released the active layers' texture handles.
     ~GLayer(void) {}
     u8 pad0[4];
     FixedSimpleArray<GTex, 6> texs;  // offset 0x4
@@ -122,9 +124,13 @@ struct GListData {
 };
 
 struct GList : GListData {
+    // Starts each of the material's 65 index lists with no blocks attached.
     GList(void) { head = 0; }
+    // Drops the list's block chain during geometry reset, leaving the index storage in the shared pool.
     void Clear(void) { GListData::operator=(GListData()); }
+    // Tests for a missing head block so the layer draw can skip an empty list.
     bool Empty(void) { return head == 0; }
+    // Returns the first block for traversal of the world map or a ground layer's index chain.
     GBlock* Head(void) { return head; }
 };
 
@@ -145,6 +151,7 @@ struct GMat {
     void LoadMaps(ValueNode* node);
     const char* LayerName(int i);
     ~GMat(void);
+    // GMat calls this hook even with no vertices. Texture and layer setup require a positive vertex count.
     void DrawBegin(void) {}  // empty in the game.
     void LoadTexScales(void);
     void DrawWorldMapAndOcean(void);
@@ -169,10 +176,13 @@ FixedSimpleArray<GMat*, 32> gGroundMaterials;
 static ValVec3 gOceanCorners[8];  // ocean corners
 const f32 kWorldScale = 2;
 
+// Loads a named ground texture if the resource exists or returns -2 for a missing name or file.
 s32 LoadGroundTexture(const char* name) { return LoadOptionalTexture(name); }
 
+// Releases a ground texture unless its handle is already -2, then leaves the slot at -2.
 void ForgetGroundTexture(s32* tex) { ForgetOptionalTexture(tex); }
 
+// Reads crystal_mode (default off). When on, it suppresses the first texture's alpha panic and the ocean.
 int GetCrystalMode(void) { return GetUMatGlobalParams()->GetBool("crystal_mode", 0); }
 
 // Only their strings survive in the game.
@@ -181,10 +191,13 @@ void GMatDebug1(void) {
     GamePanic("ground_material");
 }
 
+// Allocates the shared ground batch pool with 84 blocks of 512 signed 16-bit indices each.
 void CreateGmatAllocator(void) { gGmatAllocator = new ("gmat-tba") GAllocator; }
 
+// Deletes the shared ground index allocator if present and clears its global pointer.
 void FreeGmatAllocator(void) { SafeDelete(gGmatAllocator); }
 
+// Rewinds the pool to its first block for a new ground build without freeing any indices.
 void ResetBlockCount(void) { gGmatAllocator->blocks.count = 0; }
 
 // Registers both triangle counters only if swlmap.tex is absent, then always creates the ground allocator.
@@ -319,8 +332,10 @@ void GMatDebug2(void) {
     GamePanic("GMatTGASet");
 }
 
+// Calls the supplied texture loader with the name unchanged and returns its handle or failure value.
 s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name) { return load(name); }
 
+// The texture count starts at zero in each of six layer slots. Load fills the active slots from mat entries.
 GLayer::GLayer(void) {}
 
 // Returns the ground material called name (case ignored), or 0 (InitUMatFromNode calls it after CreateGMaterial).
@@ -585,12 +600,16 @@ inline void GMat::Draw(void) {
     }
 }
 
+// With vertices, draws layers and decals, checks the map and ocean, then draws transparencies. The UI path is unused.
 void DrawGMatLayers(GMat* g) { g->Draw(); }
 
+// Copies a vertex from the material's ground mesh by index for node construction, without checking bounds.
 void GetGMatVertex(GMat* g, ValVec3* out, int vertex_index) { *out = g->verts[vertex_index]; }
 
+// Unused mode 21 would check and loop over the layer count while the dropdown timer is waiting.
 int GetLayerCount(GMat* g) { return g->layers.count; }
 
+// Unused terrain editor would get the layer name or "<unknown>" for a negative or out-of-range index.
 const char* GetGMatLayerName(GMat* g, int layer_index) { return g->LayerName(layer_index); }
 
 // Returns zero for an out-of-range layer. Otherwise indexes that layer's surface array with offroad unchecked.

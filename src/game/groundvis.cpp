@@ -171,10 +171,13 @@ static inline int NodeVisible(const ValVec3* center, f32 radius, f32 k, f32* dis
     return 0;
 }
 
+// Halves the ground node's grid size for fan geometry, batching and object detail tests.
 inline s16 GetGroundNodeHalfSize(const GroundNode* n) { return n->size / 2; }
 
+// Tests mask 0x800000 to skip the node's ground object lookup while keeping its terrain fan.
 inline u32 FanCellSkipsGroundObjects(const FanCell* c) { return (c->bits >> 23) & 1; }
 
+// Extracts the three-bit material index at shift 6 for both the placement grid and each point's object slot.
 inline u32 GetFanCellMaterialIndex(const FanCell* c) { return (c->bits >> 6) & 7; }
 
 // Scales grid coordinates into world X and Z and takes Y from the heightfield. Every caller passes no normal.
@@ -184,6 +187,7 @@ inline void GroundCellToWorld(ValVec3* out, ValVec3* a, s16 x, s16 y) {
     out->y = GetHeightfieldHeight(a, out->x, out->z);
 }
 
+// Adds a fan vertex if space remains and returns the last index, or zero if the ground material is absent.
 inline u16 AddGroundVertex(const ValVec3* p) { return AddGMatVertex(gGroundMaterial, p); }
 
 // Starts a ground batch with a placeholder for the count followed by the first vertex index.
@@ -203,12 +207,16 @@ inline u16 AddGroundVertexAt(s16 x, s16 y) {
     return AddGMatVertex(gGroundMaterial, &p);
 }
 
+// Appends a perimeter or closing vertex index to the ground fan if the batch has room.
 inline void AddGroundIndex(GBatch* b, u16 vertex_index) { b->Add(vertex_index); }
 
+// Writes the fan count in slot zero of 24, counting the center and any closing index that fits.
 inline void StoreGroundBatchCount(GBatch* b) { b->idx[0] = b->used - 1; }
 
+// Returns a placement point. Its material slot selects the object and its quadrant and weights locate it.
 inline SkagPoint* GetSkagPoint(SkagBag* l, int item_index) { return &l->data[item_index]; }
 
+// Counts all points in the bag. From the used count onward, queued objects take the ground node's fade.
 inline int GetSkagPointCount(SkagBag* l) { return l->count; }
 
 // Returns the edge buffer for this size after filling four rows of n + 1 indices with 0xFFFF.
@@ -422,6 +430,7 @@ void AllocGroundWeightTable(int n) {
     gGroundWeightTable = new ("wtab") u16[ofs];
 }
 
+// Frees the ground edge index table at shutdown and clears its global pointer.
 void FreeGroundWtab(void) { FreeU16Array(&gGroundWeightTable); }
 
 // Deletes the array if *p is non-null and clears the caller's slot.
@@ -471,6 +480,7 @@ void LoadXLObjects(void) {
     XLEndAddObjects();
 }
 
+// Checks that the ground edge table exists before placer and tree draws and road and surface queries.
 int HasGroundWeightTable(void) { return gGroundWeightTable != 0; }
 
 // Sets the render ambient color to 0x555766 and the light color to 0xFFF5D9.
@@ -563,6 +573,7 @@ void PrepareGroundSceneResources(void) {
     LoadXLObjects();
 }
 
+// Loads the tree list and initializes tree obstacles on the ground path used when track.grf is absent.
 void LoadGroundTrees(void) { LoadTrees(); }
 
 

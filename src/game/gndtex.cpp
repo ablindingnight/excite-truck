@@ -50,6 +50,7 @@ struct Inst {
 };
 
 struct Batch {
+    // The global ground batch owns its instance storage and leaves the referenced model alone on destruction.
     ~Batch(void) {}
     FixedSimpleArray<Inst, 10> list;  // offset 0x0
     Surf* model;             // offset 0x214
@@ -415,8 +416,10 @@ void DrawGroundLayer(void* verts, int nverts, const u16* idx, int n, int first, 
     }
 }
 
+// Starts decal or tree shadow fans with the bound base texture, no cached vertices and dirty TEV state.
 void BeginXLObjectFans(void) { BeginGroundTextureState(); }
 
+// Clears the cached vertex pointer and count after a group of decal or tree shadow fans.
 void EndXLObjectFans(void) { ClearGroundVertexArray(); }
 
 // Draws the triangle fans in idx (each a count, then its indices; n entries) in kGroundModeShadow (one texture);
@@ -436,8 +439,10 @@ void DrawXLObjectFans(void* verts, int nverts, const u16* idx, int n) {
     }
 }
 
+// Resets ground state to the bound base texture before setting up the road strip layers.
 void BeginVertexStrips(void) { BeginGroundTextureState(); }
 
+// Forgets the ground vertex array and its count after road strips finish using the extra texture layers.
 void EndVertexStrips(void) { ClearGroundVertexArray(); }
 
 // Draws the triangle fans in idx (each a count, then its indices; n entries) in kGroundModeRoad (three layers);
@@ -502,6 +507,7 @@ void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n) {
 
 // C name: still an address name (fn_XXXXXXXX); it can switch once it has a real name.
 extern "C" {
+// Passes the surface pointer through unchanged for the ground model format check and batch flush.
 Surf* fn_802DC628(Surf* m) { return m; }
 }
 
@@ -687,6 +693,7 @@ void DrawGroundModel(Surf* model, const ValMatrix* xf, f32 alpha) {
     }
 }
 
+// With a ripple texture, uses base-two logs of five times the scale and of 128 to set the indirect matrix exponent.
 static inline f32 Log2(f32 x) { return log2(x); }
 
 // Starts the water material: tex (the water mask, watermsk.tex) goes in slot 1 unless it is -2, and unless ind
@@ -761,4 +768,5 @@ void DrawWaterGeometry(TVtx* verts, int n, const u16* idx, int count) {
     }
 }
 
+// Requests dynamic draw storage for water vertices. The water pass asks for 0x6000 bytes.
 void* GroundAllocDrawData(u32 size) { return AllocDynData(size); }
