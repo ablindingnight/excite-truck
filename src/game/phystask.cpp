@@ -295,8 +295,9 @@ void NormalizeNextPhob(void) {
     gNextPhob++;
 }
 
-// Outside packet playback, samples the fence ropes, steps the car bodies and updatables, updates each active phob and
-// records the phobs for the replay; in playback, processes the replay data instead. Then calls PostUpdate on each.
+// Samples the fence ropes (there are none: no shipped obstacle is a wobble pole), steps the car bodies and updatables,
+// updates each active phob and calls the empty PhysReplayRecordBodies; packet playback (never on) would process the
+// replay data instead of all that. Then calls PostUpdate on each active phob.
 void UpdatePhobs(void) {
     int i;
     if (!IsPhysicsPacketPlayback()) {

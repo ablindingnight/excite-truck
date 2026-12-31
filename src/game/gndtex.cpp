@@ -77,9 +77,9 @@ f32 gWaterMaskUvScale = 1.0f;
 #ifdef __MWERKS__
 GXTex* gGroundTextures[3];
 #else
-// PORT: SetGroundTextureSlot(i, tex) is called with i up to 5. The game's 3-entry table is followed by a
-// 12-byte local that takes stages 3-5; on the host the next object was overwritten. Give the array the six slots
-// the game effectively has.
+// PORT: SetGroundTextureSlot(i, tex) is called with i up to 3 on US data (two textures per layer, weights in 3).
+// The game's 3-entry table is followed by a 12-byte local that takes stage 3 (room for 3-5); on the host the next
+// object was overwritten. Give the array the six slots the game effectively has.
 GXTex* gGroundTextures[6];
 #endif
 Batch gGroundModelBatch;

@@ -2,6 +2,8 @@
 // of timed events: camera moves, fades, sounds, car teleports, AI think orders, waits and text), plus the
 // in-game interlude editor (menus driven by the debug keyboard, an input line, an event list that can be
 // re-timed and reordered, and export to "intrlude.txt").
+// Loaded at race setup but never played: playback needs physics flag 0x4000, which only the editor requests, and
+// nothing selects its screen mode (14). The US tables hold only camera and text events; nothing can write the export.
 // Talks to: phystask (car placement), cammgr (camera takeover), world, dashhelper, file.
 #include "game/round.h"
 #include "game/menumus.h"

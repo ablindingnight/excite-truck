@@ -715,8 +715,8 @@ void CarUIScreen::Init(const char* view) {
     Activate();
 }
 
-// Reads node view of "carview.val": dist and camOffset from camera_dist and camera_offset, and the four
-// gCarUIWheelHits from its "wheels" node; logs a missing file or node.
+// Unused. The constructor passes a null view to Init and no carview.val ships. A named view would supply
+// camera_dist, camera_offset and four optional wheel hit and angle pairs. Missing file or view warnings are silent.
 void CarUIScreen::LoadView(const char* view) {
     const char* file = "carview.val";
     if (ResourceExists(file)) {
@@ -976,8 +976,9 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
     }
 }
 
-// Updates the env maps for cam at the car slot's frame.pos in mode 0 (else 0, 0, 0), logs the four "GC:" lines
-// once each, and clears the whole screen to colour 0. (ModelWidget::PreDraw calls it.)
+// Updates the env maps for cam at the car slot's frame.pos in mode 0 (else 0, 0, 0), sends the four "GC:" lines to the
+// silent DebugPrint once each (setting their flags), and asks for a full-screen viewport clear to colour 0, depth too.
+// (ModelWidget::PreDraw calls it.)
 void CarUIScreen::PreDraw(void) {
     ValVec3 t;
     t.x = 0.0f;

@@ -2726,9 +2726,10 @@ static inline void PkCopy(void* dst, const void* src, int n) {
     }
 }
 
-// CarBody::ApplyPackets: applies a state packet interpolated between `cur` and `prev` (t = 0 is cur): the rigid body
-// part, engine speed, steering, pedals, gear and the four wheels (suspension travel, angle with 2 pi wrap, angular speed, compression,
-// flags), then the ground lookup at prev's position. Both sizes read are 0x44 bytes.
+// Unused because packet playback stays off. Blends RPM, steering, pedals and four wheels from cur to prev
+// (t = 0 starts at cur), adjusting angles by 2 pi across the wrap. Gear and wheel flags come from cur.
+// On teleport the rigid body uses cur for both inputs.
+// Reports 0x44 bytes per packet and updates the ground hint from prev's X and Z.
 void CarBody::ApplyPackets(const RPacket* cur_, const RPacket* prev_, f32 t, s32* cur_size, s32* prev_size) {
     const CbPacket* cur = (const CbPacket*)cur_;
     const CbPacket* prev = (const CbPacket*)prev_;
@@ -2821,9 +2822,9 @@ static inline int Pack(f32 x, f32 lo, f32 hi, f32 range) {
 }
 
 
-// Writes the car's state into a network/replay packet: rpm, steer, throttle and brake (once for the car), the boost
-// (always full), the ideal line position, the flags and gear, then per wheel its angle, angular speed, suspension travel, compression and
-// flags (| 1 when it is grounded).
+// Unused: nothing records packets. Would write the car's state into a network/replay packet: rpm, steer, throttle
+// and brake (once for the car), the boost (always full), the ideal line position, the flags and gear, then per wheel
+// its angle, angular speed, suspension travel, compression and flags (| 1 when it is grounded).
 s32 CarBody::FillPacket(RPacket* pk_) {
     CbPacket* pk = (CbPacket*)pk_;
     RigidBody::FillPacket(pk_);

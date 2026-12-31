@@ -270,8 +270,8 @@ void GartSet::Parse(ValueNode* node) {
     handle = gArtGet(resource);
 }
 
-// One row of the tabular text layout: element i of the list. LocaleUnXlator panics in this build, so a layout
-// with any text element cannot be saved.
+// One row of the tabular text layout: element i of the list. LocaleUnXlator would panic in this build, but no layout
+// save gets a file (Layout::Save), so this never runs.
 static inline void WriteElemLine(SimpleArray<TextElem>* elements, int i, char* text_buf, char* just, int file) {
     TextElem* elem = &elements->data[i];
     const char* default_text = LocaleUnXlator(text_buf, elem->defText);
@@ -616,8 +616,8 @@ public:
         GartSet* gart_set = FindIn(name, sets);
         return gart_set ? gart_set->handle : 0;
     }
-    // Saving a layout that has text elements stops the game in this build: WriteElemLine calls LocaleUnXlator,
-    // which panics outside DEBUG.
+    // Unused editor save. Would replace the extension with .txt. No writable file system handles these names,
+    // so creation fails before the text writer can call LocaleUnXlator and panic.
     virtual void Save(void) {
         int file;
         char* base;

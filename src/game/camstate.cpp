@@ -44,9 +44,9 @@ void TurnCameraForLookBack(CamRec* cr) {
 
 
 
-// Chase camera: follows the car's camera mount (lookback_head_pos while look_back is set, else head_pos), levels the up
-// vector like AdjustCameraForGround, adds the car's bounce unless snapping, tilts by head_pitch and, while look_back is
-// set, turns half a turn about y.
+// Unused: nothing selects camera mode 0 (kCamCarPose), the in-car view with the dashboard. Would put the camera at
+// head_pos (lookback_head_pos while look_back is set), level the up vector like AdjustCameraForGround, add the car's
+// bounce unless snapping, tilt by head_pitch and, while look_back is set, turn half a turn about y.
 void CalculateCameraPoseFromCar(CamRec* c) {
     ValVec3 n;
     ValVec3 pos;

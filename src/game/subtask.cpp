@@ -1,6 +1,7 @@
-// Sub-task manager stub: factory for the default ("csubtasktmgr") manager, whose virtual methods all
-// do nothing. Main function: CreateSubTaskManager (CSubTaskMgr); race modes such as crushmaster,
-// tutorial, zone and betarace supply their own manager instead. Called by: amaster, carrival, deity.
+// Sub-task manager stub: factory for the default ("csubtasktmgr") manager, which allows lap counting and gives no
+// drive, grid or respawn target. Main function: CreateSubTaskManager (CSubTaskMgr). Beta races get it when the event
+// has no challenge child; crushmaster and zone supply their own. Called by: amaster, carrival (the empty SetCarRival),
+// deity.
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/moduletag.h"

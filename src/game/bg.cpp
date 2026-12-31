@@ -150,7 +150,8 @@ void RemoveBackgroundFunction(BgFunc fn) { gBackgroundTasks.RemoveFunc(fn); }
 // During an update, removing an object marks its slot for cleanup without skipping its pending callback.
 void RemoveBgObject(BgObject* obj) { gBackgroundTasks.RemoveObj(obj); }
 
-// Prints every task that is still added.
+// Never runs: it is called only at shutdown, and the front end's menu loop never returns. Would pass each task that is
+// still added to DebugPrint, which is silent.
 void CheckForUnfreedHooks(void) {
     for (int i = 0; i < gBackgroundTasks.count; i++) {
         DebugPrint("bg: Unfreed hook! \"%s\"", gBackgroundTasks.tasks[i].name);

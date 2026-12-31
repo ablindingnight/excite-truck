@@ -1048,7 +1048,8 @@ public:
 
 
 
-// Turns coins on when the race event has "coin_file": starts the pickups and reads coin_value, each coin's worth.
+// Turns coins on when the race event has "coin_file" (no shipped event does): starts the pickups and reads
+// coin_value, each coin's worth.
 inline Coins::Coins(void) {
     ValueNode* node;
     enabled = 0;
@@ -1718,7 +1719,9 @@ inline f32 CarHud::Advance(void) {
     return add;
 }
 
-// Adds the coins a car picked up in this step to its count and lights one of its four flashes for each. Returns the points they are worth.
+// BetaCar calls this each update. It returns zero because no shipped event enables coins with coin_file.
+// If enabled for an active car, it would add the type 1 count times coin_value to the car total, return that gain
+// and light one of four flash slots per coin in rotation.
 inline s32 Coins::Collect(int id) {
     if (enabled) {
         CoinCar* car = &cars[id];

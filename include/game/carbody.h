@@ -288,9 +288,9 @@ public:
     f32 front_extent_z;                    // offset 0x5BC
     // Unused: nothing selects camera mode 0, which would tilt about X by this (0.0174 x chassis head_pitch).
     f32 head_pitch;                    // offset 0x5C0
-    // Forward camera offset from the chassis. It seeds the lookback default before conversion from inches.
+    // Chassis eye point. Seeds the look-back default in inches. Stored in metres for unused camera mode 0.
     RVec3 head_pos;                    // offset 0x5C4
-    // Look-back head offset. Defaults to (0.2 * head.x, head.y + 3, head.z) in inches before conversion to metres.
+    // Unused mode 0 look-back eye. All US cars use (0.2 * x, y + 3, z) of head_pos in inches, then scale to metres.
     RVec3 lookback_head_pos;                    // offset 0x5D0
     // Base boost for rising with fewer than three wheels down. Also the default for down_gravity_boost.
     f32 gravity_boost;                    // offset 0x5DC

@@ -1,6 +1,6 @@
-// Catch-up acceleration control for two bodies moving along a line. A quadratic intersection-time
-// solver feeds the acceleration correction, including when the leading body stops before interception.
-// Called by: interlude.
+// Catch-up acceleration control for two bodies moving along a line: a quadratic intersection-time solver feeds the
+// acceleration correction. Unused: no shipped interlude gives a follow order. The stop-before-interception case needs
+// a slowing leader, and the only caller passes zero leader acceleration. Called by: interlude.
 #include "game/common.h"
 #include "game/catchup.h"
 #include "game/moduletag.h"
