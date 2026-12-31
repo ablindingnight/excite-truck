@@ -15,6 +15,7 @@ struct EfxWheel {
     f32 compression;         // offset 0x28
     u32 flags;        // offset 0x2C (8: knocked off the car)
     u8 contact;       // offset 0x30: on the ground
+    // Offsets a skid chunk by one model tire radius along a randomized upward and backward direction.
     f32 tire_radius;  // offset 0x34
     // Copied from groundH. Sparks and trails require contact and a surface index from 0 through 7.
     s32 surface;      // offset 0x38

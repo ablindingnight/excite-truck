@@ -15,6 +15,7 @@ struct LayoutBone {
     f32 dmgDist;      // offset 0x28
     // Scales the dent displacement from a push. Comes from the bone node even when a mod overrides the travel limits.
     f32 weakness;     // offset 0x2C
+    // No US bone sets is_welded, so this test excludes no candidates from the nearest impact point search.
     u8 welded;        // offset 0x30
 };
 
@@ -34,7 +35,9 @@ struct LayoutLink {
     int j;       // offset 0x4
     // Scales the push along the link. At lengths of 0.01 or less it scales the whole push instead.
     f32 linear;  // offset 0x8
+    // Scales the part of the dent push perpendicular to the link before the axial and upward terms are added.
     f32 planar;  // offset 0xC
+    // Upward push per unit of dent magnitude. No US link sets pop, so propagation adds no lift.
     f32 pop;     // offset 0x10
 };
 

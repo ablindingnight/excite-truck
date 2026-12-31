@@ -39,12 +39,15 @@ struct Gauge {
 
     // Gauge joint rotated about Z by the negative interpolated angle. A missing gauge leaves it null.
     Joint* bone;           // offset 0x0
+    // Unused lower clamp from the first converted key. US car chassis have no gauge keys.
     f32 min;               // offset 0x4
+    // Unused upper clamp from the final key in file order. No US car supplies the angle table.
     f32 max;               // offset 0x8
     // Two to eight value and needle-angle pairs. The gauge interpolates between adjacent entries in file order.
     GaugePair pairs[8];    // offset 0xC
     // When the gauge exists, count stops at the first missing numbered key or eight pairs. Fewer than two panic.
     s32 count;             // offset 0x4C
+    // Bound even for a missing gauge. No US dashboard creates the joint needed to read the pointed-to value.
     const f32* src;        // offset 0x50
 };
 
@@ -64,8 +67,11 @@ struct NeedleSlider {
 
 // CarModel detail table entry with a distance threshold and noMirror, rider and wheels flags.
 struct LodEntry {
+    // First limit above aspect-scaled distance wins, else last. US minimum 1 and view cap 1 fix the viewed car at 1.
     f32 dist;     // offset 0x0
+    // A y in the detail mode asks for level 0 on all four spinning wheels when the view shows the body.
     u8 noMirror;  // offset 0x4
+    // Always false. No US detail model has a neck or butt joint. Driver creation checks level 1 and returns null.
     u8 rider;     // offset 0x5
     u8 wheels;    // offset 0x6
 };
@@ -120,6 +126,7 @@ public:
     // Initial draw list. Each loaded LOD handle is copied here and reset to -1 before the original is unloaded.
     s32 drawModels[16];     // offset 0x84
     s32 unkC4;              // offset 0xC4
+    // Owns this car's detail entries. The ghost path that would borrow another car's table is unused.
     LodEntry lodTable[16];  // offset 0xC8
     // Number of LOD entries read. A mirror index at or above this count falls back to count minus one.
     s32 numLods;            // offset 0x148
@@ -143,13 +150,21 @@ public:
     DriverModel* rider;     // offset 0x184
     // Vehicle layout held for the bone count, axle wheel classes and chassis gauges.
     CarLayout* res;            // offset 0x188
+    // Bound to horizontal speed with mph key conversion. The needle stays hidden because US cars omit speedometer.
     Gauge speedometer;      // offset 0x18C
+    // No US chassis supplies the tachometer. The shift light also stays off because draw flags never include 2.
     Gauge tachometer;       // offset 0x1E0
+    // Oil pressure would use unscaled keys. The missing chassis definition keeps Draw from sampling pressure.
     Gauge oilPressure;      // offset 0x234
+    // US cars omit oil_temp_gauge, so no Fahrenheit keys are converted to kelvin for this needle.
     Gauge oilTemp;          // offset 0x288
+    // Points at the draw state's water temperature. No US car supplies the joint definition needed to display it.
     Gauge waterTemp;        // offset 0x2DC
+    // Bound to fuel, but the parser finds no fuel_gauge in US chassis data and leaves the joint null.
     Gauge fuel;             // offset 0x330
+    // Uses a fixed 12.3 volts for every car. US data omits volt_gauge, so Draw skips the read.
     Gauge volts;            // offset 0x384
+    // No US speedo_slider child. Zero slopes and intercepts keep the X components of vectors 4 and 5 at zero.
     NeedleSlider speedoSlider;    // offset 0x3D8
     u32 GetColor(void) const { return color; }
     // Driver color copied to the car record and effects car. DrawBoneSurfs also passes it with the dent vectors.
@@ -171,12 +186,15 @@ public:
     f32 shadowRadius;       // offset 0x484
     // Optional effects model. A handle of -1 skips it. LOD 2 uses only the suspension mask and higher indices skip it.
     s32 efxModel;           // offset 0x488
+    // US effect meshes use point 1 for the camera X axis transformed into car space at detail levels 0 through 2.
     s32 facingPos;          // offset 0x48C
+    // US meshes put the opposite camera direction at point 2 by negating the local facing vector.
     s32 facingNeg;          // offset 0x490
     // Number of bone vectors for the effects mesh draw, taken from meshPoints starting at index 1.
     s32 numEfxBones;        // offset 0x494
     // Mask for the scaled effects mesh at LOD 0 or 1 with flag 0x20 clear. Other effects draws use suspGroupMask.
     u32 groupMask;          // offset 0x498
+    // At detail level 2 or with flag 0x20, US effect meshes draw only group mask 2. Higher levels skip the mesh.
     u32 suspGroupMask;      // offset 0x49C
     // Model and shadow frame. Set scales the rotation axes by k when abs(k - 1) exceeds FLT_EPSILON.
     ValMatrix scaled;           // offset 0x4A0

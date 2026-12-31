@@ -638,7 +638,9 @@ typedef struct BinkInfo8011 {
     u32 frames;        // 0x08
     u32 frameNum;
     u32 lastFrameNum;
+    // Unused AX rate numerator. Divides the frame count times bytes per second times frameRateDiv. No US Bink audio.
     u32 frameRate;     // 0x14
+    // Unused AX rate denominator. Scales bytes per second for sizing prefill. Either rate term zero selects one chunk.
     u32 frameRateDiv;  // 0x18
 } BinkInfo8011;
 

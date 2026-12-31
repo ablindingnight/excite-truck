@@ -23,16 +23,20 @@ struct GXTex {
     // Second texture object for alpha. Uses TLUT 1 with the indexed image or a separate I4 plane.
     GXTexObj obj2;      // offset 0x78
     u8 pad98[0x20];
+    // IA8 palette for the second indexed texture. An alpha bind with a second table loads it into slot 1.
     GXTlutObj tlut2;    // offset 0xB8
     // IA8 companion palette. LoadTextureObject binds it to table 1 when hasAlpha is set and this pointer is present.
     u16* lut2;          // offset 0xC4
+    // Bytes to flush after refreshing the alpha palette. Sixteen entries take 32 bytes and 256 take 512.
     u32 lut2Size;       // offset 0xC8
     // Selects obj2 for alpha on texture map 1 or environment map 4. Lightmaps reject it.
     u8 hasAlpha;        // offset 0xCC
     void* data;         // offset 0xD0
     // Byte count for flushing texture data. CI4 and CMPR use half the width times the height.
     u32 dataSize;       // offset 0xD4
+    // Original palette borrowed from the image. Flushing converts it again into color and alpha tables.
     u32* srcPal;        // offset 0xD8
+    // Sets the blend mode on base texture bind, after updating render flags and before installing the alpha cutoff.
     u32 zhint;          // offset 0xDC
     // Replaces render mask 0x14E. zmode 7 sets bit 3, which selects two passes when gGroundModelBatching is off.
     u32 flags;          // offset 0xE0

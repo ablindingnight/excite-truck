@@ -6,6 +6,7 @@
 // Position, speed and acceleration of the follower (1) and of the body it follows (2).
 struct Motion {
     f32 p1;  // offset 0x0
+    // Unused following speed. Interlude orders would subtract it from the lead car's predicted speed at intercept.
     f32 v1;  // offset 0x4
     // Follower acceleration in the catch-up equation. Follow orders use 0.5 plus the requested speed minus car speed.
     f32 a1;  // offset 0x8

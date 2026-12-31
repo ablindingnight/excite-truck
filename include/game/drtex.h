@@ -36,6 +36,7 @@ struct GXTexDesc {
     // For raw textures, 3 makes a render target, in MEM2 if that heap has any size. Other modes use supplied data.
     u32 mode;        // offset 0x4
     u32 flags;       // offset 0x8 (never read)
+    // Copied into the texture object to select the blend mode when binding a base texture.
     u32 zhint;       // offset 0xC
     // Mask 1 selects S repeat and mask 2 selects T repeat. Clear bits clamp. The alpha texture uses the same settings.
     u32 wrap;        // offset 0x10
@@ -43,6 +44,7 @@ struct GXTexDesc {
     u32 zmode;       // offset 0x14
     // With mask 2 clear, both filters are forced to nearest, including on the alpha texture. Mask 4 sets flag 0x40.
     u32 texFlags;    // offset 0x18
+    // Alpha threshold cached on bind. Ground drawing accepts alpha strictly above the texture's reference value.
     u8 alpha_ref;        // offset 0x1C
     // Mipmapping requires more than two levels. For mipmapped gen_waterd.tex the generic path uses four locally.
     s32 lods;        // offset 0x20

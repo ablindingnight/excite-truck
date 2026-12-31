@@ -28,6 +28,7 @@ struct CamLink {
 // The camera before the last switch, for blending away from it.
 struct CamPrev {
     f32 start;     // offset 0x0, when the switch happened
+    // Unread transition snapshot. Reset starts at 90 degrees and placing a tracked car saves its current angle.
     f32 fov;       // offset 0x4
     // Transition saves the pose and reset restores identity. Whole camera copies carry it, but no logic uses it.
     ValMatrix pose;  // offset 0x8
@@ -76,6 +77,7 @@ struct CamRec {
     // Pending mode. The camera update replaces values outside 0 through 0x21 with 4 before copying it to mode.
     s32 nextMode;       // offset 0x14
     s32 blendFromMode;  // offset 0x18, the mode being blended away from
+    // Constant 10 copied to the unread modeA slot. The current camera mode goes to modeB.
     s32 w1C;            // offset 0x1C
     // Car index copied from nextTarget on update. It selects the car record and identifies the sound listener.
     s32 target;         // offset 0x20

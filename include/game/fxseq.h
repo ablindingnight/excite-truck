@@ -18,6 +18,7 @@ public:
     FXSeqNode* nodes;  // offset 0x0
     // Counts seq children for playback and length. The US expseq.val has none, so Load creates no sequence.
     int count;         // offset 0x4
+    // Unused playback cutoff. Play would return false at this time, but expseq.val contains no sequence nodes.
     f32 length;        // offset 0x8
 };
 

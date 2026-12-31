@@ -15,9 +15,11 @@ struct CarMesh : PSysDesc {
     s32 vert[32];   // offset 0x20: the spring vertex each point follows
     s32 first;      // offset 0xA0
     s32 count;      // offset 0xA4
+    // Each aerial sets spring stiffness to one minus flexibility and selects the mesh point for the moving end.
     CarMeshAerial aerials[4];  // offset 0xA8
     // Each aerial uses two particles, one edge and one pin. A zero count leaves aerialSys null.
     s32 nAerials;   // offset 0xC8
+    // Four mesh indices for vertical wheel motion. Racing includes tire radius, while the menu subtracts its offset.
     s32 wheelPoint[4];  // offset 0xCC
     s32 nPoints;    // offset 0xDC
 };

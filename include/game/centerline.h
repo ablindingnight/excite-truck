@@ -48,7 +48,9 @@ struct IdealPoint {
 
 // The resource's header: its size and the size of the relocated segment.
 struct ResHeader {
+    // Version 30 requires 0x30 in this layout word. A mismatch releases the line even when the file is nonempty.
     u32 resSize;  // offset 0x0
+    // Expected bytes per IdealPoint. The loader checks this stride before swapping any point records.
     u32 segSize;  // offset 0x4
 };
 
@@ -71,6 +73,7 @@ struct IdealLineRes {
     LineInfo* blips;     // offset 0x28: the line's tuning (lineinfo.cpp)
     // Number of relocation offsets. A swapping load swaps them, then swaps and rebases each word they point to.
     s32 nrelocs;         // offset 0x2C
+    // Byte offsets to pointer words within the line. Fixup swaps each target word and adds the resource base.
     u32 relocs[1];       // offset 0x30
 };
 

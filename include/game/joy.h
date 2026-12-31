@@ -11,6 +11,7 @@
 struct JoyInfo {
     // ControlExists checks bit 15 for POV bindings and bits 0 through 7 for axes. Remote input sets it to 0x800F.
     u32 hold;  // offset 0x0
+    // Available buttons, independent of presses. Remote updates advertise codes 0-7 and disconnected reads clear it.
     u32 bits;  // offset 0x4
     s32 a;     // offset 0x8
     s32 b;     // offset 0xC

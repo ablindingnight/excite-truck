@@ -38,6 +38,7 @@ struct CarGear {
     // Automatic forward shifts wait over 0.5 seconds, or over 2.5 for a downshift back to prev.
     f32 sinceShift; // offset 0x1C
     s32 count;      // offset 0x20
+    // Blended wheel radius times radians per second per RPM, divided by final drive. Divides the automatic shift speed.
     f32 rpm_to_speed;        // offset 0x24
     // Divides the RPM to speed conversion and multiplies the selected gear ratio. Reverse adds a factor of -0.67.
     f32 final_drive;        // offset 0x28

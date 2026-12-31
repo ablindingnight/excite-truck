@@ -18,7 +18,9 @@ struct FadeWindow {
         gain = g;
     }
 
+    // Full gain starts at t2. Below it, distance toward t1 controls the smooth fade down to zero.
     f32 lo;     // offset 0x0
+    // Full gain includes t3. Above it, the fade reaches zero at t4 and stays there for larger inputs.
     f32 hi;     // offset 0x4
     f32 invLo;  // offset 0x8
     f32 invHi;  // offset 0xC
@@ -30,8 +32,11 @@ struct FadeWindow {
 struct EngineSample {
     // Player cars use 2D engine sounds. Other cars use 3D sounds tied to position and velocity. Null drops the sample.
     GameSound* snd;  // offset 0x0
+    // Reciprocal of the recording RPM. Pitch is unity when the scaled engine speed matches that sample.
     f32 invRpm;      // offset 0x4
+    // Gain window evaluated at scaled RPM. The loop level moves at most 0.2 per update toward the combined target.
     FadeWindow rpm;      // offset 0x8
+    // Uses requested drive throttle. US on and off windows crossfade between 0.50 and 0.95.
     FadeWindow throttle; // offset 0x1C
     // Sample gain before the volume and fadeIn factors. Each update moves it at most 0.2 toward the target.
     f32 level;       // offset 0x30
@@ -52,7 +57,9 @@ public:
     CarBody* car;             // offset 0x140
     // Base volume when any view targets this car. Otherwise it gets 90 percent. Muting overrides both.
     f32 focusVolume;          // offset 0x144
+    // Cars targeted by no physics view use 90 percent of focus volume. Impairment mutes either choice.
     f32 otherVolume;          // offset 0x148
+    // Scales RPM for both pitch and sample gain. The US banks use 0.52 for mus68 and 1 for 4tuned.
     f32 rpmFactor;            // offset 0x14C
     // Engine RPM scaled by rpm_factor. Drives the RPM window and pitch relative to each sample's sample_rpm.
     f32 rpm;                  // offset 0x150

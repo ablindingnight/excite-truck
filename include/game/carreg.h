@@ -32,10 +32,12 @@ struct RegUser {
     u8 pad4[0x30 - 0x4];
     RegMap map;  // offset 0x30
     u8 pad8C[0xE8 - 0x8C];
+    // Unused rival ID. With rivals enabled, a listed match would mark the other driver with gem 2.
     s32 regId;   // offset 0xE8
     u8 padEC[0xF0 - 0xEC];
     // Tests for any nonzero active value. Registry code reads the field separately and never calls this member.
     int IsActive(void) const { return active != 0; }
+    // Unused with rivals off. Nonzero selects the slot check. Zero would test whether the rival is listed instead.
     s32 active;  // offset 0xF0
     u8 padF4[0xF8 - 0xF4];
     s32 slot;    // offset 0xF8
@@ -47,6 +49,7 @@ struct RegTable {
     RegTable(void) { count = 0; }
     // Leaves the registered users alone when the table goes out of scope.
     ~RegTable(void) {}
+    // Unused pointers searched in order for the first matching driver ID. The global table count stays zero.
     RegUser* items[12];  // offset 0x0
     s32 count;            // offset 0x30
 };

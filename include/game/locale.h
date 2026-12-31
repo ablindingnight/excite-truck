@@ -6,6 +6,7 @@
 // A UnitSystem entry with a conversion factor, display precision and two suffix names.
 struct Unit {
     const char* name;   // offset 0x0
+    // Short suffix for mode 1. US distance stats append the apostrophe for feet after skipping the leading marker.
     const char* sname;  // offset 0x4
     // Formatting multiplies by this factor. The UI unit instead adds it to widths when laying out images and controls.
     f32 conv;           // offset 0x8

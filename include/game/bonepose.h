@@ -10,12 +10,14 @@
 // One bone of a model.
 struct Bone {
     ValMatrix rest;  // offset 0x0
+    // Only positive indices inherit another bone's world transform. Zero and negative parents use the identity.
     s32 parent;      // offset 0x30
     s32 dest;        // offset 0x34, the skin matrix slot, or negative
 };
 
 // The 'MRBN' record of a model: n bones.
 struct BoneSet : MExtra {
+    // Number of skin matrices sent to NewBoneFrameCmd. Both pose paths skip bones with a negative destination.
     s32 numDest;    // offset 0xC
     // First bone in the model's MRBN array. CopyBoneSet copies n entries. Skin writes skip negative destinations.
     Bone bones[1];  // offset 0x10

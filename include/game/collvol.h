@@ -29,6 +29,7 @@ struct RPacket;
 struct PhobPose {
     // Frame to draw: prev blended toward world by the physics tick fraction, or world itself at a fraction near 1.
     ValMatrix mtx;  // offset 0x0
+    // First ground hint packed just after the matrix. AnimObj reads the same halfword as flags in a draw slot.
     s16 hint;       // offset 0x30
 };
 
@@ -87,6 +88,7 @@ public:
     // Stays zero. Packet playback would OR the two car packets' flags, but is never enabled. Packing copies this field.
     s32 packet_flags;             // offset 0x4
     s32 draw_state_offset;             // offset 0x8 (draw-state offset)
+    // Starts null and retains the body descriptor without reading it back. Init takes the kind from its argument.
     BodyDesc* desc;     // offset 0xC
     // Starts as the descriptor kind. SwapCarControllers would exchange the tags, but no swap is queued in this build.
     s32 type;           // offset 0x10

@@ -8,9 +8,13 @@
 
 // Texture objects of one frame: luma, Cr, Cb and alpha.
 struct VidTexSet {
+    // Current frame's luma at texture map 0. The clamped I8 image starts at the aligned frame base.
     GXTexObj y;   // offset 0x0
+    // Red chroma on map 3. US movies have no alpha plane, so this image follows the padded luma plane.
     GXTexObj cr;  // offset 0x20
+    // Blue chroma on map 4. Starts one aligned chroma plane after Cr and uses the same reduced pitch.
     GXTexObj cb;  // offset 0x40
+    // Unused map 5 alpha image. None of the US movie headers retains the alpha request from BinkOpen.
     GXTexObj a;   // offset 0x60
 };
 
@@ -21,12 +25,15 @@ struct Video {
     BinkFrameBuffers8011 info;  // offset 0x100
     // Base address for freeing the video frames and offset textures. The first plane may start past this address.
     void* mem;          // offset 0x178
+    // Bytes per frame including plane padding. The store starts at Y and stops before the next frame or offset tables.
     u32 frameSize;      // offset 0x17C
     // Luma offset texture width in padded eight-pixel columns and height in rows. They scale the Y plane lookup.
     u32 lumaOffsetTexSize[2];    // offset 0x180
     // Chroma offset texture width in padded eight-pixel columns and height in rows. The lookup uses cWidth and cHeight.
     u32 chromaOffsetTexSize[2];  // offset 0x188
+    // Four-row repeating IA8 lookup built from luma width. Map 1 keeps the same offsets across frame changes.
     GXTexObj lumaOffsetTex;      // offset 0x190
+    // Map 2 uses a second offset table based on chroma width, directly after the aligned luma table.
     GXTexObj chromaOffsetTex;    // offset 0x1B0
     // Set by DrawVideoFrame, cleared by ClearNextVideoBusy; nothing waits on them.
     s32 busy[2];        // offset 0x1D0
@@ -38,7 +45,9 @@ typedef char VideoSize1D8[sizeof(Video) == 0x1D8 ? 1 : -1];
 
 // GetCurrentDate fills these calendar fields, including a one-based month, weekday and milliseconds.
 struct KDate {
+    // Calendar year copied unchanged for a silent startup diagnostic. The attract seed omits the year.
     u16 year;   // offset 0x0
+    // One-based month. Startup adds one to the OS value for a date message that DebugPrint never displays.
     u16 month;  // offset 0x2
     // Calendar day of the month. The attract movie seed uses this value times 43200.
     u16 day;    // offset 0x4
@@ -47,6 +56,7 @@ struct KDate {
     u16 min;    // offset 0x8
     u16 sec;    // offset 0xA
     s32 msec;   // offset 0xC
+    // OS weekday passed only to the silent date print. The attract seed uses day of month instead.
     s32 wday;   // offset 0x10
 };
 

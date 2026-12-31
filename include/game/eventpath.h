@@ -64,6 +64,7 @@ struct CareerResult {
     u8 improved;    // offset 0x0
     // Change in the career best. A positive change starts the matching event's tally at the previous best.
     s32 delta;      // offset 0x4
+    // Selected event ID. A positive best-score gain starts the tally only on the matching cup entry.
     s32 event;      // offset 0x8
     // What this event made newly true: [0] contest passed, [1] contest at S, [2] bracket passed, [3] bracket all
     // at S, [4] every bracket of the path passed, [5] path done (all at S), [6] career done.

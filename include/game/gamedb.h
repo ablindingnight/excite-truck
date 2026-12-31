@@ -28,7 +28,9 @@ struct VehicleInfo {
     char display_name[0x20];  // offset 0xC
     // Chassis key used for the car resource name. LoadVehicle uppercases its first character after copying it.
     char chassis[0x20];     // offset 0x2C
+    // Unread placeholder set to invalid.tex on every vehicle, independently of the localized display name.
     char texture[0x10];     // offset 0x4C
+    // Unread decimal vehicle index. Formatting strips the 0x40000000 tag from the generated ID.
     char number[8];         // offset 0x5C
     // Body colors in key order, stopping at the first gap. Missing body_color1 gives DEFAULT_COLOR in slot 0.
     u32 colors[12];         // offset 0x64
@@ -46,6 +48,7 @@ struct VehicleInfo {
 // Driver table entry in gDriverInfoList. Holds identity, rank, vehicle,
 // colour and the pointer to the driver's value node.
 struct DriverInfo {
+    // Zero-based load position used in defname-N. All twelve US dirt drivers omit the name key.
     s32 index;        // offset 0x0
     // Driver number from the table, defaulting to its index. FindDriver checks active player slots before the list.
     s32 id;           // offset 0x4

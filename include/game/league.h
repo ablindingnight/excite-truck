@@ -7,6 +7,7 @@
 
 // A league entry (league.cpp allocates four, tag "league"): the car size its races use and its name.
 struct League {
+    // Dirt sets width to 2.55. AI halves the remaining lane width, then takes off one foot plus two more unless calm.
     f32 carWid;     // offset 0x0
     // League car_len used for AI and spacing. GetAiCarHalfLength adds one foot to half this length.
     f32 carLen;     // offset 0x4

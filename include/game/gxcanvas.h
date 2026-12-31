@@ -31,6 +31,7 @@ struct gxStamp;
 // The canvas format that SetCanvasSize uses; SetVideoMode writes it. The game's object is 8 bytes (the first is the format,
 // the rest read 0 and nothing else touches them), which puts the "canvas" string where the game has it.
 struct CanvasDefault {
+    // Starts at 3. Video mode 2 supplies format 4 for the window's initial 4 by 4 canvas.
     s8 fmt;      // offset 0x0
     s8 rest[7];  // offset 0x1
 };

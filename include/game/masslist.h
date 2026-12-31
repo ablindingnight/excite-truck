@@ -49,6 +49,7 @@ struct ContactSet {
     MVec4 suspension_travel;             // offset 0x0
     // Wheel spin angles in radians. Each wheel takes its angle before the remainder modulo two pi is stored back.
     MVec4 wheel_angles;            // offset 0x10
+    // Suspension rates feed damping and advance travel each substep. Reset and bad-position recovery clear them.
     MVec4 suspension_velocity;            // offset 0x20
     // Wheel speeds in radians per second. Forward speed divided by each wheel radius gives the starting rates.
     MVec4 wheel_angular_speeds;            // offset 0x30
@@ -88,11 +89,13 @@ struct CrossSet {
     MVec4 sway_rates;  // offset 0xF0
     MVec4 bump_stop_heights;  // offset 0x100
     MVec4 bump_stop_rates;  // offset 0x110
+    // Front wheels scale steering by the sine of wheel lock. Rear limits are zero, leaving only toe in the draw angle.
     MVec4 steering_limits;  // offset 0x120
     // Steering offsets added before asin. Setup uses opposite pairs. Shipped events never select a damaged wheel.
     MVec4 toe_offsets;  // offset 0x130
     // Starts at zero for all wheels. Only the unused wheel damage path would vary camber with wheel angle.
     MVec4 camber_angles;  // offset 0x140
+    // Each rear wheel gets half the torque balance and each front half the remainder. The solver weights geared speeds.
     MVec4 drive_split;  // offset 0x150
     MVec4 brake_torque;  // offset 0x160
     MVec4 rear_coupling;  // offset 0x170

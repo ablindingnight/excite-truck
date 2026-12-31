@@ -47,6 +47,7 @@ public:
     V2 pos;        // offset 0x20: the line point at il
     u8 wide;       // offset 0x28: set when the position is more than 15 ft plus half the width off the line
     IdealLineRes* line;  // offset 0x2C: the line being followed
+    // Unread pointer from the racing line to the same car's center follower. Each line is updated separately.
     CenterLine* link;    // offset 0x30
 };
 
@@ -70,6 +71,7 @@ struct TimeArray {
     f32* data;  // offset 0x0
     // Wrap count for line timing, excluding spare slots. Setting a line successfully takes total >> 16 if data exists.
     s32 n;      // offset 0x4
+    // Unread allocation length includes two spare times. Changing lines updates the wrap count without resizing.
     s32 cap;    // offset 0x8
 };
 
@@ -112,6 +114,7 @@ public:
     TimeArray times;  // offset 0x50: per-segment time stamp of the last pass, for CalculateTimeDifference
     IdealPoint* last;  // offset 0x5C: segment at the end of the previous Track
     IdealPoint* prev;  // offset 0x60: segment Track ended on (the next Track compares it to see if il.seg moved)
+    // Start and car reset clear this byte. Nothing sets it, so rank uses absolute line position instead of car index.
     u8 flag;        // offset 0x64
 };
 

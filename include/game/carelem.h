@@ -8,13 +8,18 @@
 // The torque curve (carbody's BuildEngineTorqueCurve builds it): one parabola above the torque peak and one below it.
 struct EngineCurve {
     f32 hiA;           // offset 0x0: above the peak, hiA * x * x + hiB * x + hiC before falloff and the floor
+    // Linear term above peak RPM. Includes drag minus twice the high quadratic coefficient times peak RPM.
     f32 hiB;           // offset 0x4
+    // Constant above peak RPM, combining scaled peak torque with the high quadratic coefficient times peak RPM squared.
     f32 hiC;           // offset 0x8
     f32 loA;           // offset 0xC: below it
+    // Linear term at or below peak RPM. Combines drag with the slope correction from the idle-to-peak curve.
     f32 loB;           // offset 0x10
+    // Low curve constant. Adds the low quadratic coefficient times peak RPM squared to scaled peak torque.
     f32 loC;           // offset 0x14
     f32 drag;          // offset 0x18: taken off in proportion to x
     f32 falloffStart;  // offset 0x1C: above the peak, falloffRate is taken off per rpm past this
+    // Above peak, subtracts scaled power-point torque divided by 8000 per RPM beyond falloffStart before flooring.
     f32 falloffRate;   // offset 0x20
     f32 floor;         // offset 0x24: the least torque above the peak
     // RPM at peak torque. Both curve evaluations use the lower quadratic at equality and the upper one above it.

@@ -55,10 +55,12 @@ struct CbWheel {
     CbWheel(void) {}
     // Wheel spin rate for the draw angle correction. FillPacket packs the range [-100, 100] into a byte.
     f32 angularSpeed; // offset 0x0
+    // Unread wheel speed in revolutions per minute, converted from angular speed in radians per second after reset.
     f32 rpm;         // offset 0x4
     // Rotation in radians, stored before the solver angle wraps. Drawing adjusts it by angular speed.
     f32 angle;       // offset 0x8
     f32 suspensionTravel; // offset 0xC
+    // Always zero. FillDrawState copies it to the wheel's unread draw field.
     f32 v10;         // offset 0x10
     // Wheel angle in radians. Applying packets steers wheels 0 and 1 together and zeros 2 and 3.
     f32 steer;       // offset 0x14
@@ -73,6 +75,7 @@ struct CbWheel {
     ValVec3 local;     // offset 0x30, body-space mount point
     // Radius subtracted from maximum compression. Gearing blends radii 0 and 3 by torque balance.
     f32 radius;         // offset 0x3C
+    // Eight inches minus wheel radius in US setups. The largest excess of interpolated wheel Y can raise the body pose.
     f32 compression_limit_y;         // offset 0x40
     CbPlane plane;   // offset 0x44
     ValVec3 normal;    // offset 0x58, contact plane normal
@@ -120,6 +123,7 @@ struct CarDrawState : public AnimSlot {
     // DrawDriverModel uses this to turn the steering wheel. The dashboard wheel draw needs the unused view mask 8.
     f32 steer_amount;                  // offset 0x3C
     f32 brake_input;                  // offset 0x40
+    // Unused: the dashboard never draws. It would move the clutch pedal bone by one minus this clutch input.
     f32 drive_clutch;                 // offset 0x44
     // The gear gate reads this as signed. Reverse is -1 and neutral keeps the old X before easing.
     u32 gear;                  // offset 0x48
@@ -157,13 +161,16 @@ struct CarDrawState : public AnimSlot {
     f32 fuel;                 // offset 0x2B8
     u8 pad2BC[0x2C0 - 0x2BC];
     u32 raceFlags;            // offset 0x2C0: bits 0x10/0x20 read by overlay/racing
+    // Positive overheat time selects the alternate temperature arc even outside the high-heat blink interval.
     f32 overheat;             // offset 0x2C4
     f32 lapDist;              // offset 0x2C8: distance along this lap
     // Fill copies a scale of 1. ApplyLightScale multiplies it by the saved scale. PostDraw sets it directly.
     f32 light_scale;          // offset 0x2CC
+    // Always 1 here. The model copies the frame without scaling its axes and passes the same scale to the wheels.
     f32 scale;                 // offset 0x2D0
     // Turbo time copied for drawing only above FLT_EPSILON, zero otherwise. CarModel::IsBoosting uses that threshold.
     f32 turbo_time_left;                 // offset 0x2D4
+    // Placement counter passed to effects so skid strips do not join tire contacts across a car repositioning.
     s32 placement_serial;                 // offset 0x2D8
     u8 pad2DC[0x2E0 - 0x2DC];
     ValVec3 dents[162];       // offset 0x2E0: the body points, eased toward their dented places
@@ -265,9 +272,11 @@ public:
     s32 model;                   // offset 0x59C
     // Base vehicle groups for drawing. Zero selects 0x0FF807FF. No event sets type mask 0x400 to add 0x80000000.
     s32 model_flags;                    // offset 0x5A0
+    // Body color carried into a shed panel's draw pose. Zero leaves the panel without a color override.
     s32 color;                   // offset 0x5A4
     // Above this speed PCAR slowdown ramps over 5 mph with 3+ wheels grounded, unless boosting on the gas.
     f32 speed_limit;                    // offset 0x5A8
+    // Negated susp_y in inches. US data leaves it zero, so the wheel mesh point uses wheel Y plus its physics radius.
     f32 suspension_y_offset;                    // offset 0x5AC
     // Steering scale in radians used for yaw and AI steering. The packet path rebuilding front angles is inactive.
     f32 wheel_lock;                    // offset 0x5B0
@@ -277,6 +286,7 @@ public:
     f32 chase_camera_height;                    // offset 0x5B8
     // Front reach along local Z after the model offset. A trailer loses 30 inches unless the race type has bit 0x1000.
     f32 front_extent_z;                    // offset 0x5BC
+    // Unused: nothing selects camera mode 0, which would tilt about X by this (0.0174 x chassis head_pitch).
     f32 head_pitch;                    // offset 0x5C0
     // Forward camera offset from the chassis. It seeds the lookback default before conversion from inches.
     RVec3 head_pos;                    // offset 0x5C4
@@ -284,6 +294,7 @@ public:
     RVec3 lookback_head_pos;                    // offset 0x5D0
     // Base boost for rising with fewer than three wheels down. Also the default for down_gravity_boost.
     f32 gravity_boost;                    // offset 0x5DC
+    // Gravity boost for nonpositive vertical speed with fewer than three wheels down. Defaults to gravity_boost.
     f32 down_gravity_boost;                    // offset 0x5E0
     f32 scale;                    // offset 0x5E4
     // Init reads the tree hit class with medium as the default. No game code reads the result.
@@ -333,6 +344,7 @@ public:
     u8 pad25B0[0x25BC - 0x25B0];
     // Above epsilon this raises boostTime to at least the remaining turbo time before the frame step counts it down.
     f32 turboTimeLeft;                   // offset 0x25BC
+    // Vehicle flag 4 refills the turbo timer on every PreStep. Only Mammoth_E sets is_magical_car in dirt.val.
     bool unlimited_turbo;                    // offset 0x25C0
     u8 pad25C1[0x25C4 - 0x25C1];
     // Above 0.01 seconds the water response continues without another grounded wheel, depth or position test passing.
@@ -367,6 +379,7 @@ public:
     f32 requested_drive_throttle;                   // offset 0x25FC
     // Pitch control. The dive test negates it and the airborne gravity adjustment uses its original sign.
     f32 pitchInput;                   // offset 0x2600
+    // Player or AI input for airborne roll. No US chassis sets squishy, so the grounded lateral push is unused.
     f32 rollInput;                   // offset 0x2604
     // Throttle history for backfire. A drop over 0.2 clears it before the random test and the next blend.
     f32 smoothed_throttle;                   // offset 0x2608
@@ -441,6 +454,7 @@ public:
     f32 damage_display_delay;                   // offset 0x269C
     // Starts the 1.5 s crash recovery window. Speed or rotation can extend it to 2.25 s. Only solo presses count.
     f32 crash_time;                   // offset 0x26A0
+    // Race place saved on impact. It bounds a nonplayer recovery scan but does not choose the respawn point.
     s32 crash_place;                   // offset 0x26A4
     // Time with speed below 0.5, drive throttle below 0.1 and brake above 0.9. More than two seconds sets stuck.
     f32 stuckTime;                   // offset 0x26A8

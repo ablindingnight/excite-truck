@@ -92,6 +92,7 @@ public:
     CarUIState state;     // offset 0xFC
     // Vehicle flag bit 2 enables menu particles and stunt fog. Tint suppresses this fog in the main draw.
     u8 shine;             // offset 0x118
+    // Menu floor fog advances by a quarter of frame time. Above 0.5 the next step resets it randomly to 0.2-0.3.
     f32 floor_effect_phase;           // offset 0x11C
     // Mode 1 draws the floor and lights. Mode 0 can start the shadow alpha pass.
     s32 mode;             // offset 0x120

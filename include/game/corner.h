@@ -27,8 +27,11 @@ struct Corner {
     Corner* next;  // offset 0x0: the body's list (RigidBody::contacts)
     // Body-local contact point. Both ground and polygon tests rotate it and add the owning body's position.
     RVec3 pos;     // offset 0x4
+    // Ground stiffness times penetration gives the normal load. Separating or stationary corners use one fifth.
     f32 spring;    // offset 0x10
+    // Caps tangential force at half the normal load, or twice it on obstacle corners. The cap is at least 4.45.
     f32 friction;  // offset 0x14
+    // Always zero on added corners. The alternate spring force that subtracts normal speed times damping is unused.
     f32 damping;   // offset 0x18
     RVec3 vel;     // offset 0x1C
 };

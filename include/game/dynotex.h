@@ -9,6 +9,7 @@ public:
         char name[0x24];  // offset 0x0
         // Texture handle for this id. Draw touches the first match and the destructor forgets each stored handle.
         long tex;         // offset 0x24
+        // First matching ID selects and touches its texture. Missing resources add no entry, so a miss keeps current.
         int id;           // offset 0x28
     };
 
@@ -19,6 +20,7 @@ public:
 
     // Allocated for max entries. Draw takes the first ID match. On a miss current stays -2, so nothing is drawn.
     Entry* entries;      // offset 0x4
+    // Unread allocation count. Add advances count without checking this limit, and destruction clears it.
     int max;             // offset 0x8
     int count;           // offset 0xC
     // Fallback handle for an unmatched id. It stays at -2 here, so a miss draws nothing.

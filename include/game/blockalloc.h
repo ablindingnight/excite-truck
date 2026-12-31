@@ -53,6 +53,7 @@ struct BlockAllocator {
     }
 
     T* buffer;                            // offset 0x0
+    // Pool of blocks over consecutive N-element slices. Clearing the count lets Alloc reuse the slices in order.
     DynamicSimpleArray<Block<T> > blocks;  // offset 0x4
 };
 
