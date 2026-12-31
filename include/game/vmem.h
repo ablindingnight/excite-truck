@@ -17,6 +17,7 @@ public:
     virtual int vf1C(void);
     // Owned byte array. Addr adds the requested byte offset directly, with no bounds check.
     u8* buf;   // offset 0x4
+    // The replay heap records 0x5000 bytes at creation. Address lookup adds the offset without consulting this count.
     s32 size;  // offset 0x8
 };
 

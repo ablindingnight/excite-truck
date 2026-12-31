@@ -306,6 +306,7 @@ public:
     u8 onOffsetLine;       // offset 0x250
     // Starts at 0. Decays by 0.98 squared on the offset line or rises by 0.01 to 1. Only the update reads it.
     f32 f254;              // offset 0x254
+    // Reset writes 0.5 here. No driving calculation reads it.
     f32 f258;              // offset 0x258
     // Pit line interpolation weight. Outside grid mode an active pit step adds half the frame time per update.
     f32 pitBlend;          // offset 0x25C
@@ -323,6 +324,7 @@ public:
     CarBody* body;         // offset 0x294
     // Borrowed wheel array from the car body. Stuck recovery drops its phase if either rear wheel is off the ground.
     CbWheel* wheels;       // offset 0x298
+    // Reset saves this car's skill entry. Skill calculations look it up again. This pointer goes unread.
     SkillEntry* skill;     // offset 0x29C
     // Collision score. Below 15 mph, a score over 100 resets to -200 and triggers stuck or pit handling.
     f32 stuck;             // offset 0x2A0
@@ -335,7 +337,9 @@ public:
     u8 spinout_pending;               // offset 0x2A7
     // Each passing hit test adds 0.1. Sets a brake floor unless finished, before pit overrides. Decays either way.
     f32 hitBrake;          // offset 0x2A8
+    // Init formats the car's driver number here with a leading #. No later code reads the string.
     char name[8];          // offset 0x2AC
+    // Reset records the current physics frame here, but no timer uses this copy.
     s32 f2B4;              // offset 0x2B4
     // Grid lane offset applied along the side of the driving line when computing the start target.
     f32 startLane;         // offset 0x2B8

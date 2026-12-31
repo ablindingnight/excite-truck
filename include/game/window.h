@@ -73,6 +73,7 @@ public:
     gxCanvas* canvas;                // offset 0x4
     // Stays null. US layout backgrounds are empty or dialog, so DrawContent never draws a background image.
     gArtSet* image;             // offset 0x8
+    // Each window allocates a 4 by 4 pixel buffer and frees it after deleting its widgets.
     gxCanvas canvas_storage;       // offset 0xC
     UIWidget* widgets[256];    // offset 0x30
     s32 count;               // offset 0x430

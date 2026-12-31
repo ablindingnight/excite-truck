@@ -12,6 +12,7 @@
 
 // UIObjectsImpl image entry with a name, art file, handle and frame for drawing and sizing.
 struct UIImageDef {
+    // The first matching name selects an image and frame. Several names can share the same art file.
     char name[0x20];  // offset 0x0
     // Bounded copy of the image file name returned on a matching lookup for the cup display.
     char file[0x20];  // offset 0x20
@@ -21,6 +22,7 @@ struct UIImageDef {
 };
 
 struct UIFont {
+    // Event paths register normal and outline here. The unused style lookups compare these names without case.
     char name[0x20];   // offset 0x0
     // Style allocated by AddFont and deleted at teardown. The GetStyle and SetStyle methods have no callers here.
     GTextStyle* style;  // offset 0x20
@@ -28,9 +30,11 @@ struct UIFont {
 
 // UIObjectsImpl sound entry. PlaySound scales its volume by the effects volume and checks its loop flag.
 struct UISound {
+    // Play, stop and volume changes look up this cue name. Different cues can use the same sound file.
     char name[0x20];  // offset 0x0
     // UI-owned 2D sound. Loops use PlayLoop. For a playing one-shot the UI calls Restart before Play.
     Sound2D* snd;     // offset 0x20
+    // Achievement and score tallies loop. Other cues restart if already playing.
     u8 loop;          // offset 0x24
     // Per-sound gain, initially 1. PlaySound multiplies it by effects volume before the loop or one-shot choice.
     f32 volume;       // offset 0x28

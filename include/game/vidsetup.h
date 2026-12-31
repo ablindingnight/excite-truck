@@ -5,6 +5,7 @@
 
 // A video mode (vidmode.cpp's table).
 struct VideoModeInfo {
+    // Startup selects mode 2. Its 640 pixels at 16 bits each give a 1280-byte screen stride.
     s32 width;         // offset 0x0
     s32 height;        // offset 0x4
     u32 bpp;           // offset 0x8

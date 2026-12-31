@@ -16,7 +16,9 @@
 struct UIWidgetProperty {
     // Watched bytes. When they change, Update refreshes the saved copy and passes this pointer to PropertyChanged.
     void* value;   // 0x0
+    // The widget receives this identifier with the live address after a watched value changes.
     int key;       // 0x4
+    // Sets the size of the saved copy and the number of bytes compared and refreshed on each change.
     int bytes;     // 0x8
     void* buffer;  // 0xC
 };
@@ -134,7 +136,9 @@ public:
     // Unused drag-area release. Clears dragging without applying a final pointer move.
     virtual void ReleasePrimary(int a, int b) { dragging = 0; }
     virtual void PointerMove(int x, int y);
+    // The unused drag area would subtract the press X from the pointer X and add the difference to the window X.
     int offsetX, offsetY;        // 0x244
+    // A press would allow pointer motion to move the window until release. The pointer queue stays empty.
     unsigned char dragging;      // 0x24C
 };
 
@@ -160,6 +164,7 @@ public:
     virtual int HandleKey(int pressed);
     unsigned short key;            // 0x244
     void* action;       // 0x248
+    // A matching key passes this code to the action. A missing action or a nonzero return sets it as the window result.
     void* result;       // 0x24C
     // Stores the hot key, the window result it posts (an int passed as p) and the optional callback a.
     UIHotKey(void* p, unsigned short k, void* a) : UIWidget(0, 0, 0, 0, 0) {
@@ -374,6 +379,7 @@ public:
     // Points to the float stepped by mode. Step snaps it to a multiple of the step size and clamps to low through high.
     float* watched;              // 0x254
     float low, high;             // 0x258
+    // Unused float arrows request one interval left or right, then round to a step and clamp to the range.
     int option, mode;            // 0x260
 };
 
@@ -407,6 +413,7 @@ public:
     ScrollBtn(int x, int y, ListViewport* state, int direction,
               gArtSet* handle);
     virtual void Step(void);
+    // Unused scroll button. Direction 1 steps forward, otherwise back. The viewport clamps the starting row.
     int direction;               // 0x254
     // Viewport for the unused pointer arrow. Step would move one row forward for direction 1 or back otherwise.
     ListViewport* state;  // 0x258
@@ -476,6 +483,7 @@ public:
     char cached[32];             // 0x25C
     // Starts at 1. With a font, use the smaller text fit ratio. Marquee swaps the width and height constraints.
     float scale;                 // 0x27C
+    // All US art widgets leave this clear, so image modes 3 and 6 stretch the selected frame to the widget bounds.
     bool nativeSize;             // 0x280
 };
 
@@ -492,8 +500,11 @@ public:
     virtual void Draw(void);
     // Background created on Open. Draw updates it before drawing the layer and Close frees it.
     Background* active;          // 0x244
+    // The unused background widget would borrow the layout name and open that texture when the window opens.
     const char* textureName;     // 0x248
+    // Unused background amount. Open would overwrite it with 30 and pass a separate literal 30 to the texture creator.
     float amount;                // 0x24C
+    // Unused even within the dormant background widget. Open stores 1 here and passes a literal 1.
     unsigned char flag250, flag251;  // 0x250
     // Open overwrites the constructor value with 1 and passes a literal 1 to the background call. Nothing reads this
     // field.
@@ -545,8 +556,10 @@ public:
     virtual int Frame(void);
     // Returns the original label pointer. The separate text buffer holds the last copy used to detect changes.
     virtual const char* Text(void) { return label; }
+    // Drawing reads the live string. A change from the saved copy refits the widget and marks it for redraw.
     const char* label;           // 0x254
     unsigned int unknown258, unknown25C, unknown260;
+    // The label draws with the current integer as its style frame, or frame zero when there is no binding.
     int* value;                  // 0x264
     // Copy of the last label. A case-sensitive change refits the text and marks the widget dirty.
     char text[0x100];            // 0x268
@@ -562,6 +575,7 @@ public:
     virtual void Draw(void);
     // Reports zero width for text fitting and drawing. A window fade style also receives zero when alpha is below 0.9.
     virtual int Width(void) { return 0; }
+    // The label uses the style allocated from its descriptor and releases that same style on destruction.
     int resource;                // 0x368
     unsigned char mode;          // 0x36C
     unsigned char pad36D[3];
@@ -586,6 +600,7 @@ public:
     // Table supplying this column's rows. The page starts at page times visible and stops at used if shorter.
     UITable* list;               // 0x254
     gArtSet* image;                 // 0x258
+    // The multiplayer track menu reads column 0 for stat names and column 1 for their values on the current page.
     int column, iconOffset;      // 0x25C
 };
 
@@ -607,6 +622,7 @@ public:
     inline virtual void Update(void);            // defined in widgets.cpp
     // Unused RichCaption source string for formatted drawing and measuring changed text. No instance is built.
     const char* label;                           // 0x244
+    // An unused caption would copy a changed label and grow to fit it without shrinking the previous width.
     char text[256];                              // 0x248
     // Unused font pointer. No RichCaption is created. Its methods would draw and measure text and delete this font.
     Font* renderer;                              // 0x348
@@ -620,8 +636,11 @@ public:
     virtual void PropertyChanged(int, void*);
     virtual const char* Text(void) { return text; }
     void UpdateText(void);
+    // The unused float readout would multiply by 100 before adding a zero bias.
     float scale, bias;           // 0x254
+    // The readout would watch four bytes here and format the current float on each change. No US menu builds it.
     float* value;                // 0x25C
+    // The unused float readout would take its print format from the layout name and localize the decimal point.
     const char* format;          // 0x260
     // Unused float readout. Would format value times scale plus bias, then replace periods with the separator.
     char text[0x50];             // 0x264
@@ -668,6 +687,7 @@ public:
     int* focus;                  // 0x2A8
     // No US layout builds spin text. This menu ID would gate keys and highlight the focused label.
     int token, arrowLeftX, arrowRightX, lineY;  // 0x2AC
+    // Alignment 1 would put the label at the left arrow X and three pixels above the line. No spin control is built.
     int labelLeft, labelRight, label_style_id;  // 0x2BC
     // No US layout builds spin text. Its optional label would sit at lineY - 3, left for side 0 or right for 1.
     const char* label;           // 0x2C8
@@ -685,6 +705,7 @@ public:
     virtual void Step(void);
     // Unused spin control. Step would increment this target for positive direction and decrement it otherwise.
     OptionValue* target;        // 0x254
+    // A positive step would advance the option and any other step would go back. US menus build no spin arrows.
     int direction;               // 0x258
 };
 
@@ -721,8 +742,11 @@ public:
     virtual void PropertyChanged(int, void*);
     virtual const char* Text(void) { return text; }
     void UpdateText(void);
+    // The unused integer readout would convert to float and apply unit scale with zero bias.
     float scale, bias;           // 0x254
+    // No US layout builds this readout. It would watch four bytes and reread the integer when they change.
     int* value;                  // 0x25C
+    // The unused readout would add 0.5 and truncate before applying the descriptor's print format.
     const char* format;          // 0x260
     // Unused integer readout. Would add 0.5 to the scaled and biased value before truncation and formatting.
     char text[0x50];             // 0x264
@@ -771,6 +795,7 @@ public:
     int count;                   // 0x258
     // Unused arrows. Only unequal first and second X positions would draw the two images at their shared arrow_y.
     int first, second, arrow_y;    // 0x25C
+    // An unused choice label would show three question marks for an invalid index and refit after either copy.
     char text[0x50];             // 0x268
     // Owned array of pointers into the supplied list of consecutive strings. The strings stay in the original buffer.
     const char** choices;        // 0x2B8
@@ -786,6 +811,7 @@ public:
     CustomMulti(int x, int y, int* value, const char* list, const char* first, int second, int third,
                 int fourth);
     virtual ~CustomMulti(void);
+    // A styled choice would own this style until destruction. No US styled label matches a choices entry.
     int resource;                // 0x2C4
 };
 
@@ -812,6 +838,7 @@ public:
     StringList* list;            // 0x244
     // Row picking starts at view->start when a view is present. ScrollUp and ScrollDown move only the viewport.
     ListViewport* view;  // 0x248
+    // Only the unused dropdown reads this count. It pads the selected label to at least one character per eight pixels.
     int unknown24C, columns, rows, rowHeight;  // 0x24C
     // Points to the caller's row index. Mouse and key changes write the selection back through it.
     int* selected;               // 0x25C
@@ -830,6 +857,7 @@ public:
     virtual void DrawCanvas(void* context);
     virtual void PressPrimary(int x, int y);
     virtual void PointerMove(int x, int y);
+    // An open dropdown would draw the list at its original width and then restore the current width. None is built.
     int width, height;           // 0x26C
 };
 
@@ -910,6 +938,7 @@ public:
     }
     virtual int HandleKey(int key);
     int InDragArea(int x, int y);
+    // Unused slider. A press would enable updates from pointer X until release, but the pointer queue stays empty.
     bool dragging;               // 0x244
     unsigned char gap245[3];
     // First slider value. The step calculation divides the range into rate minus one intervals.
@@ -977,6 +1006,7 @@ public:
     bool dragging;               // 0x250
     // No US layout builds a scroll bar. Zero would use y and height, nonzero x and width.
     int horizontal;                // 0x254
+    // A horizontal thumb grab would preserve the pointer offset as X maps back to a row. No US scroll bar is built.
     int grabX, grabY;            // 0x258
 };
 
@@ -1040,6 +1070,7 @@ public:
     // Strings arranged around the circle. The widget measures and draws column zero of the used rows.
     StringList* list;            // 0x244
     GTextFont* font;             // 0x248
+    // The unused circular list would draw every character in the same color from the second layout parameter.
     unsigned int color;          // 0x24C
     // Unused circle: radius (parameter 0) sets the spacing and text offset; the ring turns at rate, fixed at 0.2094.
     float radius, rate;          // 0x250
@@ -1092,6 +1123,7 @@ public:
     virtual int HandleKey(int key);
     virtual int CanFocus(void);
     virtual void PropertyChanged(int mode, void*);
+    // The unused tab bar would show just the selected group immediately on open and fade changes over 0.3 seconds.
     int* watched;                // 0x420
 };
 
@@ -1104,12 +1136,16 @@ public:
     virtual ~MenuImage(void);
     virtual void Draw(void);
     virtual void Update(void);
+    // The unused menu image would draw frame zero at the layout X measured from screen center.
     float x, y;                  // 0x244
+    // The unused image would keep the parent opacity at the selected cycle index and disappear at other indices.
     int choice;                  // 0x24C
     gArtSet* image;                 // 0x250
+    // The unused image would be square. Both dimensions come from the layout width.
     float width, height, fade;   // 0x254
     // No US layout builds a menu image. Update would set fade to 0 for the selected choice and 1 otherwise.
     UIContext* asset;            // 0x260
+    // This unused widget would follow the mapped list or the generic button list to decide whether to draw.
     CycleList* list;             // 0x264
 };
 struct MovieInfo;
@@ -1123,6 +1159,7 @@ public:
     virtual void Draw(void);
     virtual void Update(void);
     virtual void UpdateBackground(void);
+    // In 4:3, width > 600 and height > 460 scale the movie's left offset from screen center by 4/3 before rounding.
     float x, y, width, height;   // 0x244
     // Active playback handle opened lazily in Update, reloaded if name changes, and freed in the destructor.
     MovieInfo* movie;            // 0x254
@@ -1143,6 +1180,7 @@ public:
     DynamicLoadBackground(UIDesc* desc);
     virtual ~DynamicLoadBackground(void);
     virtual void Draw(void);
+    // The unused background would draw frame zero from uibig.res at the stored position only if loading succeeded.
     float x, y, width, height;   // 0x244
     gArtSet* image;                 // 0x254
 };
@@ -1157,6 +1195,7 @@ public:
     virtual int WantsKey(int key);
     virtual void PropertyChanged(int, void*);
     virtual void Update(void);
+    // An unused fade button would snapshot the bound integer or zero and take its remainder by the image frame count.
     int frame, mode;             // 0x244
     // Fade start in elapsed seconds. PropertyChanged resets it, as does an update when the clock falls below it.
     float fadeStart;             // 0x24C
@@ -1174,6 +1213,7 @@ public:
     int speed;                   // 0x264
     // Fade-out starts from the saved alpha. Mode 0 fades toward zero and mode 1 toward 0.1.
     float alpha, fadeFromAlpha;  // 0x268
+    // The unused button would keep its initial screen position but read the current bounds for its draw size.
     float x, y, width, height;   // 0x270
     gArtSet* image;                 // 0x280
     // No US layout builds a fade button. Draw would combine this local UI context with the top one.
@@ -1246,6 +1286,7 @@ public:
     UIContext* asset;            // 0x248
     // Saved screen corner. Draw restores the rotation center at x plus half the width and y minus half the height.
     float x, y, height, width;   // 0x24C
+    // Z rotation uses elapsed seconds times this value divided by 30. US layouts supply 30 or 21.
     int speed;                   // 0x25C
 };
 // Window widget that draws a control picture from a 15-picture art set. Modes 0 and 1 map
@@ -1257,6 +1298,7 @@ public:
     virtual void Draw(void);
     void SetRotation(float xDeg, float yDeg, float zDeg);
     gArtSet* image;              // 0x244
+    // Every draw recomputes X from the current left edge. The image needs a frame from 0 through 14.
     float x, y, height, width;   // 0x248
     int mode;                    // 0x258
     // SetRotation creates this context. Draw combines it with the current context and pushes the result while owned.
@@ -1291,6 +1333,7 @@ public:
     TopTabDisplay(void* list, struct UIDesc* desc, void* title);
     virtual ~TopTabDisplay(void);
     virtual void Draw(void);
+    // Parameter 5 equal to 1 would keep the tab origin at (-259, 207). No US layout builds the top tabs.
     bool fixedOrigin;            // 0x244
     // No US layout builds a top tab display. The selected tab name would supply the default title.
     NameList* list;              // 0x248

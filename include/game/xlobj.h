@@ -46,7 +46,9 @@ struct Shadow : Item {
     }
     void SetMatrix(const V2* side, const V2* along, const V2* origin);
     void SetFrame(const V2* side, const V2* along, const V2* origin);
+    // The least X and Y among the four corners set the first grid cell for a decal or tree shadow.
     V2 lo;           // offset 0x14
+    // The greatest corner coordinates set the last cell on each axis. A corner on a boundary stays in the lower cell.
     V2 hi;           // offset 0x1C
     f32 mtx[2][4];   // offset 0x24
 };

@@ -20,6 +20,7 @@ public:
     // Index shared by names and values. Next and Prev wrap. Set wraps high indices but keeps negative ones.
     signed long cur;             // offset 0xC
     signed long count;           // offset 0x10
+    // Enter would accept the choice unless this function vetoed it. The unused generic list supplies no function.
     int (*callback)(void*);      // offset 0x14
     // Enables Right and Left as next and previous in ButtonList. CycleList sets zero and no game code turns it on.
     unsigned char vertical;         // offset 0x18
@@ -34,9 +35,11 @@ public:
     int SelectedIndex(void);
     char* Name(int i);
 
+    // The fallback list copies Menu1 through Menu3 out of a local array. No US top tab display asks for them.
     char names[4][0x10];  // offset 0x0
     // Number of names, three for the generic tabs. Only the unbuilt top tab display asks for it.
     signed long count;            // offset 0x40
+    // The fallback tabs keep the first title selected. Only the unused top tab display asks for this index.
     signed long selected_index;            // offset 0x44
 };
 #ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC

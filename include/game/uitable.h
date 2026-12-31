@@ -3,7 +3,9 @@
 // One line of a drop-down menu: its text and what choosing it calls.
 struct TableEntry {
     char label[0x20];          // offset 0x0
+    // An unused grid would pass this to the selected action and reuse it as the window result on acceptance.
     void* context;             // offset 0x20
+    // A grid action returning zero would block the result. No US menu builds this grid.
     int (*callback)(void*);    // offset 0x24
 };
 
