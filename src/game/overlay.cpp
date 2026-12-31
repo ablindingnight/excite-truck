@@ -307,6 +307,7 @@ struct Overlays {
 };
 
 const char* gResetButtonName = "the  A  Button";
+// Unused button label. Returns the literal Square button wording without looking up a controller binding.
 static const char* GetClassicButtonName(void) { return "the  Square  button"; }
 f32 gOverlayEffectsVolume = 1.0f;
 
@@ -342,8 +343,10 @@ static void DrawStickDebug(void) {
     }
 }
 
+// Third empty hook after the race overlay drawing decision, immediately before fn_80005460.
 static void fn_8000545C(void) {}
 
+// Last empty hook before DrawRaceOverlay checks controller configuration 3 for stick debugging.
 static void fn_80005460(void) {}
 
 // Takes the physics mode; the race info is split with two or more cars in mode 2, and not active in mode 0.
@@ -370,6 +373,7 @@ void ResetFrameTimes(void) {
     gFrameTimes.unk208 = 0;
 }
 
+// Tests for the shared arena overlay created when the event type includes 0x200.
 int HasArenaOverlay(void) { return gOverlaySet.arena != 0; }
 
 // 1 when the car the player's camera follows (GetViewTargetCar) is not racing (IsCarRacing); with event type flag 0x100
@@ -398,10 +402,13 @@ int AreAllPlayersFinished(void) {
     return 1;
 }
 
+// Asks the shared closure screen whether to advance to results once the intro test fails.
 int IsClosureOverlayDone(void) { return gOverlaySet.closure->IsDone(); }
 
+// Selects the intro while car zero's mode is 1, regardless of which car a view follows.
 int IsRaceIntroPending(void) { return GetCarInfoByIndex(0)->params.mode == 1; }
 
+// Sets one player's next overlay. A change enters the new overlay after leaving any previous one.
 void SetPlayerNextOverlay(int player, GameOverlay* overlay) { gOverlaySet.players[player].next = overlay; }
 
 // Sets the next overlay of every player.
@@ -524,8 +531,10 @@ void DrawOverlays(void) {
     }
 }
 
+// First empty hook after the loading, popup and tutorial checks in DrawRaceOverlay.
 void fn_80005B6C(void) {}
 
+// Ignores the zero passed between fn_80005B6C and fn_8000545C during race overlay drawing.
 void fn_80005B70(int unk) {}
 
 // With OptPaTest(), compares gRaceInfo->time with the event's "pa_sample_request_t": up to that time it draws
@@ -556,6 +565,7 @@ static void DrawPressPrompt(char* buf, const char* button, const char* action) {
     sprintf(buf, "Press  %s  to  %s", button, action);
 }
 
+// Unused replay prompt formatter. Writes the button name into an English prompt in the supplied buffer.
 static void DrawReplayPrompt(char* buf, const char* button) { sprintf(buf, "Press %s to view replay", button); }
 
 // Works out the time since the last call from the millisecond clock (not below 0).
@@ -566,6 +576,7 @@ void UpdateOverlayFrameTime(void) {
     gOverlayLastTime = now;
 }
 
+// Unused name query for the shared race closure screen.
 inline const char* ClosureOverlay::GetName(void) { return "ClosureOverlay"; }
 
 // When the game mode has a closure that can continue and it is not done, draws the "Continue" button near the bottom
@@ -581,6 +592,7 @@ inline void ClosureOverlay::DrawContinue(void) {
     }
 }
 
+// Returns the completion flag that lets overlay selection leave the closure screen.
 inline int ClosureOverlay::IsDone(void) { return done; }
 
 // Shows "Your car is impaired" for the player when the race info's car (gRaceInfo->stats) is impaired.
@@ -594,10 +606,13 @@ inline void ClosureOverlay::ShowMessage(int player) {
     }
 }
 
+// Unused name query for the intro selected by event flag 0x200.
 inline const char* ArenaIntroOverlay::GetName(void) { return "ArenaIntroOverlay"; }
 
+// Unused name query for the non-arena intro. The four registered event types select the arena intro.
 inline const char* IntroOverlay::GetName(void) { return "IntroOverlay"; }
 
+// Unused name query for the results screen. Page selection uses the results state.
 inline const char* ResultsOverlay::GetName(void) { return "ResultsOverlay"; }
 
 // Gets the results and popup art sets, loads the results menu layout and calls Reset.
@@ -705,6 +720,7 @@ int IntroOverlay::HandleKey(int player, u32 type, int key) {
     return gOverlaySet.players[player].active->HandleKey(player, type, key);
 }
 
+// Unused interlude draw path. Would update the timed message if physics flag 0x4000 selected this overlay.
 void InterludeOverlay::Draw(void) { UpdateInterludeMessage(); }
 
 // Sets the viewports from the player count, draws the current player's racing overlay, then draws the arena overlay.
@@ -1132,10 +1148,13 @@ void DrawReplayResultsMenu(int selection) {
     FlushDashDrawing();
 }
 
+// Unused game mode 5 draw callback. Clears the queued rectangles and in-game text.
 void DrawClearDashMode(void) { ClearDashDrawing(); }
 
+// Tests for active results and the restart flag, which menu choice 2 uses to request replay.
 int IsReplayChosen(void) { return gResultsChoice.active && gResultsChoice.restart; }
 
+// Tests for active results and the retry flag set by choice 1, the restart menu item.
 int IsRetryChosen(void) { return gResultsChoice.active && gResultsChoice.retry; }
 
 
@@ -1195,8 +1214,10 @@ inline int ClosureOverlay::HandleKey(int player, u32 type, int key) {
     return 0;
 }
 
+// Adds no cleanup when race shutdown deletes the arena intro through the shared intro pointer.
 inline ArenaIntroOverlay::~ArenaIntroOverlay(void) {}
 
+// Requests a full-screen arena intro so the main draw runs for view zero alone.
 inline int ArenaIntroOverlay::IsFullScreen(void) { return 1; }
 
 // Deletes the layout if present and calls gArtForget for both the popup and the results art.
@@ -1229,8 +1250,10 @@ inline void ResultsOverlay::Enter(void) {
     gResultsChoice.active = 1;
 }
 
+// Requests a full-screen results page with one main draw even in split screen.
 inline int ResultsOverlay::IsFullScreen(void) { return 1; }
 
+// Queues camera mode 0x20 for all four camera slots while results are selected.
 inline void ResultsOverlay::ChooseCamera(void) { SetRacingCamera(0x20, -1); }
 
 // Returns zero for any player except player zero. For player zero, returns the result of HandleMenuKey.
@@ -1248,12 +1271,16 @@ inline void ReplayOverlay::Draw(void) {
     }
 }
 
+// Unused name query for the arena screen shared by the racing players.
 inline const char* ArenaOverlay::GetName(void) { return "ArenaOverlay"; }
 
+// Unused kiosk overlay camera hook. Leaves the pending camera choice unchanged.
 inline void KioskDeadDriverOverlay::ChooseCamera(void) {}
 
+// Unused name query for the kiosk driver overlay, which has no instance.
 inline const char* KioskDeadDriverOverlay::GetName(void) { return "KioskDeadDriverOverlay"; }
 
+// Unused name query for the allocated interlude screen. Selection tests physics flags instead.
 inline const char* InterludeOverlay::GetName(void) { return "InterludeOverlay"; }
 
 // Unused pre-race overlay. Would set done outside long intro mode and clear the intro drawing completion flag.
@@ -1262,8 +1289,10 @@ inline void ArenaPreRaceOverlay::Reset(void) {
     intro_draw_finished = 0;
 }
 
+// Unused pre-race camera hook. Would queue mode 0xB for all four camera slots.
 inline void ArenaPreRaceOverlay::ChooseCamera(void) { SetRacingCamera(0xB, -1); }
 
+// Unused pre-race wait test. Returns done, separate from the intro drawing flag.
 inline int ArenaPreRaceOverlay::IsDone(void) { return done; }
 
 // Unused pre-race overlay. DrawArenaPreRace returns zero, so Draw would set only the unread intro_draw_finished.
@@ -1281,12 +1310,16 @@ inline int ArenaPreRaceOverlay::HandleKey(int player, u32 type, int key) {
     return 0;
 }
 
+// Unused name query for the pre-race wait screen. No game mode requests it.
 inline const char* ArenaPreRaceOverlay::GetName(void) { return "ArenaPreRaceOverlay"; }
 
+// Unused post-race reset. Clears the completion flag before another wait.
 inline void ArenaPostRaceOverlay::Reset(void) { done = 0; }
 
+// Unused post-race wait test. Returns the flag set when DrawArenaPostRace returns zero.
 inline int ArenaPostRaceOverlay::IsDone(void) { return done; }
 
+// Unused post-race camera hook. Would queue mode 0xB for all four camera slots.
 inline void ArenaPostRaceOverlay::ChooseCamera(void) { SetRacingCamera(0xB, -1); }
 
 // Unused post-race overlay. DrawArenaPostRace returns zero, so Draw would set done.
@@ -1304,4 +1337,5 @@ inline int ArenaPostRaceOverlay::HandleKey(int player, u32 type, int key) {
     return 0;
 }
 
+// Unused name query for the post-race wait screen. No game mode requests it.
 inline const char* ArenaPostRaceOverlay::GetName(void) { return "ArenaPostRaceOverlay"; }

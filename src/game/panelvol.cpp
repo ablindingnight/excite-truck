@@ -51,7 +51,9 @@ public:
     virtual int IsActive(void);
     // The radius of the panel's collision shape.
     static const f32 kShapeRadius;
+    // Supplies the panel collision shape's fixed radius of 0.25, separate from the corner collision radii.
     static f32 ShapeRadius(void) { return kShapeRadius; }
+    // Allocates the panel's RAGD collision shape using its matrix, particle strip and fixed radius.
     CollShape* NewShape(void) { return new ("panelvol") RagdollShape(&mtx, strip, this, ShapeRadius()); }
     CarBody* owner;     // offset 0x1EC
     s32 model;     // offset 0x1F0
@@ -100,12 +102,16 @@ inline PanelVol::PanelVol(void) {
 // What it did is unknown.
 int fn_panelvol_Consts(f32 x) { return (x == 0.0f) + (x == 1.0f); }
 
+// Creates a panel body for a Panl record. Its constructor registers it in the pool with no owner.
 CollVolume* CreatePanelVolume(void) { return new ("panel") PanelVol; }
 
+// Reads physics time to stamp a panel so a full pool can reuse the oldest one.
 inline f32 GetPanelTime(void) { return gPhysicsTime; }
 
+// Reads the source car model for a shed panel. Reset clears the owner first, so its model lookup is skipped.
 inline s32 GetPanelCarModel(CarBody* car) { return car->model; }
 
+// Reads the owner's color for the panel draw state's car field.
 inline s32 GetCarBodyColor(CarBody* car) { return car->color; }
 
 // Copies the collision volume offset and explicitly calls the empty CollVolume::PostUpdate base method.
@@ -122,6 +128,7 @@ inline CollShape* GetCollVolumeShape(CollVolume* volume, int i) {
     return 0;
 }
 
+// Reads the first shape's type. The panel has a RAGD shape, so setup skips the SPHR center adjustment.
 inline u32 GetCollisionShapeType(CollShape* shape) { return shape->type; }
 
 // Moves a sphere collision shape's center and applies its owning
@@ -149,6 +156,7 @@ inline void SetCollVolumeMatrix(CollVolume* volume, const ValMatrix* m) {
     volume->Transform();
 }
 
+// Gives panel setup the ground hint array so it can reset the first entry to -1 before ground queries.
 inline s16* GetVolumeGroundHint(CollVolume* volume) { return volume->hint; }
 
 // Rebuilds the rows of m as unit, perpendicular vectors: x is normalised, y is z cross x normalised, z is x cross y.
@@ -165,6 +173,7 @@ inline void OrthonormalizeMatrix(Mat3* m) {
     m->z.Set(basis.z);
 }
 
+// Uses an identity basis when the panel edge cross product has squared length at most 0.01 squared.
 inline void ResetMat3Scale(Mat3* m) { m->SetScale(1.0f); }
 
 // Builds a frame from the corner points pts: origin pts[org], x axis pts[e0b] - pts[e0a], y axis pts[e1b] - pts[e1a],
@@ -183,6 +192,7 @@ inline void CalculatePanelMatrix(PanelVol* panel, ValMatrix* out, const RVec3* p
     MulRigidMtx(out, panel->rest, &m);
 }
 
+// Supplies the source body's angular velocity when setting the initial velocity of each panel particle.
 inline const RVec3* GetBodyAngVel(RigidBody* car) { return &car->avel; }
 
 // Builds the four-vertex panel for ShedPanel, including any pins to the car.

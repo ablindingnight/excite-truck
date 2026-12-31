@@ -62,6 +62,7 @@ struct GartSet {
             gArtForget(handle);
         }
     }
+    // Reads a gart_set entry's name and resource name and gets the art set handle.
     void Read(ValueNode* node) { Parse(node); }
     void Parse(ValueNode* node);
     const char* name;      // offset 0x0
@@ -197,10 +198,13 @@ f32 ScaleOverlayWidth(f32 width, u32 elem_just) {
     return width;
 }
 
+// Subtracts layout Y from 240 and adds the current vertical drawing offset.
 f32 OverlayToScreenY(f32 y) { return 240.0f - y + gOverlayOffsetY; }
 
+// Unused centered layout import. Adds 320 to convert X from a screen-centered origin.
 f32 CenteredToLayoutX(f32 x) { return x + 320.0f; }
 
+// Unused centered layout import. Subtracts Y from 240 to change upward coordinates to downward ones.
 f32 CenteredToLayoutY(f32 y) { return 240.0f - y; }
 
 // Reads the key's value as a number, or as "a/b" a fraction.
@@ -393,10 +397,15 @@ namespace { class Layout; }
 // Something the overlay editor can drag, click and label.
 class EditHandler {
 public:
+    // Unused editor drag default. Dragging the Save control would leave the layout unchanged.
     virtual void Drag(const V2* d, ElemBase* target) {}
+    // Unused editor hover default. Supplies opaque white for move, resize and scale handles.
     virtual u32 HoverColor(void) { return 0xFFFFFFFF; }
+    // Unused default handle color. All installed layout editor handlers override this gray value.
     virtual u32 Color(void) { return 0xFF808080; }
+    // Unused editor click default. A click without a drag would do nothing on move, resize or scale handles.
     virtual void Click(void) {}
+    // Unused default label. Returns null to skip text, but all installed editor handlers supply labels.
     virtual const char* Label(void) { return 0; }
 };
 
@@ -416,8 +425,11 @@ class SaveButton : public EditHandler {
 public:
     SaveButton(Layout* layout);
     virtual void Click(void);
+    // Unused editor label for the Save control. Its rectangle has no element target.
     virtual const char* Label(void) { return kLayoutSave; }
+    // Unused editor color for the Save control when the cursor is away. Returns 0x40000000.
     virtual u32 Color(void) { return 0x40000000; }
+    // Unused editor hover color for the Save control. Returns 0xC0C0C0C0.
     virtual u32 HoverColor(void) { return 0xC0C0C0C0; }
     Layout* owner;  // offset 0x4
 };
@@ -425,17 +437,20 @@ public:
 // Edit handlers: what dragging a layout element's edit rect does.
 class MoveHandler : public EditHandler {
 public:
+    // Unused editor color for the move handle on art, text and gart elements. Returns 0xFF00FF00.
     virtual u32 Color(void) { return 0xFF00FF00; }
     // Unused layout editor drag. Adds the delta to the target element's x and y coordinates.
     virtual void Drag(const V2* drag_delta, ElemBase* target) {
         target->pos.x += drag_delta->x;
         target->pos.y += drag_delta->y;
     }
+    // Unused editor label for the handle that moves an element in X and Y.
     virtual const char* Label(void) { return kLayoutMove; }
 };
 
 class ResizeHandler : public EditHandler {
 public:
+    // Unused editor color for the resize handle on art and gart elements. Returns 0xFF0000FF.
     virtual u32 Color(void) { return 0xFF0000FF; }
     // Moves the art position by the drag delta and subtracts the same delta from width and height.
     virtual void Drag(const V2* drag_delta, ElemBase* target) {
@@ -445,11 +460,13 @@ public:
         art_elem->w -= drag_delta->x;
         art_elem->h -= drag_delta->y;
     }
+    // Unused editor label for the handle that moves an art corner and adjusts width and height.
     virtual const char* Label(void) { return kLayoutResize; }
 };
 
 class ScaleHandler : public EditHandler {
 public:
+    // Unused editor color for the text scale handle. Returns 0xFFC0D9D9.
     virtual u32 Color(void) { return 0xFFC0D9D9; }
     // Adds 0.01 times the horizontal drag to the text scale and clamps the result to 0.05 through 5.
     virtual void Drag(const V2* drag_delta, ElemBase* target) {
@@ -458,6 +475,7 @@ public:
         scale = MinF(5.0f, scale);
         text_elem->scale = MaxF(scale, 0.05f);
     }
+    // Unused editor label for the handle that changes text scale with horizontal movement.
     virtual const char* Label(void) { return kLayoutScale; }
 };
 
@@ -467,13 +485,16 @@ public:
 template <typename T>
 class ChannelHandler : public EditHandler {
 public:
+    // Starts each shared channel handler at index zero, labeled Blue in the unused layout editor.
     ChannelHandler(void) { idx = 0; }
+    // Unused editor click. Cycles the channel index through the labels Blue, Green, Red and Alpha.
     virtual void Click(void) { idx = (idx + 1) % 4; }
     // Returns the unused editor's channel color by index in blue, green, red, black order.
     virtual u32 Color(void) {
         u32 colors[4] = {0xFF0000FF, 0xFF00FF00, 0xFFFF0000, 0xFF000000};
         return colors[idx];
     }
+    // Unused editor hover color. Clears the high bit of each of the three low bytes of the channel color.
     virtual u32 HoverColor(void) { return Color() & 0xFF7F7F7F; }
     // Adds horizontal drag to the selected color byte and clamps it to 0 through 255.
     virtual void Drag(const V2* drag_delta, ElemBase* target) {
@@ -495,6 +516,7 @@ struct EditRect {
     Rect r;                // offset 0x0
     ElemBase* target;      // offset 0x10
     EditHandler* handler;  // offset 0x14
+    // Places a 10 by 10 edit handle at X equal to ten times its index and Y zero when loading a layout.
     void Set(int handle_index) { SetRectPosition(&r, handle_index); }
 };
 
@@ -608,8 +630,11 @@ public:
         AddEditor();
     }
     virtual ~Layout(void);
+    // Returns the first text element whose name matches without regard to case, or null if absent.
     virtual TextElem* Find(const char* name) { return FindIn(name, texts); }
+    // Looks up an art element by name without regard to case. The first match wins and a miss returns null.
     virtual ArtElem* FindArt(const char* name) { return FindIn(name, arts); }
+    // Returns the first case-insensitive match in the gart element list, or null on a miss.
     virtual GartElem* FindGart(const char* name) { return FindIn(name, garts); }
     // Returns the first matching art set handle by name, ignoring case, or null if no set matches.
     virtual gArtSet* FindSet(const char* name) {
@@ -644,7 +669,9 @@ public:
         DrawFormattedString(0.6f, -1, 9, OverlayToScreenX(elem->pos.x, 4), OverlayToScreenY(elem->pos.y - 15.0f),
                             "%.0f, %.0f (%.0f, %.0f)", elem->pos.x, elem->pos.y, elem->w, elem->h);
     }
+    // Unused layout editor switch. Inverts the edit flag without changing the active handle.
     virtual void ToggleEdit(void) { editing = !editing; }
+    // Unused terrain dashboard query. A clear edit flag lets the dashboard poll its own cursor.
     virtual int IsEditing(void) { return editing; }
     // In layout edit mode, draws every gart element at alpha 0x70 in its own colour, 0xC0 white when hovered.
     inline void DrawGartEditor(void) {
@@ -810,6 +837,7 @@ void Layout::RemoveFromContainer(void) {
     }
 }
 
+// Builds an overlay layout and deletes it if its value table did not load, returning null on failure.
 ILayout* LoadOverlayLayout(const char* name) { return CheckOverlayLayout(new ("OverlayLayout") Layout(name)); }
 
 
@@ -907,10 +935,13 @@ void copy_overlay_layout_name(char* dest, const char* src, int capacity, int pad
     SafeStrCopy(dest, src, capacity);
 }
 
+// Stores the enclosing layout for its Save button, even when the editor stays closed.
 SaveButton::SaveButton(Layout* layout) { owner = layout; }
 
+// Adds no setup before the concrete layout initializes its Save button and element arrays.
 ILayout::ILayout(void) {}
 
+// Unused editor click. Asks the owning layout to save, with output conditional on opening the file.
 inline void SaveButton::Click(void) { owner->Save(); }
 
 struct TextCmd {
@@ -1320,14 +1351,19 @@ LayoutOffset::~LayoutOffset(void) {
     gOverlayOffsetY = oy;
 }
 
+// Unused game mode 22 draw hook. Draws no layout or editor controls.
 void OvEditModeDraw(void) {}
 
+// Unused game mode 22 key hook. Returns zero so the key would remain unhandled.
 int OvEditModeKey(int key) { return 0; }
 
+// Unused game mode 22 update hook. It does not poll the layout editor cursor.
 void OvEditModeUpdate(void) {}
 
+// Unused game mode 22 entry hook. It does not enable editing on any layout.
 void OvEditModeEnter(void) {}
 
+// Unused game mode 22 exit hook. Leaves layouts untouched and performs no save.
 void OvEditModeLeave(void) {}
 
 // Draws the commands against the layout (nothing without one): each box_cmd as an overlay box in its colour with its
