@@ -166,14 +166,20 @@ public:
     const char* name;     // offset 0x0
     // Unused: path entry being followed; NULL while the drone waits in its pool.
     const HermiteEntry* entry;  // offset 0x4
+    // Unused: the track object's model, taken by Init.
     s32 model;            // offset 0x8
     ValMatrix frame;         // offset 0xC
+    // Unused: current segment's first key (up to 2 * count - 1 on "reverse" paths); -1 when not out.
     s32 seg;              // offset 0x3C
+    // Unused: seconds into the current segment.
     f32 t;                // offset 0x40
+    // Unused: rotations at the start and end of the current segment; Turn slerps from q0 to q1.
     Quat q0;              // offset 0x44
     Quat q1;              // offset 0x54
+    // Unused: light scales of the keys at the start and end of the current segment.
     f32 lightScale0;      // offset 0x64
     f32 lightScale1;      // offset 0x68
+    // Unused: blend of lightScale0 and lightScale1, which Draw applies to the model.
     f32 lightScale;       // offset 0x6C
 };
 
@@ -181,8 +187,11 @@ public:
 // Linear and Hermite drones share these templates.
 // A named pool of drones.
 template <class D, int N> struct DronePool {
+    // Unused: name shared by the drones in the pool, up to 15 characters; Find matches it ignoring case.
     char name[0x10];
+    // Unused: drones waiting to go out: Take picks one at random.
     D* unused[N];
+    // Unused: drones that are out: the pool updates and draws these.
     D* inUse[N];
     s32 unusedCount;
     s32 inUseCount;
@@ -210,6 +219,7 @@ template <class D, class E, int N> struct DronePools {
     static void Take(E* e);
     static void Restock(D* d);
 
+    // Unused: one pool per drone name, 8 at most (Add panics past that).
     PoolT pools[8];
     s32 count;
     static DronePools* sInst;
@@ -227,6 +237,7 @@ public:
     virtual void Draw(MList* ctx) { pools.Draw(); }
     void AddDrone(TObj* o, P* d);
 
+    // Unused: every drone added, waiting or out; AddDrone panics when the array is full.
     D drones[M];
     s32 count;
     PL pools;
@@ -238,6 +249,7 @@ typedef DroneMan<LinearDrone, LinearPathData, LinearPools, 64> LinearDroneMan;
 typedef DroneMan<HermiteDrone, HermitePathData, HermitePools, 32> HermiteDroneMan;
 struct LinearPathSlot {
     LinearPathData* data;        // offset 0x0
+    // Unused: seconds until the path sends out its next drone.
     f32 timer;             // offset 0x4
 };
 
@@ -280,6 +292,7 @@ public:
     virtual void Draw(TObj* list);
     virtual void Add(MList* scene, const TObj* o, s32 id);
 
+    // Unused: NULL until Add gets the first drone object; the scene owns it after that.
     MAN* man;
 };
 

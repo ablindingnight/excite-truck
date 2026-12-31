@@ -43,8 +43,10 @@
 // Two-bone weighted vertex.
 struct SkinVtx {
     ValVec3 pos;  // offset 0x0
+    // The two bones' gBoneVectors indices; format 0xF (no shipped model) uses index >> 2 into gBoneMatrices.
     u8 bone_vector_index_a;        // offset 0xC
     u8 bone_vector_index_b;        // offset 0xD
+    // Weights of bones a and b; 255 is 1.0.
     u8 bone_weight_a;        // offset 0xE
     u8 bone_weight_b;        // offset 0xF
 };
@@ -52,14 +54,17 @@ struct SkinVtx {
 // A camera-facing vertex (the "bone delta" paths): drawn at pos + w * the camera's side vector.
 struct DirVtx {
     ValVec3 pos;  // offset 0x0
+    // Unused: signed offset along the camera's side vector (gGxCameraSide).
     f32 w;        // offset 0xC
 };
 
 // Two morph targets.
 struct MorphVtx {
     ValVec3 pos;    // offset 0x0
+    // Unused: position deltas of the two morph targets, x y z, in 1/255 units.
     s16 a[3];       // offset 0xC
     s16 b[3];       // offset 0x12
+    // Unused: the two targets' slots in gGxMorphWeights (0x4C entries, set by SetMorphWeight).
     u8 ia;          // offset 0x18
     u8 ib;          // offset 0x19
     u8 pad1A[2];
@@ -68,8 +73,10 @@ struct MorphVtx {
 // Y-morph (wobble) vertex.
 struct YMorphVtx {
     ValVec3 pos;  // offset 0x0
+    // Unused: Y deltas of the two morph targets, in 1/255 units; applied only when gYMorphQueue is full.
     s16 da;       // offset 0xC
     s16 db;       // offset 0xE
+    // Unused: the two targets' slots in gGxMorphWeights.
     u8 ia;        // offset 0x10
     u8 ib;        // offset 0x11
     u8 pad12[2];
@@ -77,9 +84,12 @@ struct YMorphVtx {
 
 struct DirYMorphVtx {
     ValVec3 pos;  // offset 0x0
+    // Unused: signed offset along gGxCameraSide; FixupVertexSurf sets it when it converts a format 0x19 surface.
     f32 w;        // offset 0xC
+    // Unused: Y deltas of the two morph targets, in 1/255 units.
     s16 da;       // offset 0x10
     s16 db;       // offset 0x12
+    // Unused: the two targets' slots in gGxMorphWeights.
     u8 ia;        // offset 0x14
     u8 ib;        // offset 0x15
     u8 pad16[2];
@@ -87,12 +97,16 @@ struct DirYMorphVtx {
 
 struct SkinYMorphVtx {
     ValVec3 pos;  // offset 0x0
+    // Unused: gBoneVectors indices; 0x4C or 0x4D, with index b 0, on every vertex marks a camera-facing surface.
     u8 bone_vector_index_a;        // offset 0xC
     u8 bone_vector_index_b;        // offset 0xD
+    // Unused: weights of bones a and b, 255 is 1.0; in a camera-facing surface a holds the side offset instead.
     u8 bone_weight_a;        // offset 0xE
     u8 bone_weight_b;        // offset 0xF
+    // Unused: Y deltas of the two morph targets, in 1/255 units.
     s16 da;       // offset 0x10
     s16 db;       // offset 0x12
+    // Unused: the two targets' slots in gGxMorphWeights.
     u8 ia;        // offset 0x14
     u8 ib;        // offset 0x15
     u8 pad16[2];
@@ -100,28 +114,40 @@ struct SkinYMorphVtx {
 
 struct SkinMorphVtx {
     ValVec3 pos;  // offset 0x0
+    // Unused: gBoneVectors indices of the two bones.
     u8 bone_vector_index_a;        // offset 0xC
     u8 bone_vector_index_b;        // offset 0xD
+    // Unused: weights of bones a and b; 255 is 1.0.
     u8 bone_weight_a;        // offset 0xE
     u8 bone_weight_b;        // offset 0xF
+    // Unused: position deltas of the two morph targets, x y z, in 1/255 units.
     s16 a[3];     // offset 0x10
     s16 b[3];     // offset 0x16
+    // Unused: the two targets' slots in gGxMorphWeights.
     u8 ia;        // offset 0x1C
     u8 ib;        // offset 0x1D
     u8 pad1E[2];
 };
 
 struct DLEntry {
+    // The surface's vfmt word, which SetSurfVertexDesc records the list from.
     u32 key;   // offset 0x0
+    // The surface's b9 byte, also matched on lookup; the recorded list does not depend on it.
     u8 b9;     // offset 0x4
+    // The recorded display list, inside gVertexFormatDLBuffer.
     void* dl;  // offset 0x8
+    // Its length in bytes, from GXEndDisplayList.
     u32 size;  // offset 0xC
 };
 
 struct DeformJob {
+    // Unused: vertices to make.
     s32 n;      // offset 0x0
+    // Unused: the surface's source vertices; their struct depends on which queue holds the job.
     void* src;  // offset 0x4
+    // Unused: where the positions go: a ValVec3 array from AllocDynData.
     void* dst;  // offset 0x8
+    // Unused: set to 0 by Queue, never read.
     s32 pad;    // offset 0xC
 };
 
