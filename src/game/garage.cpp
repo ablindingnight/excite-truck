@@ -1,8 +1,19 @@
-// Garage screen: the car locker ("#locker", "ChassisList", "c_list"), colour labels
-// ("UICar:COLOR%d"), trophy sound ("trophy_snd", "a_trophy1.sfx"), car reveal animation ("reveal_car"),
-// and chassis list entries.
-// Also saves the chosen colour; UnlockScreen shows the unlocks.
-// Talks to: caruimod (3D truck), driver, carstats, carclass, unlocks, gart, uiobjs.
+// Garage: the truck and paint pick (Excite Race, Challenge) and the career's truck unlock screen. Versus picks in
+// mroll.cpp; tutorials set the truck. Truck lists: SessionScreen. Talks to: caruimod, driver, unlocks, achieve.
+// 1. Truck dialog (carchoose2a.lyt; skipped for a one-truck list, as in Challenge): Left/Right step through the career
+//    list (pathcareer.cpp), locked trucks too: those show black with locked.img's lock and no Continue, and Enter plays
+//    the error sound; Back cancels. An _E is a truck's star version, a truck of its own ("a new paint job" on screen):
+//    once open, the name has a star and Up/Down switch to it and back. Also shown: the stats, a bar picture by tier,
+//    and Races Run and S Grades: "n/10", "n/3" while the _E is shut (10 races or 3 S grades open it), then counts.
+// 2. Paint dialog (carchoose2b.lyt): Left/Right pick one of 12 colours (dirt.val shared_body_colors, the same for
+//    every truck). Enter: done. Back: to the truck dialog, or with one truck, cancel. A cancel gives 0.
+// 3. Each step is stored at once, and kept on Back: the truck (the garage reopens on it until the profile changes),
+//    and in the profile ('Drvr', driver.cpp) each truck's _E switch and paint index, in VehicleColor trim for the
+//    career list, body for Challenge's one truck (two saved fields; that truck: the course's vehicle_map, no _E).
+// 4. Unlock screen (carunlock.lyt), only via evpath.cpp ShowUnlockedCarsBetweenPoints: after a career race and for
+//    Mammoth_E (not an _E; an S on every Mirror event). Each truck in turn: trophy sound, "You have unlocked a new
+//    truck!" (an _E: "... a new paint job!", in the paint just raced); Continue 2 s after its model loads, or after
+//    20 s. Unused (proof at each): the locked-truck override, the random pick, the tune menu, #unlock_pts, its stats.
 #include "game/achieve.h"
 #include "game/driver.h"
 #include "game/vidsetup.h"
@@ -65,7 +76,7 @@ enum GarageGroup { kGarageGroupContinue = 2 };
 // The car last picked (its id) and its car class, for a list of several cars and for a one-car list. The id starts at
 // 0, which is no car's, so the list opens on its first car; the class starts at 2 (Featherweight) and nothing reads it.
 struct GaragePair {
-    // Sets both picks in each of four pairs to ID 0 and class 2. An unmatched ID selects the first list entry.
+    // Starts the pair cleared (see Clear). Each of gGarageSelections' four pairs runs it once.
     GaragePair(void) { Clear(); }
     // Sets single_car and car to 0 and both class fields to 2.
     void Clear(void) {
@@ -152,11 +163,11 @@ struct CarEntry {
 // The stat panel: the car's stats, one bar and caption per stat. mroll.cpp has its own copy of this panel.
 struct StatPanel {
     CarStats stats;        // offset 0x0
-    // SetPanelCar binds all five; the menus show only bars[3], as #stat_custom_4.
+    // SetPanelCar binds all five; only the truck dialog shows one, bars[3], as #stat_custom_4.
     StatBar bars[5];       // offset 0x2C
     // The stat names, for #stat_text_1 to 5.
     char text[5][0x64];    // offset 0xF4
-    // Never set in garage.cpp, yet the stat bar reads it to pick its caption size.
+    // Never set in garage.cpp (Clear skips it), yet the stat bar reads it to pick its caption size.
     u8 smallCaptions;      // offset 0x2E8
 
     // Zeros the CarStats record and empties each of the five text strings.
@@ -169,10 +180,10 @@ struct StatPanel {
 
 };
 
-// Always returns zero from the vehicle menu poll. A single-car list skips this dialog and goes straight to paint.
+// Returns 0, as PollFrontEndSelectionMenu always does (popwarn.cpp), so the poll never ends the truck dialog.
 int CarChooseMenuCallback(int* item) { return PollFrontEndSelectionMenu(item); }
 
-// Leaves the paint dialog open on each poll. Its Enter and Escape mappings handle acceptance and backing out.
+// Returns 0 the same way: the paint dialog ends only by its Enter and Escape items.
 int CarChoose2bMenuCallback(int* item) { return PollFrontEndSelectionMenu(item); }
 
 
@@ -253,7 +264,9 @@ public:
     char* Chassis(void) { return chassis; }
     // Returns the garage caption buffer, including the star marker when the list has an extreme version.
     char* Name(void) { return name; }
-    // Selected paint index of the current vehicle.
+    // The saved paint index: body for a one-truck list, else trim. High-score rows save slot 0's trim (stats.cpp),
+    // so a Challenge record's icon (recordicon.h ConfigureRecordChoice) shows the truck in its trim paint, last set
+    // by the career garage or Versus player 1 (mroll.cpp), not in the paint raced.
     u32 GetSelColor(void) const {
         VehicleInfo* vehicle = FindVehicleNamed(chassis, 0);
         if (gGarageSelections.one_car_list) {
@@ -261,9 +274,10 @@ public:
         }
         return GetVehicleColor(vehicle, 0)->trim;
     }
-    // Reads the slot for an extreme toggle at a whole animation step. The pad never sends random pick key 0x72.
+    // The index of the car shown, for CarPick::Key's _E switch and the random pick.
     s32 SelectedCar(void) const { return sel; }  // index of the car shown
-    // Shows car `sel` of the list: its name (the extreme version when owned), stats, unlock progress and paint.
+    // Shows car `sel` of the list and makes it the pick: its name (the _E's when open and switched on; a star once
+    // open), stats, lock tint, Races Run and S Grades ("n/needed" until the _E opens), and paint.
     void ShowCar(s32 sel) {
         const char* name = list->Name(sel);
         VehicleInfo* info = FindVehicleNamed(name, 0);
@@ -298,7 +312,7 @@ public:
         }
         ShowCarColor();
     }
-    // Tints the car with the selected slot's animation, or its saved paint.
+    // Paints the 3D truck: in the paint list the selected slot's colour, in the truck list the saved paint.
     void ShowCarColor(void) {
         VehicleInfo* vehicle = FindVehicleNamed(chassis, 0);
         u32 col = GetSelColor();
@@ -314,15 +328,15 @@ public:
     // #races_run text: model stat 0 (races), as "n/needed" for a car whose extreme version is still locked.
     char racesText[0x10];  // offset 0x3C
     CarUIScreen* ui;    // offset 0x4C
-    // #aaa text: model stat 1 (AAA grades), shown the same way.
+    // #aaa text: model stat 1 (AAA grades = S grades, "S Grades" on screen), shown the same way.
     char aaaText[0x10]; // offset 0x50
     // Chassis of the car on screen (the extreme one's when that is shown).
     char chassis[0x20]; // offset 0x60
     // Caption: display name, with a star when the list has the extreme version.
     char name[0x40];    // offset 0x80
-    // Int of the #locker widget: 1 at setup, then 1 while the model is not tinted as locked.
+    // #locker's picture of locked.img: 1 at setup, then 0 (the lock) while the loaded model is tinted as locked.
     s32 locker;            // offset 0xC0
-    s32 icon;           // offset 0xC4, the star icon of an extreme car (-1 = none)
+    s32 icon;           // offset 0xC4, set (5 when the list offers the _E, else -1), never read
     CarIconTable* icons;    // offset 0xC8
     CarEntry* entries;  // offset 0xCC
     SessionScreen* list;   // offset 0xD0
@@ -367,7 +381,7 @@ u32 GetGarageSelectedColor(CarSlotList* slots);
 
 // Caption art by difficulty: car_bar1_e, _s and _m.art.
 struct BarArts { const char* art[3]; };
-// SelectVehicleAndColor indexes three caption art names by difficulty for both pickers.
+// #car_bar_color's art by career tier (Excite, Super Excite, Mirror); only the truck dialog has that widget.
 inline const char* BarArt(int bar) {
     static const BarArts arts = {{"car_bar1_e.art", "car_bar1_s.art", "car_bar1_m.art"}};
     BarArts a = *(BarArts*)&arts;
@@ -420,9 +434,9 @@ inline ColorPick::ColorPick(SessionScreen* list, s32* carClassOut, s32* car, Sta
     ShowSelectionColor();
 }
 
-// Runs the garage: the car dialog (carchoose2a.lyt) when there is more than one car, then the paint dialog
-// (carchoose2b.lyt; Escape there goes back to the cars); a dialog result of 3 opens the tune menu and starts over.
-// Writes the car to *vehicle and the paint to *color; returns 0 when cancelled.
+// Runs the garage (see top): the truck dialog (carchoose2a.lyt; Back cancels) unless the list has one truck, then the
+// paint dialog (carchoose2b.lyt; Back goes to the trucks, or with one truck cancels). Writes the last truck shown (its
+// _E when switched on) to *vehicle even when cancelled, and each paint shown to *color; returns 0 when cancelled.
 int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* screen, int difficulty) {
     int cur = IdentGetCurrentSlot();
     if (gGarageSelections.profile_slot != cur) {
@@ -491,6 +505,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
                                 gGarageSelections.one_car_list ? &gGarageSelections.pairs[slot].single_car
                                                                : &gGarageSelections.pairs[slot].car,
                                 &panel, &ui, color);
+                // carchoose2b.lyt has no #locker, #car_bar_color, #races_run or #aaa widget: those four show nothing.
                 MenuItem items[] = {
                     MenuItem(0, UIMAP_CONTROL, &paint, 0, 0),
                     MenuItem("#car_model", UIMAP_MODEL_VIEW, &ui, 0, 0),
@@ -514,6 +529,8 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
                     continue;
                 }
             }
+            // Unused: (see top) the tune menu. dialog_result is only -1 (Back) or -2 (OK): no item, poll or widget of
+            // either dialog gives 3.
             if (dialog_result != 3) {
                 break;
             }
@@ -529,7 +546,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
 }
 
 
-// Saves the selected colour for the car and shows it (tint and "UICar:COLOR%d" label).
+// Writes the selected paint's colour to *out (the caller's colour) and shows it (tint and "UICar:COLOR%d" label).
 static inline void DisplaySelectedColor(ColorPick* cp, VehicleInfo* vehicle) {
     *cp->out = vehicle->colors[cp->sel];
     cp->ShowCarColor();
@@ -565,8 +582,8 @@ void CarSlotList::SetSelection(s32 selection, int set) {
 // Reads slot 0 for the chassis (its base if extreme), using body for a one-car list and trim otherwise.
 u32 GetGarageSelectedColor(CarSlotList* slots) { return slots->GetSelColor(); }
 
-// The garage accepts an unlocked car or the two-button override
-// on the last key channel. A rejected choice plays the error sound.
+// Enter in the truck dialog: accepts an unlocked truck, else plays the error sound. Unused: (see top) the override,
+// pad button slots 5 (HOME) and 6 held: rjoy.cpp never sets slot 6, so a locked truck is never accepted.
 int ConfirmGarageCar(int) {
     int ok = GetButtonState(GetLastKeyChannel(), 5) && GetButtonState(GetLastKeyChannel(), 6);
     if (ok || gGarageCarPick->list->Unlocked(gGarageCarPick->sel)) {
@@ -577,7 +594,8 @@ int ConfirmGarageCar(int) {
     return 0;
 }
 
-// Picks a random car for the garage and shows it.
+// Unused: (see top) key 0x72 ('r') would come only from the debug keyboard, whose device reads are compiled out
+// (keybd.cpp); no pad key map makes it (joy.cpp). It would show one of entries 0 to count - 2, locked ones too.
 int PickRandomGarageCar(int) {
     s32 sel = RandomInt(1, gGarageCarPick->count - 1);
     CarSlotList* car_list = gGarageCarPick;
@@ -642,7 +660,7 @@ CarSlotList::CarSlotList(SessionScreen* list, s32* carClassOut, s32* car, StatPa
 
 
 // One car of the car unlock screen: shows entry index of list with the trophy sound, and starts the
-// "reveal_car" animation once its model has loaded. The prompts, and Enter, come 2 s after the model
+// "reveal_car" animation once its model has loaded. The prompts, and the Enter key, come 2 s after the model
 // loads, or 20 s after the screen opens.
 class UnlockScreen : public UICustomControl {
 public:
@@ -686,8 +704,8 @@ public:
         UIHideGroup(kUIGroupPrompts);
         revealed = 0;
     }
-    // Updates the unlock display for UICustom. The selection sets the car
-    // and message, and the reveal waits for the model to load.
+    // A new entry: trophy sound, model, name, title and message (CAR_UNLOCKED; an _E, EXTREME_UNLOCKED, in *color);
+    // the reveal waits for the model. The stats it sets have no widget in carunlock.lyt.
     virtual void Update(void) {
         if (index >= 0 && index < list->Count()) {
             if (index != shown) {
@@ -770,13 +788,14 @@ public:
     s32 shown;             // offset 0x190
     // Seconds left before Enter and the prompts, held at 2 while the model loads.
     f32 wait;              // offset 0x194
-    // 20 s from Enter, after which Enter and the prompts work even if the model has not loaded.
+    // 20 s from the Enter hook (each car's start), after which the Enter key and the prompts work, model loaded or not.
     f32 hold;              // offset 0x198
     // 1 once "reveal_car" has started.
     u8 revealed;           // offset 0x19C
 };
 
-// The car unlock screen: shows every car of `list` in turn ("carunlock.lyt").
+// The car unlock screen: shows every car of `list` in turn ("carunlock.lyt"). Career only: its one caller is
+// ShowUnlockedCarsBetweenPoints (evpath.cpp), from RunCareerPath and BrowseCareerEvent.
 void DisplayCarUnlockScreen(SessionScreen* list, u32* color) {
     LoadCarClassFile();
     CarStatsInit();
@@ -887,9 +906,9 @@ void SlotStrip::Update(void) {
 }
 
 
-// Car list input: Left/Right step through the cars (bumping an end plays the error cue); Up/Down switch between the car
-// and its extreme version once its slot has settled (its t is a whole number); a car whose extreme version the list
-// does not offer plays the error cue.
+// Car list input: Left/Right step through the cars, locked ones too (bumping an end plays the error cue); Up/Down
+// switch between the car and its _E (saved per truck) once its slot has settled (its t is a whole number); a car
+// whose _E the list does not offer plays the error cue.
 int CarPick::Key(int key) {
     s32 sel = this->sel;
     CarEntry* entry = &entries[sel];
@@ -945,7 +964,7 @@ static inline u32 PaintColor(CarEntry* entry, s32 color_index) {
     return ok ? entry->vehicle->colors[color_index] : (u32)-1;
 }
 
-// Scales `c` by the tint `t`, per channel.
+// Darkens `color` by `tint`: the two tints used here keep it (white, x 255 * 255 / 65536) or make it black.
 static inline u32 TintColor(u32 color, u32 tint) {
     int a = tint >> 24;
     int r = (tint >> 16) & 0xFF;
@@ -956,10 +975,10 @@ static inline u32 TintColor(u32 color, u32 tint) {
 }
 
 
-// Draws car slot `i`: its frame (greyed when locked), the two pulsing extreme stars, and the car icon painted
-// with its colour.
+// Draws car slot `i`: its frame (greyed when locked), for an open _E two stars above and below (full size at the eased
+// cursor, shrinking to half one slot away), and the car icon painted with its colour (black when locked).
 void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha) {
-    f32 s, pw;           // the star pulse and its width
+    f32 s, pw;           // the star scale and its width
     f32 v2, u2, v1, u1;  // the icon's texture rectangle
     CarEntry* entry = &entries[i];
     VehicleColor* paint = GetVehicleColor(entry->vehicle, 0);
@@ -1005,7 +1024,7 @@ void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alp
 }
 
 
-// SlotStrip::Draw requests pictures 0, 3 and 6 in order. Only picture 3 uses the paint color.
+// Draws pictures 0, 3 and 6 of caricona.art in order. Only picture 3 uses the paint color.
 void ColorPick::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha) {
     s32 paint_color = entries[i].value;
     DrawArtPictureRect(art, x, y, 0.0f, w, h, 0, -1);
@@ -1014,7 +1033,7 @@ void ColorPick::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha
     DrawArtPictureRect(art, x, y, 0.0f, w, h, 6, -1);
 }
 
-// ShowChangedColor sets body paint for index zero and trim otherwise, both in colour slot zero.
+// Writes paint index `color` to player slot 0's VehicleColor: body when `i` is 0, else trim (ShowChangedColor).
 static inline void SetVehicleColor(VehicleInfo* vehicle, int i, int color) {
     if (i == 0) {
         GetVehicleColor(vehicle, 0)->body = color;
@@ -1072,8 +1091,8 @@ int ColorPick::Key(int key) {
 }
 
 
-// Car list frame: sets locker to ui->tint == 0, marks slots whose car and entry are both extreme, animates all
-// slots, and shows group 2 only while the selected car is unlocked.
+// Each frame (truck and paint lists): sets locker to ui->tint == 0, aims each slot's flip at its _E (switched on and
+// offered), animates all slots, and shows the Continue prompt (group 2) only while the selected car is unlocked.
 void CarSlotList::Update(void) {
     int on;
     int i;
@@ -1096,7 +1115,8 @@ void CarSlotList::Update(void) {
 }
 
 
-// Draws the slot strip: the backdrop, each slot sliding/fading by its distance from the cursor, and the frame.
+// Draws the slot strip: the backdrop, each slot placed by its distance from the eased cursor and squashed by its
+// flip, and the frame.
 void SlotStrip::Draw(void) {
     f32 top = gScreenHeight / 2 - 24.0f;
     f32 w = (16.0f / 9.0f) * gScreenWidth / (4.0f / 3.0f);

@@ -1,8 +1,8 @@
 #ifndef GAME_PHYSDRIVER_H
 #define GAME_PHYSDRIVER_H
 
-// Existing physical-input driver records and interface, shared with their real controls-menu consumer.
-// Reconstructed member names; option flags match the boolean option API.
+// Physics drivers (physdriver.cpp): DriverInterface, the input slots playcar.cpp's replay Recorder reads each tick,
+// and PhysDriver, one local player's Wii Remote bindings and state. Member names are reconstructed.
 #include "game/common.h"
 #include "game/binding.h"
 
@@ -90,11 +90,11 @@ public:
     virtual void SetRumble(u8 on);
     virtual void PushTiltHistory(void);
     s32 player;     // offset 0x4: local player slot
-    s32 ch;         // offset 0x8: controller channel of that player (4 when none: InitializeLeagueData)
+    s32 ch;         // offset 0x8: controller channel of that player, = the slot in play (4 when none: league.cpp)
     // Steer input, negative left: buttons ramp it within -1 to 1 and recentre it; an axis goes through the dead zone.
     f32 steer;      // offset 0xC
     f32 steerAdd;   // offset 0x10: second steering input (steer2 buttons), added to steer by Steer()
-    // Brake input, 0 to 1: a digital button ramps it up at 12 x brkSpeed a second, down at 6 x; Brake() adds brakeAdd.
+    // Brake input, 0 to 1: a digital button adds 12 x brkSpeed a second less a 6 x bleed; Brake() adds brakeAdd.
     f32 brake;      // offset 0x14
     f32 brakeAdd;   // offset 0x18: second brake input (braking2 binding), added to brake
     f32 clutchInput;  // offset 0x1C: clutch pedal 0 to 1; ClutchEngagement is 1 when it is nearly 0
@@ -103,6 +103,9 @@ public:
     f32 throttleAdd;  // offset 0x24: second throttle input (throttle2 binding), added to throttle
     // EBrake returns the raw sample, initially zero. The default e_brake binding is empty.
     f32 eBrakeInput;        // offset 0x28
+    // Wii Remote steering: the axis is rjoy.cpp's CalculateSteerResponse(-2 x KPAD acc.z, in g). This dead zone, 0.05
+    // (Init, and ResetControls' steer_dead_spot), and steerOver 0.1 (Init) start it above 0.043 of the axis (0.064 g of
+    // acc.z) and make it full from 0.913 (0.46 g).
     f32 steerDead;    // offset 0x2C: dead zone, option steer_dead_spot
     f32 steerOver;    // offset 0x30: overshoot (full output reached early), option steer_overshoot
     f32 steerSpeed;   // offset 0x34: how fast keys move the steering, option steer_speed
@@ -114,16 +117,16 @@ public:
     f32 brkDead;      // offset 0x44: brake dead zone, option brake_dead_spot
     // Brake axis overshoot, 0.1 from ResetControls. No effect: Button 2 is digital and braking2 is unbound.
     f32 brkOver;      // offset 0x48
-    // Digital brake ramp rate: 2 from Init (option "brake_speed" may change it, min 0.02); up 12x, down 6x a second.
+    // Digital brake ramp rate: 2 from Init (option "brake_speed", left at that; min 0.02); net 6x up and down a second.
     f32 brkSpeed;     // offset 0x4C
     s32 gear;       // offset 0x50: selected gear, -1 reverse, 0 when no gear is selected
     s32 maxGear;    // offset 0x54: highest gear the car has (SetMaxGear)
-    // Either horn binding can set this. Fewer than 40 frames since pause forces it off.
+    // Boost: either horn binding can set this. Fewer than 40 ticks since a pause or race reset force it off.
     u8 hornHeld;         // offset 0x58
     u8 shiftHeld;         // offset 0x59: a shift button is down, so one press changes one gear
     // Ordinary shifting samples either reverse button, both unbound by default. Free shift leaves this flag alone.
     u8 reverseHeld;         // offset 0x5A
-    // Help returns the last held state. The first 40 frames after a pause suppress the horn but leave help alone.
+    // Help returns the last held state. The horn's pause guard (39 ticks after a pause or race reset) leaves it alone.
     u8 helpHeld;         // offset 0x5B
     u8 force_feedback_enabled;         // offset 0x5C: 0 until Init, then 1; gates UpdateRumbleEffects
     // New press of the primary throttle binding. The secondary throttle and SetThrottle do not set this flag.
@@ -138,11 +141,12 @@ public:
     u8 pad69[0x6C - 0x69];
     // steer_left binding. A press decreases steer on the digital path. The axis path subtracts left from right.
     DButton steerLeftButton;    // offset 0x6C
-    // Joy Right axis. Steering takes right minus left. The button ramp is unused with the shipped bindings.
+    // Joy Right axis: rjoy's steering value x (from KPAD acc.z), + to the right. Steering takes right minus left. The
+    // button ramp is unused with the shipped bindings.
     DButton steerRightButton;    // offset 0x7C
-    // Primary throttle binding. The digital fallback can drive throttle while the press test still uses this one.
+    // Button 1 (the remote's 2). The digital fallback can drive throttle while the press test still uses this one.
     DButton throttleButton;    // offset 0x8C
-    // Button 2 in the US game. IsDigitalBrake tests this binding or gamePad. The fallback binding is empty.
+    // Button 2 (the remote's 1) in the US game. IsDigitalBrake tests this binding or gamePad. The fallback is empty.
     DButton brakingButton;    // offset 0x9C
     // The e_brake binding starts empty. If bound, it supplies an axis value without the 0.2 held-button threshold.
     DButton eBrakeButton;    // offset 0xAC
@@ -158,7 +162,7 @@ public:
     DButton reverseButton;    // offset 0xFC
     // Unbound fallback for ordinary reverse. Free shift uses its own reverse binding.
     DButton altReverseButton;   // offset 0x10C
-    // First horn control tested. Even a held horn is suppressed for the first 40 frames after a pause.
+    // First horn control tested: POV Any (any +Control Pad direction). Off for 39 ticks after a pause or race reset.
     DButton hornButton;   // offset 0x11C
     // The standard preset leaves horn2 empty. It shares the pause guard and is checked only if the first horn is up.
     DButton horn2Button;   // offset 0x12C
@@ -168,7 +172,7 @@ public:
     DButton downshiftButton;   // offset 0x14C
     // No shipped clutch binding. Update would ramp a digital input up at 10 per second and down at 5.
     DButton clutchButton;   // offset 0x15C
-    // The help option is sampled as a held button. The player car detects the new press from successive samples.
+    // Help, Button 5 (A), sampled as a held button. The player car detects the new press from successive samples.
     DButton helpButton;   // offset 0x16C
     // The unbound airlift control is still polled. The player never enables the arena respawn check.
     DButton airliftButton;   // offset 0x17C
@@ -176,17 +180,18 @@ public:
     DButton steer2LeftButton;   // offset 0x18C
     // Unbound by default. Adds the step the left control subtracts before clamping secondary steering to [-1, 1].
     DButton steer2RightButton;   // offset 0x19C
-    // Unbound by default. The left sample reduces the look target before filtering. ReadControls ignores Look's result.
+    // Unbound by default. The left sample reduces the look target before filtering. playcar's ReadControls ignores
+    // Look's result.
     DButton lookLeftButton;   // offset 0x1AC
     // Unbound positive side of the look axis. The filtered target moves lookInput by at most four times dt per update.
     DButton lookRightButton;   // offset 0x1BC
     // Sampled first for rear view. Mirror control can force it on. Both bindings start empty.
     DButton lookBackButton;   // offset 0x1CC
-    // Six forward gear bindings. The last pressed slot found wins, then a pressed reverse binding overrides it.
+    // Unused (free shift is never on): six forward gear bindings; the last pressed slot found wins, then freeRev.
     DButton freeG[6];  // offset 0x1DC
-    // Defaults to POV Right. Reverse overrides the forward buttons only in free shift, which defaults off.
+    // Unused (free shift is never on). Defaults to POV Right; it would override the forward gear buttons.
     DButton freeRev;   // offset 0x23C
-    // A new view press posts event (0, 0) after mirror control and before the direction buttons.
+    // Button 4 (Minus). A new press posts event (0, 0) after mirror control and before the directions; no effect.
     DButton viewButton;   // offset 0x24C
     // Unbound by default. A new race_info press posts (2, 0) first and later presses can replace that ID.
     DButton raceInfoButton;   // offset 0x25C
@@ -194,7 +199,8 @@ public:
     DButton carInfoButton;   // offset 0x26C
     // Holding mirror_control forces the rear view input. A new press also posts player button event 3.
     DButton mirrorControlButton;   // offset 0x27C
-    // The pitch_up axis is subtracted from pitch_down. Equal readings cancel before the driver reports pitch.
+    // Joy Down: rjoy's tilt value y = -4 / (3 pi) x rjoy's angle (rad, -atan2(acc.x, -acc.y)), clamped to -1..1;
+    // + when the far end tips back (measured). It is subtracted from pitch_down, so pitch is -y, -1 to 1.
     DButton pitchUpButton;   // offset 0x28C
     // Starts with Joy Up in the default bindings. Pitch reports pitch_down minus pitch_up.
     DButton pitchDownButton;   // offset 0x29C
@@ -202,13 +208,13 @@ public:
     DButton rollLeftButton;   // offset 0x2AC
     // ResetAllControls clears JB Right. Roll reports right minus left before the car applies its direction sign.
     DButton rollRightButton;   // offset 0x2BC
-    // Four directional bindings from sel_up, sel_down, sel_left and sel_right. Init assigns all four to pad c.
+    // Four directional bindings from sel_up, sel_down, sel_left and sel_right (POV). Init assigns all four to pad c.
     DButton dpad[4];  // offset 0x2CC
     f32 rumA[3];    // offset 0x30C: rumble set by SetRumbleA; UpdateRumbleEffects passes it to an empty stub
     f32 rumB[3];    // offset 0x318: rumble set by SetRumbleB; UpdateRumbleEffects passes it to an empty stub
     f32 rumC[2];    // offset 0x324: Wii Remote rumble set by SetRumbleC; only the first value reaches the motor
     f32 lookInput;       // offset 0x32C: look left/right axis, eased toward its target; nothing uses Look()'s value
-    // Pitch down minus pitch up. The recorder maps the signed range to a byte and the car receives the signed command.
+    // Pitch down minus pitch up; < 0 = nose up. The recorder maps it to a byte and the car receives the signed command.
     f32 pitchInput;       // offset 0x330
     // Right minus left. Empty bindings give zero, recorded as byte 128 and decoded near +1/255 before mirror reversal.
     f32 rollInput;       // offset 0x334
@@ -218,7 +224,8 @@ public:
     // Creating a controller driver clears this float. No input calculation reads it.
     f32 f33C;       // offset 0x33C
     bool gamePad;     // offset 0x340: option game_pad; steering, throttle and brake use the digital ramps
-    bool freeShift;   // offset 0x341: option free_shift; gears come from the freeG buttons directly
+    // Unused: option free_shift, never set (Init writes 0, no other writer); on, gears would come from freeG/freeRev.
+    bool freeShift;   // offset 0x341
     bool steering_gain_boost;        // offset 0x342: pad flag 8: linear steering times 1.5; never set (no pad has it)
     bool linear_steering;        // offset 0x343: input kind 4 or pad flag 2 or 8; skips the curve. Never set
     // Set even if reading the pad fails. Axis steering then uses dead zone and overshoot without the two curves.
@@ -228,7 +235,9 @@ public:
     u8 pad347;
     s32 driving_option_section;       // offset 0x348: PLAYER_CAREER (16) with rivals, never on; else PLAYER0 + player
     s32 option_section;       // offset 0x34C: this controller's section, CONTROL + the channel it was built with
-    u8 rumble;      // offset 0x350: rumble allowed (SetRumble); off stops the motor
+    // Rumble allowed (SetRumble). playcar's ReadControls sets it each tick: on only while recording (not in a replay),
+    // not frozen, the tutorial challenge list closed and no damage; off (also while the AI drives) stops the motor.
+    u8 rumble;      // offset 0x350
 };
 
 int ResetPhysDrivers(void);

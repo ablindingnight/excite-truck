@@ -1,7 +1,19 @@
-// Physics driver input: the per-player DriverInterface objects that turn controller
-// input (dead spots, overshoot, smoothing) into steering/throttle/brake for the physics, plus rumble and
-// the button event messages.
-// Talks to: rjoy, joy, inputbind, options, playcar, phystask.
+// Physics drivers: each local player's Wii Remote, read once a physics tick (1/59.94 s) into the truck's controls; AI
+// trucks don't use them (aidriver.cpp). playcar's replay Recorder makes one PhysDriver per local player (slot 0, and 1
+// in Versus; slot i reads remote channel i, league.cpp) and reads it later in the same tick. physics.cpp clears them at
+// race start and deletes them at race end; retries and replays keep them. No mode tests here; replays drive from the
+// recording. Bindings: controls.cpp's "NES Grip" set (remote held sideways), reset at boot, never changed in play.
+// Steer: turn the remote (KPAD acc.z; "turn right = steer right", measured), -1 left to +1 right, none under 0.064 g,
+// full from 0.46 g (worked out at steerDead, physdriver.h). Throttle: the remote's 2 (binding "Button 1"), 0 to 1 in 12
+// ticks, back in 8. Brake: its 1 ("Button 2"), full in 4 ticks, off in 5. Boost ("horn": any +Control Pad direction):
+// off for 39 ticks after a pause or a race reset (start, restart, replay). Help (respawn): A. Pitch: rjoy's tilt angle,
+// no dead zone, negative = nose up ("tip the far end back", measured). Rumble: one tick late, the remote gets 0.4 x
+// playcar's first SetRumbleC value (push, stall); sets A and B go to empty stubs. Paused ticks only stop it.
+// Dead in the US game: PhysDriverUpdate's body (flag set before any race frame); the digital steering, analog pedal,
+// curve, smoothing, game_pad and has_pedals paths (axis and button bindings, Wii Remote flag always 1, options never
+// set); every unbound control (second inputs, clutch, e-brake, reverse, gears, look, look back, mirror, roll, airlift,
+// car and race info); 5 of the 6 ff_ values; the tilt history (never read); the button events' effects (Buttons).
+// Talks to: playcar, rjoy, joy, inputbind, options, controls, league, phystask, physics, cammgr.
 #include "game/cammgr.h"
 #include "game/mem.h"
 #include <stdio.h>
@@ -57,7 +69,9 @@ f32 ApplyDeadzoneAndOvershoot(f32 x, f32 dead, f32 over) {
     return -t;
 }
 
-// Forget all drivers (the pointers are cleared, not freed) and set the input up again.
+// Forget all drivers (the pointers are cleared, not freed) and set the input up again. BeginPhysicsInit calls it at
+// race start (FreePhysDrivers deleted the last race's); playcar's Recorder then makes new ones. Retries and replays
+// keep them; playcar's truck reset sets their gear and throttle (PlayerDriver::Reset, Connect) and stops the rumble.
 int ResetPhysDrivers(void) {
     gPhysDriversReady = true;
     gDriverInputInitialized = false;
@@ -83,12 +97,11 @@ void FreePhysDrivers(void) {
 
 inline void UpdateRumbleEffects(PhysDriver* driver);
 
-// Per-frame read of one player's controls. Digital bindings ramp a value (steering at a net 2.5 * steerSpeed per
-// second,
-// throttle 6 * thrSpeed up and 1.5 times that down, brake gaining 12 * brkSpeed while pressed minus a 6 * brkSpeed
-// bleed that
-// always applies); analog axes go
-// through the dead zone and overshoot instead.
+// One tick's read of this player's remote (UpdatePhysDrivers, unpaused ticks). Re-runs Init if the slot's controller
+// changed (never mid-race). Digital bindings ramp a value a second: steering 7.25 x steerSpeed while a side is held,
+// always recentring at 4.75 x; throttle up 6 x thrSpeed, down 9 x; brake up 12 x brkSpeed, always bleeding 6 x (net
+// 6 x). Axes go through the dead zone and overshoot (and the two curves, not on the Wii Remote). Then the other
+// controls and gears, and last the rumble playcar set on the tick before.
 inline void PhysDriver::Update(f32 dt) {
     u8 dthr;
     u8 dbrk;
@@ -323,7 +336,10 @@ if (gamePad || dbrk || IsDigitalBinding(bb)) {
     UpdateRumbleEffects(this);
 }
 
-// Read this controller's options (with the defaults set here), bind the buttons, and set up force feedback.
+// Read this controller's options, bind the buttons, and set up force feedback. A default set here counts only when its
+// option is missing: ResetControls (controls.cpp) writes steer_dead_spot 0.05, nonlinear_steering 1.0,
+// throttle_overshoot 0.35, brake_overshoot 0.1 and digital_throttle/braking false at boot, and those win. The
+// constructor's tuning values are overwritten here (its nonlin 1.0 is only that option's default).
 inline void PhysDriver::Init(void) {
     int k;
     bool pedals;
@@ -482,6 +498,8 @@ inline void PhysDriver::Init(void) {
 
 // Pass the stored rumble values on while the race runs and rumble is on (most scaled by the torque gain); otherwise
 // stop the motor. Sets A and B go to empty stubs; only set C drives the Wii Remote, and its second value is unused.
+// Set C's first value is playcar's 0.033 x |CarBody::push| (m/s^2) + min(1, 10 x stallTime); the motor runs in about
+// that share (times 0.4) of rjoy.cpp's motor updates (UpdateRumbleMotor's PWM, with its 5 s cut-off).
 inline void UpdateRumbleEffects(PhysDriver* driver) {
     f32 k = gForceFeedbackTorqueGain;
     if (!IsPhysicsPaused() && !IsPhysicsPacketPlayback() && !IsInterludePlaying() && driver->force_feedback_enabled &&
@@ -518,7 +536,8 @@ int PhysDriver::IsDigitalSteer(void) {
     return gamePad || IsDigitalBinding(&steerLeftButton) || IsDigitalBinding(&steerRightButton);
 }
 
-// Update every driver each frame; while paused or in playback, zero their rumble values and stop the motors instead.
+// Each physics tick: read the four remotes and update every driver; on a paused tick (or in packet playback, never on)
+// read nothing, zero their rumble values and stop the motors instead.
 void UpdatePhysDrivers(f32 dt) {
     if (gDriverInputInitialized) {
         if (!IsPhysicsPaused() && !IsPhysicsPacketPlayback()) {
@@ -722,8 +741,10 @@ void PhysDriver::SetThrottle(f32 throttle_input) {
     throttle = throttle_input;
 }
 
-// Post one event per just-pressed button: 0 view, 1 car info, 2 race info, 3 mirror, 4 d-pad (with its direction
-// index). Only 0 and 4 are posted: car_info, race_info and mirror_control are never bound (controls.cpp).
+// Post one event per just-pressed button: 0 view, 1 car info, 2 race info, 3 mirror, 4 d-pad (first direction found).
+// Only 0 (Minus) and 4 are posted (the rest are never bound, controls.cpp), and neither changes anything: the race
+// camera table holds only mode 4 (gameloop.cpp), and every race overlay takes only type 1000 key events. Called each
+// unpaused tick by playcar's HybridDriver::UpdateControls (Recorder::Buttons), in replays too.
 void PhysDriver::Buttons(void) {
     if (IsBindingJustPressed(&raceInfoButton)) {
         PostPlayerButtonEvent(player, 2, 0);
@@ -753,14 +774,15 @@ void PhysDriver::SetRumble(u8 on) {
     }
 }
 
-// Feed the Wii Remote tilt history, except in camera mode 0x11.
+// Feed the Wii Remote tilt history, except in camera mode 0x11 (the blimp). No effect: nothing reads it (rjoy.cpp).
+// playcar's HybridDriver::UpdateControls calls it on unpaused ticks with a wheel down.
 void PhysDriver::PushTiltHistory(void) {
     if (ch >= 0 && GetCameraMode(player) != kCamBlimp) {
         PushRemoteTiltHistory(ch);
     }
 }
 
-// Returns the horn state used for boost, forced off while the frames-since-pause count is below 40.
+// Returns the horn state used for boost, forced off while the ticks-since-pause count is below 40.
 int PhysDriver::Horn(void) { return hornHeld; }
 
 // Reports a new press of the primary throttle binding on the last input update.
@@ -775,7 +797,7 @@ int PhysDriver::Reverse(void) { return reverseHeld; }
 // Returns the held help button state. The driver checks for a new press when deciding whether to respawn.
 int PhysDriver::Help(void) { return helpHeld; }
 
-// Returns the smoothed look input. Both axes default to unbound and the player update discards the result.
+// Returns the smoothed look input. Both axes default to unbound and playcar's ReadControls discards the result.
 f32 PhysDriver::Look(void) { return lookInput; }
 
 // Returns pitch-down input minus pitch-up input.
