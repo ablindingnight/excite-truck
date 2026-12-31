@@ -7,6 +7,7 @@
 // career, the challenge map, the roll call and the race menu fill one or pick from it.
 class SessionScreen {
 public:
+    // Leaves chassis storage to the derived list when a vehicle, paint or unlock screen discards it.
     virtual ~SessionScreen(void) {}
     virtual void Add(const char* name, int unlocked, int extreme) = 0;  // 0x0C
     virtual void SetTitle(int i, const char* title) = 0;  // 0x10, the unlock screen's heading for it

@@ -10,6 +10,7 @@ class PhobStatic : public CollVolume {
 public:
     PhobStatic(void);
     virtual void Init(BodyDesc* d);
+    // Unused draw-state hook. No physics message requests STAT, which reserves zero bytes and writes nothing.
     virtual void FillDrawState(u8* buf) {}
 };
 

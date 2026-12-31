@@ -7,6 +7,7 @@
 // starts it after the delay and resets it on Stop.
 class PathMover {
 public:
+    // Leaves the path group's client array for the derived destructor to free.
     virtual ~PathMover(void) {}
     virtual f32 Length(void) = 0;
     virtual f32 Time(void) = 0;

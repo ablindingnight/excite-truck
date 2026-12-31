@@ -19,8 +19,10 @@ public:
     // 0x1C: moves `car` to another racing line. orbit passes a second flag (crazy driving on/off) that
     // RacingLines ignores.
     virtual void Switch(int car, int on) = 0;
+    // Unused base reset. RacingLines overrides it to reset the center source before the racing source.
     virtual void Reset(void) {}                            // 0x20
     virtual void Assign(void) = 0;                         // 0x24
+    // Does no further cleanup after RacingLines deletes both line sources.
     virtual ~PathSet(void) {}                              // 0x28
 };
 

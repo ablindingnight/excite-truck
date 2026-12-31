@@ -18,7 +18,9 @@ public:
     virtual void Reset(void);
     virtual void ChooseCamera(void);
     virtual void Draw(void);
+    // Unused key handler. Every event selects the arena overlay, and no arena master sets flag 4 to pass keys here.
     virtual int HandleKey(int player, u32 type, int key) { return 0; }
+    // Supplies the fixed name "RacingOverlay" for a query no game code makes.
     virtual const char* GetName(void) { return "RacingOverlay"; }
 
     void DrawTimerBox(f32 offScreen, const char* title, int showLaps, const char* label1, f32 time1,

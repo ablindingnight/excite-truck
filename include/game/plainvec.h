@@ -7,6 +7,7 @@
 
 // A ValVec3 built from three floats.
 struct ValV3 : RVec3 {
+    // Leaves coordinates unset for terrain corners and effect data. No shipped obstacle action builds a launch vector.
     ValV3(void) {}
     // Builds a ValV3 from the three supplied coordinates in x, y, z order.
     ValV3(f32 x_, f32 y_, f32 z_) {

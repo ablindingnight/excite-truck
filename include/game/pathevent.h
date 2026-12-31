@@ -5,6 +5,7 @@
 
 // Path event keyed by ID. The event list combines unlocks for repeated IDs.
 struct PathEvent {
+    // Compares only the event id, so a search can find the same event under a different bracket.
     bool operator==(s32 key) const { return id == key; }
     s32 id;               // offset 0x0
     // BuildPathEventList stores the bracket name for both Versus menus. Single Race uses EventFriendlyName instead.

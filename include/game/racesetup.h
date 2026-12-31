@@ -13,6 +13,7 @@ struct CarDefF {
 
 // One racer of the setup (0x78): who drives what.
 struct CarDef {
+    // Leaves the racer fields unset. The only local temporary is for a trailer branch no event type enables.
     CarDef(void) {}
     // Original slots start as computer or player. Trailers can replace or extend them. Controller swaps exchange types.
     s32 type;                 // offset 0x0

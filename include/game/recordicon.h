@@ -19,6 +19,7 @@ public:
         visible = 0;
         art = gArtGet("caricona.art");
     }
+    // Releases the icon art acquired at construction, leaving the screen's car icon table alone.
     virtual ~RecordIcon(void) { gArtForget(art); }
     virtual void Draw(void);
 

@@ -20,7 +20,9 @@ class PSys {
 public:
     PSys(int nPart, int nStick, int nAnchor, int nLink);
     ~PSys(void);
+    // Returns a read-only reference to particle i in the current position array without a bounds check.
     const RVec3& Pos(int i) const { return pos[i]; }
+    // Reports the current particle count for the output point list, independently of the allocated capacity.
     s32 Count(void) const { return nPart; }
     void Integrate(void);
     void ResetAccel(void);
@@ -85,7 +87,9 @@ public:
 
 class PSysObj : public PSys {
 public:
+    // Passes all four capacities to PSys, including the link count that only the descriptor factory supplies.
     PSysObj(int nPart, int nStick, int nAnchor, int nLink) : PSys(nPart, nStick, nAnchor, nLink) {}
+    // Leaves the shared particle and constraint storage to the PSys base destructor.
     ~PSysObj(void) {}
 };
 
@@ -102,7 +106,9 @@ struct PEdgeDesc {
 
 // A particle's initial position, mass and collision radius.
 struct PanelVert {
+    // Leaves position, mass and collision radius for the aerial or panel builder. No shipped fence uses this path.
     PanelVert(void) {}
+    // Copies the joint point, mass and collision radius. Both driver limb arrays pass 1 for mass and radius.
     PanelVert(const ValVec3& p, f32 m, f32 r) : pos(p), mass(m), collision_radius(r) {}
     RVec3 pos;  // Init takes this point as given. InitFromDesc transforms it by the owner first.
     f32 mass;  // For a link or stick, this mass weights the other end's correction when that end is free.

@@ -63,7 +63,9 @@ public:
     int Threshold(int grade) { return grades.GetThreshold(grade); }
     int EventId(void) { return event; }
     int Difficulty(void) { return difficulty; }
+    // Returns the passing grade index from the contest's grade table, which PassScore uses as a subscript.
     int Passing(void) { return grades.passing; }
+    // Looks up the score threshold for the passing grade, including -1 for a missing threshold.
     int PassScore(void) { return grades.GetThreshold(Passing()); }
     int TopGradeScore(void) { return topGradeScore; }
     int Passed(void);
@@ -90,12 +92,15 @@ public:
 // Its destructor clears it (Clear).
 class Bracket : public IBracket {
 public:
+    // Starts invalid. Validation sets valid, then clears it for a null node, low difficulty or no usable contest.
     Bracket(void) { valid = 0; }
     ~Bracket(void);
     const char* Id(void) { return id; }
     const char* Name(void) { return name; }
     int Difficulty(void) { return difficulty; }
+    // Counts the entries kept in the contest array after failed event loads are removed.
     int Count(void) { return contests.count; }
+    // Returns an interface pointer into the bracket's contest storage without checking i against the count.
     IContest* Get(int i) { return &contests.data[i]; }
     int Passed(void) { return passed; }
     int Open(void) { return open; }
@@ -123,10 +128,14 @@ public:
 // unloads it (Unload).
 class Path : public IPath {
 public:
+    // Starts with no value table. Both the career and challenge loaders later set the career flag to one.
     Path(void) : table(0) {}
     ~Path(void);
+    // Reports the number of brackets retained after validation, independent of whether they are unlocked.
     int Count(void) { return brackets.count; }
+    // Returns the address of bracket i in the path's fixed array without testing the index or unlock state.
     IBracket* Get(int i) { return &brackets.data[i]; }
+    // Returns one for loaded challenge paths too, so they enter the same results check as career paths.
     int IsCareer(void) { return career; }
     void LoadBrackets(const char* file, u8 is_career);
     void Unload(void);
@@ -175,10 +184,13 @@ int IsCareerComplete(void);
 const char* GetCareerCompletedChassis(void);
 int IsUnlockAll(void);
 
+// Unloads a path on destruction, clearing its brackets before freeing the table if one is present.
 inline Path::~Path(void) { Unload(); }
 
+// Invalidates the bracket's remaining contests, empties the list and drops its name on destruction.
 inline Bracket::~Bracket(void) { Clear(); }
 
+// Clears the contest's validity flag as each fixed storage slot is destroyed.
 inline Contest::~Contest(void) { Invalidate(); }
 
 // The paths of one save slot: 3 career paths and 2 challenge paths.

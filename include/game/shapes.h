@@ -56,6 +56,7 @@ public:
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void) { return radius; }
     virtual void DrawDebug(void);
+    // Leaves the sphere's owner and frame alone when the sphere or a derived shape is destroyed.
     virtual ~SphereShape(void) {}
     f32 Rad(void) const { return radius; }
     f32 radius;    // offset 0x24
@@ -145,6 +146,7 @@ public:
     virtual f32 Radius(void);
     virtual void SetSurface(int v);
     virtual void SetCarFrictionFlags(u32 v);
+    // Sets the last update frame to -1 so the next group update refreshes the spheres even within the same frame.
     virtual void InvalidatePosition(void) { last_update_frame = -1; }
     virtual void DrawDebug(void);
     void Update(void);
@@ -185,6 +187,7 @@ public:
     virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
     virtual f32 Radius(void);
     virtual void DrawDebug(void);
+    // Performs no extra cleanup of the tube's frame or owner when TubeShape is destroyed.
     virtual ~TubeBase(void) {}
     f32 Rad(void) const { return rad; }
     f32 Half(void) const { return half; }
@@ -196,8 +199,11 @@ public:
 class TubeShape : public TubeBase {
 public:
     TubeShape(StaticCollObject* obj, u32 swap);  // from file data, byte-swapped when `swap`
+    // Uses h as half length for hinged chunks and box edges. Shipped tables omit tube, do_tube and post.
     TubeShape(CollVolume* o, const ValMatrix* m, f32 k, f32 s, f32 r, f32 h) : TubeBase(o, m, k, s, r, h) {}
+    // Unused so_tube builder. Its caller passes stiffness 50000 and skin 1 for a tube with no owner or frame.
     TubeShape(f32 k, f32 s, f32 r, f32 h) : TubeBase(k, s, r, h) {}
+    // Builds a tree tube with stiffness 50000, skin 0.2, scaled radius and half height, and no owner or frame.
     TubeShape(f32 k, f32 r, f32 h) : TubeBase(k, r, h) {}
     virtual void Collide(CollShape* other);
     virtual void CollideGround(void);
@@ -263,12 +269,14 @@ public:
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void) { return radius; }
     virtual void DrawDebug(void);
+    // Leaves the box's frame and owner untouched when a box or its oriented variant is destroyed.
     virtual ~BoxShape(void) {}
     virtual const ValMatrix* GetFrame(void) const;  // the frame it collides in
     f32 HalfX(void) const { return half.x; }
     f32 HalfY(void) const { return half.y; }
     f32 HalfZ(void) const { return half.z; }
     f32 Rad(void) const { return radius; }
+    // Builds a vector of the three local half extents for particle pushes without applying the box frame.
     RVec3 HalfSize(void) const { return RVec3(HalfX(), HalfY(), HalfZ()); }
     RVec3 GetPosition(void);
     RVec3 half;  // offset 0x24
@@ -318,6 +326,7 @@ public:
     virtual void Collide(CollShape* other);
     virtual void CollideGround(void);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
+    // Returns the cross-section radius alone. The static ring paths never call this through a volume.
     virtual f32 Radius(void) { return ring; }
     virtual void DrawDebug(void);
     // Radius to the center of the ring's cross section. Collision compares it with the sphere's radial distance.
@@ -399,9 +408,12 @@ class StaticCollObject : public SurfBody {
 public:
     StaticCollObject(bool swap, u8* vol);  // from file data; its volume is built in place at vol
     StaticCollObject(u32 a, u32 b, CollShape* s, const ValMatrix* f, ValueNode* node);  // trackobj's solid objects
+    // Does not delete the shape. FreeSolTable removes the static object and deletes the shape first.
     virtual ~StaticCollObject(void) {}
+    // Returns the parameter node, null for file objects. The only query is in an unused surface-change event.
     virtual ValueNode* Desc(void) { return node; }
     virtual const char* DynoName(void);
+    // Unused position query. Exposes the static object's own pose origin by writable pointer.
     virtual RVec3* Position(void) { return &pose.pos; }
     virtual int IsEnabled(void) { return enabled; }
     // Posts physics event 0xC with the object id and new setting only when enabled changes, then stores it.

@@ -48,6 +48,7 @@ public:
     virtual void Buttons(void);          // 0x74
     virtual void SetRumble(u8 on);       // 0x78
     virtual void PushTiltHistory(void);  // 0x7C
+    // Does no input or rumble cleanup when a physical driver is destroyed.
     virtual ~DriverInterface(void) {}    // 0x80
 };
 

@@ -7,6 +7,7 @@
 // A constructed four-component value (animation keys and world/body solver records).
 // The default and three-component constructors leave w unspecified.
 struct RVec4 : ValVec4 {
+    // Leaves all lanes unset. CalcMList, unused without track.grf, fills only x, y and z for an empty debug draw.
     RVec4(void) {}
     // Sets x, y and z, leaving w unwritten. Both uses feed only the empty DebugDrawMListBox.
     RVec4(f32 a, f32 b, f32 c) {

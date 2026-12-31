@@ -38,15 +38,21 @@ public:
     RigidBody(void);
     virtual void Init(BodyDesc* d);
     virtual void Reset(void);
+    // Unused volume hook between PostRace and Update. Makes no change to the rigid body.
     virtual void vf18(void) {}
     virtual void Update(void);
+    // Reports 32 bytes without inspecting the packet. No caller uses this size query in the dormant replay path.
     virtual s32 GetPacketSize(const RPacket* p) { return 0x20; }
     virtual void ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb);
     virtual s32 FillPacket(RPacket* packet);
+    // Classifies every rigid body as rigid, even if the separate activity check fails.
     virtual int IsRigidBody(void) { return 1; }
+    // Returns this body to the physics loop so it can clear the pending impulse count.
     virtual RigidBody* GetRigidBody(void) { return this; }
     virtual void OnHit(const RVec3* applied_force, const RVec3* at, int kind, void* c);  // 0x48
+    // Ignores a single impulse notification, whether it arrives directly or through the body's shape.
     virtual void OnImpulse(const RVec3* v, const RVec3* at, int kind, void* c, void* by) {}  // 0x4C
+    // Leaves the accumulated force and torque impulses untouched before the update clears them.
     virtual void OnImpulses(RVec3* f, RVec3* t) {}  // 0x50
     void ResetState(void);
     void SetMass(f32 mass_lb, f32 ix, f32 iy, f32 iz);

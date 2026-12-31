@@ -84,6 +84,7 @@ public:
     int Compare(Pair* pair, Pair* other_pair);
     void Sort(Pair** list, PairCmp cmp, int k);
 
+    // Locates a car record by advancing i byte strides through recs before casting the result to CarRec.
     CarRec* Rec(int i) { return (CarRec*)(recs + i * stride); }
 
     s32 count;    // offset 0x0

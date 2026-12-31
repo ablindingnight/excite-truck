@@ -17,6 +17,7 @@ struct PhobNode {
 };
 
 struct PhobCell {
+    // Starts each grid cell and the separate large-object list with a null head.
     PhobCell(void) { head = 0; }
     PhobNode* head;  // offset 0x0
 };
@@ -27,6 +28,7 @@ struct PhobIter {
     PhobNode* nd;  // Restarts at each cell's head and walks next. PushNearbyBodies reads phob straight from this node.
     PhobCell** w;  // Points into the array from FindCellNeighbors. Advance once per cell, even if its head is null.
 
+    // Points the iterator at the supplied cell list with no node or collision volume selected yet.
     PhobIter(PhobCell** cells) : p(0), nd(0), w(cells) {}
 };
 
