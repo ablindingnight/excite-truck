@@ -124,6 +124,7 @@ const DiffLevel gDifficultyLevels[3] = {
     {"hard", "Hard", "hard_difficulty"},
 };
 
+// Returns the indexed Easy, Medium or Hard record without checking bounds. Construction uses its node name.
 const DiffLevel* GetDiffLevel(int level) { return &gDifficultyLevels[level]; }
 
 // The index of the level called easy, medium or hard (ignoring case); any other name is a fatal error.
@@ -137,6 +138,7 @@ int FindDifficultyLevelIndex(const char* name) {
     return 0;
 }
 
+// Matches one of three difficulty names ignoring case and returns its index. A miss calls GamePanic.
 int GetDifficultyLevelIndex(const char* name) { return FindDifficultyLevelIndex(name); }
 
 // Makes the current difficulty from the level and event of the world's race options.
@@ -147,11 +149,13 @@ void InitializeDifficulty(void) {
     gCurrentDifficulty = new ("difficulty") Difficulty(race_opts->difficulty, race_opts->event);
 }
 
+// Returns the active difficulty's numeric level copied from race options, without doing a name lookup.
 int GetDifficultyLevel(void) { return gCurrentDifficulty->level; }
 
 // The current difficulty's value for key as a number.
 f32 GetDifficultyFloat(const char* key) { return atof(gCurrentDifficulty->Get(key)); }
 
+// Tries excite_, zone_ or fs_ where applicable, then the plain key. Each tries event before level. A miss panics.
 const char* GetDifficultyTuningString(const char* key) { return gCurrentDifficulty->Get(key); }
 
 // The current difficulty's value for key as a flag: true for "yes" or "true", ignoring case.

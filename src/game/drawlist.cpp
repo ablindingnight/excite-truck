@@ -16,8 +16,10 @@ s32 gDrawListCount;
 
 #include "game/drawable.h"
 
+// Appends a car notification receiver to the 16-slot list without a capacity check. Initialization visits it in order.
 Drawable::Drawable(void) { gDrawList[gDrawListCount++] = this; }
 
+// Pops and clears the last registration without searching for this object. Destruction must follow reverse order.
 Drawable::~Drawable(void) { gDrawList[--gDrawListCount] = 0; }
 
 // Sends the new car's index to each drawable in forward list order.

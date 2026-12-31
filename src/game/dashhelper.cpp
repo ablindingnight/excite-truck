@@ -266,6 +266,7 @@ static inline DashRow* AddRow(DashRowList* list) { return &list->rows[list->coun
 // Unused with both side lists empty. For row type 0, setup picks picture 0 for one player and 3 otherwise.
 int GetDashRowPart(int type) { return gDashRowTypes[type].part; }
 
+// Unused secondary picture lookup. Neither side gets rows and the width queries would discard the result.
 int GetDashRowPart2(int type) { return gDashRowTypes[type].part2; }
 
 // Draws a bar: for a type 9 row with c above 0, a glow (alpha 2.55 * c) behind it; then a white bar b percent of the
@@ -655,6 +656,7 @@ void FreeDashText(void) {
     gDashTextFont = 0;
 }
 
+// Loads hlparrow.mod at dashboard setup. Its handle is unloaded later but never used to draw an arrow.
 void LoadDashArrowModel(const char* name) { gHelpArrowModel = mrModelLoad(name, 0, 0); }
 
 // Releases the help arrow model reference and sets the handle to -1. No drawing code uses this handle.
@@ -724,6 +726,7 @@ void FreeDashArtFonts(void) {
     }
 }
 
+// Loads uielems.art for the unused Continue background. Its two sprite calls would use pictures 4 and 5.
 void LoadDashUIElemsArt(const char* name) { gDashUIElemsArt = gArtGet(name); }
 
 // Frees the UI elements art.
@@ -734,6 +737,7 @@ void FreeDashUIElemsArt(void) {
     }
 }
 
+// Loads replayxb.art. Right rows stay empty and the separate Continue background that reads its height is unused.
 void LoadReplayButtonArt(const char* name) { gReplayButtonArt = gArtGet(name); }
 
 // Frees the replay button art.
@@ -744,6 +748,7 @@ void FreeReplayButtonArt(void) {
     }
 }
 
+// Loads nicebox.art at dashboard setup and releases it on teardown. Neither nine-slice caller runs in play.
 void LoadNiceBoxArt(const char* name) { gNiceBoxArt = gArtGet(name); }
 
 // Frees the nice box art.
@@ -807,8 +812,10 @@ void DrawGoText(void) {
 }
 
 
+// Maps arc X from -1 through 1 to a clamped horizontal texture fraction for the inner and outer vertices.
 static inline f32 ArcU(f32 c) { return Clamp01((c - -1.0f) / 2.0f); }
 
+// Flips arc Y into a clamped vertical texture fraction, mapping +1 to zero and -1 to one.
 static inline f32 ArcV(f32 s) { return Clamp01((s - 1.0f) / -2.0f); }
 
 // Stripped from ET; only its constants remain.
@@ -867,6 +874,7 @@ void FreeDashHelper(void) {
     FreeNiceBoxArt();
 }
 
+// Shows numbers for (0.01, 3] seconds to green and GO for (-1.5, 0.01]. Cues play on changes to a number or GO.
 void UpdateDashHelper(void) { DrawGoText(); }
 
 // Draws the continue button's background: a square piece (part 4) the height of the replay button art times scale,
@@ -1008,6 +1016,7 @@ void DrawPlayerMessageBox(const char* text, int player) {
     DrawFormattedString(scale, -1, kJustCenter | kJustTop, cx, y, text);
 }
 
+// Unused impaired-car message. Would wrap center rows as type 13 and ignore the player argument.
 void ShowMessageText(const char* text, int) { WrapAndAddTextRows(text, 13); }
 
 // Draws the text on a dark box sized for text size 16, with x and y as in a 640 by 480 screen; the text itself is drawn
@@ -1032,10 +1041,13 @@ f32 CalculateDashTextWidth(const char* text, f32 scale) {
     return 11.0f / 15.0f * (scale * CalculateTextWidth(gDashTextFont, text, 1.0f));
 }
 
+// Unused mode 21 hover test. Returns eleven fifteenths of the scaled dashboard font height.
 f32 GetDashTextHeight(f32 scale) { return 11.0f / 15.0f * (scale * GetGTextFontHeight(gDashTextFont)); }
 
+// Unused physics debug text. Would scale size 16 by the font height over the dashboard line height for its box.
 int ScaleDashTextSize(int size) { return size * GetGTextFontHeight(gDashTextFont) / gDashTextHeight; }
 
+// Unused debug text scale. Its caller passes the dashboard line height itself, giving a scale of one.
 f32 GetTextScaleForSize(int size) { return (f32)size / (f32)gDashTextHeight; }
 
 // Draws a rectangle of one color.
@@ -1056,8 +1068,10 @@ void DrawGradientRectangle(f32 x, f32 y, f32 w, f32 h, u32 color0, u32 color1) {
     mrDrawIndexedColorTriangles(vertices, 4, idx, 6);
 }
 
+// Begins a world draw with texture -1 for one solid rectangle. The queued rectangle path stays empty.
 void BeginDashTexDraw(void) { BeginTexturedDrawWorld(-1); }
 
+// Ends the solid rectangle draw after one quad. The unused batch path would end once before clearing the count.
 void EndDashTexDraw(void) { EndTexturedDraw(); }
 
 // Queues a rectangle to draw later (up to 256 are kept; more are ignored).
@@ -1223,6 +1237,7 @@ void DrawPlayerDashRows(int player) {
     DrawCenterTextRows(player);
 }
 
+// Unused nine-slice draw. The tutorial popup supplies its own draw callback and mode 21 never runs.
 void DrawNiceBox(u32 color, f32 x, f32 y, f32 w, f32 h) { DrawNineSliceBox(color, x, y, w, h, gNiceBoxArt); }
 
 // Draws a nine-slice box in color from the art's pictures 0 to 8, (x, y) its top left and w by h: corners 0 to 3 at
@@ -1436,30 +1451,43 @@ void SetScreenViewports(int n) {
     gScreenViewportsSet = 1;
 }
 
+// Returns the inset top of a player view. Side rows stay empty, the score is hidden and center rows go unfilled.
 f32 GetPlayerViewTop(int player) { return gPlayerViewLayouts[player].top; }
 
+// Unused left-row anchor. No shipped overlay flags supply the rows that would read this inset player edge.
 f32 GetPlayerViewLeft(int player) { return gPlayerViewLayouts[player].left; }
 
+// Unused player right edge. Right rows stay empty and the score switch stays off.
 f32 GetPlayerViewRight(int player) { return gPlayerViewLayouts[player].right; }
 
+// Returns the view's horizontal midpoint. The prompt, warning and center-row paths that reference it are unused.
 f32 GetPlayerViewCenterX(int player) { return gPlayerViewLayouts[player].centerX; }
 
+// Unused view midpoint for player message boxes and split-screen center text. Neither path receives a message.
 f32 GetPlayerViewCenterY(int player) { return gPlayerViewLayouts[player].centerY; }
 
+// Unused full-screen left edge. Neither side gets rows and no shipped event selects the fallback times page.
 f32 GetScreenLeft(void) { return gDashScreenBox.left; }
 
+// Unused closure prompt. Would place Continue 132 units inside the full dashboard's right edge.
 f32 GetDashScreenRight(void) { return gDashScreenBox.right; }
 
+// Unused inset top edge. The interlude would put its title here, but the physics flag that starts it stays clear.
 f32 GetDashScreenTop(void) { return gDashScreenBox.top; }
 
+// Unused inset bottom edge. The interlude would center the strip 13 units above it and the caption 15 units above it.
 f32 GetScreenBottom(void) { return gDashScreenBox.bottom; }
 
+// Averages the inset left and right edges. Results discards the value and neither interlude nor center text runs.
 f32 GetCenterX(void) { return (gDashScreenBox.left + gDashScreenBox.right) / 2; }
 
+// Averages the dashboard top and bottom. Results ignores the value and no center rows use the whole-screen branch.
 f32 GetScreenCenterY(void) { return (gDashScreenBox.top + gDashScreenBox.bottom) / 2; }
 
+// Unused timer slide margin. No shipped arena sets mask 0x40 to update the lap panel.
 f32 GetPlayerViewRightMargin(int player) { return gPlayerViewMargins[player].right; }
 
+// Unused side-row alignment. Both lists stay empty, so neither compares the top margin with its first picture height.
 f32 GetPlayerViewTopMargin(int player) { return gPlayerViewMargins[player].top; }
 
 // The width of the widest of the digits 0 to 9 in the dashboard text font (times 0.7333), kept in gDashDigitWidth,
@@ -1477,6 +1505,7 @@ f32 GetMaxDigitWidth(void) {
     return max;
 }
 
+// Creates the shared dashboard sound player with three press and three accept sound slots at race overlay setup.
 void CreateDashSoundPlayer(void) { gDashSoundPlayerPtr = new ("DashSoundPlayer") DashSoundPlayer; }
 
 // Deletes the dashboard sound player and clears its global pointer.
@@ -1505,6 +1534,7 @@ void PlayDashPressSound(void) { PlayDashSound(0); }
 // PlayDashPressSound).
 void PlayDashAcceptSound(void) { PlayDashSound(1); }
 
+// Applies effects_volume to each available press and accept sound on every volume panel update and save.
 void UpdateDashSoundVolume(void) { gDashSoundPlayerPtr->UpdateVolume(); }
 
 // Writes value with its ordinal suffix (FormatOrdinal) to out and returns out.

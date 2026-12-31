@@ -166,8 +166,10 @@ void drIdle(void) {
     OSEnableInterrupts();
 }
 
+// Treats every disc state except OK as active, including a pending reset request.
 int IsDiscErrorActive(void) { return gDiscState != kDiscOk; }
 
+// Tests for a reset latched on button release. This state lets mode zero restart even though it counts as an error.
 int IsResetRequested(void) { return gDiscState == kDiscResetRequested; }
 
 // Registers the DVD status callback for post-retrace updates and the power button callback with the OS.

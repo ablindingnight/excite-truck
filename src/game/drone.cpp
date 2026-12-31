@@ -86,6 +86,7 @@ struct HermitePathData {
 
     // The key at an index on a looping path. Callers add the count first, so that a step back from key 0 stays positive.
     HermiteKey* Loop(int i) { return &keys[i % count]; }
+    // Unused Hermite lookup. Mirrors the second span of keys, wraps later indices and uses -i for a negative index.
     HermiteKey* Ping(int i) { return PingK(keys, count, i); }
     // Returns &keys[i] when i is in 0..count - 1, or null otherwise.
     HermiteKey* Clamp(int i) {
@@ -202,10 +203,13 @@ template <class D, class E, int N> struct DronePools {
 
 template <class D, class P, class PL, int M> class DroneMan : public TrackInst {
 public:
+    // Unused drone manager. Starts with no occupied slots in the fixed array of 64 linear or 32 Hermite drones.
     DroneMan(void) : count(0) {}
+    // Unused manager destructor. Member destruction releases the pool singleton reference and destroys the drone array.
     virtual ~DroneMan(void) {}
     virtual void Update(MList* ctx);
     virtual int DrawPass(void);
+    // Unused drone draw slot. Ignores the scene argument and draws only the active drones in each pool.
     virtual void Draw(MList* ctx) { pools.Draw(); }
     void AddDrone(TObj* o, P* d);
 
@@ -243,6 +247,7 @@ public:
     virtual void Init(TObj* track_obj);
     virtual void Apply(void);
     virtual void Update(void);
+    // Unused Hermite path handler draws nothing. It would start drones at setup or when a timer drops below zero.
     virtual void Draw(TObj* list) {}
     void ReadEntry(HermiteEntry* e);
 
@@ -252,6 +257,7 @@ public:
 
 template <class MAN, class P> class DroneTMH : public TrackMod {
 public:
+    // Unused drone handler. Leaves the manager null until the first object is added to the scene.
     DroneTMH(void) { man = 0; }
     virtual ~DroneTMH(void);
     virtual void Swap(TObj* o);
@@ -274,14 +280,19 @@ template <> HermitePools* HermitePools::sInst = 0;
 
 
 
+// Unused GRAF factory for the linear path handler, which can register six paths with randomized starting timers.
 TrackMod* CreateLinearPathTMH(void) { return new ("LinearPathTMH") LinearPathTMH; }
 
+// Unused Linear Drone factory. It would create the handler and defer its 64-slot manager until Add.
 TrackMod* CreateLinearDroneTMH(void) { return new ("LinearDroneTMH") LinearDroneTMH; }
 
+// Unused GRAF factory. The Hermite path handler would start with four empty entry slots.
 TrackMod* CreateHermitePathTMH(void) { return new ("HermitePathTMH") HermitePathTMH; }
 
+// Unused Hermite drone factory. The first scene addition would allocate its 32-slot manager.
 TrackMod* CreateHermiteDroneTMH(void) { return new ("HermiteDroneTMH") HermiteDroneTMH; }
 
+// Unused linear drone destructor. Does not free the model handle or name borrowed from track data.
 LinearDrone::~LinearDrone(void) {}
 
 // DroneMan::AddDrone sets the name, model and identity frame here. The path
@@ -372,6 +383,7 @@ void LinearDrone::Advance(f32 dt) {
     PSVECCrossProduct(&frame.rot.z, &frame.rot.x, &frame.rot.y);
 }
 
+// Unused Hermite drone destructor. Adds no cleanup for the track model or borrowed path entry.
 HermiteDrone::~HermiteDrone(void) {}
 
 // Sets up a Hermite drone for AddDrone with its path name and model,
@@ -647,6 +659,7 @@ void LinearPathTMH::Update(void) {
 // Never called: graf draws only the Sky and Sun handlers (3 and 6).
 void LinearPathTMH::Draw(TObj* list) { DrawModels(list); }
 
+// Unused Hermite path handler starts with no entries. Init would fill four slots in order and panic on a fifth.
 HermitePathTMH::HermitePathTMH(void) { count = 0; }
 
 // On Wii, reverses the 16-byte name and byte-swaps each word in all 48 Hermite keys and the count.
@@ -714,6 +727,7 @@ void HermitePathTMH::ReadEntry(HermiteEntry* e) {
     }
 }
 
+// Unused Hermite path teardown. The four entries are inline and their path data belongs to the track.
 HermitePathTMH::~HermitePathTMH(void) {}
 
 // Moves the drone from its pool's inUse list (order kept) to unused; panics when the pool or the drone is not found.
@@ -776,6 +790,7 @@ template <class MAN, class P> void DroneTMH<MAN, P>::Draw(TObj* list) {
     }
 }
 
+// Unused drone update hook does nothing. The scene manager would skip frame times within FLT_EPSILON of zero.
 template <class MAN, class P> void DroneTMH<MAN, P>::Update(void) {}
 
 // Unused without track.grf. Leaves the drone object alone before Link would add it to a manager.

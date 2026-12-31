@@ -44,8 +44,10 @@ ValVec3* GetDriverHelperPos(int skel, const char* name) {
     return &bone->pos;
 }
 
+// World startup does nothing here. The car model uses its second LOD's butt or neck joint to choose a rider.
 void DriverModelBegin(void) {}
 
+// World shutdown does nothing here. Each car model frees its rider separately, skipping cleanup for a null rider.
 void DriverModelEnd(void) {}
 
 // Particle-system descriptors (ppsys.cpp).

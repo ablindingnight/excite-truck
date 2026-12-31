@@ -203,8 +203,10 @@ void DeityCar::ClearImpaired(void) {
     state.impairedTime = -1.0f;
 }
 
+// Returns the physics body stored at initialization. Releasing the car sets its link to 2 and keeps this pointer.
 CarBody* DeityCar::Car(void) { return car; }
 
+// Returns the ideal-line follower created for this car and linked to its center line.
 IdealFollower* DeityCar::Ideal(void) { return follower; }
 
 // Where the follower is on its line, moved back when that is too close to the finish line.
@@ -256,10 +258,13 @@ void TeleportCarToTrack(int car_index) {
     c->Teleport(&teleport);
 }
 
+// Returns the car's center line, linked to its follower and initialized from the indexed racing path.
 CenterLine* DeityCar::Line(void) { return line; }
 
+// Exposes the car's embedded race state by address. Packet assembly copies the record for each racer.
 DState* DeityCar::State(void) { return &state; }
 
+// Tests for PCAR. A player behind forces a repair in place. The adjusted place for a player ahead goes unused.
 int IsDeityCarPlayer(int i) { return gDeityProxyList[i].Car()->type == 'PCAR'; }
 
 // 0 when a player car is at car_index's place or behind it; else 1, and if a player car ahead has a place of at least
@@ -283,6 +288,7 @@ int CanTeleportToPlace(int car_index, s32* place) {
     return 1;
 }
 
+// Returns the viewed car's segment. AI repairs if a blocked spot is less than 0x20000 line units from player zero.
 IdealPoint* GetViewedCarSegment(int view) { return gDeityProxyList[GetPlayerCarIndex(view)].racing.seg; }
 
 // TeleportCarNearPlace tests for an absolute ilpos difference strictly
@@ -390,6 +396,7 @@ int SortByLapTimeAndRank(const void* pa, const void* pb) {
     return bp - ap;
 }
 
+// Exposes the same state as State. For two unfinished cars the sort favors the higher lap, then the higher rank.
 DState* DeityCar::State2(void) { return &state; }
 
 // Sorts gCarsByPlace with SortByLapTimeAndRank and writes 1-based place into each proxy's state.
@@ -748,6 +755,7 @@ void SetGreenFlagTime(f32 t) {
     gGreenFlagTimeSet = 1;
 }
 
+// Sets race state 3 when physics consumes the pending end request from the fade callback.
 void FinishRaceState(void) { SetRaceState(3); }
 
 // Hand a car back to the AI and its HUD slot.
@@ -945,6 +953,7 @@ void DeityCar::Reset(void) {
     state.mode = 1;
 }
 
+// The race controller has no post-race entry work here. The caller enables replay and advances the message serial.
 void DeityEnterPostRace(void) {}
 
 // Fills snapshot with the deity's standings: car and player counts, leader_done, unfinished until every player car
@@ -997,10 +1006,13 @@ void FillDeityStatus(StatePacket* status) {
     }
 }
 
+// Returns an unchecked pointer into the race's car controller array, indexed by car number rather than place.
 DeityCar* GetDeityCarByIndex(int i) { return &gDeityProxyList[i]; }
 
+// Takes a car index directly to its race controller. It does not convert from race order or check bounds.
 DeityCar* GetDeityCar(int i) { return GetDeityCarByIndex(i); }
 
+// Returns the event lap target cached at race setup. Only the unused solo race would override it with 200.
 s32 GetTotalLaps(void) { return gTotalLaps; }
 
 // Initializes the indexed deity slot for this car and returns a pointer to that slot.
@@ -1010,12 +1022,16 @@ DeityCar* InitDeityCarSlot(int car_index, CarBody* car) {
     return c;
 }
 
+// Returns the number of car controllers allocated for the race, including nonplayers. Teardown clears the count.
 s32 GetRacerCount(void) { return gDeityCarCount; }
 
+// Reads the finish latch. An unlocked car sets it on a counted crossing into target lap plus one. Reset clears it.
 int IsCarFinished(int i) { return gDeityProxyList[i].finished; }
 
+// Maps a zero-based position in the race order to a car index. Position zero is the leader.
 int GetCarIdByPlace(int place) { return gCarsByPlace[place]; }
 
+// Reads the lap stored in the car's race state, including zero after reset. It does not clamp to a display lap.
 u32 GetDeityCarLap(int i) { return gDeityProxyList[i].State()->lap; }
 
 // The gap between cars a and b: 500 per lap the better-placed car is ahead (one less when the other's rank is higher),
@@ -1044,8 +1060,10 @@ f32 CalculateRankDifference(int a, int b) {
     return (f32)AbsD(CalculateTimeDifference(lo->follower, hi->follower));
 }
 
+// Returns the zero-based grid slot. Race reset uses that slot plus one for the initial place.
 s32 GetCarStartSlot(int i) { return gDeityProxyList[i].start; }
 
+// Returns the grid AI start time, set two physics steps ahead at reset. The countdown uses a separate message time.
 f32 GetGreenFlagTime(void) { return gGreenFlagTime; }
 
 f32 GetTimeToGreenFlag(void) {  // until the "green flag!" message, not gGreenFlagTime
@@ -1053,6 +1071,7 @@ f32 GetTimeToGreenFlag(void) {  // until the "green flag!" message, not gGreenFl
     return gGreenFlagMessageTime - t;
 }
 
+// Reports the highest lap reached since the leader counter was cleared, including the finish crossing.
 s32 GetLeaderLap(void) { return gLeaderLap; }
 
 // Forwards both car indices, the contact point and impulse to the deity AI when present.
@@ -1067,6 +1086,7 @@ void ResetCarCenterLines(int i, int reset, IdealPoint* start) {
     gDeityProxyList[i].ResetCenterLines(reset, start);
 }
 
+// Uses the car position to select a racing line where supported and attaches the center line at the car's front.
 void AttachCarToLines(int i) { gDeityProxyList[i].AttachToLines(); }
 
 // Re-places the car's racing line follower at the point front_extent_z ahead of the car, searching from the line point
@@ -1109,12 +1129,17 @@ void UpdateQualifyInfo(int i, s32 start, f32 qual) {
     gDeityProxyList[i].state.qual = qual;
 }
 
+// Unused mode 7 key handler. Would decline every key so normal handling could continue.
 int DeityModeKey(int) { return 0; }
 
+// Unused mode 7 draw callback. It would issue no drawing commands.
 void DeityModeDraw(void) {}
 
+// Reads impairment for engine sound, draw flag 0x40 and setup restoration. A rated Crush kill impairs the victim.
 int DeityCar::IsImpaired(void) { return state.impaired; }
 
+// Passes the player's self-righting check. The body still needs at most two grounded wheels and up Y below 0.35.
 int DeityCar::v14(void) { return 1; }
 
+// Unused network car hook. The sole caller would invoke it after clearing the controls, with no effect.
 void DeityCar::v24(void) {}
