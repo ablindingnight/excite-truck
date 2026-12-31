@@ -1,6 +1,19 @@
-// Car rigid-body integration with four-wheel suspension, driveline and tyre forces.
-// Twelve substeps alternate body integration with contact-force updates.
-// Scratch row layouts also appear in masslist.cpp and carbody.cpp; names are inferred from their use.
+// IntegrateCarDynamics moves every truck (carbody.cpp) in all modes and replays. Each unpaused tick (1/59.94 s),
+// PostUpdateAllCars runs it once per truck, on a copy of its rows (masslist.h; names inferred). A run covers 0.0192 s
+// in 12 substeps of 1.6 ms, so trucks move 15% further per tick than speed times tick; a truck stopped on the brake,
+// throttle under 0.1, for 2 s is frozen. Substeps: (1) gravity and the last substep's forces move the body; (2) drag, c
+// times speed squared, against the motion; (3) the clutch, up to 900 N m, ties engine spin to wheel spin x gear ratio
+// (torque_balance: rear share, 0.75 on AI trucks); (4) brakes, and a coupling evening the two rear spins; (5) each
+// wheel's spring, damper and sway bar; (6) ground: the normal force grows with the tyre's depth under the ground plane
+// (from the last run, raised by object hits); the tyre force grows with slip (sliding over rolling speed, smoothed) up
+// to friction times load, easing to 0.83 of it in a big slide. A wheel (50 lb) takes the ground force along body up and
+// pushes the body through its suspension; the rest acts on the body. Not here: gears and shifting (cargear.cpp), engine
+// torque (carelem.cpp); steering, pedals, boosts, Turbo Jump, air pitch and roll come from carbody.cpp (its top: turbo,
+// the star, Mammoth_E's refill; pitchInput + is nose down). Data: the truck's physics.val (carsetup.cpp). Each tick
+// StepCarBodies scales grip and slip by surface, sets lane w to collide_cm_height (30 in; no file sets it) minus
+// cm_height (-25 to -7 in), 0.94 to 1.4 m, 0 in a spinout, and copies w to c (lane x): never negative; the setup's air
+// drag acts once per setup. Units: SI, spins rad/s. Unused: bump damping (its suspension speed is made 0 or less:
+// rebound damps both ways), bump stops (no file sets bumpstop_rate: 0), the throttle lane. Talks to: masslist, carbody.
 
 #include "game/common.h"
 #include "game/moduletag.h"
@@ -71,7 +84,7 @@ struct SolverControlRow {
 struct SolverSlipRow {
     // Relaxed tyre slip of one wheel, kept from substep to substep.
     ValVec3 slip;
-    // Slip length times stiffness / friction limit, floored. Above 20000 the wheel's slip is zeroed, its spin halved.
+    // Slip length times stiffness / friction limit, floored. Over 20000, StepCarBodies zeroes slip, halves spin.
     f32 normalizedLength;
 };
 
@@ -86,12 +99,13 @@ struct SolverContactPlaneRow {
 };
 
 struct SolverEngineRow {
-    // Engine speed (rad/s), driven wheel speed for StepCarBodies, a lane the solver ignores, and engine torque.
+    // Engine speed (rad/s), driven wheel speed (m/s) for StepCarBodies, a lane the solver ignores, and engine torque.
     f32 angularSpeed, drivenWheelSpeed, unusedZ, torque;
 };
 
 struct SolverDragAndHeightRow {
-    // Drag coefficient, unused y and z, then collision height minus centre-of-mass height (zero in a spinout).
+    // Drag coefficient (StepCarBodies copies w here each tick), unused y and z, then collision height minus
+    // centre-of-mass height, added along up to where each wheel's force acts on the body (zero in a spinout).
     f32 coefficient, unusedY, unusedZ, forceHeightOffset;
 };
 
@@ -1127,7 +1141,8 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         scaledSuspensionRatesCopy.w = negativeSuspensionMagnitudes.w;
         springNegativeOne.x = suspensionNegativeOne.x;
         SolverWheelRow* springRatesRow = (SolverWheelRow*)&solverRows[wheelParamRowBase + kSpringRatesRow];
-        // Spring, bump/rebound damping, bump stops and axle sway forces.
+        // Spring, damping, bump stops and axle sway forces. Unused: bump damping (the scaled suspension speed is made
+        // 0 or less before its positive part is taken, so rebound damps both ways), bump stops (bumpstop_rate is 0).
         springRatesInput.x = springRatesRow->frontLeft;
         springRatesInput.y = springRatesRow->frontRight;
         springRatesInput.z = springRatesRow->rearLeft;
