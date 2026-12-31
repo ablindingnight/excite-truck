@@ -31,9 +31,11 @@ struct TTHeader;
 struct gArtSet;
 
 struct Glyph {
+    // Advance: pre gap, the glyph's width, post gap, times the text scale (gaps also times xs).
     f32 pre;    // offset 0x0
     f32 width;  // offset 0x4
     f32 post;   // offset 0x8
+    // u0, v0, u1, v1: the glyph's rectangle on the font texture.
     f32 u0;     // offset 0xC
     f32 v0;     // offset 0x10
     f32 u1;     // offset 0x14
@@ -42,22 +44,31 @@ struct Glyph {
 
 struct FontEntry {
     GTextFont* font;  // offset 0x0
+    // 64-byte copy of the name, matched ignoring case by FindFontEntryByName.
     char* name;  // offset 0x4
     int refs;    // offset 0x8
 };
 
 struct FontTracker {
+    // The loaded fonts; a released one is replaced by the last.
     FontEntry e[30];  // offset 0x0
     int count;        // offset 0x168
 };
 
 struct EscSeq {
+    // Sequence name after the backslash: "seq" of an esc_seq node in esc_seq.val.
     const char* name;  // offset 0x0
+    // "scale" (default 1): the picture's height in text heights.
     f32 scale;         // offset 0x4
+    // "tex" texture drawn as a square; -1 for an "art" sequence.
     s32 tex;           // offset 0x8
+    // "art" set; NULL for a "tex" sequence.
     gArtSet* art;      // offset 0xC
+    // "art_idx": the picture in art.
     int artIdx;        // offset 0x10
+    // "take_color": drawn in the text colour, else white with its alpha.
     u8 takeColor;      // offset 0x14
+    // "art_postspace" (default 0): extra advance after art, in art table units.
     f32 postspace;     // offset 0x18
 
     // Returns the escape name matched after a backslash when measuring text or drawing inline art.
@@ -65,7 +76,9 @@ struct EscSeq {
 };
 
 struct ArtItem {
+    // Which sequence: index into gTextEscapeSequences.
     int esc;    // offset 0x0
+    // Left and top of the picture, centred on the text line; w and h its size.
     f32 x;      // offset 0x4
     f32 y;      // offset 0x8
     f32 z;      // offset 0xC
@@ -75,17 +88,23 @@ struct ArtItem {
 };
 
 struct TextItem {
+    // The queued string, cut to 63 bytes.
     char text[0x40];  // offset 0x0
+    // Left and bottom of the line, after alignment.
     f32 x;            // offset 0x40
     f32 y;            // offset 0x44
     u32 color;        // offset 0x48
+    // ApplyOutlineColor(color), for the outline font pass.
     u32 outlineColor; // offset 0x4C
+    // Glyph size as a multiple of the font's.
     f32 scale;        // offset 0x50
+    // Scale of the glyphs' pre and post gaps: scale, or 0.45 * scale with QueueText's wide.
     f32 xs;           // offset 0x54
 };
 
 struct IngameText {
     GTextFont* font;  // offset 0x0
+    // Items queued, at most 96; FlushIngameText empties the queue.
     int count;   // offset 0x4
 };
 

@@ -49,10 +49,14 @@ const f32 gGroundCellSize = 2;
 
 // A quadtree node waiting to be visited.
 struct GroundNode {
+    // Centre in ground cells of 2 world units; x and y map to world x and z.
     s16 x;      // offset 0x0
     s16 y;      // offset 0x2
+    // Side in cells, 1024 at the root; negative marks an entry the walk skips.
     s16 size;   // offset 0x4
+    // Corner (0..3) the centre vertex morphs from while blend is under 0.6.
     s16 morph_corner;   // offset 0x6
+    // LOD morph from the split of the parent: 0 just split, 1 full detail.
     f32 blend;     // offset 0x8
     u16* edge[4];  // offset 0xC: vertex ids along each side (0xFFFF = not computed, 0xFFFE = skipped)
 };

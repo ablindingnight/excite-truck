@@ -55,15 +55,18 @@ struct GNode {
             GNode* child; // offset 0x8
             // Unused: GetGrafSubNodeParam returns it for type 0x101; its callers drop the result.
             s32 a;        // offset 0xC
+            // b, c and d are byte-swapped and never read.
             s32 b;        // offset 0x10
             s32 c;        // offset 0x14
             s32 d;        // offset 0x18
+            // Unused: only in 0x103 nodes; GetGrafSubNodeParam returns it, and its callers drop the result.
             s32 e;        // offset 0x1C
         } sub;
         TObj* model;    // offset 0x8
     };
 };
 
+// Unused: list0 and list1 are the track.grf's lists; DrawTrackGraf draws list0, or list1 when IsFixedNearFar.
 struct GrafRes {
     GNode* root;  // offset 0x0
     MList* list0;  // offset 0x4
@@ -79,7 +82,9 @@ public:
 #include "game/terchunk.h"
 
 struct GrafFactory {
+    // Never read.
     const char* name;
+    // Makes handler i for a track.grf (none ships); only the first 24 entries are used.
     TrackMod* (*create)(void);
 };
 

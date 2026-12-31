@@ -88,22 +88,30 @@ void GXSetGPMetric(int a, int b);
 
 
 struct Capture {
+    // 1: the next retrace that acts saves the rectangle into data.
     u8 pending;     // offset 0x0
+    // 1: the rectangle blinks: data put back at retrace 0 of 60, filled with data[0] at 45.
     u8 active;      // offset 0x1
     u8 pad2[2];
+    // The rectangle, in frame buffer pixels.
     s32 x;          // offset 0x4
     s32 y;          // offset 0x8
     s32 w;          // offset 0xC
     s32 h;          // offset 0x10
+    // The rectangle's pixels, 16 bits each; w * h is not checked against the size.
     u16 data[0x2000];  // offset 0x14
 };
 
 struct XFB {
+    // The one external frame buffer.
     u16* buf;  // offset 0x0
+    // The buffer copied to and shown: always buf, or 0 after cleanup.
     u16* cur;  // offset 0x4
     s32 w;     // offset 0x8
     s32 h;     // offset 0xC
+    // Bytes per pixel, 2; used for the flush sizes.
     s32 bpp;   // offset 0x10
+    // 1 from GetFramebuffer until UpdateFrameBuffer; never read.
     u8 hold;   // offset 0x14
     u8 pad15[3];
 };
