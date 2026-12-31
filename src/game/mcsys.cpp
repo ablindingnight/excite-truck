@@ -16,28 +16,37 @@ u32 ComputeCrc32(const void* data, s32 len);  // checksum
 
 // A registered chunk; cb gets the MemCardChunkEvents (mcchunk.h).
 struct MemCardChunk {
+    // Four-character id that matches a saved chunk to this one.
     u32 cookie;          // offset 0x0
+    // A saved chunk is loaded only when its version and size also match.
     u32 version;         // offset 0x4
+    // The size bytes saved from here and loaded back.
     void* data;          // offset 0x8
     s32 size;            // offset 0xC
     void (*cb)(int ev);  // offset 0x10
 };
 
 struct ChunkHeader {
+    // The chunk's cookie, version and size as saved; its bytes follow the previous chunk's in data.
     u32 cookie;   // offset 0x0
     u32 version;  // offset 0x4
     s32 size;     // offset 0x8
 };
 
 struct MemCardHeader {
+    // Left zero: the banner is written separately, as banner.bin.
     u8 banner[0x2040];       // offset 0x0
+    // magic 'MCSH', version 4 and headerSize 0x20D0 are all checked on load.
     u32 magic;               // offset 0x2040
     u32 version;             // offset 0x2044
     u32 headerSize;          // offset 0x2048
+    // Bytes of data, and checksum is their CRC32.
     s32 dataSize;            // offset 0x204C
     u32 checksum;            // offset 0x2050
+    // Chunks used of the chunks table.
     s32 count;               // offset 0x2054
     ChunkHeader chunks[10];  // offset 0x2058
+    // The chunks' bytes, in table order.
     u8 data[1];              // offset 0x20D0
 };
 

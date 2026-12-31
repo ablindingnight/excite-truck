@@ -67,8 +67,11 @@ public:
 
     EventInfo* event;  // offset 0x18
     int difficulty;    // offset 0x1C
+    // Milliseconds: Enter's GetMilliseconds() time.
     s32 start;         // offset 0x20
+    // Milliseconds the screen stays up while the menu music fades (1000).
     s32 duration;      // offset 0x24
+    // Menu music volume to fade from; Exit restores it.
     f32 volume;        // offset 0x28
 };
 

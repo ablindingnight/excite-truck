@@ -12,12 +12,17 @@
 
 
 
+// Unused in the US game: only terrain model pools make a LoadPool, and every shipped terchunk.val has count 0.
 struct LoadSlot {
     s32 state;           // offset 0x0 (0 free, 1 loading, 2 done)
+    // This slot's slotSize piece of the pool's buffer.
     u8* buf;             // offset 0x4
+    // The async stream being loaded, 0 when none.
     AsyncResource* res;  // offset 0x8
+    // Called by Poll with the data, its size and arg when the load is done; may be 0.
     LoadCallback cb;     // offset 0xC
     void* arg;           // offset 0x10
+    // Bytes requested (the resource's full length when StartLoad got 0 or less); never read.
     s32 size;            // offset 0x14
 };
 

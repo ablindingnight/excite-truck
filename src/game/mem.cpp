@@ -23,23 +23,31 @@ static const u32 kLightStackFreedMark = 0x06630216;  // written over the head ma
 
 // The 0x10 bytes in front of a light stack block's data, and the 0x10 behind it.
 struct LightStackHead {
+    // Unused: no LightStack is made. kLightStackHeadMark, or kLightStackFreedMark once freed.
     u32 mark;      // offset 0x0
+    // The allocation type; never read.
     s32 type;      // offset 0x4
     u8 pad8[0x8];
 };
 struct LightStackTail {
+    // Unused: no LightStack is made. kLightStackTailMark; never checked.
     u32 mark;      // offset 0x0
     u32 size;      // offset 0x4: the data size, rounded up to 16
     u8 pad8[0x8];
 };
 
+// cookie and cookie2 are STACK_COOKIE; Free panics if either has changed.
 struct StackBlock {
     u32 cookie;          // offset 0x0
+    // Given to Alloc, for panics and Dump.
     char name[0x20];     // offset 0x4
+    // 0 once freed; the heap only shrinks when the top block is freed.
     u8 inUse;            // offset 0x24
     u32 size;            // offset 0x28: the data size, rounded up to 64
     u32 request;         // offset 0x2C: the size asked for; the footer cookie is at its 4-byte alignment
+    // Allocation type; Free panics if given a different one.
     s32 type;            // offset 0x30
+    // The block below, so freed blocks on top can be popped.
     StackBlock* prev;    // offset 0x34
     u8 pad38[0x4];
     u32 cookie2;  // offset 0x3C

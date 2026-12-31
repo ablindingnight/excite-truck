@@ -98,6 +98,7 @@ public:
         return 1;
     }
 
+    // Always 1, so Enter selects choice 0.
     u8 accept;    // offset 0x18
     u8 vertical;  // offset 0x19: up and down pick the choice; left and right once clear
 };
@@ -152,6 +153,7 @@ public:
         }
     }
 
+    // Filled fraction, 0 to 1. No caller reaches ShowMsg, so no bar is made.
     f32 frac;  // offset 0x18
     gArtSet* art;  // offset 0x1C
 };
@@ -161,6 +163,7 @@ public:
 struct McMsg {
     const char* title;  // offset 0x0
     const char* text;   // offset 0x4
+    // Unused: nothing calls ShowMsg. Progress, 0 to 1: the fraction of the bar or of the 30 dots; 0 draws no dots.
     f32 frac;           // offset 0x8
 };
 
@@ -171,6 +174,7 @@ struct McMsg {
 // Four shared dialog slots. The all-pure base table is zero-filled.
 
 namespace {
+// Unused in the US game: uiaction.res ships mc_dialog.lyt, so the manager never opens this plain dialog.
 class MemCardDialogBg : public IMcDialog {
 public:
     // Starts the memory card dialog background with both images and both fonts cleared and fade at zero.
@@ -378,10 +382,14 @@ public:
     // Empty destructor for the manager's fallback background. Close releases its images and fonts.
     virtual ~MemCardDialogBg(void) {}
 
+    // "backsplt.img", stretched as the plain dialog's backdrop.
     gArtSet* image;   // offset 0x4
+    // Never loaded (always 0), so no picture is drawn by the Accept label.
     gArtSet* image2;  // offset 0x8
+    // Both are "uifnt.gtx": font for the message and choices, font2 for the accept line.
     GTextFont* font;    // offset 0xC
     GTextFont* font2;   // offset 0x10
+    // Always 0. It is not a fade: it is the x position the centred text is drawn at.
     f32 fade;    // offset 0x14
 };
 
@@ -482,11 +490,16 @@ public:
     // Clears the manager pointer used by dialog polls at static teardown, beyond the normal menu loop.
     virtual ~MemCardDialogMgr(void) { gMemCardDialogMgr = 0; }
 
+    // The plain dialog for a missing "mc_dialog.lyt"; the US disc has it, so this one is never opened.
     MemCardDialogBg bg;  // offset 0x4
+    // Set by Open and cleared by Close; never read.
     u8 open;             // offset 0x1C
     u8 layout;           // offset 0x1D: "mc_dialog.lyt" loaded
+    // Never read.
     u8 bgShown;          // offset 0x1E
+    // Run's dialog settings (choices, check callback, selection) while it is up, else 0.
     const McDialogCfg* cfg;    // offset 0x20
+    // Unused: only ShowMsg's status dialog counts polls; it finishes after 8.
     s32 numPolls;        // offset 0x24
 };
 

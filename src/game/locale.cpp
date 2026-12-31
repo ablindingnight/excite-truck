@@ -26,32 +26,41 @@
 
 
 struct LangInfo {
+    // Resource set holding the language's lang.lng (entry 0 English, 1 Japanese).
     const char* res;
+    // name and flag are never read.
     const char* name;
     const char* flag;
 };
 
+// Offsets from the file's start, byte-swapped and made pointers on load.
 struct LangEntry {
     const char* key;
     const char* text;
 };
 
 struct LangFile {
+    // Never read.
     u8 header[0x40];
     s32 count;            // offset 0x40
+    // count entries follow; the 1 is a placeholder.
     LangEntry entries[1];  // offset 0x44
 };
 
 struct LangState {
+    // Loaded language's index in gLanguages, -1 none.
     s32 cur;          // offset 0x0
+    // Points at language once a file is loaded, else 0.
     LangFile* file;   // offset 0x4
     union {           // offset 0x8
+        // lang.lng is copied here whole; its size is not checked against these 50000 bytes.
         u8 buf[50000];
         LangFile language;
     };
 };
 
 struct DigitGlyph {
+    // A character of the time string and the digit font escape that replaces it.
     char c;
     const char* esc;
 };

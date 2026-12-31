@@ -15,11 +15,16 @@
 
 
 struct LoadTimer {
+    // The load timer is only written: nothing reads active, name or duration.
     u8 active;       // offset 0x0
     char name[0x80]; // offset 0x1
+    // Sum of the LoadTimerMark steps; only LoadTimerMark reads it.
     f32 progress;    // offset 0x84
+    // LoadTimerBegin's expected time (preload_track: 45345, probably ms); never read.
     f32 duration;    // offset 0x88
+    // GetMilliseconds() at LoadTimerBegin.
     u32 start;       // offset 0x8C
+    // Milliseconds from start to the last mark; never read.
     u32 elapsed;     // offset 0x90
 };
 

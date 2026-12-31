@@ -66,12 +66,16 @@ struct TipCam {
     ValMatrix end;    // offset 0x30
     f32 start_fov;   // offset 0x60
     f32 end_fov;     // offset 0x64
+    // "duration": seconds the leg takes before the next one starts.
     f32 duration;    // offset 0x68
+    // "hermite" (default no): ease the blend.
     u8 hermite;      // offset 0x6C
 };
 
 struct RaceGoals {
+    // In seconds, from CalculateTimeLimit.
     f32 time_limit;  // offset 0x0
+    // The grade_table threshold of the career passing grade (or the table's passing grade).
     s32 stars;       // offset 0x4
     s32 laps;        // offset 0x8
 };
