@@ -1,9 +1,19 @@
-// Path manager: objects register with a path file ("pathman" clients); paths
-// that contain "loop" restart forever, others are started by name from action sequences through
-// path groups (all clients of an object, or "*", that have the path). A "pathman" console command
-// ("<object> <path>" or "<path>") is built in, but nothing registers it. Every frame the active clients step along
-// their path and their pose, velocity and spin are pushed to the object.
-// Talks to: path, actseq, obstacles, ground.
+// Path manager: moves placed track scenery along recorded paths: Canada's train and wheels and Finland's ski lift all
+// race long, and pieces that track triggers set off (China rockfall1, Scotland tower and bridge, Fiji volcano and
+// tnt0-7, ...). A client is one moving piece; a path is a named list of timed poses (keys, in seconds) in a .pth file.
+// Order: InitializeRacePhysics makes the manager once per race; then each obstacle placed with a "path" key (only
+// trackwob.val objects, loaded in every mode) registers in Obstacle::Init: its dyno name, its file, and the
+// partemit.val emitters of that name, which ride with it. ActSeqResetAll then builds one group per phys_path sequence
+// event: every client whose file has that path (all US phys_path events name object "*"). Race start and restart
+// (ResetRacePhysics) put the bodies back where placed and every path at time 0, only the loops running. Each unpaused
+// physics tick (59.94 a second; UpdatePhobs) advances each running client 1/59.94 s and poses its body on the path; the
+// speed stored on the body is 59.94 times too big, as in the game (see Update). A client with a "loop" path (its only
+// path; no phys_path names one) runs from the start and restarts at its end: 33 pieces in Canada, 20 in Finland. The
+// rest wait for a phys_path event, then stop at their last key; only the act_morphrace*.val files of excite_beta_race
+// events (the Excite races) have one, started by a betarace.cpp "?" pickup or a sequence's trigger. Clients: Canada 71,
+// China 15, Fiji 51, Finland 354 (4 never move: empty files), Scotland 153, Mexico 7/38/38 (Easy/Opt1/Opt2), Kenya
+// none. Dead: reverse runs (no sequence starts backwards), Time and Done (no caller), ground following (grounded is
+// always 0), the console command (unregistered). Talks to: path, actseq, obstacles, phystask, partemit.
 #include "game/path.h"
 #include "game/updlist.h"
 #include "game/mem.h"
@@ -50,7 +60,7 @@ struct PathClient {
     u8 active;               // offset 0x18
     // A path name containing "loop" sets it: moving from the start and after Reset.
     u8 loop;                 // offset 0x19
-    // Path seconds per second; negative runs backwards.
+    // Path seconds per second: always +1 in the US (loops, Start, Trigger); negative would run backwards.
     f32 speed;               // offset 0x1C
     RigidBody* obj;          // offset 0x20
     PathFile* file;          // offset 0x24
@@ -109,15 +119,18 @@ public:
 
 }  // namespace
 
+// Set when Update sends its "would have used uninitialized memory" warning (to the silent DebugPrint), so it goes once;
+// never in the US: an active client always has a path (see RegisterPathClient and CreateGroup), so Eval never fails.
 u8 gPathMemoryWarned;
 PathMan* gPathMan;
 
 // Creates the registered path manager and starts its client count at zero.
 void InitializePathManager(void) { new ("pathman") PathMan(); }
 
-// Adds a path client for the object: its name, a follower on the loaded path file and, when one of the file's paths
-// has "loop" in its name, the loop flag, which starts it active at speed 1. It is never grounded (groundOffset 0).
-// Attaches the effect emitters of the same name to the object.
+// Obstacle::Init's call for an obstacle with a "path" (no check on the 512 slots; Finland's 354 is the most): adds a
+// client with its name, a follower (path.cpp: its time and key on one path) at time 0 on the file's first path (none
+// for an empty file) and, when one of the file's paths has "loop" in its name, the loop flag, which starts it active at
+// speed 1. Never grounded. Attaches same-named emitters.
 void RegisterPathClient(RigidBody* obj, const char* name, const char* file) {
     int i;
     PathMan* m = gPathMan;
@@ -175,15 +188,15 @@ inline PathMover* PathMan::CreateGroup(const char* object, const char* path) {
     return g;
 }
 
-// Groups clients that have the requested path and match the object name or wildcard, returning null for no matches.
+// PhysPath_ASE::Reset's call (ActSeqResetAll, once per race): groups the clients that have the path and match the
+// object name or wildcard, returning null for no matches (Mexico Opt1's arch_fall4 path is in no file).
 PathMover* CreatePathGroup(const char* object, const char* path) { return gPathMan->CreateGroup(object, path); }
 
 // Deletes the group's array of client pointers while leaving the clients with the path manager.
 inline PathGroup::~PathGroup(void) { delete[] data; }
 
 
-// Takes the maximum follower length starting at zero. For negative speed, Start reads this
-// before selecting the new paths.
+// Unused in the US: only a negative-speed Start reads it (see Start). The longest current path length, at least 0.
 inline f32 PathGroup::Length(void) {
     f32 r = 0.0f;
     for (int i = 0; i < count; i++) {
@@ -192,7 +205,7 @@ inline f32 PathGroup::Length(void) {
     return r;
 }
 
-// Takes the maximum of zero and all follower times in the group.
+// Unused: no caller (PhysPath_ASE calls only Start and Reset). The latest follower time in the group, at least 0.
 inline f32 PathGroup::Time(void) {
     f32 r = 0.0f;
     for (int i = 0; i < count; i++) {
@@ -201,9 +214,9 @@ inline f32 PathGroup::Time(void) {
     return r;
 }
 
-// Starts every client of the group on the group's path at speed, at time 0. A negative speed starts at the group's
-// Length() instead, which is read before the clients select the path: the longest of the paths they were on before.
-// An already active client still restarts after a silent DebugPrint call.
+// Starts every client of the group on the group's path at speed from time 0; an already active one restarts (the
+// DebugPrint is silent). PhysPath_ASE::Update passes +1 in the US: a negative speed (start at Length(), the longest
+// path the clients were on before) needs a reverse sequence start, which nothing makes.
 inline void PathGroup::Start(f32 speed) {
     f32 t = (speed >= 0.0f) ? 0.0f : Length();
     for (int i = 0; i < count; i++) {
@@ -228,7 +241,7 @@ inline int PathGroup::Done(void) {
     return 1;
 }
 
-// Sets every path follower in the group to time zero.
+// PhysPath_ASE::Stop's call (race start and restart): every follower in the group to time 0; active flags stay.
 inline void PathGroup::Reset(void) {
     for (int i = 0; i < count; i++) {
         data[i]->follower->SetTime(0.0f);
@@ -251,7 +264,8 @@ inline void PathMan::Init(void) {}
 // Leaves path client cleanup to the destructor after the update list's end pass.
 inline void PathMan::End(void) {}
 
-// Sets each client's active flag from its loop flag and sets every follower's time to zero.
+// ResetUpdatables' call (race start and restart): each client's active flag from its loop flag and every follower's
+// time to zero; the selected path stays.
 inline void PathMan::Reset(void) {
     for (int i = 0; i < count; i++) {
         PathClient* c = &clients[i];
@@ -260,10 +274,13 @@ inline void PathMan::Reset(void) {
     }
 }
 
-// For each active client: steps the follower by speed / 59.94 and gives the object the path's pose, velocity and spin
-// (times 59.94). The grounded tests never pass: RegisterPathClient sets grounded to 0 and nothing else writes it.
-// Running forwards, at the end a looping client restarts and another stops; running backwards (speed below 0), a
-// non-looping client stops at the start.
+// UpdateUpdatables' call (unpaused ticks only). Each active client steps speed / 59.94 s; SetState poses its body
+// there and stores velocity and spin as given. Eval's are already per second, as a body's are (RigidBody::Update adds
+// vel * kFrameTime to pos), so the times-59.94 scale makes the stored velocity and spin 59.94 times too big, as in the
+// game (RETAIL_BUGS; port log: the Canada train's 11.8 m/s stored as 710). The piece still moves at its recorded speed;
+// other bodies' contacts read the stored one (sphcoll's push, friction and hit sound): not seen, as no truck touched
+// one in 29 port runs. At the end a looping client goes back to 0; another stops at its last pose, keeping that speed.
+// Never in the US: the grounded tests (always 0), the backward branch (speed +1), the warning (see gPathMemoryWarned).
 inline void PathMan::Update(void) {
     for (int i = 0; i < count; i++) {
         PathClient* c = &clients[i];
@@ -300,8 +317,8 @@ inline void PathMan::Update(void) {
     }
 }
 
-// For each client named object ("*" matches all) that has a path called path, selects it, sets time 0, speed 1.0f and
-// active; returns 1 if any client was started, else 0.
+// Unused: only Run (never registered) calls it. For each client named object ("*" matches all) that has a path called
+// path, selects it, sets time 0, speed 1.0f and active; returns 1 if any client was started, else 0.
 static inline int Trigger(PathMan* manager, const char* object, const char* path) {
     bool any = strcmp(object, "*") == 0;
     int found = 0;
@@ -317,8 +334,8 @@ static inline int Trigger(PathMan* manager, const char* object, const char* path
     return found;
 }
 
-// Console command, which nothing registers: "<object> <path>" triggers that path on that object's clients, "<path>"
-// on all clients; prints "pathman: triggered ..." or "... not found" and returns 1.
+// Unused: nothing registers this console command. "<object> <path>" triggers that path on that object's clients,
+// "<path>" on all; the "pathman: triggered" / "not found" messages go to the empty PrintConsoleMessage. Returns 1.
 inline int PathMan::Run(const char* args) {
     char object[0x40];
     char path[0x40];

@@ -1,6 +1,7 @@
 #ifndef GAME_PATHMAN_H
 #define GAME_PATHMAN_H
-// pathman.cpp's functions that other files call, as it defines them.
+// pathman.cpp's functions for other files: InitializePathManager (phystask), RegisterPathClient (obstacles),
+// CreatePathGroup (actseq).
 #include "game/common.h"
 
 class PathMover;
