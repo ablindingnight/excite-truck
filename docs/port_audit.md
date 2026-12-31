@@ -6,6 +6,18 @@ pattern matches, so treat them as a guide. The 2026-11-13 counts were far higher
 the macro uses fell a lot (not checked how each was replaced). The 12-15 counts come from a simple regex over `src/game` with `//` comments
 removed, so they are not exactly comparable with the old ones.
 
+## Rechecked 2026-12-31 (at b11dc044c8)
+
+The same kind of count. The sections after this one are the 2026-12-15 counts, kept as a record.
+
+- Raw-offset field macros: 1 use, `F32(m, 0xC)` in `AttachedSphereShape::UpdatePosition` (`src/game/sphcoll.cpp`), which
+  also reads a vector at `m + 0x30`.
+- `reinterpret_cast<int>` and fixed-label pointer casts: none. Pointers are still narrowed to `int`, though:
+  `src/game/widgets.cpp` passes a window result as `(int)reinterpret_cast<PtrInt>(context)` in 9 places.
+- Hand byte offsets are not all gone, and a simple pattern does not find all of them (for example the Bink header
+  arrays at `name + sizeof(hdr)` in `src/game/binkcore.c`). A low macro count does not mean the layout assumptions are
+  gone.
+
 ## Raw-offset field macros (F32/S32/U32/S16/U16/U8/S8/PTR(p, 0xNN)): 17 uses in 4 files
 
 - `src/game/playcar.cpp`: 8

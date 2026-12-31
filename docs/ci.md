@@ -40,4 +40,5 @@ Do not cache or upload `build/` from any CI job. In a normal build it holds the 
 data tables.
 
 `tools/ci/header_allow.txt` and `tools/ci/hygiene_allow.txt` list accepted exceptions, each with a reason. An entry
-that is no longer needed fails the run, so the lists stay short.
+that is no longer needed fails the run, so the lists stay short. One gap: a `header_allow.txt` entry whose header was
+removed or renamed is not noticed.
