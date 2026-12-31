@@ -11,7 +11,9 @@
 #include <math.h>
 
 struct Ranmar {
+    // Set by InitializeRandomGenerator, never read.
     u8 ready;    // offset 0x0
+    // RANMAR state: u is the lag table with indexes i97 and j97; c steps down by cd, modulo cm.
     f32 u[97];   // offset 0x4
     f32 c;       // offset 0x188
     f32 cd;      // offset 0x18C

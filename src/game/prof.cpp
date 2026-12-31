@@ -29,12 +29,14 @@ public:
 
     T* data;       // offset 0x0
     s32 max;       // offset 0x4
+    // Stays 0 in gProfTraceSlots, so ActivateProfTraces does nothing.
     s32 count;     // offset 0x8
     T storage[N];  // offset 0xC
 };
 
 struct ProfSlot {
     u8 pad0[0x10];
+    // counters and used are only ever zeroed; active is set but never read.
     s32 counters[10];  // offset 0x10
     u8 pad38[0x41 - 0x38];
     u8 used;    // offset 0x41
@@ -43,6 +45,7 @@ struct ProfSlot {
 };
 
 struct ProfWatch {
+    // No watch is ever set up: active stays 0 and target NULL.
     u8 active;  // offset 0x0
     u8 pad1[0x24 - 0x1];
     s32* target;  // offset 0x24
@@ -52,6 +55,7 @@ struct ProfWatch {
 typedef void (*ProfCallback)(int);
 
 struct ProfTrace {
+    // Nothing writes the trace entries (file, line, time).
     const char* file;  // offset 0x0
     s32 line;          // offset 0x4
     s32 time;          // offset 0x8

@@ -24,16 +24,25 @@
 
 // A car's race result (0x1C).
 struct RaceResult {
+    // 0 from Reset, -1 once forced to finish; nothing records a real finishing time.
     f32 time;    // offset 0x0
     f32 rate;    // offset 0x4
+    // Only ever 86400, from Reset.
     f32 best;    // offset 0x8
+    // -100 until FinalizeRaceResults ranks the results from 1.
     s16 place;   // offset 0xC
+    // 1 finished, set only by FinishRemainingPlayers with 4 and 8; 2 an active car.
     u16 flags;   // offset 0xE
     s16 x10;     // offset 0x10: GetRacePlaceBonus's result (always 0); never read
+    // 5 for having points plus 5 for the most; never read.
     s16 bonus;   // offset 0x12
+    // Written only by DistributeLeftoverPoints: places under 4 share gRecordTotalLaps.
     s16 points;  // offset 0x14
+    // Compared by CompareRaceResults but only ever 0.
     s16 score;   // offset 0x16
+    // Only ever 0, so CalculateRaceRate always stores -1 in rate.
     s16 laps;    // offset 0x18
+    // The car's start slot, -1 past GetRacerCount; never read.
     s16 id;      // offset 0x1A
 };
 
@@ -66,6 +75,7 @@ struct RaceResultTable {
 
 struct LapResult {
     u8 pad0[0x6];
+    // Only ever zeroed; RecordMgr::Laps, which gets the laps, is empty.
     s16 x6;  // offset 0x6
 };
 
@@ -123,6 +133,7 @@ struct CarLapTable {
 };
 
 struct Lap2 {
+    // best is -1, or 86400 after FinalizeRaceResults in mode 1; rate is 1, then -1 or the time scale over best.
     f32 best;  // offset 0x0
     f32 rate;  // offset 0x4
 };

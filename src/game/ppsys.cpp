@@ -20,18 +20,23 @@
 
 // A distance constraint between two particles.
 struct PStick {
+    // a and b index the two particles.
     s32 a;      // offset 0x0
     s32 b;      // offset 0x4
+    // Their distance when added, plus extra.
     f32 rest;   // offset 0x8
     u8 slack;   // offset 0xC: may shorten (rope) rather than stay rigid
+    // Scales the correction: the absolute value of AddStick's stiffness, whose sign sets slack.
     f32 stiff;  // offset 0x10
 };
 
 // A particle pinned to a point in a moving frame.
 struct PAnchor {
+    // The pinned particle's index.
     s32 idx;          // offset 0x0
     const ValMatrix* mtx;  // offset 0x4
     RVec3 local;      // offset 0x8
+    // Only ever set to 1.
     u8 on;            // offset 0x14
 };
 

@@ -73,8 +73,10 @@ struct gArtSet;
 
 
 struct ModeEntry {
+    // The menu item selected on the first visit and after the save slot changes.
     s32 a;            // offset 0x0
     const char* lyt;  // offset 0x4
+    // SetUpMainMenu disables groups 1 to count - 1.
     s32 count;  // offset 0x8
 };
 
@@ -128,6 +130,7 @@ public:
     }
 
     gArtSet* image;  // offset 0x18
+    // Pixels scrolled; past 370 it draws picture 1 and moves 4 times as fast.
     f32 scroll; // offset 0x1C
 };
 
@@ -169,6 +172,7 @@ public:
 
     s32 chan;  // offset 0x18
     u8 nunchukAttached; // offset 0x1C
+    // Seconds left, counting down while no Nunchuk is attached.
     f32 timer; // offset 0x20
 };
 
@@ -359,8 +363,11 @@ public:
     }
 
     s32 kind;   // offset 0x18: how it ends (1 = timeout)
+    // GetMilliseconds at the start; Key moves it back so that 500 ms remain.
     s32 start;  // offset 0x1C
+    // Milliseconds to run; 0 with kind 1 waits for a key.
     s32 dur;    // offset 0x20
+    // Which keys end it: 1 Enter (kind 2), 2 Escape (kind 4).
     s32 mode;   // offset 0x24
     s32 fade;   // offset 0x28: kinds that also fade the screen
 };
@@ -396,6 +403,7 @@ public:
         return 1;
     }
 
+    // Unused: ShowWiiStrap is never called. left is only ever 0.
     s32 start;  // offset 0x18
     u8 left;    // offset 0x1C
 };
@@ -513,8 +521,10 @@ public:
         return 0;
     }
 
+    // Unused (E3 demo, never switched on): tile_cup_s.art for the chosen tile, tile_cup.art otherwise.
     gArtSet* tileSel;     // offset 0x18
     gArtSet* tile;        // offset 0x1C
+    // e3_trks.img: picture 0 goes with "FIJI", 1 with "MEXICO".
     gArtSet* tracks;      // offset 0x20
     s32 count;       // offset 0x24
     s32 sel;         // offset 0x28
@@ -958,6 +968,7 @@ int ShowChallengeDifficultyMenu(void) {
 class ModeList : public UICustomControl {
 public:
     struct Entry {
+        // A menu group: Enter shows it if on is set and hides it if not.
         s32 id;  // offset 0x0
         u8 on;   // offset 0x4
     };

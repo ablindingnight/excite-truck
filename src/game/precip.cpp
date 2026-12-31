@@ -69,18 +69,24 @@ public:
     RVec3* pts;        // offset 0x0
     s32 count;       // offset 0x4
     s32 max;         // offset 0x8
+    // snow.tex, for the flakes.
     s32 flakeTex;    // offset 0xC
+    // snowquad.tex, for the screen overlay.
     s32 quadTex;     // offset 0x10
     f32 driftX;      // offset 0x14
     f32 driftY;      // offset 0x18
     s32 view;        // offset 0x1C
+    // tan of half the view's field of view.
     f32 tanHalf;     // offset 0x20
+    // The view's near plane + 0.3; far comes from a quadratic in the view's planes and width.
     f32 near;        // offset 0x24
     f32 far;         // offset 0x28
+    // The camera's position and forward axis at the last Update.
     ValVec3 lastPos;  // offset 0x2C
     ValVec3 lastDir;  // offset 0x38
     ValVec3 vel;      // offset 0x44
     ValVec3 grav;     // offset 0x50
+    // Random offsets of up to 0.1 per axis; flake i drifts by wob[i % 8].
     ValVec3 wob[8];   // offset 0x5C
 };
 
@@ -101,13 +107,18 @@ public:
     RVec3* pts;         // offset 0x0
     s32 count;        // offset 0x4
     s32 max;          // offset 0x8
+    // rain.tex.
     s32 tex;          // offset 0xC
     s32 view;         // offset 0x10
+    // tan of half the view's field of view.
     f32 tanHalf;      // offset 0x14
     f32 near;         // offset 0x18
     f32 far;          // offset 0x1C
+    // The camera's position at the last Update.
     ValVec3 lastPos;  // offset 0x20
+    // Camera space streak velocity, always 0.25 long.
     ValVec3 vel;      // offset 0x2C
+    // World up (0, 1, 0) in camera space.
     ValVec3 dir;      // offset 0x38
 };
 
@@ -121,15 +132,23 @@ public:
     void Draw(void);
 
     RVec3* pts;         // offset 0x0
+    // The node's "max": how many points.
     s32 count;        // offset 0x4
+    // "size": billboards are drawn at 0.5 * size.
     f32 size;         // offset 0x8
+    // "center", "rad", "hit": points start in a box, 0.7 * rad each way in x and z and 0 to hit above center.
     ValVec3 center;   // offset 0xC
     f32 rad;          // offset 0x18
     f32 hit;          // offset 0x1C
+    // "v": the points' velocity.
     ValVec3 v;        // offset 0x20
+    // The billboard texture, named by the node's "texture".
     s32 tex;          // offset 0x2C
+    // log2(0.5 / size), the texture LOD bias.
     f32 pointScale;   // offset 0x30
+    // "color": the fog colour.
     u32 color;        // offset 0x34
+    // "density": the fog at the center, falling to 0 at rad.
     f32 density;      // offset 0x38
     f32 fogDensity;   // offset 0x3C, the fog density set by the last Update
 };

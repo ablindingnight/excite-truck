@@ -17,6 +17,7 @@
 #include "game/vec3_inl.h"
 
 struct PCell {
+    // center and radius bound the cell's triangles, tris[first] to tris[end - 1].
     ValVec3 center;  // offset 0x0
     f32 radius;    // offset 0xC
     s32 first;     // offset 0x10
@@ -27,8 +28,10 @@ struct PCell {
 struct PTri {
     u16 flags;       // offset 0x0
     s16 v[3];        // offset 0x2
+    // The face's plane: points p on it have dot(n, p) = d.
     ValVec3 n;       // offset 0x8
     f32 d;           // offset 0x14
+    // Outward direction across each edge, v[k] to v[k+1]: a positive dot from v[k] is outside.
     ValVec3 edge[3];  // offset 0x18
 };
 

@@ -357,8 +357,11 @@ struct Recorder : public RecorderIface {
     // [0] digital steer, [1] digital throttle, [2] digital brake, [3] Wii Remote; set only when recording.
     u8 cfg[4];
     u8 pad15[3];
+    // Packet 0 of the car's replay buffer.
     ReplayPkt* start;
+    // 36000 packets, one a physics frame (10 minutes); later frames reuse the last one.
     s32 cap;
+    // The number it was made with: picks its buffer and PhysDriver.
     s32 id;
 
     ReplayPkt* GetPacket(void);

@@ -19,12 +19,15 @@
 #include "game/cartypes.h"
 
 struct EventType {
+    // A kEvent* id; 0 ends gEventTypes.
     u32 id;
+    // name is what FindEventType matches ("zone"), display_name what players see ("Zone").
     const char* name;
     const char* display_name;
 };
 
 struct TrackEntry {
+    // The "name", "friendly_name" and "environ" of a "track" node in tracks.val.
     const char* name;
     const char* friendly_name;
     const char* environment;
@@ -35,6 +38,7 @@ namespace {
 struct TrackList {
     TrackEntry entries[40];  // offset 0x0
     u32 count;               // offset 0x1E0
+    // tracks.val, kept loaded: the entries' strings are its values.
     ValueTable* table;       // offset 0x1E4
 };
 }  // namespace

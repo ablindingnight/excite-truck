@@ -43,11 +43,14 @@ struct PopupDef {
         drawer = 0;
         tex = -1;
     }
+    // "repeat" in popups.val: shows again even after it has been seen.
     u8 repeat;            // offset 0x0
     const char* text;     // offset 0x4
     const char* arg;      // offset 0x8
+    // betalyt.val, which the built-in popups draw from.
     ILayout* layout;      // offset 0xC
     IOverlayCmd* drawer;  // offset 0x10
+    // zonetex.tex, drawn on the "stuntbar_bg_circle" art.
     s32 tex;              // offset 0x14
     PopupDrawFn draw;     // offset 0x18
 };

@@ -38,6 +38,7 @@ public:
     virtual void Draw(void);
     virtual int Key(int key);
     char displayed[20]; // Physical span; original field semantics remain unknown.
+    // Unused, like the whole keyboard (SetupNameEntry has no caller); text is never pointed at a buffer.
     char* text;
     int cursor;
     GTextStyle font;
@@ -148,8 +149,10 @@ public:
         }
     }
     ProfileTextState textItem;
+    // The selected key, in 10 columns and 4 rows; (8, 3) is BS and (9, 3) OK.
     int column, row;
     bool upper;
+    // Copied by ToggleShift, never read.
     char shiftLabel[10];
     // Unused profile keyboard. Toggles uppercase mode and copies the matching localized shift label.
     void ToggleShift() {
