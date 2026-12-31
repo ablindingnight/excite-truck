@@ -40,8 +40,11 @@
 #include "game/tobj.h"
 
 struct TNode {
+    // Unused: never set (nothing builds a TNode or calls the DrawTree slot); the object whose model is drawn.
     TObj* obj;     // offset 0x0
+    // Unused: never set; the subtree drawn before this node.
     TNode* left;   // offset 0x4
+    // Unused: never set; the subtree drawn after this node.
     TNode* right;  // offset 0x8
 };
 
@@ -80,9 +83,13 @@ static inline f32 LerpSpanFirst(f32 lo, f32 hi, f32 s) {
 // One rotating model (0x18).
 struct Rot {
     Rot(void) {}
+    // Unused: the MList matrix slot this rotator writes each update.
     s32 mtxSlot;   // offset 0x0
+    // Unused: the object's position, written back unchanged with each new rotation.
     RVec3 pos;         // offset 0x4
+    // Unused: the object's own rotation, applied after the spin.
     const Mat3* rot;    // offset 0x10
+    // Unused: spin about Y per second of world time.
     f32 speed;     // offset 0x14
 };
 
@@ -115,16 +122,23 @@ public:
         }
     }
 
+    // Unused: 16 records; Add fills the next one.
     Rot* rots;  // offset 0x4
+    // Unused: records in use; Check panics at 16.
     s32 count;  // offset 0x8
 };
 
 // One cross-fading model (0x1C).
 struct XFade {
+    // Unused: the middle of the object's bounds; the fade goes by its camera distance.
     ValVec3 pos;    // offset 0x0
+    // Unused: the object's model.
     s32 model;     // offset 0xC
+    // Unused: 1 / (the object's data float - param1), so alpha goes 0 to 1 over that distance.
     f32 scale;     // offset 0x10
+    // Unused: param1: the model is drawn only beyond this camera distance, its alpha rising from 0 there.
     f32 start;     // offset 0x14
+    // Unused: MList piece id; drawn only while that piece is visible.
     s32 id;        // offset 0x18
 };
 
@@ -161,15 +175,20 @@ public:
     }
     virtual int DrawPass(void) { return 4; }
 
+    // Unused: up to 48; Add panics past that.
     XFade fades[48];  // offset 0x4
     s32 count;        // offset 0x544
 };
 
 // One scrolling-texture model (0x10).
 struct Scroll {
+    // Unused: the object's model, drawn with the scroll each frame its piece is visible.
     s32 model;    // offset 0x0
+    // Unused: MList piece id the scroll waits on.
     s32 id;       // offset 0x4
+    // Unused: "u_speed" of the object's track effect node, texture widths per second; 0 without one.
     f32 u;        // offset 0x8
+    // Unused: "v_speed", as u.
     f32 v;        // offset 0xC
 };
 
@@ -198,6 +217,7 @@ public:
         }
     }
 
+    // Unused: 16 records, filled by ScrollingTMH::Add without a limit check.
     Scroll scrolls[16];  // offset 0x4
     s32 count;           // offset 0x104
 };
@@ -216,7 +236,9 @@ public:
         }
     }
 
+    // Unused: the matrix IsFaceFacingCamera tests.
     const ValMatrix* data;  // offset 0x4
+    // Unused: MList piece hidden when the test fails.
     s32 id;                 // offset 0x8
 };
 }  // namespace
@@ -286,6 +308,7 @@ public:
         EndTexturedDraw();
     }
 
+    // Unused: turn.tex, the atlas of 32 facings.
     s32 tex;  // offset 0x4
 };
 
@@ -305,9 +328,13 @@ public:
     virtual void Init(TObj* track_obj);
     virtual void Draw(TObj* list);
 
+    // Unused: cones in view at the last draw (mode is always 1, so never 32); nothing reads it.
     s32 visible;  // offset 0x4
+    // Unused: 1 from the constructor and never changed; 0 would skip the sky draw.
     s32 mode;     // offset 0x8
+    // Unused: the sky model's matrix: identity turn, moved to the camera each draw.
     ValMatrix mtx;     // offset 0xC
+    // Unused: the sky object from Init; its params give the cone.
     TObj* obj;    // offset 0x3C
 };
 
@@ -352,7 +379,9 @@ public:
     virtual void Draw(TObj* list) { SetSunFlareDirection(&dir); }
     void Default(void);
 
+    // Unused: toward the sun; 0, 250, -150 when the data has no sun colour, 0, 100, 30 in rain. The light gets -dir.
     ValVec3 dir;  // offset 0x4
+    // Unused: RGB from the data; 0 gives 0xFDFEE7 (and the default dir), rain gives 0x75889B.
     u32 color;   // offset 0x10
 };
 
@@ -392,7 +421,9 @@ public:
     }
     virtual void Draw(TObj* list) { GamePanic("AmbientColorTMH: shouldn't draw!"); }
 
+    // Unused: set by Init; nothing reads it.
     u8 set;     // offset 0x4
+    // Unused: from the object's data; never read: Apply sets a fixed grey (darker in rain).
     u32 color;  // offset 0x8
 };
 
@@ -428,7 +459,9 @@ public:
     }
     virtual void Draw(TObj* list) { GamePanic("ShadowColorTMH: shouldn't draw!"); }
 
+    // Unused: 0 makes Apply use 0x80000000.
     u8 set;     // offset 0x4
+    // Unused: the data's first word, from Init; Apply passes it to SetShadowColor when set.
     u32 color;  // offset 0x8
 };
 
@@ -464,7 +497,9 @@ public:
     }
     virtual void Draw(TObj* list) { GamePanic("SunIntensityTMH: shouldn't draw!"); }
 
+    // Unused: 0 makes Apply use intensity 1.
     u8 set;    // offset 0x4
+    // Unused: the data's low byte / 255: sun flare intensity.
     f32 value; // offset 0x8
 };
 
@@ -500,7 +535,9 @@ public:
     }
     virtual void Draw(TObj* list) { GamePanic("FogColorTMH: shouldn't draw!"); }
 
+    // Unused: 0 makes Apply use fog colour 0xC9C9EB.
     u8 set;     // offset 0x4
+    // Unused: the data's first word, from Init; Apply passes it to SetFogColor when set.
     u32 color;  // offset 0x8
 };
 
@@ -554,6 +591,7 @@ public:
         l->count++;
     }
 
+    // Unused: made by the first Add and given to the scene; never deleted here.
     RotList* list;  // offset 0x4
 };
 
@@ -580,6 +618,7 @@ static const bool kHandlerOwnsList = false;
 
 // The layout XFaderTMH::Draw reads (0x18). faders is never set; only Draw, which never runs, reads it.
 struct XFader {
+    // Unused: nothing makes XFaders (faders is never set); only XFaderTMH::Draw reads these.
     ValVec3 pos;   // offset 0x0
     s32 model;    // offset 0xC
     f32 scale;    // offset 0x10
@@ -644,6 +683,7 @@ public:
     XFadeList* List(MList* scene);
 
     XFader* faders;   // offset 0x4: never set (0 from the constructor); only Draw reads it
+    // Unused: made by the first List call and given to the scene; not deleted here (kHandlerOwnsList false).
     XFadeList* list;  // offset 0x8
 };
 
@@ -718,6 +758,7 @@ public:
         l->count++;
     }
 
+    // Unused: made by the first Add and given to the scene.
     ScrollList* list;  // offset 0x4
 };
 

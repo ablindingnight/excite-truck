@@ -62,9 +62,13 @@ struct PlacedObj {
         node = 0;
         flags = 0;
     }
+    // World frame: read from "unfloat_frame64" or built from the parent, lifted by the drop height.
     ValMatrix frame;     // offset 0x0
+    // Flag 1: its description has siblings; flag 2: set on every other placement. Obstacles pass them on.
     u32 flags;        // offset 0x30
+    // The object's value node (its parent's for siblings), for "path", "sol_id" and props; 0 if none.
     ValueNode* node;  // offset 0x34
+    // "difficulty_level" as an index, else the current one; a dyno of another level is not made.
     s32 level;        // offset 0x38
 };
 
@@ -88,19 +92,24 @@ class ObstacleObjDesc;
 }  // namespace
 
 struct ClassReader {
+    // Type test; null matches every type (the last reader, obstacles).
     int (*match)(const char* type);
+    // Makes the description for a type match accepted.
     ObjDesc* (*read)(ValueNode* vn);
 };
 
 struct SkipList {
+    // "floater" and "gfx", then 0: types that get a StaticOb with no solid.
     const char* names[3];
 };
 
 struct TypeList {
+    // The 24 obstacle type names, in kObst order; FindShape returns the index.
     const char* names[24];
 };
 
 struct ReaderList {
+    // Composite, animation and sound readers, then the obstacle reader for any other type.
     ClassReader r[4];
 };
 
@@ -126,6 +135,7 @@ struct ClassFile {
         }
         table = 0;
     }
+    // The class file's values; null when TryLoadValueTable found none, and then the file is not listed.
     ValueTable* table;  // offset 0x0
     ClassFile* next;    // offset 0x4
 };
@@ -138,11 +148,17 @@ struct StaticOb {
              s32 object_id);
     ~StaticOb(void) { mrModelUnload(model); }
     s32 model;         // offset 0x0
+    // Placement frame; with no solid, LoadTrackObjectVolumes makes its y follow the terrain morphs.
     ValMatrix frame;      // offset 0x4
+    // Drawn from this frame instead when set: MakeVolume's solid, or a track.sol solid of the same id.
     ValMatrix* vol;       // offset 0x34
+    // From PickFacing; never read (FacingNone on disc: no facing_test or facing_x_test ships).
     FacingFn facing;   // offset 0x38
+    // Solid id, or sol_id (-1: no shipped node sets it) for floater/gfx; ids >= 0 are sorted for visibility messages.
     s32 id;            // offset 0x3C
+    // Set by the static object visibility message (kPhysMsgStaticObjectVisibility); 1 again on reset.
     u8 visible;        // offset 0x40
+    // "onesided": drawn by DrawOneSidedStaticObjects instead of the other draws.
     u8 one_sided;         // offset 0x41
     StaticOb* next;    // offset 0x44
 };
@@ -157,15 +173,24 @@ struct TrackAnimObj {
         }
         FreeAnimationInstance(anim);
     }
+    // Unused: the description's place; live and drawn there.
     ValMatrix frame;       // offset 0x0
     AnimInst* anim;         // offset 0x30
+    // Unused: the description's animation streams, count of them; one is picked at random each start.
     AnimRes* streams[8];   // offset 0x34
+    // Unused: streams loaded; more than 1 picks a new one each time an animation ends, at most 1 loops.
     s32 count;          // offset 0x54
+    // Unused: always 0, as are both view tags, so the tag test always passes.
     u8 tag;             // offset 0x58
+    // Unused: 1 for streaming objects, never cleared; otherwise unset (state 2 never reads it).
     u8 live;            // offset 0x59
+    // Unused: only zeroed by AnimSetup; nothing reads it.
     u8 f5A;             // offset 0x5A
+    // Unused: squared playing range: live_radius (the node's, else the anim properties'; 100 if either is missing).
     f32 liveRad2;       // offset 0x5C
+    // Unused: 0 streaming and playing, 1 streaming but idle (no stream), 2 not streaming, always playing.
     s32 state;          // offset 0x60
+    // Unused: always "unknown"; nothing reads it.
     const char* name;   // offset 0x64
     TrackAnimObj* next;     // offset 0x68
 };
@@ -181,8 +206,11 @@ struct EWSound {
         }
         snd = 0;
     }
+    // The placed object's position, kept for the 3D sound to follow.
     ValVec3 pos;     // offset 0x0
+    // Always 0, as are both view tags: the sound always starts looping.
     u8 tag;          // offset 0xC
+    // A kSndClassWind 3D sound at pos, volume and "near_distance" from the node; null if none was made.
     Sound3D* snd;    // offset 0x10
     EWSound* next;   // offset 0x14
 };
@@ -192,6 +220,7 @@ struct EWSound {
 struct SolBuilder {
     SolBuilder(void) { head = 0; }
     ~SolBuilder(void) { head = 0; }
+    // Solids made while placing objects; FinishTrackObjects turns them into the sol group.
     StaticCollObject* head;  // offset 0x0
 };
 
@@ -212,8 +241,11 @@ struct ShadowRef {
             mrModelUnload(h);
         }
     }
+    // Shadow model handle loaded by InitShadow; -1 when the description names no shadow model.
     s32 h;       // offset 0x0
+    // Shadow volume length, faded out over 5 units past cutoff.
     f32 extend;  // offset 0x4
+    // Camera distance (scaled by the view aspect) up to which the full extend is drawn.
     f32 cutoff;  // offset 0x8
 };
 
@@ -235,8 +267,11 @@ public: StaticObject(const void* msg, const char* mdl, FacingFn fn, const Shadow
         }
         return 0;
     }
+    // From PickFacing; never read.
     FacingFn facing;      // offset 0x40
+    // Loaded only when the description names a shadow model.
     ShadowRef shadow;     // offset 0x44
+    // "onesided": drawn by DrawOneSidedAnimObjects, not by Draw.
     u8 one_sided;            // offset 0x50
     StaticObject* next;   // offset 0x54
 };
@@ -272,8 +307,11 @@ public:
     virtual void Create(const PlacedObj* placed_obj);
     virtual void Draw(const ValMatrix* object_frame) const;
     virtual void Props(void* p, PlacedObj* o);
+    // Shape and collision description from the node (ObstacleDesc::ParseData).
     ObstacleDesc phys;   // offset 0x10C
+    // 4 unless floater/gfx; of the constructor's other masks only 0x100 and 0x200 occur on disc; 2 is never set.
     u32 flags;           // offset 0x190
+    // "effect" for fabric objects, else ""; no shipped object sets fabric.
     const char* effect;  // offset 0x194
     s32 event;           // offset 0x198
     ValueNode* props;    // offset 0x19C

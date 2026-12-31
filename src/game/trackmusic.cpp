@@ -45,8 +45,11 @@
 // One saved event selection: 64 entries per identity, four identities.
 // SetTrackMusicEntry writes both strings; mode 0 is off and 1 is shuffled.
 struct TrackMusicEntry {
+    // kTrackMusicOff, Shuffle or FixedSong: no music, a random song or song_name.
     long mode;
+    // The event this entry is for; empty marks a free entry.
     char contest_name[0x20];
+    // The song label for FixedSong; strncpy leaves it unterminated only if the label is 63 bytes or more.
     char song_name[0x40];
 };
 

@@ -92,10 +92,15 @@ public:
     // mapgems.art: picture 1 for the viewed truck, 3 for the others.
     gArtSet* art;  // offset 0x0
     struct {
+        // The driver's colour, written each map draw; never read (DrawIcon uses pictures, colour -1).
         s32 color;
+        // The icon's turn: truck heading minus the view camera's (the truck's taken as 0 with no draw record).
         f32 angle;
+    // One per car slot, zeroed and refilled before each map draw.
     } icons[kRaceCarSlots];  // offset 0x4
+    // GetRealCarSlotCount at the last draw.
     s32 count;   // offset 0x44
+    // The viewed car, drawn with picture 1; -1 until the first draw.
     s32 self;    // offset 0x48
 };
 
@@ -123,8 +128,11 @@ public:
         return 0;
     }
 
+    // Picture set of the icon; 0 when free. Only ringchal.cpp adds icons (picture 2).
     gArtSet* art;     // offset 0x0
+    // Picture in art; -1 when free.
     int part;    // offset 0x4
+    // Position on the map plane; drawn at the disc's edge when outside it.
     V2 pos;    // offset 0x8
     u8 active;   // offset 0x10
 };
@@ -141,22 +149,38 @@ public:
         frontTex = -2;
     }
 
+    // Never loaded: stays -2; DrawTrackMap falls back to it only when target is -2.
     s32 tex;              // offset 0x0
+    // Render texture, texSize square, that RenderTrackMapTexture draws the racing lines into once.
     s32 target;           // offset 0x4
+    // mapline2.tex, for the lines' second pass (alpha update off).
     s32 line2Tex;         // offset 0x8
+    // mapline.tex, for the lines' first pass.
     s32 lineTex;          // offset 0xC
     TruckDraw* trucks;    // offset 0x10
+    // mapback.tex: loaded and released, never drawn.
     s32 backTex;          // offset 0x14
+    // mapfront.tex: loaded and released, never drawn.
     s32 frontTex;         // offset 0x18
+    // "tex_size", 256 in every shipped trackmap.val: the render texture's side in pixels.
     f32 texSize;          // offset 0x1C
+    // "origin" minus half texSize: the texture coordinate offset of the world origin.
     V2 origin;          // offset 0x20
+    // "width": world span drawn into the texture (2000 or 2048 on disc); also gives the default min/max_wid.
     f32 width;            // offset 0x28
+    // "min_speed" in mph (default 70, 50 on disc): at or below it the disc's world radius is minWidth.
     f32 minSpeed;         // offset 0x2C
+    // "max_speed" in mph (default 120, 140 on disc): at or above it the radius is maxWidth.
     f32 maxSpeed;         // offset 0x30
+    // "min_wid" (default width / 4.5, 250 on disc): the map disc's world radius at low speed.
     f32 minWidth;         // offset 0x34
+    // "max_wid" (default width / 3.5, 350 on disc): the radius at high speed.
     f32 maxWidth;         // offset 0x38
+    // "line_wid" (default 50; no shipped file sets it): racing line width drawn into the texture.
     f32 lineWidth;        // offset 0x3C
+    // "icon_scale" (default 1; no shipped file sets it); never read.
     f32 iconScale;        // offset 0x40
+    // Player this map is for: picks the view car and camera.
     s32 player;           // offset 0x44
 
     TruckDraw* Trucks(void) { return trucks; }
