@@ -168,11 +168,13 @@ public:
         }
     }
 
+    // All four get the m passed to Init (13, or 23 with one player); margin, parts and color are never read.
     f32 margin[4];  // offset 0x0
     struct {
         f32 w;
         f32 h;
     } parts[8];  // offset 0x10
+    // center_rows.art or centerrows2.art (two or more players); loaded and freed, never drawn.
     gArtSet* art;     // offset 0x50
     u32 color;   // offset 0x54
 };
@@ -223,7 +225,9 @@ public:
         }
     }
 
+    // Which of the three copies plays next, shared by both rows; it steps only when the sound exists.
     s32 index;            // offset 0x0
+    // sounds[0] is rd_press.sfx and sounds[1] rd_accept.sfx, three copies of each.
     GameSound* sounds[2][3];  // offset 0x4
 };
 
@@ -1554,6 +1558,7 @@ void UpdateDashSoundVolume(void) { gDashSoundPlayerPtr->UpdateVolume(); }
 char* FormatIntegerWithSuffix(s32 value, char* out) {
     struct {
         char text[20];
+        // Set from GetOrdinalSuffix and never read: only text is copied to out.
         const char* suffix;
     } num;
     FormatOrdinal(num.text, sizeof(num.text), value);

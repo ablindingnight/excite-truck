@@ -20,6 +20,7 @@ void OnDebugCarLightRead(void);
 
 
 struct DbgLog {
+    // Nothing writes text or count, so this log draws no lines; the loop would repeat this one string.
     char text[0x80];
     int count;  // offset 0x80
 };

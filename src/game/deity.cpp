@@ -52,10 +52,12 @@
 
 struct Crossing {
     s32 car;
+    // When the line was crossed: the queue is kept in this order, and RecordLapCrossing takes it.
     f32 time;
 };
 
 struct CrossQueue {
+    // Crossings waiting for ProcessLapCrossings, earliest first.
     Crossing e[8];  // offset 0x0
     s32 n;          // offset 0x40
 };

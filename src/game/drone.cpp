@@ -44,7 +44,9 @@
 // One key of a linear path (0x20).
 struct LinearKey {
     ValVec3 pos;  // offset 0x0
+    // Unused: the drone's side (x) axis at this key; Advance blends it toward the next key's.
     ValVec3 side;  // offset 0xC
+    // Unused: speed at the start and end of the segment that begins at this key; Advance blends between them.
     f32 speed0;  // offset 0x18
     f32 speed1;  // offset 0x1C
 };
@@ -55,6 +57,7 @@ struct LinearPathData {
     char name[0x10];       // offset 0x0
     LinearKey keys[24];    // offset 0x10
     s32 count;             // offset 0x310
+    // Unused: seconds between drones, a random time from intervalMin to intervalMax.
     f32 intervalMin;       // offset 0x314
     f32 intervalMax;       // offset 0x318
 };
@@ -63,7 +66,9 @@ struct LinearPathData {
 struct HermiteKey {
     ValVec3 pos;  // offset 0x0
     Quat rot;   // offset 0xC
+    // Unused: render light scale the drone is drawn with, blended between keys.
     f32 lightScale;  // offset 0x1C
+    // Unused: progress per second along the segment from this key, which takes 1 / rate seconds.
     f32 rate;   // offset 0x20
 };
 
@@ -80,6 +85,7 @@ static inline HermiteKey* PingK(HermiteKey* keys, int count, int i) {
 }
 
 struct HermitePathData {
+    // Unused: on a path, the name of its trkefx entry (ReadEntry); on a drone object, the pool it joins.
     char name[0x10];       // offset 0x0
     HermiteKey keys[48];   // offset 0x10
     s32 count;             // offset 0x6D0
@@ -101,10 +107,14 @@ struct HermitePathData {
 struct HermiteEntry {
     HermitePathData* data;  // offset 0x0
     char name[0x10];        // offset 0x4 (pool name)
+    // Unused: when drones go out, once at start ("init", Apply) or on the timer ("interval", Update).
     u16 start;              // offset 0x14
+    // Unused: at the path's end, "loop", "reverse" or "restock" (the drone goes back to its pool).
     u16 finish;             // offset 0x16
+    // Unused: for "interval" paths, seconds between drones, random from intervalMin to intervalMax.
     f32 intervalMin;        // offset 0x18
     f32 intervalMax;        // offset 0x1C
+    // Unused: seconds left until the next drone on an "interval" path.
     f32 timer;              // offset 0x20
 };
 
@@ -122,10 +132,13 @@ struct LinearDrone {
     void Start(LinearPathData* path_data);
     void Advance(f32 dt);
 
+    // Unused: the pool the drone belongs to; Restock finds it by this.
     const char* name;       // offset 0x0
+    // Unused: path being followed; NULL while the drone waits in its pool.
     const LinearPathData* path;   // offset 0x4
     s32 model;              // offset 0x8
     ValMatrix frame;           // offset 0xC
+    // Unused: key the current segment starts at; -1 until Start.
     s32 seg;                // offset 0x3C
 };
 
@@ -151,6 +164,7 @@ public:
     void UpdateRestock(f32 dt);
 
     const char* name;     // offset 0x0
+    // Unused: path entry being followed; NULL while the drone waits in its pool.
     const HermiteEntry* entry;  // offset 0x4
     s32 model;            // offset 0x8
     ValMatrix frame;         // offset 0xC

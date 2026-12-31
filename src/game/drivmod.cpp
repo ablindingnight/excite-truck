@@ -55,20 +55,30 @@ void DriverModelEnd(void) {}
 // The driver model: its ragdoll, model, skeleton and the bike helpers it hangs from.
 struct DriverModel {
     PSysObj* sys;    // offset 0x0, the ragdoll particle system
+    // Set to 1 by CreateFullBodyDriverModel only; nothing reads it.
     u8 active;       // offset 0x4
+    // "driver01.mod": both builders load it and DrawDriverModel draws it.
     s32 model;       // offset 0x8
     BoneSet* skel;   // offset 0xC
     ValVec3 butt;      // offset 0x10, seat offset from the root bone
+    // The steering wheel joint: DrawDriverModel turns it 60 degrees times steer_amount and draws it.
     Joint* wheel;       // offset 0x1C
+    // Child joint "Lhand" of wheel: places the ragdoll's hand points when the model is built.
     Joint* lhand;       // offset 0x20
     Joint* rhand;       // offset 0x24
+    // "hand" joint made on the car's skeleton and freed with the model; nothing else reads it.
     Joint* hand;        // offset 0x28
     u8 pad2C[0x4];
     f32 pitch;       // offset 0x30: "butt"'s tilt about X, added to the seat's and bone 0's X turns
+    // The car's pose moved by butt, set each draw; ragdoll point 6 is pinned to it.
     ValMatrix body;       // offset 0x34
+    // World matrix of the wheel joint, updated each draw; ragdoll points 2 and 5 are pinned to it.
     ValMatrix wheelMtx;   // offset 0x64
+    // body turned by the sway and pitch tilt; ragdoll points 0 and 3 are pinned to it.
     ValMatrix rest;       // offset 0x94
+    // Zeroed by both builders and never read.
     f32 fC4;         // offset 0xC4
+    // Shifter position in an H gate, from the gear and smoothed; only the next frame's update reads it.
     f32 gear_gate_x;         // offset 0xC8
     f32 gear_gate_y;         // offset 0xCC
 };

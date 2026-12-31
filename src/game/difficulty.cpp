@@ -21,8 +21,11 @@
 
 
 struct DiffLevel {
+    // "easy", "medium" or "hard", matched without case by FindDifficultyLevelIndex.
     const char* name;     // offset 0x0
+    // "Easy", "Medium" or "Hard"; nothing reads it.
     const char* display;  // offset 0x4
+    // Name of the level's node in difficulty.val, and of an event's own child node that overrides it.
     const char* node;     // offset 0x8
 };
 
@@ -92,10 +95,15 @@ public:
         return v;
     }
 
+    // 0 easy, 1 medium, 2 hard: the index into gDifficultyLevels, from the race options.
     int level;              // offset 0x0
+    // The loaded difficulty.val.
     ValueTable* table;      // offset 0x4
+    // difficulty.val's node for the level (DiffLevel::node).
     ValueNode* levelNode;   // offset 0x8
+    // The event's own child node of that name, NULL when it has none; Find looks here first.
     ValueNode* eventNode;   // offset 0xC
+    // "excite", "zone" or "fs", for Get to try "<prefix>_<key>" first; NULL for any other event.
     const char* prefix;     // offset 0x10
 };
 

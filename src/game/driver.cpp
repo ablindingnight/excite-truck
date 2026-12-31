@@ -40,11 +40,13 @@ typedef void (*IdentFieldClear)(void);
 #include "game/strcopy.h"
 
 struct PlayerLookSlot {
+    // Nothing sets it (only ResetPlayer's 0), so GetPlayerLook always gives the default look.
     u8 valid;         // offset 0x0
     PlayerLook look;  // offset 0x4
 };
 
 struct PlayerUnk8 {
+    // Set to 0 by ResetPlayer and never read.
     u8 valid;
     u8 pad[7];
 };

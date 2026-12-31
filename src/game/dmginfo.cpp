@@ -23,8 +23,11 @@ struct DmgInfoSlot {
             }
         }
     }
+    // The hit car, -1 when free. Nothing sets it to a car (only Reset and Update write it), so all stay free.
     s32 id;      // offset 0x0
+    // Seconds in use (fades after 0.5, freed after 1.5); stays 0, as no slot is ever used.
     f32 age;     // offset 0x4
+    // Fades from 0.5 s on; no code sets it above 0.
     f32 amount;  // offset 0x8
 };
 
