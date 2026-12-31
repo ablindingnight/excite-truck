@@ -28,12 +28,18 @@
 // Unit-local (port ODR: other units define a different Tweak).
 namespace {
 struct Tweak {
+    // Label. Never built: only the unused garage tweak page (game mode 20) fills the list.
     const char* name;  // offset 0x0
+    // Unused: printed after the value.
     const char* unit;  // offset 0x4
+    // Unused: the car value being tuned.
     f32* value;        // offset 0x8
+    // Unused: what RESTORE DEFAULTS puts back: the value when the list was built, rounded to step.
     f32 def;           // offset 0xC
+    // Unused: left and right keep the value within min..max.
     f32 min;           // offset 0x10
     f32 max;           // offset 0x14
+    // Unused: how far one press moves the value; values are rounded to multiples of it.
     f32 step;          // offset 0x18
 };
 }  // namespace

@@ -28,30 +28,48 @@
 
 
 struct Background {
+    // Unused: position and turn of the quad in camera space; spin and drift move it.
     ValMatrix mtx;         // offset 0x0
+    // Unused: texture id; -1 when the texture was not found.
     s32 tex;          // offset 0x30
+    // Unused: set to 0xFF000000, saved and restored, never drawn with (tint is).
     u32 color;        // offset 0x34
+    // Unused: colour of the quad (-1 is white), faded by the top UI alpha.
     s32 tint;         // offset 0x38
+    // Unused: texture name; FindBackgroundNodeByName and the saved state match on it.
     char name[0x40];  // offset 0x3C
+    // Unused: depth of the quad; 30 from its only caller.
     f32 dist;         // offset 0x7C
+    // Unused: times the texture repeats across the quad; 0 when the texture is missing.
     s32 texScale;     // offset 0x80
+    // Unused: half width and half height of the quad, always 720 and 480.
     s32 width;        // offset 0x84
     s32 height;       // offset 0x88
+    // Unused: turn about z per second.
     f32 spin;         // offset 0x8C
+    // Never set or used, only saved and restored.
     f32 reserved90;
+    // Unused: drift speed in x and y, per second.
     f32 vx;           // offset 0x94
     f32 vy;           // offset 0x98
+    // Unused: nonzero: the quad turns and its spin wanders (1 from its only caller).
     u8 spins;         // offset 0x9C
+    // Unused: nonzero: the quad drifts and its speed wanders (1 from its only caller).
     u8 drifts;        // offset 0x9D
     f32 driftLimit;   // offset 0xA0: turns the drift back beyond this
+    // Unused: largest random change of spin per update.
     f32 spinJitter;   // offset 0xA4
+    // Unused: spin stays within +-spinMax.
     f32 spinMax;      // offset 0xA8
+    // Unused: largest random change of vx and vy per update, and the push back past driftLimit.
     f32 driftJitter;  // offset 0xAC
+    // Unused: vx and vy stay within +-driftMax.
     f32 driftMax;     // offset 0xB0
 };
 
 struct BackNode {
     Background* bg;   // offset 0x0
+    // Unused: 1, then 0 when removed; never read.
     s32 refs;         // offset 0x4
     BackNode* next;   // offset 0x8
 };

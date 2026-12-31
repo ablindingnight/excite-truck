@@ -52,9 +52,12 @@ struct Picture {
 };
 
 struct gArtSet {
+    // The .art file it was loaded from; FindArtSetByName shares loaded sets by it.
     char name[0x80];     // offset 0x0
     int refs;            // offset 0x80
+    // Texture loaded from the .art file; the picture table is the .tab of the same name.
     s32 tex;             // offset 0x84
+    // One per row of the .tab table, in order.
     Picture* pictures;   // offset 0x88
 };
 

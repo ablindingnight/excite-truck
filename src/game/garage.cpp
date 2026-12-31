@@ -308,13 +308,19 @@ public:
 
     // Where ShowCar writes the shown car's class, a GaragePair field that nothing reads.
     s32* carClassOut;   // offset 0x30
+    // Gets the shown car's id (a GaragePair pick); the list opens on it.
     s32* car;           // offset 0x34
     StatPanel* panel;   // offset 0x38
+    // #races_run text: model stat 0 (races), as "n/needed" for a car whose extreme version is still locked.
     char racesText[0x10];  // offset 0x3C
     CarUIScreen* ui;    // offset 0x4C
+    // #aaa text: model stat 1 (AAA grades), shown the same way.
     char aaaText[0x10]; // offset 0x50
+    // Chassis of the car on screen (the extreme one's when that is shown).
     char chassis[0x20]; // offset 0x60
+    // Caption: display name, with a star when the list has the extreme version.
     char name[0x40];    // offset 0x80
+    // Int of the #locker widget: 1 at setup, then 1 while the model is not tinted as locked.
     s32 locker;            // offset 0xC0
     s32 icon;           // offset 0xC4, the star icon of an extreme car (-1 = none)
     CarIconTable* icons;    // offset 0xC8
@@ -347,7 +353,9 @@ public:
     void ApplyColor(s32 color_index);
 
     SessionScreen* colors;  // offset 0xD4
+    // Set, never read.
     CarUIScreen* ui2;   // offset 0xD8
+    // Where DisplaySelectedColor writes the chosen paint.
     u32* out;           // offset 0xDC
     char colorText[0x100];  // offset 0xE0: the "UICar:COLOR%d" label
 };
@@ -357,6 +365,7 @@ public:
 u32 GetGarageSelectedColor(CarSlotList* slots);
 
 
+// Caption art by difficulty: car_bar1_e, _s and _m.art.
 struct BarArts { const char* art[3]; };
 // SelectVehicleAndColor indexes three caption art names by difficulty for both pickers.
 inline const char* BarArt(int bar) {
@@ -741,18 +750,29 @@ public:
     }
 
     SessionScreen* list;      // offset 0x18
+    // Paint for an extreme car; 0 shows it in the car's default colour.
     u32* color;            // offset 0x1C
     CarUIScreen* ui;       // offset 0x20
     StatPanel* panel;      // offset 0x24
+    // #car_model: chassis of the shown entry.
     char model[0x20];      // offset 0x28
+    // #chassis: the car's display name.
     char name[0x40];       // offset 0x48
+    // #unlock_msg: the localized CAR_UNLOCKED or EXTREME_UNLOCKED line (EventPath:).
     char message[0x80];    // offset 0x88
+    // #title: the entry's title.
     char title[0x80];      // offset 0x108
+    // Plays "trophy_snd" (a_trophy1.sfx) for each new entry.
     UIObjectsImpl* objects;    // offset 0x188
+    // Entry to show; DisplayCarUnlockScreen sets it before each dialog.
     s32 index;             // offset 0x18C
+    // Entry loaded, -1 none.
     s32 shown;             // offset 0x190
+    // Seconds left before Enter and the prompts, held at 2 while the model loads.
     f32 wait;              // offset 0x194
+    // 20 s from Enter, after which Enter and the prompts work even if the model has not loaded.
     f32 hold;              // offset 0x198
+    // 1 once "reveal_car" has started.
     u8 revealed;           // offset 0x19C
 };
 
@@ -800,8 +820,11 @@ namespace {
 struct ChassisEntry {
     char name[0x20];      // offset 0x0
     u8 unlocked;          // offset 0x20
+    // Chassis of the extreme version; empty unless the list offers it (isExtreme).
     char extreme[0x20];   // offset 0x21
+    // 1 when the list offers the extreme version (not that this entry is one).
     u8 isExtreme;         // offset 0x41
+    // Unlock screen title, a borrowed pointer.
     const char* title;    // offset 0x44
 };
 
@@ -845,6 +868,7 @@ public:
     virtual const char* Title(int i) { return list[i].title; }
 
     DynamicSimpleArray<ChassisEntry> list;  // offset 0x4
+    // Title each added entry starts with: EventPath:CONGRATULATIONS, localized.
     LocString title;              // offset 0x14
 };
 
