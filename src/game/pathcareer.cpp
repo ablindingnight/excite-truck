@@ -1,9 +1,19 @@
-// Career path classes and the career runner: the concrete Path / Bracket / Contest
-// classes behind the abstract event-path interfaces (their constructors, destructors and accessors; the
-// loading code is in eventpath.cpp), the per-slot career points save block, the vehicle list offered for an
-// event, and the loop that plays career contests and reports what a run unlocked.
-// The career points save chunk is 'PCRR'; RunCareer / RunCareerEvent play the contests.
-// Talks to: eventpath, evpath (screens), eve, driver, ident, unlocks, achieve, gamedo.
+// Excite Race (the career): main menu career_0/1/2 -> RunCareer(tier: 0 Excite, 1 Super Excite, 2 Mirror). Words: a
+// path is a tier, a bracket a cup, a contest an event (classes in pathcareer.h; loading and rules in eventpath.cpp).
+// RunCareerPath loops: evpath.cpp's cup screens pick an event, the garage a truck (FilterAvailableCars), the race runs
+// (RunCareerEvent). If a run of it was not quit (out.races > 0): career points; screens for the trucks it opened (by
+// lifetime score; the driven truck's _E, its star version; Mammoth when the last _E opens); the achievement count-up,
+// its totals into the profile; a CareerResult for the cup screens. SaveMemCard runs after every race, quit ones too.
+// CareerResult, before vs after: delta = gain in the event's best (its top high-score row), and newly[]: [0] event
+// passed, [1] event at S, [2] cup passed, [3] cup all S, [4] every cup of the tier passed, [5] every event of the tier
+// at S, [6] Mirror all S (career done). evpath.cpp (see its top) reads only [2], [4], [5], [6]; [0], [1], [3]: never.
+// Pass = B or better on every career event (grades 0-4: S A B C D). The shown goal is that grade, or S once the
+// event's cup is passed (GetCareerPassingGrade; -1 outside Excite Race). The lifetime score stops at 7500 until tier 0
+// is all S. Truck lists: the career greys locked trucks, Versus (flags 6) drops them and every _E; until tier 0 is all
+// S both hide trucks above 7500. Dead in the US game: AddSneakerScores (menu result 14, never returned), the list's
+// flag 1 (only the unused RunPlayerRace), the vehicle_map truck (no career course has one), gCareerPathRunning (never
+// read). The career points and percent saved in 'PCRR' change nothing (points reach only an unlock branch never run).
+// Talks to: evpath, eventpath, unlocks, garage, gamedo, achieve, achview, eve, driver, ident, mcsys; callers: the .h.
 #include "game/common.h"
 #include "game/gamelistener.h"
 #include "game/moduletag.h"
@@ -16,11 +26,15 @@
 #include "game/identevent.h"
 #include "game/mcchunk.h"
 
+// The four save slots' career points and percent: the 'PCRR' chunk (nothing uses them, see top).
 static CareerSave gCareerSaves[4];
+// Unused: 1 while RunCareer runs, else 0; read nowhere.
 u8 gCareerPathRunning;
+// The goal grade of the career race being run (see GetCareerPassingGrade); -1 between races and in other modes.
 s32 gCareerPassingGrade = -1;
 
-// Memory card chunk event: the per-slot career save blocks are cleared before a load and when no chunk was found.
+// Memory card chunk event: the per-slot career save blocks are cleared before a load and when a failed load left
+// any chunk unloaded (kChunkNotLoaded).
 void CareerSaveEvent(int event) {
     switch (event) {
     case kChunkLoaded:
@@ -42,8 +56,8 @@ void ClearCareerSlot(int slot, int event) {
     }
 }
 
-// Recomputes the current slot's points (sum of the uncapped scores of the three difficulties) and its percent
-// (capped scores over their maximums, 0 to 100).
+// Recomputes the current slot's points (the top high-score rows of the three tiers' events, uncapped) and percent
+// (scores capped at each event's top grade score, x 100 over the sum of those, 0 to 100). Nothing uses them (see top).
 void CalculateCareerPoints(void) {
     CareerSave* s = &gCareerSaves[IdentGetCurrentSlot()];
     s->points = 0;
@@ -69,11 +83,11 @@ void RegisterCareerCallbacks(void) {
     IdentRegisterCallback(ClearCareerSlot);
 }
 
-// Builds the list of cars offered for an event, from the unlockables of type CAR. Flag 1 treats every car as unlocked
-// flag 4 leaves locked cars out of the list, and flag 2 also changes the special-chassis check. Unless the career is
-// done
-// or flag 1 is set, cars needing more than GetMaxExcitePoints are hidden. The extreme and career-completed chassis
-// are added at the end when unlocked.
+// The truck list for a picker: unlock.val's CAR rows that have a vehicle. Flag 4 leaves locked trucks out (else they
+// are listed, greyed), flag 2 offers no _E, flag 1 treats all as unlocked. Unless flag 1 is set or tier 0 (Excite) is
+// all S, trucks above MAX_EXCITE_POINTS (7500) are hidden. Mammoth (GetAllExtremesChassis) and Mammoth_E
+// (GetCareerCompletedChassis) are added last once open.
+// Callers: the career with 0 (LoadTrackVehicleMap), Versus with 6 (mroll.cpp); flag 1 only from unused gamedo code.
 SessionScreen* FilterAvailableCars(u32 flags) {
     bool limit;
     int unlocked;
@@ -120,6 +134,7 @@ SessionScreen* FilterAvailableCars(u32 flags) {
             if (!all && !IsCarUnlocked(w->name)) {
                 unlocked = 0;
             }
+            // A base truck with an _E twin (flags 2 = an _E itself; base = the twin's id, else its own).
             bool special = !(v->flags & 2) && v->base != v->id;
             if (!unlocked && lockedOut) {
                 continue;
@@ -165,7 +180,9 @@ void RunCareer(int which) {
 // Reports whether the current profile has every top grade in every bracket of the requested career path.
 int IsCareerDone(int i) { return IsCareerPathDone(i); }
 
-// Reloads the slot paths with the sneaker high scores added, then recomputes the career points.
+// Unused: only MenuDoDemo's case 14 calls it, and no menu returns 14 (see top). Reloads the slot paths with the
+// sneaker high scores added (a 500-point grade-S row named SNEAKER on every event and tier), then recomputes the
+// career points.
 void AddSneakerScores(void) {
     UnloadAllSlotPaths();
     AddSneakerHighScores();
@@ -173,19 +190,24 @@ void AddSneakerScores(void) {
     CalculateCareerPoints();
 }
 
-// Unused. Would read a slot's saved career points for the non-car unlock test.
+// Unused: only GetCurrentSlotPoints calls it (see there). Reads a slot's saved career points.
 s32 GetCareerSlotPoints(int slot) { return gCareerSaves[slot].points; }
 
-// Would read the current profile's career points for a non-car unlock. The game checks only cars here.
+// Unused: only unlocks.cpp's GetExcitePoints calls it, reached only from IsUnlocked's non-car branch, which never runs
+// (only cars are asked). Reads the current slot's saved career points.
 s32 GetCurrentSlotPoints(void) { return GetCareerSlotPoints(IdentGetCurrentSlot()); }
 
-// The grade needed to pass the career event being run (-1 when none is running).
+// The career race's goal grade: the event's passing grade, or 0 (S) when its cup is already passed; -1 between races
+// and outside Excite Race. Read by GetNeededGrade (intro, score overlay, results cursor) and the loading screen.
 s32 GetCareerPassingGrade(void) { return gCareerPassingGrade; }
 
-// Empty career damage hook called after the arena adjustments.
+// Empty career damage hook: ApplyDamageFactor calls it after the arena master's AdjustDamage and the event's
+// damage_factor, in every mode; it does nothing.
 void CareerAdjustDamage(int, struct PlayerLook*) {}
 
-// Lets the player pick a car and color; a track whose vehicle_map names a default vehicle offers only that one.
+// Lets the player pick a truck and color (the garage); a track whose vehicle_map names a default vehicle offers only
+// that one. No career event's course has a vehicle_map (dataindex), so the full list always shows. which (the tier)
+// picks the garage's bar art. 0 when cancelled.
 int LoadTrackVehicleMap(s32* vehicle, u32* color, int track, int which) {
     SetNumPlayers(1);
     Track* t = GetTrack(track);
@@ -220,8 +242,9 @@ void RunCareerEvent(RaceStandings* out, int event, int which) {
     RunEventStart(&run);
 }
 
-// The career menu loop: browse events, choose a vehicle, run the race, then compare the path's state before and
-// after to report what changed (new best, newly unlocked contests, brackets, paths, chassis and career completion).
+// The career loop of one tier (see top): cup screens, truck pick, race; after a race not quit, the truck unlock
+// screens, then a CareerResult of what is newly passed or at S for the next cup screens. Ends when the cup screens
+// return 0 (Back, or after a tier's all-S box).
 void RunCareerPath(Path* (*getPath)(int), int which) {
     s32 sel = -1;
     s32 driver = GetDriver(0)->id;
@@ -236,7 +259,8 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
         if (!LoadTrackVehicleMap(&vehicle, &color, GetEvent(sel)->track, which)) {
             continue;
         }
-        // Snapshot the selected contest's passed and top-grade state before launching the event.
+        // Snapshot before the race: the event's, its cup's and the tier's passed and all-S state, the best, and the
+        // driven truck's _E, Mammoth and Mirror-done state.
         int bi = -1;
         int ci = -1;
         int wasPassed = 0;
@@ -263,13 +287,13 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
         int oldBest = path->Get(bi)->Get(ci)->Best();
         int oldPaths = IsEventPathDone(path);
         VehicleInfo* v = FindVehicle(vehicle);
+        // The driven truck is not itself an _E (only a base truck's _E can newly open).
         int special = !(v->flags & 2);
         bool hadSpecial = special && IsSpecialChassisUnlocked(v->chassis);
         int hadExtreme = IsExtremeChassisUnlocked();
         int hadCareer = IsCareerComplete();
-        // Configure player slot, score limiter, and passing grade (0 when the event's bracket is already passed,
-        // else the
-        // contest's own passing grade), then run the selected career event.
+        // Set up player 0, the lifetime-score cap at 7500 (AchSetScoreLimiter, on until tier 0 is all S) and the goal
+        // grade (0 = S when the event's cup is already passed, else the event's passing grade), then run the event.
         FreeEvPathAssets();
         SetPlayer(0, driver, vehicle, color);
         SetPlayerName(IdentGetSlotName(IdentGetCurrentSlot()), 0);
@@ -287,9 +311,14 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
         gCareerPassingGrade = -1;
         ClearPlayer(0);
         AchSetScoreLimiter(0);
+        // Each run that ran to its end with a score was offered to the event's high-score rows (best 5 kept;
+        // awards.cpp), and ReturnFromRace rebuilt every path from each event's top row (eventpath.cpp: best, passed,
+        // S): getPath returns the same Path, now holding the after-race state.
         path = getPath(which);
         LoadEvPathAssets();
-        // After any completed race, show newly unlocked vehicles, commit achievements, and record progress deltas.
+        // If a run was not quit: points; the trucks opened (lifetime score from q.profile, saved, to q.total, which
+        // adds this event's runs, held in the session until the commit), the _E, Mammoth; the achievement count-up;
+        // the achievement totals into the profile (AchievementsCommitSession); then the CareerResult.
         if (out.races > 0) {
             CalculateCareerPoints();
             int newBest = path->Get(bi)->Get(ci)->Best();
@@ -305,6 +334,8 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
                 const char* why = GetUnlockReason(v->chassis);
                 list->SetTitle(list->Count() - 1, why);
             }
+            // Mammoth newly open by its every-_E rule (hadExtreme also counts Mirror done). Mammoth_E is shown by
+            // evpath.cpp from newly[6].
             if (!hadExtreme && AllExtremeCarsUnlocked2()) {
                 list->Add(GetAllExtremesChassis(), 1, 0);
                 const char* why = GetExtremeUnlockReason();
@@ -314,6 +345,7 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
             delete list;
             TallyRunAchievements();
             AchievementsCommitSession();
+            // Always true: RunCareerPath gets only career paths (and both loaders set career to 1).
             if (path->IsCareer()) {
                 int nowPassed = path->Get(bi)->Get(ci)->Passed();
                 int nowDone = path->Get(bi)->Get(ci)->Done();
@@ -328,6 +360,7 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
                 res.delta = newBest - oldBest;
                 res.improved = res.delta > 0;
                 res.event = sel;
+                // evpath.cpp reads only [2], [4], [5] and [6]; [0], [1] and [3] are never read.
                 res.newly[0] = !wasPassed && nowPassed;
                 res.newly[1] = !wasDone && nowDone;
                 res.newly[2] = !bracketPassed && nowBracketPassed;

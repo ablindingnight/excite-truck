@@ -1,6 +1,10 @@
 #ifndef GAME_PATHCAREER_H
 #define GAME_PATHCAREER_H
-// Shared by pathcareer.cpp and eventpath.cpp.
+// The Path / Bracket / Contest classes (other members in eventpath.cpp) and shared career declarations: 7 of
+// pathcareer.cpp's functions, 8 of eventpath.cpp's, 12 of unlocks.cpp's, a few of achieve, achview, evpath, driver,
+// keybd and mcsys. pathcareer.cpp's callers: popwarn (RunCareer, IsCareerDone, AddSneakerScores), app
+// (RegisterCareerCallbacks), unlocks (IsCareerDone, GetCurrentSlotPoints), gradesched and loading
+// (GetCareerPassingGrade), amaster (CareerAdjustDamage), mroll and gamedo (FilterAvailableCars).
 #include "game/achieve.h"
 #include <string.h>
 #include "game/simplearray.h"
@@ -79,7 +83,8 @@ public:
     ValueNode* node;   // offset 0x8
     // First case-insensitive contest name match supplies the event ID for the current slot and difficulty score lookup.
     s32 event;         // offset 0xC
-    // A saved grade must be at least as good as the career table cutoff or the challenge's named passing grade.
+    // The top high-score row's grade is the passing grade or better (career: the tier's grade table; challenge: the
+    // event_goal's passing_grade). Read only by career code (evpath.cpp, RunCareerPath); Challenge reads only done.
     u8 passed;         // offset 0x10
     // Always true for both career and challenge contests. The combined path unlock check therefore follows the bracket.
     u8 open;           // offset 0x11
@@ -153,7 +158,7 @@ public:
     int Count(void) { return brackets.count; }
     // Returns the address of bracket i in the path's fixed array without testing the index or unlock state.
     IBracket* Get(int i) { return &brackets.data[i]; }
-    // Returns one for loaded challenge paths too, so they enter the same results check as career paths.
+    // Returns career, 1 for challenge paths too. Its only caller, RunCareerPath, gets only career paths.
     int IsCareer(void) { return career; }
     void LoadBrackets(const char* file, u8 is_career);
     void Unload(void);
@@ -220,9 +225,10 @@ struct SlotPaths {
     Path chal[2];    // offset 0x2370
 };
 
-// The career figures that are saved: points and percent.
+// The career figures saved per slot in the 'PCRR' chunk: points and percent. Nothing uses them (pathcareer.cpp top).
 struct CareerSave {
-    // Sum of uncapped scores across three difficulties for this slot. The capped scores go into a separate total.
+    // Sum of the top high-score rows over the three tiers' career events, uncapped. Read only by the unused
+    // GetCareerSlotPoints, on unlocks.cpp's non-car IsUnlocked branch, which no caller takes.
     s32 points;   // offset 0x0
     // Career completion, 0-100: capped scores x 100 over their maximum, three difficulties; saved in PCRR, never read.
     s32 percent;  // offset 0x4
