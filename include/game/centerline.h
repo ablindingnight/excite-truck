@@ -1,7 +1,7 @@
 #ifndef GAME_CENTERLINE_H
 #define GAME_CENTERLINE_H
-// A track's line (the centre line or a racing line) as loaded from its ideal-line resource: idealres.cpp relocates it in
-// place and idealline.cpp walks it. The points form a ring; a point's ilpos is its 16.16 position along the line.
+// idealres.cpp relocates the centre or racing line in place. idealline.cpp walks the ring of points.
+// Each point's ilpos is its 16.16 position along the line.
 #include "game/common.h"
 #include "game/floatops.h"
 #include "game/v2.h"

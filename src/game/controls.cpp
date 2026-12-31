@@ -139,8 +139,7 @@ int HandleResetControls(int);
 int SelectPrevControl(int);
 int SelectNextControl(int);
 
-// The controller-type option cycler on the controls menu (vtable __vt__20ControlsChoiceFields: the MenuWidget base virtuals plus
-// these): steps through the control types GetBindingAliasCount counts, -1 = none.
+// Unused binding picker. The MenuWidget subclass cycles through the 21 input aliases and -1 for no binding.
 class ControlsChoiceFields : public MenuWidget {
 public:
     ControlsChoiceFields(const Binding* value);

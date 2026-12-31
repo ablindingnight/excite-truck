@@ -3144,7 +3144,7 @@ inline void BetaMaster::DrawGround(void) {
     int car = GetViewCar(GetCurrentViewIndex());
     BetaCar* beta_car = &cars[car];
     if (beta_car) {
-        // Unused in the game too: only the tests leading to it are left (what it fed is unproven; as in DrawEffects).
+        // Tests the meter but discards the result. The puddle draw below does not depend on it.
         int on = beta_car->IsMeterFull();
     }
     u32 col = kRed;
@@ -3419,8 +3419,8 @@ inline int BetaMaster::HasClosure(void) { return 1; }
 // ClosureOverlay::Draw calls this to drive the race finish screen, binding
 // results animations or out-of-time text, winner banners and continue UI.
 inline int BetaMaster::DrawClosure(int view) const {
-    // The slot is const in the game, but this override updates the cars and the finish animations, so it works through a
-    // non-const view of itself.
+    // The slot is const in the game, but this override updates the cars and
+    // the finish animations, so it works through a non-const view of itself.
     BetaMaster* self = (BetaMaster*)this;
     int n = GetPhysPlayerCount();
     BetaCar* mine = &self->cars[GetViewTargetCar(view)];

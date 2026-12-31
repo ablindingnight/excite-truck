@@ -612,8 +612,7 @@ int IsChallengeContestDone(ContestRef* r) {
 // Always allows the challenge contest itself, even when it has never been passed.
 int IsChallengeContestOpen(ContestRef* r) { return 1; }
 
-// Never called (stripped from the game): the contest twin of GetChallengePathString, kept because the game has
-// its strings. Its body is a guess.
+// Unused reconstruction for the retained contest strings. Would select a grade message or the locked message.
 void ContestDescribe(ContestRef* r, char* out, int n) {
     if (IsChallengeContestPassed(r)) {
         char buf[100];

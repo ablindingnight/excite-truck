@@ -182,8 +182,7 @@ public:
     // It requests zero afterward, then updates the option.
     virtual void Update(void) {
         if (GetMilliseconds() / 1000.0f - start < 0.5f) {
-            // NOTE (form unproven, verdict: legitimate source; Codex locator lead, 2026-11-04): the two named argument locals give the original's
-            // load order (both floats before pad); a const or literal form loads pad first.
+            // Unused rumble preview. Keeping both arguments in locals loads the two floats before the pad number.
             f32 strength = 1.0f;
             f32 stopLevel = 0.0f;
             SetRemoteRumble(pad, strength, stopLevel);

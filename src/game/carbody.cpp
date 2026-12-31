@@ -2774,7 +2774,7 @@ void CarBody::ApplyPackets(const RPacket* cur_, const RPacket* prev_, f32 t, s32
     CbWheel* w = wheels;
     const u8* cur_wheel = cur->wheel[0];
     const u8* prev_wheel = prev->wheel[0];
-    // For all four wheels, unpack and interpolate suspension travel, wrapped angle, angular speed and compression, and copy the flags.
+    // Blends travel, wrapped angle, angular speed and compression for all four wheels and copies their flags.
     for (int i = 0; i < 4; i++) {
         f32 s0 = PkUnpack(prev_wheel[2], 255.0f, 0.0f, 2.0f);
         f32 s1 = PkUnpack(cur_wheel[2], 255.0f, 0.0f, 2.0f);

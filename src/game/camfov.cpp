@@ -246,7 +246,7 @@ void UpdateCameraHeightTracking(CamRec* cr, ValVec3* pos, ValVec3* target) {
         }
     }
     lift = MaxF(0.0f, r->v[1]);
-    f32 span = 0.2f;  /* Unused local, unproven. */
+    f32 span = 0.2f;  // Unused local.
     top = MaxF(gCamLiftParams[3], 0.1f + gCamLiftParams[2]);
     k = LerpRange(gCamLiftParams[2], top, 0.0f, 1.0f, lift);
     pos->y = pos->y + gCamLiftParams[0] * k;

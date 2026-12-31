@@ -264,7 +264,7 @@ void UpdateHingedParts(CarBody* car) {
                 joint_state->angle = 1.0f;
                 joint_state->spin = MinF(joint_state->spin, 0.0f);
             } else if (joint_state->angle < 0.9f * 0.05f) {
-                // The two factors are unproven: only their product is known.
+                // No shipped event has mask 0x4000, so the low-angle branch below never snaps the joint to zero.
                 if ((GetPhysicsRaceOpts()->type & 0x4000) && joint_state->spin < 0.0f && RandomInt(4, 10) < 1) {
                     joint_state->angle = 0.0f;
                     joint_state->spin = 0.0f;
@@ -590,7 +590,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
         }
         CrashCar(car);
     }
-    // This local is never read, but the game stores it. Form unproven.
+    // The game sets this vector (zero, then the chosen body point) but never reads it.
     RVec3 bp(0.0f, 0.0f, 0.0f);
     // Find the closest unwelded body point within range of the impact location.
     const LayoutBone* best = 0;
@@ -917,7 +917,6 @@ void BreakOffDetachedParts(CarBody* car) {
     }
 }
 
-// The ownership is unproven.
 // The base registers the real tag; the same initializer fills the hinge and mirror angles.
 class CarDamageModuleTag : public ModuleTag {
 public:

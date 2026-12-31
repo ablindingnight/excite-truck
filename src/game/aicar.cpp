@@ -63,7 +63,7 @@ struct DeityBlob;
 
 
 // Inline container, not a four-float vector: data/capacity/count/state at 0/4/8/C, then 0x600 bytes.
-// SimpleArray/FixedSimpleArray have a different header. Element type and state meaning unproven.
+// The header differs from SimpleArray and FixedSimpleArray. This version keeps the payload as raw bytes.
 struct AIVecBase {
     // Clears the pointer to the global AI vector's own buffer during base destruction.
     ~AIVecBase(void) { data = 0; }
@@ -425,8 +425,8 @@ AIDriver::AIDriver(void) {
 void SetAiSteerDamping(AIDriver* driver, int on);
 void LogAiDriverEvent(AIDriver* d, const char* why);
 
-// Connects the driver (IDriver::Connect; SpringCar Init/Reset/SetController and HybridDriver::SwitchActive call
-// it): copies body->wheel_lock, sets body->steerYawDamping and Resets; when already connected it only prints a warning.
+// Connects the driver (IDriver::Connect; SpringCar Init/Reset/SetController and HybridDriver::SwitchActive call it):
+// copies wheel_lock, turns steering damping on and resets. If already connected, only calls silent DebugPrint.
 void AIDriver::Connect(void) {
     if (connected) {
         DebugPrint("AIDriver::Connect(): Car %d: already connected!", index);
@@ -693,11 +693,11 @@ void SetAiSteerDamping(AIDriver* driver, int on) {
 
 
 
-// Keeps the driver's lost time. While loading is active kAiNoLostTime is set (it is not cleared here; with it set the car
-// counts as on track). Without kAiNoLostTime the driver is on track when its speed is over 15 mph and its distance from
-// the line (blended for 1.5 s after a line switch) is under 60. Off track, a prior lost time of at least 8
-// triggers a respawn and clears the timer before this call adds 254 / 59.94. Each off-track call adds that much.
-// On track, each call subtracts the same amount down to zero.
+// Keeps the driver's lost time. While loading is active this sets kAiNoLostTime. The flag counts the car as on
+// track and is never cleared here. Without kAiNoLostTime the driver is on track when its speed is over 15 mph and
+// its distance from the line (blended for 1.5 s after a line switch) is under 60. Off track, a prior lost time of at
+// least 8 triggers a respawn and clears the timer before this call adds 254 / 59.94. Each off-track call adds
+// that much. On track, each call subtracts the same amount down to zero.
 void UpdateAiLostTime(AIDriver* driver) {
     if (IsLoadingWaiting()) {
         driver->flags |= kAiNoLostTime;
@@ -1002,7 +1002,7 @@ static inline f32 InitialTargetDistance(AIDriver* driver, AITarget* target) {
     ahead = MaxF(driver->line->params.minDist, ahead);
     return ahead;
 }
-// Samples line position, speed and lateral offset without a transition blend; helper boundaries unproven.
+// Samples line position, speed and lateral offset without a transition blend.
 
 static inline void QueryLinePositionSpeedAndOffset(CenterLine* follower, f32 ahead, V2* pos, f32* speed,
                                                    f32* lateral_offset) {
@@ -1222,11 +1222,10 @@ void UpdateAiDriverFlag(AIDriver* driver) {
 void PickAiSideOffset(AIDriver* driver, f32 side_hint);
 void LogAiDriverState(AIDriver* d, const char* why);
 
-// Per-call upkeep of an AI driver: starts a pending spinout once a wheel is on the ground, logs damage and going off the
-// track (|lateral| over 1 + trackHalf, unless flag 8), picks the side offset, sets the steer damping (on with flag
-// 0x20 or when more than 1 s has passed since the last bump, else off), steps the pit stops (step 1 to 2 within 2 ft
-// of the pit line, then sleeps under 1 mph at step 2) and records the time in times.airborne_start when
-// body->groundedWheels becomes 0 (the car leaves the ground).
+// Starts a pending spinout on wheel contact. Damage and off-road calls go to empty helpers. The latter needs
+// absolute lateral offset above 1 + trackHalf and flag 8 clear. Picks a side offset and turns steer damping on
+// with flag 0x20 or more than one second since the last bump, else off. Pit step 1 advances within two feet of
+// the pit line and step 2 sleeps below 1 mph. Records airborne_start as the last wheel leaves the ground.
 void UpdateAIDrivingConditions(AIDriver* driver) {
     if (driver->spinout_pending && driver->body->groundedWheels > 0) {
         driver->spinout_pending = 0;

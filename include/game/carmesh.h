@@ -1,7 +1,7 @@
 #ifndef GAME_CARMESH_H
 #define GAME_CARMESH_H
-// A car's flapping-parts mesh (carmesh.cpp loads it, resource type 'CMsh'; 0xE0 bytes): the spring system's description, then
-// which points of the car model it moves.
+// carmesh.cpp loads this 0xE0-byte CMsh resource for flapping car parts. The spring system description
+// comes first, followed by the points it moves on the car model.
 #include "game/psys.h"
 
 struct CarMeshAerial {

@@ -186,8 +186,8 @@ DriverModel* CreateFullBodyDriverModel(const char* name, int skel, int inst) {
     return driver_model;
 }
 
-// The upper-body driver (skeletons with a "neck" and no "butt"; others use CreateFullBodyDriverModel): shoulders, hands and the
-// points between them make the 7-point ragdoll.
+// A butt joint selects the full-body model. Otherwise the upper body needs a neck joint or this returns null.
+// The shoulders, hands and points between them form the seven-point ragdoll.
 DriverModel* CreateDriverModel(const char* name, int skel, int inst) {
     gDriverModelName = name;
     if (ModelHasJoint(skel, "butt")) {

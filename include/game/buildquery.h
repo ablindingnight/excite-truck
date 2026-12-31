@@ -3,7 +3,7 @@
 
 // Which build this is.
 //
-// The game is compiled as if it tested the build kind at a few places, so those places read it into a local and test it:
+// A few places in the game read the build kind into a local before testing it, as in the example below.
 //
 //     BuildKind build = BuildMode();
 //     if (build == kBuildRetail) { ... }      // always true

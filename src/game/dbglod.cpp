@@ -47,7 +47,7 @@ bool gShowDebugLog;  // show log
 bool gDebugWireframe;  // wireframe
 DbgLog gDbgLog;
 
-// The DMA test progress line: never called in this build (the linker strips its code, while the object keeps its string).
+// Unused DMA test progress line. The linker strips the code and the object retains the string.
 static void DmaTestStatus(char* buf, int i, int n, f32 lon, f32 lat) {
     sprintf(buf, "test %d of %d from lon %8.1f / %.1f", i, n, lon, lat);
 }

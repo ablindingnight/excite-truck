@@ -209,7 +209,7 @@ public:
         f32 last_obstacle_time;
         f32 turbo;  // Start of the four-second wait. Setting kAiTurboHeld here writes -1000.
         f32 overheat;  // After this time a non-player car can hold turbo even with engineHeat at or above 0.55.
-        // The time recorded by UpdateAIDrivingConditions when the car leaves the ground (body->groundedWheels becomes 0).
+        // Time recorded by UpdateAIDrivingConditions when the last grounded wheel leaves the ground.
         f32 airborne_start;
     };
     // AIDriver's wander settings. GetAiSideOffset blends the interpolated value with orbit wander.

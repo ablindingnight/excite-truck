@@ -512,7 +512,7 @@ static inline int AcquireLoader(const char* name) {
     return 0;
 }
 
-// Returns 1 once the loader on name has its set loaded, else 0; an empty name is logged and gives 0.
+// Returns 1 once the loader on name has its set loaded, else 0. An empty name also calls silent DebugPrint.
 static inline int LoaderReady(const char* name) {
     if (!name[0]) {
         DebugPrint("ResourceLoader: Checking if unnamed resource is loaded???");

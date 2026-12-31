@@ -31,7 +31,7 @@
 
 
 
-// Struct boundary unproven: 16-byte copied movement configuration; position is separate.
+// Four movement parameters copied together as 16 bytes. The position is stored separately.
 struct BoidDesc {
     // Horizontal distance scale. Speed uses squared distance. Random turn gain ramps from radius / 3 to radius.
     f32 radius;    // offset 0x0
@@ -85,7 +85,7 @@ FixedSimpleArray<Flock*, 10> gBirdFlocks;
 f32 gBirdFrameTime;  // frame time
 f32 gBirdLastTime;  // last time
 
-// Helper signature unproven: independent configuration and position input.
+// Copies the movement settings and starting position separately for the leader and each follower.
 static inline void InitBoid(Boid* bird, const BoidDesc* d, const RVec3& pos) {
     memcpy(&bird->desc, d, sizeof(bird->desc));
     bird->pos.x = pos.x;

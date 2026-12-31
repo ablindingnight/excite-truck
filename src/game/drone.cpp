@@ -84,7 +84,7 @@ struct HermitePathData {
     HermiteKey keys[48];   // offset 0x10
     s32 count;             // offset 0x6D0
 
-    // The key at an index on a looping path. Callers add the count first, so that a step back from key 0 stays positive.
+    // Unused looping path. Callers add the key count first, so a step back from key 0 does not go negative.
     HermiteKey* Loop(int i) { return &keys[i % count]; }
     // Unused Hermite lookup. Mirrors the second span of keys, wraps later indices and uses -i for a negative index.
     HermiteKey* Ping(int i) { return PingK(keys, count, i); }
@@ -800,7 +800,6 @@ template <class MAN, class P> void DroneTMH<MAN, P>::Init(TObj* o) {}
 template <class MAN, class P> void DroneTMH<MAN, P>::Swap(TObj* o) {}
 
 // The scene owns the manager (AddMListObject registers it), so the handler never deletes it.
-// Spelling unproven.
 static const bool kHandlerOwnsManager = false;
 
 // Leaves the scene's drone manager in place because kHandlerOwnsManager is false.
