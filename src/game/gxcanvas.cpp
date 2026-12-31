@@ -20,14 +20,19 @@
 
 // An RLE stamp: per frame and row, a byte stream of runs (bit 7 set = opaque run of palette indices).
 struct gxStamp {
+    // Frame size in pixels.
     s32 w;            // offset 0x0
     s32 h;            // offset 0x4
+    // Origin in the frame: it is drawn with its top left at (x - ox, y - oy).
     s32 ox;           // offset 0x8
     s32 oy;           // offset 0xC
     s32 frames;       // offset 0x10
+    // Palette used on an RGB555 canvas, pal565 on others, when DrawStampFrame is given none.
     u16 pal555[256];  // offset 0x14
     u16 pal565[256];  // offset 0x214
+    // Byte-swapped at load, never drawn with.
     u32 pal8888[256]; // offset 0x414
+    // rows: h * frames run pointers, row r of frame f at h * f + r; runs: the run bytes, right after this table.
     u8** rows;        // offset 0x814
     u8* runs;         // offset 0x818
 };

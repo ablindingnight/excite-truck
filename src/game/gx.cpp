@@ -117,19 +117,28 @@ struct XFB {
 };
 
 struct Proj {
+    // 1: UpdateGxProjection loads the projection again.
     u8 dirty;      // offset 0x0
+    // 1: UpdateViewportSettings sets the viewport and scissor again.
     u8 vpDirty;    // offset 0x1
     u8 pad2[2];
+    // Near and far planes of the projection.
     f32 nearZ;     // offset 0x4
     f32 farZ;      // offset 0x8
+    // Radians. Despite the name the horizontal angle: the vertical one is 2 * atan(tan(fovy / 2) / aspect).
     f32 fovy;      // offset 0xC
+    // tan(fovy / 2); never read.
     f32 tanHalf;   // offset 0x10
+    // Divides the projection aspect: the horizontal view stays, the vertical one grows with it.
     f32 zoom;      // offset 0x14
+    // vw / vh.
     f32 aspect;    // offset 0x18
+    // Viewport and scissor rectangle in render pixels.
     s32 vx;        // offset 0x1C
     s32 vy;        // offset 0x20
     s32 vw;        // offset 0x24
     s32 vh;        // offset 0x28
+    // Clear asked for by ClearGxScreen, depth and colour; DrawGxClearQuad does it and drops both.
     u8 clearDepthOn;     // offset 0x2C
     u8 clearColorOn;     // offset 0x2D
     GXColor clearColor;  // offset 0x2E
@@ -137,23 +146,32 @@ struct Proj {
 };
 
 struct Fog {
+    // 1: linear perspective fog; 0: no fog.
     u8 range;      // offset 0x0
     GXColor color; // offset 0x1
     u8 pad5[3];
+    // Fog distances; with a depth, end is start + (end - start) / depth of the end given.
     f32 start;     // offset 0x8
     f32 end;       // offset 0xC
+    // SetFogRange's depth, 0 for no fog; BeginGxFrame turns fog back on when it is not 0.
     f32 depth;     // offset 0x10
+    // Copies of the projection's near and far planes, for GXSetFog.
     f32 nearZ;     // offset 0x14
     f32 farZ;      // offset 0x18
+    // 1: UpdateRenderState sets the GX fog again.
     u8 dirty;      // offset 0x1C
     u8 pad1D[3];
 };
 
 // The light as AddLightSet saves it, copied as one.
 struct LightState {
+    // Light colour, multiplied by scale when loaded.
     GXColor color;  // offset 0x0
+    // Ambient colour of colour channel 0.
     GXColor amb;    // offset 0x4
+    // Material alpha of alpha channel 0.
     u8 alpha;       // offset 0x8
+    // Direction; the light is placed 1048576 units along its negation.
     ValVec3 dir;    // offset 0xC
     f32 scale;      // offset 0x18
 };
@@ -163,6 +181,7 @@ namespace {
 struct Light {
     LightState state;  // offset 0x0
     GXLightObj obj; // offset 0x1C
+    // 1: UpdateRenderState loads the light and channel colours again.
     u8 dirty;       // offset 0x5C
     u8 pad5D[3];
 };
@@ -170,36 +189,46 @@ struct Light {
 
 struct GXLightSet {
     GXLightSet(void);
+    // Model matrix that UseGxLightSet puts back.
     ValMatrix view;      // offset 0x0
     LightState light;    // offset 0x30
 };
 
 struct ShotBuf {
+    // 640 by 448 8-bit memory: DrawShadowAlphaBuffer copies the alpha there.
     void* buf;      // offset 0x0
     GXTexObj obj;   // offset 0x4
     u8 pad24[0x20];
 };
 
 struct VisTest {
+    // Frame buffer pixel tested.
     s32 x;      // offset 0x0
     s32 y;      // offset 0x4
+    // The point's depth as a 24-bit Z value.
     u32 z;      // offset 0x8
     u8 used;    // offset 0xC
+    // 1: the last test found the point nearer than what was drawn.
     u8 hit;     // offset 0xD
     u8 padE[2];
+    // Share of the way vis moves to hit per update.
     f32 rate;   // offset 0x10
+    // 0..1 eased visibility; scales the alpha of DrawVisTestQuad.
     f32 vis;    // offset 0x14
 };
 
 struct VisTests {
     VisTest tests[0x40];   // offset 0x0
+    // Tests ResolveVisTests peeks next.
     VisTest* queue[0x40];  // offset 0x600
+    // Length of queue.
     s32 count;             // offset 0x700
 };
 
 struct PointLight {
     // Empty constructor for the seven global point lights. Their count stays zero, so the lighting loop skips them.
     PointLight(void) {}
+    // Unused: pos, color and radius of a point light; nothing sets them or the light count, which stays 0.
     ValVec3 pos;    // offset 0x0
     GXColor color;  // offset 0xC
     f32 radius;     // offset 0x10
@@ -226,6 +255,7 @@ ShotBuf gShadowAlphaBuffer;
 VisTests gVisTests;
 
 struct GPMetric {
+    // Nothing reads gGPMetrics or its fields.
     s32 id;
     const char* name;
     s32 metric;

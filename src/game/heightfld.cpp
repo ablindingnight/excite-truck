@@ -28,24 +28,29 @@
 
 // A 32x32 tile of the ground (0x894).
 struct GTile {
+    // Height = base + scale * h[x][z], plus the weighted layers.
     f32 base;        // offset 0x0
     f32 scale;       // offset 0x4
     // Returns a writable sample in a tile's 32 by 32 height grid for byte swapping at load time.
     u16& At(int i, int j) { return h[i][j]; }
     u16 h[32][32];   // offset 0x8
+    // Tile coordinates, in 32-cell tiles.
     s32 x;           // offset 0x808
     s32 z;           // offset 0x80C
     u32 rows[32];    // offset 0x810 (material run offsets per z)
+    // First of the tile's GLayer chain, -1 for none.
     s32 layer;       // offset 0x890
 };
 
 // A weighted displacement layer over one tile (0x810).
 struct GLayer {
+    // Adds (base + scale * h[x][z]) * gHeightMorphWeights[weight].
     f32 base;        // offset 0x0
     f32 scale;       // offset 0x4
     // Gives the loader a reference to one 16-bit morph layer sample so it can swap the bytes in place.
     u16& At(int i, int j) { return h[i][j]; }
     u16 h[32][32];   // offset 0x8
+    // Index into gHeightMorphWeights and gHeightMorphSpeeds, not a weight itself.
     s32 weight;      // offset 0x808
     s32 next;        // offset 0x80C
 };
