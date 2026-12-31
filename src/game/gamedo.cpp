@@ -1,8 +1,19 @@
-// Single events: sets up and runs one event, head-to-head sessions and
-// direct-to-track starts from the command line.
-// SetupGameDo, RunSinglePlayerEvent and ReturnFromRace: the loading screen, RaceSetup, the driver and
-// vehicle map, PreloadRace, RunRace and unload. Also mirror mode ("Enabling Mirror Mode!!").
-// Talks to: raceload, gameloop, davmap, eve, driver, ident, eventpath.
+// Menus to races and back. Boot: app.cpp AppMain, mmain.cpp RunFrontEnd (loads the save), then popwarn.cpp MenuDoDemo
+// loops the title ("Press 2 to Start"), profile and main menus. Excite Race, Challenge and Versus open once the
+// required tutorials are passed (gMainMenuMode > 0). Difficulty 0, 1, 2 = easy, medium, hard (difficulty.val).
+// An eve is a course of eves.val (a Track); its "contest" children are its events. Excite Race, Challenge and Versus
+// load the career eves; the main menu and tutorial keep the arcade eves from boot (eve.cpp IsEveAllowed, by "mode").
+//  - Excite Race (career, pathcareer.cpp): Excite, Super Excite, Mirror = difficulty 0-2; Challenge (chalpath.cpp):
+//    Normal, Super = 0-1. Each of the two: one player, a truck pick, RunEventStart, unlocks, saving, then its cups or
+//    map again (newly top-grading a whole tier, or all of Normal Challenge, then goes back to the difficulty pick).
+//  - Versus (needs Wii Remotes 1 and 2): StartHeadToHeadMode loops a course pick (multievt.cpp, difficulty 0), the
+//    roll call (MenuDoRollCall: trucks; Back skips the race) and the race: 2 trucks, split screen, no standings kept.
+//  - Tutorial (tutorial.cpp RunTutorialEvent): one player, no truck pick, difficulty 0; saves, back to the lessons.
+// Every race runs RunSinglePlayerEvent: SetupGameDo (loading screen, menus out, PreloadRace with any computer trucks),
+// mirror mode at difficulty 2 only, RunRace (gameloop.cpp: race, Retry, Replay), then ReturnFromRace (menus back).
+// AI strength (opts.level) is 0 at any difficulty (easy_ AI keys). Unused: RunPlayerRace (menu result 11, "DEBUG
+// TRACK", hidden by SetUpMainMenu); GameDoEve, ValidatePlayerCount, gDirectToTrackPlayers (command-line starts: none
+// are passed); RunSoloRace (gUseSoloRace 0); terrain edit (IsTerrainEditMode 0); LoadRaceModeEves's headToHead 0.
 #include "game/terrpick.h"
 #include "game/difficulty.h"
 #include "game/gameloop.h"
@@ -70,11 +81,10 @@ public:
 #include "game/evemode.h"
 #include "game/stub10.h"
 
-
+// fwd126b4.cpp: the race's car state blocks, one per vehicle of the map.
 void BeginRaceCarStates(RaceSetup* rs, DAVMap* dav, int a, int b);
 void EndRaceCarStates(RaceSetup* rs, DAVMap* dav);
 
-// gameloop.cpp / raceload.cpp (C++ linkage)
 
 
 int gDirectToTrackPlayers = 1;  // players for direct-to-track starts
@@ -95,8 +105,8 @@ void StartLoadingBlink(void) {
 
 void SetRaceTrackFromEvent(RaceSetup* setup, int track, int eve);
 
-// Shows the loading screen, unloads the menus, picks the track, builds the DAV map and a reversed copy, and
-// preloads the race with the reversed copy.
+// Shows the loading screen, stops the menu music, frees the save slots' event paths and the menus, picks the track,
+// builds the DAV map (computer trucks, then players) and a reversed copy (players first), then PreloadRace with it.
 void SetupGameDo(GameDoSetup* setup, int track, int eve, int difficulty) {
     SetUIActive(0);
     ShowKioskLoadScreen(track, eve, difficulty);
@@ -125,7 +135,8 @@ void ReturnFromRace(GameDoSetup* setup) {
     PlayMusicTrack();
 }
 
-// Runs the race and copies the standings to out; with skip set it runs RunSoloRace instead and leaves out alone.
+// Runs the race and copies the last attempt's standings to out when out is set. skip (RunSoloRace) is always 0
+// (see top).
 void RunRaceOrSolo(GameDoSetup* setup, RaceStandings* out, int skip) {
     if (!skip) {
         ResultListener listener;
@@ -138,8 +149,9 @@ void RunRaceOrSolo(GameDoSetup* setup, RaceStandings* out, int skip) {
     }
 }
 
-// Sets up, runs and unloads one event; repeats while terrain edit mode is on. Mirror mode (flag 2)
-// is set when the settings ask for it.
+// Every race, Versus too (see top): takes down the menu movie if one is up, sets up, runs and unloads the event, with
+// mirror mode (opts.flags 2) at difficulty 2, then puts the movie back. The terrain edit repeat never runs (see top).
+// track: a GetTrack index (a location's course); eve: the event's number among that track's events (FindTrackEvent).
 void RunSinglePlayerEvent(int track, int eve, RaceStandings* out, int difficulty, int skip) {
     int paused = HasPushedMovie();
     if (paused) {
@@ -167,7 +179,7 @@ void RunSinglePlayerEvent(int track, int eve, RaceStandings* out, int difficulty
     }
 }
 
-// Gives each roll call player a driver, pad, vehicle and color.
+// Versus: gives each roll call player (always 2) a driver, pad, vehicle and color.
 void InitializePlayers(void) {
     int n = GetRollCallPlayerCount();
     SetNumPlayers(n);
@@ -183,7 +195,8 @@ void InitializePlayers(void) {
     }
 }
 
-// Loops: choose an event, roll call, race it; ends when no event is chosen.
+// Versus loop: choose a course, roll call, race it (no standings kept); Back at the roll call skips the race. Ends
+// when no course is chosen. Only the 2 players' trucks race (davmap.cpp GetNumRacers: not single player).
 void RunMultiplayerEvents(void) {
     s32 track = 0;
     s32 eve = 0;
@@ -198,7 +211,8 @@ void RunMultiplayerEvents(void) {
     }
 }
 
-// Passes the filtered screen to SelectVehicleAndColor, deletes the screen and returns the dialog result.
+// Unused: RunPlayerRace's truck pick (see top). Passes the filtered screen to SelectVehicleAndColor, deletes the
+// screen and returns the result.
 int ChooseRaceVehicle(s32* id, s32* vehicle, u32* color, int unused) {
     SessionScreen* screen = FilterAvailableCars(1);
     int dialog_result = SelectVehicleAndColor(vehicle, color, 0, screen, 0);
@@ -206,7 +220,7 @@ int ChooseRaceVehicle(s32* id, s32* vehicle, u32* color, int unused) {
     return dialog_result;
 }
 
-// Single race loop: choose an event and a vehicle, then race.
+// Unused (see top): the "DEBUG TRACK" single race loop: choose an event and a vehicle, then race.
 void RunPlayerRace(void) {
     LeagueSetPlayerCount(1);
     SetPlayerController(GetLastKeyChannel(), 0);
@@ -279,7 +293,8 @@ void RunEventByIndex(int index, RaceStandings* out) {
 // Starts a career or challenge event with a results listener at the selected difficulty. Never takes the solo path.
 void RunEventStart(CareerRun* s) { RunSinglePlayerEvent(s->track, s->index, s->out, s->difficulty, 0); }
 
-// Reads the player count of a direct-to-track start; 0 or more than 4 (either sign) is a fatal error.
+// Unused (see top): the "-players" switch. Reads the player count of a direct-to-track start; 0 or more than 4
+// (either sign) is a fatal error.
 void ValidatePlayerCount(const char* arg) {
     int n = atoi(arg);
     gDirectToTrackPlayers = n;
@@ -288,8 +303,8 @@ void ValidatePlayerCount(const char* arg) {
     }
 }
 
-// Direct-to-track start of one event. A negative player count gives each player the pad of the same number;
-// otherwise they all use the last key channel.
+// Unused (see top): the direct-to-track and E3 kiosk start of one event. A negative player count gives each player
+// the pad of the same number; otherwise they all use the last key channel.
 void GameDoEve(int track, int eve) {
     Track* track_info = GetTrack(track);
     EventInfo* event_info = FindTrackEvent(track, eve);
