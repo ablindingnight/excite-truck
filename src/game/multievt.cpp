@@ -78,6 +78,7 @@ int CheckTrackUnlock(EventInfo* event, const char* track) {
     return ok;
 }
 
+// Accepts every event and track pair for the hidden single race picker.
 int AllowAnyTrack(EventInfo* ev, const char* track) { return 1; }
 
 
@@ -92,6 +93,7 @@ typedef DynamicSimpleArray<EvPair> EvPairs;
 
 // Owns the event pairs for one menu run.
 struct EvPairsRef {
+    // Unused constructor taking ownership of a pair list. The hidden picker uses the allocating overload.
     EvPairsRef(EvPairs* q) : p(q) {}
     // The default form allocates the pairs; "ci-list" is its allocation tag.
     EvPairsRef(void) : p(new ("ci-list") EvPairs(GetNumEvents())) {}
@@ -131,11 +133,13 @@ inline int EventInfo::IndexInTrack(void) {
 // The preview movie of a track environment.
 inline void MoviePath(char* buf, const char* env) { SafeSprintf(buf, 0x20, "%s/race.%s", env, "m2v"); }
 
+// Unused helper for the hidden picker. Would fetch a pair by byte offset while filtering by environment.
 static inline EvPair& PairAtByte(EvPairs* pairs, int offset) { return *(EvPair*)((u8*)pairs->data + offset); }
 
 // Event picker page: the courses of the chosen location.
 class EvPicker : public MenuWidget {
 public:
+    // Unused event picker constructor. Sets f18 to -1 and leaves the index and count for SetEnv.
     EvPicker(void) { f18 = -1; }
     // Restores f18 to -1 and clears the event picker's selection index and environment pointer.
     virtual ~EvPicker(void) {
@@ -143,12 +147,14 @@ public:
         cur = 0;
         env = 0;
     }
+    // The hidden debug picker would return the current event's friendly name with testing off.
     virtual const char* Current(void) { return ents[cur].name; }
     // Moves to the previous event, wrapping index zero to the last entry when the list is nonempty.
     virtual void Prev(void) {
         s32 n = count;
         cur = (n + cur - 1) % n;
     }
+    // Unused event picker step. Would advance on Right and wrap modulo the event count, which must be positive.
     virtual void Next(void) { cur = (cur + 1) % count; }
     // Fills the course list with the events at tracks in environment env.
     virtual void SetEnv(EvPairs** pairs, const char* env_) {  // 0x30

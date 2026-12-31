@@ -120,6 +120,7 @@ void GetPlayerInfoByIndex(int id, u32* car, u32* color, s32* slot) {
 // One row of a player's car choice list: a menu value widget (selected flag, value = id).
 typedef MenuWidgetBase CarSelItem;
 
+// Returns the smaller signed value. The color picker overwrites this result with the saved trim.
 static inline s32 Min(s32 a, s32 b) { return b < a ? b : a; }
 
 // The body colour chooser of the car picker: a menu value widget (MenuWidgetBase at +0) that is also a menu
@@ -198,6 +199,7 @@ namespace {
 class CarSel : public UICustomControl {
 public:
     CarSel(s32* slot, u8* car);
+    // Leaves the registered picker and color controls to the enclosing roll call panel.
     virtual ~CarSel(void) {}
     virtual void Enter(void);
     virtual int Key(int key);
@@ -270,6 +272,7 @@ struct StatPanel {
 class CarPicker : public MenuWidget {
 public:
     CarPicker(s32* carClassOut, s32* idOut, ColorPick* colors, StatPanel* stats, CarUIScreen* screen);
+    // Deletes the filtered vehicle list owned by this car picker.
     virtual ~CarPicker(void) { delete list; }
     virtual const char* Current(void);
     virtual void Prev(void);
@@ -326,7 +329,9 @@ extern s32 gJoinLeaveFrames;
 
 class JoinLeaveWidget : public UICustomControl {
 public:
+    // Zeroes both focus groups so each starts with an empty selector slot.
     JoinLeaveWidget(void) { memset(groups, 0, sizeof(groups)); }
+    // Leaves the two borrowed car selectors to their roll call panels on destruction.
     virtual ~JoinLeaveWidget(void) {}
     virtual void Enter(void);
     virtual void Update(void);
@@ -472,8 +477,11 @@ struct RollPanel {
 struct RollPanels {
     RollPanel p1;  // offset 0x0
     RollPanel p2;  // offset 0x57C
+    // Builds both join panels with the same caption flag. Head-to-head passes 1 for small captions.
     RollPanels(int smallCaptions) : p1(&gJoinSlots[0], smallCaptions), p2(&gJoinSlots[1], smallCaptions) {}
+    // Returns the selected player's writable label buffer for one of the five vehicle stats.
     char* Text(int player, int i) { return (&p1)[player].stats.text[i]; }
+    // Returns a player's stat value by address for rows 1, 2, 3 and 5. Row 4 uses a custom bar.
     s32* Value(int player, int i) { return &(&p1)[player].stats.stats.stats[i].value; }
 };
 
@@ -559,6 +567,7 @@ int MenuDoRollCall(int smallCaptions) {
 }
 
 
+// Stores the caption flag. Head-to-head sets it to 1 for small captions with alignment 9.
 void StatPanel::SetFlag(int v) { smallCaptions = v; }
 
 // Appends the item at the old count, increments count and refreshes the selection state of all items.
@@ -644,10 +653,13 @@ int PollRollCallDone(int* out) {
     return 0;
 }
 
+// Marks both join slots unassigned by setting their controller numbers to -1.
 void ResetRollCall(void) { ClearJoinSlots(); }
 
+// Counts join slots with nonnegative controller numbers. Head-to-head needs both players ready to proceed.
 int GetRollCallPlayerCount(void) { return CountActivePlayers(); }
 
+// Copies requested car, RGB and pad values in active slot order. A missing player index calls GamePanic.
 void GetRollCallPlayer(int id, u32* car, u32* color, s32* slot) { GetPlayerInfoByIndex(id, car, color, slot); }
 
 // Returns one only if controllers 0 and 1 are both connected.
@@ -796,6 +808,7 @@ void ColorPick::Draw(void) {
     }
 }
 
+// Refreshes selection and controller IDs for the car and color controls when the selector opens.
 void CarSel::Enter(void) { Refresh(); }
 
 
@@ -809,6 +822,7 @@ int CarSel::Key(int key) {
 }
 
 
+// Returns the display name cached when the car picker selected a vehicle.
 const char* CarPicker::Current(void) { return name; }
 
 

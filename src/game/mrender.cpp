@@ -110,6 +110,7 @@ FovState gCameraProjection;
 
 void ApplyRenderLightScale(void);
 
+// Empty renderer callback for loading the options chunk.
 void render_options_changed(void) {}
 
 // Sets gDisplayType (1 whenever OptWidescreen or the system is widescreen) and its flags and scales: 1 widescreen,
@@ -144,6 +145,7 @@ void SetDisplayType(int type) {
     }
 }
 
+// Returns the stored display type for the aspect controls. A widescreen system setting forces type 1.
 s32 GetDisplayType(void) { return gDisplayType; }
 
 // Resets the camera, viewport, projection and fog colour, calls SetDisplayType(0) and makes the model buffers; with
@@ -212,8 +214,10 @@ void SetRenderCamera(const ValMatrix* cam) {
     SetGxCamera(&gRenderCamera);
 }
 
+// Returns a pointer to the live render camera matrix.
 ValMatrix* GetCameraMatrix(void) { return &gRenderCamera; }
 
+// Stores the ARGB color for subsequent ClearRenderScreen calls.
 void SetRenderClearColor(u32 color) { gRenderClearColor = color; }
 
 // Saves the current viewport and sets the given one.
@@ -225,6 +229,7 @@ Viewport::Viewport(int x, int y, int w, int h) {
     SetRenderViewport(x, y, w, h);
 }
 
+// Passes the saved viewport rectangle back through SetRenderViewport on scope exit.
 Viewport::~Viewport(void) { SetRenderViewport(x, y, w, h); }
 
 // Sets the render viewport, with y and h squeezed toward the screen's middle by gLetterboxScale when letterboxed
@@ -245,12 +250,16 @@ void SetRenderViewport(int x, int y, int w, int h) {
     SetTextureSizeScale(w, gCameraTanHalfFov);
 }
 
+// Requests a depth clear and includes the stored clear color when the low bit is set.
 void ClearRenderScreen(int a) { ClearGxScreen(gRenderClearColor, a & 1); }
 
+// Requests color and depth clears with the supplied ARGB value. The track map passes 0x00FFFFFF.
 void mrClearColorAndDepth(u32 color) { ClearGxScreen(color, 1); }
 
+// Returns the straight-line distance from the render camera position to the point.
 f32 GetDistanceToCamera(const ValVec3* point) { return PSVECDistance(&gRenderCamera.pos, point); }
 
+// Returns the squared distance from the render camera position to the point.
 f32 GetSquaredDistanceToCamera(const ValVec3* point) { return PSVECSquareDistance(&gRenderCamera.pos, point); }
 
 // Get2DViewMatrix's view without its x scaling, and with d always over gWidescreenScale (even with gIgnoreScreenScale);
@@ -291,6 +300,7 @@ void Get2DViewMatrix(ValMatrix* m) {
     m->pos.Set(gViewportX + 0.5f * gViewportWidth, gViewportY + 0.5f * gViewportHeight, -d);
 }
 
+// Copies the current render camera matrix into the caller's storage.
 void GetRenderCamera(ValMatrix* out) { *out = gRenderCamera; }
 
 // Calls BindTexture with the supplied id and sets the render draw state to 2.
@@ -380,6 +390,7 @@ void TransformWorldToScreen(const ValVec3* world_point, ValVec3* out) {
     out->y = gViewportY + 0.5f * gViewportHeight * (1.0f + sy);
 }
 
+// Returns the viewport width divided by height for the terrain visibility calculation.
 f32 GetViewportAspect(void) { return gViewportAspect; }
 
 // Whether the point's depth is between the near and far planes and its x and y lie inside the viewport widened by
@@ -390,6 +401,7 @@ int IsScreenPointVisible(const ValVec3* screen_point, f32 margin) {
         screen_point->y >= gViewportY - margin && screen_point->y < margin + (gViewportY + gViewportHeight);
 }
 
+// Reports whether the renderer is in state zero, outside a render frame.
 int IsOutsideScene(void) { return gRenderDrawState == 0; }
 
 // Begins a 2D draw with the weather texture and then selects draw state 3.
@@ -428,8 +440,10 @@ void SetRenderToTexture(int tex, int b) {
     SetRenderTexture(tex);
 }
 
+// Begins a 2D draw with texture ID -1, which selects the null texture.
 void Begin2DUntexturedDraw(void) { Begin2DDraw(-1); }
 
+// Ends the draw and restores the render camera if the 2D setup saved one.
 void End2DDraw(void) { EndTexturedDraw(); }
 
 // Draws a rectangle of one color as a 4 vertex strip.
@@ -498,6 +512,7 @@ int TestSphereVisibility(const ValVec3* center, u8* clip, f32 radius) {
     return TestSphereVisibilityDepth(center, clip, NULL, radius);
 }
 
+// Tests a sphere without clip or depth output. Rejects it if its near edge lies beyond 85% of the far distance.
 int IsSphereOnScreen(const ValVec3* center, f32 radius) { return TestSphereVisibility(center, NULL, radius); }
 
 // Saves the near and far planes and sets both to scale times their value.
@@ -524,10 +539,13 @@ Perspective::Perspective(f32 near, f32 far, f32 fov) {
     SetupCameraProjection(near, far, fov);
 }
 
+// Reapplies the saved near and far planes and original field of view on scope exit.
 Perspective::~Perspective(void) { SetupCameraProjection(near, far, fov); }
 
+// Returns the horizontal field of view after any widescreen adjustment.
 f32 GetEffectiveFov(void) { return gEffectiveFov; }
 
+// Returns the projection's input field of view before widescreen adjustment.
 f32 GetCameraFovAngle(void) { return gCameraFovAngle; }
 
 // Sets the near and far planes and the field of view, widened for the widescreen scale (not while gIgnoreScreenScale
@@ -573,8 +591,10 @@ void GetProjectionParams(f32* tanHalf, f32* near, f32* far, f32* sinHalf) {
     *sinHalf = gCameraSinHalfFov;
 }
 
+// Sets TEV register 0 to white with the supplied alpha converted to a clamped byte.
 void SetDrawAlpha(f32 alpha) { SetGxTevAlpha(alpha); }
 
+// Restores opaque white in TEV register 0 and resets the cached alpha to 255.
 void ResetTevAlpha(void) { SetGxTevAlpha(1.0f); }
 
 // Sets the fog color (the rgb of the color) and returns the old one.
@@ -601,6 +621,7 @@ u32 SetRenderLightColor(u32 color) {
     return old;
 }
 
+// Sends the current render light direction and scale together to GX.
 void ApplyRenderLightScale(void) { SetGxLightDirection(&gRenderLightDir, gRenderLightScale); }
 
 // Sets the light scale and returns the old one.
@@ -617,14 +638,19 @@ void SetRenderLightDirection(const ValVec3* dir) {
     ApplyRenderLightScale();
 }
 
+// Returns a pointer to the renderer's current light direction.
 RVec3* GetLightDirection(void) { return &gRenderLightDir; }
 
+// Ignores the proposed texture LOD bias and returns zero from the driver stub.
 f32 SwapTexLodBias(f32) { return drGetTextureLodBias(); }
 
+// Returns 1 for normal display or 0.75 for widescreen. The unused letterbox mode also sets 0.75.
 f32 GetWidescreenScale(void) { return gWidescreenScale; }
 
+// Reports whether the renderer selected widescreen mode, excluding letterbox.
 int IsWidescreen(void) { return gWidescreenDisplay; }
 
+// Returns the letterbox flag for overlays and margins. It stays clear because no menu selects type 2.
 int IsLetterbox(void) { return gLetterbox; }
 
 // Always returns 0: nothing writes gUseNarrowScreenMargins.
@@ -660,14 +686,19 @@ void DrawLetterboxBars(int bars) {
     gIgnoreScreenScale = 0;
 }
 
+// Returns the name stored on the model element's first surface.
 char* GetImageRefName(const MElem* elem) { return elem->list->surfs[0]->name; }
 
+// Returns viewport height before GX scaling for water projection. The letterbox adjustment is unused.
 s32 GetViewportHeight(void) { return gViewportHeight; }
 
+// Returns the viewport's Y origin for subtraction from the projected water position.
 s32 GetViewportY(void) { return gViewportY; }
 
+// Returns viewport width for water texture coordinates. The overlay editor's input queue stays empty.
 s32 GetViewportWidth(void) { return gViewportWidth; }
 
+// Returns the viewport's X origin for subtraction from the projected water position.
 s32 GetViewportX(void) { return gViewportX; }
 
 // Sets the cull mode and returns the old one.
@@ -729,6 +760,7 @@ DrawListWrapper::DrawListWrapper(int maxVertices) {
     count = 0;
 }
 
+// Deletes the wrapped draw list and its index and vertex arrays.
 DrawListWrapper::~DrawListWrapper(void) { DeleteGenericDrawList(fx); }
 
 // Adds the vertex (x, y, z) to fx with AddTriangleStrip and grows the sphere (pos, radius) just enough to hold it;
@@ -765,8 +797,10 @@ void DrawListWrapper::Draw(void) {
     }
 }
 
+// Allocates a pooled wrapper and an empty draw list. The ground start/finish line requests 186 vertices.
 DrawListWrapper* CreateMrDrawList(int maxVertices) { return new ("mrDrawList") DrawListWrapper(maxVertices); }
 
+// Deletes the draw list wrapper, returning its slot and freeing the pool when the last user leaves.
 void DeleteMrDrawList(DrawListWrapper* draw_list) { delete draw_list; }
 
 // Adds a vertex to the draw list and updates the bounding sphere used to test visibility.
@@ -774,4 +808,5 @@ void AddMrDrawListVertex(DrawListWrapper* draw_list, int color, int strip, f32 x
     draw_list->Add(color, strip, x, y, z, u, v);
 }
 
+// Draws the wrapped list if its bounding sphere passes the camera visibility test.
 void DrawMrDrawList(DrawListWrapper* draw_list) { draw_list->Draw(); }

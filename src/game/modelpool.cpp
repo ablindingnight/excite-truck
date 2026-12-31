@@ -90,8 +90,10 @@ char kLoadPoolTag[] = "loadpool";
 }
 
 
+// Creates model slots and a separate load pool for terrain chunks. Shipped tracks request zero chunks.
 ModelPool* CreateModelPool(s32 count, s32 max, s32 slotSize) { return new ("modpool") ModelPool(count, max, slotSize); }
 
+// Unused with zero terrain chunks. Would delete the model slot array and load pool.
 void DeleteModelPool(ModelPool* pool) { delete pool; }
 
 // Frees the unloading slots the load pool lets go, unloads the least recently requested loaded model once max (the
@@ -131,6 +133,7 @@ inline void ModelPool::Update(void) {
     loads->Poll();
 }
 
+// Unused with zero terrain chunks. Would poll loads and, if full, evict the oldest ready model if one exists.
 void UpdateModelPool(ModelPool* pool) { pool->Update(); }
 
 // Hands the first unused slot in state 0 to name and arg and returns it, or 0 when there is none (AcquireModelSlot).
@@ -148,6 +151,7 @@ inline ModelSlot* ModelPool::Acquire(const char* name, s32 arg) {
     return 0;
 }
 
+// Unused terrain helper. Would reserve the first unused idle slot for a named model or return null if none qualifies.
 ModelSlot* AcquireModelSlot(ModelPool* pool, const char* name, s32 arg) { return pool->Acquire(name, arg); }
 
 // Unloads the model only in state 2 and marks the slot unused in every state.
@@ -199,4 +203,5 @@ void OnModelSlotLoaded(u8* data, s32 size, void* arg) {
     }
 }
 
+// Unused terrain slot query. The interlude check would count state 1 as a pending load.
 s32 GetModelSlotState(ModelSlot* slot) { return slot->state; }

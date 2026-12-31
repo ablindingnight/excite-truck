@@ -81,8 +81,10 @@ void ShowStatsMenu(void) {
     }
 }
 
+// Sets up two-column tables for 40 tracks and 64 events in the unused mstats menu.
 RecordsState::RecordsState(void) : tracks(40, 2, gTrackRecordsWidths), events(64, 2, gEventRecordsWidths) {}
 
+// Empty destructor for the unused records menu. Its three tables free their own storage.
 RecordsState::~RecordsState(void) {}
 
 // Lists one row for each environment that has a track with a named event (the track's friendly name and its
@@ -207,6 +209,7 @@ int RecordsState::Key(int k) {
     return 1;
 }
 
+// Wraps a one-row move by the focused table's row count in the unused records dialog.
 static void Wrap(int* v, int delta, int n) { *v = (*v + (n + delta)) % n; }
 
 // Fills 7 rows with each statistic's label and the current slot's value for the event, or "Not set!".
@@ -225,6 +228,7 @@ void StatsTable::Refresh(void) {
     }
 }
 
+// Builds seven rows of stat labels and values for two unused screens, old records and debug event selection.
 StatsTable::StatsTable(void) : UITable(7, 2, gStatsTableWidths) {}
 
 // Stores the event id and rebuilds the stats table for that event.

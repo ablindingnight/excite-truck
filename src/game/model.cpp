@@ -59,7 +59,9 @@ struct TexNode {
 };
 
 struct ModelNode {
+    // Starts each of 640 model slots with zero references. Allocation can reuse slots with nonpositive counts.
     ModelNode(void) { refs = 0; }
+    // Unused slot info lookup for DrawModelWithTexture. DrawMorph always gets a zero texture flag.
     ModelInfo* Info(void) const { return info; }
     s32 refs;            // offset 0x0
     ModelInfo* info;     // offset 0x4
@@ -157,8 +159,10 @@ static inline void Transform(ValVec3* out, const ValVec3* in, const ValMatrix* f
     AddVec(out, out, &frame->pos);
 }
 
+// Returns the address of the indexed model slot without checking the index.
 ModelNode* GetModelNodeSlot(s32 i) { return &gModelNodes.data[i]; }
 
+// Looks up the model information pointer directly by slot index.
 ModelInfo* GetModelInfoByIndex(s32 i) { return gModelNodes.data[i].info; }
 
 // If the surface pool has room, prepends a primitive to the texture node's list. Keeps bone_command
@@ -179,6 +183,7 @@ void SetupRenderNode(MElem* elem, TexNode* texture_node, u32 light_set, u32 bone
     }
 }
 
+// Restarts surface allocation at slot zero on queue setup, on immediate draws and after priority 9.
 void ClearSurfaceNodes(void) { gSurfaceNodes.count = 0; }
 
 // Orders texture nodes by priority, then by texture name.
@@ -191,6 +196,7 @@ int CompareTextureNodes(const void* left, const void* right) {
     return strcasecmp(GetTextureName(left_node->tex), GetTextureName(right_node->tex));
 }
 
+// Maps one-based priorities to nine bins. Draws with nonpositive priority use the whole sorted list.
 Bin* GetTexPriorityBin(int pri) { return &gTexPriorityBins[pri - 1]; }
 
 // The band is the high byte of the priority.
@@ -268,6 +274,7 @@ void DrawTexPriorityBin(int pri) {
     SetModelClip(1);
 }
 
+// Passes the primitive pointer through unchanged for the surface size lookup.
 MPrim* fn_802C57B0(MPrim* prim) { return prim; }
 
 // Queues each queued-type surface of the element on the texture node of this instance and notes the draw size for the
@@ -415,6 +422,7 @@ void ForEachModelPrim(ModelInfo* info, void (*fn)(MPrim*)) {
     }
 }
 
+// When resource references reach zero, calls the empty drFreeSurface hook on each model element's primitive.
 void ReleaseModelSurfaces(void* res, void* info) { ForEachModelPrim((ModelInfo*)info, drFreeSurface); }
 
 MExtra* FindExtraByTag(ModelInfo* info, u32 tag);
@@ -707,6 +715,7 @@ void ReleaseModelInfo(ModelInfo* model) {
     ReleaseResourceWithCallback(model, ReleaseModelSurfaces, model);
 }
 
+// Empty world setup hook called just after dashboard gauge initialization.
 void OnDashboardGaugesInitialized(void) {}
 
 // Returns the model info pointer stored in the indexed model node without checking the index.

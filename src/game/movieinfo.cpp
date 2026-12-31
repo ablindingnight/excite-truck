@@ -71,6 +71,7 @@ int PushMovieInfo(const char* name) {
     return 0;
 }
 
+// Unloads and removes the top movie, returning one on success or zero for an empty stack.
 int PopSingleMovie(void) { return PopMovieStack(); }
 
 // Pops one pushed movie if present, then pushes "uisingle" even if the video file fails to load.
@@ -79,10 +80,13 @@ void ReplaceWithSingleMovie(void) {
     PushMovieInfo(gSingleMovieName);
 }
 
+// Reports whether the movie stack has an entry.
 int HasPushedMovie(void) { return gMovieStack != 0; }
 
+// Pushes the credits movie with loop flag 1 and reports stack insertion. The backend never reads the flag.
 int PushMovie(const char* name) { return PushMovieInfo(name); }
 
+// Unloads the top movie and reveals the previous entry, returning zero if the stack was empty.
 int PopMovie(void) { return PopMovieStack(); }
 
 // While a movie is pushed, returns that top movie instead of opening name.
@@ -108,6 +112,7 @@ int MovieInfoMatchesName(const char* want, const char* name) {
     return strcasecmp(buf, want) == 0;
 }
 
+// Updates the movie's Bink handle. The HOME menu blocks frame advance.
 void UpdateMovie(MovieInfo* movie) { UpdateBinkMovie(movie->handle); }
 
 // Unloads and frees the movie, unless a pushed movie is in use.
@@ -118,6 +123,8 @@ void FreeMovieInfo(MovieInfo* movie) {
     }
 }
 
+// Passes the movie handle and widget rectangle to the Bink renderer.
 void RenderMovieInfo(MovieInfo* movie, f32 x, f32 y, f32 w, f32 h) { RenderBinkMovie(movie->handle, x, y, w, h); }
 
+// Unused completion test. A stacked menu movie blocks the notifying layout. The Bink stub returns zero.
 int IsMoviePlaybackFinished(MovieInfo* movie) { return IsBinkPlaybackFinished(movie->handle); }
