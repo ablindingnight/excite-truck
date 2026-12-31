@@ -32,6 +32,7 @@ struct CbPacket : RPacket {
     // Packing starts from a fixed boost of 1 and writes 255. Playback only decodes it into a local variable.
     u8 boost;      // 0x3C
     u8 pad3D[3];
+    // Unused packet position. Packing would save absolute line progress and playback would take the current sample.
     s32 ilpos;       // 0x40
 };
 

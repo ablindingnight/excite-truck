@@ -14,9 +14,13 @@
 // What the player's driver reports each frame (playcar's PlayerDriver::Update), kept in the replay too.
 struct PhysStats {
     s32 unk0;                // offset 0x0 (always 0)
+    // The last player update supplies the shared lap snapshot. The unused packet reader would take the earlier lap.
     s32 lap;                 // offset 0x4
+    // Driven wheel speed from the last player update. Only the unused packet path blends decoded speeds.
     f32 driven_wheel_speed;  // offset 0x8
+    // Always zero from GetBounceX. Only disabled packet playback would blend horizontal bounce samples.
     f32 bounce_x;            // offset 0xC
+    // The Z bounce getter returns zero, so the shared stats copy carries no fore-aft bounce. Packet blending is unused.
     f32 bounce_z;            // offset 0x10
 };
 
@@ -33,13 +37,17 @@ struct StatePacket {
     // FillDeityStatus writes the time left, -1 before the start time is set and zero once racing. No game code reads
     // it.
     s32 countdown;             // offset 0x39C
+    // The world copies each real slot unchanged. Place minus one indexes the order table, defaulting to the last slot.
     DState racers[kRaceCarSlots];          // offset 0x3A0
     RaceProgress progress;     // offset 0x560 (GetRaceProgress)
     PhysStats stats;           // offset 0x57C
     u8 pad590[0xDB0 - 0x590];
     s32 fade;                  // offset 0xDB0: the screen fade (GetWorldFadeAlpha)
+    // All 75 physics weights are installed before drawing each world view, even before the arena-over view test.
     f32 morph_weights[75];     // offset 0xDB4
+    // Message queue dispatched after effects and track models update, immediately before the separate event queue.
     EventQueue msgs;           // offset 0xEE0
+    // Packing clears the source size immediately after copying. The world dispatches these events before updating wind.
     EventQueue events;         // offset 0x1EE4
     // Start of the variable-size draw state area. Physics objects fill it and world animation objects read from it.
     u8 phobs[1];               // offset 0x2EE8

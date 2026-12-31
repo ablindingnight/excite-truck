@@ -12,7 +12,9 @@ public:
     void Set(int i);
     const char* NameAt(int i);
 
+    // Unused button list labels. NameAt would temporarily select a row to read its name from this borrowed array.
     const char** names;  // offset 0x0
+    // The generic button list gives every choice the value -1. No US layout requests that list.
     const signed long* values;   // offset 0x4
     signed long rows;            // offset 0x8: count, repeated until there are at least five
     // Index shared by names and values. Next and Prev wrap. Set wraps high indices but keeps negative ones.

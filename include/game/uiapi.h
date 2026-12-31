@@ -93,6 +93,7 @@ struct UILayout {
     s8 hasBack;         // 0x24 also build back.lyt
     s8 hasCamera;       // 0x25
     u8 pad26[2];
+    // Lite mode could select a camera by name. All US layouts leave the camera switch clear.
     char camera[0x3C];  // 0x28
     UIDesc* descs;      // 0x64 widget descriptors, terminated by type 0
 };

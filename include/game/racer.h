@@ -17,10 +17,13 @@ struct CarDesc : RigidDesc {  // kind: 'PCAR' for a player's car; size: sizeof(C
     CarDef def;        // offset 0x68
     // Car slot shared by the body and model. The model uses instance zero when the driver index is negative.
     s32 index;         // offset 0xE0
+    // Level 1 supplies collision bounds. No US car has a wheel joint at this level, so its base stays at identity.
     s32 lodModel;      // offset 0xE4
+    // Copies the selected driver's color into the physics body when the car is created.
     s32 color;         // offset 0xE8
     // Effects mesh path under the car's .car directory. An empty string skips the mesh load.
     char efxMesh[32];  // offset 0xEC
+    // Four tire radii from the wheel models. Each radius is subtracted from maximum compression for that wheel.
     f32 wheelSize[4];  // offset 0x10C
 };
 

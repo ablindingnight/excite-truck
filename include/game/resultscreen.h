@@ -38,15 +38,23 @@ struct ResultsScreen {
 
 // Sound cues, score text and animation controls shared by the ring and crush challenges.
 struct ChallengeResults : ResultsScreen {
+    // Opening ring or crush cue for a positive bonus. Skipping the count stops it during the first second.
     GameSound* sBonus;    // offset 0x14
+    // Alternate opening cue for a zero or negative bonus. The score test is independent of the timeout message.
     GameSound* sNoBonus;  // offset 0x18
+    // At time bonus event 2, requests the second challenge cue once per reset. The latch is set before playback.
     GameSound* result_sound;       // offset 0x1C
     u8 result_sound_played;            // offset 0x20
     u8 pad21[3];
+    // Continue resumes the finish animation at the grade pause and requests the shared cue if the sound exists.
     GameSound* transition_sound;       // offset 0x24
+    // Played if idle when the finish sequence starts with empty timeout text, regardless of the numerical grade.
     GameSound* levelup_sound;       // offset 0x28
+    // A nonempty timeout message requests this idle voice before the separate bonus cue is chosen.
     GameSound* timeout_sound;       // offset 0x2C
+    // Text bound to kill_score for crush and ring_score for rings. Each update formats the count before any time bonus.
     char countText[0x14];   // offset 0x30
+    // The layout starts with 50 as sample text. Updates show the bonus earned so far as the remaining time falls.
     char timeBonus[0x14];   // offset 0x44
     // Localized time bonus heading for the results layout. Crush and ring challenges clear it when noBonus is set.
     char bonusTitle[0x14];  // offset 0x58

@@ -29,11 +29,13 @@ public:
     s32 identity;       // offset 0x0
     // Stat key used with the contest name for the entry and default. Also selects how Format prints the value.
     u32 type;           // offset 0x4
+    // For race times a nonnegative event selects lower scores for Excite and higher scores for other event types.
     s32 event;          // offset 0x8
     // Selects the saved value and vehicle choice within an entry. Revert reads the same difficulty slot.
     s32 difficulty;     // offset 0xC
     // A named contest can use the shared default if its own entry is missing. Record checks prefer a saved value.
     u8 has_default;     // offset 0x10
+    // A named default holds an integer or the bits of a float. The statistic type decides how to read it.
     u32 default_value;  // offset 0x14
     StatEntry* entry;   // offset 0x18
     // Working value for this difficulty. RealStatistic reads the bits as a float and IntStatistic as a signed integer.

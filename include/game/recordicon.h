@@ -25,10 +25,13 @@ public:
 
     // Car icon table used to find a chassis and then draw the matching entry. The screen supplies it before use.
     CarIconTable* icons;  // offset 0x18
+    // Chassis lookup index used by both record displays to select the foreground car image when visible.
     s32 icon;         // offset 0x1C
     // Both record screens skip drawing the car icon until a record has been selected for display.
     u8 visible;       // offset 0x20
+    // Vehicle palette entry selected by the saved color index. It tints the foreground car after the background draw.
     u32 color;        // offset 0x24
+    // Holds caricona.art until destruction. Its background rectangle is six pixels larger than the car on each axis.
     gArtSet* art;          // offset 0x28
     u8 valid;         // offset 0x2C: which caricona.art picture goes behind the icon (VehicleChoice.extreme: 0 or 1)
 };

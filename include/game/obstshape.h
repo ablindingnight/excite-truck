@@ -41,6 +41,7 @@ enum ObstacleShape {
 struct ObstacleDesc : RigidDesc {  // kind: 'OBST'
     ObstacleDesc(void);
     int ParseData(ValueNode* settings);
+    // Placed pose sent to obstacle physics on the nonvolume branch. Init rebuilds the transform from it after waking.
     ValMatrix frame;  // offset 0x18
     // Surface ID from surf_type, default 100. Only the unused wobble case substitutes 110 in Obstacle::Init.
     s32 surface;      // offset 0x48

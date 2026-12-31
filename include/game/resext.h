@@ -6,8 +6,11 @@
 // An extension block chained off an ideal-line resource (idealres.cpp byte-swaps them by type; aiskill reads a
 // float out of one, FindIdealLineExtType0 finds it; xlobj draws the road lines of type 2). The payload is by type.
 struct XPoint {
+    // Road cell X from a type 2 line extension. Its lowest set bit selects the grid size for insertion.
     s16 x;    // offset 0x0
+    // Second grid coordinate of the road object. The world position comes separately from the decoded line sample.
     s16 y;    // offset 0x2
+    // Packed line position supplying the road object's location, tangent and distance for texture wrapping.
     s32 idx;  // offset 0x4
 };
 

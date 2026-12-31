@@ -76,15 +76,21 @@ public:
     // LoadEvent returns this flag. Only an event_goal can leave it set, and Invalidate clears it.
     u8 valid;          // offset 0x4
     ValueNode* node;   // offset 0x8
+    // First case-insensitive contest name match supplies the event ID for the current slot and difficulty score lookup.
     s32 event;         // offset 0xC
+    // A saved grade must be at least as good as the career table cutoff or the challenge's named passing grade.
     u8 passed;         // offset 0x10
+    // Always true for both career and challenge contests. The combined path unlock check therefore follows the bracket.
     u8 open;           // offset 0x11
+    // Only a stored grade of zero counts toward a perfect bracket. Merely meeting the passing grade is insufficient.
     u8 done;           // offset 0x12
     Grades grades;     // offset 0x14
     s32 topGradeScore; // offset 0x2C
     // Oracle difficulty saved for an event_goal. Both the grade table lookup and the slot high score use this value.
     s32 difficulty;    // offset 0x30
+    // Saved score or zero when absent. BestGrade grades this value against the loaded thresholds if a record exists.
     s32 best;          // offset 0x34
+    // Distinguishes a saved zero from no score. Without a record BestGrade returns -1 and skips the grade table.
     u8 hasBest;        // offset 0x38
 };
 
@@ -120,6 +126,7 @@ public:
     char text[100];              // offset 0x18C
     u8 passed;                   // offset 0x1F0
     u8 open;                     // offset 0x1F1
+    // A nonempty bracket starts perfect and loses that status if any retained contest lacks a grade-zero score.
     bool allDone;                // offset 0x1F2
     u8 gated;                    // offset 0x1F3
 };

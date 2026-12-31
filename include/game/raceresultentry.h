@@ -6,6 +6,7 @@
 
 // One car in the final standings (0x14 bytes).
 struct RaceResultEntry {
+    // Ring results start with player indices. Post-race processing replaces them with setup driver IDs for each entry.
     s32 driver; // 0x0
     // Race and Zone copy the deity place. Crush uses the zero-based car index and rings use 1. The -1 path is dead.
     s32 place;  // 0x4
@@ -20,6 +21,7 @@ struct RaceResultEntry {
 struct RaceStandings {
     s32 count;   // offset 0x0
     s32 player_count;    // offset 0x4
+    // Count of nonaborted runs in this series. A positive count lets career mode recalculate points and compare scores.
     s32 races;   // offset 0x8
     // RingChalMaster sets 1. Crush, zone and the deity snapshot set 0. No code tests the flag.
     u8 isRingChallenge;  // offset 0xC

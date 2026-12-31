@@ -24,6 +24,7 @@ union MPrim {
 struct MSurf {
     // Surface type used for queuing and texture selection. Type 7 gets a Z-only texture based on the first surface.
     u32 type;           // offset 0x0
+    // Source texture name before instance remapping. Image references take it from the first surface in the list.
     char name[16];      // offset 0x4
     TexNode* tex[1];    // offset 0x14 (one per instance)
 };
@@ -39,6 +40,7 @@ struct MSurfList {
 struct MElem {
     // Bit number for the element mask. The light range pass tests for index 2 directly.
     s32 bit;          // offset 0x0
+    // Flag 1 forwards the bone command. When clear, the render node gets 0xFFFFFFFF even for a supplied command.
     u32 flags;        // offset 0x4
     // Surface list relocated against the model base. Image lookup takes the name of its first surface.
     MSurfList* list;  // offset 0x8

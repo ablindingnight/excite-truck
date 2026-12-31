@@ -79,6 +79,7 @@ public:
     PAnchor* anchors;   // offset 0x4C
     // Optional particle links. Each correction uses the separation projected onto the link's rotated axis.
     PLink* links;       // offset 0x50
+    // Fixed at 1/60 second. Integration adds acceleration times its square to the damped position extrapolation.
     f32 dt;             // offset 0x54
     // Ground plane origin. Collision uses height along up from here minus the particle radius.
     RVec3 org;          // offset 0x58
@@ -135,6 +136,7 @@ struct PLink {
     f32 c;      // offset 0x8
     // Local link axis. The solver projects particle separation onto this axis after rotating it by the owner.
     RVec3 d;    // offset 0xC
+    // Points to the car's world frame. Each relaxation pass rotates the link axis before projecting the gap onto it.
     const ValMatrix* g;    // offset 0x18
 };
 

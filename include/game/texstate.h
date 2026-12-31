@@ -11,6 +11,7 @@ struct TexState {
     u8 base2;   // offset 0x8
     // Surface flag 0x10 adds a map 3 lightmap stage unless alpha-only wins. Colored triangles clear this request.
     u8 lmap;    // offset 0x9
+    // This stays zero, so the environment stage skips the alpha option.
     u8 envA;    // offset 0xA
     u8 env_has_alpha;      // offset 0xB
     // DrawSurfWaves switches coordinate 0 from the identity to texture matrix 0 for the wave draw.

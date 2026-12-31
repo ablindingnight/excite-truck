@@ -23,7 +23,9 @@ public:
 
     // Unused SW2 timer. After 1000 / fps milliseconds it would advance one frame and discard any excess time.
     unsigned long lastTime;  // offset 0x0
+    // Reset leaves playback enabled whenever data is present. No US layout requests a SWF movie.
     unsigned char playing;   // offset 0x4
+    // Unused SWF loop flag. Reset sets it so a frame past the end would wrap to the first frame.
     unsigned char loop;      // offset 0x5
     // Current picture. A timed step past last wraps to first when looping and holds at last otherwise.
     unsigned long frame;     // offset 0x8

@@ -14,6 +14,7 @@ struct DState;        // game/deity.h
 // progress and the viewed player's car record (racer = GetCarInfo's CarInfo, truck = its draw state, stats = its
 // params). One declaration for overlay and racing.
 struct RaceInfo {
+    // Unread flag cleared at overlay setup. Setting it would require physics mode 2 and multiple real car slots.
     u8 split;             // offset 0x0
     // Set for nonzero physics modes. The lap timer would reserve a row, but no event enables flag 0x40.
     u8 active;            // offset 0x1

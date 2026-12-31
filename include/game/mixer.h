@@ -8,7 +8,9 @@ class Sound;
 
 // What a mixer supports (field names from soundmgr.cpp).
 struct MixerCaps {
+    // Zero on both mixers. Even nonpositional sounds go through the capability checks before choosing a mode.
     u8 noPositional;  // offset 0x0
+    // Neither mixer requests hardware 3D. Voice uses pan mode 1 and the null mixer selects mode 2.
     s32 has3D;        // offset 0x4
     s32 hasPan;       // offset 0x8 (the voice mixer reports 0x20)
 };

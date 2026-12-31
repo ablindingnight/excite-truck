@@ -20,7 +20,9 @@ struct McDialogCfg {
     const char* text;      // offset 0x4
     // On the layout path, a nonnull name replaces mc_dialog.lyt, starts horizontal selection and plays the popup sound.
     const char* layout;    // offset 0x8
+    // Null in all eight NAND dialogs. Neither the background loop nor the menu callback can end one by polling it.
     int (*check)(int* p);  // offset 0xC
+    // Every NAND dialog starts on its first choice. Enter returns that choice's result if selection has not moved.
     s32 select;            // offset 0x10
     // Number of choices to draw or copy. The layout hides and disables the remaining option groups up to four.
     s32 count;             // offset 0x14

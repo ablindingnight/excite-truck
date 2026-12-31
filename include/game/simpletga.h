@@ -18,7 +18,9 @@ struct TGAHeader {
     // Both writers use type 2. The simple reader requires that type and a 24-bit or 32-bit pixel depth.
     u8 imageType;     // offset 0x2
     u8 colorMap[5];   // offset 0x3: unused
+    // Unused horizontal origin. The screenshot writer would swap a zero halfword, but file creation fails first.
     u16 xOrigin;      // offset 0x8
+    // Unused vertical origin fixed at zero alongside descriptor zero. No US screenshot reaches the TGA header write.
     u16 yOrigin;      // offset 0xA
     u16 width;        // offset 0xC
     u16 height;       // offset 0xE

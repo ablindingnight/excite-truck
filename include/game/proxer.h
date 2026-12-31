@@ -38,6 +38,7 @@ struct Pair {
     u8 bFlag;    // offset 0x10
     // Higher car index in the pair. Viewing from this car reverses relative position and velocity unless it is flipped.
     s32 b;       // offset 0x14
+    // Squared planar separation. Only the unused debug chase tests for less than 2500, and flag 0x20 is never set.
     f32 dist2;   // offset 0x18
     V2 dpos;     // offset 0x1C
     // Velocity of B minus A. The relative velocity query reverses it when exactly one of car == b and flipped is true.
@@ -91,6 +92,7 @@ public:
     // Car being sorted. Compare uses that car's flag in each pair and puts flagged pairs first.
     s32 key;      // offset 0x4
     Pair* pairs;  // offset 0x8
+    // Bytes per car record include three pointer slots per car. Rec uses the same spacing as the allocation.
     s32 stride;   // offset 0xC
     // One record per car at intervals of stride bytes. Each record has room for three pair pointers per car.
     u8* recs;     // offset 0x10

@@ -205,7 +205,9 @@ public:
     f32 rumB[3];    // offset 0x318: rumble set by SetRumbleB; UpdateRumbleEffects passes it to an empty stub
     f32 rumC[2];    // offset 0x324: Wii Remote rumble set by SetRumbleC; only the first value reaches the motor
     f32 lookInput;       // offset 0x32C: look left/right axis, eased toward its target; nothing uses Look()'s value
+    // Pitch down minus pitch up. The recorder maps the signed range to a byte and the car receives the signed command.
     f32 pitchInput;       // offset 0x330
+    // Right minus left. Empty bindings give zero, recorded as byte 128 and decoded near +1/255 before mirror reversal.
     f32 rollInput;       // offset 0x334
     // Rear view request from the look-back binding. Holding the mirror control also sets it.
     u8 lookBackHeld;        // offset 0x338

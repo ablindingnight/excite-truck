@@ -14,7 +14,9 @@ struct SurfType {
     f32 drag;       // offset 0x8
     // Copied to the wheel on contact. US surface tables leave this at its built-in value. Road audio uses soundType.
     s8 sound;       // offset 0xC
+    // Surface overrides preserve the table value of zero. No effect code reads this setting.
     u8 effect;      // offset 0xD
+    // Road audio uses the surface index unless remapped. Some tracks give surface 2 the sound of surface 6.
     s32 soundType;  // offset 0x10
 };
 

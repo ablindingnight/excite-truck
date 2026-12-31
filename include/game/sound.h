@@ -122,6 +122,7 @@ public:
     Sound* dev;       // offset 0xC
     // Dash sounds match this ID to a listener. Engine and squeal sorting favors the car targeted by camera zero.
     s32 player;       // offset 0x10
+    // Remote speaker mask. Dash routing uses 1 << slot for the first player match, or zero if off or unmatched.
     u32 mask;         // offset 0x14
     // Cull starts with playing sounds above volume 0.05 or playing class 0 sounds. PreUpdate can still clear this flag.
     u8 active;        // offset 0x18
@@ -209,7 +210,9 @@ public:
     }
 
     u8 pad54[0x10];
+    // Starts centered. Two-player engine loops request -1 or 1, and only a dirty pan is sent to the device.
     f32 pan;        // offset 0x64
+    // Initial depth 1 is pending on creation. A player car's engine loops request zero before their first update.
     f32 depth;      // offset 0x68
     // Forces an initial pan write after the base update. Later SetPan calls queue a write only on change.
     u8 panDirty;    // offset 0x6C

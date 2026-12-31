@@ -37,6 +37,7 @@ struct CollisionMessage {
 
 // Message 4: a car's exhaust bangs. carbody sends it, fire draws the flame.
 struct BackfireEvt {
+    // Fire rejects negative indices and any car beyond the current effects roster.
     s32 car;        // offset 0x0
     // Always 1. An accepted backfire copies it to strength when the low state nibble is 1.
     f32 x;          // offset 0x4
@@ -52,6 +53,7 @@ struct TrailEvent {
     ValVec3 pos;     // offset 0x0
     // First contact velocity. DustTrail::Impact halves X/Z and uses 0.5 * abs(Y) for spread. Touch passes all of vel.
     RVec3 vel;     // offset 0xC
+    // The impact normal becomes the Y axis of the dust spray. Cross products supply the other axes.
     RVec3 dir;     // offset 0x18
     // Above 200 selects Impact instead of Touch. Dust caps the integer particle count at four after scaling by 0.0125.
     f32 force;    // offset 0x24
@@ -64,6 +66,7 @@ struct TrailEvent {
 struct GlassMsg {
     // World position of the damaged glass center. Used to sample car velocity there and to emit the shards.
     RVec3 pos;  // offset 0x0
+    // Glass fragments inherit five percent of the car velocity at the break point.
     RVec3 vel;  // offset 0xC
     s16 car;    // offset 0x18
 };
@@ -73,6 +76,7 @@ struct TorchFire {
     // Unused: no US track has a torch obstacle. The transformed fire offset would locate both smoke and particles.
     ValVec3 pos;  // offset 0x0
     UPtrInt key;  // offset 0xC: the obstacle's address, to tell the torches apart
+    // An upright torch would emit smoke and fire until knocked over. No US track places one.
     u8 on;        // offset 0x10
 };
 
@@ -80,6 +84,7 @@ struct TorchFire {
 struct ObjMsg {
     // Static object ID used for a binary search. Only an exact match changes the object's visibility.
     s32 id;      // offset 0x0
+    // The world copies the shape's enabled state to the matching track object so a felled tree can disappear.
     u8 visible;  // offset 0x4
 };
 

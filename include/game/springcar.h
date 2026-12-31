@@ -25,8 +25,11 @@ struct Lift {
     void Apply(SpringCar* car);
     void Step(SpringCar* car, f32 rate);
 
+    // Unused. Reset arms lift. Five consecutive qualifying steps would clear it, but SpringCar leaves lifting off.
     s32 state;  // offset 0x0
+    // Unused upward force. Lift would multiply weight by one minus the speed ratio clamped to the unit interval.
     f32 f;      // offset 0x4
+    // Unused lift start time. The disabled step would reset after more than one second with a wheel on the ground.
     f32 t;      // offset 0x8
     // Reset clears this unused counter. With lift disabled on every car, it never reaches the fifth qualifying step.
     s32 count;  // offset 0xC
@@ -46,7 +49,9 @@ public:
     RVec3 n;           // offset 0x0
     // Signed velocity along the wall normal at first contact. Drives a 0.2 s ramp toward a clamped rebound target.
     f32 entrySpeed;    // offset 0xC
+    // Normal speed target after a 0.2 second ramp. One fifth of the clamped approach speed gives 0.4 to 8 mph.
     f32 targetSpeed;  // offset 0x10
+    // Distance one step before contact. Its absolute value is discarded. The force uses a separate predicted distance.
     f32 dist;         // offset 0x14
     // Elapsed time since the wall was claimed or set again by the same shape. Drives the ramp and the release delay.
     f32 time;         // offset 0x18
@@ -91,6 +96,7 @@ public:
     u8 dead;               // offset 0x2704
     s32 f2708;             // offset 0x2708
     IDriver* ctl;       // offset 0x270C
+    // Always zero. Even with the global lift switch on, PostStep never calls Lift::Step.
     u8 lifting;            // offset 0x2710
     // Lift for a car stuck on its rear wheels. Init clears lifting and nothing enables it, so PostStep skips Step.
     Lift lift;             // offset 0x2714

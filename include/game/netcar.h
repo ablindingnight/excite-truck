@@ -39,11 +39,13 @@ public:
     ZVec acc;         // offset 0x272C
     // Blends two packet rotations before advancing by dt. Rotate needs state 3, which this build never sets.
     f32 t;            // offset 0x2738
+    // Unused blend step of 1. A network car would advance t after interpolating the two packet rotations.
     f32 dt;           // offset 0x273C
     // Set on link loss. The control path needs this clear and state 3, which this build never sets.
     u8 waiting;       // offset 0x2740
     // This flag or link zero gives full weights. Only the unreached state 3 block clears it; races make no net cars.
     u8 first;         // offset 0x2741
+    // Unused identity pose. A lost network car would restore it before clearing both velocities.
     ValMatrix home;        // offset 0x2744
     // Would check mode zero to end a wait and call v24 on loss. Race setup creates no network cars.
     DeityCar* linkObj;    // offset 0x2774

@@ -11,6 +11,7 @@ class CarBody;
 // RoadSound's voice and speed settings for one surface sound type, including volume and pitch.
 struct RoadSoundEntry {
     GameSound* voice;      // offset 0x0
+    // Matches the sound type of the highest ground surface index among the four wheels. Other live loops stop.
     s32 surface;            // offset 0x4
     // Lower speed from speed1 via Mph. The volume blend runs to speed2 and the pitch blend to speed3.
     f32 speed1;             // offset 0x8
@@ -20,8 +21,11 @@ struct RoadSoundEntry {
     f32 speed3;             // offset 0x10
     // Volume at speed2 where the ramps meet, before scaling by the fraction of wheels on the ground.
     f32 vol2;               // offset 0x14
+    // Volume endpoint at 60 mph. Above 20 mph the ramp approaches this value before scaling by grounded wheels / 4.
     f32 vol3;               // offset 0x18
+    // All three road loops start at pitch 0.4 at 5 mph. The intermediate volume breakpoint does not affect pitch.
     f32 pitch1;             // offset 0x1C
+    // Pitch at 60 mph. The offroad loop uses 1.35 and the other two inherit 1.3 from the default sound.
     f32 pitch3;             // offset 0x20
 };
 

@@ -11,13 +11,16 @@ struct Surf {
     u8 pad4[4];
     // Draw format. Y morph switches to 0x1B if every vertex has bone index A of 0x4C or 0x4D and index B of zero.
     u8 fmt;        // offset 0x8
+    // List lookup includes this byte. Drawing tests only the masked vertex format before rebinding.
     u8 b9;         // offset 0x9
     // Bits 3 and 4 set lighting and lightmap. Bit 2 selects tevColor. Bits 0 and 1 set mode except in 0x10 and 0x12.
     u8 flags;      // offset 0xA
+    // Fixup divides the GX list length by 32. Drawing converts the count back to bytes for GXCallDisplayList.
     u8 dlBlocks;   // offset 0xB
     u32 vfmt;      // offset 0xC
     // Looked up by format and b9. Drawing calls this list in 32-byte blocks only when the masked format changes.
     void* fmtDL;   // offset 0x10
+    // With flag 4 set, a change to this color marks TEV register 2 for an update.
     u32 tevColor;  // offset 0x14
     f32 size;      // offset 0x18, used by NoteTextureDrawSize
     // Vertex count for skinning and the temporary draw arrays. The display list has its own byte count.
@@ -34,6 +37,7 @@ struct Surf {
     // Display list shared by the draw paths. FixupVertexSurf converts the file offset after fixing the vertex arrays.
     void* dl;      // offset 0x30
     s32 nfacing;   // offset 0x34: facing entries (4 bytes each from 0x38; SwapSurfaceFacingData swaps them)
+    // Format 0x14 would shift matrix 3 along X by this amount. No US model uses that format.
     f32 off0;      // offset 0x38
     f32 off1;      // offset 0x3C
 

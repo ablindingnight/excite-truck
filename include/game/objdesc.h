@@ -8,7 +8,9 @@
 struct PlacedObj;
 
 struct ShadowGroup {
+    // Unused shadow group direction. The light test would rotate it by the placement frame. US objects lack groups.
     ValVec3 normal;  // offset 0x0
+    // Unused shadow mask bit index. A negative light dot product would clear the bit, but no US groups load.
     s32 id;       // offset 0xC
 };
 
@@ -36,7 +38,9 @@ public:
     ObjDesc* sibling;   // offset 0x24: next part of a composite
     // Lift applied to the placed frame. An obstacle with flag 0x100 removes it before sampling ground and reapplies it.
     f32 drop;           // offset 0x28
+    // The object file check rejects forbidden trees unless flag 4 is set. Tree drops bypass that check.
     u8 forbidden;       // offset 0x2C
+    // Identity for US placements. A local frame would combine with its parent before the placement transform.
     ValMatrix frame;       // offset 0x30
     // Defaults to 1 and records the result of building the local frame. No game code tests this flag.
     u8 hasFrame;        // offset 0x60

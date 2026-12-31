@@ -14,6 +14,7 @@ public:
     void Refresh(void);
     void Show(s32 event);
 
+    // Multiplayer refreshes seven rows for the selected event using the current profile and difficulty zero.
     s32 event;  // offset 0x30
 };
 

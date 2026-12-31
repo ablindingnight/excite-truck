@@ -125,7 +125,9 @@ public:
 
 // One sphere of a SphereGroup, unscaled.
 struct SpherePart {
+    // Local sphere center saved before scaling. Reset restores the original offset at unit scale.
     ValVec3 center;  // offset 0x0
+    // Original radius of this child sphere. The only car scale request multiplies it by 1 on reset.
     f32 radius;      // offset 0xC
 };
 
@@ -308,7 +310,9 @@ public:
     void SetParams(f32 r, u32 a, u32 b);
     // Adds to the other shape's radius or box Rad in collision tests. The debug sphere draw has no active caller.
     f32 radius;  // offset 0x24
+    // First particle tested against the car group's box. Panels start at zero and the fence override is unused.
     s32 first_particle;     // offset 0x28
+    // Exclusive end of the group collision range. Panels use -1 for all particles. No US fence narrows the range.
     s32 particle_end;     // offset 0x2C
     // Particle system supplied by the caller. Box contacts push its particles and polygon tests read their positions.
     PSys* particle_system;     // offset 0x30
@@ -345,9 +349,11 @@ struct PolyPlane {
 
 // A rounded edge of a polyhedron volume ("curve": a cylinder around an axis).
 struct PolyCurve {
+    // Unused origin for radial distance. The test would remove the axial projection, but no US curve entries load.
     ValVec3 center;  // offset 0x0
     // Unused in US data. A curve would subtract the displacement component along this axis before testing radius.
     ValVec3 axis;    // offset 0xC
+    // Unused radial limit. A push needs distance above 0.01 and radius minus distance above 0.001.
     f32 radius;    // offset 0x18
 };
 
@@ -365,6 +371,7 @@ public:
     // Local planes tested in order up to n. The shape can copy them or build them from plane children.
     PolyPlane planes[8];  // offset 0x3C
     s32 n;           // offset 0xBC: planes
+    // No US polyhedron loads curve children. The sphere test skips this array after testing the planes.
     PolyCurve curves[1];  // offset 0xC0
     s32 num_curves;         // offset 0xDC: curves
 };

@@ -18,6 +18,7 @@ struct ObjTeleport {
     ValMatrix mtx;  // offset 0x0
     // Set on the new current teleport and cleared on the old one. Respawn at the next teleport requires this flag.
     bool triggered;         // offset 0x30
+    // Set unconditionally after loading the transform and radius, so the next test never rejects a teleport.
     u8 valid;       // offset 0x31
     u8 pad32[2];
     // Defaults to 80. At exactly this distance the car is neither outside the radius nor close enough to advance.
