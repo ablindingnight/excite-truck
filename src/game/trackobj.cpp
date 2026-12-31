@@ -1,8 +1,19 @@
-// Track objects ("eventwob" / "trackwob"): object classes read from value
-// tables (frames, shadows, composite/animation/sound/obstacle descriptions with their physical
-// shapes), placing objects from the objects files with difficulty and token filtering, the static
-// object lists with their collision volumes, animated and sound objects, and drawing.
-// Talks to: world, animobj, animstream, model, sphcoll, event, carmodel, base64.
+// Track objects: the race's placed things. Each race, BeginWorld's InitTrackObjects loads the class files (race.res and
+// the track's obstacle.val, trackwob.val, treeclass.val; their "dyno" nodes describe objects by name), then
+// LoadTrackObjects places each "object" node (it names a dyno) of: the event's "objects" table (only excite_beta_race
+// events, the Excite races, have one, in c_excite_beta_race.val: arrows, boulders, "ambsound"; Zone, Crush, Freestyle
+// and turbo strip events have none); bonusitems.val (Stars, if the event has load_bonus_items, unless every player
+// drives Mammoth_E); trackwob.val (scenery on paths, every mode; Kenya has none). treehit.cpp adds the tree drops
+// (Canada branch, Fiji coconut); Freestyle's arrows and teleports are ringchal.cpp's. The dyno's "type" picks the kind:
+// gfx (arrows): a StaticOb (fixed, drawn by this file), no solid; so_ball (boulders; no other solid-only type is
+// placed): a StaticOb and a solid in the static collision group; void, phys_mesh, box1 (scenery), do_ball (Stars,
+// drops): a StaticObject (a world object) drawn at its 'OBST' physics body's pose (obstacles.cpp); "sound": a looping
+// 3D sound. StaticOb heights follow the terrain morphs. A paused tick skips the physics step: bodies and path scenery
+// stay put, but each frame still draws them and re-arms the loops (HOME and escape pause them). Nothing here hides in
+// the US: message 12 (a solid switched off) would hide the StaticOb of its id, but only felled trees (no StaticOb) send
+// it, and no placed dyno has a break event (sobj_event); a taken Star is betarace.cpp's. Dead: composite, animation,
+// shadows (no class file has a "shadow" node), facing, draw_last, fabric, the flag-2 ring, track.sol ids (all -1),
+// def_objects.val (test set only), view tags (always 0). Talks to: world, phystask, obstacles, sol, sphcoll, model.
 #include "game/shadowvol.h"
 #include "game/racesetup.h"
 #include "game/sphcoll.h"
@@ -152,13 +163,13 @@ struct StaticOb {
     s32 model;         // offset 0x0
     // Placement frame; with no solid, LoadTrackObjectVolumes makes its y follow the terrain morphs.
     ValMatrix frame;      // offset 0x4
-    // Drawn from this frame instead when set: MakeVolume's solid, or a track.sol solid of the same id.
+    // Drawn from this frame instead when set: MakeVolume's solid (a track.sol solid of the same id never: all are -1).
     ValMatrix* vol;       // offset 0x34
     // From PickFacing; never read (FacingNone on disc: no facing_test or facing_x_test ships).
     FacingFn facing;   // offset 0x38
     // Solid id, or sol_id (-1: no shipped node sets it) for floater/gfx; ids >= 0 are sorted for visibility messages.
     s32 id;            // offset 0x3C
-    // Set by the static object visibility message (kPhysMsgStaticObjectVisibility); 1 again on reset.
+    // Set by the static object visibility message (kPhysMsgStaticObjectVisibility; none matches in the US); 1 on reset.
     u8 visible;        // offset 0x40
     // "onesided": drawn by DrawOneSidedStaticObjects instead of the other draws.
     u8 one_sided;         // offset 0x41
@@ -245,7 +256,7 @@ struct ShadowRef {
             mrModelUnload(h);
         }
     }
-    // Shadow model handle loaded by InitShadow; -1 when the description names no shadow model.
+    // Shadow model handle loaded by InitShadow; -1 when the description names no shadow model (always, in the US).
     s32 h;       // offset 0x0
     // Shadow volume length, faded out over 5 units past cutoff.
     f32 extend;  // offset 0x4
@@ -253,15 +264,15 @@ struct ShadowRef {
     f32 cutoff;  // offset 0x8
 };
 
-// A static object with a shadow, drawn as an animated model (0x58).
+// A placed object drawn at its physics body's pose, as an animated model (0x58); its shadow never loads (see top).
 class StaticObject : public AnimModel {
 public:
 public: StaticObject(const void* msg, const char* mdl, FacingFn fn, const ShadowDesc* s, int one_sided);
     virtual ~StaticObject(void);
     virtual void Draw(void);
     virtual void DrawShadow(void);
-    // StaticObject registers a shadow caster when the descriptor names
-    // a model. The descriptor also supplies the extent and cutoff.
+    // Always 0 in the US: no class file has a "shadow" node, so the model is 0. With one it would load the model, take
+    // the extent and cutoff and return 1.
     int InitShadow(const ShadowDesc* shadow_desc) {
         if (shadow_desc->model) {
             shadow.h = mrModelLoad(shadow_desc->model, 0, 0);
@@ -273,7 +284,7 @@ public: StaticObject(const void* msg, const char* mdl, FacingFn fn, const Shadow
     }
     // From PickFacing; never read.
     FacingFn facing;      // offset 0x40
-    // Loaded only when the description names a shadow model.
+    // Never loaded in the US: no description names a shadow model (see top), so h stays -1.
     ShadowRef shadow;     // offset 0x44
     // "onesided": drawn by DrawOneSidedAnimObjects, not by Draw.
     u8 one_sided;            // offset 0x50
@@ -382,13 +393,13 @@ inline StaticCollObject* NewSolObj(s32 id, s32 event, CollShape* shape, const Va
 
 RVec3 gZeroSoundVelocity(0.0f, 0.0f, 0.0f);
 ObjDesc* gObjDescs;
-u8 gTrackObjectsLoading;
+u8 gTrackObjectsLoading;  // 1 while objects load; never read
 EWState gTrackObjectViewTags;
 u8 gInvincibilityTokensDisabled;
 ClassFile* gClassFiles;
-StaticObject* gStaticObjectList;
-StaticOb* gStaticObList;
-StaticOb* gStaticObjects;
+StaticObject* gStaticObjectList;  // the one-sided StaticObjects
+StaticOb* gStaticObList;  // StaticObs without draw_last
+StaticOb* gStaticObjects;  // draw_last StaticObs: always empty in the US (no draw_last ships)
 StaticOb** gSortedStaticObjects;
 s32 gStaticObjectCount;
 TrackAnimObj* gTrackAnimObjects;
@@ -515,7 +526,7 @@ int InitializeFrameFromLocal(ValMatrix* object_frame, ValueNode* node, const Val
     return local_frame || parent;
 }
 
-// Reads the shadow's model, extend and cutoff distances and the normal and id of each "group" child.
+// Unused: no class file has a "shadow" node. Reads the shadow's model, extend and cutoff and each "group" child.
 void ParseShadowDescriptor(ShadowDesc* shadow_desc, ValueNode* node) {
     shadow_desc->model = node->GetValue("model");
     shadow_desc->extend = node->GetFloat("extend_dist");
@@ -917,7 +928,7 @@ ObjDesc* FindOrCreateObjDesc(const char* name) {
 }
 
 // With flags & 2, creates the description and each of its siblings in the parent's frame (each sibling's frame is
-// relative to it); with flags & 1, calls OnObjectPlaced for the parent.
+// relative to it); with flags & 1, calls OnObjectPlaced for the parent (terrpick.cpp: empty).
 void CreatePlacedObject(ObjDesc* object_desc, const PlacedObj* parent, u32 flags) {
     if (flags & 2) {
         u32 placement_flags;
@@ -1056,7 +1067,7 @@ void CountAndSortStaticObjects(void) {
 }
 
 // Event handler: finds the static object with the message's id (binary search of the sorted list) and sets its
-// visible flag. Returns 8.
+// visible flag. Returns 8. No US message matches one (see top).
 int UpdateStaticObjectVisibility(const void* event_data) {
     const ObjMsg* visibility_msg = (const ObjMsg*)event_data;
     if (gSortedStaticObjects) {
@@ -1209,7 +1220,8 @@ void ResetTrackObjects(void) {
     }
 }
 
-// Calls LoadTrackObjects if the loaded check returns false, which it always does in this build.
+// Calls LoadTrackObjects if the loaded check returns false, which it always does in this build. WorldBeginCommon calls
+// it once per race, after InitTrackObjects and LoadEventTable and before FinishTrackObjects (physics init).
 void EnsureTrackObjectsLoaded(RaceSetup*) {
     if (!IsTrackObjectsLoaded()) {
         LoadTrackObjects();
@@ -1217,9 +1229,10 @@ void EnsureTrackObjectsLoaded(RaceSetup*) {
 }
 
 
-// Animated objects not in state 2 play (state 0, while fewer than GetMaxStreamedAnims do) when live, of the shown view
-// tag and within liveRad2 (squared) of view camera 0, else get no stream (state 1). All advance by the frame time; one
-// with several streams restarts when it finishes. Sounds of the shown view tag loop and the others stop.
+// Each frame, paused too (UpdateWorld): sounds of the shown view tag are set to loop, others stop; every tag is 0, so
+// every sound loops. Unused part (no animated objects ship): those not in state 2 play (state 0, while fewer than
+// GetMaxStreamedAnims do) when live, of the shown tag and within liveRad2 of view camera 0, else get no stream (state
+// 1); all advance by the frame time.
 void UpdateTrackAnimsAndSounds(void) {
     Sound3D* snd;
     f32 dt = GetWorldFrameTime();
@@ -1274,7 +1287,9 @@ void UpdateTrackAnimsAndSounds(void) {
 }
 
 // When IsTrackObjDrawEnabled, draws the visible StaticObs of gStaticObjects that are not one_sided (at vol, else frame)
-// and the animated objects whose tag is gTrackObjectViewTags.view. DrawWorldObjects calls it after the effects.
+// and the animated objects whose tag is gTrackObjectViewTags.view. DrawWorldObjects calls it after the effects. Draws
+// nothing in the US: gStaticObjects needs draw_last and no animated object ships. The placed objects are drawn by
+// DrawStaticObList and DrawOneSidedStaticObjects (StaticObs), StaticObject::Draw and DrawOneSidedAnimObjects.
 void DrawTrackObjects(void) {
     StaticOb* object;
     TrackAnimObj* anim_obj;
@@ -1291,7 +1306,9 @@ void DrawTrackObjects(void) {
 }
 
 // Draws the one_sided StaticObjects of gStaticObjectList (when IsTrackObjDrawEnabled) at their frames with cull mode 2,
-// or 1 when GetWorldRaceOpts()->flags & 2, then draws the texture priorities and restores the cull mode.
+// or 1 when GetWorldRaceOpts()->flags & 2 (mirror), then draws the texture priorities and restores the cull mode.
+// "Anim" is the AnimObj class (posed by physics), not an animation: these are the trackwob.val scenery dynos with
+// onesided = yes (most of them).
 void DrawOneSidedAnimObjects(void) {
     u32 flags = GetWorldRaceOpts()->flags;
     int mode = 2;
@@ -1373,8 +1390,8 @@ void FinishTrackObjects(void) {
     gTrackObjectsLoading = 0;
 }
 
-// Points each sorted static object's vol at the pose of the "track.sol" solid with the same id, then, after
-// TerrainPickAfterSolLoad, sets the y of every static object left without a vol to the ground height at its x and z.
+// Points each sorted static object's vol at the "track.sol" solid with the same id (never: every track.sol id is -1),
+// then, after TerrainPickAfterSolLoad, makes the y of each static object without a vol follow the terrain morphs.
 void LoadTrackObjectVolumes(void) {
     SolGroup* sol_file = LoadSolFile("track.sol");
     StaticOb* object;
@@ -1404,7 +1421,7 @@ void LoadTrackObjectVolumes(void) {
     }
 }
 
-// The same body as ReadShape.
+// Unused: no caller. The same body as ReadShape.
 void ParseObstacleShapeData(ObstacleDesc* obstacle_desc, ValueNode* node) {
     u32 i = FindShape(node);
     obstacle_desc->type = i;
@@ -1503,7 +1520,8 @@ void ParseObstacleShapeData(ObstacleDesc* obstacle_desc, ValueNode* node) {
     }
 }
 
-// Lowers the object handle counter (-20000 each race) by count and returns it; for tree hits (8000), pickups (1).
+// Lowers the object handle counter (-20000 each race) by count and returns it. Tree hits (8000) and betarace's "?"
+// pickups (1 each) give these negative handles to their solids as event ids, so a hit's event id names its owner.
 s32 AllocObjectHandles(s32 count) { return gNextObjectHandle -= count; }
 
 // Does nothing; FreeObjDescs deletes it at ShutdownTrackObjects. ClearSoundList frees its placed sounds.
@@ -1522,8 +1540,8 @@ void ObstacleObjDesc::Read(PlacedObj* placed_obj, ValueNode* node) {
     }
 }
 
-// The obstacle draw hook checks facing against the frame's Z axis
-// when bit zero is set. Otherwise the draw mode is -15.
+// Unused: nothing calls the Draw slot. Would check facing against the frame's Z axis when bit zero is set (no
+// facing_test ships), else draw with mode -15.
 void ObstacleObjDesc::Draw(const ValMatrix* object_frame) const {
     int mode;
     if (flags & 1) {
@@ -1561,8 +1579,8 @@ static inline FacingFn PickFacing(u32 flags) {
 }
 
 
-// CreateWallGob builds this static obstacle for ObstacleObjDesc::Create,
-// loading its model and adding a light-culled static shadow when configured.
+// CreateWallGob builds this static obstacle for ObstacleObjDesc::Create and loads its model; the light-culled static
+// shadow part never runs (no class file has a "shadow" node).
 inline StaticOb::StaticOb(ObstacleObjDesc* obstacle_desc, const ValMatrix* placement_frame, ValMatrix* collision_frame,
                           s32 object_id) {
     FacingFn fn = PickFacing(obstacle_desc->flags);
@@ -1591,8 +1609,8 @@ inline StaticOb::StaticOb(ObstacleObjDesc* obstacle_desc, const ValMatrix* place
     }
 }
 
-// A static obstacle registers as a shadow caster only if InitShadow succeeds.
-// Only one-sided objects join gStaticObjectList.
+// InitShadow never succeeds in the US, so no shadow caster is registered. Only one-sided objects join
+// gStaticObjectList.
 inline StaticObject::StaticObject(const void* msg, const char* mdl, FacingFn fn, const ShadowDesc* s, int one_sided)
     : AnimModel(msg, mdl) {
     facing = fn;
@@ -1657,7 +1675,8 @@ static inline ValMatrix* MakeVolume(ObstacleObjDesc* obstacle_desc, const Placed
 
 // Without flags & 4, adds a StaticOb with no solid and the node's sol_id. With it, a wall, ring, polyhedra, so_ball,
 // so_wall, static_sphere or so_tube whose node has no "path" gets a StaticOb with a MakeVolume solid, and anything
-// else a registered StaticObject made from phys. A StaticOb goes on gStaticObjects (flags & 0x80) or gStaticObList.
+// else a registered StaticObject made from phys (a body with a "path" follows it through pathman, obstacles.cpp). A
+// StaticOb goes on gStaticObjects (flags & 0x80) or gStaticObList. Of the solid types only so_ball is placed in the US.
 inline void ObstacleObjDesc::Create(const PlacedObj* placed_obj) {
     s32 sol = -1;
     phys.solId = sol;
@@ -1744,7 +1763,8 @@ static inline CollShape* CreateRingVol(const ObstacleDesc* obstacle_desc) {
     return new ("ewcv:ringvol") RingVol(50000.0f, 1.0f, obstacle_desc->shape.f[0], obstacle_desc->shape.f[1]);
 }
 
-// Creates a polygon collision shape from the obstacle's shape name with stiffness 50000 and its friction as skin.
+// Unused: no dyno has type polyhedra. Creates a polygon collision shape from the obstacle's shape name with stiffness
+// 50000 and its friction as skin.
 static inline CollShape* CreatePolyShapeCollision(ObstacleDesc* obstacle_desc) {
     f32 k = 50000.0f;
     return new ("ewcv:polyvol") PolyShape(0, obstacle_desc->shape.name, k, obstacle_desc->friction);
@@ -1756,7 +1776,7 @@ static inline CollShape* CreateObstacleCollisionShape(const ObstacleDesc* obstac
     return new ("ewcv:spherevol") SphereShape(0, 0, k, 0.2f, obstacle_desc->shape.f[0], RVec3(0.0f, 0.0f, 0.0f));
 }
 
-// Creates a box from the wall's shape dimensions with stiffness 50000 and skin 0.2.
+// Unused: no dyno has type wall or so_wall. Creates a box from the wall's shape dimensions, stiffness 50000, skin 0.2.
 static inline CollShape* CreateWallCollisionShape(const ObstacleDesc* obstacle_desc) {
     f32 k = 50000.0f;
     return new ("ewcv:wallvol") BoxShape(k, 0.2f, obstacle_desc->shape.f);
@@ -1803,8 +1823,8 @@ static inline void AnimSetup(TrackAnimObj* anim_obj, AnimDesc* anim_desc, ValueN
     anim_obj->tag = gTrackObjectViewTags.cur;
 }
 }  // namespace
-// Saves the frame and allocates a track animation object. Setup checks the pointer,
-// but list insertion dereferences it unconditionally.
+// Unused: no shipped object has type "animation". Saves the frame and allocates a track animation object; setup checks
+// the pointer, but list insertion dereferences it unconditionally.
 inline void AnimDesc::Create(const PlacedObj* placed_obj) {
     place = placed_obj->frame;
     TrackAnimObj* anim_obj = new ("val-gob") TrackAnimObj;
@@ -1874,8 +1894,8 @@ inline void StaticObject::Draw(void) {
 
 
 
-// Draws the shadow volume extruded by shadow.extend within shadow.cutoff of the camera (distance scaled by the
-// view aspect), with the extrusion shrinking to 0 over the next 5; nothing is drawn at 0.
+// Unused: no StaticObject is a shadow caster (see top). Would draw the shadow volume extruded by shadow.extend within
+// shadow.cutoff of the camera (distance scaled by the view aspect), shrinking to 0 over the next 5; none at 0.
 inline void StaticObject::DrawShadow(void) {
     f32 s = GetViewAspectScale(-1);
     f32 s2 = Sq(s);

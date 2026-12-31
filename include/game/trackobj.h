@@ -1,7 +1,9 @@
 #ifndef GAME_TRACKOBJ_H
 #define GAME_TRACKOBJ_H
 
-// Track object, animation-instance, and prop loader API (trackobj.cpp; called by world and race setup).
+// Track objects (trackobj.cpp; see its top). Callers: world.cpp (begin, reset, update, draw, end; wall solids),
+// phystask (FinishTrackObjects), DrawGroundObjects (the static lists), tree, treehit, betarace (solids, handles). The
+// AnimInst calls are animstream's.
 struct RaceSetup;
 
 #include "game/common.h"
