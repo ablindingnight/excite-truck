@@ -29,6 +29,7 @@ struct DGridSlot {
 struct DState {
     // Subtracts one for the standings index. First place maps to zero and an unset place of zero gives -1.
     int PlaceIndex(void) const { return place - 1; }  /* The place counted from 0 */
+    // Only 4 is ever set: wrong way (DeityCar::UpdateStuck). Nothing sets 1 or 2, so score and time never show.
     u32 flags;   // offset 0x0
     // One-based race order. Reset uses the starting position and the sort writes each car's new place.
     s32 place;   // offset 0x4

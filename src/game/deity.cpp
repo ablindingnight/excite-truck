@@ -1,11 +1,19 @@
-// Deity: the race overseer. One DeityCar (0x80 bytes) per car tracks its centre-line
-// and racing-line followers, laps and finish; it teleports cars back onto the track (avoiding the start/finish
-// line and the "bad_teleport" regions, lifting cars onto bridges), queues lap crossings in time order, ranks the
-// cars and locks the finish order, and runs the race intro countdown ("green flag").
+// Deity = the race controller, in every mode. Each truck has a DeityCar: its DState (lap, place, mode, flags),
+// `follower` on the track's centre line (laps, places, gaps) and `line` on its racing line (AI, respawns). A race:
+// ResetDeity times the intro and orders the start; ResetDeityRace sets mode 1 (grid) and grid slots; two physics ticks
+// later race state 1 lets the AI drive the trucks to their slots; "green flag!" sets mode 0 (racing). Each tick
+// DeityCar::Update follows the truck and queues line crossings; ProcessLapCrossings sorts places (finished first, by
+// time; then lap, then distance round it) and counts laps: 0 on the grid, 1 after the first crossing, finished (mode 3)
+// at the event's laps + 1. Places lock once every player has finished. Only Excite (2 or 3 laps) finishes trucks: Crush
+// counts no laps, Zone stops counting at lap 10 (short of the 11 or 100 a finish needs), Freestyle has 999. The end is
+// elsewhere: when the mode's IsDone holds (Excite: no player truck still racing; Zone: its clock or level 10; Crush,
+// Freestyle: their own rules), the results screen's choice fades out (overlay.cpp) and the fade sets race state 3.
+// Excite and Zone results take these places. Flag 4 = wrong way (0.5 s moving back faster than 16 km/h): WRONG WAY on
+// Excite and tutorial HUDs, and a Help respawn (Excite and Freestyle). Split screen: a catch-up boost. Respawns: 25 ft
+// up at 60 mph on a clear racing-line spot (Freestyle and Crush differ). Never happens (US): test intro, solo race
+// (gUseSoloRace 0), forced crossings, "Unlimited Laps" (only 0), rank by car number (follower flag never set), teleport
+// without repair (no 0x4000 type), no gDeityAI (always made), UpdateQualifyInfo (no physics mode 1), game mode 7.
 // Talks to: idealline, phystask, amaster, awards, arenabnd, carbody.
-// GetDeityCarByIndex and IsCarFinished use the same per-car array.
-// GetTimeToGreenFlag subtracts physics time from the green flag message
-// time without clamping the result.
 #include "game/amaster.h"
 #include "game/tunedash.h"
 #include "game/race.h"
@@ -260,7 +268,7 @@ void TeleportCarToTrack(int car_index) {
     c->Teleport(&teleport);
 }
 
-// Returns the car's center line, linked to its follower and initialized from the indexed racing path.
+// Returns the car's racing-line follower (line: a CenterLine object on its racing line, linked to `follower`).
 CenterLine* DeityCar::Line(void) { return line; }
 
 // Exposes the car's embedded race state by address. Packet assembly copies the record for each racer.
@@ -350,7 +358,8 @@ void TeleportCarNearPlace(int car_index, s32 place) {
     }
 }
 
-// Whether DeityCar::Update counts car_index's laps: gDeityAI->CanCountLaps decides; without gDeityAI, gDeityRaceEvent.
+// Whether DeityCar::Update counts car_index's laps: gDeityAI->CanCountLaps decides. The gDeityRaceEvent fallback
+// without gDeityAI never runs (see top).
 int CanCountCarLapCrossings(int car_index) {
     int ok = 1;
     int busy = 0;
@@ -410,7 +419,7 @@ void SortAndAssignPlaces(void) {
 }
 
 // Steps camera slot's next target on by car (ApplyPendingCameraOffsets's offset) from its current target, wrapping:
-// in place order (from first place when the target is no car), or by car number in packet playback.
+// in place order (from first place when the target is no car); by car number only in packet playback (never).
 void OffsetCameraTarget(int slot, int car) {
     int base = GetCameraTarget(slot);
     if (IsPhysicsPacketPlayback()) {
@@ -599,9 +608,9 @@ void DeityCar::UpdatePathData(void) {
     racing.mode = l->il.mode;
 }
 
-// Per-car update: tracks the car along the centre and racing lines from a point just ahead of it, keeps the last
-// good line positions, records start/finish crossings in order, takes back a lap when it ran the line backwards,
-// runs the finish check and, with several players, scales the catch-up boost by how far the leader is ahead.
+// Per-car update, each tick (StepCarBodies): moves both followers to the car's front point, keeps the last forward line
+// positions, sets rank, queues a forward start/finish crossing or takes a lap off a backward one (both only while
+// laps count), keeps flag 4 (wrong way) and, for a player in split screen, sets the catch-up boost.
 void DeityCar::Update(void) {
     f32 now = gPhysicsTime;
     state.lap_time = now - finishTime;
@@ -612,7 +621,7 @@ void DeityCar::Update(void) {
     PathSet* ps = GetRacingLines();
     follower->Attach(ps->CenterFor(index), &p, 0);
     line->Attach(ps->LineFor(index), &p, 0);
-    // When lap counting is off, remap crossing codes to ordinary steps. A force flag can still request a crossing.
+    // When lap counting is off, remap crossing codes to ordinary steps. gForcePlayerCrossing is only 0 (see top).
     int free = CanCountCarLapCrossings(index) && !gUnlimitedLaps;
     f32 back = 0.0f;
     int r = follower->Track(&p, &back);
@@ -655,7 +664,7 @@ void DeityCar::Update(void) {
     if (GetGameMode()->UsesStuckTimer()) {
         UpdateStuck();
     }
-    // Use the largest gap to a better placed PCAR. Boost rises from 0 to 1 as the gap goes from 2 to 10.
+    // Use the largest gap to a better placed PCAR. Boost rises from 0 to 1 as the gap goes from 2 s to 10 s.
     if (gDeityPlayerCount > 1 && Car()->type == 'PCAR') {
         f32 lead = 0.0f;
         for (int i = 0; i < gDeityCarCount; i++) {
@@ -858,8 +867,9 @@ inline void DeityCar::SetQual(void) {
     }
     state.qual = v;
 }
-// Race reset: starts the green flag wait (0.5 s in test mode, else GetArenaIntroTime()), clears the race counters,
-// sets each car's followers to its lines and orders the start by the qualifying values.
+// Race reset: starts the intro wait (GetArenaIntroTime: Excite 9 s, 5 s with two players; Crush, Freestyle and Zone
+// 7.75 s; a tutorial challenge 5 s), clears the race counters, sets each car's followers to its lines and orders the
+// start by qualifying value: AI trucks fastest first, then player trucks (qualTime is always 0, so their qual is -1).
 void ResetDeity(void) {
     static u8 warned;
     s32 order[kRaceCarSlots];
@@ -899,9 +909,9 @@ void ResetDeity(void) {
 
 void SetGreenFlagTime(f32 t);
 
-// Puts the cars on the grid: reset, place order from the start positions, then two columns (one if racing
-// alone), each car following the one ahead in its column.
-
+// Starts the race: race state 0, each DeityCar::Reset, places from the start order, the green flag time 2 ticks on;
+// then grid slots (it moves no car): two columns, 5 m left and right (one centre column if racing alone), and in each
+// slot the car ahead in its column.
 void ResetDeityRace(void) {
     gGreenFlagTimeSet = 0;
     SetRaceState(0);
@@ -1068,7 +1078,7 @@ s32 GetCarStartSlot(int i) { return gDeityProxyList[i].start; }
 // Returns the grid AI start time, set two physics steps ahead at reset. The countdown uses a separate message time.
 f32 GetGreenFlagTime(void) { return gGreenFlagTime; }
 
-f32 GetTimeToGreenFlag(void) {  // until the "green flag!" message, not gGreenFlagTime
+f32 GetTimeToGreenFlag(void) {  // until the "green flag!" message (then negative), not gGreenFlagTime
     f32 t = gPhysicsTime;
     return gGreenFlagMessageTime - t;
 }
@@ -1088,7 +1098,7 @@ void ResetCarCenterLines(int i, int reset, IdealPoint* start) {
     gDeityProxyList[i].ResetCenterLines(reset, start);
 }
 
-// Uses the car position to select a racing line where supported and attaches the center line at the car's front.
+// Selects a racing line by the car's position (where supported) and puts its racing-line follower (line) at its front.
 void AttachCarToLines(int i) { gDeityProxyList[i].AttachToLines(); }
 
 // Re-places the car's racing line follower at the point front_extent_z ahead of the car, searching from the line point
@@ -1124,7 +1134,7 @@ void ResetCenterLinePosition(int car_index) {
     l->SetPosition(&pos, 0, best);
 }
 
-// Calls GamePanic before the start position and qualifying time assignments, leaving both writes unreachable.
+// Unused: (see top) its one caller, FinalizeRaceResults, calls it only in physics mode 1. Would GamePanic first.
 void UpdateQualifyInfo(int i, s32 start, f32 qual) {
     GamePanic("+DeityStuffQualifyInfo(%d, %d, %f)", i, start, qual);
     gDeityProxyList[i].start = start;
