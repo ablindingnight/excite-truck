@@ -118,9 +118,11 @@ public:
     Gate(void);
     void Init(ValueNode* node, f32 width);
     void Scale(f32 factor);
+    // Puts both gate posts on the ground, half a unit up; ZoneMaster::DrawEffects and ZoneMaster::Reset call it.
     void Settle(void) { GateSeg::Settle(&h); }
     Gate& operator=(const Gate& gate);
     void ProjectOntoLine(Gate* prev, Gate* next);
+    // Midpoint of the gate's two posts; CheckGateProximity, ZoneMaster::DrawRing and ZoneMaster::Reset use it.
     ZoneVec3 Center(void) const { return ZoneVec3(Lerp(a.x, b.x, 0.5f), Lerp(a.y, b.y, 0.5f), Lerp(a.z, b.z, 0.5f)); }
 
     // Distance of the gate middle along the racing line; Reset sorts each level's gates by it.
@@ -487,6 +489,7 @@ struct ZoneHud : public ResultsScreen {
         InitText(challengeComplete2);
         InitText(failText);
     }
+    // Clears the HUD (Clear) as its ZoneMaster is destroyed.
     ~ZoneHud(void) { Clear(); }
     // Deletes and clears the gate-challenge ArtAnimManager layout and all six
     // result sound handles for ~ZoneHud and ZoneMaster::UnloadOverlays.
@@ -640,9 +643,12 @@ struct EventRing {
         data = storage;
         head = 0;
     }
+    // Sets data to 0; the slots are the ring's own storage, so nothing is freed.
     ~EventRing(void) { data = 0; }
     struct Entry {
+        // 1 once the entry is 1 s old; ZoneMaster::UpdateCars drops expired entries from the head.
         int Expired(f32 now) { return now - time >= 1.0f; }
+        // The entry's age as a fraction of life; ZoneMaster::DrawTimer flies the ring star by it (life 1).
         f32 Age(f32 now, f32 life) { return (now - time) / life; }
         // Zone time the ring was passed; the entry expires 1 s later, and DrawTimer flies its star by the age.
         f32 time;   // offset 0x0
@@ -651,6 +657,7 @@ struct EventRing {
         // The ring gate passed; DrawHits draws its ring (mask 4) while the entry lasts.
         Gate* gate;  // offset 0x8
     };
+    // Entries in the ring; Get and ZoneMaster::UpdateCars (the ring-hit pitch) use it.
     int Count(void) const { return (cap + (tail - head)) % cap; }
     // For a nonnegative index, returns the entry relative to the head with wraparound, or null at or beyond Count().
     Entry* Get(int i) const {
@@ -711,6 +718,7 @@ u32 GetZoneLevelColor(u32 i);
 // Ideal-path walker from the track map unit.
 struct IdealLineRes;
 
+// Whether the truck has damage; ZoneMaster::UpdateCars holds the clock at 0.5 s or more while it does.
 static inline int IsCrashing(CarBody* truck) { return !NearZero(truck->damage); }
 
 namespace {
@@ -770,9 +778,12 @@ public:
     void DrawMissedFlag(int p, ZoneCar* zone_car) const;
     void DrawGateBonus(int p, ZoneCar* zone_car) const;
     void DrawRing(const Gate* gate, int c) const;
+    // Zone car i; DrawNextGate, UpdateCars and DrawIntro use it.
     ZoneCar* GetCar(int i) { return &cars[i]; }
     void UpdateCars(void);
+    // Always 0; UpdateCars tests it before giving a car on lap 1 or later its first gate.
     int Paused(f32 now) { return 0; }
+    // The current level, levels[level]; 10 uses in zone.cpp, from gate lookups to scoring.
     ZoneLevel* CurLevel(void) const { return &levels->levels[level]; }
     // Returns the first current-level gate beyond the car's ideal path travel, wrapping to the first if none is ahead.
     Gate* FirstGate(int car) const {
@@ -842,6 +853,7 @@ public:
         zone_car->AddTime(CurLevel()->timeScale);
         zone_car->hits[zone_car->stats.rating]++;
     }
+    // Copies the car's score into its total; ZoneMaster::UpdateCars calls it.
     void SetTotal(int car) { cars[car].total = cars[car].score; }
     void DrawHits(const FixedSimpleArray<GateHit, 8>* hits);
 
@@ -941,10 +953,13 @@ ZoneMaster* gZoneMaster;
 extern const u32 gZoneTimerColor = ARGB(0xFF, 0x2A, 0x85, 0xF0);
 Tune gZoneTuning;
 
+// Whether physics runs in slow motion (p unused); ZoneMaster::DrawHud draws its main items only when it is 0.
 int IsSlowMotionPhysics(int p) { return GetPhysicsSpeedMode() == kPhysicsSlowMotion; }
 
+// The physics clock (gPhysicsTime); 10 calls in zone.cpp.
 f32 GetZonePhysicsTime(void) { return gPhysicsTime; }
 
+// Whether node is named name; ZoneLevel::Build, the ZoneLevels constructor and two child counters use it.
 int IsZoneNodeNamed(const char* name, ValueNode* node) { return strcmp(node->GetName(), name) == 0; }
 
 // Shifts the art position by minus half its width and height so its old position becomes the center.
@@ -1106,6 +1121,7 @@ u32 GetZoneLevelColor(u32 i) {
 // Ring-hit pitch per ring in the current chain.
 const f32 gRingHitPitches[5] = {0.7932f, 0.8904f, 0.9433f, 0.9994f, 1.0f};
 
+// Car i's lap from its deity state; ZoneSubTask::CanCountLaps and ZoneMaster::UpdateCars read it.
 int GetCarLap(int i) { return GetDeityCarByIndex(i)->State()->lap; }
 
 
@@ -1119,17 +1135,24 @@ int CompareFloats(f32 a, f32 b) {
     return d > 0.0f ? 1.0f : -1.0f;
 }
 
+// Orders gates by t; ZoneMaster::Reset sorts each level's gates with it.
 int CompareGateTimes(Gate* gate, Gate* other_gate) { return CompareFloats(gate->t, other_gate->t); }
 
 class ZoneSubTask : public CSubTaskMgr {
 public:
+    // Does nothing; FreeDeity deletes the zone task manager through it.
     virtual ~ZoneSubTask(void) {}
+    // Returns 0 and leaves pos and speed alone; DeityCar::GetDriveTarget forwards to it in zone events.
     virtual int GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) { return 0; }
+    // Returns 0 and leaves pos and speed alone; DeityCar::GetGridTarget forwards to it in zone events.
     virtual int GetGridTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) { return 0; }
+    // True below lap 10; CanCountCarLapCrossings asks it.
     virtual int CanCountLaps(int car, s32 ai) { return GetCarLap(car) < 10; }
+    // Unused: nothing calls a task manager's vf1C slot. Returns x.
     virtual int vf1C(int x) { return x; }
 };
 
+// Makes the zone task manager; ZoneMaster::CreateDeityTaskMgr calls it.
 CSubTaskMgr* CreateZoneSubTask(void) { return new ("zstm") ZoneSubTask; }
 
 extern Tune gZoneTuning;
@@ -1420,8 +1443,10 @@ Gate& Gate::operator=(const Gate& gate) {
     return *this;
 }
 
+// Length of a 2D vector; ZoneLevel::Build sizes a gate's width with it.
 f32 V2Length(const V2* v) { return sqrt(Len2(v->x, v->y)); }
 
+// Does nothing; ZoneLevel::Build makes each level's gates with it.
 Gate::Gate(void) {}
 
 // Deletes the level's gate array and clears the gates pointer.
@@ -1633,8 +1658,10 @@ void ZoneMaster::DrawEffects(void) {
 // Stripped by the linker.
 f32 fn_zone_StubM2(f32 x) { return x * -2.0f; }
 
+// Unused: only DrawTimer's sudden-death bar calls it (never on). x - 320, the screen x from the centre.
 f32 ScreenToCenteredX(f32 x) { return x - 320.0f; }
 
+// Unused: only sudden-death drawing calls it, in DrawMissed and DrawTimer. 240 - y, screen y up from the centre.
 f32 ScreenToCenteredY(f32 y) { return 240.0f - y; }
 
 // When results_delay is 0 (within FLT_EPSILON), runs DrawOverlay if hud.accept_skip and then draws the hud layout (if
@@ -1656,8 +1683,10 @@ int ZoneMaster::DrawClosure(int view) const {
     return hud.state != 4;
 }
 
+// The HUD's CanContinue; DrawClosure, HandleKey and ClosureOverlay::DrawContinue ask it.
 int ZoneMaster::CanContinue(void) const { return hud.CanContinue(); }
 
+// Draws the HUD (DrawHud); DrawClosure, DrawArenaOverlay and DrawReplayOverlay call it.
 void ZoneMaster::DrawOverlay(int view) const { DrawHud(view); }
 
 // Stripped by the linker.
@@ -1714,8 +1743,10 @@ void ZoneMaster::DrawBonus(int p, ZoneCar* zone_car) const {
     }
 }
 
+// Does nothing; ZoneMaster::DrawHud calls it.
 void ZoneMaster::DrawNothing(int p, ZoneCar* c) const {}
 
+// Unused: alpha of TIME MISSED, which never shows (sudden death is never on). 200 at progress 0.2, 0 at 0.8.
 int GetMissedTextAlpha(f32 t) { return LerpRange(0.2f, 0.8f, 200.0f, 0.0f, t); }
 
 // Sets from and to to the ends of a slanted line centred at x 0: half width s falls from 150 to 50 and centre y rises
@@ -2175,10 +2206,13 @@ int ZoneHud::Update(ZoneCar* zone_car) {
     return state != 4;
 }
 
+// Does nothing; AppInit calls it.
 void ZoneInit(void) {}
 
+// Does nothing; AppShutdown calls it.
 void ZoneShutdown(void) {}
 
+// Makes the gate challenge master; CreateArenaMaster calls it for zone events.
 GameMode* CreateZoneMaster(const RaceSetup* race) { return new ("ZoneMaster") ZoneMaster(race); }
 
 // Loads the zonelite and zoneglow textures for the light wall.
@@ -2193,6 +2227,7 @@ Glow::~Glow(void) {
     gxForgetTexture(glow);
 }
 
+// Draws a light wall through n points in color (zonelite.tex, zoneglow.tex); ZoneMaster::DrawHits calls it.
 void Glow::Draw(ZoneVec3* pts, int n, int color) { DrawLightWall(pts, n, color, lite, glow); }
 
 
@@ -2406,6 +2441,7 @@ inline void ZoneMaster::Reset(void) {
     prerace_started = 0;
 }
 
+// Draws the HUD as in the race; DrawArenaReplayOverlay calls it.
 inline void ZoneMaster::DrawReplayOverlay(int view) { DrawOverlay(view); }
 
 // Sets the standings' count to nCars, player_count to nHumans, leader_done to IsDone() and isRingChallenge to 0; each
@@ -2424,12 +2460,16 @@ inline void ZoneMaster::FillResults(RaceStandings* results) {
     }
 }
 
+// Sets results_locked, which nothing reads; LockArenaResults (from LockRaceResults) calls it.
 inline void ZoneMaster::LockResults(void) { results_locked = 1; }
 
+// Clears results_locked, which nothing reads; UnlockArenaResults calls it.
 inline void ZoneMaster::UnlockResults(void) { results_locked = 0; }
 
+// Overlay flags 0x1008 for every player; GetArenaOverlayFlags returns them.
 inline int ZoneMaster::GetOverlayFlags(int p) { return 0x1008; }
 
+// Makes the zone task manager; InitDeity stores it in gDeityAI.
 inline CSubTaskMgr* ZoneMaster::CreateDeityTaskMgr(void) { return CreateZoneSubTask(); }
 
 // Puts respawn on racing line 0 at len[0] - 25.0f - 35.0f along it, with velocity Mph(10.0f) along its facing and
@@ -2457,6 +2497,7 @@ inline void ZoneMaster::RespawnCar(int car) {
     GameMode::RespawnCar(car);
 }
 
+// Respawns the car with RespawnCar, ignoring place; PhysPath_ASE and CrashMode::Update call it.
 inline void ZoneMaster::RespawnCarNearPlace(int car, int b) { RespawnCar(car); }
 
 // Calls Save on each layout in order for lowercase 's'. The controller sends uppercase 'S' instead.
@@ -2585,8 +2626,10 @@ inline int ZoneMaster::DrawIntro(int view) {
     return 1;
 }
 
+// 7.75 s of intro; GetArenaIntroTime returns it.
 inline f32 ZoneMaster::GetIntroTime(void) { return 7.75f; }
 
+// 1, so ClosureOverlay::Draw and DrawContinue treat the event as having a closure screen.
 inline int ZoneMaster::HasClosure(void) { return 1; }
 
 // Opens the gate-challenge HUD overlay and loads its ArtAnim layout.
@@ -2596,8 +2639,10 @@ inline void ZoneHud::Open(void) {
     Reset();
 }
 
+// Opens the HUD; InitRaceOverlays calls it.
 inline void ZoneMaster::LoadOverlays(void) { hud.Open(); }
 
+// Resets the HUD state (ResetState); ZoneHud::Open calls it.
 inline void ZoneHud::Reset(void) { ResetState(); }
 
 
@@ -2637,4 +2682,5 @@ inline void ZoneHud::Init(void) {
     timeoutSound = CreateSound2D("timeout.sfx", kSndClassCountdown);
 }
 
+// Deletes the HUD layout and its six result sounds (ZoneHud::Clear); ShutdownRaceOverlays calls it.
 inline void ZoneMaster::UnloadOverlays(void) { hud.Clear(); }

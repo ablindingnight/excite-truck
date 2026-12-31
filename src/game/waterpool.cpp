@@ -181,8 +181,11 @@ public:
     virtual void OnBegin(void) { Begin(); }
     // Unused: nothing makes a WaterIface. Calls the empty End.
     virtual void OnEnd(void) { End(); }
+    // Unused: nothing makes a WaterIface. Sets shown to 1.
     virtual void Show(void) { shown = 1; }
+    // Unused: nothing makes a WaterIface. Sets shown to 0.
     virtual void Hide(void) { shown = 0; }
+    // Unused: nothing makes a WaterIface. Returns shown.
     virtual u8 Shown(void) { return shown; }
     void Close(void);
     void Begin(void);
@@ -306,8 +309,10 @@ void DrawWaterPools(void) {
     }
 }
 
+// Does nothing; FreeWaterPools calls it last.
 void OnWaterPoolsFreed(void) {}
 
+// Unused: nothing makes a WaterIface. Calls the empty Close.
 WaterIface::~WaterIface(void) { Close(); }
 
 // Not a game function: it holds constants of stripped editing code.
@@ -642,6 +647,7 @@ void WaterPool::Update(void) {
     UpdateSimulation();
 }
 
+// Unused: no water3d.val ships, so no pool is drawn. Adds a pool vertex to the strip for WaterPool::Draw.
 static inline void DrawVertex(const PoolVtx& v, int strip) { AddStripDrawVertex(v.pos, v.s, v.t, v.color, strip); }
 
 // Saves the camera position in eye, then draws the height grid with the pool's texture as strips between each pair
@@ -894,6 +900,7 @@ WaterShallow::WaterShallow(const PoolGeom* geometry, const char* texName) {
     tex = LoadTextureByName(texName, 0);
 }
 
+// Unused: no water2d.val ships, so no shallow is made. Forgets its texture.
 WaterShallow::~WaterShallow(void) { gxForgetTexture(tex); }
 
 // Draws the shallow's texture as a 4 vertex strip over its corners, with s and t from the camera-to-corner vector (y
@@ -971,8 +978,11 @@ int WaterCreateEditIface(void) {
     return w->Unk14();
 }
 
+// Unused: nothing makes a WaterIface. Does nothing; ~WaterIface calls it.
 void WaterIface::Close(void) {}
 
+// Unused: nothing makes a WaterIface. Does nothing; OnBegin calls it.
 void WaterIface::Begin(void) {}
 
+// Unused: nothing makes a WaterIface. Does nothing; OnEnd calls it.
 void WaterIface::End(void) {}

@@ -59,15 +59,19 @@ static inline f32 Alpha(const UIWidget* widget) {
     return 0.0f;
 }
 
+// Unused: only MoveMenuCursor uses it, reached only from SpinText (no spin control ships). -1 if nonzero, else 1.
 static inline int Sign(int negative) { return negative ? -1 : 1; }
 
+// Unused: only MoveMenuCursor uses it, reached only from SpinText (no spin control ships). x, or 0 when negative.
 static inline int Max0(int x) { return x < 0 ? 0 : x; }
 
 // Widget groups are bits in a 32-bit mask; a negative group means "no group".
 u32 GetWidgetGroupMask(int group) { return group < 0 ? 0 : 1 << group; }
 
+// Mutes the sound of the key being handled (ProcessInput allows it for the next); 38 calls in 8 files.
 void SuppressKeySound(void) { gKeySoundSuppressed = 1; }
 
+// Lets key sounds play again; Window::ProcessInput calls it before offering each key.
 void AllowKeySound(void) { gKeySoundSuppressed = 0; }
 
 // A bg with ".img" anywhere in its name loads that image; the name "dialog" sets isDialog (a pop-up: it later skips
@@ -484,12 +488,16 @@ void Window::MoveMenuCursor(int horizontal, int positive) {
     }
 }
 
+// Unused: only SpinText::HandleKey calls it, and no spin control ships. Moves the menu cursor left.
 void MoveMenuLeft(Window* win) { win->MoveMenuCursor(1, 0); }
 
+// Unused: only SpinText::HandleKey calls it, and no spin control ships. Moves the menu cursor right.
 void MoveMenuRight(Window* win) { win->MoveMenuCursor(1, 1); }
 
+// Unused: only SpinText::HandleKey calls it, and no spin control ships. Moves the menu cursor up.
 void MoveMenuUp(Window* win) { win->MoveMenuCursor(0, 0); }
 
+// Unused: only SpinText::HandleKey calls it, and no spin control ships. Moves the menu cursor down.
 void MoveMenuDown(Window* win) { win->MoveMenuCursor(0, 1); }
 
 // Put the cursor on the i-th menu entry (list position, not id).
@@ -652,6 +660,7 @@ void Window::DrawContent(void) {
     }
 }
 
+// 1 unless the group is hidden (group -1 counts as shown); WidgetWindowIsGroupVisible calls it.
 int Window::IsGroupVisible(int group) { return (hiddenGroups & GetWidgetGroupMask(group)) == 0; }
 
 // Mark the group hidden and fade out every widget in a hidden group over t.
@@ -732,6 +741,7 @@ void Window::MoveGroup(int group, int dx, int dy) {
     }
 }
 
+// Copies a UI context into animation slot animIndex; UIUpdateAnimeContext calls it.
 void Window::SetAnimContext(int animIndex, const UIContext* context) { animContexts[animIndex] = *context; }
 
 // Append the widget and tag it with its group mask; in a "dialog" window the first focusable widget takes focus.

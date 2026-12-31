@@ -67,7 +67,9 @@ struct XScale {
 };
 
 struct Obj : Item {
+    // The road object's x; AddTexItems bins road objects into the grid by it.
     s16 X(void) { return x; }
+    // The road object's y; AddTexItems bins road objects into the grid by it.
     s16 Y(void) { return y; }
     // Marks a road object and stores the point coordinates and texture scale pointer.
     void Init(int x, int y, XScale* tex_scale) {
@@ -110,6 +112,7 @@ struct Obj : Item {
 
 s32 LoadXLObjTexture(const char* name);
 
+// Loads a decal texture through LoadXLObjTexture, or -2 for an empty name; the TexEntry constructor and SetName use it.
 static inline s32 LoadTex(const char* name) { return *name ? LoadTextureWithLoader(LoadXLObjTexture, name) : -2; }
 
 // Fills the 2 x 4 mtx (x and z in columns 0 and 2) so that for a point origin + u * side + v * along, row 0 gives u
@@ -149,8 +152,10 @@ inline void RotateV2By90(V2* v) {
     v->y = -x;
 }
 
+// Rotates a 2D vector by a radians; FillA turns a placed object's decal axes with it.
 inline void RotateVector2D(V2* v, f32 a) { Rotate2D(v, a); }
 
+// Degrees to radians; FillA converts the node's negated rot with it.
 inline f32 ConvertDegreesToRadians(f32 deg) { return (M_PI / 180.0f) * deg; }
 
 // Lays a type 0 shadow under an object frame: the frame's z and x rows flattened to x/z, normalized, both scaled by the
@@ -210,6 +215,7 @@ inline void FillB(Shadow* shadow, ValueNode* node, const V2* pos, f32 scale) {
 
 // The items that touch one square.
 struct Cell : BlockList<Item*, 4> {
+    // Starts the cell's item list empty; the Grid constructor makes cnt of them.
     Cell(void) { Clear(); }
 };
 
@@ -226,8 +232,11 @@ struct Grid {
         delete pool;
         delete[] cells;
     }
+    // The fan cell size, 4 to 64; Step and Index use it.
     int Size(void) const { return size; }
+    // The grid cell width, twice the fan cell size; CellAt uses it.
     int Step(void) const { return Size() * 2; }
+    // The cell column or row of coordinate v for cell width d; CellAt uses it for x and y.
     int Index(int v, int d) const { return (v - Size() + 0x200) / d; }
     // Maps x and y to a row-major cell with 0x400 / Step() cells per row.
     Cell* CellAt(int x, int y) {
@@ -315,6 +324,7 @@ static inline TexEntry* FindOrAddTexEntry(const char* name, int prio) {
     return *gXLTexEntries.Add() = new ("xlte") TexEntry(name, prio);
 }
 
+// Loads an optional texture (LoadOptionalTexture); LoadTex passes it as the loader.
 s32 LoadXLObjTexture(const char* name) { return LoadOptionalTexture(name); }
 
 // Looks up a half-size fan cell. Corner bits 0 and 1 select positive x and y offsets when set and negative when clear.
@@ -365,6 +375,7 @@ XScale* AddRoadScale(int i) {
 // Always 0, so FillFanCellItems never skips a road object.
 int IsFanCellHidden(FanCell* c) { return 0; }
 
+// ceil as f32; AddTexItems rounds an item's high corner up to the grid step with it.
 inline f32 Ceil(f32 x) { return ceil(x); }
 
 // DUMP_DATA gLowBitTable s16
@@ -478,6 +489,7 @@ void FillFanCellItems(s16 size) {
     }
 }
 
+// Orders texture entries by priority, low first; XLEndAddObjects sorts gXLTexEntries with it.
 int CompareTexEntryPrio(const void* a, const void* b) { return (*(TexEntry**)a)->prio - (*(TexEntry**)b)->prio; }
 
 // Registers triangle and fan stats, creates the fan allocator and clears the racing line
@@ -518,6 +530,7 @@ void ShutdownXLObjects(void) {
     SafeDelete(gXlObjFanAllocator);
 }
 
+// Sets the XL object count to 0; LoadXLObjects calls it.
 void ClearXLObjects(void) { gXLObjectCount = 0; }
 
 // Makes the road objects of one racing line (line 0 when none is given) for road slot idx: a road scale from "road%d"
@@ -627,6 +640,7 @@ Shadow* CreateShadowEntry(ValueNode* node, const ValMatrix* object_frame) {
     return shadow;
 }
 
+// Makes the tree shadow list for n shadows; LoadAllPreloaders calls it with its total.
 void AllocTreeShadowList(int n) { gTreeShadowList = new ("treeshdwlst") DynamicSimpleArray<Shadow>(n, "treeshdwlst"); }
 
 // Allocates gFanCellItems for the fan cell sizes 4 to 0x40 (doubling), fills it with FillFanCellItems for each size,
@@ -646,6 +660,7 @@ void XLEndAddObjects(void) {
     SortArray(gXLTexEntries.data, gXLTexEntries.count, sizeof(TexEntry*), CompareTexEntryPrio);
 }
 
+// Switches a decal on or off; the Freestyle arena's object sets and SetTreeShadowOn call it.
 void SetXLItemOn(Item* it, u8 on) { it->on = on; }
 
 // Zeroes the two debug counts and empties the fan allocator. The walk over every entry's items does nothing.
@@ -671,6 +686,7 @@ void AddStripToCellItems(FanCell* cell, u16** strip) {
     }
 }
 
+// n, or 0 when negative; AddStripTriangles adds drawn strip triangles to the count with it.
 static inline int Tris(int n) { return n < 0 ? 0 : n; }
 
 // Add the clamped triangle count for a strip after drawing it.

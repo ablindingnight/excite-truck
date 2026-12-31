@@ -116,8 +116,10 @@ void UpdateWeatherLightning(void) {
     }
 }
 
+// Marks the weather settings not loaded, so GetWeatherDef reads them again; BeginPhysicsInit calls it.
 void ClearWeatherLoaded(void) { gWeatherLoaded = 0; }
 
+// Same as ClearWeatherLoaded; ShutdownPhysics calls it.
 void InvalidateWeatherSettings(void) { gWeatherLoaded = 0; }
 
 // For rain only: creates rain.sfx and thunder.sfx.
@@ -191,4 +193,5 @@ WeatherDef* GetWeatherDef(void) {
     return &gWeatherSettings;
 }
 
+// Sets the forced-strike flag, which the next lightning step uses and clears; Lightning_ASE::OnUpdate calls it.
 void ForceLightning(void) { gForceLightning = 1; }

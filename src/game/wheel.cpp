@@ -49,6 +49,7 @@ void ResetLooseWheels(void) {
     gNextLooseWheel = 0;
 }
 
+// Sets the loose wheel count to 0; ShutdownCarBodyModule calls it.
 void ClearLooseWheels(void) { gLooseWheelCount = 0; }
 
 // DetachWheelFromCar reuses the next loose wheel if the pool has any.
@@ -80,6 +81,7 @@ Wheel::Wheel(void) {
     time = 0.0f;
 }
 
+// Does nothing; destructor of the loose wheel physics object that CreateWheelPhob makes.
 Wheel::~Wheel(void) {}
 
 // Runs RigidBody::Init, puts the wheel at (0, -200, 0) and adds a "wheel-volume" SphereShape with the desc's radius,

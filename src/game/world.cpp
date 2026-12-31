@@ -91,6 +91,7 @@ struct RaceSetup;
 
 // The part of a view kept between frames (0x38).
 struct ViewState {
+    // Does nothing; the gViewCameras views are built with it.
     ViewState(void) {}
     // The view's camera frame, copied from the world view each UpdateWorld; draws and env maps use it.
     ValMatrix cam;  // offset 0x0
@@ -248,6 +249,7 @@ void AssignPlayerCarIndices(RaceSetup* setup) {
     }
 }
 
+// Sets the sound player count to 0; WorldEndCommon calls it.
 void ClearWorldSoundPlayers(void) { SetSoundPlayerCount(0); }
 
 // Builds the race world for setup, in order: player sound ids, "race.res" and fresh world state, difficulty, env maps,
@@ -420,20 +422,28 @@ void WorldEndCommon(RaceSetup* setup) {
     fn_8000D878();
 }
 
+// Runs WorldEndCommon; gameloop_end calls it.
 void EndWorld(RaceSetup* setup) { WorldEndCommon(setup); }
 
+// View i's mode, 0 or 3; DispatchWorldPlayerButtonEvents flips it and LoadAllEffects reads view 0's.
 s32 GetWorldViewMode(int i) { return gWorldViewModes[i]; }
 
+// Sets view i's mode; DispatchWorldPlayerButtonEvents sets 0 or 3 and RunReplay sets view 0 to 0.
 void SetWorldViewMode(int i, s32 v) { gWorldViewModes[i] = v; }
 
+// The world clock (gWorld->time); 47 calls in 21 files.
 f32 GetWorldTime(void) { return gWorld->time; }
 
+// This frame's world time step; 43 calls in 19 files.
 f32 GetWorldFrameTime(void) { return gWorldFrameTime; }
 
+// Always -1, so CarModel::DrawDashboardOverlay never draws its overlay quad.
 s32 GetDashboardOverlayTexture(void) { return -1; }
 
+// The world state packet; 5 callers in graf.cpp, precip.cpp (2), racing.cpp and tutorial.cpp.
 StatePacket* GetWorld(void) { return gWorld; }
 
+// The world's race progress (time and laps); 11 calls in 10 files.
 RaceProgress* GetRaceProgress(void) { return &gWorld->progress; }
 
 // Takes the newest physics state packet as gWorld (frame time clamped to 0..0.5 s), copies each view's pose and flags
@@ -612,10 +622,13 @@ void DrawWorldView(void) {
     }
 }
 
+// The number of split-screen views; 33 calls in 14 files.
 s32 GetViewCount(void) { return gViewCount; }
 
+// The world's player count; game_loop, InitializeParticleEffects and InitWater read it.
 s32 GetWorldNumPlayers(void) { return gWorldPlayerCount; }
 
+// The view being drawn (gDrawnViewIndex); 12 calls in 9 files.
 s32 GetCurrentViewIndex(void) { return gDrawnViewIndex; }
 
 // Queues the previous camera target for the view (a negative view means the drawn view).
@@ -717,10 +730,13 @@ int DidViewCut(int view) {
     return (s->flags & 0x10) || ((s->flags ^ s->prev) & 0x20);
 }
 
+// The world's race setup; BuildGhostCarResourcePath reads its track, InitializeSkillOverrides drops the result.
 RaceSetup* GetWorldRaceSetup(void) { return &gWorldRaceSetup; }
 
+// The options of the world's race setup; 30 calls in 22 files.
 RaceOpts* GetWorldRaceOpts(void) { return &gWorldRaceSetup.opts; }
 
+// Appends an object to the world object list, with no bound check; RegisterAnimObj calls it.
 void AddWorldObject(WObj* o) { gWorldObjects[gWorldObjectCount++] = o; }
 
 // Registers the animation as a world object and appends it to the animation update list.
@@ -729,10 +745,13 @@ void RegisterAnimObj(AnimObj* anim_obj) {
     gWorldAnimObjects[gAnimObjectCount++] = anim_obj;
 }
 
+// Sets the hook ResetWorldState calls (the name is dropped); gameloop_begin sets OnWorldResetOverlays.
 void SetWorldCallback(void (*f)(void), const char*) { gWorldCallback = f; }
 
+// Clears the hook, whatever is passed; gameloop_end calls it with OnWorldResetOverlays.
 void ClearWorldCallback(void (*)(void)) { gWorldCallback = 0; }
 
+// Sets a flag nothing reads; RunReplay calls it.
 void MarkWorldResumed(void) { lbl_8055EB08 = 1; }
 
 // The world's fade, or 255 when there is no world.
@@ -823,8 +842,10 @@ u32 ViewShowsDashboard(int view) {
     return (gWorld->views[view].flags >> 3) & 1;
 }
 
+// The race state (4 at start, 0 reset, 1 from the green flag, 3 at the finish); 7 calls in 5 files.
 s32 GetRaceState(void) { return gRaceState; }
 
+// Sets the race state; ResetDeityRace (0), ProcessGreenFlagActivation (1) and FinishRaceState (3) call it.
 void SetRaceState(s32 state) { gRaceState = state; }
 
 // Picks a random wind direction (x and z from -1 to 1, y from -0.33 to 0.33, made unit length) and a strength from 0
@@ -837,6 +858,7 @@ void InitRandomWind(void) {
     gWind[3] = GetRandomFloatInRange(0, 0.0f, 3.0f);
 }
 
+// 1 for a positive x, else -1; UpdateWind pushes the wind's x and z away from 0 with it.
 static inline f32 Sign(f32 x) { return x > 0.0f ? 1.0f : -1.0f; }
 
 // Adds random -0.05f to 0.05f amounts to the wind direction's x, y and z, clamps y to -0.33f to 0.33f (adding half the
@@ -913,6 +935,7 @@ static void EwobPlacementFailed(f32 x, f32 z) {
     DebugPrint("world: terrain failure at ewob placement (%0.2f, %0.2f)", x, z);
 }
 
+// Unused: no caller. Returns "tiki_torch".
 static const char* EwobTorchName(void) { return "tiki_torch"; }
 
 // Hooks up an animation point for a 'Panl' header with no other data.
@@ -1037,6 +1060,7 @@ void DrawRaceWall(void) {
     }
 }
 
+// Heightfield height under p's x and y; LoadRaceWalls puts wall points on the ground with it.
 static inline f32 GroundY(const ValPoint& p) { return GetHeightfieldHeight(0, p.x, p.y); }
 
 // Reads the event's "wall_file" and adds a wall box between each pair of consecutive "bound%d" ground points of each

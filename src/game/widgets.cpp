@@ -178,6 +178,7 @@ static inline float BandFraction(float current, float low, float high) {
 struct ModelAxisRangeNew {
     // Unused: no shipped layout makes a ModelView. minimum and maximum: the model box's low and high edge on this axis.
     float minimum, maximum;
+    // Unused: only the fallback ModelView, which no shipped layout makes, uses it. maximum minus minimum.
     inline float Span() const { return maximum - minimum; }
     // Interpolates without clamping. ModelView passes 0.5 for each axis to find the box center.
     inline float Lerp(float fraction) const {
@@ -378,7 +379,9 @@ void UIWidget::SetSize(int width, int height) {
     right = left + width;
     bottom = top + height;
 }
+// Unused: nothing calls a widget's DrawCanvas slot, only four unused overrides call it directly. Does nothing.
 void UIWidget::DrawCanvas(void*) {}
+// Returns 0 (key not taken) for widgets without their own HandleKey; Window::ProcessInput offers keys to them.
 int UIWidget::HandleKey(int) {return 0;}
 // Compare each watched value with its saved copy and call PropertyChanged for any that changed, then run the fades.
 void UIWidget::Update(void) {
@@ -527,6 +530,7 @@ gText::gText(int x, int y, int kind, UIImage* value, void* watched) : UIImageBut
     this->watched = (int*)watched;
     if (watched) AddNotify(0, watched, 4);
 }
+// Does nothing; the UIImageButton destructor deletes the image.
 gText::~gText(void) {}
 // Builds an art widget from its layout mode, image index, color and native-size flag, retaining the watched value.
 ArtWidget::ArtWidget(UIDesc* desc, const char* text, void* value) : UIWidget(desc) {
@@ -784,6 +788,7 @@ BackWidget::BackWidget(const char* textureName, unsigned char a, unsigned char b
     this->option = option;
     active = 0;
 }
+// Unused: no shipped layout has a Back widget. Does nothing.
 BackWidget::~BackWidget(void) {}
 // Unused: updates and draws the active background layer, if there is one.
 void BackWidget::Draw(void) {
@@ -812,6 +817,7 @@ RadioButton::RadioButton(int x, int y, int value, void* watched, UIImage* child)
     this->value = value;
     if (watched) AddNotify(0, watched, 4);
 }
+// Unused: no shipped layout has a radio button (kinds 14 and 15). Returns UIWidget::HandleKey's 0.
 int RadioButton::HandleKey(int key) {return UIWidget::HandleKey(key);}
 // Like RadioButton; the tab whose value equals the watched int shows its window group and the other tabs hide theirs.
 TabButton::TabButton(int x, int y, int value, void* watched, UIImage* child) : UIImageButton(x, y, 0, 0, 0, child) {
@@ -861,6 +867,7 @@ void TabButton::Draw(void) {
     child->Draw(posX, posY, UIImageButton::kind, Width(), Height(), Frame());
     PopUIContext();
 }
+// Unused: IButton, gText, RadioButton and TabButton all override it, and no plain UIImageButton is made. Returns 0.
 int UIImageButton::Frame(void) {return 0;}
 // Once the window has opened, Up focuses the previous widget and Down the next; other keys go to the widget.
 int TabButton::HandleKey(int key) {
@@ -1176,6 +1183,7 @@ void Numeric::UpdateText(void) {
     FitToText();
     WidgetMarkDirty(this);
 }
+// Unused: no shipped layout has a float number (kind 6). Rebuilds the text.
 void Numeric::PropertyChanged(int, void*) {UpdateText();}
 // CreateWidgetFromDesc builds a spin control here, watching target's
 // backing buffer when non-empty and formatting its initial text.
@@ -1217,6 +1225,7 @@ void SpinCtl::Draw(void) {
         if (target->CanInc()) DrawImageFrame(right, selected, x, y, zero);
     }
 }
+// Unused: no shipped layout has a spin control (kind 9). Rebuilds the text.
 void SpinCtl::PropertyChanged(int, void*) {UpdateText();}
 // Formats the target's value into the text and resizes the widget.
 void SpinCtl::UpdateText(void) {
@@ -1313,6 +1322,7 @@ void SpinText::Draw(void) {
         if (target->CanInc()) DrawImageFrame(right, selected, x, y, (0.0f));
     }
 }
+// Unused: no shipped layout has a spin control (kind 9). Rebuilds the text.
 void SpinText::PropertyChanged(int, void*) {UpdateText();}
 // Formats the target's value into the text and resizes the widget.
 void SpinText::UpdateText(void) {
@@ -1372,6 +1382,7 @@ int SpinText::HandleKey(int key) {
     }
     return 0;
 }
+// Unused: no shipped layout has a spin control (kind 9). Returns 0.
 int SpinText::Frame(void) {return 0;}
 // Initializes the arrow button and stores its direction and target option.
 SpinArrow::SpinArrow(int x, int y, gArtSet* handle, int direction, OptionValue* target)
@@ -1469,6 +1480,7 @@ void IntNumeric::UpdateText(void) {
     FitToText();
     WidgetMarkDirty(this);
 }
+// Unused: no shipped layout has an int number (kind 7). Rebuilds the text.
 void IntNumeric::PropertyChanged(int, void*) {UpdateText();}
 // CreateWidgetFromDesc and CustomMulti use this to index the packed choice
 // strings and watch the selected value.
@@ -1538,6 +1550,7 @@ int Multi::HandleKey(int key) {
     }
     return 0;
 }
+// Unused: no Multi is built (no string choice widget ships and no layout names a choices style). Frees choices.
 Multi::~Multi(void) {delete[] choices;}
 // Draws the label and, when the two arrow positions differ (first != second), an arrow at each (highlighted while
 // focused), their height scaled by the current context's height scale.
@@ -1583,7 +1596,9 @@ void Multi::DrawCanvas(void* context) {
     }
     UILabel::DrawCanvas(context);
 }
+// Unused: no Multi is built. Does nothing.
 void Multi::PressPrimary(int, int) {}
+// Unused: no Multi is built. Rebuilds the text.
 void Multi::PropertyChanged(int, void*) {UpdateText();}
 // Sets the text to the current choice ("???" when the value is out of range) and resizes the widget.
 void Multi::UpdateText(void) {
@@ -1614,6 +1629,7 @@ CustomMulti::CustomMulti(int x, int y, int* value, const char* list, const char*
     textStyle = resource;
     FitToText();
 }
+// Unused: no CustomMulti is built (no layout names a choices style). Releases its text style record.
 CustomMulti::~CustomMulti(void) {ReleaseUIStyleRecord(resource);}
 // Binds the choice provider and makes a focus token from the widget
 // position. The next and previous step times start 0.3 seconds in the past.
@@ -1627,6 +1643,7 @@ MutableMulti::MutableMulti(int x, int y, int dx, int dy, int text_style_id, Menu
     focus = 0;
     token = MakeWidgetToken(x, y);
 }
+// The provider's current choice; MutableMulti::Draw shows it through UILabel::Draw.
 const char* MutableMulti::Text(void) {return provider->Current();}
 // When the pads use menu focus, adds itself to the window's menu entries.
 void MutableMulti::OnAddedToWindow(void) {
@@ -2311,6 +2328,7 @@ SimpleSlider::SimpleSlider(UIDesc* desc, float* value, int divisions, float mini
     nextTime = GetElapsedSeconds() - (0.3f);
     previousTime = nextTime;
 }
+// Releases the slider image; the shipped sliders are the options menu's music and effects volume.
 SimpleSlider::~SimpleSlider(void) {ReleaseImage(image);}
 // Draws the slider image cropped to the current fraction of its range, then the previous and next arrows at its ends.
 // An arrow fades when the value is at that end of the range.
@@ -2866,7 +2884,9 @@ UIImageButton::UIImageButton(int x, int y, int kind, int dx, int dy, UIImage* ch
     this->child = child;
     Refresh();
 }
+// Deletes the child image; gText and IButton (the shipped image buttons) are freed through it.
 UIImageButton::~UIImageButton(void) {delete child;}
+// Marks the button dirty; 8 calls, from its constructor and the IButton, RadioButton and TabButton handlers.
 void UIImageButton::Refresh(void) {WidgetMarkDirty(this);}
 // Moves the widget and the image's position with it.
 void UIImageButton::MoveTo(int x, int y) {
@@ -2891,6 +2911,7 @@ gTextImage::gTextImage(const char* path, const char* label) {
     resource = gTextGetFont(path);
     text = label;
 }
+// Does nothing; the image base destructor's inline body again (the shipped game keeps uiapi.cpp's copy).
 inline UIImage::~UIImage(void) {}
 // Releases the style font of a text image. Unused: only text naming a .gtx file builds one, and no menu has such text.
 gTextImage::~gTextImage(void) {
@@ -3002,6 +3023,7 @@ CircleList::CircleList(UIDesc* desc, void* list) : UIWidget(desc), list((StringL
     radius = (float)desc->param0;
     rate = (0.2094f);
 }
+// Unused: no shipped layout has a circle list (kind 35). Releases its font.
 CircleList::~CircleList(void) {ReleaseGTextFont(font);}
 // Draws the list's entries around a circle of the given radius, one character at a time along it, with gaps that fill
 // out the circumference; the whole ring turns with the time at its rate (fixed at 0.2094 in the constructor).
@@ -3195,6 +3217,7 @@ void BottomBar::Update(void) {
     UIWidget::Update();
     pulse = (1.0f);
 }
+// Unused: no shipped layout has a bottom bar or bar tab (kinds 36, 37). Does nothing; 5 BottomBar calls.
 void BottomBar::RefreshNavSelection(void) {}
 // Unless locked: Left selects the previous available item and Right the next.
 int BottomBar::HandleKey(int key) {
@@ -3277,6 +3300,7 @@ void BarTab::Draw(void) {
         Lock();
     BottomBar::Draw();
 }
+// Unused: no shipped layout has a bar tab (kind 37). Returns 1.
 int BarTab::CanFocus(void) {return 1;}
 // Loads the image named in the description (if any) and takes its screen position; width and height are both the
 // description's dx, and param0 is the index to match against the list (the context).
@@ -3739,6 +3763,7 @@ void ButtonList::OnAddedToWindow(void) {
     focus = window->AddMenuEntry(token, this);
     AddNotify(1, focus, 4);
 }
+// Unused: no shipped layout has a button list (kind 44). Runs UIWidget::Update.
 void ButtonList::Update(void) {UIWidget::Update();}
 // Moves the rows of a rolling button list toward their target positions over 0.2 s. Direction 1 rolls rows toward
 // lower positions and 2 toward higher ones; a row that leaves the lower or upper bound wraps around by one period.
@@ -4702,6 +4727,7 @@ inline void TabButton::Focus(void) {
 inline void TabButton::PressPrimary(int, int) {
     if (watched) *watched = value;
 }
+// Unused: no shipped layout has a tab button (kinds 16, 27). Returns 1.
 inline int TabButton::CanFocus(void) {return 1;}
 // Tests the pointer against the child image at its own origin, letting the image define the hit area.
 inline int UIImageButton::HitTest(int x, int y) {
@@ -4715,6 +4741,7 @@ inline void UIImageButton::MoveBy(int dx, int dy) {
 }
 
 
+// Unused: no RichCaption is created. Deletes its font renderer.
 inline RichCaption::~RichCaption(void) {DeleteFont(renderer);}
 // When the label text changed, copies it and resizes the widget to the new text (never narrower than before) and the
 // font height.
@@ -4791,7 +4818,9 @@ inline void ListBox::ReleasePrimary(int, int) {
     active = 0;
     direction = 0;
 }
+// Unused: no shipped layout has a list box (kind 23). Returns 1.
 inline int ListBox::CanFocus(void) {return 1;}
+// Unused: no shipped layout has a text input (kind 11). Returns 1.
 inline int Input::CanFocus(void) {return 1;}
 // Marks the input dirty if shown, then sets its hover flag.
 inline void Input::Hover(void) {
@@ -4803,6 +4832,7 @@ inline void Input::Unhover(void) {
     WidgetMarkDirty(this);
     hovered = 0;
 }
+// Unused: no shipped layout has a text input (kind 11). Returns the cursor image, first.
 inline gArtSet* Input::CursorImage(void) {return first;}
 // Sets the hover flag before marking the control dirty if shown.
 inline void CDetect::Hover(void) {
@@ -4814,6 +4844,7 @@ inline void CDetect::Unhover(void) {
     hovered = 0;
     WidgetMarkDirty(this);
 }
+// Unused: no shipped layout has a control binding (kind 12). Returns the buffer.
 inline const char* CDetect::Text(void) {return buffer;}
 // 2 when hovered, else 0.
 inline int CDetect::Frame(void) {

@@ -231,6 +231,7 @@ void ProcessWidgetWindowUpdate(void) {
     FinishVideoFrame();
 }
 
+// Unused: only TabButton and BarTab use it, and no shipped layout has either. Address of the window-opened flag.
 u8* GetUiWindowOpenedFlag(void) { return &gUiWindowOpened; }
 
 // Clears gActiveWindow, the 16 open window slots, gDefaultWindowCursor and the window draw and update callbacks.
@@ -245,6 +246,7 @@ void InitWidgetWindows(void) {
     gWindowUpdateCallback = 0;
 }
 
+// Does nothing; UIEndMode calls it.
 void WidgetWindowsEnd(void) {}
 
 // Makes a Window from the background, position, size and f, stores it in the first free of the 16 open window slots
@@ -281,20 +283,28 @@ void SetWidgetWindowResult(s32 result) {
     gWidgetWindowHasResult = 1;
 }
 
+// Hides a window's widget group with fade time t; UIHideGroup calls it with 0.
 void HideWidgetGroup(Window* window, int group, f32 t) { window->HideGroup(group, t); }
 
+// Shows a window's widget group with fade time t; UIShowGroup calls it with 0.
 void ShowWidgetGroup(Window* window, int group, f32 t) { window->ShowGroup(group, t); }
 
+// Whether a window's widget group is shown; UIGroupIsVisible calls it.
 int WidgetWindowIsGroupVisible(Window* window, int group) { return window->IsGroupVisible(group); }
 
+// Enables a window's widget group; UIEnableGroup calls it.
 void WidgetWindowEnableGroup(Window* window, int group) { window->EnableGroup(group); }
 
+// Disables a window's widget group; UIDisableGroup calls it.
 void WidgetWindowDisableGroup(Window* window, int group) { window->DisableGroup(group); }
 
+// Moves a window's widget group by dx, dy; UIMoveGroup calls it.
 void WidgetWindowMoveGroup(Window* window, int group, int dx, int dy) { window->MoveGroup(group, dx, dy); }
 
+// The active widget window; 15 callers: 13 in uiapi.cpp (groups, focus, menus, animation, dialogs) and 2 menus.
 Window* GetActiveWidgetWindow(void) { return gActiveWindow; }
 
+// Adds a widget to a window group; CreateWidgetFromDesc and OpenMappedWindow (3 calls, group -1) call it.
 void WidgetWindowAddWidget(Window* w, UIWidget* widget, int group) { w->AddWidget(widget, group); }
 
 // Runs window w until a widget sets a result: makes it the active window, fades it in, runs frames, then fades it out
@@ -430,6 +440,8 @@ s32 RunWindow(Window* w) {
     return gWidgetWindowResult;
 }
 
+// Skips the close sound of the next window to close; 11 calls in achview, credits, mcstatus and popwarn.cpp.
 void SkipWindowCloseSound(void) { gSkipWindowCloseSound = 1; }
 
+// The open or close fade of the current window (0 to 1); the garage car and colour strips draw with it.
 f32 GetWidgetWindowFade(void) { return gWidgetWindowFade; }

@@ -26,6 +26,7 @@
 
 
 struct LapModel {
+    // Names a lap model, none loaded yet (-1); gLapModels holds start, lap2, lap3 and finish.
     LapModel(const char* n) : name(n), model(-1) {}
     // Unloads the lap model if its handle differs from -1 and resets the handle to -1.
     ~LapModel(void) {
@@ -216,6 +217,8 @@ void ResetLapStates(void) {
     }
 }
 
+// Sets the line the lap banner stands on (SetZoneLine); TutorialToken::Place and ChalList::Start call it.
 void SetLapBannerLine(const V2* pos, const V2* dir) { SetZoneLine(pos, dir); }
 
+// Makes the lap banner show the finish model at any lap; TutorialToken::Place sets it, InitLapBanner clears it.
 void SetZoneLiteFreeLaps(u8 on) { gZoneLiteFreeLaps = on; }

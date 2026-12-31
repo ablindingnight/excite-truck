@@ -118,10 +118,13 @@ WheelMod* CreateWheelMod(const char* cls, s32 car, s32 index) {
     return new ("wheel") WheelMod(cls, car, index);
 }
 
+// Deletes a wheel model; ~CarModel deletes its wheels with it.
 void DeleteWheelMod(WheelMod* w) { delete w; }
 
+// Runs the wheel model's destructor in place; CarUIModel::Unload unloads its front and rear wheels with it.
 void UnloadWheelMod(WheelMod* w) { w->~WheelMod(); }
 
+// sizeof(WheelMod); the CarUIModel constructor allocates its front and rear wheel buffers with it.
 s32 GetWheelModSize(void) { return sizeof(WheelMod); }
 
 // A detached wheel built in 'mem'.
@@ -469,6 +472,7 @@ void WheelMod::DrawGroundShadow(const ValMatrix* wheel_frame, s16 hint) {
     }
 }
 
+// The wheel class's tire radius; 9 calls in carmodel.cpp, caruimod.cpp, wheelmod.cpp and xraysusp.cpp.
 f32 WheelMod::GetTireRadius(void) { return cls->tireRadius; }
 
 // Returns the first lod whose dist2 is above the squared camera distance of pos (times the squared view aspect scale),
@@ -507,6 +511,7 @@ void WheelMod::DrawLod(int lod, f32 spin_angle) {
     DrawModelMasked(model, &m, 0, CreateModelMaskFromState(state));
 }
 
+// Empties the 64 wheel slots; InitWheelMods calls it.
 void ClearWheelModTable(void) { memset(gWheelMods, 0, sizeof(gWheelMods)); }
 
 // Calls GamePanic if any of the 64 wheel slots is still occupied.
@@ -518,6 +523,7 @@ void CheckWheelsFreed(void) {
     }
 }
 
+// The wheel model registered for a car's wheel, or 0; WheelAnim::Set binds loose wheels with it.
 WheelMod* GetWheelMod(s32 car, s32 index) { return gWheelMods[GetWheelSlotIndex(car, index)]; }
 
 // Stores this wheel at index + car * 4 if the slot is free. An occupied slot calls GamePanic.
@@ -538,6 +544,7 @@ void WheelMod::Unregister(void) {
     gWheelMods[i] = 0;
 }
 
+// Slot of a car's wheel in the wheel table (index + car * 4); GetWheelMod, Register and Unregister use it.
 s32 GetWheelSlotIndex(s32 car, s32 index) { return index + car * 4; }
 
 // Returns the model mask for a wheel state, ignoring the fast-spin bit 0x10: 0x101 for state 0, 0x102 for 1 and
