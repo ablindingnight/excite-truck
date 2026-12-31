@@ -1,8 +1,19 @@
-// Challenge event path screen: the challenge map
-// ("EventPath:CHALLENGE_DIFFICULTY_%d_UNLOCKED", "EventPath:CONGRATULATIONS"), its title/message
-// popup, the "%s/%s" progress counters and the list descriptors behind it.
-// Main function: MenuDoChallengeMode (map, unlock messages, vehicle choice, launching the event).
-// Talks to: eve, driver, ident, recscreen, gtext, gart, uidraw.
+// Challenge (one player): popwarn.cpp's difficulty pick calls MenuDoChallengeMode, this map, with Normal (0) or
+// Super (1, open once Normal is complete; it takes each event's grades_hard table, Normal grades_easy: difficulty.val).
+// ep_chal.val: 3 categories of 2 events, each passed only with an S. Score = stars + whole seconds left; one truck:
+// Gate (zone.cpp; Canada, China; Wolf): a clock from 6 s, a gate passed 1 star and +2 s (missed -4 s), a ring 1 star.
+// Ring (ringchal.cpp; Finland, Fiji; Firefly): 6 rings, 5, 10 or 15 stars each by size, in 120 s (Fiji 130 s).
+// Crush (crushmaster.cpp; Mexico, Scotland; Boulder): 240 s; a crush 15 stars (30 "Super!"); seconds + 1 if all 5 fall.
+// 1. Up/Down move between the categories and OK opens one; Up/Down then pick one of its 2 events, Records shows that
+//    event's high scores at this difficulty, Back goes to the categories, and from there to the difficulty pick.
+// 2. OK on an event: the garage (that truck, paint only; Back: the map), then the race (RunEventStart, with Retry).
+// 3. After every run, finished or quit: its lifetime and truck counts are dropped (AchievementsClearSession), so no
+//    truck unlocks here; a finished race adds to the high scores and records (awards.cpp). Map rebuilt, game saved.
+// 4. Complete = every event's top high-score row is an S. Newly complete Normal: "You have unlocked Super Challenge!",
+//    then back to the difficulty pick; Super: the Special Race Icon message (uioptions.cpp), and the map stays.
+// Unused: gChallengeVehicleOverride (stays -1), special and hadSpecial (no _E message here), the "_m" bars (no
+// difficulty 2), the race standings (unread), ep_chal.val's bracket grade tables (LoadEvent drops them).
+// Talks to: eventpath, garage, gamedo, achieve, mcsys (save), recscreen, eve, driver, ident, uidraw, gart, gtext.
 #include "game/mem.h"
 #include "game/simplearray.h"
 #include "game/common.h"
@@ -117,7 +128,7 @@ public:
     GTextFont* font;   // offset 0x24
 };
 
-// A category marker ("pathcontrol"): Time Attack, Freestyle or Crush.
+// A category marker ("pathcontrol"): Gate, Ring or Crush (ep_chal.val identifiers time_attack, freestyle, crush).
 class LevelNode : public UICustomControl {
 public:
     // The level marker starts open and unselected. It stores the bracket
@@ -146,7 +157,7 @@ public:
     virtual int Key(int key);
     // New slots, 0x60 on.
     virtual void Dim(void) { open = 1; }
-    // Clears the dim flag on the other categories while choosing Time Attack, Freestyle or Crush. Tiles stay white.
+    // Clears the dim flag on the other categories while choosing Gate, Ring or Crush. Tiles stay white.
     virtual void Open(void) { open = 0; }
     // When sel is zero, sets sel and pulse_pending to 1.
     virtual void Select(void) {
@@ -163,7 +174,7 @@ public:
     // Keeps the chosen category highlight large during event choice and shows its bars once the map is visible.
     virtual void Focus(void) { focus_shown = 1; }
 
-    // This marker's category bracket (Time Attack, Freestyle or Crush); Draw shows its Name() as the label.
+    // This marker's category bracket (Gate, Ring or Crush); Draw shows its Name() as the label.
     IBracket* lv;  // offset 0x18
     // Set by Select on the current category, cleared by Refresh: selected tile and highlight frame.
     u8 sel;         // offset 0x1C
@@ -173,7 +184,7 @@ public:
     u8 focus_shown;         // offset 0x1E
     // A pulse restart asked for by Select; Update does it once the map is shown.
     u8 pulse_pending;         // offset 0x1F
-    // Category 0 to 2 (Time Attack, Freestyle, Crush): picks the gLevelNodePictures parts and bar group index + 10.
+    // Category 0 to 2 (Gate, Ring, Crush): picks the gLevelNodePictures parts and bar group index + 10.
     s32 index;      // offset 0x20
     // "bar7.art": part gLevelNodePictures[index] when selected (+1 otherwise), 0x12 for the frame.
     gArtSet* art;        // offset 0x24
@@ -263,7 +274,7 @@ struct PathScreenBuf {
         gChallengeScreen = 0;
         Free();
     }
-    // Deletes the sound and the nodes.
+    // Deletes the sound and the nodes, and re-arms the unlock sound (Init makes a new one).
     void Free(void) {
         if (sound) {
             delete sound;
@@ -277,7 +288,7 @@ struct PathScreenBuf {
             delete levels[i];
         }
     }
-    // Whether every event of the path is complete.
+    // Whether every event of the path is complete: its top high-score row is an S (Contest::Done, read at path load).
     bool AllComplete(void) const {
         for (int i = 0; i < numEvents; i++) {
             if (!evObjs[i]->Done()) {
@@ -363,7 +374,7 @@ struct PathScreenBuf {
         UiAnimeTick(x, out, t);
         gChallengeScreenShown = x == 2;
     }
-    // Groups 10 up hold each level's "bar7.art" bars in "challengemode.lyt".
+    // Hides groups 10 up, each category's three "bar7.art" bars in "challengemode.lyt"; LevelNode::Draw shows them.
     static void HideLevels(void) {
         for (int i = 0; i < gChallengeScreen->numLevels; i++) {
             UIHideGroup(i + 10);
@@ -425,7 +436,7 @@ struct PathScreenBuf {
         }
         return 0;
     }
-    // Back from event picking to category picking (gChallengePickingEvent set); returns 1 when nothing changed.
+    // Back from event picking to category picking; while picking a category it returns 1, which leaves the map (-1).
     static int Back(int) {
         if (gChallengePickingEvent) {
             gChallengePickingEvent = 0;
@@ -439,7 +450,7 @@ struct PathScreenBuf {
         return 0;
     }
 
-    // The "challenge difficulty N unlocked" message box.
+    // Unlock box N = arg + 1 (from Run): 1 "You have unlocked Super Challenge!", 2 the Special Race Icon message.
     void ShowUnlockMessage(int difficulty) {
         char buf[100];
         SafeSprintf(buf, 100, "EventPath:CHALLENGE_DIFFICULTY_%d_UNLOCKED", difficulty);
@@ -455,7 +466,8 @@ struct PathScreenBuf {
         UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     }
 
-    // Shows the map's menu; returns -1 when backed out, -2 when an event was picked.
+    // A pending unlock box first (Normal then returns -1, back to the difficulty pick); then the map: -1 when backed
+    // out, -2 when an event was picked.
     int Run(void) {
         if (gChallengeUnlockPending) {
             ShowUnlockMessage(arg + 1);
@@ -541,8 +553,7 @@ public:
     int mode;
 };
 
-// Once the challenge screen is shown, this poll requests the unlock sound once
-// and returns zero on every call.
+// The unlock box's poll: once the box is shown (Fade), plays "a_levelup.sfx" once; it returns zero on every call.
 int ResetPathFlags(int*) {
     if (gChallengeScreenShown && !gChallengeUnlockSoundPlayed) {
         gChallengeScreen->sound->Play();
@@ -551,6 +562,7 @@ int ResetPathFlags(int*) {
     return 0;
 }
 
+// Unused: (see top) the override; nothing sets it, so ChooseChallengeVehicle always runs the garage.
 s32 gChallengeVehicleOverride = -1;
 // The category node's highlight frame (used by LevelNode::Draw).
 static f32 sStart = -100.0f;
@@ -559,7 +571,8 @@ static f32 kBig = 0.1f;
 static f32 kGrow = 0.5f;
 static f32 kShrink = 0.5f;
 
-// Challenge mode: picks the vehicle through the garage, limited to the track's default vehicle.
+// One player; the garage offers only the course's vehicle_map default truck, so only its paint dialog shows (no _E).
+// Returns 0 when backed out of it.
 int ChooseChallengeVehicle(s32* vehicle, u32* color, int track, int bar) {
     if (gChallengeVehicleOverride >= 0) {
         return 1;
@@ -584,8 +597,8 @@ int ChooseChallengeVehicle(s32* vehicle, u32* color, int track, int bar) {
     return r;
 }
 
-// Races the selected event (vehicle picked through the garage), then rebuilds the map; flags the
-// "difficulty unlocked" popup when that race completed the path.
+// Garage, then the race; afterwards drops the lifetime and truck counts, rebuilds the map from the reloaded path,
+// saves, then flags the unlock box when the run completed the path (Run shows it). A quit run is treated the same.
 void RunChallengeEvent(void) {
     s32 driver;
     s32 track;
@@ -599,6 +612,7 @@ void RunChallengeEvent(void) {
     arg = gChallengeScreen->arg;
     if (ChooseChallengeVehicle(&vehicle, &color, track, arg)) {
         VehicleInfo* v = FindVehicle(vehicle);
+        // Unused: (see top) special and hadSpecial, left from the career loop's _E unlock check.
         int special = !(v->flags & 2);
         int hadSpecial = special && IsSpecialChassisUnlocked(v->chassis);
         bool wasComplete = gChallengeScreen->AllComplete();
@@ -633,7 +647,7 @@ void RunChallengeEvent(void) {
     }
 }
 
-// The challenge map screen: unlock popups, then the map menu until backed out.
+// The challenge map of difficulty arg, with races in between, until Run returns -1 (back to popwarn.cpp's pick).
 void MenuDoChallengeMode(int arg) {
     EveModeScope eves(kEveCareer);
     gChallengePath = GetChallengePath(arg);
@@ -668,8 +682,8 @@ void EventNode::Update(void) {
 
 
 
-// Event node: its tile (pulsing while selected, unless the challenge records are showing), name, grade and
-// "score/target".
+// Event node: its tile (pulsing while selected, unless the challenge records are showing), country, grade ("-"
+// before a high score) and "best/S score" (S, Normal/Super: Gate 130/145, Ring 105/130, Crush 135/195).
 void EventNode::Draw(void) {
     static f32 sTextY = -(f32)h / 2.0f;
     char line[30];
@@ -711,6 +725,8 @@ void EventNode::Draw(void) {
     DrawColoredText(event->TrackName(), font, 15.0f + x, y + sTextY, color, 0x11, 0.65f, 0.0f, 1.0f);
     const char* grade = event->BestGrade() != -1 ? GetGradeDisplayName(event->BestGrade()) : "-";
     DrawColoredText(grade, font, 205.0f + x, y + sTextY, gradeColor, 0x14, 0.65f, 0.0f, 1.0f);
+    // FormatIntegerBuffer's text starts with the byte-1 mark (locale.cpp), which gtext skips only at a string's start:
+    // target + 1 leaves it out after the "/".
     FormatIntegerBuffer(target, 30, event->PassScore());
     if (event->Best() <= 0) {
         SafeSprintf(line, 30, "0/%s", target + 1);  // 30 bytes including NUL
