@@ -182,4 +182,5 @@ void DrawSFLine(void) {
     }
 }
 
+// Updates the current view's lap display and draws its banner if enabled and the chosen model is loaded.
 void DrawLapBanner(void) { UpdateAndDrawLapBanner(); }

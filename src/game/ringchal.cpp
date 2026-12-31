@@ -1239,8 +1239,10 @@ inline void RingChalMaster::DrawEffects(void) {
     }
 }
 
+// Reuses the ring timer and set markers in replay, adding the score overlay if the view's car has player data.
 inline void RingChalMaster::DrawReplayOverlay(int view) { DrawOverlay(view); }
 
+// Returns the same 0x1408 display flags for every view, including the map and reset warning flags.
 inline int RingChalMaster::GetOverlayFlags(int p) { return 0x1408; }
 
 
@@ -1257,6 +1259,7 @@ inline int RingChalMaster::CanContinue(void) const {
     return 0;
 }
 
+// Enables the ring challenge's own finish sequence before the results menu.
 inline int RingChalMaster::HasClosure(void) { return 1; }
 
 // Draws DrawOverlay for 2.25 s after finish_time, then only while results.accept_skip is set, plus the results layout
@@ -1294,8 +1297,10 @@ inline int RingChalMaster::HandleKey(int p, int key) {
     return 0;
 }
 
+// Reports player control until the arena is done, regardless of car index.
 inline int RingChalMaster::IsPlayerDriving(int car) { return !arena.done; }
 
+// Ignores the requested race place and sends the car through the normal track teleport.
 inline void RingChalMaster::RespawnCarNearPlace(int car, int b) { TeleportCarToTrack(car); }
 
 // Clears players[car]'s stuck state. If the current set's teleport at teleport_index is triggered, fills respawn at the
@@ -1786,14 +1791,19 @@ inline void ObjSet::CheckTeleport(CollVolume* car) {
     }
 }
 
+// Identifies whose ring effects and named-ring passes to count. The returned value is the car index.
 inline s32 CarBody::Rings(void) { return index; }  // player index used by ring counters
 
+// Supplies the countdown value stored as the current ring set's score.
 inline f32 ArenaTimer::Get(void) { return t; }
 
+// Looks up the race car for this player so the arena can check its ring progress.
 inline CarBody* PlayerData::Car(void) { return GetRaceCarRec(index); }
 
+// Reports the player's stuck flag. It blocks that player's ring step and can pause ring updates for everyone.
 inline int PlayerData::Stuck(void) { return stuck; }
 
 
 
+// Reads physics time for recording a ring set's end and timing score and marker animations.
 static inline f32 Time(void) { return gPhysicsTime; }

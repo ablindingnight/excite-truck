@@ -69,6 +69,7 @@ WPADConnectCallback gOldWpadConnectCallbacks[4];
 s32 gRemoteDeviceTypes[4];
 
 
+// Disables the three-button reset shortcut on every channel. The HOME menu request is handled separately.
 int IsResetComboEnabled(s32 chan) { return 0; }
 
 // UpdateRemoteControllerStatus uses these names to log a change from
@@ -210,6 +211,7 @@ void OnRemoteInfoDone(s32 chan, s32 result) {
     }
 }
 
+// Refreshes the system rumble permission at controller setup and on leaving HOME.
 void UpdateRumbleAllowed(void) { gRumbleAllowed = IsRumbleEnabled(); }
 
 // Registers the WPAD allocator, runs PADInit and KPADInit, waits for WPADGetStatus() to be 3, hooks HandleWpadConnect
@@ -425,11 +427,14 @@ u8 GetRemoteStatus(JoyStatus* out, s32 chan) {
     return r->connected;
 }
 
+// Reads the channel's cached connection flag for pad reads and controller presence checks.
 int GetControllerConnectionStatus(s32 chan) { return gRemoteControllers[chan].connected; }
 
 
+// Zeros the channel's requested rumble strength. The motor command is issued by the remote update.
 void StopRumble(s32 chan) { SetRemoteRumble(chan, 0.0f, 0.0f); }
 
+// Empty force feedback switch. The driver still tests its own enable flag before submitting rumble.
 void SetControllerForceFeedbackEnabled(int, int) {}
 
 // Stores round(65535 * (strength - 0.01)) clamped to 0 through 65535 for the channel. Ignores the third argument.
@@ -439,10 +444,13 @@ void SetRemoteRumble(s32 chan, f32 strength, f32 b) {
     gRemoteControllers[chan].rumble = MinI(x, 0xFFFF);
 }
 
+// Ignores all three B values. Only the first C value feeds the next remote rumble strength.
 void SetControllerRumbleB(int, f32, f32, f32) {}
 
+// Discards both A rumble values. The driver continues with B and the separate remote motor request.
 void SetControllerRumbleA(int, f32, f32) {}
 
+// Always reports kind 3. Neither the kind 4 test nor the pad flag tests for linear steering pass on the Wii Remote.
 int GetControllerInputKind(s32) { return 3; }
 
 // Returns Controller Socket 1 through 4 for channels 0 through 3 without checking the index.
@@ -460,6 +468,7 @@ void PushRemoteTiltHistory(s32 chan) {
     r->histPos = (r->histPos + 1) % 16;
 }
 
+// Empty grip setting hook. ResetAllControls still writes the button bindings for the selected configuration.
 void SetRemoteHorizontalGrip(int) {}
 
 // Returns the channel's KPAD status array if connected, otherwise zero.
@@ -471,6 +480,8 @@ KPADStatus* GetRemoteKpadStatus(s32 chan) {
     return 0;
 }
 
+// Tests the first KPAD sample for device type 1 to keep the controller warning up while a Nunchuk is attached.
 int HasNunchuk(s32 chan) { return gRemoteControllers[chan].kpad[0].dev_type == 1; }
 
+// Reads cached radio sensitivity. Speaker streaming needs a value strictly above 0x55.
 u8 GetRemoteSensitivity(s32 chan) { return gRemoteControllers[chan].sens; }

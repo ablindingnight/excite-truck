@@ -174,7 +174,9 @@ struct Writer {
         state = kWriterFailed;
         err = error;
     }
+    // Reports a stopped NAND writer on either completion or failure so the save task can check the outcome.
     int IsStopped(void) const { return state < kWriterCreate; }
+    // Distinguishes a failed NAND write from a completed one before the save task advances or finishes.
     int IsFailed(void) const { return state == kWriterFailed; }
 };
 
@@ -276,7 +278,9 @@ SaveTask gMemcardSaveTask;
 
 // Keeps the file name for the delete dialog while a read is in progress.
 struct FileNameGuard {
+    // Makes the file being read available to the corrupt-save deletion prompt for the duration of the read.
     FileNameGuard(const char* name) { g_filename = name; }
+    // Clears the saved deletion filename on scope exit, including an early return from the read.
     ~FileNameGuard(void) { g_filename = 0; }
 };
 
@@ -308,6 +312,7 @@ int RunTranslatedNandDialog(const McDialogCfg* dialog) {
     return gNandDialogHost->Run(&translated_dialog);
 }
 
+// Keeps the system responsive while shutdown, reads or writes wait for an outstanding save.
 void MemCardEndCallback(void) { KeepSystemAlive(); }
 
 // Opens gNandDialogHost when gNandDialogDepth is zero, then increments the depth.
@@ -343,6 +348,7 @@ int ConfirmDisableSaving(void) {
     return 0;
 }
 
+// Requests a return to the Wii Menu from the NAND space and wear dialogs. A reset callback can cancel it.
 void ReturnToWiiMenu(void) { ResetSystem(1); }
 
 // Checks with NANDCheck that a save of size bytes fits (its 16 KB blocks plus 4, and 2 inodes). Short of room it shows
@@ -504,6 +510,7 @@ void EndMemoryCardOperation(void) {
     gMemcardAsyncBuffer = 0;
 }
 
+// Stores the NAND dialog host pointer. Removing the host clears it without closing or deleting the object.
 void SetNandDialogHost(IMcDialog* h) { gNandDialogHost = h; }
 
 // Always 1.
@@ -578,6 +585,7 @@ int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
     return 1;
 }
 
+// Advances the shared save task in the background and while the reset handler waits for it.
 inline void ProcessSaveTask(void) { gMemcardSaveTask.Update(); }
 
 // Gets the writer from the command block, stores the asynchronous result and marks the command done.
@@ -658,18 +666,26 @@ void HandleMemcardAsyncError(void) {
     gMemcardSaveTask.w.err = 0;
 }
 
+// Ignores both the legacy status callback and the null passed at shutdown.
 void MemCardSetStatusCallback(void (*callback)(int)) {}
 
+// Discards the InitializeSaveMenu callback supplied during application setup.
 void MemCardSetSaveMenuCallback(void (*callback)(CardTask*)) {}
 
+// Ignores the legacy format prompt at startup and its removal at shutdown.
 void MemCardSetFormatPromptCallback(int (*callback)(void)) {}
 
+// Ignores the save-to-card prompt registration and the later null callback.
 void MemCardSetSavePromptCallback(int (*callback)(void)) {}
 
+// Discards the legacy overwrite prompt without asking the player to confirm a save.
 void MemCardSetOverwritePromptCallback(int (*callback)(void)) {}
 
+// Ignores the missing-card callback and its removal. NAND file checks are separate.
 void MemCardSetNotFoundCallback(int (*callback)(void)) {}
 
+// Ignores the out-of-room callback. NAND space checks select their own dialog.
 void MemCardSetOutOfRoomCallback(int (*callback)(void)) {}
 
+// Discards the corrupt-settings callback. The NAND read path has its own corrupt-save prompt.
 void MemCardSetCorruptSettingsCallback(void (*callback)(void)) {}

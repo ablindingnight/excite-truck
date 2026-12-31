@@ -106,6 +106,7 @@ struct Signal {
         cur = 0;
         Raise();
     }
+    // Advances the change counter. The next poll reports one change even if several signals arrived.
     void Raise(void) { cur++; }
     // UpdateMp3 and Mp3ThreadMain check whether a signal changed since the last poll.
     int Poll(void) {
@@ -182,6 +183,7 @@ struct MemReader : Mp3Reader {
         this->data = data;
         this->size = size;
     }
+    // Unused preset reader. Destruction leaves the borrowed MP3 data alone.
     virtual ~MemReader(void) {}
     // Accepts offsets from zero through size minus one. A failed seek leaves the position unchanged.
     virtual int Seek(int pos) {
@@ -191,6 +193,7 @@ struct MemReader : Mp3Reader {
         }
         return 0;
     }
+    // Unused preset reader. Returns the full resource size in bytes, regardless of the seek position.
     virtual int Size(void) { return size; }
     // Mp3ThreadMain reads a whole block from memory or leaves the position unchanged.
     virtual int Read(void* buf, int n) {
@@ -224,8 +227,11 @@ struct FileReader : Mp3Reader {
         }
     }
     virtual ~FileReader(void);
+    // Reports success when the SD file supplies one complete block of n bytes.
     virtual int Read(void* buf, int n) { return VFReadFile(buf, n, 1, fp) == 1; }
+    // Seeks to a byte offset from the start of the SD file and reports whether the seek succeeded.
     virtual int Seek(int pos) { return VFSeekFile(fp, pos, 0) == 0; }
+    // Returns the SD file length in bytes saved when the file opened.
     virtual int Size(void) { return size; }
     void* fp;  // offset 0x4
     s32 size;  // offset 0x8
@@ -233,6 +239,7 @@ struct FileReader : Mp3Reader {
 
 }  // namespace
 
+// Unused preset path. Wraps the supplied MP3 bytes in the shared reader slot without copying them.
 Mp3Reader* CreateMemoryReader(u8* data, int size) { return new MemReader(data, size); }
 
 // OpenMp3Track keeps the file reader only if the file opened.
@@ -253,6 +260,7 @@ FileReader::~FileReader(void) {
     }
 }
 
+// Deletes the current MP3 reader, closing an open SD file and freeing the shared slot for reuse.
 void DeleteMp3Reader(Mp3Reader* reader) { delete reader; }
 
 volatile s32 gMp3SampleRate = -1;  // decoded sample rate
@@ -536,7 +544,9 @@ void WrapPcmRingOverflow(void) {
     }
 }
 
+// Accepts mono or stereo MP3 frames for the sample rate and PCM size checks.
 static inline bool ChannelsOk(const MP3Info* info) { return info->channelCount == 1 || info->channelCount == 2; }
+// Accepts decoded PCM sizes from 1 through 4608 bytes per frame.
 static inline bool PcmOk(const MP3Info* info) { return info->pcmSize != 0 && (u32)info->pcmSize <= 0x1200; }
 
 // Returns 1 when the decoder's info is usable: 1 or 2 channels, a sample rate of 8000 to 60000 (and only 11025, 22050
@@ -1111,14 +1121,19 @@ void Mp3Shutdown(void) {
     gMp3Buffer = 0;
 }
 
+// Returns the published SD song count that track music compares with its previous count.
 s32 GetMp3TrackCount(void) { return gMp3TrackCount; }
 
+// Returns the display name for the SD song list. File opens use a separate short filename and directory.
 const char* GetMp3TrackName(int i) { return gMp3Tracks[i].name; }
 
+// Stores the track index for the MP3 thread to open when it has no reader.
 void RequestMp3Track(s32 i) { gRequestedMp3Track = i; }
 
+// Returns the pending MP3 index. At -1 another request can be posted. The four-second delay is never enabled.
 s32 GetRequestedMp3Track(void) { return gRequestedMp3Track; }
 
+// Cancels a pending MP3 open by setting the requested index to -1. A playing track can continue.
 void ClearMp3TrackRequest(void) { gRequestedMp3Track = -1; }
 
 // Requests an MP3 restart if gMp3Enabled was zero, then sets gMp3Enabled to 1.
@@ -1147,6 +1162,7 @@ void SetMp3Volume(f32 vol) {
     }
 }
 
+// Asks the MP3 thread to end the current track. The caller can check the flag for completion.
 void RequestMp3Abort(void) { gMp3AbortRequested = 1; }
 
 // Sets gMp3AbortRequested and sleeps in 5 ms steps until the MP3 thread clears it, giving up after 3000 ms.

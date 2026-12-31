@@ -57,12 +57,16 @@ inline RoadSound::RoadSound(CarBody* car) {
 }
 
 
+// Empty startup hook. Only PCAR bodies get a tire sound, which builds the road sounds from roadsnd.val.
 void RoadSoundInit(void) {}
 
+// Empty shutdown hook. Each TireSound deletes its own road sound.
 void RoadSoundShutdown(void) {}
 
+// Empty race unload hook. It leaves road sound cleanup to the tire sound destructor.
 void RoadSoundRaceUnload(void) {}
 
+// Builds the car's surface sounds from roadsnd.val, with speed thresholds for volume and pitch.
 RoadSound* CreateRoadSound(CarBody* car) { return new ("roadsnd") RoadSound(car); }
 
 // Deletes the entries' voices.

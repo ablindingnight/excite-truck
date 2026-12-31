@@ -22,6 +22,7 @@ struct RaceSetup;
 
 class StaticShadow {
 public:
+    // Constructs a static shadow slot without filling it. The draw loop visits entries below the active count.
     StaticShadow(void) {}
     s32 inst;        // offset 0x0
     u32 color;       // offset 0x4
@@ -74,10 +75,13 @@ void DrawShadowVolumePass(int) {
     }
 }
 
+// Empty effects update hook. The shadow pass calls each registered caster to draw its shadow.
 void UpdateShadowVolumes(void) {}
 
+// Empty world reset hook. The registered caster count survives this call.
 void ResetShadowVolumes(void) {}
 
+// Adds a caster to the shadow draw list if it has fewer than 64 entries. Further registrations are ignored.
 void RegisterShadowCaster(AnimObj* caster) { AddShadowCaster(caster); }
 
 // Adds a static shadow with the supplied model, transform, color, alpha and radius if fewer than 128 are stored.

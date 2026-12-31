@@ -47,9 +47,13 @@ public:
         va_end(args);
         this->value = value;
     }
+    // Unused options menu. Frees the choice's array of label pointers, leaving the localized strings alone.
     virtual ~StringMulti(void) { delete[] labels; }
+    // Unused options menu. Moves the sound or display index back one choice, wrapping from first to last.
     virtual void Prev(void) { *value = (*value + count - 1) % count; }
+    // Unused options menu. Advances the sound or display index, wrapping from the last choice to the first.
     virtual void Next(void) { *value = (*value + 1) % count; }
+    // Unused options menu. Returns the localized label at the current sound or display index.
     virtual const char* Current(void) { return labels[*value]; }
 
     const char** labels;  // offset 0x10
@@ -71,6 +75,7 @@ void HideRivalsOption(void) {
     }
 }
 
+// Unused Escape callback for the old options dialogs. Sets the menu animation to forward and returns 1.
 int AdjustMenuForward(int) { return AdvanceMenu(); }
 
 // With a non-NULL result it moves layout group 7 vertically by 5 a call (UIMoveGroup), the slide going toward 0 while
@@ -106,6 +111,7 @@ int UpdateDisplayAudioMenu(int* result) {
     return 0;
 }
 
+// Unused screen adjustment callback. Ignores the arrow key's step and returns zero.
 int AdjustMenuOnStep(int) { return 0; }
 
 // Shows the screen adjust page (s_adjust.lyt) until it is left with Escape.
@@ -154,6 +160,8 @@ void SetupDisplayAudioMenu(const char* layout) {
     UpdateDisplayAudioMenu(NULL);
 }
 
+// Unused audio.lyt dialog. Offers mono, stereo and Dolby Pro Logic II on the old options screen.
 void LoadAudioLayout(void) { SetupDisplayAudioMenu("audio.lyt"); }
 
+// Unused display.lyt dialog. Offers standard and widescreen on the old options screen.
 void LoadDisplayLayout(void) { SetupDisplayAudioMenu("display.lyt"); }
