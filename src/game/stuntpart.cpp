@@ -89,10 +89,13 @@ struct StuntPart {
     u8 spark;         // offset 0xEC
     // 0..1, moving at 2 per second; the spark arcs' alpha.
     f32 sparkAmt;     // offset 0xF0
+    // Mirrors the arcs; set from the spark event when air_spin_direction is 1.
     u8 sparkFlip;     // offset 0xF4
+    // The box of the car's second LOD model: x, z and y extents.
     f32 sizeX;        // offset 0xF8
     f32 sizeZ;        // offset 0xFC
     f32 sizeY;        // offset 0x100
+    // Set, never read.
     s32 index;        // offset 0x104
 };
 
@@ -174,11 +177,14 @@ struct StuntEmitters {
         DestroyParticleSystem(sparkEmitter);
         DestroyParticleSystem(entryPuffEmitter);
     }
+    // "invcblespark" (spark.tex): reentry and UI spin sparks.
     PartSys* sparkEmitter;      // offset 0x0
+    // "reentry" (entrypuff.tex): despite the name, puffed along the airstream ribbon.
     PartSys* entryPuffEmitter;  // offset 0x4
 };
 
 struct SavedFog {
+    // The fog colour and GetFogRange values (a, b, c), saved while stunt fog is on.
     u32 color;
     f32 a;
     f32 b;

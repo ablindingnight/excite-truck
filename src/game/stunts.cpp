@@ -103,12 +103,17 @@ static FixedSimpleArray<StuntWatcher*, 8> gStuntWatchers;
 
 struct Rank {
     Rank(void) { memset(this, 0, 4); }
+    // count: results at this rank; natural: those worth exactly pts. Only the unused Dump reads both.
     s32 count;       // offset 0x0
+    // Results at this rank with nonzero points.
     s32 scored;      // offset 0x4
     s32 natural;     // offset 0x8
     f32 total;       // offset 0xC
+    // The rank's listed points.
     f32 pts;         // offset 0x10
+    // The value at which the next rank starts; -1 on the top rank (First and Last pass over negative values).
     s32 thresh;      // offset 0x14
+    // The adjective and a space; only the unused Dump reads it.
     char adj[0x20];  // offset 0x18
 };
 
@@ -336,6 +341,7 @@ public:
     s32 car;                                 // offset 0x4
     RankTable ranks;                         // offset 0x8
     StuntFactory* hud;                           // offset 0x244
+    // The HUD line while shown, else 0.
     StuntDisplay* popup;                          // offset 0x248
 };
 }  // namespace
@@ -343,6 +349,7 @@ public:
 struct Blip {
     void Clear(void) { x8 = 0; }
     u8 pad0[0x8];
+    // Only ever cleared, and no Blip is made: every blip pointer stays 0.
     s32 x8;  // offset 0x8
 };
 
@@ -452,14 +459,22 @@ public:
     }
     virtual void Crash(const CarBody* rc) { Finish(rc); }
 
+    // A stunt shows and scores only past this distance.
     f32 minDistance; // offset 0x24C
+    // Always 1.
     f32 mult;    // offset 0x250
+    // Never heard: only DriftTracker reads it, under a snd that is null.
     f32 sound_volume;    // offset 0x254
+    // 0 while a ranked stunt has yet to be finished, else it counts seconds up.
     f32 since;   // offset 0x258
     f32 distance; // offset 0x25C
+    // Distance not yet given to stat; flushed once it passes minDistance.
     f32 unreported_distance;    // offset 0x260
+    // Never read.
     f32 stuntDist;  // offset 0x264
+    // The award stat fed with the distance; 0 for none.
     StatType stat;  // offset 0x268
+    // Always 0, so never cleared.
     Blip* blip;  // offset 0x26C
 };
 }  // namespace
@@ -522,11 +537,14 @@ public:
         return 0;
     }
 
+    // Unused: landing_bonus, landed_in_boost_area, ended and pending matter only with type bit 0x200000.
     u8 landing_bonus;   // offset 0x270
     u8 landed_in_boost_area;   // offset 0x271
     u8 ended;   // offset 0x272
     u8 pending;   // offset 0x273
+    // Unused: the last finished jump's distance; only Pending reads it, after a boost-area landing that can't happen.
     f32 last;  // offset 0x274
+    // Never read.
     s32 car2;  // offset 0x278
 };
 }  // namespace
@@ -658,8 +676,11 @@ public:
         return 0;
     }
 
+    // Seconds off the ground; drifting needs under 0.5.
     f32 airTime; // offset 0x270
+    // Drifting now; starts 1, so the first drift needs only the lower side speed (15% of speed).
     u8 sliding;  // offset 0x274
+    // Always null (only ever set to 0), so no drift sound plays.
     GameSound* snd;  // offset 0x278
 };
 }  // namespace
@@ -671,6 +692,7 @@ inline void DriftTracker::Stop(const CarBody* race_car) {
 }
 
 struct CloseCallSlot {
+    // other: the body passed, not counted again for 5 s; time: when (-1000 none); done: already counted.
     void* other;  // offset 0x0
     f32 time;     // offset 0x4
     u8 done;      // offset 0x8
@@ -783,12 +805,16 @@ public:
     virtual void Crash(const CarBody* race_car) { Collect(race_car); }
 
     u8 pad24C[0x250 - 0x24C];
+    // Seconds the count stays open after each addition; timer is what is left of them.
     f32 window;   // offset 0x250
     f32 timer;    // offset 0x254
+    // The award stat unreportedCount is added to; 0 for none.
     StatType stat;   // offset 0x258
+    // Always 1.
     f32 mult;     // offset 0x25C
     s32 unreportedCount;  // offset 0x260
     s32 count;    // offset 0x264
+    // Always 0.
     Blip* blip;   // offset 0x268
 };
 
@@ -835,10 +861,13 @@ public:
     }
 
     CloseCallSlot slots[kRaceCarSlots];  // offset 0x26C
+    // flags and b2D0 are kept up by Rate (flags bits 1 and 2) but never read.
     s32 flags;               // offset 0x2CC
     u8 b2D0;                 // offset 0x2D0
+    // Set by landing with turbo on: no close calls count until the turbo ends or 10 s have passed.
     u8 turbo;                // offset 0x2D1
     f32 turboTime;           // offset 0x2D4
+    // missflag.sfx, played with each counted close call.
     GameSound* snd;              // offset 0x2D8
 };
 }  // namespace
@@ -972,9 +1001,13 @@ struct ThrowTarget {
     }
     int Update(ActionSequence* seq, int alive);
 
+    // 0 not a target, 1 just marked, 2 airborne, 3 on the ground, 4 thrown, 5 counted (after 1 s aloft).
     s32 state;  // offset 0x0
+    // The state before the last Update; Rate counts the change to 5.
     s32 prev;   // offset 0x4
+    // Car slot; -1 for the car that hit the star.
     s32 car;    // offset 0x8
+    // Seconds still to stay aloft in state 4.
     f32 timer;  // offset 0xC
 };
 
@@ -1019,8 +1052,10 @@ public:
         }
     }
 
+    // The star's action sequence; 0 when no throw runs.
     ActionSequence* handle;              // offset 0x26C
     ThrowTarget targets[kRaceCarSlots];  // offset 0x270
+    // Set while the sequence runs or a thrown car is still aloft.
     u8 active;               // offset 0x2F0
 };
 }  // namespace
@@ -1060,8 +1095,11 @@ public:
         }
     }
 
+    // A jump to count: set by the jump boost award and also by Init, so the first Rate counts one.
     u8 jumped;    // offset 0x26C
+    // Seconds on the ground; over 0.8 ends the combo.
     f32 groundedTime; // offset 0x270
+    // The combo's length: each new jump adds this many counts (1, 2, 3...).
     s32 jumps;    // offset 0x274
     s32 unreportedJumps;  // offset 0x278
 };
@@ -1070,6 +1108,7 @@ public:
 struct CarHit {
     CarHit(void) { timer = 0.0f; }
     bool Active(void) const { return timer > FLT_EPSILON; }
+    // timer: the 0.3 s window a hit keeps open (0 closed); mag: the largest hit in it.
     f32 timer;  // offset 0x0
     f32 mag;    // offset 0x4
 };
@@ -1181,9 +1220,12 @@ public:
     }
 
     CarHit hits[kRaceCarSlots];  // offset 0x24C
+    // Largest hit with a window open; completed_hit_magnitude, set as windows close, is what scores.
     f32 active_hit_magnitude;        // offset 0x28C
     f32 completed_hit_magnitude;        // offset 0x290
+    // Set when a hit car is damaged; Value then returns the largest int.
     u8 wrecked;      // offset 0x294
+    // Never read.
     s32 car2;        // offset 0x298
 };
 }  // namespace
@@ -1240,7 +1282,9 @@ public:
         }
     }
 
+    // The car index again; Award compares it.
     s32 car2;   // offset 0x24C
+    // The pending value, from Award or Set; -999 none. Rate scores a positive one once.
     f32 value;  // offset 0x250
 };
 }  // namespace
@@ -1310,10 +1354,15 @@ public:
         }
     }
 
+    // Turns of finished jumps still to go to kStatAirSpin.
     s32 spins;  // offset 0x26C
+    // The car index again; Award compares it.
     s32 car2;   // offset 0x270
+    // A jump's final turn count, held from the AirSpins award to the next Rate, which scores it.
     s32 endedSpins;  // offset 0x274
+    // Turns of the jump in progress, as the last spin award gave them.
     f32 runSpins;  // offset 0x278
+    // Seconds on the ground; over 0.75 the run is given to the stat and cleared.
     f32 grounded_time;   // offset 0x27C
 };
 }  // namespace
@@ -1385,9 +1434,13 @@ public:
         }
     }
 
+    // Rings awarded since the last Rate.
     s32 pending;  // offset 0x26C
+    // ringhit.sfx chimes still to play, one at a time; never counts for AI cars.
     s32 queued;   // offset 0x270
+    // The car index again, to route the sound.
     s32 car2;     // offset 0x274
+    // ringhit.sfx; null for AI cars.
     GameSound* snd;   // offset 0x278
 };
 }  // namespace
@@ -1619,9 +1672,11 @@ struct CountSound {
         wasIdle = idle;
         idle = 1;
     }
+    // counter.sfx and fcount.sfx (TrackerArray); only count_end can sound.
     GameSound* count_loop;  // offset 0x0
     GameSound* count_end;  // offset 0x4
     s32 idle;     // offset 0x8
+    // Not set by the constructor: if it starts 0, the first Update plays count_end once.
     s32 wasIdle;  // offset 0xC
 };
 
@@ -1933,8 +1988,11 @@ public:
     }
 
     FixedSimpleArray<Tracker*, 16> list;  // offset 0x4
+    // The count sounds; the trackers that are passed it ignore it.
     CountSound* cnt;               // offset 0x50
+    // 0 skips Rate, Hit, Bump and Award.
     u8 active;                     // offset 0x54
+    // Car slot; Init sets its gStuntScoreScale back to 1.
     s32 car;                       // offset 0x58
 };
 }  // namespace

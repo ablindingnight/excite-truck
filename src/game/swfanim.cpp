@@ -18,12 +18,15 @@
 
 
 struct Sw2Texture {
+    // Unused: from name: -1 if it has none, -2 once unloaded.
     s32 handle;     // offset 0x0
     char name[16];  // offset 0x4
 };
 
 struct Sw2Shape {
+    // Unused: index into the file's textures.
     u16 tex;        // offset 0x0
+    // Unused: 4 draws a quad, anything else a triangle.
     u8 numPts;      // offset 0x2
     u8 pad;         // offset 0x3
     u32 color;      // offset 0x4

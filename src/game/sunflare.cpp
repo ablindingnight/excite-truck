@@ -27,25 +27,37 @@ struct VisTest;  // visibility handle defined by gx.cpp
 // A camera-facing sprite; pos holds its projected screen position.
 struct Sprite {
     RVec3 pos;    // offset 0x0
+    // burst.tex for the sun, flare.val's "texture" for a flare; -1 once forgotten.
     s32 tex;     // offset 0xC
+    // The sun's visibility test; NULL in flares.
     VisTest* obj;   // offset 0x10
+    // Drawn while set; the sun's also needs its visibility test.
     u8 visible;  // offset 0x14
+    // ARGB; a flare's alpha is flare.val's "alpha" (random 0.1..0.5 if absent), scaled by SetSunFlareIntensity.
     u32 color;   // offset 0x18
+    // Draw size; a flare's "radius", random 8..15 if absent.
     f32 radius;  // offset 0x1C
 };
 
 struct SunFlare : Sprite {
+    // flare.val's "slide" (none ships, so random -0.5..0.5): shifts the flare along the rod by the sun's screen x.
     f32 slide;  // offset 0x20
 };
 
 struct FlareSet {
     SunFlare flares[8];  // offset 0x0
+    // At most 8, one per child of flare.val's "sun".
     s32 count;        // offset 0x120
+    // "pivot_depth": the rod's pivot is this far along the camera matrix's z axis.
     f32 pivotDepth;   // offset 0x124
+    // "rod_length": the flares spread along this much of the line from the sun through the pivot.
     f32 rodLength;    // offset 0x128
+    // The largest flare radius, the screen margin for showing the set.
     f32 maxRadius;    // offset 0x12C
     RVec3 sunPos;      // offset 0x130
+    // The sun on screen (z = depth); its x scales each flare's slide.
     RVec3 screen;      // offset 0x13C
+    // Set while the sun is on screen and there are flares.
     u8 visible;       // offset 0x148
 };
 
