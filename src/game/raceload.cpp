@@ -219,8 +219,10 @@ void ReleaseCarResource(const char* car) {
     }
 }
 
+// Queues the optional event set, base track and any weather set from preload, then queues the heightfield.
 void QueueRaceTrackRes(RaceSetup* rs) { QueueTrackResources(); }
 
+// Frees the track heightfield and releases the base track and any event and weather sets saved for this race.
 void ReleaseRaceTrackRes(RaceSetup* rs) { ReleaseTrackResources(); }
 
 // Visits every car in the race setup and requests release of its .car resource set if the vehicle name is nonempty.
@@ -230,6 +232,7 @@ void ReleaseCarResources(RaceSetup* setup) {
     }
 }
 
+// Stops on a weather mismatch, treating a missing weather.val as the weather named none.
 void CheckRaceWeather(void) { CheckWeatherResource(); }
 
 // Starts loading everything for a race: the track, each car's .car resource, the overlays and the music.
@@ -253,6 +256,8 @@ void UnloadRace(RaceSetup* setup) {
     UnloadTrackData(setup);
 }
 
+// Returns the event-specific track filename when present, otherwise the base track filename.
 const char* GetTrackResourceFileName(void) { return gRaceTrackResource; }
 
+// Returns the current event information cached during track preload and cleared during unload.
 EventInfo* GetRaceEventInfo(void) { return gRaceEventInfo; }

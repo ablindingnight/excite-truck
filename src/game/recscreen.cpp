@@ -45,8 +45,10 @@ struct HighScore;
 s32 gRecordsMenuIndex = -1;
 
 
+// Stores the records menu row on close so the menu can return to it after a submenu.
 void SaveRecordsMenuIndex(struct Window*) { gRecordsMenuIndex = UIGetMenuIndex(); }
 
+// Restores the saved records menu row on open. The initial -1 leaves the default selection alone.
 void RestoreRecordsMenuIndex(void) { UISetMenuIndex(gRecordsMenuIndex); }
 
 

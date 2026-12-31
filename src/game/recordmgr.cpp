@@ -167,6 +167,7 @@ int GetRacePlaceBonus(s32 p, int place) { return 0; }
 // Flag 1 marks a finished result.
 int HasFinishedFlag(u32 flags) { return flags & 1; }
 
+// Tests the finish flag, including results marked finished with no recorded finish time.
 int IsRaceResultFinished(RaceResult* result) { return HasFinishedFlag(result->flags); }
 
 // For each finished entry: sets x10 from GetRacePlaceBonus, and the bonus to 5 if it has any points, plus 5 more if
@@ -353,8 +354,10 @@ void DistributeLeftoverPoints(void) {
     }
 }
 
+// Empty startup hook. The game creates the record manager when it starts collecting race results.
 void RecordManagerBegin(void) {}
 
+// Unused app exit hook. The front end keeps looping, and each race frees its own manager and tables.
 void HandleAppShutdown(void) {}
 
 // Stops ResetRecordManagers from clearing the results, and locks the arena results.
@@ -528,18 +531,26 @@ f32 GetRaceEntryBestLap(int i, f32* rate) {
     return gRaceBestLaps[i].best;
 }
 
+// Creates the per-race record manager with a fixed argument of -1, ignoring the supplied race setup.
 RecordMgr* CreateRecordManager(RaceSetup* s) { return new ("RecordMgr") RecordMgr(-1); }
 
+// Deletes the record manager while leaving its caller to release the separate lap and result tables.
 void DeleteRecordManager(RecordMgr* manager) { delete manager; }
 
+// Initializes the manager's sole integer to zero regardless of the factory argument.
 RecordMgr::RecordMgr(int a) { x0 = 0; }
 
+// The record manager owns no result tables and needs no destructor work.
 RecordMgr::~RecordMgr(void) {}
 
+// Empty post-race hook for each existing lap table. Only human drivers get one.
 void RecordMgr::Laps(LapResult* laps, int n) {}
 
+// Mode 2 passes the race results here before sorting. This callback does nothing.
 void RecordMgr::Results(RaceResult* r, int n) {}
 
+// Empty mode 2 callback after finalization assigns places, distributes points and calculates race bonuses.
 void RecordMgr::Final(RaceResult* r, int n) {}
 
+// Unused bonus hook for player one's place. Its caller needs more than ten entries in an eight-car race table.
 void RecordMgr::Bonus(int place) {}

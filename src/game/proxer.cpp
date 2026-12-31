@@ -368,6 +368,7 @@ void Proxer::Sort(Pair** list, PairCmp cmp, int k) {
     } while (!done);
 }
 
+// Stores the squared separation from the pair's current two offsets, including any lap correction already applied.
 void Pair::UpdateDist(void) { dist2 = Len2(dpos.x, dpos.y); }
 
 // Flips a pair vector (the pair seen from the other car); locals in first-use order.
@@ -412,6 +413,7 @@ f32 GetPredictedLineX(const NearCar* nearby_car) {
     return car_record->pos.x + car_record->vel.x * t;
 }
 
+// Creates one tracker for both global pointers. The caller excludes trailing extra cars from the count.
 void CreateProxer(s32 n) { gProxerPtr = gProxer = new ("Proxer") Proxer(n); }
 
 // Deletes the proxer and clears both global pointers.
@@ -421,6 +423,7 @@ void DestroyProxer(void) {
     gProxerPtr = 0;
 }
 
+// Reactivates all tracked cars and rebuilds their shared pair tables on race reset.
 void BuildProxer(void) { gProxer->Build(); }
 
 PairCmp lbl_8042F778 = 0;  // never used

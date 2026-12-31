@@ -70,6 +70,7 @@ s32 gNextInstructionSound;
 Sound2D* gTutorialInstructionSounds[4];  // tut_instr.sfx
 s64 gPopupStartTime = -1;     // when the current popup came up
 
+// Adds 12 to the current profile slot to select the option section for popup seen flags.
 static inline int Prefs(void) { return IdentGetCurrentSlot() + 0xC; }
 
 
@@ -87,6 +88,7 @@ void LoadPopupLayouts(int id) {
     }
 }
 
+// Empty cleanup hook for a built-in popup. The caller already releases its layout and texture.
 void ReleaseBuiltinPopup(int id) {}
 
 // The extra drawing of the built-in popups (DrawPopup calls it after the box and text): 1 (nice_landing) writes "Nice
@@ -260,6 +262,7 @@ void UpdatePopupPause(void) {
     }
 }
 
+// Tests whether a popup is current. A queued popup alone does not count as active.
 int IsPopupActive(void) { return gCurrentPopup != 0; }
 
 // Starts popup 7 or 8 in single-view mode when no popup is active and

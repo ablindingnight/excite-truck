@@ -32,6 +32,7 @@ namespace {
 // The name text being edited: text with a cursor, drawn in a font; active is set by the first edit or cursor move.
 class ProfileTextState : public UICustomControl {
 public:
+    // The unused profile keyboard's text control has no cleanup of its own.
     virtual ~ProfileTextState(void) {}
     virtual void Enter(void);
     virtual void Draw(void);
@@ -175,6 +176,7 @@ extern u8 gProfileMenuTransitionInEnabled;
 // Remember whether the profile screen needs an entrance after the previous dialog.
 class ProfileMenu {
 public:
+    // Marks the first profile menu visit as an entry. The separate switch for playing the entry transition stays off.
     ProfileMenu() : entering(true) {}
 
     // Runs DisplayProfileMenu's dialog, playing transition-in on first entry
@@ -224,6 +226,7 @@ u8 gProfileMenuTransitionInEnabled;
 
 void ShowSoundtrackMenu(void) {}
 
+// Empty destructor for the profile name keyboard that the shipped menus do not create.
 ProfileKeyboardState::~ProfileKeyboardState(void) {}
 
 // Unused (stripped by the linker): it constructs a keyboard state. Its body is invented.
@@ -431,7 +434,9 @@ int ValidateProfileOverwrite(int slot) {
     return ShowYesNoDialogWithPoll("Create Profile", message, 0);
 }
 
+// The main menu lacks new_game. This would allow empty slots and ask before overwriting an occupied profile.
 int SelectProfileToOverwrite(int* slot) { return ShowProfileSelectionMenu(slot, ValidateProfileOverwrite, 1); }
+// Unused load menu. An empty slot would disable its button in groups 1-4 but leave its twin in groups 11-14 enabled.
 int SelectProfileToLoad(int* slot) { return ShowProfileSelectionMenu(slot, 0, 0); }
 
 // Sets the unread gDemoProfileMenuShown flag and returns the DisplayProfileMenu result.

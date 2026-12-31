@@ -9,6 +9,7 @@
 
 
 
+// Allocates the pool's own block storage and initializes its free list.
 Pool::Pool(const char* name, s32 count, s32 size) { Init(name, count, size, 0); }
 
 // Takes block_count blocks of size bytes from the buffer given, or from a new allocation, and links them into the

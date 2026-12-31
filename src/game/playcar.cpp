@@ -160,6 +160,7 @@ public:
     virtual ~RecorderIface(void) = 0;
 };
 
+// Provides empty base cleanup when a hybrid driver deletes its input recorder.
 inline RecorderIface::~RecorderIface(void) {}
 
 #include "game/idriver_inl.h"
@@ -496,22 +497,35 @@ int is_road_surface(int surface) {
     return surface == kRoadSurface1 || surface == kRoadSurface0;
 }
 
+// Gives the recording helpers a writable reference to the selected control packet.
 static inline ReplayPkt& CurPkt(Recorder* recorder) { return *recorder->GetPacket(); }
+// Stores the 16-bit steering sample for this frame, with -3 and 3 at the ends of the range.
 static inline void SetSteer(Recorder* recorder, int steer) { CurPkt(recorder).steer = steer; }
+// Writes the throttle amount as a byte, separate from the flag for a new throttle press.
 static inline void SetThrottle(Recorder* recorder, int throttle_input) { CurPkt(recorder).throttle = throttle_input; }
+// Stores the regular brake amount as a byte in the selected control packet.
 static inline void SetBrake(Recorder* recorder, int brake) { CurPkt(recorder).brake = brake; }
+// Writes clutch engagement to the high four bits of the shared pedal byte.
 static inline void SetClutch(Recorder* recorder, int clutch) { CurPkt(recorder).input.clutch = clutch; }
+// Stores the handbrake in the low four pedal bits. The default binding leaves them zero.
 static inline void SetEBrake(Recorder* recorder, int ebrake) { CurPkt(recorder).input.ebrake = ebrake; }
+// Stores the gear plus one in three bits so reverse gear fits as zero.
 static inline void SetGear(Recorder* recorder, u8 gear) { CurPkt(recorder).gear = gear; }
+// Records the reverse control separately from the encoded gear and automatic reverse state.
 static inline void SetReverse(Recorder* recorder, u8 reverse) { CurPkt(recorder).reverse = reverse; }
+// Saves whether help is held so the driver can detect the start of a press.
 static inline void SetHelp(Recorder* recorder, u8 help) { CurPkt(recorder).help = help; }
+// Stores the airlift bit. Its default binding is empty and the respawn check stays disabled.
 static inline void SetAirlift(Recorder* recorder, u8 airlift) { CurPkt(recorder).airlift = airlift; }
+// Records the horn button used for boost. The driver clears it when GetFramesSincePause() is below 40.
 static inline void SetHorn(Recorder* recorder, u8 horn) { CurPkt(recorder).horn = horn; }
 // Stores the throttle press flag in the current replay packet's one-bit field.
 static inline void SetThrottleJustPressed(Recorder* recorder, u8 throttle_just_pressed) {
     CurPkt(recorder).throttle_just_pressed = throttle_just_pressed;
 }
+// Stores pitch from -1 through 1 as a byte in the control packet.
 static inline void SetPitch(Recorder* recorder, int pitch) { CurPkt(recorder).pitch = pitch; }
+// Stores roll before the direction multiplier. With both roll bindings empty, zero encodes as 128.
 static inline void SetRoll(Recorder* recorder, int roll) { CurPkt(recorder).roll = roll; }
 
 extern u8 gForcePlayerDriver;
@@ -680,12 +694,16 @@ void Recorder::PushTiltHistory(void) {
 void Recorder::Buttons(void) {
     src->Buttons(); }
 
+// Clamps a pedal sample to its range, rounds it to a byte and keeps the upper four bits.
 int QuantizeTo4Bits(f32 x, f32 lo, f32 hi) { return ((int)(0.5f + LerpRange(lo, hi, 0.0f, 255.0f, x)) >> 4) & 0xF; }
 
+// Maps brake, throttle, pitch and roll from their input ranges to the nearest integer from 0 through 255.
 int ConvertRangeToByte(f32 x, f32 lo, f32 hi) { return (int)(0.5f + LerpRange(lo, hi, 0.0f, 255.0f, x)); }
 
+// Clamps steering to the supplied range and rounds it to a value from 0 through 65535.
 int QuantizeTo16Bits(f32 x, f32 lo, f32 hi) { return (int)(0.5f + LerpRange(lo, hi, 0.0f, 65535.0f, x)); }
 
+// Returns the current packet without advancing. Recording caps the frame index at 35999.
 ReplayPkt* Recorder::GetPacket(void) { return buf; }
 
 // Calls UpdateControls on each hybrid driver in registration order.
@@ -697,6 +715,7 @@ void UpdateHybridDriverControls(void) {
     }
 }
 
+// Updates controls for every hybrid driver before the car step checks whether to run the AI hook.
 void UpdatePlayerCarControls(void) { UpdateHybridDriverControls(); }
 
 // Updates the active driver if present, then calls the empty SpotterUpdate hook either way.
@@ -781,6 +800,7 @@ void HybridDriver::SwitchActive(IDriver* next) {
     }
 }
 
+// Returns the hybrid's player driver even when the AI is currently driving.
 IDriver* HybridDriver::GetPlayerDriver(void) { return player; }
 
 // Unused packet size query. Player and AI both inherit the zero-byte default, so their sum is zero.
@@ -1439,6 +1459,7 @@ void PlayerDriver::OnImpulse(const RVec3* impulse, const RVec3* at, int kind, u8
 void PlayerDriver::OnPlaced(void) {
     roughness_rumble = 0.0f; }
 
+// Empty virtual method on the player driver. No game caller was found for this slot.
 void PlayerDriver::vf50(void) {}
 
 // Returns steering mode byte zero from the recording setup. No caller reads it through the recorder.

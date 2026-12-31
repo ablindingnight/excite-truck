@@ -13,6 +13,7 @@ void RepInit(void) {
     AddMemCardChunk('Rep0', 0, gRepChunkData, sizeof(gRepChunkData), 0);
 }
 
+// Empty Rep0 shutdown hook. The shipped menu loop never returns to call it.
 void RepShutdown(void) {}
 
 // Returns zero for the unused unlock menu. The rating ignores the registered Rep0 data.

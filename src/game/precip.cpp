@@ -181,6 +181,7 @@ f32 CalculatePrecipDeltaTime(void) {
     return GetWorldFrameTime();
 }
 
+// Returns the precipitation step in seconds, capped at 0.05 during loading and taken from the world frame otherwise.
 f32 GetPrecipDeltaTime(void) { return gPrecipDeltaTime; }
 
 void InitPrecipitation(WeatherDef* config);
@@ -268,6 +269,7 @@ void ApplyWeatherFog(void) {
     }
 }
 
+// Switches off fog before particles and the world draw callback, even in split screen where glare is skipped.
 void DisableFog(void) { SetFogEnabled(0); }
 
 // Draws the mists, the rain or snow, and a white screen flash whose alpha is half of 255 times the flash of view 0.
@@ -887,6 +889,7 @@ void RainSystem::Spawn(void) {
     }
 }
 
+// No shipped mist node selects this code. It would truncate and clamp RGB components to bytes and set alpha to 255.
 static inline u32 MistColorV(const ValVec3& c) { return ARGB(0xFF, Alpha(c.x), Alpha(c.y), Alpha(c.z)); }
 
 // Reads a mist node: "max" points, "size", "center", "rad", "hit", "v", "density", "texture" and "color" (each channel

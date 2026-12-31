@@ -598,6 +598,7 @@ inline void PickupObjMan::UpdateGroups(void) {
     }
 }
 
+// Unused in shipped events. Would update coin spin and mark groups complete when no live pickups remain.
 void UpdatePickups(void) { gPickupObjManager->UpdateGroups(); }
 
 
@@ -672,6 +673,7 @@ PickupCounts CollectPickups(int player) {
     return res;
 }
 
+// Shipped events lack coin_file. An unfinished player at grade zero would otherwise enable all groups with ID 1.
 void EnablePickupGroups(int id) { gPickupObjManager->EnableGroups(id); }
 
 // Disables all pickup groups with the supplied id.

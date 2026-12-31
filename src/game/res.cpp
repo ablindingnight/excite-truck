@@ -77,7 +77,9 @@ inline ResToc* GetToc(const char* name);
 
 class TocLib {
 public:
+    // Loads tocres.res during startup so its tables of contents are available before the asynchronous queue starts.
     TocLib(void) { LoadResourceSetNow("tocres.res"); }
+    // Would drop the tocres.res reference on shutdown. The shipped front end never returns to this cleanup.
     ~TocLib(void) { ResourceSetForget("tocres.res"); }
     // Reads one table of contents again if its file has changed.
     void ReloadFile(const char* name) {
@@ -166,6 +168,7 @@ inline void TocLib::Reload(void) {
     }
 }
 
+// Starts the asynchronous loader's embedded resource set unloaded so it can be destroyed safely before its first open.
 inline ResourceSet::ResourceSet(void) { loaded = 0; }
 
 // Clears loaded before calling Init with the set name, path, header and file. Init marks the set loaded.
@@ -220,6 +223,7 @@ inline ResourceSet::~ResourceSet(void) {
     }
 }
 
+// Returns the entry's byte offset within the set file, including the header's data base offset.
 inline s32 AsyncResource::Start(void) const { return entry->offset + set->hdr.baseOffset; }
 
 s32 gAsyncResourcePoolUsers;  // AsyncResource count
@@ -237,6 +241,7 @@ void FixResourceEntryHeader(ResEntry* entry) {
     entry->info &= 0xFFFF;
 }
 
+// Empty data inspection hook. The resource loader performs its checksum comparisons separately.
 void CheckResourceData(void* p, const char* what) {}
 
 // Points the entry at its data inside the loaded set and checks its CRC. On success it is marked resident (flag 8).
@@ -399,6 +404,7 @@ int FindResourceSector(const char* name, s32* sizeOut) {
     return sector;
 }
 
+// Looks up the set file's starting stream sector without requesting its size, returning -1 on failure.
 int FindResSector(const char* name) { return FindResourceSector(name, 0); }
 
 // For a set whose table of contents is kept in the tocres.res library: finds that table, checks that it matches the
@@ -498,10 +504,13 @@ char* FormatResourcePath(char* buf, const char* name, int i) {
     return path;
 }
 
+// Builds the prefixed resource path for index zero and returns null for every later search index.
 char* MakeResPath(const char* name, char* buf, int i) { return FormatResourcePath(buf, name, i); }
 
+// Empty failure hook. It starts no file read when opening or validating a resource set fails.
 void LoadAsyncResourceFile(const char* path) {}
 
+// Empty notification just before a successfully loaded resource set joins the loaded list.
 void OnResSetOpened(ResourceSet* set) {}
 
 // Tries each candidate path for the set in turn until one loads.
@@ -705,6 +714,7 @@ void ResourceSet::ValidateReferences(void) {
     }
 }
 
+// Always permits the unload routine to proceed to reference checks, list removal and deletion.
 int ResourceSet::CanUnload(void) { return 1; }
 
 // Checks the set's references, takes it out of the list and, if there is a set, unloads it when loaded and deletes it
@@ -817,6 +827,7 @@ void LoadResourceSetNow(const char* name) {
     WaitForResourceSet(name);
 }
 
+// Waits for a named resource set and drops one reference if found, triggering removal when the count reaches zero.
 void ResourceSetForget(const char* name) { ReleaseResourceSet(name); }
 
 
@@ -865,6 +876,7 @@ void ForEachResourceInSet(int (*cb)(ResEntry*, u32, ResourceSet*, void*), void* 
     }
 }
 
+// Releases a resource without a callback and reports whether an entry exists with zero references afterward.
 int ReleaseResource(void* res) { return DecrementResourceReference(res, 0, 0); }
 
 // Drops a reference, calls the optional callback at zero and returns false for a missing entry or nonzero count.
@@ -1040,8 +1052,10 @@ inline int AsyncResourceSet::Open(const char* name, char* path) {
     return ok;
 }
 
+// Adds no further readiness test once the asynchronous stream read has finished.
 inline int AsyncResourceSet::Ready(void) { return 1; }
 
+// Copies the raw set header from the completed read into the loader's set before byte swapping.
 inline void AsyncResourceSet::CopyHeader(ResSetHeader* dest, const ResSetHeader* src) { *dest = *src; }
 
 // Tries the resource paths one after another until one opens; returns whether any did.
@@ -1102,6 +1116,7 @@ inline int AsyncResourceSet::Restart(const char* name) {
     return StartLoad(name);
 }
 
+// Restarts the loader with the requested name and reports whether it could start a read.
 inline int AsyncResourceSet::Reload(const char* name) { return Restart(name); }
 
 // Updates the async resource set once and then resets it without looping for completion.
@@ -1168,10 +1183,13 @@ int RestartAsyncResourceSet(AsyncResourceSet* resource_set, const char* name) {
     return resource_set->Reload(name);
 }
 
+// Polls once and resets the asynchronous set to idle without waiting in a loop or freeing the loader.
 void FinishAsyncResourceSet(AsyncResourceSet* resource_set) { resource_set->Finish(); }
 
+// Polls the asynchronous set and returns 0 for idle, 1 for a read in progress or 2 for loaded.
 int GetAsyncResourceSetStatus(AsyncResourceSet* resource_set) { return resource_set->Status(); }
 
+// Deletes an asynchronous set loader, resetting its state and freeing its read buffer.
 void DeleteAsyncResourceSet(AsyncResourceSet* resource_set) { delete resource_set; }
 
 struct QueueNode {
@@ -1210,6 +1228,7 @@ struct NodePool {
         }
         return r;
     }
+    // Returns the head of the allocated node list, which includes sets no longer waiting in the load queue.
     QueueNode* Used(void) { return used; }
     // AsyncSetQueue::Remove returns a node to the free list here only if
     // it was on the used list.
@@ -1258,6 +1277,7 @@ struct NodeList {
         }
         return r;
     }
+    // Returns the oldest pending set node without removing it, or null for an empty queue.
     QueueNode* First(void) { return head; }
 
     QueueNode* head;   // offset 0x0
@@ -1294,6 +1314,7 @@ static inline int TocHas(ResToc* toc, const char* name) {
 
 class AsyncSetQueue : public BgObject {
 public:
+    // Looks up a queued set's table of contents so the pending resource search can test it and release it.
     ResToc* NodeToc(QueueNode* n) { return GetToc(n->name); }
     // CreateAsyncSetQueue registers this background task with an empty queue
     // and all 32 nodes on the free list.
@@ -1314,6 +1335,7 @@ public:
         RegisterBgTaskObject(this, "AsyncSetQueue");
         busy = 0;
     }
+    // Would unregister the queue from background updates. The shipped menu loop never reaches this teardown.
     virtual ~AsyncSetQueue(void) { RemoveBgObject(this); }
     virtual void Update(void);
 
@@ -1542,6 +1564,7 @@ void WaitForResourceSet(const char* name) {
     }
 }
 
+// Checks for the name in the loaded set list, even if the queue still marks the set pending.
 int IsResourceSetLoaded(const char* name) { return FindResourceByName(gLoadedResourceSets, name) != 0; }
 
 // Passes a resource name to the async queue if present so it can find and wait for the containing set.
@@ -1560,6 +1583,7 @@ struct StreamSlot {
 };
 
 struct StreamBuf {
+    // Returns the two slots for video shutdown and for animation refills that no shipped stream requests.
     StreamSlot* Slots(void) { return slots; }
     s32 size;             // offset 0x0
     StreamSlot slots[2];  // offset 0x4
@@ -1629,6 +1653,7 @@ int OpenStreamBuf(StreamBuf* stream, const char* name, u32 type, u32* info) {
     return 1;
 }
 
+// The unused animation reader would report this byte offset to the silent debug printer on a failed frame read.
 s32 GetStreamBufPosition(StreamBuf* stream) { return stream->pos; }
 
 // Marks finished reads ready and finds where the loaded or loading data ends (at least pos); then each idle slot with
@@ -1690,4 +1715,5 @@ int ReadStreamBuf(StreamBuf* stream, void* dst, s32 bytes) {
     return 0;
 }
 
+// Services the pending resource queue in the background, starting reads and removing completed requests in order.
 void AsyncSetQueue::Update(void) { Process(); }

@@ -91,14 +91,19 @@ void ActivateProfTraces(void) {
 // Stripped from ET; only their strings remain.
 void ProfAddCounter(const char* name) { DebugPrint("prof: out of custom counters (%s)", name); }
 
+// Unused profiler stub. It registers no callback and its diagnostic produces no output.
 void ProfAddCallback(const char* name) { DebugPrint("prof: out of room for callbacks (%s)", name); }
 
+// Unused profiler stub. It leaves the callback table untouched and its removal diagnostic is silent.
 void ProfRemoveCallback(const char* name) { DebugPrint("prof: can't remove callback %s", name); }
 
+// Unused timing report. It would pass an average in microseconds to the silent debug printer.
 void ProfReportHR(const char* name, s32 usec) { DebugPrint("hrprof: %7d usec avg for %s", usec, name); }
 
+// Unused stub for starting a profile. It claims no timing slot and the diagnostic is silent.
 void ProfBegin(const char* name) { DebugPrint("prof: out of profs for %s", name); }
 
+// Unused trace restart stub. It prints nothing and leaves trace state unchanged.
 void ProfRestartTrace(void) { DebugPrint("prof: restarting trace system!"); }
 
 // Clears the slots and callbacks, takes a first time reading, adds ProfUpdate as a background task and clears the
@@ -134,6 +139,7 @@ void ProfPrintLine(const char* indent, int width, const char* name, const char* 
     DebugPrint("  %s%-*.*s  %32.32s %10.2f%%*", indent, width, width, name, label, pct);
 }
 
+// Unused name lookup. Negative indices give the string "Not Profiled" and all other indices give a null pointer.
 const char* ProfGetName(int index) { return index < 0 ? "Not Profiled" : 0; }
 
 // Clears every slot's used flag and 10 counters, the total time, the frame and tick counters and four more counters,
@@ -179,12 +185,16 @@ void ResetProf(void) {
     ActivateProfTraces();
 }
 
+// Reads the millisecond clock. Race teardown and the render counter's zero case both discard the result.
 u32 ProfGetMilliseconds(void) { return GetMilliseconds(); }
 
+// Empty draw callback for profiler mode 8, which the game never selects.
 void ProfModeDraw(void) {}
 
+// The unselected profiler mode would leave every key unhandled.
 int ProfModeKey(int) { return 0; }
 
+// Empty profiling hook on allocation and on frees that pass the initial null check.
 void ProfOnMemOp(void) {}
 
 // Adds the microseconds since the last call to the total time.

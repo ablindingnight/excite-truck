@@ -248,6 +248,7 @@ PMesh* LoadPMesh(const char* name) {
     return m;
 }
 
+// Drops the shape's mesh reference. The separate track cleanup has no track.msh to release in the shipped game.
 void ReleasePMesh(PMesh* mesh) { ReleaseResource(mesh); }
 
 // Wireframe of the mesh's front faces.

@@ -90,13 +90,17 @@ f32 gMenuMusicBaseVolume;
 u8 gMenuMusicVolumeSaved;
 
 
+// Unused E3 kiosk path. Accepting a track would stop the game here before it looks up the track.
 inline void KioskLoadLog(void) { GamePanic("MenuShowKioskLoadIntoGame!"); }
 
 // A scrolling menu art widget that owns its image ("extruck.art").
 class MenuArt : public UICustomControl {
 public:
+    // Requests extruck.art for the kiosk menu and gets the ugly_x.art fallback in the shipped game.
     MenuArt(void) { image = gArtGet("extruck.art"); }
+    // Drops the kiosk menu's reference to the fallback art when the dialog returns.
     virtual ~MenuArt(void) { gArtForget(image); }
+    // Would restart the logo scroll at zero. The shipped kiosk layout lacks the excite_truck control.
     virtual void Enter(void) { scroll = 0.0f; }
     // Advances the kiosk logo by 50 units per second until the scroll
     // offset exceeds 370, then by 200 while it stays above that mark.
@@ -130,7 +134,9 @@ public:
 // Waits on a controller channel (or card) while a warning is shown, then counts down before closing.
 class PadWait : public UICustomControl {
 public:
+    // Saves the last key's controller channel so the warning can wait for its Nunchuk to be unplugged.
     PadWait(s32 channel) { chan = channel; }
+    // The temporary Nunchuk warning control needs no special cleanup when its dialog closes.
     virtual ~PadWait(void) {}
     // Samples the Nunchuk and sets a two-second timer. Countdown starts after removal and Enter can end it early.
     virtual void Enter(void) {
@@ -195,10 +201,15 @@ char gKioskVersionText[0x40];  // version text buffer
 // A read-only menu value: shows the string-table name of the int it points at; Prev/Next do nothing.
 class ValueLabel : public MenuWidget {
 public:
+    // Keeps a pointer to the global warning object's index for a label that no menu binds.
     ValueLabel(int* value) { this->value = value; }
+    // The global label has no cleanup of its own and leaves the enclosing object's index alone.
     virtual ~ValueLabel(void) {}
+    // Would return the controller layout name at the stored index. No menu uses this label.
     virtual const char* Current(void) { return GetControllerConfigName(*value); }
+    // The unbound controller label would leave the index unchanged on a previous choice request.
     virtual void Prev(void) {}
+    // The unbound controller label would ignore a request to advance to the next configuration.
     virtual void Next(void) {}
 
     int* value;  // offset 0x10
@@ -207,6 +218,7 @@ public:
 // A static 0x28-byte record: an int and a ValueLabel showing it. Only the label is constructed (by __sinit); the
 // rest stays zero.
 struct PopWarnValue {
+    // Connects the global warning label to its own index, although no menu binds the label.
     PopWarnValue(void) : label(&index) {}
 
     int index;         // offset 0x0
@@ -240,6 +252,7 @@ int RunKioskMenu(void) {
 }
 
 
+// The unused E3 menu fades would scale the saved music volume and write the result to the music player.
 void SetMenuMusicScale(f32 scale) { SetMusicPlayerVolume(scale * gMenuMusicBaseVolume); }
 
 
@@ -255,6 +268,7 @@ public:
         start = GetMilliseconds();
         kind = 1;
     }
+    // The unused timed dialogs would destroy their local timers without special cleanup.
     virtual ~MenuTimer(void) {}
     // Black overlay fading out over the first and in over the last 500 ms.
     virtual void Draw(void) {
@@ -355,6 +369,7 @@ public:
 // The wrist strap notice: leaves by itself after 15 s, or on any key after 1.5 s.
 class StrapScreen : public UICustomControl {
 public:
+    // The unused wrist strap dialog's local control has an empty destructor.
     virtual ~StrapScreen(void) {}
     // The wrist strap notice starts its timer and hides the 4:3 art in
     // widescreen mode or the wide art in 4:3 mode.
@@ -403,12 +418,16 @@ void ShowBootLogoLayout(const char* lyt) {
 // Never called (stripped from the game); kept because the game has their strings.
 void ShowLegal(void) { ShowBootLogoLayout("dd_legal.lyt"); }
 
+// Unused wrapper for showing the demo controls layout with a 2.5-second timer.
 void ShowDemoControls(void) { ShowBootLogoLayout("democtl.lyt"); }
 
+// The unused E3 attract loop would start its timed logo sequence with the Nintendo layout.
 void ShowNintendoLogo(void) { ShowBootLogoLayout("LogoNint.lyt"); }
 
+// The unused E3 attract loop would show the Monster logo between the Nintendo and Dolby layouts.
 void ShowMonsterLogo(void) { ShowBootLogoLayout("LogoMnst.lyt"); }
 
+// The unused E3 attract loop would show the timed Dolby logo just before its kiosk menu.
 void ShowDolbyLogo(void) { ShowBootLogoLayout("LogoDlby.lyt"); }
 
 // Sets the colour the next DrawText call uses.
@@ -617,6 +636,7 @@ void ShowWiiConfig(int type) {
     ShowBootLogoLayout(lyt);
 }
 
+// Returns zero so polling alone does not close the car, cup or event selection dialog.
 int PollFrontEndSelectionMenu(int* item) { return 0; }
 
 class LocString;
@@ -751,8 +771,10 @@ int ShowTechDemo(void) {
     return UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
+// Unused request for a timed home.lyt dialog. That layout is absent from the shipped resources.
 void ShowHome(void) { ShowBootLogoLayout("home.lyt"); }
 
+// The unused multiplayer menu would ask for more controllers if the first two are not both connected.
 void ShowNeedControllers(void) { ShowOkDialog("", "Please plug in more controllers for Multi-Player"); }
 
 // Needs two controllers: if AreFirstTwoControllersConnected() fails it shows the "Please plug in more controllers for
@@ -785,6 +807,7 @@ const ModeEntry gMainMenuModes[5] = {
     {0, 0, 0},
 };
 
+// Reports the flag set across the front end. IdentGetSlotName calls this but ignores the result.
 int IsCareerModeActive(void) { return gCareerModeActive; }
 
 // The "kiosk.lyt" on the disc has no group 1: its "Splash:PRESS_2_TO_START" line is in group 0x1F.
@@ -818,6 +841,7 @@ int UpdateMultiplayerOption(int*) {
     return 0;
 }
 
+// Saves the main menu's selected row on close for reuse when the same profile returns.
 void SaveMainMenuIndex(struct Window*) { gMainMenuIndex = UIGetMenuIndex(); }
 
 // When the career difficulty menu opens: selects gCareerDifficultyIndex, first reset (1 in gMainMenuMode 2, 2 in mode
@@ -862,6 +886,7 @@ void SetupCareerDifficultyMenu(void) {
     }
 }
 
+// Remembers the selected career difficulty row when the dialog closes, even on Back.
 void StoreCareerDifficultyChoice(struct Window*) { gCareerDifficultyIndex = UIGetMenuIndex(); }
 
 // Career difficulty menu.
@@ -909,6 +934,7 @@ void SetupChallengeDifficultyMenu(void) {
     }
 }
 
+// Saves the challenge menu row on close so the next visit in the same mode restores the selection.
 void SaveChallengeDifficulty(struct Window*) { gChallengeDifficultyIndex = UIGetMenuIndex(); }
 
 s32 gMainMenuLastSlot = -1;
@@ -935,6 +961,7 @@ public:
         s32 id;  // offset 0x0
         u8 on;   // offset 0x4
     };
+    // The main menu's list of group visibility settings uses inline storage and needs no special cleanup.
     virtual ~ModeList(void) {}
     // Shows or hides each listed menu group according to its saved flag
     // when the custom control opens.

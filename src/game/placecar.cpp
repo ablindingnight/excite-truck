@@ -119,6 +119,7 @@ void PlaceCarAlongLine(CarPlace* placement, CenterLine* follower, int fromStart,
     CalculateCarPositionAndDirection(placement, &p, side, angle);
 }
 
+// Supplies the car length for grid spacing. The first row starts half that length back.
 f32 GetLeagueCarLength(void) { return GetLeague(-1)->carLen; }
 
 

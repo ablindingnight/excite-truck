@@ -69,6 +69,7 @@ struct ActionPrompt {
 
 struct PromptTimes {
     u8 visible;  // offset 0x0
+    // Returns replay milliseconds since the prompt animation's last start or adjusted start time.
     s32 SinceShown(s32 now) const { return now - shown; }
     s32 shown;   // offset 0x4
     s32 touched; // offset 0x8
@@ -149,6 +150,7 @@ void ToggleBlimpCamFlag(u32 bit) {
     SetBlimpCamFlags(flags & bit ? flags & ~bit : flags | bit);
 }
 
+// Tests the single-player mirror flag (mask 2) to swap left and right in replay controls and camera labels.
 int IsMirrorMode(void) { return (GetWorldRaceOpts()->flags >> 1) & 1; }
 
 
@@ -372,6 +374,7 @@ int ReplayActionBypassesPrompts(int action) {
 // Not referenced in the final game; kept for their strings.
 static void DrawContinuePrompt(void) { DebugPrint("Press START to continue"); }
 
+// Unused replay divergence warning. Its debug message would produce no output.
 static void WarnDiverged(void) { DebugPrint("Replay has diverged!"); }
 
 // Developer tool (key 'T' during a replay): replays with the elapsed time and the A and B clip points on screen.
@@ -862,8 +865,10 @@ void RunReplay(void) {
     gReplayRequests[1] = selection == 2;
 }
 
+// Runs one post-race replay session, leaving the game loop to repeat it if requested.
 void ReplayRun(void) { RunReplay(); }
 
+// Reports whether the replay screen is open, including setup and cleanup around control playback.
 int IsReplayScreenActive(void) { return gReplayScreenActive; }
 
 // True once after the replay screen closes with menu selection 1.

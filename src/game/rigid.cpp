@@ -399,6 +399,7 @@ void RigidBody::UpdateCell(void) {
     }
 }
 
+// The unused physics packet reader would copy each packed velocity into a local vector before interpolation.
 void copy_replay_velocity_bytes(void* dst, const void* src, int n) { CopyBytesForward((u8*)dst, (const u8*)src, n); }
 
 // Clears the impulse count and applies the volume's part of the packets; the velocity is the blend of the two
@@ -438,6 +439,7 @@ void AllocExternalImpulseTable(int n) {
     gExternalImpulses = new ("ext_imp_tab") ImpRec[n];
 }
 
+// Leaves the 512 impulse records for the collision code to fill as it takes slots from the table.
 ImpRec::ImpRec(void) {}
 
 // Zeros the external impulse count and capacity and deletes the array without clearing its pointer.

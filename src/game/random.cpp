@@ -34,6 +34,7 @@ void ResetAllRandomGenerators(void) {
     }
 }
 
+// Unused shutdown hook for the seven static generators. The shipped front end never returns to cleanup.
 void RandomEnd(void) {}
 
 // Seeds generator index with the fixed pair 23234, 17371.

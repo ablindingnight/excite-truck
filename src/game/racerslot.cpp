@@ -185,4 +185,5 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
     return 1;
 }
 
+// Reports the view's crash camera flag, which can be set in split screen even when the orbit camera does not run.
 int IsCameraRacerSlotActive(int i) { return gCameraRacerSlots[i].active; }

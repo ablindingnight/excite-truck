@@ -43,4 +43,5 @@ void LoadAllPreloaders(void) {
     gPreloadersLoaded = 1;
 }
 
+// Clears the loaded flag at ground teardown. Nothing reads it and the preloader list stays linked.
 void ResetPreloaders(void) { gPreloadersLoaded = 0; }

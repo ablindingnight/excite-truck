@@ -36,6 +36,8 @@ s32 CheckIfScoreIsBest(int i, int level, u8* best) {
     return gRecords->GetScore(i, level, best);
 }
 
+// Returns the score display flag, which stays clear and keeps the racing overlay's score panel hidden.
 int IsScoreShown(void) { return gShowScore; }
 
+// The unused panel would read the view's score at levels 0 and 1. Ties for highest among eight count as best.
 s32 RecordsGetScore(int i, int level, u8* best) { return CheckIfScoreIsBest(i, level, best); }

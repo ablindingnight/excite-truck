@@ -84,6 +84,7 @@ PSys::PSys(int nPart, int nStick, int nAnchor, int nLink) {
     org.z = 0.0f;
 }
 
+// Frees the single byte array shared by the particle data and constraints.
 PSys::~PSys(void) { delete[] mem; }
 
 // Adds the supplied vector to the destination in place.
@@ -267,8 +268,10 @@ void PSys::Step(void) {
     ResetAccel();
 }
 
+// Empty race setup hook. Each particle system allocates its own storage when constructed.
 void PSysBegin(void) {}
 
+// Empty race shutdown hook. Individual owners release their particle systems separately.
 void PSysEnd(void) {}
 
 // Creates a particle system with the requested particle, stick and anchor capacities and no link capacity.
@@ -281,6 +284,7 @@ PSysObj* CreatePSysObjFromDesc(const PSysDesc* desc) {
     return new ("ppsys") PSysObj(desc->nVerts, desc->nEdges, desc->nPins, desc->nLinks);
 }
 
+// Deletes one particle system object, releasing its particle and constraint storage through the base destructor.
 void DeletePSysObj(PSysObj* sys) { delete sys; }
 
 // SetupPanel uses this to add particles, connect edges and pin vertices to matrices.

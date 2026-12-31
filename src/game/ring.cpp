@@ -38,6 +38,7 @@ struct MechaSimpleArray : SimpleArray<T> {
         bufCount = 0;
         buf = 0;
     }
+    // Releases any array storage still owned at destruction, including the elements in the reserved slots.
     ~MechaSimpleArray(void) { Free(); }
     // Releases the owned array and clears its count, data pointer and
     // capacity before reuse or destruction.
@@ -66,7 +67,9 @@ struct MechaSimpleArray : SimpleArray<T> {
 };
 
 struct RingType {
+    // Marks a new ring type as unloaded so the model search can safely reuse its slot.
     RingType(void) { loaded = 0; }
+    // Unloads the ring model if the type still holds it when its array is destroyed.
     ~RingType(void) { Unload(); }
     // Unloads the model and clears loaded only when the ring type is marked as loaded.
     void Unload(void) {
@@ -84,7 +87,9 @@ struct RingType {
 };
 
 struct Ring {
+    // Starts each reserved ring slot invalid until loading finds a frame and a matching radius.
     Ring(void) { valid = 0; }
+    // Clears the ring's validity flag on destruction, leaving its shared model to the ring type.
     ~Ring(void) { valid = 0; }
     u8 valid;        // offset 0x0
     s32 radius;      // offset 0x4
@@ -106,6 +111,7 @@ struct Ring {
             fadeTime = gPhysicsTime;
         }
     }
+    // Allows a hit while the ring is active and unpassed, excluding passed rings still on screen.
     int Live(void) { return active && !passed; }
     int Check(CarBody* rec);
     // Clears active and passed, sets passTime to -1 and sets fadeTime to -100.
@@ -122,7 +128,9 @@ struct Ring {
 };
 
 struct RingSet {
+    // Starts a reserved ring set invalid until the loader accepts a named set.
     RingSet(void) { valid = 0; }
+    // Invalidates the set on destruction. Its rings belong to a separate array.
     ~RingSet(void) { valid = 0; }
     void Load(ValueNode* node);
     void Enable(void);
@@ -163,6 +171,7 @@ inline void RingType::Make(int i) {
     }
 }
 
+// Matches the exact model radius (6, 9 or 12 on disc) before the hit test can add one.
 inline int RingType::Fits(const Ring* ring) { return radius == ring->radius; }
 
 // The index of the first ring type that fits the ring, or -1.

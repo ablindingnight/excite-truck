@@ -191,6 +191,7 @@ struct ArenaTimer {
     void Reset(void);
     f32 Get(void);
     void Draw(class ILayout* layout) const;
+    // Tests for zero or negative time before this step can subtract another frame from the countdown.
     int Expired(void) { return t <= 0.0f; }
     f32 t;      // offset 0x0
     f32 limit;  // offset 0x4
@@ -200,6 +201,7 @@ struct ArenaTimer {
 
 // A value table this unit owns and releases (FreeValueTable) when it goes; not tableref.h's TableRef.
 struct OwnedTable {
+    // Releases the arena's obstacle definition table when the owning member is destroyed.
     ~OwnedTable(void) { FreeValueTable(t); }
     ValueTable* t;
 };
@@ -260,6 +262,7 @@ public:
 
 struct PlayerData {
     PlayerData(int i);
+    // Reads the current profile slot during player data teardown and discards the result.
     ~PlayerData(void) { IdentGetCurrentSlot(); }
     // Zeros the player's score and clears the stuck flag and timer.
     void Reset(void) {
@@ -289,9 +292,12 @@ class RingResults : public ChallengeResults {
 public:
     void Open(void);
     RingResults(void);
+    // Releases any results layout and sounds that remain after the ring challenge overlays close.
     ~RingResults(void) { Unload(); }
     void Update(int score, int rings, int bonus);
+    // Names the finish animation's ring_score text field, which shows the ring points before the time bonus.
     static const char* ScoreKey(void) { return "ring_score"; }
+    // Supplies the animation filename used to build the ring challenge finish screen.
     static const char* FinishFile(void) { return "a_ring_finish.val"; }
     void Load(void);
 };
@@ -585,6 +591,7 @@ inline int Arena::CountRingSets(void) {
     return n;
 }
 
+// Saves the event's time_limit in seconds, or 120 if absent, for the next reset of the countdown.
 inline void ArenaTimer::Set(f32 t) { limit = t; }
 
 // Reads the time limit, loads every object file, counts the ring sets and builds the per-set stats.
@@ -625,6 +632,7 @@ inline void Arena::Setup(void) {
     }
 }
 
+// Sets the time limit and loads object files, then gives the ring variants of each set number one shared record.
 inline void Arena::Init(void) { Setup(); }
 
 // Makes a record for each car of the race, sets up the rings and the arena, and loads the pre-race sound
@@ -646,6 +654,7 @@ inline RingChalMaster::RingChalMaster(const RaceSetup* race) {
     prerace_sound_started = 0;
 }
 
+// Creates the freestyle event's ring challenge master with one player record per car.
 GameMode* CreateRingChalMaster(const RaceSetup* race) { return new ("ringchalmaster") RingChalMaster(race); }
 
 // Counts the set's objects of type 0.
@@ -1070,8 +1079,10 @@ inline void Arena::Deactivate(int i) {
     ClearGems();
 }
 
+// Restores the full configured time to the ring challenge countdown on arena reset.
 inline void ArenaTimer::Reset(void) { t = limit; }
 
+// Returns the challenge-wide active flag for any car. It clears after the finish score and time are recorded.
 inline int RingChalMaster::IsCarActive(int car) const { return active; }
 
 // Fills the standings with each player's score, place 1 and status 0, and marks them as a ring challenge.
@@ -1157,6 +1168,7 @@ inline int RingChalMaster::DrawIntro(int view) {
     return 1;
 }
 
+// Supplies the 7.75-second ring intro used for normal start timing and the checks for stuck cars and arena updates.
 inline f32 RingChalMaster::GetIntroTime(void) { return 7.75f; }
 
 // Adds "a_ring_finish.val" to the layout as finish_animation, bound to the four result events, the text buffers and
