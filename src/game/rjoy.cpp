@@ -35,24 +35,38 @@ u8 WPADGetRadioSensitivity(s32 chan);
 
 // One remote socket: 0x638 bytes.
 struct Remote {
+    // Set on a good KPADRead, cleared once present is 0.
     u8 connected;   // offset 0x0
     u8 pad1[3];
     JoyStatus status;  // offset 0x4
     s32 histPos;    // offset 0x68
+    // -atan2(acc.x, -acc.y) from the accelerometer, radians.
     f32 angle;      // offset 0x6C
+    // The last 16 angles, clamped to -30..15 degrees; never read.
     f32 hist[16];   // offset 0x70
+    // Strength, 0 to 0xFFFF; UpdateRumbleMotor switches the motor to average it.
     u16 rumble;     // offset 0xB0
     u8 padB2[2];
+    // Accumulates rumble each frame: the motor is on when it passes 0x8000.
     s32 pwm;        // offset 0xB4
+    // Start of the rumble stretch (ms): strong rumble 5 s past it turns the motor off.
     s32 lastOn;     // offset 0xB8
+    // Last time (ms) rumble was 0x5000 or more; 1 s below that starts a new stretch.
     s32 lastOff;    // offset 0xBC
+    // Despite the name, when the reset combo was last not held (ms); 1 s held resets.
     s32 lastHome;   // offset 0xC0
+    // From the WPAD connect callback (HandleWpadConnect).
     u8 present;     // offset 0xC4
+    // Set while HOME is held, so one press asks for the menu once.
     u8 home;        // offset 0xC5
     u8 padC6[2];
+    // KPADRead fills only [0]; the HOME menu is given the pointer.
     KPADStatus kpad[10];  // offset 0xC8
+    // WPADGetInfoAsync result, asked about every 10 s (lastInfo), one channel at a time.
     WPADInfo info;  // offset 0x618
+    // WPADGetRadioSensitivity; spu.cpp streams to the speaker only above 0x55.
     u8 sens;        // offset 0x630
+    // Set while a WPADGetInfoAsync is out.
     u8 infoBusy;    // offset 0x631
     u8 pad632[2];
     s32 lastInfo;   // offset 0x634

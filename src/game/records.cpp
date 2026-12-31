@@ -7,6 +7,7 @@
 
 struct Records {
     u8 pad0[0x1514];
+    // Unused (gRecords stays null): 8 scores per level.
     s32 score[1][8];  // offset 0x1514
     s32 GetScore(int i, int level, u8* best);
 };

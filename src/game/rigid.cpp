@@ -35,10 +35,15 @@ class RigidBody;
 struct ImpRec {
     ImpRec(void);
     CollShape* obj;  // offset 0x0: the pushing shape (notified through its slot 0x24)
+    // The shape hit, or null; Update merges impulses that share it.
     void* by;    // offset 0x4
+    // The impulse times its weight; NotifyAll divides it by the total weight.
     RVec3 v;     // offset 0x8
+    // Push's at2 when given, else the point the impulse acts at.
     RVec3 at;    // offset 0x14
+    // A surface id (ball.cpp sends 1001).
     int kind;    // offset 0x20
+    // The other body in a contact (a CarBody when kind is kSurfaceCar).
     void* c;     // offset 0x24
 };
 

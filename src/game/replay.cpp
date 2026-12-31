@@ -61,17 +61,22 @@ enum ReplayAction {
     kReplayPause = 0x15             // Replay:PAUSE, pause or resume
 };
 struct ActionPrompt {
+    // A kReplay* code; the prompt shows when gReplayActionList has it.
     s32 action;         // offset 0x0
     const char* glyph;  // offset 0x4
+    // The localized text, filled in by LabelInit the first time DrawReplayPrompts has a layout.
     const char* label;  // offset 0x8
 };
 
 
 struct PromptTimes {
+    // Set by RunReplay, never read.
     u8 visible;  // offset 0x0
     // Returns replay milliseconds since the prompt animation's last start or adjusted start time.
     s32 SinceShown(s32 now) const { return now - shown; }
+    // Replay clock time the prompts' latest 600 ms slide, in or out, began.
     s32 shown;   // offset 0x4
+    // Replay clock time of the last key press; the prompts stay 3 s after it.
     s32 touched; // offset 0x8
 };
 
@@ -81,7 +86,9 @@ struct ReplayClock {
         last = GetMilliseconds();
         time = 0;
     }
+    // GetMilliseconds at the last frame.
     s32 last;  // offset 0x0
+    // Milliseconds since the replay screen started, not counting time in the HOME menu.
     s32 time;  // offset 0x4
 };
 

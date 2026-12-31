@@ -146,6 +146,7 @@ public:
     void Results(RaceResult* r, int n);
     void Final(RaceResult* r, int n);
     void Bonus(int place);
+    // Set to 0 by the constructor, never read.
     s32 x0;
 };
 
@@ -164,6 +165,7 @@ static s32 sRaceOrder[kRaceCarSlots];
 static u8 sRaceScratch[4][0x10];
 
 struct Leaders {
+    // idx[0..n-1] are the finished results tied for the most points, best (-1 until one is found).
     s32 n;
     s32 idx[kRaceCarSlots];
     s32 best;

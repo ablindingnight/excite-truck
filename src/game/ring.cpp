@@ -81,8 +81,10 @@ struct RingType {
     void Make(int i);
     int Fits(const struct Ring* ring);
     u8 loaded;      // offset 0x0
+    // freestyle_ring_<radius>.mod in radius score mode, else stunt_ring_<radius>.mod.
     char name[30];  // offset 0x1
     s32 model;      // offset 0x20
+    // Also the number in the model's file name; 1 to 99.
     s32 radius;     // offset 0x24
 };
 
@@ -92,8 +94,10 @@ struct Ring {
     // Clears the ring's validity flag on destruction, leaving its shared model to the ring type.
     ~Ring(void) { valid = 0; }
     u8 valid;        // offset 0x0
+    // The "ring" node's radius: the pass distance (1 more in radius score mode).
     s32 radius;      // offset 0x4
     RingType* type;  // offset 0x8
+    // The "ring" node's "frame64".
     ValMatrix frame;  // offset 0xC
     void Load(ValueNode* node);
     int FindType(void);
@@ -121,9 +125,12 @@ struct Ring {
         passTime = -1.0f;
         fadeTime = -100.0f;
     }
+    // Shown: set by Start, cleared by Stop or 0.5 s after the ring is passed.
     u8 active;       // offset 0x3C
     u8 passed;       // offset 0x3D
+    // gPhysicsTime when passed, -1 before.
     f32 passTime;    // offset 0x40
+    // When it last appeared or went (-100 at first): it scales and fades over 0.25 s.
     f32 fadeTime;    // offset 0x44
 };
 
@@ -136,9 +143,12 @@ struct RingSet {
     void Enable(void);
     void Disable(void);
     u8 valid;       // offset 0x0
+    // The "ring_set" node's "name", which the set is looked up by.
     char name[30];  // offset 0x1
+    // The set's rings are gRings[first] to gRings[first + count - 1].
     s32 first;      // offset 0x20
     s32 count;      // offset 0x24
+    // Set by Enable, cleared by Disable; never read.
     u8 enabled;     // offset 0x28
 };
 

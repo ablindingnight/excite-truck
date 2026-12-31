@@ -73,14 +73,17 @@ inline void ReportNandFailure(const char* what, s32 err);
     }
 
 struct Writer {
+    // A NandWriterState.
     s32 state;         // offset 0x0
     u32 len;           // offset 0x4
     const void* buf;   // offset 0x8
     char name[0x100];  // offset 0xC
     NANDFileInfo file;  // offset 0x10C
     NANDCommandBlock block;  // offset 0x198
+    // Set by SetWriteResult when the async call ends, with its return in result.
     u8 done;           // offset 0x250
     s32 result;        // offset 0x254
+    // The NAND error Fail saved; HandleMemcardAsyncError shows some, then clears it.
     s32 err;           // offset 0x258
 
     // Copies the file name and keeps the caller's buffer pointer. Each
@@ -240,8 +243,10 @@ struct SaveTask {
         state = kSaveFailed;
     }
 
+    // A SaveTaskState.
     s32 state;          // offset 0x0
     Writer w;           // offset 0x4
+    // The banner.bin data from LoadBanner, released when the save ends.
     void* banner;       // offset 0x260
     s32 bannerSize;     // offset 0x264
     const void* data;   // offset 0x268

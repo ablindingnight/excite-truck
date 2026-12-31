@@ -116,12 +116,17 @@ struct ObjInfo {
             xlo = 0;
         }
     }
+    // The dyno's "model", for type 1 only; -1 otherwise.
     s32 model;      // offset 0x0
+    // Type 0 only: the shadow entry CreateShadows makes from xlo.
     Shadow* obj;      // offset 0x4
+    // The dyno's "xlo_info" node.
     ValueNode* xlo;  // offset 0x8
+    // 0 has xlo_info, 1 draws model, 3 until loaded; 2 (teleport) is never set here.
     s32 type;       // offset 0xC
     u8 loaded;      // offset 0x10
     u8 pad11[3];
+    // The "object" node's "unfloat_frame64".
     ValMatrix mtx;  // offset 0x14
 };
 
@@ -173,16 +178,23 @@ struct ObjSet {
         }
     }
     u8 loaded;                   // offset 0x8
+    // Set by ActivateObjSet; once cleared, the set's models fade out over 0.25 s.
     u8 active;                   // offset 0x9
     u8 padA[2];
+    // gPhysicsTime when it was last activated or deactivated; -100 after Reset.
     f32 time;                    // offset 0xC
+    // Index in teles (the set's teleport nodes, in order) of the current one.
     s32 teleport_index;  // offset 0x10
 };
 
 struct SetStat {
+    // Set when the set closed with a ring hit; only then do its points count.
     u8 done;      // offset 0x0
+    // The set's points (stars: 5, 10 or 15), -1 until the set comes up; not a best.
     s32 best;     // offset 0x4
+    // Time() when the set closed, -100 before.
     f32 time;     // offset 0x8
+    // The seconds left while the set was live; never read.
     f32 score;    // offset 0xC
 };
 
@@ -193,7 +205,9 @@ struct ArenaTimer {
     void Draw(class ILayout* layout) const;
     // Tests for zero or negative time before this step can subtract another frame from the countdown.
     int Expired(void) { return t <= 0.0f; }
+    // Seconds left; Tally counts it down after the green flag.
     f32 t;      // offset 0x0
+    // The event's "time_limit", else 120 seconds.
     f32 limit;  // offset 0x4
 };
 
@@ -233,24 +247,39 @@ public:
     void Deactivate(int i);
     void DrawModels(void);
     ArenaTimer timer;              // offset 0x8
+    // Never set or read.
     s32 f10;                       // offset 0x10
+    // race.res/obstacle.val, where the object files' dynos are looked up.
     OwnedTable dynos;                // offset 0x14
+    // One per child of each "object_file_<n>" table of the event.
     DynamicSimpleArray<ObjSet>* sets;          // offset 0x18
     DynamicSimpleArray<SetStat>* stats;        // offset 0x1C
+    // mapgems.art, for the track map marker.
     gArtSet* art;                     // offset 0x20
+    // The track map marker of the current ring set, -1 when none.
     s32 map_marker;                       // offset 0x24
+    // Runs 0 to 1.75 s and wraps; the current set's star pulses over its first 0.75 s.
     f32 star_pulse_time;                       // offset 0x28
+    // Indexes sets and stats, and names the ring sets (set_<curSet>_5 and so on).
     s32 curSet;                    // offset 0x2C
     s32 total_score;                       // offset 0x30
+    // The total shown, which Tally counts up to total_score.
     s32 display_score;                       // offset 0x34
     s32 nSets;                     // offset 0x38
+    // The number of object sets (it counts files only while Setup loads them).
     s32 nFiles;                    // offset 0x3C
+    // GetDifficultyLevel(); when not 0, Reset starts at difficulty 2.
     s32 initial_difficulty;                       // offset 0x40
+    // Picks the set_<n>_5, _10 or _15 rings (0 to 2); up on a hit, down on a miss.
     s32 difficulty;                // offset 0x44
+    // Set when the last set closes; a time-out sets only done.
     u8 complete;                        // offset 0x48
+    // Set when the last set closes or the time runs out.
     u8 done;                        // offset 0x49
+    // Cleared when a set closes, until none of the next set's rings counts as passed.
     u8 ringSetActive;              // offset 0x4A
     u8 pad4B;
+    // ringhit, cheerhit, longcheer (10 or 15 points), rctally, missflag, levelup and rcfail .sfx.
     GameSound* sRingHit;              // offset 0x4C
     GameSound* sCheerHit;             // offset 0x50
     GameSound* sLongCheer;            // offset 0x54
@@ -281,10 +310,12 @@ struct PlayerData {
     }
     int Stuck(void);
     struct CarBody* Car(void);
+    // The shown total (arena.display_score), which the results report.
     s32 score;  // offset 0x0
     s32 index;  // offset 0x4
     u8 stuck;      // offset 0x8
     u8 pad9[3];
+    // Seconds stuck; past 2, TeleCheck asks for a respawn.
     f32 stuck_time;     // offset 0xC
 };
 
@@ -341,10 +372,14 @@ public:
     void DrawRings(void) const;
     FixedSimpleArray<PlayerData*, 8> players;  // offset 0x4
     Arena arena;              // offset 0x30
+    // The freestyle.val overlay, loaded by LoadOverlays.
     ILayout* layout;          // offset 0x98
+    // 1 until the arena's end has been recorded; IsCarActive returns it.
     u8 active;                   // offset 0x9C
     u8 pad9D[3];
+    // gPhysicsTime when the arena was first seen done, -100 before.
     f32 finish_time;                  // offset 0xA0
+    // chal_prerace.sfx: 6.75 s before the green flag, with one player and no tutorial or replay.
     GameSound* sPreRace;         // offset 0xA4
     u8 prerace_sound_started;                   // offset 0xA8
     u8 padA9[3];

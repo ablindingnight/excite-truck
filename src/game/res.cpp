@@ -1195,6 +1195,7 @@ void DeleteAsyncResourceSet(AsyncResourceSet* resource_set) { delete resource_se
 struct QueueNode {
     QueueNode* link;          // offset 0x0 (pool lists)
     QueueNode* next;          // offset 0x4 (pending list)
+    // How many Adds asked for this name; passed on to the loaded set.
     s32 refs;                 // offset 0x8
     char name[0x40];          // offset 0xC
     AsyncResourceSet* async;  // offset 0x4C
@@ -1281,6 +1282,7 @@ struct NodeList {
     QueueNode* First(void) { return head; }
 
     QueueNode* head;   // offset 0x0
+    // The last node's next field, or head when the list is empty.
     QueueNode** tail;  // offset 0x4
 };
 
@@ -1502,6 +1504,7 @@ public:
     NodePool pool;           // offset 0x8
     QueueNode storage[32];   // offset 0x18
     NodeList pending;        // offset 0xA18
+    // Set while Process runs, so it cannot re-enter.
     u8 busy;                 // offset 0xA20
 };
 
@@ -1578,6 +1581,7 @@ void WaitForAsyncResourceSet(const char* name) {
 struct StreamSlot {
     u8* buf;             // offset 0x0
     AsyncResource* res;  // offset 0x4
+    // The stream offset of the data in buf.
     s32 pos;             // offset 0x8
     s32 state;           // offset 0xC (0 idle, 1 loading, 2 ready)
 };
@@ -1585,8 +1589,10 @@ struct StreamSlot {
 struct StreamBuf {
     // Returns the two slots for video shutdown and for animation refills that no shipped stream requests.
     StreamSlot* Slots(void) { return slots; }
+    // Bytes in each slot.
     s32 size;             // offset 0x0
     StreamSlot slots[2];  // offset 0x4
+    // The stream resource's length; pos is the read position in it.
     s32 total;            // offset 0x24
     s32 pos;              // offset 0x28
 };
