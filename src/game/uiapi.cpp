@@ -117,8 +117,11 @@ extern int gUIMode;
 
 // One button-sound slot with four voices for overlapping plays.
 struct UISoundSlot {
+    // The .sfx to load: a_press, a_back, a_error and so on (UIBegin passes mode 1); null leaves the slot silent.
     const char* bank;
+    // 0.8, or 0.48 for a_error and a_popup; times the effects volume at each play.
     float volume;
+    // Four copies of the sound; plays take them in turn (one counter for all slots).
     GameSound* voices[4];
 };
 extern UISoundSlot gUISounds[8];
@@ -364,7 +367,9 @@ public:
     virtual void Rect(int x, int y, int* left, int* top, int* right, int* bottom);
     virtual int Frames(void);
 
+    // The label, not copied: a "#" style's text or the widget name; drawn in style.
     const char* text;  // 0x4
+    // Text style index: the widget's flags.
     int style;         // 0x8
 };
 
@@ -377,6 +382,7 @@ public:
     virtual void DrawFrame(int x, int y, int frame);
     virtual void Rect(int x, int y, int* left, int* top, int* right, int* bottom);
     virtual int Frames(void);
+    // Unused: the stamp; no shipped widget makes an StpImage.
     gxStamp* value;  // 0x4
 };
 
@@ -400,8 +406,11 @@ public:
     virtual void DrawFrame(int x, int y, unsigned int frame);
     virtual void Rect(int x, int y, int* left, int* top, int* right, int* bottom);
     virtual int Frames(void);
+    // Unused: the canvas, or null if the resource is missing; no shipped widget makes a CvsImage.
     gxCanvas* value;  // 0x4
+    // Unused: the canvas height over the frame count, 0 without a canvas.
     s32 frameHeight;  // 0x8
+    // Unused: frames stacked in the canvas (2 for a radio button, 1 for a tab).
     s32 frameCount;   // 0xC
 };
 
@@ -509,6 +518,7 @@ public:
     }
     virtual void Prev(void) { value ^= 1; }
     virtual void Next(void) { value ^= 1; }
+    // 0 or 1, toggled by both arrows; it backs sDefaultMulti, a MutableChoice's list when its style has none.
     u32 value;  // offset 0x10
 };
 
@@ -551,6 +561,7 @@ public:
     virtual void Slot30(void);
     virtual void MoveTo(int x, int y);
 
+    // The custom handler this widget forwards every event to; its widget points back here.
     UICustomControl* handler;  // 0x244
     // Links the custom widget and handler to each other and copies position and size to the handler.
     UICustom(int x, int y, int dx, int dy, int kind, UICustomHandler* h) : UIWidget(x, y, x + dx, y + dy, kind) {
@@ -1507,6 +1518,7 @@ public:
     virtual ~UIYesNoHandler(void) {}
     virtual void Enter(void);
     virtual int Key(int key);
+    // Selects Yes (row 0) when the box opens if set, else No (row 1).
     u8 defaultYes;  // 0x18
 };
 

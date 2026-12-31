@@ -30,8 +30,11 @@
 extern char gUiAnimFileName[100];  // anim file for the next push (defined after sMenuEnd)
 
 struct UiAnimKey : TimedKey {
+    // Frame "alpha", else the key before's (1 for the first); EvalTrack lerps it into the UI context.
     f32 alpha;    // offset 0x4
+    // Frame "scale", else the key before's (1 for the first); lerped into the UI context's scale.
     f32 scale;    // offset 0x8
+    // Frame "offset" (x, y), else the key before's ((0, 0) for the first); lerped into the context's position.
     V2C p;   // offset 0xC
 };
 
@@ -53,15 +56,22 @@ struct UiAnimTrack {
     }
     void Apply(f32 time);  /* Per-track inline (UiAnimList::Apply EXACT) */
     s32 id;     // offset 0x0
+    // The "frame" keys in child order, from LoadTrack; null when the node has none.
     UiAnimKey* keys;  // offset 0x4
+    // Key count; 0 makes EvalTrack give an identity context.
     s32 n;      // offset 0x8
 };
 
 struct UiSpecial {
+    // The special's "name" (29 chars kept), looked up by StartSpecialUiAnime, Stop and the state query.
     char name[32];  // offset 0x0
+    // Keys from the special's own frames, under the parent anim's "anim_index"; starting one stops others on that id.
     UiAnimTrack track;    // offset 0x20
+    // "auto_end": go inactive once past the last key; otherwise it holds the last key until Stop.
     u8 autoEnd;     // offset 0x2C
+    // On from Start until Stop, another special on the same track, or auto_end; Apply runs only active ones.
     u8 active;      // offset 0x2D
+    // GetElapsedSeconds at Start; the track plays at the seconds since.
     f32 start;      // offset 0x30
 };
 
@@ -72,8 +82,10 @@ public:
     virtual f32 Length(void);
     virtual void Apply(f32 t);
 
+    // One track per "anim" node that has the list's key ("present" or "unpresent"), with its anim_index.
     UiAnimTrack* tracks;  // offset 0x4
     s32 n;          // offset 0x8
+    // The longest track's last key time; Apply plays every track at len * t (t 0 to 1).
     f32 len;        // offset 0xC
 };
 
@@ -88,16 +100,22 @@ public:
     void Stop(const char* name);
     int State(const char* name);
 
+    // One item per "special" child of every "anim" node, or null with none.
     UiSpecial* items;  // offset 0x4
     s32 n;           // offset 0x8
 };
 
 struct AnimState {
     u8 flags[33];         // offset 0x0 (0x1F: no opening time, 0x20: no closing time; see UiAnimeWindowCallback)
+    // 1 at push unless only gPendingUiAnimeNoParentMatch is set; picks present or unpresent and t's direction.
     u8 reverse;           // offset 0x21
+    // The state pushed after this one; PopAnimState walks the chain to unlink the current one.
     AnimState* next;      // offset 0x24
+    // The "present" anims, taken from the pending list at push; reverse decides if they play on open or close.
     UiAnimList* present;    // offset 0x28
+    // The "unpresent" anims, taken from the pending list at push; reverse decides if they play on close or open.
     UiAnimList* unpresent;  // offset 0x2C
+    // The pending specials at push; named ones start and stop on request, and active ones play on each window callback.
     UiSpecialList* special; // offset 0x30
 };
 

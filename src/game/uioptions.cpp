@@ -61,14 +61,23 @@ int AreSpecialIconsUnlocked(void);
 // The options values behind the universal page, with the values on entry.
 struct OptValues {
     OptValues(void) {}
+    // Display type from GetDisplayType; the "cvideo" list never changes it, so SetDisplayType never runs here.
     s32 aspect;     // offset 0x0
+    // The aspect on entry; always equal to aspect (each poll copies it).
     s32 aspectOld;  // offset 0x4
+    // Sound mode from GetSoundMode; nothing edits it (the "audio" row shows track), so it never changes.
     s32 audio;      // offset 0x8
+    // Copy of audio; always equal to it, so MixerSetSoundMode never runs here.
     s32 audioOld;   // offset 0xC
+    // Music volume 0 to 1 ("music_volume", 1 by default); applied every poll and saved on exit.
     f32 music;      // offset 0x10
+    // Effects volume 0 to 1 ("effects_volume", 1 by default); applied every poll and saved on exit.
     f32 sfx;        // offset 0x14
+    // Track music mode (default, random, customized) on the "audio" row; saved on exit only with MP3s.
     s32 track;      // offset 0x18
+    // Track mode on entry; Escape asks to confirm a change when MP3 tracks exist.
     s32 trackOld;   // offset 0x1C
+    // Icon set (normal or special 1) for the current identity, "icon_set" in slot + 0xC.
     s32 icon;       // offset 0x20
 };
 
@@ -117,10 +126,15 @@ public:
     virtual int HasNext(void) { return *value < count - 1; }
     virtual const char* Get(void) { return strs[*value]; }
 
+    // Unused: the labels (Display:STANDARD, Display:WIDESCREEN); only Get reads them, and nothing calls it.
     const char** strs;  // offset 0x18
+    // Unused: label count, 2; only Next, Prev and HasNext read it, and nothing reaches them.
     s32 count;          // offset 0x1C
+    // Unused: points at sCur.aspect, but only VideoList's own slots use it and nothing calls them.
     s32* value;         // offset 0x20
+    // Unused: uifnt_o.gtx, loaded and released but never drawn with (Draw is empty).
     GTextFont* font;         // offset 0x24
+    // Unused: set by Next and Prev, which nothing calls; never read.
     u8 dirty;           // offset 0x28
 };
 
@@ -153,8 +167,11 @@ public:
     virtual int HasNext(void) { return *value < count - 1; }
     virtual const char* Current(void) { return strs[*value]; }
 
+    // The labels up to the null; Current gives the selected one.
     const char** strs;  // offset 0x10
+    // Label count (3 for audio, 2 for icons); Next and Prev wrap at it.
     s32 count;          // offset 0x14
+    // The option it edits: sCur.icon for the "iconset" row; the sCur.audio list is on no row.
     s32* value;         // offset 0x18
 };
 
@@ -191,9 +208,13 @@ public:
     virtual void Set(s32 v) { *value = v; }
     virtual s32 Value(void) { return *value; }
 
+    // The three track music labels (default, random, customized); Current gives the selected one.
     const char** strs;  // offset 0x10
+    // Choices shown: TrackCaption sets 3 when the mode is per-event, else 2; Next and Prev wrap at it.
     s32 count;          // offset 0x14
+    // The full label count (3); never read.
     s32 total;          // offset 0x18
+    // Points at sCur.track: the arrows and TrackCaption's Set write it.
     s32* value;         // offset 0x1C
 };
 
@@ -241,8 +262,11 @@ public:
     }
     virtual int Armed(void) { return armed; }
 
+    // Only set to -1 at Enter; never read.
     s32 f18;   // offset 0x18
+    // Text state for Draw: 1 while armed, else 0.
     s32 sel;   // offset 0x1C
+    // Cursor on menu row 4: the Enter key then asks to erase, and the options poll shows the continue group.
     u8 armed;  // offset 0x20
 };
 
@@ -261,6 +285,7 @@ public:
     virtual void Draw(void) {}
     virtual int Key(int key) { return 0; }
 
+    // Text state for Draw: 1 while the cursor is on the caption's row, else 0; left as it was while Erase is armed.
     s32 sel;  // offset 0x18
 };
 
@@ -341,6 +366,7 @@ public:
         DrawText(*this, 0xC9, 0, 0, "UIOptions:ICONS", sel);
     }
 
+    // Only 0, so the icon row shows only once special icons are unlocked.
     u8 special;  // offset 0x1C
 };
 
@@ -402,8 +428,11 @@ public:
         DrawText(*this, 0xC9, 0, 0, "UIOptions:RACE_MUSIC", sel);
     }
 
+    // Text state for Draw: 4 without MP3 tracks, else 1 on row 2 and 0 elsewhere.
     s32 sel;              // offset 0x18
+    // The track music list: cut to 2 or 3 choices at Enter, forced to all off without MP3 tracks.
     ChoiceListVar* list;  // offset 0x1C
+    // HasMp3Tracks at the last update (1 at first); when tracks appear, the list goes back to the saved mode.
     u8 enabled;           // offset 0x20
 };
 
@@ -435,6 +464,7 @@ public:
         return 0;
     }
 
+    // IsCareerPathPassed(1) when built: shows the credits prompt and lets Page Up open the credits.
     bool unlocked;  // offset 0x18
 };
 

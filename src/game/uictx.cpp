@@ -20,12 +20,16 @@ public:
     static void* operator new(size_t size, const char* tag);
     static void operator delete(void* p);
 
+    // The context this node holds; the stack never frees it.
     UIContext* ctx;  // offset 0x0
+    // The node above this one; null on the top.
     cnode* next;     // offset 0x4
 };
 
 struct UIContextTracker {
+    // Bottom node of the context stack; GetNodeBelowTop walks up from it.
     cnode* head;  // offset 0x0
+    // Top node: GetTopUIContext's context; null when the stack is empty.
     cnode* top;   // offset 0x4
 };
 

@@ -301,7 +301,9 @@ public:
     f32 resultTime;            // offset 0xC
     // Set by the first SetResult; later results are ignored until Start.
     u8 resultSet;              // offset 0x10
+    // Per car: Query's Mph of place_<car>'s "speed" (20 or 0 shipped), else 0; read back for the AI grid speed.
     f32 startSpeed[kRaceCarSlots];  // offset 0x14
+    // One page per "desc<n>" key (2 to 4 in chal_eves.val), each queued as a popup at Start.
     FixedSimpleArray<HelpPage, 8> pages;  // offset 0x34
 };
 
@@ -402,22 +404,37 @@ public:
 
     void Collect(void);
 
+    // Lines to cross: Init adds 1 for an "end" child, and all 18 shipped challenges have one.
     s32 needed;      // offset 0x80
+    // Seconds allowed ("time_limit", 10 by default; 11.5 to 30 shipped); result 3 when time reaches it.
     f32 limit;       // offset 0x84
     u8 passed;       // offset 0x88: written, never read (IsPassed reads result)
+    // Seconds since IsDone; the first done update finishes the cars, and X and "continue" wait past 0.5.
     f32 resultsTime; // offset 0x8C
+    // Set by X on the results (after 0.5 s); the next update then goes back to the challenge list.
     u8 cont;         // offset 0x90
+    // Set with result 2 when the player car crashes (event 0); only FreestyleChallenge, never built, reads it.
     u8 crashed;      // offset 0x91
+    // Lines crossed this try; reaching needed passes (result 1) if the stunts are done, else fails it (4).
     s32 got;         // offset 0x94
+    // Seconds since Start, counted until done; the timer shows limit - time.
     f32 time;        // offset 0x98
+    // 1 at Start; each StuntChallenge update sets it to whether every listed stunt is done.
     u8 stuntsDone;   // offset 0x9C
+    // growcoin.mod, or -1 if it fails to load; never drawn: it only gates the pillar walls and sizes radius.
     s32 model;       // offset 0xA0
     u8 padA4[0xCC - 0xA4];
+    // Unused: pickup radius of a point token (5.5, then half growcoin.mod's largest side); every token is a line.
     f32 radius;      // offset 0xCC
+    // zonelite.tex, drawn on the pillar walls.
     s32 tex;         // offset 0xD0
+    // "pillar_color" (#ffffff00 by default, -1 if it does not parse): the pillar walls' color.
     u32 color;       // offset 0xD4
+    // "draw_pillars": draw an armed line as a light wall; only one shipped challenge sets it.
     u8 pillars;      // offset 0xD8
+    // levelup.sfx, played when a token is collected.
     GameSound* snd;      // offset 0xDC
+    // The goal tokens: Init adds one line token from the "end" child; Start places and arms them.
     FixedSimpleArray<TutorialToken, 16> tokens;  // offset 0xE0
 };
 
@@ -545,10 +562,15 @@ public:
         return 1;
     }
 
+    // Required stunts, one per "stunt" child (4 at most); with none, AllStunts counts them all done.
     FixedSimpleArray<StuntReq, 4> stunts;  // offset 0x570
+    // Stunts done this try; Notify stops counting once it reaches the list's count.
     s32 done;                   // offset 0x5AC
+    // "only_stunts" (10 of 18): all the stunts pass it; crossing the line first still fails it (4).
     u8 onlyStunts;              // offset 0x5B0
+    // Seconds the stunts have all been done; a pass is done only once this passes finishDelay.
     f32 stuntTime;              // offset 0x5B4
+    // "finish_delay", 1 s by default (2.5 in two challenges): how long a pass waits before it is done.
     f32 finishDelay;            // offset 0x5B8
 };
 
@@ -610,9 +632,13 @@ public:
     virtual int IsDone(void) const { return ended; }
     virtual int IsLeaving(void) { return ended; }
 
+    // Unused: set by event 5 at or over the threshold; IsPassed returns it.
     u8 passedScore;  // offset 0x56C
+    // Unused: set by event 5 or by running out of time; IsDone and IsLeaving return it.
     u8 ended;        // offset 0x56D
+    // Unused: the last "stunt" child's "score_threshold", 0 without one.
     s32 threshold;   // offset 0x570
+    // Unused: only zeroed at Start.
     f32 f574;        // offset 0x574
 };
 
@@ -657,10 +683,15 @@ public:
     virtual int AllowPause(void) { return 0; }
     virtual const char* Title(void) { return "Challenge List"; }
 
+    // Set by X; the next Update clears it and starts challenge sel, or ends the race on the last entry.
     u8 pick;  // offset 0x4
+    // Set when a pick starts a challenge or leaves; IsDone, IsPassed and IsLeaving return it.
     u8 done;  // offset 0x5
+    // Only ever 0 (Init, Start and the prompt's S clear it), so the exit prompt never shows.
     u8 exit;  // offset 0x6
+    // Set when it asks for popup 8, on the pass that takes gTutorialLevel past the mandatory challenges.
     u8 told;  // offset 0x7
+    // Highlighted row, 1 to gTutorialChallenges.count (the last is the exit); Up/Down skip locked rows.
     s32 sel;  // offset 0x8
 };
 

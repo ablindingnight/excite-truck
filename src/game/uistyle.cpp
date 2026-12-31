@@ -26,17 +26,28 @@
 struct UIStyleRecordFields {
     GTextFont* TextFont(void) const { return text_font; }
     u8 active; // 1 while the slot is in use.
+    // Unused: only ever null (InitUIStyle and the zeroed default), so every bitmap_font branch is dead.
     BitmapFont* bitmap_font;
+    // "font_name" if a .gtx (uifnt_o.gtx or uifnt.gtx shipped); a .fnt name would get uifnt.gtx.
     GTextFont* text_font;
+    // Text colors: off, on, off highlighted, on highlighted, then the off text_effect word.
     u32 foreground_colors[5];
+    // Box colors behind the label: off, on, off highlighted, on highlighted, then off again.
     u32 background_colors[5];
+    // "font_size" in pixels (1 to 50 shipped); under 1 draws at the font's own size.
     f32 height;      // +0x34
+    // Horizontal 1 left, 2 right, 4 center plus vertical 8 top, 16 middle, 32 baseline, 64 bottom; 9 by default.
     int alignment_flags;
+    // Off/on text_effect (0 to 6, or a color word) and "offset" x, y; "ext_art" picture; button_picture, always -1.
     int off_text_effect, on_text_effect, off_offset_x, off_offset_y, on_offset_x, on_offset_y, ext_art, button_picture;
+    // Unused: "button_x" and "button_y", the button picture's offset; it draws only with button_art, always null.
     f32 button_x, button_y;
+    // Unused: a "stamp" that is not .img or .art; all 15 in styles.val are .art, so it stays null.
     gxStamp* stamp;
+    // Unused: a .img "stamp"; all 15 in styles.val are .art, so it stays null.
     gArtSet* image;
     gArtSet* art;  // art sets (gArt)
+    // Unused: only ever null (InitUIStyle), so the button picture never draws.
     gArtSet* button_art;
 };
 #ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
@@ -46,7 +57,9 @@ typedef char CheckUIStyleInput[sizeof(UIStyleInputFields) == 0x58 ? 1 : -1];
 typedef char CheckStylePointerWidth[(sizeof(void*) == 4 && sizeof(u32) == 4) ? 1 : -1];
 #endif
 struct UIStyleNameFields {
+    // The style slot (UIStyleId) for the name; LookupStyleValue returns it.
     int value;
+    // The STYLE_ name a styles.val node gives in "style_name".
     const char* name;
 };
 extern UIStyleRecordFields gUIStyles[256];
