@@ -845,6 +845,7 @@ public:
     virtual int CanFocus(void);
     virtual void Update(void);
     void ScrollToSelection(void);
+    // Unused: no US layout has a list box (kind 23), and nothing makes a DropdownList. The rows' StringList.
     StringList* list;            // 0x244
     // Row picking starts at view->start when a view is present. ScrollUp and ScrollDown move only the viewport.
     ListViewport* view;  // 0x248
@@ -1010,6 +1011,7 @@ public:
     virtual void PointerMove(int x, int y);
     // Dragging moves the viewport start. The thumb uses start and page when page is less than total.
     ListViewport* view;  // 0x244
+    // Unused: no US layout has a scroll bar (kinds 20, 21). The track art: vscroll.img or hscroll.img by direction.
     gArtSet* track;                 // 0x248
     // Thumb image chosen by scroll direction. The clipped draw path falls back to a beveled rectangle without one.
     gArtSet* marker;                // 0x24C
@@ -1108,6 +1110,7 @@ public:
     // No US layout builds a bottom bar or bar tab. These label pointers would come from the list.
     const char* labels[33];        // 0x244
     int count;                     // 0x2C8
+    // Unused: no US layout has a bottom bar or bar tab (kinds 36, 37). The selected index it shows and moves.
     int* selected;                 // 0x2CC
     // Selectable slots. Entries with low flag bits equal to 1 and slots past the list stay false. Navigation skips
     // them.
@@ -1243,6 +1246,7 @@ public:
     virtual void Draw(void);
     void InitRotation(float x, float y, float z);
     const char* body;            // 0x244 the text it draws
+    // The font the layout names (desc->name); scale is the layout scale over its height. Released by the destructor.
     GTextFont* font;             // 0x248
     // Text color and layout flags: 16 centers lines vertically, 4 adds half the width to X; no US box sets 2 (justify).
     int color, flags;            // 0x24C
@@ -1274,6 +1278,7 @@ public:
     CycleList* list;       // 0x244
     GTextFont* font;             // 0x248
     int count;                   // 0x24C
+    // Unused: no US layout has a button list (kind 44). stamp: scroll start; x, y: centre row; lineHeight: font + 5.
     float stamp, x, y, lineHeight;  // 0x250
     // period is the full row span in pixels. Current and target positions wrap by that span outside upper and lower.
     float period, upper, lower;  // 0x260
@@ -1296,6 +1301,7 @@ public:
     virtual ~RotImage(void);
     virtual void Draw(void);
     gArtSet* image;                 // 0x244
+    // Its own UI transform: each Draw turns it by elapsed seconds / 30 x speed about z, centred on the widget.
     UIContext* asset;            // 0x248
     // Saved screen corner. Draw restores the rotation center at x plus half the width and y minus half the height.
     float x, y, height, width;   // 0x24C
@@ -1310,9 +1316,11 @@ public:
     virtual ~ControlButton(void);
     virtual void Draw(void);
     void SetRotation(float xDeg, float yDeg, float zDeg);
+    // controlwii.art, dropped unless it has 15 pictures; Draw shows picture number mode in the widget's box.
     gArtSet* image;              // 0x244
     // Every draw recomputes X from the current left edge. The image needs a frame from 0 through 14.
     float x, y, height, width;   // 0x248
+    // Picture: the layout's param0, with 0 and 1 turned into 4 and 7; the 7 shipped buttons draw 4 once, 7 six times.
     int mode;                    // 0x258
     // SetRotation creates this context. Draw combines it with the current context and pushes the result while owned.
     UIContext* matrix;           // 0x25C
@@ -1328,6 +1336,7 @@ public:
     virtual ~ColorBackground(void);
     virtual void Draw(void);
     float x, y, width, height;   // 0x244
+    // Unused: no US layout has a color background (kind 47). Texture by name (-1 without one), drawn tiled.
     int texture;                 // 0x254
     // No US layout builds a color background. With a texture, elapsed time would drive blending and rotation.
     float rate, stamp;           // 0x258
@@ -1417,6 +1426,7 @@ public:
     const char* name;            // 0x244
     // Model name passed to Load. A name longer than 31 characters keeps differing from the saved copy.
     char lastName[32];           // 0x248
+    // The view it drives: the style's model view, else a ModelView of its own (owned); load, draw and keys go to it.
     MenuCustomView* target;      // 0x268
     // Set for a ModelView created by the widget. Only then does the destructor delete the target.
     unsigned char owned;         // 0x26C

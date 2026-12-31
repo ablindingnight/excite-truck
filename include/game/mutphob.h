@@ -52,6 +52,7 @@ public:
     u32 shapeType;    // offset 0x23C
     // SwingUpright skips Park if the recorded car is closer than 1 + shapeRadius to the hinged chunk's home position.
     f32 shapeRadius;  // offset 0x240
+    // Points into shapeBuf, where Init, Reset and InitializeShape build the sphere, box or tube in place.
     CollShape* shape; // offset 0x244
 #ifdef __MWERKS__  // the Wii size: the pointers make the shapes larger on a 64-bit PC
     // A cube's BoxSphereShape (0xC4 bytes) runs 0x70 bytes past this buffer and the object; no shipped chunk is

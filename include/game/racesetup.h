@@ -21,6 +21,7 @@ struct CarDef {
     // Chassis name used to build the car's physics resource path. Appended trailers take their own vehicle's name.
     char vehicleName[0x20];   // offset 0x44
     CarDefF qualTime;         // offset 0x64: the qualifying time (0 = none)
+    // Driver number from the race map; FindDriver finds its name and color, and it marks the player's cars.
     s32 driver;               // offset 0x68
     // Vehicle id from the driver map. Appended trailers replace the temporary id with one selected by vehicle flags.
     s32 vehicle;              // offset 0x6C
@@ -39,6 +40,7 @@ struct RaceCars {
 // The setup's data. gameloop copies a setup into a local of this type: the game does not run RaceSetup's
 // constructor there.
 struct RaceSetupData {
+    // Track name, at most 31 characters: the event's own "track" value, else the track's; the .trk files load by it.
     char track[0x20];    // offset 0x0
     // The racers (defs and count); raceload fills them from the event's race map.
     RaceCars cars;       // offset 0x20

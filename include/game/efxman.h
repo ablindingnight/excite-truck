@@ -13,9 +13,11 @@ struct EfxInfo {
     ~EfxInfo(void);
     void LoadEffectFile(const char* car, s32 model, u32 flags);
     void SetupExhaustEffects(s32 model, u32 flags);
+    // The car's efx.val table (0 when the car has none); the effect lookups read it and the destructor frees it.
     ValueTable* node;  // offset 0x0
     // Up to eight exhaust joint matrices in number order. Lookup stops at the first missing joint.
     ValMatrix* ex[8];  // offset 0x4
+    // Exhaust joints found (0 to 8); exhaust torches, backfires and exhaust smoke loop over them.
     s32 n;            // offset 0x24
 };
 

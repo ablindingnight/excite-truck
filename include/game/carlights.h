@@ -11,6 +11,7 @@ struct CarLight {
     ValVec3 dir;                  // offset 0x4
     // Base light height. The crossed quads add k times width to it, while the camera-facing quad adds k times height.
     f32 h;                    // offset 0x10
+    // Base light width (AddCarLight); each quad is (w + k x w) / 2 wide, k set by the viewing angle.
     f32 w;                    // offset 0x14
     u8 r;                     // offset 0x18
     u8 g;                     // offset 0x19

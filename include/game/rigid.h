@@ -81,6 +81,7 @@ public:
     f32 invMass;        // offset 0xE4
     // SetMass copies the inverse inertia diagonal here. Dynamics uses the matrices and never reads this vector.
     RVec3 invInertia;   // offset 0xE8
+    // Inverse inertia in body axes (SI): SetMass builds its diagonal; Update and Flush rotate it into worldInvI.
     RMat33 invI;        // offset 0xF4
     // Velocity of the centre of mass in world axes, m/s.
     RVec3 vel;          // offset 0x118
@@ -95,17 +96,21 @@ public:
     RMat33 worldInvI;   // offset 0x148
     // Acceleration, world axes, m/s^2: force / mass from Update; for cars, the solver's velocity change x 59.94.
     RVec3 accel;        // offset 0x16C
+    // Angular acceleration, rad/s^2, world axes: worldInvI x torque (Update); cars: solver avel change x 59.94.
     RVec3 aaccel;       // offset 0x178
+    // The phob grid cell it is listed in (0 for none); UpdateCell moves it between cells and ResetState takes it out.
     struct PhobCell* cell;         // offset 0x184
     // Weighted sum of this step's impulses (AddImpulse); Update or Flush divides by impW, adds it to force, zeroes it.
     RVec3 impF;         // offset 0x188
     // The impulses' weighted torque about mtx.pos, (at - pos) x v; handled like impF.
     RVec3 impT;         // offset 0x194
+    // Sum of the queued impulses' weights; Update and Flush divide the summed impulse by it, then zero it.
     f32 impW;           // offset 0x1A0
     // Up to 16 pointers into the shared impulse pool. Combining hits from one body fills the gap with the last entry.
     ImpRec* imps[16];   // offset 0x1A4
     // Push queues up to 16 impulses. Update merges contacts from the same body and clears the queue.
     s32 nImp;           // offset 0x1E4
+    // 1 for cars, wheels, balls and debris, an obstacle's corner flag, 0 for panels; the ground checks need it.
     u8 uses_ground_collision;            // offset 0x1E8
     // Both ground checks also require a shape and uses_ground_collision. MutPhob copies groundTest here.
     u8 ground_collision_enabled;            // offset 0x1E9

@@ -61,6 +61,7 @@ public:
     f32 Rad(void) const { return radius; }
     // Radius; a track.sol sphere of surface 0x3EB gets 3.35 added when its data is first swapped.
     f32 radius;    // offset 0x24
+    // Centre in the shape's frame, plus the owner's offset; UpdatePosition turns it into world_center.
     RVec3 center;  // offset 0x28
     RVec3 world_center;     // offset 0x34: world centre
     // Tangential displacement used for ground friction. Its length is capped at 0.02 and a missed projection clears it.
@@ -157,6 +158,7 @@ public:
     void Scale(f32 s);
     CollShape* vols[16];  // offset 0x24: the spheres
     SpherePart parts[16];  // offset 0x64: each sphere, unscaled
+    // The child box's unscaled half extents (SetSphereGroupBox); Scale sets the box to them times s.
     ValVec3 box_half;   // offset 0x164
     // Unscaled bound saved when a sphere enlarges the group. Includes 0.5 beyond center distance plus radius.
     f32 base_radius;   // offset 0x170
@@ -195,6 +197,7 @@ public:
     virtual ~TubeBase(void) {}
     f32 Rad(void) const { return rad; }
     f32 Half(void) const { return half; }
+    // Tube radius about its axis; a file tube of surface 0x3EB gets 3.35 more when swapped on load.
     f32 rad;   // offset 0x24
     f32 half;  // offset 0x28: half the length between the end spheres
 };
@@ -385,6 +388,7 @@ struct PCell;
 struct PTri;
 // Collision mesh referenced by MeshShape. Sphere and ray tests use its arrays
 // of cells, triangles and vertices.
+// PMesh::verts: the vertex table; SwapPMesh points it into the file data and swaps it; triangles index it.
 struct PMesh {
     PCell* cells;    // offset 0x0
     s32 numCells;    // offset 0x4

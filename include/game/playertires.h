@@ -19,6 +19,7 @@ struct TireState {
 struct PlayerTires {
     // Unread vehicle name copied from the driver's body after racing. Reset empties it by clearing the first byte.
     char name[0x20];   // offset 0x0
+    // Write-only: ResetPlayerTires and InitPlayerTires fill the four presets, and no code reads them.
     TireState parts[4];   // offset 0x20
 };
 

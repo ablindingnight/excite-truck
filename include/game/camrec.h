@@ -85,6 +85,7 @@ struct CamRec {
     s32 nextTarget;     // offset 0x24
     // Eased ground up, used only by cameras never reached (car-pose keeps 95%, in-car TV 90%); (0, 1, 0) on a reset.
     ValVec3 smoothed_up;        // offset 0x28
+    // Unused: only camera mode 0 reads it, and nothing selects mode 0. Eased car bounce (keeps 96%); resets zero it.
     ValVec3 smoothed_bounce;        // offset 0x34
     // Starts at zero and receives the car frame position before camera dispatch. No direct reader found.
     ValVec3 eye;        // offset 0x40
@@ -103,6 +104,7 @@ struct CamRec {
     ValMatrix trailPose;  // offset 0xF0, trails the car (chase cameras)
     // Sound listener velocity: the car's each update; blimp, TV and saved pose zero it, overhead its y; chase reads it.
     ValVec3 vel;        // offset 0x120
+    // Target car velocity, copied each camera update; chase cameras use its speed and direction (TV shake never runs).
     ValVec3 carVel;     // offset 0x12C
     u8 reset;           // offset 0x138, the camera jumps this frame: no easing
     u8 carReset;        // offset 0x139, reset because the car is new or restarting

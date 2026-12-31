@@ -13,6 +13,7 @@ struct Spawn {
     RVec3 vel;   // offset 0xC
     // Ground hint passed to the chunk system. A placed emitter supplies its own slot and gets it back after firing.
     s16 slot;   // offset 0x18
+    // The effect (emitter definition) id; HandleEmitterSpawnEvent and FireEmitterInst look the emitter up by it.
     s32 id;     // offset 0x1C
 };
 

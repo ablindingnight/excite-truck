@@ -50,6 +50,7 @@ struct DState {
     u8 impaired; // offset 0x28
     // Impair saves physics time and ClearImpaired writes -1. The packet copies this value but no timer uses it.
     f32 impairedTime;  // offset 0x2C
+    // Start grid slot from ResetDeityRace: 1st, 3rd... left column, 2nd, 4th... right (solo: centre); the car ahead.
     DGridSlot grid;  // offset 0x30
 };
 
@@ -120,6 +121,7 @@ public:
     CenterLine* line;      // offset 0x3C
     // Snapshot of the ideal follower's segment, fraction and mode. ResetCenterLinePosition uses the segment's ilpos.
     ILPos ideal;           // offset 0x40
+    // Copy of the racing line's position (line->il) from attach, reset and updates; non-player teleports start from it.
     ILPos racing;          // offset 0x4C
     // Initialize creates this center-line follower and assigns it to line->link. The DeityCar destructor deletes it.
     IdealFollower* follower;  // offset 0x58

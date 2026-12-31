@@ -6,6 +6,7 @@
 
 struct McMsg;
 struct McChoice {
+    // The choice's label (a string key, localized for NAND dialogs); the dialog shows it as its option text.
     const char* title;  // offset 0x0
     // Value returned on Enter and passed to the menu button. The first choice can return 1 or 0.
     s32 result;   // offset 0x4

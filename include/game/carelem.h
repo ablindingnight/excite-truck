@@ -57,6 +57,7 @@ public:
     }
     // Torque after scaling the curve and subtracting RPM times drag. Goes into the fourth engine state component.
     f32 engine_torque;             // offset 0x0
+    // Engine torque curve, built by Fetch from setupA and the look's factors; Torque and ApplyCurve evaluate it.
     EngineCurve curve;  // offset 0x4
     // RPM limit for the upshift search and downshift speed cap. RPM above it cuts throttle.
     f32 redline;            // offset 0x30

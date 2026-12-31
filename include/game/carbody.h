@@ -59,6 +59,7 @@ struct CbWheel {
     f32 rpm;         // offset 0x4
     // Rotation in radians, stored before the solver angle wraps. Drawing adjusts it by angular speed.
     f32 angle;       // offset 0x8
+    // Suspension travel from the solver each step, m; the drawn hub y adds it, and front travel scales a rumble.
     f32 suspensionTravel; // offset 0xC
     // Always zero. FillDrawState copies it to the wheel's unread draw field.
     f32 v10;         // offset 0x10
@@ -81,6 +82,7 @@ struct CbWheel {
     CbPlane plane;   // offset 0x44
     ValVec3 normal;    // offset 0x58, contact plane normal
     s32 groundH;     // offset 0x64, GetGroundSurfaceType's result (an int)
+    // Tire slip, not compression: solver slip - 1.4, at least 0 (0 airborne); squeal, steering, rumble, effects use it.
     f32 comp;        // offset 0x68
     // Surface sound code. Only zero with comp above 0.8 adds to player tire squeal. Packet playback is inactive.
     s8 sound;        // offset 0x6C
@@ -100,9 +102,11 @@ struct CbJoint {
     f32 spin;       // offset 0x10
     // Upper swing bound in radians, pi/2 for matched joints. Swinging joints reflect and reverse spin at either bound.
     f32 limit;      // offset 0x14
+    // The part's frame this update: the car's world frame times the hinge pose (UpdateHingedParts); identity on reset.
     ValMatrix cur;       // offset 0x18
     // Previous joint frame for drawing. The first valid update sets it equal to the new frame.
     ValMatrix prev;      // offset 0x48
+    // Cleared on reset, damage and restore; the next hinged-part update sets it and copies cur to prev (no stale ease).
     u8 valid;       // offset 0x78
     s32 state;      // offset 0x7C: CbJointState, stored as s32
 };
@@ -139,6 +143,7 @@ struct CarDrawState : public AnimSlot {
     u8 pad68[0x6E - 0x68];
     // 0x40 skips impaired cars in tags and 0x20 marks damage. Mask 2 stays clear and the dashboard never draws.
     u16 flags;                // offset 0x6E
+    // The car's velocity (m/s, world axes), copied by FillDrawState; the effects snapshot takes it.
     ValVec3 vel;              // offset 0x70
     // Per-wheel draw state, written by CarBody::FillDrawState; CarModel::Set poses the wheel models from it.
     CarDrawWheel wheels[4];   // offset 0x7C
@@ -274,7 +279,9 @@ public:
     // Vehicle state pointer. Null on a lookup miss or with rivals off. PostRace stores state and may fade its colors.
     CarStateBlock* state_block;                    // offset 0x328
     CarSetup setupA;             // offset 0x32C, the tuned setup
+    // Copy of the tuned setupA, made by Init; SetScale rebuilds setupA from it, but the scale is always 1.
     CarSetup setupB;             // offset 0x464
+    // The CarDesc's lodModel (the car model's LOD 1); collision bounds and the wheel and part joints come from it.
     s32 model;                   // offset 0x59C
     // Base vehicle groups for drawing. Zero selects 0x0FF807FF. No event sets type mask 0x400 to add 0x80000000.
     s32 model_flags;                    // offset 0x5A0
@@ -302,6 +309,7 @@ public:
     f32 gravity_boost;                    // offset 0x5DC
     // Gravity boost for nonpositive vertical speed with fewer than three wheels down. Defaults to gravity_boost.
     f32 down_gravity_boost;                    // offset 0x5E0
+    // Always 1: ResetBody zeroes it and calls SetScale(1), the only call; camera lift and spin torque multiply by it.
     f32 scale;                    // offset 0x5E4
     // Init reads the tree hit class with medium as the default. No game code reads the result.
     s32 treehit_class;                    // offset 0x5E8
@@ -314,6 +322,7 @@ public:
     s32 nPoints;                    // offset 0x5F8
     ValVec3 goal[162];           // offset 0x5FC: spring goals (cardmg)
     ValVec3 ease[162];           // offset 0xD94: eased points
+    // Damage parts, 17 of 18 used: InitializeCarDamage fills them; hits, crushes, hinges, wipers, restore, drawing use.
     CbJoint joints[18];          // offset 0x152C
     u8 helper_point[kDamageHelperSlots];  // offset 0x1E2C: each damage helper's nearest damage point (0xFF: none)
     // Bits for damage helpers that already triggered. A set bit prevents another break at that helper point.
@@ -380,6 +389,7 @@ public:
     f32 handbrake_input;                   // offset 0x25EC
     // Steering moves at up to 7.5 per second when the delta has the current sign, otherwise 15. Packets interpolate it.
     f32 steerAmount;                   // offset 0x25F0
+    // Throttle after the speed limiter (eased over top, off-road or water speed); engine, gears and controls read it.
     f32 drive_throttle;                   // offset 0x25F4
     // Clutch after the drive limits. Copied for drawing and used to scale low-speed steering assist on the ground.
     f32 drive_clutch;                  // offset 0x25F8
@@ -405,6 +415,7 @@ public:
     f32 self_right_time;                   // offset 0x2614
     // Landing checks still see the previous time aloft before wheel contact resets it to zero.
     f32 airTime;                   // offset 0x2618
+    // Speed at takeoff: set each grounded step, held in the air, capped at 0.9 x boost top speed; air lean aims by it.
     f32 air_speed;                   // offset 0x261C
     s32 groundedWheels;              // offset 0x2620: the number of wheels on the ground (0 while the car is in the air)
     // At settle frame 7 with at least 0.3 seconds in air, clear the request before testing lift, heat and damage.
@@ -435,7 +446,9 @@ public:
     f32 stallTime;                   // offset 0x264C
     // StartSpinout sets four seconds. Below 20 mph the remaining time is capped at half a second.
     f32 spinout_time_left;                   // offset 0x2650
+    // Rate of the rider sway, radians/s: the spring's velocity (damping 5) that moves sway_angle; ResetBody zeroes it.
     ValVec3 sway_velocity;                   // offset 0x2654
+    // Rider sway, radians: a spring (stiffness 100, damping 5) driven by body acceleration; z within -2.5..15 degrees.
     ValVec3 sway_angle;                   // offset 0x2660
     // Sway subtracts 1.5 times the saved vector, then keeps 95% of its X plus 5% of local X and clears Y and Z.
     ValVec3 sway_accel;                   // offset 0x266C
@@ -471,6 +484,7 @@ public:
     u8 pad26AD[0x26B0 - 0x26AD];
     // Wheel whose rotation drives toe and camber offsets. A negative index skips the adjustment.
     s32 damaged_wheel;                   // offset 0x26B0
+    // Change in acceleration over the last step (m/s^2); the camera hit shake and the rough-ground rumble scale by it.
     RVec3 push;                  // offset 0x26B4
     // Effects mesh for body particles and aerials. An empty mesh name leaves it null. FreeFlappingParts releases it.
     CarMesh* mesh;               // offset 0x26C0

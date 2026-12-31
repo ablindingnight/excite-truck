@@ -7,6 +7,7 @@
 
 // The camera frame and motion recorded for one racer.
 struct CameraRacerSlot {
+    // Set while a crash orbit runs for this racer (multiplayer: set, no orbit); camera, awards and HUD test it.
     u8 active;          // offset 0x0
     ValMatrix frame;            // offset 0x4: the camera frame when the orbit started
     // Field of view saved on crash orbit entry. The blend from it to 75 degrees finishes on the first physics frame.

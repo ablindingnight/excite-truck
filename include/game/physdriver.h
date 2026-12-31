@@ -94,6 +94,7 @@ public:
     // Steer input, negative left: buttons ramp it within -1 to 1 and recentre it; an axis goes through the dead zone.
     f32 steer;      // offset 0xC
     f32 steerAdd;   // offset 0x10: second steering input (steer2 buttons), added to steer by Steer()
+    // Brake input, 0 to 1: a digital button ramps it up at 12 x brkSpeed a second, down at 6 x; Brake() adds brakeAdd.
     f32 brake;      // offset 0x14
     f32 brakeAdd;   // offset 0x18: second brake input (braking2 binding), added to brake
     f32 clutchInput;  // offset 0x1C: clutch pedal 0 to 1; ClutchEngagement is 1 when it is nearly 0
@@ -113,6 +114,7 @@ public:
     f32 brkDead;      // offset 0x44: brake dead zone, option brake_dead_spot
     // Brake axis overshoot, 0.1 from ResetControls. No effect: Button 2 is digital and braking2 is unbound.
     f32 brkOver;      // offset 0x48
+    // Digital brake ramp rate: 2 from Init (option "brake_speed" may change it, min 0.02); up 12x, down 6x a second.
     f32 brkSpeed;     // offset 0x4C
     s32 gear;       // offset 0x50: selected gear, -1 reverse, 0 when no gear is selected
     s32 maxGear;    // offset 0x54: highest gear the car has (SetMaxGear)

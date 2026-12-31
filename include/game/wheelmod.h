@@ -27,10 +27,12 @@ struct WheelMod {
     void Unregister(void);
     f32 GetTireRadius(void);
 
+    // The shared wheel class (LOD models, shadow, tire radius and scale), found or loaded by name.
     WheelClass* cls;  // offset 0x0
     u32 state;        // offset 0x4: 3 = knocked off the car, so not drawn on it; 0x10 = fast
     // Car index for slot car * 4 + index. The name-only constructor sets car to -1 and starts detached.
     s32 car;          // offset 0x8
+    // Wheel corner 0-3 (0 and 2 on the left), -1 for a detached wheel; with car it keys the wheel slot table.
     s32 index;        // offset 0xC
     s32 side;         // offset 0x10: 0 left, 1 right
     u8 detached;      // offset 0x14: not a car's wheel (CarUIModel's preview wheels)

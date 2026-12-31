@@ -14,6 +14,7 @@ struct CarStat {
 struct CarStats {
     // Case-insensitive lookup key for the car's stat table. A missing match calls GamePanic.
     const char* chassis;  // offset 0x0
+    // The stat_name_N / stat_value_N pairs from N = 1 (zeroed first); the car picker's stat bars show the values.
     CarStat stats[5];     // offset 0x4
 };
 

@@ -49,6 +49,7 @@ public:
     void DrawLights(void);
     void DrawFloor(f32 a, u32 color);
 
+    // Its slot in Activate order (gCarUIViewCount); picks its mini-world car slot, and only screen 0 ticks shared time.
     s32 index;            // offset 0x4
     // The car shown (a CarUIModel, new in Init); Update hands its setup to the menu world.
     CarUIModel* model;    // offset 0x8

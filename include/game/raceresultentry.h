@@ -28,6 +28,7 @@ struct RaceStandings {
     // Awards and achievement commits require this set and unfinished clear. Otherwise AchievementsClearRace runs.
     u8 leader_done; // offset 0xD
     u8 unfinished;  // offset 0xE: a player is still racing (deity), then the race was aborted (gameloop)
+    // One finish record per car, count of them used: the arena master's results, else the deity's places.
     RaceResultEntry entries[kRaceCarSlots];  // offset 0x10
 };
 

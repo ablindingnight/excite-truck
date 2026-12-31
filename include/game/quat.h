@@ -8,6 +8,7 @@
 // Four floats hold a rotation. QuatSlerp negates its first input in place
 // when the dot product is negative.
 struct Quat {
+    // x, y, z: the rotation axis times sin(angle / 2); w: cos(angle / 2), so (0, 0, 0, 1) is no turn.
     f32 x, y, z, w;
 };
 

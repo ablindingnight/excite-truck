@@ -7,6 +7,7 @@
 // A body's state record in the physics packet stream: CollVolume::FillPacket writes the packed rotation and position
 // (CollVolume::GetPacketSize returns 0x14), and RigidBody adds its velocity after it.
 struct RPacket {
+    // Unused: packet playback never runs. The rotation vector packed per axis to 0-65535 over -2 pi to 2 pi.
     u16 rot[3];  // offset 0x0
     u8 pad6[2];
     // Unused packet position. FillPacket would store the body's position and playback would blend two poses.

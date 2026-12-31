@@ -31,6 +31,7 @@ struct MassSet {
     MassVec rot[3]; // offset 0x10 (rows)
     // Both pose setters negate the quaternion vector part and keep w. An invalid position resets it to identity.
     MVec4 quat;     // offset 0x40
+    // The car's velocity in the dynamics solver: set from the car's vel before each step and read back after it.
     MassVec vel;    // offset 0x50
     // Angular velocity exchanged with the solver. AddMassListCar seeds Z at 0.0001. An invalid position clears all
     // three axes.

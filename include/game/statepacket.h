@@ -32,6 +32,7 @@ struct StatePacket {
     // One CamView per world view slot: the camera pose, projection and what it follows, for drawing the world.
     CamView views[kWorldViewSlots];          // offset 0x4
     s32 cams[kWorldViewSlots];               // offset 0x384: the car of each view
+    // Views this frame: the player view count while a replay records in a split camera mode, else 1; loops use it.
     s32 numViews;              // offset 0x394
     // Snapshot of the physics message serial. A change resets world state before animation and car updates.
     s32 serial;                // offset 0x398

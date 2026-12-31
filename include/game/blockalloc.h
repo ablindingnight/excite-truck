@@ -89,6 +89,7 @@ struct BlockList {
         return slot;
     }
 
+    // First block, 0 when the list is empty; Append sets it, and readers walk the blocks from it by next.
     Block<T>* head;  // offset 0x0
     // Add takes space from the last block or links a new one when the list is empty or that block is full.
     Block<T>* tail;  // offset 0x4

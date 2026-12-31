@@ -21,6 +21,7 @@ struct AnimSlot;
 struct DriverModel;  // drivmod.cpp
 
 struct GaugePair {
+    // Key value: the key's first number x (scale - offset) + offset; only the never-run cockpit draw reads it.
     f32 val;    // offset 0x0
     // Gauge angle from the key position relative to the center. Drawing negates the interpolated angle for Z rotation.
     f32 angle;  // offset 0x4
@@ -144,6 +145,7 @@ public:
     LodEntry* lods;         // offset 0x170
     // Points to this car's numLods for the LOD search. The ghost car that would borrow another count is never built.
     s32* lodCount;          // offset 0x174
+    // Cockpit model (<name>c.mod, else <name>0.mod); gauges bind to it, but only the never-run cockpit draw shows it.
     s32 chassis;            // offset 0x178
     // Dashboard wheel joint on the chassis. When drawWheel is set, steering turns it about Z before drawing.
     Joint* wheelBone;       // offset 0x17C
@@ -202,6 +204,7 @@ public:
     // Model and shadow frame. Set scales the rotation axes by k when abs(k - 1) exceeds FLT_EPSILON.
     ValMatrix scaled;           // offset 0x4A0
     f32 scale;              // offset 0x4D0
+    // The four wheel models (CreateWheels, from the car's wheel class); Set poses them, the draws and shadows use them.
     WheelMod* wheels[4];        // offset 0x4D4
 };
 

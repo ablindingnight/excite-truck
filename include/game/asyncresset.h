@@ -21,6 +21,7 @@ struct ResEntry {
     u32 type;         // offset 0x20
     // Resource info passed to data and stream callers. Header fixup swaps the word and keeps the low 16 bits.
     u32 info;         // offset 0x24
+    // Body size in bytes (byte-swapped on load); the CRC checks, the loads and the 2 KB read span use it.
     s32 size;         // offset 0x28
     // Byte offset of the resource body from the set's base. Add baseOffset for a file position.
     s32 offset;       // offset 0x2C
@@ -104,6 +105,7 @@ public:
     void ValidateReferences(void);
     int CanUnload(void);
 
+    // The set's file name (at most 31 characters, from Init); set-name lookups match it ignoring case.
     char name[0x20];     // offset 0x0
     // Copied path for opening individual entries. The validation failure hook that receives it does nothing.
     char path[0x40];     // offset 0x20

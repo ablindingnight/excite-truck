@@ -9,6 +9,7 @@ struct LayoutBone {
     // Bone array index used to select the matching damage goal and to tell DentBodyPoint which point to dent.
     int id;           // offset 0x0
     ValVec3 min;      // offset 0x4: travel limits, in metres
+    // Upper travel limits, metres (the bone's "travel_max", in inches); dents are clamped between min and max.
     ValVec3 max;      // offset 0x10
     // The bone's "link_center", inches made metres; damage finds the bone nearest a hit by it.
     ValVec3 center;   // offset 0x1C

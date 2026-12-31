@@ -6,6 +6,7 @@
 #include "game/gxtex.h"
 
 // Image planes for GXTexDesc. The paletted texture path rebases nonzero offsets from the image.
+// TexImage::tex: the texel data (palette indices for C4 and C8); the builders hand it to GX; the ROM font sets it.
 struct TexImage {
     u32* pal;    // offset 0x0
     u8* tex;     // offset 0x4
@@ -48,10 +49,13 @@ struct GXTexDesc {
     u8 alpha_ref;        // offset 0x1C
     // Mipmapping requires more than two levels. For mipmapped gen_waterd.tex the generic path uses four locally.
     s32 lods;        // offset 0x20
+    // Width in texels from the .tex header (512 for the ROM font sheet); every texture builder sizes by it.
     s32 w;           // offset 0x24
+    // Height in texels from the .tex header (512 for the ROM font sheet); every texture builder sizes by it.
     s32 h;           // offset 0x28
     // Image with palette, texture and alpha plane slots. The paletted texture fixup resolves offsets within this image.
     TexImage* data;  // offset 0x2C
+    // The GXTex slot to fill, from InitializeTextureDescriptor; when 0 the builders take a new slot by name.
     struct GXTex* user;  // offset 0x30
 };
 

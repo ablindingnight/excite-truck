@@ -57,6 +57,7 @@ public:
     f32 time;         // offset 0x18
     // Blends entry to target speed over 0.2 seconds. Contact with the same wall resets the timer.
     f32 ramp;         // offset 0x1C
+    // The wall shape that claimed the slot (0: free); Apply frees it 0.2 s after the ramp ends.
     CollShape* owner;   // offset 0x20
 };
 

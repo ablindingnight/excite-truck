@@ -45,6 +45,7 @@ public:
     PathFile* file;  // offset 0x0
     // The path of file it follows: Initialize takes the first (0 for an empty file), SelectPath another by name.
     RecPath* path;   // offset 0x4
+    // Key at or before t: Step walks it either way, SetTime searches from 0; GetSegment uses it and the next.
     s32 idx;         // offset 0x8
     // Playback time. Stepping walks past crossed keys in either direction. Sampling caps a local copy at the next key.
     f32 t;           // offset 0xC

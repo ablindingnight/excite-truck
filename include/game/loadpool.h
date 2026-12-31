@@ -22,6 +22,7 @@ public:
     s32 count;        // offset 0x4
     // Byte stride between slot buffers and maximum load size. A nonpositive request uses the full resource size.
     s32 slotSize;     // offset 0x8
+    // The count slot records, each with its slice of buf; StartLoad takes a free one, Poll and FreeSlot step them.
     LoadSlot* slots;  // offset 0xC
 };
 

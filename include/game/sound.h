@@ -148,6 +148,7 @@ public:
     u8 start;         // offset 0x49
     // Stop request for Step. Starts set. Play, PlayLoop and Restart clear it. Stop sets it.
     u8 stop;          // offset 0x4A
+    // Step starts looped if 1: PlayLoop, ringchal, trackobj set it; Play, ringchal, stunts, zone and the ctor clear it.
     u8 loop;          // offset 0x4B
     // Restart request. In device state 1, Step clears it and stops the device if neither stop nor pause takes priority.
     u8 restart;       // offset 0x4C

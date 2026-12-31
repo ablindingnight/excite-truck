@@ -68,6 +68,7 @@ struct TimeArray {
     }
     void Init(s32 count, s32 extra);
 
+    // When the car last passed each segment (far future after a reset); deity followers keep it, car gaps read it.
     f32* data;  // offset 0x0
     // Wrap count for line timing, excluding spare slots. Setting a line successfully takes total >> 16 if data exists.
     s32 n;      // offset 0x4

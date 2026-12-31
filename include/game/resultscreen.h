@@ -17,7 +17,9 @@ namespace {
 
 // Shared state for challenge results screens (ringchal, crushmaster, zone).
 struct ResultsScreen {
+    // Results step: 0 off, 1 bonus, 2 grade shown (waits for X), 3 to the final score, 4 done; Reset sets 0.
     s32 state;               // offset 0x0
+    // -1 until the time bonus starts, then the physics time it started; a skip in its first second sets it 1 s back.
     f32 start;               // offset 0x4
     // After the results delay, allows the race overlay to draw. A bonus skip or the time-left event clears it.
     u8 accept_skip;                   // offset 0x8

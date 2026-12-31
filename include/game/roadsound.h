@@ -10,6 +10,7 @@ class CarBody;
 
 // RoadSound's voice and speed settings for one surface sound type, including volume and pitch.
 struct RoadSoundEntry {
+    // The surface's 3D sound on the car (tire squeal class); Update sets volume and pitch, the destructor deletes it.
     GameSound* voice;      // offset 0x0
     // Matches the sound type of the highest ground surface index among the four wheels. Other live loops stop.
     s32 surface;            // offset 0x4

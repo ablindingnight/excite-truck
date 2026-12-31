@@ -19,6 +19,7 @@ struct QuadNode {
 // (shapes.h StaticCollObject; enabled flag at 0x40), a quadtree index over them and the function that frees the group.
 // physcol collides against it, aiobst steers around it.
 struct SolGroup {
+    // Objects in items: track.sol's own count (swapped on load), or the list length BuildStaticCollisionTable got.
     s32 count;                     // offset 0x0
     // The count objects: pointers made from the loaded track.sol's offsets, or the table put after a built group.
     StaticCollObject** items;      // offset 0x4

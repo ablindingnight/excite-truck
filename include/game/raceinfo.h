@@ -21,7 +21,9 @@ struct RaceInfo {
     s32 mode;             // offset 0x4
     // World race options. All four event types have the arena bit 0x200 and the heat bit 0x80000.
     RaceOpts* event;      // offset 0x8
+    // The race's progress (GetRaceProgress, set each overlay draw): laps, the leader's lap, start and race time.
     RaceProgress* info;   // offset 0xC
+    // World time (GetWorldTime), taken each overlay draw; the overlay finish timers, prompts and blinking read it.
     f32 time;             // offset 0x10
     // Player count at overlay initialization. Sets the viewport count and bounds the player loops.
     s32 numPlayers;       // offset 0x14
@@ -31,9 +33,11 @@ struct RaceInfo {
     s32 player;           // offset 0x1C
     // Per-player overlay flags. The intro clears masks 0x87 and 0x600 before drawing the active overlay.
     u32 flags;            // offset 0x20
+    // The car the player's view shows (GetViewCar; view 0 in replays); racer and the score boxes go by it.
     s32 view;             // offset 0x24
     // CarInfo for the view car. The overlay takes the truck and stats from it, and racing reads the driver name.
     CarInfo* racer;       // offset 0x28
+    // The view car's draw state (racer->draw); the race overlay reads its speed, rpm, heat and race flags.
     CarDrawState* truck;  // offset 0x2C
     // The view car's race state (its CarInfo params): the overlays read lap, times, place, mode, flags, impairment.
     DState* stats;        // offset 0x30

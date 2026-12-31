@@ -20,7 +20,9 @@ struct gxCanvas {
     // display canvas (drawing skips it), and nothing sets it.
     u8 flags;   // offset 0x1
     void* data; // offset 0x4: the pixels
+    // Width in pixels (InitializeCanvasBuffer, or the file's, swapped on load); clipping and copies use it.
     s32 w;      // offset 0x8
+    // Height in pixels (InitializeCanvasBuffer, or the file's, swapped on load); clipping, copies and frames use it.
     s32 h;      // offset 0xC
     s32 stride; // offset 0x10: bytes per row
     gxClipRect bounds;  // offset 0x14: the clip rectangle drawing stays inside

@@ -13,6 +13,7 @@ struct PhobNode {
         next = 0;
     }
     CollVolume* phob;  // offset 0x0
+    // Next node: in its cell's list, or in the free pool (gFreePhobNodes) while free.
     PhobNode* next;    // offset 0x4
 };
 

@@ -53,10 +53,12 @@ struct NearCar {
     }
     // Pair used to compute relative motion. Proximity checks use its close flag and prediction uses its time.
     Pair* pair;  // offset 0x0
+    // The other car's position from this one in track space (x across, y ahead): the pair's dpos, turned for this car.
     V2 rel;      // offset 0x4
     // Pair velocity relative to this car. Prediction uses x sideways and y for the gap ahead.
     V2 vel;      // offset 0xC
     u8 flag;     // offset 0x14
+    // The pair's other car (-1 by default, 0 for a null pair); the avoid, follow and pass targets take it as their car.
     s32 other;   // offset 0x18
 };
 
@@ -274,6 +276,7 @@ public:
 
     // Staggers lost-time and disabled-state checks by car. They run when the low seven bits are zero.
     s32 tick;              // offset 0x4
+    // Written each target update, never read: GetAiSideOffset reads it only with steer set, and its one call passes 0.
     Aim aim;               // offset 0x8
     // Counterclockwise turn test. A 1 selects a negative pit offset and a -2 ft threshold for the passing nudge.
     s32 turn;              // offset 0x18
@@ -287,6 +290,7 @@ public:
     Tail tail;             // offset 0xEC
     // Pass target: SetAiPassTarget keeps the nearest car to pass; UpdateAiPass makes it a side nudge and speed cap.
     Pass pass;             // offset 0x11C
+    // The car's ideal-line follower (the deity car's Ideal(), from Init); line place and lookahead come from it.
     IdealFollower* ideal;  // offset 0x164
     // The line followers: cur, and prev for the 1.5 s blend after UpdateAiLinePosition switches lines.
     Followers lines;       // offset 0x168
@@ -359,6 +363,7 @@ public:
     f32 finish_side;              // offset 0x2C0
     // Chase target index. Reset sets -1 and the debug bit needed to pick a rival stays clear.
     s32 rival;             // offset 0x2C4
+    // The current racing line's tuning (its blips LineInfo), taken each update; exceptions and target distances use it.
     LineInfo* line;        // offset 0x2C8
     // Peak curvature of the current line (Length(3)). Side offset scales by 1 minus curvature over it, clamped.
     f32 line_length;              // offset 0x2CC

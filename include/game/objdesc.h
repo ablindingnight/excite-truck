@@ -46,6 +46,7 @@ public:
     u8 hasFrame;        // offset 0x60
     char model[0x10];   // offset 0x61
     s32 handle;         // offset 0x74, model instance
+    // The class node's "shadow" child; no shipped class file has one, so model stays 0 and no object shadow is made.
     ShadowDesc shadow;  // offset 0x78
 
     ObjDesc(void);

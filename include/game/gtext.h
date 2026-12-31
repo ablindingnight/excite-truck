@@ -10,6 +10,7 @@ struct Glyph;
 // vertical metrics, a texture and an outline font pointer.
 struct GTextFont {
     long tex;
+    // From the .gtx file, in font pixels: height spaces lines, aligns tops; descent sets baselines; ascent never used.
     unsigned char height, ascent, descent;
     // When present, DrawColoredText draws this font before the fill pass.
     GTextFont* outline;

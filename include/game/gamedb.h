@@ -9,9 +9,11 @@
 // Entry in gUnlockables with a type, name, point requirement, unlock flag
 // and original load order.
 struct Unlockable {
+    // The schedule entry's "type": CAR (19), RANK (7) or MAX_EXCITE_POINTS (1) in unlock.val, matched ignoring case.
     const char* type;  // offset 0x0
     // The item's "name" in the unlock table (unlocks.cpp); the car lists and unlock checks match by it.
     const char* name;  // offset 0x4
+    // The schedule entry's "points": unlocked once the player's points reach it (car points for cars); the sort key.
     s32 points;        // offset 0x8
     u8 unlocked;       // offset 0xC: LoadUnlockables sets 0; nothing else sets it
     // Zero-based order among schedule entries. Equal point costs keep their original order when sorted.
@@ -53,9 +55,12 @@ struct DriverInfo {
     s32 index;        // offset 0x0
     // Driver number from the table, defaulting to its index. FindDriver checks active player slots before the list.
     s32 id;           // offset 0x4
+    // Driver name, at most 63 characters: the list's "name" (else defname-N); Player-N or SetPlayerName for players.
     char name[0x40];  // offset 0x8
     s32 rank;         // offset 0x48 (aiskill adds it to the driver's skill score)
+    // Vehicle list index: i % vehicle count for listed drivers (their -1 matches no id); SetPlayer sets a player's.
     s32 vehicle;      // offset 0x4C
+    // Paint 0xAARRGGBB (default 0xFF008040); set by race maps, SetPlayer, SetPlayerDriver; cars, icons, setups read it.
     u32 color;        // offset 0x50
     // LoadDriver sets this to -1 in the table. ResetPlayer sets it to zero in player slots. Neither value is read.
     s32 unk54;        // offset 0x54

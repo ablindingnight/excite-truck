@@ -14,9 +14,13 @@ struct ArtElem : BoxElem {
     void DrawLerped(const ArtElem* to, u32 c0, u32 c1, s32 tex, f32 t) const;
     void InterpolateElement(const ArtElem* from, const ArtElem* to, f32 t);
     void ScaleAroundCenter(f32 scale);
+    // Texture u at the left edge, the layout's "u0" (a number or a/b); the overlay and radar draws use it.
     f32 u0;  // offset 0x18
+    // Texture v at the top edge (pos.y), the layout's "v0" (a number or a/b); the overlay and radar draws use it.
     f32 v0;  // offset 0x1C
+    // Right texture coordinate, the layout's "u1" as a fraction; CrashMode's gauge shrinks it to show the fill level.
     f32 u1;  // offset 0x20
+    // Texture v at the bottom edge (pos.y + h), the layout's "v1" (a number or a/b); the overlay and radar use it.
     f32 v1;  // offset 0x24
 };
 

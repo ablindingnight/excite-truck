@@ -23,6 +23,7 @@ struct SurfaceMessage {
 
 // Message 1: a car hits something. collisionsound sends it, sparks makes sparks and debris of it.
 struct CollisionMessage {
+    // The average of the two bodies' velocities (negated in the second car's copy); sparks and debris fly along it.
     RVec3 velocity;  // offset 0x0
     // Impact point used to spawn debris and sparks. The second car's message keeps the same position.
     RVec3 position;  // offset 0xC

@@ -22,6 +22,7 @@ struct DropSource {
     DropSource(void);
     // Consecutive rain patches starting at source1. Only Wolf and wolf_e supply them, with three apiece.
     Droplet drops[4];  // offset 0x0
+    // Patches read from the car's efx.val "droplet" node (source1 on, at most 4); 0 without one, so no rain splashes.
     s32 count;         // offset 0xC0
 };
 

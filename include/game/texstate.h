@@ -5,7 +5,9 @@
 
 // The cached texture/TEV state (gGxTexState, defined in gx.cpp; drsurf also sets it).
 struct TexState {
+    // Set to 1 to force a redo: ApplyGxTexState compares the whole struct with the applied copy, then clears this.
     u8 dirty;   // offset 0x0
+    // Surface TEV mode: 0 plain, 1 format 0x12, 2 format 0x10 (projected), 3 flag 1 (projected), 4 specular, 5 env map.
     s32 mode;   // offset 0x4
     // Base texture has separate alpha. Selects the map 1 alpha stage or the matching indirect setup.
     u8 base2;   // offset 0x8

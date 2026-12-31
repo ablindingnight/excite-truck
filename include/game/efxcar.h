@@ -11,7 +11,9 @@ struct EfxWheel {
     ValVec3 pos;      // offset 0x0, on the car
     ValVec3 world;    // offset 0xC, where it touches the ground
     ValVec3 normal;   // offset 0x18, of the ground there
+    // Wheel spin, rad/s (the draw state's copy); terrain chunks and the dust, mud, water, sand, asphalt trails use it.
     f32 angular_speed;        // offset 0x24
+    // The wheel's tire slip despite the name (CbWheel::comp, via the draw state); skids, chunks and trails test it.
     f32 compression;         // offset 0x28
     u32 flags;        // offset 0x2C (8: knocked off the car)
     u8 contact;       // offset 0x30: on the ground
@@ -34,6 +36,7 @@ struct EfxCar {
     ValVec3 dir;     // offset 0x40
     // Reentry sparks need at least 1.5 s minus float epsilon. Fog checks for blinking below 3 s except in Crush.
     f32 turbo_time_left;      // offset 0x4C
+    // Car speed, m/s (the full velocity's length, via the draw state); boost fire, trails and splashes scale by it.
     f32 speed;       // offset 0x50
     // Each effects update copies the draw snapshot's drive throttle. No effect reads the copy.
     f32 drive_throttle;         // offset 0x54

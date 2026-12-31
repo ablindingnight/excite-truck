@@ -15,8 +15,10 @@ typedef struct BinkPlane8011 {
 typedef struct BinkFrameBuffers8011 {
     s32 count;      // frames (1 or 2)
     u32 width;      // 0x04 luma width/height
+    // Luma (and alpha) plane height: the movie's height rounded up to a multiple of 8.
     u32 height;     // 0x08
     u32 cWidth;     // 0x0C chroma width/height
+    // Chroma plane height: half the movie's height rounded up, then up to a multiple of 8.
     u32 cHeight;    // 0x10
     u32 current_frame;  // Index into frames. ExpandBink switches slots only if the other slot has a Y buffer.
     // The two frame slots (count used): requests from BinkGetFrameBuffersInfo, buffers from AllocateVideoFrames.

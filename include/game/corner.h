@@ -33,6 +33,7 @@ struct Corner {
     f32 friction;  // offset 0x14
     // Always zero on added corners. The alternate spring force that subtracts normal speed times damping is unused.
     f32 damping;   // offset 0x18
+    // Not a speed: the tangent velocity x frame time summed in contact, capped at 0.02; friction adds -30 x mass x it.
     RVec3 vel;     // offset 0x1C
 };
 

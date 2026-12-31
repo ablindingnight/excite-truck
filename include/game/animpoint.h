@@ -23,6 +23,7 @@ public:
     virtual void Draw(void);
     virtual void Set(const AnimSlot* s);
 
+    // The draw slot Set copies whole each update (pose, hint, model, mask, color); sprite -1 until the first.
     PointSlot point;  // offset 0x3C
 };
 

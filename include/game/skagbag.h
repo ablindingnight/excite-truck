@@ -11,12 +11,14 @@ struct SetPlacer;
 // and six object-list pointers resolved through the set placer.
 struct SkagPoint {
     SkagPoint(void);
+    // After Place, the step from the cell centre toward corner quad (from Scatter's 0-2 point); y goes toward quad + 1.
     f32 x;         // offset 0x0
     f32 y;         // offset 0x4
     // Point ID kept when copying a point between bags. Used for all six object lists and passed on when drawing.
     u16 id;        // offset 0x8
     // Quadrant 0 to 3 chosen by Place. Ground drawing uses this corner for x and the next corner modulo four for y.
     u16 quad;      // offset 0xA
+    // One object list per ground material (6), from the set placer by id (ResolveBag); a null slot places nothing.
     ObjList* slots[6];  // offset 0xC
 
     void Place(const f32* pt, f32 size, f32 mid);

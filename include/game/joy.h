@@ -14,6 +14,7 @@ struct JoyInfo {
     // Available buttons, independent of presses. Remote updates advertise codes 0-7 and disconnected reads clear it.
     u32 bits;  // offset 0x4
     s32 a;     // offset 0x8
+    // Flag bits: only remote updates set any (0x10, then 0x20 with the acceleration); tests for 1, 2 and 8 never pass.
     s32 b;     // offset 0xC
 };
 
@@ -24,11 +25,13 @@ struct JoyStatus {
     f32 x;    // offset 0x0
     // Second axis, -1 to 1: only the Wii Remote sets it, as -4/3 x its tilt angle / pi, clamped.
     f32 y;    // offset 0x4
+    // ax2-ax7: sticks B (ax3, ax2), C (ax4, ax5) and D (ax6, ax7) for bindings; no code writes them, so all read 0.
     f32 ax2, ax3, ax4, ax5, ax6, ax7;  // offset 0x8
     // Remote slots 0 through 5 hold 2, 1, B, Minus, A and HOME. Plus goes in slot 7.
     u8 buttons[32];  // offset 0x20
     // Sideways remote directions. Right maps to up, left to down, up to left and down to right.
     u32 dir;         // offset 0x40
+    // Pad abilities: remote updates set hold 0x800F, bits 0xFF and b flags 0x10 and 0x20; no code sets b's 1, 2 or 8.
     JoyInfo info;    // offset 0x44
     // Remote acceleration scaled by 0.01 in (-Z, Y, -X) order. The trophy view uses it when info.b has bit 0x20.
     ValVec3 acc;     // offset 0x54

@@ -34,6 +34,7 @@ struct Item : BlockList<u16*, 4> {
     u32 type;    // offset 0x8
     // Starts enabled. Both priority 999 decals and transparent objects skip this item's fan strips when disabled.
     u8 on;       // offset 0xC
+    // Next item on its texture entry's list (new items go in at the head); the strip and decal passes walk it.
     Item* next;  // offset 0x10
 };
 

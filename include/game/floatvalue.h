@@ -29,6 +29,7 @@ public:
     f32 max;       // offset 0x10
     // Unused: US menus build no spin control. Step over (hi - lo); SetFrac, Inc and Dec round to multiples of it.
     f32 step;      // offset 0x14
+    // Unused: US menus build no spin control. The float it shows and edits, from the constructor; Inc and Dec clamp it.
     f32* value;    // offset 0x18
     // Decimal places from the unscaled step, capped at four. The only FloatValue uses step 1, so this stays zero.
     s32 decimals;  // offset 0x1C

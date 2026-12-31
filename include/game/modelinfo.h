@@ -71,6 +71,7 @@ struct ModelInfo {
     MExtra** extras;      // offset 0x14
     // Exclusive upper bound on a new model instance index. A known model and index pair is reused before this check.
     s32 maxInst;          // offset 0x18
+    // Bounding-sphere radius about center (swapped with it on load); culling, the car shadow and splash size use it.
     f32 radius;           // offset 0x1C
     ValVec3 center;         // offset 0x20
     f32 box[6];           // offset 0x2C: min x, max x, min y, max y, min z, max z

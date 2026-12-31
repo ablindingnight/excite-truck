@@ -7,9 +7,13 @@
 
 // A car's physics setup, read from its physics.val (the car body keeps it twice, setupA and setupB).
 struct CarSetup {
+    // Mass in kilograms: physics.val "mass" in pounds (3250 lb default), times the tweak and the look's mass factor.
     f32 mass;             // offset 0x0
+    // Pitch moment of inertia, kg m^2: physics.val "mx" in lb ft^2 (64000 by default), times the tweak inertia factor.
     f32 mx;               // offset 0x4
+    // Yaw moment of inertia, kg m^2: physics.val "my" in lb ft^2 (64000 by default), times the tweak inertia factor.
     f32 my;               // offset 0x8
+    // Roll moment of inertia, kg m^2: physics.val "mz" in lb ft^2 (10000 by default), times the tweak inertia factor.
     f32 mz;               // offset 0xC
     // Front track in metres from 60 inches initially or the ftrack value on load. SetScale scales setupB into setupA.
     f32 ftrack;           // offset 0x10
@@ -20,6 +24,7 @@ struct CarSetup {
     f32 wheelbase;        // offset 0x18
     // Front share of the load. The rear uses one minus this value. A half share centers the model offset along z.
     f32 balance;          // offset 0x1C
+    // Collision CG height, m: "collide_cm_height" in inches (30 when missing); the model offset and solver use it.
     f32 collideCmHeight;  // offset 0x20
     // Center of mass height in meters, converted from cm_height in inches. Physics subtracts it from collideCmHeight.
     f32 cmHeight;         // offset 0x24
@@ -72,6 +77,7 @@ struct CarSetup {
     f32 speedSteering;    // offset 0x124
     // Steering lock in radians. The mass list uses its sine for the two front steering limits.
     f32 wheelLock;        // offset 0x128
+    // Model offset from the body: (0, -collideCmHeight, -(balance - 0.5) x wheelbase) plus "model_offset" in inches.
     ValVec3 modelOffset;  // offset 0x12C
 };
 

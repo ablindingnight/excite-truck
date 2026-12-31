@@ -37,6 +37,7 @@ public:
     u8 has_default;     // offset 0x10
     // A named default holds an integer or the bits of a float. The statistic type decides how to read it.
     u32 default_value;  // offset 0x14
+    // The saved record for its contest (GetOrCreateStat), or gNullStatEntry when the event has no contest name.
     StatEntry* entry;   // offset 0x18
     // Working value for this difficulty. RealStatistic reads the bits as a float and IntStatistic as a signed integer.
     u32 value;          // offset 0x1C

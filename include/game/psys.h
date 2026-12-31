@@ -84,6 +84,7 @@ public:
     f32 dt;             // offset 0x54
     // Ground plane origin. Collision uses height along up from here minus the particle radius.
     RVec3 org;          // offset 0x58
+    // Ground normal for particle collision ((0, 1, 0) at first); each step takes the caller's ground_up.
     RVec3 up;           // offset 0x64
 };
 

@@ -291,6 +291,7 @@ typedef struct BinkIO8011 {
     volatile u32 bufHighUsed;     // 0x44
     // Current read buffer limit. It can shrink to the bytes already held. One refill loop targets 29/32 of it.
     volatile u32 curBufSize;      // 0x48
+    // Bytes held in the read buffer: reads add, frames take; under 3/4 of a max frame starts another read.
     volatile u32 curBufUsed;      // 0x4C
     // Stops idle and the completion callback from starting another read. A pending read can finish.
     volatile u32 background_suspended;           // 0x50
@@ -328,6 +329,7 @@ typedef struct StreamPlayer {
     u32 fpsDen;                         // 0x18
     // A reader error sets this flag. The movie update closes the failed player and tries to reopen the movie.
     s32 done;                           // 0x1C
+    // Playback flags: BinkOpen's argument (the game passes 0x100400) plus header bits; decode and close test them.
     u32 flags;                          // 0x20
     // Raw header flags passed separately from the playback flags to ExpandBink. Zero in all three US movies.
     s32 videoFlags;                     // 0x24
@@ -367,6 +369,7 @@ typedef struct StreamPlayer {
     u32 height2;                        // 0x240
     s32 *trackIds;                      // 0x244  audio track number of each track
     u32 *audioMaxSize;                  // 0x248  per audio track
+    // One header word per audio track (rate, 16-bit, stereo and codec flags); BinkOpen opens each sound track by it.
     u32 *audioFlags;  // 0x24C
     // Track IDs read from the file. The game requests only ID 0 and takes its first match.
     s32 *audioIds;                      // 0x250
@@ -411,6 +414,7 @@ typedef struct StreamPlayer {
     u32 rateNum;                        // 0x2A4
     // Header rate denominator. Matches fpsDen here and helps set the audio deadline and frame history.
     u32 rateDen;                        // 0x2A8
+    // Length of each timing history: the frame rate rounded to frames per second (at least 1); also the 1 s window.
     s32 histSize;                       // 0x2AC
     // Timing history runs backward. Decode decrements this index and wraps a negative result to histSize minus one.
     s32 histPos;                        // 0x2B0

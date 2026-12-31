@@ -16,6 +16,7 @@ struct UIImageDef {
     char name[0x20];  // offset 0x0
     // Bounded copy of the image file name returned on a matching lookup for the cup display.
     char file[0x20];  // offset 0x20
+    // The art set loaded for file (AddImage); the draws and size queries use it, and the destructor forgets it.
     gArtSet* img;     // offset 0x40
     // Picture index within the art set. Both the size queries and the scaled and unscaled draws use this picture.
     int frame;        // offset 0x44

@@ -40,6 +40,7 @@ struct Pair {
     s32 b;       // offset 0x14
     // Squared planar separation. Only the unused debug chase tests for less than 2500, and flag 0x20 is never set.
     f32 dist2;   // offset 0x18
+    // B minus A in track space (x across the line, y along the lap; y wraps to under half a lap unless section mask 8).
     V2 dpos;     // offset 0x1C
     // Velocity of B minus A. The relative velocity query reverses it when exactly one of car == b and flipped is true.
     V2 dvel;     // offset 0x24
@@ -47,6 +48,7 @@ struct Pair {
 
 // Proxer's position, velocity and pair pointers for one car.
 struct CarRec {
+    // Track-space position from the ideal line: x across it, y along the lap; zeroed while the car is inactive.
     V2 pos;       // offset 0x0
     // Line-relative velocity: x the follower's lateral speed, y its speed along the line.
     V2 vel;       // offset 0x8
