@@ -54,7 +54,8 @@ Small changes are best: one idea per change, with a line saying why.
 
 To run the same check before you commit, run `python tools/install_hooks.py` once. It installs a hook that rebuilds
 the game and checks the SHA-1 before each commit (it needs `sh`, which Git for Windows has; `git commit --no-verify`
-skips it). It also installs a second hook that, after each commit, saves a copy of the whole history in a `backups`
+skips it). It builds the files on disk, so it stops when a source, config or tool file has changes that are not part of
+the commit. It also installs a second hook that, after each commit, saves a copy of the whole history in a `backups`
 folder next to the clone, about 46 MB each time. If you do not want that, copy only `tools/hooks/pre-commit` into
 `.git/hooks/`. [ci.md](ci.md) lists checks that need no game file.
 

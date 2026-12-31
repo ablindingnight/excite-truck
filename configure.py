@@ -357,6 +357,8 @@ def MatchingFor(*versions):
     return config.version in versions
 
 
+# Standard library files in the repository that the game links nothing from: not in splits.txt, so never built.
+config.unused_objects = ["MSL/char_io.c", "MSL/rand.c", "MSL/wmem.c", "MSL/wprintf.c"]
 config.warn_missing_config = True
 config.warn_missing_source = False
 config.libs = [
@@ -1378,7 +1380,8 @@ config.progress_report_args = [
 
 # Data tables regenerated from the player's own main.dol (tools/datagen.py).
 # A table marked `// DUMP_DATA <label> <type>` in source includes build/<ver>/include/dumpdata/<label>.inc.
-# A marker added to a file that had none needs a re-run of configure.py.
+# The table names and the files they come from are part of build.ninja, so a normal build keeps a list of them
+# (datagen.py --manifest) and configures again when a marker is added, moved to another file or removed.
 def dumpdata_steps() -> None:
     import subprocess
 
@@ -1422,11 +1425,38 @@ def dumpdata_steps() -> None:
         }
     )
     config.custom_build_steps = steps
-    # a new marker in an already-marked file is picked up by re-running datagen; re-configure too
     config.reconfig_deps = [*(config.reconfig_deps or []), datagen]
 
 
+# The list of markers. Its rule reads every source file (named in the depfile), so an edit that adds the first marker of
+# a file is seen, and the file only changes when the list does.
+def dumpdata_manifest() -> None:
+    import subprocess
+
+    datagen = Path("tools") / "datagen.py"
+    manifest = Path("build") / config.version / "dumpdata_markers.txt"
+    subprocess.run([sys.executable, str(datagen), "--manifest", str(manifest)], check=True)
+    config.custom_build_rules = [
+        *(config.custom_build_rules or []),
+        {
+            "name": "dumpdata_markers",
+            "command": f"$python {datagen} --manifest $out",
+            "description": "MARKERS $out",
+            "depfile": "$out.d",
+            "restat": True,
+        },
+    ]
+    steps = config.custom_build_steps or {}
+    steps.setdefault("pre-compile", []).append(
+        {"outputs": manifest, "rule": "dumpdata_markers", "implicit": [datagen]}
+    )
+    config.custom_build_steps = steps
+    config.reconfig_deps = [*(config.reconfig_deps or []), manifest]
+
+
 dumpdata_steps()
+if not config.no_disc:  # a no-disc build.ninja never configures again
+    dumpdata_manifest()
 
 # 2026-11-17 (TC): the SDK MP3 decoder tables (src/sdk_mp3/*_tables.inc) are generated from the player's main.dol at
 # build time by tools/mp3/gentables.py into build/<ver>/include/sdk_mp3, instead of being stored in the repo.

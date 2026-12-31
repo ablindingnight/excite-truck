@@ -31,7 +31,8 @@ by design. **A green check does not mean the build still matches the retail DOL.
 
 `configure.py --no-disc` lists the units from `config/REXE01/splits.txt` instead of a decomp-toolkit split of the
 DOL, drops the split and reconfigure rules, and runs `tools/datagen.py --zero` and `tools/mp3/gentables.py --zero`,
-which write every generated table as zeros of the right size. It refuses to run if `orig/REXE01/sys/main.dol` is
+which write every generated table as zeros of the right size. Like a normal configure, it stops if a unit in
+`splits.txt` is not configured or its source file is missing, so `all_source` always covers every unit. It refuses to run if `orig/REXE01/sys/main.dol` is
 present, or if `build/REXE01` holds `config.json`, `asm/` or `obj/` from a real build, so zero tables never mix
 into a real build directory.
 

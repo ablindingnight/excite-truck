@@ -43,6 +43,9 @@ Usage:
   python tools/datagen.py --list           # print markers found (configure.py uses this)
   python tools/datagen.py --check-relocs   # audit markers against the split objects
   python tools/datagen.py --verify-objects # verify table data and pointer targets in compiled objects
+  python tools/datagen.py --manifest FILE  # write which file holds which marker, for ninja (see configure.py)
+
+A line that starts with `// DUMP_DATA` but does not read as a whole (a misspelled option, say) is an error.
 """
 
 import argparse
@@ -57,8 +60,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SCAN_DIRS = ["src", "libs"]
 SCAN_EXT = {".c", ".cpp", ".h", ".hpp", ".inc"}
 MARKER_RE = re.compile(
-    r"^\s*//\s*DUMP_DATA\s+(\S+)\s+(\{[^}]*\}|\S+)((?:\s+(?:addr|count|group)=\w+|\s+call=\S+)*)"
+    r"^\s*//\s*DUMP_DATA\s+(\S+)\s+(\{[^}]*\}|\S+)((?:\s+(?:addr|count|group)=\w+|\s+call=\S+)*)\s*$"
 )
+MARKER_START_RE = re.compile(r"^\s*//\s*DUMP_DATA\b")
 CALL_RE = re.compile(r"(\d+)-(\d+):(\d+):(\w+)\((\d+)\)")
 SYM_RE = re.compile(
     r"^(\S+)\s*=\s*(\.[\w.]+):(0x[0-9A-Fa-f]+);\s*//(.*)$"
@@ -112,31 +116,51 @@ class Marker:
         self.line = line
 
 
-def find_markers() -> List[Marker]:
+def stop(error: OSError) -> None:
+    raise error
+
+
+def scanned_files() -> List[Path]:
+    found = (
+        Path(dirpath) / fn for d in SCAN_DIRS for dirpath, _, files in os.walk(ROOT / d, onerror=stop) for fn in files
+    )
+    return sorted(p for p in found if p.suffix in SCAN_EXT)
+
+
+def find_markers(files: Optional[List[Path]] = None) -> List[Marker]:
+    """Every marker of the source tree. A marker that cannot be parsed and a file that cannot be read are errors."""
     out: List[Marker] = []
-    for d in SCAN_DIRS:
-        for dirpath, _, files in os.walk(ROOT / d):
-            for fn in files:
-                p = Path(dirpath) / fn
-                if p.suffix not in SCAN_EXT:
-                    continue
-                try:
-                    text = p.read_text(encoding="utf-8", errors="replace")
-                except OSError:
-                    continue
-                if "DUMP_DATA" not in text:
-                    continue
-                for i, line in enumerate(text.splitlines(), 1):
-                    m = MARKER_RE.match(line)
-                    if m:
-                        opts = dict(o.split("=", 1) for o in m.group(3).split())
-                        addr = int(opts["addr"], 16) if "addr" in opts else None
-                        count = int(opts["count"], 0) if "count" in opts else None
-                        group = int(opts.get("group", "0"), 0)
-                        call = parse_call(opts["call"]) if "call" in opts else None
-                        out.append(Marker(m.group(1), m.group(2), addr, p, i, count, group, call))
+    if files is None:
+        files = scanned_files()
+    for p in files:
+        text = p.read_text(encoding="utf-8", errors="replace")
+        if "DUMP_DATA" not in text:
+            continue
+        for i, line in enumerate(text.splitlines(), 1):
+            m = MARKER_RE.match(line)
+            if not m and MARKER_START_RE.match(line):
+                sys.exit(f"{p}:{i}: cannot read this DUMP_DATA marker: {line.strip()}")
+            if m:
+                opts = dict(o.split("=", 1) for o in m.group(3).split())
+                addr = int(opts["addr"], 16) if "addr" in opts else None
+                count = int(opts["count"], 0) if "count" in opts else None
+                group = int(opts.get("group", "0"), 0)
+                call = parse_call(opts["call"]) if "call" in opts else None
+                out.append(Marker(m.group(1), m.group(2), addr, p, i, count, group, call))
     out.sort(key=lambda m: (str(m.src), m.line))
     return out
+
+
+def write_manifest(path: Path) -> None:
+    """Write `label<tab>file` for every marker, touching the file only when that changes (line numbers are left out), and
+    a depfile that names every file read."""
+    files = scanned_files()
+    rows = sorted(f"{m.label}\t{m.src.relative_to(ROOT).as_posix()}\n" for m in find_markers(files))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not path.exists() or path.read_text(encoding="utf-8") != "".join(rows):
+        path.write_text("".join(rows), encoding="utf-8", newline="\n")
+    names = (p.relative_to(ROOT).as_posix().replace(" ", "\\ ") for p in files)
+    Path(f"{path}.d").write_text(f"{path.as_posix()}: \\\n  " + " \\\n  ".join(names) + "\n", encoding="utf-8", newline="\n")
 
 
 def find_named(table: dict, label: str):
@@ -568,10 +592,14 @@ def main() -> int:
     ap.add_argument("--stamp", type=Path, help="touch this file when done")
     ap.add_argument("--zero", action="store_true", help="no DOL: write every table as zeros of the right size (CI compile check)")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--manifest", type=Path)
     ap.add_argument("--check-relocs", action="store_true")
     ap.add_argument("--verify-objects", action="store_true")
     a = ap.parse_args()
 
+    if a.manifest:
+        write_manifest(a.manifest)
+        return 0
     markers = find_markers()
     if a.list:
         for m in markers:

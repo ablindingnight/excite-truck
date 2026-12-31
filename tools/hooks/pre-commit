@@ -1,6 +1,15 @@
 #!/bin/sh
 # Refuse to commit unless the project builds and the built DOL matches the original's SHA-1.
 # Skip in an emergency with: git commit --no-verify
+# The build reads the files on disk, so it only speaks for the commit when those are the files being committed.
+inputs="src include libs config tools configure.py"
+edited=$(git diff --name-only -- $inputs) && new=$(git ls-files --others --exclude-standard -- $inputs) ||
+    { echo "pre-commit: git could not compare the working files with the commit - commit aborted"; exit 1; }
+if [ -n "$edited$new" ]; then
+    echo "pre-commit: these files would be built but are not in the commit; add them or set them aside:"
+    printf '%s\n' "$edited" "$new" | sed '/^$/d; s/^/  /' | head -20
+    exit 1
+fi
 echo "pre-commit: building and checking the DOL hash..."
 python configure.py > /dev/null || { echo "pre-commit: configure.py failed"; exit 1; }
 out=$(ninja 2>&1); status=$?

@@ -5,6 +5,7 @@
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -13,11 +14,13 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT))
 
+import datagen  # noqa: E402
 import download_tool  # noqa: E402
 from tools import project  # noqa: E402
 
@@ -108,6 +111,116 @@ class ChecksumTests(unittest.TestCase):
             self.assertFalse(other.exists())
 
 
+def work_tree(work):
+    """configure.py with its tools and config, and an empty file for every source file of the repository"""
+    shutil.copy(ROOT / "configure.py", work)
+    shutil.copytree(ROOT / "tools", work / "tools", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(ROOT / "config", work / "config")
+    for top in ("src", "libs"):
+        for path in (ROOT / top).rglob("*"):
+            if path.suffix in (".c", ".cp", ".cpp", ".s"):
+                copy = work / path.relative_to(ROOT)
+                copy.parent.mkdir(parents=True, exist_ok=True)
+                copy.touch()
+
+
+class UnitSourceTests(unittest.TestCase):
+    def configure(self, change):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            work_tree(work)
+            change(work)
+            r = subprocess.run([sys.executable, "configure.py", "--no-disc"], cwd=work, capture_output=True, text=True)
+            return r.returncode, r.stderr, (work / "build.ninja").exists()
+
+    def test_the_whole_tree_configures(self):
+        self.assertEqual(self.configure(lambda work: None), (0, "", True))
+
+    def test_a_missing_source_stops_configure(self):
+        code, text, written = self.configure(lambda work: (work / "src/game/bg.cpp").unlink())
+        self.assertEqual((code, written), (1, False))
+        self.assertRegex(text, r"game/bg\.cpp: source file .*bg\.cpp is missing")
+
+    def test_a_unit_left_out_of_configure_or_splits_stops_it(self):
+        def drop(name, old):
+            def change(work):
+                path = work / name
+                text = path.read_text(encoding="utf-8")
+                self.assertEqual(text.count(old), 1)
+                path.write_text(text.replace(old, ""), encoding="utf-8")
+            return change
+
+        code, text, _ = self.configure(drop("configure.py", 'Object(Matching, "game/bg.cpp"),'))
+        self.assertEqual(code, 1, text)
+        self.assertIn("game/bg.cpp: in splits.txt but not in configure.py", text)
+        code, text, _ = self.configure(drop("config/REXE01/splits.txt", "game/bg.cpp:\n"))
+        self.assertEqual(code, 1, text)
+        self.assertIn("game/bg.cpp: in configure.py but not in splits.txt", text)
+
+    def test_only_unfinished_units_may_lack_a_source_beside_a_disc(self):
+        config = project.ProjectConfig()
+        config.version, config.config_path = "REXE01", ROOT / "config" / "REXE01" / "config.yml"
+        names = project.split_unit_names(config)
+        objects = {}
+        for name in names:
+            objects[name] = project.Object(name != names[0], name)
+            objects[name].src_path = ROOT / "configure.py"
+        objects[names[0]].src_path = ROOT / "no such file.cpp"
+        project.check_unit_sources(config, objects)
+        config.no_disc = True
+        with self.assertRaisesRegex(SystemExit, "is missing"):
+            project.check_unit_sources(config, objects)
+
+
+class MarkerListTests(unittest.TestCase):
+    """datagen.py --manifest: build.ninja depends on it, so it has to change exactly when the DUMP_DATA tables do."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        for top in ("src", "libs"):
+            (self.root / top).mkdir()
+        self.source("a.cpp", "// DUMP_DATA lbl_1 u8\n")
+        self.source("b.cpp", "int b;\n")
+        self.manifest = self.root / "build" / "markers.txt"
+        patch = mock.patch.object(datagen, "ROOT", self.root)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def source(self, name, text):
+        (self.root / "src" / name).write_text(text, encoding="utf-8")
+
+    def write(self):
+        datagen.write_manifest(self.manifest)
+        return self.manifest.read_text(encoding="utf-8")
+
+    def test_the_first_marker_of_a_file_changes_the_list(self):
+        self.assertEqual(self.write(), "lbl_1\tsrc/a.cpp\n")
+        depfile = Path(f"{self.manifest}.d").read_text(encoding="utf-8")
+        self.assertIn("src/b.cpp", depfile)  # an unmarked file is watched too
+        self.source("b.cpp", "int b;\n// DUMP_DATA lbl_2 {u32,f32} count=4\n")
+        self.assertEqual(self.write(), "lbl_1\tsrc/a.cpp\nlbl_2\tsrc/b.cpp\n")
+
+    def test_another_edit_leaves_the_file_untouched(self):
+        self.write()
+        os.utime(self.manifest, (1, 1))
+        self.source("a.cpp", "int a;\n\n// DUMP_DATA lbl_1 u8\n")
+        self.write()
+        self.assertEqual(self.manifest.stat().st_mtime, 1)
+
+    def test_a_marker_that_cannot_be_read_is_an_error(self):
+        for bad in ("lbl_2 u8 cuont=4", "lbl_2 u8 count=", "lbl_2"):
+            self.source("b.cpp", f"int b;\n// DUMP_DATA {bad}\n")
+            with self.subTest(bad), self.assertRaisesRegex(SystemExit, r"b\.cpp:2: cannot read this DUMP_DATA marker"):
+                datagen.find_markers()
+
+    def test_a_source_file_that_cannot_be_read_is_an_error(self):
+        with mock.patch.object(Path, "read_text", side_effect=PermissionError("in use")):
+            with self.assertRaises(PermissionError):
+                datagen.find_markers()
+
+
 class QuoteTests(unittest.TestCase):
     def test_plain_paths_are_left_alone(self):
         self.assertEqual(project.cmd_arg("--progress"), "--progress")
@@ -153,12 +266,10 @@ class QuoteTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp) / "work"
             work.mkdir()
-            shutil.copy(ROOT / "configure.py", work)
-            shutil.copytree(ROOT / "tools", work / "tools", ignore=shutil.ignore_patterns("__pycache__"))
-            shutil.copytree(ROOT / "config", work / "config")
+            work_tree(work)
             spaced = Path(tmp) / "my tools"
-            for version in ("GC/1.2.5n", "GC/1.3.2", "GC/3.0a5"):
-                (spaced / "compilers" / version).mkdir(parents=True)
+            for version in re.findall(r'"(GC/[^"]+)"', (work / "configure.py").read_text(encoding="utf-8")):
+                (spaced / "compilers" / version).mkdir(parents=True, exist_ok=True)
                 for exe in ("mwcceppc.exe", "mwldeppc.exe"):
                     (spaced / "compilers" / version / exe).write_bytes(b"")
             args = [
