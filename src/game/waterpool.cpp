@@ -279,7 +279,9 @@ void FreeWaterPools(void) {
     OnWaterPoolsFreed();
 }
 
-// Updates every water pool, unless the world frame time is 0.
+// Runs but does nothing: no US course supplies rippling pools.
+// With pools loaded, the game would advance every pool's waves only if the game clock advanced
+// by more than about 0.119 microseconds since the last world update.
 void UpdateWaterPools(void) {
     if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;

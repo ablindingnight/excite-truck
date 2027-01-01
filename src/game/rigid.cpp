@@ -181,8 +181,10 @@ static inline ImpRec* AllocImp(void) {
     return 0;
 }
 
-// CollShape::Push, Corner::Hit and PushNearbyBodies apply the impulse here
-// even if there is no room to record the hit.
+// Apply the push and its turning effect from a collision shape or a corner of the body. A corner can
+// push back even when the ground check finds no surface. Record the hit only if the body has fewer
+// than 16 hits recorded and the shared list of 512 hits has room.
+// Unused: an exploding ball would also push nearby bodies here. No race creates that ball.
 void RigidBody::Push(CollShape* obj, void* by, const RVec3* impulse, const RVec3* at, int kind, const RVec3* at2,
                      void* c, f32 weight) {
     if (nImp < 16) {

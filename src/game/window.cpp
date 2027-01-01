@@ -187,8 +187,10 @@ void Window::CallFade(int phase, f32* times, f32 t) {
     }
 }
 
-// Primary press: find the widget under the pointer, give it focus if it can take it, and forward the press. A press
-// on nothing or on a widget that cannot take focus clears the focus.
+// Unused: the game never queues pointer presses. The window would ignore a primary press if a control
+// were already pressed. Otherwise it would pick the topmost enabled control under the pointer that is
+// shown or fading in. It would give that control focus if possible and clear focus otherwise, including
+// on a miss. The chosen control would receive the press even if it could not take focus.
 void Window::PressPrimary(s32 px, s32 py) {
     if (!pressed) {
         s32 lx = px - x;

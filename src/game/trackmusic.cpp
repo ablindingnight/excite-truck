@@ -391,13 +391,12 @@ void ChangeTrackMusicSelection(long step) {
 
 extern unsigned char gTrackMusicDefaultAll;
 extern unsigned char gTrackMusicRandomAll;
-// Clear the pending song request and save the highlighted choice for this event.
-// Use the event name or, for unnamed events, the shared name "invalid_contest".
-// Save the choice of game music or shuffle. For an individual song, save its file
-// name and make the song at the highlighted page and row the current song.
-// Unused: the save also handles two choices that would set all events in the profile to
-// the game's music or to shuffle. The menu layout has no button for either, and nothing
-// selects them.
+// When Button 1 closes the song list, clear the pending song request and save the highlighted choice
+// under this event's name in the current profile. Save game music or shuffle, or for an individual song
+// save up to 63 bytes of its file name and make the song at the highlighted page and row current.
+// Unused: unnamed events would share one choice under "invalid_contest". Every event the US game loads has a name.
+// Unused here: the song list has no buttons to switch all events to game music or shuffle, so neither
+// choice is made here. Options can still make those changes for the whole profile.
 void SaveTrackMusicChoice(void) {
     ValueNode *ev;
     ClearMp3TrackRequest();

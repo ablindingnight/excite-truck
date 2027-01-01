@@ -160,8 +160,11 @@ void UpdateSunVisibility(const RVec3* sun_position, f32 depth) {
     gSunSprite.visible = IsScreenPointVisible(&gSunSprite.pos, gSunSprite.radius) && UpdateVisTest(gSunSprite.obj, &gSunSprite.pos);
 }
 
-// Stores the sun's world position and its screen position (at the given depth); when that point is on screen (with the
-// largest radius as margin) each flare, and the set when it has any, is visible, else none are.
+// Store the sun's world and screen positions. Replace its projected depth with the supplied depth,
+// one unit short of the camera's far limit. Test that depth against the camera's near and far limits
+// and the sun's screen position against the view extended by the largest flare radius on all sides.
+// If both tests pass, mark every flare for drawing and mark the set if it contains any flares.
+// If either test fails, clear all the marks. Drawing still tests each flare's own position without the margin.
 void UpdateSunFlareVisibility(FlareSet* flare_set, const RVec3* sun_position, f32 depth) {
     flare_set->sunPos = *sun_position;
     TransformWorldToScreen(sun_position, &flare_set->screen);
