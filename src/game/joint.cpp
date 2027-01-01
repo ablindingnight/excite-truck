@@ -1,6 +1,12 @@
-// Joints: named joints from a model's MRJT chunks, pooled joint instances
-// with a local and a base transform, and their world matrices.
-// Pool "Joint Pool". Talks to: model, res.
+// Truck model attachment points in Excite Race, Challenge, Versus and Tutorial. Damage reads named MRJT matrices.
+// CreateJoint takes one of 296 shared slots. The first word names the joint, the second can name a model to load.
+// A missing joint still gives an identity base and no model. CarBody uses the wheel base's X and Z for roof corners.
+// A child looks in its parent's attached model. X-ray suspension setup builds these chains and reads spring heights.
+// FreeJoint unloads an attached model and returns the slot. Video setup and shutdown own the pool.
+// Unused: posing and drawing these joints. No race or replay view selects the cockpit or X-ray suspension,
+// no truck model has the neck or butt joint for a rider, and no event enables a trailer's hitch lookup.
+// The pose code would place each local transform in its base, then in the parent chain or the supplied root.
+// Talks to: model, res, pool, vidsetup, carbody, cardmg, carmodel, xraysusp.
 #include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
@@ -160,7 +166,7 @@ void FreeJoint(Joint* j) {
     gJointPoolPtr->Free(j);
 }
 
-// The local pose placed in the base pose, placed in the parent's world matrix (or root).
+// Unused: (see top) the local pose placed in the base pose, placed in the parent's world matrix (or root).
 void ComputeJointWorldMatrix(ValMatrix* out, const Joint* j, const ValMatrix* root) {
     ValMatrix m;
     if (j->parent) {
@@ -175,28 +181,28 @@ void ComputeJointWorldMatrix(ValMatrix* out, const Joint* j, const ValMatrix* ro
     *out = d;
 }
 
-// Builds the full joint matrix from an identity root, including parent, base and local transforms.
+// Unused: builds the joint chain from an identity root, including base and local transforms.
 void GetJointMatrix(ValMatrix* out, const Joint* j) {
     ValMatrix root;
     root.Identity();
     ComputeJointWorldMatrix(out, j, &root);
 }
 
-// Composes the joint and its parents with the supplied root and returns the resulting position.
+// Unused: composes the joint and its parents with the supplied root and returns the resulting position.
 void GetJointWorldPosition(ValVec3* out, const Joint* j, const ValMatrix* root) {
     ValMatrix w;
     ComputeJointWorldMatrix(&w, j, root);
     *out = w.pos;
 }
 
-// Gets the joint position in model space by using an identity root for the joint chain.
+// Unused: gets the joint position in model space by using an identity root for the joint chain.
 void GetJointPosition(ValVec3* out, const Joint* j) {
     ValMatrix root;
     root.Identity();
     GetJointWorldPosition(out, j, &root);
 }
 
-// A joint with an instance other than -1 submits the full model with its world matrix.
+// Unused: a joint with an instance other than -1 submits the full model with its world matrix.
 // DrawModelMasked still tests visibility.
 void DrawJointModel(const Joint* j, const ValMatrix* root) {
     if (j->inst != -1) {
@@ -210,14 +216,14 @@ void DrawJointModel(const Joint* j, const ValMatrix* root) {
 s32 GetJointInstance(const Joint* j) { return j->inst; }
 
 
-// Replaces the joint's local rotation with a Z rotation and clears its local translation.
+// Unused: replaces the joint's local rotation with a Z rotation and clears its local translation.
 void SetJointRotationZ(Joint* j, f32 angle) {
     Mat3 r;
     r.SetRotZ(angle);
     SetJointRotation(j, &r);
 }
 
-// Sets the local transform to a pure rotation (position zero).
+// Unused: copies the supplied matrix, including any spring stretch from xraysusp.cpp, and clears local translation.
 void SetJointRotation(Joint* joint, const Mat3* rotation) {
     joint->local.pos.x = 0.0f;
     joint->local.pos.y = 0.0f;
