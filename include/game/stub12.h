@@ -1,6 +1,6 @@
 #ifndef GAME_STUB12_H
 #define GAME_STUB12_H
-// stub12.cpp's functions that other files use, as it defines them.
+// Empty steps for race effects and an unused screen.
 #include "game/common.h"
 
 void OnEfxInit(void);

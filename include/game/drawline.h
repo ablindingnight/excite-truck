@@ -1,6 +1,6 @@
 #ifndef GAME_DRAWLINE_H
 #define GAME_DRAWLINE_H
-// Line-drawing texture (drawline.cpp): its functions, as it defines them.
+// Loads and releases a line texture that the race effects never draw.
 #include "game/common.h"
 
 void LoadLineTexture(void);

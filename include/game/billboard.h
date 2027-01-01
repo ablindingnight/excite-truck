@@ -1,6 +1,6 @@
 #ifndef GAME_BILLBOARD_H
 #define GAME_BILLBOARD_H
-// Camera-facing billboard quads (billboard.cpp): its functions, as it defines them.
+// Draws squares that face the camera for dust from the rear tyres.
 #include "game/common.h"
 
 int BeginBillboards(int n);

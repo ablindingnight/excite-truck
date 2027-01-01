@@ -1,5 +1,10 @@
-// Player tires: four tires for each of four players, reset to their defaults.
-// Called by: cartype, playcar.
+// Resets tyre records that the game writes but never reads. At startup the game prepares four sets
+// of records, each with a blank truck name and the same starting values for all four tyres.
+// When the game first connects the controls to a new player truck, it resets that player's set.
+// Resetting the same truck or handing control between the player and the computer skips this tyre reset.
+// After the race, before the player can retry or watch a replay, the game records the truck name
+// and gives all four tyres a different set of values.
+// Talks to: cartype, playcar, springcar.
 #include "game/common.h"
 #include "game/lightset.h"
 #include "game/playertires.h"
@@ -9,17 +14,17 @@
 
 PlayerTires gPlayerTires[4];
 
-// Resets the tire name and four tire parts for each of the four player slots.
+// Clear each player's truck name and give all four tyres the same starting values.
 void ResetAllPlayerTires(void) {
     for (int i = 0; i < 4; i++) {
         ResetPlayerTires(i);
     }
 }
 
-// Empty hook after CarSetupEnd in race shutdown. The normal front end never reaches that teardown.
+// Unused: shutdown would call this empty step after car setup cleanup. The title screen loop never returns.
 void LightSetEnd(void) {}
 
-// Resets gPlayerTires[i] to its defaults, no name and four equal presets (ResetAllPlayerTires, HybridDriver::Connect).
+// Clear one player's truck name and restore the same defaults for all four tyres.
 void ResetPlayerTires(int i) {
     PlayerTires* s = &gPlayerTires[i];
     s->name[0] = 0;

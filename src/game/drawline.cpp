@@ -1,5 +1,7 @@
-// Line-drawing texture: loads and frees "efx_line.tex".
-// The texture line-style effects draw with. Called from: efxman.
+// Loads a line texture with the race effects. The game never draws with this texture.
+// When the track closes, the game releases the texture if it loaded successfully.
+// The game keeps the old texture number until the next load, even after releasing the texture.
+// Talks to: efxman, texture.
 #include "game/common.h"
 #include "game/texture.h"
 #include "game/log.h"
@@ -12,7 +14,8 @@ s32 gEfxLineTexture = -1;
 
 int IsValidTextureIndex(s32 tex);
 
-// Stores the texture index returned for efx_line.tex and calls DebugPrint if it is -1 or -2.
+// Store the texture number for efx_line.tex. If that file is missing, the game tries badtex.tex instead.
+// If neither file is available, there is no texture to release when the track closes.
 void LoadLineTexture(void) {
     gEfxLineTexture = LoadTextureByName("efx_line.tex", 0);
     if (!IsValidTextureIndex(gEfxLineTexture)) {

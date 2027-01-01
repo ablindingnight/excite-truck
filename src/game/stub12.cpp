@@ -1,5 +1,7 @@
-// A stripped unit: the car light set constructor, 5 empty functions and its statics.
-// Called by: gameloop.
+// Runs but does nothing: the extra steps here leave truck lights alone at startup and change nothing
+// when race effects start, reset or finish.
+// Unused: a screen the game never selects would draw nothing and handle no button presses.
+// Talks to: carlights, efxman, gameloop.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
@@ -12,17 +14,18 @@
 LightSet::LightSet(void) {}
 
 
-// Provides an empty effects startup hook after fire initialization.
+// Runs but does nothing: this follows another empty step. The game sets up fire effects later.
 void OnEfxInit(void) {}
 
-// Does nothing between the car light and emitter resets.
+// Runs but does nothing: this follows an empty truck light reset and comes before the game
+// resets particle emitters and screen tints.
 void OnEfxReset(void) {}
 
-// Provides an empty effects teardown hook just before fire resources are released.
+// Runs but does nothing: the game calls this just before releasing fire effects.
 void OnEfxFree(void) {}
 
-// Unused mode 11 key handler that would leave every key unhandled.
+// Unused: would leave every button press unhandled.
 int Mode11Key(int) { return 0; }
 
-// Unused mode 11 draw callback that would draw nothing.
+// Unused: would draw nothing for this screen.
 void Mode11Draw(void) {}

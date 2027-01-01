@@ -1,6 +1,6 @@
 #ifndef GAME_LIGHTSET_H
 #define GAME_LIGHTSET_H
-// Player tire defaults and empty LightSetEnd hook (lightset.cpp).
+// Resets the tyre records that the game writes but never reads.
 #include "game/common.h"
 
 void ResetAllPlayerTires(void);

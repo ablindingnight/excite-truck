@@ -1,6 +1,10 @@
-// Camera-facing billboard quads: emits the four corners of a quad along the
-// camera's right/up axes, optionally mirrored.
-// One helper, DrawBillboardQuad, used by effects drawing. Talks to: tristrip (vertex output).
+// Draws large dust puffs from the rear tyres as flat squares facing the camera.
+// Each puff shows the whole dust image. As the puff moves and ages, the dust trail determines
+// the puff's centre, size and opacity.
+// Runs but does nothing: with one player the game looks for track effect names starting with "mist"
+// and finds none. With more than one player the game skips this search.
+// Unused: mist would use the same squares, with the image flipped horizontally, vertically, both ways or neither.
+// Talks to: trail, precip, mrender, tristrip.
 #include "game/common.h"
 #include "game/tristrip.h"
 #include "game/mrender.h"
@@ -15,8 +19,9 @@ int BeginBillboards(int n) { return BeginTriStrip(n * 4); }
 // Flushes the last dust quads and leaves strip mode even if a full batch already flushed during drawing.
 void EndBillboards(void) { EndTriStrip(); }
 
-// Adds a camera-facing quad to the tri strip: corners at (x, y, z) +/- size along the camera's rot.x and rot.y,
-// u and v 0 or 1, all in color; flags & 1 mirrors it left-right and flags & 2 top-bottom.
+// Build a square by measuring half a side from the centre in each direction along the camera's
+// right and up axes. Give all four corners the same colour.
+// Unused: the order of the mist particles would determine which images to flip horizontally, vertically or both.
 void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z) {
     ValVec3 pos;
     ValMatrix* right;

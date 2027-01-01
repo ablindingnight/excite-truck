@@ -1,6 +1,6 @@
 #ifndef GAME_STUB5_H
 #define GAME_STUB5_H
-// stub5.cpp's functions that other files use, as it defines them.
+// Empty steps for Excite Race, Versus and Tutorial.
 #include "game/common.h"
 
 class CarBody;

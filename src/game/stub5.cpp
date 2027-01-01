@@ -1,6 +1,7 @@
-// BetaMaster in betarace.cpp calls these hooks at construction, shutdown and reset.
-// The other two hooks run during single-player car updates and when BetaMaster draws effects.
-// A stripped unit: five empty functions and its module tag.
+// Runs but does nothing: Excite Race, Versus and Tutorial call empty steps during race setup, reset,
+// cleanup and effects drawing. Challenge skips them. In Excite Race and Tutorial, another empty step
+// runs until the player's truck finishes or the race clock goes past the time limit.
+// Talks to: betarace.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -9,17 +10,18 @@
 class CarBody;
 
 
-// Provides an empty Excite race startup hook after the digit font is fetched and before rings are initialized.
+// Runs but does nothing: called after fetching the digit font and before setting up rings.
 void OnBetaMasterInit(void) {}
 
-// Does nothing between clearing the Excite master pointer and shutting down rings.
+// Runs but does nothing: called just before ring cleanup.
 void OnBetaMasterShutdown(void) {}
 
-// Provides an empty hook at the start of the Excite race reset, before the coin check.
+// Runs but does nothing: called at the start of the race reset before checking whether coins are enabled.
 void OnBetaMasterReset(void) {}
 
-// Does nothing for the unfinished solo player's car while the timer is at or below its limit.
+// Runs but does nothing: in a one-player race, the game calls this step before the player's truck finishes,
+// even if the computer drives. The clock can be stopped. The game skips the step once the time exceeds the limit.
 void OnBetaMasterUpdatePlayerCar(CarBody*) {}
 
-// Provides an empty effects hook before the ring set update, even when the viewed car is inactive.
+// Runs but does nothing: called before the ring update even if the truck in view is inactive.
 void OnBetaMasterDrawEffects(void) {}
