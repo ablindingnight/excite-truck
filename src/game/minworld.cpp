@@ -1,7 +1,10 @@
-// Minimal world: a tiny rigid-body sandbox where trucks are dropped on a
-// ring of radius 325 around the origin and held on it. Their speed around the ring is gMinWorldTargetSpeed.speed,
-// which nothing sets, so each step zeroes their horizontal velocity. The slot table mirrors each body for the caller.
-// Only caruimod.cpp's track scene uses it, and gCarUITrackScene is only ever set to 0.
+// Unused: a driving preview for the garage. Excite Race, Challenge, Versus and Tutorial never run it.
+// The menu keeps the track scene flag off and fills the same pose directly in InitializeCarSlotView.
+// The preview would start a truck four units above the terrain on a circle of radius 325 at speed 30.
+// Before each physics step it would put the truck back on the circle and zero its horizontal velocity.
+// Nothing sets the target speed. After the step it would copy the pose, velocities and wheel data into
+// one of two slots for the menu to read.
+// Talks to: caruimod, masslist, heightfld, random.
 #include "game/v2.h"
 #include <string.h>
 #include "game/common.h"
@@ -48,7 +51,7 @@ static inline void Perp(V2* v) {
     v->y = t;
 }
 
-// A frame at a random angle on the ring (radius 325), 4 above the ground there.
+// Unused: picks a point four units above the terrain on the circle and aims the truck along the tangent.
 void GetRandomRingFrame(ValMatrix* ring_frame) {
     f32 a = GetRandomFloatInRange(0, 0.0f, 2.0f * M_PI);
     V2 d;
@@ -64,10 +67,9 @@ void GetRandomRingFrame(ValMatrix* ring_frame) {
     PSVECCrossProduct(&ring_frame->rot.z, &ring_frame->rot.x, &ring_frame->rot.y);
 }
 
-// Puts the body back on the ring in x and z and sets its horizontal velocity to speed around the ring. Sets its spin
-// about y from its z axis against the radial direction; when more than 1.5 above the ground it also adds
-// axisX * u^3 + axisZ * v^3 (u is the ground normal's dot with its z axis, v minus its dot with its x axis) and damps
-// the spin by 0.98.
+// Unused: puts the body back on the circle, sets its speed along the tangent and leaves vertical speed alone.
+// Sets yaw speed from the truck's heading relative to the radius. More than 1.5 units above the terrain,
+// it also adjusts spin using the ground normal and scales the result by 0.98.
 void KeepBodyOnRing(MassSet* body, f32 speed) {
     RVec3 p(body->pos.x, body->pos.y, body->pos.z);
     ValVec3 velocity;
@@ -128,20 +130,20 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
     body->angular_velocity = a;
 }
 
-// In the disabled car UI track scene, resets the car at a random ring point with tangent speed 30.
+// Unused: resets the truck at a random point with speed 30 along the tangent.
 void ResetMinWorldCar(int i) {
     ValMatrix m;
     GetRandomRingFrame(&m);
     ResetMassListCar(i, &m, 30.0f);
 }
 
-// Unused car UI track scene. Would free the mass list and reset the mini world body count to zero.
+// Unused: frees the mass list and clears the preview's body count.
 void ShutdownMinWorld(void) {
     FreeMassList();
     gMinWorldBodyCount = 0;
 }
 
-// Adds a body with the default car setup and drops it on the ring.
+// Unused: adds a body with the default truck setup, resets it on the circle and marks its slot valid.
 void CreateMinWorldCar(void) {
     int i = gMinWorldBodyCount++;
     AddMassListCar();
@@ -153,14 +155,14 @@ void CreateMinWorldCar(void) {
     gMinWorldSlots[i].valid = 1;
 }
 
-// Unused car UI track scene. Would set the unread release flag and decrement the body count.
+// Unused: sets the unread release flag and decrements the preview's count. The mass list keeps its own count.
 void ReleaseMinWorld(void) {
     gMinWorldReleased = 1;
     gMinWorldBodyCount--;
 }
 
-// Keeps every body on the ring, runs PostUpdateAllCars, then copies each body's frame, velocities, wheel angles (0 to
-// 2 pi) and wheel heights into its slot.
+// Unused: constrains each body before the solver runs. Copies the resulting pose, velocities and wheel data
+// to the slots and writes the wheel angles back to physics after taking the remainder modulo one turn.
 void UpdateMinWorldSlots(void) {
     ContactSet* w;
     MassSet* bodies;
@@ -202,8 +204,8 @@ void UpdateMinWorldSlots(void) {
     MassListPostStep();
 }
 
-// Adds 1.5 * dt to the step accumulator and runs one step for each 0.0192 it holds (rounded up); after the 11th step
-// it zeroes the accumulator and warns once.
+// Unused: adds 1.5 times the frame time and steps while the balance is positive, subtracting 0.0192 each time.
+// An eleventh step clears the balance. The first such frame sends a warning to the silent DebugPrint.
 void UpdateMinWorld(f32 dt) {
     int n = 0;
     gMinWorldStepTime = gMinWorldStepTime + 1.5f * dt;
@@ -221,11 +223,11 @@ void UpdateMinWorld(f32 dt) {
     }
 }
 
-// Copies a whole min-world slot for the car UI's disabled track scene.
+// Unused: copies a whole preview slot to the menu.
 void GetMinWorldSlot(int i, MinWorldSlot* out) { *out = gMinWorldSlots[i]; }
 
-// Applies the car's setup; a slot with no valid body gets a ring frame, else the body is
-// reset 3 above the ground where it is.
+// Unused: applies the selected truck's setup. A valid slot restarts three units above the terrain at its
+// saved horizontal position. An invalid slot gets a fresh point on the circle.
 void SetupMinWorldCar(int i, const CarSetup* car) {
     gMinWorldSlots[i].model_offset = car->modelOffset;
     ApplyCarSetupToPhysics(i, car);

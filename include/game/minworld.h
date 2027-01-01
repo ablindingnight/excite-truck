@@ -2,11 +2,11 @@
 #define GAME_MINWORLD_H
 
 struct CarSetup;
-// The menu's small driving world (minworld.cpp) and what it hands to the car viewer (caruimod.cpp).
+// The menu fills this pose directly. Its disabled track preview would supply the same fields from physics.
 #include "game/common.h"
 #include "game/gvec4.h"
 
-// The pose a car is shown in: its frame, wheel heights and wheel spin (0x78).
+// Truck pose, wheel heights and angles, model offset and velocities shared with the menu viewer.
 struct MinWorldSlot {
     // Leaves the pose and wheel data for the caller to fill. The car menu uses the off-track setup path.
     MinWorldSlot(void) {}

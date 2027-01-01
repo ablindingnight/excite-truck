@@ -1,12 +1,14 @@
-// JumpCam: jump points read from the event's jump file; when the local
-// player launches off one, the camera switches to a jump view with heart/whoosh sounds.
-// No shipped event has a "jump_file", so no point loads: the jump view, its slow motion and heartbeat never run.
-// Talks to: cammgr, phystask, ground, sound, options.
+// Unused: the slow-motion TV view after takeoff. No event in Excite Race, Challenge, Versus or Tutorial
+// supplies "jump_file", so the point count stays zero. Retry, Restart and replay cannot activate the view.
+// Setup still reads the effects volume and requests heartbeat and whoosh sounds. Teardown releases any it got.
+// Physics clears the racer states on reset. UpdateJumpCams runs but does nothing, even on paused ticks.
+// This feature sends no TV request, adds no camera rumble and never gives the computer control of the truck.
+// Talks to: phystask, eve, options, sound, cammgr, playcar.
 #include "game/menumus.h"
 #include "game/vidsetup.h"
 #include "game/deity.h"
 
-// Address-only name kept private until the function has a proven role.
+// The video setup hook reaches an empty glare routine.
 void SetJumpCamGlare(int , int );
 #include <string.h>
 #include "game/common.h"
@@ -82,7 +84,7 @@ void ReleaseGameSound(GameSound** sound) {
     }
 }
 
-// LoadJumpCameraData stores the point as X and Z here. The radius defaults to 1.
+// Unused: stores a Jump child's point as world X and Z, with radius 1 unless rad overrides it.
 void ParseJumpPointData(ValueNode* node) {
     JumpPt* j = &gJumpCamPoints[gJumpCamPointCount];
     ValPoint pt = node->GetPoint("pt");
@@ -91,8 +93,7 @@ void ParseJumpPointData(ValueNode* node) {
     j->rad = node->GetFloat("rad", 1.0f);
 }
 
-// Loads the jump points (pt, and rad defaulting to 1.0) from the "Jump" children of the event's "jump_file", its name
-// cut to 11 characters with ".val" for its extension; none when there is no such file.
+// Clears the count. A jump_file would name a .val table with one Jump child per point.
 void LoadJumpCameraData(void) {
     char name[24];
     gJumpCamPointCount = 0;
@@ -125,10 +126,10 @@ void LoadJumpCameraData(void) {
     }
 }
 
-// Unused: UpdateJumpCams calls it only with jump points, and none load (no "jump_file" ships).
-// One racer's jump view (one view, player car only): starts (whoosh) when the car, within 1 s of a jump point, is in
-// the air over 1.0 up; holds slow motion and the heartbeat until 2+ wheels are down after 1 s, or 3 s, counting
-// from the last frame at the jump point.
+// Unused: needs loaded points, one view and a player truck. Each inactive tick inside a radius stamps
+// the time. Even the initial zero stamp counts. Less than a second later, no wheels down and height over 1
+// activate the view and play the whoosh if available. Later active ticks request slow motion and loop any
+// heartbeat until two wheels or more are down after one second, or three seconds pass, measured from the stamp.
 void HandleJumpCameraActivation(int player) {
     f32 now = gPhysicsTime;
     CarBody* c = GetRaceCarRec(player);
@@ -183,7 +184,7 @@ void HandleJumpCameraActivation(int player) {
     }
 }
 
-// Debug dump; unreferenced, so the linker strips it, but its strings stay in .data.
+// Unused: the linker drops this point listing.
 void JumpCamDump(void) {
     DebugPrint("JumpCam Dump:");
     for (int i = 0; i < gJumpCamPointCount; i++) {
@@ -209,8 +210,7 @@ void FreeJumpCams(void) {
 // Zeros every racer's jump camera state on physics reset, including activation, timing and blend.
 void ClearJumpCamStates(void) { memset(gJumpCamStates, 0, sizeof(gJumpCamStates)); }
 
-// With jump points loaded, each tick visits every racer. Only player trucks
-// in a single physics view reach the jump camera test.
+// Runs but does nothing in shipped races. The zero point count skips the entire racer loop.
 void UpdateJumpCams(void) {
     if (gJumpCamPointCount > 0) {
         for (int i = 0; i < GetRacerCount(); i++) {
@@ -219,8 +219,7 @@ void UpdateJumpCams(void) {
     }
 }
 
-// CameraRumble gets one and the blend for an active jump camera. Otherwise this
-// returns zero without writing the blend.
+// Returns zero without writing CameraRumble's output because no jump camera becomes active.
 int GetJumpCamBlend(int player, f32* out) {
     if (gJumpCamStates[player].active) {
         *out = gJumpCamStates[player].blend;
@@ -229,8 +228,7 @@ int GetJumpCamBlend(int player, f32* out) {
     return 0;
 }
 
-// UpdateCameraTracking requests TV mode here for an active jump camera.
-// This returns one for a request and zero otherwise.
+// Returns zero to UpdateCameraTracking. The TV request needs an active jump camera.
 int SelectJumpCam(int player, int cam) {
     if (gJumpCamStates[player].active) {
         SetCameraNextMode(kCamTv, cam, 0);

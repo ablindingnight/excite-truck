@@ -1,7 +1,13 @@
-// Recorded paths: "PPth" path files (named paths of timed position + rotation
-// keys, byte-swapped on load when needed) and a follower that steps along one path in time and
-// evaluates the pose, velocity and angular velocity between two keys.
-// Main type: PathFollower. Talks to: res; used by pathman.
+// Moving scenery, such as Canada's train. A "path" on an obstacle names a .pth file of timed positions and
+// rotations. The loader fixes up the offsets and byte order on the first fetch. pathman.cpp owns the file.
+// 1. Excite Race, Challenge, Versus and Tutorial share the same setup. The track decides which pieces move.
+//    A path named with "loop" starts on reset. Other pieces wait for a "phys_path" action to select a path.
+//    Retry, Restart and replay resets rewind time and keep the selected path. Empty files stay idle.
+// 2. Each unpaused tick, Step advances a running follower. Eval blends position and rotation, normalizes the
+//    quaternion and returns rates per second. PathMan sets the body's pose, then loops or stops at the end.
+//    See PathMan::Update for the extra scaling of the rates before they reach the body.
+// Unused: reverse playback, IsAtStart and GetLength. The action sequences start forward.
+// Talks to: res, pathman, obstacles, actseq, quat.
 #include "game/path.h"
 #include <string.h>
 #include "game/common.h"
@@ -229,7 +235,7 @@ int PathFollower::IsAtEnd(void) {
     return 0;
 }
 
-// Returns true only when a path is set and t is zero or negative.
+// Unused: PathMan checks for time at or below zero only when running backwards.
 int PathFollower::IsAtStart(void) {
     if (path) {
         return t <= 0.0f;
@@ -237,7 +243,7 @@ int PathFollower::IsAtStart(void) {
     return 0;
 }
 
-// The last key's time.
+// Unused: PathGroup would use the last key's time to find a starting time for reverse playback.
 f32 PathFollower::GetLength(void) {
     if (path) {
         return Last(path)->t;

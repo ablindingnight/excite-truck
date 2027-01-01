@@ -1,6 +1,6 @@
 #ifndef GAME_PATH_H
 #define GAME_PATH_H
-// Loads named paths and moves followers along them.
+// Recorded scenery motion. See recpath.h for the file layout and pathman.cpp for the follower's lifetime.
 #include "game/common.h"
 #include "game/plainvec.h"
 

@@ -1,6 +1,10 @@
-// Records screen: browses the profile's best results by track and event
-// in two lists, with the selected event's statistics beside them.
-// Main type: RecordsState. Talks to: stats, eve, race, ident, uitable, uianime.
+// Unused: an old records browser and its seven-row statistics table. RunOptionsScreen has no caller and
+// mstats.lyt is absent. The table's other user is the Single Race menu behind the hidden DEBUG TRACK button.
+// 1. The browser would group tracks with named events by environment. Left and Right would switch lists,
+//    Up and Down wrap within one. Changing tracks would select the first matching event.
+// 2. Both users would show the current profile's values at difficulty zero, or "Not set!" for an unset entry.
+// See recscreen.cpp for Records and the Excite Race and Challenge records boxes.
+// Talks to: uioptions, multievt, stats, eve, race, ident, uitable.
 #include <string.h>
 #include "game/common.h"
 #include "game/mstats.h"
@@ -58,8 +62,7 @@ static const int gEventRecordsWidths[2] = {32, 20};
 static const int gStatsTableWidths[2] = {20, 20};
 
 
-// Shows the records screen (mstats.lyt) until it is left; in career mode the career events are loaded while it is up
-// and the arcade events are loaded again afterwards.
+// Unused: see top. In career mode this would swap in career events until Back, then restore arcade events.
 void ShowStatsMenu(void) {
     if (IsCareerModeActive()) {
         UnloadEves();
@@ -217,7 +220,7 @@ int RecordsState::Key(int k) {
 // Wraps a one-row move by the focused table's row count in the unused records dialog.
 static void Wrap(int* v, int delta, int n) { *v = (*v + (n + delta)) % n; }
 
-// Fills 7 rows with each statistic's label and the current slot's value for the event, or "Not set!".
+// Unused: both screens ask for statistic indices 1 through 7 at difficulty zero, ignoring default values.
 void StatsTable::Refresh(void) {
     Clear();
     for (int i = 0; i < 7; i++) {

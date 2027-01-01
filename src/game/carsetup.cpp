@@ -1,7 +1,12 @@
-// Car setup: a car's physical parameters from its .car/physics.val
-// (chassis, transmission, engine and the four wheels' suspension, converted from US units to
-// metric), plus a table of named tweak multipliers applied on top.
-// Talks to: carbody (the consumer), valtable.
+// The garage model and race physics start with the same default truck, then read Chassis, Transmission
+// and EngineNormal from its .car/physics.val. Excite Race, Challenge, Versus and Tutorial share this setup.
+// Pounds become kilograms, inches become meters and horsepower becomes watts. Gear ratios and RPM stay as written.
+// The loader checks for Front and Rear but reads the spring and damper settings from Chassis. Both callers
+// replace the temporary wheel radii with the sizes for the selected wheels.
+// Race physics also applies nine multipliers kept in memory by vehicle name. They stay at 1 because the
+// garage never opens the tuning sliders. The truck's look still adjusts mass, grip and slip afterward.
+// App startup clears all 32 slots. Retry, Restart and replay keep the entries.
+// Talks to: carbody, caruimod, cartype, masslist, valtable.
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -24,7 +29,7 @@ namespace {
 struct Tweak {
     // Name the multipliers are filed under; empty while the entry is free.
     char name[0x20];  // offset 0x0
-    // All nine stay at 1. The garage never returns the result needed to open the tuning menu that could change them.
+    // All nine start at 1 when the slot gets a name. The garage never opens the tuning sliders.
     TweakMul mul;     // offset 0x20
 };
 }  // namespace
@@ -40,7 +45,7 @@ void ClearCarTweaks(void) {
     }
 }
 
-// Empty in the game (CarTypeEnd calls it).
+// Unused: empty CarTypeEnd hook. The front-end loop never returns to AppShutdown.
 void CarSetupEnd(void) {}
 
 // Fills the setup with the default car: 3250 lb, 60 inch tracks and a 108 inch wheelbase, four gears (3.8, 2.2, 1.65,
@@ -101,9 +106,8 @@ void InitializeVehiclePhysicsParams(CarSetup* s) {
     s->wheelLock = DegToRad(30.0f);
 }
 
-// Starts from the default car and reads the "Chassis", "Transmission" and "EngineNormal" nodes into the setup in metric
-// units: mass and size, gears, the engine, then from "Chassis" the grip, brakes, sway, ride height, steering and each
-// wheel's spring, shock and bump stop values. Every wheel radius is set to 2.
+// Starts with the defaults and reads the chassis, gearbox and engine. Each wheel gets the same ride height
+// and a temporary radius of 2. Front and rear can override the common rebound factor separately.
 void LoadCarChassisParams(CarSetup* s, ValueTable* table) {
     InitializeVehiclePhysicsParams(s);
     ValueNode* node = table->FindChild("Chassis");

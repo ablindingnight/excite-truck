@@ -1,6 +1,6 @@
 #ifndef GAME_CARSETUP_H
 #define GAME_CARSETUP_H
-// Per-car physics setup and tuning multipliers shared by carsetup, caruimod, and masslist.
+// The truck setup used by the menu model and race physics, plus the race setup's per-vehicle multipliers.
 #include "game/common.h"
 #include "game/valvec3.h"
 #include "game/wheelsetup.h"
@@ -82,7 +82,7 @@ struct CarSetup {
     ValVec3 modelOffset;  // offset 0x12C
 };
 
-// Handling multipliers edited by the garage tuning menu.
+// The unused garage tuning menu would edit these nine multipliers.
 struct TweakMul {
     // Multiplies chassis mass before mass_factor. Stays at 1 because the garage never opens the tuning sliders.
     f32 mass;     // offset 0x0
