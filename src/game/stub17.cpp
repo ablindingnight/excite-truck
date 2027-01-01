@@ -1,5 +1,6 @@
-// AppMain in app.cpp calls RunGxTest when OptGxTest selects the graphics test.
-// A stripped unit: 1 empty function and its statics. Called by: app.
+// Unused: the graphics test would return immediately without drawing anything. Startup receives an empty list
+// of launch options, so the game never selects the test.
+// Talks to: app.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -8,5 +9,5 @@
 
 
 
-// Unused graphics test hook. Startup supplies no -gx_test option and the test body is empty.
+// Unused: even with the -gx_test startup option, the empty test would return immediately.
 void RunGxTest(void) {}

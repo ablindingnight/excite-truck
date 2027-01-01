@@ -1,6 +1,6 @@
 #ifndef GAME_AIWIDTH_H
 #define GAME_AIWIDTH_H
-// aiwidth.cpp's functions that other files call, as it defines them.
+// Starting grid spacing and the empty race setup step in aiwidth.cpp.
 #include "game/common.h"
 
 f32 GetAiCarHalfLength(void);

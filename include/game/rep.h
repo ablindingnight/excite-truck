@@ -1,6 +1,6 @@
 #ifndef GAME_REP_H
 #define GAME_REP_H
-// RepInit registers a 12-byte memory-card chunk. RepShutdown is empty and RepGetRating returns zero.
+// The game preserves 12 bytes named Rep0 in the save file. The unused reputation rating ignores them.
 #include "game/common.h"
 
 int RepGetRating(void);
