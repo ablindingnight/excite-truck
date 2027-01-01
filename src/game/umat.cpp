@@ -1,6 +1,13 @@
-// Unified material sets: umat.val (with includes) defines per-track material
-// sets with road textures and a sky model, plus a global_parameters node.
-// Class "UMat". Talks to: gmat, objplace, model, texture, valtable.
+// A track's ground material set ties its terrain layers to the objects scattered over them
+// and the textures used for roads. Ground setup waits for umat.val and stops the game if loading fails.
+// Each of the eight shipped tables has one set and one group of shared settings. These settings
+// help identify water and set the road texture scale. Roads draw after the world map and ocean.
+// The game looks up four road textures per set. All four use the same name within a set,
+// but the name varies between tracks. A missing road texture does not stop loading.
+// Ground cleanup releases the textures and tables.
+// Unused: extra settings would let a table include files, name separate road textures or change the sky.
+// No shipped table does any of these, so every track keeps its default sky.
+// Talks to: groundvis, gmat, objplace, xlobj, sky, texture, valtable, res, tree.
 #include "game/objplace.h"
 #include "game/texture.h"
 #include "game/res.h"
@@ -24,8 +31,7 @@ typedef ValueTable* (*TableLoader)(const char* name);
 
 void ForgetRoadTexture(s32* tex);
 
-// One ground material has four road texture slots and an optional
-// sky model. FreeUMats repeats this cleanup in its loop.
+// Unused: would release one set's road textures and optional sky. Ground shutdown does that work directly.
 inline void UMat::Free(void) {
         int k;
         for (k = 0; k < 4; k++) {
@@ -40,7 +46,7 @@ ValueNode* gUMatGlobalParams;  // global_parameters
 FixedSimpleArray<ValueTable*, 16> gUMatTables;
 FixedSimpleArray<UMat, 16> gUMats;
 
-// Loads an optional road texture (LoadOptionalTexture); InitUMatFromNode loads the four road textures with it.
+// Try to load one road texture. If the file is missing, report that no texture is available.
 s32 LoadUMatRoadTexture(const char* name) { return LoadOptionalTexture(name); }
 
 // Forgets a road texture (ForgetOptionalTexture); FreeUMats calls it per road slot (UMat::Free has no caller).
@@ -56,8 +62,8 @@ int IsGlobalParametersNode(ValueNode* node) { return !strcasecmp("global_paramet
 int IsUnifiedMaterialSet(ValueNode* node) { return !strcasecmp("unified_material_set", node->GetName()); }
 
 
-// Loads a table and keeps it; follows its "include" nodes and keeps the first global_parameters node. A table that
-// cannot be loaded is a fatal error.
+// Load and keep the table or stop the game if loading fails. Keep the first group of shared settings.
+// Unused: an instruction to include another table would load that table before continuing with this one.
 void LoadMaterialTable(const char* name) {
     ValueTable* table = LoadTableWithLoader(TryLoadValueTable, name);
     if (table) {
@@ -102,7 +108,7 @@ void InitUMatFromNode(UMat* material, ValueNode* node) {
     }
 }
 
-// Loads umat.val and its includes; the global parameters default to an empty node.
+// Wait for umat.val and load it. Missing global settings would give an empty group.
 void LoadUmat(void) {
     const char* name = "umat.val";
     WaitForAsyncResourceSet(name);
@@ -148,5 +154,8 @@ void LoadUMats(void) {
 // Set i, wrapped by the number of sets.
 UMat* GetUMat(u32 i) { return &gUMats[i % gUMats.count]; }
 
-// The global_parameters node (an empty node when no umat.val has one); ground, crystal mode and road scale read it.
+// Return the shared ground settings. The game reads which layer marks water and whether to use
+// crystal mode. Only a test course turns on crystal mode, which checks ground height for water.
+// Road drawing reads the texture scale and draw order here. No shipped table moves roads ahead
+// of the world map and ocean.
 ValueNode* GetUMatGlobalParams(void) { return gUMatGlobalParams; }

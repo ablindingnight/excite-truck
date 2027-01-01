@@ -1,7 +1,14 @@
-// Ground queries: height, surface point and normal lookups on the track
-// collision mesh, with optional surface-flags and material outputs.
-// Main functions: GetGroundAt, SnapToGroundWithHint.
-// Talks to: heightfld; used widely by physics, cameras and effects.
+// Ground checks tell trucks, cameras and effects how high the track is at a horizontal position.
+// A full check reports whether it found ground and can give the surface normal and material.
+// A request for just the height returns zero if there is no ground at that spot.
+// Two ways of moving a point onto the ground accept a hint from an earlier search. Both ignore it.
+// On a miss, the version that clears the hint leaves the point in place. The version that keeps
+// the hint sets the point's height to zero.
+// The sphere test projects the centre onto the ground twice. Both distances must be below the limit.
+// Pickups and other objects can follow moving ground. At setup the game picks up to three terrain
+// changes with the largest effect on height at that spot. Every physics tick, even when paused,
+// the game updates the object's height using the current strength of those changes.
+// Talks to: heightfld, world, phystask, sphcoll, carbody, camstate, pickup, trackobj, chunks.
 #include "game/common.h"
 #include "game/floatops.h"
 #include "game/ground.h"
@@ -15,8 +22,9 @@
 extern const s16 kAnimObjectInitialFlags = -2;  // initial signed surface state for animation slots
 
 
-// ProjectPointToGround projects the point onto the plane found at the probe.
-// It accepts only points less than maxDist from that plane.
+// Project the original point onto the plane at the ground sample, along the surface normal.
+// Return one for success and give the projected point and normal only if the absolute distance to the
+// plane is strictly below the limit.
 int ProjectToGroundPlane(const ValVec3* from, const ValVec3* at, ValVec3* outPos, ValVec3* outNormal, s16* flags,
                          s32* material, f32 maxDist) {
     ValVec3 ground_pos = *from;
@@ -80,8 +88,9 @@ int QueryGroundAt(s16* flags, ValVec3* pos, ValVec3* normal, s32* material, f32 
     return ProjectToGround(flags, &from, pos, normal, material);
 }
 
-// Sphere collision probes 0.5 + maxDist below the point and projects it onto the ground plane.
-// The second probe starts at that projection and requests the material.
+// Project the point for sphere collision. First sample under it, then at the projected position.
+// Both tests use the original point and the same strict distance limit. A failed second test
+// leaves the first projection and normal in place. The second ground lookup can still write a material.
 int ProjectPointToGround(s16* flags, const ValVec3* at, ValVec3* outPos, ValVec3* outNormal, s32* material,
                          f32 maxDist) {
     ValVec3 probe_pos;

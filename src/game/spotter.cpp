@@ -1,7 +1,11 @@
-// Spotter phrases (with its sinit): the radio spotter's call table (sound
-// files, subtitle, repeat delay), a leftover of the stock-car game this engine came from. The code
-// that used it was stripped, leaving empty functions.
-// Called from: playcar (the empty stubs); gSpotterPhrases has no outside users.
+// Unused: a radio spotter would warn the driver about nearby cars and call out race events.
+// Startup builds a list with 72 numbered phrases, an end marker and room for 56 more phrases.
+// The list includes sound filenames, text and delays. The game never uses it to play or show a call.
+// The part of the game that switches between player and computer driving still tries to start the spotter.
+// Runs but does nothing: starting the spotter, assigning a truck, resetting the spotter, updating
+// the spotter and reporting laps all have no effect.
+// The spotter always reports that it has not started, so the game skips shutting the spotter down.
+// Talks to: playcar.
 #include <string.h>
 #include "game/common.h"
 #include "game/log.h"
@@ -40,7 +44,7 @@ struct Phrase {
 };
 
 
-// Unused range check retained for its panic message.
+// Unused: would stop the game for a phrase count of 129 or more.
 void SpotterCheckCount(int n) {
     if (n >= 129) {
         GamePanic("spotter: too many phrases");
@@ -150,7 +154,8 @@ void SpotterReset(void) {}
 // Empty spotter update hook. The hybrid driver calls it even when there is no active driver to update.
 void SpotterUpdate(void) {}
 
-// Unused packet playback hook. It does nothing after the player and AI packets would be applied.
+// Unused: physics playback would notify the spotter after checking the player and computer drivers
+// in turn. Neither driver supplies any recorded data and the spotter would do nothing.
 void SpotterOnApplyPackets(void) {}
 
 // Empty lap notification. The hybrid driver passes itself in and no spotter call plays.

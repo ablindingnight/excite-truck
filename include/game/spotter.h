@@ -1,6 +1,6 @@
 #ifndef GAME_SPOTTER_H
 #define GAME_SPOTTER_H
-// spotter.cpp's functions that other files use, as it defines them.
+// Unused: the radio spotter would report race events. The game always finds the spotter switched off.
 #include "game/common.h"
 
 class CarBody;
