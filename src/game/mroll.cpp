@@ -1,7 +1,8 @@
-// Car select widgets: the join/leave widget for both players ("JoinLeaveWidget"),
-// the car icons ("caricona.art"), colour and stat labels ("UICar:COLOR%d", "UICar:STAT_%i_TEXT_%i")
-// and the list selection state.
-// Roll call: MenuDoRollCall, CarPicker, ColorPick.
+// Both players start Versus truck selection together. Each side shows the stats for that player's truck.
+// Each player chooses a truck and colour. While choosing a colour, the player sees tinted swatches.
+// Otherwise the screen shows the colour name. Once both players are ready, player one confirms to start the race.
+// At the truck list, only player one can cancel selection for both players. If either controller disconnects,
+// the game also ends selection for both players.
 // Talks to: carstats, carclass, driver, caruimod, gart, gtext, pathcareer, rjoy, uiapi, controls.
 #include "game/driver.h"
 #include "game/keybd.h"

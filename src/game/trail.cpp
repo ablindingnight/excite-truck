@@ -7,9 +7,10 @@
 //    its body. Use the nearest camera distance after scaling for each view.
 // 3. Wheel trails need slip for grass and spin for dust. Both can make particles near the
 //    camera. Faster rear wheels can also leave larger dust clouds out to 220 scaled units.
-//    The clouds drift and fade over 3.5 seconds. They are separate from skid marks.
-// 4. A strong enough hit on dusty terrain requests a burst. Lighter touches can give an
-//    occasional puff. Reset clears the clouds and restarts the wheel and impact timers.
+//    The clouds drift for 3.5 seconds, thickening at first and then fading. Skid marks are separate.
+// 4. Collision dust skips the first physics step after reset, then checks each truck's first terrain hit per step.
+//    On dusty ground a burst needs a hit force over 200 and a gap of more than 0.01 seconds since that truck's
+//    last burst request. Lighter hits can give a puff. Reset clears clouds and restarts wheel and impact timers.
 // Unused: the track tables select no asphalt, sand, water or mud trails. A separate yellow
 // paint splash needs a debug switch that stays off.
 // Talks to: trkefx, efxman, collisionsound, carbody, event, partman, mrender, texture.

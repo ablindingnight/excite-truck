@@ -1,20 +1,19 @@
-// World: the drawing half of a race (physics.cpp runs the race), and the source of views and wind. Once per race
-// gameloop_begin calls BeginWorld, which copies the RaceSetup, starts race systems (race rules (amaster.cpp), AI,
-// effects and more), loads the track, walls and trees, makes the race objects (5 loose wheels, a CarModel per truck, 12
-// loose panels, 64 scenery chunks) and finishes physics init; EndWorld frees it. Each frame (race or replay)
-// UpdateWorld takes the newest physics state packet as gWorld, copies each view's camera (1, or one per split-screen
-// player) and steps animated objects, each truck's place and state, effects, physics events, wind, track sounds and
-// world objects. On a new packet serial (physics restarted the race or began the post-race) ResetWorldState first
-// resets effects and more, and calls gWorldCallback = OnWorldResetOverlays (set by gameloop_begin), which clears the
-// race overlays. DrawWorld draws each view; from 4 s after the race is done (IsArenaOver), only view 0, full screen.
-// Mirror mode (race option flag 2: hard_difficulty, difficulty.val) flips the cameras' right axis, so the picture is
-// mirrored, not the track; playcar.cpp flips steering and roll. No saving here ("ghost save" only names a loading-bar
-// step; EndRaceResults only frees). To the world, unpausing a replay only sets lbl_8055EB08 (never read). Dead in the
-// US: the 9 On... hooks listed at BeginWorld (empty), UpdateRaceAi (empty: physics drives the AI, aicar.cpp),
-// gSkipWorldLifecycleHooks (only 0), the view mode (stays 0: no default or controls screen binds "mirror_control",
-// event 3's button), the flags marked "never read", terrain chunks (count = 0 in all 8 terchunk.val), track animations
-// (no "animation" objects), cloth (no fabric anchor), track.grf (none ships), car types but P and Q (player, AI),
-// and the 64 scenery chunks (never placed: no US solid has an event id above 0, so soevent.cpp spawns none).
+// Draws the race and supplies the views and wind. Retry, Restart and watched replays reuse the same world.
+// Setup copies the race settings, starts race rules, AI and effects, loads the track, walls and trees, then
+// finishes physics setup after creating a model per truck, 5 loose wheels, 12 loose panels and 64 scenery pieces.
+// Leaving the race frees the world. The "ghost save" label marks progress. Cleanup frees results without saving.
+// Each race or replay frame uses the latest physics state and cameras. When physics starts or restarts the race
+// or switches to post-race play, the next update first resets effects, track objects and overlays.
+// Then the game updates animated objects, truck states and places, effects, events, wind, track sounds and objects.
+// Each player normally has a view in split screen. After the race has been over for more than four seconds,
+// only the first view draws, full screen. Hard difficulty mirrors the picture by flipping each camera's right axis.
+// The track stays put. Steering and roll reverse. Physics, not the empty AI update here, drives the computer trucks.
+// Runs but does nothing: that AI update and nine empty calls for setup, updates, drawing and cleanup.
+// The game ignores the recorded world status, frame count, update time and replay resume marker.
+// Unused: trucks other than player and computer ones. No button is assigned to "Mirror Control", so the view
+// mode it would toggle stays off. All eight terrain chunk lists are empty. No track animation objects, cloth
+// anchors or track.grf ship. No placed solid has a positive event number, so the 64 scenery pieces never spawn.
+// Talks to: gameloop, physics, phystask, amaster, carinfo, playcar, efxman, trackobj, soevent, replay.
 #include "game/cenvmap.h"
 #include "game/shadowvol.h"
 #include "game/camproj.h"

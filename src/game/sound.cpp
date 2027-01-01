@@ -1,5 +1,6 @@
 // The game's 2D, dashboard and 3D sounds. Startup creates the mixer and sound manager, and a successful start
-// also prepares the music buffers. Shutdown releases them in reverse order. A sound with a device joins the manager.
+// also prepares the music buffers. A sound with a device joins the manager.
+// Unused: shutdown would release buffers, manager and mixer in that order. The title menu loop never returns.
 // Play and Stop set requests. The manager calls Cull, sorts the classes and budgets voices, then calls
 // Step on every sound, even those marked for pause. Step processes requests but skips Update when paused.
 // Cull requires the playing flag. Only class 0 (UI) skips the volume threshold of 0.05 and only that

@@ -3,9 +3,10 @@
 // and near and far distance limits. Widescreen can widen the requested angle. In split-screen Versus
 // the game sets up each half separately. Once the finish delay ends, only the first view draws,
 // filling the screen.
-// The game prepares the ground, draws the sky and any lightning, then draws the ground. The colour
-// behind the scenery is pale blue during the race. Leaving the race sets that colour to black and
-// turns fog off.
+// The game prepares the ground, draws the sky and any lightning, then draws the ground.
+// The race sets the clear colour to pale blue. The game fills six images with this colour before drawing
+// the sky into them for water reflections. It reuses those images and skips that fill in the main race view.
+// Leaving the race sets the clear colour to black and turns fog off.
 // Talks to: world, eve, mrender, graf, trackgrf, vidsetup.
 #include "game/camproj.h"
 #include "game/graf.h"
