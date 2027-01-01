@@ -1,6 +1,6 @@
 #ifndef GAME_CARTAGS_H
 #define GAME_CARTAGS_H
-// Car name tags and map gems (cartags.cpp): its functions, as it defines them.
+// Race effects load, draw and release place labels for the other trucks.
 #include "game/common.h"
 
 void LoadUiFontAndMapGems(void);

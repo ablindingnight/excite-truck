@@ -1,6 +1,6 @@
 #ifndef GAME_DRIVMOD_H
 #define GAME_DRIVMOD_H
-// Driver model (drivmod.cpp): its functions, as it defines them.
+// Driver figure setup, drawing and cleanup. The shipped trucks lack seat and neck joints.
 #include "game/common.h"
 
 struct DriverModel;

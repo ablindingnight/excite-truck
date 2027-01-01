@@ -1,7 +1,15 @@
-// Radar: draws the HUD radar - the background art, then a blip for each racing car (its own as the focus
-// blip), positioned by its offset from the camera rotated into the camera's heading, scaled and faded by
-// distance.
-// Used by the crush mode. Talks to: mrender, ovlayout, phystask, world, crushmaster.
+// The Crush radar shows where trucks are relative to the camera and which way they face.
+// The Crush display shows the radar while time remains and the truck the camera follows is still
+// active. The same rules apply when a replay shows the Crush display. No shipped event requires
+// the player to hold A for the radar.
+// The background appears first. Blips appear only after the green flag and only if the camera
+// has a horizontal heading. Each active truck gets a blip. The truck the camera follows has its own symbol.
+// The camera is at the centre and forward is at the top. For a truck farther than 140 metres away,
+// the game plots a point 140 metres along the line from camera to truck. A difference in height
+// can therefore pull the blip inward.
+// From 98 to 280 metres blips shrink to 60 percent size. From 280 to 840 metres they fade
+// to 30 percent opacity. Both changes use the original distance from camera to truck, including height.
+// Talks to: crushmaster, amaster, phystask, world, ovlayout, mrender.
 #include "game/amaster.h"
 #include "game/common.h"
 #include "game/radar.h"
@@ -37,7 +45,7 @@
 
 
 
-// Stripped by the linker.
+// Unused: would limit a value to the range from zero to one.
 f32 RadarClampStub(f32 t) { return Clamp(t, 0.0f, 1.0f); }
 
 // A point around the camera (within range) to its place in the radar rectangle lo..hi; z runs up the screen.
@@ -81,9 +89,10 @@ int GetCarPlayerIndex(CarBody* car) {
     return 0;
 }
 
-// Draws the crush mode radar for car self: radar_bg_art, then inside radar_rect a blip for each racing car (focus_blip
-// for self, other_blip for the rest) placed around self's camera heading, pulled in to range, pointing along the car's
-// heading, and smaller and fainter farther off.
+// Draw the Crush radar background. After the green flag, mark trucks still racing and highlight
+// the truck the camera follows. Use the camera's horizontal heading for the map and each truck's
+// heading for its blip. A camera pointing straight up or down leaves just the background.
+// Use the full distance for size and opacity before limiting blip positions to radar range.
 void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
     ValMatrix m;
     ValVec3 v;

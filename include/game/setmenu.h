@@ -1,6 +1,6 @@
 #ifndef GAME_SETMENU_H
 #define GAME_SETMENU_H
-// setmenu.cpp's functions that other files use, as it defines them.
+// Unused display, audio and screen adjustment menus for the old options screen.
 #include "game/common.h"
 
 void ShowAdjustMenu(void);

@@ -1,7 +1,12 @@
-// Driver model: the rider skeleton helpers ("butt", "wheel", "Lhand",
-// "Rhand", "hand", "neck", "drivmod: can't find helper %s in %s"), pose blending and teardown.
-// The rider figure in the truck; its pose blends from the car's motion.
-// Talks to: boneset, joint, model, carmodel (owner).
+// Unused: a driver figure would sit inside the truck. The game checks the truck's second level
+// of detail for a seat joint named "butt" or a "neck" joint. No shipped model has either,
+// so the game creates no driver figure. Each truck reaches cleanup with no figure to remove.
+// Runs but does nothing: the world starts and stops the driver display, but both steps are empty.
+// With a seat joint the game would place the driver at the seat and use its tilt. Without that joint,
+// a neck joint would select the version that positions the driver from the shoulders.
+// Both versions would need driver01.mod, which is also absent. With that model, steering would turn
+// the wheel and a seven-point simulation would guide the arms as the truck sways.
+// Talks to: world, carmodel, joint, model, ppsys.
 #include "game/dot.h"
 #include "game/mem.h"
 #include "game/common.h"
@@ -34,7 +39,7 @@
 const char* gDriverModelName;
 RVec3 gMissingHelperPos(0.0f, 0.0f, 0.0f);
 
-// Returns a named joint position for CreateDriverModel, or the fallback position if the joint is missing.
+// Unused: would return a shoulder position, or the origin if the joint is missing.
 ValVec3* GetDriverHelperPos(int skel, const char* name) {
     ValMatrix* bone;
     if (!FindJointMatrixByName(skel, name, &bone)) {
@@ -98,9 +103,9 @@ static inline void MidPoint(ValVec3* out, const ValVec3* a, const ValVec3* b) {
 static inline void LerpS(ValVec3* out, const ValVec3& a, const ValVec3& b, f32 t) {
     out->Set(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t), Lerp(a.z, b.z, t));
 }
-// Builds the driver for a skeleton with a "butt" helper (0 without one): makes the wheel and hand joints, loads
-// driver01.mod, takes the seat offset and pitch from "butt", and makes a 7-point ragdoll from bones 4 to 9 and a point
-// 50 in below bones 7 and 4, held to the seat frame, to the steering wheel at the hands, and to the body.
+// Unused: would build a seated driver only if the truck has a seat joint. With driver01.mod,
+// the seat would supply the position and tilt. Seven simulated points would guide the pose,
+// with the hands held to the steering wheel.
 DriverModel* CreateFullBodyDriverModel(const char* name, int skel, int inst) {
     gDriverModelName = name;
     if (!ModelHasJoint(skel, "butt")) {
@@ -196,8 +201,8 @@ DriverModel* CreateFullBodyDriverModel(const char* name, int skel, int inst) {
     return driver_model;
 }
 
-// A butt joint selects the full-body model. Otherwise the upper body needs a neck joint or this returns null.
-// The shoulders, hands and points between them form the seven-point ragdoll.
+// Check whether the truck can carry a driver figure. No shipped model has the required seat
+// or neck joint, so the game creates no figure. A seat would take priority over a neck.
 DriverModel* CreateDriverModel(const char* name, int skel, int inst) {
     gDriverModelName = name;
     if (ModelHasJoint(skel, "butt")) {
@@ -346,9 +351,10 @@ static inline void OffsetOrigin(ValMatrix* m, const ValVec3* p) {
     MulVecM(&off, p, &m->rot);
     AddVec3(&m->pos, m->pos, off);
 }
-// Draws the driver of car (nothing unless show and d are set): sets gear_gate_x/y from the gear, turns the steering
-// wheel by steer_amount (60 degrees each way), tilts the seat frame by sway and pitch, steps the ragdoll, bends
-// bone 3 by sway and steering, aims bones 4 to 9 at its points, and draws the model.
+// Unused: would draw the driver and steering wheel when the current truck model allows a visible driver.
+// Steering would turn the wheel by up to 60 degrees each way and change the driver's pose.
+// Truck sway would tilt the driver and the seven simulated points would guide the arms.
+// The gear would set two coordinates for the gear lever without moving either hand.
 void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     ValMatrix pose[32];
     Bone bones[32];

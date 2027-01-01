@@ -1,8 +1,11 @@
-// Settings menus: the display and audio menus (each a pair of option
-// cyclers, a screen adjust entry and back/exit), the screen adjust page, and the option cycler
-// itself, which steps an int through a NULL-terminated list of labels.
-// The cyclers (StringMulti) pick standard or widescreen and mono or stereo; the screen-adjust page is
-// "s_adjust.lyt". Talks to: locale, mrender, opsound.
+// Unused: separate display, audio and screen adjustment menus. The main menu opens a newer Options
+// screen instead of the old one that leads here.
+// The old code prepares both selectors, but display.lyt has just the display selector and audio.lyt
+// just the audio selector. Both wrap around. A widescreen Wii would override a standard display request.
+// The sound choices are mono, stereo and Dolby Pro Logic II. The mixer ignores changes from this menu.
+// Neither layout has an Adjust button. Opening the adjustment page directly would stop the game
+// because s_adjust.lyt is missing. Even with a layout the arrow keys would make no adjustment.
+// Talks to: uioptions, uiapi, locale, mixer, mrender, carrival.
 #include "game/mrender.h"
 #include "game/mem.h"
 #include <stdarg.h>
@@ -68,7 +71,7 @@ int gAppliedSoundMode;  // sound mode applied
 int gAppliedDisplayType;  // widescreen mode applied
 int gDisplayMenuSlide;
 
-// Hides layout group 0x1F when rivals are not enabled.
+// Unused: would ask to hide the rivals group when rivals are off. Neither layout has anything in that group.
 void HideRivalsOption(void) {
     if (!AreRivalsEnabled()) {
         UIHideGroup(0x1F);
@@ -78,9 +81,10 @@ void HideRivalsOption(void) {
 // Unused Escape callback for the old options dialogs. Sets the menu animation to forward and returns 1.
 int AdjustMenuForward(int) { return AdvanceMenu(); }
 
-// With a non-NULL result it moves layout group 7 vertically by 5 a call (UIMoveGroup), the slide going toward 0 while
-// UIGetMenuIndex() is 2 and toward 70 otherwise (it stays between 0 and 70). Then applies the display type and the
-// sound mode when either was changed by its cycler.
+// Unused: would request a vertical slide of up to five units per poll. With the cursor on the third menu
+// item the group would slide back towards its starting position. Elsewhere it would slide up to 70 units
+// away. Neither layout has anything in the group to move. The final call skips the slide. Every call would
+// send display changes to the renderer and sound changes to the mixer, which ignores them.
 int UpdateDisplayAudioMenu(int* result) {
     if (result) {
         int left = UIGetMenuIndex() == 2;
@@ -114,7 +118,7 @@ int UpdateDisplayAudioMenu(int* result) {
 // Unused screen adjustment callback. Ignores the arrow key's step and returns zero.
 int AdjustMenuOnStep(int) { return 0; }
 
-// Shows the screen adjust page (s_adjust.lyt) until it is left with Escape.
+// Unused: would request the missing s_adjust.lyt layout and stop before accepting input.
 void ShowAdjustMenu(void) {
     MenuItem items[] = {
         MenuItem(kKeyEscape, -1, AdjustMenuForward),
@@ -130,9 +134,9 @@ void ShowAdjustMenu(void) {
     UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
-// Runs the display and audio menu on the given layout, with the cyclers starting at the current display type
-// (standard or widescreen) and sound mode (mono, stereo or Dolby Pro Logic II). Choosing the adjust entry (result 3)
-// opens the adjust page and then comes back; any other result ends it, applying the settings once more.
+// Unused: would prepare both selectors from the current settings and run the given layout.
+// An Adjust button would request the missing adjustment page. Other results end the loop
+// and check once more for changed settings.
 void SetupDisplayAudioMenu(const char* layout) {
     gAppliedDisplayType = gMenuDisplayType = GetDisplayType();
     StringMulti display(&gMenuDisplayType, GetLocalizedString("Display:STANDARD"),

@@ -1,7 +1,11 @@
-// Car name tags and map gems: draws each opponent's place/name above the car,
-// nearest last, and a gem for registered rivals.
-// Assets: uifnt_o.gtx, mapgems.art.
-// Talks to: gtext, gart, mrender, carreg, dashhelper.
+// Place labels such as "3rd" float above other trucks, including computer opponents.
+// Each view skips the truck the camera follows, trucks waiting for the start, finishers and trucks
+// the race controller marks as impaired. Interludes, replays and Crush suppress all place labels.
+// The game draws the farthest labels first. The point two metres above the truck must be on screen.
+// Distance is measured from the camera to that point. The label stays opaque for the first ten metres,
+// then fades with squared distance until it is transparent at 84 metres.
+// Unused: rival gems would appear above particular opponents. The game loads the artwork but leaves rivals off.
+// Talks to: efxman, world, carinfo, carbody, deity, dashhelper, gtext, mrender, carrival, gart.
 #include "game/cammgr.h"
 #include "game/common.h"
 #include "game/carbody.h"
@@ -62,8 +66,9 @@ void DrawCarTags(void) {
     }
 }
 
-// Draws gem picture gem centred on the screen position of the car's position 2.5 higher, only when that point is on
-// screen; t (clamped to 0 to 1) gives a size of 14 (t = 0) to 24 (t = 1) and an opacity of 0 to 1.
+// Unused: would check the point 2.5 metres above the truck. If that point is on screen, the gem's
+// centre would sit one gem height above it on screen. The square would grow from 14 to 24 screen
+// units as it fades in.
 void DrawCarGemIcon(int car, int gem, f32 t) {
     CarDrawState* car_obj = GetCarInfo(car)->draw;
     ValVec3 position = car_obj->pose.pos;
@@ -79,7 +84,7 @@ void DrawCarGemIcon(int car, int gem, f32 t) {
     }
 }
 
-// Orders car indices by squared distance from the camera to a point 2 above each car, farthest first.
+// Sort by camera distance to a point two metres above each truck, farthest first.
 int CompareCameraDistances(const void* pa, const void* pb) {
     ValMatrix* cam = GetCameraPose(GetCurrentViewIndex());
     ValVec3 p = GetCarInfo(*(const int*)pa)->draw->pose.pos;
@@ -96,11 +101,13 @@ int CompareCameraDistances(const void* pa, const void* pb) {
 
 // The game computes (far - near) and 3 * far at run time, so they come from plain float locals.
 
-// For cars 0 to the human player count - 1, farthest first (none in a replay; not the viewed car, cars flagged 0x40
-// or cars with a non-zero mode): draws its place as an ordinal ("3rd") above it when on screen, opaque at squared
-// distance 100 and clear at 7056. With rivals enabled it also draws a gem, only when the viewer's entry matches the
-// car's driver (picture 3 for the active user slot, 2 for a listed id), opaque at squared distance 7056 and clear at
-// 3 times that.
+// Draw the other trucks' places in the current view, farthest first. Skip replay playback.
+// Check the race lineup through the last racing truck, including computer opponents. Skip the truck
+// the camera follows, impaired trucks and those waiting for the start or already finished.
+// Unused: if the viewed driver had an active rival registration, the opponent whose driver ID matched
+// the number saved for that comparison would get gem picture 3. For an inactive registration, the game
+// would use the linked rival's ID instead. That rival would need to be registered to get picture 2.
+// The gem would fade with squared distance from the camera to the place label, from 84 to about 145.5 metres.
 void DrawCarPlaceTags(void) {
     int order[kRaceCarSlots];
     int i;

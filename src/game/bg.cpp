@@ -1,6 +1,10 @@
-// Up to ten background tasks, each a function or an object with an Update method.
-// UpdateSystem runs them when more than 16 ms have passed since the last run. UpdateSystemNow
-// runs them immediately. Removals during a run are deferred. Registering past the limit panics.
+// Background tasks keep controls, sound, loading and saves moving during system updates.
+// The game checks the HOME Menu first. A normal update runs the tasks if more than 16 milliseconds
+// have passed since the last run began. An immediate update skips the wait.
+// Tasks run in list order. Removing a task before its turn during a run still lets it take that turn.
+// After the run, the game fills each gap with the last remaining task, which can change the order.
+// All tasks share a limit of ten. Trying to add an eleventh stops the game.
+// Talks to: sysupdate, kernel, joy, res, rmemcard, soundmgr, engsnd, musicplr, sdmp3, gx, prof.
 #include "game/bg.h"
 #include "game/common.h"
 #include "game/kernel.h"
@@ -150,8 +154,8 @@ void RemoveBackgroundFunction(BgFunc fn) { gBackgroundTasks.RemoveFunc(fn); }
 // During an update, removing an object marks its slot for cleanup without skipping its pending callback.
 void RemoveBgObject(BgObject* obj) { gBackgroundTasks.RemoveObj(obj); }
 
-// Never runs: it is called only at shutdown, and the front end's menu loop never returns. Would pass each task that is
-// still added to DebugPrint, which is silent.
+// Unused: would check for tasks left at shutdown without freeing them. The main menu keeps
+// running, so the game never reaches this check.
 void CheckForUnfreedHooks(void) {
     for (int i = 0; i < gBackgroundTasks.count; i++) {
         DebugPrint("bg: Unfreed hook! \"%s\"", gBackgroundTasks.tasks[i].name);

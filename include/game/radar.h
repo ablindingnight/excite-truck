@@ -1,6 +1,6 @@
 #ifndef GAME_RADAR_H
 #define GAME_RADAR_H
-// radar.cpp's functions that other files call, as it defines them.
+// Draw the Crush radar for the truck the camera follows.
 #include "game/common.h"
 
 class ILayout;
