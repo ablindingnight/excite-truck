@@ -1,10 +1,19 @@
-// Interludes: scripted race intros/outros from "intrlude.val" ("action_list"
-// of timed events: camera moves, fades, sounds, car teleports, AI think orders, waits and text), plus the
-// in-game interlude editor (menus driven by the debug keyboard, an input line, an event list that can be
-// re-timed and reordered, and export to "intrlude.txt").
-// Loaded at race setup but never played: playback needs physics flag 0x4000, which only the editor requests, and
-// nothing selects its screen mode (14). The US tables hold only camera and text events; nothing can write the export.
-// Talks to: phystask (car placement), cammgr (camera takeover), world, dashhelper, file.
+// Interludes: short scripted scenes played inside a race's physics, a timed list of events (camera moves, fades,
+// sounds, car teleports, AI driving orders called "think", waits, on-screen text), and the editor that made them. In
+// the US game every race (Excite Race, Challenge, Versus, Tutorial) loads one, and none ever plays.
+// 1. Race setup (phystask.cpp): ClearInterludeState builds the editor's 33 menus; InitInterlude makes 64 event slots
+//    and loads intrlude.val (the same 446-byte file in each country's .trk set, raceload.cpp; panics if it or the
+//    table is missing). Table: the race event's interlude_name (no event has one), else its type's name, else
+//    "default", the only one there: 2.5 s, a still camera and a text ("This is the default interlude!", "Whoops...").
+// 2. Each physics reset, ResetInterlude rewinds; it plays only when the physics mode (StartPhysicsMode) has flag
+//    0x4000, which only the editor's 'r' (restart) key asks for. So debug_event (each unpaused tick) returns at once,
+//    IsInterludePlaying stays 0 (race rules, AI, place tags, controller rumble, tutorial help run as normal), the
+//    camera, fade and AI-order hooks do nothing, the text overlay is never chosen, and CleanupRaceSession frees it.
+// Unused: playback (no flag 0x4000): times in s from its start, a wait or fade holds the clock; the 2 button or Enter
+//    (gameloop.cpp UpdateGameInput) or its end fades out and restarts in physics mode 2 (Pack-off-track); sound
+//    calls do nothing (menumus.cpp, spubank.cpp). The editor: screen mode 14, never entered (gameloop.cpp), worked by
+//    PC keys (HandleInterludeKey) and the free camera (blimpcam.cpp); nothing sets its cursor; 'l' saves intrlude.txt.
+// Talks to: phystask, physics (modes, fade), cammgr (camera), overlay (text), carbody (AI orders), placecar.
 #include "game/round.h"
 #include "game/menumus.h"
 #include "game/camproj.h"
@@ -108,7 +117,8 @@ static inline IV2& operator-=(IV2& a, const IV2& b) {
 
 struct CamEvent;
 
-// One timed event: 0x30C bytes, kept sorted by (time, order).
+// One timed event: 0x30C bytes, kept sorted by (time, order). Every race loads the US file's two events into these;
+// "Unused:" on the event fields below means nothing acts on them (no playback).
 struct InterludeEvent {
     f32 time;   // offset 0x0: < -1 = deleted
     s32 order;  // offset 0x4: tie-break between events at the same time
@@ -176,7 +186,7 @@ struct ThinkEvent {
     s32 kind;           // offset 0x210
     // Unused: "param" (default 0), handed on with the order.
     s32 param;          // offset 0x214
-    // Unused: "speed", handed on with the order; the editor shows it in mph.
+    // Unused: "speed" (m/s, as car speeds), handed on with the order; the editor takes and shows it in mph.
     f32 speed;          // offset 0x218
     // Unused: "lat" and "lon", or the "pt" point for a target.
     f32 x;              // offset 0x21C
@@ -195,7 +205,7 @@ struct TeleportEvent {
     char except[0x100]; // offset 0x110
     // Unused: "where": 0 world_pt, 1 entry (pt is then "offset" and "spacing" along the line), 2 start.
     s32 where;          // offset 0x210
-    // Unused: "speed" given to each placed car along its heading.
+    // Unused: "speed" (m/s; the editor takes and shows mph) given to each placed car along its heading.
     f32 speed;          // offset 0x214
     IV2 pt;           // offset 0x218: world point (x, z)
     // Unused: "yaw", the heading of the placed cars.
@@ -226,7 +236,7 @@ struct CamEvent {
     f32 time;
     s32 order;
     s32 type;
-    // Unused: "origin" and "dir": the start pose, in the camType frame.
+    // Unused: "origin" and "dir": the start pose, in the camType frame when it follows a car, else in the world.
     ValVec3 pos;  // offset 0xC
     MatRows rot;     // offset 0x18
     ValVec3 v;       // offset 0x3C: per second, in the start frame
@@ -270,7 +280,7 @@ struct CamPlay {
 
 // The on-screen message an event shows.
 struct Message {
-    // Unused: a text event's "msg", drawn at the bottom.
+    // Unused: a text event's "msg", drawn at the bottom (title and text hold the event's msg and title, swapped).
     const char* title;  // offset 0x0
     // Unused: a text event's "title", drawn centred on a background.
     const char* text;   // offset 0x4
@@ -278,7 +288,8 @@ struct Message {
 };
 
 struct DebugMenuEntry {
-    // Menus are built each interlude, but only the interlude editor (no game mode reaches it) shows them.
+    // Menus are built for every race (ClearInterludeState), but only the interlude editor (screen mode 14, never
+    // entered) shows them.
     const char* label;     // offset 0x0
     void (*fn)(void);      // offset 0x4
     s32 next;              // offset 0x8: menu to open, 0x22 = back
@@ -324,16 +335,18 @@ extern void (*gInterludePickCallback)(void);
 extern Menu* gInterludeMenus;
 extern s32 gInterludePrevMenuIndex;
 
-// One car's standing AI order, set by think events: 0 = none, 1 = follow the line, 2 = drive to a point,
-// 3 = follow a car, 4 = follow a car along the line, 5 = drive a donut.
+// One car's standing AI order, set by think events: 0 = park (no steering, holds "speed": speed 0, as in the cleared
+// order, is full brake), 1 = follow the line, 2 = drive to a point, 3 = follow a car, 4 = follow a car along the
+// line, 5 = drive a donut.
 struct AIOrder {
     s32 kind;   // offset 0x0
-    s32 param;  // offset 0x4: cars ahead to follow
+    s32 param;  // offset 0x4: follow the car this many places earlier in the lineup (at least 1, wrapping)
     // Unused: target speed. No shipped interlude has a think event, so orders stay empty.
     f32 speed;  // offset 0x8
-    // Unused: target point x (kind 2), else a side offset (donut: the steering input).
+    // Unused: target point x (kind 2); "lat": kinds 1 and 4 add it along the line's direction (likely original bug:
+    // not across it), kind 3 along the car's own side axis; donut: the steering input.
     f32 x;      // offset 0xC
-    // Unused: target z (kind 2), else the look-ahead on the line (at least 5) or the follow gap.
+    // Unused: target z (kind 2); "lon": the look-ahead on the line (kinds 1 and 4, at least 5), the gap (3 and 4).
     f32 z;      // offset 0x10
 };
 
@@ -370,7 +383,8 @@ const char* gInterludeNameOverride;
 PlayerState gInterludePlayer;
 Message gInterludeMessage;
 AIOrder gInterludeCarOrders[kRaceCarSlots];       // each car's standing order
-// Each view's car heading. The game guards this static as an object with a constructor.
+// Each view's followed-car velocity, for the sound listener. The game guards this static as an object with a
+// constructor.
 struct CarHeadings {
     ValVec3 heading[4];
     // Unused interlude camera. Leaves the static vectors untouched until car velocity is stored for the listener.
@@ -487,8 +501,9 @@ int IsInterludeCarInMask(u32 mask, int car) { return (mask & (1 << car)) != 0; }
 
 f32 gInterludeDuration = 30.0f;  // interlude duration
 
-// Maps names and numeric indices to a car mask. "player" uses player 0's car and "eve_leader" uses index 0.
-// For a negative n the shift count is car count - n, beyond the lineup.
+// Maps names and numeric indices to a car mask. "player" uses player 0's car and "eve_leader" uses index 0. The US
+// file has no "who", so only the camera's default "nobody" comes here. Unused: likely original bug: a negative n
+// shifts by car count - n, past the last car (count + n would count back from the end).
 u32 ParseWhoName(const char* who) {
     if (strcmp(who, "nobody") == 0) {
         return 0;
@@ -641,7 +656,7 @@ InterludeEvent* AddInterludeEvent(void) {
     return event;
 }
 
-// Gets the physics event node for the interlude name override in the loader and the unused editor save path.
+// The race's event node, for its "interlude_name" key (no US event has one), in the loader and the editor's save.
 ValueNode* GetInterludeEventNode(void) { return GetEvent(GetPhysicsRaceOpts()->event)->node; }
 
 // Loads the interlude for this event (or the override name) from the .val file: its duration and its
@@ -856,8 +871,8 @@ void FreeInterludeActionList(void) {
     }
 }
 
-// Rewinds the interlude (ResetRacePhysics calls it): event 0, player state and message reset; with events, stops a
-// non-overlapping song and is active if GetPhysicsFlags() has 0x4000, else inactive.
+// Rewinds the interlude (ResetRacePhysics calls it): event 0, player state and message reset; with events (the US file
+// has 2), stops a non-overlapping song (empty stubs) and is active only if GetPhysicsFlags() has 0x4000 (never).
 void ResetInterlude(void) {
     gInterludeResetFrames = 0;
     gInterludeResetting = 1;
@@ -888,8 +903,8 @@ void ResetInterlude(void) {
     }
 }
 
-// The interlude player, once per frame: runs every event whose time has come, in order. A wait (cars to
-// cross a point) or a fade still running holds the queue and pauses the clock.
+// The interlude player, each unpaused physics tick: runs every event whose time has come, in order. A wait (cars to
+// cross a point) or a fade still running holds the queue and the clock; past the duration it fades and restarts.
 void debug_event(void) {
     // Apply pending pause, finish past duration, and track fade and terrain-reset state.
     if (gInterludePausePending) {
@@ -905,6 +920,8 @@ void debug_event(void) {
         if (!gInterludeDone) {
             gInterludeDone = 1;
             DebugPrint("====== INTERLUDE: DONE at %1.1f! =======", t);
+            // Physics mode 2 (Pack-off-track); 0x8000: fades out with the race still running (not paused), then
+            // restarts; 0x100 is dropped once physics is set up.
             StartPhysicsMode(0x8102, 0);
         }
         return;
@@ -1055,6 +1072,7 @@ void debug_event(void) {
                         Respawn pose = car->block;
                         InitCarStart(&pose, i, car->def.type);
                         place = pose;
+                    // Unused: likely original bug: repeats the test above (retail too, 0x801C539C), so never runs.
                     } else if (GetPhysicsRaceOpts()->type & kEventRaceFlag) {
                         f32 spacing = 0.61f + (GetLeague(-1)->carLen + GetAiCarHalfLength());
                         PlaceCarAtLineOffset(&place, GetDeityCar(i)->Ideal(), 0.0f, off.y + -spacing * k);
@@ -1124,7 +1142,8 @@ void debug_event(void) {
     }
 }
 
-// Drives the AI cars by their standing orders while an interlude runs.
+// Drives every race car, the player's too, by its standing order while an interlude runs (never in the US game).
+// Unused: follow orders drive by the catch-up solver; the speed they also work out is never used.
 void UpdateInterludeAiOrders(void) {
     f32 orderSpeed;
     if (gInterludeActive) {
@@ -1257,9 +1276,10 @@ static inline void AddRotated(ValVec3* acc, const ValVec3* in, Mat3* m) {
     AddVec3(acc, *acc, d);
 }
 
-// The interlude camera for view idx while an interlude plays (and the editor is not flying it): the
-// current camera move at the current time, relative to the world, the car's start place or the car, blended in
-// from the previous camera over the interpolation time; also moves the sound listener. Returns 0 when not active.
+// Each view's camera hook (cammgr.cpp); view 0's call counts gInterludeResetFrames. In the US game it then returns 0
+// and the normal camera runs. Unused: while one plays and 'c' has not turned it off, it puts the free camera at the
+// move's start pose, shows the move at the current time (following a car: in the world, that car's start place or
+// the car), blended in over interp_time, moves the sound listener and returns 1.
 int ApplyInterludeCamera(CamView* view, int idx) {
     if (idx == 0) {
         gInterludeResetFrames++;
@@ -1273,7 +1293,7 @@ int ApplyInterludeCamera(CamView* view, int idx) {
         return 0;
     }
     static ValMatrix lastPoses[4];    // each view's last camera pose
-    static CarHeadings cars;          // each view's car heading
+    static CarHeadings cars;          // each view's followed-car velocity
     memset(view, 0, sizeof(CamView));
     int car = GetPlayerCarIndex(idx);
     if (gInterludePlayer.play.target >= 0) {
@@ -1341,6 +1361,8 @@ int ApplyInterludeCamera(CamView* view, int idx) {
             u = Ease(u);
         }
         BlendInterludeCameras(&view->pose, &gInterludePlayer.prev, &view->pose, u);
+        // Unused: likely original bug: writes the blend back into the move's fov each frame, so it compounds and a
+        // blended move ends near the old fov.
         gInterludePlayer.play.fov =
             Lerp(gInterludePlayer.prevFov, gInterludePlayer.play.fov, u);
     } else {
@@ -1369,7 +1391,7 @@ ValMatrix gInterludeCameraStart;
 ValMatrix gInterludeCameraEnd;
 ValVec3 gInterludeSavedCursor;
 ValVec3 gInterludeLastTeleportPoint;
-ValVec3 gInterludeCursor;            // cursor
+ValVec3 gInterludeCursor;            // the editor's pick point: nothing writes it, so it stays at (0, 0, 0)
 ValVec3 lbl_80438274;  // never used
 char gInterludeWaitWho[0x100];      // wait: who
 char gInterludeWaitExcept[0x100];      // wait: except
@@ -1396,7 +1418,7 @@ void ApplyInterludeFade(s32* alpha) {
 }
 
 // Draws the interlude message's text and title, each when not empty, while gPhysicsTime is from its time to 10 after
-// it; outside that it clears the message. InterludeOverlay::Draw calls it.
+// it; outside that it clears the message. InterludeOverlay::Draw calls it (never chosen: no flag 0x4000).
 void UpdateInterludeMessage(void) {
     Message* msg = &gInterludeMessage;
     if (msg->time >= 0.0f) {
@@ -1440,7 +1462,8 @@ void AppendPickedCarIndex(void) {
     sprintf(gInterludeInputLine, "%s %d", gInterludeInputLine, FindCarNearPoint(&gInterludeCursor));
 }
 
-// Unused editor action. Saves the free camera pose and field of view for the start of a move.
+// Unused editor action. Saves the free camera (gFreeCamPose, flown by blimpcam.cpp UpdateDebugCamera) and field
+// of view for the start of a move.
 void SetInterludeCameraHere(void) {
     gInterludeCameraStart = gFreeCamPose;
     gInterludeCameraFov = gCameraFov;
@@ -1452,8 +1475,8 @@ void SetInterludeDestination(void) {
     SetInterludeTextInput(1);
 }
 
-// Add camera: a move from the current editor camera to the destination one over the transition time,
-// stored as linear and angular velocities in the current camera's frame.
+// Add camera: a move from the pose saved by "Set camera here" to the destination one over the transition time,
+// stored as linear and angular velocities in the start pose's frame.
 void AddInterludeCameraEvent(void) {
     gInterludeCamTransitionTime = atof(gInterludeInputLine);
     CamEvent* camera_event = (CamEvent*)AddInterludeEvent();
@@ -2273,6 +2296,8 @@ void BuildInterludeEditorMenus(void) {
     gInterludeMenuItemIndex = 0;
 }
 
+// The keys the editor wants, as PC DirectInput scan codes (0xC8 Up, 0x1C Enter, 0x2E C...): its command keys up to
+// the first 0xFF, then A to Z, digits and typing keys. Only this file uses the list; no keyboard code reads it.
 // DUMP_DATA gInterludeEditorKeys u8 count=55
 u8 gInterludeEditorKeys[] = {
 #include "dumpdata/gInterludeEditorKeys.inc"
@@ -2314,8 +2339,8 @@ void StepInterludeTenthSecond(void) {
     PausePhysics();
 }
 
-// The interlude editor switches the current key slot for text entry.
-// Enabling input clears the line. Disabling it leaves the line intact.
+// Typing on: clears the input line and puts A (0x1E) in the key list's 0xFF slot, opening the typing keys after it.
+// Off: puts 0xFF back and leaves the line intact.
 void SetInterludeTextInput(int on) {
     if (on) {
         strcpy(gInterludeInputLine, "");
@@ -2418,7 +2443,7 @@ void InitInterludeMenus(void) {
 // Frees the item arrays of all 33 editor menus and then the menu array when the action list is released.
 void EndInterludeEditorMenus(void) { FreeInterludeMenus(); }
 
-// WriteInterludeEvent looks up names by zero-based index in a
+// The editor's save and draw code look up names by zero-based index in a
 // block of consecutive null-terminated strings.
 const char* GetNthPackedString(const char* strings, int n) {
     for (int i = 0; i < n; i++) {
@@ -2671,9 +2696,9 @@ void DrawInterludeEventInfo(void) {
     }
 }
 
-// Editor overlay draw: the status box (time, events, camera position/rotation/fov, a time line of the
-// events), the current menu, the input line or the key help, the event list, and markers in the world for
-// the selected event.
+// Editor overlay draw (only a HIDDEN box once 'h' hid it): the status box (time, events, camera position/rotation/fov,
+// a time line of the events), the current menu, the input line or the key help, the event list, markers in the
+// world for the selected event, and the status line.
 void DrawInterludeEditor(void) {
     int h = GetUITextHeight();
     int bottom = (434 / h) * h;
@@ -2847,9 +2872,10 @@ void InterludeSkipToEnd(void) {
     gInterludeTimeOffset = gInterludeDuration;
 }
 
-// The interlude editor's key handler: HandleInterludeEditorKey while the input line is on; else 'h' hides or shows
-// the editor, and while shown other keys work its menu and event list, camera off ('c'), restart ('r'), save ('l')
-// and step 0.1 s ('i').
+// Screen mode 14's key hook: PC keys (lower-case letters, '[' ']', Enter, arrows; pads send only X, T, C, S, Escape
+// and arrows, gameloop.cpp HandleGameKey). Typing: HandleInterludeEditorKey, which returns 1. Else 'h' hides or shows
+// the editor; while shown, Up, Down and Enter work its menu, '[' ']' the event list, 'c' the camera on/off, 'r'
+// restarts with the interlude, paused (physics mode 0, flag 0x4000), 'l' saves, 'i' steps 0.1 s; returns 0 ('p' acts).
 int HandleInterludeKey(int key) {
     if (gInterludeTextInputOn) {
         return HandleInterludeEditorKey(key);
@@ -2865,6 +2891,7 @@ int HandleInterludeKey(int key) {
         gInterludeCameraOff = !gInterludeCameraOff;
         break;
     case 'r':
+        // Physics mode 0 (Long Intro); 0x4000: play the interlude; 0x200: keep the race results through the reset.
         StartPhysicsMode(0x4200, 0);
         gInterludePausePending = 1;
         break;
