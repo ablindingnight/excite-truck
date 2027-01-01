@@ -1,6 +1,6 @@
 #ifndef GAME_UITABLE_H
 #define GAME_UITABLE_H
-// One line of a drop-down menu: its text and what choosing it calls.
+// Unused: one line of the menu grid's drop-down list.
 struct TableEntry {
     // The unused menu grid would draw this label in yellow for the selected row and black otherwise.
     char label[0x20];          // offset 0x0
@@ -10,7 +10,7 @@ struct TableEntry {
     int (*callback)(void*);    // offset 0x24
 };
 
-// The lines of one drop-down menu.
+// Unused: the rows of one menu grid drop-down.
 struct EntryList {
     // The unused menu grid would index these rows for labels and optional callbacks. No pointer release is queued.
     TableEntry* entries;  // offset 0x0

@@ -1,6 +1,6 @@
 #ifndef GAME_IDEALRES_H
 #define GAME_IDEALRES_H
-// idealres.cpp's functions that other files call, as it defines them.
+// Center and racing line resources. ilresmgr chooses the files and asks for a shared progress scale.
 #include "game/common.h"
 
 struct IdealPoint;

@@ -1,6 +1,6 @@
 #ifndef GAME_CENVMAP_H
 #define GAME_CENVMAP_H
-// Loads reflection maps and captures changing scene reflections.
+// Truck reflections. Update binds the sky, reflection and ambient textures on separate paths.
 #include "game/common.h"
 
 void LoadEnvironmentMaps(int mode);

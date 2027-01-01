@@ -1,8 +1,14 @@
-// Menu data helpers: a fixed string list, the UI table text buffer (rows of
-// fixed-width columns, "UITB"), cycling name/value lists, a list of 16-character names and the option
-// values the menus edit (a float slider shown with "%1.*f" and an integer value), all with clamped
-// stepping and 0..1 fractions for sliders.
-// Used by uiapi, widgets and many menu screens (StatsTable and ControlsTable derive from UITable).
+// Data behind menu controls. Full menu startup builds sample lists and a 20-row table.
+// Leaving the full UI frees them. Returning from a race builds them again.
+// 1. StringList gives each item a text buffer with a flag at the end. Add stops when the list fills.
+//    Profile name entry builds a list even though namenter.lyt has no CircleList to display it.
+// 2. UITable puts the flag first, followed by text. Set raises the used row count when it writes past it.
+//    Clear empties the rows and resets the page but keeps the selection. Selecting a row sets its page.
+//    Unused: the two Column widgets in track1.lyt belong to the hidden DEBUG TRACK picker.
+// 3. Startup also builds a CycleList of name/value pairs, which wraps at its ends, and a NameList of tabs.
+//    The Options volume sliders use SimpleSlider. FloatValue supplies a default for a spin control.
+//    Unused: showing either list or a spin control (no shipped layout does), IntValue and the drop-down grid.
+// Talks to: uiapi builds the defaults and controls, nameent supplies strings and widgets.cpp reads lists.
 #include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
@@ -108,9 +114,8 @@ void StringListCheck(StringList* list, int i) {
     }
 }
 
-// A table of text cells in one buffer: each cell is a flag byte plus the column's width (which includes the
-// terminator).
-// offsets and rowSize give where each column starts in a row. changes is bumped on each edit.
+// Each cell has a flag byte followed by the column's text space, including its terminator.
+// offsets locate the flags within a row. rowSize is the distance to the next row.
 UITable::UITable(int row_count, int column_count, const int* column_widths) {
     rows = row_count;
     used = 0;
@@ -196,9 +201,8 @@ void UITable::SetSel(int selection) {
 // Unused: only MenuGrid, which is never constructed, asks for entries. Entry i of a list.
 TableEntry* GetTableEntry(EntryList* list, int i) { return &list->entries[i]; }
 
-// An option edited as a float. The stored value is a 0..1 fraction, shown as low + value * (high - low); minimum and
-// maximum only clamp it;
-// decimals is the number of decimal places needed to show step_size (up to 4).
+// A spin control would format 0.0004 + (lo + value * (hi - lo)) with up to four decimals derived from
+// the step. Inc caps at max and Dec stops at min. GetFrac uses both limits. SetFrac snaps without a final clamp.
 FloatValue::FloatValue(f32* target, f32 low, f32 high, f32 step_size, f32 minimum, f32 maximum) {
     value = target;
     lo = low;

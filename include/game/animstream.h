@@ -1,6 +1,6 @@
 #ifndef GAME_ANIMSTREAM_H
 #define GAME_ANIMSTREAM_H
-// Skeletal animation streams (animstream.cpp): its functions, as it defines them.
+// Video owns the buffer pool. The track animation clients are unused in the US game.
 #include "game/common.h"
 
 struct AnimInst;

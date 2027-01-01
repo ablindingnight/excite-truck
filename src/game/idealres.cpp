@@ -1,7 +1,16 @@
-// Ideal line resources: loads 'ILIN' resources (version 30), byte-swaps and
-// relocates the center line points and its extension records, smooths the line around "type 1"
-// extensions, and assigns each point its monotonic ilpos by driving an IdealFollower around the line.
-// Talks to: res, idealline, lineinfo.
+// Loads the track's center line and the racing lines used to compare progress along different paths.
+// 1. ilresmgr requires a .ild center line. For a racing line it tries .ili, then .il0, then falls
+//    back to the center line. Twelve of the sixteen .ili files on the US disc are empty.
+// 2. The loader returns null for missing or empty data, a version other than 30 or a size mismatch. The ILIN
+//    header is 48 bytes and each point is 60 bytes. On the first fetch, fix up pointers and byte
+//    order in place. Ask lineinfo for tuning on every successful load.
+// 3. For a distinct racing line, track its points in order with one center line follower. Store
+//    each sideways offset and the center segment's progress value (ilpos). Set a point with the lowest value
+//    to zero, then walk the ring once, raising any value below its predecessor to match it.
+// The 66 nonempty racing lines each have five road grids (type 2) followed by a line time (type 0).
+// The scan for sideways shifts (type 1) runs but does nothing. Unused: those shifts and type 3 square
+// arrays.
+// Talks to: ilresmgr, res, lineinfo, idealline, xlobj and aiskill.
 #include "game/byteswap.h"
 #include "game/common.h"
 #include "game/lineinfo.h"
@@ -36,7 +45,7 @@ void SwapIdealPointData(IdealPoint* point, IdealLineRes* res) {
     SwapWord(&point->lon);
 }
 
-// Empty hook. The relocation loop has already rebased the listed pointers.
+// Runs but does nothing. The relocation loop has already rebased the listed pointers.
 void SwapIdealArrayImpl(void* p) {}
 
 // Byte-swaps the first two data words of a type 0 ideal line extension.
@@ -65,7 +74,7 @@ void SwapExtType2Data(ResExt* extension) {
     }
 }
 
-// Type 3 extension: data[0] is a size N (swapped by hand), followed by N * N words.
+// Unused: a type 3 extension would hold a size N followed by N * N words.
 void SwapExtensionData(ResExt* extension) {
 #if !defined(__MWERKS__) && !defined(GAME_FILE_DATA_NEEDS_SWAP)
     return;  // PORT: this extension's hand-written swap; the data is already native on a little-endian host
@@ -211,7 +220,7 @@ void UpdateIdealCenterLine(IdealLineRes* line, IdealLineRes* ref) {
 
 void ApplyIdealLineOffset(IdealLineRes* res, f32* offset_params);
 
-// Apply each type 1 extension (three floats: displacement, lap position, radius) as a local offset of the line.
+// Runs but does nothing on US data. A type 1 record would supply displacement, lap position and radius.
 void ProcessTypeOneExtensions(IdealLineRes* res) {
     for (ResExt* e = res->ext; e; e = e->next) {
         if (e->type == 1) {
@@ -238,8 +247,8 @@ static inline f32 NextDist(const IdealPoint* point) {
     return sqrt(Len2(d.x, d.y));
 }
 
-// Push the line sideways by lateral_displacement around lap_center, in steps of at most 0.02 weighted by the falloff,
-// recomputing directions and distances after each step. Returns 0 if a segment shrinks under 0.5 (the push failed).
+// Unused: shifts the line sideways with distance falloff. Positive steps are capped at 0.02.
+// Rebuilds directions and distances after each shift, stopping with 0 if a segment is shorter than 0.5.
 int OffsetIdealLine(IdealLineRes* line, f32 lateral_displacement, f32 lap_center, f32 radius) {
     IdealPoint* p;
     f32 t = 0.0f;
@@ -363,9 +372,9 @@ ResExt* FindIdealLineExtType0(IdealLineRes* res) {
     return r;
 }
 
-// Next type 2 extension after prev (the first one when prev is 0; after the last one the search starts over from the
-// head),
-// or 0 when there is none.
+// Find the next road grid (type 2). Start at the head if there is no previous record or it has no
+// successor. Otherwise search its successors without wrapping. The line time after the last grid
+// makes that search return null on shipped racing lines.
 ResExt* FindNextIdealLineExtType2(IdealLineRes* res, ResExt* prev) {
     ResExt* r;
     ResExt* e = prev ? prev->next : 0;

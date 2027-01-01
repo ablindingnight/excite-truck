@@ -1,7 +1,17 @@
-// Skeletal animation streams: "Anim" .an0 resources of packed 64-bit
-// keyframes (bone, time, 12-bit quaternion or 16-bit root translation), resident or streamed through
-// eight 16K buffers, played on a model's bone set by blending each bone between its last two keys.
-// Talks to: res (resources), boneset and model (applying the pose).
+// Video setup allocates eight animation stream buffers with two 16 KiB slots each. Video shutdown
+// frees them. No shipped US track object has the "animation" type that would use the pool.
+// Unused: skeletal animation for track objects.
+// 1. An instance would pair a model's bones with a version 2 'Anim' resource. The resource holds the first keys.
+//    Only keys beyond those need a buffer for a separate version 2 'Anm0' stream with an .an0 suffix.
+//    If a new buffer is needed and none is free, the instance clears its resource pointer and skips
+//    playback. The track object still owns the resource.
+// 2. Each 64-bit key gives a bone code, a time increment and either a rotation or, for code zero,
+//    a root translation. Keep two keys per channel and blend at the time before the step.
+//    Normalize the blended rotations. The root moves in a straight line between keys.
+// 3. A single animation would loop. With a choice of animations, trackobj picks again once both
+//    the key count and duration are reached.
+// Talks to: vidsetup owns the pool, res supplies the data, trackobj chooses animations,
+// and boneset and model turn the pose into a draw command.
 #include "game/trackobj.h"
 #include "game/mem.h"
 #include <string.h>
@@ -44,7 +54,7 @@ struct AnimKey {
     RVec4 q;   // offset 0x8
 };
 
-// An .an0 resource.
+// Header and resident keys of the 'Anim' resource. The .an0 name is for the separate stream.
 struct AnimRes {
     // No US anim_stream. Total packed key count. Completion also requires reaching duration.
     s32 numFrames;        // offset 0x0
@@ -127,7 +137,7 @@ void AllocAnimStreamBuffers(void) {
     }
 }
 
-// Frees all eight animation stream buffers without clearing their array slots.
+// Video shutdown frees all eight buffers. The next allocation overwrites the array slots.
 void FreeAnimStreamBuffers(void) {
     for (int i = 0; i < 8; i++) {
         FreeResourceStreamBuf(gAnimStreamBuffers[i]);
@@ -262,9 +272,9 @@ void InitializeAnimationInstance(AnimInst* a, AnimRes* r, f32 t) {
 // Unused stream decoder. All eight calls divide packed time, rotation or position values by 65535 before clamping.
 static inline f32 Dequant(u32 v, f32 lo, f32 range) { return (v - lo) / range; }
 
-// Steps animation a by dt: decodes its packed keys in order (resident, or read from the stream buffer) into each bone's
-// pair of keys as long as the time has reached that bone's later key, restarts a looping animation that has ended,
-// then blends each bone's pose at the time before the step (quaternions normalized; the root position linearly).
+// Unused: consume keys in file order until a read fails or the next channel still has a future key.
+// With a resource, advance time even on a short read and restart a completed loop from the current pose.
+// Blend at the old time, normalizing rotations and interpolating the root position linearly.
 void LoadAnimationFrameData(AnimInst* a, f32 dt) {
     AnimRes* r = a->res;
     f32 time = a->time;
@@ -375,8 +385,8 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
     }
 }
 
-// DrawTrackObjects combines the bone and object transforms here and submits
-// the bone command with mask -1. DrawModelMasked tests visibility.
+// Unused: would compute bone transforms, combine the root with the object's frame and ask DrawModelMasked
+// to draw with every element mask bit set.
 void DrawAnimInst(AnimInst* a, const ValMatrix* m) {
     ValMatrix mat;
     ValMatrix out;

@@ -1,7 +1,7 @@
 #ifndef GAME_MASSLIST_H
 #define GAME_MASSLIST_H
-// The car physics solver's per-car records (masslist.cpp owns them, GetMassListArrays hands them out) and its
-// functions.
+// Car physics records. GetMassListArrays returns the live arrays and the number of slots in use.
+// The solver works on a separate copy for one truck at a time.
 #include "game/common.h"
 #include "game/mvec4.h"
 

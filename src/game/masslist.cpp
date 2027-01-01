@@ -1,8 +1,16 @@
-// Car mass lists: per-car point-mass tables ("masslist") and the contact lists
-// built from them each frame ("cslist", "cclist", "cxlist", "alist"), plus a 256-entry scratch table of
-// 4-float records.
-// The contact lists feed the rigid-body integrator each tick.
-// Talks to: carbody (StepCarBodies), carsetup, ground, cardyn (integrator).
+// Working data for the truck physics solver. The car module reserves eight slots.
+// 1. Each truck gets a body, wheel contacts, solver settings, ground information and a flag that
+//    blocks copying back the solver result. Applying the truck setup clears the flag and fills in
+//    mass, inertia, wheel locations, suspension, brakes and drive split.
+// 2. Placement resets the solver pose and contacts. It takes the component of the truck's velocity
+//    along its Z axis. Each solver wheel starts spinning at that speed divided by its own radius.
+// 3. StepCarBodies supplies motion and forces. PostUpdateAllCars solves for each truck on a copy.
+//    After more than two seconds nearly stopped with little throttle and heavy braking, carbody
+//    holds the flag on while that lasts. The solver still runs. With or without the flag, check the stored position
+//    and sample the ground for all four wheels. A failed query gives an upward normal at height -100.
+// MassListPostStep runs but does nothing. The car module frees the lists on shutdown.
+// Talks to: carbody drives the updates, carsetup supplies defaults, cardyn integrates the motion,
+// ground supplies wheel contacts and sphcoll blends in contacts from collisions.
 #include "game/mem.h"
 #include "game/quat.h"
 #include <string.h>
@@ -87,7 +95,7 @@ void FreeMassList(void) {
     gMassListCarCount = 0;
 }
 
-// Adds a car: clears its records and starts it at rest, upright, 2 units up.
+// Adds a slot with the default setup, upright at Y = 2 with zero linear speed and a small Z spin (0.0001).
 void AddMassListCar(void) {
     CarSetup out;
     int car = gMassListUsed++;
@@ -215,8 +223,8 @@ void SetMassListMotion(int car, const ValMatrix* mtx, const ValVec3* vel, const 
     s->angular_velocity = MassVec(avel->x, avel->y, avel->z);
 }
 
-// Resets a car's body to rest at a matrix: position and orientation from it, velocity a along its z axis,
-// contact points moved into place.
+// Places the body at the supplied frame with forward_speed along its Z axis. Clears body spin,
+// starts wheel speeds from the radii and resets contacts and suspension travel.
 void ResetMassListCar(int car, const ValMatrix* mtx, f32 forward_speed) {
     MassSet* s = &gMassLists[car];
     ContactSet* c = &gContactSetLists[car];
@@ -333,9 +341,10 @@ static inline void GetGroundPointOrDefault(ValVec3* point, ValVec3* normal, s16*
 // Copies just X, Y and Z for the position, up vector and wheel points in CarPostUpdate.
 static inline void CopyMassVectorXYZ(ValVec3* out, const ValVec3* in) { out->Set(in->x, in->y, in->z); }
 
-// Car post-update for one car: runs the contact solver on a scratch copy of its tables, keeps the
-// result unless the car is frozen, resets it if its mass position went out of range and refreshes the
-// per-wheel ground contacts.
+// Integrate a copy of the body, contacts and settings. Keep the new body and contacts unless the
+// truck's stuck flag blocks the copy. If any stored position component falls outside [-100000, 100000]
+// or is unordered, move to (0, 100, 0), reset the quaternion and clear body motion, wheel angles,
+// wheel speeds and suspension travel and speed. Sample the ground at the stored wheel positions either way.
 static inline void CarPostUpdate(int car) {
     int i;
     s32 surface;
@@ -384,7 +393,7 @@ void PostUpdateAllCars(void) {
     }
 }
 
-// Empty post-step hook. PostUpdateAllCars runs the per-car integration separately.
+// Runs but does nothing. PostUpdateAllCars already ran the solver.
 void MassListPostStep(void) {}
 
 // Stores the car's stuck flag. A nonzero value suppresses mass and contact copyback after integration.

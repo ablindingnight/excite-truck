@@ -1,8 +1,16 @@
-// Cloud/environment map: a 256x256 render target redrawn every other frame with
-// the "imap%d.tex" sky band chosen (and blended) by the camera's elevation, a rotated fan of the
-// "cenvmap.tex"/"shwenv.tex" texture, and, in mode 2, the surrounding terrain silhouette and objects
-// projected onto the same hemisphere map.
-// Talks to: mrender, texture and drtex, heightfld, tree, gx.
+// The truck viewer and races redraw a sky map and a separate reflection map on every other update.
+// 1. On a redraw, pick a sky texture by the downward angle from the camera to the target. Use zero
+//    degrees for a level or upward direction and also when the camera points nearly straight up or down.
+//    The 20 numbered imap textures run from 0 to 85 degrees. Below 85, blend neighboring bands into
+//    imap.tex. From 85 up, use the last texture directly. SetBoundEnvMapTex remembers the result.
+// 2. Draw a separate 256 by 256 reflection texture. Turn a quad with the light direction, using
+//    cenvmap.tex in races and either that or shwenv.tex in the truck viewer. The first update draws,
+//    the next reuses the result, and so on. Update binds the reflection and ambient maps either way.
+// 3. Racing and replays use the first view's camera and truck. With one view, add trees found near
+//    the camera and four rings of terrain heights around the truck. Split screens share the first
+//    view's map without that scenery. The truck viewer skips it too.
+// OnEnvMapAfterTrackDraw runs but does nothing. Unused: the debug preview, whose switch stays off.
+// Talks to: world, caruimod, texture, drtex, gx, mrender, tree and heightfld.
 #include "game/cenvmap.h"
 #include "game/gx.h"
 #include "game/drtex.h"
@@ -91,10 +99,8 @@ void DrawEnvMapPreview(s32 rt) {
     }
 }
 
-// Picks (and blends) the sky band for a view direction.
-// Takes the view direction's elevation (0 to 90 degrees, from -y) and blends the two imapN.tex bands around it into
-// imap.tex, which becomes the bound environment map. At or above the last band it uses the last one; below the first
-// band the blend weight is clamped to 0, so it is band 0.
+// Blend into imap.tex between successive elevation bands. At the last band or above it, bind that
+// texture directly. Upward and level directions both use zero degrees.
 void SelectSkyTextureByElevation(ValVec3 dir) {
     f32 m = PSVECMag(&dir);
     m = MaxF(m, 0.001f);
@@ -192,7 +198,7 @@ static inline void EnvProject(const ValMatrix* m, const ValVec3& w, ValVec3& d, 
     sy = (256.0f / 3.46f) * d.z / (1.0f + d.y);
 }
 
-// Terrain silhouette rings around the camera.
+// Four rings of terrain samples centered on the truck's horizontal position.
 
 void DrawEnvironmentRings(ValMatrix* m) {
     u32 r;
@@ -228,7 +234,6 @@ void DrawEnvironmentRings(ValMatrix* m) {
     EndTexturedDraw();
 }
 
-// Object silhouettes: a camera-facing w x h quad over each of the n points.
 
 // Draws each point as a quad 2 * w wide and h high, turned to face gEnvMapFrame.pos; points within 0.1 of it in x
 // and z are skipped.
@@ -391,7 +396,7 @@ void UpdateEnvMaps(const ValMatrix* cam, const ValVec3* position, int objects) {
     SetGxAmbientMap(GetGxTexture(gAmbientMapTexture));
 }
 
-// Empty hook between track drawing and the world model queue. Leaves the environment bindings alone.
+// Runs but does nothing between track drawing and the world model queue.
 void OnEnvMapAfterTrackDraw(void) {}
 
 // Ends the environment map render target only in capture mode 2.
@@ -401,7 +406,7 @@ void EndEnvironmentMapCapture(void) {
     }
 }
 
-// Would draw the environment map preview. Nothing sets the preview flag in this build.
+// Runs but does nothing. The preview flag stays zero.
 void DrawEnvMapDebug(void) {
     if (gShowEnvMapPreview) {
         DrawEnvMapPreview(gEnvMapRenderTarget);
