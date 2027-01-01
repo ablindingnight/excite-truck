@@ -1141,7 +1141,8 @@ void DrawQueuedRectangles(void) {
     }
 }
 
-// Queues a 1 high bevel line: a light one at the position and a dark one 1 lower and 1 right.
+// Unused: only unused message boxes ask for this. It would queue a horizontal bevel: a light strip one pixel high
+// at the given position and a dark one a pixel lower and a pixel to the right, if the queue has room for both.
 void QueueHorizontalBevelLine(f32 x, f32 y, f32 w) {
     if (gQueuedRectangleCount < 255) {
         QueuedRect light_rect = {x, y, w, 1.0f, gDashBevelLight, gDashBevelLight};
@@ -1523,7 +1524,9 @@ f32 GetDashScreenTop(void) { return gDashScreenBox.top; }
 // Unused inset bottom edge. The interlude would center the strip 13 units above it and the caption 15 units above it.
 f32 GetScreenBottom(void) { return gDashScreenBox.bottom; }
 
-// Averages the inset left and right edges. Results discards the value and neither interlude nor center text runs.
+// Runs but does nothing: the results menu asks for the midpoint between the inset left and right edges
+// of the screen and discards the answer. The dashboard checks for centered text but has no rows to draw,
+// so it never asks for this midpoint. The interlude that would use it never starts.
 f32 GetCenterX(void) { return (gDashScreenBox.left + gDashScreenBox.right) / 2; }
 
 // Averages the dashboard top and bottom. Results ignores the value and no center rows use the whole-screen branch.

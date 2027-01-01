@@ -1,19 +1,19 @@
 // The profile screen ("Choose a Profile", demoprofile.lyt): pick or create one of the 4 save slots (ident.cpp).
-// popwarn.cpp MenuDoDemo shows it after the title screen, and again after Back on the main menu or options Erase Data.
-// A slot holds a name and, kept per slot by their own modules in the one save file (loaded at boot): truck paint,
-// achievement totals, career save, high-score rows and stats, an options section (volumes, icon set), track music.
+// The title leads here. Back returns to the title. Main menu Back or confirming Erase Data in Options returns here.
+// The game tries to load one save file at startup. Each profile has a name, truck paint, achievement totals,
+// career progress, high scores, stats, volume settings, an icon set and track music choices.
 // 1. On open (RefreshProfileSlotIcons): each slot has two buttons on one spot (groups 1-4 and 11-14). A slot whose 3
 //    Excite Race tiers and 2 Challenge paths have every event at S (eventpath.cpp "done") shows the second (styles.val
 //    style 230, barprofperf.art), else the first (style 23, bar5.art); label: name or "(Empty)"; cursor: current slot.
-// 2. A filled slot becomes current (IdentSelectSlot; modules switch to its data, the save is not read). Then main menu.
-// 3. An empty slot asks "Do you want to create a new profile here?"; Yes opens the name entry (nameent.cpp; its Back
-//    returns here); a name resets the slot's data, names it and saves. Then main menu. Back here: the title screen.
-// Unused: the name keyboard classes (SetupNameEntry has no caller; profile_name.lyt is not on the disc); this screen's
-// results 4-5 (no load or save widget); ShowProfileSelectionMenu and its users (main menu results 1-2, and main_2.lyt
-// has no new_game or load button); ShowSoundtrackMenu; the entrance movie (its switch is never set). Runs but shows
-// nothing: the slot icons (no icon_1-4 widget) and the exit movie on Back (see ProfileMenu::Show). profile.lyt and
-// profile_pop.lyt ship but are never loaded (not in main.dol). Talks to: popwarn (caller), ident, mcsys, nameent,
-// eventpath, achieve, uiapi, locale.
+// 2. Choosing an existing profile opens the main menu with that profile active, without rereading the save file.
+// 3. An empty slot asks "Do you want to create a new profile here?" Yes opens the keyboard. Button 1 erases one
+//    character or returns to profiles if the name is empty. Choosing Done with a name resets the profile, sets its
+//    name, requests a save and opens the main menu even if saving is disabled.
+// Unused: the alternate keyboard (SetupNameEntry has no caller and profile_name.lyt is absent), the soundtrack
+// menu and the entrance movie (never enabled). This screen lacks Load and Save buttons. The main menu lacks the
+// New Game and Load buttons for a second profile picker. Runs but shows nothing: the icons (no icon_1-4 controls)
+// and the exit movie on Back. profile.lyt and profile_pop.lyt ship but are never loaded.
+// Talks to: popwarn, ident, mcsys, nameent, eventpath, achieve, uiapi, locale.
 #include "game/achieve.h"
 #include "game/mem.h"
 #include <stdio.h>

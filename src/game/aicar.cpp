@@ -2518,8 +2518,8 @@ void UpdateAiCarControls(AIDriver* d) {
     }
 }
 
-// ListedDriver destruction removes the first match by filling its
-// slot with the last entry and shrinking the list. A miss does nothing.
+// Unused: no driver joins this list. Destroying a listed driver would replace the first match with the last
+// entry and shorten the list by one. A missing driver would leave the list unchanged.
 static inline void RemoveFromList(ListedDriver* d) {
     for (int i = 0; i < gAiDriverList.count; i++) {
         if (gAiDriverList.items[i] == d) {

@@ -1513,7 +1513,10 @@ inline void EvEventBar::Enter(void) {
 }
 
 
-// Event bar frame: motion, refresh, slides out while current (its menu items follow), state markers.
+// Apply the event bar's pending move. An empty bar hides both markers. Otherwise refresh the score and
+// any valid grade. Selection slides the bar up to 27 pixels left. Deselecting it slides it back.
+// Move the pass and perfect markers by this update's slide distance now and request the bar's new position
+// for the next update. Show or hide the markers using the previous results, then remember the new results.
 inline void EvEventBar::Update(void) {
     LogoMover::Update();
     if (contest) {

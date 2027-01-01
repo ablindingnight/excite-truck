@@ -1,6 +1,8 @@
-// Track and event lookup for Excite Race, Challenge, Versus and Tutorial. At startup RaceInit sorts the nine
-// tracks.val entries by name, resets tires and tweaks, then loads arcade events. The strings stay in the table
-// until RaceShutdown frees it. Track lookup ignores case. Loading and menu screens use the friendly names.
+// Track and event lookup for Excite Race, Challenge, Versus and Tutorial. At startup the game sorts the nine
+// entries in tracks.val (seven countries and two test entries), resets tyres and tweaks, then loads the event
+// list called arcade in the code. Track sorting and lookup ignore case. Loading and menu screens use the display names.
+// The loaded tracks.val table holds the track names throughout play. Unused: shutdown would let the table go,
+// but the title screen loop never returns to shutdown.
 // eve.cpp reads contests separately. Their event_type must match exactly. Excite Race, Versus and Tutorial use
 // excite_beta_race. Challenge uses zone (Gate), freestyle (Ring) and crush. See eventtype.h for the numeric flags.
 // SetEventRefFromId clears the race options before copying the contest id and type. GetEventLaps reads its laps.
