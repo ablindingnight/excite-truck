@@ -619,9 +619,12 @@ void RegisterResetCallback(int (*cb)(int, int), const char* name) {
     gResetCallbackNames[i] = name;
 }
 
-// Ask the callbacks in order; a veto returns at once. Otherwise run cleanup in reverse order and request
-// disc cancellation. A restart during a disc error goes to the Wii Menu, unless that "error" is only a
-// released Reset button. Power off waits for controller shutdown.
+// Ask each registered system for permission in registration order. The display, Wii Remotes, save data,
+// MP3 player, sound system and disc audio all allow the reset. Run cleanup in reverse order and ask the
+// disc drive to cancel its work. A restart returns to the Wii Menu if the game has recorded a disc error.
+// If the game recorded a Reset button release or no error, restart normally. A direct Wii Menu request
+// always goes there. Power off waits for the Wii Remotes to shut down.
+// Unused: a refusal would stop the reset before cleanup.
 void ResetSystem(int mode) {
     DebugPrint("resetting system...");
     for (int i = 0; i < gResetCallbackCount; i++) {

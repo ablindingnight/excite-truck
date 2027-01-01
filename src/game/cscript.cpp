@@ -199,8 +199,11 @@ int UseScriptMovieTickRate(void) {
     return gCameraMovieRunning || gForceCameraMovie;
 }
 
-// Returns 1 in camera mode 25 when armed before gScriptMovieStartFrame.
-// Otherwise returns 0 while the movie runs or gFreezeRequested when it does not.
+// Always returns zero. The Wii Remote cannot start movie capture or request a freeze, so this test
+// never makes the game run ten physics steps at once.
+// Unused: this would return 1 to advance ten steps if the first camera were playing a script with
+// recording armed and the start frame still ahead. Otherwise it would return 0 during recording and,
+// outside recording, 1 for a freeze request or 0 without one.
 int ShouldFastForwardScriptPhysics(void) {
     if (GetCameraRec(0)->mode == 25 && gScriptMovieArmed && gPhysicsFrame < gScriptMovieStartFrame) {
         return 1;

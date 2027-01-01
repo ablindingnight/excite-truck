@@ -675,7 +675,8 @@ EngineFireMan::EngineFireMan(void) {
 // Leaves setup to the manager, which starts each entry off and fills arm and spread only when engine settings exist.
 EngineEntry::EngineEntry(void) {}
 
-// Frees the sequence, destroys the particle system and frees the car table.
+// Destroy the engine fire particle system and free the fire settings and state kept for each truck.
+// Unused: cleanup would also free the explosion sequence, but the US explosion table is empty.
 EngineFireMan::~EngineFireMan(void) {
     if (seq) {
         seq->Free();

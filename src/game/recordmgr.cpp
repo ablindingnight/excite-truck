@@ -265,8 +265,10 @@ void MarkResultFinished(u16* flags, int b) {
 // its first user is the later GetRaceBestLap, so this unused function used it here.
 static f32 NoTime(void) { return 86400.0f; }
 
-// The rate is the time scale times laps over time, times laps over the total laps; -1 unless it has a lap and a time
-// over 1.
+// At the end of race play, set the rate to -1 for each truck that was unfinished when the race ended.
+// The game first marks the truck finished and records -1 in place of a finish time.
+// Unused: with a positive lap count and a recorded time greater than 1, the rate would be 1,000 times
+// the completed laps divided by the recorded time, then multiplied by the fraction of race laps completed.
 void CalculateRaceRate(RaceResult* result) {
     if (result->laps > 0 && result->time > 1.0f) {
         result->rate = gRecordTimeScale * result->laps / result->time;

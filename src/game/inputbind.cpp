@@ -154,8 +154,8 @@ void GetBindingName(char* out, int len, Binding* binding);
 void CopyBindingEntry(Binding* binding, BindEntry* entry);
 BindEntry* FindMatchingBindingEntry(Binding* binding);
 
-// GetBindingText searches the 21 aliases by name, ignoring case.
-// The first match wins.
+// Unused: the control picker would search 21 names for a display label, ignoring case.
+// The first match would win. No US menu opens the picker.
 const NamePair* FindInputBindingByName(const char* name) {
     const NamePair* p = gBindingNameAliases;
     for (int i = 0; i < 21; i++, p++) {
@@ -237,8 +237,11 @@ void ResetInputBindState(void) {
     gLastMouseState = gMouse;
 }
 
-// Finds the first unused bindable control, mouse types 5 and 6 aside, just pressed on pad 0 (a key: down now; an axis:
-// from under 0.25 to over 0.5); copies it to out and returns 1, else 0.
+// Unused: no menu lets players assign controls. The search would check the listed controls in order, except the
+// Space key, using the first controller and skipping mouse inputs. A supported button or D-pad direction must be
+// newly pressed. An axis reading must go from a magnitude below 0.25 to a value above 0.5. A held keyboard key
+// would qualify without a new press, but the game never records a held key. The search would hand back the first
+// match, or report that nothing matched.
 int FindValidInputBinding(Binding* out) {
     InitializeInputBindings();
     for (int i = 0; i < gBindEntryCount; i++) {
