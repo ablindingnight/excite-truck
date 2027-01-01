@@ -1,6 +1,11 @@
-// Body corners: contact points on a rigid body that are pushed out of
-// the ground with spring/friction impulses, allocated from a pooled free store.
-// Allocation tag "corner-alloc". Talks to: rigid, ground, sphcoll.
+// Corners are single points on a body that push back when they go under the ground. A truck whose model has a
+// wheel joint gets two on its roof at opposite X positions, and StepCarBodies tests them when its up axis points
+// downward. Obstacles with contact points use the same ground test in RigidBody::Update. Each point acts like a
+// spring. Friction accounts for both current sliding speed and accumulated slip. OnHit gets the combined force.
+// An inward hit can also push the body along the contact normal with a separate impulse.
+// The shared pool hands out one point at a time from blocks of 64. Resetting a body clears slip
+// but keeps its points. Physics teardown frees the whole pool.
+// Talks to: carbody, obstacles, rigid, ground, sphcoll, phystask.
 #include "game/sphcoll.h"
 #include "game/ground.h"
 #include "game/mem.h"
@@ -60,9 +65,9 @@ struct CornerPool {
 
 CornerPool* gCornerAllocator;
 
-// Pushes the body back from the ground at this contact corner (nothing when the corner's offset points up in world
-// space): measures how deep the corner is below the ground and applies a spring force with capped friction through
-// OnHit and a contact impulse through Push. Above the ground it clears vel.
+// Skip a point above the body's origin without touching its slip history. Otherwise test the ground below its X and Z.
+// A failed query or penetration over 15 cm counts as 20 cm of compression directed back toward the body origin.
+// Zero or negative depth clears slip. Positive depth gives a force and can add an impulse on an inward hit.
 void Corner::Hit(RigidBody* body) {
     const RVec3& c = pos;
     RVec3 hit;
@@ -78,7 +83,7 @@ void Corner::Hit(RigidBody* body) {
     if (Dot3(c.x, body->mtx.rot.x.y, c.y, body->mtx.rot.y.y, c.z, body->mtx.rot.z.y) > 0.0f) {
         return;
     }
-    // Transform downward-facing corner to world space and measure terrain penetration depth and normal.
+    // Measure depth along the ground normal at the corner's world position.
     MulVecM(&world_pos, &pos, &body->mtx.rot);
     AddVec3(&world_pos, world_pos, body->mtx.pos);
     f32 depth = 0.0f;
@@ -94,7 +99,8 @@ void Corner::Hit(RigidBody* body) {
         ScaleVector(&n, n, -1.0f);
         depth = 0.2f;
     }
-    // Compute spring-damped normal and clamped friction forces, apply hit effects, and push the body out.
+    // Keep up to 2 cm of slip. With zero damping the spring acts at full strength when the point moves
+    // into the surface and at one fifth strength when the point is stationary or moving away along the normal.
     if (depth > 0.0f) {
         body->VelAt(&point_velocity, &world_pos);
         f32 vn = PSVECDotProduct(&point_velocity, &n);
@@ -142,7 +148,7 @@ void Corner::Hit(RigidBody* body) {
     }
 }
 
-// Sets the corner's velocity to zero on all three axes.
+// Forget the accumulated slip when the body resets.
 void Corner::Stop(void) {
     vel = RVec3(0.0f, 0.0f, 0.0f);
 }

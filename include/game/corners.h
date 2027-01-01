@@ -1,6 +1,6 @@
 #ifndef GAME_CORNERS_H
 #define GAME_CORNERS_H
-// Body corners (corners.cpp): its functions, as it defines them.
+// Physics setup and teardown own the pool of contact points used by rigid bodies.
 #include "game/common.h"
 
 void InitializeCornerPool(void);

@@ -1,6 +1,6 @@
 #ifndef GAME_SHADOWVOL_H
 #define GAME_SHADOWVOL_H
-// Collects shadow casters and draws their shadow volumes.
+// The ground pass asks registered truck and wheel models for shadows in each view.
 #include "game/common.h"
 
 struct RaceSetup;

@@ -1,7 +1,13 @@
-// Split-screen overlay: with more than one player view, a divider down the
-// middle of the screen, a progress bar per player beside it (filled by race distance, with a car
-// icon), and the START/FINISH labels at the ends of the bars.
-// The truck icon is mpov_car.tex. Talks to: mrender, dashhelper, texture, world, amaster.
+// Versus divider and race progress. DrawWorld calls here after drawing both views, until the event
+// has been complete for over four seconds. Single views, including replay, skip the overlay.
+// Race setup loads mpov_car.tex even for one view. Teardown releases it.
+// The divider appears before the green flag. After the flag a viewed truck counts as racing until it
+// finishes, is knocked out or runs past the time limit. While either races, two white marks and the
+// START and FINISH labels bracket the course. Each racing truck gets an icon if the texture is available.
+// The trail is independent of the texture. It fades in over the first 2 percent of the whole race,
+// red on the left for the first view and blue on the right for the second. Before the first crossing
+// the icon sits at START. Then its position includes completed laps and distance along this lap.
+// Talks to: gameloop, world, amaster, betarace, carbody, idealline, dashhelper, mrender, texture.
 #include "game/amaster.h"
 #include "game/common.h"
 #include "game/vidsetup.h"
@@ -27,7 +33,7 @@
 
 s32 gSplitScreenCarTexture;  // car icon texture; 0 until first loaded, -2 once forgotten
 
-// One vertex at (x, y) in bar space: x in [-1, 1] across the divider, y in [0, 1] up the screen.
+// Map bar coordinates to screen pixels. The end marks span x -1 to 1, the icons reach -3 or 3. Y grows upward.
 void DrawBarVertex(u32 color, int idx, f32 x, f32 y, f32 u, f32 v) {
     f32 px = gScreenWidth * Lerp(0.49f, 0.51f, (x - -1.0f) / 2.0f);
     f32 py = gScreenHeight * Lerp(0.93f, 0.07f, y);
@@ -61,8 +67,8 @@ int IsAnyViewCarRacing(void) {
     return 0;
 }
 
-// For each view whose car is racing, draws a fading marker and the car icon at its progress along the whole race
-// (distance over laps times the lap length), on the left for view 0 and the right for the others.
+// Position each racing view's truck by total race progress. Trail alpha rises over the first 2 percent.
+// Draw the icon separately if its texture is available, even at zero progress.
 void DrawCarPositionIndicators(void) {
     f32 lapLen = GetCenterLineLength();
     f32 total = lapLen * GetRaceProgress()->laps;
@@ -144,7 +150,7 @@ void DrawSplitScreenDivider(void) {
     EndTexturedDraw();
 }
 
-// Prints the START label at 0.07 of the screen height from the bottom and the FINISH label at 0.93.
+// Flip the screen camera's Y axis for START near the bottom and FINISH near the top, then restore it.
 void DrawSplitScreenMessages(void) {
     ValMatrix saved = *GetCameraMatrix();
     ValMatrix m;

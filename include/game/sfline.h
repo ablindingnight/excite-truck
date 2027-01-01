@@ -1,6 +1,6 @@
 #ifndef GAME_SFLINE_H
 #define GAME_SFLINE_H
-// sfline.cpp's functions that other files call, as it defines them.
+// Start line lookup for placement and maps, ground checkerboard and separate lap banner (sfline.cpp).
 #include "game/common.h"
 
 void GetStartLine(V2* pos, V2* dir);

@@ -1,6 +1,6 @@
 #ifndef GAME_SPLITSCR_H
 #define GAME_SPLITSCR_H
-// splitscr.cpp's functions that other files use, as it defines them.
+// Versus overlay and the car texture loaded for each race (splitscr.cpp).
 #include "game/common.h"
 
 void LoadSplitScreenCarTexture(void);

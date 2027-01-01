@@ -1,10 +1,15 @@
-// Options: named typed settings grouped in sections ([GLOBAL], [GX], ...,
-// [PLAYER0-3]), read from text files ("version 2", "name value" lines) inside BOPT resources, kept in a
-// 'OPTs' save block, with change callbacks and per-identity clearing.
-// Talks to: res, mcsys, ident; read by nearly every system.
-// GetOrSetOptionFloat, SyncOptionInt and SyncOptionBool read stored settings
-// or store the supplied value on a miss. If the table is full, a miss changes
-// the first item's value and type under its existing section and name.
+// At startup LoadOptionsFile reads default.opt (version 2) and registers the whole settings table
+// as version 6 of the OPTs save chunk.
+// The file supplies 50 settings in GAME, GLOBAL, GX and SOUND. A setting keeps boolean, integer, float and
+// text forms. Lookup matches the section and the first 19 name characters, ignoring case.
+// The sync functions read a match or store the caller's starting value. At the 500-item limit a missing
+// key gives the setter the first item instead. Its name and section stay put while its type and value change.
+// Loading the chunk replaces the table before calling registered listeners. Changing one setting does not
+// call them. Before saving, the handler sorts by section and name. Clearing a profile removes its
+// player section (PLAYER0 to PLAYER3, section number 12 + slot). Race resets and replays keep the table.
+// Unused: patching up a loaded table (the count stays zero) and reloading just SOUND through the old
+// options screen. Shutdown checks for leftover callbacks before freeing the table.
+// Talks to: app, res, mcsys, ident, mixer, musicplr, mrender, opsound.
 #include "game/ident.h"
 #include "game/mem.h"
 #include <stdlib.h>
@@ -65,7 +70,7 @@ s32 ParseOptionInt(const char* text);
 f32 ParseOptionFloat(const char* text);
 
 
-// Stripped from ET; only its string remains.
+// Unused: stripped save helper. The live save goes through the OPTs chunk.
 void OptionsSave(void) { DebugPrint("options.dat"); }
 
 const char* gDefaultOptionsFileName = "default.opt";
@@ -95,10 +100,10 @@ void LoadOptionsFile(void) {
     IdentRegisterCallback(HandleIdentityClear);
 }
 
-// Stripped from ET; only its string remains.
+// Unused: stripped load helper. LoadOptionsFile reads the defaults directly.
 void OptionsLoadFile(const char* name) { GamePanic("Couldn't load %s", name); }
 
-// Loads the section's options from the default options file; failing is fatal.
+// Unused: the old sound menu's default button would reload just SOUND (section 4).
 void OptionsDefault(int section) {
     if (!ParseOptionsFile(gDefaultOptionsFileName, 0, section)) {
         GamePanic("OptionsDefault: can't load %s", GetSectionName(section));
@@ -190,8 +195,7 @@ void LoadOptionString(int section, const char* name, char* buf, int size) {
     }
 }
 
-// Stores the text as a string option (cut to the field size, with a warning when over 15 characters), with the
-// integer, float and boolean values parsed from it.
+// Store at most 15 characters plus a terminator, cutting off longer text, and parse the stored form.
 void SetOptionString(int section, const char* name, const char* text) {
     OptItem* it;
     FindOrCreateOptionItem(&it, section, name);
@@ -231,7 +235,7 @@ void RemoveOptionCallback(int i, void (*fn)(void)) {
     gOptionCallbacks[i].fn = 0;
 }
 
-// Stripped from ET; only its string remains.
+// Unused: stripped patch-up helper. No entry is added to the patch-up list.
 void OptionsAddPatchup(const char* section, const char* name) {
     GamePanic("OptionsAddPatchup: can't find %s : %s", section, name);
 }
@@ -316,7 +320,7 @@ const char* GetSectionName(int section) {
     return names[section];
 }
 
-// The number of the section of that name (case ignored); an unknown name is reported and gives OPT_SECTION_NONE.
+// Find a section ignoring case. On a miss return the no-section number, and the parser keeps its previous section.
 int FindOptionSectionIndex(const char* name) {
     for (int i = 0; i < 17; i++) {
         if (!strcasecmp(name, GetSectionName(i))) {
@@ -327,11 +331,12 @@ int FindOptionSectionIndex(const char* name) {
     return OPT_SECTION_NONE;
 }
 
-// Reads the BOPT resource name line by line: "[SECTION]" switches section (an unknown one is reported and the section
-// stays), ";", "#" and empty lines are skipped, the first other line must be "version 2" (any line when anyVersion),
-// and each later "name value" line of section (any section for OPT_SECTION_NONE) is stored as text, type 0, copied
-// whole (SetOptionString cuts it to 15 characters; this does not). Returns 0 when the resource is missing or the
-// version is wrong.
+// Read BOPT text starting in GLOBAL. Recognised section headers change the destination.
+// Skip empty lines and comments. The first setting line must be the version 2 declaration.
+// While there is room, split later settings at the first space, copy the value with no length check and derive
+// its boolean, integer and float forms. Return 0 for a missing resource or a rejected version line.
+// Reaching the end without a version line still returns 1 if there was no rejected line.
+// Unused: bypassing the version check or filtering by section. Startup requests every section.
 int ParseOptionsFile(const char* name, int anyVersion, int section) {
     s32 size = 0;
     u32 info;
@@ -392,8 +397,8 @@ int ParseOptionsFile(const char* name, int anyVersion, int section) {
     return ok;
 }
 
-// Finds the option of that section and name (first 19 characters, case ignored) and returns 1. Otherwise adds an empty
-// item of that name (cut to 19 characters, with a warning) and returns 0; with the table full, *out is the first item.
+// Match section and the first 19 name characters ignoring case. A miss returns 0 with a new empty item,
+// or with the first existing item when full. A longer new name is cut to 19 characters.
 int FindOrCreateOptionItem(OptItem** out, int section, const char* name) {
     for (int i = 0; i < gOptionsFilePtr->count; i++) {
         OptItem* it = &gOptionsFilePtr->items[i];
@@ -434,8 +439,8 @@ void RemoveOptionSection(int section) {
     }
 }
 
-// The 'OPTs' memory card chunk handler: on kChunkLoaded copies each patch-up over the option of the same section and
-// name, then calls every registered callback; kChunkNotLoaded is only reported; on kChunkPreSave sorts the items.
+// After loading, call registered listeners. A failed load is not handled. Sort before saving.
+// Unused: copying patch-ups over loaded settings. The patch-up count stays zero.
 void HandleOptionEvent(int event) {
     if (event == kChunkLoaded) {
         for (int k = 0; k < gOptionPatchUpCount; k++) {

@@ -1,6 +1,11 @@
-// Shadow volumes: the static shadow list, faded out with distance from the
-// camera, and the registered shadow casters drawn each frame.
-// Talks to: model, mrender, world.
+// Truck and wheel shadows. After drawing the terrain, each view asks registered models to mark where to darken.
+// Versus runs this pass for both views. A truck needs a shadow model for its distance from the camera.
+// If the camera hides its target's shadow, the truck also skips the shadows for its attached wheels.
+// Loose wheels register separately. They need a live pose, a suitable model and ground below the wheel.
+// The first 64 registrations fit. A world reset keeps the list, and effects shutdown clears it.
+// The game also reserves 128 slots for fixed scenery shadows. They stay empty because the course
+// object descriptions supply no shadow models for them.
+// Talks to: groundvis, carmodel, wheelmod, mrender, model, efxman, world.
 #include "game/shadowvol.h"
 #include "game/mem.h"
 
@@ -64,9 +69,9 @@ void FreeShadowVolumes(void) {
     gShadowCasterCount = 0;
 }
 
-// If BeginShadowAlphaDraw(gShadowColor) succeeds, sets model mirroring from bit 1 of the world race flags, draws the
-// static shadows and the shadow casters, then EndShadowAlphaDraw; if not, prints
-// "shadow: shadow volumes failed!" once.
+// Match the course's mirror setting, visit the empty scenery list, then ask each caster to mark its shadow.
+// EndShadowAlphaDraw blends the shadow color over those marks. The failure message never runs because
+// BeginShadowAlphaPass always succeeds.
 void DrawShadowVolumePass(int) {
     if (BeginShadowAlphaDraw(gShadowColor)) {
         SetModelMirrored((GetWorldRaceOpts()->flags >> 1) & 1);
@@ -94,7 +99,8 @@ void AddStaticShadow(const char* model, const ValMatrix* mtx, u32 groupMask, f32
     StoreStaticShadow(model, mtx, groupMask, extendDist, cutoffDist);
 }
 
-// Unused track.grf override. Replaces the shadow pass color with the track value or 0x80000000.
+// Unused: the track graph that could override the shadow color is absent. Shadows keep the default
+// black with alpha 80 out of 255 (0x50000000).
 void SetShadowColor(u32 color) { gShadowColor = color; }
 
 // Starts shadow setup with an empty caster list by resetting the count.
@@ -131,8 +137,8 @@ void FreeStaticShadows(void) {
     gStaticShadowCount = 0;
 }
 
-// Draws each static shadow volume extruded by its extendDist within its cutoffDist of the camera (distance scaled by
-// the view aspect); past that the length falls to 0 over the next 5 units, and nothing is drawn at 0.
+// The loop runs over an empty list. With entries it would shorten each volume to zero over the five units
+// past its cutoff, measuring camera distance with the view's aspect scale.
 void DrawStaticShadows(void) {
     ValVec3 camPos = GetCameraMatrix()->pos;
     for (int i = 0; i < gStaticShadowCount; i++) {

@@ -1,6 +1,6 @@
 #ifndef GAME_OPTIONS_H
 #define GAME_OPTIONS_H
-// options.cpp's functions that other files call, as it defines them.
+// Shared option table (options.cpp). Sync calls can insert values. Loading the save chunk triggers callbacks.
 #include "game/common.h"
 
 int AreOptionsLoaded(void);

@@ -1,6 +1,12 @@
-// Start/finish line: a checkerboard of textured squares laid across the
-// track where the racing line crosses its first node, faded out towards the edges.
-// Texture sfsquare.tex, switch "show_ground_sfline". Talks to: idealline, ground, mrender, texture.
+// Ground checkerboard and start line placement. InitSFLine first asks zonelite.cpp to set up the
+// lap banner. Excite Race, Versus and Tutorial qualify for the banner. Challenge events do not.
+// Excite Race and Versus draw the checkerboard except on four courses with show_ground_sfline off.
+// Ring draws it too. Gate, Crush and Tutorial do not (Tutorial has a task active at load). GetStartLine takes the
+// first centre point's direction and finds where the first racing line crosses the plane across that direction
+// at that point. The grid extends three squares forward and spans 31 across. Alternate squares
+// use sfsquare.tex, with their corners snapped to the ground and their opacity fading toward the edges.
+// DrawSFLine reuses the list until FreeSFLine releases the texture and list and unloads the banner models.
+// Talks to: efxman, zonelite, ilresmgr, idealline, tutorial, ground, mrender, loading, trackmap.
 #include "game/common.h"
 #include "game/v2ops.h"
 
@@ -70,8 +76,7 @@ f32 ProjectVectorOntoDirection(const V2* dir, const V2* a, const V2* b) {
     return ProjectFromOrigin(dir, a, b);
 }
 
-// True for race event types other than crush, unless the event turns "show_ground_sfline" off or a tutorial task is
-// active.
+// Check the event setting, race flag, Crush exclusion and live tutorial task (see top).
 int ShouldShowGroundSFLine(void) {
     EventInfo* event = GetRaceEventInfo();
     int show = event->node->GetBool("show_ground_sfline", 1);
@@ -79,8 +84,8 @@ int ShouldShowGroundSFLine(void) {
     return show && mode != kEventCrush && (mode & kEventRaceFlag) && !IsTutorialTaskActive();
 }
 
-// Walks along the racing line (at most 11 tries) to the segment that crosses the first point's plane; the walk goes
-// back when the segment is ahead of it.
+// Make up to 11 tests for a strict negative-to-positive crossing of the start plane. If the segment
+// starts on the plane, keep testing that same segment. Return the current segment even if no crossing was found.
 IdealPoint* FindStartLineSegment(IdealPoint* first, IdealPoint* n, IdealLineRes* path) {
     int i = 0;
     do {
@@ -102,8 +107,8 @@ IdealPoint* FindStartLineSegment(IdealPoint* first, IdealPoint* n, IdealLineRes*
     return n;
 }
 
-// The line's centre and direction: the direction of the first ideal-line point and the position on the racing line
-// where it crosses that point's plane.
+// Use the first centre point's direction. Sample the chosen segment of the first racing line in steps
+// of 2.5 percent of its length. Keep the first sample on or past the start plane, or the last one tested.
 void GetStartLine(V2* pos, V2* dir) {
     IdealLineRes* path = GetRacingLines()->GetLine(0);
     IdealPoint* f = path->points;
@@ -123,9 +128,9 @@ void GetStartLine(V2* pos, V2* dir) {
     }
 }
 
-// Builds the draw list for a grid of 1.5 unit squares, 3 along by n across (n = 45 / 1.5, made odd): centred across
-// the start line and running 4.5 units along the track from it. Squares are drawn on alternate cells and fade out
-// toward the edge.
+// Build a 31 by 3 grid of 1.5 m squares. Fade by distance from the start line centre to each square's
+// starting corner. Skip squares with an even sum of row and column indices or negligible opacity.
+// The texture detail bias is stored but never read.
 void InitSFLine(void) {
     InitLapBanner();
     if (ShouldShowGroundSFLine()) {
