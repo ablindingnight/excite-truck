@@ -1,9 +1,16 @@
-// Driver/vehicle map: decides which drivers race in which vehicles. The
-// players come first, then randomly shuffled AI drivers, vehicles and body colours, optionally
-// overridden by the track's "force_chassis" or an event's explicit "vehicle_map". The "DAVMap" /
-// "davmap:" messages give the name.
-// Built by gamedo's SetupGameDo (DAVMap::Build) before a race.
-// Talks to: driver, carclass, eve, random.
+// Pairs drivers with trucks before a race. There are two orders to keep straight.
+// 1. SetupGameDo calls Build, which collects the players separately. With one player the target is
+//    the largest field among the track's contests. Versus uses just the two players.
+// 2. Build shuffles eligible drivers, trucks and colours separately for any computer slots. It walks
+//    the three lists together, wrapping each as needed. Build appends the players after the computer drivers.
+// 3. A vehicle_map in the track's entry of its _eves.val file can replace trucks, slot by slot. It can name
+//    a truck for player drivers, for numbered slots or as a fallback. It leaves the drivers in place.
+// 4. BuildReversedMap copies from the end for PreloadRace. It uses the contest's count (at least one)
+//    for a single player or the player count for Versus, assuming enough pairs were built. Players
+//    come first in reverse player order, followed by any computer drivers.
+// The pairs are built once before the race, so Retry, Restart and replay keep them.
+// Unused: the forced racer count, forced chassis and vehicle default colour overrides.
+// Talks to: gamedo, raceload, driver, carclass, eve, random, cmdline.
 #include <string.h>
 #include <stdlib.h>
 #include "game/simplearray.h"
@@ -41,7 +48,8 @@ s32 gForcedRacers;           // forced racer count
 u8 gUseDefaultColors;            // -default_colors
 char gForceChassis[0x40];    // forced chassis
 
-// Warns when a player's vehicle has no car class (class 6, which the message calls unclassified).
+// Runs but does nothing: checks for a player truck with no car class (class 6). The warning it logs goes to
+// DebugPrint, which prints nothing.
 void CheckVehicleClass(s32 vehicle) {
     const char* chassis = FindVehicle(vehicle)->chassis;
 
@@ -61,14 +69,15 @@ BOOL UseVehicleColors(void) {
     return 0;
 }
 
-// Would assign the vehicle default color to the driver. Both callers skip it because UseVehicleColors returns 0.
+// Unused: would give the driver the truck's default colour. Both callers test UseVehicleColors first, which
+// returns zero.
 void SetDriverColorFromVehicle(s32 driver, s32 vehicle) {
     VehicleInfo* v = FindVehicle(vehicle);
 
     SetDriverColor(driver, v->colors[v->default_color]);
 }
 
-// Starts the map with every player's driver and chosen vehicle.
+// Collect player pairs in a temporary map. Build appends them after the computer drivers.
 void AddPlayers(DAVMap* map) {
     int n = GetNumPlayers();
 
@@ -152,7 +161,7 @@ void CollectColors(ColorList* list, DAVMap* map) {
     Shuffle(list);
 }
 
-// Picks n AI racers by walking the three shuffled lists (drivers, vehicles, colors) in step, wrapping with modulo.
+// Fill computer slots from three shuffled lists of drivers, trucks and colours, wrapping each separately.
 void BuildAIMap(DAVMap* map, int n, DAVMap* players) {
     map->num_drivers = map->num_vehicles = 0;
     if (n > 0) {
@@ -188,8 +197,8 @@ BOOL IsSinglePlayer(void) {
     return GetNumPlayers() == 1;
 }
 
-// Racer count for a track: the forced count (at least the player count) if set; the player count in a multiplayer
-// game; in single player the largest driver count among the track's events.
+// Versus uses the player count. One player uses the largest driver count among the track's contests.
+// Unused: a forced count would still allow at least one place per player.
 int GetNumRacers(s32 track) {
     if (gForcedRacers != 0) {
         int n = GetNumPlayers();
@@ -211,7 +220,8 @@ int GetNumRacers(s32 track) {
     }
 }
 
-// If the track's force_chassis (or the command line chassis) is set, every vehicle in the map becomes that chassis.
+// Runs but does nothing: would give every slot one forced truck. No value table has force_chassis and startup
+// passes no fallback chassis.
 void DAVMap::ApplyForceChassis(s32 track) {
     const char* chassis = GetTrack(track)->node->GetString("force_chassis", gForceChassis);
 
@@ -223,8 +233,8 @@ void DAVMap::ApplyForceChassis(s32 track) {
     }
 }
 
-// If the track has a vehicle_map node, sets vehicles from it: player_vehicle for the players, otherwise carN (N is
-// the map slot, from 1) or default_vehicle. A name of "*" leaves the vehicle as it was.
+// Apply the track's vehicle_map before reversing slots. A player_vehicle entry wins for player drivers.
+// Otherwise look up car1, car2 and so on, falling back to default_vehicle. A star leaves the truck alone.
 void DAVMap::ApplyVehicleMap(s32 track) {
     ValueNode* node = GetTrack(track)->node->FindChild("vehicle_map");
 
@@ -258,7 +268,7 @@ void DAVMap::ApplyVehicleMap(s32 track) {
     }
 }
 
-// Stripped from ET; only its strings remain.
+// Unused: would log the map's driver and truck IDs. The linker drops it.
 void DumpDAVMap(DAVMap* map) {
     DebugPrint("davmap: map has %d drivers and %d vehicles", map->num_drivers, map->num_vehicles);
     for (int i = 0; i < map->num_drivers; i++) {
@@ -279,8 +289,7 @@ void DAVMap::Append(DAVMap* other) {
     }
 }
 
-// Builds the map for a race: the AI racers (filling up to the racer count) first, then the players;
-// then the forced chassis and the vehicle map are applied.
+// Build the full track roster, computer drivers first. Apply truck overrides before selecting a contest's slots.
 void DAVMap::Build(s32 track) {
     DAVMap players;
     DAVMap ai;
@@ -297,7 +306,7 @@ void DAVMap::Build(s32 track) {
     FreeCarClassFile();
 }
 
-// Same rule as GetNumRacers, from one event: in single player at least the player count and the event's driver count.
+// Count slots for this contest. Keep at least the player count and omit computer opponents in Versus.
 int GetNumRacersForEve(EventInfo* eve) {
     if (gForcedRacers != 0) {
         int n = GetNumPlayers();
@@ -313,7 +322,7 @@ int GetNumRacersForEve(EventInfo* eve) {
     return result;
 }
 
-// Copies the last racer-count entries of src, newest first (src[num - 1 - i]).
+// Copy the required pairs from the end, last first. This puts the players at the front for PreloadRace.
 void BuildReversedMap(DAVMap* out, s32 event, const DAVMap* src) {
     int n = GetNumRacersForEve(GetEvent(event));
 

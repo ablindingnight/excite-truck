@@ -1,7 +1,14 @@
-// Excite Truck's application layer: startup and shutdown of every subsystem, the attract movie,
-// command-line switches and "direct to track" launching. AppMain picks the run mode from switches
-// (GX test, model viewer, "PA" playlist, direct to track, or the normal RunFrontEnd menus).
-// Talks to nearly every subsystem; notably cmdline, mmain, gamedo, eve, driver, achieve, mcdialog.
+// From Wii startup to the menus. The kernel passes an empty command line, so AppMain takes the front-end path.
+// 1. BeginAppResources resets the random generators and starts the resource directory. AppInit queues nine
+//    resource sets, including the language set. It waits for genesis.res before reading options and starting
+//    video and sound, then for common.res before setting up the league, drivers, races and player records.
+// 2. Once the menus and save prompts are ready, PlayAttractMovie picks a clip. The logo request returns zero,
+//    so neither the logos nor that clip play here.
+// 3. RunFrontEnd enters the main menu loop. Excite Race, Challenge, Versus and Tutorial all run within it.
+//    Returning from a race reopens the menus. Retry, Restart and replay do not repeat app startup.
+// Unused: the graphics test, model viewer, PA test and direct race launch all need startup switches.
+// The title screen keeps the menu loop going, so control never reaches AppShutdown on this path.
+// Talks to: kernel, cmdline, sysinit, res, locale, uidraw, mcdialog, carlayout, mmain, popwarn, gamedo.
 #include "game/trackmusic.h"
 #include "game/achieve.h"
 #include "game/driver.h"
@@ -71,7 +78,8 @@ int gInitialVideoMode = 2;
 const char* gLanguageResPlaceholder = "winky";
 char gDirectToTrackName[0x20];
 
-// Plays the logos, then one of the attract movies picked from the clock.
+// Seed random stream 6 from the clock and pick one of ten clips. PlayMovieFile always returns zero, so the
+// logos.pss request fails and the picked clip is never requested.
 void PlayAttractMovie(void) {
     const char* movies[10] = {
         "backsiz.pss", "boatsiz.pss", "bussiz.pss",   "campsiz.pss", "chainsiz.pss",
@@ -95,7 +103,7 @@ const char* ResolveResName(const char* name) {
     return name;
 }
 
-// Resource sets kept loaded for the whole run; the list ends at NULL.
+// Startup queues these nine sets, substituting the selected language at the placeholder.
 const char* gAppResources[] = {
     "genesis.res", gLanguageResPlaceholder, "common.res", "race.res", "uibig.res",
     "ghostcar.res", "hobbyset.res", "part.res", "mcbanner.res", NULL,
@@ -108,16 +116,15 @@ void LoadResidentRes(void) {
     }
 }
 
-// Release every resident resource set.
+// Unused: app shutdown would release the sets queued at startup.
 void FreeResidentRes(void) {
     for (const char** resource_name = gAppResources; *resource_name != NULL; resource_name++) {
         ReleaseResourceSet(ResolveResName(*resource_name));
     }
 }
 
-// Start-up in order: load genesis.res, options, video and sound, then common.res, the game databases and save-data
-// modules (drivers, race, ident, stats, achievements, flags, records ...), the UI and memory-card dialogs, and
-// finally the logos and an attract movie.
+// Start drawing, language and save support before the common.res wait. Register the game data and
+// menu callbacks afterward, then clear the key queue before trying the movie.
 void AppInit(void) {
     GetMilliseconds();
     LoadResidentRes();
@@ -173,7 +180,7 @@ void AppInit(void) {
     PlayAttractMovie();
 }
 
-// Shut everything down, roughly in the reverse of AppInit, ending with the resident resources.
+// Unused: would close the UI, stop the game services and release the resident sets.
 void AppShutdown(void) {
     StopMusicTrack();
     MemCardSetNotFoundCallback(NULL);
@@ -209,7 +216,7 @@ void AppShutdown(void) {
     fn_8000D878();
 }
 
-// Pass the switches to ParseOptions; "-interlude" or "/interlude" also sets the interlude option.
+// The empty startup string clears the option flags in ParseOptions and skips the extra interlude scan.
 int ParseCommandLine(const char* args) {
     if (args != NULL) {
         ParseOptions(args);
@@ -234,8 +241,7 @@ int ParseCommandLine(const char* args) {
 void PlayEves(void);
 void DirectToTrackDefault(void);
 
-// One run of the program: pick the mode from the switches (GX test, model viewer, PA test (PlayEves), direct to track),
-// else the normal front end, then shut down.
+// Enter the front end after app setup. The tests above RunFrontEnd all fail with the Wii command line.
 void AppMain(void) {
     NetworkInit();
     BeginAppResources();
@@ -257,12 +263,12 @@ void AppMain(void) {
     NetworkShutdown();
 }
 
-// Name of the contest/eve/track to jump straight into ("$name"/"@name" picks a contest).
+// Unused: store the direct launch option for the contest or track lookup.
 void SetDirectToTrackName(const char* name) {
     SafeStrCopy(gDirectToTrackName, name, sizeof(gDirectToTrackName));
 }
 
-// Find the track and eve whose event node is named name (case-insensitive).
+// Unused: search all tracks for the first matching event name, ignoring case.
 int FindContest(int* out_track, int* out_eve, const char* name) {
     int found = 0;
     for (int track_idx = 0; track_idx < GetNumTracks(); track_idx++) {
@@ -282,7 +288,7 @@ int FindContest(int* out_track, int* out_eve, const char* name) {
     return found;
 }
 
-// Find a track by name and use its first eve.
+// Unused: match the track name and select event zero.
 int FindTrack(int* out_track, int* out_eve, const char* name) {
     int found = 0;
     for (int track_idx = 0; track_idx < GetNumTracks(); track_idx++) {
@@ -296,7 +302,7 @@ int FindTrack(int* out_track, int* out_eve, const char* name) {
     return found;
 }
 
-// Find a track by its title and use its first eve.
+// Unused: match the track title and select event zero.
 int FindEve(int* out_track, int* out_eve, const char* name) {
     int found = 0;
     for (int track_idx = 0; track_idx < GetNumTracks(); track_idx++) {
@@ -310,9 +316,8 @@ int FindEve(int* out_track, int* out_eve, const char* name) {
     return found;
 }
 
-// The developers' name, from its "direct_to_track:" messages (Excitebike's twin prints the same). Was DirectToTrack.
-// Launch one eve without the menus: gDirectToTrackName picks it ("$" or "@" prefix = contest name, otherwise a
-// track name), or name is looked up as a title when that is empty. Always returns 0.
+// Unused: a stored name starting with $ or @ selects a contest. Any other nonempty name selects a track.
+// With no stored name, look up the argument as a track title. Return zero even if the race ran.
 int direct_to_track(const char* name) {
     int found;
 
@@ -351,13 +356,12 @@ int direct_to_track(const char* name) {
     return 0;
 }
 
-// Unused at startup because main passes no options. Supplies DirectToTrack as the fallback eve name.
+// Unused: supply DirectToTrack as the fallback track title.
 void DirectToTrackDefault(void) {
     direct_to_track("DirectToTrack");  // the default eve's name, not this function's
 }
 
-// Run PA_Eve0, PA_Eve1, ... for as long as each returns nonzero; direct_to_track always returns 0, so only PA_Eve0
-// runs.
+// Unused: pass PA_Eve0 as the first fallback title. The zero return ends the loop after one attempt.
 void PlayEves(void) {
     char name[0x40];
 

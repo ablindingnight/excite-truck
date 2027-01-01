@@ -1,7 +1,7 @@
 #ifndef GAME_SKAGBAG_H
 #define GAME_SKAGBAG_H
 
-// Track-object spatial grid nodes and placement buckets (skagbag.cpp; used by groundvis and tedash).
+// Ground object positions shared across terrain detail levels. Each point has one list slot per material.
 #include "game/simplearray.h"
 
 struct ObjList;

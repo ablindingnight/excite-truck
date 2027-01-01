@@ -1,8 +1,15 @@
-// Skag bags: grids of randomly scattered placement points from "skagbag.val".
-// Each level of detail ("rad" 1, 2, 4, ...) is a 32x32 grid of cells; a cell points at a bag of points in a
-// 2x2 square, split into four quadrants. Root bags are random; a child bag at radius r is built from the four
-// parent bags around it, taking points quadrant by quadrant and rescaling them. Each point then looks up six
-// ids for the caller.
+// Picks the places for the objects scattered over a track's ground.
+// A bag is a group of possible positions. The same point can appear at several levels of terrain detail.
+// 1. At ground setup, skagbag.val supplies 32 starting bags of four random points each. Each cell of a
+//    32 by 32 grid picks one of those bags. Coarser grids cover squares 2, 4, 8 and 16 cells across.
+// 2. A coarser bag takes points in turn from four smaller squares. It keeps their IDs and records how
+//    many it took from the start of each smaller bag.
+// 3. Selecting the ground set looks up six object lists per point using that one ID. Ground drawing uses
+//    the list for the cell's material. An empty slot places nothing. Points carried into the coarser grid
+//    get full alpha when queued from the finer bag. The rest use the terrain fade.
+// 4. Ground teardown frees the grids and bags. The point ID counter carries on across loads.
+// Unused: the terrain editor's filter for a single material.
+// Talks to: groundvis, objplace, valtable, random, tedash.
 #include "game/objplace.h"
 #include "game/mem.h"
 #include <string.h>
@@ -44,7 +51,8 @@ static inline int ChildCount(ValueNode* node, int rad) {
 
 }  // namespace
 
-// Gives the point a random x and y in 0 to 2, the next point id and empty slots.
+// Pick a position in the root square and assign one ID. The distance loop compares the new point
+// with itself (data[j]), so it keeps the first position.
 inline void SkagBag::Scatter(SkagPoint* point, int j) {
         int tries = 0;
         while (Retry(tries, 500)) {
@@ -127,8 +135,7 @@ u16 gNextSkagPointId;                 // next point id
 DynamicSimpleArray<SkagBag*>* gSkagBagTable;  // root bags
 SkagGrid* gSkagGrids[128];      // by radius
 
-// Moves a point of a size x size square into the frame of its quadrant.
-// An ordinary 2D dot helper, as in the GameCube's JGeometry.h.
+// Choose the sector between two adjacent corners and store how far to step towards each from the centre.
 inline void SkagPoint::Place(const f32* pt, f32 size, f32 mid) {
     V2C s;
     f32 dx = pt[0] - size * mid;
@@ -225,8 +232,7 @@ SkagGrid* GetSkagGrid(int rad, int owner) {
     return 0;
 }
 
-// Debug round trip of one point through Place and Unplace; stripped from the game, only its strings survive
-// .
+// Unused: round trip through Place and Unplace. The linker drops this debug routine.
 void SkagDebug(SkagPoint* point) {
     DebugPrint("%.2f,%.2f", point->x, point->y);
     point->Place(&point->x, kSkagRootSpan, 0.5f);
@@ -237,9 +243,8 @@ void SkagDebug(SkagPoint* point) {
     DebugPrint("back-to-skagpoint %.2f,%.2f", out[0], out[1]);
 }
 
-// Reads skagbag.val; only when it has a skagbag_matrix node it makes root_skagbags root bags from the first node with
-// rad 1, the root grid (gSkagGrids[1]) from them, and a child grid for each other skagbag node under its rad (0 to
-// 127). The owner filter is always cleared.
+// Read skagbag_matrix from skagbag.val. Build the radius 1 grid first, then the larger grids in file order.
+// Each needs the grid at half its radius. Clear the material filter after loading.
 void LoadSkagBags(void) {
     ValueTable* table = TryLoadValueTable("skagbag.val");
     ValueNode* root = table->FindChild("skagbag_matrix");
@@ -269,9 +274,8 @@ void LoadSkagBags(void) {
 // A random bag of the array.
 SkagBag* GetRandomSkagBag(const DynamicSimpleArray<SkagBag*>* v) { return v->data[RandomIntInRange(0, 0, v->count)]; }
 
-// SkagGrid builds one child bag from four parent bags. For each point it cycles through the bags with up to
-// 100 retries to skip exhausted bags. It places the points in the child square and reports the count taken
-// from each parent.
+// Cycle among four smaller bags, retrying up to 100 times per point to skip exhausted sources.
+// Keep each point's ID, convert its position to the larger square and record how many came from each source.
 SkagBag::SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used)
     : DynamicSimpleArray<SkagPoint>(ChildCount(node, rad)) {
     f32 half = rad / 2 * kSkagRootSpan;
@@ -323,7 +327,7 @@ void FreeSkagBags(void) {
 // Clears the filter after ground placements so any fan material index can match an existing grid.
 void ClearSkagOwnerFilter(void) { gSkagOwnerFilter = -1; }
 
-// Unused terrain dashboard filter. Grid lookup compares the fan's material index with the selected object layer.
+// Unused: restrict lookup to the material selected in the terrain editor.
 void SetSkagOwnerFilter(s32 owner) { gSkagOwnerFilter = owner; }
 
 // ResolveGrid fills all six object list slots for each point in the bag.
@@ -355,8 +359,8 @@ void ResolveSkagGrids(SetPlacer* ctx) {
     }
 }
 
-// The bag in cell (x, y) of that radius's grid (the coordinates wrap at 32), with the cell's used count in used; NULL
-// when there is no such grid or the bag is empty.
+// Look up an aligned cell, wrapping at 32. If the grid matches, report how many points the next level
+// took and return the bag unless its count is zero. Without a matching grid, leave used alone.
 SkagBag* GetSkagBag(s32* used, s16 x, s16 y, s16 rad, int owner) {
     SkagBag* bag = 0;
     SkagGrid* g = GetSkagGrid(rad, owner);

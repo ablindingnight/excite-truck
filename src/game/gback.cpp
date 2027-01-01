@@ -1,8 +1,12 @@
-// Unused menu backgrounds ("gBack"): no shipped layout has a Back widget, their only maker. Textured quads drawn
-// in camera space behind the menus, kept in a list. A background could slowly spin and drift with random jitter,
-// and the last freed one's state would be kept so that one created again with the same texture carries on where
-// it left off.
-// Talks to: texture, res, uidraw, mrender.
+// Unused: drifting, spinning pictures behind the menus ("gBack"). Only the startup step runs: app startup
+// checks that the background list is empty and clears the saved texture name.
+// 1. Unused: app shutdown would count the entries. The main menu loops instead of returning to shutdown.
+//    Leaving the menus to race and coming back does not repeat either background check.
+// 2. Unused: BackWidget would create a background on opening. No US layout uses that widget (kind 34).
+// 3. Each draw would spin and drift a tinted rectangle using UI frame time. Closing the widget would save
+//    the motion and pose, release the texture and remove the entry. Opening another background with the
+//    last saved name would restore that state until UI startup clears the name.
+// Talks to: uidraw, uiapi, widgets, res, texture, random, mrender.
 #include "game/mem.h"
 #include <string.h>
 #include "game/valmatrix_mul.h"
@@ -88,7 +92,8 @@ void InitializeBackgroundSystem(void) {
     strcpy(gSavedBackground.name, "");
 }
 
-// Unused: no background is ever made. Original game bug: would free only the first, then read the deleted node.
+// Unused: app shutdown would find an empty list. With entries, the loop would free the first one,
+// read its next pointer after deletion and stop.
 void DeallocateBackgrounds(void) {
     if (CountBackNodes()) {
         DebugPrint("gBack: Some backgrounds still set, deallocating now:");
@@ -183,11 +188,9 @@ void RestoreBackgroundState(Background* bg) {
     bg->driftMax = saved->driftMax;
 }
 
-// Unused: makes a background from the named texture (NULL when there is no name): the texture and the texScale
-// argument when the resource exists, else texture -1 and scale 0. Unless the texture is the saved background's (whose
-// state is restored instead, texScale included), the spins, drifts and dist come from the arguments and the other
-// drift and spin settings start at their defaults (limits 30, 0.18, 4.5, 0.0015 and 0.035, size 720 by 480). It is
-// added to the tracker list.
+// Unused: a null name returns no background. Otherwise make a new entry even if a tracked name matches.
+// A missing texture gets handle -1. An exact match with the saved name restores the pose, motion and
+// texture scale while keeping the new handle. Fresh settings use 720 and 480 as half-width and half-height.
 Background* CreateBackgroundWithTexture(const char* tex, u8 spins, u8 drifts, s32 texScale, f32 dist) {
     if (!tex) {
         return 0;
@@ -372,7 +375,7 @@ void UpdateBackgroundWidgets(Background* bg) {
     UpdateBackgroundMatrix(bg, GetUIFrameTime());
 }
 
-// DeallocateBackgrounds tests whether the background list has any nodes by counting them.
+// Unused: count the tracked backgrounds for app shutdown.
 int CountBackNodes(void) {
     int n = 0;
     for (BackNode* p = gBackgroundTrackerList; p; p = p->next) {

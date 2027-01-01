@@ -1,6 +1,6 @@
 #ifndef GAME_GBACK_H
 #define GAME_GBACK_H
-// Menu backgrounds (gback.cpp): its functions, as it defines them.
+// App startup checks the empty list. The unused Back widget would own each moving background.
 #include "game/common.h"
 
 struct Background;

@@ -1,6 +1,6 @@
 #ifndef GAME_DAVMAP_H
 #define GAME_DAVMAP_H
-// A driver-and-vehicle map (davmap.cpp): assigns drivers and vehicles to race slots.
+// Driver and truck IDs for the track roster and the reversed selection passed to race loading.
 #include "game/raceopts.h"
 #include "game/common.h"
 
@@ -21,7 +21,7 @@ public:
     s32 drivers[kRaceCarSlots];    // offset 0x4
     // FillCarsFromDavMap sets the race car count from this vehicle count.
     s32 num_vehicles;  // offset 0x24
-    // Build can replace the appended vehicle IDs first with a forced chassis and then with the vehicle map.
+    // The track's vehicle map can replace trucks before the pairs are reversed.
     s32 vehicles[kRaceCarSlots];   // offset 0x28
 };
 

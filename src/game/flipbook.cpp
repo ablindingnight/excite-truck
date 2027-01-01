@@ -1,9 +1,12 @@
-// Flip books: animated billboards read from a .val resource - a "default" block and
-// a list of "frame" blocks (duration t, uv rectangle, colour as "0x..." plus alpha/red/green/blue bytes,
-// texture, size, offset and which parts blend into the next frame). Loaded books are shared by name and
-// reference counted. Drawing picks the frame at time t, eases towards the next one and draws a camera-facing
-// quad, cross-fading the two textures when "tex" blends.
-// Talks to: valtable, texture; used by the effects.
+// Unused: camera-facing pictures for engine fire and explosions. Both effects request expseq.val,
+// but its empty sequence list stops fxseq before it can create a FlipBookElem. Animated particles
+// in partman use a separate grid of pictures on one texture.
+// 1. Look up the book by name first. On a miss, read the defaults, apply the sequence's config
+//    if present, then read each frame. A new book with a config stays unnamed.
+// 2. Frame times add up to the playing time. The next frame chooses which properties blend.
+//    The time fraction runs backwards from zero, so a blend can move away from the next frame.
+// 3. The last user releases the frame textures and the book.
+// Talks to: fxseq, res, valtable, texture, mrender.
 #include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
@@ -68,8 +71,7 @@ static inline void FlipCornerAdd(ValVec3* o, const ValVec3* a, const ValVec3* b)
     o->z = a->z + b->z;
 }
 
-// Draws a camera-facing quad at center, reaching size along the camera's x and y axes, in color with tex (u1-u2
-// across, v1-v2 top to bottom).
+// Unused: draw two triangles facing the camera, extending size to either side and above and below the centre.
 void DrawFlipbookQuad(const ValVec3* center, u32 color, s32 tex, f32 size, f32 u1, f32 u2, f32 v1, f32 v2) {
     ValVec3 d;
     f32 uv[8];
@@ -101,13 +103,13 @@ void DrawFlipbookQuad(const ValVec3* center, u32 color, s32 tex, f32 size, f32 u
     EndTexturedDraw();
 }
 
-// Unused flipbook loader test. Matches frame names without regard to case for counting and parsing.
+// Unused: test for a frame node, ignoring case. The loader counts and reads the nodes that pass.
 int IsFlipBookFrameNode(ValueNode* node) { return strcasecmp(node->GetName(), "frame") == 0; }
 
-// Unused without flipbook elements. Recognizes a default node by name regardless of case.
+// Unused: recognize default nodes regardless of case.
 int IsFlipBookDefaultNode(ValueNode* node) { return strcasecmp(node->GetName(), "default") == 0; }
 
-// Returns node's key read as hex when its text starts with "0x" or "0X", else def (ParseFlipFrameData's "color").
+// Unused: look for a 0x or 0X prefix before reading a hexadecimal colour. Otherwise keep the default.
 u32 ParseHexValueFromNode(ValueNode* node, const char* key, u32 def) {
     u32 v;
     const char* text = node->GetString(key, "");
@@ -119,7 +121,7 @@ u32 ParseHexValueFromNode(ValueNode* node, const char* key, u32 def) {
     return v;
 }
 
-// Returns the flags named anywhere in node's "blend" text ("uv" 1, "color" 2, "tex" 4, "pos" 8); def without "blend".
+// Unused: look for uv, color, tex and pos anywhere in the blend string. A missing string keeps the defaults.
 u32 ParseBlendFlags(ValueNode* node, u32 def) {
     u32 r = def;
     if (node->Has("blend")) {
@@ -135,8 +137,7 @@ u32 ParseBlendFlags(ValueNode* node, u32 def) {
     return r;
 }
 
-// Fills flipbook frame f from node's keys (t, uvs, colour, "tex", "size", offset, blend), taking each missing one
-// from def; returns 1.
+// Unused: start with the supplied defaults. Individual colour channels override the packed colour.
 int ParseFlipFrameData(FlipFrame* f, ValueNode* node, const FlipFrame* def) {
     f->t = node->GetFloat("t", def->t);
     f->u1 = node->GetFloat("u1", def->u1);
@@ -175,7 +176,7 @@ int ParseFlipFrameData(FlipFrame* f, ValueNode* node, const FlipFrame* def) {
     return 1;
 }
 
-// Deletes book b (nothing for 0): forgets its frames' loaded textures, then frees the frames and b itself.
+// Unused: forget each frame texture except handles -1 and -2, then free the array and book.
 void FreeFlipBookFrames(FlipBook* b) {
     if (b) {
         if (b->frames) {
@@ -193,7 +194,7 @@ void FreeFlipBookFrames(FlipBook* b) {
     }
 }
 
-// Increments refs. If the old count was zero, links the book at the head of gFlipBooks.
+// Unused: the first reference links this book at the head of the list.
 void AddFlipBookRef(FlipBook* b) {
     if (b->refs++ == 0) {
         b->next = gFlipBooks;
@@ -201,7 +202,7 @@ void AddFlipBookRef(FlipBook* b) {
     }
 }
 
-// Drops a reference to book b; the last one unlinks it from gFlipBooks and deletes it (ForgetFlipBook calls it).
+// Unused: the last reference unlinks and frees this book.
 void ReleaseFlipBook(FlipBook* b) {
     if (--b->refs == 0) {
         for (FlipBook** p = &gFlipBooks; *p; p = &(*p)->next) {
@@ -214,7 +215,7 @@ void ReleaseFlipBook(FlipBook* b) {
     }
 }
 
-// Finds the first loaded flipbook with a matching name for LoadFlipBookResource, ignoring case.
+// Unused: return the first matching name, ignoring case.
 FlipBook* FindFlipBookByName(const char* name) {
     for (FlipBook* b = gFlipBooks; b; b = b->next) {
         if (strcasecmp(name, b->name) == 0) {
@@ -224,16 +225,16 @@ FlipBook* FindFlipBookByName(const char* name) {
     return 0;
 }
 
-// Unused byte interpolation for flipbook colors and the alpha split between two frames.
+// Unused: interpolate one colour channel or split the alpha between textures.
 u8 LerpByte(u8 a, u8 b, f32 t) { return a + t * ((f32)b - (f32)a); }
 
-// Unused because expseq.val has no sequences. Would interpolate the four ARGB channels separately.
+// Unused: interpolate the four ARGB channels separately.
 u32 LerpColorBytes(u32 c0, u32 c1, f32 t) {
     return ARGB(LerpByte(c0 >> 24, c1 >> 24, t), LerpByte(c0 >> 16, c1 >> 16, t),
                 LerpByte(c0 >> 8, c1 >> 8, t), LerpByte(c0, c1, t));
 }
 
-// Sets f to the frame defaults LoadFlipBookResource starts from, such as uv 0 to 1, opaque white, blend color and pos.
+// Unused: start with a tenth of a second, full texture coordinates, opaque white and colour and position blending.
 void InitializeFlipFrame(FlipFrame* f) {
     memset(f, 0, sizeof(FlipFrame));
     f->v2 = 1.0f;
@@ -245,9 +246,8 @@ void InitializeFlipFrame(FlipFrame* f) {
     f->color = 0xFFFFFFFF;
 }
 
-// Returns the flip book named res, loading it if needed: the "default" blocks and then cfg give the frame defaults,
-// and each "frame" block becomes a frame (a book loaded with cfg gets no name, so later lookups do not find it).
-// Returns 0 when res is missing, has no frames or a frame fails to parse; otherwise the book gains a reference.
+// Unused: a name match wins even if the caller supplies a config. On a miss, apply all defaults and the
+// config before reading the frames. A missing resource or a table without frames gives no book.
 FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg) {
     int frames;
     FlipBook* b = FindFlipBookByName(res);
@@ -317,17 +317,16 @@ FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg) {
     return b;
 }
 
-// Unused flipbook release hook. Drops one reference and frees the frames only when the count reaches zero.
+// Unused: drop the sequence element's reference.
 void ForgetFlipBook(FlipBook* b) { ReleaseFlipBook(b); }
 
 
 
-// Finds the frame that time t falls in (each frame lasts its own t; returns 0 when t is past the end) and draws it at
-// pos. With s = (start of the frame - t) / its length (0 at the start of the frame, falling to -1 at its end) and k =
-// Ease(s), the next frame's (the last one stays) blend flags choose what moves toward it by k: the texture coordinates
-// (flag 1), the color (flag 2) and the size and offset (flag 8). With flag 4 two quads are drawn: the first frame's
-// texture with alpha * (1 - k), which rises from alpha to 2 * alpha (kept in a byte), and the second frame's with alpha
-// minus that (0 or less, so it wraps in the byte). Returns 1.
+// Unused: find the first frame ending after t. Return zero if none remains. The last frame blends with itself.
+// Ease takes (start - t) / duration. Halfway through a frame the factor is -0.5. The next frame's blend
+// bits say what blends: 1 texture coordinates, 2 colour, 4 texture, 8 size and offset.
+// Texture blending draws twice. The first alpha comes from blending towards zero with that factor.
+// The second uses the original alpha minus the first. Only the low byte of each reaches the quad.
 int InterpolateFlipbookFrame(FlipBook* b, f32 t, const ValVec3* pos) {
     FlipFrame* fr[2] = {0, 0};
     f32 start = 0.0f;
@@ -374,7 +373,7 @@ int InterpolateFlipbookFrame(FlipBook* b, f32 t, const ValVec3* pos) {
     return 0;
 }
 
-// FlipBookElem::GetLength sums the frame times here. An empty book gives zero.
+// Unused: sum the frame durations for the sequence element.
 f32 GetFlipBookDuration(FlipBook* b) {
     f32 total = 0.0f;
     for (int i = 0; i < b->count; i++) {

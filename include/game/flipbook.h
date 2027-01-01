@@ -1,6 +1,6 @@
 #ifndef GAME_FLIPBOOK_H
 #define GAME_FLIPBOOK_H
-// Flip books (flipbook.cpp): its functions, as it defines them.
+// Unused: the sequence player would load, time, draw and release a book of camera-facing pictures.
 #include "game/common.h"
 
 struct FlipBook;

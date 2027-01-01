@@ -1,6 +1,6 @@
 #ifndef GAME_APP_H
 #define GAME_APP_H
-// The application layer (app.cpp): its functions, as it defines them.
+// The kernel calls the parser and AppMain. The direct launch setter needs a switch absent on Wii startup.
 #include "game/common.h"
 
 int ParseCommandLine(const char* args);
