@@ -1,9 +1,12 @@
-// Animated world objects: objects bound to the physics state packet by a message block
-// (a tag word, a size word, then the object's own data). AnimObj::Bind adds the block to the physics init
-// stream (PhysicsAddMessage) and keeps its offset in the packet; each update copies the pose (and flags)
-// from there. A model object (AnimModel) draws a loaded model at the pose; a point object (AnimPoint) draws
-// a sprite. Base class of the drawable world objects.
-// Talks to: physics (init stream and packet), model, carmodel.
+// Puts trucks, loose wheels, shed body panels and track obstacles where physics says to draw them.
+// At setup each object sends its type, the length of its message and any starting details to the simulation.
+// The game remembers where to find each object's latest position and orientation for drawing.
+// Truck and wheel shadows pass along a ground hint, but the ground check clears the hint without using it.
+// An obstacle loads a model here and releases it on removal. The obstacle chooses its own parts to draw.
+// Race setup reserves 12 places for shed panels. Each panel draws the selected parts of the truck model
+// at the panel's own position and angle. The game passes along the truck's colour unless it is zero.
+// Panels without a model stay hidden. The 64 places reserved for broken sign pieces stay empty in the US game.
+// Talks to: world, physics, phystask, carmodel, wheelmod, trackobj, panelvol, mutphob, model, bonemgr.
 #include "game/bonemgr.h"
 #include "game/matrixutil.h"
 #include <string.h>
@@ -24,7 +27,7 @@ extern u8 gAnimPointColorTexBuffer[];
 #include "game/animslot.h"
 
 
-// The world object base (world.cpp); its empty Update/PostDraw live there.
+// By default these objects do nothing during the ordinary world update or the step after drawing.
 #include "game/animobj.h"
 
 #include "game/animpoint.h"
@@ -35,13 +38,13 @@ AnimObj::AnimObj(void) {
     flags = kAnimObjectInitialFlags;
 }
 
-// Binds this object to a physics message block (passed as const char* rather than a string name).
+// Sends the object's setup message to physics and saves where to find the object's drawing data.
 void AnimObj::Bind(const void* msg) { PhysicsAddMessage((s32*)msg, &offset); }
 
-// Uses the offset saved at binding to give this object's Set method its slot in the physics snapshot.
+// Finds this object's drawing data at the saved byte offset and lets the object read its part of the snapshot.
 void AnimObj::Update(u8* data) { Set((const AnimSlot*)(data + offset)); }
 
-// Copies the slot pose into the animation frame and uses its hint as the object's flags.
+// Copies the position, orientation and ground hint from physics.
 void AnimObj::Set(const AnimSlot* s) {
     frame = s->pose;
     flags = s->hint;
@@ -59,7 +62,7 @@ AnimModel::AnimModel(const void* msg, const char* model) {
 // Releases the model loaded for a static track object after the derived destructor unlinks it.
 AnimModel::~AnimModel(void) { mrModelUnload(model); }
 
-// Unused whole-model draw. Static track objects supply their own rendering method.
+// Unused: would draw the whole model. Track obstacles choose which parts to show instead.
 void AnimModel::Draw(void) { DrawWholeModel(model, &frame); }
 
 // Binds to the message block, clears the point and sets its sprite to -1.
@@ -69,8 +72,8 @@ AnimPoint::AnimPoint(const void* msg) {
     point.sprite = -1;
 }
 
-// Draws model point.sprite at frame (nothing while it is -1) with point.size as the element mask; a non-zero
-// point.color goes into a bone-vector word command (mrCreateBoneVectorWordCommand) passed as the mat argument.
+// Skips a panel with no model. Otherwise draws the selected truck parts at the panel's position and angle.
+// When the truck colour is zero, the game sends no extra colour for the panel.
 void AnimPoint::Draw(void) {
     if (point.sprite == -1) {
         return;
@@ -109,6 +112,6 @@ f32 AnimObj::Depth(void) {
 }
 
 
-// (WObj::Update/PostDraw are defined in world.cpp; AnimObj only inherits them.)
+// The ordinary world update does nothing here. A separate step reads the drawing data from physics.
 
 u8 gAnimPointColorTexBuffer[0x3C0];

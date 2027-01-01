@@ -1,6 +1,6 @@
 #ifndef GAME_MEMSTREAM_H
 #define GAME_MEMSTREAM_H
-// memstream.cpp's functions that other files call, as it defines them.
+// Race setup and physics use separate read and write positions over the same object descriptions.
 #include "game/common.h"
 
 class MemBuffer;

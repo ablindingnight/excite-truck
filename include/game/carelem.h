@@ -1,11 +1,11 @@
 #ifndef GAME_CARELEM_H
 #define GAME_CARELEM_H
-// A car's engine curve (carelem.cpp; gCarElems holds one per car): carelem fills it from the tuned setup,
-// cargear reads the torque.
+// Each truck has a torque curve for the gearbox's shift calculations and a torque value for the next truck step.
 #include "game/common.h"
 #include "game/mathutil.h"
 
-// The torque curve (carbody's BuildEngineTorqueCurve builds it): one parabola above the torque peak and one below it.
+// One parabola covers engine speeds up to and including peak torque RPM. The other covers higher speeds.
+// On the high side, torque falls off beyond peak power RPM and cannot go below zero before throttle and drag.
 struct EngineCurve {
     f32 hiA;           // offset 0x0: above the peak, hiA * x * x + hiB * x + hiC before falloff and the floor
     // Linear term above peak RPM. Includes drag minus twice the high quadratic coefficient times peak RPM.

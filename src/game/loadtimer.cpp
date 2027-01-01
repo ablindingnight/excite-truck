@@ -1,7 +1,12 @@
-// Loading-stage timer and full-screen fade. AppInit brackets its steps with
-// LoadTimerBegin("app_begin", ...) / LoadTimerProgress().
-// LoadTimerMark and LoadTimerProgress drive the loading bars from hard-coded expected durations.
-// Talks to: mrender, kernel.
+// Tracks loading steps behind the scenes and draws the black fade when leaving a replay.
+// At startup, before a track loads and when a race closes, a new timing period starts with zero progress.
+// Each step records its name, adds its assigned amount to progress and records milliseconds since the period began.
+// Menu or world setup can mark the period finished. The timer draws no loading bar and controls no wait.
+// The fade runs separately. Choosing Next or Retry from the replay results darkens the race picture
+// before the menu is drawn. Choosing View Replay closes the menu without starting this fade.
+// The fade starts clear on the frame the player confirms, reaches solid black 59 frames later and stays black for
+// one more frame. The game can still draw its separate whole-screen fade over the menu.
+// Talks to: app, raceload, world, uiapi, kernel, replay, mrender.
 #include "game/vidsetup.h"
 #include <string.h>
 #include "game/common.h"
@@ -15,12 +20,13 @@
 
 
 struct LoadTimer {
-    // The load timer is only written: nothing reads active, name or duration.
+    // The game records whether timing is underway but never checks before recording another step.
+    // The step name and expected duration also go unread.
     u8 active;       // offset 0x0
     char name[0x80]; // offset 0x1
-    // Sum of the LoadTimerMark steps; only LoadTimerMark reads it.
+    // Sum of the step amounts. Only the next step reads the total.
     f32 progress;    // offset 0x84
-    // LoadTimerBegin's expected time (preload_track: 45345, probably ms); never read.
+    // Expected duration supplied at the start of a period. No calculation uses it.
     f32 duration;    // offset 0x88
     // GetMilliseconds() at LoadTimerBegin.
     u32 start;       // offset 0x8C
@@ -48,13 +54,13 @@ static inline void LoadTimerClear(void) {
     gLoadTimer.progress = 0.0f;
 }
 
-// Clears the timer and marks it initialised.
+// Initializes the timer, leaving the last elapsed time alone until the next step.
 void LoadTimerInit(void) {
     LoadTimerClear();
     gLoadTimerInitialized = 1;
 }
 
-// Starts a stage called name with its expected duration, taking the start time.
+// Starts a named timing period with a new expected duration, zero progress and the current time in milliseconds.
 void LoadTimerBegin(const char* name, int, int, f32 duration) {
     lbl_80558AD0 = 1;
     strncpy(gLoadTimer.name, name, sizeof(gLoadTimer.name) - 1);
@@ -75,24 +81,25 @@ void LoadTimerMark(const char* name, f32 step) {
     gLoadTimer.elapsed = GetMilliseconds() - gLoadTimer.start;
 }
 
-// Marks a progress step of 100.
+// Adds 100 units of loading progress. Like any step, it measures elapsed time separately in milliseconds.
 void LoadTimerProgress(void) {
     LoadTimerMark("ProgressUpdate", 100.0f);
 }
 
-// Stores the name and stops the timer. The second argument is not used (callers pass 0 or 1).
+// Stores the final name and marks timing finished. The game ignores the different numbers sent
+// by menu and world setup. Another loading step can still add progress and record elapsed time.
 void LoadTimerEnd(const char* name, int) {
     strncpy(gLoadTimer.name, name, sizeof(gLoadTimer.name) - 1);
     gLoadTimer.name[sizeof(gLoadTimer.name) - 1] = '\0';
     gLoadTimer.active = 0;
 }
 
-// Just DrawFade.
+// Draws the black layer over the race picture as the player leaves a replay.
 void DrawFade2(f32 alpha) {
     DrawFade(alpha);
 }
 
-// Clears the timer and marks it as not initialised.
+// Clears the timer except for the last elapsed time and marks the timer shut down.
 void LoadTimerShutdown(void) {
     LoadTimerClear();
     gLoadTimerInitialized = 0;

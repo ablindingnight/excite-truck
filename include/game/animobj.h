@@ -28,8 +28,7 @@ struct AnimFrame : ValMatrix {
     }
 };
 
-// Base for animated world objects registered in gWorldAnimObjects. Uses a
-// physics data offset to read the frame and flags from an animation slot.
+// A world object that reads its position, orientation and ground hint from each physics snapshot.
 class AnimObj : public WObj {
 public:
     AnimObj(void);
@@ -51,8 +50,8 @@ public:
     s16 flags;        // offset 0x38
 };
 
-// Animation object used as the base of StaticObject. It binds a message, owns the loaded
-// model and draws the whole model at its frame.
+// Loads the obstacle model, sends the setup message to physics and releases the model on removal.
+// Unused: drawing the model as a whole would show every part. Track obstacles choose which parts to show.
 class AnimModel : public AnimObj {
 public:
     AnimModel(const void* msg, const char* model);  // msg: the physics message block

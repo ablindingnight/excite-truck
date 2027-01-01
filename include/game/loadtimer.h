@@ -1,6 +1,6 @@
 #ifndef GAME_LOADTIMER_H
 #define GAME_LOADTIMER_H
-// loadtimer.cpp's functions that other files call, as it defines them.
+// Loading measurements and the fade over the race picture on replay exit.
 #include "game/common.h"
 
 void LoadTimerInit(void);

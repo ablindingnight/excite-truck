@@ -1,5 +1,13 @@
-// Memory streams: a heap byte buffer plus a cursor that reads and writes words, blocks and
-// in-place pointers. Called by: physics, phystask.
+// Passes the race's object descriptions from world setup to physics in a shared 64 KiB buffer.
+// For each object the game first writes a four-byte number telling physics where to put the drawing data.
+// Next come the object's type, the message length and any setup details. The game writes -1 after the
+// last object. The reader stops at any negative number in place of a drawing location.
+// A separate reader starts from the beginning three times to create trucks first, then all other objects
+// except mesh obstacles, and finally the mesh obstacles. It reads each length, backs up to the start of the
+// description and takes the whole message directly from the buffer without copying it.
+// The reader and writer each track their own byte position. Neither checks the buffer limit.
+// Setup discards the reader after the third pass. Physics shutdown frees the writer and then the buffer.
+// Talks to: physics, phystask, world, animobj.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -83,7 +91,7 @@ void MemStreamReadS32(MemStream* stream, s32* out) {
     stream->pos += sizeof(*out);
 }
 
-// Sets *out to the current byte in the buffer and advances by the requested byte count without copying.
+// Returns the address of the current byte and advances by the requested number of bytes without copying.
 void MemStreamMap(MemStream* stream, void** out, s32 bytes) {
     *out = stream->buf->data + stream->pos;
     stream->pos += bytes;
