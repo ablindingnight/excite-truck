@@ -1,7 +1,11 @@
-// Video setup: picks the video mode, brings up and tears down the
-// graphics modules, and keeps the clear color.
-// Also the fog range, and FinishVideoFrame, which shows the frame and runs the HOME menu logic and the
-// background tasks (UpdateSystemNow). Talks to: gx, mrender, texture, glare, sysupdate, bg.
+// Sets up drawing, sends finished pictures to the display and frees drawing resources at shutdown.
+// The game uses a 640 by 480 layout. TV output follows the Wii's TV format. For NTSC, progressive
+// scan requires both the Wii setting and a video connection that supports it.
+// After queuing a race, replay or menu picture, the game checks the HOME Menu and runs background work.
+// Turning fog off keeps the chosen distances and strength for when fog returns. At startup the game
+// enables fog at zero strength, so none is visible. Each view has its own glare strength.
+// Runs but does nothing: the jump camera asks for a change in glare, but the request leaves glare unchanged.
+// Talks to: vidmode, gx, mrender, texture, glare, sysupdate, bg.
 #include "game/prof.h"
 #include "game/joint.h"
 #include "game/common.h"
@@ -56,8 +60,9 @@ void SetVideoMode(s32 mode) {
     gScreenStride = stride;
 }
 
-// Sets video mode 2 and the GX video mode index, then brings up the texture list, joint pool and renderer, sets the
-// fog colour 0xFF00FF00, fog range (0, 1, 0) and fog on, and allocates the animation stream buffers.
+// Sets up the 640 by 480 layout, textures, joints, renderer and animation buffers.
+// The layout choice has no effect on TV output. Fog starts enabled with green as its colour and a range
+// from a start distance of 0 to an end distance of 1, but the initial strength of zero keeps the fog invisible.
 void InitVideo(int unused) {
     SetVideoMode(2);
     SetGxVideoModeIndex(VidGetVideoModeInfo(2)->index);

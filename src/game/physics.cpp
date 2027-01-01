@@ -1,10 +1,16 @@
-// Physics/race state: the race-wide physics state machine (init stream, running,
-// restart, post-race), the race mode requests with their screen fader, the frame clock and the physics
-// state listeners.
-// States: init, idle, running, new mode, post-race, end. Main functions: BeginPhysicsInit /
-// FinishPhysicsInit, PhysicsAddMessage (the init stream world objects bind through), RestartPhysics and
-// PhysicsGetStatePacked, whose wait for the next tick paces the game in normal play.
-// Talks to: phystask, animobj (binding), world, recordmgr, physdriver, mixer.
+// Runs the race simulation from loading through the finish and fades the picture between starts.
+// At load time, objects describe their physical properties. The game builds the simulation, resets the
+// trucks and cameras, then tells the race systems that the simulation has started.
+// Before drawing the next view, the game updates the simulation and normally waits for the race clock
+// to advance. In slow motion or on pause it can use the current positions without waiting for a new tick.
+// Unused: taking a screenshot would also skip the wait. The game provides no controls for capture.
+// Restart from the pause menu keeps the race mode. Unless already black, the picture starts fading
+// out and the game requests a pause. Leaving the menu replaces that request with a request to resume.
+// At black the game resets the race clock, trucks and cameras, asks to resume and fades back in.
+// Retry from race results and a new race chosen after replay both start from black. Once replay
+// playback ends, the simulation ignores requests to unpause while still in replay.
+// The HOME Menu freezes a fade-in and prevents a fade-out from finishing.
+// Talks to: world, animobj, phystask, gameloop, replay, recordmgr, mixer.
 #include "game/aistub.h"
 #include "game/interlude.h"
 #include "game/phystask.h"
@@ -225,10 +231,12 @@ void PrintPhysicsMode(int mode, u32 flags) {
     const char* flagNames[] = {"", "Restart Weekend", "Interlude", "No Pause", "Fade From Black", "PRACTICE"};
 }
 
-// Requests a new race mode. The low 8 bits are the mode and bits 8 to 16 are flags. Flag 0x1000 applies
-// the mode at once; 0x10000 goes to fully faded out first; otherwise it fades out, then restarts and resumes
-// (RestartPhysicsAndFadeIn). 0x8000 differs only in that FadeAndRestartPhysics resumes at once, replacing the
-// fade's pause request, so the race keeps running during the fade out.
+// Request a race mode using the low byte. Read options from bits 8 through 16, ignoring 0x100 after
+// setup. Use the first matching option in this order.
+// With 0x1000 reset immediately without starting a fade. With 0x8000 fade out and replace the request
+// to pause with one to resume, as when choosing a Tutorial challenge. With 0x10000 go straight to
+// black. Otherwise request a pause and fade out. Skip a fade-out if the picture is already black.
+// Except for the immediate reset, reset at black, ask to resume and fade in.
 void StartPhysicsMode(int mode, const u8* extra) {
     u32 flags = (mode & 0x1FF00) & ~(gPhysicsInitialized ? 0x100 : 0);
     mode &= 0xFF;
@@ -473,7 +481,10 @@ void UpdatePhysicsState(void) {
 // Fade-out callback: marks the race for the physics state update to finish.
 void request_race_end_after_fade(void) { gRaceEndPending = 1; }
 
-// Starts a fade in, to begin 3 frames or 50 ms from now.
+// Start the fade-in at black. Measure the first running step from three simulation ticks after the
+// fade starts and the first paused step from 50 milliseconds after the start. An early step can leave
+// the picture black. Each step sets the next starting point for the clock it used, leaving the other
+// clock alone.
 static inline void FadeIn(void) {
     gPhysFader.state = 1;
     gPhysFader.done = 0;
@@ -563,10 +574,13 @@ void FadeOutAndResumePhysics(void) {
     ResumePhysics();
 }
 
-// Moves alpha toward 255 while fading. While the physics runs, it advances by up to 2 frames and takes 45 frames
-// divided by the slow-motion scale; while paused it uses real time, up to 33 ms a step, and takes 750 ms.
-// While the HOME menu is up, a fade in does not advance, and a fade out is pulled back to alpha 250 at most with
-// hold 7, so it cannot finish.
+// Advance the fade in whole shades. With the simulation running, count up to two ticks per step toward
+// a nominal 45 ticks at normal speed or 15 ticks at one-third speed. While paused, count up to 33 ms
+// per step toward 750 ms. Discarding fractions at each step can stretch the fade.
+// With the HOME Menu open, freeze a fade-in. During a fade-out, stop advancing, limit black to 250
+// out of 255 and restart the seven-check wait. To finish fading out, seven simulation checks must
+// find full black, including the first one that reaches it. Reading the shade for drawing also steps
+// the fade but does not count toward the seven checks.
 static inline void FadeStep(void) {
     if (gPhysFader.state == 1 || gPhysFader.state == 2) {
         if (IsHomeButtonActive()) {

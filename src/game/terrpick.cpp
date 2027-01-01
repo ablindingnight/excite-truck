@@ -1,5 +1,10 @@
-// Terrain picking: a set of stub hooks, plus the screen-to-terrain pick that
-// walks a ray from the camera until it lands on the ground.
+// Keeps the terrain editor off during races and supplies drawing settings for race walls and trees.
+// Where a race wall is drawn, the wall rises and falls with the truck in that view. Subtract the
+// truck's elevation divided by 16 from the vertical texture coordinate to compensate for that movement.
+// The game allows both nearby and distant trees to appear. Each world setup requests the track objects afresh.
+// Runs but does nothing: opening and closing the track call empty terrain editor steps.
+// Unused: the editor's brush would search for ground along a line from the camera through the cursor.
+// Talks to: gameloop, world, trackobj, tree, tedash, ground.
 #include "game/terrpick.h"
 #include "game/vec3_inl.h"
 
@@ -72,7 +77,13 @@ void TerrainExcavateEnd(void) {}
 // Empty hook after the track.sol lookup and before the pass over static objects still missing a volume.
 void TerrainPickAfterSolLoad(void) {}
 
-// Finds the terrain under screen point (sx, sy); returns 0 when there is none.
+// Unused: the brush would start 10 metres from the camera along the line through the cursor and
+// advance in 10-metre steps. Missing ground or a point below ground would make the search back up
+// half a step. From then on, each move would halve the step, forward above ground or back otherwise.
+// A point on the ground or up to one inch above it would end the search. A step of 0.01 metres or
+// less would also end it. A failed final ground test or a distance beyond 10 million metres would
+// give no result. Otherwise the brush would get the last ground position and, if requested, the
+// surface normal there.
 int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* ground_hint, const ValMatrix* cam, int sx, int sy) {
     ValVec3 dir;
     ValVec3 hit;

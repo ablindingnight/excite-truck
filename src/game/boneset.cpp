@@ -1,7 +1,10 @@
-// Model bone sets: the 'MRBN' chunk of a model (bones with a rest frame,
-// parent and skin-matrix slot), building world matrices from an animation pose (root translation plus
-// one quaternion per bone) and from given world frames, then handing the skin matrices to the model.
-// Talks to: model, animstream (poses), drivmod (rider skeleton).
+// Centres achievement trophies as they turn. The routines for animating driver and track object skeletons go unused.
+// When drawing a trophy whose level is above zero, the game turns and scales the centre of the model's
+// bounding box along with the trophy, then shifts the model to keep that centre in place.
+// Unused: a driver would move at the joints as the truck moves. The trucks lack the joints needed to add a driver.
+// Unused: a track object would move its whole skeleton and turn individual bones from a recorded animation.
+// The shipped tracks never ask for this kind of animation.
+// Talks to: achview, model, drivmod, animstream, trackobj.
 
 #include "game/common.h"
 #include "game/modelinfo.h"
@@ -21,7 +24,8 @@
 #include "game/quat.h"
 #include "game/vec3_inl.h"
 
-// The model's bone set: its 'MRBN' extra chunk, or 0 when it has none (animstream and drivmod call it).
+// Unused: a search through the model's extra sections would return the skeleton stored in the MRBN
+// section, or report that the model has no skeleton if the section is missing.
 BoneSet* GetModelBoneSet(s32 model) {
     ModelInfo* model_info = GetModelInfo(model);
     for (int i = 0; i < model_info->nExtras; i++) {
@@ -33,14 +37,15 @@ BoneSet* GetModelBoneSet(s32 model) {
     return 0;
 }
 
-// The skeleton belongs to the model's MRBN chunk. Driver cleanup unloads the model separately.
+// Unused: releasing a skeleton would leave the bones in the model. Driver cleanup would unload the
+// model separately.
 void ReleaseBoneSet(BoneSet* set) {}
 
-// Unused animation stream setup. It would initialize one more key slot than the skeleton's bone count.
+// Unused: this count would give the number of bones. A recorded animation would need one more
+// position in the list of poses for movement of the whole model.
 s32 GetBoneCount(BoneSet* set) { return set->n; }
 
-// CreateFullBodyDriverModel, CreateDriverModel and DrawDriverModel copy all
-// bones here and get the count after the copy.
+// Unused: setting up and drawing a driver would copy the bones and report how many were copied.
 void CopyBoneSet(const BoneSet* set, Bone* out, s32* n) {
     int nb = set->n;
     for (int i = 0; i < nb; i++) {
@@ -49,7 +54,10 @@ void CopyBoneSet(const BoneSet* set, Bone* out, s32* n) {
     *n = nb;
 }
 
-// Each bone turns about its own joint (the rest position) and then follows its parent.
+// Unused: a recorded track animation would turn each bone about its resting joint. A bone would also
+// follow its parent if the parent number is positive. After placing the bones, the game would combine
+// the first bone's rotation with the recorded movement to position the whole model. The drawing command
+// would include bones assigned to move parts of the model.
 s32 ComputeBoneTransforms(const BoneSet* set, const RVec4* pose, int n, ValMatrix* root) {
     ValMatrix world[32];
     ValMatrix skin[32];
@@ -93,7 +101,7 @@ s32 ComputeBoneTransforms(const BoneSet* set, const RVec4* pose, int n, ValMatri
     return (s32)NewBoneFrameCmd(0, skin, nd);
 }
 
-// Rotates the input vector into the output using only the matrix's rotation.
+// Applies rotation and any scale to a direction or offset without adding the model's position.
 inline void RotateBoneVector(RVec3* out, const RVec3* in, const ValMatrix* m) {
     MulVecM(out, in, &m->rot);
 }
@@ -110,8 +118,9 @@ static inline void MakeSkinPose(ValMatrix* out, ValMatrix world, const ValMatrix
     SubtractVec3(&out->pos, out->pos, rest.pos);
 }
 
-// Copies world[0] to *root when given, builds the skin pose of each bone that has a destination (dest 0 or more) from
-// its world pose and rest pose, and queues them as a bone frame command, whose result it returns.
+// Unused: to draw a driver, compare each bone's supplied pose with its resting pose and return a
+// drawing command for the bones assigned to move parts of the model. The driver draw would not ask
+// for a separate copy of the first bone's pose.
 s32 UpdateBoneTransforms(const BoneSet* set, const ValMatrix* world, int n, ValMatrix* root) {
     ValMatrix skin[32];
     if (root) {

@@ -1,8 +1,14 @@
-// Player profile slots ("IdentInfo"). The block is registered with the
-// save system under 'Idnt'; other modules register extra per-slot fields that live after it, and
-// get notified when the current slot changes.
-// Other modules add their per-slot fields with IdentRegisterField.
-// Talks to: mcsys (save), locale; used by driver, achieve, stats and the menus.
+// Keeps four player profiles, their names and truck colours, and remembers which profile is current.
+// Choosing a profile switches to its paint choices and tells the other game systems about the change.
+// After the player accepts a new name for an empty profile, clear everything kept for that profile,
+// then store the name. Erasing a profile clears its career progress, awards, statistics, sound settings
+// and paint choices, and shows the empty profile label in the menu. The old name stays in memory until
+// replaced or reset.
+// Unused: a changed mark would pick a menu icon that is never shown. Naming a profile or recording new
+// results sets the mark, and preparing a save clears it before the file is written.
+// Loading the profile section selects the saved profile. If loading fails and any expected section
+// went unread, blank all four names and make the first profile current without switching paint choices.
+// Talks to: profile, driver, mcsys, locale, stats, achieve, uioptions.
 #include <string.h>
 #include "game/common.h"
 #include "game/popwarn.h"
@@ -190,9 +196,12 @@ char* IdentGetDefaultName(int slot) {
     return gIdentInfoData->default_names[slot];
 }
 
-// Reacts to the memory card events: after a load it reselects the current slot; when the chunk was not loaded it
-// resets everything; before a save it notifies the callbacks and then, like after a save, sets every non-empty slot
-// to state 1. The case 5 branch, which would set them to 2, never runs: mcsys.cpp sends only events 0-4 (mcchunk.h).
+// Loading the profile section selects the saved profile and its colours. If loading fails with any
+// expected section unread, blank all four names and select the first profile number. Leave the current
+// paint choices in place. Before copying the profiles into the outgoing save, notify the other systems
+// and mark all filled profiles unchanged. Mark them unchanged again after copying, still before writing
+// the file.
+// Unused: a further save notification would mark filled profiles changed. No such notice is sent.
 void IdentSaveEvent(int event) {
     switch (event) {
     case kChunkLoaded:
