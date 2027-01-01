@@ -1,6 +1,6 @@
 #ifndef GAME_RECORDS_H
 #define GAME_RECORDS_H
-// records.cpp's functions that other files call, as it defines them.
+// The racing display can check for an extra score panel. The panel stays hidden.
 #include "game/common.h"
 
 int IsScoreShown(void);

@@ -1,5 +1,10 @@
-// Double-null-terminated string lists: clear, append and count.
-// Called from: eve, uiapi, widgets.
+// Builds the list of league names the game checks when reading a track.
+// The game adds Dirt, Modified, Truck and Cup in that order and ignores letter case when matching a name.
+// Every league setting in the track data says Dirt. If the game finds no setting, it also chooses Dirt.
+// A zero byte ends each name and an extra zero ends the list. All four names fit in the space reserved.
+// Unused: the game would count menu choices stored in this format, such as the sound quality choices
+// in an unused sound menu. The count would be one even for an empty list.
+// Talks to: eve, league, valtable, uiapi, widgets.
 #include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"
@@ -16,7 +21,7 @@ void ClearStringList(char* list, int) {
     list[0] = 0;
 }
 
-// Adds text after the last string of the list, if it still fits. end walks to the end, left is the room behind it.
+// Append the text after the last name. Shorten the new text if necessary to leave two zero bytes at the end.
 void AppendStringToList(char* list, int size, const char* text) {
     char* end = list;
     int left = size;
@@ -39,8 +44,8 @@ void AppendStringToList(char* list, int size, const char* text) {
     }
 }
 
-// Counts strings in a double-null-terminated string list; uses a
-// do-while loop, so it always counts at least one entry.
+// Unused: the game would count the choices in a menu list. It would count the first choice
+// before checking for the end, so even an empty list would give a count of one.
 int CountNullTerminatedStrings(const char* list) {
     int n = 0;
     do {

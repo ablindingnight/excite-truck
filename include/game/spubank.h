@@ -1,6 +1,6 @@
 #ifndef GAME_SPUBANK_H
 #define GAME_SPUBANK_H
-// spubank.cpp's functions that other files use, as it defines them.
+// Race speech requests go to a silent player.
 #include "game/common.h"
 
 s32 SpuQueueLoadBank(const char* name);

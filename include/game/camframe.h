@@ -3,12 +3,12 @@
 
 #include "game/common.h"
 
-// Camera-frame helper shared by the camera units (blimpcam, camfov, camstate). A camera keeps its rows at
-// +0x58/+0x64/+0x70 (right, up, view axis) and its position at +0x7C.
+// The blimp view, field-of-view adjustments and camera movement share a way to keep the camera's right,
+// up and forward directions perpendicular to one another.
 
 #include <revolution/MTX/vec.h>
 
-// Rebuilds the camera pose's rows (CamRec::pose, 0x58) as an orthonormal basis that keeps the right axis (row 0).
+// Keep the direction to the camera's right. Rebuild perpendicular up and forward directions of unit length.
 static inline void Orthonormalize(ValMatrix* p) {
     RVec3 x;
     RVec3 y;

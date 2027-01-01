@@ -1,6 +1,11 @@
-// Camera frames: blending two frames (orientation through quaternion slerp, position linearly)
-// and building a frame looking from one point at another. Main functions: InterpolateCameraMatrix,
-// AimCamera.
+// Moves the camera between two views or aims it at a point such as the truck.
+// Between fixed views the camera follows a straight line and takes the shorter turn.
+// For a camera move behind the loading tips, the game starts slowly, speeds up and slows down at the end.
+// When aiming, the camera stays at the requested position. If the target is less than one metre away,
+// the camera faces along the world's positive Z axis with no tilt. The camera also faces that way
+// if the target is less than one centimetre away along each of the two horizontal axes,
+// regardless of the height difference.
+// Talks to: loading, namedcam, camstate, cammgr, racerslot, cscript, blimpcam, quat.
 #include "game/quat.h"
 #include "game/matrixutil.h"
 #include "game/common.h"
@@ -21,8 +26,7 @@
 
 
 
-// Blends frame a toward b by t: rotation by quaternion slerp, position linearly (cscript, loading, namedcam and
-// racerslot call it).
+// Use the same fraction of the straight path and of the turn. For a negligible turn keep the first orientation.
 void InterpolateCameraMatrix(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t) {
     Quat qa;
     Quat qb;
@@ -36,8 +40,9 @@ void InterpolateCameraMatrix(ValMatrix* out, const ValMatrix* a, const ValMatrix
     out->pos = pos;
 }
 
-// Builds a frame at eye aimed at target (rot.z along it) with up as the up hint; rot stays identity when target is
-// within 1 of eye or almost straight above or below it. AimCamera, blimpcam and namedcam call it.
+// Aim from the requested position, using the supplied up direction to set the tilt.
+// Face along the world's positive Z axis with no tilt if the target is less than one metre away
+// or both horizontal distances are below one centimetre. Test each axis separately, whatever the height.
 void CalculateCameraMatrix(ValMatrix* out, const ValVec3& eye, const ValVec3& target, const ValVec3& up) {
     RVec3 d;
     out->pos = eye;
@@ -53,7 +58,8 @@ void CalculateCameraMatrix(ValMatrix* out, const ValVec3& eye, const ValVec3& ta
     OrthonormalizeBasis(out->rot, up);
 }
 
-// Builds the camera pose matrix from the eye, target and up vector.
+// Aim from the requested position and store the camera's position and orientation, even when the
+// target is too close for the camera to turn toward it.
 void AimCamera(const ValVec3& eye, const ValVec3& target, CamRec* cam, const ValVec3& up) {
     CalculateCameraMatrix(&cam->pose, eye, target, up);
 }

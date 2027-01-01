@@ -1,6 +1,6 @@
 #ifndef GAME_STRLIST_H
 #define GAME_STRLIST_H
-// strlist.cpp's functions that other files use, as it defines them.
+// Track league names share a list with a zero byte after each name and a second zero at the end.
 #include "game/common.h"
 
 void ClearStringList(char* list, int);
