@@ -1,5 +1,10 @@
-// Quaternion slerp.
-// Also copy, scale and add. Called from: camframe, namedcam, interlude, drone, artanim, blimpcam, netcar.
+// Works out which way a camera or animated picture faces between two poses.
+// When the loading tips have a camera sequence, the camera turns between the views in that sequence.
+// The game takes the shorter turn. The camera or animation can adjust how fast the turn progresses.
+// When the adjusted progress reaches 50 percent, the camera has turned through half the angle.
+// For nearly identical rotations the game keeps the starting orientation. The single-player records
+// animation after a race uses this calculation too, but the artwork keeps the same orientation throughout.
+// Talks to: camframe, namedcam, artanim, drone, interlude, blimpcam, netcar.
 #include "game/common.h"
 #include "game/moduletag.h"
 
@@ -9,13 +14,17 @@
 #include "game/quat.h"
 #include "game/mathutil.h"
 
-// Spherical interpolation from a (t = 0) to b (t = 1), normalized. When their dot product is negative it negates a in
-// place to take the short way round; when a and b are almost the same it returns a.
+// At zero progress the turn starts at the first orientation and at full progress it reaches the second.
+// If the sine of the angle between the quaternions is nearly zero, the game copies the first rotation
+// at every stage instead. Otherwise the game scales the result to unit length unless its squared length
+// is nearly zero.
 void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t) {
     f32 cosom = a->w * b->w + a->x * b->x + a->y * b->y + a->z * b->z;
     if (cosom < 0.0f) {
         cosom = -cosom;
-        // Negates source quaternion a in place to take the shortest arc despite its const parameter.
+        // When the dot product is negative, the game reverses all four signs in the original first rotation
+        // even though that input is marked read-only. The new signs give the shorter turn without
+        // changing the starting orientation.
         QuatScale((Quat*)a, a, -1.0f);
     }
     f32 sinom = sqrtf(AbsD(1.0f - Sq(cosom)));

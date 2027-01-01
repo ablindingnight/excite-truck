@@ -1,14 +1,16 @@
 #ifndef GAME_PRELOAD_H
 #define GAME_PRELOAD_H
-// Preloaders (preload.cpp): objects that link themselves into a list; a pass totals their sizes, reserves the
-// memory and has each one load. Its table has three slots (Size, Load pure; the destructor), as the
-// tree and ringchal arena tables show (the 4th word after it is alignment).
+// Tree shadows and Ring Challenge ground markings share one list. A separate list sets the order
+// in which the game asks each job to count its entries, then to add them once space is available.
+// Each job has three operations in its table. The tree and Ring Challenge jobs each supply their own
+// count and load operations. The third operation destroys the job and removes it from the list.
+// The word just after the base class table is padding.
 #include "game/common.h"
 
-// Tree and arena preloaders register here to size the tree shadow list before loading.
+// A job joins the loading order when created and leaves when destroyed.
 class Preloader {
 public:
-    // Previous list head at construction. Destruction splices this node out through the link that led to it.
+    // The job that follows this one in both passes.
     Preloader* next;  // offset 0x0
 
     Preloader(void);

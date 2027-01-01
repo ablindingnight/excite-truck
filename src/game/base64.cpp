@@ -1,5 +1,12 @@
-// Base64 decoding with a URL-ish alphabet ending in ",.": a lazily built reverse table,
-// 4-character groups, and whole-string decode. Called by: fabric, trackobj, valtable.
+// Reads the positions and orientations of track objects and rings from text in the track files.
+// The game's Base64 alphabet starts with lowercase letters, then uppercase letters, digits, comma and period.
+// Each group of four characters gives three bytes, with the high byte first.
+// If the text length is not a multiple of four characters, the read fails without writing anything.
+// Otherwise the game checks complete groups until the requested bytes are filled or the text ends.
+// A bad character in a group it checks stops the read and leaves earlier bytes in place.
+// Even a short read succeeds if all the groups read were valid.
+// Unused: fabric would read row and column densities here, but the game files omit both settings.
+// Talks to: trackobj, valtable, fabric.
 #include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"
@@ -9,8 +16,7 @@
 char gBase64Chars[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789,.";
 u8 gBase64DecodeTable[256];
 
-// The value 0 to 63 of a character of the alphabet; 0xFF for any other character. The reverse table is built on the
-// first call.
+// On first use, numbers the alphabet from 0 to 63. Other characters give the error value 255.
 u8 DecodeBase64Char(char character) {
     static u8 init = 1;
     if (init) {
@@ -23,7 +29,8 @@ u8 DecodeBase64Char(char character) {
     return gBase64DecodeTable[character];
 }
 
-// Decodes 4 characters of 6 bits each into a 24 bit value; any character outside the alphabet gives 0xFF000000.
+// Packs six bits from each of four characters into 24 bits. At the first bad character, stops and returns
+// a high byte of 255 with all three data bytes zero.
 u32 DecodeBase64Quad(const char* text) {
     u32 decoded = 0;
     for (int i = 0; i < 4; i++) {
@@ -39,9 +46,9 @@ u32 DecodeBase64Quad(const char* text) {
     return decoded;
 }
 
-// Decodes the string 4 characters (3 bytes) at a time into out, stopping once size bytes are written (characters
-// after that are not looked at). Returns 0 when the length is not a multiple of 4 or a group read has a bad
-// character, else 1.
+// Returns zero without writing if the length is not a multiple of four. Even for one or two more bytes,
+// a group must have four valid characters. On a bad character, returns zero and keeps the bytes already
+// written. Returns one on filling the request or reaching the end of the text, whichever comes first.
 int DecodeBase64String(void* out, s32 size, const char* in) {
     s32 len = strlen(in);
     int ok = 1;

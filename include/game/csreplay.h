@@ -1,6 +1,6 @@
 #ifndef GAME_CSREPLAY_H
 #define GAME_CSREPLAY_H
-// csreplay.cpp's functions that other files call, as it defines them.
+// Keeps track of recording and playback separately for race replays.
 #include "game/common.h"
 
 void InitReplayFlags(void);

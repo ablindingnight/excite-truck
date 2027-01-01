@@ -1,6 +1,6 @@
 #ifndef GAME_ASSOC_H
 #define GAME_ASSOC_H
-// A small association table (assoc.cpp): its functions, as it defines them.
+// Unused: these matches would let a player control a throwable ball through a truck.
 #include "game/common.h"
 
 void ResetAssocEntries(void);

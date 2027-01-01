@@ -1,18 +1,18 @@
 #ifndef GAME_QUAT_H
 #define GAME_QUAT_H
-// A quaternion (quat.cpp's routines; camframe, drone and path interpolate with them). Plain data.
+// Rotations for cameras, paths and animation.
 #include "game/common.h"
 #include "game/rmtx.h"
 #include <math.h>
 
-// Four floats hold a rotation. QuatSlerp negates its first input in place
-// when the dot product is negative.
+// Four floats hold a rotation. For a negative dot product, the short turn calculation reverses all four signs
+// in the first quaternion itself. The new signs represent the same orientation.
 struct Quat {
     // x, y, z: the rotation axis times sin(angle / 2); w: cos(angle / 2), so (0, 0, 0, 1) is no turn.
     f32 x, y, z, w;
 };
 
-// quat.cpp's functions, as it defines them.
+// Scaling and adding rotations one component at a time.
 
 static inline void QuatScale(Quat* d, const Quat* s, f32 k) {
     d->x = s->x * k;
