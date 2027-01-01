@@ -1,6 +1,6 @@
 #ifndef GAME_GENDRAWLIST_H
 #define GAME_GENDRAWLIST_H
-// Generic triangle-strip draw lists (gendrawlist.cpp): its functions, as it defines them.
+// The game builds the start/finish line on the ground from a list of textured triangles.
 #include "game/common.h"
 
 class GenericDrawList;

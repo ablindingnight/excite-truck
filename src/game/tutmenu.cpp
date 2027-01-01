@@ -1,6 +1,12 @@
-// Tutorial menu: picks a tutorial set, highlighting the sets already
-// passed, the current one and the locked ones.
-// Layout "tutorial.lyt"; the sets are set1 to set4. Talks to: tutorial, ident, opsound.
+// Lets one player choose a Tutorial set. The first two sets have five lessons each. The last two have four each.
+// The player can revisit completed sets and play the set with the first unfinished lesson. Later sets stay locked.
+// Continuing after a lesson returns to that set's lesson list. Choosing Exit there returns to the four sets.
+// The menu remembers one highlight. On first entry or entry with a different profile number,
+// the highlight starts on the set with the next lesson, or the first set if all are complete.
+// Finishing a set for the first time moves the highlight to the next set on return. Finishing the
+// last set for the first time marks all four complete and takes the highlight back to the first.
+// Back leaves the set menu.
+// Talks to: popwarn, tutorial, ident, uiapi, uianime.
 #include "game/common.h"
 #include "game/tutorial.h"
 
@@ -14,18 +20,16 @@ struct EventInfo;
 #include "game/tutmenu.h"
 
 
-// MenuItem: game/menuitem.h.
-// MenuDesc: game/menuitem.h.
-// The highlighted set, remembered per identity slot.
+// Keeps one choice for the last profile number to visit this menu.
 struct TutorialChoice {
-    // Starts the tutorial choice with both the menu index and the slot set to -1.
+    // Starts with no profile or selection.
     TutorialChoice(void) {
         index = -1;
         slot = -1;
     }
-    // Menu index to highlight: the last one saved, else the current lesson set on a new slot or after a run moves it.
+    // The set to highlight on the next visit.
     int index;
-    // The identity slot the index belongs to; on another slot the index restarts at the current lesson set.
+    // The profile that last visited the list.
     int slot;
 };
 
@@ -33,7 +37,7 @@ struct TutorialChoice {
 int gNextLessonSet;  // set holding the next lesson
 TutorialChoice gTutorialChoice;
 
-// Returns the set that holds the first lesson not yet passed.
+// Finds the set containing the next lesson, falling back to the first set once all lessons are complete.
 int GetCurrentLessonSet(void) {
     int level = GetTutorialLevel();
     int count = CountTutorialEvents();
@@ -47,8 +51,8 @@ int GetCurrentLessonSet(void) {
     return 0;
 }
 
-// Highlights the remembered set, then for each set shows one of three layout groups: i + 10 when all its lessons are
-// passed, i + 14 for the set being worked on, and i + 18 (also disabling group i + 1) for the sets not yet reached.
+// Restores the highlight and shows the matching bar for each set. Completed sets stay playable.
+// Sets beyond the next lesson get the locked bar and cannot be selected.
 void RefreshTutorialMenu(void) {
     UISetMenuIndex(gTutorialChoice.index);
     int level = GetTutorialLevel();
@@ -71,15 +75,14 @@ void RefreshTutorialMenu(void) {
     }
 }
 
-// Remembers the highlighted set; returns 0.
+// Tracks the highlight while the menu is open without ending the menu.
 int SaveTutorialMenuIndex(int* result) {
     gTutorialChoice.index = UIGetMenuIndex();
     return 0;
 }
 
-// Runs the menu: when the identity slot changed, the highlight starts on the current lesson set. A chosen set runs its
-// tutorial event; whenever that changes the current lesson set, the highlight follows. Repeats until the menu is left
-// (-1).
+// Runs the chosen set for one player. On return the highlight follows any change in the current set,
+// including the return to the first set after all lessons are complete. Back exits without starting a run.
 void HandleTutorialMenu(void) {
     gNextLessonSet = GetCurrentLessonSet();
     int slot = IdentGetCurrentSlot();

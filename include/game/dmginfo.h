@@ -1,6 +1,6 @@
 #ifndef GAME_DMGINFO_H
 #define GAME_DMGINFO_H
-// Recent-damage records per car (dmginfo.cpp): its functions, as it defines them.
+// The game maintains empty lists of recent hits for the trucks in a race.
 #include "game/common.h"
 
 void InitializeDamageInfo(void);

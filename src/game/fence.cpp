@@ -1,6 +1,9 @@
-// Chainlink fences: fence posts arrive as world events and are drawn as
-// textured strips between the posts.
-// Allocation tag "chainlink", texture fencepol.tex. Talks to: event (handler), mrender, texture.
+// Prepares to draw ropes between fence posts and low hitches between trucks and trailers.
+// The game makes room for 64 strips, but the list stays empty. No track uses wobbling posts.
+// Only linked posts of that kind would send rope positions. Only a trailer with a low hitch would send
+// the two hitch positions, and no race has trailers. The drawing pass runs but has no strips to draw.
+// Race effects cleanup frees the list.
+// Talks to: efxman, event, obstacles, trailer, texture, mrender.
 #include "game/event.h"
 #include "game/mem.h"
 #include "game/common.h"
@@ -17,7 +20,8 @@ s32 gFencePoleTexture = -2;  // fence texture
 
 Fence* gChainLinkFences;
 
-// Stores the fence in the slot of its id (63 minus the id when its type is 1) and returns the size of the event data.
+// Unused: would store ropes from the start of the list by post number and hitches from the end
+// by truck number. The game would then report the size of one message in bytes.
 int HandleFenceEvent(const void* event_data) {
     const Fence* e = (const Fence*)event_data;
     int i;
@@ -30,7 +34,8 @@ int HandleFenceEvent(const void* event_data) {
     return sizeof(Fence);
 }
 
-// Allocates 64 fences, loads fencepol.tex and registers the handler for event 6.
+// Starts with 64 empty entries and listens for rope and hitch positions. The requested fencepol.tex is missing,
+// so the texture loader tries badtex.tex instead.
 void InitializeFenceArray(void) {
     gChainLinkFences = new ("chainlink") Fence[64];
     for (int i = 0; i < 64; i++) {
@@ -40,7 +45,7 @@ void InitializeFenceArray(void) {
     RegisterEventHandler(HandleFenceEvent, kPhysMsgFence);
 }
 
-// FreeAllEfx removes the fence handler, releases the pole texture and frees the fence array.
+// Stops listening, releases the texture and frees the list.
 void CleanupFenceResources(void) {
     EventUnInstallHandler(HandleFenceEvent);
     gxForgetTexture(gFencePoleTexture);
@@ -49,11 +54,12 @@ void CleanupFenceResources(void) {
     gChainLinkFences = 0;
 }
 
-// Does nothing on the effects tick. The fence chains stay empty without fence events.
+// Runs but does nothing: the update is empty.
 void UpdateFences(void) {}
 
-// Draws each fence with 2 or more posts as a strip: a vertex at every post and one 0.15 above it, u growing by 1 / 5
-// a post (times 1 + 6 * type), v from 0.25 * type to 0.25 above that.
+// Runs but does nothing: no strip has the two points needed to draw. Each strip would rise 0.15 world units.
+// A rope would use the first quarter of the texture height and one fifth of its width per gap between points.
+// A low hitch would use the next quarter and seven fifths of the texture width between its two ends.
 void DrawFences(void) {
     BeginTexturedDrawWorld(gFencePoleTexture);
     for (int i = 0; i < 64; i++) {

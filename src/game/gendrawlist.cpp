@@ -1,6 +1,11 @@
-// GenericDrawList: a growable triangle-strip vertex/index buffer with a
-// C-style API.
-// Allocation tags "DrawList verts" and "DrawList idxs". Talks to: drsurf (drawing).
+// Stores and draws the textured white squares of the start/finish line on the ground.
+// Excite Race, Versus and Ring Challenge can use the line unless the event hides it.
+// Gate and Crush skip the line. Tutorial skips it from the lesson list onward.
+// The squares fade toward the ends of the line. Each square follows the ground and uses four corners
+// to make two triangles, separate from the next square. The list has room for 186 corners and never grows.
+// The game checks whether a sphere enclosing the line is in view before drawing the squares.
+// Race effects cleanup frees the list.
+// Talks to: sfline, mrender, drsurf.
 #include "game/drsurf.h"
 #include "game/mem.h"
 #include "game/common.h"
@@ -8,7 +13,7 @@
 #include "game/gendrawlist.h"
 
 
-// One vertex of the list. Not a TVtx: its position is plain, so a new array of them needs no setup.
+// One corner with its position, colour and place on the square texture.
 struct DrawVtx {
     f32 x, y, z;  // offset 0x0
     u32 color;    // offset 0xC
@@ -25,17 +30,18 @@ public:
 
     DrawVtx* verts;  // offset 0x0
     s32 count;       // offset 0x4
-    // Room in verts; never read, so Add does not check it.
+    // Number of corners reserved at the start. Adding a corner does not check this limit.
     s32 max;         // offset 0x8
     u16* idx;        // offset 0xC
     s32 nidx;        // offset 0x10
-    // Room in idx, 3 per triangle of a max-vertex strip; never read.
+    // Space for three corner numbers per triangle. With 186 corners the list reserves room for 184
+    // triangles, as if each corner after the first two added one triangle. Each square actually starts
+    // with two corners of its own before adding triangles. The game never checks the reserved limit.
     s32 maxIdx;      // offset 0x14
 };
 
 
-// CreateGenericDrawList starts with space for n vertices and three
-// indices per triangle in a strip of n vertices.
+// Reserves all the space for corners and triangles before the first square.
 GenericDrawList::GenericDrawList(s32 n) {
     verts = new ("DrawList verts") DrawVtx[n];
     max = n;
@@ -46,14 +52,14 @@ GenericDrawList::GenericDrawList(s32 n) {
     maxIdx = index_capacity;
 }
 
-// Deletes the draw list's index array and then its vertex array.
+// Frees the corner numbers, then the corners themselves.
 GenericDrawList::~GenericDrawList(void) {
     delete[] idx;
     delete[] verts;
 }
 
-// Appends a vertex; with strip set, from the second vertex on, it also adds the triangle of the last three (the second
-// vertex's starts at index -1). AddTriangleStrip calls it.
+// Adds one corner. The first two corners start a square without joining it to the preceding one.
+// The third corner makes a triangle with the first two. The fourth makes another with the second and third.
 void GenericDrawList::Add(f32 x, f32 y, f32 z, u32 color, f32 u, f32 v, int strip) {
     DrawVtx* vertex = &verts[count];
     vertex->x = x;
@@ -70,19 +76,20 @@ void GenericDrawList::Add(f32 x, f32 y, f32 z, u32 color, f32 u, f32 v, int stri
     }
 }
 
-// Walks the start/finish triangle indices to send position, color and texture coordinates directly to GX.
+// Sends the corners to the graphics chip in triangle order.
 void GenericDrawList::Draw(void) { DrawColVtxTriangles(verts, count, idx, nidx); }
 
-// Reserves n vertices and 3 * (n - 2) indices. The ground start/finish line requests 186 vertices.
+// Makes an empty list with a fixed limit on the number of corners.
 GenericDrawList* CreateGenericDrawList(s32 max) { return new ("GenericDrawList") GenericDrawList(max); }
 
-// Deletes the start/finish draw list and frees its index and vertex arrays.
+// Frees the line and its triangles.
 void DeleteGenericDrawList(GenericDrawList* list) { delete list; }
 
-// Adds one vertex. A nonzero strip flag appends three indices when the new vertex count exceeds one.
+// Adds a corner. The game asks for a triangle only at the third and fourth corners of each square.
+// Each triangle joins the new corner to the previous two.
 void AddTriangleStrip(GenericDrawList* list, f32 x, f32 y, f32 z, u32 color, f32 u, f32 v, int strip) {
     list->Add(x, y, z, color, u, v, strip);
 }
 
-// Draws the stored ground start/finish triangles after the wrapper's sphere passes the screen test.
+// Draws the stored triangles after the visibility test.
 void DrawGenericDrawList(GenericDrawList* list) { list->Draw(); }

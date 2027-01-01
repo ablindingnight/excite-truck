@@ -1,19 +1,18 @@
 #ifndef GAME_FENCE_H
 #define GAME_FENCE_H
-// fence.cpp draws both fence spans from obstacles.cpp and trailer hitches from trailer.cpp.
-// Both send a Fence record in physics message 6.
+// Unused: the game would use these points to draw a fence rope or trailer hitch.
 
 #include "game/rvec.h"
 
-// Physics message 6 carries a fence span (type 0) or the two ends of a trailer hitch (type 1).
+// Unused: a rope would send points along its length. Only a trailer with a low hitch would send both hitch ends.
 struct Fence {
-    // Ropes use 0, trailers 1 (stored at 63 minus ID). Also picks texture offset and repeat. Unused: US has neither.
+    // Unused: the choice of rope or hitch would set the texture band and how much of its width to use.
     s32 type;        // offset 0x0
-    // Ordinary posts use id directly. The unused type 1 trailer event would use slot 63 minus the car index.
+    // Unused: the post number would count from the start of the list, the towing truck number from the end.
     s32 id;          // offset 0x4
-    // Number of posts. Drawing needs at least two and submits two vertices per post and six indices per gap.
+    // Unused: would count the points along the strip. Each pair of neighbours would make two triangles.
     s32 count;       // offset 0x8
-    // Never filled in the US game: no wobble posts or trailers. Each point would start a vertex pair 0.15 high.
+    // Unused: each point would mark the lower end of a vertical edge 0.15 world units high.
     RVec3 posts[6];  // offset 0xC
 };
 
