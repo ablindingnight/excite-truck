@@ -1,5 +1,14 @@
-// Two listener registries: objects add themselves and get broadcast callbacks; car events are only
-// forwarded for car-type objects. Called by: actseq, betarace, obstacles, sphcoll, treehit.
+// Reports truck collisions and changes to the fixed objects and movable obstacles on the course.
+// When a truck hits an enabled fixed object with a description, the report gives the truck number
+// and the strength and direction of the impact. The tree system checks whether a struck tree can shake.
+// It also looks for newly created obstacles that a tree can drop when hit.
+// In Excite Race, Versus and Tutorial the game checks new movable obstacles for pickups.
+// In those modes, truck hits on fixed objects can trigger a check for a star. Hits on movable
+// obstacles can trigger a pickup check for an active, undamaged player truck.
+// Once a Tutorial task is complete, neither kind of hit can collect a pickup.
+// Runs but does nothing: the tree and race systems ignore reports of fixed objects appearing or disappearing,
+// movable obstacles disappearing and the points where movable obstacles were pushed.
+// Talks to: sphcoll, obstacles, treehit, betarace, actseq.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"
@@ -12,27 +21,29 @@
 FixedSimpleArray<IHitListener*, 16> gCarListeners;
 FixedSimpleArray<IPickupListener*, 16> gRaceListeners;
 
-// Appends without a capacity check to the 16 slots for surface additions, removals and car hits.
+// Add a recipient for reports about fixed objects. The game reserves room for 16 recipients
+// and adds each one without checking whether the list is full.
 void AddCarListener(IHitListener* l) { gCarListeners.Push(l); }
 
-// Drops the first matching surface listener, filling its slot with the last listener if needed.
+// Remove the first matching recipient of fixed object reports. If a gap remains, fill it with the last recipient.
 void RemoveCarListener(IHitListener* l) { gCarListeners.Remove(l); }
 
-// Passes the added surface body to each car listener in list order.
+// Report a new fixed object in the current list order.
 void NotifyListenersObjectAdded(SurfBody* a) {
     for (int i = 0; i < gCarListeners.count; i++) {
         gCarListeners[i]->Added(a);
     }
 }
 
-// Notifies each car listener of the removed surface body in list order.
+// Report the removal of a fixed object in the current list order.
 void NotifyListenersObjectRemoved(SurfBody* a) {
     for (int i = 0; i < gCarListeners.count; i++) {
         gCarListeners[i]->Removed(a);
     }
 }
 
-// When body is a car, calls Hit(a, the car's index, b) on every car listener; other bodies are ignored.
+// For a truck hit, report the truck number and the strength and direction of the impact.
+// Leave out the contact point. Ignore hits by other objects.
 void ProcessCarEvent(SurfBody* a, const RVec3* unused, CollVolume* body, const RVec3* b) {
     if (IsCar(body)) {
         CarBody* car = (CarBody*)body;
@@ -43,34 +54,35 @@ void ProcessCarEvent(SurfBody* a, const RVec3* unused, CollVolume* body, const R
     }
 }
 
-// Adds a listener for obstacle creation, removal, hits and impulses without checking the 16-slot limit.
+// Add a recipient for reports about movable obstacles. The game reserves room for 16 recipients
+// and adds each one without checking whether the list is full.
 void AddRaceListener(IPickupListener* l) { gRaceListeners.Push(l); }
 
-// Removes one matching obstacle subscription by moving the last entry into any gap. Surface subscriptions stay intact.
+// Remove the first match from the movable obstacle list and fill any gap with its last recipient.
 void RemoveRaceListener(IPickupListener* l) { gRaceListeners.Remove(l); }
 
-// Calls Added on every race listener.
+// Report a newly created movable obstacle.
 void NotifyAllListeners(Body* a) {
     for (int i = 0; i < gRaceListeners.count; i++) {
         gRaceListeners[i]->Added(a);
     }
 }
 
-// Calls Removed on every race listener.
+// Report a movable obstacle being removed.
 void NotifyObstacleRemoved(Body* a) {
     for (int i = 0; i < gRaceListeners.count; i++) {
         gRaceListeners[i]->Removed(a);
     }
 }
 
-// Calls Hit(a, b) on every race listener.
+// Report which truck hit the obstacle.
 void NotifyObstacleHitByCar(Body* a, int b) {
     for (int i = 0; i < gRaceListeners.count; i++) {
         gRaceListeners[i]->Hit(a, b);
     }
 }
 
-// Calls Impulse(a, b) on every race listener.
+// Pass on where the obstacle was pushed. The strength of the push is not sent.
 void NotifyObstacleImpulse(Body* a, const RVec3* b) {
     for (int i = 0; i < gRaceListeners.count; i++) {
         gRaceListeners[i]->Impulse(a, b);

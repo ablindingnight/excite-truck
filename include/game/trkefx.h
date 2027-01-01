@@ -1,6 +1,6 @@
 #ifndef GAME_TRKEFX_H
 #define GAME_TRKEFX_H
-// trkefx.cpp's functions that other files call, as it defines them.
+// Track effects can use the first section with a given name or search all loaded tables.
 #include "game/common.h"
 
 void InitTrackEffectTables(void);

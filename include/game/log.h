@@ -1,6 +1,6 @@
 #ifndef GAME_LOG_H
 #define GAME_LOG_H
-// log.cpp: the debug log and the fatal-error exit.
+// Debug messages are silent. Fatal errors still stop the game.
 
 int LogBuildInfo(void);
 void CloseLogFile(void);

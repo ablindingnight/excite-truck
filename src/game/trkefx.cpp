@@ -1,6 +1,12 @@
-// Track effect tables: loads trkefx.val, sh_trkefx.val and race.res/efx.val
-// on first use and looks entries up across them.
-// Talks to: valtable and res; read by every effect subsystem.
+// Finds course settings for weather, water, skid marks and other effects.
+// On the first request the game tries trkefx.val, sh_trkefx.val and race.res/efx.val in that order.
+// It skips missing files and keeps the tables it finds until the track closes.
+// A search for a whole section name ignores letter case and stops at the first match.
+// Two other searches check the beginnings of section names and require matching letter case.
+// The game checks all loaded tables for names starting with "trkeffect" when preparing particles.
+// Runs but does nothing: with one player the game looks for names starting with "mist" and finds none.
+// With more than one player the game skips the mist search.
+// Talks to: efxman, valtable, res, precip, partemit, weather, skid, waterpool.
 #include "game/common.h"
 #include "game/trkefx.h"
 #include "game/valtable.h"
@@ -12,7 +18,7 @@ u8 gTrackEffectsLoaded;  // tables loaded
 u8 gTrackEffectsInitialized;
 FixedSimpleArray<ValueTable*, 4> gTrackEffectTables;
 
-// Tries to load a named value table and appends a nonnull result to the track effect tables.
+// Keep the table if the game finds it.
 void RegisterValueTable(const char* name) {
     ValueTable* table = TryLoadValueTable(name);
     if (table) {
@@ -20,7 +26,8 @@ void RegisterValueTable(const char* name) {
     }
 }
 
-// Tries three effect tables and sets the loaded flag even when some or all of the tables are missing.
+// Try all three files even if some are missing. The game will not try missing files again
+// until it sets up track effects for another load.
 void LoadEffectFiles(void) {
     RegisterValueTable("trkefx.val");
     RegisterValueTable("sh_trkefx.val");
@@ -28,14 +35,14 @@ void LoadEffectFiles(void) {
     gTrackEffectsLoaded = 1;
 }
 
-// Marks track effects initialized but not loaded and resets the effect table count to zero.
+// Start track setup with an empty list. The first request for effects settings adds the tables the game can find.
 void InitTrackEffectTables(void) {
     gTrackEffectsLoaded = 0;
     gTrackEffectsInitialized = 1;
     gTrackEffectTables.count = 0;
 }
 
-// Frees the counted track effect tables and clears the count, loaded flag and initialized flag.
+// Release the tables and clear the list when race effects shut down.
 void FreeTrackEffectTables(void) {
     for (int i = 0; i < gTrackEffectTables.count; i++) {
         FreeValueTable(gTrackEffectTables[i]);
@@ -45,7 +52,8 @@ void FreeTrackEffectTables(void) {
     gTrackEffectsInitialized = 0;
 }
 
-// Loads the effect tables on first use, then returns the node called name from the first table that has it, or 0.
+// Return the first section with the requested name, ignoring letter case.
+// Return no section if none of the loaded tables contains that name.
 ValueNode* FindTrackEffectNode(const char* name) {
     if (!gTrackEffectsLoaded) {
         LoadEffectFiles();
@@ -58,8 +66,7 @@ ValueNode* FindTrackEffectNode(const char* name) {
     return 0;
 }
 
-// Particle and mist setup enumerate the effect tables that loaded.
-// The first request loads them and an out-of-range index returns null.
+// Return a loaded table by its place in the list. A request outside the list returns no table.
 ValueTable* GetTrackEffectTable(int index) {
     if (!gTrackEffectsLoaded) {
         LoadEffectFiles();

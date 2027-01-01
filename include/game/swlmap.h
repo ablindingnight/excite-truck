@@ -1,6 +1,6 @@
 #ifndef GAME_SWLMAP_H
 #define GAME_SWLMAP_H
-// swlmap.cpp's functions that other files call, as it defines them.
+// The ground and scenery share one overhead picture of the track.
 #include "game/common.h"
 
 void LoadSwlMapTexture(void);

@@ -1,4 +1,4 @@
-// Car and race listeners and obstacle notifications.
+// Separate reports for fixed objects and movable obstacles.
 #ifndef GAME_CARLISTEN_H
 #define GAME_CARLISTEN_H
 
@@ -8,7 +8,7 @@ class Body;
 class CollVolume;
 class SurfBody;
 
-// Shared virtual slots used by the two listener registries.
+// When a truck hits an enabled fixed object with a description, report the strength and direction of the impact.
 class IHitListener {
 public:
     virtual void Added(SurfBody* body) = 0;
@@ -16,7 +16,7 @@ public:
     virtual void Hit(SurfBody* body, int car, const RVec3* impulse) = 0;
 };
 
-// Race listener interface for body additions, removals, car hits and impulses.
+// Movable obstacles report truck hits separately from the point where a push landed.
 class IPickupListener {
 public:
     virtual void Added(Body* body) = 0;

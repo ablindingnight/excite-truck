@@ -1,7 +1,7 @@
 #ifndef GAME_CARMESH_H
 #define GAME_CARMESH_H
-// carmesh.cpp loads this 0xE0-byte CMsh resource for flapping car parts. The spring system description
-// comes first, followed by the points it moves on the car model.
+// Each truck mesh starts with a 224-byte header that describes the springs and the model points they move.
+// All the meshes include wheel points. Some have no body springs, and some of those still have aerials.
 #include "game/psys.h"
 
 struct CarMeshAerial {
@@ -14,7 +14,8 @@ struct CarMeshAerial {
 // CarUIModel uses the wheel points to set bone offsets.
 struct CarMesh : PSysDesc {
     s32 vert[32];   // offset 0x20: the spring vertex each point follows
-    // The body particle results start at mesh point 3 in every US car mesh. The vertex table selects the sources.
+    // All 40 truck meshes reserve points 1 and 2 for the camera's right and left directions.
+    // The first point available for a spring-driven body part is 3, even on trucks with no such parts.
     s32 first;      // offset 0xA0
     // US meshes map zero to four body particles into draw points. Aerials and wheels have separate loops.
     s32 count;      // offset 0xA4

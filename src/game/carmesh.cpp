@@ -1,6 +1,11 @@
-// Car meshes: loads a 'CMsh' resource, checks its version, byte-swaps its tables and
-// turns their file offsets into pointers.
-// Talks to: res.
+// Loads the mesh that tells the game how to move parts of a truck model.
+// In races the mesh identifies which points on the model follow the wheels, spring-driven body parts
+// and aerials. The menu uses the wheel points to set each wheel's height on the displayed truck.
+// The first time the game loads a copy of the mesh into memory, it converts the stored numbers to the
+// Wii's byte order and locates the parts of the mesh. Later requests can use that same converted copy.
+// The race and menu each release the mesh when finished. Other trucks can keep using a shared copy.
+// The game stops if it cannot load a requested mesh or if the mesh version is anything other than zero.
+// Talks to: carbody, carmodel, caruimod, res, log.
 #include "game/common.h"
 #include "game/res.h"
 #include "game/log.h"
@@ -18,8 +23,8 @@ static inline void Fix(T*& p, u32 base) {
     }
 }
 
-// Turns m's verts, edges, pins and links offsets from base into pointers, byte-swaps their entries and points each
-// pin's at to its vertex's pos. (LoadCarMesh calls it when swapping.)
+// Locate the vertices, edges, pins and links and reverse the byte order of their numbers.
+// Each pin names a vertex by number. Make the pin refer directly to that vertex's position.
 void FixMeshHeaders(PSysDesc* m, u32 base) {
     Fix(m->verts, base);
     Fix(m->edges, base);
@@ -42,7 +47,7 @@ void FixMeshHeaders(PSysDesc* m, u32 base) {
     }
 }
 
-// Gets the 'CMsh' car mesh called name, swapping and fixing it on first fetch; panics when missing or not version 0.
+// Check the mesh version on every load. Convert the mesh only once while this copy stays in memory.
 CarMesh* LoadCarMesh(const char* name) {
     u32 version = 0;
     bool swap = true;
@@ -60,5 +65,5 @@ CarMesh* LoadCarMesh(const char* name) {
     return mesh;
 }
 
-// Drops a resource reference to the car's flapping-part mesh or the menu model's boneset.
+// Release one use of the mesh. Other trucks can still be using the same copy.
 void ReleaseCarMesh(CarMesh* mesh) { ReleaseResource(mesh); }

@@ -1,5 +1,9 @@
-// The "swlmap" top-down map texture: loads swlmap.tex, or makes a 512x512 render target to draw it
-// into. Called by: gmat, groundvis, objplace, tree, world, xlobj.
+// Draws an overhead picture of the track that the game uses to color the ground, trees and other scenery.
+// The game redraws this 512 by 512 pixel picture once per frame before drawing the race views.
+// Both split-screen views use the same picture.
+// The game temporarily turns fog off to draw the base map and blend in overlays where the terrain changes.
+// Unused: a ready-made swlmap.tex would replace this drawing. No shipped track supplies one.
+// Talks to: world, mgroup, texture, mrender, gmat, tree, objplace, xlobj.
 #include "game/common.h"
 #include "game/mgroup.h"
 #include "game/vidsetup.h"
@@ -18,7 +22,8 @@ s32 gSwlMapTexture;  // loaded texture
 const f32 kMapWorldSize = 1024.0f * kMapCellSize;
 
 
-// Loads swlmap.tex when it exists; otherwise makes a 512 by 512 render target to draw the map into.
+// Reserve space for the overhead picture the game redraws each frame.
+// Unused: a track with swlmap.tex would supply the picture instead.
 void LoadSwlMapTexture(void) {
     const char* name = "swlmap.tex";
     s32 tex;
@@ -31,8 +36,8 @@ void LoadSwlMapTexture(void) {
     gSwlMapTarget = tex == -2 ? CreateRenderTargetTexture(0x200, 0x200, 0, 1) : -2;
 }
 
-// Only when there is no swlmap.tex: draws the morph groups into the render target from above (camera looking straight
-// down, 90 degree projection, fog off) over a 0xFF00FF00 background.
+// Look straight down with a 90-degree field of view and start with a green background.
+// Turn fog off, draw the base map and blend in any active terrain changes, then restore the previous fog setting.
 void RenderSwlMap(void) {
     ValMatrix cam;
     if (gSwlMapTexture == -2) {
@@ -63,7 +68,8 @@ void RenderSwlMap(void) {
     }
 }
 
-// Destroys the render target gSwlMapTarget and forgets gSwlMapTexture, each only if not -2, then sets it to -2.
+// Release the overhead picture when the track closes.
+// Unused: if the track supplied the picture, the game would release that copy instead.
 void FreeSwlMap(void) {
     if (gSwlMapTarget != -2) {
         DestroyTextureEntry(gSwlMapTarget);
@@ -75,7 +81,7 @@ void FreeSwlMap(void) {
     }
 }
 
-// The loaded texture, else the render target.
+// Return the texture for drawing the scenery.
 s32 GetSwlMapTexture(void) {
     if (gSwlMapTexture != -2) {
         return gSwlMapTexture;
