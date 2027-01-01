@@ -1,8 +1,17 @@
-// Car UI model: the car shown in the menus (body, shadow, wheels and the
-// efx bone mesh read from the car's .car folder), its resource loader and the menu state that
-// draws it.
-// Main types: CarUIModel, CarUIScreen; the resource loaders are asynchronous.
-// Talks to: model, wheelmod, mrender, cenvmap, res (loading); used by garage and other menu screens.
+// The garage and Versus roll call show a rotating view of the selected truck. The unlock screen shows
+// the new truck over a reflective floor instead of the selection backdrop.
+// The first truck can start loading on the next update. Once the preview holds a truck's files, it waits
+// until more than 0.45 seconds after a new request before starting a replacement. Changing the selection
+// restarts the wait. Two previews requesting the same truck can share a load.
+// When the files are ready the preview builds the body, wheels, shadow and extra moving parts.
+// The truck starts in the requested colour. Later paint changes normally blend over a quarter of a second.
+// A locked selection appears as a dark silhouette. The Mammoth_E chassis gets sparks and, unless shown
+// as a silhouette, a changing fog colour. The first preview updates all sparks once its own truck loads.
+// The camera starts circling after half a second of preview updates, even if the truck has yet to appear.
+// A turn takes 15 seconds. Changing trucks does not restart the camera.
+// The first preview sets up shared effects and the last one to leave releases them.
+// Unused: a track scene would place the previews in a small racing world. Menu setup leaves it off.
+// Talks to: garage, mroll, widgets, driver, res, model, wheelmod, carsetup, cenvmap, stuntpart, mrender.
 #include "game/cenvmap.h"
 #include "game/stuntpart.h"
 #include "game/trackmod.h"
@@ -155,7 +164,8 @@ void SetCarUiLight(void) {
     SetRenderLightDirection(&d);
 }
 
-// Puts the model in its unloaded state; its wheel buffers and colour fade stay (the constructor and Unload call it).
+// Mark the preview empty when first created and after removing a truck. Removing the truck leaves
+// the memory for its wheels and the current paint blend in place.
 void CarUIModel::Reset(void) {
     loaded = 0;
     shadow = -1;
@@ -192,8 +202,11 @@ CarUIModel::~CarUIModel(void) {
     MemFreeType1(rwheelBuf);
 }
 
-// Loads "<carName>.car" for the menu: the body and shadow models, then the wheel mods, setup and wheel positions from
-// its physics values, then LoadEfx. (CarUIScreen::Update calls it once its loader is ready.)
+// Build the preview when the truck's files arrive. Load the body (low1.mod) and shadow (shadow1.mod).
+// Use the front and rear wheel types in physics.val to choose the wheels and their tyre radii.
+// Each axle sits half a wheelbase from the centre. The wheels start half the axle width to either side,
+// at tyre radius minus ride height. The unlock camera and floor reflection use the right rear ride height.
+// Load the moving details last.
 void CarUIModel::Load(const char* carName) {
     char path[0x100];
     char file[0x20];
@@ -231,7 +244,7 @@ void CarUIModel::Load(const char* carName) {
     loaded = 1;
 }
 
-// If loaded, frees what Load loaded and Resets (CarUIScreen's UnloadModel, Deactivate and Update call it).
+// Drops the body, shadow, wheels and effects if a truck is present, then resets the empty preview.
 void CarUIModel::Unload(void) {
     if (loaded) {
         loaded = 0;
@@ -244,9 +257,12 @@ void CarUIModel::Unload(void) {
     }
 }
 
-// When efx is -1, loads the efx model, bone settings and boneset mesh named in "<path>/efxmesh.val" (it panics
-// without "boneset") and the bones' "at_rest" positions; without the file it sets no efx, bones or boneset.
-// Without "at_rest" its memset clears nothing (value and size swapped); all 40 US efxmesh.val have "at_rest".
+// Add the truck's moving details if they are not already loaded. Without efxmesh.val there
+// would be no extra model, bones or mesh. A file missing its bone settings would stop the game.
+// Those settings name the model and mesh, choose two bones to face the camera and can limit which
+// parts appear. All 40 US files let every part appear. All have a section for bone positions at rest,
+// but 18 leave it empty. A missing position defaults to zero. Unused: without that section, the game
+// would leave all the positions untouched. The preview ignores the four optional suspension readings.
 void CarUIModel::LoadEfx(const char* path) {
     if (efx == -1) {
         ValueNode* node;
@@ -316,8 +332,9 @@ void CarUIModel::UnloadEfx(void) {
     }
 }
 
-// Places the body at f moved by offset and each wheel at its wheelPos raised wheel_y[i], the right ones turned half
-// a turn, then turned about x by steer[i] (negated on the right). (CarUIScreen::Draw calls it.)
+// Places the body at its offset from the truck's centre. Places each wheel from the same centre,
+// then raises it by the supplied travel. Turns the right wheels half a turn to face out and reverses
+// their spin. The menu supplies zero spin on both sides.
 void CarUIModel::SetPose(const ValMatrix* f, const f32* wheel_y, const f32* steer) {
     ValMatrix w;
     ValVec3 flip_rotation;
@@ -349,7 +366,7 @@ void CarUIModel::SetPose(const ValMatrix* f, const f32* wheel_y, const f32* stee
     }
 }
 
-// Draws the body in a colour fading from animSet to anim over 0.25 s after start, then the four wheels and DrawEfx.
+// Draws the body with a quarter-second paint blend that starts and ends slowly, then the wheels and effects.
 void CarUIModel::Draw(void) {
     ValVec3 tmp[80];
     memset(tmp, 0, sizeof(tmp));
@@ -382,7 +399,8 @@ void CarUIModel::DrawShadow(void) {
     }
 }
 
-// Draws the efx model if loaded, with its facing bones set from the camera's x axis and wheel bones from wheelY.
+// Draws the effect model if present. Two bones point along the camera's right axis in opposite directions.
+// With a mesh, four more points follow wheel travel relative to the body's vertical offset.
 void CarUIModel::DrawEfx(void) {
     const ValMatrix* f = &frame;
     if (efx != -1) {
@@ -409,7 +427,8 @@ void CarUIModel::DrawEfx(void) {
 struct ResourceLoader {
     // Requests 0x16E360 bytes for a caruimod loader. The asynchronous set rounds the buffer up to 0x16E800.
     ResourceLoader(const char* const name) { set = CreateAsyncResourceSet(0x16E360, name); }
-    // Polls for reuse or removal. States 2 and 3 are busy. State 1 and the default return idle.
+    // Check the load's progress. A truck still loading or ready to use keeps the loader busy.
+    // An idle loader or one in an unknown state counts as free.
     int IsIdle(void) { return GetAsyncResourceSetStatus(set) == 0; }
     // Name of the resource set it holds; empty when free.
     char name[0x20];        // offset 0x0
@@ -488,8 +507,9 @@ static inline void ReleaseLoader(const char* name) {
     }
 }
 
-// Shares a busy loader already on name (refs + 1), else starts the last idle one in gResourceLoaders on name
-// (refs 1); returns 1, or 0 when RestartAsyncResourceSet fails ("too big?"), leaving that loader unnamed.
+// Share a truck's files between previews. If a busy loader has the requested name, ignoring case,
+// count another user and report success. Otherwise the game expects a free loader and starts the last
+// free one with one user. If that fails, clear the name and user count and report failure.
 static inline int AcquireLoader(const char* name) {
     ResourceLoader* loader;
     int idle = -1;
@@ -543,8 +563,12 @@ inline const ValVec3& CarUIModel::WheelPosition(int index) const {
     return wheelPos[index];
 }
 
-// Fills slot_view: wheelY from ui_model when loaded and, unless model is -1 (identity frame), a frame from model's
-// "rear_c" joint toward its front ones, with gCarUICameraTarget and frame.pos set relative to them.
+// Lines the preview up with the backdrop. The rear centre and two front joints set its direction.
+// The camera looks above and behind the front midpoint. Until the truck loads, the preview uses
+// the camera's target as the truck's centre.
+// Once loaded, the front axle sits six inches behind that midpoint, with height set by the right front tyre.
+// Wheel travel starts at the body's vertical offset, less eight inches with a backdrop. Without one,
+// the unlock preview uses the origin and leaves the axes unturned.
 void InitializeCarSlotView(MinWorldSlot* slot_view, s32 model, CarUIModel* ui_model) {
     memset(slot_view, 0, sizeof(MinWorldSlot));
     slot_view->valid = 1;
@@ -591,7 +615,10 @@ void InitializeCarSlotView(MinWorldSlot* slot_view, s32 model, CarUIModel* ui_mo
 }
 
 
-// Positions the vehicle preview camera and viewport for the given yaw and pitch.
+// Frames the truck for selection. Fits the smaller angular span of the active position rectangle and
+// shifts the view to its centre after correcting for widescreen. Without that rectangle the camera uses
+// the default distance and no shift. A view taller than its corrected width triples the tilt.
+// The unlock camera instead orbits at the preset distance with a correction for rear ride height.
 void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
     if (gCarUITrackScene || mode == 0) {
         f32 d = dist;
@@ -650,7 +677,8 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
         } else {
             InitializeCarSlotView(&pose, bg, model);
         }
-        // Step pitch upward until the camera clears the terrain beneath it.
+        // Selection positions the camera once per update. Unused: the track view would raise the camera
+        // in steps until it cleared the ground or used all 400 attempts.
         Mat3 rx;
         for (int i = 0; i < 400; i++) {
             rx.SetRotX(pitch);
@@ -686,8 +714,8 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
     }
 }
 
-// Sets the view's defaults, runs LoadView(view) when view is given, loads "showtile.tex", creates two loaders and a
-// CarUIModel, then Activate. (The constructor calls it with view 0.)
+// Start an empty preview with 1.5 seconds on the camera clock. Load the floor tiles even for
+// selection, add two shared loaders, create the truck model and open the preview.
 void CarUIScreen::Init(const char* view) {
     shine = 0;
     floor_effect_phase = 0.0f;
@@ -716,8 +744,9 @@ void CarUIScreen::Init(const char* view) {
     Activate();
 }
 
-// Unused. The constructor passes a null view to Init and no carview.val ships. A named view would supply
-// camera_dist, camera_offset and four optional wheel hit and angle pairs. Missing file or view warnings are silent.
+// Unused: a named view in carview.val would set the camera distance and offset and could give
+// a contact reading and angle for each wheel. The menu requests no named view and never uses
+// those wheel settings. A missing file or view would leave the defaults alone. The US disc has no such file.
 void CarUIScreen::LoadView(const char* view) {
     const char* file = "carview.val";
     if (ResourceExists(file)) {
@@ -746,7 +775,8 @@ void CarUIScreen::LoadView(const char* view) {
     }
 }
 
-// Readies what the car views share (Activate calls it for the first view); nonzero environment_maps picks shwenv.tex.
+// Prepares reflections, wheels and sparks for the first preview after waiting for the shared files.
+// Unlocks use shwenv.tex for reflections. Selection uses cenvmap.tex. Both leave the track scene off.
 void LoadCarUIResources(int environment_maps) {
     WaitForResourceSet("hobbyset.res");
     WaitForResourceSet("part.res");
@@ -758,8 +788,8 @@ void LoadCarUIResources(int environment_maps) {
     InitUIStuntEmitters();
 }
 
-// Frees what LoadCarUIResources made (UI stunt emitters, wheel mods, env maps) and clears the texture remaps; the last
-// view's Deactivate calls it. Its ground and min world shutdown needs gCarUITrackScene, which is only ever set to 0.
+// Release the spark emitters, wheels and reflection maps when the last preview closes. Clear
+// the texture substitutions. Unused: the track view would also close the ground and miniature world.
 void FreeCarUIAssets(void) {
     if (gCarUITrackScene) {
         ShutdownGroundVis();
@@ -777,8 +807,8 @@ CarUIScreen::CarUIScreen(int m) {
     Init(0);
 }
 
-// MenuDoRollCall, SelectVehicleAndColor and DisplayCarUnlockScreen deactivate
-// each screen, release the model and texture and call DestroyLoader twice.
+// Closes the selection, roll call or unlock preview. Releases its model and floor texture and removes
+// two idle loaders from the shared pool. They need not be the two this preview created.
 CarUIScreen::~CarUIScreen(void) {
     Deactivate();
     delete model;
@@ -796,11 +826,12 @@ int CarUIScreen::ModelLoaded(void) { return model->loaded; }
 // Sets the preview's target color. A fresh load or a zero previous color skips the usual quarter-second fade.
 void CarUIScreen::SetAnim(u32 a) { anim = a; }
 
-// Stores vehicle flag 4 for particles and reflection fog. The main preview uses that fog only without a tint.
+// Enables or disables sparks and coloured fog. A silhouette hides that fog on the truck but keeps the sparks.
 void CarUIScreen::SetShine(u8 a) { shine = a; }
 
-// Asks the view for car name: drops a load in progress and sets pending; Update starts loading it 0.45 s later, or at
-// once when no car is loaded yet.
+// Ask for a truck by name and give up this preview's share of any unfinished load. If the preview
+// holds a truck's files, wait more than 0.45 seconds from the latest request. Otherwise loading
+// can start on the next update. Removing just the model for an unlock leaves the old files in use.
 void CarUIScreen::Load(const char* name) {
     if (loading[0]) {
         ReleaseLoader(loading);
@@ -815,14 +846,14 @@ void CarUIScreen::Load(const char* name) {
     }
 }
 
-// Opening the model widget leaves the preview as it is. The screen constructor already initialized it.
+// Runs but does nothing: opening the model window keeps the preview already prepared for the menu.
 void CarUIScreen::Reset(void) {}
 
-// The widget close hook leaves model and loader cleanup to the preview screen teardown.
+// Runs but does nothing: closing the model window leaves cleanup until the menu releases the preview.
 void CarUIScreen::Close(void) {}
 
-// Registers the view in gCarUIScreens (the first one runs LoadCarUIResources(mode)), loads its bg model in a track
-// scene or mode 0, and sets the starting pitch and yaw.
+// Registers the preview and sets the starting camera angles. The first preview prepares shared resources.
+// Selection loads cc_back.mod. Unlocks have no backdrop. The unused track view would load the sky instead.
 void CarUIScreen::Activate(void) {
     if (gCarUIViewCount == 0) {
         LoadCarUIResources(mode);
@@ -845,8 +876,8 @@ void CarUIScreen::Activate(void) {
     unkA4 = 0.059f;
 }
 
-// Unloads the model and bg, releases the loaded and loading loaders (and the min world in a track scene), clears
-// carName, loadName, loading and loaded, and calls FreeCarUIAssets when gCarUIViewCount drops to 0.
+// Releases the truck, backdrop and both current and incoming loads. Clears their names. The unused track
+// view would also release its miniature world. The last preview frees the shared effects.
 void CarUIScreen::Deactivate(void) {
     model->Unload();
     if (loaded[0]) {
@@ -872,9 +903,14 @@ void CarUIScreen::Deactivate(void) {
 }
 
 
-// Each frame for the view at x, y, w, h: loads "<carName>.car" 0.45 s after Load asked (at once when none is loaded)
-// and swaps the model in when ready; fades the model colour to anim over 0.25 s; view 0 adds spin particles for the
-// shining views; after 2 s the camera turns once every 15 s. dt is 0 while taking a screenshot.
+// Updates the preview in its window, even in the background. Starts the first load on the next update after a request.
+// While holding files, waits more than 0.45 seconds from the latest request. A failed start drops the
+// request. A later update swaps in the ready truck with the chosen paint, silhouette and shine settings.
+// With no change of truck pending or underway, a new paint choice blends from the current colour over
+// a quarter of a second. If the previous paint colour was set to zero, the new colour appears at once.
+// The first preview advances shared time and, once its model loads, sends sparks from all shining previews.
+// After half a second of updates the camera turns once every 15 seconds, even while waiting for a truck.
+// Unused: taking a screenshot would pause the preview clock. Load delays and paint use elapsed time separately.
 void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
     gCarUIFrameTime = dt;
     if (IsTakingScreenshot()) {
@@ -940,7 +976,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
         f32 box[6];
         GetModelBox(model->model, box);
         GetModelRadius(model->model);
-        // The box diagonal: the game computes it and drops the result (its user was stripped).
+        // Runs but does nothing: the game measures the diagonal of the box around the truck and discards the result.
         sqrt(Sq(box[1] - box[0]) + Sq(box[3] - box[2]) + Sq(box[5] - box[4]));
         sqrt(2.0);
         if (index == 0) {
@@ -977,9 +1013,9 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
     }
 }
 
-// Updates the env maps for cam at the car slot's frame.pos in mode 0 (else 0, 0, 0), sends the four "GC:" lines to the
-// silent DebugPrint once each (setting their flags), and asks for a full-screen viewport clear to colour 0, depth too.
-// (ModelWidget::PreDraw calls it.)
+// Prepare reflections before drawing the truck. Use the truck's centre for selection and the origin
+// for an unlock. Redraw the shared reflection on alternate calls, leaving out nearby objects.
+// Ask to clear the whole screen to transparent black and clear its depth too.
 void CarUIScreen::PreDraw(void) {
     ValVec3 t;
     t.x = 0.0f;
@@ -1018,9 +1054,9 @@ void CarUIScreen::PreDraw(void) {
 
 
 
-// Draws the model's shadow four times, once for each light direction: (0, 1, 0), then (0.7, -0.7, 0), (0, -0.7, 0.7)
-// and (-0.7, -0.7, 0), each turned by the camera's heading with the camera's tilt removed. A pass is drawn only when
-// BeginShadowAlphaDraw succeeds and the model is loaded, and EndShadowAlphaDraw ends each pass that began.
+// Casts the unlock truck's shadow in four directions relative to the camera heading, ignoring tilt.
+// Uses straight up, then (0.7, -0.7, 0), (0, -0.7, 0.7) and (-0.7, -0.7, 0).
+// All four shadow passes start and finish even while waiting for the model. Only a loaded truck casts shadows.
 void CarUIScreen::DrawLights(void) {
     Vec dirs[3] = {{0.7f, -0.7f, 0.0f}, {0.0f, -0.7f, 0.7f}, {-0.7f, -0.7f, 0.0f}};
     ValMatrix f;
@@ -1063,7 +1099,7 @@ void CarUIScreen::DrawLights(void) {
     }
 }
 
-// Writes one position and vertex color into the preview floor mesh.
+// Sets a floor point's position and colour and scales its horizontal coordinates by 1.333 for the tile pattern.
 static inline void SetFloorVertex(TVtx* dst, f32 x, f32 y, f32 z, u32 color) {
     dst->pos.x = x;
     dst->pos.y = y;
@@ -1072,9 +1108,10 @@ static inline void SetFloorVertex(TVtx* dst, f32 x, f32 y, f32 z, u32 color) {
     dst->v = 1.333f * z;
     dst->color = color;
 }
-// Draws the showroom floor (Draw, mode 1): fills the screen white, draws the model's reflection through a camera
-// mirrored in y, washes it with translucent white, then draws a 150-segment disc of tex at the wheel bottoms that fades
-// out toward its edge.
+// Makes the unlock floor reflective. Starts with white and uses a vertically mirrored camera to draw
+// the loaded truck. A shining truck also reflects its coloured fog and sparks. Restores the camera
+// and overlays translucent white. The 150-segment disc of showtile.tex sits at the bottom of the left
+// front tyre, or at height zero while loading. The pattern fades to transparent over the outer half.
 void CarUIScreen::DrawFloor(f32 a, u32 color) {
     FillScreen(-1);
     ValMatrix saved = *GetCameraMatrix();
@@ -1163,14 +1200,17 @@ struct ColorState {
     u8 alpha;   // offset 0x10
 };
 
-// Draws the car view: poses the model in its slot, sets the camera and lights (brighter ambient in mode 1), then the
-// floor (mode 1), background, ground, the shadow (mode 0; four, one per light direction, in mode 1), the model (black
-// fog when tinted, stunt fog when shining), the second background layer and the particles.
+// Draws the selection or unlock preview and restores the previous camera. Sets the lighting and poses
+// the loaded truck. Selection draws the backdrop behind the truck and uses one shadow pass. Unlocks use
+// brighter ambient light, draw the reflective floor first and use four shadow directions.
+// Black fog makes a locked truck a silhouette and takes priority over the changing fog on a shining truck.
+// Restores the fog before drawing the foreground of the backdrop, then draws sparks if shine is on.
 void CarUIScreen::Draw(void) {
     ValMatrix saved;
     saved = *GetCameraMatrix();
     MinWorldSlot p;
-    // Sample truck pose (live track scene or garage slot), configure camera, lighting, and floor reflection.
+    // The menu positions the truck using the backdrop or puts it at the origin. Unused: the track view
+    // would use the miniature world's truck position and keep each wheel at least twelve inches down.
     if (gCarUITrackScene) {
         GetMinWorldSlot(index, &p);
         for (int i = 0; i < 4; i++) {
@@ -1198,7 +1238,7 @@ void CarUIScreen::Draw(void) {
     if (model->loaded) {
         model->SetPose(&p.frame, p.wheelY, &p.spin.x);
     }
-    // Track scenes draw the whole background and terrain. Other screens start with the first layer.
+    // Unused: the track view would draw sky and terrain. Unlocks draw the floor without a backdrop.
     if (mode == 1) {
         DrawFloor(refl, reflColor);
     }
@@ -1263,11 +1303,11 @@ void CarUIScreen::Draw(void) {
 // Declines every key offered to the model widget so the window can try other controls.
 int CarUIScreen::HandleKey(void) { return 0; }
 
-// Marks the position control active so a track scene or mode 0 preview can frame the car within its rectangle.
+// Lets the selection camera frame the truck inside the position control's rectangle.
 void CarUIState::Enter(void) { active = 1; }
 
 // Stops the camera from using the position control's bounds when the window closes.
 void CarUIState::Exit(void) { active = 0; }
 
-// Draws nothing in the position control. Its rectangle guides the camera and the model widget draws the car.
+// Runs but does nothing: this rectangle guides the camera. A separate part of the window draws the truck.
 void CarUIState::Draw(void) {}

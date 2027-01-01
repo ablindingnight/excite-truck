@@ -1,7 +1,8 @@
 #ifndef GAME_UIAPI_H
 #define GAME_UIAPI_H
-// Widget and layout types, dialog, group and sound functions for uiapi.cpp.
-// autolyt.cpp handles layouts. PollFrontEndSelectionMenu is a stub in popwarn.cpp.
+// Menu layouts, controls, dialog answers, groups and sounds. autolyt.cpp loads the layouts. Unused: it
+// would build a plain layout from a menu's list of choices. In the garage the truck selection check keeps
+// waiting for input.
 
 struct gArtSet;
 // uiapi.cpp's functions that other files call, as it defines them.
@@ -119,9 +120,10 @@ void UpdateUIFrameTime(void);
 void UIPlayTransitionIn(const char* filename);
 void UIPlayTransitionOut(const char* filename);
 s32 UIGroupIsVisible(s32 group);
-// The UI group hidden while an OK or yes/no box shows (not the box's own group). Layouts also use group 0x1F
-// for their own things: evpath's cup and event screens and garage's unlock reveal keep their button prompts
-// there and say kUIGroupPrompts; setmenu's rivals option stays 0x1F.
+// OK and Yes/No boxes ask the window underneath to hide this group. Cup and event menus and the truck
+// unlock screen use it for button prompts.
+// Unused: The old Display and Audio menus would try to hide this group with rivals disabled.
+// Neither layout puts any controls in the group.
 enum UIGroupId {
     kUIGroupBehindPopup = 0x1F,
     kUIGroupPrompts = 0x1F  // the same group, named for what layouts keep in it: Back, Continue and Records prompts

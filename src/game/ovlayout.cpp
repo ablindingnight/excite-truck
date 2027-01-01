@@ -1,10 +1,16 @@
-// Overlay layouts: the .val-driven 2D layout sets used by every HUD/overlay -
-// text, art and gart (gArt picture or box) elements and gart sets, their tabular save format for the in-game
-// overlay editor ("OVEdit"), element lookup and the drawing helpers built on them.
-// Talks to: gart, dashhelper, locale, mrender, file; used by betarace, racing, escape, awards and more.
-// LoadOverlayLayout returns NULL for a layout without a table.
-// DrawTextElemDefault uses the default text if the item exists.
-// DrawLayoutArtPart needs both the item and its named art set.
+// Race displays, pause screens and replay prompts use layouts that position text and pictures over the game.
+// A layout file gives each item a name and a place on a 640 by 480 page. The racing display uses a different
+// file for two players. Replay loads a separate layout and can shift the prompts without moving the title.
+// Loading returns no layout if the table is missing. Within each kind of item the first matching name wins,
+// ignoring case. A label can supply default words. Drawing a picture by name needs both its rectangle
+// and the named art set. Other pictures use a section of a texture supplied by the screen.
+// The page starts at the top left. Drawing measures from the centre and counts upwards. On a wide screen
+// some items move towards the sides. The position of an item and the alignment of its text are separate.
+// Tutorial help pages can add drawings while play is paused. The game draws the page's boxes first,
+// then pictures and finally text. All these pages use the same layout.
+// The game also prepares editing handles when it loads a layout. Unused: the editor would let a user
+// move and resize items and ask to save the layout. The controls never switch editing on.
+// Talks to: racing, betarace, escape, replay, tutorial, popup, awards, dashhelper, gart, mrender, valtable.
 #include "game/mem.h"
 #include <stdlib.h>
 #include <stdio.h>
@@ -152,14 +158,14 @@ int CountNamedChildren(ValueTable* table, const char* name) {
 extern const f32 kLayoutLeftLimit;
 extern const f32 kLayoutWideOffset;
 
-// Two spaces: layout units (640x480, origin top-left, y down: the .val files) and centred units (origin at the
-// screen centre, y up). OverlayToScreenX/Y go from layout to centred units; CenteredToLayoutX/Y go the other way,
-// for old centred files.
-// elem_just is an element's elemJust, not the text just flags: 1 right-anchored, 2 left-anchored, 3 and 4 not
-// moved, 0 picks by position; bit 0x20 scales the width (ScaleOverlayWidth).
-// Gives x - 320 + gOverlayOffsetX. On a widescreen or letterbox display it also subtracts kLayoutWideOffset for
-// elem_just 2 and adds it for elem_just 1 (bit 0x20 ignored); elem_just 0 picks 2 when x - 320 is below
-// kLayoutLeftLimit, 1 when above 180.
+// On a 640 by 480 page, the centre is 320 units from the left and 240 from the top. Subtract 320
+// from the page's horizontal position to measure rightwards from the centre. For height above the
+// centre, take 240 minus the distance from the top. Apply the drawing offsets last.
+// On a wide screen, shift items anchored to the left or right 106 layout units towards that side.
+// For automatic placement, use the distance from the left edge before the shift. Move left below
+// 140 units and right above 500. Leave the region from 140 through 500 and other fixed positions alone.
+// The width option leaves explicit anchors intact but prevents automatic placement from picking a side.
+// Text alignment is independent of placement. Unused: letterbox would use the same shifts.
 f32 OverlayToScreenX(f32 x, int elem_just) {
     x -= 320.0f;
     if (IsWidescreen() || IsLetterbox()) {
@@ -191,7 +197,8 @@ extern const f32 kLayoutLeftLimit = -180.0f;
 extern const f32 kLayoutWideOffset = 106.0f;
 
 
-// With bit 0x20 of elem_just, divides the width by the widescreen scale.
+// Divide the width by the widescreen scale when requested. The crash flash sets its own width
+// before drawing a solid rectangle, so this calculation does not widen the flash a second time.
 f32 ScaleOverlayWidth(f32 width, u32 elem_just) {
     if (elem_just & 0x20) {
         width /= gWidescreenScale;
@@ -202,10 +209,10 @@ f32 ScaleOverlayWidth(f32 width, u32 elem_just) {
 // Subtracts layout Y from 240 and adds the current vertical drawing offset.
 f32 OverlayToScreenY(f32 y) { return 240.0f - y + gOverlayOffsetY; }
 
-// Unused centered layout import. Adds 320 to convert X from a screen-centered origin.
+// Unused: would add 320 layout units to convert an old horizontal position measured from the centre.
 f32 CenteredToLayoutX(f32 x) { return x + 320.0f; }
 
-// Unused centered layout import. Subtracts Y from 240 to change upward coordinates to downward ones.
+// Unused: would subtract an old upward position from 240 to count down from the top of the page.
 f32 CenteredToLayoutY(f32 y) { return 240.0f - y; }
 
 // Reads the key's value as a number, or as "a/b" a fraction.
@@ -218,8 +225,9 @@ f32 ParseFraction(ValueNode* node, const char* key) {
     return atof(text);
 }
 
-// Reads an element's name, x, y and elem_just. When gLayoutFileCentered is set (a layout file with no info, or info
-// version below 1), x and y are converted from centered layout units: x + 320, 240 - y.
+// Read the name, position and horizontal placement. Unused: for a file without an information
+// section or with a version below one, the game would convert positions measured from the centre
+// to distances from the top left.
 void ParseElementPosition(ElemBase* elem, ValueNode* node) {
     elem->name = node->GetValue("name");
     elem->pos.x = node->GetFloat("x");
@@ -275,8 +283,8 @@ void GartSet::Parse(ValueNode* node) {
     handle = gArtGet(resource);
 }
 
-// One row of the tabular text layout: element i of the list. LocaleUnXlator would panic in this build, but no layout
-// save gets a file (Layout::Save), so this never runs.
+// Unused: would prepare a row of text settings. Converting the default words back to a language key
+// would stop the game before the row could be written.
 static inline void WriteElemLine(SimpleArray<TextElem>* elements, int i, char* text_buf, char* just, int file) {
     TextElem* elem = &elements->data[i];
     const char* default_text = LocaleUnXlator(text_buf, elem->defText);
@@ -285,7 +293,7 @@ static inline void WriteElemLine(SimpleArray<TextElem>* elements, int i, char* t
                elem->color, elem->scale, just_names, elem->name, default_text);
 }
 
-// Writes the text elements as a "tabular text" table.
+// Unused: would start a table of text settings and try to write one row per label.
 void WriteTabularTextLayout(SimpleArray<TextElem>* elements, int file) {
     char text_buf[0x130];
     char just[0x40];
@@ -298,7 +306,7 @@ void WriteTabularTextLayout(SimpleArray<TextElem>* elements, int file) {
     FilePrintf(file, "end\r\n");
 }
 
-// Writes the art elements as a "tabular art" table.
+// Unused: would write each picture's position, size, texture coordinates, placement and name.
 void WriteArtElementTable(SimpleArray<ArtElem>* elements, int file) {
     int i;
     FilePrintf(file, "tabular art\r\n");
@@ -311,7 +319,7 @@ void WriteArtElementTable(SimpleArray<ArtElem>* elements, int file) {
     FilePrintf(file, "end\r\n");
 }
 
-// Writes the gart elements as a "tabular gart" table.
+// Unused: would write the position, size, colour, placement and name of each picture box.
 void WriteGartTable(SimpleArray<GartElem>* elements, int file) {
     int i;
     FilePrintf(file, "tabular gart\r\n");
@@ -324,7 +332,7 @@ void WriteGartTable(SimpleArray<GartElem>* elements, int file) {
     FilePrintf(file, "end\r\n");
 }
 
-// Writes the gart sets as a "tabular gart_set" table.
+// Unused: would list the resource file and layout name for each art set.
 void WriteGartSetTable(SimpleArray<GartSet>* elements, int file) {
     int i;
     FilePrintf(file, "tabular gart_set\r\n");
@@ -341,8 +349,8 @@ f32 RemapRange(f32 a, f32 b, f32 c, f32 d, f32 x) {
     return Lerp(c, d, InvLerp(a, b, x));
 }
 
-// Turns a viewport-relative point into a point of the 640 by 480 layout: x spans the viewport width, y spans a 4 by 3
-// box centered vertically in the viewport (not clamped).
+// Unused: would map the pointer to the 640 by 480 page using a vertically centred 4:3 area as wide
+// as the view. Points outside that area would stay outside the page.
 ValPoint ScreenToLayoutPoint(const CursorState* screen_point) {
     f32 x = RemapRange(0.0f, GetViewportWidth(), 0.0f, 640.0f, screen_point->x);
     f32 top = GetViewportHeight() / 2 - 0.75f * GetViewportWidth() / 2.0f;
@@ -453,7 +461,7 @@ class ResizeHandler : public EditHandler {
 public:
     // Unused editor color for the resize handle on art and gart elements. Returns 0xFF0000FF.
     virtual u32 Color(void) { return 0xFF0000FF; }
-    // Moves the art position by the drag delta and subtracts the same delta from width and height.
+    // Unused: dragging the upper left corner would move it while keeping the lower right corner in place.
     virtual void Drag(const V2* drag_delta, ElemBase* target) {
         ArtElem* art_elem = (ArtElem*)target;
         art_elem->pos.x += drag_delta->x;
@@ -469,7 +477,7 @@ class ScaleHandler : public EditHandler {
 public:
     // Unused editor color for the text scale handle. Returns 0xFFC0D9D9.
     virtual u32 Color(void) { return 0xFFC0D9D9; }
-    // Adds 0.01 times the horizontal drag to the text scale and clamps the result to 0.05 through 5.
+    // Unused: dragging right would add 0.01 to the text scale per layout unit. The limits are 0.05 and 5.
     virtual void Drag(const V2* drag_delta, ElemBase* target) {
         TextElem* text_elem = (TextElem*)target;
         f32 scale = text_elem->scale + 0.01f * drag_delta->x;
@@ -480,9 +488,9 @@ public:
     virtual const char* Label(void) { return kLayoutScale; }
 };
 
-// Colour handle: each click picks the next of four bytes of the element's u32 colour, and dragging edits it.
-// Colours are ARGB and the Wii is big-endian, so byte 0 is alpha: the labels (Blue, Green, Red, Alpha, an order
-// that would fit a little-endian machine) are not the bytes edited, which are alpha, red, green and blue.
+// Unused: a click would advance to the next colour label. On Wii, dragging under Blue would change
+// opacity, Green would change red, Red would change green and Alpha would change blue.
+// Text labels share one selection and picture boxes share another.
 template <typename T>
 class ChannelHandler : public EditHandler {
 public:
@@ -497,7 +505,8 @@ public:
     }
     // Unused editor hover color. Clears the high bit of each of the three low bytes of the channel color.
     virtual u32 HoverColor(void) { return Color() & 0xFF7F7F7F; }
-    // Adds horizontal drag to the selected color byte and clamps it to 0 through 255.
+    // Unused: each unit dragged right would add one to the selected colour or opacity level.
+    // Dragging left would subtract one per unit. The level would stay between 0 and 255.
     virtual void Drag(const V2* drag_delta, ElemBase* target) {
         u8* channel = (u8*)&((T*)target)->color + idx;
         f32 dx = drag_delta->x;
@@ -530,8 +539,8 @@ struct EditContext {
         active = 0;
         rects = r;
     }
-    // Layout::Edit takes the first hit in list order. Each rectangle with a
-    // handler is relative to its target, or to the origin if it has none.
+    // Unused: would return the first handle under the pointer in list order. The top and left edges count.
+    // Positions are relative to the item, or to the page origin for Save.
     EditRect* HitTest(const ValPoint& point) {
         ElemBase none;
         int i;
@@ -608,8 +617,8 @@ T* FindIn(const char* name, DynamicSimpleArray<T>* a) {
 namespace {
 class Layout : public ILayout {
 public:
-    // LoadOverlayLayout builds the elements and edit rectangles if the table
-    // loads. It tries to register the layout with the editor either way.
+    // Load the layout table and, on success, its text, pictures, art sets and editing handles.
+    // Even a failed load tries to join the editor list before the game discards the empty layout.
     Layout(const char* name) : cmd(this) {
         arts = 0;
         texts = 0;
@@ -645,8 +654,8 @@ public:
         GartSet* gart_set = FindIn(name, sets);
         return gart_set ? gart_set->handle : 0;
     }
-    // Unused editor save. Would replace the extension with .txt. No writable file system handles these names,
-    // so creation fails before the text writer can call LocaleUnXlator and panic.
+    // Unused: would change the layout's extension to .txt and try to create a file. The game cannot
+    // create a file at that location, so saving would stop before converting any text.
     virtual void Save(void) {
         int file;
         char* base;
@@ -673,11 +682,14 @@ public:
         DrawFormattedString(0.6f, -1, 9, OverlayToScreenX(elem->pos.x, 4), OverlayToScreenY(elem->pos.y - 15.0f),
                             "%.0f, %.0f (%.0f, %.0f)", elem->pos.x, elem->pos.y, elem->w, elem->h);
     }
-    // Unused layout editor switch. Inverts the edit flag without changing the active handle.
+    // Unused: would switch editing on or off for this layout, keeping the same active handle
+    // and leaving the layout unchanged.
     virtual void ToggleEdit(void) { editing = !editing; }
     // Unused terrain dashboard query. A clear edit flag lets the dashboard poll its own cursor.
     virtual int IsEditing(void) { return editing; }
-    // In layout edit mode, draws every gart element at alpha 0x70 in its own colour, 0xC0 white when hovered.
+    // Unused: would show picture boxes in their own colours at 112 out of 255 opacity.
+    // Pointing at a box's handle would turn that box white at 192 out of 255 opacity.
+    // Editing a box would show its position and size.
     inline void DrawGartEditor(void) {
         u32 col;
         EditContext* edit_context;
@@ -700,7 +712,8 @@ public:
             }
         }
     }
-    // Renders editable Art elements in layout edit mode.
+    // Unused: would mark texture areas with white rectangles. Pointing at a handle would make
+    // its rectangle more opaque. Editing an area would show its position and size.
     inline void DrawArtEditor(void) {
         ArtElem* elem;
         EditContext* edit_context;
@@ -719,7 +732,8 @@ public:
             }
         }
     }
-    // Unused in this build. Draws edit rectangles except those sharing the active handle's non-null target.
+    // Unused: would draw handles except those on the item being edited. Pointing to a handle would
+    // show its label and the item's name. The Save label would remain visible.
     inline void DrawRectangleEditor(void) {
         const char* label;
         EditRect* edit_rect;
@@ -763,8 +777,8 @@ public:
             }
         }
     }
-    // Called during HUD/dash draws (betarace, crashmode, garagetweak, tedash, tunedash).
-    // While editing, it handles clicks and drags and draws the layout tools.
+    // Runs but does nothing: the racing display and the single-player crash gauge check for editing,
+    // but editing stays off. The editor would otherwise process clicks and drags and draw its tools.
     virtual void Edit(void) {
         EditContext* edit_context;
         if (editing) {
@@ -831,7 +845,7 @@ public:
 }  // namespace
 
 
-// Adds the layout to the editor's list; too many is only reported.
+// Keep the layout on the editor list if there is room. A full list of 40 leaves the new layout unlisted.
 void Layout::AddEditor(void) {
     if (gEditorLayouts.HasRoom()) {
         gEditorLayouts.Push(this);
@@ -840,7 +854,7 @@ void Layout::AddEditor(void) {
     }
 }
 
-// Removes the layout from the editor's list.
+// Remove the layout from the editor list if it was added.
 void Layout::RemoveFromContainer(void) {
     int i = gEditorLayouts.Find(this);
     if (i >= 0) {
@@ -884,9 +898,9 @@ ChannelHandler<TextElem> gTextChannelHandler;
 ChannelHandler<GartElem> gGartChannelHandler;
 FixedSimpleArray<Layout*, 40> gEditorLayouts;
 
-// Makes the overlay editor's handle rects and edit context: Move and Resize handles for each art element; Move, Scale
-// and colour channel handles for each text; Move, Resize and channel handles for each gart; and last the 40 x 15
-// "Save" button (cmd) at 0, 0.
+// Prepare editing handles even though editing stays off. Pictures get Move and Resize, text gets Move,
+// Scale and a colour selector, and picture boxes get Move, Resize and a colour selector.
+// The Save button comes last and covers 40 by 15 layout units at the top left.
 void Layout::BuildEditRects(void) {
     EditRect* edit_rect;
     int art_rect_count = arts->count * 2;
@@ -952,7 +966,7 @@ SaveButton::SaveButton(Layout* layout) { owner = layout; }
 // Adds no setup before the concrete layout initializes its Save button and element arrays.
 ILayout::ILayout(void) {}
 
-// Unused editor click. Asks the owning layout to save, with output conditional on opening the file.
+// Unused: a click would ask this layout to save. The game cannot create the output file.
 inline void SaveButton::Click(void) { owner->Save(); }
 
 struct TextCmd {
@@ -980,7 +994,7 @@ namespace {
 class OverlayCmd : public IOverlayCmd {
 public:
     OverlayCmd(ILayout* l, ValueNode* n);
-    // ChallengeBase::Unload frees the command lists here. The page borrows its layout.
+    // Free the page's lists of text, pictures and boxes. Tutorial has already released the shared layout.
     virtual ~OverlayCmd(void) {
         SafeDelete(boxes);
         SafeDelete(garts);
@@ -1058,9 +1072,8 @@ static inline DynamicSimpleArray<T>* ReadCommandArray(ValueNode* node, const cha
 }
 
 
-// Keeps the layout without owning it and reads the node's "text_cmd", "gart_cmd" and "box_cmd" children into
-// the texts, garts and boxes lists. CreateOverlayLayoutCmd makes one of these. ownsLayout is only ever set to 0,
-// so the destructor never deletes the layout.
+// Prepare a Tutorial help page's drawing instructions. Keep separate lists for text, pictures and boxes.
+// Pages share the Tutorial layout, so discarding the instructions does not delete that layout.
 inline OverlayCmd::OverlayCmd(ILayout* source_layout, ValueNode* node) {
     ownsLayout = 0;
     layout = source_layout;
@@ -1095,8 +1108,8 @@ void DrawOverlayQuad(f32 x, f32 y, f32 w, f32 h, u32 color, s32 tex, int just, f
     EndTexturedDraw();
 }
 
-// Measures text at the element's scale, skipping a leading 0x01 control
-// byte and returning 0 when item is null.
+// Measure the words at the label's scale, ignoring a leading control byte with value one.
+// Return zero width for a missing label.
 f32 GetTextElemWidth(const TextElem* item, const char* text) {
     if (item) {
         if ((u8)*text == 1) {
@@ -1142,8 +1155,8 @@ void DrawColoredTextElementf(TextElem* text_elem, const char* fmt, ...) {
     }
 }
 
-// Finds the text element called name in the layout, formats the text like printf and draws it with DrawElement;
-// does nothing if there is none. Panics when the result is 0x200 characters or longer.
+// Find a label by name and draw the formatted words in its place. Skip a missing label.
+// The game stops if the formatted text reaches 512 bytes. It checks the length after formatting.
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...) {
     TextElem* text_elem = layout->Find(name);
     if (text_elem) {
@@ -1244,8 +1257,8 @@ static inline V2 MakeLayoutPoint(f32 x, f32 y) {
 }
 
 
-// Formats the text like printf (panicking at 0x200 characters or more), blends this element toward item by t (position,
-// scale and colour; the rest comes from this element) and draws the text with that element through DrawTextElementf.
+// Format the words and draw them as the label moves, changes size and changes colour towards the target.
+// Keep the first label's alignment and placement rules. The length check stops the game at 512 bytes.
 void TextElem::DrawBlendedElement(const TextElem* item, f32 t, const char* fmt, ...) const {
     va_list args;
     char buf[0x200];
@@ -1257,8 +1270,9 @@ void TextElem::DrawBlendedElement(const TextElem* item, f32 t, const char* fmt, 
     DrawTextElementf(&blended_elem, "%s", buf);
 }
 
-// Like DrawBlendedElement, but draws the blended element through DrawColoredTextElementf (the big text font, drawn
-// at once). The text is printf style and panics at 0x200 characters or more.
+// Format and draw large coloured text, blending the position, scale and colour towards the second
+// label while keeping the first label's alignment and placement rules. The game stops if the
+// formatted text reaches 512 bytes.
 void TextElem::DrawBlendedColoredElement(const TextElem* item, f32 t, const char* fmt, ...) const {
     va_list args;
     char buf[0x200];
@@ -1324,7 +1338,8 @@ void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, 
     DrawArcSegment(color, segs, tex, OverlayToScreenX(x, 0), OverlayToScreenY(y), w, h, start, step, u0, v0, u1, v1);
 }
 
-// Unused terrain editor helper. Draws a box at the screen position with adjusted width and original height.
+// Unused: the terrain tools would draw a box in the supplied colour using the standard box art.
+// The width would follow the layout's widescreen setting and the height would stay unchanged.
 void GartElem::DrawBox(u32 boxColor) const {
     f32 width = ScaleOverlayWidth(w, elemJust);
     DrawNiceBox(boxColor, OverlayToScreenX(pos.x, elemJust), OverlayToScreenY(pos.y), width, h);
@@ -1353,7 +1368,9 @@ void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, int just) {
     }
 }
 
-// Saves both overlay offsets for the destructor and adds dx and dy to the current offsets.
+// Add horizontal and vertical shifts to the current drawing position, then restore both offsets
+// when the shift ends. Replay slides the button symbols and labels sideways together, leaving
+// the title in place.
 LayoutOffset::LayoutOffset(f32 dx, f32 dy) {
     ox = gOverlayOffsetX;
     oy = gOverlayOffsetY;
@@ -1367,24 +1384,24 @@ LayoutOffset::~LayoutOffset(void) {
     gOverlayOffsetY = oy;
 }
 
-// Unused game mode 22 draw hook. Draws no layout or editor controls.
+// Unused: the editor screen would draw nothing.
 void OvEditModeDraw(void) {}
 
-// Unused game mode 22 key hook. Returns zero so the key would remain unhandled.
+// Unused: the editor screen would leave the key unhandled.
 int OvEditModeKey(int key) { return 0; }
 
-// Unused game mode 22 update hook. It does not poll the layout editor cursor.
+// Unused: the editor screen would ignore pointer input.
 void OvEditModeUpdate(void) {}
 
-// Unused game mode 22 entry hook. It does not enable editing on any layout.
+// Unused: entering the editor screen would do nothing, so editing would stay off.
 void OvEditModeEnter(void) {}
 
-// Unused game mode 22 exit hook. Leaves layouts untouched and performs no save.
+// Unused: leaving the editor screen would neither change nor save any layout.
 void OvEditModeLeave(void) {}
 
-// Draws the commands against the layout (nothing without one): each box_cmd as an overlay box in its colour with its
-// art set (when the box and the set are both found), then each gart_cmd (art set art, part idx, at elem), then each
-// text_cmd's text at its elem.
+// Draw a Tutorial page's boxes first, then its pictures by number and finally its words. Skip the page
+// without a layout. Skip a box or picture if its rectangle or art set is missing, and skip text with
+// no matching label.
 inline void OverlayCmd::Draw(void) {
     BoxCmd* c;
     int i;

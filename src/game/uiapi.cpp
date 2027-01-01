@@ -1,7 +1,17 @@
-// UI API layer: UIBegin/UIEnd (UIBeginMode, UIEndMode), the widget factory, the mapped dialogs (OpenMappedWindow,
-// UIDoMappedDialog), the group helpers (UIShowGroup/UIHideGroup/UIMoveGroup), the OK and yes/no boxes, the UI sounds
-// and the menu-state glue on the active window (UIGetMenuIndex). Talks to: widgetwin, widgets, uitable, bink, keybd,
-// joy; called by menus.
+// Menus and message boxes turn screen layouts into pictures, text and controls the player can use.
+// Each menu supplies the words, values and actions that go with names in its layout. The same system
+// runs the main menu, truck selection, records, options and save prompts.
+// At startup the game loads the menu artwork, fonts and sounds. It releases them before loading a race
+// and sets them up again on return to the menus. Retry, Restart and replay skip this menu setup.
+// Unused: a lighter setup would skip the main menu resource pack and load just two of the arrow images.
+// Opening a dialog clears queued input. The window runs until it gets a result or the game calls
+// for an abort. A menu can supply its own check each frame to end the dialog without a button press.
+// Afterwards the game restores the previous dialog's check and remembers which layout just closed.
+// The next menu startup resets that history.
+// OK and Yes/No boxes ask the window underneath to hide one group of controls, if present,
+// then show that group on return. In a Yes/No box, Left moves the selection to Yes and Right
+// moves it to No. Neither confirms the choice. Back answers No.
+// Talks to: app, gamedo, widgetwin, window, widgets, autolyt, uianime, keybd, eventq, garage, uioptions, mcstatus.
 // Adapted from upstream (github.com/orangedude27/excite-truck, CC0).
 #include "game/namedcam.h"
 #include "game/bink.h"
@@ -74,7 +84,7 @@ class Window;
 
 gArtSet* GetUIArrowImage(int dir, int set);
 s32 StartsWithDollar(u8* text);
-// The layout of the last mapped dialog that closed (UIDoMappedDialog); UIBegin sets it back to "__first".
+// Name of the last dialog layout to close. Menu startup marks the next layout as the first.
 char gLastLayoutName[100] = "__OOPS_NO_LAST_LAYOUT__";
 // Layout names that are copied and compared: the first layout and the "no layout" name.
 char* gFirstLayoutName = "__first";
@@ -91,7 +101,8 @@ gArtSet* UIGetArrowImage(int dir, int set) {
 
 extern gArtSet* gBlinkerLeftArt;
 extern gArtSet* gBlinkerRightArt;
-// The full-mode blinker art (blinkerlt2.art, blinkerrt2.art; 0 = left, else right); not loaded in lite mode.
+// Return the left blinking arrow for side zero and the right arrow for any other side.
+// Versus uses both at roll call. Unused: the lighter setup would skip both pieces of roll call artwork.
 gArtSet* GetBlinkerArt(s32 side) {
     return side == 0 ? gBlinkerLeftArt : gBlinkerRightArt;
 }
@@ -122,7 +133,8 @@ struct UISoundSlot {
     const char* bank;
     // 0.8, or 0.48 for a_error and a_popup; times the effects volume at each play.
     float volume;
-    // Four copies of the sound; plays take them in turn (one counter for all slots).
+    // Keep four copies of each sound so plays can overlap. All menu sounds share one count
+    // that chooses which copy plays next.
     GameSound* voices[4];
 };
 extern UISoundSlot gUISounds[8];
@@ -145,8 +157,9 @@ static inline void SetSound(UISoundSlot* slot, const char* bank, float volume) {
     memset(slot->voices, 0, sizeof(slot->voices));
 }
 
-// UIBegin: mode 0 = lite (only the two lite arrows), 1 = the a_*.sfx sounds, else mostly the rd_*.sfx ones.
-// UIBegin, the only caller, passes 1.
+// Set up the music player, menu text, arrows, windows and button sounds. The game always uses
+// the full setup with the standard menu sounds. Unused: other setups would change the sound list.
+// The lighter setup would also skip the menu font and load just the left and right arrows.
 void UIBeginMode(int mode) {
     bool lite;
     int i;
@@ -267,7 +280,7 @@ void UIBeginMode(int mode) {
     SetUIActive(1);
 }
 
-// UIEnd: tears down what UIBegin set up (mode 0 = lite: only the two lite arrows were loaded).
+// Close the menu system. Release its sounds, lists, windows, styles, arrows and text, then the movie memory.
 void UIEndMode(int mode) {
     int j;
     bool lite;
@@ -326,7 +339,8 @@ void UIBegin(void) { UIBeginMode(1); }
 // Ends the full UI (UIEndMode 1); SetupGameDo, before a race loads, and AppShutdown call it.
 void UIEnd(void) { UIEndMode(1); }
 
-// True while gUIMode is 0 (lite): only before the first UIBegin, as every begin uses mode 1. Tested per frame.
+// Check whether the menus use the lighter setup. The answer is yes before the first menu startup.
+// Starting the full menus changes the answer to no, and closing them leaves it at no.
 int UIIsLite(void) { return gUIMode == 0; }
 
 // Caps the UI step at a quarter second. HOME sets the step to zero
@@ -343,8 +357,8 @@ void UpdateUIFrameTime(void) {
     gUILastFrameTime = now;
 }
 
-// The update of a mapped dialog's window: calls the gUIDialogPoll callback when set, with result starting at -2, and
-// when it returns non-zero sets the widget window's result to the value it stored.
+// Each frame, ask the menu whether to close the dialog. If the menu says yes without choosing
+// a result, the window takes that as OK (Yes for a question). A race abort can still cancel the dialog.
 void PollMappedDialog(Window*) {
     s32 result;
     s32 (*cb)(s32 *);
@@ -377,8 +391,8 @@ public:
     int style;         // 0x8
 };
 
-// make_image's drawers: "stp" sprite tables and "cvs" canvases. They never draw: DrawFrame is a slot of its own
-// that nothing calls, and their Draw slots are UIImage's empty ones.
+// Unused: stamp and canvas button pictures would have their own frame drawing routines.
+// The ordinary picture draw would do nothing for either kind.
 class StpImage : public UIImage {
 public:
     // Unused: no .stp file ships and no layout names one, so make_image never builds this. Loads the named stamp.
@@ -393,8 +407,8 @@ public:
 
 class CvsImage : public UIImage {
 public:
-    // Divides the canvas height by the frame count. A missing resource
-    // leaves the count intact but clears the canvas and frame height.
+    // Unused: would divide the canvas height by the frame count. A missing resource would leave the count
+    // intact but clear the canvas and frame height.
     CvsImage(char* name, s32 frames) {
         gxCanvas* c;
         if (ResourceExists(name)) {
@@ -419,8 +433,8 @@ public:
     s32 frameCount;   // 0xC
 };
 
-// Makes the image for the extension of path (compared ignoring case): "stp" StpImage, "cvs" CvsImage (with frames),
-// "img" ImgImage (width, height), "art" ArtImage; any other extension panics.
+// Unused: would choose a picture for an image radio button or tab by the last extension, ignoring case.
+// It would accept stp, cvs, img and art and stop the game for an unknown extension.
 UIImage* make_image(char *path, s32 frames, s32 width, s32 height) {
     char *name = strrchr(path, 0x2e);
     static char canvasSuffix[] = "cvs";
@@ -457,8 +471,8 @@ float IntBitsToFloat(s32 bits) {
     return value;
 }
 
-// Walks the MenuItem array at entry up to its UIMAP_END item and returns the first item of the given type whose name
-// matches name, with or without a leading "#" (ignoring case); returns 0 when none does.
+// Find the first menu item of the requested kind and name. Ignore case and an optional leading #
+// on either name. Return no item if the search reaches the end of the list.
 void *FindMenuItemByName(void *entry, const char *name, s32 type) {
     char buf[0x100];
     if (*name == '#') {
@@ -630,9 +644,10 @@ static inline MenuItem* FindStyle(void* styles, const char* name, s32 kind) {
     return (MenuItem*)FindMenuItemByName(styles, name, kind);
 }
 
-// Makes the widget for one layout entry by desc->type (up to three for ranges, spin controls and scroll bars), with
-// values from the styles named by desc->style or desc->name and defaults where one is missing; an unknown type panics.
-// Each widget gets the animation index override (kind 0x14) found the same way, if any, and is added to the window.
+// Build the controls for one layout entry and add them to the window. The type decides which menu
+// settings to use and which defaults to supply. An unknown type stops the game. For an animation
+// override, a match on the style takes priority over a match on the name.
+// Unused: a range, spin control or scroll bar could produce up to three controls including its arrows.
 void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
     MenuItem* value = 0;
     int count = 0;
@@ -702,7 +717,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         widgets[count++] = p;
         break;
     }
-    // Buttons, art/background widgets, checkboxes, and radio buttons.
+    // Buttons and pictures. The shipped button layouts all use menu selection.
     case kWidgetButton: {
         MenuItem* button = FindStyle(styles, desc->style, UIMAP_BUTTON);
         MenuItem* text = desc->name[0] == '#' ? FindStyle(styles, desc->name + 1, UIMAP_TEXT) : 0;
@@ -741,7 +756,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         break;
     case kWidgetUnsupportedStamproll:
         DebugPrint("Stamprolls are not supported anymore, talk to Chris if you think you want one.");
-        // Falls through: a stamproll is built as an Art widget.
+        // Unused: a stamp roll would use the picture rules below, including the separate path for .img files.
     case kWidgetArt: {
         int useStyle = desc->flags == 2 || desc->flags == 4 || desc->flags == 5;
         value = FindStyle(styles, desc->style, UIMAP_INT);
@@ -780,7 +795,9 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         widgets[count++] = p;
         break;
     }
-    // Integer and float range sliders with arrow buttons and numeric displays.
+    // Unused: a decimal range with effectively equal limits or zero positions would add nothing.
+    // Other decimal ranges and all integer ranges would add two arrows and, above 47 layout units
+    // wide, a slider. Separate number displays would show integer or decimal values.
     case kWidgetIntRange: {
         int* value;
         int low;
@@ -895,7 +912,8 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
     case kWidgetMutableChoice: {
         MenuItem* list = FindStyle(styles, desc->style, 0x10);
         s32 left, x, right, line;
-        // Its results are not used.
+        // Runs but does nothing: the menu calculates positions for two arrows and their text,
+        // then builds this choice using the layout's original position and size instead.
         GetSpinCtlLayout(&left, &x, &right, &line, desc->x, desc->y, desc->dx);
         p = new ("MutableMulti") MutableMulti(desc->x, desc->y, desc->dx, desc->dy, desc->flags,
                                (MenuWidget*)(list ? (void*)list->arg0 : &sDefaultMulti));
@@ -1135,7 +1153,7 @@ void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
         GamePanic("Unknown type: %d", desc->type);
         break;
     }
-    // Bind the optional animation index override and add every created widget to the window.
+    // Use the menu's animation number when supplied. Add each control to the group named by the layout.
     MenuItem* animOverride = FindStyle(styles, desc->style, UIMAP_ANIM_INDEX);
     if (!animOverride) {
         animOverride = FindStyle(styles, desc->name, UIMAP_ANIM_INDEX);
@@ -1153,11 +1171,13 @@ extern const char* gLastMappedLayoutName;
 
 
 
-// Builds a window from a mapping: layout widgets, the optional back layout, hot keys and mapped functions.
+// Build a window from the layout and the menu's controls, key actions and fades. The game uses
+// the screen dimensions for all 83 shipped layout files. None asks for a second layout behind it.
 void OpenMappedWindow(Window** out, const MenuDesc* map, int x, int y, int flags, int bareWindow) {
     MenuItem* styles = map->items;
     UILayout* layout;
-    // Load or build the layout, apply its optional camera, and size the window to any background image.
+    // Load the layout. Unused: only the lighter menu setup would honour a camera request.
+    // An available .img background with positive dimensions would set the window size.
     if (map->layout) {
         if (StartsWithDollar((u8*)map->layout)) {
             layout = BuildMenuLayout(map);
@@ -1202,12 +1222,12 @@ void OpenMappedWindow(Window** out, const MenuDesc* map, int x, int y, int flags
     }
     *out = win;
     UIDesc* d;
-    // Walks to the end of the descriptors and does nothing with it.
+    // Runs but does nothing: the game counts past the layout entries without using the result.
     for (d = layout->descs; d->type != kWidgetEnd; d++) {
     }
     if (layout->hasBack) {
         map->backLayout = LoadLayoutFile("back.lyt");
-        // Walks to the end of the descriptors and does nothing with it.
+        // Unused: would skip past the second layout's entries without using the result.
         for (d = map->backLayout->descs; d->type != kWidgetEnd; d++) {
         }
     }
@@ -1285,7 +1305,8 @@ void OpenMappedWindow(Window** out, const MenuDesc* map, int x, int y, int flags
 
 
 
-// UIDoMappedDialog: builds the mapped window, runs it until it returns a result, then tears it down.
+// Open the dialog, clear queued input and run the window. Restore the previous menu's check,
+// release the dialog's layouts, remember the layout name and return the window's result.
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int windowFlags) {
     int result;
     fn_802D08C4(1);
@@ -1342,15 +1363,15 @@ void MakeTransitionName(const char *directory, const char* filename, char *dest,
     SafeSprintf(dest, capacity, "%s\\%.*s", directory, end - filename, filename);
 }
 
-// Builds the transin name for UIPlayVideo. The only caller's profile entry switch stays off.
+// Unused: would build the entrance movie name and ask to play it. Profile selection never enables the entrance.
 void UIPlayTransitionIn(const char* filename) {
     char transition_name[0x64];
     MakeTransitionName("transin", filename, transition_name, 0x64);
     UIPlayVideo(transition_name);
 }
-// Builds a transout movie name from the layout up to its last dot and passes it to UIPlayVideo. Never plays in the
-// US game: its only caller, profile.cpp ProfileMenu::Show (on Back), runs while MenuDoDemo's movie is pushed, so
-// UIPlayVideo skips it (and no transout movie ships).
+// Runs but does nothing: going Back from profile selection asks for an exit movie. The game
+// builds the movie name from the layout name up to its last dot, then skips playback because
+// the menu movie is already open.
 void UIPlayTransitionOut(const char* filename) {
     char transition_name[0x64];
     MakeTransitionName("transout", filename, transition_name, 0x64);
@@ -1416,16 +1437,15 @@ void UIMoveGroup(s32 group, s32 dx, s32 dy) {
     }
 }
 
-// UIUnfocus / UIRefocus: nothing calls them, so the linker dropped their code and only their messages remain in
-// .data (between UIMoveGroup's and UIUpdateAnimeContext's). What they did with the window is unknown; the
-// no-window path is all that is kept here.
+// Unused: nothing calls this focus routine. Only a message for a missing window survives in the game.
+// What the routine would have done with an open window is unknown.
 static void UIUnfocus(void) {
     if (GetActiveWidgetWindow() == 0) {
         GamePanic("UIUnfocus(): No active window");
     }
 }
 
-// Stripped with UIUnfocus. Only the missing-window message survives. Behavior with a window is unknown.
+// Unused: only the missing-window message survives. What this would do with a window is unknown.
 static void UIRefocus(void) {
     if (GetActiveWidgetWindow() == 0) {
         GamePanic("UIRefocus(): No active window");
@@ -1442,8 +1462,8 @@ void UIUpdateAnimeContext(s32 animIndex, const UIContext* context) {
     }
 }
 
-// Selects a menu entry by index on the active window. An invalid index leaves the cursor unchanged.
-// A missing window calls GamePanic.
+// Move the cursor to a position in the menu list. A position outside the list leaves the cursor alone.
+// The game stops if there is no active window.
 void UISetMenuIndex(s32 menu_index) {
     Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {
@@ -1453,7 +1473,8 @@ void UISetMenuIndex(s32 menu_index) {
     }
 }
 
-// Returns the menu index or zero for an unmatched cursor ID. Calls GamePanic without an active window.
+// Return the cursor's position in the menu list, counting from zero, or zero if no entry matches.
+// The game stops if there is no active window.
 s32 UIGetMenuIndex(void) {
     Window* w = GetActiveWidgetWindow();
     if (w != 0) {
@@ -1468,8 +1489,8 @@ f32 GetUIFrameTime(void) {
     return gUIFrameTime;
 }
 
-// Does nothing when IsSoundActive() is 0. Otherwise steps gUISoundVoiceIndex through 0 to 3 and plays that voice of
-// slot sound_index (when loaded) at the slot's volume times GetEffectsVolume().
+// With sound active, advance the shared counter to the next of four copies. Play that copy if loaded,
+// multiplying the menu sound's volume by the effects volume.
 void PlayUISound(s32 sound_index) {
     s32 index;
     GameSound *obj;
@@ -1491,7 +1512,8 @@ void PlayUISound(s32 sound_index) {
 
 int default_ok_dialog_poll(int*);
 
-// Title + message with a single OK button (group 31 is hidden while it shows).
+// Show a title, message and Continue prompt. The layout has no OK button. Confirm or Back can dismiss it.
+// Hide the prompt group in any window underneath and ask to show that group again on return.
 void ShowOkDialogWithPoll(const char* title, const char* message, int (*poll)(int*)) {
     int result = 2;
     const char* caption = "Button - OK";
@@ -1538,7 +1560,7 @@ public:
     u8 defaultYes;  // 0x18
 };
 
-// Returns 1 for yes.
+// Ask for confirmation. Return one for Yes and zero for any other result, including Back.
 int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), int defaultYes) {
     Window* active = GetActiveWidgetWindow();
     if (active) {
@@ -1588,7 +1610,8 @@ const char* GetLastLayoutName(void) {
     return gLastLayoutName;
 }
 
-// Arrow/scroll button art: [set][direction], sets 0-2 (out-of-range sets fall back to set 1).
+// Return the requested arrow from one of three sets, numbered from zero. Any set number
+// above two gives the arrow from the second set.
 gArtSet* GetUIArrowImage(int dir, int set) {
     if (set >= 3) {
         set = 1;
@@ -1604,7 +1627,7 @@ void GetSpinCtlLayout(s32 *left, s32 *centre, s32 *right, s32 *textY, s32 x, s32
     *textY = y + 4;
 }
 
-// Empty hook for an OK dialog with no custom poll. The default wrapper returns zero after calling it.
+// Runs but does nothing: without a special check from the menu, the OK box keeps waiting for input.
 void OnDefaultOkDialogPoll(void) {
 }
 
@@ -1616,10 +1639,9 @@ int default_ok_dialog_poll(int*) {
 }
 
 
-// ---- Deferred inline code ----
-// From here on: the inline members of UIHotKey (uiwidget.h) and of this file's UIImageRef, StpImage, CvsImage,
-// UICustom and UIYesNoHandler, then the unit's globals. The order in which the classes below declare their members
-// matters; the order of the definitions that follow them does not.
+// A matching shortcut takes the key press even if the menu refuses to close. Give the window
+// the shortcut's result if the menu has no extra test or the test passes.
+// The button pictures, custom controls, Yes/No keys and shared menu data follow below.
 inline int UIHotKey::HandleKey(int pressed) {
     if ((u32)pressed == key) {
         s32 (*callback)(s32) = (s32 (*)(s32))action;
@@ -1736,22 +1758,24 @@ inline void UICustom::UpdateBackground(void) {
     handler->UpdateBackground();
 }
 
-// Would forward a primary press in window coordinates. This build never queues the press event.
+// Unused: would pass a primary press in window coordinates to the control. No pointer presses are queued.
 inline void UICustom::PressPrimary(int x, int y) {
     handler->PressPrimary(x, y);
 }
 
-// Would pass a primary release to the captured control before capture clears. No queued release is produced.
+// Unused: would send the release position to the control that took the primary press before
+// the window lets go of that control. The game queues no pointer releases.
 inline void UICustom::ReleasePrimary(int x, int y) {
     handler->ReleasePrimary(x, y);
 }
 
-// Would relay a secondary press at the local hit position. No producer queues this input.
+// Unused: would pass a secondary press in window coordinates to the control. No pointer presses are queued.
 inline void UICustom::PressSecondary(int x, int y) {
     handler->PressSecondary(x, y);
 }
 
-// Would send the secondary release position to the captured control. This build queues no such event.
+// Unused: would send the release position to the control that took the secondary press.
+// The game queues no pointer releases.
 inline void UICustom::ReleaseSecondary(int x, int y) {
     handler->ReleaseSecondary(x, y);
 }
@@ -1827,13 +1851,13 @@ inline void UICustom::MoveTo(int x, int y) {
     handler->y = y;
 }
 
-// Selects Yes at index 0 when defaultYes is set, or No at index 1 when the dialog opens with it clear.
+// Select the starting answer when the box opens. The menu asking the question chooses Yes or No.
 inline void UIYesNoHandler::Enter(void) {
     UISetMenuIndex(defaultYes == 0);
 }
 
-// Left selects menu item 0 and right item 1 (UISetMenuIndex, then UpdateUIPulse(0)) and returns 1; up and down return 1
-// with no change; any other key returns 0.
+// Left selects Yes and Right selects No. Either restarts the highlight pulse. Up and Down leave
+// the answer unchanged. The box handles all four directions and passes other keys on to the window.
 inline int UIYesNoHandler::Key(int key) {
     switch (key) {
     case kKeyLeft:

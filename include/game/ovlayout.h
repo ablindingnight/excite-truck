@@ -1,6 +1,7 @@
 #ifndef GAME_OVLAYOUT_H
 #define GAME_OVLAYOUT_H
-// ovlayout.cpp's functions that other files call, as it defines them.
+// Load race display layouts, position and draw their text and pictures, and prepare Tutorial help pages.
+// Unused: the editor screen would do nothing and leave all keys unhandled.
 #include "game/common.h"
 
 #include "game/ilayout.h"
