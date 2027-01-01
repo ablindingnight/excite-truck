@@ -1,6 +1,6 @@
 #ifndef GAME_PANELVOL_H
 #define GAME_PANELVOL_H
-// panelvol.cpp's functions that other files call, as it defines them.
+// Factory for the race's loose body panels. See cardmg.h for ShedPanel.
 #include "game/common.h"
 
 class CollVolume;

@@ -1,9 +1,17 @@
-// Value tables: 'VALT' resources of named nodes holding key/value string pairs,
-// with parent inheritance, typed getters (int/float/bool/enum/scale/vector/point/matrix/real), '@'
-// child links and checksums. Byte-swapped and pointer-relocated in place on load.
-// Nearly every tunable in the game is one of these .val files. Talks to: res, locale, base64.
-// LoadValueTable panics on a missing table and TryLoadValueTable returns NULL.
-// Both panic on a version other than 11. FreeValueTable releases the resource.
+// Reads settings such as menu layouts, truck physics and race events. A VALT file (.val, .va0 or .mvl)
+// holds named nodes, each with key/value pairs.
+// 1. LoadValueTable requires the file. TryLoadValueTable returns null on a miss. Both require version 11.
+//    On the first fetch of the data, turn offsets into pointers in place and resolve parent names.
+//    In a value, a leading '|' asks for the translation of the remaining text. A leading '~' changes
+//    to byte 1, leaving the rest of the value in place.
+// 2. To find a key, search the node's own pairs first, then its parents, ignoring case. GetPair by index
+//    sees just the local pairs. GetValue stops the game on a miss. Has lets callers test before reading.
+// 3. To find a child on a node, look up an '@' key. Its value names a node in the file. GetChildAt
+//    counts local links before inherited links. At file level, FindChild searches the full node array,
+//    while GetChild by index stops at child_count.
+// FreeValueTable drops a resource reference. The resource manager decides when to free the storage.
+// Talks to: res manages the bytes, locale supplies text and base64 decodes matrices and floats.
+// eve, carsetup and ovlayout are among the readers.
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -336,10 +344,8 @@ public:
     virtual ~ValueFile(void) {}
 
 
-    // count: every node in the file; FindChild, HasChild and Checksum search them all.
-    // child_count: only indexes below this are served by GetChild; FindChild searches every node.
-    // nodes: the node array, read in place from data.
-    // data: start of the file's node data, after the header.
+    // GetChild enumerates the first child_count nodes. Name lookups can reach any of the count nodes
+    // and stop at the first match. The file checksum includes all count nodes. The array starts at data.
     s32 count;              // offset 0x4
     s32 child_count;
     ValueFileNode* nodes;   // offset 0xC
@@ -367,13 +373,13 @@ ValueTable* LoadValueTableFile(const char* name, int quiet) {
     return f;
 }
 
-// Loads a value table, a missing file being fatal; 48 calls across src/game and caricontable.h.
+// Requires a version 11 value table. A missing resource is fatal.
 ValueTable* LoadValueTable(const char* name) { return LoadValueTableFile(name, 0); }
 
-// Loads a value table or returns 0 when the file is missing; 48 uses, LoadTableWithLoader's two among them.
+// A missing resource returns null. A version mismatch is still fatal.
 ValueTable* TryLoadValueTable(const char* name) { return LoadValueTableFile(name, 1); }
 
-// Releases a value table's resource (ReleaseResource); 99 calls across src/game and caricontable.h.
+// Drops the table's resource reference. Other users can still hold references.
 void FreeValueTable(ValueTable* table) { ReleaseResource(table); }
 
 // Always returns a null table. The non-PC warning goes to DebugPrint, which produces no output here.

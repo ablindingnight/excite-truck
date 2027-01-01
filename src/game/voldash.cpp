@@ -1,7 +1,16 @@
-// In-race volume dashboard ("volume-dash", vollyt.val): music and effects volume overlay
-// opened by gameloop (InitVolumeDash, SetVolumeDashCallbacks) and persisted to options. Originally imported from
-// github.com/orangedude27/excite-truck (CC0); now typed C++.
-// Talks to: gameloop, mixer, ovlayout, dashhelper, uidraw, physics.
+// Sound Options. Choose Options from the pause menu, including when Tutorial allows a pause.
+// In Excite Race, Challenge and Versus, player one's Plus also opens it while the loading screen
+// waits for the 2 button. The Wii Remote that opened it controls the panel.
+// 1. Open pauses physics, selects Music and copies the current music and effects levels. Up and Down
+//    wrap through Music, Effects and SD Card. Without MP3 tracks the SD row is dimmed and skipped.
+// 2. Left and Right change a volume by 0.1 within 0 to 1. Music goes to the race immediately.
+//    Update applies both levels. On SD Card, 2 opens the track music panel. Returning selects Music.
+// 3. Press 1 to go back to the pause menu or the previous game mode. Both this and opening track
+//    music write the two levels to options after the mode change. There is no rollback on Back.
+//    Plus does nothing here. Unused: an extra row that would switch the edit mode.
+// Talks to: gameloop switches panels, loading and escape lead here, ovlayout reads vollyt.val,
+// mixer, menumus and musicplr set levels, trackmusic checks the SD list and options stores the settings.
+// Originally imported from github.com/orangedude27/excite-truck (CC0), now typed C++.
 #include "game/voldash.h"
 #include "game/menumus.h"
 #include "game/trackmusic.h"
@@ -101,8 +110,7 @@ void SaveVolumeDashVolumes(void) {
     UpdateDashSoundVolume();
 }
 
-// The volume keys wrap through three rows and skip unavailable SD
-// music. A move updates the pulse and clears both repeat timers.
+// Wrap through three rows, skipping unavailable SD music. Restart the pulse and clear the arrow animation times.
 void MoveVolumeDashSelection(int step) {
     int value = (gVolumeDashSelection + step + 3) % 3;
     gVolumeDashSelection = value;
@@ -310,8 +318,8 @@ void UpdateVolumeDash(void) {
         MoveVolumeDashSelection(-1);
 }
 
-// Volume panel handler for HandleGameKey. Up and down select a row. Left and right adjust
-// music and effects volume but do nothing on the SD music row.
+// Handles the owner's keys. Back and the SD choice call the mode switch before saving both levels.
+// Left and Right on SD Card and Plus anywhere in this panel consume the key without changing a setting.
 int HandleVolumeDashKey(int key) {
     int play_sound = 1;
 

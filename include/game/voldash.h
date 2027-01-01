@@ -1,6 +1,6 @@
 #ifndef GAME_VOLDASH_H
 #define GAME_VOLDASH_H
-// Opens volume controls and handles their screen input.
+// In-race Sound Options. gameloop supplies the return path and the switch to track music.
 #include "game/common.h"
 
 void InitVolumeDash(void);

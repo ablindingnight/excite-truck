@@ -1,6 +1,6 @@
 #ifndef GAME_ESCAPE_H
 #define GAME_ESCAPE_H
-// escape.cpp's functions that other files call, as it defines them.
+// Race pause menu and controller warning. gameloop owns the mode, the selected action and the return path.
 #include "game/common.h"
 
 void InitEscapeMenu(void);

@@ -1,6 +1,18 @@
-// In-race pause menu from esclyt.val with Resume, Restart, Options and Quit. Options opens the volume dash
-// and is hidden in the E3 demo. Quit asks for confirmation unless a tutorial task is active.
-// The missing-controller popup takes the place of the menu items.
+// Race pause menu. Replay has separate controls. The closing, post-race and results overlays block
+// both the pause request and the missing-controller check for that player.
+// 1. When the race accepts Plus, the menu opens on Resume and pauses physics. The Wii Remote that
+//    opened it controls it. Up and Down wrap through Resume, Restart, Options and Quit. On this list press 2
+//    to choose, or 1 or Plus to resume. Sound Options returns here with Options selected.
+// 2. Restart asks physics to start over, disables awards for the player cars and clears the race's
+//    pending achievements. Quit asks for confirmation, initially No. Yes aborts the race. During a
+//    Tutorial task, Quit skips confirmation, clears the challenge index and requests a physics restart.
+// 3. During normal racing, outside HOME, popups, the loading wait and world fades, and when Tutorial
+//    allows a pause, the first player allowed to pause whose controller is disconnected gets a warning.
+//    That player owns the menu. The warning ignores buttons until every such player has a controller.
+//    Reconnecting then reveals the pause choices without resuming the race.
+// Unused: hiding Options for the E3 demo. The shipped game starts with that switch off.
+// Talks to: gameloop changes modes, overlay and tutorial gate the warning, ovlayout reads esclyt.val,
+// and physics, mixer and sound handle pausing and the menu sounds.
 #include "game/overlay.h"
 #include "game/common.h"
 #include "game/layoutart.h"
@@ -53,7 +65,7 @@ Sound2D* gPauseOnSound;
 Sound2D* gPauseOffSound;
 s32 gMissingController;  // missing controller index
 
-// The options item is hidden in the E3 demo build.
+// Unused: the E3 switch would hide Options. Normal startup leaves it clear.
 static int AreEscapeOptionsAllowed(void) { return OptE3Demo() == 0; }
 
 // Hides only item 2 when escape options are disallowed. Otherwise every item passes the visibility test.
@@ -169,7 +181,7 @@ static int FindMissingController(void) {
     return -1;
 }
 
-// Draws the popup that tells which controller (0 or 1) is missing.
+// The scan checks the player's assigned controller. The player index selects the warning text.
 static void DrawMissingControllerPopup(void) {
     f32 x;
     f32 y;
@@ -277,7 +289,7 @@ void LeaveEscapeMenu(void) {
     }
 }
 
-// While the popup is up, rechecks for a missing controller and dismisses the popup once every controller is back.
+// Clears the warning when no eligible player is missing a controller. The pause menu stays open.
 void UpdateMissingController(void) {
     if (gMissingControllerShown) {
         gMissingController = FindMissingController();
@@ -355,9 +367,8 @@ void DrawEscapeMenu(void) {
     ResetTevAlpha();
 }
 
-// Keys for the pause menu: escape picks item 0 (resume); up and down move the selection, skipping hidden or disabled
-// items; 'S' picks item 0; 'X' or enter picks the selected item. Quit asks for confirmation first unless a tutorial
-// task is active.
+// The quit confirmation handles keys first. While the controller warning is shown, return unhandled.
+// On the main list, Escape or S chooses Resume. X or Enter takes the highlighted row.
 int HandleEscapeMenuKey(int key) {
     if (gEscapeConfirming) {
         return HandleEscapeConfirmKey(key);

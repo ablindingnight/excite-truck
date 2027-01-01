@@ -1,8 +1,15 @@
-// Panel volumes: loose body panels ("panelvol"). A pool of rigid bodies, each a
-// quad that a car sheds (Attach): the quad is built from a box on the car, hangs off a cloth/strip
-// simulation (CreatePSysObj handle) and is re-fitted to the simulated corners every update. A body
-// is reused when free, else the oldest one is taken.
-// Talks to: ppsys (cloth solver), rigid, sphcoll, collvol, ground.
+// Loose truck panels in Excite Race, Challenge, Versus and Tutorial. Race setup reserves 12 bodies.
+// A panel that breaks off gets its own motion. A part still hanging on a hinge stays with cardmg.
+// 1. ShedPanel takes the first free body, or reuses the oldest panel when all are busy. The truck
+//    supplies the model, part mask and body color. A body stays busy with that truck until reset or reuse.
+// 2. Build four corners from the part's box, spanning Z and the wider of X and Y. Link the edges and
+//    both diagonals. The corners inherit the truck's speed and spin. Unused: pins to the truck.
+//    All 17 damage definitions request zero pins.
+// 3. On an active update, use the ground under the panel and the force on it to step the corners.
+//    Fit the body back to them for drawing. Without a ground hit the corners skip that step.
+// Physics reset frees the slots for reuse. The particle systems stay allocated until the bodies are deleted.
+// Talks to: world and phystask create the bodies, cardmg sheds parts, ppsys moves the corners,
+// and rigid, sphcoll and ground supply the body, collision shape and terrain contact.
 #include "game/mem.h"
 #include "game/phystask.h"
 #include "game/physics.h"
@@ -182,8 +189,8 @@ inline void OrthonormalizeMatrix(Mat3* m) {
 // Uses an identity basis when the panel edge cross product has squared length at most 0.01 squared.
 inline void ResetMat3Scale(Mat3* m) { m->SetScale(1.0f); }
 
-// Builds a frame from the corner points pts: origin pts[org], x axis pts[e0b] - pts[e0a], y axis pts[e1b] - pts[e1a],
-// z their cross product (orthonormalised, or the identity when z is shorter than 0.01f); out is rest placed in it.
+// Uses two edges from the origin corner as the frame axes. A cross product of length at most 0.01
+// gives identity rotation. Otherwise orthonormalize the frame, then place the saved body transform in it.
 inline void CalculatePanelMatrix(PanelVol* panel, ValMatrix* out, const RVec3* pts) {
     ValMatrix m;
     m.pos = pts[panel->org];
@@ -201,8 +208,7 @@ inline void CalculatePanelMatrix(PanelVol* panel, ValMatrix* out, const RVec3* p
 // Supplies the source body's angular velocity when setting the initial velocity of each panel particle.
 inline const RVec3* GetBodyAngVel(RigidBody* car) { return &car->avel; }
 
-// Builds the four-vertex panel for ShedPanel, including any pins to the car.
-// Its initial motion comes from the car's velocity and spin.
+// Gives the four corners the truck's motion. Unused: pinning corners to the truck (see top).
 static inline void SetupPanel(PanelVol* panel, CarBody* car, s32 part, const ValVec3* off, const ValVec3* lo,
                               const ValVec3* hi, int n, const s32* ids) {
     int i;
@@ -274,9 +280,8 @@ static inline void SetupPanel(PanelVol* panel, CarBody* car, s32 part, const Val
     SetPanelVelocity(panel->strip, car->Vel(), &cm->pos, av);
 }
 
-// Gives a shed body panel a panel volume: returns 0 when lo and hi are the same point; otherwise uses the first
-// volume with no owner, else the one used longest ago (lowest lastUsed), sets it up for the car and part and returns
-// 1.
+// Returns 0 if the box corners agree within FLT_EPSILON on all three axes. Assumes the pool has bodies.
+// Takes the first free one, or the last tied for oldest, sets up the panel and returns 1.
 int ShedPanel(CarBody* car, s32 part, const ValVec3* off, const ValVec3* lo, const ValVec3* hi, int n, const s32* ids) {
     if (FAbs(lo->x - hi->x) <= FLT_EPSILON && FAbs(lo->y - hi->y) <= FLT_EPSILON &&
         FAbs(lo->z - hi->z) <= FLT_EPSILON) {

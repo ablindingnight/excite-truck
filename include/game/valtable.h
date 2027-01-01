@@ -1,6 +1,7 @@
 #ifndef GAME_VALTABLE_H
 #define GAME_VALTABLE_H
-// valtable.cpp: loading and freeing .val value tables.
+// Binary value tables. Use LoadValueTable for required data and TryLoadValueTable for optional data.
+// FreeValueTable releases the reference acquired by either loader.
 #include "game/common.h"
 
 ValueTable* LoadValueTableFile(const char* name, int quiet);

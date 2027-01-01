@@ -1,7 +1,15 @@
-// Name entry keyboard: an on-screen keyboard menu state. The keys are a
-// 5x16 table of labels; two-letter labels hold the lower and upper case. The edited string ends in a
-// '_' cursor while the keyboard is open.
-// Main type: NameChooser. Talks to: gtext, uidraw, image, locale, opsound.
+// On-screen keyboard for creating a profile in an empty slot. The profile screen supplies a name
+// buffer and saves the name on success. nameent adds the cursor and opens namenter.lyt with NameChooser.
+// 1. Start on the first digit with capitals on. Four rows have ten keys each. The last row has three
+//    wide keys: Caps, Space and Done. Arrows wrap. Moving straight back from a wide key can restore
+//    the column that led to it.
+// 2. Press 2 to use a key. Space cannot start a name. Press 1 to erase the last character, or to
+//    back out when empty. Unused: the on-screen backspace action. No key in the table has type 4.
+// 3. The buffer ends in an underscore while there is room. On screen all empty spaces show underscores.
+//    The next space blinks, or the last character when full. At ten characters the selection jumps
+//    to Done. Choosing another character then replaces the last one. Done needs a nonempty name.
+// Talks to: profile and nameent run the dialog, locale supplies the wide key labels, and gtext,
+// image and uidraw draw the name, keys and blinking highlight.
 #include "game/common.h"
 #include "game/image.h"
 #include "game/gtext.h"
@@ -94,8 +102,8 @@ int IsKeyboardColumnValid(int col, int row) {
     return col >= 0 && col <= CountKeyboardEntries(row);
 }
 
-// Move the selection by (dx, dy), wrapping around the grid. A row change keeps the same horizontal position;
-// returns 1 if the selection moved.
+// Wrap the selection. A vertical move uses the old key's left edge unless it restores a remembered
+// column across rows of different lengths. Returns 1 if the selection changed.
 int UpdateKeyboardSelection(int* col, int* row, int dx, int dy) {
     int oldCol = *col;
     int oldRow = *row;
@@ -169,8 +177,8 @@ NameChooser::NameChooser(char* buf, int max) {
     done = 0;
 }
 
-// Load the font and selector box, add the cursor, and fill in the localized CAPS, SPACE and DONE labels the table
-// lacks.
+// Loads the font and selector box and fills empty Caps, Space and Done labels. Restores a missing
+// cursor if there is room. The name entry dialog supplies it on first entry.
 void NameChooser::Enter(void) {
     font = gTextGetFont("uifnt_o.gtx");
     box = gxGetImage("namebox.img");
@@ -307,8 +315,8 @@ void NameChooser::Draw(void) {
     }
 }
 
-// Act on the selected key: backspace, caps toggle, Done (only with a name entered), or add its character.
-// A space is dropped while the name is empty, a full name replaces its last letter, and a full buffer jumps to Done.
+// Accepts the selected character, space, Caps or Done. At capacity a new character replaces the last one.
+// Unused: type 4 would erase a character. The player uses the 1 button for that instead.
 void NameChooser::Accept(void) {
     CalculateTextWidth(font, "WWWWWWWW", 1.0f);
     KeyDef* k = &gKeyboardKeys[row][col];
