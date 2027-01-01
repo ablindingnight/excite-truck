@@ -1,6 +1,8 @@
 #ifndef GAME_PLACECAR_H
 #define GAME_PLACECAR_H
-// placecar.cpp's functions that other files call, as it defines them.
+// placecar.cpp's functions that other files call, as it defines them. InitCarStart: each physics reset's start
+// (carbody.cpp); the rest place the modes' own starts and the respawns, except PlaceCarOnLine, which other files use
+// only in interlude.cpp's unused playback. See placecar.cpp's top.
 #include "game/common.h"
 
 struct CarPlace;

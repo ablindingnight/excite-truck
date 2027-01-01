@@ -1,8 +1,19 @@
-// Car placement: puts a car at its start or respawn point ("physics/PlaceCar")
-// - on the grid behind the start line, at a distance along the ideal line, or on a given position and
-// heading - by sampling the ground under three points around the car to get its up vector and building
-// its basis from that.
-// Talks to: idealline, ground, amaster, league, deity.
+// Truck placement ("physics/PlaceCar"): each truck's start at each physics reset (race start, loading-screen OK, Retry,
+// pause Restart, tutorial lessons, replays), and the placers respawns use. Metres. Start modes: this file's own 0-4.
+// 1. InitCarStart (CarBody::ResetBody) asks first: a tutorial lesson's place_<car> (tutorial.cpp), or the mode's own
+//    start (all 6 Challenge events): Gate (Zone, zone.cpp) 60 m before the end of racing line 0 at 10 mph; Ring the
+//    event's start_pos_0 put on racing line 0, at rest; Crush a spawn point each, at rest, facing the world origin.
+// 2. Else the grid (Excite Race, Versus; a tutorial's lesson list, which then holds the trucks at rest 999 m up), in
+//    start order (deity.cpp: computer trucks fastest first, then players): two columns 5 m either side of each truck's
+//    racing line, two a row, rows 10.2 m apart, the first 3.1 m behind a point 100 m before racing line 0's end. Each
+//    rolls at the AI's pit speed (rolling-start speed): the event's ai pit_speed (30 mph in tutorials), else 20 mph.
+// 3. Respawns use the placers: deity.cpp's line spot (PlaceCarAtLinePos; 25 ft up, 60 mph), Ring's next teleport once
+//    triggered (PlaceCarAtTeleport), Crush's crash respawn (PlaceCarOnGround, or a launch). All but the last go through
+//    DeityCar::Teleport, which marks placement_time: the AI driver then drives a human's truck for 0.4 s (playcar.cpp).
+// Runs but does nothing: start slots (start modes 0, 4), only in kPhysModeLongIntro (0): start-up and RunRace's 0x1200
+// resets, each replaced by another reset or the race's end before a tick. Unused: start modes 2 (Zone starts itself), 3
+// (kPhysModePlayerDrives never entered), frozen (never set), option flag 1 (RunSoloRace, unused), remote/extra/trailer.
+// Talks to: deity (start order, respawns), amaster (the mode's start), tutorial, idealline, ground, league, aidriver.
 #include "game/amaster.h"
 #include "game/aidriver.h"
 #include <string.h>
@@ -36,9 +47,11 @@
 // Respawn, CarPlace: game/respawn.h.
 
 
-// Chooses the start mode (0 to 4) from the event type, the physics mode and the car's type (kCarPlayer to
-// kCarTrailer; kCarExtra and kCarTrailer give mode 1 in a race).
-// Modes 0, 3 and 4 put cars in start slots; modes 1 and 2 put them on the grid.
+// The start mode (Respawn::mode, 0-4; not the physics modes) when neither the tutorial nor the mode gives a start:
+// 0, 3 and 4 put trucks in start slots, 1 and 2 on the grid. Race resets run in kPhysModePackOffTrack (2), so every
+// race truck gets 1; kPhysModeLongIntro (0: start-up, RunRace's 0x1200 resets) gives 0, and 4 to a player under
+// start-up's flag 0x400. Unused (see top): 2 (only Zone lacks kEventRaceFlag), 3 (kPhysModePlayerDrives), frozen,
+// remote/extra/trailer trucks.
 int GetCarStartMode(int carType) {
     EventDesc* d = GetPhysicsRaceOpts();
     int r = 1;
@@ -77,7 +90,7 @@ int GetCarStartMode(int carType) {
 
 
 // Position and heading for a point on the ideal line: interpolate between the segment's end points, step sideways by
-// side along the normal, turn the heading by angle, then drop the car onto the ground there.
+// side along the normal (0 but on the grid), turn the heading by angle (0 in every call), then drop it on the ground.
 void CalculateCarPositionAndDirection(CarPlace* placement, const ILPos* line_pos, f32 side, f32 angle) {
     f32 nx;
     IdealPoint* segment = line_pos->seg;
@@ -119,13 +132,16 @@ void PlaceCarAlongLine(CarPlace* placement, CenterLine* follower, int fromStart,
     CalculateCarPositionAndDirection(placement, &p, side, angle);
 }
 
-// Supplies the car length for grid spacing. The first row starts half that length back.
+// Supplies the car length for grid spacing: league 0's (Dirt, always current; dirt.val car_len 6.2). The first row
+// starts half that length back.
 f32 GetLeagueCarLength(void) { return GetLeague(-1)->carLen; }
 
 
-// Grid start: two columns (odd and even slots on opposite sides), one row for each pair of cars, behind the point
-// 100 units before the line's furthest ilpos point. When the respawn mode is 1 the car starts moving forward at the
-// pit speed. Race option flag 1 skips that base.
+// The grid (see top): slot = the start order (GetCarStartSlot), even slots 5 m to one side of the car's racing line and
+// odd ones to the other, two a row; rows 0.61 m + car_len + GetAiCarHalfLength (half a car + 1 ft) = 10.2 m apart,
+// the first half a car behind the point 100 m before racing line 0's highest ilpos point (race option flag 1, never
+// set, would drop that base), the distance then taken along the truck's own line. Start mode 1 rolls forward at the
+// pit speed; mode 2 (Unused: see top) would start at rest.
 void PlaceCarOnGrid(Respawn* respawn, int car, int carType) {
     CenterLine* f = GetDeityCar(car)->Line();
     f32 row = GetAiCarHalfLength();
@@ -195,10 +211,10 @@ static inline void Add2(V2* o, const V2* a, const V2* v, f32 k) {
     o->y = a->y + v->y * k;
 }
 
-// Puts a car at a ground position facing dir. The ground is sampled under three points (half a unit behind, and ahead
-// to the left and to the right); the up vector comes from the plane through them, or the ground normal at the center
-// if any sample fails. The center is dropped onto the ground either way.
-// The car is lifted 0.6286 along up and starts at rest.
+// Puts a car at a ground position facing dir. The ground is sampled under three points (0.5 m behind, and 0.5 m ahead
+// and 0.5 m to the left and to the right); the up vector comes from the plane through them, or the ground normal at
+// the center if any sample fails. The center is dropped onto the ground either way.
+// The car is lifted 0.6286 m along up and starts at rest.
 void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
     V2 n = *dir;
     ValMatrix m;
@@ -249,9 +265,9 @@ void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
     placement->vel.z = 0.0f;
 }
 
-// Start slots are 20 units apart along the center line, from 210 units past its start point (200 plus a 10 unit
-// first-slot offset) when there is one, else from distance 0.
-// The car type argument is not used.
+// Runs but does nothing (see top). Start slots are 20 m apart along the center line, from 210 m past its start point
+// (200 plus the 10 m first-slot offset, through type 3 segments only) when there is one, else from distance 0.
+// slot is the car index, not the start order. The car type argument is not used.
 void PlaceCarInStartSlot(Respawn* respawn, int slot, int carType) {
     f32 spacing = 20.0f;
     if (GetUtilCenterline()->line->start) {
@@ -263,23 +279,24 @@ void PlaceCarInStartSlot(Respawn* respawn, int slot, int carType) {
     }
 }
 
-// Places the car at the supplied line position with the requested side offset and no extra rotation.
+// Places the car at the supplied line position with the requested side offset and no extra rotation (deity.cpp's
+// respawn spot, GetTeleportSpot).
 void PlaceCarAtLinePos(CarPlace* placement, const ILPos* line_pos, f32 side) {
     CalculateCarPositionAndDirection(placement, line_pos, side, 0.0f);
 }
 
-// Places the car with a side offset at a distance wrapped by the line length, with no extra rotation.
+// Places the car with a side offset at a distance wrapped by the line length, with no extra rotation (Gate's start).
 void PlaceCarAtLineOffset(CarPlace* placement, CenterLine* follower, f32 side, f32 dist) {
     PlaceCarAlongLine(placement, follower, 0, side, dist, 0.0f);
 }
 
-// Places the car using distance from the line start and the supplied side offset, with no extra rotation.
+// Places the car using distance from the line start and the supplied side offset, with no extra rotation (start slots).
 void PlaceCarOnLine(CarPlace* placement, CenterLine* follower, f32 side, f32 dist) {
     PlaceCarAlongLine(placement, follower, 1, side, dist, 0.0f);
 }
 
 
-// Places the car at a teleport object's position, facing its forward axis flattened to the ground.
+// Places the car at a teleport object's position, facing its forward axis flattened to the ground (Ring's respawn).
 void PlaceCarAtTeleport(CarPlace* placement, const ObjTeleport* teleport) {
     V2C pos;
     V2C dir;
@@ -291,9 +308,9 @@ void PlaceCarAtTeleport(CarPlace* placement, const ObjTeleport* teleport) {
     PlaceCarOnGround(placement, &pos, &dir);
 }
 
-// Fills in a start or respawn for the car: from the respawn handler if it takes it (not asked while physics is frozen),
-// otherwise by start mode, either
-// a start slot or the grid.
+// A truck's start at each physics reset (CarBody::ResetBody; see top), never a respawn: HandleCarRespawn (amaster.cpp)
+// gives the tutorial lesson's or the mode's own start if any (not asked while frozen, which never happens), else
+// the start mode picks a start slot or the grid. Only PlaceCarOnGrid reads the mode it stores.
 void InitCarStart(Respawn* respawn, int car, int carType) {
     memset(respawn, 0, sizeof(Respawn));
     if (IsPhysicsFrozen() || !HandleCarRespawn(respawn, car, carType)) {

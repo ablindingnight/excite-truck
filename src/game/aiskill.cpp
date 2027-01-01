@@ -1,7 +1,19 @@
-// AI skill: reads each contest's skill range and speed factor (directly or
-// interpolated between easy/medium/hard by AI strength), then spreads the AI drivers' start and race
-// speeds across that range in a shuffled order, with per-driver overrides.
-// Talks to: difficulty and eve (event values), driver, aidriver, random, valtable.
+// AI skill: a speed factor per racing car (players' too, for their AI half), set once per world (InitRaceAi; Retry,
+// Restart and replays keep it). One rule in every mode; opts.level (AI strength) is always 0: only easy_ values count.
+// 1. Base and range: easy_speed_factor (the top car's skill) and easy_skill_range (how far the last car falls below
+//    it), from the event's contest or its bases, else the track's eve node: 0.70-0.85 and 0.07-0.20 in eves.val. No
+//    table has srd, sfd, rtt_speed_factor, qualify_bias, override_skill, override_start_skill or an eve speed_factor.
+// 2. Order: a car's score is its driver's rank (dirt.val: 1-12, 1 fastest) plus a random -2 to +1. Sorted low first,
+//    car k (from 0) of n gets start skill base - range * k / (n - 1) (unread). Add -2 to +1 again, sort: race skill.
+// 3. The race skill scales the AI's target speed (line speed x skill) and the qualify time (line time / skill, +-0.5%)
+//    that deity.cpp ResetDeity sorts into the start (grid) order: computer trucks fastest first, players last.
+// In the US game it changes no truck's speed. InitRaceAi sets the skills, then turns orbit (the rubber band, orbit.cpp)
+// on except in Crush; the cars are built next, and AIDriver::Reset (aicar.cpp; when built and at each reset) sets every
+// skill to 1 while orbit is on, before any ResetDeity. So outside Crush (Excite Race, Versus, tutorials, Gate, Ring)
+// the computer trucks' start order is line time +-0.5% alone. Crush (Challenge; Mexico 0.80/0.08, Scotland 0.72/0.07)
+// keeps the skills, but its drive target replaces the speed (crushmaster.cpp): they only order its start (each truck's
+// first target side, start places; spawn points go by car index). Unused (see each): ovr, attract mode, "Drone Speed".
+// Talks to: eve (event and track tables), driver (ranks), aidriver, aicar, deity, orbit, random, tunedash.
 #include "game/driver.h"
 #include "game/world.h"
 #include "game/aiskill.h"
@@ -41,7 +53,7 @@ struct SkillTable {
     f32 unk4;
     // Start and race skill per car slot.
     SkillEntry entries[kRaceCarSlots];  // offset 0x8
-    // GetRaceTrackSpeedFactor of the race; written here and never read.
+    // GetRaceTrackSpeedFactor of the race (1: no track has rtt_speed_factor); written here and never read.
     f32 rtt;               // offset 0x48
 };
 
@@ -129,8 +141,8 @@ void CheckDifficultyKeys(ValueNode* node, const char* key, const char* table) {
     }
 }
 
-// Returns 0 without changing out if speed_factor is missing. Otherwise
-// reads the required skill_range (x) and speed_factor (y) and returns 1.
+// Returns 0 without changing out if speed_factor is missing. Otherwise reads the required skill_range (x) and
+// speed_factor (y) and returns 1. No eve or contest has speed_factor (catchup.val's is another table): always 0.
 int ReadSpeedFactorRange(V2* out, ValueNode* node, const char* table) {
     int r = node->Has("speed_factor");
     if (r) {
@@ -149,9 +161,9 @@ f32 InterpolateFloatValue(ValueNode* node, const char* key, int lvl, f32 frac) {
 }
 
 
-// When node has easy_skill_range, sets out to skill_range (x) and speed_factor (y), each blended from its easy_,
-// medium_ and hard_ keys by race_opts->level (ParseAIStrength; the level is always 0, so the easy_ values); returns
-// whether it had it. table is unused.
+// When node has easy_skill_range, sets out to skill_range (x) and speed_factor (y), each blended between two of its
+// easy_, medium_ and hard_ keys by race_opts->level (ParseAIStrength; level 0 reads easy_ and medium_ and gives the
+// easy_ value); returns whether it had it. table is unused.
 int GetSkillRangeValues(V2* out, ValueNode* node, RaceOpts* race_opts, const char* table) {
     int r = node->Has("easy_skill_range");
     if (r) {
@@ -166,7 +178,7 @@ int GetSkillRangeValues(V2* out, ValueNode* node, RaceOpts* race_opts, const cha
 
 // Returns key's easy_/medium_/hard_ values blended by race_opts->level (always 0: the easy_ value), or 0 when node has
 // none of them; with only some of them GamePanic (naming table) halts the game. CalculateSkillTableValues reads srd
-// and sfd.
+// and sfd, which no event has: always 0.
 f32 GetSkillTableValue(ValueNode* node, const char* key, const char* table, RaceOpts* race_opts) {
     f32 v = 0.0f;
     if (CheckHasKey(node, key)) {
@@ -180,7 +192,8 @@ f32 GetSkillTableValue(ValueNode* node, const char* key, const char* table, Race
 }
 
 // Sets out to the race's skill range (x) and speed factor (y) from the first of: speed_factor in the event, in the
-// track, the difficulty blends in the event, in the track, else 0.05 and 1.5. Without rivals adds the event's srd/sfd.
+// track, the difficulty blends in the event, in the track, else 0.05 and 1.5. Without rivals (always: gRivalsEnabled
+// has no writer) adds the event's srd/sfd (0). In the data the blends decide: a contest base's, else the track's.
 void CalculateSkillTableValues(V2* out, RaceOpts* race_opts) {
     EventInfo* ev = GetEvent(race_opts->event);
     Track* trk = GetTrack(ev->track);
@@ -205,9 +218,9 @@ f32 GetRaceTrackSpeedFactor(const RaceOpts* race_opts) {
     return trk->node->GetFloat("rtt_speed_factor", 1.0f);
 }
 
-// Sets the AI skill overrides for the racing cars: the base speed factor comes from ovr or the event tables; the cars,
-// sorted by driver rank plus a small random step, get start speeds spread from the base down by the skill range, then
-// race speeds the same way after another random step. override_start_skill and override_skill, when set, win.
+// Sets the skill entries of the racing cars, player slots too (see top): base and range from the event tables; the
+// cars, sorted by driver rank plus a small random step, get start skills spread from the base down by the range, then
+// race skills the same way after another step. override_start_skill and override_skill (times the base) would win.
 void InitializeSkillOverrides(V2* ovr, const s32* cars) {
     DriverBonus bonus[50];
     SkillSlot slots[kRaceCarSlots];
@@ -220,6 +233,7 @@ void InitializeSkillOverrides(V2* ovr, const s32* cars) {
     if (!ovr) {
         CalculateSkillTableValues(&sk, race_opts);
     } else {
+        // Unused: the only caller, SetDroneSpeedSettings, passes no ovr.
         DebugPrint("skill: override %.2f/%.2f", ovr->y, ovr->x);
         sk = *ovr;
     }
@@ -304,7 +318,8 @@ void HandleSkillCommand(const char* arg) {
 
 
 // AI start of a race (InitRaceAi): sets the cars' skill entries from the grid's drivers (InitializeSkillOverrides),
-// sets gDroneSpeed to 1 and adds it to the tune dash as "Drone Speed", sets gAiSkillActive and clears gAiAttractMode.
+// sets gDroneSpeed to 1 and adds it to the tune dash as "Drone Speed" (Unused: the tune dash, game mode 19, is never
+// shown), sets gAiSkillActive (never read) and clears gAiAttractMode.
 void SetDroneSpeedSettings(const RaceCars* grid, const RaceSetup*) {
     s32 cars[kRaceCarSlots];
     for (int i = 0; i < grid->count; i++) {
@@ -339,20 +354,22 @@ f32 PickAiRaceLineTime(int car, int seed) {
     return v + v * GetRandomFloatInRange(seed, -0.005f, 0.005f);
 }
 
-// Adds qualify_bias, defaulting to zero, to the race line time picked with random stream 3.
+// For deity.cpp SetQual (computer cars): the race line time picked with random stream 3, plus qualify_bias (no event
+// has one: 0).
 f32 GetAiQualifyValue(int car) {
     f32 bias = GetAiTunable("qualify_bias", 0.0f);
     f32 v = PickAiRaceLineTime(car, 3);
     return v + bias;
 }
 
-// Sets both the start and race speed overrides for one car to the same factor.
+// Sets both the start and race skill of one car to the same factor: AIDriver::Reset's 1 while orbit is on (every mode
+// but Crush), and its ai_settings speed_factor, which never applies (the start record's ai_settings is always 0).
 void SetAISpeedFactor(int car, f32 speed_factor) {
     gSkillOverrides.entries[car].start = gSkillOverrides.entries[car].race = speed_factor;
 }
 
 // Turns AI strength 0-4 into the level and fraction for the easy/medium/hard blends (0 easy, 2 medium, 4 hard, odd ones
-// half way between); over 4 GamePanic halts the game.
+// half way between); over 4 GamePanic halts the game. Its callers (here, catchupval.cpp) pass opts.level: always 0.
 void ParseAIStrength(s32* lvl, f32* frac, s32 strength) {
     static const StrengthDef defs[5] = {{0, 0.0f}, {0, 0.5f}, {0, 1.0f}, {1, 0.5f}, {1, 1.0f}};
     if (strength <= 4) {
@@ -365,8 +382,8 @@ void ParseAIStrength(s32* lvl, f32* frac, s32 strength) {
     }
 }
 
-// GetAiDriverSkill gets race skill times gDroneSpeed. Attract mode uses
-// 1 minus 0.01 times the car index.
+// The race skill times gDroneSpeed (always 1), for aicar.cpp GetAiDriverSkill. Unused: attract mode's 1 minus 0.01
+// times the car index (gAiAttractMode is only ever cleared).
 f32 GetAiRaceSkill(int car) {
     if (gAiAttractMode) {
         return 1.0f - 0.01f * car;
