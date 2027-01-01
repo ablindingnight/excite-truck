@@ -1,7 +1,13 @@
-// Screen glare: copies the frame into a half-size "blur_tex", then redraws it
-// as up to four soft-edged quads (one per screen quadrant or half) at growing scales over five passes
-// to make the bloom/glare streaks.
-// Talks to: gx, tevbink (texture environment setup).
+// The screen edges streak during boost. DrawWorld calls DrawGlare with one view only, in Excite Race,
+// Challenge, Tutorial and replays. Versus sets up two areas for split screen but skips the effect then.
+// 1. A truck's rumble level rises while on the gas and boosting, then falls. cammgr.cpp gives it to the race
+//    camera, the crash view and the replay's up and down views, less as the view turns across the truck.
+//    The replay's left and right views and the finish line swing get none. Pausing sets camera rumble to zero.
+// 2. world.cpp passes that rumble as glare power. Above 0.01, draw five passes. Each copies the current frame
+//    at half width and height into the same RGB565 texture, so the next pass includes the last one's streaks.
+// 3. Each pass doubles the texture inset. The outer band blends the copy over the screen and fades inward
+//    to a clear centre. A view count change resets the areas and power.
+// Talks to: world, vidsetup, gx, tevbink.
 #include "game/tev.h"
 #include "game/mem.h"
 #include "game/common.h"
@@ -105,8 +111,7 @@ void ClearBlurTexture(void) {
     gBlurTexture = 0;
 }
 
-// Sets up n streak areas: 1 covers the whole screen, 2 the top and bottom halves, 3 or 4 the quadrants (left and
-// right alternate, the first (n + 1) / 2 on top); each starts with power 0.
+// Set up the full screen or two halves with power zero. Unused: the three- and four-view layouts.
 void InitGlareStreaks(int n) {
     gGlareStreaks.count = n;
     int i;
@@ -157,7 +162,7 @@ void InitGlareStreaks(int n) {
 // Stores the view's camera rumble as glare power. The single-view glare draw tests for power above 0.01.
 void SetGlarePower(int i, f32 power) { gGlareStreaks.s[i].power = power; }
 
-// Empty in the game. vidsetup's SetJumpCamGlare calls it.
+// Unused: the jump camera has no points to activate it. This hook is empty.
 void SetGlareForJumpCam(void) {}
 
 void SetupGlareDraw(void);
@@ -174,8 +179,7 @@ static inline int AnyGlare(void) {
     return 0;
 }
 
-// Does nothing unless a streak has power above 0.01. Then, in 5 passes, copies the screen into the blur texture and
-// draws every streak at scale 1 << pass.
+// Above 0.01 power, copy and redraw five times with inset scales 1, 2, 4, 8 and 16.
 void DrawGlare(void) {
     BlurTex* t;
     int j;

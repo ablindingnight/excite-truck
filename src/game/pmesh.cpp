@@ -1,7 +1,12 @@
-// Physics collision meshes: "PMsh" resources of bounding-sphere cells over
-// triangles (plane, per-edge inward planes, vertex/edge flags), with a sphere contact query, a raycast,
-// the endian swap/relocation on load and a back-face-culled wireframe debug draw.
-// Talks to: res, sphcoll.
+// Triangle collision meshes in Excite Race, Challenge, Versus, Tutorial and replays.
+// 1. sphcoll.cpp uses meshes embedded in track.sol and named .msh files for phys_mesh obstacles.
+//    The separate track.msh lookup finds nothing. SwapPMesh fixes byte order and locates the cells,
+//    vertices and triangles in the same buffer.
+// 2. Each cell's bounding sphere limits the triangles tested. A sphere centre must be on or in front of
+//    the face. Contacts on edges and vertices need the matching flags. Tangency alone gives no point.
+// 3. A ray can hit either side. It keeps the closest accepted hit below the caller's limit and returns
+//    the stored face normal. MeshShape turns that normal back into world space.
+// Unused: the wireframe draw. Talks to: sphcoll, obstacles, res, shapes.h.
 #include "game/common.h"
 #include "game/shapes.h"
 #include "game/res.h"
@@ -45,8 +50,8 @@ static inline ValVec3* TriNormal(PTri* triangle) {
     return &triangle->n;
 }
 
-// Contact points of a sphere (pos, radius) with the mesh placed at mesh_frame (or untransformed). Writes up to
-// *count points to out and returns the number written in *count.
+// Work in mesh space, then write up to the incoming *count points in world space and return the count
+// through the same pointer. The caller supplies a search radius, which can exceed the physical radius.
 void FindSphereMeshContacts(PMesh* mesh, const ValVec3* pos, RVec3* out, int* count, const ValMatrix* mesh_frame,
                             f32 radius) {
     ValVec3 lp;
@@ -165,7 +170,7 @@ f32 GetSquaredDistanceToLine(const ValVec3* point, const ValVec3* origin, const 
     return PSVECDotProduct(&d, &d);
 }
 
-// Ray against the mesh; *t holds the current best distance and is lowered on a hit.
+// Skip near-parallel faces. Accept 0 <= s < *t and edge tests up to FLT_EPSILON, without the contact flags.
 
 
 int RaycastPMesh(PMesh* mesh, const ValVec3* org, const ValVec3* dir, f32* t, ValVec3* nrm) {
@@ -239,8 +244,7 @@ void SwapPMesh(PMesh* mesh) {
     }
 }
 
-// The first fetch of a PMsh collision mesh swaps it in place and sets
-// up its cell, vertex and triangle pointers.
+// Ask for PMsh version 1 and byte-swap it on the first fetch. The track.msh request returns null.
 PMesh* LoadPMesh(const char* name) {
     u32 ver = 1;
     bool swapped = 0;
@@ -251,10 +255,10 @@ PMesh* LoadPMesh(const char* name) {
     return m;
 }
 
-// Drops the shape's mesh reference. The separate track cleanup has no track.msh to release in the shipped game.
+// Release the named shape's mesh reference. The track.msh lookup left no separate track mesh to release.
 void ReleasePMesh(PMesh* mesh) { ReleaseResource(mesh); }
 
-// Wireframe of the mesh's front faces.
+// Unused: MeshShape::DrawDebug has no live caller. Draw the three edges unless the face points away.
 void DrawPMeshWireframe(PMesh* mesh, const ValMatrix* xf) {
     ValMatrix f;
     if (xf) {

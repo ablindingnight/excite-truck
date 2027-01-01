@@ -1,6 +1,6 @@
 #ifndef GAME_CARLIGHTS_H
 #define GAME_CARLIGHTS_H
-// The car light sets (carlights.cpp; the constructor sits in stub12.cpp).
+// Truck lights built at effects setup and positioned at draw time (carlights.cpp).
 #include "game/common.h"
 
 // One light glow of a car: its joint frame, facing direction, size, colour and type.
@@ -11,7 +11,7 @@ struct CarLight {
     ValVec3 dir;                  // offset 0x4
     // Base light height. The crossed quads add k times width to it, while the camera-facing quad adds k times height.
     f32 h;                    // offset 0x10
-    // Base light width (AddCarLight); each quad is (w + k x w) / 2 wide, k set by the viewing angle.
+    // Base width. The vertices extend (w + k*w)/2 to either side of the centre.
     f32 w;                    // offset 0x14
     // Red, 0-255: the effect node's "color" x 255 (else the default colour); the light and glow quads use r, g, b.
     u8 r;                     // offset 0x18

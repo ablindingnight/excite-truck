@@ -1,7 +1,11 @@
-// Car lights: head, tail and accessory light glows read from each car
-// model's light nodes, drawn as car-aligned flares and camera-facing glow quads.
-// Light nodes are named like "left headlight"; textures lights.tex and glowz.tex.
-// Talks to: efxman, mrender, texture, weather (night and rain).
+// Truck lights in Excite Race, Challenge, Versus, Tutorial and replays. Rain turns them on. Snow alone does
+// not. The code also accepts night, but the playable courses leave that flag off.
+// 1. Effects setup loads lights.tex and glowz.tex in any weather. In rain, each truck gets lights at the
+//    matching joints of its second detail model. Its efx.val can change their colour, size and texture half.
+// 2. ResetCarLights and UpdateCarLights run but do nothing. The sets last through race resets. Drawing uses
+//    the current truck pose to place two crossed flares and a camera-facing glow at each joint.
+// 3. FreeCarLights releases both textures. The next setup clears the counts before adding lights.
+// Talks to: efxman, weather, carmodel, mrender, world, texture.
 #include "game/argb.h"
 #include "game/raceopts.h"
 #include "game/common.h"
@@ -112,15 +116,15 @@ void FreeCarLights(void) {
     }
 }
 
-// Keeps the light sets and textures intact across an effects reset.
+// Runs but does nothing. The lights and textures survive the reset.
 void ResetCarLights(void) {}
 
-// Does no per-frame light work. Drawing uses the current car transform to position each light.
+// Runs but does nothing. Drawing reads the truck's current pose.
 void UpdateCarLights(void) {}
 
 void DrawCarLights(void);
 
-// Ignores the pass number. Night or rain enables lights. Drawing skips cars with flag 8 or too far from the camera.
+// Ignore the effects pass number. Even with empty sets, DrawCarLights starts both textured passes.
 void DrawCarLightEffects(int) { DrawCarLights(); }
 
 // DrawCarLights uses half the texture width and a full height for nonnegative light types.
@@ -153,10 +157,10 @@ void DrawCarLightQuad(const ValVec3* center, const ValVec3* right, const ValVec3
     mrDrawIndexedColorTriangles(vertices, 4, idx.i, 6);
 }
 
-// Draws every car's lights in two passes, skipping cars with flag 8 or too far from the camera: two crossed quads per
-// light with lights.tex, each brighter the more squarely the camera faces it, then a camera-facing glow with glowz.tex.
-// A light's quads shrink toward half size as the light points away from the camera.
-// The first pass grows the height by k times the width, not the height; the glow pass uses the height.
+// Both passes skip flag 8 and trucks whose squared camera distance times the view scale exceeds 40000.
+// Skip a light within squared distance 0.1 of the camera too. Looking along its beam reduces k from 1 to 0.
+// The crossed flares use the absolute view dot products with truck z and x for alpha. Their half-height
+// is (h + k*w)/2. The glow uses (h + k*h)/2 and constant alpha 128.
 void DrawCarLights(void) {
     f32 maxDist = 40000.0f;
     const ValMatrix* cam = GetCameraMatrix();

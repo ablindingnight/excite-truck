@@ -1,8 +1,12 @@
-// Bone manager: bone pose commands built in a 100K stack allocator ("StackAlloc" named "BoneHandleAlloc", each
-// block framed by a used marker and its size) - a set of vectors or matrices for a range of bone slots, optionally
-// with a list of extra words - and applied by copying them into the shared bone vector/matrix/word tables.
-// Applying no command applies the default pose (80 zero vectors).
-// Called by: animobj, carmodel, drsurf, gmat, gx, model.
+// Per-frame commands for drawing models in menus, Excite Race, Challenge, Versus, Tutorial and replays.
+// 1. Graphics startup gives the manager 100 KiB. BeginGxFrame rewinds the buffer and forgets the cached rest
+//    pose. The shared pose tables keep their contents.
+// 2. Commands copy a range of vectors or matrices for later use. Truck dents can carry extra colour words.
+//    Texture scrolling uses one vector. MarkBoneMgrDirty marks the next command built.
+// 3. Before a queued surface is drawn, model.cpp skips command -1. A null command applies the rest pose
+//    (80 zero vectors). Otherwise ApplyBoneCmd copies the specified slots and any extra words.
+//    Applying a marked command or the rest pose lets drsurf.cpp skip skinning on eligible surfaces.
+// Talks to: gx, model, carmodel, animobj, gmat, drsurf.
 #include "game/bonemgr.h"
 #include "game/mem.h"
 #include "game/gx.h"

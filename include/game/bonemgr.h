@@ -1,6 +1,6 @@
 #ifndef GAME_BONEMGR_H
 #define GAME_BONEMGR_H
-// Builds bone commands and updates animated model poses.
+// Per-frame drawing commands and the shared pose tables (bonemgr.cpp).
 #include "game/common.h"
 
 struct BoneCmd;

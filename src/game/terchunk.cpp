@@ -1,7 +1,12 @@
-// Terrain chunks: the track's terrain split into chunks from
-// terchunk.val, streamed in a window around the nearest chunk to the camera, plus the far
-// models.
-// Talks to: model, res, mrender.
+// Far terrain in Excite Race, Challenge, Versus, Tutorial and replays. All eight terchunk.val files have
+// chunklist count 0. The distant scenery here comes from farmodel.mod and farmodel_2.mod where present.
+// 1. World setup loads the two models independently. DrawTerChunks draws the first with culling reversed in
+//    mirror mode, then the second with no culling. World teardown unloads them.
+// 2. With one view, world.cpp saves the followed truck's position for prefetch. UpdateTerrainChunkStreaming
+//    runs but does nothing. The request stays set until the next InitTerrainChunks.
+// 3. DrawVisibleTerChunks makes a texture scroll command but has no chunk instances to draw.
+// Unused: the moving window of chunk models and the disabled-terrain branch.
+// Talks to: world, groundvis, partemit, model, res, bonemgr.
 #include "game/mem.h"
 #include <stdio.h>
 #include "game/common.h"
@@ -62,7 +67,7 @@ VisibleList gVisibleTerChunks;          // drawn chunk models
 ValVec3 gTerChunkPrefetchPos;              // prefetch position
 
 
-// Unused with empty chunk lists. Draw and prefetch select a range by view count, with both ranges set to 7.
+// Unused: both view ranges are 7. Only a nonempty chunk list would need a range.
 int GetTerChunkRange(void) { return GetViewCount() == 1 ? gSingleViewTerChunkRange : gMultiViewTerChunkRange; }
 
 // Loads the far model if the resource exists. Returns -1 if missing.
@@ -77,7 +82,7 @@ s32 CreateFarModelInstance(const char* name) {
 // Unloads a far terrain model and resets its handle to -1 if it was loaded.
 void UnloadTerChunkModel(s32* inst) { UnloadModelHandle(inst); }
 
-// Returns the index of the chunk whose position is nearest to pos (by squared distance, under 1e8); 0 if none is.
+// Unused: find the nearest chunk below squared distance 1e8, defaulting to index 0.
 int FindNearestTerChunk(const ValVec3* pos) {
     f32 best = 1e8f;
     int nearest = 0;
@@ -91,7 +96,7 @@ int FindNearestTerChunk(const ValVec3* pos) {
     return nearest;
 }
 
-// The k-th chunk of the window of +-range chunks around center, walking in dir; -1 past the end.
+// Unused: walk the circular window in dir, stopping at its width or the chunk count, whichever comes first.
 int GetTerChunkInWindow(int center, int range, int dir, int k) {
     if (k >= gTerrainChunkCount) {
         return -1;
@@ -102,12 +107,11 @@ int GetTerChunkInWindow(int center, int range, int dir, int k) {
     return (dir * (k - range) + (gTerrainChunkCount * 100 + center)) % gTerrainChunkCount;
 }
 
-// Returns the saved prefetch position. Streaming never reads it because all shipped chunk lists are empty.
+// Unused: the empty list keeps the streaming update from reading the saved position.
 ValVec3* GetTerChunkPrefetchPos(void) { return &gTerChunkPrefetchPos; }
 
-// Reads terchunk.val's "chunklist": for each of its count chunks the "chunk<i>" position and a model slot for
-// "trk<i>.mo0" in a new model pool. Loads farmodel.mod and farmodel_2.mod when they exist, sets the single-view window
-// to 7, and clears the forced chunk, prefetch, nearest chunk per view and drawn list.
+// Read chunklist count, load the far models and reset prefetch and draw state. With count zero the chunk
+// array and model pool stay null.
 void InitTerrainChunks(void) {
     gSingleViewTerChunkRange = 7;
     ValueTable* table = LoadValueTable("terchunk.val");
@@ -153,8 +157,7 @@ void InitTerrainChunks(void) {
     gVisibleTerChunks.count = 0;
 }
 
-// Unloads the two far models, releases every chunk's model slot, deletes the chunk model pool and the chunk array (when
-// there are chunks), and sets the chunk count and drawn list to 0.
+// Unload the far models and clear both counts. The chunk cleanup loops have no work.
 void FreeTerChunks(void) {
     UnloadTerChunkModel(&gFarModel2);
     UnloadTerChunkModel(&gFarModel);
@@ -194,9 +197,8 @@ void DrawTerrainFarModels(void) {
     SwapCullMode(mode);
 }
 
-// With chunks disabled, only hands the view target car's ground hint to OnHeightfieldFallback. Otherwise draws the
-// window of chunks round the one nearest the camera (walked by the sign of the next chunk's camera z; a forced chunk
-// alone), requesting each model and noting up to 32 drawn, then the far models (alone when there are no chunks).
+// Clear the drawn list and draw the far models. Unused: the fallback needs gTerChunksDisabled set, and
+// the camera window below needs a positive chunk count.
 void DrawTerChunks(void) {
     gVisibleTerChunks.count = 0;
     if (gTerChunksDisabled) {
@@ -240,8 +242,7 @@ void DrawTerChunks(void) {
     DrawTerrainFarModels();
 }
 
-// With chunks, if a prefetch was requested, requests the model slots of the chunk window round the chunk nearest the
-// prefetch position (recording it in gTerChunkPrefetch, else -1); then clears the request and updates the model pool.
+// Runs but does nothing with count zero, even when a prefetch has been requested.
 void UpdateTerrainChunkStreaming(void) {
     if (gTerrainChunkCount > 0) {
         gTerChunkPrefetch = -1;
@@ -260,8 +261,7 @@ void UpdateTerrainChunkStreaming(void) {
     }
 }
 
-// Draws the bit-3 (scrolling) elements of the chunks DrawTerChunks drew (it leaves out bits 2 and 3), with an identity
-// matrix and a texture scroll command of (1 - the world time's fraction, 0, range 50).
+// Make a scroll command from world time. The loop has no drawn chunks to apply it to.
 void DrawVisibleTerChunks(void) {
     f32 frac = (f32)fmod(GetWorldTime(), 1.0);
     s32 scrollCmd = (s32)mrCreateTextureScrollCommand(1.0f - frac, 0.0f, 50.0f);
@@ -272,13 +272,13 @@ void DrawVisibleTerChunks(void) {
     }
 }
 
-// Saves one pending terrain prefetch position. Another request before the next update replaces it.
+// Replace the saved position and leave the request set (see top).
 void RequestTerChunkPrefetch(const ValVec3* pos) {
     gTerChunkPrefetchPos = *pos;
     gTerChunkPrefetchRequested = 1;
 }
 
-// Returns how many chunk model slots are in state 1 (loading); 0 when there are no chunks.
+// Unused: the interlude player never reaches this check. An empty list would return 0.
 int CountLoadingTerChunks(void) {
     if (gTerrainChunkCount > 0) {
         int n = 0;

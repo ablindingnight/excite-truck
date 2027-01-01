@@ -1,6 +1,6 @@
 #ifndef GAME_GLARE_H
 #define GAME_GLARE_H
-// Screen glare (glare.cpp): its functions, as it defines them.
+// Single-view boost streaks and their screen-copy texture (glare.cpp).
 #include "game/common.h"
 
 void InitializeBlurTexture(void);

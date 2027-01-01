@@ -1,6 +1,6 @@
 #ifndef GAME_TERCHUNK_H
 #define GAME_TERCHUNK_H
-// terchunk.cpp's functions that other files use, as it defines them.
+// Far terrain and the empty chunk list (terchunk.cpp).
 #include "game/common.h"
 
 void InitTerrainChunks(void);
