@@ -1,7 +1,19 @@
-// Per-car audio: boost, overheat, water splash/sink, backfire, landing, and invulnerability
-// sound cues driven by CarBody through CarSoundBase. Originally imported from github.com/orangedude27/excite-truck
-// (CC0); now typed C++.
-// Talks to: sound, soundmgr, trackmusic, menumus, carbody, ground, water.
+// Plays truck sounds for boosting, overheating, jumping, landing, skidding and driving through water.
+// Each truck has its own sounds. Engine and tire noise are updated separately.
+// A timed boost starts a loop that fades over a quarter second after the boost ends. Player trucks
+// also have a manual boost sound that rises in pitch with heat. Their heat warning builds above
+// 66 percent heat during manual boost or 75 percent otherwise. The overheat sound fades over its
+// last half second. When race physics resets and trucks return to their starts, the game directs
+// each player truck's three heat sounds to its player or, in replay, to the shared mix. Respawning skips this.
+// Wind noise builds with speed and time aloft after a quarter second. With one view and no custom track,
+// a high jump can quiet the race music. Both effects are for player trucks.
+// One wheel below water level starts the water loop and stops the skid sound. Player trucks also
+// get entry and exit sounds. An exit during the race's first tenth of a second is silent.
+// Turbo can start the invulnerability sound on player trucks except the Crazy Monster Truck.
+// Runs but does nothing: the game tries to load badland.sfx for bad landings. The US game lacks that sound.
+// Unused: the player water bounce sound is created but never played.
+// Originally imported from github.com/orangedude27/excite-truck (CC0), now typed C++.
+// Talks to: carsound.h, carbody, sound, soundmgr, trackmusic, menumus, driver, ground, water.
 #include "game/menumus.h"
 #include "game/trackmusic.h"
 #include "game/mem.h"
@@ -89,7 +101,8 @@ inline CarSound::CarSound(CarBody *vehicle) {
     player = vehicle->index;
     const long type = vehicle->type;
     isCar = type == 'PCAR';
-    // Only PCAR gets water bounce, airtime and normal landing. All vehicles can play a bad landing.
+    // Only player trucks load the water bounce, wind and normal landing sounds.
+    // All trucks try to load the missing bad landing sound.
     if (isCar) {
         this->waterBounce = Create3DSound("waterbounce.sfx", kSndClassCrash, vel, pos);
         this->airSound = Create3DSound("airtime.sfx", kSndClassWind, vel, pos);
@@ -210,7 +223,10 @@ void CarSound::Update() {
     bool single;
     int k;
 
-    // Invulnerability, boost-heat warning, and turbo sound loops.
+    // Starting turbo before the finish asks the game to play the invulnerability sound.
+    // Only player trucks have this sound and the Crazy Monster Truck skips playback.
+    // A repeat stops the sound on one sound update and starts it again on the next.
+    // Without another request the sound stops when turbo ends. Heat warnings and boosts loop separately.
     if (invulnerable != 0) {
         int begin = !is_magical_car && startPending;
         if (begin) {
@@ -285,7 +301,14 @@ void CarSound::Update() {
         }
     }
 
-    // Airborne wind rush, high-jump music ducking, and engine overheat loop.
+    // Wind gets louder above 40 mph after a quarter second in the air.
+    // A jump can lower the music with one view, the Tutorial list closed and no custom track selected.
+    // The truck must be over 75 metres above ground and airborne for more than 1.35 seconds.
+    // It must be climbing, flying level or descending at less than 30 percent of its total speed.
+    // The game counts any speed below 0.01 metres per second as 0.01 when comparing descent with speed.
+    // While those conditions hold, the music volume target falls from full at 2.2 seconds aloft to
+    // one fifth at 3 seconds. Less than a quarter second of airtime restores the full target.
+    // The overheat sound fades over the last half second of overheating.
     if (airSound != 0) {
         float air_time;
         float ground;
@@ -367,7 +390,9 @@ void CarSound::Update() {
     }
     this->underwater = underwater;
 
-    // The skid threshold drops from 35% to 15% of speed once sliding starts
+    // An undamaged truck needs at least two wheels down, none below water and speed above
+    // 5 metres per second. Sideways speed must exceed 35 percent of speed to start the skid
+    // sound and 15 percent to keep it going. Losing any condition resets the fade.
     if (dirtSkid != 0) {
         int shown = 0;
         float spd;
@@ -418,7 +443,7 @@ void CarSound::PlayOverheatStart() {
     }
 }
 
-// Requests one playback of the water bounce sound if the car has one.
+// Unused: would play the player truck's water bounce sound once.
 void CarSound::PlayWaterBounce() {
     if (waterBounce != 0) {
         waterBounce->Play();
@@ -447,7 +472,7 @@ void CarSound::PlayNiceLand() {
     }
 }
 
-// Requests one playback of the bad landing sound if present, regardless of vehicle type.
+// Runs but does nothing: the US game has no badland.sfx to play.
 void CarSound::PlayBadLand() {
     if (badLand != 0) {
         badLand->Play();

@@ -1,10 +1,18 @@
-// gArt: reference-counted 2D art sets. An art set is a texture plus a ".tab"
-// table of pictures (texture rectangles and sizes), drawn as screen quads; open sets are tracked so
-// they can be reported and freed at shutdown. Also a small set of named textures (dynotex).
-// Talks to: texture, res, uidraw, mrender; used across the menus and the HUD.
-// gArtGet uses a fallback path for a missing resource, then shares or loads
-// the set. DrawArtPictureRect draws the selected picture. gArtForget drops
-// a reference and frees the set on the last one.
+// Draws pictures for menus, race displays and credits. Several pictures can share one texture.
+// Each row of the matching .tab file gives a picture's edges in the texture and its usual width
+// and height. Row order determines the picture numbers, starting at zero.
+// If the requested art is missing, the game substitutes ugly_x.art before checking whether
+// that set of pictures is already open. Names match regardless of case.
+// A missing picture table stops the game. Opening the same set again reuses its pictures.
+// The game frees the pictures when every opening has a matching close. The texture stays loaded
+// if something else still uses it. Application shutdown releases any sets still open.
+// Ordinary menu pictures can be resized or cropped. The game applies the current menu opacity
+// and scales each picture about the centre of its rectangle. An invalid picture number draws nothing here.
+// Map markers and rotating credits turn about their centres and use the supplied colour.
+// Course previews use a separate list of textures. The game draws the first texture matching
+// the event number and draws nothing if no texture matches. The cup screen flips the preview map
+// horizontally for mirrored courses. Versus leaves its previews unflipped.
+// Talks to: uidraw, uictx, res, texture, mrender, trackmap, credits, evpath, multievt, widgets, dynotex.h.
 #include "game/mem.h"
 #include <stdlib.h>
 #include "game/gart.h"

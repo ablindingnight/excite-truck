@@ -1,6 +1,6 @@
 #ifndef GAME_CARSOUND_H
 #define GAME_CARSOUND_H
-// A car's sounds (carsnd.cpp): CarBody owns one at 0x2584 and drives it through this interface.
+// Each truck has its own boost, heat, landing and water sounds. Engine and tire noise update separately.
 #include "game/common.h"
 
 // CarBody's sound interface, implemented by CarSound. Includes update, reset, backfire and landing calls.

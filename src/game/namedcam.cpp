@@ -1,6 +1,19 @@
-// Named cameras: the named camera sets ("namedcam", "rddefault", "raceday",
-// "house") and the timed camera transitions ("physcam: Clock looped during camera transition!!").
-// Talks to: cammgr, camframe, phystask, loading, ground.
+// Supplies camera views for loading tips and the Tutorial challenge list, and moves the camera
+// around the truck at the end of a race or task.
+// Camera setup clears old transitions and reads positions, directions and fields of view from
+// camera3.val. A lookup takes the first matching name, ignoring case. The US tables use namedcam
+// entries, including rddefault and house. Setup sets the house field of view to 85 degrees.
+// Loading tips look up both ends of each shot. The Tutorial list switches straight to challist,
+// using rddefault if the name is missing.
+// Each player's finish display starts a two-second move. The display selects this view only
+// when the player no longer controls the truck. Tutorial results can also use the moving view.
+// The move blends from an updated driving view toward a point swinging around the truck.
+// That point stays at least four metres above the ground. Two views narrow the angle as the move
+// progresses. The tips camera takes over more than four seconds after the whole event ends.
+// Tutorial measures its four seconds from the first task result and uses a saved tips view.
+// Unused: a layout's two-second camera move needs lightweight menus. The game runs full menus
+// and no US layout names a camera. The Tutorial list skips its optional one-second move.
+// Talks to: physcam, cammgr, loading, overlay, tutorial, uiapi, amaster, ground.
 #include "game/camfov.h"
 #include "game/namedcam.h"
 #include "game/world.h"

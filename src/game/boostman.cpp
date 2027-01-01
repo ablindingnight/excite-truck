@@ -1,9 +1,19 @@
-// Boost areas: the "BoostMan" race listener. It reads the event's booster
-// file ("boosters.val"), turns each three-point ArenaBound into a quad laid along the ground (a grid of
-// ground-snapped vertices), tells whether a car's wheels are on one, and draws the grids with the
-// line/arrow textures in a per-player colour (yellow while boosting).
-// IsCarInBoostArea is the wheel test.
-// Talks to: arenabnd (area shapes), ground, mrender and texture (drawing), the race rules (betarace).
+// Unused: marked landing areas would let a truck earn a special jump award. No US event enables them.
+// All four recognised event types leave the areas off. The game does not recognise the extra
+// turbo strip race definitions. No markings appear in races or replays.
+// The usual landing boost is separate and does not need an area.
+// Race setup skips the areas. On landing, the game skips checking wheel positions against them.
+// Runs but does nothing: the game still tries to draw the markings and update their colours,
+// but there are no areas to update.
+// The only US area file is boosters_opt1.val. No event names it and the default name is boosters.val.
+// Three points would define a rectangle of lines and arrows on the ground.
+// The landing zone would extend one metre past each side and two metres past each end of the markings.
+// The truck would have to land away from water after more than 0.35 seconds in the air and
+// exceed the minimum jump time. Any wheel inside the extended zone as seen from above would count,
+// even if a different wheel touched down.
+// Each view would colour the arrows for the truck it follows. Restart would clear those colours
+// and the truck assignments. Leaving the race would release the areas and textures.
+// Talks to: phystask, arenabnd, ground, carbody, betarace, stunts, efxman, mrender, texture.
 #include "game/arenabnd.h"
 #include "game/race.h"
 #include "game/common.h"
@@ -191,9 +201,9 @@ public:
     // Unused. No US event type sets 0x200000 to load areas from booster_file or its default boosters.val.
     BoostAreaArray areas;  // offset 0x7C
 };
-// Adds a boost area for a three-point bound: a rectangle from the middle of points 0 and 1 to point 2, a grid of
-// ground-height vertices on it, then the rectangle grown 1 sideways and 2 at each end as its bound. Returns 1, or
-// prints "BoostArea: ... three points!" and returns 0 for another point count (LoadAreas then removes the area).
+// Unused: would build a rectangular grid on the ground from the midpoint of the first two points
+// to the third. The wheel test would reach one metre beyond each side and two metres beyond each end.
+// Exactly three points would count as success. The game would discard areas with any other point count.
 inline int BoostMan::AddArea(ValueNode* node) {
     BoostArea* area;
     Bound* b;
@@ -451,10 +461,12 @@ static inline int Boosting(const CarBody* rec) {
     return rec->IsBoosting() && rec->driveBoostActive;
 }
 
-// For each view: resets the player's slot when its car changed; while that car is boosting and its boostTime has
-// risen the timer is set to 1, else it falls by 1 / 59.94 / 1.5; then, for a slot with a car, color1 is -1 and color0
-// 0xFFFFFF00 while the timer is above 0; color1 -1 and color0 0xFFFF0000 when flag is set; else color1 0xFF7F7F7F and
-// color0 0.
+// Unused: switching trucks would clear that view's colours and timer. A driving boost with more
+// than one millisecond left would turn the arrows yellow and the lines white for 1.5 seconds.
+// That interval would start on the first update with such a boost after switching to the truck,
+// or when the remaining boost time increases. Otherwise the timer would count down.
+// With no time left, a jump with a positive stunt rank would give red arrows and white lines.
+// With neither time nor rank, the lines would be grey and the arrows invisible.
 void BoostMan::Step(void) {
     int i;
     for (i = 0; i < GetViewCount(); i++) {

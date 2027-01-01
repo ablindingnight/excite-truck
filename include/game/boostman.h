@@ -1,6 +1,6 @@
 #ifndef GAME_BOOSTMAN_H
 #define GAME_BOOSTMAN_H
-// Boost areas (boostman.cpp): its functions, as it defines them.
+// Unused: the marked landing areas would test wheel positions and draw lines and arrows for each view.
 #include "game/common.h"
 
 void CreateBoostManager(void);

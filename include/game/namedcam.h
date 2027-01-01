@@ -1,6 +1,6 @@
 #ifndef GAME_NAMEDCAM_H
 #define GAME_NAMEDCAM_H
-// Chooses named camera views and blends between them.
+// Named views for tips and Tutorial, plus the camera move around a finishing truck.
 #include "game/common.h"
 
 struct CamRec;

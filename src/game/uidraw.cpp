@@ -1,10 +1,18 @@
-// UI drawing helpers: UI start-up and shut-down, screen-wrapped rectangles and
-// text, filled and textured quads, colour fading by the current UI context, the shared pulse/flash
-// timer, TV safe-area margins and number formatting with thousands separators.
-// Talks to: uictx, gtext, gart, gback, mrender; used by all menu screens.
-// CalculateScreenPosition centres the layout coordinates with Y up.
-// DrawColoredQuad and DrawTexturedQuad use the top UI transform and alpha
-// to draw two triangles.
+// Draws menu panels and loading bars, animates the selection glow and formats stunt scores with commas.
+// Application startup prepares the shared drawing space, fonts, backgrounds and animation. Shutdown
+// releases them. Layouts measure positions right and down from the top left. Drawing measures
+// right and up from the centre. Solid and textured rectangles use the current placement and opacity.
+// The selection can pulse in the active window. Other windows stay steady with no glow.
+// Moving the menu cursor can restart the pulse. The gold glow then grows and fades over half a second.
+// The pulse repeats every two seconds. The glow stays invisible through those cycles until the menu
+// restarts the pulse, for example when the player switches between Yes and No.
+// Menus can use the game clock. The pause screen uses real time.
+// Dashboard margins start at 15 layout units on each side, 24 above and 4 below. Widescreen
+// moves both side margins outward. In Versus the two views have no margin at their shared edge.
+// All menu strips drawn as scrolling rectangles have zero speed, so they stay in place.
+// Unused: three text styles would wrap moving text across opposite screen edges.
+// No US layout selects those styles.
+// Talks to: app, uictx, gtext, gart, gback, mrender, widgets, widgetwin, dashhelper, stunts, gtime.
 #include "game/common.h"
 #include "game/mrender.h"
 #include "game/gtime.h"
@@ -152,8 +160,8 @@ void DrawScrollingRect(f32 x, u32 color, int flags, f32 y, f32 z, f32 w, f32 h, 
     EndTexturedDraw();
 }
 
-// Text sliding sideways by t * speed, wrapping around the screen edges (plus margin); a second copy is
-// drawn on the far side while the text straddles an edge.
+// Unused: would move text sideways. When the text crosses the left or right edge plus the extra
+// margin, a second copy would appear at the opposite edge.
 void DrawTextScrollingX(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 scale, u32 color, int align,
                  f32 speed, f32 t, f32 margin) {
     f32 width = CalculateTextWidth(font, text, 1.0f);
@@ -179,8 +187,8 @@ void DrawTextScrollingX(const char* text, GTextFont* font, f32 x, f32 y, f32 a, 
     DrawColoredText(text, font, x0, y, color, align, scale, a, 1.0f);
 }
 
-// Same wrap-around scroll for vertical (and outlined) text: its scaled width moves along y, wrapping over
-// +-(244 + margin) around the origin.
+// Unused: would scroll vertical text using its scaled width. The wrap boundaries would sit 244 layout
+// units plus the margin above and below the centre.
 void DrawMarqueeText(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 scale, u32 color, int align,
                  f32 speed, f32 t, f32 margin) {
     f32 width = CalculateTextWidth(font, text, 1.0f);
@@ -207,8 +215,8 @@ void DrawMarqueeText(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32
     DrawVerticalText(text, font, color, align, x, y0, scale, a);
 }
 
-// Same wrap-around scroll for one line of text moving along y (its scaled font height), wrapping over the 480-high
-// screen plus margin.
+// Unused: would move a line of text up or down and use its scaled font height to decide when to wrap.
+// The distance between wrap boundaries would be 480 layout units plus the top and bottom margins.
 void DrawTextScrollingY(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 scale, u32 color, int align,
                  f32 speed, f32 t, f32 margin) {
     int fontHeight = GetGTextFontHeight(font);
