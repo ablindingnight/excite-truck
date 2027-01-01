@@ -1,18 +1,18 @@
-// Tree hits: what a truck touching a tree does, in every race (all modes, all 28 courses). tree.cpp makes one class per
-// treeclass.val "dyno" and registers each placed tree (1082-3174 a course, room for 8000): its trunk tube (surface 115
-// "tree", 116 "tree_fragile", or concrete: Finland's tree7, Fiji's 6 boulder classes) and, unless 116 or tree_run no, a
-// wider tree-run tube (surface 1003: TREE RUN close calls, stunts.cpp) carry its handle: gTreeHandleBase (the first of
-// 8000 negative trackobj handles) + its id (gTreesById index). Units: m, m/s, s, N s. Dead: InitializeTreeClass cfg 0.
-// Felling (sphcoll): a truck over 15 mph whose closing hit on a trunk is 100 N s or more fells a 116 tree, or any
-// 115/116 tree on turbo or in Crush; concrete never falls. DestroyTree posts its class's efx_event_id effects (message
-// 10: track-effect particles and wood chunks, 1 m above the base), sinks the drawn tree 9000 m, hides its shadow
-// and disables its trunk solid, so collision skips it (the solid stays put; message 12 matches no StaticOb). No model
-// falls: it vanishes in the effects. The truck takes no damage; its tree-run tube goes off when next touched.
-// A touch that does not fell (Hit; on the car's last-touched tree, only 8 s after its last touch) sways the tree (8 at
-// a time: up to 10 degrees about the world x axis, 9 rad/s, fading over 2 s; not the 7 no_wobble concrete classes) and
-// throws its drops, the same 3 bodies each time: Canada branches 10 m up (5 m for tree4), Fiji coconuts 12 m, up to 2 m
-// off in x and z, falling 1-5 m/s, spun up to 7 rad/s. Once felled, touches do nothing; nor do paused ticks.
-// ResetRacePhysics (start, restart, replay) ends sways, raises felled trees, enables all solids, puts drops back below.
+// Truck hits on trees in all race modes. The 28 courses have 1,082 to 3,174 trees each, with room for 8,000.
+// Each tree belongs to one class. Its trunk and wider TREE RUN zone share a negative number identifying that tree.
+// Fragile trees and Fiji's six boulder classes have no TREE RUN zone. Those boulders and Finland's tree7 are concrete.
+// A closing trunk hit needs a truck speed over 15 mph and at least 100 newton-seconds of impulse to fell a tree.
+// Fragile trees need nothing more. Ordinary trees also need turbo or Crush. Concrete never falls. The felling hit
+// does no damage to the truck. The tree vanishes. Effects start a metre above its base and can include wood chips.
+// The game lowers the tree 9,000 metres, hides its shadow and disables the trunk without moving its collision shape.
+// If the wider zone exists, the next touch disables it. The felled tree cannot sway or drop anything.
+// A surviving tree can sway for two seconds, up to eight trees at once. Concrete never sways. The sway fades
+// from a ten-degree limit about the world's X axis at nine radians per second. While a tree sways, touches start
+// nothing new, but a hit can still fell it. A touch makes a still tree sway or drop if that truck last touched a
+// different tree, or over eight seconds ago. Every touch of a still tree restarts that wait, even on concrete.
+// Paused ticks skip collisions. Each class with drops reuses three branches in Canada
+// (10 m up, 5 for tree4) or coconuts in Fiji (12 m up). They start within 2 m on each horizontal axis, falling at
+// 1-5 m/s with spin up to 7 rad/s per axis. Starts, restarts and replays restore trees, solids and buried drops.
 // Talks to: tree, sphcoll, carlisten (betarace hears hits too), trackobj, obstacles, partemit, phystask, random.
 #include "game/raceopts.h"
 #include "game/faninfo.h"

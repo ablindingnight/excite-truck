@@ -1,12 +1,12 @@
 // Help popups: boxes that hold the race until the player presses the 2 button. Only the Tutorial's show in the US
 // game: each lesson's help pages and the lesson list's "Congratulations!" box, each shown in slot 8 from a queue.
 // In every mode, each race's physics start loads popups.val, the sounds and the seen bits (LoadPopupDefinitions).
-// Every physics reset (race start, retry, restart, each lesson pick, and the reset RunRace runs after the race) reloads
-// the seen bits and empties the queue (SavePopupSeenFlags); then tutorial.cpp queues its popups (QueuePopup) and calls
-// TryShowPopup(8), which starts the next one if none is up, seen bit 8 is clear and there is one view (Tutorial: one).
-// While one is up: physics stops two ticks later, and the "Popup" volume handle mutes the sound effects (UI-class
-// sounds, the built-in music among them, play on); once paused it draws in place of the race overlays; it takes every
-// key (no escape menu), and the 2 button shows the next page or closes the last, with a tut_instr.sfx sound.
+// Every physics reset (race start, retry, restart, lesson pick and after the race) reloads seen bits and clears
+// the queue. Tutorial queues pages at lesson start and requests them on updates outside interludes. The lesson list
+// queues its box on entry but requests it just once, after passing Basics 1. Both need one view, no open box and
+// seen bit 8 clear. Physics pauses two ticks after opening. Effects fall silent; UI sounds and built-in music play.
+// The box takes every game key. Once paused it replaces race overlays and 2 advances or closes it. Each press
+// tries the next of four tut_instr.sfx sounds. If busy or missing, the game requests the menu accept sound.
 // Seen bits (bit n: popup n started; bit 0: a popup closed) live in the profile slot's "popups_seen" option but never
 // change it: the reset after each race reloads them before race cleanup stores them, so the option stays 0. They hide
 // nothing either: the queue is refilled only after a reload, and it is empty again once the last page closes.

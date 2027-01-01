@@ -1,18 +1,18 @@
-// Player car: turns a local player's controller into the truck's controls, once a physics tick (59.94 a second).
-// The player's SpringCar ("LocalCar (player)") has a HybridDriver holding a PlayerDriver (the human) and an AIDriver
-// (every US event gets one). StepCarBodies (carbody.cpp) starts each tick with UpdateControls for each player:
-// 1. Record: the live input (PhysDriver) goes into this frame's ReplayPkt and is read back; a replay re-runs from it.
-// 2. Choose: the AI drives on the start grid (race controller mode 1, deity.h), after the finish (mode 3), for 0.4 s
-//    after each respawn, and while the game mode says the player isn't driving (amaster.cpp); else the player drives.
-// 3. Drive: ReadControls sets steering (reversed in mirror mode), throttle, brake, boost ("horn" binding), air pitch
-//    (pitchInput, + is nose down), automatic gears and auto reverse (hold the brake when stopped), two pushes with 3+
-//    wheels down (at most 15000 N to pull away under 10 mph, 1500 N braking), and rumble (CarBody::push, stallTime).
-// 4. Help (A) respawns a stuck truck: 6 s off the road without gaining 107 m, or driving backward (races, Freestyle).
-// Input: one Wii Remote a player, held sideways (rjoy.cpp; PhysDriver maps it by controls.cpp's "NES Grip" bindings):
-// 2 throttle, 1 brake, +Control Pad boost; steering from KPAD acc.z (none under 0.064 g, full 0.46 g), pitch acc.x/y.
-// Unused: air roll, manual gears, reverse button, e-brake, clutch, look, airlift (unbound, or auto_shifting never off);
-// start-mode-0 hand-over (Reset clears it); jolt, turn and slip rumble (rjoy.cpp drops it); driver warnings, forced AI,
-// DbgFlag (switches stay 0); jump camera (no jump_file); packet playback (state snapshots; flag 0); spotter (empty).
+// Each local truck has a player driver and an AI driver. Controls update once per unpaused physics tick
+// (59.94 per game second). New frames record the controls. The truck reads them back, including in replays.
+// The AI drives on the grid, after finishing, for 0.4 s after placement and when the game withholds control.
+// Players use a sideways Wii Remote. Turn to steer (reversed in Mirror), tilt for air pitch (positive nose down).
+// Steering starts near 0.064 g and reaches full near 0.461 g. Press 2 for throttle, 1 to brake and the +Control
+// Pad for boost. Gears shift automatically. Hold brake below 2 mph forward without requesting boost to start reverse.
+// More than 10 ticks after a hit, with 3+ wheels down, over 90% throttle below 10 mph forward adds a push of up to
+// 15000 N, partly sideways when steering. Braking with 3+ wheels down adds up to 1500 N, less with steering, none
+// backing up at 8 mph or more. Jolts to the truck and nose-up air stalls set rumble strength.
+// Press A to respawn a stuck truck (races and Ring, challenge list closed). Stuck normally means undamaged, placed
+// 5 s or more ago, and either driving the wrong way above 16 km/h for 30 ticks or over 6 s off road without gaining
+// 107 m. Once a Ring teleport is triggered, stuck instead means outside its radius or facing against it, with a
+// stuck timer (which may have started earlier) over 2 s. Leaving the last teleport's radius ends that test.
+// Unused: roll, manual gears, reverse button, handbrake, clutch pedal, look, airlift, manual start, jolt, turn
+// and slip rumble, warnings, forced AI, debug controls, jump camera, packet playback and the empty spotter.
 // Talks to: carbody, physdriver, aidriver, deity, physics, amaster, options, csreplay.
 #include "game/amaster.h"
 #include "game/groundvis.h"

@@ -1,10 +1,11 @@
 // Ground checkerboard and start line placement. InitSFLine first asks zonelite.cpp to set up the
 // lap banner. Excite Race, Versus and Tutorial qualify for the banner. Challenge events do not.
 // Excite Race and Versus draw the checkerboard except on four courses with show_ground_sfline off.
-// Ring draws it too. Gate, Crush and Tutorial do not (Tutorial has a task active at load). GetStartLine takes the
-// first centre point's direction and finds where the first racing line crosses the plane across that direction
-// at that point. The grid extends three squares forward and spans 31 across. Alternate squares
-// use sfsquare.tex, with their corners snapped to the ground and their opacity fading toward the edges.
+// Ring draws it too. Gate, Crush and Tutorial do not (Tutorial has a task active at load).
+// The start line passes through the first point on the centre line, at right angles to the course there.
+// The checkerboard is centred where the first racing line crosses it, estimated by sampling a segment in 2.5% steps.
+// From there it extends three squares forward and spans 31 across. Alternate squares use sfsquare.tex.
+// Their corners follow the ground and their opacity fades toward the edges.
 // DrawSFLine reuses the list until FreeSFLine releases the texture and list and unloads the banner models.
 // Talks to: efxman, zonelite, ilresmgr, idealline, tutorial, ground, mrender, loading, trackmap.
 #include "game/common.h"
