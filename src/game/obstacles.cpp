@@ -1,7 +1,17 @@
-// Track obstacles: the obstacle factory ("fencepst", "obst", "DynamicObstacle"),
-// static and dynamic obstacle rigid bodies, the extents/plane/polyvol/pmshvol readers and the
-// fence-pole binding ("fencepole: binding to %p"). Some names are descriptive.
-// Talks to: rigid, corners, sphcoll, carlisten, pathman, model.
+// Give track objects shapes that trucks can hit and work out how the objects move
+// after a collision. Some objects also tell the game which truck hit them.
+// 1. Build each collision shape at the object's starting position. Objects assigned a
+//    path follow that path. Otherwise objects with collision meshes stay in place
+//    and loose objects can move and spin.
+// 2. For objects without a path, moving or spinning fast enough restarts a one-second
+//    timer unless the object falls too far. Stop active objects on the first physics
+//    step or once more than a second has passed since the timer last started.
+// 3. After the first physics step, a hard hit on a resting object can knock linked
+//    objects loose. The group can react together once before the obstacles reset.
+//    Resetting the obstacles restores their starting positions and lets the group react again.
+// Runs but does nothing: fence rope setup and sampling. No course uses wobbling posts.
+// Unused: the hitch would pull a trailer behind a truck. No event makes trailers.
+// Talks to: trackobj, phystask, rigid, corners, sphcoll, carlisten, pathman, model, ppsys, trailer.
 #include "game/sphcoll.h"
 #include "game/carlisten.h"
 #include "game/mem.h"
@@ -548,7 +558,11 @@ void Obstacle::ApplySpinFriction(void) {
     AddScaledVec3(&avel, avel, mtx.rot.z, imp);
 }
 
-// One frame of a sleeping/settled obstacle (rest pose at 0x1EC, rest timer at 0x21C).
+// An object following a path skips ordinary physics. For other objects above height -500,
+// restart the one-second timer whenever speed or spin speed exceeds 0.1. Stop an active
+// object on the first physics step or when more than a second has elapsed on that timer.
+// An active object below height -500 returns to its starting position.
+// Unused: a torch with no assigned path would report its flame position even while at rest.
 void Obstacle::Update(void) {
     if (path_driven) {
         RVec3 lin;
@@ -730,8 +744,11 @@ public:
 }  // namespace
 
 
-// A hit of force 100 or more on a sleeping obstacle (awake is 0) with v . v above Sq(Mph(4.0f) * mass) first goes to
-// VisitChain with a HitVisit. Every hit then goes on to RigidBody::OnHit, with extra given as 0.
+// A strong hit can wake a resting object. After the first physics step, pass the hit
+// on to any linked objects if the group can still react. The striking surface must have a number of at least
+// 100 (a truck body is 109) and the force must exceed the object's mass times 4 mph.
+// Whether or not the hit spreads, apply the force at the impact point on the struck
+// object. The force calculation ignores which object delivered the hit.
 void Obstacle::OnHit(const RVec3* v_, const RVec3* at_, int force, void* extra_) {
     if (force >= 100 && !awake) {
         f32 m = mass;
@@ -823,12 +840,9 @@ void CreateObstacleParticles(void) {
 }
 
 
-// Cloth setup records for ppsys.
-
-
-// Once the last fence pole of the course has registered, builds the rope cloth that joins them: one particle
-// pinned at each pole top, four free particles strung between neighbouring bound poles (slack sticks), and the
-// collision sphere range of each span.
+// Unused: with a fence rope present, resetting the last post would rebuild the rope.
+// Pin one point to the top of each post and leave four free points between linked
+// posts. For each span with a collision shape, tell the shape which rope points to follow.
 void FencePole::Reset(void) {
     Obstacle::Reset();
     if (index == gFencePoleCount - 1 && gFenceRopeSystem) {
@@ -948,8 +962,10 @@ void SampleFenceRopePoints(void) {
     }
 }
 
-// Sets up the joint: the other body and the point on it (other_point), the point on the owner (local_point), k = x,
-// limit = y and damp = 0.1f * 0.02f * x, with stretch and load cleared. Owner and horizontal_length are left alone.
+// Unused: the hitch would store both attachment points and the object at the far end,
+// if any. Use the supplied spring stiffness and extension limit. Set damping to 0.002
+// times the stiffness. Start with zero rest length and load. Keep the hitch on the
+// same object and leave the horizontal distance unchanged.
 void InitHitch(Hitch* hitch, const RVec3* other_point, RigidBody* other, const RVec3* local_point, f32 x, f32 y) {
     f32 t = 0.02f * x;
     hitch->other = 0;
@@ -967,7 +983,8 @@ void InitHitch(Hitch* hitch, const RVec3* other_point, RigidBody* other, const R
     hitch->damp = 0.1f * t;
 }
 
-// Links this joint between a point on our volume and the same point in `body`'s local frame.
+// Unused: the hitch would join the trailer and truck at one shared point, or anchor
+// the trailer there if no truck were supplied. The spring would have zero rest length.
 void AttachHitchToBody(Hitch* hitch, const RVec3* a, RigidBody* body, f32 x, f32 y) {
     RVec3 w;
     RVec3 l;
@@ -981,7 +998,8 @@ void AttachHitchToBody(Hitch* hitch, const RVec3* a, RigidBody* body, f32 x, f32
 }
 
 
-// Links this joint between a point on our volume and one on `other` (or a world point).
+// Unused: the hitch would take the initial distance between the two attachment points
+// as its rest length. The far end could be on another object or fixed in the world.
 void AttachHitch(Hitch* hitch, const RVec3* a, RigidBody* other, const RVec3* b, f32 x, f32 y) {
     RVec3 wa;
     RVec3 wb;
@@ -1007,7 +1025,10 @@ static const struct {
     u32 reserved;
 } MinJointLength = {0.001f, 0};
 
-// Applies the joint's spring (beyond the rest length) and damping between the two attachment points.
+// Unused: the hitch would measure the horizontal distance between its ends and record
+// how far the full distance exceeds or falls short of the rest length. Dampen relative
+// motion only at distances above 0.001 units and below the rest length plus the allowed
+// extension. Within those limits, pull the ends together only beyond the rest length.
 void ApplyJointSpringDamping(Hitch* hitch) {
     RVec3 wa;
     RVec3 wb;
@@ -1058,10 +1079,10 @@ void ApplyJointSpringDamping(Hitch* hitch) {
     }
 }
 
-// Runs the fence rope setup. With no wobble posts on shipped tracks the pole count stays zero and no system is made.
+// Runs but does nothing: no wobbling posts, so setup creates no rope system.
 void InitObstacleParticles(void) { CreateObstacleParticles(); }
 
-// Calls the fence rope sampler before car stepping. It returns without sampling because no rope system exists.
+// Runs but does nothing: there is no rope system to sample before the trucks move.
 void SampleFenceRopes(void) { SampleFenceRopePoints(); }
 
 

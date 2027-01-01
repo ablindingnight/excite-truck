@@ -1,7 +1,19 @@
-// Stats and records: per-identity statistics (best jump, drift, air spin...)
-// and per-contest high score lists, kept in one 0x3E7D0-byte memory card chunk ('Stat') whose
-// strings live in a small interned pool. Defaults come from stats.val.
-// Talks to: ident, mcsys, driver, locale; read by the records screens, awards and loading.
+// Keep each profile's personal records and five best scores for each event and difficulty.
+// The grade on the highest score determines whether the player passed the event.
+// 1. In Excite Race and Challenge, hold new records until the event ends. A first stunt
+//    record must beat the game's starting mark. Finish place and time have no starting
+//    mark. Versus and Tutorial add no records.
+// 2. Keep new records when the event ends without a quit. In Excite Race at least one
+//    truck must finish, even if the player's truck does not. Retry comes after records
+//    are kept. Restart from the pause menu discards pending records. Watching a replay
+//    adds none.
+// 3. Rank nonzero scores highest first. Break ties by faster finish in Excite Race and
+//    higher recorded time in Challenge. Crush Challenge uses the time bonus for knocking
+//    out all opponents. Put exact ties after earlier scores. Keep the truck and paint
+//    choice with each record and score.
+// 4. Save records and scores together. Clearing a profile erases that profile's results.
+//    A failed load with missing save data can erase results for all profiles.
+// Talks to: awards, eventpath, ident, mcsys, driver, locale, recscreen, loading, times.
 #include "game/strcopy.h"
 #include "game/driver.h"
 #include "game/mem.h"
@@ -356,8 +368,10 @@ void RealStatistic::SetValue(f32 v) {
     SetRaw(*(u32*)&v);
 }
 
-// True if v beats the stored value (or the default if none is stored) in the type's compare direction; always true if
-// neither exists. Race time with an event compares higher for most events and lower for excite events.
+// A result sets a record if it beats the current best, including a pending improvement.
+// With no record yet, beat the game's starting mark if one exists. Otherwise accept
+// the first result. For time records, a faster finish wins in Excite Race and a higher
+// time wins in Challenge. Crush Challenge compares the bonus for knocking out all opponents.
 BOOL RealStatistic::IsNewRecord(f32 v) {
     if (HasValue() || HasDefault()) {
         f32 best;
@@ -754,8 +768,11 @@ HighScore* GetHighScore(int identity, const char* name, s32 difficulty, int inde
     return NULL;
 }
 
-// Returns where a new score would go in the list: before the first entry with no name, a lower score, or the same
-// score and a longer time (a shorter time for events not of type kEventExcite); list->count when it goes last.
+// Return the proposed rank without adding the score. Count the rows before the
+// first missing player name, lower score or equal score with a worse time. A faster
+// finish wins in Excite Race. A higher time wins in Challenge, including the knockout
+// time bonus in Crush Challenge. Count earlier exact ties too. If the score would
+// come last, return the number of entries already in the list.
 int FindHighScorePos(HighScoreList* list, s32 event, s32 score, f32 time) {
     EventInfo* ev = GetEvent(event);
     int i;
@@ -960,9 +977,13 @@ static inline void SyncStatCounts(void) {
     }
 }
 
-// The 'Stat' memory card chunk's callback. Before a save it turns the name pointers into pool offsets; after a save
-// (or event 5) and after a load it turns them back, a load also copying the counts into gStatLists and running
-// StatsFirstLoad the first time. kChunkNotLoaded (sent to all chunks when any missed) zeroes the chunk and counts.
+// Save all profiles' records and scores together in the 0x3E7D0-byte statistics
+// section (version 7). During the write, record each name's position
+// from the start of the shared name pool. Restore memory addresses after writing.
+// On load, restore addresses and record counts. The first successful load also
+// runs an empty routine. If a load fails with any required section missing, clear
+// all profiles' statistics and counts, even if the statistics section was present.
+// Unused: save notification 5 would also restore addresses. The save system never sends it.
 void StatsSaveEvent(int event) {
     switch (event) {
     case kChunkPreLoad:

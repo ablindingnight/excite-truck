@@ -1,8 +1,16 @@
-// Particle manager: particle systems built from .val tables ("Max_particles",
-// "Spew_rate", colour/size/alpha ramps...), shared by name with a reference count, kept in a ring buffer
-// of particles per system, sorted by priority bucket and texture for drawing, and drawn as camera-facing
-// quads in batches of eight (plain, animated flipbook, and rotating/shaded variants).
-// Talks to: efxman, trkefx, texture, mrender, random.
+// Make dust, smoke, fire and similar effects from small pictures that face the camera.
+// 1. Each effect has room for a fixed number of particles. Sources on the track that
+//    request the same named effect share its settings and particles until the last
+//    source lets go of the effect. Engine smoke has separate particle systems.
+// 2. The emission rate determines when a source can add particles. At a rate of 0.25,
+//    every fourth update opens a chance to add as many particles as space allows.
+//    The next update ends that chance even if no source added any particles.
+// 3. Remove particles older than their lifetime, oldest first. Resetting the race
+//    clears all particles and restarts the wait to emit. Menu effects use a separate clock.
+// 4. Draw lower priority numbers first, grouping effects that use the same texture.
+//    Use each particle's age to work out position, size and color when drawing.
+//    Draw plain, animated or shaded spinning pictures in batches of up to eight.
+// Talks to: efxman, trkefx, partemit, trail, smoke, fire, stuntpart, texture, mrender, random.
 #include "game/partman.h"
 #include "game/mem.h"
 #include "game/partsys.h"
@@ -316,9 +324,10 @@ void DestroyParticleSystem(PartSys* sys) {
     }
 }
 
-// Gives the system of that type name, counting a reference when it was loaded already; otherwise reads its parameters
-// from the track effect node of that name (not finding it is fatal), makes it and adds it to the type table and the
-// system list.
+// Find a track effect by comparing the first 15 characters of its name, ignoring case.
+// On a match, count another use and return the shared particle system. Otherwise read
+// the effect's settings from the track, stopping the game if the effect is missing.
+// Create a particle system, record its name and first use, add it to the draw list and return it.
 PartSys* LoadParticleSystem(const char* name) {
     s32 idx = -1;
     if (gPartTypes.FindByName(name, &idx)) {
@@ -339,7 +348,9 @@ PartSys* LoadParticleSystem(const char* name) {
     return sys;
 }
 
-// Drops a reference to the system; when it was the last one, removes it from the list and deletes it.
+// Drop one use of the named effect. When the last use ends, remove the particle
+// system from the draw list and delete it. The list of names still pairs the name
+// with the deleted system's address until the game resets the list count.
 void ProcessPartSystemRelease(PartSys* sys) {
     if (gPartTypes.Release(sys)) {
         RemoveParticleSystem(&gPartSysList, sys);

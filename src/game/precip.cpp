@@ -1,9 +1,15 @@
-// Precipitation (users of the "weather" table): rain and snow particle
-// volumes that follow the camera (points kept inside the view frustum, refilled as they fall out,
-// pushed by wind and camera motion), rain splashes spawned from the cars' "droplet" sources (efx.val),
-// "mist" point clouds read from the track effect tables, a full-screen flash/tint and a lightning
-// model.
-// Talks to: weather, efxman, mrender, partman, trkefx, model.
+// Draw the course weather. Rain, snow and splashes are for one player. Fog and
+// lightning can also appear in split screen.
+// 1. In rain or snow, keep up to 512 drops or flakes near the camera. Replace those
+//    that leave the view and start over on a camera cut. Both respond to camera
+//    movement. Wind also carries the snow.
+// 2. Rain can splash off nearby trucks where their effect files mark surfaces for it.
+//    Skip the truck the camera follows if that view hides its body.
+// 3. Apply course fog before drawing the views. When drawing a sky, tint the view
+//    during a flash and show the bolt when the weather calls for one and its model
+//    loaded. With one view, draw the precipitation and add white at half flash strength.
+// Runs but does nothing: the mist passes. No course defines a mist cloud.
+// Talks to: weather, efxman, world, sky, partman, trkefx, mrender, model.
 #include "game/efxcar.h"
 #include "game/partman.h"
 #include "game/gx.h"
@@ -209,8 +215,9 @@ void InitPrecipitation(WeatherDef* config);
 void SplashRainOnCars(const EfxEntry* hits, int n);
 void InitializeMistEffects(void);
 
-// Starts precipitation (one player only), the rain splash callback, the mists, the white flash texture and the
-// lightning model (the weather node's lightning_model, else litening.mod).
+// Set up rain or snow for one player. In all cases register the splash check, check
+// for mist clouds and load the white flash texture and lightning model. No course
+// overrides litening.mod with a lightning_model setting.
 void InitializeWeatherEffects(void) {
     WeatherDef* c = GetWeatherDef();
     if (GetNumPlayers() == 1) {
@@ -256,8 +263,7 @@ void ResetMists(void);
 void UpdateMists(void);
 void DrawMists(void);
 
-// The rain and snow systems reset if present. Each mist cloud gets
-// new point positions and starts with zero fog density.
+// Refill any rain or snow. The mist reset has no clouds to visit.
 void ResetPrecip(void) {
     if (gRainSystemPtr) {
         gRainSystemPtr->Reset();
@@ -293,7 +299,8 @@ void ApplyWeatherFog(void) {
 // Switches off fog before particles and the world draw callback, even in split screen where glare is skipped.
 void DisableFog(void) { SetFogEnabled(0); }
 
-// Draws the mists, the rain or snow, and a white screen flash whose alpha is half of 255 times the flash of view 0.
+// With one view, check for mist, clear the fog range if course fog is on, draw rain
+// or snow and add white at half the first view's flash strength during a flash.
 void DrawWeatherEffects(void) {
     WeatherDef* c = GetWeatherDef();
     DrawMists();
@@ -424,11 +431,15 @@ void InitPrecipitation(WeatherDef* config) {
     }
 }
 
-// For each active car with dist (a squared distance, 7.5 squared) up to 56.25 and droplet sources, emits splash
-// particles from random points on each source facing into the rain: 1 to cnt particles, where cnt follows the
-// source's area and the angle to the rain. Their velocity is the car's velocity plus 3 times the rain direction
-// reflected off the surface. The rain direction is the rain system's vel, which is in camera space; the source
-// normals and the car's velocity are in world space, and the code mixes them as they are.
+// Skip a near-zero time step or missing rain particles. Check trucks that pass the body
+// visibility test and are at most 7.5 units away after scaling camera distance for the view.
+// Reverse the rain streak direction and give it unit length. Use that camera-space direction
+// directly with each splash surface's normal after rotating the normal into world space.
+// The truck file's normal need not be perpendicular to the surface. Multiply the surface area
+// by 2.5 and by the negative dot product of the two directions. Skip results below one.
+// Round down and request between one and that many splashes at random points on the surface.
+// Add three times the reflected direction to the truck's world velocity. The particle
+// system checks space and rate and adds scatter.
 void SplashRainOnCars(const EfxEntry* hits, int n) {
     int m;
     int k2;
@@ -477,7 +488,8 @@ void SplashRainOnCars(const EfxEntry* hits, int n) {
     }
 }
 
-// One player only: makes a Mist for each node whose name starts with "mist" in the track effect tables.
+// Runs but does nothing: skip split screen and find no nodes starting with "mist"
+// in any of the single-player course effect tables.
 void InitializeMistEffects(void) {
     gMistCount = 0;
     if (GetNumPlayers() > 1) {
@@ -495,7 +507,7 @@ void InitializeMistEffects(void) {
     }
 }
 
-// Deletes each Mist in the counted portion of gMists and resets gMistCount to zero.
+// Runs but does nothing: the count stays zero, so there are no mist clouds to free.
 void FreeMists(void) {
     for (int i = 0; i < gMistCount; i++) {
         delete gMists[i];
@@ -503,21 +515,21 @@ void FreeMists(void) {
     gMistCount = 0;
 }
 
-// No US effect table registers a mist. The loop would redistribute its points and reset fog density.
+// Runs but does nothing: no mist clouds to scatter or fog densities to reset.
 void ResetMists(void) {
     for (int i = 0; i < gMistCount; i++) {
         gMists[i]->Reset();
     }
 }
 
-// No US effect table registers a mist. The loop would update each one in array order.
+// Runs but does nothing: no mist clouds to move and no mist fog to adjust.
 void UpdateMists(void) {
     for (int i = 0; i < gMistCount; i++) {
         gMists[i]->Update();
     }
 }
 
-// No US effect table registers a mist. The loop would call Draw on each one in array order.
+// Runs but does nothing: no mist clouds to draw.
 void DrawMists(void) {
     for (int i = 0; i < gMistCount; i++) {
         gMists[i]->Draw();

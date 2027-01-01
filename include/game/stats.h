@@ -1,7 +1,6 @@
 #ifndef GAME_STATS_H
 #define GAME_STATS_H
-// Declares per-profile stat lookups, formatting, high-score table queries/updates, and VehicleChoice unpacking.
-// Implemented by stats.cpp; used by awards, betarace, eventpath, frname, loading, mstats, and recscreen.
+// Look up and format personal records, rank and enter high scores and recover the saved truck choice.
 
 struct HighScore;
 // stats.cpp's functions that other files call, as it defines them.

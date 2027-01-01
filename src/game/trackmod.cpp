@@ -1,11 +1,17 @@
-// Track model handlers ("trackmod"): the per-type handlers ("TMH") for special track model objects: camera-facing
-// sprites (point, axis and multi-angle facing), the sky cone mask, the sun, the light, ambient, shadow and fog
-// colours, rotators, cross-faders, flare sources, scrolling textures, the facing test and its per-frame instances.
-// graf.cpp makes one handler for each of the first 24 factory-table entries, by index, only when a track.grf loads;
-// each track object uses the handler of its TObj::type. No .grf ships, so none of these handlers runs in the retail
-// game. CalculateBillboardFrame (trees, placed objects, the menu car) and NormalizeVec3 (achview) are the live parts.
-// TrackMod and TrackInst are the base classes other handlers (fabric, drone) build on. Talks to: graf (creates them),
-// mlist, model, mrender, shadowvol, sunflare, texture, trkefx, weather.
+// Turn distant tree pictures towards the camera and give the menu truck display
+// the same directions for its camera-facing parts. Also help orient the trophies.
+// 1. Face opposite the camera's viewing direction. Follow its tilt up and down but
+//    keep the horizontal edge level even when the camera rolls. Leave position alone.
+// 2. When the player tilts an achievement trophy, make its up and forward directions
+//    unit length as the trophy turns.
+// Unused: a separate system for drawing course models needs track.grf, which no course
+//    supplies. It would choose from 24 entries by model type. These include
+//    turning pictures or picking one of 32 views, choosing parts of the sky to show, setting
+//    sunlight, ambient light, shadows and fog, spinning models, fading models with distance,
+//    scrolling textures and hiding faces turned away. Local flare sources would stop
+//    loading with an error. Placed scenery has a separate option to face the camera.
+//    No placement enables it.
+// Talks to: tree, caruimod, achview, objplace, graf, mlist, model, mrender, fabric, drone, sunflare.
 #include "game/shadowvol.h"
 #include "game/mem.h"
 #include "game/matrixutil.h"
@@ -819,9 +825,9 @@ public:
     }
 };
 
-// A camera-facing frame with no roll: z is the camera's z axis negated (back toward the viewer), x stays
-// level and y = z cross x tilts with the camera's pitch. When the camera looks straight up or down, x is
-// (1, 0, 0). pos is left unset.
+// Point z opposite the camera's z axis. Use world up crossed with z for a level x.
+// If the squared length is at most 0.0001, use world x instead. Rebuild y from z
+// crossed with x. Leave the caller's position untouched.
 void CalculateBillboardFrame(ValMatrix* billboard_frame) {
     ValMatrix* cam = GetCameraMatrix();
     billboard_frame->rot.y.x = 0.0f;

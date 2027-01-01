@@ -1,4 +1,4 @@
-// Particle system creation, updates, and drawing.
+// Create, share, update and draw particle effects for the race and menus.
 #ifndef GAME_PARTMAN_H
 #define GAME_PARTMAN_H
 

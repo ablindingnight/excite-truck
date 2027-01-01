@@ -1,16 +1,16 @@
 #ifndef GAME_TRACKMOD_H
 #define GAME_TRACKMOD_H
-// TrackMod supplies handlers for special course models. The display graph calls
-// Init and Link for kind 1 models and calls Apply on all 24 handlers at startup.
+// Camera-facing directions, vector normalization and the unused course model display graph.
 
 #include "game/common.h"
 #include "game/tobj.h"
 
 #include "game/model.h"
 
-// The track-object handler base (TrackMod; trackmod.cpp, derived also by drone and fabric). graf.cpp
-// makes and calls the handlers only when a track.grf loads, and no .grf ships, so none runs in the
-// retail game. CalculateBillboardFrame and NormalizeVec3, declared here, are live.
+// Unused: no course supplies track.grf. On loading one, graf would create the first 24 handlers
+// in table order. For each model marked as having a handler (kind 1), its type would select
+// which handler gets Init and Link. All 24 would then get Apply. Fabric and drone also derive
+// handlers from TrackMod.
 struct TNode;
 class MList;  // mlist.cpp: the batched render list
 

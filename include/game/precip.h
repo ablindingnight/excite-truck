@@ -1,6 +1,6 @@
 #ifndef GAME_PRECIP_H
 #define GAME_PRECIP_H
-// precip.cpp's functions that other files call, as it defines them.
+// Set up and draw course fog, lightning and the single-player rain and snow effects.
 #include "game/common.h"
 
 void InitializeWeatherEffects(void);
