@@ -1,6 +1,12 @@
-// CRC-32: MSB-first, polynomial 0x04C11DB7, with the first four bytes taken
-// inverted as the initial value (no augmentation). Used for resource and save-data checks.
-// Main function: ComputeCrc32. Called from: res and mcsys.
+// CRC-32 checksums help detect damaged game resources and save data.
+// The loader calculates a checksum for the resource set header and ignores the result.
+// If the table of contents passes its own check, the loader checks each resource that fits in the loaded data
+// and stops at the first mismatch. The loader also checks resources read separately from the set.
+// When streaming a resource, the game skips the check if it asked for fewer bytes than the whole resource.
+// Otherwise a mismatch makes the game request the data again from the start of the resource.
+// The game stores a checksum of the save data when writing. On load, after the save header passes, a checksum
+// mismatch stops the game from applying the saved data.
+// Talks to: res, mcsys.
 #include "game/common.h"
 #include "game/moduletag.h"
 
@@ -10,7 +16,9 @@ static const u32 gCrcTable[256] = {
 #include "dumpdata/gCrcTable.inc"
 };
 
-// Returns the CRC-32 (see the file header) of len bytes at data; under 4 bytes it starts from gCrcTable[128] instead.
+// Start with the first four bytes inverted, high byte first, and process the rest. For fewer than four bytes,
+// start with the value at table index 128 and process all the bytes. Work most significant bit first
+// (polynomial 0x04C11DB7), then invert the result without padding.
 u32 ComputeCrc32(const void* data, s32 len) {
     const u8* src_byte = (const u8*)data;
     u32 crc;

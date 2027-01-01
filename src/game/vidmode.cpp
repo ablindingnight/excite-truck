@@ -1,5 +1,7 @@
-// Video modes: the table of supported display modes and its lookup.
-// VidGetVideoModeInfo is the lookup. Called from: vidsetup.
+// Video setup uses the third of seven presets for a 640 by 480 drawing area at 16 bits per pixel.
+// That gives 1,280 bytes per row. The same preset supplies the default canvas format.
+// Unused: of the six remaining presets, the first two would give zero width and height.
+// Talks to: vidsetup.
 #include "game/common.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -11,7 +13,7 @@ VideoModeInfo gVideoModes[7] = {
 #include "dumpdata/gVideoModes.inc"
 };
 
-// Returns the mode entry for indices 0 through 6 and calls GamePanic otherwise.
+// Return the requested preset. Unused: a request outside the seven presets would stop the game.
 VideoModeInfo* VidGetVideoModeInfo(int mode) {
     if (mode >= 0 && mode < 7) {
         return &gVideoModes[mode];

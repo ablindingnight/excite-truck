@@ -1,11 +1,15 @@
-// Camera defaults: resets a 0x64-byte parameter block to its defaults.
+// Truck setup starts every driver with the same adjustments. The game never marks a driver's custom tuning as valid.
+// These defaults leave mass, grip, tire slip and boost strength unchanged. They add nothing to the truck's normal
+// or boost speed limit. Gate events skip the truck's normal limit altogether and keep the 1,000 mph default.
+// Talks to: driver, carbody.
 #include <string.h>
 #include "game/common.h"
 #include "game/playerlook.h"
 #include "game/moduletag.h"
 
-// Clears p, then sets unk0 to 1 and every float to 1.0 except speed_limiter_offset, boost_top_speed and
-// f3C..f48, which stay 0. (GetPlayerLook uses it when no valid saved look applies.)
+// Clear all 100 bytes and set the first byte to 1. The separate mark for valid custom tuning stays clear.
+// Set all the floating-point values to 1 except the two speed adjustments and the four values after tire slip,
+// which stay at zero.
 void SetDefaultPlayerLook(PlayerLook* p) {
     memset(p, 0, sizeof(*p));
     p->unk0 = 1;
