@@ -6,7 +6,7 @@
 // When a different sky is selected, the game takes the sun position from a point named "sun" in the model.
 // If the model lacks that point, the game uses a fixed position. The light shines down from at least
 // 45 degrees above the horizon. Raising the light to that angle leaves the stored sun position unchanged.
-// In dry daylight the game checks for flare at that stored position relative to the camera.
+// In dry daylight the flare check adds half the stored sun offset to the camera position.
 // The game draws sun flare only in a single view.
 // Unused: a ground material would override sky.mod if it named another model. No course does.
 // Talks to: model, joint, res, mrender, umat, water, precip, sunflare.

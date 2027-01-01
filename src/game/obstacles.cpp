@@ -1,12 +1,12 @@
 // Give track objects shapes that trucks can hit and work out how the objects move
 // after a collision. Some objects also tell the game which truck hit them.
-// 1. Build each collision shape at the object's starting position. Objects assigned a
-//    path follow that path. Otherwise objects with collision meshes stay in place
-//    and loose objects can move and spin.
+// 1. Build collision shapes at the objects' starting positions. Looping paths start
+//    straight away. Objects on other paths wait for a signal to move. Without a path,
+//    objects with collision meshes stay in place and loose objects can move and spin.
 // 2. For objects without a path, moving or spinning fast enough restarts a one-second
-//    timer unless the object falls too far. Stop active objects on the first physics
+//    timer unless the object falls too far. Stop active objects on the second physics
 //    step or once more than a second has passed since the timer last started.
-// 3. After the first physics step, a hard hit on a resting object can knock linked
+// 3. From the third physics step on, a hard hit on a resting object can knock linked
 //    objects loose. The group can react together once before the obstacles reset.
 //    Resetting the obstacles restores their starting positions and lets the group react again.
 // Runs but does nothing: fence rope setup and sampling. No course uses wobbling posts.

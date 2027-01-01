@@ -1,19 +1,19 @@
-// Stunts: in an Excite race (betarace.cpp) every truck has a TrackerArray of nine trackers, rated each frame until it
-// finishes, while undamaged (only NICE CRASH rates a wreck). A stunt scores 0-5 stars (the race's points) by rank
-// (stuntdef.val): rank N pays N. It holds a HUD entry once under way (most kinds' stars rise in the stunt column);
-// ended and ranked, it gets its stars there; the entry then pops up (truck undamaged, or NICE CRASH) and joins the
-// score after 1.25 s on show, or at the finish. Ended entries survive wrecks; AI trucks bank alike, unseen. By label:
-// AIR (no wheel down) and DRIFT (a sideways slide over 5 m/s) score metres, 122/204/286/368/450 in the air or
-// 50/90/130/170/210 drifting = 1-5 stars, at the end or at once at 5. Combos (each count restarts a window; scored when
-// it ends or at once at 5 stars): TREE RUN (passing close to a tree over 100 mph; 2.5 s window; 2-6 passes = 1-5),
-// RINGS (player trucks; 2 s; 1-5 rings), TRUCK THROW (your "?" bubble's moving ground throws a truck 1 s aloft; 0.5 s;
-// 1-5). JUMP COMBO: Turbo Jumps (turbo tapped on a jump) under 0.8 s of ground apart; the Nth scores N-1 at once (5 at
-// most, then 1 again). AIR SPIN: 1, 2, 3+ spins in one run (SpinTracker) = 1, 3, 5. TRUCK SMASH: the biggest hit on one
-// truck in 0.3 s (size 1000/4000/7000/10000/13000 = 1-5), 5 if it wrecks. NICE CRASH: your own wreck, 1 if its
-// crashmode damage, judged once 0.1 s in, is over 100 (crash.val). A wreck, a tree hit (Wipe) or driving the wrong way
-// resets the trackers: stunts under way are lost (a smash only on a Wipe; NICE CRASH is kept). The first tree hit of
-// each turbo instead ends them, scoring the ranked ones (a spin run goes on). Dead in the US: boost-area air (type bit
-// 0x200000: no event), drift sound, blips, count-up loop, Dump, six unbuilt kinds (gStuntNames).
+// Excite Race rates nine stunts per racing truck. Going backwards along the course over 16 km/h for 30 straight ticks
+// resets runs and stops rating until that streak ends. Only NICE CRASH rates a wreck or starts a pop-up during one.
+// Rank gives 0-5 stars. AIR, DRIFT, TREE RUN, RINGS and AIR SPIN show stars as they build. AIR and DRIFT only show past
+// 30.5 m and 15 m. Queued awards survive wrecks and count after 1.25 s on display or at the finish. AI trucks score
+// unseen. AIR (all wheels up) pays 1-5 stars at 122/204/286/368/450 m. DRIFT needs 50/90/130/170/210 m, truck speed
+// over 5 m/s, sideways speed over 35% of that to start or 15% to continue, and under 0.5 s airborne. Both pay at the
+// end or at five stars. So do these three combos. Each count restarts the timer. TREE RUN pays 1-5 stars for 2-6 close
+// tree passes over 100 mph (2.5 s, quick repeats excluded). RINGS counts 1-5 for players (2 s). TRUCK THROW counts 1-5
+// rivals tossed aloft for a second by your "?" bubble's rising ground (0.5 s). AIR SPIN pays 1/3/5 for 1/2/3+ spins per
+// run. JUMP COMBO pays 0/1/2/3/4/5 then 1 again per Turbo Jump (tap turbo on a jump). Over 0.8 s grounded breaks the
+// chain. TRUCK SMASH keeps each rival's hardest hit until that rival wrecks or goes 0.3 s without another hit. Hits
+// scored on one tick share one award. The hardest sets rank (1000/4000/7000/10000/13000 for 1-5). Only the last of
+// those rivals checked can force five by wrecking. NICE CRASH pays one for damage over 100 checked once just past
+// 0.1 s. Wrecks and tree hits clear ongoing displays and reset runs. The first tree hit per turbo instead scores ranked
+// runs and lets spins continue. Smash timers and NICE CRASH survive resets. Unused in the US: boost-area AIR (no
+// event), drift sound, blips, the count-up loop, the stunt report and six of the fifteen stunt types.
 #include "game/actseq.h"
 #include "game/amaster.h"
 #include "game/achieve.h"

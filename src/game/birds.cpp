@@ -1,5 +1,5 @@
-// Bird flocks are a track effect in Excite Race, Challenge, Versus and Tutorial. LoadBirdFlocks looks for
-// birds.val. Without it the list stays empty. Each flock node gives a home point (ground at pt plus hit),
+// The game loads bird flocks from birds.val when the track has that file. All four Tutorial events use
+// Kenya, which has no birds.val. Each flock gives a home point (ground at pt plus hit),
 // a bird count and movement settings. The seven tables have 3 to 5 flocks each, with 1 to 20 birds per flock.
 // Each flock inherits model1 from base_flock. The loader checks model0 through model3, skipping missing keys.
 // A new world serial resets the flocks. An invisible leader starts at home. The birds start scattered around
