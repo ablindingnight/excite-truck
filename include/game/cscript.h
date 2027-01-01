@@ -1,4 +1,4 @@
-// Camera script recording and playback.
+// Two debug camera samples (cscript.cpp). Ordinary replays drive the trucks again from input.
 #ifndef GAME_CSCRIPT_H
 #define GAME_CSCRIPT_H
 

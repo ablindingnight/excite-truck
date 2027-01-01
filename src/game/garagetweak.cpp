@@ -1,8 +1,10 @@
-// Garage tweak menu: a debug page that lists the tunable values of the first
-// local player's car (collected through the car's tweak visitor), lets left/right step them within
-// their range, up/down pick one and "RESTORE DEFAULTS" reset them, and draws the list with the
-// garage.val layout, fading out a few seconds after the last input.
-// Talks to: carbody (tweak visitor), phystask, ovlayout, dashhelper, uidraw.
+// Race setup loads garage.val and starts a timer in Excite Race, Challenge, Versus and Tutorial. Cleanup frees it.
+// Unused: the in-race tuning page (screen mode 20). No SetGameMode call selects it. The edit cycle needs row 4
+// of the volume menu, which wraps through rows 0 to 2. The truck and paint picker is in garage.cpp.
+// The page would round player one's truck settings to their step sizes on collection and keep those as defaults.
+// Up/Down would select a row. Left/Right would step a value, copy left wheel settings to the right and apply them.
+// RESTORE DEFAULTS would apply the stored values without that copy. After five seconds idle the text would dim.
+// Talks to: phystask, gameloop, carbody (TweakVisitor), ovlayout, dashhelper, uidraw.
 #include "game/raceopts.h"
 #include "game/common.h"
 #include "game/ovlayout.h"
@@ -55,19 +57,19 @@ Tweak gGarageTweaks[32];
 
 class Collector : public TweakVisitor {
 public:
-    // Unused garage editor visitor. Registers a tweak's name, value pointer, unit, limits and step.
+    // Unused: garage editor visitor. Registers a tweak's name, value pointer, unit, limits and step.
     virtual void Add(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step) {
         RegisterTweakVariable(name, value, unit, min, max, step);
     }
 };
 
-// Unused mode 20 would find player zero's car for collecting, changing and resetting tuning values.
+// Unused: mode 20 would find player zero's car for collecting, changing and resetting tuning values.
 CarBody* GetLocalRaceCar(void) { return gCarBodies[GetPlayerCarIndex(0)]; }
 
-// Unused garage tweak input would take player zero's setupA to copy left wheel settings to the right.
+// Unused: garage tweak input would take player zero's setupA to copy left wheel settings to the right.
 CarSetup* GetLocalCarSetup(void) { return &GetLocalRaceCar()->setupA; }
 
-// Appends a tweak row for *value to gGarageTweaks, its current value as the default (Collector::Add calls it).
+// Unused: Collector::Add registers a row with the current value as its provisional default.
 void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step) {
     Tweak* t = &gGarageTweaks[gGarageTweakCount++];
     t->name = name;
@@ -79,8 +81,7 @@ void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 m
     t->step = step;
 }
 
-// When player 0's car is not the one the list was built for, rebuilds the list from its tunables, snapping each value
-// to a multiple of its step and taking that as the default (DrawGarageTweaks and HandleGarageInput call it).
+// Unused: on a change of truck, draw and input rebuild the list, round each value to its step and save that default.
 void CollectCarTweaks(void) {
     CarBody* car = GetLocalRaceCar();
     if (car != gGarageTweakCar) {
@@ -96,7 +97,7 @@ void CollectCarTweaks(void) {
     }
 }
 
-// Wheel order is front left, front right, rear left, rear right.
+// Unused: wheel order is front left, front right, rear left, rear right.
 void CopyLeftWheelTuningToRight(CarSetup* t) {
     t->wheels[1] = t->wheels[0];
     t->wheels[3] = t->wheels[2];
@@ -118,14 +119,14 @@ void FreeGarageTweak(void) {
     gGarageLayout = 0;
 }
 
-// Unused mode 20 entry would start the five-second wait before the tuning text begins to fade.
+// Unused: mode 20 entry would start the five-second wait before the tuning text begins to fade.
 void ResetTweakFadeTimer(void) { gTweakInputTime = GetMilliseconds(); }
 
-// Empty in the game. The garage tweak mode's leave hook (gameloop).
+// Unused: the page's empty leave hook (gameloop).
 void LeaveGarageTweaks(void) {}
 
-// Draws the garage.val tweak list: "RESTORE DEFAULTS", then each tweak's value with +/- off its default, the
-// selected row highlighted; it dims from 5 s after the last input.
+// Unused: draws RESTORE DEFAULTS and the values (+/- for changes), highlighting the selection. From 5 to 6 seconds
+// after the timer starts or a handled key, the text alpha falls from 255 to 63.
 void DrawGarageTweaks(void) {
     CollectCarTweaks();
     ValMatrix cam;
@@ -181,9 +182,8 @@ void DrawGarageTweaks(void) {
     FlushDashDrawing();
 }
 
-// Tweak list keys: up/down pick a row, left/right step the selected tweak within its range, copy the left wheels to
-// the right ones and apply the setup; 0x58 on "RESTORE DEFAULTS" resets all tweaks and applies the setup without
-// that copy, so the right wheels keep the values of the last step. Returns 0.
+// Unused: see top for the arrow keys. Key 0x58 on RESTORE DEFAULTS applies the saved values without copying the
+// left wheels to the right, then selects row 0. Handled keys restart the timer. Always returns 0.
 int HandleGarageInput(int key) {
     CollectCarTweaks();
     int handled = 0;

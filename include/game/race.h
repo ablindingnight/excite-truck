@@ -1,10 +1,11 @@
 #ifndef GAME_RACE_H
 #define GAME_RACE_H
-// race.cpp's functions that other files call, as it defines them.
+// Track names, event types and the selected contest (race.cpp). RaceOpts is in raceopts.h.
 #include "game/common.h"
 
 struct RaceOpts;
 
+// Defined in boostman.cpp for BetaCar's air rank.
 void SetPlayerBoostFlag(int car, int on);
 s32 GetEventLaps(const RaceOpts* obj);
 void SetEventRefFromId(RaceOpts* obj, s32 id);

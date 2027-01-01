@@ -4,8 +4,8 @@
 #include "game/common.h"
 #include "game/rigid.h"
 
-// A loose wheel phob (wheel.cpp): a rigid body knocked
-// off a car (phystask.cpp's CreateWheelPhob creates one under the tag "WheelPhob").
+// A wheel knocked off a truck (wheel.cpp). CreateWheelPhob makes the rigid body under the tag "WheelPhob".
+// SetActive controls the shape. With it off, PostUpdate still checks age, but only a live wheel steps its body.
 class Wheel : public RigidBody {
 public:
     Wheel(void);

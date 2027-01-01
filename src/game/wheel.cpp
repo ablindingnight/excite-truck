@@ -1,9 +1,12 @@
-// Loose wheels: up to 16 rigid spheres ("wheel-volume") that a crashing car throws
-// off. Each spawn takes the next wheel of the pool, places it at the car wheel's pose and velocity and gives it
-// that wheel's radius; a wheel is live for 40 seconds (it collides after the first 0.3), keeps rolling upright
-// with a small torque, and is parked below the world (y -500) when idle or off the ground. Also packs its
-// pose into the render buffer and its state into replay packets.
-// Talks to: rigid, sphcoll, collvol, phystask, ground, cardmg.
+// Loose wheels in Excite Race, Challenge, Versus and Tutorial. CreateRaceObjects makes five (room for 16).
+// A dent past a wheel helper's limit can knock it off on a random roll. A kill in Challenge's Crush takes all four.
+// DetachWheelFromCar passes the truck's orientation, motion at the wheel and added wheel spin. SpawnLooseWheel
+// reuses the next sphere in turn, even one still rolling, and copies the wheel radius. PostUpdate marks it live while
+// age is above 0 and below 40 seconds and y > -499.5 m, and WheelAnim then draws the source truck's wheel model.
+// Collision is on in that window only from 0.3 s on. Update damps motion and applies torque as the wheel spins.
+// A failed ground probe or spin at most 0.01 rad/s parks it at y = -500 m. Reset parks all five and rewinds the pool.
+// Unused: the three packet methods. Body recording is empty and packet playback stays off. Replays rerun physics.
+// Talks to: world, cardmg, crushmaster, rigid, collvol, ground, phystask, wheelmod.
 #include "game/ground.h"
 #include "game/mem.h"
 #include "game/phystask.h"
@@ -192,7 +195,7 @@ void Wheel::InitLoose(const ValMatrix* pose, const RVec3* linear_velocity, const
     SetHint(*hint);
 }
 
-// Returns 33 bytes for a nonzero live byte and 1 byte for zero.
+// Unused: (see top) returns 33 bytes for a nonzero live byte and 1 byte for zero.
 s32 Wheel::GetPacketSize(const RPacket* packet) {
     s32 n = 1;
     if (*(u8*)packet) {
@@ -201,7 +204,7 @@ s32 Wheel::GetPacketSize(const RPacket* packet) {
     return n;
 }
 
-// Writes the live byte and appends the 32-byte rigid body packet only when live.
+// Unused: (see top) writes the live byte and appends the 32-byte rigid body packet only when live.
 s32 Wheel::FillPacket(RPacket* packet) {
     u8* b = (u8*)packet;
     b[0] = live;
@@ -211,8 +214,8 @@ s32 Wheel::FillPacket(RPacket* packet) {
     return 1;
 }
 
-// Sets *na and *nb to the packet sizes. When both packets start with a nonzero live byte, the wheel becomes live and
-// RigidBody::ApplyPackets runs on the data after it with t; otherwise it is not live, at y -500.5f with zero vel.
+// Unused: (see top) sets both sizes. Two live packets make a live wheel and blend the rigid body data by t.
+// Otherwise clears live and linear velocity and sets y to -500.5.
 void Wheel::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {
     *na = GetPacketSize(a);
     *nb = GetPacketSize(b);

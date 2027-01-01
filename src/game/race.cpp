@@ -1,8 +1,12 @@
-// Race/track registry: reads the track list from tracks.val, maps event
-// type ids to names, and holds the camera-name strings. The "race:" prefix of its messages
-// suggests race.cpp.
-// Event types: zone, excite, freestyle, crush.
-// Talks to: eve, cartype; used by the menus, arenabnd and the results screens.
+// Track and event lookup for Excite Race, Challenge, Versus and Tutorial. At startup RaceInit sorts the nine
+// tracks.val entries by name, resets tires and tweaks, then loads arcade events. The strings stay in the table
+// until RaceShutdown frees it. Track lookup ignores case. Loading and menu screens use the friendly names.
+// eve.cpp reads contests separately. Their event_type must match exactly. Excite Race, Versus and Tutorial use
+// excite_beta_race. Challenge uses zone (Gate), freestyle (Ring) and crush. See eventtype.h for the numeric flags.
+// SetEventRefFromId clears the race options before copying the contest id and type. GetEventLaps reads its laps.
+// Unused: the 200-lap override (only the unreachable RunSoloRace sets flag 1), GetSkillName and the spare BSS
+// area (no users). The twelve camera names are initialized but never read here or elsewhere.
+// Talks to: app, eve, cartype, gamedo, deity, orbit, arenabnd, loading, multievt.
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
@@ -21,7 +25,7 @@
 struct EventType {
     // A kEvent* id; 0 ends gEventTypes.
     u32 id;
-    // name is what FindEventType matches ("zone"), display_name what players see ("Zone").
+    // FindEventType matches name ("zone"). Loading uses display_name ("Zone") as a fallback for friendly_name.
     const char* name;
     const char* display_name;
 };
@@ -124,7 +128,7 @@ const char* GetEventTypeDisplayName(u32 type) {
     return "unknown";
 }
 
-// The id of the event type with that name, or 0 (with a message).
+// Exact name to id. A miss returns 0 after a silent DebugPrint. The contest loader then panics.
 u32 FindEventType(const char* name) {
     u32 id;
 
@@ -137,7 +141,7 @@ u32 FindEventType(const char* name) {
     return 0;
 }
 
-// Stripped from ET; only its strings remain.
+// Unused: no caller. Stripped from the game apart from its strings.
 const char* GetSkillName(int skill) {
     switch (skill) {
     case 0:
@@ -184,7 +188,7 @@ const char* GetTrackEnviron(const char* name) {
     return gTrackListData.entries[FindTrack(name)].environment;
 }
 
-// The event's lap count, or 200 when the options' flags & 1 is set.
+// The contest's laps (eve.cpp defaults to 0). Unused: flag 1 would give 200 laps (see top).
 s32 GetEventLaps(const RaceOpts* obj) {
     if ((obj->flags & 1) == 0) {
         return GetEvent(obj->event)->laps;
@@ -224,5 +228,5 @@ static LocString s_cameraAerial("CameraNames:Aerial");
 static LocString s_cameraBlimp("CameraNames:Blimp");
 static LocString s_cameraTV("CameraNames:TV");
 
-// Unused 512-byte region retained in this unit's BSS. Its size alone does not identify an element type.
+// Unused: 512-byte region retained in this unit's BSS. Its size alone does not identify an element type.
 u8 lbl_8034F1B0[0x200];

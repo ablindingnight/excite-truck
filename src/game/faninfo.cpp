@@ -1,7 +1,12 @@
-// Fan info: per-cell terrain summaries on grids of 4..64 units (each cell's
-// dominant material, the materials present and a height), loaded from faninfo.fnf or computed from the
-// layer weights and terrain heights.
-// Talks to: heightfld, lweight, res.
+// Terrain cells for drawing the ground in Excite Race, Challenge, Versus and Tutorial. InitFanGround clears five
+// grids and loads their material and visibility bits from faninfo.fnf. Each size is a half-width in map steps
+// of 2 m. Sizes 4, 8, 16, 32 and 64 therefore cover squares 16 to 256 m across. EndFanGround frees the grids.
+// Ground visibility uses the stored height and radius scale to test cells and the dominant material to pick detail.
+// Trees and placed objects link into the same cells. Outside the map, lookups return a shared material 2 cell.
+// Unused: rebuilding materials from layer weights needs the unreachable terrain editor (screen mode 21).
+// Every track.gnd has a version 2 faninfo.fnf beside it, so the default fill and visibility calls run but do
+// nothing. Their fallback loops and empty completion hook are unused.
+// Talks to: groundvis, tree, xlobj, res, lweight, heightfld.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -113,14 +118,13 @@ void FreeFanCellGrid(FanCell** grid) {
     }
 }
 
-// Index of the cell holding (x, z) in a row-major grid; cells are size * 2 wide, centred on size plus a multiple of
-// size * 2 from -0x200.
+// Row-major index for a cell centre. The first centre on each axis is -512 + size, the spacing twice size.
 int GetFanCellIndex(int x, int z, int size) {
     int row = (z - size + 0x200) / (size * 2);
     return (x - size + 0x200) / (size * 2) + row * (0x400 / (size * 2));
 }
 
-// Empty hook only after fallback height and mask setup. Loading faninfo.fnf skips both the fallback and this call.
+// Unused: empty hook after the fallback height and mask loops (see top).
 void OnFanVisibilityMasksSet(void) {}
 
 // InitGroundVis sets up the fallback fan cell with an empty item
@@ -148,9 +152,8 @@ FanCell* GetFanCell(short x, short z, int size) {
     return &gFanInfoGrids[size][GetFanCellIndex(x, z, size)];
 }
 
-// Size 4 sums the 6 layer weights over its sample points (5 by 5, spaced 2 apart) and marks the layers with weight;
-// the dominant material is the layer with the largest total. Larger sizes combine their four half-size cells: the
-// dominant material is the one dominant in most of them (ties go to the lower layer number).
+// Unused: the editor would sum six layers over 5 by 5 samples spaced two steps apart for size 4. Larger sizes
+// merge four children's masks and count their dominant layers. Highest total wins, lower layer wins a tie.
 void ComputeFanCellMaterial(short x, short z, int size) {
     u32 mask = 0;
     int counts[6];
@@ -190,7 +193,7 @@ void ComputeFanCellMaterial(short x, short z, int size) {
     SetMaterial(GetFanCell(x, z, size), mask, best);
 }
 
-// Without a loaded faninfo.fnf, sets every cell of each grid (sizes 4 to 64) to material 1 only, present and dominant.
+// Runs but does nothing (see top). Without the file this would set every cell to material 1 alone.
 void FillDefaultFanCells(void) {
     if (!gFanInfoLoaded) {
         for (short s = 4; s <= 0x40; s *= 2) {
@@ -204,9 +207,8 @@ void FillDefaultFanCells(void) {
     }
 }
 
-// Without a loaded file, stores each cell's height index (the heightfield height plus 12, rounded) in bits 14 to 22
-// and sets the 4 bit field in bits 10 to 13 to 1.
-// The name is the game's: groundvis.cpp times the call as "FanInfoSetVisibilityMasks".
+// Runs but does nothing (see top). The fallback would add 12 m to the height before rounding and set the
+// radius field to 1. groundvis.cpp times this as "FanInfoSetVisibilityMasks".
 void FanInfoSetVisibilityMasks(void) {
     if (!gFanInfoLoaded) {
         for (short s = 4; s <= 0x40; s *= 2) {

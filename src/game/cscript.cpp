@@ -1,6 +1,12 @@
-// Camera script recording and playback: records camera frames per tick,
-// replays them by interpolation, and drives screenshot "movie" capture over a tick range.
-// Talks to: camframe, gx (screenshots), cammgr.
+// Camera scripts in Excite Race, Challenge, Versus and Tutorial. Camera setup allocates two samples per race.
+// UpdateCameraMode offers a pose, field of view and physics tick on every call. Only debug recording keeps any.
+// Normal replays use recorded driving inputs (replay.cpp). The debug replay starts camera recording and requests
+// one tick per physics update. It needs a race 'T' still queued at replay entry. The replay pad map has no 'T'.
+// The first sample must land by tick 10, the second at least two ticks later. Leaving clears the forced tick rate
+// but leaves recording set. A physics reset alone keeps the script. Camera setup clears it for a new race.
+// Unused: script playback (camera 25), movie capture, clip setting and fast-forward. The pad maps lack the
+// debug keys for preview, recording a movie, setting the endpoints and freezing, so no screenshot is ever taken.
+// Talks to: cammgr, replay, phystask, camblend, gx.
 #include <math.h>
 #include "game/cscript.h"
 #include "game/cammgr.h"
@@ -48,7 +54,7 @@ u8 gFreezeRequested;
 u8 gCamScriptNodesWarned;          // out-of-nodes warned
 char gScriptMovieName[0x100];  // movie name
 
-// Unused without debug recordings. Would index the previous sample for spacing or the final one for movie end.
+// Checks spacing against the first sample during debug recording. The movie end check is unused.
 static inline ScriptNode* NodeAt(int i) { return &gScriptCamNodes[i]; }
 
 
@@ -85,7 +91,7 @@ void StartRecordingOnTick(void) {
     gScriptMovieStartFrame = -1;
 }
 
-// Passes gPhysicsFrame to DebugPrint and clears gCamScriptRecording, gCameraMovieRunning and gScriptMovieArmed.
+// Unused: the preview and capture keys would end recording and clear both movie flags.
 void EndRecordingOnTick(void) {
     DebugPrint("script: end recording on tick %d", gPhysicsFrame);
     gCamScriptRecording = 0;
@@ -119,8 +125,8 @@ void PushScriptCamNode(const CamRec* cam) {
     }
 }
 
-// Camera mode 0x19: blends cam's pose and fov between the script nodes around gPhysicsFrame (identity and 90 degrees
-// with fewer than two); while the movie runs, takes a screenshot every second frame up to its end frame.
+// Unused: camera 25 would blend two poses and fields of view (identity and 90 degrees with fewer samples).
+// While running, the movie requests a screenshot at even tick offsets within the inclusive clip.
 void InterpolateCameraAnimation(CamRec* cam) {
     int i;
     for (i = 0; i + 2 < gScriptCamNodeCount; i++) {
@@ -167,8 +173,8 @@ void InterpolateCameraAnimation(CamRec* cam) {
     }
 }
 
-// RunDebugReplay arms the movie unless a camera script is recording.
-// Camera interpolation can start it during the ten-frame window.
+// Unused: key '0' would end recording and arm capture. With two samples, camera 25 could start capture from
+// the clip's start tick through nine ticks later.
 void StartMovieRecording(const char* name) {
     if (gCamScriptRecording) {
         DebugPrint("script: can't make a movie while recording!");
@@ -179,7 +185,7 @@ void StartMovieRecording(const char* name) {
     gCameraMovieRunning = 0;
 }
 
-// Clears running and armed, keeping the frame limits and force flag. The replay pad map lacks the '+' shortcut.
+// Unused: the '+' key would clear both movie flags. The remote's Plus sends Pause here.
 void CancelScriptMovie(void) {
     gCameraMovieRunning = 0;
     gScriptMovieArmed = 0;
@@ -210,13 +216,13 @@ void SetFreezeRequested(u8 v) { gFreezeRequested = v; }
 // fast-forward wins, without starting a movie.
 void SetForceCameraMovie(u8 v) { gForceCameraMovie = v; }
 
-// Rounds seconds to the start frame without arming playback. The replay pad map lacks the '1' shortcut.
+// Unused: key '1' would round seconds to the start tick without arming playback.
 void SetScriptMovieStart(f32 sec) {
     f32 t = sec / kFrameTime;
     gScriptMovieStartFrame = Round(t);
 }
 
-// Rounds seconds to the inclusive end frame for even offsets from start. The replay pad map lacks the '2' shortcut.
+// Unused: key '2' would round seconds to the inclusive end tick.
 void SetMovieEndFrame(f32 sec) {
     f32 t = sec / kFrameTime;
     gScriptMovieEndFrame = Round(t);
