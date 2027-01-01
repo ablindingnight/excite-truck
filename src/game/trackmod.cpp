@@ -451,7 +451,9 @@ public:
 
 class ShadowColorTMH : public TrackMod {
 public:
-    // Clears the stored shadow color and its set flag so Apply defaults to 0x80000000.
+    // Unused: no course supplies track.grf. This would clear the stored shadow color and mark it absent.
+    // When applied without a course color, this setting would draw shadows in black at about half opacity
+    // (0x80000000).
     ShadowColorTMH(void) {
         color = 0;
         set = 0;

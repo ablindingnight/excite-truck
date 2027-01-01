@@ -916,7 +916,8 @@ inline void CrushMaster::FillResults(RaceStandings* r) {
     }
 }
 
-// Once GetTimeToGreenFlag is below 0 and nothing is loading, draws an arrow over each active car but the drawn view's.
+// After the green-flag message time, draw an arrow above each active truck except the camera's target.
+// Stop when race time runs out. Hide the arrows while waiting on the loading screen. Skipping it ends that wait.
 inline void CrushMaster::DrawEffects(void) {
     if (GetTimeToGreenFlag() < 0.0f && !IsLoadingWaiting()) {
         int n = GetRealCarSlotCount();

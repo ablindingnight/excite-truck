@@ -218,7 +218,9 @@ FloatValue::FloatValue(f32* target, f32 low, f32 high, f32 step_size, f32 minimu
     step = step_size / (high - low);
 }
 
-// Unused: only the spin controls format values, and no layout has one. Prints the shown value to decimals places.
+// Unused: no shipped layout has a spin control, the only control that would ask for this text.
+// It would turn the setting's stored 0-to-1 fraction into a number in its range, add 0.0004 and print that
+// with as many decimals as the step needs (at most four).
 void FloatValue::Format(char* buf, int size) { sprintf(buf, "%1.*f", decimals, 0.0004f + (lo + *value * (hi - lo))); }
 
 // Unused: only the spin controls ask, and no layout has one. The value's place between min and max (0 to 1).

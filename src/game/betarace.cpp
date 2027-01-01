@@ -3215,7 +3215,10 @@ inline void Pickup::DrawModel(Color col, bool spin) {
     }
 }
 
-// The turning question mark of a multi pickup.
+// Unused: a trigger that alternates between two actions would turn its question mark (morphqst.mod)
+// once every two seconds of game time. The game sets every course trigger here to the spin type.
+// A spin trigger instead draws morph_qmark.mod in a bubble while the truck in view is active with a
+// full meter and the trigger is visible and ready to collect.
 inline void Pickup::DrawQuestion(Color col) {
     Color old_ambient = SetRenderAmbientColor(col);
     int old_light = SetRenderLightColor(0);

@@ -896,8 +896,8 @@ void JoinLeaveWidget::Enter(void) {
 }
 
 
-// Every tenth frame, drops players whose controller is gone back to the join prompt.
-// Every frame, ends the roll call (result 0) when either of the first two controllers is gone.
+// Every update ends Versus truck selection with a cancel result if either Wii Remote is disconnected.
+// Every tenth update also clears a missing player's assignment and selects the join prompt before closing.
 void JoinLeaveWidget::Update(void) {
     if (++gJoinLeaveFrames % 10 == 0) {
         for (u32 i = 0; i < 2; i++) {
