@@ -1,8 +1,16 @@
-// Mixer: the list of sound devices ("mixers"), the effects volume setting and
-// the volume handles that scale it, plus the null mixer and its null sounds used when there is no
-// sound device.
-// Also the quality setting; the NullMixer is registered beside the real VoiceSoundMixer.
-// Talks to: voicesnd (real mixer), options, ident; used by soundmgr.
+// Sound output and effects volume. Menus, Excite Race, Challenge, Versus, Tutorial and replays share one mixer.
+// 1. At sound startup take mono, stereo or surround from the Wii. Register Null (0) and Voice (1). The SOUND
+//    section of default.opt selects Voice and quality 2 (24 voices in soundmgr.cpp). Startup replaces the file's
+//    effects_volume of 0.7 with 1. Loading saved options reapplies volume and quality without switching mixers.
+// 2. Selecting a profile loads its player_sfx_vol (default 1). Leaving or saving copies the base setting back.
+//    Clearing the profile resets effects volume to 1. Options and the race volume panel can change it.
+// 3. Effective volume = base (0 to 1) times all held volume factors (up to eight). Race fades scale it with
+//    visibility. The pause menu sets its factor to 0 on entry and 1 on exit. These changes leave the base alone.
+// 4. Voice applies the product to non-UI sounds. UI callers can still scale their own sounds (PlayUISound does).
+//    The separate product without the base runs but does nothing: voicesnd.cpp stores it and never reads it.
+// Unused: Null playback (the mixer choice above), old mixer controls (RunOptionsScreen has no caller), the
+// sound mode request (Options binds audio to track music), and the three name helpers (no callers).
+// Talks to: sound, soundmgr, voicesnd, options, ident, sysconfig.
 #include "game/spu.h"
 #include "game/ident.h"
 #include "game/mem.h"
@@ -25,7 +33,7 @@ class LocString;
 #include "game/sound.h"
 #include "game/floatops.h"
 
-// A sound that only keeps its state.
+// Unused: only the unselected Null mixer makes these silent sounds. They would just track state and time.
 class NullSound : public Sound {
 public:
     // Unused silent sound. Would start stopped with no start time set. The shipped mixer is Voice.
@@ -74,7 +82,7 @@ public:
     // The unused silent sound would ignore the event passed by GameSound::Step.
     virtual void Event(s32* ev) {}
 
-    // Unused: the shipped mixer is Voice. GetMilliseconds() at Play; the state turns to stopped 2 s later.
+    // Unused: Play and PlayLooped stamp this. State would report stopped once more than 2000 ms had passed.
     s32 start;  // offset 0x4
     // 1 playing, 2 paused, 3 stopped.
     s32 state;  // offset 0x8
@@ -82,7 +90,7 @@ public:
 
 extern LocString gNoSoundName;
 
-// The mixer used when there is no sound device.
+// Mixer 0 is constructed and listed. Its playback methods are unused because startup selects Voice (see top).
 class NullMixer : public Mixer {
 public:
     // Clears the capabilities of mixer 0 at startup. The shipped settings select Voice at index 1.
@@ -107,15 +115,15 @@ public:
 };
 
 struct VolumeHandle {
-    // Factor on the volume while the handle is in use (0 or more).
+    // Factor on effects volume while held, initially 1 and clamped to [0, 1] by SetVolumeClamped.
     f32 volume;         // offset 0x0
-    // Name of whoever holds the handle, 0 when free; printed if never freed.
+    // Holder's name, null when free. ShutdownMixer passes a remaining owner's name to GamePanic.
     const char* owner;  // offset 0x4
 };
 
 struct VolumeHandles {
     VolumeHandle h[8];  // offset 0x0
-    // Slots up to the last one in use; a slot freed below it is not handed out again.
+    // Slots through the last owner. A gap becomes available again when the slots above it have been freed.
     s32 count;          // offset 0x40
 };
 
@@ -158,8 +166,8 @@ void LoadAudioSettingsFromConfig(void) {
     SetSoundQuality(gMixerSoundQuality);
 }
 
-// Keeps the effects volume per profile: on select it loads the profile's player_sfx_vol; on leaving and before a save
-// it stores the current volume there; on clear it resets to 1.
+// Select reads the profile's player_sfx_vol (default 1). Leaving and pre-save copy the SOUND base volume back.
+// On clear, options.cpp removes the player section and this callback sets the SOUND base to 1.
 void SyncProfileEffectsVolume(int ident, int event) {
     f32 v = 1.0f;
     switch (event) {
@@ -180,9 +188,9 @@ void SyncProfileEffectsVolume(int ident, int event) {
     }
 }
 
-// Takes the console sound mode (stereo unless it is surround or mono) and clears the volume handle count. With create
-// it makes the mixer list: the null mixer, then the voice mixer. Then reads the selected mixer (0 when out of range),
-// resets effects_volume to 1, loads the audio settings, and hooks the option and profile callbacks.
+// Sound startup (sound.cpp passes 1). Copy the Wii sound mode, clear the handle count, list Null then Voice
+// and select Voice from default.opt. Write effects_volume 1 before reading the settings. Register for option
+// loads and profile changes (see above).
 void InitializeAudioMixer(int create) {
     switch (GetConsoleSoundMode()) {
     default:
@@ -214,13 +222,13 @@ void InitializeAudioMixer(int create) {
     IdentRegisterCallback(SyncProfileEffectsVolume);
 }
 
-// Unused count for the old sound menu. Startup registers two mixers, including the silent one.
+// Unused: only the old sound menu asks for the count (see top). Both mixers are listed.
 s32 GetMixerCount(void) { return gMixerListData.count; }
 
 // Returns a mixer by unchecked index. Startup and sample operations use Voice at index 1.
 Mixer* GetMixerByIndex(int i) { return gMixerListData.list[i]; }
 
-// Unused old sound menu setter. Would store the index unchecked without switching the running manager's mixer.
+// Unused: only the old sound menu sets this index. It would leave the manager's mixer unchanged.
 void SetCurrentMixerIndex(s32 i) { gMixerListData.current = i; }
 
 // Returns the current mixer list index.
@@ -251,8 +259,8 @@ void ShutdownMixer(int destroy) {
     RemoveOptionCallback(gMixerOptionCallback, LoadAudioSettingsFromConfig);
 }
 
-// Adds a mixer (6 at most). A device named "Dream 9407,..." is thrown away; dontCare 0 keeps it, 1 keeps it only if
-// its Begin succeeds, anything else drops it; a full list drops it too.
+// CreateVoiceSoundMixer adds "Voice Mixer" with dontCare 0 and one slot occupied. Unused: the name rejection,
+// Begin probe and full-list path. Null was inserted directly.
 void AddSoundMixer(Mixer* m, int dontCare) {
     if (strncmp(m->Name(), "Dream 9407,", 11) == 0) {
         DebugPrint("tossing bogus mixer: %s", m->Name());
@@ -274,7 +282,7 @@ void AddSoundMixer(Mixer* m, int dontCare) {
     }
 }
 
-// Dead-stripped in the game.
+// Unused: no caller. Stripped from the game.
 const char* MixerLocationName(int loc) {
     switch (loc) {
     case 0:
@@ -287,7 +295,7 @@ const char* MixerLocationName(int loc) {
     return "LOC_DONTCARE";
 }
 
-// Not in the shipped game (stripped by the linker).
+// Unused: no caller. Stripped from the game.
 const char* MixerQualityName(int quality) {
     if (quality == 0) {
         return "Sound:Quality:Great";
@@ -321,10 +329,10 @@ void SetSoundQuality(s32 quality) {
 // Returns the quality index used to select the voice budget.
 s32 GetSoundQuality(void) { return gMixerSoundQuality; }
 
-// Unused mode request. The options menu changes track music instead. The stub only calls silent DebugPrint.
+// Unused: the live Options audio choice changes track music. This stub would call silent DebugPrint.
 void MixerSetSoundMode(int) { DebugPrint("mixer: MixerSetSoundMode is a NOOP"); }
 
-// Dead-stripped in the game (sound mode name).
+// Unused: no caller. Stripped from the game.
 const char* MixerSoundModeName(void) { return "Surround"; }
 
 // Returns the mono, stereo or surround mode chosen at mixer initialization.
@@ -372,5 +380,5 @@ f32 GetMasterVolumeModifier(void) { return ApplyVolumeModifiers(1.0f); }
 // Needs no extra cleanup when the mixer list deletes its silent entry.
 NullMixer::~NullMixer(void) {}
 
-// Uncalled mixer hook. The base implementation returns zero.
+// Unused: no caller of mixer slot 0x14. The base implementation returns zero.
 int Mixer::vf14(void) { return 0; }

@@ -1,6 +1,6 @@
 #ifndef GAME_PHYSREPLAY_H
 #define GAME_PHYSREPLAY_H
-// physreplay.cpp's functions that other files call, as it defines them.
+// Physics snapshot queue (physreplay.cpp). For the Replay menu's driver inputs see playcar.cpp.
 #include "game/common.h"
 
 // The event types that have handlers: 1 and 15 (collisionsound.cpp), 9 (phystask.cpp).
@@ -10,8 +10,7 @@ enum ReplayEventType {
     kReplayCollision = 15,
 };
 
-// Replay dispatch supplies packet bytes and gReplayEventArgument; returns the bytes it consumed, not counting the
-// type byte.
+// Unused: packet dispatch would pass the bytes after the type and argument 3, then skip the returned byte count.
 typedef s32 (*ReplayEventHandler)(u8* data, s32 arg);
 
 class CollVolume;

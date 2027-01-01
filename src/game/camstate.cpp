@@ -1,5 +1,19 @@
-// Camera states: the physics camera's per-mode state objects and their update routines.
-// Called by: cammgr, physcam.
+// Saved camera view. Of the pose routines here, RestoreSavedCameraPose is the one used in play (mode 0x15).
+// 1. During loading in Excite Race, Challenge and Versus, loading.cpp works out the current tips camera from
+//    camera3.val's tips_sequence. It saves the pose and field of view for view 0 and requests 0x15 for all views.
+//    Tutorial does this on the lesson list too. Once a lesson is done it requests the finish camera (0x20)
+//    until more than 4 game seconds after the result was set, then the saved view.
+// 2. gameloop.cpp passes the request on next frame. Unless the crash camera takes over, cammgr.cpp calls here
+//    to copy that view's saved position, axes and field of view. It zeroes camera velocity and blends the pose
+//    for drawing. The saved view can move as the tips sequence plays.
+//    Unless physics is frozen, ResetCameraManager saves the current named camera for each view. In Versus,
+//    view 1 keeps that pose while the tips sequence updates view 0.
+// Race chase (4) and replay chase (4 and 7) are in camfov.cpp, the crash orbit (5) in racerslot.cpp and the
+// replay's left, right and up mounts in physcam.cpp. The finish camera can use GetTipsCamera directly (namedcam).
+// Unused: the other routines here. No pad sends the debug keys for the cab, mounts or overhead views. The TV
+// mode has neither jump points nor pre/post-race overlays to request it. No mode setter picks the other orbits,
+// rear view 3, chase from previous mode 0x16 or named view 0x21. See CamMode in cammgr.h.
+// Talks to: cammgr, camfov, namedcam, physcam.
 #include "game/camfov.h"
 #include "game/namedcam.h"
 #include "game/camstate.h"
@@ -28,7 +42,7 @@
 
 
 
-// Does not turn: the angle is 0 times 45 degrees.
+// Unused: called only by the cab and mounted views. The turn angle is zero even when looking back.
 void TurnCameraForLookBack(CamRec* cr) {
     CarBody* car = cr->car;
     if (car) {
@@ -116,8 +130,8 @@ void CalculateCameraPoseFromCar(CamRec* c) {
 
 
 
-// Camera pose = cr->carFrame moved, in its own axes, 0.8 up and along z by wheel 1's mount z less 55 in and 0.1;
-// while car->look_back is set, UpdateCameraFrameFromCar runs instead.
+// Unused: modes 1 and 2. From the truck frame move 0.8 m up and along z by wheel 1's mount z minus 55 in and
+// 0.1 m. For look_back use UpdateCameraFrameFromCar instead.
 void UpdateCameraFrame(CamRec* cr) {
     CarBody* car = cr->car;
     if (car->look_back) {
@@ -134,11 +148,11 @@ void UpdateCameraFrame(CamRec* cr) {
     TurnCameraForLookBack(cr);
 }
 
-// Unused mounted view wrapper. Would offset the camera from the wheel mount or switch frames for a rear view.
+// Unused: mode 1 and the fallback for the unselected ideal-line view. Uses the same mount as mode 2.
 void UpdateCarMountedCamera(CamRec* p) { UpdateCameraFrame(p); }
 
 
-// Camera frame (0x58) = the car-relative frame (0xC0) turned about y by pi and lifted.
+// Unused: mode 3 and the mount's rear view. Turn half a turn about truck y and lift 0.8 m.
 void UpdateCameraFrameFromCar(CamRec* cr) {
     cr->pose = cr->carFrame;
     RVec3 euler(0.0f, M_PI, 0.0f);
@@ -149,8 +163,8 @@ void UpdateCameraFrameFromCar(CamRec* cr) {
     AddVec3(&cr->pose.pos, cr->pose.pos, world_offset);
 }
 
-// Overhead view (kCamOverhead, kCamOverhead2): above the car frame's position, 10.1 up for kCamOverhead and 50 for
-// the other, turned a quarter turn about x; zeroes vel.y. The int is not read.
+// Unused: mode 10 (initial value replaced before tracking) or 16. Look down from 10.1 or 50 m above the truck,
+// respectively, and clear vertical velocity. The first argument is ignored.
 void UpdateOverheadCamera(int unused, CamRec* cr) {
     cr->pose.Identity();
     TurnEuler(&cr->pose.rot, RVec3(M_PI / 2.0f, 0.0f, 0.0f));
@@ -168,10 +182,10 @@ void UpdateOverheadCamera(int unused, CamRec* cr) {
 }
 
 
-// Aims cr->pose from cr->pose.pos at cr->look_at with world y up (for a vertical sightline it takes the car's
-// forward x and z). A positive `dist` moves it 1 - `stiff` of the gap toward that distance. A positive `fov` is
-// used as is; else the angle comes from the remaining distance and 100 ft (divided by `zoom` when it is over 0.1),
-// clamped to 18.75-112.5 degrees.
+// Unused: TV views. Aim at look_at with world y up (substitute truck forward x and z for a vertical sightline).
+// For positive dist, move along that axis by (distance - dist) * (1 - stiff). Use positive fov as given, else
+// match the view spanned by 67.5 degrees at 100 ft, clamping the angle at the new distance to 18.75-112.5 degrees.
+// For zoom above 0.1, divide the reference distance by zoom first. Clear velocity.
 void UpdateCameraOrientation(CamRec* cr, f32 fov, f32 dist, f32 zoom, f32 stiff) {
     f32 dx = cr->look_at.x - cr->pose.pos.x;
     f32 dy = cr->look_at.y - cr->pose.pos.y;
@@ -220,8 +234,8 @@ void UpdateCameraOrientation(CamRec* cr, f32 fov, f32 dist, f32 zoom, f32 stiff)
 }
 
 
-// Moves the camera by `move` in the car frame, then levels its up vector (0x28) toward the ground
-// normal below the target (or the car's up axis), and rebuilds the frame around it.
+// Unused: the TV mount. Offset in truck axes and smooth the up direction toward the ground normal below the
+// truck, giving the ground no weight from 30 degrees off truck up. Mix equally with truck up and rebuild the axes.
 void AdjustCameraForGround(CamRec* c, const ValVec3* move) {
     if (c->reset) {
         c->smoothed_up.x = 0.0f;
@@ -263,11 +277,11 @@ void AdjustCameraForGround(CamRec* c, const ValVec3* move) {
     Orthonormalize(&c->pose);
 }
 
-// Fallback TV starts 1.5 above ground and clamps its distance-based field of view to 18.75-112.5 degrees.
+// Unused: TV zoom and fallback. Aim from the supplied position with a distance-based field of view.
 void UpdateTvZoomCamera(CamRec* p) { UpdateCameraOrientation(p, -1.0f, -1.0f, -1.0f, 0.0f); }
 
-// The TV close-up camera (kTvCamCloseup): brought within Ft(600) of the car, then aimed at look_at, moved toward 25
-// from it and given the fov for zoom 6 (UpdateCameraOrientation).
+// Unused: TV close-up. Pull within 600 ft of the truck, then aim at look_at and move 85% of the way toward
+// a distance of 25 m (zoom 6).
 void UpdateTvCloseupCamera(CamRec* cr) {
     ValVec3 d;
     SubtractVec3(&d, cr->pose.pos, cr->carFrame.pos);
@@ -290,15 +304,14 @@ struct CamPreset {
 };
 
 
-// Sets cr->pose.rot from rotation (axis * angle, Rodrigues' formula; identity for a tiny angle)
-// and stores fov in cr->fov.
+// Unused: fixed TV views. Apply the rotation vector (axis times angle in radians) and store the field of view.
 void UpdateCameraPose(CamRec* cr, const ValVec3& rotation, f32 fov) {
     SetRotVec(&cr->pose.rot, rotation);
     cr->fov = fov;
 }
 
 
-// Re-aims the camera, then slides it along its view axis toward `dist` from the target.
+// Unused: aim the TV camera at the truck and move a fraction k of the distance error along the view axis.
 void AdjustCameraPosition(CamRec* cr, f32 k, f32 dist) {
     ValVec3 d;
     AimCamera(cr->pose.pos, cr->carFrame.pos, cr, RVec3(0.0f, 1.0f, 0.0f));
@@ -308,8 +321,7 @@ void AdjustCameraPosition(CamRec* cr, f32 k, f32 dist) {
     cr->pose.pos.AddScaled(cr->pose.rot.z, t);
 }
 
-// A fixed camera placement: offset from the car frame, rotation vector in degrees, field of view.
-// Camera frame = the car frame (0xC0) turned by the preset rotation and moved to its offset.
+// Unused: fixed TV mount. Apply the preset offset and rotation in truck axes, converting angles from degrees.
 void SetupFixedCameraPose(CamRec* cr) {
     CamPreset preset = {{0.0f, 1.1f, 0.9f}, {8.0f, 0.0f, 0.0f}, 86.25f};
     cr->pose = cr->carFrame;
@@ -321,9 +333,8 @@ void SetupFixedCameraPose(CamRec* cr) {
     cr->fov = DegToRad(fovv);
 }
 
-// The camera offset is wheels[1].local + (0.8, 0.65, -1.75) in the car frame;
-// the preset gives only the rotation and fov.
-// The wheel position is read before the car frame is copied into the camera pose.
+// Unused: TV wheel mount. Read wheels[1].local before copying the truck frame. Add (0.8, 0.65, -1.75) metres
+// in truck axes. The preset supplies rotation and field of view only.
 void SetupWheelCameraPose(CamRec* cr) {
     CamPreset preset = {{1.7f, 0.4f, -0.3f}, {8.0f, -21.0f, 0.0f}, 65.25f};
     ValMatrix local_frame;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose
@@ -337,9 +348,8 @@ void SetupWheelCameraPose(CamRec* cr) {
     cr->fov = DegToRad(fovv);
 }
 
-// The camera offset is wheels[3].local + (0.85, 0.9, 2.0) in the car frame;
-// the preset gives only the rotation and fov.
-// The wheel position is read before the car frame is copied into the camera pose.
+// Unused: reverse TV wheel mount. Read wheels[3].local before copying the truck frame. Add (0.85, 0.9, 2.0)
+// metres in truck axes. The preset supplies rotation and field of view only.
 void SetupReverseWheelCameraPose(CamRec* cr) {
     CamPreset preset = {{1.9f, 0.7f, 0.1f}, {0.7f, 193.0f, -21.9f}, 64.3f};
     ValMatrix local_frame;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose
@@ -353,8 +363,7 @@ void SetupReverseWheelCameraPose(CamRec* cr) {
     cr->fov = DegToRad(fovv);
 }
 
-// The TV butt camera (kTvCamButt): the car frame moved and turned by its own offset, rotation vector and fov
-// preset, as SetupFixedCameraPose does.
+// Unused: the TV butt camera (kTvCamButt). Like SetupFixedCameraPose with its own preset.
 void SetupButtCameraPose(CamRec* cr) {
     CamPreset preset = {{-1.0f, 0.9f, -3.2f}, {5.8f, 63.6f, 1.8f}, 87.75f};
     cr->pose = cr->carFrame;
@@ -370,7 +379,8 @@ void SetupButtCameraPose(CamRec* cr) {
 f32 gOrbitCamGroundY;
 
 
-// Orbits the camera around its target at `radius`, keeping it above the ground.
+// Unused: TV and modes 0x1A, 0x1C and 0x1E. Circle the truck, snap to ground, then add height. On a miss,
+// start 2 m above the last ground y and move halfway toward the truck before adding height.
 
 void OrbitCameraAroundCar(CamRec* cr, f32 radius, f32 height, f32 speed) {
     cr->orbitAngle = BumpAngle(speed, gPhysicsTime);
@@ -391,8 +401,7 @@ void OrbitCameraAroundCar(CamRec* cr, f32 radius, f32 height, f32 speed) {
 }
 
 
-// As SetupFixedCameraPose, but relative to a level frame at the target: forward = the car's forward axis,
-// up = world y made perpendicular.
+// Unused: TV preset relative to truck forward and world up. The cross products remove roll without normalizing.
 void CalculateCameraPoseFromCarFrame(CamRec* cr) {
     CamPreset preset = {{-28.5f, 9.1f, -9.1f}, {16.3f, 70.4f, -13.4f}, 18.75f};
     cr->pose = cr->carFrame;
@@ -416,14 +425,14 @@ void CalculateCameraPoseFromCarFrame(CamRec* cr) {
     cr->fov = DegToRad(fovv);
 }
 
-// Copies the saved pose and field of view back into the active camera record.
+// Mode 0x15: restore this view's saved pose and field of view. The tips camera is saved in view 0 (see top).
 void RestoreSavedCameraPose(CamRec* cr) {
     cr->pose = cr->saved;
     cr->fov = cr->saved_fov;
 }
 
-// Unused camera mode 0x21 would copy the live named pose and field of view after checking transition zero.
+// Unused: mode 0x21 would copy the live named pose and field of view after checking transition zero.
 void UpdateNamedCameraView(CamRec* p) { GetCurrentNamedCamPose(&p->pose, &p->fov); }
 
-// Unused camera mode 0x16 would start the mode 4 chase update from the saved previous mode.
+// Unused: mode 0x16 would start the mode 4 chase update from the saved previous mode.
 void UpdateChaseCameraFromPreviousMode(CamRec* p) { UpdateChaseCameraUsingPreviousMode(4, p); }

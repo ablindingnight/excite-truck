@@ -1,8 +1,17 @@
-// Sound manager: every live sound sorted by sound class, the
-// listeners, the voice budget per class for the current quality setting, the one-shot sounds that
-// are freed when they stop, and creating device sounds through the mixer.
-// Runs as the "SoundManager::Update" background task; also cleans up one-shot sounds.
-// Talks to: sound, mixer, voicesnd, bg, kernel.
+// Which sounds get to play. A voice here is permission to play one GameSound (sound.cpp). The manager
+// lasts from sound startup to shutdown across menus, Excite Race, Challenge, Versus, Tutorial and replays.
+// Its 240 slots are grouped by class (SoundClass in sound.h). The background task waits for a gap of more than
+// 16 ms between updates. Each accepted update:
+// 1. Cull. Test GameSound's playing flag and volume above 0.05 (UI skips the volume test). A 3D sound needs a
+//    listener in range and takes the highest gain heard. A dash sound needs its truck among the listeners.
+//    Versus can have two listeners. Replays use one.
+// 2. Sort the five positional classes by gain, highest first. Engine and tire squeal put the truck followed by
+//    camera 0 first, even in Versus. The other classes keep newest first.
+// 3. Share 24 voices by default (default.opt quality 2). Give each class a turn in number order, then go round
+//    again with any left. With primaryOnly set (as in the pause menu), just UI competes.
+// 4. Mark sounds without a grant paused, step all sounds and check the playing count. Voice then updates output.
+// Unused: device modes 0 and 2 (Voice reports pan and no 3D), mixer hooks below (no calls). The one-shot scans
+// run but do nothing because nothing adds to that list. Talks to: sound, mixer, voicesnd, cammgr, bg, kernel.
 #include "game/bg.h"
 
 class GameSound;
@@ -30,7 +39,7 @@ struct Listener;
 // Voices per sound class for one quality setting.
 struct VoiceBudget {
     s32 total;     // offset 0x0
-    // The most voices for each of the 9 sound classes.
+    // Per-round allowances in SoundClass order. Further rounds can take a class above its allowance.
     s32 cls[9];    // offset 0x4
     // Never read.
     s32 unk28;     // offset 0x28
@@ -110,10 +119,10 @@ SoundManager::~SoundManager(void) {
     enabled = 0;
 }
 
-// Unused mixer slot at 0x40. The default implementation does nothing.
+// Unused: no caller of mixer slot 0x40. The default implementation does nothing.
 void Mixer::vf40(void) {}
 
-// Unused mixer slot at 0x44. The default implementation does nothing.
+// Unused: no caller of mixer slot 0x44. The default implementation does nothing.
 void Mixer::vf44(void) {}
 
 // Copies the listener record into slot i, keeping references to its pose and velocity.
@@ -122,11 +131,10 @@ void SoundManager::SetListener(const Listener& listener, int i) { listeners[i] =
 // Sets how many entries in the listener array the manager passes to each sound's cull and step calls.
 void SoundManager::SetListenerCount(s32 n) { numListeners = n; }
 
-// Unused default mixer hook. Leaves all sounds alone.
+// Unused: no call to the mixer's StopAll slot. This default implementation is empty.
 void Mixer::StopAll(void) {}
 
-// One update: work out which sounds are active, sort each class, share out the voices, update every sound, check the
-// playing count, and free finished one-shot sounds.
+// Cull, sort, allocate, step and check the playing count. ReapOneShots finds an empty list (see top).
 void SoundManager::Process(void) {
     int i;
     for (i = 0; i < all.count; i++) {
@@ -141,7 +149,7 @@ void SoundManager::Process(void) {
     ReapOneShots();
 }
 
-// Lets Update work at most once every 16 ms.
+// Accept an update only when the millisecond reading has advanced by more than 16 since the last accepted one.
 int SoundManager::Throttle(void) {
     s32 now = GetMilliseconds();
     if (now - lastUpdate <= 16) {
@@ -159,7 +167,7 @@ void SoundManager::Update(void) {
     }
 }
 
-// Deletes the one-shot sounds, clears their slots and resets the count.
+// Runs but does nothing beyond writing the already zero count. The manager never gets a one-shot entry.
 void SoundManager::ClearOneShots(void) {
     for (int i = 0; i < numOneShots; i++) {
         delete oneShots[i];
@@ -168,7 +176,7 @@ void SoundManager::ClearOneShots(void) {
     numOneShots = 0;
 }
 
-// Deletes one-shot sounds that have stopped (device state 3).
+// Runs but does nothing with the count at zero. Would remove stopped sounds (device state 3).
 void SoundManager::ReapOneShots(void) {
     for (int i = 0; i < numOneShots;) {
         if (oneShots[i]->dev->State() == 3) {
@@ -181,11 +189,10 @@ void SoundManager::ReapOneShots(void) {
     }
 }
 
-// Shares the quality setting's voice budget among the classes. Each class asks for one voice per active sound and gets
-// its own limit per round; leftover voices are offered again to the classes that still want more, so a class can end
-// up above
-// its limit. Within a class the first sounds (loudest first in the sorted classes) get voices and the rest are
-// paused. With primaryOnly set, only the UI class is considered.
+// Count active sounds by class (UI alone under primaryOnly). Quality 0, 1 or 2 gives 6, 16 or 24 voices.
+// Make passes in class order while demand and voices remain. When demand exceeds this pass's allowance, the
+// game subtracts the class's total granted so far from want, including earlier passes (see below).
+// Unpause the first got[c] active sounds in each class and mark all others paused.
 void SoundManager::Allocate(void) {
     int q = GetSoundQuality();
     int avail = gVoiceBudgets[q].total;
@@ -216,6 +223,7 @@ void SoundManager::Allocate(void) {
                     avail -= lim;
                     done = 0;
                     got[c] += lim;
+                    // The cumulative subtraction is in the Wii code too. A later pass can leave want negative.
                     want[c] -= got[c];
                 } else {
                     got[c] += want[c];
@@ -258,7 +266,7 @@ void SoundManager::CheckPlaying(void) {
     }
 }
 
-// Sort order: louder first. Engine and tire squeal sounds of the camera's target car come first in their class.
+// Compare gain, except that a camera 0 engine or squeal goes ahead even of another from the same truck.
 static int Louder(GameSound* a, GameSound* b) {
     f32 pb = ((Sound3D*)b)->gain;
     f32 pa = ((Sound3D*)a)->gain;
@@ -271,7 +279,7 @@ static int Louder(GameSound* a, GameSound* b) {
     return gt;
 }
 
-// Insertion sort of one class's sounds, loudest first.
+// Insertion sort using Louder, so successive sounds of the favoured truck move in front of earlier ones.
 void SoundManager::SortClass(SoundList* sound_list) {
     int n;
     GameSound** a;
@@ -370,9 +378,8 @@ void SoundManager::Remove(GameSound* sound) {
     }
 }
 
-// Makes the device sound for a class: 3D when the mixer supports it and the class is positional (mode 0), else
-// panned (mode 1) when the mixer can pan, else plain (mode 2). A mixer with noPositional set gets plain sounds for
-// non-positional classes.
+// Voice advertises pan and no hardware 3D, so every class requests mode 1. VoiceSoundMixer::CreateSound
+// ignores the mode but keeps the UI exemption from effects volume. Unused: mode 0, its retry and plain mode 2.
 Sound* SoundManager::Create(const char* desc, int cls) {
     int mode = IsPositional(cls);
     int unscaled = IsUnscaledSoundClass(cls);  // UI sounds ignore the effects volume (VoiceSound::unscaled)

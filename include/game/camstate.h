@@ -1,4 +1,4 @@
-// Camera poses and per-frame camera state.
+// Camera poses (camstate.cpp). CamRec in camrec.h holds each view's saved pose and field of view.
 #ifndef GAME_CAMSTATE_H
 #define GAME_CAMSTATE_H
 
@@ -23,6 +23,7 @@ void SetupReverseWheelCameraPose(CamRec* cr);
 void SetupButtCameraPose(CamRec* cr);
 void OrbitCameraAroundCar(CamRec* cr, f32 radius, f32 height, f32 speed);
 void CalculateCameraPoseFromCarFrame(CamRec* cr);
+// Mode 0x15, used for the tips camera. The other pose routines declared here are unused (see camstate.cpp).
 void RestoreSavedCameraPose(CamRec* cr);
 void UpdateNamedCameraView(CamRec* p);
 void UpdateChaseCameraFromPreviousMode(CamRec* p);

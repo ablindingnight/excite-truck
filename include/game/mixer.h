@@ -1,7 +1,6 @@
 #ifndef GAME_MIXER_H
 #define GAME_MIXER_H
-// Sound-device mixer base interface (implemented by NullMixer in mixer.cpp and VoiceSoundMixer in
-// voicesnd.cpp; defaults in sound.cpp and soundmgr.cpp).
+// Sound output (mixer.cpp). Both mixers are registered. VoiceSoundMixer in voicesnd.cpp handles playback.
 #include "game/common.h"
 
 class Sound;
@@ -10,12 +9,12 @@ class Sound;
 struct MixerCaps {
     // Zero on both mixers. Even nonpositional sounds go through the capability checks before choosing a mode.
     u8 noPositional;  // offset 0x0
-    // Neither mixer requests hardware 3D. Voice uses pan mode 1 and the null mixer selects mode 2.
+    // Neither mixer offers hardware 3D. Voice gets pan mode 1. The unselected Null mixer would get mode 2.
     s32 has3D;        // offset 0x4
     s32 hasPan;       // offset 0x8 (the voice mixer reports 0x20)
 };
 
-// SoundManager uses this interface to create voices, set listeners and manage samples.
+// SoundManager creates voices and passes listeners here. The sample and package calls come from sound.cpp.
 class Mixer {
 public:
     // Does no mixer registration or device setup. The mixer list is populated outside this constructor.
@@ -44,7 +43,7 @@ public:
 
 struct VolumeHandle;
 
-// mixer.cpp's functions, as it defines them.
+// Device list and settings. GetEffectsVolume includes the temporary factors. SetEffectsVolume sets the base.
 
 void InitializeAudioMixer(int create);
 s32 GetMixerCount(void);
@@ -59,6 +58,7 @@ void SetSoundQuality(s32 quality);
 s32 GetSoundQuality(void);
 void MixerSetSoundMode(int );
 s32 GetSoundMode(void);
+// A handle multiplies effects volume until freed. New handles start at 1.
 VolumeHandle* AllocateVolumeHandle(const char* owner);
 void FreeVolumeHandle(VolumeHandle** ph);
 void SetVolumeClamped(VolumeHandle* volume_handle, f32 volume);

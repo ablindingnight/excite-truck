@@ -19,8 +19,8 @@ struct SoundList {
     s32 count;          // offset 0x4
 };
 
-// The sound manager (soundmgr.cpp): a background object that each frame matches the game sounds (sound.cpp) to the
-// mixer's voices by class budget and listener distance.
+// A background task that decides which active sounds to unpause (see soundmgr.cpp). It checks elapsed
+// milliseconds independently of the race frame rate.
 class SoundManager : public BgObject {
 public:
     SoundManager(Mixer* mixer);

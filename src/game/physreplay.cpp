@@ -1,9 +1,16 @@
-// Packet replay, unused in the game: the record calls are empty and nothing sets gPhysicsPacketPlayback, so
-// ProcessReplayData never runs. The race replay re-runs the physics on recorded input (replay.cpp, playcar.cpp).
-// What is here: a ring of frames (time + data handle) over a packet heap, the recorded header packet (unpacked
-// from 16-bit fixed point and blended between two frames), playback of every physics object's packets and of the
-// event packets (up to 16 installed handlers, by type).
-// Talks to: phystask, collisionsound, deity, physcam, physdriver, playcar; replay.cpp does not use it.
+// Two kinds of replay. The Replay menu runs the race again from recorded controls (playcar.cpp, replay.cpp).
+// This file sets up a separate queue for snapshots of physics objects. It stays empty in Excite Race, Challenge,
+// Versus and Tutorial, even while you watch a replay.
+// 1. InitializeRacePhysics clears the handlers, queue pointer and playback flag. Collision sounds install handlers
+//    for sound and impact. After the objects are built, CreateReplay allocates 50 frame slots and a 20 KiB heap,
+//    with the queue disabled. A print handler goes in last (event numbers in physreplay.h).
+// 2. PhysReplayAddBody, PhysReplayRecordBodies and PhysReplayRecordMessage run but do nothing. Adding a rigid body,
+//    stepping the simulation and reporting a collision leave every slot at time -1.
+// 3. EnterPostRacePhysics enables the queue. Retry, Restart and replay resets keep the queue and its enabled flag.
+//    CleanupRaceSession removes the handlers and frees the queue.
+// Unused: ProcessReplayData and its frame readers. UpdatePhobs calls it only if gPhysicsPacketPlayback is set.
+// Its sole write is 0. The reader would blend samples six ticks apart and read events from the earlier one.
+// Talks to: phystask, collisionsound, vmem. Deity, physcam, physdriver and playcar also test the playback flag.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -167,8 +174,8 @@ void FramePool::Initialize(u32 frame_count, s32 heap_size) {
     Reset();
 }
 
-// Resets the pool: every frame gets time -1 and zero unk4 and handle, unk8 and unk14 go to 0, unkC and unk10 to size,
-// head and tail to 0, and the data heap is reset.
+// Sets each time to -1, unk4 and handle to 0, unk8 and unk14 to 0, unkC and unk10 to size, head and tail to 0.
+// The heap's Reset runs but does nothing (vmem.cpp).
 void FramePool::Reset(void) {
     for (u32 i = 0; i < capacity; i++) {
         frames[i].time = -1;
@@ -203,7 +210,7 @@ u32 FramePool::GetPrevIndex(u32 i) {
     return (i != 0) ? i - 1 : capacity - 1;
 }
 
-// The frames in use, head to tail. When head == tail it returns capacity, the full ring, never 0.
+// Unused: the reader counts equal indices as a full ring (50), even with every slot still at time -1.
 u32 FramePool::GetCount(void) {
     if (head < tail) {
         return tail - head;
@@ -240,9 +247,9 @@ Replay::~Replay(void) {}
 // Sets the queue flag checked by HasFrames. This does not switch physics to packet playback.
 void Replay::Enable(void) { enabled = 1; }
 
-// Returns 0 unless HasFrames (in effect, enabled: GetCount is never 0); else locks the data of the frame at time into
-// *frame_before and of the next into *frame_after (the same at the end), sets *t to the fraction into it, returns 1.
-// 0x2200 is Lock's flags argument, which Lock does not use.
+// Unused: returns 0 unless HasFrames (in effect, enabled). Otherwise gets the heap addresses for this sample and
+// the next (reuses the first address at the end), sets *t to the fraction of six ticks elapsed and returns 1.
+// VirtualMemory::Lock adds the handle to the base address and ignores the flags (0x2200).
 int Replay::LockFrames(u8** frame_before, u8** frame_after, f32* t, s32 time) {
     if (!HasFrames()) {
         return 0;
@@ -260,7 +267,7 @@ int Replay::LockFrames(u8** frame_before, u8** frame_after, f32* t, s32 time) {
     return 1;
 }
 
-// From the first frame, steps (time - start) / 6 slots and calls the empty Unlock on that handle and the next.
+// Unused: calls the empty Unlock on this handle and the next, even when LockFrames reused the first address.
 void Replay::UnlockHandles(s32 time) {
     u32 i = GetFrameIndexAt(time);
     s32 handle = GetFrame(i)->handle;
@@ -295,8 +302,7 @@ ReplayFrame* Replay::GetFrameAfter(u32 i) {
     return pool.GetFrame(pool.GetNextIndex(i));
 }
 
-// Walks forward from the first replay frame by one pool step per six
-// ticks elapsed since the replay start time.
+// Unused: steps around the ring from its head, one slot per six ticks since the first sample.
 u32 Replay::GetFrameIndexAt(s32 time) {
     int elapsed_ticks = time - GetStartTime();
     u32 i = pool.GetFirstIndex();
@@ -334,10 +340,9 @@ void ApplyReplayHeaderBlend(const HeaderPacket* from, const HeaderPacket* to, f3
     InterpolateHeaderPacket(GetPhysStats(), from, to, t);
 }
 
-// Never reached in the game: gPhysicsPacketPlayback is always 0.
-// Packet playback (UpdatePhobs calls it instead of stepping the physics): blends the header packet between the frames
-// around gPhysicsFrame, has each rigid body in the list apply its packets from both, and on a new frame runs its event
-// packets through the installed handlers (type byte below 16 with a handler). Pauses the physics at the replay's end.
+// Unused: see top. With the queue enabled, blend the header at gPhysicsFrame, then pass both packets to each
+// rigid body. When the first frame's address changes, read its events up to the first type >= 16 or missing
+// handler. At or past the last timestamp, request a pause.
 void ProcessReplayData(CollVolume** list, int n) {
     if (gPhysicsReplay == 0 || !gPhysicsReplay->HasFrames()) {
         return;
@@ -399,7 +404,7 @@ void CreateReplay(void) {
     gPhysicsReplay = new ("ReplayPacketQueue::recording") Replay;
 }
 
-// Empty in the game.
+// Runs but does nothing when AddPhob adds a rigid body.
 void PhysReplayAddBody(void* p) {}
 
 // Deletes the physics replay if present and clears the global pointer.
@@ -413,10 +418,10 @@ void FreePhysReplay(void) {
 // Enables the packet queue on entry to post-race physics. Packet playback stays off.
 void EnablePhysicsReplay(void) { gPhysicsReplay->Enable(); }
 
-// Empty in the game.
+// Runs but does nothing after UpdatePhobs updates the active objects.
 void PhysReplayRecordBodies(CollVolume** list, int n) {}
 
-// Empty in the game.
+// Runs but does nothing for impact and sound messages from ProcessCollisionResponse.
 void PhysReplayRecordMessage(int, const void*, int) {}
 
 // Registers a handler by event type even though the physics packet reader never dispatches these events in play.

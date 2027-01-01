@@ -1,7 +1,17 @@
-// HOME button menu: loads the HOME menu files for the console language, opens the
-// menu on request (stopping rumble), runs and draws it each frame, acts on its result (return to menu or
-// reset) and blocks the game loop while it is up.
-// Loads "homeBtn.arc". Talks to: kernel, gx, file, rjoy, spu, sysconfig.
+// Wii HOME Menu (HBM). Kernel startup loads the console language's homeBtn archive and the menu's text and
+// sounds. A new HOME press on any of four remotes asks to open it (rjoy.cpp). A disc error drops the request.
+// 1. At opening stop all four motors, start menu sound and set widescreen from the Wii. While open, remote
+//    polls feed HBMCalc the four channels. FinishGxFrame draws the menu over the current frame.
+// 2. If the UI or world was active at opening, frames continue. UI time steps are zero. On the race screen
+//    (Excite Race, Challenge, Versus and Tutorial), gameloop.cpp requests pause on opening and resume on closing
+//    if neither the pause menu nor a popup is active. On closing HOME during replay, replay.cpp requests
+//    resume only if physics was unpaused when it saw HOME open.
+// 3. Otherwise, for example during a race load, RunHomeMenu waits for HOME to close. It draws the loading
+//    screen, LOADING text or a black background and keeps the background tasks running to read the remotes.
+// 4. When HBMCalc finishes, refresh rumble and speaker settings. Menu choice 1 asks for the Wii Menu, 2 for
+//    a restart (ResetSystem in kernel.cpp). On return free the menu sound and clear the showing flag.
+// Unused: HomeSoundCallback and HomeEventCallback (neither installed). The cleanup check scans eight empty slots.
+// Talks to: kernel, sysupdate, gx, file, rjoy, loading, spu, sysconfig.
 #include "game/drsurf.h"
 #include "game/spu.h"
 #include "game/rjoy.h"
@@ -69,7 +79,7 @@ struct HBMDataInfo {
     void* soundCallback;  // offset 0x14
     // Always 0.
     s32 backFlag;       // offset 0x18
-    // Holds the SCGetLanguage value, despite the name; picks the layout archive.
+    // Console language from SCGetLanguage, reset to 0 if outside 0 to 6. Selects the layout archive.
     s32 region;         // offset 0x1C
     // Always 0.
     s32 cursor;         // offset 0x20
@@ -154,10 +164,10 @@ const char* GetHomeButtonArchiveName(void) {
     }
 }
 
-// Only their strings survive in the game.
+// Unused: soundCallback is null. The debug print would be silent.
 void HomeSoundCallback(int ev) { DebugPrint("homebtn: sound_callback(%d)\n", ev); }
 
-// Unused. Passes both HOME event arguments to DebugPrint, which produces no output.
+// Unused: never installed. The debug print would be silent.
 void HomeEventCallback(int a, int b) { DebugPrint("homebtn: event_callback(%d, %d)\n", a, b); }
 
 // Loads the layout archive for the console language, SpeakerSe.arc, home.csv, config.tx_ and the sound archive
@@ -195,7 +205,7 @@ void InitializeHomeButtonMenu(void) {
     gHomeMenuReady = 1;
 }
 
-// Deletes the menu and frees its buffers; a callback that was never removed is a fatal error.
+// Clear ready, delete the menu, check the callback slots (never filled) and free the buffers.
 void CleanupHomeButtonResources(void) {
     gHomeMenuReady = 0;
     HBMDelete();
@@ -219,8 +229,8 @@ void CleanupHomeButtonResources(void) {
     }
 }
 
-// Runs the HOME menu once gHomeMenuReady (UpdateRemoteControllerStatus calls it): opens it on request (not during a
-// disc error), feeds it the remotes, and when HBMCalc is done closes it, resetting the system for buttons 1 and 2.
+// UpdateRemoteControllerStatus calls this after polling. Once ready, consume a pending request even on a disc
+// error (skip opening then). While showing, run HBMCalc and update sound if still open.
 void HandleHomeButtonActivation(void) {
     if (!gHomeMenuReady) {
         return;
@@ -243,8 +253,8 @@ void HandleHomeButtonActivation(void) {
         }
     }
     GetMilliseconds();
-    // Feed KPAD state to HBMCalc; once it returns >= 0, refresh the WPAD settings, rumble and remote volumes, reset
-    // the system for buttons 1 and 2, and free the sound.
+    // At a nonnegative result refresh controller settings, then use HBMGetSelectBtnNum, not remote button numbers.
+    // Choice 1 requests the Wii Menu and 2 a restart. If control returns here, release sound and close.
     if (gHomeMenuShowing) {
         for (int i = 0; i < 4; i++) {
             gHomeButtonControllers[i].kpad = GetRemoteKpadStatus(i);
@@ -310,7 +320,8 @@ void DrawHomeMenu(void) {
     ResetGxState();
 }
 
-// Asks for the menu to open at the next HandleHomeButtonActivation, unless it is already showing.
+// Queue a request unless already showing. InitializeHomeButtonMenu clears any request from earlier startup polls.
+// Once ready, HandleHomeButtonActivation takes the request even if a disc error prevents opening.
 void RequestHomeMenu(void) {
     if (!gHomeMenuShowing) {
         gHomeMenuRequested = 1;
@@ -320,10 +331,10 @@ void RequestHomeMenu(void) {
 // Whether the menu is showing.
 int IsHomeButtonActive(void) { return gHomeMenuShowing; }
 
-// Tells the menu whether the UI or world is up (see gUIActive).
+// UI and world startup pass 1, teardown passes 0. Opening HOME takes a snapshot to choose whether to wait.
 void SetUIActive(u8 idle) { gUIActive = idle; }
 
-// Draws one black frame, only when LoadingFrame() is false.
+// LoadingFrame draws the loading screen or just LOADING. When it draws neither, supply a black background.
 void DrawBlackFrame(void) {
     if (!LoadingFrame()) {
         BeginGxFrame();
@@ -334,8 +345,8 @@ void DrawBlackFrame(void) {
     }
 }
 
-// When the menu was opened in kernel-idle mode, draws black frames and keeps the system alive until it closes; not
-// entered again while running.
+// Only an opening outside the UI and world makes this wait. KeepSystemAlive calls back here (guarded) and
+// services background tasks. Draw one more frame after closing, then clear the wait flag.
 void RunHomeMenu(void) {
     if (gHomeMenuInLoop) {
         return;
