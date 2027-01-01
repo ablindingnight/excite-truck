@@ -1,7 +1,15 @@
-// Sub-task manager stub: factory for the default ("csubtasktmgr") manager, which allows lap counting and gives no
-// drive, grid or respawn target. Main function: CreateSubTaskManager (CSubTaskMgr). Beta races get it when the event
-// has no challenge child; crushmaster and zone supply their own. Called by: amaster, carrival (the empty SetCarRival),
-// deity.
+// Supplies the default rules for lap counting, computer driving and returning trucks to the track.
+// Excite Race, Versus and Ring Challenge let the game count laps and leave the computer driver's
+// target position and speed unchanged both on the starting grid and while driving.
+// Gate Challenge leaves those targets unchanged too, but permits lap counting only while the truck's
+// lap number is below ten. Tutorial permits lap counting and can supply a starting speed.
+// Crush Challenge sets the computer driver's target position and speed and prevents lap counting.
+// If the event gives no return spot, the game starts with the player's position along the course
+// or a computer opponent's position on the racing line. Near the finish line the game can move the
+// starting point back for a player's truck, even when the computer steers. From the chosen starting
+// point the game searches forward past blocked spots.
+// Unused: assigning a rival would have no effect on either truck.
+// Talks to: deity, amaster, betarace, tutorial, zone, crushmaster, ringchal, carrival.
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/moduletag.h"
@@ -41,7 +49,8 @@ CSubTaskMgr* CreateSubTaskManager(int type) {
 #endif
 }
 
-// Unused. Rival assignment stays disabled and its private car list stays empty. Would ignore both indices.
+// Unused: the game never enables rivalries or fills the list of possible rivals.
+// The rival assignment would ignore both truck numbers.
 void SetCarRival(int, int) {}
 
 // Needs no manager-specific cleanup when the default race task manager is deleted.
@@ -60,5 +69,6 @@ void CSubTaskMgr::OnCarContact(int a, int b, const RVec3* point, const RVec3* ve
 void CSubTaskMgr::Update(void) {}
 // Leaves the default manager unchanged when the race resets after the physics objects.
 void CSubTaskMgr::Reset(void) {}
-// Declines to supply a respawn position, so the caller chooses a spot on the player's safe line or the AI's race line.
+// The default rules give no return spot. The game then searches along the course for the player's truck
+// or along the racing line for a computer opponent.
 int CSubTaskMgr::GetRespawn(CarPlace* out, int car, s32 ai, int mode) { return 0; }

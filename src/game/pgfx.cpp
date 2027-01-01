@@ -1,6 +1,7 @@
-// Primitive-graphics event handler: replays queued debug-draw events (lines, boxes,
-// text at a projected point, ...) and returns each event's size.
-// The handler is pgfx_handler; the events come from physics. Talks to: event, dbgdraw, mrender, dashhelper.
+// Unused: physics debug drawings would appear in the current view. Physics never requests them.
+// The game starts listening for drawing requests when physics starts and stops listening when physics shuts down.
+// A request would draw an arrow, box, sphere, label, camera-facing triangle or set of axes.
+// Talks to: physics, event, dbgdraw, mrender, dashhelper.
 #include "game/event.h"
 #include <string.h>
 #include "game/common.h"
@@ -43,9 +44,11 @@ struct PGfxAxisEvent {
     f32 axis_length;  // offset 0x34
 };
 
-// Draws one queued event by its type: 0 an arrow, 1 a box, 2 a sphere, 3 text at a world position (only when on
-// screen), 4 a triangle facing the camera, 5 an axis indicator. Returns the event's size in bytes; an unknown type is
-// a fatal error.
+// Unused: a drawing request would select an arrow (0), box (1), sphere (2), label (3),
+// camera-facing triangle (4) or set of axes (5). Any other choice would stop the game.
+// A label would appear only if the point it marks fell inside the current view and between the camera's
+// near and far limits. Even for a hidden label the game would return the drawing request's length in bytes,
+// excluding the byte that identifies the request as a physics drawing.
 int pgfx_handler(const void* event_data) {
     const PGfxEvent* ev = (const PGfxEvent*)event_data;
     switch (ev->type) {

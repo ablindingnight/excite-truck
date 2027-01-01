@@ -1,6 +1,9 @@
-// Speed units menu ("units.lyt"): one option cycler between MPH and KPH, kept
-// in the "units" option.
-// ShowUnitsMenu uses a ValueMulti cycler. Talks to: options, opsound; called from uioptions.
+// Unused: this menu would let the player choose miles per hour (MPH) or kilometres per hour (KPH).
+// The game's Options screen never opens this menu. The disc also lacks the screen layout, units.lyt.
+// With that layout the menu would start on the current speed unit, or MPH if no unit had been set.
+// Moving to either the next or the previous choice would switch units. Backing out would keep the
+// last choice in memory.
+// Talks to: uioptions, options, uiapi.
 #include "game/common.h"
 #include "game/options.h"
 #include "game/uianime.h"
@@ -62,8 +65,9 @@ public:
     int* out;                   // offset 0x20
 };
 
-// Reads the "units" boolean option (kph), shows the "units.lyt" dialog (Escape closes it) with an MPH/KPH cycler
-// (values 0 and 1), then stores whether the value is 1 back into the "units" option.
+// Unused: the game would read the current speed unit and look for units.lyt to open the menu.
+// With that layout, closing the menu even with Back would update the speed unit in memory
+// without writing a save file.
 void ShowUnitsMenu(void) {
     bool kph = false;
     SyncOptionBool(5, "units", &kph);

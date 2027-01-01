@@ -1,7 +1,13 @@
-// Main-mode startup: brings up the subsystems and enters the demo or E3 demo flow.
-// RunFrontEnd loads the save file (MemCardSystemLoad), sets up the front-end options and calls MenuDoDemo
-// (the real main menu, in popwarn.cpp) or the E3 kiosk loop ("mmain: e3 demo mode!").
-// Talks to: popwarn, mcsys, eventpath, eve.
+// Prepares the title screen, profile selection and main menu.
+// The game initially selects the first Wii Remote for menu input, clears queued input and tries to load
+// the save file. It then resets the controls and fills in missing driving options.
+// The game loads the Excite Race and Challenge event lists for all four profiles.
+// Backing out of the main menu returns to profile selection. Backing out of profile selection
+// returns to the title screen. The title screen always leads back into the menus, so startup
+// never resumes after handing control to the title screen.
+// Unused: an E3 startup option would load demo events and run the kiosk instead.
+// The game starts without that option.
+// Talks to: app, joy, keybd, eventq, mcsys, controls, eventpath, sysupdate, cmdline, popwarn, eve, movieinfo.
 #include "game/eventq.h"
 #include "game/common.h"
 #include "game/mmain.h"
@@ -29,20 +35,21 @@ void LoadMemoryCardSystem(void) {
     MemCardSystemLoad();
 }
 
-// Loads the save file, resets all controls and sets up the driving options.
+// Tries to load the save file, then resets the controls and sets up driving options.
 void InitFrontEndOptions(void) {
     LoadMemoryCardSystem();
     ResetAllControls();
     InitDrivingOptions();
 }
 
-// Runs MenuDoDemo after a silent DebugPrint call.
+// Enters the title screen and main menu loop.
 void HandleDemoMode(void) {
     DebugPrint("mmain: demo mode!");
     MenuDoDemo();
 }
 
-// The E3 kiosk flow: loads the demo events, runs the attract loop, then restores the arcade events.
+// Unused: the E3 startup option would replace the arcade events with demo events,
+// run the E3 kiosk and restore the arcade events if the kiosk finished.
 void InitDemoMode(void) {
     DebugPrint("mmain: e3 demo mode!");
     UnloadEves();
@@ -52,9 +59,10 @@ void InitDemoMode(void) {
     LoadArcadeEves();
 }
 
-// Starts on input channel 0 with the key and event queues cleared, sets up the options, loads all slot paths and
-// clears a pending race abort, then runs the E3 demo (with that switch) or the normal demo menu, and unloads the slot
-// paths and the single movie.
+// Prepare menu input, load save data if available and prepare the event lists before showing the title screen.
+// The game checks for a request to abort a race, but nothing ever makes that request.
+// Unused: if the menus finished, the game would free the event lists and unload the most recently
+// added movie if one remained.
 void RunFrontEnd(void) {
     SetInputChannel(0);
     ClearKeyQueue();
