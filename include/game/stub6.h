@@ -1,6 +1,6 @@
 #ifndef GAME_STUB6_H
 #define GAME_STUB6_H
-// stub6.cpp's functions and data that other files use, as it defines them.
+// Keeps the final drawing pass for each truck body group enabled. The two physics operations here are empty.
 #include "game/common.h"
 
 int Stub6ModeKey(int);

@@ -1,5 +1,7 @@
-// Wireless privacy warning shown by name entry.
-// Called by: nameent.
+// Runs but does nothing: when the keyboard opens for a new profile, the game checks whether to show
+// a privacy warning. The game never marks a Wii Remote as needing that warning.
+// Unused: the message would warn that another wireless receiver might pick up the name being entered.
+// Talks to: nameent, joy, rjoy, uiapi.
 #include "game/common.h"
 #include "game/mcstatus_runtime.h"
 #include "game/moduletag.h"
@@ -9,8 +11,9 @@
 
 
 
-// Shows the "Wireless Warning" box when the owning pad (any pad when GetInputChannel is -1) has bit 0 of info.b set;
-// rjoy sets only 0x10 and 0x20 there, so the box does not show. ShowNameEntryWarning calls it.
+// Runs but does nothing: name entry checks the first Wii Remote. A disconnected Wii Remote cannot
+// trigger the warning, and the game never sets the warning for a connected one.
+// Unused: if the menu accepted input from any Wii Remote, the game would check all four.
 void ShowWirelessWarning(void) {
     JoyStatus all;
     JoyStatus one;

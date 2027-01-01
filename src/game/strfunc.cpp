@@ -1,6 +1,9 @@
-// String helpers ("strfunc:" in its message): a sprintf wrapper that panics on
-// overflow after formatting, and a bounded copy that turns spaces into underscores.
-// Main functions: SafeSprintf, CopyWithUnderscores. Used to build file and resource names.
+// Builds truck and track file names and formats statistics such as air spin angles.
+// The game writes the formatted text first, then stops if the text and its final zero need more space than allowed.
+// Truck effects use a separate copy that keeps up to 63 bytes and replaces spaces with underscores.
+// If the truck has an efx.val file and the game finds the "left taillight" joint on the truck model,
+// the game looks for "left_taillight" in that file.
+// Talks to: raceload, stats, efxman, log and other text users.
 #include <stdio.h>
 #include "game/common.h"
 #include "game/log.h"
@@ -10,8 +13,7 @@
 
 
 
-// Formats with vsprintf, then panics if the length is at least size.
-// On success it also writes a zero at buf[size - 1].
+// Checks the length after writing. If the text fits, also puts a zero in the last available byte.
 void SafeSprintf(char* buf, int size, const char* fmt, ...) {
     va_list args;
     va_start(args, fmt);
@@ -22,7 +24,7 @@ void SafeSprintf(char* buf, int size, const char* fmt, ...) {
     buf[size - 1] = 0;
 }
 
-// Copies spaces as underscores. With positive size, terminates at the end of the copy or the last byte if full.
+// Copies spaces as underscores and leaves room for a final zero, dropping the end of a long name.
 void CopyWithUnderscores(char* dst, int size, const char* src) {
     int i;
     for (i = 0; i < size && src[i]; i++) {

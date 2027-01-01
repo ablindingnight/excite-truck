@@ -1,9 +1,9 @@
 #ifndef GAME_VERSION_H
 #define GAME_VERSION_H
-// version.cpp's functions that other files use, as it defines them.
+// Supplies the build description at startup and an empty step during race setup and cleanup.
 #include "game/common.h"
 
-// C name: still an address name (fn_XXXXXXXX); it can switch once it has a real name.
+// Runs but does nothing: the game makes no changes here when a track loads or closes.
 extern "C" {
 void fn_8000D878(void);
 }
