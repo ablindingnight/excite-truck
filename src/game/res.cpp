@@ -1,9 +1,19 @@
-// Resource sets ("res:" in its messages): .res archives of named, typed,
-// CRC-checked resources with a table of contents (stored in the set, or in the tocres.res library),
-// loaded synchronously or through a background queue, plus double-buffered streaming of single
-// resources. Little-endian headers are byte-swapped on load.
-// QueueResourceSet loads in the background (AsyncSetQueue task), WaitForResourceSet blocks,
-// ReleaseResourceSet frees. Talks to: file, strmfile, crc, bg, kernel; used by every loader.
+// Loads the files for menus, trucks and courses from archives on disc.
+// At startup the game opens tocres.res, a library of contents lists. An archive can also carry
+// its own list. The game reverses the byte order of the little-endian headers and checks each
+// file loaded with the archive against its stored checksum.
+// The background queue reads one archive at a time. Repeat requests for the same archive
+// share the load. After a successful read the archive joins the loaded list, but the game still has
+// to wait for that archive before using it. Asking too early can stop the game.
+// A request can name the archive as well as the file. Names ignore case. The first match wins,
+// even if another archive has a usable copy. An ordinary request needs the file in memory.
+// A leading star lets the game fetch a file separately from disc. The file type must also match.
+// Textures can request a stream instead. A stream read shorter than the file skips the checksum.
+// The game counts uses of archives and files separately. A separately loaded file is freed
+// when its last user lets go. Files loaded with an archive stay in memory until the archive closes.
+// Releasing an archive waits for the load. Closing it with a separate copy still in use stops the game.
+// Otherwise the archive closes when its last user leaves.
+// Talks to: sysinit, app, raceload, world, texture, loadpool, animstream, file, strmfile, bg, crc.
 #include "game/bg.h"
 #include <stdio.h>
 #include <string.h>
@@ -81,7 +91,8 @@ public:
     TocLib(void) { LoadResourceSetNow("tocres.res"); }
     // Would drop the tocres.res reference on shutdown. The shipped front end never returns to this cleanup.
     ~TocLib(void) { ResourceSetForget("tocres.res"); }
-    // Reads one table of contents again if its file has changed.
+    // Unused: the terrain editor would refresh an existing contents list if the replacement opened,
+    // had the expected format and file count, and carried a different creation time.
     void ReloadFile(const char* name) {
         int fd;
         ResTocHeader th;
@@ -150,7 +161,8 @@ inline ResToc* GetToc(const char* name) {
     return toc;
 }
 
-// Rereads the table of contents of every *.res, *.trk and *.car file.
+// Unused: the terrain editor would look for .res, .trk and .car archives and try to refresh
+// the matching .toc files. The game never enters terrain editing.
 inline void TocLib::Reload(void) {
     const char* patterns[] = {"*.res", "*.trk", "*.car"};
     u32 k;
@@ -177,9 +189,10 @@ inline ResourceSet::ResourceSet(const char* set_name, const char* set_path, ResS
     Init(set_name, set_path, header, file);
 }
 
-// Copies the name and path, copies or clears the header and marks the set loaded with one reference.
-// fd holds the file's starting sector in the stream table, or -1 on lookup failure. AsyncResource::Load adds
-// the sector offset to this base for nonresident entries.
+// Prepare an archive with one user. Copy its name, path and header, or clear the header at the
+// start of a background read. Mark the archive open even before the files are ready.
+// Keep the first disc sector for streaming. A direct load can leave that sector unknown if the
+// search fails. A separate file fetch without streaming uses the archive path instead.
 inline void ResourceSet::Init(const char* set_name, const char* set_path, ResSetHeader* header, int file) {
     SafeStrCopy(name, set_name, sizeof(name));
     SafeStrCopy(path, set_path, sizeof(path));
@@ -229,7 +242,8 @@ inline s32 AsyncResource::Start(void) const { return entry->offset + set->hdr.ba
 s32 gAsyncResourcePoolUsers;  // AsyncResource count
 Pool* gAsyncResourcePool;
 
-// Byte-swaps one table entry (the file stores them the other way round) and clears its runtime counters and flags.
+// Reverse the byte order of the file details, keep the low 16 bits of the extra information
+// and clear the use count and loading history.
 void FixResourceEntryHeader(ResEntry* entry) {
     SwapWord(&entry->type);
     SwapWord(&entry->info);
@@ -241,10 +255,11 @@ void FixResourceEntryHeader(ResEntry* entry) {
     entry->info &= 0xFFFF;
 }
 
-// Empty data inspection hook. The resource loader performs its checksum comparisons separately.
+// Runs but does nothing: the inspection step is empty. The loader checks the checksum separately.
 void CheckResourceData(void* p, const char* what) {}
 
-// Points the entry at its data inside the loaded set and checks its CRC. On success it is marked resident (flag 8).
+// Locate the file in the archive and compare its checksum. A match makes the file available in memory.
+// Marking the same file available twice stops the game.
 int ResourceSet::ValidateChecksum(int idx, ResEntry* entry, u8* base) {
     int ok;
     entry->data = (ResData*)(base + entry->offset - offsetof(ResData, body));
@@ -265,7 +280,7 @@ int ResourceSet::ValidateChecksum(int idx, ResEntry* entry, u8* base) {
     return ok;
 }
 
-// AsyncResource objects come from a shared pool, created with the first one and freed with the last.
+// Allocate a stream reader from a shared pool of 32. Startup keeps the pool alive between reads.
 void* AsyncResource::operator new(size_t size, const char* name) {
     void* p;
     if (gAsyncResourcePoolUsers == 0) {
@@ -278,7 +293,7 @@ void* AsyncResource::operator new(size_t size, const char* name) {
     return p;
 }
 
-// Gives the block back to the pool; the pool is deleted along with the last one.
+// Return a reader to the pool. The pool is freed if the user count reaches zero.
 void AsyncResource::operator delete(void* p) {
     gAsyncResourcePool->Free(p);
     if (--gAsyncResourcePoolUsers == 0) {
@@ -287,7 +302,7 @@ void AsyncResource::operator delete(void* p) {
     }
 }
 
-// Allocates and returns one async resource slot to the pool, keeping the pool's user count incremented on success.
+// Create the pool and give the first reader back without dropping the startup use count.
 void CreateResourcePool(void) {
     void* p = AsyncResource::operator new(sizeof(AsyncResource), "baz");  // creates the pool first
     gAsyncResourcePool->Free(p);
@@ -300,7 +315,8 @@ void FreeAsyncResourcePool(void) {
     gAsyncResourcePool = 0;
 }
 
-// Checks the set header: cookie 'RST0', version 8, header size 0x34, and the file size when it is known.
+// Check the archive signature, format version 8, 52-byte header and, when supplied, file size.
+// Runs but does nothing: the game calculates a checksum of the first 48 bytes and ignores the result.
 int ValidateResourceSetHeader(ResSetHeader* h, const char* name, u32 fileSize) {
     u32 magic;
     ComputeCrc32(h, 0x30);
@@ -321,7 +337,7 @@ int ValidateResourceSetHeader(ResSetHeader* h, const char* name, u32 fileSize) {
     return 0;
 }
 
-// Records that a read failed (the callers retry up to ten times), and waits 50 ms.
+// Record a failed read and wait 50 milliseconds. The direct loaders allow ten attempts including the first.
 void NoteResourceReadError(void) {
     gResourceReadFailed = 1;
     BusyWaitMilliseconds(50);
@@ -444,9 +460,10 @@ int ValidateResourceToc(ResourceSet* set, u8* base, s32 size) {
     return ok;
 }
 
-// Loads a whole set: reads the header, reads the body into aligned memory, and validates it. A set with header flag 1
-// takes its table of contents from the library, otherwise the table sits at the start of the body.
-// A failed check frees the set and gives back 0.
+// Read the archive header and the portion meant to stay in memory. Use the contents list in
+// the library if the header calls for one. Otherwise the loaded portion starts with the list.
+// A failed checksum discards the archive and reports failure. A missing or mismatched library
+// list stops the game.
 ResourceSet* LoadResourceSet(const char* path, const char* name) {
     ResSetHeader hdr;
     ResourceSet* set = 0;
@@ -513,7 +530,7 @@ void LoadAsyncResourceFile(const char* path) {}
 // Empty notification just before a successfully loaded resource set joins the loaded list.
 void OnResSetOpened(ResourceSet* set) {}
 
-// Tries each candidate path for the set in turn until one loads.
+// Try the archive name with the path prefix. There is no second search path.
 ResourceSet* LoadResourceSetByName(const char* name) {
     char buf[0x40];
     ResourceSet* set = 0;
@@ -558,7 +575,8 @@ const char* ParseStarPrefix(const char* name, bool* star) {
     return name;
 }
 
-// Whether a has flag 0x20 and b has flag 0x10.
+// Runs but does nothing: the name search tests whether a later match can replace the first
+// but always keeps the first match.
 int IsResEntryOverride(ResEntry* a, ResEntry* b) {
     if ((a->flags & 0x20) && (b->flags & 0x10)) {
         return 1;
@@ -566,9 +584,12 @@ int IsResEntryOverride(ResEntry* a, ResEntry* b) {
     return 0;
 }
 
-// Finds a resource by "set/name" (or plain name) in the loaded sets. Without flag 1 or a star, the entry must already
-// be resident. A set that is still loading in the background is an error unless flag 2 (quiet) is given.
-// Returns the set and stores the entry's index in idx.
+// Find the first matching file and return its archive and position in the contents list. Ignore case.
+// The part before the last slash names the archive. A normal request misses if the first match is outside
+// memory. A leading star, a stream request or a wait by file name allows that match.
+// Waiting by file name can find an archive still loading. Other searches stop the game if the first
+// match still needs a wait, or if a search misses and a queued archive lists the requested name.
+// That check against queued lists drops the leading star but keeps any archive prefix.
 ResourceSet* FindResourceEntry(const char* name, int* idx, int flags) {
     bool star;
     char resName[0x100];
@@ -651,9 +672,10 @@ int LoadResourceFile(ResourceSet* set, int idx) {
     return (e->flags >> 3) & 1;
 }
 
-// Gets a resource's data, extracting it first if needed, and counts a reference. The resource must have the expected
-// type. first is set when this is its first reference; got on the first fetch since the set was loaded or the
-// extracted memory was last freed.
+// Fetch the file, reading it separately if needed. A failed read or wrong type returns no data.
+// Success adds one user. The game can report whether the file had any users just before this request.
+// The first user to ask whether to reverse the file's byte order gets a yes, even if earlier users
+// never asked. Later requests get a no until the separate copy is freed or the archive closes.
 void* LoadResourceData(const char* name, u32 type, u32* info, s32* sizeOut, bool* first, bool* got) {
     int idx;
     void* data = 0;
@@ -695,7 +717,9 @@ void* LoadResourceData(const char* name, u32 type, u32* info, s32* sizeOut, bool
     return data;
 }
 
-// Before a set is unloaded, reports resources still in use and, for track sets, resources never referenced.
+// Runs but does nothing: the game checks for files still in use and unused track files without
+// showing a report. When the archive closes, a separate check stops the game if any file loaded
+// separately has yet to be freed.
 void ResourceSet::ValidateReferences(void) {
     int i;
     for (i = 0; i < hdr.resCount; i++) {
@@ -778,8 +802,8 @@ ResourceSet* FindResourceByName(ResourceSet* list, const char* name) {
     return s;
 }
 
-// Finds a loaded set by name and counts a reference, or loads it (retrying up to 10 times after a bad read)
-// and adds it to the list. Quits the game if it cannot be loaded.
+// Count another user of an open archive or load it and put it first in the list. A reported read
+// failure allows up to ten attempts in total. If the archive still cannot load, the game exits.
 ResourceSet* get_resource_set(const char* name, ResourceSet** list) {
     ResourceSet* set = FindResourceByName(*list, name);
     if (!set) {
@@ -838,13 +862,15 @@ void ReloadTocLibrary(void) {
     }
 }
 
-// Tests a matching entry. A star bypasses the resident bit check, but a pending set can still trigger GamePanic.
+// Check for a file in memory. A leading star also accepts a file still on disc.
+// Checking before the archive wait can stop the game.
 int ResourceExists(const char* name) {
     int idx;
     return FindResourceEntry(name, &idx, 0) != 0;
 }
 
-// Public get: LoadResourceData with up to 10 retries after a bad read. Give the data back with ReleaseResource.
+// Get a file. A failed checksum allows another try, up to ten attempts in all.
+// Each successful request needs a matching release.
 void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got) {
     void* data;
     int tries;
@@ -937,14 +963,15 @@ AsyncResource* ResourceGetStream(const char* name, u32 type, u32* info) {
     return r;
 }
 
-// Bytes to read to cover the resource, counted in 2048-byte sectors.
+// Return the byte count of all 2048-byte disc sectors touched by the file, including padding.
 s32 AsyncResource::Span(void) {
     s32 start = entry->offset + set->hdr.baseOffset;
     return ((start + entry->size + 0x7FF) & ~0x7FF) - (start & ~0x7FF);
 }
 
-// Starts reading n bytes at offset offs of the resource into dst (read by sector). A resident resource is copied
-// instead.
+// Start a read at the sector containing the requested position. Skip the leading bytes in that
+// sector when returning the data. If the file is already in memory, copy the whole file from
+// its beginning, even for a request for part of it.
 void AsyncResource::Load(u8* dst, s32 n, s32 offs) {
     if (!(entry->flags & 8)) {
         s32 pos = offs + Start();
@@ -960,7 +987,8 @@ void AsyncResource::Load(u8* dst, s32 n, s32 offs) {
     }
 }
 
-// Returns the data once the read is done and its CRC matches (a partial read skips the check), else 0.
+// Return the data once ready and report the full file size if asked. Requests shorter than the
+// file skip the checksum. A mismatch starts another read from the beginning and returns no data yet.
 u8* AsyncResource::Poll(s32* sizeOut) {
     ResEntry* e;
     u8* data = 0;
@@ -1001,7 +1029,8 @@ void DeleteAsyncResource(AsyncResource* resource) {
 }
 
 
-// A background-loaded set. state is 1 when idle, 2 while the file is read and 3 once it is loaded and in the list.
+// Prepare an idle archive reader with enough space for the requested number of bytes rounded
+// up to a whole 2048-byte sector.
 inline AsyncResourceSet::AsyncResourceSet(s32 size, const char* name) {
     state = 1;
     handle = -1;
@@ -1012,8 +1041,8 @@ inline AsyncResourceSet::AsyncResourceSet(s32 size, const char* name) {
     fileSize = 0;
 }
 
-// State 2: closes the stream (if open) and unloads the set. State 3: checks the set's references, takes it out of the
-// loaded list and unloads it (no stream is closed). Other states: nothing. Then the state is 1.
+// Return the reader to idle. Close an unfinished read and unload the archive, or remove a
+// finished archive from the loaded list before unloading it. Keep the buffer for reuse.
 inline void AsyncResourceSet::Reset(void) {
     switch (state) {
     case 2:
@@ -1032,7 +1061,9 @@ inline void AsyncResourceSet::Reset(void) {
     state = 1;
 }
 
-// Starts reading the set file by sector and records a deadline of 500 ms plus the size divided by 3000.
+// Start a disc read for the full buffer capacity, regardless of the file length.
+// Record a deadline of 500 milliseconds plus one millisecond per 3000 buffer bytes.
+// The game does not use that deadline to stop the read.
 inline int AsyncResourceSet::Open(const char* name, char* path) {
     int ok = 0;
     s32 size;
@@ -1058,7 +1089,8 @@ inline int AsyncResourceSet::Ready(void) { return 1; }
 // Copies the raw set header from the completed read into the loader's set before byte swapping.
 inline void AsyncResourceSet::CopyHeader(ResSetHeader* dest, const ResSetHeader* src) { *dest = *src; }
 
-// Tries the resource paths one after another until one opens; returns whether any did.
+// Try to start the archive read and report whether it started. The game supplies one path.
+// If opening that path fails, there is no alternative to try.
 inline int AsyncResourceSet::StartLoad(const char* name) {
     char path0[0x40];
     int ok = 0;
@@ -1073,8 +1105,10 @@ inline int AsyncResourceSet::StartLoad(const char* name) {
     return ok;
 }
 
-// When the read has finished: swaps the header, validates the set like LoadResourceSet does, and adds it to the loaded
-// list. On failure it resets and tries the next path.
+// When the read finishes, reverse the header's byte order. Stop the game if the portion meant
+// to stay in memory exceeds the buffer space after the header and padding. Check each file that
+// fits in the data read. Success puts the archive first on the loaded list. A checksum failure
+// leaves the reader idle. The queue can then retry the same path.
 inline void AsyncResourceSet::Update(void) {
     if (state == 2 && IsStreamReadDone(handle) && Ready()) {
         int ok;
@@ -1107,8 +1141,8 @@ inline void AsyncResourceSet::Update(void) {
     }
 }
 
-// Update (which takes in a read only if it is already finished), then Reset (which drops an unfinished one), starts
-// the tries again from the first path and begins loading.
+// Check once for completion, discard the old archive or unfinished read, and try to start a new
+// read from the first path. Return whether the read started.
 inline int AsyncResourceSet::Restart(const char* name) {
     Update();
     Reset();
@@ -1216,8 +1250,8 @@ struct QueueNode {
 };
 
 struct NodePool {
-    // Moves the first free node to the front of the used list. A null
-    // return lets the queue flush and try again.
+    // Reserve one of 32 places for an archive. If all are taken, the queue can wait for the oldest
+    // read and try again. Finishing a read alone does not free its place.
     QueueNode* Alloc(void) {
         QueueNode* n = free;
         QueueNode* r = 0;
@@ -1287,8 +1321,7 @@ struct NodeList {
 };
 
 struct TocSizer {
-    // Adds 128 bytes to the load size from the table of contents for
-    // each new queue entry. A missing entry triggers GamePanic.
+    // Allow 128 bytes beyond the load size in the archive's contents list. A missing list stops the game.
     s32 LoadSize(const char* name) {
         ResToc* toc = GetToc(name);
         s32 size;
@@ -1341,8 +1374,10 @@ public:
     virtual ~AsyncSetQueue(void) { RemoveBgObject(this); }
     virtual void Update(void);
 
-    // Advances the front pending resource set for Update, Add, Flush and Wait,
-    // starting idle loads and popping finished sets while busy guards re-entry.
+    // If the oldest request has not started, begin reading its archive. When that read finishes,
+    // copy the request's user count to the archive and take the request off the queue. Continue
+    // with the next request. A finished archive still needs a wait before use. Ignore another
+    // request to advance the queue while this work is in progress.
     void Process(void) {
         if (!busy) {
             int done;
@@ -1372,8 +1407,8 @@ public:
             busy = 0;
         }
     }
-    // Waits for the first pending request to reach status 2, keeping the
-    // system alive between polls, then lets Process advance the queue.
+    // Wait for the oldest pending read, checking every ten milliseconds while servicing the system.
+    // Then advance the queue.
     void Flush(void) {
         QueueNode* n = pending.head;
         if (n) {
@@ -1384,7 +1419,8 @@ public:
             Process();
         }
     }
-    // Queues a set for loading (or counts another user of it).
+    // Count another user of a pending archive or queue a new request. If the queue still has
+    // no room on the second try, report failure so the game can load the archive directly.
     int Add(const char* name) {
         int found = 0;
         QueueNode* n;
@@ -1411,7 +1447,8 @@ public:
         }
         return found;
     }
-    // Frees a queued set.
+    // Wait for the named archive if necessary, then free its reader and return its place to the pool.
+    // Report whether the archive had a place in the pool.
     int Remove(const char* name) {
         int found = 0;
         for (QueueNode* n = pending.First(); n; n = n->next) {
@@ -1435,8 +1472,8 @@ public:
         }
         return found;
     }
-    // Wait polls a matching queued load in 10 ms steps, calling KeepSystemAlive, then runs Process.
-    // It clears the loaded set's pending flag even if the queue had no match.
+    // Wait for the named request to finish, checking every ten milliseconds while servicing the system.
+    // Then advance the queue. Allow access to the loaded archive even if its request already left the queue.
     void Wait(const char* name) {
         for (QueueNode* n = pending.First(); n; n = n->next) {
             if (!strcasecmp(name, n->name)) {
@@ -1533,8 +1570,8 @@ void DeleteAsyncSetQueue(void) {
     }
 }
 
-// Queues an unloaded set if possible. Otherwise get_resource_set
-// adds a reference to a loaded set or loads a missing one directly.
+// Add a user to a loaded archive. For a new archive try the background queue first.
+// If there is no queue or the queue has no room, load the archive directly.
 void QueueResourceSet(const char* name) {
     AsyncSetQueue* q;
     if (!FindResourceByName(gLoadedResourceSets, name) && (q = gAsyncSetQueuePtr) != 0) {
@@ -1545,8 +1582,8 @@ void QueueResourceSet(const char* name) {
     get_resource_set(name, &gLoadedResourceSets);
 }
 
-// Waits for the named set to finish loading, then drops one reference; at 0 it frees the async queue's entry for the
-// set if there is one, else unloads the set from gLoadedResourceSets.
+// Wait for the named archive before dropping one use. At zero users release the archive
+// through its background reader, or close it directly if it has no such reader.
 void ReleaseResourceSet(const char* name) {
     WaitForResourceSet(name);
     ResourceSet* set = FindResourceByName(gLoadedResourceSets, name);
@@ -1567,7 +1604,7 @@ void WaitForResourceSet(const char* name) {
     }
 }
 
-// Checks for the name in the loaded set list, even if the queue still marks the set pending.
+// Test whether the archive has joined the loaded list. The caller may still need to wait before using its files.
 int IsResourceSetLoaded(const char* name) { return FindResourceByName(gLoadedResourceSets, name) != 0; }
 
 // Passes a resource name to the async queue if present so it can find and wait for the containing set.
@@ -1592,13 +1629,13 @@ struct StreamBuf {
     // Bytes in each slot.
     s32 size;             // offset 0x0
     StreamSlot slots[2];  // offset 0x4
-    // The stream resource's length; pos is the read position in it.
+    // Total bytes covered by the file's disc sectors, including padding, then the current byte position.
     s32 total;            // offset 0x24
     s32 pos;              // offset 0x28
 };
 
-// Makes a stream buffer for reads of size bytes: one zeroed "resbuf" StreamBuf and a 0x80-aligned "resbufb" block of
-// 2 * size bytes split into its two slots (no read, state 0), with pos and total 0.
+// Allocate two equal buffers together starting on a 128-byte boundary. Both begin idle at position zero.
+// Video setup reserves eight pairs of 16 KiB buffers. No US track objects request streamed animations.
 StreamBuf* CreateResourceStreamBuf(s32 size) {
     StreamBuf* b = new ("resbuf") StreamBuf;
     u8* data;
@@ -1632,8 +1669,8 @@ void FreeResourceStreamBuf(StreamBuf* stream) {
     delete stream;
 }
 
-// Starts streaming the named resource: cancels both slots' reads, rewinds pos, opens the stream (type, info) for each
-// slot and takes total from its span, then queues the first reads (UpdateStreamBuf). Returns 0 if an open fails.
+// Unused: the animation reader would cancel both previous reads, rewind and open the file twice.
+// Either open could fail. With both open, it would record the sector span and start filling the buffers.
 int OpenStreamBuf(StreamBuf* stream, const char* name, u32 type, u32* info) {
     StreamSlot* s;
     StreamSlot* slots = stream->slots;
@@ -1659,12 +1696,14 @@ int OpenStreamBuf(StreamBuf* stream, const char* name, u32 type, u32* info) {
     return 1;
 }
 
-// The unused animation reader would report this byte offset to the silent debug printer on a failed frame read.
+// Unused: would return the current byte position for an animation read failure.
 s32 GetStreamBufPosition(StreamBuf* stream) { return stream->pos; }
 
-// Marks finished reads ready and finds where the loaded or loading data ends (at least pos); then each idle slot with
-// a stream, and each ready slot wholly behind pos, starts reading the next size bytes from there (cut at total), or
-// goes idle at the end.
+// Unused: the animation reader would mark finished reads ready and start the next read after
+// the last buffered data or read in progress, or at the current position if farther along.
+// It would refill an idle buffer with an open file or reuse a ready buffer after passing its end.
+// Reaching the exact end would not free that buffer for reuse. The last read would shrink to fit
+// the remaining sectors. With no bytes left the buffer would stay idle.
 void UpdateStreamBuf(StreamBuf* stream) {
     StreamSlot* s;
     StreamSlot* slots = stream->Slots();
@@ -1703,8 +1742,9 @@ void UpdateStreamBuf(StreamBuf* stream) {
     }
 }
 
-// Copies bytes from the stream's current pos into dst and advances pos, returning 1, when a ready slot (state 2) holds
-// pos. Returns 0 when pos + bytes reaches total or no ready slot holds pos.
+// Unused: would copy the requested bytes from a ready buffer containing the starting position,
+// advance by that many bytes and report success. The read would fail if no such buffer were ready
+// or if the new position would reach or pass the end of the file's disc sectors.
 int ReadStreamBuf(StreamBuf* stream, void* dst, s32 bytes) {
     int i;
     if (stream->pos + bytes >= stream->total) {

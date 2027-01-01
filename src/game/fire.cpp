@@ -1,8 +1,18 @@
-// Fire effects: engine fires on wrecked cars, boost flames from the rear wheels, backfire flames at the exhausts
-// (ExhaustTorchMan, textured cross quads), obstacle torch fires (TorchFireMan) and the zone gate fire (SpawnFireAt).
-// The ring fire, ring slot, big ring and ground fire managers are here too, but nothing makes them, so their code
-// never runs.
-// Talks to: efxman, event, partman, mrender, texture, ground.
+// Makes flames at the rear wheels, backfires at the exhausts and fire on Gate Challenge posts.
+// Above 10 mph, a timed boost can request wheel flames on the ground or in the first
+// tenth of a second in the air. A Turbo Jump keeps the flames lit for up to one second.
+// Damage cancels both wheel flame requests. Distance can hide the flames while the jump timer runs.
+// Boosting or a sudden drop in throttle can start a backfire on a truck with exhausts.
+// Each burst lasts half a second to one second unless cut short. New requests cannot extend the burst.
+// The game draws the flame at every exhaust. A view that hides the truck it follows cuts off
+// that truck's backfire. The wheel flames have their own distance test.
+// Gate Challenge lights both posts of nearby gates selected for the camera as time advances.
+// Passing through a gate is unnecessary. Rings get no post flames.
+// When the game resets the race world, it clears backfires, wheel flame requests and the jump flame timer.
+// Runs but does nothing: the engine fire and obstacle torch updates have nothing to light.
+// No US event enables burning wrecks and no US obstacle requests a torch.
+// Unused: separate ring and ground effects would draw burning rings and scorch marks.
+// Talks to: efxman, carbody, cardmg, zone, obstacles, trackobj, event, partman, mrender, texture, ground.
 #include "game/event.h"
 #include "game/vec3_inl.h"
 #include "game/fire.h"
@@ -46,14 +56,14 @@ struct EfxInfo;
 #include "game/raceopts.h"
 #include "game/physmsg.h"
 
-// Unused ring fire patch (no RingFireMan is made): flames at random points of the ellipse that e1 and e2 span.
+// Unused: a ground fire would scatter flames over an elliptical patch.
 struct FireRing {
-    // Never runs (no RingFireMan is made). Centre: flames at it + a * e1 + b * e2, a * a + b * b <= 1.
+    // Unused: the game would measure both random offsets from this centre.
     ValVec3 patch_center;     // offset 0x0
-    // Unused: half-axes along the ground from the centre; e1 is the longer.
+    // Unused: the two directions would run from the centre to the edge, longer one first.
     ValVec3 e1;     // offset 0xC
     ValVec3 e2;     // offset 0x18
-    // Unused: seconds left; Tick removes the patch when it runs out.
+    // Unused: the patch would disappear when the next time step exceeded the seconds left.
     f32 life;   // offset 0x24
     u8 active;  // offset 0x28
 };
@@ -76,7 +86,7 @@ public:
     PartSys* emitter;      // offset 0xB0
 };
 
-// The scorch decals left by the ground fires.
+// Unused: ground fires would leave fading scorch marks.
 struct RingSlot {
     // Never used (no RingSlots is made). The ring fire that owns the decal; -1 after Remove.
     s32 id;      // offset 0x0
@@ -113,9 +123,10 @@ struct EngineEntry {
     // Unused: random offset of each particle, up to this either way per axis (the "engine" node's "spread").
     ValVec3 spread;  // offset 0xC
     u8 has;          // offset 0x18: written, never read
-    // Unused: 1 while the car's engine fire burns (damage state 11, which needs event flag 0x4000).
+    // No US event enables the kind of wreck that would turn on an engine fire.
     u8 on;           // offset 0x19
-    // Unused: world time it started, -1 when the explosion sequence has ended.
+    // Unused: an engine fire would record the start time for its explosion here. The game starts
+    // with no explosion playing.
     f32 start_time;  // offset 0x1C
 };
 
@@ -132,7 +143,7 @@ public:
 
     EngineEntry* cars;  // offset 0x0
     PartSys* emitter;      // offset 0x4
-    // Unused: expseq.val has no "seq" entry, so this is NULL; engine fire never starts, so Draw never uses it.
+    // The US explosion table has no sequence to play. No engine fire starts the playback clock.
     FXSequence* seq;    // offset 0x8
 };
 
@@ -183,18 +194,19 @@ public:
 };
 
 struct BoostEntry {
-    // Flame points: the car's wheels 2 and 3 in the world, raised 0.5.
+    // Flames start half a metre above the two rear wheels.
     ValVec3 pts[2];  // offset 0x0
     u8 pad18[0x24 - 0x18];
-    // Seconds the flame stays lit on its own (1 after a jump boost); -1 after Reset.
+    // Seconds left from a Turbo Jump. The jump gives one second and damage cancels the remaining time.
     f32 linger; // offset 0x24
-    // Set by a boost event, cleared by each Update.
+    // A timed boost requests wheel flames for one update. Damage or a reset of the race world
+    // also clears the request.
     u8 active;  // offset 0x28
 };
 
 class BoostFireMan {
 public:
-    // Selects a car's boost fire record, which holds the flame points, active flag and linger time.
+    // Look up the truck's two flame positions, current request and remaining time.
     BoostEntry* Entry(int i) { return &entries[i]; }
     BoostFireMan(void);
     ~BoostFireMan(void);
@@ -211,7 +223,8 @@ public:
 struct TorchEntry {
     // The exhaust part's pose in the world.
     ValMatrix pose;  // offset 0x0
-    // Flame length: 0.1625 times the car's size, changed at random by up to 35% each Set.
+    // Half the length of the crossed flame pictures in metres. Each update varies 0.1625 times the
+    // exhaust size setting by up to 35 percent either way.
     f32 len;     // offset 0x30
     // Random cell, 0 to 15, of the 4 x 4 grid of flame frames.
     u8 frame;    // offset 0x34
@@ -256,15 +269,18 @@ public:
 };
 
 struct BackfireEntry {
-    // 0: no exhausts. 1: idle. 2: firing. 3: car inactive. 0x12, a second kind, never happens.
+    // A truck can lack exhausts, be ready to backfire, be firing or have its backfire suppressed
+    // because its own camera hides the truck. Unused: a request naming one exhaust would start
+    // a shorter burst.
     u32 state;             // offset 0x0
-    // The event's x (1.0 from its only sender); never read.
+    // The backfire request supplies a strength of one. This value does not affect the flame.
     f32 strength;          // offset 0x4
     // Seconds of the backfire still to run.
     f32 time_left;         // offset 0x8
-    // Position in gBackfireFrameOrder, the order the flame moves round the exhausts.
+    // Place in the eight-step exhaust order. The drawing pass still visits all exhausts.
     s32 order_index;       // offset 0xC
-    // Pose of the exhaust the flame comes out of; 0 when there is none, which puts the torch out.
+    // The selected exhaust gives the flame its initial position and direction. Clearing the selection
+    // puts out the flame.
     const ValMatrix* exhaust; // offset 0x10
 };
 
@@ -292,12 +308,12 @@ public:
     void InitEmitter(void);
 
     PartSys* emitter;          // offset 0x0
-    // One per torch obstacle, told apart by key; no US track has one, so it stays empty.
+    // Unused: each torch obstacle would have its own fire. The US courses supply none.
     TorchFire entries[8];   // offset 0x4
     s32 count;              // offset 0xA4
 };
 
-// gRingFireMan, gRingSlots, gBigRingMan and gGroundFire are never made: always 0, so every use is skipped.
+// Unused: burning rings, ground fire and scorch marks would need separate effects that setup never creates.
 RingFireMan* gRingFireMan;
 RingSlots* gRingSlots;
 EngineFireMan* gEngineFireManager;
@@ -306,7 +322,7 @@ GroundFire* gGroundFire;
 BoostFireMan* gBoostFireManager;
 BackfireMan* gBackfireManager;
 TorchFireMan* gTorchFireManager;
-// The zone gate fire (SpawnFireAt): made only in zone events, else 0. TorchFireMan has its own "torch fire" system.
+// Gate Challenge uses its own flames for the gate posts, separate from obstacle torches.
 PartSys* gZoneGateFire;
 
 // The owner passed with the system name to BeginProfileZone, an empty stub in this build (ground.cpp). Its two
@@ -328,7 +344,8 @@ int HandleBoostFireEvent(const void* ev);
 void UpdateFireCarEffects(const EfxEntry* car_entry, int n);
 int HandleFireEvent(const void* ev);
 
-// When n is a perfect square of 1 to 15, stores the root and returns 1; otherwise returns 0.
+// Store the square root and report success for a perfect square with a root from 1 through 15.
+// Report failure for any other number.
 int GetExactSquareRoot(s32* out, int n) {
     for (int i = 1; i < 16; i++) {
         if (n == i * i) {
@@ -350,7 +367,7 @@ int GetExactLog2(s32* out, int n) {
     return 0;
 }
 
-// Sets the torch fire's particle parameters (InitializeTorchFire calls it).
+// Set up the Gate Challenge post flames with room for 192 particles and a maximum life of one second.
 void InitializeFireParticles(PartParams* e) {
     e->maxParticles = 0xC0;
     e->maxLife = 1.0f;
@@ -377,18 +394,18 @@ void InitializeFireParticles(PartParams* e) {
     e->unk89 = 1;
 }
 
-// Creates the "torch fire" particle system.
+// Create the flame effect for Gate Challenge posts. Obstacle torches use a separate effect.
 void InitializeTorchFire(void) {
     PartParams particles;
     InitializeFireParticles(&particles);
     gZoneGateFire = CreateParticleSystem(&particles, "torch fire", gFireTextureName);
 }
 
-// Empty startup hook. InitializeFireSystems creates the fire managers later.
+// Runs but does nothing: this startup step is empty. Race setup creates the fire effects later.
 void InitFireModule(void) {}
 
-// Makes the engine, backfire, torch and boost fire managers, the torch fire particles only for zone events, and hooks
-// up the per-car fire updates. The ring fire, ring slot, big ring and ground fire managers are never made.
+// Prepare the truck effects and obstacle torches and arrange to update the trucks each frame.
+// Gate Challenge also gets flames for the posts. Setup leaves out burning rings and ground fires.
 void InitializeFireSystems(void) {
     gEngineFireManager = new ("EngineFireMan") EngineFireMan;
     gBackfireManager = new ("BackfireMan") BackfireMan;
@@ -491,12 +508,16 @@ void UpdateFireEffects(void) {
     }
 }
 
-// Never reached: its two trackobj callers need ObstacleObjDesc flag 2, which nothing sets. gBigRingMan is never
-// made, so a call would crash.
+// Unused: would ask for a burning ring. Neither way of placing an obstacle turns on burning rings,
+// and race setup creates no effect to light them.
 void SpawnBigRing(const ValMatrix* frame, f32 radius) { gBigRingMan->Spawn(frame, radius); }
 
-// Emits a torch fire particle and a large fire smoke puff at the position, moving up at 1. ZoneMaster::MarkHitGates
-// calls it for both ends of each "hit" gate (a gate near the camera, not one the truck touched) that is not a ring.
+// Send flame and a large puff of smoke upwards at one metre per second from a gate post.
+// For a camera following a player with a current gate, check ten gates starting with that gate.
+// Test only the first two ordinary gates in that stretch, even if one is too far away.
+// While time advances, light both posts if the gate centre is less than 525 metres away and
+// either the centre or the second post is ahead of a line ten centimetres behind the camera.
+// The truck need not touch the gate.
 void SpawnFireAt(const ValVec3* pos) {
     RVec3 velocity(0.0f, 1.0f, 0.0f);
     EmitParticles(gZoneGateFire, pos, &velocity);
@@ -512,14 +533,14 @@ void GroundFireStrings(RingFireMan* m) {
 // Unused ring fire cleanup. Would destroy the particle emitter if a ring manager existed.
 RingFireMan::~RingFireMan(void) { DestroyParticleSystem(emitter); }
 
-// Makes all 4 rings inactive.
+// Unused: would put out all four ground fires.
 void RingFireMan::Reset(void) {
     for (int i = 0; i < 4; i++) {
         rings[i].active = 0;
     }
 }
 
-// Ticks each active ring by the world frame time.
+// Unused: would advance each burning patch by the time since the previous frame.
 void RingFireMan::Update(void) {
     f32 dt = GetWorldFrameTime();
     for (int i = 0; i < 4; i++) {
@@ -529,8 +550,8 @@ void RingFireMan::Update(void) {
     }
 }
 
-// Takes a free ring and snaps it to the ground at the point with the two edges; returns its number after adding it to
-// the ring slots, or -1 when none is free or it will not snap.
+// Unused: would fit a new fire patch to the ground, start its lifetime and ask for a scorch mark.
+// Return the patch number on success or minus one if all four are in use or the fit fails.
 int RingFireMan::Add(const ValVec3* p, const ValVec3* e1, const ValVec3* e2, s16 hint, f32 life) {
     int idx;
     FireRing* ring = FindFree();
@@ -544,13 +565,14 @@ int RingFireMan::Add(const ValVec3* p, const ValVec3* e1, const ValVec3* e2, s16
     return idx;
 }
 
-// Unused ring fire path. Releases the slot and clears the ring's active flag. The managers are never created.
+// Unused: would put out the fire and start fading its scorch mark.
 void RingFireMan::Remove(int ring_index) {
     gRingSlots->Remove(ring_index);
     rings[ring_index].active = 0;
 }
 
-// Snaps the ring to the new point and edges; when that works, replaces its entry in the ring slots.
+// Unused: if the new patch fit the ground, the fire would move, its old scorch mark would
+// start fading and the game would request a new mark.
 void RingFireMan::Move(int ring_index, const ValVec3* pos, const ValVec3* e1, const ValVec3* e2, s16 hint) {
     FireRing* ring = &rings[ring_index];
     if (Snap(ring, pos, e1, e2, &hint)) {
@@ -559,9 +581,10 @@ void RingFireMan::Move(int ring_index, const ValVec3* pos, const ValVec3* e1, co
     }
 }
 
-// Drops the point and the two points pos + d1 and pos + d2 onto the ground (using the hint); returns 0 if any of them
-// cannot be dropped or either edge has no length. Otherwise the ring takes the point as its patch center and the
-// longer edge as e1 and the shorter as e2, and it returns 1.
+// Unused: would fit the centre and both edge tips to the ground. A missed ground check
+// or a nearly zero length from the fitted centre to either tip would fail the fit.
+// On success the patch would keep the fitted centre and both directions with their lengths,
+// longer first. Equal lengths put the second direction first.
 int RingFireMan::Snap(FireRing* ring, const ValVec3* pos, const ValVec3* d1, const ValVec3* d2, s16* hint) {
     ValVec3 p = *pos;
     ValVec3 first_end;
@@ -597,8 +620,9 @@ int RingFireMan::Snap(FireRing* ring, const ValVec3* pos, const ValVec3* d1, con
     return 1;
 }
 
-// Removes the ring when its life is shorter than dt; otherwise shortens the life and emits a fire particle and large
-// smoke puff at a random point of the ring's patch (a and b within the unit circle on its two edges), 0.125 up.
+// Unused: would put out the fire if the frame lasted longer than the time left.
+// Otherwise it would subtract the frame time and send flame and a large puff of smoke
+// from a random point 12.5 centimetres above the patch, even if the time just reached zero.
 void RingFireMan::Tick(FireRing* ring, f32 dt) {
     if (dt > ring->life) {
         Remove(ring - rings);
@@ -617,7 +641,7 @@ void RingFireMan::Tick(FireRing* ring, f32 dt) {
     SpawnLargeFireSmoke(&emit_pos, &velocity);
 }
 
-// The first inactive ring of the 4, or NULL.
+// Unused: would return the first of four patches not burning, or no patch if all four were burning.
 FireRing* RingFireMan::FindFree(void) {
     for (int i = 0; i < 4; i++) {
         if (!rings[i].active) {
@@ -627,8 +651,8 @@ FireRing* RingFireMan::FindFree(void) {
     return 0;
 }
 
-// Reads each effect car's "arm" and "spread" from its "engine" node (has 0 without one), starts each engine fire off,
-// then makes the "engine fire" emitter and loads expseq.val (InitializeFireSystems makes the manager).
+// Start with all engine fires out. Read the flame position and spread for trucks with engine
+// settings. Create the effect and try to load an explosion sequence. The US table has no sequence.
 EngineFireMan::EngineFireMan(void) {
     int n = GetEfxCarCount();
     cars = new ("EngineFireMan tab") EngineEntry[n];
@@ -669,7 +693,7 @@ void EngineFireMan::Reset(void) {
     }
 }
 
-// Emits for each car whose engine fire is on.
+// Runs but does nothing: no US event turns on an engine fire to emit particles.
 void EngineFireMan::Update(void) {
     for (int i = 0; i < GetEfxCarCount(); i++) {
         if (cars[i].on) {
@@ -678,8 +702,8 @@ void EngineFireMan::Update(void) {
     }
 }
 
-// Plays each started car's sequence (loaded from expseq.val) at its engine position, its age from its start time; a
-// sequence that is finished clears the start time (-1).
+// Runs but does nothing: no engine fire records a positive start time. If one did, the game
+// would need an explosion sequence to play at the engine until the sequence finished.
 void EngineFireMan::Draw(void) {
     f32 now = GetWorldTime();
     ValVec3 emit_pos;
@@ -695,7 +719,8 @@ void EngineFireMan::Draw(void) {
     }
 }
 
-// Turns car_index's engine fire on or off; turning it on notes the start time Draw plays its expseq.val sequence from.
+// Runs but does nothing: US events keep the fire off. Switching it on would record the start
+// time and calculate the engine position.
 void EngineFireMan::Set(int car_index, u8 on) {
     if (on != cars[car_index].on) {
         if (on) {
@@ -709,8 +734,7 @@ void EngineFireMan::Set(int car_index, u8 on) {
     }
 }
 
-// Emits a fire particle at the car's engine position (moved by a random amount within the engine's spread) with the
-// car's velocity.
+// Unused: would send a flame from a random point within the engine's spread with the truck's velocity.
 void EngineFireMan::Emit(EngineEntry* engine) {
     const EfxCar* car = GetEfxCar(engine - cars);
     ValVec3 emit_pos;
@@ -758,7 +782,7 @@ void EngineFireMan::CreateEmitter(void) {
     emitter = CreateParticleSystem(&particles, "engine fire", gFireTextureName);
 }
 
-// Marks the 4 slots unused and forgets the texture.
+// Unused: would clear all four scorch marks and release their texture.
 RingSlots::~RingSlots(void) {
     for (int i = 0; i < 4; i++) {
         slots[i].state = 0;
@@ -767,9 +791,10 @@ RingSlots::~RingSlots(void) {
     tex = -1;
 }
 
-// Takes a slot for the id (FindSlot: an unused one, else the one fading out the longest), fading in from alpha 0,
-// with the four corners of the ring's patch dropped onto the ground (0.03 above it; a corner that does not snap is
-// kept anyway).
+// Unused: would start a transparent scorch mark for the fire, using the first free place or
+// replacing the mark that had been fading out longest. Without either, no mark would be added.
+// Each corner would be raised three centimetres after trying to fit it to the ground,
+// even if the ground check failed.
 void RingSlots::Add(int id, const ValVec3* p, const ValVec3* e1, const ValVec3* e2, s16 hint) {
     int idx;
     if (FindSlot(&idx)) {
@@ -794,7 +819,7 @@ void RingSlots::Add(int id, const ValVec3* p, const ValVec3* e1, const ValVec3* 
     }
 }
 
-// Marks the id's slot as fading out and notes the time.
+// Unused: would detach the mark from the fire and record when the fade started.
 void RingSlots::Remove(int id) {
     RingSlot* slot = Find(id);
     slot->id = -1;
@@ -802,7 +827,7 @@ void RingSlots::Remove(int id) {
     slot->time = GetWorldTime();
 }
 
-// Marks the 4 slots unused.
+// Unused: would clear the four scorch marks.
 void RingSlots::Reset(void) {
     for (int i = 0; i < 4; i++) {
         slots[i].id = -1;
@@ -811,8 +836,9 @@ void RingSlots::Reset(void) {
     }
 }
 
-// A fading in slot's alpha rises by dt / 4 (to 1); a fading out one's falls by dt / 4 and the slot is freed once it
-// would show nothing.
+// Unused: a new mark would gain a quarter of full opacity per second. A detached mark would lose
+// as much per second. It could be replaced while fading and would become free when its opacity
+// rounded down to zero on the scale from 0 to 255.
 void RingSlots::Update(void) {
     f32 dt = GetWorldFrameTime();
     for (int i = 0; i < 4; i++) {
@@ -828,7 +854,7 @@ void RingSlots::Update(void) {
     }
 }
 
-// Draws each used slot's quad.
+// Unused: would draw each visible scorch mark as a four-sided patch.
 void RingSlots::Draw(void) {
     BeginTexturedDrawWorld(tex);
     if (BeginStripDraw(20)) {
@@ -842,7 +868,7 @@ void RingSlots::Draw(void) {
     EndTexturedDraw();
 }
 
-// Gives the first unused slot, else the one that has been fading out the longest; returns whether there was one.
+// Unused: would find the first free place or the oldest fade-out and report whether either existed.
 int RingSlots::FindSlot(int* out) {
     int best = -1;
     int found = 0;
@@ -862,7 +888,7 @@ int RingSlots::FindSlot(int* out) {
     return found;
 }
 
-// The slot holding the id, or NULL.
+// Unused: would return the first mark with the requested fire number, or no match.
 RingSlot* RingSlots::Find(int id) {
     for (int i = 0; i < 4; i++) {
         if (id == slots[i].id) {
@@ -872,7 +898,7 @@ RingSlot* RingSlots::Find(int id) {
     return 0;
 }
 
-// Adds the slot's four corners as a strip with its alpha (alpha * 255, cut down; nothing when that is 0).
+// Unused: would draw four corners in black at the current opacity, skipping fully transparent marks.
 void RingSlots::DrawSlot(int slot_index) {
     RingSlot* slot = &slots[slot_index];
     int a = (int)(255.0f * slot->alpha);
@@ -886,7 +912,7 @@ void RingSlots::DrawSlot(int slot_index) {
     }
 }
 
-// Frees each ring and clears the count.
+// Unused: would release each burning ring and clear the ring count.
 BigRingMan::~BigRingMan(void) {
     for (int i = 0; i < count; i++) {
         Free(&rings[i]);
@@ -894,10 +920,11 @@ BigRingMan::~BigRingMan(void) {
     count = 0;
 }
 
-// Does nothing.
+// Unused: resetting the burning rings would do nothing.
 void BigRingMan::Reset(void) {}
 
-// Ticks each ring with the world time.
+// Unused: each update would advance the burning rings by one step. How often the rings
+// give off flames would depend on the number of updates, regardless of elapsed time.
 void BigRingMan::Update(void) {
     f32 now = GetWorldTime();
     for (int i = 0; i < count; i++) {
@@ -905,7 +932,7 @@ void BigRingMan::Update(void) {
     }
 }
 
-// Adds a big ring (more than 2 is fatal, "exceeded ring fire limit").
+// Unused: would add a burning ring. Trying to add a third would stop the game.
 void BigRingMan::Spawn(const ValMatrix* frame, f32 radius) {
     if (count >= 2) {
         GamePanic("fire: exceeded ring fire limit");
@@ -914,8 +941,9 @@ void BigRingMan::Spawn(const ValMatrix* frame, f32 radius) {
     count++;
 }
 
-// Creates the ring's "ring fire" particle system and its corner points: min(4 * radius, 12) points (at least 1), each
-// radius out along the frame's y axis turned by i * 360 / n degrees about the frame's z axis.
+// Unused: would prepare the fire and place equally spaced points around the ring, starting
+// along its local upward axis. The point count is four times the radius, rounded down
+// and limited to the range from one to twelve.
 void BigRingMan::Make(BigRing* ring, const ValMatrix* frame, f32 radius) {
     PartParams particles;
     Mat3 rot;
@@ -955,14 +983,14 @@ void BigRingMan::Make(BigRing* ring, const ValMatrix* frame, f32 radius) {
     ring->t = 0.0f;
 }
 
-// Destroys the ring's particle system.
+// Unused: would release the ring's particle effect.
 void BigRingMan::Free(BigRing* ring) {
     DestroyParticleSystem(ring->emitter);
     ring->emitter = 0;
 }
 
-// Raises t by 0.25 a call; once it has reached 1 (the 5th call, then every 4th), for each side of the ring emits
-// particles and small fire smoke at a random point along it and lowers t by 0.75.
+// Unused: on the fifth update and every fourth update after that, each side of the ring
+// would emit flame and a small puff of smoke at a random point along that side.
 void BigRingMan::Tick(BigRing* ring, f32 now) {
     if (ring->t > 1.0f - FLT_EPSILON) {
         RVec3 velocity(0.0f, 0.0f, 0.0f);
@@ -981,7 +1009,7 @@ void BigRingMan::Tick(BigRing* ring, f32 now) {
     }
 }
 
-// Forgets the car and the ring (-1) and puts the saved pose back to the identity and the offset to 0.
+// Unused: would forget the truck and patch and clear the saved position, orientation and offset.
 void GroundFire::Reset(void) {
     m.Identity();
     off = ValV3(0.0f, 0.0f, 0.0f);
@@ -989,8 +1017,8 @@ void GroundFire::Reset(void) {
     ring = -1;
 }
 
-// While there is a ring: when it is still active and the car has moved or turned (Moved) the ring is refreshed to the
-// car; when it has gone out the ring is forgotten.
+// Unused: would try to move a burning patch to follow a truck that moved or turned far enough.
+// Once the fire went out, the game would forget the patch.
 void GroundFire::Update(void) {
     if (ring != -1) {
         if (gRingFireMan->rings[ring].active) {
@@ -1004,8 +1032,8 @@ void GroundFire::Update(void) {
     }
 }
 
-// Turned on with no ring: starts a ring under the car. Turned off for the car that has the ring: removes the ring (if
-// still active) and forgets it.
+// Unused: would start a fire under the truck if no patch was assigned.
+// A request to stop that truck's fire would put out any remaining flame and forget the patch.
 void GroundFire::Toggle(int car_index, int on) {
     if (on && ring == -1) {
         Start(car_index);
@@ -1017,19 +1045,19 @@ void GroundFire::Toggle(int car_index, int on) {
     }
 }
 
-// The car turned more than 15 degrees from axis a.
+// Unused: would test for a turn of more than about 15 degrees between two directions.
 static inline int Turned(const ValVec3* a, const ValVec3* b) { return PSVECDotProduct(a, b) < 0.9659f; }
 
-// Whether the car is more than 0.25 (squared distance) from the saved position or turned more than 15 degrees from
-// the saved x axis.
+// Unused: would test whether the truck had moved over half a metre or its sideways axis had
+// turned more than about 15 degrees since the last placement attempt.
 int GroundFire::Moved(const EfxCar* c) {
     f32 lim = 0.25f;
     int moved = PSVECSquareDistance(&m.pos, &c->m.pos) > lim || Turned(&m.rot.x, &c->m.rot.x);
     return moved;
 }
 
-// Gives the ring's patch under the saved pose: the center is the saved offset turned by the pose and added to its
-// position, e1 is 0.4 along the pose's x axis and e2 0.75 along its z axis.
+// Unused: would place the patch centre at the saved corner of the truck and extend the patch
+// 0.4 metres to either side and 0.75 metres forward and back.
 void GroundFire::Corners(ValVec3* center, ValVec3* e1, ValVec3* e2) {
     const Mat3& rows = m.rot;
     MulVecM(center, &off, &rows);
@@ -1038,8 +1066,9 @@ void GroundFire::Corners(ValVec3* center, ValVec3* e1, ValVec3* e2) {
     ScaleVector(e2, rows.z, 0.75f);
 }
 
-// Saves the car's pose and the corner of its second level model's box as the offset, then adds a ring fire with a
-// life of 20 for that patch (ring is -1 when no ring fire is free or it will not snap).
+// Unused: would save the truck's position and direction and a corner of the box around its
+// second level of model detail. The game would request a 20-second fire at that corner.
+// A full list or a failed fit to the ground would leave no patch.
 void GroundFire::Start(int idx) {
     f32 box[6];
     const EfxCar* c = GetEfxCar(idx);
@@ -1063,7 +1092,7 @@ void GroundFire::Start(int idx) {
     ring = gRingFireMan->Add(&center, &e1, &e2, c->hint, 20.0f);
 }
 
-// Saves the car's pose again and moves the ring to the new patch.
+// Unused: would save the current truck pose and try to move the burning patch to match.
 void GroundFire::Refresh(const EfxCar* c) {
     ValVec3 center;
     ValVec3 e1;
@@ -1082,8 +1111,8 @@ void GroundFire::Refresh(const EfxCar* c) {
     gRingFireMan->Move(ring, &center, &e1, &e2, c->hint);
 }
 
-// Resets, creates the "boost fire" particle system (500 particles living 0.5 s) and hooks up the boost events
-// (kPhysMsgBoostFire turns the boost on; kPhysMsgJumpBoost keeps the flame lit for 1 s).
+// Clear wheel flame requests, prepare up to 500 particles lasting up to half a second each
+// and listen for boost and Turbo Jump requests.
 BoostFireMan::BoostFireMan(void) {
     Reset();
     PartParams particles;
@@ -1123,13 +1152,14 @@ BoostFireMan::~BoostFireMan(void) {
     DestroyParticleSystem(emitter);
 }
 
-// Keeps the car's boost flame lit for 1 s.
+// Give a Turbo Jump one second of wheel flame time. Damage cancels the timer. Distance
+// can prevent new flames without stopping the countdown.
 void BoostFireMan::KeepLit(int car_index) { Entry(car_index)->linger = 1.0f; }
 
-// Turns the car's boost on.
+// Request wheel flames for the next update. This does not start a boost.
 void BoostFireMan::SetActive(int car_index) { Entry(car_index)->active = 1; }
 
-// Turns every car's boost off and sets linger to -1.
+// Cancel every truck's wheel flame request and mark its Turbo Jump flame timer inactive.
 void BoostFireMan::Reset(void) {
     for (int i = 0; i < kRaceCarSlots; i++) {
         entries[i].linger = -1.0f;
@@ -1137,9 +1167,12 @@ void BoostFireMan::Reset(void) {
     }
 }
 
-// Damage magnitude above FLT_EPSILON clears the flame request and linger. While either is active, emit at both
-// boost points in one to four steps only if the view-scaled squared distance is below 40000.
-// Even when too far to emit, clear the request and subtract dt from linger.
+// Damage beyond rounding error cancels both wheel flame requests. With a request or Turbo Jump
+// time left, scale each camera's distance by the tangent of half its viewing angle. If a camera
+// hides the truck being checked because it follows that truck, include its distance and stop looking.
+// If the shortest distance checked is under 200 scaled metres, send flames from both rear wheels
+// at one to four points along the truck's path. Even out of range, clear the current request and
+// subtract the frame time from the timer.
 void BoostFireMan::Update(int car_index, const EfxCar* car, f32 dt, f32 dist) {
     BoostEntry* boost_entry = Entry(car_index);
     if (!((f32)__fabs(car->damage) <= FLT_EPSILON)) {
@@ -1171,7 +1204,7 @@ void BoostFireMan::Update(int car_index, const EfxCar* car, f32 dt, f32 dist) {
     }
 }
 
-// Puts the car's two boost points at its wheels 2 and 3 in the world, raised 0.5 (BoostFireMan::Update calls it).
+// Start the flames half a metre above the rear wheel positions in the world.
 void BoostFireMan::Calc(int car_index, const EfxCar* car) {
     BoostEntry* boost_entry = Entry(car_index);
     GetEffectInfo(car_index);
@@ -1183,8 +1216,8 @@ void BoostFireMan::Calc(int car_index, const EfxCar* car) {
     boost_entry->pts[1].y += 0.5f;
 }
 
-// Loads the textures and takes each car's exhaust torch size from its "engine" effect node (exhaust_torch_size,
-// default 1); then resets.
+// Load the flame pictures, read each truck's exhaust flame size from its engine settings
+// and clear all flames. All 38 explicit sizes are three. A missing size or engine section gives one.
 ExhaustTorchMan::ExhaustTorchMan(void) {
     Load();
     int n = GetEfxCarCount();
@@ -1210,8 +1243,8 @@ void ExhaustTorchMan::Reset(void) {
     count = 0;
 }
 
-// When any torch is on, draws the edges (with the edge texture) and then the faces (face texture) of every on torch,
-// one for each of its car's exhausts.
+// For each truck with a backfire, draw a camera-facing edge at every exhaust.
+// Then draw the crossed flame pictures at all those exhausts.
 void ExhaustTorchMan::Draw(void) {
     if (count >= 1) {
         int total = 0;
@@ -1244,9 +1277,10 @@ inline void ExhaustTorchMan::TransformTorchPart(int car_index, const ValMatrix* 
     Mat3Mul(&entries[car_index].pose.rot, &part->rot, &car->m.rot);
 }
 
-// With an exhaust frame: puts the torch at it (in world space), with a length of 0.1625 times the car's size (its
-// engine node's exhaust_torch_size, default 1), randomly changed by up to 35 percent, and a random frame of 16; turns
-// it on when it was off. Without one it turns an on torch off.
+// Place the flame at the selected exhaust and light it if necessary. Choose one of 16 pictures.
+// The crossed pictures extend 0.325 metres times the exhaust size setting, varied by up to 35 percent
+// either way. The game stores half that length. The setting defaults to one.
+// Without a selected exhaust, put out the flame.
 void ExhaustTorchMan::Set(int car_index, const ValMatrix* part) {
     TorchEntry* torch_entry = &entries[car_index];
     if (part) {
@@ -1272,9 +1306,10 @@ void ExhaustTorchMan::CellUV(int idx, f32* u0, f32* u1, f32* v0, f32* v1) {
     *v1 = *v0 - cell;
 }
 
-// Loads the backfire face and edge textures and sets the grid (the square root of 16 = 4), the shift (log2 of the
-// grid), the cell size (1 / grid) and unk1F4 (16 - 2 * shift). The exact square root or log2 failing would panic
-// (never, with 16). unk1F4 is only written.
+// Load the flame face and edge pictures. Each texture has 16 frames in four rows of four.
+// Each frame spans a quarter of the texture in each direction. Dividing the frame number by
+// four and dropping the remainder gives the row. The grid checks require a square frame count
+// and a power of two across, both satisfied here. An invalid grid would stop the game.
 void ExhaustTorchMan::Load(void) {
     faceTex = LoadTextureByName(gBackfireFaceTexture, 0);
     edgeTex = LoadTextureByName(gBackfireEdgeTexture, 0);
@@ -1373,7 +1408,7 @@ void ExhaustTorchMan::DrawFaces(void) {
     }
 }
 
-// Makes the exhaust torch manager, hooks up the backfire events (type 4) and resets.
+// Prepare the exhaust flames, listen for backfire requests and reset every truck's burst.
 BackfireMan::BackfireMan(void) {
     torch = new ("ExhaustTorchMan") ExhaustTorchMan;
     RegisterEventHandler(HandleBackfireEvent, kPhysMsgBackfire);
@@ -1386,7 +1421,7 @@ BackfireMan::~BackfireMan(void) {
     delete torch;
 }
 
-// Each car's state becomes 1 when it has exhausts, else 0; clears its exhaust frame; resets the torch manager.
+// Clear all flames and exhaust selections. Trucks with exhausts become ready for another burst.
 void BackfireMan::Reset(void) {
     for (int i = 0; i < GetEfxCarCount(); i++) {
         if (GetEffectInfo(i)->n > 0) {
@@ -1402,10 +1437,12 @@ void BackfireMan::Reset(void) {
 // Draws the exhaust torches.
 void BackfireMan::Draw(void) { torch->Draw(); }
 
-// BackfireMan::Event starts a burst here when the low four state bits equal 1.
-// A negative mode picks a random exhaust order slot. Other modes select an exhaust by index.
+// Start a burst when the truck is ready. Choose a starting step at random from the beginning of
+// the eight-step order. There are as many possible starting steps as exhausts on the truck.
+// A normal burst lasts between half a second and one second.
+// Unused: a request for a specific exhaust would start a shorter burst of 0.05 to 0.1 seconds.
 inline void BackfireMan::Fire(int car, const BackfireEvt* ev) {
-    // Only a car in state 1 starts a backfire.
+    // Ignore trucks with no exhausts, hidden trucks and bursts already in progress.
     u32 st = entries[car].state & 0xF;
     if (st == 1) {
     } else if (st != 1) {
@@ -1431,8 +1468,9 @@ inline void BackfireMan::Fire(int car, const BackfireEvt* ev) {
     }
 }
 
-// Fires the backfire for the event's car, when that is a valid car number (Fire also returns unless the car's state
-// is 1). Its only sender, carbody's FillBackfire, always sends mode -1 and x 1.0f, so state 0x12 never happens.
+// Check the truck number before requesting a burst. A truck requests one while using boost or
+// with more than 0.01 seconds of boost left. If the throttle drops more than 0.2 below its smoothed
+// level, there is about a three in ten chance of a request. Both use a random start in the exhaust order.
 void BackfireMan::Event(const BackfireEvt* ev) {
     if (ev->Car() < 0) {
         return;
@@ -1445,11 +1483,12 @@ void BackfireMan::Event(const BackfireEvt* ev) {
     Fire(car, ev);
 }
 
-// Off: a car whose state is not 0 goes to state 3; its exhaust frame is cleared. On: state 3 goes back to 1; in state
-// 2 time_left counts down by the world frame time and below 0 the car goes back to state 1, else (when not marked
-// 0x10, which never happens: see Event) there is a 1 in 40 chance to step order_index to the next of the 8 entries
-// of the frame order (the exhaust is that entry mod the exhaust count). Then the torch is set to the car's exhaust
-// frame.
+// A camera that hides the truck it follows cancels that truck's burst. When the truck reappears,
+// it can fire again if it has exhausts. Subtract the frame time and end a burst when the time
+// left drops below zero. Until then a normal burst has about one chance in 40 per update to
+// advance in the eight-step exhaust order. After the eighth step, return to the first.
+// Count pipes from zero and wrap back to zero after the last pipe on this truck.
+// Update the flame from the selected exhaust. Drawing still uses every exhaust on that truck.
 void BackfireMan::Tick(int car_index, int on) {
     BackfireEntry* backfire_entry = &entries[car_index];
     if (!on) {
@@ -1490,7 +1529,7 @@ TorchFireMan::~TorchFireMan(void) {
 // Empties the torch list.
 void TorchFireMan::Reset(void) { count = 0; }
 
-// For each torch that is on, spawns small fire smoke and a fire particle at its position.
+// Runs but does nothing: the US game has no torch obstacles to emit flame and smoke.
 void TorchFireMan::Update(void) {
     ValVec3 velocity;
     velocity.x = 0.0f;
@@ -1505,7 +1544,7 @@ void TorchFireMan::Update(void) {
     }
 }
 
-// Stores the torch, replacing the one with the same key if there is one.
+// Unused: would add a torch or update the existing torch for the same obstacle.
 void TorchFireMan::Add(const TorchFire* ev) {
     for (int i = 0; i < count; i++) {
         if (ev->key == entries[i].key) {
@@ -1558,16 +1597,16 @@ int HandleJumpBoostFireEvent(const void* ev) {
     return 4;
 }
 
-// Turns the boost on for the car in the event. Returns 4.
+// Request wheel flames for the truck and report the four bytes used by the request.
 int HandleBoostFireEvent(const void* ev) {
     gBoostFireManager->SetActive(*(const int*)ev);
     return 4;
 }
 
-// Unless the world frame time is (nearly) 0, for each car entry: the engine fire is on when the entry is active and
-// the car's damage state is 11 (wrecked with an engine fire; cardmg.cpp picks 10, 11 or 12 at random once damage
-// passes 1.0), the backfire manager is ticked with the active flag, the ground fire for damage state 12 is skipped
-// (never made), and the boost fire is updated with the entry's distance.
+// Skip truck fire updates while world time stands still. Otherwise a camera that hides the
+// truck it follows cuts off that truck's backfire. Wheel flames depend on distance and damage.
+// The engine fire check always leaves the fire off because US events lack burning wrecks.
+// Unused: a different kind of wreck would need a ground fire effect that race setup never creates.
 void UpdateFireCarEffects(const EfxEntry* car_entry, int n) {
     f32 dt = GetWorldFrameTime();
     if (FAbs(dt) <= FLT_EPSILON) {
@@ -1588,7 +1627,8 @@ void UpdateFireCarEffects(const EfxEntry* car_entry, int n) {
     }
 }
 
-// Adds the torch in the event to the torch fire manager. Returns the event's size.
+// Unused: would pass the obstacle's torch position and lighting state to the fire effect
+// and return the size of the message.
 int HandleFireEvent(const void* ev) {
     gTorchFireManager->Add((const TorchFire*)ev);
     return sizeof(TorchFire);

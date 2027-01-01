@@ -1,6 +1,6 @@
 #ifndef GAME_RES_H
 #define GAME_RES_H
-// res.cpp's functions that other files call, as it defines them.
+// Archive loading, file requests and streaming for menus and races.
 #include "game/common.h"
 
 class AsyncResource;
@@ -8,7 +8,7 @@ class AsyncResource;
 struct ResEntry;
 class ResourceSet;
 
-// res.cpp's functions, as it defines them.
+// Video setup reserves pairs of buffers for animation files. The US game leaves them empty.
 
 struct StreamBuf;
 

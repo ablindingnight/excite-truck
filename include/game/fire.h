@@ -1,6 +1,6 @@
 #ifndef GAME_FIRE_H
 #define GAME_FIRE_H
-// Fire effects (fire.cpp): its functions, as it defines them.
+// Wheel flames, exhaust backfires and fire on Gate Challenge posts.
 #include "game/common.h"
 
 void InitFireModule(void);
