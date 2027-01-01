@@ -1,16 +1,17 @@
-// The round map on the racing display. Each player gets a separate map when trackmap.val is present.
-// Without it, the first player's display can draw a progress bar instead.
+// The round map on the racing display. Each player gets a separate map. Every playable course has trackmap.val.
+// Unused: without that file, only the first player's display would show a progress bar instead.
 // 1. At setup draw the racing lines from above into a 256 by 256 pixel texture. Draw all lines
 //    with the first line texture, then again with the second, preserving the first pass's opacity.
 //    Reuse the result as the truck moves. OnTrackMapFrame runs but does nothing.
-// 2. Center the disc on the viewed truck. Turn it with the camera, reversing the heading when
-//    looking back and flipping the horizontal axis in Mirror Mode. The radius grows with ground
-//    speed from 250 world units at 50 mph to 350 at 140 mph. The outer half fades to the rim.
+// 2. Center the disc on the viewed truck. Turn it with the camera and flip the horizontal axis in Mirror Mode.
+//    The radius grows with ground speed from 250 world units at 50 mph to 350 at 140 mph. The outer half fades
+//    to the rim. Unused: looking back would reverse the heading, but neither look-back control has a button.
 // 3. Other trucks shrink toward the edge and disappear there. Ring Challenge pins its ring marker to
 //    the edge if it would lie outside. Draw the viewed truck in the center, then the start/finish
 //    marker if inside the disc, fading it toward the edge.
 // Excite Race, Versus, Tutorial and the Gate and Ring events request the map. Crush does not, though
-// setup may still build it. The crash camera skips it and replay uses a separate display.
+// setup still builds it. The map disappears during the crash orbit and for a human-controlled truck wrecked
+// while racing in Versus. Replay uses a separate display.
 // Talks to: racing, ringchal, ilresmgr, sfline, idealline, mrender, texture, gart and world.
 #include "game/cammgr.h"
 #include "game/mem.h"

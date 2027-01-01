@@ -1,9 +1,8 @@
 // Keeps four player profiles, their names and truck colours, and remembers which profile is current.
 // Choosing a profile switches to its paint choices and tells the other game systems about the change.
-// After the player accepts a new name for an empty profile, clear everything kept for that profile,
-// then store the name. Erasing a profile clears its career progress, awards, statistics, sound settings
-// and paint choices, and shows the empty profile label in the menu. The old name stays in memory until
-// replaced or reset.
+// After the player accepts a name for an empty profile, the game resets that profile's progress and settings,
+// then stores the name. Erasing a profile clears its career progress, awards, statistics, sound settings and
+// paint choices. The menu shows (Empty). The old name stays in memory until replaced or reset.
 // Unused: a changed mark would pick a menu icon that is never shown. Naming a profile or recording new
 // results sets the mark, and preparing a save clears it before the file is written.
 // Loading the profile section selects the saved profile. If loading fails and any expected section

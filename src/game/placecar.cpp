@@ -3,13 +3,13 @@
 // 1. InitCarStart (CarBody::ResetBody) asks first: a tutorial lesson's place_<car> (tutorial.cpp), or the mode's own
 //    start (all 6 Challenge events): Gate (Zone, zone.cpp) 60 m before the end of racing line 0 at 10 mph; Ring the
 //    event's start_pos_0 put on racing line 0, at rest; Crush a spawn point each, at rest, facing the world origin.
-// 2. Else the grid (Excite Race, Versus; a tutorial's lesson list, which then holds the trucks at rest 999 m up), in
-//    start order (deity.cpp: computer trucks fastest first, then players): two columns 5 m either side of each truck's
-//    racing line, two a row, rows 10.2 m apart, the first 3.1 m behind a point 100 m before racing line 0's end. Each
-//    rolls at the AI's pit speed (rolling-start speed): the event's ai pit_speed (30 mph in tutorials), else 20 mph.
-// 3. Respawns use the placers: deity.cpp's line spot (PlaceCarAtLinePos; 25 ft up, 60 mph), Ring's next teleport once
-//    triggered (PlaceCarAtTeleport), Crush's crash respawn (PlaceCarOnGround, or a launch). All but the last go through
-//    DeityCar::Teleport, which marks placement_time: the AI driver then drives a human's truck for 0.4 s (playcar.cpp).
+// 2. Otherwise Excite Race, Versus and the Tutorial lesson list use the grid. The list then holds the trucks
+//    still at heights of 999 m for the first and 1019 m for the second, if present. Computer trucks start in
+//    qualifying order, fastest first, then players. Two per row, 5 m either side of each truck's racing line.
+//    Rows are about 10.2 m apart, starting 103.1 m before racing line 0's last numbered point. Trucks roll at
+//    the event's AI pit speed (30 mph in Tutorial, default 20 mph).
+// 3. Respawns on the racing line or at a Ring circle (25 ft up, 60 mph) make the computer drive a player's truck
+//    for 0.4 s. Ring takes the circle after the active one, or the last again. Crush places or launches it directly.
 // Runs but does nothing: start slots (start modes 0, 4), only in kPhysModeLongIntro (0): start-up and RunRace's 0x1200
 // resets, each replaced by another reset or the race's end before a tick. Unused: start modes 2 (Zone starts itself), 3
 // (kPhysModePlayerDrives never entered), frozen (never set), option flag 1 (RunSoloRace, unused), remote/extra/trailer.

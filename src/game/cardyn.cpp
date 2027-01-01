@@ -1,19 +1,19 @@
-// IntegrateCarDynamics moves every truck (carbody.cpp) in all modes and replays. Each unpaused tick (1/59.94 s),
-// PostUpdateAllCars runs it once per truck, on a copy of its rows (masslist.h; names inferred). A run covers 0.0192 s
-// in 12 substeps of 1.6 ms, so trucks move 15% further per tick than speed times tick; a truck stopped on the brake,
-// throttle under 0.1, for 2 s is frozen. Substeps: (1) gravity and the last substep's forces move the body; (2) drag, c
-// times speed squared, against the motion; (3) the clutch, up to 900 N m, ties engine spin to wheel spin x gear ratio
-// (torque_balance: rear share, 0.75 on AI trucks); (4) brakes, and a coupling evening the two rear spins; (5) each
-// wheel's spring, damper and sway bar; (6) ground: the normal force grows with the tyre's depth under the ground plane
-// (from the last run, raised by object hits); the tyre force grows with slip (sliding over rolling speed, smoothed) up
-// to friction times load, easing to 0.83 of it in a big slide. A wheel (50 lb) takes the ground force along body up and
-// pushes the body through its suspension; the rest acts on the body. Not here: gears and shifting (cargear.cpp), engine
-// torque (carelem.cpp); steering, pedals, boosts, Turbo Jump, air pitch and roll come from carbody.cpp (its top: turbo,
-// the star, Mammoth_E's refill; pitchInput + is nose down). Data: the truck's physics.val (carsetup.cpp). Each tick
-// StepCarBodies scales grip and slip by surface, sets lane w to collide_cm_height (30 in; no file sets it) minus
-// cm_height (-25 to -7 in), 0.94 to 1.4 m, 0 in a spinout, and copies w to c (lane x): never negative; the setup's air
-// drag acts once per setup. Units: SI, spins rad/s. Unused: bump damping (its suspension speed is made 0 or less:
-// rebound damps both ways), bump stops (no file sets bumpstop_rate: 0), the throttle lane. Talks to: masslist, carbody.
+// IntegrateCarDynamics moves trucks in all modes and replays. Each unpaused tick (1/59.94 s), PostUpdateAllCars
+// runs it per truck on a copy (masslist.h, names inferred). Twelve 1.6 ms steps span 0.0192 s, about 15% extra
+// travel at constant speed. After over 2 s below 0.5 m/s with throttle < 0.1 and brake > 0.9, it still runs but
+// discards the result until one of those three stops being true, an impulse hits or the truck resets. Gravity and
+// prior forces move the body each step. Drag opposes motion with c times speed squared. The clutch (up to 900 N m)
+// ties engine spin to wheel spin times gear ratio (torque_balance sets rear share, 75% for AI). Brakes and a coupling
+// that evens out rear wheel speeds act before springs, dampers and sway bars. Hits can shift or tilt the last tick's
+// ground planes. Tyre depth and damping set normal force (up to 500,000 N). Slip follows sliding speed over rolling
+// speed (at least 2 m/s), weighted by contact. Grip force peaks near friction times load and tends to 83% of it at
+// high slip. A 50 lb wheel takes force along the truck's up axis and pushes through its suspension. The rest acts on
+// the body. cargear.cpp handles shifts and ratios, carelem.cpp engine torque, carbody.cpp steering, pedals, air pitch
+// (positive nose down), roll, boosts and Turbo Jump. See carbody's top for the star and Mammoth_E's refill.
+// After each solve, StepCarBodies scales grip and slip by surface and replaces drag factor c with the height saved the
+// tick before: collision height minus mass centre height (30 in minus -25 to -7 in, 0.94 to 1.4 m), or 0 in a
+// spinout. So the setup's air_drag (physics.val) lasts one tick. SI units, spin in rad/s.
+// Unused: bump damping (rebound acts both ways), bump stops (zero rate), throttle here. Talks to: masslist, carbody.
 
 #include "game/common.h"
 #include "game/moduletag.h"

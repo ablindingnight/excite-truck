@@ -4,7 +4,7 @@
 // Widgets can push a temporary context above it. Art and text use the top context. Popping restores the previous
 // one and frees just the stack node. The owner keeps the context.
 // CombineUIContexts multiplies opacity, height scale, overall scale and rotation, but adds positions directly.
-// Stack nodes and heap contexts have separate 32-entry pools. Each pool goes away with its last allocation.
+// Stack nodes and heap contexts each have a pool of 32. Freeing the last object in a pool releases that pool.
 // Talks to: uidraw, window, widgets, uianime, gart, gtext, pool.
 #include "game/mem.h"
 #include "game/common.h"
