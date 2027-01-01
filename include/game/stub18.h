@@ -1,6 +1,6 @@
 #ifndef GAME_STUB18_H
 #define GAME_STUB18_H
-// Empty application lifecycle hooks from a stripped unit (stub18.cpp).
+// Two empty calls during game startup and one unused shutdown routine.
 #include "game/common.h"
 
 void OnAppInit(void);

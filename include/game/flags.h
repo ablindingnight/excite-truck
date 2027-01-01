@@ -1,6 +1,6 @@
 #ifndef GAME_FLAGS_H
 #define GAME_FLAGS_H
-// Global game flags (flags.cpp): its functions, as it defines them.
+// Startup clears the debug settings. The temporary master switch alone enables no individual option.
 #include "game/common.h"
 
 void FlagsInit(void);

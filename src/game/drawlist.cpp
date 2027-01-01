@@ -1,5 +1,9 @@
-// Drawable registry: Updatables that also draw; they register in a second list and get their draw
-// hooks called in order (or reverse order). Called by: carbody, carelem, cargear, phystask.
+// Sets up each truck's engine before its gearbox. The engine supplies the torque curve and redline
+// that the gearbox needs to work out when to shift.
+// Race setup lists the engine and gearbox managers in that order. Restarting the race or watching
+// a replay keeps the list. Removing a truck notifies the gearbox first, then the engine.
+// Neither takes any action on removal. Race cleanup takes both off the list, gearbox first.
+// Talks to: carbody, carelem, cargear, phystask, updlist.
 #include "game/carelem.h"
 #include "game/common.h"
 #include "game/updlist.h"
@@ -16,20 +20,20 @@ s32 gDrawListCount;
 
 #include "game/drawable.h"
 
-// Appends a car notification receiver to the 16-slot list without a capacity check. Initialization visits it in order.
+// Adds the engine or gearbox manager to the end of the list without checking the limit of 16 entries.
 Drawable::Drawable(void) { gDrawList[gDrawListCount++] = this; }
 
-// Pops and clears the last registration without searching for this object. Destruction must follow reverse order.
+// Clears the last entry without searching. Race cleanup removes entries in reverse order.
 Drawable::~Drawable(void) { gDrawList[--gDrawListCount] = 0; }
 
-// Sends the new car's index to each drawable in forward list order.
+// Passes the new truck's number to the engine first, then the gearbox.
 void NotifyCarInit(s32 car) {
     for (int i = 0; i < gDrawListCount; i++) {
         gDrawList[i]->OnCarInit(car);
     }
 }
 
-// Sends the destroyed car's index to each drawable in reverse list order.
+// Runs but does nothing: the gearbox and engine both ignore the departing truck's number.
 void NotifyCarDestroyed(s32 car) {
     for (int i = gDrawListCount - 1; i >= 0; i--) {
         gDrawList[i]->OnCarDestroyed(car);

@@ -1,6 +1,7 @@
-// AppInit in app.cpp calls OnAppInit during startup and OnAppMemCardCallbacksSet after installing the card callbacks.
-// AppShutdown calls OnAppShutdown between road sound and unlocks shutdown.
-// A stripped unit: 3 empty functions and its statics.
+// Runs but does nothing: startup reaches one empty step after setting up unlocks and a second after
+// the game ignores eight different requests to set up memory card menus and messages.
+// Unused: the title screen keeps the menus running, so the game never reaches the empty shutdown routine.
+// Talks to: app.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -11,11 +12,12 @@
 #include "game/stub18.h"
 
 
-// Does nothing between unlock initialization and road sound startup.
+// Runs but does nothing: follows unlock setup and precedes another empty step for road sounds.
 void OnAppInit(void) {}
 
-// Leaves the newly installed memory card callbacks unchanged.
+// Runs but does nothing: the game has just ignored eight requests to set up memory card menus and messages,
+// including the prompts to format a card and overwrite a save.
 void OnAppMemCardCallbacksSet(void) {}
 
-// Unused because the front end loops. Would do nothing between road sound and unlock shutdown.
+// Unused: this would do nothing between the empty road sound cleanup and the release of the unlock table.
 void OnAppShutdown(void) {}

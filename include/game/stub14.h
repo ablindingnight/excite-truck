@@ -1,6 +1,6 @@
 #ifndef GAME_STUB14_H
 #define GAME_STUB14_H
-// stub14.cpp's functions that other files use, as it defines them.
+// Unused: this routine would ignore the argument to -wmapgen.
 #include "game/common.h"
 
 void SetWMapGen(const char*);

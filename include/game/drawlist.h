@@ -1,6 +1,6 @@
 #ifndef GAME_DRAWLIST_H
 #define GAME_DRAWLIST_H
-// Drawable registry (drawlist.cpp): its functions, as it defines them.
+// Tells the engine and gearbox when the game adds or removes a truck.
 #include "game/common.h"
 
 void NotifyCarInit(s32 car);
