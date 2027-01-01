@@ -1,5 +1,6 @@
-// A one-function unit: forwards to qsort.
-// The function is SortArray. Called from: aiobst, multievt, unlocks, xlobj.
+// Sorts lists in place using the order each part of the game requests.
+// For example, the unlock schedule puts lower point requirements first and keeps tied entries in the order read.
+// Talks to: aiobst, multievt, unlocks, xlobj.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/sortwrap.h"

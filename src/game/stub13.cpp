@@ -1,14 +1,17 @@
-// precip.cpp uses the DropSource constructor for its eight precipitation sources.
-// SaveRacingLines in tedash.cpp passes non-null results from GetRacingLine(0) to WriteRacingLine.
-// A stripped unit: 2 empty functions and its statics. Called by: tedash.
+// Two empty steps for rain splashes and the track editor.
+// Runs but does nothing: startup leaves eight records for rain splashes on trucks at zero.
+// Unused: the editor cannot create its output file. The racing line writer would write nothing.
+// Talks to: precip, tedash.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/dropsource.h"
 #include "game/stub13.h"
 
 
-// Leaves eight static car records zeroed. Rain setup reads up to four droplet sources per car.
+// Runs but does nothing: this empty step leaves all eight truck splash records at zero during startup.
+// Later, rain setup can read up to four splash areas per truck. The two truck files with splash areas give three each.
 DropSource::DropSource(void) {}
 
-// Unused empty editor hook. After a successful file create, the dump would pass line zero up to ten times.
+// Unused: the editor cannot create its track file. If it could, the editor would send the first racing line
+// to this empty writer up to ten times, stopping if the line was missing.
 void WriteRacingLine(int, void*) {}
