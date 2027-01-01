@@ -1,7 +1,12 @@
-// Profiler ("prof:" in its messages), mostly stripped from the release build. It counts render frames and physics
-// ticks and keeps a running time total. Shutdown removes its background task. Nothing sets the trace count, so the
-// trace list is never printed.
-// ProfUpdate is a background task. Talks to: kernel, bg.
+// The game tracks its own performance automatically. Players cannot open the profiler or see its results.
+// From startup, a background task adds up the microseconds between readings. Separate counters track
+// completed video frames and physics updates. Even a physics update that leaves the race paused counts.
+// Race setup clears all three totals. The next time interval still starts at the previous clock reading.
+// Retry, Restart and replay within that race keep counting. The profiler saves no individual timings for a report.
+// Unused: no menu or button opens the profiler screen. It would draw nothing and ignore every key.
+// The title screen and menus run in a loop that never returns to the cleanup that would stop the background task.
+// Resetting or switching off the Wii follows a separate path.
+// Talks to: kernel, bg, sysupdate, vidsetup, phystask, gameloop, mem.
 #include "game/prof.h"
 #include "game/bg.h"
 #include <string.h>

@@ -1,6 +1,8 @@
-// Model test screen: the debug model viewer ("ModelTest!").
-// Also a texture viewer; AppMain starts it when OptModelTest is set (-model_test).
-// Talks to: mrender, texture, keybd, joy, vidsetup.
+// Unused: players cannot open the texture test. It needs a launch option, and the US game starts with none.
+// The test would draw a flat square. The requested texture is missing from the disc, so the square would
+// use the game's substitute texture. With the HOME Menu closed, pressing 1 on the first Wii Remote
+// would send Back. The test would end when it reads that command.
+// Talks to: app, cmdline, texture, mrender, vidsetup, joy, keybd.
 #include <math.h>
 #include "game/mathutil.h"
 #include "game/matrixutil.h"
@@ -19,9 +21,10 @@
 #include "game/keycode.h"
 
 
-// The model/texture test viewer: draws leather.tex on a unit quad until ESC is pressed.
-// Each vertex starts as a copy of an earlier one (v[1] = v[0], v[2] = v[0], v[3] = v[2]), then takes its own
-// position and u/v.
+// Unused: would draw two triangles forming a square one unit on each side, with the texture covering the square.
+// The second and third corners would copy the first, and the fourth would copy the third. Each copy would
+// then get its own position and texture coordinates. The test would check for Back after each frame and
+// release the texture on exit.
 void RunModelTextureViewer(void) {
     DebugPrint("ModelTest!");
     s32 tex = LoadTextureByName("leather.tex", 0);

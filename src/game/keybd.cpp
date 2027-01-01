@@ -1,7 +1,12 @@
-// Debug keyboard: a small queue of key presses, the last 32 keys for
-// matching key sequences, a screenshot hotkey, and the raw input state. The device reads were
-// compiled out, leaving only the bookkeeping.
-// ReadKey / QueueKey; screenshots go to "shot%02d.tga". Talks to: kernel, gx; joy feeds pad keys into it.
+// Wii Remote buttons and directions feed menus, races and replays. Players cannot use a keyboard here.
+// The game keeps up to four inputs in order, each with its controller number. A fifth displaces the oldest.
+// The queue rejects new inputs while the HOME Menu is open. Clearing the queue leaves a separate history of
+// the last 32 accepted inputs, which keeps no controller numbers.
+// Unused: a demo title screen would check for Up, Down, Left, Right as the last four inputs and set
+// the menu music volume to zero on a match. The US game starts without the option that selects that screen.
+// The regular title screen never checks the sequence.
+// Keyboard polling supplies no presses or held keys. No Wii Remote input maps to the screenshot shortcut.
+// Talks to: rjoy, joy, homebtn, widgetwin, gameloop, replay, popwarn, kernel, gx.
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -39,9 +44,11 @@ void KeyboardInit(void) {
 // Unused shutdown reset. The first channel already stays at -1, so keyboard polling skips its input branch.
 void ResetKeyboardChannel(void) { gKeyboardChannel[0] = -1; }
 
-// Takes the oldest queued key (0 if none) and returns its code, the low 12 bits; the top 4 bits are the channel (see
-// GetLastKeyChannel). F11 or F12 pressed right after Alt takes a screenshot to shot<NN>.tga instead and returns 0.
-// Also remembers the last non-zero key returned.
+// Take the oldest queued input. Return its key code from the low 12 bits, or zero for an empty queue.
+// Keep the high four bits for the controller number and remember the last nonzero key returned.
+// Unused: with Alt as the last nonzero key returned, F11 or F12 would request a numbered screenshot and return zero.
+// The game would divide the picture into tiles. For a new request, F11 would select no tile and capture would stop
+// on the next frame copy. F12 would select the first tile, but the game has nowhere to save the numbered file.
 int ReadKey(void) {
     PollKeyboardInput();
     u16 k = gKeyQueue[0];
