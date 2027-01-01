@@ -1,8 +1,19 @@
-// Track particle emitters: "trkeffect_*" emitter definitions from the track
-// tables (spew counts, spread points, offsets, particle system and/or chunk spawner, fog fade near the
-// camera), the "emitter" instances placed by "partemit.val" (optionally attached to moving objects and
-// always on), and the world events that fire them.
-// Also screen tints. Talks to: efxman, partman, chunks, event, trkefx, terchunk, world.
+// Track effects such as smoke can come from fixed spots, follow moving objects or burst at a
+// position sent by the race. Each effect definition can supply particles, solid debris or both.
+// The track's partemit.val places emitters and groups them by name. A group request fires each
+// matching placement once. Placements marked always_on also fire on updates while physics runs.
+// An attached emitter moves from its previous position to the object. It adds that displacement
+// times one physics tick to its configured velocity. The first move starts at the track placement.
+// A direct burst instead uses the position and velocity in the request. It follows the definition's
+// repeat count, moving the starting point by the specified step after each burst.
+// Speed can change the count and spread. Each piece starts with separately scaled horizontal and
+// vertical speeds plus random variation. Debris can get an extra upward push.
+// Only placed emitters can tint the screen. For example, smoke in China adds the most opacity
+// at its centre and fades with squared camera distance out to 60 metres. Overlapping tints add
+// opacity up to full strength and the last one in range supplies the color.
+// With two views the game discards both tints. With one it draws any nontransparent tint, then clears it.
+// A race reset clears the current views' tints and resets the debris systems without reloading placements.
+// Talks to: efxman, trkefx, partman, chunks, event, actseq, pathman, world, terchunk.
 #include "game/chunks.h"
 #include "game/partman.h"
 #include "game/event.h"
@@ -178,9 +189,8 @@ void ResetEmittersAndTints(void) {
     }
 }
 
-// Now and then ("allow_particle_add is false") warns when particle adding is off; moves each emitter instance with
-// its object (its velocity is the change in position times 1 / 59.94 plus its own v) and fires the always-on
-// instances while the physics is running.
+// Move attached emitters with their objects even during a pause. Add the position change multiplied by
+// the tick length to their configured velocity. Only fire the automatic emitters when physics is running.
 void UpdateParticleEmitters(void) {
     if (allow_particle_add != 1) {
         if (gParticleAddWarningCount == 0) {
@@ -212,8 +222,8 @@ void UpdateParticleEmitters(void) {
     }
 }
 
-// Draws the terrain chunks, then for each view: with exactly one view and a nonzero alpha (top byte) in
-// gFullScreenTints[i], fills the view rectangle with that colour in 2D; the tint of every view is then reset to 0.
+// Draw a nontransparent tint if there is one view, then clear each current view's tint either way.
+// Runs but does nothing: the scrolling terrain chunk pass called first has no chunks to draw.
 void DrawScreenTints(void) {
     DrawVisibleTerChunks();
     for (int i = 0; i < GetViewCount(); i++) {
@@ -552,9 +562,8 @@ int HandleEmitterFxEvent(const void* ev) {
     return 4;
 }
 
-// Fires a placed emitter: makes a spawn from its position, velocity, slot and emitter id, then applies the definition's
-// view fog and spawns its particles and chunks (each when enabled); an unknown id prints "Hey DUDE!  I can't find an
-// effect with id %d.".
+// Fire a placed emitter once at its current position and velocity, using its ground hint for debris.
+// A known effect can tint the view, emit particles and throw debris. An unknown effect does none of these.
 void FireEmitterInst(EmitterInst* instance) {
     Spawn s;
     s.slot = instance->slot;

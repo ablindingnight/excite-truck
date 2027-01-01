@@ -1,9 +1,19 @@
-// Race results: the per-car result table ("RaceResultTable": finish time, place,
-// points, best lap, flags), per-car lap tables ("CarLapTable"/"LapResultTable", 501 laps each, only for
-// 0x50-type entries), the race entry list copied from the race setup, and the end-of-race pass: mark the
-// unfinished cars, sort the entries (by score, or by best time in time trials), hand the leftover points
-// to the podium and award bonus points. The record manager hooks ("RecordMgr") are stubs in this build.
-// Talks to: deity, amaster, betarace, world, physics.
+// Race results: this file hands the standings to the game after a race and also sorts a table of its own.
+// The standings come from the event that ran the race, never from that table's places or bonuses.
+// Excite Race and Versus take places from the race controller and add the event's scores.
+// Gate combines race places with gate scores. Ring assigns first place to each listed player.
+// Crush uses the car's position in the entry list, counting from zero. The game loop then adds
+// driver IDs and replaces the unfinished indicator with whether the race was aborted.
+// The separate table has eight slots. Setup copies cars until the first one excluded from racing.
+// Each player entry also gets space for 501 laps. Neither actual finish times nor lap times go in.
+// In race play, the end-of-race pass marks remaining cars as finished without a time, including
+// computer opponents. It assigns places, then splits one point per race lap into three equal shares, even
+// with fewer cars, for first to third place. First also gets the remainder. The game calculates bonuses,
+// but the recording callbacks store nothing.
+// Unused: sorting by qualifying lap and awarding a bonus for a field larger than ten cars.
+// A race reset restores result defaults and resets lap entries unless locked. Replay locks them before
+// restarting physics and unlocks them on exit. Reset always refreshes the lap count. World shutdown frees the tables.
+// Talks to: world, phystask, physics, csreplay, gameloop, carinfo, cartype, amaster, deity.
 #include "game/amaster.h"
 #include "game/mem.h"
 #include <string.h>
@@ -222,8 +232,8 @@ int GetEntryPlayerIndex(CarDef* entry) { return entry->flags & 3; }
 
 RaceResult* GetFinishedRaceResult(int i);
 
-// Only in mode 2 with more than 10 entries: passes the place of player 0's finished result (if 1 or more) to the record
-// manager's Bonus. The entry list holds at most kRaceCarSlots (8) cars, so the test never passes.
+// Check for an extra race bonus. Unused: passing the first player's finishing place to the empty bonus
+// callback would require more than ten entries. There is room for eight.
 void CheckAndApplyBonus(int mode) {
     int ok = mode == 2 && gRaceEntries.count > 10;
     if (ok) {
@@ -266,8 +276,8 @@ void CalculateRaceRate(RaceResult* result) {
     }
 }
 
-// For results 0 to the real car count - 1 that are not finished: sets flags 1, 4 and 8, time -1 and the rate (which
-// comes out as -1).
+// Mark unfinished entries through the last real car slot as forced finishes, including computer cars.
+// Both the time and the rate become -1 to indicate no valid result.
 void FinishRemainingPlayers(void) {
     int n = GetRealCarSlotCount();
     for (int i = 0; i < n; i++) {
@@ -453,12 +463,11 @@ void MarkFinishedActiveResults(void) {
     }
 }
 
-// The end-of-race pass. In mode 2 the unfinished players first get flags 1, 4 and 8 and time -1
-// (FinishRemainingPlayers). Then finished results of active cars get flag 2 and the lap tables are passed to the
-// record manager, which also gets the results (mode 2); in mode 1 each entry's best lap is read. Entries are sorted
-// (by best lap in mode 1, else CompareRaceResults) and given places 1 and up, then leftover points and bonuses are
-// worked out, the manager's final hook runs (mode 2), the bonus is applied and in mode 1 the qualifying info is
-// updated in order.
+// Rank the internal results after the race. In race play mark unfinished cars as finished without a time,
+// then mark which finished cars are active. Pass the lap tables and race results to empty callbacks.
+// Assign places starting at one, split leftover points and calculate bonuses. The final callback does
+// nothing and the field is too small to award the extra bonus. Unused: ranking by best lap for qualifying
+// and passing that order back to the race controller.
 void FinalizeRaceResults(void) {
     int i;
     int mode = GetPhysicsMode();
@@ -556,13 +565,13 @@ RecordMgr::RecordMgr(int a) { x0 = 0; }
 // The record manager owns no result tables and needs no destructor work.
 RecordMgr::~RecordMgr(void) {}
 
-// Empty post-race hook for each existing lap table. Only human drivers get one.
+// Called for each player entry with a lap table after the race. It records nothing.
 void RecordMgr::Laps(LapResult* laps, int n) {}
 
-// Mode 2 passes the race results here before sorting. This callback does nothing.
+// Race play sends the results here before sorting. This callback does nothing.
 void RecordMgr::Results(RaceResult* r, int n) {}
 
-// Empty mode 2 callback after finalization assigns places, distributes points and calculates race bonuses.
+// Race play calls this after calculating bonuses. It records nothing.
 void RecordMgr::Final(RaceResult* r, int n) {}
 
 // Unused bonus hook for player one's place. Its caller needs more than ten entries in an eight-car race table.

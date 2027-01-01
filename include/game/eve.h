@@ -1,6 +1,6 @@
 #ifndef GAME_EVE_H
 #define GAME_EVE_H
-// eve.cpp's functions that other files call, as it defines them.
+// Track and contest lists used by the menus and race setup in eve.cpp.
 #include "game/common.h"
 #include "game/evemode.h"
 

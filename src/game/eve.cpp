@@ -1,10 +1,18 @@
-// Event ("eve") registry: loads eves.val / demo_eves.val for the current game
-// mode, one entry per track with its contests (event type, laps, cars, terrain, purse...), plus the
-// "make your own" eves. The "Eve:" messages give the name.
-// Talks to: res, race, league, carclass; read by app, gamedo, the menus and the race code.
-// LoadModeEves loads events by mode. GetEvent indexes the event table.
-// GetTrack uses the track table for nonnegative indices. Negative indices
-// select custom tracks starting at -1. UnloadEves frees the value tables.
+// The course list connects each race or set of lessons to a track and its rules. Several contests can
+// share a track entry, and several entries can use the same track. The game reads eves.val
+// and the ten files it names. The list in memory depends on which menu needs it.
+// Startup loads the arcade list. A track entry without a mode belongs to that list alone.
+// Tutorial looks up one event for each of its four lesson sets there. Excite Race, Challenge and Versus
+// all use the career list. The separate multiplayer and challenge lists are unused.
+// The arcade list contains 10 track entries and 49 contests. The career list contains 13 entries
+// and 40 contests. These are the loaded lists, before the menus choose what to offer.
+// Each contest needs a known event type. It supplies the lap count and car limit, with defaults
+// of zero laps and eight cars. The track's terrain choices are added to the contest's choices
+// before any terrain the contest disables is removed.
+// Contests keep their numbers when tracks are sorted. The game updates each contest's track number.
+// Unloading frees the source tables. The next load starts the counts over.
+// Unused: custom tracks and the kiosk list in demo_eves.val. Normal startup skips the kiosk.
+// Talks to: race, valtable, league, carclass, eventpath, pathcareer, chalpath, gamedo, tutorial, times.
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -157,7 +165,7 @@ int GetNumTracks(void) {
     return gTrackCount;
 }
 
-// Nonnegative indices select gTrackTable. A negative index i selects the track in gMakeYourOwnTracks[-1 - i].
+// Return a track by its index. Unused: negative indices would select custom tracks, starting at -1.
 Track* GetTrack(int i) {
     if (i >= 0) {
         return &gTrackTable[i];
@@ -543,8 +551,8 @@ void SortEves(void) {
     }
 }
 
-// For each make-your-own track adds its events to its contest count and zeroes its events; then disables every event
-// whose track is one of those tracks.
+// Runs but does nothing: there are no custom tracks. With them it would move each one's contest count
+// to a separate field and disable its events.
 void FixupMyoEves(void) {
     int i;
     int j;

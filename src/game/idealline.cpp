@@ -1,8 +1,18 @@
-// Ideal-line followers: track a position along the track's center line ("ilpos"
-// = segment + fraction, or 16.16 fixed point), project world positions onto it, step forward/backward
-// across segments, look ahead, and keep per-segment pass times to compute gaps between cars.
-// Main types: IdealFollower, CenterLine.
-// Talks to: ilresmgr and idealres (line data).
+// Each truck tracks two paths. IdealFollower follows the centre line for race progress and timing.
+// A separate CenterLine follows the selected racing line. The AI can sample position, direction and
+// target speed farther along that line without moving the follower.
+// A position is a segment and a fraction from its start toward the next point. A search of the loop can
+// find a starting segment. Each step then projects the truck's horizontal position along the path.
+// A forward wrap reports a crossing. Track can return the part of the physics tick after that crossing
+// in seconds. The race controller in deity.cpp subtracts it from the current time. While laps count, a
+// backward wrap takes a lap away, down to zero. With lap counting off, the controller ignores both crossings.
+// After the first Track call, forward steps stamp the segments left behind with the physics time.
+// To estimate a gap, the game looks up when the leading truck passed the trailing truck's place.
+// With both on one segment it compares their two records. Otherwise it compares with the current time.
+// Whole-lap differences use a separate estimate. In Versus a trailing player's catch-up boost rises
+// from zero at a two-second gap to full at ten seconds.
+// A race reset starts a fresh time history. Putting a truck back on the track keeps it.
+// Talks to: world, ilresmgr, idealres, deity, carbody, aicar, sfline.
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/ilresmgr.h"
@@ -72,9 +82,9 @@ void CenterLine::SetPosition(V2* position, V2* input_dir, IdealPoint* start) {
     Step(position);
 }
 
-// Find the segment the position lies beside: of those it has passed the start of but not the next point's,
-// the one with the least sideways offset; if none, the point nearest by squared distance.
-// 0 when no point is within squared distance 4,000,000.
+// Find the segment the position lies beside: ahead of its start point and behind the next one, judged by
+// each point's heading. Pick the smallest sideways offset under 1000 metres. If none qualify, pick the
+// nearest point less than 2000 metres away, or return null.
 IdealPoint* FindClosestIdealPoint(V2* position, V2* d, IdealLineRes* line) {
     IdealPoint* found;
     f32 best = 1000.0f;
@@ -404,9 +414,11 @@ static inline bool Differ(const ILPos& a, const ILPos& b) {
     return a.seg->section != b.seg->section || a.seg->type != b.seg->type;
 }
 
-// Step to the position and keep the follower's statistics: stamp the passed segments with the physics time,
-// update travel, lateral offset and (unless the car jumped to another section) the speeds. When the step crosses
-// the line's first point, progress gets the share of a 1/59.94 s tick that came after the crossing.
+// Step to the position and update distance along the line and sideways offset. After the first step, record
+// the physics time for segments passed going forward.
+// Skip speed updates if the starting segment differs from the last recorded one or the step changes
+// section or path type. For a forward crossing, a caller requesting progress receives the time from
+// the crossing to the end of this tick in seconds.
 int IdealFollower::Track(V2* position, f32* progress) {
     bool moved;
     if (!line) {

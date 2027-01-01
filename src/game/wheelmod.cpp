@@ -1,9 +1,17 @@
-// WheelMod models ("wheelmod"): wheel classes loaded from "<class>.val" (tire/rim
-// diameter and width, up to 8 distance LODs of left/right models in slow- and fast-spin remaps, and a
-// shadow), the wheels of each car (registered per car and wheel slot), their pose from the car's wheel
-// state, LOD/shadow drawing, and WheelAnim, which draws a wheel knocked off a car (a loose wheel) with
-// that car's wheel model.
-// Talks to: carmodel, model, res, world, ground.
+// The wheels on a truck can turn, spin and come off in a crash. The truck screen also uses these
+// wheel models. Each axle names a wheel class that supplies dimensions, models and shadows.
+// The 40 truck tables use six classes. Each has four levels of detail and two shadow models.
+// During a race each truck registers four wheels. The camera's target gets the most detailed wheels
+// when drawn. Other trucks use distance adjusted for the view. Each level says whether to show spin.
+// An attached wheel uses the fast materials only for positive spin above 30 radians per second.
+// When the model shows spin, it uses each wheel's own angle and reverses the sign on the right.
+// A missing wheel stops drawing on the truck and keeps its last pose until the truck gets a wheel back.
+// A loose wheel in play borrows the registered model for that truck and wheel position.
+// It draws the most detailed version with the slow materials at the loose wheel's own pose.
+// Its shadow uses the registered wheel's position for distance and the loose wheel's position for height.
+// The truck screen uses separate front and rear models that do not occupy the race slots.
+// Before releasing the shared classes the game checks that all registered wheels have been removed.
+// Talks to: world, carmodel, caruimod, carbody, wheel, shadowvol, ground, model, res.
 #include <math.h>
 #include "game/shadowvol.h"
 #include "game/ground.h"
@@ -451,10 +459,9 @@ void WheelMod::DrawShadow(const ValMatrix* wheel_frame, f32 length) {
 }
 
 
-// Picks the highest shadow lod whose dist is at most the wheel's squared camera distance (times the squared view
-// aspect scale); under offDist2, if wheel_frame is above the ground found with hint, draws its volume there, of
-// length baseLen + that height. The distance is taken at mtx.pos, not wheel_frame: for a knocked-off wheel that is
-// where it last was on the car (PoseFromState stops updating mtx).
+// Draw a loose wheel's ground shadow, using the last level reached by the view-adjusted distance to the
+// registered wheel, whose pose stays fixed while the truck is missing it. Draw only below the distance cutoff
+// and when the loose wheel is above known ground. Add that height to the shadow's base length.
 void WheelMod::DrawGroundShadow(const ValMatrix* wheel_frame, s16 hint) {
     WheelShadow* s = &cls->shadow;
     f32 zoom = GetViewAspectScale(-1);
