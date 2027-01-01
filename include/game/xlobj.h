@@ -1,4 +1,4 @@
-// Transparent objects, decals, and shadows.
+// Road textures, tree shadows and Ring Challenge decals drawn on the ground.
 #ifndef GAME_XLOBJ_H
 #define GAME_XLOBJ_H
 
@@ -32,7 +32,8 @@ struct Item : BlockList<u16*, 4> {
     }
     // Item kind (XLItemType). Only road objects flag a fan cell on-road and, if road_inhibits_skags is set, no-skags.
     u32 type;    // offset 0x8
-    // Starts enabled. Both priority 999 decals and transparent objects skip this item's fan strips when disabled.
+    // Each marking starts visible. Hiding a tree shadow or object decal skips it both before and after
+    // the world map and ocean. This setting has no effect on roads.
     u8 on;       // offset 0xC
     // Next item on its texture entry's list (new items go in at the head); the strip and decal passes walk it.
     Item* next;  // offset 0x10

@@ -1,10 +1,19 @@
-// Render state ("mr"): the display mode (normal, widescreen, letterbox), the
-// viewport and its save/restore object, the camera matrix and its 2D/3D projection setups, the field
-// of view with its derived frustum factors, sphere/point visibility tests, fog and clear colours,
-// fullscreen and screen-rectangle fills, the "mrDrawList" pooled draw lists and the light
-// direction.
-// BeginRenderFrame / FinishRenderFrame bracket each frame.
-// Talks to: gx, options ("display_type"), texture, model, drsurf; used by all drawing code.
+// Sets up the view for menus, racing and replays, including each half of the screen in Versus.
+// Video startup requests standard display. The Wii widescreen setting forces widescreen even if
+// the game requests standard. Widescreen shows more to either side of the camera.
+// Unused: letterbox mode would shrink the view vertically and draw black bars above and below.
+// The game uses standard or widescreen display. The Options screen draws no display selector.
+// Each frame begins by resetting texture statistics and ends by updating the texture cache.
+// Each view has a screen rectangle, camera and field of view. Drawing a flat overlay can temporarily
+// replace the camera. The game restores the saved camera when it finishes drawing the overlay.
+// Drawing into a texture normally skips the widescreen adjustment. Water reflections keep the
+// wider field of view. The game also sets fog, lighting and solid colours for filling the screen.
+// To decide whether to draw an object, the game can test a sphere enclosing it. Even if the sphere
+// fits on screen, the game rejects it if its nearest point along the viewing direction lies beyond
+// 85 percent of the distance to the far plane. Individual screen points must lie strictly between
+// the near and far planes. When the course shows a start and finish line on the ground, one sphere
+// grows to enclose all the line's triangles so the game can test the whole line at once.
+// Talks to: vidsetup, sysconfig, options, world, gameloop, replay, water, gx, texture, model, sfline.
 #include "game/drsurf.h"
 #include "game/gx.h"
 #include "game/drtex.h"
@@ -280,10 +289,10 @@ void GetScreenCameraFrame(ValMatrix* m) {
     m->pos.Set(gViewportX + 0.5f * gViewportWidth, gViewportY + 0.5f * gViewportHeight, -d);
 }
 
-// Builds the view for 2D drawing: x axis scaled by 1 / widescreen scale (unless the screen scale is ignored), y
-// flipped, and the position at the middle of the viewport with z = -d, where d is half the viewport width over the
-// tangent of half the field of view (also over the widescreen scale, unless it is ignored); that puts it behind the z
-// = 0 plane.
+// Centre the camera on the current view for flat drawings. Reverse the vertical axis so screen coordinates grow down.
+// Place the camera behind the drawing plane by half the view width divided by the tangent of half
+// the effective field of view. When screen scaling applies, divide both this distance and the
+// horizontal axis scale by the widescreen factor.
 void Get2DViewMatrix(ValMatrix* m) {
     f32 d = 0.5f * gViewportWidth / gCameraTanHalfFov;
     if (!gIgnoreScreenScale) {
@@ -549,10 +558,10 @@ f32 GetEffectiveFov(void) { return gEffectiveFov; }
 // Returns the projection's input field of view before widescreen adjustment.
 f32 GetCameraFovAngle(void) { return gCameraFovAngle; }
 
-// Sets the near and far planes and the field of view, widened for the widescreen scale (not while gIgnoreScreenScale
-// is set, unless SetRenderToTexture kept the widescreen fov, as the water reflection does); keeps the sine, tangent
-// and secant of half the angle, and the vertical tangent from the viewport aspect; sets the GX projection and the
-// texture size scale.
+// Save the requested field of view and the near and far distances. For a wide screen, widen the angle
+// unless screen scaling is off. Water reflections ask to keep the wider angle even with scaling off.
+// Use the effective angle and the view's width and height to set the limits for visibility tests.
+// Update the graphics hardware projection and the scale used to choose texture detail.
 void SetupCameraProjection(f32 near, f32 far, f32 fov) {
     u8 ignoreScreenScale = gIgnoreScreenScale;
     gCameraNear = near;

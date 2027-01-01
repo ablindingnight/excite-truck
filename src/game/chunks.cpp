@@ -1,11 +1,19 @@
-// Chunk systems: debris pieces thrown off cars, terrain and wood. Emitters get their systems by table name
-// ("type", "model_base", "grav_f"; "instance" and "remap_texture" are read, but no shipped table has them),
-// shared through a reference-counted bucket; sparks.cpp makes the car debris and per-surface terrain systems
-// itself, outside the bucket. Each system keeps a pool of chunks that tumble on one of six shared spins. Car and
-// terrain chunks bounce until slow (one car chunk in three only falls), then sink for 2 s; wood chunks never
-// test the ground. Flying chunks go at age 5 s. Car chunks are tinted with a dimmed copy of each car's colour.
-// Main types: CarChunks, TerrainChunks, WoodChunks.
-// Talks to: efxman, trkefx, model, ground, random.
+// Makes debris tumble after a crash, fly off the ground under the wheels or scatter from a course object.
+// Crash effects keep truck fragments in one group. Each surface with debris settings has a separate
+// group of ground fragments and can give them a different texture.
+// Course objects share a debris group when the first 15 characters of the group names match,
+// ignoring case. The game frees the models when the last effect using that group releases it.
+// The US effect tables name wood and ground debris. A full group cannot add new pieces.
+// Each flying piece follows one of six spins shared across the race. Truck fragments use the
+// truck's full colour for direct light and half brightness for ambient light.
+// About one in three truck fragments skips ground checks. Wood always skips them and slows faster in air.
+// Other truck fragments and ground debris bounce when they pass below the ground.
+// If a piece cannot find the ground, it falls without checking again.
+// After a bounce with upward speed below 0.2 metres per second, the piece stops spinning and
+// sinks for two seconds. A flying piece disappears once an update finds it at least five seconds old.
+// Resetting the world clears the pieces but keeps the models and the six spins.
+// Unused: two settings absent from US tables would let a named group choose a model copy or change a texture.
+// Talks to: efxman, sparks, partemit, trkefx, model, ground, random.
 #include "game/chunks.h"
 #include "game/remap.h"
 #include "game/ground.h"

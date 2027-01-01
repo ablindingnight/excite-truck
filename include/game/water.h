@@ -1,6 +1,6 @@
 #ifndef GAME_WATER_H
 #define GAME_WATER_H
-// water.cpp's functions that other files call, as it defines them.
+// Course water height, reflections and surface drawing. The game reports water even without a surface.
 #include "game/common.h"
 
 void InitWater(void);

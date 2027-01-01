@@ -1,10 +1,19 @@
-// Extra ground layers ("xlobj"): textured decals laid over the ground - the
-// racing-line road strips built from the path sets, tree shadows and placed ground objects. Each decal
-// is filed under its texture ("xlte" entries sorted by priority) and binned into the ground cells it
-// touches: shadows into the size 4 cells (placed-object decals also into the size 8 cells), road objects
-// into the one cell of their own size. Per frame the ground builder hands each cell's fan index lists (the
-// code calls them strips) to the decals over it, which then draw them with their own texture matrix.
-// Talks to: gndtex, groundvis, idealline, texture, mrender.
+// Road markings, tree shadows and Ring Challenge arrows follow the shape of the ground.
+// US courses build a top-down map of the terrain during play. A course with that map already
+// saved as swlmap.tex would skip building road pieces from racing lines.
+// The game follows up to three racing lines, stopping if the next line is missing or repeats
+// the first. Only lines with road records supply pieces. The active ground settings supply road textures.
+// A placed tree gets a shadow if its type has shadow settings.
+// Destroying the tree hides its shadow until the game restores the tree.
+// Ring Challenge draws arrows for objects whose definitions include ground markings.
+// Turning a group of objects on or off shows or hides its arrows.
+// Setup groups markings by texture and assigns them to patches of ground. In each view the game
+// draws the markings on the same triangles as the ground beneath them.
+// Tree shadows draw before the world map and ocean. Roads and arrows draw afterwards.
+// Roads combine the top-down map, road texture and a mask that controls opacity.
+// If a texture is missing, the game discards the triangles waiting for that texture.
+// Ground cleanup releases the lists of markings and their textures.
+// Talks to: groundvis, gmat, swlmap, tree, ringchal, preload, idealline, umat, texture, mrender.
 #include "game/ilpos.h"
 #include "game/texture.h"
 #include "game/res.h"
@@ -717,10 +726,10 @@ static inline void DrawEntryStrips(Item* it, void* verts, int nverts) {
     }
 }
 
-// Draws, before the world map and ocean, the queued items of each priority 999 texture entry: shadows (types 0 and
-// 1) in the one-texture ground mode, skipping ones turned off, and road objects (type 2) in the three-layer mode over
-// the SWL map with the road opacity texture; each item uses its own texture matrix. Entries with texture -2 are only
-// cleared.
+// Draw the markings assigned priority 999 before the world map and ocean. This is when tree shadows draw.
+// Each visible shadow has its own texture placement. Discard its waiting triangles if the texture is missing.
+// Unused: a road with priority 999 would combine the top-down map, road texture and opacity mask here.
+// US settings put all roads after the world map and ocean.
 void DrawPrio999Decals(ValVec3* verts, int nverts) {
     u16 **d;
     Block<u16*> *c;

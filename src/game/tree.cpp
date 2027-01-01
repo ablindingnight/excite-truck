@@ -1,10 +1,18 @@
-// Trees: tree types from "treeclass.val" ("dyno" entries: near/far models and
-// their textures, trunk cylinder "cyl_p1"/"cyl_p2"/"rad", "base_rad", "sway_radius", "tree_run",
-// "surf_type", "tree_shadow"), the placed trees from "treelist.trl" ('TLST' v2, byte-swapped and relocated
-// on load) with their collision cylinders ("tree-volume") and tree-hit registration, the fan-cell grid the
-// near/far draw lists are kept in, drawing (far models fade in between 0.375 and 0.475, near models fade
-// out between 0.525 and 0.625) and the shadow pass, plus the preload job.
-// Talks to: treehit, gndtex, faninfo, surftype, mrender, texture, res.
+// Places trees on the course, draws them and detects hits and close passes by trucks.
+// For each tree type in treeclass.val, the game looks for placements under the same name
+// in version 2 of treelist.trl. It sets each tree on the ground and adds a shadow if configured.
+// US courses have no prebuilt ground map (swlmap.tex), so each tree gets a cylinder to detect hits.
+// A wider cylinder detects close passes unless the tree type disables Tree Runs or uses the fragile
+// tree surface. Tree Runs are on by default. The stunt rules decide which passes count.
+// The game updates shaking trees before drawing. As ground detail increases, the nearby tree model
+// fades in before the distant camera-facing picture fades out. Both can show together.
+// The picture requires a distant model with at most ten triangles in its first mesh.
+// With one race view, water reflections can show these pictures up to 300 metres from the camera.
+// Reflections on the truck search nearby patches of ground separately. Split screen skips trees
+// in both kinds of reflection. Destroying a tree hides it and its shadow.
+// Resetting race physics restores both. Ground cleanup releases the placements and models.
+// Runs but does nothing: resetting the world also asks for a tree reset, which leaves all trees as they are.
+// Talks to: groundvis, graf, treehit, xlobj, faninfo, surftype, stunts, water, cenvmap, model.
 #include <stddef.h>
 #include "game/xlobj.h"
 #include "game/terrpick.h"
@@ -541,7 +549,8 @@ void FixTreeArray(TFileArray<TreeRec>* a, u8* base) {
     }
 }
 
-// True when the cell's fade is 0 or more (model and near-picture draws reset it to -1); all tree draws test it.
+// The race view and water reflection draw trees on patches of ground marked for that view.
+// The search for trees to reflect on the truck ignores those marks.
 static inline bool Live(TCell* cell) { return cell->fade >= 0.0f; }
 
 // Sets tree Y to volume Y plus the stored drop only if the volume exists and current tree Y exceeds -2000.

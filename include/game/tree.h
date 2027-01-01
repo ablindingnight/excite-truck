@@ -1,6 +1,6 @@
 #ifndef GAME_TREE_H
 #define GAME_TREE_H
-// The placed trees (tree.cpp): the record of one tree, and the functions other files call.
+// Placed trees, collision shapes, ground shadows and tree drawings for the race and reflections.
 #include "game/common.h"
 
 struct FanCell;  // faninfo.h

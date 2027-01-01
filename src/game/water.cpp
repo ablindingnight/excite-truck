@@ -1,10 +1,19 @@
-// Water: the track's water plane. Colours and height come from the
-// "Graphics" table of track.val. Each viewport gets a WaterSystem that draws a 64x16 vertex grid
-// from the camera out to the horizon, coloured between the near and far water colours and textured
-// with a reflection render target, plus a shimmer quad. The reflection is a WaterEnvMap that renders
-// the mirrored world and a shared sky cube ("skybox") into a 256x256 target. A gen_surf model adds
-// animated surface rings.
-// Talks to: world (reflection pass), mrender, gndtex, model, texture.
+// Draws the course water, its reflections and the band of colour at the waterline.
+// The Graphics settings in track.val can change the default water height of 0.7 metres.
+// Each player gets a water surface if gen_water.tex exists, as it does on all US courses.
+// The game always reports water present. Trucks, sounds and trails use the water height
+// even if the game has no surface to draw.
+// The surface grid has 64 rows of 16 points. The last row rises or falls to camera height.
+// Despite the reversed names in the code, the near colour applies straight down from the camera.
+// The closer the viewing direction is to the horizon, the more the far colour shows.
+// The game mirrors the camera across water level for each 256 by 256 pixel reflection.
+// The views share six sky images drawn once. Reflections can include scenery from wenv_mod.mod
+// and, with one view, tree images. Versus widens both reflections and prepares them before drawing
+// either view. More than four seconds after the race ends, the game prepares and draws just the first view.
+// Unused: worldmodel.mod and env_sun.tex would add scenery and a sun. Both are absent from US courses.
+// The gen_surf.mod waves need no grid. Drawing them advances one shared animation at a rate set
+// by the viewed truck's speed. Unloading the models preserves the animation's place in its cycle.
+// Talks to: groundvis, graf, world, tree, model, gndtex, carbody, carsnd, trail, waterpool.
 #include "game/mem.h"
 #include <stdio.h>
 #include "game/mat3_inl.h"
