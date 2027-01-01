@@ -1,9 +1,19 @@
-// gx canvases: software pixel buffers in 16-bit (1 = ARGB4444, 3 = RGB555,
-// 4 = RGB565) or 32-bit (5 = ARGB8888) formats, with a clip rect, a current-canvas pointer for point/
-// rect/line drawing, format-converting copies and alpha blits between canvases, "CANV" resources, and
-// RLE-encoded "STMP" stamps drawn through a 256-entry palette. Colours are passed as a pair of 16-bit
-// values (565 in the high half, 555 in the low half).
-// Talks to: res.
+// Draw and copy pixels on a canvas. Loading screens and some disc error messages
+// use the built-in font to draw letters directly into the picture shown on screen.
+// 1. A canvas can own its pixels or use an existing picture. Draw points, lines and
+//    filled rectangles on the current canvas. For each nonzero sample in a built-in
+//    letter, draw a dot with the same brightness and neutral tint in both 16-bit halves.
+// 2. For ordinary 16-bit pictures, supply two versions of the drawing color in one
+//    32-bit value, RGB565 in the upper half and RGB555 in the lower half.
+// 3. When copying between canvases, trim the copy to the destination's drawing area.
+//    Skip as many source pixels on the left and top as were cut from the copy.
+//    Some copies convert colors or blend by opacity. Blending a 16-bit picture
+//    onto a 32-bit picture stops the game with an error.
+// 4. The game can load both CANV pictures on the disc. Labels without a bitmap font use the
+//    debug font's width of eight pixels per byte. Debug text takes space but shows no letters.
+// Unused: the disc has no STMP stamps. Drawing one would skip transparent runs
+// and take visible colors from a supplied palette or the stamp's own 256-color palette.
+// Talks to: romfont, uiapi, window, vidsetup and res.
 #include <stdlib.h>
 #include <string.h>
 #include "game/common.h"

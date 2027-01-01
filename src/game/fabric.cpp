@@ -1,9 +1,19 @@
-// Fabric meshes ("mesh"): cloth flags and banners simulated as Verlet
-// particle grids with distance sticks and pinned anchors. Uniform meshes share the global wind,
-// non-uniform meshes ("flag") get a random per-particle wind field, and manual meshes are added from
-// a value table. FabricTMH is the track model handler that creates them from track objects.
-// No shipped value table has the "anchor" key every mesh needs, so no shipped track has a fabric.
-// Talks to: world, trkefx, efxman, mrender, texture, base64.
+// Unused: cloth flags and banners would move in the wind. The game prepares separate
+// groups for track banners, track flags and banners attached to individual objects.
+// All three need an "anchor" setting to identify the pinned points. No course supplies
+// that setting or the track.grf file needed to draw cloth, even on individual objects.
+// Runs but does nothing: the game updates the empty group for banners on individual objects.
+// 1. For cloth built into the track, calculate the fourth corner from three corners
+//    in the track model. For a banner on an individual object, read all four corners
+//    from the effect settings and place them relative to that object.
+// 2. Stretch a picture over a grid of points and pin the chosen corners or edge.
+//    At each step, continue each point's previous motion with drag, gravity and wind.
+//    Wind pushes the whole banner evenly. Each point on a flag gets its own random gust.
+// 3. Move neighboring points back toward their original spacing, then restore pinned
+//    points to their anchors. Cloth built into the track would move only while time
+//    advances and draw only in visible track sections. Banners on individual objects
+//    would keep moving even with time stopped and draw regardless of section visibility.
+// Talks to: world, graf, trackobj, trkefx, efxman, mrender, texture and base64.
 #include "game/mem.h"
 #include <revolution/MTX/vec.h>
 #include <string.h>

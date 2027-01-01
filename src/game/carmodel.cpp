@@ -1,10 +1,19 @@
-// Car models: the drawable car bound to a racer's physics state -
-// LOD models from "<car>.car/lod.val" (with mirror/shadow LODs and per-LOD wheel/rider flags), bone
-// surfaces, the efx mesh (the flapping parts, from efxmesh.val), the four wheels and the cockpit gauges
-// (speedometer, tachometer, oil, water, fuel, volt needles and the speedo slider). Car 0 draws the cars whose draw pass
-// is not the skipped one, the car the drawn view follows last.
-// CarModel::DrawModels scans up to eight slots, stopping at the first empty one.
-// Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
+// Draws the trucks in a race from the positions, wheel angles and dents supplied by physics.
+// 1. Load each truck's body shapes, four wheels and separate shadow models. As the camera
+//    moves farther away, switch to simpler shapes at the distances in the truck's lod.val,
+//    adjusted for the view. Keep the truck the camera follows at the closest detail used in play.
+// 2. The first truck draws the field in two passes. The second draws invincible trucks.
+//    In Crush it also draws the player's truck. Each pass scans up to eight trucks, stopping at
+//    the first gap, and handles the truck the camera follows last if it belongs in that pass.
+// 3. Draw the other trucks' bodies, then their attached wheels. Draw the followed truck's
+//    body and wheels together if its camera shows the body. Moving panels use their own
+//    positions. Dents bend the body, and a second model shows the suspension up close.
+// Runs but does nothing: the driver draw. The model checked for each truck lacks
+//    both joints that could supply a driver figure.
+// Unused: a blink would hide the body and flexible parts. The cockpit view would show
+//    instruments and the suspension view would show wheels and suspension without the
+//    body. The blink switch stays off and the game selects neither view.
+// Talks to: world, animobj, carbody, wheelmod, drivmod, model, mrender and stuntpart.
 #include "game/shadowvol.h"
 #include "game/bonemgr.h"
 #include "game/raceopts.h"
@@ -273,7 +282,7 @@ CarModel::~CarModel(void) {
     }
 }
 
-// Turbo time above FLT_EPSILON selects draw pass 1. The player model gets that pass even without turbo.
+// True while the truck's invincibility timer is running. Ordinary boost alone does not set it.
 int CarModel::IsBoosting(void) { return car->turbo_time_left > FLT_EPSILON; }
 
 // Pick the first LOD whose limit exceeds the scaled distance, then apply minLod and the last available index.
@@ -302,8 +311,8 @@ void CarModel::UpdateLodBasedOnDistance(void) {
 // Sets the saved light scale times this car's factor. The draw calls ignore the previous scale returned here.
 f32 CarModel::ApplyLightScale(void) { return SetRenderLightScale(gCarLighting.savedLightScale * car->light_scale); }
 
-// 1 for a boosting car or the player's model (set only for a 'PCAR' in a Crush event; drawn in the second pass), else
-// 0.
+// Return 1 (the second draw pass) while the truck is invincible or for the player's truck in
+// a Crush event. Return 0 (the first pass) otherwise.
 int CarModel::GetDrawPass(void) {
     return IsBoosting() || this == gPlayerCarModel;
 }
@@ -336,7 +345,7 @@ void CarModel::DrawModels(u32 skip_pass) {
     gCarLighting.savedLightScale = SetRenderLightScale(1.0f);
     u32 old_ambient = SetRenderAmbientColor(gCarLighting.c0);
     u32 old_light = SetRenderLightColor(gCarLighting.c1);
-    // Draw opponent riders, bone surfaces, and wheels in three loops, then draw the view car.
+    // Check for drivers, draw bodies, then wheels. Handle the followed truck last.
     for (int i = 0; i < n; i++) {
         CarModel* draw_model = list[i];
         u32 t = draw_model->GetDrawPass();
@@ -391,7 +400,9 @@ void CarModel::DrawModels(u32 skip_pass) {
     SetRenderAmbientColor(old_ambient);
 }
 
-// Draws the driver model, shown only when the LOD allows a rider and the car's flag 0x100 is clear.
+// Runs but does nothing: no low1.mod has a "butt" or "neck" joint, so there is no driver
+// figure. Drawing one would also require either joint at the current detail and a driver
+// who is not marked as hidden.
 void CarModel::DrawRider(void) {
     if (rider) {
         int show = lods[curLod].rider && !(car->raceFlags & 0x100);
@@ -400,8 +411,8 @@ void CarModel::DrawRider(void) {
     }
 }
 
-// Draws the body: for each body surface group, the dent vectors go in as bone data and each car part is drawn with its
-// frame. A mirrored race flips the x axis. Nothing is drawn while the car is blinking off.
+// Bend each body group using its dents. Draw moving parts in their own positions.
+// Mirror races reverse the x axis. The unused blink would skip this whole draw.
 void CarModel::DrawBoneSurfs(void) {
     ValMatrix f;
     if (car->blink < 0.01f) {
@@ -507,7 +518,8 @@ void CarModel::DrawSecondPass(void) {
     DrawModels(0);
 }
 
-// For the car being viewed from the dashboard view, draws the dashboard on top of the scene.
+// Runs but does nothing: the followed truck would draw the instruments over the scene
+// in dashboard view, which the game never selects.
 void CarModel::PostDraw(void) {
     if (index == GetViewCar(-1) && ViewShowsDashboard(-1)) {
         gCarLighting.savedLightScale = SetRenderLightScale(car->light_scale);
@@ -681,10 +693,12 @@ s32 CarModel::GetSecondLodModel(void) { return lodModels[1]; }
 // Supplies the selected wheel class's tire radius for the car effects update.
 f32 CarModel::GetWheelTireRadius(int wheel_index) { return wheels[wheel_index]->GetTireRadius(); }
 
-// Loads <name>.car/lod.val and finds its highest numbered detail node (detail5 down to detail1) and loads from the
-// table that node's use key names: the LOD
-// models (lodN gives a distance limit; a "y" flag means no mirror), the shadow models, the chassis, wheel and shift
-// light, the rider, the xray models, and the body surface groups from bone.mvl (or bone.val when that is missing).
+// Read <name>.car/lod.val, trying detail5 down to detail1. The first match sets the detail
+// limits and names the body table with "use". Each lodN gives a distance and a "y" there
+// allows spinning wheels when the camera shows the followed truck's body. The shadow models
+// have a separate table. Load the chassis, find its steering wheel and shift light, try to
+// build a driver from the second body model and set up the X-ray suspension. Read the groups
+// of body parts that dent together from bone.mvl, falling back to bone.val.
 void CarModel::LoadDetails(const char* name, s32 x, s32 inst, const char* dir) {
     char path[256];
     SafeSprintf(path, 256, "%s.car/lod.val", name);  // 256 bytes including NUL

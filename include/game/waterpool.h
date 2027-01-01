@@ -1,6 +1,6 @@
 #ifndef GAME_WATERPOOL_H
 #define GAME_WATERPOOL_H
-// waterpool.cpp's functions that other files use, as it defines them.
+// Set up and release wheel spray. No course supplies the optional pools to update or draw.
 #include "game/common.h"
 
 void InitWaterPools(void);

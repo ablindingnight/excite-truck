@@ -1,12 +1,14 @@
 #ifndef GAME_UISTYLE_H
 #define GAME_UISTYLE_H
-// One "off" or "on" block of a styles.val style, in the order ParseUIStyleColors fills it (the field names are the
-// game's own keys; offset is read as "x,y").
+// Colors, text effect and position for a menu control's "off" or "on" appearance.
+// The control can supply these settings directly or use styles.val, where the position
+// adjustment gives the horizontal shift first and the vertical shift second.
 struct UIStyleBlock {
-    // Column stores the horizontal alignment offset in background_highlighted in both blocks.
-    // foreground fills slots 0 and 1 for off and on. An alpha of 1 through 31 becomes 255.
-    // foreground_highlighted fills slots 2 and 3. Column gives both the same highlightColor.
-    // background supplies slot 0 off and slot 1 on. Slot 4 repeats the off value.
+    // Store off and on text colors first, followed by their highlighted versions.
+    // Background colors follow the same order, with the off color repeated fifth.
+    // A menu column uses one highlight color for both text states and stores its
+    // horizontal alignment shift in place of both highlighted background colors.
+    // In the stored colors, opacity values from 1 through 31 become fully opaque.
     unsigned long foreground, foreground_highlighted, background, background_highlighted;
     // text_effect can be an effect or a color. Column puts its vertical offset here.
     // MutableMulti adds the on block's offset_x to the arrow base X.

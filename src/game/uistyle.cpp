@@ -1,7 +1,19 @@
-// Loads menu text and box styles and measures styled text.
-// What it holds: UI styles ("styles.val") - text and box styles for menus, their margins and text width
-// measuring, including multi-line text ("UIStyle: too many styles").
-// Talks to: gtext, fonttext, gart, image, gxcanvas, uidraw.
+// Set fonts, colors, alignment and background art for menu labels and controls.
+// 1. Menus can hold 256 styles. In styles.val use the style number if given, otherwise
+//    look up the name. Skip definitions with neither, or with a number outside 0 to 255.
+//    Unknown names all select style 26. The last definition for each number wins.
+// 2. A control can claim the first unused style number for a temporary style. If none
+//    is free, the game stops. Removing the control frees its style. Closing the menu
+//    system frees all remaining styles.
+// 3. Size a label using the widest line and the sum of the line heights at the requested
+//    font size. Draw the letters at that size but space lines at the font's original height.
+// 4. Draw the picture before the text. With neither an image nor an art set, draw a
+//    colored background only for odd state numbers. Even numbers use the control's
+//    "off" position and effects, odd numbers its "on" settings. The state also selects
+//    the text color. Styles can add shadows, glowing buttons or cycling highlight colors.
+// Unused: the older method of drawing menu labels would leave out the letters even
+// when the label has a textured font.
+// Talks to: uiapi, widgets, credits, gtext, gart, image, gxcanvas and uidraw.
 #include "game/argb.h"
 #include "game/locale.h"
 #include <stdlib.h>
@@ -503,10 +515,11 @@ int CalculateStyleTextHeight(int style, const char* text) {
     return imageHeight;
 }
 
-// The old gxFont text path, called by the DrawCanvas methods (UILabel, ListBox, Input). It draws the stamp frame but
-// never the text: given a text, it panics if the style has no gtext font, and skips the text if it has one. No shipped
-// style loads a stamp (styles.val's stamp names are .art files, which load as art sets), so in the game it draws
-// nothing.
+// Unused: the older way of drawing labels, lists and text input would draw a frame
+// from a stamp. Every stamp name in styles.val selects an art set instead, so no stamp
+// would appear. For an image, the game would count the pictures without drawing one.
+// Given text, the game would skip the letters if a textured font were present and
+// stop with an error if the font were missing.
 void DrawStyledCanvasText(int style, int x, int y, const char* text, u32 frame) {
     UIStyleRecordFields* s = GetUIStyle(style);
     u32 onLook = frame & 1;
@@ -811,10 +824,12 @@ f32 GetStyleTextScale(UIStyleRecordFields* style) {
     return style->height/GetGTextFontHeight(style->TextFont());
 }
 
-// Fill a slot from the input fields. Foreground colors 0 to 3 are off, on, off-highlighted and on-highlighted.
-// The resource name picks the picture: ".img" an image, ".art" an art set, anything else a stamp.
-// A .fnt font name gets uifnt.gtx instead. No bitmap font or button art is ever loaded, and button_picture always
-// ends as -1.
+// Prepare a menu style. Store text and background colors in this order for each set,
+// off, on, highlighted off and highlighted on. Opacity values from 1 to 31 become fully
+// opaque. For a picture name, try an image for ".img", then an art set for ".art",
+// otherwise a stamp. A font name containing ".fnt" selects uifnt.gtx. If the name
+// contains ".gtx", load the named font even if ".fnt" also matched. Leave the old
+// bitmap font and separate button art empty and discard the requested button picture.
 void InitUIStyle(UIStyleRecordFields* style, const UIStyleInputFields* input) {
     style->active = 1;
     style->bitmap_font = 0;

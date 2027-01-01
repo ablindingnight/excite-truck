@@ -1,7 +1,19 @@
-// Water pools: the flat water plane, rippling 3D pools (a damped wave height field drawn as an environment-mapped
-// strip mesh) and flat shallows, with wheel and body splashes from the cars. No shipped track has water3d.val,
-// water2d.val or flatwtr.mod: only the wheel splashes (SplashCarInWater) run in the game.
-// Talks to: efxman, partman, trkefx, model, mrender, world, water, betarace (AddBetaRacePuddle), carmodel.
+// Make spray at truck wheels that reach or dip below the track's water level.
+// 1. At race setup, make room for 512 drops and arrange to check for splashes as the
+//    race runs. Even where no pool is visible, wheel height alone decides immersion.
+// 2. While race time advances, check trucks moving faster than 2.5 units per second
+//    and less than 50 units from the camera after scaling distance for the view.
+//    In split screen use the smaller scaled distance. If either camera follows a
+//    truck and hides its body, skip that truck in both views.
+// 3. For each attached wheel low enough, request one drop for every four whole units
+//    per second of horizontal truck speed, up to six drops per wheel per update.
+//    Wheels need not touch the ground. Scatter drops at water level with a random
+//    upward speed. Wheels on opposite sides give the drops opposite spins.
+// 4. The particle system limits and draws the spray. Resetting the race clears the
+//    drops. Unloading the effects frees the spray system. The main water draws separately.
+// Unused: no US course supplies the flat water model, rippling pools or shallow pools.
+// A rippling pool would also mark a puddle for Excite Race.
+// Talks to: efxman, water, partman, trkefx, world, model and betarace.
 #include "game/mem.h"
 #include "game/partsys.h"
 #include <string.h>
@@ -322,9 +334,11 @@ static f32 RippleDamp(f32 a, f32 b) {
     return d + 0.1f;
 }
 
-// Unless the world frame time is 0, for each of the n entries with dist under 2500.0f, car speed over 2.5f and active
-// set: calls WaterPool::SplashCar per pool, WaterShallow::SplashCar per shallow, then SplashCarInWater if HasWater()
-// (always: HasWater() is always 1).
+// Skip splash checks when the time step is zero or nearly zero. Check trucks that
+// pass the body visibility test, move faster than 2.5 units per second and are less
+// than 50 units from the camera after scaling distance for the view. Check rippling
+// and shallow pools first if present. The game always treats the track as having water,
+// so it then checks the wheels even on courses without pools.
 void SplashCars(const EfxEntry* car_entry, int n) {
     f32 far = 2500.0f;
     if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
@@ -512,9 +526,12 @@ void FreeWaterSplashParticles(void) {
     }
 }
 
-// For each wheel still on the car at or below the water height, emits min(horizontal speed / 4, 6) splash trail
-// particles on the water within 0.5 of it, moving with the car's x/z velocity plus kicks along its x and y axes that
-// grow with speed and random spread, with a random upward speed.
+// For each attached wheel at or below water level, request one drop per full four
+// units per second of horizontal truck speed, up to six per update. Start each drop
+// at water level within half a unit of the wheel along each horizontal axis.
+// Add speed-dependent kicks along the truck's sideways and upward axes to the truck's
+// velocity. Scatter both horizontal speeds and replace the vertical speed with a
+// random upward speed. The particle system adds further scatter.
 void SplashCarInWater(EfxCar* car) {
     for (int i = 0; i < 4; i++) {
         if (car->wheels[i].flags & 8) {
@@ -779,10 +796,14 @@ void WaterPool::AddHeight(int x, int y, f32 amount) {
 }
 
 
-// Returns 1 when the dots of the point's x/z offset from origin with (dxx, dxz) and (dyx, dyz) are within 0.5 to
-// nx - 1.5 and 0.5 to ny - 1.5 and its y is below origin.y - 0.1f; else 0. The dots are not divided by the step
-// length squared, so they are cell indices only for unit steps: with shorter steps this reaches past the far edge,
-// with longer ones it stops short of it.
+// Unused: no course has a rippling pool. A point would count as inside if it lay
+// more than 0.1 units below the height of the grid origin and passed both horizontal
+// tests. For each grid direction, take the dot product of the horizontal distance
+// vector from the origin to the point with one grid step. Accept values from 0.5
+// through the number of grid points in that direction minus 1.5, allowing a small
+// rounding error at each end. The test omits division by the squared step length.
+// Even on perpendicular axes, steps shorter than one unit admit more cells along
+// that axis and longer steps admit fewer.
 int WaterPool::ContainsPoint(const ValVec3* position) {
     int in = 0;
     V2C d;
