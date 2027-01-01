@@ -1,6 +1,7 @@
 // Truck exhaust, engine smoke and smoke from fires. Radiator steam never appears.
-// 1. While world time advances, update each truck within 100 units of a camera after view scaling.
-//    A view that follows a truck and hides its body stops that truck's smoke in every view.
+// 1. While world time advances, update each truck less than 100 units from a camera after view scaling.
+//    If a view following a truck hides its body, that truck requests no new exhaust or engine smoke
+//    in any view. Puffs already in the air keep aging.
 // 2. A truck with exhaust pipes asks for a pale puff on its third eligible update and every other
 //    update after that. A repeating pattern picks the pipe. Nothing starts the dark exhaust burst.
 // 3. Engine heat above 62.5% calls for heavy smoke. Overheating takes priority and calls for

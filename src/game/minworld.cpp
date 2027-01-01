@@ -1,5 +1,6 @@
-// Unused: a driving preview for the garage. Excite Race, Challenge, Versus and Tutorial never run it.
-// The menu keeps the track scene flag off and fills the same pose directly in InitializeCarSlotView.
+// Unused: a driving preview for the garage. The menu never starts the track scene.
+// The menu places and turns the truck by three points on the garage backdrop: front left, front right and
+// rear centre. Without a backdrop the truck uses the default position and orientation.
 // The preview would start a truck four units above the terrain on a circle of radius 325 at speed 30.
 // Before each physics step it would put the truck back on the circle and zero its horizontal velocity.
 // Nothing sets the target speed. After the step it would copy the pose, velocities and wheel data into

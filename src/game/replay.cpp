@@ -1,18 +1,18 @@
-// Replays: Replay on the results menu after a race (Continue, Restart, Replay) makes RunRace call ReplayRun to run the
-// race again. Recording (playcar.cpp): every physics tick (1/59.94 s) outside a replay, each player truck's controls
-// (steering, pedals, tilt, gear, buttons) go into an 8-byte packet the truck drives from, 36000 a player (10 min); a
-// race restart starts it over; AI trucks are not recorded. Playback: recording off, results and awards locked,
-// RestartPhysics restarts the race (a fade) with the same seeds, and physics drives the player trucks from the packets
-// and the AI: the same race, in one view. At the last recorded tick or 4 s after the rules call the race done, it
-// starts over. Controls (player 1's Wii Remote, held sideways; button keys: ReplayKeyToAction): hold the +Control Pad
-// for the left, right, up or down camera (modes 12, 13, 14, 7; left and right swap when mirrored), let go for race
-// camera 4; + pauses or resumes (not after the end); A restarts the replay (and unpauses); - views the next truck, AI
-// too (2+ human players); 2 opens the results menu: up and down pick, 2 on Continue or Restart (race again) fades out
-// and leaves, 2 on Replay or 1 closes it. Until the button legend has slid in (0.6 s), A, 2, -, 1 and B only bring it
-// up; it hides 3 s after; HOME pauses. Not for players: the debug replay, a keyboard developer tool opened by
-// 'T'. This build reads no keyboard (keybd.cpp) and no remote button sends 'T' in a replay (in a race, - does), so only
-// a 'T' pressed as a race ends and still queued could open it. Dead: every other action (lock, debug and blimp cameras,
-// overlay switch, so 1 and B only wake the legend), TakeReplayRequest (never true), DrawContinuePrompt, WarnDiverged.
+// Replay on the results menu reruns the race in one view. During racing, each player truck uses eight bytes
+// of steering, pedal, tilt, gear and button inputs per tick (1/59.94 second). Restarting the race resets
+// each player's recording, which holds 36,000 ticks (about ten minutes). AI rivals drive without recordings.
+// Playback stops recording, locks results, pauses awards and restarts physics with a fade and the same random seeds.
+// Saved inputs drive the players' trucks except when the computer takes over. Playback repeats at the last saved
+// tick or once the race has been over for more than 4 s. Manual and automatic repeats block automatic repeats for 2 s.
+// On player one's sideways Wii Remote, hold left, right, up or down to change views. Mirror swaps left and right.
+// Release for the race view. Each alternate view lasts over 1 s even if released sooner. HOME pauses. Plus pauses
+// or resumes until the end. A restarts and resumes. In Versus, Minus switches between the two players' trucks.
+// 2 opens results. Up and down select. Press 2 on Continue to leave or Restart to race again, both with a fade.
+// Replay or 1 only closes the menu. Unused: a second replay straight after this one, which no choice asks for.
+// The button guide starts visible. Outside results, A, 2, Minus, 1 and B renew its 3 s timer. Until it slides fully
+// back in (up to 0.6 s), they only recall the guide. 1 and B do nothing more. Debug replay would need a T still queued
+// from pressing Minus in the race. No keyboard or replay button sends T. Unused in normal playback: camera lock,
+// debug and blimp controls, overlay switching, the continue prompt and the divergence warning.
 // Talks to: gameloop, overlay, playcar, joy, physics, world, cscript, blimpcam.
 #include "game/overlay.h"
 #include "game/cscript.h"

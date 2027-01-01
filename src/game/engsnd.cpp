@@ -3,8 +3,9 @@
 // At load time player trucks get 2D sound, panned left for player one and right for player two in Versus.
 // Other trucks get 3D sound at the truck. Changing drivers later leaves that choice intact.
 // Each update uses focus_volume if any camera targets the truck and 90% of it otherwise, ignoring nonfocus_volume.
-// An impaired truck stays silent while its loops keep updating. A loop's pitch is the engine rpm times the
-// table's rpm_factor, divided by the loop's sample_rpm.
+// A disabled truck's engine goes silent while its loops keep updating. Each loop's base pitch multiplier
+// is engine rpm times the table's scale (0.52 for mus68 or 1 for 4tuned), divided by the loop's reference rpm.
+// For 3D engines, motion toward or away from the listener can shift the pitch again.
 // The shared fade times the rpm and requested throttle gains gives the target level. Each loop's level
 // moves by at most 0.2 per update. The first engine starts the fade task and the last removes it.
 // The fade heads toward zero during loading unless skipped, or once the event has stayed complete for over

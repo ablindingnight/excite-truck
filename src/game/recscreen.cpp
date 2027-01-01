@@ -1,11 +1,11 @@
-// Records screens (current profile). Records menu (records.lyt): the main menu's Records (popwarn.cpp; off until the
-// one mandatory tutorial, Basics 1, is passed): Achievements = trophy cabinet (achview.cpp), Tricks = Best Stunts
-// (frname.cpp), Times = Best Times (times.cpp). Event records box (ep_records.lyt): A (key PageUp, the "Records"
-// prompt) on the career event screen (evpath.cpp; tiers Excite, Super Excite, Mirror) or while picking a challenge on
-// the Challenge map (chalpath.cpp). Its 5 rows (stats.cpp), best first (score, then the better time): score, grade,
-// time, truck icon ("-" if empty; a row keeps a driver name, never shown), under "track - event" and the event's best
-// time (its own record, not the rows'). Excite-type events: race time, lowest best (TIME). Challenges (Gate, Ring,
-// Crush): XTRA TIME, seconds left at the end (Crush: its Time Bonus, 0 after a time out), highest best. Back closes it.
+// Records for the current profile. Passing Basics 1 unlocks Records on the main menu (records.lyt).
+// Choose Achievements for the trophy cabinet, Best Stunts for tricks or Best Times for race times.
+// Press A at the Records prompt to open the event records box (ep_records.lyt) while choosing an
+// Excite, Super Excite or Mirror event or a Challenge on the map. Back closes the box.
+// The box shows the track and event names and the event's best time, its own record. Five rows below give score,
+// grade, time and truck icon. Empty rows show dashes and no icon. Each record stores the driver's name but never
+// displays it here. Rows rank by score, highest first, then by time. Shorter race times win in Excite Race (TIME).
+// More time left wins in Gate, Ring and Crush (XTRA TIME). Crush uses its Time Bonus, zero on timeout.
 // Rows: awards.cpp adds one when a one-player race (Excite Race or Challenge; not tutorials or Versus) runs to its end
 //    with a score not 0 in the top 5. It saves the truck raced and its trim and _E switch as they are then (stats.cpp).
 // Terms: _E = a truck's unlockable second version (Wolf_E; own icon); the garage stars a truck once its _E is open.
