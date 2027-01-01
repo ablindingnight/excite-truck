@@ -1,9 +1,18 @@
-// Ground materials: "umat" ground materials from the world's material table. Each
-// material ("matN" with a "ground" subtable) is a layer of up to six blended textures with uv scales, a
-// detail texture and on/off-road surface types. Per frame the ground builder adds vertices and 24-index
-// triangle batches into 65 lists keyed by layer mask; drawing walks the layers and their lists, then draws
-// the world map tint and the ocean quad.
-// Talks to: gndtex (drawing), groundvis, xlobj, texture, res.
+// How the ground gets its textures and which surface the wheels find under them.
+// 1. Read up to six layers per ground material from umat.val. Each shipped layer names two
+//    numbered textures. The wheels use separate road and off-road surface codes. Most layers
+//    leave both at their defaults.
+// 2. Rebuild the visible ground for each view. Reserve 24 slots per patch for a vertex count
+//    and the indices, then return any spare slots. Group patches by the layers they need.
+// 3. Normally patches wider than eight terrain cells use a single picture of the whole terrain.
+//    Without it or in crystal mode (set only by a test track), use the layer groups at all sizes.
+//    Unused: swlmap.tex would also force layers at all sizes. No US track supplies it.
+// 4. Draw each layer over the groups that need it. In normal drawing, the first layer in each
+//    group replaces the old color. Later layers add to it. Each uses its own weight map.
+//    Draw decals, then the whole-terrain picture for its group, fading it over the boundary
+//    patches. The ocean surrounds the terrain unless crystal mode or swlmap.tex disables it.
+//    It needs an ocean texture or the terrain picture as a fallback. Transparent objects follow.
+// Talks to: umat, groundvis, gndtex, xlobj, texture, heightfld and tedash.
 #include "game/bonemgr.h"
 #include "game/xlobj.h"
 #include "game/gndtex.h"
@@ -255,8 +264,9 @@ void FreeGroundMaterials(void) {
     gGroundMaterials.count = 0;
 }
 
-// Loads ground layer mname from its "ground" table: "detail_tex", the textures "tex1", "tex2", ... with u/v scales
-// (tune's when given), and the on/off-road surface types.
+// Try the detail texture, then require each numbered texture up to the first gap. There are
+// only two pairs of texture scales. Unless overridden, use surface code 0 on the road and
+// surface code 2 off the road.
 inline void GLayer::Load(ValueNode* ground, const char* mname, ValueNode* tune) {
     f32 u[2] = {0.2f, 0.05f};
     f32 vertical_scale[2] = {0.2f, 0.05f};

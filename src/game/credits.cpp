@@ -1,6 +1,18 @@
-// What it holds: the credits screen (ShowCredits) - pages and items from credits.val with fades, a
-// background movie (credits.bik), "fire text" and smoke art, extra delays and a quit hotkey.
-// Talks to: widgetwin (runs it as a menu), uistyle, gart, uidraw, musicplr, random.
+// The end credits play over credits.bik. Fire and smoke follow the text as it appears.
+// 1. Excite Race starts the credits when you first pass every Super Excite cup, and again when
+//    you first earn S in every Mirror event. Passing all Super Excite cups also opens a way
+//    to watch again from Options with the A button.
+// 2. Remember the current song and request the credits music. If credits.val loads, show its
+//    21 pages in order until the player quits or the show ends.
+//    Each page runs as a menu. After a half-second delay, the labels start on their own timers.
+//    Each reveals 30 bytes a second. While a label is appearing it keeps resetting the page's
+//    hold timer. Normally the page closes 1.5 seconds after its text stops appearing.
+// 3. The last page keeps resetting the timer even after the text finishes. It waits for a key.
+//    In the Super Excite showing, keys can end the credits only after five seconds on that page.
+//    In the Mirror and Options showings, a button press can end the whole show from the first page.
+// 4. Fade out of the credits and remove the movie. Excite Race also fades back in. Finally request
+//    the previous song again, even if the credits table failed to load.
+// Talks to: evpath, uioptions, widgetwin, uianime, uistyle, gart, uidraw, musicplr and random.
 #include "game/strcopy.h"
 #include "game/uistyle.h"
 #include "game/musicplr.h"
@@ -481,10 +493,10 @@ void CreditsFireText::Set(int style, const char* src_text, f32 delay) {
 struct CreditTextBoundsNew {
     f32 left, top, right, bottom;
 };
-// Reveals 30 bytes per second after offset by temporarily terminating the text at the byte index.
-// Style flags 2 and 4 align the partial label. Until the cutoff exceeds the byte length, the page hold time
-// resets and fire appears at the full label's left edge plus the partial width and another 0 to 9 units.
-// The extra distance depends on the fractional progress through the byte.
+// After this label's delay, temporarily end the string at the number of bytes revealed (30 per second).
+// Shift a right-aligned label left by the missing width, or a centered one by half that width.
+// Even at exactly the full byte count, reset the page timer and try to emit fire and smoke.
+// Their x is the full left edge plus the partial width and 0 to 9 units for progress within the next byte.
 void CreditsFireText::Draw(void) {
     f32 elapsed = GetCreditsTextElapsedTime();
     if (elapsed < offset) return;

@@ -1,7 +1,16 @@
-// Car smoke: engine smoke by damage state, exhaust puffs from the
-// exhaust parts, fire smoke and radiator steam, plus the shared small/large fire smoke
-// emitters.
-// Managers: EngineSmokeMan, ExhaustSmokeMan, RadiatorSmokeMan, MiscSmokeMan. Talks to: efxman, partman.
+// Truck exhaust, engine smoke, radiator steam and smoke from fires.
+// 1. While world time advances, update each truck within 100 units of a camera after view scaling.
+//    A view that follows a truck and hides its body stops that truck's smoke in every view.
+// 2. A truck with exhaust pipes asks for a pale puff on its third eligible update and every other
+//    update after that. A repeating pattern picks the pipe. Nothing starts the dark exhaust burst.
+// 3. Engine heat above 62.5% calls for heavy smoke. Overheating takes priority and calls for
+//    darker smoke. Breaking the hood latch can also select heavy smoke or white radiator steam.
+//    The steam uses one randomly chosen vent until an update sees a different damage state.
+//    The light engine smoke needs a progressive damage rule that none of the event types enables.
+// 4. Fires request small or large puffs separately. The explosion smoke hook does nothing.
+//    The particle manager decides whether to add each puff and handles drawing and aging.
+//    A world reset restarts the exhaust pattern and clears vent choices and existing particles.
+// Talks to: efxman, partman, world, fire and sparks.
 #include "game/raceopts.h"
 #include "game/mem.h"
 
@@ -187,7 +196,8 @@ void SpawnSmallFireSmoke(const ValVec3* position, const ValVec3* velocity) {
 // Does nothing.
 void SpawnExplosionSmoke(const void*, const ValVec3*, f32) {}
 
-// For each active car closer than 10000, updates the engine, exhaust and radiator smoke for its state.
+// Update engine smoke, exhaust and steam only when world time changes, for each truck not marked
+// hidden whose nearest scaled camera distance is strictly below 100 world units (10000 squared).
 void UpdateSmokeEffects(const EfxEntry* car_entry, int n) {
     if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;
@@ -364,9 +374,10 @@ ExhaustSmokeMan::~ExhaustSmokeMan(void) {
 // Clears exhaust state and restores each car's count from its effect data.
 void ExhaustSmokeMan::Reset(void) { Clear(); }
 
-// While a burst is above 0.05, emits dark puffs from one part (the puff rate follows the burst) and
-// multiplies the burst by 0.75 each call; otherwise emits a light puff from the next exhaust part
-// in gExhaustSmokeOrder every 2 calls.
+// For a truck with pipes, the first two calls build up to one puff. Then request light smoke every other call,
+// advancing through the eight entries in gExhaustSmokeOrder and wrapping the result to the pipe count.
+// Unused: a burst would request dark smoke from one pipe only when a puff is due.
+// Each burst update would reduce the burst strength by a quarter.
 void ExhaustSmokeMan::Update(int i) {
     ExhaustState* s = &cars[i];
     if (s->count >= 1) {
@@ -563,7 +574,8 @@ void RadiatorSmokeMan::Reset(void) {
     }
 }
 
-// In state 3 picks one random radiator point and emits from it every call; leaving the state clears it.
+// In the radiator damage state (3), choose a random vent if there is one. Keep requesting
+// steam there until an update sees a different state or a reset clears the choice.
 void RadiatorSmokeMan::Update(int i, int state) {
     RadiatorCar* c = &cars[i];
     if (state == 3 && !c->cur && c->count > 0) {

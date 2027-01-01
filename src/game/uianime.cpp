@@ -1,8 +1,18 @@
-// UI animation sets: a stack of animation states for menu screens.
-// Each pushed state loads "a_<screen>.val": keyframed "present"/"unpresent" tracks per UI object
-// (offset, alpha, scale over time) and named "special" one-shot animations, and applies them to the UI
-// objects by anim_index as the screen transitions in or out.
-// Talks to: uictx, widgetwin, window.
+// Menu animation. Widgets with the same animation index move, scale and fade together.
+// 1. Before opening a dialog, try a_<layout name>.val or the file chosen for this opening.
+//    Save the tracks for the new window. A nested dialog gets its own set. Closing it frees
+//    that set and returns to the previous window's animations.
+// 2. Start with "present" if the previous layout name is empty or matches a parent entry,
+//    if the file accepts any parent, or if the caller requested reverse. Otherwise start with
+//    "unpresent" backwards. A window can still change direction while open.
+//    On close, Back (result -1) selects "present" backwards. Other results select "unpresent"
+//    forwards. An abort can cut the close short. No tracks in the selected direction means no delay.
+// 3. The longest track in each direction sets the duration. Interpolate position, scale and
+//    opacity between frames and hold the end pose of a shorter track.
+// 4. Named effects such as the credits fades run on their own clock even while the menu is open.
+//    Starting one stops competing effects on the same index. Apply active effects last, replacing
+//    the ordinary pose. They keep applying the last frame until stopped unless set to end automatically.
+// Talks to: uiapi, widgetwin, window, uictx, valtable, achview and credits.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -121,10 +131,10 @@ struct AnimState {
 
 
 
-// Fills track from the "frame" children of sub: each gives a key with "t" plus "scale", "alpha" and "offset", which
-// default to the key before it by child index (1, 1 and (0, 0) for child 0). Logs when sub is missing or has no frames.
-// `keys[j - 1]` is the key before only while every child is a frame: a child of another name before a frame makes it
-// a key not yet written, or one past the end.
+// Read "frame" children in order. Each gives a time. Missing scale, opacity and offset use the previous
+// key's values, starting at normal size, full opacity and no shift. The previous key is found by child
+// number, though only frames get keys, so another child before a frame can pick an unwritten key or go
+// past the array. Missing and empty tracks only call DebugPrint, which produces no output here.
 inline void LoadTrack(UiAnimTrack* track, ValueNode* sub) {
     if (sub) {
         UiAnimKey* k;

@@ -1,6 +1,18 @@
-// Named pad, keyboard and mouse bindings, option strings and input detection.
-// ResetInputBindState saves the pad and mouse readings used for comparisons during key detection.
-// GetPrevBindingAxis and WasBindingPressed return zero for keyboard keys.
+// Driving controls. Turn names in each player's options into Wii Remote readings for the driver.
+// 1. Look up a name without regard to case in a table of 122 controls. An unknown name leaves
+//    the action unbound. If the option itself is missing, store the current binding's name.
+//    The driver assigns the controller separately. Changing a binding leaves its press latch alone.
+// 2. Once driving input is ready, sample all four controller slots except while paused or
+//    playing back recorded physics. A disconnected slot or a control the pad does not report
+//    gives zero. Buttons and D-pad directions read as off or on. For tilt, take one side of
+//    an axis or map the whole range to a value from zero to one.
+// 3. The held test stays true while the value exceeds 0.2. The new-press test returns true
+//    just once until that same test sees a release. Each binding remembers this separately,
+//    without comparing consecutive controller samples.
+// 4. Unused on Wii: a control picker with 21 display names and a separate Set Control dialog
+//    that would compare the first pad with a snapshot taken on opening. No shipped layout has
+//    the detection widget. The keyboard and mouse tables have no live key or mouse input here.
+// Talks to: controls, options, physdriver, joy, rjoy, keybd, eventq and widgets.
 #include "game/vidsetup.h"
 #include <string.h>
 #include "game/common.h"
@@ -56,9 +68,8 @@ extern const NamePair gBindingNameAliases[21] = {
 #include "dumpdata/gBindingNameAliases.inc"
 };
 
-// Pad axis codes (a Binding's code when its type is kBindPadAxis), named as gBindEntries names its rows
-// ("JoyALeft", "JoyAXPlus"...). A to D are the pad's four sticks: A reads x and y, B ax3 and ax2, C ax4 and ax5,
-// D ax6 and ax7.
+// Axis codes for four possible pairs of inputs. A reads x and y, B ax3 and ax2, C ax4 and ax5, D ax6 and ax7.
+// The Wii Remote supplies tilt in x and y.
 enum PadAxisCode {
     kJoyALeft = 0, kJoyARight = 1, kJoyAUp = 2, kJoyADown = 3,
     kJoyBLeft = 4, kJoyBRight = 5, kJoyBUp = 6, kJoyBDown = 7,
@@ -210,9 +221,8 @@ void SaveBinding(Binding* binding, const char* key, int section) {
     SetOptionString(section, key, buf);
 }
 
-// Reads the pads and mouse and keeps them as the earlier state that WasBindingPressed and GetPrevBindingAxis read;
-// CDetect::ReleasePrimary calls it as the Set Control dialog opens. The pads are read twice
-// (InitializeJoyStatus(1) two times) before the copy.
+// Unused: the Set Control dialog would read the pads and mouse twice and keep the second readings as the
+// baseline for the whole search. The previous-value helpers always return zero for keyboard keys.
 void ResetInputBindState(void) {
     gMouse.x = 0.0f;
     gMouse.y = 0.0f;

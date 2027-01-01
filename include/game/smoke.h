@@ -1,6 +1,6 @@
 #ifndef GAME_SMOKE_H
 #define GAME_SMOKE_H
-// smoke.cpp's functions that other files use, as it defines them.
+// Truck smoke setup and reset, fire puff requests and the empty explosion hook. Car updates run via efxman.
 #include "game/common.h"
 
 void InitializeSmokeSystems(void);

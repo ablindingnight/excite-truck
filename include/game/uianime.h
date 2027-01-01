@@ -1,6 +1,6 @@
 #ifndef GAME_UIANIME_H
 #define GAME_UIANIME_H
-// uianime.cpp's functions that other files call, as it defines them.
+// Menu transitions and named effects. Prepare tracks for the next window, push them on open and pop on close.
 #include "game/common.h"
 
 void InitUiAnime(void);
