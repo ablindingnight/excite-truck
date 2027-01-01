@@ -1,14 +1,15 @@
 // Ground checks tell trucks, cameras and effects how high the track is at a horizontal position.
 // A full check reports whether it found ground and can give the surface normal and material.
 // A request for just the height returns zero if there is no ground at that spot.
-// Two ways of moving a point onto the ground accept a hint from an earlier search. Both ignore it.
-// On a miss, the version that clears the hint leaves the point in place. The version that keeps
-// the hint sets the point's height to zero.
-// The sphere test projects the centre onto the ground twice. Both distances must be below the limit.
+// Two ways to snap a point to the ground take a hint from an earlier search. Both ignore its old value.
+// On a miss, the version that clears the hint leaves the point alone. The one keeping the hint sets height to zero.
+// The sphere test measures perpendicular distance from the centre to the plane at the centre's X and Z. Only if that
+// distance is below the limit does it project the centre onto the plane. It then tests the original centre against
+// the ground plane at the projected point. Both distances must be below the same limit.
 // Pickups and other objects can follow moving ground. At setup the game picks up to three terrain
 // changes with the largest effect on height at that spot. Every physics tick, even when paused,
 // the game updates the object's height using the current strength of those changes.
-// Talks to: heightfld, world, phystask, sphcoll, carbody, camstate, pickup, trackobj, chunks.
+// Talks to: heightfld, world, phystask, sphcoll, carbody, camstate, betarace, pickup, trackobj, chunks.
 #include "game/common.h"
 #include "game/floatops.h"
 #include "game/ground.h"

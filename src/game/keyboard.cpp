@@ -1,5 +1,5 @@
-// On-screen keyboard for creating a profile in an empty slot. The profile screen supplies a name
-// buffer and saves the name on success. nameent adds the cursor and opens namenter.lyt with NameChooser.
+// On-screen keyboard for creating a profile in an empty slot. The profile screen supplies space for the name.
+// Choosing Done with a nonempty name sets the profile name and requests a save.
 // 1. Start on the first digit with capitals on. Four rows have ten keys each. The last row has three
 //    wide keys: Caps, Space and Done. Arrows wrap. Moving straight back from a wide key can restore
 //    the column that led to it.
@@ -8,8 +8,10 @@
 // 3. The buffer ends in an underscore while there is room. On screen all empty spaces show underscores.
 //    The next space blinks, or the last character when full. At ten characters the selection jumps
 //    to Done. Choosing another character then replaces the last one. Done needs a nonempty name.
-// Talks to: profile and nameent run the dialog, locale supplies the wide key labels, and gtext,
-// image and uidraw draw the name, keys and blinking highlight.
+// The keyboard loads and releases namebox.img but never draws it. The key boxes and blinking highlight are
+// coloured rectangles. The selected key can glow and grow as the highlight pulses.
+// Talks to: profile, nameent (opens namenter.lyt and adds the cursor), locale (wide key labels), image,
+// gtext (name and key labels), uidraw (rectangles).
 #include "game/common.h"
 #include "game/image.h"
 #include "game/gtext.h"

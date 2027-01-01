@@ -2,15 +2,15 @@
 // Crash effects keep truck fragments in one group. Each surface with debris settings has a separate
 // group of ground fragments and can give them a different texture.
 // Course objects share a debris group when the first 15 characters of the group names match,
-// ignoring case. The game frees the models when the last effect using that group releases it.
+// ignoring case. When the last effect releases the group, the game releases the group's model references.
 // The US effect tables name wood and ground debris. A full group cannot add new pieces.
 // Each flying piece follows one of six spins shared across the race. Truck fragments use the
 // truck's full colour for direct light and half brightness for ambient light.
-// About one in three truck fragments skips ground checks. Wood always skips them and slows faster in air.
+// About one in three truck fragments skips ground checks. Wood always skips them and has stronger air drag.
 // Other truck fragments and ground debris bounce when they pass below the ground.
 // If a piece cannot find the ground, it falls without checking again.
-// After a bounce with upward speed below 0.2 metres per second, the piece stops spinning and
-// sinks for two seconds. A flying piece disappears once an update finds it at least five seconds old.
+// After a bounce, a piece with vertical velocity below +0.2 m/s (including downward motion) stops spinning and sinks
+// for two seconds. A flying piece disappears once an update finds it at least five seconds old.
 // Resetting the world clears the pieces but keeps the models and the six spins.
 // Unused: two settings absent from US tables would let a named group choose a model copy or change a texture.
 // Talks to: efxman, sparks, partemit, trkefx, model, ground, random.

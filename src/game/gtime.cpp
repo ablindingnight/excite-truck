@@ -1,4 +1,4 @@
-// Times menu animations such as button fades and highlight pulses. The clock reports seconds
+// Times menu animations such as the blinking keyboard cursor and highlight pulses. The clock reports seconds
 // from the last reset using the most recent window update.
 // Menu drawing setup starts the clock. A regular window resumes it on opening and pauses it on closing.
 // Dialogs leave that choice alone. Both kinds check the clock while open and during a closing fade.

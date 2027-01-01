@@ -8,8 +8,11 @@
 // returns car 0's pick even when it updates another car's choice.
 // A set schedules a random check 2000 to 4000 seconds ahead. A due check can pick the same line again.
 // Unused: restricting these checks to legal_transition_regions. The sets leave that list empty.
-// Orbit can request a switch separately. That pick steps past a repeat, wrapping even in a one-line set.
-// Attaching to the nearest line and switching both renew the timer. World shutdown frees both sources.
+// Unused: pace control (Orbit) would ask for another line only when a computer truck was over 99,999 m further
+// ahead of the player than its target gap. No course allows that. A repeat pick would step to the next line and wrap.
+// A player truck gets the set line whose point is nearest to it when its computer driver is set up or reset and
+// when it is put back on the track, comparing one point per line from above. That pick, like a switch, restarts
+// the truck's check timer. World shutdown frees both line sources.
 // Talks to: world, idealline, idealres, deity, orbit, aicar, random.
 #include "game/racesetup.h"
 #include "game/arenabnd.h"
