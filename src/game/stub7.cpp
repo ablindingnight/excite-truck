@@ -1,12 +1,14 @@
-// phystask.cpp calls OnRacePhysicsInit after setting up the tire list and OnRacePhysicsCleanup after freeing it.
-// A stripped unit: 2 empty functions and its statics.
+// Runs but does nothing: race physics reaches one empty step just after setting up the tire list
+// and another just after freeing the list. Restarting race physics skips both.
+// Talks to: phystask.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/stub7.h"
 
 
-// Does nothing between tire list initialization and alarm event setup.
+// Runs but does nothing: race setup then reserves space for timed actions. The game never adds any
+// actions to that list.
 void OnRacePhysicsInit(void) {}
 
-// Provides an empty race cleanup hook after freeing the tire list and before freeing the interlude action list.
+// Runs but does nothing: race cleanup continues by freeing the list of interlude actions.
 void OnRacePhysicsCleanup(void) {}

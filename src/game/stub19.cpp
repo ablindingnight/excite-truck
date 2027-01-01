@@ -1,11 +1,14 @@
-// A stripped unit: no code left, only its statics and the empty names of the three callback items.
+// Supplies the empty names used for menu actions when a window opens, closes or fades.
+// Startup adds this file's tag to a list and prepares a menu end marker and a half-transparent black tint.
+// Unused: the routine that would create three unnamed menu items is absent from the shipped game.
+// Talks to: menuitem, uiapi, version.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
 
-// Never called, so the linker dropped it. But this is the first unit to make the three callback items, so their
-// names are its copies; the game uses them, which keeps the unit. What else the function did is not known.
+// Unused: the missing routine would make three menu items with no names or actions. The game still uses
+// the three empty names for other menus. Any other purpose of the original routine is unknown.
 void StrippedMenu(void) {
     MenuItem items[] = {
         MenuItem((void (*)(void))0),

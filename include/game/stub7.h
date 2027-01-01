@@ -1,6 +1,6 @@
 #ifndef GAME_STUB7_H
 #define GAME_STUB7_H
-// stub7.cpp's functions that other files use, as it defines them.
+// Runs but does nothing: race physics calls these empty steps during setup and cleanup.
 #include "game/common.h"
 
 void OnRacePhysicsInit(void);
