@@ -1,6 +1,12 @@
-// Load pool: fixed-size buffer slots filled by asynchronous resource streams
-// (at most three in flight), with a completion callback per slot.
-// Talks to: res.
+// Unused: this loader would read pieces of terrain scenery in the background. All eight US
+// terchunk.val files list zero pieces, so the game never creates the loader.
+// The terrain code would reserve 32 equal buffers of 128 KiB in one allocation and allow up to
+// three reads at once. Each model request would ask for all the disc sectors covering the file,
+// including padding. A request too large for one buffer would stop the game.
+// A model already in memory would be copied instead of read from disc. When the read finished, the game
+// would prepare the model for drawing if still needed. The buffer would stay occupied either way.
+// The game would have to release the buffer separately or discard the whole pool.
+// Talks to: terchunk, modelpool, res.
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/log.h"
@@ -12,22 +18,22 @@
 
 
 
-// Unused in the US game: only terrain model pools make a LoadPool, and every shipped terchunk.val has count 0.
+// Unused: each terrain read would have its own part of the buffer and a way to report completion.
 struct LoadSlot {
     s32 state;           // offset 0x0 (0 free, 1 loading, 2 done)
-    // This slot's slotSize piece of the pool's buffer.
+    // Unused: this read would use one fixed-size part of the shared memory.
     u8* buf;             // offset 0x4
-    // The async stream being loaded, 0 when none.
+    // Unused: the stream would be kept here until the read finished or was cancelled.
     AsyncResource* res;  // offset 0x8
-    // Called by Poll with the data, its size and arg when the load is done; may be 0.
+    // Unused: a request could specify work to do when the data arrived. Terrain would use this to prepare a model.
     LoadCallback cb;     // offset 0xC
     void* arg;           // offset 0x10
-    // Bytes requested (the resource's full length when StartLoad got 0 or less); never read.
+    // Unused: would record the requested byte count including any sector padding. Nothing reads it back.
     s32 size;            // offset 0x14
 };
 
 
-// Allocates one buffer of n * size bytes and n slots; every slot is free and owns its size bytes of the buffer.
+// Unused: would divide one allocation into equal buffers and mark each one free.
 LoadPool::LoadPool(s32 n, s32 size) {
     count = n;
     slotSize = size;
@@ -41,7 +47,7 @@ LoadPool::LoadPool(s32 n, s32 size) {
     }
 }
 
-// Cancels every slot that is still loading, then frees the slots and the buffer.
+// Unused: would cancel outstanding reads before freeing the records and shared memory.
 LoadPool::~LoadPool(void) {
     for (int i = 0; i < count; i++) {
         LoadSlot* s = &slots[i];
@@ -58,9 +64,10 @@ LoadPool::~LoadPool(void) {
     delete[] buf;
 }
 
-// For each loading slot, checks its stream; once the data is in, the slot becomes done, the stream is deleted and the
-// callback (if any) is called with the data, its size and the slot's argument. A done slot stays taken until
-// FreeSlot.
+// Unused: would check each read in progress. Once the data arrived, the loader would close the stream
+// and do any work requested for completion. For terrain, the game would get the data, the file size
+// without padding and the model identity. It would prepare the model for drawing only if still needed.
+// The completed read would still hold its buffer until explicitly released.
 void LoadPool::Poll(void) {
     for (int i = 0; i < count; i++) {
         LoadSlot* s = &slots[i];
@@ -79,10 +86,11 @@ void LoadPool::Poll(void) {
     }
 }
 
-// Starts loading size bytes from offset of the named resource into the first free slot and returns the slot number;
-// -1 when 3 slots are already loading or none is free. A size of 0 or less means the resource's full length, so it is
-// the whole resource only for offset 0 (with an offset above 0 that is a fatal error). A missing resource, a size
-// above the slot size, or a range past the end of the resource is a fatal error.
+// Unused: would start a read in the first free buffer and return its number. Three reads underway
+// or no free buffer would return minus one. A missing file or wrong type would stop the game.
+// A nonpositive size would request the full span of 2048-byte sectors covering the file, including padding.
+// The game would stop if the request exceeded one buffer or the starting offset plus the requested
+// size exceeded that span. The terrain loader would ask for the full span starting at offset zero.
 int LoadPool::StartLoad(const char* name, u32 type, u32* info, LoadCallback cb, void* arg, s32 offset, s32 size) {
     int i;
     int active = 0;
@@ -123,7 +131,8 @@ int LoadPool::StartLoad(const char* name, u32 type, u32* info, LoadCallback cb, 
     return -1;
 }
 
-// Frees slot i and returns 1; returns 0 and leaves it alone while it is still loading.
+// Unused: would refuse to release a buffer during a read. Otherwise it would mark the buffer free
+// and report success, even if already free.
 int LoadPool::FreeSlot(int i) {
     if (slots[i].state == 1) {
         return 0;

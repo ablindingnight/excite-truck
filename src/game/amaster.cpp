@@ -1,9 +1,19 @@
-// Arena masters: the current event's game mode ("master"), created by
-// event type, and the global functions that forward to it; a few GameMode helpers; and the null
-// master used when the event has none.
-// InitializeArenaMaster creates it by event type (ZoneMaster, BetaMaster, ring challenge, crush) or a
-// NullArenaMaster; the forwarders include HandleCarRespawn, ApplyDamageFactor and DrawArenaTimesPage.
-// Talks to: zone, betarace, ringchal, crushmaster, tutorial, deity, awards.
+// Chooses the rules for the selected event, including where trucks start, how collisions count and what to show.
+// Excite Race and Versus share rules. Gate, Ring and Crush each have their own.
+// During Tutorial the lesson or lesson list handles buttons before the event, sets the intro length
+// and replaces the times page. A lesson can also choose where trucks start. The list supplies no starts.
+// When a lesson ends, the game asks the computer to drive. Once the player chooses to continue,
+// the game also stops counting the truck as racing while leaving the lesson.
+// Resetting race physics restarts the event and any selected lesson, clears the green flag and resets
+// the finish clock and each truck's boost glare. Only active trucks count as racing after green.
+// Driving is a separate decision. Ring allows driving until the challenge ends. Crush allows it while
+// computer trucks remain. The usual test requires the green flag and an active truck.
+// Outside interludes each race update runs the event before the tutorial. The finish clock advances
+// while the event reports completion and resets otherwise. More than four seconds on that clock
+// can end a replay before the last recorded frame.
+// The event supplies its own standings. Race cleanup ends Tutorial, releases the event and clears boost glare.
+// Unused: a fallback with no race rules would keep every truck active and never finish.
+// Talks to: world, phystask, deity, placecar, playcar, betarace, zone, ringchal, crushmaster, tutorial, overlay.
 #include "game/raceopts.h"
 #include "game/amaster.h"
 #include "game/gameloop.h"
@@ -28,7 +38,7 @@
 #include "game/subtask.h"
 #include "game/zone.h"
 
-// The master for events without one of their own.
+// Unused: this fallback would run an event without its own rules. All four supported event types select their own.
 class NullArenaMaster : public GameMode {
 public:
     // All events set flag 0x200, so shutdown never deletes this fallback master.
@@ -77,8 +87,7 @@ f32 gTimeSinceArenaDone;           // time since the master finished
 f32 damageFactor = 1.0f;    // damage factor
 f32 gCarRumbleLevels[kRaceCarSlots];
 
-// Makes the master for the event type (ZoneMaster, RingChalMaster, BetaMaster or CrushMaster, by the event type);
-// other types are a fatal error.
+// Chooses the rules for Gate, Ring, Excite Race including Versus, or Crush. An unknown type here stops the game.
 GameMode* CreateArenaMaster(const RaceSetup* setup) {
     switch (setup->opts.type) {
     case kEventZone:
@@ -95,8 +104,8 @@ GameMode* CreateArenaMaster(const RaceSetup* setup) {
     }
 }
 
-// Makes the master (a real one only when the type has bit 0x200, else the null master), reads the event's
-// damage_factor, starts the tutorial and clears the green-flag flag and done timer.
+// Prepares the event and tutorial, reads the damage multiplier and clears the green flag and finish clock.
+// All supported events select their own rules. The fallback would be used only for a type without arena rules.
 void InitializeArenaMaster(const RaceSetup* setup) {
     u32 type = setup->opts.type;
     gArenaEventType = type;
@@ -114,8 +123,8 @@ void InitializeArenaMaster(const RaceSetup* setup) {
 // Only Excite overrides Load. It reads event data and triggers, then looks for puddles.val, absent in US races.
 void LoadArenaMaster(void) { gCurrentArenaMaster->Load(); }
 
-// WorldEndCommon shuts down tutorial challenges, deletes and clears
-// gCurrentArenaMaster, and zeroes gCarRumbleLevels for all car slots.
+// End Tutorial and release the event rules when the race world closes. Clear each truck's
+// boost glare level.
 void ShutdownArenaMaster(void) {
     ShutdownTutorialChallenges();
     delete gCurrentArenaMaster;
@@ -128,8 +137,8 @@ void ShutdownArenaMaster(void) {
 // Returns the current event master for driver, physics and display calls. Shutdown clears the pointer.
 GameMode* GetGameMode(void) { return gCurrentArenaMaster; }
 
-// Resets the master, green flag and car rumble levels. It starts the
-// tutorial challenge and clears the time since the arena ended.
+// Restart the event and any selected lesson. Clear the green flag, the finish clock and
+// each truck's boost glare level.
 void ResetMasterState(void) {
     gCurrentArenaMaster->Reset();
     gGreenFlagStarted = 0;
@@ -140,8 +149,8 @@ void ResetMasterState(void) {
     gTimeSinceArenaDone = 0.0f;
 }
 
-// Steps the master and the tutorial; while the master is done it adds one step (0.0167 s) per call to the time since
-// it was done, else zeroes it.
+// Update the event, then the lesson. Count one simulation step towards the finish delay
+// if the event reports completion. Otherwise start the delay over from zero.
 void UpdateArenaMaster(void) {
     gCurrentArenaMaster->Update();
     UpdateTutorial();
@@ -155,7 +164,7 @@ void UpdateArenaMaster(void) {
 // Every event supplies its own tick update, leaving this empty default unused.
 void GameMode::Update(void) {}
 
-// Leaves the physics packet unchanged because every event inherits the empty status hook.
+// Runs but does nothing: all four events leave the shared physics report unchanged here.
 void FillArenaStatus(StatePacket* p) { gCurrentArenaMaster->FillStatus(p); }
 
 // Draws the event's overlay on top of the current player's racing display.
@@ -167,7 +176,7 @@ void DrawArenaReplayOverlay(int player) { gCurrentArenaMaster->DrawReplayOverlay
 // Supplies the player's display flags. Only Excite varies them for tutorials and player count.
 int GetArenaOverlayFlags(int player) { return gCurrentArenaMaster->GetOverlayFlags(player); }
 
-// Sets gGreenFlagStarted, then calls the arena master's OnGreenFlag. All modes inherit the empty handler.
+// Marks the race as started. None of the four events adds any work at the green flag here.
 void StartGreenFlag(void) {
     gGreenFlagStarted = 1;
     gCurrentArenaMaster->OnGreenFlag();
@@ -198,8 +207,9 @@ void HandleCarContact(CarBody* car, CarBody* other_car, const ValVec3* contact, 
 // Unused: ApplyCarImpactDamage calls it only under event flag 0x4000, which no shipped event has. Empty award.
 void NotifyCarsCollided(int a, int b) { gCurrentArenaMaster->Collide(a, b); }
 
-// A truck's start at each physics reset (placecar.cpp InitCarStart, its only caller), never a respawn: a tutorial
-// lesson's place_<car> first, else the mode's own start (Gate, Ring, Crush); 0 leaves it to the grid or start slots.
+// Choose a start when race physics resets. A lesson gets first choice. If the lesson supplies
+// no position, Gate, Ring or Crush can choose one. Use the grid or a preset start if neither does.
+// Unused: freezing the simulation would bypass both requests. The game never requests a freeze.
 int HandleCarRespawn(Respawn* out, int car, int mode) {
     if (QueryTutorialTask(out, car, mode)) {
         return 1;
@@ -210,14 +220,15 @@ int HandleCarRespawn(Respawn* out, int car, int mode) {
 // A stuck player can request a return to the track in Excite or Freestyle. The airlift call is disabled.
 void RespawnArenaCar(int car) { gCurrentArenaMaster->RespawnCar(car); }
 
-// The master adjusts the damage first, then it is scaled by the event's damage_factor and the career's adjustment.
+// Runs but does nothing: the event and career adjustments are empty and US events leave the damage
+// multiplier at one.
 void ApplyDamageFactor(int car, PlayerLook* look) {
     gCurrentArenaMaster->AdjustDamage(car, look);
     look->damage_tweak *= damageFactor;
     CareerAdjustDamage(car, look);
 }
 
-// Has the master fill the results; returns 1 when the master does not use the default results.
+// Fills the standings and reports success. All four supported events provide their own results.
 int FillArenaResults(RaceStandings* results) {
     gCurrentArenaMaster->FillResults(results);
     return gCurrentArenaMaster->UsesDefaultResults() == 0;
@@ -278,28 +289,32 @@ int HasArenaPostRace(void) { return gCurrentArenaMaster->HasPostRace(); }
 // Every event declines the separate pre-race overlay. Its regular intro is already allocated.
 int HasArenaPreRace(void) { return gCurrentArenaMaster->HasPreRace(); }
 
-// Called with mode zero. Freestyle clears stuck and uses the next teleport after a trigger, clamping at the last.
+// Ask the event where to return a truck to the track. Ring clears the truck's stuck status.
+// If the current set has return points and the truck has triggered the current point, Ring uses
+// the next point or repeats the last one. Otherwise Ring leaves the choice to the game.
 int GetMasterRespawn(int car, Respawn* out, int mode) { return gCurrentArenaMaster->GetRespawn(car, out, mode); }
 
-// Reads the stored boost vibration for the next physics step and the chase camera's alignment adjustment.
+// Reads the truck's boost glare level for the camera and for the next physics step. The camera shows
+// as little as half of it when the view is angled away from the truck's front-to-back line.
 f32 GetCarRumbleLevel(int i) { return gCarRumbleLevels[i]; }
 
-// Stores the PreStep ramp toward one on gas under boost or zero otherwise, limited to twice the frame time.
+// Stores the truck's new boost glare level. It rises towards full while the truck is boosting with the gas
+// held and falls towards zero otherwise. A complete rise or fall takes half a second.
 void SetCarRumbleLevel(int car_index, f32 rumble) { gCarRumbleLevels[car_index] = rumble; }
 
-// Only unselected mode 15 would draw this page. Every event inherits an empty draw method.
+// Unused: the separate event page would draw nothing. The game never selects it.
 void DrawArenaPage(void) { gCurrentArenaMaster->DrawPage(); }
 
-// Mode 15 is never entered and its event page has no setup work.
+// Unused: entering the separate event page would do no setup.
 void EnterArenaPage(void) { gCurrentArenaMaster->EnterPage(); }
 
-// Mode 15 is never selected. Leaving its arena page would run an empty event hook.
+// Unused: leaving the separate event page would do no cleanup.
 void LeaveArenaPage(void) { gCurrentArenaMaster->LeavePage(); }
 
-// The game loop never ticks the mode 15 page. No event supplies a page update.
+// Unused: the separate event page would have nothing to update.
 void UpdateArenaPage(void) { gCurrentArenaMaster->UpdatePage(); }
 
-// The unused arena page would pass every key through to normal input handling.
+// Unused: the separate event page would leave every button for normal input handling.
 int HandleArenaPageKey(int p) { return gCurrentArenaMaster->HandlePageKey(p); }
 
 // True once the master has been done for more than 4 seconds.

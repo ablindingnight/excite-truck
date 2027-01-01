@@ -1,4 +1,4 @@
-// Arena control, race status, respawn, and results.
+// Race rules shared by the simulation and the display, including starts, truck recovery and results.
 #ifndef GAME_AMASTER_H
 #define GAME_AMASTER_H
 

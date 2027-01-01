@@ -5,17 +5,19 @@
 
 // Position, speed and acceleration of the follower (1) and of the body it follows (2).
 struct Motion {
-    // An AI follow order would start the follower at minus the gap. No US interlude issues that order.
+    // Unused: the follower would start at the requested spacing minus the actual forward separation.
     f32 p1;  // offset 0x0
-    // Unused following speed. Interlude orders would subtract it from the lead car's predicted speed at intercept.
+    // Unused: to match speeds at the requested spacing, the game would subtract the follower's
+    // current speed from the leader's predicted speed there.
     f32 v1;  // offset 0x4
-    // Follower acceleration in the catch-up equation. Follow orders use 0.5 plus the requested speed minus car speed.
+    // Unused: the game would estimate the follower's acceleration by subtracting the follower's
+    // speed from the speed requested by the order, then adding 0.5 to the difference.
     f32 a1;  // offset 0x8
-    // Target position. Follow orders put the lead car at zero and the follower at minus the gap.
+    // Unused: both orders would use zero for the leader's starting position.
     f32 p2;  // offset 0xC
-    // Unused: no shipped interlude orders a car to follow. Lead car speed; a2 is zero, so the stop case never runs.
+    // Unused: the leader's current speed would stay constant, ruling out the stop calculation.
     f32 v2;  // offset 0x10
-    // Unused: no shipped interlude orders a car to follow. Lead car acceleration; the only order sets 0.
+    // Unused: both follow orders would set the leader's acceleration to zero.
     f32 a2;  // offset 0x14
 
     // Forward separation minus the requested spacing. No shipped interlude gives the AI a follow order.

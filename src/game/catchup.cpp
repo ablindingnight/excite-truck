@@ -1,6 +1,13 @@
-// Catch-up acceleration control for two bodies moving along a line: a quadratic intersection-time solver feeds the
-// acceleration correction. Unused: no shipped interlude gives a follow order. The stop-before-interception case needs
-// a slowing leader, and the only caller passes zero leader acceleration. Called by: interlude.
+// Unused: a scripted scene would tell one car to follow another. No US interlude gives either follow order.
+// The follower would measure how much farther ahead the lead car is than requested, along the follower's
+// forward axis. The calculation treats both cars as moving on that line and the leader as holding speed.
+// At the requested spacing, within a small tolerance, both throttle and brake would be off.
+// Otherwise the calculation estimates when the cars would reach that spacing and how to match speeds then,
+// with separate rules for nearly equal accelerations and for a spacing the cars would fail to reach.
+// A positive acceleration request would set throttle to ten times the request.
+// A negative request would set braking to the absolute value of the requested acceleration.
+// Both controls stop at full strength. The extra calculation for a slowing leader would never apply.
+// Talks to: interlude.
 #include "game/common.h"
 #include "game/catchup.h"
 #include "game/moduletag.h"
@@ -87,9 +94,10 @@ f32 ComputeCatchupAcceleration(const Motion* m) {
     return r;
 }
 
-// When the second body moves forward but is slowing (v2 above 0, a2 below 0) and it comes to a stop no later than the
-// catch-up time, works out the acceleration as if it had stopped there (position at the stop, speed and acceleration
-// 0) and adds 6 to gCatchupCase; otherwise the plain ComputeCatchupAcceleration.
+// Unused: both follow orders would assume steady lead speed. A separate rule would apply if a slowing
+// leader moving forward would stop at or before the predicted time for reaching the requested spacing.
+// The game would then recalculate with the leader parked at the stopping point and mark the result
+// as a stop. Without such a prediction the game would use the original motion.
 f32 ComputeCatchupAccelerationWithStop(const Motion* m) {
     f32 t;
     f32 v2 = m->v2;
@@ -114,7 +122,9 @@ f32 ComputeCatchupAccelerationWithStop(const Motion* m) {
     return ComputeCatchupAcceleration(m);
 }
 
-// Unused because no US interlude gives AI follow orders. Would check for a target stop by interception time.
+// Unused: no US scene gives a follow order. The game would clear the record of which calculation
+// it used last and return the acceleration needed by the follower. Both orders assume steady lead
+// speed, so neither would use the calculation for a stopping leader.
 f32 CalculateCatchupAcceleration(Motion* m) {
     gCatchupCase = -6;
     return ComputeCatchupAccelerationWithStop(m);

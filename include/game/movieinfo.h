@@ -1,7 +1,7 @@
 #ifndef GAME_MOVIEINFO_H
 #define GAME_MOVIEINFO_H
 
-// movieinfo.cpp's functions that other files call, as it defines them.
+// Menu screens share the current background movie. Without a shared movie, each screen can open its own.
 #include "game/bink.h"
 #include "game/common.h"
 

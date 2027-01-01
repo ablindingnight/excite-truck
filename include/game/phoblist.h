@@ -1,6 +1,6 @@
 #ifndef GAME_PHOBLIST_H
 #define GAME_PHOBLIST_H
-// phoblist.cpp's functions that other files call, as it defines them.
+// Lists of nearby collision candidates and a shared list for large objects.
 #include "game/common.h"
 
 struct PhobCell;

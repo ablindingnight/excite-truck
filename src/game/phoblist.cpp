@@ -1,6 +1,12 @@
-// PhobList: a 100x100 grid of physics-object lists over the track (20-unit
-// cells), with a separate list for large objects, built from a fixed node pool.
-// physcol uses it to find nearby objects. Talks to: physcol, phystask.
+// Finds nearby objects for collision checks. The game searches around the object being tested.
+// For a check along a line pointing almost straight up or down, the search centres on the starting point.
+// The track is divided into 100 by 100 cells, each 20 metres across. Positions beyond the grid
+// use the nearest edge cell. An object goes in the cell containing its position unless its radius
+// exceeds 20 metres, in which case it goes on a separate list.
+// A search checks the cells at the four corners of a square extending 9.6 metres each way from
+// the search point, then the large-object list. The collision tests decide which candidates are hit.
+// All lists share space for 512 entries. Moving to a different list returns the old entry for reuse.
+// Talks to: phystask, rigid, physcol, ball.
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/phoblist.h"
@@ -51,8 +57,7 @@ void FreePhobNode(PhobNode* n) {
     gFreePhobNodes = n;
 }
 
-// Allocates the pool of gPhobNodePoolSize nodes (initially 512), the 100 by 100 grid and the large-object list; every
-// node starts free.
+// Creates an empty grid and a separate list for large objects. All 512 entries start free.
 void InitPhobList(void) {
     gPhobNodePool = new ("phobnode_pool") PhobNode[gPhobNodePoolSize];
     gPhobGrid = new ("phoblist") PhobCell[100 * 100];
@@ -82,8 +87,8 @@ PhobCell* GetPhobCell(const ValVec3* pos, f32 radius) {
     return &gPhobGrid[z * 100 + x];
 }
 
-// Gives the cells that the box of the position +- 9.6 in x and z touches (1, 2 or 4), then the large-object list; n
-// counts that list too.
+// Returns one, two or four distinct cells around the search point, then the large-object list.
+// The search reaches 9.6 metres to either side on both horizontal axes. The count includes the extra list.
 void FindCellNeighbors(PhobCell** out, int* n, const ValVec3* pos) {
     int x0 = CellIndex(pos->x - 0.48f * 20.0f);
     int x1 = CellIndex(0.48f * 20.0f + pos->x);
@@ -120,7 +125,8 @@ void AddPhobNodeToCell(PhobCell* c, CollVolume* p) {
     c->head = n;
 }
 
-// Removes the object from the cell's list; an object that is not there is a fatal error.
+// Removes the first match and returns the entry for reuse. Assumes a nonempty list.
+// If the search reaches the end without a match, the game stops.
 void RemovePhobFromCell(PhobCell* cell, CollVolume* phob) {
     PhobNode* prev = cell->head;
     PhobNode* n;

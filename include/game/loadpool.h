@@ -7,7 +7,7 @@ struct LoadSlot;  // loadpool.cpp
 
 typedef void (*LoadCallback)(u8* data, s32 size, void* arg);
 
-// A pool of asynchronous load slots over one buffer (loadpool.cpp); modelpool owns one.
+// Unused: terrain models would share memory for background reads. US tracks list no terrain pieces to load here.
 class LoadPool {
 public:
     LoadPool(s32 n, s32 size);
@@ -17,13 +17,13 @@ public:
     int StartLoad(const char* name, u32 type, u32* info, LoadCallback cb, void* arg, s32 offset, s32 size);
     int FreeSlot(int i);
 
-    // One allocation for all load slots. Slot i reads into the slice starting at i times slotSize.
+    // Unused: one allocation would hold all the buffers, one after another.
     u8* buf;          // offset 0x0
-    // Slots in the pool, from the constructor; slots and buf are sized by it, and every slot loop runs to it.
+    // Unused: would count the buffers, including those waiting for a request.
     s32 count;        // offset 0x4
-    // Byte stride between slot buffers and maximum load size. A nonpositive request uses the full resource size.
+    // Unused: would set the spacing between buffers and the largest request in bytes.
     s32 slotSize;     // offset 0x8
-    // The count slot records, each with its slice of buf; StartLoad takes a free one, Poll and FreeSlot step them.
+    // Unused: one record per buffer would track whether it was free, loading or waiting for release.
     LoadSlot* slots;  // offset 0xC
 };
 

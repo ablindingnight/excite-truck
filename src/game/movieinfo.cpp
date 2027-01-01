@@ -1,6 +1,13 @@
-// Movie info: a stack of opened movies (the current one on top) with a "missing"
-// fallback, plus standalone movie handles.
-// Main type: MovieInfo. Talks to: tevbink. Handles: MovieWidget; stack: credits, gamedo, mmain, popwarn, uiapi.
+// Chooses the background movie for menus. The main menu uses uisingle. The credits temporarily
+// put their movie on top, then uncover the previous movie when the credits pages close.
+// Before an event, including a Versus race, the game removes the current menu movie if present.
+// In that case it opens uisingle afresh when the player returns to the menus.
+// If a shared movie is already open, new screens share the top movie even when they ask for another name.
+// Closing a screen leaves shared movies open. With none shared, a screen can open and free its own movie.
+// If the video file fails to open, the game keeps the requested name and retries on updates.
+// HOME stops the movie advancing to the next frame.
+// Unused: the game would try the backup movie "missing" only if it failed to create a movie record.
+// Talks to: mmain, popwarn, credits, gamedo, uiapi, widgets, tevbink.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -34,8 +41,9 @@ void CopyMovieBaseName(char* dst, const char* src, int n) {
     dst[n - 1] = 0;
 }
 
-// Clears the movie, stores its base name (up to 0x3F characters) and opens that Bink movie. OpenBinkMovie never
-// returns 0, so the fallback to the movie "missing" does not run and this always returns 1.
+// Starts a movie record with the requested name, dropping the final extension and keeping up to
+// 63 bytes. Always reports success because even a failed video load creates a record.
+// Unused: the attempt to open "missing" would need the record itself to be absent.
 int OpenMovieInfo(MovieInfo* movie, const char* name, int flag) {
     memset(movie, 0, sizeof(MovieInfo));
     CopyMovieBaseName(movie->name, name, 0x40);
@@ -59,7 +67,8 @@ int PopMovieStack(void) {
     return 0;
 }
 
-// Opens a movie on top of the stack and returns 1; OpenMovieInfo always opens one, so the drop never runs.
+// Makes a new movie the shared background, keeping any previous one underneath. Reports success
+// even if the file failed to open because the game still kept a record.
 int PushMovieInfo(const char* name) {
     MovieStackEntry* m = new ("single_movie_info") MovieStackEntry;
     if (OpenMovieInfo(m, name, 1)) {
@@ -83,13 +92,14 @@ void ReplaceWithSingleMovie(void) {
 // Reports whether the movie stack has an entry.
 int HasPushedMovie(void) { return gMovieStack != 0; }
 
-// Pushes the credits movie with loop flag 1 and reports stack insertion. The backend never reads the flag.
+// Adds the credits movie and reports success. The game stores the request to loop but never checks it.
 int PushMovie(const char* name) { return PushMovieInfo(name); }
 
 // Unloads the top movie and reveals the previous entry, returning zero if the stack was empty.
 int PopMovie(void) { return PopMovieStack(); }
 
-// While a movie is pushed, returns that top movie instead of opening name.
+// Gives the screen the current shared movie regardless of the name requested.
+// If no movie is shared, opens a separate one for the screen.
 MovieInfo* OpenMoviePlayInfo(const char* name, int flag) {
     if (HasPushedMovie()) {
         return gMovieStack;
@@ -102,7 +112,8 @@ MovieInfo* OpenMoviePlayInfo(const char* name, int flag) {
     return m;
 }
 
-// True while a movie is pushed, else when the base name of name equals want (ignoring case).
+// Accepts any name while a shared movie is open. Otherwise drops the final extension from
+// the requested name and compares the first 63 bytes with the stored name, ignoring case.
 int MovieInfoMatchesName(const char* want, const char* name) {
     char buf[0x40];
     if (gMovieStack) {
@@ -115,7 +126,7 @@ int MovieInfoMatchesName(const char* want, const char* name) {
 // Updates the movie's Bink handle. The HOME menu blocks frame advance.
 void UpdateMovie(MovieInfo* movie) { UpdateBinkMovie(movie->handle); }
 
-// Unloads and frees the movie, unless a pushed movie is in use.
+// Frees the supplied movie only when no shared movie is open. The game removes shared movies separately.
 void FreeMovieInfo(MovieInfo* movie) {
     if (!gMovieStack) {
         UnloadBinkMovie(movie->handle);
@@ -126,5 +137,6 @@ void FreeMovieInfo(MovieInfo* movie) {
 // Passes the movie handle and widget rectangle to the Bink renderer.
 void RenderMovieInfo(MovieInfo* movie, f32 x, f32 y, f32 w, f32 h) { RenderBinkMovie(movie->handle, x, y, w, h); }
 
-// Unused completion test. A stacked menu movie blocks the notifying layout. The Bink stub returns zero.
+// Unused: would always report unfinished. Only the transition screen asks for notice at the end
+// of a movie. The game skips that screen while the shared menu movie is open.
 int IsMoviePlaybackFinished(MovieInfo* movie) { return IsBinkPlaybackFinished(movie->handle); }
