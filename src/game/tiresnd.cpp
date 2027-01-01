@@ -1,6 +1,11 @@
-// Tire sounds: the squeal voice, loud with the wheels' slip past a
-// threshold, plus the car's road sounds.
-// TireSound plays "squeal.sfx"; created per truck by carbody. Talks to: sound.
+// Tire sounds for player trucks. The game updates the rolling sounds but creates a squeal sound that never plays.
+// No track uses the ground material that would let slipping wheels start the squeal.
+// After updating the truck's wheels, the game checks for squeal and separately updates the rolling sounds.
+// Rolling sounds use the highest surface number remembered by the four wheels. A wheel updates that
+// number on contact and keeps it in the air. Speed affects pitch and volume. Each grounded wheel adds
+// a quarter of the volume for that speed, so an airborne truck has silent rolling sounds.
+// Removing the truck releases both kinds of sound.
+// Talks to: carbody, roadsnd, sound.
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/sound.h"
@@ -11,7 +16,7 @@
 #include "game/tiresnd.h"
 
 
-// Requests tire squeal and road sound for the car. Only a valid squeal gets the player index.
+// Sets up both sounds. If the squeal sound is available, assigns it the truck's number.
 inline TireSound::TireSound(CarBody* car) {
     this->car = car;
     squeal = Create3DSound("squeal.sfx", kSndClassTireSqueal, &this->car->vel, &this->car->mtx.pos);
@@ -22,11 +27,10 @@ inline TireSound::TireSound(CarBody* car) {
 }
 
 
-// Creates road and squeal sounds for a player car, tying the squeal to the car's velocity and position.
+// Gives a player truck tire sounds. The squeal follows the truck's position and velocity.
 TireSound* CreateTireSound(CarBody* car) { return new ("tiresnd") TireSound(car); }
 
-// CarBody deletes the tire sound at teardown. The squeal and road
-// sounds are released independently.
+// Releases each sound that was created.
 TireSound::~TireSound(void) {
     if (squeal) {
         delete squeal;
@@ -37,8 +41,11 @@ TireSound::~TireSound(void) {
     }
 }
 
-// Sums, over the wheels whose surface sound is 0, how far comp is past 0.8 (at most 0.25 each) and plays the squeal
-// looped at that volume and pitch 1 while the sum is above 0.001, else stops it; then updates the road sound, if any.
+// The game sets squeal volume to zero and tells the sound to stop. The rolling sounds still update if available.
+// A grounded wheel subtracts 1.4 from slip and keeps at least zero. An airborne wheel or a reset gives zero.
+// Unused: on the required material, only the excess above 0.8 after that subtraction would count toward
+// squeal volume, up to a quarter of full volume per wheel.
+// Above 0.001 total volume, the squeal would loop at normal pitch.
 void TireSound::Update(void) {
     f32 sum = 0.0f;
     for (int i = 0; i < 4; i++) {

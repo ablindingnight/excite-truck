@@ -1,6 +1,11 @@
-// System settings: reads the console settings (aspect ratio, sound mode,
-// progressive scan, Wii Remote rumble and speaker volume) once and caches them.
-// Talks to: kernel (init), homebtn, rjoy.
+// Reads the Wii's picture, sound and controller settings at startup.
+// Widescreen on the console forces widescreen in the game and adjusts the HOME Menu to match.
+// On NTSC the game uses 480p when progressive scan is on and the video connection supports it.
+// The sound mixer starts with the console's mono, stereo or surround setting.
+// When the player leaves the HOME Menu, the game reads the Wii Remote settings again and updates
+// rumble permission. The game stores the speaker volume for four Wii Remotes, but the sound mixer
+// uses only the first two volume settings for Wii Remote playback.
+// Talks to: kernel, homebtn, mrender, gx, mixer, rjoy, spu, file.
 #include "game/spu.h"
 #include "game/common.h"
 #include "game/file.h"
@@ -18,13 +23,13 @@ bool gProgressiveMode;  // progressive
 bool gRumbleEnabled;  // rumble
 f32 gWpadSpeakerVolume;  // speaker volume
 
-// Always returns NULL.
+// Gives the general file system no SD card reader. MP3 playback handles the card separately.
 FileSystem* CreateSdFileSystem(void) { return 0; }
 
 
-// Starts the system configuration and waits while its status is 1; status 2 is a fatal error. Reads the aspect ratio
-// (wide, else standard), the sound mode (mono or surround, else stereo) and whether progressive scan is on, then the
-// Wii Remote settings.
+// Waits for the console settings to be ready and stops the game if the console reports an error.
+// Unknown aspect ratios and sound modes fall back to standard screen proportions and stereo.
+// Also reads progressive scan, rumble and Wii Remote speaker volume.
 void InitializeSystemConfig(void) {
     u32 status;
     SCInit();
@@ -60,16 +65,16 @@ void InitializeSystemConfig(void) {
     UpdateWpadSettings();
 }
 
-// Empty system shutdown hook. The cached console settings stay intact.
+// Unused: the title screen keeps the menu loop running. Shutdown would leave the settings in memory.
 void SystemConfigEnd(void) {}
 
-// Rumble is on when the Wii Remote motor mode is 1; the speaker volume is the system's value divided by 127.
+// Reads whether the Wii allows rumble and divides the Wii Remote speaker setting by 127 to get the volume scale.
 void UpdateWpadSettings(void) {
     gRumbleEnabled = SCGetWpadMotorMode() == 1;
     gWpadSpeakerVolume = SCGetWpadSpeakerVolume() / 127.0f;
 }
 
-// Returns the console aspect ratio. A value of 1 selects widescreen for HOME and forces widescreen in display setup.
+// Reports whether the console uses widescreen for display setup and the HOME Menu.
 s32 GetSystemAspectRatio(void) { return gSystemAspectRatio; }
 
 // Returns the console's mono, stereo or surround setting for mixer startup, defaulting to stereo.
@@ -78,7 +83,7 @@ s32 GetConsoleSoundMode(void) { return gConsoleSoundMode; }
 // Reports the console's progressive setting. NTSC output also needs a DTV connection for 480p.
 int IsProgressiveMode(void) { return gProgressiveMode; }
 
-// Returns the cached Wii Remote motor permission that the controller code copies into its rumble flag.
+// Tells the controller system whether the Wii allows rumble.
 bool IsRumbleEnabled(void) { return gRumbleEnabled; }
 
 // Returns the console speaker setting divided by 127 for all four Wii Remote channels.

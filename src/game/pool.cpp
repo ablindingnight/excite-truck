@@ -1,6 +1,9 @@
-// Fixed-size object pool: a free list carved from one MemAlloc block (or a
-// caller-supplied buffer).
-// Main type: Pool (Init, Reset, Alloc, Free; "Panic: out of memory in pool(%s)"). Talks to: mem.
+// Reserves reusable memory for sounds, menus, model joints, background loading and drawing.
+// Each pool divides one allocation into a fixed number of equal blocks. A request takes the first free
+// block. Returning a block puts it first in line for the next request from that pool.
+// The game stops if it cannot reserve the memory or if a request finds no free block.
+// Destroying a pool releases all its memory at once.
+// Talks to: mem, joint, mrender, res, sound, uictx, voicesnd.
 #include "game/common.h"
 #include "game/mem.h"
 #include "game/log.h"
@@ -12,8 +15,9 @@
 // Allocates the pool's own block storage and initializes its free list.
 Pool::Pool(const char* name, s32 count, s32 size) { Init(name, count, size, 0); }
 
-// Takes block_count blocks of size bytes from the buffer given, or from a new allocation, and links them into the
-// free list; no memory is a fatal error. A full pool is a fatal error unless panic is cleared.
+// Reserves enough space for all the blocks and starts with every block free.
+// The game always asks for new memory. If there is too little, the game stops during that request.
+// Unused: a supplied buffer would let the pool borrow memory instead.
 void Pool::Init(const char* tag, s32 block_count, s32 size, void* buffer) {
     external = buffer != 0;
     panic = 1;
@@ -33,8 +37,8 @@ void Pool::Init(const char* tag, s32 block_count, s32 size, void* buffer) {
     }
 }
 
-// Links all count blocks, starting at the free pointer, into one free list (each block's first word points at the
-// next) and sets the used count to 0.
+// At setup, writes the address of the next block in the first word of each block, in order. The last block
+// starts with zero to end the list. The number of blocks in use starts at zero.
 void Pool::Reset(void) {
     u8* end = (u8*)free + (count - 1) * ElemSize();
     for (u8* q = (u8*)free; q < end; q += ElemSize()) {
@@ -44,7 +48,8 @@ void Pool::Reset(void) {
     used = 0;
 }
 
-// Gives back the memory unless the buffer came from the caller.
+// Releases the whole allocation.
+// Unused: a pool using borrowed memory would leave that memory alone.
 Pool::~Pool(void) {
     if (!external) {
         MemFreeType1(mem);
@@ -52,7 +57,8 @@ Pool::~Pool(void) {
     mem = 0;
 }
 
-// Takes the first free block; with none left it is a fatal error, or 0 when panic is cleared.
+// Takes the first free block. A request when the pool is full stops the game.
+// Unused: disabling that check would let a request fail without stopping the game or giving out a block.
 void* Pool::Alloc(void) {
     void** p = free;
     if (!p) {

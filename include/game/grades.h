@@ -1,25 +1,23 @@
 #ifndef GAME_GRADES_H
 #define GAME_GRADES_H
-// An event's grade thresholds (grades.cpp): five score cutoffs (D's is always 0) and the passing grade, loaded from
-// the event's grades table.
+// Race results and the event menus use these rules to turn scores into grades.
 #include "game/common.h"
 
-// Event score thresholds and passing grade. Find takes the first nonnegative
-// threshold at or below the score.
+// The score needed for each grade and the lowest grade that passes.
 class Grades {
 public:
-    // Leaves the grade thresholds and passing index unset. Contest calls Reset after member construction.
+    // Leaves the minimums and passing grade unset. A new contest then sets all five minimums to minus one.
     Grades(void) {}
     Grades(ValueNode* table);
-    // Discards the grade values without resetting them or freeing a source table.
+    // Discards the grades without resetting them or freeing the source table.
     ~Grades(void) {}
     void Load(ValueNode* table);
     int Find(int score);
     int GetThreshold(int grade);
     void Reset(void);
-    // Find takes the first nonnegative threshold at or below the score. Load forces grade D to zero.
+    // Minimum scores from S to D. Loading a table sets D's minimum to zero.
     s32 thresholds[5];  // offset 0x0
-    // Largest passing grade index. Load falls back to 2 if no grade name matches.
+    // Lowest passing grade in the table. When loading the table, the game uses B for a missing or unknown letter.
     s32 passing;        // offset 0x14
 };
 

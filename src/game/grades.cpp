@@ -1,7 +1,13 @@
-// Race grades S-D: names, display names, and per-grade score thresholds
-// read from a .val table.
-// Keys include "passing_grade" and "default_bad_grade".
-// Talks to: eve; used by gradesched, loading and the results screens.
+// Turns a score into a letter grade and reads the passing grade from a table.
+// Race setup tries the event's table for this difficulty first, then the shared grade table.
+// The game tries S, A, B, C and D in order and gives the first grade whose minimum the score reaches.
+// It skips missing or negative minimums for S through C. Loading a table always sets D's minimum to zero,
+// even if the table specifies a higher score. A score below every minimum gets no grade.
+// Excite Race uses the table's passing grade, with B for a missing or unknown letter. Challenge uses
+// a separate goal for each event. All six goals require S. Both modes check the grade on the player's
+// best saved score for that event and difficulty. Without a saved score the player has yet to pass.
+// Results screens use a special symbol for S and ordinary letters for A through D.
+// Talks to: gradesched, eventpath, pathcareer, loading, awards, recscreen.
 #include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"
@@ -15,12 +21,12 @@ const char* const gGradeIcons[NUM_GRADES] = {"\\GRADE_S", "A", "B", "C", "D"};
 #include "game/grades.h"
 
 
-// Returns the grade's icon string by index without checking the range.
+// Gives the symbol for S or the letter for A through D. The game assumes the grade is in that range.
 const char* GetGradeDisplayName(int grade) {
     return gGradeIcons[grade];
 }
 
-// Looks up the exact grade name for IsChallengeContestPassed, returning -1 if no name matches.
+// Matches a Challenge goal to an uppercase grade letter exactly and reports no match for any other spelling.
 int FindGrade(const char* name) {
     for (int i = 0; i < NUM_GRADES; i++) {
         if (gGradeNames[i] != NULL && strcmp(gGradeNames[i], name) == 0) {
@@ -30,20 +36,20 @@ int FindGrade(const char* name) {
     return -1;
 }
 
-// Sets every grade threshold to -1 so none qualifies for a score.
+// Sets all five minimums to minus one for a new contest. No score qualifies until the table loads.
 void Grades::Reset(void) {
     for (int i = 0; i < sizeof(thresholds) / sizeof(thresholds[0]); i++) {
         thresholds[i] = -1;
     }
 }
 
-// Loads the thresholds, forces threshold 4 to zero and defaults an unrecognized passing grade to index 2.
+// Sets up the score minimums and passing grade from a table.
 Grades::Grades(ValueNode* table) {
     Load(table);
 }
 
-// Reads table: passing from "passing_grade" (grade 2, "B", when it names none) and each grade's threshold from the
-// key with its name, "D"'s forced to 0.
+// Accepts either case for the passing letter and uses B if the letter is missing or unknown.
+// Reads each minimum by letter and replaces D's minimum with zero.
 void Grades::Load(ValueNode* table) {
     const char* name;
     int i;
@@ -65,7 +71,7 @@ void Grades::Load(ValueNode* table) {
     thresholds[4] = 0;
 }
 
-// Returns the first qualifying grade index for FindGradeForScore and GradeOf, or -1 if none qualifies.
+// Returns the highest grade the score earns, or no grade if none qualifies.
 int Grades::Find(int score) {
     for (int i = 0; i < NUM_GRADES; i++) {
         if (thresholds[i] >= 0 && thresholds[i] <= score) {
@@ -75,7 +81,7 @@ int Grades::Find(int score) {
     return -1;
 }
 
-// Returns the indexed grade threshold, including -1 for an unset entry.
+// Returns the stored minimum. A missing minimum gives minus one, except that loading always sets D's to zero.
 int Grades::GetThreshold(int grade) {
     return thresholds[grade];
 }
