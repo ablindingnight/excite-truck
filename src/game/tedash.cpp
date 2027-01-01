@@ -1,7 +1,14 @@
-// Terrain editor dashboard: the debug overlay ("tedash.val") for painting the
-// track's material and road-opacity maps with .tga brushes, browsing object layers and their densities
-// and scales, dumping the world model, and the stats columns other units add.
-// Talks to: lweight, roadopac, objplace, simpletga, ovlayout, dashhelper, file.
+// Prepares a terrain editor panel for each race, but players never see the panel. Race setup loads
+// tedash.val, selects All Objects and saves the previous rule for panning at the edge of the screen.
+// Ground setup registers eight counters for terrain, scenery and trees. A prebuilt swell map
+// would skip this step, but no US track supplies one. The panel never displays the counts.
+// Returning to the menus clears the counter list, releases the layout and restores the previous camera rule.
+// Unused: the Wii game never opens this editor. The Objects page would let a designer choose
+// a layer and adjust the density and size of scenery. Two paint pages would offer brushes for
+// changing the ground surface or how much of the road shows. The Wii disc reader cannot list
+// the brush files, so both pages would have no brushes. The Advanced page would offer to make
+// a world map and a terrain model. Neither command could produce a file.
+// Talks to: gameloop, blimpcam, gmat, tree, objplace, xlobj, lweight, roadopac, simpletga, ovlayout.
 #include "game/objplace.h"
 #include "game/terrpick.h"
 #include "game/gmat.h"
@@ -142,8 +149,8 @@ u8 gTedashShowPeaks;   // show peaks
 u8 gTedashActive;
 bool gTedashShowWorldMap;   // show world map
 s32 gTedashWorldMapModel;
-// gTedashMode: the terrain editor's page, named by GetTedashModeName. Some switches also handle 5,
-// which has no name in that list.
+// Unused: the editor would cycle through Objects, Advanced, Material-Map and Road-Opacity.
+// A separate digging tool has no page in this cycle.
 enum TedashMode {
     kTedashObjects = 0,
     kTedashAdvanced = 1,
@@ -163,7 +170,8 @@ FixedSimpleArray<Brush, 16> gTedashBrushes;
 FixedSimpleArray<Stat, 32> gTedashStats;
 Cursor gTedashCursor;
 
-// Returns the name of mode 0 through 3, or the unknown name outside that range.
+// Unused: would give the page button the current page's name, or an unknown label
+// for a page outside the four-page cycle.
 const char* GetTedashModeName(int mode) {
     const char* names[4] = {"Objects", "Advanced", "Material-Map", "Road-Opacity"};
     if (mode >= 0 && (u32)mode < 4) {
@@ -175,8 +183,8 @@ const char* GetTedashModeName(int mode) {
 // Unused terrain dashboard lookup. Returns the material at the selected unsigned index modulo the material count.
 UMat* GetTedashMaterial(void) { return GetUMat(gTedashMaterialIndex); }
 
-// Copies the currently selected object tweaker from gTedashObjectLayer
-// into *out if gTedashSelection is in range, returning 1 on hit or 0.
+// Unused: would copy the selected scenery item's settings from the current layer and report
+// success. A selection outside the list would report failure and leave the previous details alone.
 int GetTedashSelectedObject(ObjItem* out) {
     FixedSimpleArray<ObjItem, 16> list;
     ExtractTweakersFromLayer(&list, 0, GetTedashMaterial()->set_placer, gTedashObjectLayer);
@@ -187,7 +195,7 @@ int GetTedashSelectedObject(ObjItem* out) {
     return ok;
 }
 
-// Steps modulo 7 until the index is below the ground object layer count or reaches 6 for All Objects.
+// Unused: Would cycle through available layers and All Objects, skipping missing layers.
 void CycleTedashObjectLayer(int step) {
     do {
         gTedashObjectLayer = (gTedashObjectLayer + step + 7) % 7;
@@ -204,7 +212,8 @@ void ChangeTedashMaterial(int step) { gTedashMaterialIndex += step; }
 // Unused current-material command. Advances the terrain material index by one regardless of the item name.
 void TedashCurMaterialCommand(const char* name) { ChangeTedashMaterial(1); }
 
-// Toggles the object layer's clump flag, updates the set placer and resolves the skag grids.
+// Unused: would switch the current layer between clustering scenery and shuffling its placement,
+// then recalculate where the objects go.
 void ToggleClumpFlag(const char* name) {
     bool* clump;
     ExtractTweakersFromLayer(0, (u8**)&clump, GetTedashMaterial()->set_placer, gTedashObjectLayer);
@@ -231,8 +240,8 @@ int ParseObjectIndex(const char* name) { return ParsePrefixedInteger("object", n
 // Unused object item test. Accepts a parsed index other than -1 for selection or density dragging.
 int IsObjectItemName(const char* name) { return ParseObjectIndex(name) != -1; }
 
-// The layer dropdown and loader ignore the current water layer
-// and any name that parses to -1 or fails to parse.
+// Unused: Would accept numbered layer choices except the water layer.
+// An unreadable number or a value of minus one would also rule out the choice.
 int IsOtherLayerItemName(const char* name) {
     int i = ParsePrefixedInteger("layer", name);
     int cur = GetWaterLayer();
@@ -264,15 +273,16 @@ int IsBrushItemName(const char* name) { return ParsePrefixedInteger("brush", nam
 // Unused object selection command. Stores the index parsed from the clicked name for later edits.
 void SelectTedashObject(const char* name) { gTedashSelection = ParseObjectIndex(name); }
 
-// Unused Tedash command. Backdates the brush scan timer, advances the mode modulo four and clears the brush count.
+// Unused: would advance to the next of four pages, clear the brush list and let the next
+// brush search start without waiting five seconds.
 void NextTedashMode(const char* s) {
     gBrushRescanCooldown.last = -100.0f;
     gTedashMode = (gTedashMode + 1) % 4;
     gTedashBrushes.count = 0;
 }
 
-// Takes a file handle and, with memory allowed while disabled, calls WriteRacingLine on the racing line at index 0
-// up to 10 times (stopping if there is none).
+// Unused: if the terrain model file opened, the editor would request the first racing line
+// up to ten times, stopping if the line was missing. The Wii writer would add no racing line data.
 void SaveRacingLines(int fd) {
     MemAllowWhenDisabled();
     for (int i = 0; i < 10; i++) {
@@ -288,9 +298,10 @@ void SaveRacingLines(int fd) {
 // Unused terrain conversion. Multiplies a grid coordinate by the cell size, which both callers set to 2.
 static inline f32 GridToWorld(int v, f32 cell) { return v * cell; }
 
-// The "dump_world_model" command: writes worldmodel.mml, a "worldmap.tex" surface of heightfield points every 16 units
-// from -1024 to 1024 in x and z (each with uv and normal, two triangles per square) and "end" twice, with
-// SaveRacingLines between them (its WriteRacingLine writes nothing). name is not used.
+// Unused: the editor would try to export the terrain as worldmodel.mml. The Wii game cannot
+// create that file, so the export would stop before writing anything. With a writable file the
+// editor would sample heights every 16 m over a square extending 1024 m each way from the centre.
+// Each grid square would become two triangles covered with worldmap.tex.
 void SaveWorldModelFile(const char* name) {
     int fd = CreateFileFromName("worldmodel.mml");
     if (fd == -1) {
@@ -324,15 +335,16 @@ void SaveWorldModelFile(const char* name) {
     FileClose(&fd);
 }
 
-// Unused Tedash command. Looks up the material, clears gMemPanicIfDisabled and sets it to 1. Generates no map.
+// Unused: Generate World Map would look up the current material but produce no map.
 void TedashGenerateWmap(const char* name) {
     GetUMat(gTedashMaterialIndex);
     MemAllowWhenDisabled();
     MemForbidWhenDisabled();
 }
 
-// The "save_matmap" command: saves the material map TGAs in the material-map mode and the road opacity TGA in the
-// road-opacity mode; does nothing in other modes. name is not used.
+// Unused: Save would request two ground material images or one road opacity image on the paint pages.
+// The Wii game cannot create the material files at those paths and has no editable road image to save.
+// The other pages have nothing to save here.
 void TedashSaveMatmap(const char* name) {
     switch (gTedashMode) {
     case kTedashMaterialMap:
@@ -363,8 +375,8 @@ static DashCmd gTedashHoverCommands[4] = {
     {0, IsBrushItemName, OpenBrushDropdown},
 };
 
-// Looks through the 4 hover commands for the first whose name equals the element's name or whose predicate accepts it,
-// and calls its function with that name.
+// Unused: resting the cursor on the Layers or Brushes heading or an eligible list item
+// would restart the two-second wait before that list closes. The water layer would not count.
 void RunTedashCommand(TextElem* text_elem) {
     const DashCmd* command = gTedashHoverCommands;
     for (u32 i = 0; i < 4; i++, command++) {
@@ -390,8 +402,7 @@ static DashCmd gTedashCommands[11] = {
     {0, IsBrushItemName, SelectTedashBrush},
 };
 
-// Looks through the 11 click commands for the first whose name equals the element's name or whose predicate accepts it,
-// and calls its function with that name.
+// Unused: Would run the first command matching the clicked label or numbered list item.
 void ProcessCommandElement(TextElem* text_elem) {
     const DashCmd* command = gTedashCommands;
     for (u32 i = 0; i < 11; i++, command++) {
@@ -403,8 +414,8 @@ void ProcessCommandElement(TextElem* text_elem) {
     }
 }
 
-// Returns 1 when the cursor is inside the text's box: its width and height from pos, moved left by 0 when just & 1,
-// by the whole width when just & 2, otherwise by half of it.
+// Unused: Would check the cursor against the label's size and alignment. The left and top edges
+// would count as inside, the right and bottom edges as outside.
 int CheckTextElementHover(const TextElem* text_elem, const char* text) {
     f32 w = CalculateDashTextWidth(text, text_elem->scale);
     f32 h = GetDashTextHeight(text_elem->scale);
@@ -423,9 +434,10 @@ int CheckTextElementHover(const TextElem* text_elem, const char* text) {
            gTedashCursor.s.y >= text_elem->pos.y && gTedashCursor.s.y < text_elem->pos.y + h;
 }
 
-// Prints the formatted text in the element: grey, yellow when it is the clicked element, white when hovered. With no
-// element clicked or hovered and the cursor over it, it becomes hovered and runs its hover command; at cursor op 0 it
-// also runs its command and becomes clicked (saving the cursor as prev).
+// Unused: labels would start grey. The first label under the cursor would turn white and
+// run its command for pointing, such as opening a list. Pressing there would run the label's
+// click command and set the starting point for dragging. While held, the clicked label would
+// turn yellow and keep other labels from responding.
 void DrawTedashText(TextElem* text_elem, const char* fmt, ...) {
     char buf[0x100];
     va_list args;
@@ -466,8 +478,8 @@ void DrawTedashBox(const char* name) {
     b->DrawBox(b->color);
 }
 
-// Draws "stats_box" and a row per stat, stepped by the "stats_col" box height: its value (its peak if gTedashShowPeaks
-// is set) in "stats_colnumber" and its name in "stats_colname"; each peak first rises to its value.
+// Unused: Would draw one row per registered counter and keep track of the highest reading.
+// The editor would show the current reading. Nothing switches the display to peak values.
 void DrawTedashStats(void) {
     Stat* stat;
     DrawTedashBox("stats_box");
@@ -494,8 +506,8 @@ void UpdateAdvancedPage(void) {
     DrawTedashText(gTedashLayout->Find("dump_world_model"), "Generate World Model");
 }
 
-// RescanBrushes uses the brush, roadbrush and excavate directories
-// for modes 2, 3 and 5 respectively. Other modes give an empty path.
+// Unused: Would look in separate folders for ground and road brushes.
+// The excavation folder has no matching page in the editor.
 const char* GetBrushPath(int mode) {
     switch (mode) {
     case 2:
@@ -508,7 +520,8 @@ const char* GetBrushPath(int mode) {
     return "";
 }
 
-// The strongest of a pixel's four channels; the image is stored bottom row first.
+// Unused: would read the image from the bottom row up and take the strongest of the four
+// colour and opacity channels as the brush strength at each point.
 static inline u32 BrushLevel(SimpleTGA* img, u32 x, u32 y) {
     u32 row = img->height - 1 - y;
     u32 px = img->pixels[row * img->width + x];
@@ -528,7 +541,9 @@ static inline u32 BrushLevel(SimpleTGA* img, u32 x, u32 y) {
     return m;
 }
 
-// Load the brush directory while temporarily allowing image allocation.
+// Unused: would load up to 16 brushes and mark a brush with zero width as bad.
+// Only if an image contained more than 256 pixels in total would the editor trim it to at most
+// 16 rows and 16 columns.
 static inline void LoadBrushFiles(char* name, char* path, const char* dir, int find_handle) {
     do {
         Brush* brush = gTedashBrushes.Add();
@@ -567,8 +582,9 @@ static inline void LoadBrushFiles(char* name, char* path, const char* dir, int f
     FileFindClose(find_handle);
 }
 
-// Unless gBrushRescanCooldown (5 s) is still waiting, restarts it, empties the brush list and loads the .tga files of
-// the current mode's brush directory into it; leaves it empty when none are found.
+// Unused: while the brush list was open, the editor would clear it and search the current
+// page's folder for TGA images at most once every five seconds. Changing pages would allow an
+// earlier search. The Wii disc reader cannot list files in a folder, so the list would stay empty.
 void RescanBrushes(void) {
     char name[0x20];
     char pat[0x40];
@@ -590,7 +606,8 @@ void RescanBrushes(void) {
 // Unused brush bounds check. Rejects coordinates below -512 or above 512 on either axis.
 int IsOutsideTerrainGrid(int x, int z) { return x < -0x200 || x > 0x200 || z < -0x200 || z > 0x200; }
 
-// The brush grid spacing for the current gTedashMode: 2 for the material map, 4 for road opacity, 1 for mode 5, else 0.
+// Unused: would space samples two grid units apart for ground materials and four for road
+// opacity. Each grid unit is two metres. The unavailable digging tool would use one grid unit.
 int GetBrushGridSpacing(void) {
     switch (gTedashMode) {
     case kTedashMaterialMap:
@@ -611,7 +628,8 @@ s16 GetBrushGridZ(s16 base, int i, u32 n) { return base + (i - n / 2) * (s16)Get
 
 s32 gTedashBrushScale = 1;  // brush scale (.sdata: defined after the brush-list strings)
 
-// The brush value for cell (i, j) of the brush drawn k times as large, blended between its four neighbours.
+// Unused: Would read one brush strength per cell. Enlarging a brush would blend nearby values,
+// but the editor keeps the brush at its original size.
 inline int Brush::Sample(u32 i, u32 j, u32 k) const {
     u32 bi = i / k;
     u32 bj = j / k;
@@ -633,9 +651,9 @@ inline int Brush::Sample(u32 i, u32 j, u32 k) const {
     return data[bj * w + bi];
 }
 
-// Stamps brush b at gTedashBrushScale times its size, centred on pos's grid cell (pos / 2, snapped to the brush
-// spacing): calls cb with each cell inside the terrain grid and the brush's blended value there. Mode 5 wraps it in
-// TerrainExcavateBegin and TerrainExcavateEnd. Does nothing for a brush of width 0.
+// Unused: Would line up a brush with the ground grid, then paint or preview each cell inside
+// the terrain bounds at its original strength. A brush with no width would do nothing.
+// The extra digging steps belong to a page the editor cannot select.
 void ApplyTerrainBrush(ValVec3* pos, Brush* b, void (*cb)(s16, s16, int)) {
     if (b->w == 0) {
         return;
@@ -693,8 +711,8 @@ void ApplyTerrainBrush(ValVec3* pos, Brush* b, void (*cb)(s16, s16, int)) {
 // Centre of cell c in world units.
 static inline f32 CellCentre(int c, f32 scale) { return kTeDashTwo + c * scale; }
 
-// Draws a vertical line of height h at brush cell (x, z), 0.5 above the heightfield there, in the given colour and
-// alpha (alpha 0 gives black at alpha 0x20), with width 2.0f times the brush grid spacing.
+// Unused: would mark a brush cell with a vertical line starting half a metre above the ground.
+// Its width would match the spacing between samples. Zero strength would leave a faint black line.
 void DrawBrushCellLine(int x, int z, int alpha, u32 color, f32 h) {
     ValVec3 p;
     p.x = CellCentre(x, 2.0f);
@@ -717,8 +735,8 @@ const f32 kTeDashTwo = 2.0f;
 // Unused brush preview. Draws a white vertical line 0.2 units high, or a faint black line for zero alpha.
 void DrawBrushCell(s16 x, s16 z, int alpha) { DrawBrushCellLine(x, z, alpha, 0xFFFFFFFF, 0.2f); }
 
-// On the material-map page only: for each square size s of 4, 8, 16, 32 and 64 and each cell stepping 2 * s across the
-// grid, calls ComputeFanCellMaterial for those whose box (+-s) overlaps gTedashDirtyRect.
+// Unused: After painting ground materials, would recalculate the terrain squares touching
+// the painted area at five levels of detail. Road opacity changes would skip this step.
 void RefreshPaintedFanCells(void) {
     if (gTedashMode != kTedashMaterialMap) {
         return;
@@ -735,9 +753,11 @@ void RefreshPaintedFanCells(void) {
     }
 }
 
-// Paints one brush cell for the mode: on the material map blends gTedashLayer toward 0xFF by weight / 255 and grows
-// gTedashDirtyRect, or draws a red line where PaintLayerWeight returns 0; on the road-opacity map sets the pixel; in
-// mode 5 excavates the cell.
+// Unused: on the material page, a nonzero brush strength would blend a cell towards the chosen
+// surface while reserving the water share. The editor would reject the water layer, cells outside
+// the material map and cells with at least 128 parts water out of 255. A red line would mark
+// each rejected cell. Accepted cells would define the area to refresh.
+// Road painting would need an editable image the game never creates. Digging has no editor page.
 void PaintBrushCell(s16 x, s16 z, int brush_weight) {
     switch (gTedashMode) {
     case kTedashMaterialMap:
@@ -774,9 +794,10 @@ int TryStartPaint(const ValVec3* hit) {
     return r;
 }
 
-// With a brush chosen and the cursor over no element, picks the terrain under the cursor: with cursor flag 1 set and
-// op 0 or already painting, paints the brush there at most every 0.05 s and refreshes the painted fan cells;
-// otherwise, unless flag 2 is set, draws the brush's cells.
+// Unused: the Wii brush list stays empty, so the editor would stop before aiming. With a brush
+// selected, the editor would aim at the ground unless the cursor was over a label on the previous draw.
+// A press over the ground would begin a stroke. Holding it would paint at most once every 0.05 seconds.
+// Between strokes the editor could show a preview of the brush.
 void UpdateTerrainPainting(void) {
     u8 was = gTedashPainting;
     gTedashPainting = 0;
@@ -821,8 +842,9 @@ static inline void CopyBrushPosition(V2* dst, const V2* src) {
 #endif
 }
 
-// Draws the "Brushes" dropdown; while gBrushListCooldown waits (hovering it restarts it) lists the rescanned brushes
-// as "brush:<i>" items from "brush_col" down, or "No Brushes", otherwise just the current brush's name or "<no brush>".
+// Unused: would show the current brush or open the list for two seconds after pointing at Brushes.
+// Selecting a brush would close the list early. The Wii disc reader cannot list brush files,
+// so the open list would say "No Brushes".
 void UpdateBrushSelector(void) {
     f32 row = (gTedashLayout->FindGart("matmap_col"))->h;
     const TextElem* src = gTedashLayout->Find("brush_col");
@@ -857,8 +879,9 @@ void UpdateBrushSelector(void) {
     }
 }
 
-// Draws the "Layers" dropdown; while gLayerListCooldown waits lists the current material's layers as "layer:<i>"
-// items from "layer_col" down, or "No Layers", otherwise just the name of layer gTedashLayer.
+// Unused: would show the selected ground layer. Pointing at Layers would open the list for
+// two seconds, showing the layer names or "No Layers" for an empty list. Choosing a layer would
+// close the list early. The water layer could appear but could not be selected.
 void PopulateLayerDropdown(void) {
     f32 row = (gTedashLayout->FindGart("matmap_col"))->h;
     DrawTedashText(gTedashLayout->Find("layer_dropdown"), "Layers");
@@ -894,9 +917,9 @@ void UpdateMaterialMapPage(void) {
     PopulateLayerDropdown();
 }
 
-// The objects page. For layer 6 just "All Objects"; otherwise the layer's "Clumpy"/"Dispersed" setting, each object's
-// density and name as "object:<i>" items, the selected object's box with its name and scale range, and the layer
-// number counted from 1.
+// Unused: The Objects page would start at All Objects with no item details. Choosing a layer
+// would show its number starting at one, whether objects cluster together, and a name and
+// density for each item. Selecting an item would reveal its minimum and maximum size.
 void UpdateObjectStatistics(void) {
     if (gTedashObjectLayer == 6) {
         DrawTedashText(gTedashLayout->Find("objects"), "All Objects");
@@ -938,8 +961,8 @@ void UpdateObjectStatistics(void) {
     DrawTedashText(gTedashLayout->Find("objects"), "Object layer: %d", gTedashObjectLayer + 1);
 }
 
-// Drag command for "object:<i>" items: adds drag_delta / 2 to that object's density in the current object layer, kept
-// between 0 and 0x80; when it changes, runs UpdateSetPlacer and ResolveSkagGrids and returns 1.
+// Unused: Dragging a scenery item sideways would change density by one step per two cursor units,
+// between 0 and 128. A change would make the game recalculate placement.
 int AdjustItemDensity(int drag_delta, const char* name) {
     int changed = 0;
     int idx = ParseObjectIndex(name);
@@ -963,8 +986,9 @@ int AdjustItemDensity(int drag_delta, const char* name) {
 // Unused object scale adjustment. Converts each unit of horizontal drag into a signed scale change of 0.05.
 f32 get_object_scale_delta(int drag_delta) { return 0.05f * drag_delta; }
 
-// Drag command for "obj_scale_min": moves the selected object's minimum scale by 0.05 per unit of horizontal drag,
-// kept between 0.05 and its maximum, and sets its dirty flag. Returns 1 when the value changed.
+// Unused: dragging right would raise the minimum size by 0.05 times normal size per cursor unit.
+// Dragging left would lower it at the same rate. The limits are 0.05 times normal size and the
+// current maximum. A change would prompt fresh random sizes and angles when drawing the objects.
 int AdjustObjScaleMin(int drag_delta, const char* s) {
     ObjScale* scale_range;
     int changed;
@@ -987,8 +1011,9 @@ int AdjustObjScaleMin(int drag_delta, const char* s) {
     return changed;
 }
 
-// Drag command for "obj_scale_max": moves the selected object's maximum scale by 0.05 per unit of horizontal drag,
-// kept between its minimum and 10, and sets its dirty flag. Returns 1 when the value changed.
+// Unused: dragging right would raise the maximum size by 0.05 times normal size per cursor unit.
+// Dragging left would lower it at the same rate. The limits are the current minimum and ten times
+// normal size. A change would prompt fresh random sizes and angles when drawing the objects.
 int AdjustObjScaleMax(int drag_delta, const char* s) {
     ObjScale* scale_range;
     f32 lo;
@@ -1016,8 +1041,8 @@ static Cmd2 gTedashDragCommands[3] = {
     {"obj_scale_max", 0, AdjustObjScaleMax},
 };
 
-// When an element is clicked and the cursor x has moved from prev, finds the first of the 3 drag commands matching the
-// clicked name and calls it with the x movement; if it returns non-zero, prev becomes the current cursor.
+// Unused: Would use sideways movement to adjust density or a size limit on the clicked item.
+// Only an actual change would move the starting point for the next adjustment.
 void HandleTedashDrag(void) {
     if (!gTedashCursor.clicked[0]) {
         return;
@@ -1044,8 +1069,7 @@ void ScaleCursorTo640x480(CursorState* cursor) {
     cursor->y = cursor->y * 480 / gScreenHeight;
 }
 
-// Writes tmp's pixels (h rows of w) into brush a quarter turn round, brush's w and h already swapped: for op 6 new
-// pixel (x, y) is tmp's row x, column w - 1 - y; otherwise tmp's row h - 1 - x, column y.
+// Unused: Would copy the brush pixels into their new positions after a quarter turn.
 static inline void RotateBrushSized(Brush* brush, const Brush& tmp, int op, u32 h, u32 w) {
     char* destination;
     int x;
@@ -1070,8 +1094,7 @@ static inline void RotateBrushSized(Brush* brush, const Brush& tmp, int op, u32 
     }
 }
 
-// For op 6 or 7 (the cursor's op, or 6 from the 'e' key), with a brush chosen, swaps the current brush's width and
-// height and rewrites its pixels a quarter turn (op 6 one way, op 7 the other).
+// Unused: Would turn the selected brush a quarter turn in either direction, swapping width and height.
 void RotateCurrentBrush(int op) {
     if ((u32)(op - 6) > 1) {
         return;
@@ -1089,8 +1112,8 @@ void RotateCurrentBrush(int op) {
     }
 }
 
-// PollTedashCursor passes a queued event or null. Only an event
-// updates the scaled cursor position, drag and brush rotation.
+// Unused: new pointer input would move the cursor on the 640 by 480 page and let the editor
+// check for a drag or a quarter turn of the brush.
 void UpdateTedashCursor(CursorState* cursor) {
     gTedashCursor.s.op = 8;
     if (cursor) {
@@ -1101,8 +1124,7 @@ void UpdateTedashCursor(CursorState* cursor) {
     }
 }
 
-// Unless the layout is being edited, takes one queued cursor event and passes it to UpdateTedashCursor, or passes
-// 0 when there is none.
+// Unused: Would check for cursor input outside layout editing. The Wii game never queues any.
 void PollTedashCursor(void) {
     if (gTedashLayout->IsEditing() == 0) {
         CursorState cursor;
@@ -1114,7 +1136,8 @@ void PollTedashCursor(void) {
     }
 }
 
-// Clears the hover text and, when cursor flag bit 0 is clear, empties any nonempty clicked text.
+// Unused: before drawing labels again, the editor would forget which label the cursor was over.
+// On paint pages this would happen after checking for a stroke. A release would end dragging.
 void ClearTedashHover(void) {
     gTedashCursor.hover[0] = 0;
     if (gTedashCursor.clicked[0] && !(gTedashCursor.s.flags & 1)) {
@@ -1122,10 +1145,12 @@ void ClearTedashHover(void) {
     }
 }
 
-// Installed but unused. Fly camera edge panning checks for an empty hover name in control mode 2, which Wii skips.
+// Unused: pointing at a label would prevent the flying camera from panning at the screen edge.
+// Race setup installs this rule, but no Wii button selects that camera control.
 int CanFlyCameraFromTedash(s32, s32) { return gTedashCursor.hover[0] == 0; }
 
-// Loads the overlay, clears the brush count and swaps in the Tedash fly camera gate, saving the old gate.
+// Loads the editor layout at race setup, selects All Objects and empties the brush list.
+// Saves the previous camera panning rule so leaving the game loop can restore it.
 void LoadTedashValues(void) {
     gTedashLayout = LoadOverlayLayout("tedash.val");
     gTedashObjectLayer = 6;
@@ -1134,8 +1159,8 @@ void LoadTedashValues(void) {
     gTedashWorldMapModel = -1;
 }
 
-// Game loop shutdown restores the fly camera gate, drops the layout
-// and map model and clears the terrain editor stats.
+// Restores the previous camera rule, releases the editor layout and clears the counter list
+// when the game loop ends. No world map model was loaded here.
 void FreeTedash(void) {
     SetFlyCamGate(gTedashSavedFlyCamGate);
     SafeDelete(gTedashLayout);
@@ -1146,8 +1171,9 @@ void FreeTedash(void) {
     gTedashStats.count = 0;
 }
 
-// The terrain editor polls the cursor and selects the ground material
-// with a layout open. Advanced mode and layer 6 skip the filter update.
+// Unused: with the panel layout loaded, the editor would check the cursor and select the current
+// ground material. It would ask to show scenery from the chosen layer. The Advanced page and
+// All Objects would skip that request.
 void UpdateTedash(void) {
     if (gTedashLayout) {
         PollTedashCursor();
@@ -1158,9 +1184,10 @@ void UpdateTedash(void) {
     }
 }
 
-// Draws the terrain editor: runs the brush painting on the material-map and road-opacity pages, draws the world map
-// model when shown, sets the menus' fixed camera with a 1 to 1000 projection, then the material text, the stats (not
-// on the paint pages), the current page, the mode button, the layout editor and player dash rows; flushes the dash.
+// Unused: would draw the terrain panel. The paint pages would check for a brush stroke.
+// Objects and Advanced would show drawing statistics instead. The world map switch could never
+// display a model because none is loaded. Each page would show the material and page name,
+// run the layout editor check and draw the player dashboard rows.
 void DrawTedash(void) {
     ValMatrix m;
     if (!gTedashLayout) {
@@ -1201,7 +1228,9 @@ void DrawTedash(void) {
     FlushDashDrawing();
 }
 
-// Debug-dash key handler.
+// Unused: with the layout loaded, the editor would accept keys to rotate the brush, edit or save
+// the layout and change display options. Left and Right would cycle scenery layers on Objects.
+// On any page either direction would clear the selected item and cancel pointing and dragging.
 int HandleTedashKey(int key) {
     ILayout* layout = gTedashLayout;
     if (layout) {
@@ -1241,8 +1270,9 @@ int HandleTedashKey(int key) {
     return 0;
 }
 
-// Adds a stat to the dash's list: name (copied to 0x20 bytes), a pointer to the counter and a peak of 0; adds nothing
-// when HasSwlmap returns non-zero.
+// Register a drawing counter by name so the panel could read its current value until race cleanup.
+// A prebuilt swell map would skip registration. No US track supplies one.
+// The recorded peak stays at zero because the editor never opens.
 void AddTedashStat(const char* name, u32* value) {
     if (HasSwlmap()) {
         return;
@@ -1254,11 +1284,12 @@ void AddTedashStat(const char* name, u32* value) {
     gTedashStats.Push(stat);
 }
 
-// Unused terrain editor entry. Sets the unread active flag and writes 1 to the already fixed brush scale.
+// Unused: Entering the editor would set the brush to its original size and mark the panel open.
+// Nothing checks whether the panel is marked open.
 void EnterTedash(void) {
     gTedashActive = 1;
     gTedashBrushScale = 1;
 }
 
-// Unused mode 21 exit hook. Clears the terrain dashboard's active flag.
+// Unused: Leaving the editor would mark the panel closed.
 void LeaveTedash(void) { gTedashActive = 0; }

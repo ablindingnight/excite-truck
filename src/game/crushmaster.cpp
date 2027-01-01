@@ -1,19 +1,19 @@
-// Crush Challenge ("crushmaster"): Challenge mode only, one player, tuned by the event's crush_easy table on the Normal
-// level, crush_hard on Super. CrushMaster runs it, CrushSubTaskMgr steers the 5 computer trucks, CrushResults is its
-// results panel (a ChallengeResults, like Freestyle's). A 7.75 s intro (STARS NEEDED, TIME LIMIT), then a 240.1 s clock
-// from the green flag to "OUT OF TIME!"; no laps. Computer trucks drive to points up to 220 m ahead (a new one within
-// 75 m, or after 10 s at most), slowing 80 to 60 mph (Super 120 to 80) by 120 s race time (from the intro's start).
-// Each touch with your truck is rated: relative speed (m/s) plus 0.22 times your speed. Below cr_kill_ok (16-22, by
-// event and level) is "Too soft!", no score; from it the truck is crushed (15 stars, "Crush"); from cr_awesome (49-59)
-// "Super!", 30 stars, the truck thrown ahead. A crushed truck loses its wheels and stays out. Crushing all 5 ends the
-// run (then the AI drives your truck) with a Time Bonus of the whole seconds left plus 1; a time out gives none. Score
-// = stars + bonus; passing needs a saved best grade of S (135 on Normal, 195 on Super: all 5 must fall). Results show
-// Crushes (stars), Time Bonus, score and grade, no places. Your truck crashes on a hard or upside-down world hit or in
-// water, never on a truck hit; its respawn then stays put, but over water or in a crush_nogo.val zone it moves 15 m or
-// more, clear if 99 tries find one. Help (A) is off: stuck on dry ground, you drive out (a truck on its roof, or on its
-// side with no wheel down, rights itself). Never happens ("Unused: (see top)"): the "Nice Work!" message (0 s timer)
-// and, by the crush tables, the A-button radar, infinite turbo and whole-second timer.
-// Talks to: amaster, arenabnd, radar, cardmg, deity, gradesched, awards, ovlayout, stdoverlay, artanim, phystask.
+// Runs Crush in one-player Challenge. Knock out five computer trucks and reach the star target.
+// The 7.75-second intro shows the target and time limit. You get 240.1 seconds from the green flag.
+// Radar and arrows help you find the surviving trucks as they steer between points in the arena.
+// With time left, a hit on an active opponent scores according to the trucks' relative speed plus
+// 22% of your speed. The two cutoffs depend on the event and difficulty.
+// A weak hit earns nothing. A crush knocks off all four wheels for 15 stars. A Super hit also
+// flings the opponent away and earns 30 stars in total. Defeated trucks stay out for the run.
+// After a crash on clear ground your truck stops there. Water or forbidden ground starts a search
+// for a landing spot. The fifth crush earns one star per whole second left plus one more.
+// If time runs out first, you keep your hit stars but get no bonus. The computer takes over when play ends.
+// Results show hit stars, time bonus, total and grade. Passing requires a saved best grade of S,
+// at least 135 stars on Normal or 195 on Super. Four Super hits alone earn 120 stars.
+// Even five Super hits need 45 bonus stars on Super. Retry brings back all five opponents, clears scores
+// and messages and restarts the clock. Radar needs no button. Unlimited turbo and seconds-only timing are off.
+// The win banner lasts zero seconds. The results screen can still show completion.
+// Talks to: amaster, deity, arenabnd, radar, gradesched, awards, ovlayout, stdoverlay, artanim, phystask.
 #include "game/raceopts.h"
 #include "game/cardmg.h"
 #include "game/mem.h"
@@ -120,33 +120,33 @@ static inline void SetLen(ValVec3* v, f32 len) {
 }
 
 
-// "crush_table" settings.
+// The event sets these rules separately for Normal and Super Crush.
 struct CrushTuning {
-    // AI target speed up to speedATime, then ramping to speedB (ai_speed_a in mph, default 160; held in m/s).
+    // The computer trucks first aim for 80 mph on Normal and 120 mph on Super.
     f32 speedA;           // offset 0x0
-    // AI target speed from speedBTime on (ai_speed_b in mph, default 100; held in m/s).
+    // Two minutes after the simulation starts, new routes start at 60 mph on Normal and 80 mph on Super.
     f32 speedB;           // offset 0x4
-    // gPhysicsTime, in s, at which the AI target speed starts to move from speedA (ai_speed_a_time, default 60).
+    // The slowdown begins 60 seconds into the simulation on Normal and 30 seconds in on Super.
     f32 speedATime;       // offset 0x8
-    // gPhysicsTime, in s, at which the AI target speed reaches speedB (ai_speed_b_time, default 120).
+    // Time from the start of the simulation to the end of the slowdown, in seconds.
     f32 speedBTime;       // offset 0xC
-    // From always_show_radar, yes in every table: DrawOverlay draws the radar without the A button (active car only).
+    // Both events show radar for the active truck without waiting for A.
     u8 alwaysRadar;       // offset 0x10
-    // Unused: (see top) infinite_turbo, no in every table: Update would keep the human cars' engine heat at 0.
+    // Unused: unlimited turbo would keep your engine cold. Both events turn it off.
     u8 infTurbo;          // offset 0x11
     u8 pad12[2];
-    // Points per kill, an awesome kill counting twice (points_per_kill: 15 in every table, default 10).
+    // Stars per crush, 15 in both events. A Super hit pays twice that.
     s32 pointsPerKill;    // offset 0x14
-    // Unused: (see top) show_time_in_seconds, in no table: DrawOverlay would show whole seconds, not a race time.
+    // Unused: Neither event asks for the clock that would show just the seconds left.
     u8 timeInSeconds;     // offset 0x18
     u8 pad19[3];
-    // Lowest CalculateKillRating rating that counts as a kill (cr_kill_ok, default 10).
+    // Minimum hit rating for a crush. Lighter hits leave the opponent in play.
     f32 killOk;           // offset 0x1C
-    // Lowest CalculateKillRating rating for an awesome kill (cr_awesome, default 30).
+    // Minimum hit rating for a Super hit.
     f32 awesome;          // offset 0x20
-    // Weight in the kill rating of the difference between the two cars' velocities, not of a distance.
+    // How much relative speed counts toward the hit rating. Both events use the full difference in velocity.
     f32 killFactorDist;   // offset 0x24
-    // Weight of the killer's speed in the kill rating (killfactor_speed, default 0.2).
+    // Both events also add 22% of your own speed to the rating.
     f32 killFactorSpeed;  // offset 0x28
 };
 
@@ -208,7 +208,7 @@ struct CrushTarget {
 // Per-car crush state.
 struct CrushCar {
     s32 Score(void);
-    // Clears the per-kill awesome flags on restart. The two kill counters are reset separately.
+    // Clear the list of hits worth double stars. Starting another run clears the totals separately.
     void ClearHist(void) { memset(awesome_kill, 0, kRaceCarSlots); }
     // Starts the car over: active, no kills, no bonus, no deactivation time.
     void Restart(void) {
@@ -224,13 +224,13 @@ struct CrushCar {
     // Set by LoadOverlays for a player's car (IsPlayerCar); 0 for an AI car.
     u8 human;     // offset 0x1
     u8 pad2[2];
-    // Time bonus: the whole seconds left plus 1, for the killer whose kill leaves no AI car alive; added to Score.
+    // Extra stars for knocking out the last opponent, one per whole second left plus one more.
     s32 bonus;    // offset 0x4
-    // Kills this car has made; also the next index into awesome_kill.
+    // Number of trucks crushed so far. The next hit that scores fills the next row on screen.
     s32 kill_count;       // offset 0x8
-    // How many of the kills were awesome (rating 2); Score counts these a second time.
+    // Number of Super hits, each worth another 15 stars.
     s32 awesome_kills;       // offset 0xC
-    // One flag per kill, in order: whether it was awesome (DrawKills adds a second star).
+    // Record which crushes earned double stars, in hit order. Each Super hit adds a second star to its row.
     bool awesome_kill[kRaceCarSlots];  // offset 0x10
     f32 deactivation_time;      // offset 0x18: written, never read
 };
@@ -281,15 +281,16 @@ public:
     FixedSimpleArray<V2, 16> spawns; // offset 0x4
     // Crush state per car, indexed by car id; LoadOverlays sets up the first nCars.
     CrushCar cars[kRaceCarSlots];          // offset 0x90
-    // Real car slots, the player's and the AI's (GetRealCarSlotCount); DrawKills draws nCars - 1 stars.
+    // Your truck and the five opponents. The score column has one row per opponent.
     s32 nCars;                 // offset 0x170
-    // Times the win message, but is 0 s long: starting it only puts Finish off to the next update.
+    // The first check with no opponents left starts a win banner that expires immediately.
+    // The next check ends the run.
     Timer win_message_timer;                // offset 0x174
-    // Times the kill message (2 s); Update holds the results back and DrawClosure keeps the overlay while it runs.
+    // Results wait for the crush message to end. It lasts up to two seconds unless another hit cuts it short.
     Timer kill_message_timer;                // offset 0x17C
-    // Times the lame kill message (1.5 s), shown for a contact rated 0.
+    // A weak hit starts a 1.5-second warning unless one is already showing. A crush clears it early.
     Timer lame_kill_message_timer;                // offset 0x184
-    // Times the awesome kill message (1.5 s).
+    // The extra message for a Super hit lasts up to 1.5 seconds.
     Timer awesome_kill_message_timer;                // offset 0x18C
     // Set when Update first finds no AI car alive; if it finds that again, it calls Finish.
     u8 complete;                   // offset 0x194
@@ -300,13 +301,14 @@ public:
     f32 endTime;               // offset 0x19C
     // gPhysicsTime at which Finish ended the challenge; -1 until then (IsDone tests for > 0).
     f32 finishTime;            // offset 0x1A0
-    // Time limit in s (crush_table timeout, default 180); counted from the green flag.
+    // Both events allow 240.1 seconds from the green flag.
     f32 timeout;               // offset 0x1A4
     LayoutRef layout;          // offset 0x1A8
     CrushResults results;    // offset 0x1AC
-    // chal_prerace.sfx: Update plays it 6.75 s before the green flag (one player, no tutorial or replay).
+    // Pre-race cue for solo play. Tutorials and replays skip the sound.
     GameSound* sPreRace;          // offset 0x2B4
-    // Set once GetTimeToGreenFlag drops below 6.75, whether or not the sound was played.
+    // Remember the first check with less than 6.75 seconds until green, even if the cue is silent.
+    // Retry gives the sound another chance to play.
     u8 prerace_sound_started;                   // offset 0x2B8
 };
 
@@ -347,8 +349,8 @@ static inline void Rotate(V2* v, f32 a) {
     v->y = tx * sn + v->y * cs;
 }
 
-// Unused: (see top) checks mapped button 12 for the radar in CrushMaster::DrawOverlay.
-// A failed controller read counts as released.
+// Unused: holding A would show the radar. A failed controller read would count as a release.
+// Both events show radar automatically while the truck in view is active and has time left.
 int IsAButtonHeld(int chan) {
     JoyStatus joy_status;
     int r = 0;
@@ -397,7 +399,7 @@ static inline V2 LerpV(const V2* a, const V2* b, f32 t) {
     return V2C(Lerp(a->x, b->x, t), Lerp(a->y, b->y, t));
 }
 
-// Whether the line from a to b is clear: IsCrushPositionClear holds at points 3 apart along it, short of both ends.
+// Samples the route every 3 m for water or forbidden ground. Skips both ends and the last 3 m.
 int IsCrushPathClear(const V2* a, const V2* b) {
     f32 len = Distance2D(a, b);
     f32 step = 3.0f / len;
@@ -410,8 +412,8 @@ int IsCrushPathClear(const V2* a, const V2* b) {
     return 1;
 }
 
-// Tries up to tries random points around center, the first start_radius away and each next radius_step farther;
-// returns the first that IsCrushPositionClear passes, else the last one tried.
+// Look for dry ground outside the forbidden areas, trying a random direction at each increasing
+// distance. Return the first clear point or, if every attempt fails, the last point tested.
 V2 FindClearCrushSpot(const V2* center, int tries, f32 start_radius, f32 radius_step) {
     V2 p;
     f32 r = start_radius;
@@ -429,12 +431,12 @@ V2 FindClearCrushSpot(const V2* center, int tries, f32 start_radius, f32 radius_
     return p;
 }
 
-// Halves the low three bytes of 0xFFFFFF00 for the arrow center above other active cars after the start.
+// Darkens the arrow tip by halving the red, green and blue components.
 u32 DarkenColor(u32 color) { return ((color >> 1) & 0x7F7F7F) | (color & 0xFF000000); }
 
-// Draws a downward pointing arrow whose tip is at the position: two triangles crossed at the tip, size high and 0.66
-// * size wide, in the color (the tip darker), once with the white texture and once more with reduced alpha and no
-// texture.
+// Draws the arrow pointing down at another truck. Two upright triangles cross at right angles
+// and share a darker tip. Each is 66% as wide as it is tall. The game draws the pair twice,
+// first with the white texture and then more faintly without it.
 void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
     ValVec3 up;
     ValVec3 fwd;
@@ -492,8 +494,9 @@ static inline f32 Parab(f32 t, f32 w) {
     return 1.0f - Sq(x) / Sq(w);
 }
 
-// Draws a yellow arrow marker above the car; its size goes from 14 to 28 as the watcher's distance goes from 200 to
-// 700, and it is raised by 4 plus 40 times a repeating parabola (period 2, offset by the car's id).
+// After green, while loading is not holding up play, mark every other active truck with a yellow arrow.
+// Each tip bounces from 4 to 44 m above its truck and back every two seconds, out of step with the others.
+// The arrow grows from 14 to 28 m tall as the camera pulls back from 200 to 700 m away.
 void DrawCarArrowMarker(int id) {
     CarBody* car = GetRaceCarRec(id);
     f32 size = LerpRange(200.0f, 700.0f, 14.0f, 28.0f, PSVECDistance(&car->mtx.pos, WatcherPos()));
@@ -514,9 +517,9 @@ f32 CalculateSpeedInterpolation(f32 t) {
                      gCrushTuningValues.speedB, t);
 }
 
-// Grades killer's hit on victim (OnCarContact): killFactorDist times the distance between their velocities plus
-// killFactorSpeed times killer's speed; returns 2 from awesome up, 1 from killOk up, else 0 (crush_table's cr_awesome,
-// cr_kill_ok).
+// Rate the hit in metres per second. Subtract the opponent's velocity from yours, measure the length
+// of that difference and add 22% of your speed. Reaching the higher cutoff earns 30 stars and launches
+// the opponent. Reaching just the lower one earns 15. Below both, the other truck keeps driving.
 int CalculateKillRating(int killer, int victim) {
     CarBody* race_car = GetRaceCarRec(killer);
     CarBody* victim_car = GetRaceCarRec(victim);
@@ -537,8 +540,8 @@ CSubTaskMgr* CrushMaster::CreateDeityTaskMgr(void) {
     return new ("subtaskmgr") CrushSubTaskMgr(this);
 }
 
-// Fills the result texts while layout is set: the kill points, and the bonus counted from timeLeft over to timeBonus in
-// the 1 s after start (timeLeft and bonusTitle blank with noBonus); then calls UpdateScore.
+// Show hit stars separately while the results count the time bonus into stars over one second.
+// Skipping during that second hides the time left and bonus heading. The total still includes the bonus.
 void CrushResults::Update(int score, int killScore, int bonus) {
     if (layout) {
         int shown;
@@ -610,10 +613,9 @@ inline void CrushResults::Init(void) {
     Reset();
 }
 
-// Loads crushlyt.val, sets up a record for each car slot up to the last real car, AI included (GetRealCarSlotCount; the
-// human flag from IsPlayerCar), and reads the tuning values from the event's crush table (FindTable): timeout (240.1
-// shipped, default 180), AI speeds and times, radar, turbo, points per kill (15, default 10) and the rest; then the
-// spawn points point0, point1, ... of the event's "spawns" node (up to the room there is, 16) and inits the results.
+// Sets up the Crush display and starts all six trucks with a clean scorecard. Reads the time limit,
+// opponent speeds, hit ratings and scoring rules for the chosen event and difficulty. Both events
+// supply six starting points in order. The game then prepares the results animation and sounds.
 inline void CrushMaster::LoadOverlays(void) {
     int i;
     ValueNode* node;
@@ -691,11 +693,11 @@ inline int CrushMaster::IsPlayerDriving(int car) { return AliveAI() != 0; }
 
 
 
-// Adds the bonus to 15 points per kill in shipped events. Each awesome kill earns another 15.
+// Adds the time bonus to the crush score. A Super hit earns 30 stars and any other crush earns 15.
 inline s32 CrushCar::Score(void) { return bonus + gCrushTuningValues.pointsPerKill * (awesome_kills + kill_count); }
 
-// Ends the challenge at now (Update calls it): deactivates the cars still active, pushes each human car's Score and
-// grade and passes its bonus to RecordAwardRaceTime; setting finishTime makes IsDone true.
+// End the run and take the remaining trucks out of play. Send the total score and grade to awards,
+// using the number of bonus stars as the race time.
 inline void CrushMaster::Finish(f32 now) {
     int i;
     for (i = 0; i < nCars; i++) {
@@ -713,12 +715,12 @@ inline void CrushMaster::Finish(f32 now) {
     finishTime = now;
 }
 
-// Starts the pre-race sound 6.75 s before the green flag (one player, no tutorial or replay) and keeps the end time
-// at now + timeout until the green flag. Keeps the human cars' engine heat at 0 with infinite turbo (never) and sets
-// inactive AI cars' to 0.9. While not done: when no AI car is alive it starts the win message timer (0 s long, so the
-// message never shows) and finishes on the next update with the challenge complete text; when the time is up with AI
-// cars left it finishes with the timed out text. Once done and the kill message is over, it updates the results from
-// player 0's score, the points of their kills (points per kill times kills, an awesome one counting twice) and bonus.
+// Runs the countdown and decides how the challenge ends. The first check under 6.75 seconds to green
+// plays the solo intro cue unless a tutorial or replay is running. Until green the deadline moves
+// forward so you still have the full time limit. The game keeps the engines of defeated trucks hot.
+// The first check after the last crush prepares the completion message. The next ends the run. If time
+// runs out with opponents left, the run ends immediately with the timeout message. Either way, results
+// wait for the crush message to end before counting up your stars and time bonus.
 inline void CrushMaster::Update(void) {
     f32 now = gPhysicsTime;
     int i;
@@ -767,8 +769,8 @@ inline void CrushMaster::Update(void) {
     }
 }
 
-// Starts the challenge over: each car active with no kills or bonus, the end and finish times, message timers and
-// results reset, and the pre-race sound stopped and re-armed.
+// Starts the run over with every truck back in play. Clears all scores, bonuses, messages and results,
+// resets the clock and stops the intro sound so it can play again.
 inline void CrushMaster::Reset(void) {
     int i;
     complete = 0;
@@ -804,7 +806,8 @@ inline int CrushMaster::IsDone(void) const { return finishTime > 0.0f; }
 // Otherwise speed updates outside the escape menu. Crush sets event bit 0x80000, so both heat draw calls run.
 inline int CrushMaster::GetOverlayFlags(int p) { return 8; }
 
-// A free spot near position, dropped onto the ground.
+// Looks for a landing point on the ground, starting 15 m away and adding 5 m per try.
+// After 99 misses the game uses the last point even if it is still over water or out of bounds.
 static inline void SpotDst(ValVec3* dst, const ValVec3* position) {
     V2C c;
     c.SetXZ(*position);
@@ -824,9 +827,11 @@ static inline void NormV2(V2* d) {
 
 
 
-// Respawns an active crush car near where it is (place is not used): RestoreDamage, then when it is over water or its
-// spot is not clear, launches it toward the search result if over water and outside the forbidden zone, or else
-// sets it at that spot 3 m up at 20 mph; otherwise it stays, at rest, set back on its wheels if tipped over.
+// Repair a truck still in play after a crash. A hit from another truck does not trigger your crash.
+// Over water outside the forbidden areas, launch from the crash site towards the landing point.
+// At other blocked spots, put the truck 3 m above the chosen ground at 20 mph. On clear ground,
+// stop the truck where it was and set it upright if tipped far enough. Race position makes no difference.
+// In Crush, pressing A for help when stuck cannot move you to a new spot.
 inline void CrushMaster::RespawnCarNearPlace(int car, int place) {
     f32 t;
     int jump;
@@ -895,8 +900,8 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int place) {
     }
 }
 
-// Fills the standings (FillArenaResults): each car's Score in car order with place set to its index, status set for
-// AI cars, player_count 1, leader_done once IsDone.
+// Lists all six trucks and their scores in truck order. The position numbers follow that same order.
+// They do not rank the scores. The standings track one player and whether the run has ended.
 inline void CrushMaster::FillResults(RaceStandings* r) {
     RaceResultEntry* entry;
     int i;
@@ -946,8 +951,8 @@ inline int CrushMaster::GetStartPosition(Respawn* out, int idx, int c) {
 static inline void DrawBlendedTextElem(ILayout* layout, const char* from, const char* to, f32 t, const char* fmt,
                                        ...);
 
-// Draws a column of stars, one per AI truck: the first kill_count are full and the rest dimmed; an awesome kill adds a
-// second star offset from its own, and each kill's points are drawn on its star.
+// Draws five stars down the screen. Each crush lights the next star and puts the points on it.
+// A Super hit adds a second star slightly offset from the first. The rows follow hit order.
 inline void CrushMaster::DrawKills(int car) const {
     const CrushCar* cc = &cars[car];
     int n = nCars - 1;
@@ -984,10 +989,10 @@ inline void CrushMaster::DrawKills(int car) const {
     }
 }
 
-// Draws the view's overlay: the radar (always in shipped events; only for an active car), the kills (DrawKills),
-// the time left (as a race time; seconds never: see top) with the stop watch art while AI cars are alive, the lame
-// kill, kill, awesome kill and win messages with their easing (the win message timer is 0 s long, so it never shows),
-// and the score (the points of the kills only).
+// Shows the hit score without the time bonus, the five scoring rows and any current hit messages.
+// Radar stays on while the truck you are watching is active and has time left. The stopwatch and
+// race clock stay up while computer trucks remain in play. The win message never appears because its timer
+// expires as soon as it starts.
 inline void CrushMaster::DrawOverlay(int view) const {
     int car = GetViewCar(view);
     int radar = 1;
@@ -1062,7 +1067,8 @@ static inline void DrawBlendedTextElem(ILayout* layout, const char* from, const 
     }
 }
 
-// Reuses the view 0 overlay before replay results. Shipped Crush events show an active car's radar without holding A.
+// Replays use the same display for the truck in view. Radar shows while that truck is still
+// in play and has time left.
 inline void CrushMaster::DrawReplayOverlay(int view) { DrawOverlay(view); }
 
 // Supplies 7.75 seconds for the Crush intro. The unused test start would bypass this query.
@@ -1071,8 +1077,9 @@ inline f32 CrushMaster::GetIntroTime(void) { return 7.75f; }
 // Always advertises a crush results overlay. Permission to continue depends separately on its animation state.
 inline int CrushMaster::HasClosure(void) { return 1; }
 
-// Draws the closure: the overlay while the kill message shows, else the results layout (over the overlay while
-// accept_skip is set), and the continue overlay when CanContinue; returns 0 once the results reach state 4.
+// Keep the driving display up through the last crush message, then draw results. The driving
+// display stays behind the results until the animation hides it or you skip the count. Continue
+// appears at the grade. Finish the results display when the final score animation reaches its cue.
 inline int CrushMaster::DrawClosure(int view) const {
     GetViewCar(view);
     if (kill_message_timer.Active()) {
@@ -1111,9 +1118,9 @@ inline int CrushMaster::HandleKey(int p, int key) {
 }
 
 
-// Before the green flag, unless a tutorial task is active, draws the stars needed to pass (the number is the score
-// threshold of the passing grade) while the time to the flag is under 6.75 s and the time limit while it is under 5.5
-// s (both are drawn together after that), each easing in; returns 1.
+// Show the goal before the start. With less than 6.75 seconds until green, the stars needed for
+// an S appear. Below 5.5 seconds the time limit joins them. A tutorial would hide both.
+// The game starts checking the countdown below 4.4 seconds to green and first shows 3 at three seconds.
 inline int CrushMaster::DrawIntro(int view) {
     f32 t = GetRaceProgress()->time;
     f32 end0 = 6.75f;
@@ -1169,12 +1176,11 @@ struct RVec3;
 
 
 
-// Picks a point 220 ahead of the car, turned by a random angle between min_angle and max_angle. When the path to it
-// is not clear (IsCrushPathClear) it tries again (up to 20 tries in all) with a wider angle range, a shorter distance
-// (down to 40), a shorter duration (down to 2) and a speed of 0.7 times the last, but at least 40 mph; those
-// reductions happen only after a failed try, so a first-try success keeps the base speed. After the 20th failed try
-// the last point is kept, with the speed and duration reduced once more than its test used. Stores the point, the
-// speed and the end time (duration, 10 at first, after now).
+// Chooses where to steer next. Starts with a random turn from the truck's heading, aiming 220 m away
+// at the current target speed for up to 10 seconds. If a sample along the route falls over water or in
+// a forbidden area, the next try allows 10 degrees more to either side and cuts the distance by 10%.
+// Each miss also cuts speed and time by 30%. The minimums are 40 m, 40 mph and two seconds.
+// After 20 misses the truck still aims for the last point with the reduced speed and time.
 inline void CrushTarget::PickTarget(int car, f32 base, f32 max_angle, f32 min_angle) {
     f32 dur = 10.0f;
     f32 speed = base;
@@ -1216,7 +1222,9 @@ inline void CrushTarget::PickTarget(int car, f32 base, f32 max_angle, f32 min_an
     until = dur + gPhysicsTime;
 }
 
-// Supplies DeityCar with the Crush target position, speed and six AI restriction flags.
+// Give the computer driver its destination and speed. Tell it to skip passing, following and
+// dodging nearby trucks, the check for getting lost and the off-road report. Also rule out
+// sending a disabled truck to the pits.
 inline int CrushSubTaskMgr::GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) {
     CrushTarget* t = &targets[car];
     *flags = kAiNoPit | kAiNoLostTime | kAiNoOffroadLog | kAiNoPass | kAiNoFollow | kAiNoDodge;
@@ -1239,7 +1247,7 @@ inline int CrushSubTaskMgr::GetGridTarget(V2* pos, f32* speed, int car, s32* ai,
     return 1;
 }
 
-// Picks the left or right angle range for this car.
+// Alternates the side of the first turn by starting position. The first try turns up to 20 degrees.
 inline void CrushTarget::PickSide(int i) {
     f32 a0;
     f32 a1;
@@ -1253,7 +1261,7 @@ inline void CrushTarget::PickSide(int i) {
     PickTarget(i, CalculateSpeedInterpolation(gPhysicsTime), a1, a0);
 }
 
-// ResetDeityRace picks a side for each Crush target and resets b0 to zero and f10 to -1.
+// Picks fresh destinations for all trucks at the start and on restart.
 inline void CrushSubTaskMgr::Reset(void) {
     int i;
     for (i = 0; i < nCars; i++) {
@@ -1263,8 +1271,9 @@ inline void CrushSubTaskMgr::Reset(void) {
     }
 }
 
-// New target for car i (Step calls it): where it stands clear, PickTarget with the -20 to 20 degree range at
-// CalculateSpeedInterpolation(now); else a spot nearby from FindClearCrushSpot at 40 mph until 5 after now.
+// On clear ground, tries a new route within 20 degrees of straight ahead before widening the search.
+// Over water or in a forbidden area, tries up to ten nearby spots and aims for the chosen one at 40 mph
+// for up to five seconds. Even if none is clear, the last one becomes the target.
 inline void CrushTarget::Retarget(int i) {
     V2C here;
     CarBody* rec = GetRaceCarRec(i);
@@ -1281,7 +1290,8 @@ inline void CrushTarget::Retarget(int i) {
     }
 }
 
-// Picks a new target once car i, now at pos, is within 75 metres of this one or its time is up.
+// Pick a new destination when the truck is less than 75 m from its target or has run out of
+// time to reach it. At the exact deadline the distance test still decides.
 inline void CrushTarget::Step(int i, const V2& pos) {
     V2C d(pos.x - x, pos.y - y);
     f32 radius = 75.0f;
@@ -1290,8 +1300,7 @@ inline void CrushTarget::Step(int i, const V2& pos) {
     }
 }
 
-// After each unpaused physics step (ProcessLapCrossings), lets each active car's target Step: a new one once the car
-// is near it or its time is up.
+// Checks whether each truck still in play needs a new destination.
 inline void CrushSubTaskMgr::Update(void) {
     int i;
     for (i = 0; i < nCars; i++) {
@@ -1305,13 +1314,13 @@ inline void CrushSubTaskMgr::Update(void) {
     }
 }
 
-// Disables lap counting for every crush car regardless of its index or AI flag.
+// Crush never counts laps.
 inline int CrushSubTaskMgr::CanCountLaps(int car, s32 ai) { return 0; }
 
 // Unused crush task slot. Ignores its argument and returns zero just like the base implementation.
 inline int CrushSubTaskMgr::vf1C(int x) { return 0; }
 
-// An awesome kill throws the victim ahead of the killer.
+// A Super hit pushes the opponent upward and toward a point 50 m ahead of your truck.
 static inline void Punt(int attacker, int victim) {
     ValVec3 tgt;
     RVec3 imp;
@@ -1341,9 +1350,10 @@ static inline void Punt(int attacker, int victim) {
     BreakOffDetachedParts(victim_car);
 }
 
-// When two active cars touch and one is a player car, grades its hit (CalculateKillRating): 1 or 2 kills the victim
-// (2 also Punts it) and once no AI is alive sets the killer's bonus. Every graded contact first clears the kill and
-// awesome kill messages; 0 starts the lame kill message only if it is not already showing.
+// Scores contact with your truck while both trucks are in play and time remains. Each hit clears
+// the previous crush and Super messages. A weak hit starts the warning unless it is already showing.
+// A crush clears that warning, knocks off the opponent's wheels and takes the truck out of play.
+// A Super hit also launches the truck and doubles the stars. The fifth crush earns the time bonus.
 inline void CrushSubTaskMgr::OnCarContact(int a, int b, const RVec3* point, const RVec3* vector) {
     if (master->IsCarActive(a) && master->IsCarActive(b)) {
         CrushMaster* m;

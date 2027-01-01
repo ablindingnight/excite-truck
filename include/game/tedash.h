@@ -1,6 +1,7 @@
 #ifndef GAME_TEDASH_H
 #define GAME_TEDASH_H
-// tedash.cpp's functions that other files call, as it defines them.
+// The race loads and frees the terrain panel and can register drawing statistics.
+// Unused: The Wii game never opens the editor or runs its controls.
 #include "game/common.h"
 
 void LoadTedashValues(void);
