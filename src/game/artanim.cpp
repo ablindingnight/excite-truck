@@ -8,7 +8,8 @@
 // 3. For each path, Update finds the pair of frames around the current time and writes the earlier
 //    frame's signal to any bound destination. Draw finds the same pair and uses the earlier frame's curve
 //    to blend position, size, rotation and opacity. A path with no such pair draws nothing.
-// 4. Destroying the manager releases its animations. The last release frees keys, models and fonts.
+// 4. Destroying the manager releases its animations. On the last release of an animation, the game frees
+//    its keyframes and releases its models and fonts. Models and fonts still in use elsewhere stay loaded.
 // Unused: the viewer can select loaded animations by index, but the game never switches to its screen.
 // Talks to: awards, betarace, crushmaster, ringchal, zone, efxman, valtable, model, gtext.
 #include "game/mem.h"

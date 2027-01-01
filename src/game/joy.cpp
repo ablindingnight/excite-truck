@@ -4,8 +4,10 @@
 //    o, Escape, Pause and PageUp. Replay uses this map and also reads channel 0 for camera directions.
 // 2. Excite Race, Challenge, Versus and Tutorial accept game keys from any channel. The first five buttons
 //    above give T, X, C, S and Escape. Both maps share held states across map changes and race restarts.
-// 3. Send a D-pad arrow before new button presses. A held direction or mapped button keeps the repeat timer
-//    going, but only arrows repeat. keybd.cpp drops keys while HOME is open.
+// 3. The game checks one remote at a time in channel order. On each remote it queues a single new D-pad
+//    direction before new button presses. Two new directions on the same remote at once give no arrow.
+//    Holding a direction or mapped button keeps the repeat timer going. Only arrows repeat.
+//    While HOME is open the game discards new keys.
 // Unused: stick arrows. Neither map enables them.
 // Talks to: rjoy, bg, keybd, widgetwin, gameloop, replay, inputbind.
 #include "game/bg.h"

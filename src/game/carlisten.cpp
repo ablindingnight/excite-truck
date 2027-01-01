@@ -3,9 +3,9 @@
 // and the strength and direction of the impact. The tree system checks whether a struck tree can shake.
 // It also looks for newly created obstacles that a tree can drop when hit.
 // In Excite Race, Versus and Tutorial the game checks new movable obstacles for pickups.
-// In those modes, truck hits on fixed objects can trigger a check for a star. Hits on movable
-// obstacles can trigger a pickup check for an active, undamaged player truck.
-// Once a Tutorial task is complete, neither kind of hit can collect a pickup.
+// In those modes, an undamaged player truck can activate a terrain morph by hitting its fixed trigger
+// when the trigger is ready. A hit on a movable obstacle can collect a pickup if the player truck is
+// still racing and undamaged. Both checks stop accepting hits once the current Tutorial task is complete.
 // Runs but does nothing: the tree and race systems ignore reports of fixed objects appearing or disappearing,
 // movable obstacles disappearing and the points where movable obstacles were pushed.
 // Talks to: sphcoll, obstacles, treehit, betarace, actseq.

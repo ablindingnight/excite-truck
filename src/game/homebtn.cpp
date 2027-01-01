@@ -10,7 +10,8 @@
 //    screen, LOADING text or a black background and keeps the background tasks running to read the remotes.
 // 4. When HBMCalc finishes, refresh rumble and speaker settings. Menu choice 1 asks for the Wii Menu, 2 for
 //    a restart (ResetSystem in kernel.cpp). On return free the menu sound and clear the showing flag.
-// Unused: HomeSoundCallback and HomeEventCallback (neither installed). The cleanup check scans eight empty slots.
+// Unused: the game never registers the two routines for HOME sound and event notifications. Shutdown would
+// check eight empty entries for leftover registrations. The title screen loop never ends, so that check never runs.
 // Talks to: kernel, sysupdate, gx, file, rjoy, loading, spu, sysconfig.
 #include "game/drsurf.h"
 #include "game/spu.h"

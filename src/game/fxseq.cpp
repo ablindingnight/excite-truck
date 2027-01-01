@@ -1,10 +1,11 @@
-// Effect sequences in Excite Race, Challenge, Versus and Tutorial. At race setup LoadAllEffects (efxman.cpp)
-// starts the spark effects, then the fire systems. Both ask Load for expseq.val. The US table has no children,
-// so each call frees the table and returns NULL. Sparks queue no sequence. Engine fire also needs damage state 11,
-// which no event can set (cardmg.cpp, event flag 0x4000).
-// Unused: the child test, sequence construction, timing, playback and Free. Each "seq" child would start a
-// flipbook at start_t seconds, displaced from the supplied position. Play still calls an element at its end
-// time, but the flipbook draws only while its age is below the duration. At sequence end Play returns 0.
+// The US game checks for timed effects for sparks and engine fires but never plays a sequence.
+// At race setup the spark system and then the fire system each look for the first entry in expseq.val.
+// The table is empty. Both release it and get no sequence, so sparks cannot queue one. Engine fire also
+// needs a kind of damage that no US event allows.
+// Unused: with entries to check, the game would look for ones named "seq" and build a sequence of flipbooks.
+// Each would start at its specified time in seconds, with an optional offset from the supplied position.
+// At a flipbook's exact end time the game would still check it, but no frame would draw. Playback would
+// report completion at the latest end time. Cleanup would free the sequence.
 // Talks to: sparks, fire, res, valtable, flipbook.
 #include "game/mem.h"
 #include <string.h>
