@@ -1,13 +1,17 @@
-// Track heightfield: the loader indexes 32x32 tiles of 16-bit heights from track.gnd on a 96x96 grid,
-// with run-length surface materials and optional weighted displacement layers.
-// ProjectToGround samples a spline patch. GetHeightfieldHeight rounds to a grid point on tiled ground.
-// The only HeightfieldBegin caller passes zero and loads track.gnd. A nonzero argument would
-// generate a fake field. Deformation records track how layer weights move a point.
-// The weighted displacement layers are the terrain morph.
-// ground and groundvis query the terrain. phystask sets the morph weights and speeds.
-// GetHeightfieldHeight reads the height at X and Z. ProjectToGround clears
-// supplied flags before the query and writes the point and optional material
-// only on success.
+// Reads track.gnd for two kinds of ground query. Both add the displacement of each terrain layer
+// times its current morph weight, so the surface can rise and fall during a race.
+// 1. World setup indexes tiles in a 96 by 96 grid. Each tile stores 32 by 32 heights as 16-bit values
+//    and describes the surface material in runs along each row.
+// 2. ProjectToGround sets any surface flags passed in to zero. It needs at least one of the four cell
+//    corners to have a tile and a material other than the hole marker. The first usable corner supplies
+//    the material and fills missing heights in a four by four patch. A spline gives the height and
+//    optional normal. On failure the output point and material stay untouched.
+// 3. GetHeightfieldHeight rounds to a grid point without checking the material. A missing tile gives
+//    height zero and, if requested, an upward normal.
+// 4. For objects that follow the ground, keep up to three layer contributions per registered height.
+//    Physics reapplies them as weights change. World teardown clears the list and race unload frees the ground.
+// Unused: a made-up test ground. World setup always loads track.gnd.
+// Talks to: world, raceload, ground, groundvis, phystask, carbody, res.
 #include "game/surftype.h"
 #include "game/floatval.h"
 #include "game/mem.h"
@@ -612,10 +616,10 @@ f32 GetHeightfieldHeight(ValVec3* normal, f32 x, f32 z) {
 }
 
 
-// Records how the terrain height at (x, z) depends on the 75 morph weights: each weight set to 1 in turn, the 3
-// largest height changes are kept as terms (weight number and change). The base height is the height with all weights
-// 0 (h0) plus (*out minus a reference height; the reference is the height with the current weights when fixed is set,
-// else h0).
+// Makes the height *out at (x, z) follow the terrain morph. Tries each of the 75 weights alone at one and keeps
+// the three that move the ground most, skipping changes that are practically zero; if none move it, nothing is
+// kept. With fixed set, the point keeps its current height above the ground. Otherwise *out is taken as its
+// height with all weights at zero. The weights are restored.
 void AddHeightDeform(f32* out, int fixed, f32 x, f32 z) {
     Deform* deform = &gHeightDeforms[gHeightDeformCount[0]++];
     deform->out = out;

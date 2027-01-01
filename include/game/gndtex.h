@@ -1,6 +1,6 @@
 #ifndef GAME_GNDTEX_H
 #define GAME_GNDTEX_H
-// gndtex.cpp's functions that other files call, as it defines them.
+// Ground layers and decals, small models lit from the ground map, and the water surface.
 #include "game/common.h"
 
 struct TVtx;

@@ -1,7 +1,18 @@
-// Racing HUD: the per-player RacingOverlay drawn during a race - lap counter,
-// lap/best/last timer box, place, damage text, progress bar and standings, wrong-way/reset prompts,
-// the arena score, the track map and the engine temperature gauge with its 3D needle.
-// Talks to: overlay, ovlayout, dashhelper, gart, trackmap, world.
+// Draws the shared parts of each player's race display. The arena draws these first, then adds
+// the event's own display. Replay uses the arena's separate replay draw.
+// 1. Load raceovr.val for one player or raceovr_2.val for Versus. Request each player's map and
+//    gauge art. A race reset clears the lap panel state. Teardown frees the layout, map and art.
+// 2. Excite Race and Versus request lap, place, map, heat and the wrong-way and reset warnings.
+//    An active Tutorial task drops lap and place. This holds when the AI takes over too.
+// 3. Challenge requests heat in all three events. Ring also requests the map and reset warning,
+//    and Gate requests the map. Crush requests just heat.
+// 4. While a player's view is in crash recovery, the rest of this display is left out. Challenge draws
+//    the recovery gauge here; Excite Race and Versus draw their own. The dashboard view can hide heat.
+//    The reset prompt shows when the truck is judged stuck, and the wrong-way warning when it heads
+//    the wrong way. A requested map goes in its layout box. With no map data, player one gets a
+//    progress bar instead.
+// Unused: the lap timer panel, damage bars, standings, two record scores and this overlay's camera choice.
+// Talks to: overlay, amaster, betarace, zone, ringchal, crushmaster, trackmap, dashhelper, ovlayout.
 #include "game/actseq.h"
 #include "game/stdoverlay.h"
 #include <string.h>
@@ -166,10 +177,9 @@ static inline void PrintTime(TextElem* item, f32 value) {
     DrawTextElementf(item, buf);
 }
 
-// The lap panel on the right. It slides off screen as offScreen goes to 1. Rows from the top: laps to go (or
-// "last lap"), then the best_lap row with time1, then the timer_box_3 row with time2. A row is drawn when its label
-// is non-empty, but the words are the layout's own ("~Best Lap:", "XXLINE3XX"), not label1 / label2; title is not
-// used. Neither raceovr layout has the laps_to_go elements, so the top row stays empty.
+// Unused: the lap panel would slide right as offScreen rises to one. An active race reserves the
+// first row for laps remaining or last lap, but both layouts lack those elements. Nonempty labels
+// enable the best-lap and third-row fields. Their captions come from the layout. The title is ignored.
 void RacingOverlay::DrawTimerBox(f32 offScreen, const char* title, int showLaps, const char* label1,
                                  f32 time1, const char* label2, f32 time2) {
     GartElem box;
@@ -314,10 +324,9 @@ RacingOverlay::~RacingOverlay(void) {
     arrowsArt = 0;
 }
 
-// Unused: a RacingOverlay is never a view's next overlay (every event type has the arena bit 0x200, so the active
-// overlay is ArenaOverlay, which has no ChooseCamera). Request racing camera 0x17 while the time window below holds
-// (useStartCamera picks which window). useStartCamera is only ever 0, so the second window is the one used, and only
-// while bit 0x20 of the truck's raceFlags is clear.
+// Unused: the arena overlay handles the race view and never delegates camera choice here.
+// The constructor leaves the start camera off, so this would ask for a chase camera between 0.25 and 10
+// seconds of race time or after 99 seconds, and only for computer-driven trucks.
 void RacingOverlay::ChooseCamera(void) {
     if (useStartCamera) {
         if (gRaceInfo->time - gRaceInfo->info->start < kRaceStartLeadTime - 0.25f) {
@@ -393,8 +402,8 @@ void RacingOverlay::DrawLapInfo(void) {
     DrawTimerBox(offScreen, title, showLaps, label1, time1, label2, time2);
 }
 
-// Draws the timer box titled "LAP  INFO" with one row labelled "TIMED  LAP" showing the last time in mode 3, else the
-// lap time.
+// Unused: would pass the last lap time for a finished truck or the current lap time otherwise.
+// The label enables the first time row but the layout supplies its caption.
 void RacingOverlay::DrawTimedLap(void) {
     DrawTimerBox(offScreen, "LAP  INFO", 0, "TIMED  LAP",
                  gRaceInfo->stats->mode == 3 ? gRaceInfo->stats->last
@@ -464,9 +473,10 @@ void RacingOverlay::UpdateLapInfo(void) {
     }
 }
 
-// Per-frame overlay draw. gRaceInfo->flags bits pick the parts: 1 lap counter, 2 place, 8 heat gauge (engine-heat
-// events), 0x10 damage bar, 0x20 hit bars, 0x40 lap panel, 0x200 wrong way, 0x400 reset, 0x1000 map or progress,
-// 0x2000 standings, 0x4000 score. No mode's overlay flags have 0x10, 0x20 or 0x2000, so those parts never draw.
+// Per-frame draw. The event picks the parts with gRaceInfo->flags bits: 1 lap counter, 2 place, 8 heat gauge,
+// 0x10 damage bar, 0x20 hit bars, 0x40 lap panel, 0x200 wrong way, 0x400 reset, 0x1000 map or progress,
+// 0x2000 standings, 0x4000 score. An active crash camera slot returns early, after the boost gauge if this mode
+// draws it here. The dashboard view hides the heat gauge, not lap or place.
 void RacingOverlay::Draw(void) {
     if (!gRaceInfo->flags) {
         return;
@@ -497,7 +507,7 @@ void RacingOverlay::Draw(void) {
             DrawOverheatOverlay(gRaceInfo->view);
         }
     }
-    // Draw place, lap counter, player damage bar, and recent opponent-hit damage bars.
+    // Draw place and lap when requested. The damage and hit bars below have no requesting event.
     if (gRaceInfo->flags & 2) {
         DrawLayoutTextF(layout, "place_numerator", "%d", gRaceInfo->stats->place);
         DrawLayoutTextF(layout, "place_suffix", "%s", GetOrdinalSuffix(gRaceInfo->stats->place));
@@ -535,7 +545,7 @@ void RacingOverlay::Draw(void) {
             }
         }
     }
-    // Draw lap splits, wrong-way/try-again warnings, standings, score, track map or progress bar, and action text.
+    // Check warnings and map after the unused lap panel. The score switch and driver warning stay off.
     // Flag 0x40 is only in NullArenaMaster's one-player flags, and that master is made only when the event type
     // lacks bit 0x200. All four event types have it, so the lap panel never shows.
     if ((gRaceInfo->flags & 0x40) && gRaceInfo->numViews < 3) {
@@ -623,7 +633,7 @@ void RacingOverlay::DrawProgress(void) {
     }
 }
 
-// List two places above and two below the player (shifted near the ends), the player's own line in another color.
+// Unused: would show nearby places and highlight the player's line. No event requests standings.
 void RacingOverlay::DrawStandings(void) {
     int n = GetRealCarSlotCount();
     int place = gRaceInfo->stats->place;
@@ -656,7 +666,8 @@ void RacingOverlay::DrawStandings(void) {
     }
 }
 
-// Draw the two record scores in the score box (uielems.art picture 3) at the right of the player's view.
+// Unused: would draw the two record scores in a box at the right of the player's view (uielems.art picture 3).
+// The switch for it stays off.
 void RacingOverlay::DrawScore(void) {
     u8 a;
     u8 b;
@@ -755,7 +766,8 @@ void RacingOverlay::DrawHeat(void) {
     }
 }
 
-// Blink "Please try again" (on for half of each second) while the driver warning is up; returns 1 when drawn.
+// Unused: would blink "Please try again" for half of each second and return 1 when drawn.
+// The driver warning switch stays off.
 int RacingOverlay::DrawTryAgain(void) {
     int on = (f32)fmod(gRaceInfo->time, 1.0) > 0.5f;
     if (on && gDriverWarningShown) {

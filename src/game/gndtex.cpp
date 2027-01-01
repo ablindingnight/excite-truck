@@ -1,8 +1,17 @@
-// Ground texture renderer: the TEV/texgen setups for the ground layer pass (the SWL map, the layer's textures and
-// its weight map) and for three small modes (xlobj shadows, xlobj road objects, water), the indexed triangle-fan
-// emitter gmat draws through, the per-instance model batcher that lights small objects from the ground lightmap
-// (a CPU texel fetch from the 512x512 RGBA8 layer or a per-model texture matrix) and the indirect ripple pass.
-// Talks to: gx, tevbink, texture, drsurf, gmat.
+// Draws the ground in layers and lights trees and small objects from the map under them.
+// 1. gmat supplies blocks of triangle fans. Each fan starts with its vertex count followed by indices.
+//    Normally the overhead map, two ground textures and the layer weights feed the texture combiner.
+//    For each block the first contributing layer replaces the old colour. Later layers add to it.
+// 2. Crystal mode uses both textures' alpha maps instead of the weight map. Draw the fans once for
+//    colour with depth testing off, then again for depth with colour writes off.
+// 3. A model built for several position matrices can share one draw across up to ten instances,
+//    each with its own transform, opacity and map coordinates. Other models are drawn one at a time.
+//    US tracks have no swlmap.tex, so the game draws the overhead map into a 512 by 512 texture. At that
+//    width the processor reads the map colour for each of those other models, at its X and Z (the map
+//    must be 32-bit colour). A different width would use a texture matrix instead.
+// 4. xlobj uses fans for shadows, decals and road objects. Water uses indexed triangles. When a ripple
+//    texture is bound, an indirect texture stage shifts the water sampling coordinates.
+// Talks to: groundvis, gmat, xlobj, objplace, tree, water, texture, tevbink, gx, drsurf.
 #include "game/drsurf.h"
 #include "game/tev.h"
 #include "game/drtex.h"
@@ -589,8 +598,8 @@ struct BatchUV {
     f32 u, v;
 };
 
-// Draws the queued instances of gGroundModelBatch.model in one display-list call, each with its own matrix, alpha and
-// uv from its x, z; then empties the queue.
+// If both temporary arrays are available, draw the queued instances with one display list, using each
+// transform, alpha and map coordinates from X and Z. Empty the queue even if allocation failed.
 static inline void FlushBatch(void) {
     u32* colors = (u32*)AllocDynData(0x28);
     BatchUV* uvs = (BatchUV*)AllocDynData(0x50);

@@ -1,10 +1,16 @@
-// Art animations: keyframed UI art animations loaded from .val files
-// (elements with paths of timed keys), the loaded-animation cache, the per-screen player list
-// and a debug viewer.
-// The element player (DrawArtAnim) finds each path's current key pair, eases and interpolates
-// between them and draws the element; the loader defines the element/key layouts.
-// ArtAnimManager is the per-screen player list.
-// Talks to: valtable, model, gtext/uitext; used by awards, crushmaster and other HUD and menu code.
+// Moves models and text on race finish screens and record displays. Each screen supplies the values
+// to show, such as text or the model group to draw, and keeps its own list of animations.
+// 1. Each Add loads a fresh .val animation. A path names an element by index and lists frames, each with
+//    a time written as a number or a name. The path's own start time is added to every frame. A relative
+//    time counts from the previous frame, which already includes that start, so the start gets added again.
+// 2. The manager measures elapsed physics time from Start. While paused it moves the start time forward
+//    on each update, holding the animation in place. StopAll makes the entries inactive.
+// 3. For each path, Update finds the pair of frames around the current time and writes the earlier
+//    frame's signal to any bound destination. Draw finds the same pair and uses the earlier frame's curve
+//    to blend position, size, rotation and opacity. A path with no such pair draws nothing.
+// 4. Destroying the manager releases its animations. The last release frees keys, models and fonts.
+// Unused: the viewer can select loaded animations by index, but the game never switches to its screen.
+// Talks to: awards, betarace, crushmaster, ringchal, zone, efxman, valtable, model, gtext.
 #include "game/mem.h"
 #include "game/vec3_inl.h"
 #include "game/v2ops.h"
@@ -551,8 +557,8 @@ void UpdateArtAnimSignals(ArtAnim* a, f32 t) {
 
 
 
-// Draws every path's element at time t: the two keys around t are blended along the key's curve (position, scale
-// and alpha linearly, rotation by slerp) into a matrix, under the optional parent transform.
+// Draws each path's element at time t, under the parent transform if given, from the first pair of keys around t
+// (allowing 0.001 seconds past the second). The first key's curve blends position, scale, alpha and rotation.
 void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
     ValMatrix m;
     Quat q;

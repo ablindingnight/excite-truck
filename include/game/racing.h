@@ -1,6 +1,6 @@
 #ifndef GAME_RACING_H
 #define GAME_RACING_H
-// racing.cpp's functions that other files call, as it defines them.
+// Race display helpers shared with the Excite Race intro, including the player's lap counter.
 #include "game/common.h"
 
 struct TextElem;

@@ -1,6 +1,6 @@
 #ifndef GAME_HEIGHTFLD_H
 #define GAME_HEIGHTFLD_H
-// heightfld.cpp's functions that other files call, as it defines them.
+// Track ground queries, terrain morph weights and the list of object heights that follow the ground.
 #include "game/common.h"
 
 void FreeTrackHeightfield(void);

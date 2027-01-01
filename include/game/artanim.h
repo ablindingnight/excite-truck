@@ -1,6 +1,6 @@
 #ifndef GAME_ARTANIM_H
 #define GAME_ARTANIM_H
-// Art animations (artanim.cpp): its functions, as it defines them.
+// Finish-screen art animations. Effects setup and cleanup reset the loaded list; the viewer and its keys are unused.
 #include "game/common.h"
 
 void ResetArtTiming(void);

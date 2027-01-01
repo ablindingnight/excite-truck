@@ -1,8 +1,18 @@
-// Menu window: a window holds up to 256 widgets, its background (an image, when the name has ".img" in it; the
-// name "dialog" marks a pop-up), 31 animation contexts, the pointer press/release/move routing with hover,
-// press and keyboard focus, the menu cursor over registered menu items (next/previous/spatial
-// moves), widget groups that fade or disable together, and drawing the widgets in their animation contexts.
-// Main type: Window, built from a .lyt layout. Talks to: widgets, uiapi, uianime, uictx, image, res.
+// A menu window owns its widgets. The widget with keyboard focus gets first chance at a key.
+// The menu cursor is separate. It holds the ID of a registered entry, such as a slider or choice.
+// 1. uiapi builds the window from a layout. Adding an entry sorts the list by ID and selects the first.
+//    A dialog also gives focus to the first widget that can take it.
+// 2. With no pointer press held, try the focused widget, then other visible, enabled widgets in order.
+//    Stop at the first handler that accepts the key. It can suppress that key's sound.
+// 3. Next and Previous skip disabled and invisible entries. With three or fewer eligible entries
+//    they refuse to wrap. After updating the widgets, try Previous if the selection is no longer usable.
+// 4. The usual hide command hides a group immediately. A timed hide can fade it out instead.
+//    Widgets in a disabled group get no keys, except that the focused one is still offered them.
+//    Draw the background image if present, then visible widgets in order, switching animation
+//    contexts as their indices change.
+// Unused: no pointer events enter the queue. Opening and returning to a window can still update hover.
+// Spatial cursor moves need a spin control, absent from the US layouts.
+// Talks to: uiapi, widgetwin, widgets, joy, uianime, uictx, image, res.
 #include <stdlib.h>
 #include "game/uianime.h"
 #include "game/gxcanvas.h"
@@ -350,7 +360,7 @@ int* Window::AddMenuEntry(s32 id, UIWidget* widget) {
     return &menuCur;
 }
 
-// Step the menu cursor forward to the next shown, enabled entry; it stays put if that wraps with 3 or fewer shown.
+// Step to the next visible, enabled entry. Refuse to wrap with three or fewer such entries.
 void Window::MenuCursorNext(void) {
     int n = menuCount;
     int next;
