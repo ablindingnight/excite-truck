@@ -1032,8 +1032,8 @@ void GroundFire::Update(void) {
     }
 }
 
-// Unused: would start a fire under the truck if no patch was assigned.
-// A request to stop that truck's fire would put out any remaining flame and forget the patch.
+// Unused: with no fire assigned, this would try to light a free patch under the truck where the ground allows.
+// Stopping that truck's fire would put out any remaining flame and clear the assignment.
 void GroundFire::Toggle(int car_index, int on) {
     if (on && ring == -1) {
         Start(car_index);

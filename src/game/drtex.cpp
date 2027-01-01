@@ -223,8 +223,10 @@ GXTex* CreateTextureWithPalette(const GXTexDesc* d, const char* name) {
     return t;
 }
 
-// Makes a plain texture: format 6 (RGBA8) from descriptor formats 0x47 and 3, format 4 (RGB565) from 0x45 and 2. Mode
-// 3 allocates its own buffer as a render target; mips are used when lods is above 2.
+// Allocates a buffer for the game to draw into (mode 3) and returns a single-level texture.
+// Input format 3 gives RGBA8 (GX format 6) and 2 gives RGB565 (GX format 4).
+// Unused: this converter would also accept 0x47 for RGBA8 and 0x45 for RGB565. No shipped texture uses
+// either code. The caller would route 0x45 elsewhere. Mipmaps would require more than two levels.
 GXTex* CreateTextureFromDescriptor(const GXTexDesc* d, const char* name) {
     int fmt = -1;
     if (d->format == kTexRGBA8 || d->format == 3) {

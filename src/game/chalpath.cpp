@@ -313,7 +313,9 @@ struct PathScreenBuf {
         }
     }
 
-    // One category node of RedrawNodes.
+    // Updates one Challenge category. The highlight behind the selected picture pulses while choosing a category
+    // and stays enlarged while choosing an event. The picture itself stays the same size. Other categories
+    // lose their selection and focus.
     static void RedrawLevelNode(int i) {
         if (!gChallengePickingEvent) {
             if (i == gChallengeScreen->level) {

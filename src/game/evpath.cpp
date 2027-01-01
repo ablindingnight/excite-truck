@@ -1349,8 +1349,11 @@ inline void EvCupBar::Enter(void) {
 // Can the cup be picked: it has a bracket that is open (IsUnlockAll is never true: no menu item returns 13).
 static inline int Selectable(EvCupBar* cup_bar) { return cup_bar->Cup() && (IsUnlockAll() || cup_bar->cup->Open()); }
 
-// The cup marker's frame: the LogoMover step (unless still), caption, its menu groups, each star filling toward
-// passed or empty (0.5 s), the highlight fade, and the end of its unlock animation.
+// Updates one cup marker. The marker moves on the cup menu and stays fixed on the event list and unlock notice.
+// Refreshes the progress text and shows or hides the cup icons. Selects the next cup when its unlock animation ends.
+// When the score being counted reaches an event's pass mark, that event's full star can shrink from twice normal
+// size to normal over half a second. Events still below the mark show empty stars. Selection changes the highlight
+// immediately. Runs but does nothing: a separate fade timer changes without affecting the display.
 inline void EvCupBar::Update(void) {
     if (!still) {
         LogoMover::Update();

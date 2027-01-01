@@ -57,7 +57,9 @@ s32 gJoyButtonMap[14];  // key slot -> button index
 u8 gStickArrowsEnabled;      // stick arrows enabled
 s32 gInputChannel;     // owning pad (-1: any)
 
-// Updates the remote controllers, then copies status for channels 0 through 3 into the corresponding joy pads.
+// Requests a Wii Remote update, then copies status for all four channels, including disconnected remotes.
+// The game reuses the previous readings only when the clock has advanced by 1 to 14 milliseconds since the last
+// poll. If the clock still shows the last poll time, the game takes a fresh reading.
 void JoyUpdate(void) {
     UpdateRemoteControllerStatus();
     for (int i = 0; i < 4; i++) {
@@ -237,7 +239,9 @@ int ReadBindingJoyStatus(JoyStatus* out, int chan) { return ReadJoyStatus(out, c
 // Sets the pad for owner-only key maps and wireless checks. A channel of -1 permits any pad.
 void SetInputChannel(s32 chan) { gInputChannel = chan; }
 
-// Returns the selected channel. The wireless warning checks all four pads for -1 and just that channel otherwise.
+// Returns the number of the one Wii Remote the menus listen to, or -1 for any. During name entry the wireless
+// warning checks only that Wii Remote.
+// Unused: with -1, the warning would check all four.
 s32 GetInputChannel(void) { return gInputChannel; }
 
 // Updates all four pads with the menu map, accepting new key presses only from the owner when one is set.
