@@ -1,14 +1,14 @@
 #ifndef GAME_DRTEX_H
 #define GAME_DRTEX_H
 
-// Low-level GX texture descriptors and texture-pool API (drtex.cpp; used by texture, gx, gndtex, romfont).
+// Texture images, the graphics driver's 450 slots and the calls to load, bind and release them.
 #include "game/common.h"
 #include "game/gxtex.h"
 
-// Image planes for GXTexDesc. The paletted texture path rebases nonzero offsets from the image.
-// TexImage::tex: the texel data (palette indices for C4 and C8); the builders hand it to GX; the ROM font sets it.
-// TexImage::pal: the palette (16 or 256 words for C4, C8; the swizzlers swap it); null for the ROM font.
-// TexImage::alpha: I4 alpha plane of a format 0x44 texture (1,091 ship); obj2 is built on it.
+// On first load, each nonzero plane offset becomes a pointer relative to this image. The texel plane holds
+// indices for paletted pictures, whose palette of 16 or 256 entries gives both a colour and an opacity table.
+// The ROM font fills in the texel pointer itself and has no palette.
+// Compressed pictures in format 0x44 use the alpha plane for a second, four-bit texture.
 struct TexImage {
     u32* pal;    // offset 0x0
     u8* tex;     // offset 0x4

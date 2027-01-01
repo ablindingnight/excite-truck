@@ -1,10 +1,18 @@
-// Orbit: the computer trucks' rubber band around the player. orbit.val (the
-// "orbit_table" tuning subtable) lists "role"s, target distances to the player that cycle smoothly between
-// min_lon and max_lon, and a "config" block. Each computer truck takes a free role and steers its speed
-// factor toward that distance; well ahead of it the truck weaves from side to side (the "crazy line"), and far
-// ahead or behind it gets the park / suicide / infinite turbo / tree / low gravity flags. Near the finish the
-// distances freeze, and when the player cannot finish in time the "turtle" mode turns it all off.
-// Talks to: aicar, phystask, amaster, arenabnd, random.
+// Computer trucks adjust speed to keep a changing gap from player 1. Crush Challenge turns this off.
+// 1. Difficulty selects a table in orbit.val, which lists roles: target gaps that swing between two distances.
+//    While player 1 is racing, each racing computer truck without a role takes a free one. Versus players
+//    and the Tutorial truck never get one, even when the AI drives.
+// 2. Measure a truck's gap along the track, using place at the lap boundary, and add the difficulty offset.
+//    Ease its speed toward a value based on the error. A truck near top catch-up speed and far behind
+//    player 1 can get an extra boost.
+// 3. Too far ahead of target, a truck can change how it avoids obstacles and eventually weave. Far behind
+//    it, a truck stops colliding with things. Even near target, trucks with roles normally clear engine
+//    heat when turbo is allowed and skip extra gravity in the air.
+// 4. When player 1 has 640 track units left, the current adjusted gaps become the targets; actual gaps still
+//    change. Roles are released when player 1 stops racing. If under 45 seconds remain and player 1 could
+//    not finish even at 200 mph, gaps stop updating and speeds return to normal until reset.
+// Unused: parking and forced line changes both require a lead over target above 99999.
+// Talks to: aidriver, aicar, phystask, betarace, difficulty, ilresmgr.
 #include "game/orbit.h"
 #include "game/amaster.h"
 #include "game/race.h"
@@ -117,9 +125,9 @@ struct OrbitConfig {
     f32 lowGravLon;     // offset 0x44
     // Targets freeze past this player distance: race length - "freeze_orbit_lon" ('L': lap lengths).
     f32 freezeLon;      // offset 0x48
-    // "hold_cycle_when_deviant": the role's cycle waits while diff is outside min_lon..max_lon.
+    // "hold_cycle_when_deviant" would pause a role's cycle outside min_lon..max_lon. Every shipped table is off.
     u8 holdCycle;       // offset 0x4C
-    // "track_player_speed": scale sf by the player's speed ratio.
+    // "track_player_speed" would scale speed by player 1's wheel speed. Every shipped table is off.
     u8 trackSpeed;      // offset 0x4D
     // "turbo_tap_enabled": AI boost also needs airborne_start over a frame old.
     u8 turboTap;        // offset 0x4E
@@ -520,8 +528,9 @@ inline void UpdateOrbitRole(OrbitCarState* car_state, DeityCar* car) {
     }
 }
 
-// UpdateOrbitPositions uses the gap to the target distance to adjust a car's
-// speed factor and lane. Without a role the factor returns to one.
+// Adjust speed from the error relative to the role's target. Close to the player, limit
+// the multiplier before applying the difficulty adjustment. Without a role, clear the aid flags
+// and return the multiplier to one. The stored gap and the side-to-side motion are left alone.
 static inline void UpdateCar(OrbitCarState* car_state, DeityCar* car) {
     // Update the role; with a role, diff (distance minus the role's target) drives the speed factor ramp, the lane
     // switches and the flags; without one the flags clear and factor is 1.
@@ -553,10 +562,10 @@ static inline void UpdateCar(OrbitCarState* car_state, DeityCar* car) {
         }
         crazy = diff > gOrbitConfigParams.crazyLon;
         if (diff > gOrbitConfigParams.switchLon && IsOrbitTimePast(&car_state->laneTime)) {
-            // When diff exceeds switchLon and laneTime has passed, this requests a switch and sets laneTime
-            // 7-15 seconds ahead. RacingLines ignores the crazy flag. SingleLine does nothing. LineSet picks
-            // at random and advances one on a repeat, wrapping to the same line with one entry. It resets
-            // the car's next automatic line change deadline.
+            // Unused: the shipped switch distance is 99999. Past it and the deadline, this would ask for a line change
+            // and wait 7 to 15 seconds before asking again. Weaving makes no difference to the request. With one racing
+            // line nothing changes; with several, one is picked at random, or the next in order if the pick is the
+            // current line, and the next automatic change is scheduled.
             if (crazy) {
                 GetRacingLines()->Switch(car_state->id, 1);
             } else {
@@ -589,9 +598,9 @@ static inline void UpdateCar(OrbitCarState* car_state, DeityCar* car) {
     }
 }
 
-// While orbit is active: takes the physics time, sets the speed factor to 1 (times the player's speed ratio with
-// track_player_speed) and the player's total distance; when the player first passes freezeLon, freezes every car at
-// its distance to the player. Updates the diagnostic flag and each car state without printing anything.
+// Updates every truck while Orbit is on. Each crossing past the freeze point saves the current adjusted gaps
+// as targets, and backing up across it does not unfreeze them. Gaps are still measured and speeds adjusted.
+// The shipped tables leave the global multiplier at one.
 void UpdateOrbitPositions(void) {
     if (IsOrbitActive()) {
         int frozen = AreOrbitDistancesFrozen();
@@ -702,8 +711,9 @@ int GetOrbitLowGravity(int i) {
     return 0;
 }
 
-// With turtle mode off and less than turtleTime left, compares time needed at turtleSpeed with time left.
-// If the player would run out of time, sets gOrbitTurtle. Both DebugPrint calls are silent.
+// With less than 45 seconds left, estimate the time needed to finish at 200 mph.
+// If the estimate exceeds the time left, disable the usual speed and steering adjustments until reset.
+// The AI can still test the last stored gap for a high-speed push and use the turbo settings.
 void CheckTurtleEnabled(f32 left) {
     if (!gOrbitTurtle && left < gOrbitConfigParams.turtleTime) {
         f32 need = (gOrbitRaceLength - GetOrbitPlayerTotalLon()) / gOrbitConfigParams.turtleSpeed;

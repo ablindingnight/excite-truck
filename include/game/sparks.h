@@ -1,6 +1,6 @@
 #ifndef GAME_SPARKS_H
 #define GAME_SPARKS_H
-// sparks.cpp's functions that other files use, as it defines them.
+// Impact sparks, glass and debris. Chunks draw with world objects, separately from streaks and shards.
 #include "game/common.h"
 
 void InitializeSparkEffects(void);

@@ -1,6 +1,6 @@
 #ifndef GAME_UIOPTIONS_H
 #define GAME_UIOPTIONS_H
-// uioptions.cpp's functions that other files use, as it defines them.
+// Opens Options for the current profile from the main menu.
 #include "game/common.h"
 
 void ShowOptionsMenu(void);

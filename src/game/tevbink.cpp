@@ -1,10 +1,17 @@
-// TEV presets and Bink movies: the fixed texture-environment setups (and their
-// cleanups) that the GX state code picks per surface mode - envmaps, lightmaps, specular, indirect
-// warps, the ground layers - followed by the Bink movie player on its own SimpleHeap: open/close,
-// per-frame decode, and drawing the frame as a YUV quad.
-// The movie player opens any name as "video/<name>.bik"; the TEV setups also cover the glare pass.
-// Talks to: gx, kernel (DrawVideoFrame), file, movieinfo; the Bink library is binkcore.c, binkdec.c, binkax.c and
-// binkaudio.c.
+// This file sets up how surfaces are shaded and plays the movies shown in menus.
+// 1. The graphics code picks texture combinations for a surface and undoes the previous setup
+//    when switching modes. These include reflections, distorted reflections, highlights, ocean
+//    water and lit models. Ground drawing has separate setups for ordinary and crystal terrain.
+//    The glare pass uses the texture for colour and the vertices for opacity.
+// 2. Menu startup reserves 6 MiB for the movie player and connects its sound output.
+//    Opening a movie adds .bik in place of any last extension and looks under video/. If the file
+//    cannot be opened, keep the movie object and try again on each update. Draw no picture until
+//    a stream opens. A read error closes the stream and starts the same process again.
+// 3. Decode and store the picture even while HOME holds back the next frame. Draw the picture
+//    as a rectangle using separate brightness and colour planes. Unloading closes the stream
+//    and frees the picture buffers. Menu shutdown releases the heap.
+// Unused: the player stores the loop request without checking it and never reports completion.
+// Talks to: gx, gndtex, glare, uiapi, movieinfo, kernel, binkcore, binkax.
 #include "game/bink.h"
 extern "C" {
 #include "game/bink_internal.h"
@@ -554,7 +561,7 @@ struct BinkMovie {
 SimpleHeap* gBinkHeap;
 u8* gBinkMemory;
 
-// Checks a movie handle; the movie's magic is never read, so in this build it only returns the movie.
+// Return the movie unchanged. Nothing checks the identifying value set at creation.
 BinkMovie* CheckBinkMovie(BinkMovie* m) { return m; }
 
 // Allocates a movie and sets its magic to 0x10011001; the other fields are not set here.
@@ -582,8 +589,8 @@ void CloseBinkMovie(BinkMovie* m) {
     }
 }
 
-// (Re)open the movie file, allocate its video frames and start its frame clock. It first opens the file and reads
-// 0x20 bytes it does not use; BinkOpen then opens the file again.
+// Close any previous stream. Try to read 32 bytes and discard them. Even if that open failed,
+// ask Bink to open the file. On success register picture buffers and start the frame clock.
 void LoadBinkMovie(BinkMovie* m) {
     CloseBinkMovie(m);
     int fd = LoadFileWithName(m->name);
@@ -653,8 +660,9 @@ void UnloadBinkMovie(BinkMovie* m) {
     DeleteBinkMovie(m);
 }
 
-// Decode a frame, reopening the movie on error or if closed. Resync if more than 150 ms behind.
-// After more than 30 ms, step the clock by 32 ms. HOME suppresses only the advance to the next frame.
+// Retry a missing stream or one with a read error. Decode before checking the time.
+// If more than 150 ms late, set the clock to 32 ms ago. When more than 30 ms are due,
+// advance by one frame at most and add 32 ms to the clock. HOME skips only the frame advance.
 void UpdateBinkMovie(BinkMovie* r) {
     BinkMovie* m = CheckBinkMovie(r);
     if (m->bink && m->bink->done) {

@@ -1,7 +1,16 @@
-// Sparks and debris: short and long impact sparks drawn as streaks,
-// glass shards, terrain chunks thrown up by skidding or fast wheels, the debris chunk system,
-// paint splats and the explosion sequences.
-// Registers world event handlers for impact events. Talks to: efxman, event, partman, mrender, world.
+// Collisions can send sparks, broken glass and debris flying. Wheels can also kick up pieces
+// of the ground on surfaces that have a chunk effect.
+// 1. At race setup, reserve room for 128 short sparks, 96 long sparks and 96 shards. A scrape can
+//    request two sparks of each kind. A hard impact uses the strength of the blow to choose how much
+//    debris and how many sparks to throw. Breaking a headlight or window can throw glass separately.
+// 2. Nearby trucks kick up ground, except one whose view hides its body. Only wheels that are still on
+//    and touching the ground count. In split screen the nearer view counts. A wheel may throw a piece
+//    for skidding or, failing that, for spinning fast, at most one each time it is checked.
+// 3. Short sparks last half a second and long ones a second. Draw their fading trails separately for
+//    each view, accounting for camera motion unless the view just cut. Glass spins for two seconds.
+// 4. Reset removes the sparks, glass and chunks. Teardown removes the event handlers and frees the effects.
+// Unused: explosions (nothing sends the message) and paint splashes (the paint and ball debug switches are off).
+// Talks to: efxman, collisionsound, cardmg, event, trkefx, chunks, world, mrender.
 #include "game/chunks.h"
 #include "game/event.h"
 #include "game/dot.h"
@@ -303,10 +312,13 @@ void FreeTerChunkSystems(void) {
     }
 }
 
-// Unless the world frame time is 0, for each active car within 2500 and each wheel in contact with a surface that has
-// a chunk system (and flag 8 not set), rolls a number below 100: above the compression threshold and under the skid
-// chance it throws a chunk from the tire's edge; otherwise, with the wheel spinning faster than 25 and under the
-// random chance, it throws one backward from the wheel.
+// Skip a frame with effectively no elapsed time. Reject trucks hidden by a view following them or
+// farther than 50 units after scaling distance by each view's aspect scale and taking the minimum.
+// For each attached wheel touching a surface with chunks, roll once from 0 to 99. If slip exceeds
+// the threshold and the roll is below the skid percentage, throw from the tire edge at 87% of truck velocity
+// plus an upward push. Otherwise a spin above 25 radians per second and a roll below the surface's spin chance
+// give a backward and upward kick proportional to spin plus 65% of truck velocity.
+// Both throws add an outward push and random horizontal motion.
 void EmitTerrainChunks(const EfxEntry* car_entry, int n) {
     const EfxWheel* w;
     if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
@@ -409,9 +421,11 @@ void FreePaintSplatEmitter(void) {
 }
 
 
-// For a collision whose impulse is 500 or more (n = 0.002 * magnitude, at most 0x60):
-// throws n debris chunks and 1.5 * n sparks of each kind from the point, and, for a terrain surface 0 to 7 with a
-// chunk system, n / 3 terrain chunks. Returns the message size.
+// Request one piece of debris per 500 units of impulse, up to 96. Give each a random share of
+// impact velocity, sideways scatter, lift and, on some surfaces, a push along the contact normal.
+// Request half again as many sparks of each kind, rounding down, with a quarter of the impact velocity
+// plus lift and scatter. On a surface with chunks, also request one piece of ground for every three
+// pieces of debris, with no inward speed along the normal. Each system stops adding pieces when full.
 int ProcessImpactEffects(const void* evp) {
     const CollisionMessage* ev = (const CollisionMessage*)evp;
     f32 mag = PSVECMag(&ev->impulse);
@@ -467,8 +481,8 @@ int ProcessImpactEffects(const void* evp) {
     return sizeof(CollisionMessage);
 }
 
-// Emits 2 short and 2 long sparks near the point (within 0.15), moving at half the event's velocity with a spread of
-// 0.05 of its speed. Returns the message size.
+// Request two sparks of each kind. Each starts within 0.15 of the point on each axis and moves at half the
+// reported velocity, give or take up to 5% of that velocity's speed on each axis.
 int HandleSparkEvent(const void* evp) {
     const SurfaceMessage* ev = (const SurfaceMessage*)evp;
     ValVec3 v;
@@ -497,8 +511,8 @@ int HandleExplosionEvent(const void* evp) {
     return 0x14;
 }
 
-// Emits a random number of glass shards (0x18 up to 0x30) at the position, moving at 0.05 of the event's velocity
-// with a spread of 6. Returns the message size.
+// Request 24 to 47 shards with 5% of the broken part's velocity plus up to 6 either way on each axis.
+// Each shard gets a random spin. A full pool drops the excess.
 int HandleGlassShardEvent(const void* evp) {
     const GlassMsg* ev = (const GlassMsg*)evp;
     ValVec3 v;
@@ -589,8 +603,8 @@ void SparkSys::Emit(int n, const ValVec3* pos, const ValVec3* vel, f32 spread) {
     count += k;
 }
 
-// Drops the sparks older than the lifetime and moves the others by their velocity, which is scaled by 1 - 0.5 * dt
-// each step and falls by 0.2 of gravity.
+// Drop sparks at or past their lifetime. Multiply the remaining velocities by (1 - 0.5 * frame time),
+// apply one fifth of gravity and advance the positions.
 void SparkSys::Step(void) {
     f32 age = GetWorldTime() - life;
     f32 dt = GetWorldFrameTime();

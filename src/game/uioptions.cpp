@@ -1,8 +1,18 @@
-// Options menu ("options.lyt" / "options_uni.lyt"): the main options screen
-// (sound, screen, controller, extras, soundtracks, credits, aspect ratio, audio, erase data, units,
-// stats) and the universal options page with its widgets: aspect ratio and audio mode lists, music and
-// sound effect sliders, the track music choice, the icon set and the erase-data button.
-// Talks to: options, opsound, ident, trackmusic, eventpath, locale, gtext.
+// The main menu's Options screen lets the player adjust music and effects volume, choose race music,
+// choose an icon set, watch the credits or erase the current profile.
+// 1. Both volume sliders take effect while the menu is open. Race music offers the game's songs or
+//    shuffled MP3s. Custom appears when events have different settings or use a fixed song.
+//    Custom keeps those choices. With no MP3s the row shows the game's music and cannot be changed.
+// 2. An S in all six Super Challenge events unlocks the icon choice. Passing every Super Excite cup
+//    enables the A button for skippable credits. Coming back from the credits reopens Options and puts
+//    the race music row back to the profile's saved choice, dropping any change made to it.
+// 3. Press 1 to go back. If MP3s are available and the race music choice changed, the player must
+//    confirm the change to leave this way. A normal exit writes both volumes and the profile's icon
+//    choice, applies the race music choice if MP3s are available and requests a save.
+// 4. Press 2 on Erase Data and confirm to clear this profile and reload its event progress. The main
+//    menu then requests a save and returns to profile selection. This skips the normal Options exit.
+// Unused: the older options.lyt menu and its separate pages for display, sound mode and controls.
+// Talks to: popwarn, uiapi, widgets, options, musicplr, trackmusic, eventpath, credits, ident, mcsys.
 #include "game/trackmusic.h"
 #include "game/mrender.h"
 #include "game/mem.h"
@@ -399,7 +409,7 @@ public:
     u8 special;  // offset 0x1C
 };
 
-// The race music caption: hides the track music choice while custom soundtracks are off.
+// The race music caption stays visible when the SD card has no MP3s. The choice is disabled.
 class TrackCaption : public UICustomControl {
 public:
     // Stores the choice list pointer and starts the track caption enabled.
@@ -422,10 +432,9 @@ public:
     virtual void Exit(void) {}
     // Leaves every key unhandled (0); UICustom::HandleKey asks it for the race music caption.
     virtual int Key(int key) { return 0; }
-    // HasMp3Tracks returns 0 or 1. With no tracks, this sets the list to all off, moves selection from row 2
-    // to row 1 if needed, disables the audio group and uses caption style 4. With tracks, it enables the
-    // group and uses style 1 on row 2 or 0 elsewhere. It restores the list from GetTrackMusicMode only when
-    // tracks become available.
+    // With no MP3s, show the game's music, disable the race music row and move the cursor from that row
+    // to effects volume. When MP3s return, restore the profile's music choice. With MP3s present,
+    // highlight the caption only while the race music row is selected.
     virtual void Update(void) {
         u32 en = HasMp3Tracks();
         if (en == 1) {
@@ -470,7 +479,7 @@ public:
 class CreditsPrompt;
 CreditsPrompt* gCreditsPrompt;
 
-// Shows the credits prompt, and lets the credits key open them, once every cup of career path 1 is passed.
+// After the current profile passes every Super Excite cup, show the prompt and let A open credits.
 class CreditsPrompt : public UICustomControl {
 public:
     // Registers this credits prompt globally and records whether career path 1 has been passed.
@@ -500,11 +509,11 @@ public:
     bool unlocked;  // offset 0x18
 };
 
-// True once challenge path 1 is done; IconCaption::Enter then shows and enables the icon set row.
+// True when the current profile has an S in every Super Challenge event. This unlocks the icon choice.
 int AreSpecialIconsUnlocked(void) { return IsChallengePathDone(1) != 0; }
 
-// Shows the yes/no dialog for erasing the current slot (titled with its name, text "UIOptions:CONFIRM_ERASE_BODY"),
-// hiding UI groups 0x1E and 0x1D while it is up if they were visible, and returns the answer.
+// Ask whether to erase the named profile, starting on No. Hide the Continue and credits prompts
+// while asking, restore whichever were visible and return whether the player chose Yes.
 int ConfirmEraseBody(int unused) {
     int a = UIGroupIsVisible(kOptGroupContinue);
     int b = UIGroupIsVisible(kOptGroupCreditsPrompt);
@@ -532,8 +541,8 @@ void SaveOptionsMenuIndex(struct Window*) { gOptionsMenuIndex = UIGetMenuIndex()
 // Unused: only RunOptionsScreen lists it, and nothing calls that. Restores the row saved in gOptionsMenuIndex.
 void RestoreOptionsMenuIndex(void) { UISetMenuIndex(gOptionsMenuIndex); }
 
-// Opens separate sound, display and control menus. No game source calls
-// this dialog. MenuDoDemo uses ShowOptionsMenu.
+// Unused: this older menu would open separate pages for sound, display and controls.
+// The main menu calls ShowOptionsMenu instead.
 void RunOptionsScreen(void) {
     int done = 0;
     do {
@@ -653,8 +662,8 @@ int UpdateOptionsScreen(int* result) {
 
 static const MenuDesc gOptionsMenuDesc = {"options_uni.lyt", 0, UpdateOptionsScreen, 0, 0};
 
-// MenuDoDemo opens this options dialog. Normal exit writes volumes, icon set and
-// track music mode (when MP3s exist) and saves if a card is present; erase clears the slot.
+// Run the main menu's Options page. Back writes the settings and requests a save after any music
+// confirmation. Erase clears the profile after confirmation and leaves the save to the caller.
 void ShowOptionsMenu(void) {
     int run;
     // Load current display, audio, track-music, volume, and icon-set settings into choice widgets.

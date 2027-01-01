@@ -1,5 +1,4 @@
-// Orbit, the computer trucks' rubber band around player 1: their speed factor, side wander and the park, suicide,
-// infinite turbo, tree and low gravity flags.
+// How computer trucks vary speed, steering and catch-up help according to their gap from player 1.
 #ifndef GAME_ORBIT_H
 #define GAME_ORBIT_H
 

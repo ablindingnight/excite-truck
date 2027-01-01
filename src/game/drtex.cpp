@@ -1,9 +1,16 @@
-// GX texture driver ("drgc/tex"): the 450-entry GX texture table behind
-// texture.cpp - creating GXTexObjs (and alpha companions) from tt_texture descriptors, converting
-// palettes to RGB565/IA8 TLUTs, swizzling raw 4/8-bit images into the GX tiled layouts, binding
-// textures to TEXMAP0/1 (base), 2/4 (envmap) and 3 (lightmap), render-target copies, and texel
-// peek/poke.
-// Talks to: gx, texture (caller), drsurf.
+// The graphics driver prepares pictures for the Wii to draw, from font sheets
+// to the layers of the ground. It also lets the game draw into a texture.
+// 1. At graphics startup clear 450 slots. A picture takes the slot its caller gives, or the first free one.
+//    Running out is fatal. A file image's data offsets are resolved when it first loads. A paletted one has
+//    its indices rearranged into tiles and its palette split into a colour and an opacity table, making two
+//    textures that share the indices. Some compressed images carry a separate four-bit opacity image.
+// 2. Bind the base picture on texture unit 0 and its optional opacity on 1. Reflections use
+//    2 and optionally 4. Lightmaps use 3. Reflections and lightmaps reject palettes. Lightmaps cannot
+//    use a second texture for opacity.
+// 3. A texture to draw into gets its own buffer. The top left corner of the frame is later copied into it
+//    at its size. Ground and road code can also change individual four-bit pixels directly.
+// 4. Full release frees the tables and any owned buffer and returns the slot for reuse.
+// Talks to: texture, gx, romfont, cenvmap, lweight, roadopac, gndtex.
 #include "game/drsurf.h"
 #include "game/drtex.h"
 #include "game/texstate.h"
@@ -49,8 +56,8 @@ GXTex* gGxTextureList;  // texture table
 // Enables mipmapping for texture descriptors with more than two levels.
 static inline u8 MipMapped(s32 n) { return n > 2; }
 
-// When AllocateTextureSlot runs out of room it lists each occupied
-// slot and its texture dimensions before the panic.
+// Runs but does nothing: would list every occupied slot with its name and size just before the out-of-textures
+// stop, but the printing is cut.
 void DumpTextureInfo(void) {
     DebugPrint(" === DUMPING TEXTURES ===");
     for (int i = 0; i < 450; i++) {
@@ -61,7 +68,7 @@ void DumpTextureInfo(void) {
     }
 }
 
-// Takes the first unused slot of the 450 (cleared, marked used); a full table lists the textures and panics.
+// Clear and claim the first free slot. Panic if all 450 are taken.
 GXTex* AllocateTextureSlot(const char* name) {
     GXTex* t = gGxTextureList;
     for (int i = 0; i < 450; i++, t++) {
@@ -444,7 +451,8 @@ static inline void Fix(u8** p, TexImage* img) {
     }
 }
 
-// Turns the image's plane offsets (palette and after) into pointers, then swizzles a 4-bit or 8-bit paletted texture.
+// Resolve all three plane offsets for every image passed here. Only indexed images
+// also need their palettes byte-swapped and their pixels rearranged into tiles.
 void SwizzlePalettedTexture(GXTexDesc* d, const char* name) {
     TexImage* img = d->data;
     TexPlane first = kPlanePal, last = kPlaneCount;
@@ -503,7 +511,9 @@ GXTex* drCreateTexture(const GXTexDesc* d, const char* name) {
     return t;
 }
 
-// Frees the palette tables and the slot, clearing the bound base, environment map and lightmap pointers that used it.
+// If a base or ground bind used it in a frame the graphics chip has not finished, wait for the chip.
+// Free the palettes, any owned buffer and the slot. Forget matching base, reflection and lightmap
+// bindings. A selected render target stays selected.
 void ReleaseTextureResources(GXTex* t) {
     if (t->uses && gLastFinishedFrame - t->lastFrame >= (u32)-0x100) {
         WaitGxFrame();
@@ -581,7 +591,7 @@ void LoadEnvironmentMapTexture(GXTex* t) {
 // On GX reset, reloads a bound environment map on unit 2 and its separate alpha texture, if present, on unit 4.
 void drReloadEnvMap(void) { LoadEnvironmentMapTexture(gBoundEnvMap); }
 
-// Binds a lightmap to TEXMAP3 with clamped wrapping; one with alpha or a palette is a fatal error.
+// Clamp both axes and bind on unit 3. A separate opacity texture or a palette is fatal.
 void BindLightmapTexture(GXTex* t) {
     gBoundLightmapTex = t;
     if (t->hasAlpha) {
