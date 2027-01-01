@@ -69,6 +69,7 @@ struct CrashState {
     // Seconds this crash has run; past gMinCrashScoreTime the NICE CRASH test runs (not in Gate, kEventZone).
     f32 elapsed;   // offset 0xC
     // NICE CRASH tally: 0.75 x speed (m/s) at the wreck, then + (speed + 100 x spin in rad/s) x the tick, until judged.
+    // Divide 20 times the initial tally factor of 2 by the game's value for 120 mph (about 53.33 m/s) to get 0.75.
     f32 damage;    // offset 0x10
     // Set once the score is picked (and awarded, if any); the tally then stops.
     u8 scored;     // offset 0x14

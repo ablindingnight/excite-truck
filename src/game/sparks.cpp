@@ -129,9 +129,12 @@ public:
 };
 
 struct TerChunk {
-    // terrain_<i>'s chunk pool; every terchunk.val count is 0, so none runs.
+    // Pieces a wheel can kick up on this surface. Without a chunk effect, wheels throw no pieces here.
     Chunks* sys;    // offset 0x0
-    // The chunk node's "skid_thresh": wheel compression for a skid throw.
+    // For an attached wheel on the ground, subtract 1.4 from normalized tire slip and take zero if negative.
+    // Throwing a piece for a skid needs this adjusted slip above "skid_thresh" and a roll below the skid percentage.
+    // If either test fails and the wheel spins above 25 radians per second, compare the same roll
+    // with the spin percentage instead.
     f32 thresh;     // offset 0x4
     // "skid_chance" and "random_chance", percent; the latter when the wheel spins over 25.
     s32 skid;       // offset 0x8

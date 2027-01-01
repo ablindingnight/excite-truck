@@ -1,11 +1,12 @@
-// Truck exhaust, engine smoke, radiator steam and smoke from fires.
+// Truck exhaust, engine smoke and smoke from fires. Radiator steam never appears.
 // 1. While world time advances, update each truck within 100 units of a camera after view scaling.
 //    A view that follows a truck and hides its body stops that truck's smoke in every view.
 // 2. A truck with exhaust pipes asks for a pale puff on its third eligible update and every other
 //    update after that. A repeating pattern picks the pipe. Nothing starts the dark exhaust burst.
 // 3. Engine heat above 62.5% calls for heavy smoke. Overheating takes priority and calls for
-//    darker smoke. Breaking the hood latch can also select heavy smoke or white radiator steam.
-//    The steam uses one randomly chosen vent until an update sees a different damage state.
+//    darker smoke. When the hood latch breaks, the collision can select heavy smoke or white radiator steam.
+//    In the same physics step, the engine heat check replaces that choice before the smoke update.
+//    Unused: radiator steam would come from one random vent until the damage state changed or the world reset.
 //    The light engine smoke needs a progressive damage rule that none of the event types enables.
 // 4. Fires request small or large puffs separately. The explosion smoke hook does nothing.
 //    The particle manager decides whether to add each puff and handles drawing and aging.
@@ -115,7 +116,7 @@ struct RadiatorCar {
     RadiatorPoint pts[4];  // offset 0x0
     // The "radiator" node's "count" (not checked against 4), 0 without the node.
     s32 count;             // offset 0x60
-    // A point picked at random while the engine state is 3, else null.
+    // Reset clears the vent choice. Unused: only a request for radiator steam would select a vent at random.
     RadiatorPoint* cur;    // offset 0x64
 };
 
@@ -196,8 +197,9 @@ void SpawnSmallFireSmoke(const ValVec3* position, const ValVec3* velocity) {
 // Does nothing.
 void SpawnExplosionSmoke(const void*, const ValVec3*, f32) {}
 
-// Update engine smoke, exhaust and steam only when world time changes, for each truck not marked
-// hidden whose nearest scaled camera distance is strictly below 100 world units (10000 squared).
+// Check engine smoke, exhaust and radiator steam when world time changes and the nearest camera
+// is less than 100 world units away after view scaling (10000 squared). Skip the truck if any view
+// follows it but hides its body. The radiator check runs but never finds a request for steam.
 void UpdateSmokeEffects(const EfxEntry* car_entry, int n) {
     if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;
@@ -574,8 +576,9 @@ void RadiatorSmokeMan::Reset(void) {
     }
 }
 
-// In the radiator damage state (3), choose a random vent if there is one. Keep requesting
-// steam there until an update sees a different state or a reset clears the choice.
+// Runs but does nothing: the truck never reports radiator damage to the smoke update.
+// If the truck reported radiator damage (state 3) and had vents, the game would pick one at random
+// and request steam there until an update saw a different state or a reset cleared the choice.
 void RadiatorSmokeMan::Update(int i, int state) {
     RadiatorCar* c = &cars[i];
     if (state == 3 && !c->cur && c->count > 0) {
@@ -589,7 +592,7 @@ void RadiatorSmokeMan::Update(int i, int state) {
 }
 
 // Makes the "radiator smoke" particle system from smoke.tex: 128 particles living 1.7 s, alpha 0.5 fading out, white
-// (0.85 to 1) and growing. Emit sends it from the chosen radiator point.
+// (0.85 to 1) and growing. The game creates this system but never sends any steam from it.
 void RadiatorSmokeMan::InitEmitter(void) {
     PartParams e;
     e.maxParticles = 0x80;
@@ -645,7 +648,7 @@ void RadiatorSmokeMan::InitCars(void) {
 // Leaves each car's radiator points for InitCars to fill from the radiator effect, with count zero if absent.
 RadiatorCar::RadiatorCar(void) {}
 
-// Emits at the chosen radiator point with its direction scaled by 0.7, added to the car's velocity.
+// Unused: would request steam at the chosen vent, adding 0.7 times the vent's direction to the truck's velocity.
 void RadiatorSmokeMan::Emit(int i) {
     const EfxCar* c = GetEfxCar(i);
     const RadiatorPoint* pt = cars[i].cur;
