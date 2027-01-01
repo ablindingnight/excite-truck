@@ -1,7 +1,12 @@
-// UI objects ("UIObjects_impl"): a menu's named images, text styles and sounds,
-// each in a fixed list of 32 entries looked up by case-insensitive name, with drawing at an anchored
-// position, text style setup and sound playback.
-// Talks to: gart, gtext, sound, res.
+// Excite Race menus use these named resources for cups, stars, score and achievement tallies and truck unlocks.
+// Records also creates a sound list for browsing Achievements. Challenge, Versus and Tutorial races use none of
+// these lists. Each owner creates a set ("UIObjects_impl") and releases its art, styles and sounds on deletion.
+// Images, fonts and sounds have 32 slots apiece. The first name matching without regard to case wins. The career
+// screen draws each star by name and scales the filling star about its centre.
+// PlaySound applies the stored volume times the effects volume and requests a loop or a single play. It requests
+// a restart for a single sound already playing. SetSoundVolume changes the stored gain for the next play.
+// Unused: GetWidth, GetHeight, GetStyle and SetStyle have no callers. The career still loads both font styles.
+// Talks to: evpath, achview, garage, gart, gtext, sound, mixer.
 #include "game/mem.h"
 #include "game/uiobjs.h"
 #include <string.h>
@@ -18,7 +23,7 @@
 #include "game/strfunc.h"
 
 
-// A named image resource (not uiwidget.h's UIImage widget).
+// UIImageDef in uiobjs.h names an art frame. UIImage in uiwidget.h is the base class for image drawers.
 
 
 
@@ -111,7 +116,7 @@ void UIObjectsImpl::DrawImageScaled(const char* name, u32 flags, int color, f32 
     }
 }
 
-// The width of the named image's picture; 0 when there is no such image.
+// Unused: would return the named picture's width, or 0 on a miss.
 f32 UIObjectsImpl::GetWidth(const char* name) {
     int i = FindImage(name);
     if (i >= 0) {
@@ -121,7 +126,7 @@ f32 UIObjectsImpl::GetWidth(const char* name) {
     return 0.0f;
 }
 
-// The height of the named image's picture; 0 when there is no such image.
+// Unused: would return the named picture's height, or 0 on a miss.
 f32 UIObjectsImpl::GetHeight(const char* name) {
     int i = FindImage(name);
     if (i >= 0) {
@@ -149,7 +154,7 @@ int UIObjectsImpl::GetFrame(const char* name) {
     return 0;
 }
 
-// The style of the named font; NULL when there is none.
+// Unused: would return the named font's style, or NULL on a miss.
 GTextStyle* UIObjectsImpl::GetStyle(const char* name) {
     int i = FindFont(name);
     if (i >= 0) {
@@ -158,7 +163,7 @@ GTextStyle* UIObjectsImpl::GetStyle(const char* name) {
     return NULL;
 }
 
-// Set a style's alignment bits from flags, its size (pixels, kept as a scale of the font height) and its color.
+// Unused: would update alignment (retaining any old 0x20 flag), size relative to font height and colour.
 GTextStyle* UIObjectsImpl::SetStyle(const char* name, u32 flags, int size, u32 color) {
     int i = FindFont(name);
     if (i >= 0) {
@@ -203,7 +208,7 @@ void UIObjectsImpl::StopSound(const char* name) {
     }
 }
 
-// Stores the volume of the named sound.
+// Stores the gain for PlaySound. This does not change the volume of a loop already playing.
 void UIObjectsImpl::SetSoundVolume(const char* name, f32 volume) {
     int i = FindSound(name);
     if (i >= 0) {

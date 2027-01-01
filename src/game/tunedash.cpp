@@ -1,5 +1,10 @@
-// Tune dashboard: a debug list of tweakable floats and switches drawn with
-// tunedash.val, edited with the arrow keys and faded out after a few seconds without input.
+// The race's debug tuning panel. Excite Race, Challenge, Versus and Tutorial load tunedash.val at world setup.
+// Race code registers values by address, 64 at most, such as the offroad speed factor and the stalling switch.
+// Registration runs but does nothing to those values. World teardown drops the list and deletes the layout.
+// Unused: entering, drawing and editing the panel. No screen switch selects mode 19 (gameloop.cpp). The edit
+// cycle needs row 4 of the volume panel, whose selection wraps through rows 0 to 2 (voldash.cpp).
+// Up/Down would select a row and Left/Right would step a number or toggle a switch. After 2.5 seconds idle the
+// rows would fade for a second, then the panel would ask for HOME on the first remote to wake it.
 // Talks to: ovlayout, dashhelper, uidraw, joy.
 #include "game/common.h"
 #include "game/ovlayout.h"
@@ -77,8 +82,8 @@ void FreeTuneDash(void) {
     gTuneDashLayout = NULL;
 }
 
-// Draws the tune dashboard and returns whether it is active (input in the last 3.5 s): a page of items and values with
-// "^"/"v" for more, fading out after 2.5 s; when idle, inactivity_message until button 5 on pad 0 wakes it.
+// Unused: would draw the selected page with arrows for more, or the idle prompt. Returns the active flag
+// from before the HOME check, so the wake frame would still return 0.
 int DrawTuneDash(void) {
     TextElem* text_elem;
     TextElem* n1;
@@ -153,8 +158,7 @@ int DrawTuneDash(void) {
     return active;
 }
 
-// While the tune dashboard is active, up and down move the selection (kept within the items) and left and right step
-// the selected float by its step within min and max or flip a switch; returns 1 (counting as input) for these, else 0.
+// Unused: while active, each arrow would restart the idle timer and return 1 even at a limit. See top.
 int HandleTuneInput(u32 key) {
     if (IsTuneDashActive()) {
         switch (key) {

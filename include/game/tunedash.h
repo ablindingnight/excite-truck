@@ -1,6 +1,6 @@
 #ifndef GAME_TUNEDASH_H
 #define GAME_TUNEDASH_H
-// tunedash.cpp's functions that other files call, as it defines them.
+// World setup and teardown and the tuning list are live. Unused: mode 19's draw, input and enter hooks.
 #include "game/common.h"
 
 enum TuneItemType {

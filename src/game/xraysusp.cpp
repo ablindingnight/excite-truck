@@ -1,9 +1,12 @@
-// X-ray suspension view: the car's front suspension drawn through the body. A
-// context ("xray_context") holds the chassis model and, per side, a spinning hub model ("spin_l.mod" /
-// "spin_r.mod") and the joints of the upper and lower mounts, shock, shaft and spring. Each frame the
-// mounts are aimed at the wheel, the shock and shaft follow, and the spring is stretched between its
-// ends.
-// Talks to: joint, model, carmodel.
+// The front suspension display loads with the truck in Excite Race, Challenge, Versus and Tutorial. CarModel
+// creates an xray_context with xray.mod, two hubs and their suspension joints, then frees it with the truck.
+// Unused: drawing this assembly. CarModel::DrawViewDetails needs the body hidden and either view flag 2 or a
+// forced update. The force flag stays zero. Camera mode 2 needs a debug key the pad cannot send, and no replay
+// camera cycle has a type 2 view (physcam.cpp).
+// Draw would fit the chassis to the right front wheel, then pose both sides from the front wheel matrices.
+// Each hub sits 8.5 inches inboard. The mounts aim above and below it, the shock and shaft line up, and the
+// spring scales with the gap along the truck's up axis.
+// Talks to: carmodel, wheelmod, joint, model.
 #include "game/wheelmod.h"
 #include "game/joint.h"
 #include "game/dot.h"
@@ -126,7 +129,7 @@ XraySusp::~XraySusp(void) {
 }
 
 
-// Poses side 's': its hub at the wheel and the suspension joints aimed at it.
+// Unused: offsets the hub inboard and aims the mounts relative to that point (see top).
 
 void DrawXraySuspensionSide(XraySide* suspension_side, const ValMatrix* root, const ValMatrix* wheel) {
     ValMatrix w;
@@ -184,9 +187,9 @@ void DrawXraySuspensionSide(XraySide* suspension_side, const ValMatrix* root, co
 
 
 
-// Moves the car pose by (wheel 1's z - 55 in) along its z and (wheel 1's tire radius - 14 in) along its y and draws the
-// x-ray chassis there with bone vectors (half, 0, 0) and (-half, 0, 0), half being wheel 1's x - 30.25 in; then draws
-// each side's suspension half to the left and right, against wheels 0 and 1.
+// Unused: shifts the chassis along local z by wheel 1's z minus 55 in and y by its tire radius minus 14 in.
+// With half = wheel 1's x minus 30.25 in, the bone vectors use x = half and -half. The left and right roots
+// move by -half and half along local x for wheels 0 and 1 respectively.
 void XraySusp::Draw(const CarDrawState* car, WheelMod* const* wheels) {
     XrayContext*& context = ctx;
     f32 back = car->wheels[1].pos.z - In(55.0f);

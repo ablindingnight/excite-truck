@@ -1,7 +1,13 @@
-// Menu music: the two streamed menu songs (mus_ui and mus_credits), the
-// music volume setting, and the crossfade when the song changes.
-// Settings "music_volume" and "player_music_vol"; runs as the "music" background task.
-// Talks to: sound, options, ident, bg.
+// Menu music. UI startup selects mus_ui (0), queues both .sng sets and starts the "music" task. As each set
+// loads, the task builds a voice. With playback enabled it loops the selected voice and stops the other.
+// Credits request mus_credits (1), then silence (-1) on the way out, then the previously current song.
+// On a change the old song fades to zero over 280 ms. At 400 ms the new selection takes full menu volume.
+// Switching from silence is immediate. A later request can replace a pending one.
+// Profile selection copies player_music_vol (default 0.7) to music_volume. Leaving or saving copies it back.
+// Excite Race, Challenge, Versus and Tutorial stop and release this player before racing. menumus.cpp takes the
+// volume for race music. Returning to the menus sets up song 0 again and requests playback.
+// Unused: IsMusicTrackPlaying (kiosk path, no E3 switch) and part 1 (loop bound 1). Talks to: uiapi, sound, bg,
+// credits, options, ident.
 #include "game/bg.h"
 #include "game/ident.h"
 #include "game/mem.h"
@@ -47,8 +53,8 @@ void SetMusicVolume(void) {
     SetMusicPlayerVolume(v);
 }
 
-// Keeps the music volume per profile, as the effects volume is kept: select loads player_music_vol (default 0.7),
-// leaving and saving store it, clear resets it.
+// Selection reads the profile. Leaving and pre-save store the shared option, not a temporary playback fade.
+// Clearing sets the shared option and playback volume to 0.7. options.cpp removes the profile section.
 void SyncProfileMusicVolume(int ident, int event) {
     f32 v = 0.7f;
     switch (event) {
@@ -70,10 +76,9 @@ void SyncProfileMusicVolume(int ident, int event) {
 }
 
 const char* gMusicPlayerSongNames[2] = {"mus_ui", "mus_credits"};
-// Background task. A song change normally fades out over 280 ms and switches at 400 ms with the fade reset.
-// A negative elapsed time or a current song index of -1 switches immediately. Loads each
-// song's .sng set when it is ready (and its voice from <name>.sfx), then sets each voice's volume (menu volume times
-// the fade) and loops the current song while music plays; the others are stopped.
+// Each active update checks for a change (see top). Negative elapsed time also switches immediately.
+// For each ready set, create its voice once from <name>.sfx. Apply the same fade to both voices, then request
+// a loop for the current song if enabled and a stop for every other case.
 void UpdateMusicFadeAndLoad(void) {
     if (gMusicPlayerActive) {
         f32 fade = 1.0f;
@@ -194,7 +199,7 @@ void PlayMusicTrack(void) {
 // Clears the menu playback request. The background update stops the voice while the flag is clear.
 void StopMusicTrack(void) { gMusicPlaying = 0; }
 
-// Unused kiosk music check. Tests the playback request even if no voice has loaded yet.
+// Unused: the kiosk checks the playback request even if no voice has loaded yet.
 int IsMusicTrackPlaying(void) { return gMusicPlaying; }
 
 // Requests another song and notes the time of the request.

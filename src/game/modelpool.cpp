@@ -1,6 +1,11 @@
-// Model pool: a fixed set of model slots streamed in through a LoadPool,
-// evicting the least recently used loaded model once max (the load pool's size) slots are busy.
-// Allocation tag "modpool". Talks to: loadpool, model.
+// Unused: streaming terrain models in Excite Race, Challenge, Versus and Tutorial. The sole caller, terchunk.cpp,
+// needs a positive chunklist count. All eight US terchunk.val tables give 0. The far models load separately.
+// A pool ("modpool") would reserve one named slot per terrain chunk, sharing 32 load buffers of 128 KiB each.
+// A request stamps the slot even if it cannot start a load. A completed load for a slot still in use builds
+// the display lists and gets a model instance. A released slot instead goes idle.
+// Update tries to free old load handles first. If at least 32 slots are still busy it unloads the ready model
+// requested longest ago, if any. It then polls for completed loads. Eviction keeps the chunk's name reserved.
+// Talks to: terchunk, loadpool, model.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -77,8 +82,7 @@ struct ModelPool {
         delete loads;
     }
 
-    // Frees the finished unloads, unloads the least recently requested model once max (the load pool's size) slots
-    // are busy, and polls the load pool.
+    // Reclaims finished unloads, tries to evict one ready model at capacity, then polls the loads.
     void Update(void);
 
     // Takes the first free slot for the named model; returns 0 when every slot is taken.
@@ -87,7 +91,7 @@ struct ModelPool {
     ModelSlot* slots;  // offset 0x0
     LoadPool* loads;   // offset 0x4
     s32 count;         // offset 0x8
-    // The load pool's size: once this many slots are busy, one is unloaded.
+    // Load pool capacity. At this many busy slots Update looks for a ready model to evict.
     s32 max;           // offset 0xC
     // Counts requests, to stamp the slots.
     s32 time;          // offset 0x10
@@ -99,14 +103,13 @@ char kLoadPoolTag[] = "loadpool";
 }
 
 
-// Creates model slots and a separate load pool for terrain chunks. Shipped tracks request zero chunks.
+// Unused: would create model slots and a separate load pool for terrain chunks (see top).
 ModelPool* CreateModelPool(s32 count, s32 max, s32 slotSize) { return new ("modpool") ModelPool(count, max, slotSize); }
 
 // Unused with zero terrain chunks. Would delete the model slot array and load pool.
 void DeleteModelPool(ModelPool* pool) { delete pool; }
 
-// Frees the unloading slots the load pool lets go, unloads the least recently requested loaded model once max (the
-// load pool's size) slots are busy, then polls the load pool.
+// Unused: counts all nonzero states after reclaiming handles. Only state 2 can be evicted (see top).
 inline void ModelPool::Update(void) {
     int i;
     int busy;
@@ -142,7 +145,7 @@ inline void ModelPool::Update(void) {
     loads->Poll();
 }
 
-// Unused with zero terrain chunks. Would poll loads and, if full, evict the oldest ready model if one exists.
+// Unused with zero terrain chunks. Would check for eviction before polling loads.
 void UpdateModelPool(ModelPool* pool) { pool->Update(); }
 
 // Hands the first unused slot in state 0 to name and arg and returns it, or 0 when there is none (AcquireModelSlot).

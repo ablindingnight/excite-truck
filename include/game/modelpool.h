@@ -1,6 +1,6 @@
 #ifndef GAME_MODELPOOL_H
 #define GAME_MODELPOOL_H
-// modelpool.cpp's functions that other files call, as it defines them.
+// Unused: terchunk.cpp has zero chunks on every US track. See modelpool.cpp for the slot and buffer lifetimes.
 #include "game/common.h"
 
 struct ModelPool;

@@ -7,8 +7,7 @@ struct WheelMod;
 // The car's x-ray suspension view (xraysusp.cpp; carmodel's "xray_model").
 struct XrayContext;
 
-// CarModel's suspension display. It owns a context with the model, hub models and joints
-// and draws both sides using the wheel matrices.
+// CarModel owns this display. Its models and joints load even though the draw path is unused (see xraysusp.cpp).
 struct XraySusp {
     XraySusp(const char* model);
     ~XraySusp(void);
