@@ -1,6 +1,6 @@
 #ifndef GAME_STUB15_H
 #define GAME_STUB15_H
-// stub15.cpp's functions that other files use, as it defines them.
+// These drawing steps leave the picture unchanged. The unused request for drawing space would always fail.
 #include "game/common.h"
 
 void FinishMListBatches(void);

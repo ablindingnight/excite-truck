@@ -1,38 +1,42 @@
-// FlushRenderQueue in mlist.cpp ends the textured draw when AllocMListDL returns null.
-// The other hooks cover batches, world focus, model settings, render targets and canvas output.
-// A stripped unit: 10 empty functions (AllocMListDL only returns null) and its statics.
-// Called by: gxcanvas, mlist, model, texture, world.
+// Runs but does nothing: these steps ignore requests to clip models, adjust waves and draw into textures.
+// The game selects the texture separately.
+// Unused: the remaining steps would draw no focus effect, track batches or canvas on the screen.
+// Talks to: model, texture, world, mlist, gxcanvas.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/stub15.h"
 
 
-// Unused because track.grf is absent. Would do nothing after the render queue's batch loop.
+// Unused: no track.grf ships. This would do nothing after the last drawing batch.
 void FinishMListBatches(void) {}
 
-// Unused. One view needs focus above 0.1, but no TV cameras supply it and the particle test is off.
+// Unused: the focus effect would need one view and a focus distance above 0.1. No TV camera supplies
+// that distance and the particle test is off. Even if called, this step would draw nothing.
 void OnDrawWorldFocus(void) {}
 
-// Unused without track.grf. Would return null and make the renderer abandon the current batch.
+// Unused: no track.grf ships. This would provide no space for drawing commands, so the renderer would
+// end the textured draw and skip the rest of the current batch.
 u8* AllocMListDL(s32) { return 0; }
 
-// Unused display list finish hook. No track.grf ships and the allocator could not leave a list open.
+// Unused: even with track.grf, the failed allocation would leave no display list to finish.
 void FinishMListDL(s32) {}
 
-// Called even without flat_water. The model wrapper drops the wave period (default 2) before this empty hook.
+// Runs but does nothing: the game discards the wave period before this step, even the default of 2.
 void drSetWaterWavePeriod(void) {}
 
-// Called even without flat_water. The model wrapper drops the wave amplitude (default 0.025) before this empty hook.
+// Runs but does nothing: the game discards the wave amplitude before this step, even the default of 0.025.
 void drSetWaterWaveAmplitude(void) {}
 
-// Ignores the clip flag from model and shadow draws, including the reset to 1 after a texture priority bin.
+// Runs but does nothing: ignores clipping requests for models and shadows, including the request to
+// reset clipping after a group of textures with the same priority.
 void SetModelClip(u8) {}
 
-// Ignores the texture; SetRenderToTexture binds it. The env map calls this even on frames that skip its draw.
+// Runs but does nothing: ignores the texture. The reflection map makes this call even on updates that reuse
+// the last drawing. A separate call selects the texture for drawing.
 void BeginTextureRenderTarget(void*) {}
 
-// Ignores the environment map texture passed at the end of mode 2 capture.
+// Runs but does nothing: the race view passes the reflection texture here even when the map was not redrawn.
 void EndTextureRenderTarget(void*) {}
 
-// Unused display blit for the unbuilt CanvasWidget. A destination with flag 4 would receive no pixels.
+// Unused: the game never creates the canvas window. Copying its canvas to the screen would draw no pixels.
 void BlitCanvasToDisplay(void*, int, int) {}

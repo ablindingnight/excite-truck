@@ -1,6 +1,6 @@
 #ifndef GAME_AISTUB_H
 #define GAME_AISTUB_H
-// Empty hooks for AI race events. The key handler returns zero.
+// Empty steps in truck tracking and computer driving. The unused display would handle no keys.
 #include "game/common.h"
 
 void OnAiGridSetup(int n);

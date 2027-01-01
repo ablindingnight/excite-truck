@@ -1,5 +1,7 @@
-// Memory arenas: the usable MEM1/MEM2 range, start aligned to 128 bytes.
-// Main function: GetMemoryArena ("mem: bad memory id %d"). Called from: mem.
+// At startup the game uses the Wii's available memory ranges to set up separate heaps in MEM1 and MEM2.
+// For each heap the game rounds the start up to a 128-byte boundary and leaves the upper limit alone.
+// Subtracting the aligned start from the upper limit gives the number of bytes available.
+// Talks to: mem, log.
 #include "game/common.h"
 #include "game/memarena.h"
 #include "game/ptrint.h"
@@ -9,7 +11,8 @@
 
 
 
-// Gives arena id's start, rounded up to 128 bytes, and its size: 0 is MEM1, 1 is MEM2, another id is fatal.
+// Reports the start and size for MEM1 on request 0 and MEM2 on request 1.
+// Unused: any other request would stop the game.
 void GetMemoryArena(int id, void** start, u32* size) {
     UPtrInt hi = 0;
     UPtrInt lo = 0;

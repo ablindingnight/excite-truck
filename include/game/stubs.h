@@ -1,6 +1,6 @@
 #ifndef GAME_STUBS_H
 #define GAME_STUBS_H
-// stubs.cpp's functions that other files use, as it defines them.
+// Empty routines for race setup, cleanup, world updates and completed timed laps.
 #include "game/common.h"
 
 struct RaceSetup;

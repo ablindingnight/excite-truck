@@ -1,6 +1,6 @@
 #ifndef GAME_TIRELIST_H
 #define GAME_TIRELIST_H
-// tirelist.cpp's functions that other files use, as it defines them.
+// Race setup and cleanup manage a list of tire records that the game never reads.
 #include "game/common.h"
 
 void InitializeTireList(void);

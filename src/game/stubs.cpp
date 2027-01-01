@@ -1,6 +1,6 @@
-// world.cpp calls the world setup, teardown and update hooks.
-// DeityCar::RecordLapCrossing in deity.cpp calls OnDeityCarUpdate just after car->Lap().
-// Four empty functions and the unit's statics.
+// Runs but does nothing: three empty steps run during race setup, world updates and cleanup.
+// A fourth runs after the game records a truck's lap time and before the truck's lap count rises.
+// Talks to: world, deity.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
@@ -9,14 +9,18 @@
 
 struct RaceSetup;
 
-// Leaves the race setup unchanged between physics startup and height deformations. The skip flag stays clear.
+// Runs but does nothing: every race world setup reaches this step after physics setup begins and before
+// terrain deformation begins. The race settings stay unchanged.
 void OnWorldSetup(RaceSetup*) {}
 
-// Does nothing with the race setup when the world teardown hook runs between effects shutdown and racing line cleanup.
+// Runs but does nothing: leaves the race settings unchanged after effects shut down and before racing lines are freed.
 void OnWorldTeardown(RaceSetup*) {}
 
-// Does nothing with the car index and lap time, passed when a car completes a timed lap, before its lap count rises.
+// Runs but does nothing: receives the truck number and last lap time after the game records a timed lap
+// and before the lap count rises. The game skips this step when starting the first lap or regaining a lap
+// lost by crossing backwards. The game also skips it once the truck finishes or the finishing order is locked.
 void OnDeityCarUpdate(int, f32) {}
 
-// Provides an empty world update hook after race AI runs and before the update duration is stored.
+// Runs but does nothing: follows an empty update for computer drivers. The game then records how long
+// the world update took.
 void OnWorldUpdate(void) {}
