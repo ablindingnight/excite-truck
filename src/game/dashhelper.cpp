@@ -1,10 +1,19 @@
-// Dash helper ("dashhelper" in its panic): the race HUD toolkit - the left and centre text-row lists (the right list is
-// drawn, but nothing adds to it), the 3-2-1-GO countdown, text/rect/line/nine-slice drawing helpers, the per-view
-// screen layout and the menu sound player.
-// Talks to: gtext, gart, uidraw, mrender, model; used by the race HUDs, escape, cartags and the debug dashes.
-// DrawFormattedString queues text. QueueColoredRectangle adds a rectangle
-// when fewer than 256 are queued. FlushDashDrawing draws the rectangles
-// before it flushes the text.
+// Draw the race countdown, dashboard text, boxes and lines and play menu sounds.
+// 1. Both Versus players share one countdown across the screen. From three seconds
+//    before the scheduled start, round the seconds left up to 3, 2 or 1. Show GO
+//    with 0.01 seconds left. GO fades over the final 0.7 seconds and disappears
+//    1.5 seconds after the scheduled start. Each new digit sounds a low tone and
+//    GO a high tone, even if a missing layout position prevents the text from drawing.
+// 2. On the results menu, Up and Down make a sound even if the selection stays put.
+//    Accepting an option makes a different sound. Lay out the dashboard for one
+//    full screen in solo play or two stacked views in Versus.
+// 3. Draw waiting rectangles before waiting text. Hold up to 256 rectangles. Skip
+//    a beveled line unless both rectangles fit. Asking for a 97th text entry draws
+//    the first 96 immediately, even if rectangles are still waiting.
+// Runs but does nothing: all three dashboard row lists stay empty. Race modes leave
+// the left damage bars off. Nothing adds right rows. The driver warning stays off,
+// and each mode has its own finish screen, so the center damage message never appears.
+// Talks to: overlay, racing, deity, ovlayout, gtext, gart, uidraw, mrender, model, escape, popup, replay.
 #include "game/mem.h"
 #include "game/vidsetup.h"
 #include <stdio.h>
@@ -336,10 +345,12 @@ u32 GetDashBarColor(int value) {
     return value <= 70 ? 0xFFE5A703 : 0xFF278F27;
 }
 
-// Draws the left HUD row list for player (the whole screen when player < 0, which no caller passes), each row below the
-// last. Slide 1 puts a row at the left bound and slide 0 puts its right end 5 left of x 0, the centre; every caller
-// passes 1. Rows: text (type 1), a number and text (2), text and a value (3), a ratio (4; 5 is yellow and blinks), or a
-// bar (6 to 9).
+// Runs but does nothing: no race mode asks for player or opponent damage bars.
+// The bars would line up on the left edge of the player's view and overlap the
+// row below by one pixel. At the other end of the slide, each row's right edge
+// would sit five layout pixels left of the view center. Rows could also show
+// text, a number before a label, a value after a label or a ratio. In the yellow
+// version, the ratio would blink every half second while the label stayed visible.
 void DrawDashLeftRows(int player) {
     f32 top;
     f32 left;
@@ -442,9 +453,11 @@ void DrawDashLeftRows(int player) {
     }
 }
 
-// Nothing adds right rows, so this returns at once. Draws the right HUD row list for player (the whole screen when
-// player < 0), each row sliding in from past the right edge: the row types of DrawDashLeftRows, plus type 10, text with
-// the replay button picture b.
+// Runs but does nothing: nothing adds rows to the right side of the dashboard.
+// Each row's left edge would slide from beyond the screen to the right edge of
+// the player's view. Without a player, the slide would end at the screen's left
+// edge instead. Rows would stack downward and show text, numbers, ratios or bars.
+// A button label would add a replay icon only when its row names one of the icon pictures.
 void DrawDashRightRows(int player) {
     f32 right;
     f32 top;
@@ -777,8 +790,15 @@ void FreeNiceBoxArt(void) {
 }
 
 
-// Draws the 3-2-1-GO countdown from GetRaceProgress()->time, blended from laptitle's 321GO_in to 321GO_out, with the
-// low sound on each new number and the high one on GO (shown until -1.5).
+// Draw one countdown across the screen. Loading can delay the scheduled start.
+// From three seconds before that start until just over 0.01 seconds remain, round
+// the seconds left up to a whole number. Shrink each digit in place as its second
+// runs down. Switch to GO with 0.01 seconds left. Keep GO at its initial size until
+// half a second after the scheduled start, then shrink it for one second. Fade GO
+// over the last 0.7 seconds and remove it 1.5 seconds after the scheduled start.
+// Play a low tone on each change to a digit and a high tone on the change to GO.
+// The tones work even if either text position is missing and nothing can be drawn.
+// Before and after the countdown, remember a blank display so the next digit sounds again.
 void DrawGoText(void) {
     Viewport vp(0, 0, gScreenWidth, gScreenHeight);
     f32 countdown_time;
@@ -1036,9 +1056,12 @@ void DrawPlayerMessageBox(const char* text, int player) {
 // Unused impaired-car message. Would wrap center rows as type 13 and ignore the player argument.
 void ShowMessageText(const char* text, int) { WrapAndAddTextRows(text, 13); }
 
-// Draws the text on a dark box sized for text size 16, with x and y as in a 640 by 480 screen; the text itself is drawn
-// at scale 1 (GetTextScaleForSize(gDashTextHeight)), centered both ways (kJustCenter | kJustMiddle) on the box's
-// top-left corner, so only its lower-right quarter lies over the box.
+// Unused: no physics message requests this label. For a point projected inside
+// the current view, drop fractional pixels and use the coordinates on a 640 by 480
+// layout. Center a dark box on the point. Measure the label at dashboard size 16,
+// adding 14 layout pixels to the width and six to the height. Center the text at
+// the usual dashboard size on the box's upper left corner, leaving part of the text
+// above the box and part to its left.
 void DrawTextWithBackground(int x, int y, const char* text) {
     f32 w = 14.0f + CalculateTextWidthForSize(16, text);
     f32 h = 6.0f + ScaleDashTextSize(16);
@@ -1247,7 +1270,7 @@ void AddDashboardRowC(const char* text, s32 a, s32 b, s32 c, s32 type, f32 slide
     row->c = c;
 }
 
-// Draws the player's left, right and center rows (the right list is always empty).
+// Runs but does nothing: the player has no left, right or center rows to draw.
 void DrawPlayerDashRows(int player) {
     DrawDashLeftRows(player);
     DrawDashRightRows(player);
@@ -1383,9 +1406,14 @@ void ClearDashDrawing(void) {
     ClearIngameText();
 }
 
-// Lays out the HUD for n views: splits the safe area into one box, two stacked boxes or four quarters, sets the screen
-// box and the view box (half size from 3 views; nothing reads the view box), and gives each view its layout bounds,
-// centre and margins.
+// Calculate each player's dashboard edges, center and margins within that player's
+// view. Keep separate bounds for the whole screen. Solo uses one full view. Versus
+// stacks two full-width views with no margin between them. Widescreen and letterbox
+// extend the side bounds beyond the normal layout.
+// Unused by the player menus: starting a race directly with three or four players
+// would divide the screen into quarters with a five-pixel margin on each side of
+// the vertical split. The game also saves a second set of screen bounds for all
+// player counts but never reads those bounds.
 void SetScreenViewports(int n) {
     int left;
     int right;

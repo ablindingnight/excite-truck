@@ -1,7 +1,7 @@
 #ifndef GAME_GX_H
 #define GAME_GX_H
-// Declares the GX graphics driver API: frame begin/finish, render flags, fog/lights, matrices, screenshots, vis tests.
-// Implemented by gx.cpp; used by 33 renderer, camera, model, and effect units.
+// Set up Wii video, draw frames, control the view and lighting, and test whether
+// points such as the sun are in front of the scene at their screen positions.
 
 struct VisTest;
 // gx.cpp's functions that other files call, as it defines them.

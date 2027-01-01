@@ -1,12 +1,19 @@
-// GX driver core ("gx.cpp"): video and GX init/shutdown, the render mode choice,
-// the per-frame begin/end (dynamic frame memory, draw sync, hang watchdog, display copy), lazy state
-// (z/blend/alpha flags, fog, lights, projection, viewport, camera and texture-matrix uploads), the
-// texture-environment presets, region screenshots, visibility (z peek) tests and a couple of debug
-// helpers.
-// Talks to: kernel, drsurf, drtex, tevbink, discerr.
-// BeginGxFrame marks the start of the frame's dynamic data. AllocDynData
-// rounds sizes up to a multiple of 32 and wraps to the start of the buffer.
-// FinishGxFrame flushes two ranges if the end offset is at or below the start.
+// Sets up Wii video and sends the game's drawings to the screen.
+// 1. Choose the picture format for the TV. NTSC uses progressive scan when both the
+//    system setting and the video connection allow it. Show the loading screen.
+// 2. Mark where this frame's temporary drawing data begins. Round requests for that data up to
+//    multiples of 32 bytes and wrap to the start of the buffer if the next request will not fit.
+// 3. Apply pending view and surface settings before drawing. While building the shadow mask, leave
+//    ordinary depth, blending, fog, light and texture changes pending. Write the mask without changing
+//    the picture's colours, then use it to darken the view.
+// 4. Finish the frame by flushing the drawing data and waiting for the previous draw.
+//    If the end offset is at or below the start, flush from the start mark to the
+//    buffer's end and from the buffer's beginning to the end mark.
+// 5. Queue the picture for display at the end of the video frame. The graphics chip's end marker
+//    triggers depth comparisons for queued points. In dry daylight with one view, the sun uses
+//    the previous result to fade when its projected disc is in view.
+// 6. At shutdown, black out the display and release the graphics buffers.
+// Talks to: kernel, romfont, vidsetup, mrender, drsurf, drtex, tevbink, discerr, shadowvol, sunflare.
 #include "game/strcopy.h"
 #include "game/bonemgr.h"
 #include "game/bg.h"
@@ -424,8 +431,8 @@ void InitializeVideoMode(void) {
     gOverscanRenderMode.viXOrigin -= 5;
 }
 
-// Reset callback: on a reset of 1, stops the retrace callback, waits for the drawing to be done and blacks out the
-// screen. Returns 0.
+// In the final reset phase, stop checking the disc after each display refresh, wait for drawing to finish
+// and black out the display. Neither phase can cancel the reset here.
 int ResetDisplayAndFlush(int reset, int) {
     if (reset == 1) {
         ClearPostRetraceCallback();
@@ -562,9 +569,13 @@ void SetGpHangMetrics(int on) {
 // Enables the GPU performance counters and register settings used for hang checks at context startup.
 void EnableGpHangMetrics(void) { SetGpHangMetrics(1); }
 
-// The video pre-retrace callback: checks for a graphics hang (warning at retrace 4000) and counts retraces. From the
-// 5th retrace after a flip it saves a pending blink rectangle, then on its retraces darkens alternate lines when
-// gScanlineEffect is set and blinks the rectangle, putting back its saved pixels or filling it with the first one.
+// Before each display refresh, check for a stalled graphics chip. Send a diagnostic if the count since
+// the last graphics reset is already 4000 before adding this refresh.
+// For blinking, count refreshes separately from the last display copy or blink cancellation.
+// Starting at refresh five, save the marked loading rectangle once if a blink is pending.
+// In each 60-refresh cycle while blinking, fill the rectangle with its first saved pixel at
+// refresh 45 and restore the saved picture at refresh 60.
+// Unused: a scanline effect would darken alternate rows. The game leaves it off.
 void OnGxPreRetrace(u32 count) {
     u16* buf;
     CheckGraphicsHang();
@@ -660,9 +671,10 @@ void SetGxVideoModeIndex(u32) {}
 // Empty final video shutdown hook called after the texture list is released.
 void ShutdownGxVideo(void) {}
 
-// Starts video and GX: the TV mode and frame buffer, "gc:dyndata" in MEM2, the light sets and the 3 MB FIFO, vertex
-// formats, viewport, callbacks and bone manager, the 640x448 shadow alpha buffer and the blur texture; then registers
-// drIdle, draws the loading screen and turns the picture on.
+// Start video and allocate the display buffer. Request Wii MEM2 memory for temporary drawing data,
+// reserve the light sets and give the graphics chip a 3 MiB command buffer. Set up vertex formats,
+// the view, model bones, a 640 by 448 shadow mask and the blur texture. Arrange to track display
+// refreshes and drawing progress, start background disc checks and show the loading screen.
 void InitializeGraphicsSystem(void) {
     lbl_8055FD7C = 0;
     gBlackFrameCount = 3;
@@ -831,9 +843,11 @@ void CleanupGraphicsAndDisplay(void) {
     gDynData = 0;
 }
 
-// Starts a frame: resets the vertex format state and the bone manager, marks the texture state dirty and no light
-// set, flushes the GX FIFO, sets draw sync 1 and counts the frame; fog range mode is switched on when it was off but
-// a depth is set.
+// Begin a frame. Reset the vertex format and discard the previous bone commands. Mark textures for
+// refresh, clear the light selection and mark the start of new drawing data. Send the commands already
+// waiting to the graphics chip and tell the chip to pause after them. Queue the start marker for timing
+// and advance the frame count. Restore distance fog if off and the stored fog depth has an absolute
+// value greater than the gap between 1 and the next larger single-precision number.
 void BeginGxFrame(void) {
     GXFifoObj fifo;
     void* rd;
@@ -873,8 +887,10 @@ void SetupGraphicsFifo(void) {
     VIConfigure(gRenderMode);
 }
 
-// Ends the GX frame: draws the HOME menu, sets draw sync 2, flushes this frame's gDynData and waits for gGxDrawDone;
-// after more than 10 retraces it reports the hang and restarts GX (SetupGraphicsFifo).
+// Draw the HOME Menu if open and check for deferred changes to model positions. The shipped models
+// leave those queues empty. Mark the end of drawing and make this frame's data available to the graphics
+// chip. Wait for the previous draw to finish before letting the chip continue. If the wait exceeds ten
+// display refreshes, abort the frame and restart the graphics chip.
 void FinishGxFrame(void) {
     DrawHomeMenu();
     s32 used = gDynDataUsed + gDynDataUsageAdjustment;
@@ -1096,7 +1112,8 @@ void UseGxLightSet(u32 set) {
     gGxLightSet = set;
 }
 
-// Never called (stripped from the game); kept because the game has their strings. Bodies are guesses.
+// Unused: a check inferred from surviving messages would look for a palette or separate opacity image
+// on an environment map. The original check is missing and the game's debug printer produces no output.
 void GXCheckEnvMap(const char* name, int lut, int alpha) {
     if (lut) {
         DebugPrint("dr: custom envmap with lut data disallowed (%s)", name);
@@ -1106,8 +1123,10 @@ void GXCheckEnvMap(const char* name, int lut, int alpha) {
     }
 }
 
-// Starts a screenshot with the name (it only begins taking tiles when announce is set); when one is in progress, it
-// is aborted instead.
+// Unused: the game maps neither the screenshot shortcut nor the movie recording key. A new request
+// would save the file name and start capture. Only a request with an announcement would select the first
+// tile. Without a selected tile the next display copy would cancel capture. A second request during
+// tiled capture would skip the remaining tiles.
 void TakeScreenshot(const char* name, int announce) {
     if (gScreenshotTile >= 0) {
         DebugPrint("gx: aborting screenshot...");
@@ -1123,7 +1142,7 @@ void TakeScreenshot(const char* name, int announce) {
     }
 }
 
-// Never called (see GXCheckEnvMap).
+// Unused: this reconstructed helper would request a numbered TGA screenshot.
 void GXScreenshotNumbered(int n) {
     char name[32];
     sprintf(name, "tmp_screenshot%02d.tga", n);
@@ -1163,11 +1182,12 @@ void SetCullMode(int mode) {
     GXSetCullMode((GXCullMode)m);
 }
 
-// Writes one screenshot tile (x, y in the full w x h image); empty in this build.
+// Unused: the tile writer would receive the tile position and full image size.
+// Its body is empty, so even a successful file open would produce no picture data.
 void WriteScreenshotTile(s32 fd, int x, int y, int w, int h) {}
 
-// Writes the header of an uncompressed 24-bit w x h TGA to fd, its 16-bit fields byte-swapped; TakeGxScreenshot calls
-// it at a non-raw screenshot's first tile.
+// Unused: for the first tile of a non-raw screenshot, the game would write the full image dimensions
+// in an uncompressed 24-bit TGA header, reversing the two bytes of each 16-bit value.
 void WriteTgaHeader(s32 fd, int w, int h) {
     TGAHeader hdr;
     memset(&hdr, 0, sizeof(hdr));
@@ -1187,13 +1207,15 @@ void WriteTgaHeader(s32 fd, int w, int h) {
     WriteFileData(fd, &hdr, sizeof(hdr));
 }
 
-// Unused empty screenshot hook for a running capture with a negative tile index.
+// Unused: cancelling a capture with no tile selected would do no further work here.
 void gxEndScreenshot(void) {}
 
 int gScreenshotFile = -1;  // screenshot file
 
-// Advances a running screenshot on each display copy: every third call hands the next tile to WriteScreenshotTile,
-// opening gScreenshotName at tile 0 and closing it after the last.
+// Check for a screenshot on each display copy. The game leaves capture off.
+// Unused: with a tile selected, capture would advance one tile every third display copy. The first tile
+// would open the file and the last would close it. Failure to open the file would cancel capture.
+// The tile writer produces no picture data.
 void TakeGxScreenshot(void) {
     if (!gScreenshotRunning) {
         return;
@@ -1241,7 +1263,7 @@ void TakeGxScreenshot(void) {
     }
 }
 
-// Never called (see GXCheckEnvMap).
+// Unused: this reconstructed helper would pass four numbers to the silent debug printer.
 void GXPrintRow(const f32* v) { DebugPrint(" %5.2f %5.2f %5.2f %5.2f ", v[0], v[1], v[2], v[3]); }
 
 // Sets the viewport to the render mode's frame buffer width and embedded height (with the field jitter when field
@@ -1347,9 +1369,10 @@ static inline GXColor ScaleColor(const GXColor& c, f32 s) {
     return out;
 }
 
-// Sends changed render state to GX, except during the shadow alpha pass: the gGxRenderFlags bits that changed or are
-// dirty (z mode, colour and alpha update, dst alpha, blend and others), then any pending alpha ref, blend mode, TEV
-// colour, fog, light 0 and lighting channel.
+// Leave pending changes alone while drawing the shadow mask. Otherwise update
+// depth testing and writes, colour and alpha writes, blending and texture colours
+// where settings changed or need reloading. Then check the alpha threshold,
+// blend mode, bone colour, fog, main light and choice of lit or vertex colours.
 void UpdateRenderState(void) {
     if (gShadowAlphaPass) {
         return;
@@ -1448,8 +1471,8 @@ void UpdateRenderState(void) {
     }
 }
 
-// When gGxViewSetup is dirty, loads its perspective, turning fovy into the vertical fov through the aspect and zoom;
-// on screen (no gRenderTargetTex) during a screenshot, it is narrowed to the current tile.
+// When the view changes, use the aspect ratio and zoom to calculate the vertical field of view.
+// Unused: a screenshot would narrow the screen view to the current tile when drawing to the display.
 void UpdateGxProjection(void) {
     if (!gGxViewSetup.dirty) {
         return;
@@ -1490,9 +1513,11 @@ void UpdateViewportSettings(void) {
     ResetVertexFormatState();
 }
 
-// Sets up a light with the color, the cam vector (a light position or direction given by SetupGxLights) as the
-// specular direction, and the half vector, the negated unit vector of pos + cam (z negated), and an attenuation that
-// uses the radius.
+// Set the highlight colour and direction. The caller supplies the camera-to-model vector, already
+// divided by its length or by 0.001, whichever is larger. Add the light direction, negate the sum and
+// divide by the length of the sum, using at least 0.001. This gives the half vector used to aim the highlight.
+// Reverse the z component of both the light direction and the half vector for the graphics chip.
+// The radius controls how quickly the highlight falls off.
 void SetupLightWithDirection(GXLightObj* l, const ValVec3* pos, const ValVec3* cam, GXColor color, f32 radius) {
     GXInitLightColor(l, color);
     ValVec3 d;
@@ -1505,8 +1530,9 @@ void SetupLightWithDirection(GXLightObj* l, const ValVec3* pos, const ValVec3* c
     GXInitLightAttn(l, 0.0f, 0.0f, 1.0f, radius / 2.0f, 0.0f, 1.0f - radius / 2.0f);
 }
 
-// Sets channel COLOR1 to specular lighting: a light from GX_LIGHT1 up for each point light, or with none one from
-// gGxLight's direction and scaled colour, each set up with the camera-to-model direction.
+// Use the second colour channel for highlights from the directional light.
+// Unused: point lights would replace the directional light with one highlight source per point.
+// The point light count stays at zero.
 void SetupGxLights(void) {
     ValVec3 d;
     SubtractVec3(&d, gGxModelMatrix.pos, gGxCamera.pos);
@@ -1553,9 +1579,12 @@ void LoadVerticalTexMatrix(void) {
     GXLoadTexMtxImm(m, GX_TEXMTX1, GX_MTX_2x4);
 }
 
-// When gGxModelViewDirty is set, loads the model times the inverse camera as position matrix 0, the texture matrices
-// gGxTexState.mode needs (a camera-to-model frame for modes 2 and 3, half the model rotation for 1 and 5, the lights
-// for 4), and the model rotation as normal matrix 0.
+// When the model or view needs updating, transform positions into camera space. Rotate surface normals
+// with the model, without moving them. For reflections aimed from the camera at the model, transform
+// normals with the inverse transpose of the model in that view. Surface format 0x10 also uses the
+// vertical component of the normal to sample the ambient map. For textures placed by surface normals
+// and for reflections multiplied into the surface colour, take the first two rows of the transposed
+// model rotation, halve the results and add one half. For shiny highlights, set up the lighting.
 void UpdateModelViewMatrix(void) {
     if (!gGxModelViewDirty) {
         return;
@@ -1700,9 +1729,14 @@ void ResetGxIndirectStages(void) {
     }
 }
 
-// Sets the TEV stages for texture mode 0 (and mode 3 with additive blend): texture 0 times the channel colour (alone
-// under render flag 0x40; times map 3 with lmap), then optional stages for base2 (map 1 alpha) and envA (map 5 mixed
-// by its alpha), and with ind an indirect stage from map 2 with alpha blending.
+// For ordinary textures and additive reflections, multiply the base image by the lighting or vertex
+// colour unless the texture calls for the base image alone. A separate opacity image, when present,
+// multiplies the resulting opacity in either case.
+// Unused: unless the base image alone was requested, a light map would take the place of the lighting
+// or vertex colour. No shipped model surface selects a light map here.
+// Unused: a second environment image would mix in by its own opacity. Nothing selects that image.
+// Unused: a distortion image would shift the base texture and turn on alpha blending here. Water sets
+// up its own ripples for the water draw and clears the distortion afterwards.
 void SetupTextureEffectStages(void) {
     u8 lmap = gGxTexState.lmap;
     u8 envA;
@@ -1789,8 +1823,9 @@ void SetupChannelOne(void) {
 // Outside the shadow alpha pass, compares all texture state bytes to decide whether to repeat setup.
 static inline bool TexChanged(void) { return memcmp(&gGxAppliedTexState, &gGxTexState, sizeof(TexState)) != 0; }
 
-// When gGxTexState differs from the last applied copy (not during the shadow alpha pass), undoes the old TEV setup
-// (gTevCleanup) and sets the TEV up for its mode; then UpdateModelViewMatrix either way.
+// Outside the shadow mask pass, undo the previous texture effect as needed and set up the new effect
+// when texture settings change. Check for a pending model or view change even during the mask pass
+// or when the texture settings match.
 void ApplyGxTexState(void) {
     if (!gShadowAlphaPass && TexChanged()) {
         if (gTevCleanup) {
@@ -1950,7 +1985,8 @@ GXTexObj* gxPrepareTwoStageIndirectMap(void) { return PrepareIndirectEnvMapTextu
 // Prepares indirect matrix 0 and supplies the sky texture on unit 5 for the three-stage environment pass.
 GXTexObj* gxPrepareThreeStageIndirectMap(void) { return PrepareIndirectEnvMapTexture(); }
 
-// Unused envA path would return the alternate texture object for unit 7. Its texture pointer is never set.
+// Unused: the alternate reflection effect would take its image from texture unit 7. The game neither
+// selects that effect nor supplies the image.
 GXTexObj* gxGetEnvATexture(void) { return &gGxEnvATexture->obj; }
 
 // Applies the blend mode and notes it as the applied one.
@@ -1981,8 +2017,8 @@ int BeginShadowAlphaPass(int) {
     return 1;
 }
 
-// Marks all state as changed, clears the shadow alpha pass flag and sets no culling and TEV stage 0 only (texture
-// coordinate 0, map 0, color channel 0 with alpha) to modulate the texture with that color.
+// Leave the shadow mask pass and mark textures and drawing settings for refresh. Allow both sides of
+// faces to show. Start by multiplying the texture by the colour from lighting or the vertices.
 void SetupRenderState(void) {
     gGxTexState.dirty = 1;
     DirtyAllGxState();
@@ -2012,8 +2048,9 @@ void ResetGxState(void) {
     GXSetCurrentMtx(GX_PNMTX0);
 }
 
-// Draws a textured quad over the 640x480 screen under an ortho projection, its texture coordinates set from the
-// viewport size (vw, vh); then marks the projection and model view dirty.
+// Draw a rectangle over the current view in 640 by 480 screen coordinates. The fraction of the texture
+// width used is the view width divided by 640. Multiply that fraction by the view height divided by 448
+// to get the fraction of the texture height used. Request a fresh perspective and model view for later draws.
 void DrawFullScreenQuad(void) {
     ValMatrix id;
     id.Identity();
@@ -2102,8 +2139,8 @@ void AssertNoActiveVisibilityTests(void) {
     }
 }
 
-// For each queued test, reads the depth at its point; it is a hit when the test's z is less than that. Empties the
-// queue.
+// Compare each queued point with the depth at its pixel. Count a hit only if the
+// point is strictly nearer, then empty the queue.
 void ResolveVisTests(void) {
     for (int i = 0; i < gVisTests.count; i++) {
         VisTest* t = gVisTests.queue[i];
@@ -2137,8 +2174,10 @@ VisTest* AllocateVisibilityTest(void*, f32 rate) {
 // Marks the sun sprite's visibility test slot free for reuse without deleting the pooled object.
 void FreeVisTest(VisTest* t) { t->used = 0; }
 
-// Queues a depth test of screen point p for ResolveVisTests when there is room (off screen, clears hit), eases
-// t->vis toward the last hit (1 or 0) at t->rate, and returns whether vis is at least 2/255.
+// Move visibility a fraction of the way toward full for a previous hit or zero for a miss. For an
+// off-screen point, clear the hit for next time but still use the previous result for this step. Queue a point
+// inside the 640 by 448 picture if fewer than 64 tests are waiting. Count the point as visible at or
+// above 2/255 of full visibility, even while fading out.
 int UpdateVisTest(VisTest* t, const ValVec3* p) {
     int x = p->x;
     int y = 448.0f * p->y / 480.0f;
@@ -2162,7 +2201,9 @@ int UpdateVisTest(VisTest* t, const ValVec3* p) {
     return t->vis >= 2.0f / 255.0f;
 }
 
-// Empty hook for a visible sun in a single view. Draw sync token 2 resolves queued depth tests separately.
+// Runs but does nothing: the single-view sun draw reaches this empty step when the sun is visible.
+// The graphics chip's end marker settles the depth tests. Drawing the sun multiplies its opacity by
+// the visibility reached so far.
 void DrawVisibilityTest(void*) {}
 
 // Draws a quad whose corners are c plus or minus r * a and c plus or minus r * b (a diamond), with the color's alpha
@@ -2221,7 +2262,8 @@ void SetIndirectTexture(GXTex* tex, f32 u, f32 v, int scale) {
 // Clears the indirect flag if ripples ran. EndWaterMaterial disables indirect stages and resets stage 0 to direct.
 void ClearIndirectTexture(void) { gGxTexState.ind = 0; }
 
-// Sets the scanline effect, and clears the blink and the retraces since the flip.
+// Cancel any pending or active blink and restart the blink refresh count.
+// Unused: turning on the scanline effect here would darken alternate rows. The game always leaves it off.
 void SetScanlineEffect(u8 on) {
     gScanlineEffect = on;
     gGxRetracesSinceFlip = 0;
@@ -2235,8 +2277,9 @@ int IsTakingScreenshot(void) { return gScreenshotTile >= 0; }
 // Selects no blending on a tree texture change during single-view environment capture in mode 2.
 void SetGxBlendMode(u16 blend) { gGxBlendMode = blend; }
 
-// Two unused functions that use the SimpleHeap class (as tevbink.cpp does): the game keeps the
-// strings of their inline methods although the functions themselves are stripped.
+// Unused: the reconstructed heap cleanup would destroy the heap, halting the game if any allocations
+// were still in use.
 static void HeapDelete(SimpleHeap* h) { delete h; }
-// Unused wrapper forwards a byte count to SimpleHeap's aligned best-fit allocator and returns its result.
+// Unused: the reconstructed memory request would round the byte count up for alignment and return
+// space from the smallest free block large enough to fit. An active heap would halt the game on failure.
 static void* HeapAlloc(SimpleHeap* h, u32 n) { return h->Alloc(n); }
