@@ -1,6 +1,6 @@
 #ifndef GAME_COLLISIONSOUND_H
 #define GAME_COLLISIONSOUND_H
-// Collision sounds (collisionsound.cpp): its functions, as it defines them.
+// Physics calls these routines to handle collisions and manage crash sounds across race resets.
 #include "game/common.h"
 
 class CollShape;

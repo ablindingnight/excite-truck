@@ -1,7 +1,16 @@
-// Standard race HUD overlays ("stdoverlay" in its debug message): score, overheat
-// warning, grade, lap title, continue prompt and out-of-time text, drawn from the betalyt/betares/laptitle
-// layout sets.
-// Talks to: ovlayout, gradesched, locale, sound, phystask; used by the race modes.
+// Shared race displays for stars, engine heat, lap titles and results. The event supplies the score.
+// Excite Race, Versus and Challenge use the star display. An active Tutorial skips the normal race score.
+// Two views select separate score and results layouts. With one player the score also shows the target
+// for the required grade. At 1000 stars or more the score uses a picture from star_1k.art instead of digits.
+// In an Excite Race replay the display uses the running score for an active truck and the final total otherwise.
+// The grade code runs and remembers each player's grade, but neither score layout has a grade circle,
+// title or letter to draw. The sound for a grade change is created but never played.
+// The heat display gives the overheating message priority over the high heat warning, even during its fade.
+// The lap title slides through four poses over 0.8 seconds on laps two and three, using final lap text
+// on the last lap. It skips the first lap and laps beyond the race length.
+// Results can show a continue prompt. A truck that did not finish gets both timeout and disqualification text.
+// Overlay reset clears the heat and lap records and expires the shared grade timers. It keeps the grades.
+// Talks to: overlay, racing, betarace, zone, ringchal, crushmaster, gradesched, locale, ovlayout, sound.
 #include "game/raceopts.h"
 #include "game/mem.h"
 #include "game/physics.h"
@@ -64,7 +73,7 @@ public:
 struct HeatState {
     // gPhysicsTime when the overheating began; after 1 s the text moves to "overheat_text_end".
     f32 start;  // offset 0x0
-    // 1 while overheating, then falls at 2 per second: the text's alpha.
+    // Full opacity while overheating. The level then falls by a fixed step per draw.
     f32 level;  // offset 0x4
     // The truck's engineHeat; over 0.66 with no text up, "overheat_warn" is drawn.
     f32 engine_heat;   // offset 0x8
@@ -241,8 +250,8 @@ inline ScoreOverlay::~ScoreOverlay(void) {
     gxForgetTexture(tex);
 }
 
-// Draws the score art for the difficulty (art 0, 2 or 4 for levels 0 to 2) and star, and the score text; with one
-// player also the slash and the score the passing grade needs (GetCurrentGradeThreshold).
+// Draw the score background with picture 0 for easy, 2 for medium or 4 for hard, plus the star and score.
+// With one player also draw the slash and the required grade's threshold, including a career override.
 inline void ScoreOverlay::Draw(int player, int score) {
     ILayout* layout = GetLayout();
     int diff;
@@ -290,10 +299,11 @@ inline void ScoreOverlay::Draw(int player, int score) {
 // Needs no separate cleanup for the overheat display's per-car state.
 inline OverheatOverlay::~OverheatOverlay(void) {}
 
-// While the truck is overheated the level is 1 (the start time noted on the rise); otherwise it falls by 2 / 59.94 a
-// call. While the level is above 0.01 draws the "overheat" text, pulsing between its two colors and settling over 1
-// to 1.4 s after the start, with the level as alpha; else, with the engine heat above 0.66, draws the pulsing
-// warning.
+// The race display needs the gauge enabled and an event with engine heat. It skips this while the camera
+// circles a crash, or when the dashboard replaces the gauge for the player's own truck.
+// Overheating sets the level to one. Otherwise each draw subtracts two physics frame times.
+// Above 0.01 the level controls opacity. The pulsing message moves to its end pose between 1 and 1.4 seconds
+// after onset. Only at or below 0.01 can heat above 0.66 show the separate warning.
 inline void OverheatOverlay::Draw(int player, int unused) {
     CarBody* truck = GetRaceCarRec(player);
     TextElem* text_elem;
@@ -360,9 +370,8 @@ inline GradeOverlay::~GradeOverlay(void) {
     }
 }
 
-// Draws the grade circle, the title and the grade name for the score's grade (0 to 4). When the grade changes it
-// starts the fade timer (grade 4) or the pop timer (others): the title and the grade fade in from scale 2, or the
-// grade pops from 1 to 1.7 and back. Remembers the grade.
+// Both score layouts lack the circle, title and grade elements. A grade change still starts a timer:
+// a fade for the lowest grade, a pop for the others. Remember the grade even if there is nothing to draw.
 inline void GradeOverlay::Draw(int player, int score) {
     int grade = FindGradeForScore(score);
     ILayout* layout = GetLayout();

@@ -1,7 +1,6 @@
 #ifndef GAME_BALL_H
 #define GAME_BALL_H
-// Declares the IBallListener callback interface and CreateBall factory for the throwable physics ball.
-// Implemented by ball.cpp; used by phystask.cpp and playcar.cpp.
+// Unused throwable ball. The physics factory has an entry for it but no race creates one.
 
 #include "types.h"
 

@@ -1,9 +1,15 @@
-// Ball: the "Ball" physics object, a rigid sphere ("ball-volume") parked under the track per car.
-// A player throws it (Drop only runs with debug flag 0x80) ("Arming" -> "Press" status), and it explodes on a hit of
-// kind 100 to 999 (the surface number of what it hit), pushing every body within range away ("explode.sfx"). Registered
-// via assoc as an IBallListener.
-// Called by: phystask. Its body table creates the ball with CreateBall. playcar finds the ball through assoc
-// and sends it input as an IBallListener.
+// Unused: a throwable ball that could explode on impact. The physics factory recognizes BALL,
+// but no race setup asks for one. Round obstacles use a different kind of body.
+// The ball would start below the first point of the course centre line with ground contact turned off.
+// The debug controls for throwing and dropping it stay off. With throwing enabled, the player would
+// wait more than 1.5 seconds while it arms, let go of boost if held, then press boost to throw.
+// A normal throw would add 40 metres per second along the truck's forward axis to the truck's velocity.
+// The separate drop test would start the ball above the truck's height with a downward velocity.
+// An active explosive ball would normally react to hits on surfaces 100 to 999. With room in the physics
+// queue, it would send its position and velocity to the paint splat handler in sparks.cpp.
+// It would stop the rolling sound, request the explosion sound and push nearby rigid bodies outward
+// with an upward bias. It would then go inactive and return below the course on its next update.
+// Talks to: phystask, playcar, assoc, rigid, idealline, event, sparks, sound.
 #include "game/mem.h"
 #include "game/physics.h"
 #include "game/idealline.h"
@@ -112,8 +118,8 @@ public:
             resetPending = 1;
         }
     }
-    // Ball::Update uses this for a debug drop. The ball starts at the car's
-    // height plus DropHeight with zero velocity at the chosen spot.
+    // Unused: build a drop frame 60 metres above the truck's height. Launch adds the ball's local displacement
+    // and gives it downward speed even though Drop supplies zero velocity.
     void Drop(void) {
         s16 h;
         V2C xz;
@@ -255,8 +261,9 @@ RVec3 Home(int car) {
     return v;
 }
 
-// Pushes the rigid bodies within radius of center away from it (tilted up, weaker with distance; full for self),
-// as kind-1001 pushes from car's body. Ball::OnHit calls it.
+// Unused: push rigid bodies in the visited cells more than 1 cm from the blast and inside its radius.
+// The body passed as the contact gets full strength. For others the impulse falls linearly with distance.
+// Add an upward component and vary the point of application along the body's local X and Z axes.
 void PushNearbyBodies(f32 radius, f32 force, const RVec3* center, RigidBody* self, int car) {
     CarBody* source_car = GetRaceCarRec(car);
     PhobCell* cells[5];
@@ -396,8 +403,8 @@ void Ball::Reset(void) {
     active = 0;
 }
 
-// An active, explodable ball explodes on a hit of kind 100 to 999 (under 1000 with DbgFlag(0x90)), pushing the
-// nearby bodies and going inactive pending a reset; every hit then goes to RigidBody::OnHit.
+// Unused: an active explosive ball would react to hits below 1000, normally starting at 100.
+// Either the angled launch or drop test would remove that lower limit. Forward the hit to the rigid body either way.
 void Ball::OnHit(const RVec3* force, const RVec3* at, int kind, void* contact) {
     if (active && explodable) {
         if ((kind >= 100 || DbgFlag(0x90)) && kind < 1000) {
@@ -424,8 +431,10 @@ void Ball::OnHit(const RVec3* force, const RVec3* at, int kind, void* contact) {
     RigidBody::OnHit(force, at, kind, contact);
 }
 
-// Re-homes the ball on a pending reset, arms it once timer passes (state 1, or 2 for an 'ACAR' car) and holds it at
-// Home(car) unless DbgFlag(0x88); DbgFlag(0x80) drops it while inactive with the car in mode 0.
+// Unused: handle a pending return first. After arming, wait for release on a player truck or go straight
+// to waiting for a press on an AI truck. With both tests off, put the ball below the course and stop it.
+// The drop test can relaunch an inactive ball immediately while the truck is racing.
+// Check for ground before updating the rigid body.
 void Ball::Update(void) {
     if (resetPending) {
         RigidBody::Reset();
@@ -486,8 +495,9 @@ void Ball::Status(const char** text, u8* flash) {
     GetStatus(text, flash);
 }
 
-// playcar's horn input (sent only under DbgFlag(8)): with the horn up, state 1 moves to state 2; there a press
-// launches the ball from src and, under DbgFlag(8), starts it arming again (state 0).
+// Unused: the debug throw test reads boost through Horn. The player must have control, with physics
+// running and the challenge list closed. Once armed, wait for boost to be let go, throw on the next press
+// and start another 1.5-second wait.
 void Ball::Input(RigidBody* src, u8* pressed) {
     switch (state) {
     case 1:

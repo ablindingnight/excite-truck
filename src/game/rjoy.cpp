@@ -1,9 +1,19 @@
-// Remote input ("rjoy"): per-socket Wii Remote state on top of KPAD/WPAD. It polls
-// the remotes every 15 ms, tracks connect/disconnect and probe errors, turns the remote's tilt into a
-// steering value and an analogue throttle, keeps a short history of the tilt angle, drives the rumble motor
-// with a PWM accumulator and watches the radio sensitivity.
-// Talks to: kernel (reset callback, clock), homebtn, discerr, sysconfig (rumble setting), mem, spu (remote
-// speaker). Used by joy, physdriver, phystask, contmenu, controls, escape and mroll.
+// Wii Remote input and rumble for up to four controllers. The Remote is held sideways, so the game
+// turns the direction pad a quarter turn. The default driving controls use tilt for steering and pitch,
+// the 2 button for the throttle and the 1 button for braking.
+// They also make any direction on the pad request boost.
+// The input loop and the disc error screen both poll the Remotes. A call skips the poll if the clock
+// has advanced by 1 to 14 milliseconds since the last poll. A second call in the same millisecond can run.
+// A connection notice alone does not make a Remote ready. A successful probe and an error-free sample
+// are also needed. A bad read keeps the previous controls. After a disconnect the game still copies
+// those controls but reports the Remote as disconnected.
+// A fresh HOME press requests the HOME Menu. Holding HOME while connecting does not count. A disc
+// error blocks the menu. The menu stops the motors on entry and refreshes the rumble setting on exit.
+// Outside the menu, good samples drive the motors in pulses. Disc errors, disabled rumble and sustained
+// strong rumble can stop them. The speaker needs a strong enough radio signal.
+// With a wheel on the ground and outside the blimp view, the driver saves up to 16 recent tilt angles.
+// Nothing reads that history. The button combination for resetting the console is disabled.
+// Talks to: joy, controls, inputbind, physdriver, phystask, homebtn, discerr, sysconfig, spu, kernel.
 #include "game/round.h"
 #include <string.h>
 #include "game/common.h"
@@ -47,13 +57,13 @@ struct Remote {
     // Strength, 0 to 0xFFFF; UpdateRumbleMotor switches the motor to average it.
     u16 rumble;     // offset 0xB0
     u8 padB2[2];
-    // Accumulates rumble each frame: the motor is on when it passes 0x8000.
+    // Running rumble total. At 32768 or more the motor turns on for this update and the total drops by 65536.
     s32 pwm;        // offset 0xB4
-    // Start of the rumble stretch (ms): strong rumble 5 s past it turns the motor off.
+    // When the 5 s strong rumble limit starts: reset by low updates over 1 s after the last strong one.
     s32 lastOn;     // offset 0xB8
-    // Last time (ms) rumble was 0x5000 or more; 1 s below that starts a new stretch.
+    // Time of the last request at or above the strong rumble threshold, in milliseconds.
     s32 lastOff;    // offset 0xBC
-    // Despite the name, when the reset combo was last not held (ms); 1 s held resets.
+    // The reset shortcut is disabled, so each poll records the current time here.
     s32 lastHome;   // offset 0xC0
     // From the WPAD connect callback (HandleWpadConnect).
     u8 present;     // offset 0xC4
@@ -124,9 +134,10 @@ f32 CalculateSteerResponse(f32 x) {
     return Lerp(v, FAbs(v) * v, 0.0f);
 }
 
-// Drives the remote's motor from rumble by a PWM accumulator: rumble is added to pwm each call and the motor is on in
-// calls where pwm reaches 0x8000 (0x10000 then comes off). It is off, pwm cleared, during a disc error, when rumble is
-// not allowed, or when rumble has been 0x5000 or more for over 5 s, counting through drops below it of up to 1 s.
+// Pulse the motor according to the requested strength. A disc error or disabled rumble stops it and resets the total.
+// A request of at least 20480 on the stored scale of 0 to 65535 counts as strong. It stops the motor
+// if more than five seconds have passed since the timer was refreshed.
+// The timer refreshes during low requests once more than one second has passed since the last strong request.
 void UpdateRumbleMotor(s32 chanArg, s32 a) {
     const s32 chan = chanArg;
     Remote* r = &gRemoteControllers[chan];
@@ -324,8 +335,8 @@ void UpdateJoystickInput(Remote* remote, const KPADStatus* status) {
 }
 
 s8 gLastRemoteErrors[8] = {6, 6, 6, 6};
-// Polls the four remotes for JoyUpdate and drIdle, updating connection
-// state, controller input and HOME requests.
+// Poll four Remotes, for the input loop or the disc error screen. Skip calls 1 to 14 ms after the last poll.
+// A read error alone does not disconnect a Remote. The connection callback must report its absence.
 void UpdateRemoteControllerStatus(void) {
     s32 now = GetMilliseconds();
     // Throttle polling to ~15 ms and toggle IR pointer tracking when the HOME menu opens or closes.

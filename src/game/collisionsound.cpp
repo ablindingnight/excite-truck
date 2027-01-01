@@ -1,6 +1,15 @@
-// Contact response for physics shapes: impact, spark and trail messages, car-to-car contact, and crash sounds
-// from 16 pooled 3D sound slots ("CollisionSoundMan").
-// Talks to: sound, physreplay, sparks and trail (physics messages), amaster, deity, carbody.
+// Chooses crash sounds for trucks and other objects and sends physics messages for impacts, sparks
+// and trails. Each has its own test. Even a hit too weak to make a sound can tell the race rules
+// and the AI that two trucks touched.
+// The two surfaces in either order select one of six sound groups. Unlisted pairs use general crashes.
+// Each group cycles through its samples. A harder hit raises the volume up to a limit.
+// The game rotates through 16 playback slots. Each remembers the two shapes in order and blocks
+// another sound for that pair for half a physics second, unless the slot is reused sooner.
+// Reversing the order can let the same crash sound again. A truck shape hitting the ground can have
+// no second shape, so even a different ground surface can count as a repeat.
+// A physics reset forgets those pairs and clears the truck trail counters. It leaves the rotation
+// through sounds and slots alone. Sounds and collisions never reach replays: the call that records them does nothing.
+// Talks to: sphcoll, phystask, sound, sparks, trail, amaster, deity, physreplay.
 #include "game/raceopts.h"
 #include "game/amaster.h"
 #include "game/mem.h"
@@ -127,7 +136,7 @@ struct SoundMessage {
 typedef char SoundMessageSize[(sizeof(SoundMessage) == 0x14) ? 1 : -1];
 int CompareNodeKeys(const Node* a, const Node* b);
 
-// True when one side of a contact is a car (kSurfaceCar, 109) and the other is ground surface 1 or a wall (110).
+// Tests surface tags in either order, car (109) against ground type 1 or wall (110).
 int IsCarAgainstSparkSurface(const CollShape* self, int otherSurface) {
     int result = 0;
     int kinds[2];
@@ -187,17 +196,19 @@ void ResetCollisionSounds() {
     memset(gLastTrailFrame, 0, sizeof(gLastTrailFrame));
 }
 
-// If the first shape lacks an owner, this swaps the shapes, negates impulse and normal and takes
-// secondSurface from the new second shape if present. Ground surfaces are 0-7. Rubber is 107, car 109 and
-// wall 110.
-// Impact requires a car first, secondSurface below 8 or in {107, 109, 110}, normal impulse above 5000 in
-// magnitude and relative speed above 8. A second car gets the negated message velocity.
-// Sparks require the first shape's speed at contact to exceed 5 and surfaces 109 and either 1 or 110 in
-// either order. The spark carries the first car's index or -1 if the first shape has no car.
-// A car first and secondSurface below 8 allow at most one trail per car per physics frame. A car first and
-// secondSurface 109 trigger the contact handlers.
-// An ordered pair outside recent history gets a sound request if impulse length exceeds 500. Only
-// secondSurface 110 scales the impulse by 0.65 before this test.
+// If the first shape lacks an owner, swap the shapes, reverse impulse and normal and take the second
+// surface from the new second shape if present. Count a missing or unowned second shape as stationary.
+// For an impact message the first shape must belong to a truck and the second surface must be below 8
+// (ground), rubber (107), car (109) or wall (110). The impulse along the normal must exceed 5000 in
+// magnitude and relative speed at contact must exceed 8 metres per second. For a second truck, keep
+// the impulse and normal but reverse the average contact velocity sent to the first.
+// Sparks require the first shape's contact point to move faster than 5 metres per second, with one surface
+// tagged car (109) and the other ground type 1 or wall (110). Send the first owner's material hint and the
+// truck index, or -1 if the first owner is not a truck.
+// For trails, a truck on the first side gets one attempt per physics frame on ground, starting after frame 0.
+// With a truck first and a car tag second, report contact to the race and to the AI if present,
+// regardless of impact strength.
+// The sound test below needs no truck. Only a wall tag on the second side scales its impulse by 0.65.
 void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& position, const RVec3& impulseIn,
                               const RVec3& normalIn, int secondSurface) {
     RVec3 impulse = impulseIn;
@@ -280,8 +291,8 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
     else
         soundImpulse = impulse;
     if (!gCollisionSoundManagerPtr->IsRecent(first, second)) {
-        // Only contacts whose impulse is longer than 500 make a sound; amplitude is 0.3 + 0.7 * length / 35000 (length
-        // capped at 35000; a wall's (110) is scaled by 0.65 first).
+        // Request a sound above 500. Amplitude rises from 0.3 by 0.7 times the ratio of the
+        // adjusted impulse length to 35000, topping out at 1.
         bool loud = GetVec3SquaredLength(soundImpulse) > 250000.0f;
         if (loud) {
             float magnitude = PSVECMag(&soundImpulse);
@@ -342,7 +353,7 @@ void CollisionSoundManager::ResetHistory(void) {
     ClearEntries();
 }
 
-// True if the same first and second shape, in that order, already played a sound within the last 0.5 s.
+// True while a slot still holds this ordered pair from less than half a physics second ago.
 int CollisionSoundManager::IsRecent(const CollShape* first, const CollShape* second) {
     CollisionSoundSlot* entry = entries;
     int found = 0;
@@ -361,9 +372,9 @@ inline u32 PairKey(int first, int second) {
     return (second << 16) | (first & 0xffff);
 }
 
-// Picks the next sound for this pair of surfaces and plays it from the next of the 16 slots (round robin) at the
-// contact position; volume is the contact amplitude times the sound's own gain, capped at 1. The slot's old sound is
-// stopped if it has not finished, and the slot only moves on when Rebind succeeds.
+// Take the next sound for the surface pair even if the device cannot switch to it. Stop any unfinished
+// sound in the chosen slot first. Only a successful switch records the pair, requests playback at the
+// contact point and advances to the next slot. Volume is amplitude times sample gain, capped at 1.
 void CollisionSoundManager::Play(const RVec3* position, CollShape* first, CollShape* second, int secondSurface,
                                  float amplitude) {
     u32 key = PairKey(first->surface, secondSurface);

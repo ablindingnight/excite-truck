@@ -1,7 +1,6 @@
 #ifndef GAME_RJOY_H
 #define GAME_RJOY_H
-// Declares per-socket Wii Remote polling, connection/Nunchuk checks, tilt history, sensitivity, and PWM rumble control.
-// Implemented by rjoy.cpp; used by joy, physdriver, phystask, spu, homebtn, discerr, and menu screens.
+// Wii Remote readings, connection checks and motor requests for menus and driving.
 
 struct JoyStatus;
 

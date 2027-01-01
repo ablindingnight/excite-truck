@@ -1,6 +1,6 @@
 #ifndef GAME_STDOVERLAY_H
 #define GAME_STDOVERLAY_H
-// stdoverlay.cpp's functions that other files call, as it defines them.
+// Shared score, heat, lap title and results displays. The event chooses when to draw them.
 #include "game/common.h"
 #include <math.h>
 

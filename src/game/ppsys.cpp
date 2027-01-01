@@ -1,8 +1,16 @@
-// Point-particle systems: "ppsys", the Verlet cloth/strip solver behind the loose
-// panels (panelvol). Particles (position, previous position, acceleration, two per-particle weights and a
-// free flag) are joined by distance sticks and pinned to moving frames by anchors; a step integrates,
-// relaxes the constraints and resets the accelerations to gravity.
-// Talks to: panelvol (the user) and modeinl's shared helpers.
+// Linked points simulate the motion of loose truck panels, flexible body parts, aerials and driver poses.
+// A panel uses four corners joined by six edges. The truck's speed and spin give each corner its starting motion.
+// Truck models vary. Some have aerials without flexible body points and some have neither.
+// Placing a truck rebuilds its body and aerial points. Resetting a loose panel cuts its tie to its truck.
+// Each step lasts 1/60 second. A point moves by 99.5 percent of its previous displacement plus its
+// acceleration times the square of the time step. New points start with zero acceleration. Each step
+// sets up gravity for the next one. Callers can add a push before stepping.
+// Two passes adjust the points. Each pass places the pins, applies any directional links, adjusts edge
+// lengths and tests the points against a plane. A pin can still move during the rest of the pass.
+// Loose panels also test free corners against collision boxes. The previous position helps decide
+// which faces can push a corner out. A corner deep inside on both steps can stay inside.
+// Unused: fence ropes need posts of type wobble. No US course supplies them.
+// Talks to: panelvol, sphcoll, carbody, carmesh, drivmod, phystask, psys.h.
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/vec3_inl.h"
@@ -177,10 +185,10 @@ void PSys::ResetAccel(void) {
 }
 
 
-// Constraint relaxation, two passes: anchored particles snap to their frames, axis links pull their two particles
-// along the link's frame axis, sticks restore their rest length (slack sticks only resist stretching), and
-// particles below the ground plane are pushed back out, losing their normal velocity and some of the rest
-// to friction.
+// Adjust the points twice. Each pass places enabled pins on their moving frames, then reduces separation
+// along each link axis and nudges edges toward their rest lengths. Slack edges resist only stretching.
+// An edge or link can still move a pinned point. Lift each penetrating point to its radius above the plane
+// and remove up to 5 mm of sideways travel. The previous position stays unchanged.
 void PSys::RelaxConstraints(void) {
     int pass;
     int i;
@@ -376,8 +384,8 @@ static inline void ApplyAcceleration(PSys* sys, const RVec3* acceleration) {
     }
 }
 
-// The driver model, fence ropes and panel volumes step their particles
-// here, then get every point position and the count.
+// Step the points and copy out their positions and count for the driver model and loose panels.
+// The unused fence rope code would request positions here too.
 void PSys::StepAndGetPoints(RVec3* out, s32* point_count, const RVec3& ground_org, const RVec3& ground_up,
                             const RVec3& push, const RVec3&) {
     org = ground_org;
@@ -404,12 +412,13 @@ void PSys::StepWithForce(const RVec3& ground_org, const RVec3& ground_up, const 
     Step();
 }
 
-// Keeps particles [first, last) out of a box (frame box_frame, half extents half, grown by each radius and 10 in): a
-// particle that ends the step inside is moved onto the face of each axis its previous point (old moved on by the box's
-// vel for one frame, vel / 60) was outside of, or within 0.05 of, on the side its current point is on. Optionally
-// returns the mean of those particles weighted by the squared move (center) and the sum of their moves back times 1000
-// times their masses (push).
-// Inline implementation of PSys::PushFromBox.
+// Push free points toward box faces in the range from first up to but excluding last. A negative end means all
+// remaining points. Expand each half extent by the point radius plus ten inches. Test points strictly inside.
+// Advance the old position by one sixtieth of the box velocity. Snap each axis to the current side's face
+// if the adjusted old position was outside or less than 5 cm inside on that axis. Y and Z include exactly 5 cm.
+// With no qualifying axis the point stays inside. The optional centre averages the resulting positions,
+// weighting each by squared movement with a minimum weight of 0.00001. The optional push sums each correction
+// in reverse multiplied by that point's mass and 1000. Box spin has no effect.
 static inline void BoxPush(PSys* sys, const ValMatrix* box_frame, const RVec3& half, const RVec3& vel, int first,
                            int last, RVec3* center, RVec3* push) {
     if (last < 0) {
