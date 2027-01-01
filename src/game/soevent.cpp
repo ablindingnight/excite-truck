@@ -1,6 +1,9 @@
-// Scripted-object events: "soevent" entries from race.res/sobj.val, trk_sobj.val and trackwob.val, sorted by id.
-// When a car hits a solid whose event id names an event, the event would play hit effects (some held on the car for
-// "dur" seconds, following it) and spawn up to 12 mutable physics objects ("chunk%d", see mutphob) thrown off it.
+// Scripted hits on solids that would break signs. No sign breaks this way in the US game (see below). In Excite Race,
+// Challenge, Versus and Tutorial, race setup still loads and sorts the "soevent" entries by event id. A physics restart
+// or replay keeps that list. Race cleanup releases the models (phystask.cpp).
+// On a hit, the truck's speed in m/s would have to beat each trigger's "min_speed" separately. The effect would
+// play at the hit point. The spawn would throw up to 12 pieces ("chunk%d", four per sign) and disable the solid.
+// This is the scripted part of a hit on an enabled solid. The ordinary collision still works (sphcoll.cpp).
 // Never acts in the US game: no US solid has an event id above 0, so FindSoEvent always returns null. All 5,839
 // track.sol solids have 0; placed track objects get -1 (the only descriptions with "sobj_event", 100, are never
 // placed), trees and pickups their negative handles, walls -1; and only the "surfchange" sequence event calls
@@ -8,6 +11,8 @@
 // held effects, chunks and the "no such event class" panic never run. LoadSoEvents still reads the two sign events
 // (100 and 101, race.res/sobj.val) and loads bluesign.mod and redsign.mod, never used; trk_sobj.val ships nowhere and
 // no trackwob.val has a soevent entry.
+// ReplayHeldEffects runs but does nothing every tick, even paused. It would repeat the last effect on each truck
+// for "dur" seconds of physics time. This has nothing to do with watching a replay.
 // Talks to: mutphob, sphcoll, model, random, eve.
 #include "game/raceopts.h"
 #include "game/sphcoll.h"
@@ -41,7 +46,6 @@ extern "C" {
 void* search_sorted_array(const void* key, const void* base, u32 count, u32 size,
                           int (*compare)(const void*, const void*));  // bsearch
 }
-  // racer count
 
 // Never active in the US game: PlayHitEffects, the only code that turns active on, never runs (see top). A hit effect
 // kept playing on a car, at a point in the car's frame, until 'time'.
@@ -106,7 +110,7 @@ s32 gSoEventCount;  // event count
 HeldEffect gHeldEffects[8];
 SoEvent gSoEvents[32];
 
-// Starts holding effect 'e' until 't' at world point 'p', kept in the car's frame.
+// The table loader, lookup and hit handlers used below.
 
 void ProcessSoEventEntries(const char* file);
 void UnloadSpawnedModels(void);
@@ -302,7 +306,7 @@ SoEvent* FindSoEvent(int id) {
 }
 
 // Unused: its only caller, HandleCarHitSObj, never finds an event (no US solid has an event id above 0). Plays the
-// event's hit effects; the ones with a duration are held on the car.
+// event's hit effects. Each overwrites the same held slot for that truck, even when its duration is zero.
 void PlayHitEffects(const SoEffects* effects, const RVec3* pos, CarBody* car, int id) {
     Spawn m;
     m.pos = *pos;
@@ -329,7 +333,8 @@ void PlayHitEffects(const SoEffects* effects, const RVec3* pos, CarBody* car, in
 }
 
 // Unused: like PlayHitEffects, reached only from HandleCarHitSObj, which never finds an event (see top). Spawns the
-// event's chunks at the object and throws them.
+// event's chunks at the object and throws them. Each would get three one-step pushes: the truck's velocity times its
+// mass (scaled by "f_scale"), the chunk's "throw" velocity, and a random one up to "rand_f_scale".
 void SpawnEventChunks(SoSpawn* spawn_config, StaticCollObject* obj, const RVec3* pos, const RVec3* vel, f32 mass) {
     ValMatrix xf;
     xf.rot = obj->pose.rot;

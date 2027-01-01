@@ -1,7 +1,7 @@
 #ifndef GAME_SPRINGCAR_H
 #define GAME_SPRINGCAR_H
-// SpringCar extends CarBody with a driver, lift and eight spring walls.
-// Player and computer cars receive HitWall for contacts with surface 0x3EA.
+// Each player or computer truck has eight spring-wall slots (surface 0x3EA). See springcar.cpp for
+// the rebound and lost-truck checks. Lift resets run, but the lift itself is disabled.
 
 #include "game/common.h"
 #include "game/carbody.h"
@@ -25,11 +25,11 @@ struct Lift {
     void Apply(SpringCar* car);
     void Step(SpringCar* car, f32 rate);
 
-    // Unused. Reset arms lift. Five consecutive qualifying steps would clear it, but SpringCar leaves lifting off.
+    // Reset writes 1. Unused: the five-step test that would clear it (lifting stays off).
     s32 state;  // offset 0x0
-    // Unused upward force. Lift would multiply weight by one minus the speed ratio clamped to the unit interval.
+    // Reset writes zero. Unused: the push, weight times clamp(1 - speed / line speed, 0, 1).
     f32 f;      // offset 0x4
-    // Unused lift start time. The disabled step would reset after more than one second with a wheel on the ground.
+    // Reset writes zero. Unused: the start time for the lift's one-second test.
     f32 t;      // offset 0x8
     // Reset clears this unused counter. With lift disabled on every car, it never reaches the fifth qualifying step.
     s32 count;  // offset 0xC
@@ -90,8 +90,8 @@ public:
         }
     }
 
-    // Consecutive failed ground checks. One every 32 frames until the first miss, then every frame. The eleventh miss
-    // respawns the car.
+    // Consecutive missed terrain samples. A good sample, the eleventh miss (respawn) or Reset clears the count.
+    // SetState clears the walls but leaves this count alone.
     s32 lost;              // offset 0x2700
     // Unread marker cleared by Init and Reset and set when SetState places the car.
     u8 dead;               // offset 0x2704

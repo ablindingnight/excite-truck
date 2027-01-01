@@ -1,7 +1,17 @@
-// Skid marks: per-terrain skid mark types read from the terrain
-// tables, a strip of quad points per wheel and type, appended while a wheel slides and
-// compacted as the marks fade.
-// Talks to: efxman, mrender, tristrip, eve.
+// Tyre tracks in Finland, sunny or snowy. Both trkefx.val tables give terrain 0 the same skid ribbon (trkskid.tex).
+// In playable events that covers Excite Race, Versus and Challenge's Freestyle. Tutorial runs in Kenya without it.
+// 1. Each advancing world update, efxman.cpp fades and compacts old marks before checking all trucks, AI too.
+//    A truck must be less than 200 m away after view scaling in at least one view. A view hiding its own truck's body
+//    stops that truck marking (including the left, right and up replay views). A new placement serial also breaks
+//    all four tracks for that update. Breaks leave old marks to fade.
+// 2. A wheel touching terrain 0 marks even when rolling straight. "compression" is tyre slip above a cutoff,
+//    floored at zero (carbody.cpp), so it always beats skid_thresh -1. Opacity starts at half and rises with slip.
+// 3. Each wheel has 36 points. Start a strip with two matching points. Move the tip with the wheel until more
+//    than 0.2 world seconds since the last append, then add a point. Starting a strip keeps that clock.
+// 4. Draw the joined spans as textured curves (tristrip.cpp). Zero frame time holds the existing marks.
+//    A world reset empties the strips, including on restart and replay reset. Shutdown releases textures and buffers.
+// Unused: the invalid-size panic (the tables give 36). Other terrains have no skid type.
+// Talks to: trkefx, efxman, world, mrender, tristrip, carbody.
 #include "game/raceopts.h"
 #include "game/mem.h"
 #include <math.h>
@@ -28,7 +38,7 @@ struct SkidPt {
     ValVec3 pos;    // offset 0x0
     // A tenth of the car's velocity when the point was made.
     ValVec3 d1;     // offset 0xC
-    // The ribbon's half-width vector: 0.225 long, or 0.025 when wheel flag 8 is set.
+    // Half-width vector, velocity direction crossed with the ground normal, scaled by 0.225 m (flag 8, 0.025 m).
     ValVec3 d2;     // offset 0x18
     // 0 to 0xFFFF; 0xFF00 draws opaque. CompactSkidStrip lowers it by 0x80.
     u16 alpha;  // offset 0x24
@@ -50,23 +60,23 @@ struct SkidType {
 
     // The "texture" the type names.
     s32 tex;            // offset 0x0
-    // Point alpha is alpha_bias + alpha_slope * (compression - max(skid_thresh, 0)), clamped to 0..1.
+    // Alpha fraction before packing, clamp(alpha_bias + alpha_slope * (slip - max(skid_thresh, 0)), 0, 1).
     f32 bias;           // offset 0x4
     f32 slope;          // offset 0x8
-    // "skid_thresh": the wheel marks when its compression is above this.
+    // "skid_thresh" is -1 for these marks. A grounded wheel's slip value is at least zero.
     f32 thresh;         // offset 0xC
     // "buffer_size", 8 to 36: points per strip.
     s32 size;           // offset 0x10
     // One strip per wheel (gSkidWheelCount).
     SkidStrip* strips;  // offset 0x14
-    // Points in all its strips.
+    // Points across the strips. Reset leaves this sum alone until compaction recounts the now empty strips.
     s32 total;          // offset 0x18
 };
 
 struct SkidSlot {
     // The skid type the wheel is marking, -1 when none.
     s32 type;  // offset 0x0
-    // When Append last added a point (s; Start does not set it); for 0.2 s after that the newest point just moves.
+    // World time of the last Append, zero on reset. Start and a break both leave this time alone.
     f32 time;  // offset 0x4
 };
 
@@ -81,6 +91,7 @@ s32 gSkidWheelCount;         // wheel count
 s32 gSkidTypeCount;         // type count
 SkidType gSkidTypes[4];
 s32 gTerrainSkidTypes[8];      // skid type of each terrain
+// Last placement serial sampled for each car. Survives ResetSkidSlots and shutdown. A mismatch breaks the marks.
 u32 gCarLastSurfaces[kRaceCarSlots];      // last surface of each car
 
 int LoadTerrainSkidData(void);
@@ -226,7 +237,7 @@ void FreeSkidBuffers(void) {
     gSkidPointPool = 0;
 }
 
-// Sets the point count of every wheel strip of every skid type to 0 and gives every wheel slot type -1 and time 0.0f.
+// Empties the strips and resets slot type and time. Neither the type totals nor the last placement serials change.
 void ResetSkidSlots(void) {
     int i;
     for (i = 0; i < gSkidTypeCount; i++) {
@@ -291,8 +302,8 @@ void DrawSkidType(int i) {
 }
 
 
-// Fills point at the wheel's world position: d1 is the car velocity times 0.1f and d2 the cross of the car dir and the
-// wheel normal times 0.225f (0.025f when wheel flag 8 is set); alpha comes from compression, clamped to 0..0xFFFF.
+// At the wheel's ground point, use 0.1 times velocity for the tangent and the cross product for the half-width.
+// A missing wheel (flag 8) uses the smaller scale. Slip gives alpha = 65535 * (0.5 + 0.05 * slip), capped at 65535.
 static inline void FillPoint(SkidPt* point, const EfxCar* car, const EfxWheel* wheel, const SkidType* skid_type) {
     ValVec3 side;
     point->pos.x = wheel->world.x;
@@ -350,9 +361,9 @@ inline void SkidType::Start(int idx, EfxCar* car, EfxWheel* w) {
     total += 2;
 }
 
-// While wheel wi of the car is in contact on a terrain with a skid type and its compression is over that type's
-// skid_thresh, lays skid marks: a new skid starts with Start (an off and an on point), then a point is appended once
-// 0.2 s pass since the slot's last append, the newest one following the wheel in between. Else the slot type is -1.
+// With contact on a configured terrain the slip test always passes here (see top). Start puts a break and a tip
+// at the same spot. While marking, Append only when now > last append + 0.2 s, otherwise move the tip. Losing
+// contact or the skid type clears the slot's type but leaves its timer and old points alone.
 void UpdateWheelSkid(const EfxEntry* car_entry, int wi, f32 now) {
     EfxWheel* w;
     int type;
@@ -388,9 +399,9 @@ void UpdateWheelSkid(const EfxEntry* car_entry, int wi, f32 now) {
     }
 }
 
-// Unless the world frame time is 0: for each active car whose distance is under 40000 and whose placement serial is
-// unchanged, updates the skid of its four wheels; otherwise clears its four wheel slots (type -1). Remembers the
-// placement serial.
+// With world time advancing, require a scaled distance squared below 40000, a matching placement serial and
+// the body visibility test (efxman.cpp SortEfxCars). Update all four wheels or break all four marks, then save
+// the serial either way. The car index stays the same when the entries are sorted.
 void UpdateSkidMarks(const EfxEntry* car_entry, int n) {
     if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;

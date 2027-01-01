@@ -1,8 +1,16 @@
-// Physics collision: pairs the physics objects of the frame against each other
-// (through the PhobList grid) and against the two static collision trees (the track's track.sol
-// and one supplied by the game), and casts rays against the same ("PhysCollideCheckRay"), falling
-// back to a slow test of every object for near-horizontal rays.
-// CollidePhobs runs from phystask's tick. Talks to: phoblist, sphcoll, phystask, aiobst.
+// Collision checks for Excite Race, Challenge, Versus and Tutorial. Replays run the simulation again.
+// 1. Each unpaused tick, after driver input and before stepping bodies, CollidePhobs updates the shapes of active
+//    rigid bodies. For each body with shapes it looks in the 20 m grid cells within 9.6 m in X and Z and on the
+//    large-body list. Address order prevents duplicate active pairs. Skip a pair if both first shapes use surface 114.
+// 2. It then tests that body against enabled solids in track.sol and the group built by trackobj.cpp (trees, walls,
+//    pickups and placed objects). In each tree it visits the root and one branch down to the body's X,Z position.
+//    The shapes handle contact (sphcoll.cpp). Ground height field contacts are separate. Race resets enable both
+//    groups again. At setup both groups also go to the AI obstacle builder. Cleanup releases them.
+// Rays find heights for camera tracking and bridge respawns, and room on each side for a single-view crash orbit.
+// PhysCollideCheckRay uses nearby cells and trees for steep rays (absolute vertical direction above 0.9), otherwise
+// the active list and all enabled solids. A quadtree hit can change the hit point alone. Callers use just the point.
+// RaycastTrackMesh runs but does nothing (no track.msh in the US). The meshes inside track.sol still count.
+// Talks to: phoblist, sphcoll, phystask, aiobst, camfov, deity, racerslot.
 #include "game/sphcoll.h"
 #include "game/physics.h"
 #include "game/common.h"
@@ -26,8 +34,8 @@
 
 typedef int (*RayFilter)(s32 id);
 
-// A ray (from, dir) for the static collision trees; t is the distance of the nearest hit
-// so far and filter may skip surfaces.
+// A ray for the static collision trees. IntersectRay can reduce *t, the limit along dir. The optional filter
+// accepts a surface id. Only the distance limit and hit flag come back from this walk.
 struct RayQuery {
     RVec3 from;         // offset 0x0
     RVec3 dir;          // offset 0xC
@@ -37,6 +45,7 @@ struct RayQuery {
 };
 
 
+// Written at start and release, never read. The group pointers and each solid's enabled flag govern the tests.
 u8 gTrackCollisionActive;      // collision active
 SolGroup* gTrackSolGroup;  // track.sol
 SolGroup* gGameSolGroup;  // game-supplied
@@ -49,8 +58,8 @@ static inline void CollideShapes(CollVolume* volume, CollShape* shape) {
     }
 }
 
-// Collides every shape of the other volume against the first volume's parts;
-// skipped when both start with surface 0x72.
+// Tries the added shapes against one another unless both first surfaces are 114 (0x72, magic_concrete in
+// surftype.cpp, also set by obstacles.cpp for path followers).
 void CollideVolumes(CollVolume* volume, CollVolume* other_volume) {
     int i;
     if (volume->nAdded && volume->Shape(0)->surface == 0x72 && other_volume->nAdded &&
@@ -166,8 +175,8 @@ static inline void QuadCollide(SolGroup* group, CollVolume* volume, f32 scale) {
     }
 }
 
-// Updates every shape's position, then collides each volume with the volumes in its neighbouring cells (a pair is
-// collided once, by address order; inactive ones always) and with both static trees.
+// Updates the listed bodies' added shapes first. Each body with shapes then tries grid neighbours at higher
+// addresses and any inactive neighbours, then both static trees. CollideVolumes can still skip a pair (see above).
 void CollidePhobs(CollVolume** list, int n) {
     for (int i = 0; i < n; i++) {
         CollVolume* p = list[i];
@@ -247,9 +256,9 @@ static inline void QuadRay(SolGroup* group, const RVec3* from, RayQuery* query, 
     }
 }
 
-// Casts a ray from from to to and returns 1 on a hit with the hit position, normal, surface and body (body 0 for
-// static ones). If |dir.y| is above 0.9 it tests the active objects in the nearby cells and the quadtrees; otherwise
-// it tests every active object in list and every enabled static one. The track mesh is tested last.
+// Returns 1 and writes the hit point on success. With |dir.y| > 0.9 the tree walk starts at the ray origin's X,Z
+// and leaves normal, surface and body alone even if it beats a body hit. Otherwise a static hit writes the normal
+// and surface and clears the body. The final track mesh call always misses (see top).
 int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3* outNormal, s32* outSurf,
                         CollVolume** outBody, CollVolume** list, int n, RayFilter filter) {
     RVec3 d;
@@ -303,6 +312,7 @@ int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3
         }
         hit = q.hit;
     } else {
+        // Runs but does nothing. DebugVPrint in log.cpp is empty.
         DebugPrint("physcollide: using slow PhysCollideCheckRay path %08x", gPhysicsFrame);
         for (int i = 0; i < n; i++) {
             CollVolume* p = list[i];

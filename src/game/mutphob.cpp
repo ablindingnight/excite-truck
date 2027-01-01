@@ -1,12 +1,17 @@
 // Mutable physics objects: the chunks a scripted-object event (soevent) knocks off an object. None is placed in the
 // US game: the only spawner, soevent.cpp's SpawnEventChunks, never runs (no US solid has an event id above 0), so
-// the 64 'MUTP' bodies stay below the world, where Reset puts them. A pool of rigid bodies, each with one inline
-// collision shape (sphere, tube, hinged tube or a box bounded by a sphere) set up from a "phob_config" (inline or by
-// name from trk_sobj.val or race.res/sobj.val). A chunk lives "max_life" seconds and is then parked below the world
-// (y -1000). A hinged chunk is the object itself bending and springing back (the shrubs and trees in
-// race.res/sobj.val, which no "phob_config" key names, so they are never even loaded): it swings back to its rest
-// pose and is parked once max_life has passed, it is upright again, and the car that hit it, if any, has moved away.
-// The oldest chunk is reused when the pool is full.
+// the 64 'MUTP' bodies stay below the world, where Reset puts them. In Excite Race, Challenge, Versus and Tutorial:
+// 1. Race setup reads the two signs' shared settings (sobj.val, sign_chunks). Each piece would be a sphere of
+//    radius 0.75 m with ground tests off. world.cpp supplies 64 slots and Init registers the bodies in that pool.
+// 2. At the start and on physics resets (including replays), Reset parks each at y = -1000 m with its shape off.
+//    No model (id -1) means CollectActivePhobs skips it. FillDrawState still writes it. AnimPoint skips the draw.
+// 3. Cleanup deletes the bodies. MutPhobEnd runs but does nothing. ClearMutPhobs resets the count at the next setup.
+// Unused: SpawnMutPhob would take a free body or recycle the oldest, then call Place. Each chunk would have one shape
+// (sphere, tube, hinged tube or sphere around a box). Ordinary pieces would fly until "max_life" (5 s for signs), then
+// park. A hinged chunk is the object itself bending and springing back (the shrubs and trees in race.res/sobj.val,
+// which no "phob_config" key names, so they are never even loaded): it swings back to its rest pose and parks at or
+// after max_life once upright again and clear of the last truck to hit it (SwingUpright).
+// Unused: packet playback stays off (physreplay.cpp) and the packet recorder is empty.
 // Talks to: soevent (its caller), phystask, rigid, collvol, sphcoll, surftype.
 #include "game/sphcoll.h"
 #include "game/physics.h"
@@ -44,7 +49,7 @@ enum {
 struct MutPose : PhobPose {
     // The chunk's model, -1 while parked.
     s32 model;   // offset 0x34
-    // Model mask from the data's "mask" entry (ParseHexMask), -1 while parked.
+    // Model mask from "mask" (hex). Reset sets -1. Park would leave the last mask in place.
     s32 mask;    // offset 0x38
     // Always written 0.
     s32 color;   // offset 0x3C
@@ -261,10 +266,9 @@ void MutPhob::FillDrawState(u8* buf) {
     p->color = 0;
 }
 
-// Unused: a chunk is hit only by SpawnEventChunks or through its shape, which Reset turns off and only InitializeShape
-// (from Place) turns on; no chunk is placed in the US. Sends a spawn message for the chunk's effect (when it has one)
-// at the hit, when another body hit it, with that body's velocity and hint. A hinged chunk hit by a different car
-// remembers that car and turns its collision shape off, so the car drives through; the chunk stays in use.
+// Unused: nothing reaches it, as SpawnEventChunks never runs (see top) and Reset leaves the shape off. A positive
+// effect id and another body would send an emitter message at the hit with that body's velocity and hint. A hinged
+// chunk hit by a different truck remembers it and turns its shape off. The model keeps the chunk in use.
 void MutPhob::OnHit(const RVec3* f, const RVec3* at, int surface, void* other) {
     RigidBody::OnHit(f, at, surface, other);
     RigidBody* o = (RigidBody*)other;
@@ -302,9 +306,9 @@ void MutPhob::Place(int model_id, int model_mask, const ValMatrix* xf, const RVe
     CollVolume::Transform();
 }
 
-// Unused: its callers never run in the US (GetFreeOrOldestMutPhob, from SpawnMutPhob; Update and SwingUpright, on
-// placed chunks). Parks the chunk below the world. A hinged chunk first turns its scripted object back on (shown and
-// solid).
+// Unused: its callers never run in the US (GetFreeOrOldestMutPhob, from SpawnMutPhob, and Update and SwingUpright
+// on placed chunks). Parks below the world. For a hinged chunk with a source, first enables that solid again and
+// requests that it be shown if its enabled state changed.
 void MutPhob::Park(void) {
     if (kind == MP_HINGED && src) {
         SetStaticCollEnabled(src, 1);
@@ -364,8 +368,8 @@ void MutPhob::InitializeShape(const PhobConfig* config) {
 }
 
 // Unused: only Update calls it, for a placed hinged chunk (none in the US). A hinged chunk swings back upright. It is
-// parked once max_life has passed, it is upright again (z dot at least 0.99), and the car that hit it, if any, is more
-// than 1 + shapeRadius from home.
+// parked at or after max_life once its Z axis and the home pose's have a dot product of at least 0.99 and the last
+// truck to hit it, if any, is at least 1 m plus shapeRadius from home.
 void MutPhob::SwingUpright(f32 now) {
     f32 d = PSVECDotProduct(&mtx.rot.z, &home.rot.z);
     if (now < spawnTime + maxLife || d < 0.99f ||
@@ -383,14 +387,14 @@ void MutPhob::SwingUpright(f32 now) {
     }
 }
 
-// MutPhob sends no replay packets (sizes 0).
+// Unused: no caller asks for this body's packet size. It would take zero bytes.
 s32 MutPhob::GetPacketSize(const RPacket* p) { return 0; }
 
-// Unused packet playback hook. Reports zero bytes for both packets without reading either.
+// Unused: packet playback stays off. Reports zero bytes for both packets without reading either.
 void MutPhob::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {
     *nb = 0;
     *na = 0;
 }
 
-// Unused packet slot. Reports zero bytes without writing to the packet.
+// Unused: the packet recorder is empty. Reports zero bytes without writing to the packet.
 s32 MutPhob::FillPacket(RPacket* p) { return 0; }

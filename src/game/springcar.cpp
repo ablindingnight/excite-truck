@@ -1,9 +1,18 @@
-// Spring-wall car: a CarBody driven by a controller object, kept on the
-// track by up to eight soft "spring walls" (each pushes the car back along the wall normal at a
-// speed that ramps in over time), and a lift that props the car up when it is stuck on its rear
-// wheels. Also hands the car back to the course when it has been off the terrain for too long.
-// SpringCar is the class of both player and computer trucks; created by playcar and aidriver.
-// Talks to: carbody (base), rigid, ground.
+// SpringCar is the truck in Excite Race, Challenge, Versus and Tutorial, for players (playcar.cpp) and computer
+// drivers (aidriver.cpp). The player's HybridDriver can hand over to the AI, when a Tutorial ends, for example.
+// 1. A race wall (a box from the event's wall_file, surface 1002) calls HitWall instead of giving a normal impact.
+//    The truck remembers up to eight wall shapes. Another touch of the same shape restarts its timer.
+// 2. Each unpaused truck step ends with PostStep. After the body work it checks for missing terrain, updates the
+//    driver, then applies the walls in slot order. Each sees the earlier slots' changes to the estimated velocity.
+// 3. For 0.2 s a wall can push the truck back. Moving into it, the closer the truck is predicted to get to the
+//    wall plane, the harder the push. Otherwise it tries to reach a speed ramping towards 0.4 to 8 mph away.
+//    The slot frees after 0.4 s. SpringCar::SetState and race resets (including replay resets) clear all eight.
+//    The Tutorial lesson list moves trucks with RigidBody::SetState, which leaves the slots alone.
+// Missing terrain means no height at the truck's X,Z, even if it is in the air. Check every 32 ticks, then every
+// tick after a miss. On miss 11 in a row the mode respawns the truck (deity.cpp). A good sample clears the count.
+// Unused: rear-wheel lift (Init leaves lifting off), SetController (no swap requested), packet hooks (packet recorder
+// empty and playback off). Watching a replay runs the truck steps again with recorded input.
+// Talks to: carbody, rigid, sphcoll, ground, world, playcar, aidriver, phystask.
 #include "game/ground.h"
 #include "game/stub16.h"
 
@@ -55,7 +64,7 @@ void SpringCar::Init(BodyDesc* desc) {
     lifting = 0;
 }
 
-// Swaps the controller: stops the old one and connects the new one to this car.
+// Unused: only SwapCarControllers calls this (see top). Stops the old controller and connects a replacement if given.
 void SpringCar::SetController(IDriver* controller) {
     if (ctl) {
         ctl->Stop();
@@ -75,8 +84,8 @@ SpringCar::~SpringCar(void) {
     ctl = 0;
 }
 
-// Every 32 frames (every frame once lost), tries to snap the car to the ground; after more than 10 failed
-// checks in a row the game mode respawns the car.
+// Every 32 physics ticks, staggered by truck index, then every tick after a miss. Tests a copy of the position.
+// Eleven misses in a row call RespawnCar. In Gate an active human also loses the gate, combo and streak (zone.cpp).
 void SpringCar::CheckLost(void) {
     if (lost == 0 && ((gPhysicsFrame + index) & 0x1F)) {
         return;
@@ -93,7 +102,7 @@ void SpringCar::CheckLost(void) {
     }
 }
 
-// After each physics step: run the car body's step, the lost check, the controller, the lift, and every spring wall.
+// After the solver, run the body hook, lost check, driver and walls. The lift test never passes (see top).
 void SpringCar::PostStep(void) {
     u32 i;
     CarBody::PostStep();
@@ -130,9 +139,9 @@ void SpringCar::PostRace(void) {
 }
 
 
-// Pushes the car away from the wall along the wall normal. While time is under ramp the push is a speed along the
-// normal that blends from entrySpeed to targetSpeed over ramp, plus a plane-distance term
-// when d < 0. A wall frees itself (owner = 0) 0.2 s after the ramp ends.
+// During the ramp, d is speed along the normal. For d >= 0, add the shortfall below the blended speed, if any.
+// For d < 0 use predicted signed distance instead, from no push at 0.5 m to 15 mph minus d at the plane or beyond.
+// AddForceAt queues the force for the next step. The slot stays claimed for another 0.2 s after the ramp.
 void SpringWall::Apply(SpringCar* car, RVec3* acc) {
     if (owner) {
         RVec3 v;
@@ -173,6 +182,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
             f32 k = car->mass / kFrameTime;
             ScaleVector(&imp, f, k);
             climbMax = Mph(1.0f);
+            // With no wheels down and rising faster than 1 mph, replace the vertical force to slow the climb.
             if (v.y > climbMax && car->groundedWheels == 0) {
                 f32 mass = car->mass;
                 f32 q = 0.1f * v.y;
@@ -239,7 +249,7 @@ void SpringWall::Set(CollShape* w, SpringCar* car, const RVec3* other) {
     }
 }
 
-// Finds the wall already owned by this shape, or a free one, among the eight and sets it; reports when none is left.
+// Reuse this shape's slot or the last free one. Even if full (silent DebugPrint), tell the driver of the hit.
 void SpringCar::HitWall(CollShape* w) {
     SpringWall* found = 0;
     SpringWall* other = 0;
@@ -295,10 +305,10 @@ void SpringCar::SetState(const CarPlace* body_state) {
     ClearWalls();
 }
 
-// Replay packets are the car body's packet followed by the controller's own data.
+// Unused: no size query for this truck. Its packet would hold the body followed by the driver data.
 s32 SpringCar::GetPacketSize(const RPacket* packet) { return ctl->GetPacketSize((const u8*)packet + sizeof(CbPacket)) + sizeof(CbPacket); }
 
-// Applies the body's part of the two packets, then the controller's part that follows it; the sizes used add up.
+// Unused: packet playback stays off. Applies body then driver data from both packets, adding the sizes.
 void SpringCar::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {
     s32 x, y;
     int x2, y2;
@@ -308,7 +318,7 @@ void SpringCar::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na,
     *nb = y + y2;
 }
 
-// Writes the body's packet followed by the controller's; returns the total size.
+// Unused: the packet recorder is empty. Writes the body then the driver and returns the total size.
 s32 SpringCar::FillPacket(RPacket* packet) {
     u8* p = (u8*)packet;
     u8* q = p + CarBody::FillPacket(packet);
@@ -323,8 +333,8 @@ void SpringCar::FillDrawState(u8* buf) {
     r->raceFlags = ctl->Flags();
 }
 
-// Pushes straight up with force f at the car's center, or, when avel.x is above 15 degrees per second, ahead of it
-// along the car's forward axis (by 2 * (-0.1 - forward.y), when positive).
+// Unused: only Lift::Step calls it. Pushes up at the centre, or ahead by max(0, 2 * (-0.1 - forward.y)) metres
+// along the truck's forward axis when angular velocity about X exceeds 15 degrees per second.
 void Lift::Apply(SpringCar* car) {
     RVec3 at;
     if (car->avel.x > DegToRad(15.0f)) {
@@ -339,10 +349,10 @@ void Lift::Apply(SpringCar* car) {
     car->AddForceAt(RVec3(0.0f, f, 0.0f), at);
 }
 
-// Watches for a car stuck on its rear wheels (front wheels 0 and 1 off the ground, rear wheels 2 and 3 on it, forward
-// speed above 0.6 of the line's speed, rising slower than half its speed). After more than 4 such frames it starts
-// lifting with a force proportional to the speed shortfall; it resets once a wheel is on the ground
-// (car->groundedWheels counts the wheels on the ground) and more than a second has passed since the lift began.
+// Unused: lifting stays off. Would need five straight ticks with only the rear wheels down, speed above 60% of
+// line speed and upward velocity positive but below half the truck's speed. On the fifth, apply four pushes of
+// weight times clamp(1 - speed / line speed, 0, 1), then one each tick. Reset after a push with a wheel down
+// and more than a second elapsed. A car hit or impulse also resets the lift.
 void Lift::Step(SpringCar* car, f32 rate) {
     if (state) {
         int stop = 1;

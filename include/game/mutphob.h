@@ -13,8 +13,8 @@ struct PhobConfig;
 
 class StaticCollObject;
 
-// Reusable rigid body in gMutPhobs. Keeps a chunk's model, home transform,
-// spawn time, lifetime, source object and collision shape.
+// One of 64 reusable rigid bodies. Reset leaves it out of collision and simulation, but FillDrawState still
+// supplies an AnimPoint with model -1, so it draws nothing (animobj.cpp).
 class MutPhob : public RigidBody {
 public:
     virtual void Init(BodyDesc* d);
@@ -45,7 +45,7 @@ public:
     CollVolume* car;  // offset 0x22C: the car that hit a hinged chunk
     // A hinged chunk swings upright, tracks contact with a new car and restores its source collision when parked.
     s32 kind;         // offset 0x230
-    // Time from spawn to parking. A hinged object can stay active longer if tilted or still close to the car.
+    // Lifetime in physics seconds before normal parking. A hinge can wait longer. Pool reuse can cut it short.
     f32 maxLife;      // offset 0x234
     // A positive ID would queue an emitter using the other body's velocity and slot. US configs keep the -1 default.
     s32 effect;       // offset 0x238
