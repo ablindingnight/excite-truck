@@ -1,6 +1,19 @@
-// Achievements viewer: the trophy cabinet ("trophy", "cnt1".."cnt3",
-// "MenuDoAchievementsViewer: bad return value %d ...") with its camera orbit and trophy spin
-// helpers. Called by: pathcareer, recscreen.
+// Achievement screens for categories 1-7 of achieve.cpp (names, totals there; 0, Lifetime Score, has none). A row
+// (AchView, one category) has a level: how many of its 5 thresholds (achievements.val, each level with a trophy model)
+// the count reaches, 0-5. Rows (gAchievementCategories): 1 Lifetime Wins, 2 Lifetime S Grades, 3 Super Air, 4 Super
+// Tree Runs, 5 Super Drifts, 7 Super Truck Smashes, 6 Super Rings. Controls (remote sideways, d-pad at the left;
+// rjoy.cpp turns the d-pad a quarter): d-pad up/down as the player sees it (the remote's Right/Left) are Up/Down; 2 is
+// Confirm, 1 is Back. Only the first remote spins the trophy (d-pad left/right, remote Up/Down, held) and tilts it.
+// 1. Tally, Excite Race only (TallyRunAchievements; pathcareer.cpp, after an event with a run not quit, before the
+//    commit): each row whose total (q.total: saved + this event's kept runs) differs from its saved q.profile opens
+//    ep_achieve.lyt, no Back. Fully open and 0.8 s (UI clock) in, the count climbs 12 a second; Confirm before its end
+//    skips to it, a later one closes. A new level shows the trophy ("trophy_present", its sound); Confirm idles 1.5 s.
+// 2. Browse (Records > Achievements, recscreen.cpp): ach_viewer.lyt from row 0, no count (empty session). Up/Down go to
+//    the previous/next row, wrapping; Back leaves. Shows the row's trophy (level 1+) and the 7 level bars; at level 2+
+//    Confirm opens ep_trophy.lyt: Up/Down step through the levels reached, Back returns.
+// Dead: demo +50 (gAchievementDemo never set), ShowAllTrophyLevels' branches (returns 0), the 500 rate (no category 0),
+// the pad.x/y tilt (remotes always set 0x20). No effect: title_1-7 (no widget), the -2 wait loop. Talks to: achieve,
+// uiapi, uianime, widgetwin, uiobjs, joy, mrender, locale.
 #include "game/gx.h"
 #include "game/achieve.h"
 #include "game/drtex.h"
@@ -44,8 +57,6 @@
 #include "game/evpath.h"
 
 
-// Interface of UIObjectsImpl (uiobjs.cpp).
-
 #include "game/strcopy.h"
 #include "game/strcat.h"
 #include "game/keycode.h"
@@ -54,13 +65,14 @@
 #include "game/menucustomview.h"
 #include "game/viewport.h"
 
-// Widget groups of the achievement screens, as "ach_viewer.lyt" and "ep_achieve.lyt" number them.
+// Widget groups of the achievement screens, as "ach_viewer.lyt" (browse) and "ep_achieve.lyt" (tally) number them.
 enum AchViewGroup {
-    kAchGroupContinue = 0xD,       // the "Generic:CONTINUE" prompt (ep_achieve.lyt)
-    kAchGroupBack = 0xE,           // the "Generic:BACK" prompt
-    kAchGroupBackTrophy = 0xF,     // the "#back_trophy" model
-    kAchGroupTrophy = 0x10,        // the trophy panel: a rectangle, the "#trophy" model, a "Generic:CONTINUE" prompt
-    kAchGroupViewTrophies = 0x11,  // the "Achievements2:VIEW_TROPHIES" prompt
+    kAchGroupContinue = 0xD,       // the "Generic:CONTINUE" prompt (ep_achieve.lyt only)
+    kAchGroupBack = 0xE,           // the "Generic:BACK" prompt (ach_viewer.lyt only)
+    kAchGroupBackTrophy = 0xF,     // the "#back_trophy" model: the browser's trophy (ach_viewer.lyt only)
+    // A rectangle and the "#trophy" model (ach_viewer.lyt adds a CONTINUE). Shown only on a tally's new level.
+    kAchGroupTrophy = 0x10,
+    kAchGroupViewTrophies = 0x11,  // the "Achievements2:VIEW_TROPHIES" prompt (ach_viewer.lyt only)
     kAchGroupValueOfNext = 0x14,   // "#achievement_value / #next_level_value"
     kAchGroupValueOnly = 0x15      // "#achievement_value" alone
 };
@@ -101,7 +113,7 @@ AchCategoryRef gAchievementCategories[7] = {
 
 // Trophy size per level.
 struct TrophySizes {
-    // Size per level 1 to 5: AchievementTrophyModel::Place uses 4.3 * s / 2 as the radius that sets camera distance.
+    // Size per level 1 to 5: Place uses 4.3 * s / 2 as the radius that sets how far in front of the camera it goes.
     f32 s[5];
 };
 
@@ -223,8 +235,8 @@ public:
         SetRenderLightColor(oldDiff);
         SetRenderAmbientColor(oldAmb);
     }
-    // Turns the trophy: the +/- buttons spin it, the stick or pointer tilts it, then the orientation basis
-    // (right, up, forward) is rebuilt around the tilted up vector.
+    // Turns the trophy, pad channel 0 (the first remote) only: the player's d-pad left/right (the remote's Up/Down,
+    // kJoyLeft/Right) spin it half a turn a second; its accelerometer, smoothed, sets the up axis; basis rebuilt.
     void Turn(f32 dt) {
         JoyStatus pad;
         if (ReadJoyStatus(&pad, 0)) {
@@ -235,6 +247,7 @@ public:
             if (pad.info.b & 0x20) {
                 v = *(const RVec3*)&pad.acc;
             } else {
+                // Unused: a connected remote always has 0x20 (rjoy.cpp ORs it in on connecting; nothing clears it).
                 v.Set(pad.x, -SqrtF(MaxF(0.0f, 1.0f - SquareFloat(pad.x) + SquareFloat(pad.y))), pad.y);
             }
             smooth_trophy_view_direction(&rot, &gTrophyViewDir, &gTrophyViewDir, &v, dt);
@@ -300,7 +313,7 @@ public:
     char level[20];    // offset 0x36
     // Update and Draw need this and a loaded model. The back view starts with it set only while browsing.
     bool shown;        // offset 0x4A
-    // Can be 0 before the first award. Place sizes levels 1 to 5 and silently skips positioning at 0 or below.
+    // 0 before the first level. Place would skip positioning at 0 or below, but no model loads at level 0 (no name).
     s32 levelNum;      // offset 0x4C
     // Model handle from mrModelLoad, or -1 when none is loaded.
     s32 handle;        // offset 0x50
@@ -312,7 +325,7 @@ public:
     s32 env;           // offset 0xA8
 };
 
-// Shows one trophy: its model name and its level caption.
+// Sets a trophy view's level, its model name (for Reset) and the unread "Level %d" text.
 static inline void SetTrophy(AchievementTrophyModel* m, s32 cat, s32 level) {
     m->levelNum = level;
     const char* name = AchievementsGetLevelModel(cat, level);
@@ -348,11 +361,9 @@ public:
         SetTrophy(view, category, lvl);
         SafeSprintf(text, 0x50, "%s", AchievementsGetLevelModel(category, shownLevel));
     }
-    // UICustom refreshes the five trophy levels here. The displayed level
-    // selects one group, and the trophy level splits the other two sets.
+    // Each UI frame: a reached row i (i <= level) shows group i, its bar and "#cnt<i>" threshold; a locked row shows
+    // the bar of group i + 10 with no number; the shown level's row also lights group i + 5 (ep_trophy.lyt).
     virtual void Update(void) {
-        // "ep_trophy.lyt" numbers its five level rows ("#cnt1"...) 1 to 5; each has a second bar in group i + 5 and a
-        // third in group i + 10.
         for (int i = 1; i <= 5; i++) {
             if (shownLevel == i) {
                 UIShowGroup(i + 5);
@@ -368,7 +379,7 @@ public:
             }
         }
     }
-    // Moves the shown level by d within [1, unlocked]; a bump sound when it can't move.
+    // Moves the shown level by level_step within [1, level]; the error sound when it can't move.
     void StepLevel(int level_step) {
         int old = shownLevel;
         shownLevel = old + level_step;
@@ -408,14 +419,15 @@ public:
 // One achievement category shown in the viewer.
 class AchView : public UICustomControl {
 public:
-    // The tally and achievement viewer compare the profile and total levels
-    // here. Demo mode uses the profile count plus 50 for the total.
+    // Reads the saved count (q.profile) and the total with the session (q.total); levelUp when their levels
+    // differ. Browsing they are equal (the session is empty at the main menu).
     AchView(int idx, int cat, f32 rate) {
         index = idx;
         q.category = cat;
         tallyRate = rate;
         tally = 0.0f;
         AchievementsQuery(&q);
+        // Unused: demo mode (+50 to the total); gAchievementDemo is only ever set to 0 (evpath.cpp).
         if (gAchievementDemo) {
             q.total = q.profile + 50;
         }
@@ -430,7 +442,8 @@ public:
     s32 Category(void) const { return q.category; }
     // Supplies the displayed achievement level for both the popup controller and its initial trophy model.
     s32 Level(void) const { return level; }
-    // An achievement row: its value, level, next threshold and trophy model name.
+    // On opening: shown back to q.profile, result -1000; a tally starts its loop sound at volume 0. Hides the trophy
+    // panel and CONTINUE and remembers the model name.
     virtual void Enter(void) {
         Refresh();
         started = 1;
@@ -446,8 +459,8 @@ public:
     }
     // Closing the custom control leaves the achievement row unchanged for the enclosing tally or viewer loop.
     virtual void Exit(void) {}
-    // Per-frame row update: swaps in a new trophy, counts the value up towards its best (with the tally
-    // sound), then shows the level arrows and markers.
+    // Each UI frame: "trophy_present" on a new model name; the count climbs to q.total (tally sound at the window's
+    // fade); at its end, a level-up plays the trophy sound and shows the panel; then the value and prompt groups.
     virtual void Update(void) {
         if (strcasecmp(previousModelName, modelName) != 0 && modelName.text[0]) {
             StartSpecialUiAnime("trophy_present");
@@ -506,8 +519,8 @@ public:
             UIShowGroup(kAchGroupContinue);
         }
     }
-    // Achievement keys from UICustom. Confirm can skip to the final count.
-    // Up and down request a change of category while browsing.
+    // Tally: Confirm skips the count, then (after any level-up hold) closes with -2; other keys are ignored. Browse:
+    // Back -1, Up 1, Down 2 (previous/next row), Confirm 3 (trophy popup) at level 2+, else the error sound.
     virtual int Key(int key) {
         if (started || Flashing()) {
             SuppressKeySound();
@@ -567,7 +580,7 @@ public:
         ShowValue();
     }
 
-    // The level-up marker flashes for a moment after the trophy is awarded.
+    // tally < 1.5 on a level-up row: for 1.5 s after the count ends (tally reset to 0) CONTINUE hides, Confirm idles.
     bool Flashing(void) { return tally < 1.5f && levelUp; }
 
     // Shows the tallied value, the next level's threshold and the trophy model.
@@ -612,7 +625,7 @@ public:
     // Set by Key to leave; Update then stops the trophy anime and passes result to the window.
     u8 closing;          // offset 0x59
     u8 pad5A[0x2];
-    // Closing returns -2 after tally and flash. Browse gives -1 Back, 1 Up, 2 Down, 3 for trophies above level 1.
+    // Closing returns -2 after tally and hold. Browse gives -1 Back, 1 Up, 2 Down, 3 for trophies above level 1.
     s32 result;          // offset 0x5C
     // Name watched by the trophy model widgets. Empty at level 0, while a tally counts, or if it earns no level.
     NameBuffer<50> modelName;  // offset 0x60
@@ -620,12 +633,12 @@ public:
     NameBuffer<50> previousModelName;
     // 1 for the tally run, 0 for browsing: picks the layout and which keys close the view.
     u8 counting;         // offset 0xC4
-    // True when q.total gives another level than q.profile; a tally then ends with the trophy sound and flash.
+    // True when q.total gives another level than q.profile; a tally then ends with the trophy sound and hold.
     u8 levelUp;          // offset 0xC5
     u8 padC6[0x2];
     // Level reached by the shown count, set by ShowValue; also this category's bar value in the viewer.
     s32 level;           // offset 0xC8
-    // UI seconds. Counting needs the view shown and 0.8 s elapsed. A level-up finish resets it for a 1.5 s flash.
+    // UI seconds. Counting needs the view shown and 0.8 s elapsed. A level-up finish resets it for the 1.5 s hold.
     f32 tally;           // offset 0xCC
 };
 
@@ -669,7 +682,8 @@ public:
 
 void AchViewTick(int x, f32* out, f32 v);
 
-// The trophy viewer for one achievement row: its model, level and the five level thresholds.
+// Browse only, Confirm at level 2+: ep_trophy.lyt, opening at the row's level; Up/Down step levels 1 to it. Returns
+// the dialog result (-1 on Back); MenuDoAchievementsViewer opens it again until Back.
 int DrawAchievementTrophyView(AchView* av) {
     AchievementTrophyModel view;
     TrophyController* ctl;
@@ -708,15 +722,16 @@ int DrawAchievementTrophyView(AchView* av) {
     return dialog_result;
 }
 
-// Runs the UI animation tick, saves v as the achievement fade and marks the view shown only for x equal to 2.
+// Window fade callback: runs the UI anim tick, saves v as gAchViewFade and sets gAchViewShown for phase x == 2 only
+// (widgetwin.cpp: 0 lengths, 1 fading in, 2 fully open, 3 closing).
 void AchViewTick(int x, f32* out, f32 v) {
     UiAnimeTick(x, out, v);
     gAchViewFade = v;
     gAchViewShown = x == 2;
 }
 
-// The achievement viewer for one row (with the level-up "new" effect while tallying): the trophy front and
-// back, the progress towards the next level and every category's level bar.
+// One row's screen. Tally: ep_achieve.lyt (value / next, the gain, the front trophy on a new level; the "new" anims
+// when it levels up). Browse: ach_viewer.lyt (back trophy, value / next, the 7 level bars; no front trophy).
 int RenderAchievementViewer(AchView* av) {
     gAchViewShown = 0;
     AchievementTrophyModel front;
@@ -729,7 +744,8 @@ int RenderAchievementViewer(AchView* av) {
     SetTrophy(&back, av->q.category, av->level);
     char toNext[0x20];
     SafeSprintf(toNext, 0x20, "%d %s", av->q.total - av->q.profile, GetLocalizedString("Achievements:UP") + 1);
-    // Populate per-category animation indexes and level pointers (active category uses live tallying level).
+    // Bars: this row gets icon anim 9, back anim 8 and its live level; the others 10, 11 and the level of q.total for a
+    // lower category id, else of q.profile. Only ach_viewer.lyt has bars; browsing, total = profile: the pick is moot.
     s32 iconAnim[7];
     s32 barAnim[7];
     s32 levels[7];
@@ -810,7 +826,8 @@ int RenderAchievementViewer(AchView* av) {
     if (av->counting) {
         SkipWindowCloseSound();
     }
-    // On result -2, wait for a level-up tally to reach 1.5 before returning.
+    // The wait loop below runs but never waits: Key gives -2 only when Flashing() is false, tally only grows after
+    // that, and the loop tests the same.
     int dialog_result = UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
     int wait = 1;
     while (wait) {
@@ -843,12 +860,13 @@ static inline void ResetTrophyView(void) {
     gTrophyAngle = DegToRad(18.0f);
 }
 
-// Tally run: every category that changed since the last visit counts up in turn.
+// Tally (pathcareer.cpp, after an Excite Race event with a run not quit, before AchievementsCommitSession): each row
+// in table order whose total differs from its saved count gets its screen.
 void TallyRunAchievements(void) {
     LoadAchievementSounds();
     ResetTrophyView();
     int i = 0;
-    // Check the active build mode before laying out the achievement list.
+    // The test below is always true: BuildMode returns kBuildRetail (buildquery.h).
     BuildKind build = BuildMode();
     if (build == kBuildRetail) {
         for (; i < 7; i++) {
@@ -864,7 +882,8 @@ void TallyRunAchievements(void) {
     DeleteAchievementView();
 }
 
-// Browse run: left/right page through the categories until the player backs out.
+// Browse (records menu, recscreen.cpp): from row 0, Up/Down go to the previous/next row (wrapping), Confirm opens the
+// trophy popup, Back leaves.
 void MenuDoAchievementsViewer(void) {
     LoadAchievementSounds();
     ResetTrophyView();

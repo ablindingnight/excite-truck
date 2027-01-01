@@ -1,8 +1,19 @@
-// Loading screen: the tips camera flythrough from camera3.val, the track
-// title bars, a random loading tip, the race goals / records panel and the fade in and out. The
-// "tips:" messages give the subject.
-// LoadingUpdate keeps it animating while the race starts.
-// Talks to: gtext, gart, uidraw, stats, grades, gameloop, locale.
+// The loading screen before each race, and the tips camera behind it. A race (gamedo.cpp SetupGameDo) shows it twice:
+// 1. The menus' load screen (loadscrn.cpp) calls LoadingBegin, which picks the title (the country, or "Tutorial"), the
+//    subtitle (the event's name), the goals and a tip; loadscrn draws it and LOADING for 1 s, fading in from black.
+// 2. Once the track has loaded, the race overlays (LoadTipsSequence) put it up again over the live track: the picture
+//    (loadback.img) fades out at 0.3-1.3 s; the tips camera glides between the course's named views (camera3.val
+//    tips_sequence: mostly 3 s holds and 60 s glides, looping). The race waits, green flag put off (deity), every truck
+//    held braked (carbody), engines faded (engsnd), until remote 1's 2 button (OK) starts it (LoadingSkip: the race
+//    restarts through black as the boxes slide off right); + opens Sound Options. Retry and the escape menu's Restart
+//    don't show it again. Tutorials: no boxes, no wait; it fades out at 0.5-1.5 s.
+// After the race: a black frame with only LOADING (loadscrn.cpp FinishLoadingScreen) as the menus come back.
+// Boxes: Excite Race (1 player): Stars Required (grade B's cutoff, S's once the cup is passed), Time Limit (the race
+// clock's), Laps; Challenge (Zone, Freestyle, Crush): a random tip of that mode; Versus (2 players): neither. Bars by
+// difficulty: green 0 (Excite, Normal, Versus), red 1 (Super), blue 2 (Mirror). The tips camera also films the results
+// from 4 s after the race ends (namedcam) and in tutorials. Unused: the record rows, GetRecordString (3 rows listed).
+// Never true or seen: the command-line tests (none passed); the start-line camera (reachable courses have legs).
+// Talks to: loadscrn, overlay, gameloop, tutorial, namedcam (the camera), pathcareer, betarace, grades, deity, physics.
 #include "game/namedcam.h"
 #include "game/cammgr.h"
 #include "game/pathcareer.h"
@@ -62,7 +73,8 @@ struct HighScore;
 
 // One leg of the tips camera sequence.
 struct TipCam {
-    // The poses of camera3.val's "start_camera" and "end_camera"; the fovs are in radians.
+    // The poses of the named cameras (camera3.val "namedcam") that "start_camera" and "end_camera" name; fovs are in
+    // radians.
     ValMatrix start;  // offset 0x0
     ValMatrix end;    // offset 0x30
     f32 start_fov;   // offset 0x60
@@ -76,7 +88,8 @@ struct TipCam {
 struct RaceGoals {
     // In seconds, from CalculateTimeLimit.
     f32 time_limit;  // offset 0x0
-    // The grade_table threshold of the career passing grade (or the table's passing grade).
+    // Stars Required: the grade_table cutoff of the career goal grade (B, or S once the cup is passed), else of the
+    // table's passing grade.
     s32 stars;       // offset 0x4
     s32 laps;        // offset 0x8
 };
@@ -191,8 +204,8 @@ void DrawLoadingText(u32 color) {
     DrawColoredText(s_loading.Get(), gLoadingFont, 230.0f, -194.0f, color, 0x12, 11.0f / 15.0f, 0.0f, 1.0f);
 }
 
-// Writes the string key of tip idx + 1 for the event type: TipsRing for freestyle, TipsZone for zone, TipsCrush for
-// crush, Tips for the others.
+// Writes the string key of tip idx + 1 for the event type: TipsRing for Freestyle (3 ship), TipsZone (4), TipsCrush
+// (4), else Tips (Excite: no Tips:T keys ship, and Excite shows no tip).
 void GetTipKey(int idx, s32 type, char* buf, u32 size) {
     switch (type) {
     case kEventFreestyle:
@@ -216,7 +229,7 @@ void OrthonormalizeFrame(ValMatrix* f) {
     OrthonormalizeBasis(f->rot, up);
 }
 
-// Opens the volume dash from loading with the escape-menu flag clear and no background draw callback.
+// Opens Sound Options (the volume dash) from loading with the escape-menu flag clear and no background draw callback.
 void LoadingOpenOptions(void) {
     EnterVolumeDash(0);
 }
@@ -229,8 +242,9 @@ int GetLoadingFade(void) {
     return 255 - MIN(t, 255);
 }
 
-// Resets the loading timers and reads the tips camera legs from camera3.val's "tips_sequence"; the loading screen is
-// then active unless OptCarImage, OptCarIcon, OptDirectToTrack or gLoadingTutorial.
+// InitRaceOverlays calls it once per race (not on Retry or Restart): resets the clocks, reads up to 8 tips camera legs
+// (not checked; Finland's Opt 3 has 8) from camera3.val's "tips_sequence" and puts the screen up, except in tutorials,
+// which get only the fade out (LoadingFadeOut).
 void LoadTipsSequence(void) {
     ValueTable* table;
     ValueNode* seq;
@@ -268,6 +282,7 @@ void LoadTipsSequence(void) {
         FreeValueTable(table);
     }
     gLoadingFadingOut = 0;
+    // Always 1 here: the three command-line options are never set (see top).
     gLoadingActive = !(OptCarImage() || OptCarIcon() || OptDirectToTrack());
     if (gLoadingTutorial) {
         gLoadingActive = 0;
@@ -281,8 +296,9 @@ void LoadingStopForOverlays(void) {
 }
 
 
-// The loading screen camera and fov: a blend through the tips camera legs in turn, looping; with none, a 90-degree
-// camera at the start line moving 5 to 45 down the track and back every 50 s.
+// The tips camera and fov, for the loading screen, the tutorials and the results (namedcam.cpp, from 4 s after the race
+// ends): a blend through the legs in turn, looping. With none, a 90-degree camera 10 m over the ground, 5 to 45 m down
+// the track from the start line and back every 50 s; it is worked out each call but never shown (see top).
 void GetTipsCamera(ValMatrix* out, f32* out_fov) {
     ValMatrix cam;
     V2 center;
@@ -323,8 +339,8 @@ void GetTipsCamera(ValMatrix* out, f32* out_fov) {
     *out_fov = fov;
 }
 
-// While skipping, ends the loading screen when the world fade is above 0xF0 or 1.2 s have passed. While it is still
-// active, sets the tips camera as the camera.
+// Each frame (game_loop, before UpdateWorld): while skipping, ends the screen once the world fade is above 0xF0 or
+// 1.2 s have passed; while it is still up, every view gets the tips camera (kCamSavedPose).
 void LoadingUpdate(void) {
     if (gLoadingActive && !gLoadingSkipping) {
         GetMilliseconds();
@@ -355,8 +371,8 @@ void DrawLoadingBackground(int alpha) {
 }
 
 
-// Writes the player's record of that kind for the event and difficulty, or the no record text when there is none.
-// Only the goals panel's record rows call it, and the panel never lists them.
+// Unused: (see top) only the goals panel's record rows call it. Would write the player's record of that kind for the
+// event and difficulty, or "---" when there is none.
 void GetRecordString(u32 kind, char* buf, int size) {
     u32 value = StatsGetValue(IdentGetCurrentSlot(), kind, gLoadingEvent, gLoadingDifficulty, -1);
 
@@ -367,9 +383,9 @@ void GetRecordString(u32 kind, char* buf, int size) {
     }
 }
 
-// Draws the loading screen: the bar art at the left (its back layer tinted green, red or blue by gLoadingDifficulty, 0
-// in tutorials), the title and subtitle, and outside tutorials the tip box or, for one player, the stars, time limit
-// and laps goals. The boxes move right off the screen as t goes to 1; alpha fades the top bar art, title and boxes.
+// Draws the bars at the left (back layer tinted by difficulty, color 0 in tutorials), the title and subtitle and,
+// outside tutorials, the tip box (non-Excite events) or the goals panel (Excite, one player). alpha fades all of it but
+// the bars' back layer and the tip text; the boxes slide right off as t goes to 1.
 void DrawLoadingScreen(int alpha, f32 t) {
     f32 offset;
     f32 x0;
@@ -420,12 +436,13 @@ void DrawLoadingScreen(int alpha, f32 t) {
         DrawNineSliceBox(((((alpha * 192) / 255) << 24) | 0xFFFFFF), box_x, box_y, 450.0f, box_h, gLoadingTipsBoxArt);
 
         static LocString s_title("Tips:TITLE");
+        // The "Tip" title is measured but never drawn.
         CalculateTextWidth(gLoadingFont, s_title.Get(), 1.0f);
         DrawWrappedText(gLoadingTipText, gLoadingFont, -1, 0x11, 0, 20.0f + box_x, box_y - 50.0f, 410.0f,
                         1.1f * (7.0f / 15.0f), 0.0f, 1.0f);
     }
-    // The 1P goals panel: stars, time limit and laps; it moves right off the screen as t rises. The record
-    // rows (cases 0-7) are never listed.
+    // The goals panel (Excite, one player): Stars Required, Time Limit and Laps, top to bottom; it slides right off
+    // the screen as t rises. Unused: (see top) the record rows, cases 0-7.
     if (!gLoadingTutorial && show_goals && GetNumPlayers() == 1) {
         f32 eased = Ease(t);
         f32 panel_x = gScreenWidth * (eased * 4.0f) - 160.0f;
@@ -521,8 +538,9 @@ void DrawLoadingScreen(int alpha, f32 t) {
     }
 }
 
-// While gLoadingActive, draws the loading screen (its background fading out first) and, unless the volume dash is
-// open, the options and continue prompts; returns 1, else 0.
+// While the in-race screen is up, draws it (its picture fading out first) and, unless Sound Options is open, the
+// "+ Sound Options" and "2 OK" prompts; returns 1, which stops DrawRaceOverlay drawing the popup, tutorial and race
+// overlays.
 int LoadingDraw(void) {
     int fade;
     f32 t;
@@ -572,11 +590,12 @@ int LoadingHandleKey(int key) {
 
 s32 gLastLoadingTip = -1;  // last tip shown
 
-// Starts the loading screen: the title from the friendly name of the track's environ (its country; a tutorial event
-// has the tutorial title instead) and the subtitle from the event, the race goals (laps, the stars of the passing
-// grade from the grade table, which keep their old value when the difficulty has no table, the time limit), and a
-// random tip for the event type (up to 10 tries not to repeat the last one); the tip is shown unless the event is
-// kEventExcite.
+// The menus' load screen (loadscrn.cpp) calls it once per race: the title is the friendly name of the track's environ
+// (its country; "Tutorial" for a tutorial event), the subtitle the event's friendly_name; the goals: laps, Stars
+// Required (the cutoff of the career goal grade, B or S once the cup is passed, else of the table's passing grade; kept
+// from the last race when the difficulty has no table, which no career event lacks), the time limit; a random tip of
+// the event type, T1 up to the last that ships, all as likely in each draw (RandomInt(1, count): generator 1, 0 to
+// count - 1), up to 10 draws to avoid the last tip's number; shown unless the event is kEventExcite.
 void LoadingBegin(const EventInfo* info, s32 difficulty) {
     static char s_key[0x40];
     s32 type;
@@ -674,8 +693,8 @@ BOOL IsLoadingFading(void) {
     return 0;
 }
 
-// Draws a frame of the loading screen (BeginUIFrame, then the full screen or only the text, by state); returns 1
-// when it did, 0 when idle.
+// For a HOME menu opened while a race loads or unloads (homebtn.cpp DrawBlackFrame): draws a frame of the full screen
+// (active) or only the LOADING text (done) instead of black; returns 1 when it did, 0 when idle.
 BOOL LoadingFrame(void) {
     if (gLoadingState != kLoadingIdle) {
         ValMatrix ctx;
@@ -705,8 +724,8 @@ BOOL IsLoadingDone(void) {
 }
 
 
-// While fading out: draws the background and screen with the alpha 255 until 0.5 s after the start, then falling to 0
-// at 1.5 s; from 1.5 s the fade out is over.
+// Tutorials only (only LoadTipsSequence starts it): draws the picture and screen at alpha 255 until 0.5 s after
+// LoadTipsSequence, then falling to 0 at 1.5 s; from 1.5 s the fade out is over.
 void LoadingFadeOut(void) {
     if (gLoadingFadingOut) {
         s32 dt = GetMilliseconds() - gLoadingStartTime;
