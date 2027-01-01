@@ -1,5 +1,12 @@
-// Image helpers: null-safe wrappers around the gx image module.
-// Get, release, picture count, size, bounds test, draw and cropped draw.
+// Loads, measures, draws and releases menu pictures. A name longer than 15 bytes gives no picture set.
+// If the name fits but the file is missing, the game uses the replacement pictures in ugly_x.art.
+// With no set, the game reports one picture one pixel wide and one pixel high, and draws nothing.
+// For a loaded set the game counts the pictures and reports the first picture's width and height
+// rounded to whole pixels. The game can draw any picture in the set at its own size or stretch it to fit.
+// The music and sound effects bars show the part of a picture from the left edge up to the volume level.
+// When cropping, the game keeps each cut within the picture and draws at zero depth regardless of the depth requested.
+// Unused: the arrow button test would count even transparent pixels inside the first picture's rectangle.
+// Talks to: gart, widgets, uiapi, window, widgetwin, mcstatus, unlkmenu.
 #include <string.h>
 #include "game/common.h"
 #include "game/log.h"
@@ -59,7 +66,8 @@ int GetImageHeight(gArtSet* img) {
     return 1;
 }
 
-// Returns false for a null image. Otherwise checks 0 <= x < width and 0 <= y < height.
+// Unused: the arrow button would reject a press if there were no picture set. Otherwise a press would count
+// from the first picture's left and top edges up to but excluding its right and bottom edges.
 int IsPixelInBounds(gArtSet* img, int x, int y, int) {
     if (img) {
         return x >= 0 && y >= 0 && x < GetImageWidth(img) && y < GetImageHeight(img);

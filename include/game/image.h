@@ -1,6 +1,6 @@
 #ifndef GAME_IMAGE_H
 #define GAME_IMAGE_H
-// Null-safe image wrappers. Handles originate in gxGetImage and refer to gArtSet objects.
+// Menu picture sets. When there is no set, the game draws nothing and has nothing to release (image.cpp).
 struct gArtSet;
 
 gArtSet* gxGetImage(const char* name);

@@ -1,5 +1,13 @@
-// Loading screen state: the menu state shown while a race loads; it fades the music and the screen
-// over its duration.
+// Shows the event picture before the game loads the track and a loading message on black
+// after the game unloads the race.
+// The game saves the menu music volume, waits for the shared race resources and prepares the event picture.
+// A timer then starts. The picture fades in from black over 0.95 seconds while the menu music volume
+// drops to zero over one second. Time spent in the HOME Menu counts toward both fades.
+// Once more than a second has passed, the first screen update with the HOME Menu closed ends the opening
+// screen. The game stops the menu music and restores the saved volume setting.
+// Opening the HOME Menu while the track loads can still make the game redraw the full event picture.
+// Retry, Restart and replay stay within the same race and skip the opening screen.
+// Talks to: gamedo, loading, uiapi, res, kernel, homebtn, musicplr, mrender, uidraw.
 #include "game/loading.h"
 #include "game/common.h"
 #include "game/loadscrn.h"

@@ -1,6 +1,15 @@
-// Sky: the sky model and the sun direction, taken from the track's "sun"
-// object and clamped to a minimum elevation.
-// The model is "sky.mod". Talks to: model, joint, res, mrender, sunflare, precip.
+// Draws the course sky for the race and for water reflections. The sky moves with the camera
+// but keeps the same orientation as the camera turns. For water reflections the game makes six pictures
+// of the sky once, then keeps reusing them.
+// Course setup clears the sky selection. If sky.mod fails to load, no sky is selected and the stored
+// sun position stays unchanged. Even without a sky model the game still checks for lightning and sun flare.
+// When a different sky is selected, the game takes the sun position from a point named "sun" in the model.
+// If the model lacks that point, the game uses a fixed position. The light shines down from at least
+// 45 degrees above the horizon. Raising the light to that angle leaves the stored sun position unchanged.
+// In dry daylight the game checks for flare at that stored position relative to the camera.
+// The game draws sun flare only in a single view.
+// Unused: a ground material would override sky.mod if it named another model. No course does.
+// Talks to: model, joint, res, mrender, umat, water, precip, sunflare.
 #include "game/matrixutil.h"
 #include "game/common.h"
 #include "game/precip.h"

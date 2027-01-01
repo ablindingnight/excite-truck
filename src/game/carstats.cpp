@@ -1,7 +1,12 @@
-// Car stats: one entry per chassis from car_stats.val, each with up to five
-// numbered stat name/value pairs. "CarStatsLookup" is the engine's own name (from its message).
-// Shown in the truck select and garage screens; CarStatsInit and CarStatsShutdown wrap the table.
-// Called from: garage and mroll.
+// Supplies the ratings shown when choosing a truck, including both players' ratings in Versus.
+// Each of the 40 chassis in car_stats.val has five ratings. Pictures show speed, turbo, air and grip.
+// Words describe responsiveness. The truck unlock screen looks up all five ratings but shows none.
+// For each chassis the game reads a rating name and value together, starting at rating 1.
+// If either part is missing, the game skips that rating and all later ones. A missing name or value
+// for rating 1 stops the game, as does finding six complete ratings in a row starting at 1.
+// The game uses the first matching chassis name, ignoring case, and stops if no name matches.
+// The game frees the ratings after truck and color selection ends or the last truck unlock screen closes.
+// Talks to: garage, mroll, statbar.h, valtable.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"

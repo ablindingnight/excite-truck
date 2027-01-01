@@ -1,6 +1,15 @@
-// Simple uncompressed TGA loading and saving.
-// "SimpleTGA": header checks, image load and save_simple_tga; the terrain editor reads brushes and saves
-// painted maps with it. Called from: lweight, roadopac, tedash.
+// Unused: the terrain editor would use TGA pictures as brushes and save painted maps as TGA files.
+// The game never opens that editor. The game cannot list brush files on the disc or open the editor's
+// files for reading or writing at the locations the editor uses.
+// The reader would first check for an uncompressed true-color image with 24 or 32 bits per pixel
+// and read the width and height in the console's byte order, high byte first.
+// It would then reopen the file and read pixels immediately after the header. Each pixel would take
+// four bytes in memory. Reading a 24-bit pixel would leave the fourth byte unspecified.
+// Once the first header passed, the reader would return an image even if the second open or read failed,
+// so some or all of the pixels could be missing.
+// The writer would save 32-bit pixels and report success if it created the file,
+// even if the header or pixels were only partly written.
+// Talks to: tedash, lweight, roadopac, file.
 #include <string.h>
 #include "game/common.h"
 #include "game/file.h"
