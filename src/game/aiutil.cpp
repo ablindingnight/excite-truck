@@ -1,5 +1,12 @@
-// Small 2D vector helpers and stubs, next to a 20-entry pointer list that nothing
-// here uses any more.
+// Ground markings and tree shadows use these helpers to set directions and distances in the horizontal plane.
+// A tree shadow follows the light direction across the ground. The tree's scale affects both width and length.
+// If the ground height halfway along the shadow is nonzero, the slope there can shorten the shadow.
+// In Ring Challenge the game takes a marking's forward and sideways directions from the placed object.
+// The game uses the second of the two sizes in the marking description for both its width and length,
+// then turns the marking a quarter turn.
+// Unused: no event enables the boost areas that would use the same math. A separate list with room for
+// 20 entries also goes unused. Each event type replaces the defaults for the finish, intro length and effects.
+// Talks to: xlobj, boostman, amaster.
 #include "game/common.h"
 #include "game/mem.h"
 #include "game/moduletag.h"
@@ -14,7 +21,7 @@
 
 FixedSimpleArray<void*, 20> lbl_8042FD84;  // never used
 
-// Unused because no event enables the boost manager. Would free the temporary boundary after parsing a boost area.
+// Unused: after reading a boost area, this would free the temporary boundary.
 void FreeArenaBound(void* p) { MemFreeType1(p); }
 
 // Normalizes a two-component vector in place, assuming nonzero length.
@@ -24,7 +31,8 @@ void NormalizeVector(V2* v) {
     v->y *= inv;
 }
 
-// Computes both components of a minus b before storing either one.
+// Unused: to find a direction across a triangular boost area, the game would subtract the midpoint
+// of one edge from a corner. It would work out both coordinate differences before storing either one.
 void CalculateVectorDifference(V2* r, const V2* a, const V2* b) {
     f32 x = a->x - b->x;
     f32 y = a->y - b->y;
@@ -40,7 +48,8 @@ void ScaleVector2f(V2* r, const V2* a, f32 s) {
     r->y = y;
 }
 
-// Computes both components of a plus b before storing either one.
+// Unused: would add two horizontal positions or add a sideways shift to a point on a boost area.
+// The game would work out both sums before storing either one.
 void AddVector2D(V2* r, const V2* a, const V2* b) {
     f32 x = a->x + b->x;
     f32 y = a->y + b->y;
@@ -48,17 +57,18 @@ void AddVector2D(V2* r, const V2* a, const V2* b) {
     r->y = y;
 }
 
-// Returns the squared distance between two 2D points by summing the squared x and y differences.
+// Unused: would add the squared differences in the two horizontal coordinates. For a triangular
+// boost area, the game would compare each corner with itself, giving zero every time.
 f32 CalculateDistanceSquared(const V2* a, const V2* b) {
     V2C d(a->x - b->x, a->y - b->y);
     return Len2(d.x, d.y);
 }
 
-// All four event masters decide completion themselves. This unused default would keep the event open.
+// Unused: this default would keep the event open. Each of the four event types decides when to finish.
 int GameMode::IsDone(void) const { return 0; }
 
-// Unused five-second default. A tutorial or the event master supplies the actual intro time.
+// Unused: this default would give the intro five seconds. The tutorial or the event sets the actual duration.
 f32 GameMode::GetIntroTime(void) { return 5.0f; }
 
-// All event masters replace this empty effects pass.
+// Unused: this default would draw nothing. Each event type supplies its own effects pass.
 void GameMode::DrawEffects(void) {}

@@ -1,11 +1,10 @@
 #ifndef GAME_VMEM_H
 #define GAME_VMEM_H
-// A heap block handed out by offset (vmem.cpp); the replay keeps its packets in one (physreplay.cpp). The class name is
-// in the game's strings.
+// Storage for physics snapshots the game never takes. The game calls this storage "VirtualMemory".
 #include "game/common.h"
 
-// FramePool uses this byte buffer for replay storage. Lock and Addr return a pointer
-// at the requested offset.
+// Race setup reserves this space for the replay queue.
+// Unused: the game would find a snapshot by counting bytes from the start of this space.
 class VirtualMemory {
 public:
     VirtualMemory(int n);

@@ -1,6 +1,6 @@
 #ifndef GAME_AIUTIL_H
 #define GAME_AIUTIL_H
-// AI helpers (aiutil.cpp): its function, as it defines it.
+// Unused: the game would free a temporary boundary after reading a boost area. No event enables boost areas.
 #include "game/common.h"
 
 void FreeArenaBound(void* p);

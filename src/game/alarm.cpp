@@ -1,6 +1,7 @@
-// Alarm events: a queue of up to 64 timed callbacks, sorted by due time, fired once
-// per physics tick from UpdatePhysicsTick (phystask.cpp).
-// Main functions: InitializeAlarmEvents, ProcessAlarmEvents, FreeAlarmEvents.
+// Race alarms never go off. Race setup makes room for 64 alarms, but nothing schedules one.
+// Each unpaused physics tick checks the empty queue. Resetting race physics clears the count and keeps
+// the storage. Race cleanup frees the storage.
+// Talks to: phystask, physics.
 #include "game/mem.h"
 #include "game/physics.h"
 #include "game/common.h"
@@ -9,9 +10,9 @@
 
 
 struct AlarmEvent {
-    // Unused. No alarm is queued. ProcessAlarmEvents compares this deadline with the physics frame.
+    // Unused: the physics tick when the alarm would come due.
     s32 time;                         // offset 0x0
-    // Callback, passed a, b and c. Nothing queues an alarm, so none is ever called.
+    // Unused: when due, the alarm would pass its three saved numbers to the action chosen for it.
     void (*fn)(s32 a, s32 b, s32 c);  // offset 0x4
     s32 a;                            // offset 0x8
     s32 b;                            // offset 0xC
@@ -22,7 +23,7 @@ struct AlarmEvent {
 AlarmEvent* gAlarmEvents;
 s32 gAlarmEventCount;
 
-// Allocates 64 alarm slots and clears the count. Nothing queues events, so the count stays zero.
+// Makes room for 64 alarms and starts the count at zero. Nothing adds an alarm.
 void InitializeAlarmEvents(void) {
     gAlarmEvents = new ("alarm_event") AlarmEvent[64];
     gAlarmEventCount = 0;
@@ -34,11 +35,11 @@ void FreeAlarmEvents(void) {
     gAlarmEvents = 0;
 }
 
-// Resets the count without freeing the 64 alarm slots. No code queues alarms.
+// Clears the count and keeps room for 64 alarms when race physics resets.
 void ClearAlarmEvents(void) { gAlarmEventCount = 0; }
 
-// Calls and drops queued alarms from the front while their time (a gPhysicsFrame) has come; UpdatePhysicsTick calls
-// it. Nothing in the game queues an alarm, so it never calls one.
+// Runs but does nothing: the queue stays empty. The game would run and remove alarms from the front in order,
+// shifting the rest forward after each one and stopping at the first alarm due on a later tick.
 void ProcessAlarmEvents(void) {
     s32 now = gPhysicsFrame;
     while (gAlarmEventCount > 0) {

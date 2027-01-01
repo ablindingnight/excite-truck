@@ -1,4 +1,9 @@
-// Virtual memory buffer: a heap block handed out by offset, plus a bounded string copy.
+// Race setup reserves 20 KiB for snapshots of the physics simulation. The game never writes or plays back
+// these snapshots, even with snapshot storage enabled after the race. Retry, Restart and replay keep the buffer
+// until race cleanup frees it. Choosing View Replay runs the race again from controls recorded separately.
+// This file also copies a resource name before the game looks up its location on disc. The copy keeps up to
+// 259 bytes of the name and adds a terminating zero.
+// Talks to: physreplay, res, physics, phystask, vidsetup.
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/log.h"
@@ -15,17 +20,17 @@ inline VirtualMemory::VirtualMemory(int n) {
 
 // C name: still address names (fn_XXXXXXXX); they can switch once they have real names.
 extern "C" {
-// Does nothing; UpdatePhysicsState calls it with 1 at the start of each step.
+// Runs but does nothing: the game ignores the value it sends at the start of each physics update.
 void fn_802E4C14(int) {}
 
-// Does nothing; RunPhysicsTicks calls it with 1 and FinishVideoFrame with 0.
+// Runs but does nothing: the game ignores both signals, one before counting physics steps and one at frame end.
 void fn_802E4C18(int) {}
 }
 
 // Allocates a VirtualMemory of n bytes; VirtualMemoryCreate is its only caller.
 VirtualMemory* AllocateVirtualMemory(int n) { return new ("vmem") VirtualMemory(n); }
 
-// Makes a VirtualMemory heap (AllocateVirtualMemory); FramePool::Initialize makes the replay heap with it.
+// Reserves the byte buffer for physics snapshots when the game sets up the replay queue.
 VirtualMemory* VirtualMemoryCreate(int n) { return AllocateVirtualMemory(n); }
 
 // Copies the resource name into the sector lookup's 260-byte path buffer, reserving the last byte for termination.
@@ -33,7 +38,7 @@ void CopyStringWithLimit(char* dst, const char* src, int n) {
     SafeStrCopy(dst, src, n);
 }
 
-// Unused: only HandleDebugInput calls it, and LOD debug mode 4 is never selected. Does nothing.
+// Unused: the game never selects the detail level debug screen. This would do nothing after a light check.
 void OnDebugCarLightRead(void) {}
 
 // Deletes the byte array, clears the buffer pointer and sets the recorded size to zero.
@@ -43,17 +48,17 @@ VirtualMemory::~VirtualMemory(void) {
     size = 0;
 }
 
-// Unused: only ProcessReplayData locks frames, and packet playback never runs. Returns Addr(offset); flags unread.
+// Unused: the game would locate a snapshot by its byte offset alone, ignoring the extra read options.
 u8* VirtualMemory::Lock(int offset, int flags) { return Addr(offset); }
 
-// Unused: only Lock calls it, and nothing reaches Lock. The buffer address at offset, unchecked.
+// Unused: the snapshot reader would add the byte offset to the buffer address without checking the bounds.
 u8* VirtualMemory::Addr(int offset) { return buf + offset; }
 
-// Unused: only ProcessReplayData unlocks frames, and packet playback never runs. Does nothing.
+// Unused: releasing a physics snapshot would do nothing.
 void VirtualMemory::Unlock(int offset) {}
 
-// Does nothing; FramePool::Reset calls it as the replay pool is set up.
+// Runs but does nothing: setting up the snapshot queue leaves the contents of the byte buffer alone.
 void VirtualMemory::Reset(void) {}
 
-// Unused: nothing calls the heap's vf1C slot. Returns 1.
+// Unused: the game never asks for this number. The answer would always be one.
 int VirtualMemory::vf1C(void) { return 1; }

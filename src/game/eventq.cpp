@@ -1,5 +1,12 @@
-// Event queue: a 16-entry ring of 0x14-byte events filled elsewhere (the producers were stripped)
-// and drained here. Called by: blimpcam, inputbind, mmain, ovlayout, tedash, uiapi.
+// Menu windows check for mouse input, but the mouse stays at (0, 0) with no buttons down. Nothing adds
+// events to the circular queue, which has room for 16 events of 20 bytes each. The menu checks for a key
+// after checking the mouse and reads controllers separately while a window is active.
+// The game resets the queue on entering the front end and on opening a menu window.
+// Before a reset or a mouse event check, the game waits for the HOME Menu to close if the player opened
+// HOME while neither the menus nor the race world were active. The game then runs background tasks if
+// more than 16 milliseconds have passed since the last background update began.
+// The mouse check returns no event and writes nothing to the space supplied for it.
+// Talks to: mmain, uiapi, widgetwin, sysupdate, inputbind, blimpcam, ovlayout, tedash.
 #include "game/common.h"
 #include "game/sysupdate.h"
 #include "game/eventq.h"
@@ -16,14 +23,14 @@ s32 gMouseButtons;
 
 int PopQueuedEvent(CursorState* out);
 
-// Calls KeepSystemAlive and resets both indices. No producer fills the queue in this build.
+// Checks the HOME Menu and background tasks before returning both ends of the empty queue to the start.
 void ResetEventQueue(void) {
     KeepSystemAlive();
     gEventQueueTail = 0;
     gEventQueueHead = 0;
 }
 
-// Calls KeepSystemAlive, then returns 0 without touching out. Nothing fills the cursor event queue.
+// Checks the HOME Menu and background tasks, then returns zero without changing the caller's event.
 int PollQueuedEvent(CursorState* out) {
     KeepSystemAlive();
     return PopQueuedEvent(out);
@@ -39,7 +46,9 @@ void GetMouseState(s32* mouse_x, s32* mouse_y, s32* buttons) {
 // Always reports an empty cursor queue. Reset zeroes both indices and nothing advances the tail.
 int IsEventQueueEmpty(void) { return gEventQueueHead == gEventQueueTail; }
 
-// PollQueuedEvent reads the queue head and advances it modulo 16 only when an event is available.
+// Returns zero because the queue is empty.
+// Unused: with an event waiting, the game would copy the first event and return one for success.
+// The next read would start one place farther along, wrapping back to the start after 16 places.
 int PopQueuedEvent(CursorState* out) {
     if (!IsEventQueueEmpty()) {
         *out = gEventQueue[gEventQueueHead];

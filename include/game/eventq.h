@@ -1,19 +1,22 @@
 #ifndef GAME_EVENTQ_H
 #define GAME_EVENTQ_H
-// eventq.cpp's functions that other files call, as it defines them.
+// Menu windows check this empty mouse queue separately from keys and controller input.
 #include "game/common.h"
 
-// The queued pointer event read by windows, the overlay editor and terrain tools.
+// Unused: an event here would supply the pointer position and action to windows, the layout editor or terrain tools.
 struct CursorState {
-    // Unused: nothing is queued (tedash, mode 21, never runs). 0/1 press/release, 2/3 secondary, 6/7 scroll, 8 move.
+    // Unused: the terrain dashboard never opens. Windows would read 0/1 as primary press/release, 2/3 as secondary
+    // press/release, 6/7 as scroll up/down and 8 as movement.
     s32 op;  // offset 0x0
-    // Unused: the cursor event queue is always empty, so no event sets it. Pointer x, screen pixels; readers scale it.
+    // Unused: windows would scale the horizontal position from screen pixels to a width of 640.
     s32 x;   // offset 0x4
-    // Unused for the same reason as x. Pointer y, screen pixels; readers scale it to 480 rows.
+    // Unused: windows would scale the vertical position from screen pixels to a height of 480.
     s32 y;   // offset 0x8
-    // Cursor events have no producer here. Mask 1 would allow dragging or painting and mask 2 would hide the preview.
+    // Unused: the low bit would allow dragging a selected item in the layout editor. With a brush
+    // over terrain, the same bit would allow a primary press to start painting or a stroke to continue.
+    // When not painting, the next bit would hide the brush preview.
     u32 flags;  // offset 0xC
-    // Copied with the cursor event. No game code reads or writes this word separately.
+    // Unused: a copy would include this last word. No reader uses the word separately.
     s32 w10;    // offset 0x10
 };
 

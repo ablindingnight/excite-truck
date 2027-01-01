@@ -1,8 +1,10 @@
 #ifndef GAME_CARTYPES_H
 #define GAME_CARTYPES_H
 
-// A driver's character code in CarDef::type and CarBody::def.type (offset 0x1F0 in CarBody).
-// CarTypeIsReal tests whether that entry counts as a racing car.
+// A letter identifies who drives each truck in race setup and in the truck's physics record at byte offset 0x1F0.
+// The grid has player and computer trucks. Both count toward the map and results.
+// Unused: a remote truck would count, a trailer would not, and an extra truck would count only under
+// the unused one-truck setup.
 enum CarType {
     kCarPlayer = 'P',    // a human player
     kCarComputer = 'Q',  // a computer driver (raceload's default)

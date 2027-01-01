@@ -1,6 +1,6 @@
 #ifndef GAME_ALARM_H
 #define GAME_ALARM_H
-// Alarm events (alarm.cpp): its functions, as it defines them.
+// Race physics sets up, checks, clears and frees an alarm queue that always stays empty.
 #include "game/common.h"
 
 void InitializeAlarmEvents(void);
