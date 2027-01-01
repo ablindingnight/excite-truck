@@ -1,6 +1,13 @@
-// Difficulty: the easy/medium/hard levels and their values from
-// difficulty.val, with per-event overrides (the event's own node, then "<mode>_<key>" keys).
-// Talks to: eve (event values); read by the AI and race code.
+// Difficulty settings from difficulty.val. World setup takes easy (0), medium (1) or hard (2) and keeps the
+// table, and the event's own node for that level if it has one, until the world closes. Hard inherits from medium.
+// The event type gives the key prefix. Excite Race, Versus and Tutorial use excite_, Gate uses zone_,
+// Ring uses fs_ and Crush has no prefix. For each key try the event child first, then the level table.
+// A prefixed match wins. Try the plain key if there is no prefix or no prefixed match. A miss here is fatal.
+// A boolean accepts yes or true, ignoring case.
+// GetDifficultyString and GetDifficultyBool use a temporary lookup without changing the current race.
+// An invalid event index, including -1 for a level-only query, skips both the event child and prefix.
+// Unused: the display names and the flag that records whether difficulty settings are loaded.
+// Talks to: world, gamedo, eve, valtable, eventpath, betarace, carbody, orbit, zone, ring, ringchal.
 #include "game/mem.h"
 #include <string.h>
 #include <stdlib.h>
@@ -23,7 +30,7 @@
 struct DiffLevel {
     // "easy", "medium" or "hard", matched without case by FindDifficultyLevelIndex.
     const char* name;     // offset 0x0
-    // "Easy", "Medium" or "Hard"; nothing reads it.
+    // Unused: display name (Easy, Medium or Hard).
     const char* display;  // offset 0x4
     // Name of the level's node in difficulty.val, and of an event's own child node that overrides it.
     const char* node;     // offset 0x8
@@ -109,6 +116,7 @@ public:
 
 }  // namespace
 
+// Unused: initialization sets this flag and cleanup clears it, but nothing tests it.
 u8 gDifficultyInitialized;
 Difficulty* gCurrentDifficulty;      // current difficulty
 
@@ -163,7 +171,8 @@ int GetDifficultyLevel(void) { return gCurrentDifficulty->level; }
 // The current difficulty's value for key as a number.
 f32 GetDifficultyFloat(const char* key) { return atof(gCurrentDifficulty->Get(key)); }
 
-// Tries excite_, zone_ or fs_ where applicable, then the plain key. Each tries event before level. A miss panics.
+// The current difficulty's text for key. Tries excite_, zone_ or fs_ where applicable, then the plain key. Each
+// tries the event's node before the level's. A miss panics.
 const char* GetDifficultyTuningString(const char* key) { return gCurrentDifficulty->Get(key); }
 
 // The current difficulty's value for key as a flag: true for "yes" or "true", ignoring case.

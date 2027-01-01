@@ -1,8 +1,13 @@
-// Disc and reset monitor: watches the DVD drive state and the reset and
-// power buttons from the retrace callback, and shows the disc error screens until the problem is
-// gone.
-// drIdle is the background task.
-// Talks to: gx, vidsetup, kernel, joy and rjoy, spu, romfont.
+// Disc errors and system buttons share one background task across menus and races. After each video
+// retrace HandleDVDStatus checks the drive and polls the reset event. The first false poll after a true
+// one requests a reset. A separate OS callback records a power press.
+// The drIdle background task waits out audio refills. It asks ResetSystem for a restart or power down.
+// A reset seen during a graphics frame waits for the next call outside an audio refill. If a fatal drive error
+// has replaced the reset state by then, the restart goes to the Wii Menu. No registered callback vetoes it.
+// For drive errors drIdle loops, updating controllers and sound and showing the built-in message with the
+// ROM font. A pending reset counts as a disc error to other systems but has its own branch here.
+// Unused: QueueReset (stripped) and private video setup and teardown. The frame buffer outlives the task.
+// Talks to: gx, kernel, bg, joy, rjoy, spu, romfont, homebtn.
 #include "game/vidsetup.h"
 #include "game/spu.h"
 #include "game/common.h"
@@ -63,8 +68,9 @@ void ReportPowerButtonPress(void) {
     gPowerButtonPressed = 1;
 }
 
-// Post-retrace callback: sets gDiscState from DVDGetDriveStatus or a reset button release (a reset request holds
-// unless the drive turns fatal), reports changes, and handles a GX FIFO overflow.
+// Post-retrace drive check. OSGetResetButtonState consumes a latched event. A true poll followed by a false
+// one sets reset even over a fatal drive error. Otherwise only a fatal error displaces a pending reset.
+// Also check for graphics command buffer overflow.
 void HandleDVDStatus(u32 count) {
     int wasReset = gDiscState == kDiscResetRequested;
     switch (DVDGetDriveStatus()) {
@@ -105,9 +111,9 @@ void HandleDVDStatus(u32 count) {
     }
 }
 
-// Background task: carries out a pending reset or power press, and shows gDiscState's error message while there is
-// one (on a private GX if no frame buffer is current); a reset request resets now, or next call mid GX frame.
-// The name is the game's: gx.cpp registers it as the background task "drIdle".
+// gx.cpp registers "drIdle". Return during an audio refill. Otherwise check deferred reset and power first.
+// Leave the loop when the drive is OK. A pending reset requests a restart now or defers it during a graphics
+// frame. Fatal errors, absent or wrong discs, an open cover and read errors show messages instead.
 void drIdle(void) {
     if (gSpuRefilling) {
         return;
@@ -169,7 +175,7 @@ void drIdle(void) {
 // Treats every disc state except OK as active, including a pending reset request.
 int IsDiscErrorActive(void) { return gDiscState != kDiscOk; }
 
-// Tests for a reset latched on button release. This state lets mode zero restart even though it counts as an error.
+// A pending reset lets ResetSystem restart even though IsDiscErrorActive counts that state as an error.
 int IsResetRequested(void) { return gDiscState == kDiscResetRequested; }
 
 // Registers the DVD status callback for post-retrace updates and the power button callback with the OS.
@@ -178,7 +184,7 @@ void SetupSystemCallbacks(void) {
     OSSetPowerCallback(ReportPowerButtonPress);
 }
 
-// Unused disc-error reset request. The linker strips the code and the object retains the string.
+// Unused: the linker stripped this report and kept its string. It would not queue a reset.
 static void QueueReset(void) {
     OSReport("drQueueReset!");
 }

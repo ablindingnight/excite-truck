@@ -1,7 +1,15 @@
-// Engine sounds: a car's engine samples from its engine sound file, each
-// faded in and out by rpm and throttle windows and pitched by rpm, louder for the local player's
-// car, and all faded out while loading or after the race.
-// The fade runs as the "engsnd" background task. Talks to: sound, bg, loading.
+// Truck engine sounds. A truck's EngineNormal settings select mus68.val (default) or 4tuned.val, and each of
+// these defines five engine loops.
+// At load time player trucks get 2D sound, panned left for player one and right for player two in Versus.
+// Other trucks get 3D sound at the truck. Changing drivers later leaves that choice intact.
+// Each update uses focus_volume if any camera targets the truck and 90% of it otherwise, ignoring nonfocus_volume.
+// An impaired truck stays silent while its loops keep updating. A loop's pitch is the engine rpm times the
+// table's rpm_factor, divided by the loop's sample_rpm.
+// The shared fade times the rpm and requested throttle gains gives the target level. Each loop's level
+// moves by at most 0.2 per update. The first engine starts the fade task and the last removes it.
+// The fade heads toward zero during loading unless skipped, or once the event has stayed complete for over
+// four seconds. Otherwise it rises toward 0.63.
+// Talks to: carbody, cammgr, raceload, sound, loading, amaster, bg.
 #include "game/bg.h"
 #include "game/amaster.h"
 #include "game/mem.h"
@@ -110,7 +118,7 @@ static inline f32 Smooth(f32 a) {
 EngineSound* CreateEngineSound(CarBody* car) { return new ("eng_snd") EngineSound(car); }
 
 // Background task for EngineSound::StartFadeTask. Fades toward zero while
-// waiting on loading or after the arena ends, otherwise toward engine volume.
+// loading without a skip or after four seconds of continuous completion, otherwise toward engine volume.
 void UpdateEngineSoundFade(void) {
     int quiet = IsLoadingWaiting() || IsArenaOver();
     if (quiet) {
@@ -163,7 +171,7 @@ inline void EngineSound::UpdateSample(f32 engine_rpm, EngineSample* sample, f32 
 }
 
 // Plays each sample looped, pitched by rpm and faded by gEngineSoundFade and its rpm and throttle windows, at
-// focusVolume if a view's camera targets the car, else otherVolume (0 when muted).
+// a volume scaled by the camera focus factor and the truck's own fade-in. Muting keeps the loops running silently.
 void EngineSound::Update(int muted) {
     f32 engine_rpm;
     f32 t;

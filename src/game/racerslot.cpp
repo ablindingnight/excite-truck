@@ -1,5 +1,13 @@
-// Racer slots: the four per-racer records built at start-up, the crash orbit camera and the
-// distance-along-axis helper. Called by: awards, betarace, cammgr, racing.
+// Startup makes four crash camera slots, indexed by view. In Excite Race and Challenge the camera can orbit
+// a wrecked player truck while it is still racing under human control. The orbit sets camera mode 5.
+// It saves the old pose and field of view and slows physics to one third speed. Sideways motion picks the swing
+// direction, unless something is close beside the truck, when the side with more room wins. Versus flags the crash
+// without changing the camera or speed. The HUD and camera shake also check the slot's active flag.
+// A player truck wreck fails an unfinished Tutorial lesson. AI control rules out the orbit, as do replay,
+// blimp and saved-pose views. Losing eligibility clears the flag and timer and restores real time if active.
+// Unused: the exit for event bit 0x4000 (absent from all four event types) and a separate crash effect
+// whose activation flag stays clear.
+// Talks to: cammgr, playcar, amaster, physics, physcol, ground, awards, betarace, racing.
 #include "game/amaster.h"
 #include "game/ground.h"
 #include "game/cammgr.h"
@@ -48,10 +56,9 @@ static inline void AddRotated(ValVec3* o, const Mat3& m, const ValVec3& v) {
     AddVec3(o, *o, off);
 }
 
-// Crash orbit camera: while the player car is crashed and still racing, save the camera frame,
-// check scenery on both sides, then orbit the car in slow motion. There is no real blend: its weight, 9000 times
-// the orbit time, is 1 after the first physics tick, so the view and its 75-degree FOV cut to the orbit.
-// Returns 1 while it owns the camera.
+// Crash orbit camera. Returns 1 to replace the usual camera update. A split-screen crash sets active but returns 0.
+// At entry the blend uses the saved pose. After one physics tick the weight has reached 1, giving
+// the orbit pose and a 75-degree field of view.
 int UpdateCrashOrbitCamera(CamRec* cam, int i) {
     CarBody* car = cam->car;
     CameraRacerSlot* s = &gCameraRacerSlots[i];

@@ -1,6 +1,10 @@
-// Unlockables menu: the reputation rating and a scrolling list of the
-// unlockable cars and tracks, three at a time, each with its points and a lock icon.
-// Talks to: unlocks, carclass, gtext, image, uidraw.
+// Unused: the reputation list is opened only by RunOptionsScreen, which has no caller. The main menu opens
+// ShowOptionsMenu instead. For career truck reveals see garage.cpp's DisplayCarUnlockScreen (carunlock.lyt).
+// ShowUnlockMenu asks for unlock.lyt, which is absent. The layout loader would stop the game before drawing.
+// With a layout, the list would show three of unlock.val's 27 entries at a time, sorted by points, and Up and
+// Down would scroll one row. The entries are 19 cars, seven ranks and one points limit. The code has a Track
+// label but no track entry to show. The rating shown would always be 0 (RepGetRating).
+// Talks to: uioptions, uiapi, unlocks, rep, carclass, image, gart, gtext.
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -30,8 +34,8 @@ namespace {
 
 class UnlockList : public UICustomControl {
 public:
-    // Unused: only the uncalled RunOptionsScreen reaches this list. Would load the font and lock icon, format
-    // the reputation rating and send the count and each unlockable to silent DebugPrint.
+    // Unused: would request the font and chcklock.img (falls back to ugly_x.art), format the zero rating
+    // and send the count and items to silent DebugPrint.
     UnlockList(void) {
         font = gTextGetFont("uifnt.gtx");
         image = gxGetImage("chcklock.img");
@@ -57,10 +61,9 @@ public:
     virtual void Exit(void);
     virtual int Key(int key);
     virtual void Update(void);
-    // Draws up to 3 rows from the first one shown (top), 33 apart: the name in yellow, the car class ("<class> Car")
-    // or "Track" at the left plus width / 2.8 (empty for other types), the points just left of the lock icon, and the
-    // icon at the right edge, in image frame 3 when the points are within the rating or the item is unlocked, else
-    // frame 2.
+    // Unused: would draw up to three names and point totals 33 units apart. Cars get a class label.
+    // The label stays blank for ranks and the points limit. The rating and each row's unlock flag stay zero,
+    // so the list would request image frame 3 for a total of 0 and frame 2 for a higher one.
     virtual void Draw(void) {
         f32 textY;
         f32 px;
@@ -120,7 +123,7 @@ public:
     s32 downTime;    // offset 0xAC
     // Unused: uifnt.gtx, for the rows.
     GTextFont* font; // offset 0xB0
-    // Unused: chcklock.img, the lock icon (frame 3 unlocked or in reach, else 2).
+    // Unused: the chcklock.img request would return the fallback art.
     gArtSet* image;    // offset 0xB4
 };
 
@@ -135,7 +138,7 @@ static inline MenuItem MakeRatingLabel(const UnlockList& list) {
     return CaptionItem("#rating", list.title, sizeof(list.title));
 }
 
-// Shows unlock.lyt: the rating caption and the unlockable list; Escape leaves.
+// Unused: maps the rating caption, list, arrow and Escape key for the missing unlock.lyt.
 void ShowUnlockMenu(void) {
     UnlockList list;
     int arrows = 1;
@@ -151,7 +154,7 @@ void ShowUnlockMenu(void) {
     UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
-// Loads the car classes (for the class names) while the menu is up.
+// Unused: would load the car classes for the row labels.
 void UnlockList::Enter(void) { LoadCarClassFile(); }
 
 // Unused: only the unlock menu makes an UnlockList, and nothing opens it in the game. Frees the car class file.
@@ -177,7 +180,7 @@ int UnlockList::Key(int key) {
     return 1;
 }
 
-// Sets each arrow's flash for 250 ms after its key press.
+// Unused: compares the clock with the two key times plus 250 ms. Neither flash flag is read.
 void UnlockList::Update(void) {
     s32 now = GetMilliseconds();
     upFlash = now <= upTime + 250;
