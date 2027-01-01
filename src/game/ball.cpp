@@ -7,8 +7,9 @@
 // The separate drop test would start the ball above the truck's height with a downward velocity.
 // An active explosive ball would normally react to hits on surfaces 100 to 999. With room in the physics
 // queue, it would send its position and velocity to the paint splat handler in sparks.cpp.
-// It would stop the rolling sound, request the explosion sound and push nearby rigid bodies outward
-// with an upward bias. It would then go inactive and return below the course on its next update.
+// The blast would push nearby movable objects outward with an upward bias. The ball would go inactive at once
+// and return below the course on the next physics update. The US game lacks all three sounds, so the launch,
+// roll and explosion would be silent. There would be no rolling sound to stop at impact.
 // Talks to: phystask, playcar, assoc, rigid, idealline, event, sparks, sound.
 #include "game/mem.h"
 #include "game/physics.h"

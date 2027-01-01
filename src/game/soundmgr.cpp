@@ -5,8 +5,10 @@
 // 1. Cull. Test GameSound's playing flag and volume above 0.05 (UI skips the volume test). A 3D sound needs a
 //    listener in range and takes the highest gain heard. A dash sound needs its truck among the listeners.
 //    Versus can have two listeners. Replays use one.
-// 2. Sort the five positional classes by gain, highest first. Engine and tire squeal put the truck followed by
-//    camera 0 first, even in Versus. The other classes keep newest first.
+// 2. Sort the five positional sound groups by loudness, loudest first. Tire squeals from the
+//    truck the first camera follows take priority over other squeals and road noise, even in Versus. The same
+//    camera rule applies to computer-controlled trucks' engines. Player engines use a separate 2D group.
+//    That group and the other non-positional groups keep the newest sounds first.
 // 3. Share 24 voices by default (default.opt quality 2). Give each class a turn in number order, then go round
 //    again with any left. With primaryOnly set (as in the pause menu), just UI competes.
 // 4. Mark sounds without a grant paused, step all sounds and check the playing count. Voice then updates output.

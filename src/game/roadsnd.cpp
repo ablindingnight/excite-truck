@@ -1,7 +1,9 @@
 // Chooses the rolling sound for each player truck. Tire squeal is separate.
 // After a reset each wheel remembers the default road surface until the wheel touches ground.
 // The game takes the highest surface number remembered by any wheel, including wheels in the air.
-// The course can change which sound that surface uses. If none matches, the game asks all rolling sounds to stop.
+// The course can change which rolling sound a surface uses. Every surface the wheels can report in the US game
+// has a matching sound. The game asks all other rolling sounds for that truck to stop.
+// Unused: a surface with no match would stop all of that truck's rolling sounds.
 // From 5 to 60 mph the requested volume and pitch rise with speed. Each wheel on the ground contributes a
 // quarter of that volume. With all wheels in the air the game still requests a matching loop at zero volume.
 // Runs but does nothing: the startup and race unload routines for rolling sounds are empty.

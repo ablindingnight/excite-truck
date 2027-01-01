@@ -1,19 +1,19 @@
-// Camera manager: one camera record (CamRec) per view. Each video frame, as the world takes its physics state
-// (phystask.cpp), UpdateCameraTracking runs per view: screen part, queued car and mode (out of range: 4), the mode
-// (UpdateCameraMode), hit wobble, sound listener, view pose (blended from the last tick's), FOV, rumble, near plane.
-// Modes (CamMode, cammgr.h): each frame gameloop.cpp game_loop queues 4 (intro, countdown too) or SetRacingCamera's:
-// - 0x20: past the finish line (own view), on the results and for 4 s after a tutorial challenge, a 150-degree swing
-//   round the truck (namedcam.cpp); from 4 s after the race is done, the tips camera (camera3.val tips_sequence);
-// - 0x15: a saved pose, set each frame to the tips camera (loading screen, tutorial screens; only one view is drawn).
-// 4 is the race chase camera (camfov.cpp), the only one a player can pick in a race. The crash orbit (racerslot.cpp)
-// takes over in UpdateCameraMode and labels the record 5: one view, a crashed player truck still racing, slow motion.
-// Versus (2 views): left and right halves, far plane 80%, no orbit. Replays (replay.cpp): one view; d-pad left, right,
-// up = truck mounts 0xC-0xE (physcam.cpp), down = chase 7, let go = 4: from 4 at once, else once the view is 1 s old.
-// Switches: UpdateCameraMode. Bumps and camera_shake events wobble 4 for 0.5 s; a Turbo Jump pulls it back. Unused:
-// grid camera 0x17 (all events show the arena overlay: no RacingOverlay asks); modes 0-2, 6, 0xA (start value),
-// 0x10 (debug keys no pad sends); blimp 0x11, movie 0x19 (debug replay); TV 0xB (no jump_file; no arena pre/post-race
-// overlay); interludes (never play); the crash sound fade (gCrashCameraActive never set); GetCamPose; never-set modes
-// (cammgr.h).
+// Each view has its own camera. Each video frame the game takes the latest physics state, sets the screen area,
+// follows the chosen truck and applies the requested view before shake and sound positioning. Invalid views default to
+// chase. The game blends from the last tick's camera position and angle, then sets field of view, rumble and clipping.
+// Chase is the only race choice and also runs during the intro and countdown. The game can override chase each frame.
+// The finish camera takes over a finisher's view once the game drives the truck. Results also use this camera.
+// It swings up to 150 degrees around the truck. Once the race has been over for more than four seconds, it switches to
+// the tips camera, which moves between views of the course. Tutorial challenges request the finish camera for four
+// seconds after the result. Loading and Tutorial screens use one saved view refreshed from the tips camera. In a single
+// live view a wrecked truck still racing under player control gets a slow-motion orbit except in saved view. Versus
+// splits left and right with 80% of the usual far clipping distance and no orbit. Turbo Jumps pull chase back. Bumps
+// and course events can shake chase for up to half a second per jolt. Another strong enough jolt restarts the shake.
+// Replay uses one view. D-pad left, right and up pick truck-mounted cameras. Mirror swaps left and right. Down selects
+// another chase view. Release returns to normal chase. Leaving normal chase is immediate. Other switches need over one
+// second in the current view, counting only successful controller reads outside HOME and results.
+// Unused: grid view (all events use arena screens), debug views including blimp and movie, interludes, the crash
+// sound fade, alternate transition poses and TV cameras (no jump camera data or pre-race or post-race TV screens).
 #include "game/camfov.h"
 #include "game/namedcam.h"
 #include "game/world.h"
