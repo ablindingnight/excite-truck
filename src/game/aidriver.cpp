@@ -1,9 +1,19 @@
-// AI race setup and driver factories: reads the event's "ai" tunables (green
-// flag distance, pit speed), creates per-car AI info, formats car numbers, and builds the driver object
-// behind each local car (AI, arena, park or null).
-// Entry points: InitRaceAi / ResetRaceAi and CreateAICar ("LocalCar (ai)"), which builds an AIDriver,
-// ParkDriver, the event type's own arena driver or a NullDriver.
-// Talks to: aicar, playcar, orbit, catchupval, proxer, valtable (event tables).
+// Race AI set-up and the driver factories (AIDriver itself is aicar.cpp). Once per world (BeginWorld, every mode)
+// InitRaceAi reads the event's "ai" tunables and starts: skill (aiskill.cpp), the proxer (proxer.cpp: each truck's
+// place along and across the track, each pair's time to close), catch-up (catchupval), orbit (orbit.cpp, the rubber
+// band: it scales each computer truck's target speed to hold a place near player 1; off in Crush), an AICarInfo per
+// truck (players' too) and the grades' score table (gradesched). FreeAIRaceData frees them at the world's end. Each
+// race start (ResetRacePhysics: Retry, Restart, replays too) resets catch-up, orbit and the proxer; each unpaused tick
+// UpdateAICarStates updates all three (the proxer's pairs on odd physics frames only). Drivers: CreateAICar gives each
+// computer truck an AIDriver (Excite Race, Crush and the Stunts 2 tutorial have some; the Gate (Zone) and Ring
+// (Freestyle) challenges are solo, Versus has none). Each human truck's HybridDriver gets one too (playcar.cpp), its AI
+// half, driving on the grid, after the finish, for 0.4 s after a respawn and when the player isn't driving. Data: only
+// the tutorials' contests have an "ai" node (chal_eves.val: pit_speed 30 mph, the grid's speed); every other event
+// takes the defaults (pit speed 20 mph). Unused: NullDriver, ParkDriver (no event type or grid def picks them),
+// UpdateProxer (no packet playback), GetGridStartLeadTime (mode flag 0x100: see there). Runs but does nothing: catch-up
+// (every 8th tick it measures player 1's gap to the second-place truck; nothing reads it), the green flag's place (its
+// one reader, the trackside camera frame, which mode 0x14 never shows, is built at physics init under set-up flag
+// 0x800, so from rtt_greenflag_lon), the car number, UpdateRaceAi, empty hooks. Talks to: aicar, playcar, phystask.
 #include "game/aistub.h"
 #include "game/orbit.h"
 #include "game/aiwidth.h"
@@ -50,9 +60,10 @@ struct AICarInfo {
 // Defined in aicar.cpp (its key function ~AIDriver and the table live there); same overrides declared here.
 #include "game/aicar.h"
 
+// Unused: (see top) every event type gives its trucks an AIDriver, so no factory makes this.
 class NullDriver : public IDriver {
 public:
-    // Unused fallback. All four event types bypass this driver, whose setup ignores the car and description.
+    // All four event types bypass this driver, whose setup ignores the car and description.
     virtual void Init(CarBody* car, CarDesc* desc) {}
     // No shipped event connects the null driver. It would leave the controls untouched.
     virtual void Connect(void) {}
@@ -60,12 +71,13 @@ public:
     virtual void Stop(void) {}
 };
 
-// Holds its car still: full brake, no throttle, no steering. Its flags are 0x100 when it is made with true.
+// Unused: (see top) no grid def has flag 4 and every event type is a race or Zone. It would set full brake, no
+// throttle and no steering when connected. Its flags are 0x100 when it is made with true.
 class ParkDriver : public IDriver {
 public:
     // Neither factory runs in shipped races. Only the parked AI variant would report flag 0x100.
     ParkDriver(bool f) { flag = f; }
-    // Unused parked driver. Setup would save the body for braking on connection and ignore the description.
+    // Setup would save the body for braking on connection and ignore the description.
     virtual void Init(CarBody* car, CarDesc* desc) { SetCar(car); }
     // No shipped car takes this controller. Rebinding it would change which car receives the brake input.
     virtual void SetCar(CarBody* c) { car = c; }
@@ -77,7 +89,7 @@ public:
     }
     // The parked controller is never selected. Stopping it would leave its full brake input in place.
     virtual void Stop(void) {}
-    // Unused flag query. The AI factory's driver would return 0x100 and the local fallback would return zero.
+    // NewParkDriver's would return 0x100, CreateParkDriver's zero.
     virtual u32 Flags(void) { return flag ? 0x100 : 0; }
 
     // Set by NewParkDriver, clear for CreateParkDriver; Flags returns 0x100 when it is set.
@@ -106,7 +118,7 @@ s32 GetCarNumber(int i);
 IDriver* CreateNullDriver(void);
 IDriver* NewParkDriver(void);
 
-// The "ai" child of the event's table.
+// The "ai" child of the event's contest node; only the 4 tutorials' contests have one (chal_eves.val base_contest).
 void FindEventAINode(void) {
     RaceOpts* ev = GetWorldRaceOpts();
     EventInfo* info = GetEvent(ev->event);
@@ -125,10 +137,11 @@ static inline f32 DefaultGreenFlag(void) {
     return GetCenterLineLength() - offset;
 }
 
-// Reads the event's ai tunables: the racing car count (the grid without trailing extra cars), greenflag_lon (default,
-// also for a negative value: the centre line length minus flag_offset, 350 in feet), pit_speed (default 20 mph) and
-// rtt_greenflag_lon (default half the centre line length). Then sets up the drone speed settings, proxer, widths,
-// catchup, orbit, one AICarInfo per car that is not an extra, the grid and obstacles, and loads the grade table.
+// BeginWorld, once per world: finds the event's "ai" node, counts the racing cars (the grid less trailing extras; no US
+// car is one), sets the drone speed (skill) settings, then reads greenflag_lon (default, also for a negative value:
+// the centre line length minus flag_offset, 350 ft), pit_speed (default 20 mph) and rtt_greenflag_lon (default half
+// the centre line length). Then makes the proxer, catch-up and orbit, one AICarInfo per car that is not an extra, and
+// loads the grade table. The width, grid and obstacle calls are empty (the obstacles are built by physcol).
 void InitRaceAi(RaceSetup* race) {
     const RaceCars* grid = &race->cars;
     int i;
@@ -178,10 +191,11 @@ void FreeAIRaceData(void) {
     DestroyProxer();
 }
 
-// The world update does no AI work here. Physics updates the cars' proximity data separately.
+// Runs but does nothing: UpdateWorld calls it each frame; physics drives the AI (UpdateAICarStates, and aicar.cpp).
 void UpdateRaceAi(void) {}
 
-// Resets catchup and orbit, rebuilds the proxer and calls OnAiRaceReset.
+// ResetRacePhysics (each race start, Retry, Restart, replay): resets catch-up and orbit, rebuilds the proxer (every car
+// tracked again) and calls the empty OnAiRaceReset.
 void ResetRaceAi(void) {
     ResetCatchupState();
     ResetOrbit();
@@ -189,7 +203,8 @@ void ResetRaceAi(void) {
     OnAiRaceReset();
 }
 
-// Activates every AI car in the proxer and marks it active.
+// ResetRacePhysics: activates every car's proxer record (players too: position taken, speeds cleared) and marks it
+// active, so the next UpdateAICarStates activates it again.
 void ActivateAiCars(void) {
     AICarInfo* car_info;
     int i;
@@ -203,10 +218,9 @@ void ActivateAiCars(void) {
     }
 }
 
-// The local is always 1, so only case 1 runs; the game still contains the other cases. kBuildDebug only supplies
-// that value, this is not a debug feature. The order of the cases matters. Case 1 is gPhysicsFrame & 1. Only
-// UpdateAiDrivers (aicar.cpp), which picks the drivers to run, and UpdateAICarStates, before it runs the proxer's
-// Process, test it, so those two steps happen only on odd physics frames.
+// Always gPhysicsFrame & 1: the local is always kBuildDebug (1; only a value, not a debug feature), so only case 1
+// runs, though the game keeps the others. Its two users act only on odd physics frames: UpdateAiDrivers (aicar.cpp;
+// it runs no driver on even ones) and UpdateAICarStates (the proxer's Process).
 int IsAiUpdateFrame(int i) {
     BuildKind build = kBuildDebug;
     switch (build) {
@@ -217,8 +231,9 @@ int IsAiUpdateFrame(int i) {
     }
 }
 
-// For each racing car: activates it in the proxer if it is marked active, else updates it, then clears the mark. On
-// odd physics frames it then runs the proxer's Process; always ticks catchup and updates the orbit positions.
+// Each unpaused physics tick (phystask): for each racing car, activates it in the proxer if it is marked active, else
+// updates it, then clears the mark. On odd physics frames it then runs the proxer's Process; it always ticks catch-up
+// and updates the orbit positions.
 void UpdateAICarStates(void) {
     AICarInfo* car_info;
     int i;
@@ -241,7 +256,7 @@ void UpdateAICarStates(void) {
     UpdateOrbitPositions();
 }
 
-// Only unused packet playback would update every car's proximity data in one call.
+// Unused: packet playback never runs (physreplay.cpp). It would update every car's proximity data in one call.
 void UpdateProxer(void) { gProxer->UpdateAll(); }
 
 // The number the event's ai node gives for key, else def.
@@ -272,7 +287,7 @@ s32 GetCarNumber(int i) {
     return -1;
 }
 
-// Formats "#%3d" for n of 0 or more, "#GST" for -20, and "#---" for any other negative number.
+// Formats "#%3d" for n of 0 or more, "#GST" for -20 (no driver has it), and "#---" for any other negative number.
 char* FormatCarNumber(int n, char* buf) {
     if (n >= 0) {
         sprintf(buf, "#%3d", n);
@@ -289,8 +304,8 @@ char* FormatCarNumber(int n, char* buf) {
     return buf;
 }
 
-// AIDriver::Init formats car slot i's driver number into buf via
-// FormatCarNumber, or passes -40 ("#---") when i is negative.
+// AIDriver::Init formats car slot i's driver number into buf via FormatCarNumber, or passes -40 ("#---") when i is
+// negative. Runs but does nothing: nothing reads AIDriver::name.
 char* GetCarNumberString(int i, char* buf) {
     if (i >= 0) {
         FormatCarNumber(GetCarNumber(i), buf);
@@ -300,7 +315,9 @@ char* GetCarNumberString(int i, char* buf) {
     return buf;
 }
 
-// The rtt_ green flag distance (rtt_greenflag_lon) when physics flag 0x800 is set, else the normal one.
+// The rtt_ green flag distance (rtt_greenflag_lon) when physics flag 0x800 is set, else the normal one. 0x800 is on
+// from BeginPhysicsInit until the first race mode applies (RunRace's 0x1200). The one use, the trackside camera frame,
+// is built in between (InitializeRacePhysics), so the normal one is never read.
 f32 GetGreenFlagLon(void) {
     if (GetPhysicsFlags() & 0x800) {
         return gAiRttGreenFlagLon;
@@ -314,8 +331,9 @@ u32 GetGridStartExtraLead(void) {
     return 0;
 }
 
-// 4 plus the extra lead (always 0 here) times kGridStartLeadFactor plus (racing cars + 1) / 2 times
-// kGridRowStartDelay.
+// Unused: only GetStartLeadTime calls it, with physics flag 0x100, which is never on: BeginPhysicsInit sets 0x2800 or
+// 0x2C00, and StartPhysicsMode strips 0x100 (only the unplayed interlude's 0x8102 asks for it). 4 plus the extra lead
+// (always 0) times kGridStartLeadFactor plus (racing cars + 1) / 2 times kGridRowStartDelay (4 s a row).
 f32 GetGridStartLeadTime(void) {
     u32 x = GetGridStartExtraLead();
     int n = (gRacingCarCount + 1) / 2;
@@ -334,6 +352,7 @@ f32 GetStartLeadTime(void) {
 }
 
 // The green flag distance minus the lead time (d, or the start lead time when d is negative) times the pit speed.
+// Its one caller, cammgr's InitTracksideCameraFrame (once per world), passes -1: rtt_greenflag_lon - 4 s of pit speed.
 f32 GetGridStartLongitude(f32 d) {
     f32 t = d < 0.0f ? GetStartLeadTime() : d;
     f32 speed = GetAiPitSpeed();
@@ -344,7 +363,7 @@ f32 GetGridStartLongitude(f32 d) {
 IDriver* CreateAIDriver(void) { return new ("AIDriver") AIDriver; }
 
 // The driver the game mode makes; if it makes none, an AI driver for a zone event, else a null driver (with a
-// warning).
+// warning). No game mode makes one (GameMode::CreateDriver returns 0) and only Zone calls here: always an AIDriver.
 IDriver* GetArenaDriverByType(u32 type) {
     IDriver* driver = GetGameMode()->CreateDriver();
     if (!driver) {
@@ -361,8 +380,8 @@ IDriver* GetArenaDriverByType(u32 type) {
     return driver;
 }
 
-// Makes a car with the driver the event needs: a parked one when the car's def flags has flag 4, an AI driver in race
-// events, the arena driver when the event type has bit 0x200, else a null driver.
+// The 'ACAR' (computer truck) factory: a parked driver when the car's def flags has flag 4, an AI driver in race
+// events, the arena driver when the event type has bit 0x200, else a null driver. In the US game: always an AIDriver.
 CollVolume* CreateAICar(void) {
     EventDesc* desc = GetPhysicsRaceOpts();
     IDriver* driver;
@@ -382,17 +401,18 @@ CollVolume* CreateAICar(void) {
     return new ("LocalCar (ai)") SpringCar(driver);
 }
 
-// Unused fallback for an unrecognized event or arena type. Zone selects a regular AI driver.
+// Unused: the fallback for an unrecognized event or arena type. Zone selects a regular AI driver.
 IDriver* CreateNullDriver(void) { return new ("NullDriver") NullDriver; }
 
-// No local event reaches this fallback. It would give the hybrid a parked driver without flag 0x100.
+// Unused: no event type reaches this fallback (BuildLocalPlayerCar). It would give the hybrid a parked driver without
+// flag 0x100.
 IDriver* CreateParkDriver(void) { return new ("ParkDriver") ParkDriver(false); }
 
-// No grid entry sets flag 4. This parked driver would apply full brake and report flag 0x100.
+// Unused: no grid entry sets flag 4. This parked driver would apply full brake and report flag 0x100.
 IDriver* NewParkDriver(void) { return new ("ParkDriver") ParkDriver(true); }
 
 // Stripped by the linker.
 const char* NewParkDriver_rtt_pack_lon(void) { return GetEventAiString("rtt_pack_lon", 0); }
 
-// Sets the size of the skill ranking to the grid count minus trailing extra cars, including player slots.
+// The grid count minus trailing extra cars (none in the US game), players included; aiskill sizes its ranking by it.
 s32 GetRacingCarCount(void) { return gRacingCarCount; }

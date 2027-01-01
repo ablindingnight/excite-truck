@@ -1,6 +1,6 @@
 #ifndef GAME_AIDRIVER_H
 #define GAME_AIDRIVER_H
-// aidriver.cpp's functions that other files call, as it defines them.
+// aidriver.cpp (see its top): race AI set-up, reset and tick, the grid timing reads, car numbers, the driver factories.
 #include "game/common.h"
 
 class IDriver;

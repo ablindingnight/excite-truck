@@ -1,5 +1,19 @@
-// Car pick screen: the car icon grid ("caricona.art", "caricons0.tex", ...) with chassis/UV fields
-// and time-records vehicle picker. Called by: recscreen.
+// Best Times (times.lyt), the Records menu's Times (recscreen.cpp, the only caller). It picks no truck (that is
+// garage.cpp): for the current profile it shows each Excite Race (career) event's best time and the truck that set
+// it, one cup at a time. Tiers: 0 Excite, 1 Super Excite, 2 Mirror; each has its own career path (eventpath.cpp).
+// 1. Opens on Bronze, with the career event list (eves) loaded for it if need be. Left: the cup before. Right: the
+//    next cup, if open (unlocked) on any tier. Back leaves. The cups and events come from the Mirror path, which has
+//    all five (ep_career.val: Bronze 4 events; Silver, Gold, Platinum 5 each; Diamond 1, on tiers 1 and 2 only).
+// 2. Header: the five cup names, each on picture 7 of ep_cupicon1.art (6, which pulses, for the cup shown) with the
+//    cup's icon on it once the cup is open (on any tier). Diamond's name and picture too show only once it is open.
+// 3. Rows, per event: track, course and the best finish time of the three tiers (lower wins; a tie goes to the higher
+//    tier), drawn in that tier's colour (green, red, light blue), or "-" when it has no time.
+// 4. That time is the event's race time record (kStatRaceTime; not the high-score rows of the event's Records box):
+//    the player's finish time, not a DNF, in a one-player career race that awards.cpp keeps (run to its end, not quit
+//    or restarted). Challenge (XTRA TIME) records sit under their own events; Versus and tutorials keep none.
+// 5. Icon, saved with the record (stats.cpp Commit): the truck raced (an _E, a truck's star version, has its own icon),
+//    in its trim paint (career garage: the paint raced), on frame 1 when its _E switch was on, else 0 (Mammoth_E too).
+// Unused: the 6th name, row and icon (5 cups, 5 events at most). Talks to: eventpath, stats, eve, caricontable, driver.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -29,7 +43,7 @@
 struct CupNameSlot {
     // Cup name, shown as #cup_name_1 to 5.
     char name[0x20];  // offset 0x0
-    s32 state;        // offset 0x20 (6 = current cup, 7 = other)
+    s32 state;        // offset 0x20: #cup_select_N's picture (6 = the cup shown, pulsing; 7 = other)
 };
 
 // One event of the current cup: its best time over the three difficulties.
@@ -43,9 +57,9 @@ struct EventRecordRow {
     s32 best;           // offset 0x54 difficulty the time was set on
 };
 
-// "car_icon" widget beside each event row: the car and colour its record was set with.
-// One car icon on the pick screen: a menu state (menu items "car_icon_N" point at it) that draws the chosen car's
-// icon in a frame.
+// One row's truck icon: a layout Custom control (times.lyt car_icon_1 to 5, at the row's right end; "car_icon" is
+// its allocation tag) showing the truck and paint of the row's best time on a caricona.art frame. Best Stunts and
+// the event records box use RecordIcon (recordicon.h) instead.
 #include "game/statchoice.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
@@ -70,16 +84,16 @@ public:
 
     // Car icon table the icon is looked up in.
     CarIconTable* set;  // offset 0x18
-    // The chosen car's entry in the table, found by its chassis name.
+    // The record's truck in the table, found by its chassis name (an _E finds its own "_e" icon).
     s32 index;       // offset 0x1C
-    // The choice's colour index into the vehicle's colors.
+    // The saved paint index (VehicleColor trim when the record was set) into the truck's colors.
     s32 color;       // offset 0x20
-    // The choice's extreme flag (0 or 1): which caricona.art picture goes behind the icon.
+    // The saved _E switch (0 or 1): which caricona.art picture goes behind the icon.
     u8 valid;        // offset 0x24
     // Only visible for an open cup with a saved time on this row. Draw returns before both pictures when clear.
     u8 visible;      // offset 0x25
     u8 pad26[2];
-    // Colour the car icon is drawn in: the vehicle's colors[color].
+    // The paint, colors[color]; DrawCarIcon draws the overlay in it, dimmed (DimColor).
     u32 tint;        // offset 0x28
     gArtSet* art;         // offset 0x2C: "caricona.art", the frame
 };
@@ -88,7 +102,7 @@ struct CarPickScreen {
     CarPickScreen(void);
     ~CarPickScreen(void);
 
-    // The career path whose cups are listed: lists[2].
+    // The path whose cups and events are listed: lists[2], Mirror (tier 0's path has no Diamond).
     IPath* all;       // offset 0x0
     // The three career paths (GetCareerPath 0 to 2); a cup's records show if any has it open.
     IPath* lists[3];  // offset 0x4
@@ -96,18 +110,18 @@ struct CarPickScreen {
     s32 cur;                  // offset 0x10
     // Car icon table, loaded once and given to every icon widget.
     CarIconTable* set;   // offset 0x14
-    // Header entries for up to 6 cups; the menu shows the first 5.
+    // Header entries for up to 6 cups; the menu shows the first 5 (the Mirror path has 5).
     CupNameSlot names[6];     // offset 0x18
-    // Rows for up to 6 events of the cup; the menu shows the first 5.
+    // Rows for up to 6 events of the cup; the menu shows the first 5 (no cup has more).
     EventRecordRow rows[6];   // offset 0xF0
-    // Each row's car icon: the car that set the best time.
+    // Each row's truck icon; icons[5] is made but has no widget (no car_icon_6) and is never shown.
     CarIconWidget* icons[6];  // offset 0x300
 };
 }  // namespace
 
 CarPickScreen* gCarPickScreen;
 
-// Returns 1 when one of the three career lists has a cup i that is open or not gated, else 0.
+// Returns 1 when some career list has cup i open or ungated (gated: it needs a minimum tier; only Diamond), else 0.
 static inline int AnyShown(int i) {
     for (int j = 0; j < 3; j++) {
         if (i < gCarPickScreen->lists[j]->Count()) {
@@ -143,7 +157,7 @@ typedef char CarIconNameSize32[(sizeof(IconName<32>) == 32) ? 1 : -1];
 
 
 
-// Sets the car model and colour displayed for a record entry.
+// Sets the icon from the best time's saved choice (Statistic::GetChoice): truck, paint index and _E switch.
 inline void CarIconWidget::SetChoice(StatChoice choice) {
     color = choice.color;
     valid = choice.extreme;
@@ -152,8 +166,8 @@ inline void CarIconWidget::SetChoice(StatChoice choice) {
     tint = v->colors[color];
 }
 
-// Refills the records screen for the current cup: the cup name header and, per event, the best time over
-// the three difficulties with the car/colour it was set with.
+// Refills the screen for the cup shown: the cup names and states and, when the cup is open on any tier, per event its
+// track, course and best time of tiers 0-2 (a tie goes to the higher tier) with the truck and paint it was set with.
 inline void FillTimeRecordRows(CarPickScreen* s) {
     memset(s->names, 0, sizeof(s->names));
     memset(s->rows, 0, sizeof(s->rows));
@@ -214,8 +228,8 @@ inline void FillTimeRecordRows(CarPickScreen* s) {
     }
 }
 
-// Highlights each event row's best difficulty. ("times.lyt" holds "#event_time_<k+1>" three times, in groups k + 1,
-// k + 11 and k + 21.)
+// Shows each row's time in its tier's colour: times.lyt has three #event_time_<k+1>, the same but for colour (green,
+// red, light blue), in groups k + 1, k + 11 and k + 21 for tiers 0, 1 and 2. A row with no time uses tier 0's.
 static inline void HighlightBest(void) {
     CarPickScreen* t = gCarPickScreen;
     for (int k = 0; k < 5; k++) {
@@ -229,9 +243,10 @@ static inline void HighlightBest(void) {
     }
 }
 
-// Runs as the records dialog opens: for each cup i, hides group 0x10 + i when no career list shows it (open or not
-// gated) and group 0x1A + i when none has it open, then highlights each row's best difficulty.
-// In "times.lyt" group 0x1A + i is "cup_icon_<i+1>"; of the groups 0x10 + i only 0x14 is there ("cup_select_5").
+// The dialog's open hook: hides cup i's icon (group 0x1A + i: cup_icon_<i+1>; for Diamond #cup_name_5 too) unless
+// some tier has the cup open, and group 0x10 + i unless some tier has it open or ungated (AnyShown). Only 0x14 exists
+// (Diamond's cup_select_5), and Diamond is gated on tiers 1-2 and absent on tier 0, so Diamond's name, icon and
+// picture all show only once it is open; the other cups' pictures and names always show. Then colours the times.
 static inline void HideUnavailableCups(void) {
     for (int i = 0; i < gCarPickScreen->all->Count(); i++) {
         if (!AnyShown(i)) {
@@ -269,7 +284,7 @@ inline CarIconTable* LoadCarIconTable(void) { return CarIconTable::Acquire(); }
 
 // The records screen ("times.lyt"): the best time of each event, one cup at a time, browsed with left/right.
 // The screen registers itself, gets the career lists and the icon table, makes the six car icons and fills in
-// the rows of the first cup; its destructor gives them back.
+// the rows of the first cup (Bronze); its destructor gives them back.
 inline CarPickScreen::CarPickScreen(void) {
     int i;
     gCarPickScreen = this;
@@ -299,8 +314,8 @@ inline CarPickScreen::~CarPickScreen(void) {
     }
 }
 
-// Runs the "times.lyt" records dialog: a cup's best event times and cars, left/right to change cup. It loads the
-// career eves for it when another mode's are loaded, and puts those back after.
+// Runs Best Times (see top): a cup's best event times and trucks, left/right to change cup. It loads the career
+// eves when another mode's are loaded (the paths' event ids and record names are career ones), and puts those back.
 void RunTimeRecordsScreen(void) {
     int mode = GetEveMode();
     if (mode != kEveCareer) {
@@ -354,7 +369,8 @@ void RunTimeRecordsScreen(void) {
 }
 
 
-// The chosen car icon in a frame, the overlay tinted with the player's colour.
+// Draws the frame (caricona.art picture `valid`, 6 px wider and taller, at x - 3, y + 3), then the truck icon with its
+// overlay in the saved paint, dimmed. Nothing for a row with no time.
 void CarIconWidget::Draw(void) {
     if (!visible) {
         return;
