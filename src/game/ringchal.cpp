@@ -8,12 +8,12 @@
 // Score = stars + whole seconds left, graded by the event's grades; S passes: 105 Normal, 130 Super. At most 75 or 90
 // stars, so S needs 30 or 40 s left. 2.25 s later the results show stars, the time bonus counting up (a button in its
 // first second jumps to the end), grade, a continue wait, final score. Standings: place 1. Laps: 999, no lap finish.
-// Help respawns as in Excite (driving backward or off road: the Reset prompt). Fiji's sets 5 and 6 add a chain of
-// teleports: respawn points (driving in moves nothing). Entering the next one's circle triggers it; leaving it or
-// facing against it is stuck (Reset prompt after 2 s; leaving the last ends the chain); a respawn goes to the next one
-// (or the last again), 25 ft up at 60 mph. While stuck or at a Reset prompt, rings neither count nor show. Never
-// happens: StartRingChalSet (only FreestyleChallenge, for tutorial challenge type "freestyle"; chal_eves.val has only
-// "stunt"); Hard (not offered; neither event has its ring file). Talks to: ring, gradesched, deity.
+// As in Excite, an undamaged truck can get a Reset prompt from 5 s after placement for sustained wrong-way driving
+// or over 6 s of poor off-road progress. Fiji sets 5 and 6 check respawn circles in order, starting with the second.
+// Entry activates a circle without moving the truck. Leaving the last ends the chain. Otherwise leaving the active
+// circle or facing against it counts as stuck. Rings vanish and cannot score. After over 2 s stuck, a prompt offers
+// Reset to the next point or the last again, 25 ft up at 60 mph. Unused: Tutorial has no Ring task. Hard has
+// no menu choice or ring data. Talks to: ring, gradesched, deity.
 #include "game/xlobj.h"
 #include "game/ring.h"
 #include "game/amaster.h"
@@ -1008,9 +1008,11 @@ inline void Arena::Tally(void) {
     }
 }
 
-// Starts the challenge over: difficulty 0, or 2 when initial_difficulty is not 0, set 0, scores, complete and done
-// cleared, the timer at its limit; deactivates and resets every object set, activates set 0's objects, rings and map
-// marker, clears the set stats (set 0 worth PointValue()) and stops the seven sounds. Warns when nFiles < nSets.
+// Restarts Ring Challenge at the first set. The earned and shown star totals return to zero, the run counts as
+// unfinished again and the clock goes back to 120 seconds in Finland or 130 in Fiji. Resets all six object sets,
+// clears each set's results and shows the first set's objects, ring and map marker. The first ring is worth five
+// stars on Normal and fifteen on Super. Stops any loaded ring hit, long cheer, tally, hit cheer, missed flag,
+// level-up and failure sounds.
 inline void Arena::Reset(void) {
     if (initial_difficulty == 0) {
         difficulty = 0;

@@ -9,11 +9,11 @@
 // 2. Excite Race (pathcareer.cpp), after each event with a run not quit: new trucks (evpath.cpp), tally (achview.cpp),
 //    AchievementsCommitSession (session into profile); SaveMemCard after every event. Challenge, Versus and Tutorial
 //    clear the session instead: only Excite Race reaches the profile.
-// Score cap, Excite Race (all 3 tiers) until every tier 0 (Excite) event's top high-score row is an S: a race's score
-// add is at most 7500 (unlock.val) less profile + session; the rest is lost (high-score rows keep it).
-// Dead: car_throw and 360 schedules (no category); score levels (achview.cpp shows 1-7); AchStats.unk20 (only saved).
-// Read by unlocks.cpp (truck points vs the score; a truck's 10 races or 3 S open its _E), garage.cpp (truck counts),
-// profile.cpp and pathcareer.cpp (score), achview.cpp (1-7). Talks to: ident, mcsys, locale, world, driver, unlocks.
+// Until the top score in every first-tier Excite event has an S, no race in any tier can push the lifetime score
+// past 7500 (unlock.val). High scores keep the full result. The garage shows counts per truck.
+// Unused: car_throw and 360 (no category), score levels and a saved number. achview shows levels for categories 1-7.
+// Score unlocks trucks. For 19 trucks, 10 finishes or 3 S grades with that truck unlock its _E version. Mammoth_E
+// needs Mirror completion. profile and pathcareer read score. Talks to: ident, mcsys, locale, world, driver, unlocks.
 #include "game/driver.h"
 #include "game/mem.h"
 #include <string.h>

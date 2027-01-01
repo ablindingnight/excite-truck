@@ -1,8 +1,9 @@
 // The world sets up the race effects here, from skid marks and exhaust to birds and weather.
 // Loading makes a record for each slot through the last real truck. It looks for the truck's efx.val
 // and up to eight exhaust joints on its second detail model. World cleanup releases the records and tables.
-// A race restart or the start of the post-race resets effects without reloading files. Loading and resetting
-// both end by seeding the effects random numbers with zero. A reset places the bird flocks before that.
+// Restarting or entering post-race changes the serial number sent by physics. The next world update detects
+// the change and resets effects without reloading files. Leaving the race can skip that update. Loading and
+// resetting both end by setting the effects random seed to zero. A reset places any bird flocks first.
 // Each world update copies pose, color and tire sizes from the truck's model, and motion, damage and wheel
 // contacts from its draw state. It steps the effects, then hands callbacks the trucks sorted nearest first.
 // A truck's distance is the smallest one to any camera checked, scaled for that view. A view that hides its

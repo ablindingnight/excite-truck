@@ -3,9 +3,9 @@
 //    to move from game music to shuffle and Left to return to game music. Down from either
 //    highlights the first song on the current page. With a song highlighted, Left and Right turn pages of up to ten.
 //    Moving the highlight asks the game to switch music while the list is still open.
-// 2. Press Button 1 to return to the volume menu and save the highlighted choice under
-//    the event's name. Unnamed events share one choice. With SD songs available, Options
-//    can set every event in the current profile to the game's music or to shuffle.
+// 2. Press Button 1 to return to the volume menu. The profile keeps the highlighted choice under the event's name.
+//    Unused: unnamed events would share one choice. Every event in the shipped lists has a name.
+//    With SD songs available, Options can set all events in this profile to the game's music or to shuffle.
 // 3. Match the first 63 bytes of saved file names, ignoring case. If no song matches,
 //    use the game's music. When the song count changes, rebuild the list and look up
 //    the current event's saved choice again.
