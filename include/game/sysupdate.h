@@ -1,6 +1,6 @@
 #ifndef GAME_SYSUPDATE_H
 #define GAME_SYSUPDATE_H
-// sysupdate.cpp's functions that other files call, as it defines them.
+// HOME waits, background updates, the race abort check and the stop on a failed resource load.
 #include "game/common.h"
 
 int IsRaceAbortRequested(void);

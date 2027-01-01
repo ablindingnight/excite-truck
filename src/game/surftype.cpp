@@ -1,6 +1,14 @@
-// Surface types: per-surface grip/slip/drag/sound/effect, overridden from
-// trksurf.val or surftype.val, and the surface-name to id lookup.
-// Talks to: eve; used by carbody, roadsnd, mutphob, trackobj, tree and actseq.
+// Sets how ground affects tire forces, drag and rolling sounds. Also identifies collision materials by name.
+// Track loading checks eight ground surfaces. For each it takes the track's settings if present, otherwise
+// the shared settings. A surface missing from both keeps its previous settings, even across races.
+// The US tracks give tire physics the default ground material, with full grip and slip and no surface drag.
+// Only the water setting has drag after loading. The wheels never select it for tire forces.
+// Rolling sounds use a separate ground map. Before the first track, every surface points to road2.sfx.
+// The map uses just two surface numbers, 0 and 2. Either can occur on or off the road. Surface 0
+// keeps road2.sfx. Canada and Fiji switch surface 2 to offroad.sfx, which can carry over to later races.
+// The shared table assigns road1.sfx and offroad.sfx to two other surfaces absent from the map.
+// Objects use a separate list of 13 material names, including wood and metal. An unknown name stops the game.
+// Talks to: heightfld, carbody, roadsnd, trackobj, tree, mutphob, actseq, valtable.
 #include <string.h>
 #include <stdio.h>
 #include "game/common.h"
@@ -23,9 +31,9 @@ SurfType gSurfTypes[8] = {
 
 u8 gSurfaceTypesLoaded;  // loaded
 
-// For each of the 8 surfaces, the "surface_N" node of trksurf.val (optional) or else of surftype.val replaces grip,
-// slip, drag, sound and effect where it has the key, and sets sound_surftype (default N); a surface with no node is
-// left as it is.
+// Looks for each numbered surface in trksurf.val first, then surftype.val. A matching track entry replaces
+// the shared entry as a whole. Missing grip, slip, drag, wheel sound and effect values keep their old settings.
+// The rolling sound defaults to the surface number for a matching entry. With no entry nothing changes.
 void LoadSurfaceTypes(void) {
     ValueTable* def;
     ValueTable* trk;
@@ -57,10 +65,10 @@ void LoadSurfaceTypes(void) {
     }
 }
 
-// Clears the unread load flag when the heightfield is freed. All eight surface records retain their values.
+// Runs but does nothing: freeing the ground clears an unread marker and leaves all eight surfaces unchanged.
 void ResetSurfaceTypes(void) { gSurfaceTypesLoaded = 0; }
 
-// Surface i; a number out of range gives surface 0.
+// Returns the requested ground settings. An out-of-range number uses the first surface.
 SurfType* GetSurfType(int i) {
     if (i < 0 || i >= 8) {
         i = 0;

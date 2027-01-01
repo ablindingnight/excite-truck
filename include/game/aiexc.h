@@ -1,13 +1,12 @@
 #ifndef GAME_AIEXC_H
 #define GAME_AIEXC_H
-// AI push/pass tuning (pushpass.cpp): the event's default tuning and per-track exception ranges (on_lon..off_lon)
-// that override it. LineInfo (lineinfo.cpp) holds one at 0x40; aicar looks up the tuning for a lap position.
-// The value keys ("exception", on_lon/off_lon) are the game's.
+// Steering and passing settings for a racing line. The computer driver uses distance along the line
+// to choose between the line defaults and the track's sections.
 #include "game/common.h"
 
 // The AI driver blends these settings for passing and lookahead as it moves along the line.
 struct AITune {
-    // Duration of the blend into this tuning. A split exception's copy at the start of the line uses 0.1.
+    // Seconds to blend into these settings. All shipped sections use three seconds.
     f32 onT;        // offset 0x0
     // Moveout multiplier for five car widths. Track exceptions override moveout_factor and blend into the current
     // value.
@@ -26,11 +25,11 @@ struct AITune {
 
 // One entry in the AIExceptions list, pairing an inclusive travel range with its AI tuning.
 struct AIException {
-    // Inclusive on_lon start. A range crossing the lap boundary also gets a copy starting at zero with onT set to 0.1.
+    // Distance along the racing line where these settings start, including the start point.
     f32 onLon;          // offset 0x0
-    // Inclusive off_lon end. When on_lon exceeds it, the original ends at 10000 and the copy keeps the old end.
+    // Last distance along the line where these settings apply, including the endpoint.
     f32 offLon;         // offset 0x4
-    // Missing settings inherit the general tuning. The copy for a range wrapping to zero changes onT to 0.1.
+    // Missing settings inherit the line defaults. No shipped section needs the split at the lap boundary.
     AITune tune;        // offset 0x8
     // Previous list head. Find uses the first matching range, so later loads take priority over earlier matches.
     AIException* next;  // offset 0x24

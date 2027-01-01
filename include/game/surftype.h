@@ -1,7 +1,6 @@
 #ifndef GAME_SURFTYPE_H
 #define GAME_SURFTYPE_H
-// A ground surface type (surftype.cpp's table, GetSurfType): grip, slip and drag, its sound and effect. carbody
-// reads the first four fields.
+// Tire forces use grip, slip and drag. A grounded wheel also gets a sound number separate from rolling audio.
 #include "game/common.h"
 
 // One of eight surface entries with grip, slip, drag, sound and effect settings. GetSurfType falls back to entry zero.
@@ -16,7 +15,7 @@ struct SurfType {
     s8 sound;       // offset 0xC
     // Surface overrides preserve the table value of zero. No effect code reads this setting.
     u8 effect;      // offset 0xD
-    // Road audio uses the surface index unless remapped. Some tracks give surface 2 the sound of surface 6.
+    // All surfaces start with road2.sfx. A loaded entry uses its own number for rolling audio unless remapped.
     s32 soundType;  // offset 0x10
 };
 

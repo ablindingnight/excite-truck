@@ -1,5 +1,12 @@
-// Global game time: tick bookkeeping with pause/resume, a seconds accessor and an
-// auto-reset before the float conversion loses precision.
+// Times menu animations such as button fades and highlight pulses. The clock reports seconds
+// from the last reset using the most recent window update.
+// Menu drawing setup starts the clock. A regular window resumes it on opening and pauses it on closing.
+// Dialogs leave that choice alone. Both kinds check the clock while open and during a closing fade.
+// On resuming from a pause the game normally counts 16 milliseconds in place of the gap between windows.
+// While HOME is showing, each clock update moves the starting time forward to exclude that interval.
+// If the saved reading exceeds 10000 seconds, the next unpaused update resets the clock before taking
+// a fresh reading. This limits rounding errors as elapsed time grows.
+// Talks to: app, uidraw, widgetwin, widgets, uistyle, uianime, chalpath, evpath, caruimod, keyboard, kernel, homebtn.
 #include "game/common.h"
 #include "game/mathutil.h"
 #include "game/gtime.h"
@@ -17,7 +24,7 @@ s32 gGameTimePrevTick;  // previous tick
 s32 gTimeNow;  // current tick
 u8 gGameTimePaused;   // paused
 
-// Calls ResetGTime when the stored time is more than 10,000,000 milliseconds past the base.
+// Checks the saved reading before updating it. More than 10000 seconds starts a fresh timing period.
 void CheckTimePrecisionReset(void) {
     if (gTimeNow - gTimeBase > 10000000) {
         DebugPrint("gTime: auto-reset, running out of float precision");
@@ -25,20 +32,21 @@ void CheckTimePrecisionReset(void) {
     }
 }
 
-// Converts the cached millisecond difference since the current game time base to seconds.
+// Returns the last recorded time since reset in seconds without reading the Wii clock again.
 f32 GetElapsedSeconds(void) { return (gTimeNow - gTimeBase) / 1000.0f; }
 
-// Sets the time base to the current millisecond reading and calls UpdateGlobalTime.
+// Takes the current time in milliseconds as the new starting point, then tries to refresh the saved reading.
 void ResetGTime(void) {
     gTimeBase = GetMilliseconds();
     UpdateGlobalTime();
 }
 
-// Pauses cached clock updates on leaving a non-dialog window. ResumeGameTime adjusts the base and restarts them.
+// Closing a window other than a dialog freezes updates until a regular window opens.
 void PauseGameTime(void) { gGameTimePaused = 1; }
 
-// Unpauses gTime (RunWindow calls it as a window with sound opens): gTimeBase moves on by the time since the last
-// update less 16 ms, so the elapsed time resumes 16 ms past where it stopped.
+// When opening a regular window after a pause, shifts the starting time by the gap since the last update
+// minus 16 milliseconds, keeping the starting time at least one millisecond after the first system time reading.
+// Refreshes the reading even if the clock was already running.
 void ResumeGameTime(void) {
     lbl_8055BA00 = 0;
     if (gGameTimePaused) {
@@ -50,8 +58,8 @@ void ResumeGameTime(void) {
     UpdateGlobalTime();
 }
 
-// Advances gTime to GetMilliseconds unless paused; while the HOME menu shows, gTimeBase moves with it so the elapsed
-// time holds still. RunWindow's frame loops, ResetGTime and ResumeGameTime call it.
+// Leaves a paused clock alone. Otherwise checks for a reset, then records the current time.
+// While HOME is showing, shifts the starting time by the same interval so elapsed time holds still.
 void UpdateGlobalTime(void) {
     if (!gGameTimePaused) {
         CheckTimePrecisionReset();

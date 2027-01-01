@@ -1,5 +1,11 @@
-// A stripped unit: 21 C-linkage network and race hooks with empty bodies or fixed return values, and its statics.
-// Called by: app, carinfo, escape, gamedo, gameloop, garage, netcar, phystask, springcar, trackmusic, voldash, world.
+// Keeps races local. The game always reports that there is no network session, even in Versus.
+// Opening the pause, Sound or track music menu requests a pause in physics. Restart resets physics
+// on this Wii. Quit ends the race, except in Tutorial where it returns to the lesson list.
+// Race resets restart the physics clock. In normal real-time play the game catches up by at most eight
+// physics steps each time it checks the clock. Network operations at truck setup and during a race do nothing.
+// Unused: no race includes a remote truck. The connection test would always report disconnected.
+// The extra memory reading for events and vehicle selection is always zero.
+// Talks to: app, carinfo, escape, gamedo, gameloop, garage, netcar, phystask, springcar, trackmusic, voldash, world.
 #include "game/common.h"
 
 struct RaceSetup;
@@ -13,65 +19,68 @@ class CarBody;
 // StackAlloc passes this format to GamePanic on overflow. The Wii panic path displays no message.
 extern char gStackAllocOutOfMemoryFormat[] = "StackAlloc(%s:%d)::insufficient memory (max %dK)";
 
-// Provides an empty player and AI car hook between body and controller initialization.
+// Runs but does nothing: adds no setup between initializing the truck body and its driver.
 void SpringCarInit(CarBody*, s32) {}
 
-// Does nothing before the spring car stops and deletes its controller.
+// Runs but does nothing: the game then stops and removes the truck's driver.
 void SpringCarDestroy(CarBody*) {}
 
-// Unused because races create no net cars. Would add no setup after the home transform reset.
+// Unused: no race includes a remote truck. This step would add nothing after resetting its home position and axes.
 void NetCarInit(CarBody*, s32) {}
 
-// Unused because races create no net cars. Would do nothing before packet storage is freed.
+// Unused: no race includes a remote truck. This step would do nothing before the game frees the truck's saved updates.
 void NetCarDestroy(CarBody*) {}
 
-// Provides an empty network startup hook before application resources load.
+// Runs but does nothing: the game starts no network service before loading application resources.
 void NetworkInit(void) {}
 
-// Unused because the front end loops. Would do nothing after application resource cleanup.
+// Unused: the main menu loop keeps running. This would do nothing after application cleanup.
 void NetworkShutdown(void) {}
 
-// Unused client exit request. The escape menu ends the local race without sending anything.
+// Unused: a client exit request would do nothing. Quit acts locally, including the return to lessons in Tutorial.
 void NetworkRequestRaceExit(void) {}
 
-// Unused host restart request. The escape menu restarts physics locally instead of passing 2 here.
+// Unused: a host restart request would do nothing. The pause menu restarts physics locally.
 void NetworkRequestRaceRestart(int) {}
 
 // Supplies zero for the extra reading stored alongside the two heap usage figures.
 int GetHeapMarkExtra(void) { return 0; }
 
-// Provides an empty network reset hook after the per-car physics message history names are cleared.
+// Runs but does nothing: adds no network reset after physics clears the truck message history names.
 void NetworkResetRace(void) {}
 
 // Reports no network session, keeping race controls, menu handling and physics timing on their local paths.
 int IsNetworkSessionActive(void) { return 0; }
 
-// Unused host test that would return false. Both escape menu choices take the no-session branch first.
+// Unused: the host test would always return false. Restart and Quit take the local path first.
 int IsNetworkHost(void) { return 0; }
 
-// Does nothing between initial game mode selection and MemForbidWhenDisabled at race start.
+// Runs but does nothing: adds no network setup after the game selects the initial race controls.
 void NetworkRaceBegin(void) {}
 
-// Provides an empty network end hook before the race camera choices are saved.
+// Runs but does nothing: adds no network cleanup before the game saves the race camera choices.
 void NetworkRaceEnd(void) {}
 
-// Unused because no remote car is entered. Would report disconnected when testing whether the car is driven.
+// Unused: no remote truck enters a race. The connection test would always report disconnected.
 int IsRemoteCarConnected(int) { return 0; }
 
-// Provides an empty network hook before green flag processing, even on paused ticks.
+// Runs but does nothing: adds no network work before the green light check, even on paused ticks.
 void NetworkPhysicsPreStep(void) {}
 
-// Does nothing after lap crossing processing, even when the physics frame will not advance.
+// Runs but does nothing: adds no network work after the lap crossing check, even on paused ticks.
 void NetworkPhysicsPostStep(void) {}
 
-// Leaves the race setup unchanged after track objects are initialized and before heightfield startup.
+// Runs but does nothing: leaves race setup unchanged between track object setup and ground setup.
 void OnWorldBegin(RaceSetup*) {}
 
-// Does nothing between freeing race AI data and releasing the fabric managers.
+// Runs but does nothing: adds no cleanup between releasing the race AI and the fabric managers.
 void OnWorldEnd(void) {}
 
-// Unused draw hook in game mode 17. It has no drawing commands.
+// Unused: the game never selects this drawing option. It would draw nothing.
 void Stub16ModeDraw(void) {}
 
-// Unused without net cars. A linked car with first cleared would dereference this null result to copy the blend.
+// Unused: the game would supply no settings for blending a remote truck's predicted and received positions.
+// Only a prediction on the first update that applies received controls after setup, or after waiting for the
+// connection, would use fixed settings. Every later prediction would try to copy the missing settings,
+// even when that first update skipped prediction.
 Blend* GetNetCarBlend(void) { return 0; }

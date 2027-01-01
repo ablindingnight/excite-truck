@@ -1,7 +1,13 @@
-// AI push/pass tuning: default tuning from the event's "ai" values and per-track
-// "exception" ranges (on_lon..off_lon) that override it; ranges that wrap past the lap end are split in
-// two.
-// Keys include pushpass_factor and moveout_factor. Talks to: aidriver (event "ai" values).
+// Gives computer drivers different steering and passing settings along a racing line.
+// Track sections can change how far ahead a driver aims, how far the truck wanders sideways and
+// when a nearby computer driver may ease off the throttle to make room.
+// The truck's distance along the line selects a section. Both ends count. If sections overlap,
+// the last matching section in the file wins. Outside those sections the driver uses the line defaults.
+// The first transition starts with the line defaults. Later changes blend from the previous
+// target settings over three seconds, even if the truck had not yet reached those settings.
+// Resetting the driver restores the defaults. The game frees the sections when it no longer needs the line.
+// Unused: no US section crosses the lap boundary. Such a section would be split in two.
+// Talks to: lineinfo, aidriver, aicar.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -15,8 +21,12 @@
 
 
 
-// Default tuning: pushpass_factor, moveout_factor, push_sensitivity and checks from the AI tunables (default 1.0,
-// 1.0, 1.0 and 10.0), lookahead and landing 1.0, onT 3.0.
+// The US events leave the passing, sideways movement, push sensitivity and lookahead multipliers at one.
+// The crowding test counts this truck and up to one on each side. That cannot exceed the default limit of ten.
+// If the count exceeds a section's lower limit, the bend direction decides which side to check for a computer
+// driver. That driver briefly cuts the throttle if its own target speed minus its own speed is below a limit.
+// That limit is 30 mph if that driver's own crowding limit is under two trucks, otherwise 10 mph.
+// The transition takes three seconds. The landing multiplier starts at one and has no effect on driving.
 AIExceptions::AIExceptions(void) {
     tune.passout = GetAiTunable("pushpass_factor", 1.0f);
     tune.moveout = GetAiTunable("moveout_factor", 1.0f);
@@ -28,8 +38,9 @@ AIExceptions::AIExceptions(void) {
     list = 0;
 }
 
-// Reads each "exception" child: a range on_lon to off_lon plus its own tuning (each tuning key defaults to the
-// general tuning). If on_lon is above off_lon the range is split: on_lon to 10000, and 0 to off_lon with onT 0.1.
+// Reads the sections for this line, keeping the line defaults for any missing settings.
+// Unused: a start distance greater than the end distance would split the range at the lap boundary.
+// The first part would end at 10000 metres. The part from zero to the end would blend in over 0.1 seconds.
 void AIExceptions::Load(ValueNode* node) {
     if (node) {
         ValueNode* c;
@@ -71,7 +82,7 @@ AIExceptions::~AIExceptions(void) {
     }
 }
 
-// The tuning of the latest added exception whose range holds lon (both ends included), else the default tuning.
+// Returns the last matching section's settings, including both endpoints, or the line defaults if none match.
 AITune* AIExceptions::Find(f32 lon) {
     for (AIException* e = list; e; e = e->next) {
         bool in = lon >= e->onLon && lon <= e->offLon;

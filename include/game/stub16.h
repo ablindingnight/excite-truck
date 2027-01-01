@@ -1,7 +1,6 @@
 #ifndef GAME_STUB16_H
 #define GAME_STUB16_H
-// Network, car and race hooks in stub16.cpp.
-// These functions do nothing or return zero or a null pointer.
+// Local race controls and empty network operations. No remote trucks join a race.
 
 struct RaceSetup;
 
