@@ -241,7 +241,9 @@ f32 GetLapDistanceFalloff(f32 a, f32 lap, f32 b, f32 radius) {
     return Ease(x);
 }
 
-// Returns the straight-line distance in x and y from this point to its next point.
+// Unused: no racing line in the US game has the extra record that requests a sideways shift.
+// After a shift, this would return the straight-line distance to the next point as seen from above,
+// using the line's x and y coordinates (world x and z).
 static inline f32 NextDist(const IdealPoint* point) {
     V2C d(point->pos.x - point->next->pos.x, point->pos.y - point->next->pos.y);
     return sqrt(Len2(d.x, d.y));

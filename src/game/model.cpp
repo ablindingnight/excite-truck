@@ -294,8 +294,11 @@ void DrawTexPriorityBin(int pri) {
 // Passes the primitive pointer through unchanged for the surface size lookup.
 MPrim* fn_802C57B0(MPrim* prim) { return prim; }
 
-// Queues each queued-type surface of the element on the texture node of this instance and notes the draw size for the
-// texture.
+// Skip separate environment-map layers and unknown material types. For each remaining surface, queue
+// the model part under the texture this instance uses, unless all 2,048 draw entries are taken.
+// Even when the queue is full, the texture cache tracks the smallest estimated pixel footprint for that
+// texture this frame. This requires caching to be on, a valid texture and a highest-detail level set
+// aside for streaming.
 static inline void QueueElemSurfs(MElem* elem, int inst, u32 light_set, u32 bone_command, u8 cl, f32 dist) {
     MSurfList* sl = elem->list;
     for (int j = 0; j < sl->n; j++) {

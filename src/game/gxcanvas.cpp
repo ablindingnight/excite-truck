@@ -562,7 +562,8 @@ void CopyCanvas16To32(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
     }
 }
 
-// Packs the top five bits of each RGB channel into RGB555 and discards alpha.
+// Unused: no menu creates the control that copies a canvas into another image. To copy a 32-bit pixel
+// to RGB555, this would keep the top five bits each of red, green and blue and discard the opacity.
 static inline u16 ConvertArgb8888ToRgb555(u32 pixel) {
     return gxPack555((pixel >> 16) & 0xFF, (pixel >> 8) & 0xFF, pixel & 0xFF);
 }

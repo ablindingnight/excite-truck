@@ -854,8 +854,10 @@ int CompareCarQualities(const void* pa, const void* pb) {
     return a > b;
 }
 
-// Sets state.qual for ResetDeity's start order: the car's def.qualTime unless near zero, else GetAiQualifyValue for a
-// computer car, else -1.
+// For the starting ranks, estimate each computer truck's qualifying time from its racing line and skill,
+// with a small random variation. Other trucks get -1, which the ranking treats as no qualifying time.
+// Unused: a preset time outside the near-zero range would replace the result after that calculation.
+// Race setup gives every truck a preset of zero.
 inline void DeityCar::SetQual(void) {
     f32 v = -1.0f;
     if (car->def.type == kCarComputer) {

@@ -129,9 +129,11 @@ void EndGlareTev(void) {
     ApplyGxBlendMode();
 }
 
-// Two stages with an indirect lookup: a normal-generated coordinate reads an indirect map (map 5) that offsets
-// the lookup into the env map (map 6). The ambient map (map 7) gives stage 0 its alpha only; its color is the channel
-// color (COLOR0A0) times TEV register 2 (C2, which gx loads from gBoneWords[1]).
+// Two stages draw the reflection. The surface normal selects a point in map 5, which shifts where
+// stage 1 samples the environment map (6). Stage 0 multiplies the rasterized color (COLOR0A0) by the
+// color in TEV register 2, updated from the first color sent with the model's bone data. Stage 0 takes
+// its alpha from the red channel of the ambient map (7). Stage 1 uses the environment map's alpha to
+// blend in the reflection and keeps the alpha from stage 0.
 void SetupEnvIndirectTev(void) {
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX3x4, GX_TG_NRM, GX_TEXMTX4, GX_TRUE, GX_PTTEXMTX4);
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX1, GX_FALSE, GX_PTIDENTITY);
