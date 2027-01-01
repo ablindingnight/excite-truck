@@ -1,8 +1,10 @@
 // PreloadRace queues three built-in songs. Each physics tick, even paused, UpdateMusicState checks for
 // loaded sets, creates their sounds and chooses which to loop. Front-end music lives in musicplr.cpp.
-// 1. Excite Race, Challenge and Versus wait at the tips screen. The pre-race song can start once the
-//    loading picture fades away. Once the world fade clears, pressing 2 on the first Wii Remote restarts
-//    physics and resets the song choice for racing. Tutorial, Retry and Restart skip the tips wait.
+// 1. Excite Race, Challenge and Versus wait for the player to continue. Excite Race shows race goals,
+//    Challenge shows tips and Versus shows neither panel. The pre-race song can start once the loading
+//    picture fades away. At the continue prompt, once the course has faded in, pressing 2 on the first
+//    Wii Remote restarts race physics and resets the song choice for racing. Tutorial, Retry and Restart
+//    skip this wait.
 // 2. At a normal finish the first tick requests the goal-line sound, stops the track song and holds
 //    back the post-race song. Later ticks before four seconds select the track song again. Its volume
 //    falls to zero over the first second after the finish. At four seconds the post-race song takes over.

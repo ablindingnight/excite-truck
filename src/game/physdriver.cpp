@@ -1,18 +1,18 @@
-// Physics drivers: each local player's Wii Remote, read once a physics tick (1/59.94 s) into the truck's controls; AI
-// trucks don't use them (aidriver.cpp). playcar's replay Recorder makes one PhysDriver per local player (slot 0, and 1
-// in Versus; slot i reads remote channel i, league.cpp) and reads it later in the same tick. physics.cpp clears them at
-// race start and deletes them at race end; retries and replays keep them. No mode tests here; replays drive from the
-// recording. Bindings: controls.cpp's "NES Grip" set (remote held sideways), reset at boot, never changed in play.
-// Steer: turn the remote (KPAD acc.z; "turn right = steer right", measured), -1 left to +1 right, none under 0.064 g,
-// full from 0.46 g (worked out at steerDead, physdriver.h). Throttle: the remote's 2 (binding "Button 1"), 0 to 1 in 12
-// ticks, back in 8. Brake: its 1 ("Button 2"), full in 4 ticks, off in 5. Boost ("horn": any +Control Pad direction):
-// off for 39 ticks after a pause or a race reset (start, restart, replay). Help (respawn): A. Pitch: rjoy's tilt angle,
-// no dead zone, negative = nose up ("tip the far end back", measured). Rumble: one tick late, the remote gets 0.4 x
-// playcar's first SetRumbleC value (push, stall); sets A and B go to empty stubs. Paused ticks only stop it.
-// Dead in the US game: PhysDriverUpdate's body (flag set before any race frame); the digital steering, analog pedal,
-// curve, smoothing, game_pad and has_pedals paths (axis and button bindings, Wii Remote flag always 1, options never
-// set); every unbound control (second inputs, clutch, e-brake, reverse, gears, look, look back, mirror, roll, airlift,
-// car and race info); 5 of the 6 ff_ values; the tilt history (never read); the button events' effects (Buttons).
+// Reads each local player's sideways Wii Remote once per running physics tick (1/59.94 s). AI trucks use aidriver.
+// Each player has a driver (channel 0, plus 1 in Versus). While recording, the replay recorder copies the controls
+// later in the tick. Replays use recorded controls. Race setup clears the driver list and race cleanup deletes
+// the drivers. Retries and replays keep them. All race types use the sideways NES Grip controls set at startup.
+// Turning the remote steers, from -1 left to +1 right: turn right to steer right. A turn reading under 0.064 g
+// gives no steering, and full lock starts at about 0.461 g. The 2 Button (Button 1 in the bindings) raises throttle
+// to full in 12 ticks. It drops to zero in 8. The 1 Button (Button 2) brakes fully in 4 ticks and releases in 5.
+// Any +Control Pad direction requests boost. Live input ignores boost for 39 ticks after pause or race reset,
+// including starts, restarts and replay resets. Press A to respawn when stuck, except in Gate or Crush or with the
+// challenge list open. Pitch follows tilt without a dead zone. Tip the far end back for negative pitch, nose up.
+// While recording with the challenge list closed and no damage, rumble is 0.4 times the strength set for the last
+// tick's jolts and nose-up air stalls, within motor limits. Pause stops it. Of six force settings only gain counts.
+// Unused: input setup disables the extra frame update. Fixed bindings and settings skip digital steering,
+// analog pedals, curves, smoothing and game pad options. Secondary controls, clutch, handbrake, reverse, gears,
+// look, mirror, roll, airlift and info are unbound. Tilt history, button events and rumble A and B have no effect.
 // Talks to: playcar, rjoy, joy, inputbind, options, controls, league, phystask, physics, cammgr.
 #include "game/cammgr.h"
 #include "game/mem.h"

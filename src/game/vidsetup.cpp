@@ -4,7 +4,7 @@
 // After queuing a race, replay or menu picture, the game checks the HOME Menu and runs background work.
 // Turning fog off keeps the chosen distances and strength for when fog returns. At startup the game
 // enables fog at zero strength, so none is visible. Each view has its own glare strength.
-// Runs but does nothing: the jump camera asks for a change in glare, but the request leaves glare unchanged.
+// Unused: no event names a jump camera file, so the camera never asks for a glare change. A request would do nothing.
 // Talks to: vidmode, gx, mrender, texture, glare, sysupdate, bg.
 #include "game/prof.h"
 #include "game/joint.h"

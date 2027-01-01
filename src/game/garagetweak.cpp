@@ -1,6 +1,8 @@
-// Race setup loads garage.val and starts a timer in Excite Race, Challenge, Versus and Tutorial. Cleanup frees it.
-// Unused: the in-race tuning page (screen mode 20). No SetGameMode call selects it. The edit cycle needs row 4
-// of the volume menu, which wraps through rows 0 to 2. The truck and paint picker is in garage.cpp.
+// Race setup loads the tuning page layout from garage.val and records the time for dimming the text.
+// Cleanup frees the layout. The truck and paint picker is in garage.cpp.
+// Unused: the game never opens the in-race tuning page (screen mode 20). Switching editing screens would
+// require row 4 of the volume menu. The selection cycles through rows 0 to 2 and skips the SD music row
+// when there are no MP3 tracks.
 // The page would round player one's truck settings to their step sizes on collection and keep those as defaults.
 // Up/Down would select a row. Left/Right would step a value, copy left wheel settings to the right and apply them.
 // RESTORE DEFAULTS would apply the stored values without that copy. After five seconds idle the text would dim.

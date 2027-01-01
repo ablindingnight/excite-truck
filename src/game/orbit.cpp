@@ -6,11 +6,12 @@
 //    Ease its speed toward a value based on the error. A truck near top catch-up speed and far behind
 //    player 1 can get an extra boost.
 // 3. Too far ahead of target, a truck can change how it avoids obstacles and eventually weave. Far behind
-//    it, a truck stops colliding with things. Even near target, trucks with roles normally clear engine
-//    heat when turbo is allowed and skip extra gravity in the air.
-// 4. When player 1 has 640 track units left, the current adjusted gaps become the targets; actual gaps still
-//    change. Roles are released when player 1 stops racing. If under 45 seconds remain and player 1 could
-//    not finish even at 200 mph, gaps stop updating and speeds return to normal until reset.
+//    target, its body stops hitting other trucks and objects. Even near target, trucks with roles normally
+//    clear engine heat when turbo is allowed and skip extra gravity in the air.
+// 4. While updates run, targets lock to current gaps when player 1 has less than 640 metres left. Gaps are
+//    measured until player 1 stops racing and roles are released. With a player unfinished and under 45 seconds
+//    on the running clock, if player 1 cannot finish at 200 mph, updates, speed changes and step 3's effects stop
+//    until reset. A truck last measured far behind still gets a push over 100 mph if off pace and nearly straight.
 // Unused: parking and forced line changes both require a lead over target above 99999.
 // Talks to: aidriver, aicar, phystask, betarace, difficulty, ilresmgr.
 #include "game/orbit.h"
