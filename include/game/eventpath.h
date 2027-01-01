@@ -5,7 +5,7 @@
 #include "game/common.h"
 #include "game/gtime.h"
 
-// Contest/bracket interfaces of career and challenge paths: pathcareer.h implements them; evpath, chalpath, carpick
+// Contest/bracket interfaces of career and challenge paths: pathcareer.h implements them; evpath, chalpath, times
 // read them.
 // passed = meets its grade; open (the game's "unlocked") = may be played.
 class IContest {

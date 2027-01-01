@@ -1,6 +1,6 @@
 // Records screens (current profile). Records menu (records.lyt): the main menu's Records (popwarn.cpp; off until the
 // one mandatory tutorial, Basics 1, is passed): Achievements = trophy cabinet (achview.cpp), Tricks = Best Stunts
-// (frname.cpp), Times = Best Times (carpick.cpp). Event records box (ep_records.lyt): A (key PageUp, the "Records"
+// (frname.cpp), Times = Best Times (times.cpp). Event records box (ep_records.lyt): A (key PageUp, the "Records"
 // prompt) on the career event screen (evpath.cpp; tiers Excite, Super Excite, Mirror) or while picking a challenge on
 // the Challenge map (chalpath.cpp). Its 5 rows (stats.cpp), best first (score, then the better time): score, grade,
 // time, truck icon ("-" if empty; a row keeps a driver name, never shown), under "track - event" and the event's best
@@ -13,13 +13,13 @@
 //    (VehicleColor): trim, set by the career garage and Versus player 1 (mroll.cpp); body, by the Challenge garage.
 //    Icon (recordicon.h): truck, trim paint, frame picture 0/1 = _E switch. So a career row matches its race (but
 //    Mammoth_E, its own entry: frame 0); a Challenge row (plain truck, body paint) has trim and the career frame.
-// Talks to: achview, frname, carpick, stats, eve, race, caricontable, driver, grades, locale, uidraw.
+// Talks to: achview, frname, times, stats, eve, race, caricontable, driver, grades, locale, uidraw.
 #include "game/mem.h"
 #include "game/widgetwin.h"
 #include "game/stats.h"
 #include "game/achview.h"
 #include "game/frname.h"
-#include "game/carpick.h"
+#include "game/times.h"
 
 struct HighScore;
 #include <string.h>

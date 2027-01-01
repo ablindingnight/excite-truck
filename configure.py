@@ -1228,7 +1228,7 @@ config.libs.append(
             Object(Matching, "game/achview.cpp"),
             Object(Matching, "game/recscreen.cpp"),
             Object(Matching, "game/frname.cpp"),
-            Object(Matching, "game/carpick.cpp"),
+            Object(Matching, "game/times.cpp"),
             Object(Matching, "game/chalpath.cpp"),
             Object(Matching, "game/contmenu.cpp"),
             Object(Matching, "game/credits.cpp"),

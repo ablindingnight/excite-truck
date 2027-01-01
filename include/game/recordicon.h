@@ -1,7 +1,7 @@
 #ifndef GAME_RECORDICON_H
 #define GAME_RECORDICON_H
 // The truck icon of a record row, a layout Custom control: Best Stunts (frname.cpp) and an event's records box
-// (recscreen.cpp). The Best Times screen has its own (carpick.cpp CarIconWidget).
+// (recscreen.cpp). The Best Times screen has its own (times.cpp CarIconWidget).
 #include "game/common.h"
 #include "game/caricontable.h"
 #include "game/gart.h"

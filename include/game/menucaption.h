@@ -1,7 +1,7 @@
 #ifndef GAME_MENUCAPTION_H
 #define GAME_MENUCAPTION_H
 // Header-only inline CaptionItem helper that builds a type-3 menu text/caption row for a MenuDesc table.
-// Used by 18 menu screen units (achview, carpick, chalpath, evpath, garage, mcdialog, etc.).
+// Used by 18 menu screen units (achview, times, chalpath, evpath, garage, mcdialog, etc.).
 
 #include "game/menu.h"
 

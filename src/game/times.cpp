@@ -36,7 +36,7 @@
 #include "game/menustate.h"
 #include "game/evemode.h"
 #include "game/eventpath.h"
-#include "game/carpick.h"
+#include "game/times.h"
 
 
 // One cup name in the header.
@@ -98,9 +98,9 @@ public:
     gArtSet* art;         // offset 0x2C: "caricona.art", the frame
 };
 
-struct CarPickScreen {
-    CarPickScreen(void);
-    ~CarPickScreen(void);
+struct TimesScreen {
+    TimesScreen(void);
+    ~TimesScreen(void);
 
     // The path whose cups and events are listed: lists[2], Mirror (tier 0's path has no Diamond).
     IPath* all;       // offset 0x0
@@ -119,13 +119,13 @@ struct CarPickScreen {
 };
 }  // namespace
 
-CarPickScreen* gCarPickScreen;
+TimesScreen* gTimesScreen;
 
 // Returns 1 when some career list has cup i open or ungated (gated: it needs a minimum tier; only Diamond), else 0.
 static inline int AnyShown(int i) {
     for (int j = 0; j < 3; j++) {
-        if (i < gCarPickScreen->lists[j]->Count()) {
-            IBracket* cup = gCarPickScreen->lists[j]->Get(i);
+        if (i < gTimesScreen->lists[j]->Count()) {
+            IBracket* cup = gTimesScreen->lists[j]->Get(i);
             if (cup->Open() || !cup->Gated()) {
                 return 1;
             }
@@ -137,8 +137,8 @@ static inline int AnyShown(int i) {
 // Returns 1 when one of the three career lists has cup i open, else 0.
 static inline int AnyOpen(int i) {
     for (int j = 0; j < 3; j++) {
-        if (i < gCarPickScreen->lists[j]->Count()) {
-            if (gCarPickScreen->lists[j]->Get(i)->Open()) {
+        if (i < gTimesScreen->lists[j]->Count()) {
+            if (gTimesScreen->lists[j]->Get(i)->Open()) {
                 return 1;
             }
         }
@@ -168,7 +168,7 @@ inline void CarIconWidget::SetChoice(StatChoice choice) {
 
 // Refills the screen for the cup shown: the cup names and states and, when the cup is open on any tier, per event its
 // track, course and best time of tiers 0-2 (a tie goes to the higher tier) with the truck and paint it was set with.
-inline void FillTimeRecordRows(CarPickScreen* s) {
+inline void FillTimeRecordRows(TimesScreen* s) {
     memset(s->names, 0, sizeof(s->names));
     memset(s->rows, 0, sizeof(s->rows));
     for (int i = 0; i < MinI(s->all->Count(), 6); i++) {
@@ -231,7 +231,7 @@ inline void FillTimeRecordRows(CarPickScreen* s) {
 // Shows each row's time in its tier's colour: times.lyt has three #event_time_<k+1>, the same but for colour (green,
 // red, light blue), in groups k + 1, k + 11 and k + 21 for tiers 0, 1 and 2. A row with no time uses tier 0's.
 static inline void HighlightBest(void) {
-    CarPickScreen* t = gCarPickScreen;
+    TimesScreen* t = gTimesScreen;
     for (int k = 0; k < 5; k++) {
         for (int j = 0; j < 3; j++) {
             if (j == t->rows[k].best) {
@@ -248,7 +248,7 @@ static inline void HighlightBest(void) {
 // (Diamond's cup_select_5), and Diamond is gated on tiers 1-2 and absent on tier 0, so Diamond's name, icon and
 // picture all show only once it is open; the other cups' pictures and names always show. Then colours the times.
 static inline void HideUnavailableCups(void) {
-    for (int i = 0; i < gCarPickScreen->all->Count(); i++) {
+    for (int i = 0; i < gTimesScreen->all->Count(); i++) {
         if (!AnyShown(i)) {
             UIHideGroup(i + 0x10);
         }
@@ -261,9 +261,9 @@ static inline void HideUnavailableCups(void) {
 
 // "Previous cup" on the records screen.
 static inline int SelectPreviousRecordsCup(int) {
-    if (gCarPickScreen->cur > 0) {
-        gCarPickScreen->cur--;
-        FillTimeRecordRows(gCarPickScreen);
+    if (gTimesScreen->cur > 0) {
+        gTimesScreen->cur--;
+        FillTimeRecordRows(gTimesScreen);
         HighlightBest();
     }
     return 0;
@@ -271,9 +271,9 @@ static inline int SelectPreviousRecordsCup(int) {
 
 // "Next cup" on the records screen: moves to the next cup any list has unlocked.
 static inline int SelectNextRecordsCup(int) {
-    if (AnyOpen(gCarPickScreen->cur + 1)) {
-        gCarPickScreen->cur++;
-        FillTimeRecordRows(gCarPickScreen);
+    if (AnyOpen(gTimesScreen->cur + 1)) {
+        gTimesScreen->cur++;
+        FillTimeRecordRows(gTimesScreen);
         HighlightBest();
     }
     return 0;
@@ -285,9 +285,9 @@ inline CarIconTable* LoadCarIconTable(void) { return CarIconTable::Acquire(); }
 // The records screen ("times.lyt"): the best time of each event, one cup at a time, browsed with left/right.
 // The screen registers itself, gets the career lists and the icon table, makes the six car icons and fills in
 // the rows of the first cup (Bronze); its destructor gives them back.
-inline CarPickScreen::CarPickScreen(void) {
+inline TimesScreen::TimesScreen(void) {
     int i;
-    gCarPickScreen = this;
+    gTimesScreen = this;
     for (i = 0; i < 3; i++) {
         lists[i] = GetCareerPath(i);
     }
@@ -303,8 +303,8 @@ inline CarPickScreen::CarPickScreen(void) {
 }
 
 // Unregisters the screen, deletes its six icon widgets and drops a gCarIcons reference, deleting the table at zero.
-inline CarPickScreen::~CarPickScreen(void) {
-    gCarPickScreen = 0;
+inline TimesScreen::~TimesScreen(void) {
+    gTimesScreen = 0;
     for (int k = 0; k < 6; k++) {
         delete icons[k];
     }
@@ -322,7 +322,7 @@ void RunTimeRecordsScreen(void) {
         UnloadEves();
         LoadModeEves(kEveCareer);
     }
-    CarPickScreen screen;
+    TimesScreen screen;
     MenuItem items[] = {
         MenuItem(HideUnavailableCups),
         CaptionItem("#cup_name_1", screen.names[0].name, 0),

@@ -1,14 +1,14 @@
 #ifndef GAME_STATISTIC_H
 #define GAME_STATISTIC_H
 
-// Tracked career/race statistic wrapper class (stats.cpp; used by awards, carpick, evpath, mstats, recscreen).
+// Tracked career/race statistic wrapper class (stats.cpp; used by awards, times, evpath, mstats, recscreen).
 #include "game/common.h"
 #include "game/vehchoice.h"
 
 class StatEntry;  // stats.cpp
 
 // A tracked statistic (stats.cpp): one identity/type/event/difficulty record with a default and a committed value; Real
-// and Int variants. awards, carpick, evpath, frname, mstats and recscreen use it.
+// and Int variants. awards, times, evpath, frname, mstats and recscreen use it.
 class Statistic {
 public:
     Statistic(int identity, u32 type, s32 event, int difficulty);

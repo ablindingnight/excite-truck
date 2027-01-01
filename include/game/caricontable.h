@@ -1,7 +1,7 @@
 #ifndef GAME_CARICONTABLE_H
 #define GAME_CARICONTABLE_H
 // The car icon table (caricons.val): two icons per "Car" entry, plain and "_e", each with a texture, overlay
-// texture, and UV rectangle. Shared (ref-counted) by garage, carpick, frname, and recscreen.
+// texture, and UV rectangle. Shared (ref-counted) by garage, times, frname, and recscreen.
 // Field names follow the .val keys.
 #include "game/mem.h"
 #include <string.h>
