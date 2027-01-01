@@ -6,9 +6,11 @@
 // Successful LocString lookups stay cached until the language version changes.
 // The active units start with the imperial settings and take overrides from units.val. Distances in the
 // stats display use 3.279 feet per metre with two decimal places. The decimal separator stays a period.
-// FormatRaceTime drops leading zero hours and minutes and truncates to tenths. FormatTime can also show
-// hundredths. It writes digit font commands for the clock or the localized empty time for the missing value.
-// Place suffixes follow the last digit except that places 10 through 19 share the tenth-place suffix.
+// The race time formatter drops leading zero hours and minutes and truncates to tenths. The shared clock
+// formatter shows whole seconds or tenths in digit-font characters, with a dash for a missing time.
+// English supplies place endings for first through sixth (st, nd, rd, th, th, th), chosen by the last digit.
+// Unused: the clock formatter could add hundredths. Places 10 through 19 would all request the missing
+// tenth-place ending and get "???".
 // Talks to: app, res, valtable, locstring.h, stats, racing, betarace, tutorial, times, rmemcard.
 #include <stdlib.h>
 #include <string.h>

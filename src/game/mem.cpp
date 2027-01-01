@@ -8,7 +8,8 @@
 // Free checks the kind, both header markers, the end marker and any padding up to that marker.
 // A mismatch or a second free is fatal. A freed block below a live one still counts as used.
 // The heap reclaims consecutive freed blocks from the top. It never fills holes farther down.
-// Retry, Restart and replay keep the heaps. Kernel shutdown requires both to be empty.
+// Retry, Restart and replay keep both heaps. Kernel shutdown would require both to be empty,
+// but the normal front-end loop never returns to that shutdown.
 // Unused: the LightStack allocator and the stripped MemVerifyAll helper. The startup debug marker does nothing.
 // Talks to: kernel, memarena, prof, gameloop, res, gx, texture, spu.
 #include "game/prof.h"

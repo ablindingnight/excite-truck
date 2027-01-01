@@ -1,19 +1,19 @@
-// Excite Race's career menu for one tier (0 Excite, 1 Super Excite, 2 Mirror; not Challenge, Versus or Tutorial):
-// cup and event screens and reward boxes. It decides no unlock: after a race pathcareer.cpp compares the tier before
-// and after (eventpath.cpp: an event's best is its top high-score row) into a CareerResult (eventpath.h). Words:
-// path = tier, bracket = cup (ep_career.val), contest = event; passed = best grade B or better, done = grade S.
-// 1. Cup screen: Bronze (4 events), Silver, Gold, Platinum (5 each), on tiers 1-2 also Diamond (1 event, "gated":
-//    minimum_difficulty medium, which is tier 1). Left/Right move along the row, Down/Up to and from Diamond. A cup
-//    opens once the one before it is passed (the first always is).
-// 2. Event screen: each event's best/pass score and grade; kKeyPageUp shows its records. Picking one runs the truck
-//    picker and the race (pathcareer.cpp), which shows any trucks the race unlocked and reopens this screen.
-// 3. A better best counts up from the old one (30 points/s; Enter skips). Then, in order, a box per newly[] set: [2]
-//    its cup passed, "You can now play in the Silver Cup!" (last cup: passed, or completed at S); [5] all the tier's
-//    events at S, "You have unlocked Super Excite!" (Mirror on 1; on Mirror "completed Mirror with an S", then [6] the
-//    Mammoth_E truck); credits for [4] on tier 1 or [5] on Mirror; [4] all cups passed, tier 0 or 1, no [5]: the next
-//    tier's rule (all at S). After [5], the tier menu; after [2] without [5], the cup screen and any next cup's unlock.
-// Dead (flag never set, or no caller): ShowUnlockableMessage, showUnlock's challenge box, the Tap* keys, IsUnlockAll,
-// gAchievementDemo. Talks to: pathcareer, eventpath, unlocks, credits, recscreen, uiobjs, locale, difficulty.
+// Excite Race cup and event menus show progress and rewards for one tier. After a race, the game compares
+// the old and new results. The top record for each event counts. B or better passes it and S completes it.
+// Bronze has four events. Silver, Gold and Platinum have five each. Super Excite and Mirror also have the
+// one-event Diamond Cup. Left and Right move along the row. Down goes to Diamond and Up returns to the row.
+// Bronze starts open. Pass every event in a cup to open the next one.
+// The event list shows best and passing scores and the best grade. Press A for records. Select an event to pick a truck
+// and race. The game shows newly earned trucks before returning to the list. A higher best counts up from the
+// old score at 30 points per second. Press 2 to finish counting.
+// First passing a cup announces the next cup or, on the last cup, a pass or an all-S finish.
+// Getting S in every event unlocks Super Excite, then Mirror. Doing it in Mirror announces completion and
+// awards Crazy Monster Truck. Credits follow the first pass of Super Excite or the first all-S finish in Mirror.
+// An all-S finish returns to tier selection. Otherwise, first passing Excite or Super Excite explains the
+// all-S requirement. Without a new all-S tier, passing a cup for the first time returns to the cup menu and
+// shows the next cup opening if there is one. Unused: unlock pop-ups during the count, a challenge box after it,
+// hidden button sequences, the override that opens every cup and the achievement demo.
+// Talks to: pathcareer, eventpath, unlocks, credits, recscreen, uiobjs, locale, difficulty.
 #include "game/credits.h"
 #include "game/uiapi.h"
 #include "game/keybd.h"

@@ -2,18 +2,18 @@
 // steps them in ticks of 1/59.94 s (16683 us). Each frame UpdateWorld calls physics.cpp PhysicsGetStatePacked:
 // PhysicsUpdate (it runs RunPhysicsTicks) until gPhysicsFrame moves on (once if paused or in slow motion), then
 // PackPhysicsState. Ticks: in real time those the clock is behind (0 to 8 a call, so 1 to 8 a frame; 9 or more behind,
-// 142 ms, runs 8, drops the rest); in slow motion (1/3 speed, a tick every 3rd frame; in play only the crash orbit, a
-// camera circling a crash: one view, so not Versus; no replay); paused (HOME, escape, volume and music menus, popups,
-// RestartPhysics fade-outs, replay pause; not the race-end fade: its resume wins), 1 a frame.
+// 142 ms, runs 8, drops the rest). Only the camera circling a crash slows play to 1/3 speed (one view, no replay).
+// The first slow frame starts with a tick. Each slow frame adds its time (at most 50 ms) toward the 50.049 ms ticks,
+// keeping the rest. Paused frames run one tick (HOME, menus, popups, restart, replay pause). Race-end fade runs on.
 // A tick (UpdatePhysicsTick) always runs fade, pause request, damage slots, held effects, music, popup pause and height
 // deforms; unpaused also green flag, terrain morphs, race rules (UpdateArenaMaster), AI, players' input, collisions,
 // car bodies and active objects, weather, lap crossings, gPhysicsFrame + 1. Paused, the green flag and lap checks
 // are skipped and UpdatePhysDrivers only stops rumble. Packet: time, serial (up at each reset and post-race: the world
 // resets), each view's car, camera and button event, object poses, standings (deity = race controller), damage, terrain
 // morphs, msgs (AppendPhysMsg: last tick only), events (AppendPhysEvent: since the last packet). Views: one per player,
-// 1 in replays and loading tips. Unused in the US game (never set or called): fast forward, script fast forward and
-// movie, screenshot (debug replay, keyboard), debug 0x600, profiling, packet playback, network, freeze, controller
-// swap, car setups, history, test morph. Talks to: physics, physdriver, aidriver, carbody, deity, cammgr, world.
+// 1 in replays and loading tips. A - Button press queued from a race could open debug replay (1 tick a frame). Unused:
+// fast forward, movies, screenshots, triple ticks, profiling, packet playback, network, freeze, controller swaps, car
+// setups, history, morph test. Talks to: physics, physdriver, aidriver, carbody, deity, cammgr, world.
 #include "game/round.h"
 #include <stddef.h>
 #include "game/prof.h"
