@@ -1,7 +1,12 @@
-// Weather: fog, precipitation and lightning settings from the track's
-// "weather" table, the lightning flash state machine, and rain/thunder sounds.
-// Updated in the physics tick (phystask calls UpdateWeatherEffects).
-// Talks to: phystask, trkefx, sound, random.
+// Track weather: rain, snow, fog, night and lightning. GetWeatherDef caches the settings from the first
+// weather node trkefx.cpp finds, or keeps the defaults without one. precip.cpp draws the weather.
+// Rain enables lightning by default and loads the rain and thunder sounds. Each unpaused physics tick requests
+// the rain loop if loaded and steps enabled lightning. A strike is a flash with either a bolt at a random angle
+// or thunder 0.5 to 1.5 seconds later. SetPlayerLightning copies the same result to all views.
+// A scripted lightning action (actseq.cpp) asks for a bolt strike. The request waits for an enabled lightning
+// update, even across a reset. ResetLightning clears brightness and the pending thunder time and returns to idle
+// or off. Physics shutdown frees the sounds and marks the settings for a fresh lookup.
+// Talks to: physics, phystask, trkefx, actseq, precip, sound, random.
 #include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
@@ -73,11 +78,11 @@ void InitializeWeatherSettings(void) {
     gWeatherLoaded = 1;
 }
 
-// A roll of 300 that comes up 0 while idle (state 1), or a forced strike in any state, starts a strike: state 2 (a
-// flash with a random angle) when RandomInt(4, 10) is under 6 or the strike is forced, else state 3 (a flash with
-// thunder due 0.5 to 1.5 later); otherwise, while a flash is above its target, such a roll only picks a new target
-// between the flash and 1. The flash eases half the gap a call toward a random target of 1.5 to 3, then back to 0,
-// then the state returns to 1. The thunder plays once its time has come.
+// While enabled, a zero roll out of 300 starts a strike from idle. A roll below 6 out of 10 picks a bolt
+// (state 2), otherwise thunder (state 3). A forced bolt overrides both rolls even during a strike.
+// Each active flash steps halfway to its target, initially 1.5 to 3, then 0. A zero roll during the fade
+// can move the target between the current brightness and 1. With a sound, thunder plays or restarts once
+// physics time passes its deadline, independently of the current flash state.
 void UpdateWeatherLightning(void) {
     WeatherState* w = &gWeatherStateData;
     f32 now = gPhysicsTime;
@@ -193,5 +198,5 @@ WeatherDef* GetWeatherDef(void) {
     return &gWeatherSettings;
 }
 
-// Sets the forced-strike flag, which the next lightning step uses and clears; Lightning_ASE::OnUpdate calls it.
+// Lightning_ASE::OnUpdate requests a bolt. The next enabled lightning step uses and clears the flag.
 void ForceLightning(void) { gForceLightning = 1; }

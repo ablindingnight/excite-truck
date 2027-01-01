@@ -1,7 +1,12 @@
-// Track line info: per-track AI tuning loaded from lineinfo.val (lookahead
-// times/distances and AI exceptions), shared through a small reference-counted cache keyed by the ideal
-// line resource name.
-// Talks to: valtable, idealres.
+// Each ideal line loaded by idealres.cpp takes a reference to its AI steering settings. The eight cache
+// slots use up to 63 bytes of the requested name, including path and extension. Case matters here.
+// On a cache miss the name loses everything through its first slash, if any, and its last extension, if any.
+// That key is looked up in lineinfo.val ignoring case. A missing table or entry gives defaults and no exceptions.
+// The shipped lookahead settings hold only the times min_t and max_t. AI samples curvature 60 m ahead
+// and sets an initial aim distance of at least 13 m. Exception ranges can change the driver's tuning along the line.
+// A race reset keeps the cache. The last release deletes the record and fills its slot from the end.
+// The two load hooks run but do nothing. Unused: FindLineInfoExitPath (stripped) and the extra buffer free.
+// Talks to: idealres, ilresmgr, valtable, pushpass, aicar.
 #include <string.h>
 #include "game/common.h"
 #include "game/lineinfo.h"
@@ -76,7 +81,7 @@ void ParseLookaheadParams(LineParams* params, ValueNode* node) {
     }
 }
 
-// Stripped by the linker; keeps its literals in place.
+// Unused: the linker stripped this lookup but kept its strings.
 ValueNode* FindLineInfoExitPath(ValueNode* node) {
     ValueNode* n = node->FindChild("lineinfo");
     return n ? n->FindChild("exit_path") : 0;
@@ -180,6 +185,7 @@ static inline void ReleaseLine(LineInfo* line_info) {
     for (i = 0; i < gLineInfoCache.count; i++) {
         if (gLineInfoCache.e[i].info == line_info) {
             if (--gLineInfoCache.e[i].refs == 0) {
+                // Unused: both creation paths leave extra null and the load hooks do nothing.
                 if (line_info->extra) {
                     MemFreeType1(line_info->extra);
                 }

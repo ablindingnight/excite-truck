@@ -1,8 +1,14 @@
-// Birds: flocks from "birds.val". Each flock has a leader boid that wanders around a
-// ground point and up to 32 birds that follow it; a boid turns, always the same way, at a turn rate scaled by its
-// distance band and speeds up the farther it is. Drawn with up to four bird models.
-// Part of the effects systems (InitBirdFlocks, UpdateFlocks, DrawBirds).
-// Talks to: efxman (driven from there), ground, model, valtable.
+// Bird flocks are a track effect in Excite Race, Challenge, Versus and Tutorial. LoadBirdFlocks looks for
+// birds.val. Without it the list stays empty. Each flock node gives a home point (ground at pt plus hit),
+// a bird count and movement settings. The seven tables have 3 to 5 flocks each, with 1 to 20 birds per flock.
+// Each flock inherits model1 from base_flock. The loader checks model0 through model3, skipping missing keys.
+// A new world serial resets the flocks. An invisible leader starts at home. The birds start scattered around
+// it, each within bird_rad / 4 on each axis. They keep their starting heights throughout the flight.
+// UpdateFlocks moves the leader first at constant speed around home. The birds follow its new position,
+// speeding up with squared horizontal distance up to bird_speed_max. They turn one way regardless of which
+// side the target is on. Time comes from the physics clock. If it goes backwards, use one tick.
+// DrawBirds faces each model along its velocity. FreeFlocks unloads the models and deletes the flocks.
+// Talks to: efxman, world, ground, valtable, model, graf, groundvis.
 #include "game/mem.h"
 #include "game/physics.h"
 #include "game/simplearray.h"

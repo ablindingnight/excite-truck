@@ -1,6 +1,16 @@
-// Files: the file id table over the file systems (the disc; "nand:" and "sd:" paths would go to their own file
-// systems, but the game never makes either), with reads, writes, printf and directory search.
-// Talks to: filecd (disc) and sysconfig's CreateSdFileSystem (which returns 0); used by res and the save code.
+// File handles for disc resources, HOME and streaming in Excite Race, Challenge, Versus and Tutorial.
+// KernelInit clears 16 slots and creates the disc file system. LoadFileWithName returns the first free
+// slot number on success, -1 on open failure. Running out of slots is fatal. FileClose frees the slot
+// and sets the caller's id to -1. FileShutdown checks for open files before deleting the file system.
+// FileReadBytes collects chunks and returns the count through the length pointer, or a negative read error.
+// On a short read FileReadExact returns false and ReadFileBuffer panics. Stream reads advance the disc
+// position when submitted. IsFileReadDone polls for completion.
+// The nand: and sd: prefixes have no handlers here. InitSdFileSystem runs but gets a null pointer.
+// GetFileSystem falls back to the disc, where FileCreate fails even for the startup log. GetFileSystemForPath
+// falls back to a null writable file system. Save games go through rmemcard.cpp's NAND calls.
+// Unused: directory searches (terrain editor), FilePrintf and WriteFileData (no output handle).
+// fn_802E3D00 runs but does nothing.
+// Talks to: kernel, filecd, res, homebtn, strmfile, log, sdmp3, sysconfig.
 #include <stdio.h>
 #include <string.h>
 #include <stdarg.h>
@@ -224,12 +234,12 @@ int FileReadExact(int id, void* buf, s32 len) {
 // Sets the disc position from zero through file size inclusive. Out-of-range seeks fail without moving it.
 int FileSeekToPosition(int id, s32 pos) { return ValidateFileEntry(id, "file.cpp", 427)->f->Seek(pos); }
 
-// Checks the file entry and compares Write's result with len. The only file type, FileCD, panics on writes.
+// Unused: no output file opens. Writing through a disc handle would panic.
 int WriteFileData(int id, const void* buf, s32 len) {
     return ValidateFileEntry(id, "file.cpp", 451)->f->Write(buf, len) == len;
 }
 
-// Formats and writes to the file; id -666 prints through the disc file system's Print (if any) instead.
+// Unused: formats output for a file, or for the disc file system's Print when id is -666.
 void FilePrintf(int id, const char* fmt, ...) {
     char buf[0x400];
     va_list args;
@@ -242,7 +252,7 @@ void FilePrintf(int id, const char* fmt, ...) {
     }
 }
 
-// Directory search through the default file system's finder; -1 when it has none.
+// Unused: the terrain editor's search would return -1 because the disc file system has no finder.
 s32 FindFirstFile(const char* pattern, char* name, s32 n) {
     FileFinder* finder = GetDefaultFileFinder();
     if (finder) {
@@ -251,7 +261,7 @@ s32 FindFirstFile(const char* pattern, char* name, s32 n) {
     return -1;
 }
 
-// Advances the default file search for TocLib::Reload and LoadBrushFiles.
+// Unused: would advance the search for TocLib::Reload and LoadBrushFiles.
 // A missing finder triggers a panic.
 s32 FileFindNext(s32 handle, char* name, s32 n) {
     FileFinder* finder = GetDefaultFileFinder();
@@ -262,7 +272,7 @@ s32 FileFindNext(s32 handle, char* name, s32 n) {
     return 0;
 }
 
-// Closes the search handle for TocLib::Reload and LoadBrushFiles through the default finder.
+// Unused: would close the search handle for TocLib::Reload and LoadBrushFiles.
 void FileFindClose(s32 handle) {
     FileFinder* finder = GetDefaultFileFinder();
     if (finder) {
