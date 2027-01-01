@@ -1,7 +1,11 @@
-// Debug drawing: a basis from a direction, boxes along a frame, arrow
-// heads, camera-facing triangles, axis tripods and a scaled "sphere.mod" drawn at a point, all with the
-// "white_zr.tex" texture.
-// Talks to: mrender, model, texture.
+// Startup loads a white texture and a sphere model for debug shapes. Players cannot turn on these drawings.
+// Unused: the terrain editor would show the brush footprint. The interlude editor could mark a selected event's
+// target point with a sphere.
+// No menu or Wii Remote button opens either editor. The simulation never requests these shapes.
+// Only puddles from a list of preset locations would get red markers. The game has no such list.
+// Lines would be boxes of the requested width. Boxes, arrowheads, camera-facing triangles and the three
+// colored axes would use the white texture. Spheres would use the model and ignore the requested color.
+// Talks to: app, pgfx, betarace, sphcoll, pmesh, ppsys, interlude, tedash, mrender, model, texture.
 #include "game/common.h"
 #include "game/tvtx.h"
 #include "game/mrender.h"
@@ -95,8 +99,9 @@ void DrawDebugFrameBox(const ValMatrix* m, u32 c0, u32 c1) {
     EndTexturedDraw();
 }
 
-// Loads the white texture and sphere.mod, and sets the sphere's radius to half of |min z - max x| of its box: the six
-// box values are taken out of order, so it is not half the height.
+// Load the white texture and sphere model. The model gives the minimum and maximum on each axis in X, Y, Z order.
+// The game mixes two axes when it calculates the sphere's radius, taking half the absolute difference
+// between minimum Z and maximum X.
 void LoadDebugGeometry(void) {
     f32 minX, maxX, maxY, minZ, minY, maxZ;
     gDebugWhiteTexture = LoadTextureByName("white_zr.tex", 0);
@@ -142,7 +147,8 @@ void DrawDebugArrow(const ValVec3* pos, const ValVec3* dir, f32 size, u32 color)
     ResetTevAlpha();
 }
 
-// Draws sphere.mod scaled to the radius at the point; the color argument is ignored.
+// Unused: would place the model's origin at the given point and scale the sphere by the requested radius
+// divided by the radius calculated at startup. The requested color has no effect.
 void DrawDebugSphere(const ValVec3* pos, f32 radius, u32) {
     ValMatrix frame;
     frame.rot.SetScale(radius / gDebugSphereRadius);

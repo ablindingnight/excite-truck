@@ -1,6 +1,9 @@
-// Debug LOD page: a debug-menu page showing the LOD factor, the selected car
-// and wheel, the wireframe and cache flags, with key handlers for them.
-// Talks to: uitext, texture.
+// Unused: no menu or Wii Remote button opens the model detail page. The game cannot read its keyboard shortcuts.
+// The page would show a detail factor with no truck or wheel selected. The left and right bracket keys would
+// lower and raise the factor by 0.2, keeping it between 0.2 and 20. The apostrophe key would reset it to 1.
+// Only the displayed number would change. The wireframe switch would likewise change just a label's color.
+// The page could also report on texture loading. Opening its log would show an empty box.
+// Talks to: gameloop, uitext, texture, physics, carmodel.
 #include <stdio.h>
 #include "game/texture.h"
 #include "game/carmodel.h"
@@ -53,8 +56,10 @@ static void DmaTestStatus(char* buf, int i, int n, f32 lon, f32 lat) {
     sprintf(buf, "test %d of %d from lon %8.1f / %.1f", i, n, lon, lat);
 }
 
-// Draws the LOD debug page: the LOD factor, the selected car and wheel, the wireframe and cache flags, gLodDebugText,
-// and the log box when gShowDebugLog is set.
+// Unused: would show the detail setting, a wireframe indicator and -1 for both truck and wheel (none selected).
+// The game enables texture caching before drawing race overlays, so the warning for disabled caching would
+// stay hidden. The loading label would appear only when two high-detail texture loads are pending at once.
+// No extra message is set. Turning on the log would add a box without any text.
 void DrawLodDebugInfo(void) {
     char buf[80];
     BeginUIText();

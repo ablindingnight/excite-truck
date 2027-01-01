@@ -1,7 +1,9 @@
-// Tech demo trigger master: the event's "actzone" entries are bounds that, once a car
-// on at least the given lap drives into them, fire their "act_seq" sequence at the midpoint of the bound's
-// longest edge. Registered as a race listener.
-// Main type: TriggerMaster. Talks to: actseq, arenabnd, ground, phystask, eve.
+// Runs but does nothing: loading either Gate challenge starts a search for extra areas that could trigger actions.
+// Neither event defines any, so each unpaused tick has nothing to check here. Scoring gates work separately.
+// Unused: the first truck found inside an area on or after the required lap would request the action.
+// A race reset would let that area trigger again. The midpoint between its two markers would locate the
+// optional rumbling sound. The game never asks to draw these markers.
+// Talks to: zone, physics, phystask, deity, arenabnd, actseq, ground.
 #include "game/actseq.h"
 #include "game/arenabnd.h"
 #include <string.h>
@@ -42,15 +44,15 @@ struct ActZone {
     }
     // Unused: no shipped event has an "actzone". Ends of the longest edge of the bound's first 3 points, on the ground.
     ZoneVec3 pt[2];    // offset 0x0
-    // Unused: the "bound" child's points; a car inside it on lap or later fires seq.
+    // Unused: the "bound" points would define the area checked for a truck on or after the required lap.
     Bound* bound;  // offset 0x18
-    // Unused: the "act_seq" sequence, started with rumble at the midpoint of pt.
+    // Unused: the "act_seq" action. Its optional rumbling sound would come from midway between the markers.
     ActionSequence* seq;       // offset 0x1C
     // Unused: "lap" (default 0): the car's lap must be at least this.
     s32 lap;       // offset 0x20
-    // Unused: set once seq has started; Start and Restart clear it.
+    // Unused: the first request would prevent another until the next reset, even if the action failed to start.
     u8 done;       // offset 0x24
-    // Unused: "should_draw" (default 1): a green glow marks pt until done.
+    // Unused: "should_draw" defaults to on, but the game never asks to draw these green markers.
     u8 draw;       // offset 0x25
 };
 
@@ -87,8 +89,9 @@ inline TechDemoMaster::~TechDemoMaster(void) {
     }
 }
 
-// For each untriggered zone with draw set and at least two bound
-// points, Glow draws a green strip at each endpoint within range.
+// Unused: Gate never asks to draw these areas. With markers enabled and at least two boundary points,
+// each endpoint less than 225 metres from the camera would get a green strip. The first action request
+// for that area would hide both strips until the next reset.
 inline void TechDemoMaster::Draw(void) {
     int i;
     for (i = 0; i < zones.count; i++) {
@@ -102,8 +105,8 @@ inline void TechDemoMaster::Draw(void) {
 // Unused end hook. Zone cleanup removes this listener before physics sends End.
 inline void TechDemoMaster::End(void) {}
 
-// Starts the sequence if a car is inside on or after the required
-// lap. The midpoint sets the rumble position. The done flag stops repeats.
+// Unused: a truck inside the area on or after the required lap would request the action and any rumbling sound.
+// The sound would come from midway between the markers. Even an unsuccessful request would stop repeats until reset.
 inline void ActZone::Check(int car) {
     if (!done && (int)GetDeityCarLap(car) >= lap && IsCarInBound(GetRaceCarRec(car), bound)) {
         ValVec3 m;
@@ -139,9 +142,10 @@ static char SequenceKey[] = "act_seq";
 static char LapKey[] = "lap";
 static char BoundsTag[] = "bound";
 
-// At race start (IRaceListener::Start) adds a zone for each "actzone" child of the race event's node (act_seq,
-// should_draw, lap and bound), not yet done; its two points are the longest edge among the bound's first three
-// points, snapped to the ground. Prints how many loaded.
+// At race start, look for "actzone" entries in the event. Neither Gate challenge has any. The game keeps
+// the count but never prints it. Each area would start ready to trigger, with an action, a choice of whether
+// to draw markers, a minimum lap and a boundary. Of the first three boundary points, the game would try
+// to place the two farthest apart on the ground.
 inline void TechDemoMaster::Start(void) {
     f32 best;
     int k;
