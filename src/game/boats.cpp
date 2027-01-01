@@ -1,6 +1,11 @@
-// Background boats: reads boat models and positions from _boat.val and
-// draws them bobbing and rolling.
-// Talks to: model, valtable, random; drawn from world.cpp.
+// Draws bobbing boats in the track scenery. Canada places two boats, Fiji ten and Finland eleven.
+// When the scenery loads, the game reads each boat's model and position and picks a random time
+// offset for that boat. The same offset sets the starting point for both motions. Each boat rises
+// and falls once every two seconds of simulation time and rocks once every four seconds.
+// Pausing the simulation freezes the boats. Resetting the simulation clock to zero without reloading
+// the scenery restores each boat's starting height and tilt with the same random offset.
+// In each view the game draws, boats come after the water and before the trees.
+// Talks to: world, model, valtable, random, physics.
 #include "game/physics.h"
 #include "game/common.h"
 #include "game/random.h"

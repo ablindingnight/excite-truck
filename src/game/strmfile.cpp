@@ -1,6 +1,11 @@
-// Stream files: a table of up to 256 named stream files laid out on a virtual
-// sector range, with lookup by sector or name and sector reads.
-// InitStreamFile is called from kernel.cpp. Talks to: file.
+// Reads files such as tracks and music from disc while other work continues.
+// The game keeps space for 256 file names and ignores letter case when looking for a name on the
+// list. On first finding a file, measure its size, round up to whole 2048-byte sectors and assign
+// the next consecutive sector numbers in the game's list. These numbers follow discovery order.
+// To read a sector, reopen the matching file and count from that file's first sector to find where
+// to start. The game can check later whether the read has finished and close the file. Closing the
+// file leaves its place in the list intact.
+// Talks to: kernel, res, file, filecd.
 #include <string.h>
 #include "game/common.h"
 #include "game/file.h"
@@ -45,7 +50,8 @@ void InitStreamFile(void) {
     gStreamFileOpen = 1;
 }
 
-// Marks the stream files closed and passes entry and sector counts to silent DebugPrint.
+// Mark file streaming closed at shutdown. Nothing checks that mark. The file and sector counts
+// remain in place until the next startup.
 void StrmEnd(void) {
     gStreamFileOpen = 0;
     DebugPrint("StrmEnd: used %d of %d entries, %d sectors", gStrmEntryCount, 0x100, gStrmSectorCount);
@@ -83,9 +89,9 @@ void GetStreamFileOffsetAndSize(int idx, s32* start, s32* size) {
     *size = e->size;
 }
 
-// Starts reading, from the file that holds the sector, at that sector's position in it: the rest of the file rounded
-// up to a multiple of 0x20 bytes, at most len. Returns the open file's id (wait with IsStreamReadDone, then
-// CloseStreamFile), or -1 if no entry holds the sector or the file cannot be opened.
+// Starts a read at the requested sector. Rounds the remaining file size up to a multiple of 32 bytes,
+// then caps the read at the requested length. Returns the open file number for checking progress and
+// closing the file. An unknown sector or a failed open returns -1.
 s32 ReadStreamSector(s32 sector, void* buf, s32 len) {
     int idx = FindSectorIndex(sector);
     if (idx < 0) {

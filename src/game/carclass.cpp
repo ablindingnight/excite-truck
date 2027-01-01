@@ -1,5 +1,14 @@
-// Car classes: the SUV/Truck/Featherweight/Heavyweight/Extreme classes, each bound to its table
-// in carclass.val, and chassis class lookup. Called by: davmap, driver, eve, garage, mroll, unlkmenu.
+// Groups trucks by chassis name for vehicle selection. The garage and the Versus selection screen
+// keep the class with the chosen truck.
+// Ignore letter case and take the first matching class in this order. Check SUV, Truck, Featherweight,
+// Heavyweight and Extreme. Each of the 20 base names in carclass.val shares a class with its _E version.
+// For example, both versions of Boulder belong to Truck.
+// Tracks default to the Truck class. That setting does not restrict which trucks can race.
+// Runs but does nothing: the pre-race check finds a class for all 40 chassis names in dirt.val and
+// leaves the player's choice alone. Separate race rules can change the truck later.
+// Unused: a track setting would replace the default class. An old unlock screen would label trucks
+// by class.
+// Talks to: driver, garage, mroll, davmap, eve, unlkmenu.
 #include <string.h>
 #include "game/common.h"
 #include "game/carclass.h"
@@ -97,8 +106,10 @@ s32 FindCarClassByChassis(const char* chassis) {
     return 6;
 }
 
-// Unused by shipped tracks. Converts a class name to an ID ignoring case, or returns 6 for an unknown name.
+// Unused: the game would ignore letter case when matching a track's class name.
+// An unknown name would return no class, causing the game to stop with an error.
 s32 GetCarClassIdByName(const char* name) { return FindCarClassByName(name)->id; }
 
-// Unused unlock list lookup. Returns the class name for a car label or null for an unknown ID.
+// Unused: the old unlock list would use the name in a label such as "SUV Car".
+// Asking for the name of an unknown class would return no name.
 const char* GetCarClassNameById(s32 id) { return GetCarClassInfo(id)->name; }

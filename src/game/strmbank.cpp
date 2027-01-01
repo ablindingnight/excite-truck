@@ -1,6 +1,9 @@
-// Stream banks: the global stream-bank manager and its forwarders; this build only
-// ever creates the "null" manager.
-// Talks to: spubank.
+// Handles race speech requests without loading or playing any voices.
+// Race setup asks for speech.bnk. The speech player returns the number 1 for the bank without
+// opening a file. The game loads regular race sounds separately.
+// Runs but does nothing: the speech player ignores pause volume changes and requests to release the bank.
+// Unused: a scripted speech cue would reach the silent player. The shipped scenes contain no such cue.
+// Talks to: kernel, raceload, spubank, gameloop, interlude.
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/log.h"
@@ -71,14 +74,15 @@ void FreeStreamBankManager(void) {
 // Passes speech.bnk to the null bank and returns its placeholder handle of 1.
 int LoadStreamBank(const char* name) { return gStreamBank->LoadBank(name); }
 
-// Calls the null stream bank's empty unload method. Both DebugPrint calls are silent.
+// Runs but does nothing: the speech player gets the bank number back, but there are no voices to release.
 void UnloadAudioBank(s32 bank) {
     DebugPrint("+StrmUnloadBank");
     gStreamBank->UnloadBank(bank);
     DebugPrint("-StrmUnloadBank");
 }
 
-// Unused interlude speech wrapper that would forward the bank, sample and zero to the silent player.
+// Unused: a scripted speech cue would send the bank and sample numbers to the silent player.
+// The cue would also send a third value fixed at zero. The player would ignore all three.
 void StrmPlayBankSample(s32 a, s32 b, s32 c) { gStreamBank->PlaySample(a, b, c); }
 
 // The Wii caller declares one float with C linkage. This integer parameter receives mode, ignored by the null bank.

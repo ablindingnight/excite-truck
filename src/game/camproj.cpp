@@ -1,7 +1,12 @@
-// Camera projection setup: field of view, near/far planes and clear color
-// for the race, the menus and the intro.
-// Also resets sky and fog.
-// Talks to: mrender (projection), world, eve (event settings), vidsetup.
+// Sets up the race camera and draws the sky and track for each view.
+// Race setup requests a viewing angle of 37.5 degrees. Each view then uses its camera's own angle
+// and near and far distance limits. Widescreen can widen the requested angle. In split-screen Versus
+// the game sets up each half separately. Once the finish delay ends, only the first view draws,
+// filling the screen.
+// The game prepares the ground, draws the sky and any lightning, then draws the ground. The colour
+// behind the scenery is pale blue during the race. Leaving the race sets that colour to black and
+// turns fog off.
+// Talks to: world, eve, mrender, graf, trackgrf, vidsetup.
 #include "game/camproj.h"
 #include "game/graf.h"
 #include "game/cammgr.h"
@@ -35,8 +40,8 @@ void SetDefaultProjectionFov(void) {
     gProjectionFov = DegToRad(degrees);
 }
 
-// Sets the projection from the view's near and far planes and fov; with gUseFixedNearFar it uses near 1, far 150 and
-// the stored field of view instead.
+// Uses the supplied viewing angle and the camera's near and far limits.
+// Unused: fixed limits would replace those distances with 1 and 150 world units and use the saved viewing angle.
 void SetupViewProjectionWithFov(int cam, f32 fov) {
     if (!gUseFixedNearFar) {
         f32 nearPlane = GetViewNearPlane(cam);
@@ -97,9 +102,8 @@ void ResetSkyAndFog(void) {
 // The world calls this each update. No US track has the graph needed to run the 24 model handlers.
 void UpdateTrackModels(void) { UpdateModelHandlers(); }
 
-// Sets the projection and prepares the track view, sets the view's own near and far and draws the sky and lightning,
-// then sets the projection again and draws the track. Uses the view's field of view, except that with fixed near and
-// far enabled the first and last projections are near 1, far 150 and the stored field of view.
+// Set the viewing angle and distance limits for the current camera before preparing the ground.
+// Set them again before drawing the sky and any lightning, then once more before drawing the ground.
 void DrawSkyAndTrack(const ValMatrix* unused, int arg) {
     f32 fov = GetViewFov(-1);
     SetupViewProjectionWithFov(-1, fov);
