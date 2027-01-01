@@ -843,8 +843,12 @@ int IsPushShakeCamMode(int mode) {
     return mode == 4 || mode == 5 || mode == 6 || mode == 8 || mode == kCamChaseView || mode == 23;
 }
 
-// Builds a fixed camera frame (rows right/up/forward + position) beside the track at path position
-// (seg, t): offset sideways by the segment width, set on the ground, looking `angle` off the track.
+// Runs but does nothing: race setup builds the fixed and trackside camera views, but the game never selects either.
+// Take 30% of the segment width, then subtract 0.305 m. From the given point on the centre line, move that far
+// to the right as you face along the line. Set the camera 2 m above the ground there. If the ground check fails,
+// the game uses zero for ground height and still adds 2 m.
+// Turn the direction of that sideways move by the given angle in radians to get the camera's forward direction.
+// For each view, the camera matrix lists right, up and forward in three rows, followed by the camera position.
 void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 angle) {
     f32 inv;
     const IdealPoint* next;
