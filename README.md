@@ -139,21 +139,21 @@ Rebuilding Excite Truck line by line means reading the code the way its makers w
 
 #### Leftovers and jokes
 - **A race-radio spotter nobody hears.** The game carries a whole table of spotter calls with sound names, such as "Pacecar's out" and "Ten to go!". The code that would play them is empty. A stock-car origin is our guess. [spotter.cpp]
-- **Every turn is turn 1.** In that table, the calls for turns 1 to 4 all have the same subtitle, "in turn 1". A copy-and-paste slip nobody ever heard. [spotter.cpp]
+- **Every turn is turn 1.** In that spotter list, the calls for turns 1, 2, 3 and 4 all have the same subtitle: "in turn 1". Probably a copy-and-paste slip, and no one ever heard it. [spotter.cpp]
 - **Programmers are people too.** One error message tells a colleague off for drawing text an old way, which it calls "so 1997". Another, deep in the resource loader, just says "wtf!". [gtext.cpp, res.cpp]
-- **A cutscene editor inside the game.** The cutscene code still has menus for a debug keyboard and an event list, and can save the script to a text file. [interlude.cpp]
+- **A cutscene editor inside the game.** The game still holds its own cutscene editor, with menus, keyboard commands, a list of events, and a key that saves them to a text file. On a Wii that save could never work: it tries to write the file onto the game disc. [interlude.cpp]
 - **A start-up question that never comes.** A boot screen asks "Do you want to use interlaced mode?", but nothing shows it. [romfont.cpp]
 
 #### Secrets in the code
 - **Magic concrete.** Next to the normal ground types there is "magic_concrete". When two objects both start with it, the game skips their collision, so they pass straight through each other. Our reading is that this keeps moving obstacles from jamming. [surftype.cpp, physcol.cpp]
-- **The champion called SNEAKER.** An entry in a developer menu fills every high-score table, on every difficulty, with "SNEAKER": a score of 500 and a time of 1.1 seconds. [eventpath.cpp, popwarn.cpp]
-- **Turtle mode.** If you fall so far behind that you can't finish in time, the game switches off the catch-up helper that keeps the rivals near you. The code calls this TURTLE ENABLED, but the message is silent. [orbit.cpp]
+- **The champion called SNEAKER.** A hidden main-menu choice, with no button in the game, marks every tutorial done and adds one name to every career race's high-score table, on all three difficulties: SNEAKER, with 500 stars and a race time of 1.1 seconds. [eventpath.cpp, popwarn.cpp]
+- **Turtle mode.** If the clock runs so low that you couldn't finish even at 200 mph, the rivals' rubber band, which keeps them near you, switches off. The code calls this "TURTLE ENABLED", but on the Wii the message never shows: the part that would print it is empty. [orbit.cpp]
 - **Trucks that do donuts.** The cutscene director can order a truck to park, follow a line, follow another truck, or do a "donut": full throttle, with the script steering. [interlude.cpp]
-- **A ball under every track.** Each truck in a race gets a ball parked far below the road. It can be armed, launched and set off, but nothing in the game turns it on. Perhaps a cut weapon, but that's a guess. [ball.cpp]
+- **A ball under the road.** The game has code for a ball that can be armed, launched and made to explode, pushing things around it. Each truck would get one, parked far below the track, but no race in the original game ever makes it. Perhaps a weapon that was cut. [ball.cpp]
 - **Codes on the menus.** The show-floor demo listens for up, down, left, right, then turns the menu music off. Two more codes on the course screens, left right left right and left left right right, are written out but never checked. [popwarn.cpp, evpath.cpp]
 
 #### Slips we kept on purpose
-- **A clean-up that cleans once.** The code that frees leftover backgrounds switches its own loop off after the first one. Harmless, and we kept it: the rebuilt code must match the original exactly. [gback.cpp]
+- **A clean-up that cleans once.** The code that frees the game's backgrounds stops after the first one: its loop switches itself off, and any others are simply forgotten. Probably a slip. We kept it, because the rebuilt code has to match the original exactly. [gback.cpp]
 - **A volume that never arrives.** One sound function passes a volume as a decimal number to a function that expects a whole number, so on the Wii the volume never gets through. It does no harm, because the receiving side does nothing in this game. Our PC port keeps the same behaviour on purpose. [spubank.cpp]
 - **Code that compiled to nothing.** The drone track handlers' clean-up held a statement that produced no instructions, yet left its mark on the code around it. We had to put it back, an "if" that can never be true, to get identical bytes. [drone.cpp]
 
