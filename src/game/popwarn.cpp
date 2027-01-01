@@ -671,9 +671,12 @@ void MenuDoDemo(void) {
                 // Route the main menu choice to a profile, race mode or other screen.
                 switch (ShowMainMenu()) {
                 case 1:
+                    // Unused: no layout has a "new_game" button, so ShowMainMenu never returns 1.
                     InitializeProfileSlot();
                     break;
                 case 2:
+                    // Unused: main_2.lyt has no "load" button (only profile.lyt and profile_pop.lyt have one, and
+                    // nothing loads them), so ShowMainMenu never returns 2.
                     SelectAndLoadProfile();
                     break;
                 case 3:
@@ -712,6 +715,7 @@ void MenuDoDemo(void) {
                     }
                     break;
                 case 10:
+                    // Unused: no layout has a "save" button, so ShowMainMenu never returns 10.
                     MemCardSystemSave();
                     break;
                 case 11: {
@@ -1041,6 +1045,7 @@ int ShowMainMenu(void) {
         MenuItem(SetUpMainMenu),
         MenuItem(SaveMainMenuIndex),
         MenuItem(kKeyEscape, kUIDialogBack),
+        // main_2.lyt has no new_game, load or save button, so results 1, 2 and 10 never come.
         MenuItem("new_game", UIMAP_BUTTON, 0, 1, 0),
         MenuItem("load", UIMAP_BUTTON, 0, 2, 0),
         MenuItem("career_0", UIMAP_BUTTON, 0, 3, 0),

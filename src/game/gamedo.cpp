@@ -1,6 +1,6 @@
 // Menus to races and back. Boot: app.cpp AppMain, mmain.cpp RunFrontEnd (loads the save), then popwarn.cpp MenuDoDemo
-// loops the title ("Press 2 to Start"), profile and main menus. Excite Race, Challenge and Versus open once the
-// required tutorials are passed (gMainMenuMode > 0). Difficulty 0, 1, 2 = easy, medium, hard (difficulty.val).
+// loops the title ("Press 2 to Start"), profile and main menus. Excite Race, Challenge and Versus open once the only
+// mandatory tutorial (Basics 1) is passed (gMainMenuMode > 0). Difficulty 0-2 = easy, medium, hard (difficulty.val).
 // An eve is a course of eves.val (a Track); its "contest" children are its events. Excite Race, Challenge and Versus
 // load the career eves; the main menu and tutorial keep the arcade eves from boot (eve.cpp IsEveAllowed, by "mode").
 //  - Excite Race (career, pathcareer.cpp): Excite, Super Excite, Mirror = difficulty 0-2; Challenge (chalpath.cpp):

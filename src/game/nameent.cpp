@@ -1,5 +1,6 @@
-// Name entry: the on-screen keyboard menu that asks for a player name and
-// stores it as the identity's default name.
+// Name entry: the on-screen keyboard menu that asks for a player name and fills the caller's buffer
+// (RunNameEntryMenu stores nothing). Its one live caller, the profile screen, makes the result a new slot's name
+// (profile.cpp). EditDefaultPlayerName, which would store it as the slot's default name, is unused.
 // Layout "namenter.lyt". Talks to: keyboard, ident, opsound.
 #include "game/mem.h"
 #include <string.h>
@@ -71,8 +72,9 @@ int RunNameEntryMenu(char* name, int maxLen) {
     return ok;
 }
 
-// Edits the slot's default name with room for 19 characters, starting empty when the current one contains Player-,
-// Guest or Driver-; stores the result when it changed and is not empty.
+// Unused: only uioptions.cpp RunOptionsScreen calls it, and nothing calls that. Edits the slot's default name with
+// room for 19 characters, starting empty when the current one contains Player-, Guest or Driver-; stores the result
+// when it changed and is not empty.
 void EditDefaultPlayerName(int slot) {
     char name[32];
     strcpy(name, IdentGetDefaultName(slot));

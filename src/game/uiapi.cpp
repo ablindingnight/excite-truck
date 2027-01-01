@@ -1348,7 +1348,9 @@ void UIPlayTransitionIn(const char* filename) {
     MakeTransitionName("transin", filename, transition_name, 0x64);
     UIPlayVideo(transition_name);
 }
-// Builds a transout movie name from the layout up to its last dot and passes it to UIPlayVideo.
+// Builds a transout movie name from the layout up to its last dot and passes it to UIPlayVideo. Never plays in the
+// US game: its only caller, profile.cpp ProfileMenu::Show (on Back), runs while MenuDoDemo's movie is pushed, so
+// UIPlayVideo skips it (and no transout movie ships).
 void UIPlayTransitionOut(const char* filename) {
     char transition_name[0x64];
     MakeTransitionName("transout", filename, transition_name, 0x64);

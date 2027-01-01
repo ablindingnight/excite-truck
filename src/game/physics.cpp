@@ -226,8 +226,9 @@ void PrintPhysicsMode(int mode, u32 flags) {
 }
 
 // Requests a new race mode. The low 8 bits are the mode and bits 8 to 16 are flags. Flag 0x1000 applies
-// the mode at once; 0x8000 fades out, restarts and resumes; 0x10000 goes to fully faded out first;
-// otherwise it fades out and restarts.
+// the mode at once; 0x10000 goes to fully faded out first; otherwise it fades out, then restarts and resumes
+// (RestartPhysicsAndFadeIn). 0x8000 differs only in that FadeAndRestartPhysics resumes at once, replacing the
+// fade's pause request, so the race keeps running during the fade out.
 void StartPhysicsMode(int mode, const u8* extra) {
     u32 flags = (mode & 0x1FF00) & ~(gPhysicsInitialized ? 0x100 : 0);
     mode &= 0xFF;

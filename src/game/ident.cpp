@@ -23,6 +23,8 @@
 #define NAME_LEN 0x12
 
 struct IdentSlot {
+    // 0 empty; 1 filled, unchanged since the last save or load (a save always stores 1, see IdentSaveEvent); 2 filled
+    // and named or given new results since (IdentSetSlotName, IdentMarkSlotUsed).
     s32 state;            // offset 0x0 (0 empty, 1 loaded, 2 in use)
     // Profile name, up to 17 bytes.
     char name[NAME_LEN];  // offset 0x4
@@ -31,7 +33,9 @@ struct IdentSlot {
 struct IdentInfo {
     s32 current;                          // offset 0x0
     IdentSlot slots[kIdentitySlotCount];           // offset 0x4
-    // Fallback name per slot: localized "PlayerName:N", replaced by IdentSetDefaultName.
+    // Unused: the fallback name per slot. IdentResetAll sets the text of "PlayerName:N", which no US language file
+    // has, so "???". Only unused paths read it (profile.cpp InitializeProfileSlot, popwarn.cpp MenuDoDemo case 11,
+    // nameent.cpp EditDefaultPlayerName) or replace it (IdentSetDefaultName, from EditDefaultPlayerName).
     char default_names[kIdentitySlotCount][NAME_LEN];  // offset 0x64
     s32 unkAC[kIdentitySlotCount];                 // offset 0xAC: written, never read
 };
@@ -152,7 +156,7 @@ const char* IdentGetSlotName(int slot) {
     return s->name;
 }
 
-// Returns true only for an identity slot in state 2, the used state.
+// Returns true only for a slot in state 2: named or given new results since the last save or load (see IdentSlot).
 BOOL IdentIsSlotUsed(int slot) {
     return gIdentInfoData->slots[slot].state == 2;
 }
@@ -174,19 +178,21 @@ void IdentRegisterCallback(IdentCallback cb) {
     gIdentCallbacks[gIdentCallbackCount++] = cb;
 }
 
-// Copies the supplied name into the slot's default name buffer with a limit of NAME_LEN.
+// Unused: only nameent.cpp EditDefaultPlayerName calls it, from the uncalled RunOptionsScreen. Copies the supplied
+// name into the slot's default name buffer with a limit of NAME_LEN.
 void IdentSetDefaultName(const char* name, int slot) {
     SafeStrCopy(gIdentInfoData->default_names[slot], name, NAME_LEN);
 }
 
-// Returns a writable pointer to the slot's stored default name.
+// Unused: its callers never run (profile.cpp InitializeProfileSlot, popwarn.cpp MenuDoDemo case 11, nameent.cpp
+// EditDefaultPlayerName). Returns a writable pointer to the slot's stored default name.
 char* IdentGetDefaultName(int slot) {
     return gIdentInfoData->default_names[slot];
 }
 
 // Reacts to the memory card events: after a load it reselects the current slot; when the chunk was not loaded it
 // resets everything; before a save it notifies the callbacks and then, like after a save, sets every non-empty slot
-// to state 1; event 5 sets them to 2 (in use).
+// to state 1. The case 5 branch, which would set them to 2, never runs: mcsys.cpp sends only events 0-4 (mcchunk.h).
 void IdentSaveEvent(int event) {
     switch (event) {
     case kChunkLoaded:
@@ -215,7 +221,7 @@ void IdentSaveEvent(int event) {
 }
 
 // Empties and blanks every slot, makes slot 0 current and sets each default name to the localized text of
-// "PlayerName:N" (N from 1).
+// "PlayerName:N" (N from 1): "???", as no US language file has that key (locale.cpp GetLocalizedString).
 void IdentResetAll(void) {
     gIdentInfoData->current = 0;
     for (int i = 0; i < kIdentitySlotCount; i++) {

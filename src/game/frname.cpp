@@ -238,7 +238,9 @@ void RecordLine::FindBest(u32 type) {
 
 
 
-// The chosen car icon in a frame, the overlay tinted with the player's colour.
+// The record's truck icon: caricona.art picture `valid` (the saved _E switch) 3 px left and 3 px down, 6 px wider
+// and taller, then the icon, its overlay in the paint saved with the record, dimmed (DrawCarIcon): slot 0's trim
+// (stats.cpp Statistic::Commit). Stunt records come only from career races, where trim is the paint raced.
 void RecordIcon::Draw(void) {
     if (!visible) {
         return;
