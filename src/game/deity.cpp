@@ -867,9 +867,17 @@ inline void DeityCar::SetQual(void) {
     }
     state.qual = v;
 }
-// Race reset: starts the intro wait (GetArenaIntroTime: Excite 9 s, 5 s with two players; Crush, Freestyle and Zone
-// 7.75 s; a tutorial challenge 5 s), clears the race counters, sets each car's followers to its lines and orders the
-// start by qualifying value: AI trucks fastest first, then player trucks (qualTime is always 0, so their qual is -1).
+// Clears the race counters, assigns each truck a centre line and a racing line and sets the wait before racing begins.
+// The wait is 9 seconds in Excite Race, 5 in Versus or a Tutorial challenge, 7.75 in Crush, Gate or Ring
+// and zero on the Tutorial lesson list. Loading can extend the wait. Trucks can move before racing begins.
+// The game ranks computer trucks by qualifying time, shortest first. Player trucks have no qualifying time
+// and rank behind all computer trucks. For each computer truck the game divides the time for its racing line
+// by its race skill, then randomly adds or subtracts up to 0.5% of that result.
+// Outside Crush the skill is 1. In Excite Race all trucks share one racing line when the game ranks them, so
+// only the random adjustment separates computer trucks.
+// In Crush, skill affects the ranking, but truck list order determines where each truck starts. The game picks
+// each truck's first target direction at random between straight ahead and 20 degrees to one side. The side
+// alternates with each place in the ranking. A blocked path widens the range for the next attempt.
 void ResetDeity(void) {
     static u8 warned;
     s32 order[kRaceCarSlots];

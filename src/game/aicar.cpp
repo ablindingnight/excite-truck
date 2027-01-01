@@ -1,8 +1,9 @@
-// AI driver: each computer truck's AIDriver sets a player's controls. On odd physics frames UpdateAiDrivers (from
-// StepCarBodies) runs six passes, each over all connected drivers: refresh; conditions (pit step, stuck score; every
-// 128th update lost time and impairment); nearby-car scan (proxer); target in step 0 (point and speed from
-// the line, then pit line, passing, side clearance, obstacle gaps); controls (turbo, overheat too), or the stuck
-// back-out; finish. Frozen or asleep cars only refresh and brake.
+// Drives computer trucks, and player trucks on the grid, after the finish, just after a respawn or when the event stops
+// the player driving. Outside pauses and interludes, six passes on odd physics frames refresh speed and time, spot
+// stuck trucks, scan traffic, pick a point and speed (adjusted for passing, clearance and obstacles), set controls
+// (heat caps boost) and clear follower counts. Sleeping drivers only refresh and brake. Every 128 active updates a
+// driver checks lost time and impairment. Stuck trucks keep their target and reverse only with both rear wheels down.
+// Unused: freezing physics would make the drivers brake. No truck pulls off the track for a pit stop.
 // Orbit (orbit.cpp; not in Crush) is the rubber band: each AI truck takes a free role, a place to hold relative to
 // player 1 that drifts slowly between two distances (orbit.val: within 360 m behind to 270 m ahead). Its target speed
 // factor runs from max_sf at 30 m or more behind that place to min_sf at 90 m or more ahead (by table, 0.85-1.14 down
@@ -986,8 +987,8 @@ void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 curvature) {
 }
 
 
-// The target speed multiplier for ComputeAiTargetLine: GetAiRaceSkill, the race skill times gDroneSpeed (always 1).
-// It is 1 outside Crush (AIDriver::Reset), and in Crush the drive target replaces the speed, so it changes no speed.
+// Runs but does nothing: returns race skill times a shared speed setting that stays at 1. Outside Crush the AI
+// resets each truck's race skill to 1 as well. Crush replaces the target speed calculated with that skill.
 f32 GetAiDriverSkill(AIDriver* driver) { return GetAiRaceSkill(driver->index); }
 
 f32 CalculateAiLookaheadTime(f32 curvature, f32 a, f32 b, f32 len);
@@ -1098,10 +1099,13 @@ static inline void ChaseLineTargets(AIDriver* driver, AITarget* target) {
     }
 }
 
-// The AI's line target: the line point at a lookahead set by the curvature (kept in aim) and the speed at 0.65 of
-// it, times the skill (GetAiDriverSkill: 1 outside Crush) and eased down while held or in mode 3, plus the side offset;
-// with DbgFlag(0x20) it chases the rival when near (ChaseLineTargets). Then deity->GetDriveTarget, which in Crush
-// (CrushSubTaskMgr) replaces the point and speed, the skill and easing included.
+// The bend ahead and the truck's speed help set how far along the racing line to look. The AI saves the aim
+// point that far ahead and samples the speed 65% of the way along that distance. The AI then shifts the target
+// sideways. After the truck finishes, the AI also eases the speed down. The event gets the resulting target.
+// Crush replaces both point and speed.
+// Runs but does nothing: multiplying the sampled speed by race skill, and slowing an impaired truck. Outside Crush
+// the skill is 1 and no truck gets impaired. Crush supplies its own speed.
+// Unused: the debug chase would adjust the target for a nearby rival. The game never enables the chase.
 void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 curvature) {
     f32 ahead = InitialTargetDistance(driver, target);
     driver->TargetLineAhead(ahead, target, &target->speed, &driver->aim.offset);

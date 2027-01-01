@@ -891,11 +891,14 @@ void InitFixedCameraFrame(void) {
     BuildFixedCameraFrame(&gFixedCameraFrame, f.line->Points(), 0.0f, 2.088f);
 }
 
-// Builds the trackside camera frame at the grid start on the ideal line. A missing segment falls back to the line's
-// first point. Shown only by mode 0x14, which nothing sets.
+// Runs but does nothing: race setup positions the trackside camera, but the game never selects that view (mode 0x14).
+// For this camera the green flag reference point is halfway around the centre line. The game measures back along
+// the line by four seconds of travel at grid speed. That is about 53.3 metres in Tutorial (30 mph) and 35.6 metres
+// elsewhere (20 mph). The sideways distance from that point is 0.305 metres less than 30% of the segment width.
 void InitTracksideCameraFrame(void) {
     IdealFollower f(0, 0);
-    // The start longitude on the ideal line (a negative argument uses GetStartLeadTime).
+    // The negative lead time tells the game to use four seconds for this camera.
+    // Unused: if the search along the centre line found no segment, the game would ask for the line's first point.
     ILPos pos = f.convert_meters_to_ilpos(GetGridStartLongitude(-1.0f));
     if (!pos.seg) {
         pos.seg = f.line->Points();
