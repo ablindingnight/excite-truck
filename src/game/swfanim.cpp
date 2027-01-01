@@ -1,7 +1,10 @@
-// SW2 vector animations: a "SWF2" resource of textured quads/triangles
-// ("shapes"), colour transforms and frames of placed items (2x3 matrix + shape + colour transform),
-// played back at the file's frame rate and drawn in 640x480 screen space.
-// Talks to: res, texture, uidraw, mrender.
+// Unused: the SW2 movie widget. No US layout asks for kind 52 and no SWF2 resource ships. This player
+// stays idle in menus, Excite Race, Challenge, Versus, Tutorial and replays.
+// 1. UISW2Movie would load the animation named by the widget, starting at frame zero with looping on.
+// 2. Update would advance at most one frame per call, discarding time beyond the frame interval.
+// 3. Draw would place textured triangles and quads in frame order, with a colour transform per item.
+//    The widget would unload even a borrowed animation, deleting only one it created.
+// Talks to: uiapi, widgets, res, texture, mrender.
 #include "game/uicontext.h"
 #include "game/common.h"
 #include "game/res.h"
@@ -81,9 +84,8 @@ struct Sw2 {
 #include "game/swfanim.h"
 
 
-// Draws one placed item: its shape's 3 or 4 points through the item's 2x3 matrix, moved so 320,240 is the origin with
-// y up, as a triangle or quad in the shape's texture under the top UI context's matrix; the shape colour goes through
-// the item's colour transform (channel * mul * 2 / 255 + add * 2, clamped).
+// Unused: transform the shape's points, centre on (320,240), turn y up and apply the top UI matrix.
+// Clamp each colour channel after multiplying by twice the signed multiplier over 255 and adding twice the offset.
 void SwfAnim::DrawItem(const Sw2Item* item) {
     ValVec3 pts[4];
     TVtx v[4] ALIGN(16);
@@ -148,9 +150,9 @@ void SwfAnim::Reset() {
 }
 
 
-// Gets the "SWF2" resource into data (an error print and no data when it is missing; a version other than 1 panics).
-// The first time after it is loaded, byte-swaps it in place and turns its offsets into pointers: the header, tables,
-// textures, shapes and each frame's items.
+// Unused: request SWF2 version 1. A missing resource leaves data null and the debug print is silent.
+// On first use, swap the header and rebase the tables. Frame item offsets and nonzero extra offsets get
+// the base added directly. Swap the frame counts, item fields, texture handles and shape data.
 void SwfAnim::LoadFile(const char* name) {
     s32 size = 0;
     bool firstLoad = 0;
@@ -218,14 +220,14 @@ void SwfAnim::LoadFile(const char* name) {
     }
 }
 
-// Unused movie widget path. Starts with no data, frame zero, playback and looping enabled, and the current time.
+// Unused: start empty with playback and looping enabled.
 SwfAnim::SwfAnim() { Reset(); }
 
-// Unused movie widget path. The destructor is empty because the widget calls Unload before deleting its animation.
+// Unused: the widget would call Unload before deleting its own animation.
 SwfAnim::~SwfAnim() {}
 
-// When data is loaded and playing and at least 1000 / data->fps ms have passed since lastTime, steps frame and sets
-// lastTime: past last it goes to first if loop is set, else stays at last; below first it becomes first.
+// Unused: after 1000 / fps whole milliseconds, take one step and set lastTime to now. Past last, wrap
+// to first when looping or hold at last otherwise.
 void SwfAnim::Update() {
     if (data && playing) {
         u32 now = GetMilliseconds();
@@ -245,15 +247,14 @@ void SwfAnim::Update() {
     }
 }
 
-// No US layout builds an SW2 movie. Would draw the current frame without advancing it.
+// Unused: draw the current frame without advancing it.
 void SwfAnim::Draw() {
     if (data) {
         DrawFrame(frame);
     }
 }
 
-// Resets and loads the named SWF2 resource. If data is missing, calls silent DebugPrint and returns.
-// Otherwise sets first 0 and last numFrames - 1 and loads each texture by name (handle -1 when its name is empty).
+// Unused: reset before loading. Give unnamed textures handle -1 and load the rest by name.
 void SwfAnim::Load(const char* name) {
     Reset();
     LoadFile(name);
@@ -272,7 +273,7 @@ void SwfAnim::Load(const char* name) {
     }
 }
 
-// If data is loaded, forgets each texture whose handle is not -2 (setting it to -2), releases data and clears it.
+// Unused: pass handles other than -2 to gxForgetTexture, mark them -2 and release the resource.
 void SwfAnim::Unload() {
     if (data) {
         for (u32 i = 0; i < data->numTextures; i++) {

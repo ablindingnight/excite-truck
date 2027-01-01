@@ -1,8 +1,12 @@
-// Race resource loading: fills the racer slots from the chosen drivers and
-// vehicles (plus "Trailer" slots), builds the track/resource/weather .trk names for the event and
-// loads/unloads the track, car and overlay resources.
-// PreloadRace is the entry point; it also queues the sound resources, then waits for and unloads them.
-// Talks to: gamedo (caller), res, driver, spubank, menumus, loadtimer, heightfld.
+// Race resources for Excite Race, Challenge, Versus and Tutorial. Retry, Restart and watched replays reuse them.
+// 1. PreloadRace loads racesnd.res now. The speech bank call returns 1 without loading speech.
+// 2. Queue the event's extra track set if named, the base track, then the weather set unless weather is "none".
+//    World setup waits for those sets and loads the heightfield. gameloop.cpp checks the weather afterwards.
+// 3. The reversed driver and vehicle map supplies the racers. Queue their chassis .car sets, overlays.res
+//    and the race songs during preload. Unused: both trailer branches. No accepted event type sets those bits.
+// 4. Physics cleanup releases the songs. On return to the menus, UnloadRace releases overlays, cars, track
+//    data and samples and clears the saved event and track names.
+// Talks to: gamedo, world, gameloop, driver, res, heightfld, menumus, trackmusic, spubank.
 #include "game/menumus.h"
 #include "game/trackmusic.h"
 #include "game/driver.h"
@@ -39,10 +43,9 @@ u8 gHasTrackResource;               // resource track used
 u8 gHasTrackWeather;               // weather track used
 EventInfo* gRaceEventInfo;
 
-// Fills each car's vehicle and driver names and type: computer, or player (with the player number in the low 2 bits
-// of flags) when the driver belongs to a league player. Option bit 0x1000 turns the second half into trailers and
-// 0x400 appends one trailer car per car. No event type has either bit, so neither runs; the 0x400 trailers would
-// copy tmp's unset qualTime.
+// Start each slot as a computer truck. A matching player driver gets kCarPlayer and the player number in
+// the low two flag bits. Unused: type bit 0x1000 would replace the second half with trailers. Bit 0x400
+// would append one per original slot, copying tmp's unset qualTime.
 void FillCarDefs(RaceSetup* setup) {
     CarDef* s;
     CarDef tmp;
@@ -125,8 +128,8 @@ void CheckWeatherResource(void) {
     }
 }
 
-// Queues the track's resource sets: gRaceTrackResource if gHasTrackResource, gTrackFileName, gTrackWeatherFileName if
-// gHasTrackWeather, then QueueTrackHeightfield().
+// Queue the optional event set, base track and optional weather set in that order. QueueTrackHeightfield
+// runs but does nothing. HeightfieldBegin loads the ground later.
 void QueueTrackResources(void) {
     if (gHasTrackResource) {
         QueueResourceSet(gRaceTrackResource);
@@ -163,8 +166,7 @@ void WaitForTrackResources(void) {
     }
 }
 
-// Builds the file names: <track>.trk, <track>_<resource>.trk if the event has a resource (else <track>.trk), and
-// <track>_<weather>.trk if the weather is not "none". Starts the race sound samples and the speech bank loading.
+// Build the track set names and load the race samples. The null stream bank returns 1 for speech.bnk.
 void PreloadTrack(RaceSetup* setup) {
     fn_802E3D00();
     SafeSprintf(gTrackFileName, sizeof(gTrackFileName), "%s.trk", setup->track);
@@ -190,8 +192,8 @@ void PreloadTrack(RaceSetup* setup) {
     LoadTimerProgress();
 }
 
-// Unloads gRaceSpeechBank and zeroes it, calls ReleaseSoundSamples and RoadSoundRaceUnload, and clears gRaceEventInfo,
-// gHasTrackResource, gHasTrackWeather and the three track file name strings. rs is not used.
+// Clear the bank handles, release samples and clear the cached track and event. RoadSoundRaceUnload runs
+// but does nothing.
 void UnloadTrackData(RaceSetup* rs) {
     UnloadAudioBankQueue(gRaceSpeechBank);
     gRaceSpeechBank = 0;
@@ -219,7 +221,7 @@ void ReleaseCarResource(const char* car) {
     }
 }
 
-// Queues the optional event set, base track and any weather set from preload, then queues the heightfield.
+// Forward to the track set queue. The setup argument is ignored.
 void QueueRaceTrackRes(RaceSetup* rs) { QueueTrackResources(); }
 
 // Frees the track heightfield and releases the base track and any event and weather sets saved for this race.
@@ -235,7 +237,7 @@ void ReleaseCarResources(RaceSetup* setup) {
 // Stops on a weather mismatch, treating a missing weather.val as the weather named none.
 void CheckRaceWeather(void) { CheckWeatherResource(); }
 
-// Starts loading everything for a race: the track, each car's .car resource, the overlays and the music.
+// Start the track and sound work, fill the car slots, queue their resources and the overlays, then request music.
 void PreloadRace(RaceSetup* setup, DAVMap* map) {
     PreloadTrack(setup);
     QueueRaceTrackRes(setup);
@@ -248,7 +250,7 @@ void PreloadRace(RaceSetup* setup, DAVMap* map) {
     MarkRaceMusicReady(setup);
 }
 
-// Releases the overlay, car and track resources, the race samples and the speech bank.
+// Release overlays, car and track sets and samples, then leave the cached race fields empty.
 void UnloadRace(RaceSetup* setup) {
     ReleaseResourceSet("overlays.res");
     ReleaseCarResources(setup);

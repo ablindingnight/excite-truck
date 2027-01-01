@@ -1,13 +1,11 @@
 #ifndef GAME_SWFANIM_H
 #define GAME_SWFANIM_H
-// A loaded flash-style animation (swfanim.cpp; widgets' animation widget owns one). It spells out the
-// built-in types: unsigned long for u32, unsigned char for u8.
+// Unused: SW2 animation player for UI widget kind 52 (swfanim.cpp).
 
 struct Sw2;
 struct Sw2Item;
 
-// Tracks SW2 frames, timing and looping. UISW2Movie unloads even a
-// borrowed animation, but deletes only the one it created.
+// UISW2Movie would unload even a borrowed animation and delete only the one it created.
 class SwfAnim {
 public:
     SwfAnim();

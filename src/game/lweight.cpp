@@ -1,7 +1,12 @@
-// Layer weights: the six terrain material weight maps (matmap_b/g/r and
-// matmap2_b/g/r), editor painting into them, and saving them back as two .tga images.
-// Talks to: texture (loading, lookup and release), drtex (pixel reads and writes), simpletga (.tga creation and
-// saving). res is only included.
+// Six maps tell the ground renderer how much of each material to draw in Excite Race, Challenge,
+// Versus, Tutorial and replays. The water check can read the same maps under a truck.
+// Track load needs both sets of three textures (matmap and matmap2, blue then green then red).
+// GetLayerWeight samples a 512 by 512 grid. Two ground cells share a pixel along each axis,
+// and increasing Z goes up the image. With a loaded map, a pixel off the edge favors layer 2.
+// Unused: swlmap.tex would force reads to layer 1. US tracks lack it. The mode 21 editor brush
+// and export to two TGA images are also unused.
+// Talks to: InitGroundVis and ShutdownGroundVis load and release the maps through texture.
+// gmat takes the handles for drawing. IsOverWater reads a weight through drtex.
 #include "game/faninfo.h"
 #include "game/drtex.h"
 #include "game/gxtex.h"
@@ -112,8 +117,8 @@ void ReleaseLayerWeightTextures(void) {
     }
 }
 
-// The layer's weight (0 to 255) at a world position. With fixed weights it is 255 for layer 1 and 0 for the others.
-// When the layer's texture is loaded, outside the map layer 2 gives 255 and the others 0.
+// Fixed reads give layer 1 full weight. Otherwise a missing texture gives zero, and a pixel outside
+// a loaded map gives layer 2 full weight. The bounds check comes after integer division.
 u32 GetLayerWeight(short x, short z, int layer) {
     if (gLayerWeightsFixed) {
         return layer == 1 ? 0xFF : 0;
@@ -133,7 +138,7 @@ u32 GetLayerWeight(short x, short z, int layer) {
     return w;
 }
 
-// Logs every pixel where the six weights do not add up to 255.
+// Unused: sends pixel sums other than 255 to the silent DebugPrint.
 void CheckWeightMapSums(void) {
     for (int x = 0; x < 512; x++) {
         for (int z = 0; z < 512; z++) {
@@ -150,7 +155,7 @@ void CheckWeightMapSums(void) {
     }
 }
 
-// Checks the weight sums, then calls SaveWeightImage for matmap with layers 0 to 2 and matmap2 with layers 3 to 5.
+// Unused: checks the sums, then tries to save layers 0 to 2 as matmap.tga and 3 to 5 as matmap2.tga.
 void SaveMaterialMapTgas(void) {
     CheckWeightMapSums();
     HeapGuard guard;
@@ -173,9 +178,8 @@ void CheckWeightSum(const u8* w, int adj) {
 // Unused terrain painting path. Copies the upper four bits into both nibbles before summing layer weights.
 u8 RepeatHighNibble(u8 v) { return (v & 0xF0) | (v >> 4); }
 
-// Repeats each weight's high nibble in its low nibble. If the sum is not 255, the difference goes to
-// w[layer] when it can take it (a shortfall is added, an excess taken); otherwise the excess is taken from
-// layers 0 to 5 in order, skipping keep.
+// Unused: repeat each high nibble, then bring the sum to 255. Add a shortfall to the selected layer.
+// Take an excess from that layer if possible, otherwise from layers 0 to 5 in order, skipping keep.
 void NormalizeLayerWeights(u8* w, int layer, int keep) {
     for (int i = 0; i < 6; i++) {
         w[i] = RepeatHighNibble(w[i]);
@@ -215,9 +219,9 @@ static inline void ReadLayers(u8* cur, short x, short z) {
 // function used them here.
 static f32 Clamp0(f32 f) { return (f < 0.0f) ? 0.0f : f; }
 
-// Editor brush: blends the weights at the position toward value for the layer by strength, keeping the water layer's
-// weight, and returns 1 whenever the checks pass. Does nothing on the water layer itself, outside the map, or where
-// the water layer's weight is 0x80 or more.
+// Unused: blends toward the brush value on one layer and zero on the others, then restores the
+// water weight before normalization. Rejects the water layer, pixels outside the map and water
+// weights of 128 or more. Returns 1 for an accepted sample even if no pixel changed.
 int PaintLayerWeight(short x, short z, int layer, u8 value, f32 strength) {
     int done = 0;
     int locked = GetWaterLayer();

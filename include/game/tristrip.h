@@ -1,6 +1,7 @@
 #ifndef GAME_TRISTRIP_H
 #define GAME_TRISTRIP_H
-// tristrip.cpp's functions that other files call, as it defines them.
+// One shared batch. Use BeginTriStrip for vertices, BeginPrecipStrip for streaks or InitSkidSpline
+// for tire marks. End the current batch before starting the next one.
 #include "game/common.h"
 
 int BeginTriStrip(int);

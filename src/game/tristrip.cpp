@@ -1,8 +1,11 @@
-// Triangle strip batcher: a 60-vertex / 174-index buffer flushed to the GPU
-// when full, used for plain strips, two-sided skid quads and Hermite-spline skid ribbons (fading
-// with alpha along the curve).
-// FlushTriStrip sends the buffer. Talks to: drsurf; used by skid, dashhelper, billboard, precip, lightwall,
-// racing and mrender.
+// Builds triangles for effects in Excite Race, Challenge, Versus, Tutorial and replays. Plain strips,
+// rain and snow streaks (single view) and tire marks share room for 60 vertices and 174 indices.
+// A plain strip can cross a buffer boundary. FlushTriStrip saves the last two vertices so the next
+// vertex can finish a triangle. A streak starts a fresh quad, and a skid span starts with its own pair.
+// Skids follow a curve between wheel samples. Farther from the camera, fewer straight pieces trace it.
+// A wheel sample with draw off leaves a gap but still sets where the next span starts.
+// Talks to: drsurf draws the triangles. skid and precip supply samples. billboard, dashhelper,
+// lightwall, mrender and racing feed plain strips.
 #include "game/drsurf.h"
 #include "game/mrender.h"
 #include "game/mathutil.h"
@@ -169,8 +172,8 @@ int InitSkidSpline(int max, int subdiv, f32 scale) {
     return 1;
 }
 
-// Adds a ribbon edge (p - side, p + side) with tangent tan; when drawing, the span from the previous
-// edge is tessellated with a Hermite curve.
+// Saves the new edge even across a gap. With a previous edge and draw set, samples both sides of
+// the ribbon along Hermite curves and blends alpha between the two edges.
 void AddSkidRibbonSegment(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int draw, f32 alpha) {
     if (gSkidTriStrip.count >= gSkidTriStrip.max) {
         GamePanic("tristrip: exceeded skid vert limit");

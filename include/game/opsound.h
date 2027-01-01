@@ -1,6 +1,6 @@
 #ifndef GAME_OPSOUND_H
 #define GAME_OPSOUND_H
-// opsound.cpp's functions that other files call, as it defines them.
+// Unused: the old sound.lyt menu. For the Options screen see uioptions.cpp.
 #include "game/common.h"
 
 void ShowSoundOptions(void);

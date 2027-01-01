@@ -1,6 +1,6 @@
 #ifndef GAME_RACELOAD_H
 #define GAME_RACELOAD_H
-// raceload.cpp's functions that other files call, as it defines them.
+// Race preload, track waits, weather check and release on return to the menus (raceload.cpp).
 #include "game/common.h"
 
 struct RaceSetup;

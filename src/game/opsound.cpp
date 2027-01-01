@@ -1,7 +1,11 @@
-// Sound options menu ("sound.lyt"; the "opsound.lyt" string is unused): music, sound effect,
-// announcer, tyre and video volumes, the sound quality and race music choices and the speaker mixer,
-// saved to option section 4.
-// Talks to: options, mixer.
+// Unused: the old sound menu. Only RunOptionsScreen calls ShowSoundOptions, and nothing calls that screen.
+// Menus use ShowOptionsMenu in uioptions.cpp. In Excite Race, Challenge, Versus, Tutorial and replays,
+// this file has no part in changing the sound.
+// 1. ShowSoundOptions would open sound.lyt. Its two sliders are music and effects. The code lists controls
+//    for video, announcer, tyres, quality, race music and mixer too, but the layout leaves them out.
+// 2. ShowSoundMenu would read the SOUND options, zero music volume if music is off and watch for changes.
+//    On return it would set music_enabled from volume above 0.01 and write the values listed below.
+// Talks to: uioptions, uiapi, options, mixer, musicplr.
 #include <string.h>
 #include "game/common.h"
 #include "game/opsound.h"
@@ -95,7 +99,7 @@ f32 gOptionsVideoVolume;   // video_volume
 s32 gOptionsRaceMusicEnabled;   // race_music_enabled
 s32 gOptionsSoundQuality;   // quality
 
-// It reads the announcer volume here, after SetParam0 (so it is defined below the volume globals).
+// Unused: ShowSoundMenu skips this because the preview pointer stays null.
 inline void SoundOptions::ResetPreview(f32 param) {
     if (sound) {
         sound->SetParam0(param);
@@ -114,9 +118,8 @@ void HideSoundMenuGroups(void) {
 // Unused sound menu exit hook. It does nothing. The old menu writes settings after the dialog returns.
 void sound_menu_exit(struct Window*) {}
 
-// Reads the option section 4 (SOUND) settings into their globals: music_enabled, music_volume, spotter_volume,
-// effects_volume and quality (each applied as soon as it is read), tire_volume, video_volume and race_music_enabled;
-// one not there yet is created from the default (off, volumes 1, quality 0, race music 1).
+// Unused: read SOUND (section 4), creating missing entries. Start with music off, volumes 1, quality 0
+// and race music 1. Apply the effects volume and quality immediately.
 void LoadAudioSettings(void) {
     gOptionsMusicEnabled = 0;
     SyncOptionBool(4, "music_enabled", &gOptionsMusicEnabled);
@@ -138,7 +141,7 @@ void LoadAudioSettings(void) {
     SyncOptionInt(4, "race_music_enabled", &gOptionsRaceMusicEnabled);
 }
 
-// The "default" button: reloads option section 4 from the default options file, then reads it into the globals.
+// Unused: the default button would reload SOUND from default.opt before reading it again.
 int SoundMenuDefault(void) {
     OptionsDefault(4);
     LoadAudioSettings();
@@ -150,8 +153,7 @@ int SoundMenuForward(int) { return AdvanceMenu(); }
 
 static const MenuDesc gImageTestMenu = {"imgtest.lyt", 0, 0, 0, 0};
 
-// Opens the "imgtest.lyt" dialog, centred, with Escape giving kUIDialogBack and Enter giving kUIDialogOk.
-// ShowSoundMenu calls it when its own dialog returns kUIDialogOk.
+// Unused: the OK path asks for imgtest.lyt, which is absent from the US disc.
 void ShowImageTestMenu(void) {
     MenuItem items[] = {
         MenuItem(kKeyEscape, kUIDialogBack),
@@ -163,10 +165,8 @@ void ShowImageTestMenu(void) {
     UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
-// Loads the audio settings and shows the sound menu: sliders for video, effects, announcer, music and tire volume,
-// the sound quality and in-game music choices and the mixer. Afterwards the music (on when its volume is above 0.01),
-// spotter, tire and video volumes and the race music setting are saved as options; the effects volume is saved as it
-// is set (SetEffectsVolume), the quality and the mixer only by ShutdownMixer.
+// Unused: see top. On return write music volume and enable, spotter, tyre and video volumes and race music.
+// SetEffectsVolume writes its option directly. ShutdownMixer writes the quality and mixer index.
 void ShowSoundMenu(const char* layout) {
     LoadAudioSettings();
     f32 music = gOptionsMusicVolume;
@@ -220,7 +220,7 @@ void ShowSoundMenu(const char* layout) {
     SetOptionInt(4, "race_music_enabled", gOptionsRaceMusicEnabled);
 }
 
-// Only the unused RunOptionsScreen calls this. Opens sound.lyt in mode 0 to hide group 0x1F, then sets mode 2.
+// Unused: open sound.lyt in mode 0 (hide group 0x1F), then restore mode 2.
 void ShowSoundOptions(void) {
     gSoundMenuOpenMode = 0;
     ShowSoundMenu("sound.lyt");
@@ -230,8 +230,7 @@ void ShowSoundOptions(void) {
 // Unused sound menu canvas hook. Even the old dialog would call Draw instead.
 void SoundOptions::DrawCanvas(gxCanvas*) {}
 
-// Watches (4 bytes each) the mixer index (key 2), effects volume (0), sound quality (1), music (3), announcer (4),
-// tire (5) and video (6) values the menu edits, then fills mixerName for the current mixer.
+// Unused: watch seven four-byte values and fill in the current mixer name.
 void SoundOptions::Enter(void) {
     WatchValue(2, mixer, 4);
     WatchValue(0, fx, 4);
@@ -243,9 +242,9 @@ void SoundOptions::Enter(void) {
     UpdateMixerName();
 }
 
-// Applies a watched value the menu changed (keys set in Enter): 2 keeps the mixer index below GetMixerCount(), selects
-// that mixer and updates mixerName; 3 sets the music player volume, 0 the effects volume, 1 the sound quality; 4 plays
-// the announcer sample again (when loaded) at the new volume. 5 and 6 (tire, video) do nothing here.
+// Unused: keys 0, 1 and 3 would set effects volume, quality and music volume. Key 2 caps the mixer index
+// from above and changes the stored index and label. It leaves the running sound manager on its mixer.
+// Key 4 has no preview sound to play. Keys 5 and 6 have no action here.
 void SoundOptions::Changed(int item, void* value) {
     switch (item) {
     case 2:
