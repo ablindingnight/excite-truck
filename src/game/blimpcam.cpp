@@ -1,6 +1,16 @@
-// Free-flying blimp/debug camera: manual camera fly-through, pad input, and pose update.
-// Originally imported from github.com/orangedude27/excite-truck (CC0); now typed C++.
-// Talks to: cammgr, camframe, camrec, carbody, joy, keybd, eventq, vidsetup.
+// The US game runs the debug camera controls but never shows the blimp view.
+// 1. Each physics tick, even on pause, check player 1's controller. Skip this during a screenshot.
+//    A connected Wii Remote steers a stored debug camera: tilt turns it and the directional pad
+//    moves it. With A held, up and down change its field of view instead.
+//    None of this steers the normal race camera.
+// 2. The button for switching control schemes is unmapped. The keyboard supplies no replacement
+//    input. Unused: keyboard movement and the fly controls with ground following and edge panning.
+// 3. The replay saves and restores the blimp setting but offers no blimp controls. A developer's
+//    replay tool (see replay.cpp) would select the view with F2 to F6, which the Wii Remote cannot send.
+// Unused: the blimp view could move freely, aim at the target truck, follow it from behind, look
+// from another truck toward it or put the camera in the target truck's own frame.
+// Talks to: phystask, joy, rjoy, keybd, replay and cammgr.
+// Originally imported from github.com/orangedude27/excite-truck (CC0), now typed C++.
 #include "game/vidsetup.h"
 #include "game/valmatrix_mul.h"
 #include "types.h"
@@ -58,8 +68,8 @@ static __inline void CamMove(ValMatrix* f, const ValVec3* local) {
     f->pos.z = f->pos.z + world_move.z;
 }
 
-// The free (debug) camera: stick yaw/pitch and movement, trigger boost, keys up/down, the pointer at a screen
-// edge pans (faster the higher the camera is), and the camera keeps its height above the ground.
+// Unused: the fly controls would turn and move the camera, then pan near a screen edge if allowed.
+// The pan preserves the height above ground measured after movement.
 void UpdateFlyCam(void) {
     JoyStatus pad;
     s32 mouse_x;
@@ -143,8 +153,8 @@ void UpdateFlyCam(void) {
     TurnEuler(&gFreeCamPose.rot, pitchE);
 }
 
-// Only blimp modes 3 and 4 use the independent camera. Entering
-// either from outside that pair resets the free camera pose.
+// The view from another truck and the view in the target's frame keep a separate pose on camera reset.
+// Entering this pair from another blimp setting starts with an identity pose.
 BOOL IsIndependentBlimpCameraMode(s32 x) {
     switch (x) {
         case 3:
@@ -229,9 +239,8 @@ static __inline void SetFlat(ValVec3* v, f32 x, f32 z) {
     f32 y = 0.0f;
     v->Set(x, y, z);
 }
-// The debug camera, once a physics tick (nothing while taking a screenshot): button map entry 10 cycles pad and fly
-// camera control (the keyboard stands in for the pad when it reads); the pad orbits gFreeCamPose (pad bit 0x10) or
-// moves it or the blimp camera by gBlimpCamMode. With player set, blimp mode 1 aims at the target car, 2 follows it.
+// Each physics tick except during a screenshot, read the controller and update the stored debug pose.
+// A connected Wii Remote turns and moves it with tilt and the pad. No button switches to fly controls.
 void UpdateDebugCamera(int player) {
     JoyStatus pad;
     JoyStatus keys;
@@ -576,8 +585,8 @@ void UpdateDebugCamera(int player) {
     }
 }
 
-// Sets camera c from gFreeCamPose by gBlimpCamMode: 3 looks from car gBlimpSourceCar (moved by its pos) at the camera
-// target, 4 places it in the target car's frame, others take it as it is.
+// Unused: the view from another truck adds the stored offset in world axes and aims at the target.
+// The target-relative view composes the pose with the truck's frame. Other views copy the pose directly.
 void UpdateBlimpCamera(CamRec* c) {
     if (c->reset && !IsIndependentBlimpCameraMode(gBlimpCamMode)) {
         gFreeCamPose = c->pose;
@@ -621,8 +630,8 @@ s32 GetBlimpCamMode(void) {
     return gBlimpCamMode;
 }
 
-// Mode 3, or the current mode again, steps gBlimpSourceCar to the next car, skipping the camera target once. A new mode
-// sets up gBlimpCamState (mode 2) or gFreeCamPose (going into or out of modes 3 and 4).
+// Asking for the same setting again advances the source truck and returns. The view from another
+// truck also advances it on entry. Skip the target once, wrapping to the first truck at the end.
 void SetDebugCameraMode(s32 mode) {
     if (mode == 3 || gBlimpCamMode == mode) {
         s32 first = GetCameraTarget(0);

@@ -1,7 +1,7 @@
 #ifndef GAME_STUNTPART_H
 #define GAME_STUNTPART_H
-// Declares stunt particle event payloads (StuntPowerEv, StuntSparkEv), in-race/menu stunt emitters and fog controls.
-// Implemented by stuntpart.cpp; used by carbody, carmodel, caruimod, and efxman.
+// Truck effects. carbody sends the trail and spin records below. The reentry message carries just
+// a truck index. carmodel and the menu viewer use separate calls to apply and restore fog.
 
 #include "game/common.h"
 

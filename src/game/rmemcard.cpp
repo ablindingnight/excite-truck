@@ -1,9 +1,18 @@
-// Save data on NAND ("rmemcard"): reads the save file, checks the banner, asks the
-// player through the NAND dialogs (no space, too many files, corrupted file, ...) and writes the banner and
-// the save asynchronously (create, open, write, close) from a state machine polled by the frame callback,
-// blocking with a timeout where the caller needs a result.
-// The state machine is polled by the "memcard" background task.
-// Talks to: mcsys (format), kernel, bg, locale, res.
+// Wii system memory saves. The game keeps its data in foo.bar beside banner.bin. The save system
+// in mcsys builds the file and checks its contents. This file handles NAND reads, writes and prompts.
+// 1. Before reading, check for a 61,600-byte banner and a save that opens. If both checks fail on
+//    the first read, check space for a new save. If just one fails, offer deletion of both files
+//    or ask the player to confirm going on without saving. A short read also offers that choice.
+//    A NAND wear error on read offers the Wii Menu or play without saving instead.
+// 2. SaveGameFile copies the caller's data and returns success when queued. The memcard background
+//    task writes the banner first, then the save. Each file goes through create, open, write and
+//    close. NAND callbacks report each result so the task can advance. An existing file can be opened.
+// 3. Reads and new writes wait for a pending write. They fail if more than four seconds pass
+//    or the clock goes back before the start. Reset and shutdown also wait but proceed on timeout.
+//    The timeout itself never cancels the write. Confirming play without saving, or hitting the
+//    NAND file limit while creating a file, blocks later writes for the rest of the session.
+// The old memory card callback setters run but do nothing. mcstatus shows the NAND dialogs on screen.
+// Talks to: kernel, mcsys, bg, mcstatus, widgetwin, locale and res.
 #include "game/bg.h"
 #include <string.h>
 #include "game/common.h"
@@ -646,8 +655,8 @@ int SaveGameFile(const char* name, const void* data, s32 size) {
     return 1;
 }
 
-// Unless already handling one or the HOME menu is up: when the save task failed, shows NAND:MAXBLOCKS or NAND:MAXFILES
-// for those NAND results (others are only printed). Then clears w.err. Runs from RunWidgetWindowFrame.
+// The widget window checks for failed writes outside HOME and skips nested checks. File and block
+// limits show dialogs. Other results are discarded silently. The check clears the stored error.
 void HandleMemcardAsyncError(void) {
     if (gHandlingMemcardError || IsHomeButtonActive()) {
         return;

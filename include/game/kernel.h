@@ -1,7 +1,7 @@
 #ifndef GAME_KERNEL_H
 #define GAME_KERNEL_H
 
-// kernel.cpp's functions that other files call, as it defines them.
+// Wii system services, elapsed time, reset callbacks and movie frame buffers.
 #include "game/common.h"
 #include "game/bink.h"
 #include <revolution/GX/GXTexture.h>

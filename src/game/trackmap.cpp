@@ -1,7 +1,17 @@
-// Track map: renders the track lines into a render texture once per player
-// (trackmap.val settings), then draws it as a speed-zoomed, heading-up disc with the other trucks,
-// placed markers, the player's truck and the start/finish marker on top.
-// Talks to: idealline, sfline, mrender, texture, gart, world; drawn by racing.
+// The round map on the racing display. Each player gets a separate map when trackmap.val is present.
+// Without it, the first player's display can draw a progress bar instead.
+// 1. At setup draw the racing lines from above into a 256 by 256 pixel texture. Draw all lines
+//    with the first line texture, then again with the second, preserving the first pass's opacity.
+//    Reuse the result as the truck moves. OnTrackMapFrame runs but does nothing.
+// 2. Center the disc on the viewed truck. Turn it with the camera, reversing the heading when
+//    looking back and flipping the horizontal axis in Mirror Mode. The radius grows with ground
+//    speed from 250 world units at 50 mph to 350 at 140 mph. The outer half fades to the rim.
+// 3. Other trucks shrink toward the edge and disappear there. Ring Challenge pins its ring marker to
+//    the edge if it would lie outside. Draw the viewed truck in the center, then the start/finish
+//    marker if inside the disc, fading it toward the edge.
+// Excite Race, Versus, Tutorial and the Gate and Ring events request the map. Crush does not, though
+// setup may still build it. The crash camera skips it and replay uses a separate display.
+// Talks to: racing, ringchal, ilresmgr, sfline, idealline, mrender, texture, gart and world.
 #include "game/cammgr.h"
 #include "game/mem.h"
 #include "game/matrixutil.h"
@@ -407,9 +417,8 @@ inline void TruckDraw::DrawIcon(int i, f32 x, f32 y, f32 scale) {
     DrawRotatedPicture(art, part, -1, x, y, 0.0f, size, size, icons[i].angle);
 }
 
-// Draws the map in the box x, y, w, h: a disc of the map texture centred on the viewed truck and turned to the camera
-// heading, its radius in the world set by the truck's speed, fading out toward its edge; then the other players'
-// trucks, the placed markers, the viewed truck and the start/finish marker.
+// Draw the disc around the viewed truck with the camera's heading, adjusted for looking back and mirroring.
+// Draw other trucks inside it, then placed markers, the viewed truck and finally the start/finish marker.
 void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     SFMarker* m;
     TVtx verts[41] ALIGN(16);
@@ -557,8 +566,7 @@ int AddTrackMapIcon(const V2* pos, gArtSet* art, int part) {
 void ResetTrackMapMarker(int index) { gTrackMapMarkers[index].Reset(); }
 
 
-// Point and heading on the path, t of the way from node n to the next.
-// Squared length.
+// Interpolate position and direction from this point to its successor. The line strip samples at t = 0.
 static inline void NodeAt(const IdealPoint* segment, f32 t, V2* position, V2* direction) {
     position->x = Lerp(segment->pos.x, segment->next->pos.x, t);
     position->y = Lerp(segment->pos.y, segment->next->pos.y, t);

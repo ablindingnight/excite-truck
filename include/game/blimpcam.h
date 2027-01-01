@@ -1,6 +1,6 @@
 #ifndef GAME_BLIMPCAM_H
 #define GAME_BLIMPCAM_H
-// Blimp/debug camera (blimpcam.cpp): its functions, as it defines them.
+// Physics updates the debug pose. The blimp view itself is unused by the US game.
 #include "game/common.h"
 
 struct CamRec;

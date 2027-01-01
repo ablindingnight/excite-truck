@@ -1,7 +1,17 @@
-// Stunt car effects: the air-stream trails behind a car doing a stunt,
-// re-entry puffs, the invincible-car sparks and the stunt fog colour, plus the menu copies of
-// the emitter setup.
-// Registers world event handlers. Talks to: efxman, partman, event, mrender, world.
+// Truck stunt effects. Physics sends three messages. Each sets up a different effect for one truck.
+// 1. After more than a second in the air, physics reports any stall and the nose-up or nose-down input,
+//    six times over and capped at full. Each report of at least 35% nose-up with no stall grows an air-stream
+//    ribbon behind the truck a step; without one it fades. At exactly 35% it stays transparent. Damage, or
+//    contact at the first of the two rear wheels (index 2), hides it. Puffs along it start at truck velocity.
+// 2. During turbo, carbody sends a reentry message, unless the Tree Run tracker still remembers a tree
+//    hit during turbo. It raises the chance of a spark around the truck, and one can still appear as
+//    that chance falls. Sparks need about 1.5 seconds of turbo left, on the ground or in the air.
+// 3. Air spins light two arcs on opposite sides of the truck. Spin direction sets which way they bend.
+//    Damage hides the arcs too. These are drawn strips, separate from the emitted sparks.
+// carmodel temporarily changes fog for turbo trucks and the player's truck in Crush. The fog range
+// normally blinks in the last three seconds. Crush skips the blinking.
+// The truck viewer creates its own emitters and shows sparks and fog on trucks with unlimited turbo.
+// Talks to: carbody, stunts, event, efxman, carmodel, caruimod, partman and mrender.
 #include "game/partman.h"
 #include "game/event.h"
 #include "game/mem.h"
@@ -378,10 +388,11 @@ static inline RVec3 MtxEllipsePoint(const ValMatrix* m, f32 ang, f32 rx, f32 rz)
     return pos;
 }
 
-// The reentry amount rises by 8 per second (to 1) when the reentry flag was set, clearing it, and falls by 8 per
-// second (to 0) otherwise. With that amount as the chance, and the turbo time left at 1.5 or more, emits an effect at
-// a random point on the car's ellipse and up to twice half the stunt part's height above it (nothing is emitted when
-// dt is 0).
+// A reentry message raises the spark chance by 8 per second, otherwise it falls at the same rate.
+// Keep it between zero and one. Skip emission on a near-zero time step or below about 1.5 seconds
+// of turbo remaining. A spark starts on the truck's ellipse, up to one truck height along its up
+// axis. The emitter multiplies the truck's X and Z velocities by 1.05 and adds a random value
+// from -1 to 1 to its Y velocity.
 void UpdateStuntReentry(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
     f32 hx = 0.5f * stunt_part->sizeX;
     f32 hz = 0.5f * stunt_part->sizeZ;

@@ -1,10 +1,17 @@
-// Kernel: the program entry, system init/shutdown order, stack overrun guard,
-// millisecond/microsecond clocks, the reset/power-off path with its veto callbacks, and the overlay that
-// draws a planar YUV(A) video frame through indirect texturing (two small offset textures let the indirect
-// stages read Bink's linear planes as GX tiles; TEV constants turn YUV into RGB).
-// KernelInit's bring-up order: OS, files, memory, save storage, pads, SPU, MP3, GX, HOME menu.
-// DrawVideoFrame is the YUV movie frame overlay; "check_stack" is the stack guard.
-// Talks to: app, mem, file, bg, rmemcard, strmfile, gx.
+// Wii startup, clocks and system reset. This file also prepares and draws Bink movie frames.
+// 1. main passes an empty command line. Start the OS and video interface, files and memory, then
+//    streaming, the keyboard, background tasks, saves, profiling, controllers, sound, graphics and HOME.
+//    AppMain runs the game. The normal front end loops, so it never returns here for shutdown.
+// 2. A background task checks the last word of a 29 KiB stack area filled at startup. A change
+//    stops the game. The first millisecond reading sets the time origin used by both clocks.
+// 3. A system reset takes a separate path. Ask callbacks in registration order. A callback could
+//    cancel the reset, but the installed ones all agree. Call them in reverse order for cleanup,
+//    including a wait for pending saves, then ask the disc drive to cancel its work.
+//    A restart during a disc error goes to the Wii Menu, unless the "error" is just a released Reset button.
+//    The other requests return to the Wii Menu or shut down the controllers and power off.
+// For movies, two lookup textures let GX read linear rows as tiles. Four texture stages combine the
+// brightness and color planes into a screen rectangle, with an optional transparency plane.
+// Talks to: app, file, mem, bg, rmemcard, rjoy, spu, sdmp3, gx, homebtn, discerr and tevbink.
 #include "game/prof.h"
 #include "game/sdmp3.h"
 #include "game/bg.h"
@@ -277,10 +284,11 @@ fail:  // no memory, or a plane's texture object could not be made
     return 0;
 }
 
-// Draws the current video frame as a quad at (x, y), w * sx wide and h * sy high. alpha of 0.99 or more gives vertex
-// alpha 255 and 0.01 or less gives 0; in between it is scaled to 0..255. The planes are combined in four TEV stages
-// using indirect lookups into the two offset textures; stage 3 multiplies in the vertex alpha (and the frame's own
-// alpha plane when it has one), and the blend is SRCALPHA unless alpha is 255 with no alpha plane.
+// Draw the current movie frame as a rectangle. Truncate the origin and scaled dimensions to integers.
+// RenderBinkMovie supplies full opacity. With an alpha plane, the last of four texture stages combines
+// that plane with the vertex alpha and blends the result. Without it, the opaque draw replaces the pixel.
+// Unused: a caller could fade the rectangle. Alpha up to 0.01 gives zero, from 0.99 gives 255, and
+// values between are multiplied by 255 and rounded.
 void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 alpha) {
     int hasAlpha;
     int a;
@@ -471,7 +479,7 @@ void stack_check(void) {
     gStackCheckState.bottom = &gStackCheckState.top[-(n - 1)];
 }
 
-// Finds the deepest changed stack word and passes the used and total sizes in KiB to silent DebugPrint.
+// Unused on the normal menu path. The shutdown scan finds the deepest changed word and discards the result.
 void LogStackUsage(void) {
     u32* top = gStackCheckState.top;
     int size = gStackCheckState.size;
@@ -497,9 +505,7 @@ void OnKernelInit(void) {}
 void OnKernelShutdown(void) {}
 
 
-// Brings up the systems in order: OS, video, file, memory, config, stream files, keyboard, background
-// tasks, memory card, profile, pads, SPU, stream banks, MP3, graphics and the HOME menu; then logs the
-// date and starts the stack check task.
+// Start the Wii services and game systems, read the date and set up the stack guard.
 int KernelInit(void) {
     OSInit();
     VIInit();
@@ -531,7 +537,7 @@ int KernelInit(void) {
     return 1;
 }
 
-// Shuts down mostly in the reverse order of KernelInit.
+// Unused on the normal menu path. If AppMain returned, this would tear down the game systems.
 void ShutdownSystems(void) {
     RemoveBackgroundFunction(CheckStackOverrun);
     LogStackUsage();
@@ -555,8 +561,7 @@ void ShutdownSystems(void) {
     CallHooksEnd();
 }
 
-// Passes an empty command line to ParseCommandLine (so none of its switches is set), starts up, runs AppMain
-// and shuts down. Reaching the end is a panic.
+// Start with no command-line switches. If the game returns, shut down. Reaching the end is fatal.
 int main(void) {
     char cmd[0x100] = {0};
     if (ParseCommandLine(cmd) && KernelInit()) {
@@ -614,9 +619,9 @@ void RegisterResetCallback(int (*cb)(int, int), const char* name) {
     gResetCallbackNames[i] = name;
 }
 
-// Reset path. First asks every callback in order; a return of 1 cancels. Then calls them with 1 in reverse order and
-// cancels the DVD. Mode 0 restarts (or returns to the menu during a disc error), mode 2 powers down after the Wiimote
-// shuts down, any other mode returns to the menu.
+// Ask the callbacks in order; a veto returns at once. Otherwise run cleanup in reverse order and request
+// disc cancellation. A restart during a disc error goes to the Wii Menu, unless that "error" is only a
+// released Reset button. Power off waits for controller shutdown.
 void ResetSystem(int mode) {
     DebugPrint("resetting system...");
     for (int i = 0; i < gResetCallbackCount; i++) {

@@ -1,6 +1,6 @@
 #ifndef GAME_TRACKMAP_H
 #define GAME_TRACKMAP_H
-// trackmap.cpp's functions that other files use, as it defines them.
+// Per-player racing maps with a shared start/finish marker and shared slots for Ring Challenge markers.
 #include "game/common.h"
 
 class TrackMap;
