@@ -733,7 +733,8 @@ public:
         avel = angular_velocity;
         Wake();
     }
-    // Resets the obstacle to its rest pose and immediately puts it to sleep.
+    // Unused: no obstacle action sets a reset time. This would restore the obstacle's resting pose
+    // and immediately put it to sleep.
     virtual void Respawn(void) {
         Reset();
         Sleep();

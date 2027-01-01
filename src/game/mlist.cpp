@@ -311,8 +311,8 @@ void SortAndInitializeRenderBatches(MList* list) {
     list->flags |= 2;
 }
 
-// Releases what SortAndInitializeRenderBatches set up (forgets each batch's texture, clears flag 2) and deletes the
-// list's objects; ClearGrafLists calls it for both graf lists.
+// Unused: no course supplies track.grf. For each of the two course lists, this would release each drawing
+// batch's texture, delete the list's objects and mark the list as no longer prepared for drawing.
 void ReleaseMList(MList* list) {
     int i;
     for (i = 0; i < list->e.n; i++) {

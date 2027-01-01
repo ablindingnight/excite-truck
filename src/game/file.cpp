@@ -300,7 +300,8 @@ int LoadFileFromSystem(const char* name) {
     return -1;
 }
 
-// Creates the file through GetFileSystemForPath; -1 on failure.
+// Unused: a request to create a layout, sound list, world model or image file would return -1.
+// The game has no writable file system for these paths, so it could not create the file.
 int CreateFileFromName(const char* name) {
     FileSystem* fs = GetFileSystemForPath(name);
     if (fs) {
