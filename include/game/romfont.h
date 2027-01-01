@@ -1,6 +1,6 @@
 #ifndef GAME_ROMFONT_H
 #define GAME_ROMFONT_H
-// romfont.cpp's functions that other files call, as it defines them.
+// gx.cpp loads the ROM font, draws LOADING and frees the font at shutdown. discerr.cpp draws drive messages.
 #include "game/common.h"
 
 void DisplayMessageCentered(const char* msg);

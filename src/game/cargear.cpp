@@ -1,6 +1,14 @@
-// Car gearboxes: a Drawable that owns one gearbox per car. Each gearbox takes its ratios from the car,
-// finds the upshift speeds by sweeping the engine curve (carelem) until the next gear pulls harder,
-// and shifts automatically with a short delay between shifts. Called by carbody.
+// Automatic gearbox per truck in Excite Race, Challenge, Versus and Tutorial. The engine manager supplies the
+// torque curve first. Fetch uses the truck's ratios to find where the next gear pulls harder (see sweep below).
+// Reset and CarBody::SetState clear to neutral. Reverse (-1) takes effect here at once with -0.67 times first
+// gear's drive ratio. Automatic (-10) starts in first from neutral or reverse.
+// Compute runs after StepCarBodies each unpaused tick. In automatic with no shift underway, it compares blended
+// wheel and forward speeds with shift thresholds. A shift between forward gears needs over 0.5 s since reset or
+// the last timed shift, or over 2.5 s to drop back to the previous gear. The ratio changes first. The gear number
+// follows once the shift timer exceeds 0.25 s. During the shift carbody.cpp disengages the clutch and applies any
+// throttle adjustment.
+// Unused: manual forward selection (auto_shifting stays on) and packet gears (packet playback stays off).
+// Talks to: carelem, carbody, playcar, aicar, phystask.
 #include "game/raceopts.h"
 #include "game/mem.h"
 #include <math.h>
@@ -83,9 +91,9 @@ void CarGear::Fetch(int car) {
         if (i < count - 1) {
             f32 next = gear_info[1].ratio;
             f32 x;
-            // Sweep rpm from 3500 up to the redline in steps of 50 until the next gear would pull harder at
-            // the
-            // resulting rpm; that rpm divided by this gear's ratio is the upshift speed.
+            // Test current rpm x from 3500 in steps of 50 below redline. Compare torque minus drag, times gear
+            // ratio, at the same road speed. Stop at the first win for the next gear or when x reaches or passes
+            // redline. Store x divided by the current ratio, not the next gear's rpm y.
             for (x = 3500.0f; x < max; x += 50.0f) {
                 f32 s = x / r;
                 f32 y = s * next;
@@ -127,8 +135,8 @@ void CarGear::Clear(int car) {
     request = 0;
 }
 
-// Per-frame gear logic. request is a fixed gear (or reverse, negative), or -10 for automatic.
-// Automatic mode compares a blend of body and driven-wheel speed against this gear's up and down speeds.
+// Automatic uses 85% driven-wheel speed plus 15% of 1.12 times forward speed, divided by rpm_to_speed.
+// Fixed requests set gear and target together, bypassing the shift timers.
 void CarGear::Compute(int car) {
     CarBody* race_car = gCarBodies[car];
     f32 load = race_car->drive_throttle;
@@ -181,7 +189,7 @@ void CarGear::Compute(int car) {
         }
     }
     sinceShift += kFrameTime;
-    // A shift takes up to 0.25 s; meanwhile shift_throttle_adjustment cuts (upshift) or blips (downshift) the throttle.
+    // Until shiftTime exceeds 0.25 s, subtract 1 on an upshift or add 0.8 on a downshift ending above first.
     if (gear != selected_gear) {
         shiftTime += kFrameTime;
         if (selected_gear < 1 || gear < 1 || shiftTime > 0.25f) {

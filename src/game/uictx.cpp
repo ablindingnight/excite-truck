@@ -1,6 +1,11 @@
-// UI contexts: the stack of UI drawing contexts (a 2D transform plus fade
-// values) pushed while menus draw, with pooled allocation for the contexts and stack nodes.
-// Pool "UIContext::pool". Talks to: uidraw, gtext, gart, uianime.
+// Drawing state for menus and races. At application startup uidraw.cpp pushes an identity transform with full
+// opacity and both scales at 1. This root lasts across Excite Race, Challenge, Versus and Tutorial.
+// Window::DrawContent pushes the animation context for a run of visible widgets with the same animation index.
+// Widgets can push a temporary context above it. Art and text use the top context. Popping restores the previous
+// one and frees just the stack node. The owner keeps the context.
+// CombineUIContexts multiplies opacity, height scale, overall scale and rotation, but adds positions directly.
+// Stack nodes and heap contexts have separate 32-entry pools. Each pool goes away with its last allocation.
+// Talks to: uidraw, window, widgets, uianime, gart, gtext, pool.
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/log.h"
@@ -94,7 +99,7 @@ void UIContextBegin(void) {
 cnode* GetNodeBelowTop(void);
 void PopUIContextNode(cnode* n);
 
-// Pops any stack nodes still left (with a message) and frees the stack; the contexts themselves are not freed.
+// Drops any remaining nodes and frees the tracker. DebugPrint is silent. Contexts still belong to their owners.
 void UIContextEnd(void) {
     if (gUIContextTrackerPtr->top) {
         DebugPrint("UIcontext: Some contexts not popped.  Freeing memory now.");

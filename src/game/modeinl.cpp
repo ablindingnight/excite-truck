@@ -1,7 +1,12 @@
-// Shared inline helpers. Everything this unit defined itself was dead-stripped; what survives are the
-// weak copies other units use: the GameMode base constructor and default virtuals, 3x3 rotation matrix
-// and vector helpers, the ease curve, Lerp/Round, the colour packer and the sound stop helper.
-// Nothing here calls out; amaster, crashmode, ppsys and others link these copies.
+// Shared game mode and maths routines. Challenge's Ring event (Freestyle) builds its RingChalMaster with the
+// GameMode constructor here. Its inherited CreateDeityTaskMgr returns NULL, so InitDeity makes the race
+// controller's standard task manager. Gate and Crush supply their own hooks, as does BetaMaster for Excite Race,
+// Versus and Tutorial.
+// Unused: the base intro and replay drawing hooks (all four masters override both), the two placeholder listener
+// constructors and fn_modeinl_Consts (stripped). The linker kept both weak and ordinary functions here.
+// Other files use the matrix and vector operations, Ease, Lerp, rounding and colour packing. Ring also uses
+// StopGameSound to request a stop and cancel a pending restart.
+// Talks to: amaster, deity, ringchal, crashmode, ppsys.
 #include "game/matrixutil.h"
 #include <math.h>
 #include "game/common.h"
@@ -16,7 +21,7 @@
 #include "game/sound.h"
 #include "game/dot3.h"
 
-// Nothing in this unit calls the shared helpers below, so their copies are written out here as weak functions.
+// SetEuler uses Dot through MultiplyMat3. Other units also link to the shared routines here.
 
 // The race and tree-hit listener interfaces.
 // The constructors below are stripped by the linker.
@@ -25,9 +30,8 @@
 #include "game/physlistener.h"
 #include "game/gamemode.h"
 
-// Wii only: unused constructors, which the linker strips.
-// LongImpl/ShortImpl are placeholders with no defined virtuals, so a PC build would need their vtables; it gets the
-// interface tables from boostman/treehit instead.
+// Unused: these Wii-only placeholders declare virtual methods without bodies. Their constructors are stripped.
+// The host build skips both classes. BoostMan and TreeHit implement the listener interfaces elsewhere.
 #ifdef __MWERKS__
 class LongImpl : public IRaceListener {
 public:
@@ -114,8 +118,8 @@ DECL_WEAK void Mat3::SetEuler(f32 y, f32 x, f32 z) {
     MultiplyMat3(this, &r, this);
 }
 
-// RVec3's and ValMatrix's own members, given a body here under their link names. This file has five such copies
-// (here and below); achview, ball, panelvol, ppsys and nine other units use them.
+// Five RVec3 and ValMatrix member definitions use their link names here and below. Callers include achview,
+// ball, panelvol and ppsys.
 extern "C" {
 
 // Constructs an RVec3 in the supplied storage from x, y and z.
@@ -197,10 +201,10 @@ DECL_WEAK void __as__5RVec3FRC5RVec3(RVec3* out, const RVec3* v) { *out = *v; }
 DECL_WEAK void __ct__9ValMatrixFv(ValMatrix*) {}
 }
 
-// Returns zero by default for the intro draw hook, which all four arena modes override.
+// Unused: all four arena masters override this default intro hook.
 int GameMode::DrawIntro(int p) { return 0; }
 
-// Empty replay overlay hook overridden by each arena mode.
+// Unused: each arena master draws its own replay overlay instead.
 void GameMode::DrawReplayOverlay(int p) {}
 
 // Returns null for freestyle's RingChalMaster so InitDeity creates the standard task manager.

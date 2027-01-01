@@ -1,6 +1,6 @@
 #ifndef UICONTEXT_H
 #define UICONTEXT_H
-// The UI draw context (produced by uictx.cpp; read by widgets, gtext, uidraw, and widgetwin).
+// Drawing state for art, text and widgets. See uictx.cpp for the stack and its ownership rules.
 #include "game/common.h"
 #include "game/math_types.h"
 // The name is the game's: uictx.cpp's pool tag "UIContext::pool".

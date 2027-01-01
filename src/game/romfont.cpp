@@ -1,6 +1,12 @@
-// ROM font text: loads the console's ROM font and draws boot-screen
-// messages with it straight onto a cleared screen.
-// Also error messages ("dr: can't init ROM font!"). Talks to: gx, drtex, gxcanvas; used by discerr.
+// The Wii ROM font supplies LOADING at graphics startup and the disc error screens in any mode (Excite Race,
+// Challenge, Versus and Tutorial). Both paths clear the frame buffer, plot glyph pixels from the font sheet
+// with gxPoint and show the buffer. The rom_tex texture made at startup is released at shutdown but neither
+// draw uses it.
+// LOADING starts at (450, 380) with a 120 by 30 pixel blink area. For a disc error, drIdle passes the message
+// to DisplayMessageCentered. It replaces line breaks with spaces and starts at (70, 120), despite the name.
+// Unused: the reconstructed boot dialog (stripped) and the SJIS log branch (a 16-bit result cannot equal
+// 0x120F00). The font failure message goes to silent DebugPrint.
+// Talks to: gx, gxcanvas, drtex, discerr, OSFont.
 #include <string.h>
 #include "game/common.h"
 #include "game/romfont.h"
@@ -106,7 +112,8 @@ void FreeRomFont(void) {
     }
 }
 
-// Draws str with the ROM font, wrapping words past x = 570; a negative x starts at -x.
+// Start at -x for a negative x, otherwise 70. At a space, if the next word alone would pass 570 from the
+// current pen position, skip the space and move to x = 70, 32 pixels down. The test omits the space's width.
 void DrawWrappedString(int x, int y, const char* str) {
     int py;
     const char* s;
@@ -175,8 +182,8 @@ void DisplayMessageCentered(const char* msg) {
     UpdateFrameBuffer();
 }
 
-// The boot screen (date/time stamp, version check and the progressive/interlaced dialog): never called in this
-// build, so the linker strips its code, while the object keeps its strings. Body reconstructed from the strings only.
+// Unused: boot date, version and progressive/interlaced dialog. No caller or linked body. Reconstructed
+// from the surviving strings alone.
 static void BootScreenUnused(const char* name, int a, int b, int t[6], int dtv, int pro) {
     DebugPrint("%s %d %d", name, a, b);
     DebugPrint("%d:%d:%d", t[3], t[4], t[5]);

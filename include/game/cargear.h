@@ -31,7 +31,7 @@ struct CarGear {
     s32 target;     // offset 0xC
     // Gear left at the last shift. A downshift back to it between forward gears waits over 2.5 s instead of 0.5 s.
     s32 prev;       // offset 0x10
-    // Requests other than -10 and packets set gear directly. Automatic forward shifts test sinceShift and shiftTime.
+    // Fixed requests set gear directly. Unused: packet writes (see cargear.cpp). Automatic shifts use both timers.
     s32 gear;       // offset 0x14
     // Automatic shifts between forward gears need over 0.25 seconds. Fixed requests bypass this timer.
     f32 shiftTime;  // offset 0x18
