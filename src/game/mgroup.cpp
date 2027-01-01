@@ -1,7 +1,14 @@
-// Morph groups: terrain morph groups from mmorph.val (each moving a set of
-// terrain regions over its time window) and the water/lava overlay model lists that blend between
-// the groups' states.
-// Time windows are start_t / stop_t. Talks to: phystask (morph weights in the packet), model, eve.
+// One terrain action can move several regions together. A group's position controls both their heights
+// and the models drawn into the overhead ground map.
+// 1. Race physics loads named groups from mmorph.val and looks up their region indices in mregion.val.
+//    Groups go to the front of the list, so index 0 in wlmodels.val refers to the last group read.
+// 2. An action sequence can select a group by name and set its position over time. For each region in
+//    the group, interpolate from its start_t weight at position zero to its stop_t weight at position one.
+//    Physics reset sets group positions to zero. Some starting weights are nonzero.
+// 3. Draw wlmap.mod first. A group with a positive position marks its overlay lists. Draw each marked list
+//    once. It follows one or two groups and blends two or four models by their positions.
+// 4. Physics cleanup releases the base model, groups, regions and overlay models.
+// Talks to: phystask, actseq, valtable, swlmap, model.
 #include "game/strcopy.h"
 #include "game/mem.h"
 #include <string.h>
@@ -22,8 +29,7 @@
 namespace {
 // One terrain region moved by a morph group.
 struct MorphRegion {
-    // Reads the morph interval and resolves the named terrain region to
-    // its index. A missing region triggers GamePanic.
+    // Read the two endpoint weights and look up the region index. A missing region triggers GamePanic.
     MorphRegion(ValueNode* node, ValueTable* regions) {
         start = node->GetFloat("start_t");
         stop = node->GetFloat("stop_t");
@@ -159,8 +165,7 @@ MorphGroup* GetMorphGroup(int i) {
 void CreateMorphGroupFromKey(MorphGroup** head, ValueNode* node, const char* key, ValueTable* regions);
 void LoadOmlLists(OmlList** head, ValueNode* node, const char* key, int unused);
 
-// Loads the morph groups (mregion.val, mmorph.val) and their overlay model lists (wlmodels.val) when those files
-// load, then wlmap.mod; clears gMGroupsLocked.
+// Look for regions first, then groups, then overlay lists. Load the base map model even if a table is missing.
 void LoadMorphAndRegionData(void) {
     gMorphGroups = NULL;
     ValueTable* regions = TryLoadValueTable("mregion.val");
@@ -267,7 +272,7 @@ void ClearOmlList(OmlList** head) {
 }
 
 
-// Requests position zero for each group before clearing the lock. A set lock suppresses all those position writes.
+// Set each group to its starting position. The lock is only ever written with zero.
 void ResetAllMorphGroups(void) {
     for (MorphGroup* g = gMorphGroups; g; g = g->next) {
         SetMorphGroupPosition(g, 0.0f);
@@ -306,8 +311,8 @@ int CheckRegionExists(MorphGroup* group, int region) {
     return 0;
 }
 
-// Draws gWlMapModel, then the overlay lists of each group with t above 0, their models blended by the groups' t
-// (SplitMorphWeights).
+// Draw the base model. Mark the lists of groups with positive positions, then draw each marked list once.
+// The first model gets at least 1/255 alpha. The others take their computed weights directly.
 void DrawMorphGroups(void) {
     mrModelDraw(gWlMapModel);
     for (MorphGroup* g = gMorphGroups; g; g = g->next) {

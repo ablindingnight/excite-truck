@@ -1,6 +1,6 @@
 #ifndef GAME_SUNFLARE_H
 #define GAME_SUNFLARE_H
-// sunflare.cpp's functions that other files use, as it defines them.
+// Effects setup owns the sprites, sky updates their visibility and world draws them in a single view.
 #include "game/common.h"
 
 void InitializeSunFlare(void);
@@ -8,8 +8,7 @@ void FreeSunFlare(void);
 void HideSunFlares(void);
 void DrawSunAndFlares(void);
 void SetSunFlareDirection(const ValVec3* dir);
-// SetSunColor and SetSunFlareIntensity are called only by trackmod's graf handlers, which never run in the
-// retail game, so the sun sprite keeps InitializeSunSprite's white (0xFFFFFFFF).
+// Unused: the track model handlers that would adjust colour and intensity need track.grf.
 void SetSunColor(u32 rgb);
 void SetSunFlareIntensity(f32 intensity);
 

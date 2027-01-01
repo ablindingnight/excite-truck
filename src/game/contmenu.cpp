@@ -1,8 +1,13 @@
-// Controller options menu ("contunified.lyt"): a rumble and a speaker toggle
-// for each of two controllers, saved to the "force_feedback" / "controller_speaker" options, and a
-// "decide" button. The items are menu states.
-// Main function: MenuDoControlUnified.
-// Talks to: options, locale, gtext, uidraw, sound, rjoy.
+// Unused: a menu for rumble and speaker settings on two Wii Remotes. The screen exists in contunified.lyt.
+// ShowOptionsMenu would open it on the controller settings result (3). No US Options control, key binding
+// or poll returns that result.
+// 1. Each remote has a rumble row and a speaker row. Up and Down would move among these and a final
+//    Decide row. Left turns a focused option on and Right turns it off.
+// 2. Switching rumble on starts a half-second preview. Switching the speaker on queues a sound for
+//    the next update. Turning an option off leaves its timer or pending sound alone.
+// 3. Confirming on Decide would write the four choices, request a save and stop rumble by channel number.
+//    Back skips those steps. Both exits return the selection to the first row.
+// Talks to: uioptions, uiapi, options, sound, rjoy, joy, rmemcard.
 #include "game/common.h"
 #include "game/sound.h"
 #include "game/gtext.h"
@@ -30,7 +35,7 @@
 int gControllerRow;      // the selected row
 int gLastControllerRow = 4;  // the last row
 
-// The "decide" row: confirms the menu.
+// Unused: highlight Decide on the last row. The Enter key filter handles confirmation.
 class DecideItem : public UICustomControl {
 public:
     // Unused controller dialog. Starts the Decide row unselected until its first row check.
@@ -55,7 +60,7 @@ public:
     int selected;  // offset 0x18
 };
 
-// An on/off option row. It holds uifnt_o.gtx in font while it exists; Draw does not use font.
+// Unused: common focus, input and drawing for the four switches.
 class OptionItem : public UICustomControl {
 public:
     // Clears selected and focused, sets value to 1 and gets the uifnt_o.gtx font.
@@ -150,8 +155,7 @@ public:
     bool focused;  // offset 0x29
 };
 
-// Left turns it on and starts a 0.5 second test rumble (it ends when the 0.5 seconds are up); right only turns it
-// off. Saved as force_feedback in option set pad + 8.
+// Unused: a change from off to on starts the timer. Right clears the value without cancelling the preview.
 class RumbleItem : public OptionItem {
 public:
     // Unused rumble row. The old start time keeps the motor off until enabling rumble starts a half-second preview.
@@ -202,7 +206,7 @@ public:
     f32 start;  // offset 0x2C
 };
 
-// Turning it on plays a_accept.sfx with mask 1 << pad. Saved as controller_speaker in option set pad + 8.
+// Unused: a change from off to on queues a_accept.sfx. Update sets the pad mask before requesting playback.
 class SpeakerItem : public OptionItem {
 public:
     // Each speaker control starts with a clear change flag and pad mask.
@@ -269,7 +273,7 @@ public:
     GameSound* sound;  // offset 0x30
 };
 
-// Moves the selected row up, not above the first.
+// Unused: move up one row, stopping at the first.
 int SelectPrevControllerRow(int) {
     if (--gControllerRow < 0) {
         gControllerRow = 0;
@@ -278,7 +282,7 @@ int SelectPrevControllerRow(int) {
     return 0;
 }
 
-// Moves the selected row down, not past the last.
+// Unused: move down one row, stopping at Decide.
 int SelectNextControllerRow(int) {
     if (++gControllerRow > gLastControllerRow) {
         gControllerRow = gLastControllerRow;
@@ -287,12 +291,13 @@ int SelectNextControllerRow(int) {
     return 0;
 }
 
-// Unused Enter filter. Ignores the argument and accepts only when the controller selection is on row 4.
+// Unused: accept Enter only on Decide, the last row (index 4).
 int IsLastControllerRow(int) { return gControllerRow == gLastControllerRow; }
 
-// Shows the dialog with a rumble row and a speaker row for each of the two controllers and the decide row. Enter on
-// the decide row saves the four settings (and the memory card when one is present) and stops the rumble; Escape
-// leaves without saving or stopping the rumble.
+// Unused: load force_feedback and controller_speaker for the first two remotes (sections 8 and 9).
+// Missing settings are created as enabled even if the player later backs out. Confirming writes the choices,
+// requests a save and stops rumble on consecutive channels starting at zero, one per connected remote.
+// Gaps in the connected channels can leave a remote out. Both confirm and Back reset the row.
 void MenuDoControlUnified(void) {
     RumbleItem rumble[2];
     SpeakerItem speaker[2];

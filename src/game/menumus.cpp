@@ -1,9 +1,17 @@
-// Race music: the track's music, the pre-race and post-race songs streamed as
-// three sounds, which one plays depending on loading and race state, the goal-line sting after a race,
-// and the master volume fade.
-// The menu and interlude song calls here are empty; the menu songs are in musicplr.
-// The pre-race song is "mus_prerace.sng".
-// Talks to: sound, trackmusic (music choices per track), loading, world.
+// PreloadRace queues three built-in songs. Each physics tick, even paused, UpdateMusicState checks for
+// loaded sets, creates their sounds and chooses which to loop. Front-end music lives in musicplr.cpp.
+// 1. Excite Race, Challenge and Versus wait at the tips screen. The pre-race song can start once the
+//    loading picture fades away. Once the world fade clears, pressing 2 on the first Wii Remote restarts
+//    physics and resets the song choice for racing. Tutorial, Retry and Restart skip the tips wait.
+// 2. At a normal finish the first tick requests the goal-line sound, stops the track song and holds
+//    back the post-race song. Later ticks before four seconds select the track song again. Its volume
+//    falls to zero over the first second after the finish. At four seconds the post-race song takes over.
+//    A fresh replay goes straight to post-race music without the goal-line sound.
+// 3. With an SD card song selected, the built-in songs still get play and stop calls at zero volume.
+//    The MP3 player gets the music level without the world or finish fade. The pause menu cuts either
+//    source to one fifth. Race cleanup stops and frees the built-in songs.
+// Unused: the empty interlude and kiosk hooks and the jump camera's pause request (no event has jump points).
+// Talks to: raceload, phystask, loading, amaster, replay, trackmusic, musicplr, sound, voldash, carsnd.
 #include "game/menumus.h"
 #include "game/racesetup.h"
 #include "game/trackmusic.h"
@@ -180,9 +188,11 @@ void ResetRaceMusic(void) {
     gMusicFollowsWorldFade = 0;
 }
 
-// Every physics tick: loads any missing song, then loops one of three and stops the others (none while the loading
-// screen fades): pre-race while loading and from then on, else post-race when the arena is done or on the replay
-// screen, else the track song. A race end plays gGoalLineSound; then the track song plays 4 s, faded out over 1 s.
+// A loading wait keeps pre-race music selected until reset. From the wait's second tick the built-in
+// songs follow the world fade. While the waiting screen's picture fades, select no song.
+// Without a wait, select the track song during racing and the post-race song on replay or at the finish.
+// Outside replay, the first finish tick requests the goal-line sound and blocks the post-race loop.
+// Subsequent ticks before four seconds select the track song with a fade to silence over the first second.
 void UpdateMusicState(void) {
     if (!gTrackSongLoaded || !gPostRaceSongLoaded || !gPreRaceSongLoaded) {
         LoadMusicTracks();
@@ -272,8 +282,8 @@ void StopInterludeSong(void) {}
 // Unused cut hook for immediate interlude music or a reset after a non-overlapping song.
 void OnInterludeSongCut(void) {}
 
-// Only stores gRaceMusicPaused: UpdateMusicState sets it from IsEscapeMenuActive before the volume is next set,
-// so the jump camera's calls change nothing.
+// Unused: only the jump camera asks for this pause, and no event has a jump_file. The next music tick
+// takes the pause setting from the escape menu.
 void SetRaceMusicPaused(u8 paused) { gRaceMusicPaused = paused; }
 
 // Stores the race music volume and immediately calls UpdateMusicVolume to apply the current fade.
@@ -291,9 +301,8 @@ void OnKioskKeySequenceMatched(int) {}
 // Empty menu song hook after the kiosk loop's fatal load check.
 void PlayMenuSong(int) {}
 
-// Queues the race's three .sng sets (mus_<setup->track>.sng, mus_prerace.sng, mus_postrace.sng) and names their
-// sounds the same with .sfx. PreloadRace calls it.
-// With one part per song the ".2" name is never made.
+// PreloadRace queues the track, pre-race and post-race .sng sets here. Each gets one .sfx name.
+// Unused: the second part in this loop. If voicesnd finds the first sample it looks for .2.sfx itself.
 void LoadTrackMusic(const RaceSetup* setup) {
     const char* track = setup->track;
     int i;

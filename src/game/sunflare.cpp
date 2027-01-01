@@ -1,6 +1,15 @@
-// Sun and lens flare ("flare.val", "burst.tex"): a sun sprite and up to 8 flare
-// sprites strung along a rod through the screen centre, shown only on clear days.
-// Talks to: weather, trkefx, mrender, texture, gx, sky.
+// Draws the sun and a line of lens flares in daylight without rain or snow. Fog does not rule them out.
+// Only a single view draws them: split screen shows none.
+// 1. Effects setup loads burst.tex for the sun and eight flares from flare.val. Each flare supplies its
+//    radius and alpha but leaves its slide along the line to chance.
+// 2. The sky supplies the sun position relative to the camera. The sun and flare set use different screen
+//    margins. A depth sample from an earlier test makes them fade in or out together as the sun comes
+//    into view or passes behind scenery.
+// 3. Drawing temporarily turns fog off. Each flare slides according to the sun's horizontal position.
+//    Both sun and flares fade towards the left and right edges of the screen.
+// 4. An effects reset hides the individual sprites. Teardown releases the textures and the sun's depth test.
+// Unused: track.grf could change the sun colour and intensity. US tracks have no such resource.
+// Talks to: efxman, weather, trkefx, sky, world, mrender, gx, texture.
 #include "game/clamp01.h"
 #include "game/graf.h"
 #include "game/common.h"
@@ -74,8 +83,8 @@ f32 GetSunFlareDepth(void) {
     return zfar - 1.0f;
 }
 
-// Reads up to 8 flares from the node's children (texture; radius, alpha and slide default to random values) and the
-// set's pivot_depth and rod_length; notes the largest radius.
+// Read up to eight children. Roll radius, alpha and slide on random stream 0 before applying the file values.
+// The largest radius gives the whole set its screen margin.
 void InitializeSunFlareSet(FlareSet* flare_set, ValueNode* node) {
     f32 maxR = 0.0f;
     flare_set->count = 0;
@@ -143,8 +152,8 @@ void FreeSunSprite(void) {
     s->obj = NULL;
 }
 
-// Puts the sun on the screen at the given depth and marks it visible when that point is on screen (with its radius as
-// margin) and the visibility test passes.
+// Test the sun with its radius as margin and update its depth test if in range. Visibility follows
+// the previous depth result gradually.
 void UpdateSunVisibility(const RVec3* sun_position, f32 depth) {
     TransformWorldToScreen(sun_position, &gSunSprite.pos);
     gSunSprite.pos.z = depth;
@@ -172,9 +181,9 @@ void UpdateSunFlareVisibility(FlareSet* flare_set, const RVec3* sun_position, f3
     }
 }
 
-// Draws the sprite as a quad of its radius at its screen position, alpha faded from full within 0.2 of the screen
-// width from the centre to a quarter at the edge, then by the sun's visibility test (gSunSprite.obj). The sun's quad
-// sits at 45 degrees; a flare's turns with (x - y) / 50.
+// Keep the sprite's alpha within 20% of screen width either side of centre. Scale it down to a quarter
+// at either edge. Then apply the sun's visibility factor. The sun uses fixed diagonal axes. A flare
+// rotates by (screen x - screen y) / 50 radians.
 void DrawFlareSprite(const Sprite* sprite, int sun) {
     RVec3 p = sprite->pos;
     RVec3 u;
@@ -207,9 +216,9 @@ void DrawFlareSprite(const Sprite* sprite, int sun) {
     }
 }
 
-// Lays the flares on a rod of rodLength on the line from the sun through the point pivotDepth ahead of the camera,
-// ending pivotDepth past it: flare i at i / count of the way, moved by its slide times the sun's screen x / width
-// (clamped to the rod). Each visible flare that lands on screen is drawn with its texture.
+// Centre a 250-unit line 125 units ahead of the camera, pointing away from the sun.
+// Flare i (0 through 7) goes the fraction i / 8 + slide * (sun screen x / screen width) of the way along it,
+// from the sunward end, and stays on the line. Draw only visible flares whose projected centres are on screen.
 void DrawLensFlares(FlareSet* flare_set) {
     ValMatrix* c = GetCameraMatrix();
     RVec3 pivot;
@@ -246,8 +255,7 @@ void DrawSunSprite(void) {
 }
 
 
-// Enables the sun flare when the weather is clear; only then reads the "sun" flare set from flare.val (count 0 when the
-// file is missing, the set left as it was when it has no "sun" entry) and sets up the sun sprite.
+// Set up both the flare set and the sun sprite when night and precipitation are both zero.
 void InitializeSunFlare(void) {
     WeatherDef* w = GetWeatherDef();
     u8 on = 0;
@@ -277,7 +285,7 @@ void FreeSunFlare(void) {
     }
 }
 
-// When enabled, marks the flares and the sun sprite as not visible.
+// Hide the sun and each flare on reset. The set's own visibility flag stays as it was.
 void HideSunFlares(void) {
     if (gSunFlareEnabled) {
         SunFlare* f = gSunFlareSet.flares;
@@ -288,8 +296,8 @@ void HideSunFlares(void) {
     }
 }
 
-// When the sun flare and its drawing are enabled, with fog off: draws the visibility test and the sun sprite when the
-// sun sprite is visible, and the lens flares when their own flag is visible.
+// Save and disable fog, draw visible sprites and restore fog. The sun's DrawVisibilityTest is empty.
+// The sky update can queue a depth sample for a later update if the sun is on screen and the queue has room.
 void DrawSunAndFlares(void) {
     if (!gSunFlareEnabled || !gSunFlareDrawEnabled) {
         return;
@@ -321,14 +329,14 @@ void SetSunFlareDirection(const ValVec3* dir) {
     }
 }
 
-// When enabled, sets the sun sprite's color, keeping its alpha.
+// Unused: replace the sun's RGB while keeping its alpha.
 void SetSunColor(u32 rgb) {
     if (gSunFlareEnabled) {
         gSunSprite.color = (gSunSprite.color & 0xFF000000) | (rgb & 0xFFFFFF);
     }
 }
 
-// When enabled, sets the sun sprite's alpha to the intensity (0 to 1) and scales each flare's alpha by it.
+// Unused: clamp intensity, set the sun's alpha and multiply each flare's current alpha by that intensity.
 void SetSunFlareIntensity(f32 intensity) {
     if (gSunFlareEnabled) {
         intensity = Clamp01(intensity);

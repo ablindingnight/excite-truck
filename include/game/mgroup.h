@@ -1,6 +1,6 @@
 #ifndef GAME_MGROUP_H
 #define GAME_MGROUP_H
-// mgroup.cpp's functions that other files call, as it defines them.
+// Named terrain changes. Physics sets the region weights and the overhead map draws the matching models.
 #include "game/common.h"
 
 struct MorphGroup;

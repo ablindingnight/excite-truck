@@ -1,6 +1,6 @@
 #ifndef GAME_CONTMENU_H
 #define GAME_CONTMENU_H
-// Controller options menu (contmenu.cpp): its function, as it defines it.
+// Unused: the two-remote settings dialog needs a result of 3 from the Options screen.
 #include "game/common.h"
 
 void MenuDoControlUnified(void);

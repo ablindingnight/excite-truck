@@ -1,6 +1,6 @@
 #ifndef GAME_MENUMUS_H
 #define GAME_MENUMUS_H
-// Plays the race songs and controls their fade and volume; the menu and interlude calls are empty.
+// Race songs, goal-line sound and volume controls. The interlude and kiosk hooks are empty.
 #include "game/common.h"
 
 struct RaceSetup;
