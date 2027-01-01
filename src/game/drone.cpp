@@ -1,12 +1,19 @@
-// Path drones: track model handlers for linear and Hermite object paths
-// ("LinearPathTMH", "HermitePathTMH") that spawn drone objects from named pools at random
-// intervals, and the drone handlers ("LinearDroneTMH", "HermiteDroneTMH") whose managers own the
-// drones and move them along the paths: linear segments with interpolated speed and side vector, or
-// Hermite curves with slerped key orientations that loop, reverse (turning the key rotations around)
-// or restock at the end.
-// Made only through graf's factory table for track.grf, which the disc does not have, so none of this runs in the
-// shipped game.
-// Talks to: trkefx (track model handlers), model, mrender, random.
+// Unused: scenery would move along preset routes. These moving models, called drones,
+// are separate from rival trucks. No course has the track.grf file needed for the routes.
+// 1. When a route needs a model, pick a spare at random from the group named by the
+//    route. If all models are busy, skip this departure. A missing group would stop
+//    the game. When time stops, keep drawing models on their routes but stop moving them.
+// 2. On a route of straight sections, wait a random time before the first departure
+//    and between departures. Vary speed along each section. If another section follows,
+//    turn toward the next section and blend the sideways directions marked at the start
+//    and end of the current section. Return the model to its group at the end of the route.
+// 3. A curved route would either send out one model at setup or start departures as
+//    soon as time advances and repeat at random intervals. Move along a smooth curve
+//    through the marked points, blending the model's orientation and brightness between points.
+// 4. The course settings choose how a curved route ends. The model would circle back
+//    to the start and keep going, turn around and retrace the route, or leave the route
+//    and become available to its group again.
+// Talks to: graf, trackgrf, trkefx, mlist, model, mrender and random.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"

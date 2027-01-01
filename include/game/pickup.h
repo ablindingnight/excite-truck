@@ -1,6 +1,6 @@
 #ifndef GAME_PICKUP_H
 #define GAME_PICKUP_H
-// Places pickup objects and handles collecting their rewards.
+// Unused: the coin and star system would place items and report how many a truck collects.
 #include "game/common.h"
 
 enum CoinAreaPickupType {

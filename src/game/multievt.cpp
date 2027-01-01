@@ -1,9 +1,18 @@
-// Two race menus. The Single Race menu ("track1.lyt"), behind the main menu's hidden DEBUG TRACK button, picks
-// the location, event and difficulty and shows the location's preview movie and the event's stats table; a
-// testing mode that no caller asks for opens "multi_evt.lyt" instead. The Versus menus ("multi_country.lyt",
-// then "multi_course.lyt") pick the location and course. Both remember the last choice in the last_mp_* options.
-// The pickers and pages are classes.
-// Talks to: eve, race, options, eventpath, mroll, gart.
+// In Versus, two players choose a location and then a course before choosing trucks.
+// 1. Keep Wii Remotes 1 and 2 connected. If either disconnects, the game exits course
+//    selection. Press Back on the course list to return to locations, or Back on the
+//    location list to leave course selection.
+// 2. Combine courses from all three sets of race cups. A course is available if both
+//    the course and its cup are open together in at least one set. Highlight a location
+//    to see its cups and which courses are locked. Choose a location to see the course
+//    list, where locked courses are disabled and the highlight shows a course name and map.
+// 3. Highlight the last saved course if still listed. Save a new course only on
+//    confirmation. Backing out of truck selection returns to the course list.
+//    Entering Versus afresh starts with locations.
+// Unused: the hidden DEBUG TRACK button would open Single Race with a location preview
+// movie, event records and a difficulty choice. A separate test menu would offer only
+// unlocked Excite Race events. Versus uses neither menu.
+// Talks to: gamedo, mroll, eventpath, eve, race, options, uiapi, mstats and gart.
 #include "game/multievt.h"
 #include "game/pathevent.h"
 #include "game/common.h"
@@ -472,11 +481,13 @@ void SaveMultiEventMenuIndex(struct Window*) { gMultiEventMenuIndex = UIGetMenuI
 // Unused debug track menu. Requests the saved menu index on entry.
 void RestoreMultiEventMenuIndex(void) { UISetMenuIndex(gMultiEventMenuIndex); }
 
-// The Single Race menu (ChooseSingleRaceEvent): three rows, location (#track), event (#event_count) and
-// difficulty (#ai_strength), with the location's preview movie and the event's stats. Starts from the
-// remembered choices and saves the new ones, also when backed out; returns 0 when backed out. Testing mode
-// needs the first two controllers, opens multi_evt.lyt and offers only the unlocked Excite events of the
-// career paths.
+// Unused: the hidden Single Race menu would show three rows for location, event and
+// difficulty, plus the location's preview movie and the selected event's records.
+// It would offer every loaded event and start with the last choices. Both confirming
+// and backing out would save all three choices. Back would then cancel the selection
+// and return zero. Versus shares the saved location and event.
+// Unused: the separate test menu would require Wii Remotes 1 and 2 and offer only
+// unlocked Excite Race events from the cups. The game never opens that menu.
 int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     if (testing && !AreFirstTwoControllersConnected()) {
         return 0;

@@ -1,5 +1,18 @@
-// Saved event music / SD MP3 picker menu: maps per-identity event selections to tracks or SD MP3 files.
-// Talks to: sdmp3, musicplr, mcsys, ident, menu.
+// Choose race music for each event and profile, including MP3 songs from an SD card.
+// 1. With SD songs available, open the song list from the volume menu. Press Right
+//    to move from game music to shuffle and Left to return to game music. Down from either
+//    highlights the first song on the current page. With a song highlighted, Left and Right turn pages of up to ten.
+//    Moving the highlight asks the game to switch music while the list is still open.
+// 2. Press Button 1 to return to the volume menu and save the highlighted choice under
+//    the event's name. Unnamed events share one choice. With SD songs available, Options
+//    can set every event in the current profile to the game's music or to shuffle.
+// 3. Match the first 63 bytes of saved file names, ignoring case. If no song matches,
+//    use the game's music. When the song count changes, rebuild the list and look up
+//    the current event's saved choice again.
+// 4. SD music silences the game's music. Repeat the chosen song unless the event has
+//    shuffle saved. Shuffle repeats one random order until the list is rebuilt.
+//    Clearing a profile restores the game's music for that profile.
+// Talks to: gameloop, voldash, uioptions, sdmp3, menumus, mcsys, ident and eve.
 // Adapted from upstream (github.com/orangedude27/excite-truck, CC0).
 #include "game/sdmp3.h"
 #include "game/trackmusic.h"
@@ -378,10 +391,13 @@ void ChangeTrackMusicSelection(long step) {
 
 extern unsigned char gTrackMusicDefaultAll;
 extern unsigned char gTrackMusicRandomAll;
-// Clears the MP3 request and saves the menu's choice for the current event ("name", or "invalid_contest"): -2 saves
-// kTrackMusicOff and -1 kTrackMusicShuffle; a song saves kTrackMusicFixedSong with its name and becomes
-// gTrackMusicIndex. The all-entries branches never run: only OpenTrackMusicMenu writes gTrackMusicDefaultAll and
-// gTrackMusicRandomAll, to 0, and tmuslyt.val has no All buttons.
+// Clear the pending song request and save the highlighted choice for this event.
+// Use the event name or, for unnamed events, the shared name "invalid_contest".
+// Save the choice of game music or shuffle. For an individual song, save its file
+// name and make the song at the highlighted page and row the current song.
+// Unused: the save also handles two choices that would set all events in the profile to
+// the game's music or to shuffle. The menu layout has no button for either, and nothing
+// selects them.
 void SaveTrackMusicChoice(void) {
     ValueNode *ev;
     ClearMp3TrackRequest();
@@ -540,10 +556,17 @@ long GetTrackMusicMode(void) {
  
 extern VolumeHandle* gTrackMusicVolumeHandle;
 extern long gTrackMusicRequestWindowStartTime;
-// Loads any pending race, pre-race and post-race songs and reloads the song list when the MP3 track count changes. With
-// a song set, it requests gTrackMusicIndex when no track is requested (a shuffled event moves on to a random song) and
-// turns MP3 off or on when muted changes. The 4 s request window is never on (ResetTrackMusic only clears
-// gTrackMusicRequestSuppressionEnabled), and the one caller passes muted 0, so this only ever turns MP3 on.
+// Check whether the music for before, during and after the race still needs loading.
+// Race setup already marks all three pieces ready. If the SD song count changes,
+// cancel any pending request, rebuild the list and look up the event's saved choice.
+// With an SD song selected and no request pending, request that song and enable playback.
+// If the event has shuffle saved and songs remain, choose the next song in shuffle order
+// for the following request. The highlighted choice can differ from the saved choice.
+// The game never asks this update to mute MP3 playback.
+// Unused: a timer would delay song requests for four seconds. Resetting race music
+// clears the timer, and nothing starts the timer.
+// Unused: loading and finishing a race would switch between built-in tracks, but all three
+// built-in choices mean no SD song. The update stops before it can switch tracks.
 void UpdateTrackMusic(unsigned char muted) {
     long count;
     long loading;

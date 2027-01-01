@@ -1,11 +1,19 @@
-// Coin/star pickups: the event's "coin_file" table is read by four makers: coin
-// strips along a bound (rows of coins, the rainbow strip cycles colours), coin boxes (a grid filling a four
-// point bound, its colour pattern by ring), single coins/stars at bound points and "poop" lists of loose
-// coins. Pickups are kept in groups (one per table, with a bounding circle) and drawn spinning; a car
-// collects a pickup when it falls in the car's footprint.
-// No shipped race event has a "coin_file" key, so the shipped game makes no pickups (betarace's Coins starts
-// them only for that key).
-// Talks to: betarace (scoring), arenabnd, ground, model, mrender.
+// Unused: this would put spinning coins and stars on the course. It needs a "coin_file"
+// setting, which no shipped event has. The pickups that change the terrain and give
+// invincibility are handled separately in betarace.
+// 1. Read each group from the event's coin file. Place rows across a path, fill a
+//    four-sided area with a grid, put a coin or star at each marked point or scatter
+//    coins at listed positions and heights. Each rainbow row repeats the same colours.
+// 2. Set the models on the terrain with any extra height added. Draw untaken items
+//    in enabled groups, skipping distant rows and grids. Reset puts collected items back.
+// 3. Reaching S grade while racing within the time limit would turn on collection
+//    for that player. Finishing would turn it off. Only collect if the previous
+//    physics step recorded the truck's position. With a collision shape, cover both positions
+//    with a rectangle aligned with the truck and enlarged for its size. Otherwise test just its
+//    centre. Allow for item size, ignore local height and take at most one item per enabled group.
+// 4. Return counts by kind. Only yellow coins would add to the score, at the event's
+//    value per coin or three points each if no value was given.
+// Talks to: betarace, arenabnd, ground, model and mrender.
 #include "game/ptrint.h"
 #include "game/pickup.h"
 #include "game/arenabnd.h"
@@ -330,10 +338,13 @@ inline int CoinStripPickupMaker::Match(const char* name) {
     return strncasecmp(name, p, strlen(p)) == 0;
 }
 
-// For a node whose name matches (and whose bound has 2 or more points): lays pickups along the bound's line, steps of
-// about params[1] long, each step with a row of count pickups across (params[2] apart, centered). The rainbow strip
-// is 5 across with types 1, 2, 3, 2, 1; other names give the type, count and id from their prefix (scanf format).
-// Returns 1 when it made a group.
+// Unused: a coin_strip with at least two points would form one group. Divide the path
+// length by the requested row spacing and round down to at least one interval. Space rows
+// evenly including both ends. Centre each row across the path. The strip_wid_step_size
+// setting gives the distance between neighbouring items in a row (default 10 units).
+// coin_strip_rainbow repeats yellow, red, blue, red, yellow across each row. Otherwise the
+// prefix chooses the item and the numbers give the row width in items and the group ID
+// (defaults one item and ID -1). Return one for a group made and zero for a rejected strip.
 inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* manager, const f32* params) {
     const char* pre;
     StripName* s;

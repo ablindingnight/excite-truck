@@ -1,7 +1,19 @@
-// Car damage: detachable body parts ("right hood hinge", ...), wheel loss
-// ("cardmg: wheel %d is already missing from car %d"), and part break-away timers.
-// Also dents and crashes a car.
-// Talks to: carbody, rigid and joint (physics of loose parts), carstate, random.
+// Decides when impacts crash a truck and how the body dents and sheds parts.
+// 1. Ignore impact damage on the grid and after finishing. An undamaged truck tilted
+//    past its side can crash on a non-truck impact before the usual checks. Sinking
+//    can also start a crash.
+// 2. For ordinary hits on an undamaged truck, ignore light blows and allow three seconds
+//    of protection after moving the truck back onto the course. Repairing it in place
+//    gives no new protection. Truck hits cannot crash an invincible truck or the player in Crush.
+//    A truck hit by an invincible one skips the final strength test.
+// 3. That test ignores any push towards the truck's roof. Below 30 mph a scenery
+//    hit needs ten times the usual strength. A crash cuts boost, clears engine heat and
+//    records the time and place in the race. Further hits can still dent the truck.
+// 4. Dents can spread, leave panels hanging, tear them loose, break glass or knock wheels
+//    off. Crush strips defeated opponents of all four wheels. Repair restores the stored
+//    damage and refits the wheels.
+// Unused: a separate damage system would disable a truck after repeated blows. No event uses it.
+// Talks to: carbody, crashmode, crushmaster, deity, carstate, rigid, joint and random.
 #include "game/cardmg.h"
 #include "game/amaster.h"
 #include "game/wheel.h"
@@ -507,10 +519,14 @@ static inline void BreakAtBox(CarBody* car, DamagePart* part_desc) {
               &part_desc->first_pin_index);
 }
 
-// A collision impulse `imp` at body point `at` (negated when `flip`) from car `other` (-1: the world) of
-// surface kind `kind`: accumulates the impulse, decides whether the hit is hard enough to crash the car, dents
-// the nearest body point and spreads the dent, breaks off parts and lights pushed past their limits, and
-// raises the car's impairment.
+// Record a kick for the unused flexible body motion even when damage is off. No shipped
+// truck enables that motion. Both impulse and impact point are relative to the truck.
+// The caller never reverses the hit. Reversal would negate only the impulse used for
+// damage. A negative truck number means no other truck was identified. Check the surface, the truck's
+// condition and the strength of the blow before starting an ordinary crash.
+// Dent the nearest movable body point if close enough and spread the dent. Check displaced
+// points for loose panels, broken lights and windows, wheel loss and a sprung hood latch.
+// An unused event setting would also build up damage and impair the truck.
 void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, int flip, s32 other, int kind, u8*,
                           PtrInt) {
     GlassMsg msg;
