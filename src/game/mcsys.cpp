@@ -1,8 +1,11 @@
-// Memory card system: the save file built from registered data chunks (each
-// with a cookie, version and size), saved behind a checksummed 'MCSH' header and loaded back only
-// if every chunk's format still matches.
-// Main functions: AddMemCardChunk, MemCardSystemSave, MemCardSystemLoad.
-// Talks to: rmemcard (I/O), crc; chunk owners include ident, options, stats, achieve, pathcareer.
+// One Wii save ("foo.bar") shared by Excite Race, Challenge, Versus and Tutorial. At startup the game registers
+// seven chunks, including profiles, options and career progress. Retry, Restart and replay keep that registration.
+// 1. At the front end, check the 'MCSH' header, CRC32 of the padded data and each saved cookie, version and size
+//    before copying any chunk. A read failure asks for a new save. A bad header, checksum or chunk does not.
+// 2. On save, copy each owner's bytes between its pre-save and saved callbacks, if present. "Saved" is before I/O.
+//    rmemcard.cpp takes a copy for the background task. Success here means the task accepted the request.
+// MemCardSystemPrepare and OnLoadMemoryCardSystem run but do nothing.
+// Talks to: app, mmain, rmemcard, crc, ident, options, stats, achieve, pathcareer, trackmusic, rep.
 #include <string.h>
 #include "game/common.h"
 #include "game/mcsys.h"
@@ -65,7 +68,7 @@ void ResetMemCardChunks(void) {
     lbl_8055FFC5 = 0;
 }
 
-// Empty in the game. EndMemoryCardOperation (rmemcard) calls it.
+// Unused: empty shutdown hook. The front-end loop never returns to ShutdownSystems (popwarn.cpp).
 void MemCardSystemEndOperation(void) {}
 
 // Copies the four cookie bytes in memory order into a shared buffer and adds a null terminator.
@@ -99,10 +102,9 @@ void OnLoadMemoryCardSystem(int) {}
 u32 GetMemCardFileSize(void);
 int FindMemCardChunk(u32 cookie, u32 version, s32 size);
 
-// Reads the save file and, when its size, 'MCSH' header (version 4) and CRC32 check out and every chunk matches a
-// registered cookie, version and size, copies each chunk to its owner between kChunkPreLoad and kChunkLoaded. When the
-// load fails and a chunk was not loaded, every chunk callback gets kChunkNotLoaded; then a failed read saves afresh,
-// and any other failure only prints "Loading error...".
+// Validate the entries listed in the file, then copy in file order between each owner's pre-load and loaded
+// callbacks. On failure with a missing chunk, notify all registered callbacks. Request a new save only for a failed
+// read. The diagnostic prints do nothing (log.cpp). Returns zero on success and failure.
 int MemCardSystemLoad(void) {
     u32 total;
     int i;
@@ -230,7 +232,7 @@ int MemCardSystemSave(void) {
 // Returns whether the save task accepted the packed game data. The NAND write can still fail later.
 int SaveMemCard(void) { return MemCardSystemSave(); }
 
-// Empty in the game. Called at start-up (app) and before MemCardSystemLoad (mmain, profile).
+// Runs but does nothing at startup and before the front-end load. The manual profile reload is unused.
 void MemCardSystemPrepare(void) {}
 
 // Adds the chunk sizes to 0x20D0 and rounds the total file size up to a multiple of 0x2000.

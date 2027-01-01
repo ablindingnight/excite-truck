@@ -1,9 +1,11 @@
-// Trailers ("trlr_car"): a car body towed by the car with the same index, held
-// by a hitch constraint between the "hitch" joints of the two models (or fixed offsets for the
-// alternative low hitch). The trailer's yaw rate is damped towards the car's. Hitch overload time accumulates
-// across separate stretches. The trailer reglues when that time exceeds 5 s and the car is above 5 mph.
-// FillCarDefs makes trailers only for race type bits 0x1000 and 0x400, which none of the four event types has.
-// Talks to: carbody (base), joint, rigid, phystask, obstacles.
+// Unused: towed trucks. None of the four event types has either trailer bit, so Excite Race, Challenge, Versus
+// and Tutorial make none, including on Retry, Restart and replay. FillCarDefs in raceload.cpp would turn the
+// second half of the field into trailers for 0x1000, or append one per truck for 0x400.
+// A trailer would follow the truck with the same slot number. The hitch spring resists separation and a torque
+// damps their difference in yaw rate. More than five seconds of excess stretch, even in separate spells, would
+// reposition the trailer once the towing truck is above 5 mph.
+// FillTrailerDamageEntries runs but does nothing. It tests 0x400 after the normal damage entries are filled.
+// Talks to: raceload, world, phystask, carbody, obstacles, joint, dmginfo.
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/fence.h"
@@ -65,7 +67,7 @@ inline Trailer::Trailer(void) {
 }
 
 
-// Puts the trailer behind its car with the hitch points together and reattaches the hitch.
+// Reposition and reattach. The low hitch adds 2 m of separation and keeps the initial span as its rest length.
 inline void Trailer::Reglue(void) {
     RVec3 d;
     SubtractVec3(&d, hitchCar, hitchLocal);
@@ -116,7 +118,7 @@ RVec3 GetTrailerJointPosition(int model, const char* name, RVec3 def) {
 // Unused: no race makes a trailer (race type flags 0x1000, 0x400 never set). The 'TRLR' factory: a new Trailer.
 CollVolume* CreateTrailer(void) { return new ("trlr_car") Trailer; }
 
-// Clears the selected trailer's stuck state, repositions it and attaches its hitch, then records placement time.
+// Unused: interlude.cpp requires a trailer bit. Reattach and mark placement time without clearing slack.
 void ResetTrailer(int slot) {
     Trailer* t = gTrailers[slot];
     t->ClearStuck();
@@ -125,9 +127,8 @@ void ResetTrailer(int slot) {
 }
 
 
-// When the race type has flag 0x400, for each view whose car has a trailer: drops that trailer's index from the
-// view's 4 hits and writes the trailer into hits[0] (age 0.5, damage, display_damage, the difference as amount,
-// damage_state). Runs after FillDamageInfo fills the hits.
+// Runs but does nothing (see top). With 0x400, each view with a trailer would clear its old hit ids for that
+// trailer and put its damage in slot zero, with age 0.5 and amount equal to damage minus displayed damage.
 void FillTrailerDamageEntries(StatePacket* damage_entries) {
     Trailer* t;
     s32 id;
@@ -169,8 +170,8 @@ Trailer::~Trailer(void) {
     gTrailerCount--;
 }
 
-// Sets low from race type bit 12 and runs CarBody::Init; hitchLocal is the "hitch" joint (default 0, 0, 3.0f), or with
-// low 0, 0, box z max - In(8.0f), and hitchCar the car's "hitch" joint (default from its box) plus In(5.0f) in y.
+// Bit 0x1000 replaces the trailer's joint with a point 8 inches short of its box maximum Z. On the towing truck
+// both versions use the joint if present, otherwise a box-based fallback, then raise the point 5 inches.
 void Trailer::Init(BodyDesc* desc) {
     low = (GetPhysicsRaceOpts()->type >> 12) & 1;
     CarBody::Init(desc);
@@ -195,10 +196,9 @@ void Trailer::Reset(void) {
     Reglue();
 }
 
-// Damps the trailer's yaw rate towards the car's. On the high hitch it steers straight; on the low one it steers by
-// the car's sideways offset, its own yaw rate and the speed difference along its length. It steps the hitch spring
-// and reglues above 5 mph once total overload exceeds 5 s. The low hitch posts its two ends as a fence message
-// and clears both bodies' stuck state.
+// Unused: no trailers (see top). Steer straight on the regular hitch. The low hitch steers by lateral offset,
+// yaw rate and relative speed, sends the two endpoints as a fence and clears both stuck states. Count time
+// above the stretch limit. Reset clears that time, as does reaching the speed and time tests for reattachment.
 inline void Trailer::Update(void) {
     RVec3 torque;
     RVec3 dav;

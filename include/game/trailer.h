@@ -1,6 +1,6 @@
 #ifndef GAME_TRAILER_H
 #define GAME_TRAILER_H
-// trailer.cpp's functions that other files use, as it defines them.
+// Unused: no shipped event requests a trailer. The separate damage hook in statepacket.h still runs.
 #include "game/common.h"
 
 class CollVolume;

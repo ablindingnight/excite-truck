@@ -1,5 +1,12 @@
-// Arena bounds: polygon bounds read from "boundN" entries of value tables ("x, y" pairs),
-// point-in-polygon tests against one bound or a whole set, and the per-event external table lookup.
+// Ground-plane polygons and event tables for Excite Race, Challenge, Versus and Tutorial.
+// 1. Read "bound0", "bound1", ... as X,Z pairs up to the first missing or bad pair. Fewer than three gives an
+//    empty polygon. An odd crossing count means inside. One polygon is enough for a hit in a set.
+//    Respawns use these sets to avoid bad spots or check for a bridge. Crush has no-go areas. Tutorial tests
+//    the player's truck against active end polygons until the lesson is done.
+// 2. At world setup look for an external event table. TableRef tries it before the event node for "objects"
+//    (trackobj.cpp) and "info" (betarace.cpp). The c_excite_beta_race.val tables supply "objects".
+//    The table stays through physics resets and replays. World cleanup frees it.
+// Talks to: world, raceload, valtable, deity, crushmaster, tutorial, actseq.
 #include "game/arenabnd.h"
 #include <stdio.h>
 #include <string.h>
@@ -65,8 +72,7 @@ static inline s32 BoundBytes(s32 n) { return n * sizeof(BoundPt) + 8; }
 
 
 
-// Returns one more than the number of "boundN" entries counted from 0 (counting stops at
-// 10000); warns when that is above 0x400.
+// Count lookups, including the first missing point, up to 10000. The warnings go to silent DebugPrint.
 int ValidateArenaBoundPoints(ValueNode* node) {
     char buf[0x10];
     int i = 0;
@@ -200,9 +206,8 @@ int IsPointInBoundSet(BoundSet* s, f32 x, f32 y) {
     return s->Contains(x, y);
 }
 
-// Looks for the event's external table: the node's external_table (else c_<event type>), used as given when
-// it contains '/', otherwise as "<track resource>/<name>.va0" and then ".val" if that is missing. Remembers
-// the event's own node as the fallback.
+// Try the track's .va0 then .val for external_table, defaulting to c_<event type>. Keep the event node for
+// fallback. Unused: taking a name with '/' literally. No shipped external_table value contains one.
 void LoadEventTable(EventInfo* ev) {
     char buf[0x40];
     char path[0x80];

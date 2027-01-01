@@ -1,7 +1,6 @@
 #ifndef GAME_JOY_H
 #define GAME_JOY_H
-// JoyInfo and JoyStatus hold controller state.
-// joy.cpp polls the pads, maps buttons to keys and selects the input channel.
+// Cached Wii Remote samples and the menu and game key maps. See joy.cpp for buttons, channel ownership and repeat.
 
 #include "game/common.h"
 #include "game/math_types.h"

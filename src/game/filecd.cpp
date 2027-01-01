@@ -1,6 +1,11 @@
-// DVD file system (filecd): the disc as a read-only file system and its files,
-// read through an aligned bounce buffer.
-// Talks to: file (registered there).
+// Read-only Wii disc files. FileInit starts DVD services once for menus, Excite Race, Challenge, Versus and
+// Tutorial. The same 16 file slots serve later races and replays. Close and failed opens return their slots.
+// 1. For a blocking read, start up to 128 KiB into a shared buffer and run KeepSystemAlive while waiting.
+//    Copy just the requested bytes that fit after alignment. FileReadBytes repeats for the rest.
+// 2. For streaming, strmfile.cpp reads straight into the caller's buffer. The file position advances at submission.
+//    res.cpp checks for DVD status zero before using the data.
+// Creating log.log fails here. Save data goes through rmemcard.cpp to NAND.
+// Talks to: file, strmfile, res, sysupdate, log, DVD.
 #include "game/file.h"
 #include <string.h>
 #include "game/common.h"
@@ -60,10 +65,9 @@ public:
     virtual s32 Size(void) { return size; }
     // Gives FileClose the disc file system responsible for deleting this open file.
     virtual FileSystem* Disk(void) { return disk; }
-    // Reads len bytes from the current position through the shared 0x20000 byte buffer: whole 0x20 byte blocks from a
-    // 4 byte aligned position, at most 0x20000 a call. The Wii SDK's DVDReadAsyncPrio always returns 1, so there the
-    // drive-status retry loop never runs and the result is the bytes copied (len, or less when the 0x20000 cap cuts
-    // it), or 0 when len is 0. The 0 and -1 returns after the loop are only for a read call that fails.
+    // Start at the previous multiple of 4 and round the transfer up to 32 bytes, capped at 0x20000 including
+    // the leading bytes to skip. Unused: the synchronous branch (sync stays zero) and drive-status retry
+    // (DVDReadAsyncPrio returns 1). A zero-length request returns 0 without touching the drive.
     virtual s32 Read(void* dst, s32 len) {
         if (len == 0) {
             return 0;
@@ -116,7 +120,7 @@ public:
         }
         return -1;
     }
-    // Starts an asynchronous read of len bytes into dst and advances the position; a failure is fatal.
+    // Advance before completion. Unused: the failure panic, since DVDReadAsyncPrio returns 1.
     virtual int ReadAsync(void* dst, s32 len) {
         if (DVDReadAsyncPrio(&info, dst, len, pos, NULL, 2) <= 0) {
             GamePanic("filecd: DVDRead fails!");
@@ -174,7 +178,7 @@ public:
         DebugPrint("filecd: open writable not supported (%s)", name);
         return NULL;
     }
-    // Opens the file and seeks to its end, then returns NULL; the FileCD stays open in its node.
+    // Unused: no append caller. Would seek to the end on a successful open but return null without closing.
     virtual File* OpenAppend(const char* name) {
         FileCD* file = OpenCD(name);
         if (file) {

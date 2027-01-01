@@ -1,4 +1,4 @@
-// Arena boundary loading and point or car tests.
+// Polygon tests use world X,Z. See bound.h for sets and tableref.h for the separate event table lookup.
 #ifndef GAME_ARENABND_H
 #define GAME_ARENABND_H
 

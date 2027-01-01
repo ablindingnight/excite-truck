@@ -1,9 +1,13 @@
-// Joystick input: polls the four pads as the "JoyUpdate" background task and
-// turns button presses and stick directions into key events through two key maps, with key repeat.
-// Talks to: rjoy (Wii Remote), keybd (key queue), bg.
-// ReadJoyStatus copies a connected pad's status or clears the output.
-// UpdateMenuJoyPads uses the menu key map for all four pads.
-// ProcessPlayerInput does the same with the game key map.
+// Wii Remote input. The JoyUpdate background task copies four samples. ReadJoyStatus returns a connected
+// remote's sample or zeros. Driving bindings read those samples separately from the key queue.
+// 1. Menus take keys from the selected channel (-1 allows all). Minus, 2, B, 1, Plus and A give Space, Enter,
+//    o, Escape, Pause and PageUp. Replay uses this map and also reads channel 0 for camera directions.
+// 2. Excite Race, Challenge, Versus and Tutorial accept game keys from any channel. The first five buttons
+//    above give T, X, C, S and Escape. Both maps share held states across map changes and race restarts.
+// 3. Send a D-pad arrow before new button presses. A held direction or mapped button keeps the repeat timer
+//    going, but only arrows repeat. keybd.cpp drops keys while HOME is open.
+// Unused: stick arrows. Neither map enables them.
+// Talks to: rjoy, bg, keybd, widgetwin, gameloop, replay, inputbind.
 #include "game/bg.h"
 
 struct JoyStatus;
@@ -87,8 +91,8 @@ void InitKeyMaps(void) {
 // Queues a pad key after ORing the low four bits of its channel into the high nibble of the 16-bit key.
 void QueueJoyKey(int key, int chan) { QueueKey(key | (chan & 0xF) << 12); }
 
-// Queues an arrow key for chan when the pad newly presses exactly one direction (with none pressed, the stick past
-// 0.5 counts if m->stickDirs and gStickArrowsEnabled); does nothing while m is disabled.
+// Queue an arrow for exactly one new direction bit. Holding one direction and adding another counts.
+// Two new bits together give no arrow. Unused: the stick fallback (see top).
 void ProcessJoyPadInput(JoyPad* p, int chan, KeyMap* m) {
     int key = 0;
     if (m->enabled) {
@@ -129,8 +133,8 @@ void ProcessJoyPadInput(JoyPad* p, int chan, KeyMap* m) {
     }
 }
 
-// Arrow repeat for UpdateJoyPad: while p->changed (input held), clears prevDir so a held arrow is queued again once
-// over 250 ms (125 ms once repeating) pass since the last repeat or idle frame; an idle frame restarts the count.
+// After more than 250 ms since idle, then more than 125 ms per repeat, clear the direction history for the
+// next poll. A held mapped button also keeps this timer running. Button history is separate.
 void UpdateJoyRepeat(JoyPad* p) {
     u32 now = GetMilliseconds();
     if (p->changed) {
@@ -171,8 +175,8 @@ void UpdateJoyPad(JoyPad* p, int chan, KeyMap* m) {
     UpdateJoyRepeat(p);
 }
 
-// Initializes Wii controllers for KernelInit, registers JoyUpdate and sets up
-// the key and button maps with stick arrows enabled.
+// Starts the controllers, registers JoyUpdate and sets up both key maps. The global stick arrow switch
+// is on, but neither map enables stick directions.
 void JoyInit(void) {
     InitializeWiiControllers();
     RegisterBackgroundTask(JoyUpdate, "JoyUpdate");
@@ -195,7 +199,7 @@ int GetButtonState(int chan, int button) {
     return 0;
 }
 
-// Removes JoyUpdate from background processing before shutting down the WPAD controllers.
+// Unused: the front-end loop never returns to ShutdownSystems. Would remove JoyUpdate and stop WPAD.
 void JoyShutdown(void) {
     RemoveBackgroundFunction(JoyUpdate);
     ShutdownWpadControllers();
