@@ -1,11 +1,19 @@
-// Textures: the 512-slot texture table (reference-counted "TEX "
-// tt_texture resources by name, render targets, the null and lightmap textures) and the mip0 texture
-// cache that streams the full-resolution level of big textures (".tm0") into a 1.5M SimpleHeap by
-// texture size and the smallest pixel footprint this frame (lower scores first); victims go two frames after last use.
-// Talks to: drtex (hardware objects), res, gndtex; used by all drawing code.
-// LoadTextureByName reuses a slot on a name and key match. gxForgetTexture
-// ignores -1 and drops a reference for a live slot. The shared path skips
-// ReleaseResource even on the last reference.
+// Keeps the pictures used for drawing and loads sharper versions as needed.
+// 1. Share 512 entries among loaded textures and pictures the game draws, such as the course map.
+//    File requests reuse a matching key and name, ignoring case. Pictures supplied directly, such as
+//    font textures, get separate entries.
+// 2. When switching textures, use the sharper image if ready, otherwise the base image. Ground layers
+//    use the base image directly. A regular file can stream its .tm0 companion if the read covers at
+//    least 16000 bytes including sector padding. The companion doubles both dimensions.
+// 3. For each texture used this frame, multiply the sharper image's longest side by the smallest estimated
+//    size of a screen pixel on the surface. Smaller products win. Menu art can request extra detail.
+//    Try at most one new load per update, with up to two in progress.
+// 4. To make room, give back the sharper image's memory and keep the base image available. Release the
+//    old graphics object no earlier than two cache frames after its last recorded use. A replacement
+//    waits for all the releases it requested before reading into that memory.
+// 5. On the last reference, release the graphics object. For a file, also release the file resource.
+//    For a font, leave the original picture data with the font.
+// Talks to: res, drtex, gndtex, model, mlist, mrender, gart, trackmap, water.
 #include "game/mrender.h"
 #include "game/drtex.h"
 #include <string.h>
@@ -41,9 +49,10 @@ struct TTHeader {
     // Alpha compare reference for drawing; 0 on 2,463 of the 2,733 disc textures, mostly 192, 50 or 200 on the rest.
     u8 alpha_ref;      // offset 0xA
     u8 texFlags;  // offset 0xB (bit 0 desc flag 1, bit 1 linear filtering (else nearest), bit 2 no dst alpha)
-    // The developers' "z hint" (TexZHint's text) is the blend mode: src << 8 | dst (blendpair.h). On disc 0x405
-    // alpha x1325, 0x100 none x1310, 0x401 add x69, 0x400 src-alpha/zero x29. In a sorted model a blended texture
-    // draws after the unblended ones of its surface type (LoadTextureWithPrefix).
+    // The "z hint" selects how to blend colours. The high byte weights the new colour and the low byte
+    // weights the existing picture. Of 2733 texture files, 1325 use ordinary alpha blending, 1310 use no
+    // blending, 69 add to the background and 29 multiply the new colour by its opacity and omit the background.
+    // When the game sorts model surfaces by type, blended textures follow unblended ones of the same type.
     u16 zhint;    // offset 0xC
     u8 padE[6];
     // A file offset of the picture until FixupTextureHeader makes it a pointer; 0 for render targets.
@@ -53,7 +62,10 @@ struct TTHeader {
 // One texture table entry (0x4C).
 
 struct TexListEntry {
-    // Holders; 0 marks a free slot. gxForgetTexture panics at 0 and frees the resource on the last one.
+    // Zero references means the entry is free. Releasing a free entry halts the game. A missing texture
+    // (ID -1) needs no release. On the last reference to a file texture, drop any sharper image or
+    // cancel its load and release the file resource. Directly supplied data stays with its source, such
+    // as the font. Pictures drawn into textures have separate cleanup.
     s32 refs;         // offset 0x0
     // Name the slot is found by; an extraction name is stored as its source texture's name.
     char name[32];    // offset 0x4
@@ -66,7 +78,9 @@ struct TexListEntry {
     // Surface kind of the first load (kMmtUnknown for by-name loads and render targets); its texture and mip 0 use it.
     s32 kind;         // offset 0x34
     f32 pixelSize;    // offset 0x38 (smallest pixel footprint this frame; small means drawn large)
-    // Size of the streamed .tm0 mip 0; 0 (not streamed) when under 16000 bytes, shared or special.
+    // Bytes needed to read the sharper image, counting whole 2048-byte sectors at both ends. Zero means
+    // no streaming. This includes reads shorter than 16000 bytes after rounding, pictures supplied directly
+    // and names beginning with '*' for extraction from a resource set.
     s32 mip0Bytes;    // offset 0x3C
     // The streamed mip 0 texture while resident; BindTexture prefers it over gx.
     GXTex* mip0;      // offset 0x40
@@ -233,7 +247,7 @@ TTHeader* CreateTextureHeader(int w, int h, u8 lods, u8 format, u16 zhint, u8 zm
 void ReleaseTexResources(GXTex* gx);
 void LogTextureEvent(const char* name, const char* what);
 
-// Stripped from the DOL; only its string remains.
+// Unused: the reconstructed check for bits per pixel would reject every format as unknown and halt the game.
 int TexBitsPerTexel(int fmt) {
     GamePanic("texture: get_bits_per_texel: unknown tex type %d", fmt);
     return 0;
@@ -335,10 +349,11 @@ enum MaterialType {
     kMmtUnknown = 14
 };
 
-// Fills a GXTexDesc from a tt_texture header: format from format & 0x7F, flag 1 from bit 0 of texFlags, and the
-// lods, wrap, zmode, zhint, texFlags, alpha_ref, size and data; mode as given and gx as user. Kind
-// kMmtBaseLayerWithSimpleSpecular, kMmtDecalEnvLayer or kMmtDecalLayer adds flag 1, 2 or 4. drtex never reads
-// desc->flags.
+// Prepare the picture dimensions, levels of detail, wrapping, depth settings, blending, opacity threshold,
+// texture options and pixel address. Omit the mark that says the format is ready. Include how to create
+// the texture and any graphics object reserved for the picture.
+// Runs but does nothing: a separate copy of the lowest texture option combined with settings for simple
+// highlights and decals goes unread. The graphics driver still uses the original texture options.
 void InitializeTextureDescriptor(GXTexDesc* desc, const TTHeader* header, s32 mode, UPtrInt gx, s32 kind) {
     memset(desc, 0, sizeof(GXTexDesc));
     desc->flags = header->texFlags & 1;
@@ -411,7 +426,7 @@ TTHeader* LoadTextureHeader(const char* name, s32 kind) {
     return h;
 }
 
-// Nothing in the game calls it.
+// Unused: this would return a diagnostic name for a material type.
 const char* GetMaterialTypeName(u32 type) {
     switch (type) {
     case kMmtBaseLayer:
@@ -448,7 +463,9 @@ const char* GetMaterialTypeName(u32 type) {
     return "<unknown>";
 }
 
-// Always 1, so LoadTextureFile's "disabling caching" branch never runs.
+// Reuse a picture with a matching name and key even if the materials differ.
+// Unused: refusing the material match would still reuse the picture but would turn off streaming
+// for that entry and mark its material type as unknown.
 int CanShareCachedTextureKind(const char* name, s32 kind, s32 cur) { return 1; }
 
 // Tests for a leading asterisk. Such names use the text after the first slash as the texture name.
@@ -470,9 +487,14 @@ const char* GetTextureExtractName(const char* name) {
     return name;
 }
 
-// Returns the gTextureList slot for texture name: a loaded one with the same name and key gains a reference, unless res
-// is given; otherwise a free slot takes res, or the file's header (badtex.tex when it is missing). Empty names
-// and names starting with '.' or '#' give -1. Empty with kMmtUntexturedBaseLayer uses white.tex. Long names can panic.
+// Check the name length first. The limit is 15 bytes, or 31 for names beginning with '*' or containing
+// '/'. Longer names halt the game. Use white.tex for an empty untextured base layer. Return -1 for
+// other empty names or names starting with a dot or hash.
+// For a file, add a reference to the first live entry with the same key and name, ignoring case.
+// For names starting with '*', compare and store the part after the first slash. A missing slash
+// halts the game. On a miss try the named file, then badtex.tex. Return -1 if both reads fail.
+// A picture supplied directly skips reuse and both reads. Either kind of new picture needs a free
+// entry or the game halts. Return the texture ID on success.
 s32 LoadTextureFile(const char* name, s32 key, TTHeader* res, s32 kind) {
     if (strlen(name) >= 16 && !IsSpecialTextureName(name) && !HasPathSlash(name)) {
         GamePanic("texture: \"%s\" is too long (%d >= %d)", name, strlen(name), 16);
@@ -707,23 +729,26 @@ TexListEntry* AllocTexListEntry(void) {
     return &gTextureList[slot];
 }
 
-// Stripped from the DOL; only their strings remain.
+// Unused: the reconstructed screen grab would halt the game because this way of capturing a picture
+// is unsupported.
 void TexGrab(void) { GamePanic("gxGrabTexture not supported"); }
 
-// Unused stub. Calls GamePanic for ID -1 and otherwise returns without grabbing a texture.
+// Unused: the opaque screen grab would halt the game for a missing texture (ID -1). Otherwise the
+// request would finish without copying any pixels.
 void TexGrabOpaque(s32 id) {
     if (id == -1) {
         GamePanic("gxGrabOpaqueTexture: grabbing NULL texture");
     }
 }
 
-// Unused texture copy stub. Calls GamePanic because gxCopyTexture is unsupported.
+// Unused: the reconstructed texture copy would halt the game because this copying method is unsupported.
 void TexCopy(void) { GamePanic("gxCopyTexture not supported"); }
 
-// Takes a free texture slot for a w by h render target ("rtarg", kMmtUnknown, one reference): a new header with 1
-// LOD, format 3 for flag 1, else 2, the kBlendAlpha z hint and z mode 3 (test and write); flag 0x20 makes it 2
-// (write only), flag 0x40 drops the write (1, test only), both give 0. Then a render target scene texture. Returns
-// the slot index; the third argument is unused.
+// Reserve a texture to draw into, with one reference, one level at the requested size and alpha blending.
+// Option 1 selects RGBA8 with opacity. Otherwise use RGB565 colour. Start with depth testing
+// and writing enabled. Option 0x20 lets every depth pass and 0x40 prevents depth writes. Together
+// they disable both, as for the six faces of the sky reflected in water.
+// Ignore the third input and return the texture ID.
 s32 CreateRenderTargetTexture(int w, int h, int unused, u32 flags) {
     const char* name = "rtarg";
     int z = kBlendAlpha;
@@ -824,9 +849,9 @@ s32 GetTextureMaxDimension(s32 id) {
     return w;
 }
 
-// Sets up the mip0 cache: a 0x177000-byte heap in MEM2 with 0x80 alignment and active 0, so a failed Alloc returns 0
-// instead of panicking; free lists of 2 loads and 10 discard records; zeroed loadedBytes and startTime; and one
-// slot per texture (tex = its index) at frame 0.
+// Reserve 1536000 bytes in Wii MEM2 for sharper pictures, requesting 128-byte alignment. Let a failed
+// memory request give the cache a chance to make room. Allow two loads and ten pending releases, and
+// track each of the 512 textures separately. Start at frame zero with the byte count and start time cleared.
 inline TexCache::TexCache(void) {
     mip.mem = 0;
     mip.heap = 0;
@@ -882,7 +907,8 @@ void DestroyTextureCache(void) {
     gTextureCache = 0;
 }
 
-// Clears load from every discard record that waits for it.
+// If a load is cancelled or cannot get memory, detach the load from all the releases it was waiting
+// for. Those releases still go ahead but can no longer start that read.
 static inline void ForgetMipLoadInDiscards(TexCache* cache, MipLoad* load) {
     for (MipDiscard* discard = cache->discards; discard; discard = discard->next) {
         if (discard->load == load) {
@@ -1012,9 +1038,12 @@ static inline int QueueTextureMipDiscard(TexCache* cache, s32 id, s32 frame, Mip
 // Slot a scores lower than b: a is wanted more, so b can be evicted for a.
 static inline int ScoreLess(const MipSlot* a, const MipSlot* b) { return a->score < b->score; }
 
-// Starts loading mip0 for texture id, evicting resident textures from victim on if the heap is
-// full. Returns non-zero if the load started. With no free GX texture (HasFreeTextureSlot) it starts nothing and
-// only queues victim's mip0 for discard, when victim has one.
+// Accept a load once memory, a graphics object and a file stream are reserved. Reading waits until
+// the graphics objects for all pictures displaced by this load have been released. If both loads
+// are busy, skip the request. If memory runs short, remove eligible sharper images in order until
+// there is room or no more can be removed. Releases already scheduled still go ahead if the load fails.
+// With no spare graphics object, try to remove just the first eligible image and decline this load.
+// While ten releases are pending, this load cannot displace another image.
 static inline int StartMipLoad(TexCache* cache, s32 id, MipSlot* victim) {
     int started = 0;
     MipLoad* load = cache->freeLoads;
@@ -1053,8 +1082,9 @@ static inline int StartMipLoad(TexCache* cache, s32 id, MipSlot* victim) {
     return started;
 }
 
-// Starts loading the best candidate's mip0 when there is one and a free load. Residents scoring lower than it are
-// cut off the list into cache->cut and kept; the rest, highest score first, are the ones StartMipLoad may evict.
+// If fewer than two loads are in progress, try the missing image with the lowest qualifying score.
+// Keep loaded images with lower scores than the candidate. Images with equal or higher scores may
+// give up their space, highest score first.
 void StartBestMipLoad(TexCache* cache) {
     if (cache->best && cache->freeLoads) {
         MipSlot* slot;
@@ -1072,7 +1102,8 @@ void StartBestMipLoad(TexCache* cache) {
     }
 }
 
-// The next two are not in the shipped game (stripped by the linker); kept for their strings.
+// Unused: the request for a larger cache would leave its size unchanged. Asking for the blend setting
+// here would halt the game. Neither diagnostic would print a message through the silent debug printer.
 void TexCacheInflate(s32 kilobytes) { DebugPrint("texcache: won't inflate cache to %dK", kilobytes); }
 
 void TexZHint(s32 id) {
@@ -1080,9 +1111,10 @@ void TexZHint(s32 id) {
     GamePanic("texture.cpp");
 }
 
-// Polls each mip0 load that is reading (wait -1); a finished one becomes its texture's mip0 (its memory, and a texture
-// made from the header with the entry's kind), and the stream is freed, the load returned to the free list, its bytes
-// added to loadedBytes and the slot marked resident (state 2). Repeats until none finishes.
+// Check reads that have begun. For the first completed picture, install the sharper image using
+// the reserved graphics object and the texture's stored material type. Keep the picture memory,
+// close the stream and make room for another load. Count the bytes read, including sector padding,
+// and mark the sharper image as loaded. Check from the start again until no further picture is ready.
 void ProcessTextureLoadCompletion(TexCache* cache) {
     for (;;) {
         MipLoad* load;
@@ -1179,8 +1211,8 @@ int HasFreeMipLoads(void) {
 }
 
 
-// Given slot and its score: a state 0 slot with score under 0.75f becomes cache->best when there is none or it scores
-// below it; a state 2 slot is inserted into the resident list, which stays ordered with higher scores first.
+// A sharper image must be absent, with no load in progress and a score below 0.75, to compete for a
+// load. The first candidate wins ties. List loaded images separately, highest score first.
 static inline void Rank(TexCache* cache, MipSlot* slot, f32 score) {
     if (slot->state == 0 && score < 0.75f && (!cache->best || ScoreLess(slot, cache->best))) {
         cache->best = slot;
@@ -1199,9 +1231,14 @@ static inline void Rank(TexCache* cache, MipSlot* slot, f32 score) {
     }
 }
 
-// For a referenced texture with a mip0 to stream: when it has uses, scores it as the mip0's largest side (twice the
-// header's) times its smallest pixel footprint this frame, minus 1 (a lower score is wanted more), and stamps a
-// resident slot with the cache frame; with no uses the score is 4. Then hands it to Rank.
+// Rank textures with references and a sharper image available to stream. Choosing a texture for
+// ordinary drawing counts as a use unless already selected. Asking for extra menu detail also counts.
+// For a texture used this frame, multiply the sharper image's longest side (twice the base image's
+// longest side) by the smallest pixel size estimate this frame, then subtract one. Lower scores get priority.
+// Each estimate multiplies the surface scale by the view scale and the distance, taking distances
+// below one as one. Without an estimate, the initial large value remains. Record the frame for a
+// loaded sharper image used this frame. With no uses this frame, score the texture at four and
+// leave its last recorded use unchanged.
 static inline void RankVisibleTexture(int i) {
     TexListEntry* entry = &gTextureList[i];
     int stream = entry->mip0Bytes != 0;
@@ -1226,7 +1263,8 @@ static inline void RankVisibleTexture(int i) {
     }
 }
 
-// Discards the first state-2 resident slot; ok tells whether a discard record was free.
+// Unused: with caching off at the frame update, the game would try to remove the highest-scoring
+// sharper image still loaded. Ten pending releases would prevent removal.
 static inline void DiscardOneResident(TexCache* cache, int& ok) {
     for (MipSlot* slot = cache->resident; slot; slot = slot->next) {
         if (slot->state == 2) {
@@ -1239,8 +1277,11 @@ static inline void DiscardOneResident(TexCache* cache, int& ok) {
     }
 }
 
-// Ranks the referenced entries with mip0 bytes, discards one resident mip0 if the cache is disabled, handles finished
-// loads, starts the best candidate's load and releases due discards; advances cache->frame, sets gBoundTexture to -2.
+// Rank textures, install completed reads, try the best new load and release discarded pictures whose
+// wait has expired. Advance the frame count and clear the current texture choice so the next selection
+// checks for a sharper picture again. World drawing turns caching back on before this update.
+// Unused: with caching off here, the game would try one extra removal after ranking and still perform
+// the remaining steps.
 void UpdateTextureCache(void) {
     for (int i = 0; i < 512; i++) {
         RankVisibleTexture(i);

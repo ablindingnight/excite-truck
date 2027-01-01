@@ -1,10 +1,18 @@
-// Surface drawing ("drgc/surf"): draws NDL2 surfaces through their display lists, one path per vertex format - plain,
-// two-bone skinned, camera-facing (moved along the camera's side vector), morph targets, "y-morph" wobble,
-// shadow-volume extrusion and the distance-faded bound_*.mod track models (format 0x17). Formats 0x18, 0x1A and 0x1B
-// are queued while their queue has room (0x400 jobs each), and ProcessDeformQueues writes their positions through the
-// locked cache before each camera change and at frame end; no shipped model has or is converted to these formats. Also
-// loads (byte-swaps and relocates) surfaces and builds/caches per-format vertex descriptor display lists. Called by:
-// achview, drtex, gendrawlist, gndtex, gx, homebtn, mlist, model, mrender, tristrip, world.
+// Prepares and draws model surfaces on the Wii, including moving parts, shadows and fading course boundaries.
+// 1. When loading a model, check each surface, convert its header and turn file offsets into addresses.
+//    Reuse matching instructions for reading vertex data.
+// 2. For ordinary models, set lighting and texture effects, select the vertex data and run the surface's
+//    drawing commands. Ground models drawn in batches use a separate method for drawing several copies at once.
+// 3. For parts moved by two bones, add two weighted offsets to each position before drawing. For course
+//    boundaries, scroll the texture and fade the vertices with distance from the camera.
+// 4. Extend a shadow vertex along the light direction if its surface normal points more than 90 degrees
+//    away from that direction. Add back faces to the shadow mask and subtract front faces. Mirror races
+//    reverse which faces add and which subtract.
+// Runs but does nothing: the check for deferred changes to vertices at camera changes and frame ends
+// finds no work. Two-bone drawing computes positions immediately.
+// Unused: other formats would blend animation targets or shift points along the camera's side axis.
+// The shipped models do not select those formats.
+// Talks to: model, mlist, gndtex, gx, drtex, bonemgr, world, shadowvol.
 #include "game/bonemgr.h"
 #include "game/drsurf.h"
 #include "game/byteswap.h"
@@ -175,7 +183,8 @@ u8* gVertexFormatDLCursor;   // format DL cursor
 u8 gGxEnvMapActive;
 s32 gYMorphVertexCount;   // y-morph vertices
 
-// Adds a job making n vertices from src into dst to q for ProcessDeformQueues; returns 0 (no room) at 0x400 jobs.
+// Unused: each queue would accept up to 1024 groups of vertices for later processing, then refuse
+// further groups until emptied. No shipped surface uses a queued format.
 static inline int Queue(DeformQueue* q, int n, void* src, void* dst) {
     if (q->count < 0x400) {
         DeformJob* j = &q->jobs[q->count++];
@@ -188,7 +197,8 @@ static inline int Queue(DeformQueue* q, int n, void* src, void* dst) {
     return 0;
 }
 
-// Skins n two-bone vertices into out: each pos plus its two gBoneVectors offsets, weighted by bone_weight_a/b / 255.
+// Move each position by the sum of two bone offsets. Scale each offset by its
+// own byte weight divided by 255. Write the result immediately.
 static inline void Skin2(const SkinVtx* v, ValVec3* out, int n) {
     for (int i = n; i > 0; i--) {
         const ValVec3* a = &gBoneVectors[v->bone_vector_index_a];
@@ -218,7 +228,8 @@ void DrawSurfClr32Tex(Surf* s) {
     GXCallDisplayList(s->dl, s->dlSize);
 }
 
-// Binds POS (stride 12), TEX0 (stride 4) and TEX1 (stride 4) arrays from s and executes its display list.
+// Unused: format 0xC would draw with positions spaced 12 bytes apart and two sets of texture
+// coordinates, each set using four bytes per vertex.
 void DrawSurfTwoTex(Surf* s) {
     GXSetArray(GX_VA_POS, s->verts, 0xC);
     GXSetArray(GX_VA_TEX0, s->uv, 4);
@@ -226,8 +237,8 @@ void DrawSurfTwoTex(Surf* s) {
     GXCallDisplayList(s->dl, s->dlSize);
 }
 
-// Format 0xD: skins the vertices (Skin2) into a dynamic position array, then draws it with TEX0 and TEX1; nothing
-// is drawn when AllocDynData fails.
+// Unused: format 0xD would apply two bone offsets and draw with two sets of
+// texture coordinates. Without temporary storage it would skip the draw.
 void DrawSkinnedSurfTwoTex(Surf* s) {
     SkinVtx* v = (SkinVtx*)s->verts;
     int n = s->nverts;
@@ -249,7 +260,8 @@ void DrawSurfNrmTex(Surf* s) {
     GXCallDisplayList(s->dl, s->dlSize);
 }
 
-// Binds positions at a 12-byte stride and texture coordinates at a 4-byte stride, then runs the surface display list.
+// Unused: the position-and-texture format would read positions every 12 bytes
+// and texture coordinates every four bytes, then run the surface commands.
 void DrawSurfTex(Surf* s) {
     GXSetArray(GX_VA_POS, s->verts, 0xC);
     GXSetArray(GX_VA_TEX0, s->uv, 4);
@@ -264,8 +276,9 @@ void DrawUnskinnedSurfNrmTex(Surf* s) {
     GXCallDisplayList(s->dl, s->dlSize);
 }
 
-// Format 0xE: skins the vertices (Skin2) into a dynamic position array and draws it with NRM and TEX0; when
-// AllocDynData fails, draws them unskinned (DrawUnskinnedSurfNrmTex).
+// For a two-bone draw in format 0xE, move positions by both weighted offsets and draw with the original
+// surface normals and texture coordinates. Temporary storage wraps to the start when space runs out.
+// Unused: if no storage were returned, the draw would use the original positions.
 void DrawSkinnedSurfNrmTex(Surf* s) {
     SkinVtx* v = (SkinVtx*)s->verts;
     int n = s->nverts;
@@ -281,8 +294,9 @@ void DrawSkinnedSurfNrmTex(Surf* s) {
     GXCallDisplayList(s->dl, s->dlSize);
 }
 
-// Format 0x13: skins the vertices (Skin2) into a dynamic position array, then draws it with CLR0 and TEX0; nothing
-// is drawn when AllocDynData fails.
+// For format 0x13, draw the positions moved by two weighted bone offsets with the original colours and
+// texture coordinates. Temporary storage wraps to the start when space runs out.
+// Unused: if no storage were returned, the game would skip the draw.
 void DrawSkinnedSurfClrTex(Surf* s) {
     SkinVtx* v = (SkinVtx*)s->verts;
     int n = s->nverts;
@@ -296,9 +310,9 @@ void DrawSkinnedSurfClrTex(Surf* s) {
     }
 }
 
-// Format 0x1A: a dynamic position array. While gBoneDeltaQueue has room the surface is queued, and ProcessDeformQueues
-// later copies the positions as they are (no side offset). When the queue is full it is filled here with pos plus
-// gGxCameraSide * w. Then draws it with CLR0 and TEX0.
+// Unused: format 0x1A would draw with colours, texture coordinates and temporary
+// positions. The queued job would copy positions unchanged. Only a full queue
+// would cause an immediate shift along the camera's side axis by each point's weight.
 void DrawDirectionalSurf(Surf* s) {
     DirVtx* v = (DirVtx*)s->verts;
     int n = s->nverts;
@@ -320,10 +334,11 @@ void DrawDirectionalSurf(Surf* s) {
     }
 }
 
-// Unused by shipped models. Would scale a signed morph delta by 1/255 before the target weights are applied.
+// Unused: a signed animation offset would be divided by 255 before weighting.
 static inline f32 DecodeMorphDelta(s16 raw) { return (1.0f / 255) * raw; }
 
-// Two-target displacement shared by plain and skinned morph vertices.
+// Unused: with or without bone movement, the two weighted animation offsets would add to the
+// starting position along all three axes.
 template <class Vertex>
 static inline void ApplyMorph(ValVec3* o, const ValVec3& p, const Vertex* v) {
     f32 wa = gGxMorphWeights[v->ia];
@@ -336,8 +351,8 @@ static inline void ApplyMorph(ValVec3* o, const ValVec3& p, const Vertex* v) {
     AddScaledVec3(o, *o, b, wb);
 }
 
-// Format 0x15: moves each vertex by its two morph targets (ApplyMorph) into a dynamic position array, then draws it
-// with CLR0 and TEX0.
+// Unused: format 0x15 would blend two animation targets into temporary positions
+// and draw them with the original colours and texture coordinates.
 void DrawMorphSurf(Surf* s) {
     MorphVtx* v = (MorphVtx*)s->verts;
     int n = s->nverts;
@@ -358,7 +373,8 @@ void DrawMorphSurf(Surf* s) {
     }
 }
 
-// Two-target Y-axis displacement shared by plain and skinned Y-morph vertices.
+// Unused: both ordinary and bone-driven animation would add the two weighted height offsets to the
+// starting height, keeping the other two coordinates unchanged.
 template <class Vertex>
 static inline void ApplyYMorph(ValVec3* o, const ValVec3& p, const Vertex* v) {
     f32 wa = gGxMorphWeights[v->ia];
@@ -368,10 +384,10 @@ static inline void ApplyYMorph(ValVec3* o, const ValVec3& p, const Vertex* v) {
     o->Set(p.x, p.y + a * wa + b * wb, p.z);
 }
 
-// Format 0x18: a dynamic position array. While gYMorphQueue has room the surface is queued, and ProcessDeformQueues
-// later copies the positions as they are (no morph). When the queue is full it is filled here with ApplyYMorph. Then
-// draws it with CLR0 and TEX0. Adds the vertex count to gYMorphVertexCount. The distance to the camera (PSVECDistance)
-// is worked out and not used.
+// Unused: format 0x18 would add the surface's vertex count to a running total and discard the distance
+// from the camera to the first vertex. A queued draw would copy positions unchanged. Only a full queue
+// would force both height offsets to be applied immediately. Either draw would keep the original colours
+// and texture coordinates.
 void DrawYMorphSurf(Surf* s) {
     YMorphVtx* v = (YMorphVtx*)s->verts;
     PSVECDistance(&gGxCamera.pos, &v->pos);
@@ -407,7 +423,7 @@ static inline void BlendBoneVectors(ValVec3* p, const Vertex* v) {
     AddScaledVec3(p, *p, *bb, w1);
 }
 
-// Sets o to v skinned by its two gBoneVectors offsets (weights / 255), then moved by its morph targets (ApplyMorph).
+// Unused: each vertex would move by both weighted bone offsets, then by both weighted animation offsets.
 static inline void SkinMorphVertex(ValVec3* o, const SkinMorphVtx* v) {
 
     ValVec3 p;
@@ -416,8 +432,8 @@ static inline void SkinMorphVertex(ValVec3* o, const SkinMorphVtx* v) {
 
 }
 
-// Format 0x16: skins and morphs each vertex (SkinMorphVertex) into a dynamic position array, then draws it with CLR0
-// and TEX0.
+// Unused: format 0x16 would combine bone and animation offsets into temporary
+// positions and draw with the original colours and texture coordinates.
 void DrawSkinMorphSurf(Surf* s) {
     SkinMorphVtx* v = (SkinMorphVtx*)s->verts;
     int n = s->nverts;
@@ -436,15 +452,15 @@ void DrawSkinMorphSurf(Surf* s) {
     }
 }
 
-// Evaluates a two-bone skinned vertex with Y-axis morphing.
+// Unused: each vertex would move by both weighted bone offsets, then by both weighted height offsets.
 static inline void SkinYMorphVertex(ValVec3* o, const SkinYMorphVtx* v) {
     ValVec3 p;
     BlendBoneVectors(&p, v);
     ApplyYMorph(o, p, v);
 }
 
-// Format 0x19: skins each vertex and moves its y by the morph deltas (SkinYMorphVertex) into a dynamic position array,
-// then draws it with CLR0 and TEX0.
+// Unused: format 0x19 would blend bone offsets and adjust height, then draw
+// the temporary positions with the original colours and texture coordinates.
 void DrawSkinYMorphSurf(Surf* s) {
     SkinYMorphVtx* v = (SkinYMorphVtx*)s->verts;
     int n = s->nverts;
@@ -463,8 +479,9 @@ void DrawSkinYMorphSurf(Surf* s) {
     }
 }
 
-// Format 0x1B: positions pos + gGxCameraSide * w with y moved by the morph deltas, queued on gBoneDeltaYMorphQueue
-// while it has room, else made here; then draws them with CLR0 and TEX0.
+// Unused: format 0x1B would shift points along the camera's side axis and add both weighted height
+// offsets. A full queue would force immediate work. Queued and immediate draws would both apply all
+// three offsets and keep the original colours and texture coordinates.
 void DrawDirYMorphSurf(Surf* s) {
     DirYMorphVtx* v = (DirYMorphVtx*)s->verts;
     int n = s->nverts;
@@ -499,8 +516,9 @@ void DrawDirYMorphSurf(Surf* s) {
     }
 }
 
-// Format 0xF: skins each vertex through two of gBoneMatrices, blended by its weights / 255, into a dynamic array;
-// then draws it with NRM and TEX0.
+// Unused: format 0xF would transform each position by two bone matrices, weight
+// each result by its byte weight divided by 255 and draw the sum with the original
+// normals and texture coordinates.
 void DrawMatrixSkinnedSurf(Surf* s) {
     int n;
     ValVec3* out;
@@ -588,8 +606,9 @@ void DrawShadowVolumeSurf(Surf* s) {
     }
 }
 
-// Format 0x14: draws with CLR0 and TEX0 under two position matrices, gGxPositionMatrix moved off0 and off1 along x
-// (loaded as 3 and 6), then sets gGxResetCurrentMtx.
+// Unused: format 0x14 would load two copies of the current position matrix with separate horizontal
+// offsets and draw with colours and texture coordinates. The next model view update would switch back
+// to the ordinary position matrix.
 void DrawOffsetMatrixSurf(Surf* s) {
     Mtx m;
     GXSetArray(GX_VA_POS, s->verts, 0xC);
@@ -612,9 +631,11 @@ union FadeColor {
     } f;
 };
 
-// Fills the colours and texture coordinates of a distance-faded surface: each colour keeps its rgb, and its alpha is
-// scaled by 1 - fadeRate * the squared distance to the camera (in model space), clamped to 0..255; every uv moves by
-// uvOffset. uvOffset is gBoneVectors[1].x, y and fadeRate is gBoneVectors[1].z.
+// For each boundary vertex, preserve the colour and shift the texture by the horizontal and vertical
+// amounts in the second bone vector. Its third component sets the fade rate. Measure the squared distance
+// from the camera in model coordinates. Multiply the original opacity by (1 - squared distance * fade rate),
+// drop the fractional part and limit the result to 0 through 255. The race wall uses a fade rate of
+// 1 divided by 50 squared, so each vertex reaches zero opacity by 50 game units from the camera.
 static inline void FillDistanceFade(Surf* s, int n, u32* col, f32* uv) {
     int i;
     f32* t;
@@ -732,8 +753,9 @@ void SetSurfVertexDesc(u32 fmt) {
     GXSetVtxDescv(list);
 }
 
-// DrawSurfByFormat and drSurfSetVtxDesc reuse the last vertex format.
-// Only a change in the masked format runs the display list.
+// When drawing, reuse the current vertex layout if the format words match after ignoring the two bits
+// covered by 0x300000. Ignore the extra byte just after the surface format. Loading compares that byte
+// and the entire word. Resetting the vertex layout clears both saved values.
 void ApplySurfVertexDesc(const Surf* s) {
     u32 key = s->VFmt() & ~0x300000;
     u32 b = s->b9;
@@ -744,8 +766,10 @@ void ApplySurfVertexDesc(const Surf* s) {
     }
 }
 
-// Binds the surface's vertex format and draws it with the routine for s->fmt (formats 0xE, 0x10 and 0x12 use the
-// unskinned routines when BoneMgrUsesUnskinnedSurfaces says so). Format 0x1D and unknown formats panic.
+// Select the vertex layout and draw according to surface format. Formats 0xE, 0x10 and 0x12 keep
+// the original positions when the bone command skips movement, as when drawing a truck with a damage
+// reading of zero. Otherwise apply both weighted offsets. An unknown format or a ground batch sent
+// through this ordinary draw would halt the game.
 void DrawSurfByFormat(Surf* s) {
     ApplySurfVertexDesc(s);
     switch (s->fmt) {
@@ -824,7 +848,9 @@ void DrawSurfByFormat(Surf* s) {
     }
 }
 
-// Runs alpha pass 0 via DrawSurfByFormat(s), then switches to pass 1 and calls s->dl directly.
+// When a texture calls for two passes, test depth both times. First draw pixels at or below the opacity
+// threshold without changing depth. Repeat the same drawing commands for pixels above the threshold,
+// this time writing depth.
 void DrawSurfTwoPass(Surf* s) {
     SetAlphaPassState(0);
     DrawSurfByFormat(s);
@@ -877,8 +903,9 @@ Surf* CheckSurfaceMagic(Surf* s) {
     return 0;
 }
 
-// Gives the display list (and size) that sets the vertex descriptors for the surface's VFmt() and b9: a cached one,
-// or one newly recorded from SetSurfVertexDesc and added to gVertexFormatLists.
+// When loading a surface, reuse the layout commands and their byte count if both the full format word
+// and the extra byte just after the surface format match. Otherwise build the commands from the word
+// alone and save them under the pair.
 void GetSurfVertexDescList(const Surf* s, void** dl, u32* size) {
     u32 key = s->VFmt();
     DLEntry* e = gVertexFormatLists;
@@ -905,11 +932,10 @@ void GetSurfVertexDescList(const Surf* s, void** dl, u32* size) {
 }
 
 #ifndef __MWERKS__
-// PORT: model files carry their vertex arrays big-endian (GX-ready; the CPU-side header fields are little-endian and
-// the Wii swaps those). Skinned, morphing and camera-facing surfaces are read by the CPU (Skin2, morph and bone-delta
-// loops), so a little-endian host converts those surfaces' source vertices to host order at load; GX only reads
-// them through the CPU-built output arrays, or directly as positions. nf = floats from offset 0, then ns s16s from
-// offset so (the u8 bone indices/weights and morph indices need nothing).
+// PORT: On a little-endian computer, convert the big-endian vertex data read by the CPU when a model
+// loads. For each supported layout, reverse the bytes within each leading float, then within each
+// signed 16-bit animation offset starting at the specified byte. Leave one-byte bone and animation
+// indices and weights unchanged. Wii builds read the big-endian vertices directly.
 static void PortHostOrderVerts(Surf* s, int stride, int nf, int so, int ns) {
     u8* p = (u8*)s->verts;
     if (!p) {
@@ -985,7 +1011,8 @@ void FixupSurfaceHeader(Surf* s, u32 base) {  // one surface: header swap, file 
     s->dlBlocks = size;
 }
 
-// Byte-swaps the facing count (nfacing) and then that many 4 byte words from off0.
+// Unused: loading camera-facing format 0x1A would reverse the byte order of the entry count and
+// then of each following four-byte entry.
 void SwapSurfaceFacingData(Surf* s) {
     int i;
     SwapWord(&s->nfacing);
@@ -994,10 +1021,12 @@ void SwapSurfaceFacingData(Surf* s) {
     }
 }
 
-// Relocates the surface's display list and swaps its facing data (format 0x1A). A format 0x13 surface whose vertices
-// all carry the color tags 0x4C or 0x4D (second index 0) is a fatal "color facing surf got through" panic, so the
-// conversion written after it is never reached. A format 0x19 surface with those tags is turned into format 0x1B,
-// each vertex's weight becoming 10 * weight / 255, positive for 0x4C and negative for 0x4D.
+// Turn the file offset for the drawing commands into an address. For a two-bone colour surface
+// (format 0x13), check each vertex for a first bone index of 0x4C or 0x4D and a second index of zero.
+// Stop at the first mismatch, as happens on every shipped surface of this kind.
+// Unused: a match throughout would halt the game before converting the colour surface. A two-bone
+// height animation (format 0x19) passing the same test would become camera-facing (format 0x1B).
+// Each sideways shift would be ten times the first bone weight divided by 255, negated for index 0x4D.
 void FixupVertexSurf(Surf* s, u32 base, const char* name) {
     FixupSurfaceHeader(s, base);
     SwapWord(&s->dlSize);
@@ -1150,10 +1179,11 @@ void FixupSurf(Surf* s, u32 base, const char* name) {
     }
 }
 
-// Empty per-primitive cleanup on model release. The terrain pool and graph calls to FreeModelPrims are unused.
+// Runs but does nothing: model release visits each model part, but there is nothing to free here.
 void drFreeSurface(MPrim*) {}
 
-// Does nothing on a model's first load. No shipped track graph or terrain chunk pool requests another build.
+// Runs but does nothing: on the first load of a model, this step builds no drawing commands.
+// The model already supplies them and loading has prepared the vertex layout.
 void drBuildSurfaceDisplayList(MPrim*) {}
 
 // Stores the visible model's extrusion distance for shadow vertices whose normals oppose the light direction.
@@ -1170,7 +1200,7 @@ void ResetVertexFormatState(void) {
 
 #define LC_BUF(i) ((u8*)OS_CACHE_BASE + ((i) << 13))
 
-// Skins one two-bone deform job from j->src into j->dst.
+// Unused: a queued two-bone draw would add both weighted bone offsets to each position.
 static inline void SkinJob(DeformJob* j) {
     int n = j->n;
     for (int i = 0; i < n; i++) {
@@ -1185,7 +1215,7 @@ static inline void SkinJob(DeformJob* j) {
     }
 }
 
-// Copies pc vertices' xyz (each vertex starts with it) into 12-byte output slots.
+// Unused: copying just the three coordinates would pack each position into 12 bytes.
 static inline void CopyXYZ(f32* pout, u8* in, int pc, int stride) {
     f32* out = pout;
     for (int i = 0; i < pc; i++) {
@@ -1196,19 +1226,21 @@ static inline void CopyXYZ(f32* pout, u8* in, int pc, int stride) {
     }
 }
 
-// FinishGxFrame (before GXFlush) and SetGxCamera (before changing camera side)
-// drain the queued vertex jobs, moving morph and directional positions through the locked cache.
+// Check for deferred changes to model positions before changing the camera and before sending a
+// frame's drawing data to the graphics chip. Even with no work waiting, set the processor to convert
+// signed 16-bit values with eight fractional bits.
+// Runs but does nothing: the queue checks find no work because shipped models use no queued formats.
 void ProcessDeformQueues(void) {
     DeformQueue* q;
-    // Nothing queues two-bone jobs (the skinned draws skin at once), so this loop has no work.
+    // Runs but does nothing: the two-bone queue stays empty because those draws compute positions immediately.
     for (int k = 0; k < gTwoBoneQueue.count; k++) {
         SkinJob(&gTwoBoneQueue.jobs[k]);
     }
     gTwoBoneQueue.count = 0;
     OSSetGQR6(OS_GQR_TYPE_S16, 8);
     OSSetGQR6(OS_GQR_TYPE_S16, 8);
-    // Y-morph (0x18) jobs: copies each vertex's xyz through the locked cache (double-buffered); the y-morph is not
-    // applied here (see DrawYMorphSurf).
+    // Unused: height morph jobs would alternate two locked-cache buffers and
+    // copy positions without applying the height offsets.
     q = &gYMorphQueue;
     int count = q->count;
     if (count) {
@@ -1274,7 +1306,8 @@ void ProcessDeformQueues(void) {
         gYMorphQueue.count = 0;
     }
     OSSetGQR6(OS_GQR_TYPE_S16, 8);
-    // Stream directional Y-morph jobs via locked-cache DMA, adding side and Y-morph offsets.
+    // Unused: queued camera-facing height animations would shift points along the camera's side axis
+    // and apply both weighted height offsets using two alternating buffers in locked cache.
     q = &gBoneDeltaYMorphQueue;
     count = q->count;
     if (count) {
@@ -1359,8 +1392,8 @@ void ProcessDeformQueues(void) {
         gBoneDeltaYMorphQueue.count = 0;
     }
     OSSetGQR6(OS_GQR_TYPE_S16, 8);
-    // Camera-facing (0x1A, DirVtx) jobs: copies each vertex's xyz through the locked cache (double-buffered); the side
-    // offset is not added here (see DrawDirectionalSurf).
+    // Unused: ordinary camera-facing jobs would alternate two locked-cache buffers
+    // and copy the positions without adding the offset along the camera's side axis.
     q = &gBoneDeltaQueue;
     count = q->count;
     if (count) {

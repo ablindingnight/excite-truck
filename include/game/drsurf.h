@@ -4,10 +4,13 @@
 
 #include "game/common.h"
 
-// Surf::fmt, the vertex format: it picks the draw function (DrawSurfByFormat) and the vertex struct. The game's
-// prefix is VF_ (its panic string names VF_DXL_NMATRIX_LMSURF); these are the game's formats, not
-// revolution/VF.h's VF_OK / VF_ERROR_*. The other names follow the draw functions. 0x10 and 0x12 (skinned or
-// unskinned positions, normals passed through, texture modes 2 and 1) and 0x1A / 0x1B (camera-facing) stay numbers.
+// The surface format determines how to read and draw each vertex. The game's error message names
+// the format for ground models drawn in batches (VF_DXL_NMATRIX_LMSURF). The other names describe
+// how the surfaces are drawn. Formats 0x10 and 0x12 can move positions with two bone offsets while
+// keeping the original normals. Format 0x10 uses the ambient and environment maps. Format 0x12
+// uses the direction of each surface normal to choose a point on the texture.
+// Unused: format 0x1B would shift points along the camera's side axis and adjust height. Format 0x1A
+// would apply the side shift only with a full queue. Its queued work would copy positions unchanged.
 enum VertexFormat {
     VF_NRM_TEX = 0xA,
     VF_CLR16_TEX = 0xB,
