@@ -1,9 +1,8 @@
-// Command-line switches: each "-name" found sets a bit in the option word,
-// and "-name:arg" passes arg to the option's handler. AppMain picks its mode from these bits.
-// Talks to: app, gamedo, davmap, locale (handlers).
-// ParseOptions collects flags and runs the handlers. A missing colon gives
-// the handler an empty argument. Either bit in 0x24 also sets the bit read
-// by OptDirectToTrack.
+// Checks startup options that could send the game straight to a track or a test screen.
+// The Wii game passes an empty command line. The check runs, leaves all the options off and
+// lets the game start at the menus. No race or replay changes those choices.
+// Unused: extra options would let a developer set a fallback truck or language from text after a colon.
+// Talks to: kernel, app, gamedo, davmap, locale, mrender, voicesnd.
 #include "game/cenvmap.h"
 #include "game/davmap.h"
 #include <string.h>
@@ -21,16 +20,16 @@ typedef void (*OptionHandler)(const char* arg);
 
 struct Option {
     const char* name;
-    // Bit ORed into gCommandLineFlags when the switch is given (0 for none); US startup passes no switches.
+    // Unused: a nonzero number would enable this option if a command-line word started with its name.
     u32 flag;
-    // Called with the text after ':' (may be empty), unless NULL; never called, as US startup passes no switches.
+    // Unused: some switches would also pass along text, such as a truck name.
     OptionHandler handler;
 };
 
 
 u32 gCommandLineFlags;
 
-// Switch table: name, flag bit, handler. Switches with flag 0 only call their handler.
+// The game checks these names in order. Some options, such as language, would just pass on a value.
 Option gCommandLineOptions[] = {
     {"-direct_to_track", 0x1, SetDirectToTrackName},
     {"-model_test", 0x2, NULL},
@@ -54,7 +53,8 @@ Option gCommandLineOptions[] = {
     {NULL, 0, NULL},
 };
 
-// Returns where `opt` starts a whitespace-separated token of `cmdline`, or NULL.
+// Looks for the first word starting with the switch name. The Wii supplies no words.
+// Unused: a longer word starting with the same name would also match.
 const char* FindOption(const char* cmdline, const char* opt) {
     const char* found = NULL;
     int len = strlen(opt);
@@ -77,9 +77,11 @@ const char* FindOption(const char* cmdline, const char* opt) {
     return found;
 }
 
-// Clears the flags, then for each switch found ORs in its flag; a switch with a handler also calls it with the text
-// after ':' (up to the next space), or an empty string. Switches 0x4 (-pa_test) and 0x20 (-autogen_envmap) also set
-// 0x1 (direct to track).
+// Turns all switches off once, then checks the names in table order. The Wii supplies no switches.
+// Unused: the first match for each name would count. For switches that take text, a colon immediately
+// after the name would introduce the text, ending at whitespace or after 255 bytes. Without the colon
+// the switch would still match but pass on empty text. Either -pa_test or -autogen_envmap would also
+// request a direct start. The event test would take priority over ordinary direct entry.
 void ParseOptions(const char* cmdline) {
     gCommandLineFlags = 0;
     for (Option* opt = gCommandLineOptions; opt->name != NULL; opt++) {
@@ -112,11 +114,13 @@ void ParseOptions(const char* cmdline) {
 BOOL OptDirectToTrack(void) { return gCommandLineFlags & 1; }
 // Tests -model_test for the model and texture viewer. The empty startup command line leaves it off.
 BOOL OptModelTest(void) { return (gCommandLineFlags >> 1) & 1; }
-// Always false here. The -pa_test switch would select PlayEves before the direct-to-track branch.
+// The Wii game always skips the event test.
+// Unused: -pa_test would try to start an event in place of the ordinary direct start.
 BOOL OptPaTest(void) { return (gCommandLineFlags >> 2) & 1; }
 // Tests -no_sound only for the voice volume scale. With no startup switches the mixer uses 1.0.
 BOOL OptNoSound(void) { return (gCommandLineFlags >> 3) & 1; }
-// Checks -gx_test first in the startup mode selection. The empty command line skips RunGxTest.
+// The Wii game always skips the graphics test.
+// Unused: the graphics test would take priority over all other startup choices.
 BOOL OptGxTest(void) { return (gCommandLineFlags >> 6) & 1; }
 // Always false. Profiling never imposes its 500-frame limit, single physics tick or AI driver override.
 BOOL OptProfile(void) { return (gCommandLineFlags >> 7) & 1; }

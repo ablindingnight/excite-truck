@@ -1,6 +1,6 @@
 #ifndef GAME_SOUNDDASH_H
 #define GAME_SOUNDDASH_H
-// sounddash.cpp's functions that other files use, as it defines them.
+// Unused: these controls would serve a sound sample editor that the game never opens.
 #include "game/common.h"
 
 int HandleSoundControlInput(int key);

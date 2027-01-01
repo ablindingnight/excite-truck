@@ -1,7 +1,6 @@
 #ifndef GAME_FONTTEXT_H
 #define GAME_FONTTEXT_H
-// The existing bitmap producer owns the private global Font record and its C++ destructor.
-// Keep that nominal type; GTextFont is the different glyph/outline record. No layout is exposed here.
+// Menu styles use this older text system for the width of X. The fonts that draw menu labels are separate.
 struct Font;
 typedef Font BitmapFont;
 

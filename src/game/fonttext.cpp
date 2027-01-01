@@ -1,5 +1,9 @@
-// Bitmap font text: string widths, line heights and aligned, formatted drawing, with a debug-text
-// fallback when no font is loaded. Called by: uistyle, widgets.
+// Helps size the rectangles around menu labels and credits by giving the letter X a width of eight pixels.
+// After aligning the text, the game allows 4.5 extra pixels on its right before comparing that edge
+// with the space already needed for artwork. Measuring X adds no letter to the text.
+// Unused: a bitmap font would let the game measure and draw letters from a sheet of pictures.
+// The game never creates that kind of font. Menu lettering uses a separate font system.
+// Talks to: uistyle, widgets, gxcanvas, credits.
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -11,9 +15,9 @@
 
 
 struct Font {
-    // Unused bitmap font destructor. Would release the stamp holding its glyph images.
+    // Unused: would release the sheet of letter pictures.
     ~Font(void) { FreeStamp(tex); }
-    // Unused: no Font is ever made; stamp holding the glyph images, one frame each.
+    // Unused: would hold the sheet of letter pictures.
     gxStamp* tex;       // offset 0x0
     s16 glyph[256];     // offset 0x4: stamp frame of each character (negative: not drawn)
     s16 advance[256];   // offset 0x204: x distance moved after each character
@@ -21,10 +25,11 @@ struct Font {
 };
 
 
-// Unused font deletion helper. Styles never fill the bitmap font slot and no RichCaption is created.
+// Unused: would discard a bitmap font and its pictures.
 void DeleteFont(Font* f) { delete f; }
 
-// The sum of the advances of the characters; the debug text width when there is no font.
+// Counts eight pixels per byte. Menu styles ask for the width of X.
+// Unused: with a bitmap font the game would add up the letter spacings instead.
 int GetFontTextWidth(Font* f, const char* text) {
     if (f) {
         const u8* character = (const u8*)text;
@@ -37,7 +42,8 @@ int GetFontTextWidth(Font* f, const char* text) {
     return GetDebugTextWidth(text);
 }
 
-// The same for the first n characters (the debug text width of the whole text when there is no font).
+// Unused: would add letter spacings up to the requested byte count or the end of the text.
+// Without a bitmap font it would ignore the limit and count eight pixels per byte of the entire text.
 int CalculateFontStringWidth(Font* f, const char* text, int n) {
     if (f) {
         const u8* character = (const u8*)text;
@@ -50,7 +56,7 @@ int CalculateFontStringWidth(Font* f, const char* text, int n) {
     return GetDebugTextWidth(text);
 }
 
-// The y offset of the stamp; the debug text height when there is no font.
+// Unused: would measure the height above the baseline, or return eight pixels without a font.
 int GetFontAscentHeight(Font* f) {
     if (f) {
         s32 offset_x;
@@ -61,7 +67,7 @@ int GetFontAscentHeight(Font* f) {
     return GetDebugTextHeight();
 }
 
-// The stamp's height minus its y offset; 0 when there is no font.
+// Unused: would measure the height below the baseline, or return zero without a font.
 int GetFontDescentHeight(Font* f) {
     if (f) {
         s32 offset_x;
@@ -72,13 +78,15 @@ int GetFontDescentHeight(Font* f) {
     return 0;
 }
 
-// Unused bitmap text metric. Would return the stamp height for a font or the debug text height for null.
+// Unused: would add the heights above and below the baseline to get the line height.
 int GetFontTotalHeight(Font* f) { return GetFontAscentHeight(f) + GetFontDescentHeight(f); }
 
-// Formats the text and draws it a character at a time from (x, y). Horizontally flag 2 subtracts the text width from
-// x, else flag 4 subtracts half of it; vertically flag 8 adds the ascent to y, else flag 0x10 adds (ascent - descent)
-// / 2, else flag 0x40 subtracts the descent. Without a font it draws debug text in white over a black copy 1 pixel to
-// the right and below.
+// Unused: would format a line and place its letters from left to right. Right alignment would move
+// the start left by the full width. Otherwise centring would move the start left by half the width.
+// Top alignment would put the top of the line at the chosen height. Otherwise the game would try
+// the middle, then the bottom. With none of those alignments, the baseline would stay at that height.
+// A missing picture would still leave space for the letter. Without a font the game would try white
+// debug text over a black copy one pixel down and right, but neither copy would show.
 void DrawTextWithFormatting(Font* f, u16* pal, u32 flags, int x, int y, const char* fmt, ...) {
     char buf[0x1000];
     va_list args;
@@ -111,7 +119,7 @@ void DrawTextWithFormatting(Font* f, u16* pal, u32 flags, int x, int y, const ch
     }
 }
 
-// Draws only the first n characters of text.
+// Unused: would draw one line from the start of the text, stopping at the requested byte count or the end.
 void FormatAndDrawText(Font* f, u16* pal, u32 flags, int x, int y, const char* text, int n) {
     char buf[0x100];
     strncpy(buf, text, n);

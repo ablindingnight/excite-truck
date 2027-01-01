@@ -1,5 +1,10 @@
-// Stunt records screen ("tricks.lyt"): each best stunt record with where it was set ("friendly_name") and its car
-// icon ("caricona.art", "caricons0.tex", ...). Called by: recscreen.
+// Shows the current profile's best Jump, Drift, Tree Run, Air Spin and Jump Combo on the Stunt Records screen.
+// For each stunt the game checks Excite Race events in list order, first on Excite, then Super Excite,
+// then Mirror. A tie keeps the first record found.
+// Each row shows the best value, the track and event where the player set the record and the truck used.
+// Without a record the row shows dashes and no truck. Back returns to Records.
+// If another event list was loaded, the screen switches to Excite Race and restores the old list on exit.
+// Talks to: recscreen, stats, ident, eve, uiapi, gart, caricontable, recordicon.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -96,8 +101,8 @@ static inline void HideOtherDifficulties(int line, RecordLine* l) {
 }
 
 
-// The stunt records screen ("tricks.lyt"): the best of five stunt stats, each with where it was set and
-// the car it was set with; the difficulty columns that did not set a record are hidden.
+// The three difficulties share the same spot for each stunt's result. The screen shows the result
+// for the difficulty where the player set the record. With no record, it shows a dash for Excite.
 void RunStuntRecordsScreen(void) {
     int mode = GetEveMode();
     if (mode != kEveCareer) {
@@ -120,7 +125,7 @@ void RunStuntRecordsScreen(void) {
     HideOtherDifficulties(3, &lines[3]);
     lines[4].FindBest(kStatJumpCombo);
     HideOtherDifficulties(4, &lines[4]);
-    // Bind seven rows to the menu even though only five went through FindBest.
+    // The menu asks for seven rows. The screen has room for five, one per stunt.
     MenuItem items[] = {
         MenuItem(NULL, UIMAP_CONTROL, &hider, 0, 0),
         CaptionItem("stunt_name_1", lines[0].label, 0),
@@ -168,8 +173,7 @@ void RunStuntRecordsScreen(void) {
 
 
 
-// Starts a stunt record line blank with its car icon hidden; RunStuntRecordsScreen fills five of its seven lines
-// (tricks.lyt has widgets for five).
+// Starts each row blank with the truck hidden.
 RecordLine::RecordLine(void) {
     label = "";
     SafeStrCopy(value, "", 0x14);
@@ -185,8 +189,7 @@ RecordLine::RecordLine(void) {
 
 
 
-// Fills one record line for stat `type`: the best value over every event and difficulty, where it was
-// set ("%s - %s": track, friendly name) and the car icon and colour it was set with.
+// Finds the best saved result for one stunt and fills in the value, location and truck.
 void RecordLine::FindBest(u32 type) {
     int bestEv;
     int bestD;
@@ -238,9 +241,10 @@ void RecordLine::FindBest(u32 type) {
 
 
 
-// The record's truck icon: caricona.art picture `valid` (the saved _E switch) 3 px left and 3 px down, 6 px wider
-// and taller, then the icon, its overlay in the paint saved with the record, dimmed (DrawCarIcon): slot 0's trim
-// (stats.cpp Statistic::Commit). Stunt records come only from career races, where trim is the paint raced.
+// Draws the truck only if the row has a record. The background depends on whether player one
+// had Extreme turned on when setting the record. The background starts three pixels left and three
+// down from the truck icon and is six pixels wider and taller. The game draws the truck over it,
+// then adds a dimmed layer in player one's saved trim colour.
 void RecordIcon::Draw(void) {
     if (!visible) {
         return;

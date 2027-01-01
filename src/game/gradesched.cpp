@@ -1,7 +1,14 @@
-// Grade schedule: the race grades' score thresholds for the current event, from the
-// event's own grade table, else grades.val, else built-in defaults.
-// Main functions: GetGradeScoreThreshold, FindGradeForScore.
-// Talks to: grades, eve.
+// Turns the race score into a grade and supplies the score needed for the target grade.
+// Race setup looks for the difficulty's grade table in the event, then falls back to grades.val.
+// The game awards the first grade from S down to D whose minimum the score reaches. Missing or negative minimums
+// are skipped. A loaded table always starts D at zero. The table sets the passing grade, defaulting to B.
+// In Excite Race, Stars Needed targets the event's passing grade unless the player had already passed
+// the cup on entry. Then the target is S. The target leaves the grade earned for a score unchanged.
+// Other events use the passing grade as the target.
+// The results and replay menus start on Next if this race meets the target or if the profile's best
+// saved result for this event and difficulty does. Otherwise they start on Retry. Versus skips the test
+// and starts on Next. Race cleanup clears the table.
+// Talks to: aidriver, difficulty, grades, pathcareer, betarace, awards, zone, ringchal, crushmaster, overlay, replay.
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/gradesched.h"
@@ -25,8 +32,8 @@ const s32 gDefaultGradeScores[5] = {8000000, 5000000, 2000000, 1000000, 500000};
 Grades* gGradeSchedule;
 s32 gGradeScores[5];
 
-// Builds the grade table from node and reads the 5 score thresholds by grade display name (-1 where a name is
-// missing).
+// Reads minimum scores by letter and sets D to zero. A separate read uses the display names, including
+// the icon for S, and stores -1 for missing names. Scoring uses the first set while the table is loaded.
 void LoadGradeScheduleScores(ValueNode* node) {
     gGradeSchedule = new ("gradeschedule") Grades(node);
     for (int i = 0; i < 5; i++) {
@@ -34,15 +41,15 @@ void LoadGradeScheduleScores(ValueNode* node) {
     }
 }
 
-// Uses the built-in thresholds 8000000, 5000000, 2000000, 1000000 and 500000.
+// Unused: the shared grade table ships with the game. If both tables were missing, the minimums from
+// S through D would be 8000000, 5000000, 2000000, 1000000 and 500000.
 void SetDefaultGradeScores(void) {
     for (int i = 0; i < 5; i++) {
         gGradeScores[i] = gDefaultGradeScores[i];
     }
 }
 
-// Loading or ending a grade schedule drops the old schedule and
-// resets all five scores to -1, even if no schedule was loaded.
+// Drops the previous table and marks all five saved minimums as missing before loading or on race cleanup.
 void ShutdownGradeSchedule(void) {
     if (gGradeSchedule) {
         delete gGradeSchedule;
@@ -53,8 +60,8 @@ void ShutdownGradeSchedule(void) {
     }
 }
 
-// Picks the thresholds: the event's child named by the difficulty's grade_table if it has one, else the "grades" node
-// of grades.val, else the built-in defaults (failures print a debug message).
+// Looks for the table named by the difficulty in this event. If absent, tries the shared grades in grades.val.
+// Unused: the game would use the built-in scores if the shared table were missing too.
 void LoadGradeSchedule(void) {
     int ok;
     const char* file;
@@ -95,8 +102,8 @@ int GetGradeScoreThreshold(int grade) {
     return gGradeScores[grade];
 }
 
-// The grade a score earns: from the grade table when there is one, else the first grade 0 to 4 with a threshold of 0
-// or more that the score reaches (4 if none).
+// Returns the best grade the score qualifies for.
+// Unused: without a table, a score below all five built-in minimums would still earn D.
 int FindGradeForScore(int score) {
     if (gGradeSchedule) {
         return gGradeSchedule->Find(score);
@@ -109,7 +116,8 @@ int FindGradeForScore(int score) {
     return 4;
 }
 
-// The grade table's passing grade, else 2.
+// Uses the loaded table's passing grade, which defaults to B.
+// Unused: without a table the game would also choose B.
 int GetPassingGrade(void) {
     if (gGradeSchedule) {
         return gGradeSchedule->passing;
@@ -121,7 +129,8 @@ int GetPassingGrade(void) {
 // The score threshold of the needed grade.
 int GetCurrentGradeThreshold(void) { return GetGradeScoreThreshold(GetNeededGrade()); }
 
-// The career's passing grade if it has one (not -1), else the passing grade.
+// In Excite Race, uses the target chosen on entering the event, and retries keep it.
+// Elsewhere, uses the passing grade from the grade table.
 int GetNeededGrade(void) {
     int career_grade = GetCareerPassingGrade();
     return career_grade != -1 ? career_grade : GetPassingGrade();

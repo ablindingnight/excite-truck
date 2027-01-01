@@ -1,6 +1,7 @@
-// Sound dashboard: a debug overlay listing sample volumes, with keys to pick
-// and adjust them and write sounds.txt.
-// Titled "SOUND DASH". Talks to: voicesnd, spu, file, uitext.
+// Unused: the SOUND DASH debug screen would let a developer adjust individual sound samples.
+// The game never opens this screen. The player has a separate volume menu.
+// The sample page would list names and volumes. The voice page would have no status text.
+// Talks to: gameloop, voicesnd, spu, file, uitext.
 #include <stdio.h>
 #include "game/common.h"
 #include "game/mathutil.h"
@@ -23,8 +24,8 @@
 s32 gSoundDashPage;  // page
 s32 gSoundDashSelection;  // selection
 
-// Writes sounds.txt as a "tabular samples" table with a name and volume (%1.2f) row for each sound sample; prints
-// "can't write to sounds.txt" if the file cannot be created.
+// Unused: would try to save the sample names and volumes to sounds.txt, with two decimal places per volume.
+// The game has nowhere to write a file with this plain name, so the attempt would fail silently.
 void SaveSoundSampleData(void) {
     int fd = CreateFileFromName("sounds.txt");
     if (fd != -1) {
@@ -43,9 +44,10 @@ void SaveSoundSampleData(void) {
     }
 }
 
-// Sound dash keys: 'm' switches between the sample page (0) and the voice page; on the sample page up and down move
-// gSoundDashSelection, left and right change that sample's volume by 0.01 (kept within 0 to 2) and 'S' writes
-// sounds.txt. Returns 1 for a key it used.
+// Unused: 'm' would switch pages without changing the selection. Only the sample page would use
+// the arrows and 'S'. Up and Down would move the highlight, stopping at either end. Left and Right
+// would lower or raise the selected volume by 0.01, down to 0 or up to 2. 'S' would try to save the list.
+// The screen would report whether it used the key.
 int HandleSoundControlInput(int key) {
     switch (key) {
     case 'm':
@@ -98,8 +100,8 @@ int HandleSoundControlInput(int key) {
     return 0;
 }
 
-// Draws "SOUND DASH" over a dark box: on page 1 the status line of each of the 32 voices in two columns, on page 0
-// each sample's name and volume, the gSoundDashSelection row in the title's colour.
+// Unused: would draw the title and a dark box, highlighting the chosen sample in the title colour.
+// The other page would lay out 32 voices in two columns, but each voice supplies an empty line.
 void DrawSoundDashMenu(void) {
     BeginUIText();
     DrawUIText(12, 12, "SOUND DASH", 0xFF2D2DC8);
