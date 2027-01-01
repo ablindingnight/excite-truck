@@ -298,7 +298,10 @@ void PhysicsAddMessage(s32* data, s32* pos) {
     gPhysMessageSize += GetMessageSizeOfType(data[0]);
 }
 
-// Returns the active physics mode flags, including the 0x400 override used for car placement.
+// Returns the active physics mode flags. BeginPhysicsInit sets 0x2800, plus 0x400 (placement: placecar.cpp start mode
+// 4) unless race option flag 1 (only the unused RunSoloRace). RunRace's StartPhysicsMode(0x1200) replaces them before
+// any tick, and no later mode has 0x400 or 0x800: only InitializeRacePhysics (the first car resets, the cameras) sees
+// them, in every mode.
 s32 GetPhysicsFlags(void) { return gPhysicsMode.flags; }
 
 // Returns the current physics mode number without its flags.

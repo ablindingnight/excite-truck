@@ -927,6 +927,7 @@ public:
                     inside = IsCarInBound(GetRaceCarRec(car), killBound);
                     if (inside) {
                         car_place = GetDeityCarByIndex(car)->State()->place;
+                        // The place passed has no effect in any mode (see carbody.h crash_place).
                         GetGameMode()->RespawnCarNearPlace(car, car_place);  // respawn the car near its race place
                     }
                     DebugPrint("Car %d was %s the kill bound.", car, inside ? "inside" : "outside");
@@ -982,7 +983,8 @@ public:
     s32 startFrame;     // offset 0x34
     // All game starts pass direction 0 for speed +1. A nonzero direction would start the mover at -1.
     s32 dir;            // offset 0x38
-    // Optional "kill_bound": Begin respawns player cars inside it near their race place.
+    // Optional "kill_bound": Begin respawns player cars inside it (the mode's RespawnCarNearPlace; the race place it
+    // passes changes no mode's respawn: carbody.h crash_place).
     Bound* killBound;    // offset 0x3C
     // 0 unloaded, 1 ready, 2 delaying, 3 done as soon as the delay expires, even without a mover.
     s32 state;          // offset 0x40

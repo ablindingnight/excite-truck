@@ -1,7 +1,8 @@
 #ifndef GAME_RESPAWN_H
 #define GAME_RESPAWN_H
-// Declares CarPlace, Respawn, and respawn-query hooks (HandleCarRespawn, GetMasterRespawn, QueryTutorialTask).
-// HandleCarRespawn and GetMasterRespawn live in amaster.cpp, QueryTutorialTask in tutorial.cpp; used by placecar.
+// Declares CarPlace, Respawn and three queries: HandleCarRespawn (a truck's start at each physics reset, for placecar's
+// InitCarStart; never a respawn), GetMasterRespawn (the mode's respawn spot, for deity.cpp TeleportCarToTrack) and
+// QueryTutorialTask. HandleCarRespawn and GetMasterRespawn live in amaster.cpp, QueryTutorialTask in tutorial.cpp.
 
 #include "game/rmtx.h"
 
@@ -22,10 +23,14 @@ struct CarPlace {
 
 // A car's start pose (InitCarStart): the place plus how the car starts.
 struct Respawn : CarPlace {
-    // Grid placement gives mode 1 pit speed and mode 2 zero speed. Driver reset overwrites the initial control flags.
+    // The start mode (placecar.cpp GetCarStartMode; Gate's start sets 1, Crush's 2). Of the records InitCarStart fills,
+    // only PlaceCarOnGrid reads it: 1 rolls at the pit speed, 2 starts at rest. playcar.cpp HybridDriver::Init reads
+    // CarDesc's own start.mode, always 0 (world.cpp CreateRaceCars memsets it).
     s32 mode;   // offset 0x44
     // Start setup clears the whole record. Crush clears this field again after placing a car in a valid spawn slot.
     s32 unk48;  // offset 0x48
+    // Unused: always 0. InitCarStart and CreateRaceCars memset the record, Crush's start writes 0 and nothing writes
+    // another value, so AIDriver::Reset's speed_factor branch (aicar.cpp) never runs.
     ValueNode* ai_settings;  // offset 0x4C: the car's own AI values, or 0
 };
 

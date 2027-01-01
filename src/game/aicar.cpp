@@ -1,6 +1,6 @@
 // AI driver: each computer truck's AIDriver sets a player's controls. On odd physics frames UpdateAiDrivers (from
 // StepCarBodies) runs six passes, each over all connected drivers: refresh; conditions (pit step, stuck score; every
-// 128th update lost time and impairment); nearby-car scan (proxer); target in step 0 (point and skill-scaled speed from
+// 128th update lost time and impairment); nearby-car scan (proxer); target in step 0 (point and speed from
 // the line, then pit line, passing, side clearance, obstacle gaps); controls (turbo, overheat too), or the stuck
 // back-out; finish. Frozen or asleep cars only refresh and brake.
 // Orbit (orbit.cpp; not in Crush) is the rubber band: each AI truck takes a free role, a place to hold relative to
@@ -526,7 +526,8 @@ static inline void ResetAvoidanceSides(AIDriver::Avoid& avoid) {
 
 // Puts the driver back in its starting state (from Init, Connect, Wake and HybridDriver::Reset): clears its state
 // blocks, sets its past times to -1000 (held to -1), picks an overheat time, marks a non-player car asleep under
-// physics flag 0x800, applies speed_factor (1 with orbit on), attaches player cars to the lines, and starts mode 6.
+// physics flag 0x800 (only during InitializeRacePhysics: physics.cpp GetPhysicsFlags), sets the skill
+// to 1 while orbit is on (every mode but Crush), attaches player cars to the lines, and starts mode 6.
 void AIDriver::Reset(void) {
     f32 reset_time = gPhysicsTime;
     gAiDistanceAccumulator = 0.0f;
@@ -576,6 +577,7 @@ void AIDriver::Reset(void) {
     pass.hold = 0;
     lineSpeed = Mph(10.0f);
     startBlend = 6.0f;
+    // Unused: the start record's ai_settings is always 0 (respawn.h), so this speed_factor is never applied.
     if (body->block.ai_settings) {
         SetAISpeedFactor(index, body->block.ai_settings->GetFloat("speed_factor", 1.0f));
     }
@@ -938,6 +940,8 @@ void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 curvature) {
     target->x = target->x + driver->drive.lineSide.x * grid_lane;
     target->y = target->y + driver->drive.lineSide.y * grid_lane;
     f32 speed = GetAiPitSpeed();
+    // Unused: flag 0x400 is gone before the first tick (physics.cpp GetPhysicsFlags), so this 7 s ramp up from 0 after
+    // the green flag never runs in any mode.
     if (GetPhysicsFlags() & 0x400) {
         f32 now = gPhysicsTime;
         speed = LerpRange(0.0f, 7.0f, 0.0f, speed, now - GetGreenFlagTime());
@@ -982,7 +986,8 @@ void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 curvature) {
 }
 
 
-// Supplies the target speed multiplier from the driver's race skill and the shared drone speed scale.
+// The target speed multiplier for ComputeAiTargetLine: GetAiRaceSkill, the race skill times gDroneSpeed (always 1).
+// It is 1 outside Crush (AIDriver::Reset), and in Crush the drive target replaces the speed, so it changes no speed.
 f32 GetAiDriverSkill(AIDriver* driver) { return GetAiRaceSkill(driver->index); }
 
 f32 CalculateAiLookaheadTime(f32 curvature, f32 a, f32 b, f32 len);
@@ -1094,8 +1099,9 @@ static inline void ChaseLineTargets(AIDriver* driver, AITarget* target) {
 }
 
 // The AI's line target: the line point at a lookahead set by the curvature (kept in aim) and the speed at 0.65 of
-// it, scaled by skill and eased down while held or in mode 3, plus the side offset; with DbgFlag(0x20) it chases the
-// rival when near (ChaseLineTargets). Then deity->GetDriveTarget.
+// it, times the skill (GetAiDriverSkill: 1 outside Crush) and eased down while held or in mode 3, plus the side offset;
+// with DbgFlag(0x20) it chases the rival when near (ChaseLineTargets). Then deity->GetDriveTarget, which in Crush
+// (CrushSubTaskMgr) replaces the point and speed, the skill and easing included.
 void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 curvature) {
     f32 ahead = InitialTargetDistance(driver, target);
     driver->TargetLineAhead(ahead, target, &target->speed, &driver->aim.offset);
@@ -2318,7 +2324,9 @@ void CheckAiCrowdedSides(AIDriver* driver) {
 // reverse-out push (4000 lbf times throttle); the turbo decision (above Orbit's throttle, heat under 0.55 unless past
 // its overheat wait) and Orbit's tree and low-gravity flags; then a catch-up push along the racing line, tilted to the
 // ground's slope (uphill or downhill), when over 100 mph, below target speed, steering nearly straight and more than
-// rj_plon (200-400 m) behind the player.
+// rj_plon (orbit.val: 200-400 m) behind player 1 by orbit's measure, taken only for computer trucks while they hold an
+// orbit role (the last value stays after the role is dropped; a human's stays 0; orbit is off in Crush, so never
+// there). catchupval.cpp plays no part.
 void UpdateAiCarControls(AIDriver* d) {
     f32 zero;
     f32 throttle = 1.0f;

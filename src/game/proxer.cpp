@@ -1,6 +1,7 @@
 // Tracks pairs of race cars, including player cars. Build shares each pair between the two cars' lists.
 // Update reads ideal-line position, velocity and section flags. Process checks overlap and estimates
-// closing times for qualifying pairs. UpdateAll instead uses world x and z. SortCar sorts one car's list.
+// closing times for qualifying pairs. SortCar sorts one car's list. Unused: UpdateAll (world x and z instead; only
+// packet playback, which never runs, calls it).
 #include <string.h>
 #include "game/common.h"
 #include "game/model.h"
@@ -152,6 +153,7 @@ void Proxer::SetActive(int i, u8 on) { Rec(i)->active = on; }
 // Orders this car's pair list so the cars it is closest to reaching come first (see Compare).
 void Proxer::SortCar(int i) { Sort(&Rec(i)->table[count * 2], &Proxer::Compare, i); }
 
+// Unused: its only caller, aidriver.cpp UpdateProxer, runs in phystask.cpp's packet-playback branch, never taken.
 // Variant of the update that takes world positions (x, z) and velocities straight from the car bodies,
 // then recomputes every pair's relative velocity, relative position and squared distance.
 void Proxer::UpdateAll(void) {

@@ -482,7 +482,9 @@ public:
     f32 damage_display_delay;                   // offset 0x269C
     // Starts the 1.5 s crash recovery window. Speed or rotation can extend it to 2.25 s. Only solo presses count.
     f32 crash_time;                   // offset 0x26A0
-    // Race place saved on impact. It bounds a nonplayer recovery scan but does not choose the respawn point.
+    // Race place saved on impact (cardmg.cpp); crashmode.cpp passes it to the mode's RespawnCarNearPlace. No effect in
+    // any mode: only deity.cpp TeleportCarNearPlace (BetaMaster, the default) uses it, as CanTeleportToPlace's loop
+    // bound, and it never reads what that loop writes. Gate, Ring and Crush ignore it.
     s32 crash_place;                   // offset 0x26A4
     // Time with speed below 0.5, drive throttle below 0.1 and brake above 0.9. More than two seconds sets stuck.
     f32 stuckTime;                   // offset 0x26A8

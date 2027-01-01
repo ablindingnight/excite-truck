@@ -1,7 +1,8 @@
-// AI catch-up: reads catchup.val per league difficulty (begin_t, effect_t,
-// speed_factor, compare_car_pct), blends it by AI strength (always 0: the first level's values), and every eighth
-// frame measures the gap
-// between player zero and the selected comparison car to derive a speed factor.
+// AI catch-up. Runs but does nothing, in every mode: nothing outside this file reads its result (gCatchupState).
+// It reads catchup.val's Easy, Medium and Hard nodes (begin_t, effect_t, speed_factor, compare_car_pct), blends them
+// by AI strength (always 0: Easy's values), and every eighth unpaused tick (TickCatchup) measures player 1's gap to the
+// second-place truck (compare_car_pct is 1.0 in all three), when player 1 is behind it, to derive a speed factor.
+// The push computer trucks get from far behind is aicar.cpp UpdateAiCarControls' (orbit's rj_plon), not this.
 // Talks to: aiskill, deity (positions), phystask, aidriver.
 #include <string.h>
 #include "game/common.h"

@@ -198,7 +198,8 @@ void HandleCarContact(CarBody* car, CarBody* other_car, const ValVec3* contact, 
 // Unused: ApplyCarImpactDamage calls it only under event flag 0x4000, which no shipped event has. Empty award.
 void NotifyCarsCollided(int a, int b) { gCurrentArenaMaster->Collide(a, b); }
 
-// A tutorial task gets the first say about where a car respawns; otherwise the master does.
+// A truck's start at each physics reset (placecar.cpp InitCarStart, its only caller), never a respawn: a tutorial
+// lesson's place_<car> first, else the mode's own start (Gate, Ring, Crush); 0 leaves it to the grid or start slots.
 int HandleCarRespawn(Respawn* out, int car, int mode) {
     if (QueryTutorialTask(out, car, mode)) {
         return 1;
