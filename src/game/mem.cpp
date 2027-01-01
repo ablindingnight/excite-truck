@@ -1,6 +1,16 @@
-// Memory: MemAlloc/MemFree and the global operator new/delete on top of two
-// "stackmem" heaps (MEM1/MEM2) with cookie-checked block headers, plus the light stack allocator.
-// Each allocation carries a text tag. Talks to: kernel, memarena; used everywhere.
+// The game's memory allocator, behind MemAlloc, new and delete: two stack heaps, one per Wii memory arena.
+// The kernel sets them up at startup.
+// MemAlloc, MemAllocPhys and named new all start with MEM1. UseMem2ForNextAlloc selects MEM2
+// for one allocation if that arena has space assigned to it. SetMemAlignment also applies once.
+// The selected heap can insert padding for alignment above 64 bytes. It rounds the requested size
+// up to a multiple of 64 and adds a header with the name, allocation kind and link to the last block.
+// Reaching or passing the arena end is fatal. The allocator does not try the other heap.
+// Free checks the kind, both header markers, the end marker and any padding up to that marker.
+// A mismatch or a second free is fatal. A freed block below a live one still counts as used.
+// The heap reclaims consecutive freed blocks from the top. It never fills holes farther down.
+// Retry, Restart and replay keep the heaps. Kernel shutdown requires both to be empty.
+// Unused: the LightStack allocator and the stripped MemVerifyAll helper. The startup debug marker does nothing.
+// Talks to: kernel, memarena, prof, gameloop, res, gx, texture, spu.
 #include "game/prof.h"
 #include <stdio.h>
 #include <string.h>

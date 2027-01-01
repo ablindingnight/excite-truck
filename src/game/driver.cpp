@@ -1,10 +1,17 @@
-// Drivers and vehicles: the DriverInfoList / VehicleInfoList built from
-// dirt.val, the four player slots, and the per-profile vehicle body colours registered with the
-// ident system as 'Drvr'.
-// Talks to: ident (profiles), carclass, locale, eve; read by davmap, the menus and the AI.
-// GetDriver uses an index. FindVehicle checks player vehicles by ID first.
-// FindVehicleNamed counts chassis matches from zero. Both searches fall back
-// to the first vehicle. GetVehicleColor uses the base for extreme vehicles.
+// At application startup dirt.val supplies 12 drivers and 40 vehicles, including 19 extreme variants.
+// The drivers name no vehicle there, so each one starts with the vehicle at the same list position.
+// Race setup can then choose a different vehicle.
+// GetDriver and GetVehicle take indices. GetVehicle numbers the player vehicles after the list.
+// FindDriver and FindVehicle search active player slots by ID before searching the lists.
+// On a miss FindDriver returns player slot zero's driver and FindVehicle returns the first listed vehicle.
+// FindVehicleNamed counts matching chassis names from zero, ignoring case, and falls back to the
+// first listed vehicle. An extreme chassis must follow its base in the file. Each links to the other.
+// The four player slots are separate from profiles. Each profile saves paint choices for four players,
+// and selecting a profile switches to its choices. Clearing a profile restores the default body and trim.
+// An extreme vehicle shares its base vehicle's paint choice. The garage and Versus menus can change them.
+// Unused: the second driver table and stored player looks. GetPlayerLook supplies the default look.
+// Application shutdown releases the lists and dirt.val.
+// Talks to: app, ident, carclass, locale, davmap, garage, mroll, gamedo, carbody.
 #include "game/ident.h"
 #include "game/mem.h"
 #include <stdio.h>
@@ -178,7 +185,7 @@ VehicleInfo* GetDriverVehicle(s32 id) {
     return GetVehicle(FindDriver(id)->vehicle);
 }
 
-// How many vehicles share a chassis name (extreme variants are named base_e and are not counted).
+// Count full chassis names ignoring case. An extreme chassis counts under its own name, separate from its base.
 int CountVehiclesNamed(const char* chassis) {
     int count = 0;
     int i;
@@ -319,8 +326,7 @@ void ClearPlayer(int slot) {
     ResetPlayer(slot);
 }
 
-// The look saved for the first player driving this vehicle, or the default look if there is none or that look is
-// not valid (later players are not tried).
+// Supply the default look. Unused: copying a saved look for the first matching player. None is ever saved.
 void GetPlayerLook(PlayerLook* out, s32 vehicleId) {
     int player = -1;
     int i;

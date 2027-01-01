@@ -1,6 +1,6 @@
 #ifndef GAME_DRIVER_H
 #define GAME_DRIVER_H
-// driver.cpp's functions that other files call, as it defines them.
+// Driver and vehicle lists, player assignments and profile paint choices in driver.cpp.
 #include "game/common.h"
 
 struct VehicleInfo;

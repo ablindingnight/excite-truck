@@ -1,6 +1,6 @@
 #ifndef GAME_VOICESND_H
 #define GAME_VOICESND_H
-// voicesnd.cpp's functions that other files use, as it defines them.
+// Mixer registration and sample volume table access in voicesnd.cpp.
 #include "game/common.h"
 
 struct SoundSample;

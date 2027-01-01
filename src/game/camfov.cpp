@@ -1,5 +1,17 @@
-// Camera field of view: per-mode FOV and distance tables, the split-screen FOV correction and distance offsets, and
-// camera blend helpers ("physcam: %d != %d (tv = %d)"). Called by: cammgr, camstate, namedcam, physcam.
+// The chase camera follows the truck, shifting sideways with its motion and aiming above it.
+// Look-back puts the eye in front. Replay Down also looks back at the truck from in front.
+// Replay Left, Right and Up use truck-mounted views instead. A crash orbit can take over from chase.
+// A reset or terrain launch restarts the blend. A launch resets the chase position behind the truck.
+// The camera keeps above the ground, follows the surrounding ground height and pulls back on a Turbo Jump.
+// A race reset, including a restart, clears each view's height and zoom history.
+// Speed sets a field of view from 75 to 95 degrees. Both boost targets require throttle above half.
+// Timed boost targets 125 degrees and takes priority over the heat system's 110 degrees.
+// Changing camera mode sets the angle at once, using boost when eligible even on the grid or in the air.
+// In the same camera mode, pausing, waiting for loading or losing all wheel contact holds the angle.
+// Otherwise each update moves it 5 percent of the way to the boost angle (off the grid, boosting on throttle)
+// or 2 percent of the way to the speed angle (all other cases). Versus pulls the eye back and narrows both targets
+// by multiplying the tangent of each half angle by 0.4 while both views are active.
+// Talks to: cammgr, camstate, namedcam, physcam, phystask, carbody, deity, ground, replay.
 #include "game/camfov.h"
 #include "game/world.h"
 #include "game/cammgr.h"
@@ -75,9 +87,9 @@ f32 GetCamModeTargetHeight(int mode) {
     return 1.9f;
 }
 
-// Camera pitch offset by mode. Draft: the original compiles to a jump table over 4..23.
+// The chase camera uses this offset to place the eye along its viewing direction.
 f32 CalculateCameraPitchOffset(int mode, f32 t) {
-    // Per-camera-mode FOV blend table (modes 4 through 23).
+    // Views use fixed offsets. Unused: the grid camera (mode 23) would change its offset with elapsed zoom time.
     switch (mode) {
     case 4:
     case 8:
@@ -220,7 +232,8 @@ void UpdateCameraHeightTracking(CamRec* cr, ValVec3* pos, ValVec3* target) {
         h = r->v[0] + (c.y - avg);
         rv = r->v[2];
         t = Ramp(rv, 0.0f, 1.0f);
-        // Ease the tracked height towards h: slowly up at first, and faster down on the ground than in the air.
+        // Move the tracked height toward h at a limited rate. The rise limit falls over the first second in the
+        // air. The fall limit is higher on the ground than in the air.
         up = kFrameTime * Lerp(400.0f, 20.0f, t);
         if (onGround) {
             down = 400.0f * kFrameTime;

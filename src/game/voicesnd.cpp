@@ -1,9 +1,18 @@
-// The voice sound mixer (streamed voice/sample sounds) and its sounds, plus the
-// sample volume table loaded from sounds.val. Imported from the upstream project (github.com/orangedude27/excite-truck,
-// CC0; file src/auto/text_8020A6AC_.c) as C and rewritten as the classes its vtables prove.
-// Class names follow the unit's own strings ("VoiceSoundMixer::End", "VoiceSound::pool").
-// VoiceSoundMixer is the real mixer, registered in mixer.cpp; VoiceSound is its device sound.
-// Talks to: spu, mixer, kernel; used by soundmgr and sounddash.
+// VoiceSoundMixer is the default mixer for sound effects. It can hold 512 VoiceSound objects.
+// Playback draws from a separate pool of 32 SPU voices. A sound needs its .sfx sample and looks
+// for a second channel with the same stem and the ending .2.sfx. If it finds one, playback needs
+// two voices. Failure to get the second releases the first. Even a failed start sets the playing state.
+// The race load reads 57 volume entries from sounds.val and loads racesnd.res. Names match ignoring
+// case and missing volume entries give a multiplier of one. Race unload clears the count and samples.
+// Each update sends open voices the volume, pan, depth, pitch and Wii Remote speaker choices set for them.
+// Pausing frees the SPU voices. Resuming tries to play again without resetting the time already played.
+// That time grows by at most 200 ms an update and stands still while paused or at zero pitch.
+// A one-shot stops once that time exceeds 100 ms plus 102 percent of the first sample's duration.
+// Rebind can replace the first sample and volume entry but keeps the other channel and old time limit.
+// Shutdown requires every sound slot to be free.
+// Source: github.com/orangedude27/excite-truck, CC0, src/auto/text_8020A6AC_.c, rewritten as C++
+// using the class names in the game's strings and the virtual function tables.
+// Talks to: mixer, soundmgr, sound, spu, raceload, collisionsound.
 #include "game/cmdline.h"
 #include "game/mem.h"
 #include <string.h>

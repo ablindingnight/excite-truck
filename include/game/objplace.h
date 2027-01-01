@@ -1,6 +1,6 @@
 #ifndef GAME_OBJPLACE_H
 #define GAME_OBJPLACE_H
-// Loads object placements and puts them into worlds.
+// Ground model sets, point lookup and per-view drawing lists in objplace.cpp.
 #include "game/common.h"
 #include "game/simplearray.h"
 #include "game/umat.h"

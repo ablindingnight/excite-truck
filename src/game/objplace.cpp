@@ -1,9 +1,19 @@
-// Ground object placement: sets of ground objects ("gobject") per ground material.
-// A set has one MatPlacer per "matN" entry; each holds weighted ObjectPlacers (model, weight, sway, scale
-// range, axis facing) and a shuffled 128-slot table saying which object goes on which slot. Instances are
-// queued per frame into blocks from a shared allocator and drawn with 16 random rotations per object,
-// swaying or facing the camera.
-// Talks to: gndtex, groundvis, model, texture, res, tedash.
+// Scattered ground models come from the material sets in umat.val. Each set reads mat1, mat2 and
+// so on until the first gap. Each layer gives its object entries runs in a table of 128 slots.
+// An object's weight is its run length. Gaps and the model name "nul" both leave bare ground.
+// A shuffled list of numbers sets the random gap before each run. The shipped layers keep each run together.
+// Unused with these tables: shuffling the finished slots, trimming excess weight, swaying models
+// and turning them to face the camera.
+// When the ground set changes, skagbag uses the low seven bits of each point ID to find a list
+// for each of six possible layers. An absent layer, empty slot or "nul" entry gives no list.
+// A named model that fails to load stops the game.
+// Each view rebuilds the visible lists. Ground visibility picks the material layer and queues
+// the point's position, ID and opacity. The shared pool has 96 blocks of 64 positions.
+// If another block is needed when the pool is full, the game counts and drops that placement.
+// The low four ID bits pick one of 16 rotations and scales prepared for the object.
+// The race draw needs a ground weight table. The car screen also draws the lists.
+// Ground shutdown releases the pool and the sets.
+// Talks to: umat, groundvis, skagbag, world, model, texture, mrender.
 #include "game/objplace.h"
 #include "game/mem.h"
 #include "game/texture.h"
