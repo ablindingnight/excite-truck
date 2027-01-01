@@ -1,7 +1,7 @@
 #ifndef GAME_CARLAYOUT_H
 #define GAME_CARLAYOUT_H
-// A car damage layout (carlayout.cpp, shared and reference-counted per car name): deformable bones with travel
-// limits, bone links, wheel bones, and per-bone bounds (walked by cardmg; referenced by CarBody::layout).
+// Shared damage layout (carlayout.cpp). Dents use numbered bones. Detached panels use separate boxes by part bit.
+// The chosen bone.mvl tables leave the link count and wheel entries zero.
 #include "game/common.h"
 
 // One deformable damage bone and its travel limits (carlayout.cpp).
@@ -21,7 +21,7 @@ struct LayoutBone {
     u8 welded;        // offset 0x30
 };
 
-// Axis-aligned bounding box for a damage bone.
+// Axis-aligned bounding box for a detachable panel.
 struct LayoutBounds {
     // Lower panel corner indexed by part bit. No bounds table leaves it zero. A present table requires each min key.
     ValVec3 min;  // offset 0x0
@@ -29,7 +29,7 @@ struct LayoutBounds {
     ValVec3 max;  // offset 0xC
 };
 
-// Constraint link connecting two deformable damage bones.
+// Unused: a constraint between two damage bones. The links in bone.val lose out to bone.mvl.
 struct LayoutLink {
     // One end of a damage link, a bone index from 1 through 161. Damage can follow the link in either direction.
     int i;       // offset 0x0
@@ -61,7 +61,7 @@ struct CarLayout {
     // Last consecutive "bone_N" + 1 (bones[0] unused; 0 with no bone_1); damage points and bone surfaces use it.
     int numBones;               // offset 0x0
     LayoutBone bones[162];      // offset 0x4, indexed from 1
-    // Bone links used to spread dents. DentBodyPoint follows either endpoint and skips the point it came from.
+    // Unused: with links, DentBodyPoint would follow either endpoint and skip the point it came from.
     LayoutLink* links;          // offset 0x20EC
     // The bone table's "link" entries (counted, then filled); 0 without a bone table. DentBodyPoint walks them.
     int numLinks;               // offset 0x20F0

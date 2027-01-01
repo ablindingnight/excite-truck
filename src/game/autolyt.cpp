@@ -1,6 +1,11 @@
-// Layout files: loads .lyt layouts (byte-swapping them when needed) and
-// builds a plain fallback layout from a menu description.
-// Talks to: res (loading), locale; called from uiapi when a menu window opens.
+// Menu layouts on the way to Excite Race, Challenge, Versus and Tutorial. OpenMappedWindow asks for a named
+// .lyt file. A missing file or a version other than 5 stops the game. On the first fetch of the loaded data,
+// LoadLayoutFile fixes the descriptor pointer and byte order and replaces names starting with '|' with local text.
+// uiapi builds each entry's widgets, up to the end entry. Closing the mapped window drops the resource reference.
+// Unused: the plain menu builder and its cleanup. They need a name starting with '$'. The sole such menu is
+// the garage's truck tune menu, which needs a dialog result of 3 that neither the truck nor the paint picker gives.
+// No layout sets the flag that loads the shared back.lyt.
+// The two spare error strings have no callers. Talks to: uiapi, res, locale, tunemenu.
 #include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
@@ -72,12 +77,12 @@ UILayout* LoadLayoutFile(const char* name) {
 // Drops a loaded layout reference. A generated foreground has separate cleanup.
 void ReleaseLytFile(UILayout* f) { ReleaseResource(f); }
 
-// From layout functions the linker stripped: only their messages survive in .data.
+// Unused: from layout functions the linker stripped. Only their messages survive in .data.
 static const char* CantWriteMsg(void) { return "Can't write %s"; }
-// Unused error text. Layout loading reports a missing file or a version mismatch directly.
+// Unused: error text. Layout loading reports a missing file or a version mismatch directly.
 static const char* CorruptLayoutMsg(void) { return "Corrupt layout %s"; }
 
-// Gives a text element the standard font style at the given scale.
+// Unused: the plain menu builder's standard font at the given scale.
 static inline void SetPlainFont(UIDesc* elem, f32 scale) {
     elem->flags = 12;
     elem->scale = scale;
@@ -88,7 +93,7 @@ static inline void SetPlainFont(UIDesc* elem, f32 scale) {
     elem->field84 = 2;
 }
 
-// Builds a plain column of labels and widgets for a menu that has no layout file.
+// Unused: a '$' name requests this column of labels and widgets explicitly. A missing .lyt never gets here.
 UILayout* BuildMenuLayout(const MenuDesc* desc) {
     UILayout* f = new ("autolyt") UILayout;
     memset(f, 0, sizeof(UILayout));
@@ -216,7 +221,7 @@ UILayout* BuildMenuLayout(const MenuDesc* desc) {
     return f;
 }
 
-// Deletes the separately allocated descriptor array before deleting the layout.
+// Unused: deletes the generated descriptor array before deleting its layout.
 void FreeLytFile(UILayout* f) {
     delete[] f->descs;
     delete f;

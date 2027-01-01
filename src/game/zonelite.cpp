@@ -1,7 +1,12 @@
-// Zone lights: the lap banner over the start/finish line in lap races
-// ("start.mod", "lap2.mod", "lap3.mod", "finish.mod"), placed across the line at ground height and switched
-// to the current lap of the viewed car, with a short hold after each lap change.
-// Talks to: sfline, ground, model, world.
+// The banner across the start line in Excite Race and Versus. Challenge has none. Tutorial uses the Excite
+// event type too, but the lesson list moves the banner far away and an end token puts FINISH at its own line.
+// Each view follows its camera truck, including in replay. In Excite Race and Versus, lap 0 gets START, then
+// LAP 2 and, in a three-lap race, LAP 3. FINISH marks the final lap before the truck crosses forward to finish.
+// On an increase the old lap stays up for about three seconds of world time. A decrease or camera truck change
+// takes effect at once. ResetLapStates clears both views, leaving the line and Tutorial's FINISH override intact.
+// The banner sits at the higher endpoint's ground height. Mirror reverses its X axis. This file loads and frees
+// a zonelite.tex handle without drawing with it. Tutorial uses its own handle for the pillars.
+// Talks to: sfline, efxman, tutorial, ground, model, world, carinfo.
 #include "game/race.h"
 #include "game/common.h"
 #include "game/v2.h"
@@ -76,7 +81,7 @@ RVec3 GetBannerGroundPoint(const V2& position) {
     return RVec3(position.x, GetGroundHeightNoHint(position.x, position.y), position.y);
 }
 
-// Allows the lap banner only for Excite among the four shipped events. Freestyle and Crush are excluded by name.
+// Only kEventExcite passes. Gate lacks the race flag, and Freestyle and Crush fail the explicit type tests.
 bool ShouldShowLapBanner(void) {
     u32 f = GetWorldRaceOpts()->type;
     return (f & kEventRaceFlag) && f != kEventFreestyle && f != kEventCrush;
@@ -126,8 +131,8 @@ void SetZoneLine(const V2* pos, const V2* dir) {
     }
 }
 
-// For race events other than freestyle and crush: takes the start line, loads whichever of start.mod, lap2.mod,
-// lap3.mod and finish.mod exist, sets the banner line, clears free laps, loads "zonelite.tex", resets the lap displays.
+// For kEventExcite, load the four models, set the start line, clear the finish override, load zonelite.tex and
+// reset both displays. The separate perpendicular saved in gZoneLineNormal is never used after this.
 void InitLapBanner(void) {
     if ((gLapBannerOn = ShouldShowLapBanner()) != 0) {
         GetStartLine(&gZoneLinePos, &gZoneLineDir);
@@ -164,10 +169,10 @@ static inline s32 LapShown(int view) {
     return gLapDisplays[view].shown;
 }
 
-// Tracks the drawn view's car's lap, showing the old lap for 3 s after each lap change (a new car or a lower lap shows
-// at once), and draws the banner model at gZoneLineMatrix: "finish.mod" once the shown lap reaches the race's laps (or
-// with free laps on), else "start.mod", "lap2.mod" or "lap3.mod" for laps 0 to 2, and none for later laps. Nothing
-// when gLapBannerOn is 0.
+// Draws the banner for the current view, when the banner is on. After a lap increase the old lap's model stays up
+// until a 3 s hold runs out. Tutorial's free-laps flag (even during a hold), or a shown lap equal to or past the
+// race's lap total, picks finish.mod. Otherwise shown laps 0 to 2 pick start.mod, lap2.mod and lap3.mod.
+// The chosen model is drawn if loaded.
 void UpdateAndDrawLapBanner(void) {
     if (!gLapBannerOn) {
         return;

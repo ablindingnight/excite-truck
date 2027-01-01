@@ -1,6 +1,11 @@
-// Effect sequences: a .val list of timed effect elements (only flip
-// books so far), each placed at an offset and played over its time window.
-// Talks to: flipbook, res.
+// Effect sequences in Excite Race, Challenge, Versus and Tutorial. At race setup LoadAllEffects (efxman.cpp)
+// starts the spark effects, then the fire systems. Both ask Load for expseq.val. The US table has no children,
+// so each call frees the table and returns NULL. Sparks queue no sequence. Engine fire also needs damage state 11,
+// which no event can set (cardmg.cpp, event flag 0x4000).
+// Unused: the child test, sequence construction, timing, playback and Free. Each "seq" child would start a
+// flipbook at start_t seconds, displaced from the supplied position. Play still calls an element at its end
+// time, but the flipbook draws only while its age is below the duration. At sequence end Play returns 0.
+// Talks to: sparks, fire, res, valtable, flipbook.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -43,7 +48,7 @@ public:
     }
     // Unused validity check. The sequence factory would reject a flipbook element with no loaded book.
     virtual int IsValid(void) { return book != NULL; }
-    // Unused flipbook draw from start through end inclusive. Would use time since start and add the node offset.
+    // Unused: receives the age and shifted position even at the end, when the flipbook has run out of frames.
     virtual void Play(f32 t, const ValVec3* pos) { InterpolateFlipbookFrame(book, t, pos); }
     // Unused duration lookup for setting a sequence node's end time from its flipbook.
     virtual f32 GetLength(void) { return GetFlipBookDuration(book); }
@@ -126,7 +131,7 @@ int FXSeqNode::Init(ValueNode* node) {
 // Unused with the empty expseq.val. Would match seq names case-insensitively in both loader passes.
 static int IsSeqNode(ValueNode* node) { return strcasecmp(node->GetName(), "seq") == 0; }
 
-// The latest end time of its nodes.
+// Unused: the greatest of 0 and all node end times.
 f32 FXSequence::GetLength(void) {
     f32 len = 0.0f;
     for (int i = 0; i < count; i++) {
@@ -136,8 +141,8 @@ f32 FXSequence::GetLength(void) {
     return len;
 }
 
-// Loads the value file and makes a node for each "seq" entry; returns NULL if the file is missing, has none, or one
-// fails.
+// Reads and releases the empty table. Unused: the second pass would build one node per "seq" child.
+// A missing file, no such children or a failed element gives NULL.
 FXSequence* FXSequence::Load(const char* name) {
     int n;
     FXSequence* seq = NULL;
@@ -206,8 +211,7 @@ void FXSequence::Free(void) {
     delete this;
 }
 
-// Plays each node whose window holds t (passing the time since its start); returns 1 while t is before the end of the
-// sequence.
+// Unused: plays each node from start through end, passing its age. Returns 1 while t is below length.
 int FXSequence::Play(f32 t, const ValVec3* pos) {
     for (int i = 0; i < count; i++) {
         FXSeqNode* n = &nodes[i];

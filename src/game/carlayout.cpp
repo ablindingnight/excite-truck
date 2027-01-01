@@ -1,7 +1,12 @@
-// Car layouts: each car's damage bones, bone links, wheel bones and
-// bounds from its .car directory, shared by name and reference counted.
-// Also holds two stubs: PlayMovieFile, the full-screen movie call, which returns 0, and ShowOptionsCredits (empty).
-// Talks to: res.
+// Truck damage layouts for Excite Race, Challenge, Versus and Tutorial. CarBody and CarModel share a layout by
+// vehicle name, ignoring case. The first request keeps physics.val and reads bone.mvl from the truck's .car set.
+// Numbered bones give dent centres and travel limits (inches converted to metres) and weakness. The 32 bounds
+// are panel boxes indexed by part bit. The last release frees the physics table, links and layout.
+// Unused: the bone.val fallback (all 40 sets have bone.mvl), bonemod overrides (no file), link and wheel node
+// reads (none in the chosen tables). The four wheel entries are cleared but never read. Damage ignores dmg_dist.
+// Also here: startup's PlayMovieFile runs but plays nothing. Returning 0 skips the random clip after the logo
+// request. Unused: ShowOptionsCredits (only the uncalled RunOptionsScreen asks for it) and the bad-bone defaults.
+// Talks to: res, valtable, carbody, carmodel, cardmg, app, uioptions.
 #include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
@@ -28,10 +33,10 @@ static inline void SetInches(ValVec3* dst, const ValVec3& v) {
 // Always fails. Startup skips the random clip after the logo request. The unused kiosk would skip its next logos.
 int PlayMovieFile(const char*) { return 0; }
 
-// Empty credits action in the unused options screen. The active menu calls ShowCredits separately.
+// Unused: empty credits action in RunOptionsScreen. The active options menu calls ShowCredits separately.
 void ShowOptionsCredits(void) {}
 
-// Fallback for a bone missing from the table.
+// Unused: HasChild stops the loop before a missing bone can reach FindChild.
 void SetBoneDefaultBounds(LayoutBone* b) {
     f32 r = 10.0f;
     b->max.x = r;
@@ -44,16 +49,15 @@ void SetBoneDefaultBounds(LayoutBone* b) {
     b->weakness = 1.0f;
 }
 
-// Reads bone_1, bone_2, ... (at most 161) until one is missing: travel and link_center in inches (from modTable when it
-// has the bone), is_welded, weakness and dmg_dist; then each "link" between two bones and the four wheel_ entries.
-// Without boneTable the bones and wheels are zeroed and there are no links.
+// Reads consecutive bone_1 through at most bone_161. The US tables leave is_welded false. The link scans find
+// nothing and the wheel loop clears all four entries. Unused: the null table branch (LoadValueTable is required).
 void ParseCarBoneLayout(CarLayout* l, ValueTable* boneTable, ValueTable* modTable, const char* car) {
     if (boneTable) {
         int w;
         int i;
         l->numBones = 0;
         l->bones[0].id = 0;
-        // Overrides change travel limits and the link center. Weld and damage settings come from the base bone.
+        // Unused: overrides would change travel and centre. Weld and damage settings come from the base bone.
         for (i = 1; i < 162; i++) {
             ValueNode* node;
             char key[0x20];
@@ -137,14 +141,13 @@ void ParseCarBoneLayout(CarLayout* l, ValueTable* boneTable, ValueTable* modTabl
     }
 }
 
-// Builds and returns a new layout for car from "<car>.car/": keeps physics.val, parses bone.mvl (else bone.val)
-// with bonemod.bvl if present, reads the 32 min_N/max_N of "bounds", and puts it on gCarLayouts with refs 1.
+// Builds a layout with one reference. The bone table can go once the bones and 32 min_N/max_N pairs are copied.
 CarLayout* LoadCarLayoutBounds(const char* car, int unused) {
     CarLayout* l;
     ValueTable* mods;
     char path[0x80];
     char modPath[0x80];
-    // Load physics.val, bone.mvl (or bone.val), and optional bonemod.bvl, then parse the bone layout.
+    // The bone.val fallback and bonemod.bvl load are unused (see top).
     l = new ("layout") CarLayout;
     sprintf(path, "%s.car/physics.val", car);
     char key[0x20];
@@ -162,8 +165,7 @@ CarLayout* LoadCarLayoutBounds(const char* car, int unused) {
     }
     ParseCarBoneLayout(l, bones, mods, car);
     memset(l->bounds, 0, sizeof(l->bounds));
-    // Read the 32 min_N / max_N bounds from the "bounds" node (if missing, log it and leave them zero), free the
-    // tables, and push the layout onto gCarLayouts with one reference.
+    // Read the panel boxes. Unused: the missing-bounds branch, since every bone.mvl has the node.
     if (bones->HasChild("bounds")) {
         ValueNode* node = bones->FindChild("bounds");
         for (int i = 0; i < 32; i++) {

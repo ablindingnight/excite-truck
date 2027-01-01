@@ -1,6 +1,6 @@
 #ifndef GAME_ZONELITE_H
 #define GAME_ZONELITE_H
-// zonelite.cpp's functions that other files use, as it defines them.
+// Lap banner (zonelite.cpp). Tutorial can move the line and force the finish model independently of lap count.
 #include "game/common.h"
 
 void InitLapBanner(void);

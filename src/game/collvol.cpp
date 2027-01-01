@@ -1,6 +1,12 @@
-// Collision volumes: a physics object's set of collision shapes with its world transform (and last
-// frame's), plus the box volume ("box-volume" shapes). Some CollVolume virtuals live in the
-// neighbouring physics object unit.
+// Collision shapes for physics objects in Excite Race, Challenge, Versus and Tutorial. Init starts empty.
+// AddShape records each shape and grows the enclosing radius. SetActive changes how many shapes collision sees.
+// It does not change IsActive. Even a parked loose wheel stays on the physics update list with its shape hidden.
+// Transform saves the previous world pose, then rotates the local offset into the body frame's world position.
+// For an active rigid body it calls UpdatePosition on all owned shapes. Reset brings both poses together.
+// FillDrawState blends them by the physics tick fraction for drawing. Replays run physics again from controls.
+// Unused: body packet coding and blending (empty recorder, playback stays off), vf18 and vf38 (no calls),
+// PhobStatic's box (no STAT message) and Xform (trailer hitches only, no event has flag 0x400 or 0x1000).
+// Talks to: phystask, rigid, physcol, collshape, ground.
 #include "game/quat.h"
 #include "game/common.h"
 #include "game/mem.h"
@@ -52,7 +58,7 @@ CollVolume::CollVolume(void) {
 // Saves the stream's byte offset into the draw buffer before the new collision volume is initialized.
 void CollVolume::SetStatePacketOffset(s32 packet_offset) { draw_state_offset = packet_offset; }
 
-// Starts the volume on description d (type d->kind) with no shapes; Inits such as RigidBody's and PhobStatic's call it.
+// Starts the volume on description d (type d->kind) with no shapes. RigidBody::Init calls it.
 void CollVolume::Init(BodyDesc* d) {
     desc = d;
     offset.x = 0.0f;
@@ -67,8 +73,7 @@ void CollVolume::Init(BodyDesc* d) {
     ResetGroundHint(hint);
 }
 
-// Resets the volume and its shapes, rebuilding world with prev set equal to it (RigidBody::Reset calls it; it is also
-// a PhobStatic's own Reset, which ResetRacePhysics calls).
+// RigidBody::Reset calls this to reset every owned shape, make prev match the rebuilt world and reset the hint.
 void CollVolume::Reset(void) {
     int i;
     packet_flags = 0;
@@ -99,14 +104,14 @@ void CollVolume::AddShape(CollShape* shape) {
     radius = MaxF(radius, r);
 }
 
-// Unused collision volume slot. It does nothing and is separate from both physics update passes.
+// Unused: collision volume slot. It does nothing and is separate from both physics update passes.
 void CollVolume::vf18(void) {}
 
-// Unused packet playback helper. Copies bytes forward for the two 12-byte positions before blending.
+// Unused: packet playback helper. Copies bytes forward for the two 12-byte positions before blending.
 void CopyBytes(void* dst, const void* src, int n) { CopyBytesForward((u8*)dst, (const u8*)src, n); }
 
 
-// Unused packet decoder. Maps 0 through 65535 to -2 pi through 2 pi for each rotation component in both poses.
+// Unused: packet decoder. Maps 0 through 65535 to -2 pi through 2 pi for each rotation component in both poses.
 static inline f32 Deq(u16 u, f32 lo, f32 hi) { return LerpRange(0.0f, 65535.0f, lo, hi, u); }
 
 
@@ -114,8 +119,8 @@ static inline f32 Deq(u16 u, f32 lo, f32 hi) { return LerpRange(0.0f, 65535.0f, 
 
 void LerpRMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t);
 
-// Places the volume between two packed states that FillPacket wrote, from cur at t 0 toward b at t 1, then runs
-// Transform and sets both sizes to 0x14. RigidBody::ApplyPackets calls it.
+// Unused: blends from cur to b, runs Transform and sets both sizes to 20 bytes for the pose alone.
+// RigidBody::ApplyPackets then accounts for velocity, raising both sizes to 32 bytes.
 void CollVolume::ApplyPackets(const RPacket* cur, const RPacket* b, f32 t, s32* cur_size, s32* prev_size) {
     ValMatrix cur_frame;
     ValMatrix prev_frame;
@@ -138,7 +143,7 @@ void CollVolume::ApplyPackets(const RPacket* cur, const RPacket* b, f32 t, s32* 
 // Refreshes the world transform and previous pose. Only active rigid bodies also update their subvolumes here.
 void CollVolume::Update(void) { Transform(); }
 
-// The base volume has no work after the update pass. Derived bodies can supply their own post-update step.
+// Runs but does nothing. Several derived bodies call this empty base hook during their own updates.
 void CollVolume::PostUpdate(void) {}
 
 
@@ -158,6 +163,7 @@ void CollVolume::Transform(void) {
 
 // CollShape::UpdatePosition (inline, game/collshape.h): the kept copy is in this unit.
 
+// Unused: packs position and three rotation components into the 20-byte body pose record.
 s32 CollVolume::FillPacket(RPacket* p) {
     RVec3 v;
     p->pos = mtx.pos;
@@ -168,17 +174,16 @@ s32 CollVolume::FillPacket(RPacket* p) {
     return 0x14;
 }
 
-// Transforms a local point to world space with the body rotation and position, without the volume offset.
+// Unused: maps a hitch point to world space using the body pose without the volume offset.
 void CollVolume::Xform(RVec3* out, const RVec3* in) {
     MulVecM(out, in, &mtx.rot);
     AddVec3(out, *out, mtx.pos);
 }
 
-// Unused STAT factory. The constructor adds no setup. Init would copy the transform and add a box only for shape 0.
+// Unused: STAT. The constructor adds no setup. Init would copy the transform and add a box only for shape 0.
 PhobStatic::PhobStatic(void) {}
 
-// Inits a static volume from d, a BoxVolDesc: takes its mtx and, for shape 0, adds one BoxShape of its half sizes;
-// any other shape logs "Collision volume:  Not supported" and gets none.
+// Unused: takes BoxVolDesc's pose and adds one box for shape 0. Other values get a silent DebugPrint and no box.
 void PhobStatic::Init(BodyDesc* d) {
     CollVolume::Init(d);
     const BoxVolDesc* desc = (const BoxVolDesc*)d;
@@ -196,8 +201,7 @@ void PhobStatic::Init(BodyDesc* d) {
     }
 }
 
-// Lerps all 12 floats of a (rot and pos) toward b by t into out, then rebuilds an orthonormal rot from the
-// normalized x and z: y = z cross x, z = x cross y. (CollVolume::ApplyPackets calls it.)
+// Unused: ApplyPackets would blend all 12 floats, then rebuild the axes from normalized X and Z using cross products.
 void LerpRMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t) {
     int i;
     f32* o = &out->rot.x.x;

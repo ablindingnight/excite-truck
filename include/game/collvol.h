@@ -9,14 +9,14 @@
 
 extern f32 gPhysicsTickAlpha;  // phystask.cpp
 
-// The collision volume: a physics object's set of collision shapes
-// with its frame, world frame and last frame's world frame. collvol.cpp defines most members; phystask.cpp defines
-// Notify. Slot names stay vfNN where no string names them.
+// The body frame and the current and previous world poses are distinct (see collvol.cpp).
+// phystask.cpp defines Notify. Unnamed slots keep vfNN labels.
 
 class CollShape;
 class RigidBody;
-// The head of a physics object description (file data): its kind and byte size; the kind-specific data follows
-// (RigidDesc in rigid.h, collvol.cpp's box volume).
+// The header of a physics object's description: its kind and byte size. PhysicsAddMessage copies the whole block
+// into the race setup stream. RigidDesc in rigid.h extends this header. The static box description in collvol.cpp
+// is unused.
 struct BodyDesc {
     // Four-character phob type ('OBST', 'PCAR' ...); CreatePhobOfType finds the class by it; Init copies it to type.
     s32 kind;  // offset 0x0
