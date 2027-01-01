@@ -1,9 +1,15 @@
-// The memory card dialog: its messages, choices and save progress, and installing/removing it as
-// the active dialog. When "mc_dialog.lyt" loads, the dialog is a layout menu; otherwise it falls back to a plain
-// background drawn by the MemCardDialogBg member. Class and field names are inferred from callers and
-// resource names.
-// Main types: MemCardDialogMgr, MemCardDialogBg.
-// Talks to: gtext, gart, uidraw, image, res, kernel.
+// These are the Wii save prompts. The application installs one dialog manager before setting up saves.
+// rmemcard.cpp chooses the question and translates a copy of its message and button labels. It opens
+// the manager on the first request and closes it when the last nested request ends.
+// The manager returns the chosen button's result. The save code decides what that means, for example
+// whether to delete a damaged file, disable saving or return to the Wii Menu.
+// Opening checks whether mc_dialog.lyt is available. The menu resource set supplies it. The questions
+// about creating a save and turning saving off use mc_savefile.lyt with left and right navigation.
+// The other prompts use mc_dialog.lyt with up and down. Each starts on the first of one or two choices.
+// The menu hides and disables unused groups. None of the eight prompts supplies a polling callback.
+// Without the main layout the manager would draw the prompt itself and use up and down for either layout.
+// Unused: ShowMsg, the separate progress display. The save code asks the manager for choices only.
+// Talks to: app, rmemcard, mcdialog.h, uiapi, widgetwin, res, gtext, gart, image.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -41,8 +47,8 @@ inline void SetupMemCardMenuItems(void);
 
 namespace {
 
-// The choice dialog's key handler. Enter selects the first choice. While vertical is set, up and down pick a choice;
-// once it is clear (a custom layout clears it), left and right do. The other pair only silences the key sound.
+// The choice control starts on the first option. The layout selects up and down or left and right.
+// The other direction pair consumes the key and silences its sound.
 class McChoiceState : public UICustomControl {
 public:
     // Defaults to accept and vertical navigation. A supplied dialog layout immediately switches to horizontal.
@@ -98,12 +104,12 @@ public:
         return 1;
     }
 
-    // Always 1, so Enter selects choice 0.
+    // Stays set, so the control asks for the first choice on entry.
     u8 accept;    // offset 0x18
     u8 vertical;  // offset 0x19: up and down pick the choice; left and right once clear
 };
 
-// The save progress bar ("mem_bar.art").
+// Unused: the progress bar for ShowMsg.
 class MemBar : public UICustomControl {
 public:
     // Stores the fill fraction and requests mem_bar.art. Only the unused ShowMsg path constructs this bar.
@@ -117,8 +123,8 @@ public:
             gArtForget(art);
         }
     }
-    // The filled part (pictures 3-5, cropped to frac), then the left cap, stretched middle and right cap over it; a
-    // plain bar without art.
+    // Unused: crop the fill across the left, middle and right pictures, then draw the frame over it.
+    // Without art this would draw a solid bar.
     virtual void Draw(void) {
         f32 sx;
         f32 sy;
@@ -174,7 +180,7 @@ struct McMsg {
 // Four shared dialog slots. The all-pure base table is zero-filled.
 
 namespace {
-// Unused in the US game: uiaction.res ships mc_dialog.lyt, so the manager never opens this plain dialog.
+// Fallback for a missing mc_dialog.lyt. The menu resource set contains that layout.
 class MemCardDialogBg : public IMcDialog {
 public:
     // Starts the memory card dialog background with both images and both fonts cleared and textX at zero.
@@ -185,8 +191,8 @@ public:
         font2 = 0;
         textX = 0.0f;
     }
-    // Without mc_dialog.lyt, the fallback tries backsplt.img and uses
-    // uifnt.gtx for both font slots.
+    // The background image name is too long for gxGetImage, so the fallback would draw black.
+    // Both text slots request uifnt.gtx.
     virtual void Open(void) {
         if ((image = gxGetImage("*uibig.res/backsplt.img")) == 0) {
             DebugPrint("MemCardDialogMgr couldn't get background image backgnd1.img");
@@ -382,7 +388,7 @@ public:
     // Empty destructor for the manager's fallback background. Close releases its images and fonts.
     virtual ~MemCardDialogBg(void) {}
 
-    // "backsplt.img", stretched as the plain dialog's backdrop.
+    // The image request exceeds the name limit, leaving the background black.
     gArtSet* image;   // offset 0x4
     // Never loaded (always 0), so no picture is drawn by the Accept label.
     gArtSet* image2;  // offset 0x8
@@ -468,7 +474,7 @@ public:
         this->cfg = 0;
         return result;
     }
-    // Shows a memory card message with its progress bar (on the plain background without the layout).
+    // Unused: would show progress in mc_status.lyt, or dots on the plain background.
     virtual void ShowMsg(const McMsg* message) {
         if (!layout) {
             bg.ShowMsg(message);
@@ -499,7 +505,7 @@ public:
     u8 bgShown;          // offset 0x1E
     // Run's dialog settings (choices, check callback, selection) while it is up, else 0.
     const McDialogCfg* cfg;    // offset 0x20
-    // Unused: only ShowMsg's status dialog counts polls; it finishes after 8.
+    // Unused: the status poll would keep the window open for eight calls and end it on the ninth.
     s32 numPolls;        // offset 0x24
 };
 

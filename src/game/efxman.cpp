@@ -1,10 +1,18 @@
-// Car effects manager: drives the per-car effect subsystems (init,
-// reset, update, draw), keeps a per-frame snapshot of every car's state and a distance-sorted
-// car list for the effect callbacks, reads each car's efx.val, and owns the effects random
-// number generator.
-// InitEfxSystems, LoadAllEffects, UpdateAllEfx and DrawAllEfx fan out to every effect subsystem in a
-// fixed order.
-// Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
+// The world sets up the race effects here, from skid marks and exhaust to birds and weather.
+// Loading makes a record for each slot through the last real truck. It looks for the truck's efx.val
+// and up to eight exhaust joints on its second detail model. World cleanup releases the records and tables.
+// A race restart or the start of the post-race resets effects without reloading files. Loading and resetting
+// both end by seeding the effects random numbers with zero. A reset places the bird flocks before that.
+// Each world update copies pose, color and tire sizes from the truck's model, and motion, damage and wheel
+// contacts from its draw state. It steps the effects, then hands callbacks the trucks sorted nearest first.
+// A truck's distance is the smallest one to any camera checked, scaled for that view. A view that hides its
+// own truck's body marks that truck inactive and stops checking it. Callbacks still get the whole list.
+// Skid marks ask for the list only on a course with skid data. Truck splashes always ask for it, because
+// the water test meant to gate them is always true.
+// The ground renderer draws markings and track effects. Each view then gets a pass for lights, sparks, smoke
+// and other effects. Once the event has been over for more than four seconds, only the first view draws.
+// The optional second effects pass is unused. Both Versus views use the normal pass.
+// Talks to: world, groundvis, carinfo, smoke, trail, sparks, skid, fire, waterpool, precip, birds, partemit.
 #include "game/chunks.h"
 #include "game/shadowvol.h"
 #include "game/raceopts.h"
@@ -113,8 +121,8 @@ void InitializeEfxCars(RaceSetup* a);
 void LoadPlayerCarEffects(void);
 void SetRandomSeed(u32 seed);
 
-// Loads every effect subsystem for the race: per-car effect tables, birds, smoke, trails, sparks, skid marks, lights,
-// fire, water, weather, sun flare and particles. The second pass is enabled when the world view mode is above 1.
+// Load race effects and set the random seed last. The first view starts in the normal mode,
+// so the optional second effects pass stays off.
 void LoadAllEffects(RaceSetup* a) {
     OnLoadAllEffects(a);
     InitializeEfxCars(a);
@@ -221,8 +229,8 @@ void UpdateAllEfx(void) {
     OnEfxSystemsUpdated();
 }
 
-// Skid marks are drawn in both modes (mode 1 only with the second pass on, which it never is); the rest only in the
-// other mode.
+// The ground renderer requests skid marks, fences, arena models, Tutorial objects and birds.
+// The unused second pass would draw at most the skid marks.
 void DrawTrackObjectEffects(int mode) {
     if (mode == 1) {
         if (gEfxSecondaryPassEnabled) {
@@ -245,7 +253,7 @@ void DrawRaceGroundMarkings(int) {
     GetGameMode()->DrawGround();
 }
 
-// Draws each effect subsystem; in mode 1 nothing is drawn unless the second pass is enabled (it never is).
+// Draw the later effects for the current view. The second pass is unused.
 void DrawAllEfx(int mode) {
     if (mode != 1 || gEfxSecondaryPassEnabled) {
         DrawCarLightEffects(mode);
@@ -420,9 +428,8 @@ void FreeEfxCars(void) {
     gEfxCars.flag = 0;
 }
 
-// Copies each car's draw state (body frame, velocity and its direction, speed, throttle, turbo, damage and
-// per-wheel data) into its EfxCar for the effect code. In flags, bit 0 is set for an active car, bit 1 when all four
-// wheels touch the ground, and bits 2 and 3 copy draw flags 0x40 and 0x20.
+// Copy the pose, color and tire radii from the model, and the motion and wheel contacts from the draw state.
+// Record whether the car is active and whether all four wheels are grounded. Copy two more draw flags.
 void UpdateEfxCarData(void) {
     EfxCar* effect_car = gEfxCars.cars;
     gEfxCars.flag = 0;
@@ -493,9 +500,8 @@ int CompareEfxEntries(const void* a, const void* b) {
     return 128.0f * (((const EfxEntry*)a)->dist - ((const EfxEntry*)b)->dist);
 }
 
-// For each car, finds the squared distance to the nearest player view (scaled by that view's aspect scale squared)
-// and stores it in the sorted table. A car is marked inactive when a view that belongs to that car does not show
-// its body. Sorted nearest first, for the effect callbacks.
+// Keep the smallest aspect-scaled squared distance among views checked. Stop at a view hiding this
+// truck's body and mark the entry inactive. Sort near to far, treating differences under 1/128 as ties.
 void SortEfxCars(void) {
     int carOf[4];
     ValMatrix cams[4];

@@ -1,8 +1,14 @@
-// Driving controls menu, action bindings and controller defaults.
-// What it holds: the driving controls menu and bindings - the control actions table (airlift, alternate
-// reverse, braking...), defaults and per-controller resets, and the ControlsTable menu that shows them.
-// Main functions: ShowControlsMenu, InitDrivingOptions, ResetControls.
-// Talks to: options, inputbind, ident, uiapi, widgets, physdriver.
+// Driving controls are reset when the front end finishes trying to load the save. Each of four
+// player slots gets the controller with the same number. Reset rewrites 29 bindings per controller,
+// leaving actions without defaults blank. It also resets eight settings including rumble and steering
+// response, but preserves an existing force feedback choice.
+// The horizontal preset binds any direction on the D-pad to boost under the name "horn". It clears
+// both roll bindings and the second boost binding. Its request for a sideways grip does nothing.
+// Missing settings for each player and the career profile default to automatic shifting, stability
+// help and the draft meter on, with braking help and hardcore mode off.
+// Unused: the binding editor. The old options screen has no caller and Versus truck selection never
+// requests it. It needs controltab.lyt, which is missing, to list 17 bindings and Restore Defaults.
+// Talks to: mmain, league, options, rjoy, inputbind, physdriver, mroll, uioptions, uiapi.
 #include "game/options.h"
 #include "game/mem.h"
 #include <string.h>
@@ -210,9 +216,8 @@ extern const int gControlsTableWidths[2] = {20, 20};
 
 int gSavedControllerCount = -1;
 
-// Definitions ordered by original owning identities, not ordinal pairing.
-// Shows the controls table for one controller, with row selection, a popup per row and key 0x6F to reset; saves and
-// restores the player controllers around it.
+// Unused: would save the player count and controller numbers, set up one driver and request controltab.lyt.
+// The layout is missing. Even on a normal return only the count would be restored from the saved values.
 void ShowControlsMenu(int controller) {
     gControlsController = controller;
     SaveControllerAssignments();
@@ -248,8 +253,7 @@ int GetControllerConfig(void) { return gControllerConfig; }
 // Unused kiosk setter. Its only caller would select preset zero just before resetting the controls.
 void SetControllerConfig(int value) { gControllerConfig = value; }
 
-// Creates the driving options (auto_shifting, arc_stability_help, arcade_braking_help, hardcore_mode, draft_meter)
-// with defaults in option tables 12 to 15 and 16.
+// Supply defaults for missing driving options in PLAYER0 through PLAYER3 and PLAYER_CAREER.
 void InitDrivingOptions(void) {
     for (int i = 0; i < 5; i++) {
         ControlValueTableHandle table = i < 4 ? i + 12 : 16;
@@ -262,8 +266,7 @@ void InitDrivingOptions(void) {
     }
 }
 
-// Resets the bindings of the 4 controllers and then applies the changes for the current controller configuration (0
-// to 3).
+// Pair each player with the same-numbered controller and apply the defaults followed by the horizontal preset.
 void ResetAllControls(void) {
     ResetPlayerPads();
     for (int controller = 0; controller < 4; controller++) {
@@ -314,7 +317,7 @@ void ResetAllControls(void) {
     }
 }
 
-// Explicit retention scaffolding; no historical body identity asserted.
+// Unused: this placeholder would leave the career controls unchanged.
 void MenuDoAdvanceCareerControls(void) {
     DebugPrint("MenuDoAdvanceCareerControls: Shouldn't this function do something?");
 }
@@ -326,8 +329,8 @@ void SetOrSyncOptionBool(ControlValueTableHandle object, const char* key, bool v
     else SyncOptionBool(object, key, &byteDefault);
 }
 
-// Writes each action's default binding (an empty one for actions with no default) and the default option values. With
-// reset 0 an existing binding is kept when it can be read.
+// Both callers request a full reset. Write all bindings and eight controller settings. The front end preserves
+// an existing force_feedback value. The unused editor would turn it on.
 void ResetControls(int controller, int reset, int write) {
 Binding input;
 ControlValueTableHandle table;
@@ -390,7 +393,7 @@ void ResetControlsToDefault(void) {
     gControlsTable->Fill();
 }
 
-// Opens the binding popup for the selected row; the rows from 17 on reset the controls to default instead.
+// Unused: the last row would reset the bindings. The other rows would open controlpop.lyt.
 int ShowControlPopup(int) {
     if (gSelectedControl >= 17) {
         ResetControlsToDefault();

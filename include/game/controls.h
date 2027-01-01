@@ -1,6 +1,6 @@
 #ifndef GAME_CONTROLS_H
 #define GAME_CONTROLS_H
-// controls.cpp's functions that other files call, as it defines them.
+// The front end sets up controller bindings and driving options here. The old binding editor is unused.
 #include "game/common.h"
 
 void ShowControlsMenu(int controller);

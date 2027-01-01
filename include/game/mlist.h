@@ -1,6 +1,6 @@
 #ifndef GAME_MLIST_H
 #define GAME_MLIST_H
-// mlist.cpp's functions that other files call, as it defines them.
+// Unused scene lists for track.grf. US courses use the ground renderer.
 #include "game/common.h"
 
 class MList;  // the batched render list

@@ -1,8 +1,13 @@
-// Model lists (mlist.cpp): a baked, byte-swapped list of draw batches for a scene
-// (bounding spheres, portal-ish boxes, culled pieces, display-list strips grouped by texture) plus a set of
-// render objects. Calc culls everything against the camera once a frame and fills the shared visibility
-// bytes; Flush draws one texture-priority band.
-// Talks to: mrender, texture, gx, drsurf; graf (owner).
+// Unused: US courses have no track.grf scene file. DrawTrackGraf calls DrawGround in groundvis.cpp instead.
+// With a scene file the game would prepare two lists of scenery models. It would load the textures,
+// sort batches by texture priority, reverse the order of strips in each batch and group objects by pass.
+// A camera with fixed near and far planes would use the second list and run only the first and fourth
+// of five passes. Other views would use the first list and run all five.
+// For the selected list, the game would test visibility, update the objects and save the results.
+// The display list allocator returns null, so strips would never draw. Each batch would stop at the
+// first matching strip. Objects in the requested passes would still get their draw calls.
+// Cleanup would release both lists' textures and delete their objects.
+// Talks to: graf, trackmod, fabric, drone, mrender, texture, stub15, groundvis.
 #include <string.h>
 #include "game/common.h"
 #include "game/mlist.h"
@@ -161,7 +166,7 @@ f32 gMListNearZ = 0.1f;
 f32 gMListFarZ = 1000.0f;
 
 
-// Cull is two inline functions, one inside the other.
+// Unused: test a sphere. A visible one is always marked clipped, because the test always reports clipping.
 static inline u8 CullPoint(const ValVec3& center, f32 radius) {
     ValVec3 c;
     u8 clip;
@@ -339,10 +344,11 @@ void SetMListPieceVisible(MList* list, int piece_index, int on) {
 static inline u8 CullBox(const MLBox* box, const u8* vis, const ValVec4& eye, f32 a, f32 b) {
     return vis[box->ext.sphere] ? CheckBoxFrustumCull(box, eye, a, b) : 0;
 }
-// Culls list against the camera for this frame and makes it gDrawnMList: fills the light set slots, then a fixed
-// visible byte and one visibility byte per sphere, box (0 unless its sphere shows) and piece (0 unless its flags match
-// the low seven bits of its parent's byte). Updates objects and saves context to gMListScratch for FlushRenderQueue.
-// The identity fill starts at slot n, not n + 1, so it overwrites the last given set; graf passes n = 0.
+// Unused: start with a visible entry and test the spheres for the selected view.
+// Skip a box if its sphere is hidden. Test a piece only if its flags match the referenced visibility
+// entry after ignoring the clipping bit. Update objects before saving the results for drawing.
+// DrawTrackGraf supplies no light matrices. If it supplied any, the loop that fills the remaining
+// slots with default lighting would overwrite the last supplied light set.
 void CalcMList(MList* list, int unused, const ValMatrix* mats, int n, f32 a, f32 b) {
     SetScratchOwner("mlist: calc");
     ValMatrix ident;
@@ -435,9 +441,8 @@ int IsMListPieceVisible(MList* list, int piece_index) {
     return ((RenderCtx*)gScratchBuffer)->vis[k] != 0;
 }
 
-// Draws band pri (0 to 4) of gDrawnMList with the visibility CalcMList saved: for each texture batch, the strips whose
-// flags match their byte, in one display list (the batch is dropped if none can be allocated), switching light sets
-// as needed; then finishes the batches and draws the band's objects.
+// Unused: restore the view's visibility data for one pass. The allocator in stub15 returns null,
+// so each batch stops on its first matching strip. The pass would still draw its objects.
 void FlushRenderQueue(int pri) {
     MLPrim* pr;
     MList* m;

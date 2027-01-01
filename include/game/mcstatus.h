@@ -1,6 +1,6 @@
 #ifndef GAME_MCSTATUS_H
 #define GAME_MCSTATUS_H
-// mcstatus.cpp's functions that other files call, as it defines them.
+// Install or detach the dialog manager that presents Wii save choices for rmemcard.cpp.
 #include "game/common.h"
 
 void InstallMemCardDialogs(void);

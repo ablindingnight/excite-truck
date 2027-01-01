@@ -1,7 +1,15 @@
-// Localization: language string tables (lang.lng inside usenglish.res /
-// japanese.res), metric/imperial unit systems tunable from units.val, LocString (cached lookups
-// keyed by a global version), and number/time/ordinal formatting.
-// Talks to: res; used by every menu and HUD screen.
+// Menus and race displays get English text and formatted numbers here. The US game starts with
+// usenglish.res. It names a Japanese resource set but ships no Japanese language table.
+// Startup copies lang.lng into a local buffer and turns the stored offsets into pointers within that copy.
+// A lookup takes the first key matching without regard to case. On a miss LookupLocalizedString returns
+// null and GetLocalizedString returns "???". LocString returns the key itself and tries again next time.
+// Successful LocString lookups stay cached until the language version changes.
+// The active units start with the imperial settings and take overrides from units.val. Distances in the
+// stats display use 3.279 feet per metre with two decimal places. The decimal separator stays a period.
+// FormatRaceTime drops leading zero hours and minutes and truncates to tenths. FormatTime can also show
+// hundredths. It writes digit font commands for the clock or the localized empty time for the missing value.
+// Place suffixes follow the last digit except that places 10 through 19 share the tenth-place suffix.
+// Talks to: app, res, valtable, locstring.h, stats, racing, betarace, tutorial, times, rmemcard.
 #include <stdlib.h>
 #include <string.h>
 #include "game/common.h"
@@ -223,8 +231,7 @@ const char* LookupLocalizedString(const char* key) {
 // Resolves the startup language placeholder using the configured index, without testing which file is loaded.
 const char* GetLanguageResName(void) { return gLanguages[gLanguageIndex].res; }
 
-// Loads the language file, takes the custom units as the system ones and uses a comma as the separator for metric
-// units, else a period.
+// Load the English table and copy the custom units. They keep the imperial decimal point.
 void InitializeLanguageSettings(void) {
     gLocaleInitialized = 1;
     s_lang.cur = -1;
@@ -454,9 +461,9 @@ const char* GetOrdinalSuffix(int n) {
 void FormatOrdinal(char* buf, s32 size, int n) { SafeSprintf(buf, size, "%d%s", n, GetOrdinalSuffix(n) + 1); }
 
 
-// For a language number in range: unloads the current language, loads that language's resource set, copies its
-// lang.lng (version 1; otherwise a "Bad version" message) and fixes its entries, loads units.val and remembers the
-// language.
+// For an in-range index, release the old set, expire the cached lookups and load the requested set.
+// Copy lang.lng when present. Only a version 1 file gets its offsets fixed, but any copied file becomes current.
+// Then read the unit settings and record the language index.
 void LoadLanguageFile(int lang) {
     if (lang >= 0 && lang < sizeof(gLanguages) / sizeof(gLanguages[0])) {
         UnloadCurrentLanguage();
@@ -523,8 +530,8 @@ void ResolveLocString(LocString* localized) {
     }
 }
 
-// The -locale option: a number sets gLanguageIndex as is; otherwise the first gLanguages entry whose res name
-// begins with the text, case ignored (such as "jap"), is chosen. No match leaves the language as it was.
+// Unused: the command line is empty. The locale option would take a numeric index or match the start
+// of a resource set name ignoring case. A failed name search leaves the index alone.
 void SetLanguageFromString(const char* language) {
     if (isdigit(*language)) {
         gLanguageIndex = atoi(language);
